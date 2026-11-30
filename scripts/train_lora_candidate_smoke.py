@@ -44,14 +44,16 @@ SAMPLE_IDS = (
     "single_trufor__autosplice__54029__1__q95",
 )
 SYSTEM_PROMPT = build_forensic_prompt(("probe", "trufor"))
-# Attention-only: MLP adapters add a [tokens, 11008] branch per layer and made
-# the 9k-token multimodal smoke OOM on the second step of a 24 GB card.
-LORA_TARGETS = ("q_proj", "k_proj", "v_proj", "o_proj")
+# New trial: attention q/k/v/o plus MLP gate/up/down.  The earlier
+# attention-only smoke was chosen for a 24 GB card; this box has 32 GB.
+LORA_TARGETS = ("q_proj", "k_proj", "v_proj", "o_proj",
+                "gate_proj", "up_proj", "down_proj")
 
 
-def _load_samples(sample_ids=SAMPLE_IDS) -> list[dict]:
+def _load_samples(sample_ids=SAMPLE_IDS,
+                  candidate_dir: Path = CANDIDATE_DIR) -> list[dict]:
     records = {row["sample_id"]: row for row in json.loads(
-        (CANDIDATE_DIR / "records.json").read_text(encoding="utf-8"))}
+        (candidate_dir / "records.json").read_text(encoding="utf-8"))}
     samples = []
     for sid in sample_ids:
         record = records[sid]
@@ -340,17 +342,20 @@ def main() -> int:
     parser.add_argument("--optimizer", choices=("adamw", "sgd"), default="adamw")
     parser.add_argument("--selection", default=None,
                         help="JSON with sample_ids; default is the 3 smoke samples")
+    parser.add_argument("--candidate-dir", default=str(CANDIDATE_DIR),
+                        help="directory holding records.json and trace paths")
     parser.add_argument("--dry-run-out", default=None,
                         help="write the dry-run summary JSON here")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     out = Path(args.out)
+    candidate_dir = Path(args.candidate_dir)
     if args.selection:
         selection = json.loads(Path(args.selection).read_text(encoding="utf-8"))
         sample_ids = selection["sample_ids"]
     else:
         sample_ids = list(SAMPLE_IDS)
-    samples = _load_samples(sample_ids)
+    samples = _load_samples(sample_ids, candidate_dir)
 
     if args.dry_run:
         from transformers import Qwen3VLProcessor
