@@ -3186,8 +3186,9 @@ subsampling=2）。按生成底图分组：已有 5 对 + 新增 15 对为开发
 - 官方 `annotations_generated.csv` 120 行；实际可用 **120 对**，缺失/无法配对
   **0 对**。每对均含 `reference_generated`、`im_generated_mask-rich_1`、
   `mask_generated` 三件套。
-- **开发集 20 对**：已有核验 5 对 + 新增 15 对。新增优先 `scene_type=real`
-  （9 对含已有 triangle）、indoor 5、outdoor 4、painting 2（含已有 dog/three）；
+- **开发集 20 对**：已有核验 5 对 + 新增 15 对。scene 分布为
+  real 9（新增 8 + 已有 triangle）、indoor 5（新增 4 + 已有 sawfish）、
+  outdoor 4（新增 3 + 已有 pig）、painting 2（已有 dog/three）；
   writing/letter 类控制在 5/20，mask 占比 0.0895–0.3773。
 - **留出集 100 对**：其余可用对；不参与调参，用于跨数据集泛化。
 - 严格局部编辑核验：**117/120** 通过上一轮阈值。3 对为阈值边缘但配对有效：
