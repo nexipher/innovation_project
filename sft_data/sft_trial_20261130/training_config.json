@@ -1,6 +1,6 @@
 {
   "schema": "sft_trial_config/1",
-  "status": "awaiting_user_confirmation",
+  "status": "trained_20261130",
   "model": {
     "id": "Qwen/Qwen3-VL-8B-Instruct",
     "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
@@ -61,8 +61,9 @@
     "note": "run only after user confirmation; if OOM, report and stop"
   },
   "notes": [
-    "current train_lora_candidate_smoke.py is attention-only; MLP targets require a code change",
-    "7 generated-image traces need closing-turn rewrite from Not applicable to current rule",
-    "no training has been run"
-  ]
+    "rewrites applied to 7 generated traces",
+    "attention+MLP LoRA trained 24x2 with SGD",
+    "30-image independent validation completed"
+  ],
+  "execution": "execution.json"
 }
