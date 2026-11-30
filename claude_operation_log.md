@@ -1409,3 +1409,16 @@
 * **涉及/修改的文件清单**：新增 `scripts/{run_editbench_agent,compare_editbench_agent}.py`；`sft_data/editbench_verification_20261128/analysis/agent/agent/{records.json,run_end.json,traces/**,agent_run.log}`、`analysis/compare/{per_image.csv,comparison.json,report.md}`、`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：10/10 完成，0 失败；`/tmp/editbench_agent_trufor_raw` 81 MB 缓存删除；项目内 Agent/对比产物约 2 MB；未安装 PIM。
 * **置信度或遗留待办（TODO）**：5 对小样本；Agent 局部检出 1/5，pig/triangle 的低分热图证据未被采用；sawfish 原图的局部误报来自水印高响应。未改规则/训练；等用户决定下一步。
+
+### [2026-11-30 17:52] - §13.20 冻结 base Agent：200 张自主 vs 固定双调用 + SFT 小试清单
+
+* **当前操作动作**：在 `g8_dev_eval_20261110` 的 200 张 JPEG-q95 上跑 base Qwen 自主调用（已完成）和固定 PROBE→TruFor 两臂；复用独立专家分数算单专家/融合基线；按同一 200 张与 30 张验证集隔离，整理 24 条 SFT 小试清单。未改规则、未重训。
+* **对应计划锚点**：`plan.md` §13.20；`sft_data/base200_20261130_{autonomous,fixed_dual,baselines,comparison}/`；`sft_data/sft_trial_20261130/`。
+* **环境**：RTX 4080 SUPER 32760 MiB；cgroup 66.5 GB；启动前 GPU 空闲；`/root/autodl-tmp` 运行后可用约 2.5 GB（96% 已用）。固定组 200/200、0 失败，3258.1 s，无 OOM；自主组 200/200、0 失败，8644.9 s。
+* **输入/一致性**：两臂 `config_sha256=9ee30179959b6aae`；manifest sha256 `a4b319556ef075534359d825881734ba78d80b075f1e2e957e63468307dcfa7c`；prompt sha256 `36dcd418352ebd8c436f90567bffb2fefe2f411a826c44ecded6d7cb86d6c9ae`；模型 `Qwen3-VL-8B-Instruct@0c351dd01ed87e9c1b53cbc748cba10e6187ff3b`，BF16、greedy、non-thinking、max_new_tokens=1024；PROBE/TruFor 权重 sha256 分别 `c8caa9ba…`/`ac1d90e3…`。固定组 200/200 强制调用均为 `probe→trufor`，每张 2 次；自主组 378 次（1.89/图），固定组 400 次（2.00/图）。固定组使用既有 TruFor 缓存，未重算专家。
+* **总体结果（弃权计入 200 分母）**：base 自主 166/200（0.8300），弃权 8，覆盖率 0.9600，已结案准确率 0.8646；真图误报 16/60，生成图检出 74/80，局部篡改检出 53/60。base 固定双调用 174/200（0.8700），弃权 1（Glide 05_502 生成图），覆盖率 0.9950，已结案准确率 0.8744；真图误报 18/60，生成图 74/80，局部篡改 58/60。基线：单 PROBE 167（10/74/43），单 TruFor 100（12/11/41），融合 OR 172（20/74/58），融合 AND 95（2/11/26）。
+* **差异**：固定组比自主组多对 10 张（5 real + 5 local）、少对 2 张（均 real），共同对 164 张。固定组 174 高于融合 OR 172 和单 PROBE 167；自主组 166 低于单 PROBE 167（但有 8 张弃权，已结案准确率 86.46%）。
+* **SFT 清单**：24 条；与 200 张 dev 和 30 张验证集重叠均为 0；single_expert 2、second_call 14、conflict_visual 8。7 条生成图旧局部 `Not applicable` 需在 closing turn 改写（3→`Not tampered`，4→`Uncertain`），仅为 proposal。LoRA q/k/v/o + gate/up/down，rank 16 / alpha 32 / dropout 0.05，估算 43,646,976 参数；最长 11,677 tokens，`max_length=12000`。未加载 trainer、未训练。
+* **涉及/修改的文件清单**：`scripts/{evaluate_base200_baselines,evaluate_base200_agents,build_sft_trial_list}.py`；`sft_data/base200_20261130_autonomous/**`、`base200_20261130_fixed_dual/**`、`base200_20261130_baselines/**`、`base200_20261130_comparison/**`、`sft_data/sft_trial_20261130/**`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：自主/固定各 200/200、0 失败；两臂 config/manifest/prompt/专家权重逐项相同；固定组 `forced_calls` 全部为 `('probe','trufor')`；对比脚本已改为“总体 `final_verdict==Fake` 与二值基线同口径”，整图/局部分项单列。基线 167/100/172/95 与独立专家 CSV 逐项复核一致。
+* **置信度或遗留待办（TODO）**：固定组比融合 OR 高 2 张，差距很小，不能据此宣称 SFT 前已显著超过融合；自主组因弃权略低于单 PROBE。下一步等用户确认：先改写 7 条生成图 closing turn，把训练脚本 target modules 改为 q/k/v/o+gate/up/down，用最长 3 条做 10 步显存预检；预检通过后再 24×2 小批训练。当前磁盘约 2.5 GB，新增 adapter 估算 <150 MB，放得下；未训练、未扩 250 条。
