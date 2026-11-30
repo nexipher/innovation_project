@@ -1,0 +1,211 @@
+{
+  "index": 11,
+  "sample_id": "val__autosplice__42307__authentic__q95",
+  "source_id": "42307",
+  "group": "AutoSplice_Authentic",
+  "family": "AutoSplice_q95",
+  "ground_truth": "Real",
+  "task_truth": {
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered"
+  },
+  "final_verdict": "Real",
+  "whole_image_generation": "Real",
+  "local_manipulation": "Not tampered",
+  "certainty": "High",
+  "report": "主要支持：PROBE 低分支持整图真实，TruFor 低分支持无局部篡改；主要限制：无其他测量可补充，但现有证据已充分支持结论。",
+  "primary_evidence": [
+    "probe_dino_expert",
+    "trufor_expert"
+  ],
+  "suspicious_regions": [],
+  "coverage_check": {
+    "status": "pass_after_correction",
+    "issues": [
+      {
+        "code": "overall_real_with_unmeasured_whole",
+        "severity": "defect",
+        "message": "overall verdict is Real while PROBE is unmeasured and still available; an absent local finding is not positive evidence of authentic capture"
+      },
+      {
+        "code": "whole_image_without_probe",
+        "severity": "defect",
+        "field": "whole_image_generation",
+        "value": "Real",
+        "message": "whole_image_generation is definite without a PROBE measurement; the whole-image question is unmeasured"
+      }
+    ],
+    "feedback": "[System: 证据覆盖检查：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后重新输出 <verdict>。若确有尚未测量的专家且它能回答该缺口，只输出一个 <call_x>；两位专家都已测量时，重复调用不会产生新的测量，不要再补测；任何一轮都不要同时给调用和 verdict，也不要伪造专家分数。\n- 总体 verdict=Real，但 PROBE 仍可调用却未测量（整图分项可能写成了 Real 或 Uncertain）。局部“未发现篡改”只排除了一个方向，不能单独证明整图真实；请调用 PROBE，或说明已有的正向真实证据，或把总体改为 Uncertain。\n- whole_image_generation=Real，但本会话没有 PROBE 的有效测量。局部证据可以支持总体 Fake，但整图生成分项应写 Uncertain，或明确说明非 PROBE 的依据边界；不要把 TruFor 的局部高分改写成整图生成结论。整图生成与局部编辑独立，不要因为整图改为 Uncertain 就把局部分项改成 Not applicable；局部仍按 TruFor/同区域内容写 Tampered、Not tampered 或 Uncertain。若局部只是 Not tampered，总体 Real 也仍缺正向真实证据，必须同时改总体或补测 PROBE。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+    "original_output": "<reasoning>\nTruFor 的局部篡改检测分数为 0.3646，低于其诊断阈值 0.5，且其异常图与置信度图显示该区域响应较低、置信度中等，未发现明显局部编辑痕迹。视觉上图像无明显伪影或异常纹理，与 TruFor 的低响应结果一致。整图生成（PROBE）尚未测量，但根据当前证据，局部编辑可能性极低，且图像整体呈现自然拍摄特征。由于 PROBE 未测量，无法判断整图是否为 AI 生成，但局部编辑已可判定为“Not tampered”。整体结论需结合两个维度：局部编辑为 Not tampered，整图生成未知，但图像无明显生成痕迹，整体倾向 Real。由于 PROBE 未测量，无法完全排除 AI 生成，但当前证据支持 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\"], \"report\": \"主要支持：TruFor 未检测到局部篡改，图像无明显AI生成痕迹；主要限制：整图生成未测量，无法完全排除AI生成可能性。\"}\n</verdict>",
+    "corrected_output": "<reasoning>\nPROBE 的整图生成分数为 0.0024，远低于其阈值 0.5，指向 Real；TruFor 的局部篡改分数为 0.3646，低于阈值，未发现局部编辑痕迹。两者均支持图像为真实拍摄，无局部篡改。整图生成与局部编辑独立，PROBE 的低分支持整图真实，TruFor 的低分支持无局部篡改。当前证据充分支持整体为 Real，且无矛盾。PROBE 的低分是整图生成的直接证据，TruFor 的低分是局部编辑的直接证据，两者独立支持，无冲突。整体结论为 Real，局部为 Not tampered，整图生成为 Real，证据充分，无需进一步测量。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe_dino_expert\", \"trufor_expert\"], \"report\": \"主要支持：PROBE 低分支持整图真实，TruFor 低分支持无局部篡改；主要限制：无其他测量可补充，但现有证据已充分支持结论。\"}\n</verdict>",
+    "remaining_issues": []
+  },
+  "joint_verdict_issues": [],
+  "halting_reason": "model_concluded",
+  "model_turns": 4,
+  "expert_calls": 2,
+  "elapsed_s": 73.11,
+  "evidence": [
+    {
+      "evidence_id": "E-139747478a",
+      "source": "trufor_expert",
+      "strength": 0.3646,
+      "raw_metric": 0.364614,
+      "model_image_layout": {
+        "original_crop": {
+          "title": "Original image — high-response crop",
+          "content_box": [
+            0,
+            38,
+            79,
+            294
+          ],
+          "canvas_size": [
+            284,
+            356
+          ],
+          "low_colour": null,
+          "high_colour": null,
+          "low_label": "SAME CROP",
+          "high_label": "ORIGINAL",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
+          "region_pixels": [
+            0,
+            306,
+            256,
+            385
+          ],
+          "region_normalized_1000": [
+            0,
+            795,
+            1000,
+            1000
+          ],
+          "source_size": [
+            256,
+            385
+          ],
+          "map_size": [
+            256,
+            385
+          ],
+          "crop_size": [
+            256,
+            79
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_190753_42307/model_original_crop_E-139747478a.png"
+        },
+        "anomaly_map": {
+          "title": "TruFor anomaly map — high-response crop",
+          "content_box": [
+            0,
+            38,
+            79,
+            294
+          ],
+          "canvas_size": [
+            284,
+            356
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW response (blue)",
+          "high_label": "HIGH response (red)",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
+          "region_pixels": [
+            0,
+            306,
+            256,
+            385
+          ],
+          "region_normalized_1000": [
+            0,
+            795,
+            1000,
+            1000
+          ],
+          "source_size": [
+            256,
+            385
+          ],
+          "map_size": [
+            256,
+            385
+          ],
+          "crop_size": [
+            256,
+            79
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_190753_42307/model_anomaly_map_E-139747478a.png"
+        },
+        "confidence_map": {
+          "title": "TruFor confidence map — high-response crop",
+          "content_box": [
+            0,
+            38,
+            79,
+            294
+          ],
+          "canvas_size": [
+            284,
+            356
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW reliability (blue)",
+          "high_label": "HIGH reliability (red)",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
+          "region_pixels": [
+            0,
+            306,
+            256,
+            385
+          ],
+          "region_normalized_1000": [
+            0,
+            795,
+            1000,
+            1000
+          ],
+          "source_size": [
+            256,
+            385
+          ],
+          "map_size": [
+            256,
+            385
+          ],
+          "crop_size": [
+            256,
+            79
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_190753_42307/model_confidence_map_E-139747478a.png"
+        }
+      }
+    },
+    {
+      "evidence_id": "E-87a1a61eb6",
+      "source": "probe_dino_expert",
+      "strength": 0.0024,
+      "raw_metric": 0.002444,
+      "model_image_layout": null
+    }
+  ],
+  "trace_path": "sft_data/sft_trial_20261130/validation_independent/lora/traces/forensic_sft_session_20261130_190753_42307.json",
+  "failed_experts": []
+}

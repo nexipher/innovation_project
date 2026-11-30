@@ -1,0 +1,206 @@
+{
+  "index": 20,
+  "sample_id": "val__genimage__Midjourney__191_midjourney_198__q95",
+  "source_id": "Midjourney/191_midjourney_198",
+  "group": "Midjourney",
+  "family": "GenImage_q95",
+  "ground_truth": "Fake",
+  "task_truth": {
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered"
+  },
+  "final_verdict": "Fake",
+  "whole_image_generation": "AI-generated",
+  "local_manipulation": "Not tampered",
+  "certainty": "High",
+  "report": "主要支持：PROBE 高分（0.9998）指向 AI 生成；主要限制：TruFor 分数低于阈值（0.4120），无明确内容变化，支持未被篡改。",
+  "primary_evidence": [
+    "E-9cd887aa4a",
+    "E-079c9d4918"
+  ],
+  "suspicious_regions": [],
+  "coverage_check": {
+    "status": "pass_after_correction",
+    "issues": [
+      {
+        "code": "local_uncertain_without_trufor",
+        "severity": "defect",
+        "field": "local_manipulation",
+        "value": "Uncertain",
+        "message": "local_manipulation is Uncertain while TruFor is still callable and unmeasured; the local question was not actually investigated"
+      }
+    ],
+    "feedback": "[System: 证据覆盖检查：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后重新输出 <verdict>。若确有尚未测量的专家且它能回答该缺口，只输出一个 <call_x>；两位专家都已测量时，重复调用不会产生新的测量，不要再补测；任何一轮都不要同时给调用和 verdict，也不要伪造专家分数。\n- local_manipulation=Uncertain，但本会话没有 TruFor 的有效测量，而 TruFor 仍可调用。请先输出 <call_trufor> 再结案；调用后若 TruFor 低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+    "original_output": "<reasoning>\nPROBE 返回高分（0.9998），指向 AI 生成，且其测量范围为全局，无局部定位能力。TruFor 尚未测量，无法判断局部编辑情况。由于 PROBE 已提供明确的 AI 生成证据，且 TruFor 未测量，无法确认局部是否被编辑，但根据规则，局部编辑维度必须由 TruFor 测量支持，不能推断为“Not tampered”。当前证据支持整图 AI 生成，但局部编辑状态未知，因此局部维度应为 Uncertain。整体结论为 Fake，因为整图生成已确认为 AI 生成，符合 Fake 的定义（支持至少一个目标：整图生成或局部编辑）。TruFor 未测量，无法提供局部证据，但整图生成已足够支持 Fake。未尝试 TruFor 是因为其测量是独立的，且当前预算允许，但为避免浪费，可先用 PROBE 结案，因 PROBE 已提供足够证据支持 Fake，且 TruFor 未测量不会改变整体结论（整图生成已足够支持 Fake，局部编辑状态不影响整体 Fake 判定）。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-9cd887aa4a\"], \"report\": \"主要支持：PROBE 高分（0.9998）指向 AI 生成；主要限制：TruFor 未测量，无法确认局部编辑状态。\"}\n</verdict>",
+    "corrected_output": "<reasoning>\nPROBE 返回高分（0.9998），指向整图 AI 生成。TruFor 返回局部篡改分数 0.4120，低于其诊断阈值（0.5），且其异常图显示高响应区域（红色）覆盖狗耳区域，但可靠性图显示该区域可靠性高（红色）。根据规则，TruFor 分数低于阈值且无高响应区域（此处高响应区域存在，但分数低于阈值），应支持“Not tampered”。然而，异常图显示高响应区域，但该区域可靠性高，因此需结合内容判断。由于异常图显示高响应区域，但未明确内容变化，且分数低于阈值，应支持“Not tampered”。整体结论为 Fake，因为整图生成已确认为 AI 生成，符合 Fake 的定义（支持至少一个目标：整图生成或局部编辑）。局部编辑维度为 Not tampered，因为 TruFor 分数低于阈值，且无明确内容变化。整体标签与两个维度一致：整图 AI 生成，局部未被篡改，整体为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-9cd887aa4a\", \"E-079c9d4918\"], \"report\": \"主要支持：PROBE 高分（0.9998）指向 AI 生成；主要限制：TruFor 分数低于阈值（0.4120），无明确内容变化，支持未被篡改。\"}\n</verdict>",
+    "remaining_issues": []
+  },
+  "joint_verdict_issues": [],
+  "halting_reason": "model_concluded",
+  "model_turns": 4,
+  "expert_calls": 2,
+  "elapsed_s": 84.68,
+  "evidence": [
+    {
+      "evidence_id": "E-9cd887aa4a",
+      "source": "probe_dino_expert",
+      "strength": 0.9998,
+      "raw_metric": 0.999804,
+      "model_image_layout": null
+    },
+    {
+      "evidence_id": "E-079c9d4918",
+      "source": "trufor_expert",
+      "strength": 0.412,
+      "raw_metric": 0.412026,
+      "model_image_layout": {
+        "original_crop": {
+          "title": "Original image — high-response crop",
+          "content_box": [
+            0,
+            38,
+            368,
+            600
+          ],
+          "canvas_size": [
+            573,
+            662
+          ],
+          "low_colour": null,
+          "high_colour": null,
+          "low_label": "SAME CROP",
+          "high_label": "ORIGINAL",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
+          "region_pixels": [
+            72,
+            0,
+            634,
+            368
+          ],
+          "region_normalized_1000": [
+            70,
+            0,
+            619,
+            359
+          ],
+          "source_size": [
+            1024,
+            1024
+          ],
+          "map_size": [
+            1024,
+            1024
+          ],
+          "crop_size": [
+            562,
+            368
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_191842_191_midjourney_198/model_original_crop_E-079c9d4918.png"
+        },
+        "anomaly_map": {
+          "title": "TruFor anomaly map — high-response crop",
+          "content_box": [
+            0,
+            38,
+            368,
+            600
+          ],
+          "canvas_size": [
+            573,
+            662
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW response (blue)",
+          "high_label": "HIGH response (red)",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
+          "region_pixels": [
+            72,
+            0,
+            634,
+            368
+          ],
+          "region_normalized_1000": [
+            70,
+            0,
+            619,
+            359
+          ],
+          "source_size": [
+            1024,
+            1024
+          ],
+          "map_size": [
+            1024,
+            1024
+          ],
+          "crop_size": [
+            562,
+            368
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_191842_191_midjourney_198/model_anomaly_map_E-079c9d4918.png"
+        },
+        "confidence_map": {
+          "title": "TruFor confidence map — high-response crop",
+          "content_box": [
+            0,
+            38,
+            368,
+            600
+          ],
+          "canvas_size": [
+            573,
+            662
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW reliability (blue)",
+          "high_label": "HIGH reliability (red)",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
+          "region_pixels": [
+            72,
+            0,
+            634,
+            368
+          ],
+          "region_normalized_1000": [
+            70,
+            0,
+            619,
+            359
+          ],
+          "source_size": [
+            1024,
+            1024
+          ],
+          "map_size": [
+            1024,
+            1024
+          ],
+          "crop_size": [
+            562,
+            368
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_191842_191_midjourney_198/model_confidence_map_E-079c9d4918.png"
+        }
+      }
+    }
+  ],
+  "trace_path": "sft_data/sft_trial_20261130/validation_independent/lora/traces/forensic_sft_session_20261130_191842_191_midjourney_198.json",
+  "failed_experts": []
+}

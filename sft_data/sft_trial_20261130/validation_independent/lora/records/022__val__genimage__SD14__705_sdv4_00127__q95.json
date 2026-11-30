@@ -1,0 +1,198 @@
+{
+  "index": 22,
+  "sample_id": "val__genimage__SD14__705_sdv4_00127__q95",
+  "source_id": "SD14/705_sdv4_00127",
+  "group": "SD14",
+  "family": "GenImage_q95",
+  "ground_truth": "Fake",
+  "task_truth": {
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered"
+  },
+  "final_verdict": "Fake",
+  "whole_image_generation": "AI-generated",
+  "local_manipulation": "Not tampered",
+  "certainty": "High",
+  "report": "主要支持：PROBE 高分（0.999955）支持 AI 生成，TruFor 低分（0.0283）支持无局部篡改。主要限制：PROBE 分数未经本项目校准，但其在本项目验证集上表现优异（AUROC 0.986）。",
+  "primary_evidence": [
+    "probe_dino_expert",
+    "trufor_expert"
+  ],
+  "suspicious_regions": [],
+  "coverage_check": {
+    "status": "pass",
+    "issues": [],
+    "feedback": null,
+    "original_output": null,
+    "corrected_output": null,
+    "remaining_issues": []
+  },
+  "joint_verdict_issues": [],
+  "halting_reason": "model_concluded",
+  "model_turns": 4,
+  "expert_calls": 2,
+  "elapsed_s": 83.9,
+  "evidence": [
+    {
+      "evidence_id": "E-20f1e27a36",
+      "source": "trufor_expert",
+      "strength": 0.0283,
+      "raw_metric": 0.028299,
+      "model_image_layout": {
+        "original_crop": {
+          "title": "Original image — high-response crop",
+          "content_box": [
+            0,
+            38,
+            256,
+            294
+          ],
+          "canvas_size": [
+            461,
+            356
+          ],
+          "low_colour": null,
+          "high_colour": null,
+          "low_label": "SAME CROP",
+          "high_label": "ORIGINAL",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_peak",
+          "region_pixels": [
+            226,
+            0,
+            482,
+            256
+          ],
+          "region_normalized_1000": [
+            441,
+            0,
+            941,
+            500
+          ],
+          "source_size": [
+            512,
+            512
+          ],
+          "map_size": [
+            512,
+            512
+          ],
+          "crop_size": [
+            256,
+            256
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_192218_705_sdv4_00127/model_original_crop_E-20f1e27a36.png"
+        },
+        "anomaly_map": {
+          "title": "TruFor anomaly map — high-response crop",
+          "content_box": [
+            0,
+            38,
+            256,
+            294
+          ],
+          "canvas_size": [
+            461,
+            356
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW response (blue)",
+          "high_label": "HIGH response (red)",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_peak",
+          "region_pixels": [
+            226,
+            0,
+            482,
+            256
+          ],
+          "region_normalized_1000": [
+            441,
+            0,
+            941,
+            500
+          ],
+          "source_size": [
+            512,
+            512
+          ],
+          "map_size": [
+            512,
+            512
+          ],
+          "crop_size": [
+            256,
+            256
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_192218_705_sdv4_00127/model_anomaly_map_E-20f1e27a36.png"
+        },
+        "confidence_map": {
+          "title": "TruFor confidence map — high-response crop",
+          "content_box": [
+            0,
+            38,
+            256,
+            294
+          ],
+          "canvas_size": [
+            461,
+            356
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW reliability (blue)",
+          "high_label": "HIGH reliability (red)",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_peak",
+          "region_pixels": [
+            226,
+            0,
+            482,
+            256
+          ],
+          "region_normalized_1000": [
+            441,
+            0,
+            941,
+            500
+          ],
+          "source_size": [
+            512,
+            512
+          ],
+          "map_size": [
+            512,
+            512
+          ],
+          "crop_size": [
+            256,
+            256
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_192218_705_sdv4_00127/model_confidence_map_E-20f1e27a36.png"
+        }
+      }
+    },
+    {
+      "evidence_id": "E-b996380041",
+      "source": "probe_dino_expert",
+      "strength": 1.0,
+      "raw_metric": 0.999955,
+      "model_image_layout": null
+    }
+  ],
+  "trace_path": "sft_data/sft_trial_20261130/validation_independent/lora/traces/forensic_sft_session_20261130_192218_705_sdv4_00127.json",
+  "failed_experts": []
+}
