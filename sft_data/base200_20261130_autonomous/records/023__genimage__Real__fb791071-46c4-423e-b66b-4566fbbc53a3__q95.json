@@ -1,0 +1,399 @@
+{
+  "index": 23,
+  "sample_id": "genimage__Real__fb791071-46c4-423e-b66b-4566fbbc53a3__q95",
+  "variant_id": "genimage__Real__fb791071-46c4-423e-b66b-4566fbbc53a3__q95",
+  "source_id": "Real/fb791071-46c4-423e-b66b-4566fbbc53a3",
+  "family": "GenImage_q95",
+  "group": "Real",
+  "source_role": "genimage_real",
+  "split": "dev",
+  "old_split": "test",
+  "no_known_use": true,
+  "usage_flags": [],
+  "usage_roles": [
+    "split_only_unknown"
+  ],
+  "condition": "jpeg_q95",
+  "treatment": "jpeg_q95",
+  "bytes": 85310,
+  "width": 500,
+  "height": 750,
+  "encoder": null,
+  "selection_role": null,
+  "authentic_from_forged_base": null,
+  "q95_sha256": "1072f7bafd6563871f4d022dc076037241f47d46c10a6dc9dfa2f13415fefb8b",
+  "source_sha256": "267122521430daad4bae03d9c367016bed2b8389e54b38c2cc14ebd78d8ee705",
+  "mask_path": null,
+  "mask_sha256": null,
+  "mask_shared_by_base": false,
+  "base_variant_count": null,
+  "variant": null,
+  "ground_truth": "Real",
+  "task_truth": {
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered"
+  },
+  "risk_tags": [],
+  "config_sha256": "9ee30179959b6aae",
+  "attempt": 1,
+  "status": "completed",
+  "trajectory_id": "session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3",
+  "final_verdict": "Real",
+  "verdict_status": "model_concluded",
+  "report": "主要支持：PROBE 得分极低（0.0069），支持整图真实；主要限制：TruFor 局部响应低且置信度图显示可靠性较低，局部结论受限。",
+  "primary_evidence": [
+    "E-2a0271b5c6",
+    "E-25da3bd998"
+  ],
+  "whole_image_generation": "Real",
+  "local_manipulation": "Not tampered",
+  "suspicious_regions": [],
+  "suspicious_region_review_flags": null,
+  "joint_verdict_issues": null,
+  "model_candidate": "Real",
+  "halting_reason": "model_concluded",
+  "policy_reasons": [
+    "model_concluded"
+  ],
+  "counters": {
+    "model_turns": 4,
+    "expert_calls": 2,
+    "unique_evidence": 2,
+    "skipped_duplicate_calls": 0,
+    "suppressed_duplicate_count": 0,
+    "weighted_cost": 4.0,
+    "untried_experts": [],
+    "failed_experts": [],
+    "preclose_checks": [],
+    "abstention_cited_untried_expert": []
+  },
+  "elapsed_s": 46.41,
+  "image_path": "dataset/Real_q95/fb791071-46c4-423e-b66b-4566fbbc53a3.jpg",
+  "source_image": "dataset/Real/fb791071-46c4-423e-b66b-4566fbbc53a3.jpg",
+  "trace_path": "traces/forensic_sft_session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3.json",
+  "evidence": [
+    {
+      "evidence_id": "E-2a0271b5c6",
+      "evidence_name": "aigi_discriminator_score",
+      "region": "patch_coordinates_[0, 0, 750, 500]",
+      "region_pixels": [
+        0,
+        0,
+        750,
+        500
+      ],
+      "image_shape": [
+        750,
+        500
+      ],
+      "region_normalized_1000": null,
+      "coordinate_space": "pixels",
+      "region_semantics": "diagnostic_evidence_region",
+      "measurement_scope": "global",
+      "phenomenon": "AI 生成类预测概率 0.0069（外部判别器的原始输出，未经本地校准）。输入预处理：500×750 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+      "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+      "strength": 0.0069,
+      "raw_metric": 0.006852,
+      "source": "probe_dino_expert",
+      "support": "Real",
+      "interpretation_text": "Score semantics: this expert's score (0.006852) sits on the camera side of its recorded threshold (0.5); the benign reading applies.",
+      "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+      "condition_metadata": {
+        "region_area_ratio": 1.0
+      },
+      "support_raw": "Uncertain",
+      "direction": "Real",
+      "direction_source": "score_semantics",
+      "interpretation_text_raw": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+      "diagnostic_region_image": "traces/evidence/session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3/region_E-2a0271b5c6.png",
+      "model_delivered": "slim"
+    },
+    {
+      "evidence_id": "E-25da3bd998",
+      "evidence_name": "manipulation_anomaly_score",
+      "region": "patch_coordinates_[0, 0, 750, 500]",
+      "region_pixels": [
+        0,
+        0,
+        750,
+        500
+      ],
+      "image_shape": [
+        750,
+        500
+      ],
+      "region_normalized_1000": null,
+      "coordinate_space": "pixels",
+      "region_semantics": "diagnostic_evidence_region",
+      "measurement_scope": "global",
+      "phenomenon": "局部篡改检测分数 0.1996（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。",
+      "reasoning": "该分数是外部判别器对整幅图像的预测输出（TruFor 检测头（RGB + Noiseprint++ 融合）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+      "strength": 0.1996,
+      "raw_metric": 0.199626,
+      "source": "trufor_expert",
+      "support": "Uncertain",
+      "interpretation_text": "该分数尚未在本地拟合组上建立概率映射，因此不作为方向性证据：它只作为原始测量被记录，方向待校准后确定。",
+      "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+      "condition_metadata": {
+        "region_area_ratio": 1.0
+      },
+      "threshold": 0.5,
+      "map_stats": {
+        "anomaly_peak": 0.9627315402030945,
+        "anomaly_peak_normalized_1000": [
+          252,
+          427
+        ],
+        "high_response_fraction": 0.050064,
+        "confidence_mean": 0.9152626258677244,
+        "low_confidence_fraction": 0.02852
+      },
+      "map_size": [
+        750,
+        500
+      ],
+      "confidence_map_size": [
+        750,
+        500
+      ],
+      "direction_source": "expert_claim_uncalibrated",
+      "consistency": {
+        "status": "fail",
+        "failures": [
+          "support_strength_mismatch"
+        ]
+      },
+      "diagnostic_region_image": "traces/evidence/session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3/model_original_crop_E-25da3bd998.png",
+      "artifact_layout": {
+        "anomaly_map": {
+          "title": "TruFor anomaly map (local manipulation response)",
+          "content_box": [
+            0,
+            38,
+            500,
+            788
+          ],
+          "canvas_size": [
+            705,
+            850
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW response (blue)",
+          "high_label": "HIGH response (red)",
+          "path": "traces/evidence/session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3/anomaly_map_E-25da3bd998.png"
+        },
+        "confidence_map": {
+          "title": "TruFor confidence map (reliability)",
+          "content_box": [
+            0,
+            38,
+            500,
+            788
+          ],
+          "canvas_size": [
+            705,
+            850
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW reliability (blue)",
+          "high_label": "HIGH reliability (red)",
+          "path": "traces/evidence/session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3/confidence_map_E-25da3bd998.png"
+        }
+      },
+      "model_image_layout": {
+        "original_crop": {
+          "title": "Original image — high-response crop",
+          "content_box": [
+            0,
+            38,
+            401,
+            533
+          ],
+          "canvas_size": [
+            606,
+            595
+          ],
+          "low_colour": null,
+          "high_colour": null,
+          "low_label": "SAME CROP",
+          "high_label": "ORIGINAL",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
+          "region_pixels": [
+            115,
+            99,
+            610,
+            500
+          ],
+          "region_normalized_1000": [
+            153,
+            198,
+            813,
+            1000
+          ],
+          "source_size": [
+            750,
+            500
+          ],
+          "map_size": [
+            750,
+            500
+          ],
+          "crop_size": [
+            495,
+            401
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3/model_original_crop_E-25da3bd998.png"
+        },
+        "anomaly_map": {
+          "title": "TruFor anomaly map — high-response crop",
+          "content_box": [
+            0,
+            38,
+            401,
+            533
+          ],
+          "canvas_size": [
+            606,
+            595
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW response (blue)",
+          "high_label": "HIGH response (red)",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
+          "region_pixels": [
+            115,
+            99,
+            610,
+            500
+          ],
+          "region_normalized_1000": [
+            153,
+            198,
+            813,
+            1000
+          ],
+          "source_size": [
+            750,
+            500
+          ],
+          "map_size": [
+            750,
+            500
+          ],
+          "crop_size": [
+            495,
+            401
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3/model_anomaly_map_E-25da3bd998.png"
+        },
+        "confidence_map": {
+          "title": "TruFor confidence map — high-response crop",
+          "content_box": [
+            0,
+            38,
+            401,
+            533
+          ],
+          "canvas_size": [
+            606,
+            595
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW reliability (blue)",
+          "high_label": "HIGH reliability (red)",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
+          "region_pixels": [
+            115,
+            99,
+            610,
+            500
+          ],
+          "region_normalized_1000": [
+            153,
+            198,
+            813,
+            1000
+          ],
+          "source_size": [
+            750,
+            500
+          ],
+          "map_size": [
+            750,
+            500
+          ],
+          "crop_size": [
+            495,
+            401
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3/model_confidence_map_E-25da3bd998.png"
+        }
+      },
+      "visual_artifacts": [
+        "traces/evidence/session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3/model_anomaly_map_E-25da3bd998.png",
+        "traces/evidence/session_20261130_144751_fb791071-46c4-423e-b66b-4566fbbc53a3/model_confidence_map_E-25da3bd998.png"
+      ],
+      "model_delivered": "slim"
+    }
+  ],
+  "evidence_check": {
+    "status": "pass",
+    "findings": [],
+    "candidates": [],
+    "entry": "candidate",
+    "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+  },
+  "coverage_check": {
+    "status": "pass_after_correction",
+    "issues": [
+      {
+        "code": "local_uncertain_without_trufor",
+        "severity": "defect",
+        "field": "local_manipulation",
+        "value": "Uncertain",
+        "message": "local_manipulation is Uncertain while TruFor is still callable and unmeasured; the local question was not actually investigated"
+      }
+    ],
+    "feedback": "[System: 证据覆盖检查：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后重新输出 <verdict>。若确有尚未测量的专家且它能回答该缺口，只输出一个 <call_x>；两位专家都已测量时，重复调用不会产生新的测量，不要再补测；任何一轮都不要同时给调用和 verdict，也不要伪造专家分数。\n- local_manipulation=Uncertain，但本会话没有 TruFor 的有效测量，而 TruFor 仍可调用。请先输出 <call_trufor> 再结案；调用后若 TruFor 低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+    "original_output": "<reasoning>\nPROBE 已返回测量值：aigi_discriminator_score=0.006852（方向：Real），低于阈值 0.5，支持图像为真实拍摄。该模型为外部判别器，其输出未针对本项目数据校准，但其在本项目验证集上的 AUROC 为 0.986，表明其在本项目数据上表现良好。然而，该模型仅判断整图生成，不涉及局部编辑。目前尚未调用 TruFor 专家，因此无法判断是否存在局部编辑。由于局部编辑问题尚未测量，且 PROBE 的低分仅支持整图真实，不否定局部可能被编辑。根据规则，若局部问题未测量，不能默认为 Not tampered。因此，局部编辑状态应为 Uncertain，因缺乏 TruFor 的测量支持。整体结论应为 Real，因 PROBE 显示整图真实，且无证据支持局部编辑（因未测量）。但需说明：局部编辑未测量，因此整体结论的可靠性受限于局部未测。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-2a0271b5c6\"], \"report\": \"主要支持：PROBE 得分极低（0.0069），支持整图真实；主要限制：局部编辑未测量，无法确认是否被篡改。\"}\n</verdict>",
+    "corrected_output": "<reasoning>\nPROBE 已返回测量值：aigi_discriminator_score=0.006852（方向：Real），支持整图真实。TruFor 已返回测量值：manipulation_anomaly_score=0.199626（方向：低于诊断阈值，无强局部响应）。该分数未达到 TruFor 的诊断阈值（0.5），且其异常图与置信度图显示高响应区域在人物面部与猫的接触区域，但置信度图显示该区域可靠性较低（红色背景），且无明确内容变化证据。因此，TruFor 未提供足够证据支持局部篡改，故局部编辑状态为 Not tampered。整图生成为 Real，局部编辑为 Not tampered，两者无矛盾。整体结论为 Real，因整图生成为 Real，且局部编辑未发现篡改。但需说明：TruFor 的局部响应虽低，但置信度图显示其可靠性较低，因此局部结论的可靠性受限于置信度。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-2a0271b5c6\", \"E-25da3bd998\"], \"report\": \"主要支持：PROBE 得分极低（0.0069），支持整图真实；主要限制：TruFor 局部响应低且置信度图显示可靠性较低，局部结论受限。\"}\n</verdict>",
+    "remaining_issues": []
+  },
+  "certainty_check": {
+    "status": "pass",
+    "issues": [],
+    "feedback": null,
+    "original_output": null,
+    "corrected_output": null,
+    "remaining_issues": []
+  },
+  "tools_served": [
+    "probe_dino_expert",
+    "trufor_expert"
+  ],
+  "certainty": "Medium",
+  "verdict_schema": "certainty_v1",
+  "dialogue_mode": "autonomous",
+  "fixed_dual": false,
+  "review_overlays": [],
+  "page": "023__genimage__Real__fb791071-46c4-423e-b66b-4566fbbc53a3__q95.html"
+}
