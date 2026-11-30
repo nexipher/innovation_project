@@ -1436,3 +1436,15 @@
 * **涉及/修改的文件清单**：新增 `scripts/{rewrite_sft_trial_traces,compare_sft_trial_validation}.py`；修改 `scripts/train_lora_candidate_smoke.py`、`.gitignore`；`sft_data/sft_trial_20261130/{rewritten/**,profile_10step/**,train_24x2/**,validation_independent/**,execution.json,manifest.json,training_config.json}`；`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：改写 24/24、7 条改写不变式通过；预检 10/10、训练 48/48、验证两臂各 30/30、0 失败；adapter 加载成功；对比脚本复算 25/24 与分项指标一致。
 * **置信度或遗留待办（TODO）**：LoRA 未改善总体判对（25→24），多 1 弃权、1 次预算耗尽、约 1.8 倍耗时；局部 Tampered 2→4、两分项同时判对 13→15 是正向信号，但生成图局部误报 2→3、低 TruFor 过度保守。30 图样本小，1 张总体差异不足以说明稳定优劣；本轮止于 30 图，未扩 250、未重跑 200。若继续，优先修结案循环和低 TruFor 过度保守，并补足“生成图局部 Not tampered / 高 TruFor 但无内容变化”判例；需另行确认。
+
+### [2026-11-30 21:44] - §14 快速/深度判定计划 + EditBench 120 对数据
+
+* **当前操作动作**：在 `plan.md` 新增 §14「快速判定与深度判定」，写入双模式目标、接口落点、43686 首个修复项、双模式原型、第三位专家独立评测、评测矩阵和 SFT 轨迹计划；同时从官方 bucket 补齐 EditBench generated 子集 120 对，完成 q95 转换、开发/留出划分、清单和预览。未改管线、未评测、未训练。
+* **对应计划锚点**：`plan.md` §14；`sft_data/editbench_generated_20261130/`。
+* **数据结果**：官方 annotations 120 行；实际可用 **120 对**，缺失/无法配对 **0 对**；开发集 **20 对**（已有核验 5 + 新增 15），留出集 **100 对**。新增优先 real/indoor/outdoor 和较小 mask；dev scene 为 real 9 / indoor 5 / outdoor 4 / painting 2，mask 0.0895–0.3773；writing/letter 5/20。
+* **严格核验**：按上一轮阈值 117/120 通过；3 对为阈值边缘但配对有效：`eb_gen_091_letter_style_painting`（holdout，小/文本编辑，IoU 0.439）、`eb_gen_109_sloth`（holdout，大 mask，mask 外 >5 级 1.15%）、`eb_gen_112_letter_style_real`（dev，小/文本编辑，IoU 0.352）。
+* **转换**：已有 5 对逐字节复用 `editbench_verification_20261128/analysis/trufor/inputs/` 的 q95 输入；其余 115 对从 PNG 转 quality=95、subsampling=2；原始 PNG 和 mask 保留。manifest 记录官方 URL、raw/q95/mask 路径、mask 占比、配对状态和 dev/holdout。
+* **磁盘/路径**：raw 346.7 MB，q95 71.2 MB，mask 0.4 MB，预览 2.2 MB，目录合计约 423 MB。根目录 `sft_data/editbench_generated_20261130/`；开发集入口 `review/index.html`、`previews/`；清单 `manifest.json`、`sources.csv`、`dev_ids.txt`、`holdout_ids.txt`。
+* **涉及/修改的文件清单**：新增 `scripts/{fetch_editbench_generated,build_editbench_generated_subset}.py`；`sft_data/editbench_generated_20261130/{annotations_generated.csv,raw/**,inputs_jpeg_q95/**,masks/**,previews/**,review/index.html,manifest.json,sources.csv,dev_ids.txt,holdout_ids.txt,availability.csv,availability.json,report.md,README.md,download.log}`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：120/120 配对；240 张 q95 均为 1024×1024；已有 5 对 q95 SHA256 与旧评测输入逐字节相同；dev/holdout 互斥；20 张预览、index.html 40 个图片引用有效。
+* **置信度或遗留待办（TODO）**：3 对严格核验边缘样本已在 report 标注，其中 112 在开发集；是否替换 112 或放松小编辑阈值需用户决定。`raw/` 为本地保留、未入 git，可用 fetch 脚本重取；q95/mask/preview/manifest 可入库。下一步等用户确认 §14 计划与数据后，再做 43686 修复和双模式原型；本轮未改管线、未评测、未训练。

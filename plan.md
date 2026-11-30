@@ -3022,3 +3022,194 @@ TruFor 子进程失败（`failed_tool_calls` 有记录），模型按缺失测�
 - **边界与下一步**：本轮做到 30 图验证为止。若继续，优先修 LoRA 的结案循环
   （重复调用已测专家）和低 TruFor 的过度保守，并在训练集中补足
   “生成图局部 Not tampered / 高 TruFor 但无内容变化”的判例；是否继续需另行确认。
+
+## 14. 快速判定与深度判定（2026-11-30 计划）
+
+### 14.1 设计目标与两种模式
+
+图像取证 Agent 对外提供 **快速判定（fast）** 与 **深度判定（deep）** 两种请求。
+两者共用同一 Qwen、同一专家工具池和同一控制器；差别只在用户需要的输出，以及
+证据查到什么程度可以结案。模型先看图像，根据请求和图像疑点选择第一个专家，
+再根据真实返回的证据决定结案、补测或复核；调用顺序由模型自主选择，不写死。
+
+- **PROBE**：整图 AI 生成证据（整图来源分项）。
+- **TruFor**：局部异常分数、异常图、可靠性图（局部编辑分项）。
+- **第三位局部专家**：用于复查 TruFor 的模糊、冲突或定位不清结果。PIM 是候选，
+  但权重获取和环境适配目前受阻；是否接入由独立对照决定，不预设。
+
+整图来源和后续局部编辑是两个独立分项。拍摄图和 AI 生成图都可能再被局部编辑。
+整图 AI 生成或局部篡改任一项有充分证据，即可支持总体 Fake；证据不足时允许
+Uncertain。
+
+**快速判定**只回答总体真假，输出 Real / Fake / Uncertain 和一句简短依据。
+一位适用的专家给出强信号，且模型结合图像确认该证据足以支持结论时，即可结案。
+
+- 图像看起来正常、没有具体局部疑点时，可先调 PROBE；整图生成证据充分即判
+  Fake。PROBE 低分只减弱整图生成嫌疑，模型再结合图像判断是否需要查局部。
+- 图像已有具体区域可疑时，可先调 TruFor；异常图、可靠性图和原图中的编辑迹象
+  指向同一区域时，可凭局部篡改证据直接判总体 Fake，整图来源留为未确认。
+- 高响应只落在水印/边缘、热区与可疑内容不吻合，或证据仍有歧义时，由模型决定
+  调用另一位局部专家复核，还是用 PROBE 查整图来源。
+- 快判保留模型自主选择；用跨数据集总体正确率、弃权率、实际调用次数和端到端
+  耗时评价。
+
+**深度判定**输出总体结论、整图来源、局部编辑判断、可定位证据和详细说明。
+发现局部编辑时写清可疑区域、专家发现及其如何支持判断；两位局部专家意见不一致
+时，结合响应位置、可靠性和原图内容解释分歧。模型根据剩余疑点决定是否补测；
+结案时对每个仍可用但未调用的专家，简要说明它能补充什么、为什么本案可以跳过，
+理由要结合具体图像和已有证据。遇到工具失败或预算耗尽，说明哪一项仍未确认。
+在分项结论和证据记录之后写一段连贯的综合说明，把关键观察、证据之间的关系、
+最终判断和剩余不确定性讲清楚。
+
+### 14.2 可复用能力与接口落点
+
+现有可直接复用的部分：
+
+- `main.build_pipeline`、`mllm/qwen3_client.py`：同一 Qwen3-VL-8B-Instruct，
+  同一贪心 non-thinking、`max_new_tokens=1024`。
+- `state_machine/controller.py`：工具执行、证据链、去重、预算、
+  `EvidenceLedger`、`coverage`/`certainty` 校正、`halt` 策略。
+- `mllm/message_builder.py`：法证 prompt；`mllm/fixed_dual.py`：固定调用对照。
+- `utils/parser.py`、`utils/coverage.py`、`utils/certainty.py`、
+  `utils/review_store.py`、`utils/logger.py`：解析、分项校验、落盘和复核页。
+- `scripts/g8_dev_eval.py`：批次、断点、manifest、trace、review 页面和
+  config identity 的现成骨架。
+
+计划新增/改造的落点：
+
+1. **请求模式传递**：在 `build_pipeline` / `ForensicStateMachine` / `SessionLogger`
+   / batch meta 中增加 `request_mode: fast|deep`，写入每条 trace 和批次身份；
+   CLI 与复核页显式显示模式。模式只改变输出 schema、prompt SOP 和结案检查，
+   不改变专家执行、去重、预算和证据记录。
+2. **两种模式的结案检查**：fast 只校验总体 `verdict` + 一句 `report`，不要求
+   whole/local 分项齐全，也不运行 deep 的 whole/local coverage 规则；deep 沿用
+   现有 whole/local/overall 三项、`coverage`、`certainty`、证据覆盖和综合说明
+   校验。两者共用 duplicate/budget/ledger 检查。需要避免 fast 被 deep 规则
+   强制要求未测量的分项。
+3. **深判综合说明**：在 deep verdict 中增加独立的 `synthesis` 字段（或等价的
+   结构化段落），要求位于分项结论和证据记录之后；fast 只保留一句 `report`。
+   输出校验只检查 deep 的 `synthesis` 非空且引用已有证据，不把 fast 的空
+   whole/local 当成缺陷。
+4. **第三位专家**：先作为可选工具加入工具池，不改变现有两位专家的语义；
+   是否默认暴露给模型由独立对照结果决定。工具名、分数语义、可靠性和预处理
+   必须先登记，再进入 prompt。
+
+### 14.3 分阶段实施
+
+**第 1 步：管线能力梳理与模式接口**
+
+- 做什么：核对 `build_pipeline`、FSM 初始化、prompt builder、verdict parser、
+  coverage/certainty、logger、review 页和 `g8_dev_eval` 的调用链；列出
+  `request_mode` 需要经过的每个函数和落盘字段；确定 fast/deep 共用的检查与
+  分叉的检查；确定 deep `synthesis` 在 verdict/证据之后的位置。
+- 交付：一份接口清单（函数、参数、schema、落盘字段、兼容性影响）和最小改动
+  范围；不写死 prompt 文案，先给出 fast/deep 的字段契约。
+- 验收：用 mock 或纯 CPU 测试证明同一会话可以带 `request_mode` 落盘；fast 不
+  触发 deep 分项校验，deep 仍触发；旧批次不带模式时按 deep 兼容读取。
+
+**第 2 步：43686 格式冲突修复 + 双模式原型**
+
+- 先修 43686：`certainty_note` 与 `coverage_note` 要求 `<reasoning>` +
+  `<verdict>`，与 `Parser.validate_tag_structure` 对齐；可选的防御性补丁是
+  重复/无效动作轮不单独吃掉最后一个 `MAX_MODEL_TURNS`。加回归测试：certainty
+  纠错后的裸 verdict 不再触发两次格式重试并回退成重复调用。
+- 再用现有 PROBE + TruFor 落地双模式原型。小样本至少覆盖：
+  1. 单 PROBE 足够：生成图整图 AI-generated，总体 Fake；
+  2. 单 TruFor 足够：局部 Tampered，总体 Fake，整图留 Uncertain；
+  3. 有疑点补测：第一位专家返回模糊/冲突，补第二位专家后结案；
+  4. 同一张图 fast 与 deep 采取不同调用路径（fast 早停，deep 补测并写综合说明）。
+- 交付：fast/deep prompt、verdict schema、控制器分支、批次脚本和逐条 review；
+  4 类路径各至少 2 条可复现 session。
+- 验收：两模式输出字段正确；fast 不因缺 whole/local 被拒；deep 有非空
+  `synthesis`；无重复调用导致的预算耗尽；同一图两种模式的调用路径差异可解释。
+
+**第 3 步：第三位局部专家独立评测（与第 2 步并行）**
+
+- 先复用已核验的 5 对 EditBench，对照 TruFor；再用本轮补齐的 EditBench 开发集
+  （20 对）和 AutoSplice 复核。PIM 继续作为候选，不在权重/环境未解决前接入。
+- 比较：编辑区定位（mask 内响应、IoU/覆盖率）、未编辑图误响应、TruFor 模糊/
+  冲突/漏检案例中候选专家实际补到了哪些；同时记录调用成本和预处理差异。
+- 交付：候选专家 vs TruFor 的逐对表、补检案例、是否接入的建议；不改变默认
+  工具池。
+- 验收：同一批图、同一 mask、同一评分口径；候选专家至少在一个明确子集上补到
+  TruFor 的漏检，且未编辑图误响应不显著恶化，才进入接入讨论。
+
+**第 4 步：评测矩阵**
+
+- **快判**：与单 PROBE、单 TruFor、固定双调用、固定阈值融合（OR/AND）比较
+  总体真假、弃权、实际调用次数和端到端耗时；同一输入、同一专家缓存口径。
+- **深判**：与同一 Qwen、同一专家池的固定调用组比较整图/局部判断、定位、
+  证据说明质量和调用成本；重点看综合说明是否引用真实证据、是否解释工具取舍。
+- **阶段**：先小样本（覆盖四类路径）验证 schema 和流程，再用原 200 图做开发
+  回归；跨数据集泛化用独立留出数据评价，不与开发集混报。
+- **耗时**：同一 TruFor/PROBE 缓存、同一 batch 口径；分别报模型生成、专家调用
+  和总 wall time，避免把冷启动算进单图。
+- 验收：每个指标有分母和弃权口径；fast 与二值基线比较时同时给 coverage；
+  deep 的解释质量要有逐条人工/规则核对，不只算字段非空。
+
+**第 5 步：SFT 轨迹**
+
+- 从 Base 双模式原型的错例准备轨迹，至少覆盖：证据够时结案、有疑点时补测、
+  深判时解释工具取舍并综合证据。
+- 审核单专家结案案例时，回放到第一位专家返回的位置，保留其他专家可用，让
+  模型自行选择停或继续；再依据当时可见的证据审核结案理由，不能拿后来补测的
+  证据倒推。
+- 后续沿用已跑通的 attention + MLP LoRA（q/k/v/o + gate/up/down，rank 16 /
+  alpha 32）做小试；验证后用同一个 adapter 比较自主与固定调用。
+- 验收：训练源与 200 图开发集、30 图验证集、EditBench 开发/留出集隔离；
+  单专家轨迹的停止理由必须只引用第一位专家返回时的证据。
+
+### 14.4 评测矩阵（落地表）
+
+| 模式 | 对照组 | 主指标 | 次指标 | 数据 |
+|---|---|---|---|---|
+| fast | 单 PROBE / 单 TruFor / 固定双调用 / OR / AND | 总体判对、弃权、coverage | 调用次数、wall time、分数据集正确率 | 小样本 → 200 dev → 独立留出 |
+| deep | 同 Qwen/专家池固定调用 | 整图/局部判对、定位 | 综合说明质量、工具取舍解释、调用成本 | 小样本 → 200 dev → 独立留出 |
+| 第三专家 | TruFor | 编辑区定位、未编辑误响应 | 补检漏检数、成本 | 5 对 → 20 对 EditBench dev → AutoSplice |
+
+所有对照共用同一图像输入、同一专家权重/预处理、同一缓存；fast 与二值基线比较
+时，弃权计入分母并单列。
+
+### 14.5 EditBench 生成子集数据
+
+目标：补齐 EditBench generated 子集的 120 对，用于第三位局部专家对照和深判
+评测。现有 5 对已核验样本复用；其余从官方 bucket 按 `annotations_generated.csv`
+补齐 `reference_generated`、`im_generated_mask-rich_1`、`mask_generated` 三件套。
+原始 PNG 和 mask 保留；编辑前后图按上一轮配置转 JPEG-q95（quality=95,
+subsampling=2）。按生成底图分组：已有 5 对 + 新增 15 对为开发集（新增优先照片
+风格和较小编辑区域），其余约 100 对为留出评测集；两组均不进入 SFT 训练集。
+清单记录样本 ID、官方来源、前后图/mask 路径、mask 占比、配对状态和 dev/holdout
+归属；开发集提供并排预览。
+
+**2026-11-30 落地结果**
+
+- 官方 `annotations_generated.csv` 120 行；实际可用 **120 对**，缺失/无法配对
+  **0 对**。每对均含 `reference_generated`、`im_generated_mask-rich_1`、
+  `mask_generated` 三件套。
+- **开发集 20 对**：已有核验 5 对 + 新增 15 对。新增优先 `scene_type=real`
+  （9 对含已有 triangle）、indoor 5、outdoor 4、painting 2（含已有 dog/three）；
+  writing/letter 类控制在 5/20，mask 占比 0.0895–0.3773。
+- **留出集 100 对**：其余可用对；不参与调参，用于跨数据集泛化。
+- 严格局部编辑核验：**117/120** 通过上一轮阈值。3 对为阈值边缘但配对有效：
+  `eb_gen_091_letter_style_painting`（holdout，小/文本编辑，IoU 0.439）、
+  `eb_gen_109_sloth`（holdout，大 mask，mask 外 >5 级 1.15%）、
+  `eb_gen_112_letter_style_real`（dev，小/文本编辑，IoU 0.352）。
+- JPEG-q95：已有 5 对直接复制
+  `sft_data/editbench_verification_20261128/analysis/trufor/inputs/` 的原评测输入
+  （逐字节相同）；其余 115 对从 PNG 转换，quality=95、subsampling=2、
+  optimize=False、progressive=False。原始 PNG 与 mask 保留。
+- 数据路径：
+  - 根目录 `sft_data/editbench_generated_20261130/`
+  - 原始 PNG `raw/{reference_generated,mask_generated,im_generated_mask-rich_1}/`
+  - q95 输入 `inputs_jpeg_q95/<sample_id>__{original,edited}.jpg`
+  - mask `masks/<sample_id>__mask.png`
+  - 开发集预览 `previews/`、`review/index.html`
+  - 清单 `manifest.json`、`sources.csv`、`dev_ids.txt`、`holdout_ids.txt`、
+    `availability.csv/json`、`report.md`
+- 磁盘：raw 约 346.7 MB，q95 约 71.2 MB，mask 0.4 MB，预览 2.2 MB，目录合计
+  约 423 MB。
+- 用途：开发集用于第三位局部专家对照、fast/deep 小样本原型和深判评测；留出集
+  用于跨数据集泛化。两组均不进入 SFT 训练集。
+- 本地审核入口：`sft_data/editbench_generated_20261130/review/index.html`
+  与 `previews/`；如需完整原始数据，下载整个
+  `sft_data/editbench_generated_20261130/` 目录。
