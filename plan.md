@@ -3271,3 +3271,51 @@ subsampling=2）。按生成底图分组：已有 5 对 + 新增 15 对为开发
   新增 `tests/test_request_mode_prompt.py`。
 - **边界**：本轮只做双模式小批和 43686 回归；第三位专家、200 图对照、SFT
   仍未执行，等后续单独推进。
+
+### 14.7 2026-11-30 20 图 fast/deep 配对对照
+
+- **样本**：8 对 AutoSplice 同源 q95（真图 + 局部篡改）：
+  `72394`（mask 1.06%）、`55810`（3.02%）、`53693`（3.03%）、`41145`（3.04%）、
+  `67038`（3.03%）、`54540`（3.05%）、`59071`（3.07%）、`55526`（3.01%）；
+  4 张 GenImage generated：ADM 508、BigGAN 538、Midjourney 165、SD15 352。
+  8 对源 ID 已排除 200 dev、30 验证和 24 条 SFT 训练源；4 张生成图取自 200 dev。
+  EditBench 100 对留出集未使用。
+- **协议**：每张图独立 session；fast 与 deep 各跑一次；同一 Base Qwen、PROBE、
+  TruFor、prompt/规则；TruFor 先预取同一缓存，PROBE 每 session 重算；pair/mask
+  只在离线报告使用，不进入模型输入。
+- **结果**：
+
+  | 指标 | fast | deep |
+  |---|---:|---:|
+  | 总体判对/20 | 10 (50.0%) | 12 (60.0%) |
+  | 弃权 | 3 | 3 |
+  | coverage | 0.85 | 0.85 |
+  | 真图误报/8 | 2 | 3 |
+  | 篡改图总体漏检/8 | 7 | 5 |
+  | 生成图检出/4 | 4 | 4 |
+  | 调用总数/均值 | 22 / 1.10 | 40 / 2.00 |
+  | 总耗时/均值 | 361.9 s / 18.09 s | 1057.1 s / 52.85 s |
+
+  fast 比 deep 少 18 次调用（45.0%）、少 695.2 s（65.8%）。
+- **快判低 PROBE 提前判 Real**：8 张篡改图中 5 张 fast 在 PROBE<0.5 时判 Real
+  （55810、53693、41145、67038、55526）。deep 补测后 55810/67038 改为 Fake
+  （TruFor 0.987/0.991），53693/55526 改为 Uncertain（0.552/0.987），
+  41145 仍 Real（0.549）。补测挽回 2/5，2 张降为弃权，1 张仍漏检。
+- **深判额外调用**：deep 比 fast 多调用 18/20 条，总体结论改变 8 条：
+  - 改对：55810、67038（Real→Fake，TruFor 高响应）、54540（Uncertain→Fake）。
+  - 改错：72394（Uncertain→Real，两个测量都低）、59071 authentic
+    （Uncertain→Fake，PROBE 0.773 假阳性）、59071 forged（Fake→Uncertain，
+    6 轮/79 s，TruFor 0.938 但低可靠候选）。
+  - 只完成分项/仍错：53693、55526（Real→Uncertain），41145（仍 Real）。
+  - 结论不变但调用更多：12 条。
+- **综合说明**：55810/67038 正确区分“PROBE 低分整图真实 + TruFor 高响应局部
+  篡改”；54540/59071 authentic 正确分出 local Not tampered，但仍把 PROBE 高分
+  当作整图 AI-generated，总体误报；59071 forged 正确指出高响应是低可靠候选而非
+  证明，但最终弃权；72394 两个测量都低，deep 仍判 Real 且 coverage failed；
+  55526 识别 TruFor 高响应但要求具体内容证据，最终 Uncertain。
+- **结论**：fast 更便宜，但局部召回明显不足；deep 只带来 +2 总体，且出现新的
+  真图误报和两处改错。不能据此认为 deep 已稳定优于 fast；下一步应优先修
+  “PROBE 假阳性/低分 Real”和“高 TruFor 但无内容证据”的判读，再扩样本。
+- **产出**：`sft_data/dual_mode20_20261130/{manifest.json,fast/,deep/,independent_scores.json,per_image.csv,comparison.json,report.md}`；
+  运行日志 `sft_data/dual_mode20_20261130_run.log`。
+- **边界**：本轮只做这 20 张；未改规则、未扩 200 图、未训练。

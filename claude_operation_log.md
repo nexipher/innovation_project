@@ -1460,3 +1460,16 @@
 * **涉及/修改的文件清单**：修改 `main.py`、`state_machine/controller.py`、`mllm/message_builder.py`、`utils/logger.py`、`utils/certainty.py`、`utils/coverage.py`、`tests/test_certainty.py`、`tests/test_coverage.py`；新增 `scripts/run_dual_mode_prototype.py`、`tests/test_request_mode_prompt.py`；`sft_data/dual_mode_20261130/{prototype_20261130_221305,regression_20261130_221807,探路运行}/`；`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：相关单测 76 passed；10/10 小批完成、0 失败；43686 回归最终格式 attempt 有效、无 budget 耗尽；fast 输出无 whole/local/synthesis，deep 有 whole/local/synthesis。
 * **置信度或遗留待办（TODO）**：快判仍可能在“视觉正常但局部被篡改”的图上 PROBE 低分误判 Real；当前单 TruFor 依赖更明显的局部异常和 local-first 提示。deep coverage 会为“只调 PROBE 就判 Fake”补 TruFor，增加 2 轮。第三位专家对照、200 图回归、SFT 轨迹均未开始，等后续单独推进。
+
+### [2026-11-30 22:57] - §14.7 20 图 fast/deep 配对对照
+
+* **当前操作动作**：按 §14 评测矩阵跑 20 张图的 fast/deep 配对对照：8 对 AutoSplice 同源 q95（真图+局部篡改）+ 4 张 GenImage generated；每张图在两模式各跑一次，配对/mask 仅离线使用。未改规则、未扩 200、未训练。
+* **对应计划锚点**：`plan.md` §14.7；`sft_data/dual_mode20_20261130/`。
+* **样本**：8 对 ID `72394/55810/53693/41145/67038/54540/59071/55526`，mask 1.06–3.07%；4 张生成图 ADM 508、BigGAN 538、Midjourney 165、SD15 352。8 对源 ID 排除 200 dev/30 验证/24 条 SFT 源；生成图取自 200 dev；EditBench 100 对未用。
+* **协议**：同一 Base Qwen、PROBE、TruFor、prompt/规则；TruFor 预取同一缓存，PROBE 每 session 重算；fast/deep 各独立 session。两模式均 20/20、0 失败。
+* **结果**：fast 10/20（50.0%），弃权 3，coverage 0.85，真图误报 2/8，篡改图漏检 7/8，生成图 4/4，调用 22（1.10/图），361.9 s（18.09 s/图）。deep 12/20（60.0%），弃权 3，coverage 0.85，真图误报 3/8，篡改图漏检 5/8，生成图 4/4，调用 40（2.00/图），1057.1 s（52.85 s/图）。fast 少 18 次调用（45.0%）、少 695.2 s（65.8%）。
+* **快判低 PROBE 判 Real**：5 张篡改图（55810、53693、41145、67038、55526）fast 在 PROBE<0.5 判 Real；deep 补测后 55810/67038 改 Fake，53693/55526 改 Uncertain，41145 仍 Real。补测挽回 2/5。
+* **深判额外调用**：18/20 条多调用，总体改变 8 条；改对 55810/67038/54540，改错 72394（U→Real）、59071 authentic（U→Fake）、59071 forged（F→U），53693/55526 仅改为 Uncertain，41145 仍 Real；12 条结论不变但多调用。综合说明 55810/67038 正确区分整图/局部；54540/59071 authentic 分对了 local Not tampered 但信任 PROBE 假阳性；59071 forged 正确识别低可靠候选但弃权；72394 两个测量都低仍判 Real 且 coverage failed；55526 识别高 TruFor 但要求内容证据，最终 Uncertain。
+* **涉及/修改的文件清单**：新增 `scripts/run_dual_mode_matrix20.py`；`sft_data/dual_mode20_20261130/{manifest.json,fast/,deep/,independent_scores.json,per_image.csv,comparison.json,report.md}`、`sft_data/dual_mode20_20261130_run.log`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：40/40 session 完成、0 失败；TruFor 预取缓存 20 张；逐图 CSV 20 行；对比 JSON/报告已生成；fast_savings 符号和四舍五入已修正。
+* **置信度或遗留待办（TODO）**：样本刻意选低 mask/乍看正常的篡改，fast 的局部召回很差；deep 仅 +2 总体且增加 1 个真图误报、出现 2 处改错。下一步应修复“PROBE 假阳性/低分 Real”和“高 TruFor 但无内容证据”的判读，再扩到 200 图；第三位专家与 SFT 未启动。
