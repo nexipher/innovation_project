@@ -1,0 +1,68 @@
+{
+  "schema": "sft_trial_config/1",
+  "status": "awaiting_user_confirmation",
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  "data": {
+    "samples": 24,
+    "max_length": 12000,
+    "decision_types": {
+      "single_expert": 2,
+      "second_call_missing_measurement": 14,
+      "conflict_visual_evidence": 8
+    },
+    "label_rewrite_required": 7,
+    "source_isolation": {
+      "dev_200_overlap": 0,
+      "validation_30_overlap": 0,
+      "note": "checked image_path/source_image against 200 dev and 30 validation"
+    }
+  },
+  "lora": {
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "trainable_scope": "attention q/k/v/o + MLP gate/up/down",
+    "frozen": [
+      "vision tower",
+      "PROBE",
+      "TruFor",
+      "Qwen vision tower"
+    ],
+    "estimated_trainable_params": 43646976,
+    "attention_only_params": 15335424,
+    "note": "estimated from 36 layers, hidden 4096, kv 1024, intermediate 12288, rank 16"
+  },
+  "optimizer": {
+    "name": "sgd",
+    "lr": 0.001,
+    "gradient_checkpointing": true,
+    "precision": "bfloat16",
+    "max_new_tokens": 1024
+  },
+  "preflight": {
+    "samples": [
+      "genimage__Midjourney__229_midjourney_197__q95",
+      "genimage__SD15__459_sdv5_00195__q95",
+      "genimage__Real__e4ce4d06-00f7-456f-a17e-6049516d9668__q95"
+    ],
+    "steps": 10,
+    "note": "run only after user confirmation; if OOM, report and stop"
+  },
+  "notes": [
+    "current train_lora_candidate_smoke.py is attention-only; MLP targets require a code change",
+    "7 generated-image traces need closing-turn rewrite from Not applicable to current rule",
+    "no training has been run"
+  ]
+}
