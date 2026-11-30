@@ -3214,3 +3214,60 @@ subsampling=2）。按生成底图分组：已有 5 对 + 新增 15 对为开发
 - 本地审核入口：`sft_data/editbench_generated_20261130/review/index.html`
   与 `previews/`；如需完整原始数据，下载整个
   `sft_data/editbench_generated_20261130/` 目录。
+
+### 14.6 2026-11-30 双模式原型与 43686 回归
+
+- **request_mode 传递**：`main.build_pipeline(..., request_mode="fast"|"deep",
+  adapter_path=None)` → `ForensicStateMachine(request_mode=...)` → `SessionLogger`
+  初始用户指令 + trace `metadata.request_mode` → prompt builder 的 fast/deep
+  分支 → verdict schema / coverage / certainty / synthesis / 落盘。旧调用不带模式
+  时默认 `deep`；旧 trace 无 `request_mode` 按 deep 读取。
+- **快判接口**：只输出 `verdict`（Real/Fake/Uncertain）+ 一句 `report`；不输出
+  whole/local/suspicious_regions/synthesis/certainty。控制器仍保留工具执行、证据
+  账本、去重、预算和结案前补测；**不运行** deep 的 coverage/certainty/synthesis
+  纠错。实测 fast 单 PROBE / 单 TruFor 均为 2 个模型轮次、1 次专家调用。
+- **深判接口**：保留 whole/local/overall、suspicious_regions、certainty、report，
+  新增非空 `synthesis`；保留 coverage/certainty 纠错，新增一次 synthesis 纠错。
+  实测 ADM/BigGAN 深判 2 次调用、4 轮：先 PROBE，因未测局部被 coverage 纠错，
+  再 TruFor，最后带 synthesis 结案。
+- **43686 回归**（LoRA adapter，deep）：
+
+  | 版本 | 模型轮次 | 实际专家调用 | 重复跳过 | 格式尝试/非法 | 结案 | 判定 |
+  |---|---:|---:|---:|---:|---|---|
+  | 修复前（2026-11-30 旧 fast/deep prompt） | 7 | 2 | 1 | 10 / 2（第 6 轮两次裸 verdict） | budget_exhausted | Uncertain |
+  | 修复后（本轮） | 3 | 2 | 0 | 3 / 0 | model_concluded | **Fake**（whole=AI-generated, local=Uncertain） |
+
+  修复后 `coverage_check=pass`、`synthesis_check=pass`，格式最终 attempt 有效；
+  PROBE 0.7215 支持整图 AI-generated，TruFor 0.5618 可靠性不足故局部 Uncertain，
+  总体由整图来源判 Fake。
+- **小批 10 条**（`sft_data/dual_mode_20261130/prototype_20261130_221305/`）：
+
+  | 类别 | sample | 模式 | 实际调用顺序 | 判定 | 轮次/调用 | 结案依据 |
+  |---|---|---|---|---|---:|---|
+  | 单 PROBE | `genimage__ADM__422_adm_85__q95` | fast | probe | Fake | 2/1 | PROBE 0.9998，整图 AI-generated；局部未测 |
+  | 单 PROBE | `genimage__BigGAN__258_biggan_00143__q95` | fast | probe | Fake | 2/1 | PROBE 0.9913，整图 AI-generated；局部未测 |
+  | 单 TruFor | `autosplice__43680__1__q95` | fast | trufor | Fake | 2/1 | TruFor 0.9975，局部篡改强；整图未测 |
+  | 单 TruFor | `autosplice__42724__0__q95` | fast | trufor | Fake | 2/1 | TruFor 0.973，局部篡改强；整图未测 |
+  | 补测 | `autosplice__45359__2__q95` | fast | probe→trufor | Fake | 3/2 | PROBE 0.935 + TruFor 0.743；局部候选 |
+  | 补测 | `autosplice__50536__0__q95` | fast | probe→trufor | Uncertain | 4/2 | PROBE 0.516、TruFor 0.652 且可靠性低，证据不足 |
+  | 同图 fast | `genimage__ADM__422_adm_85__q95` | fast | probe | Fake | 2/1 | 与单 PROBE 同路径 |
+  | 同图 fast | `genimage__BigGAN__258_biggan_00143__q95` | fast | probe | Fake | 2/1 | 与单 PROBE 同路径 |
+  | 同图 deep | `genimage__ADM__422_adm_85__q95` | deep | probe→trufor | Fake | 4/2 | whole AI-generated / local Not tampered；synthesis 通过 |
+  | 同图 deep | `genimage__BigGAN__258_biggan_00143__q95` | deep | probe→trufor | Fake | 4/2 | whole AI-generated / local Not tampered；synthesis 通过 |
+
+- **快判校准发现**：模型默认先调 PROBE；首轮 fast 在 `autosplice 43680` 上
+  PROBE 低分直接判 Real，且 41859/45359 在已有局部疑点时仍只调 PROBE。把 fast
+  提示改为“具体局部异常时第一次动作必须是 TruFor；PROBE 低分不能单独支持
+  总体 Real；TruFor 高响应可在整图未测时支持总体 Fake”后，才得到上表的单
+  TruFor 与补测路径。该风险仍需在更大样本上验证，不能把 fast 当前行为当作稳定。
+- **深判观察**：ADM/BigGAN 首次只调 PROBE 就给出 Fake，coverage 强制补 TruFor；
+  最终 synthesis 能引用两个测量并说明未调用专家（实际无其他专家）。深判仍会
+  因 coverage 纠错多花 2 轮，需在后续小批统计。
+- **产出**：`sft_data/dual_mode_20261130/{prototype_20261130_221305,regression_20261130_221807}/`；
+  探路运行（`prototype_20261130_215826`、`fast_*`）保留作校准记录。
+  新增 `scripts/run_dual_mode_prototype.py`；修改
+  `main.py`、`state_machine/controller.py`、`mllm/message_builder.py`、
+  `utils/logger.py`、`utils/certainty.py`、`utils/coverage.py`；
+  新增 `tests/test_request_mode_prompt.py`。
+- **边界**：本轮只做双模式小批和 43686 回归；第三位专家、200 图对照、SFT
+  仍未执行，等后续单独推进。

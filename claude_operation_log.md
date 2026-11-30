@@ -1448,3 +1448,15 @@
 * **涉及/修改的文件清单**：新增 `scripts/{fetch_editbench_generated,build_editbench_generated_subset}.py`；`sft_data/editbench_generated_20261130/{annotations_generated.csv,raw/**,inputs_jpeg_q95/**,masks/**,previews/**,review/index.html,manifest.json,sources.csv,dev_ids.txt,holdout_ids.txt,availability.csv,availability.json,report.md,README.md,download.log}`；`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：120/120 配对；240 张 q95 均为 1024×1024；已有 5 对 q95 SHA256 与旧评测输入逐字节相同；dev/holdout 互斥；20 张预览、index.html 40 个图片引用有效。
 * **置信度或遗留待办（TODO）**：3 对严格核验边缘样本已在 report 标注，其中 112 在开发集；是否替换 112 或放松小编辑阈值需用户决定。`raw/` 为本地保留、未入 git，可用 fetch 脚本重取；q95/mask/preview/manifest 可入库。下一步等用户确认 §14 计划与数据后，再做 43686 修复和双模式原型；本轮未改管线、未评测、未训练。
+
+### [2026-11-30 22:21] - §14.6 request_mode 双模式原型与 43686 回归
+
+* **当前操作动作**：实现 `request_mode` 从 `build_pipeline`/FSM/logger/prompt/verdict/落盘的传递；修复 certainty/coverage 纠错契约；用 43686 LoRA 深判回归；跑 10 条 fast/deep 小批（单 PROBE、单 TruFor、补测、同图 fast/deep）。第三位专家、200 图、SFT 未执行。
+* **对应计划锚点**：`plan.md` §14.6；`sft_data/dual_mode_20261130/`。
+* **接口**：`build_pipeline(..., request_mode="fast"|"deep", adapter_path=None)`；FSM 保存模式并写入 logger 初始指令、trace `metadata.request_mode` 和最终 verdict；旧调用/旧 trace 默认 deep。fast 只输出 `verdict + report`，跳过 deep 的 coverage/certainty/synthesis 纠错；deep 保留 whole/local/overall、certainty、suspicious_regions，新增 `synthesis` 与一次 synthesis 纠错。工具执行、证据账本、去重、预算、preclose 补测两模式共用。
+* **43686 修复**：`certainty_note`/`coverage_note` 统一要求 `<reasoning> + <verdict>`；coverage/certainty 纠错入口只在 deep 运行。修复前 7 轮、2 次调用、1 次重复跳过、10 次格式尝试/2 次非法、budget_exhausted、Uncertain；修复后 3 轮、2 次调用、0 重复跳过、3 次格式尝试/0 非法、model_concluded、Fake（whole=AI-generated, local=Uncertain），coverage/synthesis 均 pass。
+* **小批结果**：final suite 10 条、耗时 289.2 s。fast 单 PROBE（ADM 422、BigGAN 258）1 调用/2 轮判 Fake；fast 单 TruFor（43680、42724）1 调用/2 轮判 Fake；fast 补测（45359、50536）probe→trufor 2 调用，分别 Fake/Uncertain；同图 ADM/BigGAN fast 1 调用 vs deep 2 调用/4 轮，deep whole=AI-generated、local=Not tampered、synthesis 通过。
+* **快判校准发现**：首轮 fast 在 43680 上 PROBE 低分直接判 Real，41859/45359 有局部疑点仍只调 PROBE；把 fast 提示改为“具体局部异常时第一次动作必须是 TruFor；PROBE 低分不能单独支持总体 Real；TruFor 高响应可在整图未测时支持总体 Fake”后，才得到单 TruFor 与补测路径。该行为仍需在更大样本验证。
+* **涉及/修改的文件清单**：修改 `main.py`、`state_machine/controller.py`、`mllm/message_builder.py`、`utils/logger.py`、`utils/certainty.py`、`utils/coverage.py`、`tests/test_certainty.py`、`tests/test_coverage.py`；新增 `scripts/run_dual_mode_prototype.py`、`tests/test_request_mode_prompt.py`；`sft_data/dual_mode_20261130/{prototype_20261130_221305,regression_20261130_221807,探路运行}/`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：相关单测 76 passed；10/10 小批完成、0 失败；43686 回归最终格式 attempt 有效、无 budget 耗尽；fast 输出无 whole/local/synthesis，deep 有 whole/local/synthesis。
+* **置信度或遗留待办（TODO）**：快判仍可能在“视觉正常但局部被篡改”的图上 PROBE 低分误判 Real；当前单 TruFor 依赖更明显的局部异常和 local-first 提示。deep coverage 会为“只调 PROBE 就判 Fake”补 TruFor，增加 2 轮。第三位专家对照、200 图回归、SFT 轨迹均未开始，等后续单独推进。
