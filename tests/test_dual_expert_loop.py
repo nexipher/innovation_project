@@ -28,8 +28,8 @@ def test_dual_prompt_declares_joint_fields_and_local_only_trufor():
     assert "whole_image_generation" in prompt
     assert "local_manipulation" in prompt
     assert "suspicious_regions" in prompt
-    assert "LOCAL manipulation" in prompt
-    assert "visual_artifacts` are expert-produced images" in prompt
+    assert "LOCAL MANIPULATION capability" in prompt
+    assert "visual_artifacts` are tool-produced images" in prompt
     # The old "human review, not evidence" contract is gone.
     assert "diagnostic products for human review" not in prompt
     # New joint contract: no mechanical overall, explicit bands/autonomy/colors.
@@ -56,16 +56,18 @@ def test_state_note_says_local_evidence_is_missing_before_trufor():
     note = ForensicStateMachine._state_note(
         [], ["probe_dino_expert", "trufor_expert"],
         {"probe_dino_expert": "E-probe"})
-    assert "局部编辑（TruFor）：尚未测量" in note
-    assert "整图生成（PROBE）：已测量" in note
+    assert "- 局部编辑与定位（local_manipulation）" in note
+    assert "- trufor：尚未测量" in note
+    assert "- 整图来源（whole_image_origin）" in note
+    assert "- probe：已测量" in note
     assert "局部输出只能是 Tampered、Not tampered 或 Uncertain" in note
     assert "不会使局部变成 Not applicable" in note
     # Once TruFor has measured, the hint must be gone.
     note = ForensicStateMachine._state_note(
         [], ["probe_dino_expert", "trufor_expert"],
         {"probe_dino_expert": "E-probe", "trufor_expert": "E-trufor"})
-    assert "局部编辑（TruFor）：已测量" in note
-    assert "局部编辑（TruFor）：尚未测量" not in note
+    assert "- trufor：已测量" in note
+    assert "- trufor：尚未测量" not in note
 
 
 def test_dual_mock_executes_both_experts_and_keeps_maps(tmp_path):
@@ -132,7 +134,7 @@ def test_dual_mock_executes_both_experts_and_keeps_maps(tmp_path):
     trufor_turn = next(
         message for message in messages
         if message["role"] == "user"
-        and '"expert": "trufor_expert"' in "".join(
+        and '"expert": "trufor"' in "".join(
             block.get("text", "") for block in message["content"]))
     assert sum(block["type"] == "image" for block in trufor_turn["content"]) == 3
     verdict = result["final_verdict"]
@@ -291,10 +293,11 @@ def test_state_note_separates_failed_from_never_tried():
     }
     note = ForensicStateMachine._state_note(
         [failed], ["probe_dino_expert", "trufor_expert"], {})
-    assert "整图生成（PROBE）：尚未测量" in note
-    assert "局部编辑（TruFor）：执行失败" in note
-    assert "尚可调用（尚未尝试）：probe_dino_expert" in note
-    assert "已尝试但失败：trufor_expert" in note
+    assert "- 整图来源（whole_image_origin）" in note
+    assert "- probe：尚未测量" in note
+    assert "- trufor：执行失败" in note
+    assert "尚可调用（尚未尝试）：probe" in note
+    assert "已尝试但失败：trufor" in note
 
 
 def test_region_triptych_resizes_maps_and_records_the_transform():

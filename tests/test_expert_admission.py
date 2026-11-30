@@ -90,14 +90,14 @@ class TestRuntimeRegistration:
         """ELA's G2-b skill is compression history: it is deliberately absent."""
         fsm = ForensicStateMachine(None, {"noise_expert": NoiseExpert()})
         assert "ela" not in fsm._expert_by_call
-        # G7 added PROBE (the main detector); TruFor, measured and refused,
-        # must not appear here either.  Stage 4.4 added NPR and UnivFD (val
-        # selected them) and retired freq/jpeg/noise from the default toolbox —
-        # the retired tags remain dispatchable for old sessions.
-        assert set(fsm.EXPERT_KEY_MAP) == {"probe", "npr", "univfd",
+        # G7 added PROBE; the joint-task work added TruFor; Stage 4.4 added
+        # NPR and UnivFD and retired freq/jpeg/noise from the default toolbox.
+        # The retired tags remain dispatchable for old sessions, and TruFor is
+        # registered even when a particular session does not serve it.
+        assert set(fsm.EXPERT_KEY_MAP) == {"probe", "npr", "univfd", "trufor",
                                           "freq", "noise", "jpeg"}
         assert set(ForensicStateMachine.CURRENT_TOOL_TAGS) == {"probe", "npr", "univfd"}
-        assert not any("trufor" in source for source in fsm.EXPERT_KEY_MAP.values())
+
 
     def test_source_names_are_distinct(self):
         assert FrequencyExpertV2.source_name == "frequency_expert_v2"
@@ -110,6 +110,7 @@ class TestRuntimeRegistration:
             "probe": "probe_dino_expert",
             "npr": "npr_expert",
             "univfd": "univfd_expert",
+            "trufor": "trufor_expert",
             "freq": "frequency_expert_v2",
             "noise": "noise_expert",
             "jpeg": "jpeg_expert",

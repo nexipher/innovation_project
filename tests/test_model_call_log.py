@@ -30,7 +30,7 @@ def client(monkeypatch):
 
 VALID_CALL = '<planning>\\nSuspected Region: none\\n</planning>\\n<call_probe>[0,0,1000,1000]</call_probe>'
 
-VALID_VERDICT = '<reasoning>证据不足。</reasoning>\\n<verdict>{"verdict": "Uncertain", "confidence": 0.4, "report": "证据不足。"}</verdict>'
+VALID_VERDICT = '<reasoning>证据不足。</reasoning>\\n<verdict>{"verdict": "Uncertain", "certainty": null, "report": "证据不足。"}</verdict>'
 
 
 def _script(client, outputs, monkeypatch):

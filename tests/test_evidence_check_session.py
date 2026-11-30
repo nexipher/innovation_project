@@ -128,6 +128,7 @@ class TestTheClosingNoteIsTruthful:
         note = ForensicStateMachine._conclusion_note(decision, ledger)
         assert "noise_expert" in note and "jpeg_expert" in note
 
+@pytest.mark.usefixtures("v2_policy")
 class TestEveryAdoptedConclusionIsChecked:
     """
     §4.17 R4: the accepted-candidate shortcut used to bypass the ledger.

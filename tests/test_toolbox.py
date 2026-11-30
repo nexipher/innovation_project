@@ -54,10 +54,18 @@ class TestThePromptAndTheRegistryAgree:
         # <call_call_probe>"）和模板占位（<call_EXPERT_NAME>）不是宣传的工具。
         named = set(re.findall(r"^- <call_(\w+)>", prompt, re.M))
         assert named == set(ForensicStateMachine.CURRENT_TOOL_TAGS)
+        from experts.capabilities import load_registry
+
+        registry = load_registry()
         for tag in named:
             source = ForensicStateMachine.EXPERT_KEY_MAP[tag]
-            record = entry(source)                      # 未登记会直接抛错
-            assert record["display_name"] in prompt
+            entry(source)                                # 未登记会直接抛错
+            # The model-facing layer names the tool by call ID and capability;
+            # the expert's product name stays in the backend.
+            binding = registry.binding(tag)
+            capability = registry.capability(binding.capability)
+            assert f"tool `{tag}`" in prompt
+            assert capability.display_name in prompt
 
     def test_every_registered_tool_can_be_served_by_the_parser(self):
         """解析器认不出标签，等于该工具在会话里不存在。"""

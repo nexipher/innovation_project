@@ -81,7 +81,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                    greedy: bool = False, inference_mode: str = "non-thinking",
                    local_files_only: bool = False,
                    tools=None, request_mode: str = "deep",
-                   adapter_path: str = None) -> ForensicStateMachine:
+                   adapter_path: str = None,
+                   capability_registry=None) -> ForensicStateMachine:
     """
     Construct the forensic pipeline with an explicit tool policy.
 
@@ -95,9 +96,18 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
     否则"我看的那批"与"跑出来的那批"会在没人注意的地方分叉（默认是采样解码，
     温度 0.1；批次与冒烟都用贪心，便于复现）。
     """
-    desired = (list(tools) if tools is not None
-               else list(ForensicStateMachine.CURRENT_TOOL_TAGS))
-    known = set(ForensicStateMachine.EXPERT_KEY_MAP)
+    from experts.capabilities import load_registry
+
+    cap_registry = capability_registry or load_registry()
+    requested = (list(tools) if tools is not None
+                 else list(ForensicStateMachine.CURRENT_TOOL_TAGS))
+    # Accept both call IDs and the old source names; the registry decides
+    # which concrete expert a call ID reaches.
+    desired = []
+    for tag in requested:
+        binding = cap_registry.binding(tag)
+        desired.append(binding.call_id if binding else tag)
+    known = set(ForensicStateMachine.EXPERT_KEY_MAP) | set(cap_registry.tool_ids())
     unknown = [tag for tag in desired if tag not in known]
     if unknown:
         raise RuntimeError(f"未知工具：{unknown}")
@@ -161,7 +171,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
             f"请求的工具没有注册成功：{missing}。真实/显式工具箱不做静默降级；"
             "请修复权重或改用显式的其他策略。")
     tags = [tag for tag in desired if tag in available]
-    system_prompt = build_forensic_prompt(tags, request_mode=request_mode)
+    system_prompt = build_forensic_prompt(
+        tags, request_mode=request_mode, capability_registry=cap_registry)
 
     if mllm_type in ("qwen", "qwen25"):
         if mllm_type == "qwen":
@@ -190,7 +201,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
         mllm = MockMLLMClient(mode=mode)
 
     print(f"工具策略：{tags}｜请求模式：{request_mode}")
-    return ForensicStateMachine(mllm, experts, request_mode=request_mode)
+    return ForensicStateMachine(mllm, experts, request_mode=request_mode,
+                                capability_registry=cap_registry)
 
 def run_single(image_path: str, mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                tools=None, request_mode: str = "deep"):

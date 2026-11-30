@@ -159,7 +159,7 @@ class TestPromptMeasurementContract:
 
     def test_repeat_calls_are_forbidden_by_expert_not_by_region(self):
         """A repeat call is a repeat measurement, wherever the bbox points."""
-        assert "Call each expert AT MOST ONCE per session" in FORENSIC_SYSTEM_PROMPT
+        assert "Call each tool AT MOST ONCE per session" in FORENSIC_SYSTEM_PROMPT
         assert "hard rule, not advice" in FORENSIC_SYSTEM_PROMPT
         assert "Do not repeat a call for a region you already measured" not in FORENSIC_SYSTEM_PROMPT
 
@@ -195,10 +195,10 @@ class TestThePromptContractAfterB1:
 
     def test_the_conclusion_must_state_the_evidence_scope(self):
         flat = self._flat(FORENSIC_SYSTEM_PROMPT)
-        assert "cross-expert comparison" in flat
+        assert "cross-tool comparison" in flat
         assert "independent cross-validation" in flat          # 只作为禁止的说法出现
         assert "a VALID measurement" in flat
-        assert "how many distinct experts returned" in flat
+        assert "how many distinct tools returned" in flat
 
     def test_visible_artefacts_are_observations_not_measurements(self):
         flat = self._flat(FORENSIC_SYSTEM_PROMPT)
@@ -209,7 +209,7 @@ class TestThePromptContractAfterB1:
         flat = self._flat(FORENSIC_SYSTEM_PROMPT)
         assert "qualitative certainty in the final overall" in flat
         assert "for Uncertain use null" in flat
-        assert "Never derive certainty from expert scores" in flat
+        assert "Never derive certainty from tool scores" in flat
         assert "OVERALL LABEL" in flat
         assert "Target local tampering means content addition" in flat
         assert "Authentic capture and later local tampering can coexist" in flat
@@ -253,7 +253,7 @@ class TestThePromptContractAfterB1:
         assert "2+ evidence tokens" not in flat
         assert "You decide when the evidence is sufficient to conclude" in flat
         assert "budget" in flat
-        assert "single-expert conclusion" in flat
+        assert "single-tool conclusion" in flat
         # 弃权原则保留，但只在完成可行调查之后
         assert "an honest Uncertain is preferred over a confident mistake" in flat
         assert "Do not write \"I did not call X\"" in flat
@@ -330,7 +330,7 @@ class TestToolPolicies:
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(None)
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(list(TOOL_ORDER))
         assert hashlib.sha256(FORENSIC_SYSTEM_PROMPT.encode()).hexdigest()[:16] == \
-            "a0518194b103297a"
+            "9010dc21eee2b550"
 
     def test_probe_leads_the_tool_list(self):
         from mllm.message_builder import TOOL_ORDER

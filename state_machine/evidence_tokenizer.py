@@ -238,9 +238,9 @@ class EvidenceTokenizer:
             return STRENGTH_SUPPORT_MAP["high"]
 
     # 模型可见字段：固定集合，测试锁定。多一个字段就是多一层要解释的数值。
-    MODEL_VISIBLE_KEYS = ("evidence_id", "expert", "measurement", "status", "scope",
-                          "score", "reading", "visual_artifacts", "artifact_meaning",
-                          "map_coordinates", "artifact_layout")
+    MODEL_VISIBLE_KEYS = ("evidence_id", "expert", "capability", "measurement",
+                          "status", "scope", "score", "reading", "visual_artifacts",
+                          "artifact_meaning", "map_coordinates", "artifact_layout")
 
     @classmethod
     def model_visible(cls, token: dict) -> dict:
@@ -268,13 +268,25 @@ class EvidenceTokenizer:
         )
 
         source = token.get("source") or ""
+        # Model-facing identity is the stable call ID and capability.  The
+        # actual expert stays in `source` on the full token; old traces that
+        # predate `call_id` resolve through the same registry.
+        from experts.capabilities import load_registry
+
+        registry = load_registry()
+        binding = (registry.binding(token.get("call_id") or "")
+                   or registry.binding_for_source(source))
+        call_id = token.get("call_id") or (binding.call_id if binding else source)
+        capability_key = token.get("capability") or (
+            binding.capability if binding else None)
         if token.get("status") == "failed":
             # 失败的测量**没有分数，也没有尺度与方向**。留一个 value=None 的分数槽
             # （还带着 range/direction/threshold），模型会把它读成"一次中性的测量"，
             # 正是提案禁止的那件事——这里不给它这个槽。
             failed = {
                 "evidence_id": token.get("evidence_id"),
-                "expert": source,
+                "expert": call_id,
+                **({"capability": capability_key} if capability_key else {}),
                 "measurement": token.get("evidence_name"),
                 "status": "failed",
                 "reading": ("本次测量执行失败，**没有任何数值**。"
@@ -284,21 +296,25 @@ class EvidenceTokenizer:
             if reason:
                 failed["reason"] = str(reason)
             return failed
-        if source == "trufor_expert":
-            # TruFor is a LOCAL manipulation/localisation model.  Its score and
-            # maps must not be converted into a whole-image AI-generation
-            # direction: the joint verdict keeps the two questions apart.
+        if capability_key == "local_manipulation":
+            # A LOCAL manipulation/localisation tool.  Its score and maps must
+            # not be converted into a whole-image AI-generation direction: the
+            # joint verdict keeps the two questions apart.  This branch is
+            # selected by capability, so a replacement local expert gets the
+            # same contract without editing the tokenizer.
             raw = token.get("raw_metric")
-            threshold = 0.5
+            threshold = token.get("threshold")
+            if not isinstance(threshold, (int, float)):
+                threshold = 0.5
             if isinstance(raw, (int, float)):
                 if float(raw) >= threshold:
                     value_direction = (
-                        "above the expert's diagnostic threshold — a local "
+                        "above the tool's diagnostic threshold — a local "
                         "manipulation candidate; NOT proof and NOT a whole-image "
                         "AI-generation judgment")
                 else:
                     value_direction = (
-                        "below the expert's diagnostic threshold — no strong local "
+                        "below the tool's diagnostic threshold — no strong local "
                         "response; NOT proof that the image is untampered and NOT a "
                         "whole-image AI-generation judgment")
             else:
@@ -307,7 +323,8 @@ class EvidenceTokenizer:
                     "whole-image AI-generation judgment")
             visible = {
                 "evidence_id": token.get("evidence_id"),
-                "expert": source,
+                "expert": call_id,
+                "capability": capability_key,
                 "measurement": token.get("evidence_name"),
                 "status": token.get("status", "measured"),
                 "scope": token.get("measurement_scope"),
@@ -320,16 +337,18 @@ class EvidenceTokenizer:
                     "is_calibrated_probability": False,
                     "threshold": threshold,
                     "threshold_chosen_on": (
-                        "official TruFor sigmoid; fixed for diagnostics, not fitted"),
+                        "the local tool's fixed diagnostic threshold, not fitted "
+                        "as a probability"),
                     "raw_band": raw_score_band(raw),
                 },
                 "reading": (
                     (token.get("phenomenon") or "").strip()
-                    + " TruFor returns a LOCAL manipulation score plus anomaly/conf "
-                    "maps aligned to the original image. A high score or bright map "
-                    "is a local candidate, not proof; the confidence map says where "
-                    "the map is reliable. This is not a whole-image AI-generation "
-                    "score; use PROBE for that question."
+                    + " This local capability returns a LOCAL manipulation score"
+                    " plus, when the tool supports it, anomaly/confidence maps "
+                    "aligned to the original image. A high score or bright map is a "
+                    "local candidate, not proof; the confidence map says where the "
+                    "map is reliable. This is not a whole-image AI-generation score; "
+                    "use a whole-image origin tool for that question."
                 ).strip(),
             }
             visible["map_coordinates"] = {
@@ -481,7 +500,8 @@ class EvidenceTokenizer:
 
         visible = {
             "evidence_id": token.get("evidence_id"),
-            "expert": source,
+            "expert": call_id,
+            **({"capability": capability_key} if capability_key else {}),
             "measurement": token.get("evidence_name"),
             "status": token.get("status", "measured"),
             "scope": token.get("measurement_scope"),
@@ -495,7 +515,7 @@ class EvidenceTokenizer:
         if artifacts:
             visible["visual_artifacts"] = list(artifacts)
             visible["artifact_meaning"] = (
-                "专家生成的可视化证据图（随该 token 一起投送给模型）。用它们检查"
+                "工具生成的可视化证据图（随该 token 一起投送给模型）。用它们检查"
                 "局部证据，例如 map/conf；高响应是候选而非证明，低 conf 表示该区域"
                 "不可靠。产物图不替代 score，也不是校准概率；坐标用原图 [0,1000]。")
         return visible

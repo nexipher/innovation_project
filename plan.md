@@ -3096,6 +3096,10 @@ Uncertain。
 
 ### 14.3 分阶段实施
 
+**实施顺序以 §14.8 为准（2026-11-30 调整）**：专家能力接口解耦排在第三位
+专家接入和下一轮 SFT 之前；候选专家独立评测可与接口解耦并行，但不进入默认
+工具池。以下步骤保留为原详细清单，冲突处以 §14.8 的顺序为准。
+
 **第 1 步：管线能力梳理与模式接口**
 
 - 做什么：核对 `build_pipeline`、FSM 初始化、prompt builder、verdict parser、
@@ -3319,3 +3323,111 @@ subsampling=2）。按生成底图分组：已有 5 对 + 新增 15 对为开发
 - **产出**：`sft_data/dual_mode20_20261130/{manifest.json,fast/,deep/,independent_scores.json,per_image.csv,comparison.json,report.md}`；
   运行日志 `sft_data/dual_mode20_20261130_run.log`。
 - **边界**：本轮只做这 20 张；未改规则、未扩 200 图、未训练。
+
+### 14.8 实施顺序调整与专家能力接口（2026-11-30）
+
+§14.7 的 20 图 fast/deep 对照保留为**接口改动前基线**，不重跑、不改写；
+后续回归若数值变化，只能归因于接口改动，不能把基线追认成新接口的结果。
+
+**调整后的顺序**：
+
+1. **专家能力接口解耦（本轮）**：提示词、调用路由、结案检查和固定调用基线
+   改走“能力 + 稳定调用 ID”；注册配置负责把调用 ID 绑定到具体专家。
+2. **接口回归（本轮）**：从已有小批选代表图，覆盖单整图工具、单局部工具、
+   补测和深判结案路径；只比较工具调用、证据引用和结论是否变化。
+3. **候选专家独立评测（可并行）**：候选专家继续按既有样本独立对照，
+   不进入默认工具池；评测结果不因接口改动而改写。
+4. **第三位专家接入**：排在接口解耦之后；接入时只新增调用 ID 与绑定，
+   不把专家名写回提示词、路由或结案检查。
+5. **快判低全局分提前判 Real 的独立改进**：排在接口回归之后，作为独立
+   判读改进项验证；不在接口改动里顺手改阈值或提示策略。
+6. **下一轮 SFT**：排在接口解耦、接口回归和判读改进之后。
+   训练源继续与 200 图开发集、30 图验证集、EditBench 开发/留出集隔离。
+
+**接口边界**：
+
+- 模型看到的是可用工具清单：稳定调用 ID、能力类型、能力说明和该工具能提供的
+  证据；模型不需要知道后台 Python 类或权重文件名。
+- 注册配置维护 `调用 ID -> 实际专家 source_name`。后台证据 token 保留实际专家、
+  原始分数、方向、阈值和适用条件；模型可见包使用调用 ID 和能力。
+- 整图能力回答整图来源；局部能力回答编辑与定位。两个局部工具可以有独立调用
+  ID、调用状态和证据归属；模型可以只用其中一位，并说明为什么跳过另一位。
+- 深判局部分项按“是否已有任一有效局部测量”判断覆盖，不要求把同类工具全部
+  调用一遍。
+- 旧记录里的实际专家名和旧工具名仍可解析回调用 ID，保证历史 trace 可读；
+  新记录同时写调用 ID、能力与实际专家。
+
+**本轮验收**：mock 替换一个局部专家绑定后能正常调用，且两个局部工具的状态与
+证据不混淆；再用已有小批的代表图回归单整图工具、单局部工具、补测和深判结案
+路径，报告调用、证据引用和结论变化。本轮保持现有专家、阈值和判读策略不变。
+
+**2026-11-30 落地结果**
+
+- **注册表**：新增 `experts/capability_registry.json` 和
+  `experts/capabilities.py`。每条工具登记 `call_id -> expert source_name`、
+  `capability`（`whole_image_origin` / `local_manipulation`）、排序、
+  可选 `model_note`/`artifacts`/`aliases`。默认绑定：
+  `probe/npr/univfd/freq/noise/jpeg -> whole_image_origin`，
+  `trufor -> local_manipulation`。
+- **模型可见层**：提示词动作段只出现调用 ID、能力说明和该工具能提供的证据；
+  证据包新增 `capability`，`expert` 改为调用 ID。后台 token 同时保留
+  `source`（实际专家）、`call_id`、`capability`、`raw_metric`、方向/阈值。
+- **调用路由**：控制器按注册表把 `<call_x>` 路由到 source；旧 trace 没有
+  `call_id` 时按 `source` 反查调用 ID。`Parser` 接受注册表新增的调用 ID，
+  旧白名单仍保留。
+- **结案检查**：coverage 按能力判断；局部问题只要**任一**服务的局部工具有效
+  测量即覆盖，不要求同类工具全部调用。两个局部工具在状态提示中分行显示各自的
+  调用状态和 evidence_id；深判 synthesis/局部分项检查改为按局部能力触发。
+- **固定调用基线**：`FixedDualMLLM` 默认从注册表取“一个整图 + 一个局部”的
+  调用 ID，不再写死 probe/trufor。
+- **兼容**：旧记录中的 `probe_dino_expert` / `trufor_expert`、旧工具名和
+  旧 evidence token 仍可解析；新 trace 额外记录 `available_tools`、
+  `tool_bindings`、`untried_tools`、`failed_tools`。
+- **Mock 验证**（`tests/test_capability_registry.py`，3 条）：
+  `trufor` 改绑 `second_local_expert` 后，模型调用 `<call_trufor>` 到达新专家；
+  模型可见 `expert=trufor`，后台 `source=second_local_expert`；
+  同时服务 `trufor` 与 `local_b` 时，两者状态、evidence_id、原始分数独立，
+  只测一位即可覆盖局部问题。
+- **小批回归**：`sft_data/capability_regression_20261130/regression_20261130_capability/`
+  用 Base Qwen、原阈值/判读策略跑 4 条代表路径：
+
+  | 路径 | 样本 | 模式 | 基线调用 | 新调用 | 证据引用 | 结论 |
+  |---|---|---|---|---|---|---|
+  | 单 PROBE | ADM 422 | fast | probe | probe | 同 | Fake→Fake |
+  | 单 TruFor | 43680_1 | fast | trufor | trufor | 同 | Fake→Fake |
+  | 补测 | 45359_2 | fast | probe→trufor | probe | 少一条 | Fake→Fake |
+  | 深判结案 | ADM 422 | deep | probe→trufor | 同 | 同 | Fake→Fake |
+
+  3/4 路径调用、证据引用和结论均未变；补测路径在新提示词下提前结案，少一次
+  TruFor 调用，总体结论不变。该变化是接口措辞带来的行为差异，需在快判策略
+  验证中单独复查，不能归因于阈值或控制器规则。
+
+**以后新增或替换专家要改哪些地方**
+
+1. 在 `experts/capability_registry.json` 增加或替换 `tools` 条目：
+   稳定 `call_id`、实际 `expert` source_name、`capability`、排序；局部工具可写
+   `model_note`、`artifacts`、`aliases`。一个 source 只能绑定一个调用 ID。
+2. 在 `main.build_pipeline`（或直接构造 FSM 的调用方）实例化专家，并以
+   source_name 放进 `experts`；显式 `tools=` 使用调用 ID。真实会话不静默缩减
+   工具箱。
+3. 整图工具若需要方向/阈值/覆盖条件，在 `experts/score_semantics.json` 登记；
+   局部工具至少要在 token 里带 `threshold`，否则 evidence pack 用固定诊断阈值
+   并明确写出。模型可见说明仍由能力注册表生成，不把专家产品名写回提示词。
+4. 提示词、调用路由、coverage/certainty/synthesis 和固定调用基线**不需要**
+   改。只有新增一种能力（不是同类新工具）时，才需要新增能力定义并扩展这些
+   按能力分支的检查。
+5. 加两条测试：换绑后 `<call_x>` 到达新专家；同能力两个工具的状态和证据不
+   混淆。旧 source 名/旧 trace 仍要能解析。
+
+**快判策略下一步怎么验证**
+
+- 先保持接口固定，不混入第三位专家或 SFT；以 §14.7 的 20 图结果为改动前基线，
+  只改快判判读规则，不动阈值、专家和控制器。
+- 第一轮用定向子集：5 张“PROBE 低分但局部篡改”的伪造图
+  （55810、53693、41145、67038、55526）+ 同源真图 + 4 张生成图；每个变体只改
+  一条规则（例如“整图低分不能单独判 Real，局部未测时需补测或 Uncertain”），
+  同一 TruFor 缓存、同一贪心解码。
+- 指标：总体判对、真图误报、篡改漏检、弃权（计入分母并单列）、实际调用次数、
+  端到端耗时；必须同时报告“补测路径是否仍会提前结案”（本轮回归已出现一次）。
+- 定向子集稳定后才回到 20 图，再考虑 200 图开发回归；EditBench 100 对留出集
+  继续不动。快判规则未通过小批前，不扩样本、不训练。

@@ -12,7 +12,7 @@ Handles the following XML-like tags:
 
 import json
 import re
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from config import NORMALIZATION_SCALE
 
@@ -201,7 +201,9 @@ class Parser:
         return cls._TAG_NORMALIZE.get(name.lower(), name.lower())
 
     @classmethod
-    def extract_all_calls(cls, text: str) -> List[Tuple[str, Optional[List[int]]]]:
+    def extract_all_calls(cls, text: str,
+                          known_tools: Optional[Iterable[str]] = None
+                          ) -> List[Tuple[str, Optional[List[int]]]]:
         """
         Extract ALL expert calls (any type) from the text.
 
@@ -209,14 +211,19 @@ class Parser:
         image as a whole, I have no region to point at", which is a legal
         request (R9).
 
+        `known_tools` is the session's capability registry: a replacement
+        expert may use a call ID (`local_b`) that the historical whitelist
+        never heard of.  None keeps the old whitelist for old callers.
+
         Returns:
             List of (expert_name, bbox_or_None) tuples.
         """
+        allowed = set(cls.CALLABLE_TOOLS if known_tools is None else known_tools)
         results = []
         for m in cls._RE_CALL_ANY.finditer(text):
             raw_name = m.group(1)
             expert_name = cls._normalize_expert_name(raw_name)
-            if expert_name not in cls.CALLABLE_TOOLS:
+            if expert_name not in allowed:
                 continue
             if m.group(2) is None:
                 results.append((expert_name, None))
@@ -249,12 +256,14 @@ class Parser:
     strip_planning = strip_prose
 
     @classmethod
-    def executable_calls(cls, text: str):
+    def executable_calls(cls, text: str,
+                         known_tools: Optional[Iterable[str]] = None):
         """Calls a session may execute: those outside the prose blocks."""
-        return cls.extract_all_calls(cls.strip_prose(text))
+        return cls.extract_all_calls(cls.strip_prose(text), known_tools=known_tools)
 
     @classmethod
-    def prose_only_calls(cls, text: str) -> List[str]:
+    def prose_only_calls(cls, text: str,
+                         known_tools: Optional[Iterable[str]] = None) -> List[str]:
         """
         Experts whose call tags appear *only* inside a prose block.
 
@@ -264,12 +273,13 @@ class Parser:
         it already did.  Naming the buried tags is what makes the correction
         actionable.
         """
-        seen = {name for name, _ in cls.extract_all_calls(text)}
-        outside = {name for name, _ in cls.executable_calls(text)}
+        seen = {name for name, _ in cls.extract_all_calls(text, known_tools)}
+        outside = {name for name, _ in cls.executable_calls(text, known_tools)}
         return sorted(seen - outside)
 
     @classmethod
-    def protocol_action(cls, text: str) -> dict:
+    def protocol_action(cls, text: str,
+                        known_tools: Optional[Iterable[str]] = None) -> dict:
         """
         What one turn did, judged by the single-action protocol (§4.17 R9).
 
@@ -279,7 +289,7 @@ class Parser:
         protocol correction and execute nothing.
         """
         actionable = cls.strip_prose(text)
-        calls = cls.extract_all_calls(actionable)
+        calls = cls.extract_all_calls(actionable, known_tools=known_tools)
         verdict = cls.has_verdict(actionable)
         violation = None
         if calls and verdict:

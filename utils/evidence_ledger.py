@@ -220,6 +220,9 @@ class ExpertRecord:
 
     source: str
     evidence_id: str = ""
+    # Model-facing call ID (capability interface).  `source` is the actual
+    # expert and remains the ledger's binding key.
+    tool: str = ""
     fields: Dict[str, float] = field(default_factory=dict)
     # 模型当时**真的能看到**的字段（阶段 4.3）。引用了此表以外的字段值，
     # 就是把没给它看过的东西说成测量——数值可能千真万确，引用仍不成立。
@@ -278,10 +281,20 @@ def ledger_view(token: dict) -> dict:
     """
     if not is_slim_pack(token):
         return token
-    source = str(token["expert"])
+    visible_expert = str(token["expert"])
+    source = visible_expert
+    try:
+        from experts.capabilities import load_registry
+
+        binding = load_registry().binding(visible_expert)
+        if binding is not None:
+            source = binding.source_name
+    except Exception:
+        pass
     score = token.get("score") if isinstance(token.get("score"), dict) else {}
     view = {
         "source": source,
+        "call_id": visible_expert,
         "evidence_id": token.get("evidence_id"),
         "evidence_name": score.get("name") or token.get("measurement"),
         "measurement_scope": token.get("scope"),
@@ -357,18 +370,28 @@ class Ledger:
     skipped: List[str] = field(default_factory=list)          # sources asked twice
     served: List[str] = field(default_factory=list)           # tools the policy offered
     system_values: List[float] = field(default_factory=list)  # numbers the system injected
+    tool_names: Dict[str, str] = field(default_factory=dict)  # source -> call ID
+    # source -> extra model-facing names (call IDs) seen in this session.
+    # Session-local, unlike the static SOURCE_WORDS table: the same call ID
+    # may be rebound to a different expert in another run.
+    alias_words: Dict[str, tuple] = field(default_factory=dict)
 
     @classmethod
     def from_session(cls, evidence_chain: Iterable[dict],
                      skipped_sources: Iterable[str] = (),
                      served: Iterable[str] = (),
-                     system_texts: Iterable[str] = ()) -> "Ledger":
+                     system_texts: Iterable[str] = (),
+                     tool_names: Optional[Dict[str, str]] = None) -> "Ledger":
         measured: Dict[str, ExpertRecord] = {}
+        aliases: Dict[str, set] = {}
         for token in evidence_chain or []:
             token = ledger_view(token)
             source = token.get("source")
             if not source:
                 continue
+            call_id = token.get("call_id") or token.get("expert")
+            if call_id:
+                aliases.setdefault(str(source), set()).add(str(call_id))
             record = ExpertRecord(source=source,
                                   evidence_id=str(token.get("evidence_id") or ""))
             for key in ("raw_metric", "strength", "reliability"):
@@ -395,8 +418,14 @@ class Ledger:
         system_values: List[float] = []
         for text in system_texts or ():
             system_values.extend(_numbers(text))
+        for source, call_id in (tool_names or {}).items():
+            if source and call_id:
+                aliases.setdefault(str(source), set()).add(str(call_id))
         return cls(measured=measured, skipped=sorted(set(skipped_sources)),
-                   served=list(served), system_values=system_values)
+                   served=list(served), system_values=system_values,
+                   tool_names=dict(tool_names or {}),
+                   alias_words={source: tuple(sorted(words))
+                                for source, words in aliases.items()})
 
     # ------------------------------------------------------------------
 
@@ -412,19 +441,24 @@ class Ledger:
         the note must not put a label name (Real / Fake) into the model's
         mouth.  The tokens themselves carry those values.
         """
+        def tool_name(source: str) -> str:
+            return self.tool_names.get(source) or source
+
         parts = []
         for source in sorted(self.measured):
             record = self.measured[source]
             metrics = ", ".join(f"{name}={value:g}"
                                 for name, value in sorted(record.metric_fields().items()))
             likelihood = record.probability_fields()
-            tail = f"；校准概率 {len(likelihood)} 项（数值见该专家的 token）" if likelihood else ""
-            parts.append(f"{source}（{record.evidence_id or '无 id'}；{metrics}{tail}）")
+            tail = f"；校准概率 {len(likelihood)} 项（数值见该工具的 token）" if likelihood else ""
+            parts.append(f"{record.tool or tool_name(source)}"
+                         f"（{record.evidence_id or '无 id'}；{metrics}{tail}）")
         ran = "；".join(parts) or "（无）"
-        unrun = ", ".join(sorted(set(self.served) - set(self.measured))) or "（无）"
-        text = f"已执行的专家：{ran}；本会话未执行的专家：{unrun}"
+        unrun = ", ".join(tool_name(source)
+                          for source in sorted(set(self.served) - set(self.measured))) or "（无）"
+        text = f"已执行的专家/工具：{ran}；本会话未执行的专家/工具：{unrun}"
         if self.skipped:
-            text += f"；其中被跳过（重复请求）：{', '.join(self.skipped)}"
+            text += f"；其中被跳过（重复请求）：{', '.join(tool_name(source) for source in self.skipped)}"
         return text
 
     def permitted_numbers(self) -> List[float]:
@@ -452,11 +486,12 @@ class Ledger:
         """
         output: List[dict] = []
         recent: List[str] = []
+        aliases = self.alias_words
         for sentence in SENTENCE_SPLIT.split(text or ""):
             sentence = sentence.strip()
             if not sentence:
                 continue
-            claims, cited = self._sentence_findings(sentence)
+            claims, cited = self._sentence_findings(sentence, aliases)
             output.extend(claims)
             # A direction is often asserted in the sentence after the number
             # ("…0.3431。这表明图像更可能真实。"), so a citation is carried one
@@ -465,17 +500,17 @@ class Ledger:
             # against PROBE from the sentence before it.
             if cited:
                 sources = list(cited)
-            elif recent and not _named_sources(sentence) and ANAPHORIC_START.match(sentence):
+            elif recent and not _named_sources(sentence, aliases) and ANAPHORIC_START.match(sentence):
                 sources = list(recent)
             else:
                 sources = []
-            output.extend(self._direction_findings(sentence, sources))
+            output.extend(self._direction_findings(sentence, sources, aliases))
             recent = list(cited)
         return _dedupe(output)
 
     # -- sentence level -------------------------------------------------
 
-    def _sentence_findings(self, sentence: str) -> Tuple[List[dict], List[str]]:
+    def _sentence_findings(self, sentence: str, aliases=None) -> Tuple[List[dict], List[str]]:
         """Findings in one sentence, and the experts whose values it cites."""
         cleaned = COORDINATE_BLOCK.sub(" ", sentence)
         cleaned = DIMENSION.sub(" ", CALL_TAG.sub(" ", cleaned))
@@ -492,7 +527,7 @@ class Ledger:
             # b2 里就因此把模型的一句观察判成了"声称 jpeg 专家的结果"。
             if not _is_claim(clause):
                 continue
-            named = _named_sources(clause)
+            named = _named_sources(clause, aliases)
             if named:
                 subjects = named
             if not subjects:
@@ -511,7 +546,8 @@ class Ledger:
             findings.extend(skipped)
             ran_subjects = [source for source in subjects if self.ran(source)]
             if ran_subjects:
-                clause_findings, clause_cited = self._numbers_in(clause, ran_subjects)
+                clause_findings, clause_cited = self._numbers_in(
+                    clause, ran_subjects, aliases)
                 findings.extend(clause_findings)
                 cited.extend(clause_cited)
         # A skipped expert is unrun *and* was asked twice; when the clause
@@ -524,7 +560,8 @@ class Ledger:
 
     # -- direction ------------------------------------------------------
 
-    def _direction_findings(self, sentence: str, cited: Sequence[str]) -> List[dict]:
+    def _direction_findings(self, sentence: str, cited: Sequence[str],
+                            aliases=None) -> List[dict]:
         """
         What the sentence *infers* from the values it cites.
 
@@ -536,7 +573,7 @@ class Ledger:
         """
         if not cited:
             return []
-        asserted = _asserted_direction(sentence)
+        asserted = _asserted_direction(sentence, aliases)
         if not asserted:
             return []
         if any(hedge in sentence for hedge in HEDGES):
@@ -600,11 +637,11 @@ class Ledger:
 
     # -- number checking -------------------------------------------------
 
-    def _numbers_in(self, clause: str,
-                    subjects: Sequence[str]) -> Tuple[List[dict], List[str]]:
+    def _numbers_in(self, clause: str, subjects: Sequence[str],
+                    aliases=None) -> Tuple[List[dict], List[str]]:
         cues = _cues(clause)
         system_cue = any(kind == "system" for _, kind in cues)
-        positions = _mention_positions(clause, subjects)
+        positions = _mention_positions(clause, subjects, aliases)
         findings: List[dict] = []
         cited: List[str] = []
         for match in NUMBER.finditer(clause):
@@ -780,10 +817,43 @@ class Ledger:
         return findings
 
 
-def _named_sources(clause: str) -> List[str]:
+def _words_for(source: str, aliases=None) -> List[str]:
+    """Static Chinese/English aliases plus this session's call IDs."""
+    words = list(SOURCE_WORDS.get(source, ()))
+    for word in (aliases or {}).get(source, ()):
+        if str(word).lower() not in {item.lower() for item in words}:
+            words.append(str(word).lower())
+    return words
+
+
+def _all_sources(aliases=None) -> List[str]:
+    return list(dict.fromkeys(list(SOURCE_WORDS) + list((aliases or {}).keys())))
+
+
+def _claimed_aliases(aliases=None) -> Dict[str, str]:
+    """A call ID explicitly bound to one source wins over others' static words."""
+    claimed: Dict[str, str] = {}
+    for source, words in (aliases or {}).items():
+        for word in words:
+            claimed[str(word).lower()] = source
+    return claimed
+
+
+def _effective_words(source: str, aliases=None) -> List[str]:
+    claimed = _claimed_aliases(aliases)
+    words = []
+    for word in _words_for(source, aliases):
+        owner = claimed.get(str(word).lower())
+        if owner is not None and owner != source:
+            continue
+        words.append(word)
+    return words
+
+
+def _named_sources(clause: str, aliases=None) -> List[str]:
     lowered = clause.lower()
-    return [source for source, words in SOURCE_WORDS.items()
-            if any(word in lowered for word in words)]
+    return [source for source in _all_sources(aliases)
+            if any(word in lowered for word in _effective_words(source, aliases))]
 
 
 def _is_claim(clause: str) -> bool:
@@ -840,16 +910,16 @@ def _token_direction(token: dict) -> Tuple[Optional[str], Optional[float], str]:
     return None, None, ""
 
 
-def _mask_sources(text: str) -> str:
+def _mask_sources(text: str, aliases=None) -> str:
     """Blank out expert names so "AI 生成探测器" is not read as a direction."""
     masked = DETECTOR_PHRASE.sub(lambda match: " " * len(match.group(0)), text.lower())
-    for words in SOURCE_WORDS.values():
-        for word in words:
+    for source in _all_sources(aliases):
+        for word in _effective_words(source, aliases):
             masked = masked.replace(word, " " * len(word))
     return masked
 
 
-def _asserted_direction(text: str) -> Optional[str]:
+def _asserted_direction(text: str, aliases=None) -> Optional[str]:
     """
     The direction the text asserts, or None.
 
@@ -859,7 +929,7 @@ def _asserted_direction(text: str) -> Optional[str]:
     one — and are not a finding.
     """
     asserted: set = set()
-    for clause in CLAUSE_SPLIT.split(_mask_sources(text)):
+    for clause in CLAUSE_SPLIT.split(_mask_sources(text, aliases)):
         if not clause.strip():
             continue
         if not any(conn in clause for conn in INFER_CONNECTIVES):
@@ -875,11 +945,12 @@ def _asserted_direction(text: str) -> Optional[str]:
     return asserted.pop() if len(asserted) == 1 else None
 
 
-def _mention_positions(clause: str, sources: Sequence[str]) -> List[Tuple[int, str]]:
+def _mention_positions(clause: str, sources: Sequence[str],
+                       aliases=None) -> List[Tuple[int, str]]:
     lowered = clause.lower()
     positions: List[Tuple[int, str]] = []
     for source in sources:
-        for word in SOURCE_WORDS.get(source, ()):
+        for word in _effective_words(source, aliases):
             start = lowered.find(word)
             while start != -1:
                 positions.append((start, source))

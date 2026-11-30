@@ -1473,3 +1473,15 @@
 * **涉及/修改的文件清单**：新增 `scripts/run_dual_mode_matrix20.py`；`sft_data/dual_mode20_20261130/{manifest.json,fast/,deep/,independent_scores.json,per_image.csv,comparison.json,report.md}`、`sft_data/dual_mode20_20261130_run.log`；`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：40/40 session 完成、0 失败；TruFor 预取缓存 20 张；逐图 CSV 20 行；对比 JSON/报告已生成；fast_savings 符号和四舍五入已修正。
 * **置信度或遗留待办（TODO）**：样本刻意选低 mask/乍看正常的篡改，fast 的局部召回很差；deep 仅 +2 总体且增加 1 个真图误报、出现 2 处改错。下一步应修复“PROBE 假阳性/低分 Real”和“高 TruFor 但无内容证据”的判读，再扩到 200 图；第三位专家与 SFT 未启动。
+
+### [2026-11-30 23:35] - §14.8 专家能力接口解耦与小批回归
+
+* **当前操作动作**：按用户要求先更新 §14 实施顺序，再实现专家能力接口最小解耦：稳定调用 ID + 能力 + 注册绑定；提示词、调用路由、coverage/结案检查和固定调用基线改走能力接口；用 mock 验证换绑与两个局部工具不混淆；从已有小批选 4 条代表路径回归。未改专家、阈值和判读策略，未扩 200 图、未训练。
+* **对应计划锚点**：`plan.md` §14.8；`experts/capability_registry.json`、`experts/capabilities.py`；`sft_data/capability_regression_20261130/`。
+* **接口**：新增 `CapabilityRegistry`，登记 `call_id -> expert source_name`、能力（`whole_image_origin` / `local_manipulation`）、排序、`model_note`/`artifacts`/`aliases`。模型可见的工具说明、证据包 `expert` 和状态/纠错提示使用调用 ID 和能力；后台 token 保留 `source`、`raw_metric`、方向/阈值，并新增 `call_id`/`capability`。旧 trace 无 `call_id` 时按 source 反查；Parser 接受注册表新增调用 ID，旧白名单保留。
+* **结案检查**：coverage 按能力判断；局部问题只要任一服务的局部工具有效测量即覆盖，不要求同类全部调用；两个局部工具在状态提示中分行显示各自状态和 evidence_id；synthesis/局部分项检查按局部能力触发。`FixedDualMLLM` 默认从注册表取整图+局部调用 ID。
+* **Mock 验证**：`tests/test_capability_registry.py` 3 条通过。`trufor` 改绑 `second_local_expert` 后 `<call_trufor>` 到达新专家；模型可见 `expert=trufor`、`capability=local_manipulation`，后台 `source=second_local_expert`、`raw_metric=0.91`。同时服务 `trufor` 与 `local_b` 时，两者状态、evidence_id、原始分数独立；只测一位即可覆盖局部问题。
+* **小批回归**：Base Qwen、原阈值/判读策略，4 条代表路径。单 PROBE ADM 422 fast：probe / `E-9cd887aa4a` / Fake，与基线同。单 TruFor 43680_1 fast：trufor / `E-aed11f3b9c` / Fake，与基线同。补测 45359_2 fast：基线 probe→trufor、两条证据；新版只 probe、`E-cfa151241f`，总体仍 Fake；调用/证据/轮次变化。深判 ADM 422 deep：probe→trufor、同一证据、Fake，与基线同；TruFor 原始分 0.207075→0.207067（GPU 非确定性）。
+* **涉及/修改的文件清单**：新增 `experts/capability_registry.json`、`experts/capabilities.py`、`tests/test_capability_registry.py`、`scripts/run_capability_regression.py`；修改 `main.py`、`mllm/message_builder.py`、`mllm/fixed_dual.py`、`state_machine/controller.py`、`state_machine/evidence_tokenizer.py`、`utils/{coverage,evidence_ledger,parser,certainty}.py` 及对应测试；`sft_data/capability_regression_20261130/regression_20261130_capability/{records.json,comparison.json,traces/**,report.md}`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：全量 pytest 1699 passed / 4 skipped；4/4 回归 session 完成、0 失败；trace 同时记录 `available_tools`、`tool_bindings`、`untried_tools`/`failed_tools` 与 token 的 `source/call_id/capability/raw_metric`；旧 source 名、旧工具名、旧 token 均有测试覆盖。
+* **置信度或遗留待办（TODO）**：3/4 路径稳定；补测路径在新提示词下提前结案，少一次 TruFor 调用，总体结论不变，需在快判策略验证中单独复查，不能归因于阈值或控制器规则。下一步按 §14.8：先固定接口，用 20 图基线和 5 张低 PROBE 篡改图的定向子集验证快判规则；未扩 200、未接第三位专家、未训练。

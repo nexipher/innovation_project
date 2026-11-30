@@ -230,7 +230,7 @@ class TestTheSessionStateIsRestated:
         notes = [turn["value"] for turn in result["conversation"]
                  if turn["from"] == "user" and "本会话状态" in turn["value"]]
         assert len(notes) == 1
-        assert "已执行的专家" in notes[0] and "noise_expert" in notes[0]
+        assert "已执行的专家/工具" in notes[0] and "noise" in notes[0]
         assert "尚可调用" in notes[0]
 
     def test_the_note_repeats_only_what_the_pack_delivered(self, v3):
@@ -250,6 +250,6 @@ class TestTheSessionStateIsRestated:
         result = v3([CALL, _verdict("Fake", 0.8)])
         note = next(turn["value"] for turn in result["conversation"]
                     if turn["from"] == "user" and "本会话状态" in turn["value"])
-        assert "jpeg_expert" in note                # served but not yet called
+        assert "jpeg" in note                     # served but not yet called
         assert "noise_expert" not in note.split("尚可调用")[1]   # already measured
         assert "重复请求" in note

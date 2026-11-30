@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "why": [
+    "模型看到的调用契约（稳定调用 ID + 能力 + 能提供的证据）与后台具体专家解耦。",
+    "新增或替换专家时只改这里的绑定；提示词、调用路由和结案检查按能力读取，不按专家名写死。",
+    "source 仍是后台 trace 的实际专家名；调用 ID 只在模型可见层使用。"
+  ],
+  "capabilities": {
+    "whole_image_origin": {
+      "display_name": "整图来源",
+      "question": "这张图整体是相机拍摄还是 AI 生成？",
+      "model_description": "Answers the whole-image origin question: whether the image as a whole is a camera capture or AI-generated. It provides one whole-image origin score. It locates nothing and cannot answer whether a local region was edited.",
+      "provides": "one whole-image origin score with its range, threshold, direction and conditions",
+      "verdict_field": "whole_image_generation"
+    },
+    "local_manipulation": {
+      "display_name": "局部编辑与定位",
+      "question": "图像中是否有局部内容被添加、删除或替换，以及在哪里？",
+      "model_description": "Answers the local manipulation and localization question: whether part of the image was edited. It provides a local manipulation score plus, when the tool supports it, anomaly/confidence maps and a candidate region. It does not answer whole-image origin.",
+      "provides": "a local manipulation score, and when available anomaly/confidence maps and a candidate region",
+      "verdict_field": "local_manipulation"
+    }
+  },
+  "tools": {
+    "probe": {
+      "expert": "probe_dino_expert",
+      "capability": "whole_image_origin",
+      "order": 10
+    },
+    "npr": {
+      "expert": "npr_expert",
+      "capability": "whole_image_origin",
+      "order": 20
+    },
+    "univfd": {
+      "expert": "univfd_expert",
+      "capability": "whole_image_origin",
+      "order": 30
+    },
+    "trufor": {
+      "expert": "trufor_expert",
+      "capability": "local_manipulation",
+      "order": 40,
+      "artifacts": ["anomaly_map", "confidence_map"],
+      "model_note": "Returns a local manipulation score plus an anomaly map and a confidence map aligned to the original image. A high score or bright map region is a LOCAL candidate, not proof; the confidence map says where the map is reliable. It is not a whole-image AI-generation score and cannot answer whole-image origin."
+    },
+    "freq": {
+      "expert": "frequency_expert_v2",
+      "capability": "whole_image_origin",
+      "order": 90,
+      "legacy": true
+    },
+    "noise": {
+      "expert": "noise_expert",
+      "capability": "whole_image_origin",
+      "order": 91,
+      "legacy": true
+    },
+    "jpeg": {
+      "expert": "jpeg_expert",
+      "capability": "whole_image_origin",
+      "order": 92,
+      "legacy": true
+    }
+  }
+}

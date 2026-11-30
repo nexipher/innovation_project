@@ -1,22 +1,47 @@
-"""Force one PROBE call and one TruFor call before the real Qwen speaks.
+"""Force one whole-image and one local call before the real Qwen speaks.
 
 This is an evaluation-only dialogue mode.  It does **not** replace the model,
-the experts, the evidence package or the controller: the wrapper returns two
+the experts, the evidence package or the controller: the wrapper returns
 protocol-valid call turns, the existing state machine executes them and injects
 their normal evidence tokens, and every later turn is delegated to the same
 real Qwen client.  The fixed calls are recorded separately in the session
 record so a trace cannot be mistaken for autonomous tool choice.
+
+The baseline is expressed in **capabilities**, not expert names: it forces one
+tool with ``whole_image_origin`` and one with ``local_manipulation``, resolved
+from the capability registry.  Replacing TruFor or adding a second local tool
+therefore does not require editing this baseline.
 """
 
 from __future__ import annotations
 
-from typing import Iterable, List
+from typing import Iterable, List, Optional
+
+from experts.capabilities import CapabilityRegistry, load_registry
+
+
+def capability_baseline(registry: Optional[CapabilityRegistry] = None,
+                        local_call: Optional[str] = None) -> tuple:
+    """One whole-image call ID and one local call ID, in registry order."""
+    cap_registry = registry or load_registry()
+    whole = cap_registry.call_ids_for("whole_image_origin")
+    local = cap_registry.call_ids_for("local_manipulation")
+    if not whole or not local:
+        raise ValueError("固定能力基线需要至少一个整图工具和一个局部工具")
+    chosen_local = local_call or local[0]
+    if chosen_local not in local:
+        raise ValueError(f"{chosen_local!r} 不是已绑定的局部工具：{local}")
+    return whole[0], chosen_local
 
 
 class FixedDualMLLM:
     """A thin, resettable wrapper around the real Qwen client."""
 
-    def __init__(self, client, calls: Iterable[str] = ("probe", "trufor")):
+    def __init__(self, client, calls: Optional[Iterable[str]] = None,
+                 registry: Optional[CapabilityRegistry] = None,
+                 local_call: Optional[str] = None):
+        if calls is None:
+            calls = capability_baseline(registry, local_call=local_call)
         self._client = client
         self._calls = tuple(calls)
         self._index = 0

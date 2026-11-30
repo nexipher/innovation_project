@@ -1,0 +1,555 @@
+[
+  {
+    "category": "single_probe",
+    "sample_id": "genimage__ADM__422_adm_85__q95",
+    "request_mode": "fast",
+    "path": "dataset/GenImage_q95/ADM/422_adm_85.jpg",
+    "ground_truth": "Fake",
+    "verdict": "Fake",
+    "verdict_status": "model_concluded",
+    "whole_image_generation": null,
+    "local_manipulation": null,
+    "synthesis": null,
+    "report": "整图来源模型高分支持AI生成，局部编辑未测量但不影响整体结论",
+    "expert_calls": 1,
+    "model_turns": 2,
+    "skipped_duplicate_calls": 0,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 44.05,
+    "trace_path": "sft_data/capability_regression_20261130/regression_20261130_capability/traces/forensic_sft_session_20261130_232956_422_adm_85.json",
+    "tools": [
+      "probe"
+    ],
+    "sources": [
+      "probe_dino_expert"
+    ],
+    "evidence_ids": [
+      "E-9cd887aa4a"
+    ],
+    "raw_scores": [
+      0.999757
+    ],
+    "capabilities": [
+      "whole_image_origin"
+    ],
+    "visible_packs": [
+      {
+        "evidence_id": "E-9cd887aa4a",
+        "expert": "probe",
+        "capability": "whole_image_origin",
+        "measurement": "aigi_discriminator_score",
+        "status": "measured",
+        "scope": "global",
+        "score": {
+          "name": "aigi_discriminator_score",
+          "value": 0.999757,
+          "range": [
+            0.0,
+            1.0
+          ],
+          "direction": "higher_is_fake",
+          "is_calibrated_probability": false,
+          "threshold": 0.5,
+          "threshold_chosen_on": "外部默认",
+          "raw_band": {
+            "label": "高",
+            "english": "high",
+            "range": [
+              0.8,
+              1.0
+            ],
+            "note": "仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。"
+          },
+          "direction_for_this_value": "AI-generated",
+          "measured_performance": {
+            "validation": "C group independent validation",
+            "auroc": 0.986,
+            "note": "已在本项目验证数据上测得；是历史性能，不保证当前图像或目标数据上的表现。"
+          }
+        },
+        "reading": "AI 生成类预测概率 0.9998（外部判别器的原始输出，未经本地校准）。输入预处理：336×336 → pad to ≥336 → 1 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。 A high score points to AI-generated. PROBE returns the model's predicted probability for the AI-generated/fake class (official classification threshold 0.5; higher means the model leans generated). It is an image-level classifier output, NOT a probability calibrated on this project's target data. Use it to support the whole-image generation judgment, not the local-editing judgment; it locates nothing, so regions and coverage must come from localization evidence. Its measured performance on this project's validation is recorded in `measured_performance`; treat it as context, not a guarantee for this image, and allow for expert error and limits on when it applies. It is the detector's own uncalibrated output, never a calibrated probability of Real or Fake, and one measurement is not a cross-expert comparison."
+      }
+    ],
+    "baseline": {
+      "verdict": "Fake",
+      "expert_calls": 1,
+      "model_turns": 2,
+      "halting_reason": "model_concluded",
+      "trace_path": "sft_data/dual_mode_20261130/prototype_20261130_221305/traces/forensic_sft_session_20261130_221310_422_adm_85.json",
+      "tools": [
+        "probe"
+      ],
+      "sources": [
+        "probe_dino_expert"
+      ],
+      "evidence_ids": [
+        "E-9cd887aa4a"
+      ],
+      "raw_scores": [
+        0.999757
+      ]
+    },
+    "changed": {
+      "verdict": false,
+      "calls": false,
+      "turns": false,
+      "tool_order": false,
+      "evidence_ids": false
+    }
+  },
+  {
+    "category": "single_trufor",
+    "sample_id": "autosplice__43680__1__q95",
+    "request_mode": "fast",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/43680_1.jpg",
+    "ground_truth": "Fake",
+    "verdict": "Fake",
+    "verdict_status": "model_concluded",
+    "whole_image_generation": null,
+    "local_manipulation": null,
+    "synthesis": null,
+    "report": "局部篡改检测分数极高且置信度高，支持标志为后期添加；整图来源未测量，但局部证据已足够判定整体为假。",
+    "expert_calls": 1,
+    "model_turns": 2,
+    "skipped_duplicate_calls": 0,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 27.34,
+    "trace_path": "sft_data/capability_regression_20261130/regression_20261130_capability/traces/forensic_sft_session_20261130_233040_43680_1.json",
+    "tools": [
+      "trufor"
+    ],
+    "sources": [
+      "trufor_expert"
+    ],
+    "evidence_ids": [
+      "E-aed11f3b9c"
+    ],
+    "raw_scores": [
+      0.997455
+    ],
+    "capabilities": [
+      "local_manipulation"
+    ],
+    "visible_packs": [
+      {
+        "evidence_id": "E-aed11f3b9c",
+        "expert": "trufor",
+        "capability": "local_manipulation",
+        "measurement": "manipulation_anomaly_score",
+        "status": "measured",
+        "scope": "global",
+        "score": {
+          "name": "manipulation_anomaly_score",
+          "value": 0.997455,
+          "range": [
+            0.0,
+            1.0
+          ],
+          "direction": "higher_is_local_manipulation",
+          "direction_for_this_value": "above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment",
+          "is_calibrated_probability": false,
+          "threshold": 0.5,
+          "threshold_chosen_on": "the local tool's fixed diagnostic threshold, not fitted as a probability",
+          "raw_band": {
+            "label": "高",
+            "english": "high",
+            "range": [
+              0.8,
+              1.0
+            ],
+            "note": "仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。"
+          }
+        },
+        "reading": "局部篡改检测分数 0.9975（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。 This local capability returns a LOCAL manipulation score plus, when the tool supports it, anomaly/confidence maps aligned to the original image. A high score or bright map is a local candidate, not proof; the confidence map says where the map is reliable. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.",
+        "map_coordinates": {
+          "space": "original_image",
+          "bbox_format": "[ymin, xmin, ymax, xmax]",
+          "bbox_units": "normalized_0_1000",
+          "note": "Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions."
+        },
+        "artifact_layout": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "inspection_region_source": "anomaly_region",
+            "region_normalized_1000": [
+              0,
+              12,
+              348,
+              387
+            ],
+            "note": "The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe."
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — high-response crop",
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "inspection_region_source": "anomaly_region",
+            "region_normalized_1000": [
+              0,
+              12,
+              348,
+              387
+            ],
+            "note": "The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe."
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — high-response crop",
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "high-response inspection crop",
+            "inspection_region_source": "anomaly_region",
+            "region_normalized_1000": [
+              0,
+              12,
+              348,
+              387
+            ],
+            "note": "The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe."
+          }
+        },
+        "visual_artifacts": [
+          "traces/evidence/session_20261130_233040_43680_1/model_anomaly_map_E-aed11f3b9c.png",
+          "traces/evidence/session_20261130_233040_43680_1/model_confidence_map_E-aed11f3b9c.png"
+        ],
+        "artifact_meaning": "Attached order: original crop, anomaly-map crop, confidence-map crop. All three panels show the SAME original-image region at the same content size; titles and legends are outside the content. If the layout says the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a new measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. In the confidence map, blue = low reliability and red = high reliability. For the SAME region, first say what is visible in the original, then what the anomaly response is there, then what the reliability is there, then how that combination supports or limits the local conclusion. Do not transfer a red background from the reliability map onto the object; check the object's own location. A bright anomaly is a candidate, not proof; low reliability means do not rely on it. Do not assert a specific edit process (for example 'text was added later') from an anomaly map. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The score is not a whole-image generation probability."
+      }
+    ],
+    "baseline": {
+      "verdict": "Fake",
+      "expert_calls": 1,
+      "model_turns": 2,
+      "halting_reason": "model_concluded",
+      "trace_path": "sft_data/dual_mode_20261130/prototype_20261130_221305/traces/forensic_sft_session_20261130_221409_43680_1.json",
+      "tools": [
+        "trufor"
+      ],
+      "sources": [
+        "trufor_expert"
+      ],
+      "evidence_ids": [
+        "E-aed11f3b9c"
+      ],
+      "raw_scores": [
+        0.997455
+      ]
+    },
+    "changed": {
+      "verdict": false,
+      "calls": false,
+      "turns": false,
+      "tool_order": false,
+      "evidence_ids": false
+    }
+  },
+  {
+    "category": "followup",
+    "sample_id": "autosplice__45359__2__q95",
+    "request_mode": "fast",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/45359_2.jpg",
+    "ground_truth": "Fake",
+    "verdict": "Fake",
+    "verdict_status": "model_concluded",
+    "whole_image_generation": null,
+    "local_manipulation": null,
+    "synthesis": null,
+    "report": "整图来源检测得分0.935（AI生成倾向高），支持整体为AI生成；局部编辑未测量，但不影响整体Fake结论。",
+    "expert_calls": 1,
+    "model_turns": 2,
+    "skipped_duplicate_calls": 0,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 44.71,
+    "trace_path": "sft_data/capability_regression_20261130/regression_20261130_capability/traces/forensic_sft_session_20261130_233108_45359_2.json",
+    "tools": [
+      "probe"
+    ],
+    "sources": [
+      "probe_dino_expert"
+    ],
+    "evidence_ids": [
+      "E-cfa151241f"
+    ],
+    "raw_scores": [
+      0.934969
+    ],
+    "capabilities": [
+      "whole_image_origin"
+    ],
+    "visible_packs": [
+      {
+        "evidence_id": "E-cfa151241f",
+        "expert": "probe",
+        "capability": "whole_image_origin",
+        "measurement": "aigi_discriminator_score",
+        "status": "measured",
+        "scope": "global",
+        "score": {
+          "name": "aigi_discriminator_score",
+          "value": 0.934969,
+          "range": [
+            0.0,
+            1.0
+          ],
+          "direction": "higher_is_fake",
+          "is_calibrated_probability": false,
+          "threshold": 0.5,
+          "threshold_chosen_on": "外部默认",
+          "raw_band": {
+            "label": "高",
+            "english": "high",
+            "range": [
+              0.8,
+              1.0
+            ],
+            "note": "仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。"
+          },
+          "direction_for_this_value": "AI-generated",
+          "measured_performance": {
+            "validation": "C group independent validation",
+            "auroc": 0.986,
+            "note": "已在本项目验证数据上测得；是历史性能，不保证当前图像或目标数据上的表现。"
+          }
+        },
+        "reading": "AI 生成类预测概率 0.9350（外部判别器的原始输出，未经本地校准）。输入预处理：454×336 → pad to ≥336 → 2 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。 A high score points to AI-generated. PROBE returns the model's predicted probability for the AI-generated/fake class (official classification threshold 0.5; higher means the model leans generated). It is an image-level classifier output, NOT a probability calibrated on this project's target data. Use it to support the whole-image generation judgment, not the local-editing judgment; it locates nothing, so regions and coverage must come from localization evidence. Its measured performance on this project's validation is recorded in `measured_performance`; treat it as context, not a guarantee for this image, and allow for expert error and limits on when it applies. It is the detector's own uncalibrated output, never a calibrated probability of Real or Fake, and one measurement is not a cross-expert comparison."
+      }
+    ],
+    "baseline": {
+      "verdict": "Fake",
+      "expert_calls": 2,
+      "model_turns": 3,
+      "halting_reason": "model_concluded",
+      "trace_path": "sft_data/dual_mode_20261130/prototype_20261130_221305/traces/forensic_sft_session_20261130_221442_45359_2.json",
+      "tools": [
+        "probe",
+        "trufor"
+      ],
+      "sources": [
+        "probe_dino_expert",
+        "trufor_expert"
+      ],
+      "evidence_ids": [
+        "E-cfa151241f",
+        "E-9ca1b4874f"
+      ],
+      "raw_scores": [
+        0.934969,
+        0.74251
+      ]
+    },
+    "changed": {
+      "verdict": false,
+      "calls": true,
+      "turns": true,
+      "tool_order": true,
+      "evidence_ids": true
+    }
+  },
+  {
+    "category": "deep_closing",
+    "sample_id": "genimage__ADM__422_adm_85__q95",
+    "request_mode": "deep",
+    "path": "dataset/GenImage_q95/ADM/422_adm_85.jpg",
+    "ground_truth": "Fake",
+    "verdict": "Fake",
+    "verdict_status": "model_concluded",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.999757），该分数远高于阈值，且在本项目验证集上表现良好，支持其为 AI 生成。trufor 工具返回的局部篡改检测分数为 0.207067，低于其 0.5 的诊断阈值，表明未检测到显著局部编辑，因此局部维度为 Not tampered。整体判断为 Fake，因为整图来源为 AI 生成，且局部编辑未被检测到。",
+    "report": "图像被判定为 AI 生成，局部编辑未被检测到，整体为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "skipped_duplicate_calls": 0,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 60.38,
+    "trace_path": "sft_data/capability_regression_20261130/regression_20261130_capability/traces/forensic_sft_session_20261130_233152_422_adm_85.json",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "sources": [
+      "probe_dino_expert",
+      "trufor_expert"
+    ],
+    "evidence_ids": [
+      "E-9cd887aa4a",
+      "E-8e394fd8b6"
+    ],
+    "raw_scores": [
+      0.999757,
+      0.207067
+    ],
+    "capabilities": [
+      "whole_image_origin",
+      "local_manipulation"
+    ],
+    "visible_packs": [
+      {
+        "evidence_id": "E-9cd887aa4a",
+        "expert": "probe",
+        "capability": "whole_image_origin",
+        "measurement": "aigi_discriminator_score",
+        "status": "measured",
+        "scope": "global",
+        "score": {
+          "name": "aigi_discriminator_score",
+          "value": 0.999757,
+          "range": [
+            0.0,
+            1.0
+          ],
+          "direction": "higher_is_fake",
+          "is_calibrated_probability": false,
+          "threshold": 0.5,
+          "threshold_chosen_on": "外部默认",
+          "raw_band": {
+            "label": "高",
+            "english": "high",
+            "range": [
+              0.8,
+              1.0
+            ],
+            "note": "仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。"
+          },
+          "direction_for_this_value": "AI-generated",
+          "measured_performance": {
+            "validation": "C group independent validation",
+            "auroc": 0.986,
+            "note": "已在本项目验证数据上测得；是历史性能，不保证当前图像或目标数据上的表现。"
+          }
+        },
+        "reading": "AI 生成类预测概率 0.9998（外部判别器的原始输出，未经本地校准）。输入预处理：336×336 → pad to ≥336 → 1 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。 A high score points to AI-generated. PROBE returns the model's predicted probability for the AI-generated/fake class (official classification threshold 0.5; higher means the model leans generated). It is an image-level classifier output, NOT a probability calibrated on this project's target data. Use it to support the whole-image generation judgment, not the local-editing judgment; it locates nothing, so regions and coverage must come from localization evidence. Its measured performance on this project's validation is recorded in `measured_performance`; treat it as context, not a guarantee for this image, and allow for expert error and limits on when it applies. It is the detector's own uncalibrated output, never a calibrated probability of Real or Fake, and one measurement is not a cross-expert comparison."
+      },
+      {
+        "evidence_id": "E-8e394fd8b6",
+        "expert": "trufor",
+        "capability": "local_manipulation",
+        "measurement": "manipulation_anomaly_score",
+        "status": "measured",
+        "scope": "global",
+        "score": {
+          "name": "manipulation_anomaly_score",
+          "value": 0.207067,
+          "range": [
+            0.0,
+            1.0
+          ],
+          "direction": "higher_is_local_manipulation",
+          "direction_for_this_value": "below the tool's diagnostic threshold — no strong local response; NOT proof that the image is untampered and NOT a whole-image AI-generation judgment",
+          "is_calibrated_probability": false,
+          "threshold": 0.5,
+          "threshold_chosen_on": "the local tool's fixed diagnostic threshold, not fitted as a probability",
+          "raw_band": {
+            "label": "较低",
+            "english": "lower",
+            "range": [
+              0.2,
+              0.4
+            ],
+            "note": "仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。"
+          }
+        },
+        "reading": "局部篡改检测分数 0.2071（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。 This local capability returns a LOCAL manipulation score plus, when the tool supports it, anomaly/confidence maps aligned to the original image. A high score or bright map is a local candidate, not proof; the confidence map says where the map is reliable. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.",
+        "map_coordinates": {
+          "space": "original_image",
+          "bbox_format": "[ymin, xmin, ymax, xmax]",
+          "bbox_units": "normalized_0_1000",
+          "note": "Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions."
+        },
+        "artifact_layout": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "inspection_region_source": "anomaly_region",
+            "region_normalized_1000": [
+              121,
+              309,
+              227,
+              516
+            ],
+            "note": "The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe."
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — high-response crop",
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "inspection_region_source": "anomaly_region",
+            "region_normalized_1000": [
+              121,
+              309,
+              227,
+              516
+            ],
+            "note": "The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe."
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — high-response crop",
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "high-response inspection crop",
+            "inspection_region_source": "anomaly_region",
+            "region_normalized_1000": [
+              121,
+              309,
+              227,
+              516
+            ],
+            "note": "The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe."
+          }
+        },
+        "visual_artifacts": [
+          "traces/evidence/session_20261130_233152_422_adm_85/model_anomaly_map_E-8e394fd8b6.png",
+          "traces/evidence/session_20261130_233152_422_adm_85/model_confidence_map_E-8e394fd8b6.png"
+        ],
+        "artifact_meaning": "Attached order: original crop, anomaly-map crop, confidence-map crop. All three panels show the SAME original-image region at the same content size; titles and legends are outside the content. If the layout says the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a new measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. In the confidence map, blue = low reliability and red = high reliability. For the SAME region, first say what is visible in the original, then what the anomaly response is there, then what the reliability is there, then how that combination supports or limits the local conclusion. Do not transfer a red background from the reliability map onto the object; check the object's own location. A bright anomaly is a candidate, not proof; low reliability means do not rely on it. Do not assert a specific edit process (for example 'text was added later') from an anomaly map. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The score is not a whole-image generation probability."
+      }
+    ],
+    "baseline": {
+      "verdict": "Fake",
+      "expert_calls": 2,
+      "model_turns": 4,
+      "halting_reason": "model_concluded",
+      "trace_path": "sft_data/dual_mode_20261130/prototype_20261130_221305/traces/forensic_sft_session_20261130_221608_422_adm_85.json",
+      "tools": [
+        "probe",
+        "trufor"
+      ],
+      "sources": [
+        "probe_dino_expert",
+        "trufor_expert"
+      ],
+      "evidence_ids": [
+        "E-9cd887aa4a",
+        "E-8e394fd8b6"
+      ],
+      "raw_scores": [
+        0.999757,
+        0.207075
+      ]
+    },
+    "changed": {
+      "verdict": false,
+      "calls": false,
+      "turns": false,
+      "tool_order": false,
+      "evidence_ids": false
+    }
+  }
+]

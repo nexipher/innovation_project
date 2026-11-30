@@ -19,7 +19,7 @@ from state_machine.evidence_tokenizer import EvidenceTokenizer
 pytestmark = pytest.mark.core
 
 # 模型可见的必有字段（visual_artifacts 只在有产物时出现）
-REQUIRED = ("evidence_id", "expert", "measurement", "status", "scope", "score", "reading")
+REQUIRED = ("evidence_id", "expert", "capability", "measurement", "status", "scope", "score", "reading")
 # 只能在后台出现的字段：任何一项出现在模型可见包里，都是这次拆分白做了
 BACKGROUND_ONLY = ("strength", "raw_metric", "support", "support_raw",
                    "calibrated_likelihood", "reliability", "applicability",

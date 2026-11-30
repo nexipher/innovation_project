@@ -26,6 +26,7 @@ from config import (
     SYSTEM_PROMPT,
     TURN_COST_WEIGHT,
 )
+from experts.capabilities import CapabilityRegistry, load_registry
 from utils.image_utils import ImageUtils
 from utils.coordinate_transformer import CoordinateTransformer
 from utils.evidence_consistency import EvidenceConsistencyChecker
@@ -120,11 +121,12 @@ _EXPERT_ALIASES = {
 }
 
 
-def _expert_label(source: str) -> str:
-    return _EXPERT_LABELS.get(source, source)
+def _expert_label(source: str, tool_names: Optional[Dict[str, str]] = None) -> str:
+    return (tool_names or {}).get(source) or _EXPERT_LABELS.get(source, source)
 
 
-def _cited_untried_experts(output: str, untried: List[str]) -> List[str]:
+def _cited_untried_experts(output: str, untried: List[str],
+                           tool_names: Optional[Dict[str, str]] = None) -> List[str]:
     """
     Which still-callable experts does the closing text name as *not called*?
 
@@ -147,7 +149,10 @@ def _cited_untried_experts(output: str, untried: List[str]) -> List[str]:
         r"no\s+need|not\s+necessary|not\s+applicable)", re.I)
     found: List[str] = []
     for source in untried:
-        aliases = _EXPERT_ALIASES.get(source, (source,))
+        aliases = list(_EXPERT_ALIASES.get(source, (source,)))
+        call_id = (tool_names or {}).get(source)
+        if call_id and call_id not in aliases:
+            aliases.append(call_id)
         alias = "(?:" + "|".join(re.escape(name) for name in aliases) + ")"
         patterns = (
             re.compile(rf"{uncalled}.{{0,24}}{called}.{{0,24}}{alias}", re.I),
@@ -174,16 +179,24 @@ def _cited_untried_experts(output: str, untried: List[str]) -> List[str]:
 
 
 def _closing_gap(output: str, candidate_verdict: Optional[dict], served,
-                 measured_sources: Dict[str, str], failed_sources) -> Optional[dict]:
-    """A legal Uncertain that names an untried, still-callable expert as the gap."""
+                 measured_sources: Dict[str, str], failed_sources,
+                 tool_names: Optional[Dict[str, str]] = None) -> Optional[dict]:
+    """A legal Uncertain that names an untried, still-callable tool as the gap."""
     if (candidate_verdict or {}).get("verdict") != "Uncertain":
         return None
     untried = [source for source in (served or [])
                if source not in measured_sources and source not in failed_sources]
-    cited = _cited_untried_experts(output, untried)
+    cited = _cited_untried_experts(output, untried, tool_names)
     if not cited:
         return None
-    return {"cited_experts": cited, "untried_experts": untried}
+    return {
+        "cited_experts": cited,
+        "untried_experts": untried,
+        # The model-facing record uses call IDs; the source lists above stay
+        # for the audit and for old traces.
+        "cited_tools": [_expert_label(source, tool_names) for source in cited],
+        "untried_tools": [_expert_label(source, tool_names) for source in untried],
+    }
 
 
 class ForensicStateMachine:
@@ -242,6 +255,7 @@ class ForensicStateMachine:
         allow_exploration: bool = True,
         condition: Optional[str] = None,
         request_mode: str = "deep",
+        capability_registry: Optional[CapabilityRegistry] = None,
     ):
         """
         Args:
@@ -274,9 +288,10 @@ class ForensicStateMachine:
         if request_mode not in ("fast", "deep"):
             raise ValueError(f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
         self._request_mode = request_mode
+        self._capabilities = capability_registry or load_registry()
 
         self._mllm = mllm_client
-        self._experts = experts  # {"frequency_expert": ..., "noise_expert": ..., "jpeg_expert": ...}
+        self._experts = experts  # source_name -> BaseExpert instance
         self._logger = logger or SessionLogger()
         self._evidence_injection = evidence_injection
         self._allow_exploration = allow_exploration
@@ -287,11 +302,64 @@ class ForensicStateMachine:
         self._reliability_table = (ReliabilityTable.load()
                                    if self._uses_reference else None)
 
-        # Build reverse lookup for expert dispatch
+        # Build reverse lookup for expert dispatch.  The capability registry
+        # is the authority: a call ID is bound to a source_name there, and a
+        # replacement expert is reached by changing that binding.  The legacy
+        # map only fills in experts the registry does not mention (old custom
+        # sessions), and never overrides a registry binding.
         self._expert_by_call: Dict[str, str] = {}
+        self._call_by_source: Dict[str, str] = {}
+        for binding in self._capabilities.tools:
+            if binding.source_name in self._experts:
+                self._expert_by_call[binding.call_id] = binding.source_name
+                self._call_by_source[binding.source_name] = binding.call_id
         for call_name, source_name in self.EXPERT_KEY_MAP.items():
-            if source_name in self._experts:
-                self._expert_by_call[call_name] = source_name
+            if source_name not in self._experts:
+                continue
+            if source_name in self._call_by_source:
+                continue
+            if call_name in self._expert_by_call:
+                continue
+            self._expert_by_call[call_name] = source_name
+            self._call_by_source[source_name] = call_name
+        # Parser's whitelist is static for old sessions; add every call ID
+        # this registry can serve.  Unknown tags remain unparsed, which is the
+        # existing "this tag is not a tool" behaviour.
+        self._known_parser_tools = set(Parser.CALLABLE_TOOLS) | set(
+            self._expert_by_call) | set(self._capabilities.tool_ids())
+
+    # ------------------------------------------------------------------
+    # Capability interface
+    # ------------------------------------------------------------------
+
+    def _tool_id(self, source_name: str) -> str:
+        """The model-facing call ID for an expert source name."""
+        return self._call_by_source.get(source_name, source_name)
+
+    def _capability_key(self, source_name: str) -> Optional[str]:
+        binding = self._capabilities.binding_for_source(source_name)
+        return binding.capability if binding else None
+
+    def _capability_tool_ids(self, capability: str) -> List[str]:
+        return [binding.call_id for binding in self._capabilities.tools_for(capability)
+                if binding.source_name in self._experts]
+
+    def _local_tool_ids(self) -> List[str]:
+        return self._capability_tool_ids("local_manipulation")
+
+    def _whole_tool_ids(self) -> List[str]:
+        return self._capability_tool_ids("whole_image_origin")
+
+    def _has_local_capability(self) -> bool:
+        return bool(self._local_tool_ids())
+
+    def _measured_with_capability(self, evidence_chain: List[dict],
+                                  capability: str) -> List[str]:
+        """Source names with a valid measurement under a capability."""
+        sources = set(self._capabilities.sources_for(capability))
+        return [token.get("source") for token in evidence_chain
+                if token.get("source") in sources
+                and token.get("status", "measured") != "failed"]
 
     # ------------------------------------------------------------------
     # Public API
@@ -417,6 +485,7 @@ class ForensicStateMachine:
                     evidence_chain, skipped_sources=skipped_sources,
                     served=list(self._experts),
                     system_texts=self._system_texts(conversation),
+                    tool_names=self._call_by_source,
                 )
                 v1_findings = v1_ledger.findings(raw_output)
                 v1_defects = [f for f in v1_findings
@@ -432,7 +501,7 @@ class ForensicStateMachine:
                 candidate_verdict.setdefault("verdict_status", "model_concluded")
                 candidate_verdict["conclusion"] = {
                     "source": "v1_candidate",
-                    "calls": [name for name, _ in Parser.executable_calls(raw_output)],
+                    "calls": [name for name, _ in Parser.executable_calls(raw_output, self._known_parser_tools)],
                     "calls_executed": False,
                     "verdict_parse": "ok",
                 }
@@ -445,7 +514,7 @@ class ForensicStateMachine:
             # tools at once, is answered with a protocol correction and
             # **nothing is executed**: the executor never picks a half for
             # the model, and the trace records that the turn was refused.
-            action = Parser.protocol_action(raw_output)
+            action = Parser.protocol_action(raw_output, self._known_parser_tools)
             if action["violation"]:
                 protocol_violations += 1
                 protocol = (
@@ -522,7 +591,7 @@ class ForensicStateMachine:
                         if source_name not in skipped_sources:
                             skipped_sources.append(source_name)
                         notice = (
-                            f"[System: {source_name} 已在本会话对整图测量过"
+                            f"[System: 工具 `{self._tool_id(source_name)}` 已在本会话对整图测量过"
                             f"（{measured_sources[source_name]}），整图测量与区域无关，"
                             f"重复调用不会产生新的测量，已跳过执行。请转向尚未解决的"
                             f"问题；若现有证据已足够，再说明结案依据。]"
@@ -555,6 +624,8 @@ class ForensicStateMachine:
                         evidence_chain.append({
                             "evidence_id": f"E-failed-{source_name}",
                             "source": source_name,
+                            "call_id": self._tool_id(source_name),
+                            "capability": self._capability_key(source_name),
                             "evidence_name": getattr(expert, "evidence_name", source_name),
                             "status": "failed",
                             "failure_kind": failure_kind,
@@ -564,7 +635,8 @@ class ForensicStateMachine:
                         })
                         self._logger.add_evidence(evidence_chain[-1])
                         notice = (
-                            f"[System: {source_name} 执行失败（{type(exc).__name__}）。"
+                            f"[System: 工具 `{self._tool_id(source_name)}` 执行失败"
+                            f"（{type(exc).__name__}）。"
                             "**这不是中性测量，也不是证据**：不要把它当作已获得的测量。"
                             "这是一项缺失的测量；请说明它限制了哪一问。"
                             "先检查其他仍可调用的工具能否回答同一问题或另一个问题；"
@@ -578,7 +650,9 @@ class ForensicStateMachine:
                         # sees what failed and what is still callable in one
                         # place — the same state note used after a success.
                         state_note = self._state_note(
-                            evidence_chain, list(self._experts), measured_sources)
+                            evidence_chain, list(self._experts), measured_sources,
+                            tool_names=self._call_by_source,
+                            registry=self._capabilities)
                         self._logger.add_system_message(state_note)
                         conversation.append({"from": "user", "value": state_note})
                         continue
@@ -609,6 +683,9 @@ class ForensicStateMachine:
                         applicability_conditions=calibration["applicability_conditions"] if calibration else None,
                         calibration=self._calibration_block(calibration),
                     )
+                    evidence_token["call_id"] = self._tool_id(expert_result.source)
+                    evidence_token["capability"] = self._capability_key(
+                        expert_result.source)
 
                     # G3-b: settle the token's direction before anything reads
                     # it — the calibrated likelihood is the authority, the
@@ -795,7 +872,9 @@ class ForensicStateMachine:
                         # model from going back for a measurement it already
                         # has (41 of 56 acceptance sessions did).
                         state_note = self._state_note(
-                            evidence_chain, list(self._experts), measured_sources)
+                            evidence_chain, list(self._experts), measured_sources,
+                            tool_names=self._call_by_source,
+                            registry=self._capabilities)
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
             else:
@@ -803,7 +882,7 @@ class ForensicStateMachine:
                 # correction that says what is actually wrong.
                 valid, msg = Parser.validate_tag_structure(raw_output)
                 if not valid:
-                    correction = self._format_correction(raw_output, msg)
+                    correction = self._format_correction(raw_output, msg, self._known_parser_tools)
                     self._logger.add_system_message(correction)
                     conversation.append({"from": "user", "value": correction})
 
@@ -923,16 +1002,17 @@ class ForensicStateMachine:
                         and expert_call_count < MAX_EXPERT_CALLS):
                     gap = _closing_gap(
                         raw_output, candidate_verdict, list(self._experts),
-                        measured_sources, failed_sources)
+                        measured_sources, failed_sources, self._call_by_source)
                     if gap:
                         preclose_check_sent = True
-                        labels = "、".join(_expert_label(source)
-                                           for source in gap["cited_experts"])
+                        labels = "、".join(gap["cited_tools"])
                         preclose_checks.append({
                             "turn": model_turn_count,
                             "verdict": "Uncertain",
                             "cited_experts": gap["cited_experts"],
                             "untried_experts": gap["untried_experts"],
+                            "cited_tools": gap["cited_tools"],
+                            "untried_tools": gap["untried_tools"],
                             "after_check": "awaiting",
                         })
                         note = (
@@ -957,7 +1037,8 @@ class ForensicStateMachine:
                 coverage_now = (
                     coverage_issues(
                         candidate_verdict or {}, raw_output, evidence_chain,
-                        list(self._experts))
+                        list(self._experts),
+                        registry=self._capabilities)
                     if (HALTING_POLICY == "v3" and accepted
                         and self._request_mode == "deep") else []
                 )
@@ -969,7 +1050,7 @@ class ForensicStateMachine:
                     coverage_check_sent = True
                     coverage_original_output = raw_output
                     coverage_original_issues = coverage_now
-                    coverage_feedback = coverage_note(coverage_now)
+                    coverage_feedback = coverage_note(coverage_now, self._capabilities)
                     self._logger.add_system_message(coverage_feedback)
                     conversation.append({"from": "user", "value": coverage_feedback})
                     previous_action = None
@@ -1004,7 +1085,7 @@ class ForensicStateMachine:
                 # two dimensions.  Fast mode deliberately does not.
                 synthesis_now = (
                     self._request_mode == "deep"
-                    and "trufor_expert" in self._experts
+                    and self._has_local_capability()
                     and not str((candidate_verdict or {}).get("synthesis") or "").strip()
                 )
                 if (HALTING_POLICY == "v3" and accepted
@@ -1035,6 +1116,7 @@ class ForensicStateMachine:
                     evidence_chain, skipped_sources=skipped_sources,
                     served=list(self._experts),
                     system_texts=self._system_texts(conversation),
+                    tool_names=self._call_by_source,
                 )
                 if accepted and (candidate_verdict or {}).get("report"):
                     final_output = raw_output
@@ -1052,7 +1134,7 @@ class ForensicStateMachine:
                     # A closing turn's calls are never executed (the controller
                     # does not run the measurement engine from this entry), so
                     # any call written here is recorded as unexecuted.
-                    adopted_calls = [name for name, _ in Parser.executable_calls(final_output)]
+                    adopted_calls = [name for name, _ in Parser.executable_calls(final_output, self._known_parser_tools)]
                     adopted_calls_executed = False
                 findings = ledger.findings(final_output)
                 # §4.17 R5: only *defects* are corrected automatically.  A
@@ -1093,7 +1175,7 @@ class ForensicStateMachine:
                     # a training sample must not show a call as part of the
                     # answer that produced a verdict.
                     adopted_from = "correction"
-                    adopted_calls = [name for name, _ in Parser.executable_calls(final_output)]
+                    adopted_calls = [name for name, _ in Parser.executable_calls(final_output, self._known_parser_tools)]
                     adopted_calls_executed = False
                 model_candidate = Parser.parse_verdict(final_output) or {}
                 conclusion = {
@@ -1178,7 +1260,8 @@ class ForensicStateMachine:
                     if check.get("after_check") == "awaiting":
                         check["after_check"] = "concluded_without_new_measurement"
                 abstention_cited_untried_expert = (
-                    _cited_untried_experts(final_output, untried_experts)
+                    _cited_untried_experts(
+                        final_output, untried_experts, self._call_by_source)
                     if final_label == "Uncertain" else [])
                 if self._request_mode == "deep":
                     joint_fields, joint_issues = extract_joint_verdict(
@@ -1194,7 +1277,7 @@ class ForensicStateMachine:
                 # Review flags only; the model's bbox is preserved verbatim.
                 map_stats = next(
                     (token.get("map_stats") for token in evidence_chain
-                     if token.get("source") == "trufor_expert"
+                     if self._capability_key(token.get("source")) == "local_manipulation"
                      and token.get("map_stats")),
                     None,
                 )
@@ -1206,7 +1289,8 @@ class ForensicStateMachine:
                 if HALTING_POLICY == "v3" and self._request_mode == "deep":
                     final_coverage_issues = coverage_issues(
                         model_candidate, final_output, evidence_chain,
-                        list(self._experts))
+                        list(self._experts),
+                        registry=self._capabilities)
                     remaining_actionable = actionable_coverage(
                         final_coverage_issues)
                     if coverage_check_sent:
@@ -1236,7 +1320,7 @@ class ForensicStateMachine:
                             f"{issue.get('message')}"
                             for issue in remaining_actionable)
                 synthesis_text = ""
-                if self._request_mode == "deep" and "trufor_expert" in self._experts:
+                if self._request_mode == "deep" and self._has_local_capability():
                     synthesis_text = str(
                         (model_candidate or {}).get("synthesis") or "").strip()
                     if synthesis_check_sent:
@@ -1256,18 +1340,19 @@ class ForensicStateMachine:
                         joint_issues.append(
                             "deep synthesis missing from the adopted conclusion")
                 if (self._request_mode == "deep"
-                        and "trufor_expert" in self._experts
+                        and self._has_local_capability()
                         and not joint_fields):
                     joint_issues.append(
                         "joint verdict fields missing from the adopted conclusion")
                 if (self._request_mode == "deep"
-                        and "trufor_expert" in self._experts
+                        and self._has_local_capability()
                         and joint_fields.get("local_manipulation")
                         in ("Tampered", "Not tampered")
-                        and not any(token.get("source") == "trufor_expert"
-                                    for token in evidence_chain)):
+                        and not self._measured_with_capability(
+                            evidence_chain, "local_manipulation")):
                     joint_issues.append(
-                        "local manipulation judgment without a TruFor measurement")
+                        "local manipulation judgment without a local-capability "
+                        "measurement")
                 model_primary = model_candidate.get("primary_evidence")
                 if (isinstance(model_primary, list)
                         and all(isinstance(item, str) for item in model_primary)):
@@ -1291,7 +1376,7 @@ class ForensicStateMachine:
                     ),
                     **({"synthesis": synthesis_text}
                        if self._request_mode == "deep"
-                       and "trufor_expert" in self._experts else {}),
+                       and self._has_local_capability() else {}),
                     **joint_fields,
                     # 参考后验与预计收益只属于 v1/v2 复算；v3 里这些字段**不出现**，
                     # 而不是写成 0.5/0.0 那种"看起来像算过"的缺省值。
@@ -1414,12 +1499,21 @@ class ForensicStateMachine:
                 reference = (final_verdict or {}).get("reference") or {}
                 v3_signals["advisory_notes"] = list(reference.get("advisory") or [])
                 v3_signals["reference_recommendation"] = reference.get("recommendation")
+        tool_bindings = {
+            call_id: {
+                "expert": source_name,
+                "capability": self._capability_key(source_name),
+            }
+            for call_id, source_name in sorted(self._expert_by_call.items())
+        }
         counters = self._build_counters(
             model_turn_count, expert_call_count,
             suppressed_duplicate_count, evidence_chain,
             skipped_duplicate_calls=skipped_duplicate_calls,
             policy_decision=policy_decision,
             available_experts=list(self._experts),
+            available_tools=sorted(self._expert_by_call),
+            tool_bindings=tool_bindings,
             evidence_check=evidence_check,
             conclusion=(final_verdict or {}).get("conclusion"),
             v3_signals=v3_signals,
@@ -1429,7 +1523,12 @@ class ForensicStateMachine:
             preclose_checks=list(preclose_checks),
             untried_experts=list(untried_experts),
             failed_experts=list(failed_experts),
+            untried_tools=[self._tool_id(source) for source in untried_experts],
+            failed_tools=[self._tool_id(source) for source in failed_experts],
             abstention_cited_untried_expert=list(abstention_cited_untried_expert),
+            abstention_cited_untried_tool=[
+                self._tool_id(source)
+                for source in abstention_cited_untried_expert],
             condition=self._condition,
             verdict_status=(final_verdict or {}).get("verdict_status"),
             verdict_label=(final_verdict or {}).get("verdict"),
@@ -1474,7 +1573,7 @@ class ForensicStateMachine:
         answers apart; the fields are copied only when the model wrote them.
         """
         if (self._request_mode != "deep"
-                or "trufor_expert" not in self._experts
+                or not self._has_local_capability()
                 or not isinstance(verdict, dict)):
             return verdict
         fields, issues = extract_joint_verdict(
@@ -1565,7 +1664,7 @@ class ForensicStateMachine:
         return HaltingPolicyV2.expert_weights(separations)
 
     @staticmethod
-    def _format_correction(text: str, message: str) -> str:
+    def _format_correction(text: str, message: str, known_tools=None) -> str:
         """
         A correction the model can act on (§4.17).
 
@@ -1575,7 +1674,7 @@ class ForensicStateMachine:
         a message telling it to do what it had already done.  When the tags
         are buried, the correction quotes the exact line to move.
         """
-        buried = Parser.prose_only_calls(text)
+        buried = Parser.prose_only_calls(text, known_tools)
         if buried:
             tags = "  ".join(f"<call_{name}></call_{name}>" for name in buried)
             return (
@@ -1604,22 +1703,31 @@ class ForensicStateMachine:
         }
 
     @staticmethod
-    def _state_note(evidence_chain: List[dict], served, measured_sources: Dict[str, str]) -> str:
+    def _state_note(evidence_chain: List[dict], served, measured_sources: Dict[str, str],
+                    tool_names: Optional[Dict[str, str]] = None,
+                    registry: Optional[CapabilityRegistry] = None) -> str:
         """
         What the session has, said plainly, after every measurement (§4.17).
 
-        41 of the 56 acceptance sessions asked for an expert it had already
+        41 of the 56 acceptance sessions asked for a tool it had already
         measured (the notice was sent, the request was skipped) — so the
         result had been delivered and the model still went back for it.  The
         answer is not to hide the token but to stop making the model
-        re-derive the state from a JSON blob: the executed experts, their key
+        re-derive the state from a JSON blob: the executed tools, their key
         fields, and what is still available, restated after every measurement.
         The full token stays in the conversation above this line.
 
-        What "their key fields" means depends on what that session delivered
-        (`_state_line`): under slim delivery the note must not put back the
-        fields the pack just withheld.
+        The note is grouped by capability, not by expert name.  Two local
+        tools therefore appear as two independent rows with their own status
+        and evidence_id; one valid local measurement covers the local
+        question, and the model may explain why it skipped the other.
         """
+        cap_registry = registry or load_registry()
+        names = dict(tool_names or {})
+
+        def tool_id(source: str) -> str:
+            return names.get(source) or cap_registry.call_id_for_source(source) or source
+
         lines = [_state_line(token) for token in evidence_chain]
         # "Failed" means executed and failed; "untried" means served and never
         # executed.  They are different gaps and the note keeps them apart.
@@ -1649,35 +1757,47 @@ class ForensicStateMachine:
             return (f"执行失败（{detail}）；这是缺失的测量" if detail
                     else "执行失败；这是缺失的测量")
 
+        groups: Dict[str, List[str]] = {}
+        for source in (served or []):
+            binding = cap_registry.binding_for_source(source)
+            key = binding.capability if binding else "other"
+            groups.setdefault(key, []).append(source)
+        order = [key for key in ("whole_image_origin", "local_manipulation", "other")
+                 if key in groups]
         question_lines = []
-        if "probe_dino_expert" in (served or []):
-            question_lines.append(
-                f"- 整图生成（PROBE）：{question_status('probe_dino_expert')}")
-        if "trufor_expert" in (served or []):
-            question_lines.append(
-                f"- 局部编辑（TruFor）：{question_status('trufor_expert')}")
+        for key in order:
+            if key == "other":
+                heading = "- 其他工具"
+            else:
+                capability = cap_registry.capability(key)
+                heading = f"- {capability.display_name}（{key}）"
+            question_lines.append(heading)
+            for source in groups[key]:
+                question_lines.append(f"  - {tool_id(source)}：{question_status(source)}")
         status_block = ("\n问题状态：\n" + "\n".join(question_lines)
                         if question_lines else "")
-        remaining_text = "、".join(remaining) if remaining else "（无）"
-        failed_text = "、".join(sorted(failed_sources)) if failed_sources else "（无）"
+        remaining_text = "、".join(tool_id(source) for source in remaining) or "（无）"
+        failed_text = "、".join(tool_id(source) for source in sorted(failed_sources)) or "（无）"
         local_note = ""
-        if "trufor_expert" in (served or []):
+        if "local_manipulation" in groups:
             local_note = (
-                "\n局部问题只能用 TruFor 的测量回答；尚未测量时不要写成 "
+                "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
                 "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
                 "整图 AI-generated 不会使局部变成 Not applicable。"
-                "若 TruFor 尚未尝试且预算允许，先补测；若已失败，说明缺失测量，"
+                "至少一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部"
+                "调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以"
+                "跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，"
                 "并检查其他工具能否回答部分问题。")
         return (
-            "[System: 本会话状态 —— 已执行的专家：\n" + "\n".join(lines) +
+            "[System: 本会话状态 —— 已执行的专家/工具：\n" + "\n".join(lines) +
             status_block +
             f"\n尚可调用（尚未尝试）：{remaining_text}。"
             f"已尝试但失败：{failed_text}。"
-            "每个专家每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，"
+            "每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，"
             "系统会跳过执行并白费一轮。"
             "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
             "若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；"
-            "若只用一个专家结案，说明为什么第二个测量不会实质改变结论；"
+            "若只用一个工具结案，说明为什么第二个测量不会实质改变结论；"
             "若无法继续调查，说明是工具失败、无适用工具还是预算限制。"
             + local_note + "]"
         )
@@ -1761,6 +1881,8 @@ class ForensicStateMachine:
         skipped_duplicate_calls: int = 0,
         policy_decision=None,
         available_experts: Optional[List[str]] = None,
+        available_tools: Optional[List[str]] = None,
+        tool_bindings: Optional[Dict[str, dict]] = None,
         evidence_check: Optional[dict] = None,
         conclusion: Optional[dict] = None,
         v3_signals: Optional[dict] = None,
@@ -1770,7 +1892,10 @@ class ForensicStateMachine:
         preclose_checks: Optional[List[dict]] = None,
         untried_experts: Optional[List[str]] = None,
         failed_experts: Optional[List[str]] = None,
+        untried_tools: Optional[List[str]] = None,
+        failed_tools: Optional[List[str]] = None,
         abstention_cited_untried_expert: Optional[List[str]] = None,
+        abstention_cited_untried_tool: Optional[List[str]] = None,
         condition: Optional[str] = None,
         reference_fields: bool = True,
         verdict_status: Optional[str] = None,
@@ -1797,6 +1922,10 @@ class ForensicStateMachine:
             # reasons and the trace looked identical (0 of 3237 traces
             # recorded this before 2026-10-11).
             "available_experts": sorted(available_experts or []),
+            # Model-facing names and their bindings.  The actual expert stays
+            # in `available_experts`; a reader can compare the two layers.
+            "available_tools": sorted(available_tools or []),
+            "tool_bindings": dict(tool_bindings or {}),
             # Which format cell the calibration weights were read for (A2).
             "calibration_condition": condition,
             # §4.17 R9: how many turns carried more than one action and were
@@ -1810,9 +1939,13 @@ class ForensicStateMachine:
             # and the review must not merge them.
             "untried_experts": sorted(untried_experts or []),
             "failed_experts": sorted(failed_experts or []),
+            "untried_tools": sorted(untried_tools or []),
+            "failed_tools": sorted(failed_tools or []),
             "preclose_checks": list(preclose_checks or []),
             "abstention_cited_untried_expert": sorted(
                 abstention_cited_untried_expert or []),
+            "abstention_cited_untried_tool": sorted(
+                abstention_cited_untried_tool or []),
         }
         if policy_decision is not None:
             # A replay must be able to explain the stop from the trace alone.
