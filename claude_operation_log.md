@@ -1422,3 +1422,17 @@
 * **涉及/修改的文件清单**：`scripts/{evaluate_base200_baselines,evaluate_base200_agents,build_sft_trial_list}.py`；`sft_data/base200_20261130_autonomous/**`、`base200_20261130_fixed_dual/**`、`base200_20261130_baselines/**`、`base200_20261130_comparison/**`、`sft_data/sft_trial_20261130/**`；`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：自主/固定各 200/200、0 失败；两臂 config/manifest/prompt/专家权重逐项相同；固定组 `forced_calls` 全部为 `('probe','trufor')`；对比脚本已改为“总体 `final_verdict==Fake` 与二值基线同口径”，整图/局部分项单列。基线 167/100/172/95 与独立专家 CSV 逐项复核一致。
 * **置信度或遗留待办（TODO）**：固定组比融合 OR 高 2 张，差距很小，不能据此宣称 SFT 前已显著超过融合；自主组因弃权略低于单 PROBE。下一步等用户确认：先改写 7 条生成图 closing turn，把训练脚本 target modules 改为 q/k/v/o+gate/up/down，用最长 3 条做 10 步显存预检；预检通过后再 24×2 小批训练。当前磁盘约 2.5 GB，新增 adapter 估算 <150 MB，放得下；未训练、未扩 250 条。
+
+### [2026-11-30 19:38] - §13.21 新版 LoRA 小试与 30 图独立验证
+
+* **当前操作动作**：按 `sft_trial_20261130/relabel_proposal.json` 改写 7 条生成图 closing 局部标签；把 LoRA 目标扩到 attention+MLP；从原版 Qwen 训练 24 条 × 2 epoch；在原来的 30 张独立验证图上对照 base 与 LoRA 自主 Agent。未扩 250 条、未重跑 200 图。
+* **对应计划锚点**：`plan.md` §13.21；`sft_data/sft_trial_20261130/`。
+* **轨迹改写**：只替换 7 条最后一个 assistant turn；3 条 `Not applicable→Not tampered`，4 条 `Not applicable→Uncertain`。此前的规划/调用 turn、工具返回、图片和 `evidence_chain` 逐项哈希校验未变；原始 `sft_candidates_20261127/` 未修改。改写后 24 条最长 11,849 tokens，无超 12k。
+* **训练配置**：从原版 Qwen3-VL 重新加载；LoRA `q/k/v/o + gate/up/down`，rank 16 / alpha 32 / dropout 0.05，BF16，`max_length=12000`，SGD lr 1e-3，gradient checkpointing；视觉塔与 PROBE/TruFor 冻结。adapter 的 504 个张量全部位于 `language_model`，无 visual 键。
+* **10 步预检**（最长 3 条）：峰值 allocated 26.898 GB / reserved 27.328 GB；单步均值 11.1 s、最大 13.224 s；10/10 无 OOM。
+* **正式训练**：48 步；loss 1.727938→1.520789；单步均值 9.285 s、最大 12.746 s；峰值 allocated 26.898 GB / reserved 27.334 GB；adapter `train_24x2/adapter`（178 MB）。
+* **30 图结果**：base 25/30（0.8333），弃权 1，覆盖率 0.9667，已结案 0.8621；真图误报 2/10，生成图检出 9/10，篡改图总体检出 9/10，局部 Tampered 2/10，真图局部误报 0/10，两分项同时判对 13/30，调用 58（1.933），1651.5 s，peak 21.768 GB。LoRA 24/30（0.8000），弃权 2，覆盖率 0.9333，已结案 0.8571；真图误报 2/10，生成图检出 9/10，篡改图总体检出 8/10，局部 Tampered 4/10，真图局部误报 0/10，两分项同时判对 15/30，调用 59（1.967），2938.3 s，peak 23.011 GB；结案 29 model_concluded + 1 budget_exhausted。
+* **补调/结案/证据判读**：补调只增加 1 条（Midjourney 487 由 TruFor 1 次变为 TruFor→PROBE，整图分项 Uncertain→AI-generated，总体仍 Fake）；Wukong 86 仍只调 TruFor。LoRA 在 autosplice 43686 上 7 个模型轮次反复调用已测专家，最终 budget_exhausted、总体 Uncertain；base 同图 3 轮判 Fake。另多 1 条弃权（Real a383）。局部 Tampered 新增 41993（TruFor 0.8163）和 42958（0.9991），但生成图 Glide 806（0.6297）被写成局部 Tampered；56086（0.2564）和 a383（0.2699）由 Not tampered 改为 Uncertain，d1b（0.5338）由 Uncertain 改为 Not tampered/Real（唯一新判对）。
+* **涉及/修改的文件清单**：新增 `scripts/{rewrite_sft_trial_traces,compare_sft_trial_validation}.py`；修改 `scripts/train_lora_candidate_smoke.py`、`.gitignore`；`sft_data/sft_trial_20261130/{rewritten/**,profile_10step/**,train_24x2/**,validation_independent/**,execution.json,manifest.json,training_config.json}`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：改写 24/24、7 条改写不变式通过；预检 10/10、训练 48/48、验证两臂各 30/30、0 失败；adapter 加载成功；对比脚本复算 25/24 与分项指标一致。
+* **置信度或遗留待办（TODO）**：LoRA 未改善总体判对（25→24），多 1 弃权、1 次预算耗尽、约 1.8 倍耗时；局部 Tampered 2→4、两分项同时判对 13→15 是正向信号，但生成图局部误报 2→3、低 TruFor 过度保守。30 图样本小，1 张总体差异不足以说明稳定优劣；本轮止于 30 图，未扩 250、未重跑 200。若继续，优先修结案循环和低 TruFor 过度保守，并补足“生成图局部 Not tampered / 高 TruFor 但无内容变化”判例；需另行确认。

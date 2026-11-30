@@ -2958,3 +2958,67 @@ TruFor 子进程失败（`failed_tool_calls` 有记录），模型按缺失测�
   等用户确认后，先用最长 3 条做 10 步显存预检，再跑 24×2 epoch 小批训练；
   之后在同一 200 张上比较 SFT 自主与 SFT 固定双调用。当前
   `/root/autodl-tmp` 可用约 2.5 GB。
+
+### 13.21 2026-11-30 新版 LoRA 小试与 30 图独立验证
+
+- **目的**：按 `sft_trial_20261130/relabel_proposal.json` 改写 7 条生成图的
+  closing 局部标签，训练 attention+MLP LoRA，并在原来的 30 张独立验证图上
+  对照 base 自主与 LoRA 自主。未扩 250 条、未重跑 200 图。
+- **轨迹改写**：只替换 7 条生成图的最后一个 assistant turn
+  （`<reasoning>` + `<verdict>`）；3 条 `Not applicable → Not tampered`，
+  4 条 `Not applicable → Uncertain`。此前的规划/调用 turn、工具返回、附件图片和
+  `evidence_chain` 逐项哈希校验未变；原始 `sft_candidates_20261127/` 未修改。
+  改写后 24 条最长 **11,849 tokens**（Midjourney 229，5 图），无超 12k。
+- **训练配置**：从原版 Qwen3-VL 重新加载；LoRA 目标
+  `q/k/v/o + gate/up/down`，rank 16 / alpha 32 / dropout 0.05，BF16，
+  `max_length=12000`，SGD lr 1e-3，gradient checkpointing；视觉塔与 PROBE/TruFor
+  专家冻结（adapter 的 504 个张量全部位于 `language_model`，无 visual 键）。
+- **10 步预检**（最长 3 条）：峰值 allocated **26.898 GB** / reserved
+  **27.328 GB**；单步均值 **11.1 s**、最大 **13.224 s**；10/10 无 OOM。
+- **正式训练**（24 条 × 2 epoch = 48 步）：loss **1.727938 → 1.520789**；
+  单步均值 **9.285 s**、最大 **12.746 s**；峰值 allocated **26.898 GB** /
+  reserved **27.334 GB**；adapter `sft_data/sft_trial_20261130/train_24x2/adapter`
+  （178 MB）。
+- **30 图验证**（同一独立 manifest、同一 prompt/专家/贪心流程，仅 adapter 不同）：
+
+  | 指标 | base | LoRA |
+  |---|---:|---:|
+  | 总体判对/30 | 25 (0.8333) | 24 (0.8000) |
+  | 弃权 | 1 | 2 |
+  | 覆盖率 | 0.9667 | 0.9333 |
+  | 已结案准确率 | 0.8621 | 0.8571 |
+  | 真图总体误报/10 | 2 | 2 |
+  | 生成图总体检出/10 | 9 | 9 |
+  | 篡改图总体检出/10 | 9 | 8 |
+  | 篡改图局部 Tampered/10 | 2 | 4 |
+  | 真图局部误报/10 | 0 | 0 |
+  | 两分项同时判对/30 | 13 | 15 |
+  | 专家调用总数 / 均值 | 58 / 1.933 | 59 / 1.967 |
+  | 总耗时 | 1651.5 s | 2938.3 s |
+  | 峰值 allocated | 21.768 GB | 23.011 GB |
+  | 结案原因 | 30 model_concluded | 29 model_concluded + 1 budget_exhausted |
+
+- **补调**：base→LoRA 只增加 1 条调用，无减少。`Midjourney 487` 从
+  仅 TruFor 1 次变为 TruFor→PROBE 2 次，整图分项由 Uncertain 修正为
+  AI-generated，但总体原本已是 Fake；`Wukong 86` 两臂仍只调 TruFor，
+  整图分项仍为 Uncertain。补调有 1 个正向例子，未形成系统性改善。
+- **结案**：LoRA 在 `autosplice 43686` 上 7 个模型轮次反复调用已测专家，
+  最终 **budget_exhausted**、总体 Uncertain；base 同图 2 次调用、3 轮，判 Fake。
+  LoRA 另多 1 条弃权（`Real a383`），覆盖率 93.33% 低于 base 96.67%。
+- **证据判读**：LoRA 的局部 Tampered 从 2 提到 4，新增
+  `autosplice 41993`（TruFor 0.8163）、`autosplice 42958`（TruFor 0.9991），
+  两例从 Uncertain 改为 Tampered；但同一“高 TruFor→Tampered”倾向也把生成图
+  `Glide 806`（TruFor 0.6297）写成局部 Tampered（生成图局部误报 2→3）。
+  低 TruFor 的两例反而更保守：`autosplice 56086`（0.2564）和 `Real a383`
+  （0.2699）从 Not tampered 改为 Uncertain；`Real d1b`（0.5338）则从
+  Uncertain 改为 Not tampered/Real，是唯一新判对。
+- **结论**：本轮 LoRA **没有改善总体判对**（25→24），且多 1 次弃权、1 次
+  预算耗尽、耗时约 1.8 倍；局部 Tampered 检出 2→4、两分项同时判对 13→15
+  是正向信号，但伴随生成图局部误报 +1 和对低 TruFor 的过度保守。30 图样本小，
+  1 张总体差异不足以说明稳定优劣；暂不扩 250 条、不重跑 200 图。
+- **产出**：`sft_data/sft_trial_20261130/{rewritten/**,profile_10step/**,train_24x2/**,validation_independent/**,execution.json}`；
+  新增 `scripts/{rewrite_sft_trial_traces,compare_sft_trial_validation}.py`，
+  修改 `scripts/train_lora_candidate_smoke.py`。
+- **边界与下一步**：本轮做到 30 图验证为止。若继续，优先修 LoRA 的结案循环
+  （重复调用已测专家）和低 TruFor 的过度保守，并在训练集中补足
+  “生成图局部 Not tampered / 高 TruFor 但无内容变化”的判例；是否继续需另行确认。
