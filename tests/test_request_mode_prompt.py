@@ -1,0 +1,32 @@
+"""Fast/deep prompt contracts and the 43686 reasoning-wrapper fix."""
+
+from mllm.message_builder import build_forensic_prompt
+from utils.certainty import certainty_note
+from utils.coverage import coverage_note
+
+
+def test_fast_prompt_asks_only_for_overall_verdict_and_report():
+    prompt = build_forensic_prompt(("probe", "trufor"), request_mode="fast")
+    assert "FAST MODE" in prompt
+    assert "JOINT TASK" not in prompt
+    assert '"report": "one short sentence' in prompt
+    assert '"whole_image_generation"' not in prompt
+    assert '"local_manipulation"' not in prompt
+    assert '"synthesis"' not in prompt
+
+
+def test_deep_prompt_keeps_joint_schema_and_requires_synthesis():
+    prompt = build_forensic_prompt(("probe", "trufor"), request_mode="deep")
+    assert "JOINT TASK" in prompt
+    assert '"whole_image_generation"' in prompt
+    assert '"local_manipulation"' in prompt
+    assert '"synthesis"' in prompt
+    assert "DEEP MODE SYNTHESIS" in prompt
+
+
+def test_both_correction_notes_require_a_reasoning_block():
+    cnote = certainty_note(["certainty must be null"])
+    onote = coverage_note([{"code": "overall_uncertain_with_fake_dimension"}])
+    assert "<reasoning>" in cnote and "<verdict>" in cnote
+    assert "只重新输出" not in cnote
+    assert "<reasoning>" in onote and "<verdict>" in onote

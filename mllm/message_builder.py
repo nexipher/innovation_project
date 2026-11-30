@@ -174,6 +174,9 @@ JOINT_VERDICT_JSON = (
     '"suspicious_regions": [{"bbox": [ymin,xmin,ymax,xmax], "reason": "what local '
     'evidence supports this region", "evidence": ["evidence_id1"]}], '
     '"certainty": "High"|"Medium"|"Low"|null, "primary_evidence": ["evidence_name1"], '
+    '"synthesis": "one coherent paragraph in Chinese: key observations, how the evidence '
+    'pieces relate, the final judgement and the remaining uncertainty; name every served '
+    'but unused expert and why it was not needed", '
     '"report": "concise forensic report in Chinese"}')
 JOINT_GUIDANCE = (
     "\nJOINT TASK (this session serves the localisation expert): keep TWO answers "
@@ -267,6 +270,57 @@ JOINT_RULE_10 = (
     "not assert a specific editing process from the map. Do not average the two "
     "scores or call simultaneous high scores mutual verification.\n")
 
+FAST_VERDICT_JSON = (
+    '{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", '
+    '\"report\": \"one short sentence in Chinese naming the main evidence and the main limitation\"}')
+FAST_GUIDANCE = (
+    "\nFAST MODE (this session answers only the overall question): output ONLY "
+    "`verdict` (Real / Fake / Uncertain) and one short `report` sentence. Do NOT "
+    "output whole_image_generation, local_manipulation, suspicious_regions or a "
+    "separate synthesis. Do NOT demand both dimensions before closing. A single "
+    "applicable expert can be enough when its measurement is strong and your visual "
+    "check supports it. If the image looks normal with no concrete local suspicion, "
+    "call PROBE first; a high PROBE score supports overall Fake, while a low score "
+    "only weakens whole-image generation suspicion and you then decide whether local "
+    "inspection is needed. If a concrete region looks suspicious, call TruFor first; "
+    "when the anomaly map, reliability map and original content point to the same "
+    "region, local tampering can support overall Fake while whole-image generation "
+    "stays unconfirmed. If the high response is only at a watermark or edge, the hot "
+    "region does not match the suspicious content, or the evidence is ambiguous, "
+    "decide whether to call the other local expert (when served) or PROBE. Call order "
+    "is yours. Before a verdict, use the measurements you have; if an unresolved "
+    "question could be answered by a served expert and the budget allows, call it. "
+    "Never repeat a measurement. In fast mode, do not turn the missing second "
+    "dimension into a reason for Uncertain. A low PROBE score is only weak "
+    "evidence against whole-image generation; it does NOT by itself establish "
+    "overall Real. If TruFor is unmeasured and the image could contain a local "
+    "edit, call TruFor or return Uncertain. If your visual observation names a "
+    "concrete inconsistent region (a misplaced object, boundary, text, "
+    "reflection or repeated texture), call TruFor as your FIRST action; do not "
+    "call PROBE first. Only when no concrete region stands out should you call "
+    "PROBE first. PROBE cannot answer that local question. Conversely, a high TruFor local "
+    "response with reliable same-region content evidence can support overall Fake "
+    "while whole-image stays unmeasured; do not call PROBE merely to fill the "
+    "whole-image field.")
+FAST_RULE = (
+    "\n10. FAST MODE: exactly one action per response. The final schema is only "
+    "`verdict` + one-sentence `report`. A strong single-expert measurement, checked "
+    "against the image, is enough to close; do not require whole/local fields or a "
+    "second expert. If you close with one expert, the one-sentence report must name "
+    "what that measurement supports and what remains unmeasured.\n")
+DEEP_SYNTHESIS_GUIDANCE = (
+    "\nDEEP MODE SYNTHESIS: in addition to the two dimensions and the verdict, write "
+    "`synthesis`: one coherent paragraph after the evidence record. It must connect "
+    "the key visual observations and the expert measurements, explain how they support "
+    "the final judgement, and name the remaining uncertainty. For every served expert "
+    "that was not called, say what it could have added and why this case could proceed "
+    "without it. Do not turn the synthesis into a second list of scores; explain the "
+    "reasoning.\n")
+DEEP_SYNTHESIS_RULE = (
+    "\n11. DEEP MODE: the verdict must include a non-empty `synthesis` paragraph after "
+    "the two dimensions and the report. It connects observations, evidence and the "
+    "final judgement, and explains why any served-but-unused expert could be skipped.\n")
+
 PROMPT_TAIL_BASE = (
     "\nEach evidence token you receive has EXACTLY these fields:\n"
     "  `evidence_id`, `expert`, `measurement`, `status`, `scope`,\n"
@@ -341,14 +395,20 @@ SUBSET_NOTE = ("(In this session ONLY the tools listed above exist. Requests for
                "tool will not be served, and spending a turn on one wastes the budget.)")
 
 
-def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None) -> str:
+def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
+                          request_mode: str = "deep") -> str:
     """
-    Assemble the forensic system prompt for a tool policy.
+    Assemble the forensic system prompt for a tool policy and request mode.
 
     Args:
         allowed_tools: tool keys ("freq" | "noise" | "jpeg") the session will
             serve.  None means all of them, reproducing the shipped prompt.
+        request_mode: "fast" answers only the overall verdict with one short
+            reason; "deep" keeps whole/local dimensions and requires a synthesis
+            paragraph.  Old callers default to deep.
     """
+    if request_mode not in ("fast", "deep"):
+        raise ValueError(f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
     if allowed_tools is None:
         tools = list(TOOL_ORDER)
     else:
@@ -389,9 +449,25 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None) -> str:
 
     mid = PROMPT_MID
     rules = PROMPT_TAIL_RULES
-    if "trufor" in tools:
+    if request_mode == "fast":
+        mid = mid.replace(LEGACY_VERDICT_JSON, FAST_VERDICT_JSON)
+        mid = mid.replace(
+            "Before giving the verdict, check that the overall\n"
+            " label, whole_image_generation, local_manipulation and report are mutually consistent.",
+            "Before giving the verdict, check that the overall verdict and the one-sentence "
+            "report are consistent and supported by the measurement(s) you actually received.")
+        mid = mid.replace(
+            "(certainty = your own qualitative certainty in the FINAL verdict: "
+            "High/Medium/Low for Real/Fake, null for Uncertain; based on evidence\n"
+            " quality, expert applicability and unresolved questions; not "
+            "P(Real/Fake): RULES 9)",
+            "(fast mode: do not output a certainty field; keep the report to one short sentence.)")
+        mid += FAST_GUIDANCE
+        rules += FAST_RULE
+    elif "trufor" in tools:
         mid = mid.replace(LEGACY_VERDICT_JSON, JOINT_VERDICT_JSON) + JOINT_GUIDANCE
-        rules = rules + JOINT_RULE_10
+        mid += DEEP_SYNTHESIS_GUIDANCE
+        rules = rules + JOINT_RULE_10 + DEEP_SYNTHESIS_RULE
     return (PROMPT_HEAD
             + "AVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n"
             + actions + "\n\nFORBIDDEN:" + mid

@@ -47,6 +47,7 @@ class SessionLogger:
         self._total_steps: int = 0
         self._halting_reason: str = ""
         self._mock_mode: str = ""
+        self._request_mode: str = "deep"
         self._start_time: Optional[datetime] = None
         self._counters: dict = {}
 
@@ -60,6 +61,7 @@ class SessionLogger:
         ground_truth: Optional[str] = None,
         image_size: tuple = (0, 0),
         mock_mode: str = "",
+        request_mode: str = "deep",
     ) -> str:
         """
         Initialise a new SFT session. Returns the session ID.
@@ -79,6 +81,9 @@ class SessionLogger:
         self._ground_truth = ground_truth
         self._image_size = image_size
         self._mock_mode = mock_mode
+        if request_mode not in ("fast", "deep"):
+            raise ValueError(f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
+        self._request_mode = request_mode
 
         self._conversations = []
         self._evidence_chain = []
@@ -87,10 +92,13 @@ class SessionLogger:
         self._halting_reason = ""
 
         # First user message: the task instruction
-        self._conversations.append({
-            "from": "user",
-            "value": "<image>\n请分析这张图像的真实性，并使用法证工具箱开展多轮质证。",
-        })
+        instruction = (
+            "<image>\n请快速判断这张图像总体上更可能为 Real 还是 Fake。"
+            "只回答总体结论和一句依据；证据充分就结案，有疑点再补测。"
+            if request_mode == "fast" else
+            "<image>\n请分析这张图像的真实性，并使用法证工具箱开展多轮质证。"
+        )
+        self._conversations.append({"from": "user", "value": instruction})
 
         return self._session_id
 
@@ -181,6 +189,7 @@ class SessionLogger:
                 "total_steps": self._total_steps,   # deprecated alias of model_turn_count
                 "halting_reason": self._halting_reason,
                 "mock_mode": self._mock_mode,
+                "request_mode": self._request_mode,
                 "session_timestamp": self._start_time.isoformat() if self._start_time else "",
                 # Task semantics (G1 §4.8): whole-image generation detection;
                 # regions are diagnostic evidence regions, not manipulation masks.

@@ -89,6 +89,7 @@ def test_correction_note_offers_uncertain_and_keeps_supported_parts():
     assert "总体必须是 Fake" in note
     assert "局部“未发现篡改”只排除了一个方向" in note
     assert "不要伪造专家分数" in note
+    assert "<reasoning>" in note
 
 
 def test_local_tampered_with_only_candidate_wording_is_actionable():

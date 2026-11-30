@@ -55,3 +55,5 @@ def test_correction_note_keeps_the_model_in_charge():
     assert "必须为 null" in note
     assert "不要为了让字段合法而改变证据结论" in note
     assert "confidence" in note
+    assert "<reasoning>" in note
+    assert "只重新输出" not in note

@@ -241,6 +241,7 @@ class ForensicStateMachine:
         evidence_injection: str = "text+image",
         allow_exploration: bool = True,
         condition: Optional[str] = None,
+        request_mode: str = "deep",
     ):
         """
         Args:
@@ -270,6 +271,9 @@ class ForensicStateMachine:
         self._condition = condition
         if evidence_injection not in ("text+image", "text", "image", "none"):
             raise ValueError(f"unknown evidence_injection: {evidence_injection}")
+        if request_mode not in ("fast", "deep"):
+            raise ValueError(f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
+        self._request_mode = request_mode
 
         self._mllm = mllm_client
         self._experts = experts  # {"frequency_expert": ..., "noise_expert": ..., "jpeg_expert": ...}
@@ -325,6 +329,7 @@ class ForensicStateMachine:
             ground_truth=ground_truth,
             image_size=(h, w),
             mock_mode=getattr(self._mllm, "mode", ""),
+            request_mode=self._request_mode,
         )
 
         # 3. Build initial conversation (system prompt guides SOP behaviour)
@@ -381,6 +386,11 @@ class ForensicStateMachine:
         certainty_feedback: Optional[str] = None
         certainty_original_issues: List[str] = []
         certainty_check: Optional[dict] = None
+        # One deep-synthesis correction per session.  Fast mode does not use it.
+        synthesis_check_sent = False
+        synthesis_original_output: Optional[str] = None
+        synthesis_feedback: Optional[str] = None
+        synthesis_check: Optional[dict] = None
 
         # Outer safety net: the halting budget fires first; the +1 allows the
         # forced-conclusion turn that budget halting triggers.
@@ -948,9 +958,11 @@ class ForensicStateMachine:
                     coverage_issues(
                         candidate_verdict or {}, raw_output, evidence_chain,
                         list(self._experts))
-                    if HALTING_POLICY == "v3" and accepted else []
+                    if (HALTING_POLICY == "v3" and accepted
+                        and self._request_mode == "deep") else []
                 )
                 if (HALTING_POLICY == "v3" and accepted
+                        and self._request_mode == "deep"
                         and actionable_coverage(coverage_now)
                         and not coverage_check_sent
                         and model_turn_count < MAX_MODEL_TURNS):
@@ -972,9 +984,11 @@ class ForensicStateMachine:
                         candidate_verdict or {},
                         (candidate_verdict or {}).get("verdict"),
                     )[1]
-                    if HALTING_POLICY == "v3" and accepted else []
+                    if (HALTING_POLICY == "v3" and accepted
+                        and self._request_mode == "deep") else []
                 )
                 if (HALTING_POLICY == "v3" and accepted
+                        and self._request_mode == "deep"
                         and certainty_now
                         and not certainty_check_sent
                         and model_turn_count < MAX_MODEL_TURNS):
@@ -984,6 +998,30 @@ class ForensicStateMachine:
                     certainty_feedback = certainty_note(certainty_now)
                     self._logger.add_system_message(certainty_feedback)
                     conversation.append({"from": "user", "value": certainty_feedback})
+                    previous_action = None
+                    continue
+                # Deep mode requires one coherent synthesis paragraph after the
+                # two dimensions.  Fast mode deliberately does not.
+                synthesis_now = (
+                    self._request_mode == "deep"
+                    and "trufor_expert" in self._experts
+                    and not str((candidate_verdict or {}).get("synthesis") or "").strip()
+                )
+                if (HALTING_POLICY == "v3" and accepted
+                        and synthesis_now
+                        and not synthesis_check_sent
+                        and model_turn_count < MAX_MODEL_TURNS):
+                    synthesis_check_sent = True
+                    synthesis_original_output = raw_output
+                    synthesis_feedback = (
+                        "[System: 深判综合说明检查：当前 <verdict> 缺少非空 synthesis。"
+                        "请保留现有分项和总体判断，用 <reasoning> 简要说明后重新输出 "
+                        "<verdict>，并在其中加入一段连贯的 synthesis：连接关键观察、"
+                        "证据之间的关系、最终判断和剩余不确定性；对仍可用但未调用的"
+                        "专家，说明它能补充什么、本案为何可以跳过。不要再调用专家。]"
+                    )
+                    self._logger.add_system_message(synthesis_feedback)
+                    conversation.append({"from": "user", "value": synthesis_feedback})
                     previous_action = None
                     continue
                 # §4.17 R3/R4: the ledger is the only authority on what was
@@ -1080,40 +1118,46 @@ class ForensicStateMachine:
                         verdict_status = "no_parseable_conclusion"
                     # New schema: qualitative certainty replaces numeric
                     # confidence.  It is validated against the overall label;
-                    # an invalid value is not repaired or converted.
-                    final_certainty, certainty_problems = certainty_issues(
-                        model_candidate, final_label)
+                    # an invalid value is not repaired or converted.  Fast mode
+                    # has no certainty field and does not run this check.
                     final_confidence = None
-                    if certainty_check_sent:
-                        certainty_status = (
-                            "pass_after_correction" if not certainty_problems
-                            else "failed")
-                        certainty_check = {
-                            "status": certainty_status,
-                            "issues": list(certainty_original_issues),
-                            "feedback": certainty_feedback,
-                            "original_output": certainty_original_output,
-                            "corrected_output": final_output,
-                            "remaining_issues": list(certainty_problems),
-                        }
-                    elif certainty_problems:
-                        certainty_check = {
-                            "status": "not_corrected",
-                            "issues": list(certainty_problems),
-                            "feedback": None,
-                            "original_output": None,
-                            "corrected_output": None,
-                            "remaining_issues": list(certainty_problems),
-                        }
+                    if self._request_mode == "fast":
+                        final_certainty = None
+                        certainty_problems = []
+                        certainty_check = None
                     else:
-                        certainty_check = {
-                            "status": "pass",
-                            "issues": [],
-                            "feedback": None,
-                            "original_output": None,
-                            "corrected_output": None,
-                            "remaining_issues": [],
-                        }
+                        final_certainty, certainty_problems = certainty_issues(
+                            model_candidate, final_label)
+                        if certainty_check_sent:
+                            certainty_status = (
+                                "pass_after_correction" if not certainty_problems
+                                else "failed")
+                            certainty_check = {
+                                "status": certainty_status,
+                                "issues": list(certainty_original_issues),
+                                "feedback": certainty_feedback,
+                                "original_output": certainty_original_output,
+                                "corrected_output": final_output,
+                                "remaining_issues": list(certainty_problems),
+                            }
+                        elif certainty_problems:
+                            certainty_check = {
+                                "status": "not_corrected",
+                                "issues": list(certainty_problems),
+                                "feedback": None,
+                                "original_output": None,
+                                "corrected_output": None,
+                                "remaining_issues": list(certainty_problems),
+                            }
+                        else:
+                            certainty_check = {
+                                "status": "pass",
+                                "issues": [],
+                                "feedback": None,
+                                "original_output": None,
+                                "corrected_output": None,
+                                "remaining_issues": [],
+                            }
                 else:
                     final_label = decision.verdict
                     final_confidence = decision.confidence
@@ -1136,12 +1180,15 @@ class ForensicStateMachine:
                 abstention_cited_untried_expert = (
                     _cited_untried_experts(final_output, untried_experts)
                     if final_label == "Uncertain" else [])
-                joint_fields, joint_issues = extract_joint_verdict(
-                    model_candidate,
-                    evidence_ids=[token.get("evidence_id")
-                                  for token in evidence_chain
-                                  if token.get("evidence_id")],
-                )
+                if self._request_mode == "deep":
+                    joint_fields, joint_issues = extract_joint_verdict(
+                        model_candidate,
+                        evidence_ids=[token.get("evidence_id")
+                                      for token in evidence_chain
+                                      if token.get("evidence_id")],
+                    )
+                else:
+                    joint_fields, joint_issues = {}, []
                 joint_issues.extend(f"certainty: {problem}"
                                     for problem in certainty_problems)
                 # Review flags only; the model's bbox is preserved verbatim.
@@ -1154,9 +1201,9 @@ class ForensicStateMachine:
                 region_flags = review_region_flags(
                     joint_fields.get("suspicious_regions") or [],
                     (h, w), model_candidate.get("report") or "", map_stats)
-                if region_flags:
+                if region_flags and self._request_mode == "deep":
                     joint_fields["suspicious_region_review_flags"] = region_flags
-                if HALTING_POLICY == "v3":
+                if HALTING_POLICY == "v3" and self._request_mode == "deep":
                     final_coverage_issues = coverage_issues(
                         model_candidate, final_output, evidence_chain,
                         list(self._experts))
@@ -1188,10 +1235,33 @@ class ForensicStateMachine:
                             f"coverage: {issue.get('code')}: "
                             f"{issue.get('message')}"
                             for issue in remaining_actionable)
-                if "trufor_expert" in self._experts and not joint_fields:
+                synthesis_text = ""
+                if self._request_mode == "deep" and "trufor_expert" in self._experts:
+                    synthesis_text = str(
+                        (model_candidate or {}).get("synthesis") or "").strip()
+                    if synthesis_check_sent:
+                        synthesis_status = (
+                            "pass_after_correction" if synthesis_text else "failed")
+                    elif synthesis_text:
+                        synthesis_status = "pass"
+                    else:
+                        synthesis_status = "not_corrected"
+                    synthesis_check = {
+                        "status": synthesis_status,
+                        "feedback": synthesis_feedback,
+                        "original_output": synthesis_original_output,
+                        "remaining_missing": not bool(synthesis_text),
+                    }
+                    if not synthesis_text:
+                        joint_issues.append(
+                            "deep synthesis missing from the adopted conclusion")
+                if (self._request_mode == "deep"
+                        and "trufor_expert" in self._experts
+                        and not joint_fields):
                     joint_issues.append(
                         "joint verdict fields missing from the adopted conclusion")
-                if ("trufor_expert" in self._experts
+                if (self._request_mode == "deep"
+                        and "trufor_expert" in self._experts
                         and joint_fields.get("local_manipulation")
                         in ("Tampered", "Not tampered")
                         and not any(token.get("source") == "trufor_expert"
@@ -1210,13 +1280,18 @@ class ForensicStateMachine:
                     "verdict_status": verdict_status,
                     **({"certainty": final_certainty,
                         "verdict_schema": CERTAINTY_VERDICT_SCHEMA}
-                       if HALTING_POLICY == "v3"
-                       else {"confidence": final_confidence}),
+                       if HALTING_POLICY == "v3" and self._request_mode == "deep"
+                       else {"confidence": final_confidence}
+                       if HALTING_POLICY != "v3" else {}),
+                    "request_mode": self._request_mode,
                     "report": model_candidate.get("report") or (
                         "取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。"
                         if verdict_status == "no_parseable_conclusion"
                         else "基于校准后验与已获取证据的判定。"
                     ),
+                    **({"synthesis": synthesis_text}
+                       if self._request_mode == "deep"
+                       and "trufor_expert" in self._experts else {}),
                     **joint_fields,
                     # 参考后验与预计收益只属于 v1/v2 复算；v3 里这些字段**不出现**，
                     # 而不是写成 0.5/0.0 那种"看起来像算过"的缺省值。
@@ -1233,6 +1308,8 @@ class ForensicStateMachine:
                     **({"coverage_check": coverage_check} if coverage_check else {}),
                     **({"certainty_check": certainty_check}
                        if certainty_check else {}),
+                    **({"synthesis_check": synthesis_check}
+                       if synthesis_check else {}),
                     # §4.17 R4: check-pass / format-valid / conclusion-faithful
                     # / trainable are four different things.  This block is the
                     # first three; `trainable` is the conversion gate's call.
@@ -1274,10 +1351,12 @@ class ForensicStateMachine:
                         "verdict": "Uncertain",
                         **({"certainty": None,
                             "verdict_schema": CERTAINTY_VERDICT_SCHEMA}
-                           if HALTING_POLICY == "v3"
-                           else {"confidence": 0.5}),
+                           if HALTING_POLICY == "v3" and self._request_mode == "deep"
+                           else {"confidence": 0.5}
+                           if HALTING_POLICY != "v3" else {}),
                         "report": "取证资源耗尽，无法做出确定结论。",
                     }
+                    final_verdict["request_mode"] = self._request_mode
                     final_verdict = self._attach_joint_fields(final_verdict, evidence_chain)
 
                 # Conflict: force reflection + uncertain verdict
@@ -1294,10 +1373,12 @@ class ForensicStateMachine:
                         "verdict": "Uncertain",
                         **({"certainty": None,
                             "verdict_schema": CERTAINTY_VERDICT_SCHEMA}
-                           if HALTING_POLICY == "v3"
-                           else {"confidence": 0.45}),
+                           if HALTING_POLICY == "v3" and self._request_mode == "deep"
+                           else {"confidence": 0.45}
+                           if HALTING_POLICY != "v3" else {}),
                         "report": "证据冲突，疑罪从无。",
                     }
+                    final_verdict["request_mode"] = self._request_mode
                     final_verdict = self._attach_joint_fields(final_verdict, evidence_chain)
 
                 break
@@ -1311,8 +1392,10 @@ class ForensicStateMachine:
                 "verdict_status": "no_parseable_conclusion",
                 **({"certainty": None,
                     "verdict_schema": CERTAINTY_VERDICT_SCHEMA}
-                   if HALTING_POLICY == "v3"
-                   else {"confidence": 0.5}),
+                   if HALTING_POLICY == "v3" and self._request_mode == "deep"
+                   else {"confidence": 0.5}
+                   if HALTING_POLICY != "v3" else {}),
+                "request_mode": self._request_mode,
                 "report": "分析过程异常终止，无法做出确定结论。",
             }
 
@@ -1352,6 +1435,7 @@ class ForensicStateMachine:
             verdict_label=(final_verdict or {}).get("verdict"),
             reference_fields=self._uses_reference,
         )
+        counters["request_mode"] = self._request_mode
         self._logger.finalize_sft(
             final_verdict, model_turn_count, halting_reason, counters=counters,
             # 模型侧的原始记录：每次调用的提示原文与统计、被格式校验拒掉的尝试、
@@ -1364,6 +1448,7 @@ class ForensicStateMachine:
             "session_id": self._logger.session_id,
             "image_path": image_path,
             "ground_truth": ground_truth,
+            "request_mode": self._request_mode,
             "final_verdict": final_verdict,
             "total_steps": model_turn_count,       # legacy alias (deprecated)
             "model_turn_count": model_turn_count,
@@ -1388,7 +1473,9 @@ class ForensicStateMachine:
         A budget/conflict conclusion still has to keep whole-image and local
         answers apart; the fields are copied only when the model wrote them.
         """
-        if "trufor_expert" not in self._experts or not isinstance(verdict, dict):
+        if (self._request_mode != "deep"
+                or "trufor_expert" not in self._experts
+                or not isinstance(verdict, dict)):
             return verdict
         fields, issues = extract_joint_verdict(
             verdict,

@@ -75,8 +75,8 @@ def certainty_note(issues) -> str:
         f"{details}。\n"
         "- 总体 verdict=Uncertain 时，certainty 必须为 null；High/Medium/Low "
         "只用于 Real/Fake，不能表示“对弃权的把握”。\n"
-        "- 请保留你的证据判断，只重新输出一个 <verdict>（不要再调用专家）："
-        "若仍是 Uncertain，certainty 写 null；若改为 Real/Fake，再按该结论"
-        "给出 High/Medium/Low。\n"
+        "- 请保留你的证据判断，用 <reasoning> 简要说明后重新输出 <verdict>"
+        "（不要再调用专家）：若仍是 Uncertain，certainty 写 null；若改为 "
+        "Real/Fake，再按该结论给出 High/Medium/Low。\n"
         "- 不要为了让字段合法而改变证据结论；也不要另写一个 confidence。]"
     )

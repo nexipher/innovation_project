@@ -80,7 +80,8 @@ def require_cuda_for_real_sessions(mllm_type: str) -> None:
 def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                    greedy: bool = False, inference_mode: str = "non-thinking",
                    local_files_only: bool = False,
-                   tools=None) -> ForensicStateMachine:
+                   tools=None, request_mode: str = "deep",
+                   adapter_path: str = None) -> ForensicStateMachine:
     """
     Construct the forensic pipeline with an explicit tool policy.
 
@@ -160,7 +161,7 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
             f"请求的工具没有注册成功：{missing}。真实/显式工具箱不做静默降级；"
             "请修复权重或改用显式的其他策略。")
     tags = [tag for tag in desired if tag in available]
-    system_prompt = build_forensic_prompt(tags)
+    system_prompt = build_forensic_prompt(tags, request_mode=request_mode)
 
     if mllm_type in ("qwen", "qwen25"):
         if mllm_type == "qwen":
@@ -169,7 +170,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                                  inference_mode=inference_mode,
                                  do_sample=not greedy,
                                  temperature=0.0 if greedy else 0.1,
-                                 local_files_only=local_files_only)
+                                 local_files_only=local_files_only,
+                                 adapter_path=adapter_path)
             revision = getattr(mllm, "revision", None)
             print(f"Using {mllm.name}" + (f" @ {revision[:8]}" if revision else "") + " (GPU)")
             if callable(getattr(mllm, "identity", None)):
@@ -182,15 +184,16 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                     f"--mllm qwen25 需要 Qwen2.5-VL 权重，但 {QWEN_MODEL_PATH} 不存在。\n"
                     "该模型仅供**历史复算**；g8 主线请用 `--mllm qwen`（Qwen3-VL）。")
             print("Using Qwen2.5-VL-7B-Instruct (GPU, 仅历史复算)")
-            mllm = QwenVLClient(system_prompt=system_prompt)
+            mllm = QwenVLClient(system_prompt=system_prompt,
+                                adapter_path=adapter_path)
     else:
         mllm = MockMLLMClient(mode=mode)
 
-    print(f"工具策略：{tags}")
-    return ForensicStateMachine(mllm, experts)
+    print(f"工具策略：{tags}｜请求模式：{request_mode}")
+    return ForensicStateMachine(mllm, experts, request_mode=request_mode)
 
 def run_single(image_path: str, mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
-               tools=None):
+               tools=None, request_mode: str = "deep"):
     """Run forensic analysis on a single image and print the result."""
     if not os.path.exists(image_path):
         print(f"Error: image not found — {image_path}")
@@ -206,7 +209,7 @@ def run_single(image_path: str, mllm_type: str = "mock", mode: str = MOCK_MLLM_M
     print(f"Mode:    {mode}")
     print(f"{'='*60}")
 
-    fsm = build_pipeline(mllm_type, mode, tools=tools)
+    fsm = build_pipeline(mllm_type, mode, tools=tools, request_mode=request_mode)
     result = fsm.run(image_path, ground_truth=gt)
 
     verdict = result["final_verdict"]
@@ -230,7 +233,7 @@ def run_single(image_path: str, mllm_type: str = "mock", mode: str = MOCK_MLLM_M
 
 
 def run_batch(category: str, mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
-              max_images: int = None, tools=None):
+              max_images: int = None, tools=None, request_mode: str = "deep"):
     """Run forensic analysis on a batch of images."""
     if category == "Real":
         image_dir = REAL_DIR
@@ -241,10 +244,12 @@ def run_batch(category: str, mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE
     elif category == "all":
         results = []
         # Real
-        results.extend(run_batch("Real", mllm_type, mode, max_images, tools))
+        results.extend(run_batch("Real", mllm_type, mode, max_images, tools,
+                                 request_mode=request_mode))
         # Each GenImage subdir
         for sub in GENIMAGE_SUBDIRS:
-            results.extend(run_batch(sub, mllm_type, mode, max_images, tools))
+            results.extend(run_batch(sub, mllm_type, mode, max_images, tools,
+                                     request_mode=request_mode))
         return results
     else:
         print(f"Unknown category: {category}")
@@ -270,7 +275,8 @@ def run_batch(category: str, mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE
         path = os.path.join(image_dir, fname)
         print(f"[{i+1}/{len(images)}] {fname} ... ", end="", flush=True)
         try:
-            result = run_single(path, mllm_type, mode, tools=tools)
+            result = run_single(path, mllm_type, mode, tools=tools,
+                                request_mode=request_mode)
             results.append(result)
             v = result["final_verdict"].get("verdict", "")
             if (gt == "Real" and v == "Real") or (gt == "Fake" and v == "Fake"):
@@ -317,15 +323,21 @@ def main():
         help=("Comma-separated tool policy, e.g. 'probe,trufor' for the minimal "
               "joint-task loop. Omit for the default probe,npr,univfd toolbox."),
     )
+    parser.add_argument(
+        "--request-mode", type=str, default="deep", choices=["fast", "deep"],
+        help="fast: overall verdict + one-sentence reason; deep: whole/local/overall + synthesis.",
+    )
 
     args = parser.parse_args()
     tools = ([name.strip() for name in args.tools.split(",") if name.strip()]
              if args.tools else None)
 
     if args.image:
-        run_single(args.image, args.mllm, args.mode, tools=tools)
+        run_single(args.image, args.mllm, args.mode, tools=tools,
+                   request_mode=args.request_mode)
     elif args.batch:
-        run_batch(args.batch, args.mllm, args.mode, args.max, tools=tools)
+        run_batch(args.batch, args.mllm, args.mode, args.max, tools=tools,
+                  request_mode=args.request_mode)
     else:
         parser.print_help()
         print("\nExample: python main.py --image dataset/Real/xxx.jpg")
