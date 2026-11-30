@@ -1,0 +1,217 @@
+{
+  "schema": "base200_agent_comparison/2",
+  "auto": "sft_data/base200_20261130_autonomous/records.json",
+  "fixed": "sft_data/base200_20261130_fixed_dual/records.json",
+  "baselines": {
+    "probe_0.5": {
+      "n": 200,
+      "correct": 167,
+      "accuracy": 0.835,
+      "real_false_positive": 10,
+      "real_n": 60,
+      "fake_missed": 23,
+      "fake_n": 140,
+      "generated_detected": 74,
+      "generated_n": 80,
+      "local_tampered_detected": 43,
+      "local_tampered_n": 60,
+      "autosplice_authentic_fp": 8,
+      "autosplice_authentic_n": 30,
+      "abstain": 0
+    },
+    "trufor_0.5": {
+      "n": 200,
+      "correct": 100,
+      "accuracy": 0.5,
+      "real_false_positive": 12,
+      "real_n": 60,
+      "fake_missed": 88,
+      "fake_n": 140,
+      "generated_detected": 11,
+      "generated_n": 80,
+      "local_tampered_detected": 41,
+      "local_tampered_n": 60,
+      "autosplice_authentic_fp": 6,
+      "autosplice_authentic_n": 30,
+      "abstain": 0
+    },
+    "fusion_or": {
+      "n": 200,
+      "correct": 172,
+      "accuracy": 0.86,
+      "real_false_positive": 20,
+      "real_n": 60,
+      "fake_missed": 8,
+      "fake_n": 140,
+      "generated_detected": 74,
+      "generated_n": 80,
+      "local_tampered_detected": 58,
+      "local_tampered_n": 60,
+      "autosplice_authentic_fp": 12,
+      "autosplice_authentic_n": 30,
+      "abstain": 0
+    },
+    "fusion_and": {
+      "n": 200,
+      "correct": 95,
+      "accuracy": 0.475,
+      "real_false_positive": 2,
+      "real_n": 60,
+      "fake_missed": 103,
+      "fake_n": 140,
+      "generated_detected": 11,
+      "generated_n": 80,
+      "local_tampered_detected": 26,
+      "local_tampered_n": 60,
+      "autosplice_authentic_fp": 2,
+      "autosplice_authentic_n": 30,
+      "abstain": 0
+    }
+  },
+  "autonomous": {
+    "n": 200,
+    "overall": {
+      "correct": 166,
+      "accuracy": 0.83,
+      "abstain": 8,
+      "coverage": 0.96,
+      "closed_accuracy": 0.8646,
+      "wrong": 26,
+      "no_conclusion": 0,
+      "counts": {
+        "Real": 49,
+        "Fake": 143,
+        "Uncertain": 8
+      },
+      "by_truth_class": {
+        "real": {
+          "n": 60,
+          "correct": 39,
+          "abstain": 5,
+          "fake": 16,
+          "accuracy": 0.65,
+          "coverage": 0.9167,
+          "fake_rate": 0.2667
+        },
+        "generated": {
+          "n": 80,
+          "correct": 74,
+          "abstain": 0,
+          "fake": 74,
+          "accuracy": 0.925,
+          "coverage": 1.0,
+          "fake_rate": 0.925
+        },
+        "local_tampered": {
+          "n": 60,
+          "correct": 53,
+          "abstain": 3,
+          "fake": 53,
+          "accuracy": 0.8833,
+          "coverage": 0.95,
+          "fake_rate": 0.8833
+        }
+      }
+    },
+    "whole_subitem": {
+      "generated_n": 80,
+      "generated_detected": 69,
+      "real_n": 60,
+      "real_false_positive": 10
+    },
+    "local_subitem": {
+      "tampered_n": 60,
+      "tampered_detected": 29,
+      "authentic_n": 30,
+      "authentic_fp": 2,
+      "authentic_uncertain": 5,
+      "tampered_uncertain": 13
+    },
+    "calls": {
+      "total": 378,
+      "mean": 1.89,
+      "distribution": {
+        "1": 22,
+        "2": 178
+      },
+      "elapsed_s_total": 8644.9,
+      "elapsed_s_mean": 43.22,
+      "elapsed_s_median": 41.27
+    }
+  },
+  "fixed_dual": {
+    "n": 200,
+    "overall": {
+      "correct": 174,
+      "accuracy": 0.87,
+      "abstain": 1,
+      "coverage": 0.995,
+      "closed_accuracy": 0.8744,
+      "wrong": 25,
+      "no_conclusion": 0,
+      "counts": {
+        "Real": 49,
+        "Fake": 150,
+        "Uncertain": 1
+      },
+      "by_truth_class": {
+        "real": {
+          "n": 60,
+          "correct": 42,
+          "abstain": 0,
+          "fake": 18,
+          "accuracy": 0.7,
+          "coverage": 1.0,
+          "fake_rate": 0.3
+        },
+        "generated": {
+          "n": 80,
+          "correct": 74,
+          "abstain": 1,
+          "fake": 74,
+          "accuracy": 0.925,
+          "coverage": 0.9875,
+          "fake_rate": 0.925
+        },
+        "local_tampered": {
+          "n": 60,
+          "correct": 58,
+          "abstain": 0,
+          "fake": 58,
+          "accuracy": 0.9667,
+          "coverage": 1.0,
+          "fake_rate": 0.9667
+        }
+      }
+    },
+    "whole_subitem": {
+      "generated_n": 80,
+      "generated_detected": 74,
+      "real_n": 60,
+      "real_false_positive": 10
+    },
+    "local_subitem": {
+      "tampered_n": 60,
+      "tampered_detected": 33,
+      "authentic_n": 30,
+      "authentic_fp": 2,
+      "authentic_uncertain": 5,
+      "tampered_uncertain": 9
+    },
+    "calls": {
+      "total": 400,
+      "mean": 2,
+      "distribution": {
+        "2": 200
+      },
+      "elapsed_s_total": 3258.1,
+      "elapsed_s_mean": 16.29,
+      "elapsed_s_median": 14.91
+    }
+  },
+  "metric_scope": {
+    "baselines": "overall binary decision on the Real/Fake task",
+    "agent_main": "final_verdict == Fake per truth class",
+    "agent_subitems": "whole_image_generation / local_manipulation only"
+  }
+}
