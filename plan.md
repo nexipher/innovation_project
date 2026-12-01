@@ -3493,3 +3493,71 @@ subsampling=2）。按生成底图分组：已有 5 对 + 新增 15 对为开发
   运行脚本 `scripts/run_fast_real_guard20.py`；新增 `tests/test_fast_real_guard.py`。
 - **边界**：本轮止于 20 图快判；未改专家、阈值、深判、第三位专家；未扩 200、
   未训练；EditBench 100 对留出集未使用。
+
+### 14.10 2026-12-01 第三位局部专家独立对照（EditBench 5 对）
+
+**候选与可得性**
+
+- **PIM**（ChenqiKONG/PIM，TPAMI 2025）：官方 README 只给 Google Drive 和
+  Baidu 两个 checkpoint 链接。2026-12-01 实测 `drive.google.com` 从本实例
+  TCP 连接超时；Baidu 分享页可达但需要账号/客户端，无法在 shell 内取得权重；
+  Hugging Face / ModelScope 未找到官方镜像。**PIM 权重缺失，本轮未跑 PIM**。
+- **IML-ViT**：代码固定 commit `07dd2be0…`、官方权重
+  `iml-vit_checkpoint_trufor_20231104.pth`（367,195,954 B，sha256
+  `9fa9ae88…`）均在本机；`strict=True` 加载 212 tensors，CUDA 前向 10 张
+  3.78 s，0 失败；使用官方 repo/transform 的独立子进程，未走 Agent 管线。
+  IML-ViT **没有图级 score/conf**，只用 p>=0.5 的高响应面积与 map IoU，
+  不补造分数。
+
+**协议**
+
+- 同一批 5 对 EditBench generated 的 10 张 JPEG-q95；mask 只用于离线评估。
+- TruFor 用既有 `analysis/trufor/` 结果，score>=0.5 记检出、IoU>=0.1 记定位；
+  IML-ViT 用 `p>=0.5` 的高响应，IoU 同阈值。两者分数口径不合并。
+- 产物：`sft_data/editbench_iml_vit_20261201/{inputs.json,iml_vit/,comparison/}`；
+  并排热图 `comparison/heatmaps/<pair>.jpg`、`focus_pig.jpg`、
+  `focus_triangle.jpg`、`sawfish_watermark.jpg`。
+
+**逐对结果**
+
+| pair | TruFor 编辑 IoU | IML 编辑 IoU | IML precision/recall | TruFor 原图 high | IML 原图 high | IML 原图水印区/区外 high |
+|---|---:|---:|---|---:|---:|---:|
+| `pig` | 0.187 | 0.046 | 0.760 / 0.047 | 0.007 | 0.017 | 0.646 / 0.011 |
+| `dog` | 0.000 | 0.014 | 0.439 / 0.015 | 0.009 | 0.019 | 0.342 / 0.017 |
+| `sawfish` | 0.601 | 0.584 | 0.951 / 0.602 | 0.005 | 0.005 | 0.601 / 0.000 |
+| `triangle` | 0.293 | 0.0005 | 0.012 / 0.001 | 0.022 | 0.009 | 0.651 / 0.004 |
+| `three` | 0.420 | 0.0006 | 0.023 / 0.001 | 0.414 | 0.009 | 0.659 / 0.003 |
+
+- 编辑图定位（IoU>=0.1）：TruFor **4/5**，IML-ViT **1/5**；编辑 IoU 均值
+  **0.300 vs 0.129**。
+- TruFor 唯一未定位的是 `dog`（IoU 0）；IML 在 dog 上 IoU 0.014，仍低于 0.1，
+  **没有补到任何 TruFor 漏检**；IML 唯一定位的 `sawfish` 本来就被 TruFor 定位。
+- `pig`：IML 高响应集中在耳/头/鼻，mask 覆盖猪身，IoU 0.046，明显低于 TruFor
+  0.187；`triangle`：IML map 几乎全蓝，IoU 0.0005，TruFor 0.293；`three`：
+  IML 0.0006，TruFor 0.420。
+- **锯鳐原图水印**：TruFor score 0.947 是图级误报，原图 mask 内高响应 0，
+  但原图 anomaly map 的热点落在 Imagen 水印；IML 原图水印区 60.1% 高响应、
+  水印区外 0.0，**同样被水印触发**。并排图见 `sawfish_watermark.jpg`。
+- 未编辑原图：IML 总高响应均值 **0.012**，低于 TruFor **0.092**；但 IML 在
+  `pig`/`dog` 原图新出现 >=1% 高响应（1.65%/1.94%），扣掉水印区后仍有
+  1.13%/1.67%，是新的误响应；视觉上 pig 落在耳/背/腿边缘，dog 落在音符/边缘。
+  `triangle`/`three` 的原图响应低于 TruFor（0.009 vs 0.022、0.009 vs 0.414）。
+- IML 在 5 张原图上都有水印响应（水印区内 34–66% 高响应），这是该模型在本批
+  的共同误响应；不能把“原图高响应均值更低”当作没有水印问题。
+
+**结论**
+
+在这 5 对 EditBench 上，IML-ViT 没有补到 TruFor 的任何漏检：它只在 TruFor
+已定位的 `sawfish` 上接近（IoU 0.584 vs 0.601），在 `pig`/`triangle`/`three`
+明显更差，`dog` 仅从 0 提到 0.014、仍未定位；同时引入 pig/dog 原图的新误响应，
+并保留水印高响应。**IML-ViT 不适合作为这批样本的第三位局部专家候选**。
+PIM 仍缺官方权重；若要继续，需要用户上传 PIM checkpoint 或提供可达的直接
+下载地址，再在隔离环境重跑同一 5 对。未扩到 20 对，未接入深判，未改 Agent/
+阈值/训练；等用户决定是否换候选或扩样本。
+
+**产出**
+
+- `scripts/{compare_iml_vit_editbench5,iml_vit_autosplice_eval}.py`（后者复用）；
+- `sft_data/editbench_iml_vit_20261201/{inputs.json,iml_vit/,comparison/}`；
+- 本节的逐图 CSV `comparison/per_image.csv`、`comparison.json`、`report.md`；
+- `plan.md`、`claude_operation_log.md`。

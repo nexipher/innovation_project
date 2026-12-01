@@ -1499,3 +1499,16 @@
 * **涉及/修改的文件清单**：新增 `scripts/run_fast_real_guard20.py`、`tests/test_fast_real_guard.py`；修改 `main.py`、`state_machine/controller.py`（新增 `fast_real_guard` 参数与一次 Real 结案检查，默认关闭）；`sft_data/fast_real_guard_20261201/{baseline/**,guard/**,per_image.csv,comparison.json,report.md,baseline_run.log,guard_run.log,report_run.log}`；`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：基线/guard 各 20/20、0 失败；`tests/test_fast_real_guard.py` 4 条通过。报告脚本首次因未调用 TruFor 的记录 `trufor_score=None` 格式化报错，已改为从固定 `independent_scores.json` 回填并重新生成；运行本身无错误。
 * **置信度或遗留待办（TODO）**：Real 漏检 6→4，但减少的 2 张全部转弃权，总体判对不变；没有一张历史漏检改为 Fake。下一步应先处理“高/中 TruFor 候选但无内容证据”的 Real 判读，再决定是否继续收紧 Real 结案；深判、第三位专家、200 图、SFT 均未启动。
+
+### [2026-12-01 09:52] - §14.10 第三位局部专家独立对照（EditBench 5 对）
+
+* **当前操作动作**：按 §14.8/§14.3 第 3 步检查 PIM 官方权重可得性；PIM 仍受阻后核实 IML-ViT 代码/权重/推理环境，用同一批 5 对 EditBench 的 10 张 JPEG-q95 跑独立定位对照。mask 只用于离线评估；未改 Agent/深判/阈值/训练。
+* **对应计划锚点**：`plan.md` §14.10；`sft_data/editbench_iml_vit_20261201/`。
+* **PIM 检查**：官方 README（ChenqiKONG/PIM）只提供 Google Drive 与 Baidu 两个 checkpoint 链接；2026-12-01 实测 `drive.google.com` 从本实例 TCP 连接超时；Baidu 分享页可达但需账号/客户端，shell 内无法取得权重；Hugging Face/ModelScope 未找到官方镜像。**PIM 权重缺失，本轮未跑 PIM**。
+* **IML-ViT 环境**：官方 repo commit `07dd2be0…`，权重 `iml-vit_checkpoint_trufor_20231104.pth`（367,195,954 B，sha256 `9fa9ae88…`）已在本地；`strict=True` 加载 212 tensors，CUDA 前向 10 张 3.78 s、0 失败；峰值 allocated/reserved 12.287/13.576 GB。使用官方 repo/transform 的独立子进程，未走 Agent；模型无图级 score，只用 p>=0.5 高响应和 map IoU。
+* **协议**：5 对 EditBench（pig/dog/sawfish/triangle/three），TruFor 沿用既有 `analysis/trufor/` 结果（score>=0.5、IoU>=0.1）；IML 用同一批 q95 JPEG，mask 仅离线；两专家分数口径不合并。
+* **结果**：TruFor 编辑图定位 4/5、IoU 均值 0.300；IML 1/5、IoU 均值 0.129。IML 没有补到任何 TruFor 漏检：dog IoU 0→0.014（仍<0.1）；pig 0.187→0.046，triangle 0.293→0.0005，three 0.420→0.0006；sawfish 0.601→0.584（TruFor 已定位）。IML 唯一定位项是已定位的 sawfish。
+* **原图/水印**：IML 未编辑原图高响应均值 0.012，低于 TruFor 0.092；但 pig/dog 原图新出现 >=1% 高响应（1.65%/1.94%），扣掉水印区后仍 1.13%/1.67%，视觉落在耳/背/腿边缘与音符/边缘。锯鳐原图水印区 IML 高响应 60.1%、水印区外 0.0；TruFor 原图 score 0.947 是图级误报、mask 内高响应 0，但原图 anomaly map 热点同样落在 Imagen 水印。IML 在 5 张原图均有水印响应（水印区内 34–66%）。
+* **产物**：新增 `scripts/compare_iml_vit_editbench5.py`；复用 `scripts/iml_vit_autosplice_eval.py`；`sft_data/editbench_iml_vit_20261201/{inputs.json,iml_vit/,comparison/{per_image.csv,comparison.json,report.md,heatmaps/}}`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：IML 10/10 推理、0 失败；TruFor 结果逐图读取；并排热图 5 对 + pig/triangle 编辑区裁剪 + 锯鳐水印裁剪；本轮未改 Agent/阈值/训练。
+* **置信度或遗留待办（TODO）**：只有 5 对，不能当总体结论；IML 在这批没有补漏且引入 pig/dog 原图误响应与水印响应，不适合作为本批第三位局部专家候选。PIM 需要用户上传 checkpoint 或给可达直链后，在隔离环境重跑同一 5 对；等用户决定是否换候选/扩 20 对/接入深判。

@@ -1,0 +1,621 @@
+{
+  "schema": "iml_vit_autosplice_eval/1",
+  "created_at": "2026-12-01T09:48:47",
+  "ok": true,
+  "device": "cuda",
+  "inputs": "sft_data/editbench_iml_vit_20261201/inputs.json",
+  "inputs_sha256": "3ef1efcb65272f4b9c33c947d5c5b5333eb614c464f562fe01c5cb80d2219f7d",
+  "code": {
+    "repo": "/root/autodl-tmp/third_party/IML-ViT/IML-ViT-07dd2be0f4ea27a5c97c9fa5ffbe236733833eac",
+    "commit": "07dd2be0f4ea27a5c97c9fa5ffbe236733833eac",
+    "checkpoint": "/root/autodl-tmp/third_party/IML-ViT/weights/iml-vit_checkpoint_trufor_20231104.pth",
+    "checkpoint_sha256": "9fa9ae88cafeb6eab28c2afd5bef74679416cf0a790b2370fa6a6fb4c122c58c",
+    "checkpoint_bytes": 367195954,
+    "checkpoint_tensors": 212,
+    "model_tensors": 212,
+    "strict_load": true
+  },
+  "preprocess": {
+    "padding": "PadIfNeeded(min_height=1024,min_width=1024,top_left,0)",
+    "normalize": "ImageNet mean/std",
+    "crop": "top-left 1024x1024; output cropped to original h,w",
+    "mask_for_forward": "dummy zeros; model returns sigmoid map only"
+  },
+  "timing": {
+    "wall_s": 3.78,
+    "load_s": 1.953,
+    "per_input_s": 0.378
+  },
+  "resources": {
+    "gpu_peak_allocated_gb": 12.287,
+    "gpu_peak_reserved_gb": 13.576,
+    "host_maxrss_kb": 2067516
+  },
+  "failures": [],
+  "checks": [
+    {
+      "map_shape": [
+        1024,
+        1024
+      ],
+      "map_min": 0.0,
+      "map_max": 0.9994958639144897,
+      "map_mean": 0.03325442087129627,
+      "map_high_fraction": 0.016518592834472656,
+      "map_finite": true,
+      "score": null,
+      "score_available": false,
+      "map_inside_mean": null,
+      "map_outside_mean": 0.03325442087129627,
+      "iou": null,
+      "f1": null,
+      "precision": null,
+      "recall": null,
+      "mask_area_fraction": 0.0,
+      "predicted_area_fraction": 0.016518592834472656,
+      "variant_id": "eb_gen_029_pig__original",
+      "source_id": "eb_gen_029_pig",
+      "label": "Real",
+      "variant": "original",
+      "path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_029_pig__original.jpg",
+      "mask_path": null,
+      "source_sha256": null,
+      "q95_sha256": "7e7af9f57a781bd1880e38a80d6a995fb6509499f940dc49e49a7a30b164435f",
+      "mask_sha256": null
+    },
+    {
+      "map_shape": [
+        1024,
+        1024
+      ],
+      "map_min": 0.0,
+      "map_max": 0.9998242259025574,
+      "map_mean": 0.03364466753660205,
+      "map_high_fraction": 0.02199554443359375,
+      "map_finite": true,
+      "score": null,
+      "score_available": false,
+      "map_inside_mean": 0.07988604176566381,
+      "map_outside_mean": 0.00826647114456671,
+      "iou": 0.04646488218041803,
+      "f1": 0.08880351929938372,
+      "precision": 0.7597121054457162,
+      "recall": 0.047157928732909894,
+      "mask_area_fraction": 0.35434722900390625,
+      "predicted_area_fraction": 0.02199554443359375,
+      "variant_id": "eb_gen_029_pig__edited",
+      "source_id": "eb_gen_029_pig",
+      "label": "Fake",
+      "variant": "edited",
+      "path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_029_pig__edited.jpg",
+      "mask_path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_029_pig__mask.png",
+      "source_sha256": null,
+      "q95_sha256": "a7e870658d51ce41f15db6ccbd51c35613308f9a96f8497bd5d90dd24fa18d52",
+      "mask_sha256": "d9bad7a6888dea659e600b2965c286866adac18b6c9b19f865fc3a6ce33f1986"
+    },
+    {
+      "map_shape": [
+        1024,
+        1024
+      ],
+      "map_min": 0.0,
+      "map_max": 0.999994158744812,
+      "map_mean": 0.0207117407826606,
+      "map_high_fraction": 0.019439697265625,
+      "map_finite": true,
+      "score": null,
+      "score_available": false,
+      "map_inside_mean": null,
+      "map_outside_mean": 0.0207117407826606,
+      "iou": null,
+      "f1": null,
+      "precision": null,
+      "recall": null,
+      "mask_area_fraction": 0.0,
+      "predicted_area_fraction": 0.019439697265625,
+      "variant_id": "eb_gen_025_dog__original",
+      "source_id": "eb_gen_025_dog",
+      "label": "Real",
+      "variant": "original",
+      "path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_025_dog__original.jpg",
+      "mask_path": null,
+      "source_sha256": null,
+      "q95_sha256": "3692cabb8664aaec468c0199b20558b3d4ad8320fea6d669cdcc7e94aa1b19c4",
+      "mask_sha256": null
+    },
+    {
+      "map_shape": [
+        1024,
+        1024
+      ],
+      "map_min": 0.0,
+      "map_max": 0.9999998807907104,
+      "map_mean": 0.013985283432599555,
+      "map_high_fraction": 0.012559890747070312,
+      "map_finite": true,
+      "score": null,
+      "score_available": false,
+      "map_inside_mean": 0.018260843421955365,
+      "map_outside_mean": 0.011394687579157906,
+      "iou": 0.01436196213980333,
+      "f1": 0.028317233247797807,
+      "precision": 0.43948367501898256,
+      "recall": 0.01462994183915658,
+      "mask_area_fraction": 0.37729930877685547,
+      "predicted_area_fraction": 0.012559890747070312,
+      "variant_id": "eb_gen_025_dog__edited",
+      "source_id": "eb_gen_025_dog",
+      "label": "Fake",
+      "variant": "edited",
+      "path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_025_dog__edited.jpg",
+      "mask_path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_025_dog__mask.png",
+      "source_sha256": null,
+      "q95_sha256": "727f9651caf4d16f6b0696191683aefc77b8a4205eccb30f329374ebe5d6aeaf",
+      "mask_sha256": "b9a0818eae4f7097bc9386e8a1b3567281d562fc9e768c56ff4be0a844a3f32b"
+    },
+    {
+      "map_shape": [
+        1024,
+        1024
+      ],
+      "map_min": 0.0,
+      "map_max": 0.9999599456787109,
+      "map_mean": 0.005118532102788759,
+      "map_high_fraction": 0.004852294921875,
+      "map_finite": true,
+      "score": null,
+      "score_available": false,
+      "map_inside_mean": null,
+      "map_outside_mean": 0.005118532102788759,
+      "iou": null,
+      "f1": null,
+      "precision": null,
+      "recall": null,
+      "mask_area_fraction": 0.0,
+      "predicted_area_fraction": 0.004852294921875,
+      "variant_id": "eb_gen_015_sawfish__original",
+      "source_id": "eb_gen_015_sawfish",
+      "label": "Real",
+      "variant": "original",
+      "path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_015_sawfish__original.jpg",
+      "mask_path": null,
+      "source_sha256": null,
+      "q95_sha256": "e6506b3593defca9ddc09650d1bfce385a4fc6e80cbd2945986847bb3a80bbab",
+      "mask_sha256": null
+    },
+    {
+      "map_shape": [
+        1024,
+        1024
+      ],
+      "map_min": 0.0,
+      "map_max": 0.9998424053192139,
+      "map_mean": 0.0931515941590972,
+      "map_high_fraction": 0.10678958892822266,
+      "map_finite": true,
+      "score": null,
+      "score_available": false,
+      "map_inside_mean": 0.5217869303440964,
+      "map_outside_mean": 0.006098834907346566,
+      "iou": 0.5838667952821502,
+      "f1": 0.7372675492930454,
+      "precision": 0.9513560820525644,
+      "recall": 0.6018338050607597,
+      "mask_area_fraction": 0.1688089370727539,
+      "predicted_area_fraction": 0.10678958892822266,
+      "variant_id": "eb_gen_015_sawfish__edited",
+      "source_id": "eb_gen_015_sawfish",
+      "label": "Fake",
+      "variant": "edited",
+      "path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_015_sawfish__edited.jpg",
+      "mask_path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_015_sawfish__mask.png",
+      "source_sha256": null,
+      "q95_sha256": "06500cc75e22853586adbfb8ac134abb7c8fbcbedd42862671219c7ab89f0c73",
+      "mask_sha256": "2d7106499275952809ba5ab13911b50854feb40cfe864bbf970161cbebb83a0c"
+    },
+    {
+      "map_shape": [
+        1024,
+        1024
+      ],
+      "map_min": 0.0,
+      "map_max": 0.99967360496521,
+      "map_mean": 0.011665817797921162,
+      "map_high_fraction": 0.009396553039550781,
+      "map_finite": true,
+      "score": null,
+      "score_available": false,
+      "map_inside_mean": null,
+      "map_outside_mean": 0.011665817797921162,
+      "iou": null,
+      "f1": null,
+      "precision": null,
+      "recall": null,
+      "mask_area_fraction": 0.0,
+      "predicted_area_fraction": 0.009396553039550781,
+      "variant_id": "eb_gen_064_triangle__original",
+      "source_id": "eb_gen_064_triangle",
+      "label": "Real",
+      "variant": "original",
+      "path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_064_triangle__original.jpg",
+      "mask_path": null,
+      "source_sha256": null,
+      "q95_sha256": "514a9cb032a0c71c3d155fa180cfcc3132c1f072cfd11d95045cac02212e4705",
+      "mask_sha256": null
+    },
+    {
+      "map_shape": [
+        1024,
+        1024
+      ],
+      "map_min": 0.0,
+      "map_max": 0.9995750784873962,
+      "map_mean": 0.01230201225116846,
+      "map_high_fraction": 0.008637428283691406,
+      "map_finite": true,
+      "score": null,
+      "score_available": false,
+      "map_inside_mean": 0.014785280581292033,
+      "map_outside_mean": 0.011670464908825336,
+      "iou": 0.00048295005754778723,
+      "f1": 0.0009654338587579287,
+      "precision": 0.011814066467925361,
+      "recall": 0.0005032807318736624,
+      "mask_area_fraction": 0.20275592803955078,
+      "predicted_area_fraction": 0.008637428283691406,
+      "variant_id": "eb_gen_064_triangle__edited",
+      "source_id": "eb_gen_064_triangle",
+      "label": "Fake",
+      "variant": "edited",
+      "path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_064_triangle__edited.jpg",
+      "mask_path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_064_triangle__mask.png",
+      "source_sha256": null,
+      "q95_sha256": "780015cf76ce68339562b35a6266a944e928da785b326bd5de332b63e590142f",
+      "mask_sha256": "6169a996c51aa3ba50b7945e6c803b35c28d134c62f177b29a3b19d1b95e7ef0"
+    },
+    {
+      "map_shape": [
+        1024,
+        1024
+      ],
+      "map_min": 0.0,
+      "map_max": 0.9987877011299133,
+      "map_mean": 0.008792710036890711,
+      "map_high_fraction": 0.008562088012695312,
+      "map_finite": true,
+      "score": null,
+      "score_available": false,
+      "map_inside_mean": null,
+      "map_outside_mean": 0.008792710036890711,
+      "iou": null,
+      "f1": null,
+      "precision": null,
+      "recall": null,
+      "mask_area_fraction": 0.0,
+      "predicted_area_fraction": 0.008562088012695312,
+      "variant_id": "eb_gen_114_three__original",
+      "source_id": "eb_gen_114_three",
+      "label": "Real",
+      "variant": "original",
+      "path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_114_three__original.jpg",
+      "mask_path": null,
+      "source_sha256": null,
+      "q95_sha256": "3fa3ec1cfc9d068a2695376bde2a9969781aa72f523a388e0df1655b64718dd4",
+      "mask_sha256": null
+    },
+    {
+      "map_shape": [
+        1024,
+        1024
+      ],
+      "map_min": 0.0,
+      "map_max": 0.9943074584007263,
+      "map_mean": 0.018758988085991933,
+      "map_high_fraction": 0.00891876220703125,
+      "map_finite": true,
+      "score": null,
+      "score_available": false,
+      "map_inside_mean": 0.02772967986477907,
+      "map_outside_mean": 0.014346989594387318,
+      "iou": 0.0006002823863620351,
+      "f1": 0.0011998445271880263,
+      "precision": 0.022775876817792987,
+      "recall": 0.0006161518568444925,
+      "mask_area_fraction": 0.3296794891357422,
+      "predicted_area_fraction": 0.00891876220703125,
+      "variant_id": "eb_gen_114_three__edited",
+      "source_id": "eb_gen_114_three",
+      "label": "Fake",
+      "variant": "edited",
+      "path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_114_three__edited.jpg",
+      "mask_path": "sft_data/editbench_verification_20261128/analysis/trufor/inputs/eb_gen_114_three__mask.png",
+      "source_sha256": null,
+      "q95_sha256": "bd30e82c0a0837fd8e02173c7ccec80ff3d7844727772f4596f993a099f99ec7",
+      "mask_sha256": "1e0d16062b69d76e6a587efc07e59510817f4b77f7db122b5f7ec8cb332879e0"
+    }
+  ],
+  "aggregate": {
+    "sources": [
+      {
+        "source_id": "eb_gen_015_sawfish",
+        "variant_count": 1,
+        "authentic": {
+          "variant_id": "eb_gen_015_sawfish__original",
+          "map_high_fraction": 0.004852294921875,
+          "map_mean": 0.005118532102788759,
+          "score": null
+        },
+        "forged": [
+          {
+            "variant_id": "eb_gen_015_sawfish__edited",
+            "iou": 0.5838667952821502,
+            "f1": 0.7372675492930454,
+            "precision": 0.9513560820525644,
+            "recall": 0.6018338050607597,
+            "map_high_fraction": 0.10678958892822266,
+            "map_inside_mean": 0.5217869303440964,
+            "map_outside_mean": 0.006098834907346566
+          }
+        ],
+        "forged_summary": {
+          "iou_mean": 0.583867,
+          "iou_max": 0.5838667952821502,
+          "f1_mean": 0.737268,
+          "precision_mean": 0.951356,
+          "recall_mean": 0.601834
+        }
+      },
+      {
+        "source_id": "eb_gen_025_dog",
+        "variant_count": 1,
+        "authentic": {
+          "variant_id": "eb_gen_025_dog__original",
+          "map_high_fraction": 0.019439697265625,
+          "map_mean": 0.0207117407826606,
+          "score": null
+        },
+        "forged": [
+          {
+            "variant_id": "eb_gen_025_dog__edited",
+            "iou": 0.01436196213980333,
+            "f1": 0.028317233247797807,
+            "precision": 0.43948367501898256,
+            "recall": 0.01462994183915658,
+            "map_high_fraction": 0.012559890747070312,
+            "map_inside_mean": 0.018260843421955365,
+            "map_outside_mean": 0.011394687579157906
+          }
+        ],
+        "forged_summary": {
+          "iou_mean": 0.014362,
+          "iou_max": 0.01436196213980333,
+          "f1_mean": 0.028317,
+          "precision_mean": 0.439484,
+          "recall_mean": 0.01463
+        }
+      },
+      {
+        "source_id": "eb_gen_029_pig",
+        "variant_count": 1,
+        "authentic": {
+          "variant_id": "eb_gen_029_pig__original",
+          "map_high_fraction": 0.016518592834472656,
+          "map_mean": 0.03325442087129627,
+          "score": null
+        },
+        "forged": [
+          {
+            "variant_id": "eb_gen_029_pig__edited",
+            "iou": 0.04646488218041803,
+            "f1": 0.08880351929938372,
+            "precision": 0.7597121054457162,
+            "recall": 0.047157928732909894,
+            "map_high_fraction": 0.02199554443359375,
+            "map_inside_mean": 0.07988604176566381,
+            "map_outside_mean": 0.00826647114456671
+          }
+        ],
+        "forged_summary": {
+          "iou_mean": 0.046465,
+          "iou_max": 0.04646488218041803,
+          "f1_mean": 0.088804,
+          "precision_mean": 0.759712,
+          "recall_mean": 0.047158
+        }
+      },
+      {
+        "source_id": "eb_gen_064_triangle",
+        "variant_count": 1,
+        "authentic": {
+          "variant_id": "eb_gen_064_triangle__original",
+          "map_high_fraction": 0.009396553039550781,
+          "map_mean": 0.011665817797921162,
+          "score": null
+        },
+        "forged": [
+          {
+            "variant_id": "eb_gen_064_triangle__edited",
+            "iou": 0.00048295005754778723,
+            "f1": 0.0009654338587579287,
+            "precision": 0.011814066467925361,
+            "recall": 0.0005032807318736624,
+            "map_high_fraction": 0.008637428283691406,
+            "map_inside_mean": 0.014785280581292033,
+            "map_outside_mean": 0.011670464908825336
+          }
+        ],
+        "forged_summary": {
+          "iou_mean": 0.000483,
+          "iou_max": 0.00048295005754778723,
+          "f1_mean": 0.000965,
+          "precision_mean": 0.011814,
+          "recall_mean": 0.000503
+        }
+      },
+      {
+        "source_id": "eb_gen_114_three",
+        "variant_count": 1,
+        "authentic": {
+          "variant_id": "eb_gen_114_three__original",
+          "map_high_fraction": 0.008562088012695312,
+          "map_mean": 0.008792710036890711,
+          "score": null
+        },
+        "forged": [
+          {
+            "variant_id": "eb_gen_114_three__edited",
+            "iou": 0.0006002823863620351,
+            "f1": 0.0011998445271880263,
+            "precision": 0.022775876817792987,
+            "recall": 0.0006161518568444925,
+            "map_high_fraction": 0.00891876220703125,
+            "map_inside_mean": 0.02772967986477907,
+            "map_outside_mean": 0.014346989594387318
+          }
+        ],
+        "forged_summary": {
+          "iou_mean": 0.0006,
+          "iou_max": 0.0006002823863620351,
+          "f1_mean": 0.0012,
+          "precision_mean": 0.022776,
+          "recall_mean": 0.000616
+        }
+      }
+    ],
+    "n_sources": 5,
+    "n_forged_sources": 5,
+    "n_real_sources": 5,
+    "forged_variant_iou": {
+      "n": 5,
+      "mean": 0.129155,
+      "std": 0.227974,
+      "min": 0.000483,
+      "p25": 0.0006,
+      "p50": 0.014362,
+      "p75": 0.046465,
+      "max": 0.583867
+    },
+    "forged_variant_f1": {
+      "n": 5,
+      "mean": 0.171311,
+      "std": 0.284787,
+      "min": 0.000965,
+      "p25": 0.0012,
+      "p50": 0.028317,
+      "p75": 0.088804,
+      "max": 0.737268
+    },
+    "forged_variant_recall": {
+      "n": 5,
+      "mean": 0.132948,
+      "std": 0.23506,
+      "min": 0.000503,
+      "p25": 0.000616,
+      "p50": 0.01463,
+      "p75": 0.047158,
+      "max": 0.601834
+    },
+    "forged_variant_precision": {
+      "n": 5,
+      "mean": 0.437028,
+      "std": 0.379757,
+      "min": 0.011814,
+      "p25": 0.022776,
+      "p50": 0.439484,
+      "p75": 0.759712,
+      "max": 0.951356
+    },
+    "forged_source_iou_mean": {
+      "n": 5,
+      "mean": 0.129155,
+      "std": 0.227974,
+      "min": 0.000483,
+      "p25": 0.0006,
+      "p50": 0.014362,
+      "p75": 0.046465,
+      "max": 0.583867
+    },
+    "forged_source_f1_mean": {
+      "n": 5,
+      "mean": 0.171311,
+      "std": 0.284787,
+      "min": 0.000965,
+      "p25": 0.0012,
+      "p50": 0.028317,
+      "p75": 0.088804,
+      "max": 0.737268
+    },
+    "real_high_fraction": {
+      "n": 5,
+      "mean": 0.011754,
+      "std": 0.005388,
+      "min": 0.004852,
+      "p25": 0.008562,
+      "p50": 0.009397,
+      "p75": 0.016519,
+      "max": 0.01944
+    },
+    "real_false_positive_sources": [
+      {
+        "source_id": "eb_gen_025_dog",
+        "variant_count": 1,
+        "authentic": {
+          "variant_id": "eb_gen_025_dog__original",
+          "map_high_fraction": 0.019439697265625,
+          "map_mean": 0.0207117407826606,
+          "score": null
+        },
+        "forged": [
+          {
+            "variant_id": "eb_gen_025_dog__edited",
+            "iou": 0.01436196213980333,
+            "f1": 0.028317233247797807,
+            "precision": 0.43948367501898256,
+            "recall": 0.01462994183915658,
+            "map_high_fraction": 0.012559890747070312,
+            "map_inside_mean": 0.018260843421955365,
+            "map_outside_mean": 0.011394687579157906
+          }
+        ],
+        "forged_summary": {
+          "iou_mean": 0.014362,
+          "iou_max": 0.01436196213980333,
+          "f1_mean": 0.028317,
+          "precision_mean": 0.439484,
+          "recall_mean": 0.01463
+        }
+      },
+      {
+        "source_id": "eb_gen_029_pig",
+        "variant_count": 1,
+        "authentic": {
+          "variant_id": "eb_gen_029_pig__original",
+          "map_high_fraction": 0.016518592834472656,
+          "map_mean": 0.03325442087129627,
+          "score": null
+        },
+        "forged": [
+          {
+            "variant_id": "eb_gen_029_pig__edited",
+            "iou": 0.04646488218041803,
+            "f1": 0.08880351929938372,
+            "precision": 0.7597121054457162,
+            "recall": 0.047157928732909894,
+            "map_high_fraction": 0.02199554443359375,
+            "map_inside_mean": 0.07988604176566381,
+            "map_outside_mean": 0.00826647114456671
+          }
+        ],
+        "forged_summary": {
+          "iou_mean": 0.046465,
+          "iou_max": 0.04646488218041803,
+          "f1_mean": 0.088804,
+          "precision_mean": 0.759712,
+          "recall_mean": 0.047158
+        }
+      }
+    ],
+    "score_available": false,
+    "note": "IML-ViT has no image-level score/conf. Same-source variants are repeated measurements and are aggregated by base."
+  }
+}
