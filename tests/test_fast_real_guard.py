@@ -100,6 +100,9 @@ def _notes(result):
 def test_guard_asks_once_then_the_model_can_call_the_local_tool(tmp_path):
     result = _run(tmp_path, [CALL_PROBE, REAL, CALL_TRUFOR, FAKE])
     assert len(_notes(result)) == 1
+    note = _notes(result)[0]
+    assert "异常图、可靠性图和原图" in note
+    assert "局部分数高本身不直接决定 Fake" in note
     assert result["expert_call_count"] == 2
     assert [token["call_id"] for token in result["evidence_chain"]] == [
         "probe", "trufor"]
@@ -126,6 +129,25 @@ def test_guard_is_off_in_the_baseline(tmp_path):
     metadata = json.load(open(result["sft_data_path"], encoding="utf-8"))["metadata"]
     assert metadata["fast_real_guard"] is False
     assert metadata["fast_real_guard_checks"] == []
+
+
+def test_a_local_first_fake_conclusion_is_not_delayed(tmp_path):
+    # The model may still choose the local tool first and close on it.
+    path = tmp_path / "z.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted([CALL_TRUFOR, FAKE]),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.2),
+         "trufor_expert": _Expert("trufor_expert", 0.9)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces3")),
+        request_mode="fast",
+        fast_real_guard=True,
+    )
+    result = fsm.run(str(path), "Fake")
+    assert _notes(result) == []
+    assert result["expert_call_count"] == 1
+    assert result["evidence_chain"][0]["call_id"] == "trufor"
+    assert result["final_verdict"]["verdict"] == "Fake"
 
 
 def test_a_single_expert_fake_conclusion_is_not_delayed(tmp_path):

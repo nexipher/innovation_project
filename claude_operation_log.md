@@ -1635,3 +1635,12 @@
 * **涉及/修改的文件清单**：新增 `sft_data/columbia_uncompressed_20261201/{trufor_inputs.json,trufor_full/{report.json,raw/,cache/},trufor_analysis/{per_image.csv,fast_missed7.csv,summary.json,report.md,heatmaps/,cases/}}`；修改 `plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：拼接图 15/15 图级检出、14/15 定位命中、14/15 两项都满足；8 张复用全部命中。快判漏掉的 7 张：**7/7 图级检出、6/7 定位命中、6/7 两项都满足**；sub_09 分数 0.9982 但 IoU 0.005（高响应在 camera2 之外），其余 6 张 IoU 0.172–0.981。真图 1/10 图级误报（kodakdcs330_02_sub_01，0.7361，高响应在右边缘和底部椅脚）；原图高响应 >=1% 共 6/10，多为边缘/背景带。
 * **置信度或遗留待办（TODO）**：独立 TruFor 对快判漏检有明确补充价值，建议下一步做“固定提供 TruFor 证据的快判对照”，但保持 Agent 自主判决，分数/区域作为证据而非标签；对照需处理 sub_09 的“分数高但区域不对”和 kodakdcs330_02_sub_01 的真图误报。本轮未跑该对照，未改 Agent/规则/阈值，未训练，FIRST LOOK 保持关闭。
+
+### [2026-12-01 19:12] - §14.25 Columbia 快判 Real 结案 guard 回归
+
+* **当前操作动作**：复用现有 `fast_real_guard`，在 Columbia 15 张拼接 + 10 张真图上做一次 guard=True 回归，与现有 `fast_run` 基线逐图比较；同时细化了 Real 结案提示，强调 PROBE 低分只减弱整图生成嫌疑、局部证据需结合异常图/可靠性图/原图、局部分数高本身不直接决定 Fake。FIRST LOOK 关闭，不改首轮自主选工具路径。
+* **对应计划锚点**：`plan.md` §14.25；`sft_data/columbia_uncompressed_20261201/{fast_run_guard_20261201,guard_comparison}/`。
+* **核心变更说明**：`state_machine/controller.py` 保留原触发条件（fast/v3/候选 Real/整图低分/局部未测量/预算允许），仅扩写一次性结案提示；`scripts/run_columbia_dev_fast.py` 新增 `--fast-real-guard`、`--trufor-results`，默认仍关闭；`tests/test_fast_real_guard.py` 增加提示关键词与“局部首调 + 单专家 Fake 不延迟”用例。全量 `pytest -q` 1707 passed, 4 skipped。回归 25/25、0 错误，18:58:50–19:09:49，复用基线 records 和 `trufor_full/cache`。
+* **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`scripts/run_columbia_dev_fast.py`、`tests/test_fast_real_guard.py`、`plan.md`、`claude_operation_log.md`；新增 `scripts/analyze_columbia_guard.py`、`sft_data/columbia_uncompressed_20261201/{fast_run_guard_20261201/{records.json,run_meta.json,traces/},guard_comparison/{per_image.csv,comparison.json,report.md}}`、`guard_run.log`。
+* **执行结果与验证状态**：guard 触发 17/25（拼接 7、真图 10），补调 7 张、说明结案 10 张。拼接 Fake 8/15→8/15；原漏检 7 张 **0 张改 Fake、0 张改 Uncertain、7 张仍 Real**；真图 **0 新增 Fake、0 新增 Uncertain**；调用 27→34（+7），耗时 504.8→659.2 s（+154.4 s）；拼接局部首调 6/15→6/15，基线 6/6 全部保留。6 张补调 TruFor 的独立分数 0.8353–0.9999，但模型均以“高响应只是候选、没有具体内容变化证据”维持 Real；`nikond70_canonxt_sub_04` 未补调，以“无局部可疑区域”说明后维持 Real。右边缘高响应真图 `kodakdcs330_02_sub_01` guard 触发但未调用 TruFor，仍 Real，无新增误报。
+* **置信度或遗留待办（TODO）**：guard 机制运行正确但判决无收益，按当前行为不建议作为默认快判规则；若继续，应改“可靠区域高响应 + 原图弱疑点如何互相支持”的采信标准，而不是继续增加补调次数，并需在新样本回归，避免在本轮 7 张上过拟合。本轮未做该进一步修改，未改专家/阈值/深判，未训练，FIRST LOOK 关闭。

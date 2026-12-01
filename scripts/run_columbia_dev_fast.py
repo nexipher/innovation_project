@@ -27,6 +27,10 @@ def _load(path: Path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--fast-real-guard", action="store_true",
+                        help="enable the one-shot fast Real closing check")
+    parser.add_argument("--trufor-results", type=Path, default=None,
+                        help="TruFor result cache; defaults to <out>/trufor_raw")
     args = parser.parse_args()
     out = args.out.resolve()
     if (out / "records.json").exists():
@@ -39,7 +43,9 @@ def main():
     os.environ.setdefault("TRUFOR_HOME", "/root/autodl-tmp/third_party/TruFor")
     os.environ.setdefault("TRUFOR_PYTHON", "/root/miniconda3/bin/python")
     os.environ.setdefault("NO_ALBUMENTATIONS_UPDATE", "1")
-    os.environ["TRUFOR_RESULTS"] = str(out / "trufor_raw")
+    trufor_results = (args.trufor_results.resolve()
+                      if args.trufor_results else out / "trufor_raw")
+    os.environ["TRUFOR_RESULTS"] = str(trufor_results)
     out.mkdir(parents=True, exist_ok=True)
     (out / "traces").mkdir(exist_ok=True)
 
@@ -50,7 +56,7 @@ def main():
     fsm = build_pipeline(
         "qwen", greedy=True, inference_mode="non-thinking",
         local_files_only=True, tools=("probe", "trufor"),
-        request_mode="fast", fast_real_guard=False,
+        request_mode="fast", fast_real_guard=args.fast_real_guard,
         fast_first_look=False)
     started_at = datetime.now().isoformat(timespec="seconds")
     records = []
@@ -63,6 +69,7 @@ def main():
         elapsed = round(time.perf_counter() - started, 2)
         trace_path = Path(result["sft_data_path"]).resolve()
         trace = _load(trace_path)
+        metadata = trace.get("metadata") or {}
         verdict = result.get("final_verdict") or {}
         chain = result.get("evidence_chain") or []
         order = [t.get("call_id") or t.get("source") for t in chain]
@@ -90,6 +97,8 @@ def main():
             "elapsed_s": elapsed,
             "trace_path": str(trace_path.relative_to(ROOT)),
             "first_assistant": first_gpt,
+            "fast_real_guard": args.fast_real_guard,
+            "fast_real_guard_checks": metadata.get("fast_real_guard_checks") or [],
         }
         records.append(record)
         print(f"[{index}/{len(manifest['samples'])}] {sample['sample_id']} "
@@ -102,8 +111,10 @@ def main():
         "finished_at": datetime.now().isoformat(timespec="seconds"),
         "model": "Qwen3-VL-8B-Instruct",
         "request_mode": "fast",
+        "fast_real_guard": args.fast_real_guard,
         "fast_first_look": False,
         "tools": ["probe", "trufor"],
+        "trufor_results": str(trufor_results),
         "n": len(records),
         "inputs": "q95 single image; official mask only offline",
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

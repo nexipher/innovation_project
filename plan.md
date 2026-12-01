@@ -4743,3 +4743,101 @@ Columbia 自动预筛开发小试，未经人工盲审；不据此估计总体�
 只跑 TruFor 独立评测；未改 Agent/规则/阈值，未训练，FIRST LOOK 保持关闭。
 样本为 15+10 自动预筛开发集，未经人工盲审；官方 camera2 是相机来源区域，不是
 二值人工编辑 mask。
+
+### 14.25 2026-12-01 Columbia 快判 Real 结案 guard 回归
+
+**目的/范围**
+
+按 §14.21/§14.24，复用现有 `fast_real_guard` 做最小修改，让快判在 PROBE 低分、
+模型准备判 Real 时，结合原图中的具体或较弱局部疑点判断是否补调局部专家。
+只改快判 Real 结案检查的措辞和运行开关；未改专家、阈值、深判、训练，FIRST
+LOOK 保持关闭，也不改变首轮自主选工具路径。
+
+**改动**
+
+- `state_machine/controller.py`：保留原触发条件（fast + v3 + 候选 Real +
+  整图低分 + 局部能力未测量 + 预算允许），只把一次性结案提示写细：
+  - PROBE 低分只减弱整图生成嫌疑，不能排除局部编辑，也不等于局部证据；
+  - 若原图仍有具体或较弱局部疑点，或现有证据不足以排除局部编辑，按需补测；
+  - 补测后把异常图、可靠性图和原图在同一区域对照；
+  - 局部分数高本身不直接决定 Fake；可靠性低或响应不在内容区时不能据此判 Fake；
+  - 仍允许说明理由后维持 Real，或判 Uncertain；结论由模型决定。
+- `scripts/run_columbia_dev_fast.py`：新增 `--fast-real-guard` 和
+  `--trufor-results`，记录 guard 检查；默认仍为关闭，基线不受影响。
+- `tests/test_fast_real_guard.py`：新增提示关键词断言和“首调局部 + 单专家 Fake
+  不被延迟”用例；5 条通过。全量 `pytest -q`：**1707 passed, 4 skipped**。
+
+**回归协议**
+
+- 原 Columbia 15 张拼接 + 10 张真图，同一批 q95；基线直接复用
+  `fast_run/records.json`，guard 复用 `trufor_full/cache` 的 25 张 TruFor 结果。
+- 同一 Base Qwen `0c351dd0`、fast、probe+trufor、greedy/non-thinking、
+  FIRST LOOK 关闭，每张单图独立 session。
+- 2026-12-01 18:58:50–19:09:49 CST；25/25 完成、0 错误。
+
+**总体结果**
+
+| 指标 | 基线 | guard | 变化 |
+|---|---:|---:|---:|
+| 拼接图判 Fake | 8/15 | 8/15 | 0 |
+| 原漏检 7 张判 Fake | 0/7 | **0/7** | 0 |
+| 原漏检 7 张判 Uncertain | 0/7 | 0/7 | 0 |
+| 原漏检 7 张仍判 Real | 7/7 | 7/7 | 0 |
+| 真图判 Fake | 0/10 | **0/10** | 0 |
+| 真图判 Uncertain | 0/10 | 0/10 | 0 |
+| 调用总数 | 27 | 34 | **+7** |
+| 总耗时 | 504.8 s | 659.2 s | **+154.4 s** |
+| 拼接图局部首调 | 6/15 | 6/15 | 0；基线 6/6 保留 |
+| guard 触发 | — | 17/25 | 拼接 7、真图 10 |
+| guard 后补调 / 说明结案 | — | 7 / 10 | — |
+
+**原漏检 7 张**
+
+| sample | 基线 | guard | guard 调用 | 额外调用 | 独立 TruFor |
+|---|---|---|---|---|---:|---:|
+| sub_09 | Real | Real | probe→trufor | +1 | 0.9982 |
+| sub_12 | Real | Real | probe→trufor | +1 | 0.9099 |
+| kodakdcs330_sub_01 | Real | Real | probe→trufor | +1 | 0.9999 |
+| nikond70_sub_03 | Real | Real | probe→trufor | +1 | 0.9601 |
+| nikond70_sub_15 | Real | Real | probe→trufor | +1 | 0.8353 |
+| canonxt_kodakdcs330_sub_04 | Real | Real | probe→trufor | +1 | 0.9999 |
+| nikond70_canonxt_sub_04 | Real | Real | probe | +0 | 0.9893 |
+
+- **7 张全部触发 guard；6 张补调 TruFor，1 张以“无局部可疑区域”说明后直接
+  维持 Real。**
+- **挽回为 Fake：0/7；改为 Uncertain：0/7；仍为 Real：7/7。**
+- 6 张补调的 TruFor 独立分数为 0.8353–0.9999，异常图/可靠性图也在编辑区
+  给出高响应；但模型报告一致地以“高响应只是候选、没有具体内容变化证据”
+  为由维持 Real。即 guard 让证据到手，但没有改变模型对局部证据的采信标准。
+
+**真图/右边缘重点**
+
+- 真图 10/10 仍为 Real，**新增 Fake 0、新增 Uncertain 0**。
+- 仅 `canonxt_05_sub_02` 真图被 guard 后补调 TruFor（0.0508），仍判 Real。
+- 右边缘高响应真图 `kodakdcs330_02_sub_01`：基线 Real、guard Real；guard
+  触发 1 次但模型**没有调用 TruFor**，以“无视觉异常”说明后维持 Real。
+  独立 TruFor 为 0.7361，高响应在右边缘窄条 + 底部椅脚；本轮没有把它变成
+  误报，但也说明“高响应非内容区”没有被当作编辑证据。
+
+**结论**
+
+现有 guard 机制在 Columbia 上**运行正确、但判决无收益**：7 张漏检全部触发，
+6 张拿到 TruFor 高响应，最终仍 0 张改判；代价 +7 次调用、+154.4 s。真图没有
+新增误报，首调局部路径完整保留（6/6）。按当前行为，**不建议直接把该 guard
+作为默认快判规则**。
+
+若继续，需要改的是“局部证据如何被采信”（例如可靠区域高响应 + 原图弱疑点
+能否互相支持），而不是继续增加补调次数；这会是另一项规则变更，需在新的
+样本上回归，不能在本轮 7 张上反复调参。本轮未做该进一步修改。
+
+**产物**
+
+- `sft_data/columbia_uncompressed_20261201/{fast_run_guard_20261201/,
+  guard_comparison/{per_image.csv,comparison.json,report.md},guard_run.log}`；
+- 修改 `state_machine/controller.py`、`scripts/run_columbia_dev_fast.py`、
+  `tests/test_fast_real_guard.py`。
+
+**边界**
+
+只跑 Columbia 15+10 开发集；未改专家/阈值/深判，未训练，FIRST LOOK 关闭。
+样本量小，不能外推总体性能。
