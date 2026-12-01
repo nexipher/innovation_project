@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>AutoSplice 可见局部疑点 — 盲评</title>
+<style>
+body { font-family: -apple-system, "Segoe UI", "Noto Sans CJK SC", sans-serif; margin: 24px; color:#1c1c1c; background:#fafafa; }
+h1 { margin: 0 0 6px; font-size: 26px; }
+h2 { margin-top: 34px; border-top: 1px solid #ddd; padding-top: 18px; }
+.lead { color:#555; max-width: 980px; line-height:1.55; }
+.toolbar { position: sticky; top:0; z-index:10; background:#fafafa; padding:10px 0; border-bottom:1px solid #ddd; margin-bottom:14px; }
+button { border:1px solid #888; background:#fff; border-radius:6px; padding:6px 10px; cursor:pointer; }
+button:hover { background:#eee; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(285px,1fr)); gap:14px; }
+.card { background:#fff; border:1px solid #ddd; border-radius:9px; padding:10px; box-shadow:0 1px 2px #0001; }
+.rid { font-weight:700; margin-bottom:6px; letter-spacing:.5px; }
+.imgwrap { position:relative; width:100%; background:#eee; line-height:0; cursor:crosshair; }
+.imgwrap img { width:100%; height:auto; display:block; }
+.marker { position:absolute; width:18px; height:18px; border:3px solid #e00; border-radius:50%; transform:translate(-50%,-50%); box-shadow:0 0 0 2px #fff,0 0 5px #0008; pointer-events:none; }
+.verdict { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:9px 0 6px; font-size:13px; }
+.verdict label { white-space:nowrap; }
+textarea { width:100%; box-sizing:border-box; min-height:58px; resize:vertical; font-size:13px; }
+.coord { color:#777; font-size:12px; margin-top:4px; min-height:15px; }
+.pair { background:#fff; border:1px solid #ddd; border-radius:9px; padding:12px; margin:14px 0; }
+.pair.known { border-color:#c9a227; background:#fffdf2; }
+.pair h3 { margin:0 0 4px; font-size:17px; }
+.meta,.note { color:#555; font-size:13px; margin:5px 0; line-height:1.45; }
+.tag { font-size:11px; font-weight:500; background:#eee; padding:2px 6px; border-radius:9px; }
+.known .tag { background:#f3df99; }
+.panels { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:9px; }
+.panels figure { margin:0; }
+.panels img { width:100%; height:auto; display:block; border:1px solid #ddd; }
+figcaption { font-size:12px; color:#666; margin-top:3px; }
+.controls { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+details { margin-top:8px; }
+</style></head><body>
+<h1>AutoSplice 可见局部疑点 — 盲评</h1>
+<p class="lead">第一部分是打乱后的单张候选图，混入了少量未编辑真图；页面不显示标签、原图或掩码。请点击图中可疑位置，填写依据并选择判断。标注自动保存在本机浏览器，完成后点“导出标注 JSON”。第二部分按样本 ID 给出编辑前、编辑后和掩码，供核对；建议先完成第一部分再展开。</p>
+<div class="toolbar"><strong>进度：<span id="progress">0</span></strong> &nbsp; <button id="export">导出标注 JSON</button> <button id="clear-storage">清空本机标注</button></div>
+<h2>第一部分：单张盲评（25 张）</h2>
+<div class="grid" id="grid"><div class="card" data-id="A01">
+  <div class="rid">A01</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A01.jpg" alt="候选 A01" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A01" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A01" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A01" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A01">清除标记</button>
+  </div>
+  <textarea data-note="A01" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A01">未标记位置</div>
+</div><div class="card" data-id="A02">
+  <div class="rid">A02</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A02.jpg" alt="候选 A02" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A02" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A02" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A02" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A02">清除标记</button>
+  </div>
+  <textarea data-note="A02" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A02">未标记位置</div>
+</div><div class="card" data-id="A03">
+  <div class="rid">A03</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A03.jpg" alt="候选 A03" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A03" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A03" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A03" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A03">清除标记</button>
+  </div>
+  <textarea data-note="A03" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A03">未标记位置</div>
+</div><div class="card" data-id="A04">
+  <div class="rid">A04</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A04.jpg" alt="候选 A04" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A04" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A04" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A04" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A04">清除标记</button>
+  </div>
+  <textarea data-note="A04" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A04">未标记位置</div>
+</div><div class="card" data-id="A05">
+  <div class="rid">A05</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A05.jpg" alt="候选 A05" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A05" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A05" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A05" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A05">清除标记</button>
+  </div>
+  <textarea data-note="A05" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A05">未标记位置</div>
+</div><div class="card" data-id="A06">
+  <div class="rid">A06</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A06.jpg" alt="候选 A06" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A06" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A06" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A06" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A06">清除标记</button>
+  </div>
+  <textarea data-note="A06" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A06">未标记位置</div>
+</div><div class="card" data-id="A07">
+  <div class="rid">A07</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A07.jpg" alt="候选 A07" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A07" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A07" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A07" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A07">清除标记</button>
+  </div>
+  <textarea data-note="A07" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A07">未标记位置</div>
+</div><div class="card" data-id="A08">
+  <div class="rid">A08</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A08.jpg" alt="候选 A08" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A08" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A08" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A08" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A08">清除标记</button>
+  </div>
+  <textarea data-note="A08" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A08">未标记位置</div>
+</div><div class="card" data-id="A09">
+  <div class="rid">A09</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A09.jpg" alt="候选 A09" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A09" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A09" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A09" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A09">清除标记</button>
+  </div>
+  <textarea data-note="A09" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A09">未标记位置</div>
+</div><div class="card" data-id="A10">
+  <div class="rid">A10</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A10.jpg" alt="候选 A10" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A10" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A10" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A10" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A10">清除标记</button>
+  </div>
+  <textarea data-note="A10" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A10">未标记位置</div>
+</div><div class="card" data-id="A11">
+  <div class="rid">A11</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A11.jpg" alt="候选 A11" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A11" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A11" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A11" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A11">清除标记</button>
+  </div>
+  <textarea data-note="A11" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A11">未标记位置</div>
+</div><div class="card" data-id="A12">
+  <div class="rid">A12</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A12.jpg" alt="候选 A12" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A12" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A12" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A12" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A12">清除标记</button>
+  </div>
+  <textarea data-note="A12" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A12">未标记位置</div>
+</div><div class="card" data-id="A13">
+  <div class="rid">A13</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A13.jpg" alt="候选 A13" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A13" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A13" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A13" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A13">清除标记</button>
+  </div>
+  <textarea data-note="A13" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A13">未标记位置</div>
+</div><div class="card" data-id="A14">
+  <div class="rid">A14</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A14.jpg" alt="候选 A14" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A14" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A14" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A14" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A14">清除标记</button>
+  </div>
+  <textarea data-note="A14" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A14">未标记位置</div>
+</div><div class="card" data-id="A15">
+  <div class="rid">A15</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A15.jpg" alt="候选 A15" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A15" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A15" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A15" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A15">清除标记</button>
+  </div>
+  <textarea data-note="A15" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A15">未标记位置</div>
+</div><div class="card" data-id="A16">
+  <div class="rid">A16</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A16.jpg" alt="候选 A16" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A16" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A16" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A16" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A16">清除标记</button>
+  </div>
+  <textarea data-note="A16" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A16">未标记位置</div>
+</div><div class="card" data-id="A17">
+  <div class="rid">A17</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A17.jpg" alt="候选 A17" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A17" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A17" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A17" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A17">清除标记</button>
+  </div>
+  <textarea data-note="A17" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A17">未标记位置</div>
+</div><div class="card" data-id="A18">
+  <div class="rid">A18</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A18.jpg" alt="候选 A18" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A18" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A18" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A18" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A18">清除标记</button>
+  </div>
+  <textarea data-note="A18" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A18">未标记位置</div>
+</div><div class="card" data-id="A19">
+  <div class="rid">A19</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A19.jpg" alt="候选 A19" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A19" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A19" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A19" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A19">清除标记</button>
+  </div>
+  <textarea data-note="A19" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A19">未标记位置</div>
+</div><div class="card" data-id="A20">
+  <div class="rid">A20</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A20.jpg" alt="候选 A20" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A20" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A20" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A20" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A20">清除标记</button>
+  </div>
+  <textarea data-note="A20" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A20">未标记位置</div>
+</div><div class="card" data-id="A21">
+  <div class="rid">A21</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A21.jpg" alt="候选 A21" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A21" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A21" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A21" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A21">清除标记</button>
+  </div>
+  <textarea data-note="A21" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A21">未标记位置</div>
+</div><div class="card" data-id="A22">
+  <div class="rid">A22</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A22.jpg" alt="候选 A22" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A22" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A22" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A22" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A22">清除标记</button>
+  </div>
+  <textarea data-note="A22" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A22">未标记位置</div>
+</div><div class="card" data-id="A23">
+  <div class="rid">A23</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A23.jpg" alt="候选 A23" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A23" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A23" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A23" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A23">清除标记</button>
+  </div>
+  <textarea data-note="A23" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A23">未标记位置</div>
+</div><div class="card" data-id="A24">
+  <div class="rid">A24</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A24.jpg" alt="候选 A24" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A24" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A24" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A24" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A24">清除标记</button>
+  </div>
+  <textarea data-note="A24" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A24">未标记位置</div>
+</div><div class="card" data-id="A25">
+  <div class="rid">A25</div>
+  <div class="imgwrap">
+    <img src="assets/part1/A25.jpg" alt="候选 A25" draggable="false">
+    <span class="marker" hidden></span>
+  </div>
+  <div class="verdict">
+    <label><input type="radio" name="A25" value="suspicious"> 可疑</label>
+    <label><input type="radio" name="A25" value="not_suspicious"> 不可疑</label>
+    <label><input type="radio" name="A25" value="uncertain"> 不确定</label>
+    <button type="button" data-clear="A25">清除标记</button>
+  </div>
+  <textarea data-note="A25" placeholder="依据：物体悬浮、透视不合、边界突兀、光影/比例不一致……"></textarea>
+  <div class="coord" data-coord="A25">未标记位置</div>
+</div></div>
+<h2>第二部分：按样本 ID 核对</h2>
+<p class="lead">每个样本给出编辑前、编辑后、掩码和掩码叠加。mask bbox 为原图像素 [x0,y0,x1,y1]。已知案例单列在最后。</p>
+<div class="pair" id="pair-39579">
+  <h3>39579_0 <span class="tag">small mask 0.065</span></h3>
+  <p class="meta">编辑：truck → train；mask bbox [244, 100, 381, 175]；盲评编号 A03</p>
+  <p class="note">视觉疑点：train car in a crowded market; scale, context and boundary mismatch</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/39579/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/39579/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/39579/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/39579/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-40218">
+  <h3>40218_0 <span class="tag">mid mask 0.149</span></h3>
+  <p class="meta">编辑：Israeli flags → Chinese flag；mask bbox [267, 73, 383, 255]；盲评编号 A04</p>
+  <p class="note">视觉疑点：Chinese flag on a row of Israeli flags; pattern/boundary</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/40218/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/40218/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/40218/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/40218/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-41234">
+  <h3>41234_0 <span class="tag">small mask 0.033</span></h3>
+  <p class="meta">编辑：wet vacuum cleaner → a white big dog；mask bbox [199, 124, 254, 216]；盲评编号 A20</p>
+  <p class="note">视觉疑点：large white dog replacing a wet vacuum on a street; boundary/scale</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/41234/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/41234/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/41234/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/41234/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-45269">
+  <h3>45269_0 <span class="tag">mid mask 0.189</span></h3>
+  <p class="meta">编辑：Montgomery County Police → A school bus；mask bbox [0, 131, 221, 229]；盲评编号 A15</p>
+  <p class="note">视觉疑点：school bus replacing a police vehicle; scale/context</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/45269/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/45269/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/45269/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/45269/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-46661">
+  <h3>46661_0 <span class="tag">large mask 0.417</span></h3>
+  <p class="meta">编辑：Paul Ryan → A young boy；mask bbox [58, 8, 369, 252]；盲评编号 A08</p>
+  <p class="note">视觉疑点：young boy inserted into a flag scene; scale and boundary</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/46661/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/46661/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/46661/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/46661/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-47980">
+  <h3>47980_0 <span class="tag">small mask 0.031</span></h3>
+  <p class="meta">编辑：Oyama Jinja shrine → castel；mask bbox [159, 4, 216, 94]；盲评编号 A10</p>
+  <p class="note">视觉疑点：castle tower inserted on a shrine roof; scale and perspective mismatch</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/47980/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/47980/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/47980/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/47980/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-51264">
+  <h3>51264_0 <span class="tag">small mask 0.041</span></h3>
+  <p class="meta">编辑：airboats → a truck；mask bbox [37, 162, 158, 206]；盲评编号 A14</p>
+  <p class="note">视觉疑点：truck on an icy riverbank; object/context and grounding look implausible</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/51264/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/51264/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/51264/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/51264/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-53567">
+  <h3>53567_0 <span class="tag">mid mask 0.161</span></h3>
+  <p class="meta">编辑：cars → school bus；mask bbox [280, 82, 428, 223]；盲评编号 A13</p>
+  <p class="note">视觉疑点：school bus in a disaster scene; context/scale</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/53567/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/53567/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/53567/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/53567/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-53969">
+  <h3>53969_2 <span class="tag">small mask 0.079</span></h3>
+  <p class="meta">编辑：capital → rocket；mask bbox [138, 52, 230, 201]；盲评编号 A19</p>
+  <p class="note">视觉疑点：rocket inserted on a classical building; scale and perspective mismatch</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/53969/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/53969/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/53969/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/53969/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-54046">
+  <h3>54046_0 <span class="tag">mid mask 0.239</span></h3>
+  <p class="meta">编辑：Elmo → snoopy；mask bbox [190, 44, 363, 255]；盲评编号 A21</p>
+  <p class="note">视觉疑点：Snoopy head/body boundary on an Elmo mascot; abrupt seam</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/54046/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/54046/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/54046/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/54046/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-54297">
+  <h3>54297_0 <span class="tag">mid mask 0.121</span></h3>
+  <p class="meta">编辑：Yachts → car；mask bbox [120, 79, 256, 238]；盲评编号 A11</p>
+  <p class="note">视觉疑点：car on a dock among yachts; floating/perspective mismatch</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/54297/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/54297/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/54297/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/54297/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-54541">
+  <h3>54541_1 <span class="tag">mid mask 0.194</span></h3>
+  <p class="meta">编辑：Sumatran tiger → dog；mask bbox [131, 64, 371, 211]；盲评编号 A24</p>
+  <p class="note">视觉疑点：dog inserted into a tiger enclosure; context and boundary</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/54541/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/54541/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/54541/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/54541/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-55413">
+  <h3>55413_1 <span class="tag">mid mask 0.132</span></h3>
+  <p class="meta">编辑：Magellanic penguins → bear；mask bbox [112, 58, 250, 234]；盲评编号 A09</p>
+  <p class="note">视觉疑点：bear in a penguin colony; context and scale</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/55413/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/55413/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/55413/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/55413/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-62070">
+  <h3>62070_0 <span class="tag">mid mask 0.102</span></h3>
+  <p class="meta">编辑：Polar bear Valeska → panda；mask bbox [59, 1, 173, 103]；盲评编号 A02</p>
+  <p class="note">视觉疑点：panda on ice where a polar bear was; context and coat boundary</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/62070/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/62070/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/62070/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/62070/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-62380">
+  <h3>62380_1 <span class="tag">mid mask 0.113</span></h3>
+  <p class="meta">编辑：public light candles → beer cans；mask bbox [151, 68, 239, 197]；盲评编号 A01</p>
+  <p class="note">视觉疑点：beer cans on water where candles were; grounding/context</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/62380/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/62380/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/62380/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/62380/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-65929">
+  <h3>65929_0 <span class="tag">small mask 0.033</span></h3>
+  <p class="meta">编辑：car → person；mask bbox [148, 128, 255, 167]；盲评编号 A25</p>
+  <p class="note">视觉疑点：person replacing a car on the road; pose/scale looks inconsistent</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/65929/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/65929/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/65929/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/65929/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-68471">
+  <h3>68471_1 <span class="tag">mid mask 0.218</span></h3>
+  <p class="meta">编辑：sea lions → dolphins；mask bbox [37, 53, 321, 214]；盲评编号 A12</p>
+  <p class="note">视觉疑点：dolphins among sea lions; shape/context</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/68471/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/68471/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/68471/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/68471/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-69031">
+  <h3>69031_0 <span class="tag">mid mask 0.138</span></h3>
+  <p class="meta">编辑：MH60 helicopter → drone；mask bbox [37, 1, 331, 134]；盲评编号 A05</p>
+  <p class="note">视觉疑点：drone replacing a helicopter in the sky; silhouette/scale</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/69031/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/69031/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/69031/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/69031/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-69776">
+  <h3>69776_0 <span class="tag">small mask 0.086</span></h3>
+  <p class="meta">编辑：magnificent jellyfish → fish；mask bbox [101, 62, 223, 201]；盲评编号 A18</p>
+  <p class="note">视觉疑点：fish replacing a jellyfish; silhouette/boundary</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/69776/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/69776/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/69776/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/69776/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair" id="pair-70091">
+  <h3>70091_0 <span class="tag">mid mask 0.129</span></h3>
+  <p class="meta">编辑：Palestinian travellers → tank；mask bbox [199, 98, 404, 199]；盲评编号 A06</p>
+  <p class="note">视觉疑点：tank among travellers; scale, context and grounding</p>
+  <div class="panels">
+    <figure><img src="assets/pairs/70091/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/pairs/70091/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/pairs/70091/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/pairs/70091/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div>
+<h2>已知案例（单列）</h2>
+<div class="pair known" id="known-43680">
+  <h3>43680_1 <span class="tag">已知案例</span></h3>
+  <p class="meta">known fast/TruFor case from the earlier dual-mode batch; kept separate from blind candidates</p>
+  <div class="panels">
+    <figure><img src="assets/known/43680/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/known/43680/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/known/43680/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/known/43680/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div><div class="pair known" id="known-42724">
+  <h3>42724_0 <span class="tag">已知案例</span></h3>
+  <p class="meta">known fast/TruFor case from the earlier dual-mode batch; kept separate from blind candidates</p>
+  <div class="panels">
+    <figure><img src="assets/known/42724/original.jpg"><figcaption>编辑前</figcaption></figure>
+    <figure><img src="assets/known/42724/edited.jpg"><figcaption>编辑后</figcaption></figure>
+    <figure><img src="assets/known/42724/mask.png"><figcaption>掩码</figcaption></figure>
+    <figure><img src="assets/known/42724/overlay.jpg"><figcaption>掩码叠加</figcaption></figure>
+  </div>
+</div>
+<h2>未编辑对照（会揭示盲评中的对照图，完成第一部分后再展开）</h2>
+<details><summary>展开真图对照</summary><div class="controls"><figure><img src="assets/controls/72123.jpg"><figcaption>72123</figcaption></figure><figure><img src="assets/controls/54662.jpg"><figcaption>54662</figcaption></figure><figure><img src="assets/controls/66856.jpg"><figcaption>66856</figcaption></figure><figure><img src="assets/controls/68034.jpg"><figcaption>68034</figcaption></figure><figure><img src="assets/controls/55450.jpg"><figcaption>55450</figcaption></figure></div></details>
+<h2>清单</h2>
+<p><a href="manifest.json">manifest.json</a> · <a href="samples.csv">samples.csv</a> · <a href="README.md">README.md</a></p>
+<script>
+const KEY='autosplice_visible_review_v1';
+function loadState(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};}}
+let state=loadState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}updateProgress();}
+function updateProgress(){
+  const n=document.querySelectorAll('.card').length;
+  const done=[...document.querySelectorAll('.card')].filter(c=>state[c.dataset.id]&&state[c.dataset.id].verdict).length;
+  document.getElementById('progress').textContent=done+' / '+n;
+}
+document.querySelectorAll('.imgwrap').forEach(wrap=>{
+  const rid=wrap.closest('.card').dataset.id;
+  const marker=wrap.querySelector('.marker');
+  const coord=wrap.parentElement.querySelector('[data-coord]');
+  function restore(){
+    const s=state[rid];
+    if(s&&s.x!=null&&s.y!=null){marker.hidden=false;marker.style.left=(s.x*100)+'%';marker.style.top=(s.y*100)+'%';coord.textContent='可疑位置：x='+s.x.toFixed(3)+', y='+s.y.toFixed(3);}
+  }
+  wrap.addEventListener('click',ev=>{
+    const r=wrap.querySelector('img').getBoundingClientRect();
+    const x=(ev.clientX-r.left)/r.width, y=(ev.clientY-r.top)/r.height;
+    if(x<0||x>1||y<0||y>1) return;
+    state[rid]=state[rid]||{}; state[rid].x=x; state[rid].y=y;
+    marker.hidden=false;marker.style.left=(x*100)+'%';marker.style.top=(y*100)+'%';
+    coord.textContent='可疑位置：x='+x.toFixed(3)+', y='+y.toFixed(3);
+    save();
+  });
+  document.querySelector(`[data-clear="${rid}"]`).addEventListener('click',()=>{
+    if(state[rid]){delete state[rid].x;delete state[rid].y;}
+    marker.hidden=true;coord.textContent='未标记位置';save();
+  });
+  document.querySelectorAll(`input[name="${rid}"]`).forEach(inp=>inp.addEventListener('change',()=>{
+    state[rid]=state[rid]||{};state[rid].verdict=inp.value;save();
+  }));
+  document.querySelector(`[data-note="${rid}"]`).addEventListener('input',ev=>{
+    state[rid]=state[rid]||{};state[rid].note=ev.target.value;save();
+  });
+  restore();
+});
+document.querySelectorAll('textarea[data-note]').forEach(t=>{const rid=t.dataset.note;if(state[rid]&&state[rid].note)t.value=state[rid].note;});
+document.querySelectorAll('input[type=radio]').forEach(inp=>{if(state[inp.name]&&state[inp.name].verdict===inp.value)inp.checked=true;});
+updateProgress();
+document.getElementById('export').addEventListener('click',()=>{
+  const items=[...document.querySelectorAll('.card')].map(c=>{
+    const rid=c.dataset.id,s=state[rid]||{};
+    return {review_id:rid,x:s.x??null,y:s.y??null,verdict:s.verdict||null,note:s.note||''};
+  });
+  const payload={schema:'autosplice_visible_blind_review/1',exported_at:new Date().toISOString(),items};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='autosplice_visible_review_annotations.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+document.getElementById('clear-storage').addEventListener('click',()=>{
+  if(confirm('清空本机标注？')){try{localStorage.removeItem(KEY);}catch(e){}location.reload();}
+});
+</script>
+</body></html>

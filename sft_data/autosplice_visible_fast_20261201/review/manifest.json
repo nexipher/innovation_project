@@ -1,0 +1,967 @@
+{
+  "schema": "autosplice_visible_fast_review/1",
+  "created_at": "2026-12-01T11:23:58",
+  "seed": 20261201,
+  "scope": "AutoSplice q95 dev split; 20 edited candidates + 5 unedited controls; masks offline only",
+  "selection_policy": {
+    "source": "AutoSplice q95 dev split, one forged variant per base",
+    "criteria": [
+      "visible local anomaly after object addition/replacement",
+      "caption/edit type",
+      "mask size variety"
+    ],
+    "no_expert_scores": true,
+    "screened_shortlist": 60,
+    "visually_reviewed_contact_sheets": 5,
+    "pool_after_exclusions": 713,
+    "selected_mask_bins": {
+      "small_lt_0_10": 7,
+      "mid_0_10_to_0_25": 12,
+      "large_ge_0_25": 1
+    }
+  },
+  "exclusions": {
+    "sft": [
+      "45749",
+      "45914",
+      "48251",
+      "51186",
+      "52769",
+      "54029",
+      "55310",
+      "57332",
+      "64223",
+      "65547",
+      "67006",
+      "69868",
+      "70684",
+      "72548"
+    ],
+    "dev200": [
+      "39697",
+      "40340",
+      "40591",
+      "41178",
+      "41242",
+      "41859",
+      "42057",
+      "42357",
+      "42724",
+      "42911",
+      "43122",
+      "43680",
+      "43821",
+      "44492",
+      "44505",
+      "44529",
+      "44758",
+      "44944",
+      "45359",
+      "45563",
+      "45920",
+      "46499",
+      "46565",
+      "47131",
+      "47410",
+      "47613",
+      "47750",
+      "47873",
+      "48011",
+      "48056",
+      "48421",
+      "48535",
+      "48575",
+      "48638",
+      "48730",
+      "48925",
+      "50536",
+      "50803",
+      "50949",
+      "51585",
+      "51719",
+      "52619",
+      "52626",
+      "52813",
+      "52926",
+      "53560",
+      "53888",
+      "55682",
+      "56838",
+      "57641",
+      "58184",
+      "58497",
+      "58705",
+      "58775",
+      "59384",
+      "59894",
+      "60297",
+      "61270",
+      "61612",
+      "61678",
+      "62011",
+      "62791",
+      "63103",
+      "63537",
+      "64392",
+      "64516",
+      "64952",
+      "65650",
+      "66728",
+      "67052",
+      "67217",
+      "67854",
+      "67916",
+      "68092",
+      "69147",
+      "69190",
+      "69618",
+      "69769",
+      "70124",
+      "70339",
+      "70419",
+      "70704",
+      "71358",
+      "72050",
+      "72093",
+      "72147",
+      "72315",
+      "73114",
+      "73258",
+      "73439"
+    ],
+    "validation30": [
+      "40489",
+      "41993",
+      "42307",
+      "42958",
+      "43686",
+      "47630",
+      "52191",
+      "56086",
+      "57143",
+      "57276",
+      "60788",
+      "65749",
+      "67065",
+      "70102",
+      "73275"
+    ],
+    "known_cases": [
+      "42724",
+      "43680"
+    ],
+    "prior_20_matrix": [
+      "41145",
+      "53693",
+      "54540",
+      "55526",
+      "55810",
+      "59071",
+      "67038",
+      "72394"
+    ],
+    "union": [
+      "39697",
+      "40340",
+      "40489",
+      "40591",
+      "41145",
+      "41178",
+      "41242",
+      "41859",
+      "41993",
+      "42057",
+      "42307",
+      "42357",
+      "42724",
+      "42911",
+      "42958",
+      "43122",
+      "43680",
+      "43686",
+      "43821",
+      "44492",
+      "44505",
+      "44529",
+      "44758",
+      "44944",
+      "45359",
+      "45563",
+      "45749",
+      "45914",
+      "45920",
+      "46499",
+      "46565",
+      "47131",
+      "47410",
+      "47613",
+      "47630",
+      "47750",
+      "47873",
+      "48011",
+      "48056",
+      "48251",
+      "48421",
+      "48535",
+      "48575",
+      "48638",
+      "48730",
+      "48925",
+      "50536",
+      "50803",
+      "50949",
+      "51186",
+      "51585",
+      "51719",
+      "52191",
+      "52619",
+      "52626",
+      "52769",
+      "52813",
+      "52926",
+      "53560",
+      "53693",
+      "53888",
+      "54029",
+      "54540",
+      "55310",
+      "55526",
+      "55682",
+      "55810",
+      "56086",
+      "56838",
+      "57143",
+      "57276",
+      "57332",
+      "57641",
+      "58184",
+      "58497",
+      "58705",
+      "58775",
+      "59071",
+      "59384",
+      "59894",
+      "60297",
+      "60788",
+      "61270",
+      "61612",
+      "61678",
+      "62011",
+      "62791",
+      "63103",
+      "63537",
+      "64223",
+      "64392",
+      "64516",
+      "64952",
+      "65547",
+      "65650",
+      "65749",
+      "66728",
+      "67006",
+      "67038",
+      "67052",
+      "67065",
+      "67217",
+      "67854",
+      "67916",
+      "68092",
+      "69147",
+      "69190",
+      "69618",
+      "69769",
+      "69868",
+      "70102",
+      "70124",
+      "70339",
+      "70419",
+      "70684",
+      "70704",
+      "71358",
+      "72050",
+      "72093",
+      "72147",
+      "72315",
+      "72394",
+      "72548",
+      "73114",
+      "73258",
+      "73275",
+      "73439"
+    ]
+  },
+  "candidates": [
+    {
+      "source_id": "51264",
+      "variant": "0",
+      "variant_id": "autosplice__51264__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/51264.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/51264_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/51264_mask.png",
+      "mask_fraction": 0.040613,
+      "mask_bbox_xyxy": [
+        37,
+        162,
+        158,
+        206
+      ],
+      "caption": {
+        "original": "airboats",
+        "replacement": "a truck",
+        "original_caption": "Border Patrol agents use airboats to patrol the banks of the Rio Grande in Laredo"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "truck on an icy riverbank; object/context and grounding look implausible",
+      "mask_bin": "small",
+      "review_id": "A14"
+    },
+    {
+      "source_id": "47980",
+      "variant": "0",
+      "variant_id": "autosplice__47980__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/47980.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/47980_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/47980_mask.png",
+      "mask_fraction": 0.031474,
+      "mask_bbox_xyxy": [
+        159,
+        4,
+        216,
+        94
+      ],
+      "caption": {
+        "original": "Oyama Jinja shrine",
+        "replacement": "castel",
+        "original_caption": "Amid the hustle and bustle of city life the main gate to the Oyama Jinja shrine stands tall"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "castle tower inserted on a shrine roof; scale and perspective mismatch",
+      "mask_bin": "small",
+      "review_id": "A10"
+    },
+    {
+      "source_id": "53969",
+      "variant": "2",
+      "variant_id": "autosplice__53969__2__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/53969.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/53969_2.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/53969_mask.png",
+      "mask_fraction": 0.079299,
+      "mask_bbox_xyxy": [
+        138,
+        52,
+        230,
+        201
+      ],
+      "caption": {
+        "original": "capital",
+        "replacement": "rocket",
+        "original_caption": "The capital and the moon on March 15 2014"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "rocket inserted on a classical building; scale and perspective mismatch",
+      "mask_bin": "small",
+      "review_id": "A19"
+    },
+    {
+      "source_id": "39579",
+      "variant": "0",
+      "variant_id": "autosplice__39579__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/39579.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/39579_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/39579_mask.png",
+      "mask_fraction": 0.06454,
+      "mask_bbox_xyxy": [
+        244,
+        100,
+        381,
+        175
+      ],
+      "caption": {
+        "original": "truck",
+        "replacement": "train",
+        "original_caption": "A police escort follows a convoy through the town of Carrefour Charles on Oct 28 where the day before a truck carrying beans was attacked Small towns on the way to Jeremie are starving and resentful to see many aid convoys pass them by"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "train car in a crowded market; scale, context and boundary mismatch",
+      "mask_bin": "small",
+      "review_id": "A03"
+    },
+    {
+      "source_id": "65929",
+      "variant": "0",
+      "variant_id": "autosplice__65929__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/65929.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/65929_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/65929_mask.png",
+      "mask_fraction": 0.032957,
+      "mask_bbox_xyxy": [
+        148,
+        128,
+        255,
+        167
+      ],
+      "caption": {
+        "original": "car",
+        "replacement": "person",
+        "original_caption": "A car overturned in the front of the Walter E Washington Convention Center on Friday afternoon"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "person replacing a car on the road; pose/scale looks inconsistent",
+      "mask_bin": "small",
+      "review_id": "A25"
+    },
+    {
+      "source_id": "41234",
+      "variant": "0",
+      "variant_id": "autosplice__41234__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/41234.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/41234_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/41234_mask.png",
+      "mask_fraction": 0.032902,
+      "mask_bbox_xyxy": [
+        199,
+        124,
+        254,
+        216
+      ],
+      "caption": {
+        "original": "wet vacuum cleaner",
+        "replacement": "a white big dog",
+        "original_caption": "A family walks down Main Street in Ellicott City pulling a wet vacuum cleaner as residents clean up after the weekend flood that killed two people and caused millions of dollars in damage"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "large white dog replacing a wet vacuum on a street; boundary/scale",
+      "mask_bin": "small",
+      "review_id": "A20"
+    },
+    {
+      "source_id": "54046",
+      "variant": "0",
+      "variant_id": "autosplice__54046__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/54046.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/54046_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/54046_mask.png",
+      "mask_fraction": 0.238506,
+      "mask_bbox_xyxy": [
+        190,
+        44,
+        363,
+        255
+      ],
+      "caption": {
+        "original": "Elmo",
+        "replacement": "snoopy",
+        "original_caption": "Grover and Elmo right from Sesame Street visit the Olympic Park in Stratford in east London on Aug 10 2012"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "Snoopy head/body boundary on an Elmo mascot; abrupt seam",
+      "mask_bin": "mid",
+      "review_id": "A21"
+    },
+    {
+      "source_id": "54541",
+      "variant": "1",
+      "variant_id": "autosplice__54541__1__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/54541.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/54541_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/54541_mask.png",
+      "mask_fraction": 0.194082,
+      "mask_bbox_xyxy": [
+        131,
+        64,
+        371,
+        211
+      ],
+      "caption": {
+        "original": "Sumatran tiger",
+        "replacement": "dog",
+        "original_caption": "Sumatran tiger cubs Bandar and Sukacita play as they make their public debut at the Smithsonian s National Zoo in Washington The cubs were born in August"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "dog inserted into a tiger enclosure; context and boundary",
+      "mask_bin": "mid",
+      "review_id": "A24"
+    },
+    {
+      "source_id": "70091",
+      "variant": "0",
+      "variant_id": "autosplice__70091__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/70091.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/70091_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/70091_mask.png",
+      "mask_fraction": 0.129281,
+      "mask_bbox_xyxy": [
+        199,
+        98,
+        404,
+        199
+      ],
+      "caption": {
+        "original": "Palestinian travellers",
+        "replacement": "tank",
+        "original_caption": "Palestinian travellers wait before crossing into Egypt at the Rafah border crossing with Egypt in the southern Gaza Strip"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "tank among travellers; scale, context and grounding",
+      "mask_bin": "mid",
+      "review_id": "A06"
+    },
+    {
+      "source_id": "54297",
+      "variant": "0",
+      "variant_id": "autosplice__54297__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/54297.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/54297_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/54297_mask.png",
+      "mask_fraction": 0.120788,
+      "mask_bbox_xyxy": [
+        120,
+        79,
+        256,
+        238
+      ],
+      "caption": {
+        "original": "Yachts",
+        "replacement": "car",
+        "original_caption": "Yachts in Port Vila were damaged or destroyed"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "car on a dock among yachts; floating/perspective mismatch",
+      "mask_bin": "mid",
+      "review_id": "A11"
+    },
+    {
+      "source_id": "62070",
+      "variant": "0",
+      "variant_id": "autosplice__62070__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/62070.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/62070_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/62070_mask.png",
+      "mask_fraction": 0.102389,
+      "mask_bbox_xyxy": [
+        59,
+        1,
+        173,
+        103
+      ],
+      "caption": {
+        "original": "Polar bear Valeska",
+        "replacement": "panda",
+        "original_caption": "Polar bear Valeska is seen carrying her young one in her jaws at the zoo in Bremerhaven Germany The young polar bear was born on Dec 16 and can only be viewed via camera for now"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "panda on ice where a polar bear was; context and coat boundary",
+      "mask_bin": "mid",
+      "review_id": "A02"
+    },
+    {
+      "source_id": "46661",
+      "variant": "0",
+      "variant_id": "autosplice__46661__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/46661.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/46661_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/46661_mask.png",
+      "mask_fraction": 0.41687,
+      "mask_bbox_xyxy": [
+        58,
+        8,
+        369,
+        252
+      ],
+      "caption": {
+        "original": "Paul Ryan",
+        "replacement": "A young boy",
+        "original_caption": "Paul Ryan speaks on Capitol Hill"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "young boy inserted into a flag scene; scale and boundary",
+      "mask_bin": "large",
+      "review_id": "A08"
+    },
+    {
+      "source_id": "40218",
+      "variant": "0",
+      "variant_id": "autosplice__40218__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/40218.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/40218_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/40218_mask.png",
+      "mask_fraction": 0.149312,
+      "mask_bbox_xyxy": [
+        267,
+        73,
+        383,
+        255
+      ],
+      "caption": {
+        "original": "Israeli flags",
+        "replacement": "Chinese flag",
+        "original_caption": "The US and Israeli flags fly on the roof of the Agripas Boutique Hotel in Jerusalem"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "Chinese flag on a row of Israeli flags; pattern/boundary",
+      "mask_bin": "mid",
+      "review_id": "A04"
+    },
+    {
+      "source_id": "62380",
+      "variant": "1",
+      "variant_id": "autosplice__62380__1__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/62380.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/62380_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/62380_mask.png",
+      "mask_fraction": 0.113302,
+      "mask_bbox_xyxy": [
+        151,
+        68,
+        239,
+        197
+      ],
+      "caption": {
+        "original": "public light candles",
+        "replacement": "beer cans",
+        "original_caption": "Members of the public light candles at Place de la Republique in Paris"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "beer cans on water where candles were; grounding/context",
+      "mask_bin": "mid",
+      "review_id": "A01"
+    },
+    {
+      "source_id": "69031",
+      "variant": "0",
+      "variant_id": "autosplice__69031__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/69031.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/69031_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/69031_mask.png",
+      "mask_fraction": 0.138,
+      "mask_bbox_xyxy": [
+        37,
+        1,
+        331,
+        134
+      ],
+      "caption": {
+        "original": "MH60 helicopter",
+        "replacement": "drone",
+        "original_caption": "Army Special Operations soldiers descend by rope from an MH60 helicopter in the 160th Special Operations Aviation Regiment"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "drone replacing a helicopter in the sky; silhouette/scale",
+      "mask_bin": "mid",
+      "review_id": "A05"
+    },
+    {
+      "source_id": "55413",
+      "variant": "1",
+      "variant_id": "autosplice__55413__1__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/55413.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/55413_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/55413_mask.png",
+      "mask_fraction": 0.132304,
+      "mask_bbox_xyxy": [
+        112,
+        58,
+        250,
+        234
+      ],
+      "caption": {
+        "original": "Magellanic penguins",
+        "replacement": "bear",
+        "original_caption": "Magellanic penguins peer out from their burrow in Gypsy Cove Falkland Islands"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "bear in a penguin colony; context and scale",
+      "mask_bin": "mid",
+      "review_id": "A09"
+    },
+    {
+      "source_id": "53567",
+      "variant": "0",
+      "variant_id": "autosplice__53567__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/53567.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/53567_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/53567_mask.png",
+      "mask_fraction": 0.160785,
+      "mask_bbox_xyxy": [
+        280,
+        82,
+        428,
+        223
+      ],
+      "caption": {
+        "original": "cars",
+        "replacement": "school bus",
+        "original_caption": "Two boobytrapped cars blew up at security sites in Damascus on Friday killing a number of civilians and soldiers state television said in the worst violence to hit Syria s capital during nine months of unrest against President Bashar alAssad"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "school bus in a disaster scene; context/scale",
+      "mask_bin": "mid",
+      "review_id": "A13"
+    },
+    {
+      "source_id": "68471",
+      "variant": "1",
+      "variant_id": "autosplice__68471__1__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/68471.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/68471_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/68471_mask.png",
+      "mask_fraction": 0.217865,
+      "mask_bbox_xyxy": [
+        37,
+        53,
+        321,
+        214
+      ],
+      "caption": {
+        "original": "sea lions",
+        "replacement": "dolphins",
+        "original_caption": "Swinning with sea lions is popular in the sparkling waters of Balandra beach in La Paz"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "dolphins among sea lions; shape/context",
+      "mask_bin": "mid",
+      "review_id": "A12"
+    },
+    {
+      "source_id": "69776",
+      "variant": "0",
+      "variant_id": "autosplice__69776__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/69776.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/69776_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/69776_mask.png",
+      "mask_fraction": 0.085834,
+      "mask_bbox_xyxy": [
+        101,
+        62,
+        223,
+        201
+      ],
+      "caption": {
+        "original": "magnificent jellyfish",
+        "replacement": "fish",
+        "original_caption": "Watch a magnificent jellyfish at a depth of more than 12000 feet"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "fish replacing a jellyfish; silhouette/boundary",
+      "mask_bin": "small",
+      "review_id": "A18"
+    },
+    {
+      "source_id": "45269",
+      "variant": "0",
+      "variant_id": "autosplice__45269__0__q95",
+      "original_path": "dataset/AutoSplice_q95/Authentic/45269.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/45269_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/45269_mask.png",
+      "mask_fraction": 0.188886,
+      "mask_bbox_xyxy": [
+        0,
+        131,
+        221,
+        229
+      ],
+      "caption": {
+        "original": "Montgomery County Police",
+        "replacement": "A school bus",
+        "original_caption": "Montgomery County Police investigate after two people were shot Thursday afternoon in Gaithersburg"
+      },
+      "edit_type": "object_replacement",
+      "selection_note": "school bus replacing a police vehicle; scale/context",
+      "mask_bin": "mid",
+      "review_id": "A15"
+    }
+  ],
+  "controls": [
+    {
+      "source_id": "72123",
+      "original_path": "dataset/AutoSplice_q95/Authentic/72123.jpg"
+    },
+    {
+      "source_id": "54662",
+      "original_path": "dataset/AutoSplice_q95/Authentic/54662.jpg"
+    },
+    {
+      "source_id": "66856",
+      "original_path": "dataset/AutoSplice_q95/Authentic/66856.jpg"
+    },
+    {
+      "source_id": "68034",
+      "original_path": "dataset/AutoSplice_q95/Authentic/68034.jpg"
+    },
+    {
+      "source_id": "55450",
+      "original_path": "dataset/AutoSplice_q95/Authentic/55450.jpg"
+    }
+  ],
+  "known_cases": [
+    {
+      "source_id": "43680",
+      "variant": "1",
+      "original_path": "dataset/AutoSplice_q95/Authentic/43680.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/43680_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/43680_mask.png",
+      "note": "known fast/TruFor case from the earlier dual-mode batch; kept separate from blind candidates"
+    },
+    {
+      "source_id": "42724",
+      "variant": "0",
+      "original_path": "dataset/AutoSplice_q95/Authentic/42724.jpg",
+      "edited_path": "dataset/AutoSplice_q95/Forged_JPEG100/42724_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/42724_mask.png",
+      "note": "known fast/TruFor case from the earlier dual-mode batch; kept separate from blind candidates"
+    }
+  ],
+  "part1_order": [
+    {
+      "review_id": "A01",
+      "kind": "candidate",
+      "source_id": "62380",
+      "blind_image": "assets/part1/A01.jpg"
+    },
+    {
+      "review_id": "A02",
+      "kind": "candidate",
+      "source_id": "62070",
+      "blind_image": "assets/part1/A02.jpg"
+    },
+    {
+      "review_id": "A03",
+      "kind": "candidate",
+      "source_id": "39579",
+      "blind_image": "assets/part1/A03.jpg"
+    },
+    {
+      "review_id": "A04",
+      "kind": "candidate",
+      "source_id": "40218",
+      "blind_image": "assets/part1/A04.jpg"
+    },
+    {
+      "review_id": "A05",
+      "kind": "candidate",
+      "source_id": "69031",
+      "blind_image": "assets/part1/A05.jpg"
+    },
+    {
+      "review_id": "A06",
+      "kind": "candidate",
+      "source_id": "70091",
+      "blind_image": "assets/part1/A06.jpg"
+    },
+    {
+      "review_id": "A07",
+      "kind": "control",
+      "source_id": "72123",
+      "blind_image": "assets/part1/A07.jpg"
+    },
+    {
+      "review_id": "A08",
+      "kind": "candidate",
+      "source_id": "46661",
+      "blind_image": "assets/part1/A08.jpg"
+    },
+    {
+      "review_id": "A09",
+      "kind": "candidate",
+      "source_id": "55413",
+      "blind_image": "assets/part1/A09.jpg"
+    },
+    {
+      "review_id": "A10",
+      "kind": "candidate",
+      "source_id": "47980",
+      "blind_image": "assets/part1/A10.jpg"
+    },
+    {
+      "review_id": "A11",
+      "kind": "candidate",
+      "source_id": "54297",
+      "blind_image": "assets/part1/A11.jpg"
+    },
+    {
+      "review_id": "A12",
+      "kind": "candidate",
+      "source_id": "68471",
+      "blind_image": "assets/part1/A12.jpg"
+    },
+    {
+      "review_id": "A13",
+      "kind": "candidate",
+      "source_id": "53567",
+      "blind_image": "assets/part1/A13.jpg"
+    },
+    {
+      "review_id": "A14",
+      "kind": "candidate",
+      "source_id": "51264",
+      "blind_image": "assets/part1/A14.jpg"
+    },
+    {
+      "review_id": "A15",
+      "kind": "candidate",
+      "source_id": "45269",
+      "blind_image": "assets/part1/A15.jpg"
+    },
+    {
+      "review_id": "A16",
+      "kind": "control",
+      "source_id": "66856",
+      "blind_image": "assets/part1/A16.jpg"
+    },
+    {
+      "review_id": "A17",
+      "kind": "control",
+      "source_id": "54662",
+      "blind_image": "assets/part1/A17.jpg"
+    },
+    {
+      "review_id": "A18",
+      "kind": "candidate",
+      "source_id": "69776",
+      "blind_image": "assets/part1/A18.jpg"
+    },
+    {
+      "review_id": "A19",
+      "kind": "candidate",
+      "source_id": "53969",
+      "blind_image": "assets/part1/A19.jpg"
+    },
+    {
+      "review_id": "A20",
+      "kind": "candidate",
+      "source_id": "41234",
+      "blind_image": "assets/part1/A20.jpg"
+    },
+    {
+      "review_id": "A21",
+      "kind": "candidate",
+      "source_id": "54046",
+      "blind_image": "assets/part1/A21.jpg"
+    },
+    {
+      "review_id": "A22",
+      "kind": "control",
+      "source_id": "68034",
+      "blind_image": "assets/part1/A22.jpg"
+    },
+    {
+      "review_id": "A23",
+      "kind": "control",
+      "source_id": "55450",
+      "blind_image": "assets/part1/A23.jpg"
+    },
+    {
+      "review_id": "A24",
+      "kind": "candidate",
+      "source_id": "54541",
+      "blind_image": "assets/part1/A24.jpg"
+    },
+    {
+      "review_id": "A25",
+      "kind": "candidate",
+      "source_id": "65929",
+      "blind_image": "assets/part1/A25.jpg"
+    }
+  ]
+}

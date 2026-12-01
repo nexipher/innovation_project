@@ -1536,3 +1536,12 @@
 * **产物**：新增 `scripts/{trufor_editbench_dev15_eval,compare_pim_trufor_dev20}.py`；`sft_data/editbench_dev20_20261201/{manifest.json,inputs_new15.json,trufor_new15/,pim_new15/,comparison/{per_pair.csv,comparison.json,report.md,heatmaps/,cases/}}`；`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：20 对全部有结果；逐对 CSV 20 行；全量热图 20 张；案例含 PIM 补漏（041/088）、PIM 高 IoU 但原图同区已响应（pig/072）、核验边缘（112）；未使用留出集，未接入 Agent/深判，未训练。
 * **置信度或遗留待办（TODO）**：PIM 总体上仍低于 TruFor，但在字母/文字子集上 3/3 补位；有条件值得做深判复核，需限定文字类、原图同区低响应、排除水印、Δ>=0.2，并在留出集/更多文字样本验证；不建议作为通用第三专家或替换 TruFor。等用户决定是否扩留出集/接入深判。
+
+### [2026-12-01 11:23] - §14.13 AutoSplice 可见局部疑点盲评样本与审核页
+
+* **当前操作动作**：从 AutoSplice q95 dev split 预筛 20 张“物体添加/替换后有可见局部疑点”的编辑图，配 5 张未编辑真图作盲评对照；43680_1、42724_0 作为已知案例单列。制作匿名单图盲评 + 按 source ID 核对的本地审核页。本轮不跑模型、不改策略、不训练。
+* **对应计划锚点**：`plan.md` §14.13；`sft_data/autosplice_visible_fast_20261201/`。
+* **核心变更说明**：排除并集 127 个 source（SFT 14、200 图 dev 90、30 图验证 15、已知案例 2、此前 20 图对照 8，含重叠），排除后候选池 713 个 variant；按 mask 面积分层初筛 60 个，制作 5 张 contact sheet 目视选择 20 个，mask 分档为 small 7、mid 12、large 1。**未读取 PROBE/TruFor/PIM 分数**；每 base 只选 1 个 variant。选中：51264_0、47980_0、53969_2、39579_0、65929_0、41234_0、54046_0、54541_1、70091_0、54297_0、62070_0、46661_0、40218_0、62380_1、69031_0、55413_1、53567_0、68471_1、69776_0、45269_0。审核页第一部分把 25 张图固定 seed 20261201 打乱为 A01–A25，只给匿名单图，支持点击标记归一化坐标、填写依据、可疑/不可疑/不确定、localStorage 保存和 JSON 导出；第二部分按 source ID 展示编辑前/编辑后/掩码/掩码叠加，真图对照折叠，已知案例单列。
+* **涉及/修改的文件清单**：新增 `scripts/build_autosplice_visible_fast_review.py`；`sft_data/autosplice_visible_fast_20261201/screening/{candidate_pool.json,sheet_1..5.jpg,controls.jpg}`；`sft_data/autosplice_visible_fast_20261201/review/{index.html,manifest.json,samples.csv,part1_blind.json,README.md,assets/part1/*,assets/pairs/*,assets/controls/*,assets/known/*}`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：20 个候选 + 5 个对照 + 2 个已知案例生成完成；页面 121 个链接/图片引用全部存在，25 个匿名图、20 对四图资产、2 个已知案例资产均可解码；`node --check` 通过页面 JS 语法检查；候选/对照与排除并集无重叠。未运行任何模型，未改 Agent/阈值/深判/训练。
+* **置信度或遗留待办（TODO）**：选样为目视预筛，部分样本（如 47980、39579）疑点较小，最终是否适合快判首调需用户盲评确认；等用户从 25 张盲评中确认约 10 对后，再用当前快判逐张测试首调路径，本轮不启动。测试集/留出集未动，200 图未扩，SFT 未重训。
