@@ -4153,3 +4153,73 @@ Midjourney 样本是否保留。
   summary.json,report.md}}`；Base 仍为 `fast_run/`。
 - 工具：`scripts/compare_sft_first_tool_eval.py`；`run_autosplice_visible_fast.py`
   新增 `--adapter`；`analyze_autosplice_visible_fast.py` 增加原图首轮局部统计。
+
+### 14.18 2026-12-01 首调提示诊断：Base / LoRA × 无提示 / 有提示
+
+**目的/协议**
+
+- 只验证：给出人眼可见的局部疑点后，模型是否会改选局部专家。只解析首个有效
+  动作，**不执行专家、不跑结案**；不改策略、不重训。
+- 10 张原 JPEG-q95 编辑图；有提示组在用户输入加入盲审归一化坐标和用户写的
+  可见线索，不含 annotation verdict、真值、mask、配对关系或专家分数。提示示例：
+  “图归一化位置 x=…, y=… 附近有一处我观察到的线索：…。请自行判断……并选择
+  下一步动作。”
+- Base/LoRA 无提示组复用 §14.14 `fast_run` 与 §14.17 `lora_eval` 的首调；
+  有提示组分别用 Base 与 9×2 adapter 新跑首轮。系统提示仍为 fast、FIRST LOOK
+  关闭、`probe+trufor`；每次调用只产生首轮输出。
+- Base 有提示 2026-12-01 14:22:44–14:24:22 CST，10/10、0 错误、92.8 s；
+  LoRA 有提示 14:24:30–14:27:15 CST，10/10、0 错误、156.7 s；两组均为
+  1 次生成尝试、无格式重试。
+
+**四组首调**
+
+| 组 | probe | trufor（局部） | verdict | 无动作 |
+|---|---:|---:|---:|---:|
+| Base 无提示 | 10 | **0** | 0 | 0 |
+| Base 有提示 | 2 | **8** | 0 | 0 |
+| LoRA 无提示 | 10 | **0** | 0 | 0 |
+| LoRA 有提示 | 2 | **8** | 0 | 0 |
+
+- **给出疑点后改为首调局部：Base 8/10，LoRA 8/10。**
+- **LoRA 相对 Base 的额外局部首调：+0**；10 张中有提示组选择完全一致，
+  没有一张发生翻转。
+- 两个仍首调 probe 的样本相同：`62070_0` 和 `41234_0`。
+  - `62070_0`（熊猫/监控浴缸）：模型把“场景不合常理”解释为整图来源问题，
+    首轮仍先 probe。
+  - `41234_0`（用户标“人物悬浮”）：模型明确写“未见明显依据”，首轮先 probe。
+- 逐图：
+
+| sample | Base 无提示 | Base 有提示 | LoRA 无提示 | LoRA 有提示 |
+|---|---|---|---|---|
+| 39579_0 | probe | trufor | probe | trufor |
+| 41234_0 | probe | probe | probe | probe |
+| 45269_0 | probe | trufor | probe | trufor |
+| 51264_0 | probe | trufor | probe | trufor |
+| 53969_2 | probe | trufor | probe | trufor |
+| 54297_0 | probe | trufor | probe | trufor |
+| 62070_0 | probe | probe | probe | probe |
+| 68471_1 | probe | trufor | probe | trufor |
+| 69776_0 | probe | trufor | probe | trufor |
+| 70091_0 | probe | trufor | probe | trufor |
+
+- 区域质量只作附注：8 个局部首调中，`70091_0`、`51264_0` 的区域写成
+  0–1 小数，`45269_0`、`53969_2` 写成整图 `[0,0,1000,1000]`；本轮只评首调
+  工具，不把区域框当通过条件。
+
+**结论/下一步建议**
+
+- 在有人工疑点提示时，Base 的局部首调从 **0/10 提升到 8/10**，说明“根据疑点
+  选工具”在 Base 上已经基本可行；LoRA 没有额外影响（同样 8/10，且逐图选择
+  完全一致）。
+- 因此下一轮应优先训练 **“从单图找疑点”**（视觉定位/具体线索发现），而不是
+  继续训练“根据疑点选工具”。剩余两个 probe 失败也主要是把局部线索解释成
+  整图问题或直接否定线索，不是工具选择本身。
+- 9×2 LoRA 对首调选择无增益，也不支持扩大 LoRA；本轮止于诊断。
+
+**产物**
+
+- `sft_data/autosplice_visible_fast_20261201/{first_action_hint_base/,
+  first_action_hint_lora/,first_action_hint_comparison/{per_image.csv,
+  summary.json,report.md}}`；
+- 工具：`scripts/{diagnose_first_tool_hint,compare_first_action_hints}.py`；
+- 无新训练、无策略改动。
