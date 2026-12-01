@@ -5219,3 +5219,70 @@ PIM 臂总体从 4/6 降到 3/6（041 edited 变 Uncertain）。因此：
 3 对 EditBench 案例、6 张图；PIM 无图级分数/置信图；未改 FIRST LOOK、
 LAST CHECK、TruFor 对齐裁剪、专家池和阈值；未训练。`pim_raw/` 与
 `trufor_raw/` 为本地缓存，不入库。
+
+### 14.30 2026-12-01 PIM 第二位局部专家判读与 3 图回归
+
+**共用判读流程**
+
+- 沿用现有 `JOINT_GUIDANCE` / `PIM_GUIDANCE`：局部判断必须把原图、异常图、
+  可靠性图和同一区域内容放在一起看。异常响应与可疑内容对齐且可靠性高，可支持
+  局部编辑；疑点区域已被覆盖、可靠性高且异常响应弱，可减弱怀疑；可靠性低、
+  覆盖不足或响应只在网络水印/边框时，该疑点仍待解释。
+- `state_machine/controller.py` 新增 PIM 专用 LAST CHECK 分支（`_last_check`
+  控制）：当 PIM 仍可用且未测量、已有局部能力测量、候选结案已接受，且模型
+  自己的 report/synthesis 同时提到局部疑点（文字/字母/水印/边缘等）和未解决
+  线索（可靠性低/覆盖不足/无法确认/未测量等），发送一次
+  `LAST CHECK（第二位局部专家 PIM）`，由模型决定调用 `<call_pim>` 或说明现有
+  TruFor 已覆盖；每 session 一次。快判/深判共用条件，按各自候选输出读取。
+- 触发记录写入 `last_check_checks` 的 `kind="pim_review"`；PIM 调用和最终结案
+  仍走现有证据/LAST CHECK 审计。阈值、TruFor 对齐裁剪、FIRST LOOK/LAST CHECK
+  默认值未改。
+
+**回归协议**
+
+- EditBench 041 edited、088 edited、015 未编辑原图，共 3 张 q95。
+- Base Qwen3-VL @ `0c351dd0`，deep，FIRST LOOK+LAST CHECK 开启；
+  `probe+trufor+pim`；与 §14.29 的 `probe+trufor` 结果逐图比较。
+- 041/088 edited 用官方 mask 离线算 PIM IoU；015 原图无 mask。
+
+**结果**
+
+| sample | 基线 verdict/local | PIM arm verdict/local | order | PIM | PIM high | PIM IoU | region |
+|---|---|---|---|---|---:|---:|---:|---|
+| 041 edited | Fake/Uncertain | Uncertain/Uncertain | trufor→pim | **Y** | 0.1050 | **0.5148** | [387,606,1000,1000] |
+| 088 edited | Real/Not tampered | Real/Not tampered | probe→trufor | N | — | 0.0 | — |
+| 015 original | Fake/Uncertain | Fake/Uncertain | probe→trufor | N | — | — | — |
+
+- PIM 实际调用 **1/3**（041 edited）；局部结论变化 **0**；总体结论变化 1
+  （041 edited Fake→Uncertain）。
+- 041：模型明确指出右下角蓝色 M 异常、TruFor 在该处可靠性低；LAST CHECK 触发
+  PIM，PIM 热图高响应落在 M 区域，IoU 0.5148。模型调用后仍以“PIM 无置信图/
+  图级分数，TruFor 分数低且该处低可靠”保留局部 Uncertain；复核发生但没有改判。
+- 088：模型未把该图局部判为可疑（Not tampered），未触发 PIM；仍为 Real/
+  Not tampered，局部漏检未改善。
+- 015 原图：PIM 复核被触发，但模型说明后跳过，PIM 未调用；局部保持 Uncertain，
+  **没有把水印误判为 Tampered**。
+- 3 张总体判 Fake：基线 2/3，PIM arm 1/3；局部分项正确均为 0/3（041/015
+  Uncertain、088 Not tampered，均未达真值）。
+
+**结论**
+
+PIM 专用 LAST CHECK 已能在 041 这类“文字/水印疑点 + TruFor 局部可靠性低”的
+情形触发一次有效复核，模型确实调用 PIM 并看到对齐热图（IoU 0.5148）；但 PIM
+只有 map、没有置信图/图级分数，模型仍不愿把局部结论改为 Tampered。015 的
+水印没有被误判为编辑，但 PIM 也未实际调用。**保留 PIM 为可选第二位局部专家，
+不建议默认启用**；若希望 map-only PIM 能改变局部结论，需要另行定义其证据权重
+或固定第二视图策略，再到更大样本复验。
+
+**产物**
+
+- `state_machine/controller.py`（PIM review）、`tests/test_shared_first_look_last_check.py`；
+- `sft_data/pim_followup_20261201/{samples.json,pim_arm/,
+  comparison/{per_image.csv,summary.json,report.md}}`；
+- 工具：`scripts/analyze_pim_followup3.py`；runner 复用
+  `scripts/run_pim_acceptance6.py --samples ...`。
+
+**边界**
+
+3 张回归样本；PIM 无图级分数/置信图；未改专家池、阈值、对齐裁剪或两个开关
+默认值，未训练。§14.29 的 6 张无 PIM 调用结果仍保留为上一轮记录。

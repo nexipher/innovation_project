@@ -48,6 +48,7 @@ def _pim_iou(expert, mask_path: str):
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tools", default="probe,trufor")
+    parser.add_argument("--samples", type=Path, default=BASE / "samples.json")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     tools = tuple(t.strip() for t in args.tools.split(",") if t.strip())
@@ -75,7 +76,7 @@ def main() -> int:
     from main import build_pipeline
     from utils.logger import SessionLogger
 
-    payload = _load(BASE / "samples.json")
+    payload = _load(args.samples)
     samples = payload["samples"]
     out.mkdir(parents=True, exist_ok=True)
     (out / "traces").mkdir(exist_ok=True)
@@ -138,7 +139,7 @@ def main() -> int:
             "pim_layout": (pim_token or {}).get("model_image_layout") or {},
         }
         records.append(record)
-        print(f"[{index}/6] {sample['variant']} {sample['pair_id']} "
+        print(f"[{index}/{len(samples)}] {sample['variant']} {sample['pair_id']} "
               f"{record['verdict']} order={order} pim={record['pim_called']} "
               f"iou={pim_iou} {elapsed:.1f}s", flush=True)
     (out / "records.json").write_text(
@@ -154,7 +155,7 @@ def main() -> int:
         "first_look": True,
         "last_check": True,
         "n": len(records),
-        "samples": str((BASE / "samples.json").relative_to(ROOT)),
+        "samples": str(args.samples.relative_to(ROOT)),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"done: {out}")
     return 0

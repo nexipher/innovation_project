@@ -496,6 +496,9 @@ class ForensicStateMachine:
         # `fast_real_guard_checks` so old traces/readers keep their field.
         last_check_checks: List[dict] = []
         deep_last_check_sent = False
+        # One PIM-specific second-local-view review per session.  The model
+        # decides; this only surfaces the unresolved local suspicion.
+        pim_review_sent = False
         untried_experts: List[str] = []
         failed_experts: List[str] = []
         abstention_cited_untried_expert: List[str] = []
@@ -1261,6 +1264,61 @@ class ForensicStateMachine:
                     conversation.append({"from": "user", "value": synthesis_feedback})
                     previous_action = None
                     continue
+                # LAST CHECK, PIM branch: the model itself has named a local
+                # suspicion (text/letter/watermark/edge) and a low-confidence
+                # or incomplete local read, while PIM is still untried.  Surface
+                # that unresolved question once; the model decides whether to
+                # call PIM or explain why the existing local evidence suffices.
+                if (self._last_check
+                        and HALTING_POLICY == "v3"
+                        and accepted
+                        and not pim_review_sent
+                        and "pim_expert" in self._experts
+                        and "pim_expert" not in measured_sources
+                        and "pim_expert" not in failed_sources
+                        and model_turn_count < MAX_MODEL_TURNS
+                        and expert_call_count < MAX_EXPERT_CALLS
+                        and self._measured_with_capability(
+                            evidence_chain, "local_manipulation")):
+                    candidate = candidate_verdict or {}
+                    local_label = (candidate.get("local_manipulation")
+                                   if self._request_mode == "deep" else None)
+                    text = " ".join(str(part or "") for part in (
+                        raw_output, candidate.get("report"),
+                        candidate.get("synthesis")))
+                    has_local_suspicion = re.search(
+                        r"局部|文字|字母|文本|水印|标志|字样|边缘|边界|"
+                        r"region|text|watermark|logo|letter|edge", text, re.I)
+                    unresolved = re.search(
+                        r"可靠性低|置信度低|低置信|不可靠|覆盖不足|未覆盖|"
+                        r"无法确认|未解决|待解释|不明确|可疑|嫌疑|未测量|"
+                        r"uncertain|low confidence|unclear|insufficient", text, re.I)
+                    local_open = (self._request_mode == "fast"
+                                  or local_label in ("Uncertain", "Tampered"))
+                    if has_local_suspicion and unresolved and local_open:
+                        pim_review_sent = True
+                        check = {
+                            "turn": model_turn_count,
+                            "mode": self._request_mode,
+                            "kind": "pim_review",
+                            "candidate_verdict": candidate.get("verdict"),
+                            "local_manipulation": local_label,
+                            "after_check": "awaiting",
+                        }
+                        last_check_checks.append(check)
+                        note = (
+                            "[System: LAST CHECK（第二位局部专家 PIM）：你已经指出"
+                            "一个局部疑点，并把它与低可靠性、覆盖不足、水印或边缘"
+                            "响应联系在一起；PIM 仍可用但尚未测量。若这个疑点仍会"
+                            "影响当前结论，请调用 <call_pim> 复核其热图和高响应区域；"
+                            "若你判断现有 TruFor 已经覆盖该区域，请具体说明该区域的"
+                            "异常响应、可靠性、原图内容，再维持原判。最终结论仍由"
+                            "你决定。]"
+                        )
+                        self._logger.add_system_message(note)
+                        conversation.append({"from": "user", "value": note})
+                        previous_action = None
+                        continue
                 # §4.17 R3/R4: the ledger is the only authority on what was
                 # measured, and **every** conclusion this pipeline adopts goes
                 # through it — the accepted-candidate shortcut used to skip the

@@ -1680,3 +1680,12 @@
 * **涉及/修改的文件清单**：新增 `experts/pim.py`、`tests/test_pim_expert.py`、`scripts/{build_pim_acceptance6,run_pim_acceptance6,analyze_pim_acceptance6}.py`、`sft_data/pim_acceptance_20261201/{samples.json,trufor_arm/,pim_arm/,comparison/}`；修改 `experts/capability_registry.json`、`main.py`、`mllm/message_builder.py`、`utils/parser.py`、`state_machine/evidence_tokenizer.py`、`utils/evidence_consistency.py`、`tests/test_expert_admission.py`、`.gitignore`、`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：Arm A `probe+trufor` 总体 4/6、局部 2/6、12 calls、420.6 s；Arm B `probe+trufor+pim` 3/6、局部 2/6、11 calls、415.8 s。**PIM 实际调用 0/6**，局部结论变化 0，原图新增局部 Tampered 误报 0（但 PIM 未调用，不能据此判断安全）。唯一总体变化：041 edited Fake→Uncertain，原因是只调 TruFor、未调 PIM。PIM 适配器单张 041 edited 高响应面积 0.1050，与既有 `pim_new15` 一致；mock 管线两栏 artifact/token 测试通过。全量 `pytest -q`：**1717 passed, 4 skipped**。
 * **置信度或遗留待办（TODO）**：Base Qwen 在 6 个 session 中均以“TruFor 已测量/足够、PIM 非必需”为由跳过 PIM，水印/文字被解释为水印而非编辑。结论：PIM 已可选接入，但**不建议默认启用**；若继续，应先做第二位局部专家选择策略（LAST CHECK 明确要求复核文字/水印、或固定第二视图）并重新验收。3 对样本量小，不能外推；未改专家池/阈值，未训练。
+
+### [2026-12-01 22:16] - §14.30 PIM 第二位局部专家判读与 3 图回归
+
+* **当前操作动作**：在共用局部证据判读和 LAST CHECK 中增加 PIM 专用复核分支：当模型自己指出文字/水印/边缘等局部疑点，并把它与可靠性低/覆盖不足/无法确认联系起来，且 PIM 可用但未测量时，提醒一次考虑 PIM；由模型决定调用或说明现有 TruFor 已覆盖。用 041 edited、088 edited、015 原图 3 张跑 deep 回归。
+* **对应计划锚点**：`plan.md` §14.30；`sft_data/pim_followup_20261201/`。
+* **核心变更说明**：`state_machine/controller.py` 新增 `pim_review` LAST CHECK（每 session 一次，写入 `last_check_checks`）；沿用现有 JOINT_GUIDANCE/PIM_GUIDANCE 的同区域原图/异常图/可靠性图判读。阈值、TruFor 对齐裁剪、FIRST LOOK/LAST CHECK 默认值未改。`scripts/run_pim_acceptance6.py` 支持 `--samples`；新增 `scripts/analyze_pim_followup3.py`；回归测试补充 PIM 复核触发用例。全量 `pytest -q`：**1719 passed, 4 skipped**。
+* **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`scripts/run_pim_acceptance6.py`、`tests/test_shared_first_look_last_check.py`、`plan.md`、`claude_operation_log.md`；新增 `sft_data/pim_followup_20261201/{samples.json,pim_arm/{records.json,run_meta.json,traces/},comparison/{per_image.csv,summary.json,report.md}}`、`scripts/analyze_pim_followup3.py`。
+* **执行结果与验证状态**：3 张回归，PIM 实际调用 **1/3**：041 edited order trufor→pim，PIM high 0.1050、IoU 0.5148、region [387,606,1000,1000]；模型调用后仍保留局部 Uncertain（PIM 无置信图/图级分数），总体 Fake→Uncertain。088 edited 未触发 PIM，仍 Real/Not tampered；015 原图触发 PIM 复核但模型跳过，局部保持 Uncertain，没有把水印误判为 Tampered。局部结论变化 0；3 张总体判 Fake 基线 2/3、PIM arm 1/3。
+* **置信度或遗留待办（TODO）**：PIM 专用复核能在 041 触发并拿到对齐热图，但 map-only 无置信图/分数，模型不改成 Tampered；015 水印未被误判但 PIM 未调用。保留 PIM 为可选第二位局部专家，不建议默认启用；若要让 map-only 证据改变局部结论，需另定证据权重/固定第二视图并再验证。未改专家池/阈值/对齐裁剪，未训练；3 张样本量小。

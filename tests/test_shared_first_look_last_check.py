@@ -8,6 +8,8 @@ from PIL import Image
 
 from experts.base import BaseExpert, ExpertResult
 from mllm.message_builder import build_forensic_prompt
+from main import build_pipeline
+from tests.test_controller import ScriptedMLLM
 from state_machine.controller import ForensicStateMachine
 from utils.logger import SessionLogger
 
@@ -15,6 +17,8 @@ CALL_PROBE = ("<planning>\nSuspected Region: none\n</planning>\n"
               "<call_probe></call_probe>")
 CALL_TRUFOR = ("<planning>\nSuspected Region: none\n</planning>\n"
                "<call_trufor></call_trufor>")
+CALL_PIM = ("<planning>\nSuspected Region: none\n</planning>\n"
+            "<call_pim></call_pim>")
 DEEP_WHOLE_FAKE = (
     '<reasoning>整图分数高，局部尚未测量。</reasoning>\n<verdict>'
     '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
@@ -29,6 +33,13 @@ DEEP_FINAL = (
     '"certainty": "Medium", "primary_evidence": [], '
     '"synthesis": "整图高分支持生成；局部工具返回高响应，二者分别回答不同问题。", '
     '"report": "整图高分支持生成，局部工具也返回高响应。"}</verdict>')
+DEEP_PIM_SUSPECT = (
+    '<reasoning>M 字母区域有异常，但 TruFor 可靠性低。</reasoning>\n<verdict>'
+    '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
+    '"local_manipulation": "Uncertain", "suspicious_regions": [], '
+    '"certainty": "Medium", "primary_evidence": [], '
+    '"synthesis": "M 字母区域与场景不协调，TruFor 在该处可靠性低、覆盖不足，局部仍待解释。", '
+    '"report": "M 字母区域的局部疑点未解决，TruFor 可靠性低。"}</verdict>')
 DEEP_UNCERTAIN_CITE_PROBE = (
     '<reasoning>局部已测，整图未测。</reasoning>\n<verdict>'
     '{"verdict": "Uncertain", "whole_image_generation": "Uncertain", '
@@ -42,6 +53,14 @@ FAST_UNCERTAIN_CITE_PROBE = (
 FAST_FINAL = (
     '<reasoning>两项测量均已查看。</reasoning>\n<verdict>'
     '{"verdict": "Fake", "report": "整图来源高分支持 AI 生成。"}</verdict>')
+
+
+FAST_PIM_SUSPECT = (
+    '<reasoning>M 区域可靠性低，局部疑点未解决。</reasoning>\n<verdict>'
+    '{"verdict": "Uncertain", "report": "M 区域可靠性低，局部疑点未解决。"}</verdict>')
+FAST_PIM_FINAL = (
+    '<reasoning>PIM 热图已查看。</reasoning>\n<verdict>'
+    '{"verdict": "Uncertain", "report": "PIM 支持该区域异常候选，但仍不足。"}</verdict>')
 
 
 class _Expert(BaseExpert):
@@ -195,3 +214,49 @@ def test_deep_last_check_off_skips_closing_gap(tmp_path):
         open(result["sft_data_path"], encoding="utf-8").read())["metadata"]
     assert metadata["preclose_checks"] == []
     assert metadata["last_check_checks"] == []
+
+
+def test_pim_followup_last_check_surfaces_unresolved_text_region(tmp_path):
+    path = tmp_path / "pim-followup.png"
+    Image.new("RGB", (128, 128), (20, 30, 40)).save(path)
+    fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
+                         request_mode="deep", last_check=True)
+    fsm._mllm = ScriptedMLLM([
+        CALL_PROBE,
+        CALL_TRUFOR,
+        DEEP_PIM_SUSPECT,
+        CALL_PIM,
+        DEEP_PIM_SUSPECT,
+    ])
+    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces-pim"))
+    result = fsm.run(str(path), "Fake")
+    notes = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user" and "第二位局部专家 PIM" in turn["value"]]
+    assert len(notes) == 1
+    checks = result["final_verdict"]["last_check_checks"]
+    pim_checks = [c for c in checks if c.get("kind") == "pim_review"]
+    assert pim_checks and pim_checks[0]["after_check"] == "called"
+    assert pim_checks[0]["called_tool"] == "pim"
+    assert result["expert_call_count"] == 3
+    assert any(t.get("call_id") == "pim" for t in result["evidence_chain"])
+
+
+def test_fast_pim_followup_uses_the_same_last_check(tmp_path):
+    path = tmp_path / "fast-pim-followup.png"
+    Image.new("RGB", (128, 128), (20, 30, 40)).save(path)
+    fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
+                         request_mode="fast", last_check=True)
+    fsm._mllm = ScriptedMLLM([
+        CALL_PROBE,
+        CALL_TRUFOR,
+        FAST_PIM_SUSPECT,
+        CALL_PIM,
+        FAST_PIM_FINAL,
+    ])
+    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces-fast-pim"))
+    result = fsm.run(str(path), "Fake")
+    checks = result["final_verdict"].get("last_check_checks") or []
+    pim_checks = [c for c in checks if c.get("kind") == "pim_review"]
+    assert pim_checks and pim_checks[0]["after_check"] == "called"
+    assert pim_checks[0]["called_tool"] == "pim"
+    assert result["expert_call_count"] == 3

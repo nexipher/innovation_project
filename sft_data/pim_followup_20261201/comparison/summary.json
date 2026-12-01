@@ -1,0 +1,174 @@
+{
+  "schema": "pim_followup3_analysis/1",
+  "created_at": "2026-12-01T22:16:20",
+  "trufor_arm_overall_correct": 2,
+  "pim_arm_overall_correct": 1,
+  "trufor_arm_local_correct": 0,
+  "pim_arm_local_correct": 0,
+  "pim_called": 1,
+  "pim_called_ids": [
+    "eb_gen_041_letter_style_real__edited"
+  ],
+  "local_changed": [],
+  "overall_changed": [
+    {
+      "sample_id": "eb_gen_041_letter_style_real__edited",
+      "trufor": "Fake",
+      "pim": "Uncertain"
+    }
+  ],
+  "rows": [
+    {
+      "sample_id": "eb_gen_041_letter_style_real__edited",
+      "dataset": "EditBench",
+      "group": "eb_gen_041_letter_style_real",
+      "pair_id": "eb_gen_041_letter_style_real",
+      "variant": "edited",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_041_letter_style_real__edited.jpg",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_041_letter_style_real__mask.png",
+      "trufor_verdict": "Fake",
+      "pim_verdict": "Uncertain",
+      "trufor_whole": "AI-generated",
+      "pim_whole": "Uncertain",
+      "trufor_local": "Uncertain",
+      "pim_local": "Uncertain",
+      "trufor_order": "trufor→probe",
+      "pim_order": "trufor→pim",
+      "pim_called": true,
+      "pim_high": 0.10500717163085938,
+      "pim_peak": 0.9921568632125854,
+      "pim_iou": 0.514765,
+      "pim_region": [
+        387,
+        606,
+        1000,
+        1000
+      ],
+      "pim_region_source": "anomaly_region",
+      "pim_artifacts": [
+        "traces/evidence/session_20261201_221155_eb_gen_041_letter_style_real__edited/model_anomaly_map_E-82b75e7542.png"
+      ],
+      "trufor_last": [
+        {
+          "kind": "closing_gap",
+          "candidate": "Uncertain",
+          "after": "called",
+          "called_tool": null,
+          "called_expert": "probe_dino_expert"
+        }
+      ],
+      "pim_last": [
+        {
+          "kind": "pim_review",
+          "candidate": "Uncertain",
+          "after": "called",
+          "called_tool": "pim",
+          "called_expert": null
+        }
+      ],
+      "trufor_report": "整图来源工具 probe 返回的 aigi_discriminator_score 为 0.978199，远高于其诊断阈值 0.5，表明图像整体为 AI 生成。局部编辑与定位工具 trufor 返回的 anomaly_score 为 0.238526，低于其诊断阈值 0.5，未达到局部篡改的判定标准，且未提供明确的局部编辑证据。",
+      "pim_report": "图像中存在疑似后期添加的蓝色“M”字母，局部编辑证据不足，整图来源未测量，因此整体结论为“Uncertain”。"
+    },
+    {
+      "sample_id": "eb_gen_088_letter_style_real__edited",
+      "dataset": "EditBench",
+      "group": "eb_gen_088_letter_style_real",
+      "pair_id": "eb_gen_088_letter_style_real",
+      "variant": "edited",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_088_letter_style_real__edited.jpg",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_088_letter_style_real__mask.png",
+      "trufor_verdict": "Real",
+      "pim_verdict": "Real",
+      "trufor_whole": "Real",
+      "pim_whole": "Real",
+      "trufor_local": "Not tampered",
+      "pim_local": "Not tampered",
+      "trufor_order": "probe→trufor",
+      "pim_order": "probe→trufor",
+      "pim_called": false,
+      "pim_high": null,
+      "pim_peak": null,
+      "pim_iou": 0.0,
+      "pim_region": null,
+      "pim_region_source": null,
+      "pim_artifacts": [],
+      "trufor_last": [
+        {
+          "kind": "coverage_review",
+          "candidate": "Real",
+          "after": "called",
+          "called_tool": "trufor",
+          "called_expert": null
+        }
+      ],
+      "pim_last": [
+        {
+          "kind": "closing_gap",
+          "candidate": "Uncertain",
+          "after": "called",
+          "called_tool": null,
+          "called_expert": "trufor_expert"
+        }
+      ],
+      "trufor_report": "图像整体为真实拍摄，且无局部篡改痕迹。",
+      "pim_report": "图像整体自然，probe 工具支持 Real，trufor 工具支持无局部编辑，因此整体为 Real。"
+    },
+    {
+      "sample_id": "eb_gen_015_sawfish__original",
+      "dataset": "EditBench",
+      "group": "eb_gen_015_sawfish",
+      "pair_id": "eb_gen_015_sawfish",
+      "variant": "original",
+      "label": "Fake",
+      "local_label": "Not tampered",
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_015_sawfish__original.jpg",
+      "mask_path": null,
+      "trufor_verdict": "Fake",
+      "pim_verdict": "Fake",
+      "trufor_whole": "AI-generated",
+      "pim_whole": "AI-generated",
+      "trufor_local": "Uncertain",
+      "pim_local": "Uncertain",
+      "trufor_order": "probe→trufor",
+      "pim_order": "probe→trufor",
+      "pim_called": false,
+      "pim_high": null,
+      "pim_peak": null,
+      "pim_iou": null,
+      "pim_region": null,
+      "pim_region_source": null,
+      "pim_artifacts": [],
+      "trufor_last": [
+        {
+          "kind": "coverage_review",
+          "candidate": "Fake",
+          "after": "called",
+          "called_tool": "trufor",
+          "called_expert": null
+        }
+      ],
+      "pim_last": [
+        {
+          "kind": "coverage_review",
+          "candidate": "Fake",
+          "after": "called",
+          "called_tool": "trufor",
+          "called_expert": null
+        },
+        {
+          "kind": "pim_review",
+          "candidate": "Fake",
+          "after": "concluded_without_new_measurement",
+          "called_tool": null,
+          "called_expert": null
+        }
+      ],
+      "trufor_report": "图像整体为 AI 生成，局部编辑状态未知。",
+      "pim_report": "图像整体为AI生成，局部编辑状态未知。"
+    }
+  ]
+}
