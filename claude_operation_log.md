@@ -1599,3 +1599,12 @@
 * **涉及/修改的文件清单**：新增 `scripts/{run_autosplice_local_views,compare_local_views}.py`；修改 `mllm/message_builder.py`；新增 `sft_data/autosplice_visible_fast_20261201/local_views_run/{records.json,prompts/,views/,traces/,report.md,run_meta.json}`、`local_views_comparison/{per_image.csv,summary.json,report.md}`；修改 `plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：编辑图首轮 bbox 0/10、直接局部 0/10、一次调用判对 Fake 4→**1**、Fake/Real/Uncertain 4/6/0→**1/6/3**、调用 10→11、耗时 181.7→219.9 s；原图首轮局部 0/10、Fake 误报 0/10、Real 10/10、耗时 139.9→169.2 s。局部视图没有带来区域或局部首调；45269/69776/51264 从 Fake 变 Uncertain（51264 第二次 TruFor 0.9987 仍 Uncertain）；54297 仍 Fake。4 个 crop 原始 box 已记录，但模型首轮 0/10 输出 bbox，无法做模型框映射验证；人工提示参照仍为 8/10。
 * **置信度或遗留待办（TODO）**：固定 2×2 局部视图在本批没有帮助，且一次调用判对下降、耗时约 +21%；不接入当前快判。若继续，优先训练“从单图找疑点”仍成立，但不能只靠固定切块，需要更有效的视觉定位/视图策略。本轮只做输入对照，未改策略、未重训。
+
+### [2026-12-01 15:17] - §14.20 Columbia Uncompressed 获取尝试（阻塞待上传）
+
+* **当前操作动作**：按用户指定访问 Columbia DVMM 官方页，尝试获取 Columbia Uncompressed Image Splicing Detection Evaluation Dataset；检查是否可直接下载或必须填写申请表。未从非官方镜像取数，未制作样本或审核页，未跑模型。
+* **对应计划锚点**：`plan.md` §14.20；目标目录 `sft_data/columbia_uncompressed_20261201/`。
+* **核心变更说明**：官方页 `https://www.ee.columbia.edu/ln/dvmm/downloads/authsplcuncmp/` 从本实例返回 Cloudflare 403 challenge，无法渲染/读取表单字段；搜索与官方引用确认采用下载申请/协议流程，需姓名、单位/机构、地址、邮箱、研究用途，可能需签名/日期。官方页直链候选 `.../authsplcuncmp/dlform.html`（因 challenge 未能本地核验）；联系人 Jessie Hsu `yfhsu@ee.columbia.edu`、Shih-Fu Chang `sfchang@ee.columbia.edu`。数据集约 183 authentic + 180 spliced TIFF/BMP，目录 `4cam_auth`/`4cam_splc`，spliced 文件名编码相机对，含 `_edgemask`/`_edgemask_3` 标注。
+* **涉及/修改的文件清单**：修改 `plan.md`、`claude_operation_log.md`；未新增数据/脚本/页面。
+* **执行结果与验证状态**：官方下载未完成，数据未到位；未从 Dropbox 等镜像下载，未生成样本清单或审核页。计划的上传后步骤：保留原始文件、q95 转换、核验官方 edgemask/同源关系、预筛约 15 spliced + 10 authentic、制作盲审页 `sft_data/columbia_uncompressed_20261201/review/index.html`；审核入口待数据上传后生成，不提供空页。
+* **置信度或遗留待办（TODO）**：需要用户本地打开官方页填表、下载并上传 `4cam_auth/`、`4cam_splc/`、edgemask 目录和协议/README 到本机；表单实际字段以页面为准。Casiav1+ 保留备选，不启动。数据到位前不做盲审筛选或快判对照。

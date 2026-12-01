@@ -4287,3 +4287,58 @@ Midjourney 样本是否保留。
 - 工具：`scripts/{run_autosplice_local_views,compare_local_views}.py`；
   `mllm/message_builder.py` 增加仅首轮可选的 `image_paths` 多图附加（默认不变）；
 - 无策略改动、无训练。
+
+### 14.20 2026-12-01 Columbia Uncompressed 外部对照 — 待数据上传
+
+**来源/目标**
+
+- 官方来源：Columbia DVMM “Columbia Uncompressed Image Splicing Detection
+  Evaluation Dataset”：
+  `https://www.ee.columbia.edu/ln/dvmm/downloads/authsplcuncmp/`
+- 官方描述：约 183 张 authentic、180 张 spliced，彩色 TIFF/BMP，757×568 至
+  1152×768；spliced 文件名编码相机对（如 `canong3_nikond70_sub_20`）；目录为
+  `4cam_auth` / `4cam_splc`，含官方 edgemask 标注（`*_edgemask` /
+  `*_edgemask_3`）。用途仅研究、不可再分发，需引用 DVMM/Columbia 与
+  Hsu & Chang, ICME 2006。
+- 目标：预筛约 15 张单看原图就有具体局部疑点的 spliced 图、约 10 张 authentic
+  图；按可见线索（悬浮、透视、边界等）选样，不按专家分数；保留原始文件并转
+  JPEG-q95；做与 AutoSplice 同形式的盲审页。
+
+**获取状态（2026-12-01 15:17 CST）**
+
+- 从本实例访问官方页返回 **Cloudflare 403 challenge**（页面未渲染），无法直接
+  下载或读取表单字段；未从任何非官方镜像下载数据。
+- 官方页面要求填写 download request form，通常需要：
+  - Name / 姓名
+  - Organization / Affiliation / Institution（单位）
+  - Address（地址，部分协议要求）
+  - Email（建议单位邮箱）
+  - Intended research use（研究用途）
+  - 如页面要求协议：签名、日期
+- 申请入口（官方页内表单）：
+  `https://www.ee.columbia.edu/ln/dvmm/downloads/authsplcuncmp/`
+  直链候选（搜索引用，因 Cloudflare 未能本地核验）：
+  `http://www.ee.columbia.edu/ln/dvmm/downloads/authsplcuncmp/dlform.html`
+- 页面联系人：Jessie Hsu `yfhsu@ee.columbia.edu`；Shih-Fu Chang
+  `sfchang@ee.columbia.edu`。
+- 下一步：等用户本地申请/下载后上传 `4cam_auth/`、`4cam_splc/` 及官方
+  edgemask 目录/压缩包和协议/README；不先用 Dropbox 等镜像替代官方数据。
+
+**上传后处理（待执行）**
+
+- 原文件放 `sft_data/columbia_uncompressed_20261201/raw/`（或用户上传目录），
+  保留字节；q95 输入按现有规范 quality=95、subsampling=2 转存。
+- 官方 edgemask 先核验文件名/颜色语义，再抽取可见拼接区域；原图与拼接图只有
+  在官方标注/文件名能验证同源关系时才记为配对，否则只记录单图。
+- 预筛约 15 spliced + 10 authentic；按可见线索和 mask 位置选择，不读取
+  PROBE/TruFor/PIM 分数；交付 manifest、samples.csv、盲审页和核对页。
+- 审核入口（待数据到位后生成）：
+  `sft_data/columbia_uncompressed_20261201/review/index.html`；在此之前不提供
+  空页或伪造样本。申请/上传说明：`sft_data/columbia_uncompressed_20261201/README.md`。
+- 等用户盲审确认约 10 张明显拼接图后，再用当前快判做独立对照；本轮不跑模型。
+- CASIAv1+ 留作后续备选，不启动。
+
+**边界**
+
+当前仅记录来源与申请阻塞，未获取 Columbia 图像、未制作样本/审核页、未跑模型、
+未改策略。Columbia 数据仅用于研究对照，不再分发。
