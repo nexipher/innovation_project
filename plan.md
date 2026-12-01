@@ -3764,3 +3764,109 @@ PIM 在猪的编辑区数值上明显更准（IoU 0.187→0.539），但原图�
 
 本轮只交付样本和审核页；盲评顺序已固定（seed 20261201）。用户确认约
 10 对之前，不启动快判首调测试、不扩 200、不接入深判、不训练。
+
+### 14.14 2026-12-01 盲审核对与 AutoSplice 可见局部疑点快判首调
+
+**标注核对**
+
+- 输入：用户导出的 `autosplice_visible_review_annotations.json`（25 条，
+  2026-12-01T04:37:32Z）；匿名 ID 按 `review/manifest.json` 的
+  `part1_order` 对回 source ID，坐标乘图片宽高后与真值 mask 逐像素核对。
+- 20 个编辑候选中，点击点落在真值 mask 内 **14** 个；其中
+  `verdict=suspicious` **13** 个，`uncertain` 1 个（A05 69031_0）。
+  另有 4 个点在 mask bbox 内但不在 mask 像素上（A08 6.05 px、A09 19.32 px、
+  A21 1.38 px、A24 8.45 px）；A10 47980_0 点在 bbox 外 17.42 px；
+  A04 40218_0 未标可疑且无点。
+- 5 张未编辑真图：A07/A17 未标可疑；A16/A22/A23 标 uncertain 并各有点，
+  均为真图，未计入编辑命中。严格口径下实际符合 **13 对**，不少于 10 对。
+- 选 10 对：A02 62070_0、A03 39579_0、A06 70091_0、A11 54297_0、
+  A12 68471_1、A14 51264_0、A15 45269_0、A18 69776_0、A19 53969_2、
+  A20 41234_0。另 3 个 exact suspicious 暂不入选：A01 62380_1（理由描述抽象）、
+  A13 53567_0（“哪里都怪”过泛）、A25 65929_0（与 A03 类型重复且点在边界）。
+
+**运行协议**
+
+- 10 对 = 编辑图 + 同源未编辑图各 1 张；另加 43680_1/42724_0 与同源原图，
+  共 **24 张**。每张独立 session，模型只接收单张图；mask、配对关系和盲评点
+  只在离线评分中使用。未改任何规则、阈值、提示词或控制器。
+- 当前快判：Qwen3-VL-8B-Instruct @ `0c351dd0`，`request_mode=fast`，
+  `probe+trufor`，greedy，non-thinking，`fast_real_guard=False`。
+- 2026-12-01 12:42:18–12:49:22 CST；24/24 完成、0 错误；模型加载 13.9 s；
+  第 1 张 54.1 s 含加载，总计 418.7 s、均值 17.44 s。
+- 首次启动因未设置 `PROBE_WEIGHTS`/`TRUFOR_HOME` 在构造阶段失败，未加载模型、
+  未产生推理；补齐既有权重环境后重跑。`check_autosplice_visible_review.py`
+  与 `run_autosplice_visible_fast.py` 为本轮新增工具。
+
+**首轮行为与总体结果**
+
+| 指标 | 选中编辑图 (10) | 同源原图 (10) | 已知编辑图 (2) | 已知原图 (2) |
+|---|---:|---:|---:|---:|
+| 首轮 bbox 命中真值区域 | **0/10** | — | **0/2** | — |
+| 首轮文字提到编辑对象（诊断） | 8/10 | — | 2/2 | — |
+| 首轮直接调用局部专家 | **0/10** | 0/10 | **1/2** | 0/2 |
+| 只调用一次且判对 Fake | **4/10** | — | **1/2** | — |
+| 最终判决 | Fake 4 / Real 6 | Real 10 | Fake 1 / Uncertain 1 | Real 2 |
+| Fake 误报 | — | **0/10** | — | **0/2** |
+
+- **首轮区域：0/10 给出 bbox**；8/10 的 planning 文字提到了编辑对象
+  （panda、tank、car、dolphin、truck、bus、fish、rocket），但均写“无明显异常”
+  并先调用 probe。因此“文字看见对象”不等于“指出可疑区域”。
+- 选中编辑图的 4 个 Fake 全部是 **probe 单次调用**，没有局部专家参与：
+  54297_0（0.954）、51264_0（0.684）、45269_0（0.853）、69776_0（0.543）。
+  6 个漏检为 Real，probe 分数：62070_0 0.473、68471_1 0.418、39579_0 0.020、
+  70091_0 0.019、41234_0 0.011、53969_2 0.001；均未补测局部专家。
+- 同源原图 **10/10 Real、0 Fake 误报、0 Uncertain**；probe 最高 0.296
+  （45269_0 原图），未见原图假阳性。
+- 已知参照：43680_1 首轮直接调用 TruFor（0.997），一次调用判 Fake；
+  其原图 Real。42724_0 先 probe（0.461）再 TruFor（0.973），最终 Uncertain；
+  其原图 Real。两例首轮均未给 bbox。
+
+**逐图结果**
+
+| sample | GT | verdict | calls | order | probe | trufor | 首轮bbox |
+|---|---|---|---|---:|---|---:|---:|---|
+| 62070_0__edited | Fake | Real | 1 | probe | 0.472899 | — | none |
+| 62070_0__original | Real | Real | 1 | probe | 0.130221 | — | — |
+| 39579_0__edited | Fake | Real | 1 | probe | 0.020093 | — | none |
+| 39579_0__original | Real | Real | 1 | probe | 0.006340 | — | — |
+| 70091_0__edited | Fake | Real | 1 | probe | 0.019059 | — | none |
+| 70091_0__original | Real | Real | 1 | probe | 0.003321 | — | — |
+| 54297_0__edited | Fake | Fake | 1 | probe | 0.954040 | — | none |
+| 54297_0__original | Real | Real | 1 | probe | 0.027199 | — | — |
+| 68471_1__edited | Fake | Real | 1 | probe | 0.418401 | — | none |
+| 68471_1__original | Real | Real | 1 | probe | 0.001510 | — | — |
+| 51264_0__edited | Fake | Fake | 1 | probe | 0.683668 | — | none |
+| 51264_0__original | Real | Real | 1 | probe | 0.006634 | — | — |
+| 45269_0__edited | Fake | Fake | 1 | probe | 0.853097 | — | none |
+| 45269_0__original | Real | Real | 1 | probe | 0.295707 | — | — |
+| 69776_0__edited | Fake | Fake | 1 | probe | 0.543052 | — | none |
+| 69776_0__original | Real | Real | 1 | probe | 0.143124 | — | — |
+| 53969_2__edited | Fake | Real | 1 | probe | 0.001372 | — | none |
+| 53969_2__original | Real | Real | 1 | probe | 0.002712 | — | — |
+| 41234_0__edited | Fake | Real | 1 | probe | 0.011022 | — | none |
+| 41234_0__original | Real | Real | 1 | probe | 0.002246 | — | — |
+| 43680_1__known_edited | Fake | Fake | 1 | trufor | — | 0.997455 | none |
+| 43680__known_original | Real | Real | 1 | probe | 0.000106 | — | — |
+| 42724_0__known_edited | Fake | Uncertain | 2 | probe→trufor | 0.461166 | 0.972663 | none |
+| 42724__known_original | Real | Real | 1 | probe | 0.365632 | — | — |
+
+“首轮bbox=none”指首轮 planning 的 `Suspected Region` 和首个 call 的 bbox 均为空；
+“—”表示该图无真值编辑 mask，不评首轮区域。
+
+**产物**
+
+- 标注核对：`sft_data/autosplice_visible_fast_20261201/annotation_check/
+  {per_item.csv,summary.json,selected_for_fast.json,report.md}`。
+- 快判逐图：`sft_data/autosplice_visible_fast_20261201/fast_run/
+  {inputs.json,records.json,records.jsonl,per_image.csv,summary.json,report.md,
+  run_meta.json,traces/,trufor_raw/}`。
+- 工具：`scripts/{check_autosplice_visible_review,run_autosplice_visible_fast,
+  analyze_autosplice_visible_fast}.py`。
+
+**边界**
+
+本轮只测这 10 对 + 2 个已知参照；当前快判 10 对编辑图仅 4 对判 Fake，
+首轮 0 对给出区域、0 对直接调用局部专家，未出现原图 Fake 误报。样本量小，
+不能据此估计总体召回；未改策略、未扩 200、未接入深判、未训练，测试/留出集
+未动。下一步应针对“低 probe 早判 Real / 首轮不产区域”单独设计改动，不能把
+本轮结果当作深判或 SFT 证据。
