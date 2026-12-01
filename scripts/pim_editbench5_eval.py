@@ -166,7 +166,7 @@ def run(inputs_path: Path, out_dir: Path, device: str) -> dict:
         gpu_reserved = round(torch.cuda.max_memory_reserved() / 1e9, 3)
     edited = [c for c in checks if c["label"] == "Fake"]
     report = {
-        "schema": "pim_editbench5_eval/1",
+        "schema": "pim_editbench_eval/1",
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "ok": not failures and len(checks) == len(rows),
         "device": device,
@@ -211,17 +211,17 @@ def run(inputs_path: Path, out_dir: Path, device: str) -> dict:
     (out_dir / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = [
-        "# PIM — EditBench 5 对独立评测",
+        "# PIM — EditBench 独立评测",
         "",
         f"checkpoint `{CHECKPOINT}`；sha256 `{report['checkpoint']['sha256'][:16]}…`；"
-        f"device `{device}`；输入 `{report['inputs']}`。",
+        f"device `{device}`；输入 `{report['inputs']}`；{len(checks)} 张图。",
         "",
         "> PIM 只输出 manipulation probability map，**没有图级 score**；"
         "本报告只给 map 定位指标，不补造分数。mask 只在推理后用于离线评估。",
         "",
         "| 指标 | 值 |",
         "| --- | --- |",
-        f"| 编辑图定位 IoU>=0.1 | {report['aggregate']['edited_localized']}/5 |",
+        f"| 编辑图定位 IoU>=0.1 | {report['aggregate']['edited_localized']}/{len(edited)} |",
         f"| 编辑图 IoU 均值 | {report['aggregate']['edited_iou_mean']:.3f} |",
         f"| 编辑图高响应面积均值 | {report['aggregate']['edited_map_high_mean']:.3f} |",
         f"| 原图高响应面积均值 | {report['aggregate']['original_map_high_mean']:.3f} |",

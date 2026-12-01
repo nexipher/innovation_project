@@ -3631,7 +3631,7 @@ PIM 在猪的编辑区数值上明显更准（IoU 0.187→0.539），但原图�
 **PIM 不适合直接作为这 5 对的第三位局部专家候选**，但“猪”这类对象级编辑
 值得在更大样本上做成对原图/编辑图特异性对照，先扣除原图响应再判断。
 未扩到 20 对，未接入深判，未改 Agent/阈值/训练；等用户决定是否扩样或换
-候选。
+候选。（2026-12-01 已扩到开发集 20 对，见 §14.12。）
 
 **产出**
 
@@ -3641,3 +3641,79 @@ PIM 在猪的编辑区数值上明显更准（IoU 0.187→0.539），但原图�
 - 并排热图：`comparison/heatmaps/<pair>.jpg`、`focus_pig.jpg`、
   `focus_triangle.jpg`、`sawfish_watermark.jpg`；
 - `plan.md`、`claude_operation_log.md`。
+
+### 14.12 2026-12-01 PIM/TruFor 扩展到 EditBench 开发集 20 对
+
+**范围/协议**
+
+- 5 对（sawfish/dog/pig/triangle/three）复用 §14.11 结果；其余 15 对补跑。
+  同一 JPEG-q95；mask 只在推理后用于离线评估；PIM/TruFor 均逐张推理。
+- 阈值沿用上一轮：TruFor score>=0.5、两专家 map p>=0.5、定位 IoU>=0.1；
+  PIM 无图级 score，只用 map。
+- 环境同 §14.11；PIM 30 张新图 6.91 s、0 失败；TruFor 30 张 batch 26.8 s、
+  0 失败（首次报告写入因相对路径报错，推理已完成且缓存有效；修复后从缓存
+  重写，未重算模型）。
+
+**总体**
+
+| 指标 | TruFor | PIM |
+|---|---:|---:|
+| 编辑图定位 IoU>=0.1 | **13/20** | **9/20** |
+| 编辑图 IoU 均值 | **0.276** | **0.200** |
+| 原图高响应均值 | 0.070 | 0.040 |
+| 原图 mask 内 >=10% | — | 6/20 |
+| 原图水印区 >10% | — | 19/20 |
+
+**补漏/覆盖**
+
+- TruFor 独有定位（PIM 漏）7 对：028_cat、034_pangolin、038_gecko、
+  052_cat、058_pangolin、080_llama、114_three。
+- PIM 独有定位（补 TruFor 漏）3 对：041_letter、088_letter、112_letter；
+  其中 041/088 严格核验通过，112 是核验边缘。
+- 两者都定位 6 对；两者都漏 4 对（dog、076_rodent、085_sloth、086_gecko）。
+- **字母/文字子集**（3 对）：TruFor 0/3，PIM 3/3；IoU 均值 0.035 vs 0.421。
+
+**编辑区响应**
+
+- PIM 原图 mask <10% 且编辑后 Δ>=0.2（编辑特异）：sawfish、041、triangle、112。
+- PIM IoU 更高但原图同 mask 内已 >=10%：pig（0.539 vs 0.187，原图 0.446）、
+  072_cat（0.321 vs 0.269，原图 0.209）、088_letter（0.500 vs 0.023，原图
+  0.151；同时是补漏）、102_cat（0.549 vs 0.441，原图 0.229）。这些高 IoU
+  不能直接当作编辑特异证据。
+- 典型原图误响应：水印区（19/20 >10%，sawfish 最典型）；pig/072/102 的
+  原图对象区；088 的原图 bike 字样；均需在深判复核中扣除/排除。
+
+**边缘样本**
+
+- `eb_gen_112_letter_style_real`：严格核验为边缘（小/文本编辑）。PIM IoU
+  **0.249** vs TruFor **0.079**；PIM 原图 mask 内 0.000，编辑后 0.263
+  （Δ+0.263），看起来是 PIM 补漏；但官方核验阈值为边缘，不能与 041/088
+  同等计入“确认补漏”。单列见 `cases/strict_edge_*`。
+
+**是否值得作为深判复核工具**
+
+**有条件值得，但不建议作为通用第三专家或替换 TruFor。** PIM 的独有增益
+集中在字母/文字编辑：3/3 letter_style 定位，而 TruFor 0/3；严格核验通过的
+041/088 是实际补漏。反面是总体 9/20 vs TruFor 13/20，7 对我它漏而 TruFor
+定位；6/20 原图 mask 内已有 >=10% 响应，19/20 原图水印区 >10%。
+
+若要接入深判复核，建议先加门槛：
+1. 只在 TruFor local 低/Uncertain 且图像属于字母/文字类时调用 PIM；
+2. PIM 原图同区（mask）高响应 <10%，并排除 Imagen 水印区域；
+3. 只在 PIM 编辑图相对原图 Δ>=0.2 时作为补证；
+4. 041 可按此门槛；088 需把原图 bike 响应列为限制；112 单列；
+5. 先在留出集/更多文字样本验证，再决定是否接入 Agent。
+
+**产出**
+
+- `sft_data/editbench_dev20_20261201/{manifest.json,inputs_new15.json,
+  trufor_new15/,pim_new15/,comparison/{per_pair.csv,comparison.json,report.md,
+  heatmaps/,cases/}}`；
+- 全量逐对热图 `heatmaps/<pair>.jpg`；代表性案例
+  `cases/pim_recovers_*`、`cases/preexisting_*`、`cases/strict_edge_*`；
+- `scripts/{trufor_editbench_dev15_eval,compare_pim_trufor_dev20}.py`；
+- `plan.md`、`claude_operation_log.md`。
+
+**边界**
+
+只跑 20 对开发集；留出集 100 对未动；未接入 Agent/深判，未改阈值/训练。

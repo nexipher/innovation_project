@@ -1523,3 +1523,16 @@
 * **产物**：新增 `scripts/{pim_editbench5_eval,compare_pim_editbench5}.py`；`sft_data/editbench_pim_20261201/{pim/,comparison/{per_image.csv,comparison.json,report.md,heatmaps/}}`；外部 `third_party/pim/{weights/ckpt.pth,repo/,venv/}`；`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：单图 smoke 通过；10/10 推理、0 失败；strict load 通过；并排热图 5 对 + pig/triangle 编辑区裁剪 + sawfish 水印裁剪；未改 Agent/阈值/深判/训练。
 * **置信度或遗留待办（TODO）**：只有 5 对，不能当总体结论；PIM 在 pig 数值更好但原图同区域已高响应，不能直接作为编辑特异证据；triangle 未更准，sawfish 有水位误响应，dog/three 未补漏。若要继续，应做成对原图/编辑图特异性对照并扩 20 对；等用户决定是否扩样或换候选。
+
+### [2026-12-01 10:27] - §14.12 PIM/TruFor 扩展到 EditBench 开发集 20 对
+
+* **当前操作动作**：按 §14.11 把 PIM vs TruFor 独立对照从 5 对扩到开发集全部 20 对；复用已有 5 对结果，补跑其余 15 对（30 张）。两专家逐张推理，同一 JPEG-q95，mask 只做离线评估；沿用上一轮阈值。
+* **对应计划锚点**：`plan.md` §14.12；`sft_data/editbench_dev20_20261201/`。
+* **运行**：PIM 30 张新图 6.91 s、0 失败；TruFor 30 张 batch 26.8 s、0 失败。TruFor 首次报告写入因相对路径 `relative_to(ROOT)` 报错，但 30/30 推理已完成且缓存有效；修复后从缓存重写报告，未重算模型。PIM 无错误。
+* **总体**：TruFor 编辑图定位 13/20、IoU 均值 0.276；PIM 9/20、0.200。原图高响应均值 TruFor 0.070、PIM 0.040；PIM 原图 mask 内 >=10% 6/20，水印区 >10% 19/20。
+* **补漏/覆盖**：TruFor 独有 7 对（028_cat、034_pangolin、038_gecko、052_cat、058_pangolin、080_llama、114_three）；PIM 独有 3 对（041_letter、088_letter、112_letter），其中 041/088 严格核验通过，112 为核验边缘；两者都定位 6 对，都漏 4 对（dog、076_rodent、085_sloth、086_gecko）。字母/文字子集 3 对：TruFor 0/3、PIM 3/3；IoU 0.035 vs 0.421。
+* **特异性**：PIM 编辑特异（原图 mask<10% 且 Δ>=0.2）为 sawfish、041、triangle、112；PIM IoU 更高但原图同区已 >=10% 为 pig、072_cat、088_letter、102_cat；典型原图误响应为水印（19/20）、pig/072/102 对象区、088 的 bike 字样。
+* **边缘样本**：112_letter PIM IoU 0.249 vs TruFor 0.079，PIM 原图 mask 0、编辑后 0.263；但官方严格核验为边缘，单列，不与 041/088 同等计入确认补漏。
+* **产物**：新增 `scripts/{trufor_editbench_dev15_eval,compare_pim_trufor_dev20}.py`；`sft_data/editbench_dev20_20261201/{manifest.json,inputs_new15.json,trufor_new15/,pim_new15/,comparison/{per_pair.csv,comparison.json,report.md,heatmaps/,cases/}}`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：20 对全部有结果；逐对 CSV 20 行；全量热图 20 张；案例含 PIM 补漏（041/088）、PIM 高 IoU 但原图同区已响应（pig/072）、核验边缘（112）；未使用留出集，未接入 Agent/深判，未训练。
+* **置信度或遗留待办（TODO）**：PIM 总体上仍低于 TruFor，但在字母/文字子集上 3/3 补位；有条件值得做深判复核，需限定文字类、原图同区低响应、排除水印、Δ>=0.2，并在留出集/更多文字样本验证；不建议作为通用第三专家或替换 TruFor。等用户决定是否扩留出集/接入深判。
