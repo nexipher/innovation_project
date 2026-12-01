@@ -5085,3 +5085,48 @@ Agent/规则/阈值，未训练，FIRST LOOK/Real guard/四宫格/LoRA 均关闭
 
 40 张开发小试，样本量小，不能外推总体性能；未改专家/阈值，未训练。LAST CHECK
 的 deep 复核统计包含 coverage 和 closing-gap 两类；不是单一提示的消融。
+
+### 14.28 2026-12-01 修复 LAST CHECK 误伤快判基础补测
+
+**问题**
+
+`ba61972` 把 `closing_gap`（Uncertain 明确引用未调用专家作为证据缺口时的补测提醒）
+统一挂到了 `last_check` 下。快判日常关闭 LAST CHECK 后，这条**基础弃权补测检查**
+也被跳过，改变了快判原有行为：模型准备以“某个仍可用、尚未调用的专家未测量”
+为由弃权时，不再得到一次补测提醒。
+
+**修复**
+
+- `state_machine/controller.py` 的 `closing_gap` 条件改为：
+  `HALTING_POLICY == "v3" and accepted and (request_mode == "fast" or last_check) ...`
+  - 快判：无论 LAST CHECK / 旧 `fast_real_guard` 是否开启，基础 `closing_gap`
+    始终可用；仍记录在 `preclose_checks`，`mode="fast"`，提示文案为
+    `结案前检查`，不写入 `last_check_checks`。
+  - 深判：维持现状，由 `last_check` 控制 `closing_gap` 和证据覆盖复核；
+    触发时写入 `last_check_checks`，提示文案为 `LAST CHECK（深判结案补测复核）`。
+- 快判 LAST CHECK 仍只控制额外的 Real 结案检查（原 `fast_real_guard` 路径），
+  旧 `fast_real_guard=True` 兼容不变；快判 Fake 单专家结案和 FIRST LOOK 路径
+  未改。
+- 日志/审计区分：快判基础补测只在 `preclose_checks`；`last_check_checks` 只包含
+  深判复核和快判 REAL 检查。
+- 未改 FIRST LOOK、TruFor 对齐裁剪、专家池、阈值；未重跑 40 张深判，§14.27
+  的深判结果不受影响。
+
+**测试**
+
+- 新增 `tests/test_shared_first_look_last_check.py`：
+  - `test_fast_closing_gap_is_available_without_last_check`：快判
+    `last_check=False`，TruFor 已测、候选 Uncertain 明确写“未调用 PROBE”；
+    仍触发一次 `结案前检查`，随后补调 PROBE，`preclose_checks[0].mode="fast"`、
+    `after_check="called"`，`last_check_checks=[]`。
+  - `test_fast_last_check_still_does_not_enable_the_real_guard_when_off`：
+    快判关闭时低分 Real 仍不触发 Real 检查。
+  - `test_deep_last_check_off_skips_closing_gap`：深判关闭时跳过
+    `closing_gap`，`preclose_checks=[]`、`last_check_checks=[]`。
+  - 既有深判开启 LAST CHECK 的 coverage/closing-gap 测试保持通过。
+- 全量 `pytest -q`：**1715 passed, 4 skipped**。
+
+**产物**
+
+- 修改 `state_machine/controller.py`、`tests/test_shared_first_look_last_check.py`；
+- 更新 `plan.md`、`claude_operation_log.md`。

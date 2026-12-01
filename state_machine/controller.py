@@ -1128,7 +1128,7 @@ class ForensicStateMachine:
                 # justified single-expert conclusion does not match: the text
                 # must actually cite the uncalled expert as the gap.
                 if (HALTING_POLICY == "v3" and accepted
-                        and self._last_check
+                        and (self._request_mode == "fast" or self._last_check)
                         and not preclose_check_sent
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
@@ -1148,11 +1148,17 @@ class ForensicStateMachine:
                             "after_check": "awaiting",
                         }
                         preclose_checks.append(check)
-                        check["mode"] = "deep"
+                        check["mode"] = self._request_mode
                         check["kind"] = "closing_gap"
-                        last_check_checks.append(check)
+                        if self._request_mode == "deep":
+                            last_check_checks.append(check)
+                            title = "LAST CHECK（深判结案补测复核）"
+                        else:
+                            # Fast mode's basic abstention-gap check is always
+                            # available; it is not the optional LAST CHECK.
+                            title = "结案前检查"
                         note = (
-                            "[System: LAST CHECK（深判结案补测复核）：你的结案以“"
+                            f"[System: {title}：你的结案以“"
                             f"{labels} 尚未调用/未测量”作为 Uncertain 的主要原因，"
                             "但该工具仍在本次会话中可用，预算也允许。"
                             "若你认为它能补足这个缺口，请先做一次补测；"

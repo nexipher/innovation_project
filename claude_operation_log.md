@@ -1662,3 +1662,12 @@
 * **涉及/修改的文件清单**：修改 `main.py`、`mllm/message_builder.py`、`state_machine/controller.py`、`tests/{test_request_mode_prompt,test_fast_real_guard,test_dual_expert_loop}.py`；新增 `tests/test_shared_first_look_last_check.py`、`scripts/{run_five_dataset_deep_shared,analyze_five_dataset_deep_shared}.py`、`sft_data/five_dataset_screen40_20261201/deep_first_last/{records.json,run_meta.json,traces/,analysis/{per_image.csv,summary.json,report.md}}`；修改 `plan.md`、`claude_operation_log.md`、`.gitignore`。
 * **执行结果与验证状态**：深判 40/40、0 错误，20:16:39–20:57:17，**2438.6 s / 77 calls**。总体 **32/40（80.0%）**（快判 28/40），Fake 检出 **20/24**（快判 15/24），真图误报 **3/16（不增）**，弃权 2（快判 4）；分数据集 GenImage 6/8、MNW 5/8、AutoSplice 6/8、Columbia 7/8、EditBench 8/8。整图分项 20/24，局部分项 15/24（7 弃权、2 错）。首调 probe/trufor 35/5；首轮区域 2/40。AutoSplice 局部首调 0/4，3 张 Fake 依据局部 2/整图 1；Columbia 局部首调 3/4，3 张 Fake 均靠局部。EditBench 原图/编辑图各 4/4 Fake，局部编辑为依据 0/0。LAST CHECK 触发 40/40、42 条复核（coverage 35/closing-gap 7）、补测 37、改判 **6**：BigGAN 319 Uncertain→Fake、AutoSplice 50949_2 Real→Fake、70124_2 Uncertain→Fake、43680_2 Uncertain→Fake、EditBench 038_gecko original Uncertain→Fake、086_gecko edited Uncertain→Fake；全部为 Fake 真值，无新增真图误报。
 * **置信度或遗留待办（TODO）**：FIRST LOOK 在 Columbia 上有效（3/4 局部首调），但 AutoSplice 仍 0/4；LAST CHECK 的 6 次改判均来自补测/复核，但深判成本约为快判 3.5 倍。40 张开发小试、样本量小，且含旧样本，不能外推总体性能。快判日常配置保持两项关闭；深判按需显式开启。未改专家/阈值，未训练。
+
+### [2026-12-01 21:09] - §14.28 修复 LAST CHECK 误伤快判基础补测
+
+* **当前操作动作**：修复 `ba61972` 把 `closing_gap` 挂到 `last_check` 下导致快判关闭 LAST CHECK 后丢失弃权补测机会的问题；只改控制器条件与审计归类，不重跑模型。
+* **对应计划锚点**：`plan.md` §14.28；`state_machine/controller.py`、`tests/test_shared_first_look_last_check.py`。
+* **核心变更说明**：`closing_gap` 条件改为 `(request_mode == "fast" or last_check)`；快判基础补测始终可用，记录在 `preclose_checks`（`mode="fast"`），提示为“结案前检查”，不写入 `last_check_checks`；深判仍由 `last_check` 控制 `closing_gap` 和 coverage，提示为 LAST CHECK。快判 LAST CHECK 仍只控制额外 Real 检查，旧 `fast_real_guard` 兼容不变。FIRST LOOK、TruFor 对齐裁剪、专家池、阈值未改；未重跑 40 张。
+* **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`tests/test_shared_first_look_last_check.py`、`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：新增 3 条测试：快判 `last_check=False` 时 Uncertain 引用未测 PROBE 仍触发 `结案前检查` 并补调；快判关闭时低分 Real 不触发 Real 检查；深判关闭时跳过 `closing_gap`。既有深判开启时 coverage/closing-gap 测试保持通过。全量 `pytest -q`：**1715 passed, 4 skipped**。
+* **置信度或遗留待办（TODO）**：§14.27 的深判 40 图结果不受影响；快判日常配置仍为 FIRST LOOK/LAST CHECK 关闭，但基础弃权补测已恢复。未改专家/阈值/训练。

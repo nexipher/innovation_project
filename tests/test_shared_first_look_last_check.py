@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from PIL import Image
 
 from experts.base import BaseExpert, ExpertResult
@@ -27,6 +29,19 @@ DEEP_FINAL = (
     '"certainty": "Medium", "primary_evidence": [], '
     '"synthesis": "整图高分支持生成；局部工具返回高响应，二者分别回答不同问题。", '
     '"report": "整图高分支持生成，局部工具也返回高响应。"}</verdict>')
+DEEP_UNCERTAIN_CITE_PROBE = (
+    '<reasoning>局部已测，整图未测。</reasoning>\n<verdict>'
+    '{"verdict": "Uncertain", "whole_image_generation": "Uncertain", '
+    '"local_manipulation": "Tampered", "suspicious_regions": [], '
+    '"certainty": null, "primary_evidence": [], '
+    '"synthesis": "局部工具支持篡改；整图来源未测，总体仍无法确定。", '
+    '"report": "未调用 PROBE，无法判断整图生成性。"}</verdict>')
+FAST_UNCERTAIN_CITE_PROBE = (
+    '<reasoning>局部已测，但整图未测。</reasoning>\n<verdict>'
+    '{"verdict": "Uncertain", "report": "未调用 PROBE，无法判断整图生成性。"}</verdict>')
+FAST_FINAL = (
+    '<reasoning>两项测量均已查看。</reasoning>\n<verdict>'
+    '{"verdict": "Fake", "report": "整图来源高分支持 AI 生成。"}</verdict>')
 
 
 class _Expert(BaseExpert):
@@ -87,6 +102,20 @@ def _run(tmp_path, responses, last_check):
     return fsm.run(str(path), "Fake")
 
 
+def _run_fast(tmp_path, responses, last_check):
+    path = tmp_path / "fast.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted(responses),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.95),
+         "trufor_expert": _Expert("trufor_expert", 0.9)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces_fast")),
+        request_mode="fast",
+        last_check=last_check,
+    )
+    return fsm.run(str(path), "Fake")
+
+
 def _notes(result):
     return [turn["value"] for turn in result["conversation"]
             if turn["from"] == "user" and "LAST CHECK" in turn["value"]]
@@ -122,3 +151,47 @@ def test_deep_last_check_asks_once_and_can_call_the_untried_expert(tmp_path):
     assert checks[-1]["called_tool"] == "trufor"
     assert result["expert_call_count"] == 2
     assert result["final_verdict"]["verdict"] == "Fake"
+
+
+def test_fast_closing_gap_is_available_without_last_check(tmp_path):
+    result = _run_fast(
+        tmp_path,
+        [CALL_TRUFOR, FAST_UNCERTAIN_CITE_PROBE, CALL_PROBE, FAST_FINAL],
+        last_check=False,
+    )
+    notes = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user"]
+    assert any("结案前检查" in note for note in notes)
+    assert not any("LAST CHECK" in note for note in notes)
+    assert result["expert_call_count"] == 2
+    assert result["final_verdict"]["verdict"] == "Fake"
+    metadata = json.loads(
+        open(result["sft_data_path"], encoding="utf-8").read())["metadata"]
+    assert metadata["preclose_checks"][0]["mode"] == "fast"
+    assert metadata["preclose_checks"][0]["after_check"] == "called"
+    assert metadata["last_check_checks"] == []
+
+
+def test_fast_last_check_still_does_not_enable_the_real_guard_when_off(tmp_path):
+    result = _run_fast(
+        tmp_path,
+        [CALL_PROBE, '<reasoning>低分，无局部异常。</reasoning>\n<verdict>'
+         '{"verdict": "Real", "report": "整图低分。"}</verdict>'],
+        last_check=False,
+    )
+    assert _notes(result) == []
+    assert result["expert_call_count"] == 1
+    assert result["final_verdict"]["verdict"] == "Real"
+    assert result["final_verdict"].get("last_check_checks") is None
+
+
+def test_deep_last_check_off_skips_closing_gap(tmp_path):
+    result = _run(tmp_path, [CALL_TRUFOR, DEEP_UNCERTAIN_CITE_PROBE],
+                  last_check=False)
+    assert _notes(result) == []
+    assert result["expert_call_count"] == 1
+    assert result["final_verdict"]["verdict"] == "Uncertain"
+    metadata = json.loads(
+        open(result["sft_data_path"], encoding="utf-8").read())["metadata"]
+    assert metadata["preclose_checks"] == []
+    assert metadata["last_check_checks"] == []
