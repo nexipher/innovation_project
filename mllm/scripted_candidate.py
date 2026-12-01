@@ -65,8 +65,13 @@ class ScriptedCandidateMLLM(BaseMLLMClient):
 
     def _fill(self, text: str, history: List[Dict[str, str]]) -> str:
         evidence = self._evidence(history)
-        probe = evidence.get("probe_dino_expert") or {}
-        trufor = evidence.get("trufor_expert") or {}
+        # New capability-interface traces use the stable call ID in `expert`;
+        # old traces use the concrete source name.  Accept both so a scripted
+        # candidate can be replayed after the interface change.
+        probe = (evidence.get("probe_dino_expert")
+                 or evidence.get("probe") or {})
+        trufor = (evidence.get("trufor_expert")
+                  or evidence.get("trufor") or {})
         replacements = {
             "{{PROBE_ID}}": probe.get("evidence_id", ""),
             "{{TRUFOR_ID}}": trufor.get("evidence_id", ""),

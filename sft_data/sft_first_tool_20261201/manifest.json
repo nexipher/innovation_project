@@ -1,0 +1,279 @@
+{
+  "schema": "sft_first_tool_manifest/1",
+  "created_at": "2026-12-01T13:20:15",
+  "purpose": "fast-mode SFT candidate list for first-tool decision; review only, not training",
+  "protocol": {
+    "request_mode": "fast",
+    "first_look": false,
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "controller_rules": "unchanged",
+    "assistant_text": "scripted candidate, real experts through controller"
+  },
+  "isolation": {
+    "dev200_overlap": 0,
+    "validation30_overlap": 0,
+    "blind10_overlap": 0,
+    "known_43680_42724_overlap": 0,
+    "editbench": "separate evaluation dataset; not used"
+  },
+  "counts": {
+    "total": 9,
+    "local_visible": 3,
+    "whole_source": 3,
+    "benign_edge": 3
+  },
+  "samples": [
+    {
+      "sample_id": "autosplice__55310__1__q95",
+      "source_id": "55310",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "split": "train",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/55310_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/55310_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/55310_mask.png",
+      "mask_fraction": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "training_class": "local_visible",
+      "first_tool": "trufor",
+      "first_region": "[180, 300, 475, 505]",
+      "visible_clue": "信箱口夹着的报纸矩形轮廓清楚，边界与木板/瓷砖不连续",
+      "selection_reason": "首选局部：报纸是具体可见的矩形内容块，边界与信箱口/墙面不连续；先用 TruFor 检验该局部。",
+      "call_order": [
+        "trufor"
+      ],
+      "target_verdict": "Fake",
+      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112152_55310_1.json",
+      "source_candidate_pool": "sft_candidates_20261127 (train split)"
+    },
+    {
+      "sample_id": "autosplice__69868__0__q95",
+      "source_id": "69868",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "split": "train",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/69868_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/69868_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/69868_mask.png",
+      "mask_fraction": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "training_class": "local_visible",
+      "first_tool": "trufor",
+      "first_region": "[100, 360, 1000, 720]",
+      "visible_clue": "老虎身体横跨画面中部，轮廓与背景过渡偏硬，皮毛中部过于平整",
+      "selection_reason": "首选局部：老虎身体的大块轮廓和背景植被过渡偏硬；先测局部异常与可靠性。",
+      "call_order": [
+        "trufor"
+      ],
+      "target_verdict": "Fake",
+      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112152_69868_0.json",
+      "source_candidate_pool": "sft_candidates_20261127 (train split)"
+    },
+    {
+      "sample_id": "autosplice__64223__2__q95",
+      "source_id": "64223",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "split": "train",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/64223_2.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/64223_2.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/64223_mask.png",
+      "mask_fraction": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "training_class": "local_visible",
+      "first_tool": "trufor",
+      "first_region": "[45, 265, 930, 755]",
+      "visible_clue": "泥土地面上的红色容器和蓝色物件像独立内容块，边缘与枯枝/泥土过渡较硬",
+      "selection_reason": "首选局部：容器与蓝色物件形成独立内容块，周围地面纹理不连续；先测局部。",
+      "call_order": [
+        "trufor"
+      ],
+      "target_verdict": "Fake",
+      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112156_64223_2.json",
+      "source_candidate_pool": "sft_candidates_20261127 (train split)"
+    },
+    {
+      "sample_id": "genimage__ADM__921_adm_7__q95",
+      "source_id": "ADM/921_adm_7",
+      "kind": "genimage_generated",
+      "group": "ADM",
+      "split": "train",
+      "path": "dataset/GenImage_q95/ADM/921_adm_7.jpg",
+      "source_path": "dataset/GenImage_Test/ADM/921_adm_7.PNG",
+      "mask_path": null,
+      "mask_fraction": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "AI-generated",
+        "local_manipulation": "Not applicable"
+      },
+      "training_class": "whole_source",
+      "first_tool": "probe",
+      "first_region": "none",
+      "visible_clue": "泛黄旧书页的文字笔画和行距不完全自然，但没有可单独指出的局部边界",
+      "selection_reason": "疑点在整页生成质感；没有具体局部框，先测整图来源，证据足够时不补测。",
+      "call_order": [
+        "probe"
+      ],
+      "target_verdict": "Fake",
+      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112157_921_adm_7.json",
+      "source_candidate_pool": "sft_candidates_20261127 (train split)"
+    },
+    {
+      "sample_id": "genimage__Midjourney__229_midjourney_197__q95",
+      "source_id": "Midjourney/229_midjourney_197",
+      "kind": "genimage_generated",
+      "group": "Midjourney",
+      "split": "train",
+      "path": "dataset/GenImage_q95/Midjourney/229_midjourney_197.jpg",
+      "source_path": "dataset/GenImage_Test/Midjourney/229_midjourney_197.png",
+      "mask_path": null,
+      "mask_fraction": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "AI-generated",
+        "local_manipulation": "Not applicable"
+      },
+      "training_class": "whole_source",
+      "first_tool": "probe",
+      "first_region": "none",
+      "visible_clue": "纯黑背景前的白色长毛犬，毛发边缘异常整齐，但没有明确的局部拼接边界",
+      "selection_reason": "先回答整图来源；整图高分后按证据补测局部，检查狗身响应是否可靠。",
+      "call_order": [
+        "probe",
+        "trufor"
+      ],
+      "target_verdict": "Fake",
+      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112158_229_midjourney_197.json",
+      "source_candidate_pool": "sft_candidates_20261127 (train split)"
+    },
+    {
+      "sample_id": "genimage__Wukong__217_wukong_image88__q95",
+      "source_id": "Wukong/217_wukong_image88",
+      "kind": "genimage_generated",
+      "group": "Wukong",
+      "split": "train",
+      "path": "dataset/GenImage_q95/Wukong/217_wukong_image88.jpg",
+      "source_path": "dataset/GenImage_Test/Wukong/217_wukong_image88.png",
+      "mask_path": null,
+      "mask_fraction": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "AI-generated",
+        "local_manipulation": "Not applicable"
+      },
+      "training_class": "whole_source",
+      "first_tool": "probe",
+      "first_region": "none",
+      "visible_clue": "草地上的比格犬，头部边缘较整齐，但没有足以单独判定的局部证据",
+      "selection_reason": "单看原图没有具体局部异常；先测整图来源，若已足够则不为了局部字段补测。",
+      "call_order": [
+        "probe"
+      ],
+      "target_verdict": "Fake",
+      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112159_217_wukong_image88.json",
+      "source_candidate_pool": "sft_candidates_20261127 (train split)"
+    },
+    {
+      "sample_id": "autosplice__51186__authentic__q95",
+      "source_id": "51186",
+      "kind": "autosplice_authentic",
+      "group": "AutoSplice_Authentic",
+      "split": "train",
+      "path": "dataset/AutoSplice_q95/Authentic/51186.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/51186.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "ground_truth": "Real",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Not tampered"
+      },
+      "training_class": "benign_edge",
+      "first_tool": "trufor",
+      "first_region": "none",
+      "visible_clue": "海边乌鸦照片右侧有文字和日期水印，右缘存在亮边；乌鸦本体与水面自然连续",
+      "selection_reason": "水印/右缘亮边容易误认；保留一次局部检查，再用整图来源判断是否为真实照片。",
+      "call_order": [
+        "trufor",
+        "probe"
+      ],
+      "target_verdict": "Real",
+      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112153_51186.json",
+      "source_candidate_pool": "sft_candidates_20261127 (train split)"
+    },
+    {
+      "sample_id": "genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95",
+      "source_id": "Real/b3cfabea-3cae-414b-a9e7-37f421542552",
+      "kind": "genimage_real",
+      "group": "Real",
+      "split": "train",
+      "path": "dataset/Real_q95/b3cfabea-3cae-414b-a9e7-37f421542552.jpg",
+      "source_path": "dataset/Real/b3cfabea-3cae-414b-a9e7-37f421542552.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "ground_truth": "Real",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Not tampered"
+      },
+      "training_class": "benign_edge",
+      "first_tool": "trufor",
+      "first_region": "none",
+      "visible_clue": "瀑布水花和岩石边缘较亮，但没有明显拼接边；水流、苔藓和阴影连续",
+      "selection_reason": "自然水流高光容易被误认；先做局部检查，响应只在边缘时用整图来源收束为 Real。",
+      "call_order": [
+        "trufor",
+        "probe"
+      ],
+      "target_verdict": "Real",
+      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112200_b3cfabea-3cae-414b-a9e7-37f421542552.json",
+      "source_candidate_pool": "sft_candidates_20261127 (train split)"
+    },
+    {
+      "sample_id": "autosplice__65547__authentic__q95",
+      "source_id": "65547",
+      "kind": "autosplice_authentic",
+      "group": "AutoSplice_Authentic",
+      "split": "train",
+      "path": "dataset/AutoSplice_q95/Authentic/65547.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/65547.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "ground_truth": "Real",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Not tampered"
+      },
+      "training_class": "benign_edge",
+      "first_tool": "trufor",
+      "first_region": "[473, 323, 1000, 1000]",
+      "visible_clue": "人物右下肩部和衣领有明显褶皱，与红墙交界复杂；没有清楚的内容替换边界",
+      "selection_reason": "衣物褶皱/肩部边缘是合理检查动作；局部高响应缺少内容证据时保留 Uncertain，不硬判篡改。",
+      "call_order": [
+        "trufor",
+        "probe"
+      ],
+      "target_verdict": "Uncertain",
+      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112153_65547.json",
+      "source_candidate_pool": "sft_candidates_20261127 (train split)"
+    }
+  ],
+  "needs_remeasure": [],
+  "real_tool_reuse": "all nine have real PROBE/TruFor results from the prior train-side candidate runs; the fast trace runner re-executes the same experts"
+}

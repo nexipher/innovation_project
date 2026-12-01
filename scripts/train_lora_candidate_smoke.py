@@ -339,6 +339,9 @@ def main() -> int:
     parser.add_argument("--rank", type=int, default=16)
     parser.add_argument("--alpha", type=int, default=32)
     parser.add_argument("--max-length", type=int, default=10000)
+    parser.add_argument("--request-mode", choices=("fast", "deep"), default="deep",
+                        help="system prompt/schema of the training traces; "
+                             "this batch uses fast")
     parser.add_argument("--optimizer", choices=("adamw", "sgd"), default="adamw")
     parser.add_argument("--selection", default=None,
                         help="JSON with sample_ids; default is the 3 smoke samples")
@@ -348,6 +351,9 @@ def main() -> int:
                         help="write the dry-run summary JSON here")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    global SYSTEM_PROMPT
+    SYSTEM_PROMPT = build_forensic_prompt(
+        ("probe", "trufor"), request_mode=args.request_mode)
     out = Path(args.out)
     candidate_dir = Path(args.candidate_dir)
     if args.selection:

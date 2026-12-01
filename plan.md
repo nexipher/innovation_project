@@ -3962,3 +3962,80 @@ PIM 在猪的编辑区数值上明显更准（IoU 0.187→0.539），但原图�
 本轮只做首轮观察提示的一轮对照；未改控制器、结案规则、专家、阈值、缓存口径，
 未扩 200、未接入深判、未训练。结果不支持把 FIRST LOOK 作为默认快判提示；
 Columbia 跨域复测未做。
+
+### 14.16 2026-12-01 首轮调用 SFT 小试候选（fast，FIRST LOOK 关闭）
+
+**目标/边界**
+
+- 针对 §14.15 暴露的问题，准备 9 条 fast SFT 候选：3 条“具体局部疑点→先
+  TruFor”，3 条“整图来源疑点/无具体局部异常→先 PROBE”，3 条“水印/反光/
+  自然边缘→先局部检查，再按专家结果收束”。
+- 只交候选清单、代表轨迹和 dry-run；**未训练**，等用户审核后再开训。
+- 协议：当前默认 fast（`request_mode=fast`、FIRST LOOK 关闭、`probe+trufor`、
+  控制器/阈值/专家不变）；助手文本是候选写手拟写，PROBE/TruFor 与证据图由真实
+  适配器返回，首轮不出现分数、mask、真值或配对关系。
+
+**候选清单**
+
+| sample | 类别 | 真值 | 首轮可见线索 | 首调 | 调用 | 结果 | 离线 mask |
+|---|---|---|---|---|---:|---|---|
+| `autosplice__55310__1__q95` | local_visible | Fake | 信箱口报纸矩形与木板/瓷砖边界不连续 | **trufor** | trufor | Fake | 中心✓ IoU .76 |
+| `autosplice__69868__0__q95` | local_visible | Fake | 老虎身体与背景植被过渡偏硬 | **trufor** | trufor | Fake | 中心✓ IoU .71 |
+| `autosplice__64223__2__q95` | local_visible | Fake | 红色容器/蓝色物件与泥土枯枝边界硬 | **trufor** | trufor | Fake | 中心✓ IoU .51 |
+| `genimage__ADM__921_adm_7__q95` | whole_source | Fake | 旧书页文字/行距不自然，无可指局部边界 | **probe** | probe | Fake | — |
+| `genimage__Midjourney__229_midjourney_197__q95` | whole_source | Fake | 纯黑背景长毛犬，毛发边缘整齐，无明确拼接边 | **probe** | probe→trufor | Fake | — |
+| `genimage__Wukong__217_wukong_image88__q95` | whole_source | Fake | 比格犬头部边缘整齐，无独立局部证据 | **probe** | probe | Fake | — |
+| `autosplice__51186__authentic__q95` | benign_edge | Real | 右侧文字/日期水印与亮边 | **trufor** | trufor→probe | Real | — |
+| `genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95` | benign_edge | Real | 瀑布水花/岩石边缘亮，无拼接边 | **trufor** | trufor→probe | Real | — |
+| `autosplice__65547__authentic__q95` | benign_edge | Real | 肩部/衣领褶皱与红墙交界复杂 | **trufor** | trufor→probe | Uncertain | — |
+
+- 来源均为既有 train-split SFT 候选池；与 200 dev、30 图验证、盲审 10 对、
+  43680/42724 逐项检查为 0 重叠；EditBench 是独立评测集，未使用。
+- 3 个 local_visible 的首轮 bbox 离线核对均在真值 mask 中心；mask 未进入
+  首轮文本。其余生成图/真图没有可用编辑 mask，不评区域。
+- 9 条均复用真实工具口径并重新执行真实 PROBE/TruFor；无缺测样本
+  （`needs_remeasure=[]`）。
+
+**轨迹与 loss**
+
+- `candidate_scripts.json`：脚本化首轮 planning+call、必要的第二次 call、
+  fast `verdict`+`report`。`records.json` / `traces/` 保存真实工具返回与证据图。
+- 首轮 assistant span 含 planning + 首个 `<call_*>`；用户侧只有原图和后续真实
+  证据。首轮无分数、无 mask、无真值。
+- 9/9 条首轮调用标签在第一个 assistant span 内；按训练器规则，assistant spans
+  写非 `-100` labels，user/tool turns 保持 `-100`，因此**首轮调用标签参与 loss**。
+- 官方训练器 dry-run（`trainer_dry_run.json`）通过 9/9；本批
+  `training_config.json` 暂定 `request_mode=fast`、`max_length=14000`。最长
+  样本 Midjourney 229 为 13,499 tokens / 5 图；上轮 12k 口径会拒绝，开训前需
+  决定 14k 或去掉该样本第二次 TruFor。`dry_run.json` 已验证
+  `first_call_label_supervised=9/9`、首轮 call tag 9/9、`Suspected Region` 9/9。
+
+**后续在原 10 对上的比较**
+
+- 训练 adapter 通过审核后，复用 `sft_data/autosplice_visible_fast_20261201/
+  fast_run/inputs.json` 的同一 10 对（编辑+同源原图）和同一 TruFor cache，
+  只替换 adapter，其余 prompt/控制器/阈值不变；建议以 §14.14 base 为主对照，
+  §14.15 FIRST LOOK 为次对照。
+- 指标：首轮 bbox 命中真值区域（中心或 IoU≥0.10，整图框不计）、首轮直接调用
+  `trufor`、只调用一次且编辑图判 Fake、同源原图 Fake 误报、总体判对/弃权/
+  调用次数/耗时。
+- 分类：命中区域但仍先调全局工具 vs 首轮无区域；后者再分“文字提到编辑对象”
+  与“未提对象”，避免把“看到对象”混成区域命中。
+
+**产物**
+
+- `sft_data/sft_first_tool_20261201/{manifest.json,candidate_scripts.json,
+  records.json,per_sample.csv,training_list.csv,selection.json,
+  training_config.json,dry_run.json,dry_run_10k.json,trainer_dry_run.json,
+  report.md,README.md,traces/}`。
+- 工具：`scripts/{build_sft_first_tool_candidates,run_sft_first_tool_candidates,
+  dry_run_sft_first_tool,report_sft_first_tool}.py`；修改
+  `mllm/scripted_candidate.py` 以同时读取旧 source 名和新 call ID；
+  `scripts/train_lora_candidate_smoke.py` 新增 `--request-mode`（默认 deep，本批
+  用 fast）。
+
+**边界**
+
+本轮只到候选/轨迹/dry-run；未加载训练模型、未训练、未改控制器/阈值/专家，
+未扩 200、未接深判。9 条样本不足以证明泛化；训练前需确认 14k 长度和
+Midjourney 样本是否保留。

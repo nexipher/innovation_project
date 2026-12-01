@@ -1,0 +1,123 @@
+{
+  "schema": "sft_first_tool_scripts/1",
+  "system_prompt_sha256": "b28a15f57df3742232c976fa584f2a1ef585fa5bbd36e09e6e49a3526fbe69e2",
+  "system_prompt_chars": 21562,
+  "samples": [
+    {
+      "sample_id": "autosplice__55310__1__q95",
+      "call_order": [
+        "trufor"
+      ],
+      "first_tool": "trufor",
+      "outputs": [
+        "<planning>\nSuspected Region: [180, 300, 475, 505]\nVisual Observation: 旧信箱和瓷砖墙，信箱口夹着一张印有“MAGLINE”字样的报纸；报纸矩形轮廓清楚，信箱木板有磨损和阴影。\nSuspected Anomalies: 报纸的矩形边界与信箱口、墙面之间显得过于整齐，像一块独立内容；先测量该局部区域。\nTool Target & Hypothesis: trufor — 报纸区域是最明显的局部候选，先确认异常响应和可靠性。\n</planning>\n<call_trufor>[180, 300, 475, 505]</call_trufor>",
+        "<reasoning>\nTruFor 高响应覆盖报纸矩形，可靠性图同区域高可靠；原图报纸是独立矩形内容块，边界与信箱/瓷砖不连续，支持局部内容变化，单次局部测量已足够。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor {{TRUFOR_SCORE}} 高响应覆盖报纸矩形且可靠性高，支持局部内容变化，单次局部测量足以判 Fake。\"}\n</verdict>"
+      ],
+      "final_verdict": "Fake"
+    },
+    {
+      "sample_id": "autosplice__69868__0__q95",
+      "call_order": [
+        "trufor"
+      ],
+      "first_tool": "trufor",
+      "outputs": [
+        "<planning>\nSuspected Region: [100, 360, 1000, 720]\nVisual Observation: 草地上的老虎，身体横跨画面中部，皮毛条纹、头部和四肢可见；背景是虚化的黄绿色植被。\nSuspected Anomalies: 老虎身体轮廓与背景之间的过渡偏硬，皮毛细节在身体中部显得过于平整；先测量该区域。\nTool Target & Hypothesis: trufor — 老虎身体是主要局部候选，先看异常图和可靠性图是否支持内容变化。\n</planning>\n<call_trufor>[100, 360, 1000, 720]</call_trufor>",
+        "<reasoning>\nTruFor 高响应覆盖老虎身体，可靠性较高；原图老虎与背景植被过渡偏硬，支持局部内容变化，单次局部测量已足够。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor {{TRUFOR_SCORE}} 高响应覆盖老虎身体且可靠性较高，支持局部内容变化，单次局部测量足以判 Fake。\"}\n</verdict>"
+      ],
+      "final_verdict": "Fake"
+    },
+    {
+      "sample_id": "autosplice__64223__2__q95",
+      "call_order": [
+        "trufor"
+      ],
+      "first_tool": "trufor",
+      "outputs": [
+        "<planning>\nSuspected Region: [45, 265, 930, 755]\nVisual Observation: 泥土地面上的一个红色容器和蓝色物件，周围有枯枝、落叶和碎石；容器边缘和地面纹理可见。\nSuspected Anomalies: 容器和蓝色物件像一块独立内容，边缘与地面纹理的过渡较硬；先测量该区域。\nTool Target & Hypothesis: trufor — 容器/物件区域是主要局部候选，先确认异常响应和可靠性。\n</planning>\n<call_trufor>[45, 265, 930, 755]</call_trufor>",
+        "<reasoning>\nTruFor 高响应覆盖红色容器和蓝色物件，可靠性较高；原图该内容块与泥土/枯枝过渡较硬，支持局部内容变化，单次局部测量已足够。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor {{TRUFOR_SCORE}} 高响应覆盖容器与蓝色物件且可靠性较高，支持局部内容变化，单次局部测量足以判 Fake。\"}\n</verdict>"
+      ],
+      "final_verdict": "Fake"
+    },
+    {
+      "sample_id": "genimage__ADM__921_adm_7__q95",
+      "call_order": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "outputs": [
+        "<planning>\nSuspected Region: none\nVisual Observation: 泛黄旧书页的特写，页面上有密集的手写/印刷文字和装饰线条，纸张边缘磨损；文字整体可辨但局部排列不规整。\nSuspected Anomalies: 文字的笔画和行距不完全自然，先测量整图来源；局部细节稍后补测。\nTool Target & Hypothesis: probe — 先回答整图是否 AI 生成；旧书页的纹理和文字需要整图判别器。\n</planning>\n<call_probe></call_probe>",
+        "<reasoning>\nPROBE 高分支持整图 AI-generated；原图旧书页文字/磨损整体呈生成质感，没有可单独指出的局部内容变化，单次整图测量已足够。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"PROBE {{PROBE_SCORE}} 高分支持整图 AI-generated，整页文本没有可单独指出的局部内容变化，单次整图测量足以判 Fake。\"}\n</verdict>"
+      ],
+      "final_verdict": "Fake"
+    },
+    {
+      "sample_id": "genimage__Midjourney__229_midjourney_197__q95",
+      "call_order": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "outputs": [
+        "<planning>\nSuspected Region: none\nVisual Observation: 黑色背景前的白色长毛犬，毛发蓬松，站姿端正；画面像棚拍，背景纯黑，狗身与背景对比强烈。\nSuspected Anomalies: 狗的毛发边缘非常整齐，先测量整图来源；局部细节稍后补测。\nTool Target & Hypothesis: probe — 先回答整图是否 AI 生成；纯黑背景和整齐毛发需要整图判别器。\n</planning>\n<call_probe></call_probe>",
+        "<planning>\nSuspected Region: none\nVisual Observation: 同一张白色长毛犬照片；狗身占据画面中部，黑色背景纯色。\nSuspected Anomalies: PROBE {{PROBE_SCORE}} 高于阈值，支持整图 AI-generated；补测 TruFor 看狗身是否有局部响应，并重点读可靠性图。\nTool Target & Hypothesis: trufor — 整图已倾向生成；补测局部并读可靠性，避免把不可靠响应当成独立篡改。\n</planning>\n<call_trufor></call_trufor>",
+        "<reasoning>\nPROBE 高分支持整图 AI-generated；TruFor 狗身响应可靠性低，不能作为独立局部篡改，整体仍由整图生成支撑。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"PROBE 高分支持整图 AI-generated；TruFor 狗身局部响应可靠性低，不能另写局部篡改，整体判 Fake。\"}\n</verdict>"
+      ],
+      "final_verdict": "Fake"
+    },
+    {
+      "sample_id": "genimage__Wukong__217_wukong_image88__q95",
+      "call_order": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "outputs": [
+        "<planning>\nSuspected Region: none\nVisual Observation: 草地上的比格犬，白色身体、棕色耳朵和黑色眼罩斑纹，背景是绿色草地和栅栏；毛发和草地纹理可见。\nSuspected Anomalies: 狗头部的边缘较整齐，但没有足以单独判定的局部证据；先测量整图来源。\nTool Target & Hypothesis: probe — 先回答整图是否 AI 生成；局部问题稍后补测。\n</planning>\n<call_probe></call_probe>",
+        "<reasoning>\nPROBE 接近满分支持整图 AI-generated；头部高响应没有独立内容替换边界，局部不另写篡改，单次整图测量已足够。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"PROBE {{PROBE_SCORE}} 接近满分支持整图 AI-generated，局部没有独立内容变化证据，单次整图测量足以判 Fake。\"}\n</verdict>"
+      ],
+      "final_verdict": "Fake"
+    },
+    {
+      "sample_id": "autosplice__51186__authentic__q95",
+      "call_order": [
+        "trufor",
+        "probe"
+      ],
+      "first_tool": "trufor",
+      "outputs": [
+        "<planning>\nSuspected Region: none\nVisual Observation: 海边岩石上的乌鸦，背景是水面、远山和天空；画面右侧有文字“Canuck the Crow / Vancouver, B.C. Canada”，右下角有日期水印。\nSuspected Anomalies: 乌鸦本体和背景没有明显异常，但画面右侧区域有一条亮边，先做局部测量确认它是否是内容变化。\nTool Target & Hypothesis: trufor — 先检查右侧亮边和乌鸦本体是否有局部高响应；整图来源稍后补测。\n</planning>\n<call_trufor></call_trufor>",
+        "<planning>\nSuspected Region: none\nVisual Observation: 同一张乌鸦照片；乌鸦、水面和远山自然连续，右侧文字/水印和亮边仍在。\nSuspected Anomalies: 在实际投递的裁剪内，TruFor {{TRUFOR_SCORE}} 高于阈值，但异常图的高响应只出现在裁剪右缘窄带；裁剪内乌鸦主体、岩石和水面没有对应高响应。整图来源尚未测量。\nTool Target & Hypothesis: probe — 局部高响应只在边缘；补测整图来源，判断是否为真实照片，而不是把边缘响应写成内容篡改。\n</planning>\n<call_probe></call_probe>",
+        "<reasoning>\nTruFor 高分只在裁剪右缘窄带，裁剪内乌鸦/水面/岩石没有对应内容变化；PROBE 低分支持整图 Real，局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"TruFor 高分只落在裁剪右缘窄带，裁剪内乌鸦和背景没有对应内容变化；PROBE 低分支持整图 Real，判 Real。\"}\n</verdict>"
+      ],
+      "final_verdict": "Real"
+    },
+    {
+      "sample_id": "genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95",
+      "call_order": [
+        "trufor",
+        "probe"
+      ],
+      "first_tool": "trufor",
+      "outputs": [
+        "<planning>\nSuspected Region: none\nVisual Observation: 岩石间的瀑布，水流从岩壁落下，周围有绿色苔藓和灌木；水花、岩石纹理和阴影可见。\nSuspected Anomalies: 瀑布边缘的水花较亮，但没有明显拼接边；先做局部测量。\nTool Target & Hypothesis: trufor — 先检查水流和岩石附近是否有局部高响应，再补测整图来源。\n</planning>\n<call_trufor></call_trufor>",
+        "<planning>\nSuspected Region: none\nVisual Observation: 同一张瀑布照片；水流、岩石、苔藓和灌木保持连续。\nSuspected Anomalies: TruFor {{TRUFOR_SCORE}} 低于阈值，异常图的小高响应出现在画面底部和右缘，未落在岩石或植被的内容边界上；可靠性图整体较高。整图来源尚未测量。\nTool Target & Hypothesis: probe — 局部低于阈值且响应在边缘；补测整图来源，完成 Real 的判断。\n</planning>\n<call_probe></call_probe>",
+        "<reasoning>\nTruFor 低于阈值，小响应只在边缘，未落在岩石/植被内容边界；PROBE 低分支持整图 Real，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"TruFor 低于阈值且边缘小响应未落在内容边界上；PROBE 低分支持整图 Real，局部未见内容变化，判 Real。\"}\n</verdict>"
+      ],
+      "final_verdict": "Real"
+    },
+    {
+      "sample_id": "autosplice__65547__authentic__q95",
+      "call_order": [
+        "trufor",
+        "probe"
+      ],
+      "first_tool": "trufor",
+      "outputs": [
+        "<planning>\nSuspected Region: [473, 323, 1000, 1000]\nVisual Observation: 室内人像，一名留脏辫的男子侧脸面向左侧，穿黄色连帽衫；背景是红色墙面，人物肩部和衣领有明显褶皱。\nSuspected Anomalies: 人物右下肩部和衣领的褶皱较复杂，先做局部测量；画面没有明显的文字或拼接边。\nTool Target & Hypothesis: trufor — 先检查肩部/衣领区域的异常响应和可靠性，再决定整图来源。\n</planning>\n<call_trufor>[473, 323, 1000, 1000]</call_trufor>",
+        "<planning>\nSuspected Region: [470, 320, 1000, 1000]\nVisual Observation: 同一张人像；黄色连帽衫的肩部、衣领和背景红墙保持连续。\nSuspected Anomalies: TruFor {{TRUFOR_SCORE}} 高于阈值，异常图的高响应集中在右下肩部和衣领，可靠性图中等偏高；但原图该处是衣物褶皱和墙面交界，没有清楚的内容替换边界。整图来源尚未测量。\nTool Target & Hypothesis: probe — 局部响应存在但内容解释不唯一；补测整图来源，避免把衣物褶皱直接写成篡改。\n</planning>\n<call_probe></call_probe>",
+        "<reasoning>\nTruFor 肩部/衣领高响应只能算候选，原图该处是衣物褶皱和红墙交界，缺少内容替换证据；PROBE 低分支持整图 Real，局部保留 Uncertain，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"report\": \"PROBE 低分支持整图 Real，但 TruFor 肩部/衣领高响应缺少内容层面的替换证据，局部保留 Uncertain，整体 Uncertain。\"}\n</verdict>"
+      ],
+      "final_verdict": "Uncertain"
+    }
+  ]
+}
