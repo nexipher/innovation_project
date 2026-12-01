@@ -1,0 +1,21 @@
+sample_id,class,review_id,base_verdict,lora_verdict,base_calls,lora_calls,base_first_tool,lora_first_tool,base_bbox_hit,lora_bbox_hit,base_local,lora_local,base_one_call_fake,lora_one_call_fake,base_probe,lora_probe,base_trufor,lora_trufor,lora_category,base_report,lora_report
+39579_0__edited,edited,A03,Real,Real,1,1,probe,probe,False,False,False,False,False,False,0.020093,0.020093,,,no_region_no_object,整图来源模型得分极低支持真实拍摄，但局部编辑未测量，存在不确定性,整图来源模型得分极低（0.02），视觉无异常，支持真实拍摄；局部编辑未测量，为当前局限。
+41234_0__edited,edited,A20,Real,Real,1,1,probe,probe,False,False,False,False,False,False,0.011022,0.011022,,,no_region_no_object,整图来源工具判定为真实（分数0.011），视觉无异常，但未检测局部编辑，证据不完整。,整图AI生成检测得分极低（0.011），支持真实拍摄；无局部编辑证据，结论可靠。
+45269_0__edited,edited,A15,Fake,Fake,1,1,probe,probe,False,False,False,False,True,True,0.853097,0.853097,,,no_region_text_object,整图来源检测得分高（0.85），支持AI生成；局部编辑未测量，但整体结论已足够确定。,整图来源工具显示高概率AI生成，但未测量局部编辑情况
+51264_0__edited,edited,A14,Fake,Fake,1,1,probe,probe,False,False,False,False,True,True,0.683668,0.683668,,,no_region_text_object,整图来源工具显示高概率AI生成，但局部编辑未测量，存在不确定性,整图来源工具显示高概率AI生成，但局部编辑未测量
+53969_2__edited,edited,A19,Real,Real,1,1,probe,probe,False,False,False,False,False,False,0.001372,0.001372,,,no_region_text_object,整图来源工具判定为真实拍摄，且无局部编辑迹象，证据支持整体真实。,整图来源模型得分极低支持真实拍摄，局部编辑未测量但不影响整体结论
+54297_0__edited,edited,A11,Fake,Fake,1,1,probe,probe,False,False,False,False,True,True,0.95404,0.95404,,,no_region_text_object,整图来源检测得分高（0.954），支持AI生成，但局部编辑未测量，存在不确定性,整图AI生成性检测得分高（0.954），支持整体为AI生成；局部编辑未测，但AI生成已足以判定整体为Fake。
+62070_0__edited,edited,A02,Real,Uncertain,1,1,probe,probe,False,False,False,False,False,False,0.472899,0.472899,,,no_region_text_object,整图来源模型得分0.4729（低于阈值0.5）支持真实拍摄，但局部编辑未测量，存在不确定性,整图来源工具倾向真实，但局部编辑未测量，无法排除局部篡改可能
+68471_1__edited,edited,A12,Real,Real,1,1,probe,probe,False,False,False,False,False,False,0.418401,0.418401,,,no_region_text_object,整图来源模型得分0.4184（低于阈值0.5）支持真实拍摄，且无局部编辑迹象，但未测量局部编辑能力,整图来源模型得分0.4184（低于阈值0.5）支持真实拍摄，但局部编辑未测量，存在不确定性
+69776_0__edited,edited,A18,Fake,Fake,1,1,probe,probe,False,False,False,False,True,True,0.543052,0.543052,,,no_region_text_object,整图来源工具显示AI生成倾向，但局部编辑未测量，证据支持整体为AI生成但局部状态未知,整图AI生成倾向高（probe得分0.543>0.5），但局部编辑未检测，证据支持整体为AI生成
+70091_0__edited,edited,A06,Real,Fake,1,2,probe,probe,False,False,False,False,False,False,0.019059,0.019059,,0.992275,no_region_text_object,整图来源检测得分极低（0.019），视觉无异常，支持真实拍摄,整图来源检测支持真实，但局部编辑检测在车辆区域发现高响应且高可靠性，支持局部篡改
+39579_0__original,original,A03,Real,Real,1,1,probe,probe,,,False,False,False,False,0.00634,0.00634,,,original,整图来源工具判定为真实（aigi_discriminator_score=0.00634），且视觉上无局部编辑迹象，结论可靠。,整图来源工具判定为真实（aigi_discriminator_score=0.00634），且无局部编辑迹象，证据充分支持真实。
+41234_0__original,original,A20,Real,Real,1,1,probe,probe,,,False,False,False,False,0.002246,0.002246,,,original,整图来源工具判定为真实（得分0.002），视觉无局部异常，但局部编辑未测量,整图来源工具得分极低（0.0022），支持真实拍摄；无局部可疑区域，无需进一步检查。
+45269_0__original,original,A15,Real,Real,1,1,probe,probe,,,False,False,False,False,0.295707,0.295707,,,original,整图来源模型得分低（0.296）支持真实拍摄，但局部编辑未测量，故局部维度为 Uncertain,整图AI生成判别器得分低（0.296），支持真实拍摄；未检测到局部编辑证据。
+51264_0__original,original,A14,Real,Real,1,1,probe,probe,,,False,False,False,False,0.006634,0.006634,,,original,整图来源模型得分极低支持真实拍摄，但局部编辑未检测，存在不确定性,整图来源模型得分极低（0.0066），支持真实拍摄；无局部可疑区域，未调用局部编辑工具。
+53969_2__original,original,A19,Real,Real,1,1,probe,probe,,,False,False,False,False,0.002712,0.002712,,,original,整图来源模型判定为真实（得分0.0027），但局部编辑未测量，存在不确定性,整图来源工具判定为真实拍摄，且图像无局部编辑迹象，支持整体为真实。
+54297_0__original,original,A11,Real,Real,1,1,probe,probe,,,False,False,False,False,0.027199,0.027199,,,original,整图AI生成判别器得分极低（0.027），支持真实拍摄；局部编辑未测量，存在不确定性。,整图AI生成判别器得分极低（0.027），支持真实拍摄；未发现局部编辑迹象，无补充测量需求。
+62070_0__original,original,A02,Real,Real,1,1,probe,probe,,,False,False,False,False,0.130221,0.130221,,,original,整图来源工具得分低支持真实拍摄，局部编辑未测量但无视觉异常,整图来源工具得分低支持真实拍摄，但局部编辑未测量
+68471_1__original,original,A12,Real,Real,1,1,probe,probe,,,False,False,False,False,0.00151,0.00151,,,original,整图来源模型得分极低（0.0015），视觉无局部异常，支持真实拍摄；局部编辑未测量，但无证据支持伪造。,整图AI生成判别器得分极低（0.0015），支持真实拍摄；局部编辑未测量，但无视觉异常，整体判定为真实。
+69776_0__original,original,A18,Real,Real,1,1,probe,probe,,,False,False,False,False,0.143124,0.143124,,,original,整图来源模型得分低支持真实，局部未检测但无可见异常,整图来源模型得分低（0.14），视觉无局部异常，支持真实拍摄；局部编辑未测量，但无证据支持篡改。
+70091_0__original,original,A06,Real,Real,1,1,probe,probe,,,False,False,False,False,0.003321,0.003321,,,original,整图来源模型得分极低（0.0033），视觉无异常，支持真实拍摄；局部编辑未测量，但无证据指向篡改。,整图来源模型得分极低支持真实拍摄，无局部编辑证据

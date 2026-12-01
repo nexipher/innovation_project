@@ -224,6 +224,8 @@ def _summary(rows):
             "false_positive_fake": sum(r["verdict"] == "Fake" for r in original),
             "uncertain": sum(r["verdict"] == "Uncertain" for r in original),
             "real_correct": sum(r["verdict"] == "Real" for r in original),
+            "direct_local": sum(r["direct_local_call"] for r in original),
+            "first_tools": dict(Counter(r["first_tool"] for r in original)),
             "verdicts": counts(original),
             "calls_mean": round(sum(int(r["expert_calls"] or 0) for r in original) / max(1, len(original)), 3),
             "rows": original,
@@ -270,6 +272,7 @@ def _md(summary, rows):
         "",
         f"- Fake 误报：**{o['false_positive_fake']}/{o['n']}**；"
         f"Uncertain {o['uncertain']}；Real 正确 {o['real_correct']}/{o['n']}；"
+        f"首轮直接局部 {o['direct_local']}/{o['n']}；首轮工具 {o['first_tools']}；"
         f"判决分布 {o['verdicts']}；调用均值 {o['calls_mean']}",
         "",
         "## 已知参照（单列）",

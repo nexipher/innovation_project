@@ -52,16 +52,16 @@
       "final_verdict": "Fake"
     },
     {
-      "sample_id": "genimage__Midjourney__229_midjourney_197__q95",
+      "sample_id": "genimage__BigGAN__545_biggan_00074__q95",
       "call_order": [
         "probe",
         "trufor"
       ],
       "first_tool": "probe",
       "outputs": [
-        "<planning>\nSuspected Region: none\nVisual Observation: 黑色背景前的白色长毛犬，毛发蓬松，站姿端正；画面像棚拍，背景纯黑，狗身与背景对比强烈。\nSuspected Anomalies: 狗的毛发边缘非常整齐，先测量整图来源；局部细节稍后补测。\nTool Target & Hypothesis: probe — 先回答整图是否 AI 生成；纯黑背景和整齐毛发需要整图判别器。\n</planning>\n<call_probe></call_probe>",
-        "<planning>\nSuspected Region: none\nVisual Observation: 同一张白色长毛犬照片；狗身占据画面中部，黑色背景纯色。\nSuspected Anomalies: PROBE {{PROBE_SCORE}} 高于阈值，支持整图 AI-generated；补测 TruFor 看狗身是否有局部响应，并重点读可靠性图。\nTool Target & Hypothesis: trufor — 整图已倾向生成；补测局部并读可靠性，避免把不可靠响应当成独立篡改。\n</planning>\n<call_trufor></call_trufor>",
-        "<reasoning>\nPROBE 高分支持整图 AI-generated；TruFor 狗身响应可靠性低，不能作为独立局部篡改，整体仍由整图生成支撑。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"PROBE 高分支持整图 AI-generated；TruFor 狗身局部响应可靠性低，不能另写局部篡改，整体判 Fake。\"}\n</verdict>"
+        "<planning>\nSuspected Region: none\nVisual Observation: 橙色背景前的金属/木质圆形器物，表面有放射状纹样和中心凸起；光线均匀，阴影柔和，背景纯色。\nSuspected Anomalies: 器物的对称纹样和中心结构略显规则，先测量整图来源；局部细节稍后补测。\nTool Target & Hypothesis: probe — 先回答整图是否 AI 生成；纯色背景和规则纹样需要整图判别器。\n</planning>\n<call_probe></call_probe>",
+        "<planning>\nSuspected Region: none\nVisual Observation: 同一张圆形器物照片；器物居中，橙色背景纯色，阴影柔和。\nSuspected Anomalies: PROBE {{PROBE_SCORE}} 高于阈值，支持整图 AI-generated；补测 TruFor 检查器物表面是否有局部响应，并读可靠性图。\nTool Target & Hypothesis: trufor — 整图已倾向生成；补测局部并读可靠性，避免把规则纹样误当成独立篡改。\n</planning>\n<call_trufor></call_trufor>",
+        "<reasoning>\nPROBE 高分支持整图 AI-generated；TruFor 器物表面低于阈值且没有可信的局部高响应，不能另写局部篡改，整体由整图生成支撑。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"PROBE 高分支持整图 AI-generated；TruFor 器物表面低于阈值且无可信局部响应，整体判 Fake。\"}\n</verdict>"
       ],
       "final_verdict": "Fake"
     },

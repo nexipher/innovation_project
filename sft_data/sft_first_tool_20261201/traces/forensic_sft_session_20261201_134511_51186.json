@@ -1,18 +1,18 @@
 {
-  "id": "session_20261201_132025_55310_1",
-  "image_path": "/root/autodl-tmp/innovation_project/dataset/AutoSplice_q95/Forged_JPEG100/55310_1.jpg",
-  "ground_truth": "Fake",
+  "id": "session_20261201_134511_51186",
+  "image_path": "/root/autodl-tmp/innovation_project/dataset/AutoSplice_q95/Authentic/51186.jpg",
+  "ground_truth": "Real",
   "source_model": "Unknown",
   "final_verdict": {
-    "verdict": "Fake",
+    "verdict": "Real",
     "verdict_status": "model_concluded",
     "request_mode": "fast",
-    "report": "TruFor 0.999163 高响应覆盖报纸矩形且可靠性高，支持局部内容变化，单次局部测量足以判 Fake。",
+    "report": "TruFor 高分只落在裁剪右缘窄带，裁剪内乌鸦和背景没有对应内容变化；PROBE 低分支持整图 Real，判 Real。",
     "policy_reason": "model_concluded",
     "policy_reasons": [
       "model_concluded"
     ],
-    "model_candidate": "Fake",
+    "model_candidate": "Real",
     "evidence_check": {
       "status": "pass",
       "findings": [],
@@ -34,79 +34,89 @@
     },
     {
       "from": "gpt",
-      "value": "<planning>\nSuspected Region: [180, 300, 475, 505]\nVisual Observation: 旧信箱和瓷砖墙，信箱口夹着一张印有“MAGLINE”字样的报纸；报纸矩形轮廓清楚，信箱木板有磨损和阴影。\nSuspected Anomalies: 报纸的矩形边界与信箱口、墙面之间显得过于整齐，像一块独立内容；先测量该局部区域。\nTool Target & Hypothesis: trufor — 报纸区域是最明显的局部候选，先确认异常响应和可靠性。\n</planning>\n<call_trufor>[180, 300, 475, 505]</call_trufor>"
+      "value": "<planning>\nSuspected Region: none\nVisual Observation: 海边岩石上的乌鸦，背景是水面、远山和天空；画面右侧有文字“Canuck the Crow / Vancouver, B.C. Canada”，右下角有日期水印。\nSuspected Anomalies: 乌鸦本体和背景没有明显异常，但画面右侧区域有一条亮边，先做局部测量确认它是否是内容变化。\nTool Target & Hypothesis: trufor — 先检查右侧亮边和乌鸦本体是否有局部高响应；整图来源稍后补测。\n</planning>\n<call_trufor></call_trufor>"
     },
     {
       "from": "user",
-      "value": "{\"evidence_id\": \"E-dc4b64b25d\", \"expert\": \"trufor\", \"capability\": \"local_manipulation\", \"measurement\": \"manipulation_anomaly_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"manipulation_anomaly_score\", \"value\": 0.999163, \"range\": [0.0, 1.0], \"direction\": \"higher_is_local_manipulation\", \"direction_for_this_value\": \"above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"the local tool's fixed diagnostic threshold, not fitted as a probability\", \"raw_band\": {\"label\": \"高\", \"english\": \"high\", \"range\": [0.8, 1.0], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。\"}}, \"reading\": \"局部篡改检测分数 0.9992（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。 This local capability returns a LOCAL manipulation score plus, when the tool supports it, anomaly/confidence maps aligned to the original image. A high score or bright map is a local candidate, not proof; the confidence map says where the map is reliable. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.\", \"map_coordinates\": {\"space\": \"original_image\", \"bbox_format\": \"[ymin, xmin, ymax, xmax]\", \"bbox_units\": \"normalized_0_1000\", \"note\": \"Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions.\"}, \"artifact_layout\": {\"original_crop\": {\"title\": \"Original image — same region\", \"low_colour\": null, \"high_colour\": null, \"low_label\": \"SAME CROP\", \"high_label\": \"ORIGINAL\", \"content_area\": \"requested inspection crop\", \"inspection_region_source\": \"model_bbox\", \"region_normalized_1000\": [180, 300, 475, 505], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is the inspection crop requested by your own call; the three panels share it.\"}, \"anomaly_map\": {\"title\": \"TruFor anomaly map — same region\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW response (blue)\", \"high_label\": \"HIGH response (red)\", \"content_area\": \"requested inspection crop\", \"inspection_region_source\": \"model_bbox\", \"region_normalized_1000\": [180, 300, 475, 505], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is the inspection crop requested by your own call; the three panels share it.\"}, \"confidence_map\": {\"title\": \"TruFor confidence map — same region\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW reliability (blue)\", \"high_label\": \"HIGH reliability (red)\", \"content_area\": \"requested inspection crop\", \"inspection_region_source\": \"model_bbox\", \"region_normalized_1000\": [180, 300, 475, 505], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is the inspection crop requested by your own call; the three panels share it.\"}}, \"visual_artifacts\": [\"traces/evidence/session_20261201_132025_55310_1/model_anomaly_map_E-dc4b64b25d.png\", \"traces/evidence/session_20261201_132025_55310_1/model_confidence_map_E-dc4b64b25d.png\"], \"artifact_meaning\": \"Attached order: original crop, anomaly-map crop, confidence-map crop. All three panels show the SAME original-image region at the same content size; titles and legends are outside the content. If the layout says the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a new measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. In the confidence map, blue = low reliability and red = high reliability. For the SAME region, first say what is visible in the original, then what the anomaly response is there, then what the reliability is there, then how that combination supports or limits the local conclusion. Do not transfer a red background from the reliability map onto the object; check the object's own location. A bright anomaly is a candidate, not proof; low reliability means do not rely on it. Do not assert a specific edit process (for example 'text was added later') from an anomaly map. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The score is not a whole-image generation probability.\"}",
+      "value": "{\"evidence_id\": \"E-2148c64ce3\", \"expert\": \"trufor\", \"capability\": \"local_manipulation\", \"measurement\": \"manipulation_anomaly_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"manipulation_anomaly_score\", \"value\": 0.972332, \"range\": [0.0, 1.0], \"direction\": \"higher_is_local_manipulation\", \"direction_for_this_value\": \"above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"the local tool's fixed diagnostic threshold, not fitted as a probability\", \"raw_band\": {\"label\": \"高\", \"english\": \"high\", \"range\": [0.8, 1.0], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。\"}}, \"reading\": \"局部篡改检测分数 0.9723（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。 This local capability returns a LOCAL manipulation score plus, when the tool supports it, anomaly/confidence maps aligned to the original image. A high score or bright map is a local candidate, not proof; the confidence map says where the map is reliable. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.\", \"map_coordinates\": {\"space\": \"original_image\", \"bbox_format\": \"[ymin, xmin, ymax, xmax]\", \"bbox_units\": \"normalized_0_1000\", \"note\": \"Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions.\"}, \"artifact_layout\": {\"original_crop\": {\"title\": \"Original image — high-response crop\", \"low_colour\": null, \"high_colour\": null, \"low_label\": \"SAME CROP\", \"high_label\": \"ORIGINAL\", \"content_area\": \"high-response inspection crop\", \"inspection_region_source\": \"anomaly_region\", \"region_normalized_1000\": [0, 912, 1000, 1000], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe.\"}, \"anomaly_map\": {\"title\": \"TruFor anomaly map — high-response crop\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW response (blue)\", \"high_label\": \"HIGH response (red)\", \"content_area\": \"high-response inspection crop\", \"inspection_region_source\": \"anomaly_region\", \"region_normalized_1000\": [0, 912, 1000, 1000], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe.\"}, \"confidence_map\": {\"title\": \"TruFor confidence map — high-response crop\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW reliability (blue)\", \"high_label\": \"HIGH reliability (red)\", \"content_area\": \"high-response inspection crop\", \"inspection_region_source\": \"anomaly_region\", \"region_normalized_1000\": [0, 912, 1000, 1000], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe.\"}}, \"visual_artifacts\": [\"traces/evidence/session_20261201_134511_51186/model_anomaly_map_E-2148c64ce3.png\", \"traces/evidence/session_20261201_134511_51186/model_confidence_map_E-2148c64ce3.png\"], \"artifact_meaning\": \"Attached order: original crop, anomaly-map crop, confidence-map crop. All three panels show the SAME original-image region at the same content size; titles and legends are outside the content. If the layout says the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a new measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. In the confidence map, blue = low reliability and red = high reliability. For the SAME region, first say what is visible in the original, then what the anomaly response is there, then what the reliability is there, then how that combination supports or limits the local conclusion. Do not transfer a red background from the reliability map onto the object; check the object's own location. A bright anomaly is a candidate, not proof; low reliability means do not rely on it. Do not assert a specific edit process (for example 'text was added later') from an anomaly map. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The score is not a whole-image generation probability.\"}",
       "image_paths": [
-        "traces/evidence/session_20261201_132025_55310_1/model_original_crop_E-dc4b64b25d.png",
-        "traces/evidence/session_20261201_132025_55310_1/model_anomaly_map_E-dc4b64b25d.png",
-        "traces/evidence/session_20261201_132025_55310_1/model_confidence_map_E-dc4b64b25d.png"
+        "traces/evidence/session_20261201_134511_51186/model_original_crop_E-2148c64ce3.png",
+        "traces/evidence/session_20261201_134511_51186/model_anomaly_map_E-2148c64ce3.png",
+        "traces/evidence/session_20261201_134511_51186/model_confidence_map_E-2148c64ce3.png"
       ]
     },
     {
       "from": "user",
-      "value": "[System: 本会话状态 —— 已执行的专家/工具：\n  - trufor（E-dc4b64b25d）：manipulation_anomaly_score=0.999163（该值的方向：above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment）\n问题状态：\n- 整图来源（whole_image_origin）\n  - probe：尚未测量\n- 局部编辑与定位（local_manipulation）\n  - trufor：已测量（E-dc4b64b25d）\n尚可调用（尚未尝试）：probe。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；整图 AI-generated 不会使局部变成 Not applicable。至少一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]"
+      "value": "[System: 本会话状态 —— 已执行的专家/工具：\n  - trufor（E-2148c64ce3）：manipulation_anomaly_score=0.972332（该值的方向：above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment）\n问题状态：\n- 整图来源（whole_image_origin）\n  - probe：尚未测量\n- 局部编辑与定位（local_manipulation）\n  - trufor：已测量（E-2148c64ce3）\n尚可调用（尚未尝试）：probe。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；整图 AI-generated 不会使局部变成 Not applicable。至少一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]"
     },
     {
       "from": "gpt",
-      "value": "<reasoning>\nTruFor 高响应覆盖报纸矩形，可靠性图同区域高可靠；原图报纸是独立矩形内容块，边界与信箱/瓷砖不连续，支持局部内容变化，单次局部测量已足够。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 0.999163 高响应覆盖报纸矩形且可靠性高，支持局部内容变化，单次局部测量足以判 Fake。\"}\n</verdict>"
+      "value": "<planning>\nSuspected Region: none\nVisual Observation: 同一张乌鸦照片；乌鸦、水面和远山自然连续，右侧文字/水印和亮边仍在。\nSuspected Anomalies: 在实际投递的裁剪内，TruFor 0.972332 高于阈值，但异常图的高响应只出现在裁剪右缘窄带；裁剪内乌鸦主体、岩石和水面没有对应高响应。整图来源尚未测量。\nTool Target & Hypothesis: probe — 局部高响应只在边缘；补测整图来源，判断是否为真实照片，而不是把边缘响应写成内容篡改。\n</planning>\n<call_probe></call_probe>"
+    },
+    {
+      "from": "user",
+      "value": "{\"evidence_id\": \"E-fdb3c3be3c\", \"expert\": \"probe\", \"capability\": \"whole_image_origin\", \"measurement\": \"aigi_discriminator_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"aigi_discriminator_score\", \"value\": 0.000812, \"range\": [0.0, 1.0], \"direction\": \"higher_is_fake\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"外部默认\", \"raw_band\": {\"label\": \"低\", \"english\": \"low\", \"range\": [0.0, 0.2], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。\"}, \"direction_for_this_value\": \"Real\", \"measured_performance\": {\"validation\": \"C group independent validation\", \"auroc\": 0.986, \"note\": \"已在本项目验证数据上测得；是历史性能，不保证当前图像或目标数据上的表现。\"}}, \"reading\": \"AI 生成类预测概率 0.0008（外部判别器的原始输出，未经本地校准）。输入预处理：341×336 → pad to ≥336 → 2 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。 A low score points to Real; this expert holds across formats. PROBE returns the model's predicted probability for the AI-generated/fake class (official classification threshold 0.5; higher means the model leans generated). It is an image-level classifier output, NOT a probability calibrated on this project's target data. Use it to support the whole-image generation judgment, not the local-editing judgment; it locates nothing, so regions and coverage must come from localization evidence. Its measured performance on this project's validation is recorded in `measured_performance`; treat it as context, not a guarantee for this image, and allow for expert error and limits on when it applies. It is the detector's own uncalibrated output, never a calibrated probability of Real or Fake, and one measurement is not a cross-expert comparison.\"}",
+      "image_paths": [
+        "traces/evidence/session_20261201_134511_51186/region_E-fdb3c3be3c.png"
+      ]
+    },
+    {
+      "from": "user",
+      "value": "[System: 本会话状态 —— 已执行的专家/工具：\n  - trufor（E-2148c64ce3）：manipulation_anomaly_score=0.972332（该值的方向：above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment）\n  - probe（E-fdb3c3be3c）：aigi_discriminator_score=0.000812（该值的方向：Real）\n问题状态：\n- 整图来源（whole_image_origin）\n  - probe：已测量（E-fdb3c3be3c）\n- 局部编辑与定位（local_manipulation）\n  - trufor：已测量（E-2148c64ce3）\n尚可调用（尚未尝试）：（无）。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；整图 AI-generated 不会使局部变成 Not applicable。至少一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]"
+    },
+    {
+      "from": "gpt",
+      "value": "<reasoning>\nTruFor 高分只在裁剪右缘窄带，裁剪内乌鸦/水面/岩石没有对应内容变化；PROBE 低分支持整图 Real，局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"TruFor 高分只落在裁剪右缘窄带，裁剪内乌鸦和背景没有对应内容变化；PROBE 低分支持整图 Real，判 Real。\"}\n</verdict>"
     }
   ],
   "evidence_chain": [
     {
-      "evidence_id": "E-dc4b64b25d",
+      "evidence_id": "E-2148c64ce3",
       "evidence_name": "manipulation_anomaly_score",
-      "region": "patch_coordinates_[46, 115, 122, 194]",
+      "region": "patch_coordinates_[0, 0, 256, 341]",
       "region_pixels": [
-        46,
-        115,
-        122,
-        194
+        0,
+        0,
+        256,
+        341
       ],
       "image_shape": [
         256,
-        384
+        341
       ],
-      "region_normalized_1000": [
-        180,
-        300,
-        475,
-        505
-      ],
+      "region_normalized_1000": null,
       "coordinate_space": "pixels",
       "region_semantics": "diagnostic_evidence_region",
       "measurement_scope": "global",
-      "phenomenon": "局部篡改检测分数 0.9992（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。",
+      "phenomenon": "局部篡改检测分数 0.9723（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。",
       "reasoning": "该分数是外部判别器对整幅图像的预测输出（TruFor 检测头（RGB + Noiseprint++ 融合）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
-      "strength": 0.9992,
-      "raw_metric": 0.999163,
+      "strength": 0.9723,
+      "raw_metric": 0.972332,
       "source": "trufor_expert",
       "support": "Uncertain",
       "interpretation_text": "该分数尚未在本地拟合组上建立概率映射，因此不作为方向性证据：它只作为原始测量被记录，方向待校准后确定。",
       "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
       "condition_metadata": {
-        "region_area_ratio": 0.061076
+        "region_area_ratio": 1.0
       },
       "threshold": 0.5,
       "map_stats": {
-        "anomaly_peak": 0.9984608888626099,
+        "anomaly_peak": 0.9981790781021118,
         "anomaly_peak_normalized_1000": [
-          275,
-          329
+          208,
+          982
         ],
-        "high_response_fraction": 0.048604329427083336,
-        "confidence_mean": 0.9627037859827396,
-        "low_confidence_fraction": 0.002227783203125
+        "high_response_fraction": 0.04286565249266862,
+        "confidence_mean": 0.9353212417435185,
+        "low_confidence_fraction": 0.0
       },
       "map_size": [
         256,
-        384
+        341
       ],
       "confidence_map_size": [
         256,
-        384
+        341
       ],
       "call_id": "trufor",
       "capability": "local_manipulation",
@@ -117,217 +127,255 @@
           "support_strength_mismatch"
         ]
       },
-      "diagnostic_region_image": "traces/evidence/session_20261201_132025_55310_1/model_original_crop_E-dc4b64b25d.png",
+      "diagnostic_region_image": "traces/evidence/session_20261201_134511_51186/model_original_crop_E-2148c64ce3.png",
       "artifact_layout": {
         "anomaly_map": {
           "title": "TruFor anomaly map (local manipulation response)",
           "content_box": [
             0,
             38,
-            384,
+            341,
             294
           ],
           "canvas_size": [
-            589,
+            546,
             356
           ],
           "low_colour": "blue",
           "high_colour": "red",
           "low_label": "LOW response (blue)",
           "high_label": "HIGH response (red)",
-          "path": "traces/evidence/session_20261201_132025_55310_1/anomaly_map_E-dc4b64b25d.png"
+          "path": "traces/evidence/session_20261201_134511_51186/anomaly_map_E-2148c64ce3.png"
         },
         "confidence_map": {
           "title": "TruFor confidence map (reliability)",
           "content_box": [
             0,
             38,
-            384,
+            341,
             294
           ],
           "canvas_size": [
-            589,
+            546,
             356
           ],
           "low_colour": "blue",
           "high_colour": "red",
           "low_label": "LOW reliability (blue)",
           "high_label": "HIGH reliability (red)",
-          "path": "traces/evidence/session_20261201_132025_55310_1/confidence_map_E-dc4b64b25d.png"
+          "path": "traces/evidence/session_20261201_134511_51186/confidence_map_E-2148c64ce3.png"
         }
       },
       "model_image_layout": {
         "original_crop": {
-          "title": "Original image — same region",
+          "title": "Original image — high-response crop",
           "content_box": [
             0,
             38,
-            79,
-            114
+            30,
+            294
           ],
           "canvas_size": [
-            284,
-            176
+            235,
+            356
           ],
           "low_colour": null,
           "high_colour": null,
           "low_label": "SAME CROP",
           "high_label": "ORIGINAL",
-          "content_area": "requested inspection crop",
-          "region_source": "model_bbox",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
           "region_pixels": [
-            46,
-            115,
-            122,
-            194
+            0,
+            311,
+            256,
+            341
           ],
           "region_normalized_1000": [
-            180,
-            300,
-            475,
-            505
+            0,
+            912,
+            1000,
+            1000
           ],
           "source_size": [
             256,
-            384
+            341
           ],
           "map_size": [
             256,
-            384
+            341
           ],
           "crop_size": [
-            76,
-            79
+            256,
+            30
           ],
           "scale_map_to_source": [
             1.0,
             1.0
           ],
-          "path": "traces/evidence/session_20261201_132025_55310_1/model_original_crop_E-dc4b64b25d.png"
+          "path": "traces/evidence/session_20261201_134511_51186/model_original_crop_E-2148c64ce3.png"
         },
         "anomaly_map": {
-          "title": "TruFor anomaly map — same region",
+          "title": "TruFor anomaly map — high-response crop",
           "content_box": [
             0,
             38,
-            79,
-            114
+            30,
+            294
           ],
           "canvas_size": [
-            284,
-            176
+            235,
+            356
           ],
           "low_colour": "blue",
           "high_colour": "red",
           "low_label": "LOW response (blue)",
           "high_label": "HIGH response (red)",
-          "content_area": "requested inspection crop",
-          "region_source": "model_bbox",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
           "region_pixels": [
-            46,
-            115,
-            122,
-            194
+            0,
+            311,
+            256,
+            341
           ],
           "region_normalized_1000": [
-            180,
-            300,
-            475,
-            505
+            0,
+            912,
+            1000,
+            1000
           ],
           "source_size": [
             256,
-            384
+            341
           ],
           "map_size": [
             256,
-            384
+            341
           ],
           "crop_size": [
-            76,
-            79
+            256,
+            30
           ],
           "scale_map_to_source": [
             1.0,
             1.0
           ],
-          "path": "traces/evidence/session_20261201_132025_55310_1/model_anomaly_map_E-dc4b64b25d.png"
+          "path": "traces/evidence/session_20261201_134511_51186/model_anomaly_map_E-2148c64ce3.png"
         },
         "confidence_map": {
-          "title": "TruFor confidence map — same region",
+          "title": "TruFor confidence map — high-response crop",
           "content_box": [
             0,
             38,
-            79,
-            114
+            30,
+            294
           ],
           "canvas_size": [
-            284,
-            176
+            235,
+            356
           ],
           "low_colour": "blue",
           "high_colour": "red",
           "low_label": "LOW reliability (blue)",
           "high_label": "HIGH reliability (red)",
-          "content_area": "requested inspection crop",
-          "region_source": "model_bbox",
+          "content_area": "high-response inspection crop",
+          "region_source": "anomaly_region",
           "region_pixels": [
-            46,
-            115,
-            122,
-            194
+            0,
+            311,
+            256,
+            341
           ],
           "region_normalized_1000": [
-            180,
-            300,
-            475,
-            505
+            0,
+            912,
+            1000,
+            1000
           ],
           "source_size": [
             256,
-            384
+            341
           ],
           "map_size": [
             256,
-            384
+            341
           ],
           "crop_size": [
-            76,
-            79
+            256,
+            30
           ],
           "scale_map_to_source": [
             1.0,
             1.0
           ],
-          "path": "traces/evidence/session_20261201_132025_55310_1/model_confidence_map_E-dc4b64b25d.png"
+          "path": "traces/evidence/session_20261201_134511_51186/model_confidence_map_E-2148c64ce3.png"
         }
       },
       "visual_artifacts": [
-        "traces/evidence/session_20261201_132025_55310_1/model_anomaly_map_E-dc4b64b25d.png",
-        "traces/evidence/session_20261201_132025_55310_1/model_confidence_map_E-dc4b64b25d.png"
+        "traces/evidence/session_20261201_134511_51186/model_anomaly_map_E-2148c64ce3.png",
+        "traces/evidence/session_20261201_134511_51186/model_confidence_map_E-2148c64ce3.png"
       ],
+      "model_delivered": "slim"
+    },
+    {
+      "evidence_id": "E-fdb3c3be3c",
+      "evidence_name": "aigi_discriminator_score",
+      "region": "patch_coordinates_[0, 0, 256, 341]",
+      "region_pixels": [
+        0,
+        0,
+        256,
+        341
+      ],
+      "image_shape": [
+        256,
+        341
+      ],
+      "region_normalized_1000": null,
+      "coordinate_space": "pixels",
+      "region_semantics": "diagnostic_evidence_region",
+      "measurement_scope": "global",
+      "phenomenon": "AI 生成类预测概率 0.0008（外部判别器的原始输出，未经本地校准）。输入预处理：341×336 → pad to ≥336 → 2 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+      "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+      "strength": 0.0008,
+      "raw_metric": 0.000812,
+      "source": "probe_dino_expert",
+      "support": "Real",
+      "interpretation_text": "Score semantics: this expert's score (0.000812) sits on the camera side of its recorded threshold (0.5); the benign reading applies.",
+      "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+      "condition_metadata": {
+        "region_area_ratio": 1.0
+      },
+      "call_id": "probe",
+      "capability": "whole_image_origin",
+      "support_raw": "Uncertain",
+      "direction": "Real",
+      "direction_source": "score_semantics",
+      "interpretation_text_raw": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+      "diagnostic_region_image": "traces/evidence/session_20261201_134511_51186/region_E-fdb3c3be3c.png",
       "model_delivered": "slim"
     }
   ],
   "metadata": {
     "image_size": [
       256,
-      384
+      341
     ],
-    "total_steps": 2,
+    "total_steps": 3,
     "halting_reason": "model_concluded",
     "mock_mode": "sft_candidate_scripted",
     "request_mode": "fast",
-    "session_timestamp": "2026-12-01T13:20:25.310214",
+    "session_timestamp": "2026-12-01T13:45:11.485743",
     "task_type": "fully_generated",
     "evidence_scope": "global",
     "region_semantics": "diagnostic_evidence_region",
-    "model_turn_count": 2,
-    "expert_call_count": 1,
-    "unique_evidence_count": 1,
+    "model_turn_count": 3,
+    "expert_call_count": 2,
+    "unique_evidence_count": 2,
     "suppressed_duplicate_count": 0,
     "skipped_duplicate_calls": 0,
-    "weighted_cost": 2.0,
+    "weighted_cost": 3.5,
     "policy_version": "v3",
     "available_experts": [
       "probe_dino_expert",
@@ -351,13 +399,9 @@
     "protocol_violations": 0,
     "unavailable_tool_calls": [],
     "failed_tool_calls": [],
-    "untried_experts": [
-      "probe_dino_expert"
-    ],
+    "untried_experts": [],
     "failed_experts": [],
-    "untried_tools": [
-      "probe"
-    ],
+    "untried_tools": [],
     "failed_tools": [],
     "preclose_checks": [],
     "fast_real_guard": false,
@@ -372,7 +416,7 @@
     "repeated_action_turns": 0,
     "invalid_action_turns": 0,
     "format_failure_turns": 0,
-    "model_label": "Fake",
+    "model_label": "Real",
     "conclusion_source": "candidate",
     "conclusion_verdict_parse": "ok",
     "conclusion_calls_unexecuted": false,
@@ -383,13 +427,18 @@
     "model_calls": [
       {
         "turn": 1,
-        "output": "<planning>\nSuspected Region: [180, 300, 475, 505]\nVisual Observation: 旧信箱和瓷砖墙，信箱口夹着一张印有“MAGLINE”字样的报纸；报纸矩形轮廓清楚，信箱木板有磨损和阴影。\nSuspected Anomalies: 报纸的矩形边界与信箱口、墙面之间显得过于整齐，像一块独立内容；先测量该局部区域。\nTool Target & Hypothesis: trufor — 报纸区域是最明显的局部候选，先确认异常响应和可靠性。\n</planning>\n<call_trufor>[180, 300, 475, 505]</call_trufor>",
+        "output": "<planning>\nSuspected Region: none\nVisual Observation: 海边岩石上的乌鸦，背景是水面、远山和天空；画面右侧有文字“Canuck the Crow / Vancouver, B.C. Canada”，右下角有日期水印。\nSuspected Anomalies: 乌鸦本体和背景没有明显异常，但画面右侧区域有一条亮边，先做局部测量确认它是否是内容变化。\nTool Target & Hypothesis: trufor — 先检查右侧亮边和乌鸦本体是否有局部高响应；整图来源稍后补测。\n</planning>\n<call_trufor></call_trufor>",
         "history_len": 0
       },
       {
         "turn": 2,
-        "output": "<reasoning>\nTruFor 高响应覆盖报纸矩形，可靠性图同区域高可靠；原图报纸是独立矩形内容块，边界与信箱/瓷砖不连续，支持局部内容变化，单次局部测量已足够。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 0.999163 高响应覆盖报纸矩形且可靠性高，支持局部内容变化，单次局部测量足以判 Fake。\"}\n</verdict>",
+        "output": "<planning>\nSuspected Region: none\nVisual Observation: 同一张乌鸦照片；乌鸦、水面和远山自然连续，右侧文字/水印和亮边仍在。\nSuspected Anomalies: 在实际投递的裁剪内，TruFor 0.972332 高于阈值，但异常图的高响应只出现在裁剪右缘窄带；裁剪内乌鸦主体、岩石和水面没有对应高响应。整图来源尚未测量。\nTool Target & Hypothesis: probe — 局部高响应只在边缘；补测整图来源，判断是否为真实照片，而不是把边缘响应写成内容篡改。\n</planning>\n<call_probe></call_probe>",
         "history_len": 3
+      },
+      {
+        "turn": 3,
+        "output": "<reasoning>\nTruFor 高分只在裁剪右缘窄带，裁剪内乌鸦/水面/岩石没有对应内容变化；PROBE 低分支持整图 Real，局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"TruFor 高分只落在裁剪右缘窄带，裁剪内乌鸦和背景没有对应内容变化；PROBE 低分支持整图 Real，判 Real。\"}\n</verdict>",
+        "history_len": 6
       }
     ],
     "system_prompt": {

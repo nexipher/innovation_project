@@ -10,7 +10,7 @@
 | `autosplice__69868__0__q95` | local_visible | AutoSplice_Forged | Fake | 老虎身体横跨画面中部，轮廓与背景过渡偏硬，皮毛中部过于平整 | 首选局部：老虎身体的大块轮廓和背景植被过渡偏硬；先测局部异常与可靠性。 | 中心=True, IoU=0.71 | **trufor** | trufor | Fake | None | 0.995207 |
 | `autosplice__64223__2__q95` | local_visible | AutoSplice_Forged | Fake | 泥土地面上的红色容器和蓝色物件像独立内容块，边缘与枯枝/泥土过渡较硬 | 首选局部：容器与蓝色物件形成独立内容块，周围地面纹理不连续；先测局部。 | 中心=True, IoU=0.51 | **trufor** | trufor | Fake | None | 0.993421 |
 | `genimage__ADM__921_adm_7__q95` | whole_source | ADM | Fake | 泛黄旧书页的文字笔画和行距不完全自然，但没有可单独指出的局部边界 | 疑点在整页生成质感；没有具体局部框，先测整图来源，证据足够时不补测。 | — | **probe** | probe | Fake | 0.989797 | None |
-| `genimage__Midjourney__229_midjourney_197__q95` | whole_source | Midjourney | Fake | 纯黑背景前的白色长毛犬，毛发边缘异常整齐，但没有明确的局部拼接边界 | 先回答整图来源；整图高分后按证据补测局部，检查狗身响应是否可靠。 | — | **probe** | probe→trufor | Fake | 0.988592 | 0.514932 |
+| `genimage__BigGAN__545_biggan_00074__q95` | whole_source | BigGAN | Fake | 橙色背景前的金属/木质圆形器物，纹样规则、光线均匀，但看不出独立局部拼接边 | 疑点在整图生成质感；没有具体局部边界，先测整图来源，再按证据决定是否补测。 | — | **probe** | probe→trufor | Fake | 0.995929 | 0.24741 |
 | `genimage__Wukong__217_wukong_image88__q95` | whole_source | Wukong | Fake | 草地上的比格犬，头部边缘较整齐，但没有足以单独判定的局部证据 | 单看原图没有具体局部异常；先测整图来源，若已足够则不为了局部字段补测。 | — | **probe** | probe | Fake | 0.99998 | None |
 | `autosplice__51186__authentic__q95` | benign_edge | AutoSplice_Authentic | Real | 海边乌鸦照片右侧有文字和日期水印，右缘存在亮边；乌鸦本体与水面自然连续 | 水印/右缘亮边容易误认；保留一次局部检查，再用整图来源判断是否为真实照片。 | — | **trufor** | trufor→probe | Real | 0.000812 | 0.972332 |
 | `genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95` | benign_edge | Real | Real | 瀑布水花和岩石边缘较亮，但没有明显拼接边；水流、苔藓和阴影连续 | 自然水流高光容易被误认；先做局部检查，响应只在边缘时用整图来源收束为 Real。 | — | **trufor** | trufor→probe | Real | 0.001705 | 0.458893 |
@@ -99,9 +99,9 @@ TruFor 高分只在裁剪右缘窄带，裁剪内乌鸦/水面/岩石没有对�
 
 - 9/9 条样本的首轮 assistant span 存在且 `first_call_label_supervised` 为真；首轮调用标签 **9/9** 参与 loss。
 - 首轮 assistant 文本包含调用标签 **9/9**，包含 `Suspected Region` **9/9**；超 max_length **0**。
-- 最长样本：`genimage__Midjourney__229_midjourney_197__q95` (13499 tokens, 5 images)。
-- **长度提醒**：上轮 LoRA 使用 `max_length=12000`；本条最长样本 13,499 tokens，按 12k 口径会被拒绝。本轮 dry-run 以 14k 跑通过（`over_max_length=0`）；开训前需决定用 14k，或去掉/缩短 Midjourney 的第二次 TruFor 证据。`dry_run_10k.json` 保留了 10k 口径的 1 条超限记录。
-- 官方训练器 dry-run（`trainer_dry_run.json`，`--request-mode fast --max-length 14000`）也通过 9/9，工具轮图数与 calls 一致；本批 `training_config.json` 暂定 14k。
+- 最长样本：`genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95` (8662 tokens, 5 images)。
+- 全部 9 条均在 `max_length=12000` 内；替换后的 BigGAN 545 为 8,160 tokens。`training_config.json` 使用 12k，与上轮 LoRA 口径一致。
+- 官方训练器 dry-run（`trainer_dry_run.json`，`--request-mode fast --max-length 12000`）通过 9/9，工具轮图数与 calls 一致。
 - 训练器 `scripts/train_lora_candidate_smoke.py` 的规则是只把 assistant spans 写成非 -100 labels，user/tool-result turns 保持 -100；本轮 dry-run 直接按该规则构造 labels，首轮 planning+call 在第一个 assistant span 内。未加载模型、未训练。
 
 ## 仍需补测的样本

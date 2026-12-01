@@ -1,6 +1,6 @@
 {
   "schema": "sft_first_tool_manifest/1",
-  "created_at": "2026-12-01T13:20:15",
+  "created_at": "2026-12-01T13:44:04",
   "purpose": "fast-mode SFT candidate list for first-tool decision; review only, not training",
   "protocol": {
     "request_mode": "fast",
@@ -135,13 +135,13 @@
       "source_candidate_pool": "sft_candidates_20261127 (train split)"
     },
     {
-      "sample_id": "genimage__Midjourney__229_midjourney_197__q95",
-      "source_id": "Midjourney/229_midjourney_197",
+      "sample_id": "genimage__BigGAN__545_biggan_00074__q95",
+      "source_id": "BigGAN/545_biggan_00074",
       "kind": "genimage_generated",
-      "group": "Midjourney",
+      "group": "BigGAN",
       "split": "train",
-      "path": "dataset/GenImage_q95/Midjourney/229_midjourney_197.jpg",
-      "source_path": "dataset/GenImage_Test/Midjourney/229_midjourney_197.png",
+      "path": "dataset/GenImage_q95/BigGAN/545_biggan_00074.jpg",
+      "source_path": "dataset/GenImage_Test/BigGAN/545_biggan_00074.png",
       "mask_path": null,
       "mask_fraction": null,
       "ground_truth": "Fake",
@@ -152,14 +152,14 @@
       "training_class": "whole_source",
       "first_tool": "probe",
       "first_region": "none",
-      "visible_clue": "纯黑背景前的白色长毛犬，毛发边缘异常整齐，但没有明确的局部拼接边界",
-      "selection_reason": "先回答整图来源；整图高分后按证据补测局部，检查狗身响应是否可靠。",
+      "visible_clue": "橙色背景前的金属/木质圆形器物，纹样规则、光线均匀，但看不出独立局部拼接边",
+      "selection_reason": "疑点在整图生成质感；没有具体局部边界，先测整图来源，再按证据决定是否补测。",
       "call_order": [
         "probe",
         "trufor"
       ],
       "target_verdict": "Fake",
-      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112158_229_midjourney_197.json",
+      "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112157_545_biggan_00074.json",
       "source_candidate_pool": "sft_candidates_20261127 (train split)"
     },
     {

@@ -63,12 +63,12 @@ SPECS = [
         "final_report": "PROBE {{PROBE_SCORE}} 高分支持整图 AI-generated，整页文本没有可单独指出的局部内容变化，单次整图测量足以判 Fake。",
     },
     {
-        "class": "whole_source", "sample_id": "genimage__Midjourney__229_midjourney_197__q95",
+        "class": "whole_source", "sample_id": "genimage__BigGAN__545_biggan_00074__q95",
         "first_tool": "probe", "calls": ["probe", "trufor"], "final": "Fake",
         "first_region": "none",
-        "visible": "纯黑背景前的白色长毛犬，毛发边缘异常整齐，但没有明确的局部拼接边界",
-        "reason": "先回答整图来源；整图高分后按证据补测局部，检查狗身响应是否可靠。",
-        "final_report": "PROBE 高分支持整图 AI-generated；TruFor 狗身局部响应可靠性低，不能另写局部篡改，整体判 Fake。",
+        "visible": "橙色背景前的金属/木质圆形器物，纹样规则、光线均匀，但看不出独立局部拼接边",
+        "reason": "疑点在整图生成质感；没有具体局部边界，先测整图来源，再按证据决定是否补测。",
+        "final_report": "PROBE 高分支持整图 AI-generated；TruFor 器物表面低于阈值且无可信局部响应，整体判 Fake。",
     },
     {
         "class": "whole_source", "sample_id": "genimage__Wukong__217_wukong_image88__q95",
@@ -109,7 +109,7 @@ REASONING = {
     "autosplice__69868__0__q95": "TruFor 高响应覆盖老虎身体，可靠性较高；原图老虎与背景植被过渡偏硬，支持局部内容变化，单次局部测量已足够。",
     "autosplice__64223__2__q95": "TruFor 高响应覆盖红色容器和蓝色物件，可靠性较高；原图该内容块与泥土/枯枝过渡较硬，支持局部内容变化，单次局部测量已足够。",
     "genimage__ADM__921_adm_7__q95": "PROBE 高分支持整图 AI-generated；原图旧书页文字/磨损整体呈生成质感，没有可单独指出的局部内容变化，单次整图测量已足够。",
-    "genimage__Midjourney__229_midjourney_197__q95": "PROBE 高分支持整图 AI-generated；TruFor 狗身响应可靠性低，不能作为独立局部篡改，整体仍由整图生成支撑。",
+    "genimage__BigGAN__545_biggan_00074__q95": "PROBE 高分支持整图 AI-generated；TruFor 器物表面低于阈值且没有可信的局部高响应，不能另写局部篡改，整体由整图生成支撑。",
     "genimage__Wukong__217_wukong_image88__q95": "PROBE 接近满分支持整图 AI-generated；头部高响应没有独立内容替换边界，局部不另写篡改，单次整图测量已足够。",
     "autosplice__51186__authentic__q95": "TruFor 高分只在裁剪右缘窄带，裁剪内乌鸦/水面/岩石没有对应内容变化；PROBE 低分支持整图 Real，局部 Not tampered，总体 Real。",
     "genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95": "TruFor 低于阈值，小响应只在边缘，未落在岩石/植被内容边界；PROBE 低分支持整图 Real，总体 Real。",
@@ -117,11 +117,11 @@ REASONING = {
 }
 
 SECOND = {
-    "genimage__Midjourney__229_midjourney_197__q95": {
+    "genimage__BigGAN__545_biggan_00074__q95": {
         "region": "none",
-        "visual": "同一张白色长毛犬照片；狗身占据画面中部，黑色背景纯色。",
-        "anomalies": "PROBE {{PROBE_SCORE}} 高于阈值，支持整图 AI-generated；补测 TruFor 看狗身是否有局部响应，并重点读可靠性图。",
-        "target": "trufor — 整图已倾向生成；补测局部并读可靠性，避免把不可靠响应当成独立篡改。",
+        "visual": "同一张圆形器物照片；器物居中，橙色背景纯色，阴影柔和。",
+        "anomalies": "PROBE {{PROBE_SCORE}} 高于阈值，支持整图 AI-generated；补测 TruFor 检查器物表面是否有局部响应，并读可靠性图。",
+        "target": "trufor — 整图已倾向生成；补测局部并读可靠性，避免把规则纹样误当成独立篡改。",
     },
     "autosplice__51186__authentic__q95": {
         "region": "none",

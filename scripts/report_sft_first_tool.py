@@ -144,12 +144,10 @@ def main():
         f"- 最长样本：`{dry['summary']['longest']['sample_id']}` "
         f"({dry['summary']['longest']['input_tokens']} tokens, "
         f"{dry['summary']['longest']['images']} images)。",
-        "- **长度提醒**：上轮 LoRA 使用 `max_length=12000`；本条最长样本 13,499 tokens，"
-        "按 12k 口径会被拒绝。本轮 dry-run 以 14k 跑通过（`over_max_length=0`）；开训前"
-        "需决定用 14k，或去掉/缩短 Midjourney 的第二次 TruFor 证据。`dry_run_10k.json` "
-        "保留了 10k 口径的 1 条超限记录。",
-        "- 官方训练器 dry-run（`trainer_dry_run.json`，`--request-mode fast --max-length 14000`）"
-        "也通过 9/9，工具轮图数与 calls 一致；本批 `training_config.json` 暂定 14k。",
+        "- 全部 9 条均在 `max_length=12000` 内；替换后的 BigGAN 545 为 8,160 tokens。"
+        "`training_config.json` 使用 12k，与上轮 LoRA 口径一致。",
+        "- 官方训练器 dry-run（`trainer_dry_run.json`，`--request-mode fast --max-length 12000`）"
+        "通过 9/9，工具轮图数与 calls 一致。",
         "- 训练器 `scripts/train_lora_candidate_smoke.py` 的规则是只把 assistant spans "
         "写成非 -100 labels，user/tool-result turns 保持 -100；本轮 dry-run 直接按该规则"
         "构造 labels，首轮 planning+call 在第一个 assistant span 内。未加载模型、未训练。",

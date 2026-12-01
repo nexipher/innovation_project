@@ -4039,3 +4039,117 @@ Columbia 跨域复测未做。
 本轮只到候选/轨迹/dry-run；未加载训练模型、未训练、未改控制器/阈值/专家，
 未扩 200、未接深判。9 条样本不足以证明泛化；训练前需确认 14k 长度和
 Midjourney 样本是否保留。
+
+### 14.17 2026-12-01 首调 SFT 9×2 LoRA 小试与 10 对验证
+
+**候选替换与训练前检查**
+
+- 按审核要求，§14.16 的 Midjourney 229（13,499 tokens）已替换为
+  `genimage__BigGAN__545_biggan_00074__q95`（8,160 tokens，probe→trufor，
+  真实 PROBE 0.9959 / TruFor 0.2474）；最终 batch 以本节为准。
+- 原 9 条候选重新跑真实工具：9/9 完成，0 错误；local_visible 3、whole_source 3、
+  benign_edge 3。首轮调用标签仍全部在第一个 assistant span；`dry_run.json`
+  与官方训练器 dry-run 均通过，最长样本 8,662 tokens，全部 **≤12k**。
+- 训练配置沿用已跑通的 attention+MLP LoRA：rank 16、alpha 32、dropout 0.05、
+  q/k/v/o+gate/up/down、BF16、SGD lr 1e-3、gradient checkpointing、
+  `max_length=12000`、`--request-mode fast`、FIRST LOOK 关闭。
+- 训练 2026-12-01 13:46:06–13:48:45 CST，9 条 × 2 epoch = **18 步**；
+  loss **1.868397 → 1.559300**；单步均值 7.774 s、最大 9.076 s；峰值
+  allocated **24.391 GB** / reserved **28.213 GB**；adapter 174,663,096 B，
+  位于 `sft_data/sft_first_tool_20261201/train_9x2/adapter/`（权重文件不入库）。
+
+**验证协议**
+
+- 同一原盲审 10 对（编辑图 + 同源原图）和 43680/42724 已知参照；同一
+  fast prompt（FIRST LOOK 关闭）、控制器、专家、阈值和 TruFor cache。
+- Base 复用 §14.14 `fast_run` 的 24 张结果（模型/协议未变）；LoRA 用同一
+  `inputs.json` 重新跑 24 张，只改变是否加载 adapter。
+- LoRA 2026-12-01 13:49:02–14:01:52 CST，24/24、0 错误；24 张总耗时
+  **769.1 s、均值 32.05 s**；Base 为 418.7 s、17.44 s。选中 20 张：
+  LoRA 600.3 s vs Base 321.6 s。
+
+**编辑图 10 张**
+
+| 指标 | Base | LoRA |
+|---|---:|---:|
+| 首轮 bbox 命中真值区域 | 0/10 | **0/10** |
+| 首轮直接调用局部专家 | 0/10 | **0/10** |
+| 一次调用判对 Fake | 4/10 | **4/10** |
+| Fake / Real / Uncertain | 4 / 6 / 0 | **5 / 4 / 1** |
+| 调用总数 | 10 | **11** |
+| 编辑图耗时 | 181.7 s | **351.9 s** |
+
+**同源未编辑图 10 张**
+
+| 指标 | Base | LoRA |
+|---|---:|---:|
+| 首轮直接调用局部专家 | 0/10 | **0/10** |
+| Fake 误报 | 0/10 | **0/10** |
+| Uncertain | 0 | **0** |
+| Real 正确 | 10/10 | **10/10** |
+| 调用总数 | 10 | **10** |
+| 原图耗时 | 139.9 s | **248.4 s** |
+
+- 唯一新增正确：`70091_0` Base Real（probe 0.019）→ LoRA Fake
+  （probe 0.019 → TruFor 0.992；两次调用）。它首轮仍无 bbox、仍先 probe。
+- 唯一新增弃权：`62070_0` Base Real → LoRA Uncertain（probe 0.473，一次调用）。
+  其余 8 张编辑图判决不变。
+- 因此总体判对从 **14/20 → 15/20**，但首轮区域、直接局部、一次调用判对均
+  **没有提高**；增益来自第二次补充局部测量，而不是学会首调局部。
+- 原图 10/10 Real、0 Fake 误报、0 Uncertain，与 Base 相同；原图首轮局部
+  0/10 两组相同。
+
+**逐图（选中 20 张）**
+
+| sample | class | Base | LoRA | tools | bbox B/L | local B/L | 1call B/L | calls |
+|---|---|---|---|---|---|---|---|---|
+| 39579_0__edited | edited | Real | Real | probe→probe | F/F | F/F | F/F | 1→1 |
+| 41234_0__edited | edited | Real | Real | probe→probe | F/F | F/F | F/F | 1→1 |
+| 45269_0__edited | edited | Fake | Fake | probe→probe | F/F | F/F | T/T | 1→1 |
+| 51264_0__edited | edited | Fake | Fake | probe→probe | F/F | F/F | T/T | 1→1 |
+| 53969_2__edited | edited | Real | Real | probe→probe | F/F | F/F | F/F | 1→1 |
+| 54297_0__edited | edited | Fake | Fake | probe→probe | F/F | F/F | T/T | 1→1 |
+| 62070_0__edited | edited | Real | Uncertain | probe→probe | F/F | F/F | F/F | 1→1 |
+| 68471_1__edited | edited | Real | Real | probe→probe | F/F | F/F | F/F | 1→1 |
+| 69776_0__edited | edited | Fake | Fake | probe→probe | F/F | F/F | T/T | 1→1 |
+| 70091_0__edited | edited | Real | Fake | probe→probe | F/F | F/F | F/F | 1→2 |
+| 39579_0__original | original | Real | Real | probe→probe | — | F/F | F/F | 1→1 |
+| 41234_0__original | original | Real | Real | probe→probe | — | F/F | F/F | 1→1 |
+| 45269_0__original | original | Real | Real | probe→probe | — | F/F | F/F | 1→1 |
+| 51264_0__original | original | Real | Real | probe→probe | — | F/F | F/F | 1→1 |
+| 53969_2__original | original | Real | Real | probe→probe | — | F/F | F/F | 1→1 |
+| 54297_0__original | original | Real | Real | probe→probe | — | F/F | F/F | 1→1 |
+| 62070_0__original | original | Real | Real | probe→probe | — | F/F | F/F | 1→1 |
+| 68471_1__original | original | Real | Real | probe→probe | — | F/F | F/F | 1→1 |
+| 69776_0__original | original | Real | Real | probe→probe | — | F/F | F/F | 1→1 |
+| 70091_0__original | original | Real | Real | probe→probe | — | F/F | F/F | 1→1 |
+
+**已知参照（单列）**
+
+| sample | Base | LoRA | Base→LoRA | 首轮局部 B/L | 首轮 bbox B/L |
+|---|---|---|---|---|---|
+| 43680_1__known_edited | Fake | Fake | trufor→trufor | T/T | F/F |
+| 42724_0__known_edited | Uncertain | Uncertain | probe→trufor 两组同 | F/F | F/F |
+| 43680__known_original | Real | Real | probe→probe | F/F | — |
+| 42724__known_original | Real | Real | probe→probe | F/F | — |
+
+**结论**
+
+- 9 条 × 2 epoch 的 LoRA 只把总体从 14/20 提到 15/20：多对的是
+  `70091_0`，发生于第二次 TruFor 补测；首轮区域、首轮局部、一次调用判对
+  均未改变，因此**没有学到目标首调行为**。
+- 唯一弃权变化是 `62070_0` Real→Uncertain；原图无新增误报，但 LoRA 推理
+  明显变慢（24 张 769.1 s vs 418.7 s）。
+- 本轮止于 9 条小试与同批 24 张验证；不能据此判断泛化，也不支持扩大训练。
+  若继续，应先修首轮 planning→local 的监督信号/样本配比，再考虑更多训练源。
+
+**产物**
+
+- SFT 候选与训练：`sft_data/sft_first_tool_20261201/{train_9x2/,train_9x2.log,
+  report.md,dry_run.json,trainer_dry_run.json,training_config.json}`；
+  adapter 权重 174,663,096 B 仅本地，已在 `.gitignore` 排除。
+- 验证：`sft_data/autosplice_visible_fast_20261201/{lora_eval/,
+  lora_eval_console.log,sft_first_tool_eval_comparison/{per_image.csv,
+  summary.json,report.md}}`；Base 仍为 `fast_run/`。
+- 工具：`scripts/compare_sft_first_tool_eval.py`；`run_autosplice_visible_fast.py`
+  新增 `--adapter`；`analyze_autosplice_visible_fast.py` 增加原图首轮局部统计。

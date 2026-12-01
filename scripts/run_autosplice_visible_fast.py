@@ -109,9 +109,14 @@ def main():
                         help="enable the fast-only FIRST LOOK prompt variant")
     parser.add_argument("--trufor-results", type=Path, default=None,
                         help="reuse an existing TruFor result cache directory")
+    parser.add_argument("--adapter", type=Path, default=None,
+                        help="LoRA adapter directory; Base leaves this unset")
     args = parser.parse_args()
-    default = (ROOT / "sft_data/autosplice_visible_fast_20261201/fast_first_look_run"
-               if args.first_look else DEFAULT_OUT)
+    if args.adapter:
+        default = ROOT / "sft_data/autosplice_visible_fast_20261201/lora_eval"
+    else:
+        default = (ROOT / "sft_data/autosplice_visible_fast_20261201/fast_first_look_run"
+                   if args.first_look else DEFAULT_OUT)
     out = (args.out or default).resolve()
     if out.exists():
         raise SystemExit(f"output already exists: {out}")
@@ -139,7 +144,8 @@ def main():
         "qwen", greedy=True, inference_mode="non-thinking",
         local_files_only=True, tools=("probe", "trufor"),
         request_mode="fast", fast_real_guard=False,
-        fast_first_look=args.first_look)
+        fast_first_look=args.first_look,
+        adapter_path=(str(args.adapter.resolve()) if args.adapter else None))
     run_meta = {
         "schema": "autosplice_visible_fast_run/1",
         "started_at": datetime.now().isoformat(timespec="seconds"),
@@ -151,6 +157,8 @@ def main():
         "inference_mode": "non-thinking",
         "fast_real_guard": False,
         "fast_first_look": bool(args.first_look),
+        "adapter": (str(args.adapter.resolve().relative_to(ROOT))
+                    if args.adapter else None),
         "trufor_results": str(trufor_results.relative_to(ROOT)),
         "n_inputs": len(inputs),
         "selection": "10 exact-mask suspicious pairs + 2 known reference pairs",
