@@ -1608,3 +1608,12 @@
 * **涉及/修改的文件清单**：修改 `plan.md`、`claude_operation_log.md`；未新增数据/脚本/页面。
 * **执行结果与验证状态**：官方下载未完成，数据未到位；未从 Dropbox 等镜像下载，未生成样本清单或审核页。计划的上传后步骤：保留原始文件、q95 转换、核验官方 edgemask/同源关系、预筛约 15 spliced + 10 authentic、制作盲审页 `sft_data/columbia_uncompressed_20261201/review/index.html`；审核入口待数据上传后生成，不提供空页。
 * **置信度或遗留待办（TODO）**：需要用户本地打开官方页填表、下载并上传 `4cam_auth/`、`4cam_splc/`、edgemask 目录和协议/README 到本机；表单实际字段以页面为准。Casiav1+ 保留备选，不启动。数据到位前不做盲审筛选或快判对照。
+
+### [2026-12-01 15:48] - §14.21 Columbia Uncompressed 自动预筛开发小试
+
+* **当前操作动作**：解包已上传的 `4cam_auth`/`4cam_splc`，按 README 核对官方 edgemask；目光浏览 180 张 spliced contact sheet，按可见线索选 15 张 spliced + 10 张 authentic；转 q95；用当前 Base Qwen、默认快判（FIRST LOOK 关闭、probe+trufor、单图）跑完 25 张；mask/理由只用于离线分析。跳过人工盲审。
+* **对应计划锚点**：`plan.md` §14.21；`sft_data/columbia_uncompressed_20261201/`。
+* **核心变更说明**：auth 183 TIFF / splc 180 TIFF；官方 edgemask 尺寸 15/15 与 q95 对齐。选样依据为可见悬浮、透视、边界等线索；未读取 PROBE/TruFor/PIM 分数。camera2 绿色区域作为离线 mask，boundary 亮色仅作 overlay；官方没有同源配对时 `pairing_status=no_official_same_source_pair`。25 张 q95，15 个 spliced 带官方 mask。运行 15:39:44–15:48:14，25/25、0 错误。
+* **涉及/修改的文件清单**：新增 `scripts/{build_columbia_dev_sample,run_columbia_dev_fast,analyze_columbia_dev}.py`；新增 `sft_data/columbia_uncompressed_20261201/{manifest.json,samples.csv,inputs_q95/,masks/,review_assets/,fast_run/{records.json,traces/,run_meta.json},analysis/{per_image.csv,summary.json,report.md}}`；修改 `plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：spliced 首调局部 **6/15（40%）**；首轮 bbox 出现 **0/15**、mask 命中 **0/15**；一次调用判对 Fake **6/15**；检出 Fake **8/15（53.3%）**；Uncertain 0、Real 7。首轮分类：局部具体疑点 6、具体疑点但仍先全局 2（sub_04/sub_07）、弱线索但仍先全局 3（sub_09/nikond70_sub_03/canonxt_kodak_sub_04）、未指出具体疑点 4。真图 10/10 Real、0 Fake 误报、0 Uncertain、0 局部首调。调用 27（spliced 17 / authentic 10），总耗时 504.8 s。Fake 证据来源：TruFor-only 6、两者 2、PROBE-only 0。模型全部首轮 `Suspected Region: none`，所以区域命中 0 是 bbox 缺失，不是 mask 不对齐。
+* **置信度或遗留待办（TODO）**：自动预筛开发小试、未经人工盲审，不能估计总体性能；7 张漏检主要是没指出具体疑点或只有弱线索；2 张明确疑点仍先调 probe。未改策略、未训练、未使用 Casiav1+；官方 mask 是相机来源区域，不是二值人工编辑 mask，区域评分需按此限制解释。

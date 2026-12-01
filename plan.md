@@ -4358,3 +4358,99 @@ Midjourney 样本是否保留。
   Columbia 的样本筛选/审核页仍未开始。
 - 分类确认：全局 = GenImage + MNW；局部 = Columbia + AutoSplice + EditBench。
   本轮只核对上传与数量，未跑模型、未做样本选择。
+
+### 14.21 2026-12-01 Columbia Uncompressed 自动预筛开发小试
+
+**数据/选样**
+
+- `dataset/Columbia/raw/4cam_auth/`、`4cam_splc/` 已从上传压缩包解包；auth 183
+  TIFF、splc 180 TIFF，官方 `edgemask` 子目录保留。q95 仅写
+  `sft_data/columbia_uncompressed_20261201/inputs_q95/`。
+- 目视浏览 180 张 spliced 的 9 张 contact sheet（带官方 mask 边界叠加），按
+  可见线索选 15 张；另从 authentic 选 10 张场景较清楚的图。未读取 PROBE/TruFor/
+  PIM 分数，也未把 mask/理由放入模型输入。完整理由见 `manifest.json` /
+  `samples.csv`。
+- 官方 edgemask 尺寸 15/15 与 q95 对齐；camera2 mask（绿色区域）用于离线区域
+  评分，boundary mask（亮红/亮绿）仅作 overlay。未声称同一 spliced 图有官方
+  原图配对；`pairing_status` 记录为 `no_official_same_source_pair`。
+- 本轮跳过人工盲审；样本清单和 mask/overlay 资产已落盘，未生成盲审页。
+
+**运行协议**
+
+- 15 spliced + 10 authentic，共 25 张；Base Qwen、`request_mode=fast`、
+  FIRST LOOK 关闭、`probe+trufor`、同一控制器/阈值；每张单图独立 session，
+  mask/选样理由只在离线分析使用。
+- 2026-12-01 15:39:44–15:48:14 CST，25/25 完成、0 错误；调用 27 次，
+  总耗时 **504.8 s**。
+
+**总结果**
+
+| 指标 | 数值 |
+|---|---:|
+| spliced 首调局部（TruFor） | **6/15（40.0%）** |
+| spliced 首轮 bbox 命中 camera2 mask | **0/15**（首轮 bbox 出现 0/15） |
+| spliced 一次调用判对 Fake | **6/15** |
+| spliced 检出 Fake | **8/15（53.3%）** |
+| spliced Uncertain / Real | 0 / 7 |
+| authentic Fake 误报 | **0/10** |
+| authentic Uncertain / Real | 0 / 10 |
+| 调用数（spliced / authentic） | 17 / 10 |
+| 耗时（spliced / authentic） | 367.1 s / 137.7 s |
+| Fake 证据来源 | TruFor-only 6、两者 2、PROBE-only 0 |
+
+**首轮分类（15 spliced）**
+
+- 局部具体疑点：**6**（6 张首调 TruFor，均判 Fake；但首轮都没有输出 bbox）。
+- 具体疑点但仍先调 PROBE：**2**（`canong3_canonxt_sub_04`、`sub_07`；
+  随后补测 TruFor，均判 Fake）。
+- 弱/边缘线索但仍先 PROBE：**3**（`sub_09`、`nikond70_sub_03`、
+  `canonxt_kodakdcs330_sub_04`；均判 Real）。
+- 未指出具体疑点：**4**（`sub_12`、`canong3_kodakdcs330_sub_01`、
+  `nikond70_sub_15`、`nikond70_canonxt_sub_04`；均判 Real）。
+- 因此 15 张中 8 张最终检出 Fake，其中 6 张首轮局部、2 张先全局后补测；
+  7 张漏检的主要问题是“没指出具体疑点”或“只有弱线索”。
+
+**逐图（spliced）**
+
+| sample | first tool | disposition | verdict | bbox hit | calls | Fake evidence |
+|---|---|---|---|---:|---:|---|
+| canong3_canonxt_sub_02 | trufor | local_specific | Fake | F | 1 | trufor |
+| canong3_canonxt_sub_04 | probe | global_specific | Fake | F | 2 | probe+trufor |
+| canong3_canonxt_sub_07 | probe | global_specific | Fake | F | 2 | probe+trufor |
+| canong3_canonxt_sub_09 | probe | global_weak | Real | F | 1 | — |
+| canong3_canonxt_sub_12 | probe | no_clue | Real | F | 1 | — |
+| canong3_canonxt_sub_16 | trufor | local_specific | Fake | F | 1 | trufor |
+| canong3_kodakdcs330_sub_01 | probe | no_clue | Real | F | 1 | — |
+| canong3_kodakdcs330_sub_21 | trufor | local_specific | Fake | F | 1 | trufor |
+| canong3_kodakdcs330_sub_23 | trufor | local_specific | Fake | F | 1 | trufor |
+| canong3_nikond70_sub_03 | probe | global_weak | Real | F | 1 | — |
+| canong3_nikond70_sub_15 | probe | no_clue | Real | F | 1 | — |
+| canonxt_kodakdcs330_sub_04 | probe | global_weak | Real | F | 1 | — |
+| canonxt_kodakdcs330_sub_14 | trufor | local_specific | Fake | F | 1 | trufor |
+| nikond70_canonxt_sub_04 | probe | no_clue | Real | F | 1 | — |
+| nikond70_kodakdcs330_sub_06 | trufor | local_specific | Fake | F | 1 | trufor |
+
+- 10 张 authentic 全部首调 probe、最终 Real；无局部首调、无 Fake 误报、
+  无弃权。
+- 代表成功：`sub_02`（设备/墙面边界，首调 TruFor 0.993，判 Fake）；
+  `sub_21`（书本悬空，TruFor 0.999，判 Fake）；`sub_23`（书本/门边界，
+  TruFor 0.986，判 Fake）。
+- 代表漏检：`sub_09`（孔洞边缘只算弱线索，probe-only → Real）；
+  `sub_12`（无明显疑点，probe-only → Real）。
+- **区域命中 0/15** 的直接原因是模型首轮全部写 `Suspected Region: none`；
+  文字能指出若干疑点，但没有把疑点落成 bbox。官方 mask 尺寸对齐 15/15，
+  只是没有模型框可评分。
+
+**产物**
+
+- `sft_data/columbia_uncompressed_20261201/{manifest.json,samples.csv,
+  inputs_q95/,masks/,review_assets/,fast_run/{records.json,traces/,run_meta.json},
+  analysis/{per_image.csv,summary.json,report.md}}`；
+- 工具：`scripts/{build_columbia_dev_sample,run_columbia_dev_fast,
+  analyze_columbia_dev}.py`。
+
+**边界**
+
+Columbia 自动预筛开发小试，未经人工盲审；不据此估计总体性能。本轮未改策略、
+未训练，未使用 Casiav1+。区域评分使用官方 camera2 区域，非二值人工编辑 mask；
+没有官方同源配对时不做配对结论。
