@@ -1590,3 +1590,12 @@
 * **涉及/修改的文件清单**：新增 `scripts/{diagnose_first_tool_hint,compare_first_action_hints}.py`；新增 `sft_data/autosplice_visible_fast_20261201/{first_action_hint_base/{records.json,per_image.csv,summary.json,report.md},first_action_hint_lora/{records.json,per_image.csv,summary.json,report.md},first_action_hint_comparison/{per_image.csv,summary.json,report.md}}`；修改 `plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：Base 无提示 probe 10/10、局部 0/10；Base 有提示 probe 2/10、局部 **8/10**，改为局部 **8/10**。LoRA 无提示 probe 10/10、局部 0/10；LoRA 有提示 probe 2/10、局部 **8/10**，改为局部 **8/10**；LoRA 相对 Base 有提示额外局部 **+0**，10 张选择逐图完全一致。仍为 probe 的是 `62070_0`（把场景不合理解释为整图来源）和 `41234_0`（明确否定“人物悬浮”线索）。有提示首轮区域框只作附注：70091/51264 用 0–1 小数，45269/53969 用整图框；本轮不评区域质量。无新训练、无策略改动。
 * **置信度或遗留待办（TODO）**：提示后 Base 已能把 8/10 的选择转到局部，说明“根据疑点选工具”基本可行；LoRA 无额外影响。下一轮应优先训练“从单图找疑点”（视觉定位/具体线索发现），而不是继续训练工具选择；剩余 2 张失败也主要是否定或错误归因线索。诊断仅 10 张、只到首调，不代表执行后的结案质量；未改策略、未重训，Columbia 未做。
+
+### [2026-12-01 15:01] - §14.19 Base 原图 vs 原图+2×2局部视图
+
+* **当前操作动作**：同一盲审 10 对（编辑图 + 同源原图，共 20 张），对照只看原图（复用 §14.14 Base fast_run），实验组在同一首轮附 4 个 60%×60%、约 20% 重叠的局部视图；系统 prompt 仍 fast、FIRST LOOK 关闭，Base Qwen/专家/控制器/阈值/TruFor cache 不变，mask/配对只在离线评分。
+* **对应计划锚点**：`plan.md` §14.19；`sft_data/autosplice_visible_fast_20261201/{local_views_run,local_views_comparison}/`。
+* **核心变更说明**：新增 `scripts/run_autosplice_local_views.py`，`mllm/message_builder.py` 支持可选的首轮 `image_paths` 多图附加（默认不变）；首轮用户文本说明四个视图顺序、切分和“bbox 仍用原图归一化坐标”。20/20 完成、0 错误；20/20 首轮实际送入 5 张 PIL 图；第一张 44.6 s 含加载，选中 20 张总耗时 389.2 s（对照 321.6 s）。
+* **涉及/修改的文件清单**：新增 `scripts/{run_autosplice_local_views,compare_local_views}.py`；修改 `mllm/message_builder.py`；新增 `sft_data/autosplice_visible_fast_20261201/local_views_run/{records.json,prompts/,views/,traces/,report.md,run_meta.json}`、`local_views_comparison/{per_image.csv,summary.json,report.md}`；修改 `plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：编辑图首轮 bbox 0/10、直接局部 0/10、一次调用判对 Fake 4→**1**、Fake/Real/Uncertain 4/6/0→**1/6/3**、调用 10→11、耗时 181.7→219.9 s；原图首轮局部 0/10、Fake 误报 0/10、Real 10/10、耗时 139.9→169.2 s。局部视图没有带来区域或局部首调；45269/69776/51264 从 Fake 变 Uncertain（51264 第二次 TruFor 0.9987 仍 Uncertain）；54297 仍 Fake。4 个 crop 原始 box 已记录，但模型首轮 0/10 输出 bbox，无法做模型框映射验证；人工提示参照仍为 8/10。
+* **置信度或遗留待办（TODO）**：固定 2×2 局部视图在本批没有帮助，且一次调用判对下降、耗时约 +21%；不接入当前快判。若继续，优先训练“从单图找疑点”仍成立，但不能只靠固定切块，需要更有效的视觉定位/视图策略。本轮只做输入对照，未改策略、未重训。

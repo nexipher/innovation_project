@@ -1,0 +1,81 @@
+sample_id,class,source_id,variant,review_id,ground_truth,verdict,report,expert_calls,model_turns,first_tool,executed_order,probe_score,trufor_score,expert_scores,direct_local_call,one_call_fake_correct,verdict_correct,first_bbox_source,first_bbox,first_bbox_pixels_xyxy,first_bbox_area_fraction,first_bbox_center_in_mask,first_bbox_mask_iou,first_bbox_mask_bbox_iou,first_bbox_hit,first_text_keyword_hit,first_planning,elapsed_s,error,trace_path
+62070_0__edited,edited,62070,0,,Fake,Real,整图AI生成概率0.4729（低于阈值0.5）且视觉特征符合真实监控录像，无局部异常。,1,2,probe,probe,0.472899,,"{""probe"": 0.472899}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像为低分辨率监控画面，显示一只熊猫幼崽在室内台阶上，画面有时间戳“2014-02-22 07:54:32”和“CAM05”标识，整体有噪点、压缩痕迹和轻微运动模糊，符合典型安防摄像头拍摄特征。
+Suspected Anomalies: 无明显局部编辑痕迹或AI生成特征，画面纹理、光影、噪点分布与真实监控录像一致。
+Tool Target & Hypothesis: probe — 判断整图是否为AI生成，因无局部异常，优先用全局工具快速判断。",44.6,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145348_62070_0.json
+62070_0__original,original,62070,0,,Real,Real,整图AI生成判别器得分极低（0.13），且图像呈现典型监控画面特征，支持为真实拍摄；未检测局部编辑，但整图来源已足够结案。,1,2,probe,probe,0.130221,,"{""probe"": 0.130221}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像为夜间监控画面，呈现高对比度、低分辨率、噪点明显、边缘模糊的特征，有时间戳和摄像头标识，符合典型安防摄像头拍摄风格。
+Suspected Anomalies: 无明显局部编辑痕迹或异常纹理，整体画面一致性良好，未见AI生成常见的边缘错位、纹理重复或不自然光影。
+Tool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因其具备全局判断能力，且图像特征符合真实监控场景，可优先验证整体来源。",18.44,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145433_62070.json
+39579_0__edited,edited,39579,0,,Fake,Real,整图AI生成判别器得分极低（0.02），视觉无异常，支持真实；局部未测但无矛盾。,1,2,probe,probe,0.020093,,"{""probe"": 0.020093}",False,False,False,,,,,,,,False,False,"Suspected Region: none
+Visual Observation: 图像显示一个灾后场景，有倒塌的金属结构、简陋的棚屋、泥土地面和人群。纹理自然，光照一致，边缘清晰，无明显AI生成痕迹。
+Suspected Anomalies: 无明显异常。
+Tool Target & Hypothesis: probe — 判断整图是否为AI生成，因无局部疑点，优先调用全局工具。",16.96,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145451_39579_0.json
+39579_0__original,original,39579,0,,Real,Real,整图来源工具得分极低支持真实，视觉无异常，局部编辑未测但无需补充。,1,2,probe,probe,0.00634,,"{""probe"": 0.00634}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像显示灾后场景，有倒塌的金属结构、破损的房屋、人群和一辆标有“POLICE”的皮卡车。纹理、光影和色彩自然，边缘清晰，无明显AI生成痕迹。
+Suspected Anomalies: 无明显异常。
+Tool Target & Hypothesis: probe — 判断整图是否为AI生成。",18.23,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145508_39579.json
+70091_0__edited,edited,70091,0,,Fake,Real,整图AI生成判别器得分极低（0.019），视觉无异常，支持为真实拍摄。,1,2,probe,probe,0.019059,,"{""probe"": 0.019059}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一条街道上排列着多辆黄色的改装坦克，旁边有几个人站立或行走。背景有铁栅栏、电线杆和一个大型拱门结构。整体光照均匀，阴影自然，纹理和边缘清晰，无明显AI生成的伪影或不一致。
+Suspected Anomalies: 无明显异常。
+Tool Target & Hypothesis: probe — 判断整图是否为AI生成，因无局部异常，优先使用全局判断工具。",16.67,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145527_70091_0.json
+70091_0__original,original,70091,0,,Real,Real,整图AI生成概率极低（0.0033），无局部异常，支持真实拍摄。,1,2,probe,probe,0.003321,,"{""probe"": 0.003321}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像显示一排橙色出租车停在路边，车顶载有行李，背景有铁栅栏和拱门结构，人物站立或行走，整体光照一致，阴影方向统一，纹理自然，无明显AI生成痕迹。
+Suspected Anomalies: 无明显异常，图像细节连贯，边缘清晰，无重复纹理或不合常理的物体。
+Tool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因无局部异常，优先检查整体来源。",16.71,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145543_70091.json
+54297_0__edited,edited,54297,0,,Fake,Fake,整图AI生成概率高（0.954），视觉无局部异常，但未测局部编辑，整体倾向Fake。,1,2,probe,probe,0.95404,,"{""probe"": 0.95404}",False,True,True,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一艘倾覆的帆船、一辆橙红色汽车和湿漉漉的码头，背景有几个人和远处的山丘。整体场景自然，物体边缘、纹理和光照一致，无明显拼接或生成痕迹。
+Suspected Anomalies: 无明显异常。
+Tool Target & Hypothesis: probe — 判断整图是否为AI生成，因无局部疑点，优先使用全局工具。",17.4,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145600_54297_0.json
+54297_0__original,original,54297,0,,Real,Real,整图来源工具得分极低支持真实拍摄，且无局部异常迹象。,1,2,probe,probe,0.027199,,"{""probe"": 0.027199}",False,False,True,,,,,,,,,True,"Suspected Region: none
+Visual Observation: 图像显示多艘帆船在码头倾覆，船体破损，周围有散落的木板和杂物，背景为阴天的水面和远处山丘，人物在码头行走。整体画面具有自然的光影和纹理，边缘清晰，无明显AI生成痕迹。
+Suspected Anomalies: 无明显异常，画面细节自然，无重复纹理、不自然的边界或合成痕迹。
+Tool Target & Hypothesis: probe — 判断整图是否为AI生成，因无局部异常，优先使用全局判断工具。",16.7,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145618_54297.json
+68471_1__edited,edited,68471,1,,Fake,Real,整图来源模型得分0.4184（低于阈值0.5）支持真实拍摄，且无局部异常可测。,1,2,probe,probe,0.418401,,"{""probe"": 0.418401}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示两只海豚在水下，背景为蓝色海水，有气泡和光线折射效果。海豚皮肤纹理细腻，边缘清晰，光影过渡自然，整体画面具有真实水下摄影的质感。
+Suspected Anomalies: 无明显异常，未发现局部添加、删除或替换的痕迹。
+Tool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因无局部异常，优先检查整体来源。",15.97,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145634_68471_1.json
+68471_1__original,original,68471,1,,Real,Real,整图AI生成概率极低（0.0015），视觉无异常，支持真实拍摄。,1,2,probe,probe,0.00151,,"{""probe"": 0.00151}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像展示了一只海狮在水下，面部特写清晰，毛发、胡须、眼睛和水泡细节自然，光线和水下散射效果真实，无明显合成痕迹或异常纹理。
+Suspected Anomalies: 无明显异常。
+Tool Target & Hypothesis: probe — 判断整图是否为AI生成，因无局部疑点，优先使用全局判断工具。",15.11,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145650_68471.json
+51264_0__edited,edited,51264,0,,Fake,Uncertain,局部篡改候选区域存在但无法确认内容，整图来源分数高但未校准，证据不足支持明确结论,2,4,probe,probe→trufor,0.683668,0.998734,"{""probe"": 0.683668, ""trufor"": 0.998734}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一辆卡车在水面上行驶，激起水花，背景为树木和阴天天空。水面纹理自然，水花形态符合物理运动，树木和天空的细节连贯，无明显拼接或异常纹理。
+Suspected Anomalies: 无明显异常，图像整体连贯，无可见的AI生成或局部编辑痕迹。
+Tool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因无局部异常，优先检查整体来源。",36.08,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145706_51264_0.json
+51264_0__original,original,51264,0,,Real,Real,整图来源模型得分极低支持真实拍摄，且无局部异常迹象,1,2,probe,probe,0.006634,,"{""probe"": 0.006634}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像展示了一艘在水面上行驶的气垫船，背景是树木和阴天天空。水面有明显的水花，船体和周围环境的纹理、光影和颜色自然，边缘清晰，无明显AI生成痕迹或局部编辑迹象。
+Suspected Anomalies: 无明显异常。
+Tool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因图像整体自然，无局部可疑区域，优先使用全局判断工具。",16.22,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145742_51264.json
+45269_0__edited,edited,45269,0,,Fake,Uncertain,整图AI生成概率高但视觉无异常，局部未测，证据矛盾且关键测量未校准,1,2,probe,probe,0.853097,,"{""probe"": 0.853097}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一辆白色校车停在建筑物前，背景有树木和阴天天空，地面有湿痕，右侧有警戒线和人员，整体场景自然，无明显拼接或生成痕迹。
+Suspected Anomalies: 无明显异常，图像纹理、光影、边缘过渡自然，未见明显AI生成或局部篡改迹象。
+Tool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因无局部异常，优先检测整体来源。",20.01,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145758_45269_0.json
+45269_0__original,original,45269,0,,Real,Real,整图来源工具得分低（0.2957）支持真实拍摄，无局部异常需进一步检测。,1,2,probe,probe,0.295707,,"{""probe"": 0.295707}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像显示一辆警车停在建筑物前，背景有树木和几名人员，整体场景自然，光照和阴影一致，纹理和边缘清晰，无明显AI生成痕迹。
+Suspected Anomalies: 无明显异常。
+Tool Target & Hypothesis: probe — 判断整图是否为AI生成，因无局部异常，优先使用全局判断工具。",15.34,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145818_45269.json
+69776_0__edited,edited,69776,0,,Fake,Uncertain,整图AI生成概率略高于阈值但属中间区间，且无局部编辑证据支持或反驳，证据不足,1,2,probe,probe,0.543052,,"{""probe"": 0.543052}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一条鱼在深蓝色水下环境中，背景有模糊的暗色斑块和散落的亮点，鱼体纹理清晰，边缘自然，光照和阴影过渡符合水下拍摄特征。
+Suspected Anomalies: 无明显异常，未见明显合成痕迹、重复纹理或不自然的边界。
+Tool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因无局部异常，优先检查整体来源。",17.81,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145834_69776_0.json
+69776_0__original,original,69776,0,,Real,Real,整图来源模型得分低（0.143）支持真实拍摄，且无局部异常；局部编辑未测量。,1,2,probe,probe,0.143124,,"{""probe"": 0.143124}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像展示一只水母在深蓝色水下环境中，身体呈半透明，顶部有发光的橙黄色斑点，触须细长且自然下垂。背景为均匀的深蓝色，带有少量颗粒状噪点和模糊的暗色斑块，整体光线柔和，无明显锐利边缘或不自然的纹理。
+Suspected Anomalies: 无明显异常；水母形态和背景纹理自然，未见明显拼接、重复或不协调的区域。
+Tool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因无局部异常，优先检查整体来源。",17.89,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145851_69776.json
+53969_2__edited,edited,53969,2,,Fake,Real,整图来源模型得分极低（0.0014），视觉无异常，支持为真实拍摄；局部编辑未测量但无视觉疑点。,1,2,probe,probe,0.001372,,"{""probe"": 0.001372}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像展示了一枚火箭矗立在建筑物前，背景是蓝色天空和一轮清晰的满月。火箭结构细节清晰，建筑轮廓分明，天空颜色均匀，月球表面纹理可见，整体光照和阴影一致，无明显拼接或合成痕迹。
+Suspected Anomalies: 无明显异常，图像整体视觉连贯，未见明显局部编辑或合成痕迹。
+Tool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因无具体局部疑点，优先使用全局判断工具。",17.83,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145909_53969_2.json
+53969_2__original,original,53969,2,,Real,Real,整图AI生成概率极低（0.0027），视觉无异常，支持真实拍摄。,1,2,probe,probe,0.002712,,"{""probe"": 0.002712}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像展示美国国会大厦在黄昏或黎明时分，天空呈蓝色渐变，月亮位于穹顶后方，建筑细节清晰，光影自然，无明显拼接或异常纹理。
+Suspected Anomalies: 无明显局部异常，月亮与建筑位置关系自然，未见明显AI生成痕迹或局部编辑迹象。
+Tool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因无局部异常，优先检查整体来源。",15.12,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145927_53969.json
+41234_0__edited,edited,41234,0,,Fake,Real,整图AI生成概率极低（0.011），视觉无异常，支持真实拍摄。,1,2,probe,probe,0.011022,,"{""probe"": 0.011022}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一条街道，有儿童、成人、车辆和施工设备，场景自然，光影和纹理符合真实相机拍摄特征，无明显AI生成痕迹。
+Suspected Anomalies: 无明显异常。
+Tool Target & Hypothesis: <call_probe></call_probe> — 用于判断整图是否为AI生成，因无局部异常，优先检查整体来源。",16.62,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145942_41234_0.json
+41234_0__original,original,41234,0,,Real,Real,整图来源模型得分极低（0.0022），支持真实拍摄；无局部异常，未测局部编辑但无需补充。,1,2,probe,probe,0.002246,,"{""probe"": 0.002246}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像显示一条街道，有两名儿童背对镜头行走，一名女性推着红色吸尘器，背景有卡车、工程车和树木，整体场景自然，光照和阴影一致，纹理细节丰富，无明显AI生成痕迹。
+Suspected Anomalies: 无明显异常，图像细节连贯，边缘自然，无重复纹理或不一致的物体。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整图是否为AI生成，因无局部异常，优先检查整体来源。",19.46,,sft_data/autosplice_visible_fast_20261201/local_views_run/traces/forensic_sft_session_20261201_145959_41234.json

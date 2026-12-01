@@ -561,6 +561,9 @@ FORENSIC_SYSTEM_PROMPT = build_forensic_prompt()
 # map and the confidence map.  Capping at two silently dropped the confidence
 # map — the model then saw a bright anomaly map with no reliability signal.
 MAX_REGION_IMAGES_PER_TURN = 3
+# The local-view input experiment attaches four overlapping crops to the
+# first turn.  This is input-only; tools and the controller are unchanged.
+MAX_INITIAL_LOCAL_VIEWS = 4
 
 # No-tool variant (G2-d condition 1): the RGB baseline must answer from the
 # image alone, so tool calls are forbidden instead of merely unavailable.
@@ -650,10 +653,15 @@ def build_messages(image_path: str, history: List[Dict[str, str]],
         content_blocks: List[dict] = []
 
         if "<image>" in value:
-            # Initial prompt: attach the original image.
+            # Initial prompt: attach the original image, then any optional
+            # first-turn local views (only the input experiment sets these).
             image = _load_image(image_path)
             if image is not None:
                 content_blocks.append({"type": "image", "image": image})
+            for region_path in list(turn.get("image_paths") or [])[:MAX_INITIAL_LOCAL_VIEWS]:
+                region = _load_image(region_path)
+                if region is not None:
+                    content_blocks.append({"type": "image", "image": region})
             text = value.replace("<image>\n", "").replace("<image>", "")
         else:
             text = value

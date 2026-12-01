@@ -4223,3 +4223,67 @@ Midjourney 样本是否保留。
   summary.json,report.md}}`；
 - 工具：`scripts/{diagnose_first_tool_hint,compare_first_action_hints}.py`；
 - 无新训练、无策略改动。
+
+### 14.19 2026-12-01 原图 vs 原图+2×2局部视图（Base，10 对）
+
+**目的/协议**
+
+- 验证仅增加局部视觉输入，能否让 Base 自主发现疑点并改选局部专家；不做
+  提示、不训练。对照为 §14.14 Base `fast_run`（只看原图）；实验组在同一首轮
+  加 4 个局部视图。
+- 10 对 = 编辑图 + 同源未编辑图，共 20 张；系统 prompt、Base Qwen、专家、
+  controller、阈值、`fast_real_guard=False`、FIRST LOOK 关闭、TruFor cache
+  均与对照相同。人工标注/配对/mask 只在离线评分。
+- 切分规则固定：2×2，每块覆盖原图 60%×60%，相邻约 20% 重叠；左上、右上、
+  左下、右下顺序。局部视图只是输入；所有 `Suspected Region`/call bbox 要求
+  使用原图归一化 `[ymin,xmin,ymax,xmax]`（0–1000）。
+- 20/20 完成、0 错误；20/20 首轮均实际送入 **5 张 PIL 图**（原图 + 4 视图），
+  第一张 44.6 s 含模型加载；总耗时 **389.2 s**（选中 20 张），对照 321.6 s。
+
+**结果**
+
+| 指标 | Base 原图 | Base + 2×2 局部视图 |
+|---|---:|---:|
+| 编辑图首轮 bbox 命中真值区域 | 0/10 | **0/10** |
+| 编辑图首轮直接调局部专家 | 0/10 | **0/10** |
+| 编辑图一次调用判对 Fake | 4/10 | **1/10** |
+| 编辑图 Fake / Real / Uncertain | 4 / 6 / 0 | **1 / 6 / 3** |
+| 编辑图调用总数 | 10 | **11** |
+| 编辑图耗时 | 181.7 s | **219.9 s** |
+| 原图首轮直接调局部专家 | 0/10 | **0/10** |
+| 原图 Fake 误报 | 0/10 | **0/10** |
+| 原图 Uncertain | 0 | **0** |
+| 原图 Real 正确 | 10/10 | **10/10** |
+| 原图调用总数 | 10 | **10** |
+| 原图耗时 | 139.9 s | **169.2 s** |
+
+- 局部视图没有带来首轮区域或局部首调；首轮仍全部为 probe。
+- 反而有 3 张编辑图从 Fake 变 Uncertain：`45269_0`（1 call）、`69776_0`
+  （1 call）、`51264_0`（probe→TruFor 0.9987，2 calls，最终仍 Uncertain）。
+  `54297_0` 仍是唯一一次调用判 Fake；其余 6 张编辑图仍 Real。
+- 原图 10/10 Real、0 Fake 误报、0 Uncertain，未新增局部首调或原图误报。
+- 代价：编辑图耗时 +38.2 s，原图 +29.3 s，选中 20 张总耗时 +67.6 s
+  （约 +21%）；调用 +1（51264 的第二次 TruFor）。
+- **区域框核查**：4 个 crop 的原始像素 box 已记录，20/20 首轮确认 5 图入模；
+  但模型 0/10 输出首轮 bbox（全部 none），所以本轮只能确认“局部视图→原图
+  坐标”的输入规则，无法用模型框做映射命中验证；离线首轮 bbox 仍为 0/10。
+- 人工提示参照（§14.18，仅首调）：Base 提示后局部首调 8/10。说明“给疑点”
+  能改变工具选择，而“加局部视图但不给疑点”不能。
+
+**结论**
+
+局部视图在本批 10 对上没有帮助，且降低了快判的决断性：一次调用判对 4→1，
+新增 3 个 Uncertain；原图无误报但耗时增加约 21%。不应把 2×2 局部视图直接
+接入当前快判输入。若继续，优先训练“从单图找疑点”的目标仍成立，但不能只靠
+增加固定切块；需要训练/筛选能自主定位线索的视觉表征，或设计更有效的局部
+视图策略后再对照。
+
+**产物**
+
+- `sft_data/autosplice_visible_fast_20261201/local_views_run/{records.json,
+  prompts/,views/,traces/,report.md,run_meta.json}`；
+- `sft_data/autosplice_visible_fast_20261201/local_views_comparison/{per_image.csv,
+  summary.json,report.md}`；
+- 工具：`scripts/{run_autosplice_local_views,compare_local_views}.py`；
+  `mllm/message_builder.py` 增加仅首轮可选的 `image_paths` 多图附加（默认不变）；
+- 无策略改动、无训练。
