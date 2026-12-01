@@ -4454,3 +4454,83 @@ Midjourney 样本是否保留。
 Columbia 自动预筛开发小试，未经人工盲审；不据此估计总体性能。本轮未改策略、
 未训练，未使用 Casiav1+。区域评分使用官方 camera2 区域，非二值人工编辑 mask；
 没有官方同源配对时不做配对结论。
+
+### 14.22 2026-12-01 Community Forensics 384 在 MNW q95 上的独立评测
+
+**目的**
+
+按 §14.x 的 MNW 外部评测协议，独立评测 Community Forensics（CF）能否补回 PROBE
+在 4 个 MNW 生成器上的整图生成漏检，以及会新增多少 DIV2K 真图误报。只做推理评测，
+未训练、未改 Agent、未改阈值、FIRST LOOK 保持关闭。
+
+**权重/代码版本**
+
+- 模型 `OwensLab/commfor-model-384`，revision
+  `6076002bf0d9dd37537f965ee2f06f826c333b61`。
+- 代码 `https://github.com/JeongsooP/Community-Forensics`，commit
+  `ee5b71d43db0f3779e1edd64ee927b13f2dd6ad4`。
+- 预处理器 `OwensLab/commfor-data-preprocessor`，revision
+  `3540a3f0d688f8bf492a8aed48613b891f88047e`。
+- 本地 `third_party/community_forensics/model_384/model.safetensors`，
+  87,262,324 bytes，sha256
+  `b89f36275f3bf5e2b040eee36597a8f19db051bff9a473a9cf7b2466284fb387`；
+  `config.json` sha256
+  `877416e73aac0fdbc1be723f5ddf674e78a2350305865ad9031564b287b60147`。
+- 架构 timm `vit_small_patch16_384.augreg_in21k_ft_in1k` + `Linear(384,1)`；
+  官方 state dict 的 `vit.` 前缀剥离后 strict 加载，无缺失/多余键。
+
+**运行协议**
+
+- 输入：`dataset/mnw_div2k/inputs_manifest.json` 的 `jpeg_q95` 共 100 张；
+  Adobe_Firefly_v4 / ByteDance_Seedream_v4 / Google_Imagen4 / Midjourney_v7
+  各 20 张 + DIV2K 真图 20 张。
+- 官方测试预处理：`Resize(440)` → `CenterCrop(384)` → `ToTensor`（0–1）→
+  ImageNet mean/std；logit 做一次 sigmoid，分数越高越倾向 AI 生成，阈值 0.5。
+- PROBE 复用 `sft_data/g8_external_eval/dev1_probe_20261026_2132/scores.jsonl`
+  的 q95 分数，按 `variant_id` 对齐，阈值同为 0.5；复算分组 TPR
+  .95/1.00/.90/.85 与既有汇总一致。
+- 2026-12-01 18:23 CST，100/100 完成、0 错误，耗时 3.81 s（RTX 4080）。
+- 管线校验：官方仓库 `test_images/00000274.png`、`00000845.png` 复跑得
+  0.9988、0.9569，与官方 notebook 完全一致；`00000420.png` 下载截断未用。
+
+**总体结果（80 生成 + 20 真图）**
+
+| 专家 | TPR | TNR | 平衡准确率 | AUROC |
+|---|---:|---:|---:|---:|
+| Community Forensics 384 | **0.450** | 0.950 | 0.700 | **0.771** |
+| PROBE | **0.925** | 0.950 | 0.938 | **0.994** |
+
+- 判定一致 60/100；OR 融合 TPR 0.925、TNR 0.900；AND 融合 TPR 0.450、TNR 1.000。
+- 结论：CF 补回 PROBE 漏检 **0/6**；CF 漏而 PROBE 判对 **38** 张；双方共同漏检
+  **6** 张；CF 新增真图误报 **1** 张（DIV2K 0879，CF 0.6290 / PROBE 0.0063），
+  PROBE 误报而 CF 判对 1 张（DIV2K 0857，CF 0.0011 / PROBE 0.5684），共同误报 0。
+- OR 融合没有任何召回收益，只多 1 张真图误报，故 CF 不适合作为 MNW 的整图第二专家。
+
+**分组结果（每组 20 生成 + 同一批 20 真图）**
+
+| 生成器 | CF TPR | PROBE TPR | CF AUROC | PROBE AUROC |
+|---|---:|---:|---:|---:|
+| Adobe_Firefly_v4 | 0.65 | 0.95 | 0.863 | 0.995 |
+| ByteDance_Seedream_v4 | 0.65 | 1.00 | 0.893 | 1.000 |
+| Google_Imagen4 | 0.25 | 0.90 | 0.665 | 0.990 |
+| Midjourney_v7 | 0.25 | 0.85 | 0.665 | 0.990 |
+
+- CF 分数双峰：Adobe/ByteDance 中位数 0.819/0.840，Imagen4/Midjourney 仅
+  0.043/0.085；后两组分别 11/20、10/20 的生成图 CF 分数 < 0.1。
+- q95 不是主因：补充诊断中 CF 生成图均分 original 0.586 / q95 0.601，真图均分
+  0.272 / 0.091；压缩主要压低真图分数，未压低生成图分数。
+
+**产物**
+
+- `sft_data/commfor_mnw_20261201/{per_image.csv,comparison.csv,scores.jsonl,
+  metrics.json,run_meta.json,report.md}`；
+- 工具：`scripts/{commfor_mnw_eval,commfor_mnw_compare}.py`。
+
+**边界与下一步**
+
+- 每生成器 20 张、单阈值、单中心裁剪、无 TTA；结论只针对本 MNW q95 子集，
+  不外推到 CF 论文基准。
+- GenImage 对照建议：可做一次低成本 dev 诊断（现有
+  `sft_data/g8_external_eval/genimage_dev_20261102/scores_probe_only.jsonl`
+  6,299 张，CF 约 4–5 分钟），仅用于判断 CF 是“只在 MNW 弱”还是“整体弱”；
+  不扩全量、不接入 Agent。优先级低，不影响当前配置。
