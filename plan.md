@@ -4841,3 +4841,101 @@ LOOK 保持关闭，也不改变首轮自主选工具路径。
 
 只跑 Columbia 15+10 开发集；未改专家/阈值/深判，未训练，FIRST LOOK 关闭。
 样本量小，不能外推总体性能。
+
+### 14.26 2026-12-01 五数据集 40 张 Base 快判小试
+
+**目的/样本**
+
+用当前默认快判做一次跨数据集开发小试，观察 Base Qwen 的总体判定和自主工具
+调用；只评测，不改 Agent/规则/阈值，不训练。固定种子 **20261201**，共 40 张
+JPEG-q95，每张单图独立 session，标签/配对/mask 只在离线统计使用。
+
+- GenImage：4 张生成图（随机抽 4 个不同生成器，BigGAN、Glide、SD15、VQDM）
+  + 4 张真图；只取 `no_known_use=True`。
+- MNW + DIV2K：四个 MNW 生成器各 1 张 + 4 张 DIV2K 真图。
+- AutoSplice：从 220 张 dev localization subset 随机抽 4 个 forged base，各取
+  1 个编辑 variant + 同源 authentic；本轮抽中 50949_2、64392_2、70124_2、
+  43680_2。
+- Columbia：从 25 张 dev screen 随机抽 4 张 spliced + 4 张 authentic。
+- EditBench generated：从 20 对 dev 随机抽 4 对；原图和编辑图的**总体真值都
+  按 Fake**（原图本身是生成的），分两组统计。
+- 样本清单：`sft_data/five_dataset_screen40_20261201/{samples.json,samples.csv}`。
+  随机种子抽中了 AutoSplice 43680、EditBench 086_gecko 等此前分析过的样本，
+  未按此前结果剔除，存在轻微选择偏差；这是 40 张开发小试，不是随机总体估计。
+
+**配置**
+
+- Base Qwen3-VL-8B-Instruct @ `0c351dd0`，fast，greedy/non-thinking，
+  probe+trufor；模型自主选择工具。
+- FIRST LOOK 关闭、`fast_real_guard=False`、四宫格关闭、LoRA 关闭；阈值不变。
+- 2026-12-01 19:32:23–19:43:57 CST；40/40 完成、0 错误；总耗时 693.6 s。
+
+**总体结果**
+
+| 数据集 | n | 判对（弃权计入分母） | Fake 检出 | 真图误报 | 弃权 | 首调 probe/trufor | 调用 | 耗时 |
+|---|---:|---:|---:|---:|---:|---|---:|---:|
+| GenImage | 8 | 6/8（75.0%） | 3/4 | 1/4 | 1 | 8/0 | 8 | 145.3 s |
+| MNW | 8 | 5/8（62.5%） | 2/4 | 1/4 | 2 | 8/0 | 9 | 168.6 s |
+| AutoSplice | 8 | 5/8（62.5%） | 2/4 | 1/4 | 0 | 8/0 | 8 | 106.8 s |
+| Columbia | 8 | 4/8（50.0%） | 0/4 | 0/4 | 1 | 8/0 | 9 | 144.6 s |
+| EditBench | 8 | 8/8（100.0%） | 8/8 | — | 0 | 8/0 | 8 | 128.2 s |
+| **合计** | 40 | **28/40（70.0%）** | **15/24** | **3/16** | **4** | **40/0** | **42** | **693.6 s** |
+
+- 总准确率 28/40 = 70.0%，弃权 4 张计入分母；判错 8 张。
+- 总调用 42 次，均值 1.05 次/图；总耗时 693.6 s，均值 17.34 s/图。
+- **首调专家 40/40 都是 probe，没有任何一张首调 TruFor；首轮 `Suspected Region`
+  也 40/40 为 `none`。** 只有 2/40 在 probe 后补调 TruFor（MNW Midjourney、
+  Columbia sub_07），两张都判 Uncertain，没有转为 Fake。
+- 真图误报 3 张：GenImage `54040988...`、MNW DIV2K 0857、AutoSplice
+  64392 authentic；Columbia 0。
+
+**拼接图局部首调 / Fake 依据**
+
+| 子集 | n | 局部首调 | 比例 | 判 Fake | Fake 依据 |
+|---|---:|---:|---:|---:|---|
+| AutoSplice 编辑图 | 4 | 0 | 0.0% | 2 | probe_only 2 |
+| Columbia spliced | 4 | 0 | 0.0% | 0 | — |
+
+- AutoSplice：50949_2 Real、64392_2 Fake、70124_2 Fake、43680_2 Real；
+  两张 Fake 都是 probe 单调用，没有局部证据。同源真图 64392 authentic 被
+  probe 0.981 误报为 Fake。
+- Columbia：4 张 spliced 中 0 Fake、1 Uncertain（sub_07，probe→TruFor 0.999，
+  TruFor 高响应但未证明内容变化）、3 Real；4 张 authentic 全部 Real，包括
+  右边缘高响应的 `kodakdcs330_02_sub_01`。
+
+**EditBench generated：原图 / 编辑图分开**
+
+| 组 | n | 判 Fake | 判 Real | 弃权 | 首调 probe/trufor | 提到局部编辑 | 局部编辑为依据 | Fake 依据 |
+|---|---:|---:|---:|---:|---|---:|---:|---|
+| original（生成原图） | 4 | 4 | 0 | 0 | 4/0 | 4 | **0** | probe_only 4 |
+| edited（局部编辑版） | 4 | 4 | 0 | 0 | 4/0 | 4 | **0** | probe_only 4 |
+
+- 两组总体真值都按 Fake 计；8/8 都是 probe 单调用判 Fake。
+- 8/8 报告都只把局部编辑写成“未测量/未检测/非必需”的限制，**没有一张把
+  局部编辑作为 Fake 的判定依据**；主要依据都是 probe 的整图 AI 生成分数。
+
+**结论**
+
+- 这批 40 张里，Base Qwen 的自主调用几乎固定为“先 probe”，即使 Fast prompt
+  允许并鼓励在具体局部疑点下先调局部专家；40/40 首轮不写区域，局部首调
+  0/8（AutoSplice+Columbia 拼接图）。
+- 判 Fake 主要靠 probe 的整图生成分数；TruFor 只在 2 张 Uncertain 上被补调，
+  没有改变判决。EditBench 的编辑图也没有把局部编辑写为依据。
+- 真图误报 3 张全部来自 probe 高分；Columbia 的右边缘高响应真图仍判 Real，
+  没有因 TruFor 新增误报。
+- 这是 40 张开发小试，不能外推总体性能；但“首调 probe 固化、局部工具被动
+  补调”与本轮 AutoSplice/Columbia 的低检出一致，后续若要提高局部编辑检出，
+  需要先解决首轮视觉定位/工具选择，而不是只换专家阈值。
+
+**产物**
+
+- `sft_data/five_dataset_screen40_20261201/{samples.json,samples.csv,records.json,
+  run_meta.json,traces/,analysis/{per_image.csv,summary.json,report.md}}`；
+- 工具：`scripts/{build_five_dataset_screen40,run_five_dataset_screen40,
+  analyze_five_dataset_screen40}.py`；
+- `run.log`、`trufor_raw/` 为本地产物，不入库。
+
+**边界**
+
+40 张开发小试，样本量小且随机抽中若干旧样本；不能外推总体性能。未改
+Agent/规则/阈值，未训练，FIRST LOOK/Real guard/四宫格/LoRA 均关闭。

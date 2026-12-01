@@ -1644,3 +1644,12 @@
 * **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`scripts/run_columbia_dev_fast.py`、`tests/test_fast_real_guard.py`、`plan.md`、`claude_operation_log.md`；新增 `scripts/analyze_columbia_guard.py`、`sft_data/columbia_uncompressed_20261201/{fast_run_guard_20261201/{records.json,run_meta.json,traces/},guard_comparison/{per_image.csv,comparison.json,report.md}}`、`guard_run.log`。
 * **执行结果与验证状态**：guard 触发 17/25（拼接 7、真图 10），补调 7 张、说明结案 10 张。拼接 Fake 8/15→8/15；原漏检 7 张 **0 张改 Fake、0 张改 Uncertain、7 张仍 Real**；真图 **0 新增 Fake、0 新增 Uncertain**；调用 27→34（+7），耗时 504.8→659.2 s（+154.4 s）；拼接局部首调 6/15→6/15，基线 6/6 全部保留。6 张补调 TruFor 的独立分数 0.8353–0.9999，但模型均以“高响应只是候选、没有具体内容变化证据”维持 Real；`nikond70_canonxt_sub_04` 未补调，以“无局部可疑区域”说明后维持 Real。右边缘高响应真图 `kodakdcs330_02_sub_01` guard 触发但未调用 TruFor，仍 Real，无新增误报。
 * **置信度或遗留待办（TODO）**：guard 机制运行正确但判决无收益，按当前行为不建议作为默认快判规则；若继续，应改“可靠区域高响应 + 原图弱疑点如何互相支持”的采信标准，而不是继续增加补调次数，并需在新样本回归，避免在本轮 7 张上过拟合。本轮未做该进一步修改，未改专家/阈值/深判，未训练，FIRST LOOK 关闭。
+
+### [2026-12-01 19:45] - §14.26 五数据集 40 张 Base 快判小试
+
+* **当前操作动作**：按固定种子 20261201 从现有开发/评测清单选 40 张 JPEG-q95（GenImage 4 生成+4 真图、MNW 四生成器各 1+4 DIV2K、AutoSplice 4 对、Columbia 4 spliced+4 authentic、EditBench generated 4 对），用当前默认 Base 快判逐张跑；标签/配对/mask 只在离线统计使用。
+* **对应计划锚点**：`plan.md` §14.26；`sft_data/five_dataset_screen40_20261201/`。
+* **核心变更说明**：新增 `scripts/{build_five_dataset_screen40,run_five_dataset_screen40,analyze_five_dataset_screen40}.py`；Base Qwen3-VL @ `0c351dd0`、fast、greedy/non-thinking、probe+trufor；FIRST LOOK、fast_real_guard、四宫格、LoRA 全关。40/40、0 错误，19:32:23–19:43:57，总耗时 693.6 s。
+* **涉及/修改的文件清单**：新增 `sft_data/five_dataset_screen40_20261201/{samples.json,samples.csv,records.json,run_meta.json,traces/,analysis/{per_image.csv,summary.json,report.md}}`；修改 `plan.md`、`claude_operation_log.md`、`.gitignore`（忽略本地 `trufor_raw/`）。
+* **执行结果与验证状态**：总体 **28/40 = 70.0%**（弃权 4 计入分母）；Fake 检出 **15/24**，真图误报 **3/16**，弃权 4；42 次调用，693.6 s。分数据集：GenImage 6/8、MNW 5/8、AutoSplice 5/8、Columbia 4/8、EditBench 8/8。**首调专家 40/40 都是 probe，首轮 `Suspected Region` 40/40 为 none；只有 2/40 在 probe 后补调 TruFor（MNW Midjourney、Columbia sub_07），均 Uncertain，无转 Fake。** AutoSplice 编辑图局部首调 0/4，2 张 Fake 均为 probe_only；Columbia spliced 局部首调 0/4，0 Fake、1 Uncertain、3 Real；4 张 Columbia authentic 全 Real。EditBench 原图/编辑图各 4/4 Fake，均 probe_only；8/8 报告只把局部编辑写成未测量限制，0/8 作为判定依据。真图误报为 GenImage 1、MNW 1、AutoSplice 1（64392 authentic），Columbia 0。
+* **置信度或遗留待办（TODO）**：40 张开发小试，样本量小且随机抽中 AutoSplice 43680、EditBench 086_gecko 等旧样本，存在轻微选择偏差，不能外推总体性能；但“首调 probe 固化、局部工具被动补调”与 AutoSplice/Columbia 低检出一致。未改 Agent/规则/阈值，未训练；FIRST LOOK/Real guard/四宫格/LoRA 均关闭。
