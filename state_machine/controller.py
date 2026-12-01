@@ -972,16 +972,13 @@ class ForensicStateMachine:
                         local_followup_hint_sent = True
                         other_tools = [self._tool_id(source)
                                        for source in other_local]
-                        pim_note = (" 当前可选专家包括 `pim`。"
-                                    if "pim_expert" in other_local else "")
                         hint = (
                             "[System: 局部证据复核提示：当前局部工具已返回对齐的"
                             "原图/异常图（以及可用时的可靠性图）。如果你在同一区域"
                             "看到具体疑点（物体、接缝、背景或文字），而该工具在"
                             "该处可靠性低、覆盖不足或定位不清，可以调用另一位局部"
                             "专家复核：" + "、".join(f"`{name}`" for name in other_tools)
-                            + "。" + pim_note + "疑点是否值得补测由你判断；若现有"
-                            "证据已足够，可继续。]"
+                            + "。疑点是否值得补测由你判断；若现有证据已足够，可继续。]"
                         )
                         local_followup_hints.append({
                             "after_expert": last_evidence_source,

@@ -245,3 +245,46 @@ def test_fast_receives_local_followup_hint_without_last_check(tmp_path):
     assert len(hints) == 1
     assert "pim" in hints[0]
     assert result["final_verdict"]["local_followup_hints"][0]["other_tools"] == ["pim"]
+
+
+def test_local_capability_lets_either_tool_go_first_in_both_modes():
+    fast = build_forensic_prompt(("probe", "trufor", "pim"), request_mode="fast")
+    deep = build_forensic_prompt(("probe", "trufor", "pim"), request_mode="deep")
+    for prompt in (fast, deep):
+        lowered = prompt.lower()
+        assert "<call_trufor>" in prompt and "<call_pim>" in prompt
+        assert "either local tool may be called first" in lowered
+        assert "pim can be called first" in lowered
+        assert "it can be called first for a general local check" in lowered
+        assert "text/letter region remains suspicious" not in lowered
+        assert "second local view" not in lowered
+
+
+def test_pim_can_be_first_in_fast_mode_and_hint_names_trufor(tmp_path):
+    path = tmp_path / "pim-first-fast.png"
+    Image.new("RGB", (128, 128), (20, 30, 40)).save(path)
+    fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
+                         request_mode="fast", last_check=False)
+    fsm._mllm = ScriptedMLLM([CALL_PIM, FAST_FINAL])
+    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces-pim-first-fast"))
+    result = fsm.run(str(path), "Fake")
+    hints = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user" and "局部证据复核提示" in turn["value"]]
+    assert len(hints) == 1
+    assert "trufor" in hints[0] and "pim" not in hints[0].split("：")[0]
+    assert result["final_verdict"]["local_followup_hints"][0]["other_tools"] == ["trufor"]
+
+
+def test_pim_can_be_first_in_deep_mode_and_hint_names_trufor(tmp_path):
+    path = tmp_path / "pim-first-deep.png"
+    Image.new("RGB", (128, 128), (20, 30, 40)).save(path)
+    fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
+                         request_mode="deep", last_check=False)
+    fsm._mllm = ScriptedMLLM([CALL_PIM, DEEP_FINAL])
+    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces-pim-first-deep"))
+    result = fsm.run(str(path), "Fake")
+    hints = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user" and "局部证据复核提示" in turn["value"]]
+    assert len(hints) == 1
+    assert "trufor" in hints[0]
+    assert result["final_verdict"]["local_followup_hints"][0]["other_tools"] == ["trufor"]

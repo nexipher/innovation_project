@@ -5362,3 +5362,61 @@ LAST CHECK 开关无关”的要求；测试也确认两种模式在 LAST CHECK 
 
 6 对开发样本、12 张图；未使用 100 对留出集；PIM 无图级分数/置信图；未改专家池、
 阈值、对齐裁剪或两个开关默认值，未训练。
+
+### 14.32 2026-12-01 共用局部专家选择规则：TruFor / PIM 都可首调
+
+**规则**
+
+- TruFor 和 PIM 都是 local_manipulation 工具，二者都可以首调；不再把 PIM 写成
+  “第二视角”或主要用于文字/字母。
+- **PIM 首调**：原图已有具体区域疑似被填补、重绘或替换，且优先任务是定位这处
+  疑似生成式编辑时，可以直接调用 PIM。PIM 只返回异常热图和候选区域，没有图级
+  分数、没有 confidence map。若模型认为热图难以采信或解释，可再调用 TruFor，
+  结合其异常图和可靠性图复核同一区域。
+- **TruFor 首调**：需要通用局部检查，或需要同时看异常图和可靠性图判断证据质量
+  时，可以先调用 TruFor。TruFor 返回后，如果同一区域因低可靠性、覆盖不足或
+  定位不清仍有疑点，且会影响当前结论，可以调用 PIM 复核。
+- 任一局部专家返回后，只提示仍可用且未调用的另一位局部专家；是否补测由模型
+  决定。快判/深判共用同一套规则，与 FIRST LOOK / LAST CHECK 开关无关。
+
+**代码改动**
+
+- `experts/capability_registry.json`：
+  - `local_manipulation` 的 `model_description` / `provides` 改为“Either local
+    tool may be called first”，并写明 PIM 首调场景、TruFor 首调场景及同区域
+    二次复核条件。
+  - `trufor.model_note` 改为通用局部检查/需异常+可靠性图时可首调；PIM 可在
+    具体填补/重绘/替换区域定位优先时首调。
+  - `pim.model_note` 改为 map-only 首调描述；热图难采信时可调 TruFor 同区域
+    复核；删除“文字/字母”“第二视角”旧描述。
+- `state_machine/controller.py`：局部证据返回提示不再带 PIM 专用句子，只列出
+  仍可用且未调用的另一位局部专家；保留 `local_followup_hints` 审计。
+- 未改阈值、TruFor 对齐裁剪、FIRST LOOK / LAST CHECK 默认值；未跑新的 Base
+  Qwen 会话。
+
+**验证**
+
+- 生成提示核对：快判/深判 prompt 均包含 `<call_trufor>`、`<call_pim>`，
+  包含“either local tool may be called first”“PIM can be called first”
+  “it can be called first for a general local check”；不再包含
+  “text/letter region remains suspicious”“second local view”。
+- Mock 调用顺序：
+  - 快判 LAST CHECK 关闭，TruFor 首调 → 收到提示，`other_tools=["pim"]`；
+  - 深判 LAST CHECK 关闭，TruFor 首调 → 收到提示，`other_tools=["pim"]`；
+  - 快判 LAST CHECK 关闭，PIM 首调 → 收到提示，`other_tools=["trufor"]`；
+  - 深判 LAST CHECK 关闭，PIM 首调 → 收到提示，`other_tools=["trufor"]`。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
+- 旧版 EditBench 6 对 A/B 仍作为基线：A/B 均 8/12 总体、5/12 局部，PIM 调用
+  0/12（§14.31）；本轮只验证提示和调用顺序，未用新的 Base Qwen 结果覆盖它。
+
+**产物**
+
+- 修改 `experts/capability_registry.json`、`state_machine/controller.py`、
+  `tests/test_shared_first_look_last_check.py`；
+- 更新 `plan.md`、`claude_operation_log.md`。
+
+**边界**
+
+本轮只做代码修改和轻量测试；没有新模型推理，不能据此声称 PIM 在新规则下会被
+Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、阈值、对齐裁剪或
+两个开关默认值，未训练。

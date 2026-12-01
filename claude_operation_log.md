@@ -1698,3 +1698,12 @@
 * **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`experts/capability_registry.json`、`mllm/message_builder.py`、`tests/test_shared_first_look_last_check.py`、`scripts/run_pim_acceptance6.py`、`plan.md`、`claude_operation_log.md`；新增 `scripts/{build_pim_editbench6_holdout,analyze_pim_editbench6}.py`、`sft_data/pim_editbench6_20261201/{samples.json,trufor_arm/,pim_arm/,comparison/}`。
 * **执行结果与验证状态**：A 组 8/12 总体、5/12 局部、24 calls、774.1 s；B 组 8/12、5/12、24 calls、812.6 s。**PIM 实际调用 0/12**；B 组确在 TruFor 证据后收到 `局部证据复核提示`，但模型均以“TruFor 已覆盖/足够、PIM 非必需”跳过；无 PIM 热图/IoU，无可评补回。局部变化 1 张：112 edited Not tampered→Uncertain（非 PIM 证据导致，真值 Tampered，不是改善）；总体变化 0；原图局部 Tampered 误报 0。测试确认快判/深判在 LAST CHECK 关闭时仍收到证据返回复核提示；全量 `pytest -q`：**1719 passed, 4 skipped**。
 * **置信度或遗留待办（TODO）**：规则位置已按用户要求移到共用能力说明和 TruFor 证据返回点，但 Base Qwen 在本批 6 对中仍不选择 PIM。不能声称 PIM 改善局部结论；不建议默认启用。若继续，需要改“何时必须补测”的选择策略或固定第二视图，并在新样本重新验收。未使用 100 对留出集；未改阈值/对齐裁剪/开关默认值，未训练。
+
+### [2026-12-01 23:21] - §14.32 共用局部专家选择规则：TruFor / PIM 都可首调
+
+* **当前操作动作**：更新共用的 local_manipulation 能力注册表和局部证据返回提示，明确 TruFor 与 PIM 都可首调：PIM 适合“具体区域疑似填补/重绘/替换且优先定位”，TruFor 适合通用局部检查或需要异常图+可靠性图判断；任一工具返回后只提示仍可用且未调用的另一位，由模型决定。删除 PIM“第二视角/文字字母”旧描述。快判/深判共用，与 FIRST LOOK/LAST CHECK 无关。
+* **对应计划锚点**：`plan.md` §14.32；`experts/capability_registry.json`、`state_machine/controller.py`。
+* **核心变更说明**：`local_manipulation` capability 的 model_description/provides 改为 both-first 规则；`trufor.model_note`/`pim.model_note` 更新；controller 的局部证据提示去掉 PIM 专用句子，只列另一位可用且未测量的局部工具。未改阈值、TruFor 对齐裁剪、FIRST LOOK/LAST CHECK 默认值；本轮不跑新模型。
+* **涉及/修改的文件清单**：修改 `experts/capability_registry.json`、`state_machine/controller.py`、`tests/test_shared_first_look_last_check.py`、`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：快判/深判 prompt 均含两种首调说明，且不含旧的“text/letter region remains suspicious”“second local view”；mock 会话验证两种模式下 LAST CHECK 关闭时，TruFor 首调提示 `other_tools=["pim"]`、PIM 首调提示 `other_tools=["trufor"]`。全量 `pytest -q`：**1722 passed, 4 skipped**。
+* **置信度或遗留待办（TODO）**：旧 EditBench 6 对 A/B 仍作为基线（A/B 8/12 总体、5/12 局部、PIM 0/12），本轮未用新 Base Qwen 覆盖；因此只验证提示/调用顺序，不声称新规则会促使模型实际选择 PIM。若继续，需要在新样本上重跑 A/B。未改专家池/阈值/对齐裁剪/开关默认值，未训练。
