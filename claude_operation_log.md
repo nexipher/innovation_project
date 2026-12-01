@@ -1626,3 +1626,12 @@
 * **涉及/修改的文件清单**：新增 `sft_data/autosplice_pim_trufor_20261201/{inputs.json,trufor/{report.json,raw/},pim/{report.json,raw/},comparison/{per_pair.csv,comparison.json,report.md,heatmaps/,cases/}}`；修改 `plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：编辑图定位 IoU>=0.1：TruFor **10/10**、PIM **10/10**；IoU 均值 **0.702 vs 0.632**；mask 覆盖均值 **0.773 vs 0.675**。PIM 补回 TruFor 漏检 **0/10**，双方都定位 10 对、都漏 0 对。PIM 在 4 对 IoU 更高（53969、62070、68471、69776），但 69776 原图同区已有 **76.7%** 高响应；干净补充仅 62070（额外覆盖 23.9%，原图同区 0.09%）和 68471（37.6%，0%），两对均已被 TruFor 定位。TruFor 在 41234 明显更强（0.710 vs 0.101）。原图同 mask 区 >=10%：PIM 仅 69776、TruFor 仅 68471；PIM 新增原图总响应 51264/62070/69776，TruFor 新增 45269/53969/68471/70091。PIM 编辑特异 8/10，低于 TruFor 9/10。
 * **置信度或遗留待办（TODO）**：**不建议让 PIM 进入深判按需复核小试**：TruFor 本批无对级漏检，PIM 的少数像素级增益不足以改变判决，且存在原图同区预存响应和 41234 贴近命中线的问题。若未来仍试，只能限定为 TruFor 已定位但覆盖不足、PIM 原图同区 <10%、Δ>=0.2 的样本，并先在更多编辑类型上验证。10 对样本小，不能外推总体性能。
+
+### [2026-12-01 18:49] - §14.24 Columbia 25 张 TruFor 独立结果
+
+* **当前操作动作**：复用 §14.21 的 15 张拼接图 + 10 张真图（同一批 JPEG-q95），沿用快判已有的 8 张 TruFor cache，补跑 7 张拼接图和 10 张真图；每张单图推理，官方 camera2 mask 只做离线评分。重点统计快判漏掉的 7 张拼接图。
+* **对应计划锚点**：`plan.md` §14.24；`sft_data/columbia_uncompressed_20261201/`。
+* **核心变更说明**：新增 `scripts/{build_columbia_trufor_inputs,analyze_columbia_trufor}.py`；复用 `scripts/trufor_editbench_dev15_eval.py`。先复制快判 8 个 TruFor cache 到 `trufor_full/cache/`，实际只对 17 张新图前向；25/25、0 失败、13.75 s。复用 8 张分数与快判 records 最大差 **4.59e-07**。
+* **涉及/修改的文件清单**：新增 `sft_data/columbia_uncompressed_20261201/{trufor_inputs.json,trufor_full/{report.json,raw/,cache/},trufor_analysis/{per_image.csv,fast_missed7.csv,summary.json,report.md,heatmaps/,cases/}}`；修改 `plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：拼接图 15/15 图级检出、14/15 定位命中、14/15 两项都满足；8 张复用全部命中。快判漏掉的 7 张：**7/7 图级检出、6/7 定位命中、6/7 两项都满足**；sub_09 分数 0.9982 但 IoU 0.005（高响应在 camera2 之外），其余 6 张 IoU 0.172–0.981。真图 1/10 图级误报（kodakdcs330_02_sub_01，0.7361，高响应在右边缘和底部椅脚）；原图高响应 >=1% 共 6/10，多为边缘/背景带。
+* **置信度或遗留待办（TODO）**：独立 TruFor 对快判漏检有明确补充价值，建议下一步做“固定提供 TruFor 证据的快判对照”，但保持 Agent 自主判决，分数/区域作为证据而非标签；对照需处理 sub_09 的“分数高但区域不对”和 kodakdcs330_02_sub_01 的真图误报。本轮未跑该对照，未改 Agent/规则/阈值，未训练，FIRST LOOK 保持关闭。
