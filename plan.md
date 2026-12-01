@@ -4342,3 +4342,19 @@ Midjourney 样本是否保留。
 
 当前仅记录来源与申请阻塞，未获取 Columbia 图像、未制作样本/审核页、未跑模型、
 未改策略。Columbia 数据仅用于研究对照，不再分发。
+
+**2026-12-01 15:33 上传核对**
+
+- 全局数据集：GenImage 8 个生成器各 1000 张，共 8000 张原图；q95 目录同数。
+  MNW+DIV2K 共 1100 张（Fake 1000 / Real 100；四组生成器各 250 + DIV2K 100），
+  另有 100 源 × 2 条件的 200 条 q95/original 评测输入。
+- 局部篡改：AutoSplice 2273 张 Authentic、3621 张 Forged_JPEG100、1710 个
+  Mask；q95 对应 2273/3621。EditBench generated 120 对（dev 20、holdout 100；
+  117 对通过严格局部核验）。
+- Columbia Uncompressed：`dataset/Columbia/` 已上传
+  `4cam_auth.tar.bz2`（245,227,548 B）和 `4cam_splc.tar.bz2`
+  （156,194,726 B）；`bzip2 -t` 均通过。auth 183 张 TIFF + 366 个 edgemask，
+  splc 180 张 TIFF + 360 个 edgemask；目前仍是压缩包，**尚未解压**，因此
+  Columbia 的样本筛选/审核页仍未开始。
+- 分类确认：全局 = GenImage + MNW；局部 = Columbia + AutoSplice + EditBench。
+  本轮只核对上传与数量，未跑模型、未做样本选择。
