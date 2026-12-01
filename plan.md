@@ -3502,6 +3502,7 @@ subsampling=2）。按生成底图分组：已有 5 对 + 新增 15 对为开发
   Baidu 两个 checkpoint 链接。2026-12-01 实测 `drive.google.com` 从本实例
   TCP 连接超时；Baidu 分享页可达但需要账号/客户端，无法在 shell 内取得权重；
   Hugging Face / ModelScope 未找到官方镜像。**PIM 权重缺失，本轮未跑 PIM**。
+  （2026-12-01 10:06 用户上传 PIM 权重后已补测，见 §14.11。）
 - **IML-ViT**：代码固定 commit `07dd2be0…`、官方权重
   `iml-vit_checkpoint_trufor_20231104.pth`（367,195,954 B，sha256
   `9fa9ae88…`）均在本机；`strict=True` 加载 212 tensors，CUDA 前向 10 张
@@ -3560,4 +3561,83 @@ PIM 仍缺官方权重；若要继续，需要用户上传 PIM checkpoint 或提
 - `scripts/{compare_iml_vit_editbench5,iml_vit_autosplice_eval}.py`（后者复用）；
 - `sft_data/editbench_iml_vit_20261201/{inputs.json,iml_vit/,comparison/}`；
 - 本节的逐图 CSV `comparison/per_image.csv`、`comparison.json`、`report.md`；
+- `plan.md`、`claude_operation_log.md`。
+
+### 14.11 2026-12-01 PIM 上传权重后的 5 对独立评测
+
+**资产/环境**
+
+- 权重：`/root/autodl-tmp/third_party/pim/weights/ckpt.pth`，667,463,871 B，
+  sha256 `ee57e86d542f8555…`；已链接到 `repo/model/ckpt.pth`。
+- 代码：作者仓库 `ChenqiKONG/PIM` 的 `main` 归档放在
+  `/root/autodl-tmp/third_party/pim/repo`（同级 `weights/`）。
+- 隔离环境：`/root/autodl-tmp/third_party/pim/venv`，复用本机
+  torch 2.5.1+cu124 / torchvision / timm，安装纯 Python mmcv 1.7.2；为避开
+  旧 mmcv 的 `_ext` 依赖，只保留 PIM 需要的 Swin/UPer 模块的 mmseg 包初始化。
+  官方原 environment.yml 的 Python 3.7 / torch 1.8 / CUDA 10.2 组合不适配
+  RTX 4080；这是兼容性隔离环境，不改模型代码。
+- 单图 smoke：`eb_gen_029_pig__edited`，strict load 720/720 tensors、
+  missing/unexpected/mismatch 全 0；单张前向 0.49 s，GPU 峰值
+  1.14 GB allocated / 1.47 GB reserved。
+
+**协议**
+
+- 同一批 5 对 EditBench 的 10 张 JPEG-q95；逐张输入，不 batch。
+- PIM 只输出 manipulation probability map；softmax(logits)[:,1] 按作者脚本
+  量化到 uint8、resize 回原图。**没有图级 score，不补造分数**；用 p>=0.5
+  的高响应面积、编辑图 IoU/F1/precision/recall。
+- TruFor 沿用既有 `analysis/trufor/` 结果（score>=0.5、IoU>=0.1），mask 只在
+  推理后用于离线评估。
+
+**结果**
+
+| pair | TruFor 编辑 IoU | PIM 编辑 IoU | PIM precision/recall | TruFor 原图 mask high | PIM 原图 mask high | PIM 原图总 high |
+|---|---:|---:|---|---:|---:|---:|
+| `pig` | 0.187 | **0.539** | 0.979 / 0.546 | 0.0004 | **0.446** | 0.162 |
+| `dog` | 0.000 | 0.005 | 1.000 / 0.005 | 0.0007 | 0.000 | 0.002 |
+| `sawfish` | 0.601 | **0.620** | 0.970 / 0.632 | 0.000 | 0.000 | 0.004 |
+| `triangle` | 0.293 | 0.271 | 0.745 / 0.299 | 0.072 | 0.0002 | 0.021 |
+| `three` | 0.420 | 0.035 | 0.550 / 0.036 | 0.788 | 0.023 | 0.017 |
+
+- 编辑图定位（IoU>=0.1）：TruFor **4/5**，PIM **3/5**；编辑 IoU 均值
+  **0.300 vs 0.294**。PIM 定位到 pig/sawfish/triangle，未定位 dog/three。
+- **猪**：PIM IoU 0.539 明显高于 TruFor 0.187，但 PIM 原图 mask 内已有
+  **44.6%** 高响应（TruFor 0.04%），热图显示 PIM 在原图就把整只猪标红；
+  这个 IoU 增益主要来自“对猪本身的响应”，不是编辑特异定位。PIM 编辑图
+  precision 0.979 / recall 0.546，相对 TruFor 0.910/0.191 覆盖更全，但
+  原图假响应使其不能单独作为编辑证据。
+- **三角字母**：PIM IoU 0.271 vs TruFor 0.293，precision 0.745 vs 0.997；
+  PIM 原图 mask 高响应仅 0.0002，编辑图会把三个三角轮廓都标红，但没有比
+  TruFor 更准，略差。
+- **锯鳐**：PIM IoU 0.620 vs TruFor 0.601，基本持平/略高；PIM 原图水印区
+  高响应 **45.9%**、水印区外 **0.0**，仍被 Imagen 水印触发。TruFor 原图
+  score 0.947 是图级误报、mask 内高响应 0，但其原图 anomaly map 同样在
+  水印处高响应。
+- **dog/three**：PIM 均未补到 TruFor 的漏检；dog IoU 0.005（仍<0.1），
+  three 0.035（TruFor 0.420，明显更差）。
+- 未编辑原图总高响应：PIM 均值 0.041，低于 TruFor 0.092；但 PIM 原图
+  高响应>=1% 为 **3/5**（pig 0.162、triangle 0.021、three 0.017），
+  TruFor 为 2/5（triangle 0.022、three 0.414）。PIM 在 pig 上引入了最大的
+  新原图误响应；triangle/three 的原图响应低于 TruFor，但仍属于非零误响应。
+- 水印：PIM 在 5 张原图上均有水印响应（水印区内 0.006–0.576 高响应）；
+  sawfish 的水印响应占其原图全部高响应的 100%，即原图非零响应几乎全来自
+  水印。
+
+**结论**
+
+PIM 在猪的编辑区数值上明显更准（IoU 0.187→0.539），但原图同区域已有
+44.6% 高响应，不能把增益当作编辑特异证据；三角字母没有更准（0.271 vs
+0.293）；锯鳐与 TruFor 持平但同样被水印触发；dog/three 未补到漏检。
+**PIM 不适合直接作为这 5 对的第三位局部专家候选**，但“猪”这类对象级编辑
+值得在更大样本上做成对原图/编辑图特异性对照，先扣除原图响应再判断。
+未扩到 20 对，未接入深判，未改 Agent/阈值/训练；等用户决定是否扩样或换
+候选。
+
+**产出**
+
+- 推理：`scripts/pim_editbench5_eval.py`；
+- 权重/代码：`third_party/pim/{weights/ckpt.pth,repo/,venv/}`（外部资产，不入项目）；
+- 结果：`sft_data/editbench_pim_20261201/{pim/,comparison/}`；
+- 并排热图：`comparison/heatmaps/<pair>.jpg`、`focus_pig.jpg`、
+  `focus_triangle.jpg`、`sawfish_watermark.jpg`；
 - `plan.md`、`claude_operation_log.md`。

@@ -1512,3 +1512,14 @@
 * **产物**：新增 `scripts/compare_iml_vit_editbench5.py`；复用 `scripts/iml_vit_autosplice_eval.py`；`sft_data/editbench_iml_vit_20261201/{inputs.json,iml_vit/,comparison/{per_image.csv,comparison.json,report.md,heatmaps/}}`；`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：IML 10/10 推理、0 失败；TruFor 结果逐图读取；并排热图 5 对 + pig/triangle 编辑区裁剪 + 锯鳐水印裁剪；本轮未改 Agent/阈值/训练。
 * **置信度或遗留待办（TODO）**：只有 5 对，不能当总体结论；IML 在这批没有补漏且引入 pig/dog 原图误响应与水印响应，不适合作为本批第三位局部专家候选。PIM 需要用户上传 checkpoint 或给可达直链后，在隔离环境重跑同一 5 对；等用户决定是否换候选/扩 20 对/接入深判。
+
+### [2026-12-01 10:18] - §14.11 PIM 上传权重后的 5 对独立评测
+
+* **当前操作动作**：使用用户上传的 PIM 官方权重 `/root/autodl-tmp/third_party/pim/weights/ckpt.pth`，把作者仓库 `ChenqiKONG/PIM` 放到同级 `repo/`，链接 `repo/model/ckpt.pth`；建隔离 venv，先单图跑通，再逐张跑同一批 5 对 EditBench 的 10 张 JPEG-q95。mask 只在推理后用于离线评估。
+* **对应计划锚点**：`plan.md` §14.11；`sft_data/editbench_pim_20261201/`。
+* **环境/权重**：权重 667,463,871 B，sha256 `ee57e86d…`；strict load 720/720 tensors，missing/unexpected/mismatch 全 0。隔离 venv `/root/autodl-tmp/third_party/pim/venv` 复用 torch 2.5.1+cu124，安装纯 Python mmcv 1.7.2；为避开旧 mmcv `_ext`，mmseg 包初始化只保留 PIM 需要的 Swin/UPer 模块。官方 Python3.7/torch1.8/CUDA10.2 组合不适配 RTX 4080，这是兼容性隔离环境，不改模型代码。单图 smoke 0.49 s，GPU 峰值 1.14/1.47 GB；10 张总 2.43 s。
+* **协议**：PIM 只输出 manipulation map，无图级 score；softmax(logits)[:,1] 按作者脚本量化 uint8、resize 回原图；p>=0.5 高响应，IoU>=0.1 定位。TruFor 沿用既有 `analysis/trufor/`；两专家分数口径不合并。
+* **结果**：PIM 编辑图定位 3/5、IoU 均值 0.294；TruFor 4/5、0.300。pig PIM IoU 0.539（TruFor 0.187），但 PIM 原图 mask 内已有 0.446 高响应（TruFor 0.0004），热图把整只猪标红，增益不是编辑特异；triangle PIM 0.271（TruFor 0.293），没有更准；sawfish PIM 0.620（TruFor 0.601），基本持平但 PIM 原图水印区高响应 0.459、区外 0.0；dog PIM 0.005、three 0.035，均未补到 TruFor 漏检。PIM 原图总高响应均值 0.041（TruFor 0.092），但 pig 原图 0.162 且 mask 内 0.446，是最大新误响应；水印响应在 5 张原图都存在。
+* **产物**：新增 `scripts/{pim_editbench5_eval,compare_pim_editbench5}.py`；`sft_data/editbench_pim_20261201/{pim/,comparison/{per_image.csv,comparison.json,report.md,heatmaps/}}`；外部 `third_party/pim/{weights/ckpt.pth,repo/,venv/}`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：单图 smoke 通过；10/10 推理、0 失败；strict load 通过；并排热图 5 对 + pig/triangle 编辑区裁剪 + sawfish 水印裁剪；未改 Agent/阈值/深判/训练。
+* **置信度或遗留待办（TODO）**：只有 5 对，不能当总体结论；PIM 在 pig 数值更好但原图同区域已高响应，不能直接作为编辑特异证据；triangle 未更准，sawfish 有水位误响应，dog/three 未补漏。若要继续，应做成对原图/编辑图特异性对照并扩 20 对；等用户决定是否扩样或换候选。

@@ -1,0 +1,522 @@
+{
+  "schema": "pim_editbench5_compare/1",
+  "created_at": "2026-12-01T10:17:54",
+  "inputs": "sft_data/editbench_iml_vit_20261201/inputs.json",
+  "trufor": "sft_data/editbench_verification_20261128/analysis/trufor/trufor_analysis.json",
+  "pim": "sft_data/editbench_pim_20261201/pim/report.json",
+  "thresholds": {
+    "trufor_score": 0.5,
+    "pim_map": 0.5,
+    "localized_iou": 0.1
+  },
+  "aggregate": {
+    "pairs": 5,
+    "trufor_edited_localized": 4,
+    "pim_edited_localized": 3,
+    "trufor_edit_iou_mean": 0.300025,
+    "pim_edit_iou_mean": 0.294142,
+    "trufor_missed_pairs": [
+      "eb_gen_025_dog"
+    ],
+    "pim_recovered_from_trufor_misses": [],
+    "pim_only_localized": [],
+    "new_original_high_response_ge_1pct": [
+      {
+        "pair_id": "eb_gen_029_pig",
+        "pim": 0.16223907470703125,
+        "trufor": 0.007127
+      }
+    ],
+    "pim_original_high_mean": 0.041236,
+    "trufor_original_high_mean": 0.09154,
+    "pim_original_mask_high_mean": 0.093796,
+    "trufor_original_mask_high_mean": 0.172313,
+    "sawfish_watermark": {
+      "bbox_xyxy": [
+        871,
+        966,
+        1017,
+        1024
+      ],
+      "max": 0.984314,
+      "mean": 0.451312,
+      "high_fraction": 0.45855,
+      "outside_mean": 0.008962,
+      "total_high_fraction": 0.003703,
+      "outside_high_fraction": 0.0,
+      "watermark_share_of_high": 1.0
+    },
+    "watermark_by_pair": {
+      "eb_gen_029_pig": {
+        "bbox_xyxy": [
+          871,
+          966,
+          1017,
+          1024
+        ],
+        "max": 0.941176,
+        "mean": 0.463533,
+        "high_fraction": 0.511573,
+        "outside_mean": 0.155056,
+        "total_high_fraction": 0.162239,
+        "outside_high_fraction": 0.158108,
+        "watermark_share_of_high": 0.0255
+      },
+      "eb_gen_025_dog": {
+        "bbox_xyxy": [
+          871,
+          966,
+          1017,
+          1024
+        ],
+        "max": 0.54902,
+        "mean": 0.225787,
+        "high_fraction": 0.005786,
+        "outside_mean": 0.010039,
+        "total_high_fraction": 0.001616,
+        "outside_high_fraction": 0.001569,
+        "watermark_share_of_high": 0.0289
+      },
+      "eb_gen_015_sawfish": {
+        "bbox_xyxy": [
+          871,
+          966,
+          1017,
+          1024
+        ],
+        "max": 0.984314,
+        "mean": 0.451312,
+        "high_fraction": 0.45855,
+        "outside_mean": 0.008962,
+        "total_high_fraction": 0.003703,
+        "outside_high_fraction": 0.0,
+        "watermark_share_of_high": 1.0
+      },
+      "eb_gen_064_triangle": {
+        "bbox_xyxy": [
+          871,
+          966,
+          1017,
+          1024
+        ],
+        "max": 0.996078,
+        "mean": 0.492145,
+        "high_fraction": 0.485947,
+        "outside_mean": 0.029331,
+        "total_high_fraction": 0.021184,
+        "outside_high_fraction": 0.01726,
+        "watermark_share_of_high": 0.1853
+      },
+      "eb_gen_114_three": {
+        "bbox_xyxy": [
+          871,
+          966,
+          1017,
+          1024
+        ],
+        "max": 0.984314,
+        "mean": 0.543485,
+        "high_fraction": 0.575579,
+        "outside_mean": 0.042106,
+        "total_high_fraction": 0.017436,
+        "outside_high_fraction": 0.012788,
+        "watermark_share_of_high": 0.2666
+      }
+    },
+    "pim_image_level_score": null
+  },
+  "per_pair": [
+    {
+      "pair_id": "eb_gen_029_pig",
+      "original": {
+        "trufor_score": 0.159591,
+        "trufor_high_fraction": 0.007127,
+        "trufor_mask_high_fraction": 0.000436,
+        "trufor_mask_iou": 0.000428,
+        "pim_high_fraction": 0.16223907470703125,
+        "pim_map_mean": 0.15754695236682892,
+        "pim_map_max": 0.9960784316062927,
+        "pim_mask_high_fraction": 0.4461944235116805,
+        "pim_watermark": {
+          "bbox_xyxy": [
+            871,
+            966,
+            1017,
+            1024
+          ],
+          "max": 0.941176,
+          "mean": 0.463533,
+          "high_fraction": 0.511573,
+          "outside_mean": 0.155056,
+          "total_high_fraction": 0.162239,
+          "outside_high_fraction": 0.158108,
+          "watermark_share_of_high": 0.0255
+        }
+      },
+      "edited": {
+        "trufor_score": 0.114912,
+        "trufor_high_fraction": 0.074225,
+        "trufor_mask_high_fraction": 0.190674,
+        "trufor_iou": 0.187157,
+        "trufor_precision": 0.910267,
+        "trufor_recall": 0.190674,
+        "pim_high_fraction": 0.19756317138671875,
+        "pim_mask_high_fraction": 0.5456830659920335,
+        "pim_map_mean": 0.19487395882606506,
+        "pim_iou": 0.5392881271178777,
+        "pim_precision": 0.978731415331145,
+        "pim_recall": 0.5456830659920335,
+        "pim_inside_mean": 0.5389801859855652,
+        "pim_outside_mean": 0.006021585315465927
+      }
+    },
+    {
+      "pair_id": "eb_gen_025_dog",
+      "original": {
+        "trufor_score": 0.275033,
+        "trufor_high_fraction": 0.009042,
+        "trufor_mask_high_fraction": 0.00067,
+        "trufor_mask_iou": 0.000655,
+        "pim_high_fraction": 0.0016155242919921875,
+        "pim_map_mean": 0.011781712993979454,
+        "pim_map_max": 0.8745098114013672,
+        "pim_mask_high_fraction": 0.0,
+        "pim_watermark": {
+          "bbox_xyxy": [
+            871,
+            966,
+            1017,
+            1024
+          ],
+          "max": 0.54902,
+          "mean": 0.225787,
+          "high_fraction": 0.005786,
+          "outside_mean": 0.010039,
+          "total_high_fraction": 0.001616,
+          "outside_high_fraction": 0.001569,
+          "watermark_share_of_high": 0.0289
+        }
+      },
+      "edited": {
+        "trufor_score": 0.47338,
+        "trufor_high_fraction": 0.008804,
+        "trufor_mask_high_fraction": 0.0,
+        "trufor_iou": 0.0,
+        "trufor_precision": 0.0,
+        "trufor_recall": 0.0,
+        "pim_high_fraction": 0.0019893646240234375,
+        "pim_mask_high_fraction": 0.005272643171472119,
+        "pim_map_mean": 0.011325378902256489,
+        "pim_iou": 0.005272643171472119,
+        "pim_precision": 1.0,
+        "pim_recall": 0.005272643171472119,
+        "pim_inside_mean": 0.01648513786494732,
+        "pim_outside_mean": 0.008199036121368408
+      }
+    },
+    {
+      "pair_id": "eb_gen_015_sawfish",
+      "original": {
+        "trufor_score": 0.946601,
+        "trufor_high_fraction": 0.005464,
+        "trufor_mask_high_fraction": 0.0,
+        "trufor_mask_iou": 0.0,
+        "pim_high_fraction": 0.0037031173706054688,
+        "pim_map_mean": 0.012534620240330696,
+        "pim_map_max": 0.9843137264251709,
+        "pim_mask_high_fraction": 0.0,
+        "pim_watermark": {
+          "bbox_xyxy": [
+            871,
+            966,
+            1017,
+            1024
+          ],
+          "max": 0.984314,
+          "mean": 0.451312,
+          "high_fraction": 0.45855,
+          "outside_mean": 0.008962,
+          "total_high_fraction": 0.003703,
+          "outside_high_fraction": 0.0,
+          "watermark_share_of_high": 1.0
+        }
+      },
+      "edited": {
+        "trufor_score": 0.600919,
+        "trufor_high_fraction": 0.111164,
+        "trufor_mask_high_fraction": 0.622415,
+        "trufor_iou": 0.600725,
+        "trufor_precision": 0.945172,
+        "trufor_recall": 0.622415,
+        "pim_high_fraction": 0.11002922058105469,
+        "pim_mask_high_fraction": 0.632075205215554,
+        "pim_map_mean": 0.11298269033432007,
+        "pim_iou": 0.6198504155124653,
+        "pim_precision": 0.9697418829198953,
+        "pim_recall": 0.632075205215554,
+        "pim_inside_mean": 0.6270811557769775,
+        "pim_outside_mean": 0.00857304222881794
+      }
+    },
+    {
+      "pair_id": "eb_gen_064_triangle",
+      "original": {
+        "trufor_score": 0.152387,
+        "trufor_high_fraction": 0.021965,
+        "trufor_mask_high_fraction": 0.072176,
+        "trufor_mask_iou": 0.069658,
+        "pim_high_fraction": 0.02118396759033203,
+        "pim_map_mean": 0.03306880220770836,
+        "pim_map_max": 0.9960784316062927,
+        "pim_mask_high_fraction": 0.00015521742197972766,
+        "pim_watermark": {
+          "bbox_xyxy": [
+            871,
+            966,
+            1017,
+            1024
+          ],
+          "max": 0.996078,
+          "mean": 0.492145,
+          "high_fraction": 0.485947,
+          "outside_mean": 0.029331,
+          "total_high_fraction": 0.021184,
+          "outside_high_fraction": 0.01726,
+          "watermark_share_of_high": 0.1853
+        }
+      },
+      "edited": {
+        "trufor_score": 0.468612,
+        "trufor_high_fraction": 0.059556,
+        "trufor_mask_high_fraction": 0.292829,
+        "trufor_iou": 0.292565,
+        "trufor_precision": 0.996925,
+        "trufor_recall": 0.292829,
+        "pim_high_fraction": 0.081451416015625,
+        "pim_mask_high_fraction": 0.29929211448460763,
+        "pim_map_mean": 0.09203445911407471,
+        "pim_iou": 0.27148415833980427,
+        "pim_precision": 0.7450238853503185,
+        "pim_recall": 0.29929211448460763,
+        "pim_inside_mean": 0.30579641461372375,
+        "pim_outside_mean": 0.0376703143119812
+      }
+    },
+    {
+      "pair_id": "eb_gen_114_three",
+      "original": {
+        "trufor_score": 0.265464,
+        "trufor_high_fraction": 0.4141,
+        "trufor_mask_high_fraction": 0.788281,
+        "trufor_mask_iou": 0.537054,
+        "pim_high_fraction": 0.01743602752685547,
+        "pim_map_mean": 0.0461554229259491,
+        "pim_map_max": 0.9843137264251709,
+        "pim_mask_high_fraction": 0.022629840263354295,
+        "pim_watermark": {
+          "bbox_xyxy": [
+            871,
+            966,
+            1017,
+            1024
+          ],
+          "max": 0.984314,
+          "mean": 0.543485,
+          "high_fraction": 0.575579,
+          "outside_mean": 0.042106,
+          "total_high_fraction": 0.017436,
+          "outside_high_fraction": 0.012788,
+          "watermark_share_of_high": 0.2666
+        }
+      },
+      "edited": {
+        "trufor_score": 0.335581,
+        "trufor_high_fraction": 0.320273,
+        "trufor_mask_high_fraction": 0.582796,
+        "trufor_iou": 0.419678,
+        "trufor_precision": 0.599912,
+        "trufor_recall": 0.582796,
+        "pim_high_fraction": 0.021460533142089844,
+        "pim_mask_high_fraction": 0.03583226784381563,
+        "pim_map_mean": 0.03735874965786934,
+        "pim_iou": 0.03481352407183609,
+        "pim_precision": 0.5504599386748433,
+        "pim_recall": 0.03583226784381563,
+        "pim_inside_mean": 0.056415535509586334,
+        "pim_outside_mean": 0.027986155822873116
+      }
+    }
+  ],
+  "per_image": [
+    {
+      "pair_id": "eb_gen_029_pig",
+      "variant": "original",
+      "truth": "Real",
+      "trufor_score": 0.159591,
+      "trufor_high_fraction": 0.007127,
+      "trufor_mask_high_fraction": 0.000436,
+      "trufor_iou_vs_mask": 0.000428,
+      "pim_score": null,
+      "pim_high_fraction": 0.16223907470703125,
+      "pim_mask_high_fraction": 0.4461944235116805,
+      "pim_iou_vs_mask": null,
+      "pim_inside_mean": null,
+      "pim_outside_mean": 0.15754695236682892,
+      "pim_watermark_high_fraction": 0.511573,
+      "pim_watermark_outside_high_fraction": 0.158108
+    },
+    {
+      "pair_id": "eb_gen_029_pig",
+      "variant": "edited",
+      "truth": "Fake",
+      "trufor_score": 0.114912,
+      "trufor_high_fraction": 0.074225,
+      "trufor_mask_high_fraction": 0.190674,
+      "trufor_iou_vs_mask": 0.187157,
+      "pim_score": null,
+      "pim_high_fraction": 0.19756317138671875,
+      "pim_mask_high_fraction": 0.5456830659920335,
+      "pim_iou_vs_mask": 0.5392881271178777,
+      "pim_inside_mean": 0.5389801859855652,
+      "pim_outside_mean": 0.006021585315465927,
+      "pim_watermark_high_fraction": null,
+      "pim_watermark_outside_high_fraction": null
+    },
+    {
+      "pair_id": "eb_gen_025_dog",
+      "variant": "original",
+      "truth": "Real",
+      "trufor_score": 0.275033,
+      "trufor_high_fraction": 0.009042,
+      "trufor_mask_high_fraction": 0.00067,
+      "trufor_iou_vs_mask": 0.000655,
+      "pim_score": null,
+      "pim_high_fraction": 0.0016155242919921875,
+      "pim_mask_high_fraction": 0.0,
+      "pim_iou_vs_mask": null,
+      "pim_inside_mean": null,
+      "pim_outside_mean": 0.011781712993979454,
+      "pim_watermark_high_fraction": 0.005786,
+      "pim_watermark_outside_high_fraction": 0.001569
+    },
+    {
+      "pair_id": "eb_gen_025_dog",
+      "variant": "edited",
+      "truth": "Fake",
+      "trufor_score": 0.47338,
+      "trufor_high_fraction": 0.008804,
+      "trufor_mask_high_fraction": 0.0,
+      "trufor_iou_vs_mask": 0.0,
+      "pim_score": null,
+      "pim_high_fraction": 0.0019893646240234375,
+      "pim_mask_high_fraction": 0.005272643171472119,
+      "pim_iou_vs_mask": 0.005272643171472119,
+      "pim_inside_mean": 0.01648513786494732,
+      "pim_outside_mean": 0.008199036121368408,
+      "pim_watermark_high_fraction": null,
+      "pim_watermark_outside_high_fraction": null
+    },
+    {
+      "pair_id": "eb_gen_015_sawfish",
+      "variant": "original",
+      "truth": "Real",
+      "trufor_score": 0.946601,
+      "trufor_high_fraction": 0.005464,
+      "trufor_mask_high_fraction": 0.0,
+      "trufor_iou_vs_mask": 0.0,
+      "pim_score": null,
+      "pim_high_fraction": 0.0037031173706054688,
+      "pim_mask_high_fraction": 0.0,
+      "pim_iou_vs_mask": null,
+      "pim_inside_mean": null,
+      "pim_outside_mean": 0.012534620240330696,
+      "pim_watermark_high_fraction": 0.45855,
+      "pim_watermark_outside_high_fraction": 0.0
+    },
+    {
+      "pair_id": "eb_gen_015_sawfish",
+      "variant": "edited",
+      "truth": "Fake",
+      "trufor_score": 0.600919,
+      "trufor_high_fraction": 0.111164,
+      "trufor_mask_high_fraction": 0.622415,
+      "trufor_iou_vs_mask": 0.600725,
+      "pim_score": null,
+      "pim_high_fraction": 0.11002922058105469,
+      "pim_mask_high_fraction": 0.632075205215554,
+      "pim_iou_vs_mask": 0.6198504155124653,
+      "pim_inside_mean": 0.6270811557769775,
+      "pim_outside_mean": 0.00857304222881794,
+      "pim_watermark_high_fraction": null,
+      "pim_watermark_outside_high_fraction": null
+    },
+    {
+      "pair_id": "eb_gen_064_triangle",
+      "variant": "original",
+      "truth": "Real",
+      "trufor_score": 0.152387,
+      "trufor_high_fraction": 0.021965,
+      "trufor_mask_high_fraction": 0.072176,
+      "trufor_iou_vs_mask": 0.069658,
+      "pim_score": null,
+      "pim_high_fraction": 0.02118396759033203,
+      "pim_mask_high_fraction": 0.00015521742197972766,
+      "pim_iou_vs_mask": null,
+      "pim_inside_mean": null,
+      "pim_outside_mean": 0.03306880220770836,
+      "pim_watermark_high_fraction": 0.485947,
+      "pim_watermark_outside_high_fraction": 0.01726
+    },
+    {
+      "pair_id": "eb_gen_064_triangle",
+      "variant": "edited",
+      "truth": "Fake",
+      "trufor_score": 0.468612,
+      "trufor_high_fraction": 0.059556,
+      "trufor_mask_high_fraction": 0.292829,
+      "trufor_iou_vs_mask": 0.292565,
+      "pim_score": null,
+      "pim_high_fraction": 0.081451416015625,
+      "pim_mask_high_fraction": 0.29929211448460763,
+      "pim_iou_vs_mask": 0.27148415833980427,
+      "pim_inside_mean": 0.30579641461372375,
+      "pim_outside_mean": 0.0376703143119812,
+      "pim_watermark_high_fraction": null,
+      "pim_watermark_outside_high_fraction": null
+    },
+    {
+      "pair_id": "eb_gen_114_three",
+      "variant": "original",
+      "truth": "Real",
+      "trufor_score": 0.265464,
+      "trufor_high_fraction": 0.4141,
+      "trufor_mask_high_fraction": 0.788281,
+      "trufor_iou_vs_mask": 0.537054,
+      "pim_score": null,
+      "pim_high_fraction": 0.01743602752685547,
+      "pim_mask_high_fraction": 0.022629840263354295,
+      "pim_iou_vs_mask": null,
+      "pim_inside_mean": null,
+      "pim_outside_mean": 0.0461554229259491,
+      "pim_watermark_high_fraction": 0.575579,
+      "pim_watermark_outside_high_fraction": 0.012788
+    },
+    {
+      "pair_id": "eb_gen_114_three",
+      "variant": "edited",
+      "truth": "Fake",
+      "trufor_score": 0.335581,
+      "trufor_high_fraction": 0.320273,
+      "trufor_mask_high_fraction": 0.582796,
+      "trufor_iou_vs_mask": 0.419678,
+      "pim_score": null,
+      "pim_high_fraction": 0.021460533142089844,
+      "pim_mask_high_fraction": 0.03583226784381563,
+      "pim_iou_vs_mask": 0.03481352407183609,
+      "pim_inside_mean": 0.056415535509586334,
+      "pim_outside_mean": 0.027986155822873116,
+      "pim_watermark_high_fraction": null,
+      "pim_watermark_outside_high_fraction": null
+    }
+  ]
+}
