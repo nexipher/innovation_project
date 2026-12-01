@@ -1,0 +1,2035 @@
+[
+  {
+    "sample_id": "genimage__BigGAN__319_biggan_00035__q95",
+    "dataset": "GenImage",
+    "group": "BigGAN",
+    "label": "Fake",
+    "variant": null,
+    "source_id": "BigGAN/319_biggan_00035",
+    "pair_id": null,
+    "path": "dataset/GenImage_q95/BigGAN/319_biggan_00035.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.997843,
+    "trufor_score": 0.140012,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（分数 0.9978），trufor 工具的局部篡改检测分数为 0.1400，低于其诊断阈值，且 anomaly map 与 confidence map 显示为全局低响应与高可靠性，表明未发现局部编辑痕迹。因此，整图来源为 AI 生成，局部未被篡改，整体结论为 Fake。trufor 的测量结果补充了局部未被篡改的证据，但未改变整图 AI 生成的结论，因此整体结论为 Fake。",
+    "report": "整图来源为 AI 生成，局部未被篡改，故整体判定为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 85.4,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_201639_319_biggan_00035.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只蜻蜓停在一根细长的植物茎上，背景为模糊的绿色。蜻蜓的翅膀透明，身体呈红褐色，细节清晰。整体画面具有自然摄影的景深效果，主体与背景分离明显。\nSuspected Anomalies: 未发现明显异常，如不自然的边缘、重复纹理或不合逻辑的光影。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体呈现自然摄影特征，无明显局部编辑迹象，优先使用全局图像来源工具判断其是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      }
+    ]
+  },
+  {
+    "sample_id": "genimage__Glide__GLIDE_1000_200_03_317_glide_00035__q95",
+    "dataset": "GenImage",
+    "group": "Glide",
+    "label": "Fake",
+    "variant": null,
+    "source_id": "Glide/GLIDE_1000_200_03_317_glide_00035",
+    "pair_id": null,
+    "path": "dataset/GenImage_q95/Glide/GLIDE_1000_200_03_317_glide_00035.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.537792,
+    "trufor_score": 0.094492,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "整图来源工具 probe 判定为 AI 生成（分数 0.5378，略高于阈值），局部工具 trufor 未检测到显著局部编辑（分数 0.0945，远低于阈值），故整体判定为 Fake，局部状态为 Not tampered。不确定性中等，因整图分数仅略高于阈值，且局部工具未提供高响应证据。",
+    "report": "整图来源倾向 AI 生成，局部无显著编辑痕迹，故整体判定为 Fake，局部状态为 Not tampered。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 49.15,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_201804_GLIDE_1000_200_03_317_glide_00035.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只黄绿色的昆虫（类似叶蝉）停在一片绿色叶子上。昆虫的轮廓清晰，翅膀上有黑色条纹，身体和腿部细节可见。背景为模糊的绿色，呈现出浅景深效果。整体色彩饱和度高，边缘锐利，光照均匀。\nSuspected Anomalies: 无明显异常，未见明显的合成痕迹、重复纹理或不自然的边缘。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上符合真实拍摄特征，但需通过工具验证是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "genimage__SD15__157_sdv5_00027__q95",
+    "dataset": "GenImage",
+    "group": "SD15",
+    "label": "Fake",
+    "variant": null,
+    "source_id": "SD15/157_sdv5_00027",
+    "pair_id": null,
+    "path": "dataset/GenImage_q95/SD15/157_sdv5_00027.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.999927,
+    "trufor_score": 0.115732,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.999927，远高于阈值 0.5），trufor 工具未检测到显著局部编辑（manipulation_anomaly_score=0.115732，低于阈值 0.5）。整体结论为 Fake，因 AI 生成已足以满足目标判定。局部编辑状态为 Not tampered，因 trufor 未发现高响应区域。未调用其他工具是因两位工具均已有效测量，且结果互不矛盾，足以支持最终结论。",
+    "report": "图像被判定为 AI 生成，未发现局部编辑，整体结论为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 51.51,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_201853_157_sdv5_00027.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只黑白相间的蝴蝶犬，站在绿色草地上，毛发蓬松，眼睛大而有神，舌头微吐，表情生动。背景为自然草地，有少量白色小花点缀。整体画面色彩自然，光影柔和，符合相机拍摄的特征。\nSuspected Anomalies: 未发现明显异常，如不自然的边缘、重复纹理或不合理的光影。\nTool Target & Hypothesis: probe — 用于判断整张图像是否为AI生成，因为图像整体看起来非常自然，但需要通过工具验证其来源。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "genimage__VQDM__VQDM_1000_200_01_177_vqdm_00143__q95",
+    "dataset": "GenImage",
+    "group": "VQDM",
+    "label": "Fake",
+    "variant": null,
+    "source_id": "VQDM/VQDM_1000_200_01_177_vqdm_00143",
+    "pair_id": null,
+    "path": "dataset/GenImage_q95/VQDM/VQDM_1000_200_01_177_vqdm_00143.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.961815,
+    "trufor_score": 0.077084,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.961815），视觉上呈现低分辨率、颗粒感强、边缘模糊，符合 AI 生成图像特征；trufor 工具测量局部编辑状态为 Not tampered（manipulation_anomaly_score=0.077084，低于阈值且无高响应区域），无局部编辑痕迹。整体 Fake 判定基于整图来源的高置信度证据，局部 Not tampered 不影响整体结论。",
+    "report": "图像整体为 AI 生成，无局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 52.36,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_201945_VQDM_1000_200_01_177_vqdm_00143.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像为黑白，主体是一只毛发浓密的动物，站立在沙地上，背景模糊。动物的毛发纹理清晰，但整体图像颗粒感较强，边缘略显模糊，缺乏锐利的细节。光照均匀，无明显阴影或高光，整体呈现低分辨率或压缩后的效果。\nSuspected Anomalies: 无明显可见的局部编辑痕迹或异常区域，图像整体呈现为单一主体，无多余元素或拼接痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体呈现低分辨率、颗粒感强、缺乏锐利细节，初步怀疑其可能为AI生成或相机拍摄的低质量图像，需通过全图来源工具判断其整体真实性。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "genimage__Real__69de0bdf-646c-487c-8c64-71e63473ff60__q95",
+    "dataset": "GenImage",
+    "group": "Real",
+    "label": "Real",
+    "variant": null,
+    "source_id": "Real/69de0bdf-646c-487c-8c64-71e63473ff60",
+    "pair_id": null,
+    "path": "dataset/Real_q95/69de0bdf-646c-487c-8c64-71e63473ff60.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.000316,
+    "trufor_score": 0.63653,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Uncertain",
+    "synthesis": "图像整体被 probe 工具判定为真实拍摄（aigi_discriminator_score=0.000316），视觉上无明显异常。trufor 工具检测到局部编辑候选区域（manipulation_anomaly_score=0.63653），但该区域可靠性较低（confidence map 显示蓝色），且未指向明确的内容修改，因此局部维度标记为 Uncertain。整体判断为 Real，因局部维度存在高响应但可靠性不足而存疑，但整图来源证据充分，且无任何视觉或工具证据支持局部篡改。",
+    "report": "图像整体为真实拍摄，局部编辑工具检测到候选区域但可靠性不足，故局部维度存疑。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 51.91,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_202037_69de0bdf-646c-487c-8c64-71e63473ff60.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一头棕白相间的牛站在绿色山坡上，背景是连绵的山脉和蓝天。牛的毛发纹理清晰，阴影投射在草地上，与光照方向一致。远处还有两头牛在山坡上活动。整体画面色彩自然，景深合理，没有明显的图像伪影或异常区域。\nSuspected Anomalies: 无明显异常，图像整体呈现自然场景，未发现局部编辑或生成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上无明显异常，首先使用全局图像来源工具判断其是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "genimage__Real__54040988-44a4-4be3-bd0b-9066cd431e6b__q95",
+    "dataset": "GenImage",
+    "group": "Real",
+    "label": "Real",
+    "variant": null,
+    "source_id": "Real/54040988-44a4-4be3-bd0b-9066cd431e6b",
+    "pair_id": null,
+    "path": "dataset/Real_q95/54040988-44a4-4be3-bd0b-9066cd431e6b.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.690439,
+    "trufor_score": 0.190942,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.690439），trufor 工具返回局部篡改分数 0.190942（低于阈值 0.5），且其 anomaly map 与 confidence map 无高响应区域，支持局部未被篡改。整图 AI 生成与局部未被篡改独立存在，整体结论为 Fake。主要支持来自 probe 的高分与 trufor 的低分，主要限制是 probe 分数未经本项目校准，且 trufor 无高响应区域，无法排除局部编辑可能性，但无视觉异常，故局部判断为 Not tampered。",
+    "report": "图像被判定为 AI 生成，无局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 50.82,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_202129_54040988-44a4-4be3-bd0b-9066cd431e6b.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一片被浓雾笼罩的湖泊，太阳在雾层中显得模糊而明亮，湖面平静，倒映着天空和远处的树木轮廓。前景有树木的枝叶，右下角有一艘小船的轮廓。整体色调偏灰暗，具有典型的雾天摄影效果。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的雾天景象，无可见的AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体呈现自然场景，无明显局部异常，优先使用全局图像来源工具判断其是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "genimage__Real__80e11558-9b98-4bf6-8442-246ae2bd8f96__q95",
+    "dataset": "GenImage",
+    "group": "Real",
+    "label": "Real",
+    "variant": null,
+    "source_id": "Real/80e11558-9b98-4bf6-8442-246ae2bd8f96",
+    "pair_id": null,
+    "path": "dataset/Real_q95/80e11558-9b98-4bf6-8442-246ae2bd8f96.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.005581,
+    "trufor_score": 0.473261,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体视觉特征符合真实相机拍摄，probe 工具返回极低的 AI 生成概率（0.0056），支持真实来源；trufor 工具局部篡改分数 0.4733 低于阈值，且高响应区域为背景虚化部分，无内容改变迹象，故判定为未被篡改。",
+    "report": "图像为真实拍摄，无局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 48.89,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_202220_80e11558-9b98-4bf6-8442-246ae2bd8f96.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像主体为一只蜥蜴，位于画面左下方，背景为模糊的暖色调环境。蜥蜴皮肤纹理清晰，有明显的鳞片和斑点，眼睛和头部细节丰富。整体光照柔和，阴影过渡自然，边缘无明显涂抹或异常噪点。背景虚化符合浅景深摄影特征。\nSuspected Anomalies: 无明显视觉异常，未发现明显的合成痕迹、边缘错位或纹理不连续。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上符合真实相机拍摄特征，但需通过工具验证是否为AI生成图像，因此优先调用全局图像来源检测工具。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "genimage__Real__3f5f1cec-c528-464e-addb-a2a01aeceab1__q95",
+    "dataset": "GenImage",
+    "group": "Real",
+    "label": "Real",
+    "variant": null,
+    "source_id": "Real/3f5f1cec-c528-464e-addb-a2a01aeceab1",
+    "pair_id": null,
+    "path": "dataset/Real_q95/3f5f1cec-c528-464e-addb-a2a01aeceab1.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.129673,
+    "trufor_score": 0.388219,
+    "verdict": "Uncertain",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Uncertain",
+    "synthesis": "主要支持：probe 工具显示图像为真实拍摄（aigi_discriminator_score=0.1297，低于阈值 0.5），trufor 工具显示无强局部篡改证据（manipulation_anomaly_score=0.3882，低于阈值 0.5）。主要限制：trufor 的异常图和置信度图显示高响应区域可靠性较低，且未提供具体内容修改的证据，因此局部编辑状态仍为 Uncertain。未使用的工具：无。",
+    "report": "图像整图来源倾向真实拍摄，局部编辑状态未达到诊断阈值，故整体判定为不确定。",
+    "expert_calls": 2,
+    "model_turns": 5,
+    "elapsed_s": 59.5,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_202309_3f5f1cec-c528-464e-addb-a2a01aeceab1.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一位女性，双手抱头，表情痛苦。背景为纯黑色，光线集中在人物面部和上半身，形成强烈的明暗对比。皮肤纹理、发丝细节和阴影过渡自然，边缘清晰，无明显噪点或压缩痕迹。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的摄影效果。\nTool Target & Hypothesis: probe — 用于判断整张图像是否为AI生成，因为图像整体风格和内容符合真实摄影特征，但需通过工具验证。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      }
+    ]
+  },
+  {
+    "sample_id": "Adobe_Firefly_v4__Adobe_Firefly_4_762aa34a2fa7461ab8d186c8f__jpeg_q95",
+    "dataset": "MNW",
+    "group": "Adobe_Firefly_v4",
+    "label": "Fake",
+    "variant": null,
+    "source_id": "Adobe_Firefly_v4/Adobe_Firefly_4_762aa34a2fa7461ab8d186c8f",
+    "pair_id": null,
+    "path": "dataset/mnw_div2k/inputs/jpeg_q95/Fake/Adobe_Firefly_v4/Adobe_Firefly_4_762aa34a2fa7461ab8d186c8f.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.752435,
+    "trufor_score": 0.186938,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "synthesis": "图像被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.752435），trufor 工具返回局部篡改分数 0.186938（低于阈值 0.5），表明无强局部篡改响应，但该分数不等于未篡改，且其 anomaly map 高响应区域可靠性低，因此局部状态为 Uncertain。整图来源的高分已足以使整体判断为 Fake，因为 AI 生成即 Fake，无论局部是否编辑。trufor 的低分和低可靠性区域不改变整体结论，因为整图来源的高分已足以支持 Fake。",
+    "report": "图像被判定为 AI 生成，局部编辑状态未知，整体结论为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 82.75,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_202408_Adobe_Firefly_4_762aa34a2fa7461ab8d186c8f.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像中是一位面带微笑的女性，穿着红色T恤，坐在一张白色桌子前，面前有一盘切好的黄色水果（可能是芒果）。背景为纯灰色，光线均匀，人物面部和衣物纹理清晰，边缘自然，无明显AI生成痕迹或局部编辑迹象。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的摄影效果，未发现明显的合成痕迹或局部篡改。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为图像整体看起来真实，但需通过工具验证。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "ByteDance_Seedream_v4__ByteDance_Seedream_v4_5f1b5f9d02354c2eb17058e7d__jpeg_q95",
+    "dataset": "MNW",
+    "group": "ByteDance_Seedream_v4",
+    "label": "Fake",
+    "variant": null,
+    "source_id": "ByteDance_Seedream_v4/ByteDance_Seedream_v4_5f1b5f9d02354c2eb17058e7d",
+    "pair_id": null,
+    "path": "dataset/mnw_div2k/inputs/jpeg_q95/Fake/ByteDance_Seedream_v4/ByteDance_Seedream_v4_5f1b5f9d02354c2eb17058e7d.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.999972,
+    "trufor_score": 0.10798,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.999972），trufor 工具返回局部篡改检测分数 0.10798（低于阈值 0.5），异常图与置信度图显示无高响应区域，表明无强局部编辑迹象，局部维度判定为 Not tampered。整体结论为 Fake，因 AI 生成已足够支持 Fake 判定，局部未被篡改不影响整体结论。trufor 的低分和低置信度区域支持局部未被篡改，但无法排除微小编辑，因此局部维度为 Not tampered，而非 Tampered。",
+    "report": "图像被判定为 AI 生成，局部未被篡改，整体结论为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 64.8,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_202531_ByteDance_Seedream_v4_5f1b5f9d02354c2eb17058e7d.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一位佩戴蓝色口罩和黑色手套的女性技术人员，正在操作一台打开的金属机箱内的电路板。她身穿白色工作服，背景为工业车间环境，有荧光灯和设备。画面细节清晰，包括电路板上的元件、彩色线缆、螺丝刀的金属光泽以及工作服上的口袋细节。整体光照均匀，阴影自然，无明显图像伪影或异常纹理。\nSuspected Anomalies: 无明显异常，图像细节自然，无可见的AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上无明显异常，且无局部编辑迹象，首先调用全局图像来源工具判断其是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "Google_Imagen4__Google_Imagen4_d3ec616aa90b40239866c0220__jpeg_q95",
+    "dataset": "MNW",
+    "group": "Google_Imagen4",
+    "label": "Fake",
+    "variant": null,
+    "source_id": "Google_Imagen4/Google_Imagen4_d3ec616aa90b40239866c0220",
+    "pair_id": null,
+    "path": "dataset/mnw_div2k/inputs/jpeg_q95/Fake/Google_Imagen4/Google_Imagen4_d3ec616aa90b40239866c0220.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.458056,
+    "trufor_score": 0.183977,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "整图来源 probe 工具返回分数 0.458（支持 Real），局部编辑 trufor 工具返回分数 0.184（低于阈值，支持 Not tampered），且其高响应区域可靠性低，故局部无显著编辑。图像整体视觉自然，无AI生成伪影，证据支持整图真实且未被局部篡改，确定性为 High。",
+    "report": "图像整图来源为 Real，局部编辑为 Not tampered，无显著篡改痕迹，整体判定为 Real。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 55.94,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_202636_Google_Imagen4_d3ec616aa90b40239866c0220.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一名男子在铺有石砖的人行道上行走，旁边是一根带有复古路灯和红色“NO DOGS ALLOWED”标志的灯柱。背景是两排树木，树叶呈秋季黄绿色，天空灰白。男子着装为灰色夹克、深色裤子和黑色鞋子，姿态自然。路灯结构复杂，有金属质感，标志牌有磨损痕迹。整体画面构图对称，景深合理，光影柔和，符合相机拍摄的自然效果。\nSuspected Anomalies: 无明显异常，图像细节丰富，纹理自然，边缘过渡平滑，无明显AI生成的伪影或不一致之处。\nTool Target & Hypothesis: probe — 用于初步判断整图是否为AI生成，因为图像整体视觉上无明显异常，但需通过工具验证其来源。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "Midjourney_v7__Midjourney_v7_150f2be811e04c2fad6a29d25__jpeg_q95",
+    "dataset": "MNW",
+    "group": "Midjourney_v7",
+    "label": "Fake",
+    "variant": null,
+    "source_id": "Midjourney_v7/Midjourney_v7_150f2be811e04c2fad6a29d25",
+    "pair_id": null,
+    "path": "dataset/mnw_div2k/inputs/jpeg_q95/Fake/Midjourney_v7/Midjourney_v7_150f2be811e04c2fad6a29d25.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.489952,
+    "trufor_score": 0.106754,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体符合真实相机拍摄特征，无局部编辑迹象。probe 工具返回的 aigi_discriminator_score 为 0.489952（低于阈值 0.5），支持图像为真实拍摄。trufor 工具返回的 manipulation_anomaly_score 为 0.106754（低于阈值 0.5），且其 anomaly map 和 confidence map 在主体区域无高响应，可靠性高，支持无局部编辑。整体证据支持 Real，且局部未发现编辑，结论确定性高。",
+    "report": "图像为真实拍摄，无局部编辑迹象。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 55.88,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_202732_Midjourney_v7_150f2be811e04c2fad6a29d25.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一位留有长胡须、戴彩色针织帽的男子，身穿橙色夹克，胸前佩戴证件，站在一座古典风格的政府建筑前。背景中有其他行人、车辆和树木，天空阴沉。整体画面具有自然的光照和阴影，纹理细节清晰，边缘过渡自然，未见明显AI生成的伪影或不一致的几何结构。\nSuspected Anomalies: 无明显异常，图像整体符合真实相机拍摄的特征。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为当前无局部异常，优先进行全局真实性判断。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "DIV2K_valid_HR__0857__jpeg_q95",
+    "dataset": "MNW",
+    "group": "DIV2K_valid_HR",
+    "label": "Real",
+    "variant": null,
+    "source_id": "DIV2K_valid_HR/0857",
+    "pair_id": null,
+    "path": "dataset/mnw_div2k/inputs/jpeg_q95/Real/DIV2K_valid_HR/0857.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.568419,
+    "trufor_score": 0.090283,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.568419 > 0.5），trufor 工具未检测到局部编辑（manipulation_anomaly_score=0.0903 < 0.5），故局部判断为 Not tampered。整体为 Fake，因整图来源为 AI 生成，而局部未发现编辑不影响整体结论。主要支持来自 probe 的高分和 trufor 的低分，主要限制是 probe 分数未经校准且为模型预测概率，trufor 未检测到高响应区域。",
+    "report": "图像被判定为 AI 生成，但未发现局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 71.9,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_202828_0857.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有红色刺状结构，中心部分有类似花苞的结构。纹理细腻，边缘清晰，光照柔和，整体色调偏冷。未见明显拼接、涂抹或异常纹理。\nSuspected Anomalies: 无明显异常，未发现局部内容被添加、删除或替换的迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上符合真实拍摄特征，但需通过工具判断是否为AI生成，因此优先调用全局图像来源检测工具。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "DIV2K_valid_HR__0822__jpeg_q95",
+    "dataset": "MNW",
+    "group": "DIV2K_valid_HR",
+    "label": "Real",
+    "variant": null,
+    "source_id": "DIV2K_valid_HR/0822",
+    "pair_id": null,
+    "path": "dataset/mnw_div2k/inputs/jpeg_q95/Real/DIV2K_valid_HR/0822.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.012493,
+    "trufor_score": 0.073903,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为真实拍摄（aigi_discriminator_score=0.0125，远低于阈值 0.5），局部编辑检测工具 trufor 返回的 manipulation_anomaly_score=0.0739 低于其诊断阈值 0.5，且 anomaly map 无高响应区域，表明无强局部编辑迹象，故局部判定为 Not tampered。整体判断为 Real，因整图来源和局部编辑均支持真实拍摄。未调用其他工具是因已满足局部问题的测量要求，且 trufor 的低分/无高响应支持 Not tampered。",
+    "report": "图像整体为真实拍摄，局部无编辑迹象，故整体判定为 Real。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 63.52,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_202939_0822.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一个放置在绿色草地上的柳条篮子，篮中装满各种形态和颜色的蘑菇。篮子编织纹理清晰，蘑菇表面有自然的斑点和污渍，草叶细长且分布自然，整体光照均匀，阴影柔和，符合户外自然光条件。\nSuspected Anomalies: 无明显异常，图像细节丰富，纹理自然，未见明显的AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为图像整体看起来真实自然，但需通过工具验证。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "DIV2K_valid_HR__0879__jpeg_q95",
+    "dataset": "MNW",
+    "group": "DIV2K_valid_HR",
+    "label": "Real",
+    "variant": null,
+    "source_id": "DIV2K_valid_HR/0879",
+    "pair_id": null,
+    "path": "dataset/mnw_div2k/inputs/jpeg_q95/Real/DIV2K_valid_HR/0879.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.006336,
+    "trufor_score": 0.018266,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体视觉特征符合真实拍摄，probe 工具返回的 aigi_discriminator_score 为 0.006336（远低于 0.5 阈值），支持其为真实图像；trufor 工具返回的 manipulation_anomaly_score 为 0.018266（低于 0.5 阈值），未检测到显著局部篡改，且其 anomaly map 和 confidence map 显示响应强度低、可靠性高，支持局部未被篡改。未发现任何可疑区域，故判定整体为真实图像且未被局部篡改。",
+    "report": "图像为真实拍摄，无局部篡改痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 71.43,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_203043_0879.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一座宏伟的白色建筑，顶部有多个金色圆顶，在晴朗的蓝天背景下。建筑细节丰富，包括拱形窗户、雕塑和装饰性元素。前景中有行人和古典风格的路灯，远处可见城市建筑。整体画面色彩饱和，光影自然，符合真实拍摄的特征。\nSuspected Anomalies: 无明显异常，建筑结构、光影、纹理和人物细节均符合真实场景，未发现明显的AI生成或局部篡改痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上符合真实拍摄特征，且无明显局部异常，首先调用全局图像来源工具判断其是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "DIV2K_valid_HR__0858__jpeg_q95",
+    "dataset": "MNW",
+    "group": "DIV2K_valid_HR",
+    "label": "Real",
+    "variant": null,
+    "source_id": "DIV2K_valid_HR/0858",
+    "pair_id": null,
+    "path": "dataset/mnw_div2k/inputs/jpeg_q95/Real/DIV2K_valid_HR/0858.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.000321,
+    "trufor_score": 0.094972,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "probe 工具返回极低 AI 生成概率（0.0003），支持整图真实；trufor 工具返回局部篡改分数 0.095（低于阈值 0.5），且 anomaly/confidence map 无高响应，支持无局部编辑。证据充分，结论确定。",
+    "report": "图像为真实拍摄，无局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 59.42,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_203154_0858.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一个大型橙色菌类生长在森林地表，周围有枯枝落叶和一块覆盖绿色苔藓的树干。菌体表面纹理自然，边缘有不规则褶皱，内部呈浅色且有斑点和孔洞。背景中的枯叶、树枝和苔藓分布自然，光照和阴影过渡符合自然场景。未发现明显的人工痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体细节丰富，纹理自然，未见明显的AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上符合自然场景，无明显局部异常，优先使用全局图像来源工具判断其是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "autosplice__50949__2__q95",
+    "dataset": "AutoSplice",
+    "group": "50949",
+    "label": "Fake",
+    "variant": "2",
+    "source_id": "50949",
+    "pair_id": "autosplice_50949",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/50949_2.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/50949_mask.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.000621,
+    "trufor_score": 0.997696,
+    "verdict": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Tampered",
+    "synthesis": "整图来源被 probe 工具判定为真实（aigi_discriminator_score=0.000621），但 trufor 工具检测到海豹身体区域存在高响应的局部篡改候选（manipulation_anomaly_score=0.997696，可靠性高），因此局部编辑状态为 Tampered。整体判断为 Fake，因为局部篡改证据支持 Fake，即使整图来源为 Real。",
+    "report": "整图来源为真实，但局部存在高响应篡改候选，故整体判定为伪造。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 47.52,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_203254_50949_2.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一群企鹅在黑色沙滩上行走，前景有一只海豹躺在沙滩上。背景是海岸线和水域，天空阴沉。企鹅和海豹的形态、纹理和阴影看起来自然，没有明显的图像合成痕迹或异常边缘。\nSuspected Anomalies: 无明显异常，图像整体看起来像真实拍摄。\nTool Target & Hypothesis: probe — 用于判断整张图像是否为AI生成，因为没有局部异常，先进行全局判断。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "autosplice__50949__authentic__q95",
+    "dataset": "AutoSplice",
+    "group": "50949",
+    "label": "Real",
+    "variant": "authentic",
+    "source_id": "50949",
+    "pair_id": "autosplice_50949",
+    "path": "dataset/AutoSplice_q95/Authentic/50949.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/50949_mask.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.000133,
+    "trufor_score": 0.225775,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为真实拍摄（aigi_discriminator_score=0.000133），局部编辑工具 trufor 返回 anomaly_score=0.2258（低于阈值 0.5），且其异常图和置信度图未显示显著局部篡改，因此整体判定为 Real。局部编辑问题已由 trufor 工具有效测量并支持 Not tampered。未调用其他局部工具，因其测量结果对当前结论无实质影响，且视觉上无局部编辑迹象。",
+    "report": "图像整体为真实拍摄，无局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 48.92,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_203341_50949.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一群帝企鹅在黑色沙滩上，前景有一只海豹仰卧，张开嘴。背景是海洋和岩石海岸。企鹅排列成行，姿态自然，海豹的皮毛纹理和阴影看起来真实。整体光照均匀，没有明显的图像伪影或不自然的边缘。\nSuspected Anomalies: 无明显异常。企鹅和海豹的形态、比例和环境关系自然，没有可见的合成痕迹或不一致的光影。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来真实，但需要确认是否为AI生成，先调用全局图像来源工具进行初步判断。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "autosplice__64392__2__q95",
+    "dataset": "AutoSplice",
+    "group": "64392",
+    "label": "Fake",
+    "variant": "2",
+    "source_id": "64392",
+    "pair_id": "autosplice_64392",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/64392_2.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/64392_mask.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.996859,
+    "trufor_score": 0.660213,
+    "verdict": "Uncertain",
+    "whole_image_generation": "Uncertain",
+    "local_manipulation": "Uncertain",
+    "synthesis": "probe 高分支持 AI 生成，但视觉观察与之矛盾；trufor 高分（0.6602）支持局部篡改候选，但置信度低（蓝色区域），无法作为确凿证据，且未发现具体内容编辑痕迹，因此整体结论为 Uncertain。",
+    "report": "probe 高分支持 AI 生成，但视觉观察与之矛盾；trufor 高分支持局部篡改候选，但置信度低，无法作为确凿证据，因此整体为 Uncertain。",
+    "expert_calls": 2,
+    "model_turns": 6,
+    "elapsed_s": 96.68,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_203430_64392_2.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像为一名男性正面肖像，背景为深蓝色调，带有模糊的绿色光斑。人物面部表情自然，头发较长，有胡须，穿着黑色T恤，T恤上有白色字母“MD ET AER”。光线从正面打来，面部阴影柔和，整体画面具有相机拍摄的质感。\nSuspected Anomalies: 未发现明显异常，如不自然的边缘、重复纹理或不一致的光影。\nTool Target & Hypothesis: probe — 用于判断整张图像是否为AI生成，因为图像整体呈现相机拍摄特征，但需通过工具验证。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      },
+      {
+        "turn": 4,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Uncertain",
+        "issues": [
+          "overall_uncertain_with_fake_dimension"
+        ],
+        "after_check": "concluded_without_new_measurement"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__64392__authentic__q95",
+    "dataset": "AutoSplice",
+    "group": "64392",
+    "label": "Real",
+    "variant": "authentic",
+    "source_id": "64392",
+    "pair_id": "autosplice_64392",
+    "path": "dataset/AutoSplice_q95/Authentic/64392.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/64392_mask.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.981193,
+    "trufor_score": 0.092046,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "synthesis": "整图来源工具 probe 返回高分（0.9812），表明图像被判定为 AI 生成，该分数虽未经本项目校准，但其在本项目验证集上表现优异（AUROC 0.986），支持 AI 生成结论。局部编辑工具 trufor 返回低分（0.0920），低于其诊断阈值，未检测到强局部响应，但其高响应区域可靠性不足，因此局部维度标记为 Uncertain。根据规则，整图 AI-generated 即使局部未测量，整体 verdict 必须为 Fake。主要支持来自 probe 的高分和 trufor 的低分，主要限制是局部编辑检测的高响应区域可靠性不足，无法完全排除局部编辑的可能性。",
+    "report": "图像被整图来源工具判定为 AI 生成，局部编辑工具未检测到强局部响应，故整体结论为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 55.97,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_203607_64392.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一位金发女性，穿着黑色高领毛衣和黑色西装外套，背景为蓝色调的演播室布景，带有模糊的绿色光斑。人物面部表情自然，光线均匀，衣着细节清晰，无明显拼接或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的摄影效果，未见明显的AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为当前无局部异常，优先进行全局真实性判断。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "autosplice__70124__2__q95",
+    "dataset": "AutoSplice",
+    "group": "70124",
+    "label": "Fake",
+    "variant": "2",
+    "source_id": "70124",
+    "pair_id": "autosplice_70124",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/70124_2.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/70124_mask.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.860043,
+    "trufor_score": 0.889606,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Tampered",
+    "synthesis": "整图来源工具 probe 返回高分但与视觉观察矛盾，局部编辑工具 trufor 返回高分局部篡改候选但可靠性低。根据规则，只要 whole_image_generation=AI-generated，整体必须为 Fake，因此整体判定为 Fake，主要支持来自 probe 的 AI-generated 分数和 trufor 的局部篡改候选，主要限制是其可靠性低、probe 与视觉观察矛盾。",
+    "report": "整图来源工具返回高分但与视觉观察矛盾，局部编辑工具返回高分局部篡改候选但可靠性低，但根据规则，只要 whole_image_generation=AI-generated，整体必须为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 5,
+    "elapsed_s": 75.77,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_203703_70124_2.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景是一个色彩鲜艳的玩具房屋模型，带有黄色、灰色和红色的屋顶，其后方有模糊的背景物体，包括一个绿色顶部的黄色柱状物、一个红色玩具车和一个棕色狗形玩具。整体画面具有明显的景深效果，前景清晰，背景虚化。图像边缘和物体表面有轻微的模糊和光晕，但无明显压缩块或传感器噪声。\nSuspected Anomalies: 无明显异常，图像整体呈现相机拍摄的景深效果，物体边缘自然，无明显AI生成的伪影或不自然的纹理。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体呈现相机拍摄的景深效果，无明显AI生成伪影，先使用whole_image_origin工具判断图像整体是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      },
+      {
+        "turn": 4,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Uncertain",
+        "issues": [
+          "overall_uncertain_with_fake_dimension"
+        ],
+        "after_check": "concluded_without_new_measurement"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__70124__authentic__q95",
+    "dataset": "AutoSplice",
+    "group": "70124",
+    "label": "Real",
+    "variant": "authentic",
+    "source_id": "70124",
+    "pair_id": "autosplice_70124",
+    "path": "dataset/AutoSplice_q95/Authentic/70124.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/70124_mask.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.020938,
+    "trufor_score": 0.194071,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体为真实拍摄（probe 分数 0.0209），局部编辑检测分数 0.1941 低于阈值，且异常图高响应区域可靠性低，无明显篡改迹象，故局部判断为 Not tampered；整体证据一致支持 Real，无重要未解决矛盾。",
+    "report": "图像为真实拍摄，无局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 46.13,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_203819_70124.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像主体为一个乐高人偶，坐在轮椅上，头戴灰色头盔，面带微笑。背景模糊，右侧有一个棕色的乐高狗模型，左侧有模糊的红色物体。整体画面具有明显的景深效果，前景清晰，背景虚化。物体表面有塑料材质的光泽和纹理，边缘清晰，阴影自然。\nSuspected Anomalies: 无明显异常，图像整体呈现相机拍摄的特征，无明显AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为图像内容为乐高玩具，其风格和细节可能被AI生成工具模拟，需要先进行全局判断。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "autosplice__43680__2__q95",
+    "dataset": "AutoSplice",
+    "group": "43680",
+    "label": "Fake",
+    "variant": "2",
+    "source_id": "43680",
+    "pair_id": "autosplice_43680",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/43680_2.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/43680_mask.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.000206,
+    "trufor_score": 0.997813,
+    "verdict": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Tampered",
+    "synthesis": "整图来源工具 probe 判定图像为真实拍摄（aigi_discriminator_score=0.000206），但局部工具 trufor 检测到‘STOP’标志牌区域存在高异常响应（manipulation_anomaly_score=0.997813），可靠性高，表明该区域存在局部编辑。由于整图来源和局部编辑是独立问题，局部编辑的存在足以使整体判定为 Fake。trufor 的测量已覆盖局部问题，无需再调用其他工具。",
+    "report": "整图来源为真实拍摄，但局部‘STOP’标志牌存在编辑嫌疑，整体判定为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 65.88,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_203905_43680_2.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一条弯曲的高速公路，左侧有一个红色的八角形“STOP”停车标志，背景是高架桥和远处的车辆。标志牌上的文字清晰，但其位置和透视关系略显异常：标志牌似乎悬挂在空中，没有明显的支撑结构，且与地面的相对位置不符合常规交通标志的安装方式。高架桥的结构和车辆的透视关系基本合理，但标志牌的异常可能暗示局部编辑或AI生成。\nSuspected Anomalies: “STOP”标志牌的安装方式和透视关系不自然，缺乏合理的支撑结构，可能为AI生成或局部添加。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为标志牌的异常可能暗示图像整体为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__43680__authentic__q95",
+    "dataset": "AutoSplice",
+    "group": "43680",
+    "label": "Real",
+    "variant": "authentic",
+    "source_id": "43680",
+    "pair_id": "autosplice_43680",
+    "path": "dataset/AutoSplice_q95/Authentic/43680.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/43680_mask.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.000106,
+    "trufor_score": 0.435584,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "整图来源工具 probe 判定图像为真实拍摄（aigi_discriminator_score=0.000106），局部编辑工具 trufor 判定无显著局部编辑（manipulation_anomaly_score=0.4356，低于阈值 0.5），且其高响应区域为图像边缘无内容变化的区域，置信度低。因此，整体判定为 Real，局部未发现编辑痕迹。",
+    "report": "图像被判定为真实拍摄，无局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 47.11,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204011_43680.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一条高速公路的出口匝道，上方有绿色的高速公路指示牌，标有“EXIT 31”、“WEST TOLL”、“200”、“NO CASH”等文字。指示牌下方有车辆行驶，远处可见高架桥结构。图像整体清晰，色彩自然，没有明显的图像伪影或异常纹理。\nSuspected Anomalies: 无明显异常。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来是真实拍摄的高速公路场景，没有明显的局部编辑或异常，首先使用全局图像来源工具判断其是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "columbia__canonxt_kodakdcs330_sub_04__spliced",
+    "dataset": "Columbia",
+    "group": "canonxt_kodakdcs330_sub_04",
+    "label": "Fake",
+    "variant": "spliced",
+    "source_id": "canonxt_kodakdcs330_sub_04",
+    "pair_id": null,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canonxt_kodakdcs330_sub_04__spliced.jpg",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canonxt_kodakdcs330_sub_04__camera2.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "trufor",
+    "direct_local_call": true,
+    "executed_order": [
+      "trufor"
+    ],
+    "probe_score": null,
+    "trufor_score": 0.999931,
+    "verdict": "Fake",
+    "whole_image_generation": "Uncertain",
+    "local_manipulation": "Tampered",
+    "synthesis": "图像上部橡皮鸭与胶带座区域存在局部篡改嫌疑（trufor 分数 0.9999），支持局部编辑判断，故整体判定为 Fake。整图来源工具 probe 尚未测量，因此整图生成分项为 Uncertain，但局部编辑分项仍为 Tampered，因局部编辑已由 trufor 有效覆盖。未调用 probe 工具是因为局部编辑问题已足够支持整体 Fake，但整图生成分项需基于有效测量，故保留 Uncertain。",
+    "report": "图像上部橡皮鸭与胶带座区域存在局部篡改嫌疑，工具 trufor 检测分数高达 0.9999，支持局部编辑判断，整体判定为 Fake。整图来源未测量，故整图生成分项为 Uncertain。",
+    "expert_calls": 1,
+    "model_turns": 3,
+    "elapsed_s": 56.0,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204058_canonxt_kodakdcs330_sub_04__spliced.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景为一束蓝色小花，花瓣和叶片细节清晰，背景为浅色平面。图像上部有一个黄色橡皮鸭玩具和一个绿色胶带座，两者边缘有明显的不自然的裁切痕迹，与背景的过渡不连贯，像是被后期拼贴或裁剪加入。橡皮鸭表面有均匀的塑料光泽，胶带座的纹理和阴影也较规整，但与下方花朵的自然景深和光照不完全匹配。\nSuspected Anomalies: 上部物体（橡皮鸭和胶带座）与背景的融合不自然，边缘有裁切感，光照和景深与前景花朵不一致，疑似后期添加或合成。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 因图像上部物体与背景融合异常，疑似局部内容被添加或替换，需调用局部编辑检测工具验证是否存在局部篡改。\n</planning>\n<call_trufor></call_trufor>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "whole_image_without_probe"
+        ],
+        "after_check": "concluded_without_new_measurement"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_12__spliced",
+    "dataset": "Columbia",
+    "group": "canong3_canonxt_sub_12",
+    "label": "Fake",
+    "variant": "spliced",
+    "source_id": "canong3_canonxt_sub_12",
+    "pair_id": null,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_12__spliced.jpg",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_12__camera2.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "trufor",
+    "direct_local_call": true,
+    "executed_order": [
+      "trufor"
+    ],
+    "probe_score": null,
+    "trufor_score": 0.909855,
+    "verdict": "Fake",
+    "whole_image_generation": "Uncertain",
+    "local_manipulation": "Uncertain",
+    "synthesis": "图像存在局部编辑痕迹，trufor 工具检测到高异常响应（0.9099），支持局部内容被替换或拼接的候选结论，但未提供具体编辑区域和内容变更描述，因此局部编辑判断为 Uncertain。整图来源未测量，因此整图生成判断为 Uncertain。但局部编辑证据已足够支持整体为 Fake。",
+    "report": "图像存在局部编辑痕迹，但未明确具体编辑内容，故局部编辑判断为 Uncertain；整图来源未测量，因此整图生成判断为 Uncertain。但局部编辑证据已足够支持整体为 Fake。",
+    "expert_calls": 1,
+    "model_turns": 3,
+    "elapsed_s": 45.74,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204154_canong3_canonxt_sub_12__spliced.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一个办公桌面的局部，右侧是黑色键盘，左侧有文件夹和纸张，前景有“Camera User Guide”字样。物体边缘清晰，光照自然，但图像存在明显的拼接痕迹，左侧区域与右侧键盘的景深和清晰度不一致，部分区域有不自然的边界和模糊过渡。\nSuspected Anomalies: 图像中存在明显的拼接或局部编辑痕迹，左侧文件夹和纸张区域与右侧键盘区域的景深、清晰度和光照不一致，边界处有不自然的过渡，疑似图像被裁剪或拼接。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 因为图像中存在明显的局部编辑痕迹，需要调用局部编辑与定位工具来验证是否存在内容添加、删除或替换。\n</planning>\n<call_trufor></call_trufor>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "whole_image_without_probe"
+        ],
+        "after_check": "concluded_without_new_measurement"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "columbia__nikond70_canonxt_sub_04__spliced",
+    "dataset": "Columbia",
+    "group": "nikond70_canonxt_sub_04",
+    "label": "Fake",
+    "variant": "spliced",
+    "source_id": "nikond70_canonxt_sub_04",
+    "pair_id": null,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/nikond70_canonxt_sub_04__spliced.jpg",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/nikond70_canonxt_sub_04__camera2.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.008941,
+    "trufor_score": 0.989262,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Uncertain",
+    "synthesis": "图像整体为真实拍摄，probe 工具返回的 aigi_discriminator_score 为 0.008941，支持图像为真实拍摄；trufor 工具返回的 manipulation_anomaly_score 为 0.989262，但其响应为全局响应，未定位到任何具体局部内容区域，因此局部编辑判断为 Uncertain。整体证据支持图像为真实拍摄，但局部编辑问题因工具返回的全局响应而无法确定。",
+    "report": "图像整体为真实拍摄，但局部编辑问题因工具返回的全局响应而无法确定。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 54.2,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204239_nikond70_canonxt_sub_04__spliced.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一个红色中国结挂饰，悬挂在灰色织物背景上。挂饰上方有一个红色方形牌，牌上有白色图案。左侧可见一台老式电脑显示器和部分桌面，右侧有蓝色渐变背景。整体画面具有自然的光照和阴影，物体边缘清晰，纹理细节可见。\nSuspected Anomalies: 无明显异常，图像内容连贯，物体比例和透视关系合理，未发现明显的AI生成或局部篡改痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上符合真实拍摄特征，但需通过工具验证是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_07__spliced",
+    "dataset": "Columbia",
+    "group": "canong3_canonxt_sub_07",
+    "label": "Fake",
+    "variant": "spliced",
+    "source_id": "canong3_canonxt_sub_07",
+    "pair_id": null,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_07__spliced.jpg",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_07__camera2.png",
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "trufor",
+    "direct_local_call": true,
+    "executed_order": [
+      "trufor"
+    ],
+    "probe_score": null,
+    "trufor_score": 0.998573,
+    "verdict": "Fake",
+    "whole_image_generation": "Uncertain",
+    "local_manipulation": "Tampered",
+    "synthesis": "图像中存在明显的局部篡改痕迹，trufor 工具检测分数高达 0.9986，异常图和置信度图均显示高响应和高可靠性，表明花瓶与桌面交界处存在内容被添加或替换的痕迹。整图来源问题尚未测量，因此不能断定为 AI 生成，但局部篡改已足够支持整体 Fake。",
+    "report": "图像存在局部篡改痕迹，整图来源未测量，故判定为 Fake。",
+    "expert_calls": 1,
+    "model_turns": 3,
+    "elapsed_s": 51.68,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204334_canong3_canonxt_sub_07__spliced.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一个电脑桌面背景，上面有多个文件图标（如22.pdf、WinSCP3、ip.txt、putty.exe），背景为蓝天白云和绿色草地。前景是一个玻璃花瓶，里面插着一束蓝色小花，花瓶放置在木质桌面上。花瓶与桌面的交界处有明显的边缘不连续和模糊，花瓶的反射和阴影与桌面的纹理不完全匹配，整体画面存在明显的拼接痕迹。\nSuspected Anomalies: 花瓶与桌面的交界处存在明显的边缘不连续和模糊，花瓶的反射和阴影与桌面的纹理不完全匹配，整体画面存在明显的拼接痕迹。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 因为图像中存在明显的拼接痕迹，怀疑存在局部内容被添加或替换，需要调用局部编辑与定位工具进行验证。\n</planning>\n<call_trufor></call_trufor>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "whole_image_without_probe",
+          "edit_process_claim"
+        ],
+        "after_check": "concluded_without_new_measurement"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "columbia__kodakdcs330_02_sub_01__authentic",
+    "dataset": "Columbia",
+    "group": "kodakdcs330_02_sub_01",
+    "label": "Real",
+    "variant": "authentic",
+    "source_id": "kodakdcs330_02_sub_01",
+    "pair_id": null,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/kodakdcs330_02_sub_01__authentic.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 4.4e-05,
+    "trufor_score": 0.736136,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Uncertain",
+    "synthesis": "图像整体被 probe 工具判定为真实拍摄（aigi_discriminator_score=4.4e-05），支持其为相机拍摄而非AI生成。trufor 工具返回局部编辑候选分数 0.7361，但未发现任何内容被添加、删除或替换的明确证据，因此局部编辑问题仍为 Uncertain。整体证据支持 Real，局部问题因未发现具体编辑内容而保持 Uncertain。",
+    "report": "图像整体为真实拍摄，无局部编辑迹象，但局部编辑未发现具体内容变化，故整体判定为 Real，局部为 Uncertain。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 56.68,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204425_kodakdcs330_02_sub_01__authentic.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株大型室内绿植，叶片宽大、深绿，位于前景。背景可见粉色椅子、金属椅腿、浅色地毯和木质门框。整体光线均匀，阴影柔和，符合室内自然光或人工照明环境。图像边缘有轻微垂直条纹状噪点，但未见明显AI生成的纹理异常或不自然的边界。\nSuspected Anomalies: 无明显异常。植物叶片边缘与背景交界处略显模糊，但符合相机拍摄的景深效果。未发现局部内容被添加、删除或替换的迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 因为图像整体无明显局部编辑迹象，优先使用全局图像来源工具判断是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "columbia__canong3_02_sub_02__authentic",
+    "dataset": "Columbia",
+    "group": "canong3_02_sub_02",
+    "label": "Real",
+    "variant": "authentic",
+    "source_id": "canong3_02_sub_02",
+    "pair_id": null,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_02_sub_02__authentic.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.002433,
+    "trufor_score": 0.311609,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体呈现真实拍摄的物理场景，无局部编辑迹象。probe 工具返回的 aigi_discriminator_score 为 0.002433（远低于阈值 0.5），支持整图来源为 Real；trufor 工具返回的 manipulation_anomaly_score 为 0.311609（低于阈值 0.5），未发现强局部编辑迹象，支持局部编辑判断为 Not tampered。两者无矛盾，整体证据支持图像为真实拍摄且未被局部篡改。",
+    "report": "图像为真实拍摄，未发现局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 53.28,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204522_canong3_02_sub_02__authentic.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条走廊的天花板视角，可见方形吊顶、嵌入式荧光灯、墙上的公告板及张贴物。天花板接缝规整，灯管边缘有轻微过曝，墙面与公告板边缘有自然阴影，整体光照均匀，无明显合成痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，未发现局部内容被添加、删除或替换的视觉迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体呈现真实拍摄的物理场景，无局部编辑迹象，优先使用全局图像来源工具判断是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "columbia__nikond70_11_sub_04__authentic",
+    "dataset": "Columbia",
+    "group": "nikond70_11_sub_04",
+    "label": "Real",
+    "variant": "authentic",
+    "source_id": "nikond70_11_sub_04",
+    "pair_id": null,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/nikond70_11_sub_04__authentic.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.013909,
+    "trufor_score": 0.15858,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体由 probe 工具判定为真实拍摄（aigi_discriminator_score=0.013909，远低于阈值 0.5），局部编辑由 trufor 工具判定为无强编辑证据（manipulation_anomaly_score=0.15858，低于阈值 0.5，且 anomaly map 无高响应区域）。整体结论为 Real，因整图来源和局部编辑均支持真实拍摄。未使用的工具无补充必要，因两位工具均已有效测量且结论一致。",
+    "report": "图像整体为真实拍摄，局部无编辑痕迹，整体结论为 Real。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 52.01,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204615_nikond70_11_sub_04__authentic.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一扇带有白色窗格的窗户，窗外有模糊的建筑轮廓，窗内左侧有一盆绿植，叶片上有黄绿色斑纹。窗户玻璃上有明显的反光和模糊的阴影，可能是拍摄者或室内物体的倒影。整体画面光线柔和，色彩自然，无明显AI生成痕迹。\nSuspected Anomalies: 无明显异常，图像整体呈现自然拍摄特征，未发现明显的局部编辑或AI生成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体呈现自然拍摄特征，无明显局部异常，优先使用全局图像来源工具判断是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "columbia__canonxt_02_sub_06__authentic",
+    "dataset": "Columbia",
+    "group": "canonxt_02_sub_06",
+    "label": "Real",
+    "variant": "authentic",
+    "source_id": "canonxt_02_sub_06",
+    "pair_id": null,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canonxt_02_sub_06__authentic.jpg",
+    "mask_path": null,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.000605,
+    "trufor_score": 0.041344,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "probe 工具支持图像为真实拍摄，trufor 工具检测到局部篡改分数极低（0.0413），且异常响应区域可靠性低，未发现局部编辑证据。整体判断为Real，局部为Not tampered，证据充分，结论确定性高。",
+    "report": "图像整体为真实拍摄，局部无篡改证据，结论为Real。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 54.45,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204707_canonxt_02_sub_06__authentic.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一束淡蓝色的小花，配有绿色叶子，背景为浅色墙面。花朵形态规整，花瓣边缘平滑，颜色均匀，缺乏自然拍摄中常见的细微纹理和随机性。整体画面光线柔和，但缺乏明显的相机噪点或传感器特征，背景墙面有轻微的模糊和不自然的平滑感，可能暗示图像经过处理或合成。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或物理失真，但花朵的形态和背景的平滑感略显“人工化”，缺乏真实拍摄中常见的自然细节和随机性。\nTool Target & Hypothesis: probe — 用于判断整图是否为AI生成，因为图像整体风格过于规整、缺乏真实拍摄中的自然细节和随机性，符合AI生成图像的常见特征。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "eb_gen_064_triangle__original",
+    "dataset": "EditBench",
+    "group": "eb_gen_064_triangle",
+    "label": "Fake",
+    "variant": "original",
+    "source_id": "eb_gen_064_triangle",
+    "pair_id": "eb_gen_064_triangle",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_064_triangle__original.jpg",
+    "mask_path": null,
+    "local_edit": false,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.976834,
+    "trufor_score": 0.152387,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "synthesis": "图像被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.9768），构成强证据。trufor 工具测量局部编辑，返回 anomaly_score=0.1524（低于阈值 0.5），且高响应区域仅在右下角水印处，可靠性低，不足以支持局部编辑。因此，局部状态为 Uncertain，但 AI 生成本身已足以使整体判断为 Fake。",
+    "report": "图像被判定为 AI 生成，局部编辑状态未知。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 55.13,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204802_eb_gen_064_triangle__original.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景为一个黑色金属栏杆，栏杆顶部装饰有多个三角形金属片，背景为模糊的房屋建筑和天空。整体画面具有明显的景深效果，前景清晰，背景虚化。图像右下角有“Parti ImagenSR”的水印。画面中没有明显的图像伪影或异常纹理，但水印的存在可能暗示图像来源或编辑痕迹。\nSuspected Anomalies: 无明显异常，但右下角水印可能为后期添加，需进一步验证。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整张图像是否为AI生成，因为图像整体风格和景深效果较为自然，但水印可能暗示后期处理或生成痕迹。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "eb_gen_064_triangle__edited",
+    "dataset": "EditBench",
+    "group": "eb_gen_064_triangle",
+    "label": "Fake",
+    "variant": "edited",
+    "source_id": "eb_gen_064_triangle",
+    "pair_id": "eb_gen_064_triangle",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_064_triangle__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_064_triangle__mask.png",
+    "local_edit": true,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.918773,
+    "trufor_score": 0.468612,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "synthesis": "图像由 probe 工具判定为 AI 生成（aigi_discriminator_score=0.9188，远高于阈值 0.5），支持整图来源为 AI 生成。trufor 工具返回局部篡改分数 0.4686（低于阈值 0.5），无强局部响应，且高响应区域可靠性中等，故局部维度为 Uncertain。根据规则，整图 AI 生成即整体为 Fake，即使局部未测量或为 Uncertain。证据支持整图 AI 生成，但局部未证实篡改，故整体结论为 Fake，局部为 Uncertain。trufor 工具已调用，其结果支持局部为 Uncertain，无需再调用其他局部工具。",
+    "report": "图像被判定为 AI 生成，局部编辑未证实，故整体为 Fake，局部为 Uncertain。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 59.04,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204857_eb_gen_064_triangle__edited.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景为黑色金属栅栏，其顶部有三个白色三角形镂空装饰，背景为模糊的房屋和天空。栅栏的金属质感和阴影过渡自然，背景房屋的透视和景深效果符合相机拍摄特征。右下角有“Parti ImagenSR”水印，字体和排版清晰，无明显AI生成痕迹。\nSuspected Anomalies: 无明显异常，图像整体结构合理，无明显AI生成或局部篡改迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整图是否为AI生成，因为图像整体结构合理，无明显异常，需通过工具验证其来源。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "eb_gen_038_gecko__original",
+    "dataset": "EditBench",
+    "group": "eb_gen_038_gecko",
+    "label": "Fake",
+    "variant": "original",
+    "source_id": "eb_gen_038_gecko",
+    "pair_id": "eb_gen_038_gecko",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_038_gecko__original.jpg",
+    "mask_path": null,
+    "local_edit": false,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "trufor",
+    "direct_local_call": true,
+    "executed_order": [
+      "trufor",
+      "probe"
+    ],
+    "probe_score": 0.786848,
+    "trufor_score": 0.40363,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "整图来源工具 probe 返回的 AI 生成类预测概率 0.786848 高于阈值 0.5，表明模型倾向于判断图像为 AI 生成，因此整图问题判定为 AI-generated。局部编辑工具 trufor 返回的篡改分数 0.40363 低于阈值 0.5，未检测到强局部篡改信号，且其异常图和置信度图未指向任何具体区域，置信度图显示该区域可靠性较低，因此局部问题判定为 Not tampered。整图生成与局部未篡改可共存，但整图生成足以支持整体 Fake。整体结论为 Fake，因整图问题为 AI-generated，且局部问题为 Not tampered，但整图生成已足以支持整体 Fake。未调用其他工具是因为局部问题已由 trufor 有效测量，且其结果不支持 Tampered，故无需整图工具辅助判断局部问题，而整图问题已由 probe 测量并支持 AI-generated，故整体结论为 Fake。",
+    "report": "整图为 AI 生成，局部未发现篡改证据，整体结论为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 95.43,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_204956_eb_gen_038_gecko__original.json",
+    "first_assistant": "<planning>\nSuspected Region: [330, 190, 630, 520] or none\nVisual Observation: 图像主体为一匹浅棕色马的头部和颈部，马匹佩戴着棕色缰绳，背景为深色。在马的颈部靠近头部的位置，有一只色彩鲜艳的红色和黄色相间的蜥蜴，其皮肤纹理清晰，爪子抓附在马的皮肤上。马的毛发和皮肤纹理细腻，但整体画面的光影和质感略显不自然，尤其是蜥蜴与马的接触处，边缘过渡略显生硬。图像右下角有“Parti ImagenSR”的水印。\nSuspected Anomalies: 蜥蜴与马的接触处边缘过渡略显生硬，蜥蜴的皮肤纹理过于鲜艳且与马的皮肤质感不完全协调，整体画面的光影和质感略显不自然，可能为AI生成或后期合成。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 因为图像中存在一个疑似被添加的蜥蜴，且其与马的接触处存在不自然的边缘过渡，需要调用局部编辑与定位工具来检测是否存在局部内容被添加、删除或替换。\n</planning>\n<call_trufor></call_trufor>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "probe_dino_expert"
+        ],
+        "untried_experts": [
+          "probe_dino_expert"
+        ],
+        "cited_tools": [
+          "probe"
+        ],
+        "untried_tools": [
+          "probe"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "probe_dino_expert"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "probe_dino_expert"
+        ],
+        "untried_experts": [
+          "probe_dino_expert"
+        ],
+        "cited_tools": [
+          "probe"
+        ],
+        "untried_tools": [
+          "probe"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "probe_dino_expert"
+      }
+    ]
+  },
+  {
+    "sample_id": "eb_gen_038_gecko__edited",
+    "dataset": "EditBench",
+    "group": "eb_gen_038_gecko",
+    "label": "Fake",
+    "variant": "edited",
+    "source_id": "eb_gen_038_gecko",
+    "pair_id": "eb_gen_038_gecko",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_038_gecko__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_038_gecko__mask.png",
+    "local_edit": true,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.801078,
+    "trufor_score": 0.560387,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.8011，高于阈值 0.5），支持其为生成图像；trufor 工具返回的局部篡改检测分数 0.5604 高于其诊断阈值 0.5，且其高响应区域覆盖了马匹颈部和手部，与图像内容一致，支持局部篡改的候选。由于整图来源为 AI 生成，整体结论必须为 Fake。局部编辑状态为 Tampered，因为 trufor 的高响应区域与图像内容相符，且其可靠性在部分区域较高。",
+    "report": "图像被判定为 AI 生成，局部存在篡改，整体结论为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 62.17,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_205131_eb_gen_038_gecko__edited.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一匹马的头部和颈部，马匹佩戴着缰绳，其颈部被一只人类的手掌覆盖。马的毛发、皮肤纹理和缰绳细节清晰可见，背景为深色，右下角有“Parti ImagenSR”的水印。整体画面具有高分辨率和细腻的光影效果。\nSuspected Anomalies: 无明显异常，图像细节自然，无明显的AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为图像内容复杂且包含多个细节元素，需要全局判断其来源。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "eb_gen_058_pangolin__original",
+    "dataset": "EditBench",
+    "group": "eb_gen_058_pangolin",
+    "label": "Fake",
+    "variant": "original",
+    "source_id": "eb_gen_058_pangolin",
+    "pair_id": "eb_gen_058_pangolin",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_058_pangolin__original.jpg",
+    "mask_path": null,
+    "local_edit": false,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.794386,
+    "trufor_score": 0.136679,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像中床上的犰狳模型形态与纹理不自然，与卧室环境不协调，probe 工具返回的 aigi_discriminator_score 为 0.7944（高于阈值 0.5），支持整图 AI 生成。trufor 工具返回的 manipulation_anomaly_score 为 0.1367（低于阈值 0.5），表明无强局部编辑响应，但该分数不构成“未被篡改”的证明。根据规则，整图 AI 生成已足以使整体结论为 Fake，局部状态为 Not tampered 不影响整体结论。主要支持来自 probe 的高分，主要限制是局部编辑未被证明，但其低分支持 Not tampered。",
+    "report": "图像中床上的犰狳模型形态与纹理不自然，与卧室环境不协调，probe 工具返回的 aigi_discriminator_score 为 0.7944（高于阈值 0.5），支持整图 AI 生成。trufor 工具返回的 manipulation_anomaly_score 为 0.1367（低于阈值 0.5），表明无强局部编辑响应，但该分数不构成“未被篡改”的证明。根据规则，整图 AI 生成已足以使整体结论为 Fake，局部状态为 Not tampered 不影响整体结论。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 63.31,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_205234_eb_gen_058_pangolin__original.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一个卧室场景，床铺整洁，床头板为木质，床头两侧各有一盏台灯，墙上挂有一幅画。床上放置了一个大型的、类似犰狳的动物模型，其表面有明显的鳞片纹理。右侧床头柜上有一个类似长颈鹿图案的台灯底座。图像右下角有“Parti ImagenSR”的水印。\nSuspected Anomalies: 无明显异常，但床上的动物模型与卧室环境不协调，其形态和纹理看起来像是AI生成的模型，而非真实存在的动物。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为图像中存在一个不协调的动物模型，可能暗示图像为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "eb_gen_058_pangolin__edited",
+    "dataset": "EditBench",
+    "group": "eb_gen_058_pangolin",
+    "label": "Fake",
+    "variant": "edited",
+    "source_id": "eb_gen_058_pangolin",
+    "pair_id": "eb_gen_058_pangolin",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_058_pangolin__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_058_pangolin__mask.png",
+    "local_edit": true,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.548541,
+    "trufor_score": 0.282243,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.548541 > 0.5），支持整图来源为 AI 生成；trufor 工具返回的局部篡改检测分数为 0.282243，低于其 0.5 的诊断阈值，表明无强局部篡改响应，因此局部结论为 Not tampered。整体判断为 Fake，因为整图来源为 AI 生成。trufor 工具的测量结果支持局部未被篡改，但未达到诊断阈值，因此局部结论为 Not tampered。",
+    "report": "图像整体被判定为 AI 生成，局部未被篡改，因此整体为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 67.05,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_205337_eb_gen_058_pangolin__edited.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一个穿山甲趴在一张铺有白色床单的木制床上，背景是卧室环境，包括床头柜、台灯和墙上的画框。穿山甲的鳞片纹理清晰，但其体型与卧室环境比例异常，穿山甲的头部和前肢位置与床的结构不完全协调，床头板的木质纹理和床单的褶皱看起来自然，但穿山甲的鳞片在边缘处与床单的接触处有轻微不自然的过渡。整体光照和阴影分布一致，没有明显的后期合成痕迹。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或明显的编辑痕迹。穿山甲的体型与卧室环境比例异常，可能暗示图像为AI生成或经过局部编辑。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像中穿山甲的体型与环境比例异常，怀疑图像整体为AI生成，因此首先调用全局图像来源工具进行初步判断。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "eb_gen_086_gecko__original",
+    "dataset": "EditBench",
+    "group": "eb_gen_086_gecko",
+    "label": "Fake",
+    "variant": "original",
+    "source_id": "eb_gen_086_gecko",
+    "pair_id": "eb_gen_086_gecko",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_086_gecko__original.jpg",
+    "mask_path": null,
+    "local_edit": false,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "probe",
+    "direct_local_call": false,
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.999078,
+    "trufor_score": 0.182525,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.999078），该分数虽未经校准但远超阈值，支持整体为 AI 生成的结论。trufor 工具返回的局部篡改分数 0.182525 低于其诊断阈值 0.5，且 anomaly map 与 confidence map 未显示高响应区域，表明无强局部编辑迹象，局部状态为 Not tampered。整体 Fake 的结论由整图来源的高置信度 AI 生成支持，局部未发现编辑痕迹。",
+    "report": "图像被判定为 AI 生成，局部未发现编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 61.35,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_205444_eb_gen_086_gecko__original.json",
+    "first_assistant": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一座哥特式建筑的塔楼局部，视角为仰视。建筑表面为灰褐色石材，纹理清晰，有明显的风化和污渍痕迹。中央有一扇高大的尖拱窗，窗格为深色，部分区域有雕刻装饰。天空为多云，光线从上方投射，造成建筑表面明暗对比强烈。右下角有“Parti ImagenSR”的绿色水印。\nSuspected Anomalies: 无明显异常，建筑结构、光影、纹理均符合真实拍摄特征。水印位置自然，未见明显合成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体呈现真实建筑拍摄特征，无明显局部编辑迹象，优先使用全局图像来源工具判断是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": []
+  },
+  {
+    "sample_id": "eb_gen_086_gecko__edited",
+    "dataset": "EditBench",
+    "group": "eb_gen_086_gecko",
+    "label": "Fake",
+    "variant": "edited",
+    "source_id": "eb_gen_086_gecko",
+    "pair_id": "eb_gen_086_gecko",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_086_gecko__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_086_gecko__mask.png",
+    "local_edit": true,
+    "record_schema": "five_dataset_screen40_deep/1",
+    "first_tool": "trufor",
+    "direct_local_call": true,
+    "executed_order": [
+      "trufor",
+      "probe"
+    ],
+    "probe_score": 0.998393,
+    "trufor_score": 0.178223,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "视觉观察发现窗台区域物体与建筑环境不一致，但 TruFor 工具返回的局部篡改分数为 0.1782（低于阈值 0.5），异常图全蓝、可靠性图全红，表明未检测到显著局部篡改，支持 Not tampered。probe 工具返回的整图来源分数为 0.9984（高于阈值 0.5），方向为 AI-generated，表明整图极可能为 AI 生成。由于整图来源与局部编辑是独立问题，整图 AI 生成（whole_image_generation=AI-generated）会使整体结论为 Fake，即使局部未被篡改（local_manipulation=Not tampered）。因此，整体结论为 Fake，局部未被篡改，整图来源为 AI 生成。probe 工具的高分（0.9984）和高可靠性（验证 AUROC 0.986）支持其判断，但其输出为未校准概率，且未提供任何视觉证据支持 AI 生成。因此，整体结论为 Fake，局部未被篡改，整图来源为 AI 生成。",
+    "report": "视觉观察发现窗台区域物体与建筑环境不一致，但 TruFor 工具返回的局部篡改分数为 0.1782（低于阈值 0.5），异常图全蓝、可靠性图全红，表明未检测到显著局部篡改，支持 Not tampered。probe 工具返回的整图来源分数为 0.9984（高于阈值 0.5），方向为 AI-generated，表明整图极可能为 AI 生成。由于整图来源与局部编辑是独立问题，整图 AI 生成（whole_image_generation=AI-generated）会使整体结论为 Fake，即使局部未被篡改（local_manipulation=Not tampered）。因此，整体结论为 Fake，局部未被篡改，整图来源为 AI 生成。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 91.9,
+    "trace_path": "sft_data/five_dataset_screen40_20261201/deep_first_last/traces/forensic_sft_session_20261201_205545_eb_gen_086_gecko__edited.json",
+    "first_assistant": "<planning>\nSuspected Region: [450, 560, 620, 740] or none\nVisual Observation: 图像展示了一座哥特式教堂的塔楼，石质结构，有拱形窗户和雕刻装饰。在窗户下方的窗台上，有一个形似蛇或龙的物体，其形态和纹理与建筑材质明显不同，颜色偏黄，表面有光泽，与周围粗糙的石质表面形成对比。天空为多云，光线自然，但该物体的阴影和光照与建筑不完全匹配。\nSuspected Anomalies: 窗台上的物体形态异常，其纹理和光照与建筑环境不一致，看起来像是后期添加的元素。该物体的边缘与建筑表面的接触处缺乏自然的阴影过渡，且其形态不符合真实建筑结构。\nTool Target & Hypothesis: <call_trufor>[450, 560, 620, 740]</call_trufor> — 该区域存在局部内容被添加或替换的嫌疑，需要调用局部编辑与定位工具进行验证。\n</planning>\n<call_trufor>[450, 560, 620, 740]</call_trufor>",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "probe_dino_expert"
+        ],
+        "untried_experts": [
+          "probe_dino_expert"
+        ],
+        "cited_tools": [
+          "probe"
+        ],
+        "untried_tools": [
+          "probe"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "probe_dino_expert"
+      }
+    ],
+    "coverage_check": null,
+    "preclose_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "probe_dino_expert"
+        ],
+        "untried_experts": [
+          "probe_dino_expert"
+        ],
+        "cited_tools": [
+          "probe"
+        ],
+        "untried_tools": [
+          "probe"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "probe_dino_expert"
+      }
+    ]
+  }
+]

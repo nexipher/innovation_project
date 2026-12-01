@@ -218,7 +218,7 @@ def test_preclose_check_can_lead_to_the_uncalled_expert(tmp_path):
     image = tmp_path / "preclose-call.png"
     Image.new("RGB", (64, 64), (90, 120, 60)).save(image)
     fsm = build_pipeline("mock", mode="probe_then_trufor",
-                         tools=["probe", "trufor"])
+                         tools=["probe", "trufor"], last_check=True)
     fsm._mllm = ScriptedMLLM([
         "<planning>\nSuspected Region: none\n</planning>\n<call_trufor>",
         ('<reasoning>局部有候选，但整图未测。</reasoning>\n<verdict>'
@@ -257,7 +257,7 @@ def test_preclose_check_keeps_the_models_verdict_when_it_does_not_call(tmp_path)
     image = tmp_path / "preclose-keep.png"
     Image.new("RGB", (64, 64), (90, 120, 60)).save(image)
     fsm = build_pipeline("mock", mode="probe_then_trufor",
-                         tools=["probe", "trufor"])
+                         tools=["probe", "trufor"], last_check=True)
     abstain = ('<reasoning>仍缺少 PROBE。</reasoning>\n<verdict>'
                '{"verdict": "Uncertain", "whole_image_generation": "Uncertain",'
                ' "local_manipulation": "Uncertain", "suspicious_regions": [],'
@@ -330,7 +330,7 @@ def test_coverage_correction_keeps_original_feedback_and_reanswer(tmp_path):
     image = tmp_path / "coverage.png"
     Image.new("RGB", (64, 64), (90, 120, 60)).save(image)
     fsm = build_pipeline("mock", mode="probe_then_trufor",
-                         tools=["probe", "trufor"])
+                         tools=["probe", "trufor"], last_check=True)
     bad = ('<reasoning>整图由 PROBE 支持；局部没有 TruFor。</reasoning>\n'
            '<verdict>{"verdict": "Fake", "whole_image_generation": "AI-generated",'
            ' "local_manipulation": "Not tampered", "suspicious_regions": [],'
@@ -351,7 +351,7 @@ def test_coverage_correction_keeps_original_feedback_and_reanswer(tmp_path):
     result = fsm.run(str(image), "Fake")
     notes = [turn["value"] for turn in result["conversation"]
              if turn["from"] == "user"]
-    assert any("证据覆盖检查" in note for note in notes)
+    assert any("LAST CHECK" in note for note in notes)
     assert result["final_verdict"]["local_manipulation"] == "Uncertain"
     check = result["final_verdict"]["coverage_check"]
     assert check["status"] == "pass_after_correction"
@@ -368,7 +368,7 @@ def test_coverage_correction_records_a_failed_reanswer_without_changing_label(tm
     image = tmp_path / "coverage-fail.png"
     Image.new("RGB", (64, 64), (90, 120, 60)).save(image)
     fsm = build_pipeline("mock", mode="probe_then_trufor",
-                         tools=["probe", "trufor"])
+                         tools=["probe", "trufor"], last_check=True)
     bad = ('<verdict>{"verdict": "Fake", "whole_image_generation": "AI-generated",'
            ' "local_manipulation": "Not tampered", "suspicious_regions": [],'
            ' "certainty": "Medium", "primary_evidence": ["probe_dino_expert"],'

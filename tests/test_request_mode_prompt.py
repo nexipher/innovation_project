@@ -30,6 +30,18 @@ def test_fast_first_look_is_fast_only_and_keeps_none_escape():
     assert "FIRST LOOK" not in deep
 
 
+def test_shared_first_look_applies_to_both_modes_and_keeps_schemas():
+    fast = build_forensic_prompt(("probe", "trufor"), request_mode="fast",
+                                 first_look=True)
+    deep = build_forensic_prompt(("probe", "trufor"), request_mode="deep",
+                                 first_look=True)
+    assert "FIRST LOOK" in fast and "FAST MODE" in fast
+    assert '"whole_image_generation"' not in fast
+    assert "FIRST LOOK" in deep and "JOINT TASK" in deep
+    assert '"whole_image_generation"' in deep
+    assert '"synthesis"' in deep
+
+
 def test_deep_prompt_keeps_joint_schema_and_requires_synthesis():
     prompt = build_forensic_prompt(("probe", "trufor"), request_mode="deep")
     assert "JOINT TASK" in prompt

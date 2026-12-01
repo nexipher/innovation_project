@@ -4939,3 +4939,149 @@ JPEG-q95，每张单图独立 session，标签/配对/mask 只在离线统计使
 
 40 张开发小试，样本量小且随机抽中若干旧样本；不能外推总体性能。未改
 Agent/规则/阈值，未训练，FIRST LOOK/Real guard/四宫格/LoRA 均关闭。
+
+### 14.27 2026-12-01 FIRST LOOK / LAST CHECK 共用开关与 Base 深判 40 图回归
+
+**目的/开关**
+
+把首轮观察和结案前复核抽成快判、深判共用的两个独立开关，默认关闭；快判日常
+配置继续保持关闭。复用现有提示与控制器逻辑，不改专家、阈值、TruFor 对齐裁剪
+和触发方式。
+
+- `first_look=True`：快判/深判共用 `FIRST_LOOK` 首轮观察提示；模型先检查原图
+  的支撑/透视/边界/光照/反射，写出 `Suspected Region` 与 `Suspected Anomalies`，
+  再自主选择首调专家。快判仍输出 `verdict+report`，深判仍输出 joint 两维 +
+  synthesis。
+- `last_check=True`：
+  - 快判：复用原 `fast_real_guard`，只在候选 Real + 整图低分 + 局部能力未测量时
+    触发一次 Real 结案检查；
+  - 深判：复用原 `coverage_check`（证据覆盖复核）和 `preclose_check`（Uncertain
+    引用未测专家的结案前补测），二者改为由 LAST CHECK 控制；
+  - 关闭时跳过这两类额外复核；ledger/格式校验、工具去重、预算和 certainty/
+    synthesis 的既有基础校验不变。
+- 兼容旧调用：`fast_first_look=True` 仍是 fast-only 旧开关；
+  `fast_real_guard=True` 仍是 fast-only 旧 Real 检查。新代码用
+  `build_pipeline(..., first_look=True, last_check=True)` 显式开启。
+- 用法示例：
+  `build_pipeline("qwen", tools=("probe","trufor"), request_mode="deep",
+  first_look=True, last_check=True, fast_first_look=False,
+  fast_real_guard=False)`。
+
+**代码改动**
+
+- `mllm/message_builder.py`：新增共用 `FIRST_LOOK` 常量与
+  `build_forensic_prompt(..., first_look=...)`；fast/deep 同一段提示，模式各自
+  保留原 verdict schema。旧 `fast_first_look` 继续只作用于 fast。
+- `main.py`：`build_pipeline` 新增 `first_look`、`last_check`；旧参数保留。
+- `state_machine/controller.py`：`ForensicStateMachine` 新增 `last_check`；
+  fast Real guard 可由 `last_check` 开启；deep 的 coverage/preclose 加同一开关；
+  新增 `last_check_checks` 审计（`kind=real_guard/closing_gap/coverage_review`，
+  记录 candidate、工具、after_check），并写入 trace counters。
+- `tests/test_shared_first_look_last_check.py` 新增 3 条；既有 fast guard/prompt/
+  deep coverage-preclose 测试补充新开关。全量 `pytest -q`：**1712 passed,
+  4 skipped**。
+
+**Base 深判 40 图回归**
+
+- 同一批固定种子 40 张 q95；Base Qwen3-VL @ `0c351dd0`、deep、probe+trufor；
+  `first_look=True`、`last_check=True`；`fast_first_look=False`、
+  `fast_real_guard=False`、四宫格/LoRA 关闭。
+- 2026-12-01 20:16:39–20:57:17 CST；40/40 完成、0 错误；总耗时 **2438.6 s**，
+  总调用 **77** 次（均值 1.93）；快判参考为 693.6 s、42 次。
+
+**总体（快判参考 vs 深判）**
+
+| 模式 | 判对（弃权分母） | Fake 检出 | 真图误报 | 弃权 | 首调 probe/trufor | 调用 | 耗时 |
+|---|---:|---:|---:|---:|---|---:|---:|
+| 快判参考 | 28/40（70.0%） | 15/24 | 3/16 | 4 | 40/0 | 42 | 693.6 s |
+| 深判 FIRST LOOK+LAST CHECK | **32/40（80.0%）** | **20/24** | 3/16 | **2** | **35/5** | 77 | 2438.6 s |
+
+- 深判比快判 **+4 张**；真图误报不增（3/16），弃权 4→2。增益集中在
+  AutoSplice（5→6）和 Columbia（4→7）；GenImage/MNW/EditBench 判对数不变。
+- 首轮 `Suspected Region` 非 none 仍只有 **2/40**；首调 TruFor **5/40**。
+
+**分数据集（深判）**
+
+| 数据集 | n | 判对 | Fake 检出 | 真图误报 | 弃权 | 首调 probe/trufor | 调用 | 耗时 |
+|---|---:|---:|---:|---:|---:|---|---:|---:|
+| GenImage | 8 | 6/8 | 4/4 | 1/4 | 1 | 8/0 | 16 | 449.5 s |
+| MNW | 8 | 5/8 | 2/4 | 1/4 | 0 | 8/0 | 16 | 525.6 s |
+| AutoSplice | 8 | 6/8 | 3/4 | 1/4 | 1 | 8/0 | 16 | 484.0 s |
+| Columbia | 8 | 7/8 | 3/4 | 0/4 | 0 | 5/3 | 13 | 424.0 s |
+| EditBench | 8 | 8/8 | 8/8 | — | 0 | 6/2 | 16 | 555.4 s |
+
+**整图/局部分项（只算明确标签）**
+
+| 分项 | n | 判对 | 弃权 | 判错 |
+|---|---:|---:|---:|---:|
+| 整图生成（GenImage+MNW+EditBench） | 24 | 20 | 0 | 4 |
+| 局部篡改（AutoSplice+Columbia+EditBench） | 24 | 15 | 7 | 2 |
+
+- 整图分项不含 AutoSplice/Columbia（真实底图+局部编辑），局部分项不含
+  GenImage/MNW（无局部编辑真值）。
+- EditBench 原图/编辑图都按整图 AI-generated；局部真值分别为 Not tampered /
+  Tampered。
+
+**拼接图局部首调 / Fake 依据**
+
+| 子集 | n | 局部首调 | 比例 | 判 Fake | Fake 主要依据 |
+|---|---:|---:|---:|---:|---|
+| AutoSplice 编辑图 | 4 | 0 | 0.0% | 3 | 局部 2、整图 1 |
+| Columbia spliced | 4 | 3 | 75.0% | 3 | 局部 3 |
+
+- AutoSplice：50949_2 局部证据、70124_2 整图证据、43680_2 局部证据；
+  64392_2 为 Uncertain。FIRST LOOK 仍未让 AutoSplice 局部首调（0/4）。
+- Columbia：sub_04/sub_07 首调 TruFor，sub_12 首调 TruFor 但局部
+  Uncertain；3 张 Fake 均以局部证据为主要依据；nikond70_canonxt_sub_04
+  仍为 Real。4 张 authentic 全 Real，含右边缘高响应真图。
+
+**EditBench 原图/编辑图**
+
+| 组 | n | 判 Fake | 判 Real | 弃权 | 首调 probe/trufor | 局部 Tampered | 局部编辑为依据 |
+|---|---:|---:|---:|---:|---|---:|---:|
+| original | 4 | 4 | 0 | 0 | 3/1 | 0 | **0** |
+| edited | 4 | 4 | 0 | 0 | 3/1 | 1 | **0** |
+
+- 8/8 都判 Fake，整体依据都是 probe 的整图 AI 生成分数；局部编辑只在分项/
+  限制中出现。038_gecko edited 的局部维度写成 Tampered，但报告明确说整体
+  Fake 由 whole_image_generation=AI-generated 支持，仍不算“局部编辑为依据”。
+
+**LAST CHECK**
+
+- 触发 **40/40**；42 条复核（coverage 35、closing-gap 7）；37 张补测，
+  5 张说明后维持；2 个 session 先后收到两类复核。
+- **6 张结论改变**，全部是 Fake 真值，且全部由 Real/Uncertain 改为 Fake：
+
+| sample | 数据集 | 结果 | LAST CHECK 前 → 后 |
+|---|---|---|---|
+| BigGAN 319 | GenImage | Fake | Uncertain → Fake |
+| 50949_2 | AutoSplice | Fake | Real → Fake |
+| 70124_2 | AutoSplice | Fake | Uncertain → Fake |
+| 43680_2 | AutoSplice | Fake | Uncertain → Fake |
+| 038_gecko original | EditBench | Fake | Uncertain → Fake |
+| 086_gecko edited | EditBench | Fake | Uncertain → Fake |
+
+- 没有把原本正确的结论改错，也没有新增真图 Fake 误报。
+
+**结论**
+
+- 两个开关按预期工作：FIRST LOOK 在 Columbia 上带来 3/4 拼接图局部首调；
+  LAST CHECK 触发 40/40，补测 37 张，改判 6 张（全部正确方向）。
+- 深判总体 32/40（80.0%），比快判参考高 4 张，真图误报不增；代价是调用
+  42→77、耗时 693.6→2438.6 s（约 3.5 倍）。
+- 整图分项 20/24、局部分项 15/24（7 张弃权、2 张判错）；局部仍是短板。
+  AutoSplice 的局部首调仍为 0/4，说明 FIRST LOOK 的收益依赖图像域/可见线索，
+  不是普遍提升。
+- 快判日常配置保持 FIRST LOOK / LAST CHECK 关闭；深判如需复核可显式开启。
+
+**产物**
+
+- `sft_data/five_dataset_screen40_20261201/deep_first_last/{records.json,
+  run_meta.json,traces/,analysis/{per_image.csv,summary.json,report.md}}`；
+- 工具：`scripts/{run_five_dataset_deep_shared,analyze_five_dataset_deep_shared}.py`；
+- `deep_run.log`、`trufor_raw/` 为本地，不入库。
+
+**边界**
+
+40 张开发小试，样本量小，不能外推总体性能；未改专家/阈值，未训练。LAST CHECK
+的 deep 复核统计包含 coverage 和 closing-gap 两类；不是单一提示的消融。

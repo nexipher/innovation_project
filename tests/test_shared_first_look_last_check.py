@@ -1,0 +1,124 @@
+"""Shared FIRST LOOK / LAST CHECK switches, default off."""
+
+from __future__ import annotations
+
+from PIL import Image
+
+from experts.base import BaseExpert, ExpertResult
+from mllm.message_builder import build_forensic_prompt
+from state_machine.controller import ForensicStateMachine
+from utils.logger import SessionLogger
+
+CALL_PROBE = ("<planning>\nSuspected Region: none\n</planning>\n"
+              "<call_probe></call_probe>")
+CALL_TRUFOR = ("<planning>\nSuspected Region: none\n</planning>\n"
+               "<call_trufor></call_trufor>")
+DEEP_WHOLE_FAKE = (
+    '<reasoning>整图分数高，局部尚未测量。</reasoning>\n<verdict>'
+    '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
+    '"local_manipulation": "Uncertain", "suspicious_regions": [], '
+    '"certainty": "Medium", "primary_evidence": [], '
+    '"synthesis": "整图来源分数支持生成，局部问题仍未测量；总体先按整图证据判 Fake。", '
+    '"report": "整图来源高分支持 AI 生成。"}</verdict>')
+DEEP_FINAL = (
+    '<reasoning>整图与局部证据均已查看。</reasoning>\n<verdict>'
+    '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
+    '"local_manipulation": "Tampered", "suspicious_regions": [], '
+    '"certainty": "Medium", "primary_evidence": [], '
+    '"synthesis": "整图高分支持生成；局部工具返回高响应，二者分别回答不同问题。", '
+    '"report": "整图高分支持生成，局部工具也返回高响应。"}</verdict>')
+
+
+class _Expert(BaseExpert):
+    counter_explanation = ""
+
+    def __init__(self, source_name: str, score: float):
+        self.source_name = source_name
+        self.evidence_name = "mock_score"
+        self.score = score
+
+    def analyze(self, img_patch):
+        return ExpertResult(
+            evidence_name=self.evidence_name,
+            region="full_image",
+            phenomenon=f"mock score {self.score:.2f}.",
+            reasoning="deterministic mock.",
+            strength=self.score,
+            source=self.source_name,
+            support="AI-generated" if self.score >= 0.5 else "Real",
+            interpretation_text="mock.",
+            raw_metric=self.score,
+        )
+
+
+class _Scripted:
+    def __init__(self, responses):
+        self._responses = list(responses)
+        self._index = 0
+
+    def generate(self, image_path, history):
+        value = self._responses[min(self._index, len(self._responses) - 1)]
+        self._index += 1
+        return value
+
+    def reset(self):
+        self._index = 0
+
+    @property
+    def name(self):
+        return "scripted"
+
+    @property
+    def mode(self):
+        return "scripted"
+
+
+def _run(tmp_path, responses, last_check):
+    path = tmp_path / "x.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted(responses),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.95),
+         "trufor_expert": _Expert("trufor_expert", 0.9)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces")),
+        request_mode="deep",
+        last_check=last_check,
+    )
+    return fsm.run(str(path), "Fake")
+
+
+def _notes(result):
+    return [turn["value"] for turn in result["conversation"]
+            if turn["from"] == "user" and "LAST CHECK" in turn["value"]]
+
+
+def test_shared_first_look_prompt_keeps_each_mode_schema():
+    fast = build_forensic_prompt(("probe", "trufor"), request_mode="fast",
+                                 first_look=True)
+    deep = build_forensic_prompt(("probe", "trufor"), request_mode="deep",
+                                 first_look=True)
+    assert "FIRST LOOK" in fast and "FAST MODE" in fast
+    assert '"whole_image_generation"' not in fast
+    assert "FIRST LOOK" in deep and "JOINT TASK" in deep
+    assert '"synthesis"' in deep
+
+
+def test_deep_last_check_is_off_by_default(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, DEEP_WHOLE_FAKE], last_check=False)
+    assert _notes(result) == []
+    assert result["expert_call_count"] == 1
+    assert result["final_verdict"]["verdict"] == "Fake"
+
+
+def test_deep_last_check_asks_once_and_can_call_the_untried_expert(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, DEEP_WHOLE_FAKE, CALL_TRUFOR, DEEP_FINAL],
+                  last_check=True)
+    assert len(_notes(result)) == 1
+    assert "trufor" in _notes(result)[0]
+    checks = result["final_verdict"]["last_check_checks"]
+    assert checks[-1]["mode"] == "deep"
+    assert checks[-1]["kind"] == "coverage_review"
+    assert checks[-1]["after_check"] == "called"
+    assert checks[-1]["called_tool"] == "trufor"
+    assert result["expert_call_count"] == 2
+    assert result["final_verdict"]["verdict"] == "Fake"

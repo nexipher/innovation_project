@@ -257,6 +257,7 @@ class ForensicStateMachine:
         request_mode: str = "deep",
         capability_registry: Optional[CapabilityRegistry] = None,
         fast_real_guard: bool = False,
+        last_check: bool = False,
     ):
         """
         Args:
@@ -287,6 +288,11 @@ class ForensicStateMachine:
             fast_real_guard: one fast-only closing check when a Real candidate
                 follows a low whole-image score and the local question is still
                 unmeasured.  Off by default so the baseline can be replayed.
+            last_check: shared optional closing review.  In fast mode it is the
+                same Real guard as above; in deep mode it is one evidence
+                review before accepting a conclusion while a served expert is
+                still untried.  Off by default.  The mandatory ledger/format,
+                duplicate and budget checks are unaffected.
         """
         self._condition = condition
         if evidence_injection not in ("text+image", "text", "image", "none"):
@@ -297,8 +303,11 @@ class ForensicStateMachine:
         self._capabilities = capability_registry or load_registry()
         # Fast-only closing guard: a low whole-image score is not evidence
         # against local editing.  Off by default so the pre-change baseline
-        # can be replayed with the same code.
+        # can be replayed with the same code.  `last_check` is the shared
+        # switch: it turns on this same fast guard and, in deep mode, the
+        # optional evidence review below.
         self._fast_real_guard = bool(fast_real_guard)
+        self._last_check = bool(last_check)
 
         self._mllm = mllm_client
         self._experts = experts  # source_name -> BaseExpert instance
@@ -480,6 +489,11 @@ class ForensicStateMachine:
         # whether to call a local tool, justify Real, or return Uncertain.
         real_guard_checks: List[dict] = []
         real_guard_sent = False
+        # Shared LAST CHECK audit.  Fast entries mirror the Real guard; deep
+        # entries are the optional evidence review.  This list is separate from
+        # `fast_real_guard_checks` so old traces/readers keep their field.
+        last_check_checks: List[dict] = []
+        deep_last_check_sent = False
         untried_experts: List[str] = []
         failed_experts: List[str] = []
         abstention_cited_untried_expert: List[str] = []
@@ -775,6 +789,11 @@ class ForensicStateMachine:
                         real_guard_checks[-1]["after_check"] = "called"
                         real_guard_checks[-1]["called_tool"] = self._tool_id(
                             expert_result.source)
+                    if (last_check_checks
+                            and last_check_checks[-1].get("after_check") == "awaiting"):
+                        last_check_checks[-1]["after_check"] = "called"
+                        last_check_checks[-1]["called_tool"] = self._tool_id(
+                            expert_result.source)
                     turns_without_new_evidence = -1  # counted at the turn's end
 
                     # Persist the diagnostic region crop (G1) and the expert's
@@ -1044,7 +1063,7 @@ class ForensicStateMachine:
                 # unmeasured, ask the model once to decide whether local
                 # editing is a remaining issue.  The model may call it, justify
                 # Real, or return Uncertain; no label is supplied here.
-                if (self._fast_real_guard
+                if ((self._fast_real_guard or self._last_check)
                         and HALTING_POLICY == "v3"
                         and self._request_mode == "fast"
                         and accepted
@@ -1069,14 +1088,20 @@ class ForensicStateMachine:
                                        and token.get("status") != "failed"]
                         local_tools = [self._tool_id(source)
                                        for source in local_callable]
-                        real_guard_checks.append({
+                        check = {
                             "turn": model_turn_count,
                             "candidate_verdict": "Real",
                             "reason": "low_whole_with_unmeasured_local",
                             "whole_tools": whole_tools,
                             "local_tools": local_tools,
                             "after_check": "awaiting",
-                        })
+                        }
+                        real_guard_checks.append(check)
+                        if self._last_check:
+                            # Same audit object, tagged for the shared switch.
+                            check["mode"] = "fast"
+                            check["kind"] = "real_guard"
+                            last_check_checks.append(check)
                         note = (
                             "[System: 快判 Real 结案检查：当前整图来源测量为低分。"
                             "低分只减弱整图生成嫌疑，不能排除局部编辑，也不等于"
@@ -1103,6 +1128,7 @@ class ForensicStateMachine:
                 # justified single-expert conclusion does not match: the text
                 # must actually cite the uncalled expert as the gap.
                 if (HALTING_POLICY == "v3" and accepted
+                        and self._last_check
                         and not preclose_check_sent
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
@@ -1112,7 +1138,7 @@ class ForensicStateMachine:
                     if gap:
                         preclose_check_sent = True
                         labels = "、".join(gap["cited_tools"])
-                        preclose_checks.append({
+                        check = {
                             "turn": model_turn_count,
                             "verdict": "Uncertain",
                             "cited_experts": gap["cited_experts"],
@@ -1120,9 +1146,13 @@ class ForensicStateMachine:
                             "cited_tools": gap["cited_tools"],
                             "untried_tools": gap["untried_tools"],
                             "after_check": "awaiting",
-                        })
+                        }
+                        preclose_checks.append(check)
+                        check["mode"] = "deep"
+                        check["kind"] = "closing_gap"
+                        last_check_checks.append(check)
                         note = (
-                            "[System: 结案前检查：你的结案以“"
+                            "[System: LAST CHECK（深判结案补测复核）：你的结案以“"
                             f"{labels} 尚未调用/未测量”作为 Uncertain 的主要原因，"
                             "但该工具仍在本次会话中可用，预算也允许。"
                             "若你认为它能补足这个缺口，请先做一次补测；"
@@ -1150,13 +1180,25 @@ class ForensicStateMachine:
                 )
                 if (HALTING_POLICY == "v3" and accepted
                         and self._request_mode == "deep"
+                        and self._last_check
                         and actionable_coverage(coverage_now)
                         and not coverage_check_sent
                         and model_turn_count < MAX_MODEL_TURNS):
                     coverage_check_sent = True
                     coverage_original_output = raw_output
                     coverage_original_issues = coverage_now
+                    last_check_checks.append({
+                        "turn": model_turn_count,
+                        "mode": "deep",
+                        "kind": "coverage_review",
+                        "candidate_verdict": (candidate_verdict or {}).get("verdict"),
+                        "issues": [issue.get("code") for issue in coverage_now],
+                        "after_check": "awaiting",
+                    })
                     coverage_feedback = coverage_note(coverage_now, self._capabilities)
+                    coverage_feedback = coverage_feedback.replace(
+                        "[System: 证据覆盖检查：",
+                        "[System: LAST CHECK（深判证据覆盖复核）：", 1)
                     self._logger.add_system_message(coverage_feedback)
                     conversation.append({"from": "user", "value": coverage_feedback})
                     previous_action = None
@@ -1368,6 +1410,9 @@ class ForensicStateMachine:
                 for check in real_guard_checks:
                     if check.get("after_check") == "awaiting":
                         check["after_check"] = "concluded_without_new_measurement"
+                for check in last_check_checks:
+                    if check.get("after_check") == "awaiting":
+                        check["after_check"] = "concluded_without_new_measurement"
                 abstention_cited_untried_expert = (
                     _cited_untried_experts(
                         final_output, untried_experts, self._call_by_source)
@@ -1480,6 +1525,8 @@ class ForensicStateMachine:
                     "request_mode": self._request_mode,
                     **({"fast_real_check": real_guard_checks}
                        if real_guard_checks else {}),
+                    **({"last_check_checks": last_check_checks}
+                       if last_check_checks else {}),
                     "report": model_candidate.get("report") or (
                         "取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。"
                         if verdict_status == "no_parseable_conclusion"
@@ -1634,6 +1681,8 @@ class ForensicStateMachine:
             preclose_checks=list(preclose_checks),
             fast_real_guard=self._fast_real_guard,
             fast_real_guard_checks=list(real_guard_checks),
+            last_check=self._last_check,
+            last_check_checks=list(last_check_checks),
             untried_experts=list(untried_experts),
             failed_experts=list(failed_experts),
             untried_tools=[self._tool_id(source) for source in untried_experts],
@@ -2005,6 +2054,8 @@ class ForensicStateMachine:
         preclose_checks: Optional[List[dict]] = None,
         fast_real_guard: bool = False,
         fast_real_guard_checks: Optional[List[dict]] = None,
+        last_check: bool = False,
+        last_check_checks: Optional[List[dict]] = None,
         untried_experts: Optional[List[str]] = None,
         failed_experts: Optional[List[str]] = None,
         untried_tools: Optional[List[str]] = None,
@@ -2059,6 +2110,8 @@ class ForensicStateMachine:
             "preclose_checks": list(preclose_checks or []),
             "fast_real_guard": bool(fast_real_guard),
             "fast_real_guard_checks": list(fast_real_guard_checks or []),
+            "last_check": bool(last_check),
+            "last_check_checks": list(last_check_checks or []),
             "abstention_cited_untried_expert": sorted(
                 abstention_cited_untried_expert or []),
             "abstention_cited_untried_tool": sorted(

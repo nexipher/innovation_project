@@ -364,6 +364,9 @@ FAST_FIRST_LOOK = (
     "whole-image origin tool first. Do not write none just because the scene is "
     "globally plausible; do not call a whole-image tool before naming a concrete "
     "local observation when one exists.\n")
+# Shared FIRST LOOK block.  The legacy name is kept because the fast A/B
+# prompts and tests from §14.15 reference it; new callers use `first_look`.
+FIRST_LOOK = FAST_FIRST_LOOK
 DEEP_SYNTHESIS_GUIDANCE = (
     "\nDEEP MODE SYNTHESIS: in addition to the two dimensions and the verdict, write "
     "`synthesis`: one coherent paragraph after the evidence record. It must connect "
@@ -459,7 +462,8 @@ SUBSET_NOTE = ("(In this session ONLY the tools listed above exist. Requests for
 def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
                           request_mode: str = "deep",
                           capability_registry: Optional[CapabilityRegistry] = None,
-                          fast_first_look: bool = False) -> str:
+                          fast_first_look: bool = False,
+                          first_look: bool = False) -> str:
     """
     Assemble the forensic system prompt for a tool policy and request mode.
 
@@ -473,10 +477,13 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             paragraph.  Old callers default to deep.
         capability_registry: binding table to use.  None loads the shipped one;
             tests and replacements pass an overlay.
-        fast_first_look: fast-only observation prompt variant.  It asks for a
-            physical-object check (support, perspective, boundary) and a
+        fast_first_look: legacy fast-only observation prompt variant.  It asks
+            for a physical-object check (support, perspective, boundary) and a
             first-turn region before tool choice.  Default False preserves the
             previous fast prompt for the §14.14 baseline.
+        first_look: shared observation prompt for fast and deep.  Same block as
+            the legacy switch, but it is appended in either mode; the mode's own
+            verdict schema and output rules are unchanged.  Default False.
     """
     if request_mode not in ("fast", "deep"):
         raise ValueError(f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
@@ -540,14 +547,17 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             " quality, expert applicability and unresolved questions; not "
             "P(Real/Fake): RULES 9)",
             "(fast mode: do not output a certainty field; keep the report to one short sentence.)")
-        if fast_first_look:
-            mid += FAST_FIRST_LOOK
+        if first_look or fast_first_look:
+            mid += FIRST_LOOK
         mid += FAST_GUIDANCE
         rules += FAST_RULE
-    elif any(binding.capability == "local_manipulation" for binding in bindings):
-        mid = mid.replace(LEGACY_VERDICT_JSON, JOINT_VERDICT_JSON) + JOINT_GUIDANCE
-        mid += DEEP_SYNTHESIS_GUIDANCE
-        rules = rules + JOINT_RULE_10 + DEEP_SYNTHESIS_RULE
+    elif request_mode == "deep":
+        if any(binding.capability == "local_manipulation" for binding in bindings):
+            mid = mid.replace(LEGACY_VERDICT_JSON, JOINT_VERDICT_JSON) + JOINT_GUIDANCE
+            mid += DEEP_SYNTHESIS_GUIDANCE
+            rules = rules + JOINT_RULE_10 + DEEP_SYNTHESIS_RULE
+        if first_look:
+            mid += FIRST_LOOK
     return (PROMPT_HEAD
             + "AVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n"
             + actions + "\n\nFORBIDDEN:" + mid

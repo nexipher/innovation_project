@@ -78,7 +78,7 @@ class _Scripted:
         return "scripted"
 
 
-def _run(tmp_path, responses, guard=True):
+def _run(tmp_path, responses, guard=True, last_check=False):
     path = tmp_path / "x.png"
     Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
     fsm = ForensicStateMachine(
@@ -88,6 +88,7 @@ def _run(tmp_path, responses, guard=True):
         logger=SessionLogger(sft_dir=str(tmp_path / "traces")),
         request_mode="fast",
         fast_real_guard=guard,
+        last_check=last_check,
     )
     return fsm.run(str(path), "Fake")
 
@@ -110,6 +111,14 @@ def test_guard_asks_once_then_the_model_can_call_the_local_tool(tmp_path):
     checks = result["final_verdict"]["fast_real_check"]
     assert checks[-1]["after_check"] == "called"
     assert checks[-1]["called_tool"] == "trufor"
+
+
+def test_shared_last_check_enables_the_fast_real_guard(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, REAL, CALL_TRUFOR, FAKE],
+                  guard=False, last_check=True)
+    assert len(_notes(result)) == 1
+    assert result["expert_call_count"] == 2
+    assert result["final_verdict"]["verdict"] == "Fake"
 
 
 def test_guard_allows_real_when_the_model_justifies_it(tmp_path):
