@@ -1617,3 +1617,12 @@
 * **涉及/修改的文件清单**：新增 `scripts/{build_columbia_dev_sample,run_columbia_dev_fast,analyze_columbia_dev}.py`；新增 `sft_data/columbia_uncompressed_20261201/{manifest.json,samples.csv,inputs_q95/,masks/,review_assets/,fast_run/{records.json,traces/,run_meta.json},analysis/{per_image.csv,summary.json,report.md}}`；修改 `plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：spliced 首调局部 **6/15（40%）**；首轮 bbox 出现 **0/15**、mask 命中 **0/15**；一次调用判对 Fake **6/15**；检出 Fake **8/15（53.3%）**；Uncertain 0、Real 7。首轮分类：局部具体疑点 6、具体疑点但仍先全局 2（sub_04/sub_07）、弱线索但仍先全局 3（sub_09/nikond70_sub_03/canonxt_kodak_sub_04）、未指出具体疑点 4。真图 10/10 Real、0 Fake 误报、0 Uncertain、0 局部首调。调用 27（spliced 17 / authentic 10），总耗时 504.8 s。Fake 证据来源：TruFor-only 6、两者 2、PROBE-only 0。模型全部首轮 `Suspected Region: none`，所以区域命中 0 是 bbox 缺失，不是 mask 不对齐。
 * **置信度或遗留待办（TODO）**：自动预筛开发小试、未经人工盲审，不能估计总体性能；7 张漏检主要是没指出具体疑点或只有弱线索；2 张明确疑点仍先调 probe。未改策略、未训练、未使用 Casiav1+；官方 mask 是相机来源区域，不是二值人工编辑 mask，区域评分需按此限制解释。
+
+### [2026-12-01 18:37] - §14.23 AutoSplice 10 对 PIM/TruFor 独立对照
+
+* **当前操作动作**：复用 §14.14 盲审确认的 10 对 AutoSplice（编辑图 + 同源未编辑图，共 20 张 JPEG-q95），按 EditBench 掩码口径分别跑 TruFor 和 PIM；每张单图推理，mask/配对只在离线评分使用。未改 Agent、规则、阈值，FIRST LOOK 保持关闭。
+* **对应计划锚点**：`plan.md` §14.23；`sft_data/autosplice_pim_trufor_20261201/`。
+* **核心变更说明**：新增 `scripts/{build_autosplice_local_expert_inputs,compare_pim_trufor_autosplice10}.py`，复用 `scripts/pim_editbench5_eval.py` 和 `scripts/trufor_editbench_dev15_eval.py`。TruFor 20/20、0 失败、7.85 s；PIM 20/20、0 失败、2.65 s、GPU 峰值 1.14 GB。PIM 首次执行在报告写入阶段因相对路径 `relative_to` 报错，推理和 raw 已全部完成；改绝对路径重跑生成报告，未改模型/权重/预处理。
+* **涉及/修改的文件清单**：新增 `sft_data/autosplice_pim_trufor_20261201/{inputs.json,trufor/{report.json,raw/},pim/{report.json,raw/},comparison/{per_pair.csv,comparison.json,report.md,heatmaps/,cases/}}`；修改 `plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：编辑图定位 IoU>=0.1：TruFor **10/10**、PIM **10/10**；IoU 均值 **0.702 vs 0.632**；mask 覆盖均值 **0.773 vs 0.675**。PIM 补回 TruFor 漏检 **0/10**，双方都定位 10 对、都漏 0 对。PIM 在 4 对 IoU 更高（53969、62070、68471、69776），但 69776 原图同区已有 **76.7%** 高响应；干净补充仅 62070（额外覆盖 23.9%，原图同区 0.09%）和 68471（37.6%，0%），两对均已被 TruFor 定位。TruFor 在 41234 明显更强（0.710 vs 0.101）。原图同 mask 区 >=10%：PIM 仅 69776、TruFor 仅 68471；PIM 新增原图总响应 51264/62070/69776，TruFor 新增 45269/53969/68471/70091。PIM 编辑特异 8/10，低于 TruFor 9/10。
+* **置信度或遗留待办（TODO）**：**不建议让 PIM 进入深判按需复核小试**：TruFor 本批无对级漏检，PIM 的少数像素级增益不足以改变判决，且存在原图同区预存响应和 41234 贴近命中线的问题。若未来仍试，只能限定为 TruFor 已定位但覆盖不足、PIM 原图同区 <10%、Δ>=0.2 的样本，并先在更多编辑类型上验证。10 对样本小，不能外推总体性能。
