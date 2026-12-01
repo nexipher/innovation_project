@@ -172,6 +172,20 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
             experts[expert.source_name] = expert
             print(f"专家设备：{expert.source_name}={expert.device}")
 
+    if "pim" in desired:
+        if mllm_type == "mock":
+            from experts.pim import MockPIMExpert
+            experts["pim_expert"] = MockPIMExpert()
+        else:
+            from experts.pim import PIMExpert
+            expert = PIMExpert(device="cuda")
+            reason = expert.unavailable_reason()
+            if reason:
+                raise RuntimeError(f"{expert.source_name} 不可用：{reason}\n"
+                                   "显式请求 PIM 的会话不能静默缩减工具箱。")
+            experts[expert.source_name] = expert
+            print(f"专家设备：{expert.source_name}={expert.device}")
+
     available = {ForensicStateMachine.EXPERT_SOURCE_MAP[name]
                  for name in experts if name in ForensicStateMachine.EXPERT_SOURCE_MAP}
     missing = [tag for tag in desired if tag not in available]

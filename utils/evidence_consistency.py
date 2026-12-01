@@ -115,6 +115,11 @@ class EvidenceConsistencyChecker:
               - failures: list of machine-readable failure names.
         """
         failures: List[str] = []
+        if token.get("score_available") is False:
+            # Map-only local experts have no detector score; strength is a
+            # map statistic, not a score band.  Do not invent a support label
+            # from it.
+            return {"ok": True, "failures": []}
         strength = float(token.get("strength", 0.5))
         support = str(token.get("support", "")).strip()
 

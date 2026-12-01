@@ -5130,3 +5130,92 @@ Agent/规则/阈值，未训练，FIRST LOOK/Real guard/四宫格/LoRA 均关闭
 
 - 修改 `state_machine/controller.py`、`tests/test_shared_first_look_last_check.py`；
 - 更新 `plan.md`、`claude_operation_log.md`。
+
+### 14.29 2026-12-01 PIM 接入深判与 EditBench 041/088/015 验收
+
+**接入方式**
+
+- 官方实现/权重：`/root/autodl-tmp/third_party/pim/repo` +
+  `/root/autodl-tmp/third_party/pim/weights/ckpt.pth`（667,463,871 B，sha256
+  `ee57e86d542f85552f628207c5a3ebc6c723aba30d693d68551ac7bf0a5b6882`）；
+  隔离环境 `third_party/pim/venv`（mmcv 1.7.2；PIM 需要的 mmseg 模块）。
+- 新增 `experts/pim.py`：`PIMExpert` strict load，RGB→512×512、ImageNet
+  normalization、softmax(logits)[:,1]、uint8 量化后 resize 回原图；**只输出
+  map 和高响应区域，没有图级分数，也没有 confidence map**。
+- 能力接口：`experts/capability_registry.json` 新增 `pim` →
+  `pim_expert` / `local_manipulation` / order 50 / artifact `anomaly_map`；
+  `main.build_pipeline` 在显式 `tools` 含 `pim` 时构造；`EXPERT_KEY_MAP` /
+  `EXPERT_SOURCE_MAP`、Parser 的 `<call_pim>` 同步注册。
+- 证据：token 记录 `raw_metric=None`、`score_available=False`、map stats 和
+  high-response bbox/region；artifact 是 original crop + PIM anomaly map 两栏。
+  Tokenizer 对 map-only 局部工具不补造分数；artifact_meaning 说明“无 confidence
+  map、无图级分数”。EvidenceConsistencyChecker 对 map-only token 跳过分数带校验。
+- 深判 prompt 增加 PIM 专用提示：文字/字母/水印区域、另一位局部工具低置信或
+  region 未覆盖时，先调用 `<call_pim>` 复核；否则说明现有 map 为何已足够。
+  FIRST LOOK / LAST CHECK / TruFor 对齐裁剪未改；快判默认配置未加 PIM。
+
+**验收协议**
+
+- EditBench 开发集 3 对：`041_letter_style_real`、`088_letter_style_real`、
+  `015_sawfish`，原图+编辑图共 6 张 q95；每张单图独立 session。
+- Base Qwen3-VL @ `0c351dd0`，deep，FIRST LOOK + LAST CHECK 开启；
+  Arm A `probe+trufor`（12 calls / 420.6 s），Arm B
+  `probe+trufor+pim`（11 calls / 415.8 s）；标签/mask 只做离线核对。
+
+**总体结果**
+
+| arm | 总体判 Fake（全 6 张真值 Fake） | 局部分项正确 | 调用 | 耗时 |
+|---|---:|---:|---:|---:|
+| probe+trufor | **4/6** | 2/6 | 12 | 420.6 s |
+| probe+trufor+pim | **3/6** | 2/6 | 11 | 415.8 s |
+
+- **PIM 实际调用 0/6；局部结论变化 0 张。**
+- 唯一总体变化：`041_letter_style_real edited` 从 Fake 改为 Uncertain；不是 PIM
+  证据导致，而是 PIM 臂只调了 TruFor、未调 PIM，整图维度留成 Uncertain。
+- 原图新增局部 Tampered 误报：0；但 PIM 未调用，不能据此认为 PIM 安全。
+
+**逐对**
+
+| pair | variant | TruFor arm | PIM arm | PIM arm order | PIM 调用 |
+|---|---|---|---|---|---|
+| 041 | original | Fake (AI/Uncertain) | Fake (AI/Uncertain) | trufor→probe | N |
+| 041 | edited | Fake (AI/Uncertain) | Uncertain (Uncertain/Uncertain) | trufor | N |
+| 088 | original | Real (Real/Not tampered) | Real (Real/Not tampered) | probe→trufor | N |
+| 088 | edited | Real (Real/Not tampered) | Real (Real/Not tampered) | probe→trufor | N |
+| 015 | original | Fake (AI/Uncertain) | Fake (AI/Uncertain) | probe→trufor | N |
+| 015 | edited | Fake (AI/Tampered) | Fake (AI/Tampered) | probe→trufor | N |
+
+- 模型在 041/088/015 的 trace 中均以“TruFor 已测量/足够，PIM 非必需”为由
+  跳过 PIM；水印/文字区域被解释为水印而非编辑。PIM 专用提示没有改变选择。
+- PIM 适配器本身已验证：单张 041 edited 的 PIM 高响应面积 **0.1050**，与既有
+  `pim_new15` 结果一致；mock 管线可生成 original+anomaly 两栏，token 明确
+  `score_available=False`、无图级分数。
+- PIM 对 041/088/015 的离线潜力只能引用 §14.12：编辑图 IoU 0.421 / 0.500 /
+  0.620；本轮没有新的 Agent 证据。
+
+**结论/建议**
+
+PIM 已作为可选第二位局部专家接入能力接口和深判 prompt，但 **Base Qwen 在
+本批 6 个 session 中自主调用 0 次**，没有提供新证据、没有改变局部结论，且
+PIM 臂总体从 4/6 降到 3/6（041 edited 变 Uncertain）。因此：
+- 不建议默认把 PIM 接入深判或启用为日常配置；
+- 若继续，应先做“第二位局部专家选择策略”的小批对照（例如 LAST CHECK 明确
+  要求复核文字/水印区域、或固定第二视图），再重新验收；不能把本轮 0 调用
+  当作 PIM 无效，也不能当作 PIM 安全。
+
+**产物**
+
+- `experts/pim.py`、`experts/capability_registry.json`、`main.py`、
+  `mllm/message_builder.py`、`utils/parser.py`、
+  `state_machine/evidence_tokenizer.py`、`utils/evidence_consistency.py`、
+  `tests/test_pim_expert.py`；
+- `sft_data/pim_acceptance_20261201/{samples.json,trufor_arm/,
+  pim_arm/,comparison/{per_image.csv,summary.json,report.md}}`；
+- 工具：`scripts/{build_pim_acceptance6,run_pim_acceptance6,
+  analyze_pim_acceptance6}.py`。
+
+**边界**
+
+3 对 EditBench 案例、6 张图；PIM 无图级分数/置信图；未改 FIRST LOOK、
+LAST CHECK、TruFor 对齐裁剪、专家池和阈值；未训练。`pim_raw/` 与
+`trufor_raw/` 为本地缓存，不入库。

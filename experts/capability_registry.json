@@ -41,7 +41,10 @@
       "expert": "trufor_expert",
       "capability": "local_manipulation",
       "order": 40,
-      "artifacts": ["anomaly_map", "confidence_map"],
+      "artifacts": [
+        "anomaly_map",
+        "confidence_map"
+      ],
       "model_note": "Returns a local manipulation score plus an anomaly map and a confidence map aligned to the original image. A high score or bright map region is a LOCAL candidate, not proof; the confidence map says where the map is reliable. It is not a whole-image AI-generation score and cannot answer whole-image origin."
     },
     "freq": {
@@ -61,6 +64,15 @@
       "capability": "whole_image_origin",
       "order": 92,
       "legacy": true
+    },
+    "pim": {
+      "expert": "pim_expert",
+      "capability": "local_manipulation",
+      "order": 50,
+      "artifacts": [
+        "anomaly_map"
+      ],
+      "model_note": "Returns a local manipulation probability heatmap and its high-response region only. It has NO image-level score and NO confidence map. Use it when a text/letter region remains suspicious and the other local tool's response does not cover that region or is unclear; a high response is a candidate, not proof, and must be checked against the original content and the other local map."
     }
   }
 }

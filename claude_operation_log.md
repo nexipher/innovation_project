@@ -1671,3 +1671,12 @@
 * **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`tests/test_shared_first_look_last_check.py`、`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：新增 3 条测试：快判 `last_check=False` 时 Uncertain 引用未测 PROBE 仍触发 `结案前检查` 并补调；快判关闭时低分 Real 不触发 Real 检查；深判关闭时跳过 `closing_gap`。既有深判开启时 coverage/closing-gap 测试保持通过。全量 `pytest -q`：**1715 passed, 4 skipped**。
 * **置信度或遗留待办（TODO）**：§14.27 的深判 40 图结果不受影响；快判日常配置仍为 FIRST LOOK/LAST CHECK 关闭，但基础弃权补测已恢复。未改专家/阈值/训练。
+
+### [2026-12-01 22:00] - §14.29 PIM 接入深判与 EditBench 041/088/015 验收
+
+* **当前操作动作**：复用官方 PIM 实现/权重，通过能力接口注册 `pim`（第二位 local_manipulation 专家），在深判 prompt 中加入文字/字母/水印区域的按需复核提示；用 EditBench 041/088/015 三对共 6 张 q95 跑 `probe+trufor` 与 `probe+trufor+pim` 两组 Base Qwen 深判，FIRST LOOK + LAST CHECK 均开启。
+* **对应计划锚点**：`plan.md` §14.29；`sft_data/pim_acceptance_20261201/`。
+* **核心变更说明**：新增 `experts/pim.py`（strict load、512 预处理、map-only、high-response region、original+anomaly 两栏）；registry 增加 `pim` binding；`main.build_pipeline`/`EXPERT_*_MAP`/Parser 增加 `<call_pim>`；tokenizer 支持 `score_available=False` 的 map-only token 和两栏 artifact 文案；consistency checker 跳过 map-only 分数带校验；prompt 增加 PIM 第二局部视图提示。FIRST LOOK/LAST CHECK/TruFor 对齐裁剪未改。
+* **涉及/修改的文件清单**：新增 `experts/pim.py`、`tests/test_pim_expert.py`、`scripts/{build_pim_acceptance6,run_pim_acceptance6,analyze_pim_acceptance6}.py`、`sft_data/pim_acceptance_20261201/{samples.json,trufor_arm/,pim_arm/,comparison/}`；修改 `experts/capability_registry.json`、`main.py`、`mllm/message_builder.py`、`utils/parser.py`、`state_machine/evidence_tokenizer.py`、`utils/evidence_consistency.py`、`tests/test_expert_admission.py`、`.gitignore`、`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：Arm A `probe+trufor` 总体 4/6、局部 2/6、12 calls、420.6 s；Arm B `probe+trufor+pim` 3/6、局部 2/6、11 calls、415.8 s。**PIM 实际调用 0/6**，局部结论变化 0，原图新增局部 Tampered 误报 0（但 PIM 未调用，不能据此判断安全）。唯一总体变化：041 edited Fake→Uncertain，原因是只调 TruFor、未调 PIM。PIM 适配器单张 041 edited 高响应面积 0.1050，与既有 `pim_new15` 一致；mock 管线两栏 artifact/token 测试通过。全量 `pytest -q`：**1717 passed, 4 skipped**。
+* **置信度或遗留待办（TODO）**：Base Qwen 在 6 个 session 中均以“TruFor 已测量/足够、PIM 非必需”为由跳过 PIM，水印/文字被解释为水印而非编辑。结论：PIM 已可选接入，但**不建议默认启用**；若继续，应先做第二位局部专家选择策略（LAST CHECK 明确要求复核文字/水印、或固定第二视图）并重新验收。3 对样本量小，不能外推；未改专家池/阈值，未训练。

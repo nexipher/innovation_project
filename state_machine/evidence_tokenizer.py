@@ -123,6 +123,8 @@ class EvidenceTokenizer:
         region_str = f"patch_coordinates_{bbox}"
         region_pixels = [int(v) for v in bbox]
 
+        result_metadata = getattr(expert_result, "metadata", {}) or {}
+        score_available = result_metadata.get("score_available", True) is not False
         token = {
             "evidence_id": cls.evidence_id(
                 expert_result.source, region_pixels,
@@ -146,12 +148,17 @@ class EvidenceTokenizer:
             "phenomenon": expert_result.phenomenon,
             "reasoning": expert_result.reasoning,
             "strength": round(expert_result.strength, 4),
-            "raw_metric": round(float(getattr(expert_result, "raw_metric", 0.0) or 0.0), 6),
+            "raw_metric": (round(float(getattr(expert_result, "raw_metric", 0.0) or 0.0), 6)
+                          if score_available else None),
             "source": expert_result.source,
             "support": expert_result.support,
             "interpretation_text": expert_result.interpretation_text,
         }
 
+        if not score_available:
+            # A map-only local expert has no numeric score to cite.  Keep the
+            # missing score explicit instead of letting it become 0.0.
+            token["score_available"] = False
         counter_explanation = getattr(expert_result, "counter_explanation", "")
         if counter_explanation:
             token["counter_explanation"] = counter_explanation
@@ -317,6 +324,11 @@ class EvidenceTokenizer:
                         "below the tool's diagnostic threshold — no strong local "
                         "response; NOT proof that the image is untampered and NOT a "
                         "whole-image AI-generation judgment")
+            elif token.get("score_available") is False:
+                value_direction = (
+                    "no image-level score — this tool returns a local anomaly "
+                    "map and high-response region only; the map is a candidate, "
+                    "not proof, and NOT a whole-image AI-generation judgment")
             else:
                 value_direction = (
                     "no numeric score — the local question is unmeasured; NOT a "
@@ -343,12 +355,21 @@ class EvidenceTokenizer:
                 },
                 "reading": (
                     (token.get("phenomenon") or "").strip()
-                    + " This local capability returns a LOCAL manipulation score"
-                    " plus, when the tool supports it, anomaly/confidence maps "
-                    "aligned to the original image. A high score or bright map is a "
-                    "local candidate, not proof; the confidence map says where the "
-                    "map is reliable. This is not a whole-image AI-generation score; "
-                    "use a whole-image origin tool for that question."
+                    + (
+                        " This local capability returns a local anomaly heatmap "
+                        "and high-response region ONLY; it has NO image-level "
+                        "score and NO confidence map. A bright region is a local "
+                        "candidate, not proof; check it against the original "
+                        "content. This is not a whole-image AI-generation score; "
+                        "use a whole-image origin tool for that question."
+                        if token.get("score_available") is False else
+                        " This local capability returns a LOCAL manipulation score"
+                        " plus, when the tool supports it, anomaly/confidence maps "
+                        "aligned to the original image. A high score or bright map "
+                        "is a local candidate, not proof; the confidence map says "
+                        "where the map is reliable. This is not a whole-image "
+                        "AI-generation score; use a whole-image origin tool for "
+                        "that question.")
                 ).strip(),
             }
             visible["map_coordinates"] = {
@@ -421,30 +442,53 @@ class EvidenceTokenizer:
             artifacts = token.get("visual_artifacts")
             if artifacts:
                 visible["visual_artifacts"] = list(artifacts)
-                visible["artifact_meaning"] = (
-                    "Attached order: original crop, anomaly-map crop, "
-                    "confidence-map crop. All three panels show the SAME "
-                    "original-image region at the same content size; titles and "
-                    "legends are outside the content. If the layout says the "
-                    "inspection source is `anomaly_peak` or `anomaly_region`, the "
-                    "crop was suggested by the existing anomaly map's response; "
-                    "it is not a new measurement and not a predicted bbox. In "
-                    "the anomaly map, blue = "
-                    "low response and red = high response. In the confidence "
-                    "map, blue = low reliability and red = high reliability. "
-                    "For the SAME region, first say what is visible in the "
-                    "original, then what the anomaly response is there, then "
-                    "what the reliability is there, then how that combination "
-                    "supports or limits the local conclusion. Do not transfer a "
-                    "red background from the reliability map onto the object; "
-                    "check the object's own location. A bright anomaly is a "
-                    "candidate, not proof; low reliability means do not rely on "
-                    "it. Do not assert a specific edit process (for example "
-                    "'text was added later') from an anomaly map. Predicted "
-                    "boxes use original-image normalized [0,1000]; pixel "
-                    "dimensions and layout values are not bboxes. The score is "
-                    "not a whole-image generation probability."
-                )
+                has_confidence = any(
+                    "confidence" in str(key) for key in layout_source)
+                if has_confidence:
+                    visible["artifact_meaning"] = (
+                        "Attached order: original crop, anomaly-map crop, "
+                        "confidence-map crop. All three panels show the SAME "
+                        "original-image region at the same content size; titles "
+                        "and legends are outside the content. If the layout says "
+                        "the inspection source is `anomaly_peak` or "
+                        "`anomaly_region`, the crop was suggested by the existing "
+                        "anomaly map's response; it is not a new measurement and "
+                        "not a predicted bbox. In the anomaly map, blue = low "
+                        "response and red = high response. In the confidence "
+                        "map, blue = low reliability and red = high reliability. "
+                        "For the SAME region, first say what is visible in the "
+                        "original, then what the anomaly response is there, then "
+                        "what the reliability is there, then how that combination "
+                        "supports or limits the local conclusion. Do not transfer "
+                        "a red background from the reliability map onto the "
+                        "object; check the object's own location. A bright "
+                        "anomaly is a candidate, not proof; low reliability means "
+                        "do not rely on it. Do not assert a specific edit "
+                        "process (for example 'text was added later') from an "
+                        "anomaly map. Predicted boxes use original-image "
+                        "normalized [0,1000]; pixel dimensions and layout values "
+                        "are not bboxes. The score is not a whole-image "
+                        "generation probability."
+                    )
+                else:
+                    visible["artifact_meaning"] = (
+                        "Attached order: original crop, anomaly-map crop. This "
+                        "tool returns NO confidence map and NO image-level "
+                        "score; the two panels show the SAME original-image "
+                        "region at the same content size. If the inspection "
+                        "source is `anomaly_peak` or `anomaly_region`, the crop "
+                        "was suggested by the existing anomaly map's response; "
+                        "it is not a second measurement and not a predicted "
+                        "bbox. In the anomaly map, blue = low response and red = "
+                        "high response. For the SAME region, say what is visible "
+                        "in the original, what the anomaly response is there, "
+                        "and how that combination supports or limits the local "
+                        "conclusion. A bright anomaly is a candidate, not proof; "
+                        "do not assert a specific edit process from it. Predicted "
+                        "boxes use original-image normalized [0,1000]; pixel "
+                        "dimensions and layout values are not bboxes. The map is "
+                        "not a whole-image generation score."
+                    )
             return visible
 
         record = None

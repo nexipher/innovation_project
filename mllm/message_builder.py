@@ -367,6 +367,18 @@ FAST_FIRST_LOOK = (
 # Shared FIRST LOOK block.  The legacy name is kept because the fast A/B
 # prompts and tests from §14.15 reference it; new callers use `first_look`.
 FIRST_LOOK = FAST_FIRST_LOOK
+PIM_GUIDANCE = (
+    "\nSECOND LOCAL VIEW (only when `<call_pim>` is served): PIM is a map-only "
+    "local view, not a second score. If the other local tool reports low "
+    "confidence, its response does not cover a text/letter region you can see, "
+    "or its localization is unclear, call `<call_pim>` before treating the local "
+    "question as measured. Compare PIM's high-response region with the original "
+    "content and with the other local map; explain any watermark or edge "
+    "response explicitly. A low-confidence map at a visible text/letter region "
+    "is exactly the case PIM exists for: do not treat 'one local measurement is "
+    "enough' as covering that region; call PIM once before concluding unless it "
+    "is unavailable or already measured. If you skip PIM, say what in the "
+    "existing local map already resolves the text/letter region.\n")
 DEEP_SYNTHESIS_GUIDANCE = (
     "\nDEEP MODE SYNTHESIS: in addition to the two dimensions and the verdict, write "
     "`synthesis`: one coherent paragraph after the evidence record. It must connect "
@@ -558,6 +570,8 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             rules = rules + JOINT_RULE_10 + DEEP_SYNTHESIS_RULE
         if first_look:
             mid += FIRST_LOOK
+    if "pim" in tools:
+        mid += PIM_GUIDANCE
     return (PROMPT_HEAD
             + "AVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n"
             + actions + "\n\nFORBIDDEN:" + mid

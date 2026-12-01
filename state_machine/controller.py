@@ -221,6 +221,7 @@ class ForensicStateMachine:
         "npr": "npr_expert",
         "univfd": "univfd_expert",
         "trufor": "trufor_expert",
+        "pim": "pim_expert",
         # retired (replay only)
         "freq": "frequency_expert_v2",
         "noise": "noise_expert",
@@ -233,6 +234,7 @@ class ForensicStateMachine:
         "npr_expert": "npr",
         "univfd_expert": "univfd",
         "trufor_expert": "trufor",
+        "pim_expert": "pim",
         # retired (replay only)
         "frequency_expert_v2": "freq",
         "frequency_expert": "freq",      # deprecated v1 (old traces only)

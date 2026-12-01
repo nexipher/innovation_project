@@ -95,7 +95,7 @@ class TestRuntimeRegistration:
         # The retired tags remain dispatchable for old sessions, and TruFor is
         # registered even when a particular session does not serve it.
         assert set(fsm.EXPERT_KEY_MAP) == {"probe", "npr", "univfd", "trufor",
-                                          "freq", "noise", "jpeg"}
+                                          "pim", "freq", "noise", "jpeg"}
         assert set(ForensicStateMachine.CURRENT_TOOL_TAGS) == {"probe", "npr", "univfd"}
 
 
@@ -111,6 +111,7 @@ class TestRuntimeRegistration:
             "npr": "npr_expert",
             "univfd": "univfd_expert",
             "trufor": "trufor_expert",
+            "pim": "pim_expert",
             "freq": "frequency_expert_v2",
             "noise": "noise_expert",
             "jpeg": "jpeg_expert",

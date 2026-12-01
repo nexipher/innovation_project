@@ -91,12 +91,18 @@ class Parser:
         re.DOTALL | re.IGNORECASE,
     )
 
+    _RE_CALL_PIM = re.compile(
+        r"<call_pim>\s*\[?\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]?\s*</call_pim>",
+        re.DOTALL | re.IGNORECASE,
+    )
+
     _CALL_PATTERNS = {
         # 当前工具箱（阶段 4.4）
         "probe": _RE_CALL_PROBE,
         "npr": _RE_CALL_NPR,
         "univfd": _RE_CALL_UNIVFD,
         "trufor": _RE_CALL_TRUFOR,
+        "pim": _RE_CALL_PIM,
         "noise": _RE_CALL_NOISE,
         # 退役工具：旧 trace 的解析与 v2 复算仍要认
         "freq": _RE_CALL_FREQ,
@@ -193,6 +199,8 @@ class Parser:
         "call_trufor": "trufor",
         "trufor_expert": "trufor",
         "tru for": "trufor",
+        "call_pim": "pim",
+        "pim_expert": "pim",
     }
 
     @classmethod
