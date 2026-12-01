@@ -496,9 +496,11 @@ class ForensicStateMachine:
         # `fast_real_guard_checks` so old traces/readers keep their field.
         last_check_checks: List[dict] = []
         deep_last_check_sent = False
-        # One PIM-specific second-local-view review per session.  The model
-        # decides; this only surfaces the unresolved local suspicion.
-        pim_review_sent = False
+        # One TruFor-evidence follow-up hint per session.  It is independent
+        # of FIRST LOOK / LAST CHECK and only surfaces another served local
+        # tool; the model decides whether to call it.
+        local_followup_hint_sent = False
+        local_followup_hints: List[dict] = []
         untried_experts: List[str] = []
         failed_experts: List[str] = []
         abstention_cited_untried_expert: List[str] = []
@@ -595,6 +597,7 @@ class ForensicStateMachine:
             if calls:
                 # 4d. Execute each expert call
                 turn_calls_executed = True   # did every call in this turn run?
+                last_evidence_source = None
                 for expert_name, rel_bbox in calls:
                     # Convert normalized [0,1000] → absolute pixel coordinates,
                     # keeping both spaces in the trace (plan.md §4.8 G1).
@@ -895,6 +898,7 @@ class ForensicStateMachine:
                     # Record (always — the chain is the audit source of truth)
                     evidence_chain.append(evidence_token)
                     self._logger.add_evidence(evidence_token)
+                    last_evidence_source = expert_result.source
 
                     # Surface to the model according to the injection mode
                     # (G2-d experiment axis: text channel vs visual channel).
@@ -948,6 +952,43 @@ class ForensicStateMachine:
                             registry=self._capabilities)
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
+                # Shared second-local-view hint, attached to the evidence
+                # delivery itself: no FIRST LOOK / LAST CHECK condition.  The
+                # model decides whether the named region is worth a second
+                # local measurement.
+                if (not local_followup_hint_sent
+                        and last_evidence_source
+                        and self._evidence_injection in ("text+image", "image")
+                        and self._capability_key(last_evidence_source)
+                        == "local_manipulation"):
+                    other_local = [
+                        source for source in self._capabilities.sources_for(
+                            "local_manipulation")
+                        if source in self._experts
+                        and source != last_evidence_source
+                        and source not in measured_sources
+                        and source not in failed_sources]
+                    if other_local:
+                        local_followup_hint_sent = True
+                        other_tools = [self._tool_id(source)
+                                       for source in other_local]
+                        pim_note = (" 当前可选专家包括 `pim`。"
+                                    if "pim_expert" in other_local else "")
+                        hint = (
+                            "[System: 局部证据复核提示：当前局部工具已返回对齐的"
+                            "原图/异常图（以及可用时的可靠性图）。如果你在同一区域"
+                            "看到具体疑点（物体、接缝、背景或文字），而该工具在"
+                            "该处可靠性低、覆盖不足或定位不清，可以调用另一位局部"
+                            "专家复核：" + "、".join(f"`{name}`" for name in other_tools)
+                            + "。" + pim_note + "疑点是否值得补测由你判断；若现有"
+                            "证据已足够，可继续。]"
+                        )
+                        local_followup_hints.append({
+                            "after_expert": last_evidence_source,
+                            "other_tools": other_tools,
+                        })
+                        self._logger.add_system_message(hint)
+                        conversation.append({"from": "user", "value": hint})
             else:
                 # No calls and no verdict — malformed output, inject the
                 # correction that says what is actually wrong.
@@ -1264,61 +1305,6 @@ class ForensicStateMachine:
                     conversation.append({"from": "user", "value": synthesis_feedback})
                     previous_action = None
                     continue
-                # LAST CHECK, PIM branch: the model itself has named a local
-                # suspicion (text/letter/watermark/edge) and a low-confidence
-                # or incomplete local read, while PIM is still untried.  Surface
-                # that unresolved question once; the model decides whether to
-                # call PIM or explain why the existing local evidence suffices.
-                if (self._last_check
-                        and HALTING_POLICY == "v3"
-                        and accepted
-                        and not pim_review_sent
-                        and "pim_expert" in self._experts
-                        and "pim_expert" not in measured_sources
-                        and "pim_expert" not in failed_sources
-                        and model_turn_count < MAX_MODEL_TURNS
-                        and expert_call_count < MAX_EXPERT_CALLS
-                        and self._measured_with_capability(
-                            evidence_chain, "local_manipulation")):
-                    candidate = candidate_verdict or {}
-                    local_label = (candidate.get("local_manipulation")
-                                   if self._request_mode == "deep" else None)
-                    text = " ".join(str(part or "") for part in (
-                        raw_output, candidate.get("report"),
-                        candidate.get("synthesis")))
-                    has_local_suspicion = re.search(
-                        r"局部|文字|字母|文本|水印|标志|字样|边缘|边界|"
-                        r"region|text|watermark|logo|letter|edge", text, re.I)
-                    unresolved = re.search(
-                        r"可靠性低|置信度低|低置信|不可靠|覆盖不足|未覆盖|"
-                        r"无法确认|未解决|待解释|不明确|可疑|嫌疑|未测量|"
-                        r"uncertain|low confidence|unclear|insufficient", text, re.I)
-                    local_open = (self._request_mode == "fast"
-                                  or local_label in ("Uncertain", "Tampered"))
-                    if has_local_suspicion and unresolved and local_open:
-                        pim_review_sent = True
-                        check = {
-                            "turn": model_turn_count,
-                            "mode": self._request_mode,
-                            "kind": "pim_review",
-                            "candidate_verdict": candidate.get("verdict"),
-                            "local_manipulation": local_label,
-                            "after_check": "awaiting",
-                        }
-                        last_check_checks.append(check)
-                        note = (
-                            "[System: LAST CHECK（第二位局部专家 PIM）：你已经指出"
-                            "一个局部疑点，并把它与低可靠性、覆盖不足、水印或边缘"
-                            "响应联系在一起；PIM 仍可用但尚未测量。若这个疑点仍会"
-                            "影响当前结论，请调用 <call_pim> 复核其热图和高响应区域；"
-                            "若你判断现有 TruFor 已经覆盖该区域，请具体说明该区域的"
-                            "异常响应、可靠性、原图内容，再维持原判。最终结论仍由"
-                            "你决定。]"
-                        )
-                        self._logger.add_system_message(note)
-                        conversation.append({"from": "user", "value": note})
-                        previous_action = None
-                        continue
                 # §4.17 R3/R4: the ledger is the only authority on what was
                 # measured, and **every** conclusion this pipeline adopts goes
                 # through it — the accepted-candidate shortcut used to skip the
@@ -1593,6 +1579,8 @@ class ForensicStateMachine:
                        if real_guard_checks else {}),
                     **({"last_check_checks": last_check_checks}
                        if last_check_checks else {}),
+                    **({"local_followup_hints": local_followup_hints}
+                       if local_followup_hints else {}),
                     "report": model_candidate.get("report") or (
                         "取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。"
                         if verdict_status == "no_parseable_conclusion"
@@ -1749,6 +1737,7 @@ class ForensicStateMachine:
             fast_real_guard_checks=list(real_guard_checks),
             last_check=self._last_check,
             last_check_checks=list(last_check_checks),
+            local_followup_hints=list(local_followup_hints),
             untried_experts=list(untried_experts),
             failed_experts=list(failed_experts),
             untried_tools=[self._tool_id(source) for source in untried_experts],
@@ -2122,6 +2111,7 @@ class ForensicStateMachine:
         fast_real_guard_checks: Optional[List[dict]] = None,
         last_check: bool = False,
         last_check_checks: Optional[List[dict]] = None,
+        local_followup_hints: Optional[List[dict]] = None,
         untried_experts: Optional[List[str]] = None,
         failed_experts: Optional[List[str]] = None,
         untried_tools: Optional[List[str]] = None,
@@ -2178,6 +2168,7 @@ class ForensicStateMachine:
             "fast_real_guard_checks": list(fast_real_guard_checks or []),
             "last_check": bool(last_check),
             "last_check_checks": list(last_check_checks or []),
+            "local_followup_hints": list(local_followup_hints or []),
             "abstention_cited_untried_expert": sorted(
                 abstention_cited_untried_expert or []),
             "abstention_cited_untried_tool": sorted(

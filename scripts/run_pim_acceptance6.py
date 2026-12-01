@@ -70,8 +70,8 @@ def main() -> int:
     os.environ.setdefault(
         "PIM_VENV_SITE",
         "/root/autodl-tmp/third_party/pim/venv/lib/python3.12/site-packages")
-    os.environ.setdefault("PIM_RESULTS", str(BASE / "pim_raw"))
-    os.environ["TRUFOR_RESULTS"] = str(BASE / "trufor_raw")
+    os.environ.setdefault("PIM_RESULTS", str(out.parent / "pim_raw"))
+    os.environ["TRUFOR_RESULTS"] = str(out.parent / "trufor_raw")
 
     from main import build_pipeline
     from utils.logger import SessionLogger

@@ -216,47 +216,32 @@ def test_deep_last_check_off_skips_closing_gap(tmp_path):
     assert metadata["last_check_checks"] == []
 
 
-def test_pim_followup_last_check_surfaces_unresolved_text_region(tmp_path):
-    path = tmp_path / "pim-followup.png"
+def test_deep_receives_local_followup_hint_without_last_check(tmp_path):
+    path = tmp_path / "pim-hint-deep.png"
     Image.new("RGB", (128, 128), (20, 30, 40)).save(path)
     fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
-                         request_mode="deep", last_check=True)
-    fsm._mllm = ScriptedMLLM([
-        CALL_PROBE,
-        CALL_TRUFOR,
-        DEEP_PIM_SUSPECT,
-        CALL_PIM,
-        DEEP_PIM_SUSPECT,
-    ])
-    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces-pim"))
+                         request_mode="deep", last_check=False)
+    fsm._mllm = ScriptedMLLM([CALL_TRUFOR, DEEP_PIM_SUSPECT])
+    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces-hint-deep"))
     result = fsm.run(str(path), "Fake")
-    notes = [turn["value"] for turn in result["conversation"]
-             if turn["from"] == "user" and "第二位局部专家 PIM" in turn["value"]]
-    assert len(notes) == 1
-    checks = result["final_verdict"]["last_check_checks"]
-    pim_checks = [c for c in checks if c.get("kind") == "pim_review"]
-    assert pim_checks and pim_checks[0]["after_check"] == "called"
-    assert pim_checks[0]["called_tool"] == "pim"
-    assert result["expert_call_count"] == 3
-    assert any(t.get("call_id") == "pim" for t in result["evidence_chain"])
+    hints = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user" and "局部证据复核提示" in turn["value"]]
+    assert len(hints) == 1
+    assert "pim" in hints[0]
+    assert result["final_verdict"]["local_followup_hints"][0]["other_tools"] == ["pim"]
+    assert result["expert_call_count"] == 1
 
 
-def test_fast_pim_followup_uses_the_same_last_check(tmp_path):
-    path = tmp_path / "fast-pim-followup.png"
+def test_fast_receives_local_followup_hint_without_last_check(tmp_path):
+    path = tmp_path / "pim-hint-fast.png"
     Image.new("RGB", (128, 128), (20, 30, 40)).save(path)
     fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
-                         request_mode="fast", last_check=True)
-    fsm._mllm = ScriptedMLLM([
-        CALL_PROBE,
-        CALL_TRUFOR,
-        FAST_PIM_SUSPECT,
-        CALL_PIM,
-        FAST_PIM_FINAL,
-    ])
-    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces-fast-pim"))
+                         request_mode="fast", last_check=False)
+    fsm._mllm = ScriptedMLLM([CALL_TRUFOR, FAST_FINAL])
+    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces-hint-fast"))
     result = fsm.run(str(path), "Fake")
-    checks = result["final_verdict"].get("last_check_checks") or []
-    pim_checks = [c for c in checks if c.get("kind") == "pim_review"]
-    assert pim_checks and pim_checks[0]["after_check"] == "called"
-    assert pim_checks[0]["called_tool"] == "pim"
-    assert result["expert_call_count"] == 3
+    hints = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user" and "局部证据复核提示" in turn["value"]]
+    assert len(hints) == 1
+    assert "pim" in hints[0]
+    assert result["final_verdict"]["local_followup_hints"][0]["other_tools"] == ["pim"]

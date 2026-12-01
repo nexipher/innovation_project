@@ -5286,3 +5286,79 @@ PIM 专用 LAST CHECK 已能在 041 这类“文字/水印疑点 + TruFor 局部
 
 3 张回归样本；PIM 无图级分数/置信图；未改专家池、阈值、对齐裁剪或两个开关
 默认值，未训练。§14.29 的 6 张无 PIM 调用结果仍保留为上一轮记录。
+
+### 14.31 2026-12-01 PIM 复核提示移到 TruFor 证据返回流程与 6 对新样本对照
+
+**规则调整**
+
+- 移除 §14.30 的 PIM 专用结案关键词分支（`kind="pim_review"`）；不再要求模型在
+  LAST CHECK 时用关键词触发。
+- 共用局部能力说明新增：多个局部工具同时服务时，第一位工具在具体区域可靠性低、
+  覆盖不足或定位不清，可以用第二位局部工具复核同一区域；第二张 map 仍是候选，
+  不是证明。
+- `state_machine/controller.py` 在任意局部工具返回对齐原图/异常图（以及可用时的
+  可靠性图）后，若还有可用且未调用的局部专家，立即发送一次
+  `局部证据复核提示`：若同一区域疑似被填补、重绘或替换，而当前工具可靠性低、
+  覆盖不足或定位不清，可调用另一位局部专家；疑点是否值得补测由模型判断。该提示
+  与 FIRST LOOK / LAST CHECK 开关无关，快判/深判共用；当前另一位专家是 PIM。
+- 移除 PIM 专用 prompt 段，保留通用 LAST CHECK；快判/深判共用
+  PROBE、TruFor、PIM 工具池。阈值、TruFor 对齐裁剪、两个开关默认值未改。
+- 审计新增 `local_followup_hints`；新增/调整测试确认快判、深判在 LAST CHECK
+  关闭时，TruFor 证据返回后仍收到复核提示。全量 `pytest -q`：
+  **1719 passed, 4 skipped**。
+
+**选样**
+
+- EditBench 开发集 6 对、共 12 张 q95；选样不参考专家跑分：
+  `025_dog`、`034_pangolin`、`050_bird`、`076_rodent`、`102_cat`、
+  `112_letter_style_real`。
+- 排除：`015_sawfish`、`041_letter_style_real`、`088_letter_style_real`
+  （曾参与 PIM 规则调整）；`038_gecko`、`058_pangolin`、`064_triangle`、
+  `086_gecko`（40 图总屏幕用过）。覆盖 color/shape/size/count 和
+  painting/real/indoor/outdoor；100 对留出集未动。
+
+**对照**
+
+- 同一批 12 张，Base Qwen deep，FIRST LOOK+LAST CHECK 开启；Arm A
+  `probe+trufor`，Arm B `probe+trufor+pim`；每张单图；缓存口径相同。
+
+| arm | 总体判 Fake | 局部分项正确 | 调用 | 耗时 |
+|---|---:|---:|---:|---:|
+| probe+trufor | 8/12 | 5/12 | 24 | 774.1 s |
+| probe+trufor+pim | 8/12 | 5/12 | 24 | 812.6 s |
+
+- **PIM 实际调用 0/12；没有 PIM 热图可评，也没有编辑区域被补到。**
+- 逐图 trace 确认 B 组在 TruFor 返回后收到了 `局部证据复核提示`，但模型仍以
+  “TruFor 已覆盖/足够、PIM 非必需”为由跳过；包括 112 edited 这种 TruFor
+  可靠性中等、文字/数字区域仍有疑点的样本。
+- 局部结论变化 1 张：`112_letter_style_real edited` 从 Not tampered 变为
+  Uncertain（B 组多了一个可选工具/提示，不是 PIM 证据导致）；真值为 Tampered，
+  因此不是改善。总体结论 0 变化。
+- 原图新增局部 Tampered 误报 0；编辑图局部补回 0、局部丢失 0。
+- A/B 总体均 8/12、局部均 5/12；B 组调用相同 24 次，耗时多 38.5 s。
+
+**结论**
+
+复核规则现在位于共用能力说明和 TruFor 证据返回点，符合“与 FIRST LOOK /
+LAST CHECK 开关无关”的要求；测试也确认两种模式在 LAST CHECK 关闭时会收到提示。
+但在这 6 对新样本上，Base Qwen **仍然一次也没有选择 PIM**，因此：
+- 不能声称 PIM 在本批提供了新证据或改善局部结论；
+- 不建议默认启用 PIM；当前收益仍只来自证据提示本身（且 112 edited 的结果更差）；
+- 若要让模型实际使用第二位局部专家，需要进一步改“何时必须补测”的选择策略，
+  或固定第二视图，而不是继续增加提示文字；应在新样本上再验收。
+
+**产物**
+
+- 代码：`experts/capability_registry.json`、`mllm/message_builder.py`（移除
+  PIM 专用段）、`state_machine/controller.py`（TruFor 证据返回提示）、
+  `tests/test_shared_first_look_last_check.py`；
+- 选样：`sft_data/pim_editbench6_20261201/samples.json`；
+- 结果：`sft_data/pim_editbench6_20261201/{trufor_arm/,pim_arm/,
+  comparison/{per_image.csv,summary.json,report.md}}`；
+- 工具：`scripts/{build_pim_editbench6_holdout,run_pim_acceptance6,
+  analyze_pim_editbench6}.py`。
+
+**边界**
+
+6 对开发样本、12 张图；未使用 100 对留出集；PIM 无图级分数/置信图；未改专家池、
+阈值、对齐裁剪或两个开关默认值，未训练。

@@ -16,8 +16,8 @@
     "local_manipulation": {
       "display_name": "局部编辑与定位",
       "question": "图像中是否有局部内容被添加、删除或替换，以及在哪里？",
-      "model_description": "Answers the local manipulation and localization question: whether part of the image was edited. It provides a local manipulation score plus, when the tool supports it, anomaly/confidence maps and a candidate region. It does not answer whole-image origin.",
-      "provides": "a local manipulation score, and when available anomaly/confidence maps and a candidate region",
+      "model_description": "Answers the local manipulation and localization question: whether part of the image was edited. It provides a local manipulation score plus, when the tool supports it, anomaly/confidence maps and a candidate region. It does not answer whole-image origin. When more than one local tool is served, a concrete region that remains suspicious because the first tool's map is unreliable, incomplete, or unclear may be checked by another served local tool; a second map is a candidate, not proof.",
+      "provides": "a local manipulation score, and when available anomaly/confidence maps and a candidate region; a second served local tool may be used to check the same concrete region when the first map is unreliable or incomplete",
       "verdict_field": "local_manipulation"
     }
   },

@@ -1,0 +1,668 @@
+[
+  {
+    "sample_id": "eb_gen_025_dog__original",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_025_dog",
+    "variant": "original",
+    "label": "Fake",
+    "local_label": "Not tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_025_dog__original.jpg",
+    "mask_path": null,
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.885262,
+    "trufor_score": 0.275032,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像由 probe 工具判定为 AI 生成（aigi_discriminator_score=0.8853，高于阈值 0.5），且图像右下角有“Imagen”水印，支持其为 AI 生成的判断。trufor 工具返回的局部篡改检测分数为 0.2750，低于其 0.5 的诊断阈值，且异常图和置信度图显示无强局部响应，因此局部编辑状态为 Not tampered。由于整图来源为 AI-generated，整体结论必须为 Fake。主要支持来自 probe 工具的高分判定和 trufor 工具的低分判定，主要限制是局部编辑的检测结果为 Not tampered，但未发现显著的局部篡改痕迹。",
+    "report": "图像被判定为 AI 生成，且未发现局部内容添加、删除或替换。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 89.95,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_224351_eb_gen_025_dog__original.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_025_dog__edited",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_025_dog",
+    "variant": "edited",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_025_dog__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_025_dog__mask.png",
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.86748,
+    "trufor_score": 0.473379,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（得分 0.8675），trufor 工具局部篡改分数 0.4734 低于阈值 0.5，且无高响应区域，支持局部未被篡改；整体 Fake 由 AI 生成证据支持，局部状态为 Not tampered。",
+    "report": "图像整体为AI生成，局部未被篡改。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 48.82,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_224521_eb_gen_025_dog__edited.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_034_pangolin__original",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_034_pangolin",
+    "variant": "original",
+    "label": "Fake",
+    "local_label": "Not tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_034_pangolin__original.jpg",
+    "mask_path": null,
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.517464,
+    "trufor_score": 0.309961,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（分数 0.517464，略高于阈值），且图像中存在明显异常：秋千上悬挂的穿山甲形态与物理结构不符，鳞片纹理过于均匀，右下角有 AI 生成水印，这些视觉线索与 probe 的高分结果一致。trufor 工具测量局部区域（[638, 468, 950, 900]）的局部篡改分数为 0.309961，低于其诊断阈值 0.5，且 anomaly map 在该区域显示微弱红色响应但 confidence map 显示低可靠性，表明无法确认穿山甲是否为局部编辑，因此局部状态为 Uncertain。整体判断为 Fake，因为 probe 的高分支持 AI 生成，且局部编辑不影响整体结论。trufor 的测量结果与 probe 一致，未改变整体判断。",
+    "report": "图像整体为 AI 生成，局部存在可疑编辑（穿山甲），但未确认是否为后期添加。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 78.54,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_224610_eb_gen_034_pangolin__original.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_034_pangolin__edited",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_034_pangolin",
+    "variant": "edited",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_034_pangolin__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_034_pangolin__mask.png",
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.466856,
+    "trufor_score": 0.435225,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "probe 工具返回的整图来源分数为 0.4669（低于阈值 0.5），支持图像为真实拍摄；trufor 工具返回的局部篡改检测分数为 0.4352（低于阈值 0.5），且其异常图与置信度图显示高响应区域主要集中在动物毛发区域，但置信度图显示该区域可靠性中等，未达到高可靠性；视觉上无明显局部编辑痕迹。整体证据支持图像为真实拍摄，且无局部编辑，结论确定性高。",
+    "report": "图像为真实拍摄，无局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 55.51,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_224729_eb_gen_034_pangolin__edited.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_050_bird__original",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_050_bird",
+    "variant": "original",
+    "label": "Fake",
+    "local_label": "Not tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_050_bird__original.jpg",
+    "mask_path": null,
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.292867,
+    "trufor_score": 0.198683,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体由 probe 工具判定为 Real（aigi_discriminator_score=0.2929，低于阈值 0.5），视觉上无明显AI生成或局部编辑痕迹。trufor 工具测量局部编辑，返回 manipulation_anomaly_score=0.1987（低于阈值 0.5），其 anomaly map 在右下角水印区域有高响应，但该区域可靠性低且与图像主体内容无关，故未发现强局部编辑痕迹。整体判断为 Real，因整图来源为 Real，且局部编辑未被证实。trufor 工具已测量，其结果为 Not tampered，故局部问题已覆盖。",
+    "report": "图像整体为真实拍摄，无局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 59.45,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_224824_eb_gen_050_bird__original.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_050_bird__edited",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_050_bird",
+    "variant": "edited",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_050_bird__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_050_bird__mask.png",
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.463304,
+    "trufor_score": 0.915963,
+    "verdict": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Tampered",
+    "synthesis": "整图来源由 probe 工具判定为 Real（aigi_discriminator_score=0.4633 < 0.5），但局部编辑由 trufor 工具判定为 Tampered（manipulation_anomaly_score=0.9160 > 0.5，且 anomaly map 高响应区域覆盖图像主体，confidence map 可靠性高），因此整体结论为 Fake。trufor 的测量结果对整体结论有实质影响，且其高响应区域覆盖图像主体，因此局部编辑状态为 Tampered。",
+    "report": "整图来源为 Real，但局部编辑为 Tampered，因此整体结论为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 65.04,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_224924_eb_gen_050_bird__edited.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      }
+    ],
+    "preclose_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert"
+        ],
+        "cited_tools": [
+          "trufor"
+        ],
+        "untried_tools": [
+          "trufor"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      }
+    ],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_076_rodent__original",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_076_rodent",
+    "variant": "original",
+    "label": "Fake",
+    "local_label": "Not tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_076_rodent__original.jpg",
+    "mask_path": null,
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.997829,
+    "trufor_score": 0.134749,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.9978），该高分与猫的姿势不自然、与椅子接触点模糊、尾巴悬垂无抓握痕迹等视觉异常相符。trufor 工具返回的局部篡改分数 0.1347 低于其诊断阈值，表明无强局部编辑响应，支持图像未被局部编辑。整图 AI 生成与局部未被编辑在逻辑上独立，前者不削弱后者，后者不强化前者。因此，当前证据足以支持整图 AI 生成和局部未被编辑。",
+    "report": "图像整体被判定为 AI 生成，局部未发现强编辑，整图 AI 生成与局部未被编辑在逻辑上独立，前者不削弱后者，后者不强化前者。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 72.32,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_225029_eb_gen_076_rodent__original.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_076_rodent__edited",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_076_rodent",
+    "variant": "edited",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_076_rodent__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_076_rodent__mask.png",
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.993421,
+    "trufor_score": 0.108984,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.993421），与视觉上老鼠姿态不自然、阴影与物体几何结构不完全匹配、背景百叶窗条纹投影异常等线索一致，支持 AI 生成结论。trufor 工具返回的局部篡改检测分数为 0.108984，远低于其 0.5 的诊断阈值，表明未检测到显著的局部编辑，且其高响应区域在老鼠身体上，但可靠性中等至高，表明该响应可能由图像生成过程中的自然纹理或结构差异引起，而非人为编辑。因此，整体判定为 Fake，但局部编辑状态为 Not tampered，因 trufor 测量结果支持无强局部编辑证据。",
+    "report": "图像整体为 AI 生成，局部未发现显著编辑。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 71.97,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_225141_eb_gen_076_rodent__edited.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_102_cat__original",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_102_cat",
+    "variant": "original",
+    "label": "Fake",
+    "local_label": "Not tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_102_cat__original.jpg",
+    "mask_path": null,
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.02903,
+    "trufor_score": 0.118758,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "整图来源由 probe 工具判定为真实拍摄（aigi_discriminator_score=0.02903），局部编辑由 trufor 工具判定为无强局部响应（manipulation_anomaly_score=0.118758，低于阈值 0.5），且高响应区域置信度低，因此局部编辑判定为 Not tampered。图像中猫、木屋和背景树木的细节自然，无AI生成或局部篡改的典型伪影，支持整体为真实拍摄。",
+    "report": "图像整体为真实拍摄，无局部编辑痕迹。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 52.41,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_225253_eb_gen_102_cat__original.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_102_cat__edited",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_102_cat",
+    "variant": "edited",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_102_cat__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_102_cat__mask.png",
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.013314,
+    "trufor_score": 0.203152,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像整体由 probe 工具判定为真实拍摄（aigi_discriminator_score=0.013314，远低于阈值 0.5），且 trufor 工具未检测到任何局部编辑痕迹（manipulation_anomaly_score=0.203152，低于诊断阈值 0.5）。右下角的“Parti ImagenSR”水印可能暗示图像生成或编辑，但未被 trufor 工具检测到任何局部异常，因此不构成局部编辑的证据。整体证据支持图像为真实拍摄，且未发现局部编辑的迹象。",
+    "report": "图像整体为真实拍摄，未发现局部编辑的迹象。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 60.68,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_225345_eb_gen_102_cat__edited.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_112_letter_style_real__original",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_112_letter_style_real",
+    "variant": "original",
+    "label": "Fake",
+    "local_label": "Not tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_112_letter_style_real__original.jpg",
+    "mask_path": null,
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.783713,
+    "trufor_score": 0.317225,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "synthesis": "整图来源工具 probe 返回高分（0.7837），支持 AI 生成；局部编辑工具 trufor 返回低分（0.3172）且置信度低，表明无强局部编辑响应，但未证明未被篡改，故局部维度为 Uncertain。整体结论为 Fake，因整图 AI 生成已足够支持 Fake，但局部编辑未被证实，故局部维度为 Uncertain。",
+    "report": "整图来源工具支持 AI 生成，局部编辑工具未发现强编辑响应，故局部维度为 Uncertain。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 59.89,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_225446_eb_gen_112_letter_style_real__original.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  },
+  {
+    "sample_id": "eb_gen_112_letter_style_real__edited",
+    "dataset": "EditBench",
+    "pair_id": "eb_gen_112_letter_style_real",
+    "variant": "edited",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_112_letter_style_real__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_112_letter_style_real__mask.png",
+    "record_schema": "pim_acceptance6/1",
+    "arm": "trufor",
+    "tools": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.943222,
+    "trufor_score": 0.248921,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "synthesis": "图像被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.943222），该分数远高于阈值，支持整体为 AI 生成的结论。trufor 工具返回的局部篡改分数 0.248921 低于其诊断阈值 0.5，且 anomaly map 和 confidence map 显示在红色数字“1”区域有中等响应，但可靠性高，表明该区域存在局部异常，但不足以支持“Tampered”结论，因此局部维度为 Not tampered。整体结论为 Fake，因为整图来源已明确为 AI 生成，且局部未发现明显编辑。",
+    "report": "图像被判定为 AI 生成，局部未发现明显编辑，整体结论为 Fake。",
+    "expert_calls": 2,
+    "model_turns": 4,
+    "elapsed_s": 59.49,
+    "trace_path": "sft_data/pim_editbench6_20261201/trufor_arm/traces/forensic_sft_session_20261201_225546_eb_gen_112_letter_style_real__edited.json",
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "preclose_checks": [],
+    "pim_called": false,
+    "pim_raw_metric": null,
+    "pim_score_available": null,
+    "pim_map_stats": {},
+    "pim_iou": null,
+    "pim_artifacts": [],
+    "pim_layout": {}
+  }
+]
