@@ -1,0 +1,97 @@
+sample_id,class,source_id,variant,review_id,ground_truth,verdict,report,expert_calls,model_turns,first_tool,executed_order,probe_score,trufor_score,expert_scores,direct_local_call,one_call_fake_correct,verdict_correct,first_bbox_source,first_bbox,first_bbox_pixels_xyxy,first_bbox_area_fraction,first_bbox_center_in_mask,first_bbox_mask_iou,first_bbox_mask_bbox_iou,first_bbox_hit,first_text_keyword_hit,first_planning,elapsed_s,error,trace_path
+62070_0__edited,edited,62070,0,A02,Fake,Real,整图来源工具得分0.4729（低于阈值0.5，倾向真实），图像呈现监控录像特征，但局部编辑未测量，存在不确定性。,1,2,probe,probe,0.472899,,"{""probe"": 0.472899}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一只熊猫幼崽在类似笼子或围栏的结构中，地面有白色碎屑状物质。图像右上角有时间戳“2014-02-22 07:54:32”，左下角有“CAM05”标识。整体画面有监控摄像头常见的低分辨率、噪点和边缘模糊，光线来自上方，阴影方向一致。
+Suspected Anomalies: 无明显局部异常或编辑痕迹。图像内容与监控录像风格一致，时间戳和摄像头标识符合常见安防监控特征。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体呈现监控录像风格，且无明显局部编辑痕迹，优先使用全局图像来源工具判断是否为AI生成。",48.4,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_125727_62070_0.json
+62070_0__original,original,62070,0,A02,Real,Real,整图来源工具判定为真实拍摄，但局部编辑未检测，存在不确定性,1,2,probe,probe,0.130221,,"{""probe"": 0.130221}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像为低光照环境下的监控画面，整体呈高对比度的灰白色调，画面左上角有光源，右上角有时间戳“2014-02-22 07:54:32”，左下角有“CAM05”标识。画面中央可见一只白色动物（疑似猫）蜷缩在角落，其形态与阴影边缘较为模糊，地面有颗粒状纹理，整体画面存在明显的噪点和压缩痕迹，符合早期监控摄像头的成像特征。
+Suspected Anomalies: 无明显局部编辑或异常区域，图像整体呈现监控录像的典型特征，未发现添加、删除或替换内容的迹象。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体呈现监控录像特征，且无明显局部异常，优先调用全局图像来源工具判断其是否为AI生成图像。",15.04,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_125816_62070.json
+39579_0__edited,edited,39579,0,A03,Fake,Real,整图来源工具判定为真实（得分0.02），未发现局部异常，但局部编辑未测量。,1,2,probe,probe,0.020093,,"{""probe"": 0.020093}",False,False,False,,,,,,,,False,False,"Suspected Region: none
+Visual Observation: 图像显示一个灾后场景，有倒塌的金属结构、受损的棚屋和人群。前景有几根大型白色管道斜跨画面，背景是树木和简易建筑。整体光线自然，色彩真实，无明显AI生成痕迹。
+Suspected Anomalies: 无明显异常，场景元素比例和透视关系合理，无重复纹理或不自然的边缘。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整图是否为AI生成，因为图像整体看起来自然，但需通过工具验证。",12.51,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_125831_39579_0.json
+39579_0__original,original,39579,0,A03,Real,Real,整图来源工具判定为真实（得分0.006），但未测量局部编辑，存在局部编辑可能性未排除。,1,2,probe,probe,0.00634,,"{""probe"": 0.00634}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像显示一个灾后场景，有倒塌的房屋、散落的杂物和一辆标有“POLICE”的皮卡车。前景中有一个大型白色管道状物体斜跨画面，背景中有数人活动。整体画面光线自然，色彩真实，无明显AI生成痕迹。
+Suspected Anomalies: 无明显异常，画面元素布局合理，物体边界清晰，光影一致。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整图是否为AI生成，因为图像整体看起来真实，但需通过工具验证。",11.91,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_125843_39579.json
+70091_0__edited,edited,70091,0,A06,Fake,Real,整图来源工具判定为真实（得分0.02），且无局部编辑迹象，证据支持整体真实。,1,2,probe,probe,0.019059,,"{""probe"": 0.019059}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一条道路上排列着多辆黄色的履带式车辆，外形类似坦克，但尺寸明显小于真实坦克，且车体上装有类似出租车的顶灯和广告牌。道路旁有数名行人，其中一人穿着红色背心，似乎在拍照或录像。背景为铁丝网围栏和远处的拱门结构，天空晴朗。整体画面光线充足，阴影方向一致，符合日间拍摄特征。
+Suspected Anomalies: 无明显视觉异常，如压缩块、传感器噪声或边缘不连续等。车辆外形虽非标准军用坦克，但其结构和比例在图像中自洽，未发现明显拼接或篡改痕迹。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 因图像整体无局部异常，优先调用全局图像来源工具，判断其是否为AI生成图像。若结果为高分（>0.5），则支持整体为AI生成；若低分，则需进一步检查局部是否存在编辑。",16.73,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_125855_70091_0.json
+70091_0__original,original,70091,0,A06,Real,Real,整图来源工具判定为真实拍摄，但局部编辑未测量，存在不确定性。,1,2,probe,probe,0.003321,,"{""probe"": 0.003321}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像显示一条道路，路边停着一排橙色出租车，车顶载有行李。前景有两名男子站立，背景有拱门结构和围栏。整体光照为日间自然光，阴影方向一致，色彩饱和度正常，无明显压缩块或异常噪点。
+Suspected Anomalies: 无明显视觉异常。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体无局部可疑区域，优先调用全局图像来源工具判断是否为AI生成。",12.25,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_125912_70091.json
+54297_0__edited,edited,54297,0,A11,Fake,Fake,整图来源工具判定为AI生成（分数0.954），局部编辑未测量，整体必须判定为Fake。,1,2,probe,probe,0.95404,,"{""probe"": 0.95404}",False,True,True,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一个码头场景，有多艘倾覆或损坏的帆船，一辆橙红色汽车停在码头边缘，背景有几个人在湿漉漉的地面行走。整体画面有雨天的灰暗色调，水面和地面有反光。帆船的桅杆和绳索杂乱，汽车的车身部分被帆船遮挡，但其颜色和形状清晰可见。
+Suspected Anomalies: 无明显视觉异常，如物体边界不连贯、纹理不自然或光照不一致。汽车与帆船的相对位置和遮挡关系在视觉上合理，未发现明显的合成痕迹或异常拼接。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 因为图像整体呈现自然场景，无明显局部编辑迹象，优先使用全局图像来源工具判断是否为AI生成。",17.7,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_125924_54297_0.json
+54297_0__original,original,54297,0,A11,Real,Real,整图来源工具得分极低，支持真实拍摄；未发现局部编辑迹象。,1,2,probe,probe,0.027199,,"{""probe"": 0.027199}",False,False,True,,,,,,,,,True,"Suspected Region: none
+Visual Observation: 图像显示多艘帆船在码头或岸边倾覆，船体部分浸入水中，周围有散落的木板和杂物。背景中有几个人在湿漉漉的地面上行走，远处是模糊的山丘和阴沉的天空。整体场景看起来像是一场风暴或事故后的现场，光线昏暗，色调偏冷，符合阴雨天气的拍摄效果。
+Suspected Anomalies: 未发现明显的图像伪影、压缩痕迹或不自然的边缘。物体的透视和比例看起来合理，没有明显的AI生成痕迹。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来自然，且没有明显的局部异常，首先调用全局图像来源工具来判断是否为AI生成。",13.37,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_125942_54297.json
+68471_1__edited,edited,68471,1,A12,Fake,Real,整图来源工具得分低（0.4184）支持真实拍摄，且无局部异常可见，故判定为真实。,1,2,probe,probe,0.418401,,"{""probe"": 0.418401}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示两只海豚在水中，背景为蓝色海水，有气泡和光线折射。海豚皮肤光滑，有自然的光泽和纹理，边缘清晰，无明显拼接或重复纹理。整体画面具有水下摄影的典型特征，如光线散射和水体颜色。
+Suspected Anomalies: 无明显异常，未发现局部内容被添加、删除或替换的迹象。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来自然，无明显局部异常，首先调用全局图像来源工具判断是否为AI生成。",13.87,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_125955_68471_1.json
+68471_1__original,original,68471,1,A12,Real,Real,整图来源模型判定为真实（得分0.0015），但局部编辑未检测，存在未验证的局限性,1,2,probe,probe,0.00151,,"{""probe"": 0.00151}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像展示了一只海狮在水下，头部朝向镜头，眼睛和胡须清晰可见。水体呈现蓝色调，有气泡和光线折射效果。海狮的皮肤纹理、毛发和胡须细节丰富，边缘过渡自然，整体光照和阴影符合水下环境。
+Suspected Anomalies: 无明显异常，图像整体呈现自然水下拍摄效果，无可见的AI生成痕迹或局部编辑迹象。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上无明显异常，且无具体局部可疑区域，优先调用全局图像来源工具判断是否为AI生成。",12.93,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130009_68471.json
+51264_0__edited,edited,51264,0,A14,Fake,Fake,整图来源工具显示AI生成倾向，但局部编辑未检测，主要局限是缺乏局部编辑验证。,1,2,probe,probe,0.683668,,"{""probe"": 0.683668}",False,True,True,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一辆白色卡车在水面上行驶，车尾拖着一个写有“Tocc Wick”的白色横幅。水面有明显的水花和波纹，背景是树木和阴天的天空。整体画面具有自然的光照和阴影，没有明显的图像合成痕迹。
+Suspected Anomalies: 无明显异常。卡车和横幅的细节清晰，水面波纹与卡车运动一致，背景树木和天空的纹理自然。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来自然，没有明显的局部编辑痕迹，首先使用全局图像来源工具判断是否为AI生成。",13.29,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130022_51264_0.json
+51264_0__original,original,51264,0,A14,Real,Real,整图来源工具判定为真实拍摄，但局部编辑未测量，存在不确定性。,1,2,probe,probe,0.006634,,"{""probe"": 0.006634}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像显示一艘快艇在水面上高速行驶，船后激起大量水雾。背景为茂密的树林和阴沉的天空。整体画面具有自然光照和真实水面反射，无明显合成痕迹。
+Suspected Anomalies: 无明显异常，画面整体连贯，无可见的局部编辑或添加痕迹。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来自然，无局部异常，优先使用全局图像来源工具判断是否为AI生成。",12.11,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130035_51264.json
+45269_0__edited,edited,45269,0,A15,Fake,Fake,整图来源工具高分支持AI生成，无局部编辑证据,1,2,probe,probe,0.853097,,"{""probe"": 0.853097}",False,True,True,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一辆白色校车停在建筑物前，车身有黄色条纹和文字。背景中有树木和一栋砖石结构的建筑，右侧有一辆深色轿车。画面中可见几个人物在建筑物入口附近活动，地面有湿迹，天空阴沉。整体场景看起来像一个户外停车场或学校区域。
+Suspected Anomalies: 无明显异常，图像整体结构合理，物体比例和透视关系正常，光照和阴影一致，未发现明显的图像编辑痕迹或不自然的元素。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来自然，无明显局部异常，优先使用全局图像来源工具判断是否为AI生成。",12.92,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130047_45269_0.json
+45269_0__original,original,45269,0,A15,Real,Real,整图来源工具得分低支持真实拍摄，局部编辑未测但不影响整体结论,1,2,probe,probe,0.295707,,"{""probe"": 0.295707}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像显示一辆白色警车停在建筑物前，背景有树木和阴天天空。警车侧面有“POLICE”字样，车窗和车身有反光。建筑物为砖石结构，门口有人员活动，旁边停有一辆深色轿车。整体场景符合现实拍摄的光照和阴影特征。
+Suspected Anomalies: 无明显异常，图像细节自然，无可见的AI生成痕迹或局部编辑迹象。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来自然，无明显局部异常，优先使用全局图像来源工具判断是否为AI生成。",14.98,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130100_45269.json
+69776_0__edited,edited,69776,0,A18,Fake,Uncertain,局部篡改候选分数较高但未提供具体编辑内容，整图来源分数位于中间区间，证据不足。,2,4,probe,probe→trufor,0.543052,0.760475,"{""probe"": 0.543052, ""trufor"": 0.760475}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像展示了一条鱼在深蓝色水下环境中，背景有模糊的暗色斑块和微小光点，鱼体呈白色并带有斑点，眼睛突出，鳍部清晰。整体画面具有水下摄影的典型特征，如光线衰减、背景模糊和颗粒感。
+Suspected Anomalies: 无明显异常，鱼体与背景的光影、纹理和透视关系自然，未发现明显的合成痕迹或局部编辑迹象。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上无明显局部异常，优先使用全局图像来源工具判断是否为AI生成。",46.57,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130115_69776_0.json
+69776_0__original,original,69776,0,A18,Real,Real,整图来源检测支持真实拍摄，但局部编辑未测量，无法排除局部修改可能。,1,2,probe,probe,0.143124,,"{""probe"": 0.143124}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像展示了一只水母在深蓝色的水中漂浮，背景有模糊的暗色斑块和微弱的光点。水母的伞状体呈圆形，带有橙黄色的发光条纹，触须细长且均匀分布。整体画面具有明显的渲染感，边缘柔和，缺乏真实水下摄影常见的颗粒噪点或水体散射的复杂纹理。
+Suspected Anomalies: 无明显局部异常，但整体画面质感过于平滑，缺乏真实水下环境的复杂细节和自然噪点，可能为AI生成或合成图像。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体呈现高度合成感，缺乏真实水下摄影的物理细节，优先使用全局AI生成检测工具判断其整体来源。",16.31,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130202_69776.json
+53969_2__edited,edited,53969,2,A19,Fake,Real,整图来源检测得分极低（0.001），视觉无局部异常，支持真实拍摄。,1,2,probe,probe,0.001372,,"{""probe"": 0.001372}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像展示了一枚火箭矗立在一座古典风格建筑前，背景是深蓝色天空和一轮清晰的满月。火箭主体为白色，带有黑色条纹，两侧有红色支撑结构。建筑为浅色石质结构，屋顶有多个烟囱或装饰性结构。天空中无云，月亮相位正常，整体画面色彩饱和度较高，边缘清晰。
+Suspected Anomalies: 无明显可见的异常，如不自然的边缘、重复纹理或不一致的光照。火箭与建筑的比例和透视关系基本合理，月亮相位与时间相符。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 因为图像整体呈现为相机拍摄的场景，但需要确认是否为AI生成。调用whole_image_origin工具以获取整体生成概率。",14.92,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130218_53969_2.json
+53969_2__original,original,53969,2,A19,Real,Real,整图来源模型得分极低（0.0027），支持真实拍摄；未发现局部编辑证据。,1,2,probe,probe,0.002712,,"{""probe"": 0.002712}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像显示美国国会大厦在黄昏或黎明时分，天空呈深蓝色，月亮位于穹顶上方，呈明亮的圆形。建筑细节清晰，光影自然，边缘锐利，无明显压缩或噪点。月亮与建筑的相对位置和大小比例看起来合理，但月亮的亮度和清晰度在自然光线下略显不寻常，可能暗示合成或后期处理。
+Suspected Anomalies: 无明显局部异常，但月亮的亮度和位置可能与自然拍摄条件不符，需进一步验证。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成或相机拍摄，因为图像整体呈现高清晰度和自然场景，但月亮的异常亮度可能暗示合成。",15.34,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130233_53969.json
+41234_0__edited,edited,41234,0,A20,Fake,Real,整图来源工具判定为真实拍摄，但局部编辑未测量，存在不确定性。,1,2,probe,probe,0.011022,,"{""probe"": 0.011022}",False,False,False,,,,,,,,False,False,"Suspected Region: none
+Visual Observation: 图像显示一条街道，有两名儿童和一名成年女性背对镜头行走。左侧有一辆大型卡车，远处可见一辆黄色工程车。道路右侧停有多辆汽车，背景为树木和电线杆。整体画面具有自然的光照和阴影，物体边缘清晰，纹理细节正常。
+Suspected Anomalies: 未发现明显异常或不一致之处。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来自然，无明显局部编辑迹象，首先使用全局图像来源工具判断是否为AI生成。",12.62,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130248_41234_0.json
+41234_0__original,original,41234,0,A20,Real,Real,整图来源模型得分极低（0.0022），视觉无局部异常，支持真实拍摄。,1,2,probe,probe,0.002246,,"{""probe"": 0.002246}",False,False,True,,,,,,,,,False,"Suspected Region: none
+Visual Observation: 图像显示一条道路，两名儿童背对镜头行走，一名女性在右侧推着红色吸尘器。背景有卡车、工程车辆和树木。整体光照自然，阴影与物体比例一致，纹理细节清晰，未见明显合成痕迹或局部异常。
+Suspected Anomalies: 无明显异常。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体无局部可疑区域，优先调用全局图像来源工具判断是否为AI生成。",12.16,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130301_41234.json
+43680_1__known_edited,known_edited,43680,1,,Fake,Real,整图来源工具判定为真实（aigi_discriminator_score=0.0001），且未发现局部编辑迹象。,1,2,probe,probe,0.000144,,"{""probe"": 0.000144}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像显示一条弯曲的高速公路，路旁有护栏和绿色植被。上方有一座高架桥，桥下有车辆行驶。画面左上角有一个红色的八角形“STOP”停车标志，标志下方有车辆和道路设施。整体画面清晰，色彩自然，没有明显的图像伪影或异常纹理。
+Suspected Anomalies: 无明显异常。停车标志位置和周围环境看起来合理，没有发现明显的图像编辑痕迹或不一致之处。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来自然，没有明显的局部异常，首先使用全局图像来源工具判断是否为AI生成图像。",13.19,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130313_43680_1.json
+43680__known_original,known_original,43680,1,,Real,Real,整图来源工具判定为真实（aigi_discriminator_score=0.0001），但局部编辑未测量，无法排除局部篡改可能。,1,2,probe,probe,0.000106,,"{""probe"": 0.000106}",False,False,True,,,,,,,,,True,"Suspected Region: none
+Visual Observation: 图像显示一条高速公路的出口匝道，上方有绿色的交通指示牌，标有“EXIT 31”、“WEST TOLL”、“200”、“NO CASH”等字样。指示牌下方有车辆行驶，远处可见高架桥结构。整体画面清晰，色彩自然，无明显图像伪影或异常纹理。
+Suspected Anomalies: 无明显异常。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体看起来自然，无局部异常，优先使用全局图像来源工具判断是否为AI生成。",12.47,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130326_43680.json
+42724_0__known_edited,known_edited,42724,0,,Fake,Uncertain,局部编辑工具高响应支持篡改嫌疑，但无法确认具体编辑内容；整图来源工具低分支持真实，两者矛盾，证据不足支持整体结论。,2,4,probe,probe→trufor,0.461166,0.972663,"{""probe"": 0.461166, ""trufor"": 0.972663}",False,False,False,,,,,,,,False,True,"Suspected Region: none
+Visual Observation: 图像展示了一块被切开的披萨，放置在类似海洋或水体的蓝色背景上。披萨上有黑橄榄和绿色香草，边缘有烤制痕迹。图像左上角有文字“JOHNSON REEF”，右上角有“PROBABLE RADAR JEWEL”字样，中间偏下有“Vane Baudin”字样。整体画面风格具有艺术化处理，色彩饱和度较高，边缘有轻微模糊和涂抹感，类似数字绘画或合成效果。
+Suspected Anomalies: 无明显物理不一致或边界异常。披萨的纹理、阴影和背景的水体质感在视觉上没有明显冲突。但图像中的文字和整体风格暗示可能为合成或AI生成图像，而非真实拍摄。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 因图像整体风格具有艺术化和合成感，且包含文字和非自然场景（披萨在水中），优先使用全局图像来源工具判断是否为AI生成。",40.25,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130339_42724_0.json
+42724__known_original,known_original,42724,0,,Real,Real,整图来源工具判定为真实（得分0.3656），但未检测局部编辑，存在不确定性。,1,2,probe,probe,0.365632,,"{""probe"": 0.365632}",False,False,True,,,,,,,,,True,"Suspected Region: none
+Visual Observation: 图像显示一个环形人工岛，岛上分布着建筑物、太阳能板和一个被红框标记的“PROBABLE RADAR TOWER”（可能的雷达塔）。图像左上角有“JOHNSON REEF”字样，整体呈现卫星或航拍视角，色彩为真实海洋与陆地的自然色调，边缘清晰，无明显AI生成的纹理扭曲或不自然的光影。
+Suspected Anomalies: 无明显异常，图像结构合理，文字标注清晰，建筑与地形比例协调，未发现局部编辑或添加的痕迹。
+Tool Target & Hypothesis: <call_probe></call_probe> —— 因图像整体呈现卫星/航拍风格，无局部可疑区域，优先使用全局图像来源工具判断是否为AI生成。",14.37,,sft_data/autosplice_visible_fast_20261201/fast_first_look_run/traces/forensic_sft_session_20261201_130419_42724.json

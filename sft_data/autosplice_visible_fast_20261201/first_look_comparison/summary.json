@@ -1,0 +1,94 @@
+{
+  "schema": "autosplice_first_look_comparison/1",
+  "baseline": {
+    "path": "sft_data/autosplice_visible_fast_20261201/fast_run",
+    "overall": {
+      "n": 20,
+      "correct": 14,
+      "edited_fake": 4,
+      "real_correct": 10,
+      "original_fake_fp": 0,
+      "uncertain": 0,
+      "calls": 20,
+      "elapsed": 321.7,
+      "verdicts": {
+        "Real": 16,
+        "Fake": 4
+      }
+    },
+    "edited": {
+      "n": 10,
+      "first_bbox_hit": 0,
+      "direct_local": 0,
+      "one_call_fake": 4,
+      "fake": 4,
+      "real": 6,
+      "uncertain": 0,
+      "calls": 10,
+      "elapsed": 181.7
+    }
+  },
+  "variant": {
+    "path": "sft_data/autosplice_visible_fast_20261201/fast_first_look_run",
+    "overall": {
+      "n": 20,
+      "correct": 13,
+      "edited_fake": 3,
+      "real_correct": 10,
+      "original_fake_fp": 0,
+      "uncertain": 1,
+      "calls": 21,
+      "elapsed": 345.9,
+      "verdicts": {
+        "Real": 16,
+        "Fake": 3,
+        "Uncertain": 1
+      }
+    },
+    "edited": {
+      "n": 10,
+      "first_bbox_hit": 0,
+      "direct_local": 0,
+      "one_call_fake": 3,
+      "fake": 3,
+      "real": 6,
+      "uncertain": 1,
+      "calls": 11,
+      "elapsed": 209.5
+    }
+  },
+  "categories": {
+    "no_region_no_object": 2,
+    "no_region_text_object": 8
+  },
+  "known": {
+    "baseline_edited": {
+      "42724_0__known_edited": "Uncertain",
+      "43680_1__known_edited": "Fake"
+    },
+    "variant_edited": {
+      "42724_0__known_edited": "Uncertain",
+      "43680_1__known_edited": "Real"
+    },
+    "baseline_original": {
+      "42724__known_original": "Real",
+      "43680__known_original": "Real"
+    },
+    "variant_original": {
+      "42724__known_original": "Real",
+      "43680__known_original": "Real"
+    },
+    "variant_edited_first_bbox_hit": {
+      "42724_0__known_edited": false,
+      "43680_1__known_edited": false
+    },
+    "variant_edited_direct_local": {
+      "42724_0__known_edited": false,
+      "43680_1__known_edited": false
+    },
+    "variant_edited_one_call_fake": {
+      "42724_0__known_edited": false,
+      "43680_1__known_edited": false
+    }
+  }
+}

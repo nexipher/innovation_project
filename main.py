@@ -83,7 +83,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                    tools=None, request_mode: str = "deep",
                    adapter_path: str = None,
                    capability_registry=None,
-                   fast_real_guard: bool = False) -> ForensicStateMachine:
+                   fast_real_guard: bool = False,
+                   fast_first_look: bool = False) -> ForensicStateMachine:
     """
     Construct the forensic pipeline with an explicit tool policy.
 
@@ -94,7 +95,10 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
     ``fast_real_guard=True`` adds one fast-only closing check when the model is
     about to return Real after a low whole-image score while a local tool is
     still callable and unmeasured; the default False keeps the pre-change
-    baseline for A/B runs.
+    baseline for A/B runs.  ``fast_first_look=True`` changes only the fast
+    prompt's first observation instruction (physical support/perspective/
+    boundary check plus a first-turn region); the default False preserves the
+    previous fast prompt.
 
     解码条件（`greedy`/`inference_mode`/`local_files_only`）走这里传入，而不是让
     调用方自己造一个等价客户端：验收、冒烟与批次生成必须是**同一条构造路径**——
@@ -177,7 +181,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
             "请修复权重或改用显式的其他策略。")
     tags = [tag for tag in desired if tag in available]
     system_prompt = build_forensic_prompt(
-        tags, request_mode=request_mode, capability_registry=cap_registry)
+        tags, request_mode=request_mode, capability_registry=cap_registry,
+        fast_first_look=fast_first_look)
 
     if mllm_type in ("qwen", "qwen25"):
         if mllm_type == "qwen":

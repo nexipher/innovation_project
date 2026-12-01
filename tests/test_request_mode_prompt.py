@@ -15,6 +15,21 @@ def test_fast_prompt_asks_only_for_overall_verdict_and_report():
     assert '"synthesis"' not in prompt
 
 
+def test_fast_first_look_is_fast_only_and_keeps_none_escape():
+    from mllm.message_builder import build_forensic_prompt
+
+    baseline = build_forensic_prompt(("probe", "trufor"), request_mode="fast")
+    variant = build_forensic_prompt(
+        ("probe", "trufor"), request_mode="fast", fast_first_look=True)
+    deep = build_forensic_prompt(
+        ("probe", "trufor"), request_mode="deep", fast_first_look=True)
+    assert "FIRST LOOK" not in baseline
+    assert "FIRST LOOK" in variant
+    assert "support" in variant and "perspective" in variant and "boundary" in variant
+    assert "Suspected Region: none" in variant
+    assert "FIRST LOOK" not in deep
+
+
 def test_deep_prompt_keeps_joint_schema_and_requires_synthesis():
     prompt = build_forensic_prompt(("probe", "trufor"), request_mode="deep")
     assert "JOINT TASK" in prompt

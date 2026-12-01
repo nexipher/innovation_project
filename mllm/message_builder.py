@@ -351,6 +351,19 @@ FAST_RULE = (
     "against the image, is enough to close; do not require whole/local fields or a "
     "second tool. If you close with one tool, the one-sentence report must name "
     "what that measurement supports and what remains unmeasured.\n")
+FAST_FIRST_LOOK = (
+    "\nFIRST LOOK (do this before selecting a tool): inspect the main objects as "
+    "physical objects. Check whether each one is supported/grounded, whether its "
+    "scale and perspective fit the scene, and whether its boundary, lighting and "
+    "reflection match the surroundings. If you find a concrete inconsistency, put "
+    "its normalized [ymin, xmin, ymax, xmax] box in `Suspected Region`, and in "
+    "`Suspected Anomalies` say briefly what you see (object, support, perspective "
+    "or boundary). Then choose the tool yourself: a concrete local anomaly is "
+    "grounds to call a served local manipulation tool first. If no concrete "
+    "anomaly is visible, write `Suspected Region: none` and you may call a "
+    "whole-image origin tool first. Do not write none just because the scene is "
+    "globally plausible; do not call a whole-image tool before naming a concrete "
+    "local observation when one exists.\n")
 DEEP_SYNTHESIS_GUIDANCE = (
     "\nDEEP MODE SYNTHESIS: in addition to the two dimensions and the verdict, write "
     "`synthesis`: one coherent paragraph after the evidence record. It must connect "
@@ -445,7 +458,8 @@ SUBSET_NOTE = ("(In this session ONLY the tools listed above exist. Requests for
 
 def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
                           request_mode: str = "deep",
-                          capability_registry: Optional[CapabilityRegistry] = None) -> str:
+                          capability_registry: Optional[CapabilityRegistry] = None,
+                          fast_first_look: bool = False) -> str:
     """
     Assemble the forensic system prompt for a tool policy and request mode.
 
@@ -459,6 +473,10 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             paragraph.  Old callers default to deep.
         capability_registry: binding table to use.  None loads the shipped one;
             tests and replacements pass an overlay.
+        fast_first_look: fast-only observation prompt variant.  It asks for a
+            physical-object check (support, perspective, boundary) and a
+            first-turn region before tool choice.  Default False preserves the
+            previous fast prompt for the §14.14 baseline.
     """
     if request_mode not in ("fast", "deep"):
         raise ValueError(f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
@@ -522,6 +540,8 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             " quality, expert applicability and unresolved questions; not "
             "P(Real/Fake): RULES 9)",
             "(fast mode: do not output a certainty field; keep the report to one short sentence.)")
+        if fast_first_look:
+            mid += FAST_FIRST_LOOK
         mid += FAST_GUIDANCE
         rules += FAST_RULE
     elif any(binding.capability == "local_manipulation" for binding in bindings):

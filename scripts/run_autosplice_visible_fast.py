@@ -3,8 +3,10 @@
 
 Each image is passed as a single image to the model.  Masks, pairing and the
 reviewer's point are kept only in the offline manifest and are never included
-in the model conversation.  The current rules are unchanged:
-fast mode, probe+trufor, greedy/non-thinking, fast_real_guard=False.
+in the model conversation.  The controller/rules are unchanged:
+fast mode, probe+trufor, greedy/non-thinking, fast_real_guard=False.  The
+optional ``--first-look`` flag changes only the fast prompt's first observation
+instruction (physical support/perspective/boundary check plus first-turn bbox).
 """
 
 from __future__ import annotations
@@ -102,9 +104,15 @@ def _trace_summary(result: dict) -> dict:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--first-look", action="store_true",
+                        help="enable the fast-only FIRST LOOK prompt variant")
+    parser.add_argument("--trufor-results", type=Path, default=None,
+                        help="reuse an existing TruFor result cache directory")
     args = parser.parse_args()
-    out = args.out.resolve()
+    default = (ROOT / "sft_data/autosplice_visible_fast_20261201/fast_first_look_run"
+               if args.first_look else DEFAULT_OUT)
+    out = (args.out or default).resolve()
     if out.exists():
         raise SystemExit(f"output already exists: {out}")
     if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
@@ -116,7 +124,10 @@ def main():
     os.environ.setdefault("TRUFOR_PYTHON", "/root/miniconda3/bin/python")
     os.environ.setdefault("NO_ALBUMENTATIONS_UPDATE", "1")
     (out / "traces").mkdir(parents=True)
-    os.environ["TRUFOR_RESULTS"] = str(out / "trufor_raw")
+    trufor_results = (args.trufor_results.resolve()
+                      if args.trufor_results else out / "trufor_raw")
+    trufor_results.mkdir(parents=True, exist_ok=True)
+    os.environ["TRUFOR_RESULTS"] = str(trufor_results)
 
     inputs = _build_inputs()
     if len(inputs) != 24:
@@ -127,7 +138,8 @@ def main():
     fsm = build_pipeline(
         "qwen", greedy=True, inference_mode="non-thinking",
         local_files_only=True, tools=("probe", "trufor"),
-        request_mode="fast", fast_real_guard=False)
+        request_mode="fast", fast_real_guard=False,
+        fast_first_look=args.first_look)
     run_meta = {
         "schema": "autosplice_visible_fast_run/1",
         "started_at": datetime.now().isoformat(timespec="seconds"),
@@ -138,6 +150,8 @@ def main():
         "greedy": True,
         "inference_mode": "non-thinking",
         "fast_real_guard": False,
+        "fast_first_look": bool(args.first_look),
+        "trufor_results": str(trufor_results.relative_to(ROOT)),
         "n_inputs": len(inputs),
         "selection": "10 exact-mask suspicious pairs + 2 known reference pairs",
     }

@@ -3870,3 +3870,95 @@ PIM 在猪的编辑区数值上明显更准（IoU 0.187→0.539），但原图�
 不能据此估计总体召回；未改策略、未扩 200、未接入深判、未训练，测试/留出集
 未动。下一步应针对“低 probe 早判 Real / 首轮不产区域”单独设计改动，不能把
 本轮结果当作深判或 SFT 证据。
+
+### 14.15 2026-12-01 快判首轮观察提示对照（FIRST LOOK）
+
+**范围/协议**
+
+- 复用 §14.14 的 10 对 AutoSplice 编辑图 + 同源原图，以及 43680_1/42724_0
+  两个已知参照及其原图；仍是每张单图独立 session。人审点、mask 和配对关系
+  只用于离线评分。
+- 相对 §14.14 只增加一个 fast-only 首轮观察提示变体 `FIRST LOOK`，由
+  `fast_first_look=True` 启用；默认 False，控制器/结案规则/专家/阈值/prompt
+  其他部分均未改。
+- `FIRST LOOK` 要求在选工具前把主要物体当物理对象检查：支撑/接地、尺度/
+  透视、边界/光照/反射；发现具体不一致时，在 planning 的 `Suspected Region`
+  写 `[ymin,xmin,ymax,xmax]`，并在 `Suspected Anomalies` 简短说明看到了什么；
+  明确局部疑点可直接调局部专家；看不出具体异常则如实写 none。
+- 变体运行 2026-12-01 12:57:27–13:04:33 CST，24/24 完成、0 错误；模型加载
+  与基线同路径；TruFor 结果复用 §14.14 的 `fast_run/trufor_raw` 缓存目录。
+  24 张总耗时 426.2 s、均值 17.76 s；20 张选中样本 345.9 s。
+- 系统提示核验：24/24 条变体 trace 的 `metadata.system_prompt.text` 均包含
+  `FIRST LOOK`；基线 0/24。`pytest -q`：1705 passed, 4 skipped。
+
+**结果：选中 10 对编辑图**
+
+| 指标 | §14.14 基线 | FIRST LOOK |
+|---|---:|---:|
+| 首轮 bbox 命中真值区域 | 0/10 | **0/10** |
+| 首轮直接调用局部专家 | 0/10 | **0/10** |
+| 一次调用判对 Fake | 4/10 | **3/10** |
+| Fake / Real / Uncertain | 4 / 6 / 0 | **3 / 6 / 1** |
+| 调用总数 | 10 | **11** |
+| 编辑图耗时 | 181.7 s | **209.5 s** |
+
+- **没有出现“命中区域但仍先调全局工具”**：变体 0/10 给出首轮 bbox；
+  0/10 直接调用局部专家；10/10 首轮仍是先调 probe。
+- 首轮分类：8/10 的 planning 文字提到了被编辑对象（panda、tank、car、dolphin、
+  truck、bus、fish、rocket），但明确写“无明显异常”；2/10 连对象也未提
+  （39579、41234）。因此这 8 张是“看见对象但没当成疑点”，不是“看到了正确
+  疑点但仍先调全局工具”。
+- 唯一判决变化：69776_0 由 Fake（probe 0.543，一次调用）变为 Uncertain
+  （probe 0.543 → TruFor 0.760，两次调用）；其余 9 张判决与基线相同。
+- 变体没有新增 Fake；原图仍 10/10 Real、0 Fake 误报、0 Uncertain。
+
+**结果：20 张选中样本**
+
+| 指标 | 基线 | FIRST LOOK |
+|---|---:|---:|
+| 总体判对 | 14/20 | **13/20** |
+| 编辑图 Fake | 4/10 | **3/10** |
+| 原图 Real 正确 | 10/10 | **10/10** |
+| 原图 Fake 误报 | 0/10 | **0/10** |
+| 弃权 | 0 | **1** |
+| 调用总数 | 20 | **21** |
+| 总耗时 | 321.7 s | **345.9 s** |
+
+**已知参照（单列）**
+
+- 43680_1：基线 **Fake**（首轮直接 TruFor 0.997，一次调用）→ FIRST LOOK
+  **Real**（首轮 probe 0.0001；planning 看到 STOP 标志但写“位置合理”）。
+- 42724_0：基线 **Uncertain**（probe 0.461 → TruFor 0.973）→ FIRST LOOK
+  **Uncertain**（同路径；首轮仍写 none）。
+- 两条 known 原图均 Real→Real；变体 known 编辑图首轮区域 0/2、直接局部
+  0/2、一次调用判对 Fake 0/2（基线 1/2 为 43680_1）。
+
+**结论**
+
+- 这轮提示没有把“文字提到对象”转成首轮区域：0/10 bbox、0/10 直接局部；
+  反而把 69776_0 从一次调用 Fake 推成两次调用 Uncertain，并把 43680_1
+  从 Fake 推成 Real。主要失败模式是模型看见对象后**主动把它解释为合理**
+  （如“停车标志位置合理”“汽车与帆船遮挡合理”），而不是标记疑点。
+- 由于只做一轮、10 对 + 2 个已知参照，不能据此判断提示词的普遍效果；它至少
+  说明“在现有 planning 格式内加物理一致性检查”不足以改变首轮工具选择。
+  Columbia 跨域复测留到后续，本轮未使用。
+
+**产物**
+
+- 提示变体：`mllm/message_builder.py` 的 `FAST_FIRST_LOOK` 与
+  `build_forensic_prompt(..., fast_first_look=True)`；`main.build_pipeline`
+  同名参数，默认 False。
+- 运行：`sft_data/autosplice_visible_fast_20261201/fast_first_look_run/
+  {inputs.json,records.json,records.jsonl,per_image.csv,summary.json,report.md,
+  run_meta.json,traces/,trufor_raw/}`（TruFor 复用 `fast_run/trufor_raw`，
+  69776 的新结果同时留在变体目录）。
+- 对照：`sft_data/autosplice_visible_fast_20261201/first_look_comparison/
+  {per_image.csv,summary.json,report.md}`。
+- 工具：`scripts/compare_autosplice_first_look.py`；测试
+  `tests/test_request_mode_prompt.py`。
+
+**边界**
+
+本轮只做首轮观察提示的一轮对照；未改控制器、结案规则、专家、阈值、缓存口径，
+未扩 200、未接入深判、未训练。结果不支持把 FIRST LOOK 作为默认快判提示；
+Columbia 跨域复测未做。
