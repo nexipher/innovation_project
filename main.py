@@ -82,7 +82,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                    local_files_only: bool = False,
                    tools=None, request_mode: str = "deep",
                    adapter_path: str = None,
-                   capability_registry=None) -> ForensicStateMachine:
+                   capability_registry=None,
+                   fast_real_guard: bool = False) -> ForensicStateMachine:
     """
     Construct the forensic pipeline with an explicit tool policy.
 
@@ -90,6 +91,10 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
     are replay-only).  Passing ``tools=("probe", "trufor")`` builds the minimal
     joint-task loop: one whole-image expert and one localisation expert, with no
     silent substitution.  A real session never drops a requested tool.
+    ``fast_real_guard=True`` adds one fast-only closing check when the model is
+    about to return Real after a low whole-image score while a local tool is
+    still callable and unmeasured; the default False keeps the pre-change
+    baseline for A/B runs.
 
     解码条件（`greedy`/`inference_mode`/`local_files_only`）走这里传入，而不是让
     调用方自己造一个等价客户端：验收、冒烟与批次生成必须是**同一条构造路径**——
@@ -202,7 +207,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
 
     print(f"工具策略：{tags}｜请求模式：{request_mode}")
     return ForensicStateMachine(mllm, experts, request_mode=request_mode,
-                                capability_registry=cap_registry)
+                                capability_registry=cap_registry,
+                                fast_real_guard=fast_real_guard)
 
 def run_single(image_path: str, mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                tools=None, request_mode: str = "deep"):

@@ -1485,3 +1485,17 @@
 * **涉及/修改的文件清单**：新增 `experts/capability_registry.json`、`experts/capabilities.py`、`tests/test_capability_registry.py`、`scripts/run_capability_regression.py`；修改 `main.py`、`mllm/message_builder.py`、`mllm/fixed_dual.py`、`state_machine/controller.py`、`state_machine/evidence_tokenizer.py`、`utils/{coverage,evidence_ledger,parser,certainty}.py` 及对应测试；`sft_data/capability_regression_20261130/regression_20261130_capability/{records.json,comparison.json,traces/**,report.md}`；`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：全量 pytest 1699 passed / 4 skipped；4/4 回归 session 完成、0 失败；trace 同时记录 `available_tools`、`tool_bindings`、`untried_tools`/`failed_tools` 与 token 的 `source/call_id/capability/raw_metric`；旧 source 名、旧工具名、旧 token 均有测试覆盖。
 * **置信度或遗留待办（TODO）**：3/4 路径稳定；补测路径在新提示词下提前结案，少一次 TruFor 调用，总体结论不变，需在快判策略验证中单独复查，不能归因于阈值或控制器规则。下一步按 §14.8：先固定接口，用 20 图基线和 5 张低 PROBE 篡改图的定向子集验证快判规则；未扩 200、未接第三位专家、未训练。
+
+### [2026-12-01 09:22] - §14.9 快判 Real 结案条件 20 图对照
+
+* **当前操作动作**：按 §14.8 的快判验证顺序，用原 20 张 JPEG-q95 先跑解耦后当前版本的快判基线，再只改“模型准备判 Real”时的结案检查复跑。两组同 Base Qwen、PROBE、TruFor、阈值、轮数/调用预算和 TruFor 缓存。未改深判、专家、第三位专家、200 图或 SFT。
+* **对应计划锚点**：`plan.md` §14.9；`sft_data/fast_real_guard_20261201/`。
+* **样本/口径**：20 张 = 8 对 AutoSplice 同源 q95 + 4 张 GenImage；沿用 `sft_data/dual_mode20_20261130/manifest.json` 和 `trufor_raw` 缓存；每张独立 session；fast 只输出总体 verdict + report。
+* **Real 结案检查**：`fast_real_guard=True` 时，仅当 fast、候选 Real、有有效整图来源低分测量、局部能力工具仍可调用且未测量，触发一次系统提示：整图低分只减弱整图生成嫌疑；模型结合图像判断局部编辑是否仍影响结论；可补测、可说明理由维持 Real、可判 Uncertain。检查不提供标签，不改首轮看图/自主选工具规则；Fake 结案不触发。
+* **基线结果**：20/20 完成、0 失败；判对 11（55.0%），弃权 0，coverage 1.0；真图误报 3/8，篡改图检出 2/8，Real 漏检 6/8，生成图 4/4；调用 20（1.00/图），319.3 s（15.96 s/图）。
+* **guard 结果**：20/20 完成、0 失败；判对 11（55.0%），弃权 2，coverage 0.90；真图误报 3/8，篡改图检出 2/8，Real 漏检 4/8，生成图 4/4；调用 30（1.50/图），470.7 s（23.54 s/图）；guard 触发 11 张、跟进 10 张。多调用 10 次（真实图 4、篡改图 6），多耗时 151.4 s（+47.4%）。
+* **历史漏检 5 张**：`55810_forged` Real→Uncertain，`67038_forged` Real→Uncertain；`53693_forged`、`41145_forged`、`55526_forged` 仍 Real（TruFor 0.552/0.549/0.987，模型以低/中可靠或高响应区域无内容变化为由维持 Real）。补测后判对 0、改为弃权 2、仍漏检 3；另有 `72394_forged` 仍 Real，故篡改图 Real 漏检 6→4。
+* **首轮疑点**：20/20 首轮 planning 均为 `Suspected Region: none` + “无明显异常/无明显局部编辑”；无一张在首轮提出具体局部疑点，首调工具全部 probe。guard 的补测由低整图分触发，不是视觉局部疑点触发。
+* **涉及/修改的文件清单**：新增 `scripts/run_fast_real_guard20.py`、`tests/test_fast_real_guard.py`；修改 `main.py`、`state_machine/controller.py`（新增 `fast_real_guard` 参数与一次 Real 结案检查，默认关闭）；`sft_data/fast_real_guard_20261201/{baseline/**,guard/**,per_image.csv,comparison.json,report.md,baseline_run.log,guard_run.log,report_run.log}`；`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：基线/guard 各 20/20、0 失败；`tests/test_fast_real_guard.py` 4 条通过。报告脚本首次因未调用 TruFor 的记录 `trufor_score=None` 格式化报错，已改为从固定 `independent_scores.json` 回填并重新生成；运行本身无错误。
+* **置信度或遗留待办（TODO）**：Real 漏检 6→4，但减少的 2 张全部转弃权，总体判对不变；没有一张历史漏检改为 Fake。下一步应先处理“高/中 TruFor 候选但无内容证据”的 Real 判读，再决定是否继续收紧 Real 结案；深判、第三位专家、200 图、SFT 均未启动。

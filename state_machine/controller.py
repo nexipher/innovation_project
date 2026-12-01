@@ -256,6 +256,7 @@ class ForensicStateMachine:
         condition: Optional[str] = None,
         request_mode: str = "deep",
         capability_registry: Optional[CapabilityRegistry] = None,
+        fast_real_guard: bool = False,
     ):
         """
         Args:
@@ -281,6 +282,11 @@ class ForensicStateMachine:
                 cannot arrive — otherwise the arm spins to the turn budget and
                 abstains on everything, which measures the policy rather than
                 the model.
+            capability_registry: call ID -> capability -> expert binding table.
+                None loads the shipped registry.
+            fast_real_guard: one fast-only closing check when a Real candidate
+                follows a low whole-image score and the local question is still
+                unmeasured.  Off by default so the baseline can be replayed.
         """
         self._condition = condition
         if evidence_injection not in ("text+image", "text", "image", "none"):
@@ -289,6 +295,10 @@ class ForensicStateMachine:
             raise ValueError(f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
         self._request_mode = request_mode
         self._capabilities = capability_registry or load_registry()
+        # Fast-only closing guard: a low whole-image score is not evidence
+        # against local editing.  Off by default so the pre-change baseline
+        # can be replayed with the same code.
+        self._fast_real_guard = bool(fast_real_guard)
 
         self._mllm = mllm_client
         self._experts = experts  # source_name -> BaseExpert instance
@@ -360,6 +370,33 @@ class ForensicStateMachine:
         return [token.get("source") for token in evidence_chain
                 if token.get("source") in sources
                 and token.get("status", "measured") != "failed"]
+
+    def _whole_measurement_low(self, evidence_chain: List[dict]) -> bool:
+        """Whether a valid whole-image origin measurement points to Real.
+
+        This is the condition the fast Real guard reacts to: a low whole-image
+        score weakens whole-image generation suspicion, but says nothing about
+        local editing.  Direction comes from the same model-visible pack the
+        model received; raw threshold is only a fallback for old tokens.
+        """
+        for token in evidence_chain:
+            if token.get("status") == "failed":
+                continue
+            if self._capability_key(token.get("source")) != "whole_image_origin":
+                continue
+            pack = EvidenceTokenizer.model_visible(token)
+            score = pack.get("score") or {}
+            if score.get("direction_for_this_value") == "Real":
+                return True
+            raw = token.get("raw_metric")
+            threshold = token.get("threshold")
+            if (isinstance(raw, (int, float))
+                    and isinstance(threshold, (int, float))
+                    and float(raw) < float(threshold)):
+                return True
+            if token.get("support") == "Real":
+                return True
+        return False
 
     # ------------------------------------------------------------------
     # Public API
@@ -438,6 +475,11 @@ class ForensicStateMachine:
         # One closing-gap correction per session, with its audit record.
         preclose_checks: List[dict] = []
         preclose_check_sent = False
+        # One fast-only Real closing check: low whole-image score plus local
+        # question unmeasured.  It never supplies a label; the model decides
+        # whether to call a local tool, justify Real, or return Uncertain.
+        real_guard_checks: List[dict] = []
+        real_guard_sent = False
         untried_experts: List[str] = []
         failed_experts: List[str] = []
         abstention_cited_untried_expert: List[str] = []
@@ -728,6 +770,11 @@ class ForensicStateMachine:
                             and preclose_checks[-1].get("after_check") == "awaiting"):
                         preclose_checks[-1]["after_check"] = "called"
                         preclose_checks[-1]["called_expert"] = expert_result.source
+                    if (real_guard_checks
+                            and real_guard_checks[-1].get("after_check") == "awaiting"):
+                        real_guard_checks[-1]["after_check"] = "called"
+                        real_guard_checks[-1]["called_tool"] = self._tool_id(
+                            expert_result.source)
                     turns_without_new_evidence = -1  # counted at the turn's end
 
                     # Persist the diagnostic region crop (G1) and the expert's
@@ -991,6 +1038,60 @@ class ForensicStateMachine:
                         HaltingPolicyV2.CANDIDATE_ACCEPTED,
                         HaltingPolicyV2.CANDIDATE_WITHOUT_TOOLS,
                     )
+                # Fast-only Real closing check.  A low whole-image score
+                # weakens whole-image generation suspicion; it does not rule
+                # out local editing.  If a local tool is still callable and
+                # unmeasured, ask the model once to decide whether local
+                # editing is a remaining issue.  The model may call it, justify
+                # Real, or return Uncertain; no label is supplied here.
+                if (self._fast_real_guard
+                        and HALTING_POLICY == "v3"
+                        and self._request_mode == "fast"
+                        and accepted
+                        and (candidate_verdict or {}).get("verdict") == "Real"
+                        and not real_guard_sent
+                        and model_turn_count < MAX_MODEL_TURNS
+                        and expert_call_count < MAX_EXPERT_CALLS
+                        and self._has_local_capability()
+                        and not self._measured_with_capability(
+                            evidence_chain, "local_manipulation")):
+                    local_callable = [
+                        source for source in self._capabilities.sources_for(
+                            "local_manipulation")
+                        if source in self._experts
+                        and source not in failed_sources]
+                    if local_callable and self._whole_measurement_low(evidence_chain):
+                        real_guard_sent = True
+                        whole_tools = [self._tool_id(token.get("source"))
+                                       for token in evidence_chain
+                                       if self._capability_key(token.get("source"))
+                                       == "whole_image_origin"
+                                       and token.get("status") != "failed"]
+                        local_tools = [self._tool_id(source)
+                                       for source in local_callable]
+                        real_guard_checks.append({
+                            "turn": model_turn_count,
+                            "candidate_verdict": "Real",
+                            "reason": "low_whole_with_unmeasured_local",
+                            "whole_tools": whole_tools,
+                            "local_tools": local_tools,
+                            "after_check": "awaiting",
+                        })
+                        note = (
+                            "[System: 快判 Real 结案检查：当前整图来源测量为低分，"
+                            "这只减弱整图生成嫌疑，不能排除局部编辑。"
+                            "请结合图像和已有证据判断：局部编辑是否仍是会影响"
+                            "总体结论的疑点？若局部工具能解决这个疑点，请先补测"
+                            "（只输出一个 <call_x>，不要同时给 verdict）；"
+                            "若补测后证据仍不足，可以判 Uncertain；"
+                            "若你根据图像确认没有足以影响结论的局部疑点，"
+                            "或局部测量不会改变结论，请说明具体理由后再判 Real。"
+                            "最终结论仍由你决定。]"
+                        )
+                        self._logger.add_system_message(note)
+                        conversation.append({"from": "user", "value": note})
+                        previous_action = None
+                        continue
                 # One closing-gap correction.  It fires only when the model's
                 # own Uncertain verdict names an expert that is served, still
                 # untried, applicable in this session, and inside budget.  A
@@ -1259,6 +1360,9 @@ class ForensicStateMachine:
                 for check in preclose_checks:
                     if check.get("after_check") == "awaiting":
                         check["after_check"] = "concluded_without_new_measurement"
+                for check in real_guard_checks:
+                    if check.get("after_check") == "awaiting":
+                        check["after_check"] = "concluded_without_new_measurement"
                 abstention_cited_untried_expert = (
                     _cited_untried_experts(
                         final_output, untried_experts, self._call_by_source)
@@ -1369,6 +1473,8 @@ class ForensicStateMachine:
                        else {"confidence": final_confidence}
                        if HALTING_POLICY != "v3" else {}),
                     "request_mode": self._request_mode,
+                    **({"fast_real_check": real_guard_checks}
+                       if real_guard_checks else {}),
                     "report": model_candidate.get("report") or (
                         "取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。"
                         if verdict_status == "no_parseable_conclusion"
@@ -1521,6 +1627,8 @@ class ForensicStateMachine:
             unavailable_tool_calls=list(unavailable_tool_calls),
             failed_tool_calls=list(failed_tool_calls),
             preclose_checks=list(preclose_checks),
+            fast_real_guard=self._fast_real_guard,
+            fast_real_guard_checks=list(real_guard_checks),
             untried_experts=list(untried_experts),
             failed_experts=list(failed_experts),
             untried_tools=[self._tool_id(source) for source in untried_experts],
@@ -1890,6 +1998,8 @@ class ForensicStateMachine:
         unavailable_tool_calls: Optional[List[str]] = None,
         failed_tool_calls: Optional[List[str]] = None,
         preclose_checks: Optional[List[dict]] = None,
+        fast_real_guard: bool = False,
+        fast_real_guard_checks: Optional[List[dict]] = None,
         untried_experts: Optional[List[str]] = None,
         failed_experts: Optional[List[str]] = None,
         untried_tools: Optional[List[str]] = None,
@@ -1942,6 +2052,8 @@ class ForensicStateMachine:
             "untried_tools": sorted(untried_tools or []),
             "failed_tools": sorted(failed_tools or []),
             "preclose_checks": list(preclose_checks or []),
+            "fast_real_guard": bool(fast_real_guard),
+            "fast_real_guard_checks": list(fast_real_guard_checks or []),
             "abstention_cited_untried_expert": sorted(
                 abstention_cited_untried_expert or []),
             "abstention_cited_untried_tool": sorted(
