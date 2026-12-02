@@ -488,6 +488,51 @@ class TestTheDeliveredFieldRule:
         ledger = Ledger.from_session([token])
         assert ledger.measured["probe_dino_expert"].delivered == {}
 
+    def test_absent_tool_review_line_is_not_a_fabricated_result(self):
+        from utils.evidence_ledger import Ledger
+
+        token = {"source": "trufor_expert", "evidence_id": "E-trufor",
+                 "raw_metric": 0.28, "status": "measured",
+                 "model_delivered": "slim"}
+        ledger = Ledger.from_session(
+            [token], served=["trufor_expert", "pim_expert"],
+            tool_names={"trufor_expert": "trufor", "pim_expert": "pim"})
+        findings = ledger.findings(
+            "Local evidence relation: 无 PIM 返回，故无 TruFor-vs-PIM 关系。")
+        assert not any(f.get("kind") == "fabricated_expert_result"
+                       for f in findings)
+        # A real result claim for the unrun tool is still flagged.
+        findings = ledger.findings("PIM 返回了高响应区域 [100,100,900,900]。")
+        assert any(f.get("kind") == "fabricated_expert_result"
+                   for f in findings)
+
+    def test_region_and_cross_expert_values_are_model_citable(self):
+        from utils.evidence_ledger import Ledger
+
+        token = {
+            "source": "pim_expert", "evidence_id": "E-pim",
+            "model_delivered": "slim", "status": "measured",
+            "region_summary": {
+                "summary_kind": "pim_region",
+                "pim_high_fraction": 0.25,
+                "high_response_pixels": 120,
+            },
+            "cross_expert_trufor": {
+                "anomaly_high_fraction": 0.4,
+                "high_response_confidence_mean": 0.62,
+                "high_response_low_confidence_fraction": 0.1,
+            },
+        }
+        ledger = Ledger.from_session([token], served=["pim_expert"])
+        delivered = ledger.measured["pim_expert"].delivered
+        assert delivered["region_summary.pim_high_fraction"] == 0.25
+        assert delivered["region_summary.high_response_pixels"] == 120
+        assert delivered["cross_expert_trufor.anomaly_high_fraction"] == 0.4
+        assert delivered[
+            "cross_expert_trufor.high_response_confidence_mean"] == 0.62
+        assert delivered[
+            "cross_expert_trufor.high_response_low_confidence_fraction"] == 0.1
+
 
 
 class TestRealDualAcceptanceCorrections:

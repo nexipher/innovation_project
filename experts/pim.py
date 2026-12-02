@@ -228,11 +228,11 @@ class PIMExpert(BaseExpert):
         )
 
     # -- artifacts -----------------------------------------------------
-    def region_summary(self, region_pixels: List[int],
+    def region_summary(self, region_pixels: Optional[List[int]] = None,
                        region_normalized: Optional[List[int]] = None,
                        region_source: str = "model_bbox",
                        image_shape: Optional[tuple] = None) -> Dict[str, object]:
-        """Summarise the existing PIM map inside one requested region.
+        """Summarise the existing PIM map inside a requested or selected region.
 
         This is a view of the delivered map, not a second model call.  It
         answers two different questions and keeps them separate:
@@ -241,7 +241,9 @@ class PIMExpert(BaseExpert):
         * where the PIM map actually responds (its high-response bbox), even
           when that response falls outside the requested bbox.
 
-        Masks and ground truth never enter this method.
+        If the model gave no bbox, the selected region is PIM's own
+        high-response (or peak-context fallback) region and the requested
+        region is explicitly None.  Masks and ground truth never enter.
         """
         if self._last_map is None:
             return {}
@@ -253,33 +255,49 @@ class PIMExpert(BaseExpert):
         if map_array.shape[:2] != (source_h, source_w):
             map_array = cv2.resize(map_array, (source_w, source_h),
                                    interpolation=cv2.INTER_LINEAR)
-        ymin, xmin, ymax, xmax = [int(round(float(v))) for v in region_pixels]
-        ymin = max(0, min(source_h - 1, ymin))
-        xmin = max(0, min(source_w - 1, xmin))
-        ymax = max(ymin + 1, min(source_h, ymax))
-        xmax = max(xmin + 1, min(source_w, xmax))
-        region = map_array[ymin:ymax, xmin:xmax]
-        high = region >= HIGH
         high_all = map_array >= HIGH
         high_count = int(high_all.sum())
+        if region_pixels is None:
+            selected, selection = _bbox_from_map(map_array)
+            ymin, xmin, ymax, xmax = selected
+            ymin = max(0, min(source_h - 1, ymin))
+            xmin = max(0, min(source_w - 1, xmin))
+            ymax = max(ymin + 1, min(source_h, ymax))
+            xmax = max(xmin + 1, min(source_w, xmax))
+            region_source = "expert_high_response" if high_count else "anomaly_peak_fallback"
+        else:
+            ymin, xmin, ymax, xmax = [int(round(float(v))) for v in region_pixels]
+            ymin = max(0, min(source_h - 1, ymin))
+            xmin = max(0, min(source_w - 1, xmin))
+            ymax = max(ymin + 1, min(source_h, ymax))
+            xmax = max(xmin + 1, min(source_w, xmax))
+            selection = region_source
+        region = map_array[ymin:ymax, xmin:xmax]
+        high = region >= HIGH
         summary: Dict[str, object] = {
             "summary_kind": "pim_region",
             "region_source": region_source,
+            "selection_source": selection,
             "requested_region_normalized_1000": (
                 [int(v) for v in region_normalized]
-                if region_normalized is not None else None),
+                if region_pixels is not None and region_normalized is not None
+                else None),
             "region_pixels": [ymin, xmin, ymax, xmax],
+            "region_normalized_1000": _norm_bbox(
+                [ymin, xmin, ymax, xmax], source_w, source_h),
             "pim_high_fraction": float(high.mean()),
             "pim_peak": float(region.max()),
             "pim_mean": float(region.mean()),
             "pim_high_response_fraction_global": float(high_all.mean()),
             "high_response_threshold": HIGH,
+            "has_significant_high_response": bool(high_count),
+            "high_response_pixels": int(high.sum()),
         }
         if high_count:
             high_y, high_x = np.where(high_all)
             high_bbox = [int(high_y.min()), int(high_x.min()),
                          int(high_y.max()) + 1, int(high_x.max()) + 1]
-            inside = int(high[high_all[ymin:ymax, xmin:xmax]].sum())
+            inside = int(high_all[ymin:ymax, xmin:xmax].sum())
             summary.update({
                 "pim_high_response_bbox_normalized_1000": _norm_bbox(
                     high_bbox, source_w, source_h),
@@ -299,8 +317,13 @@ class PIMExpert(BaseExpert):
             })
         summary["note"] = (
             "PIM has no image-level score or confidence map. "
-            "`pim_high_fraction` is measured inside the model-requested bbox; "
-            "`pim_high_response_bbox_normalized_1000` is where the PIM map "
+            + ("No model bbox was supplied: the selected region is PIM's "
+               "own high-response region (or the peak-context fallback when "
+               "there is no high response). "
+               if region_pixels is None else
+               "`requested_region_normalized_1000` is the model-requested "
+               "bbox. ")
+            + "`pim_high_response_bbox_normalized_1000` is where the PIM map "
             "actually responds and may lie outside that requested bbox. "
             "The response is a candidate, not proof; judge it against the "
             "original content.")
@@ -435,9 +458,19 @@ class PIMExpert(BaseExpert):
         pim_map = _resize(self._last_map)
         trufor_map = _resize(trufor_map)
         trufor_conf = _resize(trufor_conf)
+        high = pim_map >= HIGH
+        high_count = int(high.sum())
         if region_pixels is None:
-            request = [0, 0, source_h, source_w]
-            request_norm = [0, 0, 1000, 1000]
+            # No model bbox: focus on PIM's own response.  The PIM-selected
+            # region is not a model request, so the green requested-region
+            # rectangle is omitted and the layout records requested=None.
+            request, selection = _bbox_from_map(pim_map)
+            request[0] = max(0, min(source_h - 1, request[0]))
+            request[1] = max(0, min(source_w - 1, request[1]))
+            request[2] = max(request[0] + 1, min(source_h, request[2]))
+            request[3] = max(request[1] + 1, min(source_w, request[3]))
+            request_norm = None
+            model_requested = False
         else:
             request = [int(round(float(v))) for v in region_pixels]
             request[0] = max(0, min(source_h - 1, request[0]))
@@ -448,8 +481,8 @@ class PIMExpert(BaseExpert):
                 [max(0, min(1000, int(v))) for v in region_normalized]
                 if region_normalized is not None
                 else _norm_bbox(request, source_w, source_h))
+            model_requested = True
 
-        high = pim_map >= HIGH
         if high.any():
             high_y, high_x = np.where(high)
             response = [int(high_y.min()), int(high_x.min()),
@@ -475,7 +508,11 @@ class PIMExpert(BaseExpert):
             ymin, xmin, ymax, xmax = 0, 0, source_h, source_w
         union_norm = _norm_bbox([ymin, xmin, ymax, xmax], source_w, source_h)
         full = (ymin, xmin, ymax, xmax) == (0, 0, source_h, source_w)
-        region_source = "full_frame" if full else "aligned_requested_and_response"
+        region_source = (
+            "full_frame" if full else
+            ("aligned_requested_and_response" if model_requested else
+             ("expert_high_response" if high_count else "anomaly_peak_fallback")))
+        request_overlay = request if model_requested else None
 
         def _draw(content: np.ndarray, request_bbox, response_bbox,
                   colourise: bool) -> np.ndarray:
@@ -504,27 +541,32 @@ class PIMExpert(BaseExpert):
         original = img_bgr[ymin:ymax, xmin:xmax].copy()
         pim_crop = pim_map[ymin:ymax, xmin:xmax]
         panels = [
-            ("original_crop", _draw(original, request, response, False),
+            ("original_crop", _draw(original, request_overlay, response, False),
              "Original image — aligned crop", "ORIGINAL", "SAME CROP", False),
-            ("pim_anomaly_map", _draw(pim_crop, request, response, True),
+            ("pim_anomaly_map", _draw(pim_crop, request_overlay, response, True),
              "PIM anomaly map — aligned crop",
              "HIGH response (red)", "LOW response (blue)", True),
         ]
         if trufor_map is not None:
             panels.append(
                 ("trufor_anomaly_map",
-                 _draw(trufor_map[ymin:ymax, xmin:xmax], request, response, True),
+                 _draw(trufor_map[ymin:ymax, xmin:xmax], request_overlay,
+                       response, True),
                  "TruFor anomaly map — aligned crop",
                  "HIGH response (red)", "LOW response (blue)", True))
         if trufor_conf is not None:
             panels.append(
                 ("trufor_confidence_map",
-                 _draw(trufor_conf[ymin:ymax, xmin:xmax], request, response, True),
+                 _draw(trufor_conf[ymin:ymax, xmin:xmax], request_overlay,
+                       response, True),
                  "TruFor confidence map — aligned crop",
                  "HIGH reliability (red)", "LOW reliability (blue)", True))
 
-        footer = ("green box = requested region; white box = PIM high-response "
-                  "bbox; all panels share one content crop")
+        footer = (
+            "green box = requested region; white box = PIM high-response bbox; "
+            "all panels share one content crop" if model_requested else
+            "no model bbox: no green requested-region box; white box = PIM "
+            "high-response bbox; all panels share one content crop")
         artifacts: Dict[str, np.ndarray] = {}
         layout: Dict[str, dict] = {}
         crop_h, crop_w = ymax - ymin, xmax - xmin
@@ -543,11 +585,14 @@ class PIMExpert(BaseExpert):
                 "high_label": high_label,
                 "content_area": (
                     "full original-image frame" if full
-                    else "aligned requested region + PIM response crop"),
+                    else ("aligned requested region + PIM response crop"
+                          if model_requested
+                          else "PIM high-response region crop")),
                 "region_source": region_source,
                 "region_pixels": [ymin, xmin, ymax, xmax],
                 "region_normalized_1000": union_norm,
-                "requested_region_pixels": request,
+                "model_requested_region": model_requested,
+                "requested_region_pixels": request if model_requested else None,
                 "requested_region_normalized_1000": request_norm,
                 "pim_high_response_bbox_pixels": response,
                 "pim_high_response_bbox_1000": response_norm,

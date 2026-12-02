@@ -408,6 +408,56 @@ DEEP_PIM_RULE = (
     "the original suspicion and the TruFor map/confidence result, and say whether "
     "the response supports or conflicts with the local conclusion. PIM has no "
     "image-level score; its map location and the original content are the evidence.\n")
+DEEP_LOCAL_REVIEW_GUIDANCE = (
+    "\nLOCAL EVIDENCE REVIEW (deep mode): after EVERY TruFor or PIM return, your "
+    "next response must first interpret that evidence, before choosing another "
+    "action or stating a verdict.  If you continue, put the review at the start "
+    "of `<planning>`; if you conclude, put it at the start of `<reasoning>`.  In "
+    "the same response, then emit exactly one action (one call or one verdict) "
+    "as usual.  Use these exact lines:\n"
+    "Local Evidence Review:\n"
+    "- Response location: [where the response falls in the ORIGINAL image, with "
+    "normalized [ymin,xmin,ymax,xmax]; if the summary says there is no "
+    "significant high response, write 'no significant high response' instead of "
+    "inventing a box.  For PIM, keep the region you requested separate from the "
+    "region PIM actually responded in.]\n"
+    "- Visible cue / natural explanation: [what is visible at that original-image "
+    "location, and whether a natural content boundary, watermark or edge, or "
+    "compression boundary explains the response.  If you use such an "
+    "explanation, name the corresponding original-image location.  Do not assert "
+    "a specific editing method.]\n"
+    "- TruFor reliability at this response: [required whenever TruFor has "
+    "returned; use the reliability at the high-response pixels, not a red "
+    "background elsewhere.  If the reliability is unavailable, say so.  If "
+    "TruFor has NOT returned, OMIT this line entirely; do not write 'no "
+    "TruFor' or describe a result for it.]\n"
+    "- Effect on local judgment: [how this evidence supports, weakens, or leaves "
+    "uncertain the local_manipulation judgment.  A hot region that coincides "
+    "with a credible content boundary may support Tampered without naming an "
+    "edit method; a hot region on a watermark, natural edge, or compression "
+    "boundary is a candidate, not proof.]\n"
+    "- Local evidence relation: [required only when BOTH TruFor and PIM have "
+    "returned; say whether they support or conflict at this location and why.  "
+    "If only one local tool has returned, OMIT this line entirely; do not "
+    "write 'no PIM'/'no TruFor' or describe an unreturned tool's result.]\n"
+    "The review is part of the SAME response as the action, never a separate "
+    "turn.  The controller checks that these lines are complete; if they are "
+    "missing it will ask once for a rewrite.  Tool order, whether to recheck, and "
+    "the final label remain YOUR decisions.  Do not repeat a measurement just to "
+    "satisfy the review.\n")
+DEEP_LOCAL_REVIEW_RULE = (
+    "\n13. LOCAL EVIDENCE REVIEW: after every TruFor or PIM return, the next "
+    "response must begin its `<planning>` (if continuing) or `<reasoning>` (if "
+    "concluding) with `Local Evidence Review:` and the required location, "
+    "visible cue/natural explanation, TruFor reliability (when TruFor returned), "
+    "effect on local judgment, and TruFor-vs-PIM relation (when both returned) "
+    "lines.  Omit the reliability line when TruFor has not returned and the "
+    "relation line unless both local tools returned; do not write a line that "
+    "describes an unreturned tool.  Give the response location in "
+    "original-image normalized [0,1000].  "
+    "Do not infer a specific edit method from a heatmap; judge the response "
+    "against the visible content at that location.  This review is part of the "
+    "same response as the one action, not a separate turn.\n")
 
 PROMPT_TAIL_BASE = (
     "\nEach evidence token you receive has EXACTLY these fields:\n"
@@ -581,7 +631,9 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
         mid += FAST_GUIDANCE
         rules += FAST_RULE
     elif request_mode == "deep":
-        if any(binding.capability == "local_manipulation" for binding in bindings):
+        local_served = any(
+            binding.capability == "local_manipulation" for binding in bindings)
+        if local_served:
             mid = mid.replace(LEGACY_VERDICT_JSON, JOINT_VERDICT_JSON) + JOINT_GUIDANCE
             mid += DEEP_SYNTHESIS_GUIDANCE
             rules = rules + JOINT_RULE_10 + DEEP_SYNTHESIS_RULE
@@ -589,6 +641,10 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
                 and os.environ.get("FORENSIC_DEEP_PIM_GUIDANCE", "1") != "0"):
             mid += DEEP_PIM_GUIDANCE
             rules = rules + DEEP_PIM_RULE
+        if (local_served
+                and os.environ.get("FORENSIC_DEEP_LOCAL_REVIEW", "1") != "0"):
+            mid += DEEP_LOCAL_REVIEW_GUIDANCE
+            rules = rules + DEEP_LOCAL_REVIEW_RULE
         if first_look:
             mid += FIRST_LOOK
     return (PROMPT_HEAD

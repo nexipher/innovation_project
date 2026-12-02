@@ -221,7 +221,13 @@ def test_preclose_check_can_lead_to_the_uncalled_expert(tmp_path):
                          tools=["probe", "trufor"], last_check=True)
     fsm._mllm = ScriptedMLLM([
         "<planning>\nSuspected Region: none\n</planning>\n<call_trufor>",
-        ('<reasoning>局部有候选，但整图未测。</reasoning>\n<verdict>'
+        ('<reasoning>\n'
+         'Local Evidence Review:\n'
+         '- Response location: no significant high response in the mock TruFor map.\n'
+         '- Visible cue / natural explanation: no visible content change is asserted here.\n'
+         '- TruFor reliability at this response: no reliability map is available in this mock.\n'
+         '- Effect on local judgment: the local question remains uncertain after this measurement.\n'
+         '局部有候选，但整图未测。</reasoning>\n<verdict>'
          '{"verdict": "Uncertain", "whole_image_generation": "Uncertain",'
          ' "local_manipulation": "Uncertain", "suspicious_regions": [],'
          ' "certainty": null, "primary_evidence": ["trufor_expert"],'

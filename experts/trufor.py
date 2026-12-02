@@ -799,17 +799,20 @@ class TruForExpert(ExternalScoreExpert):
             }
         return artifacts, layout
 
-    def region_summary(self, region_pixels: List[int],
+    def region_summary(self, region_pixels: Optional[List[int]] = None,
                        region_normalized: Optional[List[int]] = None,
                        region_source: str = "model_bbox",
                        image_shape: Optional[tuple] = None) -> Dict[str, object]:
-        """Summarise the delivered maps inside one requested region.
+        """Summarise the delivered maps inside a requested or selected region.
 
         This is a view of the existing measurement, not a new model call.  The
         maps are resized to the original image exactly as
         ``render_region_artifacts`` does, so the numbers and the aligned panels
-        describe the same content region.  Only aggregate ratios/peaks are
-        returned; masks and ground truth never enter this method.
+        describe the same content region.  If the model gave no bbox, the
+        method selects the same high-response (or peak-context) region used by
+        the renderer; when there is no significant response it says so rather
+        than inventing one.  Only aggregate ratios/peaks are returned; masks
+        and ground truth never enter this method.
         """
         if not self._last:
             return {}
@@ -835,34 +838,122 @@ class TruForExpert(ExternalScoreExpert):
         if map_array is None:
             return {}
         conf_array = _resize_to_source(conf_array)
-        # The caller passes pixel bounds in the original image; resize the
-        # maps exactly as render_region_artifacts does before cropping.
-        ymin, xmin, ymax, xmax = [int(round(float(v))) for v in region_pixels]
-        ymin = max(0, min(source_h - 1, ymin))
-        xmin = max(0, min(source_w - 1, xmin))
-        ymax = max(ymin + 1, min(source_h, ymax))
-        xmax = max(xmin + 1, min(source_w, xmax))
+        high_all = np.asarray(map_array, dtype=np.float64) >= HIGH_RESPONSE_THRESHOLD
+        high_y, high_x = np.where(high_all)
+        high_count = int(high_y.size)
+        if region_pixels is None:
+            if high_count:
+                high_fraction_global = high_count / float(high_all.size)
+                if high_fraction_global >= 0.005:
+                    ymin, ymax = int(high_y.min()), int(high_y.max()) + 1
+                    xmin, xmax = int(high_x.min()), int(high_x.max()) + 1
+                    pad = max(4, int(round(min(ymax - ymin, xmax - xmin) * 0.05)))
+                    ymin, xmin = max(0, ymin - pad), max(0, xmin - pad)
+                    ymax = min(source_h, ymax + pad)
+                    xmax = min(source_w, xmax + pad)
+                    region_source = "anomaly_region"
+                else:
+                    peak_y, peak_x = np.unravel_index(
+                        int(np.argmax(map_array)), map_array.shape)
+                    side = max(128, int(round(min(source_h, source_w) * 0.5)))
+                    side = max(1, min(side, source_h, source_w))
+                    ymin = max(0, min(source_h - side,
+                                      int(round(peak_y - side / 2))))
+                    xmin = max(0, min(source_w - side,
+                                      int(round(peak_x - side / 2))))
+                    ymax, xmax = ymin + side, xmin + side
+                    region_source = "anomaly_peak"
+            else:
+                peak_y, peak_x = np.unravel_index(
+                    int(np.argmax(map_array)), map_array.shape)
+                side = max(128, int(round(min(source_h, source_w) * 0.5)))
+                side = max(1, min(side, source_h, source_w))
+                ymin = max(0, min(source_h - side,
+                                  int(round(peak_y - side / 2))))
+                xmin = max(0, min(source_w - side,
+                                  int(round(peak_x - side / 2))))
+                ymax, xmax = ymin + side, xmin + side
+                # The renderer calls this contextual crop "anomaly_peak";
+                # `has_significant_high_response=False` marks the absence of
+                # a hot region explicitly.
+                region_source = "anomaly_peak"
+            region_normalized = [
+                int(round(ymin / max(1, source_h) * 1000)),
+                int(round(xmin / max(1, source_w) * 1000)),
+                int(round(ymax / max(1, source_h) * 1000)),
+                int(round(xmax / max(1, source_w) * 1000)),
+            ]
+        else:
+            ymin, xmin, ymax, xmax = [int(round(float(v))) for v in region_pixels]
+            ymin = max(0, min(source_h - 1, ymin))
+            xmin = max(0, min(source_w - 1, xmin))
+            ymax = max(ymin + 1, min(source_h, ymax))
+            xmax = max(xmin + 1, min(source_w, xmax))
         anomaly = np.asarray(map_array, dtype=np.float64)[ymin:ymax, xmin:xmax]
         high = anomaly >= HIGH_RESPONSE_THRESHOLD
+        region_high_y, region_high_x = np.where(high)
+        region_high_count = int(region_high_y.size)
         summary: Dict[str, object] = {
+            "summary_kind": "trufor_region",
             "region_source": region_source,
             "requested_region_normalized_1000": (
                 [int(v) for v in region_normalized]
-                if region_normalized is not None else None),
+                if region_pixels is not None and region_normalized is not None
+                else None),
+            "region_pixels": [ymin, xmin, ymax, xmax],
+            "region_normalized_1000": [
+                int(round(ymin / max(1, source_h) * 1000)),
+                int(round(xmin / max(1, source_w) * 1000)),
+                int(round(ymax / max(1, source_h) * 1000)),
+                int(round(xmax / max(1, source_w) * 1000)),
+            ],
             "anomaly_high_fraction": float(high.mean()),
             "anomaly_peak": float(anomaly.max()),
             "anomaly_mean": float(anomaly.mean()),
             "high_response_threshold": HIGH_RESPONSE_THRESHOLD,
-            "region_pixels": [ymin, xmin, ymax, xmax],
-            "note": ("computed from the delivered anomaly/confidence maps for "
-                     "the requested region; not a new measurement"),
+            "has_significant_high_response": bool(region_high_count),
+            "high_response_pixels": region_high_count,
+            "note": (
+                "computed from the delivered anomaly/confidence maps for the "
+                "selected/requested region; not a new measurement. "
+                + ("No high-response pixel was found in the selected region; "
+                   "this is the peak-context fallback, not a localisation."
+                   if not region_high_count else
+                   ("The region was selected from the existing anomaly map, "
+                    "not from a model bbox." if region_pixels is None
+                    else "The region is the model-requested bbox."))),
         }
+        if region_high_count:
+            summary.update({
+                "high_response_bbox_pixels": [
+                    ymin + int(region_high_y.min()),
+                    xmin + int(region_high_x.min()),
+                    ymin + int(region_high_y.max()) + 1,
+                    xmin + int(region_high_x.max()) + 1],
+                "high_response_bbox_normalized_1000": [
+                    int(round((ymin + int(region_high_y.min()))
+                              / max(1, source_h) * 1000)),
+                    int(round((xmin + int(region_high_x.min()))
+                              / max(1, source_w) * 1000)),
+                    int(round((ymin + int(region_high_y.max()) + 1)
+                              / max(1, source_h) * 1000)),
+                    int(round((xmin + int(region_high_x.max()) + 1)
+                              / max(1, source_w) * 1000)),
+                ],
+            })
         if conf_array is not None:
             confidence = np.asarray(conf_array, dtype=np.float64)[ymin:ymax, xmin:xmax]
             summary.update({
                 "confidence_mean": float(confidence.mean()),
                 "low_confidence_fraction": float((confidence < 0.5).mean()),
             })
+            if region_high_count:
+                high_conf = confidence[high]
+                summary.update({
+                    "high_response_confidence_mean": float(high_conf.mean()),
+                    "high_response_low_confidence_fraction": float(
+                        (high_conf < 0.5).mean()),
+                })
         return summary
 
     def render_artifacts(self, img_patch: np.ndarray) -> Dict[str, np.ndarray]:

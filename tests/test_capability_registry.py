@@ -89,6 +89,28 @@ DEEP_VERDICT = (
     '"certainty": "Medium", "primary_evidence": [], '
     '"synthesis": "局部工具给出高响应，整图来源未测，总体按局部证据判假。", '
     '"report": "局部工具支持篡改。"}</verdict>')
+DEEP_AFTER_LOCAL_B = (
+    "<planning>\n"
+    "Local Evidence Review:\n"
+    "- Response location: no significant high response; this local score has no map.\n"
+    "- Visible cue / natural explanation: no visible content change is asserted here.\n"
+    "- Effect on local judgment: the score is a local candidate, so verify with the other local tool.\n"
+    "Suspected Region: none\n"
+    "</planning>\n<call_trufor></call_trufor>")
+DEEP_AFTER_TRUFOR = (
+    '<reasoning>\n'
+    'Local Evidence Review:\n'
+    '- Response location: no significant high response; the mock local score has no map.\n'
+    '- Visible cue / natural explanation: no visible content change is asserted here.\n'
+    '- TruFor reliability at this response: no reliability map is available in this mock.\n'
+    '- Effect on local judgment: the second local score supports the same local candidate.\n'
+    '- Local evidence relation: the two local measurements support the same local judgment.\n'
+    '局部测量支持篡改，整图未测。</reasoning>\n<verdict>'
+    '{"verdict": "Fake", "whole_image_generation": "Uncertain", '
+    '"local_manipulation": "Tampered", "suspicious_regions": [], '
+    '"certainty": "Medium", "primary_evidence": [], '
+    '"synthesis": "局部工具给出高响应，整图来源未测，总体按局部证据判假。", '
+    '"report": "局部工具支持篡改。"}</verdict>')
 
 
 def _image(tmp_path) -> str:
@@ -171,7 +193,7 @@ def test_two_local_tools_keep_independent_status_and_evidence(tmp_path):
 
     result = _run(
         tmp_path,
-        [CALL_LOCAL_B, CALL_TRUFOR, DEEP_VERDICT],
+        [CALL_LOCAL_B, DEEP_AFTER_LOCAL_B, DEEP_AFTER_TRUFOR],
         {
             "trufor_expert": _LocalExpert("trufor_expert", 0.20),
             "second_local_expert": _LocalExpert("second_local_expert", 0.88),

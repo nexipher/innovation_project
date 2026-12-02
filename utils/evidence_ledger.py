@@ -79,7 +79,10 @@ NON_EXECUTION_MARKERS = (
 # cannot be a marker (a negative result is still a measurement), but
 # "没有 + (再次) + 测量/调用/获得" is a statement about the act.
 NON_EXECUTION_PATTERN = re.compile(
-    r"(没有|尚未|未曾|不曾|未|无法|不能)\s*(再次|重新|重复)?\s*"
+    r"(没有|尚未|未曾|不曾|未|无法|不能|无)\s*(再次|重新|重复)?\s*"
+    # "无 PIM 返回" / "无 TruFor 测量": the expert name sits between the
+    # negation and the act.  This is an absence statement, not a result claim.
+    r"(?:[A-Za-z][A-Za-z0-9 _-]{0,24}\s*)?"
     r"(测量|调用|执行|得到|获得|取得|产生|返回|读取|给出)")
 # A finding's severity: a defect triggers the one correction and can fail the
 # session; a candidate is recorded for a person and never blocks on its own.
@@ -413,12 +416,29 @@ class Ledger:
                 for key in ("anomaly_high_fraction", "anomaly_peak",
                             "anomaly_mean", "confidence_mean",
                             "low_confidence_fraction", "high_response_threshold",
+                            "high_response_pixels",
+                            "high_response_confidence_mean",
+                            "high_response_low_confidence_fraction",
                             "pim_high_fraction", "pim_peak", "pim_mean",
                             "pim_high_response_fraction_global",
                             "pim_high_inside_requested_fraction"):
                     value = region_summary.get(key)
                     if isinstance(value, (int, float)):
                         name = f"region_summary.{key}"
+                        record.fields[name] = float(value)
+                        record.delivered[name] = float(value)
+            cross = token.get("cross_expert_trufor") or {}
+            if isinstance(cross, dict):
+                for key in ("anomaly_high_fraction", "anomaly_peak",
+                            "anomaly_mean", "confidence_mean",
+                            "low_confidence_fraction",
+                            "high_response_pixels",
+                            "high_response_confidence_mean",
+                            "high_response_low_confidence_fraction",
+                            "high_response_threshold"):
+                    value = cross.get(key)
+                    if isinstance(value, (int, float)):
+                        name = f"cross_expert_trufor.{key}"
                         record.fields[name] = float(value)
                         record.delivered[name] = float(value)
             for name, value in (token.get("calibrated_likelihood") or {}).items():

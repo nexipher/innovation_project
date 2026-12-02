@@ -425,6 +425,16 @@ class EvidenceTokenizer:
                             "measurement. It may be used as a starting local "
                             "region, but keep it distinct from the original-"
                             "image content you describe.")
+                    elif source in ("expert_high_response",
+                                    "anomaly_peak_fallback"):
+                        content_area = "expert-selected high-response crop"
+                        visible_region = list(region)
+                        inspection_note = (
+                            "No model bbox was supplied; this crop was selected "
+                            "from the expert's own delivered map. It is not a "
+                            "model-requested region and not a predicted bbox. "
+                            "A peak-context fallback with no significant high "
+                            "response is marked in the region summary.")
                     elif source == "aligned_requested_and_response":
                         content_area = "aligned requested region + PIM response crop"
                         visible_region = list(region)
@@ -483,9 +493,11 @@ class EvidenceTokenizer:
                         "and legends are outside the content. The crop covers "
                         "both the region you requested and PIM's actual "
                         "high-response bbox. Green rectangle = your requested "
-                        "region; white rectangle = PIM's high-response bbox. "
-                        "A white response outside the green box is not in the "
-                        "region you asked about. PIM has NO image-level score "
+                        "region when you supplied a bbox; white rectangle = "
+                        "PIM's high-response bbox. If no bbox was supplied, no "
+                        "green box is drawn and the crop is selected from PIM's "
+                        "own response. A white response outside the green box is "
+                        "not in the region you asked about. PIM has NO image-level score "
                         "and NO confidence map; do not dismiss its map for that "
                         "reason. Judge it by where the response falls and "
                         "whether that location matches the original content. "
@@ -557,37 +569,78 @@ class EvidenceTokenizer:
                     visible["region_summary"] = {
                         key: summary.get(key) for key in (
                             "summary_kind", "requested_region_normalized_1000",
-                            "region_source", "pim_high_fraction", "pim_peak",
+                            "region_source", "selection_source",
+                            "region_normalized_1000",
+                            "pim_high_fraction", "pim_peak",
                             "pim_mean", "pim_high_response_fraction_global",
                             "pim_high_response_bbox_normalized_1000",
                             "pim_high_inside_requested_fraction",
                             "pim_high_response_overlaps_requested",
-                            "pim_high_response_source", "high_response_threshold")
+                            "pim_high_response_source", "high_response_threshold",
+                            "has_significant_high_response",
+                            "high_response_pixels")
                         if summary.get(key) is not None
                     }
                     visible["region_summary"]["note"] = (
                         "PIM has no image-level score or confidence map. "
-                        "`pim_high_fraction` is inside the model-requested "
-                        "bbox; `pim_high_response_bbox_normalized_1000` is "
-                        "where PIM actually responds, which may be outside "
-                        "that bbox. This is map evidence, not a ground-truth "
-                        "mask; judge it against the original content.")
+                        "`requested_region_normalized_1000` is the model's bbox "
+                        "when one was supplied; it is absent when the model gave "
+                        "no bbox and the region was selected from PIM's own "
+                        "response. `pim_high_response_bbox_normalized_1000` is "
+                        "where PIM actually responds, which may be outside the "
+                        "requested bbox. `has_significant_high_response` says "
+                        "whether PIM's whole map has any high-response pixel; "
+                        "`high_response_pixels` counts those inside the selected "
+                        "or requested region. This is map evidence, not a "
+                        "ground-truth mask; judge it against the original "
+                        "content.")
                 else:
                     visible["region_summary"] = {
                         key: summary.get(key) for key in (
                             "requested_region_normalized_1000", "region_source",
-                            "anomaly_high_fraction", "anomaly_peak",
-                            "anomaly_mean", "confidence_mean",
-                            "low_confidence_fraction", "high_response_threshold")
+                            "region_normalized_1000", "anomaly_high_fraction",
+                            "anomaly_peak", "anomaly_mean", "confidence_mean",
+                            "low_confidence_fraction",
+                            "has_significant_high_response",
+                            "high_response_pixels",
+                            "high_response_bbox_normalized_1000",
+                            "high_response_confidence_mean",
+                            "high_response_low_confidence_fraction",
+                            "high_response_threshold")
                         if summary.get(key) is not None
                     }
                     visible["region_summary"]["note"] = (
                         "Computed from the delivered anomaly/confidence maps for "
-                        "the requested region; not a new measurement and not a "
-                        "ground-truth mask. Use it to judge whether the region's "
-                        "key content is covered and whether that coverage is "
-                        "reliable."
-                    )
+                        "the selected or requested region; not a new measurement "
+                        "and not a ground-truth mask. The region is absent as a "
+                        "model bbox when the model gave none; in that case it was "
+                        "selected from the existing anomaly map. "
+                        "`has_significant_high_response=false` means no high "
+                        "response was found in the selected region; the crop is "
+                        "only a peak-context fallback. Reliability at the high "
+                        "response is reported separately from the whole-region "
+                        "mean.")
+            cross = token.get("cross_expert_trufor")
+            if isinstance(cross, dict):
+                visible["cross_expert_trufor"] = {
+                    key: cross.get(key) for key in (
+                        "region_source", "requested_region_normalized_1000",
+                        "region_normalized_1000", "anomaly_high_fraction",
+                        "anomaly_peak", "confidence_mean",
+                        "low_confidence_fraction",
+                        "has_significant_high_response",
+                        "high_response_bbox_normalized_1000",
+                        "high_response_confidence_mean",
+                        "high_response_low_confidence_fraction",
+                        "high_response_threshold")
+                    if cross.get(key) is not None
+                }
+                visible["cross_expert_trufor"]["note"] = (
+                    "TruFor was read on PIM's actual high-response region. "
+                    "This is a view of the existing TruFor measurement for the "
+                    "same original-image coordinates, not a new expert call; "
+                    "compare its anomaly response and reliability with PIM's "
+                    "map and the original content.")
             return visible
 
         record = None

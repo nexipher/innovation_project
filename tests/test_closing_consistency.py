@@ -19,7 +19,13 @@ CALL_PIM = ("<planning>\nSuspected Region: [100, 100, 900, 900]\n</planning>\n"
             "<call_pim>[100, 100, 900, 900]</call_pim>")
 
 DEEP_NEEDS_PIM = (
-    '<reasoning>整图来源高分；TruFor 只覆盖插口内壁，金属框仍未被覆盖。'
+    '<reasoning>\n'
+    'Local Evidence Review:\n'
+    '- Response location: the requested socket rim, normalized [100, 100, 900, 900].\n'
+    '- Visible cue / natural explanation: the metal frame boundary is visible there; no watermark is present.\n'
+    '- TruFor reliability at this response: the high-response reliability is low in this crop.\n'
+    '- Effect on local judgment: the uncovered rim keeps the local manipulation judgment uncertain.\n'
+    '整图来源高分；TruFor 只覆盖插口内壁，金属框仍未被覆盖。'
     'PIM 仍可用，会帮助确认这个未覆盖的疑点，因此当前局部不能定论。</reasoning>\n'
     '<verdict>'
     '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
@@ -31,7 +37,13 @@ DEEP_NEEDS_PIM = (
     '</verdict>')
 
 DEEP_NEEDS_PIM_NEGATED = (
-    '<reasoning>整图来源高分；局部 Uncertain，PIM 未调用，无需复核，现有证据已足够。'
+    '<reasoning>\n'
+    'Local Evidence Review:\n'
+    '- Response location: the requested socket rim, normalized [100, 100, 900, 900].\n'
+    '- Visible cue / natural explanation: the metal frame boundary is visible there; no watermark is present.\n'
+    '- TruFor reliability at this response: the high-response reliability is low in this crop.\n'
+    '- Effect on local judgment: the local question remains uncertain after this measurement.\n'
+    '整图来源高分；局部 Uncertain，PIM 未调用，无需复核，现有证据已足够。'
     '</reasoning>\n'
     '<verdict>'
     '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
@@ -42,7 +54,14 @@ DEEP_NEEDS_PIM_NEGATED = (
     '</verdict>')
 
 DEEP_FINAL = (
-    '<reasoning>PIM 已返回，覆盖了原来的疑点；局部按 Tampered。</reasoning>\n'
+    '<reasoning>\n'
+    'Local Evidence Review:\n'
+    '- Response location: PIM responds on the same socket rim, normalized [100, 100, 900, 900].\n'
+    '- Visible cue / natural explanation: the metal frame boundary is visible at that original-image location.\n'
+    '- TruFor reliability at this response: the high-response reliability remains low there.\n'
+    '- Effect on local judgment: the PIM response supports the local Tampered candidate on the rim.\n'
+    '- Local evidence relation: PIM and TruFor support the same local region, while reliability stays limited.\n'
+    'PIM 已返回，覆盖了原来的疑点；局部按 Tampered。</reasoning>\n'
     '<verdict>'
     '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
     '"local_manipulation": "Tampered", "suspicious_regions": [], '

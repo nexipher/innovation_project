@@ -312,6 +312,170 @@ def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
     }
 
 
+_LOCAL_REVIEW_LABELS = {
+    "location": r"Response\s+location",
+    "visible": r"Visible\s+cue\s*/\s*natural\s+explanation",
+    "reliability": r"TruFor\s+reliability\s+at\s+this\s+response",
+    "effect": r"Effect\s+on\s+local\s+judgment",
+    "relation": r"Local\s+evidence\s+relation",
+}
+_LOCAL_REVIEW_MARKER = re.compile(
+    r"(?im)^\s*(?:[-*•]\s*)?(?:\d+[.)]\s*)?(?:\*\*)?"
+    r"Local\s+Evidence\s+Review(?:\*\*)?\s*[:：]\s*")
+_LOCAL_REVIEW_BBOX = re.compile(
+    r"\[\s*\d{1,4}\s*,\s*\d{1,4}\s*,\s*\d{1,4}\s*,\s*\d{1,4}\s*\]")
+_LOCAL_REVIEW_NO_RESPONSE = re.compile(
+    r"(?:no|without)\s+(?:significant\s+)?(?:high[- ]?response|response|"
+    r"locali[sz]ed\s+region)|"
+    r"没有显著|无显著|未发现显著|无高响应|没有高响应|无明显|未检出|无异常",
+    re.I)
+_LOCAL_REVIEW_SUPPORT = re.compile(
+    r"support|agree|consistent|一致|支持|吻合", re.I)
+_LOCAL_REVIEW_CONFLICT = re.compile(
+    r"conflict|disagree|inconsistent|矛盾|冲突|分歧|不一致", re.I)
+
+
+def _local_review_label_pattern(key: str) -> str:
+    return (r"(?im)^\s*(?:[-*•]\s*)?(?:\d+[.)]\s*)?(?:\*\*)?"
+            + _LOCAL_REVIEW_LABELS[key]
+            + r"(?:\*\*)?\s*[:：]\s*(?:\*\*)?")
+
+
+def _local_review_value(block: str, key: str) -> Optional[str]:
+    """The text after one required review label, up to the next label."""
+    match = re.search(_local_review_label_pattern(key), block)
+    if not match:
+        return None
+    tail = block[match.end():]
+    starts = []
+    for other in _LOCAL_REVIEW_LABELS:
+        found = re.search(_local_review_label_pattern(other), tail)
+        if found:
+            starts.append(found.start())
+    end = min(starts) if starts else len(tail)
+    value = re.sub(r"\s+", " ", tail[:end]).strip()
+    return value or None
+
+
+def local_evidence_review_issues(output: str,
+                                 need_trufor: bool = False,
+                                 need_both: bool = False) -> List[str]:
+    """Missing parts of the mandatory review after a local expert returns.
+
+    This checks *presence and completeness*, not whether the interpretation is
+    correct.  The label schema is deliberately explicit so a missing
+    explanation can be repaired once without the controller inventing content
+    or choosing an action.  A call must carry the review in <planning>; a
+    verdict must carry it in <reasoning>.
+    """
+    if not output:
+        return ["review_block"]
+    planning = Parser.parse_planning(output)
+    reasoning = Parser.parse_reasoning(output)
+    has_verdict = bool(re.search(r"(?is)<verdict\b", output))
+    has_call = bool(re.search(r"(?is)<call_\w+", output))
+    if has_verdict:
+        block, where = reasoning, "reasoning"
+    elif has_call:
+        block, where = planning, "planning"
+    else:
+        block = planning if planning is not None else reasoning
+        where = "planning" if planning is not None else "reasoning"
+    if not block:
+        return [f"review_block_{where}" if where else "review_block"]
+
+    marker = _LOCAL_REVIEW_MARKER.search(block)
+    if not marker:
+        return ["review_block"]
+    issues: List[str] = []
+    if marker.start() > 240:
+        issues.append("review_first")
+    first_standard = re.search(
+        r"(?im)^\s*(Suspected\s+Region|Visual\s+Observation|Suspected\s+Anomalies|"
+        r"Tool\s+Target\s*&?\s*Hypothesis)\s*:", block)
+    if first_standard and marker.start() > first_standard.start():
+        issues.append("review_first")
+
+    location = _local_review_value(block, "location")
+    if not location or len(location) < 2:
+        issues.append("response_location")
+    elif not (_LOCAL_REVIEW_BBOX.search(location)
+              or _LOCAL_REVIEW_NO_RESPONSE.search(location)):
+        issues.append("response_location_coordinates")
+
+    visible = _local_review_value(block, "visible")
+    if not visible or len(visible) < 4:
+        issues.append("visible_cue_or_natural_explanation")
+
+    effect = _local_review_value(block, "effect")
+    if not effect or len(effect) < 4:
+        issues.append("effect_on_local_judgment")
+
+    if need_trufor:
+        reliability = _local_review_value(block, "reliability")
+        if not reliability or len(reliability) < 2:
+            issues.append("trufor_reliability")
+
+    if need_both:
+        relation = _local_review_value(block, "relation")
+        if not relation or len(relation) < 4:
+            issues.append("local_evidence_relation")
+        elif not (_LOCAL_REVIEW_SUPPORT.search(relation)
+                  or _LOCAL_REVIEW_CONFLICT.search(relation)):
+            issues.append("local_evidence_relation_direction")
+    return issues
+
+
+def local_evidence_review_note(issues: List[str],
+                               need_trufor: bool = False,
+                               need_both: bool = False,
+                               latest_tool: str = "local expert") -> str:
+    """One repair request for a missing local-evidence review."""
+    labels = {
+        "review_block": "`Local Evidence Review:` block",
+        "review_block_reasoning": "`Local Evidence Review:` block in `<reasoning>`",
+        "review_block_planning": "`Local Evidence Review:` block in `<planning>`",
+        "review_first": "the review placed first in the action block",
+        "response_location": "`- Response location:`",
+        "response_location_coordinates": (
+            "`- Response location:` with normalized [ymin,xmin,ymax,xmax] "
+            "or an explicit 'no significant high response'"),
+        "visible_cue_or_natural_explanation": (
+            "`- Visible cue / natural explanation:`"),
+        "effect_on_local_judgment": "`- Effect on local judgment:`",
+        "trufor_reliability": "`- TruFor reliability at this response:`",
+        "local_evidence_relation": "`- Local evidence relation:`",
+        "local_evidence_relation_direction": (
+            "`- Local evidence relation:` saying support or conflict"),
+    }
+    missing = [labels.get(issue, issue) for issue in issues]
+    required = [
+        "- Response location:",
+        "- Visible cue / natural explanation:",
+        "- Effect on local judgment:",
+    ]
+    if need_trufor:
+        required.append("- TruFor reliability at this response:")
+    if need_both:
+        required.append("- Local evidence relation:")
+    return (
+        f"[System: 深判局部证据解释检查：{latest_tool} 已返回，但你的回复缺少"
+        "或未按要求给出以下内容：" + "；".join(missing) + "。\n"
+        "请保留你原本的判断与动作选择（继续调用或结案由你决定），并在同一轮"
+        "动作块的开头补全解释：继续查时放在 `<planning>` 开头，结案时放在 "
+        "`<reasoning>` 开头。格式如下：\n"
+        "Local Evidence Review:\n" + "\n".join(required) + "\n"
+        "定位用原图归一化 [0,1000]；没有显著高响应就明确写 "
+        "'no significant high response'，不要编造 bbox。TruFor 的可靠性要取"
+        "高响应像素处的值，不要用图上的红色背景代替。若两份局部证据都已返回，"
+        "关系行必须说明二者在该处是支持还是分歧；若只有一份返回，"
+        "TruFor 可靠性行（无 TruFor 时）和关系行（非双局部时）整行省略，"
+        "不要写“无 PIM/无 TruFor 返回”之类描述未执行工具结果的句子。"
+        "解释与动作必须在同一轮，不要为了补解释而重复测量。这次只补写一次，"
+        "工具顺序和最终标签仍由你决定。]"
+    )
+
+
 class ForensicStateMachine:
     """
     Central state machine that orchestrates the MLLM-Expert interaction loop.
@@ -639,6 +803,12 @@ class ForensicStateMachine:
         synthesis_original_output: Optional[str] = None
         synthesis_feedback: Optional[str] = None
         synthesis_check: Optional[dict] = None
+        # Deep local-evidence review: after every TruFor/PIM return the next
+        # assistant turn must interpret it before choosing an action.  One
+        # repair per returned local evidence; tool choice and label stay the
+        # model's.  Fast mode and sessions without local tools never use it.
+        pending_local_review: Optional[dict] = None
+        local_explanation_checks: List[dict] = []
 
         # Outer safety net: the halting budget fires first; the +1 allows the
         # forced-conclusion turn that budget halting triggers.
@@ -708,6 +878,52 @@ class ForensicStateMachine:
                 calls, candidate_verdict = [], None
             else:
                 calls = action["calls"]
+
+            # Deep local-evidence review gate.  The previous turn returned a
+            # TruFor/PIM measurement; this turn must first say where the
+            # response falls, what the original content there shows, and how
+            # that affects the local call.  The action is not executed (and a
+            # verdict is not accepted) until the explanation is present.  One
+            # repair per return; the model still chooses the action.
+            if (not action["violation"]
+                    and pending_local_review is not None
+                    and HALTING_POLICY == "v3"
+                    and self._request_mode == "deep"
+                    and os.environ.get("FORENSIC_DEEP_LOCAL_REVIEW", "1") != "0"):
+                pending = pending_local_review
+                issues = local_evidence_review_issues(
+                    raw_output,
+                    need_trufor=bool(pending.get("need_trufor")),
+                    need_both=bool(pending.get("need_both")),
+                )
+                if pending.get("correction_sent"):
+                    pending["remaining_issues"] = issues
+                    pending["corrected_output"] = raw_output[-3000:]
+                    pending["status"] = (
+                        "pass_after_correction" if not issues else "failed")
+                    pending_local_review = None
+                elif issues:
+                    pending["correction_sent"] = True
+                    pending["original_issues"] = issues
+                    pending["original_output"] = raw_output[-3000:]
+                    pending["status"] = "correction_sent"
+                    local_explanation_checks.append(pending)
+                    correction = local_evidence_review_note(
+                        issues,
+                        need_trufor=bool(pending.get("need_trufor")),
+                        need_both=bool(pending.get("need_both")),
+                        latest_tool=str(pending.get("tool") or "local expert"),
+                    )
+                    self._logger.add_system_message(correction)
+                    conversation.append({"from": "user", "value": correction})
+                    previous_action = None
+                    continue
+                else:
+                    pending["status"] = "pass"
+                    pending["corrected_output"] = raw_output[-3000:]
+                    local_explanation_checks.append(pending)
+                    pending_local_review = None
+
             turn_calls_executed = True
             turn_signature_parts: list = []
 
@@ -869,25 +1085,15 @@ class ForensicStateMachine:
                         expert_result.source)
 
                     # For an aligned PIM board, the "requested region" is the
-                    # bbox on the PIM call.  If the model called PIM without a
-                    # bbox, fall back to the region it requested for the prior
-                    # TruFor measurement, so the two maps still share a frame.
+                    # bbox on the PIM call itself.  A bbox supplied to an
+                    # earlier TruFor call is not a request for this PIM
+                    # measurement, so it is not reused as one: with no PIM
+                    # bbox the board focuses on PIM's own high-response region
+                    # and records `requested_region=None`.
                     requested_pixels = abs_bbox if rel_bbox is not None else None
                     requested_norm = (
                         transform.get("region_normalized_1000")
                         if rel_bbox is not None else None)
-                    if (requested_pixels is None
-                            and expert_result.source == "pim_expert"):
-                        prior_trufor = next(
-                            (token for token in reversed(evidence_chain)
-                             if token.get("source") == "trufor_expert"
-                             and token.get("region_normalized_1000")),
-                            None)
-                        if prior_trufor:
-                            requested_norm = list(
-                                prior_trufor["region_normalized_1000"])
-                            requested_pixels = CoordinateTransformer.transform(
-                                requested_norm, w, h)["region_pixels"]
 
                     # G3-b: settle the token's direction before anything reads
                     # it — the calibrated likelihood is the authority, the
@@ -993,10 +1199,20 @@ class ForensicStateMachine:
                                     == "aligned_pim"
                                     and expert_result.source == "pim_expert"):
                                 trufor_expert = self._experts.get("trufor_expert")
+                                # The expert object is reused across images in
+                                # a batch; `_last` belongs to the previous
+                                # image until it analyzes this one.  Never put
+                                # maps from another image on PIM's board: only
+                                # a TruFor token in THIS session is evidence.
+                                trufor_in_session = any(
+                                    token.get("source") == "trufor_expert"
+                                    and token.get("status") != "failed"
+                                    for token in evidence_chain)
                                 trufor_maps = (
                                     trufor_expert.delivered_maps()
-                                    if callable(getattr(trufor_expert,
-                                                        "delivered_maps", None))
+                                    if (trufor_in_session and callable(
+                                        getattr(trufor_expert,
+                                                "delivered_maps", None)))
                                     else {})
                                 render_aligned = getattr(
                                     expert, "render_aligned_evidence", None)
@@ -1062,21 +1278,67 @@ class ForensicStateMachine:
                         presentation == "aligned_pim"
                         or (presentation == "region_summary"
                             and expert_result.source != "pim_expert"))
+                    # aligned_pim also summarises a local expert's own
+                    # high-response crop when the model gave no bbox.  The
+                    # old region_summary mode keeps its old bbox-only contract.
+                    summary_region = requested_pixels
+                    summary_norm = requested_norm
+                    summary_source = (
+                        "model_bbox" if rel_bbox is not None
+                        else "prior_trufor_bbox")
+                    if presentation == "aligned_pim" and summary_region is None:
+                        summary_source = "expert_high_response"
                     if (summary_allowed
-                            and requested_pixels is not None
+                            and (summary_region is not None
+                                 or presentation == "aligned_pim")
                             and hasattr(expert, "region_summary")):
                         try:
                             summary = expert.region_summary(
-                                requested_pixels,
-                                requested_norm,
-                                ("model_bbox" if rel_bbox is not None
-                                 else "prior_trufor_bbox"),
-                                (h, w))
+                                summary_region, summary_norm,
+                                summary_source, (h, w))
                             if summary:
                                 evidence_token["region_summary"] = summary
                         except Exception:  # noqa: BLE001
                             # A summary is an aid, never a reason to fail a
                             # measurement that already succeeded.
+                            pass
+                    # PIM and TruFor are independent local measurements.  When
+                    # both are present, compare TruFor on PIM's actual
+                    # high-response region; this is a view of the same two
+                    # measurements, not a new expert call.
+                    if (presentation == "aligned_pim"
+                            and expert_result.source == "pim_expert"):
+                        try:
+                            trufor_expert = self._experts.get("trufor_expert")
+                            # Same session rule as the aligned board: a
+                            # reused expert's `_last` map may belong to an
+                            # earlier image, so require a TruFor token from
+                            # this session before comparing.
+                            trufor_in_session = any(
+                                token.get("source") == "trufor_expert"
+                                and token.get("status") != "failed"
+                                for token in evidence_chain)
+                            pim_summary = evidence_token.get("region_summary") or {}
+                            # Only compare on an actual PIM response region.
+                            # The peak-context fallback when PIM has no high
+                            # response is not a response location, and the
+                            # cross token must not relabel it as one.
+                            compare_pixels = (
+                                pim_summary.get("pim_high_response_bbox_pixels")
+                                if pim_summary.get("has_significant_high_response")
+                                else None)
+                            if (trufor_in_session
+                                    and compare_pixels is not None
+                                    and callable(getattr(
+                                        trufor_expert, "region_summary", None))):
+                                compare_norm = CoordinateTransformer.absolute_to_relative(
+                                    compare_pixels, w, h)
+                                cross = trufor_expert.region_summary(
+                                    compare_pixels, compare_norm,
+                                    "pim_high_response", (h, w))
+                                if cross:
+                                    evidence_token["cross_expert_trufor"] = cross
+                        except Exception:  # noqa: BLE001
                             pass
 
                     # 这次投递给模型的是什么形状（阶段 4.3）：token 自己记住，
@@ -1146,6 +1408,37 @@ class ForensicStateMachine:
                             registry=self._capabilities)
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
+                    # Arm the review gate only after the local evidence was
+                    # actually delivered to the model.  `need_trufor` and
+                    # `need_both` describe the evidence state the next turn
+                    # must account for; they are computed from the valid
+                    # tokens in the chain, not from the requested action.
+                    if (HALTING_POLICY == "v3"
+                            and self._request_mode == "deep"
+                            and self._evidence_injection != "none"
+                            and os.environ.get(
+                                "FORENSIC_DEEP_LOCAL_REVIEW", "1") != "0"
+                            and self._capability_key(expert_result.source)
+                            == "local_manipulation"):
+                        measured_local = {
+                            token.get("source") for token in evidence_chain
+                            if token.get("status") != "failed"
+                            and self._capability_key(token.get("source"))
+                            == "local_manipulation"}
+                        need_trufor = "trufor_expert" in measured_local
+                        need_both = len(measured_local) >= 2
+                        pending_local_review = {
+                            "evidence_id": evidence_id,
+                            "source": expert_result.source,
+                            "tool": self._tool_id(expert_result.source),
+                            "after_local_turn": model_turn_count,
+                            "need_trufor": need_trufor,
+                            "need_both": need_both,
+                            "correction_sent": False,
+                            "original_issues": [],
+                            "remaining_issues": [],
+                            "status": "pending",
+                        }
                 # Shared second-local-view hint, attached to the evidence
                 # delivery itself: no FIRST LOOK / LAST CHECK condition.  The
                 # model decides whether the named region is worth a second
@@ -1987,6 +2280,7 @@ class ForensicStateMachine:
             last_check_checks=list(last_check_checks),
             closing_consistency_checks=list(closing_consistency_checks),
             local_followup_hints=list(local_followup_hints),
+            local_explanation_checks=list(local_explanation_checks),
             untried_experts=list(untried_experts),
             failed_experts=list(failed_experts),
             untried_tools=[self._tool_id(source) for source in untried_experts],
@@ -2363,6 +2657,7 @@ class ForensicStateMachine:
         last_check_checks: Optional[List[dict]] = None,
         closing_consistency_checks: Optional[List[dict]] = None,
         local_followup_hints: Optional[List[dict]] = None,
+        local_explanation_checks: Optional[List[dict]] = None,
         untried_experts: Optional[List[str]] = None,
         failed_experts: Optional[List[str]] = None,
         untried_tools: Optional[List[str]] = None,
@@ -2422,6 +2717,10 @@ class ForensicStateMachine:
             "closing_consistency_checks": list(
                 closing_consistency_checks or []),
             "local_followup_hints": list(local_followup_hints or []),
+            "local_explanation_checks": list(local_explanation_checks or []),
+            "local_explanation_corrections": sum(
+                1 for check in (local_explanation_checks or [])
+                if check.get("correction_sent")),
             "abstention_cited_untried_expert": sorted(
                 abstention_cited_untried_expert or []),
             "abstention_cited_untried_tool": sorted(

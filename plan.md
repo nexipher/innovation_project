@@ -7172,3 +7172,203 @@ PIM 是诊断手段，不是默认策略；PIM 区域统计与 mask 只在离线
   本批 D/C 标签差，不代表 PIM 单独造成。
 - 未训练、未改规则、未改阈值/专家实现，未转 final_v2，未使用 EditBench
   100 对完整留出集。
+
+### 14.50 2026-12-02 B 组补齐局部证据摘要与深判先解释后动作（24 图复跑）
+
+**目标与配置**
+
+- 基线保留 §14.48–14.49 的 A/B/C/D 与旧 B 全部产物；本节只复跑新版 B，
+  不重跑 A/C/D，不训练/SFT，不改阈值和 fast 路径。
+- 新 B（`B_v2`）：同一 Base Qwen `0c351dd0`、greedy、non-thinking、
+  request_mode=deep、三专家工具池（`probe,trufor,pim`）、FIRST LOOK=false、
+  LAST CHECK=true、`FORENSIC_EVIDENCE_PRESENTATION=aligned_pim`、同一
+  24 图清单和同一 `cache`。
+- 运行：2026-12-02 20:02:32–20:32:29，24/24 完成，0 failures；
+  `B_v2/run_meta.json` 记录 `evidence_presentation=aligned_pim`、
+  `last_check=true`、`deep_pim_guidance=1`。
+
+**实现位置**
+
+| 文件 | 位置 | 变更 |
+|---|---|---|
+| `experts/trufor.py` | `region_summary` (`802`) | 无 bbox 时按 `render_region_artifacts` 同规则从现有 anomaly map 选高响应区/峰值上下文；新增 region/high-response 原图坐标、`anomaly_high_fraction`、`high_response_pixels`、高响应像素可靠性等摘要；`has_significant_high_response=false` 如实标记无显著热区 |
+| `experts/pim.py` | `region_summary` (`231`) | 区分模型请求区与 PIM 实际响应区；无 bbox 时选 PIM 自身高响应/峰值回退，`requested_region_normalized_1000=None`；新增 `selection_source`、全局高响应、overlap/inside 等字段 |
+| `experts/pim.py` | `render_aligned_evidence` (`427`) | 无模型 bbox 时不把 prior TruFor bbox 当请求区，不画绿框；裁切聚焦 PIM 自身响应，白框仍是实际响应；布局记录 `model_requested_region`、`requested_region=None`；PIM 首调仍输出原图+热图 |
+| `state_machine/controller.py` | `local_evidence_review_issues` (`360`) | 深判局部证据解释完整性检查：location、可见线索/自然解释、TruFor 可靠性、局部影响、双局部关系；只校验齐全，不选标签；未返回工具的行应省略 |
+| `state_machine/controller.py` | 本地证据返回后 gate (`885`, `1407`) | TruFor/PIM 返回后下一条回复必须在 `<planning>`/`<reasoning>` 先给 `Local Evidence Review`；缺失时注入一次格式纠错并拒绝该动作；记录 `local_explanation_checks`。v3/deep 才启用 |
+| `state_machine/controller.py` | 摘要与跨专家 (`1271`, `1305`) | aligned_pim 下无 bbox 也生成区域摘要；PIM 实际高响应区上读取同会话 TruFor 摘要（`cross_expert_trufor`）；无 PIM 高响应时不伪造对照 |
+| `state_machine/controller.py` | stale-map guard (`1203`, `1313`) | 专家对象跨图复用；只有本会话已有有效 TruFor token 才把 TruFor maps/region summary 放到 PIM 证据上，避免上一张图的 `_last` 混入 |
+| `state_machine/evidence_tokenizer.py` | local visible pack (`428`, `568`, `623`) | 模型可见的 TruFor/PIM 摘要素表；PIM requested/response 区分；`cross_expert_trufor` 可见字段与说明；无 bbox 对齐图说明 |
+| `utils/evidence_ledger.py` | 交付登记 (`411`) | 登记 `high_response_pixels`、高响应可靠性、PIM 高响应与 `cross_expert_trufor.*` 数值，模型引用可核验；修正 `无 PIM 返回` 被误判为 fabricated result 的负向句式（`NON_EXECUTION_PATTERN`） |
+| `mllm/message_builder.py` | `DEEP_LOCAL_REVIEW_GUIDANCE` (`411`), deep 拼装 (`639`) | 深判每次局部返回后先解释的格式/内容要求（rule 13）：位置、可见线索/自然解释、TruFor 同位置可靠性、局部影响、双局部 support/conflict；未返回工具整行省略；`FORENSIC_DEEP_LOCAL_REVIEW=0` 可关闭；fast 不加 |
+| `scripts/analyze_b_v2_vs_b.py` | 新增 | 旧 B/new B 逐图、汇总、漏检挽回、正确性翻转、无框摘要、补写次数对照 |
+| `tests/test_local_evidence_review.py` 等 | 新增/更新 | review 完整性、一次补写与动作拒绝、无框摘要、PIM 无 bbox/陈旧 map、ledger 登记与 `无 PIM 返回` 负向句式 |
+
+- 坐标一律原图归一化 [0,1000]；摘要全部来自已执行的专家测量，不额外调用专家，
+  不读取 mask/ground truth。PIM 首调仍提供原图+热图；有 TruFor 时在 PIM 实际
+  响应区读取同一位置的 TruFor anomaly/confidence 摘要。
+- 工具顺序、是否复核、最终标签仍由模型决定；控制器只在解释缺失时补写一次。
+- fast 路径、阈值、默认工具池和 B 组开关不变。
+
+**汇总（A/B/C/D 沿用基线，B_v2 为本轮）**
+
+| 组 | 整图 | 局部 | 总体 | 局部弃权 | 编辑局部 | 未编辑误报 | 未定位 | IoU 全部/已定位 | 平均调用 | 平均耗时(s) | PIM | 结案一致性 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| A（基线） | 16/24 | 3/24 | 15/24 | 18 | 1/12 | 0/12 | 11/12 | 0.077/0.928 | 1.0 | 31.9 | 0 | 0 |
+| B（旧） | 16/24 | 14/24 | 18/24 | 6 | 6/12 | 1/12 | 6/12 | 0.383/0.766 | 2.0 | 70.6 | 2 | 8 |
+| C（基线） | 14/24 | 20/24 | 21/24 | 4 | 8/12 | 0/12 | 4/12 | 0.432/0.648 | 3.0 | 27.0 | 24 | 0 |
+| D（基线） | 14/24 | 20/24 | 22/24 | 4 | 9/12 | 0/12 | 5/12 | 0.369/0.633 | 2.0 | 22.3 | 0 | 0 |
+| B_v2（新） | 15/24 | 14/24 | 17/24 | 7 | 3/12 | 0/12 | 9/12 | 0.188/0.754 | 2.0 | 74.9 | 2 | 3 |
+
+- 旧 B/new B 的局部总数相同（14），但不是同一批 14 张：编辑图局部正确
+  6/12→3/12，未编辑图局部正确 8/12→11/12；未编辑误报 1/12→0/12。
+- 逐图正确性翻转：
+  - 整图：错→对 1 张（EB 003 orig）；对→错 2 张（COL sub04、EB 003 edit）。
+  - 局部：错→对 4 张（AS 39406_0、COL kodakdcs-02auth、EB000 orig、
+    EB001 orig）；对→错 4 张（AS 39457_0、AS 39549_0、EB002 edit、
+    EB003 edit）。
+  - 总体：错→对 1 张（AS 39406_0）；对→错 2 张（AS 39549_0、EB003 edit）。
+- 数据集（局部/总体/整图正确）：AutoSplice 旧 6/6/4 → 新 5/6/4；
+  Columbia 5/6/7 → 6/6/6；EditBench 3/6/5 → 3/5/5。
+- 定位：编辑图未定位 6/12→9/12；全部编辑图 IoU 0.383→0.188；
+  有框编辑图 IoU 0.766→0.754（单框精度接近，覆盖明显变差）。
+- 调用/耗时：平均调用仍 2.0；PIM 仍 2/24，但调用位置改变：
+  旧 `probe→pim` 1 次、`probe→trufor→pim` 1 次；新 `pim→trufor` 1 次、
+  `probe→trufor→pim` 1 次。平均耗时 70.6→74.9 s（+4.3 s，约 +6%）；
+  新 B 的 cache 全热，旧 B 含部分 cold/warm，不能把全部差异归给提示词，
+  但解释/审查 token 与 4 次补写均在耗时内。结案一致性检查 8→3。
+- 无框摘要：旧 B 25 次局部调用均为无框、0 次有摘要；新 B 25 次无框局部
+  调用 25 次都有摘要（TruFor/PIM 均覆盖）。PIM 无框 2 次，其中 1 次在
+  TruFor 同会话后生成 `cross_expert_trufor`（COL nikon-xt04）。
+- 解释补写：25 个局部返回全部有 `local_explanation_checks`；21 次首轮通过，
+  4 次补写后通过，0 次补写后仍不齐。4 次补写（AS39457_auth、COL nikon-xt04、
+  COL nikon-05auth、EB003 orig）原因全部是 `review_block`，即缺少约定的
+  `Local Evidence Review` 结构；原文 reasoning 已包含位置/可靠性/影响，
+  因此这是结构补写，不是语义缺失。补写均未改变局部标签。
+- 账本：22 个 `pass`、1 个 `pass_after_correction`、1 个 stored `failed`
+  （AS39457_auth：模型在只有 TruFor 时写 `无 PIM 返回`，旧账本把它当成
+  PIM fabricated result）。该句不是伪造结果；已修正 `无 PIM 返回` 负向句式，
+  对同一最终输出用现行 ledger 复算无 fabricated finding。B_v2 的 stored
+  metadata 仍是旧结果，未回写，保持本轮原始产物。
+
+**原 6 张漏检编辑图**
+
+| 样本 | 真值 | 旧 B 局部 | 新 B 局部 | 挽回 | 说明 |
+|---|---|---|---|---|---|
+| AS 39406_0 | Tampered | Not tampered | Tampered | 是 | TruFor 摘要高响应 bbox `[422,334,922,1000]`、高响应可靠性 0.9148 被引用；旧→新总体也改对 |
+| AS 39446_0 | Tampered | Uncertain | Uncertain | 否 | 新未调 PIM（旧调过），局部仍无内容证据 |
+| COL canon-g3-kodak01 | Tampered | Not tampered | Not tampered | 否 | 高响应/可靠性摘要未改变局部否定 |
+| COL nikon-canonxt04 | Tampered | Not tampered | Uncertain | 否 | 新补 PIM；局部从否定变弃权，仍未对 |
+| EB 000 cat edit | Tampered | Uncertain | Uncertain | 否 | 摘要/审查仍不足以确认编辑 |
+| EB 001 dog edit | Tampered | Uncertain | Not tampered | 否 | 高响应被解释为狗的风格化/AI 特征，局部变否定，整体也变 Real（更差） |
+
+- 只挽回 1/6；原漏检中 1 张改对，2 张局部仍错（COL kodak01、EB001 edit），
+  3 张仍弃权（AS39446、COL nikon-xt04、EB000）；其中 EB001 edit 从
+  Uncertain 变 Not tampered，属于变差。
+- 旧 B 已对的编辑图有 4 张被新 B 改错：AS 39457_0、AS 39549_0、
+  EB 002 bird edit、EB 003 monkey edit；另有 COL sub04/EB003 edit 整图改错。
+  新 B 未编辑图则明显改善（局部 8/12→11/12，误报 1→0）。
+
+**逐图对照**
+
+短名说明：AS=`autosplice`，COL 的 `cg3-xt02`=`canong3_canonxt_sub_02`、
+`cg3-kodak01`=`canong3_kodakdcs330_sub_01`、
+`xt-kodak04`=`canonxt_kodakdcs330_sub_04`、
+`nikon-xt04`=`nikond70_canonxt_sub_04`；auth 为 authentic。
+E=`editbench`，orig/edit 为 original/edited。
+
+| 样本 | 真值（整/局） | 旧 B（总/整/局） | 新 B（总/整/局） | 旧调用 | 新调用 | 补写 | 无框摘要 |
+|---|---|---|---|---:|---|---:|---:|
+| AS 39406_0 | Real/Tampered | Real/Real/Not | Fake/Real/Tampered | p→t | p→t | 0 | 1/1 |
+| AS 39406 auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t | p→t | 0 | 1/1 |
+| AS 39446_0 | Real/Tampered | Fake/AI/Unc | Fake/AI/Unc | p→t→pim | p→t | 0 | 1/1 |
+| AS 39446 auth | Real/Not | Fake/AI/Not | Fake/AI/Not | p→t | p→t | 0 | 1/1 |
+| AS 39457_0 | Real/Tampered | Fake/AI/Tam | Fake/AI/Unc | p→t | p→t | 0 | 1/1 |
+| AS 39457 auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t | p→t | 1 | 1/1 |
+| AS 39549_0 | Real/Tampered | Fake/AI/Tam | Unc/Unc/Unc | p→t | p→t | 0 | 1/1 |
+| AS 39549 auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t | p→t | 0 | 1/1 |
+| COL cg3-xt02 | Real/Tampered | Fake/Unc/Tam | Fake/Unc/Tam | t | pim→t | 0 | 1/1 |
+| COL cg3-kodak01 | Real/Tampered | Real/Real/Not | Real/Real/Not | p→t | p→t | 0 | 1/1 |
+| COL xt-kodak04 | Real/Tampered | Fake/Real/Tam | Fake/Unc/Tam | p→pim | t | 0 | 1/1 |
+| COL nikon-xt04 | Real/Tampered | Real/Real/Not | Real/Real/Unc | p→t | p→t→pim | 1 | 2/2 |
+| COL cg3-02auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t | p→t | 0 | 1/1 |
+| COL xt-02auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t | p→t | 0 | 1/1 |
+| COL nikon-05auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t | p→t | 1 | 1/1 |
+| COL kodak-02auth | Real/Not | Real/Real/Unc | Real/Real/Not | p→t | p→t | 0 | 1/1 |
+| EB 000 orig | AI/Not | Fake/AI/Unc | Fake/AI/Not | p→t | p→t | 0 | 1/1 |
+| EB 000 edit | AI/Tampered | Fake/AI/Unc | Fake/AI/Unc | p→t | p→t | 0 | 1/1 |
+| EB 001 orig | AI/Not | Unc/Unc/Unc | Real/Real/Not | p→t | p→t | 0 | 1/1 |
+| EB 001 edit | AI/Tampered | Unc/Unc/Unc | Real/Real/Not | p→t | p→t | 0 | 1/1 |
+| EB 002 orig | AI/Not | Fake/AI/Not | Fake/AI/Not | p→t | p→t | 0 | 1/1 |
+| EB 002 edit | AI/Tampered | Fake/AI/Tam | Fake/AI/Unc | p→t | p→t | 0 | 1/1 |
+| EB 003 orig | AI/Not | Fake/Real/Tam | Fake/AI/Unc | p→t | p→t | 1 | 1/1 |
+| EB 003 edit | AI/Tampered | Fake/AI/Tam | Real/Real/Not | p→t | p→t | 0 | 1/1 |
+
+**关键案例**
+
+- 摘要被实际引用：AS 39406_0 的 TruFor 无框摘要给出高响应 bbox
+  `[422,334,922,1000]` 和高响应可靠性 0.9148，模型在 review 中直接引用，
+  输出 `suspicious_regions`，旧 Not tampered→新 Tampered；这是本轮唯一
+  挽回的原漏检编辑图。COL kodak-02auth 的摘要给出自然边缘高响应和
+  `high_response_confidence_mean=0.6649`，旧 Uncertain→新 Not tampered，
+  是未编辑改善的例子。
+- 同分数、不同解释的负例：AS 39457_0（probe 0.904/ TruFor 0.775）、
+  AS 39549_0（0.961/0.997）、EB002 edit（0.752/0.564）、
+  EB003 edit（0.087/0.769）在旧 B 都是局部 Tampered；新 B 分别变成
+  Uncertain/Uncertain/Uncertain/Not tampered。EB003 edit 的 review 明确
+  把高响应解释为右下角 “Imagen” 水印，整图也因 probe 低分变成 Real；
+  同一测量下旧 B 是三分类全对。EB001 edit（0.296/0.900）旧全 Uncertain，
+  新变成 Real/Real/Not，也变差。
+- PIM：新 B 的 PIM 调用位置从旧 B 的 `probe→pim`/`probe→trufor→pim`
+  变为 `pim→trufor`/`probe→trufor→pim`。COL cg3-xt02 的 PIM 首调
+  给出实际响应 bbox 和 TruFor 后对照，局部 Tampered 保持（旧 B 也正确）；
+  COL nikon-xt04 的 PIM 在 TruFor 后带 `cross_expert_trufor`，局部仍
+  Uncertain（旧 B 错误否定），PIM 没有把编辑图改对。PIM 调用数仍 2/24，
+  未带来净收益；但 PIM 首调原图+热图、无框摘要和同区域 cross 链路均实际触发。
+
+**结论**
+
+- 技术链路成立：无框 TruFor/PIM 摘要 25/25 送达，模型确实引用了高响应
+  bbox 和高响应可靠性；PIM 首调/同区域 TruFor cross 均在实际会话中触发；
+  账本登记了新数值。控制器解释 gate 也在实际会话中触发 4 次补写且全部纠正。
+- 但目标收益不成立：局部总数 14=14；编辑图局部 6/12→3/12，原 6 张漏检
+  只挽回 1/6；总体 18→17、整图 16→15；编辑图未定位 6→9，IoU 全部
+  0.383→0.188。未编辑图改善（局部 8→11、误报 1→0）是真实的，但它是
+  “把高响应解释成自然边缘/水印/风格”的副作用，恰好把 AS39457、AS39549、
+  EB002 edit、EB003 edit 等真编辑改得更保守；在 EB001 edit 甚至把高响应
+  狗主体解释成 AI 风格而判 Real/Not。这不是本批目标（提高编辑召回/定位）
+  的净收益。
+- 解释要求的效果主要是“更谨慎、更会写位置与可靠性”，不是“更准确”：
+  4 次补写均为结构补写，语义原本已有；4 次补写没有改变局部标签；同分数
+  样本的标签变化来自新摘要/解释提示，而不是测量变化。不得把本批当作
+  “解释 gate 提高准确性”的证据，也不得归因于单一改动（摘要、PIM 无框
+  呈现、解释提示同时改了，没有消融）。
+- 建议：本轮不作为 SFT 采纳依据；若继续，应把“证据摘要”和“强制解释”
+  分开做消融，并收紧“水印/自然边缘可以解释高响应”的判据（水印本身可能
+  是生成内容，不等于非编辑），再决定是否保留 gate。本轮暂停 SFT。
+
+**产物**
+
+- 运行：`sft_data/deep_eval24_20261202/B_v2/{records.json,run_meta.json,
+  traces/,failures.json}`（24 条，0 failures）；旧 `B/` 未改。
+- 对照：`sft_data/deep_eval24_20261202/comparison_B_v2_vs_B/
+  {per_image.csv,summary.json,report.md}`。
+- 脚本：`scripts/analyze_b_v2_vs_b.py`。
+- 测试：`tests/test_local_evidence_review.py`、`tests/test_pim_aligned_evidence.py`、
+  `tests/test_evidence_ledger.py` 等；全量 `pytest -q` **1746 passed,
+  4 skipped**。
+- 说明：B_v2 运行后我又修正了两处非标签问题——提示词要求未返回工具
+  整行省略；ledger 不再把“无 PIM 返回”当 fabricated result。B_v2 的
+  stored trace 保持运行时代码的原始 metadata，未回写；按现行 ledger 对
+  该样本最终输出复算已无该 finding。
+
+**边界**
+
+- 24 图小批；AutoSplice/Columbia/EditBench 的样本选择会影响绝对值，不能外推。
+- 同一 cache、同一 Base、单次 greedy；新 B cache 全热，旧 B 含部分 cold/warm，
+  耗时差异不是纯提示词成本。平均调用相同，不能用调用数解释差异。
+- 摘要/解释/PIM 无框呈现同时改动，没有消融；不能把局部变化归因于单一因素。
+- 未编辑图 11/12 的正确是“更保守”的收益，但编辑图 3/12 是直接代价；
+  本批目标为编辑图局部召回/定位，因此不能把总数持平视为成功。
+- 未训练、未转 final_v2、未使用 EditBench 100 对完整留出集；mask 只在
+  离线 IoU 使用，未进入对话/训练文本。
