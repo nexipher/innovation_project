@@ -84,7 +84,8 @@ def main() -> int:
         record = records.get(sample_id)
         if not record:
             raise SystemExit(f"missing candidate record: {sample_id}")
-        trace_path = ROOT / record["trajectory_path"]
+        trace_path = ROOT / (record.get("trajectory_path")
+                             or record["trace_path"])
         trace = _load(trace_path)
         expected = list(record["call_order"])
         assistant_turns = [i for i, turn in enumerate(trace["conversations"])
@@ -121,13 +122,14 @@ def main() -> int:
             "short_id": record.get("short_id"),
             "category": record.get("category"),
             "review_status": record.get("review_status"),
-            "image_path": record["path"],
-            "source_image": record.get("source_path"),
+            "image_path": record.get("path") or record["image_path"],
+            "source_image": record.get("source_path") or record.get("source_image"),
             "ground_truth": record["ground_truth"],
             "task_truth": record.get("task_truth"),
             "call_order": expected,
             "trace_path": str(normalized_path.relative_to(ROOT)),
-            "original_trace_path": record["trajectory_path"],
+            "original_trace_path": (record.get("trajectory_path")
+                                    or record["trace_path"]),
         })
         audit.append({
             "sample_id": sample_id,

@@ -6163,6 +6163,10 @@ TruFor 返回后的完整助手轮，包含同区域证据判读、为什么需�
 - 但第二个门槛未通过：生成的补测理由不符合图像证据，仍声称 TruFor 覆盖
   整个牌组、可靠性低，没有复现“主要覆盖圆形箭头牌、空白横牌/菱形牌未覆盖”。
   动作和理由被解耦：模型学会了调用，但没有学会用正确的覆盖范围解释调用。
+- **记录口径更正**：B2 在 160 步通过的是第①项“实际输出 `<call_pim>`”的
+  调用动作验收；第②项“覆盖理由”未通过。不要把本轮写成“两项都未通过”或
+  “B2 未通过调用动作验收”。B2 保留为已训练的单样本诊断样例，不进入后续
+  覆盖对照训练清单。
 - 两项验收要求同时满足，因此本轮在 160 步上限处停止，不继续加步数、不扩
   训练集。160 步 adapter 只在 B2 单样本上验证，不能据此认为泛化。
 - 下一步若继续，应针对理由内容做监督（例如 planning 的覆盖判断/理由段，
@@ -6178,3 +6182,114 @@ TruFor 返回后的完整助手轮，包含同区域证据判读、为什么需�
   `*.log`）。
 - Base/40 步结果：`single_b2_actionturn_40step/{base_eval,adapter_eval}/`。
 - 全量 `pytest -q`：**1722 passed, 4 skipped**。
+
+### 14.42 2026-12-02 深判覆盖对照候选轨迹（审核与 dry-run）
+
+**目标**
+
+§14.41 只证明 B2 在 160 步能输出 `<call_pim>`，但不能说清覆盖理由。本轮
+准备一批新的深判 SFT 对照轨迹，训练目标是让模型根据 TruFor 对**同一可疑
+区域**的实际覆盖情况，决定调用 PIM 还是结案：
+
+- 覆盖不足类：原图有具体疑点，TruFor 只覆盖其中一部分；未覆盖部分会影响
+  局部判断，因此调用 PIM 复查。
+- 覆盖充分类：TruFor 已覆盖关键疑点，异常图、可靠性图和原图内容足以支持
+  当前结论；PIM 仍可用但不调用。
+
+本轮只做候选、审核页和 dry-run，**尚未开训**。
+
+**候选选择与隔离**
+
+- 来源：`sft_candidates_20261127` screening 的 `split=train` AutoSplice forged
+  样本；均为真实 q95 图像、真实 TruFor 结果和 mask。
+- 选 5 条、3+2 两类；所有 AutoSplice base 均不在 prior 24/9 SFT 清单、
+  §14.37/§14.38 的 7 条 deep-local 训练清单、eval7 留出图，也不含 B2
+  `40745_1`。B2 继续保留为已训练的单样本诊断样例，不进入本批。
+- 覆盖不足类（调用 PIM）：
+  - P1 `autosplice__60430__1__q95`：TruFor 高响应 3.7%，可靠性均值 0.911、
+    低可靠 1.8%；mask recall 7.3%。高响应只落在右手/手腕，人物头部/面部/
+    肩部未覆盖；PIM 高响应 13.5%、mask recall 27.9%。
+  - P2 `autosplice__68120__2__q95`：TruFor 8.0%、0.773、低可靠 4.0%；
+    mask recall 12.0%。高响应集中在面部/头部，肩部/躯干/手臂未覆盖；
+    PIM 25.0%、mask recall 37.5%。
+  - P3 `autosplice__62150__1__q95`：TruFor 8.6%、0.856、低可靠 0.5%；
+    mask recall 17.9%。高响应集中在头部/面部，肩臂/躯干边缘未覆盖；
+    PIM 28.1%、mask recall 58.2%。
+- 覆盖充分类（结案，不调 PIM）：
+  - N1 `autosplice__71090__1__q95`：TruFor 0.9804，高响应 59.9%，可靠性
+    0.936、低可靠 0.0%，mask recall 92.0%；高响应覆盖篷布主体，原图篷布
+    边缘/褶皱与热图对齐。
+  - N2 `autosplice__55749__0__q95`：TruFor 0.9713，高响应 24.8%，可靠性
+    0.911、低可靠 0.1%，mask recall 76.7%；高响应覆盖黄色物体主体，原图
+    物体轮廓/蛇身接触位置对齐。
+- mask 只用于离线核对位置和 IoU；对话和训练理由不引用 mask/IoU。
+
+**轨迹写法**
+
+- 每条轨迹先由脚本发出真实 TruFor 调用；**监督从 TruFor 证据后的助手轮
+  开始**。首调 TruFor 轮只作上下文，不对其计 loss。
+- 覆盖不足类：TruFor 后的 planning 写清可疑区域、实际高响应范围、可靠性、
+  未覆盖疑点和 `Tool Target & Hypothesis: PIM`，随后 `<call_pim>`；PIM 真实
+  结果以 user evidence turn 返回，再写最终 reasoning/verdict。
+- 覆盖充分类：TruFor 后直接写最终 reasoning/verdict，明确说明高响应覆盖
+  关键疑点、可靠性充分、PIM 不会补出更强判据，故不调用；PIM 在会话状态
+  中仍保持可用。
+- 最终 verdict 统一 `Fake/Uncertain/Tampered`（整图未测，保持 Uncertain；
+  局部 Tampered）；理由只引用本轮已返回的 TruFor/PIM 证据 ID、分数、map
+  统计和原图可见内容，不引用 PIM 调用前尚未返回的结果。
+- 真实运行：`scripts/run_deep_local_candidates.py`；5/5
+  `model_concluded`，无 expert failure。证据 ID/分数/map 统计见
+  `coverage_contrast/records.json`，轨迹见 `coverage_contrast/traces/`。
+
+**审核页**
+
+- 入口：`sft_data/sft_deep_local_20261202/coverage_contrast/review/index.html`。
+- 同一页展示 5 条：原图、TruFor 原图裁剪/异常图/可靠性图、PIM 异常图
+  （仅 PIM 类）、掩码叠加（仅审核）、候选理由/动作、最终分项和 trace 链接。
+- 28 个图片引用全部为相对路径且存在；页面标注“待审核、尚未开训”。
+
+**训练批次 dry-run**
+
+- 规范化：5/5 轨迹的每个 call turn 从 2 个 call tag 规范为 1 个，首调理由
+  写工具名；用户证据轮和图像上下文不变。
+- 批次：`coverage_contrast/train_batch/`；5 条，P1/P2/P3 监督
+  assistant turns `[1,2]`（PIM call + final），N1/N2 监督 `[1]`（final）。
+- 输入 tokens：P1 11,235、P2 11,553、P3 11,299、N1 9,397、N2 9,287；
+  最长 11,553，未截断（max_length 14,000）。
+- supervised tokens：587 / 612 / 594 / 395 / 404；masked 其余上下文。
+- `loss_coverage_audit.json` 逐条通过：
+  - `coverage_reason=True`（覆盖 + 可靠性文本在 loss span 内）；
+  - PIM 类 `has_call_pim=True`；
+  - 所有 `has_local_tampered=True`（`"local_manipulation": "Tampered"`）；
+  - 结案类 `closure_mentions_no_pim=True`。
+- 因此覆盖理由、PIM 调用动作或结案理由、最终局部分项标签都进入 loss。
+- 相关文件：`train_batch/{records.json,selection.json,loss_turns.json,
+  dry_run.json,normalization_audit.json,loss_coverage_audit.json}`。
+
+**留出样本**
+
+- `coverage_contrast/holdout.json`：5 张 eval7 图，AutoSplice base 与上述
+  5 条训练 base 全部不同（`base_overlap=[]`）；后续训练后逐图检查两项：
+  动作是否选对、覆盖理由是否说对。
+- 期望动作：`42958` 结案（强编辑、覆盖充分）；`40489`、`43686`、`57276`
+  调用 PIM（低可靠/覆盖不足/难例）；`65749` 结案（真图边缘，高响应有自然
+  解释）。本轮只列清单，未跑评测。
+
+**产物**
+
+- 候选/轨迹：`coverage_contrast/{manifest.json,candidate_scripts.json,
+  samples.csv,records.json,mask_audit.json,traces/,trufor_raw/,pim_raw/}`。
+- PIM 实测：`pim_coverage_contrast/{pim_measurements.json,maps/}`。
+- 训练批次：`coverage_contrast/train_batch/`。
+- 审核页：`coverage_contrast/review/index.html` 与 `review/assets/`。
+- 脚本：`scripts/{build_coverage_contrast_candidates,
+  audit_coverage_contrast_loss,build_coverage_contrast_review}.py`；复用
+  `scripts/run_deep_local_candidates.py`、`scripts/build_deep_local_training_batch.py`、
+  `scripts/build_deep_local_loss_training_batch.py`。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
+
+**边界**
+
+候选文本为脚本拟写，PROBE/TruFor/PIM 和证据 token 是真实运行结果；
+5 条单批、未训练、未转 final_v2、未使用 EditBench 100 对留出集；mask/IoU
+只在审核侧。等用户确认候选和 dry-run 后再决定是否开训。

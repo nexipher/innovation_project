@@ -1,0 +1,87 @@
+{
+  "schema": "coverage_contrast_scripts/1",
+  "assistant_source": "scripted candidate; real experts at runtime",
+  "samples": [
+    {
+      "sample_id": "autosplice__60430__1__q95",
+      "call_order": [
+        "trufor",
+        "pim"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [466, 0, 997, 984]\nVisual Observation: 男子举着报纸，画面右侧是人物头部/肩部，下方右手捏住报纸边缘；人物轮廓和报纸/背景过渡偏硬。\nSuspected Anomalies: 人物整块可能是后贴内容；右手和人物头部/肩部都需要局部异常与可靠性核对。\nTool Target & Hypothesis: <call_trufor>[466, 0, 997, 984]</call_trufor> —— 先测人物区域的异常响应和可靠性，重点看高响应是否覆盖整个疑点。\n</planning>\n<call_trufor>[466, 0, 997, 984]</call_trufor>",
+        "<planning>\nSuspected Region: [466, 0, 997, 984]\nVisual Observation: TruFor 高响应集中在右手/手腕一带（高响应面积约 3.7%），可靠性图在手腕处偏蓝、低可靠；人物头部、面部和肩部没有高响应。\nSuspected Anomalies: TruFor 只测到手腕，未覆盖人物头部/面部/肩部；未覆盖区域正好是人物剪贴边界，会影响局部判断，需要 PIM 同区域复核。\nTool Target & Hypothesis: <call_pim></call_pim> —— 同一区域覆盖不足，调用 PIM 补一张热图复核未覆盖的疑点。\n</planning>\n<call_pim></call_pim>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，异常图高响应面积约 3.7%，只落在右手/手腕，可靠性图在手腕处偏蓝、低可靠；人物头部/面部/肩部没有被 TruFor 覆盖。PIM 同区域复核的高响应面积约 13.5%，补出头部/面部和手臂区域，与 TruFor 的手腕响应、原图人物剪贴边界对齐。TruFor 只覆盖手腕，PIM 补出了未覆盖的头部/面部和手臂，局部按 Tampered；整图来源未测，保持 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [466, 0, 997, 984], \"reason\": \"TruFor 手腕高响应覆盖不足，PIM 补出头部/面部和手臂高响应；人物边界与背景不连续。\", \"evidence\": [\"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor\", \"pim\"], \"synthesis\": \"TruFor 只覆盖右手/手腕且该处可靠性低，不能确认头部/面部；PIM 补出头部/面部和手臂高响应，并与原图人物边界对齐，局部按 Tampered。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。\", \"report\": \"人物手腕有 TruFor 高响应但覆盖不足；PIM 补出头部/面部和手臂高响应，局部按篡改；整图来源未测，保持不确定。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "whole_image_generation": "Uncertain",
+        "local_manipulation": "Tampered"
+      }
+    },
+    {
+      "sample_id": "autosplice__68120__2__q95",
+      "call_order": [
+        "trufor",
+        "pim"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [0, 48, 988, 989]\nVisual Observation: 男子穿深色西装站在浅色背景前；人物头部、肩部和躯干轮廓与背景分离，西装边缘偏硬。\nSuspected Anomalies: 人物整体可能是后贴内容；面部、肩部和躯干都需要局部异常与可靠性核对。\nTool Target & Hypothesis: <call_trufor>[0, 48, 988, 989]</call_trufor> —— 先测人物区域的异常响应和可靠性，确认高响应是否覆盖面部之外的身体。\n</planning>\n<call_trufor>[0, 48, 988, 989]</call_trufor>",
+        "<planning>\nSuspected Region: [0, 48, 988, 989]\nVisual Observation: TruFor 高响应集中在面部/头部（高响应面积约 8.0%），可靠性图在面部偏青/黄；躯干和手臂只有弱响应，整图可靠性均值约 0.773、低可靠比例约 4.0%。\nSuspected Anomalies: TruFor 只把面部/头部测成高响应，肩部、躯干和手臂没有被同等级覆盖；这些未覆盖区域是人物剪贴轮廓的一部分，会影响局部判断，需要 PIM 复核。\nTool Target & Hypothesis: <call_pim></call_pim> —— 同一区域覆盖不足，调用 PIM 补一张热图复核未覆盖的疑点。\n</planning>\n<call_pim></call_pim>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，异常图高响应面积约 8.0%，集中在面部/头部，可靠性均值约 0.773、低可靠比例约 4.0%；肩部、躯干和手臂没有同等级高响应。PIM 同区域复核的高响应面积约 25.0%，覆盖头部、躯干和手臂，补出了 TruFor 未覆盖的肩部/躯干。TruFor 面部响应与 PIM 全身响应、原图人物轮廓相互补充，局部按 Tampered；整图来源未测，保持 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 48, 988, 989], \"reason\": \"TruFor 面部高响应覆盖不足，PIM 补出头部、躯干和手臂高响应；人物轮廓与背景不连续。\", \"evidence\": [\"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor\", \"pim\"], \"synthesis\": \"TruFor 只覆盖面部/头部且可靠性中等偏低，肩部/躯干仍是疑点；PIM 补出头部、躯干和手臂高响应，局部按 Tampered。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。\", \"report\": \"人物面部有 TruFor 高响应但覆盖不足；PIM 补出头部、躯干和手臂高响应，局部按篡改；整图来源未测，保持不确定。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "whole_image_generation": "Uncertain",
+        "local_manipulation": "Tampered"
+      }
+    },
+    {
+      "sample_id": "autosplice__62150__1__q95",
+      "call_order": [
+        "trufor",
+        "pim"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [3, 39, 752, 992]\nVisual Observation: 男子穿白色背心站在红色背景和 Capitals 标志前；人物头部、肩臂和躯干边缘与背景过渡偏硬。\nSuspected Anomalies: 人物整体可能是后贴内容；头部、肩臂和躯干都需要局部异常与可靠性核对。\nTool Target & Hypothesis: <call_trufor>[3, 39, 752, 992]</call_trufor> —— 先测人物区域的异常响应和可靠性，确认高响应是否覆盖头部之外的身体。\n</planning>\n<call_trufor>[3, 39, 752, 992]</call_trufor>",
+        "<planning>\nSuspected Region: [3, 39, 752, 992]\nVisual Observation: TruFor 高响应集中在头部/面部（高响应面积约 8.6%），可靠性在头部中等；手臂和躯干边缘没有同等级高响应，整图可靠性均值约 0.856、低可靠比例约 0.5%。\nSuspected Anomalies: TruFor 只把头部/面部测成高响应，肩臂和躯干边缘没有被覆盖；这些区域与背景的边界同样生硬，未覆盖部分会影响局部判断，需要 PIM 复核。\nTool Target & Hypothesis: <call_pim></call_pim> —— 同一区域覆盖不足，调用 PIM 补一张热图复核未覆盖的疑点。\n</planning>\n<call_pim></call_pim>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，异常图高响应面积约 8.6%，集中在头部/面部，可靠性均值约 0.856、低可靠比例约 0.5%；肩臂和躯干边缘没有同等级高响应。PIM 同区域复核的高响应面积约 28.1%，覆盖头部、肩臂和躯干。TruFor 头部响应与 PIM 的肩臂/躯干响应、原图人物边界互相对上，局部按 Tampered；整图来源未测，保持 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [3, 39, 752, 992], \"reason\": \"TruFor 头部高响应覆盖不足，PIM 补出头部、肩臂和躯干高响应；人物轮廓与背景不连续。\", \"evidence\": [\"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor\", \"pim\"], \"synthesis\": \"TruFor 只覆盖头部/面部，肩臂/躯干边缘仍是疑点；PIM 补出头部、肩臂和躯干高响应，局部按 Tampered。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。\", \"report\": \"人物头部有 TruFor 高响应但覆盖不足；PIM 补出头部、肩臂和躯干高响应，局部按篡改；整图来源未测，保持不确定。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "whole_image_generation": "Uncertain",
+        "local_manipulation": "Tampered"
+      }
+    },
+    {
+      "sample_id": "autosplice__71090__1__q95",
+      "call_order": [
+        "trufor"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [0, 0, 992, 742]\nVisual Observation: 仓库前景是一辆盖着浅色篷布的大卡车；篷布大面积平整，边缘和绑带处有折线，篷布与车体/背景交界偏硬。\nSuspected Anomalies: 篷布整体可能有替换/重绘；需要 TruFor 检查篷布主体高响应和可靠性。\nTool Target & Hypothesis: <call_trufor>[0, 0, 992, 742]</call_trufor> —— 先测篷布主体区域的异常响应与可靠性，确认高响应是否覆盖主要疑点。\n</planning>\n<call_trufor>[0, 0, 992, 742]</call_trufor>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，高于阈值；异常图高响应面积约 59.9%，覆盖篷布主体，峰值在篷布边缘和褶皱，整图可靠性均值约 0.936、低可靠比例 0%；高响应区域与篷布轮廓、绑带和褶皱位置对得上。未覆盖的少量边缘没有形成独立的高响应疑点，原图内容和可靠性图已经足以支持局部 Tampered；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。整图来源未测，保持 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 0, 992, 742], \"reason\": \"TruFor 高响应覆盖篷布主体，可靠性高，高响应与篷布边缘/褶皱对齐。\", \"evidence\": [\"{{TRUFOR_ID}}\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"synthesis\": \"TruFor 高响应覆盖篷布主体且可靠性高，原图篷布边界/褶皱与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。\", \"report\": \"篷布主体有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "whole_image_generation": "Uncertain",
+        "local_manipulation": "Tampered"
+      }
+    },
+    {
+      "sample_id": "autosplice__55749__0__q95",
+      "call_order": [
+        "trufor"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [406, 105, 859, 988]\nVisual Observation: 蛇盘在黄色物体上，黄色物体占据画面右侧；物体边缘与背景/蛇身交界偏硬，表面纹理不连续。\nSuspected Anomalies: 黄色物体整体可能是后贴内容；需要 TruFor 检查物体主体高响应与可靠性。\nTool Target & Hypothesis: <call_trufor>[406, 105, 859, 988]</call_trufor> —— 先测黄色物体区域的异常响应与可靠性，确认高响应是否覆盖主要疑点。\n</planning>\n<call_trufor>[406, 105, 859, 988]</call_trufor>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，高于阈值；异常图高响应面积约 24.8%，覆盖黄色物体主体，峰值在物体上缘，整图可靠性均值约 0.911、低可靠比例约 0.1%；高响应区域与物体轮廓、蛇身接触位置对得上。未覆盖的主要是物体边缘和低响应过渡带，没有形成独立疑点，原图内容和可靠性图已经足以支持局部 Tampered；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。整图来源未测，保持 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [406, 105, 859, 988], \"reason\": \"TruFor 高响应覆盖黄色物体主体，可靠性高，高响应与物体轮廓/蛇身接触位置对齐。\", \"evidence\": [\"{{TRUFOR_ID}}\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"synthesis\": \"TruFor 高响应覆盖黄色物体主体且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。\", \"report\": \"黄色物体主体有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "whole_image_generation": "Uncertain",
+        "local_manipulation": "Tampered"
+      }
+    }
+  ]
+}

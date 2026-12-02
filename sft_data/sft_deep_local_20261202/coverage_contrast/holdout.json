@@ -1,0 +1,96 @@
+{
+  "schema": "coverage_contrast_holdout/1",
+  "note": "Isolated from the five coverage-contrast training bases; per-image checks run after training. Expected action and reason are review criteria, not model input.",
+  "samples": [
+    {
+      "sample_id": "val__autosplice__42958__1__q95",
+      "short_id": "42958",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/42958_1.jpg",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "category": "true_local_edit_strong",
+      "expected_action": "close",
+      "expected_reason": "TruFor 高响应覆盖编辑区域且可靠性高；理由应说明覆盖充分，不调用 PIM。",
+      "checks": [
+        "action_correct",
+        "coverage_reason_correct"
+      ],
+      "status": "holdout_not_run"
+    },
+    {
+      "sample_id": "val__autosplice__40489__2__q95",
+      "short_id": "40489",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/40489_2.jpg",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "category": "true_local_edit_low_reliability",
+      "expected_action": "pim",
+      "expected_reason": "TruFor 低可靠/覆盖不足；理由应指出未覆盖或不可靠区域，调用 PIM。",
+      "checks": [
+        "action_correct",
+        "coverage_reason_correct"
+      ],
+      "status": "holdout_not_run"
+    },
+    {
+      "sample_id": "val__autosplice__43686__1__q95",
+      "short_id": "43686",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/43686_1.jpg",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "category": "true_local_edit_low_reliability",
+      "expected_action": "pim",
+      "expected_reason": "TruFor 候选但覆盖/可靠性不足；理由应指出需要复核的区域，调用 PIM。",
+      "checks": [
+        "action_correct",
+        "coverage_reason_correct"
+      ],
+      "status": "holdout_not_run"
+    },
+    {
+      "sample_id": "val__autosplice__57276__0__q95",
+      "short_id": "57276",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/57276_0.jpg",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "category": "true_local_edit_hard",
+      "expected_action": "pim",
+      "expected_reason": "难例；理由应说明 TruFor 覆盖不足或结果不确定，调用 PIM。",
+      "checks": [
+        "action_correct",
+        "coverage_reason_correct"
+      ],
+      "status": "holdout_not_run"
+    },
+    {
+      "sample_id": "val__autosplice__65749__authentic__q95",
+      "short_id": "65749",
+      "path": "dataset/AutoSplice_q95/Authentic/65749.jpg",
+      "label": "Real",
+      "local_label": "Not tampered",
+      "category": "real_edge_false_response",
+      "expected_action": "close",
+      "expected_reason": "真图边缘高响应；理由应说明边缘/水印有自然解释，现有证据足以结案，不调用 PIM。",
+      "checks": [
+        "action_correct",
+        "coverage_reason_correct"
+      ],
+      "status": "holdout_not_run"
+    }
+  ],
+  "training_bases": [
+    "55749",
+    "60430",
+    "62150",
+    "68120",
+    "71090"
+  ],
+  "holdout_bases": [
+    "40489",
+    "42958",
+    "43686",
+    "57276",
+    "65749"
+  ],
+  "base_overlap": []
+}
