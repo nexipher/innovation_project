@@ -1,0 +1,35 @@
+{
+  "schema": "single_b2_action_turn_layout/1",
+  "sample_id": "autosplice__40745__1__q95",
+  "training_cut": 9,
+  "generation_cut": 8,
+  "input_tokens": 10117,
+  "generation_prompt_tokens": 9950,
+  "assistant_spans": [
+    [
+      6603,
+      6759
+    ],
+    [
+      7727,
+      7893
+    ],
+    [
+      9949,
+      10116
+    ]
+  ],
+  "target": {
+    "span": [
+      9949,
+      10116
+    ],
+    "token_count": 167,
+    "text": "\n<planning>\nSuspected Region: [40, 40, 300, 235]\nVisual Observation: TruFor 的高响应集中在圆形箭头牌，空白横牌和菱形牌大部分没有高响应；可靠性图在箭头处较高，但这次覆盖不足。\nSuspected Anomalies: 同一牌组里，TruFor 只测到箭头，不能覆盖空白牌/菱形牌的疑点；需要 PIM 补一张同区域热图。\nTool Target & Hypothesis:  PIM — 同一牌组区域覆盖不足，调用 PIM 复核；PIM 只返回热图，没有可靠性图。\n</planning>\n<call_pim></call_pim><|im_end|>",
+    "has_planning": true,
+    "has_call_pim": true
+  },
+  "masked_tokens": 9950,
+  "supervised_tokens": 167,
+  "generation_prefix": "through the TruFor evidence, session state and generic local-review hint; no B2-specific reason or call tag is prefilled"
+}

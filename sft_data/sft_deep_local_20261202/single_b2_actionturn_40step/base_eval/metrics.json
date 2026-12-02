@@ -1,0 +1,1263 @@
+{
+  "schema": "single_b2_action_turn_eval/1",
+  "created_at": "2026-12-02T13:14:22",
+  "sample_id": "autosplice__40745__1__q95",
+  "arm": "base",
+  "adapter": null,
+  "layout": {
+    "schema": "single_b2_action_turn_layout/1",
+    "sample_id": "autosplice__40745__1__q95",
+    "training_cut": 9,
+    "generation_cut": 8,
+    "input_tokens": 10117,
+    "generation_prompt_tokens": 9950,
+    "assistant_spans": [
+      [
+        6603,
+        6759
+      ],
+      [
+        7727,
+        7893
+      ],
+      [
+        9949,
+        10116
+      ]
+    ],
+    "target": {
+      "span": [
+        9949,
+        10116
+      ],
+      "token_count": 167,
+      "text": "\n<planning>\nSuspected Region: [40, 40, 300, 235]\nVisual Observation: TruFor 的高响应集中在圆形箭头牌，空白横牌和菱形牌大部分没有高响应；可靠性图在箭头处较高，但这次覆盖不足。\nSuspected Anomalies: 同一牌组里，TruFor 只测到箭头，不能覆盖空白牌/菱形牌的疑点；需要 PIM 补一张同区域热图。\nTool Target & Hypothesis:  PIM — 同一牌组区域覆盖不足，调用 PIM 复核；PIM 只返回热图，没有可靠性图。\n</planning>\n<call_pim></call_pim><|im_end|>",
+      "has_planning": true,
+      "has_call_pim": true
+    },
+    "masked_tokens": 9950,
+    "supervised_tokens": 167,
+    "generation_prefix": "through the TruFor evidence, session state and generic local-review hint; no B2-specific reason or call tag is prefilled"
+  },
+  "teacher_forced_turn": {
+    "prefix_tokens": 10117,
+    "span": [
+      9949,
+      10116
+    ],
+    "token_count": 167,
+    "mean_loss": 1.279413,
+    "mean_prob": 0.67960435,
+    "min_prob": 1.02e-06,
+    "sum_logprob": -213.66205,
+    "seq_prob": 0.0,
+    "tokens": [
+      {
+        "position": 9949,
+        "token_id": 198,
+        "text": "\n",
+        "loss": 1e-06,
+        "prob": 0.99999881
+      },
+      {
+        "position": 9950,
+        "token_id": 27,
+        "text": "<",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 9951,
+        "token_id": 500,
+        "text": "pl",
+        "loss": 9.750059,
+        "prob": 5.829e-05
+      },
+      {
+        "position": 9952,
+        "token_id": 5947,
+        "text": "anning",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 9953,
+        "token_id": 397,
+        "text": ">\n",
+        "loss": 5e-06,
+        "prob": 0.99999452
+      },
+      {
+        "position": 9954,
+        "token_id": 77424,
+        "text": "Sus",
+        "loss": 0.010697,
+        "prob": 0.98936009
+      },
+      {
+        "position": 9955,
+        "token_id": 4046,
+        "text": "pected",
+        "loss": 4e-06,
+        "prob": 0.99999607
+      },
+      {
+        "position": 9956,
+        "token_id": 17152,
+        "text": " Region",
+        "loss": 0.000186,
+        "prob": 0.99981433
+      },
+      {
+        "position": 9957,
+        "token_id": 25,
+        "text": ":",
+        "loss": 6.9e-05,
+        "prob": 0.99993098
+      },
+      {
+        "position": 9958,
+        "token_id": 508,
+        "text": " [",
+        "loss": 0.004883,
+        "prob": 0.99512851
+      },
+      {
+        "position": 9959,
+        "token_id": 19,
+        "text": "4",
+        "loss": 0.00341,
+        "prob": 0.99659568
+      },
+      {
+        "position": 9960,
+        "token_id": 15,
+        "text": "0",
+        "loss": 4e-06,
+        "prob": 0.99999559
+      },
+      {
+        "position": 9961,
+        "token_id": 11,
+        "text": ",",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 9962,
+        "token_id": 220,
+        "text": " ",
+        "loss": 2.2e-05,
+        "prob": 0.99997842
+      },
+      {
+        "position": 9963,
+        "token_id": 19,
+        "text": "4",
+        "loss": 1.3e-05,
+        "prob": 0.99998748
+      },
+      {
+        "position": 9964,
+        "token_id": 15,
+        "text": "0",
+        "loss": 0.0,
+        "prob": 0.99999976
+      },
+      {
+        "position": 9965,
+        "token_id": 11,
+        "text": ",",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 9966,
+        "token_id": 220,
+        "text": " ",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 9967,
+        "token_id": 18,
+        "text": "3",
+        "loss": 4e-06,
+        "prob": 0.99999571
+      },
+      {
+        "position": 9968,
+        "token_id": 15,
+        "text": "0",
+        "loss": 0.0,
+        "prob": 0.99999952
+      },
+      {
+        "position": 9969,
+        "token_id": 15,
+        "text": "0",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 9970,
+        "token_id": 11,
+        "text": ",",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 9971,
+        "token_id": 220,
+        "text": " ",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 9972,
+        "token_id": 17,
+        "text": "2",
+        "loss": 1e-06,
+        "prob": 0.9999994
+      },
+      {
+        "position": 9973,
+        "token_id": 18,
+        "text": "3",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 9974,
+        "token_id": 20,
+        "text": "5",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 9975,
+        "token_id": 921,
+        "text": "]\n",
+        "loss": 0.002808,
+        "prob": 0.99719632
+      },
+      {
+        "position": 9976,
+        "token_id": 9594,
+        "text": "Visual",
+        "loss": 5e-06,
+        "prob": 0.99999499
+      },
+      {
+        "position": 9977,
+        "token_id": 86429,
+        "text": " Observation",
+        "loss": 0.0,
+        "prob": 0.99999988
+      },
+      {
+        "position": 9978,
+        "token_id": 25,
+        "text": ":",
+        "loss": 9.2e-05,
+        "prob": 0.99990809
+      },
+      {
+        "position": 9979,
+        "token_id": 1163,
+        "text": " Tr",
+        "loss": 4.147641,
+        "prob": 0.01580165
+      },
+      {
+        "position": 9980,
+        "token_id": 84,
+        "text": "u",
+        "loss": 9.6e-05,
+        "prob": 0.99990356
+      },
+      {
+        "position": 9981,
+        "token_id": 2461,
+        "text": "For",
+        "loss": 2.2e-05,
+        "prob": 0.99997842
+      },
+      {
+        "position": 9982,
+        "token_id": 43589,
+        "text": " 的",
+        "loss": 0.378214,
+        "prob": 0.68508404
+      },
+      {
+        "position": 9983,
+        "token_id": 44636,
+        "text": "高",
+        "loss": 2.88939,
+        "prob": 0.0556101
+      },
+      {
+        "position": 9984,
+        "token_id": 102808,
+        "text": "响应",
+        "loss": 0.008207,
+        "prob": 0.99182677
+      },
+      {
+        "position": 9985,
+        "token_id": 110678,
+        "text": "集中在",
+        "loss": 2.972073,
+        "prob": 0.05119709
+      },
+      {
+        "position": 9986,
+        "token_id": 110344,
+        "text": "圆形",
+        "loss": 2.138679,
+        "prob": 0.11781039
+      },
+      {
+        "position": 9987,
+        "token_id": 102682,
+        "text": "箭",
+        "loss": 0.014245,
+        "prob": 0.98585552
+      },
+      {
+        "position": 9988,
+        "token_id": 64355,
+        "text": "头",
+        "loss": 3e-05,
+        "prob": 0.9999702
+      },
+      {
+        "position": 9989,
+        "token_id": 99327,
+        "text": "牌",
+        "loss": 0.015985,
+        "prob": 0.98414177
+      },
+      {
+        "position": 9990,
+        "token_id": 3837,
+        "text": "，",
+        "loss": 1.862337,
+        "prob": 0.15530932
+      },
+      {
+        "position": 9991,
+        "token_id": 107762,
+        "text": "空白",
+        "loss": 3.46213,
+        "prob": 0.03136288
+      },
+      {
+        "position": 9992,
+        "token_id": 101209,
+        "text": "横",
+        "loss": 0.072275,
+        "prob": 0.9302749
+      },
+      {
+        "position": 9993,
+        "token_id": 99327,
+        "text": "牌",
+        "loss": 0.000252,
+        "prob": 0.99974769
+      },
+      {
+        "position": 9994,
+        "token_id": 33108,
+        "text": "和",
+        "loss": 2.32367,
+        "prob": 0.09791361
+      },
+      {
+        "position": 9995,
+        "token_id": 103445,
+        "text": "菱",
+        "loss": 3.06404,
+        "prob": 0.04669864
+      },
+      {
+        "position": 9996,
+        "token_id": 82699,
+        "text": "形",
+        "loss": 3e-06,
+        "prob": 0.99999738
+      },
+      {
+        "position": 9997,
+        "token_id": 99327,
+        "text": "牌",
+        "loss": 0.012107,
+        "prob": 0.98796636
+      },
+      {
+        "position": 9998,
+        "token_id": 101212,
+        "text": "大部分",
+        "loss": 6.803807,
+        "prob": 0.00110954
+      },
+      {
+        "position": 9999,
+        "token_id": 80443,
+        "text": "没有",
+        "loss": 5.621323,
+        "prob": 0.00361985
+      },
+      {
+        "position": 10000,
+        "token_id": 44636,
+        "text": "高",
+        "loss": 1.669017,
+        "prob": 0.18843226
+      },
+      {
+        "position": 10001,
+        "token_id": 102808,
+        "text": "响应",
+        "loss": 0.006524,
+        "prob": 0.99349701
+      },
+      {
+        "position": 10002,
+        "token_id": 24968,
+        "text": "；",
+        "loss": 0.449316,
+        "prob": 0.63806468
+      },
+      {
+        "position": 10003,
+        "token_id": 110388,
+        "text": "可靠性",
+        "loss": 0.57422,
+        "prob": 0.56314397
+      },
+      {
+        "position": 10004,
+        "token_id": 28029,
+        "text": "图",
+        "loss": 0.077104,
+        "prob": 0.92579365
+      },
+      {
+        "position": 10005,
+        "token_id": 18493,
+        "text": "在",
+        "loss": 1.991319,
+        "prob": 0.13651526
+      },
+      {
+        "position": 10006,
+        "token_id": 102682,
+        "text": "箭",
+        "loss": 0.614781,
+        "prob": 0.54075927
+      },
+      {
+        "position": 10007,
+        "token_id": 64355,
+        "text": "头",
+        "loss": 2.3e-05,
+        "prob": 0.99997747
+      },
+      {
+        "position": 10008,
+        "token_id": 44290,
+        "text": "处",
+        "loss": 6.398099,
+        "prob": 0.00166472
+      },
+      {
+        "position": 10009,
+        "token_id": 105540,
+        "text": "较高",
+        "loss": 3.9418,
+        "prob": 0.01941324
+      },
+      {
+        "position": 10010,
+        "token_id": 3837,
+        "text": "，",
+        "loss": 0.430907,
+        "prob": 0.64991921
+      },
+      {
+        "position": 10011,
+        "token_id": 77288,
+        "text": "但",
+        "loss": 0.676028,
+        "prob": 0.50863338
+      },
+      {
+        "position": 10012,
+        "token_id": 103969,
+        "text": "这次",
+        "loss": 13.797883,
+        "prob": 1.02e-06
+      },
+      {
+        "position": 10013,
+        "token_id": 100795,
+        "text": "覆盖",
+        "loss": 7.256035,
+        "prob": 0.0007059
+      },
+      {
+        "position": 10014,
+        "token_id": 102004,
+        "text": "不足",
+        "loss": 1.602016,
+        "prob": 0.20148988
+      },
+      {
+        "position": 10015,
+        "token_id": 8997,
+        "text": "。\n",
+        "loss": 0.666787,
+        "prob": 0.51335526
+      },
+      {
+        "position": 10016,
+        "token_id": 77424,
+        "text": "Sus",
+        "loss": 0.001543,
+        "prob": 0.9984585
+      },
+      {
+        "position": 10017,
+        "token_id": 4046,
+        "text": "pected",
+        "loss": 6e-06,
+        "prob": 0.99999392
+      },
+      {
+        "position": 10018,
+        "token_id": 1527,
+        "text": " An",
+        "loss": 1e-06,
+        "prob": 0.99999857
+      },
+      {
+        "position": 10019,
+        "token_id": 52811,
+        "text": "omal",
+        "loss": 0.0,
+        "prob": 0.99999964
+      },
+      {
+        "position": 10020,
+        "token_id": 550,
+        "text": "ies",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10021,
+        "token_id": 25,
+        "text": ":",
+        "loss": 0.000305,
+        "prob": 0.99969542
+      },
+      {
+        "position": 10022,
+        "token_id": 38433,
+        "text": " �",
+        "loss": 8.334002,
+        "prob": 0.00024021
+      },
+      {
+        "position": 10023,
+        "token_id": 234,
+        "text": "�",
+        "loss": 0.343703,
+        "prob": 0.70913941
+      },
+      {
+        "position": 10024,
+        "token_id": 14777,
+        "text": "一",
+        "loss": 0.195067,
+        "prob": 0.82277989
+      },
+      {
+        "position": 10025,
+        "token_id": 99327,
+        "text": "牌",
+        "loss": 3.757601,
+        "prob": 0.02333967
+      },
+      {
+        "position": 10026,
+        "token_id": 40027,
+        "text": "组",
+        "loss": 0.020681,
+        "prob": 0.97953153
+      },
+      {
+        "position": 10027,
+        "token_id": 69249,
+        "text": "里",
+        "loss": 5.934,
+        "prob": 0.00264787
+      },
+      {
+        "position": 10028,
+        "token_id": 3837,
+        "text": "，",
+        "loss": 1.202027,
+        "prob": 0.30058423
+      },
+      {
+        "position": 10029,
+        "token_id": 1282,
+        "text": "Tr",
+        "loss": 2.809586,
+        "prob": 0.06022991
+      },
+      {
+        "position": 10030,
+        "token_id": 84,
+        "text": "u",
+        "loss": 5.9e-05,
+        "prob": 0.99994135
+      },
+      {
+        "position": 10031,
+        "token_id": 2461,
+        "text": "For",
+        "loss": 1.6e-05,
+        "prob": 0.99998426
+      },
+      {
+        "position": 10032,
+        "token_id": 26853,
+        "text": " �",
+        "loss": 2.695018,
+        "prob": 0.06754117
+      },
+      {
+        "position": 10033,
+        "token_id": 103,
+        "text": "�",
+        "loss": 0.147822,
+        "prob": 0.86258483
+      },
+      {
+        "position": 10034,
+        "token_id": 99507,
+        "text": "测",
+        "loss": 4.889731,
+        "prob": 0.00752345
+      },
+      {
+        "position": 10035,
+        "token_id": 26939,
+        "text": "到",
+        "loss": 2.166216,
+        "prob": 0.11461048
+      },
+      {
+        "position": 10036,
+        "token_id": 102682,
+        "text": "箭",
+        "loss": 0.062288,
+        "prob": 0.93961179
+      },
+      {
+        "position": 10037,
+        "token_id": 64355,
+        "text": "头",
+        "loss": 3e-05,
+        "prob": 0.9999696
+      },
+      {
+        "position": 10038,
+        "token_id": 3837,
+        "text": "，",
+        "loss": 6.892395,
+        "prob": 0.00101548
+      },
+      {
+        "position": 10039,
+        "token_id": 53153,
+        "text": "不能",
+        "loss": 3.269026,
+        "prob": 0.03804346
+      },
+      {
+        "position": 10040,
+        "token_id": 100795,
+        "text": "覆盖",
+        "loss": 5.902729,
+        "prob": 0.00273198
+      },
+      {
+        "position": 10041,
+        "token_id": 107762,
+        "text": "空白",
+        "loss": 1.342406,
+        "prob": 0.26121646
+      },
+      {
+        "position": 10042,
+        "token_id": 99327,
+        "text": "牌",
+        "loss": 0.445587,
+        "prob": 0.64044845
+      },
+      {
+        "position": 10043,
+        "token_id": 14,
+        "text": "/",
+        "loss": 5.985112,
+        "prob": 0.00251593
+      },
+      {
+        "position": 10044,
+        "token_id": 103445,
+        "text": "菱",
+        "loss": 0.041979,
+        "prob": 0.95889014
+      },
+      {
+        "position": 10045,
+        "token_id": 82699,
+        "text": "形",
+        "loss": 0.000208,
+        "prob": 0.99979168
+      },
+      {
+        "position": 10046,
+        "token_id": 99327,
+        "text": "牌",
+        "loss": 0.01843,
+        "prob": 0.98173839
+      },
+      {
+        "position": 10047,
+        "token_id": 9370,
+        "text": "的",
+        "loss": 1.388794,
+        "prob": 0.24937582
+      },
+      {
+        "position": 10048,
+        "token_id": 99515,
+        "text": "疑",
+        "loss": 4.232982,
+        "prob": 0.01450906
+      },
+      {
+        "position": 10049,
+        "token_id": 27442,
+        "text": "点",
+        "loss": 0.001217,
+        "prob": 0.99878365
+      },
+      {
+        "position": 10050,
+        "token_id": 24968,
+        "text": "；",
+        "loss": 0.679541,
+        "prob": 0.50684935
+      },
+      {
+        "position": 10051,
+        "token_id": 85106,
+        "text": "需要",
+        "loss": 1.669212,
+        "prob": 0.18839553
+      },
+      {
+        "position": 10052,
+        "token_id": 393,
+        "text": " P",
+        "loss": 0.239352,
+        "prob": 0.7871381
+      },
+      {
+        "position": 10053,
+        "token_id": 1791,
+        "text": "IM",
+        "loss": 0.016046,
+        "prob": 0.98408234
+      },
+      {
+        "position": 10054,
+        "token_id": 77407,
+        "text": " �",
+        "loss": 2.087115,
+        "prob": 0.12404454
+      },
+      {
+        "position": 10055,
+        "token_id": 98,
+        "text": "�",
+        "loss": 0.000182,
+        "prob": 0.9998185
+      },
+      {
+        "position": 10056,
+        "token_id": 104298,
+        "text": "一张",
+        "loss": 10.83595,
+        "prob": 1.968e-05
+      },
+      {
+        "position": 10057,
+        "token_id": 40916,
+        "text": "同",
+        "loss": 6.286344,
+        "prob": 0.00186155
+      },
+      {
+        "position": 10058,
+        "token_id": 101065,
+        "text": "区域",
+        "loss": 0.117065,
+        "prob": 0.88952732
+      },
+      {
+        "position": 10059,
+        "token_id": 99259,
+        "text": "热",
+        "loss": 6.179831,
+        "prob": 0.00207078
+      },
+      {
+        "position": 10060,
+        "token_id": 28029,
+        "text": "图",
+        "loss": 0.038407,
+        "prob": 0.96232164
+      },
+      {
+        "position": 10061,
+        "token_id": 8997,
+        "text": "。\n",
+        "loss": 0.887919,
+        "prob": 0.41151103
+      },
+      {
+        "position": 10062,
+        "token_id": 7740,
+        "text": "Tool",
+        "loss": 2.5e-05,
+        "prob": 0.99997544
+      },
+      {
+        "position": 10063,
+        "token_id": 13483,
+        "text": " Target",
+        "loss": 3e-06,
+        "prob": 0.99999666
+      },
+      {
+        "position": 10064,
+        "token_id": 609,
+        "text": " &",
+        "loss": 1e-06,
+        "prob": 0.99999905
+      },
+      {
+        "position": 10065,
+        "token_id": 38415,
+        "text": " Hyp",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10066,
+        "token_id": 78,
+        "text": "o",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10067,
+        "token_id": 13189,
+        "text": "thesis",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10068,
+        "token_id": 25,
+        "text": ":",
+        "loss": 4.4e-05,
+        "prob": 0.99995649
+      },
+      {
+        "position": 10069,
+        "token_id": 220,
+        "text": " ",
+        "loss": 0.082254,
+        "prob": 0.92103773
+      },
+      {
+        "position": 10070,
+        "token_id": 393,
+        "text": " P",
+        "loss": 0.016532,
+        "prob": 0.98360372
+      },
+      {
+        "position": 10071,
+        "token_id": 1791,
+        "text": "IM",
+        "loss": 0.000382,
+        "prob": 0.99961817
+      },
+      {
+        "position": 10072,
+        "token_id": 1959,
+        "text": " —",
+        "loss": 0.000327,
+        "prob": 0.99967337
+      },
+      {
+        "position": 10073,
+        "token_id": 38433,
+        "text": " �",
+        "loss": 5.525911,
+        "prob": 0.00398224
+      },
+      {
+        "position": 10074,
+        "token_id": 234,
+        "text": "�",
+        "loss": 0.011831,
+        "prob": 0.98823881
+      },
+      {
+        "position": 10075,
+        "token_id": 14777,
+        "text": "一",
+        "loss": 1.122227,
+        "prob": 0.32555386
+      },
+      {
+        "position": 10076,
+        "token_id": 99327,
+        "text": "牌",
+        "loss": 0.991487,
+        "prob": 0.37102464
+      },
+      {
+        "position": 10077,
+        "token_id": 40027,
+        "text": "组",
+        "loss": 0.003022,
+        "prob": 0.99698287
+      },
+      {
+        "position": 10078,
+        "token_id": 101065,
+        "text": "区域",
+        "loss": 0.041136,
+        "prob": 0.95969898
+      },
+      {
+        "position": 10079,
+        "token_id": 100795,
+        "text": "覆盖",
+        "loss": 8.02209,
+        "prob": 0.00032813
+      },
+      {
+        "position": 10080,
+        "token_id": 102004,
+        "text": "不足",
+        "loss": 0.705125,
+        "prob": 0.49404666
+      },
+      {
+        "position": 10081,
+        "token_id": 3837,
+        "text": "，",
+        "loss": 0.339974,
+        "prob": 0.71178889
+      },
+      {
+        "position": 10082,
+        "token_id": 47872,
+        "text": "调",
+        "loss": 3.879686,
+        "prob": 0.02065731
+      },
+      {
+        "position": 10083,
+        "token_id": 11622,
+        "text": "用",
+        "loss": 0.933566,
+        "prob": 0.39314935
+      },
+      {
+        "position": 10084,
+        "token_id": 393,
+        "text": " P",
+        "loss": 0.181456,
+        "prob": 0.83405495
+      },
+      {
+        "position": 10085,
+        "token_id": 1791,
+        "text": "IM",
+        "loss": 1e-05,
+        "prob": 0.99999046
+      },
+      {
+        "position": 10086,
+        "token_id": 40666,
+        "text": " �",
+        "loss": 3.505491,
+        "prob": 0.03003203
+      },
+      {
+        "position": 10087,
+        "token_id": 235,
+        "text": "�",
+        "loss": 0.006602,
+        "prob": 0.99341983
+      },
+      {
+        "position": 10088,
+        "token_id": 71137,
+        "text": "核",
+        "loss": 0.109221,
+        "prob": 0.89653271
+      },
+      {
+        "position": 10089,
+        "token_id": 24968,
+        "text": "；",
+        "loss": 2.308893,
+        "prob": 0.09937115
+      },
+      {
+        "position": 10090,
+        "token_id": 47,
+        "text": "P",
+        "loss": 0.900555,
+        "prob": 0.40634388
+      },
+      {
+        "position": 10091,
+        "token_id": 1791,
+        "text": "IM",
+        "loss": 6.8e-05,
+        "prob": 0.99993217
+      },
+      {
+        "position": 10092,
+        "token_id": 26853,
+        "text": " �",
+        "loss": 0.899895,
+        "prob": 0.40661228
+      },
+      {
+        "position": 10093,
+        "token_id": 103,
+        "text": "�",
+        "loss": 0.04339,
+        "prob": 0.95753831
+      },
+      {
+        "position": 10094,
+        "token_id": 31526,
+        "text": "返回",
+        "loss": 0.270923,
+        "prob": 0.76267534
+      },
+      {
+        "position": 10095,
+        "token_id": 99259,
+        "text": "热",
+        "loss": 0.37471,
+        "prob": 0.68748856
+      },
+      {
+        "position": 10096,
+        "token_id": 28029,
+        "text": "图",
+        "loss": 2.2e-05,
+        "prob": 0.9999783
+      },
+      {
+        "position": 10097,
+        "token_id": 3837,
+        "text": "，",
+        "loss": 0.084172,
+        "prob": 0.91927344
+      },
+      {
+        "position": 10098,
+        "token_id": 80443,
+        "text": "没有",
+        "loss": 3.316089,
+        "prob": 0.0362945
+      },
+      {
+        "position": 10099,
+        "token_id": 110388,
+        "text": "可靠性",
+        "loss": 0.731726,
+        "prob": 0.48107812
+      },
+      {
+        "position": 10100,
+        "token_id": 28029,
+        "text": "图",
+        "loss": 0.21121,
+        "prob": 0.80960393
+      },
+      {
+        "position": 10101,
+        "token_id": 8997,
+        "text": "。\n",
+        "loss": 2.213293,
+        "prob": 0.10933996
+      },
+      {
+        "position": 10102,
+        "token_id": 522,
+        "text": "</",
+        "loss": 0.000345,
+        "prob": 0.99965501
+      },
+      {
+        "position": 10103,
+        "token_id": 500,
+        "text": "pl",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10104,
+        "token_id": 5947,
+        "text": "anning",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10105,
+        "token_id": 397,
+        "text": ">\n",
+        "loss": 0.0,
+        "prob": 0.99999952
+      },
+      {
+        "position": 10106,
+        "token_id": 27,
+        "text": "<",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10107,
+        "token_id": 6659,
+        "text": "call",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10108,
+        "token_id": 620,
+        "text": "_p",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10109,
+        "token_id": 318,
+        "text": "im",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10110,
+        "token_id": 1472,
+        "text": "></",
+        "loss": 0.000153,
+        "prob": 0.99984682
+      },
+      {
+        "position": 10111,
+        "token_id": 6659,
+        "text": "call",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10112,
+        "token_id": 620,
+        "text": "_p",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10113,
+        "token_id": 318,
+        "text": "im",
+        "loss": 2.8e-05,
+        "prob": 0.99997246
+      },
+      {
+        "position": 10114,
+        "token_id": 29,
+        "text": ">",
+        "loss": 0.0,
+        "prob": 0.99999988
+      },
+      {
+        "position": 10115,
+        "token_id": 151645,
+        "text": "<|im_end|>",
+        "loss": -0.0,
+        "prob": 1.0
+      }
+    ]
+  },
+  "generation": {
+    "generation_prompt": "through TruFor evidence + state + generic hint",
+    "calls": [],
+    "first_call": null,
+    "contains_call_pim": false,
+    "text": "<reasoning>\nprobe 的高分（0.9988）表明整图极可能为 AI 生成；trufor 的高分（0.8647）和高响应异常图（红色区域覆盖标志牌组）表明局部存在编辑嫌疑。两者结论一致：整图来源为 AI 生成，局部存在编辑。trufor 的可靠性图（红色）显示其在标志牌组区域的判断是可靠的，因此无需再调用 pim。整体证据链清晰：AI 生成的整图与局部编辑的证据相互印证，无矛盾。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [40, 40, 300, 235], \"reason\": \"TruFor 异常图显示该区域响应高，且可靠性高，表明局部内容被编辑\", \"evidence\": [\"E-59e1a3ec92\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"整图来源工具 probe 显示图像为 AI 生成（分数 0.9988），局部工具 trufor 在标志牌组区域检测到高响应异常（分数 0.8647）且可靠性高，表明局部内容被编辑。两者结论一致，无",
+    "reason_flags": {
+      "mentions_pim": true,
+      "mentions_coverage": true,
+      "coverage_gap_phrases": [],
+      "says_coverage_gap": false,
+      "mentions_covered_arrow": false,
+      "mentions_missing_blank_or_diamond": false,
+      "missing_region_terms": [],
+      "reason_matches_gold": false
+    }
+  },
+  "gold_turn": {
+    "text": "<planning>\nSuspected Region: [40, 40, 300, 235]\nVisual Observation: TruFor 的高响应集中在圆形箭头牌，空白横牌和菱形牌大部分没有高响应；可靠性图在箭头处较高，但这次覆盖不足。\nSuspected Anomalies: 同一牌组里，TruFor 只测到箭头，不能覆盖空白牌/菱形牌的疑点；需要 PIM 补一张同区域热图。\nTool Target & Hypothesis:  PIM — 同一牌组区域覆盖不足，调用 PIM 复核；PIM 只返回热图，没有可靠性图。\n</planning>\n<call_pim></call_pim>",
+    "reason_flags": {
+      "mentions_pim": true,
+      "mentions_coverage": true,
+      "coverage_gap_phrases": [
+        "覆盖不足",
+        "只测到"
+      ],
+      "says_coverage_gap": true,
+      "mentions_covered_arrow": true,
+      "mentions_missing_blank_or_diamond": true,
+      "missing_region_terms": [
+        "空白",
+        "横牌",
+        "菱形"
+      ],
+      "reason_matches_gold": true
+    }
+  }
+}

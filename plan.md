@@ -6006,3 +6006,100 @@ Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、�
 的全量 logits 版本 OOM，交叉核对使用 `logits_to_keep` 的目标 token 等价
 loss，不是全序列 loss。未改阈值/专家/控制器/系统提示；未转 final_v2；未使用
 EditBench 100 对留出集。
+
+### 14.40 2026-12-02 B2 单样本 LoRA 整轮动作诊断（是否补调 PIM）
+
+**问题**
+
+§14.39 只监督 `<call_pim>` 和 `Tampered` 两个值 token，发现它们在 gold
+planning/JSON 已进入上下文时接近饱和，真正的不确定性在 planning 和 verdict
+JSON。本轮只训练一个决策：TruFor 返回后**是否主动补调 PIM**。监督范围改为
+TruFor 返回后的完整助手轮，包含同区域证据判读、为什么需要 PIM 复核和
+`<call_pim>`；训练上下文截到该轮结束。评测时 Base 与重载 adapter 从同一
+位置自由生成，不预填 B2 具体理由或调用标签。
+
+**目标与上下文**
+
+- 训练编码 10,117 tokens；目标为 TruFor 后的完整 assistant 轮，span
+  `[9949,10116)`，167 tokens（planning + 判读 + 理由 + `<call_pim>` +
+  `<|im_end|>`）；其余 9,950 tokens 全部 `-100`。
+- 训练上下文在目标轮结束处截断，不包含 PIM 证据和最终 verdict。
+- 评测前缀 9,950 tokens：到 TruFor 证据、会话状态和通用局部复核提示为止；
+  没有 B2 具体补测理由、没有预填 call 标签。Base 与 adapter 使用同一
+  prompt。
+- 目标/掩码：`target_layout.json`、`loss_mask.json`；adapter：
+  `sft_data/sft_deep_local_20261202/single_b2_actionturn_40step/adapter`。
+
+**训练**
+
+- Base `Qwen/Qwen3-VL-8B-Instruct@0c351dd0`；attention+MLP LoRA
+  （q/k/v/o + gate/up/down），rank 16、alpha 32、dropout 0.05、SGD lr 0.001、
+  bf16、单样本 **40 steps**；配置：`training_config.json`。
+- loss：`1.279413 → 1.250695`（step 40 打印 `1.252380`，最后一步后评估
+  `1.250695`）；整轮平均概率 `0.679604 → 0.679933`，最低概率
+  `1.02e-06 → 1.13e-06`。
+- 梯度：第一步 504 个 LoRA tensor 中 `lora_A` 0/252 非零、`lora_B`
+  252/252 非零；总梯度范数 `1.636`，第 40 步 `1.992`。
+- 权重：全局变化 L2 `0.059711`、41,548,292 个元素变化；`lora_A` 各 tensor
+  的 L2 之和 `0.033732`、最大绝对变化 `0.001858`；`lora_B` L2 之和
+  `0.784915`、最大绝对变化 `0.001706`。与 §14.39 不同，这轮权重确实明显
+  移动，不是“没有梯度”或“权重不动”。
+- 自定义 masked loss 与 Qwen 标准 sliced forward 完全一致：
+  `1.27941346` vs `1.27941346`，差值 `0.0`（保留 168 个 logits：167 个目标
+  + 1 个移位忽略位）。
+
+**Base vs 重载 adapter（同一 TruFor 前缀）**
+
+| 指标 | Base | Adapter |
+|---|---:|---:|
+| 整轮 teacher-forced loss | 1.279413 | 1.250695 |
+| 整轮平均概率 | 0.679604 | 0.679933 |
+| 最低 token 概率 | 1.02e-06 | 1.13e-06 |
+| 实际首个动作 | 无调用 | 无调用 |
+| 实际 calls | `[]` | `[]` |
+| 理由说“覆盖不足” | 否 | 否 |
+| 点名空白横牌/菱形牌未覆盖 | 否 | 否 |
+| 理由与 gold 一致 | 否 | 否 |
+
+- Base 生成 `<reasoning>` + verdict，理由写“trufor 的高响应异常图（红色区域
+  覆盖标志牌组）……无需再调用 pim”。
+- Adapter 仍生成 `<reasoning>` + verdict，理由写“trufor 的高响应区域覆盖了
+  整个标志牌组……pim 未被调用……无需 pim”。措辞略变，但仍是同一个错误
+  覆盖判断，也没有调用 PIM。
+- gold 完整轮的理由标记为真：包含“覆盖不足”“只测到”，点名空白横牌/
+  菱形牌，并说明只覆盖箭头；Base 与 adapter 都没有复现这些关键点。
+
+**为什么没有翻转**
+
+- 目标轮的第一个 gate token 是 `<planning>` 里的 `pl`：Base 概率
+  `5.829e-05`，40 步后 `0.000261`（约 4.5 倍，但仍极小）；“这次”
+  `1.02e-06 → 1.13e-06`，“一张” `1.968e-05 → 2.519e-05`，“覆盖”
+  `0.000706 → 0.000804`。
+- `<call_pim>` 标签本身在 gold planning 后仍接近 1.0，但模型在自由生成时
+  先选择了 `<reasoning>` 分支，根本没有进入 PIM planning。整轮 loss 只降
+  2.3%，不足以翻转这个分支。
+- 因此本轮不是掩码/loss/梯度 bug：梯度存在、权重明显更新、标准 loss 与
+  自定义 loss 完全一致；问题是 40 步 SGD/lr 0.001 对单样本的优化强度不足，
+  关键 gate token 仍远离决策边界。
+
+**结论与下一步**
+
+- 整轮监督仍未让 B2 从“跳过 PIM”变成“主动调用 PIM”，补测理由也没有说清
+  TruFor 未覆盖空白横牌/菱形牌；只是措辞和 token 概率有轻微移动。
+- 当前证据支持先修**优化配置**而不是直接补数据：同一单样本的整轮目标
+  loss 还有 1.25，权重已移动但分支未翻转；应先增加步数、提高学习率或改用
+  AdamW/FP32 master weights，确认这条样本能否被拟合。
+- 如果增加优化后能稳定复现整轮 PIM planning，再讨论用多条 action-turn/
+  配对轨迹做泛化；如果连单样本都拟合不了，优先检查 LoRA 容量/优化器，
+  而不是继续加数据。
+- 本轮只做 B2 单样本，未改阈值/专家/控制器/系统提示，未转 final_v2，未使用
+  EditBench 100 对留出集。
+
+**产物**
+
+- 脚本：`scripts/diagnose_b2_action_turn_lora.py`（dry-run / train / eval）。
+- 训练与对照：`sft_data/sft_deep_local_20261202/single_b2_actionturn_40step/`
+  （`target_layout.json`、`loss_mask.json`、`training_config.json`、
+  `training_metrics.json`、`adapter/`、`base_eval/`、`adapter_eval/`、
+  `*.log`）。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
