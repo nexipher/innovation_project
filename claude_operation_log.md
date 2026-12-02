@@ -1851,3 +1851,12 @@
 * **涉及/修改的文件清单**：新增上述脚本/样本/结果；修改 `.gitignore`、`plan.md`、`claude_operation_log.md`。未改评测/规则代码。
 * **执行结果与验证状态**：72/72 完成，0 failures。A：整图 16/24、局部 3/24、总体 15/24、局部弃权 18/24、编辑局部 1/12、未编辑误报 0/12、未定位 11/12、平均 IoU 0.077/0.928、1.0 call、31.9 s、PIM 0。B：整图 16、局部 14、总体 18、弃权 6、编辑局部 6/12、误报 1/12、未定位 6/12、IoU 0.383/0.766、2.0 calls、70.6 s、PIM 2、结案澄清 8。C：整图 14、局部 20、总体 21、弃权 4、编辑局部 8/12、误报 0/12、未定位 4/12、IoU 0.432/0.648、3.0 calls、27.0 s、PIM 24、澄清 0。A→B 局部/总体/定位有收益，整图不变，代价 1 个真图局部误报和约 2.2 倍耗时；B→C 局部/总体/误报/定位覆盖更好且更快，但整图正确 16→14。B 9 个无 PIM 局部错误在 C 固定 PIM 下全部改对，C 也把 B 已对的 3 例改错（净 +6）。C 的 PIM 调用均无 bbox，未生成 `region_summary`，对齐面板为全帧。全量 `pytest -q`：**1735 passed, 4 skipped**。
 * **置信度或遗留待办（TODO）**：24 图小批，AutoSplice/Columbia/EditBench 选择会影响绝对值；C 局部更好但整图更差，不能只用局部指标；PIM 效应是人工按局部变化+报告引用分类，不是反事实消融；B/C PIM 未带 bbox，框内摘要未生效。未训练、未改规则、未改阈值/专家实现，未转 final_v2，未使用 EditBench 100 对完整留出集。
+
+### [2026-12-02 19:24] - §14.49 D 固定双专家 vs C 固定三专家 24 图对照
+
+* **当前操作动作**：在原 24 张锁定图上只补跑 D 固定 `probe→trufor`，复用 C 的 Base Qwen、deep 提示、FIRST LOOK=false、LAST CHECK=true、`aligned_pim` 和 cache；C 直接复用 §14.48 结果。逐图比较 D/C 的整图、局部、总体、定位、弃权和误报，并核对 PIM 引用与具体响应位置。
+* **对应计划锚点**：`plan.md` §14.49；`sft_data/deep_eval24_20261202/D/`、`comparison_D_vs_C/`。
+* **核心变更说明**：新增 `scripts/analyze_dual_vs_triple.py`；D 复用 `run_deep_eval7.py`，固定调用 `probe,trufor`，未改规则/提示/专家。D 的 24/24 实际顺序均为 `probe→trufor`，PIM 0，0 failures；C 配置/结果直接复用。
+* **涉及/修改的文件清单**：新增 `scripts/analyze_dual_vs_triple.py`、`sft_data/deep_eval24_20261202/D/`、`comparison_D_vs_C/{per_image.csv,summary.json,report.md}`；修改 `plan.md`、`claude_operation_log.md`、`.gitignore`（D cache 同一 cache，已忽略）。
+* **执行结果与验证状态**：D：整图 14/24、局部 20/24、总体 22/24、局部弃权 4/24、编辑局部 9/12、未编辑误报 0/12、未定位 5/12、IoU 0.369/0.633、2.0 calls、22.3 s。C：14/24、20/24、21/24、4/24、8/12、0/12、4/12、0.432/0.648、3.0 calls、27.0 s。加入 PIM（D→C）局部改对/改错 1/1、总体改对/改错 0/1、整图改对/改错 2/2、标签不变但位置变化 8；C 报告引用 PIM 23/24、具体位置 22/24。PIM 帮助 COL `sub_01`/`sub_04` 整图来源改对，EB `003_monkey original` 局部改对但整图/总体改错；同时使 EB `003_monkey edited` 局部改错、EB `001_dog edited`/`003_monkey original` 整图改错。D 比 C 少 1 次调用、约少 4.7 s/图，但缓存状态不同，不能把差异全归因于 PIM。全量 `pytest -q` 沿用 **1735 passed, 4 skipped**。
+* **置信度或遗留待办（TODO）**：只补跑 D，未重跑 C；C 的 PIM 产物早于 D，D 不调用 PIM 且 TruFor 走热缓存，耗时对比不是纯 PIM 成本。24 图小批、PIM 引用/改对为人工核对，非反事实消融；未训练、未改规则、未转 final_v2、未使用 EditBench 100 对完整留出集。

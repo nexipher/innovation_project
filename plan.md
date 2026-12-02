@@ -7049,3 +7049,126 @@ PIM 是诊断手段，不是默认策略；PIM 区域统计与 mask 只在离线
 - C 的整图错误多于 A/B，局部正确不等于整图正确；不得只看局部指标。
 - 未使用 mask/bbox 进入对话；未训练，未改规则，未转 final_v2，
   未使用 EditBench 100 对完整留出集。
+
+### 14.49 2026-12-02 D 固定双专家与 C 固定三专家的逐图对照
+
+**配置**
+
+- 复用 §14.48 的 24 张锁定样本和已有 C 结果。
+- D：同一 Base Qwen `0c351dd0`、deep 提示、FIRST LOOK=false、
+  LAST CHECK=true、`aligned_pim`、同一 `cache` 目录、同一三专家注册；
+  固定调用 `probe→trufor`，不调用 PIM。
+- C：已有固定 `probe→trufor→pim` 结果，不重跑。
+- D 实际 24/24 顺序均为 `probe→trufor`，PIM 0/24；`last_check_checks`
+  仅 2 次 `coverage_review`（均 `concluded_without_new_measurement`），
+  没有 PIM 调用或结案一致性澄清。D 的 24 次会话 0 failures。
+- 缓存状态：C 与 D 使用同一 `sft_data/deep_eval24_20261202/cache`。C 的
+  结果早于 D，TruFor/PIM 产物已在缓存中；D 没有 PIM 调用，TruFor 走热缓存。
+  因此 D 的 22.3 s 与 C 的 27.0 s 不能完全归因于 PIM 计算本身；但 D 确实
+  少一次 PIM 调用和相应证据轮次。
+
+**汇总（同一评分口径）**
+
+| 组 | 整图正确 | 局部正确 | 总体正确 | 局部弃权 | 编辑局部正确 | 未编辑局部误报 | 未定位 | IoU(全部/已定位) | 平均调用 | 平均耗时(s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| D 双专家 | 14/24 | 20/24 | 22/24 | 4/24 | 9/12 | 0/12 | 5/12 | 0.369 / 0.633 | 2.0 | 22.3 |
+| C 三专家 | 14/24 | 20/24 | 21/24 | 4/24 | 8/12 | 0/12 | 4/12 | 0.432 / 0.648 | 3.0 | 27.0 |
+
+按数据集：
+
+| 组/数据集 | 整图 | 局部 | 总体 | 局部弃权 | 编辑局部 | 未编辑误报 | 未定位 | 平均 IoU | 平均调用 | 平均耗时(s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| D AutoSplice | 3 | 6 | 7 | 2 | 2/4 | 0/4 | 2/4 | 0.278 | 2.0 | 20.4 |
+| C AutoSplice | 3 | 6 | 7 | 2 | 2/4 | 0/4 | 2/4 | 0.367 | 3.0 | 23.2 |
+| D Columbia | 4 | 8 | 8 | 0 | 4/4 | 0/4 | 1/4 | 0.674 | 2.0 | 22.1 |
+| C Columbia | 6 | 8 | 8 | 0 | 4/4 | 0/4 | 0/4 | 0.728 | 3.0 | 27.9 |
+| D EditBench | 7 | 6 | 7 | 2 | 3/4 | 0/4 | 2/4 | 0.157 | 2.0 | 24.3 |
+| C EditBench | 5 | 6 | 6 | 2 | 2/4 | 0/4 | 2/4 | 0.201 | 3.0 | 29.9 |
+
+**净变化**
+
+- 加入 PIM（D→C）：局部改对 1、局部改错 1；总体改对 0、总体改错 1；
+  整图改对 2、整图改错 2；标签不变但位置变化 8 张。
+- 局部净变化 0，整图净变化 0，总体净变化 **-1**；C 的总体正确 21 低于
+  D 的 22。PIM 不是这批图上的净收益来源。
+- PIM 位置：C 的已编辑图平均 IoU 0.432，高于 D 的 0.369；已定位图的
+  平均 IoU 0.648 vs 0.633；未定位 4 vs 5。定位覆盖略好，但个别框变差。
+- C 报告引用 PIM 23/24，引用具体响应位置 22/24；但引用不等于 PIM 改变
+  了标签，很多是“PIM 在水印/边缘处高响应”的解释。
+
+**改对**
+
+- `EB eb_gen_003_monkey__original`：D 局部 Uncertain → C Not tampered
+  （真值 Not tampered）；C 报告引用 PIM 在右下角水印区的高响应，并说明
+  水印不是内容编辑。但同一图 C 的整图/总体变成 Real（真值 AI-generated/
+  Fake），D 的整图/总体是 AI-generated/Fake；PIM 在局部上帮了忙，却在
+  整图上造成净损失。
+- `COL canong3_kodakdcs330_sub_01__spliced`：D 整图 AI-generated →
+  C Real（真值 Real），局部均 Tampered；C 报告引用 TruFor+PIM 的高响应
+  区域。局部/总体不变，整图来源改对。
+- `COL canonxt_kodakdcs330_sub_04__spliced`：D 整图 AI-generated →
+  C Real（真值 Real），局部均 Tampered；C 报告引用 PIM/TruFor 在
+  `[0,347,359,943]` 的高响应。整图来源改对。
+
+**改错**
+
+- `EB eb_gen_003_monkey__edited`：D 局部 Tampered（正确）→ C Uncertain
+  （错误）；C 报告把 PIM 高响应与“Imagen”水印关联，认为不是内容编辑，
+  因而把局部降为 Uncertain。PIM 在这里干扰了原本正确的局部判定。
+- `EB eb_gen_001_dog__edited`：D 整图 AI-generated（正确）→ C Real
+  （错误）；局部均 Tampered。C 报告明确说 PIM 高响应在水印、不支持局部
+  篡改，但整图来源仍被拉成 Real；PIM 未帮助局部，整图反而改错。
+- `EB eb_gen_003_monkey__original`：除上面的局部改对外，D 整图
+  AI-generated（正确）→ C Real（错误），总体 D Fake（正确）→ C Real
+  （错误）；PIM 的局部判断与水印解释没有转化为整图/总体正确。
+
+**标签不变但位置变化（8 张）**
+
+- `AS 39406_0`：IoU 0.283→0.551；`AS 39549_0`：0.828→0.916；
+  `COL canong3_canonxt_sub_02`：0.928→0.996；
+  `COL canong3_kodakdcs330_sub_01`：0.842→0.972；
+  `COL nikond70_canonxt_sub_04`：D 无框 → C 有框但 IoU 仍 0；
+  `EB 000_cat edited`：0.490→0.426（变差）；
+  `EB 001_dog edited`：D 无框 → C IoU 0.378；
+  `EB 003_monkey edited`：0.138→0（C 变 Uncertain，框消失）。
+- 总体上 PIM 让 IoU 提升的案例多于下降，但提升集中在原本已判对的图；
+  它没有把任何一张“局部判错且无框”的编辑图带到正确标签，除
+  `EB 003_monkey original` 的局部标签外。
+
+**结论：PIM 在这批图上的作用**
+
+- 有帮助的情况：
+  - Columbia 的 `sub_01`、`sub_04`：C 用 PIM 把整图来源从 AI-generated
+    拉回 Real，局部仍 Tampered；这是整图来源的明确收益。
+  - 定位：AS `39406_0`、AS `39549_0`、COL `sub_02`、COL `sub_01` 的 IoU
+    提升，`EB 001_dog edited` 从无框到有框；C 已定位数 8/12 vs D 7/12。
+  - `EB 003_monkey original` 的局部标签从 Uncertain 改对为 Not tampered，
+    但同一图整图/总体反而变错。
+- 受干扰的情况：
+  - `EB 003_monkey edited`：局部 Tampered→Uncertain，PIM 把水印响应
+    当成不利于编辑的证据。
+  - `EB 001_dog edited`、`EB 003_monkey original`：整图来源
+    AI-generated→Real，PIM 未支持局部编辑却改变了整图结论。
+  - `EB 000_cat edited`：IoU 0.490→0.426，标签不变但框变差。
+- 净结果：局部 20/24 持平，整图 14/24 持平，总体 D 22/24 略高于 C
+  21/24；PIM 增加了 1 次调用和约 4.7 s/图（缓存状态不同，不能把全部差异
+  归因于 PIM 计算），且没有带来局部/整图的净提升。它在这批图上更适合作为
+  Columbia 类整图来源的补充证据，而不是默认增加局部召回的稳定手段。
+
+**产物**
+
+- D：`sft_data/deep_eval24_20261202/D/{records.json,run_meta.json,traces/}`。
+- 对照：`sft_data/deep_eval24_20261202/comparison_D_vs_C/
+  {per_image.csv,summary.json,report.md}`。
+- 脚本：`scripts/analyze_dual_vs_triple.py`。
+- C 直接复用 §14.48 结果；全量 `pytest -q` 沿用 **1735 passed, 4 skipped**。
+
+**边界**
+
+- 只补跑 D，未重跑 C；C 的缓存与 D 相同，但 C 的 PIM 产物早于 D，D 没有
+  PIM 计算，耗时差异不能当作纯 PIM 成本。
+- 24 图小批；AutoSplice/Columbia/EditBench 的选择会影响绝对值，不能外推。
+- PIM 引用是报告文本与位置的人工核对，不是反事实消融；“改对/改错”只指
+  本批 D/C 标签差，不代表 PIM 单独造成。
+- 未训练、未改规则、未改阈值/专家实现，未转 final_v2，未使用 EditBench
+  100 对完整留出集。
