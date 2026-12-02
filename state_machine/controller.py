@@ -34,6 +34,7 @@ from utils.parser import Parser
 from utils.reliability import ReliabilityTable
 from utils.logger import SessionLogger, log_operation
 from state_machine.evidence_rectifier import EvidenceRectifier
+from state_machine.candidate_regions import build_candidates
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
 from utils.joint_verdict import extract as extract_joint_verdict
 from utils.bbox_review import review_flags as review_region_flags
@@ -1078,6 +1079,42 @@ class ForensicStateMachine:
                             # A summary is an aid, never a reason to fail a
                             # measurement that already succeeded.
                             pass
+
+                    # Numbered candidate regions from the maps already
+                    # delivered by the local experts.  This is a view of those
+                    # measurements; it never calls an expert and never uses
+                    # masks or ground truth.  If only one local expert has
+                    # returned, its candidates are delivered normally.
+                    if expert_result.source in ("trufor_expert", "pim_expert"):
+                        local_maps = {}
+                        for source_name in ("trufor_expert", "pim_expert"):
+                            if source_name not in measured_sources:
+                                continue
+                            local_expert = self._experts.get(source_name)
+                            if local_expert is None:
+                                continue
+                            getter = getattr(local_expert, "delivered_maps", None)
+                            if callable(getter):
+                                maps = getter() or {}
+                            elif source_name == "pim_expert":
+                                maps = {
+                                    "map": getattr(local_expert, "_last_map", None),
+                                    "conf": None,
+                                }
+                            else:
+                                maps = {}
+                            if maps.get("map") is not None:
+                                local_maps[source_name] = maps
+                        if local_maps:
+                            try:
+                                evidence_token["candidate_regions"] = build_candidates(
+                                    local_maps, h, w,
+                                    source_labels=self._call_by_source,
+                                    evidence_ids=measured_sources)
+                            except Exception:  # noqa: BLE001
+                                # Candidate discovery is an aid; never fail a
+                                # measurement that already succeeded.
+                                pass
 
                     # 这次投递给模型的是什么形状（阶段 4.3）：token 自己记住，
                     # 账本、转换与审计都据此判断"模型当时能引用哪些字段"，
