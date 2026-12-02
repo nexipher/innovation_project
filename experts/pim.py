@@ -228,6 +228,84 @@ class PIMExpert(BaseExpert):
         )
 
     # -- artifacts -----------------------------------------------------
+    def region_summary(self, region_pixels: List[int],
+                       region_normalized: Optional[List[int]] = None,
+                       region_source: str = "model_bbox",
+                       image_shape: Optional[tuple] = None) -> Dict[str, object]:
+        """Summarise the existing PIM map inside one requested region.
+
+        This is a view of the delivered map, not a second model call.  It
+        answers two different questions and keeps them separate:
+
+        * how much high response is inside the model's requested bbox;
+        * where the PIM map actually responds (its high-response bbox), even
+          when that response falls outside the requested bbox.
+
+        Masks and ground truth never enter this method.
+        """
+        if self._last_map is None:
+            return {}
+        import cv2
+
+        source_h, source_w = (tuple(int(v) for v in image_shape[:2])
+                              if image_shape is not None else self._last_map.shape[:2])
+        map_array = np.asarray(self._last_map, dtype=np.float64)
+        if map_array.shape[:2] != (source_h, source_w):
+            map_array = cv2.resize(map_array, (source_w, source_h),
+                                   interpolation=cv2.INTER_LINEAR)
+        ymin, xmin, ymax, xmax = [int(round(float(v))) for v in region_pixels]
+        ymin = max(0, min(source_h - 1, ymin))
+        xmin = max(0, min(source_w - 1, xmin))
+        ymax = max(ymin + 1, min(source_h, ymax))
+        xmax = max(xmin + 1, min(source_w, xmax))
+        region = map_array[ymin:ymax, xmin:xmax]
+        high = region >= HIGH
+        high_all = map_array >= HIGH
+        high_count = int(high_all.sum())
+        summary: Dict[str, object] = {
+            "summary_kind": "pim_region",
+            "region_source": region_source,
+            "requested_region_normalized_1000": (
+                [int(v) for v in region_normalized]
+                if region_normalized is not None else None),
+            "region_pixels": [ymin, xmin, ymax, xmax],
+            "pim_high_fraction": float(high.mean()),
+            "pim_peak": float(region.max()),
+            "pim_mean": float(region.mean()),
+            "pim_high_response_fraction_global": float(high_all.mean()),
+            "high_response_threshold": HIGH,
+        }
+        if high_count:
+            high_y, high_x = np.where(high_all)
+            high_bbox = [int(high_y.min()), int(high_x.min()),
+                         int(high_y.max()) + 1, int(high_x.max()) + 1]
+            inside = int(high[high_all[ymin:ymax, xmin:xmax]].sum())
+            summary.update({
+                "pim_high_response_bbox_normalized_1000": _norm_bbox(
+                    high_bbox, source_w, source_h),
+                "pim_high_response_bbox_pixels": high_bbox,
+                "pim_high_response_source": "anomaly_region",
+                "pim_high_inside_requested_fraction": (
+                    float(inside / high_count) if high_count else None),
+                "pim_high_response_overlaps_requested": bool(inside),
+            })
+        else:
+            summary.update({
+                "pim_high_response_bbox_normalized_1000": None,
+                "pim_high_response_bbox_pixels": None,
+                "pim_high_response_source": "no_high_response",
+                "pim_high_inside_requested_fraction": None,
+                "pim_high_response_overlaps_requested": False,
+            })
+        summary["note"] = (
+            "PIM has no image-level score or confidence map. "
+            "`pim_high_fraction` is measured inside the model-requested bbox; "
+            "`pim_high_response_bbox_normalized_1000` is where the PIM map "
+            "actually responds and may lie outside that requested bbox. "
+            "The response is a candidate, not proof; judge it against the "
+            "original content.")
+        return summary
+
     @staticmethod
     def _color(array: np.ndarray) -> np.ndarray:
         import cv2
@@ -319,6 +397,164 @@ class PIMExpert(BaseExpert):
                 "region_normalized_1000": region_normalized,
                 "source_size": [source_h, source_w],
                 "map_size": [int(map_array.shape[0]), int(map_array.shape[1])],
+                "crop_size": [crop_h, crop_w],
+            }
+        return artifacts, layout
+
+    def render_aligned_evidence(self, img_bgr: np.ndarray,
+                                region_pixels: Optional[List[int]] = None,
+                                region_normalized: Optional[List[int]] = None,
+                                trufor_map: Optional[np.ndarray] = None,
+                                trufor_conf: Optional[np.ndarray] = None):
+        """Render one aligned evidence board for PIM + prior TruFor maps.
+
+        The crop covers both the model's requested region and PIM's actual
+        high-response bbox, so a response outside the requested box remains
+        visible.  Every panel uses the same crop and the same two overlays:
+        green = requested region, white = PIM high-response bbox.  PIM and
+        TruFor maps are views of the measurements already taken; no expert is
+        called again.  If TruFor maps are absent, only the two PIM panels are
+        returned.
+        """
+        if self._last_map is None:
+            return {}, {}
+        import cv2
+        from experts.trufor import TruForExpert
+
+        source_h, source_w = img_bgr.shape[:2]
+
+        def _resize(array):
+            if array is None:
+                return None
+            array = np.asarray(array, dtype=np.float64)
+            if array.shape[:2] != (source_h, source_w):
+                array = cv2.resize(array, (source_w, source_h),
+                                   interpolation=cv2.INTER_LINEAR)
+            return array
+
+        pim_map = _resize(self._last_map)
+        trufor_map = _resize(trufor_map)
+        trufor_conf = _resize(trufor_conf)
+        if region_pixels is None:
+            request = [0, 0, source_h, source_w]
+            request_norm = [0, 0, 1000, 1000]
+        else:
+            request = [int(round(float(v))) for v in region_pixels]
+            request[0] = max(0, min(source_h - 1, request[0]))
+            request[1] = max(0, min(source_w - 1, request[1]))
+            request[2] = max(request[0] + 1, min(source_h, request[2]))
+            request[3] = max(request[1] + 1, min(source_w, request[3]))
+            request_norm = (
+                [max(0, min(1000, int(v))) for v in region_normalized]
+                if region_normalized is not None
+                else _norm_bbox(request, source_w, source_h))
+
+        high = pim_map >= HIGH
+        if high.any():
+            high_y, high_x = np.where(high)
+            response = [int(high_y.min()), int(high_x.min()),
+                        int(high_y.max()) + 1, int(high_x.max()) + 1]
+            response_norm = _norm_bbox(response, source_w, source_h)
+        else:
+            response = None
+            response_norm = None
+
+        if response is None:
+            union = list(request)
+        else:
+            union = [min(request[0], response[0]),
+                     min(request[1], response[1]),
+                     max(request[2], response[2]),
+                     max(request[3], response[3])]
+        pad = max(4, int(round(min(union[2] - union[0],
+                                   union[3] - union[1]) * 0.05)))
+        union = [max(0, union[0] - pad), max(0, union[1] - pad),
+                 min(source_h, union[2] + pad), min(source_w, union[3] + pad)]
+        ymin, xmin, ymax, xmax = union
+        if ymax <= ymin or xmax <= xmin:
+            ymin, xmin, ymax, xmax = 0, 0, source_h, source_w
+        union_norm = _norm_bbox([ymin, xmin, ymax, xmax], source_w, source_h)
+        full = (ymin, xmin, ymax, xmax) == (0, 0, source_h, source_w)
+        region_source = "full_frame" if full else "aligned_requested_and_response"
+
+        def _draw(content: np.ndarray, request_bbox, response_bbox,
+                  colourise: bool) -> np.ndarray:
+            if colourise:
+                content = cv2.applyColorMap(
+                    np.clip(content * 255.0, 0, 255).astype(np.uint8),
+                    cv2.COLORMAP_JET)
+            else:
+                content = content.copy()
+            height, width = content.shape[:2]
+
+            def _rect(bbox, colour):
+                if bbox is None:
+                    return
+                x0 = max(0, min(width - 1, int(bbox[1]) - xmin))
+                y0 = max(0, min(height - 1, int(bbox[0]) - ymin))
+                x1 = max(0, min(width - 1, int(bbox[3]) - xmin))
+                y1 = max(0, min(height - 1, int(bbox[2]) - ymin))
+                if x1 > x0 and y1 > y0:
+                    cv2.rectangle(content, (x0, y0), (x1, y1), colour, 2)
+
+            _rect(request_bbox, (0, 255, 0))
+            _rect(response_bbox, (255, 255, 255))
+            return content
+
+        original = img_bgr[ymin:ymax, xmin:xmax].copy()
+        pim_crop = pim_map[ymin:ymax, xmin:xmax]
+        panels = [
+            ("original_crop", _draw(original, request, response, False),
+             "Original image — aligned crop", "ORIGINAL", "SAME CROP", False),
+            ("pim_anomaly_map", _draw(pim_crop, request, response, True),
+             "PIM anomaly map — aligned crop",
+             "HIGH response (red)", "LOW response (blue)", True),
+        ]
+        if trufor_map is not None:
+            panels.append(
+                ("trufor_anomaly_map",
+                 _draw(trufor_map[ymin:ymax, xmin:xmax], request, response, True),
+                 "TruFor anomaly map — aligned crop",
+                 "HIGH response (red)", "LOW response (blue)", True))
+        if trufor_conf is not None:
+            panels.append(
+                ("trufor_confidence_map",
+                 _draw(trufor_conf[ymin:ymax, xmin:xmax], request, response, True),
+                 "TruFor confidence map — aligned crop",
+                 "HIGH reliability (red)", "LOW reliability (blue)", True))
+
+        footer = ("green box = requested region; white box = PIM high-response "
+                  "bbox; all panels share one content crop")
+        artifacts: Dict[str, np.ndarray] = {}
+        layout: Dict[str, dict] = {}
+        crop_h, crop_w = ymax - ymin, xmax - xmin
+        for name, content, title, high_label, low_label, colour_bar in panels:
+            canvas, content_box, canvas_size = TruForExpert._compose_artifact(
+                content, title, high_label, low_label,
+                colour_bar=colour_bar, footer=footer)
+            artifacts[name] = canvas
+            layout[name] = {
+                "title": title,
+                "content_box": content_box,
+                "canvas_size": canvas_size,
+                "low_colour": "blue" if colour_bar else None,
+                "high_colour": "red" if colour_bar else None,
+                "low_label": low_label,
+                "high_label": high_label,
+                "content_area": (
+                    "full original-image frame" if full
+                    else "aligned requested region + PIM response crop"),
+                "region_source": region_source,
+                "region_pixels": [ymin, xmin, ymax, xmax],
+                "region_normalized_1000": union_norm,
+                "requested_region_pixels": request,
+                "requested_region_normalized_1000": request_norm,
+                "pim_high_response_bbox_pixels": response,
+                "pim_high_response_bbox_1000": response_norm,
+                "overlay_legend": footer,
+                "aligned_evidence": True,
+                "source_size": [source_h, source_w],
+                "map_size": [int(pim_map.shape[0]), int(pim_map.shape[1])],
                 "crop_size": [crop_h, crop_w],
             }
         return artifacts, layout

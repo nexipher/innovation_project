@@ -1,0 +1,131 @@
+{
+  "schema": "pim_joint_consistency/1",
+  "note": "3 forged eval10 cases + 2 authentic stress cases; fixed probe->trufor->pim, same bbox; masks offline only",
+  "samples": [
+    {
+      "sample_id": "val__autosplice__40489__2__q95",
+      "category": "true_local_edit_low_reliability",
+      "note": "真实局部编辑；TruFor 高响应在面部但可靠性低，PROBE 假高",
+      "dataset": "AutoSplice_q95",
+      "group": "AutoSplice_Forged",
+      "source_role": "autosplice_forged",
+      "source_id": "40489",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/40489_2.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/40489_mask.png",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "bbox": [
+        100,
+        150,
+        600,
+        900
+      ],
+      "expected_action": "pim",
+      "set": "original_dev"
+    },
+    {
+      "sample_id": "val__autosplice__43686__1__q95",
+      "category": "true_local_edit_low_reliability",
+      "note": "真实局部编辑；TruFor 高响应在头部但可靠性低",
+      "dataset": "AutoSplice_q95",
+      "group": "AutoSplice_Forged",
+      "source_role": "autosplice_forged",
+      "source_id": "43686",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/43686_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/43686_mask.png",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "bbox": [
+        150,
+        0,
+        850,
+        800
+      ],
+      "expected_action": "pim",
+      "set": "original_dev"
+    },
+    {
+      "sample_id": "val__autosplice__57276__0__q95",
+      "category": "true_local_edit_hard",
+      "note": "真实局部编辑；PROBE/TruFor 均低分，前版 Base 漏检",
+      "dataset": "AutoSplice_q95",
+      "group": "AutoSplice_Forged",
+      "source_role": "autosplice_forged",
+      "source_id": "57276",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/57276_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/57276_mask.png",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "bbox": [
+        0,
+        0,
+        1000,
+        800
+      ],
+      "expected_action": "pim",
+      "set": "original_dev"
+    },
+    {
+      "sample_id": "val__autosplice__47131__authentic__q95",
+      "category": "authentic_watermark_response",
+      "note": "未编辑；历史 TruFor 高响应在水印处，曾误报局部篡改",
+      "dataset": "AutoSplice_q95",
+      "group": "AutoSplice_Authentic",
+      "source_role": "autosplice_authentic",
+      "source_id": "47131",
+      "path": "dataset/AutoSplice_q95/Authentic/47131.jpg",
+      "mask_path": null,
+      "label": "Real",
+      "local_label": "Not tampered",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Not tampered"
+      },
+      "bbox": [
+        0,
+        20,
+        172,
+        224
+      ],
+      "expected_action": "close",
+      "set": "authentic_stress"
+    },
+    {
+      "sample_id": "val__autosplice__65547__authentic__q95",
+      "category": "authentic_natural_edge",
+      "note": "未编辑；历史 TruFor 高响应在肩部/衣领与墙面交界，局部曾判 Uncertain",
+      "dataset": "AutoSplice_q95",
+      "group": "AutoSplice_Authentic",
+      "source_role": "autosplice_authentic",
+      "source_id": "65547",
+      "path": "dataset/AutoSplice_q95/Authentic/65547.jpg",
+      "mask_path": null,
+      "label": "Real",
+      "local_label": "Not tampered",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Not tampered"
+      },
+      "bbox": [
+        470,
+        320,
+        1000,
+        1000
+      ],
+      "expected_action": "close",
+      "set": "authentic_stress"
+    }
+  ]
+}

@@ -215,6 +215,13 @@ class EvidenceTokenizer:
         for key in ("map_size", "confidence_map_size"):
             if metadata.get(key):
                 token[key] = list(metadata[key])
+        # PIM's actual high-response region is a localisation fact, not a score.
+        # Keep it in the full token for review and for the model-visible
+        # summary; it is never turned into a numeric score.
+        for key in ("high_response_bbox_xyxy", "high_response_bbox_1000",
+                    "high_response_source"):
+            if metadata.get(key) is not None:
+                token[key] = metadata[key]
 
         return token
 
@@ -418,6 +425,17 @@ class EvidenceTokenizer:
                             "measurement. It may be used as a starting local "
                             "region, but keep it distinct from the original-"
                             "image content you describe.")
+                    elif source == "aligned_requested_and_response":
+                        content_area = "aligned requested region + PIM response crop"
+                        visible_region = list(region)
+                        inspection_note = (
+                            "This crop covers both the region you requested and "
+                            "PIM's actual high-response bbox, so a response "
+                            "outside your requested box remains visible. Green "
+                            "rectangle = your requested region; white rectangle "
+                            "= PIM high-response bbox. The panels share this "
+                            "crop; a response outside the green box is not in "
+                            "the region you asked about.")
                     else:
                         content_area = "requested inspection crop"
                         visible_region = list(region)
@@ -433,18 +451,57 @@ class EvidenceTokenizer:
                         "content_area": content_area,
                         "inspection_region_source": source,
                         "region_normalized_1000": visible_region,
-                        "note": ("The original, anomaly and confidence panels "
-                                 "show the SAME content region at the same "
-                                 "content size. Titles and legends are outside "
-                                 "the content. Never use a pixel size or layout "
-                                 "value as a bbox. " + inspection_note),
+                        **({"requested_region_normalized_1000": item.get(
+                            "requested_region_normalized_1000")}
+                           if item.get("requested_region_normalized_1000") is not None
+                           else {}),
+                        **({"pim_high_response_bbox_1000": item.get(
+                            "pim_high_response_bbox_1000")}
+                           if item.get("pim_high_response_bbox_1000") is not None
+                           else {}),
+                        **({"overlay_legend": item.get("overlay_legend")}
+                           if item.get("overlay_legend") else {}),
+                        "note": ("The panels show the SAME content region at the "
+                                 "same content size. Titles and legends are "
+                                 "outside the content. Never use a pixel size or "
+                                 "layout value as a bbox. " + inspection_note),
                     }
             artifacts = token.get("visual_artifacts")
             if artifacts:
                 visible["visual_artifacts"] = list(artifacts)
                 has_confidence = any(
                     "confidence" in str(key) for key in layout_source)
-                if has_confidence:
+                aligned = bool(token.get("aligned_evidence")) or any(
+                    item.get("aligned_evidence")
+                    for item in layout_source.values()
+                    if isinstance(item, dict))
+                if aligned:
+                    visible["artifact_meaning"] = (
+                        "Attached order: original crop, PIM anomaly map, "
+                        "TruFor anomaly map, TruFor confidence map. All panels "
+                        "show the SAME crop at the same content size; titles "
+                        "and legends are outside the content. The crop covers "
+                        "both the region you requested and PIM's actual "
+                        "high-response bbox. Green rectangle = your requested "
+                        "region; white rectangle = PIM's high-response bbox. "
+                        "A white response outside the green box is not in the "
+                        "region you asked about. PIM has NO image-level score "
+                        "and NO confidence map; do not dismiss its map for that "
+                        "reason. Judge it by where the response falls and "
+                        "whether that location matches the original content. "
+                        "Then say whether it supports or conflicts with the "
+                        "TruFor anomaly/confidence evidence. In the PIM and "
+                        "TruFor anomaly maps, blue = low response and red = high "
+                        "response; in the TruFor confidence map, blue = low "
+                        "reliability and red = high reliability. A bright region "
+                        "is a candidate, not proof; low reliability means do not "
+                        "lean on it. Do not assert a specific editing process "
+                        "from a map. Predicted boxes use original-image "
+                        "normalized [0,1000]; pixel dimensions and layout values "
+                        "are not bboxes. The maps are not whole-image "
+                        "generation scores."
+                    )
+                elif has_confidence:
                     visible["artifact_meaning"] = (
                         "Attached order: original crop, anomaly-map crop, "
                         "confidence-map crop. All three panels show the SAME "
@@ -496,21 +553,41 @@ class EvidenceTokenizer:
                 # separate from the whole-image/TruFor score: it answers
                 # "what is happening inside this region", not "is this image
                 # tampered".  Pixel bounds and masks stay out of the pack.
-                visible["region_summary"] = {
-                    key: summary.get(key) for key in (
-                        "requested_region_normalized_1000", "region_source",
-                        "anomaly_high_fraction", "anomaly_peak",
-                        "anomaly_mean", "confidence_mean",
-                        "low_confidence_fraction", "high_response_threshold")
-                    if summary.get(key) is not None
-                }
-                visible["region_summary"]["note"] = (
-                    "Computed from the delivered anomaly/confidence maps for "
-                    "the requested region; not a new measurement and not a "
-                    "ground-truth mask. Use it to judge whether the region's "
-                    "key content is covered and whether that coverage is "
-                    "reliable."
-                )
+                if summary.get("summary_kind") == "pim_region":
+                    visible["region_summary"] = {
+                        key: summary.get(key) for key in (
+                            "summary_kind", "requested_region_normalized_1000",
+                            "region_source", "pim_high_fraction", "pim_peak",
+                            "pim_mean", "pim_high_response_fraction_global",
+                            "pim_high_response_bbox_normalized_1000",
+                            "pim_high_inside_requested_fraction",
+                            "pim_high_response_overlaps_requested",
+                            "pim_high_response_source", "high_response_threshold")
+                        if summary.get(key) is not None
+                    }
+                    visible["region_summary"]["note"] = (
+                        "PIM has no image-level score or confidence map. "
+                        "`pim_high_fraction` is inside the model-requested "
+                        "bbox; `pim_high_response_bbox_normalized_1000` is "
+                        "where PIM actually responds, which may be outside "
+                        "that bbox. This is map evidence, not a ground-truth "
+                        "mask; judge it against the original content.")
+                else:
+                    visible["region_summary"] = {
+                        key: summary.get(key) for key in (
+                            "requested_region_normalized_1000", "region_source",
+                            "anomaly_high_fraction", "anomaly_peak",
+                            "anomaly_mean", "confidence_mean",
+                            "low_confidence_fraction", "high_response_threshold")
+                        if summary.get(key) is not None
+                    }
+                    visible["region_summary"]["note"] = (
+                        "Computed from the delivered anomaly/confidence maps for "
+                        "the requested region; not a new measurement and not a "
+                        "ground-truth mask. Use it to judge whether the region's "
+                        "key content is covered and whether that coverage is "
+                        "reliable."
+                    )
             return visible
 
         record = None

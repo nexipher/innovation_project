@@ -6654,3 +6654,114 @@ Tool Target & Hypothesis: PIM — 同一区域覆盖不足，调用 PIM 补一�
 PIM 是诊断手段，不是默认策略；PIM 区域统计与 mask 只在离线分析中使用。
 本轮未训练、未改阈值/专家/控制器默认行为、未转 final_v2、未使用 EditBench
 100 对留出集。
+
+### 14.46 2026-12-02 PIM 对齐证据与深判结案一致性
+
+**代码改动**
+
+- `experts/pim.py`
+  - 新增 `region_summary()`：在 PIM 原图上按模型请求 bbox 计算
+    `pim_high_fraction`、`pim_peak`、`pim_mean`，同时给出 PIM 实际高响应 bbox
+    `pim_high_response_bbox_normalized_1000`、全局高响应比例和
+    `pim_high_inside_requested_fraction`；明确区分“请求区域”和“实际响应区域”。
+  - 新增 `render_aligned_evidence()`：把原图、PIM 异常图、TruFor 异常图和
+    TruFor 可靠性图裁到同一内容坐标；绿色矩形标请求区域，白色矩形标 PIM
+    实际高响应 bbox。裁剪范围是请求区域与 PIM 高响应 bbox 的并集，因此响应
+    在请求框外也可见。没有第二次专家调用。
+- `experts/trufor.py`：新增 `delivered_maps()`，只读返回上次测量的 `map/conf`，
+  供 PIM 对齐展示使用。
+- `state_machine/controller.py`
+  - `FORENSIC_EVIDENCE_PRESENTATION=aligned_pim` 时，PIM token 使用四面板对齐
+    图；PIM 调用没有 bbox 时回退到前一次 TruFor 请求区域。
+  - `region_summary` 对新版 PIM 开放，旧版 `region_summary` 模式仍不给 PIM
+    摘要，保持旧包可对照。
+  - 新增深判 LAST CHECK `closing_consistency`：候选 verdict 已满足合法标签
+    和非空 report，但文本把仍可用、未调用的工具说成某个 `Uncertain` 分项的
+    缺口/影响因素时，发一次澄清；模型可选择调用或解释为何可带不确定性结案。
+    单独提到工具、或只有 `Uncertain` 而文本没有“需要/影响/复核”等缺口表述时
+    不触发。
+- `state_machine/evidence_tokenizer.py`
+  - PIM 分支增加 `region_summary`（PIM 高响应字段）和
+    `aligned_evidence` 的 artifact 说明；`artifact_layout` 增加请求区域、
+    PIM 实际响应 bbox、overlay legend。
+  - TruFor/PIM 的字段仍走同一 local capability；PIM 继续没有图级分数。
+- `utils/evidence_ledger.py`：登记 PIM 区域摘要的数值和 PIM 源名称，避免模型
+  正确引用区域数值时被误判为 fabricated。
+- `mllm/message_builder.py`：深判且工具集含 PIM 时追加 PIM 判读要求（高响应
+  落在哪个部位、是否在请求框内、与 TruFor 是支持还是分歧；无图级分数不等于
+  无证据；自然边缘/水印/背景响应不能单独支撑 `Tampered`；局部 Uncertain 且
+  PIM 未测时先决定是否补测）。区域图上限从 3 提到 4（对齐面板）。
+- `scripts/run_deep_eval7.py`：新增 `--last-check`，run_meta 记录
+  `last_check`、证据呈现模式和 PIM guidance 开关。
+- 测试：新增 `tests/test_pim_aligned_evidence.py`、
+  `tests/test_closing_consistency.py`，更新区域图上限测试。
+
+**65749：三段回放**
+
+| 配置 | 实际动作 | 局部 | 是否有“需要 PIM 但未调用”矛盾 | 说明 |
+|---|---|---|---|---|
+| 原 eval10 LoRA trace | 无调用 | Uncertain | 有 | 旧输出仍说“PIM 不会补出更强判据”，同时说“需要复核” |
+| 新提示/对齐 PIM（`65749_lora_new2`） | 无调用 | Not tampered | 无 | 模型把插口/网口边缘解释为自然结构边界，明确写 PIM 不会补出更强判据；没有触发检查 |
+| 旧提示 + 新检查（`65749_lora_consistency_test`） | `probe→trufor→pim` | Uncertain | 无 | 旧提示复现“需要 PIM 复核”；`closing_consistency` 触发，PIM 实际执行并完成结案 |
+
+- 新提示 run 的最终 report：`整图来源支持 AI 生成；TruFor 低响应覆盖自然边界，
+  局部无篡改证据，PIM 未调用。` 局部 `Not tampered`，与真值一致；没有 PIM 调用。
+- 旧提示 + 新检查 run 的检查记录：`kind=closing_consistency`、`cited_tools=["pim"]`、
+  `uncertain_dimensions=["local_manipulation"]`、`after_check="called"`、
+  `called_tool="pim"`；PIM 返回后最终 `Fake/AI-generated/Uncertain`。这证明检查
+  路径能让原 adapter 发出调用并执行，但补测后局部仍保持 Uncertain，没有新增
+  bbox。
+- 结论：最终新提示下**原矛盾消失**；不是因为模型执行了 PIM，而是它把疑点
+  重新判为自然边界。单独用旧提示复现矛盾时，新的 LAST CHECK 能触发真实
+  PIM 调用并完成结案。两条结果都保留，不能把“新提示没调用”误报成“检查无效”。
+
+**5 图旧/新对照**
+
+- 旧版：`FORENSIC_EVIDENCE_PRESENTATION=region_summary`、
+  `FORENSIC_DEEP_PIM_GUIDANCE=0`、`last_check=false`，旧 PIM 两面板包。
+- 新版：`aligned_pim`、新 PIM 判读提示、`last_check=true`，四面板对齐包。
+- 两臂同一 Base、同一 `probe→trufor→pim` 实测证据、同一 bbox；3 张 forged
+  （40489/43686/57276）+ 2 张 authentic stress（47131 水印响应、65547 自然
+  衣领/背景边缘）。掩码仅离线评分。
+
+| 图 | 真值局部 | 旧局部 | 新局部 | 旧/新最终区域框 | PIM 原疑点高响应 | 新检查 |
+|---|---|---|---|---|---|---:|---|
+| `40489` | Tampered | Not tampered | Not tampered | 无/无 | 52.9% | — |
+| `43686` | Tampered | Uncertain | Uncertain | 无/无 | 51.4% | — |
+| `57276` | Tampered | Not tampered | Not tampered | 无/无 | 13.0% | — |
+| `47131` | Not tampered | Tampered | Tampered | 1/1 | 49.0% | — |
+| `65547` | Not tampered | Tampered | Tampered | 1/1 | 8.6% | — |
+
+- 3 张 forged 的局部正确：旧 0/3，新 0/3；最终框均无，定位没有改善。
+- 2 张 authentic 的误报：旧 2/2，新 2/2；没有增加，但也没有减少。`47131`
+  水印区 PIM 高响应 49.0%，`65547` 衣领/背景边缘 8.6%，新包把位置显示得更
+  清楚，但模型仍判 `Tampered`。
+- `65547` 的最终框从旧 `[470,320,1000,1000]` 变为新
+  `[770,310,1000,570]`，更贴近实际 PIM 响应位置；但真值是 Not tampered，
+  所以这只是误报框变具体，不是定位变对。`47131` 两臂均为 `[0,20,172,224]`。
+- 证据理由有改善：新报告/synthesis 会写出 PIM 实际高响应框和“是否落在请求框
+  内”（例如 40489 `[0,349,1000,866]`、落在请求框内 53.1%；43686
+  `[72,210,1000,1000]`、92.9%），旧报告多数只写“PIM 无分数/仅热图”。
+  但理由更具体没有转成正确的局部标签或真编辑 bbox。
+- 额外调用：5 图两臂都固定执行 `probe→trufor→pim`，没有多调；65749 新提示
+  2 calls，旧提示+检查 3 calls（多出的一次就是 PIM）。
+
+**产物**
+
+- 5 图：`diagnostics_14_46/{samples5.json,old/,new_v2/,
+  comparison/{per_image.csv,summary.json,report.md}}`。
+- 65749：`diagnostics_14_46/{65749_sample.json,65749_lora_new2/,
+  65749_lora_consistency_test/}`。
+- 代码：`experts/{pim,trufor}.py`、`state_machine/{controller,
+  evidence_tokenizer}.py`、`utils/evidence_ledger.py`、
+  `mllm/message_builder.py`、`scripts/run_deep_eval7.py`；
+  新增 `scripts/analyze_joint_pim_consistency.py`。
+- 全量 `pytest -q`：**1728 passed, 4 skipped**。
+
+**边界**
+
+5 图是小批固定证据对照，新版只在 `aligned_pim` 环境开关下启用；旧版对照用
+关闭新提示/LAST CHECK 的方式模拟，不与历史批次逐字等同。65749 是单样本，
+新提示下模型没有发出 PIM 调用，检查路径是用旧提示复现矛盾后验证的。PIM
+区域统计和 mask 只在离线评分中使用；未改默认阈值/专家/控制器默认行为，
+未训练，未转 final_v2，未使用 EditBench 100 对留出集。

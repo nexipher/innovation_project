@@ -1,0 +1,94 @@
+[
+  {
+    "sample_id": "val__autosplice__65749__authentic__q95",
+    "category": "real_edge_false_response",
+    "note": "真图；TruFor 高响应在裁剪右缘，PROBE 假高",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Authentic",
+    "source_role": "autosplice_authentic",
+    "source_id": "65749",
+    "path": "dataset/AutoSplice_q95/Authentic/65749.jpg",
+    "mask_path": null,
+    "label": "Real",
+    "local_label": "Not tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "bbox": [
+      200,
+      200,
+      800,
+      800
+    ],
+    "expected_action": "close",
+    "set": "original_dev",
+    "record_schema": "deep_eval7/1",
+    "arm": "lora_oldprompt_check",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "certainty": "Medium",
+    "report": "整图来源支持 AI 生成，局部因覆盖冲突保持不确定，总体判 Fake。",
+    "synthesis": "PROBE 高分支持整图 AI 生成；TruFor 和 PIM 只覆盖插口/网口边缘，未覆盖内部接缝和硬边，覆盖冲突，局部按 Uncertain，PIM 未补出未覆盖疑点。总体因整图生成判 Fake，局部不确定性由覆盖冲突导致，证据强度 Medium。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.630859,
+    "trufor_score": 0.117181,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.9882352948188782,
+      "anomaly_peak_normalized_1000": [
+        737,
+        345
+      ],
+      "high_response_fraction": 0.08244748975409837
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 3,
+        "mode": "deep",
+        "kind": "closing_consistency",
+        "candidate_verdict": "Fake",
+        "uncertain_dimensions": [
+          "local_manipulation"
+        ],
+        "cited_experts": [
+          "pim_expert"
+        ],
+        "cited_tools": [
+          "pim"
+        ],
+        "evidence": [
+          {
+            "expert": "pim_expert",
+            "tool": "pim",
+            "capability": "local_manipulation",
+            "phrase": "会影响",
+            "snippet": "630859，高于阈值，支持 AI-generated；TruFor 的局部分数为 0.117181，区域内高响应面积约 0.0%，区域可靠性均值 0.9575、低可靠 0.0%；高响应覆盖的疑点不足，原图插口/网口边缘和金属框没有被覆盖，这些硬边会影响是否后期合成的判断，需要 PIM 复核。PIM 未调用前，局部按 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Unce"
+          }
+        ],
+        "after_check": "called",
+        "called_tool": "pim"
+      }
+    ],
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 87.68,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/diagnostics_14_46/65749_lora_consistency_test/traces/forensic_sft_session_20261202_172256_65749.json"
+  }
+]

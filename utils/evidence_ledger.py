@@ -105,6 +105,7 @@ SOURCE_WORDS: Dict[str, tuple] = {
         "局部篡改检测分数", "局部编辑检测器", "局部编辑检测",
         "局部篡改", "局部编辑", "局部操纵", "局部操作",
     ),
+    "pim_expert": ("pim", "pim 专家", "pim专家", "局部异常热图"),
     # 退役专家的**物证词**（压缩/噪声/频域）不算"点名专家"：RULES 6/8 明确
     # 让模型描述可见的块状、模糊与噪点，把"未发现压缩块"读成"引用 jpeg 专家"
     # 就会惩罚遵守提示词的行为（b2 实测发生）。工具原名与"××专家"仍算点名。
@@ -411,7 +412,10 @@ class Ledger:
             if isinstance(region_summary, dict):
                 for key in ("anomaly_high_fraction", "anomaly_peak",
                             "anomaly_mean", "confidence_mean",
-                            "low_confidence_fraction", "high_response_threshold"):
+                            "low_confidence_fraction", "high_response_threshold",
+                            "pim_high_fraction", "pim_peak", "pim_mean",
+                            "pim_high_response_fraction_global",
+                            "pim_high_inside_requested_fraction"):
                     value = region_summary.get(key)
                     if isinstance(value, (int, float)):
                         name = f"region_summary.{key}"

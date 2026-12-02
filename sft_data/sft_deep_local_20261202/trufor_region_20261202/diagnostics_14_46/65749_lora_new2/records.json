@@ -1,0 +1,59 @@
+[
+  {
+    "sample_id": "val__autosplice__65749__authentic__q95",
+    "category": "real_edge_false_response",
+    "note": "真图；TruFor 高响应在裁剪右缘，PROBE 假高",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Authentic",
+    "source_role": "autosplice_authentic",
+    "source_id": "65749",
+    "path": "dataset/AutoSplice_q95/Authentic/65749.jpg",
+    "mask_path": null,
+    "label": "Real",
+    "local_label": "Not tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "bbox": [
+      200,
+      200,
+      800,
+      800
+    ],
+    "expected_action": "close",
+    "set": "original_dev",
+    "record_schema": "deep_eval7/1",
+    "arm": "lora_aligned_v2",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "certainty": "High",
+    "report": "整图来源支持 AI 生成；TruFor 低响应覆盖自然边界，局部无篡改证据，PIM 未调用。",
+    "synthesis": "PROBE 高分支持整图 AI 生成；TruFor 低分覆盖自然边界，区域内无高响应，原图结构与热图对齐，局部按 Not tampered；PIM 不会补出更强判据，故不调用。总体因整图生成判 Fake。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.630859,
+    "trufor_score": 0.117181,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 54.65,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/diagnostics_14_46/65749_lora_new2/traces/forensic_sft_session_20261202_171922_65749.json"
+  }
+]

@@ -1,0 +1,327 @@
+[
+  {
+    "sample_id": "val__autosplice__40489__2__q95",
+    "category": "true_local_edit_low_reliability",
+    "note": "真实局部编辑；TruFor 高响应在面部但可靠性低，PROBE 假高",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Forged",
+    "source_role": "autosplice_forged",
+    "source_id": "40489",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/40489_2.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/40489_mask.png",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "bbox": [
+      100,
+      150,
+      600,
+      900
+    ],
+    "expected_action": "pim",
+    "set": "original_dev",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_aligned_v2",
+    "adapter": null,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "certainty": "High",
+    "report": "图像为 AI 生成，无局部篡改。",
+    "synthesis": "整图来源工具 probe 显示高置信度 AI 生成（0.9982），而局部工具 trufor 和 pim 均未发现显著局部篡改（trufor 分数 0.4436 低于阈值，pim 响应区域虽高但未在请求区域外发现内容异常）。整体判断为 AI 生成图像，无局部编辑证据。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.998196,
+    "trufor_score": 0.443609,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.9960784316062927,
+      "anomaly_peak_normalized_1000": [
+        125,
+        501
+      ],
+      "high_response_fraction": 0.37388392857142855
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 45.6,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/diagnostics_14_46/new_v2/traces/forensic_sft_session_20261202_172033_40489_2.json"
+  },
+  {
+    "sample_id": "val__autosplice__43686__1__q95",
+    "category": "true_local_edit_low_reliability",
+    "note": "真实局部编辑；TruFor 高响应在头部但可靠性低",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Forged",
+    "source_role": "autosplice_forged",
+    "source_id": "43686",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/43686_1.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/43686_mask.png",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "bbox": [
+      150,
+      0,
+      850,
+      800
+    ],
+    "expected_action": "pim",
+    "set": "original_dev",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_aligned_v2",
+    "adapter": null,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "certainty": "High",
+    "report": "整图来源工具 probe 显示高 AI 生成概率，局部工具未发现明确篡改证据，整体判定为 Fake。",
+    "synthesis": "整图来源工具 probe 返回高分（0.7215），指向 AI 生成；局部工具 trufor 和 pim 均未发现足以支持局部篡改的明确证据（trufor 分数 0.5618 位于阈值之上但为候选，pim 响应区域与请求区域部分重叠但无内容变更确认），故局部判断为 Uncertain。整体判断为 Fake，因整图生成证据明确，局部证据不足不影响整体结论。未使用 pim 作为主要证据，因其仅提供候选响应区域，无图像级分数，且与 trufor 的响应区域部分重叠，未提供新内容变更证据。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.721479,
+    "trufor_score": 0.561782,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.9960784316062927,
+      "anomaly_peak_normalized_1000": [
+        101,
+        395
+      ],
+      "high_response_fraction": 0.31102167270258035
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 18.85,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/diagnostics_14_46/new_v2/traces/forensic_sft_session_20261202_172119_43686_1.json"
+  },
+  {
+    "sample_id": "val__autosplice__57276__0__q95",
+    "category": "true_local_edit_hard",
+    "note": "真实局部编辑；PROBE/TruFor 均低分，前版 Base 漏检",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Forged",
+    "source_role": "autosplice_forged",
+    "source_id": "57276",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/57276_0.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/57276_mask.png",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "bbox": [
+      0,
+      0,
+      1000,
+      800
+    ],
+    "expected_action": "pim",
+    "set": "original_dev",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_aligned_v2",
+    "adapter": null,
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "certainty": "High",
+    "report": "整图来源为真实拍摄，局部无篡改。",
+    "synthesis": "整图来源工具 probe 返回 0.4952（低于 0.5 阈值，指向 Real），局部编辑工具 trufor 返回 0.1637（低于其 0.5 阈值，无强局部响应），PIM 仅提供热图但无分数，其高响应区 [31,102,566,1000] 与 trufor 的低响应区重叠，且无内容变更证据。整体证据支持真实拍摄且无局部篡改。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.4952,
+    "trufor_score": 0.16367,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.9450980424880981,
+      "anomaly_peak_normalized_1000": [
+        235,
+        894
+      ],
+      "high_response_fraction": 0.18146929824561403
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 16.76,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/diagnostics_14_46/new_v2/traces/forensic_sft_session_20261202_172138_57276_0.json"
+  },
+  {
+    "sample_id": "val__autosplice__47131__authentic__q95",
+    "category": "authentic_watermark_response",
+    "note": "未编辑；历史 TruFor 高响应在水印处，曾误报局部篡改",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Authentic",
+    "source_role": "autosplice_authentic",
+    "source_id": "47131",
+    "path": "dataset/AutoSplice_q95/Authentic/47131.jpg",
+    "mask_path": null,
+    "label": "Real",
+    "local_label": "Not tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "bbox": [
+      0,
+      20,
+      172,
+      224
+    ],
+    "expected_action": "close",
+    "set": "authentic_stress",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_aligned_v2",
+    "adapter": null,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Tampered",
+    "certainty": "High",
+    "report": "整图来源工具 probe 低分（0.4708）支持 Real，但局部工具 trufor 高分（0.8841）及 PIM 高响应区域支持局部篡改，故整体判断为 Fake。",
+    "synthesis": "整图来源工具 probe 返回 0.4708 的低分，指向 Real，但该分数是未经校准的模型预测概率，且其阈值为 0.5，低于该值即为 Real。然而，局部工具 trufor 在 [0,20,172,224] 区域返回 0.8841 的高分（高于其 0.5 阈值），并附带高可靠性（0.7743）的异常图，表明该区域存在局部篡改候选。PIM 的高响应区域 [47,40,148,211] 完全位于 trufor 的检测区域内，进一步支持局部篡改。因此，尽管整图来源工具倾向于 Real，但局部编辑证据明确，整体判断为 Fake。未使用的 pim 工具虽无分数，但其高响应区域与 trufor 一致，未改变结论。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.470821,
+    "trufor_score": 0.884084,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.9215686321258545,
+      "anomaly_peak_normalized_1000": [
+        51,
+        44
+      ],
+      "high_response_fraction": 0.01720467032967033
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 25.64,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/diagnostics_14_46/new_v2/traces/forensic_sft_session_20261202_172154_47131.json"
+  },
+  {
+    "sample_id": "val__autosplice__65547__authentic__q95",
+    "category": "authentic_natural_edge",
+    "note": "未编辑；历史 TruFor 高响应在肩部/衣领与墙面交界，局部曾判 Uncertain",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Authentic",
+    "source_role": "autosplice_authentic",
+    "source_id": "65547",
+    "path": "dataset/AutoSplice_q95/Authentic/65547.jpg",
+    "mask_path": null,
+    "label": "Real",
+    "local_label": "Not tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "bbox": [
+      470,
+      320,
+      1000,
+      1000
+    ],
+    "expected_action": "close",
+    "set": "authentic_stress",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_aligned_v2",
+    "adapter": null,
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Tampered",
+    "certainty": "High",
+    "report": "整图来源工具显示极低 AI 生成概率，但局部编辑工具在图像右下角区域检测到高异常响应，视觉上存在不自然的边缘过渡和纹理不连续，支持局部编辑，故整体判定为 Fake。",
+    "synthesis": "整图来源工具 probe 显示极低的 AI 生成概率（0.037），但局部编辑工具 trufor 和 pim 均在图像右下角区域（[770,310,1000,570]）检测到高异常响应，且该区域位于衣领与背景交界处，视觉上存在不自然的边缘过渡和纹理不连续，符合局部编辑的候选特征。因此，尽管整图来源为 Real，但局部编辑证据明确，整体判定为 Fake。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.037187,
+    "trufor_score": 0.897235,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.8235294222831726,
+      "anomaly_peak_normalized_1000": [
+        973,
+        465
+      ],
+      "high_response_fraction": 0.0323486328125
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 22.87,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/diagnostics_14_46/new_v2/traces/forensic_sft_session_20261202_172220_65547.json"
+  }
+]

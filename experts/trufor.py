@@ -927,6 +927,16 @@ class TruForExpert(ExternalScoreExpert):
             }
         return artifacts
 
+    def delivered_maps(self):
+        """The anomaly/confidence arrays from the last measurement, if any.
+
+        Read-only view for a later map-only expert's aligned presentation.  No
+        new measurement and no mutation of the cached arrays.
+        """
+        if not self._last:
+            return {"map": None, "conf": None}
+        return {"map": self._last.get("map"), "conf": self._last.get("conf")}
+
 
 def _entropy(array: np.ndarray, bins: int = 32) -> float:
     """Shannon entropy of the (normalised) response distribution, in bits."""

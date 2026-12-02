@@ -100,6 +100,9 @@ def main() -> int:
     parser.add_argument("--pim-bbox", action="store_true",
                         help="also pass the sample bbox to a fixed PIM call; default "
                              "keeps PIM whole-image as in the prior runs")
+    parser.add_argument("--last-check", action="store_true",
+                        help="enable the shared deep LAST CHECK, including the "
+                             "closing-consistency review")
     args = parser.parse_args()
     if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
         raise SystemExit("GPU 未授权：设置 FORENSIC_ALLOW_GPU=1")
@@ -133,7 +136,7 @@ def main() -> int:
     fsm = build_pipeline(
         "qwen", greedy=True, inference_mode="non-thinking",
         local_files_only=True, tools=("probe", "trufor", "pim"),
-        request_mode="deep", first_look=False, last_check=False,
+        request_mode="deep", first_look=False, last_check=args.last_check,
         fast_first_look=False, fast_real_guard=False,
         adapter_path=str(Path(args.adapter).resolve()) if args.adapter else None)
     fixed_calls = [x.strip() for x in args.fixed_calls.split(",") if x.strip()]
@@ -223,7 +226,11 @@ def main() -> int:
         "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
         "request_mode": "deep",
         "first_look": False,
-        "last_check": False,
+        "last_check": args.last_check,
+        "evidence_presentation": os.environ.get(
+            "FORENSIC_EVIDENCE_PRESENTATION", ""),
+        "deep_pim_guidance": os.environ.get(
+            "FORENSIC_DEEP_PIM_GUIDANCE", "1"),
         "tools": ["probe", "trufor", "pim"],
         "fixed_calls": fixed_calls,
         "allow_followup": args.allow_followup,

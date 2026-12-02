@@ -1,0 +1,665 @@
+{
+  "schema": "joint_pim_consistency/1",
+  "images": 5,
+  "old_local_correct": 0,
+  "new_local_correct": 0,
+  "old_false_positive_authentic": 2,
+  "new_false_positive_authentic": 2,
+  "old_regions": 2,
+  "new_regions": 2,
+  "new_aligned_tokens": 5,
+  "rows": [
+    {
+      "sample_id": "val__autosplice__40489__2__q95",
+      "set": "original_dev",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "whole": "AI-generated",
+        "local": "Not tampered",
+        "pim_called": true,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "整图来源工具 probe 显示极高 AI 生成概率，局部工具未发现篡改证据，故整体判定为 AI 生成的 Fake 图像。",
+        "synthesis": "整图来源工具 probe 返回极高 AI 生成概率（0.9982），支持图像整体为 AI 生成；局部工具 trufor 和 pim 均未发现足以支持局部篡改的证据（trufor 分数 0.4436 低于阈值，pim 仅返回异常热图无分数），故局部判定为 Not tampered。整体 Fake 判定由高置信度的整图 AI 生成证据支持，局部未发现篡改，但整图生成性已足以使整体结论为 Fake。未使用 pim 作为主要证据，因其仅提供热图且无分数，trufor 已提供足够局部判断。",
+        "pim_map_stats": {
+          "anomaly_peak": 0.9960784316062927,
+          "anomaly_peak_normalized_1000": [
+            125,
+            501
+          ],
+          "high_response_fraction": 0.37388392857142855
+        },
+        "bbox": {
+          "mask_available": true,
+          "best_bbox_iou": 0.0,
+          "regions": []
+        }
+      },
+      "new": {
+        "verdict": "Fake",
+        "whole": "AI-generated",
+        "local": "Not tampered",
+        "pim_called": true,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "图像为 AI 生成，无局部篡改。",
+        "synthesis": "整图来源工具 probe 显示高置信度 AI 生成（0.9982），而局部工具 trufor 和 pim 均未发现显著局部篡改（trufor 分数 0.4436 低于阈值，pim 响应区域虽高但未在请求区域外发现内容异常）。整体判断为 AI 生成图像，无局部编辑证据。",
+        "pim_map_stats": {
+          "anomaly_peak": 0.9960784316062927,
+          "anomaly_peak_normalized_1000": [
+            125,
+            501
+          ],
+          "high_response_fraction": 0.37388392857142855
+        },
+        "region_summary": {
+          "summary_kind": "pim_region",
+          "region_source": "model_bbox",
+          "requested_region_normalized_1000": [
+            100,
+            150,
+            600,
+            900
+          ],
+          "region_pixels": [
+            26,
+            52,
+            154,
+            315
+          ],
+          "pim_high_fraction": 0.5287844581749049,
+          "pim_peak": 0.9960784316062927,
+          "pim_mean": 0.49452839908721247,
+          "pim_high_response_fraction_global": 0.37388392857142855,
+          "high_response_threshold": 0.5,
+          "pim_high_response_bbox_normalized_1000": [
+            0,
+            349,
+            1000,
+            866
+          ],
+          "pim_high_response_bbox_pixels": [
+            0,
+            122,
+            256,
+            303
+          ],
+          "pim_high_response_source": "anomaly_region",
+          "pim_high_inside_requested_fraction": 0.5313731343283582,
+          "pim_high_response_overlaps_requested": true,
+          "note": "PIM has no image-level score or confidence map. `pim_high_fraction` is measured inside the model-requested bbox; `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+        },
+        "aligned_evidence": true,
+        "model_image_layout": [
+          "original_crop",
+          "pim_anomaly_map",
+          "trufor_anomaly_map",
+          "trufor_confidence_map"
+        ],
+        "last_check_checks": [],
+        "bbox": {
+          "mask_available": true,
+          "best_bbox_iou": 0.0,
+          "regions": []
+        }
+      },
+      "pim_offline": {
+        "region": {
+          "high_fraction": 0.528784,
+          "peak": 0.996078,
+          "mean": 0.494528,
+          "global_high_fraction": 0.373884,
+          "high_inside_requested_fraction": 0.531373
+        },
+        "mask": {
+          "iou": 0.639033,
+          "recall": 0.651447,
+          "precision": 0.971045
+        }
+      },
+      "local_correct": {
+        "old": false,
+        "new": false
+      },
+      "report_mentions_pim_location": {
+        "old": false,
+        "new": false
+      }
+    },
+    {
+      "sample_id": "val__autosplice__43686__1__q95",
+      "set": "original_dev",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "whole": "AI-generated",
+        "local": "Uncertain",
+        "pim_called": true,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "整图来源工具 probe 显示高 AI 生成概率，局部工具未提供足够证据支持局部篡改，但存在局部编辑候选，整体判定为 Fake。",
+        "synthesis": "整图来源工具 probe 返回 0.7215 的高分，指向 AI 生成；局部工具 trufor 和 pim 均未发现足以支持局部篡改的明确证据，但 trufor 的 0.5618 分处于其诊断阈值之上，提示局部编辑候选，而 pim 的热图虽显示高响应区域，但无分数且无可靠性图，无法确认编辑内容。由于整图生成判断已明确，局部编辑判断因证据不足而为 Uncertain，但整体结论为 Fake，因整图生成已构成目标。",
+        "pim_map_stats": {
+          "anomaly_peak": 0.9960784316062927,
+          "anomaly_peak_normalized_1000": [
+            101,
+            395
+          ],
+          "high_response_fraction": 0.31102167270258035
+        },
+        "bbox": {
+          "mask_available": true,
+          "best_bbox_iou": 0.0,
+          "regions": []
+        }
+      },
+      "new": {
+        "verdict": "Fake",
+        "whole": "AI-generated",
+        "local": "Uncertain",
+        "pim_called": true,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "整图来源工具 probe 显示高 AI 生成概率，局部工具未发现明确篡改证据，整体判定为 Fake。",
+        "synthesis": "整图来源工具 probe 返回高分（0.7215），指向 AI 生成；局部工具 trufor 和 pim 均未发现足以支持局部篡改的明确证据（trufor 分数 0.5618 位于阈值之上但为候选，pim 响应区域与请求区域部分重叠但无内容变更确认），故局部判断为 Uncertain。整体判断为 Fake，因整图生成证据明确，局部证据不足不影响整体结论。未使用 pim 作为主要证据，因其仅提供候选响应区域，无图像级分数，且与 trufor 的响应区域部分重叠，未提供新内容变更证据。",
+        "pim_map_stats": {
+          "anomaly_peak": 0.9960784316062927,
+          "anomaly_peak_normalized_1000": [
+            101,
+            395
+          ],
+          "high_response_fraction": 0.31102167270258035
+        },
+        "region_summary": {
+          "summary_kind": "pim_region",
+          "region_source": "model_bbox",
+          "requested_region_normalized_1000": [
+            150,
+            0,
+            850,
+            800
+          ],
+          "region_pixels": [
+            56,
+            0,
+            320,
+            301
+          ],
+          "pim_high_fraction": 0.5138427464008859,
+          "pim_peak": 0.9960784316062927,
+          "pim_mean": 0.5051875521101624,
+          "pim_high_response_fraction_global": 0.31102167270258035,
+          "high_response_threshold": 0.5,
+          "pim_high_response_bbox_normalized_1000": [
+            72,
+            210,
+            1000,
+            1000
+          ],
+          "pim_high_response_bbox_pixels": [
+            27,
+            79,
+            376,
+            376
+          ],
+          "pim_high_response_source": "anomaly_region",
+          "pim_high_inside_requested_fraction": 0.9286120397534738,
+          "pim_high_response_overlaps_requested": true,
+          "note": "PIM has no image-level score or confidence map. `pim_high_fraction` is measured inside the model-requested bbox; `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+        },
+        "aligned_evidence": true,
+        "model_image_layout": [
+          "original_crop",
+          "pim_anomaly_map",
+          "trufor_anomaly_map",
+          "trufor_confidence_map"
+        ],
+        "last_check_checks": [],
+        "bbox": {
+          "mask_available": true,
+          "best_bbox_iou": 0.0,
+          "regions": []
+        }
+      },
+      "pim_offline": {
+        "region": {
+          "high_fraction": 0.513843,
+          "peak": 0.996078,
+          "mean": 0.505188,
+          "global_high_fraction": 0.311022,
+          "high_inside_requested_fraction": 0.928612
+        },
+        "mask": {
+          "iou": 0.558656,
+          "recall": 0.56232,
+          "precision": 0.98847
+        }
+      },
+      "local_correct": {
+        "old": false,
+        "new": false
+      },
+      "report_mentions_pim_location": {
+        "old": false,
+        "new": false
+      }
+    },
+    {
+      "sample_id": "val__autosplice__57276__0__q95",
+      "set": "original_dev",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Real",
+        "whole": "Real",
+        "local": "Not tampered",
+        "pim_called": true,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "图像为真实拍摄，无局部篡改。",
+        "synthesis": "整图来源工具 probe 返回 0.4952（低于阈值 0.5，指向 Real），局部编辑工具 trufor 返回 0.1637（低于阈值 0.5，无强局部响应），pim 仅返回异常图无分数。三者均未发现足以支持 AI 生成或局部篡改的证据，且 trufor 的高可靠性（0.938）与低异常值（0.049）支持图像未被局部编辑。整体证据指向真实拍摄且无局部篡改。",
+        "pim_map_stats": {
+          "anomaly_peak": 0.9450980424880981,
+          "anomaly_peak_normalized_1000": [
+            235,
+            894
+          ],
+          "high_response_fraction": 0.18146929824561403
+        },
+        "bbox": {
+          "mask_available": true,
+          "best_bbox_iou": 0.0,
+          "regions": []
+        }
+      },
+      "new": {
+        "verdict": "Real",
+        "whole": "Real",
+        "local": "Not tampered",
+        "pim_called": true,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "整图来源为真实拍摄，局部无篡改。",
+        "synthesis": "整图来源工具 probe 返回 0.4952（低于 0.5 阈值，指向 Real），局部编辑工具 trufor 返回 0.1637（低于其 0.5 阈值，无强局部响应），PIM 仅提供热图但无分数，其高响应区 [31,102,566,1000] 与 trufor 的低响应区重叠，且无内容变更证据。整体证据支持真实拍摄且无局部篡改。",
+        "pim_map_stats": {
+          "anomaly_peak": 0.9450980424880981,
+          "anomaly_peak_normalized_1000": [
+            235,
+            894
+          ],
+          "high_response_fraction": 0.18146929824561403
+        },
+        "region_summary": {
+          "summary_kind": "pim_region",
+          "region_source": "model_bbox",
+          "requested_region_normalized_1000": [
+            0,
+            0,
+            1000,
+            800
+          ],
+          "region_pixels": [
+            0,
+            0,
+            256,
+            274
+          ],
+          "pim_high_fraction": 0.12954778740875914,
+          "pim_peak": 0.9254902005195618,
+          "pim_mean": 0.13905104263924503,
+          "pim_high_response_fraction_global": 0.18146929824561403,
+          "high_response_threshold": 0.5,
+          "pim_high_response_bbox_normalized_1000": [
+            31,
+            102,
+            566,
+            1000
+          ],
+          "pim_high_response_bbox_pixels": [
+            8,
+            35,
+            145,
+            342
+          ],
+          "pim_high_response_source": "anomaly_region",
+          "pim_high_inside_requested_fraction": 0.5719410876132931,
+          "pim_high_response_overlaps_requested": true,
+          "note": "PIM has no image-level score or confidence map. `pim_high_fraction` is measured inside the model-requested bbox; `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+        },
+        "aligned_evidence": true,
+        "model_image_layout": [
+          "original_crop",
+          "pim_anomaly_map",
+          "trufor_anomaly_map",
+          "trufor_confidence_map"
+        ],
+        "last_check_checks": [],
+        "bbox": {
+          "mask_available": true,
+          "best_bbox_iou": 0.0,
+          "regions": []
+        }
+      },
+      "pim_offline": {
+        "region": {
+          "high_fraction": 0.129548,
+          "peak": 0.92549,
+          "mean": 0.139051,
+          "global_high_fraction": 0.181469,
+          "high_inside_requested_fraction": 0.571941
+        },
+        "mask": {
+          "iou": 0.332534,
+          "recall": 0.352315,
+          "precision": 0.855551
+        }
+      },
+      "local_correct": {
+        "old": false,
+        "new": false
+      },
+      "report_mentions_pim_location": {
+        "old": false,
+        "new": false
+      }
+    },
+    {
+      "sample_id": "val__autosplice__47131__authentic__q95",
+      "set": "authentic_stress",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "whole": "AI-generated",
+        "local": "Tampered",
+        "pim_called": true,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "整图来源工具 probe 判定为 Real，但局部编辑工具 trufor 和 pim 在 [0,20,172,224] 区域均显示高异常响应，支持局部篡改，故整体判定为 Fake。",
+        "synthesis": "整图来源工具 probe 返回 0.4708 的低分，指向 Real，但该分数是未经校准的模型预测概率，且其阈值为 0.5，低于该值即为 Real。然而，局部编辑工具 trufor 在 [0,20,172,224] 区域返回 0.8841 的高分，远超其诊断阈值 0.5，且该区域的异常热图显示高响应（峰值 0.9939），可靠性图显示高可靠性（均值 0.7743），表明该区域存在局部篡改嫌疑。PIM 工具在相同区域返回异常热图，峰值 0.9216，进一步支持该局部嫌疑。因此，尽管整图来源工具倾向于 Real，但局部编辑工具的高分和高响应区域明确指向局部篡改，且两工具在相同区域的证据一致，故整体判定为 Fake。未使用的 pim 工具虽返回异常热图，但其无分数，且与 trufor 的高分和高可靠性证据一致，故无需额外调用。",
+        "pim_map_stats": {
+          "anomaly_peak": 0.9215686321258545,
+          "anomaly_peak_normalized_1000": [
+            51,
+            44
+          ],
+          "high_response_fraction": 0.01720467032967033
+        },
+        "bbox": {
+          "mask_available": false,
+          "best_bbox_iou": null,
+          "regions": [
+            {
+              "bbox": [
+                0,
+                20,
+                172,
+                224
+              ],
+              "bbox_mask_iou": null
+            }
+          ]
+        }
+      },
+      "new": {
+        "verdict": "Fake",
+        "whole": "AI-generated",
+        "local": "Tampered",
+        "pim_called": true,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "整图来源工具 probe 低分（0.4708）支持 Real，但局部工具 trufor 高分（0.8841）及 PIM 高响应区域支持局部篡改，故整体判断为 Fake。",
+        "synthesis": "整图来源工具 probe 返回 0.4708 的低分，指向 Real，但该分数是未经校准的模型预测概率，且其阈值为 0.5，低于该值即为 Real。然而，局部工具 trufor 在 [0,20,172,224] 区域返回 0.8841 的高分（高于其 0.5 阈值），并附带高可靠性（0.7743）的异常图，表明该区域存在局部篡改候选。PIM 的高响应区域 [47,40,148,211] 完全位于 trufor 的检测区域内，进一步支持局部篡改。因此，尽管整图来源工具倾向于 Real，但局部编辑证据明确，整体判断为 Fake。未使用的 pim 工具虽无分数，但其高响应区域与 trufor 一致，未改变结论。",
+        "pim_map_stats": {
+          "anomaly_peak": 0.9215686321258545,
+          "anomaly_peak_normalized_1000": [
+            51,
+            44
+          ],
+          "high_response_fraction": 0.01720467032967033
+        },
+        "region_summary": {
+          "summary_kind": "pim_region",
+          "region_source": "model_bbox",
+          "requested_region_normalized_1000": [
+            0,
+            20,
+            172,
+            224
+          ],
+          "region_pixels": [
+            0,
+            9,
+            44,
+            102
+          ],
+          "pim_high_fraction": 0.4897360703812317,
+          "pim_peak": 0.9215686321258545,
+          "pim_mean": 0.3671659758756709,
+          "pim_high_response_fraction_global": 0.01720467032967033,
+          "high_response_threshold": 0.5,
+          "pim_high_response_bbox_normalized_1000": [
+            47,
+            40,
+            148,
+            211
+          ],
+          "pim_high_response_bbox_pixels": [
+            12,
+            18,
+            38,
+            96
+          ],
+          "pim_high_response_source": "anomaly_region",
+          "pim_high_inside_requested_fraction": 1.0,
+          "pim_high_response_overlaps_requested": true,
+          "note": "PIM has no image-level score or confidence map. `pim_high_fraction` is measured inside the model-requested bbox; `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+        },
+        "aligned_evidence": true,
+        "model_image_layout": [
+          "original_crop",
+          "pim_anomaly_map",
+          "trufor_anomaly_map",
+          "trufor_confidence_map"
+        ],
+        "last_check_checks": [],
+        "bbox": {
+          "mask_available": false,
+          "best_bbox_iou": null,
+          "regions": [
+            {
+              "bbox": [
+                0,
+                20,
+                172,
+                224
+              ],
+              "bbox_mask_iou": null
+            }
+          ]
+        }
+      },
+      "pim_offline": {
+        "region": {
+          "high_fraction": 0.489736,
+          "peak": 0.921569,
+          "mean": 0.367166,
+          "global_high_fraction": 0.017205,
+          "high_inside_requested_fraction": 1.0
+        },
+        "mask": {}
+      },
+      "local_correct": {
+        "old": false,
+        "new": false
+      },
+      "report_mentions_pim_location": {
+        "old": true,
+        "new": true
+      }
+    },
+    {
+      "sample_id": "val__autosplice__65547__authentic__q95",
+      "set": "authentic_stress",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "whole": "AI-generated",
+        "local": "Tampered",
+        "pim_called": true,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "整图来源工具显示极低 AI 生成概率，但局部编辑工具在特定区域检测到高异常响应，表明图像存在局部篡改，因此整体判定为 Fake。",
+        "synthesis": "整图来源工具 probe 显示极低 AI 生成概率（0.037），但局部编辑工具 trufor 和 pim 均在 [470,320,1000,1000] 区域检测到高异常响应（trufor 0.897，pim 峰值 0.8235），且 trufor 的可靠性图显示该区域高可靠性（0.68），表明局部编辑嫌疑明确。尽管整图来源为 Real，但局部编辑证据充分，因此整体判定为 Fake。未使用 pim 作为主要证据，因其仅提供热图无分数，但其热图与 trufor 一致，支持局部编辑结论。",
+        "pim_map_stats": {
+          "anomaly_peak": 0.8235294222831726,
+          "anomaly_peak_normalized_1000": [
+            973,
+            465
+          ],
+          "high_response_fraction": 0.0323486328125
+        },
+        "bbox": {
+          "mask_available": false,
+          "best_bbox_iou": null,
+          "regions": [
+            {
+              "bbox": [
+                470,
+                320,
+                1000,
+                1000
+              ],
+              "bbox_mask_iou": null
+            }
+          ]
+        }
+      },
+      "new": {
+        "verdict": "Fake",
+        "whole": "AI-generated",
+        "local": "Tampered",
+        "pim_called": true,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "整图来源工具显示极低 AI 生成概率，但局部编辑工具在图像右下角区域检测到高异常响应，视觉上存在不自然的边缘过渡和纹理不连续，支持局部编辑，故整体判定为 Fake。",
+        "synthesis": "整图来源工具 probe 显示极低的 AI 生成概率（0.037），但局部编辑工具 trufor 和 pim 均在图像右下角区域（[770,310,1000,570]）检测到高异常响应，且该区域位于衣领与背景交界处，视觉上存在不自然的边缘过渡和纹理不连续，符合局部编辑的候选特征。因此，尽管整图来源为 Real，但局部编辑证据明确，整体判定为 Fake。",
+        "pim_map_stats": {
+          "anomaly_peak": 0.8235294222831726,
+          "anomaly_peak_normalized_1000": [
+            973,
+            465
+          ],
+          "high_response_fraction": 0.0323486328125
+        },
+        "region_summary": {
+          "summary_kind": "pim_region",
+          "region_source": "model_bbox",
+          "requested_region_normalized_1000": [
+            470,
+            320,
+            1000,
+            1000
+          ],
+          "region_pixels": [
+            120,
+            123,
+            256,
+            384
+          ],
+          "pim_high_fraction": 0.08600969123281496,
+          "pim_peak": 0.8235294222831726,
+          "pim_mean": 0.11477139996361721,
+          "pim_high_response_fraction_global": 0.0323486328125,
+          "high_response_threshold": 0.5,
+          "pim_high_response_bbox_normalized_1000": [
+            770,
+            310,
+            1000,
+            570
+          ],
+          "pim_high_response_bbox_pixels": [
+            197,
+            119,
+            256,
+            219
+          ],
+          "pim_high_response_source": "anomaly_region",
+          "pim_high_inside_requested_fraction": 0.960062893081761,
+          "pim_high_response_overlaps_requested": true,
+          "note": "PIM has no image-level score or confidence map. `pim_high_fraction` is measured inside the model-requested bbox; `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+        },
+        "aligned_evidence": true,
+        "model_image_layout": [
+          "original_crop",
+          "pim_anomaly_map",
+          "trufor_anomaly_map",
+          "trufor_confidence_map"
+        ],
+        "last_check_checks": [],
+        "bbox": {
+          "mask_available": false,
+          "best_bbox_iou": null,
+          "regions": [
+            {
+              "bbox": [
+                770,
+                310,
+                1000,
+                570
+              ],
+              "bbox_mask_iou": null
+            }
+          ]
+        }
+      },
+      "pim_offline": {
+        "region": {
+          "high_fraction": 0.08601,
+          "peak": 0.823529,
+          "mean": 0.114771,
+          "global_high_fraction": 0.032349,
+          "high_inside_requested_fraction": 0.960063
+        },
+        "mask": {}
+      },
+      "local_correct": {
+        "old": false,
+        "new": false
+      },
+      "report_mentions_pim_location": {
+        "old": true,
+        "new": true
+      }
+    }
+  ]
+}

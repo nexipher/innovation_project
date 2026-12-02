@@ -114,10 +114,12 @@ def _state_line(token: dict) -> str:
 _EXPERT_LABELS = {
     "probe_dino_expert": "PROBE",
     "trufor_expert": "TruFor",
+    "pim_expert": "PIM",
 }
 _EXPERT_ALIASES = {
     "probe_dino_expert": ("probe_dino_expert", "probe", "PROBE"),
     "trufor_expert": ("trufor_expert", "trufor", "TruFor"),
+    "pim_expert": ("pim_expert", "pim", "PIM"),
 }
 
 
@@ -196,6 +198,89 @@ def _closing_gap(output: str, candidate_verdict: Optional[dict], served,
         # for the audit and for old traces.
         "cited_tools": [_expert_label(source, tool_names) for source in cited],
         "untried_tools": [_expert_label(source, tool_names) for source in untried],
+    }
+
+
+_CONSISTENCY_NEED = re.compile(
+    r"(?:需要|建议|可以|可能|能够|会有助于|会帮助|可以帮助|会提供|会补|"
+    r"会影响|会改变|会确认|用于|补测|复核|确认|解决|影响|改变|缺口|"
+    r"未解决|"
+    r"\bneed(?:ed|s)?\b|\brequire(?:d|s)?\b|\bshould\b|\bcan\b|"
+    r"\bcould\b|\bwould\s+help\b|\bhelp\b|\bresolve\b|\baffect\b|"
+    r"\bchange\b|\bconfirm\b|\bmissing\b|\bunresolved\b)", re.I)
+_CONSISTENCY_NEGATION = re.compile(
+    r"(?:不|无|未|没|非|别|无需|无须|不必|不必要|不需要|不会|不能|无法|"
+    r"没有|并非|not|no|never|without|cannot|can't|doesn't|didn't)", re.I)
+
+
+def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
+                             untried: List[str],
+                             capability_by_source: Dict[str, Optional[str]],
+                             tool_names: Optional[Dict[str, str]] = None
+                             ) -> Optional[dict]:
+    """A verdict that says an untried tool is needed for an uncertain dimension.
+
+    This is narrower than a general "the text mentions a tool" check.  It
+    requires all of:
+
+    * the candidate has an ``Uncertain`` dimension (the 65749 shape is overall
+      Fake + local Uncertain);
+    * the tool is served, still callable and has not been measured;
+    * the text names that tool together with a non-negated need/impact phrase
+      ("需要 PIM 复核", "PIM 会帮助确认"), not merely "PIM was not called".
+
+    A bare mention, a justified skip ("无需 PIM", "已足够") or a local
+    ``Uncertain`` with no such statement does not trigger.
+    """
+    verdict = candidate_verdict or {}
+    uncertain_capabilities = set()
+    if verdict.get("local_manipulation") == "Uncertain":
+        uncertain_capabilities.add("local_manipulation")
+    if verdict.get("whole_image_generation") == "Uncertain":
+        uncertain_capabilities.add("whole_image_origin")
+    if verdict.get("verdict") == "Uncertain":
+        uncertain_capabilities.update(("local_manipulation", "whole_image_origin"))
+    if not uncertain_capabilities:
+        return None
+
+    cited: List[str] = []
+    evidence: List[dict] = []
+    for source in untried or []:
+        capability = capability_by_source.get(source)
+        if capability not in uncertain_capabilities:
+            continue
+        aliases = list(_EXPERT_ALIASES.get(source, (source,)))
+        call_id = (tool_names or {}).get(source)
+        if call_id and call_id not in aliases:
+            aliases.append(call_id)
+        alias_re = re.compile(
+            r"(?:" + "|".join(re.escape(name) for name in aliases) + r")",
+            re.I)
+        for match in alias_re.finditer(output or ""):
+            window = output[max(0, match.start() - 140):match.end() + 140]
+            for need in _CONSISTENCY_NEED.finditer(window):
+                # Skip a need word that is itself negated ("不需要", "不会帮助").
+                prefix = window[max(0, need.start() - 6):need.start()]
+                if _CONSISTENCY_NEGATION.search(prefix):
+                    continue
+                cited.append(source)
+                evidence.append({
+                    "expert": source,
+                    "tool": _expert_label(source, tool_names),
+                    "capability": capability,
+                    "phrase": need.group(0),
+                    "snippet": window.strip(),
+                })
+                break
+            if source in cited:
+                break
+    if not cited:
+        return None
+    return {
+        "cited_experts": cited,
+        "cited_tools": [_expert_label(source, tool_names) for source in cited],
+        "cited_capabilities": sorted(uncertain_capabilities),
+        "evidence": evidence,
     }
 
 
@@ -496,6 +581,8 @@ class ForensicStateMachine:
         # `fast_real_guard_checks` so old traces/readers keep their field.
         last_check_checks: List[dict] = []
         deep_last_check_sent = False
+        closing_consistency_sent = False
+        closing_consistency_checks: List[dict] = []
         # One TruFor-evidence follow-up hint per session.  It is independent
         # of FIRST LOOK / LAST CHECK and only surfaces another served local
         # tool; the model decides whether to call it.
@@ -751,6 +838,27 @@ class ForensicStateMachine:
                     evidence_token["capability"] = self._capability_key(
                         expert_result.source)
 
+                    # For an aligned PIM board, the "requested region" is the
+                    # bbox on the PIM call.  If the model called PIM without a
+                    # bbox, fall back to the region it requested for the prior
+                    # TruFor measurement, so the two maps still share a frame.
+                    requested_pixels = abs_bbox if rel_bbox is not None else None
+                    requested_norm = (
+                        transform.get("region_normalized_1000")
+                        if rel_bbox is not None else None)
+                    if (requested_pixels is None
+                            and expert_result.source == "pim_expert"):
+                        prior_trufor = next(
+                            (token for token in reversed(evidence_chain)
+                             if token.get("source") == "trufor_expert"
+                             and token.get("region_normalized_1000")),
+                            None)
+                        if prior_trufor:
+                            requested_norm = list(
+                                prior_trufor["region_normalized_1000"])
+                            requested_pixels = CoordinateTransformer.transform(
+                                requested_norm, w, h)["region_pixels"]
+
                     # G3-b: settle the token's direction before anything reads
                     # it — the calibrated likelihood is the authority, the
                     # expert's claim and its prose are brought into line.
@@ -844,36 +952,63 @@ class ForensicStateMachine:
                         # measurement; no second TruFor call is made.
                         model_rels = []
                         try:
-                            render_region = getattr(
-                                expert, "render_region_artifacts", None)
-                            if callable(render_region):
-                                # No bbox means no model-selected region.
-                                # Let TruFor choose a high-response crop from
-                                # the existing map.  The old peak-only crop
-                                # covered 26-52% of the edited mask in the
-                                # 2026-11-28 validation; the new crop covers
-                                # the high-response bounding box.  A model
-                                # bbox still selects its diagnostic crop.
-                                region_arg = (abs_bbox if rel_bbox is not None
-                                              else None)
-                                normalized_arg = (
-                                    transform.get("region_normalized_1000")
-                                    if rel_bbox is not None else None)
-                                panels, model_layout = render_region(
-                                    img, region_arg, normalized_arg)
-                                for panel_name, panel_image in panels.items():
-                                    rel = self._save_artifact(
-                                        panel_image, evidence_id,
-                                        f"model_{panel_name}")
-                                    if rel:
-                                        model_rels.append(rel)
-                                        model_layout[panel_name]["path"] = rel
-                                if model_rels and len(model_rels) == len(panels):
-                                    evidence_token["model_image_layout"] = model_layout
-                                    evidence_token["diagnostic_region_image"] = model_rels[0]
-                                    artifact_rels = model_rels
-                                else:
-                                    model_rels = []
+                            panels = {}
+                            model_layout = {}
+                            # New PIM presentation: one frame covering the
+                            # requested region and PIM's actual response, with
+                            # the prior TruFor anomaly/confidence maps aligned
+                            # to it.  This is a view of two measurements
+                            # already taken; it calls neither expert again.
+                            if (os.environ.get("FORENSIC_EVIDENCE_PRESENTATION")
+                                    == "aligned_pim"
+                                    and expert_result.source == "pim_expert"):
+                                trufor_expert = self._experts.get("trufor_expert")
+                                trufor_maps = (
+                                    trufor_expert.delivered_maps()
+                                    if callable(getattr(trufor_expert,
+                                                        "delivered_maps", None))
+                                    else {})
+                                render_aligned = getattr(
+                                    expert, "render_aligned_evidence", None)
+                                if (callable(render_aligned)
+                                        and trufor_maps.get("map") is not None):
+                                    panels, model_layout = render_aligned(
+                                        img, requested_pixels, requested_norm,
+                                        trufor_maps.get("map"),
+                                        trufor_maps.get("conf"))
+                                    if panels:
+                                        evidence_token["aligned_evidence"] = True
+                            if not panels:
+                                render_region = getattr(
+                                    expert, "render_region_artifacts", None)
+                                if callable(render_region):
+                                    # No bbox means no model-selected region.
+                                    # Let TruFor choose a high-response crop from
+                                    # the existing map.  The old peak-only crop
+                                    # covered 26-52% of the edited mask in the
+                                    # 2026-11-28 validation; the new crop covers
+                                    # the high-response bounding box.  A model
+                                    # bbox still selects its diagnostic crop.
+                                    region_arg = (abs_bbox if rel_bbox is not None
+                                                  else None)
+                                    normalized_arg = (
+                                        transform.get("region_normalized_1000")
+                                        if rel_bbox is not None else None)
+                                    panels, model_layout = render_region(
+                                        img, region_arg, normalized_arg)
+                            for panel_name, panel_image in panels.items():
+                                rel = self._save_artifact(
+                                    panel_image, evidence_id,
+                                    f"model_{panel_name}")
+                                if rel:
+                                    model_rels.append(rel)
+                                    model_layout[panel_name]["path"] = rel
+                            if model_rels and len(model_rels) == len(panels):
+                                evidence_token["model_image_layout"] = model_layout
+                                evidence_token["diagnostic_region_image"] = model_rels[0]
+                                artifact_rels = model_rels
+                            else:
+                                model_rels = []
                         except Exception:
                             model_rels = []
                         if model_rels:
@@ -891,15 +1026,22 @@ class ForensicStateMachine:
                     # the same measurement.  This is not a new tool call and
                     # never sees masks or ground truth.  The baseline mode
                     # leaves the token exactly as before.
-                    if (os.environ.get("FORENSIC_EVIDENCE_PRESENTATION")
-                            == "region_summary"
-                            and rel_bbox is not None
+                    presentation = os.environ.get(
+                        "FORENSIC_EVIDENCE_PRESENTATION")
+                    summary_allowed = (
+                        presentation == "aligned_pim"
+                        or (presentation == "region_summary"
+                            and expert_result.source != "pim_expert"))
+                    if (summary_allowed
+                            and requested_pixels is not None
                             and hasattr(expert, "region_summary")):
                         try:
                             summary = expert.region_summary(
-                                abs_bbox,
-                                transform.get("region_normalized_1000"),
-                                "model_bbox", (h, w))
+                                requested_pixels,
+                                requested_norm,
+                                ("model_bbox" if rel_bbox is not None
+                                 else "prior_trufor_bbox"),
+                                (h, w))
                             if summary:
                                 evidence_token["region_summary"] = summary
                         except Exception:  # noqa: BLE001
@@ -1122,6 +1264,58 @@ class ForensicStateMachine:
                         HaltingPolicyV2.CANDIDATE_ACCEPTED,
                         HaltingPolicyV2.CANDIDATE_WITHOUT_TOOLS,
                     )
+                # Deep LAST CHECK consistency review.  A verdict may be legal
+                # while its own text says an untried, still-callable local tool
+                # is needed for an Uncertain dimension -- the 65749 shape
+                # (overall Fake, local Uncertain).  Ask once to make the
+                # action and the reason agree; the model still chooses.
+                if (HALTING_POLICY == "v3" and accepted
+                        and self._last_check
+                        and self._request_mode == "deep"
+                        and not closing_consistency_sent
+                        and model_turn_count < MAX_MODEL_TURNS
+                        and expert_call_count < MAX_EXPERT_CALLS):
+                    candidate_tool_names = dict(self._call_by_source)
+                    untried_now = [
+                        source for source in (list(self._experts))
+                        if source not in measured_sources
+                        and source not in failed_sources]
+                    gap = _closing_consistency_gap(
+                        raw_output, candidate_verdict, untried_now,
+                        {source: self._capability_key(source)
+                         for source in untried_now},
+                        candidate_tool_names)
+                    if gap:
+                        closing_consistency_sent = True
+                        labels = "、".join(
+                            f"`{name}`" for name in gap["cited_tools"])
+                        check = {
+                            "turn": model_turn_count,
+                            "mode": "deep",
+                            "kind": "closing_consistency",
+                            "candidate_verdict": (
+                                candidate_verdict or {}).get("verdict"),
+                            "uncertain_dimensions": gap["cited_capabilities"],
+                            "cited_experts": gap["cited_experts"],
+                            "cited_tools": gap["cited_tools"],
+                            "evidence": gap["evidence"],
+                            "after_check": "awaiting",
+                        }
+                        closing_consistency_checks.append(check)
+                        last_check_checks.append(check)
+                        note = (
+                            f"[System: LAST CHECK（深判结案一致性复核）：你的结案"
+                            f"文本把 {labels} 说成当前未定分项的缺口或能影响该分项"
+                            f"的证据，但本轮没有调用它，且它仍可用。请重新选择："
+                            f"若这次测量可能改变该分项，只输出一个对应的 "
+                            f"<call_x>，不要同时给 verdict；若仍要结案，请明确"
+                            f"说明为什么现有证据足以带着这个不确定性结案，以及"
+                            f"该测量为什么不会改变结论。调用仍由你选择。]"
+                        )
+                        self._logger.add_system_message(note)
+                        conversation.append({"from": "user", "value": note})
+                        previous_action = None
+                        continue
                 # Fast-only Real closing check.  A low whole-image score
                 # weakens whole-image generation suspicion; it does not rule
                 # out local editing.  If a local tool is still callable and
@@ -1756,6 +1950,7 @@ class ForensicStateMachine:
             fast_real_guard_checks=list(real_guard_checks),
             last_check=self._last_check,
             last_check_checks=list(last_check_checks),
+            closing_consistency_checks=list(closing_consistency_checks),
             local_followup_hints=list(local_followup_hints),
             untried_experts=list(untried_experts),
             failed_experts=list(failed_experts),
@@ -2130,6 +2325,7 @@ class ForensicStateMachine:
         fast_real_guard_checks: Optional[List[dict]] = None,
         last_check: bool = False,
         last_check_checks: Optional[List[dict]] = None,
+        closing_consistency_checks: Optional[List[dict]] = None,
         local_followup_hints: Optional[List[dict]] = None,
         untried_experts: Optional[List[str]] = None,
         failed_experts: Optional[List[str]] = None,
@@ -2187,6 +2383,8 @@ class ForensicStateMachine:
             "fast_real_guard_checks": list(fast_real_guard_checks or []),
             "last_check": bool(last_check),
             "last_check_checks": list(last_check_checks or []),
+            "closing_consistency_checks": list(
+                closing_consistency_checks or []),
             "local_followup_hints": list(local_followup_hints or []),
             "abstention_cited_untried_expert": sorted(
                 abstention_cited_untried_expert or []),

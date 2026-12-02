@@ -379,6 +379,30 @@ DEEP_SYNTHESIS_RULE = (
     "\n11. DEEP MODE: the verdict must include a non-empty `synthesis` paragraph after "
     "the two dimensions and the report. It connects observations, evidence and the "
     "final judgement, and explains why any served-but-unused tool could be skipped.\n")
+DEEP_PIM_GUIDANCE = (
+    "\nPIM EVIDENCE (deep mode): PIM is a map-only local tool. After PIM returns, "
+    "state explicitly (a) which part of the image its high response falls on and "
+    "the normalized bbox of that actual response, (b) whether that location is "
+    "inside or outside the region you asked to inspect, and (c) whether it supports "
+    "or conflicts with the TruFor anomaly/confidence reading for the same content. "
+    "PIM has NO image-level score and NO confidence map: do not dismiss it merely "
+    "because it lacks a score. Judge its value from where the response falls and "
+    "whether the original content there shows a plausible edit boundary. A response "
+    "on a natural edge, watermark, background or compression boundary is a candidate "
+    "that may not be tampering; if that is the only support, do not set "
+    "local_manipulation=Tampered without a concrete content change. Before you "
+    "conclude with local_manipulation=Uncertain while PIM is still untried, decide "
+    "once: if PIM's map could resolve the specific uncovered or unreliable content "
+    "region, call PIM (one call); if it cannot, say why. Do not write that PIM is "
+    "needed and then submit a verdict without calling it. If you use PIM's response "
+    "as a suspicious region, put the actual response location in "
+    "`suspicious_regions`, not the requested crop by default; if the response is "
+    "outside the requested region, say so.\n")
+DEEP_PIM_RULE = (
+    "\n12. PIM EVIDENCE: after PIM, name the high-response location, compare it with "
+    "the original suspicion and the TruFor map/confidence result, and say whether "
+    "the response supports or conflicts with the local conclusion. PIM has no "
+    "image-level score; its map location and the original content are the evidence.\n")
 
 PROMPT_TAIL_BASE = (
     "\nEach evidence token you receive has EXACTLY these fields:\n"
@@ -556,6 +580,10 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             mid = mid.replace(LEGACY_VERDICT_JSON, JOINT_VERDICT_JSON) + JOINT_GUIDANCE
             mid += DEEP_SYNTHESIS_GUIDANCE
             rules = rules + JOINT_RULE_10 + DEEP_SYNTHESIS_RULE
+        if ("pim" in tools
+                and os.environ.get("FORENSIC_DEEP_PIM_GUIDANCE", "1") != "0"):
+            mid += DEEP_PIM_GUIDANCE
+            rules = rules + DEEP_PIM_RULE
         if first_look:
             mid += FIRST_LOOK
     return (PROMPT_HEAD
@@ -570,7 +598,9 @@ FORENSIC_SYSTEM_PROMPT = build_forensic_prompt()
 # A TruFor turn carries three images: the diagnostic region crop, the anomaly
 # map and the confidence map.  Capping at two silently dropped the confidence
 # map — the model then saw a bright anomaly map with no reliability signal.
-MAX_REGION_IMAGES_PER_TURN = 3
+# The aligned PIM presentation carries four: original crop, PIM map, TruFor
+# anomaly and TruFor confidence, all on the same crop.
+MAX_REGION_IMAGES_PER_TURN = 4
 # The local-view input experiment attaches four overlapping crops to the
 # first turn.  This is input-only; tools and the controller are unchanged.
 MAX_INITIAL_LOCAL_VIEWS = 4

@@ -124,12 +124,12 @@ class TestBuildMessages:
         messages = build_messages(original, history)
         assert not _has_image(messages[-1])  # text-only, no crash
 
-    def test_at_most_three_region_images_per_turn(self, tmp_path):
+    def test_at_most_four_region_images_per_turn(self, tmp_path):
         # TruFor legitimately sends region + anomaly map + confidence map;
-        # the old cap of two dropped the confidence map.  The cap still
-        # bounds context growth.
+        # the aligned PIM turn adds the PIM map to the same crop (four
+        # panels).  The cap still bounds context growth.
         original = _make_png(tmp_path / "orig.png")
-        regions = [_make_png(tmp_path / f"r{i}.png") for i in range(4)]
+        regions = [_make_png(tmp_path / f"r{i}.png") for i in range(5)]
         history = [
             {"from": "user", "value": "<image>\n请分析。"},
             {"from": "user", "value": "{}", "image_paths": regions},
@@ -139,7 +139,7 @@ class TestBuildMessages:
             1 for block in messages[-1]["content"]
             if isinstance(block, dict) and block.get("type") == "image"
         )
-        assert attached == 3
+        assert attached == 4
 
     def test_assistant_turns_are_text_only(self, tmp_path):
         original = _make_png(tmp_path / "orig.png")
