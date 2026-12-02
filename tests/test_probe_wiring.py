@@ -209,7 +209,7 @@ class TestTheShippedRegistry:
         fsm = build_pipeline("mock")
         tags = [FSM.EXPERT_SOURCE_MAP[name] for name in fsm._experts]
         prompt = build_forensic_prompt(tags)
-        for tag in ("probe", "npr", "univfd"):
+        for tag in ("probe", "trufor", "pim"):
             assert f"<call_{tag}>" in prompt
-        for retired in ("freq", "jpeg", "noise"):
+        for retired in ("freq", "jpeg", "noise", "npr", "univfd"):
             assert f"<call_{retired}>" not in prompt, retired

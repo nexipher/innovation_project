@@ -18,15 +18,19 @@ from utils.score_semantics import SemanticsError, entry, load
 pytestmark = pytest.mark.core
 
 RETIRED = ("frequency_expert_v2", "jpeg_expert", "noise_expert")
+# TruFor has no calibrated score semantics in this project and PIM is
+# map-only; both are handled by the tokenizer's unregistered/no-score branches
+# rather than by a fabricated registry entry.
+UNREGISTERED_CURRENT = {"trufor_expert", "pim_expert"}
 
 
 class TestTheDefaultToolbox:
-    def test_it_is_probe_npr_univfd(self):
+    def test_it_is_probe_trufor_pim(self):
         from main import build_pipeline
 
         fsm = build_pipeline("mock")
-        assert set(fsm._experts) == {"probe_dino_expert", "npr_expert",
-                                     "univfd_expert"}
+        assert set(fsm._experts) == {"probe_dino_expert", "trufor_expert",
+                                     "pim_expert"}
 
     def test_no_retired_expert_is_registered_by_default(self):
         from main import build_pipeline
@@ -35,9 +39,64 @@ class TestTheDefaultToolbox:
         for name in RETIRED:
             assert name not in fsm._experts, name
 
-    def test_the_current_tags_are_the_three_the_evaluation_selected(self):
-        assert set(ForensicStateMachine.CURRENT_TOOL_TAGS) == {"probe", "npr",
-                                                               "univfd"}
+    def test_the_current_tags_are_probe_trufor_pim(self):
+        assert set(ForensicStateMachine.CURRENT_TOOL_TAGS) == {"probe", "trufor",
+                                                               "pim"}
+        assert set(ForensicStateMachine.HISTORICAL_TOOL_TAGS) == {
+            "probe", "npr", "univfd"}
+
+    def test_fast_and_deep_share_the_new_default(self):
+        from main import build_pipeline
+
+        for request_mode in ("fast", "deep"):
+            fsm = build_pipeline("mock", request_mode=request_mode)
+            assert set(fsm._experts) == {
+                "probe_dino_expert", "trufor_expert", "pim_expert"}
+
+    def test_explicit_tools_still_override_the_default(self):
+        from main import build_pipeline
+
+        fsm = build_pipeline("mock", tools=("probe", "trufor"))
+        assert set(fsm._experts) == {"probe_dino_expert", "trufor_expert"}
+
+    def test_historical_tools_are_served_only_when_explicit(self):
+        from main import build_pipeline
+
+        fsm = build_pipeline("mock", tools=ForensicStateMachine.HISTORICAL_TOOL_TAGS)
+        assert set(fsm._experts) == {
+            "probe_dino_expert", "npr_expert", "univfd_expert"}
+
+    def test_cli_help_names_the_new_default_and_old_replay(self):
+        import subprocess
+        import sys
+
+        result = subprocess.run(
+            [sys.executable, "main.py", "--help"], cwd=PROJECT_ROOT,
+            capture_output=True, text=True, timeout=120)
+        assert "probe,trufor,pim" in result.stdout
+        assert "probe,npr,univfd" in result.stdout
+
+    def test_unavailable_pim_names_the_specific_reason(self, monkeypatch):
+        import main
+        import experts.pim as pim_module
+
+        class MissingPIM:
+            source_name = "pim_expert"
+
+            def __init__(self, **kwargs):
+                pass
+
+            def unavailable_reason(self):
+                return "权重文件不存在 /missing/pim/ckpt.pth"
+
+        monkeypatch.setattr(pim_module, "PIMExpert", MissingPIM)
+        monkeypatch.setattr(main, "require_cuda_for_real_sessions",
+                            lambda *_: None)
+        with pytest.raises(RuntimeError) as caught:
+            main.build_pipeline("qwen", tools=("pim",))
+        message = str(caught.value)
+        assert "权重文件不存在" in message
+        assert "PIM 是默认/显式工具箱的一部分" in message
 
     def test_retired_tags_stay_dispatchable_for_old_sessions(self):
         """退役 ≠ 无法复算：旧会话的派发与旧 trace 的解析仍要认得它们。"""
@@ -57,9 +116,13 @@ class TestThePromptAndTheRegistryAgree:
         from experts.capabilities import load_registry
 
         registry = load_registry()
+        registered = load()["experts"]
         for tag in named:
             source = ForensicStateMachine.EXPERT_KEY_MAP[tag]
-            entry(source)                                # 未登记会直接抛错
+            if source in registered:
+                entry(source)                            # 未登记会直接抛错
+            else:
+                assert source in UNREGISTERED_CURRENT, source
             # The model-facing layer names the tool by call ID and capability;
             # the expert's product name stays in the backend.
             binding = registry.binding(tag)
@@ -75,11 +138,12 @@ class TestThePromptAndTheRegistryAgree:
             parsed = Parser.extract_all_calls(f"<call_{tag}>[1, 2, 3, 4]</call_{tag}>")
             assert parsed and parsed[0][0] == tag, tag
 
-    def test_the_registry_covers_the_current_toolbox(self):
-        """当前工具箱里的每个专家都必须有登记条目（方向/范围/条件都得有出处）。"""
+    def test_the_registry_covers_the_scored_part_of_the_current_toolbox(self):
+        """有分数的当前专家必须有登记条目；TruFor/PIM 走无分数分支。"""
         experts = load()["experts"]
         for tag in ForensicStateMachine.CURRENT_TOOL_TAGS:
-            assert ForensicStateMachine.EXPERT_KEY_MAP[tag] in experts, tag
+            source = ForensicStateMachine.EXPERT_KEY_MAP[tag]
+            assert source in experts or source in UNREGISTERED_CURRENT, tag
 
     def test_retired_experts_may_be_unregistered_and_that_is_stated(self):
         """
@@ -105,7 +169,7 @@ class TestTheSessionRuns:
         result = fsm.run(image, "Fake")
         sources = {token["source"] for token in result["evidence_chain"]}
         assert sources, "新工具箱一个专家都没被调用"
-        assert sources <= {"probe_dino_expert", "npr_expert", "univfd_expert"}
+        assert sources <= {"probe_dino_expert", "trufor_expert", "pim_expert"}
         assert result["final_verdict"]["verdict"] in ("Real", "Fake", "Uncertain")
 
     def test_an_unregistered_expert_class_is_not_in_the_registry(self):

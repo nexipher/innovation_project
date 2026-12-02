@@ -96,7 +96,10 @@ class TestRuntimeRegistration:
         # registered even when a particular session does not serve it.
         assert set(fsm.EXPERT_KEY_MAP) == {"probe", "npr", "univfd", "trufor",
                                           "pim", "freq", "noise", "jpeg"}
-        assert set(ForensicStateMachine.CURRENT_TOOL_TAGS) == {"probe", "npr", "univfd"}
+        assert set(ForensicStateMachine.CURRENT_TOOL_TAGS) == {"probe", "trufor",
+                                                               "pim"}
+        assert set(ForensicStateMachine.HISTORICAL_TOOL_TAGS) == {
+            "probe", "npr", "univfd"}
 
 
     def test_source_names_are_distinct(self):
@@ -156,7 +159,7 @@ class TestPromptGuidance:
         current = build_forensic_prompt(list(ForensicStateMachine.CURRENT_TOOL_TAGS))
         for retired in ("<call_freq>", "<call_jpeg>", "<call_noise>"):
             assert retired not in current, retired
-        for current_tag in ("<call_probe>", "<call_npr>", "<call_univfd>"):
+        for current_tag in ("<call_probe>", "<call_trufor>", "<call_pim>"):
             assert current_tag in current, current_tag
 
     def test_prompt_keeps_the_format_contract(self):

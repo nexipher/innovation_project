@@ -246,8 +246,13 @@ class TestTheTwoAudiencesAreSeparate:
         from state_machine.controller import ForensicStateMachine
 
         facing = {source for source, _f, _v in self._model_facing()}
+        # TruFor is deliberately uncalibrated here; PIM is map-only and has no
+        # image-level score.  Their model-facing text comes from the
+        # unregistered / score_available=False branches, not from this registry.
+        unregistered = {"trufor_expert", "pim_expert"}
         for tag in ForensicStateMachine.CURRENT_TOOL_TAGS:
-            assert ForensicStateMachine.EXPERT_KEY_MAP[tag] in facing, tag
+            source = ForensicStateMachine.EXPERT_KEY_MAP[tag]
+            assert source in facing or source in unregistered, tag
 
     def test_the_internal_notes_are_where_the_statistics_live(self):
         """统计数值不是被删掉了，而是被放在我们这一侧。"""

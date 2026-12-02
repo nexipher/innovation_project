@@ -109,7 +109,8 @@ def _session_transcript():
     work = tempfile.mkdtemp(prefix="g8_dump_")
     image = os.path.join(work, "input.png")
     Image.new("RGB", (96, 96), (120, 90, 200)).save(image)
-    fsm = main.build_pipeline("mock")
+    # Historical stage-4.5 dump: keep the old PROBE+NPR+UnivFD toolbox.
+    fsm = main.build_pipeline("mock", tools=("probe", "npr", "univfd"))
     fsm._logger = SessionLogger(sft_dir=work)
     result = fsm.run(image, "Fake")
     with open(result["sft_data_path"], encoding="utf-8") as handle:
@@ -131,7 +132,8 @@ def build_dump() -> str:
     parts.append(f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
                  f"（机器本地时间，不是估计值）\n")
 
-    prompt = build_forensic_prompt(list(ForensicStateMachine.CURRENT_TOOL_TAGS))
+    prompt = build_forensic_prompt(
+        list(ForensicStateMachine.HISTORICAL_TOOL_TAGS))
     parts.append("\n## 1. 系统提示词（原文，逐字）\n")
     parts.append("```\n" + prompt + "\n```\n")
 

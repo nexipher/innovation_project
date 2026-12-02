@@ -90,10 +90,12 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
     """
     Construct the forensic pipeline with an explicit tool policy.
 
-    Default remains the stage-4.4 toolbox (probe / npr / univfd; freq/jpeg/noise
-    are replay-only).  Passing ``tools=("probe", "trufor")`` builds the minimal
-    joint-task loop: one whole-image expert and one localisation expert, with no
-    silent substitution.  A real session never drops a requested tool.
+    The default toolbox is now probe / trufor / pim for both fast and deep
+    sessions.  Historical evaluation/replay callers pass their old list
+    explicitly (``tools=("probe", "npr", "univfd")``).  Passing
+    ``tools=("probe", "trufor")`` builds the minimal joint-task loop: one
+    whole-image expert and one localisation expert, with no silent substitution.
+    A real session never drops a requested tool.
     ``fast_real_guard=True`` adds one fast-only closing check when the model is
     about to return Real after a low whole-image score while a local tool is
     still callable and unmeasured; the default False keeps the pre-change
@@ -181,8 +183,10 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
             expert = PIMExpert(device="cuda")
             reason = expert.unavailable_reason()
             if reason:
-                raise RuntimeError(f"{expert.source_name} 不可用：{reason}\n"
-                                   "显式请求 PIM 的会话不能静默缩减工具箱。")
+                raise RuntimeError(
+                    f"{expert.source_name} 不可用：{reason}\n"
+                    "PIM 是默认/显式工具箱的一部分，启动失败而不是静默缩减；"
+                    "请修复 PIM 权重、仓库或隔离环境，或用显式的其他 tools 列表。")
             experts[expert.source_name] = expert
             print(f"专家设备：{expert.source_name}={expert.device}")
 
@@ -362,7 +366,8 @@ def main():
     parser.add_argument(
         "--tools", type=str, default=None,
         help=("Comma-separated tool policy, e.g. 'probe,trufor' for the minimal "
-              "joint-task loop. Omit for the default probe,npr,univfd toolbox."),
+              "joint-task loop. Omit for the default probe,trufor,pim toolbox; "
+              "historical replay must pass probe,npr,univfd explicitly."),
     )
     parser.add_argument(
         "--request-mode", type=str, default="deep", choices=["fast", "deep"],

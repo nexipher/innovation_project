@@ -232,9 +232,13 @@ def run_batch(generation: str, batch: str, manifest_path: str,
     import main as entry
 
     mllm_type = "mock" if dry_run else "qwen"
-    base = entry.build_pipeline(mllm_type, greedy=greedy,
-                                inference_mode=inference_mode,
-                                local_files_only=local_files_only)
+    # g8 历史评测/回放是 PROBE+NPR+UnivFD 口径；默认工具池已改为
+    # PROBE+TruFor+PIM，这里必须显式请求旧三专家，不能跟随新默认。
+    base = entry.build_pipeline(
+        mllm_type, greedy=greedy,
+        inference_mode=inference_mode,
+        local_files_only=local_files_only,
+        tools=ForensicStateMachine.HISTORICAL_TOOL_TAGS)
     client, experts = base._mllm, base._experts
     tools_served = sorted(experts)
 

@@ -259,9 +259,9 @@ class TestConditionSpec:
         experts = _build_experts(dry_run=True)
         # 只要求**当前工具箱**在里面：退役标签（freq/noise/jpeg）不需要这个
         # v1 时代的增益实验去服务它们（阶段 4.4）。
-        current = {ForensicStateMachine.EXPERT_KEY_MAP[tag]
-                   for tag in ForensicStateMachine.CURRENT_TOOL_TAGS}
-        assert current <= set(experts), current - set(experts)
+        historical = {ForensicStateMachine.EXPERT_KEY_MAP[tag]
+                      for tag in ForensicStateMachine.HISTORICAL_TOOL_TAGS}
+        assert historical <= set(experts), historical - set(experts)
 
 
 class TestRunCondition:

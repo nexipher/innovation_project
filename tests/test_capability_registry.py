@@ -7,7 +7,7 @@ mock experts so no GPU is needed:
 * rebinding a local call ID to another expert routes to that expert, while the
   model still sees the call ID and capability;
 * two local tools keep independent status and evidence attribution;
-* one valid local measurement covers the local question, and the model does
+* one valid local measurement is an evidence base, not automatic closure, and the model does
   not have to call every local tool;
 * the backend trace keeps the actual expert and raw score.
 """
@@ -166,7 +166,8 @@ def test_two_local_tools_keep_independent_status_and_evidence(tmp_path):
     prompt = build_forensic_prompt(
         ["trufor", "local_b"], capability_registry=registry)
     assert "<call_trufor>" in prompt and "<call_local_b>" in prompt
-    assert "one valid local measurement covers the local dimension" in prompt
+    assert "one valid local measurement is a local evidence base" in prompt
+    assert "whether you can close depends on whether a specific suspicion" in prompt
 
     result = _run(
         tmp_path,

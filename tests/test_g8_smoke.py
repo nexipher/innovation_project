@@ -125,7 +125,8 @@ class TestTheSmokeCanServeTheCurrentToolbox:
         from scripts.g8_smoke import build_toolbox
         from state_machine.controller import ForensicStateMachine
 
-        toolbox = build_toolbox(list(ForensicStateMachine.CURRENT_TOOL_TAGS), "mock")
+        toolbox = build_toolbox(
+            list(ForensicStateMachine.HISTORICAL_TOOL_TAGS), "mock")
         assert set(toolbox) == {"probe_dino_expert", "npr_expert", "univfd_expert"}
 
     def test_the_keys_are_the_names_the_controller_dispatches_by(self):

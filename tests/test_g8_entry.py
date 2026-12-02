@@ -46,7 +46,8 @@ class TestTheCurrentModelIsTheDefault:
         import torch
 
         monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
-        main.build_pipeline("qwen", "probe_then_corroborate")
+        main.build_pipeline("qwen", "probe_then_corroborate",
+                            tools=("npr", "univfd"))
         assert built.get("class") == "Qwen3VLClient"
 
     def test_qwen25_builds_the_historical_client(self, monkeypatch, tmp_path):
@@ -69,7 +70,8 @@ class TestTheCurrentModelIsTheDefault:
         import torch
 
         monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
-        main.build_pipeline("qwen25", "probe_then_corroborate")
+        main.build_pipeline("qwen25", "probe_then_corroborate",
+                            tools=("npr", "univfd"))
         assert built.get("class") == "Qwen25Client"
 
 
@@ -149,7 +151,9 @@ class TestTheHistoricalClientSaysWhatIsMissing:
 
         monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
         with pytest.raises(RuntimeError) as caught:
-            main.build_pipeline("qwen25")
+            # Use a tool subset that does not require PROBE/TruFor/PIM weights
+            # so this test reaches the Qwen2.5 weight check it is about.
+            main.build_pipeline("qwen25", tools=("npr", "univfd"))
         message = str(caught.value)
         assert missing in message
         assert "Qwen2.5-VL 权重" in message

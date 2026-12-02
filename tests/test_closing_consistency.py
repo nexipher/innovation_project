@@ -7,6 +7,7 @@ import json
 from PIL import Image
 
 from main import build_pipeline
+from state_machine.controller import _closing_consistency_gap
 from tests.test_controller import ScriptedMLLM
 from utils.logger import SessionLogger
 
@@ -97,3 +98,26 @@ def test_consistency_check_is_off_without_last_check(tmp_path):
     assert result["expert_call_count"] == 2
     metadata = json.loads(open(result["sft_data_path"], encoding="utf-8").read())["metadata"]
     assert metadata["closing_consistency_checks"] == []
+
+
+def _gap(text):
+    return _closing_consistency_gap(
+        text,
+        {"verdict": "Fake", "whole_image_generation": "AI-generated",
+         "local_manipulation": "Uncertain"},
+        ["pim_expert"],
+        {"pim_expert": "local_manipulation"},
+        {"pim_expert": "pim"},
+    )
+
+
+def test_the_two_known_false_positives_do_not_trigger():
+    assert _gap("是否篡改需要结合原图判断。PIM 未调用，现有证据足以结案。") is None
+    assert _gap("PIM 可以作为参考。当前疑点是自然边缘，可以结案。") is None
+
+
+def test_the_65749_positive_still_triggers():
+    gap = _gap("这些硬边会影响是否后期合成的判断，需要 PIM 复核。")
+    assert gap is not None
+    assert gap["cited_experts"] == ["pim_expert"]
+    assert gap["cited_tools"] == ["pim"]

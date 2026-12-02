@@ -201,16 +201,22 @@ def _closing_gap(output: str, candidate_verdict: Optional[dict], served,
     }
 
 
-_CONSISTENCY_NEED = re.compile(
-    r"(?:需要|建议|可以|可能|能够|会有助于|会帮助|可以帮助|会提供|会补|"
-    r"会影响|会改变|会确认|用于|补测|复核|确认|解决|影响|改变|缺口|"
-    r"未解决|"
-    r"\bneed(?:ed|s)?\b|\brequire(?:d|s)?\b|\bshould\b|\bcan\b|"
-    r"\bcould\b|\bwould\s+help\b|\bhelp\b|\bresolve\b|\baffect\b|"
-    r"\bchange\b|\bconfirm\b|\bmissing\b|\bunresolved\b)", re.I)
-_CONSISTENCY_NEGATION = re.compile(
-    r"(?:不|无|未|没|非|别|无需|无须|不必|不必要|不需要|不会|不能|无法|"
-    r"没有|并非|not|no|never|without|cannot|can't|doesn't|didn't)", re.I)
+_CONSISTENCY_SENTENCE_SPLIT = re.compile(r"[。；;\n]")
+_CONSISTENCY_NEED_BEFORE = re.compile(
+    r"(?<![不无未没])(?:需要|建议|应|可以|能|会|有助于|帮助|用于|补测|"
+    r"复核|确认|解决|检查|影响|改变|评估|判断)\s*$", re.I)
+_CONSISTENCY_ACTION = re.compile(
+    r"(?:复核|补测|确认|解决|检查|影响|改变|评估|判断|覆盖)", re.I)
+_CONSISTENCY_NEED_AFTER = re.compile(
+    r"(?<![不无未没])(?:需要|建议|应|可以|能|会|有助于|帮助|用于|补测|"
+    r"复核|确认|解决|检查|影响|改变|评估|判断)", re.I)
+_CONSISTENCY_CONTEXT = re.compile(
+    r"(?:疑点|缺口|覆盖|未覆盖|不确定|无法确认|分项|局部|区域|部位|"
+    r"判断|结论|篡改|编辑|问题)", re.I)
+_CONSISTENCY_JUSTIFIED = re.compile(
+    r"(?:无需|无须|不必|不需要|不必要|不适用|不会改变|不会影响|"
+    r"不会补|不能补|无法补|没有帮助|不能解决|无法解决|已足够|足够|"
+    r"足以结案|现有证据足以|not\s+necessary|no\s+need|sufficient)", re.I)
 
 
 def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
@@ -218,16 +224,22 @@ def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
                              capability_by_source: Dict[str, Optional[str]],
                              tool_names: Optional[Dict[str, str]] = None
                              ) -> Optional[dict]:
-    """A verdict that says an untried tool is needed for an uncertain dimension.
+    """A verdict that says an untried tool can resolve a specific uncertainty.
 
-    This is narrower than a general "the text mentions a tool" check.  It
-    requires all of:
+    This is deliberately narrower than "the tool name and a modal verb occur
+    near each other".  It requires a *single sentence* to contain both the
+    tool and an explicit need/impact statement, plus a concrete suspicion or
+    local conclusion for that statement to act on.  The two false positives
+    from §14.46 are excluded:
 
-    * the candidate has an ``Uncertain`` dimension (the 65749 shape is overall
-      Fake + local Uncertain);
-    * the tool is served, still callable and has not been measured;
-    * the text names that tool together with a non-negated need/impact phrase
-      ("需要 PIM 复核", "PIM 会帮助确认"), not merely "PIM was not called".
+    * "是否篡改需要结合原图判断。PIM 未调用，现有证据足以结案。" — the need
+      and the tool are in different sentences, and the tool sentence says the
+      evidence is sufficient.
+    * "PIM 可以作为参考。当前疑点是自然边缘，可以结案。" — "can be used as a
+      reference" is not a statement that PIM can resolve a specific suspicion.
+
+    The 65749 positive remains: "这些硬边会影响是否后期合成的判断，需要 PIM
+    复核。" is one sentence naming the suspicion, the impact and the tool.
 
     A bare mention, a justified skip ("无需 PIM", "已足够") or a local
     ``Uncertain`` with no such statement does not trigger.
@@ -243,6 +255,9 @@ def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
     if not uncertain_capabilities:
         return None
 
+    sentences = [part.strip() for part in
+                 _CONSISTENCY_SENTENCE_SPLIT.split(output or "")
+                 if part.strip()]
     cited: List[str] = []
     evidence: List[dict] = []
     for source in untried or []:
@@ -256,22 +271,35 @@ def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
         alias_re = re.compile(
             r"(?:" + "|".join(re.escape(name) for name in aliases) + r")",
             re.I)
-        for match in alias_re.finditer(output or ""):
-            window = output[max(0, match.start() - 140):match.end() + 140]
-            for need in _CONSISTENCY_NEED.finditer(window):
-                # Skip a need word that is itself negated ("不需要", "不会帮助").
-                prefix = window[max(0, need.start() - 6):need.start()]
-                if _CONSISTENCY_NEGATION.search(prefix):
-                    continue
-                cited.append(source)
-                evidence.append({
-                    "expert": source,
-                    "tool": _expert_label(source, tool_names),
-                    "capability": capability,
-                    "phrase": need.group(0),
-                    "snippet": window.strip(),
-                })
-                break
+        for sentence in sentences:
+            if not alias_re.search(sentence):
+                continue
+            if _CONSISTENCY_JUSTIFIED.search(sentence):
+                continue
+            matched = False
+            for match in alias_re.finditer(sentence):
+                before = sentence[max(0, match.start() - 60):match.start()]
+                after = sentence[match.end():match.end() + 100]
+                # "需要 PIM 复核": need before the tool, action after it.
+                if (_CONSISTENCY_NEED_BEFORE.search(before)
+                        and _CONSISTENCY_ACTION.search(after)):
+                    matched = True
+                # "PIM 会帮助确认未覆盖的疑点": tool, need/impact, then a
+                # concrete suspicion/region/conclusion.
+                elif (_CONSISTENCY_NEED_AFTER.search(after)
+                      and _CONSISTENCY_ACTION.search(after)
+                      and _CONSISTENCY_CONTEXT.search(after)):
+                    matched = True
+                if matched:
+                    cited.append(source)
+                    evidence.append({
+                        "expert": source,
+                        "tool": _expert_label(source, tool_names),
+                        "capability": capability,
+                        "phrase": sentence[:220],
+                        "snippet": sentence,
+                    })
+                    break
             if source in cited:
                 break
     if not cited:
@@ -327,10 +355,12 @@ class ForensicStateMachine:
         "jpeg_expert": "jpeg",
     }
 
-    # 新提示词只描述这些工具（退役的三个仍可派发、不再被宣传）
-    CURRENT_TOOL_TAGS = ("probe", "npr", "univfd")
+    # 当前默认工具池：快判和深判共用 PROBE + TruFor + PIM。显式 `tools=`
+    # 仍可覆盖；历史评测/回放入口用 HISTORICAL_TOOL_TAGS 显式请求旧三专家。
+    CURRENT_TOOL_TAGS = ("probe", "trufor", "pim")
+    HISTORICAL_TOOL_TAGS = ("probe", "npr", "univfd")
     # 联合任务最小闭环：一个整图专家 + 一个局部专家；通过 main.build_pipeline
-    # 的显式 tools 参数启用，不改变上面的默认工具箱。
+    # 的显式 tools 参数启用，不改变默认工具池。
     DUAL_TOOL_TAGS = ("probe", "trufor")
 
     def __init__(
@@ -1272,6 +1302,11 @@ class ForensicStateMachine:
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
                         and self._request_mode == "deep"
+                        # Overall Uncertain is handled by the existing
+                        # closing-gap check below; this check owns the
+                        # "overall Fake/Real + an Uncertain sub-dimension"
+                        # shape, including 65749's Fake + local Uncertain.
+                        and (candidate_verdict or {}).get("verdict") != "Uncertain"
                         and not closing_consistency_sent
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
@@ -2150,8 +2185,9 @@ class ForensicStateMachine:
 
         The note is grouped by capability, not by expert name.  Two local
         tools therefore appear as two independent rows with their own status
-        and evidence_id; one valid local measurement covers the local
-        question, and the model may explain why it skipped the other.
+        and evidence_id.  One valid local measurement is a local evidence
+        base; whether to close depends on whether a specific suspicion still
+        materially affects the local judgment.
         """
         cap_registry = registry or load_registry()
         names = dict(tool_names or {})
@@ -2215,10 +2251,10 @@ class ForensicStateMachine:
                 "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
                 "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
                 "整图 AI-generated 不会使局部变成 Not applicable。"
-                "至少一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部"
-                "调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以"
-                "跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，"
-                "并检查其他工具能否回答部分问题。")
+                "已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；"
+                "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
+                "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"
+                "若已失败，说明缺失测量，并检查其他工具能否回答部分问题。")
         return (
             "[System: 本会话状态 —— 已执行的专家/工具：\n" + "\n".join(lines) +
             status_block +

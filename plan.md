@@ -6765,3 +6765,87 @@ PIM 是诊断手段，不是默认策略；PIM 区域统计与 mask 只在离线
 新提示下模型没有发出 PIM 调用，检查路径是用旧提示复现矛盾后验证的。PIM
 区域统计和 mask 只在离线评分中使用；未改默认阈值/专家/控制器默认行为，
 未训练，未转 final_v2，未使用 EditBench 100 对留出集。
+
+### 14.47 2026-12-02 默认工具池与深判结案一致性收紧
+
+**默认工具池**
+
+- `state_machine/controller.py`：
+  - `CURRENT_TOOL_TAGS = ("probe", "trufor", "pim")`；快判和深判在省略
+    `--tools`/`tools=None` 时共用这一池。
+  - 新增 `HISTORICAL_TOOL_TAGS = ("probe", "npr", "univfd")`，只供历史
+    评测/回放入口显式请求。
+- `main.py` 的 `build_pipeline()` 默认走 `CURRENT_TOOL_TAGS`；CLI
+  `--tools` 仍显式覆盖，`--tools` 省略时帮助文本写明
+  `probe,trufor,pim`。实际构建结果：
+
+| 入口 | 默认工具池（source） |
+|---|---|
+| `--request-mode fast`，省略 `--tools` | `probe_dino_expert`、`trufor_expert`、`pim_expert` |
+| `--request-mode deep`，省略 `--tools` | `probe_dino_expert`、`trufor_expert`、`pim_expert` |
+| 显式 `--tools probe,trufor` | `probe_dino_expert`、`trufor_expert` |
+| 历史 `HISTORICAL_TOOL_TAGS` | `probe_dino_expert`、`npr_expert`、`univfd_expert` |
+
+- 历史入口改为显式旧列表：`scripts/g8_generate_batch.py` 的
+  `build_pipeline(..., tools=HISTORICAL_TOOL_TAGS)`；
+  `scripts/g8_dump_model_inputs.py` 的提示和 mock 会话都显式
+  `probe,npr,univfd`。客户端分派/权重缺失测试也显式使用不依赖新默认
+  专家的工具子集，避免测试被默认池意外改写。
+- PIM 不可用时，`build_pipeline` 现在报
+  `pim_expert 不可用：<具体原因>`，并说明“PIM 是默认/显式工具箱的一部分，
+  启动失败而不是静默缩减；请修复 PIM 权重、仓库或隔离环境”。具体原因来自
+  `PIMExpert.unavailable_reason()`（权重文件、PIM 仓库或隔离环境）；不再
+  使用“显式请求 PIM”这种会误导默认调用的措辞。测试覆盖了权重缺失原因。
+
+**结案一致性收紧**
+
+- `_closing_consistency_gap()` 从“工具名附近出现需要/可以/复核”改成
+  **同一句内的明确因果**：
+  - 需要在前、工具在中、动作在后：`需要 PIM 复核`；
+  - 或工具在前、需要/影响在中、具体疑点/区域/分项在后：
+    `PIM 会帮助确认未覆盖的疑点`。
+  - 同一句还必须没有 `无需/不需要/不会改变/不会影响/已足够/足以结案`
+    等 justified skip。
+  - 工具必须是已服务、未测量、能力匹配当前 `Uncertain` 分项。
+- 触发条件：v3、深判、`last_check=True`、候选 verdict 合法且 report 非空、
+  **总体 verdict 不是 `Uncertain`**（总体 Uncertain 继续由既有
+  closing-gap 处理）、某个分项为 `Uncertain`，且上述同句因果成立。
+  这样保留 65749 的 `总体 Fake / 局部 Uncertain / 明确说需要 PIM 复核`
+  正例，同时排除两个已复现误触发：
+  - `是否篡改需要结合原图判断。PIM 未调用，现有证据足以结案。`
+  - `PIM 可以作为参考。当前疑点是自然边缘，可以结案。`
+- 澄清仍由模型选择：只输出一个 `<call_x>`，或说明为什么可以带着剩余
+  不确定性结案；每个会话最多一次。`last_check=False` 时不运行。
+- `_state_note()` 和 `JOINT_GUIDANCE`/`JOINT_RULE_10` 的“一位局部专家测过
+  即可覆盖局部问题”改为：
+  “已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断”
+  （English: one valid local measurement is a local evidence base, not
+  automatic closure）。单专家结案路径保留，LAST CHECK 默认值不变。
+
+**验收**
+
+- `tests/test_toolbox.py`：
+  - 快判/深判默认均为 `probe_dino_expert,trufor_expert,pim_expert`；
+  - 显式 `tools=("probe","trufor")` 覆盖默认；
+  - 历史三专家只在显式 `HISTORICAL_TOOL_TAGS` 下服务；
+  - CLI `--help` 同时写明新默认和历史旧列表；
+  - PIM 不可用错误包含具体原因和“默认/显式工具箱”说明。
+- `tests/test_closing_consistency.py`：
+  - 65749 正例触发；
+  - 上述两个误触发例均返回 `None`；
+  - 澄清后 PIM 实际执行并完成结案；
+  - `last_check=False` 不触发；
+  - 开启时每个会话只记录一次 `closing_consistency`。
+- 既有 `test_dual_expert_loop.py::test_preclose_check_can_lead_to_the_uncalled_expert`
+  仍由原 closing-gap 处理总体 Uncertain，未被新检查抢走。
+- 本轮复用 §14.46 的真实运行结果，不重新跑模型。全量 `pytest -q`：
+  **1735 passed, 4 skipped**。
+
+**边界**
+
+- 默认池切换不改变专家实现、阈值或证据格式；`aligned_pim` 仍是环境开关。
+- 旧三专家历史入口必须显式传 `HISTORICAL_TOOL_TAGS`，省略 `--tools` 的
+  调用现在会得到新默认，不能按旧三专家口径解读。
+- 一致性检查是窄条件澄清，不是自动调用；它只处理“总体非 Uncertain、
+  局部分项 Uncertain、同句明确说未调用工具能解决具体疑点”的形状。
+- 未训练，未转 final_v2，未使用 EditBench 100 对留出集。

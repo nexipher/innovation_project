@@ -250,8 +250,10 @@ JOINT_GUIDANCE = (
     "failed, treat that gap separately from the other question and check whether "
     "the remaining tool can still answer part of it. MULTIPLE LOCAL TOOLS: when "
     "more than one local tool is served, each has its own call ID, call status and "
-    "evidence attribution. You may measure with one and skip the other; one valid "
-    "local measurement covers the local dimension. When you skip a served local "
+    "evidence attribution. You may measure with one and skip the other. One valid "
+    "local measurement is a local evidence base, not automatic closure; whether "
+    "you can close depends on whether a specific suspicion still materially "
+    "affects the local judgment. When you skip a served local "
     "tool, say what it could add and why it would not materially change the local "
     "answer. Do not call every local tool merely to fill a list, and never treat "
     "one local tool's score as another's. Local tool artifacts: when a served "
@@ -308,7 +310,9 @@ JOINT_RULE_10 = (
     "specific editing process from the map. Do not average the two scores or call "
     "simultaneous high scores mutual verification. If more than one local tool is "
     "served, their statuses and evidence are independent; one valid local "
-    "measurement covers the local dimension.\n")
+    "measurement is a local evidence base, not automatic closure—whether to "
+    "close depends on whether a specific suspicion still materially affects the "
+    "local judgment.\n")
 
 FAST_VERDICT_JSON = (
     '{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", '
@@ -343,8 +347,9 @@ FAST_GUIDANCE = (
     "that local question. Conversely, a high local response with reliable "
     "same-region content evidence can support overall Fake while whole-image stays "
     "unmeasured; do not call a whole-image tool merely to fill the whole-image "
-    "field. When more than one local tool is served, one valid local measurement is "
-    "enough; if you skip the other, say why it would not change the overall call.")
+    "field. When more than one local tool is served, one valid local measurement "
+    "can support the overall call; if you skip the other, say why its result would "
+    "not change the call.")
 FAST_RULE = (
     "\n10. FAST MODE: exactly one action per response. The final schema is only "
     "`verdict` + one-sentence `report`. A strong single-tool measurement, checked "
