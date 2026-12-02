@@ -5653,3 +5653,99 @@ Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、�
 - 全量 `pytest -q`：**1722 passed, 4 skipped**。
 - 本轮只更新状态、候选清单和审核页；未训练、未转 final_v2、未使用 EditBench
   100 对留出集、未改阈值/专家池/控制器规则。等用户看完 A1/B1/C1 并确认后再开训。
+
+### 14.37 2026-12-02 深判局部证据 7×2 LoRA 小试与 Base/LoRA 对照
+
+**正式训练清单**
+
+- A1、B1、C1 已通过审核，与 B2、D1、D2、E1 一起纳入正式训练清单：
+  `sft_data/sft_deep_local_20261202/training_list.csv`（7 条）；
+  训练批次清单：`train_7x2/training_list.csv`。
+- A2 `genimage__SD14__084_sdv4_00020__q95` 仅供审核对照，不进入训练清单；
+  C2 仅对照。
+- 训练文本规范化：每条 tool turn 只保留一个 `<call_x>` 标签；首调理由写
+  PROBE/TruFor/PIM 工具名；用户证据轮和全部图像上下文保持不变。normalization
+  audit：`train_7x2/normalization_audit.json`；7/7 条原始 2 个标签 → 1 个，
+  首调理由全部含工具名。
+- 标签：只监督 assistant turns；dry-run 每条 3–4 个 assistant span，
+  supervised tokens 644–1018，最长输入 12,604 tokens，未截断。
+
+**训练**
+
+- Base `Qwen/Qwen3-VL-8B-Instruct@0c351dd0`，attention + MLP LoRA
+  （q/k/v/o + gate/up/down），rank 16、alpha 32、SGD lr 0.001、2 epoch =
+  **14 steps**、max_length 14000、bfloat16、gradient checkpointing。
+- loss first 1.702323 → last 1.743215；mean step 12.818 s；peak allocated
+  27.416 GB；adapter：
+  `sft_data/sft_deep_local_20261202/train_7x2/adapter`。
+- 日志：`train_7x2/train_7x2.log`；manifest：`train_7x2/run_manifest.json`。
+
+**评测集**
+
+- 7 张 validation 图，未用于训练：
+  - 真实局部编辑：`val__autosplice__42958__1`、`val__autosplice__67065__0`
+    （强）、`val__autosplice__40489__2`、`val__autosplice__43686__1`
+    （低可靠）、`val__autosplice__57276__0`（难例）；
+  - 真图高响应：`val__genimage__Real__d1b49378...`（红色滚筒）、
+    `val__autosplice__65749__authentic`（右缘）。
+- 配置：deep，`probe+trufor+pim`，FIRST LOOK/LAST CHECK 关闭；Base 与 LoRA
+  使用同一专家适配器、同一 TruFor/PIM cache；PIM 可选。
+
+**自主调用对照（模型自行选工具）**
+
+| 指标 | Base | LoRA |
+|---|---:|---:|
+| 总体判对 | 3/7 | 2/7 |
+| 局部分项判对 | 1/7 | 1/7 |
+| 真实编辑局部 Tampered | 0/5 | 0/5 |
+| 真图局部 Tampered 误报 | 0/2 | 0/2 |
+| 弃权（总体或局部） | 6/7 | 4/7 |
+| 专家调用 | 7 | 7 |
+| PIM 调用 | 0/7 | 0/7 |
+
+- **两臂 7/7 都只调用 PROBE，没有调用 TruFor/PIM**；局部标签是在未测量
+  局部的情况下给出的。LoRA 反而把 `67065`、`57276` 两个真实编辑判成
+  Not tampered / Real，总体从 3/7 降到 2/7；`42958` 从 Real 变 Uncertain，
+  只是更保守，不是检出。
+- 因此自主对照不能证明 LoRA 更会区分“证据足够/该补测/补测后仍不确定”；
+  它主要学到跳过局部工具，甚至更自信地漏检。
+
+**固定证据对照（两臂同一真实 PROBE→TruFor→PIM 序列）**
+
+| 指标 | Base | LoRA |
+|---|---:|---:|
+| 总体判对 | 5/7 | 5/7 |
+| 局部分项判对 | 4/7 | 4/7 |
+| 真实编辑局部 Tampered | 2/5 | 2/5 |
+| 真图局部 Tampered 误报 | 0/2 | 0/2 |
+| 弃权（总体或局部） | 1/7 | 1/7 |
+| 专家调用 / PIM | 21 / 7 | 21 / 7 |
+
+- 7 张逐图结论与报告文字几乎一致：强编辑 `42958`、`67065` 两臂都判
+  Tampered；低可靠 `40489` 两臂都 Not tampered，`43686` 两臂都 Uncertain；
+  难例 `57276` 两臂都 Real/Not tampered；真图 `d1b49378` 两臂都
+  Real/Not tampered，`65749` 两臂都 Fake/Not tampered（总体误报、局部正确）。
+- **固定同一证据后，LoRA 相对 Base 没有改善局部检出、真图误报或弃权**；
+  差异主要是措辞，不是判断。
+- 结论：7 条 × 2 epoch 的 attention+MLP LoRA 没有学会“该补测时调用局部
+  工具”，也没有在给定局部证据时改善判读。不能据此扩大训练或默认启用；
+  若继续，需要更多局部优先样本、更多 epoch 或改训练目标，并重新验收。
+
+**产物**
+
+- 训练：`sft_data/sft_deep_local_20261202/train_7x2/{selection.json,
+  records.json,normalization_audit.json,dry_run.json,training_list.csv,
+  training_config.json,report.md,train_7x2.log,run_manifest.json,adapter/}`。
+- 评测：`eval7/{samples.json,isolation_audit.json,base/,lora/,
+  comparison/,fixed_base/,fixed_lora/,fixed_comparison/,eval7.log,
+  fixed_eval7.log}`。
+- 工具：`scripts/{build_deep_local_training_batch,run_deep_eval7,
+  analyze_deep_eval7}.py`；修改 `scripts/train_lora_candidate_smoke.py`
+  支持 PIM 两图 evidence turn 与 `--tools`。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
+
+**边界**
+
+7 张验证图、7 条训练轨迹、2 epoch；样本量小，不能外推。A2 仍仅参考；
+未改阈值/专家/控制器规则；本轮只做深判小试，未扩大训练、未转 final_v2、
+未使用 EditBench 100 对留出集。

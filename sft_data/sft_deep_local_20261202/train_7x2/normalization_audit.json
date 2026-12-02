@@ -1,0 +1,246 @@
+{
+  "schema": "deep_local_training_normalization/1",
+  "samples": [
+    {
+      "sample_id": "autosplice__45713__authentic__q95",
+      "assistant_turns": 4,
+      "call_turns": 3,
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PROBE — 整图来源尚未测量；先判断这张人像是否为 AI 生成。"
+        },
+        {
+          "turn": 4,
+          "tool": "trufor",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "TruFor — 局部问题尚未测量；检查面部/颈部的高响应是否伴随内容变化。"
+        },
+        {
+          "turn": 8,
+          "tool": "pim",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PIM — 同一区域仍有中等偏低可靠性，值得用只返回异常热图的 PIM 做一次同区域复核；PIM 没有可靠性图，不能单独证明编辑。"
+        }
+      ],
+      "normalized_trace": "sft_data/sft_deep_local_20261202/train_7x2/traces/autosplice__45713__authentic__q95.json"
+    },
+    {
+      "sample_id": "autosplice__41158__authentic__q95",
+      "assistant_turns": 3,
+      "call_turns": 2,
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PROBE — 先测整图来源，避免把“人像纹理”直接当成生成或编辑证据。"
+        },
+        {
+          "turn": 4,
+          "tool": "trufor",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "TruFor — 检查面部高光区域的异常响应和可靠性，确认它是否对应内容变化。"
+        }
+      ],
+      "normalized_trace": "sft_data/sft_deep_local_20261202/train_7x2/traces/autosplice__41158__authentic__q95.json"
+    },
+    {
+      "sample_id": "autosplice__40323__authentic__q95",
+      "assistant_turns": 4,
+      "call_turns": 3,
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PROBE — 整图来源尚未测量；先判断这张海滩照片是否为 AI 生成。"
+        },
+        {
+          "turn": 4,
+          "tool": "trufor",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "TruFor — 检查警示牌及右侧边缘的高响应和可靠性。"
+        },
+        {
+          "turn": 8,
+          "tool": "pim",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PIM — 边缘高响应且可靠性偏低，值得用 PIM 对同一区域做一次只返回热图的复核；PIM 没有可靠性图。"
+        }
+      ],
+      "normalized_trace": "sft_data/sft_deep_local_20261202/train_7x2/traces/autosplice__40323__authentic__q95.json"
+    },
+    {
+      "sample_id": "autosplice__40745__1__q95",
+      "assistant_turns": 4,
+      "call_turns": 3,
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PROBE — 整图来源尚未测量；先判断这张路侧标志照片是否为 AI 生成。"
+        },
+        {
+          "turn": 4,
+          "tool": "trufor",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "TruFor — 核对牌组区域的高响应和可靠性。"
+        },
+        {
+          "turn": 8,
+          "tool": "pim",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PIM — 同一牌组区域覆盖不足，调用 PIM 复核；PIM 只返回热图，没有可靠性图。"
+        }
+      ],
+      "normalized_trace": "sft_data/sft_deep_local_20261202/train_7x2/traces/autosplice__40745__1__q95.json"
+    },
+    {
+      "sample_id": "autosplice__56646__0__q95",
+      "assistant_turns": 4,
+      "call_turns": 3,
+      "calls": [
+        "trufor",
+        "pim",
+        "probe"
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "tool": "trufor",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "TruFor — 先检查头部/面部区域的局部响应和可靠性。"
+        },
+        {
+          "turn": 5,
+          "tool": "pim",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PIM — 同一头部区域可靠性低，PIM 可补一张热图；PIM 没有可靠性图，仍需结合原图内容判断。"
+        },
+        {
+          "turn": 8,
+          "tool": "probe",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PROBE — 补测整图来源，完成深判的整图分项。"
+        }
+      ],
+      "normalized_trace": "sft_data/sft_deep_local_20261202/train_7x2/traces/autosplice__56646__0__q95.json"
+    },
+    {
+      "sample_id": "autosplice__45883__1__q95",
+      "assistant_turns": 4,
+      "call_turns": 3,
+      "calls": [
+        "trufor",
+        "pim",
+        "probe"
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "tool": "trufor",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "TruFor — 检查头部/上身的局部异常和可靠性。"
+        },
+        {
+          "turn": 5,
+          "tool": "pim",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PIM — 覆盖不足，调用 PIM 复核同一区域；PIM 只返回热图。"
+        },
+        {
+          "turn": 8,
+          "tool": "probe",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PROBE — 局部证据仍不足，先补测整图来源，再按 Uncertain 结案。"
+        }
+      ],
+      "normalized_trace": "sft_data/sft_deep_local_20261202/train_7x2/traces/autosplice__45883__1__q95.json"
+    },
+    {
+      "sample_id": "autosplice__48152__0__q95",
+      "assistant_turns": 3,
+      "call_turns": 2,
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "PROBE — 整图来源尚未测量；先判断这张水面照片是否为 AI 生成。"
+        },
+        {
+          "turn": 4,
+          "tool": "trufor",
+          "original_call_tags": 2,
+          "normalized_call_tags": 1,
+          "reason_names_tool": true,
+          "reason": "TruFor — 核对船体区域的异常响应与可靠性。"
+        }
+      ],
+      "normalized_trace": "sft_data/sft_deep_local_20261202/train_7x2/traces/autosplice__48152__0__q95.json"
+    }
+  ]
+}

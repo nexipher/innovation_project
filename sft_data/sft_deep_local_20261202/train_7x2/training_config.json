@@ -1,0 +1,62 @@
+{
+  "schema": "deep_local_lora_config/1",
+  "status": "trained_2epochs_20261202",
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  "data": {
+    "samples": 7,
+    "epochs": 2,
+    "steps": 14,
+    "request_mode": "deep",
+    "first_look": false,
+    "last_check": false,
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "selection": "selection.json",
+    "records": "records.json",
+    "excluded": {
+      "A2": "reference_only; local-edit truth unverified",
+      "C2": "control only"
+    }
+  },
+  "lora": {
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "trainable_scope": "attention q/k/v/o + MLP gate/up/down",
+    "frozen": [
+      "vision tower",
+      "PROBE",
+      "TruFor",
+      "PIM"
+    ]
+  },
+  "optimizer": {
+    "name": "sgd",
+    "lr": 0.001,
+    "precision": "bfloat16",
+    "max_length": 14000,
+    "gradient_checkpointing": true,
+    "cuda_alloc_conf": "expandable_segments:True"
+  },
+  "labels": {
+    "supervised": "assistant turns only",
+    "normalized": "one call tag per assistant turn; first reason names tool"
+  },
+  "result_adapter": "sft_data/sft_deep_local_20261202/train_7x2/adapter",
+  "result_log": "sft_data/sft_deep_local_20261202/train_7x2/train_7x2.log"
+}

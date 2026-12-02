@@ -129,18 +129,24 @@ def validate_sample(sample: dict, processor=None) -> dict:
         has_trufor = all(any(required in name for name in names) for required in (
             "model_original_crop", "model_anomaly_map", "model_confidence_map"))
         has_probe = any("region_" in name for name in names)
-        if has_trufor and has_probe:
-            raise SystemExit(f"{sample['id']}: mixed TruFor/PROBE tool turn")
+        has_pim = (any("model_original_crop" in name for name in names)
+                   and any("model_anomaly_map" in name for name in names)
+                   and not any("model_confidence_map" in name for name in names))
+        if sum((has_trufor, has_probe, has_pim)) != 1:
+            raise SystemExit(
+                f"{sample['id']}: mixed or unrecognized tool turn: {names}")
         if has_trufor:
             calls.append("trufor")
             if len(names) != 3:
                 raise SystemExit(f"{sample['id']}: TruFor turn has {len(names)} images")
-        elif has_probe:
+        elif has_pim:
+            calls.append("pim")
+            if len(names) != 2:
+                raise SystemExit(f"{sample['id']}: PIM turn has {len(names)} images")
+        else:
             calls.append("probe")
             if len(names) != 1:
                 raise SystemExit(f"{sample['id']}: PROBE turn has {len(names)} images")
-        else:
-            raise SystemExit(f"{sample['id']}: tool turn has no recognizable images")
     if calls != expected:
         raise SystemExit(f"{sample['id']}: calls {calls} != recorded {expected}")
 
@@ -347,13 +353,16 @@ def main() -> int:
                         help="JSON with sample_ids; default is the 3 smoke samples")
     parser.add_argument("--candidate-dir", default=str(CANDIDATE_DIR),
                         help="directory holding records.json and trace paths")
+    parser.add_argument("--tools", default="probe,trufor",
+                        help="comma-separated tool IDs for the system prompt")
     parser.add_argument("--dry-run-out", default=None,
                         help="write the dry-run summary JSON here")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     global SYSTEM_PROMPT
+    tools = tuple(t.strip() for t in args.tools.split(",") if t.strip())
     SYSTEM_PROMPT = build_forensic_prompt(
-        ("probe", "trufor"), request_mode=args.request_mode)
+        tools, request_mode=args.request_mode)
     out = Path(args.out)
     candidate_dir = Path(args.candidate_dir)
     if args.selection:

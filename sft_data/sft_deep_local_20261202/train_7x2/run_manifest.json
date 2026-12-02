@@ -1,0 +1,258 @@
+{
+  "schema": "lora_smoke/1",
+  "generated_at": "2026-12-02T10:40:25",
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  "data": {
+    "sample_ids": [
+      "autosplice__45713__authentic__q95",
+      "autosplice__41158__authentic__q95",
+      "autosplice__40323__authentic__q95",
+      "autosplice__40745__1__q95",
+      "autosplice__56646__0__q95",
+      "autosplice__45883__1__q95",
+      "autosplice__48152__0__q95"
+    ],
+    "system_prompt_sha256": "1207ea47b28b53f93a87c5302ea07fc2be3e8a72b8d8952d48b78f6b6ce5843c",
+    "samples": [
+      {
+        "sample_id": "autosplice__45713__authentic__q95",
+        "assistant_turns": 4,
+        "tool_turns": 3,
+        "images_per_tool_turn": [
+          1,
+          3,
+          2
+        ],
+        "total_pil_images": 7,
+        "calls": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "input_tokens": 12219,
+        "supervised_turns": 4,
+        "supervised_tokens": 846,
+        "masked_tokens": 11373,
+        "span_token_lengths": [
+          129,
+          158,
+          166,
+          393
+        ]
+      },
+      {
+        "sample_id": "autosplice__41158__authentic__q95",
+        "assistant_turns": 3,
+        "tool_turns": 2,
+        "images_per_tool_turn": [
+          1,
+          3
+        ],
+        "total_pil_images": 5,
+        "calls": [
+          "probe",
+          "trufor"
+        ],
+        "input_tokens": 10295,
+        "supervised_turns": 3,
+        "supervised_tokens": 644,
+        "masked_tokens": 9651,
+        "span_token_lengths": [
+          127,
+          154,
+          363
+        ]
+      },
+      {
+        "sample_id": "autosplice__40323__authentic__q95",
+        "assistant_turns": 4,
+        "tool_turns": 3,
+        "images_per_tool_turn": [
+          1,
+          3,
+          2
+        ],
+        "total_pil_images": 7,
+        "calls": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "input_tokens": 12449,
+        "supervised_turns": 4,
+        "supervised_tokens": 878,
+        "masked_tokens": 11571,
+        "span_token_lengths": [
+          146,
+          152,
+          178,
+          402
+        ]
+      },
+      {
+        "sample_id": "autosplice__40745__1__q95",
+        "assistant_turns": 4,
+        "tool_turns": 3,
+        "images_per_tool_turn": [
+          1,
+          3,
+          2
+        ],
+        "total_pil_images": 7,
+        "calls": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "input_tokens": 12502,
+        "supervised_turns": 4,
+        "supervised_tokens": 1018,
+        "masked_tokens": 11484,
+        "span_token_lengths": [
+          156,
+          166,
+          167,
+          529
+        ]
+      },
+      {
+        "sample_id": "autosplice__56646__0__q95",
+        "assistant_turns": 4,
+        "tool_turns": 3,
+        "images_per_tool_turn": [
+          3,
+          2,
+          1
+        ],
+        "total_pil_images": 7,
+        "calls": [
+          "trufor",
+          "pim",
+          "probe"
+        ],
+        "input_tokens": 12604,
+        "supervised_turns": 4,
+        "supervised_tokens": 968,
+        "masked_tokens": 11636,
+        "span_token_lengths": [
+          149,
+          163,
+          154,
+          502
+        ]
+      },
+      {
+        "sample_id": "autosplice__45883__1__q95",
+        "assistant_turns": 4,
+        "tool_turns": 3,
+        "images_per_tool_turn": [
+          3,
+          2,
+          1
+        ],
+        "total_pil_images": 7,
+        "calls": [
+          "trufor",
+          "pim",
+          "probe"
+        ],
+        "input_tokens": 12367,
+        "supervised_turns": 4,
+        "supervised_tokens": 843,
+        "masked_tokens": 11524,
+        "span_token_lengths": [
+          138,
+          154,
+          144,
+          407
+        ]
+      },
+      {
+        "sample_id": "autosplice__48152__0__q95",
+        "assistant_turns": 3,
+        "tool_turns": 2,
+        "images_per_tool_turn": [
+          1,
+          3
+        ],
+        "total_pil_images": 5,
+        "calls": [
+          "probe",
+          "trufor"
+        ],
+        "input_tokens": 10335,
+        "supervised_turns": 3,
+        "supervised_tokens": 718,
+        "masked_tokens": 9617,
+        "span_token_lengths": [
+          121,
+          138,
+          459
+        ]
+      }
+    ]
+  },
+  "training": {
+    "max_steps": 14,
+    "lr": 0.001,
+    "rank": 16,
+    "alpha": 32,
+    "max_length": 14000,
+    "optimizer": "sgd",
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "cuda_alloc_conf": "expandable_segments:True"
+  },
+  "result": {
+    "steps": 14,
+    "losses": [
+      1.702323,
+      1.934281,
+      1.700089,
+      1.563329,
+      1.631443,
+      1.597739,
+      1.743846,
+      1.698919,
+      1.934977,
+      1.699216,
+      1.564655,
+      1.62674,
+      1.596811,
+      1.743215
+    ],
+    "step_seconds": [
+      13.815,
+      10.909,
+      13.537,
+      13.582,
+      13.703,
+      13.454,
+      10.962,
+      13.272,
+      10.929,
+      13.553,
+      13.604,
+      13.71,
+      13.458,
+      10.959
+    ],
+    "mean_step_seconds": 12.818,
+    "max_step_seconds": 13.815,
+    "loss_first": 1.702323,
+    "loss_last": 1.743215,
+    "peak_allocated_gb": 27.416,
+    "peak_reserved_gb": 27.898,
+    "adapter": "sft_data/sft_deep_local_20261202/train_7x2/adapter"
+  }
+}

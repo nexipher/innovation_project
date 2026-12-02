@@ -49,18 +49,18 @@ a{color:#1a5276}
 </style></head><body>
 <header>
 <h1>深判局部证据 SFT 候选审核页</h1>
-<p>2026-12-02 · 七条审核状态 + A2 仅供审核对照</p>
+<p>2026-12-02 · 七条审核状态（已通过/纳入正式训练）+ A2 仅供审核对照</p>
 <p>assistant 文本是 scripted 候选写手；PROBE/TruFor/PIM 与证据 token 是真实运行。PIM 只有热图，没有图级分数/可靠性图。</p>
-<p>先看证据，再打开折叠的真值 mask 核对位置；所有图片使用相对路径，下载整个候选目录后可直接打开本页。A1/B1/C1 待审核，B2/D1/D2/E1 已通过初审。</p>
+<p>先看证据，再打开折叠的真值 mask 核对位置；所有图片使用相对路径，下载整个候选目录后可直接打开本页。A1/B1/C1 已通过审核，B2/D1/D2/E1 已通过初审；七条均已纳入正式训练清单。</p>
 </header>
 <main>
-<p><a href="../candidate_list_all.csv">候选清单 CSV</a> · <a href="../report.md">候选说明 report.md</a> · <a href="../records.json">records.json</a> · <a href="../pim_measure_all/pim_measurements.json">PIM 统计</a></p>
-<table><thead><tr><th>#</th><th>sample</th><th>审核状态</th><th>预期局部</th><th>候选总体/整图/局部</th><th>调用</th></tr></thead><tbody><tr><td><a href="#A1">A1</a></td><td>autosplice__45713__authentic__q95</td><td>待审核</td><td>Not tampered</td><td>Real/Real/Not tampered</td><td>probe_dino_expert → trufor_expert → pim_expert</td></tr><tr><td><a href="#B1">B1</a></td><td>autosplice__41158__authentic__q95</td><td>待审核</td><td>Not tampered</td><td>Uncertain/Uncertain/Not tampered</td><td>probe_dino_expert → trufor_expert</td></tr><tr><td><a href="#C1">C1</a></td><td>autosplice__40323__authentic__q95</td><td>待审核</td><td>Not tampered</td><td>Real/Real/Not tampered</td><td>probe_dino_expert → trufor_expert → pim_expert</td></tr><tr><td><a href="#B2">B2</a></td><td>autosplice__40745__1__q95</td><td>已通过初审</td><td>Tampered</td><td>Fake/Uncertain/Tampered</td><td>probe_dino_expert → trufor_expert → pim_expert</td></tr><tr><td><a href="#D1">D1</a></td><td>autosplice__56646__0__q95</td><td>已通过初审</td><td>Tampered</td><td>Fake/Uncertain/Tampered</td><td>trufor_expert → pim_expert → probe_dino_expert</td></tr><tr><td><a href="#D2">D2</a></td><td>autosplice__45883__1__q95</td><td>已通过初审</td><td>Uncertain</td><td>Uncertain/Uncertain/Uncertain</td><td>trufor_expert → pim_expert → probe_dino_expert</td></tr><tr><td><a href="#E1">E1</a></td><td>autosplice__48152__0__q95</td><td>已通过初审</td><td>Tampered</td><td>Fake/Real/Tampered</td><td>probe_dino_expert → trufor_expert</td></tr><tr class="refrow"><td><a href="#A2">A2</a></td><td>genimage__SD14__084_sdv4_00020__q95</td><td>仅供审核对照</td><td>Not tampered*</td><td>Fake/AI-generated/Not tampered</td><td>probe → trufor</td></tr></tbody></table>
+<p><a href="../candidate_list_all.csv">候选清单 CSV</a> · <a href="../training_list.csv">正式训练清单</a> · <a href="../train_7x2/train_7x2.log">训练日志</a> · <a href="../eval7/report.md">Base/LoRA 小试结果</a> · <a href="../report.md">候选说明 report.md</a> · <a href="../records.json">records.json</a> · <a href="../pim_measure_all/pim_measurements.json">PIM 统计</a></p>
+<table><thead><tr><th>#</th><th>sample</th><th>审核状态</th><th>预期局部</th><th>候选总体/整图/局部</th><th>调用</th></tr></thead><tbody><tr><td><a href="#A1">A1</a></td><td>autosplice__45713__authentic__q95</td><td>已通过审核</td><td>Not tampered</td><td>Real/Real/Not tampered</td><td>probe_dino_expert → trufor_expert → pim_expert</td></tr><tr><td><a href="#B1">B1</a></td><td>autosplice__41158__authentic__q95</td><td>已通过审核</td><td>Not tampered</td><td>Uncertain/Uncertain/Not tampered</td><td>probe_dino_expert → trufor_expert</td></tr><tr><td><a href="#C1">C1</a></td><td>autosplice__40323__authentic__q95</td><td>已通过审核</td><td>Not tampered</td><td>Real/Real/Not tampered</td><td>probe_dino_expert → trufor_expert → pim_expert</td></tr><tr><td><a href="#B2">B2</a></td><td>autosplice__40745__1__q95</td><td>已通过初审</td><td>Tampered</td><td>Fake/Uncertain/Tampered</td><td>probe_dino_expert → trufor_expert → pim_expert</td></tr><tr><td><a href="#D1">D1</a></td><td>autosplice__56646__0__q95</td><td>已通过初审</td><td>Tampered</td><td>Fake/Uncertain/Tampered</td><td>trufor_expert → pim_expert → probe_dino_expert</td></tr><tr><td><a href="#D2">D2</a></td><td>autosplice__45883__1__q95</td><td>已通过初审</td><td>Uncertain</td><td>Uncertain/Uncertain/Uncertain</td><td>trufor_expert → pim_expert → probe_dino_expert</td></tr><tr><td><a href="#E1">E1</a></td><td>autosplice__48152__0__q95</td><td>已通过初审</td><td>Tampered</td><td>Fake/Real/Tampered</td><td>probe_dino_expert → trufor_expert</td></tr><tr class="refrow"><td><a href="#A2">A2</a></td><td>genimage__SD14__084_sdv4_00020__q95</td><td>仅供审核对照</td><td>Not tampered*</td><td>Fake/AI-generated/Not tampered</td><td>probe → trufor</td></tr></tbody></table>
 <p class="muted">* A2 的候选局部为 Not tampered，来源局部标签为 Not applicable；待你确认映射后再纳入训练清单。</p>
 
 
 <section class="card" id="A1">
-  <div class="cardhead"><h2>A1 · eb 45713</h2><div><span class="badge pending">待审核</span> <span class="badge good">局部：Not tampered</span></div></div>
+  <div class="cardhead"><h2>A1 · eb 45713</h2><div><span class="badge approved">已通过审核</span> <span class="badge good">局部：Not tampered</span></div></div>
   <p class="sub">候选整体：<b>Real</b> / 整图 Real / 局部 Not tampered · certainty Medium · 调用：probe_dino_expert → trufor_expert → pim_expert</p>
   <div class="first"><h3>首轮候选答复 <span class="scripted">脚本拟写，非 Qwen 输出</span></h3>
 <p><b>画面描述：</b>人物近景，画面左侧是面部和颈部，右侧有虚化的格纹前景；皮肤纹理、胡须和衣领细节可见，光线自然。</p>
@@ -73,7 +73,7 @@ a{color:#1a5276}
     <h3>为什么补测 / 结案</h3><p>热图命中但同区域是连续人像纹理，没有内容变化；因可靠性部分偏低调用 PIM 复核，PIM 没有补出连贯区域。局部足以排除编辑，结案 Not tampered。</p>
   </div><aside>
     <h3>审核提示</h3><p>这是“热图亮但证据不足/误响应”的对照；注意整图可靠性均值不等于面部/颈部区域可靠性。PIM 未补出编辑内容。</p>
-    <p class="kv"><span>审核状态</span><b>待审核</b></p>
+    <p class="kv"><span>审核状态</span><b>已通过审核</b></p>
     <p class="kv"><span>预期局部</span><b>Not tampered</b></p>
     <p class="kv"><span>证据 ID</span><code>E-072a0a221c, E-2050af05b8, E-af5097c699</code></p>
     <p class="kv"><span>可疑区域引用</span><code>无（局部非 Tampered）</code></p>
@@ -85,7 +85,7 @@ a{color:#1a5276}
   <p class="muted">无 mask（真实图）。</p>
 </section>
 <section class="card" id="B1">
-  <div class="cardhead"><h2>B1 · eb 41158</h2><div><span class="badge pending">待审核</span> <span class="badge good">局部：Not tampered</span></div></div>
+  <div class="cardhead"><h2>B1 · eb 41158</h2><div><span class="badge approved">已通过审核</span> <span class="badge good">局部：Not tampered</span></div></div>
   <p class="sub">候选整体：<b>Uncertain</b> / 整图 Uncertain / 局部 Not tampered · certainty None · 调用：probe_dino_expert → trufor_expert</p>
   <div class="first"><h3>首轮候选答复 <span class="scripted">脚本拟写，非 Qwen 输出</span></h3>
 <p><b>画面描述：</b>一名穿红色上衣的男子近景，面部朝向镜头，背景是虚化的户外；皮肤、胡须和衣领纹理自然。</p>
@@ -98,7 +98,7 @@ a{color:#1a5276}
     <h3>为什么补测 / 结案</h3><p>局部弱响应不解决整图来源的不确定性；PIM 只覆盖局部，补测不能解决整图问题，因此不调用，整图 Uncertain、局部 Not tampered。</p>
   </div><aside>
     <h3>审核提示</h3><p>这是“图级高分但热图不支持局部”的对照；不要把 PROBE 高分改写成整图 AI-generated，也不要把局部弱响应写成 Tampered。</p>
-    <p class="kv"><span>审核状态</span><b>待审核</b></p>
+    <p class="kv"><span>审核状态</span><b>已通过审核</b></p>
     <p class="kv"><span>预期局部</span><b>Not tampered</b></p>
     <p class="kv"><span>证据 ID</span><code>E-576a9dc5be, E-eb371d6045</code></p>
     <p class="kv"><span>可疑区域引用</span><code>无（局部非 Tampered）</code></p>
@@ -110,7 +110,7 @@ a{color:#1a5276}
   <p class="muted">无 mask（真实图）。</p>
 </section>
 <section class="card" id="C1">
-  <div class="cardhead"><h2>C1 · eb 40323</h2><div><span class="badge pending">待审核</span> <span class="badge good">局部：Not tampered</span></div></div>
+  <div class="cardhead"><h2>C1 · eb 40323</h2><div><span class="badge approved">已通过审核</span> <span class="badge good">局部：Not tampered</span></div></div>
   <p class="sub">候选整体：<b>Real</b> / 整图 Real / 局部 Not tampered · certainty Medium · 调用：probe_dino_expert → trufor_expert → pim_expert</p>
   <div class="first"><h3>首轮候选答复 <span class="scripted">脚本拟写，非 Qwen 输出</span></h3>
 <p><b>画面描述：</b>海滩上立着一块黄色菱形警示牌，牌面写着“SHARK SIGHTED TODAY / ENTER WATER AT OWN RISK”，并画有一条鲨鱼；背景是海面和沙滩。</p>
@@ -123,7 +123,7 @@ a{color:#1a5276}
     <h3>为什么补测 / 结案</h3><p>边缘和文字高响应可以有内容解释；因区域可靠性和边缘响应调用 PIM，PIM 仍亮在牌面/边框，没有补出新增内容。局部 Not tampered。</p>
   </div><aside>
     <h3>审核提示</h3><p>这是“水印/边缘/文字误响应”的对照；热图面积大不等于篡改，PIM 同区域高响应也不能单独证明编辑。</p>
-    <p class="kv"><span>审核状态</span><b>待审核</b></p>
+    <p class="kv"><span>审核状态</span><b>已通过审核</b></p>
     <p class="kv"><span>预期局部</span><b>Not tampered</b></p>
     <p class="kv"><span>证据 ID</span><code>E-e9e1ee701c, E-697d4721ca, E-20e14a591c</code></p>
     <p class="kv"><span>可疑区域引用</span><code>无（局部非 Tampered）</code></p>
@@ -292,5 +292,5 @@ a{color:#1a5276}
   </div>
   <p class="muted">无 mask（整图生成数据）。</p>
 </section>
-<p class="muted">审核重点：A1/B1/C1 待你审核；B2/D1 的 suspicious_regions 同时引用 TruFor 与 PIM 两个证据 ID；E1 重点看船体区域可靠性（不是整图均值）；D2 重点看补测后仍缺的覆盖/可靠性证据；A2 仅供审核对照，局部编辑真值未核实，确认映射前不进入拟训练清单。</p>
+<p class="muted">审核重点：七条均已通过审核/初审并纳入正式训练清单；B2/D1 的 suspicious_regions 同时引用 TruFor 与 PIM 两个证据 ID；E1 重点看船体区域可靠性（不是整图均值）；D2 重点看补测后仍缺的覆盖/可靠性证据；A2 仅供审核对照，局部编辑真值未核实，不进入训练清单。</p>
 </main></body></html>

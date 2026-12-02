@@ -1743,3 +1743,12 @@
 * **涉及/修改的文件清单**：修改 `sft_data/sft_deep_local_20261202/{manifest.json,candidate_list_all.csv,report.md,review/index.html,review/assets/}`、新增 `training_list_draft.csv`、`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：审核页 8 个 section（A1/B1/C1/B2/D1/D2/E1 + A2），7 个首轮候选答复块；77 个相对引用全部存在；页面状态为 A1/B1/C1 待审核、B2/D1/D2/E1 已通过初审、A2 仅供审核对照。`training_list_draft.csv` 4 条（B2/D1/D2/E1）。全量 `pytest -q`：**1722 passed, 4 skipped**。
 * **置信度或遗留待办（TODO）**：A1/B1/C1 等用户审核确认；A2 的 `Not applicable → Not tampered` 映射和局部编辑真值仍待核实；确认前不训练、不转 final_v2、不使用 EditBench 100 对留出集。
+
+### [2026-12-02 11:05] - §14.37 深判局部证据 7×2 LoRA 小试与 Base/LoRA 对照
+
+* **当前操作动作**：将 A1/B1/C1 与 B2/D1/D2/E1 纳入正式训练清单（7 条）；规范化训练文本（每轮一个 call tag、首调理由写工具名），用 Base Qwen3-VL 跑 attention+MLP LoRA 2 epoch（14 steps）；在 7 张未参与训练的 validation 图上做 Base vs LoRA 自主深判，并补一组固定真实 PROBE→TruFor→PIM 证据对照。
+* **对应计划锚点**：`plan.md` §14.37；`sft_data/sft_deep_local_20261202/train_7x2/`、`eval7/`。
+* **核心变更说明**：新增 `scripts/build_deep_local_training_batch.py`（规范化 call tag/首调理由、写 selection/records/audit）；修改 `scripts/train_lora_candidate_smoke.py` 支持 PIM 两图 evidence turn 和 `--tools probe,trufor,pim`；新增 `scripts/run_deep_eval7.py`（自主 + `--fixed-calls` 固定证据模式）与 `scripts/analyze_deep_eval7.py`；生成正式训练清单、adapter、日志和逐图对照。
+* **涉及/修改的文件清单**：修改 `scripts/train_lora_candidate_smoke.py`、`sft_data/sft_deep_local_20261202/{manifest.json,candidate_list_all.csv,report.md,review/index.html}`、`plan.md`、`claude_operation_log.md`；新增 `scripts/{build_deep_local_training_batch,run_deep_eval7,analyze_deep_eval7}.py`、`sft_data/sft_deep_local_20261202/{training_list.csv,train_7x2/,eval7/}`；删除旧 `training_list_draft.csv`。
+* **执行结果与验证状态**：训练 14 steps，loss 1.702323→1.743215，mean 12.818 s，peak 27.416 GB，adapter `train_7x2/adapter`。自主对照 Base 3/7 总体、1/7 局部、0/5 编辑 Tampered、0/2 真图 FP、6/7 弃权；LoRA 2/7、1/7、0/5、0/2、4/7；两臂均只调用 PROBE，PIM 0/7。固定证据对照两臂均 5/7 总体、4/7 局部、2/5 编辑 Tampered、0/2 真图 FP、1/7 弃权、21 calls/7 PIM，逐图结论几乎相同。结论：7×2 LoRA 没有学会局部补测，也没有在固定证据下改善判读。全量 `pytest -q`：**1722 passed, 4 skipped**。
+* **置信度或遗留待办（TODO）**：训练/评测均为小样本；A2 仅参考、未训练。LoRA 自主调用退化（67065/57276 从 Uncertain 变 Real/Not tampered），不建议扩大训练或默认启用；若继续，需要更多局部优先样本、更多 epoch 或改训练目标并重新验收。未改阈值/专家/控制器规则，未转 final_v2，未使用 EditBench 100 对留出集。

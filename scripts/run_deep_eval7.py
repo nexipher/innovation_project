@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""Run one deep arm (Base or LoRA) on the seven-image local-evidence set.
+
+Both arms use the same real PROBE/TruFor/PIM adapters and the same TruFor/PIM
+cache directory.  By default the model chooses its own tool calls; with
+``--fixed-calls`` both arms receive the same fixed real-tool sequence.  FIRST
+LOOK and LAST CHECK stay off, matching the training traces.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path("/root/autodl-tmp/innovation_project")
+sys.path.insert(0, str(ROOT))
+
+
+
+class FixedThenQwen:
+    """Emit a fixed real-tool sequence, then let Qwen conclude on the evidence."""
+
+    def __init__(self, qwen, calls):
+        self.qwen = qwen
+        self.calls = list(calls)
+        self.turn = 0
+        self._final_note_sent = False
+
+    @property
+    def name(self):
+        return f"{self.qwen.name}+fixed"
+
+    @property
+    def mode(self):
+        return getattr(self.qwen, "mode", "fixed_then_qwen")
+
+    def reset(self):
+        self.turn = 0
+        self._final_note_sent = False
+        self.qwen.reset()
+
+    def system_prompt_record(self):
+        return self.qwen.system_prompt_record()
+
+    def generate(self, image_path, history):
+        if self.turn < len(self.calls):
+            call = self.calls[self.turn]
+            self.turn += 1
+            labels = {"probe": "PROBE", "trufor": "TruFor", "pim": "PIM"}
+            planning = (
+                "<planning>\nSuspected Region: none\n"
+                "Visual Observation: fixed-evidence evaluation; the image and real expert evidence are supplied.\n"
+                "Suspected Anomalies: evaluate the delivered tool evidence.\n"
+                f"Tool Target & Hypothesis: {labels[call]} — fixed evidence sequence.\n"
+                "</planning>")
+            return planning + f"\n<call_{call}></call_{call}>"
+        if not self._final_note_sent:
+            history = list(history) + [{
+                "from": "user",
+                "value": ("[System: 固定工具序列已完成，所有真实证据已投递。请只基于上述证据输出最终 "
+                          "<verdict>，不要再调用工具。]")}]
+            self._final_note_sent = True
+        return self.qwen.generate(image_path, history)
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--samples", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--arm", required=True)
+    parser.add_argument("--adapter", default=None)
+    parser.add_argument("--cache-dir", type=Path, required=True)
+    parser.add_argument("--fixed-calls", default="",
+                        help="comma-separated fixed tool sequence; empty keeps autonomy")
+    args = parser.parse_args()
+    if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
+        raise SystemExit("GPU 未授权：设置 FORENSIC_ALLOW_GPU=1")
+
+    os.environ.setdefault(
+        "PROBE_WEIGHTS",
+        "/root/autodl-tmp/third_party/probe/DINOv2_best_model_step_34999.pth")
+    os.environ.setdefault("TRUFOR_HOME", "/root/autodl-tmp/third_party/TruFor")
+    os.environ.setdefault("TRUFOR_PYTHON", "/root/miniconda3/bin/python")
+    os.environ.setdefault("NO_ALBUMENTATIONS_UPDATE", "1")
+    os.environ.setdefault("PIM_WEIGHTS",
+                          "/root/autodl-tmp/third_party/pim/weights/ckpt.pth")
+    os.environ.setdefault("PIM_HOME",
+                          "/root/autodl-tmp/third_party/pim/repo")
+    os.environ.setdefault(
+        "PIM_VENV_SITE",
+        "/root/autodl-tmp/third_party/pim/venv/lib/python3.12/site-packages")
+    cache = args.cache_dir.resolve()
+    cache.mkdir(parents=True, exist_ok=True)
+    os.environ["TRUFOR_RESULTS"] = str(cache / "trufor_raw")
+    os.environ["PIM_RESULTS"] = str(cache / "pim_raw")
+
+    from main import build_pipeline
+    from utils.logger import SessionLogger
+
+    payload = json.loads(args.samples.read_text(encoding="utf-8"))
+    samples = payload["samples"]
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "traces").mkdir(exist_ok=True)
+    fsm = build_pipeline(
+        "qwen", greedy=True, inference_mode="non-thinking",
+        local_files_only=True, tools=("probe", "trufor", "pim"),
+        request_mode="deep", first_look=False, last_check=False,
+        fast_first_look=False, fast_real_guard=False,
+        adapter_path=str(Path(args.adapter).resolve()) if args.adapter else None)
+    fixed_calls = [x.strip() for x in args.fixed_calls.split(",") if x.strip()]
+    if fixed_calls:
+        fsm._mllm = FixedThenQwen(fsm._mllm, fixed_calls)
+    started_at = datetime.now().isoformat(timespec="seconds")
+    records, failures = [], []
+    for index, sample in enumerate(samples, 1):
+        logger = SessionLogger(sft_dir=str(out / "traces"))
+        fsm._logger = logger
+        t0 = time.perf_counter()
+        try:
+            result = fsm.run(str(ROOT / sample["path"]),
+                             ground_truth=sample["label"])
+            elapsed = round(time.perf_counter() - t0, 2)
+            trace_path = Path(result["sft_data_path"]).resolve()
+            trace = json.loads(trace_path.read_text(encoding="utf-8"))
+            verdict = trace.get("final_verdict") or {}
+            chain = result.get("evidence_chain") or []
+            order = [t.get("call_id") or t.get("source") for t in chain]
+            scores = {}
+            pim_token = None
+            for token in chain:
+                cid = token.get("call_id") or token.get("source")
+                if cid in ("probe_dino_expert", "probe"):
+                    cid = "probe"
+                elif cid in ("trufor_expert", "trufor"):
+                    cid = "trufor"
+                elif cid in ("pim_expert", "pim"):
+                    cid = "pim"
+                if cid and isinstance(token.get("raw_metric"), (int, float)):
+                    scores[cid] = token["raw_metric"]
+                if cid == "pim":
+                    pim_token = token
+            meta = trace.get("metadata") or {}
+            record = {
+                **sample,
+                "record_schema": "deep_eval7/1",
+                "arm": args.arm,
+                "adapter": str(Path(args.adapter).resolve()) if args.adapter else None,
+                "verdict": verdict.get("verdict"),
+                "whole_image_generation": verdict.get("whole_image_generation"),
+                "local_manipulation": verdict.get("local_manipulation"),
+                "certainty": verdict.get("certainty"),
+                "report": verdict.get("report"),
+                "synthesis": verdict.get("synthesis"),
+                "first_tool": order[0] if order else None,
+                "executed_order": order,
+                "probe_score": scores.get("probe"),
+                "trufor_score": scores.get("trufor"),
+                "pim_called": pim_token is not None,
+                "pim_map_stats": (pim_token or {}).get("map_stats"),
+                "local_followup_hints": meta.get("local_followup_hints") or [],
+                "last_check_checks": meta.get("last_check_checks") or [],
+                "expert_calls": result.get("expert_call_count"),
+                "model_turns": result.get("model_turn_count"),
+                "halting_reason": result.get("halting_reason"),
+                "elapsed_s": elapsed,
+                "trace_path": str(trace_path.relative_to(ROOT)),
+            }
+            records.append(record)
+            print(f"[{index}/{len(samples)}] {sample['sample_id']} "
+                  f"{record['verdict']}/{record['whole_image_generation']}/"
+                  f"{record['local_manipulation']} calls={order} "
+                  f"pim={record['pim_called']} {elapsed:.1f}s", flush=True)
+        except Exception as exc:  # noqa: BLE001
+            failures.append({"sample_id": sample["sample_id"],
+                             "error": f"{type(exc).__name__}: {exc}",
+                             "elapsed_s": round(time.perf_counter() - t0, 2)})
+            print(f"[{index}/{len(samples)}] {sample['sample_id']} FAILED: "
+                  f"{failures[-1]['error']}", flush=True)
+    (out / "records.json").write_text(
+        json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / "failures.json").write_text(
+        json.dumps(failures, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / "run_meta.json").write_text(json.dumps({
+        "schema": "deep_eval7/1",
+        "arm": args.arm,
+        "adapter": str(Path(args.adapter).resolve()) if args.adapter else None,
+        "started_at": started_at,
+        "finished_at": datetime.now().isoformat(timespec="seconds"),
+        "model": "Qwen3-VL-8B-Instruct",
+        "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+        "request_mode": "deep",
+        "first_look": False,
+        "last_check": False,
+        "tools": ["probe", "trufor", "pim"],
+        "fixed_calls": fixed_calls,
+        "n": len(records),
+        "failed": len(failures),
+        "cache_dir": str(cache.relative_to(ROOT)),
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"done: {out} ({len(records)} records, {len(failures)} failures)")
+    return 0 if not failures else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

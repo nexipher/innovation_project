@@ -16,12 +16,12 @@
 | 状态 | 样本 |
 |---|---|
 | 已通过初审 | B2 `autosplice__40745__1__q95`、D1 `autosplice__56646__0__q95`、D2 `autosplice__45883__1__q95`、E1 `autosplice__48152__0__q95` |
-| 待审核 | A1 `autosplice__45713__authentic__q95`、B1 `autosplice__41158__authentic__q95`、C1 `autosplice__40323__authentic__q95` |
+| 已通过审核 | A1 `autosplice__45713__authentic__q95`、B1 `autosplice__41158__authentic__q95`、C1 `autosplice__40323__authentic__q95` |
 | 仅供审核对照 | A2 `genimage__SD14__084_sdv4_00020__q95`：保留来源标签 `Not applicable`、候选 `Not tampered`、已有轨迹/热图；局部编辑真值未核实，**不进入本轮拟训练清单** |
 | 仅对照 | C2 `autosplice__60480__authentic__q95`：水印/边缘对照，无轨迹 |
 
 - 审核页：`review/index.html`；七条（A1/B1/C1/B2/D1/D2/E1）均含首轮候选答复（脚本拟写，分列画面描述、可见疑点、首调理由）。
-- 拟训练清单草稿：`training_list_draft.csv`，当前只含已通过初审的 B2/D1/D2/E1；A1/B1/C1 待审核，A2 排除。
+- 正式训练清单：`training_list.csv`（七条）；训练批次：`train_7x2/training_list.csv`；A2 仅供审核对照，排除。
 
 ## 候选清单
 
