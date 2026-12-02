@@ -1,0 +1,61 @@
+{
+  "schema": "single_b2_config/1",
+  "steps": 40,
+  "lr": 0.001,
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "optimizer": "sgd",
+  "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "max_length": 14000,
+  "supervision": "only <call_pim> action tokens and the local_manipulation Tampered value",
+  "targets": {
+    "action": {
+      "span": [
+        10106,
+        10115
+      ],
+      "token_ids": [
+        27,
+        6659,
+        620,
+        318,
+        1472,
+        6659,
+        620,
+        318,
+        29
+      ],
+      "text": "<call_pim></call_pim>",
+      "prefix1_span": [
+        10106,
+        10115
+      ]
+    },
+    "label": {
+      "span": [
+        12242,
+        12244
+      ],
+      "token_ids": [
+        88452,
+        42768
+      ],
+      "text": "Tampered",
+      "prefix2_span": [
+        12242,
+        12244
+      ]
+    }
+  },
+  "sample_id": "autosplice__40745__1__q95",
+  "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/single_b2_40step/adapter"
+}

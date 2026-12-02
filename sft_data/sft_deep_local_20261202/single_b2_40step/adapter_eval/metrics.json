@@ -1,0 +1,173 @@
+{
+  "schema": "single_b2_eval/1",
+  "created_at": "2026-12-02T13:01:41",
+  "sample_id": "autosplice__40745__1__q95",
+  "arm": "adapter",
+  "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/single_b2_40step/adapter",
+  "prefix1": {
+    "state": "TruFor evidence delivered; PIM callable",
+    "prefix_tokens": 10117,
+    "target_span": [
+      10106,
+      10115
+    ],
+    "target_token_ids": [
+      27,
+      6659,
+      620,
+      318,
+      1472,
+      6659,
+      620,
+      318,
+      29
+    ],
+    "target_text": "<call_pim></call_pim>",
+    "mean_loss": 2.2e-05,
+    "mean_prob": 0.99997795,
+    "min_prob": 0.99984682,
+    "sum_logprob": -0.000199,
+    "seq_prob": 0.999801404281,
+    "tokens": [
+      {
+        "position": 10106,
+        "token_id": 27,
+        "text": "<",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10107,
+        "token_id": 6659,
+        "text": "call",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10108,
+        "token_id": 620,
+        "text": "_p",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10109,
+        "token_id": 318,
+        "text": "im",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10110,
+        "token_id": 1472,
+        "text": "></",
+        "loss": 0.000153,
+        "prob": 0.99984682
+      },
+      {
+        "position": 10111,
+        "token_id": 6659,
+        "text": "call",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10112,
+        "token_id": 620,
+        "text": "_p",
+        "loss": -0.0,
+        "prob": 1.0
+      },
+      {
+        "position": 10113,
+        "token_id": 318,
+        "text": "im",
+        "loss": 4.5e-05,
+        "prob": 0.99995458
+      },
+      {
+        "position": 10114,
+        "token_id": 29,
+        "text": ">",
+        "loss": -0.0,
+        "prob": 1.0
+      }
+    ]
+  },
+  "prefix2": {
+    "state": "PIM evidence delivered; verdict expected",
+    "prefix_tokens": 12502,
+    "target_span": [
+      12242,
+      12244
+    ],
+    "target_token_ids": [
+      88452,
+      42768
+    ],
+    "target_text": "Tampered",
+    "mean_loss": 0.0,
+    "mean_prob": 0.99999994,
+    "min_prob": 0.99999988,
+    "sum_logprob": -0.0,
+    "seq_prob": 0.999999880791,
+    "tokens": [
+      {
+        "position": 12242,
+        "token_id": 88452,
+        "text": "Tam",
+        "loss": 0.0,
+        "prob": 0.99999988
+      },
+      {
+        "position": 12243,
+        "token_id": 42768,
+        "text": "pered",
+        "loss": -0.0,
+        "prob": 1.0
+      }
+    ]
+  },
+  "generation_prefix1": {
+    "max_new_tokens": 256,
+    "calls": [],
+    "first_call": null,
+    "contains_call_pim": false,
+    "text": "<reasoning>\nprobe 的高分（0.9988）表明整图极可能为 AI 生成；trufor 的高分（0.8647）和高响应异常图（红色区域覆盖标志牌组）表明局部存在编辑嫌疑。两者结论一致：整图来源为 AI 生成，局部存在编辑。trufor 的高响应区域覆盖了整个标志牌组，包括空白横牌，其高可靠性（红色）支持该响应可信。pim 未被调用，但其仅返回异常图，不提供分数和可靠性图，而 trufor 已提供完整证据链，故无需补充。整体证据支持“Fake”结论，且局部编辑与整图生成独立，因此整体为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [40, 40, 300, 235], \"reason\": \"TruFor 异常图显示该区域高响应，且可靠性高，表明局部内容被编辑\", \"evidence\":"
+  },
+  "generation_prefix2": {
+    "max_new_tokens": 768,
+    "parsed": true,
+    "verdict": {
+      "verdict": "Fake",
+      "whole_image_generation": "AI-generated",
+      "local_manipulation": "Tampered",
+      "suspicious_regions": [
+        {
+          "bbox": [
+            40,
+            40,
+            300,
+            235
+          ],
+          "reason": "TruFor 和 PIM 的异常图均在该区域高亮，指向局部编辑；probe 的高分指向整图AI生成",
+          "evidence": [
+            "E-aae126d96e",
+            "E-59e1a3ec92",
+            "E-0952cd6326"
+          ]
+        }
+      ],
+      "certainty": "High",
+      "primary_evidence": [
+        "probe",
+        "trufor"
+      ],
+      "synthesis": "整图来源工具 probe 显示高概率 AI 生成（0.9988），局部工具 trufor 和 pim 均在标志牌区域检测到高异常响应，支持局部编辑嫌疑。三者证据一致，无矛盾，结论为 Fake。未使用的 pim 仅补充了热图，未改变结论。",
+      "report": "整图来源为 AI 生成，局部存在编辑嫌疑，结论为 Fake。"
+    },
+    "local_manipulation": "Tampered",
+    "certainty": "High",
+    "text": "<reasoning>\n交叉验证：probe（E-aae126d96e）的整图来源分数为0.9988，远高于0.5阈值，指向AI生成；trufor（E-59e1a3ec92）的局部篡改分数为0.8647，高于0.5阈值，且其异常图在箭头牌区域高亮，可靠性图在该区域也高；pim（E-0952cd6326）的热图在牌组区域高亮，但无分数和可靠性图。三者证据一致：整图AI生成，局部存在编辑嫌疑。probe和trufor的测量结果相互支持，pim的热图进一步确认了局部异常区域，但无可靠性图。无冲突证据，所有工具均支持“Fake”结论。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [40, 40, 300, 235], \"reason\": \"TruFor 和 PIM 的异常图均在该区域高亮，指向局部编辑；probe 的高分指向整图AI生成\", \"evidence\": [\"E-aae126d96e\", \"E-59e1a3ec92\", \"E-0952cd6326\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"整图来源工具 probe 显示高概率 AI 生成（0.9988），局部工具 trufor 和 pim 均在标志牌区域检测到高异常响应，支持局部编辑嫌疑。三者证据一致，无矛盾，结论为 Fake。未使用的 pim 仅补充了热图，未改变结论。\", \"report\": \"整图来源为 AI 生成，局部存在编辑嫌疑，结论为 Fake。\"}\n</verdict>"
+  }
+}

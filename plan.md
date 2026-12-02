@@ -5875,3 +5875,134 @@ Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、�
 未改阈值/专家/控制器规则；未改系统提示；未转 final_v2；未使用 EditBench
 100 对留出集。追答回放的固定前缀使用脚本生成的 planning 文本，与模型
 自主规划的措辞不同，但三臂完全一致，且证据状态与 PIM 可用性明确。
+
+### 14.39 2026-12-02 B2 单样本 LoRA 学习诊断（动作 token / 局部标签）
+
+**问题**
+
+§14.38 的 7 条 × 2 epoch 只调整 loss 目标，仍未改变固定证据判读，也未促成
+低可靠时的 PIM 补测。本轮只取 B2 `autosplice__40745__1__q95`，把监督缩到
+两个目标位置，判断 LoRA 能否学会两个关键决策：
+
+1. TruFor 返回后调用 PIM 的 `<call_pim></call_pim>` 动作；
+2. PIM 返回后局部分项的 `"local_manipulation": "Tampered"` 标签。
+
+完整会话与全部工具证据保留为上下文；最多 40 步；用同一前缀比较 Base 与
+重新加载 adapter 后的 LoRA。
+
+**目标与掩码**
+
+- B2 完整会话 12,502 tokens；assistant 轮 4 个。
+- 目标 1：`<call_pim></call_pim>`，9 tokens，span `[10106,10115)`，在 PIM
+  调用轮的末尾。
+- 目标 2：`Tampered`，2 tokens，span `[12242,12244)`，位于最终 JSON 的
+  `"local_manipulation": "Tampered"` 值内。
+- 监督 11 tokens，其余 12,491 tokens 全部 `-100`；`loss_mask.json` 记录
+  监督位置、token id 和解码文本，`target_layout.json` 记录前缀与掩码布局。
+- 前缀 1 停在 TruFor 证据 + 会话状态 + 局部复核提示之后：loss 编码
+  10,117 tokens，生成 prompt 9,950 tokens。前缀 2 停在 PIM 证据 + 状态之后：
+  loss 编码 12,502 tokens，生成 prompt 11,973 tokens。
+- 目标 token 在完整会话和两个前缀中的 token id 一致；`Tampered` 的上下文
+  已核对为 JSON 的局部分项值，不是 reasoning/report 中的同名文本。
+
+**训练**
+
+- Base `Qwen/Qwen3-VL-8B-Instruct@0c351dd0`；attention+MLP LoRA
+  （q/k/v/o + gate/up/down），rank 16、alpha 32、dropout 0.05、SGD lr 0.001、
+  bf16、max_length 14000、单样本 **40 steps**。
+- adapter：`sft_data/sft_deep_local_20261202/single_b2_40step/adapter`；
+  配置：`training_config.json`；指标：`training_metrics.json`。
+- loss：`1.7e-05 → 1.5e-05`；action 分项 `2.1e-05 → 1.8e-05`；label 分项
+  始终为 `0.0`。action 概率 `0.99997902 → 0.99998218`，label 概率
+  `0.99999994 → 1.0`。
+- 梯度：504 个 LoRA tensor、43,646,976 参数；第一步 `lora_A` 252 个 tensor
+  全部无梯度（`0/252` 非零），`lora_B` 252 个全部有梯度（`252/252` 非零）；
+  总梯度范数 `0.001027`，第 40 步 `0.000864`。LoRA 确实收到梯度。
+- 权重变化：`lora_A` 全局变化 L2 为 `0.0`（个别元素在 bf16 分辨率以下）；
+  `lora_B` 各 tensor 的 L2 之和 `0.000544`、最大绝对变化 `1.35e-06`、约
+  2,241 万个元素发生变化；adapter 全局变化 L2 `4e-05`。`lora_B` 初始为零，
+  40 步后仍只有约 `1e-6` 量级。
+
+**自定义 loss 与 Qwen 标准 forward 对照**
+
+- 用完整 12,502-token 样本时，标准 forward 物化全量 logits 需要额外
+  7.08 GiB，在 32 GB 卡上 OOM；改用 Qwen 标准 forward + `logits_to_keep`
+  只保留 11 个目标位置和 1 个被忽略的移位位置（共 12 个 logits），labels
+  用 1 个 dummy + 11 个 gold token，交给模型自带的 shift/CE。
+- Base：自定义 masked loss `1.713e-05`，标准 sliced-forward loss
+  `1.713e-05`，差值 `0.0`。
+- Adapter：自定义 `1.748e-05`，标准 sliced-forward `1.748e-05`，差值 `0.0`。
+- 因此 loss 掩码与自定义 loss 实现一致；本轮不是掩码或 loss 计算 bug。
+
+**Base vs 重载 adapter（同一前缀）**
+
+| 指标 | Base | Adapter |
+|---|---:|---:|
+| 前缀 1 `<call_pim>` loss | 2.0e-05 | 2.2e-05 |
+| 前缀 1 action 平均概率 | 0.99997985 | 0.99997795 |
+| 前缀 1 action 最低概率 | 0.99984682 | 0.99984682 |
+| 前缀 2 `Tampered` loss | 0.0 | 0.0 |
+| 前缀 2 label 平均概率 | 0.99999994 | 0.99999994 |
+| 前缀 1 实际生成的工具动作 | 无调用 | 无调用 |
+| 前缀 2 实际生成的局部分项 | Tampered / High | Tampered / High |
+
+- 重载 adapter 后，前缀 1 仍不调用 PIM；生成文字明确写“pim 未被调用……
+  无需补充”，与前缀 2 仍直接给 `Tampered/High`。
+- 目标 1 的概率还略有下降，目标 2 完全不变；训练没有带来行为改善。
+
+**为什么两个目标没有变化**
+
+把同一轮的其余部分也作为 teacher-forced 目标测量（Base / Adapter）：
+
+| span | tokens | Base loss | Base prob | Adapter loss | Adapter prob |
+|---|---:|---:|---:|---:|---:|
+| action 整轮（planning+call） | 167 | 1.279413 | 0.679604 | 1.280173 | 0.680243 |
+| action planning | 157 | 1.360904 | 0.659198 | 1.361711 | 0.659877 |
+| action call | 9 | 2e-05 | 0.999980 | 2.2e-05 | 0.999978 |
+| verdict 整轮（reasoning+JSON） | 529 | 1.334665 | 0.648510 | 1.336155 | 0.648504 |
+| verdict JSON | 282 | 0.681418 | 0.791186 | 0.687446 | 0.790489 |
+| label `Tampered` | 2 | 0.0 | 0.99999994 | 0.0 | 0.99999994 |
+
+- 决策的不确定性在 **planning（1.36 loss）** 和 **verdict JSON（0.68 loss）**，
+  不在被监督的 `<call_pim>`（2e-05）和 `Tampered`（0）。教师强制下，gold
+  planning/reasoning 已经在上下文里，call 标签和 label 标签只是它们的
+  下游结果；模型可以“跟着 gold 决策写结果”，但不等于会选择该决策。
+- 实际生成也验证了这一点：前缀 1 的 Base 与 adapter 都生成了另一种
+  planning，明确判断 TruFor 已足够、无需 PIM；前缀 2 两者都已给出 Tampered。
+- 因此这两个 token 的梯度极小；40 步 SGD/bf16 只让 `lora_B` 移动约 1e-6，
+  `lora_A` 基本不动，生成行为不变（部分整轮 loss 还略有变差）。这不是
+  “LoRA 没收到梯度”，而是 **监督位置选在了决策结果上，而不是决策本身**。
+
+**结论与建议**
+
+- 本轮否定了“只监督 call 标签 + Tampered 标签就能学会两个决策”的做法：
+  两个目标在教师强制下已经饱和，训练没有可学习的余量；掩码和自定义 loss
+  均正确，LoRA 也有梯度，但权重与生成几乎不变。
+- 我把“调用 PIM 的动作”按字面实现为 `<call_pim>` 的 9 个 token。如果原意
+  是 **整个 assistant 动作轮（planning+call）**，当前实现监督得过窄；整轮
+  loss 1.279 说明那里才有可学习信号。下一轮应把目标 1 扩到整轮或至少
+  `Tool Target & Hypothesis` 的 planning 段，把目标 2 扩到 verdict JSON
+  （或 reasoning+JSON），而不是只监督值 token。
+- 优化器层面：SGD + bf16 下 `lora_A` 完全没有可表示更新，`lora_B` 只移动
+  ~1e-6；若目标仍偏饱和，需要 AdamW / FP32 master weights 或更高学习率，
+  否则 40 步也看不到变化。
+- 因此建议先修训练目标/优化器配置，再谈补数据；在同样两个窄目标上继续
+  加数据不会有用。配对轨迹只有在目标覆盖到 planning/JSON 后才值得做。
+
+**产物**
+
+- 脚本：`scripts/diagnose_single_sample_lora.py`（dry-run / train / eval /
+  loss-check / turn-metrics 五个阶段）。
+- 训练与对照：`sft_data/sft_deep_local_20261202/single_b2_40step/`
+  （`target_layout.json`、`loss_mask.json`、`training_config.json`、
+  `training_metrics.json`、`adapter/`、`base_eval/`、`adapter_eval/`、
+  `base_loss_check/`、`adapter_loss_check/`、`base_turn_metrics/`、
+  `adapter_turn_metrics/`、`*.log`）。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
+
+**边界**
+
+单样本、单次 40 步、greedy 生成；不能外推到其他样本或收敛性。标准 forward
+的全量 logits 版本 OOM，交叉核对使用 `logits_to_keep` 的目标 token 等价
+loss，不是全序列 loss。未改阈值/专家/控制器/系统提示；未转 final_v2；未使用
+EditBench 100 对留出集。
