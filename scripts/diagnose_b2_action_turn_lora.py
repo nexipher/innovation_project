@@ -36,6 +36,30 @@ GENERATION_CUT = 8
 ACTION_TAG = "<call_pim>"
 
 
+def _load_resume_model(adapter: str):
+    """Load Base Qwen + an existing LoRA adapter and keep it trainable."""
+    import torch
+    from peft import PeftModel
+    from transformers import Qwen3VLForConditionalGeneration, Qwen3VLProcessor
+    snapshot = D.T._snapshot()
+    processor = Qwen3VLProcessor.from_pretrained(snapshot, local_files_only=True)
+    model = Qwen3VLForConditionalGeneration.from_pretrained(
+        snapshot, dtype=torch.bfloat16, device_map="auto",
+        local_files_only=True)
+    model.config.use_cache = False
+    model.gradient_checkpointing_enable(
+        gradient_checkpointing_kwargs={"use_reentrant": False})
+    model.enable_input_require_grads()
+    model = PeftModel.from_pretrained(
+        model, str(Path(adapter).resolve()), is_trainable=True)
+    model.enable_input_require_grads()
+    model.gradient_checkpointing_enable(
+        gradient_checkpointing_kwargs={"use_reentrant": False})
+    D.T._freeze_vision_backward(model)
+    model.train()
+    return model, processor
+
+
 def _layout(processor, tokenizer, sample: dict) -> dict:
     encoded, _ = D._encode(processor, sample, TARGET_CUT)
     ids = encoded["input_ids"][0].tolist()
@@ -188,7 +212,10 @@ def phase_train(args) -> int:
     print(f"[mask] supervised={supervised}, masked={mask['masked_tokens']}, "
           f"span={layout['target']['span']}", flush=True)
 
-    model, processor = D._load_model(None, train=True)
+    if args.resume_adapter:
+        model, processor = _load_resume_model(args.resume_adapter)
+    else:
+        model, processor = D._load_model(None, train=True)
     device = model.device
     encoded = D._to_device(encoded, device)
     before = D._weight_snapshot(model)
@@ -229,8 +256,10 @@ def phase_train(args) -> int:
             "min_prob": item["min_prob"],
             "grad_total_norm": stats["total_grad_norm"],
         })
-        if (step + 1) % 5 == 0 or step == 0:
-            print(f"[train] step {step + 1}/{args.steps} "
+        global_step = args.start_step + step + 1
+        total_steps = args.total_steps or (args.start_step + args.steps)
+        if global_step % 5 == 0 or step == 0:
+            print(f"[train] step {global_step}/{total_steps} "
                   f"loss={steps[-1]['loss']:.6f} "
                   f"prob={steps[-1]['mean_prob']:.6f} "
                   f"grad={steps[-1]['grad_total_norm']:.4g}", flush=True)
@@ -260,6 +289,11 @@ def phase_train(args) -> int:
             "supervision": "whole assistant turn after TruFor: planning + call_pim",
             "target_cut": TARGET_CUT,
             "generation_cut": GENERATION_CUT,
+            "start_step": args.start_step,
+            "additional_steps": args.steps,
+            "total_steps": args.total_steps or (args.start_step + args.steps),
+            "resume_adapter": (str(Path(args.resume_adapter).resolve())
+                               if args.resume_adapter else None),
         },
         "layout": layout,
         "loss_mask": mask,
@@ -352,6 +386,12 @@ def main() -> int:
     parser.add_argument("--steps", type=int, default=40)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--max-length", type=int, default=14000)
+    parser.add_argument("--resume-adapter", default=None,
+                        help="continue training from an existing B2 action-turn adapter")
+    parser.add_argument("--start-step", type=int, default=0,
+                        help="global step count already completed before this run")
+    parser.add_argument("--total-steps", type=int, default=None,
+                        help="global step target for logging")
     args = parser.parse_args()
     D.T.SYSTEM_PROMPT = build_forensic_prompt(
         ("probe", "trufor", "pim"), request_mode="deep")

@@ -1,0 +1,28 @@
+{
+  "schema": "single_b2_action_turn_config/1",
+  "steps": 40,
+  "lr": 0.001,
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "optimizer": "sgd",
+  "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "max_length": 14000,
+  "supervision": "whole assistant turn after TruFor: planning + call_pim",
+  "target_cut": 9,
+  "generation_cut": 8,
+  "start_step": 40,
+  "additional_steps": 40,
+  "total_steps": 80,
+  "resume_adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/single_b2_actionturn_40step/adapter",
+  "sample_id": "autosplice__40745__1__q95",
+  "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/single_b2_actionturn_80_160step/step80/adapter"
+}
