@@ -5420,3 +5420,100 @@ LAST CHECK 开关无关”的要求；测试也确认两种模式在 LAST CHECK 
 本轮只做代码修改和轻量测试；没有新模型推理，不能据此声称 PIM 在新规则下会被
 Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、阈值、对齐裁剪或
 两个开关默认值，未训练。
+
+### 14.33 2026-12-02 新版局部选择规则 4 图验收与深判局部判读 SFT 候选
+
+**一、新版规则的真实 Base Qwen 验收**
+
+- 选样：从 §14.31 的 6 对 EditBench 开发样本中，按图面可见的局部替换/重绘线索
+  选 2 对——`eb_gen_034_pangolin`（秋千上的动物躯干、四肢和下方横梁呈局部替换）
+  和 `eb_gen_112_letter_style_real`（细红色手写“1”被重绘成厚红色立体数字，
+  上方另有两条红线）；连同各自未编辑原图，共 4 张 q95。
+- 配置：Base Qwen3-VL-8B-Instruct `0c351dd0`，deep，`probe+trufor+pim`，
+  FIRST LOOK + LAST CHECK 开启，单图；复用 `pim_editbench6_20261201/pim_arm`
+  同 4 张旧记录作对照。
+- 结果：
+
+| 指标 | 旧版 | 新版 |
+|---|---:|---:|
+| 总体判 Fake | 3/4 | 3/4 |
+| 局部分项正确 | 0/4 | 0/4 |
+| 专家调用 | 8 | 7 |
+| 耗时 | 362.4 s | 313.9 s |
+
+- **PIM 实际调用 0/4；首调专家 4/4 与旧版相同。** 看到具体区域时模型仍选
+  TruFor（034 original、112 edited），没有按新描述先选 PIM；TruFor 返回后也
+  没有使用 PIM 复核。
+- 逐图：
+  - `034_pangolin__original`：首调 TruFor，指认秋千上的动物；TruFor 0.3100，
+    异常图几乎全蓝、可靠性高。模型未补测 PROBE/PIM；LAST CHECK 只把
+    `whole_image_generation=AI-generated` 修正为 Uncertain，总体仍 Fake。
+    旧版同图 `trufor→probe`（PROBE 0.5175，整图 AI-generated）。**整图
+    AI-generated→Uncertain，调用 2→1；局部 Uncertain 不变。** 这是本轮唯一
+    的整图分项退化，也是“看到具体区域后只做一次局部测量就结案”的案例。
+  - `034_pangolin__edited`：首调 PROBE（0.4669，Real），再调 TruFor
+    （0.4352，低于阈值）；局部 Not tampered、总体 Real，与旧版一致。该图真值
+    Fake/Tampered，两版都错；PIM 未调用。
+  - `112_letter_style_real__original`：首调 PROBE（0.7837，AI-generated），
+    再调 TruFor（0.3172，低可靠性）；局部 Uncertain、总体 Fake，与旧版一致。
+  - `112_letter_style_real__edited`：首调 TruFor，指认红色立体数字/上方红线；
+    TruFor 0.2489 低于阈值，异常图在数字处有响应但可靠性图低；随后 PROBE
+    0.9432。局部从旧版 Uncertain 变为 Not tampered，总体 Fake 不变。真值为
+    Tampered，因此新版把“低可靠性热图”直接写成 Not tampered，比旧版更肯定
+    地错；PIM 未调用。
+- 结论：新描述**没有**改变首调选择，也没有促成 PIM 补测；两处行为变化均为退化
+  或降级（034 original 丢整图测量，112 edited 局部更差）。本批不足以支持默认
+  启用 PIM，也不能声称新规则改善局部判读。
+- 产物：`sft_data/pim_editbench2_20261202/{samples.json,pim_arm/,
+  comparison/{per_image.csv,summary.json,report.md}}`；工具
+  `scripts/{run_pim_acceptance6,analyze_pim_editbench2}.py`。
+
+**二、深判局部证据判读 SFT 候选**
+
+- 目录：`sft_data/sft_deep_local_20261202/`；六条 train-split 候选，覆盖三类：
+  - A 热图命中但肉眼痕迹弱：`autosplice__45713__authentic__q95`、
+    `genimage__SD14__084_sdv4_00020__q95`；
+  - B 图级高分但热图不支持/只覆盖局部：`autosplice__41158__authentic__q95`、
+    `autosplice__40745__1__q95`；
+  - C 水印/边缘高响应：`autosplice__40323__authentic__q95`、
+    `autosplice__60480__authentic__q95`。
+- 四条可审核轨迹（真实 PROBE/TruFor/PIM，assistant 为 scripted 候选写手）：
+
+| # | sample | 工具顺序 | 候选结论 | 关键判读 |
+|---|---|---|---|---|
+| A1 | `autosplice__45713__authentic__q95` | probe→trufor→pim | Real/Real/Not tampered | TruFor 0.536、高响应 12.8%、低可靠 9.3%；PIM 峰值 0.616、高响应 0.11%，未补出连贯区 |
+| A2 | `genimage__SD14__084_sdv4_00020__q95` | probe→trufor | Fake/AI-generated/Not tampered | TruFor 0.915 落在孔雀眼斑，可靠性 0.972，但眼斑是自然结构、无编辑边界 |
+| B1 | `autosplice__41158__authentic__q95` | probe→trufor | Uncertain/Uncertain/Not tampered | PROBE 0.976 假高；TruFor 0.123、高响应 0.24%，无内容变化 |
+| C1 | `autosplice__40323__authentic__q95` | probe→trufor→pim | Real/Real/Not tampered | TruFor 0.552、边缘高响应 24.8%、低可靠 11.5%；PIM 峰值 0.859、高响应 26.7%，亮在牌面/边缘 |
+
+- A2 的原数据局部真值为 `Not applicable`（整图生成数据集的旧约定）；当前深判
+  schema 已不接受该标签，候选按“局部工具无内容变化”写 `Not tampered`，审核时
+  需确认这个映射。B1 的整图真值为 Real，候选按“PROBE 高分缺少独立支撑”写
+  Uncertain，是有意的保守标签，不是准确率声明。
+- 候选清单：`candidate_list_all.csv`；轨迹与证据：`records.json`、`traces/`；
+  PIM 真实热图：`pim_measure/`；来源隔离：`isolation_audit.json`；
+  说明：`report.md`。
+- 仍需补测/补轨迹：`autosplice__40745__1__q95`（B2，PIM 已补峰值 0.996、
+  高响应 38.9%，但热图只覆盖箭头而 mask 更宽，需人工核对 mask 对齐后写轨迹）、
+  `autosplice__60480__authentic__q95`（C2，TruFor 0.448 低于阈值，边缘高响应，
+  PIM 峰值 0.580、高响应 0.39%，需确认边缘是否为水印/边框后写轨迹）。两条均
+  已有 PIM 结果，**不需要重新跑 PIM**；四条已写轨迹中没有“必须再补测才能结案”
+  的样本。
+- 隔离：六条均来自 `sft_candidates_20261127` screening 的 `split=train`，不在
+  prior 24/9 条 SFT 训练清单，也不在 200 图 dev、30 图验证、五数据集 40 图和
+  EditBench 开发/留出集；EditBench 100 对留出集未使用。mask 只用于 B2 离线
+  对齐复核和审核记录，未进入助手上下文。
+- 产物：`sft_data/sft_deep_local_20261202/{manifest.json,
+  candidate_scripts.json,records.json,candidate_list_all.csv,report.md,
+  isolation_audit.json,pim_measure/,traces/}`；工具
+  `scripts/{run_deep_local_candidates,measure_pim_train_candidates}.py`。
+
+**验证与边界**
+
+- `scripts/run_deep_local_candidates.py` 四条轨迹均 `model_concluded`，
+  evidence/coverage/certainty 检查通过；`target_matches_record=true`。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
+- `mllm/scripted_candidate.py` 仅在脚本耗尽错误中加入最后一条 user 消息，便于
+  审核修正提示；不改变生成逻辑。
+- 本轮只做验收、候选和真实工具测量；**未训练、未转 final_v2、未使用 EditBench
+  留出集、未改控制器/阈值/专家池/两个开关默认值**。候选文本仍需人工审核。

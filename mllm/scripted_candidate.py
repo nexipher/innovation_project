@@ -84,9 +84,14 @@ class ScriptedCandidateMLLM(BaseMLLMClient):
 
     def generate(self, image_path: str, history: List[Dict[str, str]]) -> str:
         if self._index >= len(self._outputs):
+            last_user = ""
+            for turn in reversed(history):
+                if turn.get("from") == "user":
+                    last_user = (turn.get("value") or "")[-1200:]
+                    break
             raise RuntimeError(
                 f"scripted candidate exhausted after {len(self._outputs)} outputs; "
-                "the controller asked for another turn")
+                f"the controller asked for another turn. Last user message: {last_user!r}")
         output = self._fill(self._outputs[self._index], history)
         self._index += 1
         self._generated.append({"turn": self._index, "output": output,

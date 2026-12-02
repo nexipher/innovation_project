@@ -1,0 +1,52 @@
+{
+  "schema": "pim_editbench2/1",
+  "source": "sft_data/pim_editbench6_20261201/samples.json",
+  "selection": "two edited images with visible local fill/redraw/replace clues, plus their unedited originals; old A/B records reused as baseline",
+  "selection_notes": {
+    "eb_gen_034_pangolin": "animal replacement: furry animal body/limbs and new beam under it look locally synthesized; mask-free visual clue",
+    "eb_gen_112_letter_style_real": "redrawn object: thin handwritten red 1 becomes a thick red 3D numeral with a hard offset shadow and extra red lines"
+  },
+  "excluded": "remaining four pairs not rerun: 025 dog cartoon redraw, 050 bird replacement, 076 rodent replacement, 102 cat replacement",
+  "samples": [
+    {
+      "sample_id": "eb_gen_034_pangolin__original",
+      "dataset": "EditBench",
+      "pair_id": "eb_gen_034_pangolin",
+      "variant": "original",
+      "label": "Fake",
+      "local_label": "Not tampered",
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_034_pangolin__original.jpg",
+      "mask_path": null
+    },
+    {
+      "sample_id": "eb_gen_034_pangolin__edited",
+      "dataset": "EditBench",
+      "pair_id": "eb_gen_034_pangolin",
+      "variant": "edited",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_034_pangolin__edited.jpg",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_034_pangolin__mask.png"
+    },
+    {
+      "sample_id": "eb_gen_112_letter_style_real__original",
+      "dataset": "EditBench",
+      "pair_id": "eb_gen_112_letter_style_real",
+      "variant": "original",
+      "label": "Fake",
+      "local_label": "Not tampered",
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_112_letter_style_real__original.jpg",
+      "mask_path": null
+    },
+    {
+      "sample_id": "eb_gen_112_letter_style_real__edited",
+      "dataset": "EditBench",
+      "pair_id": "eb_gen_112_letter_style_real",
+      "variant": "edited",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_112_letter_style_real__edited.jpg",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_112_letter_style_real__mask.png"
+    }
+  ]
+}

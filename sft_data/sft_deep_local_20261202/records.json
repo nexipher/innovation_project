@@ -1,0 +1,1472 @@
+[
+  {
+    "index": 1,
+    "record_schema": "deep_local_sft_candidate/1",
+    "sample_id": "autosplice__45713__authentic__q95",
+    "short_id": "A1",
+    "category": "A_heatmap_hit_weak_trace",
+    "role": "review_trajectory",
+    "split": "train",
+    "path": "dataset/AutoSplice_q95/Authentic/45713.jpg",
+    "source_path": "dataset/AutoSplice/Authentic/45713.jpg",
+    "mask_path": null,
+    "ground_truth": "Real",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "selection_note": "heatmap hit on face/neck, but no visible local content change",
+    "screening_review_only": {
+      "probe_score": 0.151565,
+      "trufor_score": 0.5359,
+      "anomaly_peak": 0.975853,
+      "anomaly_peak_norm": [
+        459,
+        399
+      ],
+      "high_response_fraction": 0.127777,
+      "confidence_mean": 0.850283,
+      "low_confidence_fraction": 0.093292,
+      "iou": null,
+      "trufor_maps": {
+        "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__45713__authentic__q95__anomaly_map.png",
+        "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__45713__authentic__q95__confidence_map.png"
+      }
+    },
+    "assistant_source": "scripted candidate writer; real experts through controller",
+    "call_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "executed_calls": [
+      "probe_dino_expert",
+      "trufor_expert",
+      "pim_expert"
+    ],
+    "target_verdict": {
+      "verdict": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "target_matches_record": true,
+    "final_verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "certainty": "Medium",
+    "suspicious_regions": [],
+    "primary_evidence": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "synthesis": "PROBE 低分支持整图 Real；TruFor 的面部/颈部高响应伴随部分低可靠性，且没有内容变化；PIM 同区域只给出很小的候选区，没有补出编辑证据。局部按 Not tampered，整图按 Real，总体 Real。",
+    "report": "整图来源低分支持真实拍摄；面部/颈部的局部高响应没有对应内容变化，PIM 复核也未补出连贯编辑区，局部按未篡改。",
+    "evidence": [
+      {
+        "evidence_id": "E-072a0a221c",
+        "expert": "probe_dino_expert",
+        "measurement": "aigi_discriminator_score",
+        "status": "measured",
+        "scope": "global",
+        "strength": 0.1516,
+        "raw_metric": 0.151565,
+        "score_available": null,
+        "map_stats": null,
+        "region_pixels": [
+          0,
+          0,
+          256,
+          384
+        ],
+        "visual_artifacts": null,
+        "model_image_layout": null
+      },
+      {
+        "evidence_id": "E-2050af05b8",
+        "expert": "trufor_expert",
+        "measurement": "manipulation_anomaly_score",
+        "status": "measured",
+        "scope": "global",
+        "strength": 0.5359,
+        "raw_metric": 0.5359,
+        "score_available": null,
+        "map_stats": {
+          "anomaly_peak": 0.975852906703949,
+          "anomaly_peak_normalized_1000": [
+            459,
+            399
+          ],
+          "high_response_fraction": 0.127777099609375,
+          "confidence_mean": 0.8502829441496639,
+          "low_confidence_fraction": 0.093292236328125
+        },
+        "region_pixels": [
+          23,
+          100,
+          154,
+          300
+        ],
+        "visual_artifacts": [
+          "traces/evidence/session_20261202_085728_45713/model_anomaly_map_E-2050af05b8.png",
+          "traces/evidence/session_20261202_085728_45713/model_confidence_map_E-2050af05b8.png"
+        ],
+        "model_image_layout": {
+          "original_crop": {
+            "title": "Original image — same region",
+            "content_box": [
+              0,
+              38,
+              200,
+              169
+            ],
+            "canvas_size": [
+              405,
+              231
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              23,
+              100,
+              154,
+              300
+            ],
+            "region_normalized_1000": [
+              90,
+              260,
+              600,
+              780
+            ],
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              131,
+              200
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085728_45713/model_original_crop_E-2050af05b8.png"
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — same region",
+            "content_box": [
+              0,
+              38,
+              200,
+              169
+            ],
+            "canvas_size": [
+              405,
+              231
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              23,
+              100,
+              154,
+              300
+            ],
+            "region_normalized_1000": [
+              90,
+              260,
+              600,
+              780
+            ],
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              131,
+              200
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085728_45713/model_anomaly_map_E-2050af05b8.png"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — same region",
+            "content_box": [
+              0,
+              38,
+              200,
+              169
+            ],
+            "canvas_size": [
+              405,
+              231
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              23,
+              100,
+              154,
+              300
+            ],
+            "region_normalized_1000": [
+              90,
+              260,
+              600,
+              780
+            ],
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              131,
+              200
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085728_45713/model_confidence_map_E-2050af05b8.png"
+          }
+        }
+      },
+      {
+        "evidence_id": "E-af5097c699",
+        "expert": "pim_expert",
+        "measurement": "pim_local_anomaly",
+        "status": "measured",
+        "scope": "global",
+        "strength": 0.0011,
+        "raw_metric": null,
+        "score_available": false,
+        "map_stats": {
+          "anomaly_peak": 0.615686297416687,
+          "anomaly_peak_normalized_1000": [
+            510,
+            739
+          ],
+          "high_response_fraction": 0.0010986328125
+        },
+        "region_pixels": [
+          0,
+          0,
+          256,
+          384
+        ],
+        "visual_artifacts": [
+          "traces/evidence/session_20261202_085728_45713/model_anomaly_map_E-af5097c699.png"
+        ],
+        "model_image_layout": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              187,
+              167
+            ],
+            "canvas_size": [
+              392,
+              229
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              22,
+              106,
+              151,
+              293
+            ],
+            "region_normalized_1000": [
+              86,
+              276,
+              590,
+              763
+            ],
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              129,
+              187
+            ],
+            "path": "traces/evidence/session_20261202_085728_45713/model_original_crop_E-af5097c699.png"
+          },
+          "anomaly_map": {
+            "title": "PIM anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              187,
+              167
+            ],
+            "canvas_size": [
+              392,
+              229
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              22,
+              106,
+              151,
+              293
+            ],
+            "region_normalized_1000": [
+              86,
+              276,
+              590,
+              763
+            ],
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              129,
+              187
+            ],
+            "path": "traces/evidence/session_20261202_085728_45713/model_anomaly_map_E-af5097c699.png"
+          }
+        }
+      }
+    ],
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.615686297416687,
+      "anomaly_peak_normalized_1000": [
+        510,
+        739
+      ],
+      "high_response_fraction": 0.0010986328125
+    },
+    "pim_artifacts": [
+      "traces/evidence/session_20261202_085728_45713/model_anomaly_map_E-af5097c699.png"
+    ],
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "coverage_check": {
+      "status": "pass",
+      "issues": [],
+      "feedback": null,
+      "original_output": null,
+      "corrected_output": null,
+      "remaining_issues": []
+    },
+    "certainty_check": {
+      "status": "pass",
+      "issues": [],
+      "feedback": null,
+      "original_output": null,
+      "corrected_output": null,
+      "remaining_issues": []
+    },
+    "evidence_check": {
+      "status": "pass",
+      "findings": [],
+      "candidates": [
+        {
+          "kind": "text_value_as_measurement",
+          "source": "pim_expert",
+          "severity": "candidate",
+          "evidence_id": "E-af5097c699",
+          "why": "0.616 只出现在 pim_expert 的自由文本里（可能是校准统计或阈值），不能据此断言它是本图的测量；交人工裁决",
+          "value": 0.616,
+          "sentence": "PIM 同区域复核的异常峰值为 0.616"
+        }
+      ],
+      "entry": "candidate",
+      "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+    },
+    "expert_calls": 3,
+    "model_turns": 4,
+    "elapsed_s": 27.19,
+    "trajectory_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_085728_45713.json",
+    "first_planning": "<planning>\nSuspected Region: none\nVisual Observation: 人物近景，画面左侧是面部和颈部，右侧有虚化的格纹前景；皮肤纹理、胡须和衣领细节可见，光线自然。\nSuspected Anomalies: 面部/颈部有大面积纹理，但看不出明确的添加、删除或替换边界；先确认整图来源，再决定是否做局部检查。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量；先判断这张人像是否为 AI 生成。\n</planning>\n<call_probe></call_probe>",
+    "review_note": "Scripted assistant text; PROBE/TruFor/PIM and all evidence tokens are real runtime output. Truth and mask are review-only."
+  },
+  {
+    "index": 2,
+    "record_schema": "deep_local_sft_candidate/1",
+    "sample_id": "genimage__SD14__084_sdv4_00020__q95",
+    "short_id": "A2",
+    "category": "A_heatmap_hit_weak_trace",
+    "role": "review_trajectory",
+    "split": "train",
+    "path": "dataset/GenImage_q95/SD14/084_sdv4_00020.jpg",
+    "source_path": "dataset/GenImage_Test/SD14/084_sdv4_00020.png",
+    "mask_path": null,
+    "ground_truth": "Fake",
+    "task_truth": {
+      "whole_image_generation": "AI-generated",
+      "local_manipulation": "Not applicable"
+    },
+    "selection_note": "heatmap hit on the peacock eye, but the ring is a natural structure",
+    "screening_review_only": {
+      "probe_score": 0.999948,
+      "trufor_score": 0.915157,
+      "anomaly_peak": 0.99706,
+      "anomaly_peak_norm": [
+        401,
+        605
+      ],
+      "high_response_fraction": 0.037205,
+      "confidence_mean": 0.972393,
+      "low_confidence_fraction": 0.001671,
+      "iou": null,
+      "trufor_maps": {
+        "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/genimage__SD14__084_sdv4_00020__q95__anomaly_map.png",
+        "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/genimage__SD14__084_sdv4_00020__q95__confidence_map.png"
+      }
+    },
+    "assistant_source": "scripted candidate writer; real experts through controller",
+    "call_order": [
+      "probe",
+      "trufor"
+    ],
+    "executed_calls": [
+      "probe_dino_expert",
+      "trufor_expert"
+    ],
+    "target_verdict": {
+      "verdict": "Fake",
+      "whole_image_generation": "AI-generated",
+      "local_manipulation": "Not tampered"
+    },
+    "target_matches_record": true,
+    "final_verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "certainty": "High",
+    "suspicious_regions": [],
+    "primary_evidence": [
+      "probe",
+      "trufor"
+    ],
+    "synthesis": "PROBE 高分支持整图 AI-generated；TruFor 的高响应落在孔雀羽毛的自然眼斑上，可靠性虽高但没有内容变化，不能据此写成局部 Tampered；整图生成与局部编辑独立，局部按 Not tampered。",
+    "report": "整图来源高分支持 AI 生成；局部高响应对应羽毛的自然眼斑，没有编辑边界，局部按未篡改。",
+    "evidence": [
+      {
+        "evidence_id": "E-20d673f3be",
+        "expert": "probe_dino_expert",
+        "measurement": "aigi_discriminator_score",
+        "status": "measured",
+        "scope": "global",
+        "strength": 0.9999,
+        "raw_metric": 0.999948,
+        "score_available": null,
+        "map_stats": null,
+        "region_pixels": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "visual_artifacts": null,
+        "model_image_layout": null
+      },
+      {
+        "evidence_id": "E-779c3b52b7",
+        "expert": "trufor_expert",
+        "measurement": "manipulation_anomaly_score",
+        "status": "measured",
+        "scope": "global",
+        "strength": 0.9152,
+        "raw_metric": 0.915157,
+        "score_available": null,
+        "map_stats": {
+          "anomaly_peak": 0.9970597624778748,
+          "anomaly_peak_normalized_1000": [
+            401,
+            605
+          ],
+          "high_response_fraction": 0.037204742431640625,
+          "confidence_mean": 0.972392549428946,
+          "low_confidence_fraction": 0.00167083740234375
+        },
+        "region_pixels": [
+          154,
+          266,
+          317,
+          369
+        ],
+        "visual_artifacts": [
+          "traces/evidence/session_20261202_085755_084_sdv4_00020/model_anomaly_map_E-779c3b52b7.png",
+          "traces/evidence/session_20261202_085755_084_sdv4_00020/model_confidence_map_E-779c3b52b7.png"
+        ],
+        "model_image_layout": {
+          "original_crop": {
+            "title": "Original image — same region",
+            "content_box": [
+              0,
+              38,
+              103,
+              201
+            ],
+            "canvas_size": [
+              308,
+              263
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              154,
+              266,
+              317,
+              369
+            ],
+            "region_normalized_1000": [
+              300,
+              520,
+              620,
+              720
+            ],
+            "source_size": [
+              512,
+              512
+            ],
+            "map_size": [
+              512,
+              512
+            ],
+            "crop_size": [
+              163,
+              103
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085755_084_sdv4_00020/model_original_crop_E-779c3b52b7.png"
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — same region",
+            "content_box": [
+              0,
+              38,
+              103,
+              201
+            ],
+            "canvas_size": [
+              308,
+              263
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              154,
+              266,
+              317,
+              369
+            ],
+            "region_normalized_1000": [
+              300,
+              520,
+              620,
+              720
+            ],
+            "source_size": [
+              512,
+              512
+            ],
+            "map_size": [
+              512,
+              512
+            ],
+            "crop_size": [
+              163,
+              103
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085755_084_sdv4_00020/model_anomaly_map_E-779c3b52b7.png"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — same region",
+            "content_box": [
+              0,
+              38,
+              103,
+              201
+            ],
+            "canvas_size": [
+              308,
+              263
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              154,
+              266,
+              317,
+              369
+            ],
+            "region_normalized_1000": [
+              300,
+              520,
+              620,
+              720
+            ],
+            "source_size": [
+              512,
+              512
+            ],
+            "map_size": [
+              512,
+              512
+            ],
+            "crop_size": [
+              163,
+              103
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085755_084_sdv4_00020/model_confidence_map_E-779c3b52b7.png"
+          }
+        }
+      }
+    ],
+    "pim_called": false,
+    "pim_map_stats": null,
+    "pim_artifacts": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "coverage_check": {
+      "status": "pass",
+      "issues": [],
+      "feedback": null,
+      "original_output": null,
+      "corrected_output": null,
+      "remaining_issues": []
+    },
+    "certainty_check": {
+      "status": "pass",
+      "issues": [],
+      "feedback": null,
+      "original_output": null,
+      "corrected_output": null,
+      "remaining_issues": []
+    },
+    "evidence_check": {
+      "status": "pass",
+      "findings": [],
+      "candidates": [],
+      "entry": "candidate",
+      "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+    },
+    "expert_calls": 2,
+    "model_turns": 3,
+    "elapsed_s": 0.38,
+    "trajectory_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_085755_084_sdv4_00020.json",
+    "first_planning": "<planning>\nSuspected Region: none\nVisual Observation: 画面主体是一片孔雀羽毛，中央有同心圆状的“眼斑”，周围是密集的细羽；背景为均匀蓝色，纹理高度规整。\nSuspected Anomalies: 羽毛的重复纹理和眼斑过于规整，整体更像生成图；但眼斑本身是自然结构，不能仅凭高对比度判断为局部编辑。先测量整图来源。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量；判断这张羽毛特写是否为 AI 生成。\n</planning>\n<call_probe></call_probe>",
+    "review_note": "Scripted assistant text; PROBE/TruFor/PIM and all evidence tokens are real runtime output. Truth and mask are review-only."
+  },
+  {
+    "index": 3,
+    "record_schema": "deep_local_sft_candidate/1",
+    "sample_id": "autosplice__41158__authentic__q95",
+    "short_id": "B1",
+    "category": "B_whole_high_heatmap_not_aligned",
+    "role": "review_trajectory",
+    "split": "train",
+    "path": "dataset/AutoSplice_q95/Authentic/41158.jpg",
+    "source_path": "dataset/AutoSplice/Authentic/41158.jpg",
+    "mask_path": null,
+    "ground_truth": "Real",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "selection_note": "PROBE high on an authentic portrait; local heatmap only a weak cheek spot",
+    "screening_review_only": {
+      "probe_score": 0.975822,
+      "trufor_score": 0.122753,
+      "anomaly_peak": 0.582955,
+      "anomaly_peak_norm": [
+        541,
+        463
+      ],
+      "high_response_fraction": 0.002448,
+      "confidence_mean": 0.932576,
+      "low_confidence_fraction": 0.0,
+      "iou": null,
+      "trufor_maps": {
+        "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__41158__authentic__q95__anomaly_map.png",
+        "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__41158__authentic__q95__confidence_map.png"
+      }
+    },
+    "assistant_source": "scripted candidate writer; real experts through controller",
+    "call_order": [
+      "probe",
+      "trufor"
+    ],
+    "executed_calls": [
+      "probe_dino_expert",
+      "trufor_expert"
+    ],
+    "target_verdict": {
+      "verdict": "Uncertain",
+      "whole_image_generation": "Uncertain",
+      "local_manipulation": "Not tampered"
+    },
+    "target_matches_record": true,
+    "final_verdict": "Uncertain",
+    "whole_image_generation": "Uncertain",
+    "local_manipulation": "Not tampered",
+    "certainty": null,
+    "suspicious_regions": [],
+    "primary_evidence": [
+      "probe",
+      "trufor"
+    ],
+    "synthesis": "PROBE 高分只说明整图来源存疑，不能单独写成 AI-generated；TruFor 对面部高光只有很小的高响应，可靠性较高但没有内容变化，局部按 Not tampered。整图缺少独立支撑，总体 Uncertain。",
+    "report": "整图来源分数偏高但缺少独立证据；面部局部高响应很弱且无内容变化，局部按未篡改，总体保持不确定。",
+    "evidence": [
+      {
+        "evidence_id": "E-576a9dc5be",
+        "expert": "probe_dino_expert",
+        "measurement": "aigi_discriminator_score",
+        "status": "measured",
+        "scope": "global",
+        "strength": 0.9758,
+        "raw_metric": 0.975821,
+        "score_available": null,
+        "map_stats": null,
+        "region_pixels": [
+          0,
+          0,
+          256,
+          383
+        ],
+        "visual_artifacts": null,
+        "model_image_layout": null
+      },
+      {
+        "evidence_id": "E-eb371d6045",
+        "expert": "trufor_expert",
+        "measurement": "manipulation_anomaly_score",
+        "status": "measured",
+        "scope": "global",
+        "strength": 0.1228,
+        "raw_metric": 0.122752,
+        "score_available": null,
+        "map_stats": {
+          "anomaly_peak": 0.5829551219940186,
+          "anomaly_peak_normalized_1000": [
+            541,
+            463
+          ],
+          "high_response_fraction": 0.002447780678851175,
+          "confidence_mean": 0.9325763162313024,
+          "low_confidence_fraction": 0.0
+        },
+        "region_pixels": [
+          46,
+          115,
+          179,
+          306
+        ],
+        "visual_artifacts": [
+          "traces/evidence/session_20261202_085755_41158/model_anomaly_map_E-eb371d6045.png",
+          "traces/evidence/session_20261202_085755_41158/model_confidence_map_E-eb371d6045.png"
+        ],
+        "model_image_layout": {
+          "original_crop": {
+            "title": "Original image — same region",
+            "content_box": [
+              0,
+              38,
+              191,
+              171
+            ],
+            "canvas_size": [
+              396,
+              233
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              46,
+              115,
+              179,
+              306
+            ],
+            "region_normalized_1000": [
+              180,
+              300,
+              700,
+              800
+            ],
+            "source_size": [
+              256,
+              383
+            ],
+            "map_size": [
+              256,
+              383
+            ],
+            "crop_size": [
+              133,
+              191
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085755_41158/model_original_crop_E-eb371d6045.png"
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — same region",
+            "content_box": [
+              0,
+              38,
+              191,
+              171
+            ],
+            "canvas_size": [
+              396,
+              233
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              46,
+              115,
+              179,
+              306
+            ],
+            "region_normalized_1000": [
+              180,
+              300,
+              700,
+              800
+            ],
+            "source_size": [
+              256,
+              383
+            ],
+            "map_size": [
+              256,
+              383
+            ],
+            "crop_size": [
+              133,
+              191
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085755_41158/model_anomaly_map_E-eb371d6045.png"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — same region",
+            "content_box": [
+              0,
+              38,
+              191,
+              171
+            ],
+            "canvas_size": [
+              396,
+              233
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              46,
+              115,
+              179,
+              306
+            ],
+            "region_normalized_1000": [
+              180,
+              300,
+              700,
+              800
+            ],
+            "source_size": [
+              256,
+              383
+            ],
+            "map_size": [
+              256,
+              383
+            ],
+            "crop_size": [
+              133,
+              191
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085755_41158/model_confidence_map_E-eb371d6045.png"
+          }
+        }
+      }
+    ],
+    "pim_called": false,
+    "pim_map_stats": null,
+    "pim_artifacts": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "coverage_check": {
+      "status": "pass",
+      "issues": [],
+      "feedback": null,
+      "original_output": null,
+      "corrected_output": null,
+      "remaining_issues": []
+    },
+    "certainty_check": {
+      "status": "pass",
+      "issues": [],
+      "feedback": null,
+      "original_output": null,
+      "corrected_output": null,
+      "remaining_issues": []
+    },
+    "evidence_check": {
+      "status": "pass",
+      "findings": [],
+      "candidates": [],
+      "entry": "candidate",
+      "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+    },
+    "expert_calls": 2,
+    "model_turns": 3,
+    "elapsed_s": 0.21,
+    "trajectory_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_085755_41158.json",
+    "first_planning": "<planning>\nSuspected Region: none\nVisual Observation: 一名穿红色上衣的男子近景，面部朝向镜头，背景是虚化的户外；皮肤、胡须和衣领纹理自然。\nSuspected Anomalies: 画面没有明显的局部拼接边界；但整图来源仍需测量，尤其是人像皮肤可能让全局判别器给出高分。\nTool Target & Hypothesis: <call_probe></call_probe> —— 先测整图来源，避免把“人像纹理”直接当成生成或编辑证据。\n</planning>\n<call_probe></call_probe>",
+    "review_note": "Scripted assistant text; PROBE/TruFor/PIM and all evidence tokens are real runtime output. Truth and mask are review-only."
+  },
+  {
+    "index": 4,
+    "record_schema": "deep_local_sft_candidate/1",
+    "sample_id": "autosplice__40323__authentic__q95",
+    "short_id": "C1",
+    "category": "C_watermark_or_edge_high",
+    "role": "review_trajectory",
+    "split": "train",
+    "path": "dataset/AutoSplice_q95/Authentic/40323.jpg",
+    "source_path": "dataset/AutoSplice/Authentic/40323.jpg",
+    "mask_path": null,
+    "ground_truth": "Real",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "selection_note": "heatmap high along the sign border/right edge; confidence low at the edge",
+    "screening_review_only": {
+      "probe_score": 0.00592,
+      "trufor_score": 0.552192,
+      "anomaly_peak": 0.9586,
+      "anomaly_peak_norm": [
+        667,
+        997
+      ],
+      "high_response_fraction": 0.248196,
+      "confidence_mean": 0.852124,
+      "low_confidence_fraction": 0.114796,
+      "iou": null,
+      "trufor_maps": {
+        "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__40323__authentic__q95__anomaly_map.png",
+        "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__40323__authentic__q95__confidence_map.png"
+      }
+    },
+    "assistant_source": "scripted candidate writer; real experts through controller",
+    "call_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "executed_calls": [
+      "probe_dino_expert",
+      "trufor_expert",
+      "pim_expert"
+    ],
+    "target_verdict": {
+      "verdict": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "target_matches_record": true,
+    "final_verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "certainty": "Medium",
+    "suspicious_regions": [],
+    "primary_evidence": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "synthesis": "PROBE 低分支持整图 Real；TruFor 的高响应沿警示牌/画面边缘分布，边缘可靠性偏低；PIM 也主要亮在牌面文字和边框，没有补出内容变化。局部按 Not tampered，总体 Real。",
+    "report": "整图来源低分支持真实拍摄；局部高响应可由警示牌文字和画面边缘解释，PIM 复核未补出编辑内容，局部按未篡改。",
+    "evidence": [
+      {
+        "evidence_id": "E-e9e1ee701c",
+        "expert": "probe_dino_expert",
+        "measurement": "aigi_discriminator_score",
+        "status": "measured",
+        "scope": "global",
+        "strength": 0.0059,
+        "raw_metric": 0.00592,
+        "score_available": null,
+        "map_stats": null,
+        "region_pixels": [
+          0,
+          0,
+          256,
+          379
+        ],
+        "visual_artifacts": null,
+        "model_image_layout": null
+      },
+      {
+        "evidence_id": "E-697d4721ca",
+        "expert": "trufor_expert",
+        "measurement": "manipulation_anomaly_score",
+        "status": "measured",
+        "scope": "global",
+        "strength": 0.5522,
+        "raw_metric": 0.552192,
+        "score_available": null,
+        "map_stats": {
+          "anomaly_peak": 0.9586004614830017,
+          "anomaly_peak_normalized_1000": [
+            667,
+            997
+          ],
+          "high_response_fraction": 0.24819632255936674,
+          "confidence_mean": 0.8521244868932237,
+          "low_confidence_fraction": 0.11479633905013192
+        },
+        "region_pixels": [
+          64,
+          95,
+          218,
+          322
+        ],
+        "visual_artifacts": [
+          "traces/evidence/session_20261202_085756_40323/model_anomaly_map_E-697d4721ca.png",
+          "traces/evidence/session_20261202_085756_40323/model_confidence_map_E-697d4721ca.png"
+        ],
+        "model_image_layout": {
+          "original_crop": {
+            "title": "Original image — same region",
+            "content_box": [
+              0,
+              38,
+              227,
+              192
+            ],
+            "canvas_size": [
+              432,
+              254
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              64,
+              95,
+              218,
+              322
+            ],
+            "region_normalized_1000": [
+              250,
+              250,
+              850,
+              850
+            ],
+            "source_size": [
+              256,
+              379
+            ],
+            "map_size": [
+              256,
+              379
+            ],
+            "crop_size": [
+              154,
+              227
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085756_40323/model_original_crop_E-697d4721ca.png"
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — same region",
+            "content_box": [
+              0,
+              38,
+              227,
+              192
+            ],
+            "canvas_size": [
+              432,
+              254
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              64,
+              95,
+              218,
+              322
+            ],
+            "region_normalized_1000": [
+              250,
+              250,
+              850,
+              850
+            ],
+            "source_size": [
+              256,
+              379
+            ],
+            "map_size": [
+              256,
+              379
+            ],
+            "crop_size": [
+              154,
+              227
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085756_40323/model_anomaly_map_E-697d4721ca.png"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — same region",
+            "content_box": [
+              0,
+              38,
+              227,
+              192
+            ],
+            "canvas_size": [
+              432,
+              254
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "requested inspection crop",
+            "region_source": "model_bbox",
+            "region_pixels": [
+              64,
+              95,
+              218,
+              322
+            ],
+            "region_normalized_1000": [
+              250,
+              250,
+              850,
+              850
+            ],
+            "source_size": [
+              256,
+              379
+            ],
+            "map_size": [
+              256,
+              379
+            ],
+            "crop_size": [
+              154,
+              227
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ],
+            "path": "traces/evidence/session_20261202_085756_40323/model_confidence_map_E-697d4721ca.png"
+          }
+        }
+      },
+      {
+        "evidence_id": "E-20e14a591c",
+        "expert": "pim_expert",
+        "measurement": "pim_local_anomaly",
+        "status": "measured",
+        "scope": "global",
+        "strength": 0.2666,
+        "raw_metric": null,
+        "score_available": false,
+        "map_stats": {
+          "anomaly_peak": 0.8588235378265381,
+          "anomaly_peak_normalized_1000": [
+            435,
+            243
+          ],
+          "high_response_fraction": 0.2665835257255937
+        },
+        "region_pixels": [
+          0,
+          0,
+          256,
+          379
+        ],
+        "visual_artifacts": [
+          "traces/evidence/session_20261202_085756_40323/model_anomaly_map_E-20e14a591c.png"
+        ],
+        "model_image_layout": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              243,
+              294
+            ],
+            "canvas_size": [
+              448,
+              356
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              69,
+              256,
+              312
+            ],
+            "region_normalized_1000": [
+              0,
+              182,
+              1000,
+              823
+            ],
+            "source_size": [
+              256,
+              379
+            ],
+            "map_size": [
+              256,
+              379
+            ],
+            "crop_size": [
+              256,
+              243
+            ],
+            "path": "traces/evidence/session_20261202_085756_40323/model_original_crop_E-20e14a591c.png"
+          },
+          "anomaly_map": {
+            "title": "PIM anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              243,
+              294
+            ],
+            "canvas_size": [
+              448,
+              356
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              69,
+              256,
+              312
+            ],
+            "region_normalized_1000": [
+              0,
+              182,
+              1000,
+              823
+            ],
+            "source_size": [
+              256,
+              379
+            ],
+            "map_size": [
+              256,
+              379
+            ],
+            "crop_size": [
+              256,
+              243
+            ],
+            "path": "traces/evidence/session_20261202_085756_40323/model_anomaly_map_E-20e14a591c.png"
+          }
+        }
+      }
+    ],
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.8588235378265381,
+      "anomaly_peak_normalized_1000": [
+        435,
+        243
+      ],
+      "high_response_fraction": 0.2665835257255937
+    },
+    "pim_artifacts": [
+      "traces/evidence/session_20261202_085756_40323/model_anomaly_map_E-20e14a591c.png"
+    ],
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "coverage_check": {
+      "status": "pass",
+      "issues": [],
+      "feedback": null,
+      "original_output": null,
+      "corrected_output": null,
+      "remaining_issues": []
+    },
+    "certainty_check": {
+      "status": "pass",
+      "issues": [],
+      "feedback": null,
+      "original_output": null,
+      "corrected_output": null,
+      "remaining_issues": []
+    },
+    "evidence_check": {
+      "status": "pass",
+      "findings": [],
+      "candidates": [
+        {
+          "kind": "text_value_as_measurement",
+          "source": "pim_expert",
+          "severity": "candidate",
+          "evidence_id": "E-20e14a591c",
+          "why": "0.859 只出现在 pim_expert 的自由文本里（可能是校准统计或阈值），不能据此断言它是本图的测量；交人工裁决",
+          "value": 0.859,
+          "sentence": "PIM 同区域复核的异常峰值为 0.859"
+        }
+      ],
+      "entry": "candidate",
+      "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+    },
+    "expert_calls": 3,
+    "model_turns": 4,
+    "elapsed_s": 0.28,
+    "trajectory_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_085756_40323.json",
+    "first_planning": "<planning>\nSuspected Region: none\nVisual Observation: 海滩上立着一块黄色菱形警示牌，牌面写着“SHARK SIGHTED TODAY / ENTER WATER AT OWN RISK”，并画有一条鲨鱼；背景是海面和沙滩。\nSuspected Anomalies: 警示牌的边缘、文字和鲨鱼图案对比很强，可能触发局部高响应；但这些都是牌面本身的内容，不能直接当成编辑。先测整图来源。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量；先判断这张海滩照片是否为 AI 生成。\n</planning>\n<call_probe></call_probe>",
+    "review_note": "Scripted assistant text; PROBE/TruFor/PIM and all evidence tokens are real runtime output. Truth and mask are review-only."
+  }
+]

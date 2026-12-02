@@ -1,0 +1,54 @@
+{
+  "schema": "deep_local_isolation/1",
+  "created_at": "2026-12-02T08:52:00+08:00",
+  "source_split": "screening rows all report split=train",
+  "selected_sources": {
+    "autosplice__45713__authentic__q95": {
+      "kind": "autosplice_authentic",
+      "path": "dataset/AutoSplice_q95/Authentic/45713.jpg"
+    },
+    "genimage__SD14__084_sdv4_00020__q95": {
+      "kind": "genimage_generated",
+      "path": "dataset/GenImage_q95/SD14/084_sdv4_00020.jpg"
+    },
+    "autosplice__41158__authentic__q95": {
+      "kind": "autosplice_authentic",
+      "path": "dataset/AutoSplice_q95/Authentic/41158.jpg"
+    },
+    "autosplice__40745__1__q95": {
+      "kind": "autosplice_forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/40745_1.jpg"
+    },
+    "autosplice__40323__authentic__q95": {
+      "kind": "autosplice_authentic",
+      "path": "dataset/AutoSplice_q95/Authentic/40323.jpg"
+    },
+    "autosplice__60480__authentic__q95": {
+      "kind": "autosplice_authentic",
+      "path": "dataset/AutoSplice_q95/Authentic/60480.jpg"
+    }
+  },
+  "eval_manifest_hits": {
+    "sft_data/base200_20261130_autonomous/manifest.json": [],
+    "sft_data/base200_20261130_fixed_dual/manifest.json": [],
+    "sft_data/g8_dev_eval_20261127_part1/manifest.json": [],
+    "sft_data/g8_dev_eval_20261127_part2/manifest.json": [],
+    "sft_data/lora_small_20261128/validation_manifest.json": [],
+    "sft_data/lora_small_20261128/validation_manifest_independent_20261128.json": [],
+    "sft_data/five_dataset_screen40_20261201/samples.json": [],
+    "sft_data/sft_trial_20261130/manifest.json": [],
+    "sft_data/sft_first_tool_20261201/manifest.json": []
+  },
+  "prior_sft_training_list_hits": [
+    [
+      "sft_data/sft_trial_20261130/training_list.csv",
+      []
+    ],
+    [
+      "sft_data/sft_first_tool_20261201/training_list.csv",
+      []
+    ]
+  ],
+  "editbench_dev_holdout_used": false,
+  "note": "Selected paths are train-split AutoSplice/GenImage sources; no selected source appears in the 200-dev, 30-val, five-dataset screen, or prior SFT training lists. EditBench is not used for this candidate batch."
+}

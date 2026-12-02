@@ -1,0 +1,237 @@
+{
+  "schema": "deep_local_sft_candidates/1",
+  "created_at": "2026-12-02T08:45:00+08:00",
+  "purpose": "deep-mode SFT candidates for local evidence interpretation; review only, not training until accepted",
+  "request_mode": "deep",
+  "first_look": false,
+  "last_check": false,
+  "categories": {
+    "A_heatmap_hit_weak_trace": "热图命中但肉眼痕迹弱",
+    "B_whole_high_heatmap_not_aligned": "图级高分但热图错位",
+    "C_watermark_or_edge_high": "水印或边缘高响应"
+  },
+  "selection": {
+    "source": "sft_candidates_20261127 screening pool (split=train)",
+    "not_used_in_prior_sft": [
+      "autosplice__45713__authentic__q95",
+      "genimage__SD14__084_sdv4_00020__q95",
+      "autosplice__41158__authentic__q95",
+      "autosplice__40745__1__q95",
+      "autosplice__40323__authentic__q95",
+      "autosplice__60480__authentic__q95"
+    ],
+    "excluded": "no EditBench dev/holdout; no 200-dev/30-val samples; no prior 24/9 training list"
+  },
+  "samples": [
+    {
+      "sample_id": "autosplice__45713__authentic__q95",
+      "category": "A_heatmap_hit_weak_trace",
+      "short_id": "A1",
+      "role": "review_trajectory",
+      "split": "train",
+      "kind": "autosplice_authentic",
+      "group": "AutoSplice_Authentic",
+      "path": "dataset/AutoSplice_q95/Authentic/45713.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/45713.jpg",
+      "mask_path": null,
+      "ground_truth": "Real",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Not tampered"
+      },
+      "selection_note": "heatmap hit on face/neck, but no visible local content change",
+      "screening_review_only": {
+        "probe_score": 0.151565,
+        "trufor_score": 0.5359,
+        "anomaly_peak": 0.975853,
+        "anomaly_peak_norm": [
+          459,
+          399
+        ],
+        "high_response_fraction": 0.127777,
+        "confidence_mean": 0.850283,
+        "low_confidence_fraction": 0.093292,
+        "iou": null,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__45713__authentic__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__45713__authentic__q95__confidence_map.png"
+        }
+      }
+    },
+    {
+      "sample_id": "genimage__SD14__084_sdv4_00020__q95",
+      "category": "A_heatmap_hit_weak_trace",
+      "short_id": "A2",
+      "role": "review_trajectory",
+      "split": "train",
+      "kind": "genimage_generated",
+      "group": "SD14",
+      "path": "dataset/GenImage_q95/SD14/084_sdv4_00020.jpg",
+      "source_path": "dataset/GenImage_Test/SD14/084_sdv4_00020.png",
+      "mask_path": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "AI-generated",
+        "local_manipulation": "Not applicable"
+      },
+      "selection_note": "heatmap hit on the peacock eye, but the ring is a natural structure",
+      "screening_review_only": {
+        "probe_score": 0.999948,
+        "trufor_score": 0.915157,
+        "anomaly_peak": 0.99706,
+        "anomaly_peak_norm": [
+          401,
+          605
+        ],
+        "high_response_fraction": 0.037205,
+        "confidence_mean": 0.972393,
+        "low_confidence_fraction": 0.001671,
+        "iou": null,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/genimage__SD14__084_sdv4_00020__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/genimage__SD14__084_sdv4_00020__q95__confidence_map.png"
+        }
+      }
+    },
+    {
+      "sample_id": "autosplice__41158__authentic__q95",
+      "category": "B_whole_high_heatmap_not_aligned",
+      "short_id": "B1",
+      "role": "review_trajectory",
+      "split": "train",
+      "kind": "autosplice_authentic",
+      "group": "AutoSplice_Authentic",
+      "path": "dataset/AutoSplice_q95/Authentic/41158.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/41158.jpg",
+      "mask_path": null,
+      "ground_truth": "Real",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Not tampered"
+      },
+      "selection_note": "PROBE high on an authentic portrait; local heatmap only a weak cheek spot",
+      "screening_review_only": {
+        "probe_score": 0.975822,
+        "trufor_score": 0.122753,
+        "anomaly_peak": 0.582955,
+        "anomaly_peak_norm": [
+          541,
+          463
+        ],
+        "high_response_fraction": 0.002448,
+        "confidence_mean": 0.932576,
+        "low_confidence_fraction": 0.0,
+        "iou": null,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__41158__authentic__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__41158__authentic__q95__confidence_map.png"
+        }
+      }
+    },
+    {
+      "sample_id": "autosplice__40745__1__q95",
+      "category": "B_whole_high_heatmap_not_aligned",
+      "short_id": "B2",
+      "role": "needs_followup",
+      "split": "train",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/40745_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/40745_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/40745_mask.png",
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "PROBE high on a forged sign; heatmap sits on the arrow, mask covers the wider sign",
+      "screening_review_only": {
+        "probe_score": 0.998777,
+        "trufor_score": 0.864676,
+        "anomaly_peak": 0.975159,
+        "anomaly_peak_norm": [
+          475,
+          416
+        ],
+        "high_response_fraction": 0.032315,
+        "confidence_mean": 0.938101,
+        "low_confidence_fraction": 0.011103,
+        "iou": 0.074202,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__40745__1__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__40745__1__q95__confidence_map.png"
+        }
+      }
+    },
+    {
+      "sample_id": "autosplice__40323__authentic__q95",
+      "category": "C_watermark_or_edge_high",
+      "short_id": "C1",
+      "role": "review_trajectory",
+      "split": "train",
+      "kind": "autosplice_authentic",
+      "group": "AutoSplice_Authentic",
+      "path": "dataset/AutoSplice_q95/Authentic/40323.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/40323.jpg",
+      "mask_path": null,
+      "ground_truth": "Real",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Not tampered"
+      },
+      "selection_note": "heatmap high along the sign border/right edge; confidence low at the edge",
+      "screening_review_only": {
+        "probe_score": 0.00592,
+        "trufor_score": 0.552192,
+        "anomaly_peak": 0.9586,
+        "anomaly_peak_norm": [
+          667,
+          997
+        ],
+        "high_response_fraction": 0.248196,
+        "confidence_mean": 0.852124,
+        "low_confidence_fraction": 0.114796,
+        "iou": null,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__40323__authentic__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__40323__authentic__q95__confidence_map.png"
+        }
+      }
+    },
+    {
+      "sample_id": "autosplice__60480__authentic__q95",
+      "category": "C_watermark_or_edge_high",
+      "short_id": "C2",
+      "role": "needs_followup",
+      "split": "train",
+      "kind": "autosplice_authentic",
+      "group": "AutoSplice_Authentic",
+      "path": "dataset/AutoSplice_q95/Authentic/60480.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/60480.jpg",
+      "mask_path": null,
+      "ground_truth": "Real",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Not tampered"
+      },
+      "selection_note": "heatmap high on the right image edge; TruFor score below threshold",
+      "screening_review_only": {
+        "probe_score": 0.232059,
+        "trufor_score": 0.448231,
+        "anomaly_peak": 0.975065,
+        "anomaly_peak_norm": [
+          635,
+          987
+        ],
+        "high_response_fraction": 0.047971,
+        "confidence_mean": 0.931993,
+        "low_confidence_fraction": 0.0,
+        "iou": null,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__60480__authentic__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__60480__authentic__q95__confidence_map.png"
+        }
+      }
+    }
+  ]
+}

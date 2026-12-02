@@ -1,0 +1,78 @@
+{
+ "schema": "sft_candidate_scripts/1",
+ "assistant_source": "scripted candidate writer (not Qwen output)",
+ "samples": [
+  {
+   "sample_id": "autosplice__45713__authentic__q95",
+   "call_order": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "outputs": [
+    "<planning>\nSuspected Region: none\nVisual Observation: 人物近景，画面左侧是面部和颈部，右侧有虚化的格纹前景；皮肤纹理、胡须和衣领细节可见，光线自然。\nSuspected Anomalies: 面部/颈部有大面积纹理，但看不出明确的添加、删除或替换边界；先确认整图来源，再决定是否做局部检查。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量；先判断这张人像是否为 AI 生成。\n</planning>\n<call_probe></call_probe>",
+    "<planning>\nSuspected Region: [90, 260, 600, 780]\nVisual Observation: 面部和颈部是画面中最明显的纹理区；眼睛、鼻翼和颈部边缘有自然高光，没有看到明显的拼接直线或重复块。\nSuspected Anomalies: 皮肤/颈部纹理可能触发局部异常响应，但肉眼没有可指认的内容变化；需要 TruFor 的异常图和可靠性图判断该响应是否可采信。\nTool Target & Hypothesis: <call_trufor>[90, 260, 600, 780]</call_trufor> —— 局部问题尚未测量；检查面部/颈部的高响应是否伴随内容变化。\n</planning>\n<call_trufor>[90, 260, 600, 780]</call_trufor>",
+    "<planning>\nSuspected Region: [90, 260, 600, 780]\nVisual Observation: TruFor 的高响应落在面部/颈部，但该处是连续皮肤和胡须纹理；可靠性图并非整片高可靠，部分区域偏低。\nSuspected Anomalies: 高响应区域没有对应可见的内容添加、删除或替换；当前更像是纹理/压缩引起的候选响应，而不是编辑边界。\nTool Target & Hypothesis: <call_pim></call_pim> —— 同一区域仍有中等偏低可靠性，值得用只返回异常热图的 PIM 做一次同区域复核；PIM 没有可靠性图，不能单独证明编辑。\n</planning>\n<call_pim></call_pim>",
+    "<reasoning>\nPROBE 的整图来源分数为 {{PROBE_SCORE}}，低于阈值，支持整图为 Real。TruFor 在面部/颈部返回 manipulation_anomaly_score={{TRUFOR_SCORE}}，略高于阈值，异常图高响应面积约 12.8%，峰值在该区域；可靠性均值约 0.85，但低可靠比例约 9.3%，说明这次高响应不能直接当成编辑证据。PIM 同区域复核的异常峰值为 0.616，高响应面积仅 0.0011，且 PIM 没有图级分数和可靠性图；它没有补出一个连贯的编辑区域。三份证据都指向同一结论：该处是连续的人像纹理，没有可见的内容变化，局部应为 Not tampered；整图来源低分支持 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"probe\", \"trufor\", \"pim\"], \"synthesis\": \"PROBE 低分支持整图 Real；TruFor 的面部/颈部高响应伴随部分低可靠性，且没有内容变化；PIM 同区域只给出很小的候选区，没有补出编辑证据。局部按 Not tampered，整图按 Real，总体 Real。\", \"report\": \"整图来源低分支持真实拍摄；面部/颈部的局部高响应没有对应内容变化，PIM 复核也未补出连贯编辑区，局部按未篡改。\"}\n</verdict>"
+   ],
+   "verdict": {
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered"
+   }
+  },
+  {
+   "sample_id": "genimage__SD14__084_sdv4_00020__q95",
+   "call_order": [
+    "probe",
+    "trufor"
+   ],
+   "outputs": [
+    "<planning>\nSuspected Region: none\nVisual Observation: 画面主体是一片孔雀羽毛，中央有同心圆状的“眼斑”，周围是密集的细羽；背景为均匀蓝色，纹理高度规整。\nSuspected Anomalies: 羽毛的重复纹理和眼斑过于规整，整体更像生成图；但眼斑本身是自然结构，不能仅凭高对比度判断为局部编辑。先测量整图来源。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量；判断这张羽毛特写是否为 AI 生成。\n</planning>\n<call_probe></call_probe>",
+    "<planning>\nSuspected Region: [300, 520, 620, 720]\nVisual Observation: 眼斑中央的深色圆环和外围亮环对比很强，边缘规则；这既可能是自然的孔雀羽毛结构，也可能是生成模型产生的规则纹理。\nSuspected Anomalies: 需要局部工具确认高响应是否落在眼斑上，以及该响应是否对应局部编辑；但整图若为生成图，局部“编辑”问题可能不适用。\nTool Target & Hypothesis: <call_trufor>[300, 520, 620, 720]</call_trufor> —— 检查眼斑区域的高响应与可靠性，区分自然结构与局部编辑候选。\n</planning>\n<call_trufor>[300, 520, 620, 720]</call_trufor>",
+    "<reasoning>\nPROBE 的整图来源分数为 {{PROBE_SCORE}}，高于阈值，支持整图为 AI-generated。TruFor 的局部分数为 {{TRUFOR_SCORE}}，异常图高响应面积约 3.7%，峰值正好落在孔雀羽毛的眼斑；可靠性均值约 0.972、低可靠比例约 0.17%，说明这次高响应在工具看来是可靠的。但眼斑是羽毛的自然同心结构，图上没有添加、删除或替换的边界；高响应更像规则纹理被局部工具捕捉，而不是一次局部编辑。整图生成与局部编辑独立：整图按 AI-generated；局部没有内容变化，按 Not tampered。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"PROBE 高分支持整图 AI-generated；TruFor 的高响应落在孔雀羽毛的自然眼斑上，可靠性虽高但没有内容变化，不能据此写成局部 Tampered；整图生成与局部编辑独立，局部按 Not tampered。\", \"report\": \"整图来源高分支持 AI 生成；局部高响应对应羽毛的自然眼斑，没有编辑边界，局部按未篡改。\"}\n</verdict>"
+   ],
+   "verdict": {
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered"
+   }
+  },
+  {
+   "sample_id": "autosplice__41158__authentic__q95",
+   "call_order": [
+    "probe",
+    "trufor"
+   ],
+   "outputs": [
+    "<planning>\nSuspected Region: none\nVisual Observation: 一名穿红色上衣的男子近景，面部朝向镜头，背景是虚化的户外；皮肤、胡须和衣领纹理自然。\nSuspected Anomalies: 画面没有明显的局部拼接边界；但整图来源仍需测量，尤其是人像皮肤可能让全局判别器给出高分。\nTool Target & Hypothesis: <call_probe></call_probe> —— 先测整图来源，避免把“人像纹理”直接当成生成或编辑证据。\n</planning>\n<call_probe></call_probe>",
+    "<planning>\nSuspected Region: [180, 300, 700, 800]\nVisual Observation: 面部右侧（画面左脸）有一小块亮度变化，可能是高光或皮肤纹理；没有看到矩形拼接、重复块或明显的替换边界。\nSuspected Anomalies: 整图分数偏高，但局部是否有编辑仍需检查；如果热图只是落在皮肤高光上，就不能支持 Tampered。\nTool Target & Hypothesis: <call_trufor>[180, 300, 700, 800]</call_trufor> —— 检查面部高光区域的异常响应和可靠性，确认它是否对应内容变化。\n</planning>\n<call_trufor>[180, 300, 700, 800]</call_trufor>",
+    "<reasoning>\nPROBE 的整图来源分数为 {{PROBE_SCORE}}，高于阈值，表面上支持 AI-generated；但这是人像近景，单靠全局分数不足以确认整图生成。TruFor 的局部分数为 {{TRUFOR_SCORE}}，远低于阈值；异常图的高响应面积只有约 0.24%，峰值落在面部高光附近，可靠性均值约 0.933，没有形成连贯的编辑区域，也没有对应可见的内容添加、删除或替换。局部因此写 Not tampered；整图分数虽高，但缺少局部内容变化或独立来源证据的支持，整图保持 Uncertain，总体 Uncertain。PIM 尚未测量；但补测只覆盖局部，不能解决整图来源的不确定性，故不调用。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"PROBE 高分只说明整图来源存疑，不能单独写成 AI-generated；TruFor 对面部高光只有很小的高响应，可靠性较高但没有内容变化，局部按 Not tampered。整图缺少独立支撑，总体 Uncertain。\", \"report\": \"整图来源分数偏高但缺少独立证据；面部局部高响应很弱且无内容变化，局部按未篡改，总体保持不确定。\"}\n</verdict>"
+   ],
+   "verdict": {
+    "verdict": "Uncertain",
+    "whole_image_generation": "Uncertain",
+    "local_manipulation": "Not tampered"
+   }
+  },
+  {
+   "sample_id": "autosplice__40323__authentic__q95",
+   "call_order": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "outputs": [
+    "<planning>\nSuspected Region: none\nVisual Observation: 海滩上立着一块黄色菱形警示牌，牌面写着“SHARK SIGHTED TODAY / ENTER WATER AT OWN RISK”，并画有一条鲨鱼；背景是海面和沙滩。\nSuspected Anomalies: 警示牌的边缘、文字和鲨鱼图案对比很强，可能触发局部高响应；但这些都是牌面本身的内容，不能直接当成编辑。先测整图来源。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量；先判断这张海滩照片是否为 AI 生成。\n</planning>\n<call_probe></call_probe>",
+    "<planning>\nSuspected Region: [250, 250, 850, 850]\nVisual Observation: 警示牌是画面中唯一的高对比物体，牌面文字、边框和鲨鱼剪影都很清晰；牌外海面和沙滩没有明显拼接边界。\nSuspected Anomalies: 牌面边缘和右侧画面边界可能产生高响应；需要 TruFor 的异常图和可靠性图判断这是牌面结构还是编辑痕迹。\nTool Target & Hypothesis: <call_trufor>[250, 250, 850, 850]</call_trufor> —— 检查警示牌及右侧边缘的高响应和可靠性。\n</planning>\n<call_trufor>[250, 250, 850, 850]</call_trufor>",
+    "<planning>\nSuspected Region: [250, 250, 850, 850]\nVisual Observation: TruFor 的高响应主要沿警示牌边框和画面右侧边缘分布；牌面内部是连续的文字和图案，没有可见的替换边界。可靠性图在边缘处偏低。\nSuspected Anomalies: 高响应位置与牌面/画面边缘重合，可能是强边界或水印式结构；单看一张热图无法区分“边缘高响应”和“局部编辑”。\nTool Target & Hypothesis: <call_pim></call_pim> —— 边缘高响应且可靠性偏低，值得用 PIM 对同一区域做一次只返回热图的复核；PIM 没有可靠性图。\n</planning>\n<call_pim></call_pim>",
+    "<reasoning>\nPROBE 的整图来源分数为 {{PROBE_SCORE}}，远低于阈值，支持整图为 Real。TruFor 的局部分数为 {{TRUFOR_SCORE}}，略高于阈值；异常图高响应面积约 24.8%，峰值落在画面右侧/警示牌边缘，可靠性均值约 0.852、低可靠比例约 11.5%，说明这次响应在边缘处并不可靠。PIM 同区域复核的异常峰值为 0.859，高响应面积约 26.7%，区域几乎覆盖整块警示牌；但 PIM 没有图级分数和可靠性图，而且热图亮的正是牌面文字/边框本身，不是新增内容。综合看，高响应可由警示牌和画面边界解释，图上没有可见的内容变化，局部写 Not tampered；整图低分支持 Real，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"probe\", \"trufor\", \"pim\"], \"synthesis\": \"PROBE 低分支持整图 Real；TruFor 的高响应沿警示牌/画面边缘分布，边缘可靠性偏低；PIM 也主要亮在牌面文字和边框，没有补出内容变化。局部按 Not tampered，总体 Real。\", \"report\": \"整图来源低分支持真实拍摄；局部高响应可由警示牌文字和画面边缘解释，PIM 复核未补出编辑内容，局部按未篡改。\"}\n</verdict>"
+   ],
+   "verdict": {
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered"
+   }
+  }
+ ]
+}
