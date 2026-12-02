@@ -1,0 +1,240 @@
+{
+  "schema": "deep_eval24_selection/1",
+  "created_at": "2026-12-02",
+  "locked": true,
+  "counts": {
+    "total": 24,
+    "per_dataset": {
+      "AutoSplice": 8,
+      "Columbia": 8,
+      "EditBench": 8
+    },
+    "edited_per_dataset": 4,
+    "unedited_per_dataset": 4
+  },
+  "criteria": [
+    "JPEG quality 95 inputs; 4 edited + 4 unedited per dataset.",
+    "AutoSplice: four source pairs (same base authentic + forged variant 0) from bases absent from known training/coverage/eval24 lists.",
+    "Columbia: four official spliced + four authentic; no official same-source pairing available.",
+    "EditBench: four holdout original/edited pairs (generated reference + verified local edit); not dev20 and not SFT training.",
+    "Masks are offline evaluation only; no bbox or mask is passed into the dialogue."
+  ],
+  "samples": [
+    {
+      "sample_id": "autosplice__39406__0__q95",
+      "dataset": "AutoSplice",
+      "pair_id": "as__39406",
+      "edited": true,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/39406_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/39406_mask.png",
+      "note": "AutoSplice forged variant 0; same-base authentic paired"
+    },
+    {
+      "sample_id": "autosplice__39406__authentic__q95",
+      "dataset": "AutoSplice",
+      "pair_id": "as__39406",
+      "edited": false,
+      "path": "dataset/AutoSplice_q95/Authentic/39406.jpg",
+      "mask_path": null,
+      "note": "AutoSplice authentic source for the same base"
+    },
+    {
+      "sample_id": "autosplice__39446__0__q95",
+      "dataset": "AutoSplice",
+      "pair_id": "as__39446",
+      "edited": true,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/39446_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/39446_mask.png",
+      "note": "AutoSplice forged variant 0; same-base authentic paired"
+    },
+    {
+      "sample_id": "autosplice__39446__authentic__q95",
+      "dataset": "AutoSplice",
+      "pair_id": "as__39446",
+      "edited": false,
+      "path": "dataset/AutoSplice_q95/Authentic/39446.jpg",
+      "mask_path": null,
+      "note": "AutoSplice authentic source for the same base"
+    },
+    {
+      "sample_id": "autosplice__39457__0__q95",
+      "dataset": "AutoSplice",
+      "pair_id": "as__39457",
+      "edited": true,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/39457_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/39457_mask.png",
+      "note": "AutoSplice forged variant 0; same-base authentic paired"
+    },
+    {
+      "sample_id": "autosplice__39457__authentic__q95",
+      "dataset": "AutoSplice",
+      "pair_id": "as__39457",
+      "edited": false,
+      "path": "dataset/AutoSplice_q95/Authentic/39457.jpg",
+      "mask_path": null,
+      "note": "AutoSplice authentic source for the same base"
+    },
+    {
+      "sample_id": "autosplice__39549__0__q95",
+      "dataset": "AutoSplice",
+      "pair_id": "as__39549",
+      "edited": true,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/39549_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/39549_mask.png",
+      "note": "AutoSplice forged variant 0; same-base authentic paired"
+    },
+    {
+      "sample_id": "autosplice__39549__authentic__q95",
+      "dataset": "AutoSplice",
+      "pair_id": "as__39549",
+      "edited": false,
+      "path": "dataset/AutoSplice_q95/Authentic/39549.jpg",
+      "mask_path": null,
+      "note": "AutoSplice authentic source for the same base"
+    },
+    {
+      "sample_id": "columbia__canong3_canonxt_sub_02__spliced",
+      "dataset": "Columbia",
+      "pair_id": "col__canong3_canonxt_sub_02",
+      "edited": true,
+      "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_02__spliced.jpg",
+      "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_02__camera2.png",
+      "note": "Columbia official spliced; camera1/camera2 wall and calendar scene"
+    },
+    {
+      "sample_id": "columbia__canong3_kodakdcs330_sub_01__spliced",
+      "dataset": "Columbia",
+      "pair_id": "col__canong3_kodakdcs330_sub_01",
+      "edited": true,
+      "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_kodakdcs330_sub_01__spliced.jpg",
+      "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_kodakdcs330_sub_01__camera2.png",
+      "note": "Columbia official spliced; indoor object insertion"
+    },
+    {
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_04__spliced",
+      "dataset": "Columbia",
+      "pair_id": "col__canonxt_kodakdcs330_sub_04",
+      "edited": true,
+      "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canonxt_kodakdcs330_sub_04__spliced.jpg",
+      "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canonxt_kodakdcs330_sub_04__camera2.png",
+      "note": "Columbia official spliced; indoor table/chair scene"
+    },
+    {
+      "sample_id": "columbia__nikond70_canonxt_sub_04__spliced",
+      "dataset": "Columbia",
+      "pair_id": "col__nikond70_canonxt_sub_04",
+      "edited": true,
+      "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/nikond70_canonxt_sub_04__spliced.jpg",
+      "mask_path": "sft_data/columbia_uncompressed_20261201/masks/nikond70_canonxt_sub_04__camera2.png",
+      "note": "Columbia official spliced; outdoor/indoor splice"
+    },
+    {
+      "sample_id": "columbia__canong3_02_sub_02__authentic",
+      "dataset": "Columbia",
+      "pair_id": "col__canong3_02_sub_02",
+      "edited": false,
+      "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_02_sub_02__authentic.jpg",
+      "mask_path": null,
+      "note": "Columbia official authentic; no official same-source pair"
+    },
+    {
+      "sample_id": "columbia__canonxt_02_sub_01__authentic",
+      "dataset": "Columbia",
+      "pair_id": "col__canonxt_02_sub_01",
+      "edited": false,
+      "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canonxt_02_sub_01__authentic.jpg",
+      "mask_path": null,
+      "note": "Columbia official authentic; no official same-source pair"
+    },
+    {
+      "sample_id": "columbia__nikond70_05_sub_02__authentic",
+      "dataset": "Columbia",
+      "pair_id": "col__nikond70_05_sub_02",
+      "edited": false,
+      "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/nikond70_05_sub_02__authentic.jpg",
+      "mask_path": null,
+      "note": "Columbia official authentic; no official same-source pair"
+    },
+    {
+      "sample_id": "columbia__kodakdcs330_02_sub_01__authentic",
+      "dataset": "Columbia",
+      "pair_id": "col__kodakdcs330_02_sub_01",
+      "edited": false,
+      "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/kodakdcs330_02_sub_01__authentic.jpg",
+      "mask_path": null,
+      "note": "Columbia official authentic; no official same-source pair"
+    },
+    {
+      "sample_id": "editbench__eb_gen_000_cat__original",
+      "dataset": "EditBench",
+      "pair_id": "eb__eb_gen_000_cat",
+      "edited": false,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_000_cat__original.jpg",
+      "mask_path": null,
+      "note": "EditBench generated reference (whole AI-generated, no local edit)"
+    },
+    {
+      "sample_id": "editbench__eb_gen_000_cat__edited",
+      "dataset": "EditBench",
+      "pair_id": "eb__eb_gen_000_cat",
+      "edited": true,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_000_cat__edited.jpg",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_000_cat__mask.png",
+      "note": "EditBench generated + verified local edit"
+    },
+    {
+      "sample_id": "editbench__eb_gen_001_dog__original",
+      "dataset": "EditBench",
+      "pair_id": "eb__eb_gen_001_dog",
+      "edited": false,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_001_dog__original.jpg",
+      "mask_path": null,
+      "note": "EditBench generated reference (whole AI-generated, no local edit)"
+    },
+    {
+      "sample_id": "editbench__eb_gen_001_dog__edited",
+      "dataset": "EditBench",
+      "pair_id": "eb__eb_gen_001_dog",
+      "edited": true,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_001_dog__edited.jpg",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_001_dog__mask.png",
+      "note": "EditBench generated + verified local edit"
+    },
+    {
+      "sample_id": "editbench__eb_gen_002_bird__original",
+      "dataset": "EditBench",
+      "pair_id": "eb__eb_gen_002_bird",
+      "edited": false,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_002_bird__original.jpg",
+      "mask_path": null,
+      "note": "EditBench generated reference (whole AI-generated, no local edit)"
+    },
+    {
+      "sample_id": "editbench__eb_gen_002_bird__edited",
+      "dataset": "EditBench",
+      "pair_id": "eb__eb_gen_002_bird",
+      "edited": true,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_002_bird__edited.jpg",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_002_bird__mask.png",
+      "note": "EditBench generated + verified local edit"
+    },
+    {
+      "sample_id": "editbench__eb_gen_003_monkey__original",
+      "dataset": "EditBench",
+      "pair_id": "eb__eb_gen_003_monkey",
+      "edited": false,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_003_monkey__original.jpg",
+      "mask_path": null,
+      "note": "EditBench generated reference (whole AI-generated, no local edit)"
+    },
+    {
+      "sample_id": "editbench__eb_gen_003_monkey__edited",
+      "dataset": "EditBench",
+      "pair_id": "eb__eb_gen_003_monkey",
+      "edited": true,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_003_monkey__edited.jpg",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_003_monkey__mask.png",
+      "note": "EditBench generated + verified local edit"
+    }
+  ]
+}

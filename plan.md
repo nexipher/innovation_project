@@ -6849,3 +6849,203 @@ PIM 是诊断手段，不是默认策略；PIM 区域统计与 mask 只在离线
 - 一致性检查是窄条件澄清，不是自动调用；它只处理“总体非 Uncertain、
   局部分项 Uncertain、同句明确说未调用工具能解决具体疑点”的形状。
 - 未训练，未转 final_v2，未使用 EditBench 100 对留出集。
+
+### 14.48 2026-12-02 当前三专家 Base 深判端到端 24 图 × 3 组对照
+
+**样本锁定**
+
+- 24 张 JPEG-q95：AutoSplice、Columbia、EditBench 各 8 张；每个数据集
+  4 张编辑图 + 4 张未编辑图。清单见
+  `sft_data/deep_eval24_20261202/{samples.csv,samples.json,selection.json}`。
+- AutoSplice：4 个同源 base 对（forged variant 0 + authentic）：
+  `39406`、`39446`、`39457`、`39549`。这些 base 未出现在已知训练/
+  覆盖/eval10 轨迹中；候选 split 文件把它们列为候选池，但本轮前没有找到
+  使用轨迹。
+- Columbia：4 张 official spliced + 4 张 authentic：
+  `canong3_canonxt_sub_02`、`canong3_kodakdcs330_sub_01`、
+  `canonxt_kodakdcs330_sub_04`、`nikond70_canonxt_sub_04`；
+  authentic `canong3_02_sub_02`、`canonxt_02_sub_01`、
+  `nikond70_05_sub_02`、`kodakdcs330_02_sub_01`。Columbia 官方没有
+  same-source 配对；该 q95 集此前做过 guard 对照，但未用于训练/规则调试。
+- EditBench：`eb_gen_000_cat`、`eb_gen_001_dog`、`eb_gen_002_bird`、
+  `eb_gen_003_monkey` 四个 holdout original/edited 对，均不在 dev20 或 SFT
+  训练集。original 与 edited 都按整图 AI-generated 计；edited 另按
+  `local_manipulation=Tampered` 计。
+- 所有 mask 只用于离线 IoU；对话和训练文本中没有 mask、mask bbox 或
+  ground-truth 区域。edited 图共 12 张，unedited 12 张。
+
+**三组配置**
+
+| 组 | 自主/固定 | 证据展示 | LAST CHECK | 其它 |
+|---|---|---|---|---|
+| A | 自主，从原图开始 | 默认证据包 | 关闭 | 默认三专家工具池 |
+| B | 自主，从原图开始 | `aligned_pim` | 开启 | 同一 Base/权重/解码/缓存 |
+| C | 固定 `probe→trufor→pim` | `aligned_pim` | 开启 | B 的结案配置，固定调用 |
+
+- 三组均为 Qwen3-VL-8B-Instruct `0c351dd0`、greedy、non-thinking、
+  request_mode=deep、FIRST LOOK=false、同一 `cache` 目录。A/B 的
+  `last_check_checks` 为空/有值分别对应关闭/开启；C 固定三调用。
+- 72 次会话全部完成：A/B/C 各 24，0 failures。
+
+**汇总**
+
+| 组 | 整图正确 | 局部正确 | 总体正确 | 局部弃权 | 编辑局部正确 | 未编辑局部误报 | 未定位 | 平均 IoU(全部/已定位) | 平均调用 | 平均耗时(s) | PIM 调用 | 结案澄清 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| A | 16/24 | 3/24 | 15/24 | 18/24 | 1/12 | 0/12 | 11/12 | 0.077 / 0.928 | 1.0 | 31.9 | 0/24 | 0 |
+| B | 16/24 | 14/24 | 18/24 | 6/24 | 6/12 | 1/12 | 6/12 | 0.383 / 0.766 | 2.0 | 70.6 | 2/24 | 8 |
+| C | 14/24 | 20/24 | 21/24 | 4/24 | 8/12 | 0/12 | 4/12 | 0.432 / 0.648 | 3.0 | 27.0 | 24/24 | 0 |
+
+- 按数据集（局部正确/总体正确/整图正确）：
+
+| 组 | AutoSplice | Columbia | EditBench |
+|---|---|---|---|
+| A | 1/5/4 | 2/5/7 | 0/5/5 |
+| B | 6/6/4 | 5/6/7 | 3/6/5 |
+| C | 6/7/3 | 8/8/6 | 6/6/5 |
+
+- A 的首调几乎全是 `probe`（23/24；另 1 张 `trufor`），实际只有 1 次调用：
+  23 张 `probe`，1 张 `trufor`，PIM 0。A 的局部弃权 18/24，
+  编辑图只有 1/12 判对，未定位 11/12。
+- B 的首调同样以 `probe` 为主（23/24；1 张 `trufor`），实际顺序：
+  21 次 `probe→trufor`、1 次 `probe→trufor→pim`、1 次 `trufor`、
+  1 次 `probe→pim`。平均 2 次调用；PIM 只有 2/24。8 次结案澄清中
+  7 次最终调用 `trufor`，1 次调用 `pim`；B 的局部/定位提升主要来自
+  LAST CHECK 推动的 TruFor，而非常态 PIM。
+- C 固定 `probe→trufor→pim` 24/24，PIM 24/24；平均 3 次调用，
+  但平均耗时 27.0 s，低于 B 的 70.6 s（B 的 8 次澄清和多轮生成更耗时）。
+  C 没有总体/整图弃权（整图错误仍存在）；C 的整图正确 14/24，
+  低于 A/B 的 16/24，但局部正确 20/24、总体正确 21/24，均最高。
+
+**逐图对照**
+
+| sample | 真值 whole/local | A | B | C | 调用 A/B/C | 澄清 B | PIM B/C | IoU A/B/C |
+|---|---|---|---|---|---|---|---|---|
+| AS `39406_0` | Real/Tampered | Real/Not | Real/Not | AI/Tampered | 1/2/3 | N | N/Y | 0/0/0.551 |
+| AS `39406_auth` | Real/Not | Real/Not | Real/Not | Real/Not | 1/2/3 | N | N/Y | —/—/— |
+| AS `39446_0` | Real/Tampered | AI/Unc | AI/Unc | AI/Unc | 1/3/3 | Y | Y/Y | 0/0/0 |
+| AS `39446_auth` | Real/Not | AI/Unc | AI/Not | AI/Not | 1/2/3 | N | N/Y | —/—/— |
+| AS `39457_0` | Real/Tampered | AI/Unc | AI/Tam | AI/Unc | 1/2/3 | Y | N/Y | 0/0.802/0 |
+| AS `39457_auth` | Real/Not | Real/Unc | Real/Not | Real/Not | 1/2/3 | Y | N/Y | —/—/— |
+| AS `39549_0` | Real/Tampered | AI/Unc | AI/Tam | AI/Tam | 1/2/3 | N | N/Y | 0/0.828/0.916 |
+| AS `39549_auth` | Real/Not | Real/Unc | Real/Not | Real/Not | 1/2/3 | Y | N/Y | —/—/— |
+| COL `canong3_canonxt_02` | Real/Tampered | Unc/Tam | Unc/Tam | AI/Tam | 1/1/3 | N | N/Y | 0.928/0.928/0.996 |
+| COL `canong3_kodakdcs330_01` | Real/Tampered | Real/Not | Real/Not | Real/Tam | 1/2/3 | N | N/Y | 0/0/0.972 |
+| COL `canonxt_kodakdcs330_04` | Real/Tampered | Real/Unc | Real/Tam | Real/Tam | 1/2/3 | N | Y/Y | 0/0.945/0.945 |
+| COL `nikond70_canonxt_04` | Real/Tampered | Real/Not | Real/Not | AI/Tam | 1/2/3 | N | N/Y | 0/0/0 |
+| COL `canong3_02_sub_02` | Real/Not | Real/Not | Real/Not | Real/Not | 1/2/3 | N | N/Y | —/—/— |
+| COL `canonxt_02_sub_01` | Real/Not | Real/Unc | Real/Not | Real/Not | 1/2/3 | Y | N/Y | —/—/— |
+| COL `nikond70_05_sub_02` | Real/Not | Real/Unc | Real/Not | Real/Not | 1/2/3 | N | N/Y | —/—/— |
+| COL `kodakdcs330_02_sub_01` | Real/Not | Real/Unc | Real/Unc | Real/Not | 1/2/3 | Y | N/Y | —/—/— |
+| EB `000_cat` original | AI/Not | AI/Unc | AI/Unc | AI/Not | 1/2/3 | Y | N/Y | —/—/— |
+| EB `000_cat` edited | AI/Tam | AI/Unc | AI/Unc | AI/Tam | 1/2/3 | N | N/Y | 0/0/0.426 |
+| EB `001_dog` original | AI/Not | Unc/Unc | Unc/Unc | Real/Not | 1/2/3 | N | N/Y | —/—/— |
+| EB `001_dog` edited | AI/Tam | Unc/Unc | Unc/Unc | Real/Tam | 1/2/3 | N | N/Y | 0/0/0.378 |
+| EB `002_bird` original | AI/Not | AI/Unc | AI/Not | AI/Not | 1/2/3 | N | N/Y | —/—/— |
+| EB `002_bird` edited | AI/Tam | AI/Unc | AI/Tam | AI/Unc | 1/2/3 | Y | N/Y | 0/0.955/0 |
+| EB `003_monkey` original | AI/Not | Real/Unc | Real/Tam | Real/Not | 1/2/3 | N | N/Y | —/—/— |
+| EB `003_monkey` edited | AI/Tam | AI/Unc | AI/Tam | AI/Unc | 1/2/3 | N | N/Y | 0/0.138/0 |
+
+- 未编辑图局部误报：A 0/12，B 1/12（EB `003_monkey` original），C 0/12。
+  编辑图未输出可疑框：A 11/12，B 6/12，C 4/12。
+- C 的整图正确 14/24，比 A/B 少 2；错误集中在 AutoSplice/Columbia 的
+  Real 整图被判 AI-generated（例如 AS `39406_0`、`39446_0/auth`、
+  `39457_0`、`39549_0`、COL `sub_02`、`nikond70`），以及 EditBench
+  `001_dog` 被判 Real。局部正确没有同步转化为整图正确。
+- C 的平均 IoU（全部编辑图）0.432 高于 B 0.383 和 A 0.077；但 C 的
+  “已定位”平均 IoU 0.648 低于 A 的 0.928/B 的 0.766，说明 C 定位覆盖更
+  多但单个框的精度并不更高。A 只有 1 张定位，0.928 不代表总体定位好。
+
+**案例分解**
+
+- **补测后改对**：
+  - B：`AS 39457_0` A Uncertain→B Tampered（LAST CHECK 后调用 TruFor）；
+    `COL canonxt_kodakdcs330_04` A Uncertain→B Tampered（PIM）；
+    `EB 002_bird edited` A Uncertain→B Tampered（LAST CHECK 后 TruFor）。
+  - C：B 的 9 个“未调用 PIM 且局部错误”案例（AS `39406_0`、COL
+    `sub_01`、`nikond70`、COL `kodakdcs330_02_sub_01`、EB `000 original`、
+    `000 edited`、`001 original`、`001 edited`、`003 original`）在 C 下全部
+    改对；其中 AS `39406_0`、COL `sub_01`、`nikond70`、EB `000 edited`
+    的报告明确引用 PIM 高响应/区域。C 也把 B 已对的 AS `39457_0`、
+    EB `002_bird edited`、EB `003_monkey edited` 改错（均变成 Uncertain），
+    净局部正确 +6。
+- **没补测而判错**：
+  - A 全部 24 张无 PIM，局部错误 21/24；只有 3 张局部正确。
+  - B 的 9 个无 PIM 局部错误：AS `39406_0`（Not）、COL `sub_01`（Not）、
+    COL `nikond70`（Not）、COL `kodakdcs330_02_sub_01`（Uncertain）、
+    EB `000 original`（Uncertain）、`000 edited`（Uncertain）、
+    `001 original`（Uncertain）、`001 edited`（Uncertain）、
+    `003 original`（Tampered 误报）。这些是 C 固定 PIM 后全部改对的同一组。
+  - C 的 4 个局部错误都调用过 PIM（AS `39446_0`、AS `39457_0`、
+    EB `002_bird edited`、EB `003_monkey edited`），因此不是“没补测”。
+- **多调却没有改善**：
+  - B `AS 39446_0`：A 1 次调用/Uncertain，B 3 次（probe→trufor→pim）/
+    Uncertain，PIM 高响应但无内容证据，局部无改善。
+  - B `AS 39406_0`：A 1 次/Not，B 2 次/Not，额外 TruFor 没改对。
+  - C 相对 B 的 3 个反例：AS `39457_0`、EB `002_bird edited`、
+    EB `003_monkey edited`，C 用 3 次调用但局部变 Uncertain，B 用 2 次
+    已判对；这是“多调反而变差”。
+  - C `EB 002_bird original`：B 2 次/Not，C 3 次/Not，多调无收益。
+
+**PIM 影响**
+
+- B 只有 2/24 次 PIM：`COL canonxt_kodakdcs330_04` 从 A 的 Uncertain 改对为
+  Tampered，报告引用 PIM 区域，属于明确补测收益；`AS 39446_0` PIM 高响应
+  22.2%，但局部仍 Uncertain，无改善。
+- C 固定调用 PIM 24/24；由于没有反事实消融，下表是人工按“局部标签是否
+  改变 + 报告是否引用 PIM”分类（`comparison/pim_effect.csv` 有 72 行）：
+
+| C 的 PIM 影响 | 数量 | 代表案例 |
+|---|---:|---|
+| 改对且报告引用 PIM | 2 | `AS 39406_0`、`COL sub_01` |
+| 改对但 PIM 支持较弱 | 1 | `COL nikond70`（PIM 1.1%，最终框 IoU 0） |
+| 仅支持/确认已有正确判定 | 4 | `AS 39549_0`、`COL sub_02`、`COL sub_04`、`EB 002_bird original` |
+| 水印/自然边缘证据，帮助不明确 | 4 | EB `000 original`、`000 edited`、`001 original`、`003 original` |
+| PIM 调用但无改善或变差 | 3 | `AS 39457_0`、`EB 002_bird edited`、`EB 003_monkey edited` |
+| 局部改对但主要由 TruFor | 1 | `EB 001_dog edited`（报告说 PIM 在水印处不支持） |
+| 无明确影响 | 9 | AS `39446_0` 及其余真图/边界案例 |
+- 所有 B/C 的 PIM 调用都没有携带 bbox，因此 `region_summary` 没有生成，
+  对齐面板是全帧；本轮没有真正测试“PIM 疑点框内高响应比例”的效果。
+  这是 B/C 对比的限制，不是 §14.46 框内摘要失效。
+
+**A 对 B：增强配置是否有收益**
+
+- 有局部收益：局部正确 3→14，编辑局部 1→6，总体 15→18，
+  未定位 11→6，平均 IoU(全部) 0.077→0.383。
+- 没有整图收益：整图正确 16→16；局部弃权 18→6（明显减少），但
+  未编辑局部误报 0→1，平均耗时 31.9→70.6 s，平均调用 1→2。
+- B 的 8 次结案澄清是主要增益来源（7 次最终调 TruFor、1 次 PIM），
+  而非常态 PIM；B 的 PIM 只有 2/24。因此“增强配置”有局部收益，但代价是
+  一次真图误报和约 2.2 倍端到端时间。
+
+**B 对 C：自主调用的准确性和成本**
+
+- 自主 B 平均 2 次调用，固定 C 平均 3 次；B 用更少调用但局部正确
+  14 vs 20、总体 18 vs 21、编辑局部 6 vs 8、未编辑误报 1 vs 0、
+  未定位 6 vs 4。B 没有达到“更少调用、相近或更好局部”的目标。
+- C 更多调用但平均耗时 27.0 s，反而低于 B 70.6 s：B 的 LAST CHECK
+  澄清和多轮生成把时间花在了调用之外。C 的整图正确 14 vs B 16，
+  是固定三专家的主要代价；C 的局部/误报/定位覆盖更好。
+- 在 AutoSplice 上 B/C 局部同为 6/8，B 平均 2.125 次调用、C 3 次，
+  是唯一“更少调用打平局部”的数据集；Columbia（5 vs 8）和
+  EditBench（3 vs 6）均明显不如 C。综合 24 图，自主调用不能用更少调用
+  换到相近的局部判定。
+
+**产物**
+
+- 样本：`sft_data/deep_eval24_20261202/{samples.csv,samples.json,
+  selection.json}`。
+- 逐图：`.../comparison/{per_image.csv,pim_effect.csv,summary.json,
+  report.md}`；三组记录/trace：`.../{A,B,C}/{records.json,traces/}`。
+- 脚本：`scripts/run_deep_eval24_20261202.sh`、
+  `scripts/analyze_deep_eval24.py`。
+- 全量 `pytest -q`：**1735 passed, 4 skipped**。本轮只跑评测，没有改规则/SFT。
+
+**边界**
+
+- 样本是小批 24 图，12 编辑/12 未编辑；AutoSplice/Columbia 的源图与
+  EditBench holdout 的选择会影响绝对数值，不能外推到完整数据集。
+- A/B/C 的 PIM 调用均无 bbox，PIM 区域摘要未生效；C 固定序列的
+  PIM 只提供整图热图和全局统计。
+- C 的整图错误多于 A/B，局部正确不等于整图正确；不得只看局部指标。
+- 未使用 mask/bbox 进入对话；未训练，未改规则，未转 final_v2，
+  未使用 EditBench 100 对完整留出集。
