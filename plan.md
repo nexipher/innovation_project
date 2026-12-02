@@ -7701,3 +7701,199 @@ E=`editbench`，orig/edit 为 original/edited。
   不是全局显著性；无显著热区的 false 分支未被本轮触发。mask 只在离线 IoU
   使用，未进入对话/训练；未训练、未改阈值/专家测量、未转 final_v2、
   未使用 EditBench 100 对完整留出集。
+
+### 14.53 2026-12-02 深判局部结案规则对照（5 对 10 图）
+
+**目标与配置**
+
+- 从 commit `489803c9` 的旧 B 建立独立 worktree
+  `/root/autodl-tmp/innovation_project_b5`（分支 `b5-close-rule`）；主线、
+  B/B_v2/B_v3/B4 产物未改。
+- **唯一运行时变量**是 `mllm/message_builder.py` 的深判 `JOINT_RULE_10`
+  局部结案标准。工具池仍是 `probe,trufor,pim`，证据包、阈值、PIM 选择规则、
+  控制器、FIRST LOOK=false、LAST CHECK=true 和 `aligned_pim` 均沿用旧 B。
+- 5 对 10 图与 §14.51 相同：AutoSplice `39406/39457/39549`，EditBench
+  `002_bird/003_monkey`，每对一个 edited + 一个 unedited。旧 B 的 10 图
+  records 直接复用。运行 21:47:59–22:02:40，10/10，0 failures。
+- 同一 Base Qwen `0c351dd0`、同一专家 cache；runner/analysis 只做 worktree
+  路径和 cache 绝对路径修正，不改变模型输入。
+
+**可复查的提示词 diff**
+
+旧 B 的 `JOINT_RULE_10` 只要求同区域分别写原图内容、异常响应和可靠性，
+并禁止把 map 直接写成编辑手法；B5 增加以下结案标准（完整 diff 用
+`git -C /root/autodl-tmp/innovation_project_b5 diff 489803c9 90fed0e --
+mllm/message_builder.py` 复查）：
+
+```diff
+-    "spot is a local candidate, not proof; for the same content location, state the "
++    "spot alone is a local candidate, not proof; for the same content location, "
++    "state the original content, the anomaly response, and the reliability "
++    "separately, give the region in normalized [0,1000], and cite the evidence_id. "
++    "However, when the anomaly map's high response coincides with a specific "
++    "content boundary, texture, or transition anomaly visible in the original "
++    "image, and TruFor's reliability in that same region is high, that same-region "
++    "coincidence can support local_manipulation=Tampered: name the anomaly "
++    "location, the visible boundary/texture/transition, and the same-region "
++    "reliability; you do not need to infer a specific editing method. A high score "
++    "without a concrete regional/content basis remains a candidate and may stay "
++    "Uncertain. If you explain a response as a watermark, natural edge, or "
++    "compression boundary, name which hotspot that explanation applies to; if "
++    "other content hotspots remain unexplained, judge them separately and do not "
++    "let the explanation for one hotspot clear another.
+```
+
+- 旧 B 的共享 `PROMPT_TAIL_RULES`、PIM 提示、控制器 LAST CHECK 反馈未改；
+  fast 模式不包含 `JOINT_RULE_10`。新增 `tests/test_b5_closing_rule.py`
+  验证新句只在 deep 出现、fast 不变。
+
+**汇总（10 图，旧 B 复用）**
+
+| 指标 | 旧 B | B5 |
+|---|---:|---:|
+| 整图正确 | 7/10 | 6/10 |
+| 局部正确 | 8/10 | 6/10 |
+| 总体正确 | 9/10 | 6/10 |
+| 局部弃权 | 0/10 | 4/10 |
+| 编辑局部正确 | 4/5 | 2/5 |
+| 未编辑局部正确 | 4/5 | 4/5 |
+| 未编辑局部误报 | 1/5 | 0/5 |
+| 编辑未定位 | 1/5 | 4/5 |
+| 编辑 IoU 全部/有框 | 0.545/0.681 | 0.068/0.342 |
+| 平均调用 | 2.0 | 2.1 |
+| 平均耗时(s) | 69.5 | 88.0 |
+| PIM 调用 | 0/10 | 1/10 |
+| 引用高响应区 bbox | 7/10 | 4/10 |
+| 边界/纹理词限定到同区 | 6/10 | 4/10 |
+| 高响应区/编辑 mask IoU | 0.601 | 0.478 |
+
+- 整图 7→6、局部 8→6、总体 9→6；编辑局部 4→2，编辑未定位 1→4，
+  IoU 明显下降。未编辑误报 1→0 是唯一明确的局部收益，但同一组另有一张
+  真图（39549 auth）从局部/总体正确变成 `Uncertain`，所以未编辑局部正确
+  仍是 4/5。
+- 旧 B 判对的 4 张编辑图只保住 **2/4**：AS39549_0 与 EB002 edit 保持
+  `Tampered`；AS39457_0 与 EB003 edit 变成 `Uncertain`。`39406_0` 从
+  `Not tampered` 变 `Uncertain`，**没有从漏检改对**，总体仍是错。
+- 实际调用：9/10 `probe→trufor`，1/10 `probe→trufor→pim`（EB002 edit）；
+  平均 2.1 次、PIM 1 次、耗时 88.0 s。新增 PIM 只出现在 EB002 edit。
+
+**四张旧 B 正确编辑图与 39406_0**
+
+| 样本 | 旧 B 局部 | B5 局部 | 保住 | 说明 |
+|---|---|---|---|---|
+| AS 39457_0 | Tampered | Uncertain | 否 | 高响应覆盖面部、可靠性高，但模型仍写“无具体内容变化”，没有使用边界/纹理标准 |
+| AS 39549_0 | Tampered | Tampered | 是 | 标签保住，但 `suspicious_regions=[]`；理由仍是高分+高可靠性，未指出具体边界 |
+| EB 002_bird edit | Tampered | Tampered | 是 | 唯一明确写“色彩/纹理异常”的样本；新增 TruFor bbox 和 1 次 PIM；新 bbox IoU 0.341，旧 bbox 0.955 |
+| EB 003_monkey edit | Tampered | Uncertain | 否 | 高响应在水印/背景附近，模型称“无具体内容变化”，局部和整图都变 Uncertain |
+
+- `39406_0`：旧 `Not tampered` → B5 `Uncertain`；高响应区
+  `[398,318,945,1000]` 与编辑 mask 的 bbox IoU 0.283、区内 mask 覆盖率
+  0.225，模型把该区解释为废墟/集装箱背景且无内容变化。局部未改对，
+  总体 Real→Uncertain，仍未正确。
+- 定位：B5 只有 EB002 edit 给出 bbox `[500,300,1000,900]`（IoU 0.341）；
+  39549_0 虽保住 Tampered 但无框；其余编辑图无框。编辑未定位 4/5，
+  IoU 全部/有框 0.068/0.342。
+
+**未编辑图与假阳性**
+
+- EB003 orig 是唯一局部收益：旧 B `Fake/Real/Tampered`（局部误报，总体
+  Fake 因局部 FP 而正确）→ B5 `Real/Real/Not tampered`。B5 把高响应
+  明确限定在右下 `Imagen` 水印/背景、认为无内容异常，局部误报 1→0；
+  但整图 probe 低分，B5 把总体改成 Real，而真值是 AI-generated/Fake，
+  因此**局部改对、总体改错**。
+- 39549 auth 是新增代价：旧 B `Real/Real/Not tampered`（正确）→ B5
+  `Uncertain/Real/Uncertain`。TruFor 分数 0.153 低于阈值，但模型称
+  高响应区可靠性低并保留 Uncertain；局部/总体从正确变错。
+- 39406 auth、39457 auth、EB002 orig 维持 `Not tampered`；EB003 orig
+  的 FP 修复没有伴随任何新的真图误报，但真图正确数因 39549 auth 未增加。
+
+**逐图对照**
+
+| 样本 | 真值（整/局） | 旧 B（总/整/局） | B5（总/整/局） | 旧/新调用 | 旧/新耗时(s) | 引用区/可靠性定性 | 边界词 |
+|---|---|---|---|---|---:|---|---|
+| AS 39406 auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t / p→t | 49.6/83.8 | 是/是 | 边界,边缘,纹理,过渡 |
+| AS 39406_0 | Real/Tampered | Real/Real/Not | Unc/Real/Unc | p→t / p→t | 90.4/99.7 | 是/是 | 边缘,纹理,过渡 |
+| AS 39457 auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t / p→t | 50.0/83.3 | 否/是 | 边缘,纹理,过渡 |
+| AS 39457_0 | Real/Tampered | Fake/AI/Tam | Fake/AI/Unc | p→t / p→t | 59.6/49.7 | 否/是 | 边缘,纹理,过渡,拼接 |
+| AS 39549 auth | Real/Not | Real/Real/Not | Unc/Real/Unc | p→t / p→t | 59.6/81.3 | 是/是 | 边缘,纹理,拼接 |
+| AS 39549_0 | Real/Tampered | Fake/AI/Tam | Fake/AI/Tam | p→t / p→t | 61.2/136.2 | 否/是 | 边缘,纹理 |
+| EB 002 orig | AI/Not | Fake/AI/Not | Fake/AI/Not | p→t / p→t | 62.6/106.9 | 否/是 | 边缘,纹理,过渡 |
+| EB 002 edit | AI/Tampered | Fake/AI/Tam | Fake/AI/Tam | p→t / p→t→pim | 80.3/87.0 | 是/是 | 纹理 |
+| EB 003 orig | AI/Not | Fake/Real/Tam | Real/Real/Not | p→t / p→t | 99.9/58.6 | 否/是 | 边缘 |
+| EB 003 edit | AI/Tampered | Fake/AI/Tam | Unc/Unc/Unc | p→t / p→t | 82.1/94.0 | 否/是 | 不一致 |
+
+- 总体翻转：B5 只把 EB003 orig 的局部 FP 改掉，但把 39549 auth、
+  EB003 orig、EB003 edit 三张旧 B 总体正确的图改错；39406_0 旧/新总体
+  都错。局部只有 EB003 orig 从误报改对，没有一张图把总体从错改对。
+  整图只多丢 EB003 edit 的 AI→Uncertain（7→6）。
+- 结案理由与图像证据：
+  - AS39457_0：高响应覆盖面部（高响应区/编辑 mask IoU 0.802），模型
+    也写了面部和高可靠性，但没有指出任何边界/纹理异常，仍以“无具体
+    内容变化”收尾。新标准没有把这组证据接到 Tampered。
+  - AS39549_0：模型写“高响应覆盖整个图像、高可靠性”，但
+    `suspicious_regions=[]`，没有指出具体边界；标签保住主要来自旧的
+    高分+高可靠性路径，不是新标准。
+  - EB002 edit：模型明确写鸟形装饰品的色彩/纹理异常，并把 TruFor
+    `[500,300,1000,900]` 与 PIM `[345,618,1000,1000]` 的部分重叠作为
+    支持；这是唯一较符合新标准的结案。但旧 B 已经判对，且旧 bbox
+    IoU 0.955 高于新 bbox 0.341；新规则带来额外 PIM 和更低定位。
+    该图 TruFor 带模型 bbox，改变了高响应裁切，因此上表“高响应区/
+    编辑 mask IoU”的 B5 均值不能与旧 B 当作同一裁切对比。
+  - EB003 edit：高响应区包含猴子身体和右下 watermark；模型只写
+    “异常响应、无具体内容变化”，没有把猴子身体当作另一个内容热区
+    单独判断，最终全维 Uncertain。新规则的“其他未解释热区单独判断”
+    没有生效。
+  - EB003 orig：模型明确把高响应限定到 `Imagen` 水印/背景，局部
+    Not tampered，理由与局部证据相符；但整图仍被 probe 低分带走，
+    总体 Real 错。这是局部 scoping 的成功、整图来源的失败。
+  - 39406_0 与 39549 auth：前者把废墟/背景高响应说成无内容变化，
+    与高响应区只覆盖少量编辑 mask 的事实大体一致，但没有改对；
+    后者在 TruFor 低分（0.153）时应支持 Not tampered，却称可靠性低
+    而 Uncertain，属于过度保守，理由与低分证据不一致。
+
+**结论**
+
+- 新局部结案标准没有带来净收益，B5 在 10 图上整图/局部/总体为
+  **6/6/6**，低于旧 B 的 7/8/9；编辑局部 4/5→2/5，编辑未定位 1/5→4/5，
+  IoU 0.545/0.681→0.068/0.342。唯一明确收益是 EB003 orig 的未编辑局部
+  误报 1→0，但代价是 39549 auth 与 EB003 edit 的局部/总体错误，以及
+  EB003 orig 的总体改错；不能称为净提升。
+- 规则只在 EB002 edit 上被明确使用（色彩/纹理 + TruFor/PIM 重叠），
+  但该图旧 B 已经判对，且新 bbox 定位更差、多一次 PIM；在 39457_0、
+  EB003 edit、39406_0 这三张最需要“高响应→具体内容异常”的图上，
+  模型仍停在“无具体内容变化”或水印/背景解释，没有按新标准把
+  高响应、原图异常和同区可靠性接起来。
+- 判断：该提示词版本不应采纳为默认深判规则，也不能据此开展 SFT。
+  若继续，应把“边界/纹理标准是否算具体内容证据”写成更强的单句
+  约束，并单独验证水印/背景热区与内容热区的分离；本轮跑完 10 图即停，
+  不扩大评测、不合并主线、不转 final_v2。
+
+**产物与验证**
+
+- 分支 `b5-close-rule`，commit `90fed0e`；worktree
+  `/root/autodl-tmp/innovation_project_b5`。B5 代码未合并到主线，
+  主线仍保留 B_v3 运行时。
+- 样本：`sft_data/deep_eval24_20261202/B5_samples.json`；运行：
+  `.../B5/{records.json,run_meta.json,traces/,failures.json}`（10 条，
+  0 failures）；对照：`.../comparison_B5/{per_image.csv,summary.json,
+  report.md}`；脚本 `scripts/analyze_b5_closing_rule.py`；测试
+  `tests/test_b5_closing_rule.py`。结果已同步到主工作树同名路径。
+- 轨迹（相对 `sft_data/deep_eval24_20261202/B5/traces/`；同在主工作树）：
+```text
+forensic_sft_session_20261202_214759_39406.json
+forensic_sft_session_20261202_214923_39406_0.json
+forensic_sft_session_20261202_215103_39457.json
+forensic_sft_session_20261202_215226_39457_0.json
+forensic_sft_session_20261202_215316_39549.json
+forensic_sft_session_20261202_215437_39549_0.json
+forensic_sft_session_20261202_215653_eb_gen_002_bird__original.json
+forensic_sft_session_20261202_215840_eb_gen_002_bird__edited.json
+forensic_sft_session_20261202_220007_eb_gen_003_monkey__original.json
+forensic_sft_session_20261202_220106_eb_gen_003_monkey__edited.json
+```
+- worktree 全量 `pytest -q`：**1736 passed, 4 skipped**
+  （全量测试所需只读数据集/归档用临时 symlink，未提交）。
+- 边界：10 图、单次 greedy、旧 B 结果复用（同模型/同配置但不同运行
+  时段）；“引用区/可靠性/边界词”是自动/人工混合审计，不是语义等价；
+  高响应区/编辑 mask IoU 是离线指标，mask 未进入对话/训练。未训练、
+  未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对完整留出集。
