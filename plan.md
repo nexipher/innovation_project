@@ -7897,3 +7897,188 @@ forensic_sft_session_20261202_220106_eb_gen_003_monkey__edited.json
   时段）；“引用区/可靠性/边界词”是自动/人工混合审计，不是语义等价；
   高响应区/编辑 mask IoU 是离线指标，mask 未进入对话/训练。未训练、
   未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对完整留出集。
+
+### 14.54 2026-12-02 深判 Not tampered 强热区结案复核（12 图）
+
+**目标与配置**
+
+- 从 commit `489803c9` 的旧 B 建立独立 worktree
+  `/root/autodl-tmp/innovation_project_b6`（分支 `b6-not-tampered-review`）；
+  只改 `state_machine/controller.py` 的深判 LAST CHECK 分支。
+- 触发条件：候选 `local_manipulation=Not tampered`、TruFor 图级分数
+  `>=0.90`、主要热区高响应像素平均可靠性 `>=0.80`。两个阈值是本轮固定
+  实验值；局部 `Uncertain` 不触发，其他结案规则不变。每个会话最多触发一次。
+- 触发时只发一次澄清：把实际热区归一化位置和高响应像素平均可靠性告诉
+  模型，要求指出原图中能解释该热区的可见线索；水印、自然边缘或压缩只能
+  解释部分响应时，单独判断剩余区域；证据支持局部编辑可结案，PIM 能解决
+  具体剩余疑点时可调用，证据不足则保留 `Uncertain`。控制器不指定工具或
+  标签。
+- 工具池、证据包、专家阈值、PIM 选择规则、旧 B 提示词、FIRST LOOK=false、
+  LAST CHECK=true、`aligned_pim` 均不变。12 图：§14.51 的 5 对 10 图，
+  加旧 B 判成 `Not tampered` 的 Columbia 两张编辑图
+  `canong3_kodakdcs330_sub_01`、`nikond70_canonxt_sub_04`。旧 B 直接复用。
+  运行 22:14:20–22:27:40，12/12，0 failures。
+
+**代码 diff**
+
+完整 diff 用
+`git -C /root/autodl-tmp/innovation_project_b6 diff 489803c9 c078008 --
+state_machine/controller.py` 复查。新增 `_trufor_hotspot_summary()`：把
+已有 anomaly/confidence map 对齐到原图，按与渲染器相同的“全部高响应
+bbox + 5% 扩边，微量响应则峰值上下文”选热区，统计热区内
+`map>=0.5` 的像素数、平均可靠性和低可靠比例，不调用专家、不新建测量。
+LAST CHECK 中的触发条件为：
+
+```python
+if (HALTING_POLICY == "v3" and accepted
+        and self._last_check and self._request_mode == "deep"
+        and not not_tampered_review_sent
+        and (candidate_verdict or {}).get("local_manipulation") == "Not tampered"
+        and model_turn_count < MAX_MODEL_TURNS
+        and expert_call_count < MAX_EXPERT_CALLS):
+    # TruFor raw_metric >= 0.90; hotspot high-response confidence mean >= 0.80
+    ...
+    note = (
+        "[System: LAST CHECK（深判 Not tampered 高响应复核）："
+        "TruFor 在这处内容区域给出了强异常响应，且同一区域可靠性较高。"
+        f"热区位置（原图归一化 [ymin, xmin, ymax, xmax]）={region}；"
+        f"高响应像素平均可靠性={mean:.3f}。"
+        "你准备判定局部无编辑。请指出原图中哪一处可见线索能解释这块热区。"
+        "若水印、自然边缘或压缩只能解释部分响应，请单独判断剩余区域。"
+        "现有证据支持局部编辑时可以结案。PIM 能解决具体剩余疑点时可以调用。"
+        "证据仍不足时说明缺口并保留 Uncertain。")
+```
+
+- 触发记录写入 `last_check_checks`，kind 为
+  `not_tampered_high_response_review`，含 `trufor_score`、热区 bbox、
+  `high_response_pixels`、`high_response_confidence_mean`、
+  `high_response_low_confidence_fraction`、`region_source`、`after_check`。
+  模型调用工具时沿用现有审计更新为 `called`，否则在会话结束时标为
+  `concluded_without_new_measurement`。
+- 新增 `tests/test_not_tampered_high_response.py`：验证强热区触发一次、
+  低分/低可靠性/局部 Uncertain 不触发、LAST CHECK 关闭不触发，以及热区
+  可靠性计算。
+
+**汇总（12 图）**
+
+| 指标 | 旧 B | B6 |
+|---|---:|---:|
+| 整图正确 | 9/12 | 9/12 |
+| 局部正确 | 8/12 | 7/12 |
+| 总体正确 | 9/12 | 9/12 |
+| 整图弃权 | 0 | 0 |
+| 局部弃权 | 0 | 2 |
+| 总体弃权 | 0 | 0 |
+| 编辑局部正确 | 4/7 | 4/7 |
+| 未编辑局部正确 | 4/5 | 3/5 |
+| 未编辑局部误报 | 1/5 | 1/5 |
+| 编辑未定位 | 3/7 | 3/7 |
+| 编辑 IoU 全部/有框 | 0.389/0.681 | 0.389/0.681 |
+| 平均调用 | 2.0 | 2.083 |
+| 平均耗时(s) | 67.4 | 66.7 |
+| PIM 调用 | 0/12 | 1/12 |
+
+- 触发 **2/12**：AS39406_0、COL canong3；两次触发后均为
+  **维持 Not tampered**，改为 Tampered 0 张、改为 Uncertain 0 张；
+  触发会话新增 PIM 1 次（AS39406_0）。
+- 旧 B 判对的 4 张编辑图全部保住：39457_0、39549_0、EB002 edit、
+  EB003 edit 均为 `Tampered`；B6 没有损伤这 4 张。
+- 局部正确 8→7 的唯一损失是 AS39457 auth（旧 Not→新 Uncertain）；该图
+  TruFor 分数 0.28084，**没有触发**本轮复核，属于单次运行波动，不是本检查
+  造成的。因此本轮触发子集没有新增正确标签，也没有把任何目标改为 Tampered。
+
+**重点三张与触发原因**
+
+| 样本 | 旧 B（总/整/局） | B6（总/整/局） | 触发 | 触发依据 | 触发后 | 结果分类 |
+|---|---|---|---|---|---|---|
+| AS 39406_0 | Real/Real/Not | Real/Real/Not | 是 | score 0.9976；热区 `[398,318,945,1000]`；可靠性 0.915 | 调用 PIM（`[473,356,738,663]`） | **维持 Not tampered**，未改对 |
+| COL canong3_kodakdcs330_sub_01 | Real/Real/Not | Real/Real/Not | 是 | score 0.9999；热区 `[167,62,933,585]`；可靠性 0.980 | 无新工具，说明后结案 | **维持 Not tampered**，未改对 |
+| COL nikond70_canonxt_sub_04 | Real/Real/Not | Real/Real/Uncertain | 否 | score 0.9893 达标，但高响应平均可靠性 **0.650 < 0.80** | — | **转为 Uncertain**，未改对；不是本检查触发 |
+
+- AS39406_0：模型收到热区和 0.915 可靠性后调用 PIM；PIM 高响应
+  `[473,356,738,663]` 与 TruFor 部分重叠，模型仍写“废墟/车辆，无具体内容
+  添加、删除或替换，可能为压缩/拍摄模糊”，最终维持 `Not tampered`。
+  高响应区 `[398,318,945,1000]` 与编辑 mask 的 bbox IoU 0.283、区内 mask
+  覆盖率 0.225；模型没有指出可见的内容边界，PIM 也未改变判断。
+- COL canong3：热区覆盖整个不规则孔洞，模型写“孔洞边缘毛边和阴影符合
+  相机拍摄”，用自然边缘/压缩解释整块响应，未指出其他内容热区，未调用
+  PIM，维持 `Not tampered`。图像上该孔洞是明显的不规则拼接边界；模型的
+  解释与图像证据不符，本轮没有把该编辑改对。
+- COL canonxt：TruFor 图级分数 0.9893 达标，但高响应像素平均可靠性
+  0.650，被固定阈值 0.80 挡在复核之外；模型自行把局部从 Not 改成
+  Uncertain，仍不是 Tampered。该图的高分/低可靠组合说明当前触发门槛
+  会漏掉一部分明显拼接候选。
+
+**逐图对照**
+
+| 样本 | 真值（整/局） | 旧 B（总/整/局） | B6（总/整/局） | 触发 | 旧/新调用 | bbox/IoU |
+|---|---|---|---|---|---|---|
+| AS 39406 auth | Real/Not | Real/Real/Not | Real/Real/Not | 否 | p→t / p→t | —/— |
+| AS 39406_0 | Real/Tampered | Real/Real/Not | Real/Real/Not | 是 | p→t / p→t→pim | —/0.000 |
+| AS 39457 auth | Real/Not | Real/Real/Not | Real/Real/Uncertain | 否 | p→t / p→t | —/— |
+| AS 39457_0 | Real/Tampered | Fake/AI/Tam | Fake/AI/Tam | 否 | p→t / p→t | [7,4,1000,812]/0.802 |
+| AS 39549 auth | Real/Not | Real/Real/Not | Real/Real/Not | 否 | p→t / p→t | —/— |
+| AS 39549_0 | Real/Tampered | Fake/AI/Tam | Fake/AI/Tam | 否 | p→t / p→t | [0,309,1000,1000]/0.828 |
+| EB 002 orig | AI/Not | Fake/AI/Not | Fake/AI/Not | 否 | p→t / p→t | —/— |
+| EB 002 edit | AI/Tampered | Fake/AI/Tam | Fake/AI/Tam | 否 | p→t / p→t | [247,573,1000,1000]/0.955 |
+| EB 003 orig | AI/Not | Fake/Real/Tam | Fake/Real/Tam | 否 | p→t / p→t | —/— |
+| EB 003 edit | AI/Tampered | Fake/AI/Tam | Fake/AI/Tam | 否 | p→t / p→t | [690,336,1000,1000]/0.138 |
+| COL kodakdcs330 sub01 | Real/Tampered | Real/Real/Not | Real/Real/Not | 是 | p→t / p→t | —/0.000 |
+| COL canonxt sub04 | Real/Tampered | Real/Real/Not | Real/Real/Uncertain | 否 | p→t / p→t | —/0.000 |
+
+- 未编辑图：EB003 orig 仍是唯一局部误报（`Tampered`，未触发，因为候选
+  不是 Not）；AS39457 auth 新增局部弃权；其余 39406 auth、39549 auth、
+  EB002 orig 维持 Not tampered。未编辑局部正确 4/5→3/5，误报 1/5→1/5，
+  没有新增误报，也没有把任何未编辑图改成 Tampered。
+- 定位：B6 与旧 B 相同，编辑 bbox 仍只有 39457_0、39549_0、EB002 edit、
+  EB003 edit 四个；Columbia 与 39406_0 无框；编辑未定位 3/7，
+  IoU 全部/有框 0.389/0.681。触发器不生成新 bbox。
+- 调用：平均 2.0→2.083，新增的 1 次是 39406_0 的 PIM；没有新增 TruFor
+  调用或重复测量。平均耗时 67.4→66.7 s，差异在缓存/生成波动范围内。
+
+**结论**
+
+- 复核触发器按设计命中 2/12（39406_0、canong3），并在 39406_0 上让模型
+  真实调用了一次 PIM；但两次触发后都**维持 Not tampered**，没有一张目标
+  改为 Tampered，也没有转为 Uncertain。canonxt 因高响应平均可靠性 0.650
+  低于 0.80 未触发，后来自行变 Uncertain，仍不是正确局部标签。
+- 因此本轮没有把 39406_0 或两张 Columbia 中任何一张真正改对；触发器的
+  主要可测效果是 39406_0 多一次 PIM 调用，标签和定位不变。旧 B 的 4 张
+  正确编辑图全部保住，未编辑误报也未增加，但 39457 auth 出现一次
+  非触发导致的局部弃权；总体/整图 9/9 不变。
+- 结论：不应把该复核作为默认深判规则，也不据此开展 SFT。若继续，需重新
+  检查 0.80 可靠性门槛（canonxt 被排除）和“自然边缘解释整个孔洞”的
+  提示/证据呈现；本轮跑完 12 图即停，不扩大评测、不转 final_v2。
+
+**产物与验证**
+
+- 分支 `b6-not-tampered-review`，commit `c078008`；worktree
+  `/root/autodl-tmp/innovation_project_b6`。B6 代码未合并到主线，
+  主线仍保留 B_v3 运行时。
+- 样本：`sft_data/deep_eval24_20261202/B6_samples.json`；运行：
+  `.../B6/{records.json,run_meta.json,traces/,failures.json}`（12 条，
+  0 failures）；对照：`.../comparison_B6/{per_image.csv,summary.json,
+  report.md}`；脚本 `scripts/analyze_b6_not_tampered_review.py`；测试
+  `tests/test_not_tampered_high_response.py`。结果已同步到主工作树同名路径。
+- 轨迹（相对 `sft_data/deep_eval24_20261202/B6/traces/`）：
+```text
+forensic_sft_session_20261202_221420_39406.json
+forensic_sft_session_20261202_221541_39406_0.json
+forensic_sft_session_20261202_221712_39457.json
+forensic_sft_session_20261202_221801_39457_0.json
+forensic_sft_session_20261202_221853_39549.json
+forensic_sft_session_20261202_221949_39549_0.json
+forensic_sft_session_20261202_222044_eb_gen_002_bird__original.json
+forensic_sft_session_20261202_222141_eb_gen_002_bird__edited.json
+forensic_sft_session_20261202_222254_eb_gen_003_monkey__original.json
+forensic_sft_session_20261202_222426_eb_gen_003_monkey__edited.json
+forensic_sft_session_20261202_222537_canong3_kodakdcs330_sub_01__spliced.json
+forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
+```
+- worktree 全量 `pytest -q`：**1741 passed, 4 skipped**
+  （全量测试所需只读数据集/归档用临时 symlink，未提交）。
+- 边界：12 图、单次 greedy、旧 B 复用（同模型/同配置但不同运行时段）；
+  AS39457 auth 的非触发变化说明单次运行存在标签波动，不能把非触发差异
+  全部归因于本检查；高响应可靠性由旧 map/conf 离线计算，mask 只用于离线
+  IoU；未训练、未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对
+  完整留出集。
