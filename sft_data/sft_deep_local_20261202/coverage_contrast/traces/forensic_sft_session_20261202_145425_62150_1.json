@@ -1,5 +1,5 @@
 {
-  "id": "session_20261202_144319_62150_1",
+  "id": "session_20261202_145425_62150_1",
   "image_path": "/root/autodl-tmp/innovation_project/dataset/AutoSplice_q95/Forged_JPEG100/62150_1.jpg",
   "ground_truth": "Fake",
   "source_model": "Unknown",
@@ -93,11 +93,11 @@
     },
     {
       "from": "user",
-      "value": "{\"evidence_id\": \"E-da2aa816c0\", \"expert\": \"trufor\", \"capability\": \"local_manipulation\", \"measurement\": \"manipulation_anomaly_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"manipulation_anomaly_score\", \"value\": 0.923629, \"range\": [0.0, 1.0], \"direction\": \"higher_is_local_manipulation\", \"direction_for_this_value\": \"above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"the local tool's fixed diagnostic threshold, not fitted as a probability\", \"raw_band\": {\"label\": \"高\", \"english\": \"high\", \"range\": [0.8, 1.0], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。\"}}, \"reading\": \"局部篡改检测分数 0.9236（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。 This local capability returns a LOCAL manipulation score plus, when the tool supports it, anomaly/confidence maps aligned to the original image. A high score or bright map is a local candidate, not proof; the confidence map says where the map is reliable. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.\", \"map_coordinates\": {\"space\": \"original_image\", \"bbox_format\": \"[ymin, xmin, ymax, xmax]\", \"bbox_units\": \"normalized_0_1000\", \"note\": \"Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions.\"}, \"artifact_layout\": {\"original_crop\": {\"title\": \"Original image — same region\", \"low_colour\": null, \"high_colour\": null, \"low_label\": \"SAME CROP\", \"high_label\": \"ORIGINAL\", \"content_area\": \"requested inspection crop\", \"inspection_region_source\": \"model_bbox\", \"region_normalized_1000\": [3, 39, 752, 992], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is the inspection crop requested by your own call; the three panels share it.\"}, \"anomaly_map\": {\"title\": \"TruFor anomaly map — same region\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW response (blue)\", \"high_label\": \"HIGH response (red)\", \"content_area\": \"requested inspection crop\", \"inspection_region_source\": \"model_bbox\", \"region_normalized_1000\": [3, 39, 752, 992], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is the inspection crop requested by your own call; the three panels share it.\"}, \"confidence_map\": {\"title\": \"TruFor confidence map — same region\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW reliability (blue)\", \"high_label\": \"HIGH reliability (red)\", \"content_area\": \"requested inspection crop\", \"inspection_region_source\": \"model_bbox\", \"region_normalized_1000\": [3, 39, 752, 992], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is the inspection crop requested by your own call; the three panels share it.\"}}, \"visual_artifacts\": [\"traces/evidence/session_20261202_144319_62150_1/model_anomaly_map_E-da2aa816c0.png\", \"traces/evidence/session_20261202_144319_62150_1/model_confidence_map_E-da2aa816c0.png\"], \"artifact_meaning\": \"Attached order: original crop, anomaly-map crop, confidence-map crop. All three panels show the SAME original-image region at the same content size; titles and legends are outside the content. If the layout says the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a new measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. In the confidence map, blue = low reliability and red = high reliability. For the SAME region, first say what is visible in the original, then what the anomaly response is there, then what the reliability is there, then how that combination supports or limits the local conclusion. Do not transfer a red background from the reliability map onto the object; check the object's own location. A bright anomaly is a candidate, not proof; low reliability means do not rely on it. Do not assert a specific edit process (for example 'text was added later') from an anomaly map. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The score is not a whole-image generation probability.\"}",
+      "value": "{\"evidence_id\": \"E-da2aa816c0\", \"expert\": \"trufor\", \"capability\": \"local_manipulation\", \"measurement\": \"manipulation_anomaly_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"manipulation_anomaly_score\", \"value\": 0.923629, \"range\": [0.0, 1.0], \"direction\": \"higher_is_local_manipulation\", \"direction_for_this_value\": \"above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"the local tool's fixed diagnostic threshold, not fitted as a probability\", \"raw_band\": {\"label\": \"高\", \"english\": \"high\", \"range\": [0.8, 1.0], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。\"}}, \"reading\": \"局部篡改检测分数 0.9236（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。 This local capability returns a LOCAL manipulation score plus, when the tool supports it, anomaly/confidence maps aligned to the original image. A high score or bright map is a local candidate, not proof; the confidence map says where the map is reliable. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.\", \"map_coordinates\": {\"space\": \"original_image\", \"bbox_format\": \"[ymin, xmin, ymax, xmax]\", \"bbox_units\": \"normalized_0_1000\", \"note\": \"Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions.\"}, \"artifact_layout\": {\"original_crop\": {\"title\": \"Original image — same region\", \"low_colour\": null, \"high_colour\": null, \"low_label\": \"SAME CROP\", \"high_label\": \"ORIGINAL\", \"content_area\": \"requested inspection crop\", \"inspection_region_source\": \"model_bbox\", \"region_normalized_1000\": [3, 39, 752, 992], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is the inspection crop requested by your own call; the three panels share it.\"}, \"anomaly_map\": {\"title\": \"TruFor anomaly map — same region\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW response (blue)\", \"high_label\": \"HIGH response (red)\", \"content_area\": \"requested inspection crop\", \"inspection_region_source\": \"model_bbox\", \"region_normalized_1000\": [3, 39, 752, 992], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is the inspection crop requested by your own call; the three panels share it.\"}, \"confidence_map\": {\"title\": \"TruFor confidence map — same region\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW reliability (blue)\", \"high_label\": \"HIGH reliability (red)\", \"content_area\": \"requested inspection crop\", \"inspection_region_source\": \"model_bbox\", \"region_normalized_1000\": [3, 39, 752, 992], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is the inspection crop requested by your own call; the three panels share it.\"}}, \"visual_artifacts\": [\"traces/evidence/session_20261202_145425_62150_1/model_anomaly_map_E-da2aa816c0.png\", \"traces/evidence/session_20261202_145425_62150_1/model_confidence_map_E-da2aa816c0.png\"], \"artifact_meaning\": \"Attached order: original crop, anomaly-map crop, confidence-map crop. All three panels show the SAME original-image region at the same content size; titles and legends are outside the content. If the layout says the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a new measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. In the confidence map, blue = low reliability and red = high reliability. For the SAME region, first say what is visible in the original, then what the anomaly response is there, then what the reliability is there, then how that combination supports or limits the local conclusion. Do not transfer a red background from the reliability map onto the object; check the object's own location. A bright anomaly is a candidate, not proof; low reliability means do not rely on it. Do not assert a specific edit process (for example 'text was added later') from an anomaly map. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The score is not a whole-image generation probability.\"}",
       "image_paths": [
-        "traces/evidence/session_20261202_144319_62150_1/model_original_crop_E-da2aa816c0.png",
-        "traces/evidence/session_20261202_144319_62150_1/model_anomaly_map_E-da2aa816c0.png",
-        "traces/evidence/session_20261202_144319_62150_1/model_confidence_map_E-da2aa816c0.png"
+        "traces/evidence/session_20261202_145425_62150_1/model_original_crop_E-da2aa816c0.png",
+        "traces/evidence/session_20261202_145425_62150_1/model_anomaly_map_E-da2aa816c0.png",
+        "traces/evidence/session_20261202_145425_62150_1/model_confidence_map_E-da2aa816c0.png"
       ]
     },
     {
@@ -114,10 +114,10 @@
     },
     {
       "from": "user",
-      "value": "{\"evidence_id\": \"E-ec0052e574\", \"expert\": \"pim\", \"capability\": \"local_manipulation\", \"measurement\": \"pim_local_anomaly\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"pim_local_anomaly\", \"value\": null, \"range\": [0.0, 1.0], \"direction\": \"higher_is_local_manipulation\", \"direction_for_this_value\": \"no image-level score — this tool returns a local anomaly map and high-response region only; the map is a candidate, not proof, and NOT a whole-image AI-generation judgment\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"the local tool's fixed diagnostic threshold, not fitted as a probability\", \"raw_band\": null}, \"reading\": \"PIM 局部异常热图：高响应面积 0.2813，峰值 0.9961；该工具没有图级分数。 This local capability returns a local anomaly heatmap and high-response region ONLY; it has NO image-level score and NO confidence map. A bright region is a local candidate, not proof; check it against the original content. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.\", \"map_coordinates\": {\"space\": \"original_image\", \"bbox_format\": \"[ymin, xmin, ymax, xmax]\", \"bbox_units\": \"normalized_0_1000\", \"note\": \"Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions.\"}, \"artifact_layout\": {\"original_crop\": {\"title\": \"Original image — high-response crop\", \"low_colour\": null, \"high_colour\": null, \"low_label\": \"SAME CROP\", \"high_label\": \"ORIGINAL\", \"content_area\": \"high-response inspection crop\", \"inspection_region_source\": \"anomaly_region\", \"region_normalized_1000\": [0, 67, 1000, 788], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe.\"}, \"anomaly_map\": {\"title\": \"PIM anomaly map — high-response crop\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW response (blue)\", \"high_label\": \"HIGH response (red)\", \"content_area\": \"high-response inspection crop\", \"inspection_region_source\": \"anomaly_region\", \"region_normalized_1000\": [0, 67, 1000, 788], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe.\"}}, \"visual_artifacts\": [\"traces/evidence/session_20261202_144319_62150_1/model_anomaly_map_E-ec0052e574.png\"], \"artifact_meaning\": \"Attached order: original crop, anomaly-map crop. This tool returns NO confidence map and NO image-level score; the two panels show the SAME original-image region at the same content size. If the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a second measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. For the SAME region, say what is visible in the original, what the anomaly response is there, and how that combination supports or limits the local conclusion. A bright anomaly is a candidate, not proof; do not assert a specific edit process from it. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The map is not a whole-image generation score.\"}",
+      "value": "{\"evidence_id\": \"E-ec0052e574\", \"expert\": \"pim\", \"capability\": \"local_manipulation\", \"measurement\": \"pim_local_anomaly\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"pim_local_anomaly\", \"value\": null, \"range\": [0.0, 1.0], \"direction\": \"higher_is_local_manipulation\", \"direction_for_this_value\": \"no image-level score — this tool returns a local anomaly map and high-response region only; the map is a candidate, not proof, and NOT a whole-image AI-generation judgment\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"the local tool's fixed diagnostic threshold, not fitted as a probability\", \"raw_band\": null}, \"reading\": \"PIM 局部异常热图：高响应面积 0.2813，峰值 0.9961；该工具没有图级分数。 This local capability returns a local anomaly heatmap and high-response region ONLY; it has NO image-level score and NO confidence map. A bright region is a local candidate, not proof; check it against the original content. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.\", \"map_coordinates\": {\"space\": \"original_image\", \"bbox_format\": \"[ymin, xmin, ymax, xmax]\", \"bbox_units\": \"normalized_0_1000\", \"note\": \"Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions.\"}, \"artifact_layout\": {\"original_crop\": {\"title\": \"Original image — high-response crop\", \"low_colour\": null, \"high_colour\": null, \"low_label\": \"SAME CROP\", \"high_label\": \"ORIGINAL\", \"content_area\": \"high-response inspection crop\", \"inspection_region_source\": \"anomaly_region\", \"region_normalized_1000\": [0, 67, 1000, 788], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe.\"}, \"anomaly_map\": {\"title\": \"PIM anomaly map — high-response crop\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW response (blue)\", \"high_label\": \"HIGH response (red)\", \"content_area\": \"high-response inspection crop\", \"inspection_region_source\": \"anomaly_region\", \"region_normalized_1000\": [0, 67, 1000, 788], \"note\": \"The original, anomaly and confidence panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This crop was suggested by the existing anomaly map's high-response region; it covers the map's high-response pixels (with a small context margin) and is a candidate, not proof and not a second measurement. It may be used as a starting local region, but keep it distinct from the original-image content you describe.\"}}, \"visual_artifacts\": [\"traces/evidence/session_20261202_145425_62150_1/model_anomaly_map_E-ec0052e574.png\"], \"artifact_meaning\": \"Attached order: original crop, anomaly-map crop. This tool returns NO confidence map and NO image-level score; the two panels show the SAME original-image region at the same content size. If the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a second measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. For the SAME region, say what is visible in the original, what the anomaly response is there, and how that combination supports or limits the local conclusion. A bright anomaly is a candidate, not proof; do not assert a specific edit process from it. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The map is not a whole-image generation score.\"}",
       "image_paths": [
-        "traces/evidence/session_20261202_144319_62150_1/model_original_crop_E-ec0052e574.png",
-        "traces/evidence/session_20261202_144319_62150_1/model_anomaly_map_E-ec0052e574.png"
+        "traces/evidence/session_20261202_145425_62150_1/model_original_crop_E-ec0052e574.png",
+        "traces/evidence/session_20261202_145425_62150_1/model_anomaly_map_E-ec0052e574.png"
       ]
     },
     {
@@ -192,7 +192,7 @@
           "support_strength_mismatch"
         ]
       },
-      "diagnostic_region_image": "traces/evidence/session_20261202_144319_62150_1/model_original_crop_E-da2aa816c0.png",
+      "diagnostic_region_image": "traces/evidence/session_20261202_145425_62150_1/model_original_crop_E-da2aa816c0.png",
       "artifact_layout": {
         "anomaly_map": {
           "title": "TruFor anomaly map (local manipulation response)",
@@ -210,7 +210,7 @@
           "high_colour": "red",
           "low_label": "LOW response (blue)",
           "high_label": "HIGH response (red)",
-          "path": "traces/evidence/session_20261202_144319_62150_1/anomaly_map_E-da2aa816c0.png"
+          "path": "traces/evidence/session_20261202_145425_62150_1/anomaly_map_E-da2aa816c0.png"
         },
         "confidence_map": {
           "title": "TruFor confidence map (reliability)",
@@ -228,7 +228,7 @@
           "high_colour": "red",
           "low_label": "LOW reliability (blue)",
           "high_label": "HIGH reliability (red)",
-          "path": "traces/evidence/session_20261202_144319_62150_1/confidence_map_E-da2aa816c0.png"
+          "path": "traces/evidence/session_20261202_145425_62150_1/confidence_map_E-da2aa816c0.png"
         }
       },
       "model_image_layout": {
@@ -278,7 +278,7 @@
             1.0,
             1.0
           ],
-          "path": "traces/evidence/session_20261202_144319_62150_1/model_original_crop_E-da2aa816c0.png"
+          "path": "traces/evidence/session_20261202_145425_62150_1/model_original_crop_E-da2aa816c0.png"
         },
         "anomaly_map": {
           "title": "TruFor anomaly map — same region",
@@ -326,7 +326,7 @@
             1.0,
             1.0
           ],
-          "path": "traces/evidence/session_20261202_144319_62150_1/model_anomaly_map_E-da2aa816c0.png"
+          "path": "traces/evidence/session_20261202_145425_62150_1/model_anomaly_map_E-da2aa816c0.png"
         },
         "confidence_map": {
           "title": "TruFor confidence map — same region",
@@ -374,12 +374,12 @@
             1.0,
             1.0
           ],
-          "path": "traces/evidence/session_20261202_144319_62150_1/model_confidence_map_E-da2aa816c0.png"
+          "path": "traces/evidence/session_20261202_145425_62150_1/model_confidence_map_E-da2aa816c0.png"
         }
       },
       "visual_artifacts": [
-        "traces/evidence/session_20261202_144319_62150_1/model_anomaly_map_E-da2aa816c0.png",
-        "traces/evidence/session_20261202_144319_62150_1/model_confidence_map_E-da2aa816c0.png"
+        "traces/evidence/session_20261202_145425_62150_1/model_anomaly_map_E-da2aa816c0.png",
+        "traces/evidence/session_20261202_145425_62150_1/model_confidence_map_E-da2aa816c0.png"
       ],
       "model_delivered": "slim"
     },
@@ -429,7 +429,7 @@
       "call_id": "pim",
       "capability": "local_manipulation",
       "direction_source": "expert_claim_uncalibrated",
-      "diagnostic_region_image": "traces/evidence/session_20261202_144319_62150_1/model_original_crop_E-ec0052e574.png",
+      "diagnostic_region_image": "traces/evidence/session_20261202_145425_62150_1/model_original_crop_E-ec0052e574.png",
       "model_image_layout": {
         "original_crop": {
           "title": "Original image — high-response crop",
@@ -473,7 +473,7 @@
             256,
             238
           ],
-          "path": "traces/evidence/session_20261202_144319_62150_1/model_original_crop_E-ec0052e574.png"
+          "path": "traces/evidence/session_20261202_145425_62150_1/model_original_crop_E-ec0052e574.png"
         },
         "anomaly_map": {
           "title": "PIM anomaly map — high-response crop",
@@ -517,11 +517,11 @@
             256,
             238
           ],
-          "path": "traces/evidence/session_20261202_144319_62150_1/model_anomaly_map_E-ec0052e574.png"
+          "path": "traces/evidence/session_20261202_145425_62150_1/model_anomaly_map_E-ec0052e574.png"
         }
       },
       "visual_artifacts": [
-        "traces/evidence/session_20261202_144319_62150_1/model_anomaly_map_E-ec0052e574.png"
+        "traces/evidence/session_20261202_145425_62150_1/model_anomaly_map_E-ec0052e574.png"
       ],
       "model_delivered": "slim"
     }
@@ -535,7 +535,7 @@
     "halting_reason": "model_concluded",
     "mock_mode": "sft_candidate_scripted",
     "request_mode": "deep",
-    "session_timestamp": "2026-12-02T14:43:19.154027",
+    "session_timestamp": "2026-12-02T14:54:25.230600",
     "task_type": "fully_generated",
     "evidence_scope": "global",
     "region_semantics": "diagnostic_evidence_region",

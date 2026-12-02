@@ -55,8 +55,8 @@ code { font-size:12px; }
   <div class="textgrid">
     <div><h3>候选理由 / 动作</h3><pre>&lt;planning&gt;
 Suspected Region: [466, 0, 997, 984]
-Visual Observation: TruFor 高响应集中在右手/手腕一带（高响应面积约 3.7%），可靠性图在手腕处偏蓝、低可靠；人物头部、面部和肩部没有高响应。
-Suspected Anomalies: TruFor 只测到手腕，未覆盖人物头部/面部/肩部；未覆盖区域正好是人物剪贴边界，会影响局部判断，需要 PIM 同区域复核。
+Visual Observation: TruFor 的主要响应在右手/手腕（高响应面积约 3.7%），该处可靠性偏低；前臂、肩部附近和头部边缘没有同等响应。
+Suspected Anomalies: TruFor 只测到手腕，未覆盖前臂、肩部附近和头部边缘；这些未覆盖区域正好是人物剪贴边界，会影响局部判断，需要 PIM 同区域复核。
 Tool Target &amp; Hypothesis:  PIM — 同一区域覆盖不足，调用 PIM 补一张热图复核未覆盖的疑点。
 &lt;/planning&gt;
 &lt;call_pim&gt;&lt;/call_pim&gt;</pre></div>
@@ -72,7 +72,7 @@ Tool Target &amp; Hypothesis:  PIM — 同一区域覆盖不足，调用 PIM 补
         997,
         984
       ],
-      &quot;reason&quot;: &quot;TruFor 手腕高响应覆盖不足，PIM 补出头部/面部和手臂高响应；人物边界与背景不连续。&quot;,
+      &quot;reason&quot;: &quot;TruFor 主要响应在手腕且该处可靠性偏低；PIM 在前臂、肩部附近和头部边缘有额外响应，人物边界与背景不连续。&quot;,
       &quot;evidence&quot;: [
         &quot;E-1526dd6165&quot;,
         &quot;E-e2e3e80453&quot;
@@ -84,8 +84,8 @@ Tool Target &amp; Hypothesis:  PIM — 同一区域覆盖不足，调用 PIM 补
     &quot;trufor&quot;,
     &quot;pim&quot;
   ],
-  &quot;synthesis&quot;: &quot;TruFor 只覆盖右手/手腕且该处可靠性低，不能确认头部/面部；PIM 补出头部/面部和手臂高响应，并与原图人物边界对齐，局部按 Tampered。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;,
-  &quot;report&quot;: &quot;人物手腕有 TruFor 高响应但覆盖不足；PIM 补出头部/面部和手臂高响应，局部按篡改；整图来源未测，保持不确定。&quot;
+  &quot;synthesis&quot;: &quot;TruFor 只覆盖右手/手腕且该处可靠性偏低，不能确认前臂、肩部附近和头部边缘；PIM 在这些位置补出额外响应，并与原图人物边界对齐，局部按 Tampered。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;,
+  &quot;report&quot;: &quot;人物手腕有 TruFor 主要响应但该处可靠性偏低；PIM 在前臂、肩部附近和头部边缘补出额外响应，局部按篡改；整图来源未测，保持不确定。&quot;
 }</pre></div>
   </div>
   <p class="note">掩码与 IoU 只用于离线核对位置，不进入对话或训练文本。轨迹：
@@ -127,7 +127,7 @@ Tool Target &amp; Hypothesis:  PIM — 同一区域覆盖不足，调用 PIM 补
         988,
         989
       ],
-      &quot;reason&quot;: &quot;TruFor 面部高响应覆盖不足，PIM 补出头部、躯干和手臂高响应；人物轮廓与背景不连续。&quot;,
+      &quot;reason&quot;: &quot;TruFor 面部高响应覆盖不足，PIM 除头部外，部分肩部和躯干也有响应；人物轮廓与背景不连续。&quot;,
       &quot;evidence&quot;: [
         &quot;E-9e947d1f52&quot;,
         &quot;E-c757f11e21&quot;
@@ -139,8 +139,8 @@ Tool Target &amp; Hypothesis:  PIM — 同一区域覆盖不足，调用 PIM 补
     &quot;trufor&quot;,
     &quot;pim&quot;
   ],
-  &quot;synthesis&quot;: &quot;TruFor 只覆盖面部/头部且可靠性中等偏低，肩部/躯干仍是疑点；PIM 补出头部、躯干和手臂高响应，局部按 Tampered。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;,
-  &quot;report&quot;: &quot;人物面部有 TruFor 高响应但覆盖不足；PIM 补出头部、躯干和手臂高响应，局部按篡改；整图来源未测，保持不确定。&quot;
+  &quot;synthesis&quot;: &quot;TruFor 只覆盖面部/头部且可靠性中等偏低，肩部/躯干仍是疑点；PIM 除头部外，部分肩部和躯干也有响应，局部按 Tampered。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;,
+  &quot;report&quot;: &quot;人物面部有 TruFor 高响应但覆盖不足；PIM 除头部外，部分肩部和躯干也有响应，局部按篡改；整图来源未测，保持不确定。&quot;
 }</pre></div>
   </div>
   <p class="note">掩码与 IoU 只用于离线核对位置，不进入对话或训练文本。轨迹：
@@ -219,10 +219,10 @@ Tool Target &amp; Hypothesis:  PIM — 同一区域覆盖不足，调用 PIM 补
   <div class="gallery"><figure><a href="assets/N1_autosplice__71090__1__q95/input.jpg"><img src="assets/N1_autosplice__71090__1__q95/input.jpg" alt="原图（q95）"></a><figcaption>原图（q95）</figcaption></figure><figure><a href="assets/N1_autosplice__71090__1__q95/trufor_original.png"><img src="assets/N1_autosplice__71090__1__q95/trufor_original.png" alt="TruFor 原图裁剪"></a><figcaption>TruFor 原图裁剪</figcaption></figure><figure><a href="assets/N1_autosplice__71090__1__q95/trufor_anomaly.png"><img src="assets/N1_autosplice__71090__1__q95/trufor_anomaly.png" alt="TruFor 异常图"></a><figcaption>TruFor 异常图</figcaption></figure><figure><a href="assets/N1_autosplice__71090__1__q95/trufor_confidence.png"><img src="assets/N1_autosplice__71090__1__q95/trufor_confidence.png" alt="TruFor 可靠性图"></a><figcaption>TruFor 可靠性图</figcaption></figure><figure><a href="assets/N1_autosplice__71090__1__q95/mask_overlay.png"><img src="assets/N1_autosplice__71090__1__q95/mask_overlay.png" alt="掩码叠加（仅审核）"></a><figcaption>掩码叠加（仅审核）</figcaption></figure></div>
   <div class="textgrid">
     <div><h3>候选理由 / 动作</h3><pre>&lt;reasoning&gt;
-TruFor 的局部分数为 0.980405，高于阈值；异常图高响应面积约 59.9%，覆盖篷布主体，峰值在篷布边缘和褶皱，整图可靠性均值约 0.936、低可靠比例 0%；高响应区域与篷布轮廓、绑带和褶皱位置对得上。未覆盖的少量边缘没有形成独立的高响应疑点，原图内容和可靠性图已经足以支持局部 Tampered；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。整图来源未测，保持 Uncertain。
+TruFor 的局部分数为 0.980405，高于阈值；异常图高响应面积约 59.9%，覆盖篷布主体，并延伸至上方背景，峰值在篷布边缘和褶皱，整图可靠性均值约 0.936、低可靠比例 0%；高响应区域与篷布轮廓、绑带和褶皱位置对得上。未覆盖的少量边缘没有形成独立的高响应疑点，原图内容和可靠性图已经足以支持局部 Tampered；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。整图来源未测，保持 Uncertain。
 &lt;/reasoning&gt;
 &lt;verdict&gt;
-{&quot;verdict&quot;: &quot;Fake&quot;, &quot;whole_image_generation&quot;: &quot;Uncertain&quot;, &quot;local_manipulation&quot;: &quot;Tampered&quot;, &quot;suspicious_regions&quot;: [{&quot;bbox&quot;: [0, 0, 992, 742], &quot;reason&quot;: &quot;TruFor 高响应覆盖篷布主体，可靠性高，高响应与篷布边缘/褶皱对齐。&quot;, &quot;evidence&quot;: [&quot;E-af912fedc8&quot;]}], &quot;certainty&quot;: &quot;High&quot;, &quot;primary_evidence&quot;: [&quot;trufor&quot;], &quot;synthesis&quot;: &quot;TruFor 高响应覆盖篷布主体且可靠性高，原图篷布边界/褶皱与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;, &quot;report&quot;: &quot;篷布主体有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。&quot;}
+{&quot;verdict&quot;: &quot;Fake&quot;, &quot;whole_image_generation&quot;: &quot;Uncertain&quot;, &quot;local_manipulation&quot;: &quot;Tampered&quot;, &quot;suspicious_regions&quot;: [{&quot;bbox&quot;: [0, 0, 992, 742], &quot;reason&quot;: &quot;TruFor 高响应覆盖篷布主体并延伸至上方背景，可靠性高，高响应与篷布边缘/褶皱对齐。&quot;, &quot;evidence&quot;: [&quot;E-af912fedc8&quot;]}], &quot;certainty&quot;: &quot;High&quot;, &quot;primary_evidence&quot;: [&quot;trufor&quot;], &quot;synthesis&quot;: &quot;TruFor 高响应覆盖篷布主体并延伸至上方背景，可靠性高，原图篷布边界/褶皱与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;, &quot;report&quot;: &quot;篷布主体及上方背景有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。&quot;}
 &lt;/verdict&gt;</pre></div>
     <div><h3>最终分项</h3><pre>{
   &quot;verdict&quot;: &quot;Fake&quot;,
@@ -236,7 +236,7 @@ TruFor 的局部分数为 0.980405，高于阈值；异常图高响应面积约 
         992,
         742
       ],
-      &quot;reason&quot;: &quot;TruFor 高响应覆盖篷布主体，可靠性高，高响应与篷布边缘/褶皱对齐。&quot;,
+      &quot;reason&quot;: &quot;TruFor 高响应覆盖篷布主体并延伸至上方背景，可靠性高，高响应与篷布边缘/褶皱对齐。&quot;,
       &quot;evidence&quot;: [
         &quot;E-af912fedc8&quot;
       ]
@@ -246,8 +246,8 @@ TruFor 的局部分数为 0.980405，高于阈值；异常图高响应面积约 
   &quot;primary_evidence&quot;: [
     &quot;trufor&quot;
   ],
-  &quot;synthesis&quot;: &quot;TruFor 高响应覆盖篷布主体且可靠性高，原图篷布边界/褶皱与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;,
-  &quot;report&quot;: &quot;篷布主体有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。&quot;
+  &quot;synthesis&quot;: &quot;TruFor 高响应覆盖篷布主体并延伸至上方背景，可靠性高，原图篷布边界/褶皱与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;,
+  &quot;report&quot;: &quot;篷布主体及上方背景有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。&quot;
 }</pre></div>
   </div>
   <p class="note">掩码与 IoU 只用于离线核对位置，不进入对话或训练文本。轨迹：
@@ -271,10 +271,10 @@ TruFor 的局部分数为 0.980405，高于阈值；异常图高响应面积约 
   <div class="gallery"><figure><a href="assets/N2_autosplice__55749__0__q95/input.jpg"><img src="assets/N2_autosplice__55749__0__q95/input.jpg" alt="原图（q95）"></a><figcaption>原图（q95）</figcaption></figure><figure><a href="assets/N2_autosplice__55749__0__q95/trufor_original.png"><img src="assets/N2_autosplice__55749__0__q95/trufor_original.png" alt="TruFor 原图裁剪"></a><figcaption>TruFor 原图裁剪</figcaption></figure><figure><a href="assets/N2_autosplice__55749__0__q95/trufor_anomaly.png"><img src="assets/N2_autosplice__55749__0__q95/trufor_anomaly.png" alt="TruFor 异常图"></a><figcaption>TruFor 异常图</figcaption></figure><figure><a href="assets/N2_autosplice__55749__0__q95/trufor_confidence.png"><img src="assets/N2_autosplice__55749__0__q95/trufor_confidence.png" alt="TruFor 可靠性图"></a><figcaption>TruFor 可靠性图</figcaption></figure><figure><a href="assets/N2_autosplice__55749__0__q95/mask_overlay.png"><img src="assets/N2_autosplice__55749__0__q95/mask_overlay.png" alt="掩码叠加（仅审核）"></a><figcaption>掩码叠加（仅审核）</figcaption></figure></div>
   <div class="textgrid">
     <div><h3>候选理由 / 动作</h3><pre>&lt;reasoning&gt;
-TruFor 的局部分数为 0.971251，高于阈值；异常图高响应面积约 24.8%，覆盖黄色物体主体，峰值在物体上缘，整图可靠性均值约 0.911、低可靠比例约 0.1%；高响应区域与物体轮廓、蛇身接触位置对得上。未覆盖的主要是物体边缘和低响应过渡带，没有形成独立疑点，原图内容和可靠性图已经足以支持局部 Tampered；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。整图来源未测，保持 Uncertain。
+TruFor 的局部分数为 0.971251，高于阈值；异常图高响应面积约 24.8%，集中在蛇身与黄色物体交界附近，峰值在该交界上缘，整图可靠性均值约 0.911、低可靠比例约 0.1%；高响应区域与物体轮廓、蛇身接触位置对得上。未覆盖的主要是物体边缘和低响应过渡带，没有形成独立疑点，原图内容和可靠性图已经足以支持局部 Tampered；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。整图来源未测，保持 Uncertain。
 &lt;/reasoning&gt;
 &lt;verdict&gt;
-{&quot;verdict&quot;: &quot;Fake&quot;, &quot;whole_image_generation&quot;: &quot;Uncertain&quot;, &quot;local_manipulation&quot;: &quot;Tampered&quot;, &quot;suspicious_regions&quot;: [{&quot;bbox&quot;: [406, 105, 859, 988], &quot;reason&quot;: &quot;TruFor 高响应覆盖黄色物体主体，可靠性高，高响应与物体轮廓/蛇身接触位置对齐。&quot;, &quot;evidence&quot;: [&quot;E-0a57b47f6d&quot;]}], &quot;certainty&quot;: &quot;High&quot;, &quot;primary_evidence&quot;: [&quot;trufor&quot;], &quot;synthesis&quot;: &quot;TruFor 高响应覆盖黄色物体主体且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;, &quot;report&quot;: &quot;黄色物体主体有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。&quot;}
+{&quot;verdict&quot;: &quot;Fake&quot;, &quot;whole_image_generation&quot;: &quot;Uncertain&quot;, &quot;local_manipulation&quot;: &quot;Tampered&quot;, &quot;suspicious_regions&quot;: [{&quot;bbox&quot;: [406, 105, 859, 988], &quot;reason&quot;: &quot;TruFor 高响应集中在蛇身与黄色物体交界附近，可靠性高，高响应与物体轮廓/蛇身接触位置对齐。&quot;, &quot;evidence&quot;: [&quot;E-0a57b47f6d&quot;]}], &quot;certainty&quot;: &quot;High&quot;, &quot;primary_evidence&quot;: [&quot;trufor&quot;], &quot;synthesis&quot;: &quot;TruFor 高响应集中在蛇身与黄色物体交界附近且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;, &quot;report&quot;: &quot;蛇身与黄色物体交界附近有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。&quot;}
 &lt;/verdict&gt;</pre></div>
     <div><h3>最终分项</h3><pre>{
   &quot;verdict&quot;: &quot;Fake&quot;,
@@ -288,7 +288,7 @@ TruFor 的局部分数为 0.971251，高于阈值；异常图高响应面积约 
         859,
         988
       ],
-      &quot;reason&quot;: &quot;TruFor 高响应覆盖黄色物体主体，可靠性高，高响应与物体轮廓/蛇身接触位置对齐。&quot;,
+      &quot;reason&quot;: &quot;TruFor 高响应集中在蛇身与黄色物体交界附近，可靠性高，高响应与物体轮廓/蛇身接触位置对齐。&quot;,
       &quot;evidence&quot;: [
         &quot;E-0a57b47f6d&quot;
       ]
@@ -298,8 +298,8 @@ TruFor 的局部分数为 0.971251，高于阈值；异常图高响应面积约 
   &quot;primary_evidence&quot;: [
     &quot;trufor&quot;
   ],
-  &quot;synthesis&quot;: &quot;TruFor 高响应覆盖黄色物体主体且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;,
-  &quot;report&quot;: &quot;黄色物体主体有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。&quot;
+  &quot;synthesis&quot;: &quot;TruFor 高响应集中在蛇身与黄色物体交界附近且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。&quot;,
+  &quot;report&quot;: &quot;蛇身与黄色物体交界附近有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。&quot;
 }</pre></div>
   </div>
   <p class="note">掩码与 IoU 只用于离线核对位置，不进入对话或训练文本。轨迹：

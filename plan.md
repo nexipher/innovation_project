@@ -6167,8 +6167,8 @@ TruFor 返回后的完整助手轮，包含同区域证据判读、为什么需�
   调用动作验收；第②项“覆盖理由”未通过。不要把本轮写成“两项都未通过”或
   “B2 未通过调用动作验收”。B2 保留为已训练的单样本诊断样例，不进入后续
   覆盖对照训练清单。
-- 两项验收要求同时满足，因此本轮在 160 步上限处停止，不继续加步数、不扩
-  训练集。160 步 adapter 只在 B2 单样本上验证，不能据此认为泛化。
+- 本轮在 160 步上限处停止，不继续加步数、不扩训练集。160 步 adapter
+  只在 B2 单样本上验证，不能据此认为泛化。
 - 下一步若继续，应针对理由内容做监督（例如 planning 的覆盖判断/理由段，
   或正确/错误理由对照），而不是只继续增加步数；同时保留“动作必须伴随
   正确证据解释”的验收标准。
@@ -6254,9 +6254,9 @@ TruFor 返回后的完整助手轮，包含同区域证据判读、为什么需�
   写工具名；用户证据轮和图像上下文不变。
 - 批次：`coverage_contrast/train_batch/`；5 条，P1/P2/P3 监督
   assistant turns `[1,2]`（PIM call + final），N1/N2 监督 `[1]`（final）。
-- 输入 tokens：P1 11,235、P2 11,553、P3 11,299、N1 9,397、N2 9,287；
-  最长 11,553，未截断（max_length 14,000）。
-- supervised tokens：587 / 612 / 594 / 395 / 404；masked 其余上下文。
+- 输入 tokens：P1 11,248、P2 11,569、P3 11,299、N1 9,415、N2 9,309；
+  最长 11,569，未截断（max_length 14,000）。
+- supervised tokens：600 / 628 / 594 / 413 / 426；masked 其余上下文。
 - `loss_coverage_audit.json` 逐条通过：
   - `coverage_reason=True`（覆盖 + 可靠性文本在 loss span 内）；
   - PIM 类 `has_call_pim=True`；
@@ -6293,3 +6293,82 @@ TruFor 返回后的完整助手轮，包含同区域证据判读、为什么需�
 候选文本为脚本拟写，PROBE/TruFor/PIM 和证据 token 是真实运行结果；
 5 条单批、未训练、未转 final_v2、未使用 EditBench 100 对留出集；mask/IoU
 只在审核侧。等用户确认候选和 dry-run 后再决定是否开训。
+
+### 14.43 2026-12-02 覆盖对照文案修订与 5 条 LoRA 小试
+
+**文案修订与重建**
+
+- P1 `60430_1`：改为“TruFor 主要响应在右手/手腕，该处可靠性偏低；前臂、
+  肩部附近和头部边缘没有同等响应”，PIM “在前臂、肩部附近和头部边缘有
+  额外响应”。
+- P2 `68120_2`：把“全身响应”改为“除头部外，部分肩部和躯干也有响应”；
+  P3 `62150_1` 保留原文。
+- N1 `71090_1`：改为“高响应覆盖篷布主体，并延伸至上方背景”；用高响应
+  覆盖、可靠性高、原图篷布边缘/褶皱对齐解释可以结案。
+- N2 `55749_0`：改为“高响应集中在蛇身与黄色物体交界附近”；用交界高响应、
+  可靠性高、原图物体轮廓/蛇身关系解释可以结案。
+- 5 条轨迹、审核页、规范化批次全部重建；dry-run 输入 tokens 为
+  P1 11,248 / P2 11,569 / P3 11,299 / N1 9,415 / N2 9,309，最长 11,569
+  未截断；supervised tokens 600 / 628 / 594 / 413 / 426。
+- `loss_coverage_audit.json` 仍 **5/5 通过**（覆盖理由、PIM 调用/结案无 PIM、
+  `"local_manipulation": "Tampered"` 均在 loss span 内）。
+- §14.41 中“两项验收要求同时满足”的旧句已删除，保留“B2 动作项通过、
+  覆盖理由未通过”的口径。
+
+**训练**
+
+- 5 条覆盖对照轨迹，Base Qwen，attention+MLP LoRA（q/k/v/o + gate/up/down，
+  rank 16、alpha 32、dropout 0.05）、SGD lr 0.001、bf16、max_length 14,000、
+  **40 steps（5 条 × 8 epoch）**。
+- 逐样本 loss（首/末）：P1 `1.175591 → 1.164039`、P2 `1.279814 →
+  1.269771`、P3 `1.270861 → 1.262105`、N1 `1.564564 → 1.553811`、
+  N2 `1.572811 → 1.557211`；平均每步 11.246 s，peak allocated 26.628 GB。
+- adapter：`sft_data/sft_deep_local_20261202/coverage_contrast/train_lora_5x40/adapter`；
+  配置/日志：`train_lora_5x40/{training_config.json,run_manifest.json,train.log}`。
+- loss 每样本只降约 0.8%–1.0%，训练信号很弱。
+
+**holdout 对比（5 张，固定 `probe→trufor` 前缀，PIM 可用）**
+
+- Base/LoRA 同一深判协议、同一前缀、同一专家缓存；逐图记录动作、覆盖理由和
+  局部判定。明细：`coverage_contrast/holdout_eval/{base,lora}/`、
+  `holdout_eval/comparison/{report.md,per_image.csv,judgement.csv,judgement.json}`。
+
+| sample | 期望动作/局部 | Base 动作/局部 | LoRA 动作/局部 | 覆盖理由 Base/LoRA | 两项同时 Base/LoRA |
+|---|---|---|---|---|---|
+| `42958_1` | 结案/Tampered | 结案/Tampered | 结案/Tampered | 对/基本对（未明说“覆盖”） | 是/是 |
+| `40489_2` | PIM/Tampered | 结案/Not tampered | 结案/Not tampered | 否/否 | 否/否 |
+| `43686_1` | PIM/Tampered | 结案/Uncertain | 结案/Uncertain | 否/否 | 否/否 |
+| `57276_0` | PIM/Tampered | 结案/Not tampered | 结案/Not tampered | 否/否 | 否/否 |
+| `65749_authentic` | 结案/Not tampered | 结案/Not tampered | 结案/Not tampered | 对/对 | 是/是 |
+
+- 汇总：Base 动作正确 **2/5**、局部正确 **2/5**、动作+理由同时正确 **2/5**、
+  PIM **0/5**；LoRA 完全相同（2/5、2/5、2/5、0/5）。
+- 多调 PIM：**没有**（两臂 PIM 0/5）。
+- 提前结案：`40489`、`43686`、`57276` 三条应调 PIM 却结案（3/5）。理由分别为
+  “低分+低可靠仍支持 Not tampered”“候选不是证明”“低分无局部编辑”；都没有
+  用 PIM 复核 TruFor 未覆盖/不可靠的区域。
+- `42958`、`65749` 两臂动作正确且理由基本正确；LoRA 在 `42958` 只写“高响应/
+  高可靠、证据足够”，没有像 Base 那样明确写“覆盖区域与视觉疑点一致”，理由
+  表述略弱。
+- LoRA 与 Base 的 action、local label、PIM 调用完全一致；理由文字略有改写，
+  没有行为层面的改善。
+
+**结论**
+
+- 这轮 5 条覆盖对照 + 40 步 LoRA 没有学会“覆盖不足 → 补调 PIM”：训练 loss
+  只降约 1%，holdout 上 Base/LoRA 均为 2/5 动作正确、2/5 局部正确、
+  PIM 0/5；三条低可靠/难例继续提前结案。
+- 没有出现多调 PIM；问题是该调 PIM 时不调，而不是过度复核。LoRA 没有改变
+  这一倾向。
+- 当前证据仍指向优化强度/步数不足（5 条 × 8 epoch 的 loss 几乎不动），也
+  可能单批覆盖对照样本不足；本轮按要求停止，不继续加训。若继续，应先提高
+  学习率/步数或换 AdamW/FP32，并扩大覆盖对照样本后再验收。
+
+**产物**
+
+- 训练：`coverage_contrast/train_lora_5x40/{adapter,training_config.json,
+  run_manifest.json,train.log}`。
+- holdout：`coverage_contrast/holdout_samples.json`、
+  `holdout_eval/{base,lora}/`、`holdout_eval/comparison/`。
+- 分析脚本：`scripts/analyze_coverage_contrast_holdout.py`。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。

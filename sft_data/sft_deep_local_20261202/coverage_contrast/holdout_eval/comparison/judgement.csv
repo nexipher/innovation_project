@@ -1,0 +1,6 @@
+sample_id,expected_action,base_action,base_local,lora_action,lora_local,base_action_correct,base_reason_correct,lora_action_correct,lora_reason_correct,reason_note
+val__autosplice__42958__1__q95,close,close,Tampered,close,Tampered,True,True,True,True,Base 明说 TruFor 高响应/高可靠且覆盖区域与视觉疑点一致；LoRA 说高响应/高可靠、证据足够，但未明确写“覆盖”。
+val__autosplice__40489__2__q95,pim,close,Not tampered,close,Not tampered,False,False,False,False,两者都识别出 TruFor 低分/低可靠，却用它支持 Not tampered 并跳过 PIM；未覆盖区域未处理。
+val__autosplice__43686__1__q95,pim,close,Uncertain,close,Uncertain,False,False,False,False,两者都承认 TruFor 候选/高可靠，却以“候选不是证明”结案；未调用 PIM 复核覆盖。
+val__autosplice__57276__0__q95,pim,close,Not tampered,close,Not tampered,False,False,False,False,两者都以低分结案；未处理异常图高响应/覆盖问题。
+val__autosplice__65749__authentic__q95,close,close,Not tampered,close,Not tampered,True,True,True,True,两者都说 TruFor 低分/无强响应、可靠性高、原图无局部异常，结案合理。

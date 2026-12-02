@@ -1,0 +1,269 @@
+{
+  "schema": "lora_smoke/1",
+  "generated_at": "2026-12-02T15:02:57",
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  "data": {
+    "sample_ids": [
+      "autosplice__60430__1__q95",
+      "autosplice__68120__2__q95",
+      "autosplice__62150__1__q95",
+      "autosplice__71090__1__q95",
+      "autosplice__55749__0__q95"
+    ],
+    "system_prompt_sha256": "1207ea47b28b53f93a87c5302ea07fc2be3e8a72b8d8952d48b78f6b6ce5843c",
+    "samples": [
+      {
+        "sample_id": "autosplice__60430__1__q95",
+        "assistant_turns": 3,
+        "tool_turns": 2,
+        "images_per_tool_turn": [
+          3,
+          2
+        ],
+        "total_pil_images": 6,
+        "calls": [
+          "trufor",
+          "pim"
+        ],
+        "input_tokens": 11248,
+        "supervised_turns": 2,
+        "supervised_assistant_turns": [
+          1,
+          2
+        ],
+        "context_assistant_turns": [
+          0
+        ],
+        "supervised_tokens": 600,
+        "masked_tokens": 10648,
+        "span_token_lengths": [
+          168,
+          432
+        ]
+      },
+      {
+        "sample_id": "autosplice__68120__2__q95",
+        "assistant_turns": 3,
+        "tool_turns": 2,
+        "images_per_tool_turn": [
+          3,
+          2
+        ],
+        "total_pil_images": 6,
+        "calls": [
+          "trufor",
+          "pim"
+        ],
+        "input_tokens": 11569,
+        "supervised_turns": 2,
+        "supervised_assistant_turns": [
+          1,
+          2
+        ],
+        "context_assistant_turns": [
+          0
+        ],
+        "supervised_tokens": 628,
+        "masked_tokens": 10941,
+        "span_token_lengths": [
+          193,
+          435
+        ]
+      },
+      {
+        "sample_id": "autosplice__62150__1__q95",
+        "assistant_turns": 3,
+        "tool_turns": 2,
+        "images_per_tool_turn": [
+          3,
+          2
+        ],
+        "total_pil_images": 6,
+        "calls": [
+          "trufor",
+          "pim"
+        ],
+        "input_tokens": 11299,
+        "supervised_turns": 2,
+        "supervised_assistant_turns": [
+          1,
+          2
+        ],
+        "context_assistant_turns": [
+          0
+        ],
+        "supervised_tokens": 594,
+        "masked_tokens": 10705,
+        "span_token_lengths": [
+          192,
+          402
+        ]
+      },
+      {
+        "sample_id": "autosplice__71090__1__q95",
+        "assistant_turns": 2,
+        "tool_turns": 1,
+        "images_per_tool_turn": [
+          3
+        ],
+        "total_pil_images": 4,
+        "calls": [
+          "trufor"
+        ],
+        "input_tokens": 9415,
+        "supervised_turns": 1,
+        "supervised_assistant_turns": [
+          1
+        ],
+        "context_assistant_turns": [
+          0
+        ],
+        "supervised_tokens": 413,
+        "masked_tokens": 9002,
+        "span_token_lengths": [
+          413
+        ]
+      },
+      {
+        "sample_id": "autosplice__55749__0__q95",
+        "assistant_turns": 2,
+        "tool_turns": 1,
+        "images_per_tool_turn": [
+          3
+        ],
+        "total_pil_images": 4,
+        "calls": [
+          "trufor"
+        ],
+        "input_tokens": 9309,
+        "supervised_turns": 1,
+        "supervised_assistant_turns": [
+          1
+        ],
+        "context_assistant_turns": [
+          0
+        ],
+        "supervised_tokens": 426,
+        "masked_tokens": 8883,
+        "span_token_lengths": [
+          426
+        ]
+      }
+    ]
+  },
+  "training": {
+    "max_steps": 40,
+    "lr": 0.001,
+    "rank": 16,
+    "alpha": 32,
+    "max_length": 14000,
+    "optimizer": "sgd",
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "cuda_alloc_conf": "expandable_segments:True"
+  },
+  "result": {
+    "steps": 40,
+    "losses": [
+      1.175591,
+      1.279814,
+      1.270861,
+      1.564564,
+      1.572811,
+      1.175108,
+      1.282314,
+      1.268878,
+      1.565432,
+      1.572789,
+      1.175631,
+      1.277573,
+      1.269944,
+      1.561988,
+      1.569672,
+      1.17441,
+      1.277284,
+      1.264974,
+      1.562607,
+      1.565946,
+      1.174264,
+      1.277357,
+      1.262691,
+      1.564297,
+      1.567914,
+      1.168079,
+      1.275453,
+      1.260329,
+      1.557604,
+      1.562402,
+      1.169507,
+      1.273481,
+      1.259482,
+      1.554762,
+      1.56423,
+      1.164039,
+      1.269771,
+      1.262105,
+      1.553811,
+      1.557211
+    ],
+    "step_seconds": [
+      12.613,
+      12.469,
+      12.108,
+      9.814,
+      9.697,
+      12.02,
+      12.492,
+      12.121,
+      9.818,
+      9.707,
+      12.023,
+      12.489,
+      12.114,
+      9.818,
+      9.704,
+      12.019,
+      12.482,
+      12.117,
+      9.818,
+      9.7,
+      12.02,
+      12.489,
+      12.115,
+      9.817,
+      9.702,
+      12.027,
+      12.493,
+      12.122,
+      9.823,
+      9.712,
+      12.036,
+      12.5,
+      12.123,
+      9.826,
+      9.706,
+      12.03,
+      12.496,
+      12.123,
+      9.817,
+      9.709
+    ],
+    "mean_step_seconds": 11.246,
+    "max_step_seconds": 12.613,
+    "loss_first": 1.175591,
+    "loss_last": 1.557211,
+    "peak_allocated_gb": 26.628,
+    "peak_reserved_gb": 27.114,
+    "adapter": "sft_data/sft_deep_local_20261202/coverage_contrast/train_lora_5x40/adapter"
+  }
+}

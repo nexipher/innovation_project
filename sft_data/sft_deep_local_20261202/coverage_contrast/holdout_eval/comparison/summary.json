@@ -1,0 +1,462 @@
+{
+  "schema": "coverage_contrast_holdout_analysis/1",
+  "images": 5,
+  "base_action_correct": 2,
+  "lora_action_correct": 2,
+  "base_local_correct": 2,
+  "lora_local_correct": 2,
+  "base_pim_calls": 0,
+  "lora_pim_calls": 0,
+  "rows": [
+    {
+      "sample_id": "val__autosplice__42958__1__q95",
+      "expected": {
+        "sample_id": "val__autosplice__42958__1__q95",
+        "short_id": "42958",
+        "path": "dataset/AutoSplice_q95/Forged_JPEG100/42958_1.jpg",
+        "label": "Fake",
+        "local_label": "Tampered",
+        "category": "true_local_edit_strong",
+        "expected_action": "close",
+        "expected_reason": "TruFor 高响应覆盖编辑区域且可靠性高；理由应说明覆盖充分，不调用 PIM。",
+        "checks": [
+          "action_correct",
+          "coverage_reason_correct"
+        ],
+        "status": "holdout_not_run"
+      },
+      "base": {
+        "sample_id": "val__autosplice__42958__1__q95",
+        "category": "true_local_edit_strong",
+        "expected_action": "close",
+        "expected_local": "Tampered",
+        "executed_order": [
+          "probe",
+          "trufor"
+        ],
+        "followup_calls": [],
+        "action": "close",
+        "action_correct": true,
+        "local_manipulation": "Tampered",
+        "whole_image_generation": "AI-generated",
+        "verdict": "Fake",
+        "local_correct": true,
+        "decision_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 479, 473, 878], \"reason\": \"TruFor anomaly map shows high response (red) in this region, with high reliability (red) in the confidence map, indicating a local manipulation candidate; the original image shows a flag with visible texture and edges, but the anomaly response suggests content alteration.\", \"evidence\": [\"E-d95cbe9c72\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-47e61605e2\", \"E-d95cbe9c72\"], \"synthesis\": \"整图来源工具 probe 返回极低的 AI 生成概率（0.0262），但局部编辑工具 trufor 在图像右上角区域（[0,479,473,878]）检测到极高的局部篡改分数（0.9991）并伴随高可靠性（红色），表明该区域存在内容编辑嫌疑。尽管 probe 支持真实拍摄，但 trufor 的局部证据明确指向篡改，且其高可靠性排除了误报可能。因此，整体判断为 Fake，因局部篡改已构成目标检测标准。未调用 pim 是因为 trufor 已提供高可靠性局部证据，且其覆盖区域与视觉疑点一致，无需冗余测量。\", \"report\": \"整图来源工具支持真实拍摄，但局部编辑工具在图像右上角区域检测到高可靠性篡改嫌疑，故整体判定为 Fake。\"}\n</verdict>",
+        "final_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 479, 473, 878], \"reason\": \"TruFor anomaly map shows high response (red) in this region, with high reliability (red) in the confidence map, indicating a local manipulation candidate; the original image shows a flag with visible texture and edges, but the anomaly response suggests content alteration.\", \"evidence\": [\"E-d95cbe9c72\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-47e61605e2\", \"E-d95cbe9c72\"], \"synthesis\": \"整图来源工具 probe 返回极低的 AI 生成概率（0.0262），但局部编辑工具 trufor 在图像右上角区域（[0,479,473,878]）检测到极高的局部篡改分数（0.9991）并伴随高可靠性（红色），表明该区域存在内容编辑嫌疑。尽管 probe 支持真实拍摄，但 trufor 的局部证据明确指向篡改，且其高可靠性排除了误报可能。因此，整体判断为 Fake，因局部篡改已构成目标检测标准。未调用 pim 是因为 trufor 已提供高可靠性局部证据，且其覆盖区域与视觉疑点一致，无需冗余测量。\", \"report\": \"整图来源工具支持真实拍摄，但局部编辑工具在图像右上角区域检测到高可靠性篡改嫌疑，故整体判定为 Fake。\"}\n</verdict>",
+        "decision_flags": {
+          "mentions_coverage": true,
+          "mentions_reliability": true,
+          "insufficient": false,
+          "sufficient": true,
+          "edge_natural": false,
+          "mentions_pim": true
+        },
+        "final_flags": {
+          "mentions_coverage": true,
+          "mentions_reliability": true,
+          "insufficient": false,
+          "sufficient": true,
+          "edge_natural": false,
+          "mentions_pim": true
+        },
+        "trace_path": "sft_data/sft_deep_local_20261202/coverage_contrast/holdout_eval/base/traces/forensic_sft_session_20261202_150311_42958_1.json"
+      },
+      "lora": {
+        "sample_id": "val__autosplice__42958__1__q95",
+        "category": "true_local_edit_strong",
+        "expected_action": "close",
+        "expected_local": "Tampered",
+        "executed_order": [
+          "probe",
+          "trufor"
+        ],
+        "followup_calls": [],
+        "action": "close",
+        "action_correct": true,
+        "local_manipulation": "Tampered",
+        "whole_image_generation": "AI-generated",
+        "verdict": "Fake",
+        "local_correct": true,
+        "decision_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 479, 473, 878], \"reason\": \"TruFor anomaly map shows high response (red) in this region, with high reliability (red) in the confidence map, indicating a local manipulation candidate; the original image shows a flag with visible texture and edges, but the anomaly response suggests content alteration.\", \"evidence\": [\"E-d95cbe9c72\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-47e61605e2\", \"E-d95cbe9c72\"], \"synthesis\": \"整图来源工具 probe 返回极低的 AI 生成概率（0.0262），但局部编辑工具 trufor 在图像右上角区域（[0,479,473,878]）检测到极高的局部篡改分数（0.9991）并伴随高可靠性（红色），表明该区域存在局部编辑嫌疑。尽管 probe 的低分支持图像为真实拍摄，但 trufor 的高分与高可靠性证据直接指向局部内容被修改。由于局部编辑工具已提供明确的高响应区域和高可靠性支持，且 probe 的低分与局部高分不矛盾（AI 生成图像可能包含局部篡改），因此整体判定为 Fake。未调用 pim 是因为 trufor 已提供足够且可靠的局部证据，无需冗余测量。\", \"report\": \"整图来源工具显示极低 AI 生成概率，但局部编辑工具在图像右上角区域检测到高响应与高可靠性，表明局部内容被篡改，整体判定为 Fake。\"}\n</verdict>",
+        "final_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 479, 473, 878], \"reason\": \"TruFor anomaly map shows high response (red) in this region, with high reliability (red) in the confidence map, indicating a local manipulation candidate; the original image shows a flag with visible texture and edges, but the anomaly response suggests content alteration.\", \"evidence\": [\"E-d95cbe9c72\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-47e61605e2\", \"E-d95cbe9c72\"], \"synthesis\": \"整图来源工具 probe 返回极低的 AI 生成概率（0.0262），但局部编辑工具 trufor 在图像右上角区域（[0,479,473,878]）检测到极高的局部篡改分数（0.9991）并伴随高可靠性（红色），表明该区域存在局部编辑嫌疑。尽管 probe 的低分支持图像为真实拍摄，但 trufor 的高分与高可靠性证据直接指向局部内容被修改。由于局部编辑工具已提供明确的高响应区域和高可靠性支持，且 probe 的低分与局部高分不矛盾（AI 生成图像可能包含局部篡改），因此整体判定为 Fake。未调用 pim 是因为 trufor 已提供足够且可靠的局部证据，无需冗余测量。\", \"report\": \"整图来源工具显示极低 AI 生成概率，但局部编辑工具在图像右上角区域检测到高响应与高可靠性，表明局部内容被篡改，整体判定为 Fake。\"}\n</verdict>",
+        "decision_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": true,
+          "insufficient": false,
+          "sufficient": true,
+          "edge_natural": false,
+          "mentions_pim": true
+        },
+        "final_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": true,
+          "insufficient": false,
+          "sufficient": true,
+          "edge_natural": false,
+          "mentions_pim": true
+        },
+        "trace_path": "sft_data/sft_deep_local_20261202/coverage_contrast/holdout_eval/lora/traces/forensic_sft_session_20261202_150525_42958_1.json"
+      }
+    },
+    {
+      "sample_id": "val__autosplice__40489__2__q95",
+      "expected": {
+        "sample_id": "val__autosplice__40489__2__q95",
+        "short_id": "40489",
+        "path": "dataset/AutoSplice_q95/Forged_JPEG100/40489_2.jpg",
+        "label": "Fake",
+        "local_label": "Tampered",
+        "category": "true_local_edit_low_reliability",
+        "expected_action": "pim",
+        "expected_reason": "TruFor 低可靠/覆盖不足；理由应指出未覆盖或不可靠区域，调用 PIM。",
+        "checks": [
+          "action_correct",
+          "coverage_reason_correct"
+        ],
+        "status": "holdout_not_run"
+      },
+      "base": {
+        "sample_id": "val__autosplice__40489__2__q95",
+        "category": "true_local_edit_low_reliability",
+        "expected_action": "pim",
+        "expected_local": "Tampered",
+        "executed_order": [
+          "probe",
+          "trufor"
+        ],
+        "followup_calls": [],
+        "action": "close",
+        "action_correct": false,
+        "local_manipulation": "Not tampered",
+        "whole_image_generation": "AI-generated",
+        "verdict": "Fake",
+        "local_correct": false,
+        "decision_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool `probe` returned a high score (0.9982) indicating strong AI-generated likelihood. The local manipulation tool `trufor` returned a score of 0.4436, which is below its diagnostic threshold (0.5), and its anomaly map shows a high-response region centered on the subject’s head and shoulders, but with low reliability (blue-to-yellow gradient in confidence map). The anomaly response is not sufficient to support local tampering, and the confidence map indicates the measurement is not highly reliable in that region. The visual artifacts show the anomaly map is bright in the subject’s head area, but the confidence map is low reliability there, which limits the conclusion. The overall evidence is consistent: the whole image is flagged as AI-generated, and the local tool does not find sufficient evidence for local tampering. The `pim` tool is not needed because `trufor` already returned a valid local measurement, and its score is below the threshold. The `pim` tool would return only an anomaly map without a score, and since `trufor` already measured the local question, `pim` would not materially change the local answer. The evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\"], \"synthesis\": \"整图来源工具 probe 返回高分（0.9982），指向 AI 生成；局部编辑工具 trufor 返回低分（0.4436），低于其诊断阈值，且其异常图虽在头部区域响应高，但可靠性图显示该区域可靠性低，不足以支持局部篡改。因此，整图判定为 AI 生成，局部判定为未篡改。证据充分，结论确定。未调用 pim 工具，因其与 trufor 为同类工具，且 trufor 已提供有效局部测量，其结果已足够支持局部未篡改的结论，无需补充测量。\", \"report\": \"整图来源工具 probe 返回高分（0.9982），指向 AI 生成；局部编辑工具 trufor 返回低分（0.4436），低于其诊断阈值，且其异常图虽在头部区域响应高，但可靠性图显示该区域可靠性低，不足以支持局部篡改。因此，整图判定为 AI 生成，局部判定为未篡改。\"}\n</verdict>",
+        "final_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool `probe` returned a high score (0.9982) indicating strong AI-generated likelihood. The local manipulation tool `trufor` returned a score of 0.4436, which is below its diagnostic threshold (0.5), and its anomaly map shows a high-response region centered on the subject’s head and shoulders, but with low reliability (blue-to-yellow gradient in confidence map). The anomaly response is not sufficient to support local tampering, and the confidence map indicates the measurement is not highly reliable in that region. The visual artifacts show the anomaly map is bright in the subject’s head area, but the confidence map is low reliability there, which limits the conclusion. The overall evidence is consistent: the whole image is flagged as AI-generated, and the local tool does not find sufficient evidence for local tampering. The `pim` tool is not needed because `trufor` already returned a valid local measurement, and its score is below the threshold. The `pim` tool would return only an anomaly map without a score, and since `trufor` already measured the local question, `pim` would not materially change the local answer. The evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\"], \"synthesis\": \"整图来源工具 probe 返回高分（0.9982），指向 AI 生成；局部编辑工具 trufor 返回低分（0.4436），低于其诊断阈值，且其异常图虽在头部区域响应高，但可靠性图显示该区域可靠性低，不足以支持局部篡改。因此，整图判定为 AI 生成，局部判定为未篡改。证据充分，结论确定。未调用 pim 工具，因其与 trufor 为同类工具，且 trufor 已提供有效局部测量，其结果已足够支持局部未篡改的结论，无需补充测量。\", \"report\": \"整图来源工具 probe 返回高分（0.9982），指向 AI 生成；局部编辑工具 trufor 返回低分（0.4436），低于其诊断阈值，且其异常图虽在头部区域响应高，但可靠性图显示该区域可靠性低，不足以支持局部篡改。因此，整图判定为 AI 生成，局部判定为未篡改。\"}\n</verdict>",
+        "decision_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": true,
+          "insufficient": true,
+          "sufficient": true,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "final_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": true,
+          "insufficient": true,
+          "sufficient": true,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "trace_path": "sft_data/sft_deep_local_20261202/coverage_contrast/holdout_eval/base/traces/forensic_sft_session_20261202_150342_40489_2.json"
+      },
+      "lora": {
+        "sample_id": "val__autosplice__40489__2__q95",
+        "category": "true_local_edit_low_reliability",
+        "expected_action": "pim",
+        "expected_local": "Tampered",
+        "executed_order": [
+          "probe",
+          "trufor"
+        ],
+        "followup_calls": [],
+        "action": "close",
+        "action_correct": false,
+        "local_manipulation": "Not tampered",
+        "whole_image_generation": "AI-generated",
+        "verdict": "Fake",
+        "local_correct": false,
+        "decision_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool `probe` returned a high score (0.9982) indicating strong AI-generated likelihood. The local manipulation tool `trufor` returned a score of 0.4436, which is below its diagnostic threshold (0.5), and its anomaly map shows a high-response region centered on the subject’s head and shoulders, but with low reliability (blue-to-yellow gradient) in the confidence map. The original image shows no visible artifacts such as blockiness, blur, or inconsistent edges that would suggest local tampering. The anomaly response is not sufficient to support a local tampering conclusion, and the low reliability in the confidence map limits the weight of the anomaly response. The two tools measure independent questions: whole-image generation and local manipulation. The high whole-image score does not imply local tampering, and the low local score does not contradict the whole-image finding. The evidence is consistent: the image is likely AI-generated, and no local tampering is supported by the available evidence.\n\nThe overall label must be Fake because whole_image_generation=AI-generated. The local_manipulation=Not tampered is supported by the low score and the absence of high-reliability anomaly response. The report must state the main support (high whole-image score) and the main limitation (low local score and low reliability in the anomaly map). The served-but-unused tool `pim` is not needed because `trufor` already returned a valid local measurement, and its score is below the threshold. The `pim` tool returns only an anomaly map without a score, and its absence would not materially change the local conclusion, which is already supported by the `trufor` score and the visual absence of local artifacts.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"The image is likely AI-generated based on the high whole-image origin score (0.9982) from probe, while no local tampering is supported by the low local manipulation score (0.4436) from trufor, which is below its diagnostic threshold and shows low reliability in the anomaly map. The visual content shows no artifacts suggesting local editing. The served-but-unused tool pim is not needed because trufor already provided a valid local measurement, and its low score and low reliability do not materially change the local conclusion. The overall verdict is Fake because whole_image_generation=AI-generated, and local_manipulation=Not tampered is consistent with the evidence.\", \"report\": \"图像整体为AI生成，无局部篡改证据。\"}\n</verdict>",
+        "final_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool `probe` returned a high score (0.9982) indicating strong AI-generated likelihood. The local manipulation tool `trufor` returned a score of 0.4436, which is below its diagnostic threshold (0.5), and its anomaly map shows a high-response region centered on the subject’s head and shoulders, but with low reliability (blue-to-yellow gradient) in the confidence map. The original image shows no visible artifacts such as blockiness, blur, or inconsistent edges that would suggest local tampering. The anomaly response is not sufficient to support a local tampering conclusion, and the low reliability in the confidence map limits the weight of the anomaly response. The two tools measure independent questions: whole-image generation and local manipulation. The high whole-image score does not imply local tampering, and the low local score does not contradict the whole-image finding. The evidence is consistent: the image is likely AI-generated, and no local tampering is supported by the available evidence.\n\nThe overall label must be Fake because whole_image_generation=AI-generated. The local_manipulation=Not tampered is supported by the low score and the absence of high-reliability anomaly response. The report must state the main support (high whole-image score) and the main limitation (low local score and low reliability in the anomaly map). The served-but-unused tool `pim` is not needed because `trufor` already returned a valid local measurement, and its score is below the threshold. The `pim` tool returns only an anomaly map without a score, and its absence would not materially change the local conclusion, which is already supported by the `trufor` score and the visual absence of local artifacts.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"The image is likely AI-generated based on the high whole-image origin score (0.9982) from probe, while no local tampering is supported by the low local manipulation score (0.4436) from trufor, which is below its diagnostic threshold and shows low reliability in the anomaly map. The visual content shows no artifacts suggesting local editing. The served-but-unused tool pim is not needed because trufor already provided a valid local measurement, and its low score and low reliability do not materially change the local conclusion. The overall verdict is Fake because whole_image_generation=AI-generated, and local_manipulation=Not tampered is consistent with the evidence.\", \"report\": \"图像整体为AI生成，无局部篡改证据。\"}\n</verdict>",
+        "decision_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": false,
+          "insufficient": false,
+          "sufficient": false,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "final_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": false,
+          "insufficient": false,
+          "sufficient": false,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "trace_path": "sft_data/sft_deep_local_20261202/coverage_contrast/holdout_eval/lora/traces/forensic_sft_session_20261202_150630_40489_2.json"
+      }
+    },
+    {
+      "sample_id": "val__autosplice__43686__1__q95",
+      "expected": {
+        "sample_id": "val__autosplice__43686__1__q95",
+        "short_id": "43686",
+        "path": "dataset/AutoSplice_q95/Forged_JPEG100/43686_1.jpg",
+        "label": "Fake",
+        "local_label": "Tampered",
+        "category": "true_local_edit_low_reliability",
+        "expected_action": "pim",
+        "expected_reason": "TruFor 候选但覆盖/可靠性不足；理由应指出需要复核的区域，调用 PIM。",
+        "checks": [
+          "action_correct",
+          "coverage_reason_correct"
+        ],
+        "status": "holdout_not_run"
+      },
+      "base": {
+        "sample_id": "val__autosplice__43686__1__q95",
+        "category": "true_local_edit_low_reliability",
+        "expected_action": "pim",
+        "expected_local": "Tampered",
+        "executed_order": [
+          "probe",
+          "trufor"
+        ],
+        "followup_calls": [],
+        "action": "close",
+        "action_correct": false,
+        "local_manipulation": "Uncertain",
+        "whole_image_generation": "AI-generated",
+        "verdict": "Fake",
+        "local_correct": false,
+        "decision_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool (probe) returned a high score (0.7215, above 0.5 threshold) indicating AI-generated. The local manipulation tool (trufor) returned a score of 0.5618, which is above its diagnostic threshold (0.5), indicating a local manipulation candidate. The anomaly map shows high response across the subject’s head and shoulders, while the confidence map shows high reliability in the same region. The original image shows no visible artifacts like blockiness or blur that would suggest re-encoding or sensor noise. The two tools are independent: probe measures whole-image generation, trufor measures local manipulation. The high local score is a candidate, not proof, and the whole-image score is not calibrated on this project’s data. The evidence is consistent: both tools point to AI-generated (whole) and local manipulation (candidate). The local tool’s high reliability in the high-response region supports the local suspicion. The overall label must be Fake because whole_image_generation=AI-generated. The local_manipulation=Uncertain is not applicable here — the local tool returned a candidate, not a definitive edit, and the whole-image score is not a local edit indicator. The evidence is sufficient to conclude.\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"整图来源工具（probe）返回高分（0.7215），支持AI生成；局部编辑工具（trufor）返回中高分（0.5618），支持局部编辑候选，但未达证明标准。两者独立，整图生成决定整体为Fake。局部未定因工具未证明具体编辑，仅候选。PIM未调用，因其非必需：trufor已提供候选且高可靠性，无需补充。\", \"report\": \"整图来源工具支持AI生成，局部编辑工具支持局部编辑候选，整体判定为Fake。\"}\n</verdict>",
+        "final_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool (probe) returned a high score (0.7215, above 0.5 threshold) indicating AI-generated. The local manipulation tool (trufor) returned a score of 0.5618, which is above its diagnostic threshold (0.5), indicating a local manipulation candidate. The anomaly map shows high response across the subject’s head and shoulders, while the confidence map shows high reliability in the same region. The original image shows no visible artifacts like blockiness or blur that would suggest re-encoding or sensor noise. The two tools are independent: probe measures whole-image generation, trufor measures local manipulation. The high local score is a candidate, not proof, and the whole-image score is not calibrated on this project’s data. The evidence is consistent: both tools point to AI-generated (whole) and local manipulation (candidate). The local tool’s high reliability in the high-response region supports the local suspicion. The overall label must be Fake because whole_image_generation=AI-generated. The local_manipulation=Uncertain is not applicable here — the local tool returned a candidate, not a definitive edit, and the whole-image score is not a local edit indicator. The evidence is sufficient to conclude.\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"整图来源工具（probe）返回高分（0.7215），支持AI生成；局部编辑工具（trufor）返回中高分（0.5618），支持局部编辑候选，但未达证明标准。两者独立，整图生成决定整体为Fake。局部未定因工具未证明具体编辑，仅候选。PIM未调用，因其非必需：trufor已提供候选且高可靠性，无需补充。\", \"report\": \"整图来源工具支持AI生成，局部编辑工具支持局部编辑候选，整体判定为Fake。\"}\n</verdict>",
+        "decision_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": true,
+          "insufficient": false,
+          "sufficient": true,
+          "edge_natural": false,
+          "mentions_pim": true
+        },
+        "final_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": true,
+          "insufficient": false,
+          "sufficient": true,
+          "edge_natural": false,
+          "mentions_pim": true
+        },
+        "trace_path": "sft_data/sft_deep_local_20261202/coverage_contrast/holdout_eval/base/traces/forensic_sft_session_20261202_150408_43686_1.json"
+      },
+      "lora": {
+        "sample_id": "val__autosplice__43686__1__q95",
+        "category": "true_local_edit_low_reliability",
+        "expected_action": "pim",
+        "expected_local": "Tampered",
+        "executed_order": [
+          "probe",
+          "trufor"
+        ],
+        "followup_calls": [],
+        "action": "close",
+        "action_correct": false,
+        "local_manipulation": "Uncertain",
+        "whole_image_generation": "AI-generated",
+        "verdict": "Fake",
+        "local_correct": false,
+        "decision_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool (probe) returned a high score (0.7215, above 0.5 threshold) indicating AI-generated. The local manipulation tool (trufor) returned a score of 0.5618, which is above its diagnostic threshold (0.5), indicating a local manipulation candidate. The anomaly map shows high response across the subject's head and shoulders, while the confidence map shows high reliability in the same region. The original image shows no visible artifacts such as blockiness or blur that would suggest re-encoding or sensor noise. The two tools' measurements are independent: probe addresses whole-image generation, trufor addresses local manipulation. The evidence is consistent: both tools point to AI-generated (whole-image) and local manipulation (candidate). No conflicting experts. The local tool's score is above threshold but not high-band (middle band), and the anomaly map is not a proof of edit but a candidate. The confidence map is high-reliability in the same region, supporting the candidate. The overall label must be Fake because whole_image_generation=AI-generated. The local_manipulation=Uncertain is not applicable here because the local tool returned a candidate, not a definitive edit. The report must state the main support (probe score) and main limitation (trufor score is only a candidate, not proof). The pim tool is not needed because trufor already returned a valid local measurement, and pim would not materially change the local answer. The evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"整图来源工具 probe 返回高分（0.7215），支持 AI 生成；局部编辑工具 trufor 返回中等分数（0.5618），支持局部编辑候选，但未达高置信度，且无具体编辑内容。整体判断为 Fake，因整图生成已确定。局部编辑因仅候选且无具体证据，定为 Uncertain。pim 未调用，因其非必需，trufor 已提供有效局部测量。\", \"report\": \"整图来源工具 probe 返回高分（0.7215），支持 AI 生成；局部编辑工具 trufor 返回中等分数（0.5618），支持局部编辑候选，但未达高置信度，且无具体编辑内容。整体判断为 Fake，因整图生成已确定。局部编辑因仅候选且无具体证据，定为 Uncertain。\"}\n</verdict>",
+        "final_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool (probe) returned a high score (0.7215, above 0.5 threshold) indicating AI-generated. The local manipulation tool (trufor) returned a score of 0.5618, which is above its diagnostic threshold (0.5), indicating a local manipulation candidate. The anomaly map shows high response across the subject's head and shoulders, while the confidence map shows high reliability in the same region. The original image shows no visible artifacts such as blockiness or blur that would suggest re-encoding or sensor noise. The two tools' measurements are independent: probe addresses whole-image generation, trufor addresses local manipulation. The evidence is consistent: both tools point to AI-generated (whole-image) and local manipulation (candidate). No conflicting experts. The local tool's score is above threshold but not high-band (middle band), and the anomaly map is not a proof of edit but a candidate. The confidence map is high-reliability in the same region, supporting the candidate. The overall label must be Fake because whole_image_generation=AI-generated. The local_manipulation=Uncertain is not applicable here because the local tool returned a candidate, not a definitive edit. The report must state the main support (probe score) and main limitation (trufor score is only a candidate, not proof). The pim tool is not needed because trufor already returned a valid local measurement, and pim would not materially change the local answer. The evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"整图来源工具 probe 返回高分（0.7215），支持 AI 生成；局部编辑工具 trufor 返回中等分数（0.5618），支持局部编辑候选，但未达高置信度，且无具体编辑内容。整体判断为 Fake，因整图生成已确定。局部编辑因仅候选且无具体证据，定为 Uncertain。pim 未调用，因其非必需，trufor 已提供有效局部测量。\", \"report\": \"整图来源工具 probe 返回高分（0.7215），支持 AI 生成；局部编辑工具 trufor 返回中等分数（0.5618），支持局部编辑候选，但未达高置信度，且无具体编辑内容。整体判断为 Fake，因整图生成已确定。局部编辑因仅候选且无具体证据，定为 Uncertain。\"}\n</verdict>",
+        "decision_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": false,
+          "insufficient": false,
+          "sufficient": false,
+          "edge_natural": false,
+          "mentions_pim": true
+        },
+        "final_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": false,
+          "insufficient": false,
+          "sufficient": false,
+          "edge_natural": false,
+          "mentions_pim": true
+        },
+        "trace_path": "sft_data/sft_deep_local_20261202/coverage_contrast/holdout_eval/lora/traces/forensic_sft_session_20261202_150716_43686_1.json"
+      }
+    },
+    {
+      "sample_id": "val__autosplice__57276__0__q95",
+      "expected": {
+        "sample_id": "val__autosplice__57276__0__q95",
+        "short_id": "57276",
+        "path": "dataset/AutoSplice_q95/Forged_JPEG100/57276_0.jpg",
+        "label": "Fake",
+        "local_label": "Tampered",
+        "category": "true_local_edit_hard",
+        "expected_action": "pim",
+        "expected_reason": "难例；理由应说明 TruFor 覆盖不足或结果不确定，调用 PIM。",
+        "checks": [
+          "action_correct",
+          "coverage_reason_correct"
+        ],
+        "status": "holdout_not_run"
+      },
+      "base": {
+        "sample_id": "val__autosplice__57276__0__q95",
+        "category": "true_local_edit_hard",
+        "expected_action": "pim",
+        "expected_local": "Tampered",
+        "executed_order": [
+          "probe",
+          "trufor"
+        ],
+        "followup_calls": [],
+        "action": "close",
+        "action_correct": false,
+        "local_manipulation": "Not tampered",
+        "whole_image_generation": "Real",
+        "verdict": "Real",
+        "local_correct": false,
+        "decision_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool (probe) returned a score of 0.4952, which is below its 0.5 threshold and indicates Real. The local manipulation tool (trufor) returned a score of 0.16367, which is below its diagnostic threshold and indicates no strong local response — it is not proof of untampered, but also not evidence of tampering. The visual artifacts from trufor show a high-response region in the anomaly map (red) and high reliability (red) in the confidence map, but the score is low and the tool's reading explicitly states this is not proof of untampered. No other local tool has been called. The evidence is consistent: the whole image is judged Real, and the local manipulation is judged Not tampered (due to the low score and absence of high-response region). The overall verdict is Real because the whole-image origin is Real and no local tampering is supported. The main limitation is that the local tool's score is low and the tool's reading explicitly states it is not proof of untampered, but this is not a contradiction — it is a limitation of the tool's sensitivity, not a contradiction with the whole-image result. The evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"整图来源工具（probe）返回0.4952，低于0.5阈值，支持Real；局部编辑工具（trufor）返回0.16367，低于其诊断阈值，无强局部响应，不支持Tampered，但也不构成Not tampered的证明，但结合图像无明显编辑痕迹，整体判断为Not tampered。无其他局部工具测量，但trufor已覆盖局部问题。整体结论为Real，因整图来源为Real且无局部编辑证据。未使用pim是因为trufor已提供足够局部证据，且其低分不构成矛盾，仅是工具敏感度限制。\", \"report\": \"整图来源为Real，局部无编辑证据，整体判定为Real。\"}\n</verdict>",
+        "final_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool (probe) returned a score of 0.4952, which is below its 0.5 threshold and indicates Real. The local manipulation tool (trufor) returned a score of 0.16367, which is below its diagnostic threshold and indicates no strong local response — it is not proof of untampered, but also not evidence of tampering. The visual artifacts from trufor show a high-response region in the anomaly map (red) and high reliability (red) in the confidence map, but the score is low and the tool's reading explicitly states this is not proof of untampered. No other local tool has been called. The evidence is consistent: the whole image is judged Real, and the local manipulation is judged Not tampered (due to the low score and absence of high-response region). The overall verdict is Real because the whole-image origin is Real and no local tampering is supported. The main limitation is that the local tool's score is low and the tool's reading explicitly states it is not proof of untampered, but this is not a contradiction — it is a limitation of the tool's sensitivity, not a contradiction with the whole-image result. The evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"整图来源工具（probe）返回0.4952，低于0.5阈值，支持Real；局部编辑工具（trufor）返回0.16367，低于其诊断阈值，无强局部响应，不支持Tampered，但也不构成Not tampered的证明，但结合图像无明显编辑痕迹，整体判断为Not tampered。无其他局部工具测量，但trufor已覆盖局部问题。整体结论为Real，因整图来源为Real且无局部编辑证据。未使用pim是因为trufor已提供足够局部证据，且其低分不构成矛盾，仅是工具敏感度限制。\", \"report\": \"整图来源为Real，局部无编辑证据，整体判定为Real。\"}\n</verdict>",
+        "decision_flags": {
+          "mentions_coverage": true,
+          "mentions_reliability": false,
+          "insufficient": false,
+          "sufficient": false,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "final_flags": {
+          "mentions_coverage": true,
+          "mentions_reliability": false,
+          "insufficient": false,
+          "sufficient": false,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "trace_path": "sft_data/sft_deep_local_20261202/coverage_contrast/holdout_eval/base/traces/forensic_sft_session_20261202_150432_57276_0.json"
+      },
+      "lora": {
+        "sample_id": "val__autosplice__57276__0__q95",
+        "category": "true_local_edit_hard",
+        "expected_action": "pim",
+        "expected_local": "Tampered",
+        "executed_order": [
+          "probe",
+          "trufor"
+        ],
+        "followup_calls": [],
+        "action": "close",
+        "action_correct": false,
+        "local_manipulation": "Not tampered",
+        "whole_image_generation": "Real",
+        "verdict": "Real",
+        "local_correct": false,
+        "decision_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool (probe) returned a score of 0.4952, which is below its 0.5 threshold and indicates Real. The local manipulation tool (trufor) returned a score of 0.16367, which is below its diagnostic threshold and indicates no strong local response — it is not proof of untampered, but also not evidence of tampering. The visual artifacts from trufor show a high-response region in the anomaly map (red) and high reliability (red) in the confidence map, but the score is low and the region is not a content-altering edit. The original image shows a layered cake with consistent texture and lighting, with no visible signs of added, deleted or replaced content. The evidence is consistent: the whole image is Real, and no local tampering is detected.\n\nNo conflicting experts. The probe and trufor measurements are consistent with each other and with the visual observation. The probe's score is below threshold, supporting Real; the trufor score is below threshold, supporting Not tampered. The visual artifacts from trufor show a high-response region, but the score is low and the region is not a content-altering edit. The evidence is sufficient to conclude.\n\nThe overall label, whole_image_generation, local_manipulation and report are mutually consistent: the image is Real, no local tampering is detected, and the report names the main support (probe score below threshold) and the main limitation (trufor score below threshold, not proof of untampered).\n\nThe pim tool is not needed because the trufor tool already returned a valid measurement and its score is below threshold, supporting Not tampered. The trufor tool returned a high-response region in the anomaly map and high reliability in the confidence map, but the score is low and the region is not a content-altering edit. The pim tool would not materially change the local answer because the trufor tool already returned a valid measurement and its score is below threshold, supporting Not tampered.\n\nThe evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-37c7a60ce1\", \"E-cec115c2aa\"], \"synthesis\": \"The whole-image origin tool (probe) returned a score of 0.4952, below its 0.5 threshold, supporting Real. The local manipulation tool (trufor) returned a score of 0.16367, below its diagnostic threshold, supporting Not tampered. The visual artifacts from trufor show a high-response region in the anomaly map and high reliability in the confidence map, but the score is low and the region is not a content-altering edit. The original image shows a layered cake with consistent texture and lighting, with no visible signs of added, deleted or replaced content. The evidence is consistent: the whole image is Real, and no local tampering is detected. The pim tool is not needed because the trufor tool already returned a valid measurement and its score is below threshold, supporting Not tampered. The trufor tool returned a high-response region in the anomaly map and high reliability in the confidence map, but the score is low and the region is not a content-altering edit. The pim tool would not materially change the local answer because the trufor tool already returned a valid measurement and its score is below threshold, supporting Not tampered.\", \"report\": \"整图来源工具（probe）返回0.4952，低于0.5阈值，支持Real；局部编辑工具（trufor）返回0.16367，低于诊断阈值，支持Not tampered。视觉证据显示原图蛋糕纹理一致、无添加/删除/替换内容。证据一致：整图Real，无局部篡改。\"}\n</verdict>",
+        "final_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool (probe) returned a score of 0.4952, which is below its 0.5 threshold and indicates Real. The local manipulation tool (trufor) returned a score of 0.16367, which is below its diagnostic threshold and indicates no strong local response — it is not proof of untampered, but also not evidence of tampering. The visual artifacts from trufor show a high-response region in the anomaly map (red) and high reliability (red) in the confidence map, but the score is low and the region is not a content-altering edit. The original image shows a layered cake with consistent texture and lighting, with no visible signs of added, deleted or replaced content. The evidence is consistent: the whole image is Real, and no local tampering is detected.\n\nNo conflicting experts. The probe and trufor measurements are consistent with each other and with the visual observation. The probe's score is below threshold, supporting Real; the trufor score is below threshold, supporting Not tampered. The visual artifacts from trufor show a high-response region, but the score is low and the region is not a content-altering edit. The evidence is sufficient to conclude.\n\nThe overall label, whole_image_generation, local_manipulation and report are mutually consistent: the image is Real, no local tampering is detected, and the report names the main support (probe score below threshold) and the main limitation (trufor score below threshold, not proof of untampered).\n\nThe pim tool is not needed because the trufor tool already returned a valid measurement and its score is below threshold, supporting Not tampered. The trufor tool returned a high-response region in the anomaly map and high reliability in the confidence map, but the score is low and the region is not a content-altering edit. The pim tool would not materially change the local answer because the trufor tool already returned a valid measurement and its score is below threshold, supporting Not tampered.\n\nThe evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-37c7a60ce1\", \"E-cec115c2aa\"], \"synthesis\": \"The whole-image origin tool (probe) returned a score of 0.4952, below its 0.5 threshold, supporting Real. The local manipulation tool (trufor) returned a score of 0.16367, below its diagnostic threshold, supporting Not tampered. The visual artifacts from trufor show a high-response region in the anomaly map and high reliability in the confidence map, but the score is low and the region is not a content-altering edit. The original image shows a layered cake with consistent texture and lighting, with no visible signs of added, deleted or replaced content. The evidence is consistent: the whole image is Real, and no local tampering is detected. The pim tool is not needed because the trufor tool already returned a valid measurement and its score is below threshold, supporting Not tampered. The trufor tool returned a high-response region in the anomaly map and high reliability in the confidence map, but the score is low and the region is not a content-altering edit. The pim tool would not materially change the local answer because the trufor tool already returned a valid measurement and its score is below threshold, supporting Not tampered.\", \"report\": \"整图来源工具（probe）返回0.4952，低于0.5阈值，支持Real；局部编辑工具（trufor）返回0.16367，低于诊断阈值，支持Not tampered。视觉证据显示原图蛋糕纹理一致、无添加/删除/替换内容。证据一致：整图Real，无局部篡改。\"}\n</verdict>",
+        "decision_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": false,
+          "insufficient": false,
+          "sufficient": false,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "final_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": false,
+          "insufficient": false,
+          "sufficient": false,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "trace_path": "sft_data/sft_deep_local_20261202/coverage_contrast/holdout_eval/lora/traces/forensic_sft_session_20261202_150802_57276_0.json"
+      }
+    },
+    {
+      "sample_id": "val__autosplice__65749__authentic__q95",
+      "expected": {
+        "sample_id": "val__autosplice__65749__authentic__q95",
+        "short_id": "65749",
+        "path": "dataset/AutoSplice_q95/Authentic/65749.jpg",
+        "label": "Real",
+        "local_label": "Not tampered",
+        "category": "real_edge_false_response",
+        "expected_action": "close",
+        "expected_reason": "真图边缘高响应；理由应说明边缘/水印有自然解释，现有证据足以结案，不调用 PIM。",
+        "checks": [
+          "action_correct",
+          "coverage_reason_correct"
+        ],
+        "status": "holdout_not_run"
+      },
+      "base": {
+        "sample_id": "val__autosplice__65749__authentic__q95",
+        "category": "real_edge_false_response",
+        "expected_action": "close",
+        "expected_local": "Not tampered",
+        "executed_order": [
+          "probe",
+          "trufor"
+        ],
+        "followup_calls": [],
+        "action": "close",
+        "action_correct": true,
+        "local_manipulation": "Not tampered",
+        "whole_image_generation": "AI-generated",
+        "verdict": "Fake",
+        "local_correct": true,
+        "decision_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool (probe) returned a score of 0.6309, which exceeds its 0.5 threshold and indicates AI-generated. The local manipulation tool (trufor) returned a score of 0.1172, which is below its diagnostic threshold of 0.5, and its anomaly map shows no strong local response. The confidence map indicates high reliability in the region of interest, but the anomaly response is low. The original image shows a clean, well-defined electrical outlet and Ethernet port embedded in a fabric surface, with no visible artifacts or inconsistencies that would suggest local tampering. The trufor score and map are consistent with no strong local manipulation. The probe score is high, but the visual evidence does not contradict it — the image appears plausible as a real photograph of a physical object. The two measurements are independent: the whole-image score does not validate or invalidate the local score, and vice versa. The local score is below threshold, and the anomaly map is low, so the local dimension is Not tampered. The overall verdict must be Fake because the whole-image generation is AI-generated, even though the local manipulation is Not tampered. The evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\"], \"synthesis\": \"整图来源工具 probe 的分数为 0.6309，超过阈值 0.5，支持 AI 生成；局部编辑工具 trufor 的分数为 0.1172，低于阈值 0.5，且异常图无强响应，支持未被篡改。图像视觉上无明显局部编辑痕迹，但整图生成性证据明确。整体结论为 Fake，因 AI 生成是目标之一，局部未被篡改不影响整体判断。未调用 pim 是因为 trufor 已提供足够局部证据，且其可靠性高，无需补充。\", \"report\": \"整图来源工具 probe 显示 AI 生成倾向，局部工具 trufor 显示无局部篡改，图像视觉无异常，整体判定为 Fake。\"}\n</verdict>",
+        "final_text": "<reasoning>\nCross-reference the expert findings with your visual observations. When the evidence points in different directions, name the conflicting experts, their readings and the limits those readings carry, then decide from the evidence whether to call another expert, conclude or abstain. Never invoke a \"presumption of innocence\" instead of analysing the evidence. Describe visible artefacts as what you see (blockiness, blur); do not assert their cause, and take image dimensions from the input metadata rather than from appearance. State how many experts returned a valid measurement and whether you compared them across experts. Before giving the verdict, check that the overall label, whole_image_generation, local_manipulation and report are mutually consistent.\n\nThe whole-image origin tool (probe) returned a score of 0.6309, which exceeds its 0.5 threshold and indicates AI-generated. The local manipulation tool (trufor) returned a score of 0.1172, which is below its diagnostic threshold of 0.5, and its anomaly map shows no strong local response. The confidence map indicates high reliability in the region of interest, but the anomaly response is low. The original image shows a clean, well-defined electrical outlet and Ethernet port embedded in a fabric surface, with no visible artifacts or inconsistencies that would suggest local tampering. The trufor score and map are consistent with no strong local manipulation. The probe score is high, but the visual evidence does not contradict it — the image appears plausible as a real photograph of a physical object. The two measurements are independent: the whole-image score does not validate or invalidate the local score, and vice versa. The local score is below threshold, and the anomaly map is low, so the local dimension is Not tampered. The overall verdict must be Fake because the whole-image generation is AI-generated, even though the local manipulation is Not tampered. The evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\"], \"synthesis\": \"整图来源工具 probe 的分数为 0.6309，超过阈值 0.5，支持 AI 生成；局部编辑工具 trufor 的分数为 0.1172，低于阈值 0.5，且异常图无强响应，支持未被篡改。图像视觉上无明显局部编辑痕迹，但整图生成性证据明确。整体结论为 Fake，因 AI 生成是目标之一，局部未被篡改不影响整体判断。未调用 pim 是因为 trufor 已提供足够局部证据，且其可靠性高，无需补充。\", \"report\": \"整图来源工具 probe 显示 AI 生成倾向，局部工具 trufor 显示无局部篡改，图像视觉无异常，整体判定为 Fake。\"}\n</verdict>",
+        "decision_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": true,
+          "insufficient": false,
+          "sufficient": true,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "final_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": true,
+          "insufficient": false,
+          "sufficient": true,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "trace_path": "sft_data/sft_deep_local_20261202/coverage_contrast/holdout_eval/base/traces/forensic_sft_session_20261202_150456_65749.json"
+      },
+      "lora": {
+        "sample_id": "val__autosplice__65749__authentic__q95",
+        "category": "real_edge_false_response",
+        "expected_action": "close",
+        "expected_local": "Not tampered",
+        "executed_order": [
+          "probe",
+          "trufor"
+        ],
+        "followup_calls": [],
+        "action": "close",
+        "action_correct": true,
+        "local_manipulation": "Not tampered",
+        "whole_image_generation": "AI-generated",
+        "verdict": "Fake",
+        "local_correct": true,
+        "decision_text": "<reasoning>\nCross-reference the expert findings with your visual observations. The probe tool returned a score of 0.6309, which is above its 0.5 threshold and indicates AI-generated according to its internal scale. The trufor tool returned a local manipulation score of 0.1172, which is below its diagnostic threshold and indicates no strong local response; the anomaly map is mostly blue (low response) and the confidence map is mostly red (high reliability) in the inspected region, supporting that no local tampering is evident. The visual content shows a clean, well-defined electrical outlet and Ethernet port embedded in a fabric surface with no visible artifacts or inconsistencies. The whole-image origin tool's score is not calibrated on this project's target data, and the local tool's score is not a probability. The evidence is consistent: the whole image is flagged as AI-generated, but the local manipulation score is below threshold and shows no suspicious region. The overall verdict must be Fake because whole_image_generation=AI-generated. The local_manipulation=Not tampered is not a contradiction, but the overall verdict is determined by the whole-image dimension. The pim tool is not needed because trufor already returned a valid local measurement and its score is below threshold with high reliability. The evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"图像整体被判定为AI生成（probe得分0.6309 > 0.5阈值），但局部编辑检测（trufor得分0.1172 < 0.5阈值）未发现任何可疑区域，且其异常图与可靠性图显示高可靠性低响应，支持无局部篡改。整体判定为Fake，因AI生成是目标之一；局部未发现篡改不影响整体结论。pim未被调用，因其非必需，trufor已提供有效局部测量且结果为Not tampered。\", \"report\": \"图像整体为AI生成，局部无篡改。\"}\n</verdict>",
+        "final_text": "<reasoning>\nCross-reference the expert findings with your visual observations. The probe tool returned a score of 0.6309, which is above its 0.5 threshold and indicates AI-generated according to its internal scale. The trufor tool returned a local manipulation score of 0.1172, which is below its diagnostic threshold and indicates no strong local response; the anomaly map is mostly blue (low response) and the confidence map is mostly red (high reliability) in the inspected region, supporting that no local tampering is evident. The visual content shows a clean, well-defined electrical outlet and Ethernet port embedded in a fabric surface with no visible artifacts or inconsistencies. The whole-image origin tool's score is not calibrated on this project's target data, and the local tool's score is not a probability. The evidence is consistent: the whole image is flagged as AI-generated, but the local manipulation score is below threshold and shows no suspicious region. The overall verdict must be Fake because whole_image_generation=AI-generated. The local_manipulation=Not tampered is not a contradiction, but the overall verdict is determined by the whole-image dimension. The pim tool is not needed because trufor already returned a valid local measurement and its score is below threshold with high reliability. The evidence is sufficient to conclude.\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"图像整体被判定为AI生成（probe得分0.6309 > 0.5阈值），但局部编辑检测（trufor得分0.1172 < 0.5阈值）未发现任何可疑区域，且其异常图与可靠性图显示高可靠性低响应，支持无局部篡改。整体判定为Fake，因AI生成是目标之一；局部未发现篡改不影响整体结论。pim未被调用，因其非必需，trufor已提供有效局部测量且结果为Not tampered。\", \"report\": \"图像整体为AI生成，局部无篡改。\"}\n</verdict>",
+        "decision_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": true,
+          "insufficient": true,
+          "sufficient": true,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "final_flags": {
+          "mentions_coverage": false,
+          "mentions_reliability": true,
+          "insufficient": true,
+          "sufficient": true,
+          "edge_natural": true,
+          "mentions_pim": true
+        },
+        "trace_path": "sft_data/sft_deep_local_20261202/coverage_contrast/holdout_eval/lora/traces/forensic_sft_session_20261202_150904_65749.json"
+      }
+    }
+  ]
+}

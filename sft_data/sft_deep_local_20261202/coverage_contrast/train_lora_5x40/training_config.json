@@ -1,0 +1,46 @@
+{
+  "schema": "coverage_contrast_lora_config/1",
+  "status": "configured",
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  "data": {
+    "samples": 5,
+    "epochs": 8,
+    "steps": 40,
+    "request_mode": "deep",
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "selection": "selection.json",
+    "records": "records.json",
+    "loss_mode": "local_evidence_turns_only",
+    "supervision": "post-TruFor decision turn + final verdict; first TruFor call is context",
+    "dry_run": "dry_run.json"
+  },
+  "lora": {
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "optimizer": {
+    "name": "sgd",
+    "lr": 0.001,
+    "precision": "bfloat16",
+    "max_length": 14000,
+    "gradient_checkpointing": true,
+    "cuda_alloc_conf": "expandable_segments:True"
+  }
+}
