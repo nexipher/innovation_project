@@ -1734,3 +1734,12 @@
 * **涉及/修改的文件清单**：修改 `mllm/scripted_candidate.py`、`sft_data/sft_deep_local_20261202/{manifest.json,candidate_scripts.json,records.json,candidate_list_all.csv,report.md,traces/,review/}`、`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：8/8 轨迹 `model_concluded`，evidence/coverage/certainty pass；B2 suspicious evidence `E-59e1a3ec92` + `E-0952cd6326`，D1 `E-687b1f3f86` + `E-20760be592`，均与 evidence token 一致。审核页 B2/D1/D2/E1 四节和 A2 待审节均生成；E1 有船体区域原图/可靠性/PIM 放大，D2 有头部/上身放大和缺证据说明；mask 全部在折叠区。全量 `pytest -q`：**1722 passed, 4 skipped**。
 * **置信度或遗留待办（TODO）**：A2 的 `Not applicable → Not tampered` 映射仍待用户确认，确认前不进入训练清单；本轮只修订/整理，未训练、未转 final_v2、未使用 EditBench 100 对留出集、未改控制器/阈值/专家池。
+
+### [2026-12-02 10:05] - §14.36 SFT 候选审核状态与七条审核页
+
+* **当前操作动作**：更新候选状态：B2/D1/D2/E1 标“已通过初审”；A1/B1/C1 标“待审核”并补进同一审核页；A2 单列“仅供审核对照”，保留来源标签 `Not applicable`、候选 `Not tampered`、轨迹和 PIM 离线热图，注明局部编辑真值未核实并排除出拟训练清单。七条统一补首轮候选答复（画面描述/可见疑点/首调理由，脚本拟写）。
+* **对应计划锚点**：`plan.md` §14.36；`sft_data/sft_deep_local_20261202/review/index.html`。
+* **核心变更说明**：`manifest.json` 增加 `review_status`/`review_status_label`/`in_training_draft`；`candidate_list_all.csv` 同步三列；新增 `training_list_draft.csv`（仅 B2/D1/D2/E1）；审核页增加 A1/B1/C1 卡片、B2/D1/D2/E1 状态徽标和七条首轮答复块；A1/B1/C1 复制图像/热图/裁剪到 `review/assets/`；A2 状态改为仅供审核对照并写明真值未核实。
+* **涉及/修改的文件清单**：修改 `sft_data/sft_deep_local_20261202/{manifest.json,candidate_list_all.csv,report.md,review/index.html,review/assets/}`、新增 `training_list_draft.csv`、`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：审核页 8 个 section（A1/B1/C1/B2/D1/D2/E1 + A2），7 个首轮候选答复块；77 个相对引用全部存在；页面状态为 A1/B1/C1 待审核、B2/D1/D2/E1 已通过初审、A2 仅供审核对照。`training_list_draft.csv` 4 条（B2/D1/D2/E1）。全量 `pytest -q`：**1722 passed, 4 skipped**。
+* **置信度或遗留待办（TODO）**：A1/B1/C1 等用户审核确认；A2 的 `Not applicable → Not tampered` 映射和局部编辑真值仍待核实；确认前不训练、不转 final_v2、不使用 EditBench 100 对留出集。

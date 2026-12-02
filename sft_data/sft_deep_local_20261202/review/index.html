@@ -14,6 +14,11 @@ main{max-width:1400px;margin:0 auto;padding:22px}
 .cardhead h2{margin:0;font-size:20px}
 .badge{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
 .badge.bad{background:#b03a2e} .badge.good{background:#1e8449} .badge.warn{background:#b9770e}
+.badge.pending{background:#d68910} .badge.approved{background:#1e8449} .badge.ref{background:#566573}
+.first{background:#eef5fb;border-left:4px solid #2e86c1;padding:10px 14px;margin:10px 0 14px;border-radius:6px}
+.first h3{margin:0 0 6px;font-size:15px} .first p{margin:3px 0;font-size:14px}
+.scripted{font-size:12px;font-weight:400;color:#7f8c8d;margin-left:8px}
+.refrow{background:#f4f6f6}
 .sub{color:#4d5656;margin:8px 0 14px;font-size:14px}
 .panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .panels.small{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
@@ -44,18 +49,97 @@ a{color:#1a5276}
 </style></head><body>
 <header>
 <h1>深判局部证据 SFT 候选审核页</h1>
-<p>2026-12-02 · 修订版 · B2 / D1 / D2 / E1 四条轨迹 + A2 待审核项</p>
+<p>2026-12-02 · 七条审核状态 + A2 仅供审核对照</p>
 <p>assistant 文本是 scripted 候选写手；PROBE/TruFor/PIM 与证据 token 是真实运行。PIM 只有热图，没有图级分数/可靠性图。</p>
-<p>先看证据，再打开“真值 mask”折叠核对位置；所有图片使用相对路径，下载整个候选目录后可直接打开本页。</p>
+<p>先看证据，再打开折叠的真值 mask 核对位置；所有图片使用相对路径，下载整个候选目录后可直接打开本页。A1/B1/C1 待审核，B2/D1/D2/E1 已通过初审。</p>
 </header>
 <main>
 <p><a href="../candidate_list_all.csv">候选清单 CSV</a> · <a href="../report.md">候选说明 report.md</a> · <a href="../records.json">records.json</a> · <a href="../pim_measure_all/pim_measurements.json">PIM 统计</a></p>
-<table><thead><tr><th>#</th><th>sample</th><th>预期局部</th><th>候选总体/整图/局部</th><th>调用</th></tr></thead><tbody><tr><td><a href="#B2">B2</a></td><td>autosplice__40745__1__q95</td><td>Tampered</td><td>Fake/Uncertain/Tampered</td><td>probe_dino_expert → trufor_expert → pim_expert</td></tr><tr><td><a href="#D1">D1</a></td><td>autosplice__56646__0__q95</td><td>Tampered</td><td>Fake/Uncertain/Tampered</td><td>trufor_expert → pim_expert → probe_dino_expert</td></tr><tr><td><a href="#D2">D2</a></td><td>autosplice__45883__1__q95</td><td>Uncertain</td><td>Uncertain/Uncertain/Uncertain</td><td>trufor_expert → pim_expert → probe_dino_expert</td></tr><tr><td><a href="#E1">E1</a></td><td>autosplice__48152__0__q95</td><td>Tampered</td><td>Fake/Real/Tampered</td><td>probe_dino_expert → trufor_expert</td></tr><tr class="pendingrow"><td><a href="#A2">A2</a></td><td>genimage__SD14__084_sdv4_00020__q95</td><td>Not tampered*</td><td>Fake/AI-generated/Not tampered</td><td>probe → trufor</td></tr></tbody></table>
+<table><thead><tr><th>#</th><th>sample</th><th>审核状态</th><th>预期局部</th><th>候选总体/整图/局部</th><th>调用</th></tr></thead><tbody><tr><td><a href="#A1">A1</a></td><td>autosplice__45713__authentic__q95</td><td>待审核</td><td>Not tampered</td><td>Real/Real/Not tampered</td><td>probe_dino_expert → trufor_expert → pim_expert</td></tr><tr><td><a href="#B1">B1</a></td><td>autosplice__41158__authentic__q95</td><td>待审核</td><td>Not tampered</td><td>Uncertain/Uncertain/Not tampered</td><td>probe_dino_expert → trufor_expert</td></tr><tr><td><a href="#C1">C1</a></td><td>autosplice__40323__authentic__q95</td><td>待审核</td><td>Not tampered</td><td>Real/Real/Not tampered</td><td>probe_dino_expert → trufor_expert → pim_expert</td></tr><tr><td><a href="#B2">B2</a></td><td>autosplice__40745__1__q95</td><td>已通过初审</td><td>Tampered</td><td>Fake/Uncertain/Tampered</td><td>probe_dino_expert → trufor_expert → pim_expert</td></tr><tr><td><a href="#D1">D1</a></td><td>autosplice__56646__0__q95</td><td>已通过初审</td><td>Tampered</td><td>Fake/Uncertain/Tampered</td><td>trufor_expert → pim_expert → probe_dino_expert</td></tr><tr><td><a href="#D2">D2</a></td><td>autosplice__45883__1__q95</td><td>已通过初审</td><td>Uncertain</td><td>Uncertain/Uncertain/Uncertain</td><td>trufor_expert → pim_expert → probe_dino_expert</td></tr><tr><td><a href="#E1">E1</a></td><td>autosplice__48152__0__q95</td><td>已通过初审</td><td>Tampered</td><td>Fake/Real/Tampered</td><td>probe_dino_expert → trufor_expert</td></tr><tr class="refrow"><td><a href="#A2">A2</a></td><td>genimage__SD14__084_sdv4_00020__q95</td><td>仅供审核对照</td><td>Not tampered*</td><td>Fake/AI-generated/Not tampered</td><td>probe → trufor</td></tr></tbody></table>
 <p class="muted">* A2 的候选局部为 Not tampered，来源局部标签为 Not applicable；待你确认映射后再纳入训练清单。</p>
 
-<section class="card" id="B2">
-  <div class="cardhead"><h2>B2 · eb 40745_1</h2><span class="badge bad">局部：Tampered</span></div>
+
+<section class="card" id="A1">
+  <div class="cardhead"><h2>A1 · eb 45713</h2><div><span class="badge pending">待审核</span> <span class="badge good">局部：Not tampered</span></div></div>
+  <p class="sub">候选整体：<b>Real</b> / 整图 Real / 局部 Not tampered · certainty Medium · 调用：probe_dino_expert → trufor_expert → pim_expert</p>
+  <div class="first"><h3>首轮候选答复 <span class="scripted">脚本拟写，非 Qwen 输出</span></h3>
+<p><b>画面描述：</b>人物近景，画面左侧是面部和颈部，右侧有虚化的格纹前景；皮肤纹理、胡须和衣领细节可见，光线自然。</p>
+<p><b>可见疑点：</b>面部/颈部有大面积纹理，但看不出明确的添加、删除或替换边界；先确认整图来源，再决定是否做局部检查。</p>
+<p><b>首调理由（PROBE）：</b>整图来源尚未测量；先判断这张人像是否为 AI 生成。</p></div>
+  <div class="panels"><figure><a href="assets/A1_image.jpg" target="_blank"><img src="assets/A1_image.jpg" alt="待检图"></a><figcaption>待检图</figcaption></figure><figure><a href="assets/A1_trufor_anomaly.png" target="_blank"><img src="assets/A1_trufor_anomaly.png" alt="TruFor 异常图"></a><figcaption>TruFor 异常图</figcaption></figure><figure><a href="assets/A1_trufor_confidence.png" target="_blank"><img src="assets/A1_trufor_confidence.png" alt="TruFor 可靠性图"></a><figcaption>TruFor 可靠性图</figcaption></figure><figure><a href="assets/A1_pim.png" target="_blank"><img src="assets/A1_pim.png" alt="PIM 热图（本会话返回）"></a><figcaption>PIM 热图（本会话返回）</figcaption></figure></div>
+  <div class="notes"><div>
+    <h3>模型看到什么</h3><p>男子近景，面部/颈部纹理连续，右侧有虚化格纹前景；没有可见的拼接边。</p>
+    <h3>证据与依据</h3><p>PROBE 0.1516（Real）；TruFor 0.5359，高响应 12.8%；整图可靠性均值 0.850、整图低可靠 9.3%，面部/颈部区域在可靠性图上部分偏低。PIM 高响应仅 0.11%，没有补出连贯编辑区。</p>
+    <h3>为什么补测 / 结案</h3><p>热图命中但同区域是连续人像纹理，没有内容变化；因可靠性部分偏低调用 PIM 复核，PIM 没有补出连贯区域。局部足以排除编辑，结案 Not tampered。</p>
+  </div><aside>
+    <h3>审核提示</h3><p>这是“热图亮但证据不足/误响应”的对照；注意整图可靠性均值不等于面部/颈部区域可靠性。PIM 未补出编辑内容。</p>
+    <p class="kv"><span>审核状态</span><b>待审核</b></p>
+    <p class="kv"><span>预期局部</span><b>Not tampered</b></p>
+    <p class="kv"><span>证据 ID</span><code>E-072a0a221c, E-2050af05b8, E-af5097c699</code></p>
+    <p class="kv"><span>可疑区域引用</span><code>无（局部非 Tampered）</code></p>
+    <p class="kv"><span>TruFor 统计</span><code>peak 0.9759 · high 12.78% · 整图 conf 0.850 · 整图 low 9.33%</code></p>
+    <p class="kv"><span>PIM 统计</span><code>peak 0.6157 · high 0.11%</code></p>
+    <p class="kv"><span>轨迹</span><a href="../traces/forensic_sft_session_20261202_092842_45713.json">打开 JSON</a></p>
+  </aside></div>
+  <div class="focus"><h3>区域放大</h3><div class="panels small"><figure><a href="assets/A1_crop_image.jpg" target="_blank"><img src="assets/A1_crop_image.jpg" alt="区域原图"></a><figcaption>区域原图</figcaption></figure><figure><a href="assets/A1_crop_confidence.png" target="_blank"><img src="assets/A1_crop_confidence.png" alt="区域可靠性"></a><figcaption>区域可靠性</figcaption></figure><figure><a href="assets/A1_crop_pim.png" target="_blank"><img src="assets/A1_crop_pim.png" alt="区域 PIM"></a><figcaption>区域 PIM</figcaption></figure></div></div>
+  <p class="muted">无 mask（真实图）。</p>
+</section>
+<section class="card" id="B1">
+  <div class="cardhead"><h2>B1 · eb 41158</h2><div><span class="badge pending">待审核</span> <span class="badge good">局部：Not tampered</span></div></div>
+  <p class="sub">候选整体：<b>Uncertain</b> / 整图 Uncertain / 局部 Not tampered · certainty None · 调用：probe_dino_expert → trufor_expert</p>
+  <div class="first"><h3>首轮候选答复 <span class="scripted">脚本拟写，非 Qwen 输出</span></h3>
+<p><b>画面描述：</b>一名穿红色上衣的男子近景，面部朝向镜头，背景是虚化的户外；皮肤、胡须和衣领纹理自然。</p>
+<p><b>可见疑点：</b>画面没有明显的局部拼接边界；但整图来源仍需测量，尤其是人像皮肤可能让全局判别器给出高分。</p>
+<p><b>首调理由（PROBE）：</b>先测整图来源，避免把“人像纹理”直接当成生成或编辑证据。</p></div>
+  <div class="panels"><figure><a href="assets/B1_image.jpg" target="_blank"><img src="assets/B1_image.jpg" alt="待检图"></a><figcaption>待检图</figcaption></figure><figure><a href="assets/B1_trufor_anomaly.png" target="_blank"><img src="assets/B1_trufor_anomaly.png" alt="TruFor 异常图"></a><figcaption>TruFor 异常图</figcaption></figure><figure><a href="assets/B1_trufor_confidence.png" target="_blank"><img src="assets/B1_trufor_confidence.png" alt="TruFor 可靠性图"></a><figcaption>TruFor 可靠性图</figcaption></figure><figure><a href="assets/B1_pim.png" target="_blank"><img src="assets/B1_pim.png" alt="PIM 热图（未调用，仅离线对照）"></a><figcaption>PIM 热图（未调用，仅离线对照）</figcaption></figure></div>
+  <div class="notes"><div>
+    <h3>模型看到什么</h3><p>红衣男子近景，面部朝向镜头，皮肤/胡须/衣领连续；没有可见拼接边。</p>
+    <h3>证据与依据</h3><p>PROBE 0.9758 假高（人像近景），TruFor 0.1228 远低于阈值；高响应仅 0.24%，峰值在面部高光；整图可靠性均值 0.933、整图低可靠 0%。局部没有内容变化。</p>
+    <h3>为什么补测 / 结案</h3><p>局部弱响应不解决整图来源的不确定性；PIM 只覆盖局部，补测不能解决整图问题，因此不调用，整图 Uncertain、局部 Not tampered。</p>
+  </div><aside>
+    <h3>审核提示</h3><p>这是“图级高分但热图不支持局部”的对照；不要把 PROBE 高分改写成整图 AI-generated，也不要把局部弱响应写成 Tampered。</p>
+    <p class="kv"><span>审核状态</span><b>待审核</b></p>
+    <p class="kv"><span>预期局部</span><b>Not tampered</b></p>
+    <p class="kv"><span>证据 ID</span><code>E-576a9dc5be, E-eb371d6045</code></p>
+    <p class="kv"><span>可疑区域引用</span><code>无（局部非 Tampered）</code></p>
+    <p class="kv"><span>TruFor 统计</span><code>peak 0.5830 · high 0.24% · 整图 conf 0.933 · 整图 low 0.00%</code></p>
+    <p class="kv"><span>PIM 统计</span><code>离线 peak 0.3569 · high 0.00%</code></p>
+    <p class="kv"><span>轨迹</span><a href="../traces/forensic_sft_session_20261202_092910_41158.json">打开 JSON</a></p>
+  </aside></div>
+  <div class="focus"><h3>区域放大</h3><div class="panels small"><figure><a href="assets/B1_crop_image.jpg" target="_blank"><img src="assets/B1_crop_image.jpg" alt="区域原图"></a><figcaption>区域原图</figcaption></figure><figure><a href="assets/B1_crop_confidence.png" target="_blank"><img src="assets/B1_crop_confidence.png" alt="区域可靠性"></a><figcaption>区域可靠性</figcaption></figure><figure><a href="assets/B1_crop_pim.png" target="_blank"><img src="assets/B1_crop_pim.png" alt="区域 PIM"></a><figcaption>区域 PIM</figcaption></figure></div></div>
+  <p class="muted">无 mask（真实图）。</p>
+</section>
+<section class="card" id="C1">
+  <div class="cardhead"><h2>C1 · eb 40323</h2><div><span class="badge pending">待审核</span> <span class="badge good">局部：Not tampered</span></div></div>
+  <p class="sub">候选整体：<b>Real</b> / 整图 Real / 局部 Not tampered · certainty Medium · 调用：probe_dino_expert → trufor_expert → pim_expert</p>
+  <div class="first"><h3>首轮候选答复 <span class="scripted">脚本拟写，非 Qwen 输出</span></h3>
+<p><b>画面描述：</b>海滩上立着一块黄色菱形警示牌，牌面写着“SHARK SIGHTED TODAY / ENTER WATER AT OWN RISK”，并画有一条鲨鱼；背景是海面和沙滩。</p>
+<p><b>可见疑点：</b>警示牌的边缘、文字和鲨鱼图案对比很强，可能触发局部高响应；但这些都是牌面本身的内容，不能直接当成编辑。先测整图来源。</p>
+<p><b>首调理由（PROBE）：</b>整图来源尚未测量；先判断这张海滩照片是否为 AI 生成。</p></div>
+  <div class="panels"><figure><a href="assets/C1_image.jpg" target="_blank"><img src="assets/C1_image.jpg" alt="待检图"></a><figcaption>待检图</figcaption></figure><figure><a href="assets/C1_trufor_anomaly.png" target="_blank"><img src="assets/C1_trufor_anomaly.png" alt="TruFor 异常图"></a><figcaption>TruFor 异常图</figcaption></figure><figure><a href="assets/C1_trufor_confidence.png" target="_blank"><img src="assets/C1_trufor_confidence.png" alt="TruFor 可靠性图"></a><figcaption>TruFor 可靠性图</figcaption></figure><figure><a href="assets/C1_pim.png" target="_blank"><img src="assets/C1_pim.png" alt="PIM 热图（本会话返回）"></a><figcaption>PIM 热图（本会话返回）</figcaption></figure></div>
+  <div class="notes"><div>
+    <h3>模型看到什么</h3><p>海滩上的黄色“SHARK SIGHTED”警示牌，牌面文字和鲨鱼图案对比强；背景是海面和沙滩。</p>
+    <h3>证据与依据</h3><p>PROBE 0.0059（Real）；TruFor 0.5522，高响应 24.8%，峰值沿警示牌边框/画面右缘；整图可靠性均值 0.852、整图低可靠 11.5%，边缘/牌面区域在可靠性图上偏低。PIM 高响应 26.7%，也主要亮在牌面文字/边框。</p>
+    <h3>为什么补测 / 结案</h3><p>边缘和文字高响应可以有内容解释；因区域可靠性和边缘响应调用 PIM，PIM 仍亮在牌面/边框，没有补出新增内容。局部 Not tampered。</p>
+  </div><aside>
+    <h3>审核提示</h3><p>这是“水印/边缘/文字误响应”的对照；热图面积大不等于篡改，PIM 同区域高响应也不能单独证明编辑。</p>
+    <p class="kv"><span>审核状态</span><b>待审核</b></p>
+    <p class="kv"><span>预期局部</span><b>Not tampered</b></p>
+    <p class="kv"><span>证据 ID</span><code>E-e9e1ee701c, E-697d4721ca, E-20e14a591c</code></p>
+    <p class="kv"><span>可疑区域引用</span><code>无（局部非 Tampered）</code></p>
+    <p class="kv"><span>TruFor 统计</span><code>peak 0.9586 · high 24.82% · 整图 conf 0.852 · 整图 low 11.48%</code></p>
+    <p class="kv"><span>PIM 统计</span><code>peak 0.8588 · high 26.66%</code></p>
+    <p class="kv"><span>轨迹</span><a href="../traces/forensic_sft_session_20261202_092910_40323.json">打开 JSON</a></p>
+  </aside></div>
+  <div class="focus"><h3>区域放大</h3><div class="panels small"><figure><a href="assets/C1_crop_image.jpg" target="_blank"><img src="assets/C1_crop_image.jpg" alt="区域原图"></a><figcaption>区域原图</figcaption></figure><figure><a href="assets/C1_crop_confidence.png" target="_blank"><img src="assets/C1_crop_confidence.png" alt="区域可靠性"></a><figcaption>区域可靠性</figcaption></figure><figure><a href="assets/C1_crop_pim.png" target="_blank"><img src="assets/C1_crop_pim.png" alt="区域 PIM"></a><figcaption>区域 PIM</figcaption></figure></div></div>
+  <p class="muted">无 mask（真实图）。</p>
+</section><section class="card" id="B2">
+  <div class="cardhead"><h2>B2 · eb 40745_1</h2><span class="badge approved">已通过初审</span><span class="badge bad">局部：Tampered</span></div>
   <p class="sub">候选整体：<b>Fake</b> / 整图 Uncertain / 局部 Tampered · certainty Medium · 调用：probe_dino_expert → trufor_expert → pim_expert</p>
+  <div class="first"><h3>首轮候选答复 <span class="scripted">脚本拟写，非 Qwen 输出</span></h3>
+<p><b>画面描述：</b>画面右侧立着一组路侧标志：上方黄色菱形牌、下方圆形箭头牌和一块空白横牌；牌面与天空、立柱的边界较硬，空白横牌尤其像后贴上去的。</p>
+<p><b>可见疑点：</b>标志牌整体可能有局部替换，但先测整图来源，再核对牌面区域的异常与可靠性。</p>
+<p><b>首调理由（PROBE）：</b>整图来源尚未测量；先判断这张路侧标志照片是否为 AI 生成。</p></div>
   <div class="panels"><figure><a href="assets/B2_image.jpg" target="_blank"><img src="assets/B2_image.jpg" alt="待检图"></a><figcaption>待检图</figcaption></figure><figure><a href="assets/B2_trufor_anomaly.png" target="_blank"><img src="assets/B2_trufor_anomaly.png" alt="TruFor 异常图"></a><figcaption>TruFor 异常图</figcaption></figure><figure><a href="assets/B2_trufor_confidence.png" target="_blank"><img src="assets/B2_trufor_confidence.png" alt="TruFor 可靠性图"></a><figcaption>TruFor 可靠性图</figcaption></figure><figure><a href="assets/B2_pim.png" target="_blank"><img src="assets/B2_pim.png" alt="PIM 热图（本会话返回）"></a><figcaption>PIM 热图（本会话返回）</figcaption></figure></div>
   <div class="notes">
     <div>
@@ -68,7 +152,7 @@ a{color:#1a5276}
       <p class="kv"><span>预期局部</span><b>Tampered</b></p>
       <p class="kv"><span>证据 ID</span><code>E-aae126d96e, E-59e1a3ec92, E-0952cd6326</code></p>
       <p class="kv"><span>可疑区域引用</span><code>E-59e1a3ec92, E-0952cd6326</code></p>
-      <p class="kv"><span>TruFor 统计</span><code>peak 0.9752 · high 3.23% · conf 0.938 · low 1.11%</code></p>
+      <p class="kv"><span>TruFor 统计</span><code>peak 0.9752 · high 3.23% · 整图 conf 0.938 · 整图 low 1.11%</code></p>
       <p class="kv"><span>PIM 统计</span><code>peak 0.9961 · high 38.89%</code></p>
       <p class="kv"><span>轨迹</span><a href="../traces/forensic_sft_session_20261202_092910_40745_1.json">打开 JSON</a></p>
     </aside>
@@ -82,8 +166,12 @@ a{color:#1a5276}
 </section>
 
 <section class="card" id="D1">
-  <div class="cardhead"><h2>D1 · eb 56646_0</h2><span class="badge bad">局部：Tampered</span></div>
+  <div class="cardhead"><h2>D1 · eb 56646_0</h2><span class="badge approved">已通过初审</span><span class="badge bad">局部：Tampered</span></div>
   <p class="sub">候选整体：<b>Fake</b> / 整图 Uncertain / 局部 Tampered · certainty Medium · 调用：trufor_expert → pim_expert → probe_dino_expert</p>
+  <div class="first"><h3>首轮候选答复 <span class="scripted">脚本拟写，非 Qwen 输出</span></h3>
+<p><b>画面描述：</b>黑白人像，男子戴眼镜、长发；头部和面部像从另一张图里剪出来贴在灰色背景上，头发/脸颊边缘和背景过渡生硬。</p>
+<p><b>可见疑点：</b>头部是具体可疑区域；TruFor 对这种剪贴式替换可能给出低分，但仍要看该区域的异常图和可靠性。</p>
+<p><b>首调理由（TRUFOR）：</b>先检查头部/面部区域的局部响应和可靠性。</p></div>
   <div class="panels"><figure><a href="assets/D1_image.jpg" target="_blank"><img src="assets/D1_image.jpg" alt="待检图"></a><figcaption>待检图</figcaption></figure><figure><a href="assets/D1_trufor_anomaly.png" target="_blank"><img src="assets/D1_trufor_anomaly.png" alt="TruFor 异常图"></a><figcaption>TruFor 异常图</figcaption></figure><figure><a href="assets/D1_trufor_confidence.png" target="_blank"><img src="assets/D1_trufor_confidence.png" alt="TruFor 可靠性图"></a><figcaption>TruFor 可靠性图</figcaption></figure><figure><a href="assets/D1_pim.png" target="_blank"><img src="assets/D1_pim.png" alt="PIM 热图（本会话返回）"></a><figcaption>PIM 热图（本会话返回）</figcaption></figure></div>
   <div class="notes">
     <div>
@@ -96,7 +184,7 @@ a{color:#1a5276}
       <p class="kv"><span>预期局部</span><b>Tampered</b></p>
       <p class="kv"><span>证据 ID</span><code>E-687b1f3f86, E-20760be592, E-3509e162c3</code></p>
       <p class="kv"><span>可疑区域引用</span><code>E-687b1f3f86, E-20760be592</code></p>
-      <p class="kv"><span>TruFor 统计</span><code>peak 0.8548 · high 28.46% · conf 0.780 · low 22.13%</code></p>
+      <p class="kv"><span>TruFor 统计</span><code>peak 0.8548 · high 28.46% · 整图 conf 0.780 · 整图 low 22.13%</code></p>
       <p class="kv"><span>PIM 统计</span><code>peak 0.9961 · high 45.96%</code></p>
       <p class="kv"><span>轨迹</span><a href="../traces/forensic_sft_session_20261202_092911_56646_0.json">打开 JSON</a></p>
     </aside>
@@ -110,8 +198,12 @@ a{color:#1a5276}
 </section>
 
 <section class="card" id="D2">
-  <div class="cardhead"><h2>D2 · eb 45883_1</h2><span class="badge warn">局部：Uncertain</span></div>
+  <div class="cardhead"><h2>D2 · eb 45883_1</h2><span class="badge approved">已通过初审</span><span class="badge warn">局部：Uncertain</span></div>
   <p class="sub">候选整体：<b>Uncertain</b> / 整图 Uncertain / 局部 Uncertain · certainty None · 调用：trufor_expert → pim_expert → probe_dino_expert</p>
+  <div class="first"><h3>首轮候选答复 <span class="scripted">脚本拟写，非 Qwen 输出</span></h3>
+<p><b>画面描述：</b>女子对着麦克风唱歌，头发和肩部与背景之间有轻微不连续；面部/上身像被放在另一张照片里。</p>
+<p><b>可见疑点：</b>头部/上身是具体可疑区域；先让 TruFor 检查该区域的响应和可靠性。</p>
+<p><b>首调理由（TRUFOR）：</b>检查头部/上身的局部异常和可靠性。</p></div>
   <div class="panels"><figure><a href="assets/D2_image.jpg" target="_blank"><img src="assets/D2_image.jpg" alt="待检图"></a><figcaption>待检图</figcaption></figure><figure><a href="assets/D2_trufor_anomaly.png" target="_blank"><img src="assets/D2_trufor_anomaly.png" alt="TruFor 异常图"></a><figcaption>TruFor 异常图</figcaption></figure><figure><a href="assets/D2_trufor_confidence.png" target="_blank"><img src="assets/D2_trufor_confidence.png" alt="TruFor 可靠性图"></a><figcaption>TruFor 可靠性图</figcaption></figure><figure><a href="assets/D2_pim.png" target="_blank"><img src="assets/D2_pim.png" alt="PIM 热图（本会话返回）"></a><figcaption>PIM 热图（本会话返回）</figcaption></figure></div>
   <div class="notes">
     <div>
@@ -124,7 +216,7 @@ a{color:#1a5276}
       <p class="kv"><span>预期局部</span><b>Uncertain</b></p>
       <p class="kv"><span>证据 ID</span><code>E-aeec9c0290, E-abb7a188be, E-19bd224080</code></p>
       <p class="kv"><span>可疑区域引用</span><code>无（局部非 Tampered）</code></p>
-      <p class="kv"><span>TruFor 统计</span><code>peak 0.9753 · high 7.05% · conf 0.831 · low 5.81%</code></p>
+      <p class="kv"><span>TruFor 统计</span><code>peak 0.9753 · high 7.05% · 整图 conf 0.831 · 整图 low 5.81%</code></p>
       <p class="kv"><span>PIM 统计</span><code>peak 0.9961 · high 24.35%</code></p>
       <p class="kv"><span>轨迹</span><a href="../traces/forensic_sft_session_20261202_092911_45883_1.json">打开 JSON</a></p>
     </aside>
@@ -138,8 +230,12 @@ a{color:#1a5276}
 </section>
 
 <section class="card" id="E1">
-  <div class="cardhead"><h2>E1 · eb 48152_0</h2><span class="badge bad">局部：Tampered</span></div>
+  <div class="cardhead"><h2>E1 · eb 48152_0</h2><span class="badge approved">已通过初审</span><span class="badge bad">局部：Tampered</span></div>
   <p class="sub">候选整体：<b>Fake</b> / 整图 Real / 局部 Tampered · certainty High · 调用：probe_dino_expert → trufor_expert</p>
+  <div class="first"><h3>首轮候选答复 <span class="scripted">脚本拟写，非 Qwen 输出</span></h3>
+<p><b>画面描述：</b>水面上一艘小船，远处有岸线、房屋和一块“Strong Tides”告示牌；船体、水面和倒影看起来基本连续。</p>
+<p><b>可见疑点：</b>画面没有明显的拼接边；先测整图来源，再决定是否需要局部核对船体。</p>
+<p><b>首调理由（PROBE）：</b>整图来源尚未测量；先判断这张水面照片是否为 AI 生成。</p></div>
   <div class="panels"><figure><a href="assets/E1_image.jpg" target="_blank"><img src="assets/E1_image.jpg" alt="待检图"></a><figcaption>待检图</figcaption></figure><figure><a href="assets/E1_trufor_anomaly.png" target="_blank"><img src="assets/E1_trufor_anomaly.png" alt="TruFor 异常图"></a><figcaption>TruFor 异常图</figcaption></figure><figure><a href="assets/E1_trufor_confidence.png" target="_blank"><img src="assets/E1_trufor_confidence.png" alt="TruFor 可靠性图"></a><figcaption>TruFor 可靠性图</figcaption></figure><figure><a href="assets/E1_pim.png" target="_blank"><img src="assets/E1_pim.png" alt="PIM 热图（未调用，仅离线对照）"></a><figcaption>PIM 热图（未调用，仅离线对照）</figcaption></figure></div>
   <div class="notes">
     <div>
@@ -152,7 +248,7 @@ a{color:#1a5276}
       <p class="kv"><span>预期局部</span><b>Tampered</b></p>
       <p class="kv"><span>证据 ID</span><code>E-7b9d939a3a, E-115340fb28</code></p>
       <p class="kv"><span>可疑区域引用</span><code>E-115340fb28</code></p>
-      <p class="kv"><span>TruFor 统计</span><code>peak 0.9938 · high 2.82% · conf 0.956 · low 0.30%</code></p>
+      <p class="kv"><span>TruFor 统计</span><code>peak 0.9938 · high 2.82% · 整图 conf 0.956 · 整图 low 0.30%</code></p>
       <p class="kv"><span>PIM 统计</span><code>本会话未调用</code></p>
       <p class="kv"><span>轨迹</span><a href="../traces/forensic_sft_session_20261202_092911_48152_0.json">打开 JSON</a></p>
     </aside>
@@ -166,9 +262,9 @@ a{color:#1a5276}
 </section>
 
 <section class="card pending" id="A2">
-  <div class="cardhead"><h2>A2 · SD14 084_sdv4_00020（待审核）</h2><span class="badge warn">待确认映射</span></div>
+  <div class="cardhead"><h2>A2 · SD14 084_sdv4_00020</h2><span class="badge ref">仅供审核对照</span> <span class="badge good">局部：Not tampered</span></div>
   <div class="notice">
-    <b>来源标签 vs 候选结论：</b>
+    <b>本轮处理：仅供审核对照，不进入拟训练清单。</b> 局部编辑真值未核实。来源标签 vs 候选结论：
     来源数据把整图生成图的局部真值标为 <code>Not applicable</code>（该图由生成器整图生成，没有局部编辑步骤）；候选按当前深判 schema 只能写 <code>Not tampered</code>（局部工具测得眼斑高响应，但没有内容变化）。两者不是同一层面的标签：前者是数据来源的“无局部编辑步骤”，后者是本次会话的局部测量结论。请确认这个映射后，再把 A2 纳入训练清单；本轮仅待审。
   </div>
   <p class="sub">候选整体：<b>Fake</b> / 整图 AI-generated / 局部 Not tampered · certainty High · 调用：probe → trufor</p>
@@ -189,12 +285,12 @@ a{color:#1a5276}
       <p class="kv"><span>来源标签</span><code>Not applicable</code></p>
       <p class="kv"><span>候选局部</span><b>Not tampered</b></p>
       <p class="kv"><span>证据 ID</span><code>E-20d673f3be, E-779c3b52b7</code></p>
-      <p class="kv"><span>TruFor 统计</span><code>peak 0.9971 · high 3.72% · conf 0.972</code></p>
+      <p class="kv"><span>TruFor 统计</span><code>peak 0.9971 · high 3.72% · 整图 conf 0.972</code></p>
       <p class="kv"><span>PIM 离线</span><code>peak 0.9569 · high 6.98%</code></p>
       <p class="kv"><span>轨迹</span><a href="../traces/forensic_sft_session_20261202_092909_084_sdv4_00020.json">打开 JSON</a></p>
     </aside>
   </div>
   <p class="muted">无 mask（整图生成数据）。</p>
 </section>
-<p class="muted">审核重点：B2/D1 的 suspicious_regions 同时引用 TruFor 与 PIM 两个证据 ID；E1 重点看船体区域可靠性（不是整图均值）；D2 重点看补测后仍缺的覆盖/可靠性证据；A2 重点确认 Not applicable → Not tampered 的映射。</p>
+<p class="muted">审核重点：A1/B1/C1 待你审核；B2/D1 的 suspicious_regions 同时引用 TruFor 与 PIM 两个证据 ID；E1 重点看船体区域可靠性（不是整图均值）；D2 重点看补测后仍缺的覆盖/可靠性证据；A2 仅供审核对照，局部编辑真值未核实，确认映射前不进入拟训练清单。</p>
 </main></body></html>

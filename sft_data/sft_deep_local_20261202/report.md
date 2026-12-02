@@ -11,19 +11,31 @@
 - C1、C2 保留水印/边缘误响应对照；B1 保留“图级高分但热图不支持局部”的对照。
 - 协议：deep，`probe+trufor+pim`，FIRST LOOK / LAST CHECK 关闭；assistant 是 scripted 候选写手，PROBE/TruFor/PIM 与证据 token 是真实运行；PIM 只有热图，没有分数/可靠性图；mask 只用于离线核对。
 
+## 审核状态（2026-12-02）
+
+| 状态 | 样本 |
+|---|---|
+| 已通过初审 | B2 `autosplice__40745__1__q95`、D1 `autosplice__56646__0__q95`、D2 `autosplice__45883__1__q95`、E1 `autosplice__48152__0__q95` |
+| 待审核 | A1 `autosplice__45713__authentic__q95`、B1 `autosplice__41158__authentic__q95`、C1 `autosplice__40323__authentic__q95` |
+| 仅供审核对照 | A2 `genimage__SD14__084_sdv4_00020__q95`：保留来源标签 `Not applicable`、候选 `Not tampered`、已有轨迹/热图；局部编辑真值未核实，**不进入本轮拟训练清单** |
+| 仅对照 | C2 `autosplice__60480__authentic__q95`：水印/边缘对照，无轨迹 |
+
+- 审核页：`review/index.html`；七条（A1/B1/C1/B2/D1/D2/E1）均含首轮候选答复（脚本拟写，分列画面描述、可见疑点、首调理由）。
+- 拟训练清单草稿：`training_list_draft.csv`，当前只含已通过初审的 B2/D1/D2/E1；A1/B1/C1 待审核，A2 排除。
+
 ## 候选清单
 
 | # | sample | 类别 | 模型看到什么 | 补测/结案 | 预期局部 |
 |---|---|---|---|---|---|
-| A1 | `autosplice__45713__authentic__q95` | 异常热图误响应 | 面部/颈部纹理连续；TruFor 0.536、高响应 12.8%，但低可靠 9.3% | 调 PIM；PIM 高响应仅 0.11%，无连贯区 → 结案 | Not tampered |
-| A2 | `genimage__SD14__084_sdv4_00020__q95` | 异常热图误响应（自然纹理） | 孔雀眼斑是自然同心结构；TruFor 0.915、可靠性 0.972 | 不调 PIM；高响应已有内容解释 → 结案 | Not tampered |
+| A1 | `autosplice__45713__authentic__q95` | 异常热图误响应 | 面部/颈部纹理连续；TruFor 0.536、高响应 12.8%，但整图低可靠 9.3% | 调 PIM；PIM 高响应仅 0.11%，无连贯区 → 结案 | Not tampered |
+| A2 | `genimage__SD14__084_sdv4_00020__q95` | 异常热图误响应（自然纹理） | 孔雀眼斑是自然同心结构；TruFor 0.915、整图可靠性均值 0.972 | 不调 PIM；高响应已有内容解释 → 结案 | Not tampered |
 | B1 | `autosplice__41158__authentic__q95` | 图级高分/热图不支持 | PROBE 0.976 假高；TruFor 0.123、高响应 0.24%，面部仅小块高光 | 不调 PIM；局部弱响应不解决整图不确定性 → 结案 | Not tampered |
 | B2 | `autosplice__40745__1__q95` | 同区域证据足够 | 标志组边界硬；TruFor 0.865 只亮箭头，PIM 0.389 覆盖整块牌组 | 调 PIM 补覆盖 → 同区域证据足够，结案 | Tampered |
-| C1 | `autosplice__40323__authentic__q95` | 边缘/牌面误响应 | TruFor 0.552，高响应沿警示牌边框/右缘 24.8%，低可靠 11.5% | 调 PIM；PIM 也亮在牌面文字/边框 → 结案 | Not tampered |
+| C1 | `autosplice__40323__authentic__q95` | 边缘/牌面误响应 | TruFor 0.552，高响应沿警示牌边框/右缘 24.8%，整图低可靠 11.5% | 调 PIM；PIM 也亮在牌面文字/边框 → 结案 | Not tampered |
 | C2 | `autosplice__60480__authentic__q95` | 边缘误响应对照 | TruFor 0.448 低于阈值，右侧边缘高响应 4.8% | 保留对照；本轮不写轨迹 | Not tampered（预期） |
-| D1 | `autosplice__56646__0__q95` | 低分+低可靠，PIM 补证 | 黑白人像头部像剪贴；TruFor 0.347、低可靠 22.1% | 调 PIM；PIM 高响应 46.0% 覆盖面部/头发 → 结案 | Tampered |
+| D1 | `autosplice__56646__0__q95` | 低分+低可靠，PIM 补证 | 黑白人像头部像剪贴；TruFor 0.347、整图低可靠 22.1% | 调 PIM；PIM 高响应 46.0% 覆盖面部/头发 → 结案 | Tampered |
 | D2 | `autosplice__45883__1__q95` | 低分+覆盖不足 | 女子头部/上身有疑点；TruFor 0.442、高响应仅 7.0% | 调 PIM；PIM 高响应 24.4%，仍只覆盖面部/颈部 → 结案 | Uncertain |
-| E1 | `autosplice__48152__0__q95` | 痕迹弱但证据对齐 | 小船肉眼无明显拼接边；TruFor 0.981、高响应 2.8%、可靠性 0.956 | 不调 PIM；TruFor 高可靠且与船体/水线对齐，证据足够 → 结案 | Tampered |
+| E1 | `autosplice__48152__0__q95` | 痕迹弱但证据对齐 | 小船肉眼无明显拼接边；TruFor 0.981、高响应 2.8%、整图可靠性均值 0.956 | 不调 PIM；TruFor 高可靠且与船体/水线对齐，证据足够 → 结案 | Tampered |
 
 完整字段（含离线 mask IoU）见 `candidate_list_all.csv`；8 条轨迹记录见 `records.json`。
 

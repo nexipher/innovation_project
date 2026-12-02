@@ -5610,3 +5610,46 @@ Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、�
 - 本轮只修订候选文本、重跑 scripted 会话和整理审核页；未训练、未转 final_v2、
   未使用 EditBench 100 对留出集、未改阈值/专家池/控制器规则。A2 映射仍待用户
   确认。
+
+### 14.36 2026-12-02 SFT 候选审核状态与七条审核页
+
+**状态**
+
+- **已通过初审**：B2 `autosplice__40745__1__q95`、D1
+  `autosplice__56646__0__q95`、D2 `autosplice__45883__1__q95`、E1
+  `autosplice__48152__0__q95`。
+- **待审核**：A1 `autosplice__45713__authentic__q95`、B1
+  `autosplice__41158__authentic__q95`、C1 `autosplice__40323__authentic__q95`；
+  等用户审核确认后再决定是否加入训练清单。
+- **仅供审核对照**：A2 `genimage__SD14__084_sdv4_00020__q95`。保留来源标签
+  `Not applicable`、候选局部 `Not tampered`、已有轨迹和 PIM 离线热图；注明
+  **局部编辑真值未核实**，排除出本轮拟训练清单。
+- C2 `autosplice__60480__authentic__q95` 继续作为水印/边缘对照，不在七条中。
+
+**候选清单与拟训练清单**
+
+- `candidate_list_all.csv` 增加 `review_status`、`review_status_label`、
+  `in_training_draft` 三列；A2 为 `reference_only`/false，A1/B1/C1 为
+  `pending_review`/false，B2/D1/D2/E1 为 `initial_review_passed`/true。
+- `training_list_draft.csv`：当前只含 B2、D1、D2、E1 四条已通过初审样本；
+  A1/B1/C1 待审核，A2 排除。该文件是草稿，不是已冻结训练批次。
+
+**审核页**
+
+- 入口：`sft_data/sft_deep_local_20261202/review/index.html`；图片在
+  `review/assets/`，全部相对路径，下载整个候选目录后可直接打开。
+- 七条（A1、B1、C1、B2、D1、D2、E1）统一图文格式：待检图、TruFor 异常图、
+  TruFor 可靠性图、PIM 热图（未调用则标“离线对照”）、区域放大、折叠 mask。
+- 七条均补“首轮候选答复”，分列**画面描述 / 可见疑点 / 首调理由**，并标注
+  “脚本拟写，非 Qwen 输出”；工具证据和候选结论来自真实运行。
+- 状态显示：A1/B1/C1 待审核；B2/D1/D2/E1 已通过初审；A2 单独列在
+  “仅供审核对照”，说明 `Not applicable`（来源：整图生成、无局部编辑步骤）与
+  `Not tampered`（候选：局部工具无内容变化）的区别，并注明真值未核实。
+- A1/B1/C1 为真实图，无 mask；B2/D1/D2/E1 的 mask 只放在折叠区，仅供离线核对。
+
+**验证与边界**
+
+- 审核页本地引用校验：77 个相对引用全部存在；七条首轮候选答复均已渲染。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
+- 本轮只更新状态、候选清单和审核页；未训练、未转 final_v2、未使用 EditBench
+  100 对留出集、未改阈值/专家池/控制器规则。等用户看完 A1/B1/C1 并确认后再开训。
