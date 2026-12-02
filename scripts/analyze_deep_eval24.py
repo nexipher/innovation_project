@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-ROOT = Path("/root/autodl-tmp/innovation_project")
+ROOT = Path(__file__).resolve().parent.parent
 BASE = ROOT / "sft_data/deep_eval24_20261202"
 
 

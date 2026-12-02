@@ -17,7 +17,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path("/root/autodl-tmp/innovation_project")
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 
@@ -237,7 +237,7 @@ def main() -> int:
         "pim_bbox": args.pim_bbox,
         "n": len(records),
         "failed": len(failures),
-        "cache_dir": str(cache.relative_to(ROOT)),
+        "cache_dir": str(cache),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"done: {out} ({len(records)} records, {len(failures)} failures)")
     return 0 if not failures else 1
