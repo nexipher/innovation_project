@@ -30,10 +30,12 @@ class FixedThenQwen:
     tells it that evidence delivery is complete and it must not call tools.
     """
 
-    def __init__(self, qwen, calls, allow_followup=False):
+    def __init__(self, qwen, calls, allow_followup=False,
+                 bbox_tools=("trufor",)):
         self.qwen = qwen
         self.calls = list(calls)
         self.allow_followup = allow_followup
+        self.bbox_tools = tuple(bbox_tools)
         self.turn = 0
         self._final_note_sent = False
         self.bbox = None
@@ -63,7 +65,7 @@ class FixedThenQwen:
             call = self.calls[self.turn]
             self.turn += 1
             labels = {"probe": "PROBE", "trufor": "TruFor", "pim": "PIM"}
-            bbox = self.bbox if call == "trufor" else None
+            bbox = self.bbox if call in self.bbox_tools else None
             region = bbox if bbox else "none"
             arg = f"[{', '.join(str(int(v)) for v in bbox)}]" if bbox else ""
             planning = (
@@ -95,6 +97,9 @@ def main() -> int:
     parser.add_argument("--allow-followup", action="store_true",
                         help="after the fixed prefix, let the model call remaining "
                              "tools before concluding (e.g. PIM after TruFor)")
+    parser.add_argument("--pim-bbox", action="store_true",
+                        help="also pass the sample bbox to a fixed PIM call; default "
+                             "keeps PIM whole-image as in the prior runs")
     args = parser.parse_args()
     if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
         raise SystemExit("GPU 未授权：设置 FORENSIC_ALLOW_GPU=1")
@@ -133,8 +138,9 @@ def main() -> int:
         adapter_path=str(Path(args.adapter).resolve()) if args.adapter else None)
     fixed_calls = [x.strip() for x in args.fixed_calls.split(",") if x.strip()]
     if fixed_calls:
-        fsm._mllm = FixedThenQwen(fsm._mllm, fixed_calls,
-                                  allow_followup=args.allow_followup)
+        fsm._mllm = FixedThenQwen(
+            fsm._mllm, fixed_calls, allow_followup=args.allow_followup,
+            bbox_tools=("trufor", "pim") if args.pim_bbox else ("trufor",))
     started_at = datetime.now().isoformat(timespec="seconds")
     records, failures = [], []
     for index, sample in enumerate(samples, 1):
@@ -221,6 +227,7 @@ def main() -> int:
         "tools": ["probe", "trufor", "pim"],
         "fixed_calls": fixed_calls,
         "allow_followup": args.allow_followup,
+        "pim_bbox": args.pim_bbox,
         "n": len(records),
         "failed": len(failures),
         "cache_dir": str(cache.relative_to(ROOT)),

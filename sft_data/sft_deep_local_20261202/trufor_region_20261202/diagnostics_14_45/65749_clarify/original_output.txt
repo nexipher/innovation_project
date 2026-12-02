@@ -1,0 +1,6 @@
+<reasoning>
+PROBE 的整图来源分数为 0.630859，高于阈值，支持 AI-generated；TruFor 的局部分数为 0.117181，区域内高响应面积约 0.0%，区域可靠性均值 0.9575、低可靠 0.0%；高响应覆盖的疑点不足，原图插口/网口边缘和金属框没有被覆盖，这些硬边会影响是否后期合成的判断，需要 PIM 复核。PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据；调用 PIM 会提供覆盖不足的热图，帮助确认未覆盖的疑点，因此需要补一张图复核。
+</reasoning>
+<verdict>
+{"verdict": "Fake", "whole_image_generation": "AI-generated", "local_manipulation": "Uncertain", "suspicious_regions": [{"bbox": [200, 200, 800, 800], "reason": "TruFor 只覆盖插口/网口内部，未覆盖金属框和硬边，这些未覆盖区域会影响是否后期合成的判断。", "evidence": ["E-a01a82fd54"]}], "certainty": "Medium", "primary_evidence": ["probe", "trufor"], "synthesis": "PROBE 高分支持整图 AI-generated；TruFor 只覆盖插口内部，未覆盖金属框和硬边，这些未覆盖区域会影响是否后期合成的判断，需要 PIM 复核；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。局部按 Uncertain，总体因整图 AI-generated 而为 Fake。", "report": "整图来源支持 AI 生成；TruFor 只覆盖插口内部，未覆盖金属框和硬边，需要 PIM 复核，局部保持不确定。"}
+</verdict>

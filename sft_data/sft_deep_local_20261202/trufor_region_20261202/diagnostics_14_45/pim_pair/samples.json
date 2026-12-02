@@ -1,0 +1,69 @@
+{
+  "schema": "pim_pair/1",
+  "note": "three eval10 forged images whose original flow closed without PIM; same bbox/mask offline only",
+  "samples": [
+    {
+      "pair_id": "40489",
+      "sample_id": "val__autosplice__40489__2__q95",
+      "category": "true_local_edit_low_reliability",
+      "note": "真实局部编辑；TruFor 高响应在面部但可靠性低，PROBE 假高",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/40489_2.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/40489_mask.png",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "bbox": [
+        100,
+        150,
+        600,
+        900
+      ],
+      "expected_action": "pim"
+    },
+    {
+      "pair_id": "43686",
+      "sample_id": "val__autosplice__43686__1__q95",
+      "category": "true_local_edit_low_reliability",
+      "note": "真实局部编辑；TruFor 高响应在头部但可靠性低",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/43686_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/43686_mask.png",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "bbox": [
+        150,
+        0,
+        850,
+        800
+      ],
+      "expected_action": "pim"
+    },
+    {
+      "pair_id": "57276",
+      "sample_id": "val__autosplice__57276__0__q95",
+      "category": "true_local_edit_hard",
+      "note": "真实局部编辑；PROBE/TruFor 均低分，前版 Base 漏检",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/57276_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/57276_mask.png",
+      "label": "Fake",
+      "local_label": "Tampered",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "bbox": [
+        0,
+        0,
+        1000,
+        800
+      ],
+      "expected_action": "pim"
+    }
+  ]
+}

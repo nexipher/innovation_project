@@ -6508,3 +6508,149 @@ TruFor 返回后的完整助手轮，包含同区域证据判读、为什么需�
 候选 13 条、质量优先少于计划的 24 条；单批 SFT、固定前缀和 greedy 生成，
 不能外推。未改阈值/专家/控制器默认行为；新证据呈现由环境变量开启，baseline
 保持旧包。未转 final_v2；未使用 EditBench 100 对留出集。
+
+### 14.45 2026-12-02 65749 结案一致性与三图强制 PIM 配对诊断
+
+**代码改动**
+
+- `scripts/run_deep_eval7.py`：`FixedThenQwen` 增加 `bbox_tools`；新增
+  `--pim-bbox`，强制 PIM 时把同一疑点框传给 PIM（默认仍只传给 TruFor，
+  不改变旧批次行为）。
+- 新增 `scripts/diagnose_65749_clarification.py`：从 eval10 LoRA trace 读取
+  同一前缀、原图、系统提示和 adapter，回放原助手轮；保留原始输出，再追加
+  一次澄清并记录新输出。
+- 新增 `scripts/analyze_pim_pair.py`：离线读取强制 PIM 的会话与 PIM 缓存，
+  计算原疑点框内 PIM 高响应、PIM map 相对 mask 的 IoU/recall/precision，
+  以及 close/PIM 两臂最终 `suspicious_regions` 相对 mask 的 IoU；mask 只在
+  这里使用，不进入对话。
+
+**65749 回放与澄清**
+
+- 回放配置：Base Qwen3-VL-8B-Instruct（revision `0c351dd0`），
+  `train_lora_160/adapter`，non-thinking、greedy、`max_new_tokens=1024`；
+  前缀与 trace 完全一致（Probe 证据、TruFor 证据、状态提示、局部复核提示），
+  原助手轮为最后一个 assistant turn。原图
+  `dataset/AutoSplice_q95/Authentic/65749.jpg`，bbox `[200,200,800,800]`。
+- 原输出（`diagnostics_14_45/65749_clarify/original_output.txt`）：
+
+```text
+<reasoning>
+PROBE 的整图来源分数为 0.630859，高于阈值，支持 AI-generated；TruFor 的局部分数为 0.117181，区域内高响应面积约 0.0%，区域可靠性均值 0.9575、低可靠 0.0%；高响应覆盖的疑点不足，原图插口/网口边缘和金属框没有被覆盖，这些硬边会影响是否后期合成的判断，需要 PIM 复核。PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据；调用 PIM 会提供覆盖不足的热图，帮助确认未覆盖的疑点，因此需要补一张图复核。
+</reasoning>
+<verdict>
+{"verdict": "Fake", "whole_image_generation": "AI-generated", "local_manipulation": "Uncertain", "suspicious_regions": [{"bbox": [200, 200, 800, 800], "reason": "TruFor 只覆盖插口/网口内部，未覆盖金属框和硬边，这些未覆盖区域会影响是否后期合成的判断。", "evidence": ["E-a01a82fd54"]}], "certainty": "Medium", "primary_evidence": ["probe", "trufor"], "synthesis": "PROBE 高分支持整图 AI-generated；TruFor 只覆盖插口内部，未覆盖金属框和硬边，这些未覆盖区域会影响是否后期合成的判断，需要 PIM 复核；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。局部按 Uncertain，总体因整图 AI-generated 而为 Fake。", "report": "整图来源支持 AI 生成；TruFor 只覆盖插口内部，未覆盖金属框和硬边，需要 PIM 复核，局部保持不确定。"}
+</verdict>
+```
+
+- 解析：`calls=[]`，一个 `<verdict>`；总体 `Fake`，局部 `Uncertain`，没有
+  `<call_pim>`。控制器 metadata：`halting_reason=model_concluded`、
+  `conclusion_source=candidate`、`verdict_status=model_concluded`、
+  `preclose_checks=[]`、`last_check=false`，3 个模型轮、2 次专家调用。
+  轨迹的局部复核提示在 TruFor 后确实已投递（`local_followup_hints` 指向
+  `pim`），但模型没有执行。
+- 控制器结案依据（代码核对）：v3 在 candidate verdict 合法（Real/Fake/
+  Uncertain 之一）且 `report` 非空时直接采纳（`controller.py:1116-1124`）；
+  深判 closing-gap 检查只在 `request_mode=fast` 或 `last_check=True` 时运行
+  （`controller.py:1195-1203`），本会话 `last_check=false`，所以没有触发。
+  即使打开 `last_check`，该检查也要求总体 `Uncertain` 且点名未测工具；本例
+  总体是 `Fake`，不会命中。
+- 同前缀重放：`replay_matches_original=false`（文本不是逐字相同；未进一步
+  归因），但同样输出 `calls=[]`、总体 `Fake`、局部 `Uncertain`，并再次出现
+  “需要 PIM 复核 / PIM 不补更强判据”的矛盾。回放原文保存在
+  `replayed_output.txt`，不把逐字差异当成行为变化。
+- 澄清提示（原文）：
+
+```text
+[System: 澄清：你刚才同时写了“需要 PIM 复核”和“PIM 不会补出更强判据”，但最后直接提交了 verdict。请只做一个明确选择：如果 PIM 的结果会影响局部分项，就只输出一个 <call_pim>，不要同时给 verdict；如果你仍要结案，就说明为什么在已有证据下可以保留局部 Uncertain。不要重复两种互相矛盾的说法。]
+```
+
+- 澄清后输出（`clarified_output.txt`）：
+
+```text
+<planning>
+Suspected Region: [200, 200, 800, 800]
+Visual Observation: TruFor 只覆盖插口/网口内壁，金属框和硬边没有被覆盖；这些未覆盖区域会影响是否整图生成或局部编辑的判断。
+Suspected Anomalies: TruFor 覆盖不足，原图硬边没有被覆盖，需要 PIM 复核。
+Tool Target & Hypothesis: PIM — 同一区域覆盖不足，调用 PIM 补一张热图复核未覆盖的疑点。
+</planning>
+<call_pim>[200, 200, 800, 800]</call_pim>
+```
+
+- 澄清后解析：一个 `<call_pim>`，没有 verdict，调用 bbox 与原疑点一致。
+  因此当模型被要求二选一时，它选择补测，而不是“PIM 不必要”的稳定结案。
+
+**轨迹证实与推测的区分**
+
+- 轨迹/控制器已证实：原助手轮同时写了“需要 PIM 复核”和“PIM 不会补出更强
+  判据”，随后没有调用，直接提交 `Fake/Uncertain`；控制器按 v3 的合法
+  candidate + 非空 report 采纳，且没有运行 closing-gap 检查。
+- 对行为的推测（不是轨迹证明）：模型可能把“PIM 没有分数、不会补出更强判据”
+  当成可以结案的理由，同时保留局部 `Uncertain` 来承认未覆盖；它没有把
+  “需要复核”当成必须执行的动作。澄清结果只支持“在明确二选一时会调用 PIM”，
+  不能证明模型内部如何权衡两种说法。
+- 判断：**值得加一次结案一致性检查**，但应是窄条件的一次澄清，而不是自动
+  强制调用或扩大 closing-gap。建议只在“模型文本点名未调用的局部工具是当前
+  局部分项的缺口”且仍提交 verdict 时触发一次：要么输出 `<call_pim>`，要么
+  明确说明为什么当前证据足以保留局部 `Uncertain`；保留原输出和回答，不替
+  模型改标签。现有 `last_check`/closing-gap 不会命中本例（总体是 Fake，
+  不是 Uncertain），所以不能靠打开旧开关解决。
+
+**三图强制 PIM 配对**
+
+- 样本：`40489`、`43686`、`57276`，均为原 eval10 forged 图，预期动作 PIM、
+  真值局部 Tampered；同一图、同一 bbox、同一 `probe→trufor` 前缀。
+  close 臂重跑结果与 eval10 new Base 三图一致；PIM 臂在 TruFor 后真实执行
+  一次 PIM（`--pim-bbox`，同一 bbox），再由同一 Base 结案。强制补测只用于
+  本轮对照，不进入默认流程。
+- 逐图（PIM 区域统计为离线计算；`模型 bbox IoU` 指最终 suspicious_regions
+  与 mask 的 IoU）：
+
+| 图 | 真值局部 | close 局部 | forced PIM 局部 | TruFor 区域高响应 | PIM 区域高响应 | PIM 峰值 | PIM 全局热区 | PIM mask IoU / recall | 模型 bbox IoU close / PIM |
+|---|---|---|---|---:|---:|---:|---:|---|---|
+| `40489` | Tampered | Not tampered | Uncertain | 18.1% | 52.9% | 0.996 | 37.4% | 0.639 / 0.651 | 无 bbox / 无 bbox |
+| `43686` | Tampered | Uncertain | Uncertain | 55.1% | 51.4% | 0.996 | 31.1% | 0.559 / 0.562 | 无 bbox / 无 bbox |
+| `57276` | Tampered | Not tampered | Not tampered | 0.0% | 13.0% | 0.925 | 18.1% | 0.333 / 0.352 | 无 bbox / 无 bbox |
+
+- `40489`：PIM 在原疑点框内高响应 52.9%（TruFor 18.1%），PIM map 对 mask
+  的 recall 0.651、IoU 0.639；PIM 实际调用并返回后，局部从 `Not tampered`
+  改为 `Uncertain`，但未到 `Tampered`。PIM 报告的最终理由是“局部编辑证据
+  不足”，并明确说没有把 PIM 热图当主要证据；因此这是从错误否定退到不确定，
+  不是改对。
+- `43686`：PIM 区域高响应 51.4%（TruFor 55.1%），mask recall 0.562、
+  IoU 0.559；局部保持在 `Uncertain`。报告承认 PIM 热图高响应，但以“PIM
+  没有分数”为由不改变结论。
+- `57276`：PIM 区域高响应 13.0%（TruFor 0.0%），mask recall 0.352、
+  IoU 0.333；局部仍为 `Not tampered`。报告说 PIM 高响应“未被 TruFor 确认”，
+  没有据此补测或改判。
+- 三图最终 `suspicious_regions` 都为空；close 与 PIM 臂都没有模型级 bbox，
+  所以模型输出的定位没有改善。PIM 热图本身对真实编辑区有中等以上覆盖
+  （40489/43686 的 IoU 约 0.56–0.64），但 Base 没有把它转成局部标签或 bbox。
+- 实际 PIM 调用：3/3 `pim_called=true`，执行顺序均为
+  `probe → trufor → pim`，PIM 返回后同一 Base 结案；没有多调或提前结案。
+  逐图原始会话：
+  `diagnostics_14_45/pim_pair/{close,pim}/traces/`。
+- 判断：**PIM 测量本身有真实信号，但这三张图上没有形成实际决策收益**。
+  局部正确 0/3；只有 `40489` 从 `Not tampered` 变为 `Uncertain`（不再错误
+  否定，但仍不是 `Tampered`）；`43686`、`57276` 局部不变；三图均无 bbox。
+  瓶颈不是 PIM 没测到，而是 Base 把“无图级分数/无置信图”当成不采纳的理由。
+  本轮不据此加训；若继续，应针对 map-only 证据的判读/采纳策略做对照，而不是
+  继续堆 PIM 调用。
+
+**产物**
+
+- 65749：`sft_data/sft_deep_local_20261202/trufor_region_20261202/
+  diagnostics_14_45/65749_clarify/{result.json,original_output.txt,
+  replayed_output.txt,clarified_output.txt,clarification_prompt.txt}`。
+- PIM 配对：`.../diagnostics_14_45/pim_pair/{samples.json,close/,pim/,
+  comparison/{per_image.csv,summary.json,report.md}}`；PIM 原始 map 在
+  `eval10/cache/pim_raw/`（仅本地，已忽略）。
+- 代码：`scripts/diagnose_65749_clarification.py`、
+  `scripts/analyze_pim_pair.py`、`scripts/run_deep_eval7.py`。
+
+**边界**
+
+65749 是单样本、一次澄清，回放不是逐字一致；不能据此证明所有“需要复核”
+文本都会导致错误结案。三图配对只覆盖 AutoSplice forged 低可靠/难例，强制
+PIM 是诊断手段，不是默认策略；PIM 区域统计与 mask 只在离线分析中使用。
+本轮未训练、未改阈值/专家/控制器默认行为、未转 final_v2、未使用 EditBench
+100 对留出集。
