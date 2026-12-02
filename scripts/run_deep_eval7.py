@@ -36,6 +36,11 @@ class FixedThenQwen:
         self.allow_followup = allow_followup
         self.turn = 0
         self._final_note_sent = False
+        self.bbox = None
+
+    def set_bbox(self, bbox):
+        """Per-sample suspicious bbox used by the fixed TruFor call."""
+        self.bbox = list(bbox) if bbox else None
 
     @property
     def name(self):
@@ -58,13 +63,16 @@ class FixedThenQwen:
             call = self.calls[self.turn]
             self.turn += 1
             labels = {"probe": "PROBE", "trufor": "TruFor", "pim": "PIM"}
+            bbox = self.bbox if call == "trufor" else None
+            region = bbox if bbox else "none"
+            arg = f"[{', '.join(str(int(v)) for v in bbox)}]" if bbox else ""
             planning = (
-                "<planning>\nSuspected Region: none\n"
+                f"<planning>\nSuspected Region: {region}\n"
                 "Visual Observation: fixed-evidence evaluation; the image and real expert evidence are supplied.\n"
                 "Suspected Anomalies: evaluate the delivered tool evidence.\n"
                 f"Tool Target & Hypothesis: {labels[call]} — fixed evidence sequence.\n"
                 "</planning>")
-            return planning + f"\n<call_{call}></call_{call}>"
+            return planning + f"\n<call_{call}>{arg}</call_{call}>"
         if self.allow_followup:
             return self.qwen.generate(image_path, history)
         if not self._final_note_sent:
@@ -132,6 +140,8 @@ def main() -> int:
     for index, sample in enumerate(samples, 1):
         logger = SessionLogger(sft_dir=str(out / "traces"))
         fsm._logger = logger
+        if fixed_calls and hasattr(fsm._mllm, "set_bbox"):
+            fsm._mllm.set_bbox(sample.get("bbox"))
         t0 = time.perf_counter()
         try:
             result = fsm.run(str(ROOT / sample["path"]),

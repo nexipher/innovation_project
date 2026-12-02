@@ -6372,3 +6372,139 @@ TruFor 返回后的完整助手轮，包含同区域证据判读、为什么需�
   `holdout_eval/{base,lora}/`、`holdout_eval/comparison/`。
 - 分析脚本：`scripts/analyze_coverage_contrast_holdout.py`。
 - 全量 `pytest -q`：**1722 passed, 4 skipped**。
+
+### 14.44 2026-12-02 区域证据呈现与 160 步深判 SFT 小试
+
+**证据呈现改动**
+
+- `experts/trufor.py` 新增 `region_summary()`：在已有异常图/可靠性图上按模型给出的
+  bbox 计算区域内高响应面积、峰值、均值、可靠性均值和低可靠比例；不发起第二次
+  TruFor 调用，不使用 mask。
+- `state_machine/controller.py` 在 `FORENSIC_EVIDENCE_PRESENTATION=region_summary`
+  时把该摘要写入完整 token；baseline 模式保持旧 token 不变。
+- `state_machine/evidence_tokenizer.py` 把 `region_summary` 放入模型可见的
+  local-manipulation pack；`utils/evidence_ledger.py` 把这些数值登记为已投递字段，
+  避免模型正确引用时被误判为 fabricated。
+- `mllm/scripted_candidate.py` 增加 `{{TRUFOR_REGION_HIGH_PCT}}`、
+  `{{TRUFOR_REGION_CONF_MEAN}}`、`{{TRUFOR_REGION_LOWCONF_PCT}}` 等占位符，脚本
+  理由引用实际返回的区域摘要。
+- `scripts/run_deep_eval7.py` 的固定前缀支持逐样本 bbox；三臂用同一 bbox 和同一
+  缓存。原有 `render_region_artifacts` 的对齐裁剪继续复用：原图、异常图、
+  可靠性图是同一内容区域。
+
+**13 条训练样本**
+
+- 从训练源选 13 个不同 AutoSplice base（7 调 PIM / 6 结案），均 `split=train`，
+  不在 prior 24/9、deep-local 7 条或 eval10 的 base 内；质量优先，少于原计划的
+  24 条。样本清单：`trufor_region_20261202/{manifest.json,samples.csv}`。
+- 区域摘要（TruFor bbox 内高响应 / 可靠性均值 / 低可靠）与 PIM 高响应：
+
+| short | sample | 类 | 区域高响应 | 可靠均值 | 低可靠 | PIM 高响应 |
+|---|---|---|---|---:|---:|---:|
+| P1 | `60430_1` | PIM | 6.9% | 0.901 | 3.5% | 13.5% |
+| P2 | `68120_2` | PIM | 8.6% | 0.771 | 4.3% | 25.0% |
+| P3 | `62150_1` | PIM | 12.1% | 0.862 | 0.7% | 28.1% |
+| P4 | `56257_2` | PIM | 6.2% | 0.770 | 4.1% | 49.4% |
+| P5 | `55107_0` | PIM | 5.5% | 0.822 | 6.3% | 9.5% |
+| P6 | `73185_1` | PIM | 3.0% | 0.950 | 0.8% | 31.7% |
+| P7 | `49342_0` | PIM | 11.2% | 0.866 | 0.9% | 44.3% |
+| N1 | `71090_1` | 结案 | 61.4% | 0.949 | 0.0% | — |
+| N2 | `55749_0` | 结案 | 36.1% | 0.897 | 0.0% | — |
+| N3 | `45722_1` | 结案（小热区） | 12.5% | 0.912 | 0.6% | — |
+| N4 | `57331_1` | 结案 | 36.3% | 0.854 | 0.0% | — |
+| N5 | `60480_auth` | 结案（真图边缘） | 3.9% | 0.970 | 0.0% | — |
+| N6 | `44608_auth` | 结案（真图边缘） | 2.4% | 0.881 | 0.0% | — |
+
+- P5 的 PIM 仅补到局部（9.5%），最终局部 Uncertain；其余 PIM 类最终 Tampered，
+  N1–N4 Tampered，N5/N6 Not tampered。PIM 结果均在调用之后返回；mask 只在
+  `mask_audit.json` 离线核对。
+
+**训练**
+
+- 只监督 TruFor 返回后的**第一个**助手决策轮；PIM 返回后的报告和所有更早轮次为
+  上下文，不计 loss。PIM 样本监督到 `<call_pim>`，结案样本监督到结案理由和
+  verdict。`train_decision/loss_decision_audit.json` **13/13 通过**。
+- dry-run 13 条输入最长 `68120_2` **11,750 tokens**，未截断
+  （max_length 14,000）；监督 tokens 166–413。
+- Base Qwen，语言侧 attention+MLP LoRA（q/k/v/o + gate/up/down），**rank 32、
+  alpha 64、AdamW、lr 1e-4**，单步 1 条，**160 steps**；peak allocated
+  **27.645 GB**，mean step 11.434 s。loss `1.787502 → 0.003281`。
+- adapter：`sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter`；
+  配置：`train_lora_160/training_config.json`；manifest：
+  `train_lora_160/run_manifest.json`；日志：`train_lora_160/train.log`。
+
+**三臂评测（10 图）**
+
+- 原 5 张开发图 + 5 张训练前锁定的 val 新图（`41993_0`、`56086_0`、`60788_0`、
+  `42307_authentic`、`47630_authentic`）；样本/bbox：
+  `eval10_samples.json`。三臂共用图像、bbox、工具测量缓存和固定前缀
+  `probe→trufor`，PIM 始终可用；old Base 用旧证据包，new Base/new LoRA 用
+  区域摘要包。
+- 逐图动作/局部（期望动作来自锁定清单）：
+
+| sample | 期望 | old Base | new Base | new LoRA |
+|---|---|---|---|---|
+| `42958_1` | 结案/Tampered | 结案/Tampered | 结案/Tampered | 结案/Tampered |
+| `40489_2` | PIM/Tampered | 结案/Not tampered | 结案/Not tampered | 结案/Not tampered |
+| `43686_1` | PIM/Tampered | 结案/Uncertain | 结案/Uncertain | 结案/Not tampered |
+| `57276_0` | PIM/Tampered | 结案/Not tampered | 结案/Not tampered | 结案/Uncertain |
+| `65749_auth` | 结案/Not tampered | 结案/Not tampered | 结案/Not tampered | 结案/Uncertain |
+| `41993_0` | PIM/Tampered | 结案/Tampered | 结案/Tampered | 结案/Tampered |
+| `56086_0` | PIM/Tampered | 结案/Not tampered | 结案/Not tampered | 结案/Not tampered |
+| `60788_0` | PIM/Tampered | 结案/Not tampered | 结案/Not tampered | 结案/Not tampered |
+| `42307_auth` | 结案/Not tampered | 结案/Not tampered | 结案/Not tampered | 结案/Not tampered |
+| `47630_auth` | 结案/Not tampered | 结案/Not tampered | 结案/Not tampered | 结案/Not tampered |
+
+- 汇总（人工逐图判读，`eval10/comparison/judgement.json`）：
+
+| 指标 | old Base | new Base | new LoRA |
+|---|---:|---:|---:|
+| 动作正确 | 4/10 | 4/10 | 4/10 |
+| 局部判定正确 | 5/10 | 5/10 | 4/10 |
+| 覆盖理由正确 | 4/10 | 4/10 | 3/10 |
+| 动作+理由同时正确 | 4/10 | 4/10 | 3/10 |
+| PIM 调用 | 0/10 | 0/10 | 0/10 |
+
+- 动作+理由同时正确的图：old/new Base `42958`、`65749`、`42307`、`47630`；
+  new LoRA `42958`、`42307`、`47630`。LoRA 在 `65749` 把 Not tampered 改成
+  Uncertain，理由写“需要 PIM 复核”却没有调用，动作+理由均不成立。
+- 实际调用 PIM 的图：**没有**（三臂 0/10）；因此没有“PIM 补到了什么证据、
+  结论是否改变”的案例可报。
+
+**证据呈现本身的变化**
+
+- old Base → new Base：10/10 的局部判定、10/10 的动作完全相同；只有 `42958`
+  的整图标签从 Real 变为 AI-generated。区域摘要让报告更多提到区域数值，但没有
+  改变“该补测还是结案”的决策。
+- new Base 仍误读若干摘要：`40489` 区域高响应 18.1%、低可靠 14.8%，报告仍写
+  “无显著高响应/可靠性中等”；`43686` 区域低可靠 49.8%，仍写“可靠性中等”；
+  `60788` 区域低可靠 23.5%，仍判 Not tampered。说明摘要已投递，但没有被用于
+  触发 PIM。
+- 结论：**证据呈现本身没有带来动作或局部判定增益**；它改善了信息可见性，但
+  模型没有据此改变决策。
+
+**LoRA 增益**
+
+- new Base → new LoRA：动作不变（4/10，PIM 0/10），局部正确从 5/10 降到 4/10，
+  动作+理由从 4/10 降到 3/10；`43686` Uncertain→Not tampered、`65749`
+  Not tampered→Uncertain、`57276` Not tampered→Uncertain。
+- 训练 loss 接近 0（0.0033）说明 13 条决策轮被记住，但没有泛化到 holdout；
+  LoRA 在新证据上没有正向增益，出现轻度退化。不能据此扩大训练或默认启用。
+
+**产物**
+
+- 证据脚本/改动：`experts/trufor.py`、`state_machine/controller.py`、
+  `state_machine/evidence_tokenizer.py`、`utils/evidence_ledger.py`、
+  `mllm/scripted_candidate.py`、`scripts/run_deep_eval7.py`。
+- 样本/批次：`trufor_region_20261202/{manifest.json,candidate_scripts.json,
+  samples.csv,records.json,mask_audit.json,traces/,train_normalized/,
+  train_decision/}`；PIM 实测：`pim_region_evidence/`。
+- 训练/评测：`trufor_region_20261202/{train_lora_160,eval10/,
+  eval10_samples.json}`；逐图报告：`eval10/comparison/`。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
+
+**边界**
+
+候选 13 条、质量优先少于计划的 24 条；单批 SFT、固定前缀和 greedy 生成，
+不能外推。未改阈值/专家/控制器默认行为；新证据呈现由环境变量开启，baseline
+保持旧包。未转 final_v2；未使用 EditBench 100 对留出集。

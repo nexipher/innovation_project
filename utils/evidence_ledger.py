@@ -308,6 +308,12 @@ def ledger_view(token: dict) -> dict:
         view[_registry_field(source)] = float(value)
     if isinstance(score.get("threshold"), (int, float)):
         view["threshold"] = float(score["threshold"])
+    if isinstance(token.get("region_summary"), dict):
+        # The region-level summary is delivered in the slim pack (new evidence
+        # presentation).  Carry it through the ledger view so a faithful
+        # citation of the region high-response/reliability numbers is not
+        # mistaken for an undelivered or fabricated value.
+        view["region_summary"] = dict(token["region_summary"])
     return {key: item for key, item in view.items() if item is not None}
 
 
@@ -401,6 +407,16 @@ class Ledger:
             delivered = _delivered_fields(token) if _delivered_fields(token) is not None \
                 else dict(record.fields)
             record.delivered = delivered
+            region_summary = token.get("region_summary") or {}
+            if isinstance(region_summary, dict):
+                for key in ("anomaly_high_fraction", "anomaly_peak",
+                            "anomaly_mean", "confidence_mean",
+                            "low_confidence_fraction", "high_response_threshold"):
+                    value = region_summary.get(key)
+                    if isinstance(value, (int, float)):
+                        name = f"region_summary.{key}"
+                        record.fields[name] = float(value)
+                        record.delivered[name] = float(value)
             for name, value in (token.get("calibrated_likelihood") or {}).items():
                 if isinstance(value, (int, float)):
                     record.fields[f"calibrated_likelihood.{name}"] = float(value)

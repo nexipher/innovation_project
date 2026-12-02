@@ -489,6 +489,28 @@ class EvidenceTokenizer:
                         "dimensions and layout values are not bboxes. The map is "
                         "not a whole-image generation score."
                     )
+            summary = token.get("region_summary")
+            if isinstance(summary, dict):
+                # Region-level summary computed from the delivered maps for
+                # the model's own suspicious bbox.  It is deliberately
+                # separate from the whole-image/TruFor score: it answers
+                # "what is happening inside this region", not "is this image
+                # tampered".  Pixel bounds and masks stay out of the pack.
+                visible["region_summary"] = {
+                    key: summary.get(key) for key in (
+                        "requested_region_normalized_1000", "region_source",
+                        "anomaly_high_fraction", "anomaly_peak",
+                        "anomaly_mean", "confidence_mean",
+                        "low_confidence_fraction", "high_response_threshold")
+                    if summary.get(key) is not None
+                }
+                visible["region_summary"]["note"] = (
+                    "Computed from the delivered anomaly/confidence maps for "
+                    "the requested region; not a new measurement and not a "
+                    "ground-truth mask. Use it to judge whether the region's "
+                    "key content is covered and whether that coverage is "
+                    "reliable."
+                )
             return visible
 
         record = None

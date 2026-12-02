@@ -799,6 +799,72 @@ class TruForExpert(ExternalScoreExpert):
             }
         return artifacts, layout
 
+    def region_summary(self, region_pixels: List[int],
+                       region_normalized: Optional[List[int]] = None,
+                       region_source: str = "model_bbox",
+                       image_shape: Optional[tuple] = None) -> Dict[str, object]:
+        """Summarise the delivered maps inside one requested region.
+
+        This is a view of the existing measurement, not a new model call.  The
+        maps are resized to the original image exactly as
+        ``render_region_artifacts`` does, so the numbers and the aligned panels
+        describe the same content region.  Only aggregate ratios/peaks are
+        returned; masks and ground truth never enter this method.
+        """
+        if not self._last:
+            return {}
+        import cv2
+
+        map_array = self._last.get("map")
+        conf_array = self._last.get("conf")
+        if map_array is None:
+            return {}
+        source_h, source_w = (tuple(int(v) for v in image_shape[:2])
+                              if image_shape is not None else map_array.shape[:2])
+
+        def _resize_to_source(array):
+            if array is None:
+                return None
+            array = np.asarray(array, dtype=np.float64)
+            if array.shape[:2] == (source_h, source_w):
+                return array
+            return cv2.resize(array, (source_w, source_h),
+                              interpolation=cv2.INTER_LINEAR)
+
+        map_array = _resize_to_source(map_array)
+        if map_array is None:
+            return {}
+        conf_array = _resize_to_source(conf_array)
+        # The caller passes pixel bounds in the original image; resize the
+        # maps exactly as render_region_artifacts does before cropping.
+        ymin, xmin, ymax, xmax = [int(round(float(v))) for v in region_pixels]
+        ymin = max(0, min(source_h - 1, ymin))
+        xmin = max(0, min(source_w - 1, xmin))
+        ymax = max(ymin + 1, min(source_h, ymax))
+        xmax = max(xmin + 1, min(source_w, xmax))
+        anomaly = np.asarray(map_array, dtype=np.float64)[ymin:ymax, xmin:xmax]
+        high = anomaly >= HIGH_RESPONSE_THRESHOLD
+        summary: Dict[str, object] = {
+            "region_source": region_source,
+            "requested_region_normalized_1000": (
+                [int(v) for v in region_normalized]
+                if region_normalized is not None else None),
+            "anomaly_high_fraction": float(high.mean()),
+            "anomaly_peak": float(anomaly.max()),
+            "anomaly_mean": float(anomaly.mean()),
+            "high_response_threshold": HIGH_RESPONSE_THRESHOLD,
+            "region_pixels": [ymin, xmin, ymax, xmax],
+            "note": ("computed from the delivered anomaly/confidence maps for "
+                     "the requested region; not a new measurement"),
+        }
+        if conf_array is not None:
+            confidence = np.asarray(conf_array, dtype=np.float64)[ymin:ymax, xmin:xmax]
+            summary.update({
+                "confidence_mean": float(confidence.mean()),
+                "low_confidence_fraction": float((confidence < 0.5).mean()),
+            })
+        return summary
+
     def render_artifacts(self, img_patch: np.ndarray) -> Dict[str, np.ndarray]:
         """
         Paint the maps from the *last* analysis — no second forward pass.

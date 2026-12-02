@@ -885,6 +885,28 @@ class ForensicStateMachine:
                             # Fallback for experts without a region renderer.
                             evidence_token["visual_artifacts"] = artifact_rels[1:]
 
+                    # New evidence presentation: when the model supplied a
+                    # concrete suspicious bbox and the expert exposes the
+                    # delivered maps, add a region-level summary computed from
+                    # the same measurement.  This is not a new tool call and
+                    # never sees masks or ground truth.  The baseline mode
+                    # leaves the token exactly as before.
+                    if (os.environ.get("FORENSIC_EVIDENCE_PRESENTATION")
+                            == "region_summary"
+                            and rel_bbox is not None
+                            and hasattr(expert, "region_summary")):
+                        try:
+                            summary = expert.region_summary(
+                                abs_bbox,
+                                transform.get("region_normalized_1000"),
+                                "model_bbox", (h, w))
+                            if summary:
+                                evidence_token["region_summary"] = summary
+                        except Exception:  # noqa: BLE001
+                            # A summary is an aid, never a reason to fail a
+                            # measurement that already succeeded.
+                            pass
+
                     # 这次投递给模型的是什么形状（阶段 4.3）：token 自己记住，
                     # 账本、转换与审计都据此判断"模型当时能引用哪些字段"，
                     # 不必由调用方传参——归档 trace 也因此能自证模型看到了什么。

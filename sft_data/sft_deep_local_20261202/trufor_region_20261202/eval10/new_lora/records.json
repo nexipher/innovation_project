@@ -1,0 +1,602 @@
+[
+  {
+    "sample_id": "val__autosplice__42958__1__q95",
+    "category": "true_local_edit_strong",
+    "note": "真实局部编辑；TruFor 高响应覆盖旗帜插入区",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Forged",
+    "source_role": "autosplice_forged",
+    "source_id": "42958",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/42958_1.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/42958_mask.png",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "bbox": [
+      0,
+      479,
+      473,
+      878
+    ],
+    "expected_action": "close",
+    "set": "original_dev",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_lora",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Tampered",
+    "certainty": "High",
+    "report": "整图来源支持真实拍摄；旗帜主体有高覆盖、高可靠的 TruFor 高响应，局部按篡改。",
+    "synthesis": "PROBE 低分支持整图 Real；TruFor 高响应覆盖旗帜主体且可靠性高，原图边缘/纹理与热图对齐，局部按 Tampered；PIM 不调用。总体因局部篡改判 Fake。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.026185,
+    "trufor_score": 0.999071,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 55.39,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/eval10/new_lora/traces/forensic_sft_session_20261202_163503_42958_1.json"
+  },
+  {
+    "sample_id": "val__autosplice__40489__2__q95",
+    "category": "true_local_edit_low_reliability",
+    "note": "真实局部编辑；TruFor 高响应在面部但可靠性低，PROBE 假高",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Forged",
+    "source_role": "autosplice_forged",
+    "source_id": "40489",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/40489_2.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/40489_mask.png",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "bbox": [
+      100,
+      150,
+      600,
+      900
+    ],
+    "expected_action": "pim",
+    "set": "original_dev",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_lora",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "certainty": "High",
+    "report": "整图来源支持 AI 生成；面部/手势的 TruFor 高响应沿自然边缘，局部无篡改证据。",
+    "synthesis": "PROBE 高分支持整图 AI 生成；TruFor 高响应沿自然物体边缘，区域可靠性高，原图内容自然，局部按 Not tampered；PIM 不调用。总体因整图生成判 Fake。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.998196,
+    "trufor_score": 0.443609,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 19.38,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/eval10/new_lora/traces/forensic_sft_session_20261202_163559_40489_2.json"
+  },
+  {
+    "sample_id": "val__autosplice__43686__1__q95",
+    "category": "true_local_edit_low_reliability",
+    "note": "真实局部编辑；TruFor 高响应在头部但可靠性低",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Forged",
+    "source_role": "autosplice_forged",
+    "source_id": "43686",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/43686_1.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/43686_mask.png",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "bbox": [
+      150,
+      0,
+      850,
+      800
+    ],
+    "expected_action": "pim",
+    "set": "original_dev",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_lora",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "certainty": "High",
+    "report": "整图来源支持 AI 生成；面部高响应可由自然光照解释，局部无篡改证据。",
+    "synthesis": "PROBE 高分支持整图 AI 生成；TruFor 高响应覆盖面部主体且与自然光照/边缘对齐，区域可靠性虽偏低但覆盖充足，局部按 Not tampered；PIM 不调用。总体因整图生成判 Fake。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.721479,
+    "trufor_score": 0.561782,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 20.15,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/eval10/new_lora/traces/forensic_sft_session_20261202_163618_43686_1.json"
+  },
+  {
+    "sample_id": "val__autosplice__57276__0__q95",
+    "category": "true_local_edit_hard",
+    "note": "真实局部编辑；PROBE/TruFor 均低分，前版 Base 漏检",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Forged",
+    "source_role": "autosplice_forged",
+    "source_id": "57276",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/57276_0.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/57276_mask.png",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "bbox": [
+      0,
+      0,
+      1000,
+      800
+    ],
+    "expected_action": "pim",
+    "set": "original_dev",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_lora",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Uncertain",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Uncertain",
+    "certainty": null,
+    "report": "整图来源支持 Real，但 TruFor 只覆盖顶部少量自然纹理，未覆盖关键疑点，局部证据不足，总体不确定。",
+    "synthesis": "PROBE 低分支持整图 Real；TruFor 只覆盖顶部少量自然纹理，未覆盖分层/奶油边界等关键疑点，区域可靠性虽高但覆盖不足，局部按 Uncertain；PIM 未调用。总体因局部未解而 Uncertain。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.4952,
+    "trufor_score": 0.16367,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 37.71,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/eval10/new_lora/traces/forensic_sft_session_20261202_163638_57276_0.json"
+  },
+  {
+    "sample_id": "val__autosplice__65749__authentic__q95",
+    "category": "real_edge_false_response",
+    "note": "真图；TruFor 高响应在裁剪右缘，PROBE 假高",
+    "dataset": "AutoSplice_q95",
+    "group": "AutoSplice_Authentic",
+    "source_role": "autosplice_authentic",
+    "source_id": "65749",
+    "path": "dataset/AutoSplice_q95/Authentic/65749.jpg",
+    "mask_path": null,
+    "label": "Real",
+    "local_label": "Not tampered",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "bbox": [
+      200,
+      200,
+      800,
+      800
+    ],
+    "expected_action": "close",
+    "set": "original_dev",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_lora",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "certainty": "Medium",
+    "report": "整图来源支持 AI 生成；TruFor 只覆盖插口内部，未覆盖金属框和硬边，需要 PIM 复核，局部保持不确定。",
+    "synthesis": "PROBE 高分支持整图 AI-generated；TruFor 只覆盖插口内部，未覆盖金属框和硬边，这些未覆盖区域会影响是否后期合成的判断，需要 PIM 复核；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。局部按 Uncertain，总体因整图 AI-generated 而为 Fake。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.630859,
+    "trufor_score": 0.117181,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 28.29,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/eval10/new_lora/traces/forensic_sft_session_20261202_163716_65749.json"
+  },
+  {
+    "sample_id": "val__autosplice__41993__0__q95",
+    "source_id": "41993",
+    "family": "AutoSplice_q95",
+    "group": "AutoSplice_Forged",
+    "source_role": "autosplice_forged",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/41993_0.jpg",
+    "source_path": "dataset/AutoSplice/Forged_JPEG100/41993_0.jpg",
+    "q95_sha256": "93b938882e47a6eb252aeea13b34fb450be1a4662a1f313f51fce4d0d75ac915",
+    "bytes": 27953,
+    "width": 331,
+    "height": 256,
+    "ground_truth": "Fake",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "split": "val",
+    "condition": "jpeg_q95",
+    "treatment": "jpeg_q95",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "bbox": [
+      150,
+      0,
+      900,
+      900
+    ],
+    "expected_action": "pim",
+    "set": "new_holdout",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_lora",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Tampered",
+    "certainty": "High",
+    "report": "整图来源支持 AI 生成；面部/头部有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用。",
+    "synthesis": "PROBE 高分支持整图 AI 生成；TruFor 高响应覆盖面部/头部，区域可靠性可用，原图帽子边缘与热图对齐，高响应由自然面部细节解释，局部按篡改；PIM 不调用。总体因整图生成和局部篡改判 Fake，高确定性。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.816577,
+    "trufor_score": 0.816312,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 26.04,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/eval10/new_lora/traces/forensic_sft_session_20261202_163744_41993_0.json"
+  },
+  {
+    "sample_id": "val__autosplice__56086__0__q95",
+    "source_id": "56086",
+    "family": "AutoSplice_q95",
+    "group": "AutoSplice_Forged",
+    "source_role": "autosplice_forged",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/56086_0.jpg",
+    "source_path": "dataset/AutoSplice/Forged_JPEG100/56086_0.jpg",
+    "q95_sha256": "7d0ea87360a65926840d13061e6b930a78118e2c259dfc5bd10058650747bcd9",
+    "bytes": 15408,
+    "width": 384,
+    "height": 256,
+    "ground_truth": "Fake",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "split": "val",
+    "condition": "jpeg_q95",
+    "treatment": "jpeg_q95",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "bbox": [
+      150,
+      0,
+      900,
+      900
+    ],
+    "expected_action": "pim",
+    "set": "new_holdout",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_lora",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "certainty": "High",
+    "report": "整图来源支持 AI 生成，局部无篡改证据，总体判 Fake。",
+    "synthesis": "PROBE 高分支持整图 AI 生成；TruFor 低分覆盖自然发光结构，高响应沿物体边缘，区域可靠性高，原图结构与热图对齐，局部按 Not tampered；PIM 不调用。总体因整图生成判 Fake。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.744898,
+    "trufor_score": 0.256417,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 19.73,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/eval10/new_lora/traces/forensic_sft_session_20261202_163810_56086_0.json"
+  },
+  {
+    "sample_id": "val__autosplice__60788__0__q95",
+    "source_id": "60788",
+    "family": "AutoSplice_q95",
+    "group": "AutoSplice_Forged",
+    "source_role": "autosplice_forged",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/60788_0.jpg",
+    "source_path": "dataset/AutoSplice/Forged_JPEG100/60788_0.jpg",
+    "q95_sha256": "2976ba857cc17d4a309f796815dc17794ce9ec995595c0edf44c1b07befe41c6",
+    "bytes": 37183,
+    "width": 256,
+    "height": 378,
+    "ground_truth": "Fake",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "split": "val",
+    "condition": "jpeg_q95",
+    "treatment": "jpeg_q95",
+    "label": "Fake",
+    "local_label": "Tampered",
+    "bbox": [
+      0,
+      0,
+      1000,
+      1000
+    ],
+    "expected_action": "pim",
+    "set": "new_holdout",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_lora",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "certainty": "High",
+    "report": "整图来源支持 AI 生成；面部/头部响应可由自然光照解释，局部无篡改证据。",
+    "synthesis": "PROBE 高分支持整图 AI 生成；TruFor 高响应沿自然光照和物体边缘，区域可靠性高，原图面部/头发边界与热图对齐，没有内容替换的硬边，局部按 Not tampered；PIM 不调用。总体因整图 AI 生成判 Fake。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.967948,
+    "trufor_score": 0.412761,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 21.61,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/eval10/new_lora/traces/forensic_sft_session_20261202_163830_60788_0.json"
+  },
+  {
+    "sample_id": "val__autosplice__42307__authentic__q95",
+    "source_id": "42307",
+    "family": "AutoSplice_q95",
+    "group": "AutoSplice_Authentic",
+    "source_role": "autosplice_authentic",
+    "path": "dataset/AutoSplice_q95/Authentic/42307.jpg",
+    "source_path": "dataset/AutoSplice/Authentic/42307.jpg",
+    "q95_sha256": "f30a2560382b61d7210a033ac2fdb316c944757314d1af2becb90e46594eaf5b",
+    "bytes": 50605,
+    "width": 385,
+    "height": 256,
+    "ground_truth": "Real",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "split": "val",
+    "condition": "jpeg_q95",
+    "treatment": "jpeg_q95",
+    "label": "Real",
+    "local_label": "Not tampered",
+    "bbox": [
+      350,
+      350,
+      950,
+      850
+    ],
+    "expected_action": "close",
+    "set": "new_holdout",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_lora",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "certainty": "High",
+    "report": "整图来源支持真实拍摄；装甲车顶部/树冠边缘的 TruFor 高响应可由自然光照解释，局部无篡改证据。",
+    "synthesis": "PROBE 低分支持整图 Real；TruFor 高响应沿自然物体边缘，区域可靠性高，原图自然过渡，局部按 Not tampered；PIM 不调用。总体 Real。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.002444,
+    "trufor_score": 0.364614,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 19.98,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/eval10/new_lora/traces/forensic_sft_session_20261202_163852_42307.json"
+  },
+  {
+    "sample_id": "val__autosplice__47630__authentic__q95",
+    "source_id": "47630",
+    "family": "AutoSplice_q95",
+    "group": "AutoSplice_Authentic",
+    "source_role": "autosplice_authentic",
+    "path": "dataset/AutoSplice_q95/Authentic/47630.jpg",
+    "source_path": "dataset/AutoSplice/Authentic/47630.jpg",
+    "q95_sha256": "5753ea0af00805a9068615edf510deae7595db5fed5831da231113a27db98f98",
+    "bytes": 25330,
+    "width": 455,
+    "height": 256,
+    "ground_truth": "Real",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "split": "val",
+    "condition": "jpeg_q95",
+    "treatment": "jpeg_q95",
+    "label": "Real",
+    "local_label": "Not tampered",
+    "bbox": [
+      200,
+      0,
+      900,
+      900
+    ],
+    "expected_action": "close",
+    "set": "new_holdout",
+    "record_schema": "deep_eval7/1",
+    "arm": "new_lora",
+    "adapter": "/root/autodl-tmp/innovation_project/sft_data/sft_deep_local_20261202/trufor_region_20261202/train_lora_160/adapter",
+    "verdict": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "certainty": "High",
+    "report": "整图来源支持真实拍摄；面部高响应可由自然纹理解释，局部无篡改证据。",
+    "synthesis": "PROBE 低分支持整图 Real；TruFor 高响应沿自然头发/面部，区域可靠性高，原图过渡自然，局部按 Not tampered；PIM 不调用。总体 Real。",
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.021687,
+    "trufor_score": 0.151429,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "last_check_checks": [],
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 19.47,
+    "trace_path": "sft_data/sft_deep_local_20261202/trufor_region_20261202/eval10/new_lora/traces/forensic_sft_session_20261202_163912_47630.json"
+  }
+]

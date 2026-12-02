@@ -74,12 +74,31 @@ class ScriptedCandidateMLLM(BaseMLLMClient):
                   or evidence.get("trufor") or {})
         pim = (evidence.get("pim_expert")
                or evidence.get("pim") or {})
+        region = trufor.get("region_summary") or {}
+
+        def _pct(value):
+            return f"{float(value) * 100:.1f}%" if isinstance(value, (int, float)) else ""
+
+        def _num(value):
+            return f"{float(value):.4f}" if isinstance(value, (int, float)) else ""
+
         replacements = {
             "{{PROBE_ID}}": probe.get("evidence_id", ""),
             "{{TRUFOR_ID}}": trufor.get("evidence_id", ""),
             "{{PIM_ID}}": pim.get("evidence_id", ""),
             "{{PROBE_SCORE}}": str((probe.get("score") or {}).get("value", "")),
             "{{TRUFOR_SCORE}}": str((trufor.get("score") or {}).get("value", "")),
+            # New evidence presentation: region-level summaries, filled from
+            # the pack actually delivered in this turn.  Empty if the run used
+            # the baseline presentation or no bbox was supplied.
+            "{{TRUFOR_REGION_HIGH_PCT}}": _pct(region.get("anomaly_high_fraction")),
+            "{{TRUFOR_REGION_LOWCONF_PCT}}": _pct(region.get("low_confidence_fraction")),
+            "{{TRUFOR_REGION_CONF_MEAN}}": _num(region.get("confidence_mean")),
+            "{{TRUFOR_REGION_PEAK}}": _num(region.get("anomaly_peak")),
+            "{{TRUFOR_REGION_NORMALIZED}}": (
+                json.dumps(region.get("requested_region_normalized_1000"),
+                           ensure_ascii=False)
+                if region.get("requested_region_normalized_1000") else ""),
         }
         for key, value in replacements.items():
             text = text.replace(key, value)

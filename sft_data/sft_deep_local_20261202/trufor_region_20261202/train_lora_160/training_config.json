@@ -1,0 +1,45 @@
+{
+  "schema": "trufor_region_lora_config/1",
+  "status": "configured",
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  "data": {
+    "samples": 13,
+    "pim": 7,
+    "close": 6,
+    "steps": 160,
+    "request_mode": "deep",
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "selection": "../train_decision/selection.json",
+    "loss_mode": "first_post_trufor_decision_only",
+    "note": "PIM post-return report is context only; close cases supervise the closing reason+verdict"
+  },
+  "lora": {
+    "rank": 32,
+    "alpha": 64,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "optimizer": {
+    "name": "adamw",
+    "lr": 0.0001,
+    "precision": "bfloat16",
+    "max_length": 14000,
+    "gradient_checkpointing": true,
+    "cuda_alloc_conf": "expandable_segments:True"
+  }
+}
