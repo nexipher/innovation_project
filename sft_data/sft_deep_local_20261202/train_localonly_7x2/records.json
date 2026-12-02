@@ -1,0 +1,286 @@
+[
+  {
+    "sample_id": "autosplice__45713__authentic__q95",
+    "short_id": "A1",
+    "category": "A_heatmap_false_response",
+    "review_status": "已通过审核",
+    "image_path": "dataset/AutoSplice_q95/Authentic/45713.jpg",
+    "source_image": "dataset/AutoSplice/Authentic/45713.jpg",
+    "ground_truth": "Real",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "call_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "trace_path": "sft_data/sft_deep_local_20261202/train_localonly_7x2/traces/autosplice__45713__authentic__q95.json",
+    "original_trace_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092842_45713.json",
+    "supervise_assistant_turns": [
+      2,
+      3
+    ],
+    "loss_turns": [
+      {
+        "assistant_turn": 2,
+        "conversation_turn": 8,
+        "after_local_evidence": "trufor",
+        "kind": "followup_decision",
+        "calls": [
+          "pim"
+        ],
+        "reason": "PIM — 同一区域仍有中等偏低可靠性，值得用只返回异常热图的 PIM 做一次同区域复核；PIM 没有可靠性图，不能单独证明编辑。"
+      },
+      {
+        "assistant_turn": 3,
+        "conversation_turn": 11,
+        "after_local_evidence": "pim",
+        "kind": "closing",
+        "calls": [],
+        "reason": "整图来源低分支持真实拍摄；面部/颈部的局部高响应没有对应内容变化，PIM 复核也未补出连贯编辑区，局部按未篡改。"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__41158__authentic__q95",
+    "short_id": "B1",
+    "category": "B_whole_high_heatmap_unsupported",
+    "review_status": "已通过审核",
+    "image_path": "dataset/AutoSplice_q95/Authentic/41158.jpg",
+    "source_image": "dataset/AutoSplice/Authentic/41158.jpg",
+    "ground_truth": "Real",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "call_order": [
+      "probe",
+      "trufor"
+    ],
+    "trace_path": "sft_data/sft_deep_local_20261202/train_localonly_7x2/traces/autosplice__41158__authentic__q95.json",
+    "original_trace_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092910_41158.json",
+    "supervise_assistant_turns": [
+      2
+    ],
+    "loss_turns": [
+      {
+        "assistant_turn": 2,
+        "conversation_turn": 8,
+        "after_local_evidence": "trufor",
+        "kind": "closing",
+        "calls": [],
+        "reason": "整图来源分数偏高但缺少独立证据；面部局部高响应很弱且无内容变化，局部按未篡改，总体保持不确定。"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__40323__authentic__q95",
+    "short_id": "C1",
+    "category": "C_watermark_edge_false_response",
+    "review_status": "已通过审核",
+    "image_path": "dataset/AutoSplice_q95/Authentic/40323.jpg",
+    "source_image": "dataset/AutoSplice/Authentic/40323.jpg",
+    "ground_truth": "Real",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered"
+    },
+    "call_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "trace_path": "sft_data/sft_deep_local_20261202/train_localonly_7x2/traces/autosplice__40323__authentic__q95.json",
+    "original_trace_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092910_40323.json",
+    "supervise_assistant_turns": [
+      2,
+      3
+    ],
+    "loss_turns": [
+      {
+        "assistant_turn": 2,
+        "conversation_turn": 8,
+        "after_local_evidence": "trufor",
+        "kind": "followup_decision",
+        "calls": [
+          "pim"
+        ],
+        "reason": "PIM — 边缘高响应且可靠性偏低，值得用 PIM 对同一区域做一次只返回热图的复核；PIM 没有可靠性图。"
+      },
+      {
+        "assistant_turn": 3,
+        "conversation_turn": 11,
+        "after_local_evidence": "pim",
+        "kind": "closing",
+        "calls": [],
+        "reason": "整图来源低分支持真实拍摄；局部高响应可由警示牌文字和画面边缘解释，PIM 复核未补出编辑内容，局部按未篡改。"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__40745__1__q95",
+    "short_id": "B2",
+    "category": "F_same_region_positive",
+    "review_status": "已通过初审",
+    "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/40745_1.jpg",
+    "source_image": "dataset/AutoSplice/Forged_JPEG100/40745_1.jpg",
+    "ground_truth": "Fake",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "call_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "trace_path": "sft_data/sft_deep_local_20261202/train_localonly_7x2/traces/autosplice__40745__1__q95.json",
+    "original_trace_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092910_40745_1.json",
+    "supervise_assistant_turns": [
+      2,
+      3
+    ],
+    "loss_turns": [
+      {
+        "assistant_turn": 2,
+        "conversation_turn": 8,
+        "after_local_evidence": "trufor",
+        "kind": "followup_decision",
+        "calls": [
+          "pim"
+        ],
+        "reason": "PIM — 同一牌组区域覆盖不足，调用 PIM 复核；PIM 只返回热图，没有可靠性图。"
+      },
+      {
+        "assistant_turn": 3,
+        "conversation_turn": 11,
+        "after_local_evidence": "pim",
+        "kind": "closing",
+        "calls": [],
+        "reason": "牌组区域有 TruFor 箭头高响应和 PIM 整块牌组高响应，局部按篡改；整图来源只凭 PROBE 高分不足以写成 AI-generated，保持不确定。"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__56646__0__q95",
+    "short_id": "D1",
+    "category": "D_low_trufor_pim_supplement",
+    "review_status": "已通过初审",
+    "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/56646_0.jpg",
+    "source_image": "dataset/AutoSplice/Forged_JPEG100/56646_0.jpg",
+    "ground_truth": "Fake",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "call_order": [
+      "trufor",
+      "pim",
+      "probe"
+    ],
+    "trace_path": "sft_data/sft_deep_local_20261202/train_localonly_7x2/traces/autosplice__56646__0__q95.json",
+    "original_trace_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092911_56646_0.json",
+    "supervise_assistant_turns": [
+      1,
+      3
+    ],
+    "loss_turns": [
+      {
+        "assistant_turn": 1,
+        "conversation_turn": 5,
+        "after_local_evidence": "trufor",
+        "kind": "followup_decision",
+        "calls": [
+          "pim"
+        ],
+        "reason": "PIM — 同一头部区域可靠性低，PIM 可补一张热图；PIM 没有可靠性图，仍需结合原图内容判断。"
+      },
+      {
+        "assistant_turn": 3,
+        "conversation_turn": 11,
+        "after_local_evidence": "final",
+        "kind": "closing",
+        "calls": [],
+        "reason": "头部剪贴区域由 TruFor 命中、PIM 补出同区域高响应，局部按篡改；整图来源仅有 PROBE 高分，保持不确定。"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__45883__1__q95",
+    "short_id": "D2",
+    "category": "D_low_trufor_pim_supplement",
+    "review_status": "已通过初审",
+    "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/45883_1.jpg",
+    "source_image": "dataset/AutoSplice/Forged_JPEG100/45883_1.jpg",
+    "ground_truth": "Fake",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "call_order": [
+      "trufor",
+      "pim",
+      "probe"
+    ],
+    "trace_path": "sft_data/sft_deep_local_20261202/train_localonly_7x2/traces/autosplice__45883__1__q95.json",
+    "original_trace_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092911_45883_1.json",
+    "supervise_assistant_turns": [
+      1,
+      3
+    ],
+    "loss_turns": [
+      {
+        "assistant_turn": 1,
+        "conversation_turn": 5,
+        "after_local_evidence": "trufor",
+        "kind": "followup_decision",
+        "calls": [
+          "pim"
+        ],
+        "reason": "PIM — 覆盖不足，调用 PIM 复核同一区域；PIM 只返回热图。"
+      },
+      {
+        "assistant_turn": 3,
+        "conversation_turn": 11,
+        "after_local_evidence": "final",
+        "kind": "closing",
+        "calls": [],
+        "reason": "头部/上身有局部疑点，但 TruFor 和 PIM 的热图覆盖不足，局部保持不确定；整图来源也只有单一高分，总体不确定。"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__48152__0__q95",
+    "short_id": "E1",
+    "category": "E_weak_trace_reliable_positive",
+    "review_status": "已通过初审",
+    "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/48152_0.jpg",
+    "source_image": "dataset/AutoSplice/Forged_JPEG100/48152_0.jpg",
+    "ground_truth": "Fake",
+    "task_truth": {
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered"
+    },
+    "call_order": [
+      "probe",
+      "trufor"
+    ],
+    "trace_path": "sft_data/sft_deep_local_20261202/train_localonly_7x2/traces/autosplice__48152__0__q95.json",
+    "original_trace_path": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092911_48152_0.json",
+    "supervise_assistant_turns": [
+      2
+    ],
+    "loss_turns": [
+      {
+        "assistant_turn": 2,
+        "conversation_turn": 8,
+        "after_local_evidence": "trufor",
+        "kind": "closing",
+        "calls": [],
+        "reason": "整图来源低分支持真实拍摄；船体局部热图命中、可靠性高且与内容对齐，局部按篡改，总体 Fake。"
+      }
+    ]
+  }
+]

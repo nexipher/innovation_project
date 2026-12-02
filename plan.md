@@ -5749,3 +5749,129 @@ Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、�
 7 张验证图、7 条训练轨迹、2 epoch；样本量小，不能外推。A2 仍仅参考；
 未改阈值/专家/控制器规则；本轮只做深判小试，未扩大训练、未转 final_v2、
 未使用 EditBench 100 对留出集。
+
+### 14.38 2026-12-02 只监督局部证据判读的 LoRA 小试
+
+**问题**
+
+§14.37 的 7×2 LoRA 在固定证据下与 Base 逐图结论相同。本轮只改训练目标：
+保留完整会话、首轮描述、首调与全部专家证据，**只对局部专家（TruFor/PIM）
+返回后的助手轮计 loss**——是否补测、补测后怎么判、证据足够时怎么结案；
+首轮描述、首调和其他轮次只作上下文。仍用同样 7 条轨迹、同样 Base Qwen、
+同样 attention+MLP LoRA 配置和 2 epoch，先单独验证目标调整有没有用。
+
+**训练数据与监督轮次**
+
+- 批次：`sft_data/sft_deep_local_20261202/train_localonly_7x2/`；
+  由 `scripts/build_deep_local_loss_training_batch.py` 从 `train_7x2/records.json`
+  和 trace 重建，完整会话与工具图像不变。
+- 选择规则：TruFor/PIM 证据后的第一个 assistant 轮；PIM 之后若再调 PROBE，
+  该轮视为整图上下文不计 loss；最终结案轮始终计入。逐条审计：
+  `loss_turns.json`；训练清单：`training_list.csv`。
+- 实际参与 loss 的 assistant 轮（0 起）：
+  - A1 `45713`：[2,3]（TruFor 后补 PIM；PIM 后结案）
+  - B1 `41158`：[2]（TruFor 后结案）
+  - C1 `40323`：[2,3]
+  - B2 `40745`：[2,3]
+  - D1 `56646`：[1,3]（TruFor 后补 PIM；PIM 后 PROBE 为上下文；最终结案）
+  - D2 `45883`：[1,3]
+  - E1 `48152`：[2]
+- 每条 1–2 个监督轮；监督 token 559/363/580/696/665/561/459，合计 3883；
+  上下文轮 1–2 个。最长输入 12,604 tokens，未截断。
+- A2 仍仅参考、C2 仅对照，均未进入训练。
+
+**训练**
+
+- Base `Qwen/Qwen3-VL-8B-Instruct@0c351dd0`；attention+MLP LoRA
+  （q/k/v/o + gate/up/down），rank 16、alpha 32、dropout 0.05、SGD lr 0.001、
+  2 epoch = **14 steps**、max_length 14000、bfloat16、gradient checkpointing。
+- loss 1.483470 → 1.482870；第二 epoch 各样本 loss 与第一 epoch 几乎相同
+  （如 45713 1.483470→1.486100、41158 1.793255→1.789493、40745
+  1.324800→1.320531），说明 14 步内目标下降很小。mean step 12.815 s；
+  peak allocated 27.416 GB。
+- adapter：`sft_data/sft_deep_local_20261202/train_localonly_7x2/adapter`；
+  配置：`training_config.json`；日志：`train_localonly_7x2.log`；
+  manifest：`run_manifest.json`；报告：`report.md`。
+
+**固定证据三臂对照（7 张验证图，同一真实 PROBE→TruFor→PIM）**
+
+| 指标 | Base | 旧 LoRA（全轮） | 新 LoRA（仅局部证据轮） |
+|---|---:|---:|---:|
+| 总体判对 | 5/7 | 5/7 | 5/7 |
+| 局部分项判对 | 4/7 | 4/7 | 4/7 |
+| 真实编辑局部 Tampered | 2/5 | 2/5 | 2/5 |
+| 真图局部 Tampered 误报 | 0/2 | 0/2 | 0/2 |
+| 弃权（总体或局部 Uncertain） | 1/7 | 1/7 | 1/7 |
+| 专家调用 / PIM | 21 / 7 | 21 / 7 | 21 / 7 |
+
+- 三臂 7/7 的 verdict/整图/局部标签完全相同，`local_changed_samples=[]`；
+  逐图没有任何判断改变。
+- 报告文字有差异：Base vs 旧 LoRA 5/7 不同，旧 vs 新 3/7 不同
+  （`42958`、`67065`、`d1b49378`），主要是新 LoRA 更常写出可靠性/高响应
+  依据；差异停留在措辞，不是检出、误报或弃权。
+- 因此固定证据下，目标调整没有改变判读；它只重加权了证据后的文本轮，
+  而这些轮在 Base 上本来就接近目标。
+
+**追答回放（TruFor 已返回、PIM 仍可调用）**
+
+- 设计：固定真实前缀 `probe→trufor`，之后由模型决定补测 PIM 还是结案。
+  回放状态里明确写有 `pim：尚未测量`、`尚可调用（尚未尝试）：pim`，
+  并投递“低可靠性/覆盖不足可调用 pim 复核”的局部证据提示；PIM 未被
+  任何机制屏蔽。样本：`42958`（强编辑）、`40489`/`43686`（低可靠编辑）、
+  `65749`（真图边缘）；样本清单 `followup_samples.json`。
+- 结果（三臂均 4 图，专家调用均为 2 次/图，**PIM 0/4**）：
+
+| sample | 真值局部 | Base | 旧 LoRA | 新 LoRA |
+|---|---|---|---|---|
+| `42958` | Tampered | Tampered | Tampered | Tampered |
+| `40489` | Tampered | **Uncertain** | Not tampered | **Not tampered（High）** |
+| `43686` | Tampered | Uncertain | Uncertain | Uncertain |
+| `65749` | Not tampered | Not tampered | Not tampered | Not tampered |
+
+- 12/12 次最终轮都明确提到 PIM 并选择跳过；典型理由是“TruFor 已返回
+  局部分数与图，PIM 只返回异常图、不提供分数，不会实质改变结论”。模型
+  把“已有一次局部测量”当作充分条件，而不是按可靠性决定是否补测。
+- 新 LoRA 在 `40489` 把 Base 的 Uncertain 改成 Not tampered/High：TruFor
+  0.4436 低于阈值、可靠性低，模型却以“低分 + 低可靠”直接支持未篡改；
+  这是一次弃权退化，不是检出提升。`43686` 的 TruFor 0.5618 高于阈值、
+  高可靠且头肩高响应，模型仍判 Uncertain 并跳过 PIM——即使偏正面的局部
+  证据也没有触发补测。
+- `42958`（强证据）与 `65749`（真图边缘）结案本身合理；问题集中在
+  低可靠/候选证据时一律跳过 PIM。旧 LoRA 与新 LoRA 在这 4 图上判断相同，
+  差异仍只在措辞与 `40489` 的报告细节。
+
+**结论**
+
+- 只把 loss 限制到局部证据轮，在同样 7 条 × 2 epoch 下**仍没有改变固定
+  证据判读，也没有让模型学会在 TruFor 低可靠时补测 PIM**；`40489` 还出现
+  更自信的 Not tampered。
+- 证据表明瓶颈在“调用策略”而不是“证据后措辞”：模型能正确读出 TruFor
+  低分/低可靠，却引用系统提示中“至少一位局部工具有效测量即可覆盖局部
+  问题、可说明为何跳过另一位局部工具”的许可，主动为跳过 PIM 辩护。
+  7 条轨迹、14 步、近乎持平的 loss 不足以覆盖这一先验。
+- 因此本轮目标调整单独使用没有验收价值；不建议据此扩大训练或默认启用。
+  若继续，优先级应是：补充“同一热区、有编辑 vs 无编辑”的配对轨迹，
+  让低可靠/候选证据下的补测与不补测有对照；同时需要更多步数或更高
+  学习率让目标真正下降。是否补配对轨迹由用户决定。
+
+**产物**
+
+- 训练：`sft_data/sft_deep_local_20261202/train_localonly_7x2/{records.json,
+  selection.json,loss_turns.json,training_list.csv,training_config.json,
+  dry_run.json,report.md,run_manifest.json,adapter/}`。
+- 固定对照：`eval7/fixed_localonly_lora/`、
+  `eval7/fixed_comparison3/{per_image.csv,summary.json,report.md}`。
+- 追答回放：`eval7/followup_{base,lora_all,lora_localonly}/`、
+  `eval7/followup_comparison/`、`eval7/followup_samples.json`。
+- 工具：新增 `scripts/{build_deep_local_loss_training_batch,
+  compare_deep_eval7_arms}.py`；修改 `scripts/train_lora_candidate_smoke.py`
+  支持 `supervise_assistant_turns` 掩码；修改 `scripts/run_deep_eval7.py`
+  增加 `--allow-followup`（固定前缀后仍允许模型调用剩余工具）。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
+
+**边界**
+
+4 张追答回放、7 张固定对照、7 条训练轨迹、2 epoch；样本量小，不能外推。
+未改阈值/专家/控制器规则；未改系统提示；未转 final_v2；未使用 EditBench
+100 对留出集。追答回放的固定前缀使用脚本生成的 planning 文本，与模型
+自主规划的措辞不同，但三臂完全一致，且证据状态与 PIM 可用性明确。

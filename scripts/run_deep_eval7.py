@@ -23,11 +23,17 @@ sys.path.insert(0, str(ROOT))
 
 
 class FixedThenQwen:
-    """Emit a fixed real-tool sequence, then let Qwen conclude on the evidence."""
+    """Emit a fixed real-tool sequence, then let Qwen continue.
 
-    def __init__(self, qwen, calls):
+    With ``allow_followup`` the model may still call an available tool (e.g.
+    PIM after a fixed TruFor result) before concluding; otherwise a final note
+    tells it that evidence delivery is complete and it must not call tools.
+    """
+
+    def __init__(self, qwen, calls, allow_followup=False):
         self.qwen = qwen
         self.calls = list(calls)
+        self.allow_followup = allow_followup
         self.turn = 0
         self._final_note_sent = False
 
@@ -59,6 +65,8 @@ class FixedThenQwen:
                 f"Tool Target & Hypothesis: {labels[call]} — fixed evidence sequence.\n"
                 "</planning>")
             return planning + f"\n<call_{call}></call_{call}>"
+        if self.allow_followup:
+            return self.qwen.generate(image_path, history)
         if not self._final_note_sent:
             history = list(history) + [{
                 "from": "user",
@@ -76,6 +84,9 @@ def main() -> int:
     parser.add_argument("--cache-dir", type=Path, required=True)
     parser.add_argument("--fixed-calls", default="",
                         help="comma-separated fixed tool sequence; empty keeps autonomy")
+    parser.add_argument("--allow-followup", action="store_true",
+                        help="after the fixed prefix, let the model call remaining "
+                             "tools before concluding (e.g. PIM after TruFor)")
     args = parser.parse_args()
     if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
         raise SystemExit("GPU 未授权：设置 FORENSIC_ALLOW_GPU=1")
@@ -114,7 +125,8 @@ def main() -> int:
         adapter_path=str(Path(args.adapter).resolve()) if args.adapter else None)
     fixed_calls = [x.strip() for x in args.fixed_calls.split(",") if x.strip()]
     if fixed_calls:
-        fsm._mllm = FixedThenQwen(fsm._mllm, fixed_calls)
+        fsm._mllm = FixedThenQwen(fsm._mllm, fixed_calls,
+                                  allow_followup=args.allow_followup)
     started_at = datetime.now().isoformat(timespec="seconds")
     records, failures = [], []
     for index, sample in enumerate(samples, 1):
@@ -198,6 +210,7 @@ def main() -> int:
         "last_check": False,
         "tools": ["probe", "trufor", "pim"],
         "fixed_calls": fixed_calls,
+        "allow_followup": args.allow_followup,
         "n": len(records),
         "failed": len(failures),
         "cache_dir": str(cache.relative_to(ROOT)),

@@ -64,6 +64,7 @@ def _load_samples(sample_ids=SAMPLE_IDS,
             "source_image": record["source_image"],
             "ground_truth": record["ground_truth"],
             "call_order": list(record.get("call_order") or []),
+            "supervise_assistant_turns": record.get("supervise_assistant_turns"),
             "conversations": trace["conversations"],
             "metadata": {"tools_served": ["probe", "trufor"]},
         })
@@ -172,13 +173,22 @@ def validate_sample(sample: dict, processor=None) -> dict:
     if len(spans) != len(gpt_turns):
         raise SystemExit(
             f"{sample['id']}: assistant spans {len(spans)} != gpt turns {len(gpt_turns)}")
-    supervised = sum(stop - start for start, stop in spans)
+    selected = sample.get("supervise_assistant_turns")
+    if selected is None:
+        selected = list(range(len(spans)))
+    selected = [int(value) for value in selected]
+    if any(value < 0 or value >= len(spans) for value in selected):
+        raise SystemExit(f"{sample['id']}: bad supervised turn index {selected}")
+    supervised = sum(spans[index][1] - spans[index][0] for index in selected)
     info.update({
         "input_tokens": int(input_ids.numel()),
-        "supervised_turns": len(spans),
+        "assistant_turns": len(spans),
+        "supervised_turns": len(selected),
+        "supervised_assistant_turns": selected,
+        "context_assistant_turns": [i for i in range(len(spans)) if i not in selected],
         "supervised_tokens": supervised,
         "masked_tokens": int(input_ids.numel()) - supervised,
-        "span_token_lengths": [stop - start for start, stop in spans],
+        "span_token_lengths": [spans[index][1] - spans[index][0] for index in selected],
     })
     return info
 
@@ -293,7 +303,11 @@ def train(samples: list[dict], steps: int, lr: float, rank: int, alpha: int,
         tokenizer = getattr(processor, "tokenizer", processor)
         spans = assistant_spans(batch["input_ids"][0].tolist(), tokenizer)
         labels = torch.full_like(batch["input_ids"], -100)
-        for start, stop in spans:
+        selected = sample.get("supervise_assistant_turns")
+        if selected is None:
+            selected = list(range(len(spans)))
+        for index in selected:
+            start, stop = spans[int(index)]
             labels[0, start:stop] = batch["input_ids"][0, start:stop]
         batch["labels"] = labels
         encoded.append((sample["id"], {k: v for k, v in batch.items()}))
