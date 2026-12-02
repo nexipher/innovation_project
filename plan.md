@@ -5572,3 +5572,41 @@ Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、�
 100 对留出集、未改阈值/专家池/控制器规则。候选文本仍需人工审核；A2 的
 `Not applicable → Not tampered` 映射、D2 的 Uncertain 结论、B2/D1 的 PIM
 同区域判断是审核重点。
+
+### 14.35 2026-12-02 局部证据引用修正与本地审核页
+
+**修订**
+
+- B2 `autosplice__40745__1__q95`、D1 `autosplice__56646__0__q95` 的
+  `suspicious_regions[].evidence` 改为同时引用本次会话真实返回的 TruFor ID 和
+  PIM ID；`candidate_scripts.json` 增加 `{{PIM_ID}}` 占位，导出轨迹/records
+  已用新会话重跑。两条的 evidence check 均为 pass。
+- 可靠性措辞统一区分：TruFor 的 `confidence_mean` / `low_confidence_fraction`
+  是**整图统计**，不能直接当作疑点区域可靠性；B2 写明箭头区域可靠，D1 写明
+  面部/头发区域在可靠性图上偏低，C1 写明牌面/边缘区域偏低，A1/A2/B1/D2/E1
+  同步改为“整图可靠性均值 / 整图低可靠比例 + 区域描述”。
+- 候选清单增加 `local_evidence_ids` 列；B2/D1 均列出两个证据 ID。
+
+**本地审核页**
+
+- 入口：`sft_data/sft_deep_local_20261202/review/index.html`；图片在
+  `review/assets/`，全部相对路径；下载整个 `sft_deep_local_20261202/` 后可直接
+  用浏览器打开。
+- 四条并排：B2、D1、D2、E1；每条显示待检图、TruFor 异常图、TruFor 可靠性图、
+  本会话 PIM 热图，附区域放大（原图/可靠性/PIM）。
+- 每条写明：候选结论、模型看到什么、证据依据、为什么补测或结案、预期局部、
+  证据 ID、可疑区域引用。mask 放在折叠 `<details>` 内，先看证据再核对位置。
+- E1 专设船体区域放大和可靠性说明（整图均值 vs 船体区域高可靠）；D2 专设
+  “补测后仍缺什么证据”（头发/肩部覆盖、区域可靠性、整图独立支撑）。
+- A2 单独列为待审核项：来源局部标签保留 `Not applicable`，候选局部为
+  `Not tampered`；页面解释前者是整图生成数据“无局部编辑步骤”，后者是当前
+  schema 下局部工具无内容变化的结论，确认映射前不纳入训练清单。
+
+**验证与边界**
+
+- 八条轨迹重跑后均 `model_concluded`，evidence/coverage/certainty pass；
+  B2/D1 suspicious region 的两个证据 ID 与 evidence token 一致。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
+- 本轮只修订候选文本、重跑 scripted 会话和整理审核页；未训练、未转 final_v2、
+  未使用 EditBench 100 对留出集、未改阈值/专家池/控制器规则。A2 映射仍待用户
+  确认。

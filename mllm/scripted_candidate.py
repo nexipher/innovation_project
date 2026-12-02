@@ -72,9 +72,12 @@ class ScriptedCandidateMLLM(BaseMLLMClient):
                  or evidence.get("probe") or {})
         trufor = (evidence.get("trufor_expert")
                   or evidence.get("trufor") or {})
+        pim = (evidence.get("pim_expert")
+               or evidence.get("pim") or {})
         replacements = {
             "{{PROBE_ID}}": probe.get("evidence_id", ""),
             "{{TRUFOR_ID}}": trufor.get("evidence_id", ""),
+            "{{PIM_ID}}": pim.get("evidence_id", ""),
             "{{PROBE_SCORE}}": str((probe.get("score") or {}).get("value", "")),
             "{{TRUFOR_SCORE}}": str((trufor.get("score") or {}).get("value", "")),
         }

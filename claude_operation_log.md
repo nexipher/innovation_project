@@ -1725,3 +1725,12 @@
 * **涉及/修改的文件清单**：修改 `sft_data/sft_deep_local_20261202/{manifest.json,candidate_scripts.json,records.json,candidate_list_all.csv,report.md,isolation_audit.json,pim_measure_all/,traces/}`、`scripts/measure_pim_train_candidates.py`、`.gitignore`、`plan.md`、`claude_operation_log.md`。
 * **执行结果与验证状态**：8/8 轨迹 `model_concluded`，evidence/coverage/certainty pass；PIM 调用 5 条（A1、B2、C1、D1、D2）。离线核对：B2 PIM-mask IoU 0.881、TruFor high-mask IoU 0.074；D1 PIM IoU 0.772；D2 PIM IoU 0.356；E1 TruFor high-mask IoU 0.806、PIM IoU 0.702。九条候选均 train split，不在 prior 24/9 条 SFT 训练清单、200 dev、30 val、五数据集 40 图或 EditBench 开发/留出集。全量 `pytest -q`：**1722 passed, 4 skipped**。
 * **置信度或遗留待办（TODO）**：运行期两次候选文本证据引用错误：D1 的 PIM 峰值 0.996 被 checker 归到 PROBE 的 0.996283，改为只写 PIM 高响应面积；E1 未调用 PIM 却写了“PIM 只返回热图”，改为“PIM 未测量”。修正后重跑通过。候选文本仍需人工审核；A2 的 `Not applicable → Not tampered` 映射、D2 的 Uncertain、B2/D1 的 PIM 同区域判断是重点。未训练、未转 final_v2、未使用 EditBench 100 对留出集。
+
+### [2026-12-02 09:45] - §14.35 局部证据引用修正与本地审核页
+
+* **当前操作动作**：修正 B2 40745_1、D1 56646_0 的 `suspicious_regions[].evidence`，使其同时引用本次会话真实返回的 TruFor 与 PIM 两个证据 ID；为 scripted candidate 增加 `{{PIM_ID}}` 占位并重跑 8 条会话。统一可靠性措辞：`confidence_mean`/`low_confidence_fraction` 标为整图统计，区域可靠性另写。生成自包含审核页 `review/index.html`，含 B2/D1/D2/E1 四条的待检图、TruFor 异常/可靠性图、PIM 热图、区域放大和折叠 mask；A2 单列为待审核项，保留来源标签 `Not applicable` 与候选 `Not tampered` 的区别。
+* **对应计划锚点**：`plan.md` §14.35；`sft_data/sft_deep_local_20261202/review/`。
+* **核心变更说明**：`mllm/scripted_candidate.py` 新增 PIM evidence ID 填充；`candidate_scripts.json` 更新 B2/D1 引用和 A1/A2/B1/C1/D1/D2/E1 的可靠性表述；`records.json`/`traces/` 用新会话覆盖；`candidate_list_all.csv` 增加 `local_evidence_ids`；`review/assets/` 复制 40 个裁剪/整图/热图/mask 文件，页面全部相对路径；`review/index.html` 校验 50 个本地引用均存在。
+* **涉及/修改的文件清单**：修改 `mllm/scripted_candidate.py`、`sft_data/sft_deep_local_20261202/{manifest.json,candidate_scripts.json,records.json,candidate_list_all.csv,report.md,traces/,review/}`、`plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：8/8 轨迹 `model_concluded`，evidence/coverage/certainty pass；B2 suspicious evidence `E-59e1a3ec92` + `E-0952cd6326`，D1 `E-687b1f3f86` + `E-20760be592`，均与 evidence token 一致。审核页 B2/D1/D2/E1 四节和 A2 待审节均生成；E1 有船体区域原图/可靠性/PIM 放大，D2 有头部/上身放大和缺证据说明；mask 全部在折叠区。全量 `pytest -q`：**1722 passed, 4 skipped**。
+* **置信度或遗留待办（TODO）**：A2 的 `Not applicable → Not tampered` 映射仍待用户确认，确认前不进入训练清单；本轮只修订/整理，未训练、未转 final_v2、未使用 EditBench 100 对留出集、未改控制器/阈值/专家池。
