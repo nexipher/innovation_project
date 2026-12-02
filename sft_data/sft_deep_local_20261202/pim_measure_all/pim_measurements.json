@@ -1,13 +1,13 @@
 {
   "schema": "pim_train_candidates/1",
-  "created_at": "2026-12-02T08:53:16",
+  "created_at": "2026-12-02T09:20:00+08:00",
   "model": "PIM (ChenqiKONG/PIM)",
   "score_available": false,
   "confidence_map_available": false,
   "samples": [
     {
       "sample_id": "autosplice__45713__authentic__q95",
-      "category": "A_heatmap_hit_weak_trace",
+      "category": "A_heatmap_false_response",
       "path": "dataset/AutoSplice_q95/Authentic/45713.jpg",
       "pim_score_available": false,
       "pim_raw_metric": null,
@@ -34,11 +34,11 @@
         763
       ],
       "pim_region_source": "anomaly_region",
-      "artifact": "sft_data/sft_deep_local_20261202/pim_measure/maps/autosplice__45713__authentic__q95__anomaly_map.png"
+      "artifact": "sft_data/sft_deep_local_20261202/pim_measure_all/maps/autosplice__45713__authentic__q95__anomaly_map.png"
     },
     {
       "sample_id": "genimage__SD14__084_sdv4_00020__q95",
-      "category": "A_heatmap_hit_weak_trace",
+      "category": "A_heatmap_false_response",
       "path": "dataset/GenImage_q95/SD14/084_sdv4_00020.jpg",
       "pim_score_available": false,
       "pim_raw_metric": null,
@@ -65,11 +65,11 @@
         676
       ],
       "pim_region_source": "anomaly_region",
-      "artifact": "sft_data/sft_deep_local_20261202/pim_measure/maps/genimage__SD14__084_sdv4_00020__q95__anomaly_map.png"
+      "artifact": "sft_data/sft_deep_local_20261202/pim_measure_all/maps/genimage__SD14__084_sdv4_00020__q95__anomaly_map.png"
     },
     {
       "sample_id": "autosplice__41158__authentic__q95",
-      "category": "B_whole_high_heatmap_not_aligned",
+      "category": "B_whole_high_heatmap_unsupported",
       "path": "dataset/AutoSplice_q95/Authentic/41158.jpg",
       "pim_score_available": false,
       "pim_raw_metric": null,
@@ -96,11 +96,11 @@
         350
       ],
       "pim_region_source": "anomaly_peak",
-      "artifact": "sft_data/sft_deep_local_20261202/pim_measure/maps/autosplice__41158__authentic__q95__anomaly_map.png"
+      "artifact": "sft_data/sft_deep_local_20261202/pim_measure_all/maps/autosplice__41158__authentic__q95__anomaly_map.png"
     },
     {
       "sample_id": "autosplice__40745__1__q95",
-      "category": "B_whole_high_heatmap_not_aligned",
+      "category": "F_same_region_positive",
       "path": "dataset/AutoSplice_q95/Forged_JPEG100/40745_1.jpg",
       "pim_score_available": false,
       "pim_raw_metric": null,
@@ -127,11 +127,15 @@
         961
       ],
       "pim_region_source": "anomaly_region",
-      "artifact": "sft_data/sft_deep_local_20261202/pim_measure/maps/autosplice__40745__1__q95__anomaly_map.png"
+      "artifact": "sft_data/sft_deep_local_20261202/pim_measure_all/maps/autosplice__40745__1__q95__anomaly_map.png",
+      "mask_path": "dataset/AutoSplice/Mask/40745_mask.png",
+      "mask_iou": 0.881032,
+      "mask_precision": 0.99291,
+      "mask_recall": 0.886611
     },
     {
       "sample_id": "autosplice__40323__authentic__q95",
-      "category": "C_watermark_or_edge_high",
+      "category": "C_watermark_edge_false_response",
       "path": "dataset/AutoSplice_q95/Authentic/40323.jpg",
       "pim_score_available": false,
       "pim_raw_metric": null,
@@ -158,11 +162,11 @@
         823
       ],
       "pim_region_source": "anomaly_region",
-      "artifact": "sft_data/sft_deep_local_20261202/pim_measure/maps/autosplice__40323__authentic__q95__anomaly_map.png"
+      "artifact": "sft_data/sft_deep_local_20261202/pim_measure_all/maps/autosplice__40323__authentic__q95__anomaly_map.png"
     },
     {
       "sample_id": "autosplice__60480__authentic__q95",
-      "category": "C_watermark_or_edge_high",
+      "category": "C_watermark_edge_false_response",
       "path": "dataset/AutoSplice_q95/Authentic/60480.jpg",
       "pim_score_available": false,
       "pim_raw_metric": null,
@@ -189,7 +193,112 @@
         810
       ],
       "pim_region_source": "anomaly_region",
-      "artifact": "sft_data/sft_deep_local_20261202/pim_measure/maps/autosplice__60480__authentic__q95__anomaly_map.png"
+      "artifact": "sft_data/sft_deep_local_20261202/pim_measure_all/maps/autosplice__60480__authentic__q95__anomaly_map.png"
+    },
+    {
+      "sample_id": "autosplice__56646__0__q95",
+      "category": "D_low_trufor_pim_supplement",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/56646_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/56646_mask.png",
+      "pim_score_available": false,
+      "pim_raw_metric": null,
+      "pim_strength_high_fraction": 0.45956387362637363,
+      "pim_map_stats": {
+        "anomaly_peak": 0.9960784316062927,
+        "anomaly_mean": 0.45560550689697266,
+        "high_response_fraction": 0.45956387362637363,
+        "anomaly_peak_normalized_1000": [
+          63,
+          553
+        ]
+      },
+      "pim_region_pixels": [
+        0,
+        0,
+        256,
+        339
+      ],
+      "pim_region_normalized_1000": [
+        0,
+        0,
+        1000,
+        745
+      ],
+      "pim_region_source": "anomaly_region",
+      "mask_iou": 0.771856,
+      "mask_precision": 0.866561,
+      "mask_recall": 0.87597,
+      "artifact": "sft_data/sft_deep_local_20261202/pim_measure_all/maps/autosplice__56646__0__q95__anomaly_map.png"
+    },
+    {
+      "sample_id": "autosplice__45883__1__q95",
+      "category": "D_low_trufor_pim_supplement",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/45883_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/45883_mask.png",
+      "pim_score_available": false,
+      "pim_raw_metric": null,
+      "pim_strength_high_fraction": 0.24352861035422343,
+      "pim_map_stats": {
+        "anomaly_peak": 0.9960784316062927,
+        "anomaly_mean": 0.25559988617897034,
+        "high_response_fraction": 0.24352861035422343,
+        "anomaly_peak_normalized_1000": [
+          276,
+          647
+        ]
+      },
+      "pim_region_pixels": [
+        43,
+        43,
+        367,
+        248
+      ],
+      "pim_region_normalized_1000": [
+        117,
+        168,
+        1000,
+        969
+      ],
+      "pim_region_source": "anomaly_region",
+      "mask_iou": 0.355531,
+      "mask_precision": 0.995455,
+      "mask_recall": 0.356109,
+      "artifact": "sft_data/sft_deep_local_20261202/pim_measure_all/maps/autosplice__45883__1__q95__anomaly_map.png"
+    },
+    {
+      "sample_id": "autosplice__48152__0__q95",
+      "category": "E_weak_trace_reliable_positive",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/48152_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/48152_mask.png",
+      "pim_score_available": false,
+      "pim_raw_metric": null,
+      "pim_strength_high_fraction": 0.03519662467700258,
+      "pim_map_stats": {
+        "anomaly_peak": 0.9921568632125854,
+        "anomaly_mean": 0.04092986881732941,
+        "high_response_fraction": 0.03519662467700258,
+        "anomaly_peak_normalized_1000": [
+          537,
+          635
+        ]
+      },
+      "pim_region_pixels": [
+        38,
+        120,
+        256,
+        304
+      ],
+      "pim_region_normalized_1000": [
+        148,
+        310,
+        1000,
+        786
+      ],
+      "pim_region_source": "anomaly_region",
+      "mask_iou": 0.702321,
+      "mask_precision": 0.798394,
+      "mask_recall": 0.853726,
+      "artifact": "sft_data/sft_deep_local_20261202/pim_measure_all/maps/autosplice__48152__0__q95__anomaly_map.png"
     }
   ]
 }

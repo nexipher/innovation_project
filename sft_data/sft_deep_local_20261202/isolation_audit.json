@@ -1,7 +1,7 @@
 {
-  "schema": "deep_local_isolation/1",
-  "created_at": "2026-12-02T08:52:00+08:00",
-  "source_split": "screening rows all report split=train",
+  "schema": "deep_local_isolation/2",
+  "created_at": "2026-12-02T09:30:00+08:00",
+  "source_split": "all nine screening rows report split=train",
   "selected_sources": {
     "autosplice__45713__authentic__q95": {
       "kind": "autosplice_authentic",
@@ -26,6 +26,18 @@
     "autosplice__60480__authentic__q95": {
       "kind": "autosplice_authentic",
       "path": "dataset/AutoSplice_q95/Authentic/60480.jpg"
+    },
+    "autosplice__56646__0__q95": {
+      "kind": "autosplice_forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/56646_0.jpg"
+    },
+    "autosplice__45883__1__q95": {
+      "kind": "autosplice_forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/45883_1.jpg"
+    },
+    "autosplice__48152__0__q95": {
+      "kind": "autosplice_forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/48152_0.jpg"
     }
   },
   "eval_manifest_hits": {
@@ -50,5 +62,5 @@
     ]
   ],
   "editbench_dev_holdout_used": false,
-  "note": "Selected paths are train-split AutoSplice/GenImage sources; no selected source appears in the 200-dev, 30-val, five-dataset screen, or prior SFT training lists. EditBench is not used for this candidate batch."
+  "note": "All nine sources are train-split AutoSplice Authentic/Forged or GenImage SD14. None appears in the 200-dev, 30-val, five-dataset screen, or prior SFT training lists. EditBench is not used for this candidate batch; its 100-pair holdout is untouched."
 }

@@ -6,26 +6,22 @@
   "first_look": false,
   "last_check": false,
   "categories": {
-    "A_heatmap_hit_weak_trace": "热图命中但肉眼痕迹弱",
-    "B_whole_high_heatmap_not_aligned": "图级高分但热图错位",
-    "C_watermark_or_edge_high": "水印或边缘高响应"
+    "A_heatmap_false_response": "异常热图误响应（热图亮但无内容变化）",
+    "B_whole_high_heatmap_unsupported": "图级高分但热图不支持局部",
+    "C_watermark_edge_false_response": "水印/边缘/自然纹理误响应",
+    "D_low_trufor_pim_supplement": "TruFor 低分且可靠性/覆盖不足，PIM 复核",
+    "E_weak_trace_reliable_positive": "肉眼痕迹弱但异常+可靠性+内容对齐，判 Tampered",
+    "F_same_region_positive": "同区域 TruFor+PIM 证据足够，判 Tampered"
   },
   "selection": {
     "source": "sft_candidates_20261127 screening pool (split=train)",
-    "not_used_in_prior_sft": [
-      "autosplice__45713__authentic__q95",
-      "genimage__SD14__084_sdv4_00020__q95",
-      "autosplice__41158__authentic__q95",
-      "autosplice__40745__1__q95",
-      "autosplice__40323__authentic__q95",
-      "autosplice__60480__authentic__q95"
-    ],
-    "excluded": "no EditBench dev/holdout; no 200-dev/30-val samples; no prior 24/9 training list"
+    "new_round": "D1/D2/E1 added from low-TruFor and subtle-edit forged bases; all train split, not in prior 24/9 SFT lists or eval manifests",
+    "excluded": "no EditBench dev/holdout; no 200-dev/30-val/five-dataset samples; EditBench holdout untouched"
   },
   "samples": [
     {
       "sample_id": "autosplice__45713__authentic__q95",
-      "category": "A_heatmap_hit_weak_trace",
+      "category": "A_heatmap_false_response",
       "short_id": "A1",
       "role": "review_trajectory",
       "split": "train",
@@ -60,7 +56,7 @@
     },
     {
       "sample_id": "genimage__SD14__084_sdv4_00020__q95",
-      "category": "A_heatmap_hit_weak_trace",
+      "category": "A_heatmap_false_response",
       "short_id": "A2",
       "role": "review_trajectory",
       "split": "train",
@@ -95,7 +91,7 @@
     },
     {
       "sample_id": "autosplice__41158__authentic__q95",
-      "category": "B_whole_high_heatmap_not_aligned",
+      "category": "B_whole_high_heatmap_unsupported",
       "short_id": "B1",
       "role": "review_trajectory",
       "split": "train",
@@ -130,9 +126,9 @@
     },
     {
       "sample_id": "autosplice__40745__1__q95",
-      "category": "B_whole_high_heatmap_not_aligned",
+      "category": "F_same_region_positive",
       "short_id": "B2",
-      "role": "needs_followup",
+      "role": "review_trajectory",
       "split": "train",
       "kind": "autosplice_forged",
       "group": "AutoSplice_Forged",
@@ -144,7 +140,7 @@
         "whole_image_generation": "Real",
         "local_manipulation": "Tampered"
       },
-      "selection_note": "PROBE high on a forged sign; heatmap sits on the arrow, mask covers the wider sign",
+      "selection_note": "PROBE high on a forged sign; TruFor high is confined to the arrow, PIM covers the sign; offline mask IoU 0.881",
       "screening_review_only": {
         "probe_score": 0.998777,
         "trufor_score": 0.864676,
@@ -161,11 +157,24 @@
           "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__40745__1__q95__anomaly_map.png",
           "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__40745__1__q95__confidence_map.png"
         }
+      },
+      "pim_review_only": {
+        "peak": 0.9960784316062927,
+        "high_response_fraction": 0.3888807653743315,
+        "map_iou_with_mask": null,
+        "map_precision": null,
+        "map_recall": null,
+        "region_normalized_1000": [
+          91,
+          141,
+          821,
+          961
+        ]
       }
     },
     {
       "sample_id": "autosplice__40323__authentic__q95",
-      "category": "C_watermark_or_edge_high",
+      "category": "C_watermark_edge_false_response",
       "short_id": "C1",
       "role": "review_trajectory",
       "split": "train",
@@ -200,9 +209,9 @@
     },
     {
       "sample_id": "autosplice__60480__authentic__q95",
-      "category": "C_watermark_or_edge_high",
+      "category": "C_watermark_edge_false_response",
       "short_id": "C2",
-      "role": "needs_followup",
+      "role": "control",
       "split": "train",
       "kind": "autosplice_authentic",
       "group": "AutoSplice_Authentic",
@@ -231,6 +240,150 @@
           "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__60480__authentic__q95__anomaly_map.png",
           "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__60480__authentic__q95__confidence_map.png"
         }
+      }
+    },
+    {
+      "sample_id": "autosplice__56646__0__q95",
+      "category": "D_low_trufor_pim_supplement",
+      "short_id": "D1",
+      "role": "review_trajectory",
+      "split": "train",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/56646_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/56646_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/56646_mask.png",
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "TruFor low with low confidence on a cut-out face; real PIM covers most of the face, enough to confirm Tampered",
+      "screening_review_only": {
+        "probe_score": 0.996283,
+        "trufor_score": 0.347043,
+        "anomaly_peak": 0.85485,
+        "anomaly_peak_norm": [
+          318,
+          522
+        ],
+        "high_response_fraction": 0.284633,
+        "confidence_mean": 0.779638,
+        "low_confidence_fraction": 0.221265,
+        "iou": 0.626079,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__56646__0__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__56646__0__q95__confidence_map.png"
+        }
+      },
+      "pim_review_only": {
+        "peak": 0.9960784316062927,
+        "high_response_fraction": 0.45956387362637363,
+        "map_iou_with_mask": 0.771856,
+        "map_precision": 0.866561,
+        "map_recall": 0.87597,
+        "region_normalized_1000": [
+          0,
+          0,
+          1000,
+          745
+        ]
+      }
+    },
+    {
+      "sample_id": "autosplice__45883__1__q95",
+      "category": "D_low_trufor_pim_supplement",
+      "short_id": "D2",
+      "role": "review_trajectory",
+      "split": "train",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/45883_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/45883_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/45883_mask.png",
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "TruFor low and only partial face/neck coverage; PIM also only partial, so the local edit stays unresolved (Uncertain)",
+      "screening_review_only": {
+        "probe_score": 0.980206,
+        "trufor_score": 0.44205,
+        "anomaly_peak": 0.975291,
+        "anomaly_peak_norm": [
+          626,
+          792
+        ],
+        "high_response_fraction": 0.070493,
+        "confidence_mean": 0.830627,
+        "low_confidence_fraction": 0.058072,
+        "iou": 0.103552,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__45883__1__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__45883__1__q95__confidence_map.png"
+        }
+      },
+      "pim_review_only": {
+        "peak": 0.9960784316062927,
+        "high_response_fraction": 0.24352861035422343,
+        "map_iou_with_mask": 0.355531,
+        "map_precision": 0.995455,
+        "map_recall": 0.356109,
+        "region_normalized_1000": [
+          117,
+          168,
+          1000,
+          969
+        ]
+      }
+    },
+    {
+      "sample_id": "autosplice__48152__0__q95",
+      "category": "E_weak_trace_reliable_positive",
+      "short_id": "E1",
+      "role": "review_trajectory",
+      "split": "train",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/48152_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/48152_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/48152_mask.png",
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "Visually subtle boat; TruFor high, reliable, and aligned with the boat/waterline, enough to conclude Tampered",
+      "screening_review_only": {
+        "probe_score": 0.01255,
+        "trufor_score": 0.981143,
+        "anomaly_peak": 0.993834,
+        "anomaly_peak_norm": [
+          600,
+          583
+        ],
+        "high_response_fraction": 0.028222,
+        "confidence_mean": 0.95574,
+        "low_confidence_fraction": 0.002968,
+        "iou": 0.806442,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__48152__0__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__48152__0__q95__confidence_map.png"
+        }
+      },
+      "pim_review_only": {
+        "peak": 0.9921568632125854,
+        "high_response_fraction": 0.03519662467700258,
+        "map_iou_with_mask": 0.702321,
+        "map_precision": 0.798394,
+        "map_recall": 0.853726,
+        "region_normalized_1000": [
+          148,
+          310,
+          1000,
+          786
+        ]
       }
     }
   ]

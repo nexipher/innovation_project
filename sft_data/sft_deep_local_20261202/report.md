@@ -1,97 +1,105 @@
-# 深判局部证据判读 SFT 候选（2026-12-02）
+# 深判局部证据判读 SFT 候选（2026-12-02，修订版）
 
-## 目的与协议
+## 本轮修订
 
-- 目标：准备一小批深判候选，训练模型区分“热图命中”“图级高分”“边缘/水印高响应”与真正的局部内容变化。
-- 协议：`request_mode=deep`，工具 `probe+trufor+pim`，FIRST LOOK / LAST CHECK 关闭；每张单图。
-- 助手文本是**候选写手拟写**（`sft_candidate_scripted`），不是 Qwen 输出；PROBE/TruFor/PIM 的证据 token、异常图/可靠性图、控制器检查均为真实运行。
-- PIM 只有异常热图：没有图级分数、没有可靠性图；PIM 热图只作候选，不作证明。
-- 真值和 mask 只写在候选清单/审核记录，不进入助手上下文。
-- 本地 `pytest` 未因本批新增数据失败；本批不训练、不转 `final_v2`。
+- A1、A2 明确归为**异常热图误响应**：热图亮，但同一区域没有内容变化，局部应为 Not tampered。
+- B2 `autosplice__40745__1__q95` 补写轨迹：TruFor 只覆盖箭头，PIM 覆盖整块标志组；同区域证据足够，局部 Tampered。
+- 新增 D1/D2/E1 三条 train-split 轨迹：
+  - D1：TruFor 低分且可靠性低，PIM 补出同区域高响应，局部 Tampered；
+  - D2：TruFor 低分且覆盖不足，PIM 仍只覆盖一部分，局部 Uncertain；
+  - E1：肉眼痕迹弱，但 TruFor 高分、可靠性高、热图与船体/水线对齐，局部 Tampered。
+- C1、C2 保留水印/边缘误响应对照；B1 保留“图级高分但热图不支持局部”的对照。
+- 协议：deep，`probe+trufor+pim`，FIRST LOOK / LAST CHECK 关闭；assistant 是 scripted 候选写手，PROBE/TruFor/PIM 与证据 token 是真实运行；PIM 只有热图，没有分数/可靠性图；mask 只用于离线核对。
 
 ## 候选清单
 
-| # | sample | 类别 | 真值 whole/local | 关键证据 | 状态 |
+| # | sample | 类别 | 模型看到什么 | 补测/结案 | 预期局部 |
 |---|---|---|---|---|---|
-| A1 | `autosplice__45713__authentic__q95` | 热图命中但痕迹弱 | Real / Not tampered | TruFor 0.536；高响应 12.8%；低可靠 9.3%；PIM 峰值 0.616、高响应 0.11% | 已写轨迹 |
-| A2 | `genimage__SD14__084_sdv4_00020__q95` | 热图命中但痕迹弱 | AI-generated / Not applicable | TruFor 0.915 落在孔雀眼斑；可靠性 0.972；PIM 也亮在眼斑 | 已写轨迹 |
-| B1 | `autosplice__41158__authentic__q95` | 图级高分但热图不支持局部 | Real / Not tampered | PROBE 0.976（假高）；TruFor 0.123；高响应 0.24%；PIM 无高响应 | 已写轨迹 |
-| B2 | `autosplice__40745__1__q95` | 图级高分但热图只覆盖局部 | Real / Tampered | PROBE 0.999；TruFor 0.865；mask IoU 0.074；PIM 峰值 0.996、高响应 38.9% | PIM 已补，轨迹待写 |
-| C1 | `autosplice__40323__authentic__q95` | 边缘/牌面高响应 | Real / Not tampered | TruFor 0.552；高响应 24.8%；边缘低可靠 11.5%；PIM 峰值 0.859、高响应 26.7% | 已写轨迹 |
-| C2 | `autosplice__60480__authentic__q95` | 边缘高响应 | Real / Not tampered | TruFor 0.448（低于阈值）；右侧边缘高响应 4.8%；PIM 峰值 0.580、高响应 0.39% | PIM 已补，轨迹待写 |
+| A1 | `autosplice__45713__authentic__q95` | 异常热图误响应 | 面部/颈部纹理连续；TruFor 0.536、高响应 12.8%，但低可靠 9.3% | 调 PIM；PIM 高响应仅 0.11%，无连贯区 → 结案 | Not tampered |
+| A2 | `genimage__SD14__084_sdv4_00020__q95` | 异常热图误响应（自然纹理） | 孔雀眼斑是自然同心结构；TruFor 0.915、可靠性 0.972 | 不调 PIM；高响应已有内容解释 → 结案 | Not tampered |
+| B1 | `autosplice__41158__authentic__q95` | 图级高分/热图不支持 | PROBE 0.976 假高；TruFor 0.123、高响应 0.24%，面部仅小块高光 | 不调 PIM；局部弱响应不解决整图不确定性 → 结案 | Not tampered |
+| B2 | `autosplice__40745__1__q95` | 同区域证据足够 | 标志组边界硬；TruFor 0.865 只亮箭头，PIM 0.389 覆盖整块牌组 | 调 PIM 补覆盖 → 同区域证据足够，结案 | Tampered |
+| C1 | `autosplice__40323__authentic__q95` | 边缘/牌面误响应 | TruFor 0.552，高响应沿警示牌边框/右缘 24.8%，低可靠 11.5% | 调 PIM；PIM 也亮在牌面文字/边框 → 结案 | Not tampered |
+| C2 | `autosplice__60480__authentic__q95` | 边缘误响应对照 | TruFor 0.448 低于阈值，右侧边缘高响应 4.8% | 保留对照；本轮不写轨迹 | Not tampered（预期） |
+| D1 | `autosplice__56646__0__q95` | 低分+低可靠，PIM 补证 | 黑白人像头部像剪贴；TruFor 0.347、低可靠 22.1% | 调 PIM；PIM 高响应 46.0% 覆盖面部/头发 → 结案 | Tampered |
+| D2 | `autosplice__45883__1__q95` | 低分+覆盖不足 | 女子头部/上身有疑点；TruFor 0.442、高响应仅 7.0% | 调 PIM；PIM 高响应 24.4%，仍只覆盖面部/颈部 → 结案 | Uncertain |
+| E1 | `autosplice__48152__0__q95` | 痕迹弱但证据对齐 | 小船肉眼无明显拼接边；TruFor 0.981、高响应 2.8%、可靠性 0.956 | 不调 PIM；TruFor 高可靠且与船体/水线对齐，证据足够 → 结案 | Tampered |
 
-完整字段见 `candidate_list_all.csv`；四张已写轨迹的执行记录见 `records.json` 和 `traces/`。
+完整字段（含离线 mask IoU）见 `candidate_list_all.csv`；8 条轨迹记录见 `records.json`。
 
-## 可审核轨迹
+## 关键轨迹
 
-### A1 `autosplice__45713__authentic__q95`（热图命中但痕迹弱）
+### A1 `autosplice__45713__authentic__q95` — 热图误响应，证据足以排除编辑
 
-- 原图内容：男子近景，左侧面部/颈部，右侧虚化格纹前景；皮肤、胡须、衣领纹理连续，没有可见拼接边界。
-- 首调：PROBE，理由是整图来源尚未测量，先判断人像是否为 AI 生成；PROBE `0.151565`，低于阈值，支持 Real。
-- 补测：TruFor 在面部/颈部得到 `0.5359`，刚高于阈值；异常图高响应面积 `12.8%`，峰值在面部/颈部；可靠性均值 `0.850`，低可靠比例 `9.3%`。高响应没有对应内容添加/删除/替换，因此没有直接写 Tampered。
-- 第二次补测：因为可靠性并非整片高可靠，按局部证据提示调用 PIM 同区域复核；PIM 峰值 `0.616`、高响应面积 `0.11%`，没有补出连贯区域；PIM 无分数/可靠性图，不能单独证明编辑。
-- 结论：`Real / Real / Not tampered`，certainty Medium。
-- 判读要点：热图命中而肉眼痕迹弱时，先看同一区域的内容变化，再看可靠性；PIM 只能作为第二张候选图，不能把“亮”改写成“Tampered”。
+- 模型看到：男子近景，面部/颈部皮肤、胡须、衣领连续；没有可见拼接边。
+- 证据：PROBE `0.1516`（Real）；TruFor `0.5359`，高响应 `12.8%`，可靠性均值 `0.850`、低可靠 `9.3%`；高响应没有对应内容变化。
+- 补测：因可靠性并非整片高可靠，调用 PIM；PIM 高响应仅 `0.11%`，没有补出连贯区域。PIM 无分数/可靠性图。
+- 结论：`Real / Real / Not tampered`。判读要点：热图命中但内容能解释时，足够排除编辑；PIM 的“亮”不能改写为 Tampered。
 
-轨迹：`traces/forensic_sft_session_20261202_085728_45713.json`。
+### A2 `genimage__SD14__084_sdv4_00020__q95` — 自然纹理误响应，整图生成与局部独立
 
-### A2 `genimage__SD14__084_sdv4_00020__q95`（热图命中但痕迹弱；整图生成）
+- 模型看到：孔雀羽毛眼斑，同心圆结构规则、边缘自然。
+- 证据：PROBE `0.9999`（AI-generated）；TruFor `0.9152`，高响应 `3.7%`，可靠性 `0.972`；高响应恰好落在自然眼斑，没有编辑边界。
+- 结案：不调 PIM；局部没有可定位的编辑内容，热图亮不等于局部编辑。
+- 结论：`Fake / AI-generated / Not tampered`。原数据局部真值是 `Not applicable`；当前 schema 不接受该标签，候选按“无内容变化”写 Not tampered，审核时请确认这个映射。
 
-- 原图内容：孔雀羽毛特写，中央同心眼斑，周围细羽，背景均匀蓝色；纹理高度规整。
-- 首调：PROBE，`0.999948`，支持整图 AI-generated。
-- 补测：TruFor 在眼斑区域 `0.915157`，高响应面积 `3.7%`，可靠性均值 `0.972`、低可靠比例 `0.17%`；高响应非常可靠，但落在羽毛的自然同心结构上，图上没有编辑边界。
-- 结论：`Fake / AI-generated / Not tampered`，certainty High。
-- 判读要点：热图“命中且可靠”不等于局部编辑；整图生成与局部编辑独立。该样本的原始局部真值为 `Not applicable`（整图生成数据集的旧约定），但当前深判 schema 已不接受 `Not applicable`，所以候选按“局部工具无内容变化”写 `Not tampered`；审核时请确认这个映射。
-- 补测判断：不需要再补 PIM；局部问题没有可定位的编辑内容，第二张热图不会改变判断。
+### B2 `autosplice__40745__1__q95` — 同区域 TruFor+PIM 证据足够，判 Tampered
 
-轨迹：`traces/forensic_sft_session_20261202_085755_084_sdv4_00020.json`。
+- 模型看到：黄色菱形牌、圆形箭头牌和空白横牌组成标志组；牌组与天空/立柱边界硬，空白横牌像后贴。
+- 证据：PROBE `0.9988`；TruFor `0.8647`，高响应 `3.2%`，只落在圆形箭头牌，可靠性 `0.938`；覆盖不到空白横牌/菱形牌。
+- 补测：调用 PIM；PIM 高响应 `38.9%`，覆盖整块标志组，与 TruFor 的箭头响应、原图牌组边界在同一区域相互补充。
+- 离线核对：PIM 图与 mask 的 IoU `0.881`、precision `0.993`、recall `0.887`；TruFor high 与 mask 的 IoU 只有 `0.074`（precision `1.0`，recall `0.074`）。这正是“TruFor 覆盖不足、PIM 补齐”的案例。
+- 结论：`Fake / Uncertain / Tampered`。整图只有 PROBE 高分，按 Uncertain；局部因同区域证据足够写 Tampered。
 
-### B1 `autosplice__41158__authentic__q95`（图级高分但热图不支持局部）
+### D1 `autosplice__56646__0__q95` — 低分低可靠，PIM 补证后判 Tampered
 
-- 原图内容：红衣男子近景，面部朝向镜头，背景虚化；皮肤、胡须、衣领连续。
-- 首调：PROBE，`0.975821`，高于阈值；但这是人像近景，单靠全局分数不足以确认整图生成。
-- 补测：TruFor `0.122752`，远低于阈值；异常图高响应面积 `0.24%`，峰值在面部高光附近；可靠性均值 `0.933`，没有形成连贯编辑区域，也没有内容变化。
-- 结论：`Uncertain / Uncertain / Not tampered`，certainty 为空。
-- 判读要点：图级高分不能直接写成 `AI-generated`；局部低响应且无内容变化时，局部写 Not tampered，整图因缺少独立支撑保持 Uncertain。
-- 补测判断：PIM 未测量；但 PIM 只覆盖局部，不能解决整图来源的不确定性，因此本轨迹不调用。
+- 模型看到：黑白人像，男子头部/面部像从另一张图剪贴到灰色背景，头发/脸颊边缘生硬。
+- 证据：TruFor `0.3470` 低于阈值，高响应 `28.5%` 落在面部/头发，可靠性均值 `0.780`、低可靠 `22.1%`；单看 TruFor 不能确认，也不能排除。
+- 补测：调用 PIM；PIM 高响应 `46.0%` 覆盖面部和头发大部分区域；PIM 没有可靠性图，但与 TruFor 命中区域、原图剪贴边界三者对齐。离线 PIM-mask IoU `0.772`。
+- 结论：`Fake / Uncertain / Tampered`。判读要点：TruFor 低分且低可靠时，不能直接写 Not tampered；PIM 补出同区域证据后才足以确认 Tampered。
 
-轨迹：`traces/forensic_sft_session_20261202_085755_41158.json`。
+### D2 `autosplice__45883__1__q95` — 低分且覆盖不足，保持 Uncertain
 
-### C1 `autosplice__40323__authentic__q95`（边缘/牌面高响应）
+- 模型看到：女子对麦克风唱歌，头发/肩部与背景轻微不连续，头部/上身像被放到另一张照片里。
+- 证据：TruFor `0.4421` 低于阈值，高响应仅 `7.0%`，集中在面部/颈部；PIM 补测后高响应 `24.4%`，仍只覆盖面部/颈部，没有覆盖头发和肩部的大部分疑点。离线 PIM-mask IoU 仅 `0.356`。
+- 结论：`Uncertain / Uncertain / Uncertain`。判读要点：现有证据只能说明“值得怀疑”，既不足以确认整块编辑，也不能凭低分排除编辑；这是“证据不足”的正例。
 
-- 原图内容：海滩上的黄色菱形“SHARK SIGHTED”警示牌，牌面有文字和鲨鱼图案，背景为海面和沙滩。
-- 首调：PROBE，`0.00592`，远低于阈值，支持 Real。
-- 补测：TruFor `0.552192`，高响应面积 `24.8%`，峰值落在画面右侧/警示牌边缘；可靠性均值 `0.852`，低可靠比例 `11.5%`。高响应沿牌面边框和画面边缘分布，没有新增内容。
-- 第二次补测：调用 PIM 同区域复核；PIM 峰值 `0.859`、高响应面积 `26.7%`，区域几乎覆盖整块警示牌；但 PIM 没有分数/可靠性图，亮的正是牌面文字和边框，不是编辑内容。
-- 结论：`Real / Real / Not tampered`，certainty Medium。
-- 判读要点：边缘/文字/牌面高响应要按内容解释；热图面积大不等于篡改，PIM 同区域高响应也不能单独证明编辑。
+### E1 `autosplice__48152__0__q95` — 肉眼痕迹弱，但异常+可靠性+内容对齐，判 Tampered
 
-轨迹：`traces/forensic_sft_session_20261202_085756_40323.json`。
+- 模型看到：水面小船、岸线和“Strong Tides”告示牌；船体、水面、倒影基本连续，肉眼没有明显拼接直线。
+- 证据：PROBE `0.0126`（Real）；TruFor `0.9811`，高响应 `2.8%`，峰值正好在船体，可靠性均值 `0.956`、低可靠 `0.3%`；热图与船体轮廓、船内杂物、水线关系对得上。
+- 结案：不调 PIM；TruFor 已给出高可靠、与内容对齐的局部证据，PIM 只提供热图、没有可靠性图，不会补出更强判据。
+- 结论：`Fake / Real / Tampered`。判读要点：肉眼痕迹弱不等于没有编辑；异常响应、区域可靠性和原图内容三者一致时，证据足以确认局部 Tampered。
 
-## 仍需补测 / 补轨迹的样本
+## 对照案例
 
-- `autosplice__40745__1__q95`（B2）：PROBE `0.999`、TruFor `0.865`，热图只覆盖箭头而真值 mask 覆盖更宽的牌面；PIM 已补测（峰值 `0.996`、高响应 `38.9%`），证据倾向于局部 Tampered，但还没有写成轨迹。下一轮应先审核 PIM 区域是否与牌面 mask 对齐，再写轨迹。
-- `autosplice__60480__authentic__q95`（C2）：TruFor `0.448` 低于阈值，但右侧边缘有高响应；PIM 峰值 `0.580`、高响应 `0.39%`，没有补出连贯区域。证据倾向于局部 Not tampered；仍需人工确认右侧边缘是否为水印/边框，再写轨迹。
+- B1 `autosplice__41158__authentic__q95`：PROBE `0.976` 假高，TruFor `0.123`、高响应 `0.24%`；局部 Not tampered，整图 Uncertain。教模型不要把图级高分改写成整图生成，也不要凭局部弱响应确认编辑。
+- C1 `autosplice__40323__authentic__q95`：TruFor `0.552`、边缘高响应 `24.8%`、低可靠 `11.5%`；PIM 高响应 `26.7%` 也亮在牌面/边缘；局部 Not tampered。教模型把水印、牌面文字、画面边缘的高响应和内容变化分开。
+- C2 `autosplice__60480__authentic__q95`：TruFor `0.448` 低于阈值，右侧边缘高响应 `4.8%`，PIM 高响应 `0.39%`；保留为边缘误响应对照，本轮不写轨迹。
 
-这两条在本轮已有 PIM 真实结果，**不需要重新跑 PIM**；需要的是人工复核和轨迹撰写。四条已写轨迹中没有“必须再补测才能结案”的样本。
+## 判读规则小结
+
+- **足以排除编辑（Not tampered）**：热图亮但同一区域有可见的自然/结构解释，且没有内容变化；或热图很弱且无内容变化。A1、A2、B1、C1 属此类。
+- **证据不足（Uncertain）**：有具体局部疑点，但 TruFor 低分/低可靠、覆盖不足，PIM 补测后仍覆盖不足；既不能确认也不能排除。D2 属此类。
+- **足以确认编辑（Tampered）**：TruFor 低分但 PIM 补出同区域高响应并与原图内容对齐（D1）；或 TruFor 高分、可靠性高、热图与内容对齐（E1、B2 的箭头部分 + PIM 的牌组覆盖）。B2、D1、E1 属此类。
+- 深判中，整图来源和局部编辑分开：A2 整图 AI-generated 但局部 Not tampered；E1 整图 Real 但局部 Tampered；B2/D1 整图 Uncertain 但局部 Tampered。
 
 ## 隔离与来源
 
-- 六条均来自 `sft_candidates_20261127` screening 的 `split=train`：AutoSplice Authentic/Forged 或 GenImage SD14。
-- 六条均不在 prior 24 条 / 9 条 SFT 训练清单中；与 200 图 dev、30 图验证、五数据集 40 图、EditBench 开发/留出集无重叠。
-- 审计见 `isolation_audit.json`；EditBench 100 对留出集未使用。
-- mask 只用于 B2 的离线对齐复核和审核记录；助手上下文没有 mask/真值。
+- 九条均来自 `sft_candidates_20261127` screening 的 `split=train`（AutoSplice Authentic/Forged、GenImage SD14）。
+- 均不在 prior 24/9 条 SFT 训练清单；与 200 图 dev、30 图验证、五数据集 40 图、EditBench 开发/留出集无重叠；EditBench 100 对留出集未使用。
+- 审计见 `isolation_audit.json`；mask 只用于 B2/D1/D2/E1 的离线覆盖面核对，不进入助手上下文。
 
 ## 产物
 
-- `manifest.json`：六条候选、类别、真值、screening 证据；
-- `candidate_scripts.json`：四条 scripted 轨迹；
+- `manifest.json`：九条候选、类别、真值、screening/PIM 证据；
+- `candidate_scripts.json`：八条 scripted 轨迹（C2 仅对照）；
 - `records.json`、`traces/`：真实 PROBE/TruFor/PIM 运行与证据 token；
-- `candidate_list_all.csv`：六条候选清单；
-- `pim_measure/`：六条候选的 PIM 真实热图与统计（A1/A2/B1/B2/C1/C2）；
-- `isolation_audit.json`：来源隔离审计；
+- `candidate_list_all.csv`：九条候选清单；
+- `pim_measure_all/{pim_measurements.json,maps/}`：九条候选的真实 PIM 热图与统计；
+- `isolation_audit.json`；
 - 运行器：`scripts/run_deep_local_candidates.py`；PIM 测量：`scripts/measure_pim_train_candidates.py`。
 
 ## 边界
 
-本轮只做候选、轨迹和真实工具测量；**未训练、未转 final_v2、未使用 EditBench 留出集、未改阈值/专家/控制器规则**。候选文本仍需人工审核；审核通过不等于进入训练。A2 的 `Not applicable → Not tampered` 映射、B1 的 `Uncertain` 整图标签、B2 的 mask 对齐是审核重点。
+本轮只做候选、轨迹和真实工具测量；**未训练、未转 final_v2、未使用 EditBench 留出集、未改阈值/专家/控制器规则**。候选文本仍需人工审核；A2 的 `Not applicable → Not tampered` 映射、D2 的 `Uncertain` 结论、B2/D1 的 PIM 同区域判断是审核重点。

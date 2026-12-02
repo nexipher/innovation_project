@@ -65,10 +65,30 @@ def main() -> int:
         cv2.imwrite(str(panel_path), panel)
         metadata = result.metadata or {}
         stats = metadata.get("stats") or {}
+        mask_metrics = {}
+        if sample.get("mask_path"):
+            mask = cv2.imread(str(ROOT / sample["mask_path"]),
+                              cv2.IMREAD_GRAYSCALE)
+            if mask is not None:
+                if mask.shape != anomaly.shape:
+                    mask = cv2.resize(mask, (anomaly.shape[1], anomaly.shape[0]),
+                                      interpolation=cv2.INTER_NEAREST)
+                truth = mask > 0
+                pred = anomaly >= 0.5
+                inter = int((truth & pred).sum())
+                union = int((truth | pred).sum())
+                mask_metrics = {
+                    "mask_iou": round(inter / union, 6) if union else 0.0,
+                    "mask_precision": (round(inter / int(pred.sum()), 6)
+                                       if pred.sum() else None),
+                    "mask_recall": (round(inter / int(truth.sum()), 6)
+                                    if truth.sum() else None),
+                }
         records.append({
             "sample_id": sample["sample_id"],
             "category": sample.get("category"),
             "path": sample["path"],
+            "mask_path": sample.get("mask_path"),
             "pim_score_available": False,
             "pim_raw_metric": None,
             "pim_strength_high_fraction": result.strength,
@@ -76,6 +96,7 @@ def main() -> int:
             "pim_region_pixels": metadata.get("high_response_bbox_xyxy"),
             "pim_region_normalized_1000": metadata.get("high_response_bbox_1000"),
             "pim_region_source": metadata.get("high_response_source"),
+            **mask_metrics,
             "artifact": str(panel_path.relative_to(ROOT)),
         })
         print(f"[{index}/{len(samples)}] {sample['sample_id']} "

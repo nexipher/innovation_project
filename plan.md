@@ -5491,7 +5491,7 @@ Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、�
   需确认这个映射。B1 的整图真值为 Real，候选按“PROBE 高分缺少独立支撑”写
   Uncertain，是有意的保守标签，不是准确率声明。
 - 候选清单：`candidate_list_all.csv`；轨迹与证据：`records.json`、`traces/`；
-  PIM 真实热图：`pim_measure/`；来源隔离：`isolation_audit.json`；
+  PIM 真实热图（§14.34 已统一到 `pim_measure_all/`）；来源隔离：`isolation_audit.json`；
   说明：`report.md`。
 - 仍需补测/补轨迹：`autosplice__40745__1__q95`（B2，PIM 已补峰值 0.996、
   高响应 38.9%，但热图只覆盖箭头而 mask 更宽，需人工核对 mask 对齐后写轨迹）、
@@ -5505,7 +5505,7 @@ Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、�
   对齐复核和审核记录，未进入助手上下文。
 - 产物：`sft_data/sft_deep_local_20261202/{manifest.json,
   candidate_scripts.json,records.json,candidate_list_all.csv,report.md,
-  isolation_audit.json,pim_measure/,traces/}`；工具
+  isolation_audit.json,pim_measure_all/,traces/}`；工具
   `scripts/{run_deep_local_candidates,measure_pim_train_candidates}.py`。
 
 **验证与边界**
@@ -5517,3 +5517,58 @@ Base Qwen 实际选择。PIM 仍无图级分数/置信图；未改专家池、�
   审核修正提示；不改变生成逻辑。
 - 本轮只做验收、候选和真实工具测量；**未训练、未转 final_v2、未使用 EditBench
   留出集、未改控制器/阈值/专家池/两个开关默认值**。候选文本仍需人工审核。
+
+### 14.34 2026-12-02 深判局部判读候选补齐：误响应、证据不足与证据足够
+
+**修订**
+
+- §14.33 的 A1、A2 明确归为**异常热图误响应**：热图亮但同一区域没有内容变化，
+  局部应为 Not tampered；A2 的孔雀眼斑是自然纹理，不是局部编辑。
+- B2 `autosplice__40745__1__q95` 补写轨迹：TruFor 高响应只覆盖圆形箭头牌，
+  PIM 高响应覆盖整块标志组；离线 PIM-mask IoU **0.881**（precision 0.993、
+  recall 0.887），TruFor high-mask IoU 只有 0.074（precision 1.0、recall 0.074）。
+  同区域证据足够，局部 Tampered。
+- 新增 D1/D2/E1 三条 train-split 轨迹：
+  - D1 `autosplice__56646__0__q95`：TruFor 0.347、低可靠 22.1%；PIM 高响应
+    46.0% 覆盖面部/头发，离线 PIM-mask IoU 0.772；局部 Tampered。
+  - D2 `autosplice__45883__1__q95`：TruFor 0.442、高响应仅 7.0%；PIM 补测
+    后高响应 24.4%、离线 IoU 0.356，仍只覆盖面部/颈部；局部 Uncertain。
+  - E1 `autosplice__48152__0__q95`：肉眼无明显拼接边；TruFor 0.981、高响应
+    2.8%、可靠性 0.956，热图与船体/水线对齐；局部 Tampered，不调 PIM。
+- C1、C2 保留水印/牌面/边缘误响应对照；B1 保留“图级高分但热图不支持局部”的
+  对照。C2 只作对照，本轮不写轨迹。
+- 八条轨迹（A1、A2、B1、B2、C1、D1、D2、E1）均 `model_concluded`，
+  evidence/coverage/certainty 检查通过；PIM 实际调用 5 条（A1、B2、C1、D1、
+  D2），A2/B1/E1 未调用。
+
+**判读分类**
+
+| 结论 | 样本 | 依据 |
+|---|---|---|
+| Not tampered（足以排除编辑） | A1、A2、B1、C1 | 热图亮但有自然/结构解释且无内容变化；或热图极弱且无内容变化 |
+| Uncertain（证据不足） | D2 | TruFor 低分、覆盖不足；PIM 补测后仍只覆盖一部分，既不能确认也不能排除 |
+| Tampered（足以确认编辑） | B2、D1、E1 | TruFor+PIM 同区域覆盖足够（B2、D1）；或 TruFor 高分、可靠性高、热图与内容对齐（E1） |
+
+- 深判中整图与局部分开：A2 整图 AI-generated、局部 Not tampered；E1 整图 Real、
+  局部 Tampered；B2/D1 整图 Uncertain、局部 Tampered。即使 PROBE 高分，
+  局部分项仍按局部工具和同区域内容单独判断。
+
+**候选与产物**
+
+- 目录：`sft_data/sft_deep_local_20261202/`；九条候选（含 C2 对照），八条轨迹。
+- 清单：`candidate_list_all.csv`；说明：`report.md`；轨迹：
+  `records.json`、`traces/`；PIM 真实热图与统计：`pim_measure_all/
+  {pim_measurements.json,maps/}`；隔离审计：`isolation_audit.json`（schema
+  `deep_local_isolation/2`，九条均 train split，不在 prior 24/9 条 SFT 训练
+  清单、200 dev、30 val、五数据集 40 图或 EditBench 开发/留出集）。
+- mask 只用于 B2/D1/D2/E1 的离线覆盖面核对，不进入助手上下文。
+- 运行器：`scripts/run_deep_local_candidates.py`；PIM 测量：
+  `scripts/measure_pim_train_candidates.py`（新增 mask IoU/precision/recall）。
+- 全量 `pytest -q`：**1722 passed, 4 skipped**。
+
+**边界**
+
+本轮只做候选、轨迹和真实工具测量；未训练、未转 `final_v2`、未使用 EditBench
+100 对留出集、未改阈值/专家池/控制器规则。候选文本仍需人工审核；A2 的
+`Not applicable → Not tampered` 映射、D2 的 Uncertain 结论、B2/D1 的 PIM
+同区域判断是审核重点。
