@@ -8082,3 +8082,179 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
   全部归因于本检查；高响应可靠性由旧 map/conf 离线计算，mask 只用于离线
   IoU；未训练、未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对
   完整留出集。
+
+### 14.55 2026-12-03 多区域候选投递（新 24 图）
+
+**目标与配置**
+
+- 从 commit `489803c9` 的旧 B 建立两个独立 worktree：
+  `/root/autodl-tmp/innovation_project_b7_old`（分支 `b7-old`，旧 B 基线）
+  与 `/root/autodl-tmp/innovation_project_b7`（分支 `b7-multi-region`，
+  候选版）。主线、B/B_v2/B_v3/B4/B5/B6 产物未改。
+- 两臂都从原图开始自主深判，同一 Base Qwen `0c351dd0`、三专家
+  `probe,trufor,pim`、同一 cache、FIRST LOOK=false、LAST CHECK=true、
+  `aligned_pim`；工具选择、专家阈值和结案策略沿用旧 B。mask 只用于离线
+  评分，不进入对话/训练。
+- oldB 运行 23:06:04–23:34:34，24/24，0 failures；candidateB 运行
+  23:34:49–23:58:18，24/24，0 failures。
+
+**实现位置**
+
+| 文件 | 变更 |
+|---|---|
+| `state_machine/candidate_regions.py` | 新增候选提取：把已有 map 对齐到原图，取 `map>=0.5` 的连通区域；`rank_score = mean_response * sqrt(area_fraction)`；两专家同时返回时按 mask IoU>=0.20 贪心配对（每个候选最多一次），合并区取并集、rank 取两者较高值，保留独有区域；按 rank 排序取前 3。 |
+| `state_machine/controller.py` | 在每个局部专家返回后，从 `measured_sources` 中已返回的 TruFor/PIM `delivered_maps()` 计算候选并写入当前 evidence token 的 `candidate_regions`；不新增专家调用，不改变工具选择/结案。 |
+| `state_machine/evidence_tokenizer.py` | 模型可见包加入 `candidate_regions`：编号、原图归一化 bbox、`sources`、`rank_score`、`mean_response`、`area_fraction`、高响应像素数、可用同区可靠性和 `aligned_evidence`（evidence_id/panel 引用）；附说明“候选是证据引用，不是标签；可引用 candidate_id，接受时可将 bbox 写入 suspicious_regions”。 |
+| `experts/pim.py` | 增加只读 `delivered_maps()`（`map` + `conf=None`）；TruFor 已有 `delivered_maps()`。 |
+| `utils/evidence_ledger.py` | 把候选的 `rank_score`/`mean_response`/`area_fraction`/`high_response_pixels`/`reliability`/bbox 坐标登记为模型可见数值，避免引用候选数值被判 fabricated。 |
+| `scripts/analyze_b7_candidates.py`、`tests/test_candidate_regions.py` | 新增 24 图对照与候选审计；候选合并、单专家、top3、控制器投递和 ledger 登记测试。 |
+
+- 完整 diff：
+  `git -C /root/autodl-tmp/innovation_project_b7 diff 489803c9 fbc8d61 --
+  state_machine/candidate_regions.py state_machine/controller.py
+  state_machine/evidence_tokenizer.py experts/pim.py utils/evidence_ledger.py`
+- 旧 B 系统提示、证据包字段（除新增候选列表）、专家阈值、PIM 选择规则和
+  其他 LAST CHECK 规则未改；runner/analysis 仅做 worktree ROOT/cache
+  路径修正。
+
+**样本清单（新 24 图）**
+
+- 清单：`sft_data/multiregion24_20261202/samples.json`；AutoSplice/
+  Columbia/EditBench 各 4 编辑 + 4 未编辑，12 编辑、12 未编辑。
+- 这些 ID 不在 §14.48 和 §14.51–14.54 的规则调整/复核集合中；Columbia
+  原先 25 张 q95 已全部被早期实验使用，因此本轮 8 张 Columbia 从官方 raw
+  TIFF 重新生成 q95，并用官方 edgemask 生成 camera2 mask，放在
+  `sft_data/columbia_b7_20261202/`。
+
+| 数据集 | 编辑图 | 未编辑图 | 配对 |
+|---|---|---|---|
+| AutoSplice | `39436_1`、`39460_1`、`39553_0`、`39576_1` | `39436`、`39460`、`39553`、`39576` | 4 对同源 |
+| Columbia | `canong3_canonxt_sub_01/03/05/06__spliced` | `canong3_02_sub_01/03/04/06__authentic` | 官方无同源配对 |
+| EditBench | `eb_gen_004_cat`、`005_pig`、`006_cat`、`007_horse` 的 edited | 同 4 个 original | 4 对同源 |
+
+**汇总（24 图）**
+
+| 指标 | oldB | candidateB |
+|---|---:|---:|
+| 整图正确 | 20/24 | 18/24 |
+| 局部正确 | 14/24 | 14/24 |
+| 总体正确 | 17/24 | 18/24 |
+| 整图弃权 | 2 | 4 |
+| 局部弃权 | 5 | 5 |
+| 总体弃权 | 4 | 3 |
+| 编辑局部正确 | 3/12 | 4/12 |
+| 未编辑局部正确 | 11/12 | 10/12 |
+| 未编辑局部误报 | 0/12 | 0/12 |
+| 编辑未定位 | 9/12 | 8/12 |
+| 编辑 IoU 全部/有框 | 0.170/0.679 | 0.163/0.490 |
+| 平均调用 | 2.0 | 1.958 |
+| 平均耗时(s) | 71.24 | 58.71 |
+| PIM 调用 | 1/24 | 1/24 |
+
+- 候选投递：编辑图 **12/12** 都有候选列表；编辑图 top1/top2/top3 命中
+  **9/9/9**（阈值 bbox IoU>=0.10）。top1 已覆盖所有 9 个命中，
+  c2/c3 没有新增命中；top1 有时是宽/full-frame 候选（如 COL sub05）。
+- Qwen 编辑局部检出（Tampered）：candidateB **4/12**（oldB 3/12）；
+  总体 Fake **7/12**。候选已命中但 Qwen 局部仍漏检 **5** 张；总体仍漏检
+  **4** 张。候选本身没覆盖编辑区 **3** 张。
+- 模型明确引用候选编号 **2/24**（编辑图仅 1/12：EB006 edit 的 c1/c2，
+  且该图候选未覆盖编辑）；候选 bbox 数字全命中 7/24（编辑图 5/12，宽松
+  审计）。大多数候选命中图里，Qwen 仍按原 TruFor 区域/旧理由结案，
+  没有按编号采用候选。
+- **候选命中但局部漏检（5）**：AS39436_1、AS39576_1、COL sub_06、
+  EB004 edit、EB005 edit。
+- **候选本身没覆盖编辑区（3）**：AS39460_1、COL sub_03、EB006 edit。
+- **PIM 补区（1）**：COL sub_05。oldB 为 PIM→probe、局部/总体 Uncertain；
+  candidateB 为 PIM→TruFor，PIM 高响应 bbox `[701,223,928,972]`、
+  TruFor `[711,277,917,964]`，PIM 覆盖 TruFor 之外的编辑 mask
+  **8.0%**；Qwen 最终 `Fake/Uncertain/Tampered`，bbox `[711,277,917,964]`
+  与 candidate c2 相同，局部和总体都改对。这是本轮唯一明确的编辑收益。
+
+**前 3 候选命中（编辑图）**
+
+| 样本 | 候选数 | c1/c2/c3 IoU | top1/2/3 | Qwen 局部 | Qwen 总体 | 引用编号/bbox | 标记 |
+|---|---:|---|---|---|---|---|---|
+| AS 39436_1 | 1 | 0.946 | 是/是/是 | Not tampered | Real | 否/是 | 候选命中但局部漏检；总体漏检 |
+| AS 39460_1 | 3 | 0.035/0.009/0.003 | 否/否/否 | Not tampered | Fake | 否/否 | 候选未覆盖 |
+| AS 39553_0 | 3 | 0.644/0.000/0.000 | 是/是/是 | Tampered | Fake | 否/是 | — |
+| AS 39576_1 | 2 | 0.659/0.001 | 是/是/是 | Uncertain | Uncertain | 否/否 | 候选命中但局部漏检；总体漏检 |
+| COL sub_01 edit | 3 | 0.583/0.000/0.001 | 是/是/是 | Tampered | Fake | 否/是 | — |
+| COL sub_03 edit | 3 | 0.000/0.000/0.000 | 否/否/否 | Not tampered | Real | 否/否 | 候选未覆盖 |
+| COL sub_05 edit | 3 | 0.299/0.473/0.001 | 是/是/是 | Tampered | Fake | 否/是 | — |
+| COL sub_06 edit | 1 | 0.301 | 是/是/是 | Not tampered | Real | 否/否 | 候选命中但局部漏检；总体漏检 |
+| EB 004_cat edit | 3 | 0.402/0.075/0.044 | 是/是/是 | Not tampered | Uncertain | 否/否 | 候选命中但局部漏检；总体漏检 |
+| EB 005_pig edit | 3 | 0.611/0.000/0.000 | 是/是/是 | Uncertain | Fake | 否/否 | 候选命中但局部漏检 |
+| EB 006_cat edit | 3 | 0.000/0.004/0.000 | 否/否/否 | Uncertain | Fake | 是/否 | 候选未覆盖 |
+| EB 007_horse edit | 3 | 0.260/0.123/0.000 | 是/是/是 | Tampered | Fake | 否/是 | — |
+
+**逐图（全部 24）**
+
+| 样本 | 真值（整/局） | oldB（总/整/局） | candidateB（总/整/局） | 候选 top1/2/3 | 旧/新调用 | 旧/新耗时(s) |
+|---|---|---|---|---|---|---|
+| AS 39436_1 | Real/Tampered | Real/Real/Not | Real/Real/Not | 是/是/是 | p→t / p→t | 86.7/79.7 |
+| AS 39436 auth | Real/Not | Real/Real/Not | Real/Real/Not | 否/否/否 | p→t / p→t | 54.4/45.5 |
+| AS 39460_1 | Real/Tampered | Fake/AI/Not | Fake/AI/Not | 否/否/否 | p→t / p→t | 75.6/70.8 |
+| AS 39460 auth | Real/Not | Real/Real/Not | Real/Real/Not | 否/否/否 | p→t / p→t | 57.6/50.5 |
+| AS 39553_0 | Real/Tampered | Fake/AI/Tam | Fake/AI/Tam | 是/是/是 | p→t / p→t | 75.6/51.2 |
+| AS 39553 auth | Real/Not | Unc/Real/Unc | Unc/Real/Unc | 否/否/否 | p→t / p→t | 75.1/73.3 |
+| AS 39576_1 | Real/Tampered | Unc/Unc/Unc | Unc/Unc/Unc | 是/是/是 | p→t / p→t | 109.7/89.8 |
+| AS 39576 auth | Real/Not | Real/Real/Not | Real/Real/Not | 否/否/否 | p→t / p→t | 73.3/45.9 |
+| COL sub_01 edit | Real/Tampered | Fake/Real/Tam | Fake/Unc/Tam | 是/是/是 | t→p / t | 67.6/34.9 |
+| COL sub_03 edit | Real/Tampered | Real/Real/Not | Real/Real/Not | 否/否/否 | p→t / p→t | 56.1/49.1 |
+| COL sub_05 edit | Real/Tampered | Unc/Real/Unc | Fake/Unc/Tam | 是/是/是 | pim→p / pim→t | 108.3/52.1 |
+| COL sub_06 edit | Real/Tampered | Real/Real/Not | Real/Real/Not | 是/是/是 | p→t / p→t | 56.2/50.1 |
+| COL 02_sub_01 auth | Real/Not | Real/Real/Not | Real/Real/Not | 否/否/否 | p→t / p→t | 49.9/43.8 |
+| COL 02_sub_03 auth | Real/Not | Real/Real/Not | Real/Real/Not | 否/否/否 | p→t / p→t | 55.6/47.5 |
+| COL 02_sub_04 auth | Real/Not | Real/Real/Not | Real/Real/Not | 否/否/否 | p→t / p→t | 56.9/48.7 |
+| COL 02_sub_06 auth | Real/Not | Real/Real/Not | Real/Real/Not | 否/否/否 | p→t / p→t | 53.0/47.1 |
+| EB 004_cat orig | AI/Not | Fake/AI/Not | Fake/AI/Not | 否/否/否 | p→t / p→t | 67.1/59.4 |
+| EB 004_cat edit | AI/Tampered | Unc/Unc/Not | Unc/Unc/Not | 是/是/是 | p→t / p→t | 88.2/80.4 |
+| EB 005_pig orig | AI/Not | Fake/AI/Not | Fake/AI/Unc | 否/否/否 | p→t / p→t | 96.1/83.4 |
+| EB 005_pig edit | AI/Tampered | Fake/AI/Unc | Fake/AI/Unc | 是/是/是 | p→t / p→t | 85.1/79.5 |
+| EB 006_cat orig | AI/Not | Fake/AI/Not | Fake/AI/Not | 否/否/否 | p→t / p→t | 61.7/53.5 |
+| EB 006_cat edit | AI/Tampered | Fake/AI/Unc | Fake/AI/Unc | 否/否/否 | p→t / p→t | 58.9/52.9 |
+| EB 007_horse orig | AI/Not | Fake/AI/Not | Fake/AI/Not | 否/否/否 | p→t / p→t | 69.7/59.1 |
+| EB 007_horse edit | AI/Tampered | Fake/AI/Tam | Fake/AI/Tam | 是/是/是 | p→t / p→t | 71.3/60.8 |
+
+- 表中调用缩写：`p`=probe、`t`=trufor、`pim`=PIM；`COL sub_05 edit`
+  oldB 实际是 `pim→probe`，candidateB 是 `pim→trufor`。
+- 总体翻转：唯一编辑收益是 COL sub_05（old Uncertain→candidate Fake/Tampered，
+  PIM 补区 8.0%）；candidate 没有把其他编辑图的局部标签改对。整图 20→18
+  的损失来自 COL sub_01（Real→Uncertain）和 COL sub_05（Real→Uncertain）；
+  总体 17→18 的净增来自 COL sub_05，局部总数 14=14 是“编辑 +1、未编辑 -1”
+  （EB005 orig 从 Not 变 Uncertain，仍是零误报）。
+
+**结论**
+
+- 候选定位本身有效：编辑图 top1=top2=top3 **9/12**，且 3 张候选未覆盖
+  编辑区（AS39460_1、COL sub_03、EB006 edit）。但候选命中后 Qwen 仍局部
+  漏检 **5/9**：AS39436_1、AS39576_1、COL sub_06、EB004 edit、EB005 edit；
+  模型基本没有按 candidate_id 使用候选（明确引用 2/24，编辑图仅 EB006
+  一次且候选未覆盖），多数仍按旧 TruFor 区域和“无具体内容变化”结案。
+- 因此“候选更准”没有转化为“编辑检出更高”：编辑局部 3→4（只多 COL
+  sub_05，且伴随 PIM 补区），局部总数持平，未编辑误报 0→0 但多 1 张
+  真图弃权；整图 20→18，总体 17→18。候选 top1/top2/top3 都是 9，c2/c3
+  没有新增命中；top1 还可能是 full-frame 宽候选（COL sub_05）。
+- 判断：多区域候选值得保留为诊断/后续 SFT 输入，但当前“只投递编号列表”
+  不足以让 Base Qwen 采纳；不应据此宣称编辑检出提升，也不开展 SFT。若继续，
+  应把候选编号/bbox 与局部结案提示绑定，并单独验证“候选命中但模型忽略”
+  的 5 张；本轮跑完两组 24 图即停，不扩大评测、不转 final_v2。
+
+**产物与验证**
+
+- 分支：`b7-old` commit `bc236b0`（旧 B 基线 + 路径修正）；
+  `b7-multi-region` commit `fbc8d61`（候选实现、样本、两臂结果与对照）。
+  worktree：`/root/autodl-tmp/innovation_project_b7_old`、
+  `/root/autodl-tmp/innovation_project_b7`。
+- 样本：`sft_data/multiregion24_20261202/samples.json`；新 Columbia q95/
+  mask：`sft_data/columbia_b7_20261202/`。
+- 运行：`sft_data/multiregion24_20261202/{oldB,candidateB}/`（各
+  records/run_meta/traces/failures，0 failures）；对照：
+  `.../comparison/{per_image.csv,summary.json,report.md}`；脚本
+  `scripts/analyze_b7_candidates.py`；测试 `tests/test_candidate_regions.py`。
+- candidate worktree 全量 `pytest -q`：**1740 passed, 4 skipped**
+  （全量测试所需只读数据集/归档用临时 symlink，未提交）。
+- 边界：24 图、单次 greedy、两臂同 cache 但不同运行时段；候选命中用
+  bbox vs mask bbox IoU>=0.10，top1 宽候选可能高估命中；候选编号引用
+  审计是关键词/人工混合，不是语义等价；mask 只在离线评分使用。未训练、
+  未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对完整留出集。
