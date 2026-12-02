@@ -413,6 +413,9 @@ class Ledger:
                 for key in ("anomaly_high_fraction", "anomaly_peak",
                             "anomaly_mean", "confidence_mean",
                             "low_confidence_fraction", "high_response_threshold",
+                            "high_response_pixels",
+                            "high_response_confidence_mean",
+                            "high_response_low_confidence_fraction",
                             "pim_high_fraction", "pim_peak", "pim_mean",
                             "pim_high_response_fraction_global",
                             "pim_high_inside_requested_fraction"):

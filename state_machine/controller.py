@@ -1062,15 +1062,28 @@ class ForensicStateMachine:
                         presentation == "aligned_pim"
                         or (presentation == "region_summary"
                             and expert_result.source != "pim_expert"))
+                    # Only TruFor gets the new no-bbox summary in this
+                    # experiment.  PIM delivery and its bbox-only summary stay
+                    # on the old-B path.
+                    summary_region = requested_pixels
+                    summary_source = (
+                        "model_bbox" if rel_bbox is not None
+                        else "prior_trufor_bbox")
+                    allow_trufor_no_bbox = (
+                        presentation == "aligned_pim"
+                        and expert_result.source == "trufor_expert"
+                        and summary_region is None)
+                    if allow_trufor_no_bbox:
+                        summary_source = "expert_high_response"
                     if (summary_allowed
-                            and requested_pixels is not None
-                            and hasattr(expert, "region_summary")):
+                            and hasattr(expert, "region_summary")
+                            and (summary_region is not None
+                                 or allow_trufor_no_bbox)):
                         try:
                             summary = expert.region_summary(
-                                requested_pixels,
+                                summary_region,
                                 requested_norm,
-                                ("model_bbox" if rel_bbox is not None
-                                 else "prior_trufor_bbox"),
+                                summary_source,
                                 (h, w))
                             if summary:
                                 evidence_token["region_summary"] = summary
