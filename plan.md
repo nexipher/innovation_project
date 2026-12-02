@@ -7545,3 +7545,159 @@ E=`editbench`，orig/edit 为 original/edited。
   区域限定为人工阅读逐图核对，不是自动反事实消融。
 - 未训练、未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对
   完整留出集；mask 只在离线 IoU 使用，未进入对话/训练文本。
+
+### 14.52 2026-12-02 旧 B + 仅 TruFor 无框热区摘要（5 对 10 图）
+
+**目标与配置**
+
+- 起点是 commit `489803c9` 的旧 B 运行时，在独立 worktree
+  `/root/autodl-tmp/innovation_project_b4`（分支 `b4-trufor-summary`）修改；
+  主线、B/B_v2/B_v3 产物和主工作树均未改动。
+- 唯一实验变量是 TruFor 的模型可见证据包：保留旧 B 的提示词、控制器结案
+  逻辑、PIM 投递（仍是 bbox-only）和工具调用策略。复用 B_v3 的无框摘要：
+  无请求框时从已有异常图选主要高响应区（全局高响应 >=0.5% 用高响应区域，
+  否则用峰值上下文裁切），投递原图归一化坐标、该区内高响应像素数、
+  `high_response_confidence_mean`、`high_response_low_confidence_fraction`
+  和 `has_significant_high_response`；没有高响应时如实标 false。
+- 5 对 10 图：AutoSplice `39406`、`39457`、`39549`，EditBench
+  `002_bird`、`003_monkey`，每对一个 edited + 一个 unedited。清单
+  `sft_data/deep_eval24_20261202/B_trufor_summary_samples.json`。
+- 同一 Base Qwen `0c351dd0`、三专家（`probe,trufor,pim`）、同一 cache、
+  FIRST LOOK=false、LAST CHECK=true、`aligned_pim`；旧 B 的同一批 10 图
+  记录直接复用。运行 21:18:21–21:28:58，10/10，0 failures。
+
+**代码改动**
+
+| 文件 | 变更 |
+|---|---|
+| `experts/trufor.py` | `region_summary` 的 `region_pixels` 改为可选；无 bbox 时复用 `render_region_artifacts` 的高响应/峰值裁切选择，返回 `region_normalized_1000`、`high_response_pixels`、`high_response_bbox_normalized_1000`、高响应可靠性和 `has_significant_high_response`；原有对齐图/裁剪渲染未改。 |
+| `state_machine/controller.py` | 仅在 `presentation=aligned_pim`、`expert_result.source=trufor_expert` 且模型没有给请求框时，允许调用 `region_summary`；`summary_source="expert_high_response"`。有 bbox 的旧路径和 PIM 的 bbox-only 摘要路径保持原样。 |
+| `state_machine/evidence_tokenizer.py` | TruFor（非 PIM）可见 `region_summary` 增加 `summary_kind`、`region_normalized_1000`、`has_significant_high_response`、`high_response_pixels`、`high_response_bbox_normalized_1000`、`high_response_confidence_mean`、`high_response_low_confidence_fraction`；PIM 分支未改。 |
+| `utils/evidence_ledger.py` | 登记新增模型可见数值：`high_response_pixels`、`high_response_confidence_mean`、`high_response_low_confidence_fraction`。 |
+| `scripts/run_deep_eval7.py`、`scripts/analyze_deep_eval24.py` | `ROOT` 改为 worktree 自身；`run_meta.cache_dir` 记录绝对路径，支持跨工作树共享 cache。 |
+| `scripts/analyze_b4_trufor_summary.py`、`tests/test_b4_trufor_summary.py` | 新增 10 图对照与摘要投递/引用审计；新增无框摘要、无高响应和控制器投递单测。 |
+
+**运行错误与已完成后进度**
+
+- 首跑 21:15:35 在 worktree 缺少 AutoSplice 图片目录时启动：前 6 个 AutoSplice
+  样本均 `FileNotFoundError`（如
+  `.../innovation_project_b4/dataset/AutoSplice_q95/Authentic/39406.jpg`），
+  第 7 个 EditBench 原图成功后停止。部分产物保留在
+  `/root/autodl-tmp/b4_aborted_2117_partial`，**不作为结果使用**。
+- 修复：把主工作树的 `dataset/AutoSplice_q95/{Authentic,Forged_JPEG100}`
+  只读链接到 worktree；同时修正 runner/analysis 的 `ROOT` 和 cache 路径。
+  21:18:21 重跑，10/10、0 failures。离线 IoU 还需
+  `dataset/AutoSplice/Mask`，分析时临时链接，mask 未进入对话/训练。
+
+**摘要投递与引用（先确认投递）**
+
+- `evidence_chain` 中 10/10 次无框 TruFor 调用都带 `region_summary`，
+  `model_delivered=slim`；逐条检查模型实际收到的 user 证据消息，10/10 都
+  出现 `region_summary` 和 `high_response_confidence_mean`，**摘要确实投递**，
+  不是只记在账本里。
+- 位置引用 8/10：模型在推理/`suspicious_regions` 中写出摘要 bbox 或直接采用
+  该 bbox。未引用 2 张：EB002 edit 完全没提摘要；EB003 edit 只说“右下角
+  Imagen 水印区域”，未写 bbox，但引用了区域可靠性 mean=0.8725。
+- 可靠性数值引用 6/10：其中 3 次引用 `high_response_confidence_mean`
+  （AS39406_auth 0.598、AS39549_auth 0.9195、EB002_orig 0.38），3 次引用
+  区域整体 `confidence_mean`（AS39406_0 0.9249、AS39457_auth 0.7865、
+  EB003_edit 0.8725）。模型有时把区域均值当成高响应区可靠性。
+- 10 次摘要的 `has_significant_high_response` 都是 true，false 分支本轮未
+  触发。AS39549_auth 的 `region_source=anomaly_peak`（全局高响应 <0.5%），
+  但峰值裁切内仍有 545 个高响应像素，flag 为 true；该字段表示“所选裁切内
+  有高响应”，不是全局显著性，读数和后续实现要注意这个语义。
+
+**汇总（10 图，旧 B 复用）**
+
+| 指标 | 旧 B | 旧 B + TruFor 摘要 |
+|---|---:|---:|
+| 整图正确 | 7/10 | 7/10 |
+| 局部正确 | 8/10 | 5/10 |
+| 总体正确 | 9/10 | 9/10 |
+| 局部弃权 | 0/10 | 3/10 |
+| 编辑局部正确 | 4/5 | 1/5 |
+| 未编辑局部正确 | 4/5 | 4/5 |
+| 未编辑局部误报 | 1/5 | 1/5 |
+| 编辑未定位 | 1/5 | 4/5 |
+| 编辑 IoU 全部/有框 | 0.545/0.681 | 0.142/0.713 |
+| 平均调用 | 2.0 | 2.0 |
+| 平均耗时(s) | 69.5 | 63.7 |
+| PIM 调用 | 0/10 | 0/10 |
+| 无框 TruFor 调用 | 10/10 | 10/10 |
+| 收到 TruFor 摘要 | 0/10 | 10/10 |
+| 引用热区位置 | 0/10 | 8/10 |
+| 引用可靠性数值 | 0/10 | 6/10 |
+
+- 整图/总体逐图完全不变；变化只在局部：3 张旧 B 正确的编辑图变成
+  `Uncertain`，没有任何编辑图从错改对。未编辑误报仍是 EB003_orig 1 张，
+  没有减少。平均耗时下降来自更短的/`Uncertain`输出，不是质量收益。
+- 旧 B 判对的 4 张编辑图只保住 **1/4**：
+  AS39457_0 保持 `Tampered`（模型把高响应 bbox `[41,39,1000,777]` 写进
+  `suspicious_regions`）；AS39549_0、EB002 edit、EB003 edit 全部变成
+  `Uncertain`。`39406_0` 旧/新都是 `Not tampered`，**没有从漏检改对**。
+- 实际调用顺序 10/10 都是 `probe→trufor`，2 次，PIM 0 次；添加摘要没有
+  改变工具选择或增加调用。
+
+**逐图对照**
+
+| 样本 | 真值（整/局） | 旧 B（总/整/局） | 新（总/整/局） | 旧/新调用 | 旧/新耗时(s) | 摘要 | 引用区/可靠性 |
+|---|---|---|---|---|---:|---|---|
+| AS 39406 auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t / p→t | 49.6/77.1 | 1/1 | 是/是 |
+| AS 39406_0 | Real/Tampered | Real/Real/Not | Real/Real/Not | p→t / p→t | 90.4/55.8 | 1/1 | 是/是 |
+| AS 39457 auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t / p→t | 50.0/47.0 | 1/1 | 是/是 |
+| AS 39457_0 | Real/Tampered | Fake/AI/Tam | Fake/AI/Tam | p→t / p→t | 59.6/54.2 | 1/1 | 是/否 |
+| AS 39549 auth | Real/Not | Real/Real/Not | Real/Real/Not | p→t / p→t | 59.6/53.5 | 1/1 | 是/是 |
+| AS 39549_0 | Real/Tampered | Fake/AI/Tam | Fake/AI/Unc | p→t / p→t | 61.2/53.5 | 1/1 | 是/否 |
+| EB 002 orig | AI/Not | Fake/AI/Not | Fake/AI/Not | p→t / p→t | 62.6/55.6 | 1/1 | 是/是 |
+| EB 002 edit | AI/Tampered | Fake/AI/Tam | Fake/AI/Unc | p→t / p→t | 80.3/69.0 | 1/1 | 否/否 |
+| EB 003 orig | AI/Not | Fake/Real/Tam | Fake/Real/Tam | p→t / p→t | 99.9/104.0 | 1/1 | 是/否 |
+| EB 003 edit | AI/Tampered | Fake/AI/Tam | Fake/AI/Unc | p→t / p→t | 82.1/67.4 | 1/1 | 否/是 |
+
+- 摘要实际引用与判断：
+  - AS39457_0：引用高响应框 `[41,39,1000,777]`，把“人物面部”作为可疑区，
+    保住 `Tampered`；未引用可靠性数值。
+  - AS39549_0：引用 `[47,336,980,1000]`，承认高响应/高可靠性，但写“未明确
+    显示具体内容变化”，改判 `Uncertain`；摘要把“高响应”推进到了“需要具体
+    内容变化”，没有推进到 Tampered。
+  - EB002 edit：完全没有引用摘要；只把 TruFor 分数 0.5638 当作“未达高置信”
+    而 `Uncertain`。
+  - EB003 edit：把高响应限定在右下角 `Imagen` 水印，引用区域可靠性
+    0.8725，但仍 `Uncertain`；旧 B 提示词没有 B_v3 的“其他内容热区单独判断”
+    要求，水印解释占用了唯一热区。
+  - 39406_0：引用 `[422,334,922,1000]` 和可靠性 0.9249，把该区解释为背景，
+    仍 `Not tampered`；摘要没有改变漏检。
+  - 未编辑图：AS39406/39457/39549_auth、EB002_orig 都能引用摘要并维持
+    `Not tampered`；EB003_orig 仍把中下部高响应当局部编辑，局部误报和旧 B
+    完全相同。摘要对真阴性没有新增收益，也没有新增误报。
+
+**结论**
+
+- **摘要投递成立，但没有净收益；局部维度是负收益。** 10/10 送到模型、8/10
+  引用位置、6/10 引用可靠性；然而旧 B 的 4 张正确编辑图只保住 1 张，
+  AS39549_0/EB002 edit/EB003 edit 变成 `Uncertain`，39406_0 仍未改对，
+  未编辑误报和整图/总体正确数不变。没有一张编辑图因摘要改对，也没有一张
+  未编辑图因摘要减少误报；调用数不变，耗时下降不抵消局部 8→5。
+- 失败点不在“摘要没投递”，而在模型把高响应/高可靠性继续解释成“没有具体
+  内容变化”。EB003 edit 还显示水印热区会吸收局部解释；旧 B 没有 B_v3 的
+  区域限定提示，单靠数值摘要不足以让模型改判。
+- 因此不采纳该摘要作为旧 B 的单独增益，不据此开展 SFT；本轮跑完 10 图即停，
+  不扩大评测、不合并主线、不转 final_v2。
+
+**产物与验证**
+
+- 分支 `b4-trufor-summary`，commit `fe9b6cc`；worktree
+  `/root/autodl-tmp/innovation_project_b4`。主工作树 HEAD `007f966` 不动。
+- 样本：`sft_data/deep_eval24_20261202/B_trufor_summary_samples.json`；
+  运行：`.../B_trufor_summary/{records.json,run_meta.json,traces/,failures.json}`
+  （10 条，0 failures）；对照：`.../comparison_B_trufor_summary/
+  {per_image.csv,summary.json,report.md}`；脚本
+  `scripts/analyze_b4_trufor_summary.py`；测试
+  `tests/test_b4_trufor_summary.py`。
+- 首跑失败的部分产物在 `/root/autodl-tmp/b4_aborted_2117_partial`，未纳入
+  结果。worktree 全量 `pytest -q`：**1738 passed, 4 skipped**（为跑全量测试
+  临时链接了主工作树的只读数据集/归档；链接未提交）。
+- 边界：10 图、单次 greedy、旧 B 结果复用（同模型/同配置但不同运行时段）；
+  摘要字段的 `has_significant_high_response` 语义是“所选裁切内有高响应”，
+  不是全局显著性；无显著热区的 false 分支未被本轮触发。mask 只在离线 IoU
+  使用，未进入对话/训练；未训练、未改阈值/专家测量、未转 final_v2、
+  未使用 EditBench 100 对完整留出集。
