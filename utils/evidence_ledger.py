@@ -441,6 +441,15 @@ class Ledger:
                         name = f"cross_expert_trufor.{key}"
                         record.fields[name] = float(value)
                         record.delivered[name] = float(value)
+                        # The cross field is a TruFor measurement read on
+                        # PIM's response region.  The model may correctly
+                        # attribute it to "trufor"; keep the same numeric
+                        # citation valid under the TruFor record too.
+                        if source == "pim_expert":
+                            trufor_record = measured.get("trufor_expert")
+                            if trufor_record is not None:
+                                trufor_record.fields[name] = float(value)
+                                trufor_record.delivered[name] = float(value)
             for name, value in (token.get("calibrated_likelihood") or {}).items():
                 if isinstance(value, (int, float)):
                     record.fields[f"calibrated_likelihood.{name}"] = float(value)

@@ -506,6 +506,33 @@ class TestTheDeliveredFieldRule:
         assert any(f.get("kind") == "fabricated_expert_result"
                    for f in findings)
 
+    def test_cross_expert_value_can_be_attributed_to_trufor(self):
+        from utils.evidence_ledger import Ledger
+
+        trufor = {
+            "source": "trufor_expert", "evidence_id": "E-trufor",
+            "raw_metric": 0.28084, "model_delivered": "slim",
+            "status": "measured",
+            "region_summary": {"anomaly_peak": 0.656101},
+        }
+        pim = {
+            "source": "pim_expert", "evidence_id": "E-pim",
+            "model_delivered": "slim", "status": "measured",
+            "region_summary": {
+                "summary_kind": "pim_region",
+                "pim_high_fraction": 0.2,
+                "high_response_pixels": 120,
+            },
+            "cross_expert_trufor": {"anomaly_peak": 0.270471},
+        }
+        ledger = Ledger.from_session(
+            [trufor, pim], served=["trufor_expert", "pim_expert"],
+            tool_names={"trufor_expert": "trufor", "pim_expert": "pim"})
+        findings = ledger.findings(
+            "trufor 在该区域的响应为 0.27047")
+        assert not any(f.get("kind") in (
+            "misattributed_value", "fabricated_value") for f in findings)
+
     def test_region_and_cross_expert_values_are_model_citable(self):
         from utils.evidence_ledger import Ledger
 

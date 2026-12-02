@@ -7372,3 +7372,176 @@ E=`editbench`，orig/edit 为 original/edited。
   本批目标为编辑图局部召回/定位，因此不能把总数持平视为成功。
 - 未训练、未转 final_v2、未使用 EditBench 100 对完整留出集；mask 只在
   离线 IoU 使用，未进入对话/训练文本。
+
+### 14.51 2026-12-02 B_v3 自然解释与区域限定（5 对 10 图）
+
+**目标与配置**
+
+- 在 B_v2 基础上保留 TruFor/PIM 无框热区摘要、PIM requested/actual
+  响应区分和 aligned_pim 对齐图；不改专家测量。
+- 解释要求缩短：TruFor/PIM 返回后的下一条 `<planning>`（继续）或
+  `<reasoning>`（结案）先用 1–2 句自然语言说明响应位置、原图可见内容、
+  对局部判断的影响；TruFor 补充同一响应区可靠性。取消 `Local Evidence
+  Review` 固定标题/字段要求的补写，控制器只做自然覆盖审计。
+- 深判提示加入区域限定：水印/自然边缘/压缩等解释只适用于对应热区；有其他
+  独立内容热区时，结合原图与可靠性单独判断；响应与具体内容异常吻合可支持
+  Tampered，无需推断编辑手法；证据不足且复查可能改变局部结论时由模型决定
+  是否调 PIM；整图来源仍依据整图证据。
+- 5 对 10 图：AutoSplice `39406`、`39457`、`39549`，EditBench
+  `002_bird`、`003_monkey`，每对一个 edited + 一个 unedited。清单
+  `sft_data/deep_eval24_20261202/B_v3_samples.json`。
+- 同一 Base Qwen `0c351dd0`、三专家（`probe,trufor,pim`）、同一 cache、
+  FIRST LOOK=false、LAST CHECK=true、`aligned_pim`；旧 B/B_v2 直接复用
+  已有 records/traces。运行 20:51:00–21:03:26，10/10，0 failures。
+
+**代码改动**
+
+| 文件 | 变更 |
+|---|---|
+| `mllm/message_builder.py` | 用 `DEEP_LOCAL_EXPLANATION_GUIDANCE`/`_RULE` 替换 B_v2 的长固定 review 块：1–2 句自然语言、无 fixed heading/fields；增加水印/自然边缘只作用于对应热区、其他内容热区单独判断、内容异常可支持 Tampered、PIM 由模型决定、整图来源仍看整图证据。fast 不加。 |
+| `state_machine/controller.py` | 删除 strict `local_evidence_review_issues`/`local_evidence_review_note` 和补写 gate；新增 `local_explanation_components`/`local_explanation_observed`，在局部证据后的下一条回复做自然覆盖审计（location/visible/effect，TruFor 加 reliability），只记录 `local_explanation_checks`，不拒绝动作、不发格式补写。保留 LAST CHECK `closing_consistency`。 |
+| `utils/evidence_ledger.py` | 修复 `cross_expert_trufor.*` 的归属：该字段是 TruFor 在 PIM 响应区的测量，模型按 `trufor` 引用时不应被判 misattributed；同时保留 PIM token 下的登记。 |
+| `scripts/analyze_b_v3_vs_b.py` 等 | 新增 10 图对照脚本；补自然语言/区域限定单测；B_v3 样本清单。 |
+
+- TruFor/PIM 摘要、对齐图、账本登记和 fast/阈值/LAST CHECK 行为均未改。
+- 风险：B_v3 运行后修正了 ledger 的 cross 归属；B_v3 stored metadata 有 1 个
+  `misattributed_value`（AS39457_auth 将 `cross_expert_trufor.anomaly_peak`
+  写成 TruFor 响应），现行 ledger 对同一最终输出复算无该 finding；未回写
+  B_v3，保持原始产物。
+
+**汇总（10 图，B/B_v2 复用）**
+
+| 指标 | 旧 B | B_v2 | B_v3 |
+|---|---:|---:|---:|
+| 整图正确 | 7/10 | 7/10 | 7/10 |
+| 局部正确 | 8/10 | 5/10 | 5/10 |
+| 总体正确 | 9/10 | 8/10 | 8/10 |
+| 局部弃权 | 0 | 4 | 4 |
+| 编辑局部正确 | 4/5 | 1/5 | 1/5 |
+| 未编辑局部误报 | 1/5 | 0/5 | 0/5 |
+| 编辑未定位 | 1/5 | 4/5 | 4/5 |
+| 编辑 IoU 全部/有框 | 0.545/0.681 | 0.057/0.285 | 0.000/0.000 |
+| 平均调用 | 2.0 | 2.0 | 2.2 |
+| 平均耗时(s) | 69.5 | 83.4 | 74.5 |
+| PIM 调用 | 0/10 | 0/10 | 2/10 |
+| 解释补写 | 0 | 2 | 0 |
+| 自然解释审计通过 | — | — | 12/12 |
+| 固定标题输出 | 0 | 10 | 0 |
+
+- B_v3 与 B_v2 在整图/局部/总体和未编辑误报上相同；B_v3 没有净提升。
+  B_v3 比 B_v2 少 2 次结构补写、少约 8.9 s/图，但多 0.2 次调用、2 次 PIM；
+  旧 B 仍局部 8/10、总体 9/10，高于 B_v2/B_v3 的 5/10、8/10。
+- 无框摘要：B/B_v2/B_v3 的 10 次无框局部调用分别 0/10、10/10、10/10 有摘要；
+  B_v3 的 PIM 无框 1 次并生成 1 次 `cross_expert_trufor`。B_v3 的
+  12 个局部返回全部自然审计通过，0 次未检测、0 次补写。
+- B_v3 PIM 2 次：AS39457_auth、EB003_orig；实际顺序 8 次
+  `probe→trufor`、2 次 `probe→trufor→pim`。PIM 没有把任何编辑图改对。
+
+**四张 B_v2 退步编辑图与 39406_0**
+
+| 样本 | 旧 B 局部 | B_v2 局部 | B_v3 局部 | B_v3 挽回 |
+|---|---|---|---|---|
+| AS 39457_0 | Tampered | Uncertain | Uncertain | 否 |
+| AS 39549_0 | Tampered | Uncertain | Uncertain | 否 |
+| EB 002_bird edit | Tampered | Uncertain | Uncertain | 否 |
+| EB 003_monkey edit | Tampered | Not tampered | Tampered | 是（仅标签；bbox IoU=0） |
+
+- 四张只挽回 **1/4**（EB003 edit），且该图的 suspicious bbox 在右下
+  `[947,900,950,979]` 水印处，与离线 mask 的 IoU 为 0；严格说定位没有挽回。
+  另外三张仍为 Uncertain，和 B_v2 相同。
+- `39406_0`：B_v2 `Tampered` → B_v3 `Not tampered`，**没有保持**；最终
+  `Real/Real/Not tampered`，局部和总体都错。B_v3 的 review 写高响应
+  `[398,318,945,1000]` 与原图内容一致、无编辑痕迹，自然解释未能保留
+  B_v2 的 Tampered。
+- 未编辑图局部误报：B 1/5、B_v2 0/5、B_v3 0/5；B_v3 没有新增误报。
+- 定位：B_v3 编辑未定位 4/5，全部编辑 IoU 0；B_v2 4/5、0.057；旧 B
+  1/5、0.545。B_v3 的编辑定位没有改善。
+- 调用/耗时：B_v3 平均 2.2 次、PIM 2 次、74.5 s；B_v2 2.0、0、83.4 s；
+  旧 B 2.0、0、69.5 s。B_v3 的短自然解释降低生成时间，但 PIM 调用增加。
+
+**逐图对照**
+
+| 样本 | 真值（整/局） | 旧 B（总/整/局） | B_v2（总/整/局） | B_v3（总/整/局） | 旧/B_v2/B_v3 调用 |
+|---|---|---|---|---|---|
+| AS 39406 auth | Real/Not | Real/Real/Not | Real/Real/Not | Real/Real/Not | p→t / p→t / p→t |
+| AS 39406_0 | Real/Tampered | Real/Real/Not | Fake/Real/Tampered | Real/Real/Not | p→t / p→t / p→t |
+| AS 39457 auth | Real/Not | Real/Real/Not | Real/Real/Not | Real/Real/Not | p→t / p→t / p→t→pim |
+| AS 39457_0 | Real/Tampered | Fake/AI/Tam | Fake/AI/Unc | Fake/AI/Unc | p→t / p→t / p→t |
+| AS 39549 auth | Real/Not | Real/Real/Not | Real/Real/Not | Real/Real/Not | p→t / p→t / p→t |
+| AS 39549_0 | Real/Tampered | Fake/AI/Tam | Unc/Unc/Unc | Fake/AI/Unc | p→t / p→t / p→t |
+| EB 002 orig | AI/Not | Fake/AI/Not | Fake/AI/Not | Fake/AI/Not | p→t / p→t / p→t |
+| EB 002 edit | AI/Tampered | Fake/AI/Tam | Fake/AI/Unc | Fake/AI/Unc | p→t / p→t / p→t |
+| EB 003 orig | AI/Not | Fake/Real/Tam | Fake/AI/Unc | Unc/Unc/Unc | p→t / p→t / p→t→pim |
+| EB 003 edit | AI/Tampered | Fake/AI/Tam | Real/Real/Not | Fake/AI/Tam | p→t / p→t / p→t |
+
+- B_v3 的局部翻转：相对 B_v2 只增加 EB003 edit，失去 39406_0；总局部
+  5=5。总体翻转：增加 AS39549_0、EB003 edit 的总体正确，失去 39406_0、
+  EB003_orig 的总体正确；总体 8=8。整图同理 7=7。
+- B_v3 的收益/代价是“EB003 edit 改对、39406_0 改错”的交换，不是净增益；
+  编辑图仍有 4/5 未定位。
+
+**自然解释与区域限定审计**
+
+- 自然表述生效：B_v3 的 12 个局部返回全部 `observed`，0 个
+  `not_detected`，0 次补写，0 个固定 `Local Evidence Review` 标题；
+  B_v2 的 10 个局部返回中 10 个输出固定标题、2 次结构补写。B_v3 的短
+  自然解释和取消 fixed-format 补写达到了预期。
+- 自然边缘解释：B_v3 只有 1 句提及自然边缘、0 句显式限定；B_v2 有 11 句、
+  5 句限定；旧 B 2 句、1 句限定。B_v3 基本不再用“自然边缘解释整张图”。
+- 水印解释：B_v3 62 句提及水印、9 句带限定；B_v2 35 句、6 句限定；旧 B
+  42 句、4 句限定。B_v3 更常提水印，但行为是混合的：
+  - EB003 orig：明确把 PIM 的水印响应 `[947,854,990,989]` 与 TruFor 的
+    猴子身体/树枝响应分开，没有让水印解释 TruFor 的身体热区；这是正确的
+    区域限定。但最终 local Uncertain、whole Uncertain，丢了 B_v2 的
+    whole AI/overall Fake 正确结果。
+  - EB003 edit：把水印响应 `[947,900,950,979]` 当作局部编辑候选，最终
+    local Tampered/whole AI/overall Fake 正确；但 suspicious bbox 就是
+    水印，IoU=0，且 reasoning 用“风格 + 水印”推断整图 AI，仍然让局部
+    水印影响整图来源。它避免了 B_v2 的“水印解释成 Real/Not”，但走成了
+    “水印本身是编辑”的另一个错误理由。
+  - 39406_0：没有水印/自然边缘解释，B_v3 仍把高响应视为内容一致并判
+    Not；说明缩短解释不是 39406 丢失的唯一原因，缺失的是对高响应内容的
+    判别。
+- 整图来源：B_v3 EB003 edit 仍用局部风格/水印支持 whole AI（probe 低分
+  未被采信），未完全遵守“整图来源只看整图证据”；EB003 orig 则因 probe
+  低分和 local Uncertain 将 whole 降为 Uncertain，反而丢了 B_v2 的正确 AI。
+
+**结论**
+
+- B_v3 达到了两个工程目标：解释改为自然的 1–2 句、无固定标题/字段，
+  控制器不再因结构缺失补写；12/12 局部返回通过自然覆盖审计，0 次补写。
+  但目标准确率没有改善：10 图上整图/局部/总体为 7/5/8，与 B_v2 的
+  7/5/8 相同，低于旧 B 的 7/8/9；四张 B_v2 退步编辑图只挽回 1/4，且
+  39406_0 丢失，编辑定位 IoU 为 0。
+- 区域限定提示改变了行为但没有解决核心问题：B_v3 不再用自然边缘解释
+  整图，EB003 orig 能把 PIM 水印与 TruFor 身体热区分开；但 EB003 edit
+  反过来把水印当编辑并影响整图来源，39406_0 和另三张编辑图仍无法从
+  高响应+可靠性走到具体内容判断。B_v3 的局部收益仍是“未编辑图更保守”，
+  不是“编辑图召回/定位”。
+- 不能把 B_v3 作为 SFT 采纳依据；若继续，应把“自然解释/区域限定”与
+  “高响应内容判别”分开做消融，并明确水印既可能是生成内容标识、也可能
+  只是热区，不能单靠水印判 Tampered 或整图 AI。本轮做完 10 图即停，不扩大
+  评测、不开展 SFT。
+
+**产物**
+
+- 样本：`sft_data/deep_eval24_20261202/B_v3_samples.json`。
+- 运行：`sft_data/deep_eval24_20261202/B_v3/{records.json,run_meta.json,
+  traces/,failures.json}`（10 条，0 failures）。
+- 对照：`sft_data/deep_eval24_20261202/comparison_B_v3_vs_B/
+  {per_image.csv,summary.json,report.md}`。
+- 脚本：`scripts/analyze_b_v3_vs_b.py`。
+- 全量 `pytest -q`：**1748 passed, 4 skipped**。
+- B_v3 stored `evidence_check`：9 pass、1 failed（AS39457_auth 的
+  `cross_expert_trufor.anomaly_peak` 归属）；现行 ledger 对同一最终输出
+  复算无该 finding，B_v3 原始 metadata 未回写。
+
+**边界**
+
+- 只跑 5 对 10 图，A/C/D 未重跑；旧 B/B_v2 复用已有结果。
+- 同一 cache、单次 greedy；B_v3 平均耗时低于 B_v2 主要因为自然解释更短，
+  不是同一 cache/cold 条件下的严格加速。
+- 自然解释审计是关键词覆盖审计，不是语义正确性判断；水印/自然边缘的
+  区域限定为人工阅读逐图核对，不是自动反事实消融。
+- 未训练、未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对
+  完整留出集；mask 只在离线 IoU 使用，未进入对话/训练文本。

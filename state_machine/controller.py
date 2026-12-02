@@ -312,168 +312,57 @@ def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
     }
 
 
-_LOCAL_REVIEW_LABELS = {
-    "location": r"Response\s+location",
-    "visible": r"Visible\s+cue\s*/\s*natural\s+explanation",
-    "reliability": r"TruFor\s+reliability\s+at\s+this\s+response",
-    "effect": r"Effect\s+on\s+local\s+judgment",
-    "relation": r"Local\s+evidence\s+relation",
+_LOCAL_EXPLANATION_PATTERNS = {
+    "location": re.compile(
+        r"(位置|区域|部位|热区|响应|坐标|归一化|bbox|\[\s*\d+\s*,\s*\d+|"
+        r"region|location|area|hotspot|response|bounding box)", re.I),
+    "visible": re.compile(
+        r"(原图|图像|画面|可见|内容|边缘|水印|纹理|背景|边界|物体|人物|"
+        r"面部|文字|天空|地面|content|visible|edge|watermark|texture|"
+        r"background|boundary|object|face|text|scene)", re.I),
+    "effect": re.compile(
+        r"(局部|判断|结论|支持|削弱|不足|不确定|篡改|tampered|uncertain|"
+        r"local|judgment|conclusion|support|weaken|candidate|not tampered)", re.I),
+    "reliability": re.compile(r"(可靠|置信|confidence|reliability)", re.I),
 }
-_LOCAL_REVIEW_MARKER = re.compile(
-    r"(?im)^\s*(?:[-*•]\s*)?(?:\d+[.)]\s*)?(?:\*\*)?"
-    r"Local\s+Evidence\s+Review(?:\*\*)?\s*[:：]\s*")
-_LOCAL_REVIEW_BBOX = re.compile(
-    r"\[\s*\d{1,4}\s*,\s*\d{1,4}\s*,\s*\d{1,4}\s*,\s*\d{1,4}\s*\]")
-_LOCAL_REVIEW_NO_RESPONSE = re.compile(
-    r"(?:no|without)\s+(?:significant\s+)?(?:high[- ]?response|response|"
-    r"locali[sz]ed\s+region)|"
-    r"没有显著|无显著|未发现显著|无高响应|没有高响应|无明显|未检出|无异常",
-    re.I)
-_LOCAL_REVIEW_SUPPORT = re.compile(
-    r"support|agree|consistent|一致|支持|吻合", re.I)
-_LOCAL_REVIEW_CONFLICT = re.compile(
-    r"conflict|disagree|inconsistent|矛盾|冲突|分歧|不一致", re.I)
 
 
-def _local_review_label_pattern(key: str) -> str:
-    return (r"(?im)^\s*(?:[-*•]\s*)?(?:\d+[.)]\s*)?(?:\*\*)?"
-            + _LOCAL_REVIEW_LABELS[key]
-            + r"(?:\*\*)?\s*[:：]\s*(?:\*\*)?")
-
-
-def _local_review_value(block: str, key: str) -> Optional[str]:
-    """The text after one required review label, up to the next label."""
-    match = re.search(_local_review_label_pattern(key), block)
-    if not match:
-        return None
-    tail = block[match.end():]
-    starts = []
-    for other in _LOCAL_REVIEW_LABELS:
-        found = re.search(_local_review_label_pattern(other), tail)
-        if found:
-            starts.append(found.start())
-    end = min(starts) if starts else len(tail)
-    value = re.sub(r"\s+", " ", tail[:end]).strip()
-    return value or None
-
-
-def local_evidence_review_issues(output: str,
-                                 need_trufor: bool = False,
-                                 need_both: bool = False) -> List[str]:
-    """Missing parts of the mandatory review after a local expert returns.
-
-    This checks *presence and completeness*, not whether the interpretation is
-    correct.  The label schema is deliberately explicit so a missing
-    explanation can be repaired once without the controller inventing content
-    or choosing an action.  A call must carry the review in <planning>; a
-    verdict must carry it in <reasoning>.
-    """
-    if not output:
-        return ["review_block"]
+def _local_explanation_block(output: str) -> str:
+    """The action block that follows a local-evidence return."""
     planning = Parser.parse_planning(output)
     reasoning = Parser.parse_reasoning(output)
-    has_verdict = bool(re.search(r"(?is)<verdict\b", output))
-    has_call = bool(re.search(r"(?is)<call_\w+", output))
-    if has_verdict:
-        block, where = reasoning, "reasoning"
-    elif has_call:
-        block, where = planning, "planning"
-    else:
-        block = planning if planning is not None else reasoning
-        where = "planning" if planning is not None else "reasoning"
-    if not block:
-        return [f"review_block_{where}" if where else "review_block"]
-
-    marker = _LOCAL_REVIEW_MARKER.search(block)
-    if not marker:
-        return ["review_block"]
-    issues: List[str] = []
-    if marker.start() > 240:
-        issues.append("review_first")
-    first_standard = re.search(
-        r"(?im)^\s*(Suspected\s+Region|Visual\s+Observation|Suspected\s+Anomalies|"
-        r"Tool\s+Target\s*&?\s*Hypothesis)\s*:", block)
-    if first_standard and marker.start() > first_standard.start():
-        issues.append("review_first")
-
-    location = _local_review_value(block, "location")
-    if not location or len(location) < 2:
-        issues.append("response_location")
-    elif not (_LOCAL_REVIEW_BBOX.search(location)
-              or _LOCAL_REVIEW_NO_RESPONSE.search(location)):
-        issues.append("response_location_coordinates")
-
-    visible = _local_review_value(block, "visible")
-    if not visible or len(visible) < 4:
-        issues.append("visible_cue_or_natural_explanation")
-
-    effect = _local_review_value(block, "effect")
-    if not effect or len(effect) < 4:
-        issues.append("effect_on_local_judgment")
-
-    if need_trufor:
-        reliability = _local_review_value(block, "reliability")
-        if not reliability or len(reliability) < 2:
-            issues.append("trufor_reliability")
-
-    if need_both:
-        relation = _local_review_value(block, "relation")
-        if not relation or len(relation) < 4:
-            issues.append("local_evidence_relation")
-        elif not (_LOCAL_REVIEW_SUPPORT.search(relation)
-                  or _LOCAL_REVIEW_CONFLICT.search(relation)):
-            issues.append("local_evidence_relation_direction")
-    return issues
+    if re.search(r"(?is)<verdict\b", output):
+        return reasoning or ""
+    if re.search(r"(?is)<call_\w+", output):
+        return planning or ""
+    return planning if planning is not None else (reasoning or "")
 
 
-def local_evidence_review_note(issues: List[str],
-                               need_trufor: bool = False,
-                               need_both: bool = False,
-                               latest_tool: str = "local expert") -> str:
-    """One repair request for a missing local-evidence review."""
-    labels = {
-        "review_block": "`Local Evidence Review:` block",
-        "review_block_reasoning": "`Local Evidence Review:` block in `<reasoning>`",
-        "review_block_planning": "`Local Evidence Review:` block in `<planning>`",
-        "review_first": "the review placed first in the action block",
-        "response_location": "`- Response location:`",
-        "response_location_coordinates": (
-            "`- Response location:` with normalized [ymin,xmin,ymax,xmax] "
-            "or an explicit 'no significant high response'"),
-        "visible_cue_or_natural_explanation": (
-            "`- Visible cue / natural explanation:`"),
-        "effect_on_local_judgment": "`- Effect on local judgment:`",
-        "trufor_reliability": "`- TruFor reliability at this response:`",
-        "local_evidence_relation": "`- Local evidence relation:`",
-        "local_evidence_relation_direction": (
-            "`- Local evidence relation:` saying support or conflict"),
+def local_explanation_components(output: str,
+                                 need_trufor: bool = False) -> Dict[str, bool]:
+    """Broad natural-language coverage flags for the post-local explanation.
+
+    This is an audit, not a gate: the prompt asks for one or two natural
+    sentences, so there is deliberately no fixed heading or field requirement
+    and no correction is sent when a flag is absent.  The model may phrase the
+    explanation as ordinary Chinese/English prose.
+    """
+    block = _local_explanation_block(output or "")
+    components = {
+        key: bool(pattern.search(block))
+        for key, pattern in _LOCAL_EXPLANATION_PATTERNS.items()
     }
-    missing = [labels.get(issue, issue) for issue in issues]
-    required = [
-        "- Response location:",
-        "- Visible cue / natural explanation:",
-        "- Effect on local judgment:",
-    ]
-    if need_trufor:
-        required.append("- TruFor reliability at this response:")
-    if need_both:
-        required.append("- Local evidence relation:")
-    return (
-        f"[System: 深判局部证据解释检查：{latest_tool} 已返回，但你的回复缺少"
-        "或未按要求给出以下内容：" + "；".join(missing) + "。\n"
-        "请保留你原本的判断与动作选择（继续调用或结案由你决定），并在同一轮"
-        "动作块的开头补全解释：继续查时放在 `<planning>` 开头，结案时放在 "
-        "`<reasoning>` 开头。格式如下：\n"
-        "Local Evidence Review:\n" + "\n".join(required) + "\n"
-        "定位用原图归一化 [0,1000]；没有显著高响应就明确写 "
-        "'no significant high response'，不要编造 bbox。TruFor 的可靠性要取"
-        "高响应像素处的值，不要用图上的红色背景代替。若两份局部证据都已返回，"
-        "关系行必须说明二者在该处是支持还是分歧；若只有一份返回，"
-        "TruFor 可靠性行（无 TruFor 时）和关系行（非双局部时）整行省略，"
-        "不要写“无 PIM/无 TruFor 返回”之类描述未执行工具结果的句子。"
-        "解释与动作必须在同一轮，不要为了补解释而重复测量。这次只补写一次，"
-        "工具顺序和最终标签仍由你决定。]"
-    )
+    components["trufor_required"] = bool(need_trufor)
+    return components
+
+
+def local_explanation_observed(output: str,
+                               need_trufor: bool = False) -> bool:
+    components = local_explanation_components(output, need_trufor)
+    required = ("location", "visible", "effect")
+    if not all(components.get(key) for key in required):
+        return False
+    return bool(components.get("reliability")) if need_trufor else True
 
 
 class ForensicStateMachine:
@@ -803,11 +692,12 @@ class ForensicStateMachine:
         synthesis_original_output: Optional[str] = None
         synthesis_feedback: Optional[str] = None
         synthesis_check: Optional[dict] = None
-        # Deep local-evidence review: after every TruFor/PIM return the next
-        # assistant turn must interpret it before choosing an action.  One
-        # repair per returned local evidence; tool choice and label stay the
-        # model's.  Fast mode and sessions without local tools never use it.
-        pending_local_review: Optional[dict] = None
+        # Deep local-evidence explanation: after every TruFor/PIM return the
+        # prompt asks the next assistant turn for one or two natural sentences
+        # about location, visible content, and local effect.  The controller
+        # only audits broad coverage; it never rejects an action or sends a
+        # correction for a missing heading/field.  Fast mode does not use it.
+        pending_local_explanation: Optional[dict] = None
         local_explanation_checks: List[dict] = []
 
         # Outer safety net: the halting budget fires first; the +1 allows the
@@ -879,50 +769,26 @@ class ForensicStateMachine:
             else:
                 calls = action["calls"]
 
-            # Deep local-evidence review gate.  The previous turn returned a
-            # TruFor/PIM measurement; this turn must first say where the
-            # response falls, what the original content there shows, and how
-            # that affects the local call.  The action is not executed (and a
-            # verdict is not accepted) until the explanation is present.  One
-            # repair per return; the model still chooses the action.
-            if (not action["violation"]
-                    and pending_local_review is not None
+            # Audit the natural-language explanation after a local return.
+            # This deliberately does NOT gate the action: no fixed heading or
+            # field is required, and a missing flag never triggers a rewrite.
+            # The prompt asks for one or two sentences; the trace records
+            # whether broad location/visible/effect/reliability cues were seen.
+            if (pending_local_explanation is not None
                     and HALTING_POLICY == "v3"
                     and self._request_mode == "deep"
                     and os.environ.get("FORENSIC_DEEP_LOCAL_REVIEW", "1") != "0"):
-                pending = pending_local_review
-                issues = local_evidence_review_issues(
-                    raw_output,
-                    need_trufor=bool(pending.get("need_trufor")),
-                    need_both=bool(pending.get("need_both")),
-                )
-                if pending.get("correction_sent"):
-                    pending["remaining_issues"] = issues
-                    pending["corrected_output"] = raw_output[-3000:]
-                    pending["status"] = (
-                        "pass_after_correction" if not issues else "failed")
-                    pending_local_review = None
-                elif issues:
-                    pending["correction_sent"] = True
-                    pending["original_issues"] = issues
-                    pending["original_output"] = raw_output[-3000:]
-                    pending["status"] = "correction_sent"
-                    local_explanation_checks.append(pending)
-                    correction = local_evidence_review_note(
-                        issues,
-                        need_trufor=bool(pending.get("need_trufor")),
-                        need_both=bool(pending.get("need_both")),
-                        latest_tool=str(pending.get("tool") or "local expert"),
-                    )
-                    self._logger.add_system_message(correction)
-                    conversation.append({"from": "user", "value": correction})
-                    previous_action = None
-                    continue
-                else:
-                    pending["status"] = "pass"
-                    pending["corrected_output"] = raw_output[-3000:]
-                    local_explanation_checks.append(pending)
-                    pending_local_review = None
+                pending = pending_local_explanation
+                components = local_explanation_components(
+                    raw_output, need_trufor=bool(pending.get("need_trufor")))
+                observed = local_explanation_observed(
+                    raw_output, need_trufor=bool(pending.get("need_trufor")))
+                pending["observed_components"] = components
+                pending["status"] = "observed" if observed else "not_detected"
+                pending["correction_sent"] = False
+                pending["audited_output"] = raw_output[-3000:]
+                local_explanation_checks.append(pending)
+                pending_local_explanation = None
 
             turn_calls_executed = True
             turn_signature_parts: list = []
@@ -1408,11 +1274,10 @@ class ForensicStateMachine:
                             registry=self._capabilities)
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
-                    # Arm the review gate only after the local evidence was
-                    # actually delivered to the model.  `need_trufor` and
-                    # `need_both` describe the evidence state the next turn
-                    # must account for; they are computed from the valid
-                    # tokens in the chain, not from the requested action.
+                    # Arm the explanation audit only after the local evidence
+                    # was actually delivered to the model.  `need_trufor`
+                    # describes the evidence state the next turn must account
+                    # for; it is computed from valid tokens in this session.
                     if (HALTING_POLICY == "v3"
                             and self._request_mode == "deep"
                             and self._evidence_injection != "none"
@@ -1425,19 +1290,14 @@ class ForensicStateMachine:
                             if token.get("status") != "failed"
                             and self._capability_key(token.get("source"))
                             == "local_manipulation"}
-                        need_trufor = "trufor_expert" in measured_local
-                        need_both = len(measured_local) >= 2
-                        pending_local_review = {
+                        pending_local_explanation = {
                             "evidence_id": evidence_id,
                             "source": expert_result.source,
                             "tool": self._tool_id(expert_result.source),
                             "after_local_turn": model_turn_count,
-                            "need_trufor": need_trufor,
-                            "need_both": need_both,
-                            "correction_sent": False,
-                            "original_issues": [],
-                            "remaining_issues": [],
+                            "need_trufor": "trufor_expert" in measured_local,
                             "status": "pending",
+                            "correction_sent": False,
                         }
                 # Shared second-local-view hint, attached to the evidence
                 # delivery itself: no FIRST LOOK / LAST CHECK condition.  The
@@ -2718,6 +2578,12 @@ class ForensicStateMachine:
                 closing_consistency_checks or []),
             "local_followup_hints": list(local_followup_hints or []),
             "local_explanation_checks": list(local_explanation_checks or []),
+            "local_explanations_observed": sum(
+                1 for check in (local_explanation_checks or [])
+                if check.get("status") == "observed"),
+            "local_explanations_not_detected": sum(
+                1 for check in (local_explanation_checks or [])
+                if check.get("status") == "not_detected"),
             "local_explanation_corrections": sum(
                 1 for check in (local_explanation_checks or [])
                 if check.get("correction_sent")),

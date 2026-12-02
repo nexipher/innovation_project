@@ -408,56 +408,36 @@ DEEP_PIM_RULE = (
     "the original suspicion and the TruFor map/confidence result, and say whether "
     "the response supports or conflicts with the local conclusion. PIM has no "
     "image-level score; its map location and the original content are the evidence.\n")
-DEEP_LOCAL_REVIEW_GUIDANCE = (
-    "\nLOCAL EVIDENCE REVIEW (deep mode): after EVERY TruFor or PIM return, your "
-    "next response must first interpret that evidence, before choosing another "
-    "action or stating a verdict.  If you continue, put the review at the start "
-    "of `<planning>`; if you conclude, put it at the start of `<reasoning>`.  In "
-    "the same response, then emit exactly one action (one call or one verdict) "
-    "as usual.  Use these exact lines:\n"
-    "Local Evidence Review:\n"
-    "- Response location: [where the response falls in the ORIGINAL image, with "
-    "normalized [ymin,xmin,ymax,xmax]; if the summary says there is no "
-    "significant high response, write 'no significant high response' instead of "
-    "inventing a box.  For PIM, keep the region you requested separate from the "
-    "region PIM actually responded in.]\n"
-    "- Visible cue / natural explanation: [what is visible at that original-image "
-    "location, and whether a natural content boundary, watermark or edge, or "
-    "compression boundary explains the response.  If you use such an "
-    "explanation, name the corresponding original-image location.  Do not assert "
-    "a specific editing method.]\n"
-    "- TruFor reliability at this response: [required whenever TruFor has "
-    "returned; use the reliability at the high-response pixels, not a red "
-    "background elsewhere.  If the reliability is unavailable, say so.  If "
-    "TruFor has NOT returned, OMIT this line entirely; do not write 'no "
-    "TruFor' or describe a result for it.]\n"
-    "- Effect on local judgment: [how this evidence supports, weakens, or leaves "
-    "uncertain the local_manipulation judgment.  A hot region that coincides "
-    "with a credible content boundary may support Tampered without naming an "
-    "edit method; a hot region on a watermark, natural edge, or compression "
-    "boundary is a candidate, not proof.]\n"
-    "- Local evidence relation: [required only when BOTH TruFor and PIM have "
-    "returned; say whether they support or conflict at this location and why.  "
-    "If only one local tool has returned, OMIT this line entirely; do not "
-    "write 'no PIM'/'no TruFor' or describe an unreturned tool's result.]\n"
-    "The review is part of the SAME response as the action, never a separate "
-    "turn.  The controller checks that these lines are complete; if they are "
-    "missing it will ask once for a rewrite.  Tool order, whether to recheck, and "
-    "the final label remain YOUR decisions.  Do not repeat a measurement just to "
-    "satisfy the review.\n")
-DEEP_LOCAL_REVIEW_RULE = (
-    "\n13. LOCAL EVIDENCE REVIEW: after every TruFor or PIM return, the next "
-    "response must begin its `<planning>` (if continuing) or `<reasoning>` (if "
-    "concluding) with `Local Evidence Review:` and the required location, "
-    "visible cue/natural explanation, TruFor reliability (when TruFor returned), "
-    "effect on local judgment, and TruFor-vs-PIM relation (when both returned) "
-    "lines.  Omit the reliability line when TruFor has not returned and the "
-    "relation line unless both local tools returned; do not write a line that "
-    "describes an unreturned tool.  Give the response location in "
-    "original-image normalized [0,1000].  "
-    "Do not infer a specific edit method from a heatmap; judge the response "
-    "against the visible content at that location.  This review is part of the "
-    "same response as the one action, not a separate turn.\n")
+DEEP_LOCAL_EXPLANATION_GUIDANCE = (
+    "\nLOCAL EVIDENCE EXPLANATION (deep mode): after EVERY TruFor or PIM return, "
+    "the next response must first explain that evidence in one or two natural "
+    "sentences inside `<planning>` (if continuing) or `<reasoning>` (if "
+    "concluding), before the action.  Say: (a) where the response falls in the "
+    "ORIGINAL image, using normalized [ymin,xmin,ymax,xmax] when a region is "
+    "available; (b) what is visible at that location in the original; (c) how "
+    "it affects the local_manipulation judgment.  For TruFor, also state the "
+    "reliability at that same response region.  Natural wording is fine — no "
+    "fixed heading or fields are required.\n"
+    "SCOPE: a watermark, natural edge, compression, background or other natural "
+    "explanation applies ONLY to the hotspot you name.  It does not explain a "
+    "different independent content hotspot elsewhere in the image.  If another "
+    "content hotspot exists, inspect that region separately using the original "
+    "image and its reliability.  A response that matches a concrete content "
+    "anomaly in the original may support Tampered without naming the edit "
+    "method.  If the evidence is still insufficient and a recheck could change "
+    "the local conclusion, decide whether to call PIM.  Whole-image generation "
+    "remains a separate question judged from whole-image evidence; do not use a "
+    "local natural explanation to settle it.\n")
+DEEP_LOCAL_EXPLANATION_RULE = (
+    "\n13. LOCAL EVIDENCE EXPLANATION: after TruFor/PIM, start the next "
+    "planning/reasoning with one or two natural sentences covering the response "
+    "location, visible original content, and effect on the local judgment; "
+    "TruFor also states same-region reliability.  No fixed heading or fields "
+    "are required.  A watermark/natural-edge/compression explanation is scoped "
+    "to its named hotspot and must not dismiss a different independent content "
+    "hotspot.  A concrete content anomaly can support Tampered without naming "
+    "an edit method.  If a recheck could change the local conclusion, decide "
+    "whether to call PIM.  Whole-image source stays on whole-image evidence.\n")
 
 PROMPT_TAIL_BASE = (
     "\nEach evidence token you receive has EXACTLY these fields:\n"
@@ -643,8 +623,8 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             rules = rules + DEEP_PIM_RULE
         if (local_served
                 and os.environ.get("FORENSIC_DEEP_LOCAL_REVIEW", "1") != "0"):
-            mid += DEEP_LOCAL_REVIEW_GUIDANCE
-            rules = rules + DEEP_LOCAL_REVIEW_RULE
+            mid += DEEP_LOCAL_EXPLANATION_GUIDANCE
+            rules = rules + DEEP_LOCAL_EXPLANATION_RULE
         if first_look:
             mid += FIRST_LOOK
     return (PROMPT_HEAD

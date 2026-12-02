@@ -1,4 +1,4 @@
-"""Deep local-evidence review: explain TruFor/PIM before the next action."""
+"""Deep local-evidence explanation: natural audit, not a fixed-format gate."""
 
 from __future__ import annotations
 
@@ -9,117 +9,124 @@ from PIL import Image
 from main import build_pipeline
 from mllm.message_builder import build_forensic_prompt
 from state_machine.controller import (
-    local_evidence_review_issues,
-    local_evidence_review_note,
+    local_explanation_components,
+    local_explanation_observed,
 )
 from tests.test_controller import ScriptedMLLM
 from utils.logger import SessionLogger
 
-REVIEW_TRUFOR = (
-    "Local Evidence Review:\n"
-    "- Response location: the lower content band, normalized [500, 0, 1000, 1000].\n"
-    "- Visible cue / natural explanation: the lower object boundary is visible; no watermark is present.\n"
-    "- TruFor reliability at this response: the high-response reliability is moderate.\n"
-    "- Effect on local judgment: the response is a local candidate, so PIM should check it.\n"
+NATURAL_TRUFOR = (
+    "TruFor 的高响应落在画面右下的水印区域 [700, 350, 1000, 990]；"
+    "原图该处可见 Imagen 水印和墙面纹理，可靠性 0.81；"
+    "这个响应主要影响该水印热区的局部判断，不能解释其他独立的内容热区。"
 )
 
-REVIEW_BOTH = (
-    "Local Evidence Review:\n"
-    "- Response location: PIM responds in the same lower content band, normalized [500, 0, 1000, 1000].\n"
-    "- Visible cue / natural explanation: the lower object boundary is visible at that original-image location.\n"
-    "- TruFor reliability at this response: the high-response reliability is moderate.\n"
-    "- Effect on local judgment: both maps support a local candidate at the same place.\n"
-    "- Local evidence relation: the two local measurements support each other at this location.\n"
+NATURAL_BOTH = (
+    "PIM 的响应也落在右下 [700, 350, 1000, 990]，原图是水印与墙面，"
+    "TruFor 在该处的可靠性约 0.81；两处响应指向同一水印热区，"
+    "局部仍只能作为候选，不能外推到整张图。"
 )
 
 
-def test_review_requires_all_parts_and_accepts_a_complete_one():
-    complete = ("<planning>\n" + REVIEW_BOTH
-                + "Suspected Region: none\n</planning>\n"
-                  "<call_pim></call_pim>")
-    assert local_evidence_review_issues(
-        complete, need_trufor=True, need_both=True) == []
+def test_natural_explanation_is_audited_without_fixed_fields():
+    text = "<reasoning>" + NATURAL_TRUFOR + "</reasoning>"
+    components = local_explanation_components(text, need_trufor=True)
+    assert components["location"] is True
+    assert components["visible"] is True
+    assert components["effect"] is True
+    assert components["reliability"] is True
+    assert local_explanation_observed(text, need_trufor=True)
 
-    missing = ("<planning>\n" + REVIEW_TRUFOR
-               + "Suspected Region: none\n</planning>\n"
-                 "<call_pim></call_pim>")
-    issues = local_evidence_review_issues(
-        missing, need_trufor=True, need_both=True)
-    assert "local_evidence_relation" in issues
-
-    no_block = ("<planning>\nSuspected Region: none\n</planning>\n"
-                "<call_pim></call_pim>")
-    assert "review_block" in local_evidence_review_issues(no_block)
-    note = local_evidence_review_note(
-        ["review_block", "trufor_reliability"],
-        need_trufor=True, need_both=False, latest_tool="trufor")
-    assert "深判局部证据解释检查" in note
-    assert "TruFor reliability at this response" in note
+    missing = "<reasoning>PIM 看起来还可以。</reasoning>"
+    assert not local_explanation_observed(missing)
 
 
-def test_deep_prompt_requires_review_and_fast_prompt_does_not():
+def test_deep_prompt_uses_natural_scoped_explanation():
     deep = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep")
     fast = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="fast")
-    assert "LOCAL EVIDENCE REVIEW (deep mode)" in deep
-    assert "Local Evidence Review:" in deep
-    assert "OMIT this line entirely" in deep
-    assert "LOCAL EVIDENCE REVIEW (deep mode)" not in fast
+    assert "LOCAL EVIDENCE EXPLANATION (deep mode)" in deep
+    assert "one or two natural sentences" in deep
+    assert "ONLY to the hotspot" in deep
+    assert "different independent content hotspot" in deep
+    assert "Whole-image generation remains a separate question" in deep
+    assert "Local Evidence Review" not in deep
+    assert "Response location:" not in deep
+    assert "LOCAL EVIDENCE EXPLANATION (deep mode)" not in fast
 
 
-def test_missing_review_is_corrected_once_then_the_call_executes(tmp_path):
-    path = tmp_path / "review.png"
+def test_missing_fixed_heading_does_not_trigger_a_correction(tmp_path):
+    path = tmp_path / "natural-review.png"
     Image.new("RGB", (128, 128), (20, 40, 60)).save(path)
     fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
                          request_mode="deep", last_check=False)
-    bad_call = ("<planning>\nSuspected Region: none\n</planning>\n"
-                "<call_pim></call_pim>")
-    good_call = ("<planning>\n" + REVIEW_TRUFOR
-                 + "Suspected Region: none\n</planning>\n"
-                   "<call_pim></call_pim>")
     final = (
-        "<reasoning>\n" + REVIEW_BOTH
-        + 'Both local maps reviewed; local remains a candidate.</reasoning>\n'
-          '<verdict>'
-          '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
-          '"local_manipulation": "Uncertain", "suspicious_regions": [], '
-          '"certainty": "Medium", "primary_evidence": [], '
-          '"synthesis": "两类局部证据在同一区域给出候选，但不足以确认具体编辑；'
-          '整图来源高分支持生成。", '
-          '"report": "局部候选不足以确认编辑；整图来源支持生成。"}</verdict>')
+        "<reasoning>" + NATURAL_BOTH + "</reasoning>\n"
+        '<verdict>'
+        '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
+        '"local_manipulation": "Uncertain", "suspicious_regions": [], '
+        '"certainty": "Medium", "primary_evidence": [], '
+        '"synthesis": "局部水印热区只解释该处，其他内容仍需单独判断。", '
+        '"report": "局部水印热区不足以确认内容编辑。"}</verdict>')
     fsm._mllm = ScriptedMLLM([
         "<planning>\nSuspected Region: none\n</planning>\n"
         "<call_trufor></call_trufor>",
-        bad_call,
-        good_call,
+        # Natural prose, no "Local Evidence Review" heading or fixed fields.
+        "<planning>" + NATURAL_TRUFOR
+        + "Suspected Region: none\n</planning>\n"
+          "<call_pim></call_pim>",
         final,
     ])
     fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces"))
     result = fsm.run(str(path), "Fake")
 
-    corrections = [
-        turn["value"] for turn in result["conversation"]
-        if turn["from"] == "user"
-        and "深判局部证据解释检查" in turn["value"]]
-    assert len(corrections) == 1
-    assert "Response location" in corrections[0]
+    notes = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user"]
+    assert not any("局部证据解释检查" in note or
+                   "Local Evidence Review" in note for note in notes)
     assert result["expert_call_count"] == 2
     assert result["skipped_duplicate_calls"] == 0
-    pim_tokens = [row for row in result["evidence_chain"]
-                  if row["source"] == "pim_expert"]
-    assert len(pim_tokens) == 1
-    assert result["final_verdict"]["verdict"] == "Fake"
-
     metadata = json.loads(
         open(result["sft_data_path"], encoding="utf-8").read())["metadata"]
     checks = metadata["local_explanation_checks"]
     assert len(checks) == 2
-    assert checks[0]["source"] == "trufor_expert"
-    assert checks[0]["correction_sent"] is True
-    assert checks[0]["original_issues"] == ["review_block"]
-    assert checks[0]["status"] == "pass_after_correction"
-    assert checks[1]["source"] == "pim_expert"
-    assert checks[1]["correction_sent"] is False
-    assert checks[1]["status"] == "pass"
-    assert metadata["local_explanation_corrections"] == 1
+    assert all(c["correction_sent"] is False for c in checks)
+    assert all(c["status"] == "observed" for c in checks)
+    assert metadata["local_explanation_corrections"] == 0
+    assert metadata["local_explanations_observed"] == 2
+
+
+def test_unexplained_action_is_still_not_blocked(tmp_path):
+    path = tmp_path / "no-explanation.png"
+    Image.new("RGB", (128, 128), (20, 40, 60)).save(path)
+    fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
+                         request_mode="deep", last_check=False)
+    fsm._mllm = ScriptedMLLM([
+        "<planning>\nSuspected Region: none\n</planning>\n"
+        "<call_trufor></call_trufor>",
+        "<planning>\nSuspected Region: none\n</planning>\n"
+        "<call_pim></call_pim>",
+        '<reasoning>PIM reviewed.</reasoning>\n<verdict>'
+        '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
+        '"local_manipulation": "Uncertain", "suspicious_regions": [], '
+        '"certainty": "Medium", "primary_evidence": [], '
+        '"synthesis": "Local evidence remains insufficient.", '
+        '"report": "Local evidence remains insufficient."}</verdict>',
+    ])
+    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces"))
+    result = fsm.run(str(path), "Fake")
+
+    notes = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user"]
+    assert not any("局部证据解释检查" in note for note in notes)
+    assert result["expert_call_count"] == 2
+    assert result["skipped_duplicate_calls"] == 0
+    metadata = json.loads(
+        open(result["sft_data_path"], encoding="utf-8").read())["metadata"]
+    checks = metadata["local_explanation_checks"]
+    assert len(checks) == 2
+    assert all(c["correction_sent"] is False for c in checks)
+    assert all(c["status"] == "not_detected" for c in checks)
+    assert metadata["local_explanation_corrections"] == 0
+    assert metadata["local_explanations_not_detected"] == 2
