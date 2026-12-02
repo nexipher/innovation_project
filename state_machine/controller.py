@@ -27,6 +27,7 @@ from config import (
     TURN_COST_WEIGHT,
 )
 from experts.capabilities import CapabilityRegistry, load_registry
+from experts.trufor import HIGH_RESPONSE_THRESHOLD
 from utils.image_utils import ImageUtils
 from utils.coordinate_transformer import CoordinateTransformer
 from utils.evidence_consistency import EvidenceConsistencyChecker
@@ -309,6 +310,80 @@ def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
         "cited_tools": [_expert_label(source, tool_names) for source in cited],
         "cited_capabilities": sorted(uncertain_capabilities),
         "evidence": evidence,
+    }
+
+
+def _trufor_hotspot_summary(expert, source_h: int, source_w: int) -> Optional[dict]:
+    """Read the main high-response hotspot from an existing TruFor measurement.
+
+    This is a read-only view of the delivered anomaly/confidence maps.  It
+    selects the same high-response (or peak-context) crop used by the
+    renderer, then reports the hotspot location and the mean reliability of
+    the high-response pixels inside it.  No expert is called again.
+    """
+    if not callable(getattr(expert, "delivered_maps", None)):
+        return None
+    maps = expert.delivered_maps() or {}
+    map_array = maps.get("map")
+    if map_array is None:
+        return None
+    import cv2
+
+    def _resize_to_source(array):
+        if array is None:
+            return None
+        array = np.asarray(array, dtype=np.float64)
+        if array.shape[:2] == (source_h, source_w):
+            return array
+        return cv2.resize(array, (source_w, source_h),
+                          interpolation=cv2.INTER_LINEAR)
+
+    map_array = _resize_to_source(map_array)
+    if map_array is None or map_array.ndim != 2 or map_array.size == 0:
+        return None
+    conf_array = _resize_to_source(maps.get("conf"))
+    high = map_array >= HIGH_RESPONSE_THRESHOLD
+    high_y, high_x = np.where(high)
+    if not high_y.size:
+        return None
+    high_fraction = high_y.size / float(high.size)
+    if high_fraction >= 0.005:
+        ymin, ymax = int(high_y.min()), int(high_y.max()) + 1
+        xmin, xmax = int(high_x.min()), int(high_x.max()) + 1
+        pad = max(4, int(round(min(ymax - ymin, xmax - xmin) * 0.05)))
+        ymin, xmin = max(0, ymin - pad), max(0, xmin - pad)
+        ymax = min(source_h, ymax + pad)
+        xmax = min(source_w, xmax + pad)
+        region_source = "anomaly_region"
+    else:
+        peak_y, peak_x = np.unravel_index(
+            int(np.argmax(map_array)), map_array.shape)
+        side = max(128, int(round(min(source_h, source_w) * 0.5)))
+        side = max(1, min(side, source_h, source_w))
+        ymin = max(0, min(source_h - side, int(round(peak_y - side / 2))))
+        xmin = max(0, min(source_w - side, int(round(peak_x - side / 2))))
+        ymax, xmax = ymin + side, xmin + side
+        region_source = "anomaly_peak"
+    region_high = high[ymin:ymax, xmin:xmax]
+    region_high_count = int(region_high.sum())
+    if not region_high_count or conf_array is None:
+        return None
+    confidence = conf_array[ymin:ymax, xmin:xmax]
+    high_confidence = confidence[region_high]
+    return {
+        "region_pixels": [ymin, xmin, ymax, xmax],
+        "region_normalized_1000": [
+            int(round(ymin / max(1, source_h) * 1000)),
+            int(round(xmin / max(1, source_w) * 1000)),
+            int(round(ymax / max(1, source_h) * 1000)),
+            int(round(xmax / max(1, source_w) * 1000)),
+        ],
+        "region_source": region_source,
+        "high_response_pixels": region_high_count,
+        "high_response_fraction_region": float(region_high.mean()),
+        "high_response_confidence_mean": float(high_confidence.mean()),
+        "high_response_low_confidence_fraction": float(
+            (high_confidence < 0.5).mean()),
     }
 
 
@@ -613,6 +688,10 @@ class ForensicStateMachine:
         deep_last_check_sent = False
         closing_consistency_sent = False
         closing_consistency_checks: List[dict] = []
+        # One deep review when a Not tampered candidate still has a strong,
+        # reliable TruFor hotspot.  It only asks the model to re-explain; it
+        # never supplies a call or a label.
+        not_tampered_review_sent = False
         # One TruFor-evidence follow-up hint per session.  It is independent
         # of FIRST LOOK / LAST CHECK and only surfaces another served local
         # tool; the model decides whether to call it.
@@ -1294,6 +1373,80 @@ class ForensicStateMachine:
                         HaltingPolicyV2.CANDIDATE_ACCEPTED,
                         HaltingPolicyV2.CANDIDATE_WITHOUT_TOOLS,
                     )
+                # Deep LAST CHECK: a Not tampered candidate that still has a
+                # strong, reliable TruFor hotspot.  This asks the model to
+                # explain that hotspot once; it does not supply a call or a
+                # label.  The two thresholds are fixed for this experiment.
+                if (HALTING_POLICY == "v3" and accepted
+                        and self._last_check
+                        and self._request_mode == "deep"
+                        and not not_tampered_review_sent
+                        and (candidate_verdict or {}).get(
+                            "local_manipulation") == "Not tampered"
+                        and model_turn_count < MAX_MODEL_TURNS
+                        and expert_call_count < MAX_EXPERT_CALLS):
+                    trufor_token = next((
+                        token for token in reversed(evidence_chain)
+                        if token.get("source") == "trufor_expert"
+                        and token.get("status") != "failed"), None)
+                    trufor_score = None
+                    if trufor_token:
+                        trufor_score = trufor_token.get("raw_metric")
+                        if not isinstance(trufor_score, (int, float)):
+                            trufor_score = trufor_token.get("strength")
+                    trufor_expert = self._experts.get("trufor_expert")
+                    if (trufor_token is not None
+                            and isinstance(trufor_score, (int, float))
+                            and float(trufor_score) >= 0.90
+                            and trufor_expert is not None):
+                        hotspot = _trufor_hotspot_summary(
+                            trufor_expert, h, w)
+                        if (hotspot is not None
+                                and hotspot["high_response_confidence_mean"]
+                                >= 0.80):
+                            not_tampered_review_sent = True
+                            region = hotspot["region_normalized_1000"]
+                            check = {
+                                "turn": model_turn_count,
+                                "mode": "deep",
+                                "kind": "not_tampered_high_response_review",
+                                "candidate_local": "Not tampered",
+                                "trigger": (
+                                    "not_tampered_with_strong_reliable_hotspot"),
+                                "thresholds": {
+                                    "trufor_score": 0.90,
+                                    "high_response_confidence_mean": 0.80,
+                                },
+                                "trufor_score": float(trufor_score),
+                                "hotspot_region_normalized_1000": region,
+                                "high_response_pixels": hotspot[
+                                    "high_response_pixels"],
+                                "high_response_confidence_mean": hotspot[
+                                    "high_response_confidence_mean"],
+                                "high_response_low_confidence_fraction": hotspot[
+                                    "high_response_low_confidence_fraction"],
+                                "region_source": hotspot["region_source"],
+                                "after_check": "awaiting",
+                            }
+                            last_check_checks.append(check)
+                            note = (
+                                "[System: LAST CHECK（深判 Not tampered 高响应"
+                                "复核）：TruFor 在这处内容区域给出了强异常响应，"
+                                "且同一区域可靠性较高。"
+                                f"热区位置（原图归一化 [ymin, xmin, ymax, "
+                                f"xmax]）={region}；"
+                                f"高响应像素平均可靠性="
+                                f"{hotspot['high_response_confidence_mean']:.3f}。"
+                                "你准备判定局部无编辑。请指出原图中哪一处可见"
+                                "线索能解释这块热区。若水印、自然边缘或压缩只能"
+                                "解释部分响应，请单独判断剩余区域。现有证据支持"
+                                "局部编辑时可以结案。PIM 能解决具体剩余疑点时可以"
+                                "调用。证据仍不足时说明缺口并保留 Uncertain。]"
+                            )
+                            self._logger.add_system_message(note)
+                            conversation.append({"from": "user", "value": note})
+                            previous_action = None
+                            continue
                 # Deep LAST CHECK consistency review.  A verdict may be legal
                 # while its own text says an untried, still-callable local tool
                 # is needed for an Uncertain dimension -- the 65749 shape
