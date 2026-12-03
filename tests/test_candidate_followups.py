@@ -7,8 +7,10 @@ from PIL import Image
 from main import build_pipeline
 from state_machine.candidate_regions import assign_stable_ids
 from state_machine.controller import (
+    _candidate_assessment_audit,
     _candidate_exclusion_gap,
     _candidate_followup_hint,
+    _normalize_measured_tool_status,
 )
 from state_machine.evidence_tokenizer import EvidenceTokenizer
 from tests.test_controller import ScriptedMLLM
@@ -244,3 +246,28 @@ def test_review_then_candidate_hint_respects_the_switch(tmp_path):
                   if row["source"] == "trufor_expert")
     assert "candidate_followup_hint" not in trufor
     assert "candidate_followup_hints" not in result["final_verdict"]
+
+
+def test_measured_tool_status_contradiction_is_normalized():
+    text = "PIM 未调用，所以局部为 Not tampered；未使用 trufor。"
+    corrected, changes = _normalize_measured_tool_status(
+        text, ["probe", "trufor", "pim"])
+    assert changes == 2
+    assert "PIM 已测量" in corrected
+    assert "trufor 已测量" in corrected.lower()
+    assert "未调用" not in corrected
+
+
+def test_candidate_assessment_audit_requires_id_and_term_in_same_sentence():
+    candidates = [{
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [100, 100, 300, 300],
+        "area_fraction": 0.04,
+        "sources": ["trufor"],
+    }]
+    assert _candidate_assessment_audit("c1 支持编辑。", candidates)[
+        "status"] == "pass"
+    assert _candidate_assessment_audit("c1 有高响应；支持编辑。", candidates)[
+        "status"] == "partial"
+    assert _candidate_assessment_audit("支持编辑。", candidates)[
+        "status"] == "partial"

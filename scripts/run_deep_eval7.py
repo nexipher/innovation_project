@@ -192,6 +192,9 @@ def main() -> int:
                 "certainty": verdict.get("certainty"),
                 "report": verdict.get("report"),
                 "synthesis": verdict.get("synthesis"),
+                "tool_status": verdict.get("tool_status"),
+                "candidate_assessment_check": verdict.get(
+                    "candidate_assessment_check"),
                 "first_tool": order[0] if order else None,
                 "executed_order": order,
                 "probe_score": scores.get("probe"),

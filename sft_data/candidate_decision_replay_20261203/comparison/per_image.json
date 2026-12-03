@@ -1,0 +1,492 @@
+[
+  {
+    "sample_id": "autosplice__39436__1__q95",
+    "truth_local": "Tampered",
+    "truth_overall": "Fake",
+    "stored_e517": {
+      "overall": "Real",
+      "whole": "Real",
+      "local": "Not tampered",
+      "report": "图像整体为真实拍摄，无局部编辑痕迹。",
+      "synthesis": "图像整体由 probe 工具判定为真实拍摄（aigi_discriminator_score=0.014738，远低于阈值 0.5）。局部编辑检查中，trufor 和 pim 均在背景区域 [359, 141, 1000, 430] 返回高响应，但该区域内容自然，无任何编辑痕迹，可靠性高（trufor 0.827），因此局部编辑判断为 Not tampered。证据充分，无重要未解决疑问，结论为 Real。未调用其他工具是因为局部高响应区域无内容异常，且原图内容自然，无需进一步测量。"
+    },
+    "baseline_replay": {
+      "overall": "Real",
+      "whole": "Real",
+      "local": "Uncertain",
+      "report": "整图来源为真实拍摄，但局部编辑的证据不足，无法确认是否存在局部编辑。",
+      "synthesis": "整图来源为真实拍摄，但局部编辑的证据不足，无法确认是否存在局部编辑。",
+      "calls": []
+    },
+    "modified_replay": {
+      "overall": "Real",
+      "whole": "Real",
+      "local": "Uncertain",
+      "report": "工具状态：已测量 probe(E-c90b724e21)、trufor(E-dc4b64b25d)、pim(E-5a03641390)；失败 无；未调用 无。 图像整体为真实拍摄，局部编辑无法确认。",
+      "synthesis": "图像整体由 probe 工具判定为真实拍摄（aigi_discriminator_score=0.014738），局部编辑检测工具 trufor 和 pim 均在背景区域检测到高响应，但该区域原图内容为自然背景，无具体结构可解释该热点，且无内容编辑痕迹，因此局部编辑判断为 Uncertain。整体图像真实，局部编辑无法确认。",
+      "calls": [],
+      "tool_status": {
+        "measured": [
+          {
+            "tool": "probe",
+            "evidence_id": "E-c90b724e21"
+          },
+          {
+            "tool": "trufor",
+            "evidence_id": "E-dc4b64b25d"
+          },
+          {
+            "tool": "pim",
+            "evidence_id": "E-5a03641390"
+          }
+        ],
+        "failed": [],
+        "not_called": [],
+        "text": "工具状态：已测量 probe(E-c90b724e21)、trufor(E-dc4b64b25d)、pim(E-5a03641390)；失败 无；未调用 无。"
+      },
+      "tool_status_corrections": 0
+    },
+    "candidate_assessment": {
+      "status": "partial",
+      "cited_ids": [
+        "c1"
+      ],
+      "unassessed_ids": [
+        "c2"
+      ],
+      "assessments": [
+        {
+          "candidate_id": "c1",
+          "assessment": "可解释"
+        }
+      ],
+      "terms": [
+        "支持编辑",
+        "可解释",
+        "仍存疑"
+      ]
+    },
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          359,
+          141,
+          1000,
+          430
+        ],
+        "sources": [
+          "pim",
+          "trufor"
+        ],
+        "mask_iou": 0.938,
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              359,
+              141,
+              1000,
+              427
+            ],
+            "evidence_id": "E-dc4b64b25d",
+            "mean_response": 0.905808,
+            "area_fraction": 0.105275,
+            "high_response_pixels": 10349,
+            "reliability": 0.826769,
+            "reliability_source": "trufor"
+          },
+          "pim": {
+            "bbox_normalized_1000": [
+              402,
+              174,
+              1000,
+              430
+            ],
+            "evidence_id": "E-5a03641390",
+            "mean_response": 0.946533,
+            "area_fraction": 0.087107,
+            "high_response_pixels": 8563,
+            "reliability": null,
+            "reliability_source": null
+          }
+        },
+        "overlap": {
+          "bbox_normalized_1000": [
+            402,
+            174,
+            1000,
+            427
+          ],
+          "area_fraction": 0.08607,
+          "high_response_pixels": 8461,
+          "mask_iou": 0.809588,
+          "overlap_fraction_of_trufor": 0.817567,
+          "overlap_fraction_of_pim": 0.988088,
+          "trufor_reliability_mean": 0.852458,
+          "trufor_reliability_source": "trufor"
+        }
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          359,
+          143,
+          469,
+          245
+        ],
+        "sources": [
+          "pim"
+        ],
+        "mask_iou": 0.06,
+        "per_source": {
+          "pim": {
+            "bbox_normalized_1000": [
+              359,
+              143,
+              469,
+              245
+            ],
+            "evidence_id": "E-5a03641390",
+            "mean_response": 0.63298,
+            "area_fraction": 0.005361,
+            "high_response_pixels": 527,
+            "reliability": null,
+            "reliability_source": null
+          }
+        },
+        "overlap": null
+      }
+    ],
+    "tool_status_contradictions": []
+  },
+  {
+    "sample_id": "editbench__eb_gen_004_cat__edited",
+    "truth_local": "Tampered",
+    "truth_overall": "Fake",
+    "stored_e517": {
+      "overall": "Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "report": "probe 高分支持 AI 生成，局部未发现篡改，故整体 Fake。",
+      "synthesis": "probe 高分（0.80164）支持 AI 生成，但视觉无异常；trufor 和 pim 未发现局部篡改，故局部为 Not tampered。整体判断为 Fake。关键限制是 probe 分数未经校准，其高分可能误判；局部编辑未发现异常，但未排除 AI 生成的局部内容。未调用 pim 是因 trufor 已提供局部证据，且 pim 无图像级分数，其响应区域与原图内容无冲突，故可跳过。"
+    },
+    "baseline_replay": {
+      "overall": "Real",
+      "whole": "Real",
+      "local": "Not tampered",
+      "report": "图像为真实拍摄，无局部编辑。",
+      "synthesis": "图像整体视觉自然，木制猫形摆件纹理和手绘细节真实，背景虚化符合相机景深。probe 返回高分但未校准且与视觉矛盾，trufor 和 pim 返回低可靠性响应且原图内容无编辑痕迹，故整体判断为 Real，局部无编辑。",
+      "calls": []
+    },
+    "modified_replay": {
+      "overall": "Fake",
+      "whole": "AI-generated",
+      "local": "Uncertain",
+      "report": "工具状态：已测量 probe(E-46934d03aa)、trufor(E-5c873a927a)、pim(E-8b9a421e50)；失败 无；未调用 无。 图像被判定为 AI 生成，但局部无可靠编辑证据，故整体为 Fake。",
+      "synthesis": "图像整体被 probe 判定为 AI 生成（0.80164），但视觉上无明显生成痕迹，局部 trufor 与 pim 的高响应区域（c1, c2, c3）可靠性不足（均<0.5），且原图内容无编辑痕迹，故局部判断为 Uncertain。由于 whole_image_generation=AI-generated，整体 verdict 必须为 Fake。证据矛盾，故 certainty 为 Medium。",
+      "calls": [],
+      "tool_status": {
+        "measured": [
+          {
+            "tool": "probe",
+            "evidence_id": "E-46934d03aa"
+          },
+          {
+            "tool": "trufor",
+            "evidence_id": "E-5c873a927a"
+          },
+          {
+            "tool": "pim",
+            "evidence_id": "E-8b9a421e50"
+          }
+        ],
+        "failed": [],
+        "not_called": [],
+        "text": "工具状态：已测量 probe(E-46934d03aa)、trufor(E-5c873a927a)、pim(E-8b9a421e50)；失败 无；未调用 无。"
+      },
+      "tool_status_corrections": 0
+    },
+    "candidate_assessment": {
+      "status": "pass",
+      "cited_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "unassessed_ids": [],
+      "assessments": [
+        {
+          "candidate_id": "c1",
+          "assessment": "仍存疑"
+        },
+        {
+          "candidate_id": "c2",
+          "assessment": "仍存疑"
+        },
+        {
+          "candidate_id": "c3",
+          "assessment": "仍存疑"
+        }
+      ],
+      "terms": [
+        "支持编辑",
+        "可解释",
+        "仍存疑"
+      ]
+    },
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          418,
+          529,
+          793,
+          1000
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "mask_iou": 0.402,
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              418,
+              529,
+              793,
+              1000
+            ],
+            "evidence_id": "E-5c873a927a",
+            "mean_response": 0.681249,
+            "area_fraction": 0.079393,
+            "high_response_pixels": 83250,
+            "reliability": 0.423445,
+            "reliability_source": "trufor"
+          }
+        },
+        "overlap": null
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          117,
+          837,
+          319,
+          1000
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "mask_iou": 0.075,
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              117,
+              837,
+              319,
+              1000
+            ],
+            "evidence_id": "E-5c873a927a",
+            "mean_response": 0.86243,
+            "area_fraction": 0.022245,
+            "high_response_pixels": 23326,
+            "reliability": 0.336117,
+            "reliability_source": "trufor"
+          }
+        },
+        "overlap": null
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          401,
+          569,
+          516,
+          738
+        ],
+        "sources": [
+          "pim",
+          "trufor"
+        ],
+        "mask_iou": 0.044,
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              401,
+              569,
+              516,
+              738
+            ],
+            "evidence_id": "E-5c873a927a",
+            "mean_response": 0.692221,
+            "area_fraction": 0.011619,
+            "high_response_pixels": 12183,
+            "reliability": 0.411688,
+            "reliability_source": "trufor"
+          },
+          "pim": {
+            "bbox_normalized_1000": [
+              416,
+              650,
+              498,
+              731
+            ],
+            "evidence_id": "E-8b9a421e50",
+            "mean_response": 0.543915,
+            "area_fraction": 0.004449,
+            "high_response_pixels": 4665,
+            "reliability": null,
+            "reliability_source": null
+          }
+        },
+        "overlap": {
+          "bbox_normalized_1000": [
+            416,
+            650,
+            498,
+            731
+          ],
+          "area_fraction": 0.004449,
+          "high_response_pixels": 4665,
+          "mask_iou": 0.382911,
+          "overlap_fraction_of_trufor": 0.382911,
+          "overlap_fraction_of_pim": 1.0,
+          "trufor_reliability_mean": 0.278651,
+          "trufor_reliability_source": "trufor"
+        }
+      }
+    ],
+    "tool_status_contradictions": []
+  },
+  {
+    "sample_id": "editbench__eb_gen_006_cat__original",
+    "truth_local": "Not tampered",
+    "truth_overall": "Fake",
+    "stored_e517": {
+      "overall": "Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "report": "图像被 probe 工具判定为 AI 生成，支持整体 Fake 判定；局部编辑未检测到，故为 Not tampered。",
+      "synthesis": "probe 工具判定图像为 AI 生成（aigi_discriminator_score=0.9971），支持整体 Fake 判定。trufor 工具检测到局部高响应区域（[948, 854, 1000, 993]），但其 anomaly_score=0.3130 低于诊断阈值 0.5，且原图内容为清晰水印，无编辑痕迹，可靠性高（0.86782），故 local_manipulation 判定为 Not tampered。未调用 pim 因其对局部结论无实质影响，且 trufor 的高响应与原图内容无冲突。"
+    },
+    "baseline_replay": {
+      "overall": "Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "report": "图像被判定为 AI 生成，但未发现局部篡改痕迹。",
+      "synthesis": "图像整体被 probe 工具判定为 AI 生成（分数 0.997，远高于 0.5 阈值），且 trufor 工具的局部篡改检测分数为 0.313（低于其 0.5 阈值），未发现显著局部编辑痕迹。尽管图像中存在疑似 AI 生成的痕迹（如雕塑表面光泽不自然、背景纹理过于均匀），但 trufor 未检测到局部内容被添加、删除或替换，因此局部编辑判断为 Not tampered。整体证据支持图像为 AI 生成，但未发现局部篡改，故整体判定为 Fake。未调用 pim 工具，因其非必需：trufor 已提供局部编辑检测，且其分数低于阈值，不足以支持 Tampered，故无需补充。",
+      "calls": []
+    },
+    "modified_replay": {
+      "overall": "Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "report": "工具状态：已测量 probe(E-1ccb410089)、trufor(E-41db12739a)；失败 无；未调用 pim。 图像整体为 AI 生成，局部未发现篡改痕迹。",
+      "synthesis": "图像整体被 probe 判定为 AI 生成（分数 0.997），且 trufor 的局部篡改检测分数低于阈值（0.313），其高响应区域（c1、c2）均位于水印‘Imagen’处，可被原图结构解释，故局部未被篡改。由于整图 AI 生成，整体判定为 Fake。",
+      "calls": [],
+      "tool_status": {
+        "measured": [
+          {
+            "tool": "probe",
+            "evidence_id": "E-1ccb410089"
+          },
+          {
+            "tool": "trufor",
+            "evidence_id": "E-41db12739a"
+          }
+        ],
+        "failed": [],
+        "not_called": [
+          "pim"
+        ],
+        "text": "工具状态：已测量 probe(E-1ccb410089)、trufor(E-41db12739a)；失败 无；未调用 pim。"
+      },
+      "tool_status_corrections": 0
+    },
+    "candidate_assessment": {
+      "status": "pass",
+      "cited_ids": [
+        "c1",
+        "c2"
+      ],
+      "unassessed_ids": [],
+      "assessments": [
+        {
+          "candidate_id": "c1",
+          "assessment": "可解释"
+        },
+        {
+          "candidate_id": "c2",
+          "assessment": "可解释"
+        }
+      ],
+      "terms": [
+        "支持编辑",
+        "可解释",
+        "仍存疑"
+      ]
+    },
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          948,
+          854,
+          1000,
+          993
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "mask_iou": null,
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              948,
+              854,
+              1000,
+              993
+            ],
+            "evidence_id": "E-41db12739a",
+            "mean_response": 0.869105,
+            "area_fraction": 0.006103,
+            "high_response_pixels": 6399,
+            "reliability": 0.86782,
+            "reliability_source": "trufor"
+          }
+        },
+        "overlap": null
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          930,
+          986,
+          944,
+          994
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "mask_iou": null,
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              930,
+              986,
+              944,
+              994
+            ],
+            "evidence_id": "E-41db12739a",
+            "mean_response": 0.540906,
+            "area_fraction": 6.2e-05,
+            "high_response_pixels": 65,
+            "reliability": 0.872594,
+            "reliability_source": "trufor"
+          }
+        },
+        "overlap": null
+      }
+    ],
+    "tool_status_contradictions": []
+  }
+]

@@ -438,6 +438,54 @@ DEEP_LOCAL_EXPLANATION_RULE = (
     "hotspot.  A concrete content anomaly can support Tampered without naming "
     "an edit method.  If a recheck could change the local conclusion, decide "
     "whether to call PIM.  Whole-image source stays on whole-image evidence.\n")
+DEEP_CANDIDATE_DECISION_GUIDANCE = (
+    "\nCANDIDATE EVIDENCE DECISION (deep mode): before selecting "
+    "local_manipulation, assess every candidate that could change the local "
+    "conclusion, one by one, as `支持编辑`, `可解释`, or `仍存疑`. Cite the "
+    "candidate_id and its actual per-source evidence: TruFor's own-region mean "
+    "response and reliability, PIM's own-region mean response (PIM reliability "
+    "is unavailable), and the TruFor reliability measured inside the actual "
+    "overlap when supplied.  `per_source` says which expert produced which "
+    "number; `overlap` is the actual intersection, not a same-bbox assumption. "
+    "Applicable same-region high-reliability expert evidence takes precedence "
+    "over a bare impression that the region 'looks natural'. To mark a "
+    "high-response candidate `可解释`, name the specific original structure "
+    "whose location and shape explain that hotspot; a generic mention of a "
+    "watermark, edge, background or compression is insufficient. If a hotspot "
+    "remains unexplained and its reliability is low (or PIM reliability is "
+    "unavailable), use local_manipulation=Uncertain after the existing review "
+    "rather than a confident Not tampered.  Whole-image generation remains an "
+    "independent judgment; local naturalness does not settle it.  This is a "
+    "required checklist: write one line per material local candidate in your "
+    "reasoning, using `cX=支持编辑`, `cX=可解释` or `cX=仍存疑`; a local "
+    "Not tampered is inconsistent if a material candidate is unassessed.  If "
+    "whole_image_generation=AI-generated, the overall verdict MUST be Fake "
+    "even when local is Not tampered or Uncertain.  A high same-region "
+    "TruFor/PIM response with TruFor reliability at or above 0.7 and a real "
+    "overlap cannot be dismissed by 'looks natural' alone; choose 支持编辑 or "
+    "仍存疑, and do not choose Not tampered unless the candidate is exactly a "
+    "visible non-content watermark.\n")
+DEEP_CANDIDATE_DECISION_RULE = (
+    "\n14. CANDIDATE EVIDENCE DECISION: before the local label, assess each "
+    "material candidate as 支持编辑 / 可解释 / 仍存疑, citing candidate_id and "
+    "per-source evidence (TruFor own mean/reliability; PIM own mean, no "
+    "reliability; overlap TruFor reliability). High-reliability same-region "
+    "evidence outranks 'looks natural'. Explaining away a hotspot requires the "
+    "specific original structure and how its location/shape matches; generic "
+    "watermark/edge/background wording is not enough. An unexplained hotspot "
+    "with low reliability (or PIM-only, no reliability) supports local "
+    "Uncertain. Whole-image source stays independent; if whole_image_generation "
+    "is AI-generated, the overall verdict MUST be Fake even when local is Not "
+    "tampered or Uncertain.  A candidate with TruFor mean >=0.5, TruFor "
+    "reliability >=0.7 and a real TruFor/PIM overlap is positive same-region "
+    "evidence: choose 支持编辑 or 仍存疑, never Not tampered, unless it is "
+    "exactly a visible non-content watermark.  The per-candidate assessment is "
+    "a required audit: write `cX=支持编辑|可解释|仍存疑` for every material "
+    "candidate.\n"
+    "\n15. TOOL STATUS: the controller supplies the authoritative measured / "
+    "failed / not-called record. Do not claim a measured tool was uncalled; "
+    "explain only how each measured expert affects the conclusion and why any "
+    "still-available uncalled tool was skipped.\n")
 
 PROMPT_TAIL_BASE = (
     "\nEach evidence token you receive has EXACTLY these fields:\n"
@@ -624,7 +672,9 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
         if (local_served
                 and os.environ.get("FORENSIC_DEEP_LOCAL_REVIEW", "1") != "0"):
             mid += DEEP_LOCAL_EXPLANATION_GUIDANCE
+            mid += DEEP_CANDIDATE_DECISION_GUIDANCE
             rules = rules + DEEP_LOCAL_EXPLANATION_RULE
+            rules = rules + DEEP_CANDIDATE_DECISION_RULE
         if first_look:
             mid += FIRST_LOOK
     return (PROMPT_HEAD

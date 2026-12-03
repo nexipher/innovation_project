@@ -448,6 +448,23 @@ def _candidate_followup_hint(candidates: List[dict],
     }
 
 
+def _normalize_measured_tool_status(text: str,
+                                    measured_tools: List[str]) -> tuple[str, int]:
+    """Remove a status contradiction when a measured tool is called uncalled."""
+    corrected = text or ""
+    changes = 0
+    display = {"pim": "PIM", "trufor": "TruFor", "probe": "PROBE"}
+    for tool in measured_tools:
+        escaped = re.escape(tool)
+        pattern = re.compile(
+            rf"(?i)(?:\b{escaped}\b\s*(?:工具)?\s*(?:未调用|未使用|未测量|未执行)"
+            rf"|(?:未调用|未使用|未测量|未执行)\s*(?:工具)?\s*\b{escaped}\b)")
+        corrected, count = pattern.subn(
+            f"{display.get(tool.lower(), tool)} 已测量", corrected)
+        changes += count
+    return corrected, changes
+
+
 _COORDINATE_GROUP = re.compile(
     r"\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]")
 _EXCLUSION_BASIS = re.compile(
@@ -477,6 +494,40 @@ def _candidate_explained(output: str, candidate: dict) -> bool:
                 and _EXCLUSION_BASIS.search(segment)):
             return True
     return False
+
+
+_CANDIDATE_ASSESSMENT_TERMS = ("支持编辑", "可解释", "仍存疑")
+
+
+def _candidate_assessment_audit(output: str,
+                                candidates: List[dict]) -> dict:
+    """Check that material candidates are assessed by ID and verdict term."""
+    assessments = []
+    cited = set()
+    for segment in re.split(r"[。；;\n]", output or ""):
+        for candidate in candidates or []:
+            if not isinstance(candidate, dict) or not _candidate_is_local(candidate):
+                continue
+            cid = str(candidate.get("candidate_id") or "")
+            if not cid or not re.search(r"\b" + re.escape(cid) + r"\b",
+                                        segment, re.I):
+                continue
+            term = next((item for item in _CANDIDATE_ASSESSMENT_TERMS
+                         if item in segment), None)
+            if term:
+                cited.add(cid)
+                assessments.append({"candidate_id": cid, "assessment": term})
+    material = [str(item.get("candidate_id"))
+                for item in candidates or []
+                if isinstance(item, dict) and _candidate_is_local(item)
+                and item.get("candidate_id")]
+    return {
+        "status": "pass" if all(cid in cited for cid in material) else "partial",
+        "cited_ids": sorted(cited),
+        "unassessed_ids": [cid for cid in material if cid not in cited],
+        "assessments": assessments,
+        "terms": list(_CANDIDATE_ASSESSMENT_TERMS),
+    }
 
 
 def _candidate_exclusion_gap(output: str,
@@ -2232,6 +2283,23 @@ class ForensicStateMachine:
                 if (isinstance(model_primary, list)
                         and all(isinstance(item, str) for item in model_primary)):
                     joint_fields["primary_evidence"] = list(model_primary)
+                tool_status = self._tool_status(
+                    evidence_chain, measured_sources, failed_sources)
+                measured_tools = [item["tool"] for item in
+                                  tool_status["measured"]]
+                report_text = model_candidate.get("report") or (
+                    "取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。"
+                    if verdict_status == "no_parseable_conclusion"
+                    else "基于校准后验与已获取证据的判定。")
+                report_text, report_fixes = _normalize_measured_tool_status(
+                    report_text, measured_tools)
+                synthesis_text, synthesis_fixes = _normalize_measured_tool_status(
+                    synthesis_text, measured_tools)
+                report_text = (
+                    f"{tool_status['text']} {report_text}"
+                    if report_text else tool_status["text"])
+                candidate_assessment = _candidate_assessment_audit(
+                    final_output, _latest_candidate_regions(evidence_chain))
                 final_verdict = {
                     "verdict": final_label,
                     # Was this label the model's own conclusion, or the
@@ -2252,11 +2320,12 @@ class ForensicStateMachine:
                        if local_followup_hints else {}),
                     **({"candidate_followup_hints": candidate_followup_hints}
                        if candidate_followup_hints else {}),
-                    "report": model_candidate.get("report") or (
-                        "取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。"
-                        if verdict_status == "no_parseable_conclusion"
-                        else "基于校准后验与已获取证据的判定。"
-                    ),
+                    "tool_status": tool_status,
+                    **({"tool_status_corrections": report_fixes + synthesis_fixes}
+                       if report_fixes or synthesis_fixes else {}),
+                    **({"candidate_assessment_check": candidate_assessment}
+                       if candidate_assessment["assessments"] else {}),
+                    "report": report_text,
                     **({"synthesis": synthesis_text}
                        if self._request_mode == "deep"
                        and self._has_local_capability() else {}),
@@ -2591,6 +2660,52 @@ class ForensicStateMachine:
         return {
             "model_calls": list(calls() or []) if callable(calls) else [],
             "system_prompt": (prompt() or {}) if callable(prompt) else {},
+        }
+
+    def _tool_status(self, evidence_chain: List[dict],
+                     measured_sources: Dict[str, str],
+                     failed_sources: set) -> dict:
+        """Controller-owned measured / failed / not-called status."""
+        served = list(self._experts)
+        measured = [
+            {"tool": self._tool_id(source),
+             "source": source,
+             "evidence_id": measured_sources.get(source)}
+            for source in served if source in measured_sources
+        ]
+        failed = []
+        for source in served:
+            if source in measured_sources or source not in failed_sources:
+                continue
+            token = next(
+                (item for item in reversed(evidence_chain)
+                 if item.get("source") == source
+                 and item.get("status") == "failed"),
+                {})
+            failed.append({
+                "tool": self._tool_id(source),
+                "source": source,
+                "reason": token.get("reason"),
+            })
+        not_called = [
+            {"tool": self._tool_id(source), "source": source}
+            for source in served
+            if source not in measured_sources and source not in failed_sources
+        ]
+        measured_text = "、".join(
+            f"{item['tool']}({item['evidence_id']})" for item in measured
+        ) or "无"
+        failed_text = "、".join(
+            f"{item['tool']}({item.get('reason') or '失败'})" for item in failed
+        ) or "无"
+        not_called_text = "、".join(
+            item["tool"] for item in not_called) or "无"
+        return {
+            "measured": measured,
+            "failed": failed,
+            "not_called": not_called,
+            "text": (f"工具状态：已测量 {measured_text}；失败 {failed_text}；"
+                     f"未调用 {not_called_text}。"),
         }
 
     @staticmethod

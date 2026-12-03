@@ -488,7 +488,8 @@ class EvidenceTokenizer:
                             "rank_score", "mean_response", "area_fraction",
                             "high_response_pixels", "reliability",
                             "reliability_source", "aligned_evidence",
-                            "merged_from", "merge_iou")
+                            "merged_from", "merge_iou", "per_source",
+                            "overlap")
                         if candidate.get(key) is not None
                     })
                 visible["candidate_regions_note"] = (
@@ -502,9 +503,16 @@ class EvidenceTokenizer:
                     "`aligned_evidence` names the corresponding evidence_id and "
                     "panels, and `reliability` is the available same-region "
                     "TruFor confidence (null when PIM is the only source). "
-                    "Overlap and reliability are descriptive: they do not add "
-                    "to the score and do not remove candidates. If you accept a "
-                    "candidate, cite its `candidate_id` in your reasoning and "
+                    "`per_source` keeps each expert's own hotspot statistics: "
+                    "`per_source.trufor` and `per_source.pim` each give their own "
+                    "bbox, mean response, area and evidence_id; PIM reliability "
+                    "is null because PIM provides no confidence map. `overlap` "
+                    "is the actual mask intersection of the two hotspots, with "
+                    "its bbox, area fraction, IoU, and `trufor_reliability_mean` "
+                    "computed only inside that intersection. Overlap and "
+                    "reliability are descriptive: they do not add to the score "
+                    "and do not remove candidates. If you accept a candidate, "
+                    "cite its `candidate_id` in your reasoning and "
                     "use its bbox in `suspicious_regions` only when the original "
                     "content supports it. IDs are stable across local-expert "
                     "returns in this session; the list can be re-sorted, and a "

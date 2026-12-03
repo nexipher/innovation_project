@@ -107,10 +107,25 @@ def _union_bbox(mask: np.ndarray, source_h: int, source_w: int) -> List[int]:
             int(ys.max()) + 1, int(xs.max()) + 1]
 
 
+def _source_entry(candidate: dict) -> dict:
+    reliability = candidate.get("reliability")
+    return {
+        "bbox_normalized_1000": candidate["bbox_normalized_1000"],
+        "evidence_id": candidate.get("_evidence_id"),
+        "mean_response": round(float(candidate["mean_response"]), 6),
+        "area_fraction": round(float(candidate["area_fraction"]), 6),
+        "high_response_pixels": int(candidate["high_response_pixels"]),
+        "reliability": (round(float(reliability), 6)
+                        if isinstance(reliability, (int, float)) else None),
+        "reliability_source": candidate.get("reliability_source"),
+    }
+
+
 def _merge(left: dict, right: dict, iou: float,
            conf_by_source: Dict[str, Optional[np.ndarray]],
            source_h: int, source_w: int) -> dict:
     mask = np.logical_or(left["_mask"], right["_mask"])
+    overlap_mask = np.logical_and(left["_mask"], right["_mask"])
     labels = sorted(set(left["sources"]) | set(right["sources"]))
     evidence = []
     seen = set()
@@ -129,6 +144,30 @@ def _merge(left: dict, right: dict, iou: float,
     area = int(mask.sum())
     total = float(source_h * source_w)
     ymin, xmin, ymax, xmax = _union_bbox(mask, source_h, source_w)
+    per_source = {
+        left["_source_label"]: _source_entry(left),
+        right["_source_label"]: _source_entry(right),
+    }
+    overlap = None
+    overlap_area = int(overlap_mask.sum())
+    if overlap_area:
+        oy0, ox0, oy1, ox1 = _union_bbox(overlap_mask, source_h, source_w)
+        overlap = {
+            "bbox_normalized_1000": _norm_bbox(
+                [oy0, ox0, oy1, ox1], source_h, source_w),
+            "area_fraction": round(overlap_area / total, 6),
+            "high_response_pixels": overlap_area,
+            "mask_iou": round(float(iou), 6),
+            "overlap_fraction_of_trufor": round(
+                overlap_area / max(1, int(left["_mask"].sum())), 6),
+            "overlap_fraction_of_pim": round(
+                overlap_area / max(1, int(right["_mask"].sum())), 6),
+            "trufor_reliability_mean": (
+                round(float(trufor_conf[overlap_mask].mean()), 6)
+                if trufor_conf is not None else None),
+            "trufor_reliability_source": (
+                "trufor" if trufor_conf is not None else None),
+        }
     return {
         "_mask": mask,
         "_source_name": left["_source_name"],
@@ -145,6 +184,8 @@ def _merge(left: dict, right: dict, iou: float,
         "reliability": reliability,
         "reliability_source": reliability_source,
         "aligned_evidence": evidence,
+        "per_source": per_source,
+        **({"overlap": overlap} if overlap is not None else {}),
         "merged_from": labels,
         "merge_iou": float(iou),
     }
@@ -236,6 +277,14 @@ def _public(candidate: dict) -> dict:
     if candidate.get("merged_from"):
         item["merged_from"] = candidate["merged_from"]
         item["merge_iou"] = round(float(candidate["merge_iou"]), 6)
+        if candidate.get("per_source"):
+            item["per_source"] = dict(candidate["per_source"])
+        if candidate.get("overlap"):
+            item["overlap"] = dict(candidate["overlap"])
+    else:
+        item["per_source"] = {
+            candidate["_source_label"]: _source_entry(candidate)
+        }
     return item
 
 
