@@ -8469,6 +8469,7 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
   局部 Uncertain，整体按整图 AI-generated 维持 Fake；PIM 已测量，报告状态正确。
 - EB006：c1/c2 位于 Imagen 水印，TruFor own mean 0.869/0.541、可靠性
   0.868/0.873；修改版均标为可解释，局部 Not、整体 Fake；PIM 未调用状态正确。
+  但模型解释段没有单独说明为什么跳过 PIM，工具状态的“跳过原因”仍不完整。
 - e517167e 的固定证据基线重放有漂移（AS Uncertain、EB004 Not/Real）；因此
   对照表同时保留存储输出和基线重放，不能把基线重放当成唯一历史事实。
 
