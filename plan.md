@@ -8432,3 +8432,59 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
 - 回归：`scripts/regress_candidate_followup.py` 全部 PASS；目标
   `tests/test_candidate_followups.py` + `test_candidate_regions.py`
   **15 passed**；全量测试见本轮回复。未合并 main、未训练、未转 final_v2。
+
+### 14.58 2026-12-03 同区候选证据权衡与工具状态（3 图固定证据重放）
+
+**目标与配置**
+
+- 基线 `e517167e`；固定三张图已经返回的专家测量，只重放最后一次结案，不调用
+  任何专家。AS39436_1、EB004_cat edited、EB006_cat original。
+- 修改版使用三层变化：候选包保留每个专家自己的热区统计和实际交集；局部结案
+  先逐候选判断；控制器生成工具状态，模型只解释影响/跳过原因。
+
+**实现位置**
+
+| 文件 | 变更 |
+|---|---|
+| `state_machine/candidate_regions.py` | 合并候选新增 `per_source.trufor` / `per_source.pim`：各自的 bbox、mean、area、high-response pixels、reliability；PIM reliability 固定 none。新增 `overlap`：实际 mask 交集 bbox、面积、像素、IoU、占各自热区比例、交集内 TruFor 可靠性。排序、合并、稳定 ID 不变。 |
+| `state_machine/evidence_tokenizer.py` | 模型可见候选包增加 `per_source`/`overlap`，说明数值来源、PIM 无可靠性、交集可靠性只算交集。 |
+| `mllm/message_builder.py` | 新增 CANDIDATE EVIDENCE DECISION：逐候选 `支持编辑/可解释/仍存疑`，引用 candidate_id 与 per-source/overlap；高可靠同区证据优先于“看起来自然”；排除需具体原图结构；低可靠未解释→Uncertain；整图来源独立；工具状态由控制器提供。 |
+| `state_machine/controller.py` | 新增 `candidate_assessment_check`（ID+术语的控制器引用审计，不改标签）；新增 `tool_status`（measured/failed/not_called）并写入报告前缀；把 measured 工具被写成“未调用”的矛盾做文本归一化；不增加复核轮次。 |
+| `scripts/replay_candidate_decision.py`、`scripts/analyze_candidate_decision_replay.py` | 固定 trace 证据前缀、重建增强候选包、基线/修改版结案重放和逐图对照。 |
+
+**结果**
+
+| 样本 | 真值局部 | e517167e 存储 | 基线重放 | 修改版 | 修改版候选审计 | 工具状态矛盾 |
+|---|---|---|---|---|---|---|
+| AS39436_1 | Tampered | Not/Real | Uncertain/Real | Uncertain/Real | partial（c1；c2 未逐项） | 无 |
+| EB004 edited | Tampered | Not/Fake | Not/Real | **Uncertain/Fake** | pass（c1/c2/c3） | 无 |
+| EB006 original | Not tampered | Not/Fake | Not/Fake | **Not/Fake** | pass（c1/c2） | 无 |
+
+- AS：候选 c1 与编辑 mask IoU 0.938；TruFor own mean 0.906/rel 0.827，
+  PIM own mean 0.947，overlap IoU 0.810、交集 TruFor rel 0.852。修改版不再判
+  Not，但由于“无具体结构可解释该热点”保留 Uncertain，未改判 Tampered；c2
+  PIM-only、IoU 0.060，未逐项评估。
+- EB004：c1/c2/c3 的 TruFor 可靠性 0.423/0.336/0.412，均低于 0.5；
+  c3 PIM overlap IoU 0.383、交集 TruFor rel 0.279。修改版将三者标为仍存疑，
+  局部 Uncertain，整体按整图 AI-generated 维持 Fake；PIM 已测量，报告状态正确。
+- EB006：c1/c2 位于 Imagen 水印，TruFor own mean 0.869/0.541、可靠性
+  0.868/0.873；修改版均标为可解释，局部 Not、整体 Fake；PIM 未调用状态正确。
+- e517167e 的固定证据基线重放有漂移（AS Uncertain、EB004 Not/Real）；因此
+  对照表同时保留存储输出和基线重放，不能把基线重放当成唯一历史事实。
+
+**结论**
+
+- EB004 的“局部保留 Uncertain + 整图 AI-generated + 总体 Fake + PIM 已测量”
+  达到目标；EB006 的水印解释达到目标；AS 没有把强同区证据误判成 Not，但仍
+  保守保留 Uncertain，未 Tampered，且 c2 未逐项评估。第 1 项仍有 AS 漏检；
+  第 6 项的工具状态矛盾已消除，候选证据包/引用审计已落地。
+- 未增加 LAST CHECK 轮次；重放只做结案，不重跑专家。
+
+**产物与验证**
+
+- 分支：`exp/candidate-exclusion-ab`；修复/结果提交 `a23a03b`（文档提交见本轮回复）。
+- 固定案例：`sft_data/candidate_decision_replay_20261203/cases.json`；
+  重放：`.../replay/{baseline,modified}.json`；对照：
+  `.../comparison/{per_image.json,report.md,manual_audit.md}`。
+- 全量 `pytest -q`：**1766 passed, 4 skipped**；目标候选/提示/控制器测试：
+  **31 passed**。mask 只用于离线候选 IoU；未合并 main、未训练、未转 final_v2。
