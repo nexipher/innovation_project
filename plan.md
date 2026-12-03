@@ -8699,5 +8699,38 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
 **状态**
 
 - [x] 同区引用核对与两个/多个回归
-- [ ] 三张正式深判
-- [ ] 对照报告与 KNOWN_ISSUES/操作日志
+- [x] 三张正式深判
+- [x] 对照报告与 KNOWN_ISSUES/操作日志
+
+**结果**
+
+- 代码：`state_machine/controller.py` 新增同区引用核对
+  `_same_region_claim_text`/`_same_region_citation_findings`/
+  `_same_region_correction`，只在结论明确声称两位专家同区一致并共同支持
+  Tampered 时触发；按候选 ID 或完整 bbox 找候选，核对
+  `per_source.trufor`/`per_source.pim` 的证据 ID、各自 bbox 和实际
+  `overlap`。不符时复用证据账本的单次纠正机会，不新增独立 LAST CHECK。
+  回归 5 条（借用别处 PIM 热区、真实交集、双 ID 但无交集、纠正后否定
+  表述、单专家独立支持）通过。提交 `c412470`、`aeaec69`。
+- AS39406 authentic（真值 Not）：d09a466 为 Real/Tampered/Fake、
+  bbox `[145,861,523,1000]`，原文把 PIM 的 `[23,874,473,941]` 说成与
+  TruFor c1 重叠并共同支持。本轮核对触发，指出 c1 只有 TruFor
+  `E-941550c35a`，PIM 候选热区为 c3 `[51,874,148,928]`
+  `E-3428de1e01`，实际 overlap 为空/0；纠正后模型明确“PIM c3 与 c1
+  无交集、不能支持 c1”，Tampered 仅由 TruFor c1 支持，最终仍为
+  Real/Tampered/Fake、bbox 不变、引用只剩 probe+TruFor。同区表述已修正；
+  未编辑图的单专家 Tampered 误报仍在（按本轮规则单专家可独立支持结案）。
+  核对 `pass_after_correction`，共 1 次纠正。
+- AS39406_0 edited：c1 同时有 TruFor/PIM 来源，实际 mask 交集
+  5109 px、IoU 0.692，核对不触发（`pass`）；最终
+  Real/Tampered/Fake、bbox `[422,334,738,676]`、mask IoU 0.659，
+  与 d09a466 一致。
+- Columbia canonxt_sub_02：本轮只调用 TruFor，未调用 PIM，同区核对
+  不触发（`pass`）；局部仍为 Tampered、bbox `[511,330,1000,1000]`
+  （mask IoU 0.998），单 TruFor 检出未受影响。整图因本会话未测量
+  probe，LAST CHECK 要求分项写 Uncertain，最终
+  Uncertain/Tampered/Fake；d09a466 为 Real/Tampered/Fake（曾调用
+  probe），该差异来自本轮调用选择，不是同区核对改动。
+- 对照报告：`sft_data/same_region_check_20261203/comparison/{report.md,per_image.json}`；
+  trace：`sft_data/same_region_check_20261203/deep_v2/traces/`。
+  全量 `pytest -q` **1775 passed, 4 skipped**。未切 Thinking、未合并 main。

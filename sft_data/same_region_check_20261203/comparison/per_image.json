@@ -1,0 +1,243 @@
+[
+  {
+    "sample_id": "autosplice__39406__authentic__q95",
+    "short": "AS 39406 authentic",
+    "truth": "Not tampered",
+    "baseline": {
+      "labels": "Real/Tampered/Fake",
+      "bboxes": [
+        [
+          145,
+          861,
+          523,
+          1000
+        ]
+      ],
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "cited": [
+        "E-10faf21263",
+        "E-3428de1e01",
+        "E-941550c35a"
+      ]
+    },
+    "new": {
+      "labels": "Real/Tampered/Fake",
+      "bboxes": [
+        [
+          145,
+          861,
+          523,
+          1000
+        ]
+      ],
+      "bbox_iou": [
+        null
+      ],
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "cited": [
+        "E-10faf21263",
+        "E-941550c35a"
+      ],
+      "evidence_check": {
+        "status": "pass_after_correction",
+        "findings": [
+          {
+            "kind": "same_region_citation",
+            "severity": "defect",
+            "candidate_id": "c1",
+            "bbox": [
+              145,
+              861,
+              523,
+              1000
+            ],
+            "sentence": "<reasoning>。TruFor 在 c1 区域（[145, 861, 523, 1000]）检测到高异常响应（mean_response=0.732703）且可靠性中等（0.569957），PIM 在该区域的高响应区域（[23, 874, 473, 941]）与 TruFor 的响应区域有重叠，且 PIM 的响应峰值为 0.6314，表明该区域存在局部编辑嫌疑。虽然 PIM 未提供可靠性图，但 TruFor 的可靠性已足够支持该区域的编辑判断",
+            "why": "c1 [145, 861, 523, 1000] 只有 TruFor 来源（E-941550c35a）；PIM 的实际热区在 c3 [51, 874, 148, 928]（E-3428de1e01），与 c1 的候选框无实际交集（overlap 为空/0）。两位都已调用或 PIM 在请求框内有响应，不能代替热区交集。",
+            "cited_evidence_ids": [
+              "E-10faf21263",
+              "E-3428de1e01",
+              "E-941550c35a"
+            ],
+            "trufor_bbox": [
+              145,
+              861,
+              523,
+              1000
+            ],
+            "trufor_evidence_id": "E-941550c35a",
+            "pim_bbox": [
+              51,
+              874,
+              148,
+              928
+            ],
+            "pim_evidence_id": "E-3428de1e01",
+            "overlap": null
+          }
+        ],
+        "after_correction": [],
+        "same_region_check": {
+          "status": "pass_after_correction",
+          "findings": [
+            {
+              "kind": "same_region_citation",
+              "severity": "defect",
+              "candidate_id": "c1",
+              "bbox": [
+                145,
+                861,
+                523,
+                1000
+              ],
+              "sentence": "<reasoning>。TruFor 在 c1 区域（[145, 861, 523, 1000]）检测到高异常响应（mean_response=0.732703）且可靠性中等（0.569957），PIM 在该区域的高响应区域（[23, 874, 473, 941]）与 TruFor 的响应区域有重叠，且 PIM 的响应峰值为 0.6314，表明该区域存在局部编辑嫌疑。虽然 PIM 未提供可靠性图，但 TruFor 的可靠性已足够支持该区域的编辑判断",
+              "why": "c1 [145, 861, 523, 1000] 只有 TruFor 来源（E-941550c35a）；PIM 的实际热区在 c3 [51, 874, 148, 928]（E-3428de1e01），与 c1 的候选框无实际交集（overlap 为空/0）。两位都已调用或 PIM 在请求框内有响应，不能代替热区交集。",
+              "cited_evidence_ids": [
+                "E-10faf21263",
+                "E-3428de1e01",
+                "E-941550c35a"
+              ],
+              "trufor_bbox": [
+                145,
+                861,
+                523,
+                1000
+              ],
+              "trufor_evidence_id": "E-941550c35a",
+              "pim_bbox": [
+                51,
+                874,
+                148,
+                928
+              ],
+              "pim_evidence_id": "E-3428de1e01",
+              "overlap": null
+            }
+          ],
+          "after_correction": []
+        },
+        "correction_note": "[System: 同区证据引用核对：你的结论把两位局部专家写成同一区域的一致支持，但候选证据不支持这个引用。\n- c1 [145, 861, 523, 1000] 只有 TruFor 来源（E-941550c35a）；PIM 的实际热区在 c3 [51, 874, 148, 928]（E-3428de1e01），与 c1 的候选框无实际交集（overlap 为空/0）。两位都已调用或 PIM 在请求框内有响应，不能代替热区交集。\n请分别说明 TruFor 和 PIM 各自在哪一区域测到了什么；只有实际热区交集才能写成同区一致支持。单专家证据仍可独立支持结案，不要把另一位专家的不同热区借给该候选。请重新输出最终 verdict；不要再调用专家；最终标签由你决定。]"
+      }
+    }
+  },
+  {
+    "sample_id": "autosplice__39406__0__q95",
+    "short": "AS 39406_0 edited",
+    "truth": "Tampered",
+    "baseline": {
+      "labels": "Real/Tampered/Fake",
+      "bboxes": [
+        [
+          422,
+          334,
+          738,
+          676
+        ]
+      ],
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "cited": [
+        "E-40387e0b82",
+        "E-d6224b9431"
+      ]
+    },
+    "new": {
+      "labels": "Real/Tampered/Fake",
+      "bboxes": [
+        [
+          422,
+          334,
+          738,
+          676
+        ]
+      ],
+      "bbox_iou": [
+        0.659
+      ],
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "cited": [
+        "E-40387e0b82",
+        "E-b29c2e4798",
+        "E-d6224b9431"
+      ],
+      "evidence_check": {
+        "status": "pass",
+        "findings": [],
+        "after_correction": [],
+        "same_region_check": {
+          "status": "pass",
+          "findings": []
+        },
+        "correction_note": null
+      }
+    }
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_02__spliced",
+    "short": "COL canonxt_sub_02",
+    "truth": "Tampered",
+    "baseline": {
+      "labels": "Real/Tampered/Fake",
+      "bboxes": [
+        [
+          511,
+          330,
+          1000,
+          1000
+        ]
+      ],
+      "calls": [
+        "trufor",
+        "probe"
+      ],
+      "cited": [
+        "E-12f5a9e0d3",
+        "E-57b13f533b"
+      ]
+    },
+    "new": {
+      "labels": "Uncertain/Tampered/Fake",
+      "bboxes": [
+        [
+          511,
+          330,
+          1000,
+          1000
+        ]
+      ],
+      "bbox_iou": [
+        0.998
+      ],
+      "calls": [
+        "trufor"
+      ],
+      "cited": [
+        "E-57b13f533b"
+      ],
+      "evidence_check": {
+        "status": "pass",
+        "findings": [],
+        "after_correction": [],
+        "same_region_check": {
+          "status": "pass",
+          "findings": []
+        },
+        "correction_note": null
+      }
+    }
+  }
+]

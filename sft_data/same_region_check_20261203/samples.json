@@ -1,0 +1,39 @@
+{
+  "schema": "same_region_check/1",
+  "note": "3-image check after same-region citation fix",
+  "samples": [
+    {
+      "sample_id": "autosplice__39406__authentic__q95",
+      "dataset": "AutoSplice",
+      "edited": false,
+      "path": "dataset/AutoSplice_q95/Authentic/39406.jpg",
+      "label": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "mask_path": null,
+      "note": "AutoSplice authentic q95; 39406 original (unedited)"
+    },
+    {
+      "sample_id": "autosplice__39406__0__q95",
+      "dataset": "AutoSplice",
+      "edited": true,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/39406_0.jpg",
+      "label": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "mask_path": "dataset/AutoSplice/Mask/39406_mask.png",
+      "note": "AutoSplice forged q95; genuine dual-expert overlap case"
+    },
+    {
+      "sample_id": "columbia__canong3_canonxt_sub_02__spliced",
+      "dataset": "Columbia",
+      "edited": true,
+      "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_02__spliced.jpg",
+      "label": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_02__camera2.png",
+      "note": "Columbia official spliced; single-TruFor correct case"
+    }
+  ]
+}
