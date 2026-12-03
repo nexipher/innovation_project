@@ -1,0 +1,299 @@
+[
+  {
+    "sample_id": "autosplice__39436__1__q95",
+    "short": "AS39436_1",
+    "target_met": true,
+    "target_notes": [],
+    "truth": {
+      "label": "Fake",
+      "whole": "Real",
+      "local": "Tampered"
+    },
+    "previous_replay": {
+      "labels": "Real/Tampered/Fake",
+      "whole": "Real",
+      "local": "Tampered",
+      "overall": "Fake",
+      "bboxes": [
+        [
+          359,
+          141,
+          1000,
+          430
+        ]
+      ]
+    },
+    "current": {
+      "labels": "Real/Tampered/Fake",
+      "whole": "Real",
+      "local": "Tampered",
+      "overall": "Fake",
+      "bboxes": [
+        [
+          359,
+          141,
+          1000,
+          430
+        ]
+      ],
+      "bbox_mask_iou": [
+        0.938
+      ],
+      "certainty": "High",
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "first_tool": "probe",
+      "pim_called": true,
+      "expert_calls": 3,
+      "model_turns": 5,
+      "halting_reason": "model_concluded",
+      "cited_evidence_ids": [
+        "E-5a03641390",
+        "E-c90b724e21",
+        "E-dc4b64b25d"
+      ],
+      "checks": [
+        {
+          "kind": "closing_consistency",
+          "before": "Real",
+          "after_check": "called",
+          "called_tool": "trufor",
+          "called_expert": null,
+          "issues": [],
+          "candidate_ids": [],
+          "policy_reasons": [],
+          "uncertain_dimensions": [
+            "local_manipulation"
+          ]
+        },
+        {
+          "kind": "coverage_review",
+          "before": "Real",
+          "after_check": "called",
+          "called_tool": "trufor",
+          "called_expert": null,
+          "issues": [
+            "local_uncertain_without_trufor"
+          ],
+          "candidate_ids": [],
+          "policy_reasons": [],
+          "uncertain_dimensions": []
+        }
+      ],
+      "candidate_assessment_check": null,
+      "report": "工具状态：已测量 probe(E-c90b724e21)、trufor(E-dc4b64b25d)、pim(E-5a03641390)；失败 无；未调用 无。 图像整体为真实拍摄，但局部编辑检测显示标牌文字区域存在局部编辑，结论为 Fake。",
+      "synthesis": "图像整体由 probe 工具判定为真实拍摄（aigi_discriminator_score=0.014738，远低于阈值0.5），但局部编辑检测显示 TruFor 和 PIM 在标牌文字区域 [359, 141, 1000, 430] 检测到高异常响应（TruFor 响应 0.905808，PIM 响应 0.946533），且该区域可靠性高（TruFor 可靠性 0.826769），表明该区域可能存在局部编辑。因此，整体结论为 Fake，主要支持来自 probe 的高置信度真实判断和局部编辑检测的高置信度 Tampered 判定，主要限制是局部编辑的具体内容未被确认。未调用的 pim 工具已提供补充证据，但不影响最终结论。",
+      "tool_status_contradictions": [
+        "pim"
+      ],
+      "trace_path": "sft_data/candidate_rule_fix_20261203/deep/traces/forensic_sft_session_20261203_155325_39436_1.json"
+    },
+    "diagnosis": [
+      "分类：无标签差异（调用与固定回放一致）",
+      "本轮触发复核：closing_consistency、coverage_review"
+    ]
+  },
+  {
+    "sample_id": "editbench__eb_gen_004_cat__edited",
+    "short": "EB004 edited",
+    "target_met": false,
+    "target_notes": [
+      "whole=Uncertain（期望 AI-generated）",
+      "overall=Uncertain（期望 Fake）"
+    ],
+    "truth": {
+      "label": "Fake",
+      "whole": "AI-generated",
+      "local": "Tampered"
+    },
+    "previous_replay": {
+      "labels": "AI-generated/Uncertain/Fake",
+      "whole": "AI-generated",
+      "local": "Uncertain",
+      "overall": "Fake",
+      "bboxes": []
+    },
+    "current": {
+      "labels": "Uncertain/Uncertain/Uncertain",
+      "whole": "Uncertain",
+      "local": "Uncertain",
+      "overall": "Uncertain",
+      "bboxes": [],
+      "bbox_mask_iou": [],
+      "certainty": null,
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "first_tool": "probe",
+      "pim_called": true,
+      "expert_calls": 3,
+      "model_turns": 6,
+      "halting_reason": "model_concluded",
+      "cited_evidence_ids": [
+        "E-46934d03aa",
+        "E-5c873a927a",
+        "E-8b9a421e50"
+      ],
+      "checks": [
+        {
+          "kind": "closing_gap",
+          "before": null,
+          "after_check": "called",
+          "called_tool": null,
+          "called_expert": "trufor_expert",
+          "issues": [],
+          "candidate_ids": [],
+          "policy_reasons": [],
+          "uncertain_dimensions": []
+        },
+        {
+          "kind": "coverage_review",
+          "before": "Uncertain",
+          "after_check": "called",
+          "called_tool": "trufor",
+          "called_expert": null,
+          "issues": [
+            "local_uncertain_without_trufor"
+          ],
+          "candidate_ids": [],
+          "policy_reasons": [],
+          "uncertain_dimensions": []
+        }
+      ],
+      "candidate_assessment_check": null,
+      "report": "工具状态：已测量 probe(E-46934d03aa)、trufor(E-5c873a927a)、pim(E-8b9a421e50)；失败 无；未调用 无。 图像视觉上符合相机拍摄特征，但probe工具高AI生成概率（0.80164）与视觉观察矛盾，局部工具检测结果不可靠，故整体判断为Uncertain。",
+      "synthesis": "图像视觉上符合相机拍摄特征，无明显局部编辑迹象，但probe工具返回高AI生成概率（0.80164），该分数未经校准且可能误判。trufor和pim工具的局部编辑检测结果不可靠（trufor分数0.259682低于阈值0.5，pim无分数），且其高响应区域（c3）的可靠性低于0.5，未见具体内容异常。整体判断为Uncertain，因probe高分与视觉观察矛盾，且局部工具未提供可靠证据，无法确认是否为AI生成或局部编辑。",
+      "tool_status_contradictions": [],
+      "trace_path": "sft_data/candidate_rule_fix_20261203/deep/traces/forensic_sft_session_20261203_155538_eb_gen_004_cat__edited.json"
+    },
+    "diagnosis": [
+      "分类：证据解读/结案（调用顺序相同，标签不同）",
+      "标签不同：上一轮 AI-generated/Uncertain/Fake，本轮 Uncertain/Uncertain/Uncertain",
+      "本轮触发复核：closing_gap、coverage_review"
+    ]
+  },
+  {
+    "sample_id": "editbench__eb_gen_006_cat__original",
+    "short": "EB006 original",
+    "target_met": true,
+    "target_notes": [],
+    "truth": {
+      "label": "Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered"
+    },
+    "previous_replay": {
+      "labels": "AI-generated/Not tampered/Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "overall": "Fake",
+      "bboxes": []
+    },
+    "current": {
+      "labels": "AI-generated/Not tampered/Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "overall": "Fake",
+      "bboxes": [],
+      "bbox_mask_iou": [],
+      "certainty": "High",
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "first_tool": "probe",
+      "pim_called": true,
+      "expert_calls": 3,
+      "model_turns": 5,
+      "halting_reason": "model_concluded",
+      "cited_evidence_ids": [
+        "E-1ccb410089",
+        "E-41db12739a",
+        "E-8f74fd78d0"
+      ],
+      "checks": [
+        {
+          "kind": "closing_gap",
+          "before": null,
+          "after_check": "called",
+          "called_tool": null,
+          "called_expert": "trufor_expert",
+          "issues": [],
+          "candidate_ids": [],
+          "policy_reasons": [],
+          "uncertain_dimensions": []
+        },
+        {
+          "kind": "coverage_review",
+          "before": "Uncertain",
+          "after_check": "called",
+          "called_tool": "trufor",
+          "called_expert": null,
+          "issues": [
+            "overall_uncertain_with_fake_dimension",
+            "local_uncertain_without_trufor"
+          ],
+          "candidate_ids": [],
+          "policy_reasons": [],
+          "uncertain_dimensions": []
+        }
+      ],
+      "candidate_assessment_check": {
+        "status": "pass",
+        "cited_ids": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "unassessed_ids": [],
+        "assessments": [
+          {
+            "candidate_id": "c1",
+            "assessment": "可解释"
+          },
+          {
+            "candidate_id": "c3",
+            "assessment": "支持编辑"
+          },
+          {
+            "candidate_id": "c4",
+            "assessment": "支持编辑"
+          },
+          {
+            "candidate_id": "c1",
+            "assessment": "可解释"
+          },
+          {
+            "candidate_id": "c3",
+            "assessment": "支持编辑"
+          },
+          {
+            "candidate_id": "c4",
+            "assessment": "支持编辑"
+          }
+        ],
+        "terms": [
+          "支持编辑",
+          "可解释",
+          "仍存疑"
+        ]
+      },
+      "report": "工具状态：已测量 probe(E-1ccb410089)、trufor(E-41db12739a)、pim(E-8f74fd78d0)；失败 无；未调用 无。 图像整体被判定为 AI 生成，局部编辑问题未发现强编辑响应，但“Imagen”水印区域被标记为“可解释”，排除该候选。",
+      "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.9971），与图像中雕塑表面不自然光泽、背景模糊纹理、右下角“Imagen”水印等视觉异常一致。局部编辑问题由 trufor 和 pim 工具测量，未发现强局部编辑响应。pim 工具在“Imagen”水印区域（c1）有高响应，但该区域为水印，属于图像内容，标记为“可解释”，排除该候选。c3 和 c4 候选的高响应无具体内容变化支持编辑。因此，局部编辑问题为 Not tampered。由于 whole_image_generation=AI-generated，即使 local_manipulation=Not tampered，总体 verdict 必须为 Fake。",
+      "tool_status_contradictions": [],
+      "trace_path": "sft_data/candidate_rule_fix_20261203/deep/traces/forensic_sft_session_20261203_155817_eb_gen_006_cat__original.json"
+    },
+    "diagnosis": [
+      "分类：工具选择（调用不同，最终标签一致）",
+      "工具选择不同：上一轮 ['probe', 'trufor']，本轮 ['probe', 'trufor', 'pim']",
+      "PIM 使用不同：上一轮 未调用，本轮 调用",
+      "本轮触发复核：closing_gap、coverage_review"
+    ]
+  }
+]

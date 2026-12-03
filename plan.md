@@ -8554,3 +8554,64 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
 - 目标候选/提示/控制器测试：**104 passed**；全量 `pytest -q`：
   **1768 passed, 4 skipped**。
 - 未合并 main、未训练、未转 final_v2。
+
+### 14.60 2026-12-03 PROBE 表述与水印例外范围修正（正式深判 3 图）
+
+**目标与配置**
+
+- 基线 `89f76a4`；只改两处含义，不做规则去重、检查归属调整或重放重构。
+- 1）PROBE 只提供整图 AI 生成证据，高低分都不能判断局部；整图不直接照抄
+  分数段；存在具体整图反证或适用性问题时可保留整图 Uncertain；“看起来自然”
+  本身不足以推翻 PROBE。2）水印例外只限定到对应候选；只有可见水印的具体
+  位置和形状解释该处热区时才排除该候选，其他候选独立判断；强同区正向规则保留。
+- Base Qwen3-VL-8B-Instruct，non-thinking，greedy；PROBE/TruFor/PIM；
+  FIRST LOOK=false，LAST CHECK=true，aligned_pim，同一专家缓存。
+- 从原图开始自主调用；对照 §14.59 固定证据重放。
+
+**实现位置**
+
+| 文件 | 变更 |
+|---|---|
+| `state_machine/candidate_policy.py` | EN/CN 同步：PROBE 只提供整图证据；不直接照抄分数段；具体整图反证/适用性问题可保留 Uncertain；“看起来自然”本身不足；水印例外只排除对应候选，其他候选独立；强同区正向规则保留。 |
+| `mllm/message_builder.py` | 深判候选 guidance 与规则 14 同步同一表述。 |
+| `state_machine/controller.py` | 未改检查归属或触发逻辑；候选提示和 LAST CHECK 通过共享 CN policy 自动获得新表述。 |
+| `scripts/analyze_candidate_rule_fix.py` | 新增正式深判对照报告：实际调用、引用证据 ID、复核前后、最终定位框、目标达成和差异分类。 |
+
+**结果**
+
+| 样本 | 真值 whole/local | §14.59 重放 | §14.60 正式深判 | 实际调用 | 引用证据 ID | 复核 | 目标 |
+|---|---|---|---|---|---|---|---|
+| AS39436_1 | Real/Tampered | Real/Tampered/Fake; bbox [359,141,1000,430] | Real/Tampered/Fake; bbox [359,141,1000,430] | probe→trufor→pim | E-c90b724e21、E-dc4b64b25d、E-5a03641390 | closing_consistency/coverage（Real→called trufor） | 达成 |
+| EB004 edited | AI-generated/Tampered | AI-generated/Uncertain/Fake | Uncertain/Uncertain/Uncertain | probe→trufor→pim | E-46934d03aa、E-5c873a927a、E-8b9a421e50 | closing_gap/coverage（Uncertain→called trufor） | 未达成 whole/overall |
+| EB006 original | AI-generated/Not tampered | AI-generated/Not tampered/Fake | AI-generated/Not tampered/Fake | probe→trufor→pim | E-1ccb410089、E-41db12739a、E-8f74fd78d0 | closing_gap/coverage（Uncertain→called trufor） | 达成 |
+
+- AS：实际取得 TruFor/PIM 同区证据（c1，mask IoU 0.938），判 Tampered、
+  bbox [359,141,1000,430]；whole Real、overall Fake。早期
+  `closing_consistency`/`coverage_review` 复核后调用 TruFor；最终无额外复核。
+  最终 synthesis 仍写“未调用的 pim”，但 PIM 实际已测量；控制器报告前缀正确。
+- EB004：local Uncertain 达到目标；whole 从 §14.59 的 AI-generated 降为
+  Uncertain，overall 随之为 Uncertain，未达到 AI-generated/Fake。模型把
+  “视觉上符合相机拍摄、未见明显 AI 伪影”当作整图反证，违反“看起来自然
+  本身不足以推翻 PROBE”。调用顺序与上一轮相同，差异归证据解读/结案，
+  不是工具选择。
+- EB006：实际调用 PIM；PIM 候选 c1/c3/c4，c1 的 Imagen 水印按候选排除，
+  c3/c4 独立判断为无具体内容变化；维持 local Not、whole AI-generated、
+  overall Fake。候选术语审计 pass（c1/c3/c4）。
+
+**结论**
+
+- AS 的强同区正向规则在正式深判中生效：实际调用 probe→trufor→pim，
+  取得两位局部专家同区证据，判 Tampered 并定位。
+- EB006 的水印例外按候选生效：PIM 实际调用后，c1 水印被排除，c3/c4
+  仍被独立判断；没有用一个水印清掉全部局部问题。
+- EB004 暴露 PROBE 反证口径仍可被“看起来像相机拍摄/无明显 AI 伪影”绕过；
+  该差异是证据解读/结案，不是工具选择。第 9 项保留，下一轮需把“具体整图
+  反证”限定为具体伪影、测量冲突或具名适用性问题。
+
+**产物与验证**
+
+- 正式深判：`sft_data/candidate_rule_fix_20261203/deep/{traces,records.json,failures.json,run_meta.json}`；
+  对照：`sft_data/candidate_rule_fix_20261203/comparison/{per_image.json,report.md}`；
+  本地运行日志 `.../deep.log`（`.log` 默认不提交）。
+- 目标测试：**104 passed**；全量 `pytest -q`：**1768 passed, 4 skipped**。
+- 掩码只用于离线 bbox IoU；未合并 main、未训练、未改检查归属/重放。
