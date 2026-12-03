@@ -510,6 +510,14 @@ class EvidenceTokenizer:
                     "returns in this session; the list can be re-sorted, and a "
                     "same-region candidate keeps its ID while a new region gets "
                     "a new ID.")
+            hint = token.get("candidate_followup_hint")
+            if isinstance(hint, dict):
+                visible["candidate_followup_hint"] = {
+                    key: hint.get(key) for key in (
+                        "reason", "candidate_ids", "candidates",
+                        "last_check_kinds", "instruction")
+                    if hint.get(key) is not None
+                }
             artifacts = token.get("visual_artifacts")
             if artifacts:
                 visible["visual_artifacts"] = list(artifacts)

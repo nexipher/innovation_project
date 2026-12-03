@@ -1,0 +1,45 @@
+{
+  "schema": "candidate_followup_ab/1",
+  "note": "Post-review candidate hint A/B; masks are offline-only.",
+  "samples": [
+    {
+      "sample_id": "autosplice__39436__1__q95",
+      "dataset": "AutoSplice",
+      "family": "AutoSplice_q95",
+      "pair_id": "as__39436",
+      "edited": true,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/39436_1.jpg",
+      "label": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "mask_path": "dataset/AutoSplice/Mask/39436_mask.png",
+      "note": "AutoSplice forged q95; same-base authentic paired"
+    },
+    {
+      "sample_id": "editbench__eb_gen_004_cat__edited",
+      "dataset": "EditBench",
+      "family": "EditBench_generated",
+      "pair_id": "eb__eb_gen_004_cat",
+      "edited": true,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_004_cat__edited.jpg",
+      "label": "Fake",
+      "whole_image_generation": "AI-generated",
+      "local_manipulation": "Tampered",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_004_cat__mask.png",
+      "note": "EditBench generated + verified local edit"
+    },
+    {
+      "sample_id": "editbench__eb_gen_006_cat__original",
+      "dataset": "EditBench",
+      "family": "EditBench_generated",
+      "pair_id": "eb__eb_gen_006_cat",
+      "edited": false,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_006_cat__original.jpg",
+      "label": "Fake",
+      "whole_image_generation": "AI-generated",
+      "local_manipulation": "Not tampered",
+      "mask_path": null,
+      "note": "EditBench generated reference (whole AI-generated, no local edit)"
+    }
+  ]
+}

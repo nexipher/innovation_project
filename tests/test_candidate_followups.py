@@ -6,10 +6,16 @@ from PIL import Image
 
 from main import build_pipeline
 from state_machine.candidate_regions import assign_stable_ids
-from state_machine.controller import _candidate_exclusion_gap
+from state_machine.controller import (
+    _candidate_exclusion_gap,
+    _candidate_followup_hint,
+)
+from state_machine.evidence_tokenizer import EvidenceTokenizer
 from tests.test_controller import ScriptedMLLM
 from utils.logger import SessionLogger
 
+CALL_PROBE = ("<planning>\nSuspected Region: none\n</planning>\n"
+              "<call_probe></call_probe>")
 CALL_TRUFOR = ("<planning>\nSuspected Region: none\n</planning>\n"
                "<call_trufor></call_trufor>")
 
@@ -159,3 +165,82 @@ def test_candidate_check_joins_consolidated_last_check_feedback(tmp_path):
     assert "candidate_exclusion" in kinds
     assert all(row["after_check"] == "concluded_without_new_measurement"
                for row in result["final_verdict"]["last_check_checks"])
+
+
+def test_candidate_followup_hint_only_covers_new_or_updated_local_candidates():
+    old = {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [100, 100, 300, 300],
+        "sources": ["trufor"],
+        "mean_response": 0.8,
+        "area_fraction": 0.04,
+        "reliability": 0.9,
+    }
+    same = dict(old)
+    new = {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [500, 500, 700, 700],
+        "sources": ["pim"],
+        "mean_response": 0.7,
+        "area_fraction": 0.02,
+        "reliability": None,
+    }
+    full = {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [0, 0, 1000, 1000],
+        "area_fraction": 1.0,
+    }
+    checks = [{"kind": "coverage_review"}]
+    assert _candidate_followup_hint([same], [old], checks) is None
+    hint = _candidate_followup_hint([same, new, full], [old], checks)
+    assert hint["candidate_ids"] == ["c2"]
+    assert hint["last_check_kinds"] == ["coverage_review"]
+    updated = dict(old, reliability=0.7)
+    updated_hint = _candidate_followup_hint([updated], [old], checks)
+    assert updated_hint["candidate_ids"] == ["c1"]
+    assert _candidate_followup_hint([new], [old], []) is None
+
+
+def _run_review_then_candidate(tmp_path, candidate_exclusion=True):
+    path = tmp_path / "review_then_candidate.png"
+    Image.new("RGB", (128, 128), (20, 40, 60)).save(path)
+    fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
+                         request_mode="deep", last_check=True,
+                         candidate_exclusion=candidate_exclusion)
+    fsm._mllm = ScriptedMLLM([
+        CALL_PROBE,
+        NOT_TAMPERED,
+        CALL_TRUFOR,
+        NOT_TAMPERED,
+    ])
+    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces"))
+    return fsm.run(str(path), "Real")
+
+
+def test_review_then_candidate_attaches_hint_without_second_last_check(tmp_path):
+    result = _run_review_then_candidate(tmp_path)
+    by_source = {row["source"]: row for row in result["evidence_chain"]}
+    trufor = by_source["trufor_expert"]
+    hint = trufor.get("candidate_followup_hint")
+    assert hint, trufor
+    assert hint["candidate_ids"] == ["c1"]
+    visible = EvidenceTokenizer.model_visible(trufor)
+    assert visible["candidate_followup_hint"]["candidate_ids"] == ["c1"]
+    notes = [turn["value"] for turn in result["conversation"]
+             if turn.get("from") == "user"
+             and "复核后候选核对提示" in turn["value"]]
+    assert len(notes) == 1
+    assert "c1" in notes[0]
+    checks = result["final_verdict"]["last_check_checks"]
+    assert [row["kind"] for row in checks] == ["coverage_review"]
+    assert not any(row.get("kind") == "candidate_exclusion" for row in checks)
+    assert result["final_verdict"]["candidate_followup_hints"][0][
+        "candidate_ids"] == ["c1"]
+
+
+def test_review_then_candidate_hint_respects_the_switch(tmp_path):
+    result = _run_review_then_candidate(tmp_path, candidate_exclusion=False)
+    trufor = next(row for row in result["evidence_chain"]
+                  if row["source"] == "trufor_expert")
+    assert "candidate_followup_hint" not in trufor
+    assert "candidate_followup_hints" not in result["final_verdict"]

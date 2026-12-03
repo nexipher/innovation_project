@@ -382,6 +382,72 @@ def _candidate_is_local(candidate: dict) -> bool:
     return not (isinstance(area, (int, float)) and float(area) >= 0.98)
 
 
+_CANDIDATE_FOLLOWUP_INSTRUCTION = (
+    "这些是复核后局部专家返回的新增或更新候选。若准备判 "
+    "local_manipulation=Not tampered，请在同一条区域说明中写出该候选区域的"
+    "原图内容如何解释专家热区，并结合可用的可靠性信息；证据不足时可继续"
+    "调用可用工具或保留 Uncertain。候选只是证据引用，不是标签。"
+)
+
+
+def _candidate_changed(previous: dict, current: dict) -> bool:
+    for key in ("bbox_normalized_1000", "sources", "mean_response",
+                "area_fraction", "reliability"):
+        left = previous.get(key)
+        right = current.get(key)
+        if key == "sources":
+            left = sorted(left or [])
+            right = sorted(right or [])
+        if left != right:
+            return True
+    return False
+
+
+def _candidate_followup_hint(candidates: List[dict],
+                             previous: List[dict],
+                             checks: List[dict]) -> Optional[dict]:
+    """Candidates that appeared or changed after a LAST CHECK retest.
+
+    This is an evidence-return hint, not another independent LAST CHECK: it is
+    attached to the local expert's returned evidence and never consumes
+    ``review_open``.  Only material local candidates are eligible.
+    """
+    if not checks:
+        return None
+    previous_by_id = {
+        item.get("candidate_id"): item
+        for item in previous or []
+        if isinstance(item, dict) and item.get("candidate_id")}
+    changed = []
+    for item in candidates or []:
+        if not isinstance(item, dict) or not _candidate_is_local(item):
+            continue
+        candidate_id = item.get("candidate_id")
+        if not candidate_id:
+            continue
+        old = previous_by_id.get(candidate_id)
+        if old is not None and not _candidate_changed(old, item):
+            continue
+        changed.append({
+            "candidate_id": candidate_id,
+            "bbox_normalized_1000": item.get("bbox_normalized_1000"),
+            "sources": item.get("sources"),
+            "mean_response": item.get("mean_response"),
+            "reliability": item.get("reliability"),
+            "reliability_source": item.get("reliability_source"),
+        })
+    if not changed:
+        return None
+    return {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [item["candidate_id"] for item in changed],
+        "candidates": changed,
+        "last_check_kinds": [check.get("kind") for check in checks
+                             if isinstance(check, dict) and check.get("kind")],
+        "instruction": _CANDIDATE_FOLLOWUP_INSTRUCTION,
+    }
+
+
 _COORDINATE_GROUP = re.compile(
     r"\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]")
 _EXCLUSION_BASIS = re.compile(
@@ -735,6 +801,10 @@ class ForensicStateMachine:
         closing_consistency_checks: List[dict] = []
         # Candidate IDs are stable across local-expert returns in one session.
         candidate_history: List[dict] = []
+        # Evidence-return hints: candidates that appeared or changed after a
+        # LAST CHECK retest.  These are attached to the local evidence, not
+        # added to `last_check_checks`.
+        candidate_followup_hints: List[dict] = []
         # One TruFor-evidence follow-up hint per session.  It is independent
         # of FIRST LOOK / LAST CHECK and only surfaces another served local
         # tool; the model decides whether to call it.
@@ -1308,6 +1378,14 @@ class ForensicStateMachine:
                                     evidence_ids=measured_sources,
                                     previous=candidate_history)
                                 evidence_token["candidate_regions"] = candidates
+                                hint = (
+                                    _candidate_followup_hint(
+                                        candidates, candidate_history,
+                                        last_check_checks)
+                                    if self._candidate_exclusion else None)
+                                if hint:
+                                    evidence_token["candidate_followup_hint"] = hint
+                                    candidate_followup_hints.append(hint)
                                 by_id = {
                                     item["candidate_id"]: item
                                     for item in candidate_history
@@ -1388,6 +1466,31 @@ class ForensicStateMachine:
                             registry=self._capabilities)
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
+                        hint = evidence_token.get("candidate_followup_hint")
+                        if isinstance(hint, dict):
+                            parts = []
+                            for item in hint.get("candidates") or []:
+                                sources = "/".join(
+                                    str(source) for source in
+                                    (item.get("sources") or []))
+                                parts.append(
+                                    f"{item.get('candidate_id')}（bbox "
+                                    f"{item.get('bbox_normalized_1000')}，来源 "
+                                    f"{sources or '未知'}，可靠性 "
+                                    f"{item.get('reliability') if item.get('reliability') is not None else '不可用'}）")
+                            hint_note = (
+                                "[System: 复核后候选核对提示：本次局部专家返回了"
+                                "新增或更新候选 "
+                                + "；".join(parts)
+                                + "。若准备判 local_manipulation=Not tampered，"
+                                "请在同一条区域说明中写出该候选区域的原图内容"
+                                "如何解释专家热区，并结合可用的可靠性信息；"
+                                "证据不足时可继续调用可用工具或保留 "
+                                "Uncertain。候选只是证据引用，不是标签。]"
+                            )
+                            self._logger.add_system_message(hint_note)
+                            conversation.append({"from": "user",
+                                                 "value": hint_note})
                     # Arm the explanation audit only after the local evidence
                     # was actually delivered to the model.  `need_trufor`
                     # describes the evidence state the next turn must account
@@ -2147,6 +2250,8 @@ class ForensicStateMachine:
                        if last_check_checks else {}),
                     **({"local_followup_hints": local_followup_hints}
                        if local_followup_hints else {}),
+                    **({"candidate_followup_hints": candidate_followup_hints}
+                       if candidate_followup_hints else {}),
                     "report": model_candidate.get("report") or (
                         "取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。"
                         if verdict_status == "no_parseable_conclusion"
@@ -2305,6 +2410,7 @@ class ForensicStateMachine:
             last_check_checks=list(last_check_checks),
             closing_consistency_checks=list(closing_consistency_checks),
             local_followup_hints=list(local_followup_hints),
+            candidate_followup_hints=list(candidate_followup_hints),
             local_explanation_checks=list(local_explanation_checks),
             untried_experts=list(untried_experts),
             failed_experts=list(failed_experts),
@@ -2682,6 +2788,7 @@ class ForensicStateMachine:
         last_check_checks: Optional[List[dict]] = None,
         closing_consistency_checks: Optional[List[dict]] = None,
         local_followup_hints: Optional[List[dict]] = None,
+        candidate_followup_hints: Optional[List[dict]] = None,
         local_explanation_checks: Optional[List[dict]] = None,
         untried_experts: Optional[List[str]] = None,
         failed_experts: Optional[List[str]] = None,
@@ -2742,6 +2849,7 @@ class ForensicStateMachine:
             "closing_consistency_checks": list(
                 closing_consistency_checks or []),
             "local_followup_hints": list(local_followup_hints or []),
+            "candidate_followup_hints": list(candidate_followup_hints or []),
             "local_explanation_checks": list(local_explanation_checks or []),
             "local_explanations_observed": sum(
                 1 for check in (local_explanation_checks or [])

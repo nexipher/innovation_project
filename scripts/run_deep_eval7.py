@@ -199,6 +199,8 @@ def main() -> int:
                 "pim_called": pim_token is not None,
                 "pim_map_stats": (pim_token or {}).get("map_stats"),
                 "local_followup_hints": meta.get("local_followup_hints") or [],
+                "candidate_followup_hints": verdict.get(
+                    "candidate_followup_hints") or [],
                 "last_check_checks": meta.get("last_check_checks") or [],
                 "expert_calls": result.get("expert_call_count"),
                 "model_turns": result.get("model_turn_count"),
