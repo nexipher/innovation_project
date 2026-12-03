@@ -318,6 +318,10 @@ def ledger_view(token: dict) -> dict:
         # citation of the region high-response/reliability numbers is not
         # mistaken for an undelivered or fabricated value.
         view["region_summary"] = dict(token["region_summary"])
+    if isinstance(token.get("candidate_regions"), list):
+        view["candidate_regions"] = [
+            dict(item) for item in token["candidate_regions"]
+            if isinstance(item, dict)]
     return {key: item for key, item in view.items() if item is not None}
 
 
@@ -450,6 +454,24 @@ class Ledger:
                             if trufor_record is not None:
                                 trufor_record.fields[name] = float(value)
                                 trufor_record.delivered[name] = float(value)
+            for candidate in (token.get("candidate_regions") or []):
+                if not isinstance(candidate, dict):
+                    continue
+                cid = str(candidate.get("candidate_id") or "candidate")
+                for key in ("rank_score", "mean_response", "area_fraction",
+                            "high_response_pixels", "reliability", "merge_iou"):
+                    value = candidate.get(key)
+                    if isinstance(value, (int, float)):
+                        name = f"candidate_regions.{cid}.{key}"
+                        record.fields[name] = float(value)
+                        record.delivered[name] = float(value)
+                for key, value in zip(
+                        ("ymin", "xmin", "ymax", "xmax"),
+                        candidate.get("bbox_normalized_1000") or []):
+                    if isinstance(value, (int, float)):
+                        name = f"candidate_regions.{cid}.bbox.{key}"
+                        record.fields[name] = float(value)
+                        record.delivered[name] = float(value)
             for name, value in (token.get("calibrated_likelihood") or {}).items():
                 if isinstance(value, (int, float)):
                     record.fields[f"calibrated_likelihood.{name}"] = float(value)

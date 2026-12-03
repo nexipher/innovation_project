@@ -476,6 +476,40 @@ class EvidenceTokenizer:
                                  "outside the content. Never use a pixel size or "
                                  "layout value as a bbox. " + inspection_note),
                     }
+            candidates = token.get("candidate_regions")
+            if isinstance(candidates, list):
+                visible["candidate_regions"] = []
+                for candidate in candidates:
+                    if not isinstance(candidate, dict):
+                        continue
+                    visible["candidate_regions"].append({
+                        key: candidate.get(key) for key in (
+                            "candidate_id", "bbox_normalized_1000", "sources",
+                            "rank_score", "mean_response", "area_fraction",
+                            "high_response_pixels", "reliability",
+                            "reliability_source", "aligned_evidence",
+                            "merged_from", "merge_iou")
+                        if candidate.get(key) is not None
+                    })
+                visible["candidate_regions_note"] = (
+                    "Numbered candidate regions are evidence references from "
+                    "the same delivered local maps; they are not labels and not "
+                    "a new measurement. The list is ranked by mean response x "
+                    "sqrt(area fraction) and shows at most the first 3 "
+                    "candidates. `bbox_normalized_1000` uses original-image "
+                    "[ymin, xmin, ymax, xmax]. `sources` names the local "
+                    "expert(s) whose masks produced the candidate; "
+                    "`aligned_evidence` names the corresponding evidence_id and "
+                    "panels, and `reliability` is the available same-region "
+                    "TruFor confidence (null when PIM is the only source). "
+                    "Overlap and reliability are descriptive: they do not add "
+                    "to the score and do not remove candidates. If you accept a "
+                    "candidate, cite its `candidate_id` in your reasoning and "
+                    "use its bbox in `suspicious_regions` only when the original "
+                    "content supports it. IDs are stable across local-expert "
+                    "returns in this session; the list can be re-sorted, and a "
+                    "same-region candidate keeps its ID while a new region gets "
+                    "a new ID.")
             artifacts = token.get("visual_artifacts")
             if artifacts:
                 visible["visual_artifacts"] = list(artifacts)
