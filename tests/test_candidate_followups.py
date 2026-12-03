@@ -12,6 +12,8 @@ from state_machine.controller import (
     _candidate_followup_hint,
     _candidate_policy_gap,
     _normalize_measured_tool_status,
+    _same_region_citation_findings,
+    _same_region_correction,
 )
 from state_machine.evidence_tokenizer import EvidenceTokenizer
 from tests.test_controller import ScriptedMLLM
@@ -320,6 +322,87 @@ def test_unmeasured_pim_keeps_uncalled_wording():
     assert changes == 0
     assert corrected == text
     assert "未调用" in corrected
+
+
+def _region_candidate(cid, bbox, sources, per_source, overlap=None):
+    return {
+        "candidate_id": cid,
+        "bbox_normalized_1000": bbox,
+        "sources": sources,
+        "per_source": per_source,
+        "overlap": overlap,
+    }
+
+
+def test_same_region_claim_rejects_pim_hotspot_borrowed_from_another_candidate():
+    c1 = _region_candidate(
+        "c1", [145, 861, 523, 1000], ["trufor"],
+        {"trufor": {"bbox_normalized_1000": [145, 861, 523, 1000],
+                    "evidence_id": "E-aaaaaa",
+                    "mean_response": 0.73, "reliability": 0.57}})
+    c3 = _region_candidate(
+        "c3", [51, 874, 148, 928], ["pim"],
+        {"pim": {"bbox_normalized_1000": [51, 874, 148, 928],
+                 "evidence_id": "E-bbbbbb",
+                 "mean_response": 0.53, "reliability": None}})
+    text = ("TruFor 和 PIM 在区域 [145,861,523,1000] 均检测到高异常响应，"
+            "PIM 的响应与 TruFor 重叠，且无反证，足以支持局部 Tampered"
+            "（E-aaaaaa、E-bbbbbb）。")
+    findings = _same_region_citation_findings(text, [c1, c3])
+    assert len(findings) == 1
+    assert findings[0]["candidate_id"] == "c1"
+    assert "PIM 的实际热区" in findings[0]["why"]
+    assert "无实际交集" in findings[0]["why"]
+    assert "不要再调用专家" in _same_region_correction(findings)
+
+
+def test_same_region_claim_accepts_real_actual_overlap():
+    c1 = _region_candidate(
+        "c1", [100, 100, 300, 300], ["pim", "trufor"],
+        {"trufor": {"bbox_normalized_1000": [100, 100, 300, 300],
+                    "evidence_id": "E-aaaaaa",
+                    "mean_response": 0.9, "reliability": 0.8},
+         "pim": {"bbox_normalized_1000": [110, 110, 290, 290],
+                 "evidence_id": "E-bbbbbb",
+                 "mean_response": 0.8, "reliability": None}},
+        {"high_response_pixels": 120, "mask_iou": 0.5})
+    text = ("TruFor 和 PIM 在同一区域 [100,100,300,300] 均检测到高异常响应，"
+            "响应重叠，支持局部 Tampered（E-aaaaaa、E-bbbbbb）。")
+    assert _same_region_citation_findings(text, [c1]) == []
+
+
+def test_same_region_claim_rejects_both_called_but_no_actual_overlap():
+    c1 = _region_candidate(
+        "c1", [100, 100, 300, 300], ["pim", "trufor"],
+        {"trufor": {"bbox_normalized_1000": [100, 100, 300, 300],
+                    "evidence_id": "E-aaaaaa",
+                    "mean_response": 0.9, "reliability": 0.8},
+         "pim": {"bbox_normalized_1000": [50, 50, 150, 150],
+                 "evidence_id": "E-bbbbbb",
+                 "mean_response": 0.8, "reliability": None}},
+        None)
+    text = ("TruFor 和 PIM 在同一区域 [100,100,300,300] 均检测到高异常响应，"
+            "支持局部 Tampered（E-aaaaaa、E-bbbbbb）。")
+    findings = _same_region_citation_findings(text, [c1])
+    assert len(findings) == 1
+    assert findings[0]["candidate_id"] == "c1"
+    assert "实际 mask 交集为空" in findings[0]["why"]
+
+
+def test_single_expert_support_is_not_a_same_region_claim():
+    c1 = _region_candidate(
+        "c1", [100, 100, 300, 300], ["trufor"],
+        {"trufor": {"bbox_normalized_1000": [100, 100, 300, 300],
+                    "evidence_id": "E-aaaaaa",
+                    "mean_response": 0.9, "reliability": 0.8}})
+    c3 = _region_candidate(
+        "c3", [50, 50, 150, 150], ["pim"],
+        {"pim": {"bbox_normalized_1000": [50, 50, 150, 150],
+                 "evidence_id": "E-bbbbbb",
+                 "mean_response": 0.8, "reliability": None}})
+    text = ("TruFor 在 c1 [100,100,300,300] 支持局部 Tampered；"
+            "PIM 在 c3 [50,50,150,150] 有响应，但不足以支持 Tampered。")
+    assert _same_region_citation_findings(text, [c1, c3]) == []
 
 
 def test_candidate_assessment_audit_requires_id_and_term_in_same_sentence():

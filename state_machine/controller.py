@@ -613,6 +613,193 @@ def _candidate_policy_gap(output: str, candidates: List[dict],
     }
 
 
+_TRUFOR_NAME = re.compile(r"\btru\s*for\b|trufor", re.I)
+_PIM_NAME = re.compile(r"\bpim\b", re.I)
+_PAIR_NAME = re.compile(r"两位(?:局部)?专家|两个专家|双专家")
+_SAME_REGION_CLAIM = re.compile(
+    r"(同区|同一区域|相同区域|同一处|同一部位|一致响应|响应重叠|热区重叠|"
+    r"相互重叠|重叠|共同支持|相互支持|共同验证|"
+    r"在.{0,10}区域.{0,16}(?:均|都)|在.{0,10}处.{0,16}(?:均|都))", re.I)
+_NEGATED_SAME_REGION = re.compile(
+    r"(不在同一|并非同区|不是同一|不同区域|不重叠|无交集|各自热区|"
+    r"分别位于|不同热区)", re.I)
+_SUPPORTS_TAMPERED = re.compile(
+    r"(支持.{0,20}(?:Tampered|局部编辑|局部篡改|编辑|篡改)|"
+    r"(?:Tampered|局部编辑|局部篡改).{0,20}支持|"
+    r"判为\s*Tampered|local_manipulation\s*=\s*Tampered)", re.I)
+_EVIDENCE_ID = re.compile(r"E-[0-9a-fA-F]{6,}")
+
+
+def _candidate_reference_segments(text: str, candidate: dict) -> List[str]:
+    """Segments that mention this candidate by stable ID or exact bbox."""
+    segments = [s for s in re.split(r"[。；;\n]", text or "") if s.strip()]
+    cid = str(candidate.get("candidate_id") or "")
+    bbox = candidate.get("bbox_normalized_1000")
+    wanted = (tuple(int(round(float(v))) for v in bbox)
+              if isinstance(bbox, list) and len(bbox) == 4 else None)
+    found = []
+    for segment in segments:
+        hit = bool(cid and re.search(r"\b" + re.escape(cid) + r"\b",
+                                     segment, re.I))
+        if not hit and wanted is not None:
+            for match in _COORDINATE_GROUP.finditer(segment):
+                if tuple(int(v) for v in match.groups()) == wanted:
+                    hit = True
+                    break
+        if hit:
+            found.append(segment)
+    return found
+
+
+def _find_pim_candidate(candidates: List[dict], cited_ids: set,
+                        candidate: dict) -> Optional[dict]:
+    pim_candidates = [
+        item for item in candidates or []
+        if isinstance(item, dict)
+        and (item.get("per_source") or {}).get("pim")]
+    if not pim_candidates:
+        return None
+    for item in pim_candidates:
+        pim = (item.get("per_source") or {}).get("pim") or {}
+        if pim.get("evidence_id") in cited_ids:
+            return item
+    # No PIM evidence id was cited: prefer the nearest PIM hotspot so the
+    # correction names a real region instead of a generic "PIM elsewhere".
+    bbox = candidate.get("bbox_normalized_1000")
+    if isinstance(bbox, list) and len(bbox) == 4:
+        def overlap_area(item):
+            other = item.get("bbox_normalized_1000")
+            if not (isinstance(other, list) and len(other) == 4):
+                return 0
+            inter = max(0, min(bbox[2], other[2]) - max(bbox[0], other[0])) * max(
+                0, min(bbox[3], other[3]) - max(bbox[1], other[1]))
+            return inter
+        pim_candidates.sort(key=overlap_area, reverse=True)
+    return pim_candidates[0]
+
+
+def _same_region_claim_text(text: str, candidate: dict) -> str:
+    """The nearby text that makes a same-region claim about one candidate."""
+    segments = [s for s in re.split(r"[。；;\n]", text or "") if s.strip()]
+    cid = str(candidate.get("candidate_id") or "")
+    bbox = candidate.get("bbox_normalized_1000")
+    wanted = (tuple(int(round(float(v))) for v in bbox)
+              if isinstance(bbox, list) and len(bbox) == 4 else None)
+    for index, segment in enumerate(segments):
+        hit = bool(cid and re.search(r"\b" + re.escape(cid) + r"\b",
+                                     segment, re.I))
+        if not hit and wanted is not None:
+            hit = any(tuple(int(v) for v in match.groups()) == wanted
+                      for match in _COORDINATE_GROUP.finditer(segment))
+        if not hit:
+            continue
+        window = "。".join(segments[max(0, index - 1):index + 2])
+        if _NEGATED_SAME_REGION.search(window):
+            continue
+        if not (_SAME_REGION_CLAIM.search(window)
+                and _SUPPORTS_TAMPERED.search(window)):
+            continue
+        if not ((_TRUFOR_NAME.search(window) and _PIM_NAME.search(window))
+                or _PAIR_NAME.search(window)):
+            continue
+        return window
+    return ""
+
+
+def _same_region_citation_findings(output: str,
+                                   candidates: List[dict]) -> List[dict]:
+    """Check only an explicit same-region joint-support claim.
+
+    A single expert may support a local label on its own; that is not flagged.
+    The check fires only when both expert names (or "two local experts") and a
+    same-region/joint-support phrase occur together with a candidate reference,
+    and then it verifies the candidate's own per-source regions and actual
+    mask overlap.  Two calls, two evidence ids, or a PIM response inside a
+    requested bbox are not sufficient.
+    """
+    text = output or ""
+    cited = set(_EVIDENCE_ID.findall(text))
+    findings = []
+    for candidate in candidates or []:
+        if not isinstance(candidate, dict) or not _candidate_is_local(candidate):
+            continue
+        claim_text = _same_region_claim_text(text, candidate)
+        if not claim_text:
+            continue
+        per_source = candidate.get("per_source") or {}
+        trufor = per_source.get("trufor") or {}
+        pim = per_source.get("pim") or {}
+        pim_candidate = candidate if pim else _find_pim_candidate(
+            candidates, cited, candidate)
+        pim_other = ((pim_candidate or {}).get("per_source") or {}).get("pim") or {}
+        overlap = candidate.get("overlap") or {}
+        cid = candidate.get("candidate_id")
+        bbox = candidate.get("bbox_normalized_1000")
+        why = ""
+        if not trufor:
+            why = (f"{cid} {bbox} 只有 PIM 来源；缺少 TruFor 的同区证据，"
+                   f"不能写成两位专家同区共同支持。")
+        elif not pim:
+            extra = ""
+            if pim_candidate and pim_other:
+                extra = (f"PIM 的实际热区在 {pim_candidate.get('candidate_id')} "
+                         f"{pim_other.get('bbox_normalized_1000')}"
+                         f"（{pim_other.get('evidence_id') or '无证据 ID'}），")
+            why = (f"{cid} {bbox} 只有 TruFor 来源"
+                   f"（{trufor.get('evidence_id') or '无证据 ID'}）；"
+                   f"{extra}与 {cid} 的候选框无实际交集（overlap 为空/0）。"
+                   f"两位都已调用或 PIM 在请求框内有响应，不能代替热区交集。")
+        elif not overlap.get("high_response_pixels"):
+            why = (f"{cid} {bbox} 同时有 TruFor "
+                   f"{trufor.get('bbox_normalized_1000')}"
+                   f"（{trufor.get('evidence_id')}）和 PIM "
+                   f"{pim.get('bbox_normalized_1000')}（{pim.get('evidence_id')}），"
+                   f"但实际 mask 交集为空/0；不能写成同区一致支持。")
+        else:
+            expected = {
+                "TruFor": trufor.get("evidence_id"),
+                "PIM": pim.get("evidence_id"),
+            }
+            wrong = [name for name, evidence_id in expected.items()
+                     if cited and evidence_id and evidence_id not in cited]
+            if not wrong:
+                continue
+            why = (f"{cid} {bbox} 的候选证据是 TruFor "
+                   f"{trufor.get('evidence_id')}、PIM {pim.get('evidence_id')}，"
+                   f"结论引用的 {', '.join(wrong)} ID 与该候选不一致；"
+                   f"不能把别处的专家结果借给该候选。")
+        findings.append({
+            "kind": "same_region_citation",
+            "severity": "defect",
+            "candidate_id": cid,
+            "bbox": bbox,
+            "sentence": claim_text[:300],
+            "why": why,
+            "cited_evidence_ids": sorted(cited),
+            "trufor_bbox": trufor.get("bbox_normalized_1000"),
+            "trufor_evidence_id": trufor.get("evidence_id"),
+            "pim_bbox": (pim or pim_other).get("bbox_normalized_1000"),
+            "pim_evidence_id": (pim or pim_other).get("evidence_id"),
+            "overlap": overlap or None,
+        })
+    return findings
+
+
+def _same_region_correction(findings: List[dict]) -> str:
+    lines = [
+        "[System: 同区证据引用核对：你的结论把两位局部专家写成同一区域的"
+        "一致支持，但候选证据不支持这个引用。"
+    ]
+    for finding in findings:
+        lines.append(f"- {finding.get('why')}")
+    lines.append(
+        "请分别说明 TruFor 和 PIM 各自在哪一区域测到了什么；只有实际热区"
+        "交集才能写成同区一致支持。单专家证据仍可独立支持结案，不要把另一位"
+        "专家的不同热区借给该候选。请重新输出最终 verdict；不要再调用专家；"
+        "最终标签由你决定。]")
+    return "\n".join(lines)
+
+
 class ForensicStateMachine:
     """
     Central state machine that orchestrates the MLLM-Expert interaction loop.
@@ -2122,35 +2309,65 @@ class ForensicStateMachine:
                     # any call written here is recorded as unexecuted.
                     adopted_calls = [name for name, _ in Parser.executable_calls(final_output, self._known_parser_tools)]
                     adopted_calls_executed = False
-                findings = ledger.findings(final_output)
+                ledger_findings = ledger.findings(final_output)
                 # §4.17 R5: only *defects* are corrected automatically.  A
                 # candidate finding (a direction read out of a near-chance
                 # value, a number that only exists in an expert's prose) is a
                 # judgement call: it is recorded for a person and never spent
                 # on the single correction the session gets.
-                defects = [f for f in findings if f.get("severity", "defect") == "defect"]
-                candidates = [f for f in findings
-                              if f.get("severity", "defect") != "defect"]
+                ledger_defects = [
+                    f for f in ledger_findings
+                    if f.get("severity", "defect") == "defect"]
+                ledger_candidates = [
+                    f for f in ledger_findings
+                    if f.get("severity", "defect") != "defect"]
+                region_candidates = _latest_candidate_regions(evidence_chain)
+                region_findings = _same_region_citation_findings(
+                    final_output, region_candidates)
+                defects = ledger_defects + region_findings
                 evidence_check = {
-                    "status": "pass", "findings": [], "candidates": findings,
+                    "status": "pass",
+                    "findings": [],
+                    "candidates": ledger_findings,
+                    "same_region_check": {
+                        "status": "pass" if not region_findings else "finding",
+                        "findings": region_findings,
+                    },
                     "entry": adopted_from,
                     "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式",
                 }
                 if defects:
-                    correction = correction_note(ledger, defects)
+                    correction_parts = []
+                    if ledger_defects:
+                        correction_parts.append(
+                            correction_note(ledger, ledger_defects))
+                    if region_findings:
+                        correction_parts.append(
+                            _same_region_correction(region_findings))
+                    correction = "\n".join(correction_parts)
                     corrected = self._request_conclusion(
                         image_path, conversation, correction)
                     model_turn_count += 1
                     remaining = ledger.findings(corrected)
                     remaining_defects = [f for f in remaining
                                          if f.get("severity", "defect") == "defect"]
+                    remaining_region = _same_region_citation_findings(
+                        corrected, region_candidates)
                     evidence_check = {
-                        "status": "pass_after_correction" if not remaining_defects else "failed",
+                        "status": ("pass_after_correction"
+                                   if not remaining_defects and not remaining_region
+                                   else "failed"),
                         "findings": defects,
-                        "after_correction": remaining_defects,
-                        "candidates": candidates + [
+                        "after_correction": remaining_defects + remaining_region,
+                        "candidates": ledger_candidates + [
                             f for f in remaining
                             if f.get("severity", "defect") != "defect"],
+                        "same_region_check": {
+                            "status": ("pass_after_correction"
+                                       if not remaining_region else "failed"),
+                            "findings": region_findings,
+                            "after_correction": remaining_region,
+                        },
                         "correction_note": correction,
                         "original_closing": final_output[-4000:],
                         "entry": adopted_from,

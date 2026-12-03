@@ -8678,3 +8678,26 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
   清单：`.../samples.json`。
 - 工具状态目标回归 **16 passed**；全量 `pytest -q`：**1770 passed, 4 skipped**。
 - 掩码只做离线 IoU；未合并 main、未训练、未改 PROBE 整图判读/规则去重/游离检查。
+
+### 14.62 2026-12-03 同区证据引用核对（39406 原图 / 39406_0 / Columbia sub_02）
+
+**计划**
+
+- 基线 `d09a466`；新增同区证据引用核对：只有模型明确声称
+  “TruFor 和 PIM 在同一区域有一致响应并共同支持 Tampered”时才核对。
+  单专家仍可独立支持结案；模型分别说明两位专家结果时不触发。
+- 用结论中的候选 ID 或定位框找候选，核对两位专家的证据 ID、各自热区
+  和实际 mask 交集；两位都已调用、两个证据 ID、PIM 在请求框内有响应
+  都不能代替交集。
+- 不符时复用现有证据账本的单次纠正机会，指出区域/专家引用错误，请模型
+  重新判断；最终标签由模型决定，不新增独立 LAST CHECK。
+- 先补代码回归；再用当前 Instruct 模型和原专家缓存复跑三张深判：
+  AutoSplice 39406 原图、39406_0 编辑图、Columbia canong3_canonxt_sub_02；
+  对照 `d09a466` 的 branch trace。逐图记录核对是否触发、引用、最终标签/框。
+- 按原编号更新 `KNOWN_ISSUES.md`；暂不切 Thinking、不合并 main。
+
+**状态**
+
+- [x] 同区引用核对与两个/多个回归
+- [ ] 三张正式深判
+- [ ] 对照报告与 KNOWN_ISSUES/操作日志
