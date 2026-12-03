@@ -653,18 +653,13 @@ class ForensicStateMachine:
         failed_sources: set = set()
         # One closing-gap correction per session, with its audit record.
         preclose_checks: List[dict] = []
-        preclose_check_sent = False
         # One fast-only Real closing check: low whole-image score plus local
         # question unmeasured.  It never supplies a label; the model decides
         # whether to call a local tool, justify Real, or return Uncertain.
         real_guard_checks: List[dict] = []
-        real_guard_sent = False
-        # Shared LAST CHECK audit.  Fast entries mirror the Real guard; deep
-        # entries are the optional evidence review.  This list is separate from
-        # `fast_real_guard_checks` so old traces/readers keep their field.
+        # All findings in this list come from the same closing candidate.
+        # Legacy audit fields retain their own entries for existing readers.
         last_check_checks: List[dict] = []
-        deep_last_check_sent = False
-        closing_consistency_sent = False
         closing_consistency_checks: List[dict] = []
         # One TruFor-evidence follow-up hint per session.  It is independent
         # of FIRST LOOK / LAST CHECK and only surfaces another served local
@@ -1007,11 +1002,10 @@ class ForensicStateMachine:
                         real_guard_checks[-1]["after_check"] = "called"
                         real_guard_checks[-1]["called_tool"] = self._tool_id(
                             expert_result.source)
-                    if (last_check_checks
-                            and last_check_checks[-1].get("after_check") == "awaiting"):
-                        last_check_checks[-1]["after_check"] = "called"
-                        last_check_checks[-1]["called_tool"] = self._tool_id(
-                            expert_result.source)
+                    for check in last_check_checks:
+                        if check.get("after_check") == "awaiting":
+                            check["after_check"] = "called"
+                            check["called_tool"] = self._tool_id(expert_result.source)
                     turns_without_new_evidence = -1  # counted at the turn's end
 
                     # Persist the diagnostic region crop (G1) and the expert's
@@ -1452,6 +1446,8 @@ class ForensicStateMachine:
                 # is needed for an Uncertain dimension -- the 65749 shape
                 # (overall Fake, local Uncertain).  Ask once to make the
                 # action and the reason agree; the model still chooses.
+                review_notes = []
+                review_open = not last_check_checks
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
                         and self._request_mode == "deep"
@@ -1460,7 +1456,7 @@ class ForensicStateMachine:
                         # "overall Fake/Real + an Uncertain sub-dimension"
                         # shape, including 65749's Fake + local Uncertain.
                         and (candidate_verdict or {}).get("verdict") != "Uncertain"
-                        and not closing_consistency_sent
+                        and review_open
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
                     candidate_tool_names = dict(self._call_by_source)
@@ -1474,7 +1470,6 @@ class ForensicStateMachine:
                          for source in untried_now},
                         candidate_tool_names)
                     if gap:
-                        closing_consistency_sent = True
                         labels = "、".join(
                             f"`{name}`" for name in gap["cited_tools"])
                         check = {
@@ -1500,10 +1495,7 @@ class ForensicStateMachine:
                             f"说明为什么现有证据足以带着这个不确定性结案，以及"
                             f"该测量为什么不会改变结论。调用仍由你选择。]"
                         )
-                        self._logger.add_system_message(note)
-                        conversation.append({"from": "user", "value": note})
-                        previous_action = None
-                        continue
+                        review_notes.append(note)
                 # Fast-only Real closing check.  A low whole-image score
                 # weakens whole-image generation suspicion; it does not rule
                 # out local editing.  If a local tool is still callable and
@@ -1515,7 +1507,7 @@ class ForensicStateMachine:
                         and self._request_mode == "fast"
                         and accepted
                         and (candidate_verdict or {}).get("verdict") == "Real"
-                        and not real_guard_sent
+                        and (review_open if self._last_check else not real_guard_checks)
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS
                         and self._has_local_capability()
@@ -1527,7 +1519,6 @@ class ForensicStateMachine:
                         if source in self._experts
                         and source not in failed_sources]
                     if local_callable and self._whole_measurement_low(evidence_chain):
-                        real_guard_sent = True
                         whole_tools = [self._tool_id(token.get("source"))
                                        for token in evidence_chain
                                        if self._capability_key(token.get("source"))
@@ -1565,10 +1556,7 @@ class ForensicStateMachine:
                             "或局部测量不会改变结论，请说明具体理由后再判 Real。"
                             "最终结论仍由你决定。]"
                         )
-                        self._logger.add_system_message(note)
-                        conversation.append({"from": "user", "value": note})
-                        previous_action = None
-                        continue
+                        review_notes.append(note)
                 # One closing-gap correction.  It fires only when the model's
                 # own Uncertain verdict names an expert that is served, still
                 # untried, applicable in this session, and inside budget.  A
@@ -1576,14 +1564,13 @@ class ForensicStateMachine:
                 # must actually cite the uncalled expert as the gap.
                 if (HALTING_POLICY == "v3" and accepted
                         and (self._request_mode == "fast" or self._last_check)
-                        and not preclose_check_sent
+                        and (review_open if self._last_check else not preclose_checks)
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
                     gap = _closing_gap(
                         raw_output, candidate_verdict, list(self._experts),
                         measured_sources, failed_sources, self._call_by_source)
                     if gap:
-                        preclose_check_sent = True
                         labels = "、".join(gap["cited_tools"])
                         check = {
                             "turn": model_turn_count,
@@ -1597,9 +1584,10 @@ class ForensicStateMachine:
                         preclose_checks.append(check)
                         check["mode"] = self._request_mode
                         check["kind"] = "closing_gap"
-                        if self._request_mode == "deep":
+                        if self._last_check:
                             last_check_checks.append(check)
-                            title = "LAST CHECK（深判结案补测复核）"
+                            mode_label = "深判" if self._request_mode == "deep" else "快判"
+                            title = f"LAST CHECK（{mode_label}结案补测复核）"
                         else:
                             # Fast mode's basic abstention-gap check is always
                             # available; it is not the optional LAST CHECK.
@@ -1614,10 +1602,7 @@ class ForensicStateMachine:
                             "若仍要结案：不要只写“未调用”；说明该测量为何不会改变结论，"
                             "或它为何不能回答当前问题。最终结论仍由你决定。]"
                         )
-                        self._logger.add_system_message(note)
-                        conversation.append({"from": "user", "value": note})
-                        previous_action = None
-                        continue
+                        review_notes.append(note)
                 # One evidence-coverage correction.  It fires only when the
                 # model wrote a definite joint dimension without the expert
                 # that measures it (PROBE for the whole image, TruFor for the
@@ -1635,7 +1620,7 @@ class ForensicStateMachine:
                         and self._request_mode == "deep"
                         and self._last_check
                         and actionable_coverage(coverage_now)
-                        and not coverage_check_sent
+                        and review_open
                         and model_turn_count < MAX_MODEL_TURNS):
                     coverage_check_sent = True
                     coverage_original_output = raw_output
@@ -1652,8 +1637,16 @@ class ForensicStateMachine:
                     coverage_feedback = coverage_feedback.replace(
                         "[System: 证据覆盖检查：",
                         "[System: LAST CHECK（深判证据覆盖复核）：", 1)
-                    self._logger.add_system_message(coverage_feedback)
-                    conversation.append({"from": "user", "value": coverage_feedback})
+                    review_notes.append(coverage_feedback)
+                if review_notes:
+                    note = review_notes[0]
+                    if len(review_notes) > 1:
+                        findings = "\n".join(
+                            item.removeprefix("[System: ").removesuffix("]")
+                            for item in review_notes)
+                        note = f"[System: LAST CHECK（同一份结案的复核意见）\n{findings}]"
+                    self._logger.add_system_message(note)
+                    conversation.append({"from": "user", "value": note})
                     previous_action = None
                     continue
                 # One certainty-field correction.  The schema says certainty is
