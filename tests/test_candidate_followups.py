@@ -389,6 +389,24 @@ def test_same_region_claim_rejects_both_called_but_no_actual_overlap():
     assert "实际 mask 交集为空" in findings[0]["why"]
 
 
+def test_negated_same_region_correction_is_not_flagged():
+    c1 = _region_candidate(
+        "c1", [145, 861, 523, 1000], ["trufor"],
+        {"trufor": {"bbox_normalized_1000": [145, 861, 523, 1000],
+                    "evidence_id": "E-aaaaaa",
+                    "mean_response": 0.73, "reliability": 0.57}})
+    c3 = _region_candidate(
+        "c3", [51, 874, 148, 928], ["pim"],
+        {"pim": {"bbox_normalized_1000": [51, 874, 148, 928],
+                 "evidence_id": "E-bbbbbb",
+                 "mean_response": 0.53, "reliability": None}})
+    text = ("不能将 TruFor 和 PIM 的证据引用为同一区域的一致支持。"
+            "TruFor 的 c1 区域响应高，但 PIM 的 c3 区域与 c1 无实际交集；"
+            "PIM 的 c3 响应虽支持局部编辑，但无 TruFor 重叠响应，"
+            "因此局部编辑判断为 Uncertain（E-aaaaaa、E-bbbbbb）。")
+    assert _same_region_citation_findings(text, [c1, c3]) == []
+
+
 def test_single_expert_support_is_not_a_same_region_claim():
     c1 = _region_candidate(
         "c1", [100, 100, 300, 300], ["trufor"],
