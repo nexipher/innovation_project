@@ -1944,3 +1944,31 @@
 * **涉及/修改的文件清单**：修改 `state_machine/{candidate_regions,controller,evidence_tokenizer}.py`、`mllm/message_builder.py`、`scripts/run_deep_eval7.py`、`utils/evidence_ledger.py`、`tests/{test_candidate_regions,test_candidate_followups,test_controller}.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `scripts/{replay_candidate_decision,analyze_candidate_decision_replay}.py`、`sft_data/candidate_decision_replay_20261203/{cases.json,replay/,comparison/}`。修复/结果提交 `a23a03b`。
 * **执行结果与验证状态**：固定证据重放（3 图×2 臂，未跑专家）AS：e517 存储 Not/Real、基线重放 Uncertain/Real、修改版 Uncertain/Real；c1 mask IoU 0.938，own mean .906/rel .827，PIM own .947，overlap IoU .810/交集 rel .852；修改版不再 Not，但未 Tampered，c2（PIM-only）未逐项。EB004：存储 Not/Fake、基线 Not/Real、修改版 Uncertain/Fake；c1/c2/c3 可靠性 .423/.336/.412，全部仍存疑；整图 AI-generated、总体 Fake、PIM 已测量，工具状态无矛盾。EB006：存储/基线/修改版均 Not/Fake；c1/c2 位于 Imagen 水印（mean .869/.541，rel .868/.873），均标可解释；PIM 未调用状态正确。全量 `pytest -q`：**1766 passed, 4 skipped**；目标测试 31 passed。
 * **置信度或遗留待办（TODO）**：EB004 和 EB006 达到本轮目标；AS 只从 Not 变为 Uncertain，仍漏检且 c2 未逐项，不能称解决强证据采纳。固定证据基线重放有漂移（AS/EB004 与存储不同），因此同时保留 e517 存储输出和基线重放。3 图、单次 greedy、未重跑专家；mask 仅离线；未合并 main、未训练、未转 final_v2。
+
+### [2026-12-03 14:26] - §14.59 共享候选证据 policy 与固定证据结案重放
+
+* **当前操作动作**：在 `exp/candidate-exclusion-ab` 以 `c7d6e880` 为对照，固定 AS39436_1、EB004_cat edited、EB006_cat original 已返回的专家测量，只重放最后一次结案，不调用专家；逐轮注入候选（TruFor-only → joint+overlap），两臂共用证据轮次，修改版重发当前候选提示并保留一次复核。
+* **对应计划锚点**：`plan.md` §14.59；`sft_data/candidate_decision_replay_20261203_round2/{replay,comparison}/`。
+* **核心变更说明**：新增共享 `state_machine/candidate_policy.py`（EN/CN）；`message_builder.py` 深判 guidance/规则 14 接入；`controller.py` 候选提示和 `candidate_exclusion` LAST CHECK 复用 CN policy，并新增 `_candidate_policy_gap`（强同区证据/低可靠性且无具体水印/接缝解释时触发复核，记录 `policy_reasons`）；重放脚本按轮次重建候选、完整历史丢弃最后 verdict、修改版一次复核；分析脚本输出 whole/local/overall、c7d6 存储、复核前后、候选 timeline 和引用证据 ID。
+* **涉及/修改的文件清单**：修改 `state_machine/{candidate_policy,controller}.py`、`mllm/message_builder.py`、`scripts/{replay_candidate_decision,analyze_candidate_decision_replay}.py`、`tests/test_candidate_followups.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `sft_data/candidate_decision_replay_20261203_round2/{cases.json,replay/,comparison/}`。修复/结果提交 `89f76a4`。
+* **执行结果与验证状态**：AS 直接 Real/Tampered/Fake，bbox `[359,141,1000,430]`，mask IoU 0.938；EB004 AI-generated/Uncertain/Fake（一致性复核保持局部 Uncertain、只把总体改为 Fake）；EB006 AI-generated/Not/Fake（水印例外直接 Not）。目标测试 **104 passed**；全量 `pytest -q` **1768 passed, 4 skipped**。
+* **置信度或遗留待办（TODO）**：AS 最终 synthesis 仍写“未调用的 pim”，但 PIM 实际已测量；控制器报告前缀正确，工具状态文本归一化未覆盖“未调用的 X 工具”形式，留到 §14.61 修。逐候选 `cX=支持编辑|可解释|仍存疑` 审计为 partial。3 图固定证据、单次 greedy；mask 仅离线；未合并 main、未训练、未转 final_v2。
+
+### [2026-12-03 16:03] - §14.60 PROBE 表述与水印例外范围修正（正式深判 3 图）
+
+* **当前操作动作**：以 `89f76a4` 为基线，只改两处含义：PROBE 只提供整图 AI 生成证据、高低分不判断局部，整图不直接照抄分数段，具体整图反证/适用性问题可保留 Uncertain，“看起来自然”本身不足；水印例外限定到对应候选，其他候选独立判断，强同区正向规则保留。随后从原图开始，用正式深判跑 AS39436_1、EB004_cat edited、EB006_cat original。
+* **对应计划锚点**：`plan.md` §14.60；`sft_data/candidate_rule_fix_20261203/{deep,comparison}/`。
+* **核心变更说明**：`state_machine/candidate_policy.py` EN/CN 同步新表述；`mllm/message_builder.py` 深判候选 guidance/规则 14 同步；`controller.py` 未改检查归属/触发逻辑，候选提示和 LAST CHECK 自动复用 CN policy；新增 `scripts/analyze_candidate_rule_fix.py` 汇总实际调用、引用证据 ID、复核前后、最终定位框和目标达成。
+* **涉及/修改的文件清单**：修改 `state_machine/candidate_policy.py`、`mllm/message_builder.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `scripts/analyze_candidate_rule_fix.py`、`sft_data/candidate_rule_fix_20261203/{deep/,comparison/,deep.log}`。修复/结果提交 `5b4500f`。
+* **执行结果与验证状态**：三图均实际调用 probe→trufor→pim。AS 正式结果 Real/Tampered/Fake，bbox `[359,141,1000,430]`（mask IoU 0.938）；EB004 local Uncertain 达到目标，但模型把“视觉上符合相机拍摄、未见明显 AI 伪影”当作整图反证，whole/overall 均为 Uncertain（未达 AI-generated/Fake）；EB006 PIM 候选 c1/c3/c4，c1 的 Imagen 水印按候选排除、c3/c4 独立判断，维持 AI-generated/Not/Fake。目标测试 **104 passed**；全量 `pytest -q` **1768 passed, 4 skipped**。
+* **置信度或遗留待办（TODO）**：AS/EB006 达到目标；EB004 的差异归证据解读/结案，不是工具选择，第 9 项保留。AS synthesis 的“未调用的 pim”矛盾仍在，转 §14.61。未合并 main、未训练、未改检查归属/重放。
+
+### [2026-12-03 16:10] - §14.61 工具状态表述修复与 12 图 main/实验分支对照（进行中）
+
+* **当前操作动作**：以 `5b4500fb` 为起点，先修 `_normalize_measured_tool_status`：已测量工具被写成“未调用的 X 工具”时纠正，确实未调用的 X 保留原意；补两个回归。随后固定 12 张未参与规则调整的图（AutoSplice/Columbia/EditBench 各 4 张，6 编辑 + 6 未编辑，未编辑 EB007/EB013 原图带可见 Imagen 水印），用同一清单比较 main `a36f24b8` 与实验分支（`da4c96d`）。两组均从原图自主深判，保持 Base Qwen、non-thinking、PROBE/TruFor/PIM、FIRST LOOK=false、LAST CHECK=true、aligned_pim 和同一专家缓存；掩码只做离线评分。
+* **对应计划锚点**：`plan.md` §14.61；`sft_data/candidate_12_20261203/{samples.json,main/,branch/,comparison/}`。
+* **核心变更说明**：`controller.py` 的“未调用 X”正则允许“的/工具”中间形式；新增 `test_measured_pim_with_de_is_corrected`、`test_unmeasured_pim_keeps_uncalled_wording`；新增 `scripts/analyze_candidate_12_ab.py` 和 12 图清单，汇总整图/局部/总体、局部检出、定位 IoU、未编辑误报、弃权、调用次数及逐图差异分类。工具状态修复提交 `da4c96d`。
+* **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`tests/test_candidate_followups.py`、`plan.md`、`claude_operation_log.md`；新增 `scripts/analyze_candidate_12_ab.py`、`sft_data/candidate_12_20261203/samples.json`；main/branch 正式深判与对照产物待完成。
+* **执行结果与验证状态**：工具状态目标回归 **16 passed**；main 12 图进行到 6/12（6 张编辑图完成，局部 Tampered 1/6），branch 待 main 完成后自动启动。未改标签、调用次数或检查归属。
+* **置信度或遗留待办（TODO）**：12 图对照结果、逐图差异、KNOWN_ISSUES 和最终提交号待补；未合并 main、未训练、未改 PROBE 整图判读/规则去重/游离检查。
+---
