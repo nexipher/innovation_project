@@ -1972,3 +1972,13 @@
 * **执行结果与验证状态**：工具状态目标回归 **16 passed**；main 12 图进行到 6/12（6 张编辑图完成，局部 Tampered 1/6），branch 待 main 完成后自动启动。未改标签、调用次数或检查归属。
 * **置信度或遗留待办（TODO）**：12 图对照结果、逐图差异、KNOWN_ISSUES 和最终提交号待补；未合并 main、未训练、未改 PROBE 整图判读/规则去重/游离检查。
 ---
+
+### [2026-12-03 16:52] - §14.61 12 图 main/实验分支对照结果
+
+* **当前操作动作**：main `a36f24b8` 与实验分支 `da4c96d` 各跑 12 张固定图（6 编辑 + 6 未编辑；AutoSplice/Columbia/EditBench 各 4 张；未编辑 EB007/EB013 原图含可见 Imagen 水印），两组均从原图自主调用，Base Qwen、non-thinking、PROBE/TruFor/PIM、FIRST LOOK=false、LAST CHECK=true、aligned_pim、同一 cache。分析脚本 `scripts/analyze_candidate_12_ab.py` 汇总标签、局部检出、IoU、未编辑误报、弃权和调用次数。
+* **对应计划锚点**：`plan.md` §14.61；`sft_data/candidate_12_20261203/{samples.json,main/,branch/,comparison/}`。
+* **核心变更说明**：工具状态修复已提交 `da4c96d`；12 图对照新增 `scripts/analyze_candidate_12_ab.py` 和 `samples.json`；分析脚本排除“未调用 pim 以外的工具”这类表示 PIM 已调用的非矛盾文本，branch 报告无“已测量工具写成未调用”的残留矛盾。
+* **涉及/修改的文件清单**：修改 `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `scripts/analyze_candidate_12_ab.py`、`sft_data/candidate_12_20261203/{samples.json,main/,branch/,comparison/}`；工具状态修复与回归在 `da4c96d`。
+* **执行结果与验证状态**：main：整图 9/12、总体 9/12、编辑局部 Tampered 1/6、编辑 IoU 0.259、未编辑 local Not 5/6、local Tampered 误报 0/6、总体弃权 0、平均调用 2.08。branch：整图 9/12、总体 10/12、编辑局部 Tampered 3/6、编辑 IoU 0.438、未编辑 local Not 4/6、local Tampered 误报 1/6、总体弃权 1、平均调用 2.58。新增检出 AS39406_0（IoU 0.659）和 COL canonxt_sub_04（IoU 0.972），均 branch 调 PIM；AS39446_1/EB007 改为 Uncertain，未新增 Tampered；退化 AS39406 authentic 被误报 Tampered（bbox [145,861,523,1000]）。工具状态目标回归 16 passed；全量 `pytest -q` **1770 passed, 4 skipped**。
+* **置信度或遗留待办（TODO）**：branch 编辑局部 +2、总体 +1，但未编辑误报 +1，AS39446 authentic 仍有 PROBE AI 误报；PIM 调用 8/12 vs 2/12，净增益未做单/双专家配对。差异按工具选择/局部证据判断/结案逐图记录；未合并 main、未训练、未改 PROBE 整图判读/规则去重/游离检查。
+---

@@ -8634,6 +8634,47 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
 
 **状态**
 
-- [x] 工具状态回归修复
-- [ ] 12 图清单与 main/实验分支正式深判
-- [ ] 对照报告与 KNOWN_ISSUES/操作日志
+- [x] 工具状态回归修复（提交 `da4c96d`；已测量 PIM 改正、确实未调用 PIM 保留）
+- [x] 12 图清单与 main/实验分支正式深判
+- [x] 对照报告、KNOWN_ISSUES 与操作日志
+
+**结果**
+
+| 指标 | main `a36f24b8` | branch `da4c96d` |
+|---|---|---|
+| 整图正确 | 9/12 | 9/12 |
+| 总体正确 | 9/12 | **10/12** |
+| 编辑图整图/总体正确 | 4/6、4/6 | 4/6、**6/6** |
+| 未编辑图整图/总体正确 | 5/6、5/6 | 5/6、4/6 |
+| 编辑图局部 Tampered | 1/6 | **3/6** |
+| 编辑图定位 IoU 均值 | 0.259 | **0.438** |
+| 未编辑图 local Not | 5/6 | 4/6 |
+| 未编辑图 local Tampered 误报 | 0/6 | **1/6** |
+| 未编辑图 local Uncertain | 1/6 | 1/6 |
+| 未编辑图输出 bbox | 0/6 | 1/6 |
+| 总体 Uncertain 弃权 | 0/12 | 1/12 |
+| 局部 Uncertain | 2/12 | 3/12 |
+| 平均专家调用 | 2.08 | 2.58 |
+
+- 新增编辑局部检出：AS39406_0（main Not→branch Tampered，bbox [422,334,738,676]，
+  IoU 0.659）、COL canonxt_sub_04（main Uncertain→branch Tampered，bbox
+  [688,48,1000,967]，IoU 0.972）；两者 branch 均调用 PIM。
+- 未新增 Tampered 但改为 Uncertain：AS39446_1（Not→Uncertain，whole 仍
+  AI-generated）、EB007 edited（Not→Uncertain）；调用均增加 PIM。
+- 退化：AS39406 authentic 从 Real/Not/Real 变为 Real/Tampered/Fake，输出
+  bbox [145,861,523,1000]，是未编辑图唯一 local Tampered 误报；branch
+  调用 PIM。EB013 edited、COL auth 02/05、EB007/EB013 original 标签不变。
+- COL canonxt_sub_02 main/branch 均 local Tampered，bbox IoU 0.998；branch
+  追加 PROBE 后 whole 从 Uncertain 改为 Real，总体仍 Fake。
+- AS39446 authentic main/branch 均 whole AI-generated（PROBE 误报），main
+  总体 Fake、branch Uncertain，二者均错；branch 未调用 PIM。
+- 差异按图归入工具选择/局部证据判断/结案；完整逐图见
+  `sft_data/candidate_12_20261203/comparison/report.md`。
+
+**产物与验证**
+
+- 对照：`sft_data/candidate_12_20261203/comparison/{per_image.json,report.md}`；
+  main/branch 记录与 trace：`.../{main,branch}/{records.json,run_meta.json,traces/}`；
+  清单：`.../samples.json`。
+- 工具状态目标回归 **16 passed**；全量 `pytest -q`：**1770 passed, 4 skipped**。
+- 掩码只做离线 IoU；未合并 main、未训练、未改 PROBE 整图判读/规则去重/游离检查。
