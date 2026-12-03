@@ -172,6 +172,25 @@ def test_deep_last_check_asks_once_and_can_call_the_untried_expert(tmp_path):
     assert result["final_verdict"]["verdict"] == "Fake"
 
 
+def test_deep_last_check_groups_findings_and_only_asks_once(tmp_path):
+    candidate = DEEP_WHOLE_FAKE.replace(
+        "整图分数高，局部尚未测量。",
+        "整图分数高；局部尚未测量。TruFor 仍可用，会帮助确认局部疑点，因此当前局部不能定论。",
+    )
+    result = _run(tmp_path, [CALL_PROBE, candidate, candidate], last_check=True)
+    notes = _notes(result)
+    assert len(notes) == 1
+    assert "深判结案一致性复核" in notes[0]
+    assert "深判证据覆盖复核" in notes[0]
+    checks = result["final_verdict"]["last_check_checks"]
+    assert [check["kind"] for check in checks] == [
+        "closing_consistency", "coverage_review",
+    ]
+    assert all(check["after_check"] == "concluded_without_new_measurement"
+               for check in checks)
+    assert result["expert_call_count"] == 1
+
+
 def test_fast_closing_gap_is_available_without_last_check(tmp_path):
     result = _run_fast(
         tmp_path,
