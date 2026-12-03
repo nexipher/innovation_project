@@ -86,7 +86,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                    fast_real_guard: bool = False,
                    fast_first_look: bool = False,
                    first_look: bool = False,
-                   last_check: bool = False) -> ForensicStateMachine:
+                   last_check: bool = False,
+                   candidate_exclusion: bool = True) -> ForensicStateMachine:
     """
     Construct the forensic pipeline with an explicit tool policy.
 
@@ -103,7 +104,9 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
     first-observation switch; ``first_look=True`` is the shared fast/deep
     switch for the same FIRST LOOK block, and ``last_check=True`` is the shared
     optional closing review (fast Real guard / deep evidence review).  Both
-    shared switches default to False.
+    shared switches default to False.  ``candidate_exclusion`` is the deep
+    LAST CHECK per-region Not-tampered review; it defaults to True and is only
+    exposed here for the A/B experiment.
 
     解码条件（`greedy`/`inference_mode`/`local_files_only`）走这里传入，而不是让
     调用方自己造一个等价客户端：验收、冒烟与批次生成必须是**同一条构造路径**——
@@ -235,7 +238,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
     return ForensicStateMachine(mllm, experts, request_mode=request_mode,
                                 capability_registry=cap_registry,
                                 fast_real_guard=fast_real_guard,
-                                last_check=last_check)
+                                last_check=last_check,
+                                candidate_exclusion=candidate_exclusion)
 
 def run_single(image_path: str, mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                tools=None, request_mode: str = "deep"):

@@ -494,6 +494,7 @@ class ForensicStateMachine:
         capability_registry: Optional[CapabilityRegistry] = None,
         fast_real_guard: bool = False,
         last_check: bool = False,
+        candidate_exclusion: bool = True,
     ):
         """
         Args:
@@ -529,6 +530,10 @@ class ForensicStateMachine:
                 review before accepting a conclusion while a served expert is
                 still untried.  Off by default.  The mandatory ledger/format,
                 duplicate and budget checks are unaffected.
+            candidate_exclusion: deep LAST CHECK per-region review for a local
+                Not-tampered conclusion with unexplained material candidates.
+                On by default; the A/B experiment can disable it without
+                changing the other LAST CHECK checks.
         """
         self._condition = condition
         if evidence_injection not in ("text+image", "text", "image", "none"):
@@ -544,6 +549,7 @@ class ForensicStateMachine:
         # optional evidence review below.
         self._fast_real_guard = bool(fast_real_guard)
         self._last_check = bool(last_check)
+        self._candidate_exclusion = bool(candidate_exclusion)
 
         self._mllm = mllm_client
         self._experts = experts  # source_name -> BaseExpert instance
@@ -1759,6 +1765,7 @@ class ForensicStateMachine:
                 # therefore delivered at most once per session.
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
+                        and self._candidate_exclusion
                         and self._request_mode == "deep"
                         and review_open
                         and (candidate_verdict or {}).get(

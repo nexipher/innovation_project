@@ -17,7 +17,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path("/root/autodl-tmp/innovation_project")
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 
@@ -103,6 +103,10 @@ def main() -> int:
     parser.add_argument("--last-check", action="store_true",
                         help="enable the shared deep LAST CHECK, including the "
                              "closing-consistency review")
+    parser.add_argument("--candidate-exclusion", choices=("on", "off"),
+                        default="on",
+                        help="A/B switch for the deep LAST CHECK per-region "
+                             "Not-tampered candidate review (default: on)")
     args = parser.parse_args()
     if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
         raise SystemExit("GPU 未授权：设置 FORENSIC_ALLOW_GPU=1")
@@ -137,6 +141,7 @@ def main() -> int:
         "qwen", greedy=True, inference_mode="non-thinking",
         local_files_only=True, tools=("probe", "trufor", "pim"),
         request_mode="deep", first_look=False, last_check=args.last_check,
+        candidate_exclusion=args.candidate_exclusion == "on",
         fast_first_look=False, fast_real_guard=False,
         adapter_path=str(Path(args.adapter).resolve()) if args.adapter else None)
     fixed_calls = [x.strip() for x in args.fixed_calls.split(",") if x.strip()]
@@ -227,6 +232,7 @@ def main() -> int:
         "request_mode": "deep",
         "first_look": False,
         "last_check": args.last_check,
+        "candidate_exclusion": args.candidate_exclusion == "on",
         "evidence_presentation": os.environ.get(
             "FORENSIC_EVIDENCE_PRESENTATION", ""),
         "deep_pim_guidance": os.environ.get(
@@ -237,7 +243,7 @@ def main() -> int:
         "pim_bbox": args.pim_bbox,
         "n": len(records),
         "failed": len(failures),
-        "cache_dir": str(cache.relative_to(ROOT)),
+        "cache_dir": str(cache),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"done: {out} ({len(records)} records, {len(failures)} failures)")
     return 0 if not failures else 1

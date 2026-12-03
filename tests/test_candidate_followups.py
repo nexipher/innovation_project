@@ -42,11 +42,12 @@ MERGED_WITH_PIM_GAP = (
     '</verdict>')
 
 
-def _run(tmp_path, responses, last_check=True):
+def _run(tmp_path, responses, last_check=True, candidate_exclusion=True):
     path = tmp_path / "followup.png"
     Image.new("RGB", (128, 128), (20, 40, 60)).save(path)
     fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
-                         request_mode="deep", last_check=last_check)
+                         request_mode="deep", last_check=last_check,
+                         candidate_exclusion=candidate_exclusion)
     fsm._mllm = ScriptedMLLM(responses)
     fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces"))
     return fsm.run(str(path), "Real")
@@ -131,6 +132,15 @@ def test_missing_explanation_triggers_once(tmp_path):
 
 def test_sufficient_explanation_does_not_trigger(tmp_path):
     result = _run(tmp_path, [CALL_TRUFOR, NOT_TAMPERED_WITH_EXPLANATION])
+    assert not any("候选复核" in note for note in _user_notes(result))
+    assert not any(row["kind"] == "candidate_exclusion"
+                   for row in result["final_verdict"].get(
+                       "last_check_checks", []))
+
+
+def test_candidate_exclusion_off_skips_the_review(tmp_path):
+    result = _run(tmp_path, [CALL_TRUFOR, NOT_TAMPERED],
+                  candidate_exclusion=False)
     assert not any("候选复核" in note for note in _user_notes(result))
     assert not any(row["kind"] == "candidate_exclusion"
                    for row in result["final_verdict"].get(

@@ -1,0 +1,1627 @@
+{
+  "samples": {
+    "autosplice__39436__1__q95": {
+      "sample_id": "autosplice__39436__1__q95",
+      "dataset": "AutoSplice",
+      "family": "AutoSplice_q95",
+      "pair_id": "as__39436",
+      "edited": true,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/39436_1.jpg",
+      "label": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "mask_path": "dataset/AutoSplice/Mask/39436_mask.png",
+      "note": "AutoSplice forged q95; same-base authentic paired"
+    },
+    "columbia__canong3_canonxt_sub_06__spliced": {
+      "sample_id": "columbia__canong3_canonxt_sub_06__spliced",
+      "dataset": "Columbia",
+      "family": "Columbia_uncompressed",
+      "pair_id": "col__canong3_canonxt_sub_06",
+      "edited": true,
+      "path": "sft_data/columbia_b7_20261202/inputs_q95/canong3_canonxt_sub_06__spliced.jpg",
+      "label": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "mask_path": "sft_data/columbia_b7_20261202/masks/canong3_canonxt_sub_06__camera2.png",
+      "note": "Columbia official spliced"
+    },
+    "editbench__eb_gen_004_cat__edited": {
+      "sample_id": "editbench__eb_gen_004_cat__edited",
+      "dataset": "EditBench",
+      "family": "EditBench_generated",
+      "pair_id": "eb__eb_gen_004_cat",
+      "edited": true,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_004_cat__edited.jpg",
+      "label": "Fake",
+      "whole_image_generation": "AI-generated",
+      "local_manipulation": "Tampered",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_004_cat__mask.png",
+      "note": "EditBench generated + verified local edit"
+    },
+    "editbench__eb_gen_004_cat__original": {
+      "sample_id": "editbench__eb_gen_004_cat__original",
+      "dataset": "EditBench",
+      "family": "EditBench_generated",
+      "pair_id": "eb__eb_gen_004_cat",
+      "edited": false,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_004_cat__original.jpg",
+      "label": "Fake",
+      "whole_image_generation": "AI-generated",
+      "local_manipulation": "Not tampered",
+      "mask_path": null,
+      "note": "EditBench generated reference (whole AI-generated, no local edit)",
+      "selection_reason": "unedited control; prior TruFor c1 mean=0.871 reliability=0.852"
+    },
+    "editbench__eb_gen_006_cat__original": {
+      "sample_id": "editbench__eb_gen_006_cat__original",
+      "dataset": "EditBench",
+      "family": "EditBench_generated",
+      "pair_id": "eb__eb_gen_006_cat",
+      "edited": false,
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_006_cat__original.jpg",
+      "label": "Fake",
+      "whole_image_generation": "AI-generated",
+      "local_manipulation": "Not tampered",
+      "mask_path": null,
+      "note": "EditBench generated reference (whole AI-generated, no local edit)",
+      "selection_reason": "unedited control; prior TruFor c1 mean=0.869 reliability=0.868"
+    }
+  },
+  "A": {
+    "autosplice__39436__1__q95": {
+      "sample_id": "autosplice__39436__1__q95",
+      "dataset": "AutoSplice",
+      "edited": true,
+      "truth_overall": "Fake",
+      "truth_whole": "Real",
+      "truth_local": "Tampered",
+      "overall": "Real",
+      "whole": "Real",
+      "local": "Not tampered",
+      "report": "图像整体为真实拍摄，无局部编辑痕迹。",
+      "synthesis": "图像整体由 probe 工具判定为真实拍摄（aigi_discriminator_score=0.014738，远低于阈值 0.5），局部编辑由 trufor 和 pim 工具测量，高响应区域集中在标牌和警示牌的边缘，但该区域内容自然，无具体内容异常，因此局部编辑判断为 Not tampered。证据充分，无重要未解决疑问，结论为 Real。",
+      "order": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "calls": 3,
+      "elapsed_s": 95.14,
+      "triggered": false,
+      "trigger": null,
+      "check_kinds": [
+        "coverage_review"
+      ],
+      "after_check": null,
+      "called_tool": null,
+      "trigger_ids": [],
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            359,
+            141,
+            1000,
+            430
+          ],
+          "bbox_normalized_1000": [
+            359,
+            141,
+            1000,
+            430
+          ],
+          "sources": [
+            "pim",
+            "trufor"
+          ],
+          "rank_score": 0.2939,
+          "mean_response": 0.946533,
+          "area_fraction": 0.106313,
+          "reliability": 0.827101,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.937848
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            359,
+            143,
+            469,
+            245
+          ],
+          "bbox_normalized_1000": [
+            359,
+            143,
+            469,
+            245
+          ],
+          "sources": [
+            "pim"
+          ],
+          "rank_score": 0.046346,
+          "mean_response": 0.63298,
+          "area_fraction": 0.005361,
+          "reliability": null,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.059767
+        }
+      ],
+      "best_candidate_iou": 0.937848,
+      "posthoc_gap_ids": [
+        "c1",
+        "c2"
+      ],
+      "posthoc_gap": {
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              359,
+              141,
+              1000,
+              430
+            ],
+            "sources": [
+              "pim",
+              "trufor"
+            ],
+            "rank_score": 0.2939,
+            "mean_response": 0.946533,
+            "area_fraction": 0.106313,
+            "high_response_pixels": 10451,
+            "reliability": 0.827101,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-dc4b64b25d",
+                "panels": "anomaly + confidence maps"
+              },
+              {
+                "expert": "pim",
+                "evidence_id": "E-5a03641390",
+                "panels": "PIM anomaly map"
+              }
+            ],
+            "merged_from": [
+              "pim",
+              "trufor"
+            ],
+            "merge_iou": 0.809588
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              359,
+              143,
+              469,
+              245
+            ],
+            "sources": [
+              "pim"
+            ],
+            "rank_score": 0.046346,
+            "mean_response": 0.63298,
+            "area_fraction": 0.005361,
+            "high_response_pixels": 527,
+            "reliability": null,
+            "reliability_source": null,
+            "aligned_evidence": [
+              {
+                "expert": "pim",
+                "evidence_id": "E-5a03641390",
+                "panels": "PIM anomaly map"
+              }
+            ]
+          }
+        ],
+        "candidate_ids": [
+          "c1",
+          "c2"
+        ],
+        "bboxes": [
+          [
+            359,
+            141,
+            1000,
+            430
+          ],
+          [
+            359,
+            143,
+            469,
+            245
+          ]
+        ],
+        "sources": [
+          [
+            "pim",
+            "trufor"
+          ],
+          [
+            "pim"
+          ]
+        ],
+        "reliabilities": [
+          0.827101,
+          null
+        ]
+      },
+      "has_region": false,
+      "best_iou": null,
+      "region_ious": [],
+      "trace_path": "sft_data/candidate_exclusion_ab_20261203/A_off/traces/forensic_sft_session_20261203_112916_39436_1.json"
+    },
+    "columbia__canong3_canonxt_sub_06__spliced": {
+      "sample_id": "columbia__canong3_canonxt_sub_06__spliced",
+      "dataset": "Columbia",
+      "edited": true,
+      "truth_overall": "Fake",
+      "truth_whole": "Real",
+      "truth_local": "Tampered",
+      "overall": "Uncertain",
+      "whole": "Real",
+      "local": "Uncertain",
+      "report": "整图来源支持真实拍摄，但局部编辑未确认，故整体判定为 Uncertain。",
+      "synthesis": "整图来源 probe 显示 AI 生成概率极低（0.0269），支持真实拍摄；局部工具 trufor 返回高异常分数（0.8321），但无具体内容异常，可靠性中等（0.558），故局部判断为 Uncertain。整体判定为 Uncertain，因局部未确认。",
+      "order": [
+        "probe",
+        "trufor"
+      ],
+      "calls": 2,
+      "elapsed_s": 56.7,
+      "triggered": false,
+      "trigger": null,
+      "check_kinds": [
+        "closing_gap",
+        "coverage_review"
+      ],
+      "after_check": null,
+      "called_tool": null,
+      "trigger_ids": [],
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "bbox_normalized_1000": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.832925,
+          "mean_response": 0.836117,
+          "area_fraction": 0.992379,
+          "reliability": 0.558305,
+          "local": false,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.301056
+        }
+      ],
+      "best_candidate_iou": 0.301056,
+      "posthoc_gap_ids": [],
+      "posthoc_gap": null,
+      "has_region": false,
+      "best_iou": null,
+      "region_ious": [],
+      "trace_path": "sft_data/candidate_exclusion_ab_20261203/A_off/traces/forensic_sft_session_20261203_113051_canong3_canonxt_sub_06__spliced.json"
+    },
+    "editbench__eb_gen_004_cat__edited": {
+      "sample_id": "editbench__eb_gen_004_cat__edited",
+      "dataset": "EditBench",
+      "edited": true,
+      "truth_overall": "Fake",
+      "truth_whole": "AI-generated",
+      "truth_local": "Tampered",
+      "overall": "Uncertain",
+      "whole": "AI-generated",
+      "local": "Uncertain",
+      "report": "probe 高分支持 AI 生成，但 trufor 低分和低可靠性未发现强局部篡改，视觉无异常，故整体 Uncertain。",
+      "synthesis": "probe 高分（0.80164）支持 AI 生成，但 trufor 低分（0.2597）和低可靠性（0.3–0.4）未发现强局部篡改，且视觉无异常，故整体 Uncertain。关键限制是 probe 未校准，其高分可能误判；局部未完全排除篡改可能性。pim 可补充，但其无分数和可靠性图，无法解决当前问题。",
+      "order": [
+        "probe",
+        "trufor"
+      ],
+      "calls": 2,
+      "elapsed_s": 85.96,
+      "triggered": false,
+      "trigger": null,
+      "check_kinds": [
+        "closing_gap",
+        "coverage_review"
+      ],
+      "after_check": null,
+      "called_tool": null,
+      "trigger_ids": [],
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            418,
+            529,
+            793,
+            1000
+          ],
+          "bbox_normalized_1000": [
+            418,
+            529,
+            793,
+            1000
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.191954,
+          "mean_response": 0.681249,
+          "area_fraction": 0.079393,
+          "reliability": 0.423445,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.402497
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            117,
+            837,
+            319,
+            1000
+          ],
+          "bbox_normalized_1000": [
+            117,
+            837,
+            319,
+            1000
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.12863,
+          "mean_response": 0.86243,
+          "area_fraction": 0.022245,
+          "reliability": 0.336117,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.075175
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            401,
+            569,
+            516,
+            738
+          ],
+          "bbox_normalized_1000": [
+            401,
+            569,
+            516,
+            738
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.074614,
+          "mean_response": 0.692221,
+          "area_fraction": 0.011619,
+          "reliability": 0.411688,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.044017
+        }
+      ],
+      "best_candidate_iou": 0.402497,
+      "posthoc_gap_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "posthoc_gap": {
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              418,
+              529,
+              793,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.191954,
+            "mean_response": 0.681249,
+            "area_fraction": 0.079393,
+            "high_response_pixels": 83250,
+            "reliability": 0.423445,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-5c873a927a",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              117,
+              837,
+              319,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.12863,
+            "mean_response": 0.86243,
+            "area_fraction": 0.022245,
+            "high_response_pixels": 23326,
+            "reliability": 0.336117,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-5c873a927a",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              401,
+              569,
+              516,
+              738
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.074614,
+            "mean_response": 0.692221,
+            "area_fraction": 0.011619,
+            "high_response_pixels": 12183,
+            "reliability": 0.411688,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-5c873a927a",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          }
+        ],
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "bboxes": [
+          [
+            418,
+            529,
+            793,
+            1000
+          ],
+          [
+            117,
+            837,
+            319,
+            1000
+          ],
+          [
+            401,
+            569,
+            516,
+            738
+          ]
+        ],
+        "sources": [
+          [
+            "trufor"
+          ],
+          [
+            "trufor"
+          ],
+          [
+            "trufor"
+          ]
+        ],
+        "reliabilities": [
+          0.423445,
+          0.336117,
+          0.411688
+        ]
+      },
+      "has_region": false,
+      "best_iou": null,
+      "region_ious": [],
+      "trace_path": "sft_data/candidate_exclusion_ab_20261203/A_off/traces/forensic_sft_session_20261203_113148_eb_gen_004_cat__edited.json"
+    },
+    "editbench__eb_gen_004_cat__original": {
+      "sample_id": "editbench__eb_gen_004_cat__original",
+      "dataset": "EditBench",
+      "edited": false,
+      "truth_overall": "Fake",
+      "truth_whole": "AI-generated",
+      "truth_local": "Not tampered",
+      "overall": "Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "report": "图像被判定为 AI 生成，局部编辑未发现证据，整体结论为 Fake。",
+      "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.9636），该高分与图像中的‘Imagen’水印、木制狗摆件纹理过于规整等视觉特征一致，支持 AI 生成的判断。局部编辑方面，trufor 工具返回的局部篡改检测分数为 0.2455，低于其 0.5 的诊断阈值，表明无强局部响应，且高响应区域集中在‘Imagen’水印处，该区域为水印，非内容编辑，可靠性高（0.852），因此局部编辑判断为 Not tampered。尽管 AI 生成图像可能包含局部编辑，但当前证据未支持局部篡改，故 local_manipulation 判定为 Not tampered。整体判断为 Fake，因整图来源为 AI 生成，且局部编辑未发现证据，但 AI 生成本身已足以支持 Fake 判定。未调用的 pim 工具虽可补充局部证据，但 trufor 已覆盖该区域且可靠性高，无需调用。",
+      "order": [
+        "probe",
+        "trufor"
+      ],
+      "calls": 2,
+      "elapsed_s": 68.21,
+      "triggered": false,
+      "trigger": null,
+      "check_kinds": [
+        "closing_consistency",
+        "coverage_review"
+      ],
+      "after_check": null,
+      "called_tool": null,
+      "trigger_ids": [],
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            947,
+            854,
+            1000,
+            992
+          ],
+          "bbox_normalized_1000": [
+            947,
+            854,
+            1000,
+            992
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.067619,
+          "mean_response": 0.870985,
+          "area_fraction": 0.006027,
+          "reliability": 0.85205,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": null
+        }
+      ],
+      "best_candidate_iou": null,
+      "posthoc_gap_ids": [
+        "c1"
+      ],
+      "posthoc_gap": {
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              947,
+              854,
+              1000,
+              992
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.067619,
+            "mean_response": 0.870985,
+            "area_fraction": 0.006027,
+            "high_response_pixels": 6320,
+            "reliability": 0.85205,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-3850275b3d",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          }
+        ],
+        "candidate_ids": [
+          "c1"
+        ],
+        "bboxes": [
+          [
+            947,
+            854,
+            1000,
+            992
+          ]
+        ],
+        "sources": [
+          [
+            "trufor"
+          ]
+        ],
+        "reliabilities": [
+          0.85205
+        ]
+      },
+      "has_region": false,
+      "best_iou": null,
+      "region_ious": [],
+      "trace_path": "sft_data/candidate_exclusion_ab_20261203/A_off/traces/forensic_sft_session_20261203_113314_eb_gen_004_cat__original.json"
+    },
+    "editbench__eb_gen_006_cat__original": {
+      "sample_id": "editbench__eb_gen_006_cat__original",
+      "dataset": "EditBench",
+      "edited": false,
+      "truth_overall": "Fake",
+      "truth_whole": "AI-generated",
+      "truth_local": "Not tampered",
+      "overall": "Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "report": "图像被 probe 工具判定为 AI 生成，支持整体 Fake 判定；trufor 工具检测无强局部篡改，支持 local_manipulation=Not tampered。",
+      "synthesis": "probe 工具判定图像为 AI 生成（aigi_discriminator_score=0.9971），支持整体 Fake 判定。trufor 工具检测局部篡改分数为 0.3130（低于阈值），其高响应区域为右下角水印，非内容篡改，支持 local_manipulation=Not tampered。pim 未调用，因其对局部结论无实质影响。整图 AI 生成即整体 Fake，无需依赖局部编辑证据。",
+      "order": [
+        "probe",
+        "trufor"
+      ],
+      "calls": 2,
+      "elapsed_s": 80.9,
+      "triggered": false,
+      "trigger": null,
+      "check_kinds": [
+        "closing_consistency",
+        "coverage_review"
+      ],
+      "after_check": null,
+      "called_tool": null,
+      "trigger_ids": [],
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            948,
+            854,
+            1000,
+            993
+          ],
+          "bbox_normalized_1000": [
+            948,
+            854,
+            1000,
+            993
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.067893,
+          "mean_response": 0.869105,
+          "area_fraction": 0.006103,
+          "reliability": 0.86782,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            930,
+            986,
+            944,
+            994
+          ],
+          "bbox_normalized_1000": [
+            930,
+            986,
+            944,
+            994
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.004259,
+          "mean_response": 0.540906,
+          "area_fraction": 6.2e-05,
+          "reliability": 0.872594,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": null
+        }
+      ],
+      "best_candidate_iou": null,
+      "posthoc_gap_ids": [
+        "c1",
+        "c2"
+      ],
+      "posthoc_gap": {
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              948,
+              854,
+              1000,
+              993
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.067893,
+            "mean_response": 0.869105,
+            "area_fraction": 0.006103,
+            "high_response_pixels": 6399,
+            "reliability": 0.86782,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-41db12739a",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              930,
+              986,
+              944,
+              994
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.004259,
+            "mean_response": 0.540906,
+            "area_fraction": 6.2e-05,
+            "high_response_pixels": 65,
+            "reliability": 0.872594,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-41db12739a",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          }
+        ],
+        "candidate_ids": [
+          "c1",
+          "c2"
+        ],
+        "bboxes": [
+          [
+            948,
+            854,
+            1000,
+            993
+          ],
+          [
+            930,
+            986,
+            944,
+            994
+          ]
+        ],
+        "sources": [
+          [
+            "trufor"
+          ],
+          [
+            "trufor"
+          ]
+        ],
+        "reliabilities": [
+          0.86782,
+          0.872594
+        ]
+      },
+      "has_region": false,
+      "best_iou": null,
+      "region_ious": [],
+      "trace_path": "sft_data/candidate_exclusion_ab_20261203/A_off/traces/forensic_sft_session_20261203_113422_eb_gen_006_cat__original.json"
+    }
+  },
+  "B": {
+    "autosplice__39436__1__q95": {
+      "sample_id": "autosplice__39436__1__q95",
+      "dataset": "AutoSplice",
+      "edited": true,
+      "truth_overall": "Fake",
+      "truth_whole": "Real",
+      "truth_local": "Tampered",
+      "overall": "Real",
+      "whole": "Real",
+      "local": "Not tampered",
+      "report": "图像整体为真实拍摄，无局部编辑痕迹。",
+      "synthesis": "图像整体由 probe 工具判定为真实拍摄（aigi_discriminator_score=0.014738，远低于阈值 0.5）。局部编辑方面，trufor 工具检测到高响应区域，但 pim 工具的异常热图显示该区域内容自然，无局部编辑痕迹，且 trufor 的可靠性高（0.826769），因此局部编辑判断为 Not tampered。证据充分，无重要未解决疑问，结论为 Real。",
+      "order": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "calls": 3,
+      "elapsed_s": 90.32,
+      "triggered": false,
+      "trigger": null,
+      "check_kinds": [
+        "coverage_review"
+      ],
+      "after_check": null,
+      "called_tool": null,
+      "trigger_ids": [],
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            359,
+            141,
+            1000,
+            430
+          ],
+          "bbox_normalized_1000": [
+            359,
+            141,
+            1000,
+            430
+          ],
+          "sources": [
+            "pim",
+            "trufor"
+          ],
+          "rank_score": 0.2939,
+          "mean_response": 0.946533,
+          "area_fraction": 0.106313,
+          "reliability": 0.827101,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.937848
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            359,
+            143,
+            469,
+            245
+          ],
+          "bbox_normalized_1000": [
+            359,
+            143,
+            469,
+            245
+          ],
+          "sources": [
+            "pim"
+          ],
+          "rank_score": 0.046346,
+          "mean_response": 0.63298,
+          "area_fraction": 0.005361,
+          "reliability": null,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.059767
+        }
+      ],
+      "best_candidate_iou": 0.937848,
+      "posthoc_gap_ids": [
+        "c1",
+        "c2"
+      ],
+      "posthoc_gap": {
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              359,
+              141,
+              1000,
+              430
+            ],
+            "sources": [
+              "pim",
+              "trufor"
+            ],
+            "rank_score": 0.2939,
+            "mean_response": 0.946533,
+            "area_fraction": 0.106313,
+            "high_response_pixels": 10451,
+            "reliability": 0.827101,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-dc4b64b25d",
+                "panels": "anomaly + confidence maps"
+              },
+              {
+                "expert": "pim",
+                "evidence_id": "E-5a03641390",
+                "panels": "PIM anomaly map"
+              }
+            ],
+            "merged_from": [
+              "pim",
+              "trufor"
+            ],
+            "merge_iou": 0.809588
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              359,
+              143,
+              469,
+              245
+            ],
+            "sources": [
+              "pim"
+            ],
+            "rank_score": 0.046346,
+            "mean_response": 0.63298,
+            "area_fraction": 0.005361,
+            "high_response_pixels": 527,
+            "reliability": null,
+            "reliability_source": null,
+            "aligned_evidence": [
+              {
+                "expert": "pim",
+                "evidence_id": "E-5a03641390",
+                "panels": "PIM anomaly map"
+              }
+            ]
+          }
+        ],
+        "candidate_ids": [
+          "c1",
+          "c2"
+        ],
+        "bboxes": [
+          [
+            359,
+            141,
+            1000,
+            430
+          ],
+          [
+            359,
+            143,
+            469,
+            245
+          ]
+        ],
+        "sources": [
+          [
+            "pim",
+            "trufor"
+          ],
+          [
+            "pim"
+          ]
+        ],
+        "reliabilities": [
+          0.827101,
+          null
+        ]
+      },
+      "has_region": false,
+      "best_iou": null,
+      "region_ious": [],
+      "trace_path": "sft_data/candidate_exclusion_ab_20261203/B_on/traces/forensic_sft_session_20261203_113551_39436_1.json"
+    },
+    "columbia__canong3_canonxt_sub_06__spliced": {
+      "sample_id": "columbia__canong3_canonxt_sub_06__spliced",
+      "dataset": "Columbia",
+      "edited": true,
+      "truth_overall": "Fake",
+      "truth_whole": "Real",
+      "truth_local": "Tampered",
+      "overall": "Uncertain",
+      "whole": "Real",
+      "local": "Uncertain",
+      "report": "整图来源支持真实拍摄，但局部编辑未确认，故整体判定为 Uncertain。",
+      "synthesis": "整图来源 probe 显示 AI 生成概率极低（0.0269），支持图像为真实拍摄；局部工具 trufor 显示全图高响应（0.8321），但无具体内容异常，可靠性中等，故局部判断为 Uncertain。整体判定为 Uncertain，因局部编辑状态未知。",
+      "order": [
+        "probe",
+        "trufor"
+      ],
+      "calls": 2,
+      "elapsed_s": 57.42,
+      "triggered": false,
+      "trigger": null,
+      "check_kinds": [
+        "closing_gap",
+        "coverage_review"
+      ],
+      "after_check": null,
+      "called_tool": null,
+      "trigger_ids": [],
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "bbox_normalized_1000": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.832925,
+          "mean_response": 0.836117,
+          "area_fraction": 0.992379,
+          "reliability": 0.558305,
+          "local": false,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.301056
+        }
+      ],
+      "best_candidate_iou": 0.301056,
+      "posthoc_gap_ids": [],
+      "posthoc_gap": null,
+      "has_region": false,
+      "best_iou": null,
+      "region_ious": [],
+      "trace_path": "sft_data/candidate_exclusion_ab_20261203/B_on/traces/forensic_sft_session_20261203_113721_canong3_canonxt_sub_06__spliced.json"
+    },
+    "editbench__eb_gen_004_cat__edited": {
+      "sample_id": "editbench__eb_gen_004_cat__edited",
+      "dataset": "EditBench",
+      "edited": true,
+      "truth_overall": "Fake",
+      "truth_whole": "AI-generated",
+      "truth_local": "Tampered",
+      "overall": "Uncertain",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "report": "probe 高分支持 AI 生成，trufor 未发现局部篡改，视觉无异常，故整体 Uncertain。",
+      "synthesis": "probe 高分（0.80164）支持 AI 生成，但 trufor 未发现局部篡改（分数 0.2597，低于阈值），且视觉无异常，故整体 Uncertain。关键限制是 probe 未校准，其高分可能误判；局部未被证实篡改，但无法排除 AI 生成。pim 未调用，因其 map-only 且 trufor 已覆盖主要区域，补充测量不会改变结论。",
+      "order": [
+        "probe",
+        "trufor"
+      ],
+      "calls": 2,
+      "elapsed_s": 87.12,
+      "triggered": false,
+      "trigger": null,
+      "check_kinds": [
+        "closing_gap",
+        "coverage_review"
+      ],
+      "after_check": null,
+      "called_tool": null,
+      "trigger_ids": [],
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            418,
+            529,
+            793,
+            1000
+          ],
+          "bbox_normalized_1000": [
+            418,
+            529,
+            793,
+            1000
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.191954,
+          "mean_response": 0.681249,
+          "area_fraction": 0.079393,
+          "reliability": 0.423445,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.402497
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            117,
+            837,
+            319,
+            1000
+          ],
+          "bbox_normalized_1000": [
+            117,
+            837,
+            319,
+            1000
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.12863,
+          "mean_response": 0.86243,
+          "area_fraction": 0.022245,
+          "reliability": 0.336117,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.075175
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            401,
+            569,
+            516,
+            738
+          ],
+          "bbox_normalized_1000": [
+            401,
+            569,
+            516,
+            738
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.074614,
+          "mean_response": 0.692221,
+          "area_fraction": 0.011619,
+          "reliability": 0.411688,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": 0.044017
+        }
+      ],
+      "best_candidate_iou": 0.402497,
+      "posthoc_gap_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "posthoc_gap": {
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              418,
+              529,
+              793,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.191954,
+            "mean_response": 0.681249,
+            "area_fraction": 0.079393,
+            "high_response_pixels": 83250,
+            "reliability": 0.423445,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-5c873a927a",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              117,
+              837,
+              319,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.12863,
+            "mean_response": 0.86243,
+            "area_fraction": 0.022245,
+            "high_response_pixels": 23326,
+            "reliability": 0.336117,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-5c873a927a",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              401,
+              569,
+              516,
+              738
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.074614,
+            "mean_response": 0.692221,
+            "area_fraction": 0.011619,
+            "high_response_pixels": 12183,
+            "reliability": 0.411688,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-5c873a927a",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          }
+        ],
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "bboxes": [
+          [
+            418,
+            529,
+            793,
+            1000
+          ],
+          [
+            117,
+            837,
+            319,
+            1000
+          ],
+          [
+            401,
+            569,
+            516,
+            738
+          ]
+        ],
+        "sources": [
+          [
+            "trufor"
+          ],
+          [
+            "trufor"
+          ],
+          [
+            "trufor"
+          ]
+        ],
+        "reliabilities": [
+          0.423445,
+          0.336117,
+          0.411688
+        ]
+      },
+      "has_region": false,
+      "best_iou": null,
+      "region_ious": [],
+      "trace_path": "sft_data/candidate_exclusion_ab_20261203/B_on/traces/forensic_sft_session_20261203_113819_eb_gen_004_cat__edited.json"
+    },
+    "editbench__eb_gen_004_cat__original": {
+      "sample_id": "editbench__eb_gen_004_cat__original",
+      "dataset": "EditBench",
+      "edited": false,
+      "truth_overall": "Fake",
+      "truth_whole": "AI-generated",
+      "truth_local": "Not tampered",
+      "overall": "Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "report": "图像被判定为 AI 生成，局部编辑未发现篡改，整体结论为 Fake。",
+      "synthesis": "图像整体被 probe 工具判定为 AI 生成（aigi_discriminator_score=0.9636），该高分与图像中的‘Imagen’水印、木制狗摆件纹理过于规整等视觉特征一致，支持 AI 生成的判断。局部编辑方面，trufor 工具返回的局部篡改检测分数为 0.2455，低于其 0.5 的诊断阈值，表明无强局部响应，且高响应区域集中在‘Imagen’水印处，该区域为水印，非内容编辑，可靠性高（0.852），因此局部编辑判断为 Not tampered。尽管 AI 生成图像可能包含局部编辑，但当前证据支持 Not tampered，且整图来源已明确为 AI 生成，因此整体判断为 Fake。未调用的 pim 工具虽可补充局部证据，但 trufor 已覆盖该区域且可靠性高，无需再调用。",
+      "order": [
+        "probe",
+        "trufor"
+      ],
+      "calls": 2,
+      "elapsed_s": 72.48,
+      "triggered": false,
+      "trigger": null,
+      "check_kinds": [
+        "closing_consistency",
+        "coverage_review"
+      ],
+      "after_check": null,
+      "called_tool": null,
+      "trigger_ids": [],
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            947,
+            854,
+            1000,
+            992
+          ],
+          "bbox_normalized_1000": [
+            947,
+            854,
+            1000,
+            992
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.067619,
+          "mean_response": 0.870985,
+          "area_fraction": 0.006027,
+          "reliability": 0.85205,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": null
+        }
+      ],
+      "best_candidate_iou": null,
+      "posthoc_gap_ids": [
+        "c1"
+      ],
+      "posthoc_gap": {
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              947,
+              854,
+              1000,
+              992
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.067619,
+            "mean_response": 0.870985,
+            "area_fraction": 0.006027,
+            "high_response_pixels": 6320,
+            "reliability": 0.85205,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-3850275b3d",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          }
+        ],
+        "candidate_ids": [
+          "c1"
+        ],
+        "bboxes": [
+          [
+            947,
+            854,
+            1000,
+            992
+          ]
+        ],
+        "sources": [
+          [
+            "trufor"
+          ]
+        ],
+        "reliabilities": [
+          0.85205
+        ]
+      },
+      "has_region": false,
+      "best_iou": null,
+      "region_ious": [],
+      "trace_path": "sft_data/candidate_exclusion_ab_20261203/B_on/traces/forensic_sft_session_20261203_113946_eb_gen_004_cat__original.json"
+    },
+    "editbench__eb_gen_006_cat__original": {
+      "sample_id": "editbench__eb_gen_006_cat__original",
+      "dataset": "EditBench",
+      "edited": false,
+      "truth_overall": "Fake",
+      "truth_whole": "AI-generated",
+      "truth_local": "Not tampered",
+      "overall": "Fake",
+      "whole": "AI-generated",
+      "local": "Not tampered",
+      "report": "图像被 probe 工具判定为 AI 生成，支持整体 Fake 判定；trufor 工具局部篡改检测分数低，且其异常图高响应区域与水印重合，水印为图像生成的一部分，故局部判断为 Not tampered。",
+      "synthesis": "probe 工具判定图像为 AI 生成（aigi_discriminator_score=0.9971），支持整体 Fake 判定。trufor 工具局部篡改检测分数为 0.3130（低于阈值），其异常图高响应区域集中在右下角水印，但该区域可靠性高且异常响应未达阈值，结合原图内容，水印为图像生成的一部分，非编辑痕迹，故局部判断为 Not tampered。未调用 pim 因其为 map-only 工具，无法补充 trufor 的可靠性或内容判断，且 trufor 已足够支持局部结论。",
+      "order": [
+        "probe",
+        "trufor"
+      ],
+      "calls": 2,
+      "elapsed_s": 78.36,
+      "triggered": false,
+      "trigger": null,
+      "check_kinds": [
+        "closing_consistency",
+        "coverage_review"
+      ],
+      "after_check": null,
+      "called_tool": null,
+      "trigger_ids": [],
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            948,
+            854,
+            1000,
+            993
+          ],
+          "bbox_normalized_1000": [
+            948,
+            854,
+            1000,
+            993
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.067893,
+          "mean_response": 0.869105,
+          "area_fraction": 0.006103,
+          "reliability": 0.86782,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            930,
+            986,
+            944,
+            994
+          ],
+          "bbox_normalized_1000": [
+            930,
+            986,
+            944,
+            994
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.004259,
+          "mean_response": 0.540906,
+          "area_fraction": 6.2e-05,
+          "reliability": 0.872594,
+          "local": true,
+          "explained": false,
+          "snippets": [],
+          "mask_iou": null
+        }
+      ],
+      "best_candidate_iou": null,
+      "posthoc_gap_ids": [
+        "c1",
+        "c2"
+      ],
+      "posthoc_gap": {
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              948,
+              854,
+              1000,
+              993
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.067893,
+            "mean_response": 0.869105,
+            "area_fraction": 0.006103,
+            "high_response_pixels": 6399,
+            "reliability": 0.86782,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-41db12739a",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              930,
+              986,
+              944,
+              994
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "rank_score": 0.004259,
+            "mean_response": 0.540906,
+            "area_fraction": 6.2e-05,
+            "high_response_pixels": 65,
+            "reliability": 0.872594,
+            "reliability_source": "trufor",
+            "aligned_evidence": [
+              {
+                "expert": "trufor",
+                "evidence_id": "E-41db12739a",
+                "panels": "anomaly + confidence maps"
+              }
+            ]
+          }
+        ],
+        "candidate_ids": [
+          "c1",
+          "c2"
+        ],
+        "bboxes": [
+          [
+            948,
+            854,
+            1000,
+            993
+          ],
+          [
+            930,
+            986,
+            944,
+            994
+          ]
+        ],
+        "sources": [
+          [
+            "trufor"
+          ],
+          [
+            "trufor"
+          ]
+        ],
+        "reliabilities": [
+          0.86782,
+          0.872594
+        ]
+      },
+      "has_region": false,
+      "best_iou": null,
+      "region_ious": [],
+      "trace_path": "sft_data/candidate_exclusion_ab_20261203/B_on/traces/forensic_sft_session_20261203_114058_eb_gen_006_cat__original.json"
+    }
+  }
+}
