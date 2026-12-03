@@ -8615,3 +8615,25 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
   本地运行日志 `.../deep.log`（`.log` 默认不提交）。
 - 目标测试：**104 passed**；全量 `pytest -q`：**1768 passed, 4 skipped**。
 - 掩码只用于离线 bbox IoU；未合并 main、未训练、未改检查归属/重放。
+
+### 14.61 2026-12-03 工具状态表述修复与 12 图 main/实验分支对照
+
+**计划**
+
+- 基线 `5b4500fb`；先修 `_normalize_measured_tool_status`：已测量工具被写成
+  “未调用的 X 工具”时也要纠正；确实未调用的 X 保留原意。补两个回归。
+- 选 12 张未参与规则调整的图：AutoSplice、Columbia、EditBench 各 4 张，
+  其中 6 张编辑图、6 张未编辑图；未编辑至少一张带可见水印。
+- 用同一清单比较 main（`a36f24b8`）与修复后的实验分支：Base Qwen、
+  non-thinking、PROBE/TruFor/PIM、FIRST LOOK=false、LAST CHECK=true、
+  aligned_pim、同一专家缓存；两组从原图自主调用深判。掩码只做离线评分。
+- 报告整图/局部/总体、局部检出、定位 IoU、未编辑误报、弃权、调用次数；
+  逐图说明新增检出/退化来自工具选择、局部证据判断还是结案。
+- 按原编号更新 `KNOWN_ISSUES.md`；本轮不改 PROBE 整图判读、不做规则去重/
+  游离检查，不合并 main。
+
+**状态**
+
+- [x] 工具状态回归修复
+- [ ] 12 图清单与 main/实验分支正式深判
+- [ ] 对照报告与 KNOWN_ISSUES/操作日志

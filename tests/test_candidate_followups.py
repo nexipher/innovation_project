@@ -304,6 +304,24 @@ def test_measured_tool_status_contradiction_is_normalized():
     assert "未调用" not in corrected
 
 
+def test_measured_pim_with_de_is_corrected():
+    text = "未调用的 pim 工具已提供补充证据。"
+    corrected, changes = _normalize_measured_tool_status(
+        text, ["probe", "trufor", "pim"])
+    assert changes == 1
+    assert "PIM 已测量" in corrected
+    assert "未调用" not in corrected
+
+
+def test_unmeasured_pim_keeps_uncalled_wording():
+    text = "未调用的 pim 工具可作为补充证据。"
+    corrected, changes = _normalize_measured_tool_status(
+        text, ["probe", "trufor"])
+    assert changes == 0
+    assert corrected == text
+    assert "未调用" in corrected
+
+
 def test_candidate_assessment_audit_requires_id_and_term_in_same_sentence():
     candidates = [{
         "candidate_id": "c1",

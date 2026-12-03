@@ -458,7 +458,7 @@ def _normalize_measured_tool_status(text: str,
         escaped = re.escape(tool)
         pattern = re.compile(
             rf"(?i)(?:\b{escaped}\b\s*(?:工具)?\s*(?:未调用|未使用|未测量|未执行)"
-            rf"|(?:未调用|未使用|未测量|未执行)\s*(?:工具)?\s*\b{escaped}\b)")
+            rf"|(?:未调用|未使用|未测量|未执行)\s*(?:的)?\s*(?:工具)?\s*\b{escaped}\b)")
         corrected, count = pattern.subn(
             f"{display.get(tool.lower(), tool)} 已测量", corrected)
         changes += count
