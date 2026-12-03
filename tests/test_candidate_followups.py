@@ -74,6 +74,18 @@ def test_stable_ids_keep_previous_region_and_mint_new_full_frame_id():
     assert len({item["candidate_id"] for item in assigned}) == 3
 
 
+def test_local_36_percent_bbox_does_not_match_a_later_full_frame_region():
+    previous = [{
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [200, 200, 800, 800],
+        "area_fraction": 0.36,
+    }]
+    new = [{"bbox_normalized_1000": [0, 0, 1000, 1000]}]
+    assigned = assign_stable_ids(new, previous)
+    assert assigned[0]["candidate_id"] != "c1"
+    assert assigned[0]["candidate_id"] == "c2"
+
+
 def test_candidate_exclusion_gap_requires_same_region_explanation():
     candidates = [{
         "candidate_id": "c1",
@@ -88,10 +100,21 @@ def test_candidate_exclusion_gap_requires_same_region_explanation():
     }]
     missing = _candidate_exclusion_gap("局部没有编辑。", candidates)
     assert missing and missing["candidate_ids"] == ["c1"]
+    only_id = _candidate_exclusion_gap("已查看 c1，局部无编辑。", candidates)
+    assert only_id and only_id["candidate_ids"] == ["c1"]
+    coincidental = _candidate_exclusion_gap(
+        "分数 0.100、0.100、0.300、0.300，局部无编辑。", candidates)
+    assert coincidental and coincidental["candidate_ids"] == ["c1"]
+    separate_sentences = _candidate_exclusion_gap(
+        "已查看 c1。水印和自然边缘已排除。", candidates)
+    assert separate_sentences and separate_sentences["candidate_ids"] == ["c1"]
     explained = _candidate_exclusion_gap(
         "c1 的热区 [100,100,300,300] 是自然边缘和压缩纹理，已排除。",
         candidates)
     assert explained is None
+    bbox_explained = _candidate_exclusion_gap(
+        "区域 [100,100,300,300] 的水印和自然边缘已排除。", candidates)
+    assert bbox_explained is None
 
 
 def test_missing_explanation_triggers_once(tmp_path):

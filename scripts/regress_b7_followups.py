@@ -56,7 +56,14 @@ def check_stable_ids():
     assert by_bbox[tiny_bbox] == "c2", by_bbox
     assert by_bbox[full_bbox] not in ("c1", "c2"), by_bbox
     assert len(set(by_bbox.values())) == 3, by_bbox
+    local36 = assign_stable_ids(
+        [{"bbox_normalized_1000": [0, 0, 1000, 1000]}],
+        [{"candidate_id": "c1",
+          "bbox_normalized_1000": [200, 200, 800, 800],
+          "area_fraction": 0.36}])
+    assert local36[0]["candidate_id"] != "c1", local36
     print("PASS stable IDs:", by_bbox)
+    print("PASS 36% local bbox -> full-frame new ID:", local36[0]["candidate_id"])
 
 
 def check_exclusion_contrast():
@@ -67,12 +74,21 @@ def check_exclusion_contrast():
         "reliability": 0.91,
     }]
     missing = _candidate_exclusion_gap("局部没有编辑。", candidates)
+    only_id = _candidate_exclusion_gap("已查看 c1，局部无编辑。", candidates)
+    coincidental = _candidate_exclusion_gap(
+        "分数 0.100、0.100、0.300、0.300，局部无编辑。", candidates)
     explained = _candidate_exclusion_gap(
         "c1 的 [100,100,300,300] 对应自然边缘和压缩纹理，已排除。",
         candidates)
+    bbox_explained = _candidate_exclusion_gap(
+        "区域 [100,100,300,300] 的水印和自然边缘已排除。", candidates)
     assert missing and missing["candidate_ids"] == ["c1"], missing
+    assert only_id and only_id["candidate_ids"] == ["c1"], only_id
+    assert coincidental and coincidental["candidate_ids"] == ["c1"], coincidental
     assert explained is None, explained
-    print("PASS exclusion contrast: missing=triggered, explained=skipped")
+    assert bbox_explained is None, bbox_explained
+    print("PASS exclusion contrast: missing/ID-only/coincidental=triggered; "
+          "same-region explanation=skipped")
 
 
 def check_merged_feedback():

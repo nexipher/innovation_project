@@ -382,14 +382,33 @@ def _candidate_is_local(candidate: dict) -> bool:
     return not (isinstance(area, (int, float)) and float(area) >= 0.98)
 
 
-def _candidate_referenced(output: str, candidate: dict) -> bool:
+_COORDINATE_GROUP = re.compile(
+    r"\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]")
+_EXCLUSION_BASIS = re.compile(
+    r"(水印|自然边缘|自然纹理|自然过渡|压缩|块效应|噪点|阴影|光照|背景|"
+    r"接缝|纹理|边缘|过渡|模糊|JPEG|logo|watermark|compression|"
+    r"texture|edge|shadow|lighting|background|boundary|transition)", re.I)
+
+
+def _candidate_segment_has_reference(segment: str, candidate: dict) -> bool:
     cid = str(candidate.get("candidate_id") or "")
-    if cid and re.search(r"\b" + re.escape(cid) + r"\b", output or "", re.I):
+    if cid and re.search(r"\b" + re.escape(cid) + r"\b", segment, re.I):
         return True
     bbox = candidate.get("bbox_normalized_1000")
-    if isinstance(bbox, list) and len(bbox) == 4:
-        wanted = [str(int(round(float(v)))) for v in bbox]
-        if all(value in (output or "") for value in wanted):
+    if not (isinstance(bbox, list) and len(bbox) == 4):
+        return False
+    wanted = tuple(int(round(float(v))) for v in bbox)
+    for match in _COORDINATE_GROUP.finditer(segment):
+        if tuple(int(v) for v in match.groups()) == wanted:
+            return True
+    return False
+
+
+def _candidate_explained(output: str, candidate: dict) -> bool:
+    """Candidate ID or exact bbox plus a concrete exclusion basis in one sentence."""
+    for segment in re.split(r"[。；;\n]", output or ""):
+        if (_candidate_segment_has_reference(segment, candidate)
+                and _EXCLUSION_BASIS.search(segment)):
             return True
     return False
 
@@ -400,7 +419,7 @@ def _candidate_exclusion_gap(output: str,
     material = [item for item in candidates
                 if isinstance(item, dict) and _candidate_is_local(item)]
     unexplained = [item for item in material
-                   if not _candidate_referenced(output, item)]
+                   if not _candidate_explained(output, item)]
     if not unexplained:
         return None
     return {

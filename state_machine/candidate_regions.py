@@ -163,6 +163,17 @@ def _normalized_bbox_iou(left, right) -> float:
     return inter / union if union > 0 else 0.0
 
 
+def _candidate_class(candidate: dict) -> str:
+    """Full-frame and local candidates are matched separately for IDs."""
+    bbox = candidate.get("bbox_normalized_1000")
+    if bbox == [0, 0, 1000, 1000]:
+        return "full"
+    area = candidate.get("area_fraction")
+    if isinstance(area, (int, float)) and float(area) >= 0.98:
+        return "full"
+    return "local"
+
+
 def assign_stable_ids(candidates: List[dict],
                       previous: Optional[List[dict]] = None) -> List[dict]:
     """Reuse a prior candidate ID for the same region; mint IDs for new ones.
@@ -176,6 +187,8 @@ def assign_stable_ids(candidates: List[dict],
     pairs = []
     for p_index, old in enumerate(prior):
         for n_index, new in enumerate(out):
+            if _candidate_class(old) != _candidate_class(new):
+                continue
             iou = _normalized_bbox_iou(
                 old.get("bbox_normalized_1000"),
                 new.get("bbox_normalized_1000"))
