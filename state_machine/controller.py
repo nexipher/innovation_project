@@ -750,14 +750,16 @@ def _same_region_citation_findings(output: str,
                          f"（{pim_other.get('evidence_id') or '无证据 ID'}），")
             why = (f"{cid} {bbox} 只有 TruFor 来源"
                    f"（{trufor.get('evidence_id') or '无证据 ID'}）；"
-                   f"{extra}与 {cid} 的候选框无实际交集（overlap 为空/0）。"
+                   f"{extra}当前候选证据未确认 {cid} 与 PIM 热区有足够的"
+                   f"热区重叠（overlap 为空/0）。"
                    f"两位都已调用或 PIM 在请求框内有响应，不能代替热区交集。")
         elif not overlap.get("high_response_pixels"):
             why = (f"{cid} {bbox} 同时有 TruFor "
                    f"{trufor.get('bbox_normalized_1000')}"
                    f"（{trufor.get('evidence_id')}）和 PIM "
                    f"{pim.get('bbox_normalized_1000')}（{pim.get('evidence_id')}），"
-                   f"但实际 mask 交集为空/0；不能写成同区一致支持。")
+                   f"但当前候选证据未确认足够的热区重叠"
+                   f"（实际 mask 交集为空/0）；不能写成同区一致支持。")
         else:
             expected = {
                 "TruFor": trufor.get("evidence_id"),

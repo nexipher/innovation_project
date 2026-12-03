@@ -8734,3 +8734,30 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
 - 对照报告：`sft_data/same_region_check_20261203/comparison/{report.md,per_image.json}`；
   trace：`sft_data/same_region_check_20261203/deep_v2/traces/`。
   全量 `pytest -q` **1775 passed, 4 skipped**。未切 Thinking、未合并 main。
+
+### 14.63 2026-12-03 同区提示措辞 + 24 图固定版本 main/分支对照
+
+**计划**
+
+- 以 `cd669046` 为起点，只改同区引用纠正提示的措辞：把“实际交集为
+  零/无实际交集”改为“当前候选证据未确认足够的热区重叠”，保留现有
+  触发、判定和一次复核逻辑；补/改回归后提交并固定本实验版本。
+- 预先固定 24 张：AutoSplice、Columbia、EditBench 各 4 张编辑 +
+  4 张未编辑。按源图排除此前用于调规则或分析错例的样本及其变体，
+  重点排除最近三图与 12 图开发回归；Columbia 若现有清单不足，可从
+  未用 raw 源图按既有 q95 流程新增。清单在运行前落盘，掩码只离线评分。
+- 同一批图比较 main `a36f24b8` 与固定后的实验分支：两组均从原图开始
+  自主深判，Base Qwen、non-thinking、PROBE/TruFor/PIM、FIRST LOOK=false、
+  LAST CHECK=true、aligned_pim、同一专家缓存。
+- 汇报整图、局部、总体；重点比较编辑图局部检出、定位 IoU、未编辑图
+  局部误报、弃权和实际调用次数。弃权单列、不算检出；逐图列新增检出
+  和新增误报，并把差异归因为工具选择、证据解读或结案。
+- 按原编号更新 `KNOWN_ISSUES.md`，附样本清单、报告、trace 路径和
+  提交号；给出是否值得提 PR 的判断。暂不合入 main。
+
+**状态**
+
+- [ ] 措辞修改与回归
+- [ ] 24 图清单冻结
+- [ ] main / 实验分支深判
+- [ ] 对照报告、KNOWN_ISSUES、操作日志与 PR 判断

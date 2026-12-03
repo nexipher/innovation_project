@@ -352,7 +352,9 @@ def test_same_region_claim_rejects_pim_hotspot_borrowed_from_another_candidate()
     assert len(findings) == 1
     assert findings[0]["candidate_id"] == "c1"
     assert "PIM 的实际热区" in findings[0]["why"]
-    assert "无实际交集" in findings[0]["why"]
+    assert "当前候选证据未确认" in findings[0]["why"]
+    assert "足够的热区重叠" in findings[0]["why"]
+    assert "无实际交集" not in findings[0]["why"]
     assert "不要再调用专家" in _same_region_correction(findings)
 
 
@@ -386,6 +388,8 @@ def test_same_region_claim_rejects_both_called_but_no_actual_overlap():
     findings = _same_region_citation_findings(text, [c1])
     assert len(findings) == 1
     assert findings[0]["candidate_id"] == "c1"
+    assert "当前候选证据未确认" in findings[0]["why"]
+    assert "足够的热区重叠" in findings[0]["why"]
     assert "实际 mask 交集为空" in findings[0]["why"]
 
 
