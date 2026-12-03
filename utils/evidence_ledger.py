@@ -472,6 +472,44 @@ class Ledger:
                         name = f"candidate_regions.{cid}.bbox.{key}"
                         record.fields[name] = float(value)
                         record.delivered[name] = float(value)
+                for source_name, stats in (
+                        candidate.get("per_source") or {}).items():
+                    if not isinstance(stats, dict):
+                        continue
+                    prefix = f"candidate_regions.{cid}.per_source.{source_name}"
+                    for key in ("mean_response", "area_fraction",
+                                "high_response_pixels", "reliability"):
+                        value = stats.get(key)
+                        if isinstance(value, (int, float)):
+                            name = f"{prefix}.{key}"
+                            record.fields[name] = float(value)
+                            record.delivered[name] = float(value)
+                    for key, value in zip(
+                            ("ymin", "xmin", "ymax", "xmax"),
+                            stats.get("bbox_normalized_1000") or []):
+                        if isinstance(value, (int, float)):
+                            name = f"{prefix}.bbox.{key}"
+                            record.fields[name] = float(value)
+                            record.delivered[name] = float(value)
+                overlap = candidate.get("overlap")
+                if isinstance(overlap, dict):
+                    prefix = f"candidate_regions.{cid}.overlap"
+                    for key in ("area_fraction", "high_response_pixels",
+                                "mask_iou", "overlap_fraction_of_trufor",
+                                "overlap_fraction_of_pim",
+                                "trufor_reliability_mean"):
+                        value = overlap.get(key)
+                        if isinstance(value, (int, float)):
+                            name = f"{prefix}.{key}"
+                            record.fields[name] = float(value)
+                            record.delivered[name] = float(value)
+                    for key, value in zip(
+                            ("ymin", "xmin", "ymax", "xmax"),
+                            overlap.get("bbox_normalized_1000") or []):
+                        if isinstance(value, (int, float)):
+                            name = f"{prefix}.bbox.{key}"
+                            record.fields[name] = float(value)
+                            record.delivered[name] = float(value)
             for name, value in (token.get("calibrated_likelihood") or {}).items():
                 if isinstance(value, (int, float)):
                     record.fields[f"calibrated_likelihood.{name}"] = float(value)

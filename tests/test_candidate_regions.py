@@ -38,9 +38,16 @@ def test_candidates_merge_overlapping_masks_and_keep_unique_regions():
     assert merged["reliability_source"] == "trufor"
     assert merged["reliability"] > 0.8
     assert merged["merge_iou"] >= 0.20
+    assert merged["per_source"]["trufor"]["bbox_normalized_1000"] == [100, 100, 300, 300]
+    assert merged["per_source"]["pim"]["bbox_normalized_1000"] == [150, 150, 250, 250]
+    assert merged["per_source"]["pim"]["reliability"] is None
+    assert merged["overlap"]["bbox_normalized_1000"] == [150, 150, 250, 250]
+    assert merged["overlap"]["trufor_reliability_mean"] > 0.8
     unique = next(c for c in candidates if c["sources"] == ["trufor"]
                   and c["candidate_id"] != merged["candidate_id"])
     assert unique["bbox_normalized_1000"] == [700, 800, 800, 900]
+    assert unique["per_source"]["trufor"]["mean_response"] > 0
+    assert "overlap" not in unique
 
 
 def test_single_pim_source_has_no_reliability():
@@ -97,6 +104,10 @@ def test_controller_delivers_candidates_to_the_visible_local_evidence(tmp_path):
     assert visible["candidate_regions"][0]["candidate_id"] == "c1"
     assert visible["candidate_regions_note"]
     assert visible["candidate_regions"][0]["bbox_normalized_1000"]
+    assert "trufor" in visible["candidate_regions"][0]["per_source"]
+    assert "pim" in visible["candidate_regions"][0]["per_source"]
+    assert visible["candidate_regions"][0]["per_source"]["pim"]["reliability"] is None
+    assert visible["candidate_regions"][0]["overlap"]["bbox_normalized_1000"]
 
 
 def test_candidate_numbers_are_registered_as_delivered_evidence():
@@ -118,6 +129,29 @@ def test_candidate_numbers_are_registered_as_delivered_evidence():
             "area_fraction": 0.04,
             "high_response_pixels": 40,
             "reliability": 0.85,
+            "per_source": {
+                "trufor": {
+                    "bbox_normalized_1000": [100, 200, 300, 400],
+                    "mean_response": 0.9,
+                    "area_fraction": 0.04,
+                    "high_response_pixels": 40,
+                    "reliability": 0.85,
+                },
+                "pim": {
+                    "bbox_normalized_1000": [150, 220, 280, 380],
+                    "mean_response": 0.7,
+                    "area_fraction": 0.03,
+                    "high_response_pixels": 30,
+                    "reliability": None,
+                },
+            },
+            "overlap": {
+                "bbox_normalized_1000": [150, 220, 280, 380],
+                "area_fraction": 0.02,
+                "high_response_pixels": 20,
+                "mask_iou": 0.3,
+                "trufor_reliability_mean": 0.8,
+            },
         }],
     }
     ledger = Ledger.from_session([token], served=["trufor_expert"],
@@ -126,3 +160,7 @@ def test_candidate_numbers_are_registered_as_delivered_evidence():
     assert delivered["candidate_regions.c1.rank_score"] == 0.42
     assert delivered["candidate_regions.c1.reliability"] == 0.85
     assert delivered["candidate_regions.c1.bbox.ymin"] == 100.0
+    assert delivered["candidate_regions.c1.per_source.trufor.mean_response"] == 0.9
+    assert delivered["candidate_regions.c1.per_source.pim.area_fraction"] == 0.03
+    assert delivered["candidate_regions.c1.overlap.trufor_reliability_mean"] == 0.8
+    assert delivered["candidate_regions.c1.overlap.bbox.xmin"] == 220.0

@@ -35,6 +35,7 @@ from utils.reliability import ReliabilityTable
 from utils.logger import SessionLogger, log_operation
 from state_machine.evidence_rectifier import EvidenceRectifier
 from state_machine.candidate_regions import build_candidates
+from state_machine.candidate_policy import CANDIDATE_EVIDENCE_POLICY_CN
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
 from utils.joint_verdict import extract as extract_joint_verdict
 from utils.bbox_review import review_flags as review_region_flags
@@ -382,6 +383,88 @@ def _candidate_is_local(candidate: dict) -> bool:
     return not (isinstance(area, (int, float)) and float(area) >= 0.98)
 
 
+_CANDIDATE_FOLLOWUP_INSTRUCTION = (
+    CANDIDATE_EVIDENCE_POLICY_CN
+    + " 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。"
+    "证据不足时可继续调用可用工具或保留 Uncertain。"
+)
+
+
+def _candidate_changed(previous: dict, current: dict) -> bool:
+    for key in ("bbox_normalized_1000", "sources", "mean_response",
+                "area_fraction", "reliability"):
+        left = previous.get(key)
+        right = current.get(key)
+        if key == "sources":
+            left = sorted(left or [])
+            right = sorted(right or [])
+        if left != right:
+            return True
+    return False
+
+
+def _candidate_followup_hint(candidates: List[dict],
+                             previous: List[dict],
+                             checks: List[dict]) -> Optional[dict]:
+    """Candidates that appeared or changed after a LAST CHECK retest.
+
+    This is an evidence-return hint, not another independent LAST CHECK: it is
+    attached to the local expert's returned evidence and never consumes
+    ``review_open``.  Only material local candidates are eligible.
+    """
+    if not checks:
+        return None
+    previous_by_id = {
+        item.get("candidate_id"): item
+        for item in previous or []
+        if isinstance(item, dict) and item.get("candidate_id")}
+    changed = []
+    for item in candidates or []:
+        if not isinstance(item, dict) or not _candidate_is_local(item):
+            continue
+        candidate_id = item.get("candidate_id")
+        if not candidate_id:
+            continue
+        old = previous_by_id.get(candidate_id)
+        if old is not None and not _candidate_changed(old, item):
+            continue
+        changed.append({
+            "candidate_id": candidate_id,
+            "bbox_normalized_1000": item.get("bbox_normalized_1000"),
+            "sources": item.get("sources"),
+            "mean_response": item.get("mean_response"),
+            "reliability": item.get("reliability"),
+            "reliability_source": item.get("reliability_source"),
+        })
+    if not changed:
+        return None
+    return {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [item["candidate_id"] for item in changed],
+        "candidates": changed,
+        "last_check_kinds": [check.get("kind") for check in checks
+                             if isinstance(check, dict) and check.get("kind")],
+        "instruction": _CANDIDATE_FOLLOWUP_INSTRUCTION,
+    }
+
+
+def _normalize_measured_tool_status(text: str,
+                                    measured_tools: List[str]) -> tuple[str, int]:
+    """Remove a status contradiction when a measured tool is called uncalled."""
+    corrected = text or ""
+    changes = 0
+    display = {"pim": "PIM", "trufor": "TruFor", "probe": "PROBE"}
+    for tool in measured_tools:
+        escaped = re.escape(tool)
+        pattern = re.compile(
+            rf"(?i)(?:\b{escaped}\b\s*(?:工具)?\s*(?:未调用|未使用|未测量|未执行)"
+            rf"|(?:未调用|未使用|未测量|未执行)\s*(?:的)?\s*(?:工具)?\s*\b{escaped}\b)")
+        corrected, count = pattern.subn(
+            f"{display.get(tool.lower(), tool)} 已测量", corrected)
+        changes += count
+    return corrected, changes
+
+
 _COORDINATE_GROUP = re.compile(
     r"\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]")
 _EXCLUSION_BASIS = re.compile(
@@ -413,6 +496,40 @@ def _candidate_explained(output: str, candidate: dict) -> bool:
     return False
 
 
+_CANDIDATE_ASSESSMENT_TERMS = ("支持编辑", "可解释", "仍存疑")
+
+
+def _candidate_assessment_audit(output: str,
+                                candidates: List[dict]) -> dict:
+    """Check that material candidates are assessed by ID and verdict term."""
+    assessments = []
+    cited = set()
+    for segment in re.split(r"[。；;\n]", output or ""):
+        for candidate in candidates or []:
+            if not isinstance(candidate, dict) or not _candidate_is_local(candidate):
+                continue
+            cid = str(candidate.get("candidate_id") or "")
+            if not cid or not re.search(r"\b" + re.escape(cid) + r"\b",
+                                        segment, re.I):
+                continue
+            term = next((item for item in _CANDIDATE_ASSESSMENT_TERMS
+                         if item in segment), None)
+            if term:
+                cited.add(cid)
+                assessments.append({"candidate_id": cid, "assessment": term})
+    material = [str(item.get("candidate_id"))
+                for item in candidates or []
+                if isinstance(item, dict) and _candidate_is_local(item)
+                and item.get("candidate_id")]
+    return {
+        "status": "pass" if all(cid in cited for cid in material) else "partial",
+        "cited_ids": sorted(cited),
+        "unassessed_ids": [cid for cid in material if cid not in cited],
+        "assessments": assessments,
+        "terms": list(_CANDIDATE_ASSESSMENT_TERMS),
+    }
+
+
 def _candidate_exclusion_gap(output: str,
                              candidates: List[dict]) -> Optional[dict]:
     """The Not-tampered candidate hasn't addressed a material local hotspot."""
@@ -429,6 +546,263 @@ def _candidate_exclusion_gap(output: str,
         "sources": [item.get("sources") for item in unexplained],
         "reliabilities": [item.get("reliability") for item in unexplained],
     }
+
+
+_SPECIFIC_EXCLUSION = re.compile(r"(水印|watermark|logo|接缝|seam)", re.I)
+_NEGATED_SPECIFIC = re.compile(
+    r"(无|没有|未见|未发现|不存在|not|no)\s*(?:明显|任何)?\s*$", re.I)
+
+
+def _candidate_has_specific_exclusion(output: str, candidate: dict) -> bool:
+    """A concrete watermark/seam, not a generic background/texture, explains it."""
+    for segment in re.split(r"[。；;\n]", output or ""):
+        if not _candidate_segment_has_reference(segment, candidate):
+            continue
+        for match in _SPECIFIC_EXCLUSION.finditer(segment):
+            prefix = segment[max(0, match.start() - 12):match.start()]
+            if not _NEGATED_SPECIFIC.search(prefix):
+                return True
+    return False
+
+
+def _candidate_policy_gap(output: str, candidates: List[dict],
+                          verdict: dict) -> Optional[dict]:
+    """Policy trigger for the one Not-tampered candidate LAST CHECK.
+
+    Strong same-region evidence (TruFor mean >= 0.5, reliability >= 0.7 and a
+    real TruFor/PIM overlap) or low same-region reliability cannot be closed
+    as Not tampered by a generic background/texture explanation.
+    """
+    if (verdict or {}).get("local_manipulation") != "Not tampered":
+        return None
+    flagged = []
+    reasons = []
+    for candidate in candidates or []:
+        if not isinstance(candidate, dict) or not _candidate_is_local(candidate):
+            continue
+        if _candidate_has_specific_exclusion(output, candidate):
+            continue
+        per_source = candidate.get("per_source") or {}
+        trufor = per_source.get("trufor") or {}
+        mean = trufor.get("mean_response", candidate.get("mean_response"))
+        reliability = trufor.get("reliability", candidate.get("reliability"))
+        overlap = candidate.get("overlap") or {}
+        strong = (
+            isinstance(mean, (int, float)) and float(mean) >= 0.5
+            and isinstance(reliability, (int, float))
+            and float(reliability) >= 0.7
+            and bool(overlap.get("high_response_pixels")))
+        weak = (isinstance(reliability, (int, float))
+                and float(reliability) < 0.5)
+        if strong or weak:
+            flagged.append(candidate)
+            reasons.append({
+                "candidate_id": candidate.get("candidate_id"),
+                "reason": ("strong_same_region_evidence" if strong
+                           else "low_reliability"),
+            })
+    if not flagged:
+        return None
+    return {
+        "candidates": flagged,
+        "candidate_ids": [item.get("candidate_id") for item in flagged],
+        "bboxes": [item.get("bbox_normalized_1000") for item in flagged],
+        "sources": [item.get("sources") for item in flagged],
+        "reliabilities": [item.get("reliability") for item in flagged],
+        "reasons": reasons,
+    }
+
+
+_TRUFOR_NAME = re.compile(r"\btru\s*for\b|trufor", re.I)
+_PIM_NAME = re.compile(r"\bpim\b", re.I)
+_PAIR_NAME = re.compile(r"两位(?:局部)?专家|两个专家|双专家")
+_SAME_REGION_CLAIM = re.compile(
+    r"(同区|同一区域|相同区域|同一处|同一部位|一致响应|响应重叠|热区重叠|"
+    r"相互重叠|重叠|共同支持|相互支持|共同验证|"
+    r"在.{0,10}区域.{0,16}(?:均|都)|在.{0,10}处.{0,16}(?:均|都))", re.I)
+_NEGATED_SAME_REGION = re.compile(
+    r"(不在同一|并非同区|不是同一|不同区域|不重叠|无交集|无实际交集|"
+    r"无重叠|没有重叠|无.{0,12}重叠|没有.{0,12}重叠|"
+    r"无.{0,12}交集|没有.{0,12}交集|各自热区|分别位于|不同热区|"
+    r"不构成|不支持|不能.{0,24}(?:同一|同区|一致|重叠|共同支持|支持))",
+    re.I)
+_SUPPORTS_TAMPERED = re.compile(
+    r"(支持.{0,20}(?:Tampered|局部编辑|局部篡改|编辑|篡改)|"
+    r"(?:Tampered|局部编辑|局部篡改).{0,20}支持|"
+    r"判为\s*Tampered|local_manipulation\s*=\s*Tampered)", re.I)
+_EVIDENCE_ID = re.compile(r"E-[0-9a-fA-F]{6,}")
+
+
+def _candidate_reference_segments(text: str, candidate: dict) -> List[str]:
+    """Segments that mention this candidate by stable ID or exact bbox."""
+    segments = [s for s in re.split(r"[。；;\n]", text or "") if s.strip()]
+    cid = str(candidate.get("candidate_id") or "")
+    bbox = candidate.get("bbox_normalized_1000")
+    wanted = (tuple(int(round(float(v))) for v in bbox)
+              if isinstance(bbox, list) and len(bbox) == 4 else None)
+    found = []
+    for segment in segments:
+        hit = bool(cid and re.search(r"\b" + re.escape(cid) + r"\b",
+                                     segment, re.I))
+        if not hit and wanted is not None:
+            for match in _COORDINATE_GROUP.finditer(segment):
+                if tuple(int(v) for v in match.groups()) == wanted:
+                    hit = True
+                    break
+        if hit:
+            found.append(segment)
+    return found
+
+
+def _find_pim_candidate(candidates: List[dict], cited_ids: set,
+                        candidate: dict) -> Optional[dict]:
+    pim_candidates = [
+        item for item in candidates or []
+        if isinstance(item, dict)
+        and (item.get("per_source") or {}).get("pim")]
+    if not pim_candidates:
+        return None
+    for item in pim_candidates:
+        pim = (item.get("per_source") or {}).get("pim") or {}
+        if pim.get("evidence_id") in cited_ids:
+            return item
+    # No PIM evidence id was cited: prefer the nearest PIM hotspot so the
+    # correction names a real region instead of a generic "PIM elsewhere".
+    bbox = candidate.get("bbox_normalized_1000")
+    if isinstance(bbox, list) and len(bbox) == 4:
+        def overlap_area(item):
+            other = item.get("bbox_normalized_1000")
+            if not (isinstance(other, list) and len(other) == 4):
+                return 0
+            inter = max(0, min(bbox[2], other[2]) - max(bbox[0], other[0])) * max(
+                0, min(bbox[3], other[3]) - max(bbox[1], other[1]))
+            return inter
+        pim_candidates.sort(key=overlap_area, reverse=True)
+    return pim_candidates[0]
+
+
+def _same_region_claim_text(text: str, candidate: dict) -> str:
+    """The nearby text that makes a same-region claim about one candidate."""
+    segments = [s for s in re.split(r"[。；;\n]", text or "") if s.strip()]
+    cid = str(candidate.get("candidate_id") or "")
+    bbox = candidate.get("bbox_normalized_1000")
+    wanted = (tuple(int(round(float(v))) for v in bbox)
+              if isinstance(bbox, list) and len(bbox) == 4 else None)
+    for index, segment in enumerate(segments):
+        hit = bool(cid and re.search(r"\b" + re.escape(cid) + r"\b",
+                                     segment, re.I))
+        if not hit and wanted is not None:
+            hit = any(tuple(int(v) for v in match.groups()) == wanted
+                      for match in _COORDINATE_GROUP.finditer(segment))
+        if not hit:
+            continue
+        window = "。".join(segments[max(0, index - 1):index + 2])
+        if _NEGATED_SAME_REGION.search(window):
+            continue
+        if not (_SAME_REGION_CLAIM.search(window)
+                and _SUPPORTS_TAMPERED.search(window)):
+            continue
+        if not ((_TRUFOR_NAME.search(window) and _PIM_NAME.search(window))
+                or _PAIR_NAME.search(window)):
+            continue
+        return window
+    return ""
+
+
+def _same_region_citation_findings(output: str,
+                                   candidates: List[dict]) -> List[dict]:
+    """Check only an explicit same-region joint-support claim.
+
+    A single expert may support a local label on its own; that is not flagged.
+    The check fires only when both expert names (or "two local experts") and a
+    same-region/joint-support phrase occur together with a candidate reference,
+    and then it verifies the candidate's own per-source regions and actual
+    mask overlap.  Two calls, two evidence ids, or a PIM response inside a
+    requested bbox are not sufficient.
+    """
+    text = output or ""
+    cited = set(_EVIDENCE_ID.findall(text))
+    findings = []
+    for candidate in candidates or []:
+        if not isinstance(candidate, dict) or not _candidate_is_local(candidate):
+            continue
+        claim_text = _same_region_claim_text(text, candidate)
+        if not claim_text:
+            continue
+        per_source = candidate.get("per_source") or {}
+        trufor = per_source.get("trufor") or {}
+        pim = per_source.get("pim") or {}
+        pim_candidate = candidate if pim else _find_pim_candidate(
+            candidates, cited, candidate)
+        pim_other = ((pim_candidate or {}).get("per_source") or {}).get("pim") or {}
+        overlap = candidate.get("overlap") or {}
+        cid = candidate.get("candidate_id")
+        bbox = candidate.get("bbox_normalized_1000")
+        why = ""
+        if not trufor:
+            why = (f"{cid} {bbox} 只有 PIM 来源；缺少 TruFor 的同区证据，"
+                   f"不能写成两位专家同区共同支持。")
+        elif not pim:
+            extra = ""
+            if pim_candidate and pim_other:
+                extra = (f"PIM 的实际热区在 {pim_candidate.get('candidate_id')} "
+                         f"{pim_other.get('bbox_normalized_1000')}"
+                         f"（{pim_other.get('evidence_id') or '无证据 ID'}），")
+            why = (f"{cid} {bbox} 只有 TruFor 来源"
+                   f"（{trufor.get('evidence_id') or '无证据 ID'}）；"
+                   f"{extra}当前候选证据未确认 {cid} 与 PIM 热区有足够的"
+                   f"热区重叠（overlap 为空/0）。"
+                   f"两位都已调用或 PIM 在请求框内有响应，不能代替热区交集。")
+        elif not overlap.get("high_response_pixels"):
+            why = (f"{cid} {bbox} 同时有 TruFor "
+                   f"{trufor.get('bbox_normalized_1000')}"
+                   f"（{trufor.get('evidence_id')}）和 PIM "
+                   f"{pim.get('bbox_normalized_1000')}（{pim.get('evidence_id')}），"
+                   f"但当前候选证据未确认足够的热区重叠"
+                   f"（实际 mask 交集为空/0）；不能写成同区一致支持。")
+        else:
+            expected = {
+                "TruFor": trufor.get("evidence_id"),
+                "PIM": pim.get("evidence_id"),
+            }
+            wrong = [name for name, evidence_id in expected.items()
+                     if cited and evidence_id and evidence_id not in cited]
+            if not wrong:
+                continue
+            why = (f"{cid} {bbox} 的候选证据是 TruFor "
+                   f"{trufor.get('evidence_id')}、PIM {pim.get('evidence_id')}，"
+                   f"结论引用的 {', '.join(wrong)} ID 与该候选不一致；"
+                   f"不能把别处的专家结果借给该候选。")
+        findings.append({
+            "kind": "same_region_citation",
+            "severity": "defect",
+            "candidate_id": cid,
+            "bbox": bbox,
+            "sentence": claim_text[:300],
+            "why": why,
+            "cited_evidence_ids": sorted(cited),
+            "trufor_bbox": trufor.get("bbox_normalized_1000"),
+            "trufor_evidence_id": trufor.get("evidence_id"),
+            "pim_bbox": (pim or pim_other).get("bbox_normalized_1000"),
+            "pim_evidence_id": (pim or pim_other).get("evidence_id"),
+            "overlap": overlap or None,
+        })
+    return findings
+
+
+def _same_region_correction(findings: List[dict]) -> str:
+    lines = [
+        "[System: 同区证据引用核对：你的结论把两位局部专家写成同一区域的"
+        "一致支持，但候选证据不支持这个引用。"
+    ]
+    for finding in findings:
+        lines.append(f"- {finding.get('why')}")
+    lines.append(
+        "请分别说明 TruFor 和 PIM 各自在哪一区域测到了什么；只有实际热区"
+        "交集才能写成同区一致支持。单专家证据仍可独立支持结案，不要把另一位"
+        "专家的不同热区借给该候选。请重新输出最终 verdict；不要再调用专家；"
+        "最终标签由你决定。]")
+    return "\n".join(lines)
 
 
 class ForensicStateMachine:
@@ -494,6 +868,7 @@ class ForensicStateMachine:
         capability_registry: Optional[CapabilityRegistry] = None,
         fast_real_guard: bool = False,
         last_check: bool = False,
+        candidate_exclusion: bool = True,
     ):
         """
         Args:
@@ -529,6 +904,10 @@ class ForensicStateMachine:
                 review before accepting a conclusion while a served expert is
                 still untried.  Off by default.  The mandatory ledger/format,
                 duplicate and budget checks are unaffected.
+            candidate_exclusion: deep LAST CHECK per-region review for a local
+                Not-tampered conclusion with unexplained material candidates.
+                On by default; the A/B experiment can disable it without
+                changing the other LAST CHECK checks.
         """
         self._condition = condition
         if evidence_injection not in ("text+image", "text", "image", "none"):
@@ -544,6 +923,7 @@ class ForensicStateMachine:
         # optional evidence review below.
         self._fast_real_guard = bool(fast_real_guard)
         self._last_check = bool(last_check)
+        self._candidate_exclusion = bool(candidate_exclusion)
 
         self._mllm = mllm_client
         self._experts = experts  # source_name -> BaseExpert instance
@@ -729,6 +1109,10 @@ class ForensicStateMachine:
         closing_consistency_checks: List[dict] = []
         # Candidate IDs are stable across local-expert returns in one session.
         candidate_history: List[dict] = []
+        # Evidence-return hints: candidates that appeared or changed after a
+        # LAST CHECK retest.  These are attached to the local evidence, not
+        # added to `last_check_checks`.
+        candidate_followup_hints: List[dict] = []
         # One TruFor-evidence follow-up hint per session.  It is independent
         # of FIRST LOOK / LAST CHECK and only surfaces another served local
         # tool; the model decides whether to call it.
@@ -1302,6 +1686,14 @@ class ForensicStateMachine:
                                     evidence_ids=measured_sources,
                                     previous=candidate_history)
                                 evidence_token["candidate_regions"] = candidates
+                                hint = (
+                                    _candidate_followup_hint(
+                                        candidates, candidate_history,
+                                        last_check_checks)
+                                    if self._candidate_exclusion else None)
+                                if hint:
+                                    evidence_token["candidate_followup_hint"] = hint
+                                    candidate_followup_hints.append(hint)
                                 by_id = {
                                     item["candidate_id"]: item
                                     for item in candidate_history
@@ -1382,6 +1774,28 @@ class ForensicStateMachine:
                             registry=self._capabilities)
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
+                        hint = evidence_token.get("candidate_followup_hint")
+                        if isinstance(hint, dict):
+                            parts = []
+                            for item in hint.get("candidates") or []:
+                                sources = "/".join(
+                                    str(source) for source in
+                                    (item.get("sources") or []))
+                                parts.append(
+                                    f"{item.get('candidate_id')}（bbox "
+                                    f"{item.get('bbox_normalized_1000')}，来源 "
+                                    f"{sources or '未知'}，可靠性 "
+                                    f"{item.get('reliability') if item.get('reliability') is not None else '不可用'}）")
+                            hint_note = (
+                                "[System: 复核后候选核对提示：本次局部专家返回了"
+                                "新增或更新候选 "
+                                + "；".join(parts)
+                                + "。" + CANDIDATE_EVIDENCE_POLICY_CN
+                                + " 候选只是证据引用，不是标签。]"
+                            )
+                            self._logger.add_system_message(hint_note)
+                            conversation.append({"from": "user",
+                                                 "value": hint_note})
                     # Arm the explanation audit only after the local evidence
                     # was actually delivered to the model.  `need_trufor`
                     # describes the evidence state the next turn must account
@@ -1759,6 +2173,7 @@ class ForensicStateMachine:
                 # therefore delivered at most once per session.
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
+                        and self._candidate_exclusion
                         and self._request_mode == "deep"
                         and review_open
                         and (candidate_verdict or {}).get(
@@ -1766,7 +2181,10 @@ class ForensicStateMachine:
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
                     candidates = _latest_candidate_regions(evidence_chain)
-                    gap = _candidate_exclusion_gap(raw_output, candidates)
+                    gap = _candidate_policy_gap(
+                        raw_output, candidates, candidate_verdict or {})
+                    if not gap:
+                        gap = _candidate_exclusion_gap(raw_output, candidates)
                     if gap:
                         parts = []
                         for item in gap["candidates"]:
@@ -1788,6 +2206,8 @@ class ForensicStateMachine:
                             "candidate_bboxes": gap["bboxes"],
                             "candidate_sources": gap["sources"],
                             "candidate_reliabilities": gap["reliabilities"],
+                            **({"policy_reasons": gap["reasons"]}
+                               if gap.get("reasons") else {}),
                             "after_check": "awaiting",
                         }
                         last_check_checks.append(check)
@@ -1796,9 +2216,8 @@ class ForensicStateMachine:
                             "你准备判定局部无编辑，但以下高响应候选没有得到同"
                             "区域的排除依据："
                             + "；".join(parts)
-                            + "。请结合该区域的原图内容、专家响应和可用可靠性"
-                            "说明排除依据；若证据不足，可保留 Uncertain；"
-                            "若需要补测，只输出一个 <call_x>；若仍要 Not "
+                            + "。" + CANDIDATE_EVIDENCE_POLICY_CN
+                            + " 若需要补测，只输出一个 <call_x>；若仍要 Not "
                             "tampered，请具体说明这些候选为何不影响局部结论。"
                             "最终结论仍由你决定。]"
                         )
@@ -1895,35 +2314,65 @@ class ForensicStateMachine:
                     # any call written here is recorded as unexecuted.
                     adopted_calls = [name for name, _ in Parser.executable_calls(final_output, self._known_parser_tools)]
                     adopted_calls_executed = False
-                findings = ledger.findings(final_output)
+                ledger_findings = ledger.findings(final_output)
                 # §4.17 R5: only *defects* are corrected automatically.  A
                 # candidate finding (a direction read out of a near-chance
                 # value, a number that only exists in an expert's prose) is a
                 # judgement call: it is recorded for a person and never spent
                 # on the single correction the session gets.
-                defects = [f for f in findings if f.get("severity", "defect") == "defect"]
-                candidates = [f for f in findings
-                              if f.get("severity", "defect") != "defect"]
+                ledger_defects = [
+                    f for f in ledger_findings
+                    if f.get("severity", "defect") == "defect"]
+                ledger_candidates = [
+                    f for f in ledger_findings
+                    if f.get("severity", "defect") != "defect"]
+                region_candidates = _latest_candidate_regions(evidence_chain)
+                region_findings = _same_region_citation_findings(
+                    final_output, region_candidates)
+                defects = ledger_defects + region_findings
                 evidence_check = {
-                    "status": "pass", "findings": [], "candidates": findings,
+                    "status": "pass",
+                    "findings": [],
+                    "candidates": ledger_findings,
+                    "same_region_check": {
+                        "status": "pass" if not region_findings else "finding",
+                        "findings": region_findings,
+                    },
                     "entry": adopted_from,
                     "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式",
                 }
                 if defects:
-                    correction = correction_note(ledger, defects)
+                    correction_parts = []
+                    if ledger_defects:
+                        correction_parts.append(
+                            correction_note(ledger, ledger_defects))
+                    if region_findings:
+                        correction_parts.append(
+                            _same_region_correction(region_findings))
+                    correction = "\n".join(correction_parts)
                     corrected = self._request_conclusion(
                         image_path, conversation, correction)
                     model_turn_count += 1
                     remaining = ledger.findings(corrected)
                     remaining_defects = [f for f in remaining
                                          if f.get("severity", "defect") == "defect"]
+                    remaining_region = _same_region_citation_findings(
+                        corrected, region_candidates)
                     evidence_check = {
-                        "status": "pass_after_correction" if not remaining_defects else "failed",
+                        "status": ("pass_after_correction"
+                                   if not remaining_defects and not remaining_region
+                                   else "failed"),
                         "findings": defects,
-                        "after_correction": remaining_defects,
-                        "candidates": candidates + [
+                        "after_correction": remaining_defects + remaining_region,
+                        "candidates": ledger_candidates + [
                             f for f in remaining
                             if f.get("severity", "defect") != "defect"],
+                        "same_region_check": {
+                            "status": ("pass_after_correction"
+                                       if not remaining_region else "failed"),
+                            "findings": region_findings,
+                            "after_correction": remaining_region,
+                        },
                         "correction_note": correction,
                         "original_closing": final_output[-4000:],
                         "entry": adopted_from,
@@ -2122,6 +2571,23 @@ class ForensicStateMachine:
                 if (isinstance(model_primary, list)
                         and all(isinstance(item, str) for item in model_primary)):
                     joint_fields["primary_evidence"] = list(model_primary)
+                tool_status = self._tool_status(
+                    evidence_chain, measured_sources, failed_sources)
+                measured_tools = [item["tool"] for item in
+                                  tool_status["measured"]]
+                report_text = model_candidate.get("report") or (
+                    "取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。"
+                    if verdict_status == "no_parseable_conclusion"
+                    else "基于校准后验与已获取证据的判定。")
+                report_text, report_fixes = _normalize_measured_tool_status(
+                    report_text, measured_tools)
+                synthesis_text, synthesis_fixes = _normalize_measured_tool_status(
+                    synthesis_text, measured_tools)
+                report_text = (
+                    f"{tool_status['text']} {report_text}"
+                    if report_text else tool_status["text"])
+                candidate_assessment = _candidate_assessment_audit(
+                    final_output, _latest_candidate_regions(evidence_chain))
                 final_verdict = {
                     "verdict": final_label,
                     # Was this label the model's own conclusion, or the
@@ -2140,11 +2606,14 @@ class ForensicStateMachine:
                        if last_check_checks else {}),
                     **({"local_followup_hints": local_followup_hints}
                        if local_followup_hints else {}),
-                    "report": model_candidate.get("report") or (
-                        "取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。"
-                        if verdict_status == "no_parseable_conclusion"
-                        else "基于校准后验与已获取证据的判定。"
-                    ),
+                    **({"candidate_followup_hints": candidate_followup_hints}
+                       if candidate_followup_hints else {}),
+                    "tool_status": tool_status,
+                    **({"tool_status_corrections": report_fixes + synthesis_fixes}
+                       if report_fixes or synthesis_fixes else {}),
+                    **({"candidate_assessment_check": candidate_assessment}
+                       if candidate_assessment["assessments"] else {}),
+                    "report": report_text,
                     **({"synthesis": synthesis_text}
                        if self._request_mode == "deep"
                        and self._has_local_capability() else {}),
@@ -2298,6 +2767,7 @@ class ForensicStateMachine:
             last_check_checks=list(last_check_checks),
             closing_consistency_checks=list(closing_consistency_checks),
             local_followup_hints=list(local_followup_hints),
+            candidate_followup_hints=list(candidate_followup_hints),
             local_explanation_checks=list(local_explanation_checks),
             untried_experts=list(untried_experts),
             failed_experts=list(failed_experts),
@@ -2478,6 +2948,52 @@ class ForensicStateMachine:
         return {
             "model_calls": list(calls() or []) if callable(calls) else [],
             "system_prompt": (prompt() or {}) if callable(prompt) else {},
+        }
+
+    def _tool_status(self, evidence_chain: List[dict],
+                     measured_sources: Dict[str, str],
+                     failed_sources: set) -> dict:
+        """Controller-owned measured / failed / not-called status."""
+        served = list(self._experts)
+        measured = [
+            {"tool": self._tool_id(source),
+             "source": source,
+             "evidence_id": measured_sources.get(source)}
+            for source in served if source in measured_sources
+        ]
+        failed = []
+        for source in served:
+            if source in measured_sources or source not in failed_sources:
+                continue
+            token = next(
+                (item for item in reversed(evidence_chain)
+                 if item.get("source") == source
+                 and item.get("status") == "failed"),
+                {})
+            failed.append({
+                "tool": self._tool_id(source),
+                "source": source,
+                "reason": token.get("reason"),
+            })
+        not_called = [
+            {"tool": self._tool_id(source), "source": source}
+            for source in served
+            if source not in measured_sources and source not in failed_sources
+        ]
+        measured_text = "、".join(
+            f"{item['tool']}({item['evidence_id']})" for item in measured
+        ) or "无"
+        failed_text = "、".join(
+            f"{item['tool']}({item.get('reason') or '失败'})" for item in failed
+        ) or "无"
+        not_called_text = "、".join(
+            item["tool"] for item in not_called) or "无"
+        return {
+            "measured": measured,
+            "failed": failed,
+            "not_called": not_called,
+            "text": (f"工具状态：已测量 {measured_text}；失败 {failed_text}；"
+                     f"未调用 {not_called_text}。"),
         }
 
     @staticmethod
@@ -2675,6 +3191,7 @@ class ForensicStateMachine:
         last_check_checks: Optional[List[dict]] = None,
         closing_consistency_checks: Optional[List[dict]] = None,
         local_followup_hints: Optional[List[dict]] = None,
+        candidate_followup_hints: Optional[List[dict]] = None,
         local_explanation_checks: Optional[List[dict]] = None,
         untried_experts: Optional[List[str]] = None,
         failed_experts: Optional[List[str]] = None,
@@ -2735,6 +3252,7 @@ class ForensicStateMachine:
             "closing_consistency_checks": list(
                 closing_consistency_checks or []),
             "local_followup_hints": list(local_followup_hints or []),
+            "candidate_followup_hints": list(candidate_followup_hints or []),
             "local_explanation_checks": list(local_explanation_checks or []),
             "local_explanations_observed": sum(
                 1 for check in (local_explanation_checks or [])

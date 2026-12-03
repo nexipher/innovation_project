@@ -18,6 +18,7 @@ from typing import Dict, List, Optional
 from PIL import Image
 
 from config import PROJECT_ROOT
+from state_machine.candidate_policy import CANDIDATE_EVIDENCE_POLICY_EN
 
 """Qwen2.5-VL chat-message construction (plan.md §4.8 G1).
 
@@ -438,6 +439,88 @@ DEEP_LOCAL_EXPLANATION_RULE = (
     "hotspot.  A concrete content anomaly can support Tampered without naming "
     "an edit method.  If a recheck could change the local conclusion, decide "
     "whether to call PIM.  Whole-image source stays on whole-image evidence.\n")
+DEEP_CANDIDATE_DECISION_GUIDANCE = (
+    "\n" + CANDIDATE_EVIDENCE_POLICY_EN + "\n"
+    "CANDIDATE EVIDENCE DECISION (deep mode): before selecting "
+    "local_manipulation, assess every candidate that could change the local "
+    "conclusion, one by one, as `支持编辑`, `可解释`, or `仍存疑`. Cite the "
+    "candidate_id and its actual per-source evidence: TruFor's own-region mean "
+    "response and reliability, PIM's own-region mean response (PIM reliability "
+    "is unavailable), and the TruFor reliability measured inside the actual "
+    "overlap when supplied.  `per_source` says which expert produced which "
+    "number; `overlap` is the actual intersection, not a same-bbox assumption. "
+    "Applicable same-region high-reliability expert evidence takes precedence "
+    "over a bare impression that the region 'looks natural'. To mark a "
+    "high-response candidate `可解释`, name the specific original structure "
+    "whose location and shape explain that hotspot; a generic mention of a "
+    "watermark, edge, background or compression is insufficient. If a hotspot "
+    "remains unexplained and its reliability is low (or PIM reliability is "
+    "unavailable), use local_manipulation=Uncertain after the existing review "
+    "rather than a confident Not tampered.  Whole-image generation remains an "
+    "independent judgment; local naturalness does not settle it.  This is a "
+    "required checklist: write one line per material local candidate in your "
+    "reasoning, using `cX=支持编辑`, `cX=可解释` or `cX=仍存疑`; a local "
+    "Not tampered is inconsistent if a material candidate is unassessed.  If "
+    "whole_image_generation=AI-generated, the overall verdict MUST be Fake "
+    "even when local is Not tampered or Uncertain.  A high same-region "
+    "TruFor/PIM response with TruFor reliability at or above 0.7 and a real "
+    "overlap cannot be dismissed by 'looks natural' alone; choose 支持编辑 or "
+    "仍存疑, and do not choose Not tampered for that candidate unless it is "
+    "exactly a visible non-content watermark; a watermark exception applies "
+    "only to that candidate and does not clear another candidate.  If the "
+    "choice is 支持编辑, local Tampered is allowed directly from the expert "
+    "evidence and candidate bbox; you need not first see what changed or name "
+    "the edit method.  PROBE provides whole-image AI-generation evidence only; "
+    "its high or low score neither supports nor excludes local manipulation.  "
+    "Judge local first, then synthesize the overall verdict; do not copy a "
+    "score band directly into whole_image_generation, and do not give "
+    "High-certainty Real from a low PROBE score alone while a local doubt could "
+    "change the overall conclusion.  With specific whole-image counter-evidence "
+    "or an applicability problem, you may keep whole_image_generation=Uncertain; "
+    "visual naturalness alone does not override PROBE.\n")
+DEEP_CANDIDATE_DECISION_RULE = (
+    "\n14. CANDIDATE EVIDENCE DECISION: before the local label, assess each "
+    "material candidate as 支持编辑 / 可解释 / 仍存疑, citing candidate_id and "
+    "per-source evidence (TruFor own mean/reliability; PIM own mean, no "
+    "reliability; overlap TruFor reliability). High-reliability same-region "
+    "evidence outranks 'looks natural'. Explaining away a hotspot requires the "
+    "specific original structure and how its location/shape matches; generic "
+    "watermark/edge/background wording is not enough. An unexplained hotspot "
+    "with low reliability (or PIM-only, no reliability) supports local "
+    "Uncertain. Whole-image source stays independent; if whole_image_generation "
+    "is AI-generated, the overall verdict MUST be Fake even when local is Not "
+    "tampered or Uncertain.  A candidate with TruFor mean >=0.5, TruFor "
+    "reliability >=0.7 and a real TruFor/PIM overlap is positive same-region "
+    "evidence: choose 支持编辑 or 仍存疑, never Not tampered, unless that "
+    "candidate is exactly a visible watermark/logo/timestamp/border/UI overlay; "
+    "for that candidate mark 可解释 and exclude that candidate only. A visible "
+    "watermark/logo is not content addition and overrides the strong-evidence "
+    "rule for that candidate only; it does not clear another candidate or make "
+    "the whole local label Not tampered by itself; every other candidate is "
+    "judged independently. Natural background, trees, grass, sky, terrain or "
+    "texture is content, not such an exception.  If the choice is 支持编辑, "
+    "local Tampered is allowed directly from the expert evidence and candidate "
+    "bbox; you need not see the edit first or name its method.  PROBE is "
+    "whole-image-only: neither a high nor a low PROBE score supports or "
+    "excludes local editing; judge local first, then synthesize overall, and "
+    "do not set High-certainty Real from low PROBE alone while a local doubt "
+    "could change the overall conclusion.  Do not copy a score band directly "
+    "into whole_image_generation: a low PROBE score supports whole-image Real "
+    "and a high score supports AI-generated, but neither is a mechanical band "
+    "copy; with specific whole-image counter-evidence or an applicability "
+    "problem, whole_image_generation may be Uncertain; visual naturalness "
+    "alone does not override PROBE. Local Tampered does not imply AI-generated, "
+    "and local evidence must not change whole_image_generation. An overall Fake "
+    "may coexist with whole Real when local is Tampered; never set whole to "
+    "AI-generated to justify Fake. If whole_image_generation is AI-generated, "
+    "overall MUST be Fake even when local is Uncertain or Not tampered; never "
+    "write overall Uncertain in that case.  The per-candidate assessment is a "
+    "required audit: write `cX=支持编辑|可解释|仍存疑` for every material "
+    "candidate.\n"
+    "\n15. TOOL STATUS: the controller supplies the authoritative measured / "
+    "failed / not-called record. Do not claim a measured tool was uncalled; "
+    "explain only how each measured expert affects the conclusion and why any "
+    "still-available uncalled tool was skipped.\n")
 
 PROMPT_TAIL_BASE = (
     "\nEach evidence token you receive has EXACTLY these fields:\n"
@@ -624,7 +707,9 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
         if (local_served
                 and os.environ.get("FORENSIC_DEEP_LOCAL_REVIEW", "1") != "0"):
             mid += DEEP_LOCAL_EXPLANATION_GUIDANCE
+            mid += DEEP_CANDIDATE_DECISION_GUIDANCE
             rules = rules + DEEP_LOCAL_EXPLANATION_RULE
+            rules = rules + DEEP_CANDIDATE_DECISION_RULE
         if first_look:
             mid += FIRST_LOOK
     return (PROMPT_HEAD
