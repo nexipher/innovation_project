@@ -8357,3 +8357,78 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
 - 全量测试所需的只读数据集/归档链接仅在工作树临时建立，未提交；
   AutoSplice 图像/掩码只读链接用于运行/离线评分，未进入对话；mask
   仅用于离线 IoU。
+
+### 14.57 2026-12-03 复核后候选提示（3 图）
+
+**目标与背景**
+
+- 修复前对照：`1d64fa24` 的 5 图 A/B 中 `candidate_exclusion` 0/5 触发；
+  `coverage_review` / `closing_gap` / `closing_consistency` 已先在 turn 2
+  占用同一会话的 LAST CHECK 名额，复核后 TruFor/PIM 返回的新候选没有
+  任何提醒。
+- 修复原则：保留每会话最多一次独立 LAST CHECK；复核后局部专家返回时，
+  把新增/更新的局部候选与核对提示**随证据返回**投递到 token 和一条
+  system 提示，不写入 `last_check_checks`。`candidate_exclusion` 开关
+  同时控制原结案检查和这条证据提示。
+- 提示要求模型在准备判 `local_manipulation=Not tampered` 时，写出同一
+  区域原图内容如何解释专家热区，并结合可用可靠性；证据不足可继续补测
+  或保留 Uncertain。
+
+**实现位置**
+
+| 文件 | 变更 |
+|---|---|
+| `state_machine/controller.py` | 新增 `_candidate_followup_hint()`：仅在已有 `last_check_checks`、`candidate_exclusion` 开启且候选为新增/更新的局部候选时生成；比较稳定 ID、bbox、sources、mean/area/reliability。候选块把 `candidate_followup_hint` 写入 evidence token、`candidate_followup_hints` 写入最终 verdict/counters；在 text+image 证据投递后追加一条 `复核后候选核对提示`。不新增 `last_check_checks`。 |
+| `state_machine/evidence_tokenizer.py` | 模型可见包增加 `candidate_followup_hint`（reason、candidate_ids、candidates、last_check_kinds、instruction）。 |
+| `scripts/run_deep_eval7.py` | record 增加 `candidate_followup_hints`。 |
+| `tests/test_candidate_followups.py`、`scripts/regress_candidate_followup.py` | 覆盖“先 LAST CHECK 复核、后局部返回候选”：提示随 TruFor 证据送达、候选 ID 入 trace、独立 LAST CHECK 仍只有一条；关闭开关时不提示；helper 只收新增/更新/局部候选。 |
+
+**样本与运行**
+
+- 3 图：AS39436_1（编辑）、EB004_cat edited（编辑）、EB006_cat
+  original（未编辑，带 Imagen 水印）。
+- A：`candidate_exclusion=off`；B：`on`。同 Base Qwen `0c351dd0`、
+  `probe/trufor/pim`、FIRST LOOK=false、LAST CHECK=true、`aligned_pim`、
+  同一专家缓存；A 12:24:58–12:29:20，B 12:29:28–12:34:07，各 3/3、
+  0 failures；A/B 各自生成模型输出。mask 只用于离线 IoU。
+
+**结果**
+
+| 样本 | 真值局部 | 1d64fa24 局部/总体 | A 局部/总体 | B 局部/总体 | B 提示 | 提示后补测 |
+|---|---|---|---|---|---|---|
+| AS39436_1 | Tampered | Not/Real | Not/Real | Not/Real | c1→c1,c2 | PIM |
+| EB004 edited | Tampered | Uncertain/Uncertain | Uncertain/Uncertain | Not/Fake | c1,c2,c3→c3 | PIM |
+| EB006 original | Not tampered | Not/Fake | Uncertain/Fake | Not/Fake | c1,c2 | 无 |
+
+- B 提示送达 **3/3**；提示后局部补测 2/3（AS、EB004 的 PIM）；
+  EB006 未补测。
+- 局部编辑检出挽回 **0**；A→B 局部改变 2 张：EB004 `Uncertain→Not`，
+  EB006 `Uncertain→Not`。改为局部弃权 **0**；新增未编辑局部误报 **0**。
+- 总体编辑检出挽回 1 张：EB004 `Uncertain→Fake`（真值 Fake）；但局部仍
+  Not，不能算完整编辑检出。新增总体弃权 0。
+- 提示送达后仍凭猜测排除 2 张，归第 1 项：
+  - AS39436_1：提示 2 次，最终写出最新 c1 bbox `[359,141,1000,430]`、
+    可靠性 `0.827`，但解释为“背景区域内容自然”；该候选与编辑 mask
+    IoU **0.938**，高响应落在被替换的标牌/警示牌区域。按字符串规则
+    c1 算“已解释”，语义上仍是未支持排除；c2 未单独解释。
+  - EB004 edited：提示 c1/c2/c3，补测 PIM 后最终只写“视觉无异常；
+    trufor/pim 未发现局部篡改”，没有候选 ID、bbox 或同区内容；
+    c1 mask IoU **0.402**，c2 mean `0.862`、可靠性 `0.336`，仍未解释。
+- EB006 original：c1 写出水印 bbox `[948,854,1000,993]`、mean `0.869`、
+  可靠性 `0.868`，有原图可见依据；c2 是同一水印边缘的极小区域，未单独
+  说明但无局部误报，不列为猜测。
+
+**检查与产物**
+
+- B 的 `last_check_checks` 仍只有原有检查（AS `coverage_review`；
+  EB004 `closing_gap+coverage_review`；EB006
+  `closing_consistency+coverage_review`），没有新增独立 LAST CHECK；
+  提示字段在 evidence token/最终 verdict 中，候选 ID 已入 trace。
+- 分支 `exp/candidate-exclusion-ab`；修复/结果提交 `a1df3e7`。
+- 结果：
+  `sft_data/candidate_followup_20261203/{samples.json,A_off/,B_on/}`；
+  对照：
+  `.../comparison/{per_image.csv,summary.json,report.md,manual_audit.md}`。
+- 回归：`scripts/regress_candidate_followup.py` 全部 PASS；目标
+  `tests/test_candidate_followups.py` + `test_candidate_regions.py`
+  **15 passed**；全量测试见本轮回复。未合并 main、未训练、未转 final_v2。
