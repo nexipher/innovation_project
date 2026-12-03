@@ -496,9 +496,10 @@ class EvidenceTokenizer:
                     "to the score and do not remove candidates. If you accept a "
                     "candidate, cite its `candidate_id` in your reasoning and "
                     "use its bbox in `suspicious_regions` only when the original "
-                    "content supports it. IDs are local to the latest candidate "
-                    "list; if a later evidence token provides a new list, use "
-                    "the latest IDs.")
+                    "content supports it. IDs are stable across local-expert "
+                    "returns in this session; the list can be re-sorted, and a "
+                    "same-region candidate keeps its ID while a new region gets "
+                    "a new ID.")
             artifacts = token.get("visual_artifacts")
             if artifacts:
                 visible["visual_artifacts"] = list(artifacts)

@@ -150,9 +150,64 @@ def _merge(left: dict, right: dict, iou: float,
     }
 
 
-def _public(candidate: dict, index: int) -> dict:
+def _normalized_bbox_iou(left, right) -> float:
+    if not (isinstance(left, list) and isinstance(right, list)
+            and len(left) == 4 and len(right) == 4):
+        return 0.0
+    ay0, ax0, ay1, ax1 = [float(v) for v in left]
+    by0, bx0, by1, bx1 = [float(v) for v in right]
+    inter = max(0.0, min(ay1, by1) - max(ay0, by0)) * max(
+        0.0, min(ax1, bx1) - max(ax0, bx0))
+    union = ((ay1 - ay0) * (ax1 - ax0)
+             + (by1 - by0) * (bx1 - bx0) - inter)
+    return inter / union if union > 0 else 0.0
+
+
+def assign_stable_ids(candidates: List[dict],
+                      previous: Optional[List[dict]] = None) -> List[dict]:
+    """Reuse a prior candidate ID for the same region; mint IDs for new ones.
+
+    Matching is one-to-one on normalized bbox IoU >= 0.20, highest first.
+    Sorting of the returned list is unchanged; only IDs are carried over.
+    """
+    out = [dict(item) for item in candidates]
+    prior = [item for item in (previous or [])
+             if isinstance(item, dict) and item.get("candidate_id")]
+    pairs = []
+    for p_index, old in enumerate(prior):
+        for n_index, new in enumerate(out):
+            iou = _normalized_bbox_iou(
+                old.get("bbox_normalized_1000"),
+                new.get("bbox_normalized_1000"))
+            if iou >= MERGE_IOU:
+                pairs.append((iou, p_index, n_index))
+    pairs.sort(key=lambda item: (-item[0], -item[1], -item[2]))
+    used_prior = set()
+    assigned = {}
+    for _iou, p_index, n_index in pairs:
+        if p_index in used_prior or n_index in assigned:
+            continue
+        used_prior.add(p_index)
+        assigned[n_index] = prior[p_index]["candidate_id"]
+    import re
+    max_number = 0
+    for old in prior:
+        match = re.fullmatch(r"c(\d+)", str(old.get("candidate_id", "")))
+        if match:
+            max_number = max(max_number, int(match.group(1)))
+    next_number = max_number + 1
+    for index, item in enumerate(out):
+        cid = assigned.get(index)
+        if not cid:
+            cid = f"c{next_number}"
+            next_number += 1
+        item["candidate_id"] = cid
+    return out
+
+
+def _public(candidate: dict) -> dict:
     item = {
-        "candidate_id": f"c{index}",
+        "candidate_id": "",
         "bbox_normalized_1000": candidate["bbox_normalized_1000"],
         "sources": candidate["sources"],
         "rank_score": round(float(candidate["rank_score"]), 6),
@@ -175,7 +230,8 @@ def build_candidates(maps: Dict[str, dict],
                      source_h: int, source_w: int,
                      source_labels: Optional[Dict[str, str]] = None,
                      evidence_ids: Optional[Dict[str, str]] = None,
-                     max_candidates: int = 3) -> List[dict]:
+                     max_candidates: int = 3,
+                     previous: Optional[List[dict]] = None) -> List[dict]:
     """Return the top numbered candidates from the delivered local maps."""
     labels = source_labels or {}
     evidence = evidence_ids or {}
@@ -222,5 +278,5 @@ def build_candidates(maps: Dict[str, dict],
                   if j not in used_pim)
     merged.sort(key=lambda item: (-item["rank_score"],
                                   -item["area_fraction"]))
-    return [_public(item, index + 1)
-            for index, item in enumerate(merged[:max_candidates])]
+    return assign_stable_ids(
+        [_public(item) for item in merged[:max_candidates]], previous)
