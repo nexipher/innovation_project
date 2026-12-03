@@ -34,6 +34,7 @@ from utils.parser import Parser
 from utils.reliability import ReliabilityTable
 from utils.logger import SessionLogger, log_operation
 from state_machine.evidence_rectifier import EvidenceRectifier
+from state_machine.candidate_regions import build_candidates
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
 from utils.joint_verdict import extract as extract_joint_verdict
 from utils.bbox_review import review_flags as review_region_flags
@@ -365,6 +366,52 @@ def local_explanation_observed(output: str,
     return bool(components.get("reliability")) if need_trufor else True
 
 
+def _latest_candidate_regions(evidence_chain: List[dict]) -> List[dict]:
+    for token in reversed(evidence_chain or []):
+        candidates = token.get("candidate_regions")
+        if isinstance(candidates, list):
+            return [item for item in candidates if isinstance(item, dict)]
+    return []
+
+
+def _candidate_is_local(candidate: dict) -> bool:
+    bbox = candidate.get("bbox_normalized_1000")
+    if bbox == [0, 0, 1000, 1000]:
+        return False
+    area = candidate.get("area_fraction")
+    return not (isinstance(area, (int, float)) and float(area) >= 0.98)
+
+
+def _candidate_referenced(output: str, candidate: dict) -> bool:
+    cid = str(candidate.get("candidate_id") or "")
+    if cid and re.search(r"\b" + re.escape(cid) + r"\b", output or "", re.I):
+        return True
+    bbox = candidate.get("bbox_normalized_1000")
+    if isinstance(bbox, list) and len(bbox) == 4:
+        wanted = [str(int(round(float(v)))) for v in bbox]
+        if all(value in (output or "") for value in wanted):
+            return True
+    return False
+
+
+def _candidate_exclusion_gap(output: str,
+                             candidates: List[dict]) -> Optional[dict]:
+    """The Not-tampered candidate hasn't addressed a material local hotspot."""
+    material = [item for item in candidates
+                if isinstance(item, dict) and _candidate_is_local(item)]
+    unexplained = [item for item in material
+                   if not _candidate_referenced(output, item)]
+    if not unexplained:
+        return None
+    return {
+        "candidates": unexplained,
+        "candidate_ids": [item.get("candidate_id") for item in unexplained],
+        "bboxes": [item.get("bbox_normalized_1000") for item in unexplained],
+        "sources": [item.get("sources") for item in unexplained],
+        "reliabilities": [item.get("reliability") for item in unexplained],
+    }
+
+
 class ForensicStateMachine:
     """
     Central state machine that orchestrates the MLLM-Expert interaction loop.
@@ -661,6 +708,8 @@ class ForensicStateMachine:
         # Legacy audit fields retain their own entries for existing readers.
         last_check_checks: List[dict] = []
         closing_consistency_checks: List[dict] = []
+        # Candidate IDs are stable across local-expert returns in one session.
+        candidate_history: List[dict] = []
         # One TruFor-evidence follow-up hint per session.  It is independent
         # of FIRST LOOK / LAST CHECK and only surfaces another served local
         # tool; the model decides whether to call it.
@@ -1201,6 +1250,52 @@ class ForensicStateMachine:
                         except Exception:  # noqa: BLE001
                             pass
 
+                    # Numbered candidate regions from the maps already
+                    # delivered by the local experts.  This is a view of those
+                    # measurements; it never calls an expert and never uses
+                    # masks or ground truth.  If only one local expert has
+                    # returned, its candidates are delivered normally.
+                    if expert_result.source in ("trufor_expert", "pim_expert"):
+                        local_maps = {}
+                        for source_name in ("trufor_expert", "pim_expert"):
+                            if source_name not in measured_sources:
+                                continue
+                            local_expert = self._experts.get(source_name)
+                            if local_expert is None:
+                                continue
+                            getter = getattr(local_expert, "delivered_maps", None)
+                            if callable(getter):
+                                maps = getter() or {}
+                            elif source_name == "pim_expert":
+                                maps = {
+                                    "map": getattr(local_expert, "_last_map", None),
+                                    "conf": None,
+                                }
+                            else:
+                                maps = {}
+                            if maps.get("map") is not None:
+                                local_maps[source_name] = maps
+                        if local_maps:
+                            try:
+                                candidates = build_candidates(
+                                    local_maps, h, w,
+                                    source_labels=self._call_by_source,
+                                    evidence_ids=measured_sources,
+                                    previous=candidate_history)
+                                evidence_token["candidate_regions"] = candidates
+                                by_id = {
+                                    item["candidate_id"]: item
+                                    for item in candidate_history
+                                    if item.get("candidate_id")}
+                                for item in candidates:
+                                    if item.get("candidate_id"):
+                                        by_id[item["candidate_id"]] = item
+                                candidate_history = list(by_id.values())
+                            except Exception:  # noqa: BLE001
+                                # Candidate discovery is an aid; never fail a
+                                # measurement that already succeeded.
+                                pass
+
                     # 这次投递给模型的是什么形状（阶段 4.3）：token 自己记住，
                     # 账本、转换与审计都据此判断"模型当时能引用哪些字段"，
                     # 不必由调用方传参——归档 trace 也因此能自证模型看到了什么。
@@ -1638,6 +1733,57 @@ class ForensicStateMachine:
                         "[System: 证据覆盖检查：",
                         "[System: LAST CHECK（深判证据覆盖复核）：", 1)
                     review_notes.append(coverage_feedback)
+                # Per-region negative check: a Not tampered conclusion must
+                # account for each material local hotspot candidate, not only
+                # the whole-image score or a generic "natural" explanation.
+                # This joins the same consolidated LAST CHECK feedback and is
+                # therefore delivered at most once per session.
+                if (HALTING_POLICY == "v3" and accepted
+                        and self._last_check
+                        and self._request_mode == "deep"
+                        and review_open
+                        and (candidate_verdict or {}).get(
+                            "local_manipulation") == "Not tampered"
+                        and model_turn_count < MAX_MODEL_TURNS
+                        and expert_call_count < MAX_EXPERT_CALLS):
+                    candidates = _latest_candidate_regions(evidence_chain)
+                    gap = _candidate_exclusion_gap(raw_output, candidates)
+                    if gap:
+                        parts = []
+                        for item in gap["candidates"]:
+                            sources = "/".join(
+                                str(source) for source in (item.get("sources") or []))
+                            reliability = item.get("reliability")
+                            parts.append(
+                                f"{item.get('candidate_id')}（bbox "
+                                f"{item.get('bbox_normalized_1000')}，来源 "
+                                f"{sources or '未知'}，可靠性 "
+                                f"{reliability if reliability is not None else '不可用'}）")
+                        check = {
+                            "turn": model_turn_count,
+                            "mode": "deep",
+                            "kind": "candidate_exclusion",
+                            "candidate_verdict": (
+                                candidate_verdict or {}).get("verdict"),
+                            "candidate_ids": gap["candidate_ids"],
+                            "candidate_bboxes": gap["bboxes"],
+                            "candidate_sources": gap["sources"],
+                            "candidate_reliabilities": gap["reliabilities"],
+                            "after_check": "awaiting",
+                        }
+                        last_check_checks.append(check)
+                        note = (
+                            "[System: LAST CHECK（深判 Not tampered 候选复核）："
+                            "你准备判定局部无编辑，但以下高响应候选没有得到同"
+                            "区域的排除依据："
+                            + "；".join(parts)
+                            + "。请结合该区域的原图内容、专家响应和可用可靠性"
+                            "说明排除依据；若证据不足，可保留 Uncertain；"
+                            "若需要补测，只输出一个 <call_x>；若仍要 Not "
+                            "tampered，请具体说明这些候选为何不影响局部结论。"
+                            "最终结论仍由你决定。]"
+                        )
+                        review_notes.append(note)
                 if review_notes:
                     note = review_notes[0]
                     if len(review_notes) > 1:

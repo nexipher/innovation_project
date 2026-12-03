@@ -340,6 +340,10 @@ class PIMExpert(BaseExpert):
             return {}
         return {"anomaly_map": self._color(self._last_map)}
 
+    def delivered_maps(self) -> dict:
+        """Read-only view of the last PIM map; PIM has no confidence map."""
+        return {"map": self._last_map, "conf": None}
+
     def render_region_artifacts(self, img_bgr: np.ndarray,
                                 region_pixels: Optional[List[int]] = None,
                                 region_normalized: Optional[List[int]] = None):
