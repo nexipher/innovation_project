@@ -8258,3 +8258,102 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
   bbox vs mask bbox IoU>=0.10，top1 宽候选可能高估命中；候选编号引用
   审计是关键词/人工混合，不是语义等价；mask 只在离线评分使用。未训练、
   未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对完整留出集。
+
+### 14.56 2026-12-03 candidate_exclusion A/B（3 编辑 + 2 未编辑）
+
+**目标与配置**
+
+- 从 `main` `a36f24b` 建立独立 worktree
+  `/root/autodl-tmp/innovation_project_candidate_ab`，分支
+  `exp/candidate-exclusion-ab`；main 未改，不合并。
+- 只加 `candidate_exclusion` 开关（默认 `True`）：A 关闭，B 开启。
+  两组都保留多区域候选、稳定 ID、其他 LAST CHECK、系统提示、专家阈值、
+  PIM 选择、FIRST LOOK=false、LAST CHECK=true、`aligned_pim`。
+- 5 图：AutoSplice `39436_1`、Columbia `canong3_canonxt_sub_06`、
+  EditBench `eb_gen_004_cat` edited；未编辑对照
+  `eb_gen_004_cat` original、`eb_gen_006_cat` original（前一版 B7 的
+  TruFor 候选 c1 mean `0.871`/`0.869`，可靠性 `0.852`/`0.868`）。
+- A 运行 11:29:16–11:35:43，B 运行 11:35:51–11:42:17；各 5/5、
+  0 failures；共用
+  `/root/autodl-tmp/innovation_project/sft_data/deep_eval24_20261202/cache`；
+  A/B 各自生成模型输出。
+
+**实现位置**
+
+| 文件 | 变更 |
+|---|---|
+| `state_machine/controller.py` | `ForensicStateMachine` 新增 `candidate_exclusion`（默认 True），只在现有逐区域检查条件上加 `self._candidate_exclusion` 门；`review_open = not last_check_checks` 与合并反馈逻辑未改。 |
+| `main.py` | `build_pipeline` 透传 `candidate_exclusion`。 |
+| `scripts/run_deep_eval7.py` | 新增 `--candidate-exclusion {on,off}`（默认 on），写入 `run_meta`；ROOT 改为 worktree 自身，cache 记绝对路径。 |
+| `tests/test_candidate_followups.py` | 新增关闭开关时不触发的回归；原有开启/解释充分/合并反馈测试保留。 |
+| `scripts/analyze_candidate_exclusion_ab.py`、`scripts/run_candidate_exclusion_ab_20261203.sh` | 5 图 A/B 运行与逐图审计。 |
+
+**逐图结果**
+
+| 样本 | 真值局部 | A 局部/总体 | B 局部/总体 | A/B 检查 | A/B 调用 |
+|---|---|---|---|---|---|
+| AS39436_1 | Tampered | Not/Real | Not/Real | coverage_review / coverage_review | p→t→pim / p→t→pim |
+| COL canonxt_sub_06 | Tampered | Uncertain/Uncertain | Uncertain/Uncertain | closing_gap,coverage / 同 | p→t / p→t |
+| EB004_cat edited | Tampered | Uncertain/Uncertain | Not/Uncertain | closing_gap,coverage / 同 | p→t / p→t |
+| EB004_cat original | Not tampered | Not/Fake | Not/Fake | closing_consistency,coverage / 同 | p→t / p→t |
+| EB006_cat original | Not tampered | Not/Fake | Not/Fake | closing_consistency,coverage / 同 | p→t / p→t |
+
+- A/B 局部正确 2/5；编辑局部 0/3；未编辑局部正确 2/2；未编辑误报
+  0；局部弃权 2/1；总体弃权 2；平均调用 2.2；平均耗时
+  77.38/77.14 s。
+- 无编辑漏检挽回；无新增局部弃权（B 的 EB004 edited 反而从 Uncertain
+  变 Not tampered）；无新增未编辑误报。
+- 离线 `posthoc_gap` 4/5：AS c1/c2、EB004 edit c1/c2/c3、EB004 orig c1、
+  EB006 orig c1/c2；B 组这些案例均没有 `candidate_exclusion`。
+  COL sub_06 的唯一候选为全图 `[0,0,1000,1000]`，按
+  `_candidate_is_local` 排除，不属于逐区域候选检查对象。
+
+**触发审计**
+
+- B 组 `candidate_exclusion` **0/5 触发**；`run_meta` 已记录
+  `candidate_exclusion=true`，不是开关未生效。四个可触发案例的
+  `last_check_checks` 都先被其他 LAST CHECK 占用：
+  - AS39436_1：`coverage_review`；
+  - EB004 edited：`closing_gap`、`coverage_review`；
+  - EB004 original / EB006 original：`closing_consistency`、
+    `coverage_review`。
+- 这些检查在 turn 2 写入；最终候选结案在模型轮 4–5，`review_open` 已为
+  `False`，因此 `controller.py` 的候选块（`review_open` 门，
+  `controller.py:1570`/`:1761`）没有运行。单元测试单独触发通过，说明
+  问题在真实会话的检查排序/单次名额，不在开关或正则。
+- AS39436_1 的 c1 `[359,141,1000,430]` mean `0.947`、可靠性 `0.827`，
+  与编辑 mask bbox IoU `0.938`；B 最终仍写“内容自然，无局部编辑痕迹”。
+  EB004 edited 的 c1 `[418,529,793,1000]` mean `0.681`、可靠性 `0.423`，
+  mask IoU `0.402`；B 最终写“trufor 未发现局部篡改，视觉无异常”。
+  两者是“应触发却没触发”的真实错例，归第 6 项；同时说明
+  “内容自然/视觉无异常”仍未按区域证据过关，保留第 1 项。
+- EB004/EB006 original 的 c1 位于右下角“Imagen”水印，最终解释有原图
+  可见依据；B 未触发虽属检查名额问题，但没有造成误报，不应算猜测。
+- 本轮 B 组没有实际触发，因此没有“触发后仍凭猜测排除”的可归因样本；
+  第 1 项继续待真实触发后的错例验证。B 的 EB004 edited
+  `Uncertain→Not tampered` 没有候选复核参与，不能归因于本开关，按运行
+  漂移记录。
+
+**结论**
+
+- `candidate_exclusion` 代码回归通过，但在当前“每会话一次合并 LAST
+  CHECK”的真实路径中被上游检查挤占，5 图 A/B 无可观测收益；不能据此
+  认为第 6 项已在真实会话验收。
+- 修复方向应是检查排序/名额（让候选检查与其他检查同轮收集），或把
+  候选排除并入同一合并反馈，而不是继续加提示。未改主线、未合并、
+  未训练、未转 final_v2。
+
+**产物与验证**
+
+- 分支：`exp/candidate-exclusion-ab`；结果提交 `c16d1c8`（分支最终
+  HEAD 见本轮回复）。
+- 样本/运行：
+  `sft_data/candidate_exclusion_ab_20261203/{samples.json,A_off/,B_on/}`；
+  对照：
+  `sft_data/candidate_exclusion_ab_20261203/comparison/{per_image.csv,summary.json,report.md,manual_audit.md}`。
+- worktree 全量 `pytest -q`：**1761 passed, 4 skipped**；目标
+  `tests/test_candidate_followups.py` + `test_candidate_regions.py`：
+  **12 passed**；`scripts/regress_b7_followups.py` 全部 PASS。
+- 全量测试所需的只读数据集/归档链接仅在工作树临时建立，未提交；
+  AutoSplice 图像/掩码只读链接用于运行/离线评分，未进入对话；mask
+  仅用于离线 IoU。
