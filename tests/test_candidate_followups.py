@@ -10,6 +10,7 @@ from state_machine.controller import (
     _candidate_assessment_audit,
     _candidate_exclusion_gap,
     _candidate_followup_hint,
+    _candidate_policy_gap,
     _normalize_measured_tool_status,
 )
 from state_machine.evidence_tokenizer import EvidenceTokenizer
@@ -124,6 +125,51 @@ def test_candidate_exclusion_gap_requires_same_region_explanation():
     bbox_explained = _candidate_exclusion_gap(
         "区域 [100,100,300,300] 的水印和自然边缘已排除。", candidates)
     assert bbox_explained is None
+
+
+def test_policy_gap_rejects_generic_background():
+    strong = {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [100, 100, 300, 300],
+        "sources": ["pim", "trufor"],
+        "per_source": {
+            "trufor": {"mean_response": 0.91, "reliability": 0.84},
+            "pim": {"mean_response": 0.95, "reliability": None},
+        },
+        "overlap": {"high_response_pixels": 900, "mask_iou": 0.81},
+    }
+    not_tampered = {"local_manipulation": "Not tampered"}
+    generic = _candidate_policy_gap(
+        "c1 的热区是自然背景（树木、草地），已排除。", [strong], not_tampered)
+    assert generic and generic["candidate_ids"] == ["c1"]
+    assert generic["reasons"][0]["reason"] == "strong_same_region_evidence"
+    watermark = _candidate_policy_gap(
+        "c1 位于右下角 Imagen 水印，水印文字和边界清楚。", [strong],
+        not_tampered)
+    assert watermark is None
+    negated = _candidate_policy_gap(
+        "c1 区域没有水印，是自然背景。", [strong], not_tampered)
+    assert negated and negated["candidate_ids"] == ["c1"]
+    assert _candidate_policy_gap(
+        "c1 的热区是自然背景，已排除。", [strong],
+        {"local_manipulation": "Uncertain"}) is None
+
+
+def test_policy_gap_flags_low_same_region_reliability():
+    weak = {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [100, 100, 300, 300],
+        "sources": ["trufor"],
+        "per_source": {
+            "trufor": {"mean_response": 0.68, "reliability": 0.42},
+        },
+        "overlap": None,
+    }
+    gap = _candidate_policy_gap(
+        "c1 的手绘纹理看起来自然，已排除。", [weak],
+        {"local_manipulation": "Not tampered"})
+    assert gap and gap["candidate_ids"] == ["c1"]
+    assert gap["reasons"][0]["reason"] == "low_reliability"
 
 
 def test_missing_explanation_triggers_once(tmp_path):

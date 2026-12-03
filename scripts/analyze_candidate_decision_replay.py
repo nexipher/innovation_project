@@ -17,7 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from replay_candidate_decision import _candidate_package  # noqa: E402
+from replay_candidate_decision import (  # noqa: E402
+    _candidate_package,
+    _enriched_tokens,
+)
 from state_machine.controller import (  # noqa: E402
     _candidate_assessment_audit,
     _candidate_is_local,
@@ -99,13 +102,31 @@ def _contradiction(record: dict) -> list[str]:
 
 
 def _case(sample: dict, trace: dict, baseline: dict, modified: dict,
-          stored: dict) -> dict:
+          stored: dict, stored_c7d6: dict) -> dict:
     package = _candidate_package(trace)
     raw = str(modified.get("raw") or "")
     assessment = _candidate_assessment_audit(raw, package)
+    timeline = []
+    for source, token in _enriched_tokens(trace).items():
+        timeline.append({
+            "source": source,
+            "candidate_ids": [
+                item.get("candidate_id")
+                for item in token.get("candidate_regions") or []],
+            "sources": [
+                item.get("sources")
+                for item in token.get("candidate_regions") or []],
+            "has_overlap": [
+                bool(item.get("overlap"))
+                for item in token.get("candidate_regions") or []],
+            "evidence_id": token.get("evidence_id"),
+        })
+    cited_evidence_ids = sorted(set(
+        re.findall(r"E-[0-9a-fA-F]{6,}", raw)))
     b = baseline.get("parsed") or {}
     m = modified.get("parsed") or {}
     stored_v = stored or {}
+    c7_v = (stored_c7d6 or {}).get("parsed") or {}
     return {
         "sample_id": sample["sample_id"],
         "truth_local": sample.get("local_manipulation"),
@@ -116,6 +137,13 @@ def _case(sample: dict, trace: dict, baseline: dict, modified: dict,
             "local": stored_v.get("local_manipulation"),
             "report": stored_v.get("report"),
             "synthesis": stored_v.get("synthesis"),
+        },
+        "stored_c7d6": {
+            "overall": c7_v.get("verdict"),
+            "whole": c7_v.get("whole_image_generation"),
+            "local": c7_v.get("local_manipulation"),
+            "report": c7_v.get("report"),
+            "synthesis": c7_v.get("synthesis"),
         },
         "baseline_replay": {
             "overall": b.get("verdict"),
@@ -134,8 +162,12 @@ def _case(sample: dict, trace: dict, baseline: dict, modified: dict,
             "calls": modified.get("calls_written"),
             "tool_status": m.get("tool_status"),
             "tool_status_corrections": m.get("tool_status_corrections"),
+            "last_check": modified.get("last_check"),
+            "consistency_check": modified.get("consistency_check"),
         },
         "candidate_assessment": assessment,
+        "candidate_timeline": timeline,
+        "cited_evidence_ids": cited_evidence_ids,
         "candidates": [
             {
                 "candidate_id": item.get("candidate_id"),
@@ -164,39 +196,60 @@ def main() -> int:
     cases = _load(base / "cases.json")["cases"]
     baseline = _records(replay / "baseline.json")
     modified = _records(replay / "modified.json")
+    c7d6_path = base / "replay/modified.json"
+    c7d6 = (_records(c7d6_path) if c7d6_path.exists() else {})
     rows = []
     for case in cases:
         trace = _load(ROOT / case["trace"])
         rows.append(_case(
             case, trace, baseline[case["sample_id"]],
-            modified[case["sample_id"]], trace.get("final_verdict") or {}))
+            modified[case["sample_id"]], trace.get("final_verdict") or {},
+            c7d6.get(case["sample_id"]) or {}))
     (out / "per_image.json").write_text(
         json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     lines = [
-        "# 固定证据结案重放：e517167e vs 修改版",
+        "# 固定证据结案重放：c7d6e880 vs 修改版",
         "",
         "## 配置",
         "",
         "- 固定三张图的专家测量/图像；不调用专家；只重放最后一次结案。",
-        "- 基线：e517167e 的 system prompt + 旧候选包。",
-        "- 修改版：per_source/overlap 候选包 + 候选证据决策规则 + 控制器工具状态。",
+        "- 两臂共用同一证据轮次和固定测量，只丢弃各自存储的最终 verdict。",
+        "- 最后候选提示按各自版本的正式规则重发：基线保留 c7d6 原提示；修改版使用当前 policy。",
+        "- 基线：c7d6e880 的正式 system prompt + 同一逐轮候选包。",
+        "- 修改版：当前正式 system prompt（共享候选证据 policy）+ 当前候选提示 + 允许一次候选 LAST CHECK / 结案一致性复核。",
         "- 掩码只用于离线候选/定位核对。",
         "",
         "## 逐图",
         "",
-        "| 样本 | 真值局部 | e517167e 局部/总体 | 基线重放 局部/总体 | 修改版 局部/总体 | 修改版工具状态矛盾 |",
-        "|---|---|---|---|---|---|",
+        "| 样本 | 真值局部 | B_on 存储 whole/局部/总体 | c7d6 存储 whole/局部/总体 | c7d6 prompt 重放 whole/局部/总体 | 修改版 whole/局部/总体 | LAST CHECK 前→后 | 工具状态矛盾 |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for row in rows:
         st = row["stored_e517"]
+        c7 = row["stored_c7d6"]
         ba = row["baseline_replay"]
         mo = row["modified_replay"]
+        check = mo.get("last_check") or {}
+        consistency = mo.get("consistency_check") or {}
+        check_parts = []
+        for label, item in (("候选", check), ("一致性", consistency)):
+            if not item:
+                continue
+            before = item.get("before") or {}
+            after = item.get("after") or {}
+            check_parts.append(
+                f"{label} {before.get('whole')}/{before.get('local')}/"
+                f"{before.get('overall')}→{after.get('whole')}/"
+                f"{after.get('local')}/{after.get('overall')}")
+        check_text = "；".join(check_parts) or "未触发"
         lines.append(
             f"| {_short(row['sample_id'])} | {row['truth_local']} | "
-            f"{st['local']}/{st['overall']} | "
-            f"{ba['local']}/{ba['overall']} | "
-            f"{mo['local']}/{mo['overall']} | "
+            f"{st['whole']}/{st['local']}/{st['overall']} | "
+            f"{c7['whole']}/{c7['local']}/{c7['overall']} | "
+            f"{ba['whole']}/{ba['local']}/{ba['overall']} | "
+            f"{mo['whole']}/{mo['local']}/{mo['overall']} | "
+            f"{check_text} | "
             f"{', '.join(row['tool_status_contradictions']) or '无'} |")
     lines += ["", "## 候选评估", ""]
     for row in rows:
@@ -205,6 +258,32 @@ def main() -> int:
         lines.append(
             f"- 评估状态：{assess['status']}；引用 {assess['cited_ids']}；"
             f"未评估 {assess['unassessed_ids']}")
+        lines.append(
+            "- 重放时序："
+            + "；".join(
+                f"{item['source']}={item['candidate_ids']}"
+                f"(sources={item['sources']}, overlap={item['has_overlap']}, "
+                f"evidence={item['evidence_id']})"
+                for item in row["candidate_timeline"])
+            or "—")
+        check = row["modified_replay"].get("last_check") or {}
+        if check:
+            lines.append(
+                "- 候选 LAST CHECK：触发 " + ", ".join(
+                    f"{item['candidate_id']}={item['reason']}"
+                    for item in check.get("reasons") or [])
+                + f"；{check.get('before')} → {check.get('after')}")
+        else:
+            lines.append("- 候选 LAST CHECK：未触发")
+        consistency = row["modified_replay"].get("consistency_check") or {}
+        if consistency:
+            lines.append(
+                "- 结案一致性复核："
+                f"{consistency.get('before')} → {consistency.get('after')}")
+        else:
+            lines.append("- 结案一致性复核：未触发")
+        lines.append(
+            f"- 模型引用证据 ID：{row['cited_evidence_ids'] or '无'}")
         for candidate in row["candidates"]:
             if not candidate["sources"]:
                 continue
@@ -222,14 +301,17 @@ def main() -> int:
                     f"  - overlap: bbox={ov.get('bbox_normalized_1000')} "
                     f"area={ov.get('area_fraction')} iou={ov.get('mask_iou')} "
                     f"trufor_rel={ov.get('trufor_reliability_mean')}")
-        lines.append(f"- 基线原始输出：{row['baseline_replay']['report']}")
+        lines.append(f"- c7d6 存储输出：{row['stored_c7d6']['report']}")
+        lines.append(f"- c7d6 prompt 重放输出：{row['baseline_replay']['report']}")
         lines.append(f"- 修改版原始输出：{row['modified_replay']['report']}")
         lines.append("")
     lines += [
         "## 说明",
         "",
-        "- 重放只改变结案输入/提示，不重新执行专家；图像和工具返回来自固定 trace。",
-        "- 工具状态由控制器记录生成；修改版报告前缀为控制器状态。",
+        "- 重放只重新生成最后一次结案，不重新执行专家；图像和工具返回来自固定 trace。",
+        "- 两臂使用相同证据轮次；修改版按当前控制器重发候选提示并保留一次复核。",
+        "- 工具状态由控制器记录生成；报告前缀为控制器状态。",
+        "- 逐候选 `cX=支持编辑|可解释|仍存疑` 审计本轮为 partial：模型引用了 candidate_id 和证据 ID，但未逐项写出固定术语；审计只记录，不改最终标签。",
         "",
     ]
     (out / "report.md").write_text("\n".join(lines), encoding="utf-8")

@@ -35,6 +35,7 @@ from utils.reliability import ReliabilityTable
 from utils.logger import SessionLogger, log_operation
 from state_machine.evidence_rectifier import EvidenceRectifier
 from state_machine.candidate_regions import build_candidates
+from state_machine.candidate_policy import CANDIDATE_EVIDENCE_POLICY_CN
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
 from utils.joint_verdict import extract as extract_joint_verdict
 from utils.bbox_review import review_flags as review_region_flags
@@ -383,10 +384,9 @@ def _candidate_is_local(candidate: dict) -> bool:
 
 
 _CANDIDATE_FOLLOWUP_INSTRUCTION = (
-    "这些是复核后局部专家返回的新增或更新候选。若准备判 "
-    "local_manipulation=Not tampered，请在同一条区域说明中写出该候选区域的"
-    "原图内容如何解释专家热区，并结合可用的可靠性信息；证据不足时可继续"
-    "调用可用工具或保留 Uncertain。候选只是证据引用，不是标签。"
+    CANDIDATE_EVIDENCE_POLICY_CN
+    + " 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。"
+    "证据不足时可继续调用可用工具或保留 Uncertain。"
 )
 
 
@@ -545,6 +545,71 @@ def _candidate_exclusion_gap(output: str,
         "bboxes": [item.get("bbox_normalized_1000") for item in unexplained],
         "sources": [item.get("sources") for item in unexplained],
         "reliabilities": [item.get("reliability") for item in unexplained],
+    }
+
+
+_SPECIFIC_EXCLUSION = re.compile(r"(水印|watermark|logo|接缝|seam)", re.I)
+_NEGATED_SPECIFIC = re.compile(
+    r"(无|没有|未见|未发现|不存在|not|no)\s*(?:明显|任何)?\s*$", re.I)
+
+
+def _candidate_has_specific_exclusion(output: str, candidate: dict) -> bool:
+    """A concrete watermark/seam, not a generic background/texture, explains it."""
+    for segment in re.split(r"[。；;\n]", output or ""):
+        if not _candidate_segment_has_reference(segment, candidate):
+            continue
+        for match in _SPECIFIC_EXCLUSION.finditer(segment):
+            prefix = segment[max(0, match.start() - 12):match.start()]
+            if not _NEGATED_SPECIFIC.search(prefix):
+                return True
+    return False
+
+
+def _candidate_policy_gap(output: str, candidates: List[dict],
+                          verdict: dict) -> Optional[dict]:
+    """Policy trigger for the one Not-tampered candidate LAST CHECK.
+
+    Strong same-region evidence (TruFor mean >= 0.5, reliability >= 0.7 and a
+    real TruFor/PIM overlap) or low same-region reliability cannot be closed
+    as Not tampered by a generic background/texture explanation.
+    """
+    if (verdict or {}).get("local_manipulation") != "Not tampered":
+        return None
+    flagged = []
+    reasons = []
+    for candidate in candidates or []:
+        if not isinstance(candidate, dict) or not _candidate_is_local(candidate):
+            continue
+        if _candidate_has_specific_exclusion(output, candidate):
+            continue
+        per_source = candidate.get("per_source") or {}
+        trufor = per_source.get("trufor") or {}
+        mean = trufor.get("mean_response", candidate.get("mean_response"))
+        reliability = trufor.get("reliability", candidate.get("reliability"))
+        overlap = candidate.get("overlap") or {}
+        strong = (
+            isinstance(mean, (int, float)) and float(mean) >= 0.5
+            and isinstance(reliability, (int, float))
+            and float(reliability) >= 0.7
+            and bool(overlap.get("high_response_pixels")))
+        weak = (isinstance(reliability, (int, float))
+                and float(reliability) < 0.5)
+        if strong or weak:
+            flagged.append(candidate)
+            reasons.append({
+                "candidate_id": candidate.get("candidate_id"),
+                "reason": ("strong_same_region_evidence" if strong
+                           else "low_reliability"),
+            })
+    if not flagged:
+        return None
+    return {
+        "candidates": flagged,
+        "candidate_ids": [item.get("candidate_id") for item in flagged],
+        "bboxes": [item.get("bbox_normalized_1000") for item in flagged],
+        "sources": [item.get("sources") for item in flagged],
+        "reliabilities": [item.get("reliability") for item in flagged],
+        "reasons": reasons,
     }
 
 
@@ -1533,11 +1598,8 @@ class ForensicStateMachine:
                                 "[System: 复核后候选核对提示：本次局部专家返回了"
                                 "新增或更新候选 "
                                 + "；".join(parts)
-                                + "。若准备判 local_manipulation=Not tampered，"
-                                "请在同一条区域说明中写出该候选区域的原图内容"
-                                "如何解释专家热区，并结合可用的可靠性信息；"
-                                "证据不足时可继续调用可用工具或保留 "
-                                "Uncertain。候选只是证据引用，不是标签。]"
+                                + "。" + CANDIDATE_EVIDENCE_POLICY_CN
+                                + " 候选只是证据引用，不是标签。]"
                             )
                             self._logger.add_system_message(hint_note)
                             conversation.append({"from": "user",
@@ -1927,7 +1989,10 @@ class ForensicStateMachine:
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
                     candidates = _latest_candidate_regions(evidence_chain)
-                    gap = _candidate_exclusion_gap(raw_output, candidates)
+                    gap = _candidate_policy_gap(
+                        raw_output, candidates, candidate_verdict or {})
+                    if not gap:
+                        gap = _candidate_exclusion_gap(raw_output, candidates)
                     if gap:
                         parts = []
                         for item in gap["candidates"]:
@@ -1949,6 +2014,8 @@ class ForensicStateMachine:
                             "candidate_bboxes": gap["bboxes"],
                             "candidate_sources": gap["sources"],
                             "candidate_reliabilities": gap["reliabilities"],
+                            **({"policy_reasons": gap["reasons"]}
+                               if gap.get("reasons") else {}),
                             "after_check": "awaiting",
                         }
                         last_check_checks.append(check)
@@ -1957,9 +2024,8 @@ class ForensicStateMachine:
                             "你准备判定局部无编辑，但以下高响应候选没有得到同"
                             "区域的排除依据："
                             + "；".join(parts)
-                            + "。请结合该区域的原图内容、专家响应和可用可靠性"
-                            "说明排除依据；若证据不足，可保留 Uncertain；"
-                            "若需要补测，只输出一个 <call_x>；若仍要 Not "
+                            + "。" + CANDIDATE_EVIDENCE_POLICY_CN
+                            + " 若需要补测，只输出一个 <call_x>；若仍要 Not "
                             "tampered，请具体说明这些候选为何不影响局部结论。"
                             "最终结论仍由你决定。]"
                         )

@@ -18,6 +18,7 @@ from typing import Dict, List, Optional
 from PIL import Image
 
 from config import PROJECT_ROOT
+from state_machine.candidate_policy import CANDIDATE_EVIDENCE_POLICY_EN
 
 """Qwen2.5-VL chat-message construction (plan.md §4.8 G1).
 
@@ -439,7 +440,8 @@ DEEP_LOCAL_EXPLANATION_RULE = (
     "an edit method.  If a recheck could change the local conclusion, decide "
     "whether to call PIM.  Whole-image source stays on whole-image evidence.\n")
 DEEP_CANDIDATE_DECISION_GUIDANCE = (
-    "\nCANDIDATE EVIDENCE DECISION (deep mode): before selecting "
+    "\n" + CANDIDATE_EVIDENCE_POLICY_EN + "\n"
+    "CANDIDATE EVIDENCE DECISION (deep mode): before selecting "
     "local_manipulation, assess every candidate that could change the local "
     "conclusion, one by one, as `支持编辑`, `可解释`, or `仍存疑`. Cite the "
     "candidate_id and its actual per-source evidence: TruFor's own-region mean "
@@ -464,7 +466,13 @@ DEEP_CANDIDATE_DECISION_GUIDANCE = (
     "TruFor/PIM response with TruFor reliability at or above 0.7 and a real "
     "overlap cannot be dismissed by 'looks natural' alone; choose 支持编辑 or "
     "仍存疑, and do not choose Not tampered unless the candidate is exactly a "
-    "visible non-content watermark.\n")
+    "visible non-content watermark.  If the choice is 支持编辑, local "
+    "Tampered is allowed directly from the expert evidence and candidate bbox; "
+    "you need not first see what changed or name the edit method.  PROBE "
+    "answers only whole-image origin; its high or low score neither supports "
+    "nor excludes local manipulation.  Judge local first, then synthesize the "
+    "overall verdict, and do not give High-certainty Real from a low PROBE "
+    "score alone while a local doubt could change the overall conclusion.\n")
 DEEP_CANDIDATE_DECISION_RULE = (
     "\n14. CANDIDATE EVIDENCE DECISION: before the local label, assess each "
     "material candidate as 支持编辑 / 可解释 / 仍存疑, citing candidate_id and "
@@ -479,9 +487,26 @@ DEEP_CANDIDATE_DECISION_RULE = (
     "tampered or Uncertain.  A candidate with TruFor mean >=0.5, TruFor "
     "reliability >=0.7 and a real TruFor/PIM overlap is positive same-region "
     "evidence: choose 支持编辑 or 仍存疑, never Not tampered, unless it is "
-    "exactly a visible non-content watermark.  The per-candidate assessment is "
-    "a required audit: write `cX=支持编辑|可解释|仍存疑` for every material "
-    "candidate.\n"
+    "exactly a visible watermark/logo/timestamp/border/UI overlay; a visible "
+    "watermark/logo is not content addition and overrides the strong-evidence "
+    "rule, so local Not tampered is required even when TruFor responds strongly "
+    "with high reliability; natural background, trees, grass, sky, terrain or "
+    "texture is content, not such an exception.  If the choice is 支持编辑, "
+    "local Tampered is allowed directly from the expert evidence and candidate "
+    "bbox; you need not see the edit first or name its method.  PROBE is "
+    "whole-image-only: neither a high nor a low PROBE score supports or "
+    "excludes local editing; judge local first, then synthesize overall, and "
+    "do not set High-certainty Real from low PROBE alone while a local doubt "
+    "could change the overall conclusion.  Local Tampered does not imply "
+    "AI-generated: whole_image_generation stays the PROBE answer; with low "
+    "PROBE and no whole-image AI evidence it stays Real even when local is "
+    "Tampered. An overall Fake may coexist with whole Real when local is "
+    "Tampered; never set whole to AI-generated to justify Fake. Never override "
+    "a high PROBE band with visual naturalness or local evidence. If "
+    "whole_image_generation is AI-generated, overall MUST be Fake "
+    "even when local is Uncertain or Not tampered; never write overall "
+    "Uncertain in that case.  The per-candidate assessment is a required "
+    "audit: write `cX=支持编辑|可解释|仍存疑` for every material candidate.\n"
     "\n15. TOOL STATUS: the controller supplies the authoritative measured / "
     "failed / not-called record. Do not claim a measured tool was uncalled; "
     "explain only how each measured expert affects the conclusion and why any "
