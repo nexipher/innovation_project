@@ -8757,7 +8757,46 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
 
 **状态**
 
-- [ ] 措辞修改与回归
-- [ ] 24 图清单冻结
-- [ ] main / 实验分支深判
-- [ ] 对照报告、KNOWN_ISSUES、操作日志与 PR 判断
+- [x] 措辞修改与回归（`e57af01`，tag `exp-14.63-run`）
+- [x] 24 图清单冻结（`94e1fea`，`sft_data/unseen24_20261203/`）
+- [x] main / 实验分支深判（各 24/24、0 failures、同 cache）
+- [x] 对照报告、KNOWN_ISSUES、操作日志与 PR 判断
+
+**结果**
+
+- 措辞：同区引用纠正提示把“无实际交集/实际 mask 交集为空/0”改为
+  “当前候选证据未确认足够的热区重叠”，触发、判定和一次复核逻辑未改；
+  目标回归 21 passed（`e57af01`，tag `exp-14.63-run`）。
+- 样本：AutoSplice/Columbia/EditBench 各 4 编辑 + 4 未编辑，共 24；
+  按源图排除此前规则调整/错例样本及其变体，Columbia 用 8 个无历史引用的
+  raw 源图按既有 q95/mask 流程新增。清单在运行前提交（`94e1fea`）：
+  `sft_data/unseen24_20261203/{samples.json,selection.md}`。
+- 运行：main `a36f24b8` 18:32–19:03，branch `e57af01` 19:03–19:37；
+  两臂均 24/24、0 failures，Base Qwen non-thinking、PROBE/TruFor/PIM、
+  FIRST LOOK=false、LAST CHECK=true、aligned_pim、同一 cache；掩码仅离线。
+- 总览（main→branch）：整图 14/24→18/24；总体 16/24→19/24；
+  编辑图局部 Tampered 5/12→7/12；编辑 IoU 0.280→0.377；
+  未编辑 local Not 10/12→7/12；未编辑 local Tampered 误报 0/12→1/12；
+  未编辑 local Uncertain 2/12→4/12；总体弃权 4/24→1/24；
+  局部弃权 8/24→7/24；平均专家调用 2.0→2.46；
+  probe/trufor/pim 调用 20/24/4→23/24/12。
+- 新增检出 2：AS 72228_0（工具选择+局部证据+结案；bbox IoU 0.422；
+  **同区核对 failed**，模型把 TruFor-only c1 与 PIM-only c4 说成重叠，
+  纠正后仍未改）和 EB eb_gen_039_sawfish（同调用下证据解读；
+  bbox IoU 0.891；同区核对 pass）。减少检出 0。
+- 新增误报 1：EB eb_gen_118 original（未编辑；branch 多调 PIM 后把
+  PIM-only c4 `[464,386,741,660]` 判 Tampered；同区核对 pass）。
+  减少误报 0。
+- 回归/代价：EB eb_gen_065 edited 由 main 的 Uncertain 变为 branch 的
+  Not tampered，理由是该处“视觉上与材质/阴影一致”，属于未经证据支持的
+  自然解释；AS 60527 实际 PIM/TruFor 交集 3400 px、IoU 0.844，但纠正后
+  未引用 PIM 证据 ID，同区核对 failed；AS 53315 的 evidence_check 也因
+  账本数值归属失败（局部仍 Uncertain）。
+- 报告：`sft_data/unseen24_20261203/comparison/{report.md,per_image.json}`；
+  trace：`sft_data/unseen24_20261203/{main,branch}/traces/`。
+  全量 `pytest -q` **1775 passed, 4 skipped**。
+- PR 判断：净收益为正，但存在 1 张 PIM 驱动新增误报、1 张新增检出的
+  同区引用纠正失败、1 张编辑图被自然解释降为 Not，且 PIM 调用 4→12、
+  平均调用 +0.46。**暂不建议提可合并 PR；可整理为 draft/experimental PR
+  供评审，先修 PIM-only 低可靠候选接受与同区核对漏检/ID 缺失，再用同一
+  24 图复验。** 未合入 main。
