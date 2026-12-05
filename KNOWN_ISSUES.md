@@ -6,17 +6,17 @@
 
 | 编号 | 问题 | 当前状态与验收 |
 | --- | --- | --- |
-| 1 | 模型凭肉眼看不出编辑或给出自然解释，就排除专家异常 | **局部证据判读有改善。** §14.63 unseen24（`e57af01`）：编辑图局部 Tampered 5/12→7/12，平均定位 IoU 0.280→0.377。保留错例 EB `eb_gen_065` edited：模型用“书签字母 M 与书籍材质/阴影一致”解释 TruFor c1 高响应（可靠性 0.4426），把 main 的 Uncertain 降为 Not tampered。仍需逐区域核对原图、专家响应和可靠性，自然解释必须具体覆盖同区响应。 |
+| 1 | 模型凭肉眼看不出编辑或给出自然解释，就排除专家异常 | **局部证据判读有改善。** §14.63 unseen24（`e57af01`）：编辑图局部 Tampered 5/12→7/12，平均定位 IoU 0.280→0.377。保留错例 EB `eb_gen_065` edited：模型用“书签字母 M 与书籍材质/阴影一致”解释 TruFor c1 高响应（可靠性 0.4426），把 main 的 Uncertain 降为 Not tampered。仍需逐区域核对原图、专家响应和可靠性，自然解释必须具体覆盖同区响应。§14.64 快判：modified 通过 PIM→TruFor 挽回 COL `canong3_canonxt_sub_09`（main probe-only Real），但 AS 55810/67038/55526 与 COL `kodakdcs330_sub_01` 仍 probe-only Real；提示只在模型实际调用局部专家后生效，EB065 错例保留。 |
 | 2 | 多专家先后返回时，候选区域 ID 变动，导致同一 ID 引用错位 | **稳定候选 ID 已通过回归。** 同一区域在候选重排后沿用原 ID；后续专家返回按 bbox IoU>=0.20 一对一匹配，同一区域保留原 ID 并补充证据，新区域分配新 ID；全图候选与局部候选分开匹配。`scripts/regress_b7_followups.py` 的 Columbia `canong3_canonxt_sub_05` PIM → TruFor fixture（PIM bbox `[711,277,917,964]` 保持 c1，tiny 保持 c2，full-frame 新 c3）和局部框覆盖全图 36% 的回归通过；`tests/test_candidate_followups.py`、`tests/test_candidate_regions.py` 覆盖两类分配。 |
 | 3 | 全图范围响应被当作具体局部候选 | 待处理。记录图像级响应与可定位区域的区别，用全图热区和真实大面积编辑分别验证。 |
 | 4 | 图像级分数掩盖有效局部响应，响应强度和可靠性易被混用 | 待处理。分别传递全图分数、区域响应与区域可靠性，用低全图分但区域命中的错例验收。 |
 | 5 | 深判已知总体 Fake 后，仍可影响局部结论的疑点提前停止调查 | 待处理。按所请求的分项评价是否需要补测，用总体已定、局部仍可求证的样本检查调用与结案理由。 |
 | 6 | 结案检查分散，可能连续退回。排除高响应候选时缺少对应检查 | **复核时序和同区引用核对已接入。** §14.62/§14.63：39406 原图的“TruFor c1 + PIM 别处热区”双专家误引得到纠正（c1 只有 TruFor `E-941550c35a`，PIM 候选 c3 无实际交集），单专家 Tampered 误报仍在。24 图中 AS `72228_0` 收到纠正后仍写成双专家同区支持，`same_region_check=failed`；AS `60527_0` 实际交集 3400 px/IoU 0.844，但因纠正后未引用 PIM 证据 ID 被标 failed。纠正失败、重复规则和游离检查留待统一精修。 |
-| 7 | 初看漏掉可见局部疑点，工具首调与预期不一致 | 待处理。用标注前可见的区域和线索评价首调，分别记录看见疑点、发出调用、执行成功。 |
-| 8 | PIM 的净增益及适用场景未确认 | **PIM 有补测价值，调用与误报仍有优化空间。** §14.63 unseen24：PIM 调用 4/24→12/24；编辑局部 +2，但新增未编辑误报 +1。保留错例 EB `eb_gen_118` original：branch 多调 PIM 后把 PIM-only c4 `[464,386,741,660]` 判高置信度 Tampered（c4 无可靠性、无 TruFor 同区来源）。单专家证据充分时仍可独立结案。 |
-| 9 | PROBE 跨数据集误报，并可能被错误用于解释局部标签 | **PROBE 跨域误报和整图证据判读仍待处理。** §14.63 unseen24：整图判对 14/24→18/24；branch 修正 AS `60810`、COL `g3_canonxt_sub_10/11` 等，但 EB `eb_gen_090` 仍把 AI-generated 判 Real，AS `48789` authentic 仍有 PROBE AI 误报。整图来源与局部编辑继续分开记录，不以局部标签改写 whole。 |
+| 7 | 初看漏掉可见局部疑点，工具首调与预期不一致 | **快判首调仍是主要瓶颈。** §14.64：6 张编辑强证据漏检图中，modified 有 4 张（AS 55810/67038/55526、COL `kodakdcs330_sub_01`）仍以 PROBE 首调并直接判 Real，全程未调用 TruFor/PIM；提示中“输出 Real 前必须有局部测量”未被模型执行，记为首调/补测问题。仅 COL `canong3_canonxt_sub_09` 改为 PIM 首调并挽回。 |
+| 8 | PIM 的净增益及适用场景未确认 | **PIM 有补测价值，调用与误报仍有优化空间。** §14.63 unseen24：PIM 调用 4/24→12/24；编辑局部 +2，但新增未编辑误报 +1。保留错例 EB `eb_gen_118` original：branch 多调 PIM 后把 PIM-only c4 `[464,386,741,660]` 判高置信度 Tampered（c4 无可靠性、无 TruFor 同区来源）。单专家证据充分时仍可独立结案。§14.64 快判：PIM 调用 0→2；COL `canong3_canonxt_sub_09` 经 PIM→TruFor 判 Fake 挽回，COL `canonxt_sub_12` 用 PIM-only 判 Fake（一次调用判对）；未编辑高响应三张未调 PIM，无误报。PIM 的补测价值在可见线索样本上成立，隐藏编辑仍受首调限制。 |
+| 9 | PROBE 跨数据集误报，并可能被错误用于解释局部标签 | **PROBE 跨域误报和整图证据判读仍待处理。** §14.63 unseen24：整图判对 14/24→18/24；branch 修正 AS `60810`、COL `g3_canonxt_sub_10/11` 等，但 EB `eb_gen_090` 仍把 AI-generated 判 Real，AS `48789` authentic 仍有 PROBE AI 误报。整图来源与局部编辑继续分开记录，不以局部标签改写 whole。§14.64 快判：生成图 PROBE 单次判对 3/3→2/3；GenImage Midjourney 由 main 的 probe-only Fake 变为 modified 的 probe→trufor Uncertain（丢失检出），说明额外局部测量可能引入弃权；其余两张仍 probe-only Fake。 |
 | 10 | 小样本 SFT 能拟合训练动作，泛化收益不稳定 | 待处理。等行为与证据协议稳定后补配对的停／补测轨迹，按源图隔离比较 Base 与 LoRA。 |
-| 11 | 自主调用相对固定调用的效果与成本优势尚未稳定验证 | 待处理。对同一模型、工具池、数据和缓存条件下的自主、单专家与固定调用做配对比较，同时报告准确率、定位、弃权、调用和耗时。 |
+| 11 | 自主调用相对固定调用的效果与成本优势尚未稳定验证 | 待处理。对同一模型、工具池、数据和缓存条件下的自主、单专家与固定调用做配对比较，同时报告准确率、定位、弃权、调用和耗时。§14.64 快判：平均专家调用 1.08→1.17，平均耗时 20.46→23.78 s，总耗时 245.6→285.4 s；一次调用判对 6/12 不变，总体正确 7/12 不变；快判提示无净收益。 |
 
 第 6 项代码回归现在覆盖合并反馈、开关关闭时的快判兼容、工具调用后的记录、现有结案分支，以及新增的 `candidate_exclusion` 逐区域否定检查。真实模型行为与检测收益仍需在云端验收。
 
@@ -27,6 +27,14 @@
 24 图对照（main `a36f24b8` → branch `e57af01`）：整图判对 14/24→18/24，总体判对 16/24→19/24；编辑图局部 Tampered 5/12→7/12，平均定位 IoU 0.280→0.377；未编辑图局部误报 0/12→1/12、局部弃权 2/12→4/12；平均专家调用 2.00→2.46 次。
 
 原实验报告：`exp/candidate-exclusion-ab` @ `d8d6fa1` 的 `sft_data/unseen24_20261203/comparison/report.md`；轨迹：同分支 `sft_data/unseen24_20261203/{main,branch}/traces/`（不随本次合并进入 main）。
+
+### §14.64 快判局部证据 A/B（2026-12-05）
+
+分支 `exp/fast-local-evidence`，只改 `mllm/message_builder.py` 的 fast 证据判断，deep/LAST CHECK 未改。12 张小批（6 编辑强证据漏检、3 未编辑高响应真实图、3 PROBE 单次判对生成图），main `d6fea6d` vs modified；三专家、FIRST LOOK=false、LAST CHECK=false、同 cache。
+
+结果：总体正确 7/12→7/12；弃权 0→1；一次调用判对 6/12→6/12；调用局部专家 1/12→3/12；平均专家调用 1.08→1.17；平均耗时 20.46→23.78 s。挽回 1 张（COL `canong3_canonxt_sub_09`），丢失 1 张（GenImage Midjourney，Fake→Uncertain），无新增误报。编辑强证据漏检 1/6→2/6；其余 4 张仍 PROBE 单调用 Real，记为首调/补测问题。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison/{report.md,per_image.json}`；trace：同目录 `{main,modified}/traces/`；样本：`samples.json`。
 
 > 当前分类更新：2026-10-14。以下第1–4节为当前执行清单；后面的旧编号明细仅作历史快照，不再作为并列待办。
 > **归档不等于修复，已实现不等于真实效果已验证。**noise/jpeg/frequency_v2 已退出运行时工具箱

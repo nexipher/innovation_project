@@ -8258,3 +8258,62 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
   bbox vs mask bbox IoU>=0.10，top1 宽候选可能高估命中；候选编号引用
   审计是关键词/人工混合，不是语义等价；mask 只在离线评分使用。未训练、
   未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对完整留出集。
+
+### 14.64 2026-12-05 快判局部证据判断修正（不改深判）
+
+**计划**
+
+- 从 main `d6fea6d2` 开独立实验分支 `exp/fast-local-evidence`，只改
+  `mllm/message_builder.py` 的 fast 模式证据判断；deep、LAST CHECK、
+  运行时 controller 不在本轮改动。
+- 快判提示明确：部分局部编辑肉眼难辨；局部专家在具体内容区域给出
+  有力证据且无同区具体反证时应采纳；证据充分时一位局部专家即可支持
+  总体 Fake；可说明异常证据位置，无需先指出改了什么或编辑手法。
+- 区分有力证据与孤立热点：TruFor 结合异常图和同区可靠性；PIM 按覆盖
+  内容和具体证据判断；可见水印/边缘只排除对应区域；证据不足由模型
+  决定补测或 Uncertain；PROBE 只回答整图 AI 生成。保留自主首调、
+  单专家结案和“总体标签 + 一句依据”的快判输出。
+- 小批对照 main 与修改版，三专家池，FIRST LOOK=false、LAST CHECK=false。
+  样本优先取此前局部专家强证据仍漏检的编辑图，另加未编辑高响应真实图
+  和 PROBE 单次判对的生成图。逐图记录挽回漏检、误报、弃权、一次调用
+  判对和耗时；模型未调局部专家的情况记为首调/补测问题。
+- 更新 `KNOWN_ISSUES.md`；暂不合入 main。
+
+**状态**
+
+- [x] 快判提示修改与 prompt 回归
+- [x] 12 图 main/修改版对照（三专家、FIRST LOOK/LAST CHECK 关闭、同 cache）
+- [x] 对照报告与 KNOWN_ISSUES
+- [ ] 提交；暂不合入 main
+
+**结果**
+
+- 修改：`mllm/message_builder.py` 只改 fast 分支：新增
+  `FAST_LOCAL_EVIDENCE_GUIDANCE`/`FAST_LOCAL_EVIDENCE_RULE`，并加入
+  “输出 Real 前必须有局部专家测量；看起来自然/无明显异常不是例外”。
+  deep 分支和 controller 未改；prompt 目标回归 18 passed。
+- 样本：12 张（6 编辑强证据漏检、3 未编辑高响应真实图、3 PROBE 单次
+  判对生成图）；清单 `sft_data/fast_evidence_ab_20261205/samples.json`。
+- 运行：main `d6fea6d` 与 modified `exp/fast-local-evidence`，三专家、
+  Base Qwen non-thinking greedy、FIRST LOOK=false、LAST CHECK=false、
+  同 cache；两臂 12/12、0 failures。
+- 总览（main→modified）：总体正确 7/12→7/12；弃权 0→1；一次调用判对
+  6/12→6/12；调用局部专家 1/12→3/12；平均专家调用 1.08→1.17；
+  平均耗时 20.46→23.78 s；probe/trufor/pim 12/1/0→10/2/2。
+- 编辑强证据漏检：判对 1/6→2/6；挽回 COL `canong3_canonxt_sub_09`
+  （main probe-only Real；modified PIM→TruFor Fake，44.02 s）。
+  AS 55810/67038/55526、COL `kodakdcs330_sub_01` 仍 probe-only Real，
+  四张均未调局部专家，记为首调/补测问题；提示中的 Real 前局部测量
+  要求未被模型执行。
+- 未编辑高响应真实图：3/3→3/3 判 Real，误报 0；三张均 probe-only，
+  高响应控制未被实际调用。
+- 生成图 PROBE 单次判对：3/3→2/3；GenImage Midjourney 由 main 的
+  probe-only Fake 变为 modified 的 probe→trufor Uncertain（丢失检出，
+  证据判读问题）。
+- 其他：COL `canonxt_sub_12` main probe→trufor Fake、modified PIM-only
+  Fake（一次调用判对）；两臂均无新增误报。
+- 报告：`sft_data/fast_evidence_ab_20261205/comparison/{report.md,per_image.json}`；
+  trace：`sft_data/fast_evidence_ab_20261205/{main,modified}/traces/`。
+- 结论：快判提示只带来 1 张挽回、1 张生成图退化，总体正确不变；
+  主要瓶颈是模型在隐藏编辑图上仍以 PROBE 首调并直接结案 Real，
+  仅靠 message_builder 提示无法解决，需首调/补测策略或控制器层约束。
