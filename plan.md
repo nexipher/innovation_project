@@ -8426,3 +8426,29 @@ probe→trufor）。局部返回后模型仍不写 closing，继续被格式拒�
 弃权，每张多 1 次专家调用。兜底不再出现仅 PROBE 的 Real；但局部测量存在
 后模型仍可判 Real。报告：`sft_data/fast_evidence_ab_20261205/
 comparison_probe_check_v3/`；trace：`.../closing_gate_probe_check_v3/traces/`。
+
+### 14.70 2026-12-05 快判门控/账本/结案执行修复
+
+以 `b658ecef` 为对照，修三处：(1) 快判每次专家返回后的下一轮，若只缺
+`<closing>` 但有且只有一个合法、可用、未执行的工具调用，就执行并记
+“否，由调用动作确认”；“是+调用”、多动作仍拒绝；纠正只给本轮一个示例。
+(2) 快判账本按明确工具名/证据 ID 归属；通用“局部编辑/局部篡改”不再
+等于 TruFor，PIM-only 通用局部描述放行；明确未调用 TruFor 却引用其分数
+仍拦截。(3) 账本纠正只接受结案 verdict；纠正输出需有可解析 verdict 且
+证据引用通过，仅返回工具调用记 `correction_incomplete`；低 PROBE 且无
+局部有效测量的 Real 在正常结案、账本纠正和兜底统一被拦为 Uncertain。
+
+12 图（main / e907e80 / 本版）：总体正确 7/12、7/12、6/12；编辑 Fake
+1/6、1/6、2/6；未编辑误报 0/3、0/3、0/3；弃权 0、0、5；一次调用判对
+6、7、3；平均调用 1.08、1.00、2.25；平均耗时 20.46、27.19、73.37 s；
+总耗时 245.6、326.3、880.5 s；格式 violation 15 次，format_failure_turns 23。
+
+三条路径：COL sub_09 合法 PIM 补测执行（probe→trufor→pim）并判 Fake；
+COL sub_12 账本通过、最终 Fake，但实际调用 pim→trufor→probe 三次，不是
+PIM 单次；Midjourney 165 仍 probe 单调用 Fake（20.5 s）。5 张 PROBE-only
+编辑漏检中，sub_09 补测后判对，AS 55810/67038、COL kodak_sub_01 补测后
+Uncertain，AS 55526 仍 Real；3 张未编辑真图 39406 Real、47131/52926
+Uncertain，无新增误报、新增 2 张弃权、每张多 2 次调用。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison_exec_fix/`；trace：
+`sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/`。

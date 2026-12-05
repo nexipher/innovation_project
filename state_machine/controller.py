@@ -1176,6 +1176,7 @@ class ForensicStateMachine:
                     served=list(self._experts),
                     system_texts=self._system_texts(conversation),
                     tool_names=self._call_by_source,
+                    strict_local_aliases=(self._request_mode == "fast"),
                 )
                 v1_findings = v1_ledger.findings(raw_output)
                 v1_defects = [f for f in v1_findings
@@ -1211,16 +1212,13 @@ class ForensicStateMachine:
                 closing_violation = self._fast_closing_violation(
                     raw_output, action)
                 allowed_call = None
-                if (closing_violation and fast_low_probe_pending
-                        and not parsed_closing
+                if (closing_violation and not parsed_closing
                         and not action["violation"]
                         and not candidate_verdict
                         and len(action["calls"]) == 1):
                     name, _ = action["calls"][0]
                     source = self._expert_by_call.get(name)
                     if (source
-                            and self._capability_key(source)
-                            == "local_manipulation"
                             and source not in measured_sources
                             and source not in failed_sources):
                         allowed_call = name
@@ -2376,6 +2374,7 @@ class ForensicStateMachine:
                     served=list(self._experts),
                     system_texts=self._system_texts(conversation),
                     tool_names=self._call_by_source,
+                    strict_local_aliases=(self._request_mode == "fast"),
                 )
                 if accepted and (candidate_verdict or {}).get("report"):
                     final_output = raw_output
@@ -2426,7 +2425,9 @@ class ForensicStateMachine:
                     correction_parts = []
                     if ledger_defects:
                         correction_parts.append(
-                            correction_note(ledger, ledger_defects))
+                            correction_note(
+                                ledger, ledger_defects,
+                                verdict_only=(self._request_mode == "fast")))
                     if region_findings:
                         correction_parts.append(
                             _same_region_correction(region_findings))
@@ -2439,10 +2440,24 @@ class ForensicStateMachine:
                                          if f.get("severity", "defect") == "defect"]
                     remaining_region = _same_region_citation_findings(
                         corrected, region_candidates)
+                    corrected_verdict = Parser.parse_verdict(corrected) or {}
+                    corrected_calls = Parser.executable_calls(
+                        corrected, self._known_parser_tools)
+                    correction_incomplete = None
+                    if not corrected_verdict.get("verdict"):
+                        correction_incomplete = (
+                            "tool_call_only" if corrected_calls
+                            else "no_parseable_verdict")
+                    elif remaining_defects or remaining_region:
+                        correction_incomplete = "evidence_reference_failed"
                     evidence_check = {
                         "status": ("pass_after_correction"
-                                   if not remaining_defects and not remaining_region
+                                   if (corrected_verdict.get("verdict")
+                                       and not remaining_defects
+                                       and not remaining_region)
                                    else "failed"),
+                        **({"correction_incomplete": correction_incomplete}
+                           if correction_incomplete else {}),
                         "findings": defects,
                         "after_correction": remaining_defects + remaining_region,
                         "candidates": ledger_candidates + [
@@ -2469,7 +2484,6 @@ class ForensicStateMachine:
                 model_candidate = Parser.parse_verdict(final_output) or {}
                 low_probe_fallback = None
                 if (self._request_mode == "fast"
-                        and adopted_from == "closing_turn"
                         and model_candidate.get("verdict") == "Real"
                         and self._fast_low_probe_without_local(evidence_chain)):
                     low_probe_fallback = {
@@ -3082,46 +3096,52 @@ class ForensicStateMachine:
         """Validate the fast-mode closing block before the action.
 
         The block is required only after a successful expert return; the
-        caller enforces that timing.  This helper checks its shape and the
-        action pairing: 是 -> Real/Fake verdict only; 否 -> one call or an
-        Uncertain verdict.  A violation reuses the ordinary format
-        correction, so the action in the same output is never executed.
+        caller enforces that timing.  A violation reuses the ordinary format
+        correction, so the action in the same output is never executed.  The
+        correction shows only the one example relevant to the attempted
+        action, not a three-way menu.
         """
         parsed = Parser.parse_closing(text)
-        if parsed is None:
-            return ("专家证据返回后，下一轮必须先写 <closing>是</closing> 或 "
-                    "<closing>否</closing>，并用 <closing_reason>一句证据理由"
-                    "</closing_reason> 说明。请严格按以下之一重写：\n"
-                    "<closing>是</closing>\n"
-                    "<closing_reason>一句证据理由</closing_reason>\n"
-                    "<verdict>{\"verdict\": \"Real\" 或 \"Fake\", "
-                    "\"report\": \"一句依据\"}</verdict>\n"
-                    "或\n"
-                    "<closing>否</closing>\n"
-                    "<closing_reason>一句证据理由/待查疑点</closing_reason>\n"
-                    "<call_trufor></call_trufor>（或 call_pim/probe）\n"
-                    "或\n"
-                    "<closing>否</closing>\n"
-                    "<closing_reason>没有适用补测的原因</closing_reason>\n"
-                    "<verdict>{\"verdict\": \"Uncertain\", "
-                    "\"report\": \"一句依据\"}</verdict>")
-        if not parsed.get("reason"):
-            return ("缺少 <closing_reason> 的一句证据理由；请说明为什么现在能"
-                    "结案，或为什么还需要补测。")
         calls = action.get("calls") or []
         verdict = (Parser.parse_verdict(text) or {}).get("verdict")
+        if parsed is None:
+            if calls:
+                name = calls[0][0]
+                example = (
+                    "<closing>否</closing>\n"
+                    "<closing_reason>说明要查的具体疑点</closing_reason>\n"
+                    f"<call_{name}></call_{name}>")
+            else:
+                label = verdict if verdict in ("Real", "Fake") else "Uncertain"
+                decision = "是" if label in ("Real", "Fake") else "否"
+                example = (
+                    f"<closing>{decision}</closing>\n"
+                    "<closing_reason>一句证据理由</closing_reason>\n"
+                    f"<verdict>{{\"verdict\": \"{label}\", "
+                    "\"report\": \"一句依据\"}</verdict>")
+            return ("专家证据返回后，下一轮必须先写 <closing>是/否</closing> "
+                    "和一句 <closing_reason>...</closing_reason>，再只输出"
+                    "一个动作。请只输出这一个合法示例：\n" + example)
+        if not parsed.get("reason"):
+            return ("缺少 <closing_reason> 的一句证据理由；请在原动作前补上"
+                    "一句理由，不要重复同一动作。")
         if parsed["decision"] == "是":
             if calls:
+                name = calls[0][0]
                 return ("你写了 <closing>是</closing>，却发起了工具调用。写“是”"
-                        "必须直接输出 Real 或 Fake 的 <verdict>，不能再调用工具。")
+                        "必须直接输出 Real 或 Fake 的 <verdict>，不能再调用"
+                        "工具；若仍要补测，请改写为：\n"
+                        "<closing>否</closing>\n"
+                        "<closing_reason>说明要查的具体疑点</closing_reason>\n"
+                        f"<call_{name}></call_{name}>")
             if verdict not in ("Real", "Fake"):
                 return ("写 <closing>是</closing> 时必须直接输出 Real 或 Fake 的 "
-                        "<verdict>；若还不能确定，请写“否”。")
+                        "<verdict>；若还不能确定，请写“否”，不要再调用工具。")
         else:
             if verdict in ("Real", "Fake"):
-                return ("你写了 <closing>否</closing>，却输出 Real/Fake。写“否”"
-                        "只能调用一位能解决疑点的专家，或输出 Uncertain 并"
-                        "说明原因。")
+                return ("你写了 <closing>否</closing>，却输出 Real/Fake。若已"
+                        "能结案，请把 closing 改成“是”并保留该 verdict；"
+                        "否则只调用一位专家或输出 Uncertain。")
             if not calls and verdict != "Uncertain":
                 return ("写 <closing>否</closing> 时必须调用一位能解决疑点的"
                         "专家；若没有适用补测，输出 Uncertain 并说明原因。")

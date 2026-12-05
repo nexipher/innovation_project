@@ -56,6 +56,33 @@ class TestFabricatedExpert:
                          "尚未获得噪声专家的测量结果。"):
             assert ledger.findings(sentence) == [], sentence
 
+class TestFastVerdictOnlyCorrection:
+    def test_fast_correction_accepts_only_a_parseable_verdict(self):
+        ledger = Ledger.from_session([_token()], served=["probe_dino_expert"])
+        finding = {"kind": "fabricated_expert_result",
+                   "sentence": "未调用的工具给出了分数",
+                   "why": "该工具没有 token"}
+        note = correction_note(ledger, [finding], verdict_only=True)
+        assert "本轮只接受结案" in note
+        assert "必须输出可解析的 <verdict>" in note
+        assert "不要再发起任何工具调用" in note
+
+
+class TestFastLocalAttribution:
+    def test_generic_local_wording_does_not_name_trufor_in_fast_mode(self):
+        token = {"source": "pim_expert", "evidence_id": "E-pim",
+                 "raw_metric": 0.8, "strength": 0.8,
+                 "measurement_scope": "global"}
+        ledger = Ledger.from_session(
+            [token], served=["pim_expert", "trufor_expert"],
+            strict_local_aliases=True)
+        assert ledger.findings("局部编辑证据显示边缘存在拼接痕迹。") == []
+        findings = ledger.findings("TruFor 返回 0.9 的局部编辑分数。")
+        assert [finding["kind"] for finding in findings] == [
+            "fabricated_expert_result"]
+        assert findings[0]["source"] == "trufor_expert"
+
+
 class TestFabricatedValue:
     def test_a_number_from_nowhere_is_flagged(self):
         ledger = Ledger.from_session([_token(raw=0.9838)])

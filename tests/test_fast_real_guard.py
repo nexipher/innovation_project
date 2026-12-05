@@ -134,11 +134,13 @@ def test_shared_last_check_enables_the_fast_real_guard(tmp_path):
     assert result["final_verdict"]["verdict"] == "Fake"
 
 
-def test_guard_allows_real_when_the_model_justifies_it(tmp_path):
+def test_low_probe_real_is_blocked_even_when_the_model_justifies_it(tmp_path):
     result = _run(tmp_path, [CALL_PROBE, REAL, REAL_JUSTIFIED])
     assert len(_notes(result)) == 1
     assert result["expert_call_count"] == 1
-    assert result["final_verdict"]["verdict"] == "Real"
+    assert result["final_verdict"]["verdict"] == "Uncertain"
+    assert result["final_verdict"]["low_probe_fallback"]["reason"] == (
+        "low_probe_without_local")
     checks = result["final_verdict"]["fast_real_check"]
     assert checks[-1]["after_check"] == "concluded_without_new_measurement"
 

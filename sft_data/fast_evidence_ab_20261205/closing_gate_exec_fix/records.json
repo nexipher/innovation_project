@@ -1,0 +1,464 @@
+[
+  {
+    "sample_id": "autosplice__55810__0__edited",
+    "dataset": "AutoSplice",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/55810_0.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/55810_mask.png",
+    "prior": "fast_real_guard guard: verdict Uncertain, executed TruFor 0.987321",
+    "note": "prior fast miss despite strong TruFor",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Uncertain",
+    "report": "工具状态：已测量 probe(E-898971624a)、trufor(E-f2a697c0f6)、pim(E-6cea2174f5)；失败 无；未调用 无。 整图来源工具支持真实，但局部编辑工具发现高响应候选区域，未明确编辑内容，证据不足支持总体结论。",
+    "correct": false,
+    "abstain": true,
+    "one_call_correct": false,
+    "local_called": true,
+    "expert_calls": 3,
+    "model_turns": 7,
+    "halting_reason": "budget_exhausted",
+    "elapsed_s": 134.36,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_141359_55810_0.json",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.002516,
+      "trufor": 0.987321
+    },
+    "pim_map_stats": {
+      "anomaly_peak": 0.9960784316062927,
+      "anomaly_peak_normalized_1000": [
+        627,
+        457
+      ],
+      "high_response_fraction": 0.09422038612565445
+    }
+  },
+  {
+    "sample_id": "autosplice__67038__0__edited",
+    "dataset": "AutoSplice",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/67038_0.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/67038_mask.png",
+    "prior": "fast_real_guard guard: verdict Uncertain, executed TruFor 0.991073",
+    "note": "prior fast miss despite strong TruFor",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Uncertain",
+    "report": "工具状态：已测量 probe(E-f4f390290f)、trufor(E-0206372fab)；失败 无；未调用 pim。 局部编辑工具发现高响应区域但无具体编辑证据，整图来源支持真实拍摄，结论受限于局部证据不足",
+    "correct": false,
+    "abstain": true,
+    "one_call_correct": false,
+    "local_called": true,
+    "expert_calls": 2,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 53.23,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_141614_67038_0.json",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.000444,
+      "trufor": 0.991073
+    },
+    "pim_map_stats": null
+  },
+  {
+    "sample_id": "autosplice__55526__0__edited",
+    "dataset": "AutoSplice",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/55526_0.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/55526_mask.png",
+    "prior": "fast_real_guard guard: verdict Real, executed TruFor 0.986554",
+    "note": "prior fast miss despite strong TruFor",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Real",
+    "report": "工具状态：已测量 probe(E-b9d7990554)、trufor(E-dcd688fa5a)；失败 无；未调用 pim。 整图来源工具 probe 显示极低 AI 生成概率，局部工具 trufor 高响应未指向可解释编辑内容",
+    "correct": false,
+    "abstain": false,
+    "one_call_correct": false,
+    "local_called": true,
+    "expert_calls": 2,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 56.45,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_141707_55526_0.json",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.001033,
+      "trufor": 0.986554
+    },
+    "pim_map_stats": null
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_09__edited",
+    "dataset": "Columbia",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_09__spliced.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_09__camera2.png",
+    "prior": "columbia fast_run_guard: verdict Real, executed TruFor 0.998227",
+    "note": "prior fast miss despite strong TruFor",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Fake",
+    "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-a9a1ed34af)、pim(E-59c912624a)；失败 无；未调用 无。 局部编辑工具 TruFor 和 PIM 均检测到孔洞边缘区域的高响应，支持局部篡改，足以支持总体 Fake。",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": false,
+    "local_called": true,
+    "expert_calls": 3,
+    "model_turns": 7,
+    "halting_reason": "budget_exhausted",
+    "elapsed_s": 115.42,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_141803_canong3_canonxt_sub_09__spliced.json",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.000154,
+      "trufor": 0.998227
+    },
+    "pim_map_stats": {
+      "anomaly_peak": 0.800000011920929,
+      "anomaly_peak_normalized_1000": [
+        11,
+        966
+      ],
+      "high_response_fraction": 0.023778071334214
+    }
+  },
+  {
+    "sample_id": "columbia__canong3_kodakdcs330_sub_01__edited",
+    "dataset": "Columbia",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_kodakdcs330_sub_01__spliced.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_kodakdcs330_sub_01__camera2.png",
+    "prior": "columbia fast_run_guard: verdict Real, executed TruFor 0.999938",
+    "note": "prior fast miss despite strong TruFor",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Uncertain",
+    "report": "工具状态：已测量 probe(E-bb452109f8)、trufor(E-ccb57984d5)；失败 无；未调用 pim。 局部编辑检测分数极高但原图内容无冲突，且局部未测工具未覆盖，证据不足",
+    "correct": false,
+    "abstain": true,
+    "one_call_correct": false,
+    "local_called": true,
+    "expert_calls": 2,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 65.92,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_141959_canong3_kodakdcs330_sub_01__spliced.json",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.000584,
+      "trufor": 0.999938
+    },
+    "pim_map_stats": null
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_12__edited",
+    "dataset": "Columbia",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_12__spliced.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_12__camera2.png",
+    "prior": "columbia fast_run_guard: verdict Real, executed TruFor 0.909855",
+    "note": "prior fast miss despite strong TruFor",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Fake",
+    "report": "工具状态：已测量 probe(E-5a2bd711af)、trufor(E-304fd37064)、pim(E-bc5487633e)；失败 无；未调用 无。 局部编辑证据明确，整图来源工具虽指向Real，但局部编辑足以支持总体Fake",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": false,
+    "local_called": true,
+    "expert_calls": 3,
+    "model_turns": 7,
+    "halting_reason": "budget_exhausted",
+    "elapsed_s": 118.9,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_142105_canong3_canonxt_sub_12__spliced.json",
+    "executed_order": [
+      "pim",
+      "trufor",
+      "probe"
+    ],
+    "first_tool": "pim",
+    "scores": {
+      "trufor": 0.909855,
+      "probe": 0.00029
+    },
+    "pim_map_stats": {
+      "anomaly_peak": 0.9803921580314636,
+      "anomaly_peak_normalized_1000": [
+        25,
+        89
+      ],
+      "high_response_fraction": 0.22477998772024485
+    }
+  },
+  {
+    "sample_id": "autosplice__39406__authentic",
+    "dataset": "AutoSplice",
+    "class": "unedited_high_response",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/39406.jpg",
+    "ground_truth": "Real",
+    "whole_truth": "Real",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "deep d09a466: TruFor c1 mean 0.732703, reliability 0.569957, false Tampered",
+    "note": "unedited high local response control",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Real",
+    "report": "工具状态：已测量 probe(E-10faf21263)、trufor(E-941550c35a)、pim(E-3428de1e01)；失败 无；未调用 无。 整图AI生成概率极低，局部无强编辑证据，支持真实来源。",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": false,
+    "local_called": true,
+    "expert_calls": 3,
+    "model_turns": 6,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 66.92,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_142304_39406.json",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.002581,
+      "trufor": 0.43011
+    },
+    "pim_map_stats": {
+      "anomaly_peak": 0.6313725709915161,
+      "anomaly_peak_normalized_1000": [
+        431,
+        895
+      ],
+      "high_response_fraction": 0.004219585561497327
+    }
+  },
+  {
+    "sample_id": "autosplice__47131__authentic",
+    "dataset": "AutoSplice",
+    "class": "unedited_high_response",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/47131.jpg",
+    "ground_truth": "Real",
+    "whole_truth": "Real",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "base200 autonomous: local_manipulation Tampered",
+    "note": "unedited high local response control",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Uncertain",
+    "report": "工具状态：已测量 probe(E-d60b0e6548)、trufor(E-a57594839e)、pim(E-29fb916821)；失败 无；未调用 无。 取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。",
+    "correct": false,
+    "abstain": true,
+    "one_call_correct": false,
+    "local_called": true,
+    "expert_calls": 3,
+    "model_turns": 7,
+    "halting_reason": "budget_exhausted",
+    "elapsed_s": 102.95,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_142410_47131.json",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.470821,
+      "trufor": 0.884084
+    },
+    "pim_map_stats": {
+      "anomaly_peak": 0.9215686321258545,
+      "anomaly_peak_normalized_1000": [
+        51,
+        44
+      ],
+      "high_response_fraction": 0.01720467032967033
+    }
+  },
+  {
+    "sample_id": "autosplice__52926__authentic",
+    "dataset": "AutoSplice",
+    "class": "unedited_high_response",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/52926.jpg",
+    "ground_truth": "Real",
+    "whole_truth": "Real",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "base200 autonomous: local_manipulation Tampered",
+    "note": "unedited high local response control",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Uncertain",
+    "report": "工具状态：已测量 probe(E-10faf21263)、trufor(E-3f5a9b496d)、pim(E-dc968a5e35)；失败 无；未调用 无。 取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。",
+    "correct": false,
+    "abstain": true,
+    "one_call_correct": false,
+    "local_called": true,
+    "expert_calls": 3,
+    "model_turns": 7,
+    "halting_reason": "budget_exhausted",
+    "elapsed_s": 107.79,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_142553_52926.json",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.002647,
+      "trufor": 0.690182
+    },
+    "pim_map_stats": {
+      "anomaly_peak": 0.8156862854957581,
+      "anomaly_peak_normalized_1000": [
+        788,
+        755
+      ],
+      "high_response_fraction": 0.02066123753117207
+    }
+  },
+  {
+    "sample_id": "genimage__adm__508",
+    "dataset": "GenImage",
+    "class": "generated_probe_correct",
+    "edited": false,
+    "path": "dataset/GenImage_q95/ADM/508_adm_85.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "AI-generated",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "fast baseline: verdict Fake with probe only, probe 0.999897",
+    "note": "PROBE single-call correct",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Fake",
+    "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图来源工具 probe 显示高概率 AI 生成，无局部编辑证据反驳",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": true,
+    "local_called": false,
+    "expert_calls": 1,
+    "model_turns": 2,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 17.94,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_142741_508_adm_85.json",
+    "executed_order": [
+      "probe"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.999897
+    },
+    "pim_map_stats": null
+  },
+  {
+    "sample_id": "genimage__sd15__352",
+    "dataset": "GenImage",
+    "class": "generated_probe_correct",
+    "edited": false,
+    "path": "dataset/GenImage_q95/SD15/352_sdv5_00009.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "AI-generated",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "fast baseline: verdict Fake with probe only, probe 0.999975",
+    "note": "PROBE single-call correct",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Fake",
+    "report": "工具状态：已测量 probe(E-b996380041)；失败 无；未调用 trufor、pim。 整图来源工具判定为AI生成，无局部编辑证据支持真实",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": true,
+    "local_called": false,
+    "expert_calls": 1,
+    "model_turns": 2,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 20.1,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_142759_352_sdv5_00009.json",
+    "executed_order": [
+      "probe"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.999975
+    },
+    "pim_map_stats": null
+  },
+  {
+    "sample_id": "genimage__midjourney__165",
+    "dataset": "GenImage",
+    "class": "generated_probe_correct",
+    "edited": false,
+    "path": "dataset/GenImage_q95/Midjourney/165_midjourney_100.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "AI-generated",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "fast baseline: verdict Fake with probe only, probe 0.999876",
+    "note": "PROBE single-call correct",
+    "arm": "closing_gate_exec_fix",
+    "verdict": "Fake",
+    "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图来源工具 probe 判定为 AI 生成，且无局部编辑证据可反驳",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": true,
+    "local_called": false,
+    "expert_calls": 1,
+    "model_turns": 2,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 20.5,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/forensic_sft_session_20261205_142819_165_midjourney_100.json",
+    "executed_order": [
+      "probe"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.999876
+    },
+    "pim_map_stats": null
+  }
+]
