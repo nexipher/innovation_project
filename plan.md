@@ -8353,3 +8353,13 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
   1776 passed, 4 skipped，1 项既有 batch 数据路径检查因 worktree
   未链接 `variants_g7_b1` 归档失败（与改动无关）。
 - 报告/轨迹：`sft_data/fast_evidence_fix_20261205/`。
+
+### 14.66 2026-12-05 快判 12 图三版本复跑（只验证，不改代码）
+
+以 `3c5d3fa9` 复跑 §14.64 原 12 图，沿用样本清单、Base Qwen、non-thinking、三专家、同 cache、FIRST LOOK=false、LAST CHECK=false；复用 main `d6fea6d2` 和上一版 `0a3da0b1`，三版本逐图对照。
+
+结果：总体正确 7/12、7/12、6/12；编辑图判 Fake 1/6、2/6、1/6；未编辑真实图误报 0/3、0/3、1/3；弃权 0、1、2；一次调用判对均 6/12；平均调用 1.08、1.17、1.17；平均耗时 20.46、23.78、28.93 s。
+
+Midjourney 165 恢复 probe-only Fake；COL `canonxt_sub_12` 保留 PIM-only Fake；COL `canonxt_sub_09` 从 PIM→TruFor Fake 退为 PIM-only Uncertain；四张 PROBE-only Real 编辑漏检未挽回，AS 55526 变 Uncertain；AS 52926 authentic 新增 probe→trufor→pim Fake 误报。结论：两项目标样本达成，但 12 图整体退化，暂不扩批、不合入 main。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison_three/{report.md,per_image.json}`；trace：`sft_data/fast_evidence_ab_20261205/fixed_3c5d3fa/traces/`。
