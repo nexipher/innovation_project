@@ -296,7 +296,8 @@ def test_fast_state_note_only_suggests_followup_that_can_change_the_verdict():
     assert "整图 AI-generated" in note and "总体 Fake" in note
     assert "若局部工具尚未尝试且预算允许，先补测" not in note
     assert "若未解决的问题可由尚未尝试的工具回答" not in note
-    assert "<closing>是</closing>" in note and "<closing_reason>" in note
+    assert "每轮恰好一个动作" in note
+    assert "<call_x>" in note and "<verdict>（Real/Fake）" in note
     deep = ForensicStateMachine._state_note(
         [], ["probe_dino_expert", "trufor_expert"],
         {"probe_dino_expert": "E-probe"}, request_mode="deep")

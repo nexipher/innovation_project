@@ -8452,3 +8452,40 @@ Uncertain，无新增误报、新增 2 张弃权、每张多 2 次调用。
 
 报告：`sft_data/fast_evidence_ab_20261205/comparison_exec_fix/`；trace：
 `sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/`。
+
+### 14.71 2026-12-05 快判动作语义协议
+
+以 `48ba2e9`（§14.70）为对照，只改快判：删除 `<closing>`/`<closing_reason>`
+及门控校验、重试和缺失补救；每轮恰好一个动作，动作本身表达能否结案：
+`<call_*>`=证据不足，继续调用一位可用专家；`<verdict>` Real/Fake=可以结案，
+report 附一句依据；`<verdict>` Uncertain=证据不足且没有可用补测，report
+附一句原因。控制器复用 `Parser.protocol_action`，按实际动作继续调用、
+结案或弃权；同轮多动作或无合法动作统一按格式错误处理。保留单专家充分
+Fake 直接结案，以及仅 PROBE 低分且无有效局部证据时不采纳 Real（正常
+提交、纠正、预算耗尽兜底同一规则）。deep/LAST CHECK 未改。
+
+三诊断样本：COL `canonxt_sub_12` PIM 单调用 Fake，29.51 s，2 模型轮、
+0 协议违规；COL `canonxt_sub_09` PROBE 单调用后给 Real，被低 PROBE 规则
+改为 Uncertain，0 格式错误，未发起后续调用；GenImage Midjourney 165
+PROBE 单调用 Fake，15.33 s，2 模型轮、0 协议违规。
+
+12 图（§14.70 / 本版）：总体正确 6/12、4/12；编辑 Fake 2/6、1/6；未编辑
+误报 0/3、0/3；弃权 5、8；一次调用判对 3、4；调用局部专家 9、1；专家
+调用总数/平均 27/2.25、12/1.00；平均模型轮数 5.17、2.00；平均耗时
+73.37、17.37 s；总耗时 880.5、208.4 s；协议违规均 0，格式失败轮 23、0。
+
+逐图：sub_12 PIM 单调用 Fake；AS 55810/67038/55526、COL sub_09/
+kodak_sub_01 均为 PROBE 单调用 Real，被低 PROBE 规则改为 Uncertain；
+47131 PROBE 单调用 Uncertain；39406/52926 的 Real 被拦为 Uncertain；
+ADM 508、SD15 352、Midjourney 165 均 PROBE 单调用 Fake；无新增误报。
+
+结论：动作协议消除了 closing 格式死循环，调用/耗时大幅下降；但模型在
+PROBE 低分后直接给 Real、不再补测，低 PROBE 规则把它改为 Uncertain，
+编辑 Fake 1/6、总体 4/12。12 图除 sub_12 首调 PIM 外没有第二次专家调用，
+“后续合法调用执行”未在本批模型轨迹中触发，由单测覆盖（PIM→TruFor 执行、
+合法单调用、多动作/无动作格式错误）。协议按预期运行，但首调/补测行为
+没有改善，不扩批、不合 main。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison_action_protocol/`；
+trace：`sft_data/fast_evidence_ab_20261205/action_protocol_12/traces/`、
+`action_protocol_three/traces/`。

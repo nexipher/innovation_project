@@ -28,11 +28,15 @@ def test_fast_prompt_accepts_strong_local_evidence_without_naming_the_edit():
     assert "before outputting Real" in fast
     assert "FAST REAL CLOSING" in fast
     assert "PROBE answers only whether the whole image" in fast
-    assert "FAST CLOSING PROTOCOL" in fast
-    assert "<closing>是</closing>" in fast
-    assert "<closing_reason>one short sentence" in fast
-    assert "first turn, before any expert" in fast
-    assert "FAST CLOSING PROTOCOL" not in deep
+    assert "FAST ACTION PROTOCOL" in fast
+    assert "exactly one action per turn" in fast
+    assert "<call_x></call_x>: current evidence is insufficient" in fast
+    assert "Real or Fake: you can close" in fast
+    assert "Uncertain: evidence is still insufficient" in fast
+    assert "Multiple actions in one turn, or no legal action" in fast
+    assert "<closing>" not in fast
+    assert "<closing_reason>" not in fast
+    assert "FAST ACTION PROTOCOL" not in deep
     assert "FAST LOCAL EVIDENCE" not in deep
     assert '"whole_image_generation"' not in fast
     assert '"report": "one short sentence' in fast
