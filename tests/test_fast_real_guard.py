@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pytest
 from PIL import Image
 
@@ -83,6 +84,20 @@ class _Expert(BaseExpert):
         )
 
 
+class _MapExpert(_Expert):
+    """A local expert that also supplies a map for candidate construction."""
+
+    def __init__(self, source_name, score, map_value=0.9, conf_value=0.8):
+        super().__init__(source_name, score)
+        anomaly = np.zeros((64, 64), dtype=np.float32)
+        anomaly[20:40, 20:40] = map_value
+        self._map = anomaly
+        self._conf = np.full((64, 64), conf_value, dtype=np.float32)
+
+    def delivered_maps(self):
+        return {"map": self._map, "conf": self._conf}
+
+
 class _Scripted:
     def __init__(self, responses):
         self._responses = list(responses)
@@ -106,13 +121,15 @@ class _Scripted:
 
 
 def _run(tmp_path, responses, guard=False, last_check=False, probe_score=0.2,
-         with_local=True, with_global=False):
+         with_local=True, with_global=False, map_expert=False):
     path = tmp_path / "x.png"
     Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
     experts = {"probe_dino_expert": _Expert("probe_dino_expert", probe_score)}
     if with_local:
+        trufor = (_MapExpert("trufor_expert", 0.9)
+                  if map_expert else _Expert("trufor_expert", 0.9))
         experts.update({
-            "trufor_expert": _Expert("trufor_expert", 0.9),
+            "trufor_expert": trufor,
             "pim_expert": _Expert("pim_expert", 0.9),
         })
     if with_global:
@@ -232,6 +249,25 @@ def test_review_turn_with_an_illegal_call_adopts_pre_review_real(tmp_path):
     checks = _checks(result)
     assert checks[-1]["after_check"] == "no_legal_action_pre_review_real"
     assert checks[-1]["review_action"] == "no_legal_action"
+
+
+def test_fast_local_evidence_hint_uses_actual_candidates(tmp_path):
+    result = _run(tmp_path, [CALL_TRUFOR, FAKE], map_expert=True)
+    notes = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user" and "快判局部证据提示" in turn["value"]]
+    assert len(notes) == 1
+    note = notes[0]
+    assert "返回主要候选" in note
+    assert "c1" in note and "bbox" in note
+    assert "同区可靠性" in note
+    assert "一位专家足以支持总体 Fake" in note
+    assert "画面自然" in note and "不足以排除" in note
+    assert result["final_verdict"]["verdict"] == "Fake"
+    hints = result["final_verdict"]["fast_local_evidence_hints"]
+    assert hints and hints[0]["candidate_id"] == "c1"
+    assert hints[0]["reliability"] is not None
+    metadata = _metadata(result)
+    assert metadata["fast_local_evidence_hints"]
 
 
 def test_review_round_only_accepts_local_capability(tmp_path):
