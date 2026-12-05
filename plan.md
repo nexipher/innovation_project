@@ -8363,3 +8363,23 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
 Midjourney 165 恢复 probe-only Fake；COL `canonxt_sub_12` 保留 PIM-only Fake；COL `canonxt_sub_09` 从 PIM→TruFor Fake 退为 PIM-only Uncertain；四张 PROBE-only Real 编辑漏检未挽回，AS 55526 变 Uncertain；AS 52926 authentic 新增 probe→trufor→pim Fake 误报。结论：两项目标样本达成，但 12 图整体退化，暂不扩批、不合入 main。
 
 报告：`sft_data/fast_evidence_ab_20261205/comparison_three/{report.md,per_image.json}`；trace：`sft_data/fast_evidence_ab_20261205/fixed_3c5d3fa/traces/`。
+
+### 14.67 2026-12-05 快判“先结案判断、再选动作”门控
+
+以 `4940f598` 为对照，把快判证据返回后的下一轮改为：
+先写 `<closing>是/否</closing>` 与一句 `<closing_reason>`，再输出一个动作；
+“是”只能直接给 Real/Fake，“否”只能调用一位专家或给 Uncertain。控制器在
+成功返回专家证据后的下一轮校验；遗漏或“是+调用”复用格式纠正。首轮仍由
+模型自主选工具，最终输出仍是总体标签+一句依据。深判不变。
+
+12 图复跑（main / 3c5d3fa9 / gate）：总体正确 7/12、6/12、7/12；
+编辑图判 Fake 1/6、1/6、1/6；未编辑真实图误报 0/3、1/3、0/3；
+弃权 0、2、0；一次调用判对 6、6、7；平均调用 1.08、1.17、1.0；
+平均耗时 20.46、28.93、27.19 s。Midjourney 165 为 probe 单调用 Fake；
+COL sub_12 为 PIM 单调用 Fake，但连续 3 次缺少 closing 块，最终由纠正/
+强制路径采纳；COL sub_09 首调 probe，未补调 TruFor；AS 52926 为 probe
+单调用 Real，不再误报；四张编辑漏检仍未挽回。
+
+门控 11/12 首轮通过；sub_12 3 次 violation，暴露模型不执行格式纠正的
+边界。报告：`sft_data/fast_evidence_ab_20261205/comparison_gate_v4/`；
+trace：`sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/`。

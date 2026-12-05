@@ -39,6 +39,16 @@ class Parser:
         re.DOTALL | re.IGNORECASE,
     )
 
+    _RE_CLOSING = re.compile(
+        r"<closing>\s*(是|否|yes|no)\s*</closing>",
+        re.DOTALL | re.IGNORECASE,
+    )
+
+    _RE_CLOSING_REASON = re.compile(
+        r"<closing_reason>\s*(.*?)\s*</closing_reason>",
+        re.DOTALL | re.IGNORECASE,
+    )
+
     # Generic call tag: captures expert name and bbox
     # §4.17 R9: the bbox is optional.  Every expert measures the whole image,
     # so which region the model names is a diagnostic note, not a requirement
@@ -124,6 +134,20 @@ class Parser:
         """Extract the content of the <planning> tag, or None."""
         m = cls._RE_PLANNING.search(text)
         return m.group(1).strip() if m else None
+
+    @classmethod
+    def parse_closing(cls, text: str) -> Optional[dict]:
+        """Fast mode closing gate: <closing>是/否</closing> + reason."""
+        decision = cls._RE_CLOSING.search(text or "")
+        reason = cls._RE_CLOSING_REASON.search(text or "")
+        if not decision:
+            return None
+        value = decision.group(1).strip().lower()
+        value = "是" if value in ("是", "yes") else "否"
+        return {
+            "decision": value,
+            "reason": (reason.group(1).strip() if reason else ""),
+        }
 
     @classmethod
     def parse_reasoning(cls, text: str) -> Optional[str]:

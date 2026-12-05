@@ -396,6 +396,29 @@ FAST_LOCAL_EVIDENCE_RULE = (
     "spot. A watermark/edge/compression explanation excludes only its own region. If "
     "evidence is insufficient, call the other local tool or return Uncertain. PROBE "
     "only answers whole-image AI origin.\n")
+FAST_CLOSING_PROTOCOL = (
+    "\nFAST CLOSING PROTOCOL (after every successful expert return, the next "
+    "response MUST begin with a closing decision before the action):\n"
+    "<closing>是</closing> or <closing>否</closing>\n"
+    "<closing_reason>one short sentence naming the evidence</closing_reason>\n"
+    "Then output exactly one action:\n"
+    "- 是: output <verdict> with Real or Fake and no tool call. One expert's "
+    "applicable evidence is enough. Sufficient PROBE whole-image AI-generation "
+    "evidence with no specific whole-image counter-evidence supports Fake "
+    "directly; sufficient local edit evidence also supports Fake directly.\n"
+    "- 否: name the specific unresolved doubt that could change the overall "
+    "label. If another served expert can resolve it, call that expert. If no "
+    "applicable follow-up exists or the budget is exhausted, output <verdict> "
+    "Uncertain and state the reason.\n"
+    "If you write 是, issuing a call is a format error. If you write 否, "
+    "outputting Real/Fake is a format error. The first turn, before any expert "
+    "has returned, chooses a tool without this block.")
+FAST_CLOSING_RULE = (
+    "\n13. FAST CLOSING PROTOCOL: after every successful expert return, start "
+    "with <closing>是/否</closing> and one <closing_reason>...</closing_reason> "
+    "sentence, then exactly one action. 是 -> Real/Fake verdict only, no call. "
+    "否 -> one expert call or Uncertain. The first turn before any evidence is "
+    "exempt.\n")
 FAST_FIRST_LOOK = (
     "\nFIRST LOOK (do this before selecting a tool): inspect the main objects as "
     "physical objects. Check whether each one is supported/grounded, whether its "
@@ -732,8 +755,10 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             mid += FIRST_LOOK
         mid += FAST_GUIDANCE
         mid += FAST_LOCAL_EVIDENCE_GUIDANCE
+        mid += FAST_CLOSING_PROTOCOL
         rules += FAST_RULE
         rules += FAST_LOCAL_EVIDENCE_RULE
+        rules += FAST_CLOSING_RULE
     elif request_mode == "deep":
         local_served = any(
             binding.capability == "local_manipulation" for binding in bindings)

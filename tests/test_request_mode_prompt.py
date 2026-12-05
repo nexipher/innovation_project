@@ -28,6 +28,11 @@ def test_fast_prompt_accepts_strong_local_evidence_without_naming_the_edit():
     assert "before outputting Real" in fast
     assert "FAST REAL CLOSING" in fast
     assert "PROBE answers only whether the whole image" in fast
+    assert "FAST CLOSING PROTOCOL" in fast
+    assert "<closing>是</closing>" in fast
+    assert "<closing_reason>one short sentence" in fast
+    assert "first turn, before any expert" in fast
+    assert "FAST CLOSING PROTOCOL" not in deep
     assert "FAST LOCAL EVIDENCE" not in deep
     assert '"whole_image_generation"' not in fast
     assert '"report": "one short sentence' in fast

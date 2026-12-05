@@ -24,13 +24,24 @@ pytestmark = pytest.mark.core
 CALL_PROBE = ("<planning>\nSuspected Region: none\n"
               "Suspected Anomalies: none obvious\n</planning>\n"
               "<call_probe></call_probe>")
-CALL_TRUFOR = ("<planning>\nSuspected Region: none\n</planning>\n"
+CLOSING_YES = ("<closing>是</closing>\n"
+               "<closing_reason>现有证据已足够。</closing_reason>\n")
+CLOSING_NO = ("<closing>否</closing>\n"
+              "<closing_reason>还需局部专家解决疑点。</closing_reason>\n")
+CALL_TRUFOR = (CLOSING_NO + "<planning>\nSuspected Region: none\n</planning>\n"
                "<call_trufor></call_trufor>")
-REAL = ('<reasoning>整图低分，局部未见异常。</reasoning>\n<verdict>'
+REAL = (CLOSING_YES + '<reasoning>整图低分，局部未见异常。</reasoning>\n<verdict>'
         '{"verdict": "Real", "report": "整图来源低分。"}</verdict>')
-REAL_JUSTIFIED = ('<reasoning>局部编辑不是影响结论的疑点。</reasoning>\n<verdict>'
+REAL_JUSTIFIED = (CLOSING_YES + '<reasoning>局部编辑不是影响结论的疑点。</reasoning>\n<verdict>'
                   '{"verdict": "Real", "report": "整图低分且无局部疑点。"}</verdict>')
-FAKE = ('<reasoning>局部分数高，支持篡改。</reasoning>\n<verdict>'
+REAL_CLOSING_ONLY = (CLOSING_YES +
+                     '<verdict>{"verdict": "Real", "report": "整图来源低分。"}'
+                     '</verdict>')
+REAL_NO_CLOSING = ('<reasoning>整图低分，局部未见异常。</reasoning>\n<verdict>'
+                   '{"verdict": "Real", "report": "整图来源低分。"}</verdict>')
+YES_WITH_CALL = (CLOSING_YES + "<planning>\nSuspected Region: none\n</planning>\n"
+                 "<call_trufor></call_trufor>")
+FAKE = (CLOSING_YES + '<reasoning>局部分数高，支持篡改。</reasoning>\n<verdict>'
         '{"verdict": "Fake", "report": "局部工具支持篡改。"}</verdict>')
 
 
@@ -128,6 +139,42 @@ def test_guard_allows_real_when_the_model_justifies_it(tmp_path):
     assert result["final_verdict"]["verdict"] == "Real"
     checks = result["final_verdict"]["fast_real_check"]
     assert checks[-1]["after_check"] == "concluded_without_new_measurement"
+
+
+def test_fast_closing_gate_requires_a_decision_before_the_verdict(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, REAL_NO_CLOSING, REAL], guard=False)
+    corrections = [turn["value"] for turn in result["conversation"]
+                   if turn["from"] == "user"
+                   and "专家证据返回后" in turn["value"]]
+    assert len(corrections) == 1
+    assert result["final_verdict"]["verdict"] == "Real"
+    metadata = json.load(open(result["sft_data_path"], encoding="utf-8"))["metadata"]
+    checks = metadata["fast_closing_checks"]
+    assert [check["status"] for check in checks] == ["violation", "pass"]
+    assert checks[0]["closing"] is None
+
+
+def test_fast_closing_verdict_does_not_require_a_reasoning_block(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, REAL_CLOSING_ONLY], guard=False)
+    assert result["final_verdict"]["verdict"] == "Real"
+    assert result["expert_call_count"] == 1
+    corrections = [turn["value"] for turn in result["conversation"]
+                   if turn["from"] == "user" and "输出格式错误" in turn["value"]]
+    assert corrections == []
+
+
+def test_fast_closing_gate_rejects_yes_with_a_call(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, YES_WITH_CALL, REAL], guard=False)
+    corrections = [turn["value"] for turn in result["conversation"]
+                   if turn["from"] == "user"
+                   and "却发起了工具调用" in turn["value"]]
+    assert len(corrections) == 1
+    # The call in the “是” turn was refused; only the first probe ran.
+    assert result["expert_call_count"] == 1
+    assert result["final_verdict"]["verdict"] == "Real"
+    metadata = json.load(open(result["sft_data_path"], encoding="utf-8"))["metadata"]
+    assert metadata["fast_closing_checks"][0]["status"] == "violation"
+    assert metadata["fast_closing_checks"][0]["calls"] == ["trufor"]
 
 
 def test_guard_is_off_in_the_baseline(tmp_path):

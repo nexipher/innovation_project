@@ -1089,6 +1089,8 @@ class ForensicStateMachine:
         repeated_action_turns = 0
         invalid_action_turns = 0
         format_failure_turns = 0
+        fast_closing_checks: List[dict] = []
+        require_fast_closing = False
         advisory_sent = False
         # §4.17 R9: turns refused for carrying more than one action.
         protocol_violations = 0
@@ -1202,6 +1204,32 @@ class ForensicStateMachine:
             # **nothing is executed**: the executor never picks a half for
             # the model, and the trace records that the turn was refused.
             action = Parser.protocol_action(raw_output, self._known_parser_tools)
+            fast_closing_failed = False
+            if self._request_mode == "fast" and require_fast_closing:
+                parsed_closing = Parser.parse_closing(raw_output) or {}
+                closing_violation = self._fast_closing_violation(
+                    raw_output, action)
+                fast_closing_checks.append({
+                    "turn": model_turn_count,
+                    "closing": parsed_closing.get("decision"),
+                    "reason": parsed_closing.get("reason") or "",
+                    "calls": [name for name, _ in action["calls"]],
+                    "verdict": (candidate_verdict or {}).get("verdict"),
+                    "status": "violation" if closing_violation else "pass",
+                    **({"violation": closing_violation}
+                       if closing_violation else {}),
+                })
+                if closing_violation:
+                    fast_closing_failed = True
+                    correction = self._format_correction(
+                        raw_output, closing_violation,
+                        self._known_parser_tools)
+                    self._logger.add_system_message(correction)
+                    conversation.append({"from": "user", "value": correction})
+                    calls, candidate_verdict = [], None
+                    action = {"calls": [], "verdict": False, "violation": None}
+                else:
+                    require_fast_closing = False
             if action["violation"]:
                 protocol_violations += 1
                 protocol = (
@@ -1721,6 +1749,10 @@ class ForensicStateMachine:
                     # Record (always — the chain is the audit source of truth)
                     evidence_chain.append(evidence_token)
                     self._logger.add_evidence(evidence_token)
+                    if (self._request_mode == "fast"
+                            and evidence_token.get("status", "measured")
+                            != "failed"):
+                        require_fast_closing = True
                     last_evidence_source = expert_result.source
 
                     # Surface to the model according to the injection mode
@@ -1859,12 +1891,15 @@ class ForensicStateMachine:
                         conversation.append({"from": "user", "value": hint})
             else:
                 # No calls and no verdict — malformed output, inject the
-                # correction that says what is actually wrong.
-                valid, msg = Parser.validate_tag_structure(raw_output)
-                if not valid:
-                    correction = self._format_correction(raw_output, msg, self._known_parser_tools)
-                    self._logger.add_system_message(correction)
-                    conversation.append({"from": "user", "value": correction})
+                # correction that says what is actually wrong.  When the fast
+                # closing gate already corrected this turn, do not send a
+                # second correction for the same output.
+                if not fast_closing_failed and not candidate_verdict:
+                    valid, msg = Parser.validate_tag_structure(raw_output)
+                    if not valid:
+                        correction = self._format_correction(raw_output, msg, self._known_parser_tools)
+                        self._logger.add_system_message(correction)
+                        conversation.append({"from": "user", "value": correction})
 
             # 4e. Ask the halting policy what to do next
             if HALTING_POLICY in ("v2", "v3"):
@@ -2765,6 +2800,7 @@ class ForensicStateMachine:
             preclose_checks=list(preclose_checks),
             fast_real_guard=self._fast_real_guard,
             fast_real_guard_checks=list(real_guard_checks),
+            fast_closing_checks=list(fast_closing_checks),
             last_check=self._last_check,
             last_check_checks=list(last_check_checks),
             closing_consistency_checks=list(closing_consistency_checks),
@@ -2912,6 +2948,56 @@ class ForensicStateMachine:
             separations[source_name] = self._reliability_table.weight_of(
                 entry, self._condition)[0]
         return HaltingPolicyV2.expert_weights(separations)
+
+    @staticmethod
+    def _fast_closing_violation(text: str, action: dict) -> Optional[str]:
+        """Validate the fast-mode closing block before the action.
+
+        The block is required only after a successful expert return; the
+        caller enforces that timing.  This helper checks its shape and the
+        action pairing: 是 -> Real/Fake verdict only; 否 -> one call or an
+        Uncertain verdict.  A violation reuses the ordinary format
+        correction, so the action in the same output is never executed.
+        """
+        parsed = Parser.parse_closing(text)
+        if parsed is None:
+            return ("专家证据返回后，下一轮必须先写 <closing>是</closing> 或 "
+                    "<closing>否</closing>，并用 <closing_reason>一句证据理由"
+                    "</closing_reason> 说明。请严格按以下之一重写：\n"
+                    "<closing>是</closing>\n"
+                    "<closing_reason>一句证据理由</closing_reason>\n"
+                    "<verdict>{\"verdict\": \"Real\" 或 \"Fake\", "
+                    "\"report\": \"一句依据\"}</verdict>\n"
+                    "或\n"
+                    "<closing>否</closing>\n"
+                    "<closing_reason>一句证据理由/待查疑点</closing_reason>\n"
+                    "<call_trufor></call_trufor>（或 call_pim/probe）\n"
+                    "或\n"
+                    "<closing>否</closing>\n"
+                    "<closing_reason>没有适用补测的原因</closing_reason>\n"
+                    "<verdict>{\"verdict\": \"Uncertain\", "
+                    "\"report\": \"一句依据\"}</verdict>")
+        if not parsed.get("reason"):
+            return ("缺少 <closing_reason> 的一句证据理由；请说明为什么现在能"
+                    "结案，或为什么还需要补测。")
+        calls = action.get("calls") or []
+        verdict = (Parser.parse_verdict(text) or {}).get("verdict")
+        if parsed["decision"] == "是":
+            if calls:
+                return ("你写了 <closing>是</closing>，却发起了工具调用。写“是”"
+                        "必须直接输出 Real 或 Fake 的 <verdict>，不能再调用工具。")
+            if verdict not in ("Real", "Fake"):
+                return ("写 <closing>是</closing> 时必须直接输出 Real 或 Fake 的 "
+                        "<verdict>；若还不能确定，请写“否”。")
+        else:
+            if verdict in ("Real", "Fake"):
+                return ("你写了 <closing>否</closing>，却输出 Real/Fake。写“否”"
+                        "只能调用一位能解决疑点的专家，或输出 Uncertain 并"
+                        "说明原因。")
+            if not calls and verdict != "Uncertain":
+                return ("写 <closing>否</closing> 时必须调用一位能解决疑点的"
+                        "专家；若没有适用补测，输出 Uncertain 并说明原因。")
+        return None
 
     @staticmethod
     def _format_correction(text: str, message: str, known_tools=None) -> str:
@@ -3091,6 +3177,7 @@ class ForensicStateMachine:
                     "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
                     "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"
                     "若已失败，说明缺失测量，并检查其他工具能否回答部分问题。")
+        closing_note = ""
         if request_mode == "fast":
             check_text = (
                 "\n结案前检查：先看已有测量是否足以支持总体结论；"
@@ -3098,6 +3185,11 @@ class ForensicStateMachine:
                 "已成立的整图 AI-generated → 总体 Fake 不因局部未测、"
                 "局部未发现编辑或仍有工具可用而改变；准备判 Real 时再按提示"
                 "检查局部测量。")
+            closing_note = (
+                "\n下一轮格式：先写 <closing>是</closing> 或 "
+                "<closing>否</closing>，并用 <closing_reason>一句证据理由"
+                "</closing_reason> 说明；然后只输出一个 <verdict> 或 "
+                "<call_*> 动作。")
         else:
             check_text = (
                 "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
@@ -3111,7 +3203,7 @@ class ForensicStateMachine:
             f"已尝试但失败：{failed_text}。"
             "每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，"
             "系统会跳过执行并白费一轮。"
-            + check_text + local_note + "]"
+            + check_text + local_note + closing_note + "]"
         )
 
     @staticmethod
@@ -3204,6 +3296,7 @@ class ForensicStateMachine:
         preclose_checks: Optional[List[dict]] = None,
         fast_real_guard: bool = False,
         fast_real_guard_checks: Optional[List[dict]] = None,
+        fast_closing_checks: Optional[List[dict]] = None,
         last_check: bool = False,
         last_check_checks: Optional[List[dict]] = None,
         closing_consistency_checks: Optional[List[dict]] = None,
@@ -3264,6 +3357,7 @@ class ForensicStateMachine:
             "preclose_checks": list(preclose_checks or []),
             "fast_real_guard": bool(fast_real_guard),
             "fast_real_guard_checks": list(fast_real_guard_checks or []),
+            "fast_closing_checks": list(fast_closing_checks or []),
             "last_check": bool(last_check),
             "last_check_checks": list(last_check_checks or []),
             "closing_consistency_checks": list(
