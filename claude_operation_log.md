@@ -2143,3 +2143,12 @@
 * **涉及/修改的文件清单**：main 修改 `mllm/message_builder.py`、`state_machine/controller.py`、`utils/evidence_ledger.py`、`tests/test_fast_real_guard.py`、`tests/test_request_mode_prompt.py`、`tests/test_dual_expert_loop.py`、`tests/test_shared_first_look_last_check.py`、`tests/test_evidence_ledger.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；实验分支保留 `sft_data/fast_evidence_ab_20261205/`、`sft_data/fast_ab_pairs_20261205/`、分析脚本和全部批量 trace。
 * **执行结果与验证状态**：main 合并提交 `1f7fa85`（`feat(plan-14.76): merge fast local evidence runtime into main`）。快判相关回归 **206 passed**；全量 `pytest -q` **1800 passed, 4 skipped**，0 failures。KNOWN_ISSUES 保留原编号并记录两项待解决问题：(1) PROBE 高分单次结案会误报真图，61270 原图从 main 的 Uncertain 变为 B 的 Fake，未调用局部专家；(2) 固定 Real 复核提高局部检出，也增加真图补测，比 main 多出的 13 次调用中 9 次用在真图。本轮同时把 12.3–12.5 的实验 operation log（§14.56–§14.77）和 missing 的 plan §14.56–§14.63 汇总进 main 本文件。
 * **置信度或遗留待办（TODO）**：main 已本地提交 `1f7fa85`，尚待手动推送 `origin/main`；实验分支保留在 `0234496`。按用户要求合并后停下，深判实验下一轮单独开展；不扩批、不启动 SFT。
+
+### [2026-12-05 18:40] - §14.79 补齐 plan/log 的 14.56–14.63
+
+* **当前操作动作**：发现 main 的 `claude_operation_log.md` 和 `plan.md` 从 §14.55 直接跳到 §14.63/§14.64。核对 git 历史后确认：`d6fea6d` 当时只从 `exp/candidate-exclusion-ab` 迁入运行时代码和 KNOWN 更新，没有带 plan/log 的 §14.56–§14.63；这些记录仍在候选实验分支上。
+* **对应计划锚点**：`plan.md` §14.56–§14.63；`exp/candidate-exclusion-ab` `d8d6fa1` 的 plan/log。
+* **核心变更说明**：把候选实验分支的 plan §14.56–§14.63 插入 main plan 的 §14.55 与 §14.64 之间；把 operation log §14.56–§14.63（12.3 12:03–19:40）插入 §14.63 主线合并（20:31）之前；并在 plan §14.63 末尾注明其运行时代码随后由 `d6fea6d` 合入 main、数据与 trace 留在实验分支。
+* **涉及/修改的文件清单**：修改 main 的 `plan.md`、`claude_operation_log.md`；不涉及运行时代码、测试、评测数据或 trace。
+* **执行结果与验证状态**：main 历史现在是 §14.54→§14.55→§14.56–§14.62→§14.63（实验）→§14.63（主线合并）→§14.64…；补齐提交 `7cb1ecc`。本次仅文档，无需重跑回归；合并提交 `1f7fa85` 的 206/1800 测试结果仍有效。
+* **置信度或遗留待办（TODO）**：main 本地领先 origin/main 三个提交（`1f7fa85`、`e342502`、`7cb1ecc`），尚待手动推送。
