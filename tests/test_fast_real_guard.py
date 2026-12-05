@@ -34,6 +34,8 @@ REAL = (CLOSING_YES + '<reasoning>整图低分，局部未见异常。</reasonin
         '{"verdict": "Real", "report": "整图来源低分。"}</verdict>')
 REAL_JUSTIFIED = (CLOSING_YES + '<reasoning>局部编辑不是影响结论的疑点。</reasoning>\n<verdict>'
                   '{"verdict": "Real", "report": "整图低分且无局部疑点。"}</verdict>')
+BARE_TRUFOR_CALL = ("<planning>\nSuspected Region: none\n</planning>\n"
+                    "<call_trufor></call_trufor>")
 REAL_CLOSING_ONLY = (CLOSING_YES +
                      '<verdict>{"verdict": "Real", "report": "整图来源低分。"}'
                      '</verdict>')
@@ -166,7 +168,8 @@ def test_fast_closing_verdict_does_not_require_a_reasoning_block(tmp_path):
 
 
 def test_fast_closing_gate_rejects_yes_with_a_call(tmp_path):
-    result = _run(tmp_path, [CALL_PROBE, YES_WITH_CALL, REAL], guard=False)
+    result = _run(tmp_path, [CALL_PROBE, YES_WITH_CALL, REAL], guard=False,
+                  probe_score=0.95)
     corrections = [turn["value"] for turn in result["conversation"]
                    if turn["from"] == "user"
                    and "却发起了工具调用" in turn["value"]]
@@ -192,6 +195,27 @@ def test_low_probe_real_triggers_evidence_check_then_allows_local_followup(tmp_p
     assert statuses == ["evidence_check", "pass", "pass"]
 
 
+def test_low_probe_correction_executes_a_bare_local_call(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, REAL, BARE_TRUFOR_CALL, FAKE],
+                  guard=False)
+    assert result["expert_call_count"] == 2
+    assert result["final_verdict"]["verdict"] == "Fake"
+    metadata = json.load(open(result["sft_data_path"], encoding="utf-8"))["metadata"]
+    checks = metadata["fast_closing_checks"]
+    assert [check["status"] for check in checks] == [
+        "evidence_check", "call_confirmed_no", "pass"]
+    assert checks[1]["closing"] == "否（由调用动作确认）"
+    assert checks[1]["calls"] == ["trufor"]
+
+
+def test_low_probe_fallback_cannot_adopt_real(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, REAL], guard=False)
+    assert result["final_verdict"]["verdict"] == "Uncertain"
+    fallback = result["final_verdict"]["low_probe_fallback"]
+    assert fallback["reason"] == "low_probe_without_local"
+    assert fallback["original_verdict"] == "Real"
+
+
 def test_strong_probe_fake_passes_without_the_low_probe_check(tmp_path):
     result = _run(tmp_path, [CALL_PROBE, FAKE], guard=False, probe_score=0.95)
     corrections = [turn["value"] for turn in result["conversation"]
@@ -213,7 +237,8 @@ def test_valid_local_measurement_prevents_the_low_probe_real_check(tmp_path):
 
 
 def test_guard_is_off_in_the_baseline(tmp_path):
-    result = _run(tmp_path, [CALL_PROBE, REAL], guard=False)
+    result = _run(tmp_path, [CALL_PROBE, REAL], guard=False,
+                  probe_score=0.95)
     assert _notes(result) == []
     assert result["expert_call_count"] == 1
     assert result["final_verdict"]["verdict"] == "Real"

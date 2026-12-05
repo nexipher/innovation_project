@@ -8405,3 +8405,24 @@ COL sub_12 仍 PIM 单调用 Fake 但 3 次 closing violation。
 
 报告：`sft_data/fast_evidence_ab_20261205/comparison_probe_check_v2/`；
 trace：`sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v2/traces/`。
+
+### 14.69 2026-12-05 低 PROBE 检查的调用执行与兜底修复
+
+以 `e2fc04c5` 为对照，修两个问题：(1) 低 PROBE 纠正后缺 `<closing>` 但发出一个
+合法可用的局部工具调用时，执行该调用，trace 记为“否（由调用动作确认）”；
+明确“是+调用”或多动作仍按原协议拒绝。(2) 正常结案与兜底共用低 PROBE
+证据检查；只有 PROBE 低分、无有效局部测量时，兜底也不采纳 Real；无补测或
+预算耗尽走 Uncertain，并记录原因。强 PROBE/强局部单次 Fake 不变。
+
+12 图（main / e907e80 / 本版）：总体正确 7/12、7/12、6/12；编辑 Fake
+1/6、1/6、0/6；未编辑误报 0/3、0/3、0/3；弃权 0、0、2；一次调用判对
+6、7、3；平均调用 1.08、1.00、1.75；平均耗时 20.46、27.19、80.0 s；
+总耗时 245.6、326.3、960.0 s。
+
+低 PROBE 检查触发 8/12；缺 closing 的 TruFor 调用实际执行（8 张变为
+probe→trufor）。局部返回后模型仍不写 closing，继续被格式拒绝：5 张编辑
+漏检中 4 张补测后仍 Real、COL sub_09 变 Uncertain，0 张挽回；COL sub_12
+仍 PIM 单调用但最终 Uncertain。3 张未编辑真图补测后仍 Real，无新增误报/
+弃权，每张多 1 次专家调用。兜底不再出现仅 PROBE 的 Real；但局部测量存在
+后模型仍可判 Real。报告：`sft_data/fast_evidence_ab_20261205/
+comparison_probe_check_v3/`；trace：`.../closing_gate_probe_check_v3/traces/`。

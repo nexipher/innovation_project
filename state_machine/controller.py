@@ -1091,6 +1091,7 @@ class ForensicStateMachine:
         format_failure_turns = 0
         fast_closing_checks: List[dict] = []
         require_fast_closing = False
+        fast_low_probe_pending = False
         advisory_sent = False
         # §4.17 R9: turns refused for carrying more than one action.
         protocol_violations = 0
@@ -1209,41 +1210,70 @@ class ForensicStateMachine:
                 parsed_closing = Parser.parse_closing(raw_output) or {}
                 closing_violation = self._fast_closing_violation(
                     raw_output, action)
+                allowed_call = None
+                if (closing_violation and fast_low_probe_pending
+                        and not parsed_closing
+                        and not action["violation"]
+                        and not candidate_verdict
+                        and len(action["calls"]) == 1):
+                    name, _ = action["calls"][0]
+                    source = self._expert_by_call.get(name)
+                    if (source
+                            and self._capability_key(source)
+                            == "local_manipulation"
+                            and source not in measured_sources
+                            and source not in failed_sources):
+                        allowed_call = name
                 evidence_violation = None
-                if (not closing_violation
+                if (allowed_call is None and not closing_violation
                         and not self._fast_real_guard
                         and not self._last_check
                         and parsed_closing.get("decision") == "是"
                         and (candidate_verdict or {}).get("verdict") == "Real"
-                        and self._whole_measurement_low(evidence_chain)
-                        and self._only_whole_measurement(evidence_chain)):
+                        and self._fast_low_probe_without_local(evidence_chain)):
                     evidence_violation = self._fast_low_probe_real_note(evidence_chain)
-                fast_closing_checks.append({
-                    "turn": model_turn_count,
-                    "closing": parsed_closing.get("decision"),
-                    "reason": parsed_closing.get("reason") or "",
-                    "calls": [name for name, _ in action["calls"]],
-                    "verdict": (candidate_verdict or {}).get("verdict"),
-                    "status": ("violation" if closing_violation
-                               else "evidence_check" if evidence_violation
-                               else "pass"),
-                    **({"violation": closing_violation}
-                       if closing_violation else {}),
-                    **({"evidence_check": evidence_violation}
-                       if evidence_violation else {}),
-                })
-                if closing_violation or evidence_violation:
-                    fast_closing_failed = True
-                    correction = (self._format_correction(
-                        raw_output, closing_violation,
-                        self._known_parser_tools)
-                        if closing_violation else evidence_violation)
-                    self._logger.add_system_message(correction)
-                    conversation.append({"from": "user", "value": correction})
-                    calls, candidate_verdict = [], None
-                    action = {"calls": [], "verdict": False, "violation": None}
-                else:
+                if allowed_call is not None:
+                    fast_closing_checks.append({
+                        "turn": model_turn_count,
+                        "closing": "否（由调用动作确认）",
+                        "reason": "由调用动作确认",
+                        "calls": [allowed_call],
+                        "verdict": None,
+                        "status": "call_confirmed_no",
+                    })
                     require_fast_closing = False
+                    fast_low_probe_pending = False
+                else:
+                    fast_closing_checks.append({
+                        "turn": model_turn_count,
+                        "closing": parsed_closing.get("decision"),
+                        "reason": parsed_closing.get("reason") or "",
+                        "calls": [name for name, _ in action["calls"]],
+                        "verdict": (candidate_verdict or {}).get("verdict"),
+                        "status": ("violation" if closing_violation
+                                   else "evidence_check" if evidence_violation
+                                   else "pass"),
+                        **({"violation": closing_violation}
+                           if closing_violation else {}),
+                        **({"evidence_check": evidence_violation}
+                           if evidence_violation else {}),
+                    })
+                    if closing_violation or evidence_violation:
+                        fast_closing_failed = True
+                        if evidence_violation:
+                            fast_low_probe_pending = True
+                        correction = (self._format_correction(
+                            raw_output, closing_violation,
+                            self._known_parser_tools)
+                            if closing_violation else evidence_violation)
+                        self._logger.add_system_message(correction)
+                        conversation.append({"from": "user", "value": correction})
+                        calls, candidate_verdict = [], None
+                        action = {"calls": [], "verdict": False,
+                                  "violation": None}
+                    else:
+                        require_fast_closing = False
+                        fast_low_probe_pending = False
             if action["violation"]:
                 protocol_violations += 1
                 protocol = (
@@ -2437,6 +2467,24 @@ class ForensicStateMachine:
                     adopted_calls = [name for name, _ in Parser.executable_calls(final_output, self._known_parser_tools)]
                     adopted_calls_executed = False
                 model_candidate = Parser.parse_verdict(final_output) or {}
+                low_probe_fallback = None
+                if (self._request_mode == "fast"
+                        and adopted_from == "closing_turn"
+                        and model_candidate.get("verdict") == "Real"
+                        and self._fast_low_probe_without_local(evidence_chain)):
+                    low_probe_fallback = {
+                        "reason": "low_probe_without_local",
+                        "original_verdict": "Real",
+                        "original_report": model_candidate.get("report"),
+                    }
+                    model_candidate = {
+                        **model_candidate,
+                        "verdict": "Uncertain",
+                        "report": (
+                            "PROBE 低分只减弱整图生成嫌疑，不能支持局部"
+                            "无编辑；没有有效局部测量，不能采纳 Real，按"
+                            "弃权输出 Uncertain。"),
+                    }
                 conclusion = {
                     "source": adopted_from,
                     "calls": adopted_calls,
@@ -2453,7 +2501,9 @@ class ForensicStateMachine:
                     proposed = model_candidate.get("verdict")
                     if proposed in HaltingPolicyV3.LEGAL_LABELS:
                         final_label = proposed
-                        verdict_status = "model_concluded"
+                        verdict_status = ("low_probe_real_blocked"
+                                          if low_probe_fallback
+                                          else "model_concluded")
                     else:
                         final_label = "Uncertain"
                         verdict_status = "no_parseable_conclusion"
@@ -2645,6 +2695,8 @@ class ForensicStateMachine:
                     # fallback for a conclusion that never parsed?  Merging
                     # the two would inflate the abstention rate.
                     "verdict_status": verdict_status,
+                    **({"low_probe_fallback": low_probe_fallback}
+                       if low_probe_fallback else {}),
                     **({"certainty": final_certainty,
                         "verdict_schema": CERTAINTY_VERDICT_SCHEMA}
                        if HALTING_POLICY == "v3" and self._request_mode == "deep"
@@ -2732,6 +2784,25 @@ class ForensicStateMachine:
                            if HALTING_POLICY != "v3" else {}),
                         "report": "取证资源耗尽，无法做出确定结论。",
                     }
+                    if (self._request_mode == "fast"
+                            and final_verdict.get("verdict") == "Real"
+                            and self._fast_low_probe_without_local(
+                                evidence_chain)):
+                        original_report = final_verdict.get("report")
+                        final_verdict = {
+                            **final_verdict,
+                            "verdict": "Uncertain",
+                            "verdict_status": "low_probe_real_blocked",
+                            "report": (
+                                "PROBE 低分只减弱整图生成嫌疑，不能支持"
+                                "局部无编辑；没有有效局部测量，兜底不采纳"
+                                " Real，按弃权输出 Uncertain。"),
+                            "low_probe_fallback": {
+                                "reason": "low_probe_without_local",
+                                "original_verdict": "Real",
+                                "original_report": original_report,
+                            },
+                        }
                     final_verdict["request_mode"] = self._request_mode
                     final_verdict = self._attach_joint_fields(final_verdict, evidence_chain)
 
@@ -2979,6 +3050,12 @@ class ForensicStateMachine:
         if any(cap == "local_manipulation" for cap in capabilities):
             return False
         return all(cap == "whole_image_origin" for cap in capabilities)
+
+    def _fast_low_probe_without_local(self,
+                                      evidence_chain: List[dict]) -> bool:
+        """Shared gate/fallback condition: low whole score, no local token."""
+        return (self._whole_measurement_low(evidence_chain)
+                and self._only_whole_measurement(evidence_chain))
 
     def _fast_low_probe_real_note(self, evidence_chain: List[dict]) -> str:
         failed = {token.get("source") for token in evidence_chain

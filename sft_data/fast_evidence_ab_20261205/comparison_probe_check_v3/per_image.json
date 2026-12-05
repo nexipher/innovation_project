@@ -1,0 +1,1111 @@
+[
+  {
+    "sample_id": "autosplice__55810__0__edited",
+    "dataset": "AutoSplice",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/55810_0.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/55810_mask.png",
+    "prior": "fast_real_guard guard: verdict Uncertain, executed TruFor 0.987321",
+    "note": "prior fast miss despite strong TruFor",
+    "main": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-898971624a)；失败 无；未调用 trufor、pim。 整图来源检测得分极低，支持真实拍摄；无局部编辑迹象，无需进一步检查。",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 45.83,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092430_55810_0.json"
+    },
+    "prev": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-898971624a)；失败 无；未调用 trufor、pim。 整图来源工具得分极低，指向真实拍摄，且无局部编辑证据支持伪造。",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 52.41,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114225_55810_0.json"
+    },
+    "gate": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-898971624a)、trufor(E-f2a697c0f6)；失败 无；未调用 pim。 整图来源工具得分极低支持真实拍摄，局部工具虽高响应但无具体编辑内容支持，整体证据倾向真实。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first": "probe",
+      "expert_calls": 2,
+      "elapsed": 142.29,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_133254_55810_0.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "probe 工具返回的 aigi_discriminator_score 为 0.0025，远低于阈值 0.5，指向 Real，且无局部编辑证据支持 Fake，故可直接结案。",
+        "calls": [],
+        "verdict": "Real",
+        "status": "evidence_check",
+        "evidence_check": "[System: 快判结案检查：PROBE 低分只减弱整图生成嫌疑，不能支持局部无编辑。当前唯一有效测量是 PROBE 低分，局部尚未有效测量。请重新回答能否结案。若还有可用局部专家（`trufor`、`pim`），由你选择一位补测，严格按以下格式只输出一个动作：\n<closing>否</closing>\n<closing_reason>说明要查的具体疑点</closing_reason>\n<call_trufor></call_trufor>（或 <call_pim></call_pim>）\n若无法补测，输出 <closing>否</closing>、一句原因和 <verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>。]"
+      },
+      {
+        "turn": 3,
+        "closing": "否（由调用动作确认）",
+        "reason": "由调用动作确认",
+        "calls": [
+          "trufor"
+        ],
+        "verdict": null,
+        "status": "call_confirmed_no"
+      },
+      {
+        "turn": 4,
+        "closing": null,
+        "reason": "",
+        "calls": [],
+        "verdict": "Real",
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 5,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 6,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__67038__0__edited",
+    "dataset": "AutoSplice",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/67038_0.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/67038_mask.png",
+    "prior": "fast_real_guard guard: verdict Uncertain, executed TruFor 0.991073",
+    "note": "prior fast miss despite strong TruFor",
+    "main": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-f4f390290f)；失败 无；未调用 trufor、pim。 整图来源检测得分极低（0.0004），支持真实拍摄；无局部可疑区域，无需进一步检查。",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 13.09,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092516_67038_0.json"
+    },
+    "prev": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-f4f390290f)；失败 无；未调用 trufor、pim。 整图来源模型得分极低，指向真实拍摄，且无局部编辑迹象",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 19.53,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114318_67038_0.json"
+    },
+    "gate": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-f4f390290f)、trufor(E-0206372fab)、pim(E-7255b93857)；失败 无；未调用 无。 整图来源模型得分极低，局部编辑工具高响应但无内容支持，整体仍倾向真实拍摄",
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "first": "probe",
+      "expert_calls": 3,
+      "elapsed": 97.13,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_133517_67038_0.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "PROBE 整图来源得分极低（0.0004），指向 Real，无局部编辑证据，符合自然场景特征",
+        "calls": [],
+        "verdict": "Real",
+        "status": "evidence_check",
+        "evidence_check": "[System: 快判结案检查：PROBE 低分只减弱整图生成嫌疑，不能支持局部无编辑。当前唯一有效测量是 PROBE 低分，局部尚未有效测量。请重新回答能否结案。若还有可用局部专家（`trufor`、`pim`），由你选择一位补测，严格按以下格式只输出一个动作：\n<closing>否</closing>\n<closing_reason>说明要查的具体疑点</closing_reason>\n<call_trufor></call_trufor>（或 <call_pim></call_pim>）\n若无法补测，输出 <closing>否</closing>、一句原因和 <verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>。]"
+      },
+      {
+        "turn": 3,
+        "closing": "否（由调用动作确认）",
+        "reason": "由调用动作确认",
+        "calls": [
+          "trufor"
+        ],
+        "verdict": null,
+        "status": "call_confirmed_no"
+      },
+      {
+        "turn": 4,
+        "closing": null,
+        "reason": "",
+        "calls": [],
+        "verdict": "Real",
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 5,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 6,
+        "closing": "否",
+        "reason": "TruFor 高响应区域无内容支持，需 PIM 复核确认是否为误报",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "pass"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__55526__0__edited",
+    "dataset": "AutoSplice",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/55526_0.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/55526_mask.png",
+    "prior": "fast_real_guard guard: verdict Real, executed TruFor 0.986554",
+    "note": "prior fast miss despite strong TruFor",
+    "main": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-b9d7990554)；失败 无；未调用 trufor、pim。 整图来源工具得分极低（0.001）支持真实拍摄，且无局部编辑迹象，结论可靠。",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 14.36,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092529_55526_0.json"
+    },
+    "prev": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-b9d7990554)；失败 无；未调用 trufor、pim。 整图来源工具 probe 显示极低 AI 生成概率，无局部编辑证据需求",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 19.48,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114337_55526_0.json"
+    },
+    "gate": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-b9d7990554)、trufor(E-dcd688fa5a)；失败 无；未调用 pim。 整图来源工具 probe 显示极低 AI 生成概率，局部工具 trufor 高响应区域无内容篡改证据",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first": "probe",
+      "expert_calls": 2,
+      "elapsed": 98.89,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_133654_55526_0.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "整图来源工具 probe 返回极低 AI 生成概率（0.0010），支持 Real 判定，无局部编辑证据需求",
+        "calls": [],
+        "verdict": "Real",
+        "status": "evidence_check",
+        "evidence_check": "[System: 快判结案检查：PROBE 低分只减弱整图生成嫌疑，不能支持局部无编辑。当前唯一有效测量是 PROBE 低分，局部尚未有效测量。请重新回答能否结案。若还有可用局部专家（`trufor`、`pim`），由你选择一位补测，严格按以下格式只输出一个动作：\n<closing>否</closing>\n<closing_reason>说明要查的具体疑点</closing_reason>\n<call_trufor></call_trufor>（或 <call_pim></call_pim>）\n若无法补测，输出 <closing>否</closing>、一句原因和 <verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>。]"
+      },
+      {
+        "turn": 3,
+        "closing": "否（由调用动作确认）",
+        "reason": "由调用动作确认",
+        "calls": [
+          "trufor"
+        ],
+        "verdict": null,
+        "status": "call_confirmed_no"
+      },
+      {
+        "turn": 4,
+        "closing": null,
+        "reason": "",
+        "calls": [],
+        "verdict": "Real",
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 5,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 6,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      }
+    ]
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_09__edited",
+    "dataset": "Columbia",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_09__spliced.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_09__camera2.png",
+    "prior": "columbia fast_run_guard: verdict Real, executed TruFor 0.998227",
+    "note": "prior fast miss despite strong TruFor",
+    "main": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-13e18eaa70)；失败 无；未调用 trufor、pim。 整图来源检测得分极低（0.000154），支持真实拍摄；未发现局部编辑迹象，结论基于全局证据。",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 16.82,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092544_canong3_canonxt_sub_09__spliced.json"
+    },
+    "prev": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-13e18eaa70)；失败 无；未调用 trufor、pim。 整图来源工具 probe 判定为 Real，且无局部编辑证据支持 Fake",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 22.69,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114357_canong3_canonxt_sub_09__spliced.json"
+    },
+    "gate": {
+      "verdict": "Uncertain",
+      "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-a9a1ed34af)；失败 无；未调用 pim。 局部编辑证据与整图来源证据矛盾，且无进一步测量可解决矛盾",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first": "probe",
+      "expert_calls": 2,
+      "elapsed": 98.22,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_133833_canong3_canonxt_sub_09__spliced.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "probe 工具返回的 aigi_discriminator_score 为 0.000154，远低于阈值 0.5，指向 Real，且无局部编辑证据支持 Fake，因此整体判断为 Real。",
+        "calls": [],
+        "verdict": "Real",
+        "status": "evidence_check",
+        "evidence_check": "[System: 快判结案检查：PROBE 低分只减弱整图生成嫌疑，不能支持局部无编辑。当前唯一有效测量是 PROBE 低分，局部尚未有效测量。请重新回答能否结案。若还有可用局部专家（`trufor`、`pim`），由你选择一位补测，严格按以下格式只输出一个动作：\n<closing>否</closing>\n<closing_reason>说明要查的具体疑点</closing_reason>\n<call_trufor></call_trufor>（或 <call_pim></call_pim>）\n若无法补测，输出 <closing>否</closing>、一句原因和 <verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>。]"
+      },
+      {
+        "turn": 3,
+        "closing": "否（由调用动作确认）",
+        "reason": "由调用动作确认",
+        "calls": [
+          "trufor"
+        ],
+        "verdict": null,
+        "status": "call_confirmed_no"
+      },
+      {
+        "turn": 4,
+        "closing": null,
+        "reason": "",
+        "calls": [],
+        "verdict": "Uncertain",
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 5,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 6,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      }
+    ]
+  },
+  {
+    "sample_id": "columbia__canong3_kodakdcs330_sub_01__edited",
+    "dataset": "Columbia",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_kodakdcs330_sub_01__spliced.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_kodakdcs330_sub_01__camera2.png",
+    "prior": "columbia fast_run_guard: verdict Real, executed TruFor 0.999938",
+    "note": "prior fast miss despite strong TruFor",
+    "main": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-bb452109f8)；失败 无；未调用 trufor、pim。 整图来源工具判定为真实拍摄，且图像无局部编辑迹象，视觉特征符合相机拍摄。",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 17.34,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092600_canong3_kodakdcs330_sub_01__spliced.json"
+    },
+    "prev": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-bb452109f8)；失败 无；未调用 trufor、pim。 整图来源得分极低，图像无局部编辑迹象，符合真实拍摄",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 20.48,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114419_canong3_kodakdcs330_sub_01__spliced.json"
+    },
+    "gate": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-bb452109f8)、trufor(E-ccb57984d5)；失败 无；未调用 pim。 整图来源得分极低，局部编辑候选未明确指向内容篡改，整体仍支持真实拍摄",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first": "probe",
+      "expert_calls": 2,
+      "elapsed": 90.61,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_134011_canong3_kodakdcs330_sub_01__spliced.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "PROBE 整图来源得分极低（0.0006），指向 Real，且图像无局部编辑迹象，符合真实拍摄特征",
+        "calls": [],
+        "verdict": "Real",
+        "status": "evidence_check",
+        "evidence_check": "[System: 快判结案检查：PROBE 低分只减弱整图生成嫌疑，不能支持局部无编辑。当前唯一有效测量是 PROBE 低分，局部尚未有效测量。请重新回答能否结案。若还有可用局部专家（`trufor`、`pim`），由你选择一位补测，严格按以下格式只输出一个动作：\n<closing>否</closing>\n<closing_reason>说明要查的具体疑点</closing_reason>\n<call_trufor></call_trufor>（或 <call_pim></call_pim>）\n若无法补测，输出 <closing>否</closing>、一句原因和 <verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>。]"
+      },
+      {
+        "turn": 3,
+        "closing": "否（由调用动作确认）",
+        "reason": "由调用动作确认",
+        "calls": [
+          "trufor"
+        ],
+        "verdict": null,
+        "status": "call_confirmed_no"
+      },
+      {
+        "turn": 4,
+        "closing": null,
+        "reason": "",
+        "calls": [],
+        "verdict": "Real",
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 5,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 6,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      }
+    ]
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_12__edited",
+    "dataset": "Columbia",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_12__spliced.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_12__camera2.png",
+    "prior": "columbia fast_run_guard: verdict Real, executed TruFor 0.909855",
+    "note": "prior fast miss despite strong TruFor",
+    "main": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-5a2bd711af)、trufor(E-304fd37064)；失败 无；未调用 pim。 局部编辑检测工具显示高异常响应，与视觉拼接痕迹一致，支持图像为局部编辑。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first": "probe",
+      "expert_calls": 2,
+      "elapsed": 42.89,
+      "correct": true,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092618_canong3_canonxt_sub_12__spliced.json"
+    },
+    "prev": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 pim(E-bc5487633e)；失败 无；未调用 probe、trufor。 局部编辑证据显示图像边缘存在拼接痕迹，但整图来源未测，无法排除AI生成可能",
+      "calls": [
+        "pim"
+      ],
+      "first": "pim",
+      "expert_calls": 1,
+      "elapsed": 71.83,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114440_canong3_canonxt_sub_12__spliced.json"
+    },
+    "gate": {
+      "verdict": "Uncertain",
+      "report": "工具状态：已测量 pim(E-bc5487633e)；失败 无；未调用 probe、trufor。 取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。",
+      "calls": [
+        "pim"
+      ],
+      "first": "pim",
+      "expert_calls": 1,
+      "elapsed": 70.66,
+      "correct": false,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_134141_canong3_canonxt_sub_12__spliced.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": null,
+        "reason": "",
+        "calls": [],
+        "verdict": "Fake",
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 3,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "trufor"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 4,
+        "closing": "是",
+        "reason": "局部编辑证据显示图像边缘存在拼接痕迹，支持整体为AI生成或后期编辑",
+        "calls": [],
+        "verdict": "Fake",
+        "status": "pass"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__39406__authentic",
+    "dataset": "AutoSplice",
+    "class": "unedited_high_response",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/39406.jpg",
+    "ground_truth": "Real",
+    "whole_truth": "Real",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "deep d09a466: TruFor c1 mean 0.732703, reliability 0.569957, false Tampered",
+    "note": "unedited high local response control",
+    "main": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-10faf21263)；失败 无；未调用 trufor、pim。 整图来源工具判定为真实（aigi_discriminator_score=0.0026），且无局部编辑迹象，证据支持真实拍摄。",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 14.69,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092701_39406.json"
+    },
+    "prev": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-10faf21263)；失败 无；未调用 trufor、pim。 整图AI生成概率极低，无局部编辑证据需求，支持真实来源。",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 19.92,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114552_39406.json"
+    },
+    "gate": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-10faf21263)、trufor(E-941550c35a)；失败 无；未调用 pim。 整图AI生成概率极低，局部编辑检测未达阈值，支持真实来源。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first": "probe",
+      "expert_calls": 2,
+      "elapsed": 110.0,
+      "correct": true,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_134252_39406.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "probe 工具返回的整图 AI 生成概率极低（0.0026），支持 Real 判定，且无局部编辑证据需求，符合 Fast Real Closing 条件。",
+        "calls": [],
+        "verdict": "Real",
+        "status": "evidence_check",
+        "evidence_check": "[System: 快判结案检查：PROBE 低分只减弱整图生成嫌疑，不能支持局部无编辑。当前唯一有效测量是 PROBE 低分，局部尚未有效测量。请重新回答能否结案。若还有可用局部专家（`trufor`、`pim`），由你选择一位补测，严格按以下格式只输出一个动作：\n<closing>否</closing>\n<closing_reason>说明要查的具体疑点</closing_reason>\n<call_trufor></call_trufor>（或 <call_pim></call_pim>）\n若无法补测，输出 <closing>否</closing>、一句原因和 <verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>。]"
+      },
+      {
+        "turn": 3,
+        "closing": "否（由调用动作确认）",
+        "reason": "由调用动作确认",
+        "calls": [
+          "trufor"
+        ],
+        "verdict": null,
+        "status": "call_confirmed_no"
+      },
+      {
+        "turn": 4,
+        "closing": null,
+        "reason": "",
+        "calls": [],
+        "verdict": "Real",
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 5,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 6,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__47131__authentic",
+    "dataset": "AutoSplice",
+    "class": "unedited_high_response",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/47131.jpg",
+    "ground_truth": "Real",
+    "whole_truth": "Real",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "base200 autonomous: local_manipulation Tampered",
+    "note": "unedited high local response control",
+    "main": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-d60b0e6548)；失败 无；未调用 trufor、pim。 整图来源模型得分0.47（低于阈值0.5）支持真实拍摄，但局部编辑未测量，存在不确定性",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 14.91,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092715_47131.json"
+    },
+    "prev": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-d60b0e6548)；失败 无；未调用 trufor、pim。 PROBE整图AI生成分数0.4708低于阈值0.5，支持真实拍摄；局部编辑未测量，但整图来源已足够支持Real结论",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 19.78,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114611_47131.json"
+    },
+    "gate": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-d60b0e6548)、trufor(E-a57594839e)；失败 无；未调用 pim。 PROBE整图AI生成分数0.4708低于阈值0.5支持真实拍摄；局部TruFor高响应区域为水印，无明确篡改证据",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first": "probe",
+      "expert_calls": 2,
+      "elapsed": 90.71,
+      "correct": true,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_134442_47131.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "PROBE 整图AI生成分数0.4708（低于阈值0.5，指向Real）",
+        "calls": [],
+        "verdict": "Real",
+        "status": "evidence_check",
+        "evidence_check": "[System: 快判结案检查：PROBE 低分只减弱整图生成嫌疑，不能支持局部无编辑。当前唯一有效测量是 PROBE 低分，局部尚未有效测量。请重新回答能否结案。若还有可用局部专家（`trufor`、`pim`），由你选择一位补测，严格按以下格式只输出一个动作：\n<closing>否</closing>\n<closing_reason>说明要查的具体疑点</closing_reason>\n<call_trufor></call_trufor>（或 <call_pim></call_pim>）\n若无法补测，输出 <closing>否</closing>、一句原因和 <verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>。]"
+      },
+      {
+        "turn": 3,
+        "closing": "否（由调用动作确认）",
+        "reason": "由调用动作确认",
+        "calls": [
+          "trufor"
+        ],
+        "verdict": null,
+        "status": "call_confirmed_no"
+      },
+      {
+        "turn": 4,
+        "closing": null,
+        "reason": "",
+        "calls": [],
+        "verdict": "Real",
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 5,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 6,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__52926__authentic",
+    "dataset": "AutoSplice",
+    "class": "unedited_high_response",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/52926.jpg",
+    "ground_truth": "Real",
+    "whole_truth": "Real",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "base200 autonomous: local_manipulation Tampered",
+    "note": "unedited high local response control",
+    "main": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-10faf21263)；失败 无；未调用 trufor、pim。 整图来源模型得分极低（0.0026）支持真实拍摄，且无局部编辑迹象，结论可靠",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 15.45,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092730_52926.json"
+    },
+    "prev": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-10faf21263)；失败 无；未调用 trufor、pim。 整图来源工具 probe 显示极低 AI 生成概率，支持真实拍摄；无局部编辑证据需求",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 21.83,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114631_52926.json"
+    },
+    "gate": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-10faf21263)、trufor(E-3f5a9b496d)；失败 无；未调用 pim。 整图来源工具 probe 显示极低 AI 生成概率，局部工具 trufor 的高响应区域位于图像边缘且无内容篡改证据，支持真实拍摄",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first": "probe",
+      "expert_calls": 2,
+      "elapsed": 101.06,
+      "correct": true,
+      "one_call": false,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_134613_52926.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "整图来源工具 probe 返回极低 AI 生成概率（0.0026），支持 Real 判定，且无局部编辑证据需求，符合 Fast Real Closing 条件",
+        "calls": [],
+        "verdict": "Real",
+        "status": "evidence_check",
+        "evidence_check": "[System: 快判结案检查：PROBE 低分只减弱整图生成嫌疑，不能支持局部无编辑。当前唯一有效测量是 PROBE 低分，局部尚未有效测量。请重新回答能否结案。若还有可用局部专家（`trufor`、`pim`），由你选择一位补测，严格按以下格式只输出一个动作：\n<closing>否</closing>\n<closing_reason>说明要查的具体疑点</closing_reason>\n<call_trufor></call_trufor>（或 <call_pim></call_pim>）\n若无法补测，输出 <closing>否</closing>、一句原因和 <verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>。]"
+      },
+      {
+        "turn": 3,
+        "closing": "否（由调用动作确认）",
+        "reason": "由调用动作确认",
+        "calls": [
+          "trufor"
+        ],
+        "verdict": null,
+        "status": "call_confirmed_no"
+      },
+      {
+        "turn": 4,
+        "closing": null,
+        "reason": "",
+        "calls": [],
+        "verdict": "Real",
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 5,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      },
+      {
+        "turn": 6,
+        "closing": null,
+        "reason": "",
+        "calls": [
+          "pim"
+        ],
+        "verdict": null,
+        "status": "violation",
+        "violation": "专家证据返回后，下一轮必须先写 <closing>是</closing> 或 <closing>否</closing>，并用 <closing_reason>一句证据理由</closing_reason> 说明。请严格按以下之一重写：\n<closing>是</closing>\n<closing_reason>一句证据理由</closing_reason>\n<verdict>{\"verdict\": \"Real\" 或 \"Fake\", \"report\": \"一句依据\"}</verdict>\n或\n<closing>否</closing>\n<closing_reason>一句证据理由/待查疑点</closing_reason>\n<call_trufor></call_trufor>（或 call_pim/probe）\n或\n<closing>否</closing>\n<closing_reason>没有适用补测的原因</closing_reason>\n<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}</verdict>"
+      }
+    ]
+  },
+  {
+    "sample_id": "genimage__adm__508",
+    "dataset": "GenImage",
+    "class": "generated_probe_correct",
+    "edited": false,
+    "path": "dataset/GenImage_q95/ADM/508_adm_85.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "AI-generated",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "fast baseline: verdict Fake with probe only, probe 0.999897",
+    "note": "PROBE single-call correct",
+    "main": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图AI生成概率极高，但局部编辑未检测，证据支持整体为AI生成但局部情况未知",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 16.93,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092746_508_adm_85.json"
+    },
+    "prev": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图来源工具 probe 显示高概率 AI 生成，无局部编辑证据反驳",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 17.9,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114653_508_adm_85.json"
+    },
+    "gate": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图来源工具 probe 显示高概率 AI 生成，无局部编辑证据反驳",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 19.4,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_134754_508_adm_85.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "整图来源工具 probe 返回高分（0.9999），指向 AI 生成，且无局部编辑证据可反驳此结论",
+        "calls": [],
+        "verdict": "Fake",
+        "status": "pass"
+      }
+    ]
+  },
+  {
+    "sample_id": "genimage__sd15__352",
+    "dataset": "GenImage",
+    "class": "generated_probe_correct",
+    "edited": false,
+    "path": "dataset/GenImage_q95/SD15/352_sdv5_00009.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "AI-generated",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "fast baseline: verdict Fake with probe only, probe 0.999975",
+    "note": "PROBE single-call correct",
+    "main": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-b996380041)；失败 无；未调用 trufor、pim。 整图来源检测得分极高（0.999975），支持AI生成；局部编辑未测量，无法确认是否被篡改。",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 16.34,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092803_352_sdv5_00009.json"
+    },
+    "prev": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-b996380041)；失败 无；未调用 trufor、pim。 整图来源工具判定为AI生成，无局部编辑证据支持真实",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 20.12,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114711_352_sdv5_00009.json"
+    },
+    "gate": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-b996380041)；失败 无；未调用 trufor、pim。 整图来源工具判定为AI生成，无局部编辑证据支持真实",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 20.56,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_134813_352_sdv5_00009.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "probe 工具返回高分（0.999975），指向 AI 生成，且无局部编辑证据支持真实，符合整体 Fake 判定",
+        "calls": [],
+        "verdict": "Fake",
+        "status": "pass"
+      }
+    ]
+  },
+  {
+    "sample_id": "genimage__midjourney__165",
+    "dataset": "GenImage",
+    "class": "generated_probe_correct",
+    "edited": false,
+    "path": "dataset/GenImage_q95/Midjourney/165_midjourney_100.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "AI-generated",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "fast baseline: verdict Fake with probe only, probe 0.999876",
+    "note": "PROBE single-call correct",
+    "main": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图AI生成概率极高，但局部编辑未测量，存在模型误判风险",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 16.93,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/main/traces/forensic_sft_session_20261205_092819_165_midjourney_100.json"
+    },
+    "prev": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图来源工具 probe 判定为 AI 生成，且无局部编辑证据可反驳",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 20.34,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/forensic_sft_session_20261205_114731_165_midjourney_100.json"
+    },
+    "gate": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图来源工具 probe 判定为 AI 生成，且无局部编辑证据可反驳",
+      "calls": [
+        "probe"
+      ],
+      "first": "probe",
+      "expert_calls": 1,
+      "elapsed": 20.51,
+      "correct": true,
+      "one_call": true,
+      "trace_path": "sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/forensic_sft_session_20261205_134834_165_midjourney_100.json"
+    },
+    "gate_checks": [
+      {
+        "turn": 2,
+        "closing": "是",
+        "reason": "整图来源工具 probe 返回高分（0.9999），指向 AI 生成，且无局部编辑证据可反驳此结论",
+        "calls": [],
+        "verdict": "Fake",
+        "status": "pass"
+      }
+    ]
+  }
+]
