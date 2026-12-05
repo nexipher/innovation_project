@@ -8259,6 +8259,549 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
   审计是关键词/人工混合，不是语义等价；mask 只在离线评分使用。未训练、
   未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对完整留出集。
 
+### 14.56 2026-12-03 candidate_exclusion A/B（3 编辑 + 2 未编辑）
+
+**目标与配置**
+
+- 从 `main` `a36f24b` 建立独立 worktree
+  `/root/autodl-tmp/innovation_project_candidate_ab`，分支
+  `exp/candidate-exclusion-ab`；main 未改，不合并。
+- 只加 `candidate_exclusion` 开关（默认 `True`）：A 关闭，B 开启。
+  两组都保留多区域候选、稳定 ID、其他 LAST CHECK、系统提示、专家阈值、
+  PIM 选择、FIRST LOOK=false、LAST CHECK=true、`aligned_pim`。
+- 5 图：AutoSplice `39436_1`、Columbia `canong3_canonxt_sub_06`、
+  EditBench `eb_gen_004_cat` edited；未编辑对照
+  `eb_gen_004_cat` original、`eb_gen_006_cat` original（前一版 B7 的
+  TruFor 候选 c1 mean `0.871`/`0.869`，可靠性 `0.852`/`0.868`）。
+- A 运行 11:29:16–11:35:43，B 运行 11:35:51–11:42:17；各 5/5、
+  0 failures；共用
+  `/root/autodl-tmp/innovation_project/sft_data/deep_eval24_20261202/cache`；
+  A/B 各自生成模型输出。
+
+**实现位置**
+
+| 文件 | 变更 |
+|---|---|
+| `state_machine/controller.py` | `ForensicStateMachine` 新增 `candidate_exclusion`（默认 True），只在现有逐区域检查条件上加 `self._candidate_exclusion` 门；`review_open = not last_check_checks` 与合并反馈逻辑未改。 |
+| `main.py` | `build_pipeline` 透传 `candidate_exclusion`。 |
+| `scripts/run_deep_eval7.py` | 新增 `--candidate-exclusion {on,off}`（默认 on），写入 `run_meta`；ROOT 改为 worktree 自身，cache 记绝对路径。 |
+| `tests/test_candidate_followups.py` | 新增关闭开关时不触发的回归；原有开启/解释充分/合并反馈测试保留。 |
+| `scripts/analyze_candidate_exclusion_ab.py`、`scripts/run_candidate_exclusion_ab_20261203.sh` | 5 图 A/B 运行与逐图审计。 |
+
+**逐图结果**
+
+| 样本 | 真值局部 | A 局部/总体 | B 局部/总体 | A/B 检查 | A/B 调用 |
+|---|---|---|---|---|---|
+| AS39436_1 | Tampered | Not/Real | Not/Real | coverage_review / coverage_review | p→t→pim / p→t→pim |
+| COL canonxt_sub_06 | Tampered | Uncertain/Uncertain | Uncertain/Uncertain | closing_gap,coverage / 同 | p→t / p→t |
+| EB004_cat edited | Tampered | Uncertain/Uncertain | Not/Uncertain | closing_gap,coverage / 同 | p→t / p→t |
+| EB004_cat original | Not tampered | Not/Fake | Not/Fake | closing_consistency,coverage / 同 | p→t / p→t |
+| EB006_cat original | Not tampered | Not/Fake | Not/Fake | closing_consistency,coverage / 同 | p→t / p→t |
+
+- A/B 局部正确 2/5；编辑局部 0/3；未编辑局部正确 2/2；未编辑误报
+  0；局部弃权 2/1；总体弃权 2；平均调用 2.2；平均耗时
+  77.38/77.14 s。
+- 无编辑漏检挽回；无新增局部弃权（B 的 EB004 edited 反而从 Uncertain
+  变 Not tampered）；无新增未编辑误报。
+- 离线 `posthoc_gap` 4/5：AS c1/c2、EB004 edit c1/c2/c3、EB004 orig c1、
+  EB006 orig c1/c2；B 组这些案例均没有 `candidate_exclusion`。
+  COL sub_06 的唯一候选为全图 `[0,0,1000,1000]`，按
+  `_candidate_is_local` 排除，不属于逐区域候选检查对象。
+
+**触发审计**
+
+- B 组 `candidate_exclusion` **0/5 触发**；`run_meta` 已记录
+  `candidate_exclusion=true`，不是开关未生效。四个可触发案例的
+  `last_check_checks` 都先被其他 LAST CHECK 占用：
+  - AS39436_1：`coverage_review`；
+  - EB004 edited：`closing_gap`、`coverage_review`；
+  - EB004 original / EB006 original：`closing_consistency`、
+    `coverage_review`。
+- 这些检查在 turn 2 写入；最终候选结案在模型轮 4–5，`review_open` 已为
+  `False`，因此 `controller.py` 的候选块（`review_open` 门，
+  `controller.py:1570`/`:1761`）没有运行。单元测试单独触发通过，说明
+  问题在真实会话的检查排序/单次名额，不在开关或正则。
+- AS39436_1 的 c1 `[359,141,1000,430]` mean `0.947`、可靠性 `0.827`，
+  与编辑 mask bbox IoU `0.938`；B 最终仍写“内容自然，无局部编辑痕迹”。
+  EB004 edited 的 c1 `[418,529,793,1000]` mean `0.681`、可靠性 `0.423`，
+  mask IoU `0.402`；B 最终写“trufor 未发现局部篡改，视觉无异常”。
+  两者是“应触发却没触发”的真实错例，归第 6 项；同时说明
+  “内容自然/视觉无异常”仍未按区域证据过关，保留第 1 项。
+- EB004/EB006 original 的 c1 位于右下角“Imagen”水印，最终解释有原图
+  可见依据；B 未触发虽属检查名额问题，但没有造成误报，不应算猜测。
+- 本轮 B 组没有实际触发，因此没有“触发后仍凭猜测排除”的可归因样本；
+  第 1 项继续待真实触发后的错例验证。B 的 EB004 edited
+  `Uncertain→Not tampered` 没有候选复核参与，不能归因于本开关，按运行
+  漂移记录。
+
+**结论**
+
+- `candidate_exclusion` 代码回归通过，但在当前“每会话一次合并 LAST
+  CHECK”的真实路径中被上游检查挤占，5 图 A/B 无可观测收益；不能据此
+  认为第 6 项已在真实会话验收。
+- 修复方向应是检查排序/名额（让候选检查与其他检查同轮收集），或把
+  候选排除并入同一合并反馈，而不是继续加提示。未改主线、未合并、
+  未训练、未转 final_v2。
+
+**产物与验证**
+
+- 分支：`exp/candidate-exclusion-ab`；结果提交 `c16d1c8`（分支最终
+  HEAD 见本轮回复）。
+- 样本/运行：
+  `sft_data/candidate_exclusion_ab_20261203/{samples.json,A_off/,B_on/}`；
+  对照：
+  `sft_data/candidate_exclusion_ab_20261203/comparison/{per_image.csv,summary.json,report.md,manual_audit.md}`。
+- worktree 全量 `pytest -q`：**1761 passed, 4 skipped**；目标
+  `tests/test_candidate_followups.py` + `test_candidate_regions.py`：
+  **12 passed**；`scripts/regress_b7_followups.py` 全部 PASS。
+- 全量测试所需的只读数据集/归档链接仅在工作树临时建立，未提交；
+  AutoSplice 图像/掩码只读链接用于运行/离线评分，未进入对话；mask
+  仅用于离线 IoU。
+
+### 14.57 2026-12-03 复核后候选提示（3 图）
+
+**目标与背景**
+
+- 修复前对照：`1d64fa24` 的 5 图 A/B 中 `candidate_exclusion` 0/5 触发；
+  `coverage_review` / `closing_gap` / `closing_consistency` 已先在 turn 2
+  占用同一会话的 LAST CHECK 名额，复核后 TruFor/PIM 返回的新候选没有
+  任何提醒。
+- 修复原则：保留每会话最多一次独立 LAST CHECK；复核后局部专家返回时，
+  把新增/更新的局部候选与核对提示**随证据返回**投递到 token 和一条
+  system 提示，不写入 `last_check_checks`。`candidate_exclusion` 开关
+  同时控制原结案检查和这条证据提示。
+- 提示要求模型在准备判 `local_manipulation=Not tampered` 时，写出同一
+  区域原图内容如何解释专家热区，并结合可用可靠性；证据不足可继续补测
+  或保留 Uncertain。
+
+**实现位置**
+
+| 文件 | 变更 |
+|---|---|
+| `state_machine/controller.py` | 新增 `_candidate_followup_hint()`：仅在已有 `last_check_checks`、`candidate_exclusion` 开启且候选为新增/更新的局部候选时生成；比较稳定 ID、bbox、sources、mean/area/reliability。候选块把 `candidate_followup_hint` 写入 evidence token、`candidate_followup_hints` 写入最终 verdict/counters；在 text+image 证据投递后追加一条 `复核后候选核对提示`。不新增 `last_check_checks`。 |
+| `state_machine/evidence_tokenizer.py` | 模型可见包增加 `candidate_followup_hint`（reason、candidate_ids、candidates、last_check_kinds、instruction）。 |
+| `scripts/run_deep_eval7.py` | record 增加 `candidate_followup_hints`。 |
+| `tests/test_candidate_followups.py`、`scripts/regress_candidate_followup.py` | 覆盖“先 LAST CHECK 复核、后局部返回候选”：提示随 TruFor 证据送达、候选 ID 入 trace、独立 LAST CHECK 仍只有一条；关闭开关时不提示；helper 只收新增/更新/局部候选。 |
+
+**样本与运行**
+
+- 3 图：AS39436_1（编辑）、EB004_cat edited（编辑）、EB006_cat
+  original（未编辑，带 Imagen 水印）。
+- A：`candidate_exclusion=off`；B：`on`。同 Base Qwen `0c351dd0`、
+  `probe/trufor/pim`、FIRST LOOK=false、LAST CHECK=true、`aligned_pim`、
+  同一专家缓存；A 12:24:58–12:29:20，B 12:29:28–12:34:07，各 3/3、
+  0 failures；A/B 各自生成模型输出。mask 只用于离线 IoU。
+
+**结果**
+
+| 样本 | 真值局部 | 1d64fa24 局部/总体 | A 局部/总体 | B 局部/总体 | B 提示 | 提示后补测 |
+|---|---|---|---|---|---|---|
+| AS39436_1 | Tampered | Not/Real | Not/Real | Not/Real | c1→c1,c2 | PIM |
+| EB004 edited | Tampered | Uncertain/Uncertain | Uncertain/Uncertain | Not/Fake | c1,c2,c3→c3 | PIM |
+| EB006 original | Not tampered | Not/Fake | Uncertain/Fake | Not/Fake | c1,c2 | 无 |
+
+- B 提示送达 **3/3**；提示后局部补测 2/3（AS、EB004 的 PIM）；
+  EB006 未补测。
+- 局部编辑检出挽回 **0**；A→B 局部改变 2 张：EB004 `Uncertain→Not`，
+  EB006 `Uncertain→Not`。改为局部弃权 **0**；新增未编辑局部误报 **0**。
+- 总体编辑检出挽回 1 张：EB004 `Uncertain→Fake`（真值 Fake）；但局部仍
+  Not，不能算完整编辑检出。新增总体弃权 0。
+- 提示送达后仍凭猜测排除 2 张，归第 1 项：
+  - AS39436_1：提示 2 次，最终写出最新 c1 bbox `[359,141,1000,430]`、
+    可靠性 `0.827`，但解释为“背景区域内容自然”；该候选与编辑 mask
+    IoU **0.938**，高响应落在被替换的标牌/警示牌区域。按字符串规则
+    c1 算“已解释”，语义上仍是未支持排除；c2 未单独解释。
+  - EB004 edited：提示 c1/c2/c3，补测 PIM 后最终只写“视觉无异常；
+    trufor/pim 未发现局部篡改”，没有候选 ID、bbox 或同区内容；
+    c1 mask IoU **0.402**，c2 mean `0.862`、可靠性 `0.336`，仍未解释。
+- EB006 original：c1 写出水印 bbox `[948,854,1000,993]`、mean `0.869`、
+  可靠性 `0.868`，有原图可见依据；c2 是同一水印边缘的极小区域，未单独
+  说明但无局部误报，不列为猜测。
+
+**检查与产物**
+
+- B 的 `last_check_checks` 仍只有原有检查（AS `coverage_review`；
+  EB004 `closing_gap+coverage_review`；EB006
+  `closing_consistency+coverage_review`），没有新增独立 LAST CHECK；
+  提示字段在 evidence token/最终 verdict 中，候选 ID 已入 trace。
+- 分支 `exp/candidate-exclusion-ab`；修复/结果提交 `a1df3e7`。
+- 结果：
+  `sft_data/candidate_followup_20261203/{samples.json,A_off/,B_on/}`；
+  对照：
+  `.../comparison/{per_image.csv,summary.json,report.md,manual_audit.md}`。
+- 回归：`scripts/regress_candidate_followup.py` 全部 PASS；目标
+  `tests/test_candidate_followups.py` + `test_candidate_regions.py`
+  **15 passed**；全量测试见本轮回复。未合并 main、未训练、未转 final_v2。
+
+### 14.58 2026-12-03 同区候选证据权衡与工具状态（3 图固定证据重放）
+
+**目标与配置**
+
+- 基线 `e517167e`；固定三张图已经返回的专家测量，只重放最后一次结案，不调用
+  任何专家。AS39436_1、EB004_cat edited、EB006_cat original。
+- 修改版使用三层变化：候选包保留每个专家自己的热区统计和实际交集；局部结案
+  先逐候选判断；控制器生成工具状态，模型只解释影响/跳过原因。
+
+**实现位置**
+
+| 文件 | 变更 |
+|---|---|
+| `state_machine/candidate_regions.py` | 合并候选新增 `per_source.trufor` / `per_source.pim`：各自的 bbox、mean、area、high-response pixels、reliability；PIM reliability 固定 none。新增 `overlap`：实际 mask 交集 bbox、面积、像素、IoU、占各自热区比例、交集内 TruFor 可靠性。排序、合并、稳定 ID 不变。 |
+| `state_machine/evidence_tokenizer.py` | 模型可见候选包增加 `per_source`/`overlap`，说明数值来源、PIM 无可靠性、交集可靠性只算交集。 |
+| `mllm/message_builder.py` | 新增 CANDIDATE EVIDENCE DECISION：逐候选 `支持编辑/可解释/仍存疑`，引用 candidate_id 与 per-source/overlap；高可靠同区证据优先于“看起来自然”；排除需具体原图结构；低可靠未解释→Uncertain；整图来源独立；工具状态由控制器提供。 |
+| `state_machine/controller.py` | 新增 `candidate_assessment_check`（ID+术语的控制器引用审计，不改标签）；新增 `tool_status`（measured/failed/not_called）并写入报告前缀；把 measured 工具被写成“未调用”的矛盾做文本归一化；不增加复核轮次。 |
+| `scripts/replay_candidate_decision.py`、`scripts/analyze_candidate_decision_replay.py` | 固定 trace 证据前缀、重建增强候选包、基线/修改版结案重放和逐图对照。 |
+
+**结果**
+
+| 样本 | 真值局部 | e517167e 存储 | 基线重放 | 修改版 | 修改版候选审计 | 工具状态矛盾 |
+|---|---|---|---|---|---|---|
+| AS39436_1 | Tampered | Not/Real | Uncertain/Real | Uncertain/Real | partial（c1；c2 未逐项） | 无 |
+| EB004 edited | Tampered | Not/Fake | Not/Real | **Uncertain/Fake** | pass（c1/c2/c3） | 无 |
+| EB006 original | Not tampered | Not/Fake | Not/Fake | **Not/Fake** | pass（c1/c2） | 无 |
+
+- AS：候选 c1 与编辑 mask IoU 0.938；TruFor own mean 0.906/rel 0.827，
+  PIM own mean 0.947，overlap IoU 0.810、交集 TruFor rel 0.852。修改版不再判
+  Not，但由于“无具体结构可解释该热点”保留 Uncertain，未改判 Tampered；c2
+  PIM-only、IoU 0.060，未逐项评估。
+- EB004：c1/c2/c3 的 TruFor 可靠性 0.423/0.336/0.412，均低于 0.5；
+  c3 PIM overlap IoU 0.383、交集 TruFor rel 0.279。修改版将三者标为仍存疑，
+  局部 Uncertain，整体按整图 AI-generated 维持 Fake；PIM 已测量，报告状态正确。
+- EB006：c1/c2 位于 Imagen 水印，TruFor own mean 0.869/0.541、可靠性
+  0.868/0.873；修改版均标为可解释，局部 Not、整体 Fake；PIM 未调用状态正确。
+  但模型解释段没有单独说明为什么跳过 PIM，工具状态的“跳过原因”仍不完整。
+- e517167e 的固定证据基线重放有漂移（AS Uncertain、EB004 Not/Real）；因此
+  对照表同时保留存储输出和基线重放，不能把基线重放当成唯一历史事实。
+
+**结论**
+
+- EB004 的“局部保留 Uncertain + 整图 AI-generated + 总体 Fake + PIM 已测量”
+  达到目标；EB006 的水印解释达到目标；AS 没有把强同区证据误判成 Not，但仍
+  保守保留 Uncertain，未 Tampered，且 c2 未逐项评估。第 1 项仍有 AS 漏检；
+  第 6 项的工具状态矛盾已消除，候选证据包/引用审计已落地。
+- 未增加 LAST CHECK 轮次；重放只做结案，不重跑专家。
+
+**产物与验证**
+
+- 分支：`exp/candidate-exclusion-ab`；修复/结果提交 `a23a03b`（文档提交见本轮回复）。
+- 固定案例：`sft_data/candidate_decision_replay_20261203/cases.json`；
+  重放：`.../replay/{baseline,modified}.json`；对照：
+  `.../comparison/{per_image.json,report.md,manual_audit.md}`。
+- 全量 `pytest -q`：**1766 passed, 4 skipped**；目标候选/提示/控制器测试：
+  **31 passed**。mask 只用于离线候选 IoU；未合并 main、未训练、未转 final_v2。
+
+### 14.59 2026-12-03 深判证据使用规则修正与固定证据重放（3 图）
+
+**目标与配置**
+
+- 对照 `c7d6e880`；固定 AS39436_1、EB004_cat edited、EB006_cat original
+  已返回的专家测量，只重放最后一次结案，不调用任何专家。
+- 每轮只使用当时已返回的专家证据：TruFor 轮只有 TruFor 候选；PIM 返回后
+  才加入联合候选和实际交集统计。
+- 两臂共用同一组证据轮次和固定测量；基线使用 c7d6 正式 prompt + 原候选
+  提示；修改版使用当前正式 prompt + 当前候选提示（共享 policy）+ 允许一次
+  候选 LAST CHECK / 结案一致性复核。
+
+**实现位置**
+
+| 文件 | 变更 |
+|---|---|
+| `state_machine/candidate_policy.py` | 新增共享 EN/CN policy：PROBE 只回答整图来源；先判局部再合成总体；强同区证据（TruFor mean>=0.5、可靠性>=0.7、PIM 实际重叠）可直接判 Tampered；水印例外优先于强同区规则；场景类别/纹理不算具体反证；局部 Tampered 不改 whole；总体 Fake 可与 whole Real 共存。 |
+| `mllm/message_builder.py` | 深判候选决策 guidance 和规则 14 接入同一 EN policy；保留工具状态和逐候选审计要求。 |
+| `state_machine/controller.py` | 候选提示和 `candidate_exclusion` LAST CHECK 接入同一 CN policy；新增 `_candidate_policy_gap`（强同区证据或低可靠性且无具体水印/接缝解释时触发一次复核），记录 `policy_reasons`。 |
+| `scripts/replay_candidate_decision.py` | 按轮次重建候选（TruFor-only → joint+overlap）；完整历史只丢弃最后 verdict；基线/修改版各自正式提示；修改版重发当前候选提示；候选 LAST CHECK + 结案一致性复核保留 before/after。 |
+| `scripts/analyze_candidate_decision_replay.py` | 输出 whole/local/overall、B_on/c7d6 存储、重放、LAST CHECK/一致性复核、候选 timeline、引用证据 ID。 |
+
+**结果**
+
+| 样本 | 真值局部 | B_on 存储 | c7d6 存储 | c7d6 prompt 重放 | 修改版 | 复核 |
+|---|---|---|---|---|---|---|
+| AS39436_1 | Tampered | Real/Not/Real | Real/Uncertain/Real | Real/Not/Real | **Real/Tampered/Fake** | 未触发（直接采纳） |
+| EB004 edited | Tampered | AI-generated/Not/Fake | AI-generated/Uncertain/Fake | AI-generated/Not/Uncertain | **AI-generated/Uncertain/Fake** | 一致性 AI/Uncertain/Uncertain→AI/Uncertain/Fake |
+| EB006 original | Not tampered | AI-generated/Not/Fake | AI-generated/Not/Fake | AI-generated/Not/Fake | **AI-generated/Not/Fake** | 未触发（水印例外直接 Not） |
+
+- AS：c1 与编辑 mask IoU 0.938；TruFor own mean 0.906/rel 0.827，PIM own
+  mean 0.947，overlap 8461 px、IoU 0.810、交集 TruFor rel 0.852。修改版
+  直接判 local Tampered、bbox [359,141,1000,430]、whole Real、overall Fake，
+  引用 E-dc4b64b25d/E-5a03641390。
+- EB004：c1/c2/c3 的 TruFor 可靠性 0.423/0.336/0.412，均低于 0.5；
+  c3 PIM overlap 4665 px、IoU 0.383。修改版保留 local Uncertain，whole
+  AI-generated，overall Fake；一致性复核只修正总体，局部保持 Uncertain；
+  引用 E-46934d03aa/E-5c873a927a/E-8b9a421e50。
+- EB006：c1/c2 位于 Imagen 水印，TruFor own mean 0.869/0.541、可靠性
+  0.868/0.873；修改版标为可解释，local Not、whole AI-generated、overall
+  Fake，引用 E-1ccb410089/E-41db12739a；PIM 未调用。
+- 掩码只用于离线 IoU；EB006 无掩码。未重跑专家，未训练，未合并 main。
+- 逐候选 `cX=支持编辑|可解释|仍存疑` 审计本轮为 partial：模型引用了
+  candidate_id 和证据 ID，但未逐项写出固定术语；审计未改最终标签。
+
+**结论**
+
+- AS 的强同区证据被采纳为 Tampered，同时 whole 保持 PROBE 的 Real，
+  证明局部 Tampered 不会反向改写整图来源；第 1 项继续保留真实错例验证。
+- EB004 的弱局部证据保留 Uncertain，整图 AI-generated 推动总体 Fake；
+  EB006 用同区水印解释维持局部 Not；三张固定图均达到本轮目标。
+- 第 6 项新增共享 policy、逐轮候选时序、当前候选提示/LAST CHECK 和
+  结案一致性复核；EB004 的 whole AI + overall Uncertain 由一致性复核
+  修正为 overall Fake，且局部标签保持 Uncertain。
+
+**产物与验证**
+
+- 分支：`exp/candidate-exclusion-ab`；修复/结果提交见本轮回复。
+- 固定案例：`sft_data/candidate_decision_replay_20261203/cases.json`；
+  重放：`sft_data/candidate_decision_replay_20261203_round2/replay/{baseline,modified,run_meta}.json`；
+  对照：`.../comparison/{per_image.json,report.md}`。
+- 目标候选/提示/控制器测试：**104 passed**；全量 `pytest -q`：
+  **1768 passed, 4 skipped**。
+- 未合并 main、未训练、未转 final_v2。
+
+### 14.60 2026-12-03 PROBE 表述与水印例外范围修正（正式深判 3 图）
+
+**目标与配置**
+
+- 基线 `89f76a4`；只改两处含义，不做规则去重、检查归属调整或重放重构。
+- 1）PROBE 只提供整图 AI 生成证据，高低分都不能判断局部；整图不直接照抄
+  分数段；存在具体整图反证或适用性问题时可保留整图 Uncertain；“看起来自然”
+  本身不足以推翻 PROBE。2）水印例外只限定到对应候选；只有可见水印的具体
+  位置和形状解释该处热区时才排除该候选，其他候选独立判断；强同区正向规则保留。
+- Base Qwen3-VL-8B-Instruct，non-thinking，greedy；PROBE/TruFor/PIM；
+  FIRST LOOK=false，LAST CHECK=true，aligned_pim，同一专家缓存。
+- 从原图开始自主调用；对照 §14.59 固定证据重放。
+
+**实现位置**
+
+| 文件 | 变更 |
+|---|---|
+| `state_machine/candidate_policy.py` | EN/CN 同步：PROBE 只提供整图证据；不直接照抄分数段；具体整图反证/适用性问题可保留 Uncertain；“看起来自然”本身不足；水印例外只排除对应候选，其他候选独立；强同区正向规则保留。 |
+| `mllm/message_builder.py` | 深判候选 guidance 与规则 14 同步同一表述。 |
+| `state_machine/controller.py` | 未改检查归属或触发逻辑；候选提示和 LAST CHECK 通过共享 CN policy 自动获得新表述。 |
+| `scripts/analyze_candidate_rule_fix.py` | 新增正式深判对照报告：实际调用、引用证据 ID、复核前后、最终定位框、目标达成和差异分类。 |
+
+**结果**
+
+| 样本 | 真值 whole/local | §14.59 重放 | §14.60 正式深判 | 实际调用 | 引用证据 ID | 复核 | 目标 |
+|---|---|---|---|---|---|---|---|
+| AS39436_1 | Real/Tampered | Real/Tampered/Fake; bbox [359,141,1000,430] | Real/Tampered/Fake; bbox [359,141,1000,430] | probe→trufor→pim | E-c90b724e21、E-dc4b64b25d、E-5a03641390 | closing_consistency/coverage（Real→called trufor） | 达成 |
+| EB004 edited | AI-generated/Tampered | AI-generated/Uncertain/Fake | Uncertain/Uncertain/Uncertain | probe→trufor→pim | E-46934d03aa、E-5c873a927a、E-8b9a421e50 | closing_gap/coverage（Uncertain→called trufor） | 未达成 whole/overall |
+| EB006 original | AI-generated/Not tampered | AI-generated/Not tampered/Fake | AI-generated/Not tampered/Fake | probe→trufor→pim | E-1ccb410089、E-41db12739a、E-8f74fd78d0 | closing_gap/coverage（Uncertain→called trufor） | 达成 |
+
+- AS：实际取得 TruFor/PIM 同区证据（c1，mask IoU 0.938），判 Tampered、
+  bbox [359,141,1000,430]；whole Real、overall Fake。早期
+  `closing_consistency`/`coverage_review` 复核后调用 TruFor；最终无额外复核。
+  最终 synthesis 仍写“未调用的 pim”，但 PIM 实际已测量；控制器报告前缀正确。
+- EB004：local Uncertain 达到目标；whole 从 §14.59 的 AI-generated 降为
+  Uncertain，overall 随之为 Uncertain，未达到 AI-generated/Fake。模型把
+  “视觉上符合相机拍摄、未见明显 AI 伪影”当作整图反证，违反“看起来自然
+  本身不足以推翻 PROBE”。调用顺序与上一轮相同，差异归证据解读/结案，
+  不是工具选择。
+- EB006：实际调用 PIM；PIM 候选 c1/c3/c4，c1 的 Imagen 水印按候选排除，
+  c3/c4 独立判断为无具体内容变化；维持 local Not、whole AI-generated、
+  overall Fake。候选术语审计 pass（c1/c3/c4）。
+
+**结论**
+
+- AS 的强同区正向规则在正式深判中生效：实际调用 probe→trufor→pim，
+  取得两位局部专家同区证据，判 Tampered 并定位。
+- EB006 的水印例外按候选生效：PIM 实际调用后，c1 水印被排除，c3/c4
+  仍被独立判断；没有用一个水印清掉全部局部问题。
+- EB004 暴露 PROBE 反证口径仍可被“看起来像相机拍摄/无明显 AI 伪影”绕过；
+  该差异是证据解读/结案，不是工具选择。第 9 项保留，下一轮需把“具体整图
+  反证”限定为具体伪影、测量冲突或具名适用性问题。
+
+**产物与验证**
+
+- 正式深判：`sft_data/candidate_rule_fix_20261203/deep/{traces,records.json,failures.json,run_meta.json}`；
+  对照：`sft_data/candidate_rule_fix_20261203/comparison/{per_image.json,report.md}`；
+  本地运行日志 `.../deep.log`（`.log` 默认不提交）。
+- 目标测试：**104 passed**；全量 `pytest -q`：**1768 passed, 4 skipped**。
+- 掩码只用于离线 bbox IoU；未合并 main、未训练、未改检查归属/重放。
+
+### 14.61 2026-12-03 工具状态表述修复与 12 图 main/实验分支对照
+
+**计划**
+
+- 基线 `5b4500fb`；先修 `_normalize_measured_tool_status`：已测量工具被写成
+  “未调用的 X 工具”时也要纠正；确实未调用的 X 保留原意。补两个回归。
+- 选 12 张未参与规则调整的图：AutoSplice、Columbia、EditBench 各 4 张，
+  其中 6 张编辑图、6 张未编辑图；未编辑至少一张带可见水印。
+- 用同一清单比较 main（`a36f24b8`）与修复后的实验分支：Base Qwen、
+  non-thinking、PROBE/TruFor/PIM、FIRST LOOK=false、LAST CHECK=true、
+  aligned_pim、同一专家缓存；两组从原图自主调用深判。掩码只做离线评分。
+- 报告整图/局部/总体、局部检出、定位 IoU、未编辑误报、弃权、调用次数；
+  逐图说明新增检出/退化来自工具选择、局部证据判断还是结案。
+- 按原编号更新 `KNOWN_ISSUES.md`；本轮不改 PROBE 整图判读、不做规则去重/
+  游离检查，不合并 main。
+
+**状态**
+
+- [x] 工具状态回归修复（提交 `da4c96d`；已测量 PIM 改正、确实未调用 PIM 保留）
+- [x] 12 图清单与 main/实验分支正式深判
+- [x] 对照报告、KNOWN_ISSUES 与操作日志
+
+**结果**
+
+| 指标 | main `a36f24b8` | branch `da4c96d` |
+|---|---|---|
+| 整图正确 | 9/12 | 9/12 |
+| 总体正确 | 9/12 | **10/12** |
+| 编辑图整图/总体正确 | 4/6、4/6 | 4/6、**6/6** |
+| 未编辑图整图/总体正确 | 5/6、5/6 | 5/6、4/6 |
+| 编辑图局部 Tampered | 1/6 | **3/6** |
+| 编辑图定位 IoU 均值 | 0.259 | **0.438** |
+| 未编辑图 local Not | 5/6 | 4/6 |
+| 未编辑图 local Tampered 误报 | 0/6 | **1/6** |
+| 未编辑图 local Uncertain | 1/6 | 1/6 |
+| 未编辑图输出 bbox | 0/6 | 1/6 |
+| 总体 Uncertain 弃权 | 0/12 | 1/12 |
+| 局部 Uncertain | 2/12 | 3/12 |
+| 平均专家调用 | 2.08 | 2.58 |
+
+- 新增编辑局部检出：AS39406_0（main Not→branch Tampered，bbox [422,334,738,676]，
+  IoU 0.659）、COL canonxt_sub_04（main Uncertain→branch Tampered，bbox
+  [688,48,1000,967]，IoU 0.972）；两者 branch 均调用 PIM。
+- 未新增 Tampered 但改为 Uncertain：AS39446_1（Not→Uncertain，whole 仍
+  AI-generated）、EB007 edited（Not→Uncertain）；调用均增加 PIM。
+- 退化：AS39406 authentic 从 Real/Not/Real 变为 Real/Tampered/Fake，输出
+  bbox [145,861,523,1000]，是未编辑图唯一 local Tampered 误报；branch
+  调用 PIM。EB013 edited、COL auth 02/05、EB007/EB013 original 标签不变。
+- COL canonxt_sub_02 main/branch 均 local Tampered，bbox IoU 0.998；branch
+  追加 PROBE 后 whole 从 Uncertain 改为 Real，总体仍 Fake。
+- AS39446 authentic main/branch 均 whole AI-generated（PROBE 误报），main
+  总体 Fake、branch Uncertain，二者均错；branch 未调用 PIM。
+- 差异按图归入工具选择/局部证据判断/结案；完整逐图见
+  `sft_data/candidate_12_20261203/comparison/report.md`。
+
+**产物与验证**
+
+- 对照：`sft_data/candidate_12_20261203/comparison/{per_image.json,report.md}`；
+  main/branch 记录与 trace：`.../{main,branch}/{records.json,run_meta.json,traces/}`；
+  清单：`.../samples.json`。
+- 工具状态目标回归 **16 passed**；全量 `pytest -q`：**1770 passed, 4 skipped**。
+- 掩码只做离线 IoU；未合并 main、未训练、未改 PROBE 整图判读/规则去重/游离检查。
+
+### 14.62 2026-12-03 同区证据引用核对（39406 原图 / 39406_0 / Columbia sub_02）
+
+**计划**
+
+- 基线 `d09a466`；新增同区证据引用核对：只有模型明确声称
+  “TruFor 和 PIM 在同一区域有一致响应并共同支持 Tampered”时才核对。
+  单专家仍可独立支持结案；模型分别说明两位专家结果时不触发。
+- 用结论中的候选 ID 或定位框找候选，核对两位专家的证据 ID、各自热区
+  和实际 mask 交集；两位都已调用、两个证据 ID、PIM 在请求框内有响应
+  都不能代替交集。
+- 不符时复用现有证据账本的单次纠正机会，指出区域/专家引用错误，请模型
+  重新判断；最终标签由模型决定，不新增独立 LAST CHECK。
+- 先补代码回归；再用当前 Instruct 模型和原专家缓存复跑三张深判：
+  AutoSplice 39406 原图、39406_0 编辑图、Columbia canong3_canonxt_sub_02；
+  对照 `d09a466` 的 branch trace。逐图记录核对是否触发、引用、最终标签/框。
+- 按原编号更新 `KNOWN_ISSUES.md`；暂不切 Thinking、不合并 main。
+
+**状态**
+
+- [x] 同区引用核对与两个/多个回归
+- [x] 三张正式深判
+- [x] 对照报告与 KNOWN_ISSUES/操作日志
+
+**结果**
+
+- 代码：`state_machine/controller.py` 新增同区引用核对
+  `_same_region_claim_text`/`_same_region_citation_findings`/
+  `_same_region_correction`，只在结论明确声称两位专家同区一致并共同支持
+  Tampered 时触发；按候选 ID 或完整 bbox 找候选，核对
+  `per_source.trufor`/`per_source.pim` 的证据 ID、各自 bbox 和实际
+  `overlap`。不符时复用证据账本的单次纠正机会，不新增独立 LAST CHECK。
+  回归 5 条（借用别处 PIM 热区、真实交集、双 ID 但无交集、纠正后否定
+  表述、单专家独立支持）通过。提交 `c412470`、`aeaec69`。
+- AS39406 authentic（真值 Not）：d09a466 为 Real/Tampered/Fake、
+  bbox `[145,861,523,1000]`，原文把 PIM 的 `[23,874,473,941]` 说成与
+  TruFor c1 重叠并共同支持。本轮核对触发，指出 c1 只有 TruFor
+  `E-941550c35a`，PIM 候选热区为 c3 `[51,874,148,928]`
+  `E-3428de1e01`，实际 overlap 为空/0；纠正后模型明确“PIM c3 与 c1
+  无交集、不能支持 c1”，Tampered 仅由 TruFor c1 支持，最终仍为
+  Real/Tampered/Fake、bbox 不变、引用只剩 probe+TruFor。同区表述已修正；
+  未编辑图的单专家 Tampered 误报仍在（按本轮规则单专家可独立支持结案）。
+  核对 `pass_after_correction`，共 1 次纠正。
+- AS39406_0 edited：c1 同时有 TruFor/PIM 来源，实际 mask 交集
+  5109 px、IoU 0.692，核对不触发（`pass`）；最终
+  Real/Tampered/Fake、bbox `[422,334,738,676]`、mask IoU 0.659，
+  与 d09a466 一致。
+- Columbia canonxt_sub_02：本轮只调用 TruFor，未调用 PIM，同区核对
+  不触发（`pass`）；局部仍为 Tampered、bbox `[511,330,1000,1000]`
+  （mask IoU 0.998），单 TruFor 检出未受影响。整图因本会话未测量
+  probe，LAST CHECK 要求分项写 Uncertain，最终
+  Uncertain/Tampered/Fake；d09a466 为 Real/Tampered/Fake（曾调用
+  probe），该差异来自本轮调用选择，不是同区核对改动。
+- 对照报告：`sft_data/same_region_check_20261203/comparison/{report.md,per_image.json}`；
+  trace：`sft_data/same_region_check_20261203/deep_v2/traces/`。
+  全量 `pytest -q` **1775 passed, 4 skipped**。未切 Thinking、未合并 main。
+
+### 14.63 2026-12-03 同区提示措辞 + 24 图固定版本 main/分支对照
+
+**计划**
+
+- 以 `cd669046` 为起点，只改同区引用纠正提示的措辞：把“实际交集为
+  零/无实际交集”改为“当前候选证据未确认足够的热区重叠”，保留现有
+  触发、判定和一次复核逻辑；补/改回归后提交并固定本实验版本。
+- 预先固定 24 张：AutoSplice、Columbia、EditBench 各 4 张编辑 +
+  4 张未编辑。按源图排除此前用于调规则或分析错例的样本及其变体，
+  重点排除最近三图与 12 图开发回归；Columbia 若现有清单不足，可从
+  未用 raw 源图按既有 q95 流程新增。清单在运行前落盘，掩码只离线评分。
+- 同一批图比较 main `a36f24b8` 与固定后的实验分支：两组均从原图开始
+  自主深判，Base Qwen、non-thinking、PROBE/TruFor/PIM、FIRST LOOK=false、
+  LAST CHECK=true、aligned_pim、同一专家缓存。
+- 汇报整图、局部、总体；重点比较编辑图局部检出、定位 IoU、未编辑图
+  局部误报、弃权和实际调用次数。弃权单列、不算检出；逐图列新增检出
+  和新增误报，并把差异归因为工具选择、证据解读或结案。
+- 按原编号更新 `KNOWN_ISSUES.md`，附样本清单、报告、trace 路径和
+  提交号；给出是否值得提 PR 的判断。暂不合入 main。
+
+**状态**
+
+- [x] 措辞修改与回归（`e57af01`，tag `exp-14.63-run`）
+- [x] 24 图清单冻结（`94e1fea`，`sft_data/unseen24_20261203/`）
+- [x] main / 实验分支深判（各 24/24、0 failures、同 cache）
+- [x] 对照报告、KNOWN_ISSUES、操作日志与 PR 判断
+
+**结果**
+
+- 措辞：同区引用纠正提示把“无实际交集/实际 mask 交集为空/0”改为
+  “当前候选证据未确认足够的热区重叠”，触发、判定和一次复核逻辑未改；
+  目标回归 21 passed（`e57af01`，tag `exp-14.63-run`）。
+- 样本：AutoSplice/Columbia/EditBench 各 4 编辑 + 4 未编辑，共 24；
+  按源图排除此前规则调整/错例样本及其变体，Columbia 用 8 个无历史引用的
+  raw 源图按既有 q95/mask 流程新增。清单在运行前提交（`94e1fea`）：
+  `sft_data/unseen24_20261203/{samples.json,selection.md}`。
+- 运行：main `a36f24b8` 18:32–19:03，branch `e57af01` 19:03–19:37；
+  两臂均 24/24、0 failures，Base Qwen non-thinking、PROBE/TruFor/PIM、
+  FIRST LOOK=false、LAST CHECK=true、aligned_pim、同一 cache；掩码仅离线。
+- 总览（main→branch）：整图 14/24→18/24；总体 16/24→19/24；
+  编辑图局部 Tampered 5/12→7/12；编辑 IoU 0.280→0.377；
+  未编辑 local Not 10/12→7/12；未编辑 local Tampered 误报 0/12→1/12；
+  未编辑 local Uncertain 2/12→4/12；总体弃权 4/24→1/24；
+  局部弃权 8/24→7/24；平均专家调用 2.0→2.46；
+  probe/trufor/pim 调用 20/24/4→23/24/12。
+- 新增检出 2：AS 72228_0（工具选择+局部证据+结案；bbox IoU 0.422；
+  **同区核对 failed**，模型把 TruFor-only c1 与 PIM-only c4 说成重叠，
+  纠正后仍未改）和 EB eb_gen_039_sawfish（同调用下证据解读；
+  bbox IoU 0.891；同区核对 pass）。减少检出 0。
+- 新增误报 1：EB eb_gen_118 original（未编辑；branch 多调 PIM 后把
+  PIM-only c4 `[464,386,741,660]` 判 Tampered；同区核对 pass）。
+  减少误报 0。
+- 回归/代价：EB eb_gen_065 edited 由 main 的 Uncertain 变为 branch 的
+  Not tampered，理由是该处“视觉上与材质/阴影一致”，属于未经证据支持的
+  自然解释；AS 60527 实际 PIM/TruFor 交集 3400 px、IoU 0.844，但纠正后
+  未引用 PIM 证据 ID，同区核对 failed；AS 53315 的 evidence_check 也因
+  账本数值归属失败（局部仍 Uncertain）。
+- 报告：`sft_data/unseen24_20261203/comparison/{report.md,per_image.json}`；
+  trace：`sft_data/unseen24_20261203/{main,branch}/traces/`。
+  全量 `pytest -q` **1775 passed, 4 skipped**。
+- PR 判断：净收益为正，但存在 1 张 PIM 驱动新增误报、1 张新增检出的
+  同区引用纠正失败、1 张编辑图被自然解释降为 Not，且 PIM 调用 4→12、
+  平均调用 +0.46。**暂不建议提可合并 PR；可整理为 draft/experimental PR
+  供评审，先修 PIM-only 低可靠候选接受与同区核对漏检/ID 缺失，再用同一
+  24 图复验。** 当时未合入 main；随后运行时代码和相关回归测试由
+  `d6fea6d` 合入 main，实验数据与 trace 留在实验分支。
+
 ### 14.64 2026-12-05 快判局部证据判断修正（不改深判）
 
 **计划**
