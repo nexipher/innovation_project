@@ -2013,3 +2013,12 @@
 * **涉及/修改的文件清单**：修改 `mllm/message_builder.py`、`state_machine/controller.py`、`tests/test_request_mode_prompt.py`、`tests/test_fast_real_guard.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `sft_data/fast_evidence_ab_20261205/prompt_aligned_three/`（records、traces、report.md）。
 * **执行结果与验证状态**：定向 `tests/test_fast_real_guard.py` + `tests/test_request_mode_prompt.py` 32 passed；相关控制器套件 106 passed；全量 `pytest -q` 1798 passed, 4 skipped（1 项既有 batch 数据路径检查因 worktree 未链接 `variants_g7_b1` 失败，与本次无关）。三例（§14.72 配置，`fast_real_guard=False`、FIRST LOOK=false、LAST CHECK=false）：COL sub_09 `pim→trufor→Fake`，3 模型轮，34.91 s，未触发 Real 复核，模型自主先调 PIM、再调 TruFor 复核可靠性；COL sub_12 `pim→Fake`，2 轮，29.37 s；GenImage Midjourney 165 `probe→Fake`，2 轮，36.77 s。三例均判对，协议违规/格式失败轮均为 0。
 * **置信度或遗留待办（TODO）**：提示对齐后 sub_09 不再先提交低 PROBE Real，而是自主 PIM→TruFor 并判 Fake；sub_12/Midjourney 单次路径保持。仅三例，不扩跑 12 图、不对剩余四个漏检样本加规则、不启动 SFT。当前不扩批、不合 main。
+
+### [2026-12-05 16:52] - §14.74 固定 Real 复核后四张漏检编辑图复跑
+
+* **当前操作动作**：用 `2acd419`（§14.73）复跑 §14.72 仍漏判的 4 张编辑图：AutoSplice 55810/67038/55526、Columbia `canong3_kodakdcs330_sub_01`；原始 JPEG-q95、Base Qwen non-thinking、三专家、同 cache、FIRST LOOK=false、LAST CHECK=false，从原图开始自主首调、补测和结案。仅复跑与分析，未改代码。
+* **对应计划锚点**：`plan.md` §14.74；`sft_data/fast_evidence_ab_20261205/real_review_followup_four/`。
+* **核心变更说明**：无代码改动；新增 `samples_four.json`、运行结果、trace 和逐图报告。对照 §14.72 的 `fixed_real_review_12`，并从共享 TruFor cache 的原始 `result.npz` 计算高响应与离线编辑掩码的重合度、高响应区平均可靠性。
+* **涉及/修改的文件清单**：新增 `sft_data/fast_evidence_ab_20261205/{samples_four.json,real_review_followup_four/}`；修改 `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：四张全部首调 probe → 低分 Real → 固定 Real 复核 → 复核轮 `call` TruFor → 最终 Real。实际调局部专家 4/4、判对 Fake 0/4、仍判 Real 4/4、弃权 0/4；协议违规/格式失败轮均 0。TruFor 分数 0.9873/0.9911/0.9866/0.9999；高响应落在编辑掩码内 91.4%/87.6%/58.2%/99.5%，掩码被覆盖 75.5%/80.9%/98.1%/97.8%，高响应区平均可靠性 0.704/0.800/0.718/0.980。模型最终理由均以“画面自然、无明显内容变化、无法确认具体编辑内容”排除高响应：55810 称压缩/纹理伪影；67038 称动物与土壤交界自然；55526 称派边缘纹理/光照；kodak 称孔洞自然边缘/阴影（异常图几乎等于插入场景、可靠性约 0.98）。
+* **置信度或遗留待办（TODO）**：与 §14.72 相比，四张从“复核轮坚持 Real、不调局部专家”变为“实际补调 TruFor”，工具选择改善；但全部仍 Real，主要问题转为证据判读。下一步建议做局部证据判读定向实验：明确高 TruFor 分数 + 同区域高可靠性 + 响应落在具体内容区域可作为支持 Fake 的强证据，“画面自然/无明显接缝/无法命名编辑方法”不能单独排除该响应；先只在这四张和少量对照验证，不扩批、不改专家阈值、不启动 SFT。
