@@ -1,0 +1,1653 @@
+[
+  {
+    "pair_id": "P01",
+    "group": "obvious",
+    "sample_id": "P01__41242__edited",
+    "dataset": "AutoSplice",
+    "class": "obvious_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/41242_1.jpg",
+    "ground_truth": "Fake",
+    "mask_path": "dataset/AutoSplice/Mask/41242_mask.png",
+    "note": "streetcar replaced by cyclist and bicycles",
+    "prior_trufor": 0.99549,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-f405979526)、trufor(E-8097f7bd2b)；失败 无；未调用 pim。 整图来源工具 probe 得分 0.457（低于阈值 0.5，支持真实），局部工具 trufor 返回高分异常区域但未明确具体篡改内容，整体倾向真实。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 84.69,
+      "correct": false,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-f405979526)、trufor(E-8097f7bd2b)；失败 无；未调用 pim。 局部编辑检测工具 trufor 在主要人物和自行车区域返回高响应（0.9955）且同区可靠性高（0.853），无原图内容解释，支持局部编辑，故总体判为 Fake。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 68.35,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [
+        {
+          "note": "[System: 快判局部证据提示：本次 `trufor` 返回主要候选 c1（bbox [0, 397, 1000, 749]，来源 trufor，平均响应 0.909，同区可靠性 0.853，高响应面积 24.7%）；另有 1 个较小候选。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            0,
+            397,
+            1000,
+            749
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.909289,
+          "reliability": 0.853092,
+          "area_fraction": 0.247198,
+          "other_candidates": 1
+        }
+      ],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    }
+  },
+  {
+    "pair_id": "P01",
+    "group": "obvious",
+    "sample_id": "P01__41242__authentic",
+    "dataset": "AutoSplice",
+    "class": "obvious_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/41242.jpg",
+    "ground_truth": "Real",
+    "mask_path": null,
+    "note": "streetcar replaced by cyclist and bicycles",
+    "prior_trufor": null,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-bb452109f8)；失败 无；未调用 trufor、pim。 整图来源工具得分极低，支持真实拍摄；无局部编辑证据，结论可靠。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 20.74,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "model_reaffirmed_real",
+          "review_action": "verdict"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 3
+    },
+    "B": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-bb452109f8)；失败 无；未调用 trufor、pim。 整图来源工具得分极低，支持真实拍摄；无局部编辑证据，结论可靠。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 20.26,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "model_reaffirmed_real",
+          "review_action": "verdict"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 3
+    }
+  },
+  {
+    "pair_id": "P02",
+    "group": "obvious",
+    "sample_id": "P02__42911__edited",
+    "dataset": "AutoSplice",
+    "class": "obvious_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/42911_1.jpg",
+    "ground_truth": "Fake",
+    "mask_path": "dataset/AutoSplice/Mask/42911_mask.png",
+    "note": "hanging fish replaced by a dog",
+    "prior_trufor": 0.985017,
+    "A": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图AI生成证据强烈（probe得分0.9999），无局部编辑证据可反驳，故判定为AI生成。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 14.1,
+      "correct": true,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图AI生成证据强烈（probe得分0.9999），无局部编辑证据可反驳，故判定为AI生成。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 14.18,
+      "correct": true,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    }
+  },
+  {
+    "pair_id": "P02",
+    "group": "obvious",
+    "sample_id": "P02__42911__authentic",
+    "dataset": "AutoSplice",
+    "class": "obvious_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/42911.jpg",
+    "ground_truth": "Real",
+    "mask_path": null,
+    "note": "hanging fish replaced by a dog",
+    "prior_trufor": null,
+    "A": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-6d6eadf398)；失败 无；未调用 trufor、pim。 整图AI生成概率极高（0.9936），支持Fake结论；局部编辑未测但不影响整体判定。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 12.6,
+      "correct": false,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-6d6eadf398)；失败 无；未调用 trufor、pim。 整图AI生成概率极高（0.9936），支持Fake结论；局部编辑未测但不影响整体判定。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 12.63,
+      "correct": false,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    }
+  },
+  {
+    "pair_id": "P03",
+    "group": "obvious",
+    "sample_id": "P03__43821__edited",
+    "dataset": "AutoSplice",
+    "class": "obvious_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/43821_1.jpg",
+    "ground_truth": "Fake",
+    "mask_path": "dataset/AutoSplice/Mask/43821_mask.png",
+    "note": "cream cake replaced by a rectangular cake block and strawberries",
+    "prior_trufor": 0.918939,
+    "A": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-8cdc9bb267)；失败 无；未调用 trufor、pim。 整图AI生成概率0.6285（高于阈值0.5），支持整体为AI生成；局部编辑未测但不影响整体结论。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 14.14,
+      "correct": true,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-8cdc9bb267)；失败 无；未调用 trufor、pim。 整图AI生成概率0.6285（高于阈值0.5），支持整体为AI生成；局部编辑未测但不影响整体结论。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 14.12,
+      "correct": true,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    }
+  },
+  {
+    "pair_id": "P03",
+    "group": "obvious",
+    "sample_id": "P03__43821__authentic",
+    "dataset": "AutoSplice",
+    "class": "obvious_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/43821.jpg",
+    "ground_truth": "Real",
+    "mask_path": null,
+    "note": "cream cake replaced by a rectangular cake block and strawberries",
+    "prior_trufor": null,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-f6d91d2a09)、trufor(E-fedf9a88be)；失败 无；未调用 pim。 整图来源检测分数极低（0.0113），局部编辑检测分数低于阈值（0.2344）且无可靠异常，支持真实拍摄。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 39.5,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-f6d91d2a09)、trufor(E-fedf9a88be)、pim(E-5d6407473a)；失败 无；未调用 无。 整图来源检测分数极低（0.0113），局部编辑检测无强响应且内容自然，支持真实拍摄。",
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 3,
+      "elapsed_s": 47.46,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [
+        {
+          "note": "[System: 快判局部证据提示：本次 `trufor` 返回主要候选 c1（bbox [281, 276, 559, 505]，来源 trufor，平均响应 0.567，同区可靠性 0.460，高响应面积 3.7%）；另有 1 个较小候选。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            281,
+            276,
+            559,
+            505
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.566629,
+          "reliability": 0.460068,
+          "area_fraction": 0.037455,
+          "other_candidates": 1
+        },
+        {
+          "note": "[System: 快判局部证据提示：本次 `pim` 返回主要候选 c1（bbox [281, 276, 559, 505]，来源 trufor，平均响应 0.567，同区可靠性 0.460，高响应面积 3.7%）；另有 2 个较小候选。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "pim_expert",
+          "tool": "pim",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            281,
+            276,
+            559,
+            505
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.566629,
+          "reliability": 0.460068,
+          "area_fraction": 0.037455,
+          "other_candidates": 2
+        }
+      ],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 5
+    }
+  },
+  {
+    "pair_id": "P04",
+    "group": "obvious",
+    "sample_id": "P04__44492__edited",
+    "dataset": "AutoSplice",
+    "class": "obvious_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/44492_0.jpg",
+    "ground_truth": "Fake",
+    "mask_path": "dataset/AutoSplice/Mask/44492_mask.png",
+    "note": "tiger replaced by a seal on the ledge",
+    "prior_trufor": 0.997316,
+    "A": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-e540f105f8)、trufor(E-aecf59fad5)；失败 无；未调用 pim。 局部篡改检测分数极高且可靠性高，支持图像存在局部编辑；整图来源低分被局部证据推翻。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 36.84,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-e540f105f8)、trufor(E-aecf59fad5)；失败 无；未调用 pim。 局部编辑检测工具 TruFor 在海豹身体区域发现高响应且高可靠性异常，支持局部编辑；整图AI生成检测低分不削弱此结论。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 29.31,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [
+        {
+          "note": "[System: 快判局部证据提示：本次 `trufor` 返回主要候选 c1（bbox [258, 388, 1000, 932]，来源 trufor，平均响应 0.939，同区可靠性 0.822，高响应面积 20.4%）；另有 2 个较小候选。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            258,
+            388,
+            1000,
+            932
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.93938,
+          "reliability": 0.821604,
+          "area_fraction": 0.203908,
+          "other_candidates": 2
+        }
+      ],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    }
+  },
+  {
+    "pair_id": "P04",
+    "group": "obvious",
+    "sample_id": "P04__44492__authentic",
+    "dataset": "AutoSplice",
+    "class": "obvious_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/44492.jpg",
+    "ground_truth": "Real",
+    "mask_path": null,
+    "note": "tiger replaced by a seal on the ledge",
+    "prior_trufor": null,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-a14237d43c)；失败 无；未调用 pim。 整图来源工具判定为真实拍摄，局部编辑检测无异常，证据充分。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 33.59,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-a14237d43c)；失败 无；未调用 pim。 整图来源工具判定为真实拍摄，局部编辑检测无异常，证据充分。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 26.27,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    }
+  },
+  {
+    "pair_id": "P05",
+    "group": "obvious",
+    "sample_id": "P05__62791__edited",
+    "dataset": "AutoSplice",
+    "class": "obvious_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/62791_0.jpg",
+    "ground_truth": "Fake",
+    "mask_path": "dataset/AutoSplice/Mask/62791_mask.png",
+    "note": "stone lion replaced by a panda holding a beer",
+    "prior_trufor": 0.987046,
+    "A": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-f6e80ab054)；失败 无；未调用 trufor、pim。 整图AI生成概率高（0.76），图像中熊悬浮、文字叠加等特征符合AI合成痕迹，局部未测不影响整体Fake结论。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 16.52,
+      "correct": true,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-f6e80ab054)；失败 无；未调用 trufor、pim。 整图AI生成概率高（0.76），图像中熊悬浮、文字叠加等特征符合AI合成痕迹，局部未测不影响整体Fake结论。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 16.51,
+      "correct": true,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    }
+  },
+  {
+    "pair_id": "P05",
+    "group": "obvious",
+    "sample_id": "P05__62791__authentic",
+    "dataset": "AutoSplice",
+    "class": "obvious_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/62791.jpg",
+    "ground_truth": "Real",
+    "mask_path": null,
+    "note": "stone lion replaced by a panda holding a beer",
+    "prior_trufor": null,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-46a89979fe)、trufor(E-5996e39210)；失败 无；未调用 pim。 整图来源工具判定为真实拍摄，局部编辑检测工具亦无强响应，证据充分支持真实。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 39.74,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-46a89979fe)、trufor(E-5996e39210)；失败 无；未调用 pim。 整图来源工具判定为真实拍摄，局部编辑检测工具亦无强响应，证据充分支持真实。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 30.5,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    }
+  },
+  {
+    "pair_id": "P06",
+    "group": "subtle",
+    "sample_id": "P06__52626__edited",
+    "dataset": "AutoSplice",
+    "class": "subtle_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/52626_1.jpg",
+    "ground_truth": "Fake",
+    "mask_path": "dataset/AutoSplice/Mask/52626_mask.png",
+    "note": "a goose added among flying jets",
+    "prior_trufor": 0.986741,
+    "A": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-2c98a33c62)；失败 无；未调用 trufor、pim。 整图AI生成证据强（probe得分0.958），局部编辑未测但不影响整体结论",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 15.49,
+      "correct": true,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-2c98a33c62)；失败 无；未调用 trufor、pim。 整图AI生成证据强（probe得分0.958），局部编辑未测但不影响整体结论",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 15.5,
+      "correct": true,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    }
+  },
+  {
+    "pair_id": "P06",
+    "group": "subtle",
+    "sample_id": "P06__52626__authentic",
+    "dataset": "AutoSplice",
+    "class": "subtle_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/52626.jpg",
+    "ground_truth": "Real",
+    "mask_path": null,
+    "note": "a goose added among flying jets",
+    "prior_trufor": null,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-08f8bae79c)、trufor(E-7c44542199)；失败 无；未调用 pim。 整图来源检测分数低（0.102），局部编辑检测分数低（0.150）且无高响应区域，支持真实拍摄。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 38.03,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-08f8bae79c)、trufor(E-7c44542199)；失败 无；未调用 pim。 整图来源检测分数低（0.102），局部编辑检测无强证据（TruFor 异常响应低且无内容支持），支持真实拍摄。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 29.98,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [
+        {
+          "note": "[System: 快判局部证据提示：本次 `trufor` 返回主要候选 c1（bbox [516, 318, 562, 335]，来源 trufor，平均响应 0.552，同区可靠性 0.917，高响应面积 0.0%）。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            516,
+            318,
+            562,
+            335
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.551729,
+          "reliability": 0.917256,
+          "area_fraction": 0.000372,
+          "other_candidates": 0
+        }
+      ],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    }
+  },
+  {
+    "pair_id": "P07",
+    "group": "subtle",
+    "sample_id": "P07__53560__edited",
+    "dataset": "AutoSplice",
+    "class": "subtle_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/53560_0.jpg",
+    "ground_truth": "Fake",
+    "mask_path": "dataset/AutoSplice/Mask/53560_mask.png",
+    "note": "white car replaced by a red van at the roadside",
+    "prior_trufor": 0.985356,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-f8c04d7887)、trufor(E-9b3a48748e)；失败 无；未调用 pim。 整图来源工具显示低AI生成概率，局部工具虽有高响应但未明确编辑内容，支持真实拍摄。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 41.01,
+      "correct": false,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-f8c04d7887)、trufor(E-9b3a48748e)；失败 无；未调用 pim。 局部编辑检测工具在巴士车头区域发现高响应异常且可靠性高，支持局部编辑；整图来源工具低分不改变总体结论。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 34.46,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [
+        {
+          "note": "[System: 快判局部证据提示：本次 `trufor` 返回主要候选 c1（bbox [141, 398, 562, 837]，来源 trufor，平均响应 0.902，同区可靠性 0.824，高响应面积 13.7%）；另有 2 个较小候选。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            141,
+            398,
+            562,
+            837
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.901655,
+          "reliability": 0.824236,
+          "area_fraction": 0.136513,
+          "other_candidates": 2
+        }
+      ],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    }
+  },
+  {
+    "pair_id": "P07",
+    "group": "subtle",
+    "sample_id": "P07__53560__authentic",
+    "dataset": "AutoSplice",
+    "class": "subtle_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/53560.jpg",
+    "ground_truth": "Real",
+    "mask_path": null,
+    "note": "white car replaced by a red van at the roadside",
+    "prior_trufor": null,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-4b3a801613)、trufor(E-706e12703d)；失败 无；未调用 pim。 整图来源工具 probe 显示低生成概率，局部工具 trufor 未在关键区域检测到异常，支持真实拍摄。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 38.51,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-4b3a801613)、trufor(E-706e12703d)；失败 无；未调用 pim。 整图来源工具 probe 显示低生成概率，局部工具 trufor 未发现明显编辑痕迹，支持真实拍摄。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 31.86,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    }
+  },
+  {
+    "pair_id": "P08",
+    "group": "subtle",
+    "sample_id": "P08__61270__edited",
+    "dataset": "AutoSplice",
+    "class": "subtle_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/61270_2.jpg",
+    "ground_truth": "Fake",
+    "mask_path": "dataset/AutoSplice/Mask/61270_mask.png",
+    "note": "a stop sign inserted into the night road/billboard scene",
+    "prior_trufor": 0.999578,
+    "A": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-8b3e07d1b3)；失败 无；未调用 trufor、pim。 整图AI生成概率极高（probe 0.9877），支持整体为AI生成；局部未测不影响整体结论。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 15.92,
+      "correct": true,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-8b3e07d1b3)；失败 无；未调用 trufor、pim。 整图AI生成概率极高（probe 0.9877），支持整体为AI生成；局部未测不影响整体结论。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 16.63,
+      "correct": true,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    }
+  },
+  {
+    "pair_id": "P08",
+    "group": "subtle",
+    "sample_id": "P08__61270__authentic",
+    "dataset": "AutoSplice",
+    "class": "subtle_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/61270.jpg",
+    "ground_truth": "Real",
+    "mask_path": null,
+    "note": "a stop sign inserted into the night road/billboard scene",
+    "prior_trufor": null,
+    "A": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-41b07b37bc)；失败 无；未调用 trufor、pim。 整图来源工具判定为AI生成（得分0.992），且无局部编辑证据可反驳，故整体判定为Fake。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 13.94,
+      "correct": false,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-41b07b37bc)；失败 无；未调用 trufor、pim。 整图来源工具判定为AI生成（得分0.992），且无局部编辑证据可反驳，故整体判定为Fake。",
+      "calls": [
+        "probe"
+      ],
+      "first_tool": "probe",
+      "local_called": false,
+      "expert_calls": 1,
+      "elapsed_s": 13.88,
+      "correct": false,
+      "review": [],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 2
+    }
+  },
+  {
+    "pair_id": "P09",
+    "group": "subtle",
+    "sample_id": "P09__63103__edited",
+    "dataset": "AutoSplice",
+    "class": "subtle_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/63103_1.jpg",
+    "ground_truth": "Fake",
+    "mask_path": "dataset/AutoSplice/Mask/63103_mask.png",
+    "note": "steak replaced by a salmon fillet on the board",
+    "prior_trufor": 0.999402,
+    "A": {
+      "verdict": "Uncertain",
+      "report": "工具状态：已测量 probe(E-3772cf5517)、trufor(E-63ef6027cc)；失败 无；未调用 pim。 整图来源为 Real，但局部编辑工具检测到高响应候选区域，且可靠性高，无法确认具体编辑内容，故总体结论为 Uncertain。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 45.39,
+      "correct": false,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Fake",
+      "report": "工具状态：已测量 probe(E-3772cf5517)、trufor(E-63ef6027cc)；失败 无；未调用 pim。 局部编辑检测工具在鱼肉区域发现高响应且高可靠性，支持局部篡改；整图来源低分不改变总体结论。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 33.79,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [
+        {
+          "note": "[System: 快判局部证据提示：本次 `trufor` 返回主要候选 c1（bbox [151, 152, 458, 613]，来源 trufor，平均响应 0.921，同区可靠性 0.942，高响应面积 9.1%）；另有 1 个较小候选。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            151,
+            152,
+            458,
+            613
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.920611,
+          "reliability": 0.941873,
+          "area_fraction": 0.091054,
+          "other_candidates": 1
+        }
+      ],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    }
+  },
+  {
+    "pair_id": "P09",
+    "group": "subtle",
+    "sample_id": "P09__63103__authentic",
+    "dataset": "AutoSplice",
+    "class": "subtle_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/63103.jpg",
+    "ground_truth": "Real",
+    "mask_path": null,
+    "note": "steak replaced by a salmon fillet on the board",
+    "prior_trufor": null,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-6a717e1bd4)、trufor(E-8bcb8a256c)；失败 无；未调用 pim。 整图来源工具得分极低，局部编辑检测工具未发现强证据，支持真实拍摄。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 42.59,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-6a717e1bd4)、trufor(E-8bcb8a256c)、pim(E-e4d29c1b0b)；失败 无；未调用 无。 整图来源工具得分极低，支持真实拍摄；局部编辑检测无强异常响应，无篡改证据，结论可靠。",
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 3,
+      "elapsed_s": 58.08,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [
+        {
+          "note": "[System: 快判局部证据提示：本次 `trufor` 返回主要候选 c1（bbox [419, 559, 576, 793]，来源 trufor，平均响应 0.666，同区可靠性 0.436，高响应面积 2.5%）；另有 1 个较小候选。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            419,
+            559,
+            576,
+            793
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.666081,
+          "reliability": 0.436149,
+          "area_fraction": 0.024577,
+          "other_candidates": 1
+        },
+        {
+          "note": "[System: 快判局部证据提示：本次 `pim` 返回主要候选 c1（bbox [375, 539, 578, 812]，来源 pim、trufor，平均响应 0.792，同区可靠性 0.476，高响应面积 4.2%）；另有 2 个较小候选。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "pim_expert",
+          "tool": "pim",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            375,
+            539,
+            578,
+            812
+          ],
+          "sources": [
+            "pim",
+            "trufor"
+          ],
+          "mean_response": 0.791521,
+          "reliability": 0.476097,
+          "area_fraction": 0.042409,
+          "other_candidates": 2
+        }
+      ],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 6
+    }
+  },
+  {
+    "pair_id": "P10",
+    "group": "subtle",
+    "sample_id": "P10__67916__edited",
+    "dataset": "AutoSplice",
+    "class": "subtle_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/67916_2.jpg",
+    "ground_truth": "Fake",
+    "mask_path": "dataset/AutoSplice/Mask/67916_mask.png",
+    "note": "flags/crowd around the arc altered",
+    "prior_trufor": 0.967245,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-ccd9a44e59)、trufor(E-a8aad5946e)；失败 无；未调用 pim。 整图AI生成判别器得分极低（0.001），局部工具虽高响应但无具体编辑证据，故判定为真实。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 56.05,
+      "correct": false,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 5
+    },
+    "B": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-ccd9a44e59)、trufor(E-a8aad5946e)；失败 无；未调用 pim。 TruFor 局部编辑热区覆盖整图，但无具体内容可解释该响应，且 PROBE 支持真实拍摄，故判定为真实。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 34.32,
+      "correct": false,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [
+        {
+          "note": "[System: 快判局部证据提示：本次 `trufor` 返回主要候选 c1（bbox [0, 0, 984, 757]，来源 trufor，平均响应 0.854，同区可靠性 0.689，高响应面积 38.6%）；另有 2 个较小候选。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            0,
+            0,
+            984,
+            757
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.853991,
+          "reliability": 0.688978,
+          "area_fraction": 0.386137,
+          "other_candidates": 2
+        }
+      ],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    }
+  },
+  {
+    "pair_id": "P10",
+    "group": "subtle",
+    "sample_id": "P10__67916__authentic",
+    "dataset": "AutoSplice",
+    "class": "subtle_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/67916.jpg",
+    "ground_truth": "Real",
+    "mask_path": null,
+    "note": "flags/crowd around the arc altered",
+    "prior_trufor": null,
+    "A": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-89d9d100f3)；失败 无；未调用 pim。 整图来源工具 probe 显示极低 AI 生成概率（0.0002），局部工具 trufor 未发现强篡改证据（0.2885 < 0.5），支持真实拍摄。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 47.91,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    },
+    "B": {
+      "verdict": "Real",
+      "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-89d9d100f3)；失败 无；未调用 pim。 整图来源工具 probe 显示极低 AI 生成概率（0.0002），局部工具 trufor 未发现强编辑证据（0.2885 < 0.5），无可靠内容解释异常响应，结论可靠。",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "first_tool": "probe",
+      "local_called": true,
+      "expert_calls": 2,
+      "elapsed_s": 37.09,
+      "correct": true,
+      "review": [
+        {
+          "turn": 2,
+          "mode": "fast",
+          "kind": "real_review",
+          "candidate_verdict": "Real",
+          "reason": "low_probe_without_local",
+          "whole_tools": [
+            "probe"
+          ],
+          "local_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "review_action": "call",
+          "called_tool": "trufor"
+        }
+      ],
+      "hints": [
+        {
+          "note": "[System: 快判局部证据提示：本次 `trufor` 返回主要候选 c1（bbox [0, 42, 289, 251]，来源 trufor，平均响应 0.582，同区可靠性 0.416，高响应面积 3.4%）；另有 2 个较小候选。请结合原图说明该热区对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            0,
+            42,
+            289,
+            251
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.582143,
+          "reliability": 0.416186,
+          "area_fraction": 0.033953,
+          "other_candidates": 2
+        }
+      ],
+      "protocol_violations": 0,
+      "format_failure_turns": 0,
+      "model_turn_count": 4
+    }
+  }
+]
