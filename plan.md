@@ -8317,3 +8317,39 @@ forensic_sft_session_20261202_222649_nikond70_canonxt_sub_04__spliced.json
 - 结论：快判提示只带来 1 张挽回、1 张生成图退化，总体正确不变；
   主要瓶颈是模型在隐藏编辑图上仍以 PROBE 首调并直接结案 Real，
   仅靠 message_builder 提示无法解决，需首调/补测策略或控制器层约束。
+
+### 14.65 2026-12-05 快判充分证据先结案 + 快判状态提示条件化
+
+**计划**
+
+- 以 `0a3da0b1` 为对照，只改快判证据判断：充足证据直接结案放在补测
+  规则之前；PROBE 强整图 AI 生成证据且无具体整图反证时直接 Fake；
+  局部专家充分编辑证据也可直接 Fake；局部未测/未发现编辑/仍有工具
+  不影响已成立的整图 Fake；Real 的局部补测要求只在准备判 Real 时适用。
+- `state_machine/controller.py` 的 `_state_note()` 增加请求模式参数；
+  快判保留工具状态清单，只在剩余测量可能改变总体结论时提醒补测，去掉
+  “局部工具尚未尝试且预算允许就先补测”的无条件措辞。深判、closing_gap
+  和现有结案器不改。
+- 补快判状态提示回归；从原图跑 GenImage 165_midjourney_100（目标
+  PROBE 单调用 Fake）和 Columbia `canonxt_sub_12` 编辑图（目标保留
+  PIM 单调用 Fake）。更新 `KNOWN_ISSUES.md`，不扩批、不合入 main。
+
+**状态**
+
+- [x] 快判 prompt 先结案顺序与 Real 条件化
+- [x] `_state_note()` 请求模式分支与快判条件化提示
+- [x] 快判状态提示回归
+- [x] 两图重跑（Midjourney probe-only Fake；COL sub12 PIM-only Fake）
+- [x] KNOWN_ISSUES；暂不合入 main
+
+**结果**
+
+- `165_midjourney_100`：probe 单调用 → Fake，37.55 s；对照 `0a3da0b1`
+  probe→trufor Uncertain，48.56 s。快判状态提示只列 trufor/pim 未测，
+  不要求补测；最终原始输出直接以整图 AI 生成证据判 Fake。
+- `canong3_canonxt_sub_12`：pim 单调用 → Fake，45.89 s；对照同为
+  PIM 单调用 Fake 24.9 s，单次运行耗时波动，调用顺序和标签保持。
+- 回归：快判 prompt/状态提示 33 passed；聚焦 87 passed；全量
+  1776 passed, 4 skipped，1 项既有 batch 数据路径检查因 worktree
+  未链接 `variants_g7_b1` 归档失败（与改动无关）。
+- 报告/轨迹：`sft_data/fast_evidence_fix_20261205/`。

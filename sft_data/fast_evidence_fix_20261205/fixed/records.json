@@ -1,0 +1,73 @@
+[
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_12__edited",
+    "dataset": "Columbia",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_12__spliced.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_12__camera2.png",
+    "prior": "columbia fast_run_guard: verdict Real, executed TruFor 0.909855",
+    "note": "prior fast miss despite strong TruFor",
+    "arm": "fixed_close_first",
+    "verdict": "Fake",
+    "report": "工具状态：已测量 pim(E-bc5487633e)；失败 无；未调用 probe、trufor。 PIM异常热图显示图像边缘存在高响应区域，与视觉观察到的拼接痕迹一致，但缺乏可靠性评估。",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": true,
+    "local_called": true,
+    "expert_calls": 1,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 45.89,
+    "trace_path": "sft_data/fast_evidence_fix_20261205/fixed/traces/forensic_sft_session_20261205_105134_canong3_canonxt_sub_12__spliced.json",
+    "executed_order": [
+      "pim"
+    ],
+    "first_tool": "pim",
+    "scores": {},
+    "pim_map_stats": {
+      "anomaly_peak": 0.9803921580314636,
+      "anomaly_peak_normalized_1000": [
+        25,
+        89
+      ],
+      "high_response_fraction": 0.22477998772024485
+    }
+  },
+  {
+    "sample_id": "genimage__midjourney__165",
+    "dataset": "GenImage",
+    "class": "generated_probe_correct",
+    "edited": false,
+    "path": "dataset/GenImage_q95/Midjourney/165_midjourney_100.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "AI-generated",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "fast baseline: verdict Fake with probe only, probe 0.999876",
+    "note": "PROBE single-call correct",
+    "arm": "fixed_close_first",
+    "verdict": "Fake",
+    "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图来源工具判定为AI生成，局部编辑未测，故整体判定为Fake。",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": true,
+    "local_called": false,
+    "expert_calls": 1,
+    "model_turns": 2,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 37.55,
+    "trace_path": "sft_data/fast_evidence_fix_20261205/fixed/traces/forensic_sft_session_20261205_105220_165_midjourney_100.json",
+    "executed_order": [
+      "probe"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.999876
+    },
+    "pim_map_stats": null
+  }
+]

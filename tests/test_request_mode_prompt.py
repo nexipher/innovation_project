@@ -21,12 +21,11 @@ def test_fast_prompt_accepts_strong_local_evidence_without_naming_the_edit():
     deep = build_forensic_prompt(
         ("probe", "trufor", "pim"), request_mode="deep")
     assert "FAST LOCAL EVIDENCE" in fast
-    assert "Some local edits are genuinely hard to see" in fast
+    assert "Some local edits are hard to see" in fast
     assert "one local expert can support overall Fake" in fast
     assert "same-region reliability" in fast
-    assert "without first naming what changed" in fast
-    assert "before closing overall Real" in fast
-    assert "Before outputting Real" in fast
+    assert "without first naming what changed" in fast or "do not need to first name what changed" in fast
+    assert "before outputting Real" in fast
     assert "FAST REAL CLOSING" in fast
     assert "PROBE answers only whether the whole image" in fast
     assert "FAST LOCAL EVIDENCE" not in deep

@@ -1,0 +1,39 @@
+{
+  "schema": "fast_evidence_fix/1",
+  "created_at": "2026-12-05",
+  "note": "two-image close-first fix check",
+  "counts": {
+    "edited_strong_local": 6,
+    "unedited_high_response": 3,
+    "generated_probe_correct": 3,
+    "total": 12
+  },
+  "samples": [
+    {
+      "sample_id": "columbia__canong3_canonxt_sub_12__edited",
+      "dataset": "Columbia",
+      "class": "edited_strong_local",
+      "edited": true,
+      "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_12__spliced.jpg",
+      "ground_truth": "Fake",
+      "whole_truth": "Real",
+      "local_truth": "Tampered",
+      "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_12__camera2.png",
+      "prior": "columbia fast_run_guard: verdict Real, executed TruFor 0.909855",
+      "note": "prior fast miss despite strong TruFor"
+    },
+    {
+      "sample_id": "genimage__midjourney__165",
+      "dataset": "GenImage",
+      "class": "generated_probe_correct",
+      "edited": false,
+      "path": "dataset/GenImage_q95/Midjourney/165_midjourney_100.jpg",
+      "ground_truth": "Fake",
+      "whole_truth": "AI-generated",
+      "local_truth": "Not tampered",
+      "mask_path": null,
+      "prior": "fast baseline: verdict Fake with probe only, probe 0.999876",
+      "note": "PROBE single-call correct"
+    }
+  ]
+}

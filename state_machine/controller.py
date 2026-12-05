@@ -1362,7 +1362,8 @@ class ForensicStateMachine:
                         state_note = self._state_note(
                             evidence_chain, list(self._experts), measured_sources,
                             tool_names=self._call_by_source,
-                            registry=self._capabilities)
+                            registry=self._capabilities,
+                            request_mode=self._request_mode)
                         self._logger.add_system_message(state_note)
                         conversation.append({"from": "user", "value": state_note})
                         continue
@@ -1771,7 +1772,8 @@ class ForensicStateMachine:
                         state_note = self._state_note(
                             evidence_chain, list(self._experts), measured_sources,
                             tool_names=self._call_by_source,
-                            registry=self._capabilities)
+                            registry=self._capabilities,
+                            request_mode=self._request_mode)
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
                         hint = evidence_token.get("candidate_followup_hint")
@@ -2999,7 +3001,8 @@ class ForensicStateMachine:
     @staticmethod
     def _state_note(evidence_chain: List[dict], served, measured_sources: Dict[str, str],
                     tool_names: Optional[Dict[str, str]] = None,
-                    registry: Optional[CapabilityRegistry] = None) -> str:
+                    registry: Optional[CapabilityRegistry] = None,
+                    request_mode: str = "deep") -> str:
         """
         What the session has, said plainly, after every measurement (§4.17).
 
@@ -3075,14 +3078,32 @@ class ForensicStateMachine:
         failed_text = "、".join(tool_id(source) for source in sorted(failed_sources)) or "（无）"
         local_note = ""
         if "local_manipulation" in groups:
-            local_note = (
-                "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
-                "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
-                "整图 AI-generated 不会使局部变成 Not applicable。"
-                "已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；"
-                "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
-                "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"
-                "若已失败，说明缺失测量，并检查其他工具能否回答部分问题。")
+            if request_mode == "fast":
+                local_note = (
+                    "\n局部未测只影响局部分项；快判只回答总体。整图 AI-generated "
+                    "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
+            else:
+                local_note = (
+                    "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
+                    "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
+                    "整图 AI-generated 不会使局部变成 Not applicable。"
+                    "已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；"
+                    "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
+                    "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"
+                    "若已失败，说明缺失测量，并检查其他工具能否回答部分问题。")
+        if request_mode == "fast":
+            check_text = (
+                "\n结案前检查：先看已有测量是否足以支持总体结论；"
+                "只有在剩余测量可能改变总体结论时才补测。"
+                "已成立的整图 AI-generated → 总体 Fake 不因局部未测、"
+                "局部未发现编辑或仍有工具可用而改变；准备判 Real 时再按提示"
+                "检查局部测量。")
+        else:
+            check_text = (
+                "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
+                "若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；"
+                "若只用一个工具结案，说明为什么第二个测量不会实质改变结论；"
+                "若无法继续调查，说明是工具失败、无适用工具还是预算限制。")
         return (
             "[System: 本会话状态 —— 已执行的专家/工具：\n" + "\n".join(lines) +
             status_block +
@@ -3090,11 +3111,7 @@ class ForensicStateMachine:
             f"已尝试但失败：{failed_text}。"
             "每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，"
             "系统会跳过执行并白费一轮。"
-            "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
-            "若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；"
-            "若只用一个工具结案，说明为什么第二个测量不会实质改变结论；"
-            "若无法继续调查，说明是工具失败、无适用工具还是预算限制。"
-            + local_note + "]"
+            + check_text + local_note + "]"
         )
 
     @staticmethod
