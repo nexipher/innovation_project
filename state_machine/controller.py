@@ -896,14 +896,16 @@ class ForensicStateMachine:
                 the model.
             capability_registry: call ID -> capability -> expert binding table.
                 None loads the shipped registry.
-            fast_real_guard: one fast-only closing check when a Real candidate
-                follows a low whole-image score and the local question is still
-                unmeasured.  Off by default so the baseline can be replayed.
-            last_check: shared optional closing review.  In fast mode it is the
-                same Real guard as above; in deep mode it is one evidence
-                review before accepting a conclusion while a served expert is
-                still untried.  Off by default.  The mandatory ledger/format,
-                duplicate and budget checks are unaffected.
+            fast_real_guard: retained for replay compatibility.  Fast mode now
+                always runs the fixed Real review when a Real candidate follows
+                a low whole-image score and the local question is unmeasured;
+                this flag no longer enables or disables that review.
+            last_check: shared optional closing review.  In deep mode it is
+                one evidence review before accepting a conclusion while a
+                served expert is still untried.  In fast mode the Real review
+                is fixed and independent of this switch; only the closing-gap
+                audit uses `last_check`.  Off by default.  The mandatory
+                ledger/format, duplicate and budget checks are unaffected.
             candidate_exclusion: deep LAST CHECK per-region review for a local
                 Not-tampered conclusion with unexplained material candidates.
                 On by default; the A/B experiment can disable it without
@@ -916,11 +918,11 @@ class ForensicStateMachine:
             raise ValueError(f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
         self._request_mode = request_mode
         self._capabilities = capability_registry or load_registry()
-        # Fast-only closing guard: a low whole-image score is not evidence
-        # against local editing.  Off by default so the pre-change baseline
-        # can be replayed with the same code.  `last_check` is the shared
-        # switch: it turns on this same fast guard and, in deep mode, the
-        # optional evidence review below.
+        # Fast mode always runs the fixed Real review: a low whole-image score
+        # is not evidence against local editing.  `fast_real_guard` is kept
+        # only for replay/config compatibility; it no longer gates the flow.
+        # `last_check` remains the deep-mode optional review switch, and in
+        # fast mode only affects the closing-gap audit.
         self._fast_real_guard = bool(fast_real_guard)
         self._last_check = bool(last_check)
         self._candidate_exclusion = bool(candidate_exclusion)
@@ -1099,10 +1101,13 @@ class ForensicStateMachine:
         failed_sources: set = set()
         # One closing-gap correction per session, with its audit record.
         preclose_checks: List[dict] = []
-        # One fast-only Real closing check: low whole-image score plus local
-        # question unmeasured.  It never supplies a label; the model decides
-        # whether to call a local tool, justify Real, or return Uncertain.
+        # Fixed fast-mode Real review: a low whole-image score cannot answer
+        # the local question.  At most one review per session; the model
+        # decides whether to call a local expert or reaffirm Real.  The review
+        # is independent of FIRST LOOK / LAST CHECK.
         real_guard_checks: List[dict] = []
+        fast_real_review_sent = False
+        fast_real_review_pending: Optional[dict] = None
         # All findings in this list come from the same closing candidate.
         # Legacy audit fields retain their own entries for existing readers.
         last_check_checks: List[dict] = []
@@ -1118,6 +1123,7 @@ class ForensicStateMachine:
         # tool; the model decides whether to call it.
         local_followup_hint_sent = False
         local_followup_hints: List[dict] = []
+        fast_local_evidence_hints: List[dict] = []
         untried_experts: List[str] = []
         failed_experts: List[str] = []
         abstention_cited_untried_expert: List[str] = []
@@ -1173,6 +1179,7 @@ class ForensicStateMachine:
                     served=list(self._experts),
                     system_texts=self._system_texts(conversation),
                     tool_names=self._call_by_source,
+                    strict_local_aliases=(self._request_mode == "fast"),
                 )
                 v1_findings = v1_ledger.findings(raw_output)
                 v1_defects = [f for f in v1_findings
@@ -1202,6 +1209,37 @@ class ForensicStateMachine:
             # **nothing is executed**: the executor never picks a half for
             # the model, and the trace records that the turn was refused.
             action = Parser.protocol_action(raw_output, self._known_parser_tools)
+            # Fixed fast-mode Real review response.  The review asks for one
+            # action: a legal local call, or a verdict (including a reaffirmed
+            # Real).  Anything else is "no legal action": adopt the Real that
+            # triggered the review, rather than spending another correction
+            # turn.  This is the only review per session.
+            if fast_real_review_pending is not None:
+                pending = fast_real_review_pending
+                fast_real_review_pending = None
+                if self._fast_review_action_legal(
+                        action, candidate_verdict,
+                        measured_sources, failed_sources):
+                    label = (candidate_verdict or {}).get("verdict")
+                    if action["calls"]:
+                        pending["check"]["review_action"] = "call"
+                    else:
+                        pending["check"]["review_action"] = "verdict"
+                        pending["check"]["after_check"] = (
+                            "model_reaffirmed_real" if label == "Real"
+                            else f"model_concluded_{str(label).lower()}")
+                else:
+                    if action["violation"]:
+                        protocol_violations += 1
+                    pending["check"]["review_action"] = (
+                        "multiple_actions" if action["violation"]
+                        else "no_legal_action")
+                    pending["check"]["after_check"] = (
+                        "no_legal_action_pre_review_real")
+                    pending["check"]["fallback"] = "pre_review_real"
+                    raw_output = pending["raw_output"]
+                    candidate_verdict = pending["candidate_verdict"]
+                    action = {"calls": [], "verdict": True, "violation": None}
             if action["violation"]:
                 protocol_violations += 1
                 protocol = (
@@ -1362,7 +1400,8 @@ class ForensicStateMachine:
                         state_note = self._state_note(
                             evidence_chain, list(self._experts), measured_sources,
                             tool_names=self._call_by_source,
-                            registry=self._capabilities)
+                            registry=self._capabilities,
+                            request_mode=self._request_mode)
                         self._logger.add_system_message(state_note)
                         conversation.append({"from": "user", "value": state_note})
                         continue
@@ -1771,7 +1810,8 @@ class ForensicStateMachine:
                         state_note = self._state_note(
                             evidence_chain, list(self._experts), measured_sources,
                             tool_names=self._call_by_source,
-                            registry=self._capabilities)
+                            registry=self._capabilities,
+                            request_mode=self._request_mode)
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
                         hint = evidence_token.get("candidate_followup_hint")
@@ -1855,14 +1895,39 @@ class ForensicStateMachine:
                         })
                         self._logger.add_system_message(hint)
                         conversation.append({"from": "user", "value": hint})
+                # Fast-only local-evidence note.  It carries the actual
+                # candidates from this return, so the next turn can tie the
+                # hotspot to the original content instead of dismissing it as
+                # "looks natural".  It is a prompt, not a gate: the model still
+                # chooses one call or one verdict.
+                if (self._request_mode == "fast"
+                        and last_evidence_source
+                        and self._evidence_injection in ("text+image", "text")
+                        and self._capability_key(last_evidence_source)
+                        == "local_manipulation"):
+                    fast_hint = self._fast_local_evidence_note(
+                        evidence_chain, last_evidence_source)
+                    if fast_hint:
+                        self._logger.add_system_message(fast_hint["note"])
+                        conversation.append({"from": "user",
+                                             "value": fast_hint["note"]})
+                        fast_local_evidence_hints.append(fast_hint)
             else:
-                # No calls and no verdict — malformed output, inject the
-                # correction that says what is actually wrong.
-                valid, msg = Parser.validate_tag_structure(raw_output)
-                if not valid:
-                    correction = self._format_correction(raw_output, msg, self._known_parser_tools)
-                    self._logger.add_system_message(correction)
-                    conversation.append({"from": "user", "value": correction})
+                # No calls and no verdict — the turn has no legal action.
+                # Fast mode treats this as a format error even when the tag
+                # structure looks valid: a call buried inside <planning> or an
+                # unparseable <verdict> is not an action, and silently
+                # continuing would let the model repeat it.
+                if not candidate_verdict:
+                    valid, msg = Parser.validate_tag_structure(raw_output)
+                    if not valid or self._request_mode == "fast":
+                        correction = self._format_correction(
+                            raw_output,
+                            msg or ("本轮没有合法动作：每轮必须恰好输出一个 "
+                                    "<call_*> 或一个 <verdict>。"),
+                            self._known_parser_tools)
+                        self._logger.add_system_message(correction)
+                        conversation.append({"from": "user", "value": correction})
 
             # 4e. Ask the halting policy what to do next
             if HALTING_POLICY in ("v2", "v3"):
@@ -2024,29 +2089,29 @@ class ForensicStateMachine:
                             f"该测量为什么不会改变结论。调用仍由你选择。]"
                         )
                         review_notes.append(note)
-                # Fast-only Real closing check.  A low whole-image score
-                # weakens whole-image generation suspicion; it does not rule
-                # out local editing.  If a local tool is still callable and
-                # unmeasured, ask the model once to decide whether local
-                # editing is a remaining issue.  The model may call it, justify
-                # Real, or return Uncertain; no label is supplied here.
-                if ((self._fast_real_guard or self._last_check)
-                        and HALTING_POLICY == "v3"
+                # Fixed fast-mode Real review.  A low whole-image score only
+                # supports a real-photograph tendency; it cannot answer local
+                # editing.  When the local question is still unmeasured and a
+                # local expert is callable, ask once.  The model may call one
+                # local expert or reaffirm Real with a reason.  The review is
+                # independent of FIRST LOOK / LAST CHECK, and it never supplies
+                # or changes a label.  Without a callable local expert or
+                # budget, the Real is adopted directly.
+                if (HALTING_POLICY == "v3"
                         and self._request_mode == "fast"
                         and accepted
                         and (candidate_verdict or {}).get("verdict") == "Real"
-                        and (review_open if self._last_check else not real_guard_checks)
+                        and not fast_real_review_sent
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS
-                        and self._has_local_capability()
-                        and not self._measured_with_capability(
-                            evidence_chain, "local_manipulation")):
+                        and self._fast_low_probe_without_local(evidence_chain)):
                     local_callable = [
                         source for source in self._capabilities.sources_for(
                             "local_manipulation")
                         if source in self._experts
+                        and source not in measured_sources
                         and source not in failed_sources]
-                    if local_callable and self._whole_measurement_low(evidence_chain):
+                    if local_callable:
                         whole_tools = [self._tool_id(token.get("source"))
                                        for token in evidence_chain
                                        if self._capability_key(token.get("source"))
@@ -2056,33 +2121,36 @@ class ForensicStateMachine:
                                        for source in local_callable]
                         check = {
                             "turn": model_turn_count,
+                            "mode": "fast",
+                            "kind": "real_review",
                             "candidate_verdict": "Real",
-                            "reason": "low_whole_with_unmeasured_local",
+                            "reason": "low_probe_without_local",
                             "whole_tools": whole_tools,
                             "local_tools": local_tools,
                             "after_check": "awaiting",
                         }
                         real_guard_checks.append(check)
-                        if self._last_check:
-                            # Same audit object, tagged for the shared switch.
-                            check["mode"] = "fast"
-                            check["kind"] = "real_guard"
-                            last_check_checks.append(check)
+                        fast_real_review_sent = True
+                        fast_real_review_pending = {
+                            "turn": model_turn_count,
+                            "raw_output": raw_output,
+                            "candidate_verdict": candidate_verdict,
+                            "check": check,
+                        }
                         note = (
-                            "[System: 快判 Real 结案检查：当前整图来源测量为低分。"
-                            "低分只减弱整图生成嫌疑，不能排除局部编辑，也不等于"
-                            "局部证据。请结合原图判断：图中是否仍有具体或较弱的"
-                            "局部疑点（物体、边界、透视、文字、反射等），或现有"
-                            "证据是否仍不足以排除局部编辑？若有，且局部工具可"
-                            "调用，请按需补测（只输出一个 <call_x>，不要同时给 "
-                            "verdict）。局部工具返回后，把异常图、可靠性图和原图"
-                            "在同一区域对照：只有异常响应落在可靠区域、并与原图"
-                            "中的具体内容变化一致时才支持局部篡改；局部分数高"
-                            "本身不直接决定 Fake，可靠性低或响应不在内容区时不"
-                            "能据此判 Fake。若补测后证据仍不足，可以判 Uncertain；"
-                            "若你根据原图和测量确认没有足以影响结论的局部疑点，"
-                            "或局部测量不会改变结论，请说明具体理由后再判 Real。"
-                            "最终结论仍由你决定。]"
+                            "[System: 快判 Real 复核：当前唯一有效测量是 PROBE "
+                            "低分，没有有效局部测量。PROBE 低分只支持真实拍摄"
+                            "倾向，不能回答是否存在后续局部编辑。局部编辑可能"
+                            "肉眼难以察觉；画面看起来自然、找不到明显接缝，"
+                            "都不能单独作为排除局部编辑的依据。请判断一次局部"
+                            "测量是否可能改变总体结论：若可能，自主选择一位"
+                            "可用局部专家（" + "、".join(
+                                f"`{name}`" for name in local_tools)
+                            + "，由你选择，只输出一个 <call_x>）；若你结合"
+                            "本图和已有证据仍坚持 Real，请用一句理由说明并只"
+                            "输出一个 <verdict> Real。若证据不足且无法补测，"
+                            "输出 <verdict> Uncertain 并说明原因。本轮只输出"
+                            "一个动作。同一会话只复核这一次。]"
                         )
                         review_notes.append(note)
                 # One closing-gap correction.  It fires only when the model's
@@ -2295,6 +2363,7 @@ class ForensicStateMachine:
                     served=list(self._experts),
                     system_texts=self._system_texts(conversation),
                     tool_names=self._call_by_source,
+                    strict_local_aliases=(self._request_mode == "fast"),
                 )
                 if accepted and (candidate_verdict or {}).get("report"):
                     final_output = raw_output
@@ -2345,7 +2414,9 @@ class ForensicStateMachine:
                     correction_parts = []
                     if ledger_defects:
                         correction_parts.append(
-                            correction_note(ledger, ledger_defects))
+                            correction_note(
+                                ledger, ledger_defects,
+                                verdict_only=(self._request_mode == "fast")))
                     if region_findings:
                         correction_parts.append(
                             _same_region_correction(region_findings))
@@ -2358,10 +2429,24 @@ class ForensicStateMachine:
                                          if f.get("severity", "defect") == "defect"]
                     remaining_region = _same_region_citation_findings(
                         corrected, region_candidates)
+                    corrected_verdict = Parser.parse_verdict(corrected) or {}
+                    corrected_calls = Parser.executable_calls(
+                        corrected, self._known_parser_tools)
+                    correction_incomplete = None
+                    if not corrected_verdict.get("verdict"):
+                        correction_incomplete = (
+                            "tool_call_only" if corrected_calls
+                            else "no_parseable_verdict")
+                    elif remaining_defects or remaining_region:
+                        correction_incomplete = "evidence_reference_failed"
                     evidence_check = {
                         "status": ("pass_after_correction"
-                                   if not remaining_defects and not remaining_region
+                                   if (corrected_verdict.get("verdict")
+                                       and not remaining_defects
+                                       and not remaining_region)
                                    else "failed"),
+                        **({"correction_incomplete": correction_incomplete}
+                           if correction_incomplete else {}),
                         "findings": defects,
                         "after_correction": remaining_defects + remaining_region,
                         "candidates": ledger_candidates + [
@@ -2606,6 +2691,8 @@ class ForensicStateMachine:
                        if last_check_checks else {}),
                     **({"local_followup_hints": local_followup_hints}
                        if local_followup_hints else {}),
+                    **({"fast_local_evidence_hints": fast_local_evidence_hints}
+                       if fast_local_evidence_hints else {}),
                     **({"candidate_followup_hints": candidate_followup_hints}
                        if candidate_followup_hints else {}),
                     "tool_status": tool_status,
@@ -2763,10 +2850,12 @@ class ForensicStateMachine:
             preclose_checks=list(preclose_checks),
             fast_real_guard=self._fast_real_guard,
             fast_real_guard_checks=list(real_guard_checks),
+            fast_real_review=("fixed" if self._request_mode == "fast" else None),
             last_check=self._last_check,
             last_check_checks=list(last_check_checks),
             closing_consistency_checks=list(closing_consistency_checks),
             local_followup_hints=list(local_followup_hints),
+            fast_local_evidence_hints=list(fast_local_evidence_hints),
             candidate_followup_hints=list(candidate_followup_hints),
             local_explanation_checks=list(local_explanation_checks),
             untried_experts=list(untried_experts),
@@ -2911,6 +3000,126 @@ class ForensicStateMachine:
                 entry, self._condition)[0]
         return HaltingPolicyV2.expert_weights(separations)
 
+    def _only_whole_measurement(self, evidence_chain: List[dict]) -> bool:
+        """True when every valid measurement is whole-image origin.
+
+        The fast evidence check fires only when PROBE is the sole valid
+        measurement: a valid local return already answers the local question,
+        and a strong PROBE reading is not a low-score Real premise.
+        """
+        valid = [token for token in evidence_chain
+                 if token.get("status", "measured") != "failed"]
+        if not valid:
+            return False
+        capabilities = [self._capability_key(token.get("source"))
+                        for token in valid]
+        if any(cap == "local_manipulation" for cap in capabilities):
+            return False
+        return all(cap == "whole_image_origin" for cap in capabilities)
+
+    def _fast_local_evidence_note(self, evidence_chain: List[dict],
+                                  source: str) -> Optional[dict]:
+        """Fast-only note tying the returned candidates to the local question.
+
+        It reuses the candidates already built from the delivered maps; no
+        expert is called, no mask or ground truth is read, and no label is
+        supplied.  The model still answers with one action.
+        """
+        token = next(
+            (item for item in reversed(evidence_chain)
+             if item.get("source") == source
+             and item.get("status", "measured") != "failed"),
+            None)
+        if token is None:
+            return None
+        candidates = [
+            item for item in (token.get("candidate_regions") or [])
+            if isinstance(item, dict) and _candidate_is_local(item)]
+        if not candidates:
+            return None
+        top = candidates[0]
+        bbox = top.get("bbox_normalized_1000")
+        sources = "、".join(
+            str(item) for item in (top.get("sources") or [])) or "未知"
+        mean = top.get("mean_response")
+        reliability = top.get("reliability")
+        area = top.get("area_fraction")
+        mean_text = f"{float(mean):.3f}" if isinstance(mean, (int, float)) else "不可用"
+        reliability_text = (
+            f"{float(reliability):.3f}"
+            if isinstance(reliability, (int, float)) else "不可用")
+        area_text = (
+            f"{float(area) * 100:.1f}%"
+            if isinstance(area, (int, float)) else "未知")
+        candidate_text = (
+            f"{top.get('candidate_id') or '候选'}（bbox {bbox}，来源 {sources}，"
+            f"平均响应 {mean_text}，同区可靠性 {reliability_text}，"
+            f"高响应面积 {area_text}）")
+        if len(candidates) > 1:
+            candidate_text += f"；另有 {len(candidates) - 1} 个较小候选"
+        note = (
+            "[System: 快判局部证据提示：本次 `"
+            + self._tool_id(source)
+            + "` 返回主要候选 " + candidate_text + "。请结合原图说明该热区"
+            "对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个"
+            "动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有"
+            "能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部"
+            "编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。"
+            "低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，"
+            "必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；"
+            "“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。"
+            "PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为"
+            "额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]")
+        return {
+            "note": note,
+            "source": source,
+            "tool": self._tool_id(source),
+            "candidate_id": top.get("candidate_id"),
+            "bbox_normalized_1000": bbox,
+            "sources": list(top.get("sources") or []),
+            "mean_response": mean,
+            "reliability": reliability,
+            "area_fraction": area,
+            "other_candidates": max(0, len(candidates) - 1),
+        }
+
+    def _fast_low_probe_without_local(self,
+                                      evidence_chain: List[dict]) -> bool:
+        """Review trigger: low whole score and no local measurement."""
+        return (self._whole_measurement_low(evidence_chain)
+                and self._only_whole_measurement(evidence_chain))
+
+    def _fast_review_action_legal(self, action: dict,
+                                  candidate_verdict: Optional[dict],
+                                  measured_sources: Dict[str, str],
+                                  failed_sources: set) -> bool:
+        """One legal action in the fixed Real-review response.
+
+        A call is legal only when it names a served local-manipulation expert
+        that has not been measured or failed.  The capability comes from the
+        registry, not a hard-coded tool name.  A verdict is legal only with a
+        legal label and a report sentence.  Everything else counts as "no
+        legal action", and the controller adopts the Real that triggered the
+        review.
+        """
+        if action.get("violation"):
+            return False
+        calls = action.get("calls") or []
+        if calls:
+            if len(calls) != 1:
+                return False
+            name, _ = calls[0]
+            source = self._expert_by_call.get(name)
+            return bool(source
+                        and self._capability_key(source)
+                        == "local_manipulation"
+                        and source not in measured_sources
+                        and source not in failed_sources)
+        verdict = (candidate_verdict or {}).get("verdict")
+        return bool(candidate_verdict
+                    and verdict in HaltingPolicyV3.LEGAL_LABELS
+                    and (candidate_verdict or {}).get("report"))
+
     @staticmethod
     def _format_correction(text: str, message: str, known_tools=None) -> str:
         """
@@ -2999,7 +3208,8 @@ class ForensicStateMachine:
     @staticmethod
     def _state_note(evidence_chain: List[dict], served, measured_sources: Dict[str, str],
                     tool_names: Optional[Dict[str, str]] = None,
-                    registry: Optional[CapabilityRegistry] = None) -> str:
+                    registry: Optional[CapabilityRegistry] = None,
+                    request_mode: str = "deep") -> str:
         """
         What the session has, said plainly, after every measurement (§4.17).
 
@@ -3075,14 +3285,39 @@ class ForensicStateMachine:
         failed_text = "、".join(tool_id(source) for source in sorted(failed_sources)) or "（无）"
         local_note = ""
         if "local_manipulation" in groups:
-            local_note = (
-                "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
-                "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
-                "整图 AI-generated 不会使局部变成 Not applicable。"
-                "已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；"
-                "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
-                "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"
-                "若已失败，说明缺失测量，并检查其他工具能否回答部分问题。")
+            if request_mode == "fast":
+                local_note = (
+                    "\n局部未测只影响局部分项；快判只回答总体。整图 AI-generated "
+                    "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
+            else:
+                local_note = (
+                    "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
+                    "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
+                    "整图 AI-generated 不会使局部变成 Not applicable。"
+                    "已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；"
+                    "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
+                    "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"
+                    "若已失败，说明缺失测量，并检查其他工具能否回答部分问题。")
+        closing_note = ""
+        if request_mode == "fast":
+            check_text = (
+                "\n结案前检查：先看已有测量是否足以支持总体结论；"
+                "只有在剩余测量可能改变总体结论时才补测。"
+                "已成立的整图 AI-generated → 总体 Fake 不因局部未测、"
+                "局部未发现编辑或仍有工具可用而改变；准备判 Real 时再按提示"
+                "检查局部测量。")
+            closing_note = (
+                "\n下一轮格式：每轮恰好一个动作。证据不足时只输出一个 "
+                "<call_x>，调用一位尚未测量的可用专家；可以结案时只输出一个 "
+                "<verdict>（Real/Fake），report 写一句证据依据；证据不足且"
+                "没有能解决疑点的可用补测时，输出 <verdict> Uncertain，"
+                "report 写一句原因。")
+        else:
+            check_text = (
+                "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
+                "若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；"
+                "若只用一个工具结案，说明为什么第二个测量不会实质改变结论；"
+                "若无法继续调查，说明是工具失败、无适用工具还是预算限制。")
         return (
             "[System: 本会话状态 —— 已执行的专家/工具：\n" + "\n".join(lines) +
             status_block +
@@ -3090,11 +3325,7 @@ class ForensicStateMachine:
             f"已尝试但失败：{failed_text}。"
             "每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，"
             "系统会跳过执行并白费一轮。"
-            "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
-            "若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；"
-            "若只用一个工具结案，说明为什么第二个测量不会实质改变结论；"
-            "若无法继续调查，说明是工具失败、无适用工具还是预算限制。"
-            + local_note + "]"
+            + check_text + local_note + closing_note + "]"
         )
 
     @staticmethod
@@ -3187,10 +3418,12 @@ class ForensicStateMachine:
         preclose_checks: Optional[List[dict]] = None,
         fast_real_guard: bool = False,
         fast_real_guard_checks: Optional[List[dict]] = None,
+        fast_real_review: Optional[str] = None,
         last_check: bool = False,
         last_check_checks: Optional[List[dict]] = None,
         closing_consistency_checks: Optional[List[dict]] = None,
         local_followup_hints: Optional[List[dict]] = None,
+        fast_local_evidence_hints: Optional[List[dict]] = None,
         candidate_followup_hints: Optional[List[dict]] = None,
         local_explanation_checks: Optional[List[dict]] = None,
         untried_experts: Optional[List[str]] = None,
@@ -3247,11 +3480,13 @@ class ForensicStateMachine:
             "preclose_checks": list(preclose_checks or []),
             "fast_real_guard": bool(fast_real_guard),
             "fast_real_guard_checks": list(fast_real_guard_checks or []),
+            "fast_real_review": fast_real_review,
             "last_check": bool(last_check),
             "last_check_checks": list(last_check_checks or []),
             "closing_consistency_checks": list(
                 closing_consistency_checks or []),
             "local_followup_hints": list(local_followup_hints or []),
+            "fast_local_evidence_hints": list(fast_local_evidence_hints or []),
             "candidate_followup_hints": list(candidate_followup_hints or []),
             "local_explanation_checks": list(local_explanation_checks or []),
             "local_explanations_observed": sum(

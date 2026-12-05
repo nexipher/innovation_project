@@ -376,6 +376,13 @@ def _delivered_fields(token: dict) -> Optional[Dict[str, float]]:
     return delivered
 
 
+GENERIC_LOCAL_WORDS = frozenset({
+    "局部定位", "定位专家", "局部篡改检测器", "局部篡改检测",
+    "局部篡改检测分数", "局部编辑检测器", "局部编辑检测",
+    "局部篡改", "局部编辑", "局部操纵", "局部操作",
+})
+
+
 @dataclass
 class Ledger:
     """What the session actually produced."""
@@ -389,13 +396,16 @@ class Ledger:
     # Session-local, unlike the static SOURCE_WORDS table: the same call ID
     # may be rebound to a different expert in another run.
     alias_words: Dict[str, tuple] = field(default_factory=dict)
+    # Fast mode: generic "local editing" wording must not name TruFor.
+    blocked_words: frozenset = field(default_factory=frozenset)
 
     @classmethod
     def from_session(cls, evidence_chain: Iterable[dict],
                      skipped_sources: Iterable[str] = (),
                      served: Iterable[str] = (),
                      system_texts: Iterable[str] = (),
-                     tool_names: Optional[Dict[str, str]] = None) -> "Ledger":
+                     tool_names: Optional[Dict[str, str]] = None,
+                     strict_local_aliases: bool = False) -> "Ledger":
         measured: Dict[str, ExpertRecord] = {}
         aliases: Dict[str, set] = {}
         for token in evidence_chain or []:
@@ -534,7 +544,9 @@ class Ledger:
                    served=list(served), system_values=system_values,
                    tool_names=dict(tool_names or {}),
                    alias_words={source: tuple(sorted(words))
-                                for source, words in aliases.items()})
+                                for source, words in aliases.items()},
+                   blocked_words=(GENERIC_LOCAL_WORDS
+                                  if strict_local_aliases else frozenset()))
 
     # ------------------------------------------------------------------
 
@@ -609,7 +621,7 @@ class Ledger:
             # against PROBE from the sentence before it.
             if cited:
                 sources = list(cited)
-            elif recent and not _named_sources(sentence, aliases) and ANAPHORIC_START.match(sentence):
+            elif recent and not _named_sources(sentence, aliases, self.blocked_words) and ANAPHORIC_START.match(sentence):
                 sources = list(recent)
             else:
                 sources = []
@@ -636,7 +648,7 @@ class Ledger:
             # b2 里就因此把模型的一句观察判成了"声称 jpeg 专家的结果"。
             if not _is_claim(clause):
                 continue
-            named = _named_sources(clause, aliases)
+            named = _named_sources(clause, aliases, self.blocked_words)
             if named:
                 subjects = named
             if not subjects:
@@ -948,21 +960,28 @@ def _claimed_aliases(aliases=None) -> Dict[str, str]:
     return claimed
 
 
-def _effective_words(source: str, aliases=None) -> List[str]:
+def _effective_words(source: str, aliases=None,
+                     blocked_words=None) -> List[str]:
     claimed = _claimed_aliases(aliases)
+    blocked = set(blocked_words or ())
     words = []
     for word in _words_for(source, aliases):
         owner = claimed.get(str(word).lower())
         if owner is not None and owner != source:
             continue
+        if word.lower() in blocked:
+            continue
         words.append(word)
     return words
 
 
-def _named_sources(clause: str, aliases=None) -> List[str]:
+def _named_sources(clause: str, aliases=None,
+                   blocked_words=None) -> List[str]:
     lowered = clause.lower()
     return [source for source in _all_sources(aliases)
-            if any(word in lowered for word in _effective_words(source, aliases))]
+            if any(word in lowered
+                   for word in _effective_words(source, aliases,
+                                                blocked_words))]
 
 
 def _is_claim(clause: str) -> bool:
@@ -1155,7 +1174,8 @@ def _matches_any(values: Sequence[float], value: float, decimals: int, cap: floa
     return any(_matches(value, known, decimals, cap) for known in values)
 
 
-def correction_note(ledger: Ledger, findings: List[dict]) -> str:
+def correction_note(ledger: Ledger, findings: List[dict],
+                    verdict_only: bool = False) -> str:
     """
     The single correction the pipeline is allowed to send (R3).
 
@@ -1166,12 +1186,15 @@ def correction_note(ledger: Ledger, findings: List[dict]) -> str:
     kinds = sorted({finding["kind"] for finding in findings})
     detail = "；".join(f"“{finding['sentence'][:60]}…”（{finding['why']}）"
                        for finding in findings[:3])
+    tail = ("请只使用上面“已执行”的专家返回过的数值重写结论；"
+            "如果这些测量不足以判定，就如实说明还缺什么测量，"
+            "不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值。")
+    if verdict_only:
+        tail += ("本轮只接受结案：必须输出可解析的 <verdict>，不要再发起"
+                 "任何工具调用；无法结案时输出 Uncertain 并说明原因。")
     return (
         f"[System: 你的结论引用了本会话不存在的证据：{'、'.join(kinds)}。"
-        f"{ledger.summary()}。{detail}。"
-        "请只使用上面“已执行”的专家返回过的数值重写结论；"
-        "如果这些测量不足以判定，就如实说明还缺什么测量，"
-        "不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值。]"
+        f"{ledger.summary()}。{detail}。{tail}]"
     )
 
 

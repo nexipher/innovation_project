@@ -47,6 +47,8 @@ DEEP_UNCERTAIN_CITE_PROBE = (
     '"certainty": null, "primary_evidence": [], '
     '"synthesis": "局部工具支持篡改；整图来源未测，总体仍无法确定。", '
     '"report": "未调用 PROBE，无法判断整图生成性。"}</verdict>')
+FAST_CALL_PROBE = (
+    '<planning>\nSuspected Region: none\n</planning>\n<call_probe></call_probe>')
 FAST_UNCERTAIN_CITE_PROBE = (
     '<reasoning>局部已测，但整图未测。</reasoning>\n<verdict>'
     '{"verdict": "Uncertain", "report": "未调用 PROBE，无法判断整图生成性。"}</verdict>')
@@ -194,7 +196,7 @@ def test_deep_last_check_groups_findings_and_only_asks_once(tmp_path):
 def test_fast_closing_gap_is_available_without_last_check(tmp_path):
     result = _run_fast(
         tmp_path,
-        [CALL_TRUFOR, FAST_UNCERTAIN_CITE_PROBE, CALL_PROBE, FAST_FINAL],
+        [CALL_TRUFOR, FAST_UNCERTAIN_CITE_PROBE, FAST_CALL_PROBE, FAST_FINAL],
         last_check=False,
     )
     notes = [turn["value"] for turn in result["conversation"]

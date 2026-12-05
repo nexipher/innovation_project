@@ -15,6 +15,40 @@ def test_fast_prompt_asks_only_for_overall_verdict_and_report():
     assert '"synthesis"' not in prompt
 
 
+def test_fast_prompt_accepts_strong_local_evidence_without_naming_the_edit():
+    fast = build_forensic_prompt(
+        ("probe", "trufor", "pim"), request_mode="fast")
+    deep = build_forensic_prompt(
+        ("probe", "trufor", "pim"), request_mode="deep")
+    assert "FAST LOCAL EVIDENCE" in fast
+    assert "Local edits may be hard to see" in fast
+    assert "one local expert can support overall Fake" in fast
+    assert "same-region reliability" in fast
+    assert "without first naming what changed" in fast or "do not need to first name what changed" in fast
+    assert "FAST REAL CLOSING" in fast
+    assert "a low PROBE score only supports a real-photograph" in fast
+    assert "cannot answer whether a later local edit exists" in fast
+    assert "natural-looking picture or no obvious seam cannot alone exclude" in fast
+    assert "sends Real back for one review" in fast
+    assert "choose TruFor or PIM yourself" in fast
+    assert "combining this image and the existing evidence" in fast
+    assert "before outputting Real" not in fast
+    assert "must have measured" not in fast
+    assert "PROBE answers only whether the whole image" in fast
+    assert "FAST ACTION PROTOCOL" in fast
+    assert "exactly one action per turn" in fast
+    assert "<call_x></call_x>: current evidence is insufficient" in fast
+    assert "Real or Fake: you can close" in fast
+    assert "Uncertain: evidence is still insufficient" in fast
+    assert "Multiple actions in one turn, or no legal action" in fast
+    assert "<closing>" not in fast
+    assert "<closing_reason>" not in fast
+    assert "FAST ACTION PROTOCOL" not in deep
+    assert "FAST LOCAL EVIDENCE" not in deep
+    assert '"whole_image_generation"' not in fast
+    assert '"report": "one short sentence' in fast
+
+
 def test_fast_first_look_is_fast_only_and_keeps_none_escape():
     from mllm.message_builder import build_forensic_prompt
 

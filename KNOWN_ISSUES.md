@@ -6,17 +6,17 @@
 
 | 编号 | 问题 | 当前状态与验收 |
 | --- | --- | --- |
-| 1 | 模型凭肉眼看不出编辑或给出自然解释，就排除专家异常 | **局部证据判读有改善。** §14.63 unseen24（`e57af01`）：编辑图局部 Tampered 5/12→7/12，平均定位 IoU 0.280→0.377。保留错例 EB `eb_gen_065` edited：模型用“书签字母 M 与书籍材质/阴影一致”解释 TruFor c1 高响应（可靠性 0.4426），把 main 的 Uncertain 降为 Not tampered。仍需逐区域核对原图、专家响应和可靠性，自然解释必须具体覆盖同区响应。 |
+| 1 | 模型凭肉眼看不出编辑或给出自然解释，就排除专家异常 | **局部证据判读有改善。** §14.63 unseen24（`e57af01`）：编辑图局部 Tampered 5/12→7/12，平均定位 IoU 0.280→0.377。保留错例 EB `eb_gen_065` edited：模型用“书签字母 M 与书籍材质/阴影一致”解释 TruFor c1 高响应（可靠性 0.4426），把 main 的 Uncertain 降为 Not tampered。仍需逐区域核对原图、专家响应和可靠性，自然解释必须具体覆盖同区响应。§14.64 快判：modified 通过 PIM→TruFor 挽回 COL `canong3_canonxt_sub_09`（main probe-only Real），但 AS 55810/67038/55526 与 COL `kodakdcs330_sub_01` 仍 probe-only Real；提示只在模型实际调用局部专家后生效，EB065 错例保留。§14.65：Midjourney 165 在 PROBE 单调用后直接 Fake（37.55 s；此前 probe→trufor Uncertain 48.56 s），COL `canonxt_sub_12` 保留 PIM 单调用 Fake（45.89 s）；充分证据先结案生效。§14.66 12 图复跑：编辑 Fake 2/6→1/6；AS 55526 Real→Uncertain；COL sub_09 Fake→Uncertain（未补 TruFor）；AS 52926 authentic 新增误报。§14.67 结案门：12 图编辑 Fake 1/6（与 main 持平），总体 7/12；Midjourney/52926 均为单调用正确；COL sub_09 未补 TruFor；COL sub_12 PIM-only Fake 但连续 3 次缺 closing 块。§14.68 低 PROBE 检查在 8/12 触发；触发后无一张补测成功，4 张编辑漏检仍 Real、COL sub_09 变 Uncertain，总体 6/12。§14.69 调用/兜底修复后：8 张触发样本实际执行 TruFor，0 张编辑挽回；4 张编辑仍 Real、COL sub_09 变 Uncertain；总体仍 6/12。§14.70 门控/账本/结案修复后：编辑 Fake 2/6；COL sub_09 补测后判对，另外 3 张补测后 Uncertain、AS 55526 仍 Real；总体 6/12。§14.71 动作语义协议删除 closing 门控后：格式失败轮 23→0、总耗时 880.5→208.4 s；但 5 张编辑图 PROBE 单调用 Real 被低 PROBE 规则改为 Uncertain，编辑 Fake 2/6→1/6、总体 6/12→4/12，局部调用 9→1。§14.72 固定 Real 复核：7/12 触发；4 张编辑坚持 Real（AS 55810/67038/55526、COL kodak_sub_01），3 张调用 TruFor（COL sub_09 补测后 Fake，AS 39406/52926 判 Real）；5 张低 PROBE 编辑中实际补测 1/5、补测后判对 1/5、仍 Real 4/5；总体 4/12→7/12、编辑 Fake 1/6→2/6、弃权 8→1，真图误报仍 0/3。§14.73 提示对齐：删除“输出 Real 前必须先局部测量”的绝对要求，改为低 PROBE 只支持真实拍摄倾向、局部编辑可能肉眼难辨；sub_09 自主 `pim→trufor→Fake`，sub_12 `pim→Fake`，Midjourney `probe→Fake`，三例均判对、0 格式失败。§14.74 四张漏检复跑：四张均在复核后实际补调 TruFor（分数 0.9866–0.9999，高响应覆盖编辑掩码 58.2%–99.5%，可靠性 0.704–0.980），但模型仍以“画面自然、无明显内容变化、无法确认具体编辑内容”为由全部判 Real；实际调局部专家 4/4、判对 Fake 0/4、仍 Real 4/4、弃权 0/4。§14.75 候选提示：4 张编辑中挽回 2 张（67038 可靠性 0.800、kodak_sub_01 0.980），55810（0.704）、55526（0.718）仍 Real；编辑 Fake 2/4、真图 39406/52926 无新增误报。§14.76 10 对 A/B：A→B 编辑 Fake 6/10→9/10、总体 14/20→17/20、真图误报 2/10→2/10；挽回 P01 41242、P07 53560、P09 63103，P10 67916 因候选近全图仍 Real；B 对强证据的采纳理由明确引用候选区域与同区可靠性。§14.77 main vs B：main 编辑 Fake 6/10、总体 13/20、真图误报 1/10；B 编辑 9/10、总体 17/20、真图误报 2/10；B 挽回 P01/P04/P09，但新增 P08 61270 authentic 误报。本次合并按取舍接受；保留待解决问题：PROBE 高分单次结案误报真图（61270 未调局部专家），固定 Real 复核的 13 次额外调用中 9 次用在真图。 |
 | 2 | 多专家先后返回时，候选区域 ID 变动，导致同一 ID 引用错位 | **稳定候选 ID 已通过回归。** 同一区域在候选重排后沿用原 ID；后续专家返回按 bbox IoU>=0.20 一对一匹配，同一区域保留原 ID 并补充证据，新区域分配新 ID；全图候选与局部候选分开匹配。`scripts/regress_b7_followups.py` 的 Columbia `canong3_canonxt_sub_05` PIM → TruFor fixture（PIM bbox `[711,277,917,964]` 保持 c1，tiny 保持 c2，full-frame 新 c3）和局部框覆盖全图 36% 的回归通过；`tests/test_candidate_followups.py`、`tests/test_candidate_regions.py` 覆盖两类分配。 |
 | 3 | 全图范围响应被当作具体局部候选 | 待处理。记录图像级响应与可定位区域的区别，用全图热区和真实大面积编辑分别验证。 |
 | 4 | 图像级分数掩盖有效局部响应，响应强度和可靠性易被混用 | 待处理。分别传递全图分数、区域响应与区域可靠性，用低全图分但区域命中的错例验收。 |
 | 5 | 深判已知总体 Fake 后，仍可影响局部结论的疑点提前停止调查 | 待处理。按所请求的分项评价是否需要补测，用总体已定、局部仍可求证的样本检查调用与结案理由。 |
-| 6 | 结案检查分散，可能连续退回。排除高响应候选时缺少对应检查 | **复核时序和同区引用核对已接入。** §14.62/§14.63：39406 原图的“TruFor c1 + PIM 别处热区”双专家误引得到纠正（c1 只有 TruFor `E-941550c35a`，PIM 候选 c3 无实际交集），单专家 Tampered 误报仍在。24 图中 AS `72228_0` 收到纠正后仍写成双专家同区支持，`same_region_check=failed`；AS `60527_0` 实际交集 3400 px/IoU 0.844，但因纠正后未引用 PIM 证据 ID 被标 failed。纠正失败、重复规则和游离检查留待统一精修。 |
-| 7 | 初看漏掉可见局部疑点，工具首调与预期不一致 | 待处理。用标注前可见的区域和线索评价首调，分别记录看见疑点、发出调用、执行成功。 |
-| 8 | PIM 的净增益及适用场景未确认 | **PIM 有补测价值，调用与误报仍有优化空间。** §14.63 unseen24：PIM 调用 4/24→12/24；编辑局部 +2，但新增未编辑误报 +1。保留错例 EB `eb_gen_118` original：branch 多调 PIM 后把 PIM-only c4 `[464,386,741,660]` 判高置信度 Tampered（c4 无可靠性、无 TruFor 同区来源）。单专家证据充分时仍可独立结案。 |
-| 9 | PROBE 跨数据集误报，并可能被错误用于解释局部标签 | **PROBE 跨域误报和整图证据判读仍待处理。** §14.63 unseen24：整图判对 14/24→18/24；branch 修正 AS `60810`、COL `g3_canonxt_sub_10/11` 等，但 EB `eb_gen_090` 仍把 AI-generated 判 Real，AS `48789` authentic 仍有 PROBE AI 误报。整图来源与局部编辑继续分开记录，不以局部标签改写 whole。 |
+| 6 | 结案检查分散，可能连续退回。排除高响应候选时缺少对应检查 | **复核时序和同区引用核对已接入。** §14.62/§14.63：39406 原图的“TruFor c1 + PIM 别处热区”双专家误引得到纠正（c1 只有 TruFor `E-941550c35a`，PIM 候选 c3 无实际交集），单专家 Tampered 误报仍在。24 图中 AS `72228_0` 收到纠正后仍写成双专家同区支持，`same_region_check=failed`；AS `60527_0` 实际交集 3400 px/IoU 0.844，但因纠正后未引用 PIM 证据 ID 被标 failed。纠正失败、重复规则和游离检查留待统一精修。§14.65 快判状态提示按请求模式分支：保留工具状态清单，只在剩余测量可能改变总体结论时提醒补测；去掉“局部工具尚未尝试且预算允许就先补测”的无条件措辞。深判提示沿用原实现。§14.66：条件化状态提示使 Midjourney 不再补测，但 COL sub_09 也未再补 TruFor，PIM-only 变 Uncertain，说明减少补测同时丢失可挽回样本。§14.67：快判证据返回后由控制器校验 `<closing>是/否</closing>`+`<closing_reason>` 再选动作；11/12 首轮通过，sub_12 连续 3 次 violation，最终 Fake 由纠正/强制路径采纳。§14.68：低 PROBE 单调用 Real 证据检查接入结案门，8/12 触发；模型尝试 TruFor 但缺 closing，调用被拒，实际没有补测。§14.69：缺 closing 的合法局部调用改为实际执行并记“否（由调用动作确认）”；兜底低 PROBE Real 被阻止。但局部返回后模型仍不写 closing，继续被格式拒绝。§14.70：每次专家返回后的合法单调用均可执行；账本按明确工具名/ID 归属；账本纠正只接受 verdict；低 PROBE Real 在正常/纠正/兜底统一拦截。COL sub_12 账本通过但实际 3 次调用。§14.71：删除 `<closing>` 门控/重试/缺失补救与 `fast_closing_checks`；每轮恰好一个动作，多动作或无合法动作（含埋在 prose 内的调用、无解析 verdict）统一走格式纠正；`Parser.protocol_action` 直接决定继续调用/结案/弃权。12 图协议违规 0、格式失败轮 0；sub_12 PIM 单次 Fake，无格式纠错。§14.72：把 fast_real_guard 与低 PROBE Real 限制合成固定流程（每会话最多一次），与 FIRST LOOK/LAST CHECK 无关；复核轮合法调用实际执行，坚持 Real 采纳，无合法动作采纳复核前 Real；删除正常/纠错/预算兜底自动改 Uncertain。12 图复核 7/12（4 坚持 Real、3 调 TruFor），协议违规/格式失败轮 0；sub_12 PIM 单次 Fake、Midjourney PROBE 单次 Fake 不变。§14.73：统一系统提示与复核提示的措辞；复核轮 `_fast_review_action_legal` 按能力注册表只接受 `local_manipulation`、已注册、未测量、未失败调用，误调全局专家按无合法动作采纳原 Real；普通轮不受限。三例均未触发 Real 复核，协议违规/格式失败轮 0；定向回归覆盖全局调用拒绝与合法局部调用执行。§14.74：四张漏检图全部触发固定 Real 复核（review_action=call），实际执行 TruFor；协议违规/格式失败轮 0，但最终全部 Real，说明复核与执行链路正常，瓶颈在证据判读。§14.75：在快判局部证据投递处加入引用实际候选的提示，不新增结案门控；6 图复核 6/6 触发，协议违规/格式失败轮 0；67038/kodak 在 TruFor 返回后直接 Fake，55810/55526 仍 Real，39406 额外调 PIM 后 Real。§14.76 A/B：B 候选提示使 P01/P07/P09 在 TruFor 返回后直接 Fake，P10 仍 Real；协议违规/格式失败轮均 0；B 的 P03/P09 authentic 因可靠性中等额外调 PIM，仍 Real。 |
+| 7 | 初看漏掉可见局部疑点，工具首调与预期不一致 | **快判首调仍是主要瓶颈。** §14.64：6 张编辑强证据漏检图中，modified 有 4 张（AS 55810/67038/55526、COL `kodakdcs330_sub_01`）仍以 PROBE 首调并直接判 Real，全程未调用 TruFor/PIM；提示中“输出 Real 前必须有局部测量”未被模型执行，记为首调/补测问题。仅 COL `canong3_canonxt_sub_09` 改为 PIM 首调并挽回。§14.66 12 图：首调分布仍 probe10/pim2；AS 55810/67038、COL kodak_sub_01 仍 probe-only Real，AS 55526 变 probe-only Uncertain；四张编辑漏检均未挽回。§14.67：首调 probe11/pim1；COL sub_09 首调 probe，未补调 TruFor；AS 55810/67038/55526、COL kodak_sub_01 仍 probe-only Real。§14.68：触发后首调/补测仍未改变；5 张编辑图 0 张补测后判对。§14.69：8 张实际补调 TruFor，仍 0 张挽回；4 张编辑保持 Real，COL sub_09 变 Uncertain。§14.70：5 张 PROBE-only 编辑漏检中 sub_09 补测后判对，AS 55810/67038、COL kodak_sub_01 变 Uncertain，AS 55526 仍 Real；补测后判对 1/5。§14.71：首调仍 probe 11/pim 1；AS 55810/67038/55526、COL sub_09/kodak_sub_01 仍 PROBE 单调用，且模型直接给 Real 后被改为 Uncertain；12 图除 sub_12 外无第二次专家调用，补测未发生。§14.72：首调仍 probe 11/pim 1；固定复核后 3/12 实际补测（sub_09→TruFor 判 Fake；39406/52926→TruFor 后判 Real），其余 4 张低 PROBE 编辑（55810/67038/55526/kodak_sub_01）复核后仍坚持 Real；5 张目标编辑中仅 sub_09 补测并挽回。§14.73：sub_09 首调改为 PIM（未调 probe），PIM 无可靠性图后自主补调 TruFor 并判 Fake；sub_12 仍 PIM 首调单次 Fake，Midjourney 仍 PROBE 首调单次 Fake；仅三例，不能据此判断首调瓶颈整体改善。§14.74：四张漏检图首调仍全部 probe；固定复核后全部实际补调 TruFor，说明“补测谁/是否补测”已走通，首调仍是 probe，但不再是这四张的唯一瓶颈；最终全部 Real，问题转到证据判读。§14.75：候选提示后 4 张编辑仍首调 probe，复核后均调 TruFor；39406 额外调 PIM，其余 5 张两次调用内结案；编辑 Fake 2/4，真图无误报。§14.76：明显组与隐蔽组首调局部均为 0/5（A/B 合计 0/20），模型即使面对明显编辑仍先调 PROBE；候选提示只影响局部证据返回后的判读，明显组实际局部 2/5、隐蔽组 3/5。§14.77 main vs B：main 首调局部 0/20、实际局部 1/20；B 首调局部 0/20、实际局部 12/20；B 的补测主要来自复核与候选提示，不是首调改变。 |
+| 8 | PIM 的净增益及适用场景未确认 | **PIM 有补测价值，调用与误报仍有优化空间。** §14.63 unseen24：PIM 调用 4/24→12/24；编辑局部 +2，但新增未编辑误报 +1。保留错例 EB `eb_gen_118` original：branch 多调 PIM 后把 PIM-only c4 `[464,386,741,660]` 判高置信度 Tampered（c4 无可靠性、无 TruFor 同区来源）。单专家证据充分时仍可独立结案。§14.64 快判：PIM 调用 0→2；COL `canong3_canonxt_sub_09` 经 PIM→TruFor 判 Fake 挽回，COL `canonxt_sub_12` 用 PIM-only 判 Fake（一次调用判对）；未编辑高响应三张未调 PIM，无误报。PIM 的补测价值在可见线索样本上成立，隐藏编辑仍受首调限制。§14.66：COL sub_12 PIM-only Fake 保留；COL sub_09 由 PIM→TruFor Fake 变为 PIM-only Uncertain（补测取消），PIM 单专家在无可靠性时可能低估。§14.71：sub_12 仍 PIM 单调用 Fake（18.55 s），其余 11 张未调 PIM；PIM 单专家在可见线索上的价值保留，但本批局部调用 9→1。§14.72：sub_12 仍 PIM 单调用 Fake（20.62 s），其余 11 张未调 PIM；局部调用 1→4（3 张 TruFor + sub_12 PIM），PIM 单专家价值保留。§14.73：sub_09 首调 PIM、再补 TruFor 后判 Fake；sub_12 PIM 单调用 Fake；PIM 的局部定位价值在 sub_09 上继续成立，复核轮只允许局部能力的限制已加入。§14.74：四张漏检图复核后均选 TruFor、未调 PIM；TruFor 高响应与编辑掩码高度重合但最终仍 Real，PIM 未被用于这四张。§14.75：39406 真图在 TruFor 后补调 PIM，PIM 与 TruFor 同区中等响应；该图最终 Real、未误报；其余三张编辑和 52926 未调 PIM。§14.76：B 组 P03 43821、P09 63103 两张 authentic 在 TruFor 可靠性中等（0.460、0.436）后额外调 PIM，仍 Real、未误报；A 组未调 PIM。 |
+| 9 | PROBE 跨数据集误报，并可能被错误用于解释局部标签 | **PROBE 跨域误报和整图证据判读仍待处理。** §14.63 unseen24：整图判对 14/24→18/24；branch 修正 AS `60810`、COL `g3_canonxt_sub_10/11` 等，但 EB `eb_gen_090` 仍把 AI-generated 判 Real，AS `48789` authentic 仍有 PROBE AI 误报。整图来源与局部编辑继续分开记录，不以局部标签改写 whole。§14.64 快判：生成图 PROBE 单次判对 3/3→2/3；GenImage Midjourney 由 main 的 probe-only Fake 变为 modified 的 probe→trufor Uncertain（丢失检出），说明额外局部测量可能引入弃权；其余两张仍 probe-only Fake。§14.65：Midjourney 165 恢复 probe-only Fake；整图 AI 生成证据可直接支持总体 Fake，局部未测不影响。§14.66：Midjourney 165 恢复 probe-only Fake；三张生成图均 probe 单调用 Fake；AS 52926 authentic 因 probe→trufor→pim 新增 1 张误报（95.42 s）。§14.67：Midjourney 恢复 probe 单调用 Fake；AS 52926 为 probe 单调用 Real，不再误报；三张生成图均 probe 单调用 Fake。§14.68：Midjourney 仍 probe Fake；AS 52926 仍 Real 未误报；未编辑 47131 变 Uncertain。§14.69：3 张未编辑真图均 probe→trufor 后 Real，无新增误报/弃权；COL sub_12 最终 Uncertain。§14.70：Midjourney 仍 probe Fake；未编辑 39406 Real，47131/52926 变 Uncertain，无新增误报。§14.71：Midjourney/ADM/SD15 均 probe 单调用 Fake；39406/52926 的 Real 被低 PROBE 规则改为 Uncertain，47131 模型自判 Uncertain；未编辑误报 0/3。§14.72：Midjourney/ADM/SD15 仍 probe 单调用 Fake；39406/52926 复核后补 TruFor 再判 Real（正确），47131 未触发复核、PROBE 单调用 Uncertain；未编辑误报 0/3。§14.73：Midjourney 165 仍 PROBE 单调用 Fake（36.77 s，2 轮），未触发 Real 复核。§14.75：未编辑真图 39406/52926 均 probe→trufor 后 Real，无新增误报；52926 以底部窗框/地面结构具体解释候选，未误报。§14.76 A/B：真图误报均为 2/10，且都是 PROBE 单调用——P02 42911 authentic（0.9936）、P08 61270 authentic（0.9921）；候选提示未参与，B 未新增误报。§14.77 main vs B：main 真图误报 1/10（P02 42911），B 2/10（P02 42911 + 新增 P08 61270 authentic，main 为 Uncertain、B 为 Fake）；两张均为 PROBE 单调用，未调局部专家。**本次合并按取舍接受，保留为待解决问题：PROBE 高分单次结案会误报真图，61270 原图从 main 的 Uncertain 变为 B 的 Fake，未调用局部专家。** |
 | 10 | 小样本 SFT 能拟合训练动作，泛化收益不稳定 | 待处理。等行为与证据协议稳定后补配对的停／补测轨迹，按源图隔离比较 Base 与 LoRA。 |
-| 11 | 自主调用相对固定调用的效果与成本优势尚未稳定验证 | 待处理。对同一模型、工具池、数据和缓存条件下的自主、单专家与固定调用做配对比较，同时报告准确率、定位、弃权、调用和耗时。 |
+| 11 | 自主调用相对固定调用的效果与成本优势尚未稳定验证 | 待处理。对同一模型、工具池、数据和缓存条件下的自主、单专家与固定调用做配对比较，同时报告准确率、定位、弃权、调用和耗时。§14.64 快判：平均专家调用 1.08→1.17，平均耗时 20.46→23.78 s，总耗时 245.6→285.4 s；一次调用判对 6/12 不变，总体正确 7/12 不变；快判提示无净收益。§14.65：Midjourney 由 2 次调用/48.56 s 变为 1 次/37.55 s；COL `canonxt_sub_12` PIM 单调用 Fake 45.89 s（前次 24.9 s，单次运行波动）。§14.66：12 图平均调用 1.17 不变，平均耗时 23.78→28.93 s，总耗时 285.4→347.2 s；总体正确 7/12→6/12，一次调用判对 6/12 不变。§14.67 结案门：一次调用判对 7/12，平均调用 1.0，平均耗时 27.19 s，总耗时 326.3 s；总体正确 7/12。§14.68：平均调用 1.0 不变，平均耗时 27.19→50.12 s，总耗时 326.3→601.4 s；一次调用判对 6/12，总体 6/12。§14.69：平均调用 1.75，平均耗时 80.0 s，总耗时 960.0 s；一次调用判对 3/12，总体 6/12。§14.70：平均调用 2.25，平均耗时 73.37 s，总耗时 880.5 s；编辑 Fake 2/6、弃权 5/12、格式 violation 15 次。§14.71：平均调用 1.00、平均模型轮 2.00、平均耗时 17.37 s、总耗时 208.4 s；编辑 Fake 1/6、弃权 8/12、格式失败轮 0。§14.72：平均调用 1.25、平均耗时 25.27 s、总耗时 303.2 s；总体 7/12、编辑 Fake 2/6、弃权 1/12、真图误报 0/3；复核 7/12（4 坚持 Real、3 补测），格式失败轮 0。§14.75 六图：平均调用 2.17、平均耗时 36.89 s、总耗时 221.31 s；编辑 Fake 2/4、真图误报 0/2、弃权 0/6；复核 6/6 触发，格式失败轮 0。§14.76 20 图 A/B：A 调用 32/1.60、平均 33.36 s、总 667.3 s；B 调用 34/1.70、平均 29.26 s、总 585.2 s；B 编辑 Fake 9/10、总体 17/20、真图误报 2/10、弃权 0。§14.77 main vs B：main 调用 21/1.05、平均 17.48 s、总 349.6 s；B 调用 34/1.70、平均 29.26 s、总 585.2 s；调用 +13（+62%）、平均耗时 +67%。**本次合并按取舍接受，保留为待解决问题：固定 Real 复核提高了局部检出，也增加了真图补测；比 main 多出的 13 次调用中，9 次用在真图上（P03/P04/P05/P06/P07/P09/P10 真图复核）。** |
 
 第 6 项代码回归现在覆盖合并反馈、开关关闭时的快判兼容、工具调用后的记录、现有结案分支，以及新增的 `candidate_exclusion` 逐区域否定检查。真实模型行为与检测收益仍需在云端验收。
 
@@ -27,6 +27,175 @@
 24 图对照（main `a36f24b8` → branch `e57af01`）：整图判对 14/24→18/24，总体判对 16/24→19/24；编辑图局部 Tampered 5/12→7/12，平均定位 IoU 0.280→0.377；未编辑图局部误报 0/12→1/12、局部弃权 2/12→4/12；平均专家调用 2.00→2.46 次。
 
 原实验报告：`exp/candidate-exclusion-ab` @ `d8d6fa1` 的 `sft_data/unseen24_20261203/comparison/report.md`；轨迹：同分支 `sft_data/unseen24_20261203/{main,branch}/traces/`（不随本次合并进入 main）。
+
+### §14.64 快判局部证据 A/B（2026-12-05）
+
+分支 `exp/fast-local-evidence`，只改 `mllm/message_builder.py` 的 fast 证据判断，deep/LAST CHECK 未改。12 张小批（6 编辑强证据漏检、3 未编辑高响应真实图、3 PROBE 单次判对生成图），main `d6fea6d` vs modified；三专家、FIRST LOOK=false、LAST CHECK=false、同 cache。
+
+结果：总体正确 7/12→7/12；弃权 0→1；一次调用判对 6/12→6/12；调用局部专家 1/12→3/12；平均专家调用 1.08→1.17；平均耗时 20.46→23.78 s。挽回 1 张（COL `canong3_canonxt_sub_09`），丢失 1 张（GenImage Midjourney，Fake→Uncertain），无新增误报。编辑强证据漏检 1/6→2/6；其余 4 张仍 PROBE 单调用 Real，记为首调/补测问题。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison/{report.md,per_image.json}`；trace：同目录 `{main,modified}/traces/`；样本：`samples.json`。
+
+### §14.65 快判充分证据先结案（2026-12-05）
+
+以 `0a3da0b1` 为对照，只改快判：`FAST_GUIDANCE`/`FAST_RULE` 将充分证据直接结案放在补测规则之前；PROBE 强整图 AI 生成证据且无具体整图反证时直接 Fake，局部专家充分编辑证据也可直接 Fake；局部未测/未发现编辑/仍有工具不影响已成立的整图 Fake；Real 的局部补测要求只用于准备判 Real。`_state_note()` 增加请求模式，快判保留工具状态，只在剩余测量可能改变总体结论时提醒补测，去掉无条件的“局部未尝试先补测”；深判/`closing_gap`/结案器未改。
+
+两图重跑（Base Qwen、non-thinking、三专家、同 cache、FIRST LOOK=false、LAST CHECK=false）：
+- GenImage `165_midjourney_100`：`probe` 单调用 → Fake，37.55 s；此前 `0a3da0b1` 为 probe→trufor Uncertain，48.56 s。
+- Columbia `canong3_canonxt_sub_12` 编辑图：`pim` 单调用 → Fake，45.89 s；此前同为零补测 PIM 单调用 Fake，24.9 s。
+
+回归：快判 prompt/状态提示定向 33 passed；聚焦套件 87 passed；全量 1776 passed, 4 skipped，1 项既有 batch 数据路径检查因 worktree 未链接 `variants_g7_b1` 归档失败，与本次改动无关。报告/轨迹：`sft_data/fast_evidence_fix_20261205/`。
+
+### §14.66 快判 12 图三版本复跑（2026-12-05）
+
+代码固定 `3c5d3fa9`，沿用 §14.64 的 12 图清单、Base Qwen、non-thinking、三专家、同 cache、FIRST LOOK=false、LAST CHECK=false，从原图自主调用；复用 main `d6fea6d2` 与上一版 `0a3da0b1` 结果。
+
+结果：总体正确 main/上一版/修复版 = 7/12、7/12、6/12；编辑图判 Fake 1/6、2/6、1/6；未编辑真实图误报 Fake 0/3、0/3、1/3；弃权 0、1、2；一次调用判对均 6/12；平均调用 1.08、1.17、1.17；平均耗时 20.46、23.78、28.93 s；首调 probe/pim 均 12/0→10/2→10/2。
+
+重点：Midjourney 165 由 probe→trufor Uncertain 恢复为 probe 单调用 Fake；COL `canonxt_sub_09` 由 PIM→TruFor Fake 退为 PIM-only Uncertain；四张 PROBE-only Real 编辑漏检仍无一挽回，AS 55526 变 probe-only Uncertain；AS 52926 authentic 因 probe→trufor→pim 新增 Fake 误报。结论：两项目标样本达成，但 12 图整体退化，快判提示改动暂不值得扩批或合入。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison_three/{report.md,per_image.json}`；trace：`sft_data/fast_evidence_ab_20261205/fixed_3c5d3fa/traces/`。
+
+### §14.67 快判“先结案判断、再选动作”门控（2026-12-05）
+
+以 `4940f598` 为对照，快判证据返回后的下一轮改为：先写 `<closing>是/否</closing>` 与一句 `<closing_reason>`，再输出一个动作。“是”只能直接给 Real/Fake，“否”只能调用一位专家或给 Uncertain；控制器在成功返回专家证据后的下一轮校验，遗漏或“是+调用”复用格式纠正。首轮仍自主选工具；深判/LAST CHECK 未改。
+
+12 图（main / `3c5d3fa9` / gate）：总体正确 7/12、6/12、7/12；编辑图判 Fake 1/6、1/6、1/6；未编辑真实图误报 0/3、1/3、0/3；弃权 0、2、0；一次调用判对 6、6、7；平均调用 1.08、1.17、1.0；平均耗时 20.46、28.93、27.19 s。
+
+重点：Midjourney 165 为 probe 单调用 Fake；COL `canonxt_sub_12` 为 PIM 单调用 Fake，但连续 3 次缺少 closing 块，最终 Fake 由纠正/强制路径采纳；COL `canonxt_sub_09` 首调 probe，未补调 TruFor；AS 52926 为 probe 单调用 Real，不再误报；四张编辑漏检仍未挽回。门控 11/12 首轮通过，sub_12 暴露模型不执行格式纠正的边界。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison_gate_v4/{report.md,per_image.json}`；trace：`sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/`。
+
+### §14.68 低 PROBE 单调用 Real 证据检查（2026-12-05）
+
+以 `e907e807` 为对照，在快判结案门中加入：仅当 closing=是 + Real、唯一有效测量是 PROBE 低分、局部尚未有效测量时触发；复用 `_whole_measurement_low`，提示 PROBE 低分不能支持局部无编辑。要求重新回答能否结案，有局部专家时由模型自选一位补测，无法补测可 Uncertain；强 PROBE 或强局部 Fake 不受影响。
+
+12 图（main / e907e80 / low-probe check）：总体正确 7/12、7/12、6/12；编辑 Fake 1/6、1/6、1/6；未编辑误报 0/3、0/3、0/3；弃权 0、0、2；一次调用判对 6、7、6；平均调用 1.08、1.00、1.00；平均耗时 20.46、27.19、50.12 s；总耗时 245.6、326.3、601.4 s。
+
+低 PROBE 检查在 8/12 触发（5 编辑漏检 + 3 未编辑真图）。触发后模型尝试调用 TruFor，但连续缺少 closing 块，调用被格式门控拒绝，实际没有补测；4 张编辑漏检仍 Real，COL sub_09 变 Uncertain，未编辑 47131 变 Uncertain，AS 52926 仍 Real、未新增误报。Midjourney 仍 probe 单调用 Fake；COL sub_12 仍 PIM 单调用 Fake 但 3 次 closing violation。结论：检查能触发，但模型不执行补测格式，12 图总体退化。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison_probe_check_v2/{report.md,per_image.json}`；trace：`sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v2/traces/`。
+
+### §14.69 低 PROBE 检查的调用执行与兜底修复（2026-12-05）
+
+以 `e2fc04c5` 为对照：(1) 低 PROBE 纠正后，缺 `<closing>` 但发出一个合法可用的局部工具调用时，执行该调用，trace 记为“否（由调用动作确认）”；明确“是+调用”或多动作仍按原协议拒绝。(2) 正常结案与兜底共用低 PROBE 证据检查；只有 PROBE 低分、无有效局部测量时，兜底也不采纳 Real；无补测或预算耗尽走 Uncertain 并记录原因。强 PROBE/强局部单次 Fake 不变。
+
+12 图（main / e907e80 / 本版）：总体正确 7/12、7/12、6/12；编辑 Fake 1/6、1/6、0/6；未编辑误报 0/3、0/3、0/3；弃权 0、0、2；一次调用判对 6、7、3；平均调用 1.08、1.00、1.75；平均耗时 20.46、27.19、80.0 s；总耗时 245.6、326.3、960.0 s。
+
+低 PROBE 检查触发 8/12，缺 closing 的 TruFor 调用实际执行（8 张变为 probe→trufor）。局部返回后模型仍不写 closing，继续被格式拒绝：5 张编辑漏检中 4 张补测后仍 Real、COL sub_09 变 Uncertain，0 张挽回；COL sub_12 仍 PIM 单调用但最终 Uncertain。3 张未编辑真图补测后仍 Real，无新增误报/弃权，每张多 1 次专家调用。兜底不再出现仅 PROBE 的 Real；但局部测量存在后模型仍可判 Real。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison_probe_check_v3/{report.md,per_image.json}`；trace：`sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v3/traces/`。
+
+### §14.70 快判门控/账本/结案执行修复（2026-12-05）
+
+以 `b658ecef` 为对照修三处：(1) 快判每次专家返回后的下一轮，只缺 `<closing>` 但仅有一个合法、可用、未执行的工具调用时执行并记“否，由调用动作确认”；“是+调用”或多动作仍拒绝；纠正只给一个本轮示例。(2) 快判账本按明确工具名/证据 ID 归属，通用“局部编辑/局部篡改”不再等于 TruFor；PIM-only 通用局部描述放行，明确未调用 TruFor 却引用其分数仍拦截。(3) 账本纠正只接受结案 verdict；纠正输出需有可解析 verdict 且证据引用通过，仅返回工具调用记 `correction_incomplete`；低 PROBE 且无有效局部测量的 Real 在正常、纠正、兜底统一拦为 Uncertain。
+
+12 图（main / e907e80 / 本版）：总体正确 7/12、7/12、6/12；编辑 Fake 1/6、1/6、2/6；未编辑误报 0/3、0/3、0/3；弃权 0、0、5；一次调用判对 6、7、3；平均调用 1.08、1.00、2.25；平均耗时 20.46、27.19、73.37 s；总耗时 245.6、326.3、880.5 s；格式 violation 15 次，format_failure_turns 23。
+
+三条真实路径：COL sub_09 合法 PIM 补测执行（probe→trufor→pim）并判 Fake；COL sub_12 账本通过、最终 Fake，但实际调用 pim→trufor→probe 三次，不是 PIM 单次；Midjourney 165 仍 probe 单调用 Fake（20.5 s）。5 张 PROBE-only 编辑漏检中，sub_09 补测后判对，AS 55810/67038、COL kodak_sub_01 变 Uncertain，AS 55526 仍 Real；3 张未编辑真图 39406 Real、47131/52926 Uncertain，无新增误报、新增 2 张弃权、每张多 2 次调用。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison_exec_fix/{report.md,per_image.json}`；trace：`sft_data/fast_evidence_ab_20261205/closing_gate_exec_fix/traces/`。
+
+### §14.71 快判动作语义协议（2026-12-05）
+
+以 `48ba2e9`（§14.70）为对照，只改快判：删除 `<closing>`/`<closing_reason>` 及门控校验、重试和缺失补救；每轮恰好一个动作，动作本身表达能否结案：`<call_*>`=证据不足，继续调用一位可用专家；`<verdict>` Real/Fake=可以结案，report 附一句依据；`<verdict>` Uncertain=证据不足且没有可用补测，report 附一句原因。控制器复用 `Parser.protocol_action`，按实际动作继续调用、结案或弃权；同轮多动作或无合法动作统一按格式错误处理（含埋在 `<planning>`/`<reasoning>` 内的调用和无解析 verdict 的输出）。保留单专家充分 Fake 直接结案，以及仅 PROBE 低分且无有效局部证据时不采纳 Real（正常提交、纠正、预算耗尽兜底同一规则）。deep/LAST CHECK 未改。
+
+三诊断样本（Base Qwen、non-thinking、三专家、同 cache、FIRST LOOK=false、LAST CHECK=false）：
+- COL `canonxt_sub_12`：PIM 单调用 Fake，29.51 s，2 模型轮，0 协议违规/0 格式失败。
+- COL `canonxt_sub_09`：PROBE 单调用后模型给 Real；低 PROBE 规则在采纳时改为 Uncertain（`low_probe_real_blocked`），0 格式错误；本轮未发起后续调用。
+- GenImage Midjourney 165：PROBE 单调用 Fake，15.33 s，2 模型轮，0 协议违规/0 格式失败。
+
+12 图（§14.70 / 本版）：总体正确 6/12→4/12；编辑 Fake 2/6→1/6；未编辑误报 0/3→0/3；弃权 5→8；一次调用判对 3→4；调用局部专家 9→1；专家调用总数/平均 27/2.25→12/1.00；平均模型轮数 5.17→2.00；平均耗时 73.37→17.37 s；总耗时 880.5→208.4 s；协议违规 0→0，格式失败轮 23→0。
+
+逐图：sub_12 保持 PIM 单调用 Fake；AS 55810/67038/55526、COL sub_09/kodak_sub_01 均为 PROBE 单调用 Real，被低 PROBE 规则改为 Uncertain；47131 为 PROBE 单调用 Uncertain；39406/52926 的 Real 同样被拦为 Uncertain；ADM 508、SD15 352、Midjourney 165 均 PROBE 单调用 Fake。无新增误报。
+
+结论：动作协议消除了 closing 格式死循环（格式失败轮 23→0），调用/耗时大幅下降；但模型在 PROBE 低分后直接给 Real，不再发起局部补测，低 PROBE 规则把它改为 Uncertain，导致编辑 Fake 1/6、总体 4/12。12 图中除 sub_12 首调 PIM 外没有第二次专家调用，因此“后续合法调用执行”在本批模型轨迹中未被触发；该路径由单测覆盖（PIM→TruFor 执行、合法单调用、多动作/无动作格式错误）。协议本身按预期运行，但首调/补测行为没有改善，当前配置不扩批、不合 main。
+
+回归：`tests/test_fast_real_guard.py` 20 passed（含正常提交、账本纠正、预算兜底三条低 PROBE Real 拦截路径）；全量 `pytest -q` 1792 passed, 4 skipped，1 项既有 batch 数据路径检查因 worktree 未链接 `variants_g7_b1` 失败，与本次改动无关。报告：`sft_data/fast_evidence_ab_20261205/comparison_action_protocol/{report.md,per_image.json}`；trace：`sft_data/fast_evidence_ab_20261205/action_protocol_12/traces/`、`action_protocol_three/traces/`。
+
+### §14.72 快判固定 Real 复核（2026-12-05）
+
+以 `32e4232`（§14.71）为基础，把 `fast_real_guard` 与低 PROBE Real 采纳限制合成一条固定流程，与 FIRST LOOK、LAST CHECK 开关无关：模型提交合法 Real、当前仅有低 PROBE、没有有效局部测量、仍有可用局部专家和预算时，退回复核一次；提示明确“PROBE 低分只支持真实拍摄倾向，不能回答局部编辑”，由模型选择调用一位局部专家，或说明依据后坚持 Real。合法调用实际执行；模型坚持 Real 则采纳，主动 Uncertain 按原协议处理；没有工具/预算或复核轮没有合法动作时，采纳复核前的合法 Real。同一会话最多复核一次。删除快判正常结案、账本纠正和预算兜底中把 Real 自动改为 Uncertain 的逻辑；保留每轮一个动作和强证据单专家 Fake 直接结案。`fast_real_guard` 参数保留但不再控制该流程；deep/LAST CHECK 未改。
+
+12 图（§14.71 / 本版）：总体正确 4/12→7/12；编辑图判 Fake 1/6→2/6；未编辑真实图误报 0/3→0/3；弃权 8→1；一次调用判对 4→4；调用局部专家 1→4；专家调用总数/平均 12/1.00→15/1.25；平均耗时 17.37→25.27 s；总耗时 208.4→303.2 s；协议违规/格式失败轮 0→0。相对 §14.70（6/12、编辑 2/6、弃权 5、平均调用 2.25、平均耗时 73.37 s），本版总体 +1、弃权 -4、调用 -1.00、耗时 -48.10 s，编辑检出与误报持平。
+
+复核在 7/12 触发：4 张编辑图直接坚持 Real（AS 55810/67038/55526、COL kodak_sub_01），3 张调用 TruFor（COL sub_09 判 Fake；AS 39406/52926 判 Real）。此前仅凭低 PROBE 提交 Real 的 5 张编辑图：实际补测 1/5（sub_09，probe→trufor，TruFor 0.998），补测后判对 1/5，仍判 Real 4/5（55810、67038、55526、kodak_sub_01）。sub_12 保持 PIM 单调用 Fake（20.62 s，2 轮，未触发复核）；Midjourney 165 保持 PROBE 单调用 Fake（15.25 s，2 轮，未触发复核）；ADM 508、SD15 352 也均 PROBE 单调用 Fake。47131 未触发复核，PROBE 单调用 Uncertain。未编辑真图 39406/52926 复核后补 TruFor 再判 Real，无新增误报。
+
+回归：`tests/test_fast_real_guard.py` 25 passed，覆盖低 PROBE 后补测、坚持 Real、无可用局部工具、预算不足、复核轮无合法动作/多动作/非法调用、正常/纠正/预算兜底不再自动改 Uncertain；相关控制器套件 112 passed；全量 `pytest -q` 1797 passed, 4 skipped，1 项既有 batch 数据路径检查失败（worktree 未链接 `variants_g7_b1`，与本次无关）。报告：`sft_data/fast_evidence_ab_20261205/comparison_fixed_real_review/{report.md,per_image.json}`；trace：`sft_data/fast_evidence_ab_20261205/fixed_real_review_12/traces/`。
+
+### §14.73 快判提示对齐与复核轮局部能力校验（2026-12-05）
+
+以 `87b38b3`（§14.72）为基础，只做提示对齐和复核动作校验。统一 `FAST REAL CLOSING` 与固定 Real 复核提示：PROBE 低分只支持真实拍摄倾向，不能回答是否存在后续局部编辑；局部编辑可能肉眼难以察觉，画面看起来自然、找不到明显接缝都不能单独作为排除局部编辑的依据。仅有低 PROBE、尚无有效局部测量且还有可用局部专家和预算时，控制器把 Real 退回复核一次；模型判断一次局部测量是否可能改变总体结论，若可能则自主选择 TruFor 或 PIM；若仍坚持 Real，用一句结合本图和已有证据的理由结案。删除系统提示中“必须先有局部测量才能输出 Real”的绝对要求；保留每轮一个动作和单专家证据充分时直接判 Fake；模型坚持 Real、复核轮无合法动作、无工具/预算时沿用 §14.72 采纳行为，主动 Uncertain 照常处理。
+
+`_fast_review_action_legal` 改为按能力注册表校验：复核轮调用必须是 `local_manipulation` 能力、已注册、未测量、未执行失败；误调其他能力（如未测量全局专家）按复核轮无合法动作处理，采纳复核前 Real。该限制仅作用于固定 Real 复核轮，普通快判轮仍由模型自主选择首调和后续工具。
+
+定向回归：会话同时提供未测量全局专家 `npr` 与局部专家；复核轮调用 `npr` 被拒绝，仅保留 probe，最终 Real；同一结构下调用 `trufor` 正常执行并记录 `called`。`tests/test_fast_real_guard.py` 与 prompt 测试 32 passed；相关控制器套件 106 passed；全量 `pytest -q` 1798 passed, 4 skipped，1 项既有 batch 数据路径检查失败（worktree 未链接 `variants_g7_b1`，与本次无关）。
+
+三个代表案例（§14.72 配置，`fast_real_guard=False`、FIRST LOOK=false、LAST CHECK=false）：
+- COL `canonxt_sub_09`：`pim→trufor→Fake`，3 模型轮，34.91 s；未触发 Real 复核，模型自主先调 PIM、再调 TruFor 复核可靠性，最终 Fake。
+- COL `canonxt_sub_12`：`pim→Fake`，2 模型轮，29.37 s；PIM 单次判 Fake。
+- GenImage Midjourney 165：`probe→Fake`，2 模型轮，36.77 s；PROBE 单次判 Fake。
+三例均判对，协议违规/格式失败轮均为 0。报告：`sft_data/fast_evidence_ab_20261205/prompt_aligned_three/report.md`；trace：同目录 `traces/`。
+
+### §14.74 固定 Real 复核后四张漏检编辑图复跑（2026-12-05）
+
+以 `2acd419`（§14.73）复跑 §14.72 仍漏判的 4 张编辑图：AutoSplice 55810/67038/55526、Columbia `canong3_kodakdcs330_sub_01`；原始 JPEG-q95、Base Qwen non-thinking、三专家、同 cache、FIRST LOOK=false、LAST CHECK=false，从原图开始自主首调、补测和结案。仅复跑与分析，未改代码。
+
+四张全部：首调 probe → 低分 Real → 触发固定 Real 复核 → 复核轮选择 TruFor 并实际执行 → 最终仍 Real。实际调局部专家 4/4，判对 Fake 0/4，仍判 Real 4/4，弃权 0/4；协议违规/格式失败轮均 0。与 §14.72 相比，四张从“复核轮坚持 Real、不调局部专家”变为“实际补调 TruFor”，工具选择改善。
+
+TruFor 响应与编辑掩码（离线）对照：
+| 样本 | 分数 | 高响应 bbox (norm1000) | 高响应在掩码内 | 掩码覆盖 | 高响应区可靠性 | 最终 |
+|---|---:|---|---:|---:|---:|---|
+| AS 55810 | 0.9873 | (523,332,844,563) | 91.4% | 75.5% | 0.704 | Real |
+| AS 67038 | 0.9911 | (359,393,633,530) | 87.6% | 80.9% | 0.800 | Real |
+| AS 55526 | 0.9866 | (0,776,312,997) | 58.2% | 98.1% | 0.718 | Real |
+| COL kodak_sub_01 | 0.9999 | (199,86,900,560) | 99.5% | 97.8% | 0.980 | Real |
+
+模型排除理由均为“画面自然、无明显内容变化、无法确认具体编辑内容”：55810 把桌面高响应解释为压缩/纹理伪影；67038 把动物头部高响应解释为自然交界；55526 把右上角派皮高响应解释为边缘纹理/光照；kodak 把几乎覆盖整个插入场景、可靠性约 0.98 的高响应解释为孔洞自然边缘/阴影。四张仍把“肉眼没看见具体编辑内容”当作排除局部编辑的理由。主要问题已从工具选择转为局部证据判读。
+
+下一步建议：暂不加工具选择规则；下一轮做局部证据判读定向实验，明确“高 TruFor 分数 + 同区域高可靠性 + 响应落在具体内容区域”可作为支持 Fake 的强证据，“画面自然/无明显接缝/无法命名编辑方法”不能单独排除该响应。先只在这四张和少量对照上验证，不扩批、不改专家阈值、不启动 SFT。报告：`sft_data/fast_evidence_ab_20261205/real_review_followup_four/report.md`；trace：同目录 `traces/`。
+
+### §14.75 快判局部证据候选提示（2026-12-05）
+
+以 `b6439b1`（§14.74）为基础，在快判局部证据投递处加一条候选提示：引用本次 `candidate_regions` top 候选（ID、bbox、来源、平均响应、同区可靠性、高响应面积），要求模型下一轮说明热区对应原图什么内容、证据是否支持局部编辑，再按协议只输出一个调用或一个结论。提示写明：TruFor 强异常 + 同区高可靠 + 无具体同区反证时，一位专家足以支持总体 Fake；局部编辑可能肉眼难辨，不必指出改了什么或用何方法；低 PROBE 只支持拍摄来源；排除强响应必须指出能解释热区位置、形状和覆盖范围的具体结构，“画面自然”“没看见接缝”或仅猜测阴影/纹理/压缩不足以排除；PIM 按热图与内容判断，两位局部专家同区响应可作额外支持。只改快判投递，不新增结案门控，deep/LAST CHECK 未改。
+
+6 图（4 编辑 + 2 未编辑真图，§14.74 配置）：
+| 样本 | 调用 | 最终 | 正确 | 耗时 |
+|---|---|---|---|---|
+| AS 55810 | probe→trufor | Real | 否 | 51.79 s |
+| AS 67038 | probe→trufor | Fake | 是 | 31.51 s |
+| AS 55526 | probe→trufor | Real | 否 | 30.19 s |
+| COL kodak_sub_01 | probe→trufor | Fake | 是 | 33.79 s |
+| AS 39406 | probe→trufor→pim | Real | 是 | 39.93 s |
+| AS 52926 | probe→trufor | Real | 是 | 34.10 s |
+
+编辑 4 张：Fake 2/4（67038、kodak_sub_01），仍 Real 2/4（55810、55526），弃权 0/4。未编辑真图 2 张：Real 2/2，新增误报 0/2。总体正确 4/6；专家调用总数/平均 13/2.17；总耗时 221.31 s，平均 36.89 s；协议违规/格式失败轮均 0。候选：55810 c1 `[535,332,703,565]` 0.864/0.704 → Real；67038 c1 `[359,393,637,532]` 0.873/0.800 → Fake；55526 c1 `[0,776,316,1000]` 0.840/0.718 → Real；kodak c1 `[199,86,901,561]` 0.997/0.980 → Fake；39406 c1 `[145,861,523,1000]` 0.733/0.570 → Real；52926 c1 `[0,953,1000,1000]` 0.851/0.953 → Real。
+
+结论：候选提示挽回 2/4 编辑图（均为高可靠性候选），真图无新增误报；55810/55526 仍以“自然纹理/边缘、可能是压缩”排除，未给出能解释热区位置、形状和覆盖范围的具体结构，提示规则尚未稳定执行。67038、kodak 在 TruFor 返回后直接结案；52926 直接结案；39406 额外调 PIM 后结案。报告：`sft_data/fast_evidence_ab_20261205/local_hint_six/report.md`；trace：同目录 `traces/`。
+
+### §14.76 快判 A/B：候选提示（10 对 AutoSplice，2026-12-05）
+
+从现有 AutoSplice 选 10 对未参与快判调规则的编辑前后图，5 对明显 + 5 对隐蔽，每对同源 authentic 对照，共 20 张 JPEG-q95。选源排除此前调试样本及变体（55810、67038、55526、39406、47131、52926、62070、39579、70091、54297、68471、51264、45269、69776、53969、41234、43680、42724、50949 等）。明显组：41242_1、42911_1、43821_1、44492_0、62791_0；隐蔽组：52626_1、53560_0、61270_2、63103_1、67916_2（prior TruFor 0.9867–0.9996）。A=`b6439b1`（无候选提示），B=`a5b99fe`（§14.75 候选提示）；Base Qwen non-thinking、greedy，三专家、同 cache、FIRST LOOK/LAST CHECK=false。
+
+总体：A 正确 14/20、编辑 Fake 6/10、真图误报 2/10、弃权 1/20、首调局部 0/20、实际局部 12/20、调用 32/1.60、平均 33.36 s；B 正确 17/20、编辑 Fake 9/10、真图误报 2/10、弃权 0/20、首调局部 0/20、实际局部 12/20、调用 34/1.70、平均 29.26 s；协议违规/格式失败轮均 0。明显组 A/B：正确 8/10、9/10；编辑 Fake 4/5、5/5；真图误报 1/5、1/5；首调局部 0/5；实际局部编辑/真图 2/5、3/5；调用 15/1.50、16/1.60；平均 31.25、27.96 s。隐蔽组 A/B：正确 6/10、8/10；编辑 Fake 2/5、4/5；真图误报 1/5、1/5；弃权 1、0；首调局部 0/5；实际局部编辑/真图 3/5、4/5；调用 17/1.70、18/1.80；平均 35.48、30.56 s。
+
+挽回：P01 41242（明显，A Real→B Fake）、P07 53560（隐蔽，A Real→B Fake）、P09 63103（隐蔽，A Uncertain→B Fake）；仍忽略：P10 67916（A/B 均 Real；B top 候选近全图 `[0,0,984,757]`，可靠性 0.689，无法落到具体内容）。新增误报：无；两组均有 P02 42911 authentic（PROBE 0.9936）与 P08 61270 authentic（PROBE 0.9921）两张真图误报，均为 PROBE 单调用，候选提示未参与。B 的 P03/P09 authentic 因可靠性中等额外调 PIM，仍 Real。B 对 P01/P07/P09 的强证据理由分别为“候选覆盖人物/自行车、可靠性 0.853、无原图结构解释”“巴士车头变形、可靠性 0.824、无具体反证”“鱼肉主体高响应、可靠性 0.942、无具体反证”，均在 TruFor 返回后直接 Fake；P10 仍以“近全图复杂纹理/压缩”排除。
+
+结论：候选提示把编辑 Fake 6/10→9/10、总体 14/20→17/20，真图误报不增加；首调局部在两个组、两组代码下均为 0/20，提示只作用于局部证据返回后的判读。报告：`sft_data/fast_ab_pairs_20261205/report.md`；trace：同目录 `{A,B}/traces/`；逐图 JSON：`comparison/per_image.json`。
+
+### §14.77 main 与快判 B 的合并判断（2026-12-05）
+
+补跑 main `d6fea6d2` 同一批 20 张 AutoSplice JPEG-q95（5 对明显 + 5 对隐蔽及同源 authentic 对照），同 Base Qwen non-thinking、PROBE/TruFor/PIM、greedy、同 cache、FIRST LOOK/LAST CHECK=false；B=`a5b99fe` 结果直接复用。main：总体正确 13/20；编辑 Fake 6/10；真图误报 1/10；弃权 2/20；首调局部 0/20；实际局部 1/20；调用 21/1.05；平均 17.48 s；总 349.6 s。明显组：正确 7/10、编辑 Fake 3/5、真图误报 1/5、弃权 0、实际局部 0/10、调用 10/1.00、平均 17.62 s。隐蔽组：正确 6/10、编辑 Fake 3/5、真图误报 0/5、弃权 2、实际局部 1/10、调用 11/1.10、平均 17.34 s。B：总体 17/20、编辑 Fake 9/10、真图误报 2/10、弃权 0、实际局部 12/20、调用 34/1.70、平均 29.26 s；明显组正确 9/10、编辑 5/5、真图误报 1/5；隐蔽组正确 8/10、编辑 4/5、真图误报 1/5。
+
+B 挽回 P01 41242、P04 44492、P09 63103；P10 67916 仍忽略；新增误报 P08 61270 authentic（main Uncertain → B Fake）。P02 42911 authentic 是 main/B 共有误报。B 比 main 多 13 次调用，主要用在 P01/P04/P09/P10 的 TruFor 及 P03/P04/P05/P06/P07/P09/P10 真图复核（P03/P09 各多一次 PIM）；平均耗时增加约 67%。
+
+合并决定（2026-12-05，用户确认）：接受该取舍，将截至 `a5b99fec` 的快判运行时代码、相关回归测试和 §14.76/§14.77 结论合入 main；评测数据、批量轨迹和临时分析脚本留在实验分支。已知取舍：总体判对 13/20→17/20、编辑检出 6/10→9/10、真图误报 1/10→2/10、调用 21→34、平均耗时 17.48→29.26 s。
+
+两项待解决问题保留：
+1. PROBE 高分单次结案会误报真图：61270 原图从 main 的 Uncertain 变成 B 的 Fake，本案未调用局部专家。
+2. 固定 Real 复核提高了局部检出，也增加了真图补测：比 main 多出的 13 次调用中，9 次用在真图上（P03/P04/P05/P06/P07/P09/P10 真图复核）。
+
+报告：`sft_data/fast_ab_pairs_20261205/main_vs_B/report.md`；trace：`{main,B}/traces/`。
 
 > 当前分类更新：2026-10-14。以下第1–4节为当前执行清单；后面的旧编号明细仅作历史快照，不再作为并列待办。
 > **归档不等于修复，已实现不等于真实效果已验证。**noise/jpeg/frequency_v2 已退出运行时工具箱
