@@ -89,12 +89,12 @@ class _Scripted:
         return "scripted"
 
 
-def _run(tmp_path, responses, guard=True, last_check=False):
+def _run(tmp_path, responses, guard=True, last_check=False, probe_score=0.2):
     path = tmp_path / "x.png"
     Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
     fsm = ForensicStateMachine(
         _Scripted(responses),
-        {"probe_dino_expert": _Expert("probe_dino_expert", 0.2),
+        {"probe_dino_expert": _Expert("probe_dino_expert", probe_score),
          "trufor_expert": _Expert("trufor_expert", 0.9)},
         logger=SessionLogger(sft_dir=str(tmp_path / "traces")),
         request_mode="fast",
@@ -142,7 +142,8 @@ def test_guard_allows_real_when_the_model_justifies_it(tmp_path):
 
 
 def test_fast_closing_gate_requires_a_decision_before_the_verdict(tmp_path):
-    result = _run(tmp_path, [CALL_PROBE, REAL_NO_CLOSING, REAL], guard=False)
+    result = _run(tmp_path, [CALL_PROBE, REAL_NO_CLOSING, REAL], guard=False,
+                  probe_score=0.95)
     corrections = [turn["value"] for turn in result["conversation"]
                    if turn["from"] == "user"
                    and "专家证据返回后" in turn["value"]]
@@ -155,7 +156,8 @@ def test_fast_closing_gate_requires_a_decision_before_the_verdict(tmp_path):
 
 
 def test_fast_closing_verdict_does_not_require_a_reasoning_block(tmp_path):
-    result = _run(tmp_path, [CALL_PROBE, REAL_CLOSING_ONLY], guard=False)
+    result = _run(tmp_path, [CALL_PROBE, REAL_CLOSING_ONLY], guard=False,
+                  probe_score=0.95)
     assert result["final_verdict"]["verdict"] == "Real"
     assert result["expert_call_count"] == 1
     corrections = [turn["value"] for turn in result["conversation"]
@@ -175,6 +177,39 @@ def test_fast_closing_gate_rejects_yes_with_a_call(tmp_path):
     metadata = json.load(open(result["sft_data_path"], encoding="utf-8"))["metadata"]
     assert metadata["fast_closing_checks"][0]["status"] == "violation"
     assert metadata["fast_closing_checks"][0]["calls"] == ["trufor"]
+
+
+def test_low_probe_real_triggers_evidence_check_then_allows_local_followup(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, REAL, CALL_TRUFOR, FAKE], guard=False)
+    corrections = [turn["value"] for turn in result["conversation"]
+                   if turn["from"] == "user"
+                   and "PROBE 低分只减弱整图生成嫌疑" in turn["value"]]
+    assert len(corrections) == 1
+    assert result["expert_call_count"] == 2
+    assert result["final_verdict"]["verdict"] == "Fake"
+    metadata = json.load(open(result["sft_data_path"], encoding="utf-8"))["metadata"]
+    statuses = [check["status"] for check in metadata["fast_closing_checks"]]
+    assert statuses == ["evidence_check", "pass", "pass"]
+
+
+def test_strong_probe_fake_passes_without_the_low_probe_check(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, FAKE], guard=False, probe_score=0.95)
+    corrections = [turn["value"] for turn in result["conversation"]
+                   if turn["from"] == "user"
+                   and "PROBE 低分只减弱整图生成嫌疑" in turn["value"]]
+    assert corrections == []
+    assert result["expert_call_count"] == 1
+    assert result["final_verdict"]["verdict"] == "Fake"
+
+
+def test_valid_local_measurement_prevents_the_low_probe_real_check(tmp_path):
+    result = _run(tmp_path, [CALL_PROBE, CALL_TRUFOR, REAL], guard=False)
+    corrections = [turn["value"] for turn in result["conversation"]
+                   if turn["from"] == "user"
+                   and "PROBE 低分只减弱整图生成嫌疑" in turn["value"]]
+    assert corrections == []
+    assert result["expert_call_count"] == 2
+    assert result["final_verdict"]["verdict"] == "Real"
 
 
 def test_guard_is_off_in_the_baseline(tmp_path):

@@ -1209,21 +1209,35 @@ class ForensicStateMachine:
                 parsed_closing = Parser.parse_closing(raw_output) or {}
                 closing_violation = self._fast_closing_violation(
                     raw_output, action)
+                evidence_violation = None
+                if (not closing_violation
+                        and not self._fast_real_guard
+                        and not self._last_check
+                        and parsed_closing.get("decision") == "是"
+                        and (candidate_verdict or {}).get("verdict") == "Real"
+                        and self._whole_measurement_low(evidence_chain)
+                        and self._only_whole_measurement(evidence_chain)):
+                    evidence_violation = self._fast_low_probe_real_note(evidence_chain)
                 fast_closing_checks.append({
                     "turn": model_turn_count,
                     "closing": parsed_closing.get("decision"),
                     "reason": parsed_closing.get("reason") or "",
                     "calls": [name for name, _ in action["calls"]],
                     "verdict": (candidate_verdict or {}).get("verdict"),
-                    "status": "violation" if closing_violation else "pass",
+                    "status": ("violation" if closing_violation
+                               else "evidence_check" if evidence_violation
+                               else "pass"),
                     **({"violation": closing_violation}
                        if closing_violation else {}),
+                    **({"evidence_check": evidence_violation}
+                       if evidence_violation else {}),
                 })
-                if closing_violation:
+                if closing_violation or evidence_violation:
                     fast_closing_failed = True
-                    correction = self._format_correction(
+                    correction = (self._format_correction(
                         raw_output, closing_violation,
                         self._known_parser_tools)
+                        if closing_violation else evidence_violation)
                     self._logger.add_system_message(correction)
                     conversation.append({"from": "user", "value": correction})
                     calls, candidate_verdict = [], None
@@ -2948,6 +2962,43 @@ class ForensicStateMachine:
             separations[source_name] = self._reliability_table.weight_of(
                 entry, self._condition)[0]
         return HaltingPolicyV2.expert_weights(separations)
+
+    def _only_whole_measurement(self, evidence_chain: List[dict]) -> bool:
+        """True when every valid measurement is whole-image origin.
+
+        The fast evidence check fires only when PROBE is the sole valid
+        measurement: a valid local return already answers the local question,
+        and a strong PROBE reading is not a low-score Real premise.
+        """
+        valid = [token for token in evidence_chain
+                 if token.get("status", "measured") != "failed"]
+        if not valid:
+            return False
+        capabilities = [self._capability_key(token.get("source"))
+                        for token in valid]
+        if any(cap == "local_manipulation" for cap in capabilities):
+            return False
+        return all(cap == "whole_image_origin" for cap in capabilities)
+
+    def _fast_low_probe_real_note(self, evidence_chain: List[dict]) -> str:
+        failed = {token.get("source") for token in evidence_chain
+                  if token.get("status") == "failed"}
+        local_tools = [
+            self._tool_id(source) for source in
+            self._capabilities.sources_for("local_manipulation")
+            if source in self._experts and source not in failed]
+        names = "、".join(f"`{name}`" for name in local_tools) or "（无）"
+        return (
+            "[System: 快判结案检查：PROBE 低分只减弱整图生成嫌疑，不能支持"
+            "局部无编辑。当前唯一有效测量是 PROBE 低分，局部尚未有效测量。"
+            "请重新回答能否结案。若还有可用局部专家（" + names + "），由你"
+            "选择一位补测，严格按以下格式只输出一个动作：\n"
+            "<closing>否</closing>\n"
+            "<closing_reason>说明要查的具体疑点</closing_reason>\n"
+            "<call_trufor></call_trufor>（或 <call_pim></call_pim>）\n"
+            "若无法补测，输出 <closing>否</closing>、一句原因和 "
+            "<verdict>{\"verdict\": \"Uncertain\", \"report\": \"一句依据\"}"
+            "</verdict>。]")
 
     @staticmethod
     def _fast_closing_violation(text: str, action: dict) -> Optional[str]:

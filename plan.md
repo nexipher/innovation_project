@@ -8383,3 +8383,25 @@ COL sub_12 为 PIM 单调用 Fake，但连续 3 次缺少 closing 块，最终�
 门控 11/12 首轮通过；sub_12 3 次 violation，暴露模型不执行格式纠正的
 边界。报告：`sft_data/fast_evidence_ab_20261205/comparison_gate_v4/`；
 trace：`sft_data/fast_evidence_ab_20261205/closing_gate_v4/traces/`。
+
+### 14.68 2026-12-05 低 PROBE 单调用 Real 证据检查
+
+以 `e907e807` 为对照，在快判结案门控中加入证据检查：仅在
+“closing=是 + Real”、唯一有效测量是 PROBE 低分、局部尚未有效测量时触发。
+复用 `_whole_measurement_low`，提示 PROBE 低分不能支持局部无编辑；要求
+重新回答能否结案，有局部专家时由模型自选一位补测，无法补测可 Uncertain。
+强 PROBE 或强局部 Fake 不受影响；格式纠正入口复用。
+
+12 图（main / e907e80 / low-probe check）：总体正确 7/12、7/12、6/12；
+编辑 Fake 1/6、1/6、1/6；未编辑误报 0/3、0/3、0/3；弃权 0、0、2；
+一次调用判对 6、7、6；平均调用 1.08、1.00、1.00；平均耗时
+20.46、27.19、50.12 s；总耗时 245.6、326.3、601.4 s。
+
+低 PROBE 检查在 8/12 触发（5 编辑漏检 + 3 未编辑真图）；触发后模型
+尝试调用 TruFor，但连续缺少 closing 块，调用被格式门控拒绝，实际没有
+补测。4 张编辑漏检仍 Real，COL sub_09 变 Uncertain；未编辑 47131 变
+Uncertain，AS 52926 仍 Real、未新增误报。Midjourney 仍 probe 单调用 Fake；
+COL sub_12 仍 PIM 单调用 Fake 但 3 次 closing violation。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison_probe_check_v2/`；
+trace：`sft_data/fast_evidence_ab_20261205/closing_gate_probe_check_v2/traces/`。
