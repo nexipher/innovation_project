@@ -1914,3 +1914,146 @@
 * **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`state_machine/evidence_tokenizer.py`、`experts/pim.py`、`utils/evidence_ledger.py`、`scripts/run_deep_eval7.py`、`scripts/analyze_deep_eval24.py`、`plan.md`、`claude_operation_log.md`；新增 `state_machine/candidate_regions.py`、`scripts/analyze_b7_candidates.py`、`tests/test_candidate_regions.py`、`sft_data/multiregion24_20261202/{samples.json,oldB/,candidateB/,comparison/}`、`sft_data/columbia_b7_20261202/`。
 * **执行结果与验证状态**：oldB 23:06:04–23:34:34，24/24、0 failures；candidateB 23:34:49–23:58:18，24/24、0 failures，无运行错误。oldB→candidateB：整图 20→18、局部 14→14、总体 17→18；整图弃权 2→4、局部弃权 5→5、总体弃权 4→3；编辑局部 3/12→4/12；未编辑局部正确 11/12→10/12；未编辑误报 0→0；编辑未定位 9→8；IoU 全部/有框 0.170/0.679→0.163/0.490；平均调用 2.0→1.958；耗时 71.24→58.71 s；PIM 1→1。候选投递 12/12 编辑图，top1/top2/top3 命中 9/9/9；候选命中但 Qwen 局部漏检 5，候选未覆盖 3；Qwen 编辑局部检出 4/12、总体 Fake 7/12；模型明确引用候选编号 2/24（编辑图仅 EB006 一次且候选未覆盖），bbox 数字全命中 7/24（编辑图 5/12，宽松审计）。唯一明确编辑收益 COL sub_05：oldB PIM→probe、Uncertain/Real/Uncertain → candidate PIM→TruFor、Fake/Uncertain/Tampered，PIM 高响应 bbox `[701,223,928,972]`、TruFor `[711,277,917,964]`，PIM 覆盖 TruFor 外 8.0% 编辑 mask；Qwen bbox `[711,277,917,964]` 与 candidate c2 相同。candidateB worktree 全量 `pytest -q`：**1740 passed, 4 skipped**。
 * **置信度或遗留待办（TODO）**：候选定位本身 9/12 命中，但 Qwen 只采用 4 张编辑图；多数候选命中仍按旧 TruFor 区域和“无具体内容变化”结案，候选编号几乎没有进入理由/定位。净效果：编辑局部 +1、未编辑误报 0→0，但局部总数持平（未编辑 EB005 orig Not→Uncertain），整图 -2，总体 +1，定位有框 IoU 下降；不能称为稳定净提升。判定应保留候选作为诊断/SFT 输入，但当前“只投递编号列表”不足以让 Base Qwen 采纳，不据此开展 SFT。样本是新 24 图；Columbia 8 张从 raw TIFF 生成 q95/mask，AutoSplice/EditBench 同源配对，Columbia 官方无同源配对。候选命中用 bbox vs mask bbox IoU>=0.10，top1 宽/full-frame 候选可能高估；单次 greedy，两臂同 cache 但不同运行时段；mask 只在离线使用；未训练、未改阈值/专家测量、未转 final_v2、未使用 EditBench 100 对完整留出集。
+### [2026-12-03 20:31] - §14.63 主线合并（候选证据运行时）
+
+* **当前操作动作**：以最新 `origin/main`（`a36f24b`）为基础，把 `exp/candidate-exclusion-ab` 的 `e57af01` 运行时代码和相关回归测试迁入 main；数据、批量结果、trace 和实验脚本留在原分支。KNOWN_ISSUES 按原编号更新并写入 24 图合并取舍。提交 `d6fea6d`，直接推送 main。
+* **对应计划锚点**：`plan.md` §14.63；`KNOWN_ISSUES.md` 第 1/2/6/8/9 项及合并取舍节。
+* **核心变更说明**：迁入 `main.py`、`mllm/message_builder.py`、`state_machine/{candidate_policy,candidate_regions,controller,evidence_tokenizer}.py`、`utils/evidence_ledger.py`、`scripts/run_deep_eval7.py` 及 `tests/{test_candidate_followups,test_candidate_regions,test_controller}.py`；保留 deep 的 LAST CHECK、候选排除和同区引用逻辑。未迁入数据/批量结果/完整 trace。
+* **涉及/修改的文件清单**：上述运行时与测试文件、`KNOWN_ISSUES.md`、`plan.md`（仅必要说明）。
+* **执行结果与验证状态**：24 图对照 main `a36f24b8`→branch `e57af01`：整图 14→18、总体 16→19、编辑局部 5/12→7/12、编辑 IoU 0.280→0.377、未编辑误报 0→1、平均调用 2.00→2.46；已知 EB065 编辑图自然解释降 Not、EB118 PIM-only 误报。全量 `pytest -q` 1775 passed, 4 skipped；直接推送 main 成功，远端 `d6fea6d`。
+* **置信度或遗留待办（TODO）**：main 只保留运行时和测试，不包含实验数据/trace；后续快判实验从 main `d6fea6d` 开分支进行。
+
+### [2026-12-05 09:35] - §14.64 快判局部证据判断 A/B
+
+* **当前操作动作**：从 main `d6fea6d` 开 `exp/fast-local-evidence`，只改 `mllm/message_builder.py` 的 fast 证据判断：局部编辑肉眼难辨、具体内容区域强证据且无同区具体反证时采纳、一位局部专家可支持总体 Fake、TruFor/PIM 有力证据区分、水印/边缘只排除对应区域、PROBE 只回答整图 AI 生成。12 图小批对照（6 编辑强证据漏检、3 未编辑高响应真图、3 PROBE 单调用生成图），Base Qwen、三专家、同 cache、FIRST LOOK=false、LAST CHECK=false。
+* **对应计划锚点**：`plan.md` §14.64；`sft_data/fast_evidence_ab_20261205/`。
+* **核心变更说明**：新增 `FAST_LOCAL_EVIDENCE_GUIDANCE`/`FAST_LOCAL_EVIDENCE_RULE`，并在 fast 分支追加；deep 分支未改。新增 `scripts/run_fast_evidence_ab.py`、`scripts/analyze_fast_evidence_ab.py`，固定 12 图样本清单。
+* **涉及/修改的文件清单**：修改 `mllm/message_builder.py`、`tests/test_request_mode_prompt.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增运行/分析脚本和 `sft_data/fast_evidence_ab_20261205/`。
+* **执行结果与验证状态**：main→modified 总体 7/12→7/12；编辑 Fake 1/6→2/6；未编辑误报 0/3→0/3；弃权 0→1；平均调用 1.08→1.17；耗时 20.46→23.78 s；挽回 COL sub_09、丢失 Midjourney，4 张编辑仍 probe-only Real；无新增未编辑误报。prompt 目标 18 passed。提交 `0a3da0b`。
+* **置信度或遗留待办（TODO）**：总体无净收益；隐藏编辑仍 probe 首调，主要瓶颈是首调/补测，不是局部证据采纳措辞。
+
+### [2026-12-05 10:55] - §14.65 快判充分证据先结案
+
+* **当前操作动作**：以 `0a3da0b1` 为对照，调整 fast 提示顺序：充分证据直接结案放在补测规则之前；PROBE 强整图 AI 生成直接 Fake，局部强证据直接 Fake；局部未测/未发现编辑/仍有工具不影响已成立的整图 Fake；Real 的局部补测要求只用于准备判 Real。`_state_note()` 增加请求模式参数，快判只在剩余测量可能改变总体结论时提醒补测，去掉无条件“局部未尝试先补测”；深判不变。
+* **对应计划锚点**：`plan.md` §14.65；`sft_data/fast_evidence_fix_20261205/`。
+* **核心变更说明**：修改 `FAST_GUIDANCE`/`FAST_RULE` 和 `_state_note` 的 fast 分支；新增/更新 fast 状态提示回归；未改 deep controller 逻辑。两图重跑：Midjourney 165 probe 单调用 Fake 37.55 s（此前 probe→trufor Uncertain 48.56 s）；COL sub_12 PIM 单调用 Fake 45.89 s（前次 24.9 s）。
+* **涉及/修改的文件清单**：修改 `mllm/message_builder.py`、`state_machine/controller.py`、`tests/test_dual_expert_loop.py`、`tests/test_request_mode_prompt.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增两图样本与结果 `sft_data/fast_evidence_fix_20261205/`。提交 `3c5d3fa`。
+* **执行结果与验证状态**：prompt/状态提示 33 passed，聚焦 87 passed；两图调用顺序和目标达到；全量 1776 passed, 4 skipped（1 项 batch 数据路径检查因 worktree 未链接 `variants_g7_b1` 失败）。
+* **置信度或遗留待办（TODO）**：只验证两图，未扩批；后续 12 图复跑显示总体退化，需逐图分析。
+
+### [2026-12-05 11:06] - §14.66 快判 12 图三版本复跑
+
+* **当前操作动作**：用 `3c5d3fa9` 复跑 §14.64 原 12 图，沿用样本、Base Qwen、三专家、同 cache、FIRST LOOK=false、LAST CHECK=false；复用 main `d6fea6d2` 和上一版 `0a3da0b1`，三版本逐图对照。
+* **对应计划锚点**：`plan.md` §14.66；`sft_data/fast_evidence_ab_20261205/comparison_three/`。
+* **核心变更说明**：只新增分析脚本 `scripts/analyze_fast_evidence_three.py` 和结果，不改代码；逐图记录调用顺序、标签、耗时，变化按首调/补测/证据判读归类。
+* **涉及/修改的文件清单**：新增分析脚本、`comparison_three/`、`fixed_3c5d3fa/`；修改 plan/KNOWN/log。
+* **执行结果与验证状态**：main/上一版/修复版总体 7/12、7/12、6/12；编辑 Fake 1/6、1/6、1/6；未编辑误报 0/3、0/3、1/3；弃权 0、1、2；平均调用 1.08、1.17、1.17；平均耗时 20.46、23.78、28.93 s。Midjourney 恢复 probe Fake；COL sub_09 由 PIM→TruFor Fake 退为 PIM-only Uncertain；AS 52926 新增 probe→trufor→pim Fake 误报。提交 `4940f59`。
+* **置信度或遗留待办（TODO）**：两目标样本达成但 12 图整体退化，不扩批/不合 main。
+
+### [2026-12-05 11:50] - §14.67 快判“先结案判断、再选动作”门控
+
+* **当前操作动作**：以 `4940f598` 为对照，在快判中加入 `<closing>是/否</closing>` + `<closing_reason>` + 一个动作的协议；控制器在成功专家证据返回后的下一轮校验；遗漏或“是+调用”复用格式纠正；首轮仍自主选工具，最终输出仍为总体标签+一句依据。
+* **对应计划锚点**：`plan.md` §14.67；`sft_data/fast_evidence_ab_20261205/comparison_gate_v4/`。
+* **核心变更说明**：`utils/parser.py` 增加 closing 解析；`controller.py` 增加 `_fast_closing_violation`/gate 状态、trace `fast_closing_checks`、fast 状态提示格式提醒；`message_builder.py` 增加 `FAST_CLOSING_PROTOCOL`/`FAST_CLOSING_RULE`；补格式/状态提示回归。deep 不变。
+* **涉及/修改的文件清单**：修改 `mllm/message_builder.py`、`state_machine/controller.py`、`utils/parser.py`、`tests/{test_fast_real_guard,test_shared_first_look_last_check,test_request_mode_prompt,test_dual_expert_loop}.py`、`scripts/analyze_fast_closing_gate.py`、plan/KNOWN/log；新增 `closing_gate_v4/`、`comparison_gate_v4/`。提交 `e907e80`。
+* **执行结果与验证状态**：12 图 main/3c5d3fa9/gate 总体 7/6/7；编辑 Fake 1/1/1；未编辑误报 0/1/0；弃权 0/2/0；一次调用判对 6/6/7；平均调用 1.08/1.17/1.00；平均耗时 20.46/28.93/27.19 s。Midjourney probe Fake；COL sub_12 PIM Fake 但 3 次 closing violation；COL sub_09 未补调；AS 52926 不误报；四张编辑漏检未挽回。全量 1779 passed, 4 skipped（1 项 batch 数据路径失败）。
+* **置信度或遗留待办（TODO）**：11/12 首轮通过，sub_12 暴露模型不执行格式纠正；门控只在格式层，不解决首调/证据判读。
+
+### [2026-12-05 12:41] - §14.68 低 PROBE 单调用 Real 证据检查
+
+* **当前操作动作**：以 `e907e807` 为对照，在快判结案门加入：仅当 closing=是 + Real、唯一有效测量是 PROBE 低分、局部尚未有效测量时触发；复用 `_whole_measurement_low`，提示 PROBE 低分不能支持局部无编辑；要求重新回答能否结案，有局部专家时由模型自选一位补测，无法补测可 Uncertain；强 PROBE/强局部 Fake 不变。
+* **对应计划锚点**：`plan.md` §14.68；`sft_data/fast_evidence_ab_20261205/comparison_probe_check_v2/`。
+* **核心变更说明**：`controller.py` 增加 `_only_whole_measurement`/`_fast_low_probe_real_note`，gate 记录 `evidence_check`；补三条回归（低 PROBE Real 触发、强 PROBE Fake 通过、已有局部测量不触发）。deep 不变。
+* **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`tests/test_fast_real_guard.py`、plan/KNOWN/log；新增 `closing_gate_probe_check_v2/`、`comparison_probe_check_v2/`。提交 `e2fc04c`。
+* **执行结果与验证状态**：12 图 main/e907e80/low-probe 总体 7/7/6；编辑 Fake 1/1/1；未编辑误报 0/0/0；弃权 0/0/2；一次调用判对 6/7/6；平均调用 1.08/1.00/1.00；平均耗时 20.46/27.19/50.12 s。检查在 8/12 触发，无一张补测成功；4 张编辑仍 Real、COL sub_09 变 Uncertain；未编辑 47131 变 Uncertain；AS 52926 不误报。全量 1782 passed, 4 skipped（1 项 batch 数据路径失败）。
+* **置信度或遗留待办（TODO）**：检查能触发，但模型补测调用被格式门控拦住；需要修调用执行与兜底。
+
+### [2026-12-05 13:51] - §14.69 低 PROBE 检查的调用执行与兜底修复
+
+* **当前操作动作**：以 `e2fc04c5` 为对照，修两处执行：(1) 低 PROBE 纠正后缺 `<closing>` 但只有一个合法可用局部调用时，执行该调用，trace 记“否（由调用动作确认）”；明确“是+调用”或多动作仍拒绝。(2) 正常结案与兜底共用低 PROBE 证据检查；只有 PROBE 低分、无有效局部测量时兜底不采纳 Real；无补测/预算耗尽走 Uncertain 并记录原因。强 PROBE/强局部 Fake 不变。
+* **对应计划锚点**：`plan.md` §14.69；`sft_data/fast_evidence_ab_20261205/comparison_probe_check_v3/`。
+* **核心变更说明**：`controller.py` gate 增加 `fast_low_probe_pending`、`allowed_call`、`call_confirmed_no` 记录；新增 `_fast_low_probe_without_local`；closing fallback 和预算兜底都阻止仅 PROBE 低分的 Real，记录 `low_probe_fallback`。补 4 条回归（合法 TruFor 调用执行、兜底不采纳 Real、强 PROBE Fake 通过、格式测试适配）。deep 不变。
+* **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`tests/test_fast_real_guard.py`、plan/KNOWN/log；新增 `closing_gate_probe_check_v3/`、`comparison_probe_check_v3/`。提交 `8a2016f`。
+* **执行结果与验证状态**：12 图 main/e907e80/本版总体 7/7/6；编辑 Fake 1/1/0；未编辑误报 0/0/0；弃权 0/0/2；一次调用判对 6/7/3；平均调用 1.08/1.00/1.75；平均耗时 20.46/27.19/80.0 s；总耗时 245.6/326.3/960.0 s。低 PROBE 触发 8/12，8 张实际执行 TruFor（部分再调 PIM）；局部返回后模型仍不写 closing，0 张编辑挽回，4 张编辑仍 Real、COL sub_09 变 Uncertain；COL sub_12 PIM 单调用变 Uncertain；3 张真图补测后仍 Real、无新增误报/弃权，每张多 1 次专家调用。全量 1784 passed, 4 skipped（1 项 batch 数据路径失败）。
+* **置信度或遗留待办（TODO）**：两个执行问题修复生效，但“局部返回后仍不写 closing / 证据判读为 Real”导致总体 6/12、编辑 Fake 0/6、平均耗时 80 s；暂不扩批、不合 main。分支已推送远端 `8a2016f`。
+
+### [2026-12-05 14:30] - §14.70 快判门控/账本/结案执行修复
+
+* **当前操作动作**：以 `b658ecef` 为对照，修三处快判问题：(1) 每次专家返回后的下一轮，若只缺 `<closing>` 但有且只有一个合法、可用、未执行的工具调用，就执行并 trace 记“否（由调用动作确认）”；“是+调用”、同轮调用+结案、多个调用仍拒绝；纠正提示只给本轮一个合法示例。(2) 快判账本按明确工具名/证据 ID 归属，通用“局部编辑/局部篡改”不再等于 TruFor；PIM-only 通用局部描述放行，明确未调用 TruFor 却引用其分数仍拦截。(3) 账本纠正只接受结案 verdict；纠正输出需有可解析 verdict 且证据引用通过，仅返回工具调用记 `correction_incomplete`；低 PROBE 且无有效局部测量的 Real 在正常结案、账本纠正和兜底统一拦为 Uncertain。
+* **对应计划锚点**：`plan.md` §14.70；`sft_data/fast_evidence_ab_20261205/comparison_exec_fix/`。
+* **核心变更说明**：`controller.py` 的 fast closing gate 允许任意一个尚未执行的合法工具调用以动作确认“否”，不再限定低 PROBE 纠正后的第一次；`_fast_closing_violation` 改为单示例纠正。`utils/evidence_ledger.py` 增加 `GENERIC_LOCAL_WORDS`/`strict_local_aliases`，快判 ledger 屏蔽通用局部措辞；`correction_note(..., verdict_only=True)` 明确只接受 verdict，控制器记录 `correction_incomplete`。低 PROBE 最终检查移除 `adopted_from` 限制，覆盖正常、纠正和兜底。deep 未改。
+* **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`utils/evidence_ledger.py`、`tests/test_fast_real_guard.py`、`tests/test_evidence_ledger.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `sft_data/fast_evidence_ab_20261205/{closing_gate_exec_fix/,comparison_exec_fix/}`。提交 `48ba2e9`。
+* **执行结果与验证状态**：12 图 main/e907e80/本版总体 7/7/6；编辑 Fake 1/1/2；未编辑误报 0/0/0；弃权 0/0/5；一次调用判对 6/7/3；平均调用 1.08/1.00/2.25；平均耗时 20.46/27.19/73.37 s；总耗时 245.6/326.3/880.5 s；格式 violation 15，format_failure_turns 23。三条路径：COL sub_09 `probe→trufor→pim` 合法补测执行并 Fake；COL sub_12 账本通过、最终 Fake，但实际 `pim→trufor→probe` 三次，不是 PIM 单次；Midjourney 165 仍 probe 单调用 Fake 20.5 s。5 张 PROBE-only 编辑漏检中 sub_09 补测后判对，AS 55810/67038、COL kodak_sub_01 变 Uncertain，AS 55526 仍 Real；3 张未编辑真图 39406 Real、47131/52926 Uncertain，无新增误报、新增 2 张弃权、每张多 2 次调用。定向 176 passed；全量 `pytest -q` 1786 passed, 4 skipped（1 项 batch 数据路径检查因 worktree 未链接 `variants_g7_b1` 失败）。
+* **置信度或遗留待办（TODO）**：执行与账本问题已修复，编辑 Fake 0/6→2/6；但补测后大量弃权（5/12，含 2 张真图），平均调用 2.25、平均耗时 73 s，总体仍 6/12。sub_12 未保持 PIM 单次；下一步应减少补测后 Uncertain 并让模型按 closing 格式重写 verdict。暂不扩批、不合 main。
+
+### [2026-12-05 15:19] - §14.71 快判动作语义协议
+
+* **当前操作动作**：以 `48ba2e9`（§14.70）为对照，只改快判结案协议：删除 `<closing>`/`<closing_reason>` 及门控校验、重试和缺失补救；每轮恰好一个动作，动作本身表达能否结案：`<call_*>`=证据不足、继续调用一位可用专家；`<verdict>` Real/Fake=可以结案、report 附一句依据；`<verdict>` Uncertain=证据不足且没有可用补测、report 附一句原因。控制器复用 `Parser.protocol_action`，按实际动作继续调用/结案/弃权；同轮多动作或无合法动作统一按格式错误处理。保留单专家充分 Fake 直接结案，以及仅 PROBE 低分且无有效局部证据时不采纳 Real（正常提交、账本纠正、预算耗尽兜底同一规则）。deep/LAST CHECK 未改。
+* **对应计划锚点**：`plan.md` §14.71；`sft_data/fast_evidence_ab_20261205/{action_protocol_three,action_protocol_12,comparison_action_protocol}/`。
+* **核心变更说明**：`mllm/message_builder.py` 用 `FAST_ACTION_PROTOCOL`/`FAST_ACTION_RULE` 替换 closing 常量；`utils/parser.py` 删除 closing 正则与 `parse_closing`；`state_machine/controller.py` 删除 `require_fast_closing`/`fast_low_probe_pending`/`fast_closing_checks`、`_fast_closing_violation`、`_fast_low_probe_real_note` 及 gate/重试，保留 `_fast_low_probe_without_local` 最终采纳规则；`_state_note()` 改为动作语义；快判无合法动作（含 prose 内调用、无解析 verdict）统一发格式纠正；metadata 删除 `fast_closing_checks`。新增 `scripts/analyze_fast_action_protocol.py`、`samples_three.json`。
+* **涉及/修改的文件清单**：修改 `mllm/message_builder.py`、`utils/parser.py`、`state_machine/controller.py`、`tests/{test_fast_real_guard,test_request_mode_prompt,test_dual_expert_loop,test_shared_first_look_last_check}.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `scripts/analyze_fast_action_protocol.py`、`sft_data/fast_evidence_ab_20261205/{samples_three.json,action_protocol_three/,action_protocol_12/,comparison_action_protocol/,logs/}`。
+* **执行结果与验证状态**：三诊断样本：COL sub_12 PIM 单调用 Fake 29.51 s（2 轮、0 违规）；COL sub_09 PROBE 单调用后给 Real，被低 PROBE 规则改为 Uncertain（0 格式错误，未发起后续调用）；Midjourney 165 PROBE 单调用 Fake 15.33 s（2 轮、0 违规）。12 图（§14.70→本版）：总体正确 6/12→4/12；编辑 Fake 2/6→1/6；未编辑误报 0/3→0/3；弃权 5→8；一次调用判对 3→4；局部调用 9→1；调用总数/平均 27/2.25→12/1.00；平均模型轮 5.17→2.00；平均耗时 73.37→17.37 s；总耗时 880.5→208.4 s；协议违规 0→0，格式失败轮 23→0。逐图：sub_12 PIM 单调用 Fake；AS 55810/67038/55526、COL sub_09/kodak_sub_01 PROBE 单调用 Real 被改 Uncertain；47131 PROBE 单调用 Uncertain；39406/52926 Real 被拦 Uncertain；ADM/SD15/Midjourney 均 PROBE 单调用 Fake。回归：`tests/test_fast_real_guard.py` 20 passed（含正常/纠错/预算兜底三条低 PROBE Real 拦截）；全量 `pytest -q` 1792 passed, 4 skipped（1 项既有 batch 数据路径检查因 worktree 未链接 `variants_g7_b1` 失败，与本次无关）。
+* **置信度或遗留待办（TODO）**：动作协议消除 closing 格式死循环，调用/耗时大幅下降；但模型在 PROBE 低分后直接给 Real、不再补测，低 PROBE 规则将其改为 Uncertain，编辑 Fake 仅 1/6、总体 4/12。12 图除 sub_12 首调 PIM 外没有第二次专家调用，“后续合法调用执行”未在本批模型轨迹中触发，仅由单测覆盖。当前不扩批、不合 main。
+
+### [2026-12-05 16:09] - §14.72 快判固定 Real 复核
+
+* **当前操作动作**：以 `32e4232`（§14.71）为基础，把 `fast_real_guard` 与低 PROBE Real 采纳限制合成一条固定流程，与 FIRST LOOK、LAST CHECK 开关无关：模型提交合法 Real、当前仅有低 PROBE、没有有效局部测量、仍有可用局部专家和预算时，退回复核一次；提示明确“PROBE 低分只支持真实拍摄倾向，不能回答局部编辑”，由模型选择调用一位局部专家，或说明依据后坚持 Real。合法调用实际执行；模型坚持 Real 则采纳，主动 Uncertain 按原协议处理；没有工具/预算或复核轮没有合法动作时，采纳复核前的合法 Real。同一会话最多复核一次。删除快判正常结案、账本纠正和预算兜底中把 Real 自动改为 Uncertain 的逻辑；保留每轮一个动作和强证据单专家 Fake 直接结案。`fast_real_guard` 参数保留但不再控制该流程；deep/LAST CHECK 未改。
+* **对应计划锚点**：`plan.md` §14.72；`sft_data/fast_evidence_ab_20261205/{fixed_real_review_12,comparison_fixed_real_review}/`。
+* **核心变更说明**：`state_machine/controller.py` 新增 `fast_real_review_sent`/`fast_real_review_pending` 与 `_fast_review_action_legal`；复核触发改为固定条件（低 PROBE、无局部测量、有可用局部专家、预算内），复核轮合法调用执行、合法裁决直接处理、无合法动作采纳预复核 Real；删除 `low_probe_fallback` 及正常/纠错/预算兜底三处 Real→Uncertain 转换；trace metadata 增加 `fast_real_review="fixed"`，复核审计记录 `review_action`/`after_check`；`fast_real_guard` 仅保留兼容记录。新增 `scripts/analyze_fast_real_review.py`。测试重写为 25 条固定复核用例。
+* **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`tests/test_fast_real_guard.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `scripts/analyze_fast_real_review.py`、`sft_data/fast_evidence_ab_20261205/{fixed_real_review_12/,comparison_fixed_real_review/}`。
+* **执行结果与验证状态**：定向 `tests/test_fast_real_guard.py` 25 passed（低 PROBE 后补测、坚持 Real、无工具、预算不足、复核轮无合法动作/多动作/非法调用、正常/纠正/预算兜底不再改 Uncertain）；相关控制器套件 112 passed；全量 `pytest -q` 1797 passed, 4 skipped（1 项既有 batch 数据路径检查因 worktree 未链接 `variants_g7_b1` 失败，与本次无关）。12 图（§14.71→本版）：总体正确 4/12→7/12；编辑 Fake 1/6→2/6；未编辑误报 0/3→0/3；弃权 8→1；一次调用判对 4→4；局部调用 1→4；调用总数/平均 12/1.00→15/1.25；平均耗时 17.37→25.27 s；总耗时 208.4→303.2 s；协议违规/格式失败轮 0→0。复核 7/12：4 张编辑坚持 Real（AS 55810/67038/55526、COL kodak_sub_01），3 张调用 TruFor（COL sub_09 判 Fake；AS 39406/52926 判 Real）。5 张低 PROBE 编辑中实际补测 1/5（sub_09，probe→trufor，TruFor 0.998），补测后判对 1/5，仍判 Real 4/5。sub_12 PIM 单调用 Fake 20.62 s（2 轮，未触发复核）；Midjourney 165 PROBE 单调用 Fake 15.25 s（2 轮，未触发复核）；ADM/SD15 也 PROBE 单调用 Fake；47131 PROBE 单调用 Uncertain；39406/52926 复核后补 TruFor 再判 Real，无新增误报。
+* **置信度或遗留待办（TODO）**：固定复核把 §14.71 的 4/12 提升到 7/12，弃权 8→1，代价是平均调用 1.00→1.25、平均耗时 17.37→25.27 s；编辑 Fake 仍仅 2/6，5 张低 PROBE 编辑中 4 张复核后仍坚持 Real，只有 sub_09 补测挽回。相对 §14.70 总体 +1、弃权 -4、调用 -1.00、耗时 -48.10 s。当前不扩批、不合 main。
+
+### [2026-12-05 16:37] - §14.73 快判提示对齐与复核轮局部能力校验
+
+* **当前操作动作**：以 `87b38b3`（§14.72）为基础，只做提示对齐和复核动作校验。统一 `FAST REAL CLOSING` 与 controller 固定 Real 复核提示：PROBE 低分只支持真实拍摄倾向，不能回答是否存在后续局部编辑；局部编辑可能肉眼难以察觉，画面看起来自然、找不到明显接缝都不能单独排除局部编辑。仅有低 PROBE、尚无有效局部测量且还有可用局部专家和预算时，控制器把 Real 退回复核一次；模型判断一次局部测量是否可能改变总体结论，若可能自主选择 TruFor/PIM，若坚持 Real 用一句结合本图和已有证据的理由结案。删除系统提示“必须先有局部测量才能输出 Real”的绝对要求；保留每轮一个动作、单专家充分 Fake 直接判 Fake、§14.72 的采纳行为。`_fast_review_action_legal` 改为按 `local_manipulation` 能力校验，要求已注册、未测量、未失败；复核轮误调其他能力按无合法动作处理、采纳原 Real；普通快判轮不受限。
+* **对应计划锚点**：`plan.md` §14.73；`sft_data/fast_evidence_ab_20261205/prompt_aligned_three/`。
+* **核心变更说明**：`mllm/message_builder.py` 修改 `FAST_GUIDANCE` 的 REAL 段与 `FAST_RULE` 第 11 条；`state_machine/controller.py` 修改固定 Real 复核提示，并在 `_fast_review_action_legal` 增加 `_capability_key(source) == "local_manipulation"` 校验；`tests/test_request_mode_prompt.py` 更新提示断言；`tests/test_fast_real_guard.py` 新增“未测量全局专家 npr + 局部专家”的定向回归，验证复核轮拒绝全局调用、保留原 Real，且合法 TruFor 调用正常执行。
+* **涉及/修改的文件清单**：修改 `mllm/message_builder.py`、`state_machine/controller.py`、`tests/test_request_mode_prompt.py`、`tests/test_fast_real_guard.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `sft_data/fast_evidence_ab_20261205/prompt_aligned_three/`（records、traces、report.md）。
+* **执行结果与验证状态**：定向 `tests/test_fast_real_guard.py` + `tests/test_request_mode_prompt.py` 32 passed；相关控制器套件 106 passed；全量 `pytest -q` 1798 passed, 4 skipped（1 项既有 batch 数据路径检查因 worktree 未链接 `variants_g7_b1` 失败，与本次无关）。三例（§14.72 配置，`fast_real_guard=False`、FIRST LOOK=false、LAST CHECK=false）：COL sub_09 `pim→trufor→Fake`，3 模型轮，34.91 s，未触发 Real 复核，模型自主先调 PIM、再调 TruFor 复核可靠性；COL sub_12 `pim→Fake`，2 轮，29.37 s；GenImage Midjourney 165 `probe→Fake`，2 轮，36.77 s。三例均判对，协议违规/格式失败轮均为 0。
+* **置信度或遗留待办（TODO）**：提示对齐后 sub_09 不再先提交低 PROBE Real，而是自主 PIM→TruFor 并判 Fake；sub_12/Midjourney 单次路径保持。仅三例，不扩跑 12 图、不对剩余四个漏检样本加规则、不启动 SFT。当前不扩批、不合 main。
+
+### [2026-12-05 16:52] - §14.74 固定 Real 复核后四张漏检编辑图复跑
+
+* **当前操作动作**：用 `2acd419`（§14.73）复跑 §14.72 仍漏判的 4 张编辑图：AutoSplice 55810/67038/55526、Columbia `canong3_kodakdcs330_sub_01`；原始 JPEG-q95、Base Qwen non-thinking、三专家、同 cache、FIRST LOOK=false、LAST CHECK=false，从原图开始自主首调、补测和结案。仅复跑与分析，未改代码。
+* **对应计划锚点**：`plan.md` §14.74；`sft_data/fast_evidence_ab_20261205/real_review_followup_four/`。
+* **核心变更说明**：无代码改动；新增 `samples_four.json`、运行结果、trace 和逐图报告。对照 §14.72 的 `fixed_real_review_12`，并从共享 TruFor cache 的原始 `result.npz` 计算高响应与离线编辑掩码的重合度、高响应区平均可靠性。
+* **涉及/修改的文件清单**：新增 `sft_data/fast_evidence_ab_20261205/{samples_four.json,real_review_followup_four/}`；修改 `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：四张全部首调 probe → 低分 Real → 固定 Real 复核 → 复核轮 `call` TruFor → 最终 Real。实际调局部专家 4/4、判对 Fake 0/4、仍判 Real 4/4、弃权 0/4；协议违规/格式失败轮均 0。TruFor 分数 0.9873/0.9911/0.9866/0.9999；高响应落在编辑掩码内 91.4%/87.6%/58.2%/99.5%，掩码被覆盖 75.5%/80.9%/98.1%/97.8%，高响应区平均可靠性 0.704/0.800/0.718/0.980。模型最终理由均以“画面自然、无明显内容变化、无法确认具体编辑内容”排除高响应：55810 称压缩/纹理伪影；67038 称动物与土壤交界自然；55526 称派边缘纹理/光照；kodak 称孔洞自然边缘/阴影（异常图几乎等于插入场景、可靠性约 0.98）。
+* **置信度或遗留待办（TODO）**：与 §14.72 相比，四张从“复核轮坚持 Real、不调局部专家”变为“实际补调 TruFor”，工具选择改善；但全部仍 Real，主要问题转为证据判读。下一步建议做局部证据判读定向实验：明确高 TruFor 分数 + 同区域高可靠性 + 响应落在具体内容区域可作为支持 Fake 的强证据，“画面自然/无明显接缝/无法命名编辑方法”不能单独排除该响应；先只在这四张和少量对照验证，不扩批、不改专家阈值、不启动 SFT。
+
+### [2026-12-05 17:12] - §14.75 快判局部证据候选提示
+
+* **当前操作动作**：以 `b6439b1`（§14.74）为基础，在快判局部证据投递处加一条候选提示：引用本次 `candidate_regions` top 候选（ID、bbox、来源、平均响应、同区可靠性、高响应面积），要求模型下一轮说明热区对应原图什么内容、证据是否支持局部编辑，再按现有协议只输出一个调用或一个结论。提示写明 TruFor 强异常 + 同区高可靠 + 无具体同区反证时一位专家足以支持总体 Fake；局部编辑可能肉眼难辨，不必指出改了什么或用何方法；低 PROBE 只支持拍摄来源；排除强响应必须指出能解释热区位置、形状和覆盖范围的具体结构，“画面自然”“没看见接缝”或仅猜测阴影/纹理/压缩不足以排除；PIM 按热图与内容判断，两位局部专家同区响应可作额外支持，证据有歧义时由模型决定补测或 Uncertain。只改快判投递，不新增结案门控，deep/LAST CHECK 未改。
+* **对应计划锚点**：`plan.md` §14.75；`sft_data/fast_evidence_ab_20261205/local_hint_six/`。
+* **核心变更说明**：`state_machine/controller.py` 在快判局部证据返回后调用新增 `_fast_local_evidence_note`，从本次 token 的 `candidate_regions` 取 top1 候选生成 system note；记录 `fast_local_evidence_hints` 到 final_verdict 与 counters。新增测试 `test_fast_local_evidence_hint_uses_actual_candidates`。未改证据字段、阈值、结案门控或 deep 路径。
+* **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`tests/test_fast_real_guard.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `sft_data/fast_evidence_ab_20261205/{samples_six.json,local_hint_six/}`。
+* **执行结果与验证状态**：定向 `tests/test_fast_real_guard.py` 27 passed；相关控制器套件 112 passed；全量 `pytest -q` 1799 passed, 4 skipped（1 项既有 batch 数据路径检查因 worktree 未链接 `variants_g7_b1` 失败，与本次无关）。6 图（4 编辑 + 2 真图，§14.74 配置）：55810 probe→trufor→Real（51.79 s）；67038 probe→trufor→Fake（31.51 s）；55526 probe→trufor→Real（30.19 s）；kodak probe→trufor→Fake（33.79 s）；39406 probe→trufor→pim→Real（39.93 s）；52926 probe→trufor→Real（34.10 s）。编辑 Fake 2/4、仍 Real 2/4、弃权 0/4；真图 Real 2/2、新增误报 0/2；总体正确 4/6；平均调用 2.17，平均耗时 36.89 s，总耗时 221.31 s；协议违规/格式失败轮均 0。候选：55810 c1 [535,332,703,565] 0.864/0.704；67038 c1 [359,393,637,532] 0.873/0.800；55526 c1 [0,776,316,1000] 0.840/0.718；kodak c1 [199,86,901,561] 0.997/0.980；39406 c1 [145,861,523,1000] 0.733/0.570；52926 c1 [0,953,1000,1000] 0.851/0.953。
+* **置信度或遗留待办（TODO）**：候选提示挽回 2/4 编辑图（均为高可靠性候选），真图无新增误报；55810/55526 仍以“自然纹理/边缘、可能是压缩”排除，未给出能解释热区位置、形状和覆盖范围的具体结构，提示规则尚未稳定执行。67038/kodak 在 TruFor 返回后直接结案，52926 直接结案，39406 额外调 PIM 后结案。不扩批、不启动 SFT。
+
+### [2026-12-05 17:47] - §14.76 快判 A/B：候选提示（10 对 AutoSplice）
+
+* **当前操作动作**：从现有 AutoSplice 选 10 对未参与快判调规则的编辑前后图，5 对明显 + 5 对隐蔽，每对同源 authentic 对照，共 20 张 JPEG-q95；选源排除此前调试样本及变体（55810、67038、55526、39406、47131、52926、62070、39579、70091、54297、68471、51264、45269、69776、53969、41234、43680、42724、50949 等）。A 组用 `b6439b1`（无候选提示），B 组用 `a5b99fe`（§14.75 候选提示）；Base Qwen non-thinking、greedy，三专家、同 cache、FIRST LOOK/LAST CHECK=false，每次一张图自主首调、补测、结案。仅做快判对照，未改运行时代码、未跑深判、未启动 SFT。
+* **对应计划锚点**：`plan.md` §14.76；`sft_data/fast_ab_pairs_20261205/`。
+* **核心变更说明**：无运行时改动；新增 `sft_data/fast_ab_pairs_20261205/samples.json`（10 对：明显 41242_1、42911_1、43821_1、44492_0、62791_0；隐蔽 52626_1、53560_0、61270_2、63103_1、67916_2；隐蔽组 prior TruFor 0.9867–0.9996）、A/B 结果与 trace、`scripts/analyze_fast_ab_pairs.py`。
+* **涉及/修改的文件清单**：新增 `scripts/analyze_fast_ab_pairs.py`、`sft_data/fast_ab_pairs_20261205/{samples.json,A/,B/,comparison/,report.md}`；修改 `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：A：正确 14/20、编辑 Fake 6/10、真图误报 2/10、弃权 1/20、首调局部 0/20、实际局部 12/20、调用 32/1.60、平均 33.36 s、总 667.3 s。B：正确 17/20、编辑 Fake 9/10、真图误报 2/10、弃权 0/20、首调局部 0/20、实际局部 12/20、调用 34/1.70、平均 29.26 s、总 585.2 s；协议违规/格式失败轮均 0。明显组 A/B：正确 8/10、9/10；编辑 Fake 4/5、5/5；真图误报 1/5、1/5；首调局部 0/5；实际局部编辑/真图 2/5、3/5；调用 15/1.50、16/1.60；平均 31.25、27.96 s。隐蔽组 A/B：正确 6/10、8/10；编辑 Fake 2/5、4/5；真图误报 1/5、1/5；弃权 1、0；首调局部 0/5；实际局部编辑/真图 3/5、4/5；调用 17/1.70、18/1.80；平均 35.48、30.56 s。挽回 P01 41242、P07 53560、P09 63103；仍忽略 P10 67916（B top 候选近全图 `[0,0,984,757]`，可靠性 0.689）；新增误报无；两组均有 P02 42911 authentic（PROBE 0.9936）与 P08 61270 authentic（PROBE 0.9921）两张 PROBE 单调用误报。B 对 P01/P07/P09 的强证据理由分别引用候选覆盖人物/自行车+可靠性 0.853、巴士车头变形+0.824、鱼肉主体+0.942，均在 TruFor 返回后直接 Fake；P10 仍以近全图复杂纹理/压缩排除。
+* **置信度或遗留待办（TODO）**：候选提示使编辑 Fake 6/10→9/10、总体 14/20→17/20，真图误报不增加；首调局部在两个组、两组代码下均为 0/20，提示只影响局部证据返回后的判读。P10 近全图候选与两张 PROBE 真图误报是后续是否改深判前要决定的问题；按用户要求先停在此轮，不改深判、不扩批、不启动 SFT。
+
+### [2026-12-05 18:22] - §14.77 main 与快判 B 的合并判断
+
+* **当前操作动作**：按 §14.76 样本补跑 main `d6fea6d2` 一组 20 张 AutoSplice JPEG-q95（5 对明显 + 5 对隐蔽及同源 authentic 对照），同 Base Qwen non-thinking、PROBE/TruFor/PIM、greedy、同 cache、FIRST LOOK/LAST CHECK=false；直接复用 B=`a5b99fe` 已有结果，不重跑 A/B。逐图对比 main 与 B，按合并门槛判断是否合入 main；本轮不跑深判、不启动 SFT。
+* **对应计划锚点**：`plan.md` §14.77；`sft_data/fast_ab_pairs_20261205/main_vs_B/`。
+* **核心变更说明**：无运行时代码改动；main 补跑使用实验分支 runner 的临时副本（未提交 main），结果/trace 复制到实验分支；新增 `sft_data/fast_ab_pairs_20261205/{main/,main_vs_B/,comparison_main_vs_B/}` 和 main/B 对照报告。main 工作树的临时 runner/samples 在分析后清理，main 保持 `d6fea6d2` 不变。
+* **涉及/修改的文件清单**：新增/复制 `sft_data/fast_ab_pairs_20261205/main/`、`main_vs_B/report.md`、`comparison_main_vs_B/`；修改 `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：main 20/20、0 failures；总体正确 13/20；编辑 Fake 6/10；真图误报 1/10；弃权 2/20；首调局部 0/20；实际局部 1/20；调用 21/1.05；平均 17.48 s；总 349.6 s；协议违规/格式失败轮 0。明显组：正确 7/10、编辑 Fake 3/5、真图误报 1/5、弃权 0、实际局部 0/10、调用 10/1.00、平均 17.62 s。隐蔽组：正确 6/10、编辑 Fake 3/5、真图误报 0/5、弃权 2、实际局部 1/10、调用 11/1.10、平均 17.34 s。B：正确 17/20、编辑 Fake 9/10、真图误报 2/10、弃权 0、实际局部 12/20、调用 34/1.70、平均 29.26 s。B 挽回 P01 41242、P04 44492、P09 63103；P10 67916 仍忽略；新增误报 P08 61270 authentic（main Uncertain→B Fake）；P02 42911 authentic 为共有误报。B 比 main 多 13 次调用，主要用在 P01/P04/P09/P10 的 TruFor 及 P03/P04/P05/P06/P07/P09/P10 真图复核（P03/P09 各多一次 PIM）；平均耗时增加约 67%。
+* **置信度或遗留待办（TODO）**：编辑检出和总体判对提升，但真图误报 1/10→2/10 增加，且调用/耗时明显增加。**后续用户确认接受该取舍并合入 main，见 §14.78；两项待解决问题为 P08 PROBE 单调用误报、13 次额外调用中 9 次用于真图。** P10 近全图候选仍忽略；深判对照下一轮单独开展。
+
+### [2026-12-05 18:38] - §14.78 快判运行时代码合入 main
+
+* **当前操作动作**：以 `origin/main` `d6fea6d2` 为基线，从 `exp/fast-local-evidence`（`0234496`）整合截至 `a5b99fec` 的快判运行时代码、相关回归测试，以及 §14.76/§14.77 的 plan/KNOWN 结论；评测数据、批量轨迹和临时分析脚本留在实验分支。按用户确认接受同批 20 图取舍：总体判对 13/20→17/20、编辑检出 6/10→9/10、真图误报 1/10→2/10、调用 21→34、平均耗时 17.48→29.26 s。
+* **对应计划锚点**：`plan.md` §14.76/§14.77；`KNOWN_ISSUES.md` 原编号第 1/7/9/11 项及 §14.77；实验分支 `sft_data/fast_ab_pairs_20261205/`。
+* **核心变更说明**：合入 `mllm/message_builder.py`、`state_machine/controller.py`、`utils/evidence_ledger.py` 的快判路径：局部证据提示、CLOSE FIRST、每轮一个动作协议、固定 Real 复核、复核轮局部能力校验、候选提示；对应更新 `tests/test_fast_real_guard.py`、`tests/test_request_mode_prompt.py`、`tests/test_dual_expert_loop.py`、`tests/test_shared_first_look_last_check.py`、`tests/test_evidence_ledger.py`。未合入评测数据、trace、`scripts/analyze_fast_*` 临时分析脚本；deep 路径无有意改变。
+* **涉及/修改的文件清单**：main 修改 `mllm/message_builder.py`、`state_machine/controller.py`、`utils/evidence_ledger.py`、`tests/test_fast_real_guard.py`、`tests/test_request_mode_prompt.py`、`tests/test_dual_expert_loop.py`、`tests/test_shared_first_look_last_check.py`、`tests/test_evidence_ledger.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；实验分支保留 `sft_data/fast_evidence_ab_20261205/`、`sft_data/fast_ab_pairs_20261205/`、分析脚本和全部批量 trace。
+* **执行结果与验证状态**：main 合并提交 `1f7fa85`（`feat(plan-14.76): merge fast local evidence runtime into main`）。快判相关回归 **206 passed**；全量 `pytest -q` **1800 passed, 4 skipped**，0 failures。KNOWN_ISSUES 保留原编号并记录两项待解决问题：(1) PROBE 高分单次结案会误报真图，61270 原图从 main 的 Uncertain 变为 B 的 Fake，未调用局部专家；(2) 固定 Real 复核提高局部检出，也增加真图补测，比 main 多出的 13 次调用中 9 次用在真图。本轮同时把 12.3–12.5 的实验 operation log（§14.63–§14.77）汇总进 main 本文件。
+* **置信度或遗留待办（TODO）**：main 已本地提交 `1f7fa85`，尚待手动推送 `origin/main`；实验分支保留在 `0234496`。按用户要求合并后停下，深判实验下一轮单独开展；不扩批、不启动 SFT。
