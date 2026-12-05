@@ -8489,3 +8489,35 @@ PROBE 低分后直接给 Real、不再补测，低 PROBE 规则把它改为 Unce
 报告：`sft_data/fast_evidence_ab_20261205/comparison_action_protocol/`；
 trace：`sft_data/fast_evidence_ab_20261205/action_protocol_12/traces/`、
 `action_protocol_three/traces/`。
+
+### 14.72 2026-12-05 快判固定 Real 复核
+
+以 `32e4232`（§14.71）为基础，把 `fast_real_guard` 与低 PROBE Real 采纳限制
+合成一条固定流程，与 FIRST LOOK、LAST CHECK 开关无关：模型提交合法 Real、
+当前仅有低 PROBE、没有有效局部测量、仍有可用局部专家和预算时，退回复核
+一次；提示明确“PROBE 低分只支持真实拍摄倾向，不能回答局部编辑”，由模型
+选择调用一位局部专家，或说明依据后坚持 Real。合法调用实际执行；模型坚持
+Real 则采纳，主动 Uncertain 按原协议处理；没有工具/预算或复核轮没有合法
+动作时，采纳复核前的合法 Real。同一会话最多复核一次。删除快判正常结案、
+账本纠正和预算兜底中把 Real 自动改为 Uncertain 的逻辑；保留每轮一个动作和
+强证据单专家 Fake 直接结案。`fast_real_guard` 参数保留但不再控制该流程；
+deep/LAST CHECK 未改。
+
+12 图（§14.71 / 本版）：总体正确 4/12、7/12；编辑 Fake 1/6、2/6；未编辑
+误报 0/3、0/3；弃权 8、1；一次调用判对 4、4；调用局部专家 1、4；专家调用
+总数/平均 12/1.00、15/1.25；平均耗时 17.37、25.27 s；总耗时 208.4、
+303.2 s；协议违规/格式失败轮均 0。相对 §14.70（6/12、编辑 2/6、弃权 5、
+平均调用 2.25、平均耗时 73.37 s），本版总体 +1、弃权 -4、调用 -1.00、
+耗时 -48.10 s，编辑检出与误报持平。
+
+复核在 7/12 触发：4 张编辑坚持 Real（AS 55810/67038/55526、COL
+kodak_sub_01），3 张调用 TruFor（COL sub_09 判 Fake；AS 39406/52926
+判 Real）。此前仅凭低 PROBE 提交 Real 的 5 张编辑图：实际补测 1/5
+（sub_09，probe→trufor，TruFor 0.998），补测后判对 1/5，仍判 Real 4/5。
+sub_12 保持 PIM 单调用 Fake（20.62 s，2 轮，未触发复核）；Midjourney 165
+保持 PROBE 单调用 Fake（15.25 s，2 轮，未触发复核）；ADM 508、SD15 352
+也均 PROBE 单调用 Fake。47131 未触发复核，PROBE 单调用 Uncertain；
+39406/52926 复核后补 TruFor 再判 Real，无新增误报。
+
+报告：`sft_data/fast_evidence_ab_20261205/comparison_fixed_real_review/`；
+trace：`sft_data/fast_evidence_ab_20261205/fixed_real_review_12/traces/`。
