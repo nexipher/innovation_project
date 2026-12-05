@@ -8521,3 +8521,41 @@ sub_12 保持 PIM 单调用 Fake（20.62 s，2 轮，未触发复核）；Midjou
 
 报告：`sft_data/fast_evidence_ab_20261205/comparison_fixed_real_review/`；
 trace：`sft_data/fast_evidence_ab_20261205/fixed_real_review_12/traces/`。
+
+### 14.73 2026-12-05 快判提示对齐与复核轮局部能力校验
+
+以 `87b38b3`（§14.72）为基础，只做提示对齐和复核动作校验。统一
+`FAST REAL CLOSING` 与固定 Real 复核提示：PROBE 低分只支持真实拍摄
+倾向，不能回答是否存在后续局部编辑；局部编辑可能肉眼难以察觉，画面
+看起来自然、找不到明显接缝都不能单独作为排除局部编辑的依据。仅有低
+PROBE、尚无有效局部测量且还有可用局部专家和预算时，控制器把 Real 退
+回复核一次；模型判断一次局部测量是否可能改变总体结论，若可能则自主
+选择 TruFor 或 PIM，若仍坚持 Real 则用一句结合本图和已有证据的理由
+结案。删除系统提示中“必须先有局部测量才能输出 Real”的绝对要求；保留
+每轮一个动作和单专家证据充分时直接判 Fake。模型坚持 Real、复核轮没有
+合法动作、没有工具或预算时沿用 §14.72 的采纳行为；主动 Uncertain 照常
+处理。
+
+`_fast_review_action_legal` 改为按能力注册表校验：复核轮的调用必须是
+`local_manipulation` 能力、已注册、未测量、未执行失败；误调其他能力
+（例如尚未测量的全局专家）按复核轮无合法动作处理，采纳复核前的 Real。
+该限制仅作用于固定 Real 复核轮，普通快判轮仍由模型自主选择首调和后续
+工具。
+
+定向回归：会话同时提供未测量的全局专家 `npr` 和局部专家；复核轮调用
+`npr` 被拒绝、保留原 Real 且不多执行；同一会话结构中调用 `trufor` 正常
+执行并记录 `called`。
+
+三个代表案例（§14.72 配置，`fast_real_guard=False`、FIRST LOOK=false、
+LAST CHECK=false）：
+- COL `canonxt_sub_09`：pim→trufor→Fake，3 模型轮，34.91 s；未触发
+  Real 复核，模型自主先调 PIM、再调 TruFor 复核可靠性，最终 Fake。
+- COL `canonxt_sub_12`：pim→Fake，2 模型轮，29.37 s；PIM 单次判 Fake。
+- GenImage Midjourney 165：probe→Fake，2 模型轮，36.77 s；PROBE 单次
+  判 Fake。
+三例均判对，协议违规/格式失败轮均为 0。
+
+回归：`tests/test_fast_real_guard.py` 与 prompt 测试 32 passed；相关控制器
+套件 106 passed；全量 `pytest -q` 1798 passed, 4 skipped（1 项既有 batch
+数据路径检查失败，与本次无关）。报告：`sft_data/fast_evidence_ab_20261205/
+prompt_aligned_three/report.md`；trace：同目录 `traces/`。

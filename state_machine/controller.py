@@ -2122,15 +2122,17 @@ class ForensicStateMachine:
                         note = (
                             "[System: 快判 Real 复核：当前唯一有效测量是 PROBE "
                             "低分，没有有效局部测量。PROBE 低分只支持真实拍摄"
-                            "倾向，不能回答图像是否存在局部编辑。请结合原图"
-                            "判断：若仍有具体或较弱的局部疑点，调用一位可用"
-                            "局部专家（" + "、".join(
+                            "倾向，不能回答是否存在后续局部编辑。局部编辑可能"
+                            "肉眼难以察觉；画面看起来自然、找不到明显接缝，"
+                            "都不能单独作为排除局部编辑的依据。请判断一次局部"
+                            "测量是否可能改变总体结论：若可能，自主选择一位"
+                            "可用局部专家（" + "、".join(
                                 f"`{name}`" for name in local_tools)
-                            + "，由你选择，只输出一个 <call_x>）；若你根据"
-                            "原图和现有证据坚持 Real，请说明具体依据并只输出"
-                            "一个 <verdict> Real；若证据不足且无法补测，输出"
-                            " <verdict> Uncertain 并说明原因。本轮只输出一个"
-                            "动作。同一会话只复核这一次。]"
+                            + "，由你选择，只输出一个 <call_x>）；若你结合"
+                            "本图和已有证据仍坚持 Real，请用一句理由说明并只"
+                            "输出一个 <verdict> Real。若证据不足且无法补测，"
+                            "输出 <verdict> Uncertain 并说明原因。本轮只输出"
+                            "一个动作。同一会话只复核这一次。]"
                         )
                         review_notes.append(note)
                 # One closing-gap correction.  It fires only when the model's
@@ -3006,10 +3008,12 @@ class ForensicStateMachine:
                                   failed_sources: set) -> bool:
         """One legal action in the fixed Real-review response.
 
-        A call is legal only when it names a served expert that has not been
-        measured or failed.  A verdict is legal only with a legal label and a
-        report sentence.  Everything else counts as "no legal action", and
-        the controller adopts the Real that triggered the review.
+        A call is legal only when it names a served local-manipulation expert
+        that has not been measured or failed.  The capability comes from the
+        registry, not a hard-coded tool name.  A verdict is legal only with a
+        legal label and a report sentence.  Everything else counts as "no
+        legal action", and the controller adopts the Real that triggered the
+        review.
         """
         if action.get("violation"):
             return False
@@ -3020,6 +3024,8 @@ class ForensicStateMachine:
             name, _ = calls[0]
             source = self._expert_by_call.get(name)
             return bool(source
+                        and self._capability_key(source)
+                        == "local_manipulation"
                         and source not in measured_sources
                         and source not in failed_sources)
         verdict = (candidate_verdict or {}).get("verdict")

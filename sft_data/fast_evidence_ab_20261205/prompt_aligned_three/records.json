@@ -1,0 +1,114 @@
+[
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_12__edited",
+    "dataset": "Columbia",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_12__spliced.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_12__camera2.png",
+    "prior": "columbia fast_run_guard: verdict Real, executed TruFor 0.909855",
+    "note": "prior fast miss despite strong TruFor",
+    "arm": "prompt_aligned_three",
+    "verdict": "Fake",
+    "report": "工具状态：已测量 pim(E-bc5487633e)；失败 无；未调用 probe、trufor。 局部编辑嫌疑（PIM 异常热图高响应区域）支持整体为 AI 生成或局部篡改，整图来源未测但不影响结论",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": true,
+    "local_called": true,
+    "expert_calls": 1,
+    "model_turns": 2,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 29.37,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/prompt_aligned_three/traces/forensic_sft_session_20261205_163443_canong3_canonxt_sub_12__spliced.json",
+    "executed_order": [
+      "pim"
+    ],
+    "first_tool": "pim",
+    "scores": {},
+    "pim_map_stats": {
+      "anomaly_peak": 0.9803921580314636,
+      "anomaly_peak_normalized_1000": [
+        25,
+        89
+      ],
+      "high_response_fraction": 0.22477998772024485
+    }
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_09__edited",
+    "dataset": "Columbia",
+    "class": "edited_strong_local",
+    "edited": true,
+    "path": "sft_data/columbia_uncompressed_20261201/inputs_q95/canong3_canonxt_sub_09__spliced.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "Real",
+    "local_truth": "Tampered",
+    "mask_path": "sft_data/columbia_uncompressed_20261201/masks/canong3_canonxt_sub_09__camera2.png",
+    "prior": "columbia fast_run_guard: verdict Real, executed TruFor 0.998227",
+    "note": "prior fast miss despite strong TruFor",
+    "arm": "prompt_aligned_three",
+    "verdict": "Fake",
+    "report": "工具状态：已测量 trufor(E-a9a1ed34af)、pim(E-59c912624a)；失败 无；未调用 probe。 局部编辑证据强烈（TruFor 分数 0.9982，高可靠性），但整图来源未测",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": false,
+    "local_called": true,
+    "expert_calls": 2,
+    "model_turns": 3,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 34.91,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/prompt_aligned_three/traces/forensic_sft_session_20261205_163512_canong3_canonxt_sub_09__spliced.json",
+    "executed_order": [
+      "pim",
+      "trufor"
+    ],
+    "first_tool": "pim",
+    "scores": {
+      "trufor": 0.998227
+    },
+    "pim_map_stats": {
+      "anomaly_peak": 0.800000011920929,
+      "anomaly_peak_normalized_1000": [
+        11,
+        966
+      ],
+      "high_response_fraction": 0.023778071334214
+    }
+  },
+  {
+    "sample_id": "genimage__midjourney__165",
+    "dataset": "GenImage",
+    "class": "generated_probe_correct",
+    "edited": false,
+    "path": "dataset/GenImage_q95/Midjourney/165_midjourney_100.jpg",
+    "ground_truth": "Fake",
+    "whole_truth": "AI-generated",
+    "local_truth": "Not tampered",
+    "mask_path": null,
+    "prior": "fast baseline: verdict Fake with probe only, probe 0.999876",
+    "note": "PROBE single-call correct",
+    "arm": "prompt_aligned_three",
+    "verdict": "Fake",
+    "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 整图AI生成证据强烈（probe得分0.9999），局部未测不影响整体结论",
+    "correct": true,
+    "abstain": false,
+    "one_call_correct": true,
+    "local_called": false,
+    "expert_calls": 1,
+    "model_turns": 2,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 36.77,
+    "trace_path": "sft_data/fast_evidence_ab_20261205/prompt_aligned_three/traces/forensic_sft_session_20261205_163547_165_midjourney_100.json",
+    "executed_order": [
+      "probe"
+    ],
+    "first_tool": "probe",
+    "scores": {
+      "probe": 0.999876
+    },
+    "pim_map_stats": null
+  }
+]

@@ -30,6 +30,8 @@ CALL_TRUFOR = ("<planning>\nSuspected Region: none\n</planning>\n"
                "<call_trufor></call_trufor>")
 CALL_PIM = ("<planning>\nSuspected Region: none\n</planning>\n"
             "<call_pim></call_pim>")
+CALL_NPR = ("<planning>\nSuspected Region: none\n</planning>\n"
+            "<call_npr></call_npr>")
 REAL = ('<reasoning>整图低分，局部未见异常。</reasoning>\n<verdict>'
         '{"verdict": "Real", "report": "整图来源低分。"}</verdict>')
 REAL_JUSTIFIED = (
@@ -104,7 +106,7 @@ class _Scripted:
 
 
 def _run(tmp_path, responses, guard=False, last_check=False, probe_score=0.2,
-         with_local=True):
+         with_local=True, with_global=False):
     path = tmp_path / "x.png"
     Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
     experts = {"probe_dino_expert": _Expert("probe_dino_expert", probe_score)}
@@ -113,6 +115,8 @@ def _run(tmp_path, responses, guard=False, last_check=False, probe_score=0.2,
             "trufor_expert": _Expert("trufor_expert", 0.9),
             "pim_expert": _Expert("pim_expert", 0.9),
         })
+    if with_global:
+        experts["npr_expert"] = _Expert("npr_expert", 0.9)
     fsm = ForensicStateMachine(
         _Scripted(responses),
         experts,
@@ -143,7 +147,10 @@ def test_review_then_local_call_executes_and_fake_closes(tmp_path):
     assert len(_notes(result)) == 1
     note = _notes(result)[0]
     assert "PROBE 低分只支持真实拍摄倾向" in note
-    assert "不能回答图像是否存在局部编辑" in note
+    assert "不能回答是否存在后续局部编辑" in note
+    assert "局部编辑可能肉眼难以察觉" in note
+    assert "找不到明显接缝" in note
+    assert "一次局部测量是否可能改变总体结论" in note
     assert "由你选择" in note
     assert result["expert_call_count"] == 2
     assert [token["call_id"] for token in result["evidence_chain"]] == [
@@ -225,6 +232,35 @@ def test_review_turn_with_an_illegal_call_adopts_pre_review_real(tmp_path):
     checks = _checks(result)
     assert checks[-1]["after_check"] == "no_legal_action_pre_review_real"
     assert checks[-1]["review_action"] == "no_legal_action"
+
+
+def test_review_round_only_accepts_local_capability(tmp_path):
+    # The session offers another unmeasured whole-image expert (`npr`) and
+    # the local experts.  The review round may call only local manipulation.
+    global_dir = tmp_path / "global"
+    global_dir.mkdir()
+    rejected = _run(global_dir, [CALL_PROBE, REAL, CALL_NPR],
+                    with_global=True)
+    assert len(_notes(rejected)) == 1
+    assert rejected["expert_call_count"] == 1
+    assert [token["call_id"] for token in rejected["evidence_chain"]] == [
+        "probe"]
+    assert rejected["final_verdict"]["verdict"] == "Real"
+    check = _checks(rejected)[-1]
+    assert check["review_action"] == "no_legal_action"
+    assert check["after_check"] == "no_legal_action_pre_review_real"
+
+    local_dir = tmp_path / "local"
+    local_dir.mkdir()
+    executed = _run(local_dir, [CALL_PROBE, REAL, CALL_TRUFOR, REAL],
+                    with_global=True)
+    assert len(_notes(executed)) == 1
+    assert executed["expert_call_count"] == 2
+    assert [token["call_id"] for token in executed["evidence_chain"]] == [
+        "probe", "trufor"]
+    assert executed["final_verdict"]["verdict"] == "Real"
+    assert _checks(executed)[-1]["after_check"] == "called"
+    assert _checks(executed)[-1]["called_tool"] == "trufor"
 
 
 def test_review_is_sent_only_once_per_session(tmp_path):
