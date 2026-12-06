@@ -9307,3 +9307,59 @@ Tampered 7/10→9/10、定位 IoU 0.487→0.689；但整图/总体无净提升�
 合并 main、不改快判、不启动 SFT。
 
 结果：`sft_data/deep_local_hint_20261206/{A,B,comparison,report.md}`。
+
+### 14.81 2026-12-06 深判候选提示合并与 5 图回归
+
+在 `exp/deep-local-hint` 上，以 `44255ab`（§14.80 候选提示）为基础，
+把深判局部专家返回后的两条候选提示合成一条。此前同一次 TruFor/PIM
+返回可能先后发出「复核后候选核对提示」（含完整候选策略）和「深判局部
+证据提示」；本轮深判不再单独发送前者，`_deep_local_evidence_note` 读取
+同一次返回的 `candidate_followup_hint`，把复核后新增/更新候选并入同一
+条提示。提示保留主要候选的 ID、bbox、来源、平均响应、同区可靠性和高
+响应面积；若复核候选与主候选 ID 和 bbox 相同，只写“本次为复核后返回，
+主要候选同上”，仅真正新增/更新（ID 或 bbox 不同）的候选追加到同一条，
+避免重复候选被读成第二个候选。候选和复核轨迹仍保留在
+`deep_local_evidence_hints.followup_candidates` /
+`followup_candidate_ids` 与 `candidate_followup_hints`。快判路径、
+LAST CHECK 触发条件、证据引用校验和工具选择未改。合并提示保留原则：
+局部专家在具体内容区域给出充分证据且无同区反证时可判局部 Tampered、
+总体 Fake；肉眼难辨可如实写报告；整图来源独立判断；有具体歧义由模型
+决定补测或 Uncertain。
+
+迭代：v1 把完整 `CANDIDATE_EVIDENCE_POLICY_CN` 并入合并提示，P03 43821
+edited 局部 Tampered→Uncertain，P09 63103 authentic 局部 Not→Tampered、
+总体 Fake（新增真图误报），否决；v2 去掉完整策略但仍重复列出与主候选
+相同的 c1，P03 edited 局部 Tampered→Not tampered，否决；v3 对与主候选
+相同的复核候选去重，本轮采用。
+
+5 图回归（P03 43821 edited/authentic、P08 61270 edited、P09 63103
+edited/authentic；原 JPEG-q95、Base Qwen non-thinking、三专家、同 cache、
+FIRST LOOK=false、LAST CHECK=true、candidate_exclusion=on）与 §14.80 B
+逐图对照：5 张整图/局部/总体标签完全一致，定位 IoU 一致。P03 43821
+edited 保住局部 Tampered（TruFor c1 mean 0.887/可靠性 0.659，模型写
+“无具体结构能解释该响应”）；P08 61270 edited 保住 Tampered
+（0.958/0.894，IoU 0.828）；P09 63103 edited 仍漏检（c1 0.921/0.942，
+模型仍以“自然纹理或光照”解释，判 Not tampered、总体 Real）；P03
+authentic TruFor 0.2344、P09 authentic 0.3765/可靠性 0.436，均局部
+Not tampered、总体 Real，两张原图无新增局部误报。
+
+5 图汇总：整图判对 3/5，编辑局部 Tampered 2/3，总体判对 4/5，未编辑
+局部 Tampered 误报 0/2，弃权 0/5，定位 IoU 0.544，调用 10/2.00，总耗时
+330.7 s、平均 66.14 s；§14.80 B 同 5 图为 3/5、2/3、4/5、0/2、0/5、
+0.544、11/2.20、335.5 s、67.11 s。差异来自 P03 authentic：B 额外调用
+PIM（90.65 s），合并版未调用（51.62 s）；P03 edited 本身 62.52→94.51 s，
+两者基本抵消。5 条 trace 均为每次局部返回 1 条「深判局部证据提示」、
+0 条单独「复核后候选核对提示」；`candidate_followup_hints` 仍各 1 条。
+P03/P08 的提示写“复核后返回，主要候选同上”，P09 两张在主候选 c1 后
+追加复核新增 c2，仍只有一条提示。
+
+验证：定向 25 passed；深判相关 73 passed；全量 `pytest -q` 1803 passed,
+4 skipped，1 项既有 `variants_g7_b1` 归档路径检查失败（worktree 未链接
+该数据，与本次无关）。5 图 5/5 完成、0 failures，均 `model_concluded`。
+
+结论：合并后每次局部专家返回只有一条候选提示，候选与复核轨迹仍在；
+5 图标签和定位与 §14.80 B 一致，P03/P08 局部检出保住，P09 仍漏检，
+两张原图无新增局部误报；调用 -1、总耗时 -4.8 s。本轮停在提示合并与
+5 图回归，不合并 main、不改快判、不启动 SFT。
+
+结果：`sft_data/deep_local_hint_20261206/{merged_hint_five_v3,comparison_v3,report.md}`。

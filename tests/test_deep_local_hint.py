@@ -152,6 +152,50 @@ def test_review_candidate_hint_is_merged_into_one_deep_note(tmp_path, monkeypatc
     assert result["final_verdict"]["candidate_followup_hints"]
 
 
+def test_review_candidate_matching_main_is_not_repeated(
+        tmp_path, monkeypatch):
+    import state_machine.controller as controller_module
+
+    def fake_followup(candidates, previous, checks):
+        first = candidates[0]
+        return {
+            "reason": "local_candidate_after_last_check",
+            "candidate_ids": [first["candidate_id"]],
+            "candidates": [{
+                "candidate_id": first["candidate_id"],
+                "bbox_normalized_1000": first["bbox_normalized_1000"],
+                "sources": first.get("sources"),
+                "mean_response": first.get("mean_response"),
+                "reliability": first.get("reliability"),
+            }],
+            "last_check_kinds": ["coverage_review"],
+        }
+
+    monkeypatch.setattr(controller_module, "_candidate_followup_hint",
+                        fake_followup)
+    path = tmp_path / "same.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted([CALL_TRUFOR, DEEP_FAKE]),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.2),
+         "trufor_expert": _Expert("trufor_expert", 0.9, with_map=True)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces_same")),
+        request_mode="deep",
+        last_check=True,
+    )
+    result = fsm.run(str(path), "Fake")
+    user_texts = [turn["value"] for turn in result["conversation"]
+                  if turn["from"] == "user"]
+    assert sum("深判局部证据提示" in text for text in user_texts) == 1
+    assert not any("复核后候选核对提示" in text for text in user_texts)
+    note = next(text for text in user_texts if "深判局部证据提示" in text)
+    assert "本次为复核后返回，主要候选同上" in note
+    assert "复核后新增/更新候选" not in note
+    assert note.count("bbox") == 1
+    hints = result["final_verdict"]["deep_local_evidence_hints"]
+    assert hints[0]["followup_candidate_ids"] == [hints[0]["candidate_id"]]
+
+
 def test_deep_hint_is_not_attached_to_fast_mode(tmp_path):
     path = tmp_path / "y.png"
     Image.new("RGB", (64, 64), (20, 30, 40)).save(path)

@@ -285,7 +285,8 @@ def test_review_then_candidate_attaches_hint_without_second_last_check(tmp_path)
              if turn.get("from") == "user"
              and "深判局部证据提示" in turn["value"]]
     assert len(notes) == 1
-    assert "复核后新增/更新候选" in notes[0]
+    assert "本次为复核后返回，主要候选同上" in notes[0]
+    assert "复核后新增/更新候选" not in notes[0]
     assert "c1" in notes[0]
     checks = result["final_verdict"]["last_check_checks"]
     assert [row["kind"] for row in checks] == ["coverage_review"]

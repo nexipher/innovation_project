@@ -3151,10 +3151,20 @@ class ForensicStateMachine:
         followup_candidates = [
             item for item in (followup.get("candidates") or [])
             if isinstance(item, dict)]
+        # If the review-return hint only repeats the main candidate, the main
+        # line above already carries it.  Repeat only genuinely new/updated
+        # candidates; otherwise the duplicate reads like a second candidate
+        # and can push the model away from the strong-response principle.
+        new_followup = [
+            item for item in followup_candidates
+            if not (item.get("candidate_id") == top.get("candidate_id")
+                    and item.get("bbox_normalized_1000") == bbox)]
         review_text = ""
-        if followup_candidates:
+        if followup_candidates and not new_followup:
+            review_text = "；本次为复核后返回，主要候选同上。"
+        elif new_followup:
             parts = []
-            for item in followup_candidates:
+            for item in new_followup:
                 item_sources = "/".join(
                     str(value) for value in (item.get("sources") or [])) or "未知"
                 item_mean = item.get("mean_response")
@@ -3166,8 +3176,8 @@ class ForensicStateMachine:
                     f"同区可靠性 {item_reliability if isinstance(item_reliability, (int, float)) else '不可用'}）")
             review_text = (
                 "；复核后新增/更新候选：" + "；".join(parts)
-                + "。" + CANDIDATE_EVIDENCE_POLICY_CN
-                + " 候选只是证据引用，不是标签。")
+                + "。这些候选只是证据引用，不是标签；仍按上述同区证据原则"
+                "判断，不要求两位专家同时响应。")
         note = (
             "[System: 深判局部证据提示：本次 `"
             + self._tool_id(source)
