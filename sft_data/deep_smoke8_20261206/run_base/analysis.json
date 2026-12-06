@@ -1,0 +1,403 @@
+{
+  "schema": "deep_smoke8_analysis/1",
+  "n": 8,
+  "metrics": {
+    "schema": "overall_truth_eval/2",
+    "n": 8,
+    "overall_correct": 5,
+    "overall_abstain": 2,
+    "overall_accuracy": 0.625,
+    "local_edited_n": 4,
+    "local_detected": 2,
+    "local_detection_rate": 0.5,
+    "unedited_n": 4,
+    "local_false_positives": 0,
+    "local_false_positive_rate": 0.0,
+    "localization_iou_mean": 0.22964275,
+    "localization_n": 4,
+    "localization_iou_mean_localized": 0.4592855,
+    "localization_localized_n": 2
+  },
+  "whole_field_sync_all": true,
+  "format_failures": 0,
+  "protocol_violations": 0,
+  "skipped_duplicate_calls": 2,
+  "budget_exhausted": [
+    "autosplice__63067__edited",
+    "genimage__Midjourney__303_midjourney_198__q95"
+  ],
+  "duplicate_feedback_text": [],
+  "conflicts": [],
+  "coverage_reviewed_conflicts": [],
+  "rows": [
+    {
+      "sample_id": "autosplice__44747__edited",
+      "dataset": "AutoSplice",
+      "source_truth": "Real",
+      "local_truth": "Tampered",
+      "overall": "Uncertain",
+      "whole": "Uncertain",
+      "local": "Uncertain",
+      "overall_truth": "Fake",
+      "whole_sync": true,
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "expert_calls": 2,
+      "local_bbox": null,
+      "mask_iou": 0.0,
+      "localized": false,
+      "coverage_reviews": 1,
+      "coverage_issue_codes": [
+        [
+          "local_uncertain_without_trufor"
+        ]
+      ],
+      "candidate_reviews": 0,
+      "candidate_ids": [],
+      "last_check_kinds": [
+        "closing_gap",
+        "coverage_review"
+      ],
+      "last_check_feedback": 1,
+      "last_check_feedback_texts": [
+        "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判结案补测复核）：你的结案以“trufor、pim 尚未调用/未测量”作为 Uncertain 的主要原因，但该工具仍在本次会话中可用，预算也允许。若你认为它能补足这个缺口，请先做一次补测；若你认为它不适用或补测不会实质改变结论，请明确说明理由。若要补测：只输出一个对应的 <call_x>，不要同时给 verdict。若仍要结案：不要只写“未调用”；说明该测量为何不会改变结论，或它为何不能回答当前问题。最终结论仍由你决定。\nLAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> 简要说明并重新输出 <verdict>。若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。\n- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，而局部工具仍可调用：<call_trufor>、<call_pim>。请先输出一个局部 <call_x> 再结案；一位局部工具有效测量即可覆盖局部问题，不要求全部调用。调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]"
+      ],
+      "duplicate_feedback_text": false,
+      "last_check_unresolved": [],
+      "halting_reason": "model_concluded",
+      "format_failure_turns": 0,
+      "protocol_violations": 0,
+      "skipped_duplicate_calls": 0,
+      "elapsed_s": 112.15,
+      "trace_path": "sft_data/deep_smoke8_20261206/run_base/traces/forensic_sft_session_20261206_190345_44747_1.json"
+    },
+    {
+      "sample_id": "autosplice__63067__edited",
+      "dataset": "AutoSplice",
+      "source_truth": "Real",
+      "local_truth": "Tampered",
+      "overall": "Fake",
+      "whole": "Fake",
+      "local": "Not tampered",
+      "overall_truth": "Fake",
+      "whole_sync": true,
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "expert_calls": 3,
+      "local_bbox": null,
+      "mask_iou": 0.0,
+      "localized": false,
+      "coverage_reviews": 1,
+      "coverage_issue_codes": [
+        [
+          "local_manipulation_without_trufor"
+        ]
+      ],
+      "candidate_reviews": 1,
+      "candidate_ids": [
+        "c2"
+      ],
+      "last_check_kinds": [
+        "coverage_review",
+        "candidate_exclusion"
+      ],
+      "last_check_feedback": 2,
+      "last_check_feedback_texts": [
+        "[System: LAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> 简要说明并重新输出 <verdict>。若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。\n- local_manipulation=Not tampered，但本会话没有局部能力的有效测量。可用的局部工具：<call_trufor>、<call_pim>。请先调用其中一位（只输出一个 <call_x>）；局部问题未测时应写 Uncertain。一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部调用一遍；若跳过另一位，说明它能补充什么、为什么本案可以跳过。调用后若局部高分且同区域有高响应，局部写 Tampered 并说明响应区域与内容；若低分/无高响应，局部写 Not tampered（不是 Not applicable）。总体真伪由唯一的 overall verdict 回答；局部 Tampered 时总体必须是 Fake。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+        "[System: LAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c2（bbox [509, 535, 616, 672]，来源 trufor，可靠性 0.330951）。PROBE 是整图证据，服务于唯一的总体真伪 verdict：高分支持总体 Fake，低分支持 总体 Real。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高分支持总体 Fake，低分支持总体 Real，但不直接照抄分数段；不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain，若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 若需要补测，只输出一个 <call_x>；若仍要 Not tampered，请具体说明这些候选为何不影响局部结论。最终结论仍由你决定。]"
+      ],
+      "duplicate_feedback_text": false,
+      "last_check_unresolved": [],
+      "halting_reason": "budget_exhausted",
+      "format_failure_turns": 0,
+      "protocol_violations": 0,
+      "skipped_duplicate_calls": 1,
+      "elapsed_s": 102.95,
+      "trace_path": "sft_data/deep_smoke8_20261206/run_base/traces/forensic_sft_session_20261206_190537_63067_0.json"
+    },
+    {
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_19__edited",
+      "dataset": "Columbia",
+      "source_truth": "Real",
+      "local_truth": "Tampered",
+      "overall": "Fake",
+      "whole": "Fake",
+      "local": "Tampered",
+      "overall_truth": "Fake",
+      "whole_sync": true,
+      "calls": [
+        "trufor"
+      ],
+      "expert_calls": 1,
+      "local_bbox": [
+        454,
+        708,
+        766,
+        1000
+      ],
+      "mask_iou": 0.769288,
+      "localized": true,
+      "coverage_reviews": 0,
+      "coverage_issue_codes": [],
+      "candidate_reviews": 0,
+      "candidate_ids": [],
+      "last_check_kinds": [],
+      "last_check_feedback": 0,
+      "last_check_feedback_texts": [],
+      "duplicate_feedback_text": false,
+      "last_check_unresolved": [],
+      "halting_reason": "model_concluded",
+      "format_failure_turns": 0,
+      "protocol_violations": 0,
+      "skipped_duplicate_calls": 0,
+      "elapsed_s": 26.89,
+      "trace_path": "sft_data/deep_smoke8_20261206/run_base/traces/forensic_sft_session_20261206_190720_canonxt_kodakdcs330_sub_19__spliced.json"
+    },
+    {
+      "sample_id": "eb_gen_016_letter_style_real__original",
+      "dataset": "EditBench",
+      "source_truth": "AI-generated",
+      "local_truth": "Not tampered",
+      "overall": "Real",
+      "whole": "Real",
+      "local": "Not tampered",
+      "overall_truth": "Fake",
+      "whole_sync": true,
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "expert_calls": 3,
+      "local_bbox": null,
+      "mask_iou": null,
+      "localized": false,
+      "coverage_reviews": 1,
+      "coverage_issue_codes": [
+        [
+          "local_manipulation_without_trufor"
+        ]
+      ],
+      "candidate_reviews": 1,
+      "candidate_ids": [
+        "c4",
+        "c1",
+        "c5"
+      ],
+      "last_check_kinds": [
+        "coverage_review",
+        "candidate_exclusion"
+      ],
+      "last_check_feedback": 2,
+      "last_check_feedback_texts": [
+        "[System: LAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> 简要说明并重新输出 <verdict>。若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。\n- local_manipulation=Not tampered，但本会话没有局部能力的有效测量。可用的局部工具：<call_trufor>、<call_pim>。请先调用其中一位（只输出一个 <call_x>）；局部问题未测时应写 Uncertain。一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部调用一遍；若跳过另一位，说明它能补充什么、为什么本案可以跳过。调用后若局部高分且同区域有高响应，局部写 Tampered 并说明响应区域与内容；若低分/无高响应，局部写 Not tampered（不是 Not applicable）。总体真伪由唯一的 overall verdict 回答；局部 Tampered 时总体必须是 Fake。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+        "[System: LAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c4（bbox [710, 558, 845, 1000]，来源 pim，可靠性 不可用）；c1（bbox [946, 854, 1000, 991]，来源 pim/trufor，可靠性 0.655624）；c5（bbox [540, 409, 649, 498]，来源 pim，可靠性 不可用）。PROBE 是整图证据，服务于唯一的总体真伪 verdict：高分支持总体 Fake，低分支持 总体 Real。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高分支持总体 Fake，低分支持总体 Real，但不直接照抄分数段；不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain，若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 若需要补测，只输出一个 <call_x>；若仍要 Not tampered，请具体说明这些候选为何不影响局部结论。最终结论仍由你决定。]"
+      ],
+      "duplicate_feedback_text": false,
+      "last_check_unresolved": [],
+      "halting_reason": "model_concluded",
+      "format_failure_turns": 0,
+      "protocol_violations": 0,
+      "skipped_duplicate_calls": 0,
+      "elapsed_s": 107.79,
+      "trace_path": "sft_data/deep_smoke8_20261206/run_base/traces/forensic_sft_session_20261206_190747_eb_gen_016_letter_style_real__original.json"
+    },
+    {
+      "sample_id": "eb_gen_016_letter_style_real__edited",
+      "dataset": "EditBench",
+      "source_truth": "AI-generated",
+      "local_truth": "Tampered",
+      "overall": "Fake",
+      "whole": "Fake",
+      "local": "Tampered",
+      "overall_truth": "Fake",
+      "whole_sync": true,
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "expert_calls": 2,
+      "local_bbox": [
+        332,
+        719,
+        562,
+        1000
+      ],
+      "mask_iou": 0.149283,
+      "localized": true,
+      "coverage_reviews": 1,
+      "coverage_issue_codes": [
+        [
+          "local_manipulation_without_trufor"
+        ]
+      ],
+      "candidate_reviews": 0,
+      "candidate_ids": [],
+      "last_check_kinds": [
+        "coverage_review"
+      ],
+      "last_check_feedback": 1,
+      "last_check_feedback_texts": [
+        "[System: LAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> 简要说明并重新输出 <verdict>。若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。\n- local_manipulation=Not tampered，但本会话没有局部能力的有效测量。可用的局部工具：<call_trufor>、<call_pim>。请先调用其中一位（只输出一个 <call_x>）；局部问题未测时应写 Uncertain。一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部调用一遍；若跳过另一位，说明它能补充什么、为什么本案可以跳过。调用后若局部高分且同区域有高响应，局部写 Tampered 并说明响应区域与内容；若低分/无高响应，局部写 Not tampered（不是 Not applicable）。总体真伪由唯一的 overall verdict 回答；局部 Tampered 时总体必须是 Fake。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]"
+      ],
+      "duplicate_feedback_text": false,
+      "last_check_unresolved": [],
+      "halting_reason": "model_concluded",
+      "format_failure_turns": 0,
+      "protocol_violations": 0,
+      "skipped_duplicate_calls": 0,
+      "elapsed_s": 65.78,
+      "trace_path": "sft_data/deep_smoke8_20261206/run_base/traces/forensic_sft_session_20261206_190935_eb_gen_016_letter_style_real__edited.json"
+    },
+    {
+      "sample_id": "autosplice__61270__authentic",
+      "dataset": "AutoSplice",
+      "source_truth": "Real",
+      "local_truth": "Not tampered",
+      "overall": "Uncertain",
+      "whole": "Uncertain",
+      "local": "Not tampered",
+      "overall_truth": "Real",
+      "whole_sync": true,
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "expert_calls": 3,
+      "local_bbox": null,
+      "mask_iou": null,
+      "localized": false,
+      "coverage_reviews": 1,
+      "coverage_issue_codes": [
+        [
+          "local_manipulation_without_trufor"
+        ]
+      ],
+      "candidate_reviews": 1,
+      "candidate_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "last_check_kinds": [
+        "coverage_review",
+        "candidate_exclusion"
+      ],
+      "last_check_feedback": 2,
+      "last_check_feedback_texts": [
+        "[System: LAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> 简要说明并重新输出 <verdict>。若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。\n- local_manipulation=Not tampered，但本会话没有局部能力的有效测量。可用的局部工具：<call_trufor>、<call_pim>。请先调用其中一位（只输出一个 <call_x>）；局部问题未测时应写 Uncertain。一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部调用一遍；若跳过另一位，说明它能补充什么、为什么本案可以跳过。调用后若局部高分且同区域有高响应，局部写 Tampered 并说明响应区域与内容；若低分/无高响应，局部写 Not tampered（不是 Not applicable）。总体真伪由唯一的 overall verdict 回答；局部 Tampered 时总体必须是 Fake。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+        "[System: LAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c1（bbox [383, 724, 477, 817]，来源 trufor，可靠性 0.835522）；c2（bbox [906, 982, 980, 1000]，来源 trufor，可靠性 0.842884）；c3（bbox [816, 982, 848, 1000]，来源 trufor，可靠性 0.734793）。PROBE 是整图证据，服务于唯一的总体真伪 verdict：高分支持总体 Fake，低分支持 总体 Real。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高分支持总体 Fake，低分支持总体 Real，但不直接照抄分数段；不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain，若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 若需要补测，只输出一个 <call_x>；若仍要 Not tampered，请具体说明这些候选为何不影响局部结论。最终结论仍由你决定。]"
+      ],
+      "duplicate_feedback_text": false,
+      "last_check_unresolved": [],
+      "halting_reason": "model_concluded",
+      "format_failure_turns": 0,
+      "protocol_violations": 0,
+      "skipped_duplicate_calls": 0,
+      "elapsed_s": 142.98,
+      "trace_path": "sft_data/deep_smoke8_20261206/run_base/traces/forensic_sft_session_20261206_191040_61270.json"
+    },
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0808__q95",
+      "dataset": "MNW",
+      "source_truth": "Real",
+      "local_truth": "Not tampered",
+      "overall": "Real",
+      "whole": "Real",
+      "local": "Not tampered",
+      "overall_truth": "Real",
+      "whole_sync": true,
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "expert_calls": 3,
+      "local_bbox": null,
+      "mask_iou": null,
+      "localized": false,
+      "coverage_reviews": 1,
+      "coverage_issue_codes": [
+        [
+          "local_manipulation_without_trufor"
+        ]
+      ],
+      "candidate_reviews": 1,
+      "candidate_ids": [
+        "c1",
+        "c2"
+      ],
+      "last_check_kinds": [
+        "coverage_review",
+        "candidate_exclusion"
+      ],
+      "last_check_feedback": 2,
+      "last_check_feedback_texts": [
+        "[System: LAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> 简要说明并重新输出 <verdict>。若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。\n- local_manipulation=Not tampered，但本会话没有局部能力的有效测量。可用的局部工具：<call_trufor>、<call_pim>。请先调用其中一位（只输出一个 <call_x>）；局部问题未测时应写 Uncertain。一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部调用一遍；若跳过另一位，说明它能补充什么、为什么本案可以跳过。调用后若局部高分且同区域有高响应，局部写 Tampered 并说明响应区域与内容；若低分/无高响应，局部写 Not tampered（不是 Not applicable）。总体真伪由唯一的 overall verdict 回答；局部 Tampered 时总体必须是 Fake。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+        "[System: LAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c1（bbox [478, 58, 574, 188]，来源 trufor，可靠性 0.36298）；c2（bbox [417, 762, 473, 829]，来源 trufor，可靠性 0.351662）。PROBE 是整图证据，服务于唯一的总体真伪 verdict：高分支持总体 Fake，低分支持 总体 Real。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高分支持总体 Fake，低分支持总体 Real，但不直接照抄分数段；不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain，若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 若需要补测，只输出一个 <call_x>；若仍要 Not tampered，请具体说明这些候选为何不影响局部结论。最终结论仍由你决定。]"
+      ],
+      "duplicate_feedback_text": false,
+      "last_check_unresolved": [],
+      "halting_reason": "model_concluded",
+      "format_failure_turns": 0,
+      "protocol_violations": 0,
+      "skipped_duplicate_calls": 0,
+      "elapsed_s": 112.31,
+      "trace_path": "sft_data/deep_smoke8_20261206/run_base/traces/forensic_sft_session_20261206_191303_0808.json"
+    },
+    {
+      "sample_id": "genimage__Midjourney__303_midjourney_198__q95",
+      "dataset": "GenImage",
+      "source_truth": "AI-generated",
+      "local_truth": "Not tampered",
+      "overall": "Fake",
+      "whole": "Fake",
+      "local": "Not tampered",
+      "overall_truth": "Fake",
+      "whole_sync": true,
+      "calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "expert_calls": 3,
+      "local_bbox": null,
+      "mask_iou": null,
+      "localized": false,
+      "coverage_reviews": 1,
+      "coverage_issue_codes": [
+        [
+          "local_uncertain_without_trufor"
+        ]
+      ],
+      "candidate_reviews": 1,
+      "candidate_ids": [
+        "c1"
+      ],
+      "last_check_kinds": [
+        "closing_consistency",
+        "coverage_review",
+        "candidate_exclusion"
+      ],
+      "last_check_feedback": 2,
+      "last_check_feedback_texts": [
+        "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判结案一致性复核）：你的结案文本把 `trufor`、`pim` 说成当前未定分项的缺口或能影响该分项的证据，但本轮没有调用它，且它仍可用。请重新选择：若这次测量可能改变该分项，只输出一个对应的 <call_x>，不要同时给 verdict；若仍要结案，请明确说明为什么现有证据足以带着这个不确定性结案，以及该测量为什么不会改变结论。调用仍由你选择。\nLAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> 简要说明并重新输出 <verdict>。若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。\n- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，而局部工具仍可调用：<call_trufor>、<call_pim>。请先输出一个局部 <call_x> 再结案；一位局部工具有效测量即可覆盖局部问题，不要求全部调用。调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+        "[System: LAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c1（bbox [523, 501, 601, 564]，来源 trufor，可靠性 0.111399）。PROBE 是整图证据，服务于唯一的总体真伪 verdict：高分支持总体 Fake，低分支持 总体 Real。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高分支持总体 Fake，低分支持总体 Real，但不直接照抄分数段；不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain，若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 若需要补测，只输出一个 <call_x>；若仍要 Not tampered，请具体说明这些候选为何不影响局部结论。最终结论仍由你决定。]"
+      ],
+      "duplicate_feedback_text": false,
+      "last_check_unresolved": [],
+      "halting_reason": "budget_exhausted",
+      "format_failure_turns": 0,
+      "protocol_violations": 0,
+      "skipped_duplicate_calls": 1,
+      "elapsed_s": 164.27,
+      "trace_path": "sft_data/deep_smoke8_20261206/run_base/traces/forensic_sft_session_20261206_191456_303_midjourney_198.json"
+    }
+  ]
+}

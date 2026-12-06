@@ -4,12 +4,14 @@
 
 | 编号 | 问题 | 当前状态与验收 |
 | --- | --- | --- |
-| T1 | 深判模型同时写总体 verdict 和 `whole_image_generation`，两套整图判断互相冲突 | **已修复（§14.94）**：模型只写总体 `verdict`（Real/Fake/Uncertain）、局部结论、定位和依据；控制器采纳后把同值写入兼容字段 `whole_image_generation`，并记录 `output_schema=deep_overall_truth_v1` / `whole_image_generation_semantics=overall_truth`。局部 Tampered 时总体必须 Fake。PROBE 高分只支持总体 Fake，不再转成“整图 AI 生成”分项。 |
-| T2 | 局部 Tampered + 总体 Real/Uncertain 的冲突没有稳定进入 coverage_review | **已修复（§14.95）**：LAST CHECK 开启且模型轮次预算允许时，coverage 检查指出矛盾并退回模型复核；控制器不静默改标签。预算耗尽或同一证据下问题已反馈过，则把未解决问题写入 `last_check_unresolved`，原因分别为 `budget_exhausted` / `not_repeated_same_evidence`。 |
-| T3 | LAST CHECK 只在首次裁决时检查，措辞变化会重复或漏掉问题 | **已修复（§14.95）**：改为每次合法裁决都检查；同一证据状态下按“问题种类 + 代码 + 字段/候选”去重，措辞变化不重置；补测产生新证据或裁决变化产生新问题后可再次反馈。每轮所有新问题合成一条 LAST CHECK 反馈，沿用现有轮次/专家预算。 |
-| T4 | IoU 主指标漏掉漏检图，均值被高估 | **已修复（§14.95）**：主 IoU 以全部有定位真值的编辑图为分母，漏检或无有效框记 0；另报“已定位图”平均 IoU 及其分母。单测一张完美定位 + 一张漏检：主均值 0.5、已定位均值 1.0。 |
+| T1 | 深判模型同时写总体 verdict 和 `whole_image_generation`，两套整图判断互相冲突 | **已修复（§14.94/14.96）**：模型只写总体 `verdict`（Real/Fake/Uncertain）、局部结论、定位和依据；控制器采纳后把同值写入兼容字段 `whole_image_generation`，并记录 `output_schema=deep_overall_truth_v1` / `whole_image_generation_semantics=overall_truth`。局部 Tampered 时总体必须 Fake。PROBE 高分只支持总体 Fake，不再转成“整图 AI 生成”分项。§14.96 8 图冒烟中 8/8 整图字段等于最终 verdict。 |
+| T2 | 局部 Tampered + 总体 Real/Uncertain 的冲突没有稳定进入 coverage_review | **已修复（§14.95/14.96）**：LAST CHECK 开启且模型轮次预算允许时，coverage 检查指出矛盾并退回模型复核；控制器不静默改标签。§14.96 8 图没有出现该冲突；7 张图触发 coverage_review，最终均 `pass_after_correction`，未出现控制器改标签。预算耗尽或同一证据下问题已反馈过，则把未解决问题写入 `last_check_unresolved`，原因分别为 `budget_exhausted` / `not_repeated_same_evidence`；本批两个预算耗尽样本均无未解决项。 |
+| T3 | LAST CHECK 只在首次裁决时检查，措辞变化会重复或漏掉问题 | **已修复（§14.95/14.96）**：改为每次合法裁决都检查；同一证据状态下按“问题种类 + 代码 + 字段/候选”去重，措辞变化不重置；补测产生新证据或裁决变化产生新问题后可再次反馈。每轮所有新问题合成一条 LAST CHECK 反馈，沿用现有轮次/专家预算。§14.96 8 图共 12 条反馈，无重复文本或同证据重复实质问题；5 次候选复核中，EB 016 生成底图和 61270 复述原结论后未再重复反馈。 |
+| T4 | IoU 主指标漏掉漏检图，均值被高估；缺定位真值和 iou=0 的边界不清 | **已修复（§14.95/14.96）**：编辑图缺定位真值时仍计入编辑检出，但不进 IoU 分母；有定位真值时漏检或无有效预测框记 0，并进主分母。已定位均值只统计最终实际给出有效框的样本，记录里存 `iou=0` 但没有有效框不算已定位；有效框与真值不重叠时 IoU 0 仍计入已定位均值。单测完美+漏检主均值 0.5、已定位均值 1.0，另覆盖缺真值、无框、无重叠三种边界。§14.96 8 图：主均值 0.22964275（n=4，44747/63067 无框记 0），已定位均值 0.4592855（n=2，Columbia 0.769288、EB 016 编辑 0.149283）。 |
+| T5 | 8 图冒烟仍有总体/局部判读错例 | **待后续（§14.96）**：44747、63067 局部漏检（Uncertain/Not tampered）；EB 016 生成底图总体判 Real（PROBE 0.335、模型接受 Imagen 水印和局部 Not tampered）；61270 高 PROBE 真图保留 Uncertain。总体 5/8、编辑局部 2/4、未编辑误报 0/4；这些是证据判读问题，不是整图字段或 IoU 口径问题。 |
+| T6 | 候选复核后模型可能复述原结论或重复调用，走到轮次预算 | **已观察，待后续评估（§14.96）**：EB 016 生成底图和 61270 在候选复核后未补测、复述原结论，控制器按同证据去重未再反馈；63067、Midjourney 在候选复核后再次调用已测量的 trufor，重复调用被跳过，随后 7 轮预算耗尽，最终标签取模型最后一次候选（`policy_reason=budget_exhausted`），整图字段同步。是否需要在候选去重后增加“重复调用不再消耗轮次”或“复述未解释候选时记录 unresolved”，留待下一轮决定。 |
 
-以上修复的定向回归见 `tests/test_overall_truth_schema.py`、`tests/test_last_check_dedup.py`；本轮不重跑 60 图、不启动训练。
+以上修复的定向回归见 `tests/test_overall_truth_schema.py`、`tests/test_last_check_dedup.py`；§14.96 冒烟未重跑 60 图、未启动训练，36 条 SFT 材料未改。
 
 ## 2026-12-03 Agent 当前问题清单
 

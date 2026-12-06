@@ -9879,11 +9879,80 @@ loss，证据未截断。训练、评测和 SFT 均未启动，等待审核。
    `state_machine/controller.py`、`tests/test_last_check_dedup.py`。
 
 3. IoU 主指标改为以全部有定位真值的编辑图为分母，漏检或无有效预测框记 0；
-   另报已定位图的平均 IoU 和对应分母。实现和回归在
-   `utils/eval_overall_truth.py`、`tests/test_overall_truth_schema.py`；
-   一张完美定位 + 一张漏检时，主均值 0.5、已定位均值 1.0。
+   编辑图缺定位真值时仍计入编辑检出统计，但不进 IoU 分母；另报已定位图的
+   平均 IoU 和对应分母。已定位均值只统计实际给出有效框的样本，记录里存
+   `iou=0` 但没有有效框不算已定位；有效框与真值不重叠时 IoU 0 仍计入已定位
+   均值。实现和回归在 `utils/eval_overall_truth.py`、
+   `tests/test_overall_truth_schema.py`；一张完美定位 + 一张漏检时，主均值
+   0.5、已定位均值 1.0，另覆盖缺真值、无框、无重叠三种边界。
 
 回归：定向 `test_last_check_dedup.py`、`test_overall_truth_schema.py`、
 `test_controller.py`、`test_dual_expert_loop.py`、`test_coverage.py`
 通过；全量 `pytest -q` 1833 passed, 4 skipped，1 项既有
 `variants_g7_b1` 归档数据缺失失败（与本次无关）。旧 60 图结果留档，未重跑。
+
+### 14.96 2026-12-06 8 图自主深判冒烟
+
+在 `exp/sft-deep-evidence-20261206`、以 `58a2c85`（§14.95）为基础，先补
+IoU 边界回归，再用当前 Base Qwen、三专家和 baseline60 原缓存跑 8 张已有
+评测图；沿用现有运行时代码，不改 §14.94 的 36 条 SFT 材料，不重跑 60 图，
+不启动训练。
+
+1. IoU 两个边界：编辑图缺少定位真值时仍计入编辑检出，但不进 IoU 分母；
+   有定位真值时，漏检或无有效预测框记 0 并进主分母；已定位均值只统计最终
+   实际给出有效框的样本，记录里存 `iou=0` 但没有有效框不算已定位；有效框
+   与真值不重叠时 IoU 0 仍计入已定位均值。实现和回归在
+   `utils/eval_overall_truth.py`、`tests/test_overall_truth_schema.py`。
+   定向 `test_overall_truth_schema.py`、`test_last_check_dedup.py`、
+   `test_controller.py`、`test_dual_expert_loop.py`、`test_coverage.py` 共
+   69 passed；全量 `pytest -q` 1834 passed, 4 skipped，1 项既有
+   `variants_g7_b1` 归档数据缺失失败（与本次无关）。
+
+2. 冒烟设置：Qwen3-VL-8B-Instruct @ `0c351dd0`，non-thinking、greedy、
+   Base adapter；PROBE / TruFor / PIM 三专家；baseline60 原缓存；
+   FIRST LOOK 关闭、LAST CHECK 开启、`--candidate-exclusion on`；8 图包括
+   AutoSplice 44747、63067（编辑），Columbia `canonxt_kodakdcs330_sub_19`
+   （编辑、有定位真值），EditBench 016 生成底图与编辑图，AutoSplice 61270
+   真图（高 PROBE），MNW `0808` 真图，GenImage Midjourney 生成图。实际调用
+   和逐图轨迹见 `sft_data/deep_smoke8_20261206/run_base/`。
+
+   | 图 | 总体真值 | 输出 overall / whole / local | 调用 | mask IoU | LAST CHECK 反馈 | 轨迹要点 |
+   |---|---|---|---|---:|---:|---|
+   | AS 44747 编辑 | Fake | Uncertain / Uncertain / Uncertain | probe→trufor | 0 | 1 | coverage 退回复测；仍 Uncertain，局部漏检、无有效框 |
+   | AS 63067 编辑 | Fake | Fake / Fake / Not tampered | probe→trufor→pim | 0 | 2 | coverage 后退回复测；候选 c2 低可靠；重复 trufor 跳过后预算耗尽；局部漏检 |
+   | COL sub_19 编辑 | Fake | Fake / Fake / Tampered | trufor | 0.769288 | 0 | 单 TruFor 高响应，bbox [454,708,766,1000] |
+   | EB 016 生成底图 | Fake | Real / Real / Not tampered | probe→trufor→pim | — | 2 | 生成底图判 Real（总体漏检）；候选复核后复述原结论 |
+   | EB 016 编辑 | Fake | Fake / Fake / Tampered | probe→trufor | 0.149283 | 1 | coverage 后退回复测，局部检出；bbox [332,719,562,1000] |
+   | AS 61270 真图 | Real | Uncertain / Uncertain / Not tampered | probe→trufor→pim | — | 2 | PROBE 0.992 高分，模型以视觉反证保留 Uncertain；未误报 Fake |
+   | MNW 0808 真图 | Real | Real / Real / Not tampered | probe→trufor→pim | — | 2 | 低 PROBE；候选低可靠，判 Real |
+   | GenImage Midjourney | Fake | Fake / Fake / Not tampered | probe→trufor→pim | — | 2 | 重复 trufor 跳过后预算耗尽；总体正确 |
+
+3. 轨迹检查：8/8 的 `whole_image_generation` 等于最终 `verdict`，且均带
+   `whole_image_generation_semantics=overall_truth`；没有出现局部 Tampered
+   而总体 Real/Uncertain 的冲突，因此本批没有需要按 T2 退回的标签冲突。
+   7 张图触发 `coverage_review`（Columbia 未触发），最终状态均为
+   `pass_after_correction`，问题均由一次局部补测解决；控制器没有改写模型
+   标签。样本 5 的 Real/Not tampered→Fake/Tampered 是模型在 TruFor 返回后
+   自己改判，最终整图字段随最终 verdict 同步。
+
+   LAST CHECK 共 12 条反馈（逐图 1/2/0/2/1/2/2/2），没有重复反馈文本，也没
+   有同一实质问题在相同证据下再次反馈；候选复核共 5 次：63067 c2、
+   EB 016 生成底图 c4/c1/c5、61270 c1/c2/c3、0808 c1/c2、Midjourney c1。
+   候选问题在首次反馈后按去重键不再重复；EB 016 生成底图和 61270 在候选
+   复核后复述原结论、未补测，也没有 `last_check_unresolved` 条目。格式失败
+   轮 0、协议违规 0、工具失败/不可用 0；重复专家调用 2 次被跳过（63067、
+   Midjourney）。轮次预算耗尽 2 张（63067、Midjourney，均为 7 轮），最终
+   verdict 取模型最后一次候选（`policy_reason=budget_exhausted`），整图字段
+   同步，仍无未解决项记录。
+
+4. 本批指标：总体 Real/Fake 5/8（弃权 2，错 1：EB 016 生成底图 Real）；
+   编辑图局部检出 2/4；未编辑图局部误报 0/4。两个 IoU 指标分别为：
+
+   - 主指标（全部有定位真值的编辑图，漏检/无有效框记 0）：
+     **0.22964275，n=4**；四项为 44747=0、63067=0、Columbia=0.769288、
+     EB 016 编辑=0.149283。
+   - 已定位均值（只统计实际给出有效框的样本）：**0.4592855，n=2**。
+
+   冒烟未改训练/评测配置，未重跑 60 图，36 条 SFT 材料未改；残余判读问题
+   （44747/63067 局部漏检、EB 016 生成底图总体 Real、61270 高 PROBE 弃权）
+   记入 KNOWN_ISSUES。
