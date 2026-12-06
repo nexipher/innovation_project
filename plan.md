@@ -9581,3 +9581,104 @@ Uncertain/None。下一轮统一顶层动作解析，并用原始轨迹做回归
 预算。本轮只记录该缺陷，解析器留到下一轮修改。
 
 本轮只合入文档，不改运行时代码、不启动 SFT；实验分支与全部结果保留。
+
+### 14.87 2026-12-06 深判裁决顶层解析修复
+
+从 `origin/main` `b53f2b45` 开 `fix/deep-verdict-parse-0808`，修
+KNOWN_ISSUES 第 6 项记录的 MNW Real `0808` 深判裁决解析缺陷。根因是
+`Parser.parse_verdict` 和 `has_verdict`/`has_call` 直接在原始输出上匹配：
+`<planning>` 文本中的字面量 `<verdict>` 先命中，导致后面的完整外层 Real
+`<verdict>` 未被解析；`protocol_action` 已先 `strip_prose`，但客户端格式
+校验和控制器 `candidate_verdict` 仍走原始匹配。正常轮因此拿不到候选，
+强制结案轮也拿到 None，最终落成 Uncertain。
+
+修复集中在 `utils/parser.py`：`strip_prose` 统一移除成对的
+`<planning>`/`<reasoning>` 块，并移除未闭合的同类块及其后文本；
+`parse_verdict`、`has_verdict`、`has_call` 都改为只检查顶层文本。
+`protocol_action`、客户端 `validate_tag_structure` 和控制器正常/强制结案
+因此共用同一顶层动作口径。保留同轮多动作拦截、未闭合输出错误处理和
+现有预算；未改提示、工具选择或证据逻辑。
+
+回归取 `7dc5f54c` 的 `batch2/deep` 0808 轨迹第 5、6、7 轮原始输出
+（trace 中 assistant turns 15/16/18），存为
+`tests/fixtures/deep_0808_verdict_rounds.json`。新增
+`tests/test_deep_verdict_parse_0808.py`：三轮都解析出外层 Real；正常深判
+结案和预算强制结案都采纳 Real；另覆盖 planning 中引用 `<verdict>`/
+`<call_*>`、两个真实动作、未闭合 `<reasoning>` 的错误处理。定向
+`test_deep_verdict_parse_0808.py`、`test_parser.py`、
+`test_single_action_protocol.py` 61 passed；全量 `pytest -q` 1817 passed,
+4 skipped，1 项既有 `variants_g7_b1` 归档数据缺失检查失败（worktree 未
+链接该数据，与本次无关）。
+
+同时复核 44747、55762、63067 的已有深判轨迹（只记录证据判读，不改）：
+
+| 样本 | 图级 / 局部证据 | 模型结论与理由 | 判读分类 |
+|---|---|---|---|
+| 44747 edited | probe 0.9604；TruFor 0.9973；c1 mean 0.903/可靠性 0.814 | 局部 Uncertain、总体 Fake；称红熊猫身体为自然纹理/压缩边界 | **已有可信证据被泛化解释排除** |
+| 55762 edited | probe 0.9998；TruFor 0.8578；c1 mean 0.854/可靠性 0.546 | 局部 Uncertain、总体 Fake；称材质/纹理差异、可靠性中等 | **专家响应有歧义 + 模型主动判 Uncertain** |
+| 63067 edited | probe 0.9419；TruFor 0.2783；c1 0.605/0.551、c2 0.661/0.331、c3 0.610/0.883；PIM c4 mean 0.941/无可靠性/覆盖 45% | 局部 Uncertain、总体 Fake；称 PIM 全图热图、无可靠性、无可见编辑 | **专家响应有歧义 + 模型主动判 Uncertain** |
+
+这些证据判读问题留作后续 SFT/提示任务；本轮只修解析，不重跑 60 图，
+不启动 SFT。
+
+### 14.88 2026-12-06 深判顶层动作解析边界补齐
+
+在 `bdcb44d4` 基础上补齐两个边界。第一，裁决 JSON 的内容必须原样保留：
+只在顶层识别 `<planning>`、`<reasoning>` 和动作标签；planning/reasoning
+中引用的 `<verdict>`、`<call_*>` 不算动作，裁决 JSON 字符串中的标签也不
+参与动作识别。例如 `report` 含字面量 `<reasoning>` 或 `<call_probe>` 时，
+外层裁决仍正常解析；未闭合的推理块仍按格式错误处理。第二，严格执行每轮
+恰好一个动作：同轮两个完整的顶层 `<verdict>` 必须报格式错误，不能采纳
+第一条；客户端校验、控制器正常结案、纠错和强制结案共用同一动作识别
+结果，保留多个调用和调用加裁决拦截。
+
+实现改为 `utils/parser.py` 的 `_scan_top_level`：扫描器把闭合的
+planning/reasoning 块和 verdict JSON 视为不透明区域，只提取顶层
+call/verdict；`strip_prose`、`parse_verdict`、`has_verdict`、`has_call`、
+`protocol_action` 都基于该扫描结果。新增 `multiple_verdicts` 违规和
+`unclosed_output`；`validate_tag_structure` 对多裁决、多调用、
+调用加裁决、未闭合输出分别给出格式错误。未改提示、预算和证据规则。
+
+回归：0808 第 5/6/7 轮正常结案和预算强制结案仍采纳外层 Real；
+`report` 含 `<reasoning>`/`<call_probe>` 的裁决 JSON 解析成功；同轮两个
+顶层裁决在解析器、客户端校验和控制器正常结案中均被拒绝，不采纳第一条。
+`test_deep_verdict_parse_0808.py`、`test_parser.py`、
+`test_single_action_protocol.py` 65 passed；全量 `pytest -q` 1821 passed,
+4 skipped，1 项既有 `variants_g7_b1` 归档数据缺失失败（worktree 未链接
+该数据，与本次无关）。本轮只修解析，留在分支，不重跑 60 图、不启动 SFT。
+
+### 14.89 2026-12-06 裁决结束标签与结案校验补齐
+
+在 `6cdb8a61` 基础上修完裁决解析的两个边界。第一，`_scan_top_level`
+识别 `</verdict>` 时跟踪 JSON 双引号字符串和反斜杠转义：只有字符串外
+的结束标签才关闭裁决块。合法 `report` 含字面量 `</verdict>` 或转义引号
+时，完整 JSON 和原始 `report` 都保留，不再提前截断。第二，`parse_verdict`
+现在只接受“整轮恰好一个顶层 verdict、且没有顶层 call、没有未闭合输出”
+的结论；客户端 `validate_tag_structure`、控制器正常结案、纠错和强制结案
+共用这套顶层动作校验。调用加裁决、多裁决、多调用、未闭合输出均不采纳
+其中标签，按现有错误/纠正/兜底流程处理。预算、提示和证据规则未改。
+
+回归新增：`report` 含字面量 `</verdict>` 和转义引号时外层 Real 解析成功
+且内容原样保留；同轮调用加裁决在正常结案、协议纠错和预算强制结案中都
+不能采纳其中的 Real；0808 第 5/6/7 轮正常和强制结案仍采纳外层 Real；
+已有双裁决、未闭合输出测试继续通过。定向
+`test_deep_verdict_parse_0808.py`、`test_parser.py`、
+`test_single_action_protocol.py` 69 passed；全量 `pytest -q` 1825 passed,
+4 skipped，1 项既有 `variants_g7_b1` 归档数据缺失失败（worktree 未链接
+该数据，与本次无关）。本轮只修解析，留在分支，不重跑 60 图、不启动 SFT。
+
+### 14.90 2026-12-06 裁决解析修复合入 main
+
+从最新 `origin/main` `b53f2b45` 把 `fix/deep-verdict-parse-0808` 的最终
+修复 `8e8f179` 合入主线。合入 `utils/parser.py`、0808 原始输出 fixture、
+`tests/test_deep_verdict_parse_0808.py`，以及 `plan.md`、
+`KNOWN_ISSUES.md` 第 6 项和 `claude_operation_log.md`；完整评测轨迹和
+其余实验数据留在实验分支。沿用现有预算、提示和证据规则，不重跑 60 图、
+不启动 SFT。
+
+合入后验证：0808 第 5/6/7 轮原始输出都解析外层 Real，正常结案和预算
+强制结案均采纳；裁决 JSON 内的字面量 `</verdict>`、转义引号和反斜杠
+原样保留；调用加裁决、双裁决和未闭合输出均不能被采纳。定向
+`test_deep_verdict_parse_0808.py`、`test_parser.py`、
+`test_single_action_protocol.py` 69 passed；全量 `pytest -q` 1826 passed,
+4 skipped，0 failures。修复分支保留在 `8e8f179`。
