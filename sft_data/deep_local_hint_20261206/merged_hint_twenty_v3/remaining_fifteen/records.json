@@ -1,0 +1,2229 @@
+[
+  {
+    "pair_id": "P01",
+    "group": "obvious",
+    "sample_id": "P01__41242__edited",
+    "dataset": "AutoSplice",
+    "class": "obvious_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/41242_1.jpg",
+    "label": "Fake",
+    "ground_truth": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/41242_mask.png",
+    "note": "streetcar replaced by cyclist and bicycles",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-f405979526)、trufor(E-8097f7bd2b)、pim(E-d929b6d60f)；失败 无；未调用 无。 整图来源工具显示图像为真实拍摄，但局部编辑工具在 [0, 397, 1000, 772] 区域检测到高响应，支持局部编辑。",
+    "synthesis": "整图来源工具 probe 显示图像为真实拍摄，但局部编辑工具 TruFor 和 PIM 在 [0, 397, 1000, 772] 区域均检测到高响应，且原图无具体可解释结构，支持局部编辑。因此整体结论为 Fake。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-f405979526"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-8097f7bd2b"
+        },
+        {
+          "tool": "pim",
+          "source": "pim_expert",
+          "evidence_id": "E-d929b6d60f"
+        }
+      ],
+      "failed": [],
+      "not_called": [],
+      "text": "工具状态：已测量 probe(E-f405979526)、trufor(E-8097f7bd2b)、pim(E-d929b6d60f)；失败 无；未调用 无。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.45726,
+    "trufor_score": 0.99549,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.9960784316062927,
+      "anomaly_peak_normalized_1000": [
+        161,
+        665
+      ],
+      "high_response_fraction": 0.17245428356713427
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              0,
+              397,
+              1000,
+              749
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.909289,
+            "reliability": 0.853092,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              219,
+              419,
+              250,
+              423
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.529147,
+            "reliability": 0.710469,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "closing_gap",
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      },
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c3"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              0,
+              397,
+              1000,
+              772
+            ],
+            "sources": [
+              "pim",
+              "trufor"
+            ],
+            "mean_response": 0.909289,
+            "reliability": 0.855452,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              285,
+              591,
+              297,
+              601
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.518954,
+            "reliability": null,
+            "reliability_source": null
+          }
+        ],
+        "last_check_kinds": [
+          "closing_gap",
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "cited_tools": [
+          "trufor",
+          "pim"
+        ],
+        "untried_tools": [
+          "trufor",
+          "pim"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      },
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Uncertain",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 100.75,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_102034_41242_1.json"
+  },
+  {
+    "pair_id": "P01",
+    "group": "obvious",
+    "sample_id": "P01__41242__authentic",
+    "dataset": "AutoSplice",
+    "class": "obvious_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/41242.jpg",
+    "label": "Real",
+    "ground_truth": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "mask_path": null,
+    "note": "streetcar replaced by cyclist and bicycles",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-bb452109f8)、trufor(E-58d31c23fb)、pim(E-b302fef3ef)；失败 无；未调用 无。 整图来源工具确认为真实拍摄，局部工具未发现篡改证据，结论为真实。",
+    "synthesis": "整图来源 probe 显示极低 AI 生成概率（0.000557），支持图像为真实拍摄；局部工具 trufor 和 pim 均返回低于阈值的异常响应，且无高响应区域与具体内容匹配，支持局部未篡改；结论为 Real，因整图真实且无局部篡改证据，证据链完整无矛盾。PIM 已测量 是因 trufor 已提供足够局部证据，且 pim 无高响应区域与内容匹配，调用无实质意义。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-bb452109f8"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-58d31c23fb"
+        },
+        {
+          "tool": "pim",
+          "source": "pim_expert",
+          "evidence_id": "E-b302fef3ef"
+        }
+      ],
+      "failed": [],
+      "not_called": [],
+      "text": "工具状态：已测量 probe(E-bb452109f8)、trufor(E-58d31c23fb)、pim(E-b302fef3ef)；失败 无；未调用 无。"
+    },
+    "candidate_assessment_check": {
+      "status": "pass",
+      "cited_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "unassessed_ids": [],
+      "assessments": [
+        {
+          "candidate_id": "c3",
+          "assessment": "可解释"
+        },
+        {
+          "candidate_id": "c1",
+          "assessment": "可解释"
+        },
+        {
+          "candidate_id": "c2",
+          "assessment": "可解释"
+        }
+      ],
+      "terms": [
+        "支持编辑",
+        "可解释",
+        "仍存疑"
+      ]
+    },
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.000557,
+    "trufor_score": 0.224493,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.6705882549285889,
+      "anomaly_peak_normalized_1000": [
+        976,
+        950
+      ],
+      "high_response_fraction": 0.0020744614228456913
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              992,
+              938,
+              1000,
+              942
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.503557,
+            "reliability": 0.962351,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              586,
+              499,
+              594,
+              501
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.511023,
+            "reliability": 0.763825,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      },
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c3"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              902,
+              934,
+              988,
+              968
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.579268,
+            "reliability": null,
+            "reliability_source": null
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 64.4,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_102215_41242.json"
+  },
+  {
+    "pair_id": "P02",
+    "group": "obvious",
+    "sample_id": "P02__42911__edited",
+    "dataset": "AutoSplice",
+    "class": "obvious_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/42911_1.jpg",
+    "label": "Fake",
+    "ground_truth": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "mask_path": "dataset/AutoSplice/Mask/42911_mask.png",
+    "note": "hanging fish replaced by a dog",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-20d673f3be)、trufor(E-a8ae72ef43)；失败 无；未调用 pim。 图像被判定为 AI 生成，局部存在高响应候选但无具体篡改痕迹，故局部为 Uncertain，整体为 Fake。",
+    "synthesis": "整图来源工具 probe 判定为 AI 生成（aigi_discriminator_score=0.99992），局部工具 trufor 在鸟形装饰物中部（bbox [402, 375, 594, 802]）返回高异常响应（0.851）和高可靠性（0.656），但原图内容自然，无可见篡改痕迹，故局部判断为 Uncertain。整图 AI 生成与局部 Uncertain 可共存，整体结论为 Fake。未调用 pim 因其非必需，且 trufor 的高响应与高可靠性已足够支持局部候选，但无具体内容异常，故局部保留 Uncertain。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-20d673f3be"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-a8ae72ef43"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-20d673f3be)、trufor(E-a8ae72ef43)；失败 无；未调用 pim。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.99992,
+    "trufor_score": 0.985017,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              402,
+              375,
+              594,
+              802
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.851109,
+            "reliability": 0.65561,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              402,
+              117,
+              586,
+              250
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.757653,
+            "reliability": 0.492236,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 2,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 52.19,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_102320_42911_1.json"
+  },
+  {
+    "pair_id": "P02",
+    "group": "obvious",
+    "sample_id": "P02__42911__authentic",
+    "dataset": "AutoSplice",
+    "class": "obvious_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/42911.jpg",
+    "label": "Real",
+    "ground_truth": "Real",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Not tampered",
+    "mask_path": null,
+    "note": "hanging fish replaced by a dog",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-6d6eadf398)、trufor(E-1b6661c206)；失败 无；未调用 pim。 整图被 probe 判定为 AI 生成，局部 trufor 在 [633, 284, 785, 401] 区域检测到高响应但可靠性低，且原图内容无明显编辑痕迹，故局部判断为 Not tampered。整图 AI 生成足以使整体判断为 Fake。",
+    "synthesis": "整图被 probe 判定为 AI 生成（得分 0.9936），局部 trufor 在 [633, 284, 785, 401] 区域检测到高响应但可靠性低，且原图内容无明显编辑痕迹，故局部判断为 Not tampered。整图 AI 生成足以使整体判断为 Fake。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-6d6eadf398"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-1b6661c206"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-6d6eadf398)、trufor(E-1b6661c206)；失败 无；未调用 pim。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.993596,
+    "trufor_score": 0.260534,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              633,
+              284,
+              785,
+              401
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.728955,
+            "reliability": 0.393238,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 2,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 51.11,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_102412_42911.json"
+  },
+  {
+    "pair_id": "P04",
+    "group": "obvious",
+    "sample_id": "P04__44492__edited",
+    "dataset": "AutoSplice",
+    "class": "obvious_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/44492_0.jpg",
+    "label": "Fake",
+    "ground_truth": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/44492_mask.png",
+    "note": "tiger replaced by a seal on the ledge",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-e540f105f8)、trufor(E-aecf59fad5)、pim(E-71ce2e854e)；失败 无；未调用 无。 图像为真实拍摄，但局部存在编辑痕迹。",
+    "synthesis": "整图来源为 Real，但局部编辑检测工具 TruFor 和 PIM 在海豹身体区域检测到高响应，且无具体同区反证解释该响应，支持局部编辑。因此，整体判断为 Fake。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-e540f105f8"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-aecf59fad5"
+        },
+        {
+          "tool": "pim",
+          "source": "pim_expert",
+          "evidence_id": "E-71ce2e854e"
+        }
+      ],
+      "failed": [],
+      "not_called": [],
+      "text": "工具状态：已测量 probe(E-e540f105f8)、trufor(E-aecf59fad5)、pim(E-71ce2e854e)；失败 无；未调用 无。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.012785,
+    "trufor_score": 0.997316,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.9960784316062927,
+      "anomaly_peak_normalized_1000": [
+        298,
+        504
+      ],
+      "high_response_fraction": 0.3112894694010417
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              258,
+              388,
+              1000,
+              932
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.93938,
+            "reliability": 0.821604,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              414,
+              258,
+              590,
+              482
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.587516,
+            "reliability": 0.627581,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              711,
+              523,
+              715,
+              529
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.522268,
+            "reliability": 0.832201,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      },
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c4"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              105,
+              151,
+              1000,
+              932
+            ],
+            "sources": [
+              "pim",
+              "trufor"
+            ],
+            "mean_response": 0.93938,
+            "reliability": 0.787606,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              582,
+              453,
+              723,
+              492
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.666569,
+            "reliability": null,
+            "reliability_source": null
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 3,
+    "model_turns": 6,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 91.44,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_102503_44492_0.json"
+  },
+  {
+    "pair_id": "P04",
+    "group": "obvious",
+    "sample_id": "P04__44492__authentic",
+    "dataset": "AutoSplice",
+    "class": "obvious_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/44492.jpg",
+    "label": "Real",
+    "ground_truth": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "mask_path": null,
+    "note": "tiger replaced by a seal on the ledge",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-a14237d43c)；失败 无；未调用 pim。 图像为真实拍摄，无局部编辑痕迹，整体为 Real。",
+    "synthesis": "整图来源 probe 显示极低 AI 生成概率（0.0002），支持 Real；局部工具 trufor 返回低异常响应（0.1545）且可靠性高，原图该区域无内容异常，故 local_manipulation 为 Not tampered；pim 无需调用，因 trufor 已覆盖关键区域且无高响应。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-13e18eaa70"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-a14237d43c"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-a14237d43c)；失败 无；未调用 pim。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.000201,
+    "trufor_score": 0.154474,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "closing_consistency",
+        "candidate_verdict": "Real",
+        "uncertain_dimensions": [
+          "local_manipulation"
+        ],
+        "cited_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "cited_tools": [
+          "trufor",
+          "pim"
+        ],
+        "evidence": [
+          {
+            "expert": "trufor_expert",
+            "tool": "trufor",
+            "capability": "local_manipulation",
+            "phrase": "未调用 trufor/pim 是因当前视觉无明显局部疑点，且整图来源已支持 Real，局部编辑判断非必需",
+            "snippet": "未调用 trufor/pim 是因当前视觉无明显局部疑点，且整图来源已支持 Real，局部编辑判断非必需"
+          },
+          {
+            "expert": "pim_expert",
+            "tool": "pim",
+            "capability": "local_manipulation",
+            "phrase": "未调用 trufor/pim 是因当前视觉无明显局部疑点，且整图来源已支持 Real，局部编辑判断非必需",
+            "snippet": "未调用 trufor/pim 是因当前视觉无明显局部疑点，且整图来源已支持 Real，局部编辑判断非必需"
+          }
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      },
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 2,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 52.93,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_102634_44492.json"
+  },
+  {
+    "pair_id": "P05",
+    "group": "obvious",
+    "sample_id": "P05__62791__edited",
+    "dataset": "AutoSplice",
+    "class": "obvious_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/62791_0.jpg",
+    "label": "Fake",
+    "ground_truth": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/62791_mask.png",
+    "note": "stone lion replaced by a panda holding a beer",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-f6e80ab054)、trufor(E-9424157e61)；失败 无；未调用 pim。 图像整体为 AI 生成，局部编辑（熊的腹部有文字“Beer”）支持局部 Tampered，因此整体判定为 Fake。",
+    "synthesis": "图像整体被 probe 判定为 AI 生成（aigi_discriminator_score=0.758527），支持整图来源为 AI 生成；局部编辑由 trufor 支持（候选 c1，bbox [189, 55, 959, 941]，平均响应 0.842，同区可靠性 0.716），支持局部 Tampered。整体 Fake 是因为整图 AI 生成和局部编辑。pim 无需调用，因为 trufor 已提供足够证据支持局部 Tampered。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-f6e80ab054"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-9424157e61"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-f6e80ab054)、trufor(E-9424157e61)；失败 无；未调用 pim。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.758527,
+    "trufor_score": 0.987046,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              189,
+              55,
+              959,
+              941
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.841949,
+            "reliability": 0.715692,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              686,
+              562,
+              701,
+              578
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.550862,
+            "reliability": 0.80882,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              677,
+              453,
+              689,
+              473
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.511614,
+            "reliability": 0.61742,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 2,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 61.73,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_102727_62791_0.json"
+  },
+  {
+    "pair_id": "P05",
+    "group": "obvious",
+    "sample_id": "P05__62791__authentic",
+    "dataset": "AutoSplice",
+    "class": "obvious_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/62791.jpg",
+    "label": "Real",
+    "ground_truth": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "mask_path": null,
+    "note": "stone lion replaced by a panda holding a beer",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-46a89979fe)、trufor(E-5996e39210)；失败 无；未调用 pim。 图像为真实拍摄，无局部编辑痕迹。",
+    "synthesis": "图像整体为真实拍摄，PROBE返回极低AI生成概率（0.0039），与视觉观察一致（自然积雪、合理景深、无伪影）。局部无任何编辑痕迹，trufor返回低分（0.1233）且无高响应区域，可靠性高，支持Not tampered。整体结论为Real，certainty为High，因证据充分、无矛盾、无未解决疑问。未调用pim，因其不必要：trufor已提供足够证据支持局部无编辑，且其可靠性高。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-46a89979fe"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-5996e39210"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-46a89979fe)、trufor(E-5996e39210)；失败 无；未调用 pim。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.003877,
+    "trufor_score": 0.123288,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 2,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 57.17,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_102829_62791.json"
+  },
+  {
+    "pair_id": "P06",
+    "group": "subtle",
+    "sample_id": "P06__52626__edited",
+    "dataset": "AutoSplice",
+    "class": "subtle_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/52626_1.jpg",
+    "label": "Fake",
+    "ground_truth": "Fake",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/52626_mask.png",
+    "note": "a goose added among flying jets",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-2c98a33c62)、trufor(E-926680558e)、pim(E-2268e5c9bb)；失败 无；未调用 无。 图像整体为AI生成，局部存在内容异常，整体结论为Fake。",
+    "synthesis": "图像整体被probe工具判定为AI生成（aigi_discriminator_score=0.9583），支持整图来源为AI生成。局部编辑方面，trufor和pim工具在区域[660, 503, 855, 751]均返回高异常响应，且响应区域高度重叠，表明可能存在局部内容异常，尽管肉眼难以辨认具体改动。因此，局部编辑状态为Tampered。整体结论为Fake，因整图来源为AI生成，且局部编辑状态为Tampered。未调用其他工具，因现有证据已足够支持结论。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-2c98a33c62"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-926680558e"
+        },
+        {
+          "tool": "pim",
+          "source": "pim_expert",
+          "evidence_id": "E-2268e5c9bb"
+        }
+      ],
+      "failed": [],
+      "not_called": [],
+      "text": "工具状态：已测量 probe(E-2c98a33c62)、trufor(E-926680558e)、pim(E-2268e5c9bb)；失败 无；未调用 无。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.958286,
+    "trufor_score": 0.986741,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.9647058844566345,
+      "anomaly_peak_normalized_1000": [
+        694,
+        730
+      ],
+      "high_response_fraction": 0.024182242990654204
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              660,
+              503,
+              852,
+              740
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.869304,
+            "reliability": 0.783692,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              711,
+              772,
+              742,
+              807
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.659706,
+            "reliability": 0.751488,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              719,
+              832,
+              742,
+              867
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.590859,
+            "reliability": 0.648014,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      },
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              660,
+              503,
+              855,
+              751
+            ],
+            "sources": [
+              "pim",
+              "trufor"
+            ],
+            "mean_response": 0.869304,
+            "reliability": 0.784319,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              711,
+              772,
+              742,
+              807
+            ],
+            "sources": [
+              "pim",
+              "trufor"
+            ],
+            "mean_response": 0.669281,
+            "reliability": 0.751488,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "closing_consistency",
+        "candidate_verdict": "Fake",
+        "uncertain_dimensions": [
+          "local_manipulation"
+        ],
+        "cited_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "cited_tools": [
+          "trufor",
+          "pim"
+        ],
+        "evidence": [
+          {
+            "expert": "trufor_expert",
+            "tool": "trufor",
+            "capability": "local_manipulation",
+            "phrase": "由于尚未调用任何局部编辑工具（trufor或pim），无法判断是否存在局部内容添加、删除或替换",
+            "snippet": "由于尚未调用任何局部编辑工具（trufor或pim），无法判断是否存在局部内容添加、删除或替换"
+          },
+          {
+            "expert": "pim_expert",
+            "tool": "pim",
+            "capability": "local_manipulation",
+            "phrase": "由于尚未调用任何局部编辑工具（trufor或pim），无法判断是否存在局部内容添加、删除或替换",
+            "snippet": "由于尚未调用任何局部编辑工具（trufor或pim），无法判断是否存在局部内容添加、删除或替换"
+          }
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      },
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 128.85,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_102926_52626_1.json"
+  },
+  {
+    "pair_id": "P06",
+    "group": "subtle",
+    "sample_id": "P06__52626__authentic",
+    "dataset": "AutoSplice",
+    "class": "subtle_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/52626.jpg",
+    "label": "Real",
+    "ground_truth": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "mask_path": null,
+    "note": "a goose added among flying jets",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-08f8bae79c)、trufor(E-7c44542199)；失败 无；未调用 pim。 图像整体为真实拍摄，无局部编辑迹象。",
+    "synthesis": "整图来源 probe 判定为真实拍摄（aigi_discriminator_score=0.102165），局部编辑 trufor 判定为 Not tampered（anomaly_score=0.149987，低于阈值，且高响应区域为自然伪影）。未调用 pim 是因为 trufor 已提供高可靠性响应，且原图无任何内容编辑痕迹，该响应可被自然伪影解释。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-08f8bae79c"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-7c44542199"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-08f8bae79c)、trufor(E-7c44542199)；失败 无；未调用 pim。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.102165,
+    "trufor_score": 0.149987,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              516,
+              318,
+              562,
+              335
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.551729,
+            "reliability": 0.917256,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 2,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 53.42,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_103135_52626.json"
+  },
+  {
+    "pair_id": "P07",
+    "group": "subtle",
+    "sample_id": "P07__53560__edited",
+    "dataset": "AutoSplice",
+    "class": "subtle_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/53560_0.jpg",
+    "label": "Fake",
+    "ground_truth": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/53560_mask.png",
+    "note": "white car replaced by a red van at the roadside",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-f8c04d7887)、trufor(E-9b3a48748e)；失败 无；未调用 pim。 图像整体为真实拍摄，但局部存在编辑痕迹，因此整体判定为 Fake。",
+    "synthesis": "整图来源由 probe 判定为 Real（aigi_discriminator_score=0.4016），但局部编辑工具 trufor 在 [141, 398, 562, 837] 区域检测到高响应异常（mean_response=0.902）且同区可靠性高（0.824），原图中无具体结构能解释该响应，因此支持局部 Tampered。整体证据支持 Fake，且确定性为 High。pim 无需调用，因为 TruFor 的证据已足够支持局部 Tampered。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-f8c04d7887"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-9b3a48748e"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-f8c04d7887)、trufor(E-9b3a48748e)；失败 无；未调用 pim。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.401599,
+    "trufor_score": 0.985356,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              141,
+              398,
+              562,
+              837
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.901655,
+            "reliability": 0.824236,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              309,
+              833,
+              363,
+              848
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.547804,
+            "reliability": 0.817441,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              410,
+              796,
+              422,
+              807
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.509682,
+            "reliability": 0.647227,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "closing_gap",
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "cited_tools": [
+          "trufor",
+          "pim"
+        ],
+        "untried_tools": [
+          "trufor",
+          "pim"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      },
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Uncertain",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 2,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 63.19,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_103228_53560_0.json"
+  },
+  {
+    "pair_id": "P07",
+    "group": "subtle",
+    "sample_id": "P07__53560__authentic",
+    "dataset": "AutoSplice",
+    "class": "subtle_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/53560.jpg",
+    "label": "Real",
+    "ground_truth": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "mask_path": null,
+    "note": "white car replaced by a red van at the roadside",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-4b3a801613)、trufor(E-706e12703d)；失败 无；未调用 pim。 图像整体为真实拍摄，且无局部编辑，故整体判定为Real。",
+    "synthesis": "图像整体由PROBE判定为Real（aigi_discriminator_score=0.128218），局部编辑由trufor判定为Not tampered（manipulation_anomaly_score=0.078887，高可靠性），因此整体verdict为Real。主要支持来自PROBE的低分和trufor的低分及高可靠性；主要限制是pim尚未测量，但其测量结果不影响当前结论。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-4b3a801613"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-706e12703d"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-4b3a801613)、trufor(E-706e12703d)；失败 无；未调用 pim。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.128218,
+    "trufor_score": 0.078887,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "verdict": "Uncertain",
+        "cited_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "untried_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "cited_tools": [
+          "trufor",
+          "pim"
+        ],
+        "untried_tools": [
+          "trufor",
+          "pim"
+        ],
+        "after_check": "called",
+        "mode": "deep",
+        "kind": "closing_gap",
+        "called_expert": "trufor_expert"
+      },
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Uncertain",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 2,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 75.1,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_103332_53560.json"
+  },
+  {
+    "pair_id": "P08",
+    "group": "subtle",
+    "sample_id": "P08__61270__authentic",
+    "dataset": "AutoSplice",
+    "class": "subtle_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/61270.jpg",
+    "label": "Real",
+    "ground_truth": "Real",
+    "whole_image_generation": "AI-generated",
+    "local_manipulation": "Uncertain",
+    "mask_path": null,
+    "note": "a stop sign inserted into the night road/billboard scene",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Uncertain",
+    "certainty": null,
+    "report": "工具状态：已测量 probe(E-41b07b37bc)；失败 无；未调用 trufor、pim。 probe 高分支持 AI 生成，但视觉观察无明显 AI 生成痕迹，且局部未测，无法确认是否为局部编辑。",
+    "synthesis": "probe 返回高分（0.9921）支持 AI 生成，但图像视觉上无明显 AI 生成痕迹（广告牌清晰、光轨自然），且局部未测，无法确认是否为局部编辑。因此，整体为 Uncertain，因 probe 高分与视觉观察矛盾，且局部未测，无法确认是否为 AI 生成或局部编辑。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-41b07b37bc"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "trufor",
+          "source": "trufor_expert"
+        },
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-41b07b37bc)；失败 无；未调用 trufor、pim。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe"
+    ],
+    "probe_score": 0.992077,
+    "trufor_score": null,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "local_followup_hints": [],
+    "candidate_followup_hints": [],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Uncertain",
+        "issues": [
+          "overall_uncertain_with_fake_dimension",
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "concluded_without_new_measurement"
+      }
+    ],
+    "expert_calls": 1,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 52.51,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_103447_61270.json"
+  },
+  {
+    "pair_id": "P10",
+    "group": "subtle",
+    "sample_id": "P10__67916__edited",
+    "dataset": "AutoSplice",
+    "class": "subtle_edited",
+    "edited": true,
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/67916_2.jpg",
+    "label": "Fake",
+    "ground_truth": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Tampered",
+    "mask_path": "dataset/AutoSplice/Mask/67916_mask.png",
+    "note": "flags/crowd around the arc altered",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-ccd9a44e59)、trufor(E-a8aad5946e)、pim(E-330c995b9e)；失败 无；未调用 无。 图像整体为真实相机拍摄，但局部存在编辑，故总体判定为 Fake。",
+    "synthesis": "图像整体由 probe 工具判定为真实来源（aigi_discriminator_score=0.001369，远低于阈值 0.5），视觉上无明显AI生成伪影。局部编辑问题由 trufor 和 pim 工具测量，两者均在 [0, 0, 984, 757] 区域显示高响应，表明该区域存在局部编辑候选。因此，图像整体为真实来源，但局部存在编辑，故总体判定为 Fake。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-ccd9a44e59"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-a8aad5946e"
+        },
+        {
+          "tool": "pim",
+          "source": "pim_expert",
+          "evidence_id": "E-330c995b9e"
+        }
+      ],
+      "failed": [],
+      "not_called": [],
+      "text": "工具状态：已测量 probe(E-ccd9a44e59)、trufor(E-a8aad5946e)、pim(E-330c995b9e)；失败 无；未调用 无。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.001369,
+    "trufor_score": 0.967245,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.8470588326454163,
+      "anomaly_peak_normalized_1000": [
+        804,
+        966
+      ],
+      "high_response_fraction": 0.05591139033942559
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              0,
+              0,
+              984,
+              757
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.853991,
+            "reliability": 0.688978,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              453,
+              624,
+              543,
+              655
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.56012,
+            "reliability": 0.693086,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              566,
+              452,
+              582,
+              467
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.509493,
+            "reliability": 0.732391,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      },
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c4"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              516,
+              755,
+              875,
+              995
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.619143,
+            "reliability": null,
+            "reliability_source": null
+          }
+        ],
+        "last_check_kinds": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "closing_consistency",
+        "candidate_verdict": "Real",
+        "uncertain_dimensions": [
+          "local_manipulation"
+        ],
+        "cited_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "cited_tools": [
+          "trufor",
+          "pim"
+        ],
+        "evidence": [
+          {
+            "expert": "trufor_expert",
+            "tool": "trufor",
+            "capability": "local_manipulation",
+            "phrase": "因此，需调用局部工具（如 trufor 或 pim）进行验证，以确认是否存在局部内容添加、删除或替换",
+            "snippet": "因此，需调用局部工具（如 trufor 或 pim）进行验证，以确认是否存在局部内容添加、删除或替换"
+          },
+          {
+            "expert": "pim_expert",
+            "tool": "pim",
+            "capability": "local_manipulation",
+            "phrase": "因此，需调用局部工具（如 trufor 或 pim）进行验证，以确认是否存在局部内容添加、删除或替换",
+            "snippet": "因此，需调用局部工具（如 trufor 或 pim）进行验证，以确认是否存在局部内容添加、删除或替换"
+          }
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      },
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 85.95,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_103539_67916_2.json"
+  },
+  {
+    "pair_id": "P10",
+    "group": "subtle",
+    "sample_id": "P10__67916__authentic",
+    "dataset": "AutoSplice",
+    "class": "subtle_authentic",
+    "edited": false,
+    "path": "dataset/AutoSplice_q95/Authentic/67916.jpg",
+    "label": "Real",
+    "ground_truth": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "mask_path": null,
+    "note": "flags/crowd around the arc altered",
+    "record_schema": "deep_eval7/1",
+    "arm": "deep_hint_merged_v3",
+    "adapter": null,
+    "verdict": "Real",
+    "certainty": "Medium",
+    "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-89d9d100f3)、pim(E-6da5e290dc)；失败 无；未调用 无。 整图来源工具支持真实拍摄，局部编辑工具未发现强编辑证据，故整体为真实，局部为未编辑。",
+    "synthesis": "整图来源工具 probe 返回极低 AI 生成概率（0.000235），支持图像为真实拍摄；局部编辑工具 trufor 和 pim 均未发现强局部编辑证据（trufor 分数 0.2885，pim 响应 0.929 但无可靠性数据），且原图中高响应区域为自然人群场景，无具体结构能解释热区，故局部判断为 Not tampered。整体判断为 Real，局部为 Not tampered，确定性为 Medium。",
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-13e18eaa70"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-89d9d100f3"
+        },
+        {
+          "tool": "pim",
+          "source": "pim_expert",
+          "evidence_id": "E-6da5e290dc"
+        }
+      ],
+      "failed": [],
+      "not_called": [],
+      "text": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-89d9d100f3)、pim(E-6da5e290dc)；失败 无；未调用 无。"
+    },
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.000235,
+    "trufor_score": 0.288498,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.9960784316062927,
+      "anomaly_peak_normalized_1000": [
+        502,
+        919
+      ],
+      "high_response_fraction": 0.18874428851174935
+    },
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              0,
+              42,
+              289,
+              251
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.582143,
+            "reliability": 0.416186,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              746,
+              509,
+              1000,
+              807
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.550818,
+            "reliability": 0.841229,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              566,
+              81,
+              746,
+              347
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.538053,
+            "reliability": 0.401039,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      },
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c4"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              441,
+              572,
+              1000,
+              1000
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.929385,
+            "reliability": null,
+            "reliability_source": null
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 只提供整图 AI 生成证据；它的高分或低分都不能用于判断局部编辑。先根据局部专家证据和同区原图判断局部，再合成总体结论；若仍有能改变总体结论的局部疑点，不能仅凭 PROBE 低分判高置信度 Real。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，不能因为看不出内容变化而保留 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered；若其他候选仍有强且未解释的证据，局部仍可判 Tampered。局部 Tampered 不推出整图 AI-generated；整图来源由整图证据单独判断，不直接照抄分数段。PROBE 低分支持整图 Real，高分支持 AI-generated，但不直接照抄分数段；存在具体的整图反证或适用性问题时，可以保留 whole_image_generation=Uncertain。“看起来自然”本身不足以推翻 PROBE。总体 Fake 可以与 whole_image_generation=Real 同时成立（真实照片含局部编辑）；不要为了支持总体 Fake 把 whole 改成 AI-generated；也不要用局部证据改写 whole。whole_image_generation=AI-generated 时，即使局部是 Uncertain 或 Not tampered，总体 verdict 必须是 Fake，不能写成总体 Uncertain。最终标签仍由模型决定。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "called_tool": "trufor"
+      }
+    ],
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 78.05,
+    "trace_path": "sft_data/deep_local_hint_20261206/merged_hint_twenty_v3/remaining_fifteen/traces/forensic_sft_session_20261206_103705_67916.json"
+  }
+]
