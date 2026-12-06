@@ -109,6 +109,49 @@ def test_deep_local_hint_uses_actual_candidates(tmp_path):
     assert hints[0]["reliability"] is not None
 
 
+def test_review_candidate_hint_is_merged_into_one_deep_note(tmp_path, monkeypatch):
+    import state_machine.controller as controller_module
+
+    def fake_followup(candidates, previous, checks):
+        return {
+            "reason": "local_candidate_after_last_check",
+            "candidate_ids": ["c2"],
+            "candidates": [{
+                "candidate_id": "c2",
+                "bbox_normalized_1000": [100, 200, 300, 400],
+                "sources": ["pim"],
+                "mean_response": 0.71,
+                "reliability": 0.62,
+            }],
+            "last_check_kinds": ["coverage_review"],
+        }
+
+    monkeypatch.setattr(controller_module, "_candidate_followup_hint",
+                        fake_followup)
+    path = tmp_path / "z.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted([CALL_TRUFOR, DEEP_FAKE]),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.2),
+         "trufor_expert": _Expert("trufor_expert", 0.9, with_map=True)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces_merge")),
+        request_mode="deep",
+        last_check=True,
+    )
+    result = fsm.run(str(path), "Fake")
+    user_texts = [turn["value"] for turn in result["conversation"]
+                  if turn["from"] == "user"]
+    assert sum("深判局部证据提示" in text for text in user_texts) == 1
+    assert not any("复核后候选核对提示" in text for text in user_texts)
+    note = next(text for text in user_texts if "深判局部证据提示" in text)
+    assert "复核后新增/更新候选" in note
+    assert "c2" in note and "100, 200, 300, 400" in note
+    assert "候选只是证据引用，不是标签" in note
+    hints = result["final_verdict"]["deep_local_evidence_hints"]
+    assert hints[0]["followup_candidate_ids"] == ["c2"]
+    assert result["final_verdict"]["candidate_followup_hints"]
+
+
 def test_deep_hint_is_not_attached_to_fast_mode(tmp_path):
     path = tmp_path / "y.png"
     Image.new("RGB", (64, 64), (20, 30, 40)).save(path)

@@ -1816,7 +1816,10 @@ class ForensicStateMachine:
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
                         hint = evidence_token.get("candidate_followup_hint")
-                        if isinstance(hint, dict):
+                        # Deep mode merges this review-return candidate note
+                        # into the deep local-evidence note below, so the same
+                        # return carries one candidate message, not two.
+                        if isinstance(hint, dict) and self._request_mode != "deep":
                             parts = []
                             for item in hint.get("candidates") or []:
                                 sources = "/".join(
@@ -3144,10 +3147,32 @@ class ForensicStateMachine:
             f"高响应面积 {area_text}）")
         if len(candidates) > 1:
             candidate_text += f"；另有 {len(candidates) - 1} 个较小候选"
+        followup = token.get("candidate_followup_hint") or {}
+        followup_candidates = [
+            item for item in (followup.get("candidates") or [])
+            if isinstance(item, dict)]
+        review_text = ""
+        if followup_candidates:
+            parts = []
+            for item in followup_candidates:
+                item_sources = "/".join(
+                    str(value) for value in (item.get("sources") or [])) or "未知"
+                item_mean = item.get("mean_response")
+                item_reliability = item.get("reliability")
+                parts.append(
+                    f"{item.get('candidate_id')}（bbox "
+                    f"{item.get('bbox_normalized_1000')}，来源 {item_sources}，"
+                    f"平均响应 {item_mean if isinstance(item_mean, (int, float)) else '不可用'}，"
+                    f"同区可靠性 {item_reliability if isinstance(item_reliability, (int, float)) else '不可用'}）")
+            review_text = (
+                "；复核后新增/更新候选：" + "；".join(parts)
+                + "。" + CANDIDATE_EVIDENCE_POLICY_CN
+                + " 候选只是证据引用，不是标签。")
         note = (
             "[System: 深判局部证据提示：本次 `"
             + self._tool_id(source)
-            + "` 返回主要候选 " + candidate_text + "。请结合原图说明该热区"
+            + "` 返回主要候选 " + candidate_text
+            + (review_text or "。") + "请结合原图说明该热区"
             "对应什么内容、这份证据是否支持局部编辑，再按现有协议只输出"
             "一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果"
             "没有能解释该响应的具体同区反证，一位专家即可支持局部 "
@@ -3169,6 +3194,9 @@ class ForensicStateMachine:
             "reliability": reliability,
             "area_fraction": area,
             "other_candidates": max(0, len(candidates) - 1),
+            "followup_candidates": followup_candidates,
+            "followup_candidate_ids": [
+                item.get("candidate_id") for item in followup_candidates],
         }
 
     def _fast_low_probe_without_local(self,
