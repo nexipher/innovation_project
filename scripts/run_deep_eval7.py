@@ -188,6 +188,9 @@ def main() -> int:
                 "adapter": str(Path(args.adapter).resolve()) if args.adapter else None,
                 "verdict": verdict.get("verdict"),
                 "whole_image_generation": verdict.get("whole_image_generation"),
+                "whole_image_generation_semantics": verdict.get(
+                    "whole_image_generation_semantics"),
+                "output_schema": verdict.get("output_schema"),
                 "local_manipulation": verdict.get("local_manipulation"),
                 "certainty": verdict.get("certainty"),
                 "report": verdict.get("report"),
@@ -204,7 +207,16 @@ def main() -> int:
                 "local_followup_hints": meta.get("local_followup_hints") or [],
                 "candidate_followup_hints": verdict.get(
                     "candidate_followup_hints") or [],
-                "last_check_checks": meta.get("last_check_checks") or [],
+                "last_check_checks": (verdict.get("last_check_checks")
+                                      or meta.get("last_check_checks") or []),
+                "last_check_unresolved": verdict.get("last_check_unresolved"),
+                "coverage_check": verdict.get("coverage_check"),
+                "joint_verdict_issues": verdict.get("joint_verdict_issues"),
+                "last_check_feedback": [
+                    turn.get("value") for turn in result.get("conversation") or []
+                    if turn.get("from") == "user"
+                    and "[System: LAST CHECK" in turn.get("value", "")],
+                "counters": meta.get("counters") or {},
                 "expert_calls": result.get("expert_call_count"),
                 "model_turns": result.get("model_turn_count"),
                 "halting_reason": result.get("halting_reason"),

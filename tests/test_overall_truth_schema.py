@@ -84,6 +84,7 @@ def test_iou_denominators_include_misses_in_main_mean():
         # has no valid box; it is still in the main denominator with IoU 0.
         {"task_truth": {"whole_image_generation": "Real",
                         "local_manipulation": "Tampered"},
+         "truth_bbox": [100, 100, 200, 200],
          "final_verdict": {"verdict": "Real", "local_manipulation": "Not tampered"}},
     ]
     report = evaluate_overall_truth(records)
@@ -91,3 +92,42 @@ def test_iou_denominators_include_misses_in_main_mean():
     assert report["localization_iou_mean"] == 0.5
     assert report["localization_localized_n"] == 1
     assert report["localization_iou_mean_localized"] == 1.0
+
+
+def test_missing_truth_bbox_is_detection_only_and_iou_zero_needs_a_box():
+    records = [
+        # edited, but no localization truth: count detection, not IoU
+        {"task_truth": {"whole_image_generation": "Real",
+                        "local_manipulation": "Tampered"},
+         "final_verdict": {"verdict": "Fake", "local_manipulation": "Tampered",
+                           "suspicious_regions": [{"bbox": [10, 10, 20, 20]}]}},
+        # localization truth exists, prediction says Tampered, but no valid
+        # predicted box; stored iou=0 must not make it "localized".
+        {"task_truth": {"whole_image_generation": "Real",
+                        "local_manipulation": "Tampered"},
+         "truth_bbox": [100, 100, 200, 200],
+         "iou": 0.0,
+         "final_verdict": {"verdict": "Fake", "local_manipulation": "Tampered",
+                           "suspicious_regions": []}},
+        # valid box, no overlap: IoU 0 still belongs to the localized mean.
+        {"task_truth": {"whole_image_generation": "Real",
+                        "local_manipulation": "Tampered"},
+         "truth_bbox": [100, 100, 200, 200],
+         "final_verdict": {"verdict": "Fake", "local_manipulation": "Tampered",
+                           "suspicious_regions": [{"bbox": [500, 500, 600, 600]}]}},
+        # perfect localization
+        {"task_truth": {"whole_image_generation": "Real",
+                        "local_manipulation": "Tampered"},
+         "truth_bbox": [100, 100, 200, 200],
+         "final_verdict": {"verdict": "Fake", "local_manipulation": "Tampered",
+                           "suspicious_regions": [{"bbox": [100, 100, 200, 200]}]}},
+    ]
+    report = evaluate_overall_truth(records)
+    assert report["local_edited_n"] == 4
+    assert report["local_detected"] == 4
+    # Only three records have localization truth.
+    assert report["localization_n"] == 3
+    assert report["localization_iou_mean"] == 1.0 / 3.0
+    # The no-box record is not localized; the non-overlap box is.
+    assert report["localization_localized_n"] == 2
+    assert report["localization_iou_mean_localized"] == 0.5

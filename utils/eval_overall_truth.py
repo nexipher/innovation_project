@@ -7,6 +7,9 @@ Old records keep their historical ``whole_image_generation`` values
 
 New metrics are deliberately reported once: overall Real/Fake accuracy, then
 local detection, unchanged-image local false positives, and localization IoU.
+The main IoU denominator is every edited image with localization truth; a miss
+or invalid box is 0.  The localized-only mean uses samples that actually
+supplied a valid predicted box (a stored iou=0 alone is not localization).
 """
 
 from __future__ import annotations
@@ -56,14 +59,27 @@ def prediction_region(record: dict) -> Optional[list]:
     verdict = record.get("final_verdict", record.get("verdict"))
     if not isinstance(verdict, dict):
         return None
-    regions = verdict.get("suspicious_regions") or []
-    if regions and isinstance(regions[0], dict):
-        return regions[0].get("bbox")
-    return None
+    regions = [item for item in (verdict.get("suspicious_regions") or [])
+               if isinstance(item, dict)]
+    for item in regions:
+        bbox = item.get("bbox")
+        if valid_bbox(bbox):
+            return bbox
+    return regions[0].get("bbox") if regions else None
+
+
+def valid_bbox(bbox) -> bool:
+    """A usable normalized [ymin, xmin, ymax, xmax] box."""
+    if not isinstance(bbox, (list, tuple)) or len(bbox) != 4:
+        return False
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in bbox):
+        return False
+    y1, x1, y2, x2 = (float(v) for v in bbox)
+    return (0 <= y1 < y2 <= 1000 and 0 <= x1 < x2 <= 1000)
 
 
 def bbox_iou(left: Optional[list], right: Optional[list]) -> Optional[float]:
-    if not left or not right or len(left) != 4 or len(right) != 4:
+    if not valid_bbox(left) or not valid_bbox(right):
         return None
     ly1, lx1, ly2, lx2 = (float(v) for v in left)
     ry1, rx1, ry2, rx2 = (float(v) for v in right)
@@ -107,16 +123,36 @@ def evaluate_overall_truth(records: Iterable[dict]) -> dict:
                 local_tp += 1
             else:
                 local_fn += 1
-            iou = record.get("iou")
-            if iou is None:
-                iou = bbox_iou(prediction_region(record),
-                               record.get("truth_bbox"))
-            if iou is None:
-                all_ious.append(0.0)
-            else:
-                value = float(iou)
-                all_ious.append(value)
-                localized_ious.append(value)
+            truth_bbox = record.get("truth_bbox") or record.get("mask_bbox")
+            # No localization truth: still an edited detection, but no IoU
+            # denominator.
+            if valid_bbox(truth_bbox):
+                pred_bbox = prediction_region(record)
+                # Analysis may precompute a mask IoU and mark whether the
+                # sample actually supplied a valid predicted box.  A bare
+                # iou=0 is not evidence of localization.
+                explicit_localized = record.get("localized") is True
+                if explicit_localized:
+                    iou = record.get("iou")
+                    if iou is None and valid_bbox(pred_bbox):
+                        iou = bbox_iou(pred_bbox, truth_bbox)
+                    if iou is None:
+                        all_ious.append(0.0)
+                    else:
+                        value = float(iou)
+                        all_ious.append(value)
+                        localized_ious.append(value)
+                elif local_pred == "Tampered" and valid_bbox(pred_bbox):
+                    iou = record.get("iou")
+                    if iou is None:
+                        iou = bbox_iou(pred_bbox, truth_bbox)
+                    if iou is None:
+                        iou = 0.0
+                    value = float(iou)
+                    all_ious.append(value)
+                    localized_ious.append(value)
+                else:
+                    all_ious.append(0.0)
         elif local_truth in ("Not tampered", "Not applicable"):
             if local_pred == "Tampered":
                 local_fp += 1
