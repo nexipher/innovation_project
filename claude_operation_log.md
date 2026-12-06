@@ -2251,3 +2251,12 @@
 * **涉及/修改的文件清单**：main 修改 `utils/parser.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `tests/fixtures/deep_0808_verdict_rounds.json`、`tests/test_deep_verdict_parse_0808.py`。
 * **执行结果与验证状态**：0808 第 5/6/7 轮原始输出都解析外层 Real，正常结案和预算强制结案均采纳；裁决 JSON 内字面量 `</verdict>`、转义引号和反斜杠原样保留；调用加裁决、双裁决和未闭合输出均不能被采纳。定向 `test_deep_verdict_parse_0808.py`、`test_parser.py`、`test_single_action_protocol.py` 69 passed；全量 `pytest -q` 1826 passed, 4 skipped，0 failures。修复分支保留在 `8e8f179`。
 * **置信度或遗留待办（TODO）**：main 文档与解析修复提交后推送 `origin/main`；不重跑 60 图、不启动 SFT。证据判读问题仍留后续任务。
+
+### [2026-12-06 16:04] - §14.91 深判局部证据 SFT 材料与 dry-run
+
+* **当前操作动作**：从 main `cd2e0f20` 开 `exp/sft-deep-evidence-20261206`，准备下一轮深判 LoRA 小试；只交付训练材料、代表轨迹和 CPU dry-run，不启动训练/评测。
+* **对应计划锚点**：`plan.md` §14.91；`sft_data/deep_evidence_sft_20261206/`。
+* **核心变更说明**：从 train-split 的 `sft_candidates_20261127`、`sft_deep_local_20261202`（含 coverage_contrast/trufor_region）选 36 条真实轨迹，三类各 12；保留原图、真实专家返回和投递证据图，只监督局部专家返回后的一个目标 assistant 轮。强证据 12 条目标局部 Tampered/总体 Fake；同区反证 12 条目标局部 Not/Uncertain；歧义 12 条中 8 条实际 call_pim、4 条有理由 Uncertain。60 图回归集及此前 validation/test 源图按源图隔离。
+* **涉及/修改的文件清单**：新增 `scripts/build_deep_evidence_sft.py`、`scripts/dry_run_deep_evidence_sft.py`、`sft_data/deep_evidence_sft_20261206/{candidates.json,candidate_list.md,representatives.md,dry_run.json,dry_run.md}`；修改 `plan.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：工具清单 36 条、三类各 12；目标动作 28 verdict + 8 call_pim。CPU dry-run 用 Qwen3VLProcessor + `assistant_spans`：36/36 通过，目标轮均为最后一个 assistant turn 且 supervised tokens 非空，证据 user turn 全部在输入中，未截断；输入 11.6k–15.2k tokens，本批 `max_length=20000`（10k 时 dry-run 明确拒绝截断，故提高上下文上限）。每类两条图文代表轨迹在 `representatives.md`。
+* **置信度或遗留待办（TODO）**：后续沿用 attention+MLP LoRA（q/k/v/o + gate/up/down），同代码/专家池比较 Base vs LoRA 自主深判；先看局部检出、定位 IoU、未编辑图局部误报，再看补测次数、弃权和格式失败。现有 60 图作回归，另留新源图验证泛化；训练未启动，等待审核。

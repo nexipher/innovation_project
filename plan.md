@@ -9682,3 +9682,34 @@ call/verdict；`strip_prose`、`parse_verdict`、`has_verdict`、`has_call`、
 `test_deep_verdict_parse_0808.py`、`test_parser.py`、
 `test_single_action_protocol.py` 69 passed；全量 `pytest -q` 1826 passed,
 4 skipped，0 failures。修复分支保留在 `8e8f179`。
+
+### 14.91 2026-12-06 深判局部证据 SFT 材料与 dry-run
+
+从 main `cd2e0f20` 开 `exp/sft-deep-evidence-20261206`，准备下一轮深判
+LoRA 小试，不启动训练。选 36 条 train-split 真实轨迹，三类各 12：
+强证据支持编辑 12、具体同区反证 12、证据仍有歧义 12。来源只取此前的
+train split（`sft_candidates_20261127`、`sft_deep_local_20261202` 及其
+`coverage_contrast`/`trufor_region`），60 图回归集与此前 validation/test
+源图按源图隔离；`isolation.json` 记录与 60 图源键的交集为空。清单记录
+来源、已调用专家、区域证据、目标动作和结论。
+
+材料保留原图、真实专家返回和当时投递的证据图；只监督局部专家返回后的
+一个 assistant 目标轮。强证据 12 条目标为局部 Tampered/总体 Fake（含
+单 TruFor 强异常+高可靠，以及 TruFor/PIM 同区互证）；同区反证 12 条目标
+为局部 Not/Uncertain，要求写出具体结构解释热区；歧义 12 条中 8 条目标
+为实际 `call_pim`，4 条目标为有理由的 Uncertain。目标轮覆盖判读文字和
+实际一个调用或裁决。
+
+dry-run 用 Qwen3VLProcessor + `assistant_spans` 验证：36/36 通过；目标轮
+是最后一个 assistant turn，其 span 全部计入 supervised tokens；证据 user
+turn 全部存在于输入、未截断；输入 11.6k–15.2k tokens，本批
+`max_length=20000`（10k 时全部超长，dry-run 明确拒绝截断，故为这批提高
+上下文上限，不改训练代码）。逐图信息在 `candidates.json`、`candidate_list.md`、`isolation.json`、
+`dry_run.json`、`dry_run.md`；每类两条图文代表轨迹在
+`representatives.md`。
+
+后续方案：沿用已跑通的 attention + MLP LoRA（q/k/v/o + gate/up/down，
+rank/alpha 与现有代码一致），用同一版代码、模型和专家池比较 Base 与
+LoRA 的自主深判；评价顺序为编辑局部 Tampered 检出、定位 IoU、未编辑图
+局部误报，再看补测次数、弃权和格式失败。现有 60 图作为回归，另留独立
+新源图验证泛化。训练、评测和 SFT 均未启动。
