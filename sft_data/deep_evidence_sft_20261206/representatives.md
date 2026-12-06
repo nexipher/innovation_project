@@ -35,3 +35,8 @@
   使用同一轨迹的 final 目标。
 
 审核页：[`audit/ambiguous.md`](audit/ambiguous.md)
+
+## PROBE 整图监督修订
+
+逐条旧/新整图标签、PROBE 分数和理由变化见 [`probe_revision_audit.md`](probe_revision_audit.md)。
+本轮 40745、45749、45914、56646 的整图标签改为 AI-generated；54029、69868、48251、64223、72548 等保留 Uncertain，但理由改为具体原图反证 + 个案适用性疑点。

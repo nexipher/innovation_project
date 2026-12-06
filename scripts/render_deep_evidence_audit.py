@@ -35,13 +35,15 @@ ASSET = {
 }
 NOTES = {
     "autosplice__40745__1__q95": (
-        "修订点：去掉“整张图是局部拼接图”的旧先验；用 TruFor 的箭头牌高响应和 "
-        "PIM 的整块牌组热区确认牌组区域，不把空白横牌的具体来源写成已证事实。"
-        "原 bbox 只落在牌组左上方小片区域，已按 PIM 高响应区改为 [91,141,821,961]。"
+        "修订点：去掉“整张图是局部拼接图”的旧先验；PROBE 0.9988 接近饱和，"
+        "按整图 AI-generated；TruFor 箭头牌和 PIM 整块牌组热图只确认牌组区域 "
+        "Tampered，原 bbox 按 PIM 高响应区改为 [91,141,821,961]，空白横牌具体来源"
+        "和其余画面仍不确定。"
     ),
     "autosplice__54029__1__q95": (
-        "修订点：局部只确认右侧白色衣物；PROBE 0.7219 按未校准整图判别分处理，"
-        "弃权理由写明“局部编辑可能抬升该分数”，不再写笼统的“没有独立支撑”。"
+        "修订点：PROBE 0.7219 明确写成支持整图 AI-generated 的正向证据；因原图"
+        "树皮、草地、水面和衣物褶皱具体连续，且已确认异常只在右侧白色衣物，保留"
+        "整图 Uncertain，写明 PROBE 无法区分整帧生成与局部合成插入；局部 Tampered。"
     ),
     "autosplice__67006__authentic__q95": (
         "替换图：原先的孔雀图 SD14/084_sdv4_00020 已移除。67006 是 AutoSplice "
@@ -120,7 +122,8 @@ def main() -> int:
                      f"[{ids[0]}]({cls}.md) | [{ids[1]}]({cls}.md) |")
     index += ["", "## 快速入口", "",
               "- [强证据](strong.md)", "- [同区反证](counter.md)",
-              "- [歧义 / 补测与直接结案](ambiguous.md)", ""]
+              "- [歧义 / 补测与直接结案](ambiguous.md)",
+              "- [PROBE 监督逐条修订表](../probe_revision_audit.md)", ""]
     (AUDIT / "README.md").write_text("\n".join(index), encoding="utf-8")
     print(json.dumps({"pages": [f"audit_assets/{ASSET[s]}" for s in ASSET],
                       "index": str(AUDIT / "README.md")}, ensure_ascii=False, indent=2))

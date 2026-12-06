@@ -20,10 +20,10 @@
 
 ```text
 <reasoning>
-PROBE 0.5527 仅略高于阈值，是未校准的整图判别原始分、不定位；原图整体是老式人像，但这只能作为视觉观察，不能替代整图来源测量。TruFor 局部分数为 0.4281，低于阈值；异常图高响应面积约 1.51%，峰值 0.812 落在右眼/眼镜框附近，整图可靠性均值约 0.935，低可靠比例约 0%。原图同一位置是金属眼镜框、镜片边缘、眉骨和帽檐下方阴影，这些都是真实肖像的细结构；局部响应可由此解释，没有内容替换边界。局部按 Not tampered；整图因 PROBE 边界分未校准、缺少独立复核，保持 Uncertain。总体 Uncertain，certainty 为 null。
+PROBE 0.5527 仅略高于阈值，支持整图 AI-generated，但分数在阈值附近，支持力度有限。TruFor 局部分数为 0.4281，低于阈值；异常图高响应面积约 1.51%，峰值 0.812 落在右眼/眼镜框附近，整图可靠性均值约 0.935，低可靠比例约 0%。原图同一位置是金属眼镜框、镜片边缘、眉骨和帽檐下方阴影，这些都是真实肖像的细结构；局部响应可由此解释，没有内容替换边界。原图还可见老照片的相纸纹理、皮肤/帽檐细节和灰色背景，这些具体视觉反证与边界高分冲突。局部按 Not tampered；整图保持 Uncertain。总体 Uncertain，certainty 为 null。
 </reasoning>
 <verdict>
-{"verdict": "Uncertain", "whole_image_generation": "Uncertain", "local_manipulation": "Not tampered", "suspicious_regions": [], "certainty": null, "primary_evidence": ["trufor_expert", "probe_dino_expert"], "report": "真实肖像照片。TruFor 0.4281 低于阈值，峰值 0.812 落在眼镜框/镜片边缘和帽檐阴影，可靠性均值约 0.935，响应可由真实细结构解释，局部 Not tampered；PROBE 0.5527 仅边界高于阈值且未校准，整图 Uncertain，总体 Uncertain。"}
+{"verdict": "Uncertain", "whole_image_generation": "Uncertain", "local_manipulation": "Not tampered", "suspicious_regions": [], "certainty": null, "primary_evidence": ["trufor_expert", "probe_dino_expert"], "report": "PROBE 0.5527 仅略高于阈值，支持整图 AI-generated 但力度有限；原图老照片的相纸纹理、帽檐/眼镜/皮肤和灰色背景自然，TruFor 局部响应可由眼镜框/帽檐阴影解释，局部 Not tampered；整图 Uncertain，总体 Uncertain。"}
 </verdict>
 ```
 

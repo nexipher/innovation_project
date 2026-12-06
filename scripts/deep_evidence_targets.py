@@ -2,7 +2,9 @@
 
 Every target is still anchored on the real trace and the real expert tokens
 delivered in that trace.  The revisions only correct the assistant's reading:
-whole-image PROBE is treated as an uncalibrated image-level classifier, local
+a high whole-image PROBE score is positive evidence for AI-generated and is
+stated as such; keeping the whole-image label Uncertain requires concrete
+visual counter-evidence or a case-specific applicability doubt.  Local
 TruFor/PIM evidence is tied to the delivered maps, and a confirmed local region
 is named without turning the whole image into a splice assumption.
 
@@ -30,15 +32,17 @@ TARGET_SPECS = {
         "reasoning": (
             "TruFor 局部分数为 0.9995，异常图高响应面积约 9.10%，峰值落在右侧白色衣物下缘；"
             "整图可靠性均值约 0.936，低可靠比例约 0.01%。原图同一位置是白色衣物与树影的交界，"
-            "高响应沿衣物边缘分布，支持这一区域存在局部编辑。PROBE 0.7219 高于阈值，但它是"
-            "未校准的整图判别原始分、不定位；本图已由局部证据确认区域编辑，PROBE 高分也可能"
-            "由该局部编辑抬升，不能单独归因为整图生成，所以整图来源保持 Uncertain。局部 "
-            "Tampered 只覆盖右侧白色衣物，其余画面是否编辑仍不确定；总体因局部篡改判 Fake。"
+            "高响应沿衣物边缘分布，支持这一区域存在局部编辑。PROBE 0.7219 高于阈值，支持整图 "
+            "AI-generated，这是整图来源的正向证据。但原图可见真实树皮纹理、草地、水面、晾衣绳"
+            "和多件衣物褶皱，透视与光影连续，没有整帧生成的重复结构；已确认异常只在右侧白色"
+            "衣物，PROBE 是整图分数，无法区分整帧生成与真实照片中的局部合成插入，高分可能来自"
+            "该局部内容。整图来源仍 Uncertain。局部 Tampered 只覆盖右侧白色衣物，其余画面是否"
+            "编辑仍不确定；总体因局部篡改判 Fake。"
         ),
         "report": (
-            "TruFor 高响应局限在右侧白色衣物且同区可靠性高，支持该区域局部篡改；PROBE "
-            "0.7219 是未校准整图判别分，无法把高分单独归因于整图生成，整图 Uncertain；"
-            "其余区域仍不确定，总体 Fake。"
+            "PROBE 0.7219 高于阈值，支持整图 AI-generated；原图树皮、草地、水面和衣物褶皱"
+            "自然连续，已确认异常只在右侧白色衣物，PROBE 无法区分整帧生成与局部合成插入，"
+            "整图 Uncertain；局部 Tampered，其余区域仍不确定，总体 Fake。"
         ),
         "updates": {
             "verdict": "Fake",
@@ -90,18 +94,19 @@ TARGET_SPECS = {
         "reasoning": (
             "TruFor 局部分数为 0.9983，异常图高响应面积约 7.50%，峰值落在企鹅身体；整图"
             "可靠性均值约 0.965，低可靠比例约 0%。原图同一位置是企鹅身体与雪地的交界，"
-            "高响应覆盖企鹅主体，支持该区域局部编辑。PROBE 0.9994 高于阈值，但它是未校准"
-            "的整图判别原始分、不定位；局部编辑可能抬升该分数，不能单独写成整图 AI-generated，"
-            "整图保持 Uncertain。局部 Tampered 只覆盖企鹅身体，其余雪地/背景仍不确定；总体 Fake。"
+            "高响应覆盖企鹅主体，支持该区域局部编辑。PROBE 0.9994 高于阈值，接近饱和，"
+            "支持整图 AI-generated，这是整图来源的正向证据。原图雪地、冰面和企鹅羽毛虽然"
+            "看起来自然，但局部编辑覆盖了企鹅主体，画面中没有能排除整帧生成的具体结构；"
+            "局部 Tampered 与整图 AI-generated 可以并存。局部 Tampered 只覆盖企鹅身体，"
+            "其余雪地/背景仍不确定；总体 Fake。"
         ),
         "report": (
-            "TruFor 高响应局限在企鹅身体且同区可靠性高，支持该区域局部篡改；PROBE 0.9994 "
-            "是未校准整图判别分，无法单独归因于整图生成，整图 Uncertain；其余区域仍不确定，"
-            "总体 Fake。"
+            "PROBE 0.9994 接近饱和，支持整图 AI-generated；TruFor 高响应覆盖企鹅身体且"
+            "可靠性高，局部 Tampered，其余雪地/背景仍不确定；整图 AI-generated，总体 Fake。"
         ),
         "updates": {
             "verdict": "Fake",
-            "whole_image_generation": "Uncertain",
+            "whole_image_generation": "AI-generated",
             "local_manipulation": "Tampered",
             "certainty": "High",
             "primary_evidence": ["trufor_expert", "probe_dino_expert"],
@@ -121,13 +126,15 @@ TARGET_SPECS = {
             "TruFor 局部分数为 0.9952，异常图高响应面积约 18.41%，峰值落在老虎身体和水花交界；"
             "整图可靠性均值约 0.937，低可靠比例约 0.04%。原图同一位置是老虎身体、水花和"
             "背景的交界，高响应覆盖老虎主体，支持该区域局部编辑。PROBE 0.8101 高于阈值，"
-            "但它是未校准的整图判别原始分、不定位；局部编辑可能抬升该分数，整图保持 Uncertain。"
-            "局部 Tampered 只覆盖老虎身体区域，其余背景仍不确定；总体 Fake。"
+            "支持整图 AI-generated，这是整图来源的正向证据。但原图可见老虎毛发、水滴、水花、"
+            "岸边草叶和树林背景的自然细节，除老虎身体外水花与背景连续；已确认异常只在老虎"
+            "身体，PROBE 无法区分整帧生成与真实照片中的局部合成插入，高分可能来自该区域。"
+            "整图保持 Uncertain。局部 Tampered 只覆盖老虎身体区域，其余背景仍不确定；总体 Fake。"
         ),
         "report": (
-            "TruFor 高响应覆盖老虎身体且可靠性较高，支持该区域局部篡改；PROBE 0.8101 是"
-            "未校准整图判别分，无法单独归因于整图生成，整图 Uncertain；其余区域仍不确定，"
-            "总体 Fake。"
+            "PROBE 0.8101 支持整图 AI-generated；原图老虎毛发、水花和背景自然连续，已确认"
+            "异常只在老虎身体，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部"
+            " Tampered，其余区域仍不确定，总体 Fake。"
         ),
         "updates": {
             "verdict": "Fake",
@@ -151,12 +158,16 @@ TARGET_SPECS = {
             "TruFor 局部分数为 0.9934，异常图高响应面积约 30.64%，峰值落在人物头发/额头；"
             "整图可靠性均值约 0.885，低可靠比例约 0.20%。原图同一位置是头发、面部轮廓与"
             "墙面背景的交界，高响应覆盖人物头部/肩部，支持该区域局部编辑。PROBE 0.9308 "
-            "高于阈值，但它是未校准的整图判别原始分、不定位；局部编辑可能抬升该分数，整图"
-            "保持 Uncertain。局部 Tampered 只覆盖人物头部/肩部，其余背景仍不确定；总体 Fake。"
+            "高于阈值，支持整图 AI-generated，这是整图来源的正向证据。但原图可见发丝、皮肤"
+            "纹理、墙面/相机和室内透视的自然细节，除头部/肩部外画面连续；已确认异常只在"
+            "人物头部/肩部，PROBE 无法区分整帧生成与真实照片中的局部合成插入，高分可能来自"
+            "该区域。整图保持 Uncertain。局部 Tampered 只覆盖人物头部/肩部，其余背景仍不确定；"
+            "总体 Fake。"
         ),
         "report": (
-            "TruFor 高响应集中在人物头部和肩部，支持该区域局部篡改；PROBE 0.9308 是未校准"
-            "整图判别分，无法单独归因于整图生成，整图 Uncertain；其余区域仍不确定，总体 Fake。"
+            "PROBE 0.9308 支持整图 AI-generated；原图发丝、皮肤、墙面和室内透视自然连续，"
+            "已确认异常只在头部/肩部，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；"
+            "局部 Tampered，其余区域仍不确定，总体 Fake。"
         ),
         "updates": {
             "verdict": "Fake",
@@ -180,17 +191,18 @@ TARGET_SPECS = {
             "TruFor 局部分数为 0.9928，异常图高响应面积约 30.59%，峰值落在公交车车身/车窗；"
             "整图可靠性均值约 0.865，低可靠比例约 0.34%。原图同一位置是公交车车身、车窗与"
             "道路背景的交界，高响应覆盖车身，支持该区域局部编辑。PROBE 0.9899 高于阈值，"
-            "但它是未校准的整图判别原始分、不定位；局部编辑可能抬升该分数，整图保持 Uncertain。"
-            "局部 Tampered 只覆盖公交车车身，其余道路/树木仍不确定；总体 Fake。"
+            "接近饱和，支持整图 AI-generated，这是整图来源的正向证据。原图路面、电线杆和"
+            "建筑背景虽然看起来自然，但局部编辑覆盖了公交车车身这一主体，画面中没有能排除"
+            "整帧生成的具体结构；局部 Tampered 与整图 AI-generated 可以并存。局部 Tampered "
+            "只覆盖公交车车身，其余道路/树木仍不确定；总体 Fake。"
         ),
         "report": (
-            "TruFor 高响应集中在公交车车身且可靠性较高，支持该区域局部篡改；PROBE 0.9899 "
-            "是未校准整图判别分，无法单独归因于整图生成，整图 Uncertain；其余区域仍不确定，"
-            "总体 Fake。"
+            "PROBE 0.9899 接近饱和，支持整图 AI-generated；TruFor 高响应覆盖公交车车身"
+            "且可靠性较高，局部 Tampered，其余道路/树木仍不确定；整图 AI-generated，总体 Fake。"
         ),
         "updates": {
             "verdict": "Fake",
-            "whole_image_generation": "Uncertain",
+            "whole_image_generation": "AI-generated",
             "local_manipulation": "Tampered",
             "certainty": "High",
             "primary_evidence": ["trufor_expert", "probe_dino_expert"],
@@ -210,13 +222,15 @@ TARGET_SPECS = {
             "TruFor 局部分数为 0.9934，异常图高响应面积约 24.69%，峰值落在容器和物件区域；"
             "整图可靠性均值约 0.933，低可靠比例约 0%。原图同一位置是容器、物件与地面/落叶"
             "的交界，高响应覆盖容器内容，支持该区域局部编辑。PROBE 0.5434 仅略高于阈值，"
-            "它是未校准的整图判别原始分、不定位；本图已由局部证据确认编辑，边界高分不足以"
-            "单独支持整图生成，整图保持 Uncertain。局部 Tampered 只覆盖容器/物件区域；总体 Fake。"
+            "支持整图 AI-generated，但分数在阈值附近，支持力度有限。原图可见地面落叶、树枝、"
+            "容器塑料和物件边缘的具体细节，除容器/物件外光影连续；已确认异常只在容器区域，"
+            "PROBE 无法区分整帧生成与真实照片中的局部合成插入，边界高分也不足以单独确认整帧"
+            "生成。整图保持 Uncertain。局部 Tampered 只覆盖容器/物件区域；总体 Fake。"
         ),
         "report": (
-            "TruFor 高响应覆盖容器和物件区域且可靠性高，支持该区域局部篡改；PROBE 0.5434 "
-            "仅边界高于阈值，是未校准整图判别分，无法单独归因于整图生成，整图 Uncertain；"
-            "总体 Fake。"
+            "PROBE 0.5434 仅略高于阈值，支持整图 AI-generated 但力度有限；原图地面落叶、"
+            "树枝和容器细节自然连续，已确认异常只在容器区域，PROBE 无法区分整帧生成与局部"
+            "合成插入，整图 Uncertain；局部 Tampered，总体 Fake。"
         ),
         "updates": {
             "verdict": "Fake",
@@ -239,14 +253,16 @@ TARGET_SPECS = {
         "reasoning": (
             "TruFor 局部分数为 0.9942，异常图高响应面积约 15.60%，峰值落在舞者身体/腿部；"
             "整图可靠性均值约 0.830，低可靠比例约 1.26%。原图同一位置是舞者身体与舞台背景"
-            "的交界，高响应沿身体分布，支持该区域局部编辑。PROBE 0.8643 高于阈值，但它是"
-            "未校准的整图判别原始分、不定位；局部编辑可能抬升该分数，整图保持 Uncertain。"
-            "局部 Tampered 只覆盖舞者身体区域；总体 Fake。"
+            "的交界，高响应沿身体分布，支持该区域局部编辑。PROBE 0.8643 高于阈值，支持整图 "
+            "AI-generated，这是整图来源的正向证据。但原图可见舞者身体轮廓、舞台地面纹理和"
+            "背景光斑的自然细节，除舞者身体外舞台背景连续；已确认异常只在舞者身体区域，"
+            "PROBE 无法区分整帧生成与真实照片中的局部合成插入，高分可能来自该区域。整图"
+            "保持 Uncertain。局部 Tampered 只覆盖舞者身体区域；总体 Fake。"
         ),
         "report": (
-            "TruFor 高响应沿舞者身体分布，支持该区域局部篡改；PROBE 0.8643 是未校准整图"
-            "判别分，无法单独归因于整图生成，整图 Uncertain；局部范围较宽，其余区域仍不确定，"
-            "总体 Fake。"
+            "PROBE 0.8643 支持整图 AI-generated；原图舞者轮廓、舞台地面和背景光斑自然连续，"
+            "已确认异常只在舞者身体，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；"
+            "局部范围较宽，其余区域仍不确定，总体 Fake。"
         ),
         "updates": {
             "verdict": "Fake",
@@ -267,23 +283,24 @@ TARGET_SPECS = {
         "mode": "final",
         "provenance": PROVENANCE_REVISED,
         "reasoning": (
-            "PROBE 0.9988 是未校准的整图判别原始分，不定位；不能单独用它写成整图 "
-            "AI-generated。TruFor 局部分数为 0.8647，异常图高响应面积约 3.23%，但初始请求框"
+            "TruFor 局部分数为 0.8647，异常图高响应面积约 3.23%，但初始请求框"
             " [40,40,300,235] 只落在牌组左上方小片区域，覆盖不了整块牌组；整图可靠性均值约"
             " 0.938，低可靠比例约 1.11%。PIM 复核同区域的高响应面积约 38.89%、峰值 0.996，"
             "热区覆盖整块标志组（圆形箭头牌、菱形牌和空白横牌），原图该处是牌面与天空/立柱"
-            "的交界。两种局部证据在同一牌组区域重合，足以确认该牌组区域存在编辑；但不能把"
-            "整张图写成局部拼接图，空白横牌的具体来源及其余区域仍不确定。整图来源因 PROBE"
-            " 高分缺少独立复核、且局部编辑可能抬升该分数，保持 Uncertain；总体 Fake。"
+            "的交界。两种局部证据在同一牌组区域重合，足以确认该牌组区域存在编辑。PROBE "
+            "0.9988 高于阈值，接近饱和，支持整图 AI-generated，这是整图来源的正向证据；"
+            "原图金属立柱、支架、电线和蓝色天空渐变虽然看起来自然，但局部编辑覆盖了画面"
+            "主要可疑内容，画面中没有能排除整帧生成的具体结构。局部 Tampered 与整图 "
+            "AI-generated 可以并存；空白横牌的具体来源及其余区域仍不确定。总体 Fake。"
         ),
         "report": (
-            "TruFor 在圆形箭头牌有高响应，PIM 同区热图覆盖整块标志组；局部证据只确认牌组"
-            "区域被编辑，空白横牌具体来源和其余画面仍不确定。PROBE 0.9988 是未校准整图判别分，"
-            "不能据此写成整图 AI-generated；整图 Uncertain，总体 Fake。"
+            "PROBE 0.9988 接近饱和，支持整图 AI-generated；TruFor 在圆形箭头牌有高响应，"
+            "PIM 同区热图覆盖整块标志组，局部确认牌组区域 Tampered，空白横牌具体来源和"
+            "其余画面仍不确定；整图 AI-generated，总体 Fake。"
         ),
         "updates": {
             "verdict": "Fake",
-            "whole_image_generation": "Uncertain",
+            "whole_image_generation": "AI-generated",
             "local_manipulation": "Tampered",
             "certainty": "Medium",
             "primary_evidence": ["trufor_expert", "pim_expert", "probe_dino_expert"],
@@ -334,17 +351,18 @@ TARGET_SPECS = {
             "支持 Tampered。PIM 同区复核的峰值 0.996、高响应面积约 45.96%，热区覆盖头部/"
             "头发，原图头发与脸颊边界过渡不连续；局部证据足以确认头部区域"
             "存在编辑，但 TruFor 的低可靠比例较高，定位只限头部。PROBE 0.9963 高于阈值，"
-            "但它是未校准整图判别分、不定位，局部编辑也可能抬升该分数，整图保持 Uncertain。"
-            "总体 Fake。"
+            "接近饱和，支持整图 AI-generated，这是整图来源的正向证据；局部编辑覆盖头部"
+            "主体，剩余灰色背景和肩部不足以构成整帧来源的具体反证。局部 Tampered 与整图"
+            " AI-generated 可以并存；定位只限头部，总体 Fake。"
         ),
         "report": (
-            "TruFor 在面部/头发有低可靠高响应，PIM 同区覆盖大部分头部；局部按 Tampered，"
-            "但 TruFor 低可靠比例较高，定位只限头部。PROBE 0.9963 是未校准整图判别分，"
-            "不能写成整图 AI-generated；整图 Uncertain，总体 Fake。"
+            "PROBE 0.9963 接近饱和，支持整图 AI-generated；TruFor 在面部/头发有低可靠"
+            "高响应，PIM 同区覆盖大部分头部，局部 Tampered 但定位只限头部；整图 AI-generated，"
+            "总体 Fake。"
         ),
         "updates": {
             "verdict": "Fake",
-            "whole_image_generation": "Uncertain",
+            "whole_image_generation": "AI-generated",
             "local_manipulation": "Tampered",
             "certainty": "Medium",
             "primary_evidence": ["pim_expert", "trufor_expert", "probe_dino_expert"],
@@ -498,13 +516,15 @@ TARGET_SPECS = {
             "TruFor 局部分数为 0.1228，远低于阈值；异常图高响应面积只有约 0.24%，峰值"
             " 0.583 落在鼻翼/上唇轮廓，整图可靠性均值约 0.933，低可靠比例约 0%。原图该处"
             "是真实的鼻翼、上唇和胡须边缘，响应很弱，不能支持局部编辑。PROBE 0.9758 高于"
-            "阈值，但它是未校准的整图判别原始分、不定位；局部证据无法解释也无法确认这个"
-            "高分，缺少独立整图复核，所以整图保持 Uncertain。局部 Not tampered，总体 Uncertain。"
+            "阈值，支持整图 AI-generated，这是整图来源的正向证据。但原图可见皮肤纹理、胡须、"
+            "红色衣料和背景的具体细节，明暗与透视连续；TruFor 也未发现局部替换边界，鼻翼/"
+            "上唇弱响应可由真实面部轮廓解释。高分与这些具体视觉反证冲突，无法仅凭该分数确认"
+            "整帧生成，整图保持 Uncertain。局部 Not tampered，总体 Uncertain。"
         ),
         "report": (
-            "整图来源分数偏高但缺少独立证据：PROBE 0.9758 是未校准整图判别分；TruFor 仅"
-            " 0.1228，鼻翼/上唇的弱响应（面积约 0.24%）可由真实面部轮廓解释，局部 Not "
-            "tampered；总体保持 Uncertain。"
+            "PROBE 0.9758 支持整图 AI-generated；原图皮肤、胡须、红色衣料和背景细节自然"
+            "连续，TruFor 0.1228 未发现局部编辑，高分与具体视觉反证冲突，整图 Uncertain；"
+            "局部 Not tampered，总体 Uncertain。"
         ),
         "updates": {
             "verdict": "Uncertain",
@@ -543,18 +563,18 @@ TARGET_SPECS = {
         "mode": "final",
         "provenance": PROVENANCE_REVISED,
         "reasoning": (
-            "PROBE 0.5527 仅略高于阈值，是未校准的整图判别原始分、不定位；原图整体是老式"
-            "人像，但这只能作为视觉观察，不能替代整图来源测量。TruFor 局部分数为 0.4281，"
-            "低于阈值；异常图高响应面积约 1.51%，峰值 0.812 落在右眼/眼镜框附近，整图"
-            "可靠性均值约 0.935，低可靠比例约 0%。原图同一位置是金属眼镜框、镜片边缘、"
-            "眉骨和帽檐下方阴影，这些都是真实肖像的细结构；局部响应可由此解释，没有内容"
-            "替换边界。局部按 Not tampered；整图因 PROBE 边界分未校准、缺少独立复核，"
+            "PROBE 0.5527 仅略高于阈值，支持整图 AI-generated，但分数在阈值附近，支持"
+            "力度有限。TruFor 局部分数为 0.4281，低于阈值；异常图高响应面积约 1.51%，峰值"
+            " 0.812 落在右眼/眼镜框附近，整图可靠性均值约 0.935，低可靠比例约 0%。原图"
+            "同一位置是金属眼镜框、镜片边缘、眉骨和帽檐下方阴影，这些都是真实肖像的细结构；"
+            "局部响应可由此解释，没有内容替换边界。原图还可见老照片的相纸纹理、皮肤/帽檐"
+            "细节和灰色背景，这些具体视觉反证与边界高分冲突。局部按 Not tampered；整图"
             "保持 Uncertain。总体 Uncertain，certainty 为 null。"
         ),
         "report": (
-            "真实肖像照片。TruFor 0.4281 低于阈值，峰值 0.812 落在眼镜框/镜片边缘和"
-            "帽檐阴影，可靠性均值约 0.935，响应可由真实细结构解释，局部 Not tampered；"
-            "PROBE 0.5527 仅边界高于阈值且未校准，整图 Uncertain，总体 Uncertain。"
+            "PROBE 0.5527 仅略高于阈值，支持整图 AI-generated 但力度有限；原图老照片的"
+            "相纸纹理、帽檐/眼镜/皮肤和灰色背景自然，TruFor 局部响应可由眼镜框/帽檐阴影"
+            "解释，局部 Not tampered；整图 Uncertain，总体 Uncertain。"
         ),
         "updates": {
             "verdict": "Uncertain",
@@ -690,12 +710,15 @@ TARGET_SPECS = {
             "TruFor 局部分数为 0.4420，低于阈值；异常图高响应面积约 7.05%，峰值在颈/肩"
             "附近，整图可靠性均值约 0.831，低可靠比例约 5.8%。PIM 同区复核峰值 0.996、"
             "高响应面积约 24.35%，但没有和原图衣领/肩部边界形成一致覆盖，不能确认局部编辑。"
-            "PROBE 0.9802 是未校准的整图判别原始分、不定位，缺少独立整图复核，不能单独"
-            "写成整图 AI-generated。整图与局部都保持 Uncertain，总体 Uncertain。"
+            "PROBE 0.9802 高于阈值，支持整图 AI-generated，这是整图来源的正向证据。但原图"
+            "可见舞台灯光、皮肤/头发、麦克风和衣料的具体细节，明暗与透视连续；TruFor 与 "
+            "PIM 都没有形成一致的局部编辑边界。高分与这些具体视觉反证冲突，整图保持 "
+            "Uncertain。局部 Uncertain，总体 Uncertain。"
         ),
         "report": (
-            "头部/上身有局部候选，但 TruFor 低于阈值、PIM 热图覆盖不足且未形成内容边界，"
-            "局部 Uncertain；PROBE 0.9802 是未校准整图判别分，整图也 Uncertain；总体 Uncertain。"
+            "PROBE 0.9802 支持整图 AI-generated；原图舞台灯光、皮肤/头发、麦克风和衣料"
+            "细节自然连续，TruFor/PIM 未形成一致局部编辑边界，高分与具体视觉反证冲突，"
+            "整图 Uncertain；局部 Uncertain，总体 Uncertain。"
         ),
         "updates": {
             "verdict": "Uncertain",
