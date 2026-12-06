@@ -1,0 +1,87 @@
+{
+  "schema": "deep_evidence_scripted_call_review/1",
+  "generated_at": "2026-12-06 16:26:05 CST",
+  "source_material": "sft_data/deep_evidence_sft_20261206/candidates.json at c1b83a2",
+  "calls": [
+    {
+      "sample_id": "autosplice__55749__0__q95",
+      "source_trace": "sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145425_55749_0.json",
+      "target_kind_in_initial_material": "custom_call",
+      "scripted_target_text": "<planning>\nSuspected Region: [406, 105, 859, 988]\nVisual Observation: 目前只有局部专家返回的高响应候选，热区覆盖与内容边界仍需同区第二证据核对。\nSuspected Anomalies: TruFor 在 [406, 105, 859, 988] 的 mean_response=None，reliability=None；当前覆盖/可靠性不足以单独支持 Tampered，也不能据此排除编辑。\nTool Target & Hypothesis: <call_pim></call_pim> —— 请 PIM 对同一区域补一次热图证据，用于判断该响应是内容边界还是局部编辑。\n</planning>\n<call_pim></call_pim>",
+      "context_calls_at_target": [
+        "trufor"
+      ],
+      "evidence_at_target": {
+        "trufor": {
+          "score": 0.971251,
+          "bbox": [
+            406,
+            105,
+            859,
+            988
+          ],
+          "mean_response": null,
+          "reliability": null,
+          "candidate_count": 0
+        }
+      },
+      "decision": "rejected",
+      "reason": "目标轮 TruFor 证据已给出高分、高响应面积与较高可靠性；原拟写理由却称覆盖/可靠性不足，引用了与已收到证据相反的事实。PIM 当时仍可调用，但证据已足够直接结案，故改用真实轨迹的 final 目标，并保留此拟写调用供审核。",
+      "replacement_target": "real final assistant turn from the same trace",
+      "evidence_at_target_stats": {
+        "trufor_score": 0.971251,
+        "high_response_fraction": 0.24788411458333334,
+        "confidence_mean": 0.9112094355926578,
+        "low_confidence_fraction": 0.0007222493489583334,
+        "anomaly_peak": 0.997547447681427,
+        "anomaly_peak_normalized_1000": [
+          290,
+          702
+        ]
+      },
+      "target_expert_still_callable": true,
+      "state_at_target": "TruFor measured; PIM not yet called; PIM still in the callable set.",
+      "decision_note": "TruFor already measured high score and substantial high-response area with high confidence; the scripted rationale said coverage/reliability was insufficient, which contradicts the delivered token. The same trace closed after TruFor, so the real final turn is used as the direct-close target. The scripted call is preserved here for audit only and is not a training target."
+    },
+    {
+      "sample_id": "autosplice__45722__1__q95",
+      "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155117_45722_1.json",
+      "target_kind_in_initial_material": "custom_call",
+      "scripted_target_text": "<planning>\nSuspected Region: [70, 568, 863, 853]\nVisual Observation: 目前只有局部专家返回的高响应候选，热区覆盖与内容边界仍需同区第二证据核对。\nSuspected Anomalies: TruFor 在 [70, 568, 863, 853] 的 mean_response=None，reliability=None；当前覆盖/可靠性不足以单独支持 Tampered，也不能据此排除编辑。\nTool Target & Hypothesis: <call_pim></call_pim> —— 请 PIM 对同一区域补一次热图证据，用于判断该响应是内容边界还是局部编辑。\n</planning>\n<call_pim></call_pim>",
+      "context_calls_at_target": [
+        "trufor"
+      ],
+      "evidence_at_target": {
+        "trufor": {
+          "score": 0.920268,
+          "bbox": [
+            70,
+            568,
+            863,
+            853
+          ],
+          "mean_response": null,
+          "reliability": null,
+          "candidate_count": 0
+        }
+      },
+      "decision": "rejected",
+      "reason": "目标轮 TruFor 证据已给出高分、高响应面积与较高可靠性；原拟写理由却称覆盖/可靠性不足，引用了与已收到证据相反的事实。PIM 当时仍可调用，但证据已足够直接结案，故改用真实轨迹的 final 目标，并保留此拟写调用供审核。",
+      "replacement_target": "real final assistant turn from the same trace",
+      "evidence_at_target_stats": {
+        "trufor_score": 0.920268,
+        "high_response_fraction": 0.08414591165413533,
+        "confidence_mean": 0.9120424062753695,
+        "low_confidence_fraction": 0.009192904135338346,
+        "anomaly_peak": 0.9860716462135315,
+        "anomaly_peak_normalized_1000": [
+          740,
+          820
+        ]
+      },
+      "target_expert_still_callable": true,
+      "state_at_target": "TruFor measured; PIM not yet called; PIM still in the callable set.",
+      "decision_note": "TruFor already measured high score and substantial high-response area with high confidence; the scripted rationale said coverage/reliability was insufficient, which contradicts the delivered token. The same trace closed after TruFor, so the real final turn is used as the direct-close target. The scripted call is preserved here for audit only and is not a training target."
+    }
+  ]
+}

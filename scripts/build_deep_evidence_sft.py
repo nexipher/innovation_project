@@ -9,6 +9,7 @@ Only the target assistant turn (the turn after local evidence) is supervised.
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 import sys
@@ -17,6 +18,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 OUT = ROOT / "sft_data/deep_evidence_sft_20261206"
+
+from scripts.deep_evidence_targets import (  # noqa: E402
+    DIRECT_CLOSE,
+    PROVENANCE_DIRECT_CLOSE,
+    TARGET_SPECS,
+)
 
 CAND = "sft_data/sft_candidates_20261127/traces"
 DEEP = "sft_data/sft_deep_local_20261202"
@@ -46,7 +53,10 @@ CASES = [
     ("counter_evidence", "autosplice__60480__authentic__q95", f"{REG}/forensic_sft_session_20261202_155117_60480.json", "final"),
     ("counter_evidence", "autosplice__41158__authentic__q95", f"{DEEP}/traces/forensic_sft_session_20261202_092910_41158.json", "final"),
     ("counter_evidence", "autosplice__45713__authentic__q95", f"{DEEP}/traces/forensic_sft_session_20261202_092842_45713.json", "final"),
-    ("counter_evidence", "genimage__SD14__084_sdv4_00020__q95", f"{DEEP}/traces/forensic_sft_session_20261202_092909_084_sdv4_00020.json", "final"),
+    # Replacement for the peacock SD14 image: real AutoSplice authentic photo
+    # with a high TruFor peak on the eyeglass frame / hat brim, train split and
+    # outside the 60-image regression set.
+    ("counter_evidence", "autosplice__67006__authentic__q95", f"{CAND}/forensic_sft_session_20261128_112155_67006.json", "final"),
     ("counter_evidence", "genimage__Real__96d68646-b0a2-450e-ac0a-a5a1b58aa6c8__q95", f"{CAND}/forensic_sft_session_20261128_112159_96d68646-b0a2-450e-ac0a-a5a1b58aa6c8.json", "final"),
     ("counter_evidence", "genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95", f"{CAND}/forensic_sft_session_20261128_112200_b3cfabea-3cae-414b-a9e7-37f421542552.json", "final"),
     ("counter_evidence", "genimage__Real__e4ce4d06-00f7-456f-a17e-6049516d9668__q95", f"{CAND}/forensic_sft_session_20261128_112200_e4ce4d06-00f7-456f-a17e-6049516d9668.json", "final"),
@@ -60,8 +70,11 @@ CASES = [
     ("ambiguous_evidence", "autosplice__56257__2__q95", f"{REG}/forensic_sft_session_20261202_155116_56257_2.json", "call_pim"),
     ("ambiguous_evidence", "autosplice__73185__1__q95", f"{REG}/forensic_sft_session_20261202_155116_73185_1.json", "call_pim"),
     ("ambiguous_evidence", "autosplice__49342__0__q95", f"{REG}/forensic_sft_session_20261202_155117_49342_0.json", "call_pim"),
-    ("ambiguous_evidence", "autosplice__55749__0__q95", f"{COV}/forensic_sft_session_20261202_145425_55749_0.json", "custom_call"),
-    ("ambiguous_evidence", "autosplice__45722__1__q95", f"{REG}/forensic_sft_session_20261202_155117_45722_1.json", "custom_call"),
+    # These two traces already ended after TruFor.  Their delivered evidence is
+    # enough to close directly, so they are kept as real direct-close controls;
+    # the rejected scripted PIM calls are recorded in scripted_call_review.json.
+    ("ambiguous_evidence", "autosplice__55749__0__q95", f"{COV}/forensic_sft_session_20261202_145425_55749_0.json", "final"),
+    ("ambiguous_evidence", "autosplice__45722__1__q95", f"{REG}/forensic_sft_session_20261202_155117_45722_1.json", "final"),
     ("ambiguous_evidence", "autosplice__45883__1__q95", f"{DEEP}/traces/forensic_sft_session_20261202_092911_45883_1.json", "final"),
     ("ambiguous_evidence", "autosplice__52769__authentic__q95", f"{CAND}/forensic_sft_session_20261128_112155_52769.json", "final"),
     ("ambiguous_evidence", "autosplice__70684__authentic__q95", f"{CAND}/forensic_sft_session_20261128_112156_70684.json", "final"),
@@ -92,12 +105,22 @@ def _evidence_summary(trace: dict) -> dict:
             continue
         regions = token.get("candidate_regions") or []
         top = regions[0] if regions else {}
+        stats = token.get("map_stats") or {}
+        layout = token.get("model_image_layout") or {}
+        crop = layout.get("original_crop") or {}
+        artifact_bbox = crop.get("region_normalized_1000")
         out[name] = {
             "score": token.get("raw_metric"),
-            "bbox": top.get("bbox_normalized_1000", fallback_bbox),
+            "bbox": (top.get("bbox_normalized_1000")
+                     or artifact_bbox or fallback_bbox),
             "mean_response": top.get("mean_response"),
             "reliability": top.get("reliability"),
             "candidate_count": len(regions),
+            "anomaly_peak": stats.get("anomaly_peak"),
+            "peak_normalized_1000": stats.get("anomaly_peak_normalized_1000"),
+            "high_response_fraction": stats.get("high_response_fraction"),
+            "confidence_mean": stats.get("confidence_mean"),
+            "low_confidence_fraction": stats.get("low_confidence_fraction"),
         }
     return out
 
@@ -124,22 +147,29 @@ def _find_call(trace: dict, tool: str) -> int:
     raise SystemExit(f"no {tool} call in trace")
 
 
-def _custom_pim_call(trace: dict) -> str:
-    summary = _evidence_summary(trace)
-    tf = summary.get("trufor") or {}
-    bbox = tf.get("bbox") or [0, 0, 1000, 1000]
-    mean = tf.get("mean_response")
-    rel = tf.get("reliability")
-    return (
-        "<planning>\n"
-        f"Suspected Region: {bbox}\n"
-        "Visual Observation: 目前只有局部专家返回的高响应候选，热区覆盖与内容边界仍需同区第二证据核对。\n"
-        f"Suspected Anomalies: TruFor 在 {bbox} 的 mean_response={mean}，"
-        f"reliability={rel}；当前覆盖/可靠性不足以单独支持 Tampered，也不能据此排除编辑。\n"
-        "Tool Target & Hypothesis: <call_pim></call_pim> —— 请 PIM 对同一区域补一次热图证据，"
-        "用于判断该响应是内容边界还是局部编辑。\n"
-        "</planning>\n<call_pim></call_pim>"
-    )
+def _merge_verdict(original: dict | None, spec: dict) -> dict:
+    verdict = copy.deepcopy(original or {})
+    verdict.update(spec.get("updates") or {})
+    verdict["report"] = spec["report"]
+    verdict.pop("synthesis", None)
+    if "synthesis" in spec:
+        verdict["synthesis"] = spec["synthesis"]
+    if "region" in spec:
+        if spec["region"] is None:
+            verdict["suspicious_regions"] = []
+        else:
+            regions = copy.deepcopy(verdict.get("suspicious_regions") or [])
+            if not regions:
+                regions = [{"bbox": spec["region"].get("bbox"), "evidence": []}]
+            merged = dict(regions[0])
+            merged.update(spec["region"])
+            verdict["suspicious_regions"] = [merged] + regions[1:]
+    return verdict
+
+
+def _render_final(reasoning: str, verdict: dict) -> str:
+    return ("<reasoning>\n" + reasoning.strip() + "\n</reasoning>\n"
+            "<verdict>\n" + json.dumps(verdict, ensure_ascii=False) + "\n</verdict>")
 
 
 def build_case(case):
@@ -153,16 +183,6 @@ def build_case(case):
     elif kind == "call_pim":
         target_index = _find_call(trace, "pim")
         conversations = trace["conversations"][:target_index + 1]
-    elif kind == "custom_call":
-        # Keep evidence up to the last user turn before the final answer, then
-        # add one explicit PIM call as the supervised target.
-        target_index = gpt_indices[-1]
-        prefix = trace["conversations"][:target_index]
-        while prefix and prefix[-1].get("from") != "user":
-            prefix.pop()
-        target = {"from": "gpt", "value": _custom_pim_call(trace)}
-        conversations = prefix + [target]
-        target_index = len(conversations) - 1
     else:
         raise ValueError(kind)
 
@@ -173,16 +193,32 @@ def build_case(case):
     ground_truth = trace["ground_truth"]
     whole_truth, local_truth = _truth(ground_truth, image_path)
     summary = _evidence_summary(trace)
+    from utils.parser import Parser
+
+    spec = TARGET_SPECS.get(sid)
     target_verdict = None
     target_action = "verdict"
-    if kind != "call_pim" and kind != "custom_call":
-        from utils.parser import Parser
+    target_provenance = "real_trace_target"
+    if spec and spec.get("mode") == "call_pim":
+        target_text = spec["call_text"]
+        target_action = "call_pim"
+        target_provenance = spec["provenance"]
+    elif spec and spec.get("mode") == "final":
+        original = Parser.parse_verdict(target_text)
+        if not original:
+            raise SystemExit(f"{sid}: original target is not a parseable verdict")
+        target_verdict = _merge_verdict(original, spec)
+        target_text = _render_final(spec["reasoning"], target_verdict)
+        target_provenance = spec["provenance"]
+    else:
         target_verdict = Parser.parse_verdict(target_text)
         if not target_verdict:
             raise SystemExit(f"{sid}: target is not a parseable verdict")
-    else:
-        target_action = "call_pim"
-    from utils.parser import Parser
+        if sid in DIRECT_CLOSE:
+            target_provenance = DIRECT_CLOSE[sid]
+        else:
+            target_provenance = "real_trace_target"
+
     context_calls = []
     for turn in conversations[:target_index]:
         if turn.get("from") != "gpt":
@@ -203,6 +239,8 @@ def build_case(case):
         "evidence": summary,
         "target_kind": kind,
         "target_action": target_action,
+        "target_provenance": target_provenance,
+        "target_revised": bool(spec),
         "target_assistant_index": target_gpt_count - 1,
         "target_text": target_text,
         "target_verdict": target_verdict,
@@ -221,35 +259,56 @@ def main() -> int:
         raise SystemExit(f"bad class counts: {counts}")
     records = [build_case(case) for case in CASES]
     OUT.mkdir(parents=True, exist_ok=True)
+
+    review_path = OUT / "scripted_call_review.json"
+    if review_path.exists():
+        review = json.loads(review_path.read_text(encoding="utf-8"))
+        by_sid = {row["sample_id"]: row for row in review.get("calls") or []}
+        for record in records:
+            if record["sample_id"] in by_sid:
+                record["scripted_call_review"] = by_sid[record["sample_id"]]
     (OUT / "candidates.json").write_text(
         json.dumps(records, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
 
+    def pct(value):
+        return "—" if value is None else f"{float(value) * 100:.2f}%"
+
+    def region(name):
+        item = (record.get("evidence") or {}).get(name) or {}
+        if not item:
+            return "—"
+        value = (item.get('mean_response')
+                 if item.get('mean_response') is not None else item.get('score'))
+        stats = (f"peak {item.get('anomaly_peak')}, high {pct(item.get('high_response_fraction'))}, "
+                 f"conf {item.get('confidence_mean')}")
+        return f"{item.get('bbox')} / {value} / {stats}"
+
     lines = ["# Deep evidence SFT candidates (36)", "",
-             "| # | class | sample | source | context calls | TruFor bbox / score-or-mean / reliability | PIM bbox / score-or-mean / reliability | target | conclusion |",
-             "|---:|---|---|---|---|---|---|---|---|"]
+             "| # | class | sample | source | context calls | TruFor bbox / score / stats | PIM bbox / score / stats | target | target provenance | conclusion |",
+             "|---:|---|---|---|---|---|---|---|---|---|"]
     for index, record in enumerate(records, 1):
         tv = record.get("target_verdict") or {}
         target = (f"verdict {tv.get('verdict')}/{tv.get('whole_image_generation')}/"
                   f"{tv.get('local_manipulation')}" if tv else "call PIM")
         ctx = "→".join(record["context_calls"]) or "无"
-        def region(name):
-            item = (record.get("evidence") or {}).get(name) or {}
-            if not item:
-                return "—"
-            value = (item.get('mean_response')
-                     if item.get('mean_response') is not None else item.get('score'))
-            return f"{item.get('bbox')} / {value} / {item.get('reliability')}"
         lines.append(f"| {index} | {record['class']} | `{record['sample_id']}` | "
                      f"`{record['source_trace']}` | {ctx} | {region('trufor')} | "
-                     f"{region('pim')} | {record['target_action']} | {target} |")
+                     f"{region('pim')} | {record['target_action']} | "
+                     f"{record['target_provenance']} | {target} |")
     lines += ["", "所有来源为 prior train split；60 图回归集、prior validation/test "
               "源图不在此清单。目标轮是局部专家返回后的 assistant turn，"
-              "只有该轮进入 loss。", ""]
+              "只有该轮进入 loss。`target_provenance` 区分真实轨迹原答复、"
+              "基于同一轨迹修订的答复和真实单专家直接结案；"
+              "两条原拟写 PIM 调用的审核记录在 `scripted_call_review.json`。", ""]
     (OUT / "candidate_list.md").write_text("\n".join(lines), encoding="utf-8")
     print(json.dumps({"out": str(OUT), "counts": counts,
                       "targets": {kind: sum(1 for r in records if r["target_kind"] == kind)
-                                  for kind in ("final", "call_pim", "custom_call")}},
+                                  for kind in ("final", "call_pim")},
+                      "provenance": {kind: sum(1 for r in records
+                                               if r["target_provenance"] == kind)
+                                     for kind in sorted({r["target_provenance"]
+                                                         for r in records})}},
                      ensure_ascii=False, indent=2))
     return 0
 

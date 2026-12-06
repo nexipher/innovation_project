@@ -26,7 +26,7 @@
 | `autosplice__60480__authentic__q95` | counter_evidence | verdict | 13006 | 289 | 2 | 5 |
 | `autosplice__41158__authentic__q95` | counter_evidence | verdict | 12925 | 363 | 2 | 5 |
 | `autosplice__45713__authentic__q95` | counter_evidence | verdict | 14854 | 393 | 3 | 7 |
-| `genimage__SD14__084_sdv4_00020__q95` | counter_evidence | verdict | 13244 | 340 | 2 | 5 |
+| `autosplice__67006__authentic__q95` | counter_evidence | verdict | 12558 | 340 | 2 | 5 |
 | `genimage__Real__96d68646-b0a2-450e-ac0a-a5a1b58aa6c8__q95` | counter_evidence | verdict | 12592 | 217 | 2 | 5 |
 | `genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95` | counter_evidence | verdict | 12755 | 218 | 2 | 5 |
 | `genimage__Real__e4ce4d06-00f7-456f-a17e-6049516d9668__q95` | counter_evidence | verdict | 13120 | 242 | 2 | 5 |
@@ -38,8 +38,8 @@
 | `autosplice__56257__2__q95` | ambiguous_evidence | call_pim | 12014 | 187 | 1 | 4 |
 | `autosplice__73185__1__q95` | ambiguous_evidence | call_pim | 11941 | 174 | 1 | 4 |
 | `autosplice__49342__0__q95` | ambiguous_evidence | call_pim | 12012 | 173 | 1 | 4 |
-| `autosplice__55749__0__q95` | ambiguous_evidence | call_pim | 11678 | 170 | 1 | 4 |
-| `autosplice__45722__1__q95` | ambiguous_evidence | call_pim | 11774 | 168 | 1 | 4 |
+| `autosplice__55749__0__q95` | ambiguous_evidence | verdict | 11934 | 426 | 1 | 4 |
+| `autosplice__45722__1__q95` | ambiguous_evidence | verdict | 11988 | 382 | 1 | 4 |
 | `autosplice__45883__1__q95` | ambiguous_evidence | verdict | 15000 | 407 | 3 | 7 |
 | `autosplice__52769__authentic__q95` | ambiguous_evidence | verdict | 12500 | 302 | 2 | 5 |
 | `autosplice__70684__authentic__q95` | ambiguous_evidence | verdict | 12571 | 303 | 2 | 5 |

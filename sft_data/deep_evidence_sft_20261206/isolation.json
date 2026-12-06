@@ -1,5 +1,5 @@
 {
-  "schema": "deep_evidence_sft_isolation/1",
+  "schema": "deep_evidence_sft_isolation/2",
   "candidates": 36,
   "sixty_overlap": [],
   "candidate_sources": [
@@ -29,6 +29,7 @@
     "62150",
     "64223",
     "65547",
+    "67006",
     "68120",
     "69868",
     "70684",
@@ -37,8 +38,32 @@
     "73185",
     "Real/96d68646-b0a2-450e-ac0a-a5a1b58aa6c8",
     "Real/b3cfabea-3cae-414b-a9e7-37f421542552",
-    "Real/e4ce4d06-00f7-456f-a17e-6049516d9668",
-    "SD14/084_sdv4_00020"
+    "Real/e4ce4d06-00f7-456f-a17e-6049516d9668"
   ],
-  "notes": "sources come from prior train split candidate/deep-local pools; 60-image regression sources are compared by canonical source key."
+  "replacement": {
+    "removed": "SD14/084_sdv4_00020",
+    "added": "67006",
+    "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112155_67006.json",
+    "split": "train",
+    "checks": {
+      "sixty_image_regression": [],
+      "lora_validation": [],
+      "coverage_contrast_holdout": [],
+      "deep_eval24_locked": [],
+      "multiregion24_locked": [],
+      "five_dataset_screen40": [],
+      "base200_prior_eval": []
+    },
+    "isolated": true
+  },
+  "checked_sets": {
+    "sixty_image_regression_sources": 48,
+    "lora_validation_sources": 30,
+    "coverage_contrast_holdout_sources": 5,
+    "deep_eval24_locked_sources": 20,
+    "multiregion24_locked_sources": 20,
+    "five_dataset_screen40_sources": 32,
+    "base200_prior_eval_sources": 200
+  },
+  "notes": "候选源来自 sft_candidates_20261127 的 train 侧；60 图回归集按源键无交集。替换图 67006 另与已落盘的 validation/holdout 和锁定评测集逐一比对；替换图本身为 AutoSplice Authentic 真值、train split。"
 }

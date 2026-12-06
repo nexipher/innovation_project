@@ -78,7 +78,7 @@ def target_action_ok(sample: dict) -> tuple[bool, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--max-length", type=int, default=10000)
+    parser.add_argument("--max-length", type=int, default=20000)
     args = parser.parse_args()
     records = load(OUT / "candidates.json")
     if len(records) != 36:

@@ -9713,3 +9713,56 @@ rank/alpha 与现有代码一致），用同一版代码、模型和专家池比
 LoRA 的自主深判；评价顺序为编辑局部 Tampered 检出、定位 IoU、未编辑图
 局部误报，再看补测次数、弃权和格式失败。现有 60 图作为回归，另留独立
 新源图验证泛化。训练、评测和 SFT 均未启动。
+
+### 14.92 2026-12-06 深判 SFT 候选修订与审核页
+
+在 `exp/sft-deep-evidence-20261206`、以 `c1b83a2` 的 §14.91 材料为基础
+修订，本轮仍不启动训练。三类各 12 条保持不变，但替换、重写和重新标注了
+目标轮，并将审核页与图片一并提交。
+
+1. 反证图替换：移除 A2 孔雀图 `genimage__SD14__084_sdv4_00020`，换成
+   `autosplice__67006__authentic__q95`。该图是 AutoSplice Authentic 真值、
+   train split；真实轨迹的 TruFor 峰值为 0.812，高响应落在眼镜框、镜片边缘、
+   眉骨和帽檐阴影，属真实肖像细结构，不是内容替换边界。目标按局部
+   Not tampered、整图 Uncertain 修订。`isolation.json` 复核：与 60 图回归
+   源键无交集；另与 lora validation、coverage_contrast holdout、
+   deep_eval24、multiregion24、five_dataset_screen40、base200 逐一比对均无
+   重合；替换图 train split 为 `train`。
+
+2. 目标答复修订：40745 删掉“这是一张局部拼接图”的旧先验；TruFor 请求框
+   只落在牌组左上方小片区域，改用 PIM 高响应区把 bbox 改为
+   `[91,141,821,961]`，只确认牌组区域 Tampered，空白横牌具体来源和其余
+   画面仍不确定。54029 用 PROBE 0.7219 的实际原始分说明整图 Uncertain，
+   不再写“没有独立整图来源支撑”，改为“PROBE 未校准/不定位，局部编辑可能
+   抬升该分数”。同类问题一并修正：强证据中高 PROBE 的整图结论统一写成
+   未校准整图判别分的适用性疑点；反证条目把高响应落到具体结构（眼镜框、
+   百叶窗阴影、瀑布/岩石边缘、球体高光、衣物褶皱等）；70684 的全局峰值
+   在画面右缘而非熊身，55107 改为玩具熊头部/背心结构，均按实际证据重写。
+   局部证据足以确认某一区域时，保留该区域 Tampered 和定位，并在报告写明
+   其余范围仍不确定。
+
+3. 补测样本：原先 8 条目标全为 `TruFor → PIM`（6 条真实 + 2 条脚本拟写）。
+   审核后撤销两条脚本拟写调用：55749、45722 的目标轮 TruFor 已给出高分、
+   高响应面积和较高可靠性，拟写理由却称覆盖/可靠性不足，与已收到证据
+   相反；两条改用同一真实轨迹的 final 直接结案，作为“单专家证据已够”
+   对照。现在 `call_pim` 目标为 6 条，全部来自真实轨迹；目标轮只引用当时
+   已收到的 TruFor token，PIM 当时仍可调用。真实 `PIM → TruFor` 轨迹检索到
+   2 条，但分别属于 `deep_eval24`、`multiregion24` 锁定评测源，按源图隔离
+   未纳入；train split 无该方向真实轨迹，未伪造。原拟写调用全文保存在
+   `scripted_call_review.json`，`target_provenance` 区分
+   `real_trace_target`、`revised_real_trace_target`、
+   `revised_real_trace_call`、`real_trace_direct_close`。
+
+4. 审核页：每类两条代表在同一页，共三页：`audit/strong.md`（40745、
+   54029）、`audit/counter.md`（67006、65547）、`audit/ambiguous.md`
+   （60430、55749）。每页含待检图、实际投递的 TruFor 异常图/可靠性图、
+   可用时的 PIM 异常图和修订后目标答复；图片在
+   `audit_assets/<sample>/`，页面用仓库内相对路径，GitHub 可直接查看。
+   入口 `audit/README.md`，代表清单 `representatives.md`，补测审核
+   `supplemental_call_audit.{md,json}`。
+
+5. dry-run：`scripts/dry_run_deep_evidence_sft.py --max-length 20000`
+   36/36 通过；目标动作 30 verdict + 6 call PIM；输入 11,686–15,237 tokens，
+   目标 supervised tokens 173–529；每条目标轮都是最后一个 assistant turn，
+   其 span 计入 loss，证据 user turn 全部存在于输入，未截断。最长仍为
+   56646（15,237 tokens）。训练、评测和 SFT 均未启动。
