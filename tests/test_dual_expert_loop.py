@@ -25,7 +25,8 @@ def _run(tmp_path, name, label="Fake"):
 def test_dual_prompt_declares_joint_fields_and_local_only_trufor():
     prompt = build_forensic_prompt(["probe", "trufor"])
     assert "<call_trufor>" in prompt
-    assert "whole_image_generation" in prompt
+    assert '"whole_image_generation"' not in prompt
+    assert "do not output whole_image_generation" in prompt
     assert "local_manipulation" in prompt
     assert "suspicious_regions" in prompt
     assert "LOCAL MANIPULATION capability" in prompt
@@ -58,10 +59,10 @@ def test_state_note_says_local_evidence_is_missing_before_trufor():
         {"probe_dino_expert": "E-probe"})
     assert "- 局部编辑与定位（local_manipulation）" in note
     assert "- trufor：尚未测量" in note
-    assert "- 整图来源（whole_image_origin）" in note
+    assert "- 整图真伪（whole_image_origin）" in note
     assert "- probe：已测量" in note
     assert "局部输出只能是 Tampered、Not tampered 或 Uncertain" in note
-    assert "不会使局部变成 Not applicable" in note
+    assert "局部 Tampered 时总体 verdict 必须是 Fake" in note
     # Once TruFor has measured, the hint must be gone.
     note = ForensicStateMachine._state_note(
         [], ["probe_dino_expert", "trufor_expert"],
@@ -138,7 +139,9 @@ def test_dual_mock_executes_both_experts_and_keeps_maps(tmp_path):
             block.get("text", "") for block in message["content"]))
     assert sum(block["type"] == "image" for block in trufor_turn["content"]) == 3
     verdict = result["final_verdict"]
-    assert verdict["whole_image_generation"] == "AI-generated"
+    assert verdict["whole_image_generation"] == "Fake"
+    assert verdict["output_schema"] == "deep_overall_truth_v1"
+    assert verdict["whole_image_generation_semantics"] == "overall_truth"
     assert verdict["local_manipulation"] == "Not tampered"
     assert verdict["primary_evidence"] == ["probe", "trufor"]
 
@@ -148,7 +151,7 @@ def test_local_tamper_keeps_regions_separate_from_whole_image(tmp_path):
     auto.mkdir()
     result = _run(auto, "local.jpg")
     verdict = result["final_verdict"]
-    assert verdict["whole_image_generation"] == "Real"
+    assert verdict["whole_image_generation"] == "Fake"
     assert verdict["local_manipulation"] == "Tampered"
     assert "overall_from_dimensions" not in verdict
     assert "joint_overall_mismatch" not in verdict
@@ -317,7 +320,7 @@ def test_state_note_separates_failed_from_never_tried():
     }
     note = ForensicStateMachine._state_note(
         [failed], ["probe_dino_expert", "trufor_expert"], {})
-    assert "- 整图来源（whole_image_origin）" in note
+    assert "- 整图真伪（whole_image_origin）" in note
     assert "- probe：尚未测量" in note
     assert "- trufor：执行失败" in note
     assert "尚可调用（尚未尝试）：probe" in note

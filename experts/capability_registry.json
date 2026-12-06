@@ -7,10 +7,10 @@
   ],
   "capabilities": {
     "whole_image_origin": {
-      "display_name": "整图来源",
-      "question": "这张图整体是相机拍摄还是 AI 生成？",
-      "model_description": "Answers the whole-image origin question: whether the image as a whole is a camera capture or AI-generated. It provides one whole-image origin score. It locates nothing and cannot answer whether a local region was edited.",
-      "provides": "one whole-image origin score with its range, threshold, direction and conditions",
+      "display_name": "整图真伪",
+      "question": "这张图整体是真的还是假的（Real / Fake / Uncertain）？",
+      "model_description": "Answers the single overall truth question: whether the image is Real, Fake or Uncertain under the project target. It provides one whole-image origin score. The score is positive evidence for the overall verdict, but it is not a separate “whole image AI-generated” field and it cannot answer whether a local region was edited.",
+      "provides": "one whole-image origin score with its range, threshold, direction and conditions; its high/low side supports the overall Real/Fake verdict, not a separate generation field",
       "verdict_field": "whole_image_generation"
     },
     "local_manipulation": {

@@ -37,7 +37,11 @@ from state_machine.evidence_rectifier import EvidenceRectifier
 from state_machine.candidate_regions import build_candidates
 from state_machine.candidate_policy import CANDIDATE_EVIDENCE_POLICY_CN
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
-from utils.joint_verdict import extract as extract_joint_verdict
+from utils.joint_verdict import (
+    extract as extract_joint_verdict,
+    extract_overall,
+    finalise_overall_truth,
+)
 from utils.bbox_review import review_flags as review_region_flags
 from utils.coverage import (
     actionable as actionable_coverage,
@@ -2228,7 +2232,8 @@ class ForensicStateMachine:
                     coverage_issues(
                         candidate_verdict or {}, raw_output, evidence_chain,
                         list(self._experts),
-                        registry=self._capabilities)
+                        registry=self._capabilities,
+                        overall_schema=True)
                     if (HALTING_POLICY == "v3" and accepted
                         and self._request_mode == "deep") else []
                 )
@@ -2583,7 +2588,10 @@ class ForensicStateMachine:
                         final_output, untried_experts, self._call_by_source)
                     if final_label == "Uncertain" else [])
                 if self._request_mode == "deep":
-                    joint_fields, joint_issues = extract_joint_verdict(
+                    # New deep schema: the model writes one overall verdict and
+                    # the local conclusion; the controller fills the legacy
+                    # whole-image field after adoption.
+                    joint_fields, joint_issues = extract_overall(
                         model_candidate,
                         evidence_ids=[token.get("evidence_id")
                                       for token in evidence_chain
@@ -2609,7 +2617,8 @@ class ForensicStateMachine:
                     final_coverage_issues = coverage_issues(
                         model_candidate, final_output, evidence_chain,
                         list(self._experts),
-                        registry=self._capabilities)
+                        registry=self._capabilities,
+                        overall_schema=True)
                     remaining_actionable = actionable_coverage(
                         final_coverage_issues)
                     if coverage_check_sent:
@@ -2833,6 +2842,12 @@ class ForensicStateMachine:
                 "report": "分析过程异常终止，无法做出确定结论。",
             }
 
+        # The controller is the sole writer of the compatibility field.  It
+        # copies the adopted overall verdict into whole_image_generation for
+        # every new deep session, including budget/conflict fallbacks.
+        if self._request_mode == "deep" and isinstance(final_verdict, dict):
+            final_verdict = finalise_overall_truth(final_verdict)
+
         # 6. Finalise SFT data with observable counters
         v3_signals = None
         if HALTING_POLICY == "v3":
@@ -2927,27 +2942,28 @@ class ForensicStateMachine:
     # ------------------------------------------------------------------
 
     def _attach_joint_fields(self, verdict: dict, evidence_chain=None) -> dict:
-        """Carry the model's two-dimensional verdict through fallback paths.
+        """Carry the new overall-truth/local fields through fallback paths.
 
-        A budget/conflict conclusion still has to keep whole-image and local
-        answers apart; the fields are copied only when the model wrote them.
+        The model no longer writes ``whole_image_generation``; the controller
+        fills it from the adopted overall verdict.  This helper is used by the
+        budget/conflict fallback conclusions as well as the normal close.
         """
         if (self._request_mode != "deep"
                 or not self._has_local_capability()
                 or not isinstance(verdict, dict)):
             return verdict
-        fields, issues = extract_joint_verdict(
+        fields, issues = extract_overall(
             verdict,
             evidence_ids=[token.get("evidence_id")
                           for token in (evidence_chain or [])
                           if token.get("evidence_id")],
         )
         if not fields:
-            issues.append("joint verdict fields missing from the conclusion")
+            issues.append("overall/local fields missing from the conclusion")
         verdict.update(fields)
         if issues:
             verdict["joint_verdict_issues"] = issues
-        return verdict
+        return finalise_overall_truth(verdict)
 
     def _save_artifact(self, image, evidence_id: str, name: str) -> Optional[str]:
         """
@@ -3189,8 +3205,9 @@ class ForensicStateMachine:
             "Tampered、总体 Fake。PIM 按热图和对应内容判断；两位局部专家"
             "在同一区域的真实响应可以增强证据。原图肉眼难以辨认具体改动"
             "时，可以如实写入报告，同时给出专家支持的区域和局部 Tampered "
-            "结论；无需编造可见痕迹或编辑手法。整图来源独立判断，低 PROBE "
-            "不排除局部篡改。若要排除强响应，请说明原图中哪个具体结构能"
+            "结论；无需编造可见痕迹或编辑手法。总体 verdict 是唯一的整图"
+            "真伪判断；PROBE 高分支持总体 Fake，不等同于“整图由 AI 生成”；"
+            "低 PROBE 也不排除局部篡改。若要排除强响应，请说明原图中哪个具体结构能"
             "解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测或"
             "判 Uncertain。]")
         return {
@@ -3419,7 +3436,9 @@ class ForensicStateMachine:
                 local_note = (
                     "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
                     "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
-                    "整图 AI-generated 不会使局部变成 Not applicable。"
+                    "局部 Tampered 时总体 verdict 必须是 Fake。"
+                    "总体 verdict 是唯一的整图真伪判断；PROBE 高分支持总体 Fake，"
+                    "不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。"
                     "已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；"
                     "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
                     "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"

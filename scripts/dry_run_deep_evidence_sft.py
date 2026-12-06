@@ -69,11 +69,21 @@ def target_action_ok(sample: dict) -> tuple[bool, str]:
     verdict = Parser.parse_verdict(text)
     if not verdict:
         return False, "target verdict unparseable"
+    if "whole_image_generation" in verdict or "whole_image_generation" in text:
+        return False, "model target must not write whole_image_generation"
     expected = sample.get("target_verdict") or {}
-    for key in ("verdict", "whole_image_generation", "local_manipulation"):
+    for key in ("verdict", "local_manipulation"):
         if verdict.get(key) != expected.get(key):
             return False, f"target {key} mismatch: {verdict.get(key)} != {expected.get(key)}"
-    return True, "one verdict"
+    controller = sample.get("controller_whole_image_generation")
+    if controller != verdict.get("verdict"):
+        return False, ("controller whole field mismatch: "
+                       f"{controller} != {verdict.get('verdict')}")
+    if verdict.get("local_manipulation") == "Tampered" and verdict.get("verdict") != "Fake":
+        return False, "local Tampered target is not overall Fake"
+    if verdict.get("local_manipulation") == "Tampered" and not verdict.get("suspicious_regions"):
+        return False, "local Tampered target has no suspicious region"
+    return True, "one verdict; whole field controller-synced"
 
 
 def main() -> int:

@@ -32,7 +32,13 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 from config import PROJECT_ROOT
 from utils.joint_verdict import extract as extract_joint_verdict
-from utils.joint_verdict import legal_model_fields
+from utils.joint_verdict import (
+    OVERALL_OUTPUT_SCHEMA,
+    OVERALL_WHOLE_SEMANTICS,
+    extract_overall,
+    is_overall_schema,
+    legal_model_fields,
+)
 from utils.certainty import CERTAINTY_VALUES, canonical_certainty
 
 SECTIONS = ("observation", "forensic_evidence", "reasoning", "verdict")
@@ -291,12 +297,20 @@ def render_answer(record: dict, observation_text: str = "",
     new_certainty_schema = (
         record.get("verdict_schema") == "certainty_v1"
         or "certainty" in record)
+    overall_schema = is_overall_schema(record)
     verdict = {
         "verdict": record.get("final_verdict"),
         "verdict_status": record.get("verdict_status") or (
             "model_concluded" if model_led else "policy_label"),
         "basis": basis,
     }
+    if overall_schema:
+        verdict["output_schema"] = OVERALL_OUTPUT_SCHEMA
+        verdict["whole_image_generation_semantics"] = OVERALL_WHOLE_SEMANTICS
+        # Controller-owned compatibility field; never read it back from the
+        # model text in the new schema.
+        verdict["whole_image_generation"] = (
+            record.get("whole_image_generation") or record.get("final_verdict"))
     if new_certainty_schema:
         verdict["certainty"] = record.get("certainty")
     else:
@@ -307,15 +321,17 @@ def render_answer(record: dict, observation_text: str = "",
     adopted = adopted_verdict(record.get("_trace"))
     evidence_ids = [token.get("evidence_id") for token in tokens
                     if token.get("evidence_id")]
-    preserved = legal_model_fields(adopted, evidence_ids=evidence_ids)
+    preserved = legal_model_fields(adopted, evidence_ids=evidence_ids,
+                                   overall_schema=overall_schema)
     if preserved.get("report"):
         verdict["report"] = preserved["report"]
     if "primary_evidence" in preserved:
         verdict["primary_evidence"] = preserved["primary_evidence"]
-    for field in ("whole_image_generation", "local_manipulation",
-                  "suspicious_regions"):
+    for field in ("local_manipulation", "suspicious_regions"):
         if field in preserved:
             verdict[field] = preserved[field]
+    if not overall_schema and "whole_image_generation" in preserved:
+        verdict["whole_image_generation"] = preserved["whole_image_generation"]
     if new_certainty_schema and "certainty" not in record and "certainty" in preserved:
         # Direct render_answer callers may pass a raw record without the
         # canonical field; preserve the model text only in that fallback.
@@ -603,6 +619,7 @@ def render_sample(record: dict, category: str, observation_text: str = "",
     new_certainty_schema = (
         record.get("verdict_schema") == "certainty_v1"
         or "certainty" in record)
+    overall_schema = is_overall_schema(record)
     sample = {
         "id": f"f2_{record['trajectory_id']}",
         "image_path": image_path,
@@ -612,6 +629,12 @@ def render_sample(record: dict, category: str, observation_text: str = "",
             "verdict": record.get("final_verdict"),
             # where the label came from, and the reference beside it (§4.17 R5)
             "verdict_status": record.get("verdict_status"),
+            **({"output_schema": OVERALL_OUTPUT_SCHEMA,
+                "whole_image_generation_semantics": OVERALL_WHOLE_SEMANTICS,
+                "whole_image_generation": (
+                    record.get("whole_image_generation")
+                    or record.get("final_verdict"))}
+               if overall_schema else {}),
             **({"certainty": record.get("certainty"),
                 "verdict_schema": "certainty_v1"}
                if new_certainty_schema else
@@ -734,6 +757,8 @@ def validate_sample(sample: dict, split: Optional[dict] = None,
     new_certainty_schema = (
         record.get("verdict_schema") == "certainty_v1"
         or "certainty" in (sample.get("final_verdict") or {}))
+    overall_schema = is_overall_schema(
+        (sample.get("final_verdict") or {}))
 
     # 1a. unsupported joint dimensions are a training gate, not a style note.
     coverage = record.get("coverage_check") or {}
@@ -825,8 +850,21 @@ def validate_sample(sample: dict, split: Optional[dict] = None,
                 isinstance(verdict["primary_evidence"], list)
                 and all(isinstance(item, str) for item in verdict["primary_evidence"])):
             problems.append("structure: primary_evidence must be a list of strings")
-        if any(field in verdict for field in
-               ("whole_image_generation", "local_manipulation", "suspicious_regions")):
+        if overall_schema:
+            final = sample.get("final_verdict") or {}
+            if final.get("whole_image_generation") != verdict.get("verdict"):
+                problems.append(
+                    "joint: controller whole_image_generation does not equal "
+                    "the adopted overall verdict")
+            _fields, joint_issues = extract_overall(
+                verdict,
+                evidence_ids=[token.get("evidence_id")
+                              for token in (record.get("evidence") or [])
+                              if token.get("evidence_id")])
+            for issue in joint_issues:
+                problems.append(f"joint: {issue}")
+        elif any(field in verdict for field in
+                 ("whole_image_generation", "local_manipulation", "suspicious_regions")):
             _fields, joint_issues = extract_joint_verdict(
                 verdict,
                 evidence_ids=[token.get("evidence_id")

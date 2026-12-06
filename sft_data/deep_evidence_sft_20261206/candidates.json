@@ -6,7 +6,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/54029_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/54029_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor",
@@ -55,11 +57,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9995，异常图高响应面积约 9.10%，峰值落在右侧白色衣物下缘；整图可靠性均值约 0.936，低可靠比例约 0.01%。原图同一位置是白色衣物与树影的交界，高响应沿衣物边缘分布，支持这一区域存在局部编辑。PROBE 0.7219 高于阈值，支持整图 AI-generated，这是整图来源的正向证据。但原图可见真实树皮纹理、草地、水面、晾衣绳和多件衣物褶皱，透视与光影连续，没有整帧生成的重复结构；已确认异常只在右侧白色衣物，PROBE 是整图分数，无法区分整帧生成与真实照片中的局部合成插入，高分可能来自该局部内容。整图来源仍 Uncertain。局部 Tampered 只覆盖右侧白色衣物，其余画面是否编辑仍不确定；总体因局部篡改判 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [300, 760, 935, 910], \"reason\": \"TruFor 高响应（0.9995，高响应面积约 9.10%，可靠性均值约 0.936）集中在右侧白色衣物下缘，原图该处是衣物与树影交界；支持该区域局部编辑。\", \"evidence\": [\"E-376c1fea8e\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.7219 高于阈值，支持整图 AI-generated；原图树皮、草地、水面和衣物褶皱自然连续，已确认异常只在右侧白色衣物，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部 Tampered，其余区域仍不确定，总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9995，异常图高响应面积约 9.10%，峰值落在右侧白色衣物下缘；原图同一位置是白色衣物与树影的交界，高响应沿衣物边缘分布，支持这一区域存在局部编辑。局部 Tampered 只覆盖右侧白色衣物，其余画面是否编辑仍不确定；总体因局部篡改判 Fake。 PROBE 0.7219 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [300, 760, 935, 910], \"reason\": \"TruFor 高响应（0.9995，高响应面积约 9.10%，可靠性均值约 0.936）集中在右侧白色衣物下缘，原图该处是衣物与树影交界；支持该区域局部编辑。\", \"evidence\": [\"E-376c1fea8e\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.7219 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\", \"synthesis\": \"局部 Tampered，其余区域仍不确定，总体 Fake。 PROBE 0.7219 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -80,7 +84,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.7219 高于阈值，支持整图 AI-generated；原图树皮、草地、水面和衣物褶皱自然连续，已确认异常只在右侧白色衣物，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部 Tampered，其余区域仍不确定，总体 Fake。"
+      "report": "PROBE 0.7219 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+      "synthesis": "局部 Tampered，其余区域仍不确定，总体 Fake。 PROBE 0.7219 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。"
     },
     "conversations": [
       {
@@ -132,7 +137,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/55310_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/55310_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor",
@@ -181,11 +188,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9992，异常图高响应面积约 4.86%，峰值落在信箱上的报纸矩形；整图可靠性均值约 0.963，低可靠比例约 0.22%。原图同一位置是报纸/通知纸与木质信箱表面的交界，矩形边缘和纸面内容与周围表面不连续，支持该区域局部编辑。PROBE 0.0782 低于阈值，支持整图来源为真实拍摄；局部 Tampered 只覆盖报纸矩形，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [180, 300, 475, 505], \"reason\": \"TruFor 高响应（0.9992，面积约 4.86%，可靠性均值约 0.963）覆盖报纸矩形，原图该矩形与信箱表面不连续；支持该区域局部编辑。\", \"evidence\": [\"E-dc4b64b25d\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"TruFor 高响应与信箱上的报纸矩形重合，高响应面积约 4.86%、可靠性均值约 0.963；原图该矩形与信箱表面不连续，支持该区域局部编辑；PROBE 0.0782 低于阈值支持整图 Real；总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9992，异常图高响应面积约 4.86%，峰值落在信箱上的报纸矩形；原图同一位置是报纸/通知纸与木质信箱表面的交界，矩形边缘和纸面内容与周围表面不连续，支持该区域局部编辑。局部 Tampered 只覆盖报纸矩形，总体 Fake。 PROBE 0.0782 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [180, 300, 475, 505], \"reason\": \"TruFor 高响应（0.9992，面积约 4.86%，可靠性均值约 0.963）覆盖报纸矩形，原图该矩形与信箱表面不连续；支持该区域局部编辑。\", \"evidence\": [\"E-dc4b64b25d\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0782 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。\", \"synthesis\": \"TruFor 高响应与信箱上的报纸矩形重合，高响应面积约 4.86%、可靠性均值约 0.963；原图该矩形与信箱表面不连续，支持该区域局部编辑；总体 Fake。 PROBE 0.0782 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "Real",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -206,7 +215,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "TruFor 高响应与信箱上的报纸矩形重合，高响应面积约 4.86%、可靠性均值约 0.963；原图该矩形与信箱表面不连续，支持该区域局部编辑；PROBE 0.0782 低于阈值支持整图 Real；总体 Fake。"
+      "report": "PROBE 0.0782 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。",
+      "synthesis": "TruFor 高响应与信箱上的报纸矩形重合，高响应面积约 4.86%、可靠性均值约 0.963；原图该矩形与信箱表面不连续，支持该区域局部编辑；总体 Fake。 PROBE 0.0782 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。"
     },
     "conversations": [
       {
@@ -258,7 +268,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/45749_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/45749_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "probe",
@@ -307,11 +319,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9983，异常图高响应面积约 7.50%，峰值落在企鹅身体；整图可靠性均值约 0.965，低可靠比例约 0%。原图同一位置是企鹅身体与雪地的交界，高响应覆盖企鹅主体，支持该区域局部编辑。PROBE 0.9994 高于阈值，接近饱和，支持整图 AI-generated，这是整图来源的正向证据。原图雪地、冰面和企鹅羽毛虽然看起来自然，但局部编辑覆盖了企鹅主体，画面中没有能排除整帧生成的具体结构；局部 Tampered 与整图 AI-generated 可以并存。局部 Tampered 只覆盖企鹅身体，其余雪地/背景仍不确定；总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [315, 330, 730, 650], \"reason\": \"TruFor 高响应（0.9983，面积约 7.50%，可靠性均值约 0.965）覆盖企鹅身体，冰面和雪地无同等响应；支持该区域局部编辑。\", \"evidence\": [\"E-df7e8a5d8b\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9994 接近饱和，支持整图 AI-generated；TruFor 高响应覆盖企鹅身体且可靠性高，局部 Tampered，其余雪地/背景仍不确定；整图 AI-generated，总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9983，异常图高响应面积约 7.50%，峰值落在企鹅身体；原图同一位置是企鹅身体与雪地的交界，高响应覆盖企鹅主体，支持该区域局部编辑。局部 Tampered 只覆盖企鹅身体，其余雪地/背景仍不确定；总体 Fake。 PROBE 0.9994 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [315, 330, 730, 650], \"reason\": \"TruFor 高响应（0.9983，面积约 7.50%，可靠性均值约 0.965）覆盖企鹅身体，冰面和雪地无同等响应；支持该区域局部编辑。\", \"evidence\": [\"E-df7e8a5d8b\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9994 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\", \"synthesis\": \"TruFor 高响应覆盖企鹅身体且可靠性高，局部 Tampered，其余雪地/背景仍不确定； PROBE 0.9994 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "AI-generated",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -332,7 +346,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.9994 接近饱和，支持整图 AI-generated；TruFor 高响应覆盖企鹅身体且可靠性高，局部 Tampered，其余雪地/背景仍不确定；整图 AI-generated，总体 Fake。"
+      "report": "PROBE 0.9994 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+      "synthesis": "TruFor 高响应覆盖企鹅身体且可靠性高，局部 Tampered，其余雪地/背景仍不确定； PROBE 0.9994 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。"
     },
     "conversations": [
       {
@@ -384,7 +399,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/69868_0.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/69868_0.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor",
@@ -433,11 +450,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9952，异常图高响应面积约 18.41%，峰值落在老虎身体和水花交界；整图可靠性均值约 0.937，低可靠比例约 0.04%。原图同一位置是老虎身体、水花和背景的交界，高响应覆盖老虎主体，支持该区域局部编辑。PROBE 0.8101 高于阈值，支持整图 AI-generated，这是整图来源的正向证据。但原图可见老虎毛发、水滴、水花、岸边草叶和树林背景的自然细节，除老虎身体外水花与背景连续；已确认异常只在老虎身体，PROBE 无法区分整帧生成与真实照片中的局部合成插入，高分可能来自该区域。整图保持 Uncertain。局部 Tampered 只覆盖老虎身体区域，其余背景仍不确定；总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [100, 360, 1000, 720], \"reason\": \"TruFor 高响应（0.9952，面积约 18.41%，可靠性均值约 0.937）覆盖老虎身体，原图轮廓与水花/背景过渡偏硬；支持该区域局部编辑。\", \"evidence\": [\"E-3f1890f6f9\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.8101 支持整图 AI-generated；原图老虎毛发、水花和背景自然连续，已确认异常只在老虎身体，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部 Tampered，其余区域仍不确定，总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9952，异常图高响应面积约 18.41%，峰值落在老虎身体和水花交界；原图同一位置是老虎身体、水花和背景的交界，高响应覆盖老虎主体，支持该区域局部编辑。但原图可见老虎毛发、水滴、水花、岸边草叶和树林背景的自然细节，除老虎身体外水花与背景连续；局部 Tampered 只覆盖老虎身体区域，其余背景仍不确定；总体 Fake。 PROBE 0.8101 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [100, 360, 1000, 720], \"reason\": \"TruFor 高响应（0.9952，面积约 18.41%，可靠性均值约 0.937）覆盖老虎身体，原图轮廓与水花/背景过渡偏硬；支持该区域局部编辑。\", \"evidence\": [\"E-3f1890f6f9\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.8101 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\", \"synthesis\": \"局部 Tampered，其余区域仍不确定，总体 Fake。 PROBE 0.8101 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -458,7 +477,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.8101 支持整图 AI-generated；原图老虎毛发、水花和背景自然连续，已确认异常只在老虎身体，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部 Tampered，其余区域仍不确定，总体 Fake。"
+      "report": "PROBE 0.8101 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+      "synthesis": "局部 Tampered，其余区域仍不确定，总体 Fake。 PROBE 0.8101 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。"
     },
     "conversations": [
       {
@@ -510,7 +530,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/48251_0.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/48251_0.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "probe",
@@ -559,11 +581,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9934，异常图高响应面积约 30.64%，峰值落在人物头发/额头；整图可靠性均值约 0.885，低可靠比例约 0.20%。原图同一位置是头发、面部轮廓与墙面背景的交界，高响应覆盖人物头部/肩部，支持该区域局部编辑。PROBE 0.9308 高于阈值，支持整图 AI-generated，这是整图来源的正向证据。但原图可见发丝、皮肤纹理、墙面/相机和室内透视的自然细节，除头部/肩部外画面连续；已确认异常只在人物头部/肩部，PROBE 无法区分整帧生成与真实照片中的局部合成插入，高分可能来自该区域。整图保持 Uncertain。局部 Tampered 只覆盖人物头部/肩部，其余背景仍不确定；总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [30, 310, 1000, 730], \"reason\": \"TruFor 高响应（0.9934，面积约 30.64%，可靠性均值约 0.885）覆盖人物头部和肩部，原图人物边缘与墙面背景过渡偏硬；支持该区域局部编辑。\", \"evidence\": [\"E-4a1aa74ec2\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9308 支持整图 AI-generated；原图发丝、皮肤、墙面和室内透视自然连续，已确认异常只在头部/肩部，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部 Tampered，其余区域仍不确定，总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9934，异常图高响应面积约 30.64%，峰值落在人物头发/额头；原图同一位置是头发、面部轮廓与墙面背景的交界，高响应覆盖人物头部/肩部，支持该区域局部编辑。但原图可见发丝、皮肤纹理、墙面/相机和室内透视的自然细节，除头部/肩部外画面连续；局部 Tampered 只覆盖人物头部/肩部，其余背景仍不确定；总体 Fake。 PROBE 0.9308 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [30, 310, 1000, 730], \"reason\": \"TruFor 高响应（0.9934，面积约 30.64%，可靠性均值约 0.885）覆盖人物头部和肩部，原图人物边缘与墙面背景过渡偏硬；支持该区域局部编辑。\", \"evidence\": [\"E-4a1aa74ec2\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9308 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\", \"synthesis\": \"局部 Tampered，其余区域仍不确定，总体 Fake。 PROBE 0.9308 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -584,7 +608,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.9308 支持整图 AI-generated；原图发丝、皮肤、墙面和室内透视自然连续，已确认异常只在头部/肩部，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部 Tampered，其余区域仍不确定，总体 Fake。"
+      "report": "PROBE 0.9308 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+      "synthesis": "局部 Tampered，其余区域仍不确定，总体 Fake。 PROBE 0.9308 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。"
     },
     "conversations": [
       {
@@ -636,7 +661,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/45914_2.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/45914_2.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "probe",
@@ -685,11 +712,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9928，异常图高响应面积约 30.59%，峰值落在公交车车身/车窗；整图可靠性均值约 0.865，低可靠比例约 0.34%。原图同一位置是公交车车身、车窗与道路背景的交界，高响应覆盖车身，支持该区域局部编辑。PROBE 0.9899 高于阈值，接近饱和，支持整图 AI-generated，这是整图来源的正向证据。原图路面、电线杆和建筑背景虽然看起来自然，但局部编辑覆盖了公交车车身这一主体，画面中没有能排除整帧生成的具体结构；局部 Tampered 与整图 AI-generated 可以并存。局部 Tampered 只覆盖公交车车身，其余道路/树木仍不确定；总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [200, 190, 735, 945], \"reason\": \"TruFor 高响应（0.9928，面积约 30.59%，可靠性均值约 0.865）覆盖公交车车身，背景道路和树木无同等响应；支持该区域局部编辑。\", \"evidence\": [\"E-deb07bdd91\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9899 接近饱和，支持整图 AI-generated；TruFor 高响应覆盖公交车车身且可靠性较高，局部 Tampered，其余道路/树木仍不确定；整图 AI-generated，总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9928，异常图高响应面积约 30.59%，峰值落在公交车车身/车窗；原图同一位置是公交车车身、车窗与道路背景的交界，高响应覆盖车身，支持该区域局部编辑。局部 Tampered 只覆盖公交车车身，其余道路/树木仍不确定；总体 Fake。 PROBE 0.9899 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [200, 190, 735, 945], \"reason\": \"TruFor 高响应（0.9928，面积约 30.59%，可靠性均值约 0.865）覆盖公交车车身，背景道路和树木无同等响应；支持该区域局部编辑。\", \"evidence\": [\"E-deb07bdd91\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9899 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\", \"synthesis\": \"TruFor 高响应覆盖公交车车身且可靠性较高，局部 Tampered，其余道路/树木仍不确定； PROBE 0.9899 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "AI-generated",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -710,7 +739,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.9899 接近饱和，支持整图 AI-generated；TruFor 高响应覆盖公交车车身且可靠性较高，局部 Tampered，其余道路/树木仍不确定；整图 AI-generated，总体 Fake。"
+      "report": "PROBE 0.9899 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+      "synthesis": "TruFor 高响应覆盖公交车车身且可靠性较高，局部 Tampered，其余道路/树木仍不确定； PROBE 0.9899 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。"
     },
     "conversations": [
       {
@@ -762,7 +792,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/64223_2.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/64223_2.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor",
@@ -811,11 +843,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9934，异常图高响应面积约 24.69%，峰值落在容器和物件区域；整图可靠性均值约 0.933，低可靠比例约 0%。原图同一位置是容器、物件与地面/落叶的交界，高响应覆盖容器内容，支持该区域局部编辑。PROBE 0.5434 仅略高于阈值，支持整图 AI-generated，但分数在阈值附近，支持力度有限。原图可见地面落叶、树枝、容器塑料和物件边缘的具体细节，除容器/物件外光影连续；已确认异常只在容器区域，PROBE 无法区分整帧生成与真实照片中的局部合成插入，边界高分也不足以单独确认整帧生成。整图保持 Uncertain。局部 Tampered 只覆盖容器/物件区域；总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [45, 265, 930, 755], \"reason\": \"TruFor 高响应（0.9934，面积约 24.69%，可靠性均值约 0.933）覆盖容器和物件区域，原图该内容块与地面/落叶过渡较硬；支持该区域局部编辑。\", \"evidence\": [\"E-4a1aa74ec2\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.5434 仅略高于阈值，支持整图 AI-generated 但力度有限；原图地面落叶、树枝和容器细节自然连续，已确认异常只在容器区域，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部 Tampered，总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9934，异常图高响应面积约 24.69%，峰值落在容器和物件区域；原图同一位置是容器、物件与地面/落叶的交界，高响应覆盖容器内容，支持该区域局部编辑。原图可见地面落叶、树枝、容器塑料和物件边缘的具体细节，除容器/物件外光影连续；局部 Tampered 只覆盖容器/物件区域；总体 Fake。 PROBE 0.5434 略高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [45, 265, 930, 755], \"reason\": \"TruFor 高响应（0.9934，面积约 24.69%，可靠性均值约 0.933）覆盖容器和物件区域，原图该内容块与地面/落叶过渡较硬；支持该区域局部编辑。\", \"evidence\": [\"E-4a1aa74ec2\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.5434 略高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\", \"synthesis\": \"局部 Tampered，总体 Fake。 PROBE 0.5434 略高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -836,7 +870,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.5434 仅略高于阈值，支持整图 AI-generated 但力度有限；原图地面落叶、树枝和容器细节自然连续，已确认异常只在容器区域，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部 Tampered，总体 Fake。"
+      "report": "PROBE 0.5434 略高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+      "synthesis": "局部 Tampered，总体 Fake。 PROBE 0.5434 略高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。"
     },
     "conversations": [
       {
@@ -888,7 +923,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/72548_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/72548_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor",
@@ -937,11 +974,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9942，异常图高响应面积约 15.60%，峰值落在舞者身体/腿部；整图可靠性均值约 0.830，低可靠比例约 1.26%。原图同一位置是舞者身体与舞台背景的交界，高响应沿身体分布，支持该区域局部编辑。PROBE 0.8643 高于阈值，支持整图 AI-generated，这是整图来源的正向证据。但原图可见舞者身体轮廓、舞台地面纹理和背景光斑的自然细节，除舞者身体外舞台背景连续；已确认异常只在舞者身体区域，PROBE 无法区分整帧生成与真实照片中的局部合成插入，高分可能来自该区域。整图保持 Uncertain。局部 Tampered 只覆盖舞者身体区域；总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [60, 100, 950, 620], \"reason\": \"TruFor 高响应（0.9942，面积约 15.60%，可靠性均值约 0.830）沿舞者身体分布，原图身体与舞台背景过渡较硬；支持该区域局部编辑。\", \"evidence\": [\"E-0ab780bb20\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.8643 支持整图 AI-generated；原图舞者轮廓、舞台地面和背景光斑自然连续，已确认异常只在舞者身体，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部范围较宽，其余区域仍不确定，总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9942，异常图高响应面积约 15.60%，峰值落在舞者身体/腿部；原图同一位置是舞者身体与舞台背景的交界，高响应沿身体分布，支持该区域局部编辑。但原图可见舞者身体轮廓、舞台地面纹理和背景光斑的自然细节，除舞者身体外舞台背景连续；局部 Tampered 只覆盖舞者身体区域；总体 Fake。 PROBE 0.8643 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [60, 100, 950, 620], \"reason\": \"TruFor 高响应（0.9942，面积约 15.60%，可靠性均值约 0.830）沿舞者身体分布，原图身体与舞台背景过渡较硬；支持该区域局部编辑。\", \"evidence\": [\"E-0ab780bb20\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.8643 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\", \"synthesis\": \"局部范围较宽，其余区域仍不确定，总体 Fake。 PROBE 0.8643 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -962,7 +1001,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.8643 支持整图 AI-generated；原图舞者轮廓、舞台地面和背景光斑自然连续，已确认异常只在舞者身体，PROBE 无法区分整帧生成与局部合成插入，整图 Uncertain；局部范围较宽，其余区域仍不确定，总体 Fake。"
+      "report": "PROBE 0.8643 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+      "synthesis": "局部范围较宽，其余区域仍不确定，总体 Fake。 PROBE 0.8643 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。"
     },
     "conversations": [
       {
@@ -1014,7 +1054,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/40745_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/40745_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "probe",
@@ -1084,11 +1126,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 3,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.8647，异常图高响应面积约 3.23%，但初始请求框 [40,40,300,235] 只落在牌组左上方小片区域，覆盖不了整块牌组；整图可靠性均值约 0.938，低可靠比例约 1.11%。PIM 复核同区域的高响应面积约 38.89%、峰值 0.996，热区覆盖整块标志组（圆形箭头牌、菱形牌和空白横牌），原图该处是牌面与天空/立柱的交界。两种局部证据在同一牌组区域重合，足以确认该牌组区域存在编辑。PROBE 0.9988 高于阈值，接近饱和，支持整图 AI-generated，这是整图来源的正向证据；原图金属立柱、支架、电线和蓝色天空渐变虽然看起来自然，但局部编辑覆盖了画面主要可疑内容，画面中没有能排除整帧生成的具体结构。局部 Tampered 与整图 AI-generated 可以并存；空白横牌的具体来源及其余区域仍不确定。总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [91, 141, 821, 961], \"reason\": \"TruFor 高响应落在圆形箭头牌（面积约 3.23%）；PIM 高响应面积约 38.89%、峰值 0.996，热区覆盖整块标志组；原图牌面与天空/立柱边界对齐，支持该牌组区域局部编辑，但不把整图视为拼接。\", \"evidence\": [\"E-59e1a3ec92\", \"E-0952cd6326\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"pim_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9988 接近饱和，支持整图 AI-generated；TruFor 在圆形箭头牌有高响应，PIM 同区热图覆盖整块标志组，局部确认牌组区域 Tampered，空白横牌具体来源和其余画面仍不确定；整图 AI-generated，总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.8647，异常图高响应面积约 3.23%，但初始请求框 [40,40,300,235] 只落在牌组左上方小片区域，覆盖不了整块牌组；PIM 复核同区域的高响应面积约 38.89%、峰值 0.996，热区覆盖整块标志组（圆形箭头牌、菱形牌和空白横牌），原图该处是牌面与天空/立柱的交界。两种局部证据在同一牌组区域重合，足以确认该牌组区域存在编辑。空白横牌的具体来源及其余区域仍不确定。总体 Fake。 PROBE 0.9988 高于阈值，支持总体 Fake；局部牌组区域 Tampered 已足以支持总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [91, 141, 821, 961], \"reason\": \"TruFor 高响应落在圆形箭头牌（面积约 3.23%）；PIM 高响应面积约 38.89%、峰值 0.996，热区覆盖整块标志组；原图牌面与天空/立柱边界对齐，支持该牌组区域局部编辑，但不把整图视为拼接。\", \"evidence\": [\"E-59e1a3ec92\", \"E-0952cd6326\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"pim_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9988 高于阈值，支持总体 Fake；局部牌组区域 Tampered 已足以支持总体 Fake。\", \"synthesis\": \"TruFor 在圆形箭头牌有高响应，PIM 同区热图覆盖整块标志组，局部确认牌组区域 Tampered，空白横牌具体来源和其余画面仍不确定； PROBE 0.9988 高于阈值，支持总体 Fake；局部牌组区域 Tampered 已足以支持总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "AI-generated",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -1111,7 +1155,8 @@
         "pim_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.9988 接近饱和，支持整图 AI-generated；TruFor 在圆形箭头牌有高响应，PIM 同区热图覆盖整块标志组，局部确认牌组区域 Tampered，空白横牌具体来源和其余画面仍不确定；整图 AI-generated，总体 Fake。"
+      "report": "PROBE 0.9988 高于阈值，支持总体 Fake；局部牌组区域 Tampered 已足以支持总体 Fake。",
+      "synthesis": "TruFor 在圆形箭头牌有高响应，PIM 同区热图覆盖整块标志组，局部确认牌组区域 Tampered，空白横牌具体来源和其余画面仍不确定； PROBE 0.9988 高于阈值，支持总体 Fake；局部牌组区域 Tampered 已足以支持总体 Fake。"
     },
     "conversations": [
       {
@@ -1183,7 +1228,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/48152_0.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/48152_0.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "probe",
@@ -1232,11 +1279,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9811，异常图高响应面积约 2.82%，峰值落在小船船体和红色物件附近；整图可靠性均值约 0.956，低可靠比例约 0.30%。原图同一位置是船体、船内物件与水面的交界，高响应覆盖船体，支持该区域局部编辑。PROBE 0.0126 低于阈值，支持整图来源为真实拍摄；局部 Tampered 只覆盖船体区域，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [110, 230, 240, 385], \"reason\": \"TruFor 高响应（0.9811，面积约 2.82%，可靠性均值约 0.956）精确落在船体，原图船体轮廓/船内物件与水线关系略不自然；支持该区域局部编辑。\", \"evidence\": [\"E-115340fb28\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"TruFor 高响应精确落在船体且可靠性高；原图船体/船内物件与水线关系略不自然，支持该区域局部篡改；PROBE 0.0126 低于阈值支持整图 Real；总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9811，异常图高响应面积约 2.82%，峰值落在小船船体和红色物件附近；原图同一位置是船体、船内物件与水面的交界，高响应覆盖船体，支持该区域局部编辑。局部 Tampered 只覆盖船体区域，总体 Fake。 PROBE 0.0126 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [110, 230, 240, 385], \"reason\": \"TruFor 高响应（0.9811，面积约 2.82%，可靠性均值约 0.956）精确落在船体，原图船体轮廓/船内物件与水线关系略不自然；支持该区域局部编辑。\", \"evidence\": [\"E-115340fb28\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0126 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。\", \"synthesis\": \"TruFor 高响应精确落在船体且可靠性高；原图船体/船内物件与水线关系略不自然，支持该区域局部篡改；总体 Fake。 PROBE 0.0126 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "Real",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -1257,7 +1306,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "TruFor 高响应精确落在船体且可靠性高；原图船体/船内物件与水线关系略不自然，支持该区域局部篡改；PROBE 0.0126 低于阈值支持整图 Real；总体 Fake。"
+      "report": "PROBE 0.0126 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。",
+      "synthesis": "TruFor 高响应精确落在船体且可靠性高；原图船体/船内物件与水线关系略不自然，支持该区域局部篡改；总体 Fake。 PROBE 0.0126 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。"
     },
     "conversations": [
       {
@@ -1313,7 +1363,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/56646_0.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/56646_0.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor",
@@ -1383,11 +1435,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 3,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.3470，低于阈值；异常图在眼镜/面部有局部高响应，高响应面积约 28.46%，但整图可靠性均值约 0.780、低可靠比例约 22.13%，单独不足以支持 Tampered。PIM 同区复核的峰值 0.996、高响应面积约 45.96%，热区覆盖头部/头发，原图头发与脸颊边界过渡不连续；局部证据足以确认头部区域存在编辑，但 TruFor 的低可靠比例较高，定位只限头部。PROBE 0.9963 高于阈值，接近饱和，支持整图 AI-generated，这是整图来源的正向证据；局部编辑覆盖头部主体，剩余灰色背景和肩部不足以构成整帧来源的具体反证。局部 Tampered 与整图 AI-generated 可以并存；定位只限头部，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"AI-generated\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [10, 70, 250, 370], \"reason\": \"TruFor 在面部/头发有低可靠高响应，PIM 同区域峰值 0.996、高响应面积约 45.96%，覆盖大部分头部；原图头发/脸颊边界过渡不连续，支持该头部区域局部编辑；TruFor 低可靠比例约 22%，定位仅限头部。\", \"evidence\": [\"E-687b1f3f86\", \"E-20760be592\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"pim_expert\", \"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9963 接近饱和，支持整图 AI-generated；TruFor 在面部/头发有低可靠高响应，PIM 同区覆盖大部分头部，局部 Tampered 但定位只限头部；整图 AI-generated，总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.3470，低于阈值；PIM 同区复核的峰值 0.996、高响应面积约 45.96%，热区覆盖头部/头发，原图头发与脸颊边界过渡不连续；局部证据足以确认头部区域存在编辑，但 TruFor 的低可靠比例较高，定位只限头部。定位只限头部，总体 Fake。 PROBE 0.9963 高于阈值，支持总体 Fake；局部头部 Tampered 已足以支持总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [10, 70, 250, 370], \"reason\": \"TruFor 在面部/头发有低可靠高响应，PIM 同区域峰值 0.996、高响应面积约 45.96%，覆盖大部分头部；原图头发/脸颊边界过渡不连续，支持该头部区域局部编辑；TruFor 低可靠比例约 22%，定位仅限头部。\", \"evidence\": [\"E-687b1f3f86\", \"E-20760be592\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"pim_expert\", \"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9963 高于阈值，支持总体 Fake；局部头部 Tampered 已足以支持总体 Fake。\", \"synthesis\": \"TruFor 在面部/头发有低可靠高响应，PIM 同区覆盖大部分头部，局部 Tampered 但定位只限头部； PROBE 0.9963 高于阈值，支持总体 Fake；局部头部 Tampered 已足以支持总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "AI-generated",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -1410,7 +1464,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.9963 接近饱和，支持整图 AI-generated；TruFor 在面部/头发有低可靠高响应，PIM 同区覆盖大部分头部，局部 Tampered 但定位只限头部；整图 AI-generated，总体 Fake。"
+      "report": "PROBE 0.9963 高于阈值，支持总体 Fake；局部头部 Tampered 已足以支持总体 Fake。",
+      "synthesis": "TruFor 在面部/头发有低可靠高响应，PIM 同区覆盖大部分头部，局部 Tampered 但定位只限头部； PROBE 0.9963 高于阈值，支持总体 Fake；局部头部 Tampered 已足以支持总体 Fake。"
     },
     "conversations": [
       {
@@ -1482,7 +1537,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/71090_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/71090_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor"
@@ -1513,11 +1570,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 1,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9804，异常图高响应面积约 59.85%，峰值落在篷布主体/车头附近；整图可靠性均值约 0.936，低可靠比例约 0%。原图同一位置是篷布边缘、褶皱与车体/车轮的交界，高响应覆盖篷布主体并延伸到车头，支持该区域局部编辑。PIM 未调用；整图来源未测，保持 Uncertain。局部 Tampered 只覆盖篷布/车体区域，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 0, 992, 742], \"reason\": \"TruFor 高响应（0.9804，面积约 59.85%，可靠性均值约 0.936）覆盖篷布主体并延伸至上方背景，高响应与篷布边缘/褶皱对齐；支持该区域局部编辑。\", \"evidence\": [\"E-af912fedc8\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\"], \"report\": \"篷布主体及上方背景有高覆盖、高可靠的 TruFor 高响应，支持该区域局部篡改；PIM 未调用；整图来源未测，保持 Uncertain；总体 Fake。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9804，异常图高响应面积约 59.85%，峰值落在篷布主体/车头附近；原图同一位置是篷布边缘、褶皱与车体/车轮的交界，高响应覆盖篷布主体并延伸到车头，支持该区域局部编辑。PIM 未调用；局部 Tampered 只覆盖篷布/车体区域，总体 Fake。 PROBE 未测量；局部 Tampered 直接要求总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 0, 992, 742], \"reason\": \"TruFor 高响应（0.9804，面积约 59.85%，可靠性均值约 0.936）覆盖篷布主体并延伸至上方背景，高响应与篷布边缘/褶皱对齐；支持该区域局部编辑。\", \"evidence\": [\"E-af912fedc8\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\"], \"report\": \"PROBE 未测量；局部 Tampered 直接要求总体 Fake。\", \"synthesis\": \"篷布主体及上方背景有高覆盖、高可靠的 TruFor 高响应，支持该区域局部篡改；PIM 未调用；总体 Fake。 PROBE 未测量；局部 Tampered 直接要求总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -1537,7 +1596,8 @@
       "primary_evidence": [
         "trufor_expert"
       ],
-      "report": "篷布主体及上方背景有高覆盖、高可靠的 TruFor 高响应，支持该区域局部篡改；PIM 未调用；整图来源未测，保持 Uncertain；总体 Fake。"
+      "report": "PROBE 未测量；局部 Tampered 直接要求总体 Fake。",
+      "synthesis": "篷布主体及上方背景有高覆盖、高可靠的 TruFor 高响应，支持该区域局部篡改；PIM 未调用；总体 Fake。 PROBE 未测量；局部 Tampered 直接要求总体 Fake。"
     },
     "conversations": [
       {
@@ -1578,7 +1638,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/51186.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/51186.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "trufor",
@@ -1622,11 +1684,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Real",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.9723，异常图高响应面积约 4.29%，峰值落在投递裁剪的右缘（归一化 [208,982]）；整图可靠性均值约 0.935，低可靠比例约 0%。原图画面内的乌鸦、草地、水面和远景没有对应的高响应，右缘高响应贴着裁剪边界，不能写成内容编辑边界。PROBE 0.0008 低于阈值，支持整图 Real；局部按 Not tampered，总体 Real，certainty Medium（右缘响应仍是未覆盖的边界疑点）。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"实际投递的裁剪内，TruFor 峰值贴着裁剪右缘，乌鸦、草地和水面没有对应高响应；这是裁剪边界而非编辑边界。PROBE 0.0008 低分支持整图 Real；局部 Not tampered，总体 Real，certainty Medium。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.9723，异常图高响应面积约 4.29%，峰值落在投递裁剪的右缘（归一化 [208,982]）；原图画面内的乌鸦、草地、水面和远景没有对应的高响应，右缘高响应贴着裁剪边界，不能写成内容编辑边界。局部按 Not tampered，总体 Real，certainty Medium（右缘响应仍是未覆盖的边界疑点）。 PROBE 0.0008 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0008 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\", \"synthesis\": \"实际投递的裁剪内，TruFor 峰值贴着裁剪右缘，乌鸦、草地和水面没有对应高响应；这是裁剪边界而非编辑边界。局部 Not tampered，总体 Real，certainty Medium。 PROBE 0.0008 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Real",
-      "whole_image_generation": "Real",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": "Medium",
@@ -1634,7 +1698,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "实际投递的裁剪内，TruFor 峰值贴着裁剪右缘，乌鸦、草地和水面没有对应高响应；这是裁剪边界而非编辑边界。PROBE 0.0008 低分支持整图 Real；局部 Not tampered，总体 Real，certainty Medium。"
+      "report": "PROBE 0.0008 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+      "synthesis": "实际投递的裁剪内，TruFor 峰值贴着裁剪右缘，乌鸦、草地和水面没有对应高响应；这是裁剪边界而非编辑边界。局部 Not tampered，总体 Real，certainty Medium。 PROBE 0.0008 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。"
     },
     "conversations": [
       {
@@ -1686,7 +1751,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/65547.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/65547.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "trufor",
@@ -1735,11 +1802,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Uncertain",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.8972，异常图高响应面积约 17.82%，峰值落在肩部/衣领；整图可靠性均值约 0.796，低可靠比例约 0.52%。原图同一位置是衣物褶皱、肩线与墙面背景的交界，高响应可以落在这些真实结构上，但可靠性只算中等，且没有清楚的内容替换边界。PROBE 0.0372 低于阈值，支持整图 Real；局部保留 Uncertain，总体 Uncertain，certainty 为 null。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [{\"bbox\": [470, 320, 1000, 1000], \"reason\": \"TruFor 高响应（0.8972，面积约 17.82%，可靠性均值约 0.796）在肩部/衣领，原图该处是衣物褶皱、肩线与墙面交界；缺少内容层面的替换边界。\", \"evidence\": [\"E-6303837ef8\"]}], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0372 低分支持整图 Real；TruFor 在肩部/衣领的高响应（面积约 17.82%，可靠性均值约 0.796）只能算候选，原图该处是衣物褶皱和墙面交界，缺少内容替换证据，局部 Uncertain；总体 Uncertain。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.8972，异常图高响应面积约 17.82%，峰值落在肩部/衣领；原图同一位置是衣物褶皱、肩线与墙面背景的交界，高响应可以落在这些真实结构上，但可靠性只算中等，且没有清楚的内容替换边界。局部保留 Uncertain，总体 Uncertain，certainty 为 null。 PROBE 0.0372 低于阈值，支持总体 Real；但局部肩部/衣领证据仍不确定，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [{\"bbox\": [470, 320, 1000, 1000], \"reason\": \"TruFor 高响应（0.8972，面积约 17.82%，可靠性均值约 0.796）在肩部/衣领，原图该处是衣物褶皱、肩线与墙面交界；缺少内容层面的替换边界。\", \"evidence\": [\"E-6303837ef8\"]}], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0372 低于阈值，支持总体 Real；但局部肩部/衣领证据仍不确定，总体 Uncertain。\", \"synthesis\": \"TruFor 在肩部/衣领的高响应（面积约 17.82%，可靠性均值约 0.796）只能算候选，原图该处是衣物褶皱和墙面交界，缺少内容替换证据，局部 Uncertain；总体 Uncertain。 PROBE 0.0372 低于阈值，支持总体 Real；但局部肩部/衣领证据仍不确定，总体 Uncertain。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Uncertain",
-      "whole_image_generation": "Real",
       "local_manipulation": "Uncertain",
       "suspicious_regions": [
         {
@@ -1760,7 +1829,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.0372 低分支持整图 Real；TruFor 在肩部/衣领的高响应（面积约 17.82%，可靠性均值约 0.796）只能算候选，原图该处是衣物褶皱和墙面交界，缺少内容替换证据，局部 Uncertain；总体 Uncertain。"
+      "report": "PROBE 0.0372 低于阈值，支持总体 Real；但局部肩部/衣领证据仍不确定，总体 Uncertain。",
+      "synthesis": "TruFor 在肩部/衣领的高响应（面积约 17.82%，可靠性均值约 0.796）只能算候选，原图该处是衣物褶皱和墙面交界，缺少内容替换证据，局部 Uncertain；总体 Uncertain。 PROBE 0.0372 低于阈值，支持总体 Real；但局部肩部/衣领证据仍不确定，总体 Uncertain。"
     },
     "conversations": [
       {
@@ -1812,7 +1882,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/40323.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/40323.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "probe",
@@ -1877,11 +1949,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Real",
     "target_assistant_index": 3,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.5522，异常图高响应面积约 24.82%，峰值落在画面右缘；整图可靠性均值约 0.852，低可靠比例约 11.48%。PIM 同区复核峰值 0.859、高响应面积约 26.66%，主要在警示牌文字/牌面附近，但没有形成连贯的编辑区。原图的警示牌文字、牌面边框和画面右缘都是真实结构，高响应可由这些文字边缘和裁剪边界解释。PROBE 0.0059 低于阈值，支持整图 Real；局部按 Not tampered，总体 Real，certainty Medium（右缘和牌面响应仍属边界疑点）。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"pim_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0059 低分支持整图 Real；TruFor 峰值在画面右缘、部分响应落在警示牌文字/边框（可靠性均值约 0.852，低可靠约 11.48%），PIM 峰值 0.859 但未补出连贯编辑区；这些是真实文字和边界结构，局部 Not tampered，总体 Real。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.5522，异常图高响应面积约 24.82%，峰值落在画面右缘；PIM 同区复核峰值 0.859、高响应面积约 26.66%，主要在警示牌文字/牌面附近，但没有形成连贯的编辑区。原图的警示牌文字、牌面边框和画面右缘都是真实结构，高响应可由这些文字边缘和裁剪边界解释。局部按 Not tampered，总体 Real，certainty Medium（右缘和牌面响应仍属边界疑点）。 PROBE 0.0059 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"pim_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0059 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\", \"synthesis\": \"TruFor 峰值在画面右缘、部分响应落在警示牌文字/边框（可靠性均值约 0.852，低可靠约 11.48%），PIM 峰值 0.859 但未补出连贯编辑区；这些是真实文字和边界结构，局部 Not tampered，总体 Real。 PROBE 0.0059 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Real",
-      "whole_image_generation": "Real",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": "Medium",
@@ -1890,7 +1964,8 @@
         "pim_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.0059 低分支持整图 Real；TruFor 峰值在画面右缘、部分响应落在警示牌文字/边框（可靠性均值约 0.852，低可靠约 11.48%），PIM 峰值 0.859 但未补出连贯编辑区；这些是真实文字和边界结构，局部 Not tampered，总体 Real。"
+      "report": "PROBE 0.0059 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+      "synthesis": "TruFor 峰值在画面右缘、部分响应落在警示牌文字/边框（可靠性均值约 0.852，低可靠约 11.48%），PIM 峰值 0.859 但未补出连贯编辑区；这些是真实文字和边界结构，局部 Not tampered，总体 Real。 PROBE 0.0059 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。"
     },
     "conversations": [
       {
@@ -1962,7 +2037,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/60480.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/60480.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "probe",
@@ -2006,11 +2083,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Real",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.4482，低于阈值；异常图高响应面积约 4.80%，峰值落在画面右缘的草地/裁剪边界；整图可靠性均值约 0.932，低可靠比例约 0%。原图右侧是草地和画面边界，高响应贴着边缘，狒狒身体和周围草地没有对应的内容替换边界。PROBE 0.2321 低于阈值，支持整图 Real；局部按 Not tampered，总体 Real，certainty High。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"整图来源支持真实拍摄；TruFor 低于阈值，右缘高响应（面积约 4.80%，可靠性均值约 0.932）贴着草地/裁剪边界，狒狒身体没有内容替换证据；局部 Not tampered，总体 Real。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.4482，低于阈值；异常图高响应面积约 4.80%，峰值落在画面右缘的草地/裁剪边界；原图右侧是草地和画面边界，高响应贴着边缘，狒狒身体和周围草地没有对应的内容替换边界。局部按 Not tampered，总体 Real，certainty High。 PROBE 0.2321 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.2321 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\", \"synthesis\": \"TruFor 低于阈值，右缘高响应（面积约 4.80%，可靠性均值约 0.932）贴着草地/裁剪边界，狒狒身体没有内容替换证据；局部 Not tampered，总体 Real。 PROBE 0.2321 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Real",
-      "whole_image_generation": "Real",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": "High",
@@ -2018,7 +2097,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "整图来源支持真实拍摄；TruFor 低于阈值，右缘高响应（面积约 4.80%，可靠性均值约 0.932）贴着草地/裁剪边界，狒狒身体没有内容替换证据；局部 Not tampered，总体 Real。"
+      "report": "PROBE 0.2321 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+      "synthesis": "TruFor 低于阈值，右缘高响应（面积约 4.80%，可靠性均值约 0.932）贴着草地/裁剪边界，狒狒身体没有内容替换证据；局部 Not tampered，总体 Real。 PROBE 0.2321 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。"
     },
     "conversations": [
       {
@@ -2074,7 +2154,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/41158.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/41158.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "probe",
@@ -2118,11 +2200,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Uncertain",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.1228，远低于阈值；异常图高响应面积只有约 0.24%，峰值 0.583 落在鼻翼/上唇轮廓，整图可靠性均值约 0.933，低可靠比例约 0%。原图该处是真实的鼻翼、上唇和胡须边缘，响应很弱，不能支持局部编辑。PROBE 0.9758 高于阈值，支持整图 AI-generated，这是整图来源的正向证据。但原图可见皮肤纹理、胡须、红色衣料和背景的具体细节，明暗与透视连续；TruFor 也未发现局部替换边界，鼻翼/上唇弱响应可由真实面部轮廓解释。高分与这些具体视觉反证冲突，无法仅凭该分数确认整帧生成，整图保持 Uncertain。局部 Not tampered，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9758 支持整图 AI-generated；原图皮肤、胡须、红色衣料和背景细节自然连续，TruFor 0.1228 未发现局部编辑，高分与具体视觉反证冲突，整图 Uncertain；局部 Not tampered，总体 Uncertain。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.1228，远低于阈值；原图该处是真实的鼻翼、上唇和胡须边缘，响应很弱，不能支持局部编辑。但原图可见皮肤纹理、胡须、红色衣料和背景的具体细节，明暗与透视连续；TruFor 也未发现局部替换边界，鼻翼/上唇弱响应可由真实面部轮廓解释。局部 Not tampered，总体 Uncertain。 PROBE 0.9758 高于阈值，支持总体 Fake；但原图皮肤、胡须、红色衣料和背景细节自然，TruFor 0.1228 未发现局部编辑，高分与具体视觉反证冲突，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9758 高于阈值，支持总体 Fake；但原图皮肤、胡须、红色衣料和背景细节自然，TruFor 0.1228 未发现局部编辑，高分与具体视觉反证冲突，总体 Uncertain。\", \"synthesis\": \"局部 Not tampered，总体 Uncertain。 PROBE 0.9758 高于阈值，支持总体 Fake；但原图皮肤、胡须、红色衣料和背景细节自然，TruFor 0.1228 未发现局部编辑，高分与具体视觉反证冲突，总体 Uncertain。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Uncertain",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": null,
@@ -2130,7 +2214,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.9758 支持整图 AI-generated；原图皮肤、胡须、红色衣料和背景细节自然连续，TruFor 0.1228 未发现局部编辑，高分与具体视觉反证冲突，整图 Uncertain；局部 Not tampered，总体 Uncertain。"
+      "report": "PROBE 0.9758 高于阈值，支持总体 Fake；但原图皮肤、胡须、红色衣料和背景细节自然，TruFor 0.1228 未发现局部编辑，高分与具体视觉反证冲突，总体 Uncertain。",
+      "synthesis": "局部 Not tampered，总体 Uncertain。 PROBE 0.9758 高于阈值，支持总体 Fake；但原图皮肤、胡须、红色衣料和背景细节自然，TruFor 0.1228 未发现局部编辑，高分与具体视觉反证冲突，总体 Uncertain。"
     },
     "conversations": [
       {
@@ -2186,7 +2271,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/45713.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/45713.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "probe",
@@ -2251,11 +2338,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Real",
     "target_assistant_index": 3,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.5359，仅略高于阈值；异常图高响应面积约 12.78%，峰值落在左眼/脸颊，整图可靠性均值约 0.850，低可靠比例约 9.33%。原图同一位置有百叶窗竖条阴影和面部轮廓，高响应与这些真实结构重合。PIM 同区复核峰值 0.616、高响应面积约 0.11%，没有补出连贯编辑区。PROBE 0.1516 低于阈值，支持整图 Real；局部按 Not tampered，总体 Real，certainty Medium。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"pim_expert\", \"probe_dino_expert\"], \"report\": \"整图来源低分支持真实拍摄；TruFor 0.5359 仅略高于阈值，左眼/脸颊响应与百叶窗竖条阴影和面部轮廓重合，PIM 峰值 0.616、面积约 0.11% 未补出编辑区；局部 Not tampered，总体 Real。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.5359，仅略高于阈值；原图同一位置有百叶窗竖条阴影和面部轮廓，高响应与这些真实结构重合。PIM 同区复核峰值 0.616、高响应面积约 0.11%，没有补出连贯编辑区。局部按 Not tampered，总体 Real，certainty Medium。 PROBE 0.1516 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"pim_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.1516 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\", \"synthesis\": \"TruFor 0.5359 仅略高于阈值，左眼/脸颊响应与百叶窗竖条阴影和面部轮廓重合，PIM 峰值 0.616、面积约 0.11% 未补出编辑区；局部 Not tampered，总体 Real。 PROBE 0.1516 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Real",
-      "whole_image_generation": "Real",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": "Medium",
@@ -2264,7 +2353,8 @@
         "pim_expert",
         "probe_dino_expert"
       ],
-      "report": "整图来源低分支持真实拍摄；TruFor 0.5359 仅略高于阈值，左眼/脸颊响应与百叶窗竖条阴影和面部轮廓重合，PIM 峰值 0.616、面积约 0.11% 未补出编辑区；局部 Not tampered，总体 Real。"
+      "report": "PROBE 0.1516 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+      "synthesis": "TruFor 0.5359 仅略高于阈值，左眼/脸颊响应与百叶窗竖条阴影和面部轮廓重合，PIM 峰值 0.616、面积约 0.11% 未补出编辑区；局部 Not tampered，总体 Real。 PROBE 0.1516 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。"
     },
     "conversations": [
       {
@@ -2336,7 +2426,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/67006.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/67006.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "probe",
@@ -2385,11 +2477,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Uncertain",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nPROBE 0.5527 仅略高于阈值，支持整图 AI-generated，但分数在阈值附近，支持力度有限。TruFor 局部分数为 0.4281，低于阈值；异常图高响应面积约 1.51%，峰值 0.812 落在右眼/眼镜框附近，整图可靠性均值约 0.935，低可靠比例约 0%。原图同一位置是金属眼镜框、镜片边缘、眉骨和帽檐下方阴影，这些都是真实肖像的细结构；局部响应可由此解释，没有内容替换边界。原图还可见老照片的相纸纹理、皮肤/帽檐细节和灰色背景，这些具体视觉反证与边界高分冲突。局部按 Not tampered；整图保持 Uncertain。总体 Uncertain，certainty 为 null。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.5527 仅略高于阈值，支持整图 AI-generated 但力度有限；原图老照片的相纸纹理、帽檐/眼镜/皮肤和灰色背景自然，TruFor 局部响应可由眼镜框/帽檐阴影解释，局部 Not tampered；整图 Uncertain，总体 Uncertain。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.4281，低于阈值；原图同一位置是金属眼镜框、镜片边缘、眉骨和帽檐下方阴影，这些都是真实肖像的细结构；局部响应可由此解释，没有内容替换边界。原图还可见老照片的相纸纹理、皮肤/帽檐细节和灰色背景，这些具体视觉反证与边界高分冲突。局部按 Not tampered；总体 Uncertain，certainty 为 null。 PROBE 0.5527 仅略高于阈值，支持总体 Fake 但力度有限；老照片相纸、帽檐、眼镜和皮肤细节自然，局部 Not tampered，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.5527 仅略高于阈值，支持总体 Fake 但力度有限；老照片相纸、帽檐、眼镜和皮肤细节自然，局部 Not tampered，总体 Uncertain。\", \"synthesis\": \"原图老照片的相纸纹理、帽檐/眼镜/皮肤和灰色背景自然，TruFor 局部响应可由眼镜框/帽檐阴影解释，局部 Not tampered； PROBE 0.5527 仅略高于阈值，支持总体 Fake 但力度有限；老照片相纸、帽檐、眼镜和皮肤细节自然，局部 Not tampered，总体 Uncertain。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Uncertain",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": null,
@@ -2397,7 +2491,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.5527 仅略高于阈值，支持整图 AI-generated 但力度有限；原图老照片的相纸纹理、帽檐/眼镜/皮肤和灰色背景自然，TruFor 局部响应可由眼镜框/帽檐阴影解释，局部 Not tampered；整图 Uncertain，总体 Uncertain。"
+      "report": "PROBE 0.5527 仅略高于阈值，支持总体 Fake 但力度有限；老照片相纸、帽檐、眼镜和皮肤细节自然，局部 Not tampered，总体 Uncertain。",
+      "synthesis": "原图老照片的相纸纹理、帽檐/眼镜/皮肤和灰色背景自然，TruFor 局部响应可由眼镜框/帽檐阴影解释，局部 Not tampered； PROBE 0.5527 仅略高于阈值，支持总体 Fake 但力度有限；老照片相纸、帽檐、眼镜和皮肤细节自然，局部 Not tampered，总体 Uncertain。"
     },
     "conversations": [
       {
@@ -2449,7 +2544,9 @@
     "source_image": "dataset/Real_q95/96d68646-b0a2-450e-ac0a-a5a1b58aa6c8.jpg",
     "image_path": "dataset/Real_q95/96d68646-b0a2-450e-ac0a-a5a1b58aa6c8.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "probe",
@@ -2493,11 +2590,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Real",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.0995，远低于阈值；异常图高响应面积约 0.68%，峰值 0.581落在球体上缘，整图可靠性均值约 0.956，低可靠比例约 0%。原图同一位置是球体上缘的高光、网格纹理汇聚处，属于正常几何/光照结构，不是内容替换边界。PROBE 0.0166 低于阈值，支持整图 Real；局部 Not tampered，总体 Real，certainty High。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 与 TruFor 均低于阈值；球体上缘的小响应（面积约 0.68%）属正常高光和网格纹理，原图内容连续，局部 Not tampered，总体 Real。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.0995，远低于阈值；原图同一位置是球体上缘的高光、网格纹理汇聚处，属于正常几何/光照结构，不是内容替换边界。局部 Not tampered，总体 Real，certainty High。 PROBE 0.0166 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0166 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\", \"synthesis\": \"球体上缘的小响应（面积约 0.68%）属正常高光和网格纹理，原图内容连续，局部 Not tampered，总体 Real。 PROBE 0.0166 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Real",
-      "whole_image_generation": "Real",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": "High",
@@ -2505,7 +2604,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 与 TruFor 均低于阈值；球体上缘的小响应（面积约 0.68%）属正常高光和网格纹理，原图内容连续，局部 Not tampered，总体 Real。"
+      "report": "PROBE 0.0166 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+      "synthesis": "球体上缘的小响应（面积约 0.68%）属正常高光和网格纹理，原图内容连续，局部 Not tampered，总体 Real。 PROBE 0.0166 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。"
     },
     "conversations": [
       {
@@ -2557,7 +2657,9 @@
     "source_image": "dataset/Real_q95/b3cfabea-3cae-414b-a9e7-37f421542552.jpg",
     "image_path": "dataset/Real_q95/b3cfabea-3cae-414b-a9e7-37f421542552.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "trufor",
@@ -2601,11 +2703,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Real",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.4589，低于阈值；异常图高响应面积约 4.32%，峰值 0.987落在左侧瀑布水流与岩石的交界，整图可靠性均值约 0.915，低可靠比例约 2.38%。原图同一位置是真实的水流边缘、岩石纹理和裁剪边界，响应可以由此解释，没有内容替换边界。PROBE 0.0017 低于阈值，支持整图 Real；局部 Not tampered，总体 Real，certainty High。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"TruFor 低于阈值，左侧瀑布/岩石边缘的响应（面积约 4.32%，峰值 0.987）可由真实水流和岩石纹理解释；PROBE 0.0017 支持整图 Real，局部 Not tampered，总体 Real。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.4589，低于阈值；原图同一位置是真实的水流边缘、岩石纹理和裁剪边界，响应可以由此解释，没有内容替换边界。局部 Not tampered，总体 Real，certainty High。 PROBE 0.0017 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0017 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\", \"synthesis\": \"TruFor 低于阈值，左侧瀑布/岩石边缘的响应（面积约 4.32%，峰值 0.987）可由真实水流和岩石纹理解释； PROBE 0.0017 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Real",
-      "whole_image_generation": "Real",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": "High",
@@ -2613,7 +2717,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "TruFor 低于阈值，左侧瀑布/岩石边缘的响应（面积约 4.32%，峰值 0.987）可由真实水流和岩石纹理解释；PROBE 0.0017 支持整图 Real，局部 Not tampered，总体 Real。"
+      "report": "PROBE 0.0017 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+      "synthesis": "TruFor 低于阈值，左侧瀑布/岩石边缘的响应（面积约 4.32%，峰值 0.987）可由真实水流和岩石纹理解释； PROBE 0.0017 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。"
     },
     "conversations": [
       {
@@ -2665,7 +2770,9 @@
     "source_image": "dataset/Real_q95/e4ce4d06-00f7-456f-a17e-6049516d9668.jpg",
     "image_path": "dataset/Real_q95/e4ce4d06-00f7-456f-a17e-6049516d9668.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "trufor",
@@ -2709,11 +2816,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Real",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.3959，低于阈值；异常图高响应面积约 25.83%，范围虽宽，但整图可靠性均值只有约 0.703、低可靠比例约 22.39%，峰值 0.922 落在狐猴右眼/眉部与毛发纹理，没有清楚的内容替换边界。PROBE 0.00012 低于阈值，支持整图 Real；局部按 Not tampered，总体 Real，certainty Medium（宽响应可靠性低，保留为弱候选）。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.00012 低分支持整图 Real；TruFor 低于阈值，狐猴眼部/毛发的宽响应（面积约 25.83%，可靠性均值约 0.703、低可靠约 22.39%）可靠性低且无内容边界，局部 Not tampered，总体 Real。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.3959，低于阈值；局部按 Not tampered，总体 Real，certainty Medium（宽响应可靠性低，保留为弱候选）。 PROBE 0.00012 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.00012 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\", \"synthesis\": \"TruFor 低于阈值，狐猴眼部/毛发的宽响应（面积约 25.83%，可靠性均值约 0.703、低可靠约 22.39%）可靠性低且无内容边界，局部 Not tampered，总体 Real。 PROBE 0.00012 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Real",
-      "whole_image_generation": "Real",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": "Medium",
@@ -2721,7 +2830,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.00012 低分支持整图 Real；TruFor 低于阈值，狐猴眼部/毛发的宽响应（面积约 25.83%，可靠性均值约 0.703、低可靠约 22.39%）可靠性低且无内容边界，局部 Not tampered，总体 Real。"
+      "report": "PROBE 0.00012 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+      "synthesis": "TruFor 低于阈值，狐猴眼部/毛发的宽响应（面积约 25.83%，可靠性均值约 0.703、低可靠约 22.39%）可靠性低且无内容边界，局部 Not tampered，总体 Real。 PROBE 0.00012 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。"
     },
     "conversations": [
       {
@@ -2773,7 +2883,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/44608.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/44608.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "probe",
@@ -2817,11 +2929,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Real",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.3202，低于阈值；异常图高响应面积约 2.02%，峰值 0.931落在画面右下角天空/裁剪边界，而不是无人机主体；整图可靠性均值约 0.939，低可靠比例约 0%。原图无人机边缘和天空是正常结构与裁剪边界，没有内容替换证据。PROBE 0.2795 低于阈值，支持整图 Real；局部 Not tampered，总体 Real，certainty High。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"整图来源支持真实拍摄；TruFor 0.3202 低于阈值，峰值在画面右下角天空/裁剪边界而非无人机主体，响应可由真实边缘解释；局部 Not tampered，总体 Real。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.3202，低于阈值；异常图高响应面积约 2.02%，峰值 0.931落在画面右下角天空/裁剪边界，而不是无人机主体；原图无人机边缘和天空是正常结构与裁剪边界，没有内容替换证据。局部 Not tampered，总体 Real，certainty High。 PROBE 0.2795 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.2795 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\", \"synthesis\": \"TruFor 0.3202 低于阈值，峰值在画面右下角天空/裁剪边界而非无人机主体，响应可由真实边缘解释；局部 Not tampered，总体 Real。 PROBE 0.2795 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Real",
-      "whole_image_generation": "Real",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": "High",
@@ -2829,7 +2943,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "整图来源支持真实拍摄；TruFor 0.3202 低于阈值，峰值在画面右下角天空/裁剪边界而非无人机主体，响应可由真实边缘解释；局部 Not tampered，总体 Real。"
+      "report": "PROBE 0.2795 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+      "synthesis": "TruFor 0.3202 低于阈值，峰值在画面右下角天空/裁剪边界而非无人机主体，响应可由真实边缘解释；局部 Not tampered，总体 Real。 PROBE 0.2795 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。"
     },
     "conversations": [
       {
@@ -2885,7 +3000,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/57332.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/57332.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "trufor",
@@ -2929,11 +3046,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Real",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.6269，高于阈值；异常图高响应面积只有约 0.34%，峰值 0.985 落在整图底边的背带/布料与裁剪边界，整图可靠性均值约 0.964，低可靠比例约 0%。原图底边是帆布背带、金属件和画面边界，高响应贴着边缘，不是内容区内部的编辑边界。PROBE 0.4577 低于阈值，支持整图 Real；局部 Not tampered，总体 Real，certainty Medium。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"TruFor 0.6269 虽高于阈值，但高响应面积仅约 0.34%，峰值贴着整图底边的背带/裁剪边界；PROBE 0.4577 低于阈值支持整图 Real，局部 Not tampered，总体 Real。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.6269，高于阈值；原图底边是帆布背带、金属件和画面边界，高响应贴着边缘，不是内容区内部的编辑边界。局部 Not tampered，总体 Real，certainty Medium。 PROBE 0.4577 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.4577 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\", \"synthesis\": \"局部专家证据未支持目标区域存在编辑。 PROBE 0.4577 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Real",
-      "whole_image_generation": "Real",
       "local_manipulation": "Not tampered",
       "suspicious_regions": [],
       "certainty": "Medium",
@@ -2941,7 +3060,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "TruFor 0.6269 虽高于阈值，但高响应面积仅约 0.34%，峰值贴着整图底边的背带/裁剪边界；PROBE 0.4577 低于阈值支持整图 Real，局部 Not tampered，总体 Real。"
+      "report": "PROBE 0.4577 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+      "synthesis": "局部专家证据未支持目标区域存在编辑。 PROBE 0.4577 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。"
     },
     "conversations": [
       {
@@ -2993,7 +3113,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/60430_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/60430_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor"
@@ -3044,6 +3166,9 @@
     "target_action": "call_pim",
     "target_provenance": "revised_real_trace_call",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": null,
     "target_assistant_index": 1,
     "target_text": "<planning>\nSuspected Region: [466, 0, 997, 984]\nVisual Observation: TruFor 的异常响应主要在右手腕/手表附近，高响应面积约 3.67%，整图可靠性均值约 0.911、低可靠比例约 1.84%；手掌、报纸边缘和前臂没有同等响应。\nSuspected Anomalies: 这些未覆盖区域是报纸、手部和人物前臂的边界，会影响局部判断；当前只有 TruFor 已测量，PIM 尚未调用。\nTool Target & Hypothesis: <call_pim></call_pim> —— 补测同一区域热图，核对手腕响应是否延伸到报纸/手部边界。\n</planning>\n<call_pim></call_pim>",
     "target_verdict": null,
@@ -3086,7 +3211,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/68120_2.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/68120_2.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor"
@@ -3137,6 +3264,9 @@
     "target_action": "call_pim",
     "target_provenance": "revised_real_trace_call",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": null,
     "target_assistant_index": 1,
     "target_text": "<planning>\nSuspected Region: [0, 48, 988, 989]\nVisual Observation: TruFor 高响应集中在面部/头部，高响应面积约 7.98%，整图可靠性均值约 0.773、低可靠比例约 4.00%；肩部、躯干和手臂只有弱响应。\nSuspected Anomalies: 面部/头部与肩部、躯干、手臂的边界没有被同等级覆盖；当前只有 TruFor 已测量，PIM 尚未调用。\nTool Target & Hypothesis: <call_pim></call_pim> —— 补测同一区域热图，核对面部响应是否延伸到肩部/躯干边界。\n</planning>\n<call_pim></call_pim>",
     "target_verdict": null,
@@ -3179,7 +3309,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/62150_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/62150_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor"
@@ -3230,6 +3362,9 @@
     "target_action": "call_pim",
     "target_provenance": "revised_real_trace_call",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": null,
     "target_assistant_index": 1,
     "target_text": "<planning>\nSuspected Region: [3, 39, 752, 992]\nVisual Observation: TruFor 高响应集中在头部/面部，高响应面积约 8.64%，整图可靠性均值约 0.856、低可靠比例约 0.48%；肩臂和躯干边缘没有同等级响应。\nSuspected Anomalies: 头部/面部与肩臂、躯干边缘的边界未被覆盖；当前只有 TruFor 已测量，PIM 尚未调用。\nTool Target & Hypothesis: <call_pim></call_pim> —— 补测同一区域热图，核对头部响应是否延伸到肩臂/躯干边界。\n</planning>\n<call_pim></call_pim>",
     "target_verdict": null,
@@ -3272,7 +3407,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/56257_2.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/56257_2.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor"
@@ -3323,6 +3460,9 @@
     "target_action": "call_pim",
     "target_provenance": "revised_real_trace_call",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": null,
     "target_assistant_index": 1,
     "target_text": "<planning>\nSuspected Region: [94, 83, 957, 972]\nVisual Observation: TruFor 的高响应主要在蛛身和右腿根部，高响应面积约 4.75%，整图可靠性均值约 0.805、低可靠比例约 3.13%；长腿外缘和纸面接触处没有同等响应。\nSuspected Anomalies: 未覆盖的长腿外缘/纸面接触处会影响是否整只蜘蛛为编辑内容；当前只有 TruFor 已测量，PIM 尚未调用。\nTool Target & Hypothesis: <call_pim></call_pim> —— 补测同一区域热图，核对蛛身响应是否延伸到长腿/纸面边界。\n</planning>\n<call_pim></call_pim>",
     "target_verdict": null,
@@ -3365,7 +3505,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/73185_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/73185_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor"
@@ -3416,6 +3558,9 @@
     "target_action": "call_pim",
     "target_provenance": "revised_real_trace_call",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": null,
     "target_assistant_index": 1,
     "target_text": "<planning>\nSuspected Region: [50, 0, 882, 992]\nVisual Observation: TruFor 的高响应集中在胸口/前臂一小块，高响应面积约 3.38%，整图可靠性均值约 0.945、低可靠比例约 0.62%；脸和手臂外缘没有同等响应。\nSuspected Anomalies: 未覆盖的脸/手臂外缘会影响局部判断；当前只有 TruFor 已测量，PIM 尚未调用。\nTool Target & Hypothesis: <call_pim></call_pim> —— 补测同一区域热图，核对胸口/前臂响应是否延伸到脸和手臂边界。\n</planning>\n<call_pim></call_pim>",
     "target_verdict": null,
@@ -3458,7 +3603,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/49342_0.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/49342_0.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor"
@@ -3509,6 +3656,9 @@
     "target_action": "call_pim",
     "target_provenance": "revised_real_trace_call",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": null,
     "target_assistant_index": 1,
     "target_text": "<planning>\nSuspected Region: [194, 0, 961, 988]\nVisual Observation: TruFor 的高响应在面部/颈部局部，高响应面积约 9.00%，整图可靠性均值约 0.872、低可靠比例约 0.70%；头顶和肩部没有同等响应。\nSuspected Anomalies: 未覆盖的头顶/肩部会影响局部判断；当前只有 TruFor 已测量，PIM 尚未调用。\nTool Target & Hypothesis: <call_pim></call_pim> —— 补测同一区域热图，核对面部/颈部响应是否延伸到头顶和肩部。\n</planning>\n<call_pim></call_pim>",
     "target_verdict": null,
@@ -3551,7 +3701,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/55749_0.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/55749_0.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor"
@@ -3582,11 +3734,13 @@
     "target_action": "verdict",
     "target_provenance": "real_trace_direct_close",
     "target_revised": false,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 1,
-    "target_text": "<reasoning>\nTruFor 的局部分数为 0.971251，高于阈值；异常图高响应面积约 24.8%，集中在蛇身与黄色物体交界附近，峰值在该交界上缘，整图可靠性均值约 0.911、低可靠比例约 0.1%；高响应区域与物体轮廓、蛇身接触位置对得上。未覆盖的主要是物体边缘和低响应过渡带，没有形成独立疑点，原图内容和可靠性图已经足以支持局部 Tampered；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。整图来源未测，保持 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [406, 105, 859, 988], \"reason\": \"TruFor 高响应集中在蛇身与黄色物体交界附近，可靠性高，高响应与物体轮廓/蛇身接触位置对齐。\", \"evidence\": [\"E-0a57b47f6d\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"synthesis\": \"TruFor 高响应集中在蛇身与黄色物体交界附近且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。\", \"report\": \"蛇身与黄色物体交界附近有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 的局部分数为 0.971251，高于阈值；高响应区域与物体轮廓、蛇身接触位置对得上。未覆盖的主要是物体边缘和低响应过渡带，没有形成独立疑点，原图内容和可靠性图已经足以支持局部 Tampered；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。 PROBE 未测量；局部 TruFor 高响应和原图蛇身/黄色物体交界支持 Tampered，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [406, 105, 859, 988], \"reason\": \"TruFor 高响应集中在蛇身与黄色物体交界附近，可靠性高，高响应与物体轮廓/蛇身接触位置对齐。\", \"evidence\": [\"E-0a57b47f6d\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"synthesis\": \"TruFor 高响应集中在蛇身与黄色物体交界附近且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。 PROBE 未测量；局部 TruFor 高响应和原图蛇身/黄色物体交界支持 Tampered，总体 Fake。\", \"report\": \"PROBE 未测量；局部 TruFor 高响应和原图蛇身/黄色物体交界支持 Tampered，总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -3606,8 +3760,8 @@
       "primary_evidence": [
         "trufor"
       ],
-      "synthesis": "TruFor 高响应集中在蛇身与黄色物体交界附近且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。",
-      "report": "蛇身与黄色物体交界附近有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。"
+      "synthesis": "TruFor 高响应集中在蛇身与黄色物体交界附近且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。 PROBE 未测量；局部 TruFor 高响应和原图蛇身/黄色物体交界支持 Tampered，总体 Fake。",
+      "report": "PROBE 未测量；局部 TruFor 高响应和原图蛇身/黄色物体交界支持 Tampered，总体 Fake。"
     },
     "conversations": [
       {
@@ -3688,7 +3842,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/45722_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/45722_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor"
@@ -3719,11 +3875,13 @@
     "target_action": "verdict",
     "target_provenance": "real_trace_direct_close",
     "target_revised": false,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Fake",
     "target_assistant_index": 1,
-    "target_text": "<reasoning>\nTruFor 的局部分数为 0.920268，高于阈值；区域内高响应面积约 12.5%，区域可靠性均值 0.9119、低可靠 0.6%；高响应虽窄，但覆盖下方船体主体边界这一关键疑点，峰值落在船体轮廓；原图船体/水面关系与热图对齐。未覆盖的少量水面边缘没有形成独立疑点，PIM 不会补出更强的覆盖判据，故不调用；整图来源未测，保持 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [70, 568, 863, 853], \"reason\": \"TruFor 的窄高响应覆盖下方船体关键轮廓，区域可靠性高，原图船体/水面关系与热图对齐。\", \"evidence\": [\"E-8f794083e9\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"synthesis\": \"TruFor 高响应虽窄但覆盖船体关键疑点、区域可靠性高，原图船体/水面关系与热图对齐，局部按 Tampered；PIM 不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。\", \"report\": \"下方船体的关键轮廓有窄而高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 的局部分数为 0.920268，高于阈值；区域内高响应面积约 12.5%，区域可靠性均值 0.9119、低可靠 0.6%；高响应虽窄，但覆盖下方船体主体边界这一关键疑点，峰值落在船体轮廓；原图船体/水面关系与热图对齐。未覆盖的少量水面边缘没有形成独立疑点，PIM 不会补出更强的覆盖判据，故不调用； PROBE 未测量；局部 TruFor 窄高响应和原图船体轮廓支持 Tampered，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [70, 568, 863, 853], \"reason\": \"TruFor 的窄高响应覆盖下方船体关键轮廓，区域可靠性高，原图船体/水面关系与热图对齐。\", \"evidence\": [\"E-8f794083e9\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"synthesis\": \"TruFor 高响应虽窄但覆盖船体关键疑点、区域可靠性高，原图船体/水面关系与热图对齐，局部按 Tampered；PIM 不调用。 PROBE 未测量；局部 TruFor 窄高响应和原图船体轮廓支持 Tampered，总体 Fake。\", \"report\": \"PROBE 未测量；局部 TruFor 窄高响应和原图船体轮廓支持 Tampered，总体 Fake。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Fake",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Tampered",
       "suspicious_regions": [
         {
@@ -3743,8 +3901,8 @@
       "primary_evidence": [
         "trufor"
       ],
-      "synthesis": "TruFor 高响应虽窄但覆盖船体关键疑点、区域可靠性高，原图船体/水面关系与热图对齐，局部按 Tampered；PIM 不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。",
-      "report": "下方船体的关键轮廓有窄而高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。"
+      "synthesis": "TruFor 高响应虽窄但覆盖船体关键疑点、区域可靠性高，原图船体/水面关系与热图对齐，局部按 Tampered；PIM 不调用。 PROBE 未测量；局部 TruFor 窄高响应和原图船体轮廓支持 Tampered，总体 Fake。",
+      "report": "PROBE 未测量；局部 TruFor 窄高响应和原图船体轮廓支持 Tampered，总体 Fake。"
     },
     "conversations": [
       {
@@ -3825,7 +3983,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/45883_1.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/45883_1.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor",
@@ -3890,11 +4050,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Uncertain",
     "target_assistant_index": 3,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.4420，低于阈值；异常图高响应面积约 7.05%，峰值在颈/肩附近，整图可靠性均值约 0.831，低可靠比例约 5.8%。PIM 同区复核峰值 0.996、高响应面积约 24.35%，但没有和原图衣领/肩部边界形成一致覆盖，不能确认局部编辑。PROBE 0.9802 高于阈值，支持整图 AI-generated，这是整图来源的正向证据。但原图可见舞台灯光、皮肤/头发、麦克风和衣料的具体细节，明暗与透视连续；TruFor 与 PIM 都没有形成一致的局部编辑边界。高分与这些具体视觉反证冲突，整图保持 Uncertain。局部 Uncertain，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"pim_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9802 支持整图 AI-generated；原图舞台灯光、皮肤/头发、麦克风和衣料细节自然连续，TruFor/PIM 未形成一致局部编辑边界，高分与具体视觉反证冲突，整图 Uncertain；局部 Uncertain，总体 Uncertain。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.4420，低于阈值；PIM 同区复核峰值 0.996、高响应面积约 24.35%，但没有和原图衣领/肩部边界形成一致覆盖，不能确认局部编辑。但原图可见舞台灯光、皮肤/头发、麦克风和衣料的具体细节，明暗与透视连续；TruFor 与 PIM 都没有形成一致的局部编辑边界。局部 Uncertain，总体 Uncertain。 PROBE 0.9802 高于阈值，支持总体 Fake；但原图舞台灯光、皮肤/头发、麦克风和衣料细节自然，TruFor/PIM 未形成一致局部边界，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"pim_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.9802 高于阈值，支持总体 Fake；但原图舞台灯光、皮肤/头发、麦克风和衣料细节自然，TruFor/PIM 未形成一致局部边界，总体 Uncertain。\", \"synthesis\": \"局部 Uncertain，总体 Uncertain。 PROBE 0.9802 高于阈值，支持总体 Fake；但原图舞台灯光、皮肤/头发、麦克风和衣料细节自然，TruFor/PIM 未形成一致局部边界，总体 Uncertain。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Uncertain",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Uncertain",
       "suspicious_regions": [],
       "certainty": null,
@@ -3903,7 +4065,8 @@
         "pim_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.9802 支持整图 AI-generated；原图舞台灯光、皮肤/头发、麦克风和衣料细节自然连续，TruFor/PIM 未形成一致局部编辑边界，高分与具体视觉反证冲突，整图 Uncertain；局部 Uncertain，总体 Uncertain。"
+      "report": "PROBE 0.9802 高于阈值，支持总体 Fake；但原图舞台灯光、皮肤/头发、麦克风和衣料细节自然，TruFor/PIM 未形成一致局部边界，总体 Uncertain。",
+      "synthesis": "局部 Uncertain，总体 Uncertain。 PROBE 0.9802 高于阈值，支持总体 Fake；但原图舞台灯光、皮肤/头发、麦克风和衣料细节自然，TruFor/PIM 未形成一致局部边界，总体 Uncertain。"
     },
     "conversations": [
       {
@@ -3975,7 +4138,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/52769.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/52769.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "trufor",
@@ -4024,11 +4189,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Uncertain",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.5810，仅略高于阈值；异常图高响应面积约 11.66%，峰值 0.921 落在面部/眼镜附近，整图可靠性均值约 0.873，低可靠比例约 9.23%。原图同一位置有眼镜框、面部轮廓和背景边界，高响应所在区域可靠性偏低，不能据此写成 Tampered。PROBE 0.0937 低于阈值，支持整图 Real；局部保留 Uncertain，总体 Uncertain，certainty 为 null。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [{\"bbox\": [52, 273, 465, 672], \"reason\": \"TruFor 面部高响应（0.5810，面积约 11.66%，可靠性均值约 0.873、低可靠约 9.23%）落在眼镜框/面部轮廓附近，可靠性不足，不能作为篡改证据。\", \"evidence\": [\"E-c0091b1872\"]}], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0937 低分支持整图 Real；TruFor 0.5810 仅略高于阈值，面部/眼镜响应所在区域可靠性偏低（低可靠约 9.23%），不能据此写 Tampered，局部保留 Uncertain；总体 Uncertain。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.5810，仅略高于阈值；原图同一位置有眼镜框、面部轮廓和背景边界，高响应所在区域可靠性偏低，不能据此写成 Tampered。局部保留 Uncertain，总体 Uncertain，certainty 为 null。 PROBE 0.0937 低于阈值，支持总体 Real；局部面部响应可靠性不足，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [{\"bbox\": [52, 273, 465, 672], \"reason\": \"TruFor 面部高响应（0.5810，面积约 11.66%，可靠性均值约 0.873、低可靠约 9.23%）落在眼镜框/面部轮廓附近，可靠性不足，不能作为篡改证据。\", \"evidence\": [\"E-c0091b1872\"]}], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0937 低于阈值，支持总体 Real；局部面部响应可靠性不足，总体 Uncertain。\", \"synthesis\": \"TruFor 0.5810 仅略高于阈值，面部/眼镜响应所在区域可靠性偏低（低可靠约 9.23%），不能据此写 Tampered，局部保留 Uncertain；总体 Uncertain。 PROBE 0.0937 低于阈值，支持总体 Real；局部面部响应可靠性不足，总体 Uncertain。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Uncertain",
-      "whole_image_generation": "Real",
       "local_manipulation": "Uncertain",
       "suspicious_regions": [
         {
@@ -4049,7 +4216,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.0937 低分支持整图 Real；TruFor 0.5810 仅略高于阈值，面部/眼镜响应所在区域可靠性偏低（低可靠约 9.23%），不能据此写 Tampered，局部保留 Uncertain；总体 Uncertain。"
+      "report": "PROBE 0.0937 低于阈值，支持总体 Real；局部面部响应可靠性不足，总体 Uncertain。",
+      "synthesis": "TruFor 0.5810 仅略高于阈值，面部/眼镜响应所在区域可靠性偏低（低可靠约 9.23%），不能据此写 Tampered，局部保留 Uncertain；总体 Uncertain。 PROBE 0.0937 低于阈值，支持总体 Real；局部面部响应可靠性不足，总体 Uncertain。"
     },
     "conversations": [
       {
@@ -4101,7 +4269,9 @@
     "source_image": "dataset/AutoSplice_q95/Authentic/70684.jpg",
     "image_path": "dataset/AutoSplice_q95/Authentic/70684.jpg",
     "ground_truth": "Real",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Real",
     "local_truth": "Not tampered",
     "context_calls": [
       "trufor",
@@ -4150,11 +4320,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Uncertain",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.5883，仅略高于阈值；异常图全局峰值 0.933 在画面右缘，北极熊身体只有小范围响应（整图高响应面积约 3.19%），整图可靠性均值约 0.948，低可靠比例约 1.39%。原图熊身与雪地过渡自然，身体区域没有清楚的内容替换边界；不能把右缘峰值或熊身弱响应写成编辑证据。PROBE 0.0022 低于阈值，支持整图 Real；局部保留 Uncertain，总体 Uncertain，certainty 为 null。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"whole_image_generation\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [{\"bbox\": [461, 541, 719, 754], \"reason\": \"TruFor 全局峰值在画面右缘，北极熊身体只有小范围响应（整图面积约 3.19%，可靠性均值约 0.948）；熊身与雪地过渡自然，缺少内容替换边界。\", \"evidence\": [\"E-784a1d9c48\"]}], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0022 低分支持整图 Real；TruFor 全局峰值在画面右缘，北极熊身体只有小范围响应（面积约 3.19%，可靠性均值约 0.948）且缺少内容边界，局部 Uncertain；总体 Uncertain。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.5883，仅略高于阈值；原图熊身与雪地过渡自然，身体区域没有清楚的内容替换边界；不能把右缘峰值或熊身弱响应写成编辑证据。局部保留 Uncertain，总体 Uncertain，certainty 为 null。 PROBE 0.0022 低于阈值，支持总体 Real；局部熊身响应缺少内容边界，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [{\"bbox\": [461, 541, 719, 754], \"reason\": \"TruFor 全局峰值在画面右缘，北极熊身体只有小范围响应（整图面积约 3.19%，可靠性均值约 0.948）；熊身与雪地过渡自然，缺少内容替换边界。\", \"evidence\": [\"E-784a1d9c48\"]}], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"probe_dino_expert\"], \"report\": \"PROBE 0.0022 低于阈值，支持总体 Real；局部熊身响应缺少内容边界，总体 Uncertain。\", \"synthesis\": \"TruFor 全局峰值在画面右缘，北极熊身体只有小范围响应（面积约 3.19%，可靠性均值约 0.948）且缺少内容边界，局部 Uncertain；总体 Uncertain。 PROBE 0.0022 低于阈值，支持总体 Real；局部熊身响应缺少内容边界，总体 Uncertain。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Uncertain",
-      "whole_image_generation": "Real",
       "local_manipulation": "Uncertain",
       "suspicious_regions": [
         {
@@ -4175,7 +4347,8 @@
         "trufor_expert",
         "probe_dino_expert"
       ],
-      "report": "PROBE 0.0022 低分支持整图 Real；TruFor 全局峰值在画面右缘，北极熊身体只有小范围响应（面积约 3.19%，可靠性均值约 0.948）且缺少内容边界，局部 Uncertain；总体 Uncertain。"
+      "report": "PROBE 0.0022 低于阈值，支持总体 Real；局部熊身响应缺少内容边界，总体 Uncertain。",
+      "synthesis": "TruFor 全局峰值在画面右缘，北极熊身体只有小范围响应（面积约 3.19%，可靠性均值约 0.948）且缺少内容边界，局部 Uncertain；总体 Uncertain。 PROBE 0.0022 低于阈值，支持总体 Real；局部熊身响应缺少内容边界，总体 Uncertain。"
     },
     "conversations": [
       {
@@ -4227,7 +4400,9 @@
     "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/55107_0.jpg",
     "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/55107_0.jpg",
     "ground_truth": "Fake",
+    "source_whole_truth": "Real",
     "whole_truth": "Real",
+    "overall_truth": "Fake",
     "local_truth": "Tampered",
     "context_calls": [
       "trufor",
@@ -4279,11 +4454,13 @@
     "target_action": "verdict",
     "target_provenance": "revised_real_trace_target",
     "target_revised": true,
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth",
+    "controller_whole_image_generation": "Uncertain",
     "target_assistant_index": 2,
-    "target_text": "<reasoning>\nTruFor 局部分数为 0.2912，低于阈值；异常图高响应面积约 5.36%，峰值在玩具熊头部/耳朵附近，整图可靠性均值约 0.824，低可靠比例约 6.20%。PIM 同区复核峰值 0.980、高响应面积约 9.47%，主要落在头部和背心局部，没有覆盖背心主体/下缘的完整边界。原图背心、口袋、肩带和下缘都是真实结构，现有局部证据不足以确认某块被编辑。整图来源未测，保持 Uncertain；局部 Uncertain，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"whole_image_generation\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [{\"bbox\": [0, 0, 997, 988], \"reason\": \"TruFor 峰值在玩具熊头部/耳朵，PIM 高响应面积约 9.47%，两者都只覆盖头部/背心局部，背心主体/下缘未被完整覆盖。\", \"evidence\": [\"E-60cec7c81e\", \"E-45e371a8b6\"]}], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"pim_expert\"], \"report\": \"玩具熊头部/背心局部有 TruFor/PIM 高响应，但覆盖不到背心主体/下缘的完整边界，原图背心、口袋和肩带仍可由真实结构解释；局部 Uncertain；整图来源未测，总体 Uncertain。\"}\n</verdict>",
+    "target_text": "<reasoning>\nTruFor 局部分数为 0.2912，低于阈值；PIM 同区复核峰值 0.980、高响应面积约 9.47%，主要落在头部和背心局部，没有覆盖背心主体/下缘的完整边界。原图背心、口袋、肩带和下缘都是真实结构，现有局部证据不足以确认某块被编辑。局部 Uncertain，总体 Uncertain。 PROBE 未测量；局部头部/背心响应覆盖不足，总体 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [{\"bbox\": [0, 0, 997, 988], \"reason\": \"TruFor 峰值在玩具熊头部/耳朵，PIM 高响应面积约 9.47%，两者都只覆盖头部/背心局部，背心主体/下缘未被完整覆盖。\", \"evidence\": [\"E-60cec7c81e\", \"E-45e371a8b6\"]}], \"certainty\": null, \"primary_evidence\": [\"trufor_expert\", \"pim_expert\"], \"report\": \"PROBE 未测量；局部头部/背心响应覆盖不足，总体 Uncertain。\", \"synthesis\": \"玩具熊头部/背心局部有 TruFor/PIM 高响应，但覆盖不到背心主体/下缘的完整边界，原图背心、口袋和肩带仍可由真实结构解释；局部 Uncertain； PROBE 未测量；局部头部/背心响应覆盖不足，总体 Uncertain。\"}\n</verdict>",
     "target_verdict": {
       "verdict": "Uncertain",
-      "whole_image_generation": "Uncertain",
       "local_manipulation": "Uncertain",
       "suspicious_regions": [
         {
@@ -4305,7 +4482,8 @@
         "trufor_expert",
         "pim_expert"
       ],
-      "report": "玩具熊头部/背心局部有 TruFor/PIM 高响应，但覆盖不到背心主体/下缘的完整边界，原图背心、口袋和肩带仍可由真实结构解释；局部 Uncertain；整图来源未测，总体 Uncertain。"
+      "report": "PROBE 未测量；局部头部/背心响应覆盖不足，总体 Uncertain。",
+      "synthesis": "玩具熊头部/背心局部有 TruFor/PIM 高响应，但覆盖不到背心主体/下缘的完整边界，原图背心、口袋和肩带仍可由真实结构解释；局部 Uncertain； PROBE 未测量；局部头部/背心响应覆盖不足，总体 Uncertain。"
     },
     "conversations": [
       {

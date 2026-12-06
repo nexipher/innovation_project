@@ -36,7 +36,10 @@
 
 审核页：[`audit/ambiguous.md`](audit/ambiguous.md)
 
-## PROBE 整图监督修订
+## 新版总体真伪口径
 
-逐条旧/新整图标签、PROBE 分数和理由变化见 [`probe_revision_audit.md`](probe_revision_audit.md)。
-本轮 40745、45749、45914、56646 的整图标签改为 AI-generated；54029、69868、48251、64223、72548 等保留 Uncertain，但理由改为具体原图反证 + 个案适用性疑点。
+逐条旧/新总体标签、控制器整图字段和理由变化见
+[`overall_truth_revision_audit.md`](overall_truth_revision_audit.md)。
+模型目标只写总体 verdict、局部结论、定位和依据；`whole_image_generation`
+由控制器按总体 verdict 同步。40745、45749、45914、56646 均为总体 Fake、
+局部 Tampered，原始来源真值仍为 Real。

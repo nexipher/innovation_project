@@ -9771,6 +9771,8 @@ LoRA 的自主深判；评价顺序为编辑局部 Tampered 检出、定位 IoU�
 
 ### 14.93 2026-12-06 PROBE 监督答复修订
 
+> 本节记录第二次修订；其“整图 AI-generated / Uncertain”字段口径已由 §14.94 的总体真伪口径取代。
+
 在 `exp/sft-deep-evidence-20261206`、以 §14.92 的 36 条材料为基础，只修
 训练目标中关于 PROBE 的整图监督；运行时提示、工具规则、证据返回和源图
 均未改，不启动训练/评测。
@@ -9808,3 +9810,49 @@ report 和修订摘要）、`audit/{strong,counter,ambiguous}.md` 与
 dry-run：`--max-length 20000` 36/36 通过；目标动作 30 verdict + 6 call PIM；
 输入 11,686–15,237 tokens，目标 supervised tokens 173–529；目标轮计入
 loss，证据未截断。训练、评测和 SFT 均未启动，等待审核。
+
+
+### 14.94 2026-12-06 深判总体真伪口径统一与 SFT 候选重写
+
+在 `exp/sft-deep-evidence-20261206`、以 `b6bbca9`（§14.93）为基础，先统一
+深判输出与评分口径，再按新版重写 36 条 SFT 候选；只改代码、训练材料和回归，
+不启动训练，不重跑 60 图。运行时专家选择、预算和热图投递逻辑保持不变。
+
+1. 深判输出：模型只写唯一的总体 `verdict`（Real / Fake / Uncertain）、
+   局部 `local_manipulation`、`suspicious_regions`、`certainty`、
+   `primary_evidence`、`synthesis`、`report`。模型不再写
+   `whole_image_generation`；控制器采纳最终 verdict 后，把同一个值填入该
+   兼容字段，并写 `output_schema=deep_overall_truth_v1`、
+   `whole_image_generation_semantics=overall_truth`。PROBE 仍按真实 token
+   引用：高分支持总体 Fake，低分支持总体 Real，但不再转换成“整图由 AI
+   生成”的独立分项。局部 Tampered 时总体必须 Fake；覆盖/结案检查对
+   “总体非 Fake + 局部 Tampered”“总体 Real + PROBE 指向 Fake”“总体
+   Fake 无局部 Tampered 且无整图支持”做定向纠错，不静默改写标签。
+
+2. 提示与校验：`mllm/message_builder.py` 的 deep schema/guidance/规则改为
+   总体真伪口径；fast 分支保持只输出总体真伪。`utils/joint_verdict.py`
+   新增 `extract_overall`、`finalise_overall_truth`；`utils/coverage.py`
+   新增总体口径检查；controller 在正常结案、预算/冲突兜底和 SFT 记录
+   统一同步整图字段。`experts/capability_registry.json` 对外显示名改为
+   “整图真伪”，PROBE 的 `prompt_note` 改为支持总体 Fake/Real。
+
+3. 评测兼容：新增 `utils/eval_overall_truth.py` 和
+   `scripts/analyze_overall_truth_eval.py`。新结果只统计一次总体真假准确率，
+   另报局部检出、未编辑图局部误报和定位 IoU；旧记录继续按旧字段解释。
+   `tests/test_overall_truth_schema.py` 覆盖真实拍摄后局部编辑、未编辑真图、
+   无局部编辑的生成图、总体 Uncertain 四种形状，并验证整图字段始终等于
+   最终 verdict。
+
+4. SFT 候选：36 条目标答复、标签和综合说明按新版重写。模型监督 JSON 不含
+   `whole_image_generation`；控制器字段记录在 `candidates.json` 的
+   `controller_whole_image_generation`。重点 40745、45749、45914、56646：
+   模型目标均为总体 Fake、局部 Tampered、定位 bbox；最终整图字段同步
+   Fake；原始来源真值仍为 Real（真实拍摄后局部编辑）。其余强局部样本同理；
+   反证/歧义样本的总体保持 Real/Uncertain。逐条变化见
+   `overall_truth_revision_audit.{md,json}`，审核页重渲染到
+   `audit/{strong,counter,ambiguous}.md`，入口 `audit/README.md`。
+
+5. 回归与 dry-run：定向/全量 pytest 与 36 条 dry-run 结果见本轮操作日志。
+   dry-run 36/36 通过，目标动作 30 verdict + 6 call PIM，输入
+   10,763–14,314 tokens，目标 supervised tokens 173–529，目标轮计入 loss、
+   证据未截断。旧 60 图结果留档，不重跑整批评测；训练、评测和 SFT 均未启动。

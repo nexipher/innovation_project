@@ -1,21 +1,17 @@
-"""Joint whole-image generation / local-manipulation verdict fields.
+"""Deep verdict fields: one overall truth label plus the local finding.
 
-The legacy ``verdict`` field answers one question.  The dual-expert loop needs
-two answers that must not overwrite each other:
+New deep sessions use the ``deep_overall_truth_v1`` schema:
 
-* ``whole_image_generation``: Real / AI-generated / Uncertain
-* ``local_manipulation``: Tampered / Not tampered / Uncertain.  Whole-image
-  generation and local editing are independent; a generated image may also be
-  locally tampered.  ``Not applicable`` is accepted only by the legacy
-  conversion path so historical records remain readable.
-* ``suspicious_regions``: bbox + reason + evidence ids, in original-image
-  normalized [0,1000] coordinates.
+* ``verdict``: Real / Fake / Uncertain — the only whole-image truth judgment.
+* ``local_manipulation``: Tampered / Not tampered / Uncertain.  Local Tampered
+  requires overall Fake.
+* ``suspicious_regions``: bbox + reason + evidence ids, original-image
+  normalized [0,1000].
+* The model does not write ``whole_image_generation``.  The controller copies
+  the adopted overall verdict into that compatibility field.
 
-This module only normalises and validates what the model wrote.  It never
-invents a field or rewrites a label.  In particular it does **not** derive the
-overall ``verdict`` from the two dimensions: the overall label is the model's
-synthesis, and the controller/reviewer records the two dimensions beside it
-for audit rather than applying a mechanical rule.
+Legacy records still use ``whole_image_generation`` values Real / AI-generated /
+Uncertain and remain readable through :func:`extract`.
 """
 
 from __future__ import annotations
@@ -25,6 +21,12 @@ from typing import Iterable, Optional
 WHOLE_IMAGE_VALUES = ("Real", "AI-generated", "Uncertain")
 LOCAL_VALUES = ("Tampered", "Not tampered", "Uncertain")
 LEGACY_LOCAL_VALUES = LOCAL_VALUES + ("Not applicable",)
+
+# New deep schema: the model writes ONE overall truth label; the controller
+# fills the compatibility field `whole_image_generation` with that same value.
+OVERALL_OUTPUT_SCHEMA = "deep_overall_truth_v1"
+OVERALL_WHOLE_SEMANTICS = "overall_truth"
+OVERALL_VALUES = ("Real", "Fake", "Uncertain")
 
 WHOLE_ALIASES = {
     "real": "Real",
@@ -149,16 +151,93 @@ def extract(candidate: dict, evidence_ids: Optional[Iterable[str]] = None,
     return fields, issues
 
 
+def extract_overall(candidate: dict,
+                    evidence_ids: Optional[Iterable[str]] = None):
+    """Validate the new overall-truth + local schema.
+
+    The model does not write ``whole_image_generation``; it writes one overall
+    ``verdict`` plus the local conclusion, regions and report.  Legacy records
+    still go through :func:`extract` and keep their old whole field.
+
+    Local Tampered requires the overall label to be Fake.  That is a
+    consistency issue, not a rewrite: the controller sends it back for one
+    correction and never invents a label.
+    """
+    if not isinstance(candidate, dict):
+        return {}, ["verdict is not an object"]
+    fields = {}
+    issues = []
+    local = candidate.get("local_manipulation")
+    if local is not None:
+        canonical = _canonical(local, LOCAL_ALIASES)
+        if canonical is None:
+            issues.append(f"illegal local_manipulation: {local!r}")
+        elif canonical == "Not applicable":
+            issues.append(
+                "local_manipulation = Not applicable is not legal; use "
+                "Tampered, Not tampered or Uncertain from the local evidence")
+        else:
+            fields["local_manipulation"] = canonical
+    if "suspicious_regions" in candidate:
+        regions = candidate.get("suspicious_regions")
+        if not isinstance(regions, list):
+            issues.append("suspicious_regions must be a list")
+        else:
+            legal = []
+            for index, region in enumerate(regions):
+                normalised, region_issues = _normalise_region(region, evidence_ids)
+                issues.extend(f"region[{index}]: {issue}" for issue in region_issues)
+                if normalised is not None:
+                    legal.append(normalised)
+            fields["suspicious_regions"] = legal
+    overall = candidate.get("verdict")
+    if overall not in OVERALL_VALUES:
+        issues.append(f"illegal overall verdict: {overall!r}")
+    if fields.get("local_manipulation") == "Tampered" and overall != "Fake":
+        issues.append(
+            "local_manipulation = Tampered requires overall verdict = Fake")
+    if "whole_image_generation" in candidate:
+        issues.append(
+            "whole_image_generation is controller-generated; omit it from the "
+            "model verdict")
+    return fields, issues
+
+
+def finalise_overall_truth(verdict: dict) -> dict:
+    """Fill the compatibility field after the controller adopts a verdict.
+
+    New deep records always carry ``whole_image_generation == verdict`` and are
+    marked with the new schema/semantics.  Old records are never passed here.
+    """
+    if not isinstance(verdict, dict):
+        return verdict
+    label = verdict.get("verdict")
+    if label in OVERALL_VALUES:
+        verdict["whole_image_generation"] = label
+    verdict["output_schema"] = OVERALL_OUTPUT_SCHEMA
+    verdict["whole_image_generation_semantics"] = OVERALL_WHOLE_SEMANTICS
+    return verdict
+
+
+def is_overall_schema(record: Optional[dict]) -> bool:
+    return (record or {}).get("output_schema") == OVERALL_OUTPUT_SCHEMA
+
+
 def legal_model_fields(candidate: dict, evidence_ids: Optional[Iterable[str]] = None,
-                       allow_not_applicable: bool = True):
+                       allow_not_applicable: bool = True,
+                       overall_schema: bool = False):
     """Fields to preserve verbatim in the supervised answer.
 
     Only fields the model actually wrote, and only when they are legal.  The
     converter must not fill a missing field with a default.  Historical
     ``Not applicable`` is accepted by default for legacy record conversion.
+    ``overall_schema`` selects the new single-overall-label path.
     """
-    fields, _issues = extract(candidate, evidence_ids,
-                              allow_not_applicable=allow_not_applicable)
+    if overall_schema:
+        fields, _issues = extract_overall(candidate, evidence_ids)
+    else:
+        fields, _issues = extract(candidate, evidence_ids,
+                                  allow_not_applicable=allow_not_applicable)
     out = {}
     report = candidate.get("report") if isinstance(candidate, dict) else None
     if isinstance(report, str) and report.strip():

@@ -35,15 +35,14 @@ ASSET = {
 }
 NOTES = {
     "autosplice__40745__1__q95": (
-        "修订点：去掉“整张图是局部拼接图”的旧先验；PROBE 0.9988 接近饱和，"
-        "按整图 AI-generated；TruFor 箭头牌和 PIM 整块牌组热图只确认牌组区域 "
-        "Tampered，原 bbox 按 PIM 高响应区改为 [91,141,821,961]，空白横牌具体来源"
-        "和其余画面仍不确定。"
+        "修订点：模型目标改为总体 Fake、局部 Tampered，保留定位 bbox "
+        "[91,141,821,961]；PROBE 0.9988 作为总体 Fake 的额外证据，不再写成独立的"
+        "“整图 AI-generated”分项。原始来源真值仍为 Real；控制器整图字段同步 Fake。"
     ),
     "autosplice__54029__1__q95": (
-        "修订点：PROBE 0.7219 明确写成支持整图 AI-generated 的正向证据；因原图"
-        "树皮、草地、水面和衣物褶皱具体连续，且已确认异常只在右侧白色衣物，保留"
-        "整图 Uncertain，写明 PROBE 无法区分整帧生成与局部合成插入；局部 Tampered。"
+        "修订点：模型目标改为总体 Fake、局部 Tampered；PROBE 0.7219 支持总体 Fake，"
+        "但不能再写成独立的“整图 AI-generated”分项。原始来源真值仍为 Real；"
+        "控制器整图字段同步 Fake。"
     ),
     "autosplice__67006__authentic__q95": (
         "替换图：原先的孔雀图 SD14/084_sdv4_00020 已移除。67006 是 AutoSplice "
@@ -81,8 +80,11 @@ def render_sample(record: dict) -> list[str]:
     lines = [f"## `{sid}`", ""]
     lines += [f"- 来源轨迹：`{record['source_trace']}`",
               f"- 待检图：`{record['image_path']}`",
-              f"- 真值：`{record['whole_truth']} / {record['local_truth']}`",
+              f"- 原始来源真值：`{record.get('source_whole_truth')}`；新总体真值：`{record.get('overall_truth')}`；局部真值：`{record['local_truth']}`",
               f"- 目标动作：`{record['target_action']}`；目标来源：`{record['target_provenance']}`",
+              (f"- 控制器整图字段：`{record.get('controller_whole_image_generation')}`（= 新总体 verdict）"
+               if record.get('target_action') == "verdict"
+               else "- 控制器整图字段：—（目标为 call PIM，尚无最终 verdict）"),
               f"- evidence: {json.dumps(record.get('evidence'), ensure_ascii=False)}",
               "", "### 图像", "",
               "| 原图 | TruFor 异常图 | TruFor 可靠性图 | PIM 异常图 |",
@@ -92,7 +94,7 @@ def render_sample(record: dict) -> list[str]:
               f"![{sid} trufor confidence]({base}/trufor_confidence.png) | "
               + (f"![{sid} pim anomaly]({base}/pim_anomaly.png) |"
                  if (OUT / f"audit_assets/{slug}/pim_anomaly.png").exists() else "— |"),
-              "", "### 修订后目标答复", "", "```text", record["target_text"], "```", ""]
+              "", "### 修订后目标答复（模型只写总体/局部/依据；整图字段由控制器同步）", "", "```text", record["target_text"], "```", ""]
     if sid in NOTES:
         lines += [f"> {NOTES[sid]}", ""]
     review = record.get("scripted_call_review")
@@ -123,7 +125,7 @@ def main() -> int:
     index += ["", "## 快速入口", "",
               "- [强证据](strong.md)", "- [同区反证](counter.md)",
               "- [歧义 / 补测与直接结案](ambiguous.md)",
-              "- [PROBE 监督逐条修订表](../probe_revision_audit.md)", ""]
+              "- [新版总体真伪逐条修订表](../overall_truth_revision_audit.md)", ""]
     (AUDIT / "README.md").write_text("\n".join(index), encoding="utf-8")
     print(json.dumps({"pages": [f"audit_assets/{ASSET[s]}" for s in ASSET],
                       "index": str(AUDIT / "README.md")}, ensure_ascii=False, indent=2))

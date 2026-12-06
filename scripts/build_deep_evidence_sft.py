@@ -21,8 +21,13 @@ OUT = ROOT / "sft_data/deep_evidence_sft_20261206"
 
 from scripts.deep_evidence_targets import (  # noqa: E402
     DIRECT_CLOSE,
+    FINAL_OVERALL_NOTES,
     PROVENANCE_DIRECT_CLOSE,
     TARGET_SPECS,
+)
+from utils.joint_verdict import (  # noqa: E402
+    OVERALL_OUTPUT_SCHEMA,
+    OVERALL_WHOLE_SEMANTICS,
 )
 
 CAND = "sft_data/sft_candidates_20261127/traces"
@@ -150,6 +155,9 @@ def _find_call(trace: dict, tool: str) -> int:
 def _merge_verdict(original: dict | None, spec: dict) -> dict:
     verdict = copy.deepcopy(original or {})
     verdict.update(spec.get("updates") or {})
+    # New deep schema: the model never writes this compatibility field; the
+    # controller fills it from the adopted overall verdict.
+    verdict.pop("whole_image_generation", None)
     verdict["report"] = spec["report"]
     verdict.pop("synthesis", None)
     if "synthesis" in spec:
@@ -170,6 +178,50 @@ def _merge_verdict(original: dict | None, spec: dict) -> dict:
 def _render_final(reasoning: str, verdict: dict) -> str:
     return ("<reasoning>\n" + reasoning.strip() + "\n</reasoning>\n"
             "<verdict>\n" + json.dumps(verdict, ensure_ascii=False) + "\n</verdict>")
+
+
+def _strip_whole_sentences(text: str) -> str:
+    """Keep local evidence sentences; drop the old whole-generation claims."""
+    kept = []
+    for sentence in re.split(r"(?<=[。；])", text or ""):
+        if not sentence.strip():
+            continue
+        if re.search(r"PROBE|整图|整帧|AI-generated|whole_image", sentence):
+            continue
+        kept.append(sentence.strip())
+    return "".join(kept)
+
+
+def _overall_truth(source_whole: str, local_truth: str) -> str:
+    if local_truth == "Tampered" or source_whole == "AI-generated":
+        return "Fake"
+    if source_whole == "Real" and local_truth == "Not tampered":
+        return "Real"
+    return "Uncertain"
+
+
+def _final_with_note(original_verdict: dict | None, note: str,
+                     fallback_reasoning: str = "",
+                     local_summary: str = "") -> tuple[dict, str]:
+    verdict = copy.deepcopy(original_verdict or {})
+    verdict.pop("whole_image_generation", None)
+    verdict["report"] = note
+    reasoning = _strip_whole_sentences(fallback_reasoning)
+    reasoning = (reasoning + " " + note).strip()
+    synthesis = _strip_whole_sentences(local_summary)
+    if not synthesis:
+        synthesis = _local_summary(verdict)
+    verdict["synthesis"] = (synthesis + " " + note).strip()
+    return verdict, _render_final(reasoning, verdict)
+
+
+def _local_summary(verdict: dict) -> str:
+    local = (verdict or {}).get("local_manipulation")
+    if local == "Tampered":
+        return "局部专家证据和同区原图支持目标区域存在编辑。"
+    if local == "Not tampered":
+        return "局部专家证据未支持目标区域存在编辑。"
+    return "局部证据仍不足以确认或排除编辑。"
 
 
 def build_case(case):
@@ -208,16 +260,32 @@ def build_case(case):
         if not original:
             raise SystemExit(f"{sid}: original target is not a parseable verdict")
         target_verdict = _merge_verdict(original, spec)
-        target_text = _render_final(spec["reasoning"], target_verdict)
+        note = FINAL_OVERALL_NOTES[sid]
+        target_verdict["report"] = note
+        local_summary = _strip_whole_sentences(spec.get("report") or "")
+        if not local_summary:
+            local_summary = _local_summary(target_verdict)
+        target_verdict["synthesis"] = (local_summary + " " + note).strip()
+        reasoning = _strip_whole_sentences(spec["reasoning"])
+        target_text = _render_final((reasoning + " " + note).strip(),
+                                    target_verdict)
         target_provenance = spec["provenance"]
     else:
-        target_verdict = Parser.parse_verdict(target_text)
-        if not target_verdict:
+        original = Parser.parse_verdict(target_text)
+        if not original:
             raise SystemExit(f"{sid}: target is not a parseable verdict")
+        note = FINAL_OVERALL_NOTES.get(sid, "")
+        if not note:
+            raise SystemExit(f"{sid}: no new-schema overall note")
+        reasoning = Parser.parse_reasoning(target_text) or ""
+        local_summary = original.get("synthesis") or original.get("report") or ""
+        target_verdict, target_text = _final_with_note(
+            original, note, reasoning, local_summary)
         if sid in DIRECT_CLOSE:
             target_provenance = DIRECT_CLOSE[sid]
         else:
             target_provenance = "real_trace_target"
+        target_verdict["report"] = note
 
     context_calls = []
     for turn in conversations[:target_index]:
@@ -233,7 +301,12 @@ def build_case(case):
         "source_image": image_path,
         "image_path": image_path,
         "ground_truth": ground_truth,
+        # Source truth (old whole-image-generation field) and the new overall
+        # truth are different: an authentic photograph with a later local edit
+        # has source_whole_truth=Real but overall_truth=Fake.
+        "source_whole_truth": whole_truth,
         "whole_truth": whole_truth,
+        "overall_truth": _overall_truth(whole_truth, local_truth),
         "local_truth": local_truth,
         "context_calls": context_calls,
         "evidence": summary,
@@ -241,6 +314,11 @@ def build_case(case):
         "target_action": target_action,
         "target_provenance": target_provenance,
         "target_revised": bool(spec),
+        "output_schema": OVERALL_OUTPUT_SCHEMA,
+        "whole_image_generation_semantics": OVERALL_WHOLE_SEMANTICS,
+        "controller_whole_image_generation": (
+            (target_verdict or {}).get("verdict")
+            if target_action == "verdict" else None),
         "target_assistant_index": target_gpt_count - 1,
         "target_text": target_text,
         "target_verdict": target_verdict,
@@ -285,22 +363,29 @@ def main() -> int:
         return f"{item.get('bbox')} / {value} / {stats}"
 
     lines = ["# Deep evidence SFT candidates (36)", "",
-             "| # | class | sample | source | context calls | TruFor bbox / score / stats | PIM bbox / score / stats | target | target provenance | conclusion |",
-             "|---:|---|---|---|---|---|---|---|---|---|"]
+             "| # | class | sample | source truth | model overall | controller whole field | model local | bbox | target action | target provenance | evidence (TruFor / PIM) |",
+             "|---:|---|---|---|---|---|---|---|---|---|---|"]
     for index, record in enumerate(records, 1):
         tv = record.get("target_verdict") or {}
-        target = (f"verdict {tv.get('verdict')}/{tv.get('whole_image_generation')}/"
-                  f"{tv.get('local_manipulation')}" if tv else "call PIM")
+        regions = tv.get("suspicious_regions") or []
+        bbox = regions[0].get("bbox") if regions else "—"
+        overall = tv.get("verdict") if tv else "—"
+        local = tv.get("local_manipulation") if tv else "—"
+        controller = record.get("controller_whole_image_generation") or "—"
         ctx = "→".join(record["context_calls"]) or "无"
         lines.append(f"| {index} | {record['class']} | `{record['sample_id']}` | "
-                     f"`{record['source_trace']}` | {ctx} | {region('trufor')} | "
-                     f"{region('pim')} | {record['target_action']} | "
-                     f"{record['target_provenance']} | {target} |")
+                     f"{record['source_whole_truth']} | {overall} | {controller} | "
+                     f"{local} | {bbox} | {record['target_action']} | "
+                     f"{record['target_provenance']} | TruFor {region('trufor')} / "
+                     f"PIM {region('pim')} |")
     lines += ["", "所有来源为 prior train split；60 图回归集、prior validation/test "
               "源图不在此清单。目标轮是局部专家返回后的 assistant turn，"
-              "只有该轮进入 loss。`target_provenance` 区分真实轨迹原答复、"
-              "基于同一轨迹修订的答复和真实单专家直接结案；"
-              "两条原拟写 PIM 调用的审核记录在 `scripted_call_review.json`。", ""]
+              "只有该轮进入 loss。新版模型目标只写总体 verdict、局部结论、定位和依据；"
+              "`controller whole field` 是控制器按同一 verdict 填写的兼容字段。"
+              "`source truth` 是原始拍摄/生成来源真值，和新的总体真伪是两件事。"
+              "`target_provenance` 区分真实轨迹原答复、基于同一轨迹修订的答复和"
+              "真实单专家直接结案；两条原拟写 PIM 调用的审核记录在 "
+              "`scripted_call_review.json`。", ""]
     (OUT / "candidate_list.md").write_text("\n".join(lines), encoding="utf-8")
     print(json.dumps({"out": str(OUT), "counts": counts,
                       "targets": {kind: sum(1 for r in records if r["target_kind"] == kind)

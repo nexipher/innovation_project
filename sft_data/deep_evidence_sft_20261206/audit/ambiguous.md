@@ -6,8 +6,9 @@
 
 - 来源轨迹：`sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145424_60430_1.json`
 - 待检图：`dataset/AutoSplice_q95/Forged_JPEG100/60430_1.jpg`
-- 真值：`Real / Tampered`
+- 原始来源真值：`Real`；新总体真值：`Fake`；局部真值：`Tampered`
 - 目标动作：`call_pim`；目标来源：`revised_real_trace_call`
+- 控制器整图字段：—（目标为 call PIM，尚无最终 verdict）
 - evidence: {"trufor": {"score": 0.836078, "bbox": [466, 0, 997, 984], "mean_response": null, "reliability": null, "candidate_count": 0, "anomaly_peak": 0.9987573623657227, "peak_normalized_1000": [792, 608], "high_response_fraction": 0.036692301432291664, "confidence_mean": 0.9106852621208267, "low_confidence_fraction": 0.0184326171875}, "pim": {"score": null, "bbox": [125, 435, 1000, 1000], "mean_response": null, "reliability": null, "candidate_count": 0, "anomaly_peak": 0.9960784316062927, "peak_normalized_1000": [753, 543], "high_response_fraction": 0.134521484375, "confidence_mean": null, "low_confidence_fraction": null}}
 
 ### 图像
@@ -16,7 +17,7 @@
 |---|---|---|---|
 | ![autosplice__60430__1__q95 original](../audit_assets/60430/original.jpg) | ![autosplice__60430__1__q95 trufor anomaly](../audit_assets/60430/trufor_anomaly.png) | ![autosplice__60430__1__q95 trufor confidence](../audit_assets/60430/trufor_confidence.png) | ![autosplice__60430__1__q95 pim anomaly](../audit_assets/60430/pim_anomaly.png) |
 
-### 修订后目标答复
+### 修订后目标答复（模型只写总体/局部/依据；整图字段由控制器同步）
 
 ```text
 <planning>
@@ -34,8 +35,9 @@ Tool Target & Hypothesis: <call_pim></call_pim> —— 补测同一区域热图�
 
 - 来源轨迹：`sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145425_55749_0.json`
 - 待检图：`dataset/AutoSplice_q95/Forged_JPEG100/55749_0.jpg`
-- 真值：`Real / Tampered`
+- 原始来源真值：`Real`；新总体真值：`Fake`；局部真值：`Tampered`
 - 目标动作：`verdict`；目标来源：`real_trace_direct_close`
+- 控制器整图字段：`Fake`（= 新总体 verdict）
 - evidence: {"trufor": {"score": 0.971251, "bbox": [406, 105, 859, 988], "mean_response": null, "reliability": null, "candidate_count": 0, "anomaly_peak": 0.997547447681427, "peak_normalized_1000": [290, 702], "high_response_fraction": 0.24788411458333334, "confidence_mean": 0.9112094355926578, "low_confidence_fraction": 0.0007222493489583334}}
 
 ### 图像
@@ -44,14 +46,14 @@ Tool Target & Hypothesis: <call_pim></call_pim> —— 补测同一区域热图�
 |---|---|---|---|
 | ![autosplice__55749__0__q95 original](../audit_assets/55749/original.jpg) | ![autosplice__55749__0__q95 trufor anomaly](../audit_assets/55749/trufor_anomaly.png) | ![autosplice__55749__0__q95 trufor confidence](../audit_assets/55749/trufor_confidence.png) | — |
 
-### 修订后目标答复
+### 修订后目标答复（模型只写总体/局部/依据；整图字段由控制器同步）
 
 ```text
 <reasoning>
-TruFor 的局部分数为 0.971251，高于阈值；异常图高响应面积约 24.8%，集中在蛇身与黄色物体交界附近，峰值在该交界上缘，整图可靠性均值约 0.911、低可靠比例约 0.1%；高响应区域与物体轮廓、蛇身接触位置对得上。未覆盖的主要是物体边缘和低响应过渡带，没有形成独立疑点，原图内容和可靠性图已经足以支持局部 Tampered；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。整图来源未测，保持 Uncertain。
+TruFor 的局部分数为 0.971251，高于阈值；高响应区域与物体轮廓、蛇身接触位置对得上。未覆盖的主要是物体边缘和低响应过渡带，没有形成独立疑点，原图内容和可靠性图已经足以支持局部 Tampered；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。 PROBE 未测量；局部 TruFor 高响应和原图蛇身/黄色物体交界支持 Tampered，总体 Fake。
 </reasoning>
 <verdict>
-{"verdict": "Fake", "whole_image_generation": "Uncertain", "local_manipulation": "Tampered", "suspicious_regions": [{"bbox": [406, 105, 859, 988], "reason": "TruFor 高响应集中在蛇身与黄色物体交界附近，可靠性高，高响应与物体轮廓/蛇身接触位置对齐。", "evidence": ["E-0a57b47f6d"]}], "certainty": "High", "primary_evidence": ["trufor"], "synthesis": "TruFor 高响应集中在蛇身与黄色物体交界附近且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测，保持 Uncertain，总体因局部篡改判 Fake。", "report": "蛇身与黄色物体交界附近有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测，保持不确定。"}
+{"verdict": "Fake", "local_manipulation": "Tampered", "suspicious_regions": [{"bbox": [406, 105, 859, 988], "reason": "TruFor 高响应集中在蛇身与黄色物体交界附近，可靠性高，高响应与物体轮廓/蛇身接触位置对齐。", "evidence": ["E-0a57b47f6d"]}], "certainty": "High", "primary_evidence": ["trufor"], "synthesis": "TruFor 高响应集中在蛇身与黄色物体交界附近且可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。 PROBE 未测量；局部 TruFor 高响应和原图蛇身/黄色物体交界支持 Tampered，总体 Fake。", "report": "PROBE 未测量；局部 TruFor 高响应和原图蛇身/黄色物体交界支持 Tampered，总体 Fake。"}
 </verdict>
 ```
 

@@ -1,12 +1,12 @@
 """Revised target answers for the 36 deep-evidence SFT candidates.
 
 Every target is still anchored on the real trace and the real expert tokens
-delivered in that trace.  The revisions only correct the assistant's reading:
-a high whole-image PROBE score is positive evidence for AI-generated and is
-stated as such; keeping the whole-image label Uncertain requires concrete
-visual counter-evidence or a case-specific applicability doubt.  Local
-TruFor/PIM evidence is tied to the delivered maps, and a confirmed local region
-is named without turning the whole image into a splice assumption.
+delivered in that trace.  Under the new deep schema the model writes one
+overall truth verdict, the local conclusion, regions and evidence; it does not
+write whole_image_generation.  The controller fills that compatibility field
+from the verdict.  Local TruFor/PIM evidence is tied to the delivered maps, and
+a confirmed local region is named without turning the whole image into a splice
+assumption.
 
 `TARGET_SPECS` entries for final targets supply a new reasoning/report and
 field updates; the original evidence ids in `suspicious_regions` are kept
@@ -912,6 +912,44 @@ TARGET_SPECS = {
             "</planning>\n<call_pim></call_pim>"
         ),
     },
+}
+
+# Overall-truth supervision for the new schema.  The model text never writes
+# whole_image_generation; the controller fills it from the overall verdict.
+# Each note is used in reasoning and as the concise report's second clause.
+FINAL_OVERALL_NOTES = {
+    # strong local Tampered: overall Fake; PROBE is additional overall evidence
+    "autosplice__54029__1__q95": "PROBE 0.7219 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+    "autosplice__55310__1__q95": "PROBE 0.0782 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。",
+    "autosplice__45749__1__q95": "PROBE 0.9994 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+    "autosplice__69868__0__q95": "PROBE 0.8101 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+    "autosplice__48251__0__q95": "PROBE 0.9308 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+    "autosplice__45914__2__q95": "PROBE 0.9899 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+    "autosplice__64223__2__q95": "PROBE 0.5434 略高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+    "autosplice__72548__1__q95": "PROBE 0.8643 高于阈值，支持总体 Fake；局部 Tampered 已足以支持总体 Fake。",
+    "autosplice__40745__1__q95": "PROBE 0.9988 高于阈值，支持总体 Fake；局部牌组区域 Tampered 已足以支持总体 Fake。",
+    "autosplice__48152__0__q95": "PROBE 0.0126 低于阈值，支持总体 Real；但局部 Tampered 直接要求总体 Fake，总体 Fake。",
+    "autosplice__56646__0__q95": "PROBE 0.9963 高于阈值，支持总体 Fake；局部头部 Tampered 已足以支持总体 Fake。",
+    "autosplice__71090__1__q95": "PROBE 未测量；局部 Tampered 直接要求总体 Fake。",
+    # counter / ambiguous final: overall Real or Uncertain from local + whole evidence
+    "autosplice__51186__authentic__q95": "PROBE 0.0008 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+    "autosplice__65547__authentic__q95": "PROBE 0.0372 低于阈值，支持总体 Real；但局部肩部/衣领证据仍不确定，总体 Uncertain。",
+    "autosplice__40323__authentic__q95": "PROBE 0.0059 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+    "autosplice__60480__authentic__q95": "PROBE 0.2321 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+    "autosplice__41158__authentic__q95": "PROBE 0.9758 高于阈值，支持总体 Fake；但原图皮肤、胡须、红色衣料和背景细节自然，TruFor 0.1228 未发现局部编辑，高分与具体视觉反证冲突，总体 Uncertain。",
+    "autosplice__45713__authentic__q95": "PROBE 0.1516 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+    "autosplice__67006__authentic__q95": "PROBE 0.5527 仅略高于阈值，支持总体 Fake 但力度有限；老照片相纸、帽檐、眼镜和皮肤细节自然，局部 Not tampered，总体 Uncertain。",
+    "genimage__Real__96d68646-b0a2-450e-ac0a-a5a1b58aa6c8__q95": "PROBE 0.0166 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+    "genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95": "PROBE 0.0017 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+    "genimage__Real__e4ce4d06-00f7-456f-a17e-6049516d9668__q95": "PROBE 0.00012 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+    "autosplice__44608__authentic__q95": "PROBE 0.2795 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+    "autosplice__57332__authentic__q95": "PROBE 0.4577 低于阈值，支持总体 Real；局部 Not tampered，总体 Real。",
+    "autosplice__45883__1__q95": "PROBE 0.9802 高于阈值，支持总体 Fake；但原图舞台灯光、皮肤/头发、麦克风和衣料细节自然，TruFor/PIM 未形成一致局部边界，总体 Uncertain。",
+    "autosplice__52769__authentic__q95": "PROBE 0.0937 低于阈值，支持总体 Real；局部面部响应可靠性不足，总体 Uncertain。",
+    "autosplice__70684__authentic__q95": "PROBE 0.0022 低于阈值，支持总体 Real；局部熊身响应缺少内容边界，总体 Uncertain。",
+    "autosplice__55107__0__q95": "PROBE 未测量；局部头部/背心响应覆盖不足，总体 Uncertain。",
+    "autosplice__55749__0__q95": "PROBE 未测量；局部 TruFor 高响应和原图蛇身/黄色物体交界支持 Tampered，总体 Fake。",
+    "autosplice__45722__1__q95": "PROBE 未测量；局部 TruFor 窄高响应和原图船体轮廓支持 Tampered，总体 Fake。",
 }
 
 # The two former custom calls are not used as training targets: their own

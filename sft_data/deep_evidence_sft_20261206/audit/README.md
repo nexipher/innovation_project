@@ -13,4 +13,4 @@
 - [强证据](strong.md)
 - [同区反证](counter.md)
 - [歧义 / 补测与直接结案](ambiguous.md)
-- [PROBE 监督逐条修订表](../probe_revision_audit.md)
+- [新版总体真伪逐条修订表](../overall_truth_revision_audit.md)

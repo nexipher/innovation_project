@@ -59,7 +59,10 @@ ACTIONABLE = ("whole_image_without_probe", "local_manipulation_without_trufor",
               "overall_fake_without_fake_dimension",
               "overall_uncertain_with_fake_dimension",
               "overall_real_with_unmeasured_whole",
-              "local_tampered_candidate_only")
+              "local_tampered_candidate_only",
+              "overall_not_fake_with_local_tampered",
+              "overall_real_with_whole_fake_evidence",
+              "overall_fake_without_support")
 
 WHOLE = "whole_image_origin"
 LOCAL = "local_manipulation"
@@ -79,6 +82,30 @@ def _failed_sources(evidence_chain: Iterable[dict]) -> set:
         for token in evidence_chain or []
         if token.get("source") and token.get("status") == "failed"
     }
+
+
+def _whole_supports_fake(evidence_chain: Iterable[dict]) -> bool:
+    """Whether a measured whole-image token points to the fake side.
+
+    The new schema uses this only as an evidence check: a high PROBE score is
+    positive evidence for overall Fake, not a separate "AI-generated" field.
+    """
+    for token in evidence_chain or []:
+        if token.get("status") == "failed":
+            continue
+        support = str(token.get("support") or "").lower()
+        if support in ("ai-generated", "fake"):
+            return True
+        direction = str(token.get("direction_for_this_value") or "").lower()
+        if direction in ("ai-generated", "fake"):
+            return True
+        raw = token.get("raw_metric")
+        threshold = token.get("threshold")
+        if (isinstance(raw, (int, float))
+                and isinstance(threshold, (int, float))
+                and float(raw) >= float(threshold)):
+            return True
+    return False
 
 
 def _clause_prefix(text: str, start: int, window: int) -> str:
@@ -104,16 +131,173 @@ def _served_bindings(served, registry: CapabilityRegistry):
     return list(registry.resolve_many(served or ()))
 
 
+def _coverage_issues_overall(candidate: dict, text: str,
+                             evidence_chain: Iterable[dict],
+                             served: Iterable[str],
+                             cap_registry: CapabilityRegistry) -> List[dict]:
+    """Coverage checks for the new overall-truth schema.
+
+    The model writes one overall verdict and one local conclusion.  The legacy
+    whole-image-generation field is not a model field, so Fake is supported by
+    either a local Tampered finding or a measured whole-image token that points
+    to the fake side.
+    """
+    measured = _measured_sources(evidence_chain)
+    failed = _failed_sources(evidence_chain)
+    bindings = _served_bindings(served, cap_registry)
+    if not bindings:
+        for name in served or ():
+            binding = cap_registry.binding_for_source(str(name))
+            if binding is not None:
+                bindings.append(binding)
+    whole_served = [b for b in bindings if b.capability == WHOLE]
+    local_served = [b for b in bindings if b.capability == LOCAL]
+    measured_whole = any(b.source_name in measured for b in whole_served)
+    measured_local = any(b.source_name in measured for b in local_served)
+    whole_callable = [b for b in whole_served if b.source_name not in failed]
+    local_callable = [b for b in local_served if b.source_name not in failed]
+    whole_tools = [b.call_id for b in whole_served]
+    local_tools = [b.call_id for b in local_served]
+
+    overall = candidate.get("verdict")
+    local = candidate.get("local_manipulation")
+    whole_fake = measured_whole and _whole_supports_fake(evidence_chain)
+    issues: List[dict] = []
+    if local == "Tampered" and overall != "Fake":
+        issues.append({
+            "code": "overall_not_fake_with_local_tampered",
+            "severity": "defect",
+            "field": "verdict",
+            "value": overall,
+            "message": ("local_manipulation = Tampered requires the overall "
+                        "verdict to be Fake; the controller fills the legacy "
+                        "whole-image field from the overall verdict"),
+        })
+    if overall == "Real" and whole_fake:
+        issues.append({
+            "code": "overall_real_with_whole_fake_evidence",
+            "severity": "defect",
+            "field": "verdict",
+            "value": overall,
+            "message": ("overall verdict is Real while the measured whole-image "
+                        "evidence points to the fake side; high PROBE supports "
+                        "overall Fake, not a separate AI-generated field"),
+        })
+    if overall == "Fake" and local != "Tampered" and not whole_fake:
+        issues.append({
+            "code": "overall_fake_without_support",
+            "severity": "defect",
+            "field": "verdict",
+            "value": overall,
+            "message": ("overall verdict is Fake but neither local Tampered nor "
+                        "a measured whole-image token supports the fake side"),
+        })
+    if overall == "Real" and whole_callable and not measured_whole:
+        issues.append({
+            "code": "overall_real_with_unmeasured_whole",
+            "severity": "defect",
+            "capability": WHOLE,
+            "tools": whole_tools,
+            "message": ("overall verdict is Real while a whole-image origin tool "
+                        "is unmeasured and still available; an absent local "
+                        "finding is not positive evidence of authentic capture"),
+        })
+    if local == "Not applicable":
+        issues.append({
+            "code": "local_not_applicable_removed",
+            "severity": "defect",
+            "field": "local_manipulation",
+            "value": local,
+            "message": ("local_manipulation = Not applicable is no longer a "
+                        "legal answer; use Tampered, Not tampered or Uncertain "
+                        "from the local evidence"),
+        })
+    if (local in ("Tampered", "Not tampered")
+            and local_callable and not measured_local):
+        issues.append({
+            "code": "local_manipulation_without_trufor",
+            "severity": "defect",
+            "capability": LOCAL,
+            "field": "local_manipulation",
+            "value": local,
+            "tools": local_tools,
+            "message": ("local_manipulation is definite without a valid local "
+                        "manipulation measurement; the local question is "
+                        "unmeasured"),
+        })
+    if local == "Uncertain" and local_callable and not measured_local:
+        issues.append({
+            "code": "local_uncertain_without_trufor",
+            "severity": "defect",
+            "capability": LOCAL,
+            "field": "local_manipulation",
+            "value": local,
+            "tools": local_tools,
+            "message": ("local_manipulation is Uncertain while a local tool is "
+                        "still callable and unmeasured; the local question was "
+                        "not actually investigated"),
+        })
+    if measured_whole and measured_local and text:
+        for match in MUTUAL_STRONG.finditer(text):
+            if _negated(text, match):
+                continue
+            issues.append({
+                "code": "cross_task_mutual_validation",
+                "severity": "wording",
+                "phrase": match.group(0),
+                "message": ("the whole-image and local capabilities answer "
+                            "different questions; do not call their results "
+                            "mutual validation/support"),
+            })
+            break
+    if text and measured_local and local == "Tampered":
+        candidate_only = LOCAL_CANDIDATE_ONLY.search(text)
+        has_localisation = bool(candidate.get("suspicious_regions"))
+        if (candidate_only and not _negated(text, candidate_only)
+                and not has_localisation):
+            issues.append({
+                "code": "local_tampered_candidate_only",
+                "severity": "defect",
+                "phrase": candidate_only.group(0),
+                "message": ("local_manipulation is Tampered while the text "
+                            "describes the local evidence as only a candidate "
+                            "or not proof; either name a supported content "
+                            "change or use local Uncertain"),
+            })
+    if text and measured_local and local == "Tampered":
+        match = PROCESS_CLAIM.search(text)
+        if match:
+            prefix = _clause_prefix(text, match.start(), 24)
+            negated = bool(re.search(
+                r"(?:不能|无法|不应|不要|不可|并未|没有|并非|不是|不|"
+                r"未发现|未见|未显示|未确认|不能确认|无法确认)",
+                prefix, re.I))
+            if not negated:
+                issues.append({
+                    "code": "edit_process_claim",
+                    "severity": "wording",
+                    "phrase": match.group(0),
+                    "message": ("an anomaly map is a response, not an edit "
+                                "history; do not assert which edit was performed"),
+                })
+    return issues
+
+
 def coverage_issues(candidate: dict, text: str, evidence_chain: Iterable[dict],
                     served: Iterable[str],
-                    registry: Optional[CapabilityRegistry] = None) -> List[dict]:
+                    registry: Optional[CapabilityRegistry] = None,
+                    overall_schema: bool = False) -> List[dict]:
     """Return unsupported definite fields and cross-task wording issues.
 
     `served` may contain call IDs or source names; the registry resolves both,
-    so old callers that still pass source names keep working.
+    so old callers that still pass source names keep working.  `overall_schema`
+    selects the new single-overall-label checks.
     """
     candidate = candidate or {}
     cap_registry = registry or load_registry()
+    if overall_schema:
+        return _coverage_issues_overall(candidate, text, evidence_chain,
+                                        served, cap_registry)
     measured = _measured_sources(evidence_chain)
     failed = _failed_sources(evidence_chain)
     bindings = _served_bindings(served, cap_registry)
@@ -311,7 +495,25 @@ def coverage_note(issues: Iterable[dict],
     ]
     for issue in issues:
         code = issue.get("code")
-        if code == "whole_image_without_probe":
+        if code == "overall_not_fake_with_local_tampered":
+            lines.append(
+                "- local_manipulation=Tampered，但总体 verdict 不是 Fake。"
+                "新版只有一个总体真伪判断；局部确认 Tampered 时总体必须是 "
+                "Fake，整图字段由控制器同步为 Fake。请把总体改为 Fake，"
+                "或在报告中说明为什么该局部 Tampered 不成立并降级局部。")
+        elif code == "overall_real_with_whole_fake_evidence":
+            lines.append(
+                "- 总体 verdict=Real，但整图工具的有效测量指向 Fake（如 PROBE "
+                "高于阈值）。新版里 PROBE 高分支持总体 Fake，不再写成单独的"
+                "“整图 AI-generated”分项；请重新权衡总体，或说明该分数在本案"
+                "不适用的具体反证，并把总体改为 Uncertain。")
+        elif code == "overall_fake_without_support":
+            lines.append(
+                "- 总体 verdict=Fake，但局部不是 Tampered，且没有整图工具的"
+                "有效测量指向 Fake。请补测能支持总体 Fake 的工具，或改为 "
+                "Uncertain 并说明缺口；不要把局部自然解释或未测量的整图来源"
+                "当成 Fake 依据。")
+        elif code == "whole_image_without_probe":
             tools = _tool_phrase(issue, _call_tags(whole_ids) or "对应的整图来源工具")
             lines.append(
                 f"- whole_image_generation={issue.get('value')}，但本会话没有 "
@@ -332,7 +534,8 @@ def coverage_note(issues: Iterable[dict],
                 "一遍；若跳过另一位，说明它能补充什么、为什么本案可以跳过。"
                 "调用后若局部高分且同区域有高响应，局部写 Tampered 并说明响应"
                 "区域与内容；若低分/无高响应，局部写 Not tampered（不是 Not "
-                "applicable）。整图是否 AI-generated 由整图来源能力单独回答。")
+                "applicable）。总体真伪由唯一的 overall verdict 回答；局部 "
+                "Tampered 时总体必须是 Fake。")
         elif code == "local_uncertain_without_trufor":
             tools = _tool_phrase(issue, _call_tags(local_ids) or "对应的局部工具")
             lines.append(
