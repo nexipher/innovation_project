@@ -9646,3 +9646,23 @@ call/verdict；`strip_prose`、`parse_verdict`、`has_verdict`、`has_call`、
 `test_single_action_protocol.py` 65 passed；全量 `pytest -q` 1821 passed,
 4 skipped，1 项既有 `variants_g7_b1` 归档数据缺失失败（worktree 未链接
 该数据，与本次无关）。本轮只修解析，留在分支，不重跑 60 图、不启动 SFT。
+
+### 14.89 2026-12-06 裁决结束标签与结案校验补齐
+
+在 `6cdb8a61` 基础上修完裁决解析的两个边界。第一，`_scan_top_level`
+识别 `</verdict>` 时跟踪 JSON 双引号字符串和反斜杠转义：只有字符串外
+的结束标签才关闭裁决块。合法 `report` 含字面量 `</verdict>` 或转义引号
+时，完整 JSON 和原始 `report` 都保留，不再提前截断。第二，`parse_verdict`
+现在只接受“整轮恰好一个顶层 verdict、且没有顶层 call、没有未闭合输出”
+的结论；客户端 `validate_tag_structure`、控制器正常结案、纠错和强制结案
+共用这套顶层动作校验。调用加裁决、多裁决、多调用、未闭合输出均不采纳
+其中标签，按现有错误/纠正/兜底流程处理。预算、提示和证据规则未改。
+
+回归新增：`report` 含字面量 `</verdict>` 和转义引号时外层 Real 解析成功
+且内容原样保留；同轮调用加裁决在正常结案、协议纠错和预算强制结案中都
+不能采纳其中的 Real；0808 第 5/6/7 轮正常和强制结案仍采纳外层 Real；
+已有双裁决、未闭合输出测试继续通过。定向
+`test_deep_verdict_parse_0808.py`、`test_parser.py`、
+`test_single_action_protocol.py` 69 passed；全量 `pytest -q` 1825 passed,
+4 skipped，1 项既有 `variants_g7_b1` 归档数据缺失失败（worktree 未链接
+该数据，与本次无关）。本轮只修解析，留在分支，不重跑 60 图、不启动 SFT。

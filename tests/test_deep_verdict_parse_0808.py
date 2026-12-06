@@ -57,6 +57,33 @@ def test_verdict_json_may_quote_reasoning_tag():
     assert Parser.validate_tag_structure(text) == (True, "")
 
 
+def test_verdict_json_may_contain_closing_tag_and_escaped_quotes():
+    report = '报告原文：字面量 </verdict>；引号 "quoted" 和反斜杠 \\ 保留'
+    text = ("<reasoning>外层推理</reasoning>\n<verdict>"
+            + json.dumps({"verdict": "Real", "report": report},
+                         ensure_ascii=False)
+            + "</verdict>")
+    verdict = Parser.parse_verdict(text)
+    assert verdict is not None
+    assert verdict["verdict"] == "Real"
+    assert verdict["report"] == report
+    assert Parser.validate_tag_structure(text) == (True, "")
+
+
+MIXED_CALL_VERDICT = (
+    CALLS[0] + "\n"
+    '<verdict>{"verdict": "Real", "report": "mixed"}</verdict>')
+
+
+def test_mixed_call_and_verdict_is_not_an_adoptable_conclusion():
+    assert Parser.parse_verdict(MIXED_CALL_VERDICT) is None
+    action = Parser.protocol_action(MIXED_CALL_VERDICT,
+                                    {"probe", "trufor", "pim"})
+    assert action["violation"] == "call_and_verdict"
+    valid, _ = Parser.validate_tag_structure(MIXED_CALL_VERDICT)
+    assert not valid
+
+
 def test_two_top_level_verdicts_are_rejected():
     first = ('<verdict>{"verdict": "Real", "report": "first"}</verdict>')
     second = ('<verdict>{"verdict": "Fake", "report": "second"}</verdict>')
@@ -138,6 +165,12 @@ def test_normal_deep_conclusion_adopts_outer_real(round_no, tmp_path):
     assert result["halting_reason"] == "model_concluded"
 
 
+def test_controller_does_not_adopt_mixed_call_and_verdict(tmp_path):
+    result = _run([MIXED_CALL_VERDICT, MIXED_CALL_VERDICT], tmp_path)
+    assert result["final_verdict"]["verdict"] not in ("Real", "Fake")
+    assert result["expert_call_count"] == 0
+
+
 def test_controller_does_not_adopt_first_of_two_top_level_verdicts(tmp_path):
     two = ("<reasoning>two conclusions</reasoning>"
            '<verdict>{"verdict": "Real", "report": "first"}</verdict>'
@@ -158,6 +191,16 @@ def test_forced_closing_does_not_adopt_first_of_two_verdicts(
     result = _run([CALLS[0], two], tmp_path)
     assert result["final_verdict"]["verdict"] not in ("Real", "Fake")
     assert result["halting_reason"] == "budget_exhausted"
+
+
+def test_forced_closing_does_not_adopt_mixed_call_and_verdict(
+        monkeypatch, tmp_path):
+    monkeypatch.setattr(controller_module, "MAX_MODEL_TURNS", 1)
+    monkeypatch.setattr(halting_v3, "MAX_MODEL_TURNS", 1)
+    result = _run([MIXED_CALL_VERDICT, MIXED_CALL_VERDICT], tmp_path)
+    assert result["final_verdict"]["verdict"] not in ("Real", "Fake")
+    assert result["halting_reason"] == "budget_exhausted"
+    assert result["expert_call_count"] == 0
 
 
 @pytest.mark.parametrize("round_no", ("5", "6", "7"))

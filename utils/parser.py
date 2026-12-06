@@ -134,15 +134,16 @@ class Parser:
     @classmethod
     def parse_verdict(cls, text: str) -> Optional[dict]:
         """
-        Extract and parse the JSON inside the top-level <verdict> tag.
+        Extract and parse the JSON inside the one legal top-level verdict.
 
         A literal ``<verdict>`` mentioned inside <planning> or <reasoning> is
-        prose, not an action.  Parse the text the executor acts on, so the
-        genuine outer verdict is used even when the model quotes the tag name
-        while describing its own decision.
+        prose, not an action.  A conclusion is adoptable only when the turn
+        has exactly one top-level verdict and no top-level call; mixed turns,
+        duplicate verdicts and unclosed output return None.  This is the same
+        action rule used by the client and the controller.
         """
-        _calls, verdicts, unclosed, _stripped = cls._scan_top_level(text)
-        if unclosed or len(verdicts) != 1:
+        calls, verdicts, unclosed, _stripped = cls._scan_top_level(text)
+        if unclosed or calls or len(verdicts) != 1:
             return None
         json_str = verdicts[0].strip()
         try:
@@ -253,6 +254,39 @@ class Parser:
     _RE_CALL_OPEN = re.compile(r"<call_([A-Za-z0-9_]+)\b[^>]*>", re.I)
 
     @classmethod
+    def _verdict_close_index(cls, text: str, start: int) -> int:
+        """Find ``</verdict>`` outside the JSON string.
+
+        A report may legally contain the literal text ``</verdict>`` or an
+        escaped quote.  Track double-quoted JSON strings and backslash
+        escapes so only a closing tag in the JSON's outer syntax ends the
+        block.  Returns -1 when no outer closing tag exists.
+        """
+        in_string = False
+        escaped = False
+        lower = text.lower()
+        i, n = start, len(text)
+        while i < n:
+            char = text[i]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == '"':
+                    in_string = False
+                i += 1
+                continue
+            if char == '"':
+                in_string = True
+                i += 1
+                continue
+            if lower.startswith("</verdict>", i):
+                return i
+            i += 1
+        return -1
+
+    @classmethod
     def _scan_top_level(cls, text: str,
                         known_tools: Optional[Iterable[str]] = None):
         """Scan only the outer level of a turn.
@@ -291,7 +325,7 @@ class Parser:
             m = cls._RE_VERDICT_OPEN.match(rest)
             if m:
                 start = lt + m.end()
-                end = text.lower().find("</verdict>", start)
+                end = cls._verdict_close_index(text, start)
                 if end < 0:
                     unclosed = "verdict"
                     break
