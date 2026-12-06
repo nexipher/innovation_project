@@ -1124,6 +1124,7 @@ class ForensicStateMachine:
         local_followup_hint_sent = False
         local_followup_hints: List[dict] = []
         fast_local_evidence_hints: List[dict] = []
+        deep_local_evidence_hints: List[dict] = []
         untried_experts: List[str] = []
         failed_experts: List[str] = []
         abstention_cited_untried_expert: List[str] = []
@@ -1912,6 +1913,22 @@ class ForensicStateMachine:
                         conversation.append({"from": "user",
                                              "value": fast_hint["note"]})
                         fast_local_evidence_hints.append(fast_hint)
+                # Deep-only local-evidence note.  It uses the same candidate
+                # summary as fast mode but keeps the deep joint schema: the
+                # local question is answered separately from whole-image
+                # origin, and the model still owns the label and tool choice.
+                if (self._request_mode == "deep"
+                        and last_evidence_source
+                        and self._evidence_injection in ("text+image", "text")
+                        and self._capability_key(last_evidence_source)
+                        == "local_manipulation"):
+                    deep_hint = self._deep_local_evidence_note(
+                        evidence_chain, last_evidence_source)
+                    if deep_hint:
+                        self._logger.add_system_message(deep_hint["note"])
+                        conversation.append({"from": "user",
+                                             "value": deep_hint["note"]})
+                        deep_local_evidence_hints.append(deep_hint)
             else:
                 # No calls and no verdict — the turn has no legal action.
                 # Fast mode treats this as a format error even when the tag
@@ -2693,6 +2710,8 @@ class ForensicStateMachine:
                        if local_followup_hints else {}),
                     **({"fast_local_evidence_hints": fast_local_evidence_hints}
                        if fast_local_evidence_hints else {}),
+                    **({"deep_local_evidence_hints": deep_local_evidence_hints}
+                       if deep_local_evidence_hints else {}),
                     **({"candidate_followup_hints": candidate_followup_hints}
                        if candidate_followup_hints else {}),
                     "tool_status": tool_status,
@@ -2856,6 +2875,7 @@ class ForensicStateMachine:
             closing_consistency_checks=list(closing_consistency_checks),
             local_followup_hints=list(local_followup_hints),
             fast_local_evidence_hints=list(fast_local_evidence_hints),
+            deep_local_evidence_hints=list(deep_local_evidence_hints),
             candidate_followup_hints=list(candidate_followup_hints),
             local_explanation_checks=list(local_explanation_checks),
             untried_experts=list(untried_experts),
@@ -3070,6 +3090,74 @@ class ForensicStateMachine:
             "“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。"
             "PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为"
             "额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]")
+        return {
+            "note": note,
+            "source": source,
+            "tool": self._tool_id(source),
+            "candidate_id": top.get("candidate_id"),
+            "bbox_normalized_1000": bbox,
+            "sources": list(top.get("sources") or []),
+            "mean_response": mean,
+            "reliability": reliability,
+            "area_fraction": area,
+            "other_candidates": max(0, len(candidates) - 1),
+        }
+
+    def _deep_local_evidence_note(self, evidence_chain: List[dict],
+                                  source: str) -> Optional[dict]:
+        """Deep-only note tying the returned candidates to local editing.
+
+        It reuses the same candidate fields as fast mode but keeps the deep
+        joint schema: whole-image origin stays independent, and the model
+        still chooses whether to call, close, or abstain.  No mask or ground
+        truth is read.
+        """
+        token = next(
+            (item for item in reversed(evidence_chain)
+             if item.get("source") == source
+             and item.get("status", "measured") != "failed"),
+            None)
+        if token is None:
+            return None
+        candidates = [
+            item for item in (token.get("candidate_regions") or [])
+            if isinstance(item, dict) and _candidate_is_local(item)]
+        if not candidates:
+            return None
+        top = candidates[0]
+        bbox = top.get("bbox_normalized_1000")
+        sources = "、".join(
+            str(item) for item in (top.get("sources") or [])) or "未知"
+        mean = top.get("mean_response")
+        reliability = top.get("reliability")
+        area = top.get("area_fraction")
+        mean_text = f"{float(mean):.3f}" if isinstance(mean, (int, float)) else "不可用"
+        reliability_text = (
+            f"{float(reliability):.3f}"
+            if isinstance(reliability, (int, float)) else "不可用")
+        area_text = (
+            f"{float(area) * 100:.1f}%"
+            if isinstance(area, (int, float)) else "未知")
+        candidate_text = (
+            f"{top.get('candidate_id') or '候选'}（bbox {bbox}，来源 {sources}，"
+            f"平均响应 {mean_text}，同区可靠性 {reliability_text}，"
+            f"高响应面积 {area_text}）")
+        if len(candidates) > 1:
+            candidate_text += f"；另有 {len(candidates) - 1} 个较小候选"
+        note = (
+            "[System: 深判局部证据提示：本次 `"
+            + self._tool_id(source)
+            + "` 返回主要候选 " + candidate_text + "。请结合原图说明该热区"
+            "对应什么内容、这份证据是否支持局部编辑，再按现有协议只输出"
+            "一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果"
+            "没有能解释该响应的具体同区反证，一位专家即可支持局部 "
+            "Tampered、总体 Fake。PIM 按热图和对应内容判断；两位局部专家"
+            "在同一区域的真实响应可以增强证据。原图肉眼难以辨认具体改动"
+            "时，可以如实写入报告，同时给出专家支持的区域和局部 Tampered "
+            "结论；无需编造可见痕迹或编辑手法。整图来源独立判断，低 PROBE "
+            "不排除局部篡改。若要排除强响应，请说明原图中哪个具体结构能"
+            "解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测或"
+            "判 Uncertain。]")
         return {
             "note": note,
             "source": source,
@@ -3424,6 +3512,7 @@ class ForensicStateMachine:
         closing_consistency_checks: Optional[List[dict]] = None,
         local_followup_hints: Optional[List[dict]] = None,
         fast_local_evidence_hints: Optional[List[dict]] = None,
+        deep_local_evidence_hints: Optional[List[dict]] = None,
         candidate_followup_hints: Optional[List[dict]] = None,
         local_explanation_checks: Optional[List[dict]] = None,
         untried_experts: Optional[List[str]] = None,
@@ -3487,6 +3576,7 @@ class ForensicStateMachine:
                 closing_consistency_checks or []),
             "local_followup_hints": list(local_followup_hints or []),
             "fast_local_evidence_hints": list(fast_local_evidence_hints or []),
+            "deep_local_evidence_hints": list(deep_local_evidence_hints or []),
             "candidate_followup_hints": list(candidate_followup_hints or []),
             "local_explanation_checks": list(local_explanation_checks or []),
             "local_explanations_observed": sum(
