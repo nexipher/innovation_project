@@ -9581,3 +9581,42 @@ Uncertain/None。下一轮统一顶层动作解析，并用原始轨迹做回归
 预算。本轮只记录该缺陷，解析器留到下一轮修改。
 
 本轮只合入文档，不改运行时代码、不启动 SFT；实验分支与全部结果保留。
+
+### 14.87 2026-12-06 深判裁决顶层解析修复
+
+从 `origin/main` `b53f2b45` 开 `fix/deep-verdict-parse-0808`，修
+KNOWN_ISSUES 第 6 项记录的 MNW Real `0808` 深判裁决解析缺陷。根因是
+`Parser.parse_verdict` 和 `has_verdict`/`has_call` 直接在原始输出上匹配：
+`<planning>` 文本中的字面量 `<verdict>` 先命中，导致后面的完整外层 Real
+`<verdict>` 未被解析；`protocol_action` 已先 `strip_prose`，但客户端格式
+校验和控制器 `candidate_verdict` 仍走原始匹配。正常轮因此拿不到候选，
+强制结案轮也拿到 None，最终落成 Uncertain。
+
+修复集中在 `utils/parser.py`：`strip_prose` 统一移除成对的
+`<planning>`/`<reasoning>` 块，并移除未闭合的同类块及其后文本；
+`parse_verdict`、`has_verdict`、`has_call` 都改为只检查顶层文本。
+`protocol_action`、客户端 `validate_tag_structure` 和控制器正常/强制结案
+因此共用同一顶层动作口径。保留同轮多动作拦截、未闭合输出错误处理和
+现有预算；未改提示、工具选择或证据逻辑。
+
+回归取 `7dc5f54c` 的 `batch2/deep` 0808 轨迹第 5、6、7 轮原始输出
+（trace 中 assistant turns 15/16/18），存为
+`tests/fixtures/deep_0808_verdict_rounds.json`。新增
+`tests/test_deep_verdict_parse_0808.py`：三轮都解析出外层 Real；正常深判
+结案和预算强制结案都采纳 Real；另覆盖 planning 中引用 `<verdict>`/
+`<call_*>`、两个真实动作、未闭合 `<reasoning>` 的错误处理。定向
+`test_deep_verdict_parse_0808.py`、`test_parser.py`、
+`test_single_action_protocol.py` 61 passed；全量 `pytest -q` 1817 passed,
+4 skipped，1 项既有 `variants_g7_b1` 归档数据缺失检查失败（worktree 未
+链接该数据，与本次无关）。
+
+同时复核 44747、55762、63067 的已有深判轨迹（只记录证据判读，不改）：
+
+| 样本 | 图级 / 局部证据 | 模型结论与理由 | 判读分类 |
+|---|---|---|---|
+| 44747 edited | probe 0.9604；TruFor 0.9973；c1 mean 0.903/可靠性 0.814 | 局部 Uncertain、总体 Fake；称红熊猫身体为自然纹理/压缩边界 | **已有可信证据被泛化解释排除** |
+| 55762 edited | probe 0.9998；TruFor 0.8578；c1 mean 0.854/可靠性 0.546 | 局部 Uncertain、总体 Fake；称材质/纹理差异、可靠性中等 | **专家响应有歧义 + 模型主动判 Uncertain** |
+| 63067 edited | probe 0.9419；TruFor 0.2783；c1 0.605/0.551、c2 0.661/0.331、c3 0.610/0.883；PIM c4 mean 0.941/无可靠性/覆盖 45% | 局部 Uncertain、总体 Fake；称 PIM 全图热图、无可靠性、无可见编辑 | **专家响应有歧义 + 模型主动判 Uncertain** |
+
+这些证据判读问题留作后续 SFT/提示任务；本轮只修解析，不重跑 60 图，
+不启动 SFT。

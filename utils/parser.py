@@ -134,10 +134,14 @@ class Parser:
     @classmethod
     def parse_verdict(cls, text: str) -> Optional[dict]:
         """
-        Extract and parse the JSON inside the <verdict> tag.
-        Returns a dict or None if no valid verdict found.
+        Extract and parse the JSON inside the top-level <verdict> tag.
+
+        A literal ``<verdict>`` mentioned inside <planning> or <reasoning> is
+        prose, not an action.  Parse the text the executor acts on, so the
+        genuine outer verdict is used even when the model quotes the tag name
+        while describing its own decision.
         """
-        m = cls._RE_VERDICT.search(text)
+        m = cls._RE_VERDICT.search(cls.strip_prose(text))
         if not m:
             return None
         json_str = m.group(1).strip()
@@ -246,19 +250,29 @@ class Parser:
     # "multiple calls", which measured the parser rather than the model.
     _RE_PLANNING_BLOCK = re.compile(r"<planning>.*?</planning>", re.S | re.I)
     _RE_REASONING_BLOCK = re.compile(r"<reasoning>.*?</reasoning>", re.S | re.I)
+    # An opening prose tag with no closing tag makes the output malformed.
+    # Do not let a tag quoted inside that unterminated block become the
+    # action: drop the unmatched block and everything after it.
+    _RE_PROSE_OPEN = re.compile(r"<(planning|reasoning)\b[^>]*>", re.I)
 
     @classmethod
     def strip_prose(cls, text: str) -> str:
         """
         The text the executor acts on: prose blocks removed.
 
-        A <call_x> inside <planning> or <reasoning> is the model *referring*
-        to a tool it used or intends to use ("1. <call_probe> 的结果表明…"),
-        not a second request.  The acceptance batch showed both shapes in real
-        output; the strict reading refused the turns and measured the parser.
+        A <call_x> or <verdict> inside <planning> or <reasoning> is the model
+        *referring* to a tag it used or intends to use ("1. <call_probe> 的
+        结果表明…"), not an action.  The acceptance batch showed both shapes
+        in real output; the strict reading refused the turns and measured the
+        parser.  An unterminated prose block is also removed to the end, so a
+        quoted tag inside malformed output is never executed.
         """
         stripped = cls._RE_PLANNING_BLOCK.sub(" ", text or "")
-        return cls._RE_REASONING_BLOCK.sub(" ", stripped)
+        stripped = cls._RE_REASONING_BLOCK.sub(" ", stripped)
+        unmatched = cls._RE_PROSE_OPEN.search(stripped)
+        if unmatched:
+            stripped = stripped[:unmatched.start()]
+        return stripped
 
     # kept for callers written before the reasoning block was included
     strip_planning = strip_prose
@@ -308,19 +322,20 @@ class Parser:
 
     @classmethod
     def has_verdict(cls, text: str) -> bool:
-        """Check if the text contains a <verdict> tag."""
-        return bool(cls._RE_VERDICT.search(text))
+        """Check if the text contains a top-level <verdict> tag."""
+        return bool(cls._RE_VERDICT.search(cls.strip_prose(text)))
 
     @classmethod
     def has_call(cls, text: str) -> bool:
-        """Check if the text contains any <call_*> tag.
+        """Check if the text contains a top-level <call_*> tag.
 
         The bbox is optional (§4.17 R9): `<call_probe></call_probe>` is a
         legal request to measure the whole image.  Using the bbox-requiring
         regex here made those calls look malformed, so every no-bbox call
         burned the client's retries before the controller could execute it.
+        A call quoted inside <planning>/<reasoning> is not a request.
         """
-        return bool(cls._RE_CALL_ANY.search(text))
+        return bool(cls._RE_CALL_ANY.search(cls.strip_prose(text)))
 
     @classmethod
     def validate_tag_structure(cls, text: str) -> Tuple[bool, str]:

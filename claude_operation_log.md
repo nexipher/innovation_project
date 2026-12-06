@@ -2215,3 +2215,12 @@
 * **涉及/修改的文件清单**：修改 `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；未合入 `scripts/{run,analyze}_five_dataset_fixed60.py`、`sft_data/five_dataset_baseline60_20261206/` 或任何批量轨迹。
 * **执行结果与验证状态**：`KNOWN_ISSUES.md` 第 6 项补记 MNW Real `0808` 深判解析缺陷：模型在 `<planning>` 文本中引用字面量 `<verdict>`，随后给出完整外层 Real `<verdict>`；客户端放行后控制器从第一个标签错误匹配，正常轮和强制结案轮都未采纳 Real，最终落成 Uncertain/None。下一轮统一顶层动作解析，用原始轨迹做回归，沿用现有预算；本轮只记录，解析器留到下一轮修改。
 * **置信度或遗留待办（TODO）**：main 文档提交后直接推送 `origin/main`；实验分支 `exp/five-dataset-baseline60-20261206` 保留在 `5d8e739`。本轮只合入文档，不改快判/深判运行时，不启动 SFT。
+
+### [2026-12-06 15:17] - §14.87 深判裁决顶层解析修复
+
+* **当前操作动作**：从 `origin/main` `b53f2b45` 开 `fix/deep-verdict-parse-0808`，修 KNOWN_ISSUES 第 6 项记录的 MNW Real `0808` 深判裁决解析缺陷；只改解析与回归测试，不重跑 60 图、不启动 SFT。
+* **对应计划锚点**：`plan.md` §14.87；`KNOWN_ISSUES.md` 第 6 项（原编号）。
+* **核心变更说明**：根因是 `Parser.parse_verdict`/`has_verdict`/`has_call` 直接匹配原始输出，`<planning>` 里的字面量 `<verdict>` 先命中；`protocol_action` 已 `strip_prose`，但客户端格式校验和控制器 `candidate_verdict` 仍走原始文本。修改 `utils/parser.py`：`strip_prose` 移除成对及未闭合的 `<planning>`/`<reasoning>` 块；`parse_verdict`、`has_verdict`、`has_call` 只检查顶层文本。客户端 `validate_tag_structure`、控制器动作识别和正常/强制结案因此统一；保留同轮多动作拦截、未闭合错误处理和预算。
+* **涉及/修改的文件清单**：修改 `utils/parser.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `tests/test_deep_verdict_parse_0808.py`、`tests/fixtures/deep_0808_verdict_rounds.json`。
+* **执行结果与验证状态**：回归 fixture 取 `7dc5f54c` 的 batch2/deep 0808 轨迹 assistant turns 15/16/18（第 5/6/7 轮）；三轮均解析出外层 Real，正常深判结案和预算强制结案都采纳 Real。另覆盖 planning 中引用 `<verdict>`/`<call_*>`、两个真实动作、未闭合 `<reasoning>`。定向 `test_deep_verdict_parse_0808.py`、`test_parser.py`、`test_single_action_protocol.py` 61 passed；全量 `pytest -q` 1817 passed, 4 skipped，1 项既有 `variants_g7_b1` 归档数据缺失检查失败（worktree 未链接该数据，与本次无关）。
+* **置信度或遗留待办（TODO）**：证据判读只做核对记录，不改：44747 TruFor c1 0.903/0.814，模型以红熊猫自然纹理/压缩边界判局部 Uncertain；55762 TruFor 0.854/0.546，模型以材质/纹理差异判 Uncertain；63067 PIM c4 0.941/无可靠性/覆盖 45%，TruFor c1 0.605/0.551，模型判 Uncertain。证据判读留作后续 SFT/提示任务；本轮只修解析。
