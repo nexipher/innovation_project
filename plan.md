@@ -9263,3 +9263,47 @@ PIM）；平均耗时增加约 67%。
 
 报告：`sft_data/fast_ab_pairs_20261205/main_vs_B/report.md`；
 main/B trace：`sft_data/fast_ab_pairs_20261205/{main,B}/traces/`。
+
+### 14.80 2026-12-06 深判局部证据候选提示 A/B
+
+从 main `de87114` 开 `exp/deep-local-hint`。A 为基线深判流程；B 只在
+`state_machine/controller.py` 的深判局部证据投递处增加候选提示：TruFor/
+PIM 返回后，把本次 `candidate_regions` top 候选的 ID、bbox、来源、平均
+响应、同区可靠性和高响应面积写入系统提示，要求下一轮结合原图说明该热区
+是否支持局部编辑；同一返回只提示一次。提示写明 TruFor 强异常 + 同区高
+可靠 + 无具体同区反证时一位专家即可支持局部 Tampered、总体 Fake；PIM
+按热图和内容判断；两位专家真实同区响应可增强；肉眼难辨时可以如实写报告
+并给出专家支持区域，无需编造可见痕迹；整图来源独立判断，低 PROBE 不排除
+局部篡改；排除强响应须指出原图中能解释热区位置、形状和范围的具体结构，
+仍有具体疑点则由模型补测或判 Uncertain。LAST CHECK、证据引用校验、
+candidate_exclusion 和工具选择均未改。
+
+10 对 AutoSplice（5 明显 + 5 隐蔽，同源 authentic 对照，20 张 JPEG-q95），
+Base Qwen non-thinking、三专家、同 cache，FIRST LOOK=false、LAST CHECK=true、
+candidate_exclusion=on。整图真值均 Real；编辑局部 Tampered/总体 Fake。
+
+总览 A/B：整图 13/20、13/20；编辑局部 Tampered 7/10、9/10；总体 17/20、
+17/20；未编辑局部 Tampered 误报 0/10、0/10；弃权 1/20、1/20；定位 IoU
+0.487、0.689；调用 45/2.25、46/2.30；平均耗时 74.10、83.13 s；总耗时
+1481.96、1662.61 s。
+
+明显组 A/B：整图 6/10、6/10；编辑局部 4/5、5/5；总体 9/10、9/10；
+真图误报 0/5、0/5；IoU 0.528、0.761；调用 23/2.30、26/2.60；平均
+69.37、90.93 s。隐蔽组 A/B：整图 7/10、7/10；编辑局部 3/5、4/5；
+总体 8/10、8/10；真图误报 0/5、0/5；IoU 0.446、0.616；调用 22/2.20、
+20/2.00；平均 78.83、75.33 s。
+
+逐图变化：B 挽回 P03 43821（局部 Not→Tampered，IoU 0→0.803）和
+P08 61270（局部 Uncertain→Tampered，IoU 0→0.828）；P09 63103 仍漏检
+（TruFor mean 0.921/可靠性 0.942，但模型仍以“无可见编辑、无具体反证”
+判 Not tampered）；P02 42911 authentic 局部 Not→Uncertain（可靠性 0.393，
+低可靠；不是 Tampered 误报）。P04/P05 多调 PIM、P07 少调 PIM，总体标签
+不变。整图、总体、弃权、真图局部 Tampered 误报均无变化；调用 +1，平均
+耗时 +9.03 s（+12.2%）。
+
+结论：候选提示在不新增真图局部 Tampered 误报的前提下，把编辑局部
+Tampered 7/10→9/10、定位 IoU 0.487→0.689；但整图/总体无净提升，P09
+的“肉眼无可见变化”判读仍未被提示稳定改变。本轮只做深判小批 A/B，不
+合并 main、不改快判、不启动 SFT。
+
+结果：`sft_data/deep_local_hint_20261206/{A,B,comparison,report.md}`。
