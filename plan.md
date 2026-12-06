@@ -9453,3 +9453,59 @@ Not tampered、总体 Real。
 
 回归：深判候选提示、候选复核和快判相关 167 passed；全量 `pytest -q`
 1804 passed, 4 skipped。合并后停止本轮，不改快判、不启动 SFT。
+
+### 14.84 2026-12-06 五数据集 60 图快判/深判基线
+
+从 main `5278562` 开 `exp/five-dataset-baseline60-20261206`，固定运行时
+代码，建立当前主线的跨数据集快判/深判基线。选 60 张 JPEG-q95：GenImage、
+MNW、AutoSplice、Columbia、EditBench 各 12 张；GenImage 6 生成（6 个
+生成器各 1）+6 Real，MNW 6 生成（4 个生成器）+6 DIV2K Real，三个局部
+数据集各 6 对（AutoSplice 6 个官方 test 源 authentic+forged；Columbia
+6 spliced+6 authentic，无官方同源配对；EditBench 6 对 holdout 生成底图+
+编辑图）。局部数据集按掩码面积取 2 大/2 中/2 小，兼顾明显与隐蔽编辑。
+选择扫描此前 main/fast/deep/b7 的样本清单和运行记录，排除源图及其变体：
+GenImage 19、MNW 8、AutoSplice 129、Columbia 33、EditBench 21 个源单位。
+
+两批各 30 张，每批各跑一次自主快判和自主深判，共 120 个会话。Base
+Qwen3-VL-8B-Instruct non-thinking、greedy；PROBE/TruFor/PIM；全部 60 张
+先预取同一份 TruFor/PIM 缓存；两种模式 FIRST LOOK=false，快判
+LAST CHECK=false，深判 LAST CHECK=true、candidate_exclusion=on。每次只
+输入一张图，真值/配对/掩码仅离线评分。
+
+总览（弃权计入分母）：快判总体 51/60、弃权 3、真图误报 4/24、调用
+93/1.55、总耗时 1693.4 s/平均 28.22 s、一次调用判对 32/60；深判总体
+45/60、弃权 8、真图误报 5/24、调用 146/2.43、总耗时 5542.6 s/平均
+92.38 s、一次调用判对 3/60。分数据集总体（快/深）：GenImage 11/12、
+9/12；MNW 11/12、10/12；AutoSplice 7/12、7/12；Columbia 11/12、9/12；
+EditBench 11/12、10/12。
+
+深判整图来源 45/60；编辑局部 Tampered 9/18；未编辑局部误报 9/42；定位
+IoU 0.367。分数据集局部：GenImage 0/0、局部误报 3/12；MNW 0/0、2/12；
+AutoSplice 0/6、1/6、IoU 0；Columbia 5/6、1/6、IoU 0.816；EditBench
+4/6、2/6、IoU 0.285。深判补出的局部判断集中在 Columbia 5 张
+（IoU 0.957–0.992）和 EditBench edited 4 张（0.142–0.649）；AutoSplice
+6 张 edited 全部未判局部 Tampered（44747/67476/63067/55762 为 Uncertain，
+41587/51724 为 Not tampered），TruFor 高响应仍被“自然纹理/背景/无可见
+变化”解释或最终又写成未测量。局部误报 9 张：3 张生成图、2 张 EditBench
+生成底图、4 张 authentic 真图。
+
+快判一次调用判对 32 张：GenImage 6 张生成图、MNW 6 张生成图、
+AutoSplice 5 张 edited、Columbia 5 张 edited、EditBench 10 张（045/081/
+026/024/110 的 original+edited）；快判真图误报 4 张为 MNW 0857 Real
+与 AutoSplice 44747/67476/51724 authentic，AutoSplice 因此总体只有
+7/12。
+
+运行问题：第一批深判第 8/30 张 MNW ByteDance_Seedream 触发 CUDA OOM
+（需再分配 924 MiB，GPU 31.48 GiB 已用 30.66 GiB）；前 7 条记录已在
+`records.jsonl`。仅修改评测运行器：`expandable_segments:True`，每会话后
+`gc.collect()`+`torch.cuda.empty_cache()`；续跑后成功，四组均 30/30、
+0 failures。初始 OOM 保留在 `batch1/deep/failures_initial.json`。运行时
+代码和提示未改。
+
+结论：当前主线基线快判总体 51/60、深判 45/60；快判弃权更少、真图误报
+略少、调用和耗时明显更低。深判局部能力在 Columbia 最稳定，EditBench
+次之，AutoSplice 0/6 是最大缺口；深判整图来源在 AutoSplice 只有 4/12。
+本轮只建立基线，固定调用对照留到下一轮，不据此改运行时。
+
+结果：`sft_data/five_dataset_baseline60_20261206/`（`samples_60.json`、
+`selection.md`、`comparison/`、`batch{1,2}/{fast,deep}/`）。
