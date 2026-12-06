@@ -9453,3 +9453,131 @@ Not tampered、总体 Real。
 
 回归：深判候选提示、候选复核和快判相关 167 passed；全量 `pytest -q`
 1804 passed, 4 skipped。合并后停止本轮，不改快判、不启动 SFT。
+
+### 14.84 2026-12-06 五数据集 60 图快判/深判基线
+
+从 main `5278562` 开 `exp/five-dataset-baseline60-20261206`，固定运行时
+代码，建立当前主线的跨数据集快判/深判基线。选 60 张 JPEG-q95：GenImage、
+MNW、AutoSplice、Columbia、EditBench 各 12 张；GenImage 6 生成（6 个
+生成器各 1）+6 Real，MNW 6 生成（4 个生成器）+6 DIV2K Real，三个局部
+数据集各 6 对（AutoSplice 6 个官方 test 源 authentic+forged；Columbia
+6 spliced+6 authentic，无官方同源配对；EditBench 6 对 holdout 生成底图+
+编辑图）。局部数据集按掩码面积取 2 大/2 中/2 小，兼顾明显与隐蔽编辑。
+选择扫描此前 main/fast/deep/b7 的样本清单和运行记录，排除源图及其变体：
+GenImage 19、MNW 8、AutoSplice 129、Columbia 33、EditBench 21 个源单位。
+
+两批各 30 张，每批各跑一次自主快判和自主深判，共 120 个会话。Base
+Qwen3-VL-8B-Instruct non-thinking、greedy；PROBE/TruFor/PIM；全部 60 张
+先预取同一份 TruFor/PIM 缓存；两种模式 FIRST LOOK=false，快判
+LAST CHECK=false，深判 LAST CHECK=true、candidate_exclusion=on。每次只
+输入一张图，真值/配对/掩码仅离线评分。
+
+总览（弃权计入分母）：快判总体 51/60、弃权 3、真图误报 4/24、调用
+93/1.55、总耗时 1693.4 s/平均 28.22 s、一次调用判对 32/60；深判总体
+45/60、弃权 8、真图误报 5/24、调用 146/2.43、总耗时 5542.6 s/平均
+92.38 s、一次调用判对 3/60。分数据集总体（快/深）：GenImage 11/12、
+9/12；MNW 11/12、10/12；AutoSplice 7/12、7/12；Columbia 11/12、9/12；
+EditBench 11/12、10/12。
+
+深判整图来源 45/60；编辑局部 Tampered 9/18；未编辑局部误报 9/42；定位
+IoU 0.367。分数据集局部：GenImage 0/0、局部误报 3/12；MNW 0/0、2/12；
+AutoSplice 0/6、1/6、IoU 0；Columbia 5/6、1/6、IoU 0.816；EditBench
+4/6、2/6、IoU 0.285。深判补出的局部判断集中在 Columbia 5 张
+（IoU 0.957–0.992）和 EditBench edited 4 张（0.142–0.649）；AutoSplice
+6 张 edited 全部未判局部 Tampered（44747/67476/63067/55762 为 Uncertain，
+41587/51724 为 Not tampered），TruFor 高响应仍被“自然纹理/背景/无可见
+变化”解释或最终又写成未测量。局部误报 9 张：3 张生成图、2 张 EditBench
+生成底图、4 张 authentic 真图。
+
+快判一次调用判对 32 张：GenImage 6 张生成图、MNW 6 张生成图、
+AutoSplice 5 张 edited、Columbia 5 张 edited、EditBench 10 张（045/081/
+026/024/110 的 original+edited）；快判真图误报 4 张为 MNW 0857 Real
+与 AutoSplice 44747/67476/51724 authentic，AutoSplice 因此总体只有
+7/12。
+
+运行问题：第一批深判第 8/30 张 MNW ByteDance_Seedream 触发 CUDA OOM
+（需再分配 924 MiB，GPU 31.48 GiB 已用 30.66 GiB）；前 7 条记录已在
+`records.jsonl`。仅修改评测运行器：`expandable_segments:True`，每会话后
+`gc.collect()`+`torch.cuda.empty_cache()`；续跑后成功，四组均 30/30、
+0 failures。初始 OOM 保留在 `batch1/deep/failures_initial.json`。运行时
+代码和提示未改。
+
+结论：当前主线基线快判总体 51/60、深判 45/60；快判弃权更少、真图误报
+略少、调用和耗时明显更低。深判局部能力在 Columbia 最稳定，EditBench
+次之，AutoSplice 0/6 是最大缺口；深判整图来源在 AutoSplice 只有 4/12。
+本轮只建立基线，固定调用对照留到下一轮，不据此改运行时。
+
+结果：`sft_data/five_dataset_baseline60_20261206/`（`samples_60.json`、
+`selection.md`、`comparison/`、`batch{1,2}/{fast,deep}/`）。
+
+### 14.85 2026-12-06 五数据集 60 图固定三专家对照
+
+在 `exp/five-dataset-baseline60-20261206`、以 `7dc5f54c`（§14.84）为
+基础，补做同一批 60 张图的固定三专家对照。固定组由评测脚本执行
+PROBE→TruFor→PIM 各一次，把三份真实证据全部投递给同一 Base Qwen，再
+分别按快判/深判格式结案；自主快判和自主深判复用 §14.84 结果。模型、
+解码、图像、证据包和缓存口径不变；两种模式 FIRST LOOK=false，快判
+LAST CHECK=false，深判 LAST CHECK=true、candidate_exclusion=on。两批
+各 30 张，每批跑固定快判和固定深判；四组均 30/30、0 failures。固定组
+实际调用均为 `probe→trufor→pim`，每张 3 次。
+
+总览（自主→固定）：快判总体 51/60→44/60，弃权 3→2，真图误报
+4/24→12/24，调用 93/1.55→180/3.00，总耗时 1693.4→1091.1 s，一次调用
+判对 32→0；深判总体 45/60→49/60，弃权 8→0，真图误报 5/24→10/24，调用
+146/2.43→180/3.00，总耗时 5542.6→2274.3 s，一次调用判对 3→0。深判
+整图来源 45/60→50/60；编辑局部 Tampered 9/18→13/18；未编辑局部误报
+9/42→15/42；定位 IoU 0.367→0.478。
+
+快判固定组只挽回 3 张，却新增 10 张错误，36 张自主快判在调用更少时
+仍判对；强制三专家证据会把原本单 PROBE 正确的真图/生成图推成错误。
+深判固定组挽回 7 张、新增 3 张错误，另有 21 张自主深判少调仍判对；
+总体、弃权和整图来源改善，但真图误报和局部误报明显增加。
+
+AutoSplice 6 张编辑图局部 Tampered 从 0/6 提升到 3/6，IoU 从 0 到
+0.253：44747（TruFor 0.805/PIM 0.817）、41587（0.660/0.601）在强同区
+证据下判 Tampered；55762 也判 Tampered，但热区与掩码 IoU 仅 0.041，
+属于标签对、定位错；67476、63067 的 PIM 候选覆盖编辑区（IoU 0.845/
+0.963），模型仍以“PIM 无图级分数/可靠性不足、原图自然”保留 Uncertain；
+51724 的 TruFor/PIM 热区基本没有覆盖编辑区（IoU 0.002/0.058），局部
+Uncertain。PIM 没有独立挽回任何一张 AutoSplice edited：44747/41587 的
+TruFor 已同区命中，PIM 只是佐证；67476/63067 的 PIM 强响应被排除；
+51724 连 PIM 也没覆盖。固定组的局部提升主要来自 TruFor 同区强证据被
+采纳。
+
+固定深判的副作用：GenImage/MNW 生成图局部误报各 3 张，EditBench 生成
+底图 5 张；这些图没有局部编辑，固定三专家让模型更容易把生成伪影写成
+局部 Tampered。
+
+结论：固定调用不是快判的改进方向（总体 51→44、真图误报 4→12）；对
+深判，固定三专家把总体 45→49、局部 9/18→13/18、IoU 0.367→0.478，但
+以真图误报 5→10、局部误报 9→15 为代价。下一轮 SFT 最该训练
+“固定三专家同区强证据 → 局部 Tampered + 对应候选框”的采纳与定位行为；
+同时用负向样本校准 PIM 全图/无可靠性、候选框不覆盖编辑区时不报局部
+Tampered。本轮只做固定调用对照和分析，运行时代码沿用 main，不启动 SFT。
+
+结果：`sft_data/five_dataset_baseline60_20261206/{batch{1,2}/fixed_{fast,deep},comparison_fixed/}`。
+
+### 14.86 2026-12-06 五数据集基线结论合入 main
+
+从最新 `origin/main` `5278562` 出发，把
+`exp/five-dataset-baseline60-20261206`（`5d8e739`）的 §14.84/§14.85
+评测结论合入主线；只更新 `plan.md`、`KNOWN_ISSUES.md`、
+`claude_operation_log.md`。评测脚本、样本、逐图记录、批量轨迹和分析
+脚本留在实验分支，结果入口保留在
+`sft_data/five_dataset_baseline60_20261206/{samples_60.json,selection.md,comparison/,comparison_fixed/,batch{1,2}/{fast,deep,fixed_fast,fixed_deep}/}`。
+
+合并决定：同批 60 图，自主快判 51/60 判对，固定快判 44/60；自主快判
+真图误报 4/24，固定快判 12/24，因此主线快判继续采用自主调用。深判
+固定三专家的编辑局部 Tampered 更高（13/18 对 9/18），但局部误报也更多
+（15/42 对 9/42）；固定组的工具调用由脚本发出，端到端耗时包含的模型
+决策轮次与自主组不同，不能直接当作同一调用策略的成本比较。主线深判
+继续采用自主调用，固定组保留为行为对照。
+
+KNOWN_ISSUES 按原编号更新第 1、8、11 项，并在第 6 项补记 MNW Real
+`0808` 的深判解析缺陷：模型在 `<planning>` 文本中引用字面量
+`<verdict>`，随后给出完整的外层 Real `<verdict>`；客户端放行后，控制器
+从第一个标签错误匹配，正常轮和强制结案轮都未采纳 Real，最终落成
+Uncertain/None。下一轮统一顶层动作解析，并用原始轨迹做回归；沿用现有
+预算。本轮只记录该缺陷，解析器留到下一轮修改。
+
+本轮只合入文档，不改运行时代码、不启动 SFT；实验分支与全部结果保留。
