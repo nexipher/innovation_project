@@ -141,10 +141,10 @@ class Parser:
         genuine outer verdict is used even when the model quotes the tag name
         while describing its own decision.
         """
-        m = cls._RE_VERDICT.search(cls.strip_prose(text))
-        if not m:
+        _calls, verdicts, unclosed, _stripped = cls._scan_top_level(text)
+        if unclosed or len(verdicts) != 1:
             return None
-        json_str = m.group(1).strip()
+        json_str = verdicts[0].strip()
         try:
             return json.loads(json_str)
         except json.JSONDecodeError:
@@ -248,31 +248,88 @@ class Parser:
     # second request.  The acceptance batch showed every one of 56 sessions
     # doing this — and the strict reading refused all 160 such turns as
     # "multiple calls", which measured the parser rather than the model.
-    _RE_PLANNING_BLOCK = re.compile(r"<planning>.*?</planning>", re.S | re.I)
-    _RE_REASONING_BLOCK = re.compile(r"<reasoning>.*?</reasoning>", re.S | re.I)
-    # An opening prose tag with no closing tag makes the output malformed.
-    # Do not let a tag quoted inside that unterminated block become the
-    # action: drop the unmatched block and everything after it.
     _RE_PROSE_OPEN = re.compile(r"<(planning|reasoning)\b[^>]*>", re.I)
+    _RE_VERDICT_OPEN = re.compile(r"<verdict\b[^>]*>", re.I)
+    _RE_CALL_OPEN = re.compile(r"<call_([A-Za-z0-9_]+)\b[^>]*>", re.I)
+
+    @classmethod
+    def _scan_top_level(cls, text: str,
+                        known_tools: Optional[Iterable[str]] = None):
+        """Scan only the outer level of a turn.
+
+        Planning/reasoning blocks and the JSON inside a verdict are opaque:
+        a tag quoted in either is not an action.  The verdict JSON is returned
+        verbatim; only the outer action tags are counted.  An unterminated
+        planning/reasoning/verdict block is reported as ``unclosed`` and no
+        action after it is exposed.
+        """
+        text = text or ""
+        allowed = set(cls.CALLABLE_TOOLS if known_tools is None else known_tools)
+        calls: List[Tuple[str, Optional[List[int]]]] = []
+        verdicts: List[str] = []
+        parts: List[str] = []
+        unclosed: Optional[str] = None
+        i, n = 0, len(text)
+        while i < n:
+            lt = text.find("<", i)
+            if lt < 0:
+                parts.append(text[i:])
+                break
+            parts.append(text[i:lt])
+            rest = text[lt:]
+            m = cls._RE_PROSE_OPEN.match(rest)
+            if m:
+                tag = m.group(1).lower()
+                close = f"</{tag}>"
+                end = text.lower().find(close, lt + m.end())
+                if end < 0:
+                    unclosed = tag
+                    break
+                parts.append(" ")
+                i = end + len(close)
+                continue
+            m = cls._RE_VERDICT_OPEN.match(rest)
+            if m:
+                start = lt + m.end()
+                end = text.lower().find("</verdict>", start)
+                if end < 0:
+                    unclosed = "verdict"
+                    break
+                verdicts.append(text[start:end])
+                # Do not expose action-shaped strings inside the JSON payload.
+                parts.append(" ")
+                i = end + len("</verdict>")
+                continue
+            m = cls._RE_CALL_OPEN.match(rest)
+            if m:
+                cm = cls._RE_CALL_ANY.match(text, lt)
+                if cm:
+                    name = cls._normalize_expert_name(cm.group(1))
+                    if name in allowed:
+                        bbox = (None if cm.group(2) is None else
+                                [int(cm.group(k)) for k in range(2, 6)])
+                        calls.append((name, bbox))
+                    parts.append(text[lt:cm.end()])
+                    i = cm.end()
+                    continue
+            parts.append("<")
+            i = lt + 1
+        return calls, verdicts, unclosed, "".join(parts)
 
     @classmethod
     def strip_prose(cls, text: str) -> str:
         """
-        The text the executor acts on: prose blocks removed.
+        The text the executor acts on: prose and verdict payloads removed.
 
         A <call_x> or <verdict> inside <planning> or <reasoning> is the model
         *referring* to a tag it used or intends to use ("1. <call_probe> 的
-        结果表明…"), not an action.  The acceptance batch showed both shapes
-        in real output; the strict reading refused the turns and measured the
-        parser.  An unterminated prose block is also removed to the end, so a
-        quoted tag inside malformed output is never executed.
+        结果表明…"), not an action.  A tag inside the verdict JSON is data
+        (for example a report quoting <reasoning>) and must be preserved by
+        the verdict parser, not scanned as an action.  An unterminated prose
+        block is removed to the end, so a quoted tag inside malformed output
+        is never executed.
         """
-        stripped = cls._RE_PLANNING_BLOCK.sub(" ", text or "")
-        stripped = cls._RE_REASONING_BLOCK.sub(" ", stripped)
-        unmatched = cls._RE_PROSE_OPEN.search(stripped)
-        if unmatched:
-            stripped = stripped[:unmatched.start()]
-        return stripped
+        return cls._scan_top_level(text)[3]
 
     # kept for callers written before the reasoning block was included
     strip_planning = strip_prose
@@ -310,20 +367,25 @@ class Parser:
         quietly picking a half), so the controller can answer it with a
         protocol correction and execute nothing.
         """
-        actionable = cls.strip_prose(text)
-        calls = cls.extract_all_calls(actionable, known_tools=known_tools)
-        verdict = cls.has_verdict(actionable)
+        calls, verdicts, unclosed, _stripped = cls._scan_top_level(
+            text, known_tools=known_tools)
+        if unclosed:
+            return {"calls": [], "verdict": False, "violation": "unclosed_output"}
+        verdict = bool(verdicts)
         violation = None
         if calls and verdict:
             violation = "call_and_verdict"
         elif len(calls) > 1:
             violation = "multiple_calls"
+        elif len(verdicts) > 1:
+            violation = "multiple_verdicts"
         return {"calls": calls, "verdict": verdict, "violation": violation}
 
     @classmethod
     def has_verdict(cls, text: str) -> bool:
-        """Check if the text contains a top-level <verdict> tag."""
-        return bool(cls._RE_VERDICT.search(cls.strip_prose(text)))
+        """Check for exactly one top-level <verdict> tag."""
+        _calls, verdicts, unclosed, _stripped = cls._scan_top_level(text)
+        return not unclosed and len(verdicts) == 1
 
     @classmethod
     def has_call(cls, text: str) -> bool:
@@ -333,9 +395,11 @@ class Parser:
         legal request to measure the whole image.  Using the bbox-requiring
         regex here made those calls look malformed, so every no-bbox call
         burned the client's retries before the controller could execute it.
-        A call quoted inside <planning>/<reasoning> is not a request.
+        A call quoted inside <planning>/<reasoning> or inside a verdict JSON
+        string is not a request.
         """
-        return bool(cls._RE_CALL_ANY.search(cls.strip_prose(text)))
+        calls, _verdicts, unclosed, _stripped = cls._scan_top_level(text)
+        return not unclosed and bool(calls)
 
     @classmethod
     def validate_tag_structure(cls, text: str) -> Tuple[bool, str]:
@@ -349,12 +413,19 @@ class Parser:
         # Must have at least a planning block (first turn) OR reasoning (later turns)
         has_planning = cls.parse_planning(text) is not None
         has_reasoning = cls.parse_reasoning(text) is not None
-        has_verdict = cls.has_verdict(text)
-        has_call = cls.has_call(text)
+        action = cls.protocol_action(text)
 
         if not has_planning and not has_reasoning:
             return False, "缺少 <planning> 或 <reasoning> 标签，请按 SOP 格式输出。"
-        if not has_verdict and not has_call:
+        if action["violation"] == "unclosed_output":
+            return False, "存在未闭合的 <planning>/<reasoning>/<verdict>，请补全后重新输出。"
+        if action["violation"] == "multiple_verdicts":
+            return False, "同一轮出现多个顶层 <verdict>，每轮只能输出一个结论。"
+        if action["violation"] == "multiple_calls":
+            return False, "同一轮出现多个顶层 <call_*>，每轮只能调用一个专家。"
+        if action["violation"] == "call_and_verdict":
+            return False, "同一轮不能同时输出 <call_*> 和 <verdict>，请只输出一个动作。"
+        if not action["calls"] and not action["verdict"]:
             return False, "缺少 <verdict> 或 <call_*> 标签，请输出判定结论或调用法证专家。"
         return True, ""
 

@@ -9620,3 +9620,29 @@ KNOWN_ISSUES 第 6 项记录的 MNW Real `0808` 深判裁决解析缺陷。根�
 
 这些证据判读问题留作后续 SFT/提示任务；本轮只修解析，不重跑 60 图，
 不启动 SFT。
+
+### 14.88 2026-12-06 深判顶层动作解析边界补齐
+
+在 `bdcb44d4` 基础上补齐两个边界。第一，裁决 JSON 的内容必须原样保留：
+只在顶层识别 `<planning>`、`<reasoning>` 和动作标签；planning/reasoning
+中引用的 `<verdict>`、`<call_*>` 不算动作，裁决 JSON 字符串中的标签也不
+参与动作识别。例如 `report` 含字面量 `<reasoning>` 或 `<call_probe>` 时，
+外层裁决仍正常解析；未闭合的推理块仍按格式错误处理。第二，严格执行每轮
+恰好一个动作：同轮两个完整的顶层 `<verdict>` 必须报格式错误，不能采纳
+第一条；客户端校验、控制器正常结案、纠错和强制结案共用同一动作识别
+结果，保留多个调用和调用加裁决拦截。
+
+实现改为 `utils/parser.py` 的 `_scan_top_level`：扫描器把闭合的
+planning/reasoning 块和 verdict JSON 视为不透明区域，只提取顶层
+call/verdict；`strip_prose`、`parse_verdict`、`has_verdict`、`has_call`、
+`protocol_action` 都基于该扫描结果。新增 `multiple_verdicts` 违规和
+`unclosed_output`；`validate_tag_structure` 对多裁决、多调用、
+调用加裁决、未闭合输出分别给出格式错误。未改提示、预算和证据规则。
+
+回归：0808 第 5/6/7 轮正常结案和预算强制结案仍采纳外层 Real；
+`report` 含 `<reasoning>`/`<call_probe>` 的裁决 JSON 解析成功；同轮两个
+顶层裁决在解析器、客户端校验和控制器正常结案中均被拒绝，不采纳第一条。
+`test_deep_verdict_parse_0808.py`、`test_parser.py`、
+`test_single_action_protocol.py` 65 passed；全量 `pytest -q` 1821 passed,
+4 skipped，1 项既有 `variants_g7_b1` 归档数据缺失失败（worktree 未链接
+该数据，与本次无关）。本轮只修解析，留在分支，不重跑 60 图、不启动 SFT。

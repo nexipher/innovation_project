@@ -42,6 +42,34 @@ def test_0808_outer_verdict_wins_over_planning_literal(round_no):
     assert Parser.validate_tag_structure(text) == (True, "")
 
 
+def test_verdict_json_may_quote_reasoning_tag():
+    report = "报告原文：<reasoning>是推理块，不是动作</reasoning>；<call_probe> 也只是字符串"
+    text = ("<reasoning>外层推理</reasoning>\n<verdict>"
+            + json.dumps({"verdict": "Real", "report": report},
+                         ensure_ascii=False)
+            + "</verdict>")
+    verdict = Parser.parse_verdict(text)
+    assert verdict is not None
+    assert verdict["verdict"] == "Real"
+    assert verdict["report"] == report
+    action = Parser.protocol_action(text, {"probe", "trufor", "pim"})
+    assert action == {"calls": [], "verdict": True, "violation": None}
+    assert Parser.validate_tag_structure(text) == (True, "")
+
+
+def test_two_top_level_verdicts_are_rejected():
+    first = ('<verdict>{"verdict": "Real", "report": "first"}</verdict>')
+    second = ('<verdict>{"verdict": "Fake", "report": "second"}</verdict>')
+    text = "<reasoning>两个结论</reasoning>" + first + second
+    assert Parser.parse_verdict(text) is None
+    action = Parser.protocol_action(text, {"probe", "trufor", "pim"})
+    assert action["violation"] == "multiple_verdicts"
+    assert action["verdict"] is True
+    valid, message = Parser.validate_tag_structure(text)
+    assert not valid
+    assert "多个" in message
+
+
 def test_planning_only_verdict_is_not_an_action():
     text = ('<planning>\nTool Target: <verdict>{"verdict": "Fake"}</verdict>\n'
             '</planning>')
@@ -108,6 +136,28 @@ def test_normal_deep_conclusion_adopts_outer_real(round_no, tmp_path):
     assert verdict["whole_image_generation"] == "Real"
     assert verdict["local_manipulation"] == "Not tampered"
     assert result["halting_reason"] == "model_concluded"
+
+
+def test_controller_does_not_adopt_first_of_two_top_level_verdicts(tmp_path):
+    two = ("<reasoning>two conclusions</reasoning>"
+           '<verdict>{"verdict": "Real", "report": "first"}</verdict>'
+           '<verdict>{"verdict": "Fake", "report": "second"}</verdict>')
+    result = _run([CALLS[0], two, two], tmp_path)
+    assert result["final_verdict"]["verdict"] != "Real"
+    assert result["final_verdict"]["verdict"] != "Fake"
+    assert result["halting_reason"] in ("format_failure", "budget_exhausted")
+
+
+def test_forced_closing_does_not_adopt_first_of_two_verdicts(
+        monkeypatch, tmp_path):
+    monkeypatch.setattr(controller_module, "MAX_MODEL_TURNS", 1)
+    monkeypatch.setattr(halting_v3, "MAX_MODEL_TURNS", 1)
+    two = ("<reasoning>two conclusions</reasoning>"
+           '<verdict>{"verdict": "Real", "report": "first"}</verdict>'
+           '<verdict>{"verdict": "Fake", "report": "second"}</verdict>')
+    result = _run([CALLS[0], two], tmp_path)
+    assert result["final_verdict"]["verdict"] not in ("Real", "Fake")
+    assert result["halting_reason"] == "budget_exhausted"
 
 
 @pytest.mark.parametrize("round_no", ("5", "6", "7"))
