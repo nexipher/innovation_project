@@ -276,10 +276,17 @@ def test_review_then_candidate_attaches_hint_without_second_last_check(tmp_path)
     assert hint["candidate_ids"] == ["c1"]
     visible = EvidenceTokenizer.model_visible(trufor)
     assert visible["candidate_followup_hint"]["candidate_ids"] == ["c1"]
+    # Deep mode merges the review-return candidate note into the one deep
+    # local-evidence note; no second "复核后候选核对提示" message.
+    assert not any(
+        turn.get("from") == "user" and "复核后候选核对提示" in turn["value"]
+        for turn in result["conversation"])
     notes = [turn["value"] for turn in result["conversation"]
              if turn.get("from") == "user"
-             and "复核后候选核对提示" in turn["value"]]
+             and "深判局部证据提示" in turn["value"]]
     assert len(notes) == 1
+    assert "本次为复核后返回，主要候选同上" in notes[0]
+    assert "复核后新增/更新候选" not in notes[0]
     assert "c1" in notes[0]
     checks = result["final_verdict"]["last_check_checks"]
     assert [row["kind"] for row in checks] == ["coverage_review"]

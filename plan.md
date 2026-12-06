@@ -9263,3 +9263,193 @@ PIM）；平均耗时增加约 67%。
 
 报告：`sft_data/fast_ab_pairs_20261205/main_vs_B/report.md`；
 main/B trace：`sft_data/fast_ab_pairs_20261205/{main,B}/traces/`。
+
+### 14.80 2026-12-06 深判局部证据候选提示 A/B
+
+从 main `de87114` 开 `exp/deep-local-hint`。A 为基线深判流程；B 只在
+`state_machine/controller.py` 的深判局部证据投递处增加候选提示：TruFor/
+PIM 返回后，把本次 `candidate_regions` top 候选的 ID、bbox、来源、平均
+响应、同区可靠性和高响应面积写入系统提示，要求下一轮结合原图说明该热区
+是否支持局部编辑；同一返回只提示一次。提示写明 TruFor 强异常 + 同区高
+可靠 + 无具体同区反证时一位专家即可支持局部 Tampered、总体 Fake；PIM
+按热图和内容判断；两位专家真实同区响应可增强；肉眼难辨时可以如实写报告
+并给出专家支持区域，无需编造可见痕迹；整图来源独立判断，低 PROBE 不排除
+局部篡改；排除强响应须指出原图中能解释热区位置、形状和范围的具体结构，
+仍有具体疑点则由模型补测或判 Uncertain。LAST CHECK、证据引用校验、
+candidate_exclusion 和工具选择均未改。
+
+10 对 AutoSplice（5 明显 + 5 隐蔽，同源 authentic 对照，20 张 JPEG-q95），
+Base Qwen non-thinking、三专家、同 cache，FIRST LOOK=false、LAST CHECK=true、
+candidate_exclusion=on。整图真值均 Real；编辑局部 Tampered/总体 Fake。
+
+总览 A/B：整图 13/20、13/20；编辑局部 Tampered 7/10、9/10；总体 17/20、
+17/20；未编辑局部 Tampered 误报 0/10、0/10；弃权 1/20、1/20；定位 IoU
+0.487、0.689；调用 45/2.25、46/2.30；平均耗时 74.10、83.13 s；总耗时
+1481.96、1662.61 s。
+
+明显组 A/B：整图 6/10、6/10；编辑局部 4/5、5/5；总体 9/10、9/10；
+真图误报 0/5、0/5；IoU 0.528、0.761；调用 23/2.30、26/2.60；平均
+69.37、90.93 s。隐蔽组 A/B：整图 7/10、7/10；编辑局部 3/5、4/5；
+总体 8/10、8/10；真图误报 0/5、0/5；IoU 0.446、0.616；调用 22/2.20、
+20/2.00；平均 78.83、75.33 s。
+
+逐图变化：B 挽回 P03 43821（局部 Not→Tampered，IoU 0→0.803）和
+P08 61270（局部 Uncertain→Tampered，IoU 0→0.828）；P09 63103 仍漏检
+（TruFor mean 0.921/可靠性 0.942，但模型仍以“无可见编辑、无具体反证”
+判 Not tampered）；P02 42911 authentic 局部 Not→Uncertain（可靠性 0.393，
+低可靠；不是 Tampered 误报）。P04/P05 多调 PIM、P07 少调 PIM，总体标签
+不变。整图、总体、弃权、真图局部 Tampered 误报均无变化；调用 +1，平均
+耗时 +9.03 s（+12.2%）。
+
+结论：候选提示在不新增真图局部 Tampered 误报的前提下，把编辑局部
+Tampered 7/10→9/10、定位 IoU 0.487→0.689；但整图/总体无净提升，P09
+的“肉眼无可见变化”判读仍未被提示稳定改变。本轮只做深判小批 A/B，不
+合并 main、不改快判、不启动 SFT。
+
+结果：`sft_data/deep_local_hint_20261206/{A,B,comparison,report.md}`。
+
+### 14.81 2026-12-06 深判候选提示合并与 5 图回归
+
+在 `exp/deep-local-hint` 上，以 `44255ab`（§14.80 候选提示）为基础，
+把深判局部专家返回后的两条候选提示合成一条。此前同一次 TruFor/PIM
+返回可能先后发出「复核后候选核对提示」（含完整候选策略）和「深判局部
+证据提示」；本轮深判不再单独发送前者，`_deep_local_evidence_note` 读取
+同一次返回的 `candidate_followup_hint`，把复核后新增/更新候选并入同一
+条提示。提示保留主要候选的 ID、bbox、来源、平均响应、同区可靠性和高
+响应面积；若复核候选与主候选 ID 和 bbox 相同，只写“本次为复核后返回，
+主要候选同上”，仅真正新增/更新（ID 或 bbox 不同）的候选追加到同一条，
+避免重复候选被读成第二个候选。候选和复核轨迹仍保留在
+`deep_local_evidence_hints.followup_candidates` /
+`followup_candidate_ids` 与 `candidate_followup_hints`。快判路径、
+LAST CHECK 触发条件、证据引用校验和工具选择未改。合并提示保留原则：
+局部专家在具体内容区域给出充分证据且无同区反证时可判局部 Tampered、
+总体 Fake；肉眼难辨可如实写报告；整图来源独立判断；有具体歧义由模型
+决定补测或 Uncertain。
+
+迭代：v1 把完整 `CANDIDATE_EVIDENCE_POLICY_CN` 并入合并提示，P03 43821
+edited 局部 Tampered→Uncertain，P09 63103 authentic 局部 Not→Tampered、
+总体 Fake（新增真图误报），否决；v2 去掉完整策略但仍重复列出与主候选
+相同的 c1，P03 edited 局部 Tampered→Not tampered，否决；v3 对与主候选
+相同的复核候选去重，本轮采用。
+
+5 图回归（P03 43821 edited/authentic、P08 61270 edited、P09 63103
+edited/authentic；原 JPEG-q95、Base Qwen non-thinking、三专家、同 cache、
+FIRST LOOK=false、LAST CHECK=true、candidate_exclusion=on）与 §14.80 B
+逐图对照：5 张整图/局部/总体标签完全一致，定位 IoU 一致。P03 43821
+edited 保住局部 Tampered（TruFor c1 mean 0.887/可靠性 0.659，模型写
+“无具体结构能解释该响应”）；P08 61270 edited 保住 Tampered
+（0.958/0.894，IoU 0.828）；P09 63103 edited 仍漏检（c1 0.921/0.942，
+模型仍以“自然纹理或光照”解释，判 Not tampered、总体 Real）；P03
+authentic TruFor 0.2344、P09 authentic 0.3765/可靠性 0.436，均局部
+Not tampered、总体 Real，两张原图无新增局部误报。
+
+5 图汇总：整图判对 3/5，编辑局部 Tampered 2/3，总体判对 4/5，未编辑
+局部 Tampered 误报 0/2，弃权 0/5，定位 IoU 0.544，调用 10/2.00，总耗时
+330.7 s、平均 66.14 s；§14.80 B 同 5 图为 3/5、2/3、4/5、0/2、0/5、
+0.544、11/2.20、335.5 s、67.11 s。差异来自 P03 authentic：B 额外调用
+PIM（90.65 s），合并版未调用（51.62 s）；P03 edited 本身 62.52→94.51 s，
+两者基本抵消。5 条 trace 均为每次局部返回 1 条「深判局部证据提示」、
+0 条单独「复核后候选核对提示」；`candidate_followup_hints` 仍各 1 条。
+P03/P08 的提示写“复核后返回，主要候选同上”，P09 两张在主候选 c1 后
+追加复核新增 c2，仍只有一条提示。
+
+验证：定向 25 passed；深判相关 73 passed；全量 `pytest -q` 1803 passed,
+4 skipped，1 项既有 `variants_g7_b1` 归档路径检查失败（worktree 未链接
+该数据，与本次无关）。5 图 5/5 完成、0 failures，均 `model_concluded`。
+
+结论：合并后每次局部专家返回只有一条候选提示，候选与复核轨迹仍在；
+5 图标签和定位与 §14.80 B 一致，P03/P08 局部检出保住，P09 仍漏检，
+两张原图无新增局部误报；调用 -1、总耗时 -4.8 s。本轮停在提示合并与
+5 图回归，不合并 main、不改快判、不启动 SFT。
+
+结果：`sft_data/deep_local_hint_20261206/{merged_hint_five_v3,comparison_v3,report.md}`。
+
+### 14.82 2026-12-06 深判候选提示合并后 20 图汇总
+
+以 `1a4ef0fb`（§14.81 最终去重版）为准，复用 `merged_hint_five_v3` 的
+5 张（P03 43821 edited/authentic、P08 61270 edited、P09 63103
+edited/authentic），补跑 §14.80 剩余 15 张，汇总为完整 20 图。配置同
+§14.80：AutoSplice JPEG-q95、Base Qwen non-thinking、三专家同 cache、
+FIRST LOOK=false、LAST CHECK=true、candidate_exclusion=on；模型自主
+首调、补测和结案，掩码仅离线评分。15 张 15/15 完成、0 failures，均
+`model_concluded`。对照 A（原深判）和 B（去重前候选提示）。
+
+总览 A/B/v3：整图判对 13/20、13/20、13/20；编辑局部 Tampered
+7/10、9/10、**8/10**；总体判对 17/20、17/20、17/20；未编辑局部
+Tampered 误报 0/10、0/10、0/10；弃权 1/20、1/20、1/20；定位 IoU
+0.487、0.689、**0.637**；调用 45/2.25、46/2.30、45/2.25；总耗时
+1482.0、1662.6、1399.5 s；平均 74.10、83.13、69.97 s。
+
+明显组 A/B/v3：整图 6/10、6/10、6/10；编辑局部 4/5、5/5、**4/5**；
+总体 9/10、9/10、9/10；真图误报 0/5、0/5、0/5；IoU 0.528、0.761、
+**0.655**；调用 23/2.30、26/2.60、23/2.30；平均 69.37、90.93、
+67.78 s。隐蔽组 A/B/v3：整图 7/10、7/10、7/10；编辑局部 3/5、4/5、
+4/5；总体 8/10、8/10、8/10；真图误报 0/5、0/5、0/5；IoU 0.446、
+0.616、0.620；调用 22/2.20、20/2.00、22/2.20；平均 78.83、75.33、
+72.16 s。
+
+唯一编辑局部回退是 P02 42911 edited：B `probe→trufor→pim`，局部
+Tampered（TruFor c1 mean 0.851/可靠性 0.656，PIM 同区 0.918/0.683），
+IoU 0.523；v3 `probe→trufor`，局部 Uncertain，IoU 0。v3 的合并提示在
+主候选 c1 后追加了复核新增 c2（bbox `[402, 117, 586, 250]`，mean
+0.758/可靠性 0.492），并写“这些候选只是证据引用，不是标签……不要求
+两位专家同时响应”；模型随后写“原图内容自然，无可见篡改痕迹”，直接判
+局部 Uncertain，没有补调同轮已提示可用的 PIM。B 的单独「复核后候选
+核对提示」带有完整候选策略（含“若候选判断是支持编辑，局部标签必须
+Tampered，不能因为看不出内容变化而保留 Uncertain”），随后实际调用
+PIM，最终 Tampered。这是 9/10→8/10、0.689→0.637 的直接原因。
+
+其他变化不影响编辑检出与真图误报：P02 42911 authentic 局部
+Uncertain→Not（TruFor 0.729/可靠性 0.393，未调 PIM，总体仍 Fake）；
+P10 67916 authentic 局部 Uncertain→Not（v3 多调 PIM，PIM 0.929 无
+可靠性，总体 Real）；P05 62791 edited B 调 PIM、v3 未调，局部仍
+Tampered，IoU 0.901→0.896；P06 52626 edited B 未调 PIM、v3 调 PIM，
+局部仍 Tampered，IoU 0.461→0.477；P03 43821 authentic B 调 PIM、v3
+未调，结论不变；P03/P08 局部 Tampered 保住，P09 63103 仍漏检、IoU 0。
+
+提示计数：20 条 trace 共 25 次局部专家返回；22 次返回出现 1 条「深判
+局部证据提示」，0 次出现 2 条及以上，0 条单独「复核后候选核对提示」。
+P04 44492 authentic、P05 62791 authentic、P07 53560 authentic 三次
+返回没有候选提示：TruFor 分数 0.154/0.123/0.079，`candidate_regions`
+为空，无可投递局部候选，不是重复或遗漏。候选与复核轨迹仍保留在
+`candidate_followup_hints` 和 `deep_local_evidence_hints`。
+
+结论：合并机械上达到目标（同一次局部返回最多一条候选提示，无单独复核
+候选提示，轨迹保留；真图局部 Tampered 误报仍 0/10；整图/总体/弃权
+与 A/B 一致），但未保住 B 的 9/10 局部检出和 0.689 IoU，唯一回退为
+P02 42911 edited。**不建议按 `1a4ef0fb` 直接合入 main**；若目标是
+9/10，需要先修“复核新增第二候选后未补测 PIM”的路径，再复跑 P02 和
+5 图回归。若接受 8/10、0.637，v3 成本更低（调用 45 vs B 46，总耗时
+1399.5 vs 1662.6 s），但按本轮目标仍建议先修。本轮只补跑和分析，不改
+代码、不合并 main、不改快判、不启动 SFT。
+
+结果：`sft_data/deep_local_hint_20261206/{merged_hint_twenty_v3,comparison_twenty_v3}`。
+
+### 14.83 2026-12-06 深判候选提示最终去重版合入 main
+
+用户决定接受最终版比去重前少检出一张的取舍，把 `4a2ca9c8`（§14.82
+最终去重版）的深判运行时代码、相关回归测试以及 plan/KNOWN/log 更新
+合入最新 origin/main。采用现有去重逻辑：深判每次局部专家返回后，有
+候选就投递一条提示；主候选和复核新增候选放在同一条消息里，同一候选
+只列一次。沿用现有工具状态提示、模型自主调用、LAST CHECK 和快判逻辑。
+评测数据、批量轨迹和临时分析脚本留在 `exp/deep-local-hint`。
+
+合并决定：同批 20 图，最终版相对原深判的编辑局部 Tampered 7/10→8/10
+（比去重前 9/10 少检出 42911 编辑图一张），定位 IoU 0.487→0.637
+（去重前 0.689），未编辑局部 Tampered 误报均 0/10，总体判对均 17/20；
+整图判对均 13/20，弃权均 1/20。调用 45、总耗时 1399.5 s，均低于
+去重前的 46 次、1662.6 s。接受“局部 8/10、IoU 0.637”而非去重前的
+9/10、0.689。
+
+按原编号保留两条错例：42911 编辑图去重后模型在 PIM 仍可用时选择
+局部 Uncertain，总体 Fake；63103 编辑图 TruFor 同区强响应且可靠性高
+（mean 0.921/可靠性 0.942），模型仍以自然纹理或光照解释，判局部
+Not tampered、总体 Real。
+
+实际合入文件：`state_machine/controller.py`、`tests/test_deep_local_hint.py`、
+`tests/test_candidate_followups.py`、`plan.md`、`KNOWN_ISSUES.md`、
+`claude_operation_log.md`。未合入 `sft_data/deep_local_hint_20261206/`
+和 `scripts/analyze_deep_local_hint_ab.py`。
+
+回归：深判候选提示、候选复核和快判相关 167 passed；全量 `pytest -q`
+1804 passed, 4 skipped。合并后停止本轮，不改快判、不启动 SFT。

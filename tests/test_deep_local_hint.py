@@ -1,0 +1,213 @@
+"""Deep-local candidate hint after a local expert return."""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from experts.base import BaseExpert, ExpertResult
+from state_machine.controller import ForensicStateMachine
+from utils.logger import SessionLogger
+
+pytestmark = pytest.mark.core
+
+CALL_TRUFOR = ("<planning>\nSuspected Region: none\n</planning>\n"
+               "<call_trufor></call_trufor>")
+DEEP_FAKE = (
+    '<reasoning>局部热区与内容区域一致，支持局部编辑。</reasoning>\n'
+    '<verdict>{"verdict": "Fake", "whole_image_generation": "Real", '
+    '"local_manipulation": "Tampered", "suspicious_regions": '
+    '[{"bbox": [250, 250, 750, 750], "description": "专家高响应区域"}], '
+    '"certainty": "Medium", "primary_evidence": ["trufor_expert"], '
+    '"synthesis": "整图来源与局部编辑分开判断，局部证据支持 Tampered。", '
+    '"report": "局部专家在具体内容区域给出强响应。"}</verdict>')
+
+
+class _Expert(BaseExpert):
+    counter_explanation = ""
+
+    def __init__(self, source_name: str, score: float, with_map=False):
+        self.source_name = source_name
+        self.evidence_name = "mock_score"
+        self.score = score
+        self._map = None
+        self._conf = None
+        if with_map:
+            anomaly = np.zeros((64, 64), dtype=np.float32)
+            anomaly[20:40, 20:40] = score
+            self._map = anomaly
+            self._conf = np.full((64, 64), 0.8, dtype=np.float32)
+
+    def analyze(self, img_patch):
+        return ExpertResult(
+            evidence_name=self.evidence_name,
+            region="full_image",
+            phenomenon=f"mock score {self.score:.2f}.",
+            reasoning="deterministic mock.",
+            strength=self.score,
+            source=self.source_name,
+            support="AI-generated" if self.score >= 0.5 else "Real",
+            interpretation_text="mock.",
+            raw_metric=self.score,
+        )
+
+    def delivered_maps(self):
+        return {"map": self._map, "conf": self._conf}
+
+
+class _Scripted:
+    def __init__(self, responses):
+        self._responses = list(responses)
+        self._index = 0
+
+    def generate(self, image_path, history):
+        value = self._responses[min(self._index, len(self._responses) - 1)]
+        self._index += 1
+        return value
+
+    def reset(self):
+        self._index = 0
+
+    @property
+    def name(self):
+        return "scripted"
+
+    @property
+    def mode(self):
+        return "scripted"
+
+
+def test_deep_local_hint_uses_actual_candidates(tmp_path):
+    path = tmp_path / "x.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted([CALL_TRUFOR, DEEP_FAKE]),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.2),
+         "trufor_expert": _Expert("trufor_expert", 0.9, with_map=True)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces")),
+        request_mode="deep",
+        last_check=False,
+    )
+    result = fsm.run(str(path), "Fake")
+    notes = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user" and "深判局部证据提示" in turn["value"]]
+    assert len(notes) == 1
+    note = notes[0]
+    assert "主要候选" in note and "c1" in note
+    assert "bbox" in note and "同区可靠性" in note
+    assert "一位专家即可支持局部 Tampered、总体 Fake" in note
+    assert "低 PROBE 不排除局部篡改" in note
+    assert "具体结构能解释热区" in note
+    assert result["final_verdict"]["verdict"] == "Fake"
+    assert result["final_verdict"]["local_manipulation"] == "Tampered"
+    assert result["final_verdict"]["whole_image_generation"] == "Real"
+    hints = result["final_verdict"]["deep_local_evidence_hints"]
+    assert hints and hints[0]["candidate_id"] == "c1"
+    assert hints[0]["reliability"] is not None
+
+
+def test_review_candidate_hint_is_merged_into_one_deep_note(tmp_path, monkeypatch):
+    import state_machine.controller as controller_module
+
+    def fake_followup(candidates, previous, checks):
+        return {
+            "reason": "local_candidate_after_last_check",
+            "candidate_ids": ["c2"],
+            "candidates": [{
+                "candidate_id": "c2",
+                "bbox_normalized_1000": [100, 200, 300, 400],
+                "sources": ["pim"],
+                "mean_response": 0.71,
+                "reliability": 0.62,
+            }],
+            "last_check_kinds": ["coverage_review"],
+        }
+
+    monkeypatch.setattr(controller_module, "_candidate_followup_hint",
+                        fake_followup)
+    path = tmp_path / "z.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted([CALL_TRUFOR, DEEP_FAKE]),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.2),
+         "trufor_expert": _Expert("trufor_expert", 0.9, with_map=True)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces_merge")),
+        request_mode="deep",
+        last_check=True,
+    )
+    result = fsm.run(str(path), "Fake")
+    user_texts = [turn["value"] for turn in result["conversation"]
+                  if turn["from"] == "user"]
+    assert sum("深判局部证据提示" in text for text in user_texts) == 1
+    assert not any("复核后候选核对提示" in text for text in user_texts)
+    note = next(text for text in user_texts if "深判局部证据提示" in text)
+    assert "复核后新增/更新候选" in note
+    assert "c2" in note and "100, 200, 300, 400" in note
+    assert "候选只是证据引用，不是标签" in note
+    hints = result["final_verdict"]["deep_local_evidence_hints"]
+    assert hints[0]["followup_candidate_ids"] == ["c2"]
+    assert result["final_verdict"]["candidate_followup_hints"]
+
+
+def test_review_candidate_matching_main_is_not_repeated(
+        tmp_path, monkeypatch):
+    import state_machine.controller as controller_module
+
+    def fake_followup(candidates, previous, checks):
+        first = candidates[0]
+        return {
+            "reason": "local_candidate_after_last_check",
+            "candidate_ids": [first["candidate_id"]],
+            "candidates": [{
+                "candidate_id": first["candidate_id"],
+                "bbox_normalized_1000": first["bbox_normalized_1000"],
+                "sources": first.get("sources"),
+                "mean_response": first.get("mean_response"),
+                "reliability": first.get("reliability"),
+            }],
+            "last_check_kinds": ["coverage_review"],
+        }
+
+    monkeypatch.setattr(controller_module, "_candidate_followup_hint",
+                        fake_followup)
+    path = tmp_path / "same.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted([CALL_TRUFOR, DEEP_FAKE]),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.2),
+         "trufor_expert": _Expert("trufor_expert", 0.9, with_map=True)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces_same")),
+        request_mode="deep",
+        last_check=True,
+    )
+    result = fsm.run(str(path), "Fake")
+    user_texts = [turn["value"] for turn in result["conversation"]
+                  if turn["from"] == "user"]
+    assert sum("深判局部证据提示" in text for text in user_texts) == 1
+    assert not any("复核后候选核对提示" in text for text in user_texts)
+    note = next(text for text in user_texts if "深判局部证据提示" in text)
+    assert "本次为复核后返回，主要候选同上" in note
+    assert "复核后新增/更新候选" not in note
+    assert note.count("bbox") == 1
+    hints = result["final_verdict"]["deep_local_evidence_hints"]
+    assert hints[0]["followup_candidate_ids"] == [hints[0]["candidate_id"]]
+
+
+def test_deep_hint_is_not_attached_to_fast_mode(tmp_path):
+    path = tmp_path / "y.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted([CALL_TRUFOR, DEEP_FAKE]),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.2),
+         "trufor_expert": _Expert("trufor_expert", 0.9, with_map=True)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces_fast")),
+        request_mode="fast",
+        last_check=False,
+    )
+    result = fsm.run(str(path), "Fake")
+    assert not any("深判局部证据提示" in turn["value"]
+                   for turn in result["conversation"]
+                   if turn["from"] == "user")
