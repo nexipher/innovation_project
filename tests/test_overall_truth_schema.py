@@ -68,3 +68,26 @@ def test_regression_shapes_cover_all_four_truth_classes():
     assert report["local_detected"] == 1
     assert report["local_false_positives"] == 0
     assert report["localization_iou_mean"] == 1.0
+    assert report["localization_n"] == 1
+    assert report["localization_iou_mean_localized"] == 1.0
+    assert report["localization_localized_n"] == 1
+
+
+def test_iou_denominators_include_misses_in_main_mean():
+    records = [
+        {"task_truth": {"whole_image_generation": "Real",
+                        "local_manipulation": "Tampered"},
+         "final_verdict": {"verdict": "Fake", "local_manipulation": "Tampered",
+                           "suspicious_regions": [{"bbox": [100, 100, 200, 200]}]},
+         "truth_bbox": [100, 100, 200, 200]},
+        # miss: local truth is edited, but the prediction is not Tampered and
+        # has no valid box; it is still in the main denominator with IoU 0.
+        {"task_truth": {"whole_image_generation": "Real",
+                        "local_manipulation": "Tampered"},
+         "final_verdict": {"verdict": "Real", "local_manipulation": "Not tampered"}},
+    ]
+    report = evaluate_overall_truth(records)
+    assert report["localization_n"] == 2
+    assert report["localization_iou_mean"] == 0.5
+    assert report["localization_localized_n"] == 1
+    assert report["localization_iou_mean_localized"] == 1.0

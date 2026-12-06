@@ -9856,3 +9856,34 @@ loss，证据未截断。训练、评测和 SFT 均未启动，等待审核。
    dry-run 36/36 通过，目标动作 30 verdict + 6 call PIM，输入
    10,763–14,314 tokens，目标 supervised tokens 173–529，目标轮计入 loss、
    证据未截断。旧 60 图结果留档，不重跑整批评测；训练、评测和 SFT 均未启动。
+
+### 14.95 2026-12-06 LAST CHECK coverage 复核与 IoU 分母修复
+
+在 `exp/sft-deep-evidence-20261206`、以 `1daaba39` 为基础，只修代码与评测
+口径，沿用 §14.94 的 36 条 SFT 材料；不重跑 60 图、不启动训练。
+
+1. 局部 Tampered、总体 Real 或 Uncertain 的冲突归 `coverage_review`：
+   `utils/coverage.py` 的总体口径检查给出
+   `overall_not_fake_with_local_tampered`；LAST CHECK 开启且模型轮次预算
+   允许时，控制器在下一轮指出矛盾、退回模型复核，仍不改写模型标签。预算
+   耗尽或同一证据下该问题已反馈过，则不重复反馈，最终把未解决项写入
+   `last_check_unresolved`（原因 `budget_exhausted` 或
+   `not_repeated_same_evidence`）。
+
+2. LAST CHECK 从“本会话只检查一次”改为“每次提交合法裁决都检查”。同一
+   证据状态（有效 evidence_id 集合）下，同一个实质问题按“种类 + code +
+   字段/候选”去重；措辞变化和 Real→Uncertain 等同证据下的标签变化不重置；
+   补测产生新证据，或裁决变化产生新问题（新 code）时可再次反馈。每轮所有
+   新问题仍合并为一条 LAST CHECK 反馈，沿用现有 `MAX_MODEL_TURNS` /
+   `MAX_EXPERT_CALLS` 预算。实现和回归在
+   `state_machine/controller.py`、`tests/test_last_check_dedup.py`。
+
+3. IoU 主指标改为以全部有定位真值的编辑图为分母，漏检或无有效预测框记 0；
+   另报已定位图的平均 IoU 和对应分母。实现和回归在
+   `utils/eval_overall_truth.py`、`tests/test_overall_truth_schema.py`；
+   一张完美定位 + 一张漏检时，主均值 0.5、已定位均值 1.0。
+
+回归：定向 `test_last_check_dedup.py`、`test_overall_truth_schema.py`、
+`test_controller.py`、`test_dual_expert_loop.py`、`test_coverage.py`
+通过；全量 `pytest -q` 1833 passed, 4 skipped，1 项既有
+`variants_g7_b1` 归档数据缺失失败（与本次无关）。旧 60 图结果留档，未重跑。

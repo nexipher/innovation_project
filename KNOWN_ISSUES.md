@@ -1,5 +1,16 @@
 # 当前问题与新专家组建设清单
 
+## 2026-12-06 深判总体真伪与 LAST CHECK 修复
+
+| 编号 | 问题 | 当前状态与验收 |
+| --- | --- | --- |
+| T1 | 深判模型同时写总体 verdict 和 `whole_image_generation`，两套整图判断互相冲突 | **已修复（§14.94）**：模型只写总体 `verdict`（Real/Fake/Uncertain）、局部结论、定位和依据；控制器采纳后把同值写入兼容字段 `whole_image_generation`，并记录 `output_schema=deep_overall_truth_v1` / `whole_image_generation_semantics=overall_truth`。局部 Tampered 时总体必须 Fake。PROBE 高分只支持总体 Fake，不再转成“整图 AI 生成”分项。 |
+| T2 | 局部 Tampered + 总体 Real/Uncertain 的冲突没有稳定进入 coverage_review | **已修复（§14.95）**：LAST CHECK 开启且模型轮次预算允许时，coverage 检查指出矛盾并退回模型复核；控制器不静默改标签。预算耗尽或同一证据下问题已反馈过，则把未解决问题写入 `last_check_unresolved`，原因分别为 `budget_exhausted` / `not_repeated_same_evidence`。 |
+| T3 | LAST CHECK 只在首次裁决时检查，措辞变化会重复或漏掉问题 | **已修复（§14.95）**：改为每次合法裁决都检查；同一证据状态下按“问题种类 + 代码 + 字段/候选”去重，措辞变化不重置；补测产生新证据或裁决变化产生新问题后可再次反馈。每轮所有新问题合成一条 LAST CHECK 反馈，沿用现有轮次/专家预算。 |
+| T4 | IoU 主指标漏掉漏检图，均值被高估 | **已修复（§14.95）**：主 IoU 以全部有定位真值的编辑图为分母，漏检或无有效框记 0；另报“已定位图”平均 IoU 及其分母。单测一张完美定位 + 一张漏检：主均值 0.5、已定位均值 1.0。 |
+
+以上修复的定向回归见 `tests/test_overall_truth_schema.py`、`tests/test_last_check_dedup.py`；本轮不重跑 60 图、不启动训练。
+
 ## 2026-12-03 Agent 当前问题清单
 
 每项验收后更新本表，保留编号，并记录验证范围。B7 实验和错例见 [plan.md §14.55](plan.md)。下方早期清单保留作历史记录。

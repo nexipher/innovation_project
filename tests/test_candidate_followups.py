@@ -267,7 +267,7 @@ def _run_review_then_candidate(tmp_path, candidate_exclusion=True):
     return fsm.run(str(path), "Real")
 
 
-def test_review_then_candidate_attaches_hint_without_second_last_check(tmp_path):
+def test_review_then_candidate_merges_hint_and_rechecks_new_verdict(tmp_path):
     result = _run_review_then_candidate(tmp_path)
     by_source = {row["source"]: row for row in result["evidence_chain"]}
     trufor = by_source["trufor_expert"]
@@ -289,8 +289,11 @@ def test_review_then_candidate_attaches_hint_without_second_last_check(tmp_path)
     assert "复核后新增/更新候选" not in notes[0]
     assert "c1" in notes[0]
     checks = result["final_verdict"]["last_check_checks"]
-    assert [row["kind"] for row in checks] == ["coverage_review"]
-    assert not any(row.get("kind") == "candidate_exclusion" for row in checks)
+    kinds = [row["kind"] for row in checks]
+    # The new LAST CHECK runs again on the later verdict; the candidate hint
+    # itself is still merged into the single deep local-evidence note.
+    assert "coverage_review" in kinds
+    assert "candidate_exclusion" in kinds
     assert result["final_verdict"]["candidate_followup_hints"][0][
         "candidate_ids"] == ["c1"]
 

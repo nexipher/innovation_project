@@ -88,7 +88,10 @@ def evaluate_overall_truth(records: Iterable[dict]) -> dict:
     total = len(rows)
     correct = abstain = 0
     local_tp = local_fn = local_fp = local_tn = 0
-    ious = []
+    # Main localization denominator: every edited image with truth.  A miss or
+    # an invalid/absent predicted box contributes 0, not an exclusion.
+    all_ious = []
+    localized_ious = []
     for record in rows:
         truth = truth_overall(record)
         predicted = prediction_overall(record)
@@ -102,33 +105,45 @@ def evaluate_overall_truth(records: Iterable[dict]) -> dict:
         if local_truth == "Tampered":
             if local_pred == "Tampered":
                 local_tp += 1
-                iou = record.get("iou")
-                if iou is None:
-                    iou = bbox_iou(prediction_region(record),
-                                   record.get("truth_bbox"))
-                if iou is not None:
-                    ious.append(float(iou))
             else:
                 local_fn += 1
+            iou = record.get("iou")
+            if iou is None:
+                iou = bbox_iou(prediction_region(record),
+                               record.get("truth_bbox"))
+            if iou is None:
+                all_ious.append(0.0)
+            else:
+                value = float(iou)
+                all_ious.append(value)
+                localized_ious.append(value)
         elif local_truth in ("Not tampered", "Not applicable"):
             if local_pred == "Tampered":
                 local_fp += 1
             else:
                 local_tn += 1
+    edited_n = local_tp + local_fn
     return {
-        "schema": "overall_truth_eval/1",
+        "schema": "overall_truth_eval/2",
         "n": total,
         "overall_correct": correct,
         "overall_abstain": abstain,
         "overall_accuracy": (correct / total) if total else None,
-        "local_edited_n": local_tp + local_fn,
+        "local_edited_n": edited_n,
         "local_detected": local_tp,
-        "local_detection_rate": (local_tp / (local_tp + local_fn)
-                                 if (local_tp + local_fn) else None),
+        "local_detection_rate": (local_tp / edited_n) if edited_n else None,
         "unedited_n": local_tn + local_fp,
         "local_false_positives": local_fp,
         "local_false_positive_rate": (local_fp / (local_tn + local_fp)
                                       if (local_tn + local_fp) else None),
-        "localization_iou_mean": (sum(ious) / len(ious)) if ious else None,
-        "localization_n": len(ious),
+        # Main metric: all edited images are in the denominator; miss/invalid
+        # box = 0.  The second mean deliberately excludes those images and
+        # reports its own denominator.
+        "localization_iou_mean": ((sum(all_ious) / len(all_ious))
+                                  if all_ious else None),
+        "localization_n": len(all_ious),
+        "localization_iou_mean_localized": (
+            sum(localized_ious) / len(localized_ious)
+            if localized_ious else None),
+        "localization_localized_n": len(localized_ious),
     }
