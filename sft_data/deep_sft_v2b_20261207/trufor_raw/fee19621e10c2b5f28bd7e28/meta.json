@@ -1,0 +1,42 @@
+{
+ "generated_at": "2026-12-07T18:58:55",
+ "image_sha256": "afdd4f724db17c8ebaa08ea49115a4182b38f7ecbc351386ec2e247a89ec65e4",
+ "weights": {
+  "path": "/root/autodl-tmp/third_party/TruFor/pretrained_models/trufor.pth.tar",
+  "source": "GRIP-UNINA TruFor (CVPR 2023) · TruFor_weights.zip",
+  "licence": "GRIP-UNINA：仅限信息性与非营利用途；本项目不再分发其代码与权重",
+  "sha256": "ac1d90e329a72e0d66e8665e123a19e94bfae3209c3ef8a4f9ca3b91578c7844",
+  "size_bytes": 281496429
+ },
+ "experiment": "trufor_ph3",
+ "recipe_version": "trufor-v1",
+ "preprocess": "原图 PNG 落盘 → TruFor test.py 直接前向",
+ "high_response_threshold": 0.5,
+ "cold_start": true,
+ "elapsed_s": 9.71,
+ "subprocess": {
+  "returncode": 0,
+  "stdout_tail": "=> loading model from /root/autodl-tmp/third_party/TruFor/pretrained_models/trufor.pth.tar\nEpoch: 81\n",
+  "stderr_tail": "nda3/lib/python3.12/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers\n  warnings.warn(f\"Importing from {__name__} is deprecated, please import via timm.layers\", FutureWarning)\n\n  0%|          | 0/1 [00:00<?, ?it/s]\n100%|██████████| 1/1 [00:00<00:00,  1.93it/s]\n100%|██████████| 1/1 [00:00<00:00,  1.93it/s]\n"
+ },
+ "stats": {
+  "score": 0.9991629123687744,
+  "anomaly_peak": 0.9984608888626099,
+  "anomaly_mean": 0.05122701547643924,
+  "anomaly_peak_normalized_1000": [
+   275,
+   329
+  ],
+  "high_response_fraction": 0.048604329427083336,
+  "anomaly_entropy": 0.6443602443034513,
+  "confidence_mean": 0.9627037764770042,
+  "low_confidence_fraction": 0.002227783203125,
+  "confidence_weighted_anomaly": 0.04177915748545442
+ },
+ "npz_keys": [
+  "conf",
+  "imgsize",
+  "map",
+  "score"
+ ]
+}

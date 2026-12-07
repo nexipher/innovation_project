@@ -10538,3 +10538,79 @@ coverage 的证据归属，再交付 36 条候选的静态审核平台。旧的 
    36 条 v1 候选原文/审核状态未改，未重生成 v1 轨迹，未开训；等审核后
    再决定训练。本轮提交 `5d5a621`，已推送
    `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.102 2026-12-07 按 preliminary_review_v2 修订深判 SFT 候选
+
+在 `exp/sft-deep-evidence-20261206`、以 `49adc25`（§14.101）为基础，读取
+`preliminary_review_v2.json` 按 sample_id 修订 v2 深判 SFT 候选。原
+`sft_data/deep_sft_v2_20261207/` 保留供对照；新版在
+`sft_data/deep_sft_v2b_20261207/`。不重跑 60 图、不训练；c1/c2 逐专家
+强弱说明继续搁置。
+
+1. 监督答复修订：`sft_data/deep_sft_v2b_20261207/`
+   共 19 个样本、**20 个监督目标切片**（60430 有 call_pim 和 verdict
+   两个切片）。19 个 verdict 目标中总体 Fake 15、Real 2、Uncertain 2；
+   局部 Tampered 9、Not tampered 6、Uncertain 4；另有 1 个 call_pim
+   目标。变更类型：new 9、rewrite 10、reuse 1。55310、54029 按复审保留
+   （仅随本轮 prompt/tool 重跑）。
+   - 48152：删除 reasoning 残留的“整图按 Real”；保留
+     `Fake/Tampered`、bbox `[470,500,650,770]`；未调 PIM 的理由限定在
+     本图局部证据已足够。
+   - 71090：首轮框改为原图可见的篷布上部 `[0,0,600,1000]`，不再与真值
+     掩码一致；删除空统计句；最终定位引用已返回 TruFor c1
+     `[0,0,758,982]`；说明 PIM 未调用只是本案已有覆盖主疑点的局部测量，
+     不断言 PIM 一定不会补到更强证据。
+   - 55749/45722：删除同区空统计模板，分别写实际返回的全图高响应面积
+     约 24.8%/8.4%、全图可靠性均值约 0.911/0.912；保留单 TruFor 结案。
+   - 60430：verdict 目标删除空统计模板，写实际全图面积 3.7%/可靠性
+     0.911，以及 PIM c1 `[617,461,1000,1000]` 的同区响应；另新增独立
+     `autosplice__60430__1__q95__call_pim` 目标，输入截在 TruFor 返回后，
+     只以手腕热点同区可靠性偏低（0.479）为理由调用 PIM，不含任何 PIM
+     输出。PIM 返回后的裁决保留为另一个目标。
+   - 56646：目标框改为 PIM c1 `[0,0,1000,716]`（原 `[0,0,745,1000]`
+     横跨全图）；写清 TruFor c1 `[0,237,855,662]` 只作低可靠参考，
+     PIM 平均响应约 0.945、面积约 46.2% 是主要证据；不预设具体编辑过程。
+   - 40745：区分首轮 TruFor 裁剪框 `[40,40,300,235]` 与全图候选 c1
+     `[444,355,591,629]`：裁剪框未圈到圆牌，c1 只作圆牌附近参考；
+     PIM c2 `[139,180,794,922]` 为主要定位；最终框
+     `[91,141,821,961]`。
+   - 45883：写清 TruFor 投递裁剪 `[10,50,360,220]` 没有覆盖主要面颈
+     候选 c1/c2；PIM 只有 c2 与 TruFor c2 部分重叠，不能写成整个面颈
+     同区核对；保留 Fake/Uncertain。
+   - 三张 MNW 生成图：ByteDance 分开写 TruFor 上方/左侧 c1/c2/c3 与 PIM
+     中部 c4/c5/c6，明确不是同区复核；Google Imagen 说明 PIM c4
+     （平均响应约 0.910）覆盖完整警示牌，牌面文字/边框解释响应、没有
+     内容变化边界；Midjourney 写清 TruFor 与 PIM 纵向范围不相交，PIM
+     c4/c5 高响应缺内容边界，局部 Uncertain。总体均保持 Fake。
+   - 水印：brick 分开说明 TruFor c1 命中右下角水印、PIM c2 主要落在
+     “Caution: Wet Paint”警示牌，牌面文字/边框不足以支持内容编辑；
+     couple 明确 TruFor/PIM 都在水印 c1 响应、交集 IoU 约 0.638，PIM
+     另有 c2 单独说明。两者均保留 Fake/Not tampered、受控水印标记和与
+     未加水印 MNW 底图的同源关系。
+
+2. 新增总体 Real / Uncertain：从独立 AutoSplice 训练源补
+   `60480`、`44608`（Real/Not tampered，低 PROBE + TruFor 低于阈值，
+   局部响应可由自然毛发/草地、机身/天空边界解释）和 `65547`、`52769`
+   （Uncertain/Uncertain，TruFor 高响应但同区可靠性有具体疑点、缺内容
+   边界）。高 PROBE 真图没有新增：当前源中没有在作答前可取得可核对全局
+   降权依据的样本；`41158` 继续 pending。锁定 60 图及其同源变体、val/test、
+   EditBench 评测数据均未进入。
+
+3. 运行与 dry-run：真实 PROBE/TruFor/PIM，scripted target writer，固定
+   提示词哈希 `375f8f852ee4d4c0`；19/19、0 failures、43 calls、41.9 s。
+   dry-run 20/20 通过，最长输入 19,733 tokens（<20,000，未截断）。
+   60430 call_pim 切片：输入 12,625 tokens，目标 150 supervised tokens，
+   `target_in_loss=true`，调用前 JSON 证据只有 TruFor、没有 PIM；
+   PIM 返回后的 verdict 切片仍保留。复核脚本
+   `scripts/dry_run_deep_sft_v2b.py`。
+
+4. 产物：`candidates_v2b.json`（20 个目标切片）、
+   `candidates_v2b_full.json`（训练对话切片）、`candidate_list.md`、
+   `representatives.md`、`revision_record.md`、`label_distribution.md`、
+   `run_config.json`、`records.json`、`traces/`；审核入口
+   `review_platform_v2b/index.html`（原图/掩码/TruFor/PIM 图/完整 trace
+   均按候选复制，`missing` 全空）。原 v2 目录和 36 条 v1 原文/审核状态
+   未改；未重跑 60 图，未开训。生成脚本：
+   `scripts/build_deep_sft_v2b_inputs.py`、
+   `scripts/run_deep_sft_v2.py`、`scripts/build_deep_sft_v2b_review.py`、
+   `scripts/dry_run_deep_sft_v2b.py`。

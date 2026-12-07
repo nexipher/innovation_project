@@ -1,0 +1,61 @@
+{
+  "schema": "deep_sft_v2b_run_config/1",
+  "created_at": "2026-12-07T19:05:00",
+  "purpose": "Revised deep-judgement SFT candidates after preliminary_review_v2.",
+  "base_commit": "49adc25",
+  "pipeline_commit": "working-tree",
+  "prompt_hash": "375f8f852ee4d4c0",
+  "assistant_source": "scripted target writer; PROBE/TruFor/PIM are real runtime experts",
+  "request_mode": "deep",
+  "first_look": false,
+  "last_check": false,
+  "tools": [
+    "probe",
+    "trufor",
+    "pim"
+  ],
+  "samples": 19,
+  "target_slices": 20,
+  "change_types": {
+    "new": 9,
+    "rewrite": 10,
+    "reuse": 1
+  },
+  "target_actions": {
+    "verdict": 19,
+    "call_pim": 1
+  },
+  "overall_labels": {
+    "Fake": 15,
+    "Real": 2,
+    "Uncertain": 2
+  },
+  "local_labels": {
+    "Tampered": 9,
+    "Not tampered": 6,
+    "Uncertain": 4
+  },
+  "result": {
+    "records": 19,
+    "failed": 0,
+    "expert_calls": 43,
+    "elapsed_s": 41.9
+  },
+  "dry_run": {
+    "path": "sft_data/deep_sft_v2b_20261207/dry_run.json",
+    "passed": 20,
+    "failed": 0,
+    "max_length": 20000,
+    "call_target": {
+      "sample_id": "autosplice__60430__1__q95__call_pim",
+      "input_tokens": 12625,
+      "supervised_tokens": 150,
+      "target_in_loss": true,
+      "pre_target_experts": [
+        "trufor"
+      ],
+      "pim_evidence_present": false
+    }
+  },
+  "notes": "Original v2 directory preserved. No 60-image rerun; no training. 41158/62150/55107 remain pending."
+}
