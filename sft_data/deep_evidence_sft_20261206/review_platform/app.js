@@ -392,9 +392,11 @@
 
     const body = el("div", { class: "card-body" });
     const missing = candidate.missing || [];
-    if (missing.length) {
+    const sourceNotes = candidate.source_asset_notes || [];
+    if (missing.length || sourceNotes.length) {
       const missingBox = el("div", { class: "card-badges", style: "justify-content:flex-start" });
       for (const item of missing) missingBox.appendChild(chip(item, "missing"));
+      for (const item of sourceNotes) missingBox.appendChild(chip(item, "ambiguous"));
       body.appendChild(missingBox);
     }
 
@@ -464,6 +466,31 @@
         ]),
       ]),
       el("div", { class: "muted", text: candidate.offline.note || "" }),
+      assets.offline_trufor ? el("div", { class: "section" }, [
+        el("h4", { text: "TruFor 复跑图 · 仅供离线审核（不进入目标轮前证据）" }),
+        el("div", { class: "card-badges" }, [chip("复跑图", "ambiguous")]),
+        el("div", { class: "evidence-summary" }, [
+          el("div", { class: "kv" }, [
+            textNode("原轨迹分数: ", "span"),
+            el("b", { text: String(assets.offline_trufor.original_score ?? "—") }),
+          ]),
+          el("div", { class: "kv" }, [
+            textNode("复跑分数: ", "span"),
+            el("b", { text: String(assets.offline_trufor.rerun_score ?? "—") }),
+          ]),
+          el("div", { class: "kv" }, [
+            textNode("差值: ", "span"),
+            el("b", { text: String(assets.offline_trufor.score_delta ?? "—") }),
+          ]),
+        ]),
+        el("div", { class: "asset-grid" }, [
+          assetBox(assets.offline_trufor.anomaly, "TruFor 异常图（复跑）",
+            "TruFor 异常图（复跑）"),
+          assetBox(assets.offline_trufor.confidence, "TruFor 可靠性图（复跑）",
+            "TruFor 可靠性图（复跑）"),
+        ]),
+        el("div", { class: "muted", text: assets.offline_trufor.note || "" }),
+      ]) : null,
       renderMessages(candidate.offline.post_target, candidate, true),
       candidate.offline.final_verdict ? el("details", { class: "raw" }, [
         el("summary", { text: "源轨迹 final_verdict（旧/原始运行，仅供参考）" }),

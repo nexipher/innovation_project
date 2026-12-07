@@ -1,7 +1,7 @@
 window.REVIEW_DATA = {
   "schema": "deep_evidence_sft_review_platform/1",
-  "generated_at": "2026-12-07T12:27:30",
-  "source_commit": "fca62e6",
+  "generated_at": "2026-12-07T15:12:39",
+  "source_commit": "a96e17e",
   "total": 36,
   "class_labels": {
     "strong_edited": "强局部证据",
@@ -305,6 +305,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__54029__1__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__54029__1__q95.json",
         "missing": []
       },
@@ -312,6 +313,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112124_54029_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/54029_1.jpg",
@@ -648,6 +650,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__55310__1__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__55310__1__q95.json",
         "missing": []
       },
@@ -655,6 +658,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112152_55310_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/55310_1.jpg",
@@ -991,6 +995,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__45749__1__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__45749__1__q95.json",
         "missing": []
       },
@@ -998,6 +1003,7 @@ window.REVIEW_DATA = {
         "probe",
         "trufor"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112152_45749_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/45749_1.jpg",
@@ -1334,6 +1340,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__69868__0__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__69868__0__q95.json",
         "missing": []
       },
@@ -1341,6 +1348,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112152_69868_0.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/69868_0.jpg",
@@ -1692,6 +1700,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__48251__0__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__48251__0__q95.json",
         "missing": []
       },
@@ -1699,6 +1708,7 @@ window.REVIEW_DATA = {
         "probe",
         "trufor"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112153_48251_0.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/48251_0.jpg",
@@ -2035,6 +2045,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__45914__2__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__45914__2__q95.json",
         "missing": []
       },
@@ -2042,6 +2053,7 @@ window.REVIEW_DATA = {
         "probe",
         "trufor"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112156_45914_2.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/45914_2.jpg",
@@ -2378,6 +2390,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__64223__2__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__64223__2__q95.json",
         "missing": []
       },
@@ -2385,6 +2398,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112156_64223_2.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/64223_2.jpg",
@@ -2721,6 +2735,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__72548__1__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__72548__1__q95.json",
         "missing": []
       },
@@ -2728,6 +2743,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112157_72548_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/72548_1.jpg",
@@ -3200,6 +3216,7 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__40745__1__q95.json",
         "missing": []
       },
@@ -3208,6 +3225,7 @@ window.REVIEW_DATA = {
         "trufor",
         "pim"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092910_40745_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/40745_1.jpg",
@@ -3603,18 +3621,29 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__48152__0__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__48152__0__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.981143,
+          "rerun_score": 0.9811428785324097,
+          "score_delta": -1.21e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092911_48152_0.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__48152__0__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "probe",
         "trufor"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092911_48152_0.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/48152_0.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/48152_0.jpg",
@@ -4076,19 +4105,30 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__56646__0__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__56646__0__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.347043,
+          "rerun_score": 0.3470429480075836,
+          "score_delta": -5.2e-08,
+          "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092911_56646_0.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__56646__0__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "trufor",
         "pim",
         "probe"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092911_56646_0.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/56646_0.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/56646_0.jpg",
@@ -4414,17 +4454,28 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__71090__1__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__71090__1__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.980405,
+          "rerun_score": 0.9804054498672485,
+          "score_delta": 4.5e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145425_71090_1.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__71090__1__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "trufor"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145425_71090_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/71090_1.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/71090_1.jpg",
@@ -4717,6 +4768,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__51186__authentic__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__51186__authentic__q95.json",
         "missing": []
       },
@@ -4724,6 +4776,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112153_51186.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/51186.jpg",
@@ -5056,6 +5109,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__65547__authentic__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__65547__authentic__q95.json",
         "missing": []
       },
@@ -5063,6 +5117,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112153_65547.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/65547.jpg",
@@ -5491,19 +5546,30 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__40323__authentic__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__40323__authentic__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.552192,
+          "rerun_score": 0.5521920323371887,
+          "score_delta": 3.2e-08,
+          "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092910_40323.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__40323__authentic__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "probe",
         "trufor",
         "pim"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092910_40323.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/40323.jpg",
       "image_path": "dataset/AutoSplice_q95/Authentic/40323.jpg",
@@ -5867,18 +5933,29 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__60480__authentic__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__60480__authentic__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.448231,
+          "rerun_score": 0.4482308328151703,
+          "score_delta": -1.67e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155117_60480.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__60480__authentic__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "probe",
         "trufor"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155117_60480.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/60480.jpg",
       "image_path": "dataset/AutoSplice_q95/Authentic/60480.jpg",
@@ -6206,18 +6283,29 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__41158__authentic__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__41158__authentic__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.122752,
+          "rerun_score": 0.12275251001119614,
+          "score_delta": 5.1e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092910_41158.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__41158__authentic__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "probe",
         "trufor"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092910_41158.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/41158.jpg",
       "image_path": "dataset/AutoSplice_q95/Authentic/41158.jpg",
@@ -6640,19 +6728,30 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__45713__authentic__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__45713__authentic__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.5359,
+          "rerun_score": 0.535899817943573,
+          "score_delta": -1.82e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092842_45713.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__45713__authentic__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "probe",
         "trufor",
         "pim"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092842_45713.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/45713.jpg",
       "image_path": "dataset/AutoSplice_q95/Authentic/45713.jpg",
@@ -6991,6 +7090,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__67006__authentic__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__67006__authentic__q95.json",
         "missing": []
       },
@@ -6998,6 +7098,7 @@ window.REVIEW_DATA = {
         "probe",
         "trufor"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112155_67006.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/67006.jpg",
@@ -7308,6 +7409,7 @@ window.REVIEW_DATA = {
             "region": "assets/genimage__Real__96d68646-b0a2-450e-ac0a-a5a1b58aa6c8__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/genimage__Real__96d68646-b0a2-450e-ac0a-a5a1b58aa6c8__q95.json",
         "missing": []
       },
@@ -7315,6 +7417,7 @@ window.REVIEW_DATA = {
         "probe",
         "trufor"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112159_96d68646-b0a2-450e-ac0a-a5a1b58aa6c8.json",
       "source_image": "dataset/Real_q95/96d68646-b0a2-450e-ac0a-a5a1b58aa6c8.jpg",
@@ -7620,6 +7723,7 @@ window.REVIEW_DATA = {
             "region": "assets/genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/genimage__Real__b3cfabea-3cae-414b-a9e7-37f421542552__q95.json",
         "missing": []
       },
@@ -7627,6 +7731,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112200_b3cfabea-3cae-414b-a9e7-37f421542552.json",
       "source_image": "dataset/Real_q95/b3cfabea-3cae-414b-a9e7-37f421542552.jpg",
@@ -7932,6 +8037,7 @@ window.REVIEW_DATA = {
             "region": "assets/genimage__Real__e4ce4d06-00f7-456f-a17e-6049516d9668__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/genimage__Real__e4ce4d06-00f7-456f-a17e-6049516d9668__q95.json",
         "missing": []
       },
@@ -7939,6 +8045,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112200_e4ce4d06-00f7-456f-a17e-6049516d9668.json",
       "source_image": "dataset/Real_q95/e4ce4d06-00f7-456f-a17e-6049516d9668.jpg",
@@ -8283,18 +8390,29 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__44608__authentic__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__44608__authentic__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.320167,
+          "rerun_score": 0.3201667368412018,
+          "score_delta": -2.63e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155144_44608.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__44608__authentic__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "probe",
         "trufor"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155144_44608.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/44608.jpg",
       "image_path": "dataset/AutoSplice_q95/Authentic/44608.jpg",
@@ -8599,6 +8717,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__57332__authentic__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__57332__authentic__q95.json",
         "missing": []
       },
@@ -8606,6 +8725,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112155_57332.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/57332.jpg",
@@ -8985,6 +9105,7 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__60430__1__q95.json",
         "missing": []
       },
@@ -8992,6 +9113,7 @@ window.REVIEW_DATA = {
         "trufor",
         "pim"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145424_60430_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/60430_1.jpg",
@@ -9364,18 +9486,29 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__68120__2__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__68120__2__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.903581,
+          "rerun_score": 0.9035813212394714,
+          "score_delta": 3.21e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145424_68120_2.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__68120__2__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "trufor",
         "pim"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145424_68120_2.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/68120_2.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/68120_2.jpg",
@@ -9747,18 +9880,29 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__62150__1__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__62150__1__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.923629,
+          "rerun_score": 0.9236290454864502,
+          "score_delta": 4.5e-08,
+          "source_trace": "sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145425_62150_1.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__62150__1__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "trufor",
         "pim"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145425_62150_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/62150_1.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/62150_1.jpg",
@@ -10146,18 +10290,29 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__56257__2__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__56257__2__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.555646,
+          "rerun_score": 0.5556463003158569,
+          "score_delta": 3e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155116_56257_2.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__56257__2__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "trufor",
         "pim"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155116_56257_2.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/56257_2.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/56257_2.jpg",
@@ -10545,18 +10700,29 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__73185__1__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__73185__1__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.153175,
+          "rerun_score": 0.15317538380622864,
+          "score_delta": 3.84e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155116_73185_1.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__73185__1__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "trufor",
         "pim"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155116_73185_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/73185_1.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/73185_1.jpg",
@@ -10944,18 +11110,29 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__49342__0__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__49342__0__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.232489,
+          "rerun_score": 0.2324894666671753,
+          "score_delta": 4.67e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155117_49342_0.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__49342__0__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "trufor",
         "pim"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155117_49342_0.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/49342_0.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/49342_0.jpg",
@@ -11279,12 +11456,14 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__55749__0__q95.json",
         "missing": []
       },
       "expected_tools": [
         "trufor"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/coverage_contrast/traces/forensic_sft_session_20261202_145425_55749_0.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/55749_0.jpg",
@@ -11605,17 +11784,28 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__45722__1__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__45722__1__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.920268,
+          "rerun_score": 0.9202682971954346,
+          "score_delta": 2.97e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155117_45722_1.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__45722__1__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "trufor"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155117_45722_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/45722_1.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/45722_1.jpg",
@@ -12026,19 +12216,30 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__45883__1__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__45883__1__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.44205,
+          "rerun_score": 0.4420497417449951,
+          "score_delta": -2.58e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092911_45883_1.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__45883__1__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "trufor",
         "pim",
         "probe"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/traces/forensic_sft_session_20261202_092911_45883_1.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/45883_1.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/45883_1.jpg",
@@ -12390,6 +12591,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__52769__authentic__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__52769__authentic__q95.json",
         "missing": []
       },
@@ -12397,6 +12599,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112155_52769.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/52769.jpg",
@@ -12749,6 +12952,7 @@ window.REVIEW_DATA = {
             "region": "assets/autosplice__70684__authentic__q95/probe_region.png"
           }
         },
+        "offline_trufor": null,
         "trace": "traces/autosplice__70684__authentic__q95.json",
         "missing": []
       },
@@ -12756,6 +12960,7 @@ window.REVIEW_DATA = {
         "trufor",
         "probe"
       ],
+      "source_asset_notes": [],
       "missing": [],
       "source_trace": "sft_data/sft_candidates_20261127/traces/forensic_sft_session_20261128_112156_70684.json",
       "source_image": "dataset/AutoSplice_q95/Authentic/70684.jpg",
@@ -13181,18 +13386,29 @@ window.REVIEW_DATA = {
             "region": null
           }
         },
+        "offline_trufor": {
+          "anomaly": "assets/autosplice__55107__0__q95/offline_trufor_anomaly.png",
+          "confidence": "assets/autosplice__55107__0__q95/offline_trufor_confidence.png",
+          "treatment": "rerun_offline_only",
+          "note": "原轨迹缺 TruFor 图；复跑图，仅供离线审核，不进入原工具轮前证据",
+          "original_score": 0.291166,
+          "rerun_score": 0.29116642475128174,
+          "score_delta": 4.25e-07,
+          "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155116_55107_0.json",
+          "input_matches_source_trace": true,
+          "map_scope": "full_image_anomaly_and_confidence_maps"
+        },
         "trace": "traces/autosplice__55107__0__q95.json",
-        "missing": [
-          "TruFor 热图/可靠性图缺失"
-        ]
+        "missing": []
       },
       "expected_tools": [
         "trufor",
         "pim"
       ],
-      "missing": [
-        "TruFor 热图/可靠性图缺失"
+      "source_asset_notes": [
+        "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区"
       ],
+      "missing": [],
       "source_trace": "sft_data/sft_deep_local_20261202/trufor_region_20261202/traces/forensic_sft_session_20261202_155116_55107_0.json",
       "source_image": "dataset/AutoSplice_q95/Forged_JPEG100/55107_0.jpg",
       "image_path": "dataset/AutoSplice_q95/Forged_JPEG100/55107_0.jpg",

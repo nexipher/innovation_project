@@ -20,6 +20,7 @@ SFT = ROOT / "sft_data/deep_evidence_sft_20261206"
 OUT = SFT / "review_platform"
 ASSETS = OUT / "assets"
 TRACES = OUT / "traces"
+RECOVERY = OUT / "recovered_trufor"
 
 # Existing audit assets use a short source slug for the six representative
 # traces; other traces use the full sample ID in review_assets.
@@ -43,6 +44,13 @@ DATASET_LABELS = {"AutoSplice": "AutoSplice", "GenImage": "GenImage"}
 
 def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def trufor_recovery() -> dict[str, dict]:
+    path = RECOVERY / "manifest.json"
+    if not path.exists():
+        return {}
+    return {row["sample_id"]: row for row in load(path)["records"]}
 
 
 def copy_file(src: Path, dest: Path) -> str | None:
@@ -159,6 +167,31 @@ def _copy_assets(record: dict) -> tuple[dict, list[str]]:
     tools["pim"] = {"anomaly": pim_anomaly}
     tools["probe"] = {"region": probe_region}
 
+    recovery = trufor_recovery().get(sid)
+    offline_trufor = None
+    if recovery:
+        recovery_dir = RECOVERY / sid
+        offline_anomaly = copy_file(
+            recovery_dir / "trufor_anomaly.png",
+            base / "offline_trufor_anomaly.png")
+        offline_confidence = copy_file(
+            recovery_dir / "trufor_confidence.png",
+            base / "offline_trufor_confidence.png")
+        if offline_anomaly and offline_confidence:
+            offline_trufor = {
+                "anomaly": offline_anomaly,
+                "confidence": offline_confidence,
+                "treatment": "rerun_offline_only",
+                "note": recovery.get("note"),
+                "original_score": recovery.get("original_score"),
+                "rerun_score": recovery.get("rerun_score"),
+                "score_delta": recovery.get("score_delta"),
+                "source_trace": recovery.get("source_trace"),
+                "input_matches_source_trace": recovery.get(
+                    "input_matches_source_trace"),
+                "map_scope": recovery.get("map_scope"),
+            }
+
     trace_src = ROOT / record["source_trace"]
     trace_rel = None
     if trace_src.exists():
@@ -174,6 +207,7 @@ def _copy_assets(record: dict) -> tuple[dict, list[str]]:
         "mask": mask,
         "mask_status": mask_status,
         "tools": tools,
+        "offline_trufor": offline_trufor,
         "trace": trace_rel,
         "missing": missing,
     }, missing
@@ -209,13 +243,19 @@ def build_candidate(record: dict) -> dict:
             post = []
     assets, missing = _copy_assets(record)
     expected = _expected_tools(record, before, post)
+    source_asset_notes = []
     for tool in expected:
         if tool == "trufor" and (not assets["tools"]["trufor"]["anomaly"]
                                  or not assets["tools"]["trufor"]["confidence"]):
-            missing.append("TruFor 热图/可靠性图缺失")
+            if assets.get("offline_trufor"):
+                source_asset_notes.append(
+                    "原轨迹 TruFor 热图/可靠性图缺失；离线复跑图见审核区")
+            else:
+                missing.append("TruFor 热图/可靠性图缺失")
         if tool == "pim" and not assets["tools"]["pim"]["anomaly"]:
             missing.append("PIM 热图缺失")
     missing = list(dict.fromkeys(missing))
+    source_asset_notes = list(dict.fromkeys(source_asset_notes))
     return {
         "sample_id": record["sample_id"],
         "class": record.get("class"),
@@ -247,6 +287,7 @@ def build_candidate(record: dict) -> dict:
         },
         "assets": assets,
         "expected_tools": expected,
+        "source_asset_notes": source_asset_notes,
         "missing": missing,
         "source_trace": record.get("source_trace"),
         "source_image": record.get("source_image"),

@@ -63,3 +63,27 @@ def test_platform_entry_files_exist():
     for name in ("index.html", "styles.css", "app.js", "review_data.js",
                  "README.md", "data_manifest.json"):
         assert (PLATFORM / name).is_file(), name
+
+
+def test_all_sixteen_missing_trufor_sets_are_recovered_offline():
+    data = _data()
+    recovered = [item for item in data["candidates"]
+                 if item["assets"].get("offline_trufor")]
+    assert len(recovered) == 16
+    manifest = json.loads(
+        (PLATFORM / "recovered_trufor/manifest.json").read_text(encoding="utf-8"))
+    assert manifest["count"] == 16
+    assert {row["sample_id"] for row in manifest["records"]} == {
+        item["sample_id"] for item in recovered}
+    for item in recovered:
+        offline = item["assets"]["offline_trufor"]
+        assert offline["treatment"] == "rerun_offline_only"
+        assert offline["input_matches_source_trace"] is True, item["sample_id"]
+        assert abs(offline["score_delta"]) <= 1e-6, item["sample_id"]
+        for key in ("anomaly", "confidence"):
+            assert (PLATFORM / offline[key]).is_file(), (item["sample_id"], key)
+            assert offline[key].endswith(f"offline_trufor_{key}.png")
+        assert item["missing"] == []
+        assert any("离线复跑图见审核区" in note
+                   for note in item["source_asset_notes"])
+

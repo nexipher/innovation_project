@@ -24,10 +24,14 @@ sft_data/deep_evidence_sft_20261206/review_platform/index.html
 - 页面底部有 3 条 60 图评测侧参照（Wukong、44747 edited、51724 authentic），
   只读且不进入训练候选/导出训练清单。
 
-## 缺图
+## 缺图与复跑图
 
 原图已复制到 `assets/<sample_id>/`；掩码、TruFor 异常/可靠性图或 PIM 热图
 在源材料中不存在时，条目会显示“缺图”标签和对应占位，不会静默省略。
+
+16 条候选的原轨迹没有 TruFor 图；这些条目使用同输入、同权重、同预处理
+复跑的异常/可靠性图，只放在“离线审核区”，标注“复跑图，仅供离线审核”，
+不回填到原工具轮前证据。复跑清单与分数差见 `recovered_trufor/manifest.json`。
 
 ## 文件
 
