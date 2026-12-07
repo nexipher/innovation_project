@@ -10851,3 +10851,102 @@ max_length=28,000；视觉塔冻结并在 `no_grad` 下前向；全部专家图�
 
    本轮代码/结果提交 `b14dae45`，推送
    `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.107 2026-12-07 v2c 第一轮 LoRA 小试与 12 图三臂对照
+
+在 `exp/sft-deep-evidence-20261206`、以 `2f335740`（§14.106）为基础，
+用 48 GB vGPU 完成 v2c 第一轮 LoRA 小试，并在 12 张锁定图上对照
+「旧 Base（41cb7b67）→ 当前 Base → 当前 LoRA」。本轮到 40 步训练和
+12 图对照为止，不重跑完整 60 图，不调整推理规则。
+
+1. **12 图锁定**（从原 60 图清单中选，两组共用同一清单）：
+   - 极高 PROBE 生成图：Wukong `425_wukong_image188`（0.999958）、
+     Midjourney `303_midjourney_198`（0.999782）、SD15
+     `836_sdv5_00039`（0.99997，旧 Base 局部 Tampered 误报）。
+   - 高 PROBE 真图：`autosplice__67476__authentic`（0.843676，
+     旧 Base Fake 误报）。
+   - 隐蔽局部编辑：`autosplice__41587__edited`（0.002675/0.856424）、
+     `autosplice__44747__edited`（0.960379/0.997311）、
+     `autosplice__63067__edited`（0.941916/0.278338），均有真值掩码。
+   - 水印高响应：`eb_gen_024_cat__original`（0.754647，Imagen 水印）、
+     `eb_gen_045_letter_style_outdoor__original`（0.935257）。
+   - 普通真图：`genimage__Real__9e373e39...`（0.000208）、
+     `mnw__Real__DIVK_0814`（0.004989）、
+     `autosplice__55762__authentic`（0.001551）。
+   五张指定图（Wukong、67476 authentic、41587 edited、44747 edited、
+   EB 024 original）全部在列；清单写入
+   `sft_data/deep_lora12_20261207/samples_12.json`，记录 60 图来源
+   sha256。
+
+2. **训练**：从原始 Qwen3-VL-8B-Instruct 初始化新 adapter，用
+   `candidates_v2c_full.json` 的 20 个监督切片训练 **2 epoch、40 个
+   优化步**；沿用 48 GB 预检通过的配置：语言侧 attention + MLP
+   （q/k/v/o、gate/up/down）、rank=32、alpha=64、dropout=0.05、
+   AdamW lr=1e-4、BF16、gradient checkpointing
+   `use_reentrant=False`、micro-batch=1、gradient accumulation=1、
+   max_length=28,000；完整多图输入，只监督各切片
+   `target_assistant_index` 指定的目标轮。保存最终 adapter、实跑
+   配置、逐步日志和汇总。运行错误时记录阶段和已完成步数后停止。
+
+3. **推理对照**：用当前管线（HEAD `2f335740`）分别跑 12 张 Base 和
+   12 张 LoRA。两组同一 Qwen 快照、同一提示词、同一专家缓存
+   （baseline60 cache）、同一推理参数（greedy、non-thinking、
+   max_new_tokens=1024、FIRST LOOK=false、LAST CHECK=true、
+   candidate_exclusion=on、tools=probe/trufor/pim），唯一变量是
+   `--adapter`。旧 Base 直接复用 41cb7b67 在 60 图批次里的这 12 条
+   记录及 trace，不重跑。
+
+4. **报告**：训练耗时、loss、峰值显存；逐图三臂总体裁决、局部判定
+   与定位（有掩码图算 IoU）、弃权、误报、实际工具调用；重点分析
+   PROBE 高低分采纳、局部强证据是否被压低、水印误判、PIM 补测 vs
+   直接结案；给出代表性改判的模型原文和 trace 路径。产物写入
+   `sft_data/deep_lora12_20261207/`，adapter 路径写入 plan；提交并
+   推送实验分支。
+
+5. 执行结果（2026-12-07）：
+   - **训练 40/40 步完成**，总耗时 **521.683 s**（平均 12.874 s/步，
+     最大 22.057 s），loss 均值 **0.771263**、首步 0.881086、末步
+     0.779359；epoch 1 均值 0.971284、epoch 2 均值 0.571243。峰值
+     allocated **38.878 GB**、reserved **39.911 GB**；
+     `lora_B_nonzero=252/252`，参数范数 51.856118→52.758149。
+     Adapter：`sft_data/deep_sft_v2c_lora_20261207/adapter/`（334 MB）；
+     配置/逐步日志：同目录 `train_summary.json`、`train_log.jsonl`、
+     `train.log`、`train_report.md`。
+   - **12 图两臂推理均 12/12、0 failures**；当前 Base 总耗时 1054.0 s，
+     当前 LoRA 590.2 s；两组同一 Qwen、提示词哈希
+     `375f8f852ee4d4c0`、同一 baseline60 专家缓存、同一推理参数与
+     开关，唯一变量是 adapter。
+   - **三臂总览（旧 Base / 当前 Base / 当前 LoRA）**：总体判对
+     10/9/9；弃权 0/3/1；真图误报 1/0/1；编辑局部 Tampered 0/2/0；
+     未编辑局部误报 3/0/0；IoU mask-bbox 0/0.473/0，mask-pixel
+     0/0.380/0；专家调用 30/34/18；PIM 调用 6/10/**0**；平均耗时
+     93.61/87.83/49.19 s。
+   - **旧 Base → 当前 Base**：PROBE 投递修订后，41587/44747 由漏检
+     改为 Fake/Tampered，水印局部误报 3→0；代价是 67476 Fake→
+     Uncertain、9e373e/55762 Real→Uncertain，弃权 0→3。当前 Base
+     仍有两处报告与 tool_status 不一致（EB 024 已测三工具却写“局部
+     未测量”；9e373e 报告同时写“未测量”“已测量”“需进一步调用”）。
+   - **当前 Base → 当前 LoRA**：调用从 34 降到 18，PIM 从 10 张降到
+     **0 张**，局部检测 2/3→0/3、IoU 0.473→0；67476 从 Uncertain
+     变回 Fake（高档 PROBE 真图误报回归），41587 从 Fake/Tampered
+     变回 Real/Not（TruFor 0.856 被解释为天空/云层），44747 局部
+     Tampered→Uncertain；55762 由 Uncertain 改对 Real。LoRA 的
+     EB 024 报告正确写出“Imagen 水印是非内容结构”，但只测了
+     probe+trufor；其余多张只调 PROBE 后直接结案。总体判对与当前
+     Base 同为 9/12，但错误结构和取证行为明显不同。
+   - 产物：`sft_data/deep_lora12_20261207/samples_12.json`、
+     `selection.md`、`base/`、`lora/`、`comparison/{summary.json,
+     per_image.json,per_image.csv,report.md,analysis.md,cases.md}`；
+     旧 Base 12 条记录在 `old_base_records.json`。代表性原文和 trace
+     见 `comparison/cases.md` 与 `analysis.md`。
+   - 边界：12 图、2 epoch/40 步；LoRA 表现出目标答复风格模仿和
+     取证收缩，不能外推；本轮不调整推理规则、不启动整批训练。
+
+   本轮代码/结果提交 `ad0e5379`，推送
+   `origin/exp/sft-deep-evidence-20261206`。Adapter 二进制
+   （349,251,312 B，sha256 `cd0f48c2...`）保留在本地
+   `sft_data/deep_sft_v2c_lora_20261207/adapter/adapter_model.safetensors`，
+   因超过 GitHub 单文件 100 MB 限制未入库；配置、tokenizer 和 sha256
+   清单已提交。
+
+
