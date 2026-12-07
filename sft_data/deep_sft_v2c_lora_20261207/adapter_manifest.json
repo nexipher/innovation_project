@@ -1,0 +1,25 @@
+{
+  "schema": "deep_sft_v2c_lora_adapter/1",
+  "adapter_dir": "sft_data/deep_sft_v2c_lora_20261207/adapter",
+  "adapter_model": {
+    "file": "adapter_model.safetensors",
+    "bytes": 349251312,
+    "sha256": "cd0f48c24d707c21569c8bbd5a3446d3ca0c017aac803092248de605c7a78378"
+  },
+  "base_model": "/root/.cache/huggingface/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "lora": {
+    "r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "up_proj",
+      "q_proj",
+      "down_proj",
+      "o_proj",
+      "k_proj",
+      "v_proj",
+      "gate_proj"
+    ]
+  },
+  "note": "The 334 MB adapter binary stays on local disk; it exceeds the GitHub 100 MB single-file limit. The adapter config, tokenizer and this manifest are tracked."
+}
