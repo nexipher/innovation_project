@@ -10536,4 +10536,5 @@ coverage 的证据归属，再交付 36 条候选的静态审核平台。旧的 
    `missing` 全空）。v2 生成脚本：`scripts/build_deep_sft_v2_inputs.py`、
    `scripts/run_deep_sft_v2.py`、`scripts/build_deep_sft_v2_review.py`。
    36 条 v1 候选原文/审核状态未改，未重生成 v1 轨迹，未开训；等审核后
-   再决定训练。
+   再决定训练。本轮提交 `5d5a621`，已推送
+   `origin/exp/sft-deep-evidence-20261206`。
