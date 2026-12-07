@@ -1016,9 +1016,20 @@ def _token_direction(token: dict) -> Tuple[Optional[str], Optional[float], str]:
     # 所以自成一类基础，冲突仍交人工裁决。`Uncertain` 是"这个数值不承载方向"。
     pack_direction = token.get("direction_for_this_value")
     if pack_direction:
-        if pack_direction == "Uncertain":
+        text = str(pack_direction).strip()
+        lowered = text.lower()
+        if text == "Uncertain" or "no_direction" in lowered:
             return None, None, "registry_rule:no_direction"
-        return ("Fake" if pack_direction == "AI-generated" else "Real"), None, "registry_rule"
+        if text == "AI-generated" or "ai-generated" in lowered and "not automatic" not in lowered:
+            return "Fake", None, "registry_rule"
+        if text == "Real":
+            return "Real", None, "registry_rule"
+        # Five-band delivery sentences: only the strengthening bands carry a
+        # fake direction; "weakens ... not Real", "near threshold ..." and the
+        # local-tool "above/below ..." sentences carry none here.
+        if "strengthen" in lowered and "not enough" not in lowered:
+            return "Fake", None, "registry_rule"
+        return None, None, "registry_rule:no_direction"
     likelihood = token.get("calibrated_likelihood") or {}
     real = likelihood.get("Real")
     fake = likelihood.get("Fake")

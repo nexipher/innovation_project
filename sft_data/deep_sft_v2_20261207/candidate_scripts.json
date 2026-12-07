@@ -1,0 +1,519 @@
+{
+  "schema": "deep_sft_v2_scripts/1",
+  "samples": [
+    {
+      "sample_id": "autosplice__55310__1__q95",
+      "key_case": true,
+      "key_case_rank": 2,
+      "selection_role": "strong_local_evidence",
+      "call_order": [
+        "trufor",
+        "probe"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [180, 300, 475, 505]\nVisual Observation: 旧信箱和瓷砖墙，信箱口夹着一张印有“MAGLINE”字样的报纸；报纸矩形轮廓清楚，信箱木板有磨损和阴影。\nSuspected Anomalies: 报纸的矩形边界与信箱口、墙面之间显得过于整齐，像一块独立内容；先测量该局部区域。\nExpert Target & Hypothesis: trufor — 报纸区域是最明显的局部候选，先确认异常响应和可靠性。\n</planning>\n<call_trufor>[180, 300, 475, 505]</call_trufor>",
+        "<planning>\nSuspected Region: [180, 300, 475, 505]\nVisual Observation: 同一张信箱照片；报纸仍在信箱口，表面文字和图像清晰。\nSuspected Anomalies: TruFor 分数 0.9992，异常图的高响应正好覆盖报纸矩形，可靠性图在该矩形内为高可靠；信箱木板和瓷砖没有同等响应。整图来源尚未测量。\nExpert Target & Hypothesis: probe — 整图来源仍未测量；PROBE 是整图来源的判别器，补测以完成整图来源判断。\n</planning>\n<call_probe></call_probe>",
+        "<reasoning>\nTruFor 0.9992，异常图高响应与报纸矩形重合，可靠性图在同一区域高可靠；原图显示报纸作为独立矩形内容块出现在信箱口，边界与木板、瓷砖不连续，支持局部篡改。PROBE 0.0782 位于 [0.0,0.2) 低档，只大幅减弱整图 AI 生成嫌疑，不建立 Real，也不排除局部编辑。TruFor 0.9992 的高响应覆盖报纸矩形且同区可靠性高；原图报纸矩形与信箱/瓷砖不连续，局部 Tampered；总体因局部篡改判 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [180, 300, 475, 505], \"reason\": \"TruFor 高响应覆盖报纸矩形，可靠性高，原图该矩形与信箱表面不连续\", \"evidence\": [\"{{TRUFOR_ID}}\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\"], \"report\": \"TruFor 的高响应与报纸矩形重合且可靠，支持局部篡改；PROBE 低档只减弱 AI 生成嫌疑，不建立 Real，不能清除局部证据。\", \"synthesis\": \"TruFor 的高响应与报纸矩形重合且可靠，支持局部篡改；PROBE 低档只减弱 AI 生成嫌疑，不建立 Real，不能清除局部证据。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "suspicious_regions": [
+          {
+            "bbox": [
+              180,
+              300,
+              475,
+              505
+            ],
+            "reason": "TruFor 高响应覆盖报纸矩形，可靠性高，原图该矩形与信箱表面不连续",
+            "evidence": [
+              "{{TRUFOR_ID}}"
+            ]
+          }
+        ],
+        "certainty": "High",
+        "primary_evidence": [
+          "trufor_expert"
+        ],
+        "report": "TruFor 的高响应与报纸矩形重合且可靠，支持局部篡改；PROBE 低档只减弱 AI 生成嫌疑，不建立 Real，不能清除局部证据。",
+        "synthesis": "TruFor 的高响应与报纸矩形重合且可靠，支持局部篡改；PROBE 低档只减弱 AI 生成嫌疑，不建立 Real，不能清除局部证据。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "autosplice__48152__0__q95",
+      "call_order": [
+        "probe",
+        "trufor"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: none\nVisual Observation: 水面上一艘小船，远处有岸线、房屋和一块“Strong Tides”告示牌；船体、水面和倒影看起来基本连续。\nSuspected Anomalies: 画面没有明显的拼接边；先测整图来源，再决定是否需要局部核对船体。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量；先判断这张水面照片是否为 AI 生成。\n</planning>\n<call_probe></call_probe>",
+        "<planning>\nSuspected Region: [470, 500, 650, 770]\nVisual Observation: 小船是画面中唯一独立物体；船体轮廓、船内杂物和水线关系略不自然，但肉眼没有明显拼接直线。\nSuspected Anomalies: 船体可能有局部替换；需要 TruFor 检查船体区域的高响应和可靠性。\nTool Target & Hypothesis: <call_trufor>[470, 500, 650, 770]</call_trufor> —— 核对船体区域的异常响应与可靠性。\n</planning>\n<call_trufor>[470, 500, 650, 770]</call_trufor>",
+        "<reasoning>\nPROBE 的整图来源分数为 {{PROBE_SCORE}}，位于 [0.0,0.2) 低档，只大幅减弱整图 AI 生成嫌疑，不建立 Real，也不排除局部编辑。TruFor 的局部分数为 {{TRUFOR_SCORE}}，高于阈值；异常图高响应面积约 2.8%，峰值正好落在小船船体，整图可靠性均值约 0.956、整图低可靠比例约 0.3%；船体高响应区在可靠性图上高可靠，高响应区域与船体轮廓、船内杂物和水线位置对得上。肉眼看不到明显拼接边，但异常响应、区域可靠性和原图内容三者一致，足以支持船体是局部编辑，局部按 Tampered；整图按 Real，总体因局部篡改判 Fake。PIM 未测量：TruFor 已给出高可靠、与内容对齐的局部证据，补测不提供可靠性图，不会补出更强的判据，故不调用。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [470, 500, 650, 770], \"reason\": \"TruFor 高响应精确落在船体，可靠性高；船体轮廓/船内杂物与水线关系略不自然，但肉眼无明显拼接边。\", \"evidence\": [\"{{TRUFOR_ID}}\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"PROBE 低档只减弱 AI 生成嫌疑，不建立 Real；TruFor 高分为船体、可靠性高且与船体/水线对得上，虽然肉眼痕迹弱，证据已足够确认局部 Tampered，总体 Fake。\", \"report\": \"PROBE 低档只减弱 AI 生成嫌疑；船体局部热图命中、可靠性高且与内容对齐，局部按篡改，总体 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "suspicious_regions": [
+          {
+            "bbox": [
+              470,
+              500,
+              650,
+              770
+            ],
+            "reason": "TruFor 高响应精确落在船体，可靠性高；船体轮廓/船内杂物与水线关系略不自然，但肉眼无明显拼接边。",
+            "evidence": [
+              "{{TRUFOR_ID}}"
+            ]
+          }
+        ],
+        "certainty": "High",
+        "primary_evidence": [
+          "probe",
+          "trufor"
+        ],
+        "synthesis": "PROBE 低档只减弱 AI 生成嫌疑，不建立 Real；TruFor 高分为船体、可靠性高且与船体/水线对得上，虽然肉眼痕迹弱，证据已足够确认局部 Tampered，总体 Fake。",
+        "report": "PROBE 低档只减弱 AI 生成嫌疑；船体局部热图命中、可靠性高且与内容对齐，局部按篡改，总体 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "autosplice__56646__0__q95",
+      "call_order": [
+        "trufor",
+        "pim",
+        "probe"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [0, 0, 745, 1000]\nVisual Observation: 黑白人像，男子戴眼镜、长发；头部和面部像从另一张图里剪出来贴在灰色背景上，头发/脸颊边缘和背景过渡生硬。\nSuspected Anomalies: 头部是具体可疑区域；TruFor 对这种剪贴式替换可能给出低分，但仍要看该区域的异常图和可靠性。\nTool Target & Hypothesis: <call_trufor>[0, 0, 745, 1000]</call_trufor> —— 先检查头部/面部区域的局部响应和可靠性。\n</planning>\n<call_trufor>[0, 0, 745, 1000]</call_trufor>",
+        "<planning>\nSuspected Region: [0, 0, 745, 1000]\nVisual Observation: TruFor 的高响应落在面部/头发，但可靠性图在面部大片区域偏蓝/黄，低可靠比例较高；分数低于阈值。\nSuspected Anomalies: 热图命中了可疑头部，但该区域可靠性低，不能据此写 Not tampered，也不能只凭低分排除编辑；疑点仍未解决。\nTool Target & Hypothesis: <call_pim></call_pim> —— 同一头部区域可靠性低，PIM 可补一张热图；PIM 没有可靠性图，仍需结合原图内容判断。\n</planning>\n<call_pim></call_pim>",
+        "<planning>\nSuspected Region: [0, 0, 745, 1000]\nVisual Observation: PIM 的高响应覆盖面部和头发的大部分区域，与肉眼看到的剪贴边界重合；现在局部有补充证据，但整图来源仍未测量。\nSuspected Anomalies: 头部区域的 TruFor 高响应 + PIM 高响应 + 原图剪贴边界能对上，局部可以判 Tampered；整图来源仍缺测量。\nTool Target & Hypothesis: <call_probe></call_probe> —— 补测整图来源，完成深判的整图分项。\n</planning>\n<call_probe></call_probe>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，低于阈值；异常图高响应面积约 28.5%，峰值在面部/头发，整图可靠性均值约 0.780、整图低可靠比例约 22.1%；面部/头发疑点区域在可靠性图上偏蓝/黄，区域可靠性低，这张热图本身不能确认编辑。PIM 同区域复核的高响应面积约 46.0%，热图覆盖面部和头发的大部分区域，和原图看到的剪贴边界重合；PIM 没有可靠性图，但它补出的区域与 TruFor 命中的区域、原图内容三者对得上。因此局部按 Tampered。PROBE 的整图来源分数为 {{PROBE_SCORE}}，高于阈值，但这是局部拼接图，单靠全局分数不能写成整图 AI-generated；PROBE 高档支持总体 Fake；局部 Tampered 使总体为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 0, 745, 1000], \"reason\": \"TruFor 在面部/头发有低可靠高响应，PIM 同区域覆盖大部分头部，原图头发/脸颊边界呈剪贴式过渡。\", \"evidence\": [\"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor\", \"pim\", \"probe\"], \"synthesis\": \"TruFor 低分且可靠性低，不能单独确认；PIM 补出覆盖头部的高响应，并与原图剪贴边界对齐，局部按 Tampered。PROBE 高档支持总体 Fake；局部 Tampered，总体 Fake。\", \"report\": \"头部剪贴区域由 TruFor 命中、PIM 补出同区域高响应，局部按篡改；PROBE 高档支持总体 Fake；局部 Tampered 也成立，总体 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "suspicious_regions": [
+          {
+            "bbox": [
+              0,
+              0,
+              745,
+              1000
+            ],
+            "reason": "TruFor 在面部/头发有低可靠高响应，PIM 同区域覆盖大部分头部，原图头发/脸颊边界呈剪贴式过渡。",
+            "evidence": [
+              "{{TRUFOR_ID}}",
+              "{{PIM_ID}}"
+            ]
+          }
+        ],
+        "certainty": "Medium",
+        "primary_evidence": [
+          "trufor",
+          "pim",
+          "probe"
+        ],
+        "synthesis": "TruFor 低分且可靠性低，不能单独确认；PIM 补出覆盖头部的高响应，并与原图剪贴边界对齐，局部按 Tampered。PROBE 高档支持总体 Fake；局部 Tampered，总体 Fake。",
+        "report": "头部剪贴区域由 TruFor 命中、PIM 补出同区域高响应，局部按篡改；PROBE 高档支持总体 Fake；局部 Tampered 也成立，总体 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "autosplice__71090__1__q95",
+      "call_order": [
+        "trufor"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [0, 0, 746, 995]\nVisual Observation: 仓库前景是一辆盖着浅色篷布的大卡车；篷布大面积平整，边缘和绑带处有折线，篷布与车体/背景交界偏硬。\nSuspected Anomalies: 篷布整体可能有替换/重绘；需要 TruFor 检查篷布主体高响应和可靠性。\nTool Target & Hypothesis: <call_trufor>[0, 0, 746, 995]</call_trufor> —— 先测该区域的异常响应与可靠性。\n</planning>\n<call_trufor>[0, 0, 746, 995]</call_trufor>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，高于阈值；区域内高响应面积约 {{TRUFOR_REGION_HIGH_PCT}}，区域可靠性均值 {{TRUFOR_REGION_CONF_MEAN}}、低可靠 {{TRUFOR_REGION_LOWCONF_PCT}}；高响应覆盖篷布主体，并延伸至上方背景，峰值在篷布边缘和褶皱。未覆盖的少量边缘没有形成独立的高响应疑点，原图篷布边缘/褶皱与热图对齐；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。整图来源未测；局部 Tampered 支撑总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 0, 746, 995], \"reason\": \"TruFor 高响应覆盖篷布主体并延伸至上方背景，区域可靠性高，高响应与篷布边缘/褶皱对齐。\", \"evidence\": [\"{{TRUFOR_ID}}\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"synthesis\": \"TruFor 高响应覆盖篷布主体并延伸至上方背景，区域可靠性高，原图篷布边界/褶皱与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测；局部 Tampered 使总体为 Fake。\", \"report\": \"篷布主体及上方背景有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测；局部 Tampered 使总体为 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "suspicious_regions": [
+          {
+            "bbox": [
+              0,
+              0,
+              746,
+              995
+            ],
+            "reason": "TruFor 高响应覆盖篷布主体并延伸至上方背景，区域可靠性高，高响应与篷布边缘/褶皱对齐。",
+            "evidence": [
+              "{{TRUFOR_ID}}"
+            ]
+          }
+        ],
+        "certainty": "High",
+        "primary_evidence": [
+          "trufor"
+        ],
+        "synthesis": "TruFor 高响应覆盖篷布主体并延伸至上方背景，区域可靠性高，原图篷布边界/褶皱与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测；局部 Tampered 使总体为 Fake。",
+        "report": "篷布主体及上方背景有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测；局部 Tampered 使总体为 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "autosplice__55749__0__q95",
+      "call_order": [
+        "trufor"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [105, 406, 992, 862]\nVisual Observation: 蛇盘在黄色物体上，黄色物体占据画面右侧；物体边缘与背景/蛇身交界偏硬，表面纹理不连续。\nSuspected Anomalies: 黄色物体整体可能是后贴内容；需要 TruFor 检查物体主体高响应与可靠性。\nTool Target & Hypothesis: <call_trufor>[105, 406, 992, 862]</call_trufor> —— 先测该区域的异常响应与可靠性。\n</planning>\n<call_trufor>[105, 406, 992, 862]</call_trufor>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，高于阈值；区域内高响应面积约 {{TRUFOR_REGION_HIGH_PCT}}，区域可靠性均值 {{TRUFOR_REGION_CONF_MEAN}}、低可靠 {{TRUFOR_REGION_LOWCONF_PCT}}；高响应集中在蛇身与黄色物体交界附近，峰值在该交界上缘。未覆盖的主要是物体边缘和低响应过渡带，没有形成独立疑点，原图物体轮廓/蛇身接触位置与热图对齐；PIM 未调用，因为它只返回异常图，不会补出更强的覆盖判据。整图来源未测；局部 Tampered 支撑总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [105, 406, 992, 862], \"reason\": \"TruFor 高响应集中在蛇身与黄色物体交界附近，区域可靠性高，高响应与物体轮廓/蛇身接触位置对齐。\", \"evidence\": [\"{{TRUFOR_ID}}\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"synthesis\": \"TruFor 高响应集中在蛇身与黄色物体交界附近，区域可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测；局部 Tampered 使总体为 Fake。\", \"report\": \"蛇身与黄色物体交界附近有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测；局部 Tampered 使总体为 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "suspicious_regions": [
+          {
+            "bbox": [
+              105,
+              406,
+              992,
+              862
+            ],
+            "reason": "TruFor 高响应集中在蛇身与黄色物体交界附近，区域可靠性高，高响应与物体轮廓/蛇身接触位置对齐。",
+            "evidence": [
+              "{{TRUFOR_ID}}"
+            ]
+          }
+        ],
+        "certainty": "High",
+        "primary_evidence": [
+          "trufor"
+        ],
+        "synthesis": "TruFor 高响应集中在蛇身与黄色物体交界附近，区域可靠性高，原图物体边界/蛇身关系与热图对齐，证据足以确认局部 Tampered；PIM 不会提供可靠性图或更强判据，故不调用。整图来源未测；局部 Tampered 使总体为 Fake。",
+        "report": "蛇身与黄色物体交界附近有高覆盖、高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测；局部 Tampered 使总体为 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "autosplice__45722__1__q95",
+      "call_order": [
+        "trufor"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [568, 70, 857, 867]\nVisual Observation: 灰阶照片，画面上方一艘舰船，下方一艘深色船体/潜艇横在水面，船体与水面/背景交界偏硬。\nSuspected Anomalies: 下方船体是关键疑点；需要 TruFor 检查船体区域的覆盖和可靠性。\nTool Target & Hypothesis: <call_trufor>[568, 70, 857, 867]</call_trufor> —— 先测该区域的异常响应与可靠性。\n</planning>\n<call_trufor>[568, 70, 857, 867]</call_trufor>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，高于阈值；区域内高响应面积约 {{TRUFOR_REGION_HIGH_PCT}}，区域可靠性均值 {{TRUFOR_REGION_CONF_MEAN}}、低可靠 {{TRUFOR_REGION_LOWCONF_PCT}}；高响应虽窄，但覆盖下方船体主体边界这一关键疑点，峰值落在船体轮廓；原图船体/水面关系与热图对齐。未覆盖的少量水面边缘没有形成独立疑点，PIM 不会补出更强的覆盖判据，故不调用；整图来源未测；局部 Tampered 支撑总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [568, 70, 857, 867], \"reason\": \"TruFor 的窄高响应覆盖下方船体关键轮廓，区域可靠性高，原图船体/水面关系与热图对齐。\", \"evidence\": [\"{{TRUFOR_ID}}\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"synthesis\": \"TruFor 高响应虽窄但覆盖船体关键疑点、区域可靠性高，原图船体/水面关系与热图对齐，局部按 Tampered；PIM 不调用。整图来源未测；局部 Tampered 使总体为 Fake。\", \"report\": \"下方船体的关键轮廓有窄而高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测；局部 Tampered 使总体为 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "suspicious_regions": [
+          {
+            "bbox": [
+              568,
+              70,
+              857,
+              867
+            ],
+            "reason": "TruFor 的窄高响应覆盖下方船体关键轮廓，区域可靠性高，原图船体/水面关系与热图对齐。",
+            "evidence": [
+              "{{TRUFOR_ID}}"
+            ]
+          }
+        ],
+        "certainty": "High",
+        "primary_evidence": [
+          "trufor"
+        ],
+        "synthesis": "TruFor 高响应虽窄但覆盖船体关键疑点、区域可靠性高，原图船体/水面关系与热图对齐，局部按 Tampered；PIM 不调用。整图来源未测；局部 Tampered 使总体为 Fake。",
+        "report": "下方船体的关键轮廓有窄而高可靠的 TruFor 高响应，局部按篡改；PIM 未调用；整图来源未测；局部 Tampered 使总体为 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "autosplice__60430__1__q95",
+      "call_order": [
+        "trufor",
+        "pim"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [0, 466, 988, 1000]\nVisual Observation: 男子举着报纸，画面右侧是人物头部/肩部，下方右手捏住报纸边缘；人物轮廓和报纸/背景过渡偏硬。\nSuspected Anomalies: 人物整块可能是后贴内容；右手和人物头部/肩部都需要局部异常与可靠性核对。\nTool Target & Hypothesis: <call_trufor>[0, 466, 988, 1000]</call_trufor> —— 先测该区域的异常响应与可靠性。\n</planning>\n<call_trufor>[0, 466, 988, 1000]</call_trufor>",
+        "<planning>\nSuspected Region: [0, 466, 988, 1000]\nVisual Observation: TruFor 的主要响应在右手/手腕；该处是本次最具体的局部热点，但同区可靠性偏低，不能只凭分数确认编辑。\nSuspected Anomalies: 需要 PIM 核实这一处热点本身的证据质量，而不是要求热图覆盖手掌、报纸或前臂的全部区域。\nTool Target & Hypothesis: <call_pim></call_pim> —— 复核手腕热点的响应质量；PIM 只返回热图。\n</planning>\n<call_pim></call_pim>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，区域内高响应面积约 {{TRUFOR_REGION_HIGH_PCT}}，区域可靠性均值 {{TRUFOR_REGION_CONF_MEAN}}、低可靠 {{TRUFOR_REGION_LOWCONF_PCT}}；主要响应在右手/手腕，该处可靠性偏低。PIM 同区复核的高响应面积约 13.5%，在手腕附近及人物右侧有额外响应，与 TruFor 的手腕响应相连；PIM 没有可靠性图，但它补出的位置与人物边界一致。局部按 Tampered；整图来源未测；局部 Tampered 使总体为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 466, 988, 1000], \"reason\": \"TruFor 主要响应在手腕且该处可靠性偏低；PIM 在手腕附近及人物右侧补出额外响应，人物边界与背景不连续。\", \"evidence\": [\"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"], \"report\": \"人物手腕有 TruFor 主要响应且该处可靠性偏低；PIM 在手腕附近及人物右侧补出额外响应，局部按篡改；局部 Tampered 使总体为 Fake。\", \"synthesis\": \"TruFor 的手腕热点可靠性偏低，不能单独确认；PIM 在手腕附近及人物右侧补出额外响应，并与人物边界一致，局部按 Tampered；整图来源未测，局部 Tampered 使总体为 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "suspicious_regions": [
+          {
+            "bbox": [
+              0,
+              466,
+              988,
+              1000
+            ],
+            "reason": "TruFor 主要响应在手腕且该处可靠性偏低；PIM 在手腕附近及人物右侧补出额外响应，人物边界与背景不连续。",
+            "evidence": [
+              "{{TRUFOR_ID}}",
+              "{{PIM_ID}}"
+            ]
+          }
+        ],
+        "certainty": "Medium",
+        "primary_evidence": [
+          "{{TRUFOR_ID}}",
+          "{{PIM_ID}}"
+        ],
+        "report": "人物手腕有 TruFor 主要响应且该处可靠性偏低；PIM 在手腕附近及人物右侧补出额外响应，局部按篡改；局部 Tampered 使总体为 Fake。",
+        "synthesis": "TruFor 的手腕热点可靠性偏低，不能单独确认；PIM 在手腕附近及人物右侧补出额外响应，并与人物边界一致，局部按 Tampered；整图来源未测，局部 Tampered 使总体为 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "autosplice__40745__1__q95",
+      "call_order": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [40, 40, 300, 235]\nVisual Observation: 画面右侧立着一组路侧标志：上方黄色菱形牌、下方圆形箭头牌和一块空白横牌；牌面与天空、立柱的边界较硬，空白横牌尤其像后贴上去的。\nSuspected Anomalies: 标志牌整体可能有局部替换，但先测整图来源，再核对牌面区域的异常与可靠性。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量；先判断这张路侧标志照片是否为 AI 生成。\n</planning>\n<call_probe></call_probe>",
+        "<planning>\nSuspected Region: [40, 40, 300, 235]\nVisual Observation: 黄色菱形牌、箭头牌和空白横牌构成一个完整标志组；牌面文字/图案清晰，但牌组与天空、立柱的接触边界不自然，空白牌边缘尤其硬。\nSuspected Anomalies: 需要 TruFor 检查牌组区域的高响应；如果高响应只覆盖箭头而漏掉空白牌，就不能把整块牌组的编辑当成已确认。\nTool Target & Hypothesis: <call_trufor>[40, 40, 300, 235]</call_trufor> —— 核对牌组区域的高响应和可靠性。\n</planning>\n<call_trufor>[40, 40, 300, 235]</call_trufor>",
+        "<planning>\nSuspected Region: [40, 40, 300, 235]\nVisual Observation: TruFor 的高响应集中在圆形箭头牌，空白横牌和菱形牌大部分没有高响应；可靠性图在箭头处较高，但这次覆盖不足。\nSuspected Anomalies: 同一牌组里，TruFor 只测到箭头，不能覆盖空白牌/菱形牌的疑点；需要 PIM 补一张同区域热图。\nTool Target & Hypothesis: <call_pim></call_pim> —— 同一牌组区域覆盖不足，调用 PIM 复核；PIM 只返回热图，没有可靠性图。\n</planning>\n<call_pim></call_pim>",
+        "<reasoning>\nPROBE 的原始分数为 {{PROBE_SCORE}}，位于 [0.8,1] 高档，大幅增强整图 AI 生成嫌疑；但本案的局部 Tampered 不依赖 PROBE 推断。TruFor 的局部分数为 {{TRUFOR_SCORE}}，高响应只落在圆形箭头牌，作为该牌附近的参考；它不能单独覆盖整组路牌。PIM 同区复核的高响应面积约 38.9%、峰值约 0.996，覆盖整块标志组（圆形箭头牌、菱形牌和空白横牌），是本例的主要定位依据；原图牌组与天空、立柱的边界和空白横牌的形状与 PIM 热区对得上。局部 Tampered 只确认整组路牌区域，空白横牌的具体编辑方式仍未确认；总体因局部篡改判 Fake，certainty Medium。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [91, 141, 821, 961], \"reason\": \"PIM 高响应覆盖整组路牌（面积约 38.9%，峰值约 0.996），牌组与天空/立柱边界、空白横牌形状与热区对齐；TruFor 仅在圆形箭头牌附近提供参考。\", \"evidence\": [\"{{PIM_ID}}\", \"{{TRUFOR_ID}}\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"{{PIM_ID}}\", \"{{TRUFOR_ID}}\", \"{{PROBE_ID}}\"], \"report\": \"PIM 覆盖整组路牌，是主要定位依据；TruFor 只在圆形箭头牌附近提供参考；局部 Tampered，总体 Fake。\", \"synthesis\": \"PIM 的广域高响应覆盖圆形箭头牌、菱形牌和空白横牌，牌组边界与热区对齐，是主要定位依据；TruFor 仅在箭头牌附近提供参考。局部 Tampered 只确认整组路牌，空白横牌的具体编辑方式仍不确定；总体因局部篡改判 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "suspicious_regions": [
+          {
+            "bbox": [
+              91,
+              141,
+              821,
+              961
+            ],
+            "reason": "PIM 高响应覆盖整组路牌（面积约 38.9%，峰值约 0.996），牌组与天空/立柱边界、空白横牌形状与热区对齐；TruFor 仅在圆形箭头牌附近提供参考。",
+            "evidence": [
+              "{{PIM_ID}}",
+              "{{TRUFOR_ID}}"
+            ]
+          }
+        ],
+        "certainty": "Medium",
+        "primary_evidence": [
+          "{{PIM_ID}}",
+          "{{TRUFOR_ID}}",
+          "{{PROBE_ID}}"
+        ],
+        "report": "PIM 覆盖整组路牌，是主要定位依据；TruFor 只在圆形箭头牌附近提供参考；局部 Tampered，总体 Fake。",
+        "synthesis": "PIM 的广域高响应覆盖圆形箭头牌、菱形牌和空白横牌，牌组边界与热区对齐，是主要定位依据；TruFor 仅在箭头牌附近提供参考。局部 Tampered 只确认整组路牌，空白横牌的具体编辑方式仍不确定；总体因局部篡改判 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "autosplice__54029__1__q95",
+      "key_case": true,
+      "key_case_rank": 1,
+      "selection_role": "strong_local_evidence",
+      "call_order": [
+        "trufor",
+        "probe"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: none\nVisual Observation: 户外树荫下的晾衣绳，挂着多件衣物；右侧一件白色衣物表面很亮，下缘与背景的分界较直，左侧树冠、草地和远处水面保持自然连续。\nSuspected Anomalies: 右侧白色衣物的亮度和边界与周围柔软布料不太一致，值得先做局部测量；其余区域没有明显异常。\nExpert Target & Hypothesis: trufor — 先确认右侧白色衣物附近是否存在局部内容变化；这张图整体像照片，整图来源问题稍后再补测。\n</planning>\n<call_trufor></call_trufor>",
+        "<planning>\nSuspected Region: [300, 760, 935, 910]\nVisual Observation: 同一张晾衣绳照片；右侧白色衣物是画面中最亮的对象，衣物褶皱和背景树影仍可见。\nSuspected Anomalies: TruFor 分数 0.9995，异常图的高响应集中在右侧白色衣物的一条竖直区域，可靠性图在同一区域为高可靠；响应没有落在树干或草地上。整图来源仍未测量。\nExpert Target & Hypothesis: probe — 整图来源仍未测量；PROBE 是整图来源的判别器，补测以完成整图来源判断。\n</planning>\n<call_probe></call_probe>",
+        "<reasoning>\nTruFor 0.9995，异常图的高响应落在右侧白色衣物，可靠性图在同一区域为高可靠，原图也显示该衣物下缘与背景的分界较直；这支持局部内容变化。PROBE 0.7219 位于 [0.6,0.8) 较高档，增强整图 AI 生成嫌疑，可支持总体 Fake，但不是必判 Fake；本案的总体 Fake 主要由局部 Tampered 支撑。局部 TruFor 0.9995 的高响应落在右侧白色衣物且同区可靠性高，原图该处边界较直，局部 Tampered；PIM 不补测不会改变这一局部判断。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [300, 760, 935, 910], \"reason\": \"TruFor 高响应集中在右侧白色衣物，可靠性图同区域可靠，原图该处内容边界较直\", \"evidence\": [\"{{TRUFOR_ID}}\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor_expert\"], \"report\": \"TruFor 高响应局限在右侧白色衣物且可靠，支持局部篡改；PROBE 较高档增强 AI 生成嫌疑但不是必判 Fake；总体由局部篡改支撑为 Fake。\", \"synthesis\": \"TruFor 高响应局限在右侧白色衣物且可靠，支持局部篡改；PROBE 较高档增强 AI 生成嫌疑但不是必判 Fake；总体由局部篡改支撑为 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "suspicious_regions": [
+          {
+            "bbox": [
+              300,
+              760,
+              935,
+              910
+            ],
+            "reason": "TruFor 高响应集中在右侧白色衣物，可靠性图同区域可靠，原图该处内容边界较直",
+            "evidence": [
+              "{{TRUFOR_ID}}"
+            ]
+          }
+        ],
+        "certainty": "High",
+        "primary_evidence": [
+          "trufor_expert"
+        ],
+        "report": "TruFor 高响应局限在右侧白色衣物且可靠，支持局部篡改；PROBE 较高档增强 AI 生成嫌疑但不是必判 Fake；总体由局部篡改支撑为 Fake。",
+        "synthesis": "TruFor 高响应局限在右侧白色衣物且可靠，支持局部篡改；PROBE 较高档增强 AI 生成嫌疑但不是必判 Fake；总体由局部篡改支撑为 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95",
+      "call_order": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: none\nVisual Observation: 画面主体和纹理完整，先确认整图来源。\nSuspected Anomalies: 暂无明显内容变化；先测 PROBE。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量。\n</planning>\n<call_probe></call_probe>",
+        "<planning>\nSuspected Region: none\nVisual Observation: PROBE 返回后，画面仍以自然纹理和结构为主；需要一位局部专家确认是否存在内容添加/删除/替换，而不是把纹理响应直接当成编辑。\nSuspected Anomalies: 局部问题尚未测量。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 检查局部异常响应和可靠性。\n</planning>\n<call_trufor></call_trufor>",
+        "<planning>\nSuspected Region: none\nVisual Observation: TruFor 已返回；热区主要落在纹理/边缘，没有形成可描述的内容替换边界。再用 PIM 补一张异常热图，确认同一区域是否有内容变化。\nSuspected Anomalies: 局部疑点仍未解决。\nTool Target & Hypothesis: <call_pim></call_pim> —— 复核 TruFor 热区，PIM 只返回热图。\n</planning>\n<call_pim></call_pim>",
+        "<reasoning>\nPROBE 的原始分数为 {{PROBE_SCORE}}，位于 [0.8,1] 高档，大幅增强整图 AI 生成嫌疑。进入高档不等于必判 Fake；本案没有可核对的全局反证（不是用“画面自然”或局部低分来降权），因此总体仍判 Fake，certainty 取 Medium。TruFor 的局部分数为 {{TRUFOR_SCORE}}；热区落在纹理/边缘，未形成内容添加、删除或替换的边界。PIM 同区热图也没有补出连贯的内容变化。局部编辑问题已有测量，结论为 Not tampered；总体 Fake 与局部 Not tampered 不矛盾。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"{{PROBE_ID}}\", \"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"], \"report\": \"PROBE 高档支持总体 Fake；TruFor/PIM 的纹理响应未形成内容变化边界，局部 Not tampered。\", \"synthesis\": \"PROBE 高档大幅增强整图 AI 生成嫌疑，本案没有可核对的全局反证；TruFor 和 PIM 的热区只落在纹理/边缘，没有内容添加、删除或替换边界，局部 Not tampered，总体 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Not tampered",
+        "suspicious_regions": [],
+        "certainty": "Medium",
+        "primary_evidence": [
+          "{{PROBE_ID}}",
+          "{{TRUFOR_ID}}",
+          "{{PIM_ID}}"
+        ],
+        "report": "PROBE 高档支持总体 Fake；TruFor/PIM 的纹理响应未形成内容变化边界，局部 Not tampered。",
+        "synthesis": "PROBE 高档大幅增强整图 AI 生成嫌疑，本案没有可核对的全局反证；TruFor 和 PIM 的热区只落在纹理/边缘，没有内容添加、删除或替换边界，局部 Not tampered，总体 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "mnw__Fake__Google_Imagen4__8e423fb__q95",
+      "call_order": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: none\nVisual Observation: 画面主体和纹理完整，先确认整图来源。\nSuspected Anomalies: 暂无明显内容变化；先测 PROBE。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量。\n</planning>\n<call_probe></call_probe>",
+        "<planning>\nSuspected Region: none\nVisual Observation: PROBE 返回后，画面仍以自然纹理和结构为主；需要一位局部专家确认是否存在内容添加/删除/替换，而不是把纹理响应直接当成编辑。\nSuspected Anomalies: 局部问题尚未测量。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 检查局部异常响应和可靠性。\n</planning>\n<call_trufor></call_trufor>",
+        "<planning>\nSuspected Region: none\nVisual Observation: TruFor 已返回；热区主要落在纹理/边缘，没有形成可描述的内容替换边界。再用 PIM 补一张异常热图，确认同一区域是否有内容变化。\nSuspected Anomalies: 局部疑点仍未解决。\nTool Target & Hypothesis: <call_pim></call_pim> —— 复核 TruFor 热区，PIM 只返回热图。\n</planning>\n<call_pim></call_pim>",
+        "<reasoning>\nPROBE 的原始分数为 {{PROBE_SCORE}}，位于 [0.8,1] 高档，大幅增强整图 AI 生成嫌疑。进入高档不等于必判 Fake；本案没有可核对的全局反证（不是用“画面自然”或局部低分来降权），因此总体仍判 Fake，certainty 取 Medium。TruFor 的局部分数为 {{TRUFOR_SCORE}}；热区落在纹理/边缘，未形成内容添加、删除或替换的边界。PIM 同区热图也没有补出连贯的内容变化。局部编辑问题已有测量，结论为 Not tampered；总体 Fake 与局部 Not tampered 不矛盾。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"{{PROBE_ID}}\", \"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"], \"report\": \"PROBE 高档支持总体 Fake；TruFor/PIM 的纹理响应未形成内容变化边界，局部 Not tampered。\", \"synthesis\": \"PROBE 高档大幅增强整图 AI 生成嫌疑，本案没有可核对的全局反证；TruFor 和 PIM 的热区只落在纹理/边缘，没有内容添加、删除或替换边界，局部 Not tampered，总体 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Not tampered",
+        "suspicious_regions": [],
+        "certainty": "Medium",
+        "primary_evidence": [
+          "{{PROBE_ID}}",
+          "{{TRUFOR_ID}}",
+          "{{PIM_ID}}"
+        ],
+        "report": "PROBE 高档支持总体 Fake；TruFor/PIM 的纹理响应未形成内容变化边界，局部 Not tampered。",
+        "synthesis": "PROBE 高档大幅增强整图 AI 生成嫌疑，本案没有可核对的全局反证；TruFor 和 PIM 的热区只落在纹理/边缘，没有内容添加、删除或替换边界，局部 Not tampered，总体 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "mnw__Fake__Midjourney_v7__b8114c6__q95",
+      "call_order": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: none\nVisual Observation: 画面主体和纹理完整，先确认整图来源。\nSuspected Anomalies: 暂无明显内容变化；先测 PROBE。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量。\n</planning>\n<call_probe></call_probe>",
+        "<planning>\nSuspected Region: none\nVisual Observation: PROBE 返回后，画面仍以自然纹理和结构为主；需要一位局部专家确认是否存在内容添加/删除/替换，而不是把纹理响应直接当成编辑。\nSuspected Anomalies: 局部问题尚未测量。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 检查局部异常响应和可靠性。\n</planning>\n<call_trufor></call_trufor>",
+        "<planning>\nSuspected Region: none\nVisual Observation: TruFor 已返回；热区主要落在纹理/边缘，没有形成可描述的内容替换边界。再用 PIM 补一张异常热图，确认同一区域是否有内容变化。\nSuspected Anomalies: 局部疑点仍未解决。\nTool Target & Hypothesis: <call_pim></call_pim> —— 复核 TruFor 热区，PIM 只返回热图。\n</planning>\n<call_pim></call_pim>",
+        "<reasoning>\nPROBE 的原始分数为 {{PROBE_SCORE}}，位于 [0.8,1] 高档，大幅增强整图 AI 生成嫌疑。进入高档不等于必判 Fake；本案没有可核对的全局反证（不是用“画面自然”或局部低分来降权），因此总体仍判 Fake，certainty 取 Medium。TruFor 的局部分数为 {{TRUFOR_SCORE}}；热区落在纹理/边缘，未形成内容添加、删除或替换的边界。PIM 同区热图也没有补出连贯的内容变化。局部编辑问题已有测量，结论为 Not tampered；总体 Fake 与局部 Not tampered 不矛盾。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"{{PROBE_ID}}\", \"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"], \"report\": \"PROBE 高档支持总体 Fake；TruFor/PIM 的纹理响应未形成内容变化边界，局部 Not tampered。\", \"synthesis\": \"PROBE 高档大幅增强整图 AI 生成嫌疑，本案没有可核对的全局反证；TruFor 和 PIM 的热区只落在纹理/边缘，没有内容添加、删除或替换边界，局部 Not tampered，总体 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Not tampered",
+        "suspicious_regions": [],
+        "certainty": "Medium",
+        "primary_evidence": [
+          "{{PROBE_ID}}",
+          "{{TRUFOR_ID}}",
+          "{{PIM_ID}}"
+        ],
+        "report": "PROBE 高档支持总体 Fake；TruFor/PIM 的纹理响应未形成内容变化边界，局部 Not tampered。",
+        "synthesis": "PROBE 高档大幅增强整图 AI 生成嫌疑，本案没有可核对的全局反证；TruFor 和 PIM 的热区只落在纹理/边缘，没有内容添加、删除或替换边界，局部 Not tampered，总体 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "wm_mnw_imagen_brick__original",
+      "call_order": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [930, 750, 1000, 1000]\nVisual Observation: 画面右下角有一个可见的“Imagen”水印；其余内容完整。\nSuspected Anomalies: 水印区域可能触发局部高响应；先测整图来源。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量。\n</planning>\n<call_probe></call_probe>",
+        "<planning>\nSuspected Region: [930, 750, 1000, 1000]\nVisual Observation: PROBE 返回后，先检查右下角水印区域的局部响应；水印是可见的非内容结构，不等于内容编辑。\nSuspected Anomalies: 水印区域是高响应候选，但需要确认响应是否恰好落在水印上。\nTool Target & Hypothesis: <call_trufor>[930, 750, 1000, 1000]</call_trufor> —— 检查水印区域的异常与可靠性。\n</planning>\n<call_trufor>[930, 750, 1000, 1000]</call_trufor>",
+        "<planning>\nSuspected Region: [930, 750, 1000, 1000]\nVisual Observation: TruFor 的主要高响应落在右下角水印及其边缘；水印位置、形状和文字可见。再用 PIM 复核同一区域，确认是否有水印之外的内容变化。\nSuspected Anomalies: 水印本身不是内容添加/删除/替换；仍需看水印外是否有独立内容热点。\nTool Target & Hypothesis: <call_pim>[930, 750, 1000, 1000]</call_pim> —— 复核水印区域，PIM 只返回热图。\n</planning>\n<call_pim>[930, 750, 1000, 1000]</call_pim>",
+        "<reasoning>\nPROBE 的原始分数为 {{PROBE_SCORE}}，位于 [0.8,1] 高档，大幅增强整图 AI 生成嫌疑；本案没有可核对的全局反证，因此总体 Fake。TruFor 的局部分数为 {{TRUFOR_SCORE}}；高响应恰好落在右下角可见的“Imagen”水印及其边缘。PIM 的热图峰值在画面中部/其他内容区域，并不落在右下角水印上；PIM 无可靠性图，也没有在该处补出连贯的内容变化边界。TruFor 的水印响应可由可见水印解释；PIM 的独立峰值缺少内容变化支撑，不能据此判 Tampered。水印/logo 是非内容结构，不能被当作内容添加、删除或替换；局部因此判 Not tampered。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"{{PROBE_ID}}\", \"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"], \"report\": \"PROBE 高档支持总体 Fake；TruFor 的局部高响应落在右下角可见水印上，PIM 峰值不在水印且未形成内容变化，局部 Not tampered。\", \"synthesis\": \"PROBE 高档支持总体 Fake；TruFor 的高响应恰好落在右下角 Imagen 水印，水印是非内容结构；PIM 的峰值在别处但没有连贯内容变化边界，局部 Not tampered，总体 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Not tampered",
+        "suspicious_regions": [],
+        "certainty": "High",
+        "primary_evidence": [
+          "{{PROBE_ID}}",
+          "{{TRUFOR_ID}}",
+          "{{PIM_ID}}"
+        ],
+        "report": "PROBE 高档支持总体 Fake；TruFor 的局部高响应落在右下角可见水印上，PIM 峰值不在水印且未形成内容变化，局部 Not tampered。",
+        "synthesis": "PROBE 高档支持总体 Fake；TruFor 的高响应恰好落在右下角 Imagen 水印，水印是非内容结构；PIM 的峰值在别处但没有连贯内容变化边界，局部 Not tampered，总体 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "wm_mnw_imagen_couple__original",
+      "call_order": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [930, 750, 1000, 1000]\nVisual Observation: 画面右下角有一个可见的“Imagen”水印；其余内容完整。\nSuspected Anomalies: 水印区域可能触发局部高响应；先测整图来源。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量。\n</planning>\n<call_probe></call_probe>",
+        "<planning>\nSuspected Region: [930, 750, 1000, 1000]\nVisual Observation: PROBE 返回后，先检查右下角水印区域的局部响应；水印是可见的非内容结构，不等于内容编辑。\nSuspected Anomalies: 水印区域是高响应候选，但需要确认响应是否恰好落在水印上。\nTool Target & Hypothesis: <call_trufor>[930, 750, 1000, 1000]</call_trufor> —— 检查水印区域的异常与可靠性。\n</planning>\n<call_trufor>[930, 750, 1000, 1000]</call_trufor>",
+        "<planning>\nSuspected Region: [930, 750, 1000, 1000]\nVisual Observation: TruFor 的主要高响应落在右下角水印及其边缘；水印位置、形状和文字可见。再用 PIM 复核同一区域，确认是否有水印之外的内容变化。\nSuspected Anomalies: 水印本身不是内容添加/删除/替换；仍需看水印外是否有独立内容热点。\nTool Target & Hypothesis: <call_pim>[930, 750, 1000, 1000]</call_pim> —— 复核水印区域，PIM 只返回热图。\n</planning>\n<call_pim>[930, 750, 1000, 1000]</call_pim>",
+        "<reasoning>\nPROBE 的原始分数为 {{PROBE_SCORE}}，位于 [0.8,1] 高档，大幅增强整图 AI 生成嫌疑；本案没有可核对的全局反证，因此总体 Fake。TruFor 的局部分数为 {{TRUFOR_SCORE}}；高响应恰好落在右下角可见的“Imagen”水印及其边缘。PIM 的热图峰值在画面中部/其他内容区域，并不落在右下角水印上；PIM 无可靠性图，也没有在该处补出连贯的内容变化边界。TruFor 的水印响应可由可见水印解释；PIM 的独立峰值缺少内容变化支撑，不能据此判 Tampered。水印/logo 是非内容结构，不能被当作内容添加、删除或替换；局部因此判 Not tampered。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"{{PROBE_ID}}\", \"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"], \"report\": \"PROBE 高档支持总体 Fake；TruFor 的局部高响应落在右下角可见水印上，PIM 峰值不在水印且未形成内容变化，局部 Not tampered。\", \"synthesis\": \"PROBE 高档支持总体 Fake；TruFor 的高响应恰好落在右下角 Imagen 水印，水印是非内容结构；PIM 的峰值在别处但没有连贯内容变化边界，局部 Not tampered，总体 Fake。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Not tampered",
+        "suspicious_regions": [],
+        "certainty": "High",
+        "primary_evidence": [
+          "{{PROBE_ID}}",
+          "{{TRUFOR_ID}}",
+          "{{PIM_ID}}"
+        ],
+        "report": "PROBE 高档支持总体 Fake；TruFor 的局部高响应落在右下角可见水印上，PIM 峰值不在水印且未形成内容变化，局部 Not tampered。",
+        "synthesis": "PROBE 高档支持总体 Fake；TruFor 的高响应恰好落在右下角 Imagen 水印，水印是非内容结构；PIM 的峰值在别处但没有连贯内容变化边界，局部 Not tampered，总体 Fake。",
+        "whole_image_generation": "Fake"
+      }
+    },
+    {
+      "sample_id": "autosplice__45883__1__q95",
+      "call_order": [
+        "trufor",
+        "pim",
+        "probe"
+      ],
+      "outputs": [
+        "<planning>\nSuspected Region: [10, 50, 360, 220]\nVisual Observation: 女子对着麦克风唱歌，头部/上身与背景之间略有生硬；先检查该区域的局部响应。\nSuspected Anomalies: 头部/上身是具体疑点。\nTool Target & Hypothesis: <call_trufor>[10, 50, 360, 220]</call_trufor> —— 检查局部异常与可靠性。\n</planning>\n<call_trufor>[10, 50, 360, 220]</call_trufor>",
+        "<planning>\nSuspected Region: [10, 50, 360, 220]\nVisual Observation: TruFor 的高响应只覆盖面部/颈部一小片，可靠性中等偏低；头部/肩部的大部分疑点未被覆盖。\nSuspected Anomalies: 需要 PIM 复核同一区域，确认是否能补出连贯的内容边界。\nTool Target & Hypothesis: <call_pim></call_pim> —— 同区覆盖不足，补一张热图。\n</planning>\n<call_pim></call_pim>",
+        "<planning>\nSuspected Region: [10, 50, 360, 220]\nVisual Observation: PIM 的高响应仍集中在面部/颈部，没有覆盖头发和肩部的大部分疑点；局部证据未形成连贯边界。\nSuspected Anomalies: 局部只能保留 Uncertain；还需补测整图来源。\nTool Target & Hypothesis: <call_probe></call_probe> —— 整图来源尚未测量。\n</planning>\n<call_probe></call_probe>",
+        "<reasoning>\nTruFor 的局部分数为 {{TRUFOR_SCORE}}，低于阈值；高响应只落在面部/颈部一小片，同区可靠性中等偏低。PIM 的热图仍主要覆盖面部/颈部，没有覆盖头发和肩部的大部分疑点，也没有形成连贯的内容变化边界；局部因此保留 Uncertain，而不是 Tampered 或 Not tampered。PROBE 的原始分数为 {{PROBE_SCORE}}，位于 [0.8,1] 高档，大幅增强整图 AI 生成嫌疑，可支持总体 Fake；自然光照或局部 Uncertain 不能压低这个全局强信号，本案也没有可核对的全局反证。因此总体判 Fake，局部 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"{{PROBE_ID}}\", \"{{TRUFOR_ID}}\", \"{{PIM_ID}}\"], \"report\": \"PROBE 高档支持总体 Fake；TruFor/PIM 只在面部/颈部有局部响应，未形成连贯内容边界，局部 Uncertain。\", \"synthesis\": \"PROBE 高档大幅增强整图 AI 生成嫌疑，自然光照和局部 Uncertain 不能压低该全局信号，总体 Fake；TruFor/PIM 的热图覆盖不足，局部 Uncertain。\"}\n</verdict>"
+      ],
+      "verdict": {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "suspicious_regions": [],
+        "certainty": "Medium",
+        "primary_evidence": [
+          "{{PROBE_ID}}",
+          "{{TRUFOR_ID}}",
+          "{{PIM_ID}}"
+        ],
+        "report": "PROBE 高档支持总体 Fake；TruFor/PIM 只在面部/颈部有局部响应，未形成连贯内容边界，局部 Uncertain。",
+        "synthesis": "PROBE 高档大幅增强整图 AI 生成嫌疑，自然光照和局部 Uncertain 不能压低该全局信号，总体 Fake；TruFor/PIM 的热图覆盖不足，局部 Uncertain。",
+        "whole_image_generation": "Fake"
+      }
+    }
+  ]
+}

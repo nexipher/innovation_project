@@ -191,12 +191,13 @@ class TestTheDirectionRules:
         assert direction == "Uncertain"
         assert "不得解释成强 Real 证据" in rule["note"]
 
-    def test_a_low_probe_score_does_carry_a_direction(self):
-        """PROBE 四个格式格 0.975–0.988，低分可以作 Real 证据。"""
+    def test_a_low_probe_score_carries_no_real_direction(self):
+        """§14.100：低 PROBE 只减弱整图 AI 生成嫌疑，不建立 Real。"""
         from utils.score_semantics import direction_for_value
 
-        direction, _rule = direction_for_value("probe_dino_expert", 0.02)
-        assert direction == "Real"
+        direction, rule = direction_for_value("probe_dino_expert", 0.02)
+        assert direction == "Uncertain"
+        assert "不单独建立 Real" in rule["note"]
 
     def test_high_scores_mean_generated_for_both_discriminators(self):
         from utils.score_semantics import direction_for_value

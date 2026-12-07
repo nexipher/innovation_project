@@ -1032,7 +1032,8 @@ class ForensicStateMachine:
                 continue
             pack = EvidenceTokenizer.model_visible(token)
             score = pack.get("score") or {}
-            if score.get("direction_for_this_value") == "Real":
+            direction = str(score.get("direction_for_this_value") or "")
+            if direction == "Real" or "weakens" in direction.lower():
                 return True
             raw = token.get("raw_metric")
             threshold = token.get("threshold")
@@ -3274,7 +3275,10 @@ class ForensicStateMachine:
             "时，可以如实写入报告，同时给出专家支持的区域和局部 Tampered "
             "结论；无需编造可见痕迹或编辑手法。总体 verdict 是唯一的整图"
             "真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake，"
-            "不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不排除局部篡改。"
+            "但进入高档不等于必判 Fake，也不自动等于 High 确定性；中档只给"
+            "弱方向信号，不能单独支持总体 Fake；低档只减弱生成嫌疑，不建立 "
+            "Real，也不排除局部篡改。画面自然、局部低分或局部未测量不能压过"
+            "强全局分数；降权需可核对的全局反证或本案工具适用性问题。"
             "若要排除强响应，请说明原图中哪个具体结构能"
             "解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测或"
             "判 Uncertain。]")
@@ -3506,9 +3510,12 @@ class ForensicStateMachine:
                     "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
                     "局部 Tampered 时总体 verdict 必须是 Fake。"
                     "总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI "
-                    "生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 "
-                    "Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生"
-                    "单独的整图生成分项。"
+                    "生成嫌疑，可支持总体 Fake，但不是必判 Fake，也不自动等于 "
+                    "High 确定性；中档只给弱方向信号，不能单独支持总体 Fake；"
+                    "低档只减弱生成嫌疑，不建立 Real，也不排除局部编辑。画面"
+                    "自然、局部低分或局部未测量不能压过强全局分数；降权需可"
+                    "核对的全局反证或本案工具适用性问题。它不等同于“整图由 AI "
+                    "生成”，也不产生单独的整图生成分项。"
                     "已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；"
                     "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
                     "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"

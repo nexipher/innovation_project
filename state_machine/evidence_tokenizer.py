@@ -278,7 +278,8 @@ class EvidenceTokenizer:
         the second one.
         """
         from utils.score_semantics import (
-            SemanticsError, direction_for_value, entry, raw_score_band,
+            SemanticsError, delivery_direction_for, direction_for_value, entry,
+            raw_score_band,
         )
 
         source = token.get("source") or ""
@@ -727,9 +728,12 @@ class EvidenceTokenizer:
             # 判定**这个值**所用的那条规则的说明排在最前：适用限制要跟着分数走，
             # 而不是躺在一段没人更新的提示词里。
             try:
-                value_direction, rule = direction_for_value(source, float(raw))
-                # 该值的**结论**进 score（模型据此判断这个数值能不能定方向）
-                score["direction_for_this_value"] = value_direction
+                _value_direction, rule = direction_for_value(source, float(raw))
+                # 该值的**结论**进 score（模型据此判断这个数值能不能定方向）。
+                # 若该专家有逐档投递口径（如 PROBE 五档），用逐档句子覆盖阈值
+                # 两侧的粗粒度方向，确保证据包、逐值说明和状态行说同一件事。
+                score["direction_for_this_value"] = delivery_direction_for(
+                    source, float(raw))
                 if rule.get("prompt_note"):
                     reading_parts.append(rule["prompt_note"])
             except (SemanticsError, TypeError, ValueError):

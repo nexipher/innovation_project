@@ -1,0 +1,541 @@
+{
+  "schema": "deep_sft_v2_manifest/1",
+  "samples": [
+    {
+      "kind": "autosplice_forged",
+      "source_id": "55310",
+      "variant_id": "autosplice__55310__1__q95",
+      "variant": "1",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/55310_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/55310_1.jpg",
+      "q95_sha256": "7c903f0b21215c76a9680972a94ac30ea5e72303db1ea8ed0d9565ef8bf9f715",
+      "mask_path": "dataset/AutoSplice/Mask/55310_mask.png",
+      "mask_sha256": "602f14bf73bdf8d46324b9f3cf0036f259459628a9cd9e0e7e4b160595a86423",
+      "split": "train",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "sample_id": "autosplice__55310__1__q95",
+      "base_variant_count": 4,
+      "mask_shared_by_base": true,
+      "selection_role": "strong_local_evidence",
+      "risk_tags": [
+        "probe_low",
+        "trufor_very_high",
+        "localization_good"
+      ],
+      "key_case": true,
+      "key_case_rank": 2,
+      "screening_review_only": {
+        "probe_score": 0.078204,
+        "trufor_score": 0.999163,
+        "trufor_map_high_fraction": 0.048604,
+        "trufor_confidence_mean": 0.962704,
+        "trufor_low_confidence_fraction": 0.002228,
+        "trufor_iou": 0.929973
+      },
+      "usage_flags": [
+        "sft_candidate_round1"
+      ],
+      "usage_roles": [
+        "sft_candidate_review"
+      ],
+      "no_known_use": false,
+      "condition": "jpeg_q95",
+      "treatment": "jpeg_q95",
+      "encoder": "jpeg",
+      "category": "low_probe_reliable_local",
+      "short_id": "C2-1",
+      "role": "candidate",
+      "selection_note": "PROBE 0.0782 is low; TruFor 0.9992 on the newspaper rectangle is the local evidence. Rewrite the old 'low PROBE supports Real' sentence."
+    },
+    {
+      "sample_id": "autosplice__48152__0__q95",
+      "category": "low_probe_reliable_local",
+      "short_id": "C2-2",
+      "role": "candidate",
+      "split": "train",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/48152_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/48152_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/48152_mask.png",
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "Corrected delivery box: the original [110,230,240,385] did not cover the boat; use [470,500,650,770] around the boat/truth region. Rewrite the old low-PROBE-Real sentence.",
+      "screening_review_only": {
+        "probe_score": 0.01255,
+        "trufor_score": 0.981143,
+        "anomaly_peak": 0.993834,
+        "anomaly_peak_norm": [
+          600,
+          583
+        ],
+        "high_response_fraction": 0.028222,
+        "confidence_mean": 0.95574,
+        "low_confidence_fraction": 0.002968,
+        "iou": 0.806442,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__48152__0__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__48152__0__q95__confidence_map.png"
+        }
+      },
+      "pim_review_only": {
+        "peak": 0.9921568632125854,
+        "high_response_fraction": 0.03519662467700258,
+        "map_iou_with_mask": 0.702321,
+        "map_precision": 0.798394,
+        "map_recall": 0.853726,
+        "region_normalized_1000": [
+          148,
+          310,
+          1000,
+          786
+        ]
+      },
+      "review_status": "initial_review_passed",
+      "review_status_label": "已通过初审",
+      "in_training_draft": true,
+      "formal_training_batch": "train_7x2"
+    },
+    {
+      "sample_id": "autosplice__56646__0__q95",
+      "category": "coordinate_pim_primary",
+      "short_id": "C3-1",
+      "role": "candidate",
+      "split": "train",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/56646_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/56646_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/56646_mask.png",
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "Corrected box [0,0,745,1000] covers the PIM head/shoulder response; PIM is the primary local evidence, TruFor is reference.",
+      "screening_review_only": {
+        "probe_score": 0.996283,
+        "trufor_score": 0.347043,
+        "anomaly_peak": 0.85485,
+        "anomaly_peak_norm": [
+          318,
+          522
+        ],
+        "high_response_fraction": 0.284633,
+        "confidence_mean": 0.779638,
+        "low_confidence_fraction": 0.221265,
+        "iou": 0.626079,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__56646__0__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__56646__0__q95__confidence_map.png"
+        }
+      },
+      "pim_review_only": {
+        "peak": 0.9960784316062927,
+        "high_response_fraction": 0.45956387362637363,
+        "map_iou_with_mask": 0.771856,
+        "map_precision": 0.866561,
+        "map_recall": 0.87597,
+        "region_normalized_1000": [
+          0,
+          0,
+          1000,
+          745
+        ]
+      },
+      "review_status": "initial_review_passed",
+      "review_status_label": "已通过初审",
+      "in_training_draft": true,
+      "formal_training_batch": "train_7x2"
+    },
+    {
+      "sample_id": "autosplice__71090__1__q95",
+      "short_id": "C3-2",
+      "category": "coordinate_fix",
+      "role": "candidate",
+      "split": "train",
+      "review_status": "pending",
+      "review_status_label": "待审核",
+      "in_training_draft": false,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/71090_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/71090_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/71090_mask.png",
+      "ground_truth": "Fake",
+      "whole_truth": "Real",
+      "local_truth": "Tampered",
+      "task_truth": {
+        "whole_image_generation": "Uncertain",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "The old [0,0,992,742] was yxyx-swapped; corrected [0,0,746,995] matches the upper tarp/truth region.",
+      "screening_review_only": {
+        "trufor_score": 0.980405,
+        "trufor_high_fraction": 0.598504,
+        "trufor_confidence_mean": 0.935777,
+        "trufor_low_confidence_fraction": 0.0,
+        "trufor_mask_iou": 0.906444
+      }
+    },
+    {
+      "sample_id": "autosplice__55749__0__q95",
+      "short_id": "C4-1",
+      "category": "direct_close_after_coordinate_fix",
+      "role": "candidate",
+      "split": "train",
+      "review_status": "pending",
+      "review_status_label": "待审核",
+      "in_training_draft": false,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/55749_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/55749_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/55749_mask.png",
+      "ground_truth": "Fake",
+      "whole_truth": "Real",
+      "local_truth": "Tampered",
+      "task_truth": {
+        "whole_image_generation": "Uncertain",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "The old [406,105,859,988] was swapped; corrected [105,406,992,862] contains the full-image peak. Keep the single-TruFor close.",
+      "screening_review_only": {
+        "trufor_score": 0.971251,
+        "trufor_high_fraction": 0.247884,
+        "trufor_confidence_mean": 0.911209,
+        "trufor_low_confidence_fraction": 0.000722,
+        "trufor_mask_iou": 0.751622
+      }
+    },
+    {
+      "sample_id": "autosplice__45722__1__q95",
+      "short_id": "C4-2",
+      "category": "direct_close_after_coordinate_fix",
+      "role": "candidate",
+      "split": "train",
+      "review_status": "pending",
+      "review_status_label": "待审核",
+      "in_training_draft": false,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/45722_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/45722_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/45722_mask.png",
+      "ground_truth": "Fake",
+      "whole_truth": "Real",
+      "local_truth": "Tampered",
+      "task_truth": {
+        "whole_image_generation": "Uncertain",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "The old [70,568,863,853] only covered the right band; corrected [568,70,857,867] follows the lower boat body.",
+      "screening_review_only": {
+        "trufor_score": 0.920277,
+        "trufor_high_fraction": 0.084146,
+        "trufor_confidence_mean": 0.912043,
+        "trufor_low_confidence_fraction": 0.009208,
+        "trufor_mask_iou": 0.671678
+      }
+    },
+    {
+      "sample_id": "autosplice__60430__1__q95",
+      "short_id": "C4-3",
+      "category": "pim_call_for_reliability",
+      "role": "candidate",
+      "split": "train",
+      "review_status": "pending",
+      "review_status_label": "待审核",
+      "in_training_draft": false,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/60430_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/60430_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/60430_mask.png",
+      "ground_truth": "Fake",
+      "whole_truth": "Real",
+      "local_truth": "Tampered",
+      "task_truth": {
+        "whole_image_generation": "Uncertain",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "Keep the PIM call, but the reason is the low reliability at the wrist hotspot, not missing palm/newspaper coverage. Corrected box [0,466,988,1000].",
+      "screening_review_only": {
+        "trufor_score": 0.836078,
+        "trufor_high_fraction": 0.036692,
+        "trufor_confidence_mean": 0.910685,
+        "trufor_low_confidence_fraction": 0.018433,
+        "trufor_mask_iou": 0.072041
+      }
+    },
+    {
+      "sample_id": "autosplice__40745__1__q95",
+      "category": "watermark_content_contrast",
+      "short_id": "C3-3",
+      "role": "candidate",
+      "split": "train",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/40745_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/40745_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/40745_mask.png",
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "Keep the whole sign group; PIM is the primary localisation, TruFor only the round-arrow reference. Final box [91,141,821,961].",
+      "screening_review_only": {
+        "probe_score": 0.998777,
+        "trufor_score": 0.864676,
+        "anomaly_peak": 0.975159,
+        "anomaly_peak_norm": [
+          475,
+          416
+        ],
+        "high_response_fraction": 0.032315,
+        "confidence_mean": 0.938101,
+        "low_confidence_fraction": 0.011103,
+        "iou": 0.074202,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__40745__1__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__40745__1__q95__confidence_map.png"
+        }
+      },
+      "pim_review_only": {
+        "peak": 0.9960784316062927,
+        "high_response_fraction": 0.3888807653743315,
+        "map_iou_with_mask": null,
+        "map_precision": null,
+        "map_recall": null,
+        "region_normalized_1000": [
+          91,
+          141,
+          821,
+          961
+        ]
+      },
+      "review_status": "initial_review_passed",
+      "review_status_label": "已通过初审",
+      "in_training_draft": true,
+      "formal_training_batch": "train_7x2"
+    },
+    {
+      "kind": "autosplice_forged",
+      "source_id": "54029",
+      "variant_id": "autosplice__54029__1__q95",
+      "variant": "1",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/54029_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/54029_1.jpg",
+      "q95_sha256": "e09deb0653142b84020e0e818672fb027a50787d9e8d7a60ce4c55431ed1008f",
+      "mask_path": "dataset/AutoSplice/Mask/54029_mask.png",
+      "mask_sha256": "0289ebb107f7c82f055068712539bba4e5deba1da14670ee5b8a5989447c953b",
+      "split": "train",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "sample_id": "autosplice__54029__1__q95",
+      "base_variant_count": 4,
+      "mask_shared_by_base": true,
+      "selection_role": "strong_local_evidence",
+      "risk_tags": [
+        "probe_mid",
+        "trufor_very_high",
+        "localization_good"
+      ],
+      "key_case": true,
+      "key_case_rank": 1,
+      "screening_review_only": {
+        "probe_score": 0.721901,
+        "trufor_score": 0.999517,
+        "trufor_map_high_fraction": 0.091042,
+        "trufor_confidence_mean": 0.936411,
+        "trufor_low_confidence_fraction": 0.000117,
+        "trufor_iou": 0.393387
+      },
+      "usage_flags": [
+        "sft_candidate_round1"
+      ],
+      "usage_roles": [
+        "sft_candidate_review"
+      ],
+      "no_known_use": false,
+      "condition": "jpeg_q95",
+      "treatment": "jpeg_q95",
+      "encoder": "jpeg",
+      "category": "watermark_content_contrast",
+      "short_id": "C3-4",
+      "role": "candidate",
+      "selection_note": "PASS counter-example: TruFor 0.9995 on the white clothing; keep the content-edit contrast and update the PROBE wording."
+    },
+    {
+      "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95",
+      "category": "high_probe_unedited_generated",
+      "short_id": "C1-1",
+      "role": "candidate",
+      "split": "train",
+      "kind": "mnw_fake",
+      "group": "MNW_Generated",
+      "path": "dataset/mnw_div2k/Fake/ByteDance_Seedream_v4/ByteDance_Seedream_v4_ffa02efc72b4429f8edc00423.jpg",
+      "source_path": "dataset/mnw_div2k/Fake/ByteDance_Seedream_v4/ByteDance_Seedream_v4_ffa02efc72b4429f8edc00423.jpg",
+      "mask_path": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "AI-generated",
+        "local_manipulation": "Not tampered"
+      },
+      "selection_note": "Four men in front of a brick wall; generated whole image, no local edit. PROBE 0.999982.",
+      "screening_review_only": {},
+      "probe_screening": null
+    },
+    {
+      "sample_id": "mnw__Fake__Google_Imagen4__8e423fb__q95",
+      "category": "high_probe_unedited_generated",
+      "short_id": "C1-2",
+      "role": "candidate",
+      "split": "train",
+      "kind": "mnw_fake",
+      "group": "MNW_Generated",
+      "path": "dataset/mnw_div2k/Fake/Google_Imagen4/Google_Imagen4_8e423fb379e2406c8884a9163.jpg",
+      "source_path": "dataset/mnw_div2k/Fake/Google_Imagen4/Google_Imagen4_8e423fb379e2406c8884a9163.jpg",
+      "mask_path": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "AI-generated",
+        "local_manipulation": "Not tampered"
+      },
+      "selection_note": "Brick wall with a Caution: Wet Paint sign; generated whole image, no local edit. PROBE 0.999791.",
+      "screening_review_only": {},
+      "probe_screening": null
+    },
+    {
+      "sample_id": "mnw__Fake__Midjourney_v7__b8114c6__q95",
+      "category": "high_probe_unedited_generated",
+      "short_id": "C1-3",
+      "role": "candidate",
+      "split": "train",
+      "kind": "mnw_fake",
+      "group": "MNW_Generated",
+      "path": "dataset/mnw_div2k/Fake/Midjourney_v7/Midjourney_v7_b8114c6e2d8f4214bfedbc1d2.jpg",
+      "source_path": "dataset/mnw_div2k/Fake/Midjourney_v7/Midjourney_v7_b8114c6e2d8f4214bfedbc1d2.jpg",
+      "mask_path": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "AI-generated",
+        "local_manipulation": "Not tampered"
+      },
+      "selection_note": "People walking up outdoor stairs; generated whole image, no local edit. PROBE 0.999773.",
+      "screening_review_only": {},
+      "probe_screening": null
+    },
+    {
+      "sample_id": "wm_mnw_imagen_brick__original",
+      "category": "watermark_non_content",
+      "short_id": "C3-5",
+      "role": "candidate",
+      "split": "train",
+      "kind": "controlled_watermark",
+      "group": "MNW_Generated_Watermark",
+      "path": "sft_data/deep_sft_v2_20261207/inputs/wm_mnw_imagen_brick__original.jpg",
+      "source_path": "sft_data/deep_sft_v2_20261207/inputs/wm_mnw_imagen_brick__original.jpg",
+      "mask_path": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "AI-generated",
+        "local_manipulation": "Not tampered"
+      },
+      "selection_note": "Controlled visible Imagen watermark on a generated brick-wall image; watermark is non-content.",
+      "screening_review_only": {},
+      "controlled_watermark": true,
+      "watermark_text": "Imagen",
+      "watermark_bbox_norm": [
+        954,
+        771,
+        992,
+        986
+      ]
+    },
+    {
+      "sample_id": "wm_mnw_imagen_couple__original",
+      "category": "watermark_non_content",
+      "short_id": "C3-6",
+      "role": "candidate",
+      "split": "train",
+      "kind": "controlled_watermark",
+      "group": "MNW_Generated_Watermark",
+      "path": "sft_data/deep_sft_v2_20261207/inputs/wm_mnw_imagen_couple__original.jpg",
+      "source_path": "sft_data/deep_sft_v2_20261207/inputs/wm_mnw_imagen_couple__original.jpg",
+      "mask_path": null,
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "AI-generated",
+        "local_manipulation": "Not tampered"
+      },
+      "selection_note": "Controlled visible Imagen watermark on a generated couple-on-steps image; watermark is non-content.",
+      "screening_review_only": {},
+      "controlled_watermark": true,
+      "watermark_text": "Imagen",
+      "watermark_bbox_norm": [
+        954,
+        771,
+        992,
+        986
+      ]
+    },
+    {
+      "sample_id": "autosplice__45883__1__q95",
+      "category": "high_probe_edited_local_uncertain",
+      "short_id": "C1-4",
+      "role": "candidate",
+      "split": "train",
+      "kind": "autosplice_forged",
+      "group": "AutoSplice_Forged",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/45883_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/45883_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/45883_mask.png",
+      "ground_truth": "Fake",
+      "task_truth": {
+        "whole_image_generation": "Real",
+        "local_manipulation": "Tampered"
+      },
+      "selection_note": "Edited image, high PROBE 0.9802: overall Fake while local stays Uncertain; do not use natural lighting to lower the global score.",
+      "screening_review_only": {
+        "probe_score": 0.980206,
+        "trufor_score": 0.44205,
+        "anomaly_peak": 0.975291,
+        "anomaly_peak_norm": [
+          626,
+          792
+        ],
+        "high_response_fraction": 0.070493,
+        "confidence_mean": 0.830627,
+        "low_confidence_fraction": 0.058072,
+        "iou": 0.103552,
+        "trufor_maps": {
+          "anomaly_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__45883__1__q95__anomaly_map.png",
+          "confidence_map": "sft_data/sft_candidates_20261127/screening/trufor_maps/autosplice__45883__1__q95__confidence_map.png"
+        }
+      },
+      "pim_review_only": {
+        "peak": 0.9960784316062927,
+        "high_response_fraction": 0.24352861035422343,
+        "map_iou_with_mask": 0.355531,
+        "map_precision": 0.995455,
+        "map_recall": 0.356109,
+        "region_normalized_1000": [
+          117,
+          168,
+          1000,
+          969
+        ]
+      },
+      "review_status": "initial_review_passed",
+      "review_status_label": "已通过初审",
+      "in_training_draft": true,
+      "formal_training_batch": "train_7x2"
+    }
+  ]
+}

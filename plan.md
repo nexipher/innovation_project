@@ -10442,3 +10442,98 @@ coverage 的证据归属，再交付 36 条候选的静态审核平台。旧的 
    原文/审核状态未改，未重生成训练轨迹，未开训。残余错例登记为
    `KNOWN_ISSUES.md` T11（高 PROBE/局部临界误报）和 T12（低档
    direction=Real 与五档 note 冲突）。
+
+### 14.101 2026-12-07 PROBE 投递修复与深判 SFT v2 候选
+
+在 `exp/sft-deep-evidence-20261206`、以 `86972a3`（§14.100）为基础，
+先修正 PROBE 高低分的实际投递，再准备新版深判 SFT 候选。保留已跑完的
+53/60 Base，不重跑 60 图，不启动训练；c1/c2 逐专家强弱说明搁置。
+
+1. PROBE 实际投递统一：`experts/score_semantics.json` 增加 PROBE 的
+   `raw_band_directions`，并让 `utils/score_semantics.py` 的
+   `delivery_direction_for()` 按五档返回模型可见方向句；
+   `state_machine/evidence_tokenizer.py` 用该函数写
+   `direction_for_this_value`，`state_machine/controller.py` 的状态行
+   直接复用同一个 pack。低档为
+   `weakens whole-image AI-generation suspicion; not Real`，中档为
+   `near the discriminant threshold; weak directional signal only; not
+   enough for overall Fake`，高档为
+   `greatly strengthens whole-image AI-generation suspicion; can support
+   overall Fake, not automatic`；原始分数、0.5 阈值和结案行为未改。
+   低档内部 `direction_rules.direction` 同步改为 `Uncertain`，
+   `utils/evidence_ledger.py` 只在增强/高档方向句上记 Fake，低/中档不再
+   记 Real。`mllm/message_builder.py`、`state_machine/candidate_policy.py`
+   和 controller 的深判/快判/局部提示同步写明：中档弱方向、不能单独支持
+   Fake；高档不是必判 Fake、也不自动等于 High 确定性；画面自然、局部低分
+   或局部未测量不能压过强全局分数；要降权必须写出可核对的全局反证或本案
+   具体的工具适用性问题。提示词哈希由 `95344298668892b8` 变为
+   **`375f8f852ee4d4c0`**。
+
+2. 投递核对（实际 evidence pack + 状态行，不重跑 60 图）：
+   - 41587 edited（PROBE 0.002675）：direction 和状态行均为
+     `weakens whole-image AI-generation suspicion; not Real`，不再出现
+     “方向：Real”；
+   - 64223（PROBE 0.543351）：direction 为 `near the discriminant
+     threshold; weak directional signal only; not enough for overall
+     Fake`；
+   - Wukong（0.999958）和 67476 authentic（0.843676）：direction 为
+     `greatly strengthens ...; can support overall Fake, not automatic`，
+     raw_band note 明写“不是必判 Fake，也不自动等于 High 确定性；降权需
+     可核对的全局反证或本案工具适用性问题”；
+   - 低档 reading 明写 `Never report a low PROBE score as Real evidence`。
+   定向测试 135 passed；全量 `pytest -q` **1849 passed, 4 skipped**，
+   1 项既有 `variants_g7_b1` 归档缺失失败（与本次无关），另有 1 项
+   `test_workstation_script` 全量顺序下的偶发错误、单独运行通过。
+
+3. v2 候选：`sft_data/deep_sft_v2_20261207/`，共 15 条——**新增 5 条**
+   （3 条 MNW 未编辑生成图、2 条受控可见水印图）、**重写 9 条**、
+   **复用 1 条**（54029，仅同步 PROBE 措辞）。真实 PROBE/TruFor/PIM，
+   scripted target writer，固定提示词哈希 `375f8f852ee4d4c0`；15/15、
+   0 failures、35 calls、188.8 s。总体目标全部 Fake；局部 9 Tampered、
+   5 Not tampered、1 Uncertain。四类覆盖：
+   - **高 PROBE 未编辑生成图 → Fake/Not tampered**：3 条 MNW 生成图
+     （PROBE .999982/.999791/.999773），TruFor/PIM 只给出纹理响应，没有
+     内容变化边界；45883 作为编辑图对照，目标改为 **Fake/Uncertain**，
+     不再用自然光照压低高档 PROBE。
+   - **极低 PROBE + 可靠局部 → Fake/Tampered**：55310（PROBE .0782、
+     TruFor .9992，报纸矩形）和 48152（PROBE .0126、TruFor .9811，
+     修正投递框 `[470,500,650,770]`，覆盖船体真值区/峰值 `[600,583]`）。
+   - **水印 vs 真实内容编辑**：2 条受控水印图（MNW 生成底图 + 右下角可见
+     Imagen 标签；TruFor 高响应正好落在水印，PIM 峰值在别处但没有连贯内容
+     变化边界）目标 Fake/Not tampered；40745（PIM 主定位整组路牌）和
+     54029（TruFor 命中白色衣物）作为内容编辑对照，目标 Fake/Tampered。
+     用户指定的水印图必须说明响应落在水印、边框还是内容区；受控水印在
+     `manifest.json` 标 `controlled_watermark=true`，没有使用 EditBench
+     评测数据。
+   - **同区补测 vs 直接结案**：60430 目标轮只以“手腕热点可靠性偏低、
+     需核实该处证据质量”为理由调用 PIM，不再以手掌/报纸/前臂未覆盖为由；
+     55749、45722 用单 TruFor 高分直接结案。两条均修正坐标：
+     55749 `[406,105,859,988]→[105,406,992,862]`，45722
+     `[70,568,863,853]→[568,70,857,867]`。
+
+4. 旧候选与复审意见：36 条 v1 原样保留，v2 处置见
+   `old_candidate_disposition.md`。48152 原投递框 `[110,230,240,385]`
+   没有圈到船体，改为 `[470,500,650,770]`；56646 原框只覆盖左上背景，
+   改为 `[0,0,745,1000]`，PIM 作为主要局部证据；71090 原框的坐标次序
+   有误，改为 `[0,0,746,995]`；55749/45722 按上面的坐标修正并保留
+   单专家结案；40745 保留整组路牌判断，PIM 为主要定位、TruFor 只作
+   圆形箭头牌附近参考，最终框 `[91,141,821,961]`；60430 另修正
+   `[466,0,997,984]→[0,466,988,1000]`。41158、62150、55107 按要求
+   暂留待审，不进入 v2 训练清单。复跑图和掩码仅用于离线核对；修正了
+   投递区域的两条按修正后的真实工具结果重新生成。
+
+5. 来源隔离：AutoSplice 取自 prior train split；MNW 取自
+   `dataset/mnw_div2k` 的 dev_extension/final 并排除 12 张 MNW 评测图；
+   不使用锁定 60 图及其变体、val/test；EditBench generated 的 dev+holdout
+   均按 README 不进入 SFT，因此水印类型改用独立 MNW 生成底图加可见
+   非内容标签，并在候选表中明确标注为受控输入。60 图继续只作评测。
+
+6. 产物：`candidates_v2.json`、`candidate_list.md`、
+   `representatives.md`（7 条代表轨迹）、`old_candidate_disposition.md`、
+   `run_config.json`、`records.json`/`failures.json`、`traces/`；
+   审核入口 `review_platform_v2/index.html`（复用原静态 app，新
+   `review_data.js`，原图/掩码/TruFor/PIM 图/完整 trace 均按候选复制，
+   `missing` 全空）。v2 生成脚本：`scripts/build_deep_sft_v2_inputs.py`、
+   `scripts/run_deep_sft_v2.py`、`scripts/build_deep_sft_v2_review.py`。
+   36 条 v1 候选原文/审核状态未改，未重生成 v1 轨迹，未开训；等审核后
+   再决定训练。

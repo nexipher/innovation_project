@@ -194,6 +194,27 @@ def direction_for_value(source_name: str, raw: float) -> "tuple":
     raise SemanticsError(f"{source_name} 的规则没有覆盖 raw={raw}")
 
 
+def delivery_direction_for(source_name: str, raw: float) -> str:
+    """The model-visible direction sentence for THIS value.
+
+    The registry's ``direction_rules`` are the canonical internal direction
+    (Real / AI-generated / Uncertain).  Some experts additionally publish a
+    five-band ``raw_band_directions`` table; when present, the delivered pack
+    uses that band sentence so the score, the per-value explanation and the
+    status line all speak the same five-band language.  This is what keeps a
+    low PROBE score from being rendered as ``Real`` while the band note says
+    it only weakens AI-generation suspicion.
+    """
+    record = entry(source_name)
+    band = raw_score_band(raw)
+    directions = record.get("raw_band_directions")
+    if isinstance(directions, dict) and band is not None:
+        value = directions.get(band["english"])
+        if value:
+            return str(value)
+    return direction_for_value(source_name, raw)[0]
+
+
 def direction_of(source_name: str) -> str:
     return entry(source_name)["raw_score"]["direction"]
 
