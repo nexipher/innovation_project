@@ -202,8 +202,9 @@ def _coverage_issues_overall(candidate: dict, text: str,
             "field": "verdict",
             "value": overall,
             "message": ("overall verdict is Real while the measured whole-image "
-                        "evidence points to the fake side; high PROBE supports "
-                        "overall Fake, not a separate AI-generated field"),
+                        "evidence points to the fake side; an upper-band PROBE "
+                        "score strengthens whole-image AI-generation suspicion and "
+                        "can support overall Fake, not a separate AI-generated field"),
         })
     if overall == "Fake" and local != "Tampered" and not whole_fake:
         issues.append({
@@ -526,9 +527,10 @@ def coverage_note(issues: Iterable[dict],
         elif code == "overall_real_with_whole_fake_evidence":
             lines.append(
                 "- 总体 verdict=Real，但整图工具的有效测量指向 Fake（如 PROBE "
-                "高于阈值）。新版里 PROBE 高分支持总体 Fake，不再写成单独的"
-                "“整图 AI-generated”分项；请重新权衡总体，或说明该分数在本案"
-                "不适用的具体反证，并把总体改为 Uncertain。")
+                "落在增强/大幅增强档）。PROBE 强档增强整图 AI 生成嫌疑，可支持"
+                "总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部"
+                "编辑。它不是单独的“整图 AI-generated”分项；请重新权衡总体，"
+                "或说明该分数在本案不适用的具体反证，并把总体改为 Uncertain。")
         elif code == "overall_fake_without_support":
             lines.append(
                 "- 总体 verdict=Fake，但局部不是 Tampered，且没有整图工具的"
