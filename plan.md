@@ -10614,3 +10614,5 @@ coverage 的证据归属，再交付 36 条候选的静态审核平台。旧的 
    `scripts/build_deep_sft_v2b_inputs.py`、
    `scripts/run_deep_sft_v2.py`、`scripts/build_deep_sft_v2b_review.py`、
    `scripts/dry_run_deep_sft_v2b.py`。
+
+   本轮提交 `007d376`，推送 `origin/exp/sft-deep-evidence-20261206`。
