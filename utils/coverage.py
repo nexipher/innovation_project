@@ -84,14 +84,35 @@ def _failed_sources(evidence_chain: Iterable[dict]) -> set:
     }
 
 
-def _whole_supports_fake(evidence_chain: Iterable[dict]) -> bool:
+def _token_capability(token: dict,
+                      registry: Optional[CapabilityRegistry]) -> Optional[str]:
+    """Capability of one evidence token, without guessing from its score.
+
+    Current traces carry ``capability``.  Older/custom traces may only carry
+    the expert source; the registry is the source of truth for those.
+    """
+    capability = token.get("capability")
+    if capability:
+        return str(capability)
+    if registry is not None:
+        binding = registry.binding_for_source(str(token.get("source") or ""))
+        if binding is not None:
+            return binding.capability
+    return None
+
+
+def _whole_supports_fake(evidence_chain: Iterable[dict],
+                         registry: Optional[CapabilityRegistry] = None) -> bool:
     """Whether a measured whole-image token points to the fake side.
 
-    The new schema uses this only as an evidence check: a high PROBE score is
-    positive evidence for overall Fake, not a separate "AI-generated" field.
+    Only tokens from the ``whole_image_origin`` capability are considered.
+    Local TruFor/PIM scores above their diagnostic threshold are local
+    candidates, not whole-image Fake evidence.
     """
     for token in evidence_chain or []:
         if token.get("status") == "failed":
+            continue
+        if _token_capability(token, registry) != WHOLE:
             continue
         support = str(token.get("support") or "").lower()
         if support in ("ai-generated", "fake"):
@@ -161,7 +182,8 @@ def _coverage_issues_overall(candidate: dict, text: str,
 
     overall = candidate.get("verdict")
     local = candidate.get("local_manipulation")
-    whole_fake = measured_whole and _whole_supports_fake(evidence_chain)
+    whole_fake = measured_whole and _whole_supports_fake(
+        evidence_chain, cap_registry)
     issues: List[dict] = []
     if local == "Tampered" and overall != "Fake":
         issues.append({

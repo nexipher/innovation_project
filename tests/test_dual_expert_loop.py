@@ -350,10 +350,19 @@ def test_region_triptych_resizes_maps_and_records_the_transform():
                                                round(64 / 32, 6)]
 
 
-def test_coverage_correction_keeps_original_feedback_and_reanswer(tmp_path):
+def test_coverage_correction_keeps_original_feedback_and_reanswer(tmp_path,
+                                                                  monkeypatch):
     from main import build_pipeline
     from tests.test_controller import ScriptedMLLM
 
+    # This test isolates the local "Not tampered -> Uncertain" correction.
+    # Keep PROBE on the Fake side so the overall Fake is supported only by
+    # whole-image evidence; the old shared check had accidentally counted the
+    # TruFor token as whole-image support.
+    from experts.probe_dino import MockProbeExpert
+    monkeypatch.setattr(
+        "experts.probe_dino.MockProbeExpert",
+        lambda: MockProbeExpert(score=0.9))
     image = tmp_path / "coverage.png"
     Image.new("RGB", (64, 64), (90, 120, 60)).save(image)
     fsm = build_pipeline("mock", mode="probe_then_trufor",
