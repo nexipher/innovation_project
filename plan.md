@@ -10664,3 +10664,72 @@ coverage 的证据归属，再交付 36 条候选的静态审核平台。旧的 
    `scripts/dry_run_deep_sft_v2c.py`、`scripts/build_deep_sft_v2c_review.py`。
 
    本轮提交 `9ea848d`，推送 `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.104 2026-12-07 v2c 28k LoRA 真实训练预检
+
+在 `exp/sft-deep-evidence-20261206`、以 `62c5635b`（§14.103）为基础，用
+v2c 训练切片做 4 个真实优化步的 LoRA 预检，确认完整多图轨迹能在当前
+GPU 上完成前向、反向和参数更新。只跑预检，不启动整批训练，不重跑 60
+图；c1/c2 逐专家强弱说明继续搁置。
+
+1. 数据与加载：读取
+   `sft_data/deep_sft_v2c_20261207/candidates_v2c_full.json`；沿用
+   `scripts/run_deep_sft_v2.py` / `dry_run_deep_sft_v2c.py` 的消息组装
+   与 Qwen3VLProcessor 编码流程，保留原图、专家证据图、证据 JSON 文本
+   和完整目标轮。从原始 Qwen3-VL-8B-Instruct（`MODEL_ID` +
+   `MODEL_REVISION` 快照）加载，BF16、`device_map=auto`，初始化新的
+   LoRA adapter：r=32、alpha=64、dropout=0.05，仅语言侧
+   q/k/v/o、gate/up/down（视觉塔用 `qkv/proj/linear_fc`，不匹配这些
+   名称，且另行冻结并在 `no_grad` 下前向）；AdamW lr=1e-4，
+   gradient checkpointing `use_reentrant=False`，micro-batch=1、
+   gradient accumulation=1、max_length=28,000。只有目标 assistant turn
+   计入 loss，其余位置 labels=-100，与 dry-run 的
+   `target_assistant_index` 一致。
+
+2. 步数与样本：最长 ByteDance 样本
+   `mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95` 连续 3 步
+   （26,163 tokens、6 张图、目标 502 tokens，dry-run 未截断），再用
+   `autosplice__60430__1__q95__call_pim` 跑 1 步（13,060 tokens、
+   4 张图、目标 150 tokens）。
+
+3. 检查与记录：逐步记录 loss、耗时、峰值
+   allocated/reserved；记录实际生效配置、GPU 型号/显存、输入 tokens、
+   图像数、监督 tokens；从 tokenizer 解码 labels 确认目标 span（60430
+   必须含 `<call_pim>`、输入只含原图 + TruFor 3 张证据图、无 PIM 证据/
+   图）；记录 LoRA 可训练参数、每步 LoRA B 非零张量和范数变化，确认
+   参数确实更新。若 OOM 或运行错误，立即停在失败阶段，报告显存和已
+   完成步数，等待用户决定，不自行调整配置。
+
+4. 产物：`scripts/precheck_deep_sft_v2c_28k_lora.py`，结果
+   `sft_data/deep_sft_v2c_20261207/precheck_28k_lora.json`、
+   `precheck_28k_lora.md` 和完整运行日志
+   `precheck_28k_lora.log`；必要时补一条 CPU 可跑的切片/标签契约测试。
+
+5. 执行结果（2026-12-07 19:38）：GPU 为 RTX 4080 SUPER，torch 报总容量
+   31.48 GiB（`nvidia-smi` 32,760 MiB）。模型加载 6.01 s，加载后
+   allocated 17.883 GB；可训练参数 87,293,952（0.9859%）；视觉塔
+   576,388,336 参数全部冻结（requires_grad_true=0）；504 个 LoRA 参数
+   张量全部位于 `language_model`，视觉塔 0 个。数据契约在模型加载前
+   已通过：ByteDance 26,163 tokens / 6 图 / 502 监督 tokens / span
+   [25660,26162]；60430 call 13,060 tokens / 4 图 / 150 监督 tokens /
+   span [12909,13059]，监督文本含 `<call_pim>`，输入只有原图 + TruFor
+   3 张证据图，无 PIM JSON/图。
+
+   **第 1 个 ByteDance 步的 `loss.backward()` 内 OOM，已完成 0/4 步，
+   没有任何参数更新。** 失败时 allocated 32.172 GB、reserved
+   33.175 GB；峰值 allocated 33.029 GB、reserved 33.385 GB。OOM 原文：
+   尝试分配 1.20 GiB，GPU 总容量 31.48 GiB，剩余 267.69 MiB，进程占用
+   31.21 GiB（PyTorch 分配 30.76 GiB）。traceback 落在 checkpoint 重算
+   的 MLP `gate_proj/up_proj/down_proj`；失败阶段按 traceback 记为
+   `step_1_forward_backward`。运行时旧版脚本把 `stage` 写成
+   `model_load`，结果 JSON 保留 `stage_original` 并加 `stage_note`
+   说明，未改其他原始计数。
+
+   结果：`sft_data/deep_sft_v2c_20261207/precheck_28k_lora.json`、
+   `precheck_28k_lora.md`；完整日志
+   `sft_data/deep_sft_v2c_20261207/precheck_28k_lora.log`。按用户要求
+   停在失败点，不自行调整配置；60430 的 1 步未执行，整批训练未启动，
+   60 图未重跑，等待用户决定如何调整。
+
+   本轮代码/结果提交 `7c274ed5`，推送
+   `origin/exp/sft-deep-evidence-20261206`。
