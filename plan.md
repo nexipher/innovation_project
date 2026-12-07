@@ -10062,3 +10062,56 @@ deep 记录，并把旧的 `verdict` 按当前总体真值口径重算；旧的
    `samples_60.json`、`manifests/`、`batch{1,2}/`）；
    `comparison/{summary.json,per_image.json,per_image.csv,report.md,
    representative_cases.md}`。运行提交 `d936ea9`；SFT 候选未审、训练未启动。
+
+### 14.98 2026-12-07 coverage 证据归属修复与 SFT 审核平台
+
+在 `exp/sft-deep-evidence-20261206`、以 `0d2139c`（§14.97）为基础，先修
+coverage 的证据归属，再交付 36 条候选的静态审核平台。旧的 60 图 Base
+产物不改、不重跑；§14.97 的 trace 里仍保留当时的 `coverage_check` 字段，
+修复后用同一批 trace 重算不再出现误报。
+
+1. `utils/coverage.py` 的 `_whole_supports_fake()` 不再扫描全部 evidence
+   token：先读 token 的 `capability`，缺失时用 `experts/capabilities.py`
+   的注册表按 `source` 解析；只有 `whole_image_origin` 的 token 才能支持
+   “整图指向 Fake”。TruFor/PIM 的 `raw_metric >= threshold` 只保留为局部
+   证据；局部 Tampered 对总体 Real/Uncertain 仍由
+   `overall_not_fake_with_local_tampered` 退回 `coverage_review`。控制器
+   仍只采纳模型提交的最终 verdict，不改写标签。
+
+2. 定向回归 `tests/test_coverage.py`：直接读取 §14.97 三条真实 trace
+   `eb70b946`、`e283dbf2`、AutoSplice `41587 edited`，断言不再出现
+   `overall_real_with_whole_fake_evidence`；这三条分别含局部 TruFor
+   raw 0.634/0.538/0.856（阈值 0.5）和 Real 最终裁决。另覆盖真全局高分
+   （PROBE 0.9、无 `capability` 时靠注册表识别）仍触发该 issue、局部高分
+   单独不触发、局部 Tampered 对 Real/Uncertain 的冲突仍触发。原先用 Mock
+   低 PROBE 依赖 TruFor 支撑总体 Fake 的测试已改为固定 PROBE 0.9，明确
+   验证“局部补测纠正”而不是旧误报路径。定向 `test_coverage.py`、
+   `test_dual_expert_loop.py`、`test_last_check_dedup.py` 36 passed；
+   全量 `pytest -q` **1842 passed, 4 skipped**，1 项既有
+   `variants_g7_b1` 归档数据缺失失败（与本次无关）。
+
+3. 审核平台入口：
+   `sft_data/deep_evidence_sft_20261206/review_platform/index.html`。
+   纯静态，无服务器；直接双击打开。`review_data.js` 内嵌 36 条候选
+   （12 strong / 12 counter / 12 ambiguous）和 3 条 60 图评测参照
+   （Wukong、44747 edited、51724 authentic，只读、不进入训练清单）。
+   `assets/` 复制原图、掩码和可取得的工具热图/可靠性图，`traces/` 复制
+   每条源轨迹。36 条均可浏览；支持按候选类型、数据集、审核状态筛选，
+   顶部显示审核进度；每条可按时间顺序查看目标轮前对话、专家证据、
+   目标答复、离线真值/掩码/补测证据。热图、可靠性图、证据 ID、bbox
+   和分数与对应工具轮放在一起；缺图在条目内标红。6 条 `call_pim` 轨迹
+   在目标轮前只显示已返回的 TruFor，PIM 补测结果放在离线区，不回填到
+   作答前证据。源材料没有 TruFor 图的 16 条标注“TruFor 热图/可靠性图
+   缺失”；36 条原图均存在。
+
+4. 审核操作：每条支持“通过 / 需修改 / 排除”和备注，自动存
+   `localStorage`；导出 JSON 包含 `sample_id`、状态、备注、原始候选快照、
+   `target_text`、`target_verdict` 和 `training_manifest`（仅
+   `status=pass` 的 `included=true`）；导入按 `sample_id` 恢复状态/备注。
+   平台数据契约测试 `tests/test_sft_review_platform.py` 4 passed：36 条、
+   三类各 12、3 条参照、6 条 call_pim 的作答前只有 TruFor、后置有 PIM、
+   全部原图和目标答复存在，入口文件齐全。
+
+   平台生成器：`scripts/build_sft_review_platform.py`；审核入口数据
+   `review_data.js`、资源清单 `data_manifest.json`。coverage 修复提交
+   `fca62e6`；平台与文档提交见分支 HEAD。36 条 SFT 候选未改，训练未启动。
