@@ -1,0 +1,167 @@
+{
+  "schema": "deep_sft_v2c_precheck_28k/1",
+  "created_at": "2026-12-07T20:13:32",
+  "status": "passed",
+  "source": "sft_data/deep_sft_v2c_20261207/candidates_v2c_full.json",
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  "requested_config": {
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "lr": 0.0001,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "max_length": 28000,
+    "micro_batch": 1,
+    "grad_accum": 1,
+    "only": "call",
+    "byte_steps": 0,
+    "call_steps": 1
+  },
+  "environment": {
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cuda_alloc_conf": "expandable_segments:True"
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4080 SUPER",
+    "total_gb": 33.796,
+    "free_before_load_gb": 33.527
+  },
+  "data": {
+    "autosplice__60430__1__q95__call_pim": {
+      "sample_id": "autosplice__60430__1__q95__call_pim",
+      "target_action": "call_pim",
+      "target_assistant_index": 1,
+      "input_tokens": 13060,
+      "max_length": 28000,
+      "truncated": false,
+      "images": 4,
+      "image_paths": [
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/dataset/AutoSplice_q95/Forged_JPEG100/60430_1.jpg",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190721_60430_1/model_original_crop_E-1526dd6165.png",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190721_60430_1/model_anomaly_map_E-1526dd6165.png",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190721_60430_1/model_confidence_map_E-1526dd6165.png"
+      ],
+      "assistant_turns": 2,
+      "target_span": [
+        12909,
+        13059
+      ],
+      "supervised_tokens": 150,
+      "target_in_loss": true,
+      "decoded_target_head": "\n<planning>\nSuspected Region: [0, 466, 988, 1000]\nVisual Observation: TruFor 的主要响应在右手/手腕；该处是本次最具体的局部热点，但同区可靠性偏低，不能只凭分数确认",
+      "decoded_target_tail": "PIM 核实这一处热点本身的证据质量，而不是要求热图覆盖手掌、报纸或前臂的全部区域。\nTool Target & Hypothesis: <call_pim></call_pim> —— 复核手腕热点的响应质量；PIM 只返回热图。\n</planning>\n<call_pim></call_pim><|im_end|>",
+      "evidence_turns": 1,
+      "evidence_experts": [
+        "trufor"
+      ],
+      "evidence_ids": [
+        "E-1526dd6165"
+      ],
+      "target_text_present_in_labels": true,
+      "call_pim_label_tokens": 4,
+      "call_pim_label_occurrences": 1,
+      "pre_call_only_trufor": true,
+      "pim_evidence_in_input": false
+    }
+  },
+  "model_info": {
+    "snapshot": "/root/.cache/huggingface/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "load_seconds": 6.2,
+    "dtype": "torch.bfloat16",
+    "device": "cuda:0",
+    "hf_device_map": null,
+    "gradient_checkpointing": true,
+    "vision": {
+      "module": "base_model.model.model.visual",
+      "parameters": 576388336,
+      "requires_grad_true": 0
+    },
+    "lora_modules": 504,
+    "lora_param_tensors": 504,
+    "trainable_parameters": 43646976,
+    "all_lora_in_language_model": true,
+    "lora_in_vision": false,
+    "allocated_after_load_gb": 17.709,
+    "reserved_after_load_gb": 17.731
+  },
+  "steps": [
+    {
+      "step": 1,
+      "sample_id": "autosplice__60430__1__q95__call_pim",
+      "target_action": "call_pim",
+      "loss": 1.929502,
+      "loss_finite": true,
+      "seconds": 14.916,
+      "allocated_before_gb": 17.722,
+      "reserved_before_gb": 17.731,
+      "peak_allocated_gb": 27.759,
+      "peak_reserved_gb": 28.67,
+      "input_tokens": 13060,
+      "images": 4,
+      "supervised_tokens": 150,
+      "lora_grad_tensors": 504,
+      "lora_grad_nonzero": 252,
+      "lora_grad_norm": 2.461356,
+      "lora_tensors": 504,
+      "lora_param_norm": 36.657771,
+      "lora_B_tensors": 252,
+      "lora_B_nonzero": 252
+    }
+  ],
+  "failures": [],
+  "effective_config": {
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "optimizer": "AdamW",
+    "lr": 0.0001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.01,
+    "dtype": "bfloat16",
+    "device_map": "auto",
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_use_reentrant": false,
+    "micro_batch": 1,
+    "grad_accum": 1,
+    "max_length": 28000,
+    "only": "call",
+    "steps": 1
+  },
+  "summary": {
+    "steps": 1,
+    "losses": [
+      1.929502
+    ],
+    "mean_seconds": 14.916,
+    "peak_allocated_gb": 27.759,
+    "peak_reserved_gb": 28.67,
+    "lora_B_nonzero_last": 252,
+    "lora_B_tensors": 252,
+    "lora_param_norm_last": 36.657771
+  }
+}

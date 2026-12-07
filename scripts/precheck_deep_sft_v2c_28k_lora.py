@@ -2,12 +2,15 @@
 """Real 28k LoRA training precheck on the v2c slices (4 optimization steps).
 
 This is a precheck, not a training run: it loads the original
-Qwen3-VL-8B-Instruct snapshot, creates a fresh LoRA adapter, and runs three
-optimization steps on the longest v2c slice (ByteDance, 26,163 tokens) plus
-one on the 60430 ``call_pim`` slice.  The message assembly, processor call,
-target-only labels and loss follow the v2c dry-run and the Qwen3-VL smoke
-(`scripts/train_lora_candidate_smoke.py`), which is the actual training
-loading flow used on this box.
+Qwen3-VL-8B-Instruct snapshot, creates a fresh LoRA adapter with the requested
+rank/alpha, and runs the planned optimization steps on the longest v2c slice
+(ByteDance, 26,163 tokens) plus the 60430 ``call_pim`` slice.  The message
+assembly, processor call, target-only labels and loss follow the v2c dry-run
+and the Qwen3-VL smoke (`scripts/train_lora_candidate_smoke.py`), which is the
+actual training loading flow used on this box.
+
+``--only call`` skips the long slice entirely, so a short-input step can be
+tested in a separate process after a long-input OOM.
 
 The script refuses to truncate: every slice must fit ``--max-length`` before
 the model is loaded.  On OOM or any other error it writes a partial result
@@ -390,6 +393,9 @@ def main() -> int:
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--byte-steps", type=int, default=3)
     parser.add_argument("--call-steps", type=int, default=1)
+    parser.add_argument("--only", choices=("both", "byte", "call"),
+                        default="both",
+                        help="which slice(s) to encode and train on")
     parser.add_argument("--output-dir", default=str(OUT))
     args = parser.parse_args()
 
@@ -402,6 +408,8 @@ def main() -> int:
 
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
+    byte_steps = args.byte_steps if args.only in ("both", "byte") else 0
+    call_steps = args.call_steps if args.only in ("both", "call") else 0
     payload = {
         "schema": "deep_sft_v2c_precheck_28k/1",
         "created_at": datetime.now().isoformat(timespec="seconds"),
@@ -414,7 +422,8 @@ def main() -> int:
             "target_modules": list(LORA_TARGETS),
             "max_length": args.max_length,
             "micro_batch": 1, "grad_accum": 1,
-            "byte_steps": args.byte_steps, "call_steps": args.call_steps,
+            "only": args.only,
+            "byte_steps": byte_steps, "call_steps": call_steps,
         },
         "environment": {
             "torch": torch.__version__,
@@ -451,12 +460,15 @@ def main() -> int:
             _snapshot(), local_files_only=True)
         stage = "data"
         slices = {row["sample_id"]: row for row in load(DATA)["slices"]}
-        byte_sample = slices[
-            "mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95"]
-        call_sample = slices["autosplice__60430__1__q95__call_pim"]
+        byte_sample = (slices["mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95"]
+                       if byte_steps else None)
+        call_sample = (slices["autosplice__60430__1__q95__call_pim"]
+                       if call_steps else None)
 
         items = {}
         for sample in (byte_sample, call_sample):
+            if sample is None:
+                continue
             item = encode_sample(processor, sample, args.max_length)
             items[sample["sample_id"]] = item
             payload["data"][sample["sample_id"]] = item["info"]
@@ -488,12 +500,13 @@ def main() -> int:
             "micro_batch": 1,
             "grad_accum": 1,
             "max_length": args.max_length,
-            "steps": args.byte_steps + args.call_steps,
+            "only": args.only,
+            "steps": byte_steps + call_steps,
         }
         write()
 
         step_index = 0
-        for _ in range(args.byte_steps):
+        for _ in range(byte_steps):
             step_index += 1
             stage = f"step_{step_index}_forward_backward"
             record = run_step(model, optimizer,
@@ -502,7 +515,7 @@ def main() -> int:
             print(f"[step {step_index}] {json.dumps(record, ensure_ascii=False)}",
                   flush=True)
             write()
-        for _ in range(args.call_steps):
+        for _ in range(call_steps):
             step_index += 1
             stage = f"step_{step_index}_forward_backward"
             record = run_step(model, optimizer,
