@@ -1,0 +1,274 @@
+{
+  "schema": "deep_sft_v2c_precheck_28k/1",
+  "created_at": "2026-12-07T21:12:40",
+  "status": "passed",
+  "source": "sft_data/deep_sft_v2c_20261207/candidates_v2c_full.json",
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  "requested_config": {
+    "rank": 32,
+    "alpha": 64,
+    "dropout": 0.05,
+    "lr": 0.0001,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "max_length": 28000,
+    "micro_batch": 1,
+    "grad_accum": 1,
+    "only": "both",
+    "byte_steps": 3,
+    "call_steps": 1
+  },
+  "environment": {
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cuda_alloc_conf": "expandable_segments:True"
+  },
+  "gpu": {
+    "name": "NVIDIA vGPU-48GB",
+    "total_gb": 50.864,
+    "free_before_load_gb": 50.451
+  },
+  "data": {
+    "mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95": {
+      "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95",
+      "target_action": "verdict",
+      "target_assistant_index": 3,
+      "input_tokens": 26163,
+      "max_length": 28000,
+      "truncated": false,
+      "images": 6,
+      "image_paths": [
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/dataset/mnw_div2k/Fake/ByteDance_Seedream_v4/ByteDance_Seedream_v4_ffa02efc72b4429f8edc00423.jpg",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190722_ByteDance_Seedream_v4_ffa02efc72b4429f8edc00423/model_original_crop_E-87da8f5618.png",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190722_ByteDance_Seedream_v4_ffa02efc72b4429f8edc00423/model_anomaly_map_E-87da8f5618.png",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190722_ByteDance_Seedream_v4_ffa02efc72b4429f8edc00423/model_confidence_map_E-87da8f5618.png",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190722_ByteDance_Seedream_v4_ffa02efc72b4429f8edc00423/model_original_crop_E-760845eadc.png",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190722_ByteDance_Seedream_v4_ffa02efc72b4429f8edc00423/model_anomaly_map_E-760845eadc.png"
+      ],
+      "assistant_turns": 4,
+      "target_span": [
+        25660,
+        26162
+      ],
+      "supervised_tokens": 502,
+      "target_in_loss": true,
+      "decoded_target_head": "\n<reasoning>\nPROBE 的原始分数为 0.999982，位于 [0.8,1] 高档，大幅增强整图 AI 生成嫌疑；本案没有可核对的全局反证，因此总体 Fake。TruFor 的局部分数为 0.093642，远低于阈值；其候选主",
+      "decoded_target_tail": "red。\", \"synthesis\": \"PROBE 高档大幅增强整图 AI 生成嫌疑，本案没有可核对的全局反证，总体 Fake；TruFor 的候选在上方/左侧边缘，PIM 的候选在画面中部，两组位置不同，均未形成内容添加/删除/替换边界，局部 Not tampered。\"}\n</verdict><|im_end|>",
+      "evidence_turns": 3,
+      "evidence_experts": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "evidence_ids": [
+        "E-b996380041",
+        "E-87da8f5618",
+        "E-760845eadc"
+      ],
+      "target_text_present_in_labels": true
+    },
+    "autosplice__60430__1__q95__call_pim": {
+      "sample_id": "autosplice__60430__1__q95__call_pim",
+      "target_action": "call_pim",
+      "target_assistant_index": 1,
+      "input_tokens": 13060,
+      "max_length": 28000,
+      "truncated": false,
+      "images": 4,
+      "image_paths": [
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/dataset/AutoSplice_q95/Forged_JPEG100/60430_1.jpg",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190721_60430_1/model_original_crop_E-1526dd6165.png",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190721_60430_1/model_anomaly_map_E-1526dd6165.png",
+        "/root/autodl-tmp/innovation_project_sft_deep_evidence/traces/evidence/session_20261207_190721_60430_1/model_confidence_map_E-1526dd6165.png"
+      ],
+      "assistant_turns": 2,
+      "target_span": [
+        12909,
+        13059
+      ],
+      "supervised_tokens": 150,
+      "target_in_loss": true,
+      "decoded_target_head": "\n<planning>\nSuspected Region: [0, 466, 988, 1000]\nVisual Observation: TruFor 的主要响应在右手/手腕；该处是本次最具体的局部热点，但同区可靠性偏低，不能只凭分数确认",
+      "decoded_target_tail": "PIM 核实这一处热点本身的证据质量，而不是要求热图覆盖手掌、报纸或前臂的全部区域。\nTool Target & Hypothesis: <call_pim></call_pim> —— 复核手腕热点的响应质量；PIM 只返回热图。\n</planning>\n<call_pim></call_pim><|im_end|>",
+      "evidence_turns": 1,
+      "evidence_experts": [
+        "trufor"
+      ],
+      "evidence_ids": [
+        "E-1526dd6165"
+      ],
+      "target_text_present_in_labels": true,
+      "call_pim_label_tokens": 4,
+      "call_pim_label_occurrences": 1,
+      "pre_call_only_trufor": true,
+      "pim_evidence_in_input": false
+    }
+  },
+  "model_info": {
+    "snapshot": "/root/.cache/huggingface/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "load_seconds": 6.43,
+    "dtype": "torch.bfloat16",
+    "device": "cuda:0",
+    "hf_device_map": null,
+    "gradient_checkpointing": true,
+    "vision": {
+      "module": "base_model.model.model.visual",
+      "parameters": 576388336,
+      "requires_grad_true": 0
+    },
+    "lora_modules": 504,
+    "lora_param_tensors": 504,
+    "trainable_parameters": 87293952,
+    "all_lora_in_language_model": true,
+    "lora_in_vision": false,
+    "allocated_after_load_gb": 17.883,
+    "reserved_after_load_gb": 17.905
+  },
+  "steps": [
+    {
+      "step": 1,
+      "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95",
+      "target_action": "verdict",
+      "loss": 0.971572,
+      "loss_finite": true,
+      "seconds": 22.388,
+      "allocated_before_gb": 18.078,
+      "reserved_before_gb": 18.094,
+      "peak_allocated_gb": 38.18,
+      "peak_reserved_gb": 39.364,
+      "input_tokens": 26163,
+      "images": 6,
+      "supervised_tokens": 502,
+      "lora_grad_tensors": 504,
+      "lora_grad_nonzero": 252,
+      "lora_grad_norm": 1.921507,
+      "lora_tensors": 504,
+      "lora_param_norm": 51.851884,
+      "lora_B_tensors": 252,
+      "lora_B_nonzero": 252
+    },
+    {
+      "step": 2,
+      "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95",
+      "target_action": "verdict",
+      "loss": 0.849449,
+      "loss_finite": true,
+      "seconds": 21.861,
+      "allocated_before_gb": 18.794,
+      "reserved_before_gb": 39.364,
+      "peak_allocated_gb": 38.878,
+      "peak_reserved_gb": 39.825,
+      "input_tokens": 26163,
+      "images": 6,
+      "supervised_tokens": 502,
+      "lora_grad_tensors": 504,
+      "lora_grad_nonzero": 504,
+      "lora_grad_norm": 1.0887,
+      "lora_tensors": 504,
+      "lora_param_norm": 51.875614,
+      "lora_B_tensors": 252,
+      "lora_B_nonzero": 252
+    },
+    {
+      "step": 3,
+      "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95",
+      "target_action": "verdict",
+      "loss": 0.684556,
+      "loss_finite": true,
+      "seconds": 21.94,
+      "allocated_before_gb": 18.794,
+      "reserved_before_gb": 39.825,
+      "peak_allocated_gb": 38.878,
+      "peak_reserved_gb": 39.825,
+      "input_tokens": 26163,
+      "images": 6,
+      "supervised_tokens": 502,
+      "lora_grad_tensors": 504,
+      "lora_grad_nonzero": 504,
+      "lora_grad_norm": 0.644692,
+      "lora_tensors": 504,
+      "lora_param_norm": 51.908639,
+      "lora_B_tensors": 252,
+      "lora_B_nonzero": 252
+    },
+    {
+      "step": 4,
+      "sample_id": "autosplice__60430__1__q95__call_pim",
+      "target_action": "call_pim",
+      "loss": 1.729922,
+      "loss_finite": true,
+      "seconds": 9.287,
+      "allocated_before_gb": 18.612,
+      "reserved_before_gb": 39.825,
+      "peak_allocated_gb": 28.638,
+      "peak_reserved_gb": 39.825,
+      "input_tokens": 13060,
+      "images": 4,
+      "supervised_tokens": 150,
+      "lora_grad_tensors": 504,
+      "lora_grad_nonzero": 504,
+      "lora_grad_norm": 2.184878,
+      "lora_tensors": 504,
+      "lora_param_norm": 51.935085,
+      "lora_B_tensors": 252,
+      "lora_B_nonzero": 252
+    }
+  ],
+  "failures": [],
+  "effective_config": {
+    "rank": 32,
+    "alpha": 64,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "optimizer": "AdamW",
+    "lr": 0.0001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.01,
+    "dtype": "bfloat16",
+    "device_map": "auto",
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_use_reentrant": false,
+    "micro_batch": 1,
+    "grad_accum": 1,
+    "max_length": 28000,
+    "only": "both",
+    "steps": 4
+  },
+  "summary": {
+    "steps": 4,
+    "losses": [
+      0.971572,
+      0.849449,
+      0.684556,
+      1.729922
+    ],
+    "mean_seconds": 18.869,
+    "peak_allocated_gb": 38.878,
+    "peak_reserved_gb": 39.825,
+    "lora_B_nonzero_last": 252,
+    "lora_B_tensors": 252,
+    "lora_param_norm_last": 51.935085
+  }
+}
