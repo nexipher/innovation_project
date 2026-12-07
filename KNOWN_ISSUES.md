@@ -4,7 +4,7 @@
 
 | 编号 | 问题 | 当前状态与验收 |
 | --- | --- | --- |
-| T1 | 深判模型同时写总体 verdict 和 `whole_image_generation`，两套整图判断互相冲突 | **已修复（§14.94/14.96/14.97）**：模型只写总体 `verdict`（Real/Fake/Uncertain）、局部结论、定位和依据；控制器采纳后把同值写入兼容字段 `whole_image_generation`，并记录 `output_schema=deep_overall_truth_v1` / `whole_image_generation_semantics=overall_truth`。局部 Tampered 时总体必须 Fake。PROBE 高分只支持总体 Fake，不再转成“整图 AI 生成”分项。§14.96 8 图与 §14.97 60 图的整图字段均全部等于最终 verdict（8/8、60/60）。 |
+| T1 | 深判模型同时写总体 verdict 和 `whole_image_generation`，两套整图判断互相冲突 | **已修复（§14.94/14.96/14.97）**：模型只写总体 `verdict`（Real/Fake/Uncertain）、局部结论、定位和依据；控制器采纳后把同值写入兼容字段 `whole_image_generation`，并记录 `output_schema=deep_overall_truth_v1` / `whole_image_generation_semantics=overall_truth`。局部 Tampered 时总体必须 Fake。PROBE 上档增强整图 AI 生成嫌疑，足够强时可支持总体 Fake，不再转成“整图 AI 生成”分项。§14.96 8 图与 §14.97 60 图的整图字段均全部等于最终 verdict（8/8、60/60）。 |
 | T2 | 局部 Tampered + 总体 Real/Uncertain 的冲突没有稳定进入 coverage_review | **已修复（§14.95/14.96/14.97）**：LAST CHECK 开启且模型轮次预算允许时，coverage 检查指出矛盾并退回模型复核；控制器不静默改标签。§14.96 8 图没有出现该冲突；§14.97 60 图同样没有局部 Tampered/总体 Real 的静默改标签，coverage 反馈后模型自行改判。预算耗尽或同一证据下问题已反馈过，则把未解决问题写入 `last_check_unresolved`，原因分别为 `budget_exhausted` / `not_repeated_same_evidence`。 |
 | T3 | LAST CHECK 只在首次裁决时检查，措辞变化会重复或漏掉问题 | **已修复（§14.95/14.96/14.97）**：改为每次合法裁决都检查；同一证据状态下按“问题种类 + 代码 + 字段/候选”去重，措辞变化不重置；补测产生新证据或裁决变化产生新问题后可再次反馈。每轮所有新问题合成一条 LAST CHECK 反馈，沿用现有轮次/专家预算。§14.97 60 图共 87 条反馈，18 张出现至少一次实质标签变化；同一图内没有重复反馈文本，跨图复用相同模板属于预期。 |
 | T4 | IoU 主指标漏掉漏检图，均值被高估；缺定位真值和 iou=0 的边界不清 | **已修复（§14.95/14.96/14.97）**：编辑图缺定位真值时仍计入编辑检出，但不进 IoU 分母；有定位真值时漏检或无有效预测框记 0，并进主分母。已定位均值只统计最终实际给出有效框的样本，记录里存 `iou=0` 但没有有效框不算已定位；有效框与真值不重叠时 IoU 0 仍计入已定位均值。§14.96 8 图：主均值 0.22964275（n=4）。§14.97 60 图：主均值 0.34355（n=18），旧 §14.84 同口径重算 0.36697；mask-pixel 新 0.30154、旧 0.32283。 |
@@ -12,7 +12,8 @@
 | T6 | 候选复核后模型可能复述原结论或重复调用，走到轮次预算 | **已观察，待后续评估（§14.96）**：EB 016 生成底图和 61270 在候选复核后未补测、复述原结论，控制器按同证据去重未再反馈；63067、Midjourney 在候选复核后再次调用已测量的 trufor，重复调用被跳过，随后 7 轮预算耗尽，最终标签取模型最后一次候选（`policy_reason=budget_exhausted`），整图字段同步。是否需要在候选去重后增加“重复调用不再消耗轮次”或“复述未解释候选时记录 unresolved”，留待下一轮决定。 |
 | T7 | 当前管线 60 图 Base 的残余判读问题 | **待后续（§14.97）**：总体 51/60、弃权 4、真图误报 2/24、编辑局部 8/18、未编辑局部误报 3/42；AutoSplice edited 仍 0/6 局部 Tampered（44747/41587/63067/55762 强局部证据未采纳），EditBench 016 生成底图总体误判 Real。相对旧 §14.84 的 45/60，总体 +6、弃权 -4、真图误报 -3、局部误报 -6，但定位 IoU 0.367→0.344，EditBench edited 局部 4/6→3/6；下一步应优先训练 AutoSplice 强局部证据采纳与 EditBench 生成底图的总体真伪。 |
 | T8 | `overall_real_with_whole_fake_evidence` 会把局部 TruFor 高分误当成整图 Fake 证据 | **已修复（fca62e6/§14.98）**：`_whole_supports_fake()` 现在先按 token 的 `capability`、缺失时按注册表 `source` 解析，只允许 `whole_image_origin` token 支持整图 Fake；TruFor/PIM 高分只留在局部证据。eb70b946、e283dbf2、AutoSplice 41587 edited 三条真实 trace 重算不再出现该误报；真全局高分仍触发，局部 Tampered 对 Real/Uncertain 的冲突仍由 `overall_not_fake_with_local_tampered` 退回模型。旧的 60 图 Base 产物保留未改，不重跑。 |
-| T9 | SFT 审核平台部分候选缺 TruFor 热图/可靠性图 | **已在平台标出（§14.98）**：现有源材料没有 16 条候选的 TruFor 图；平台条目显示“TruFor 热图/可靠性图缺失”并保留原图、分数、bbox、证据 ID 与可用 PIM 图；36 条原图全部存在。该缺口不伪造图片，留待有原始 artifact 时补齐。 |
+| T9 | SFT 审核平台部分候选缺 TruFor 热图/可靠性图 | **已补齐离线图（§14.99）**：16 条候选没有可找回的原轨迹 TruFor 图或缓存；用相同输入、注册权重和 `trufor-v1` 预处理复跑，32 张异常/可靠性图放在 `review_platform/recovered_trufor/`，复跑分数与原 trace 最大差 5.2e-7，平台离线审核区标注“复跑图，仅供离线审核”，不回填原工具轮前证据。平台 `missing` 为 0；原轨迹图仍缺的 16 条见 §14.99。 |
+| T10 | PROBE 低分/五档投递口径不统一 | **已修复（§14.99）**：`raw_band_notes` 固定五档方向/强弱；证据包逐值说明、快判/深判提示、候选策略与控制器提示统一为“低档减弱整图 AI 生成嫌疑，不单独建立 Real，也不排除局部编辑；足够强的上档可支持总体 Fake；画面自然或局部低分不能压过强全局分数”。Wukong 0.999958、64223 0.543351、48152 0.012551 + TruFor 0.981143 三例投递测试通过；提示词哈希更新为 `95344298668892b8`。 |
 
 以上修复的定向回归见 `tests/test_overall_truth_schema.py`、`tests/test_last_check_dedup.py`；§14.96 冒烟未重跑 60 图、未启动训练，36 条 SFT 材料未改。
 

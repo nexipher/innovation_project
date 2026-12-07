@@ -10115,3 +10115,61 @@ coverage 的证据归属，再交付 36 条候选的静态审核平台。旧的 
    平台生成器：`scripts/build_sft_review_platform.py`；审核入口数据
    `review_data.js`、资源清单 `data_manifest.json`。coverage 修复提交
    `fca62e6`；平台与文档提交见分支 HEAD。36 条 SFT 候选未改，训练未启动。
+
+### 14.99 2026-12-07 PROBE 五档投递口径与 TruFor 补图
+
+在 `exp/sft-deep-evidence-20261206`、以 `a96e17e` 为基础，统一 PROBE
+原始分数的模型可见解释，并补齐审核平台的 TruFor 图。保留原 60 图 Base
+产物，不重跑 60 图，不改 36 条候选原文和审核状态，不启动 SFT。
+
+1. PROBE 五档：`experts/score_semantics.json` 的
+   `probe_dino_expert.raw_band_notes` 固定为
+   `[0,0.2)` 大幅减弱、`[0.2,0.4)` 减弱、`[0.4,0.6)` 接近判别阈值/弱方向、
+   `[0.6,0.8)` 增强、`[0.8,1]` 大幅增强整图 AI 生成嫌疑；原始分数和
+   0.5 阈值保留。`utils/score_semantics.py::raw_score_band()` 支持把逐档
+   说明追加到通用 note（仍保留“不是标签/不是 confidence”原文），
+   `state_machine/evidence_tokenizer.py` 对 PROBE 投递五档 note。
+   `direction_rules` 的低档说明改为“减弱整图 AI 生成嫌疑，不单独建立
+   Real，也不排除局部编辑”，高档说明改为“增强嫌疑，足够强可支持总体
+   Fake”。`experts/capability_registry.json`、`mllm/message_builder.py`
+   的快判/深判提示、`state_machine/candidate_policy.py` 和
+   `state_machine/controller.py` 的模型可见提示同步；证据字段、结案流程
+   和控制器采纳逻辑未改。默认提示词哈希由 `95883ce232283543` 变为
+   `95344298668892b8`。
+
+2. 投递验证（`tests/test_probe_band_wording.py`）：
+   - Wukong 生成图 PROBE `0.999958` → `高`，投递 note 含
+     “大幅增强整图 AI 生成嫌疑”；
+   - AutoSplice 64223 PROBE `0.543351` → `中间区间`，note 含
+     “接近判别阈值，只提供较弱的方向信号”；同轨迹 TruFor `0.993421`
+     仍是独立局部证据；
+   - AutoSplice 48152 PROBE `0.012551` → `低`，note 含
+     “大幅减弱整图 AI 生成嫌疑”；同图 TruFor `0.981143` 且
+     `direction_for_this_value` 明确是局部候选，不因低 PROBE 被压成
+     Real/Not tampered；低 PROBE 的 reading 明确“不单独建立 Real、也不
+     排除局部编辑”。
+   三类定向测试全过；全量 `pytest -q` **1847 passed, 4 skipped**，1 项
+   既有 `variants_g7_b1` 归档数据缺失失败（与本次无关）。
+
+3. TruFor 补图：平台上原缺 TruFor 图的 16 条候选，先查源轨迹的
+   `visual_artifacts`、原 review/audit 资产和全盘 TruFor 缓存；没有找到
+   可复用的原图或同图缓存。于是用 `scripts/recover_trufor_maps.py` 在
+   同一输入（16 条 `image_path` 与源轨迹 `image_path` realpath 相同）、
+   注册权重和 `trufor-v1` 预处理上批量复跑。16 张 TruFor 异常图 +
+   16 张可靠性图共 32 张，复跑分数与原 trace 分数的最大绝对差
+   **5.2e-7**，全部 `input_matches_source_trace=true`。复跑图只写入
+   `review_platform/recovered_trufor/`，平台在离线审核区标注
+   “复跑图，仅供离线审核”，**不挂到原工具轮前证据**；原轨迹分数、工具
+   顺序和模型作答前证据不变。`build_sft_review_platform.py` 将 16 组
+   图挂到 `assets.offline_trufor`，并在 `source_asset_notes` 标出
+   “原轨迹 TruFor 图缺失；离线复跑图见审核区”。平台 `missing` 现为 0；
+   仍没有原轨迹图、只有离线复跑图的样本正是这 16 条：
+   `48152_0`、`56646_0`、`71090_1`、`40323 authentic`、`60480 authentic`、
+   `41158 authentic`、`45713 authentic`、`44608 authentic`、`68120_2`、
+   `62150_1`、`56257_2`、`73185_1`、`49342_0`、`45722_1`、`45883_1`、
+   `55107_0`。平台契约测试增至 5 passed，明确检查 16 组复跑图、
+   输入匹配、分数差 ≤1e-6、离线标记和 `missing`。
+
+   产物：`review_platform/recovered_trufor/manifest.json`；
+   入口仍为 `review_platform/index.html`。36 条候选原文、审核状态和
+   训练清单未改；未跑训练。
