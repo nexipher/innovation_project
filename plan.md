@@ -10733,3 +10733,63 @@ GPU 上完成前向、反向和参数更新。只跑预检，不启动整批训�
 
    本轮代码/结果提交 `7c274ed5`，推送
    `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.105 2026-12-07 v2c 28k LoRA rank-16 预检重试
+
+在 `exp/sft-deep-evidence-20261206`、以 `28fe1bf7`（§14.104 日志补齐）为基础，
+在当前 RTX 4080 SUPER 32 GB 上重试 v2c LoRA 真实训练预检。相对 §14.104
+**只改 rank=32→16、alpha=64→32**；其余沿用上轮实际配置：原始
+Qwen3-VL-8B-Instruct 快照、初始化新 adapter、attention + MLP
+（q/k/v/o、gate/up/down）、dropout 0.05、AdamW lr=1e-4、BF16、
+gradient checkpointing `use_reentrant=False`、micro-batch=1、grad
+accumulation=1、max_length=28,000；视觉塔冻结并在 `no_grad` 下前向；
+只监督目标 assistant turn。所有专家图、证据文本和监督目标保持完整，
+不压图、不截断。
+
+1. 步数：先用 ByteDance 26,163 tokens 样本跑 **3 个优化步**，再用
+   60430 `call_pim` 13,060 tokens 切片跑 **1 步**。
+2. 若 ByteDance 仍 OOM：记录失败阶段、峰值 allocated/reserved 和已完成
+   步数；随后用**独立进程**只加载/编码 60430 切片跑 1 步，区分长输入
+   与短输入能否完成前向、反向和参数更新。不进一步降 rank、不压图。
+3. 记录：实际生效配置、GPU 与显存、两个样本的 tokens/图数/监督 tokens、
+   每步 loss、耗时、峰值 allocated/reserved、LoRA B 非零张量与参数范数
+   变化；若 OOM 则记录原始显存数值。
+4. 产物：`scripts/precheck_deep_sft_v2c_28k_lora.py` 支持 `--only`
+   （byte/call/both）并保留 §14.104 的 rank-32 结果；新结果写入
+   `sft_data/deep_sft_v2c_20261207/precheck_28k_lora_r16/`，必要时
+   `precheck_28k_lora_r16_callonly/` 与对应日志。更新 `plan.md`、操作
+   日志，提交并推送实验分支。本轮只做预检，不启动整批训练、不重跑
+   60 图；c1/c2 说明继续搁置。
+
+5. 执行结果（2026-12-07 20:12）：rank=16/alpha=32 下可训练参数
+   **43,646,976（0.4954%）**，504 个 LoRA 张量全部在 `language_model`，
+   视觉塔 576,388,336 参数全部冻结；数据契约与 §14.104 相同
+   （ByteDance 26,163 tokens / 6 图 / 502 监督 tokens；60430 call
+   13,060 tokens / 4 图 / 150 监督 tokens，含 `<call_pim>`，输入仅
+   TruFor）。
+   - **ByteDance 长输入仍 OOM，0/3 步完成。** 第 1 步
+     `loss.backward()` 内 checkpoint 重算 MLP 时失败；失败时
+     allocated 31.989 GB / reserved 33.001 GB，峰值 allocated
+     **32.846 GB** / reserved **33.213 GB**；OOM 尝试分配 1.20 GiB，
+     总容量 31.48 GiB，剩余 433.69 MiB，进程占用 31.04 GiB
+     （PyTorch 分配 30.59 GiB）。相对 rank=32 的峰值 33.029 GB 只降
+     约 0.18 GB，仍未跨过容量线，没有完成任何优化步。
+   - **60430 call_pim 用独立进程单跑，1/1 步通过。** 13,060 tokens /
+     4 图 / 150 监督 tokens；loss **1.929502**，耗时 **14.916 s**，
+     峰值 allocated **27.759 GB** / reserved **28.670 GB**。LoRA
+     梯度张量 504 个、其中 252 个非零（第一步仅 B 侧有梯度），
+     `lora_B_nonzero=252/252`，`lora_param_norm=36.657771`，参数确实
+     更新；目标 labels 含 `<call_pim>`，输入只有原图 + TruFor 三张
+     证据图。
+   - 结论：13k-token 短切片可以完成前向、反向和一次 AdamW 更新；
+     26,163-token 长切片在当前 31.48 GiB 卡上仍不能完成反向。按用户
+     要求不再降 rank、不压图、不启动整批训练。
+
+   结果：`sft_data/deep_sft_v2c_20261207/precheck_28k_lora_r16/precheck_28k_lora.json`
+   与 `precheck_28k_lora_r16.log`（长输入）、
+   `precheck_28k_lora_r16_callonly/precheck_28k_lora.json` 与
+   `precheck_28k_lora_r16_callonly.log`（短输入），合并报告
+   `precheck_28k_lora_r16.md`。§14.104 的 rank-32 结果未覆盖。
+
+   本轮代码/结果提交 `ebc2c5b7`，推送
+   `origin/exp/sft-deep-evidence-20261206`。
