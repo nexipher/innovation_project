@@ -10793,3 +10793,61 @@ accumulation=1、max_length=28,000；视觉塔冻结并在 `no_grad` 下前向�
 
    本轮代码/结果提交 `ebc2c5b7`，推送
    `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.106 2026-12-07 v2c 28k LoRA 预检（48 GB vGPU，rank 32 对照）
+
+在 `exp/sft-deep-evidence-20261206`、以 `0644d585`（§14.105）为基础，
+在新开通的 48 GB GPU 上重跑 v2c 的 28k LoRA 真实训练预检。GPU 为
+NVIDIA vGPU-48GB，`nvidia-smi` 总显存 49,140 MiB、空闲 48,509 MiB；
+cgroup `memory.max` 77,309,411,328 B（72 GiB）。本轮**恢复
+rank=32、alpha=64**，与 §14.104 在 32 GB 卡上的 rank-32 OOM 对照；
+其余沿用上轮实际配置：复用 `scripts/precheck_deep_sft_v2c_28k_lora.py`
+和 `candidates_v2c_full.json`，从原始 Qwen3-VL-8B-Instruct 初始化新
+adapter，只在语言侧 attention + MLP（q/k/v/o、gate/up/down）加
+LoRA，dropout 0.05、AdamW lr=1e-4、BF16、gradient checkpointing
+`use_reentrant=False`、micro-batch=1、gradient accumulation=1、
+max_length=28,000；视觉塔冻结并在 `no_grad` 下前向；全部专家图和
+完整目标轮保留，不压图、不截断。
+
+1. 用最长 ByteDance 样本（26,163 tokens、6 图、目标 502 tokens）
+   连续跑 **3 个实际优化步**，再用 60430 `call_pim` 切片
+   （13,060 tokens、4 图、目标 150 tokens）跑 **1 步**；确认每步都
+   完成前向、反向和 AdamW 更新。
+2. 核对 60430：目标 labels 含 `<call_pim>` 且参与 loss；输入只有
+   原图 + TruFor 三张证据图，没有 PIM JSON/图。
+3. 记录：GPU 型号与实际可用显存、完成步数、每步耗时、loss、峰值
+   allocated/reserved、LoRA 梯度/参数更新。若失败，记录具体阶段和
+   显存后停止，不自行调整。
+4. 产物写入独立目录
+   `sft_data/deep_sft_v2c_20261207/precheck_28k_lora_48gb/`，保留
+   §14.104/§14.105 在 32 GB 卡上的 rank-32 和 rank-16 两组记录；
+   更新 `plan.md`、操作日志，提交并推送实验分支。本轮只跑这 4 个
+   预检步，不启动整批训练、不重跑 60 图；c1/c2 说明继续搁置。
+
+5. 执行结果（2026-12-07 21:12）：GPU 为 **NVIDIA vGPU-48GB**，
+   torch 总容量 **50.864 GB**、加载前空闲 50.451 GB
+   （`nvidia-smi` 49,140 MiB）。模型加载 6.43 s，加载后
+   allocated 17.883 GB / reserved 17.905 GB；rank=32 可训练参数
+   **87,293,952（0.9859%）**，504 个 LoRA 张量全部在
+   `language_model`，视觉塔 576,388,336 参数全部冻结。
+   - **ByteDance 26,163 tokens / 6 图：3/3 步全部完成。** loss
+     0.971572→0.849449→0.684556；耗时 22.388/21.861/21.940 s；
+     峰值 allocated 38.180/38.878/38.878 GB，reserved
+     39.364/39.825/39.825 GB。每步都完成前向、反向和 AdamW；
+     `lora_B_nonzero=252/252`，参数范数 51.851884→51.908639。
+   - **60430 call_pim 13,060 tokens / 4 图：1/1 步完成。** loss
+     **1.729922**，耗时 **9.287 s**，峰值 allocated **28.638 GB**、
+     reserved 39.825 GB（沿用前两步的 allocator 缓存）；
+     `lora_B_nonzero=252/252`，参数范数 51.935085。labels 含
+     `<call_pim>`，输入只有原图 + TruFor 三张证据图，无 PIM JSON/图。
+   - 4 步 loss 均为有限值，`lora_param_norm` 每步递增，adapter 参数
+     持续更新。与 §14.104 的 32 GB rank-32 OOM（峰值 allocated
+     33.029 GB）对照，48 GB 卡上同一配置峰值 38.878 GB，说明 32 GB
+     失败是显存容量不足，不是配置或数据错误。
+
+   结果：`sft_data/deep_sft_v2c_20261207/precheck_28k_lora_48gb/precheck_28k_lora.json`、
+   `precheck_28k_lora_48gb.log`、合并报告
+   `precheck_28k_lora_48gb.md`。§14.104/§14.105 的 32 GB 记录未覆盖。
+
+   本轮代码/结果提交 `b14dae45`，推送
+   `origin/exp/sft-deep-evidence-20261206`。
