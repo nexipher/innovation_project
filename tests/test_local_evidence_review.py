@@ -51,7 +51,7 @@ def test_deep_prompt_uses_natural_scoped_explanation():
     assert "ONLY to the hotspot" in deep
     assert "different independent content hotspot" in deep
     assert "The overall verdict is the single whole-image truth judgment" in deep
-    assert "A high PROBE score supports overall Fake" in deep
+    assert "A sufficiently strong upper-band PROBE score strengthens" in deep
     assert "Local Evidence Review" not in deep
     assert "Response location:" not in deep
     assert "LOCAL EVIDENCE EXPLANATION (deep mode)" not in fast

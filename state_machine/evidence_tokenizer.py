@@ -721,7 +721,8 @@ class EvidenceTokenizer:
                 "is_calibrated_probability": False,
                 "threshold": record["threshold"]["value"],
                 "threshold_chosen_on": record["threshold"]["chosen_on"],
-                "raw_band": raw_score_band(raw),
+                "raw_band": raw_score_band(
+                    raw, record.get("raw_band_notes")),
             })
             # 判定**这个值**所用的那条规则的说明排在最前：适用限制要跟着分数走，
             # 而不是躺在一段没人更新的提示词里。

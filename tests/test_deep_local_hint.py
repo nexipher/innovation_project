@@ -99,7 +99,7 @@ def test_deep_local_hint_uses_actual_candidates(tmp_path):
     assert "主要候选" in note and "c1" in note
     assert "bbox" in note and "同区可靠性" in note
     assert "一位专家即可支持局部 Tampered、总体 Fake" in note
-    assert "低 PROBE 也不排除局部篡改" in note
+    assert "低档只减弱生成嫌疑，也不排除局部篡改" in note
     assert "具体结构能解释热区" in note
     assert result["final_verdict"]["verdict"] == "Fake"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"

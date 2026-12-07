@@ -49,8 +49,13 @@ RAW_SCORE_BANDS = (
 )
 
 
-def raw_score_band(value) -> Optional[dict]:
-    """Five-bin reading aid for a raw score in [0, 1], or None if not numeric."""
+def raw_score_band(value, extra_notes: Optional[dict] = None) -> Optional[dict]:
+    """Five-bin reading aid for a raw score in [0, 1], or None if not numeric.
+
+    ``extra_notes`` may carry model-facing, per-band interpretations keyed by
+    the English band name.  The shared note always stays first, so the band
+    remains a reading aid rather than a label or a confidence value.
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
     number = float(value)
@@ -59,12 +64,17 @@ def raw_score_band(value) -> Optional[dict]:
     for low, high, label, english in RAW_SCORE_BANDS:
         # The last bin is closed at 1.0; the others are half-open.
         if low <= number < high or (high == 1.0 and number == 1.0):
+            note = ("仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 "
+                    "confidence；不同专家落在同一档不代表证据强度相同。")
+            extra = (extra_notes or {}).get(english) if isinstance(
+                extra_notes, dict) else None
+            if extra:
+                note = f"{note} {extra}"
             return {
                 "label": label,
                 "english": english,
                 "range": [low, high],
-                "note": ("仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 "
-                         "confidence；不同专家落在同一档不代表证据强度相同。"),
+                "note": note,
             }
     return None
 
