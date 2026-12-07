@@ -9956,3 +9956,109 @@ IoU 边界回归，再用当前 Base Qwen、三专家和 baseline60 原缓存跑
    冒烟未改训练/评测配置，未重跑 60 图，36 条 SFT 材料未改；残余判读问题
    （44747/63067 局部漏检、EB 016 生成底图总体 Real、61270 高 PROBE 弃权）
    记入 KNOWN_ISSUES。
+
+### 14.97 2026-12-07 当前管线 60 图自主深判 Base 对照
+
+在 `exp/sft-deep-evidence-20261206`、以 `d936ea9` 为基础，沿用 §14.96 的
+当前提示词、控制器和 Base Qwen，重跑 §14.84 锁定的 60 张 JPEG-q95；只跑
+自主深判，不改 36 条 SFT 材料，不启动训练。旧结果取 baseline60 的 §14.84
+deep 记录，并把旧的 `verdict` 按当前总体真值口径重算；旧的
+`whole_image_generation` 是旧的“整图来源”字段，不当作新版 overall 字段。
+
+1. 运行与产物：清单 `sft_data/deep60_current_20261207/samples_60.json`
+   （原 manifest 原样复制，sha256 `e167f5ec…`），按原顺序按 `batch` 字段
+   拆成两个 30 张 manifest；Columbia 的 18 个 `path/mask_path` 改写为
+   `../innovation_project_baseline60/...`，其余路径不变，改写记录在
+   `run_config.json`。Base Qwen3-VL-8B-Instruct @ `0c351dd0`，non-thinking、
+   greedy；PROBE/TruFor/PIM；baseline60 原缓存；FIRST LOOK=false，
+   LAST CHECK=true，candidate_exclusion=on。两批各 30/30、0 failures：
+   batch1 3073.79 s / 74 calls，batch2 2535.61 s / 72 calls；总
+   5609.4 s / 146 calls（平均 93.49 s / 2.43）。运行提交号、提示词哈希、
+   命令和缓存路径见 `run_config.json`；逐图 `records.json`/`records.jsonl`、
+   完整报告和 trace 在 `batch{1,2}/`，原始日志 `batch{1,2}.log`。
+
+2. 评分口径：总体真值 = 局部 Tampered 或来源 AI-generated → Fake，否则
+   Real；弃权 `Uncertain` 仍计入 60 分母；真图误报只看 24 张 authentic。
+   编辑局部检出以 18 张 edited 为分母；未编辑局部误报以 42 张非 Tampered
+   为分母。主定位 IoU 沿用 §14.84 的 bbox→mask-bbox 匹配，18 张有有效掩码
+   的 edited 全部在分母，漏检/未定位/无有效框记 0；另列 bbox→mask 像素
+   IoU 作敏感性检查。旧结果用同一函数重算。
+
+3. 总览（弃权计分母）：
+
+   | 指标 | 旧 §14.84 | 当前 |
+   |---|---:|---:|
+   | 总体判对 | 45/60 | **51/60（0.850）** |
+   | 弃权 | 8 | **4** |
+   | 真图误报 | 5/24 | **2/24** |
+   | 编辑局部 Tampered | 9/18 | **8/18** |
+   | 未编辑局部误报 | 9/42 | **3/42** |
+   | 定位 IoU（mask-bbox，n=18） | 0.367 | **0.344** |
+   | 定位 IoU（mask-pixel，n=18） | 0.323 | 0.302 |
+   | 专家调用 | 146（2.43） | 146（2.43） |
+   | 耗时 | 5542.6 s（92.38） | 5609.4 s（93.49） |
+   | 整图字段 == verdict | — | **60/60** |
+
+4. 五数据集分项（旧→新）：
+
+   | 数据集 | 总体 | 弃权 | 真图误报 | 局部 Tampered | 局部误报 | IoU | 调用 | 耗时 |
+   |---|---|---:|---:|---:|---:|---:|---:|---:|
+   | GenImage | 9/12→**11/12** | 1→1 | 2/6→**0/6** | — | 3/12→**1/12** | — | 30→30 | 945.6→1046.9 s |
+   | MNW | 10/12→**11/12** | 1→**0** | 1/6→1/6 | — | 2/12→**1/12** | — | 33→32 | 1761.7→1413.5 s |
+   | AutoSplice | 7/12→7/12 | 3→3 | 1/6→1/6 | 0/6→0/6 | 1/6→1/6 | 0→0 | 27→28 | 926.2→1091.5 s |
+   | Columbia | 9/12→**11/12** | 1→**0** | 1/6→**0/6** | 5/6→5/6 | 1/6→**0/6** | 0.816→0.816 | 24→25 | 789.4→899.4 s |
+   | EditBench | 10/12→**11/12** | 2→**0** | — | 4/6→**3/6** | 2/6→**0/6** | 0.285→**0.215** | 32→31 | 1119.7→1158.1 s |
+
+   总体 12 张改判中 9 张改对、3 张改错：改对为 eb70b946/9e373e39/
+   3aac7d1b/0808/Columbia sub_11 authentic/sub_15 authentic 的真图修正，
+   以及 67476 edited、EB 045 original、EB 110 edited；改错为 Wukong
+   Fake→Uncertain、44747 edited Fake→Uncertain、EB 016 original
+   Fake→Real。弃权 4 张为 Wukong、44747 authentic、44747 edited、67476
+   authentic；真图误报 2 张为 MNW 0857 和 AutoSplice 51724 authentic。
+
+5. 重点数据集：
+
+   - **AutoSplice 强局部证据仍未采纳。** 6 张 edited 局部 Tampered
+     旧 0/6、新 0/6，IoU 0；44747（TruFor 0.997，候选 0.903/0.814）
+     新写 `Uncertain/Uncertain`，41587（TruFor 0.856，候选 0.877/0.777）
+     新仍写 `Real/Not tampered`，63067（PIM 高响应但无可靠性）和 51724
+     写 `Fake/Uncertain`，55762（TruFor 0.858）写 `Fake/Not tampered`。
+     总体仍 7/12，3 张弃权。
+   - **EditBench 未编辑生成底图局部误报清零，但总体 false Real 出现。**
+     6 张 generated_base 局部 Tampered 从 2/6 降到 **0/6**；024 的
+     “Imagen”水印被当作可解释非内容结构，016 也从旧的 Tampered 改成
+     Not tampered。但 `eb_gen_016_letter_style_real__original` 新判
+     `Real/Not tampered`（旧 `Fake/Tampered`），成为 3 张总体改错之一；
+     EditBench edited 局部 4/6→3/6，IoU 0.285→0.215。整体 EditBench
+     仍 11/12。
+
+6. LAST CHECK：60 张共 87 条反馈；18 张出现至少一次实质标签变化。
+   好的例子：`columbia__canong3_kodakdcs330_sub_13__edited` 从
+   `Real/Not tampered` 在 TruFor 0.9456/0.9243 后改为
+   `Fake/Tampered`；`eb_gen_024_cat__original` 从 `Fake/Uncertain`
+   改为 `Fake/Not tampered`，消掉旧局部误报；
+   `eb_gen_026_bird__edited` 从 `Fake/Uncertain` 改为 `Fake/Tampered`。
+   坏例子：`autosplice__51724__authentic` 从 `Real/Not tampered` 改为
+   `Fake/Tampered`，成为真图误报；SD15、ByteDance 生成图仍被写成局部
+   Tampered。`autosplice__63067__edited` 从 `Fake/Not tampered` 改为
+   `Fake/Uncertain`，仍是漏检。
+
+7. 运行完整性：格式失败轮 0、协议违规 0、工具失败/不可用 0、整图字段
+   同步 60/60；重复专家调用被跳过 9 次。轮次预算耗尽 3 张：MNW 0814/
+   0824/0808，最终都取模型最后一次 `Real`，其中 0814/0824/0808 均判对。
+   `last_check_unresolved` 3 条：eb70b946（Real，原因
+   `not_repeated_same_evidence`）、e283dbf2（Real，`budget_exhausted`）、
+   Autosplice 41587 edited（Real，`budget_exhausted`）。
+
+8. 发现一个当前控制器的 coverage 误报：`utils/coverage.py` 的
+   `_whole_supports_fake()` 扫描了所有证据 token，局部 TruFor 的
+   `raw_metric >= threshold` 也会被当成“整图指向 Fake”，导致 3 张图触发
+   `overall_real_with_whole_fake_evidence`（eb70b946、e283dbf2、
+   41587 edited）；其中 eb70b946/e283dbf2 是真图、最终仍 Real 且判对，
+   41587 edited 是编辑图、最终误判 Real。此问题本轮未改，避免改变已跑
+   结果的口径；记入 KNOWN_ISSUES T8。
+
+   结果与分析：`sft_data/deep60_current_20261207/`（`run_config.json`、
+   `samples_60.json`、`manifests/`、`batch{1,2}/`）；
+   `comparison/{summary.json,per_image.json,per_image.csv,report.md,
+   representative_cases.md}`。运行提交 `d936ea9`；SFT 候选未审、训练未启动。
