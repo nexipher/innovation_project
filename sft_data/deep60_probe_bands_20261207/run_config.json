@@ -1,0 +1,72 @@
+{
+  "schema": "deep60_probe_bands_run_config/1",
+  "created_at": "2026-12-07T15:36:46",
+  "purpose": "Re-run the locked §14.97 60-image set on the §14.99 PROBE five-band pipeline.",
+  "branch": "exp/sft-deep-evidence-20261206",
+  "pipeline_commit": "41cb7b671f6907e7ed5e7d59970a595454868c14",
+  "baseline_run": "sft_data/deep60_current_20261207",
+  "baseline_commit": "d936ea9",
+  "baseline_score": "51/60",
+  "source_manifests": [
+    "/root/autodl-tmp/innovation_project_sft_deep_evidence/sft_data/deep60_current_20261207/manifests/batch1.json",
+    "/root/autodl-tmp/innovation_project_sft_deep_evidence/sft_data/deep60_current_20261207/manifests/batch2.json"
+  ],
+  "manifest_sha256": {
+    "/root/autodl-tmp/innovation_project_sft_deep_evidence/sft_data/deep60_probe_bands_20261207/manifests/batch1.json": "6fb7bf683057b8a301f4d6e05aa127057c02f216b2415c426af52b629cd0c30e",
+    "/root/autodl-tmp/innovation_project_sft_deep_evidence/sft_data/deep60_probe_bands_20261207/manifests/batch2.json": "7cc34b30d917a0278cd0c903081c708a5a24c9633925961c1987c9d125dd73ad"
+  },
+  "samples_sha256": "e167f5ec013a661dd271daa31c50fe69e1e450237374f674c87ba51d8f0e0868",
+  "model": {
+    "name": "Qwen3-VL-8B-Instruct",
+    "checkpoint": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "dtype": "bfloat16",
+    "inference_mode": "non-thinking",
+    "decoding": {
+      "temperature": 0.0,
+      "do_sample": false,
+      "max_new_tokens": 1024
+    },
+    "adapter": null
+  },
+  "pipeline": {
+    "request_mode": "deep",
+    "arm": "base",
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_look": false,
+    "last_check": true,
+    "candidate_exclusion": "on",
+    "fixed_calls": [],
+    "allow_followup": false,
+    "pim_bbox": false
+  },
+  "evaluation": {
+    "batches": [
+      1,
+      2
+    ],
+    "batch_size": 30,
+    "sample_order": "§14.97 manifestations copied unchanged",
+    "truth_usage": "offline only",
+    "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER 32760 MiB",
+    "cgroup_limit_bytes": 66571993088
+  },
+  "prompt_hashes": {
+    "mllm/message_builder.py": "ed0696b6e77f54551c10a479977b21bbff325bd0be9c38922f0e7eb5de99f071",
+    "experts/score_semantics.json": "ddc1fa71a073f58cdf2a0744ca14b3e19e7cb2827a46ab1c09a72c0e52733e13",
+    "experts/capability_registry.json": "3fd69eae1517c22e5aa905fe59ec3f6706ecf7052fcb46e9220d2b6c94628d00",
+    "state_machine/controller.py": "b204c60b6bc2f871e905e11b7434a1e0e37dc7d3c34a8fce811b834fe612683e",
+    "utils/joint_verdict.py": "0337bb02102fae32cf0698eac5eb7800cb231560a3639b712e2b1025cbd86acc",
+    "forensic_system_prompt_sha256_16": "95344298668892b8"
+  },
+  "commands": {
+    "batch1": "FORENSIC_ALLOW_GPU=1 PYTHONUNBUFFERED=1 python scripts/run_deep_eval7.py --samples /root/autodl-tmp/innovation_project_sft_deep_evidence/sft_data/deep60_probe_bands_20261207/manifests/batch1.json --out /root/autodl-tmp/innovation_project_sft_deep_evidence/sft_data/deep60_probe_bands_20261207/batch1 --arm base --cache-dir /root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache --last-check --candidate-exclusion on 2>&1 | tee /root/autodl-tmp/innovation_project_sft_deep_evidence/sft_data/deep60_probe_bands_20261207/batch1.log",
+    "batch2": "FORENSIC_ALLOW_GPU=1 PYTHONUNBUFFERED=1 python scripts/run_deep_eval7.py --samples /root/autodl-tmp/innovation_project_sft_deep_evidence/sft_data/deep60_probe_bands_20261207/manifests/batch2.json --out /root/autodl-tmp/innovation_project_sft_deep_evidence/sft_data/deep60_probe_bands_20261207/batch2 --arm base --cache-dir /root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache --last-check --candidate-exclusion on 2>&1 | tee /root/autodl-tmp/innovation_project_sft_deep_evidence/sft_data/deep60_probe_bands_20261207/batch2.log"
+  },
+  "old_artifacts_preserved": "sft_data/deep60_current_20261207 unchanged"
+}
