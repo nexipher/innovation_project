@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Run one deep arm (Base or LoRA) on the seven-image local-evidence set.
+"""Run one deep arm (Base or LoRA) on a sample manifest.
 
 Both arms use the same real PROBE/TruFor/PIM adapters and the same TruFor/PIM
 cache directory.  By default the model chooses its own tool calls; with
-``--fixed-calls`` both arms receive the same fixed real-tool sequence.  FIRST
-LOOK and LAST CHECK stay off, matching the training traces.
+``--fixed-calls`` both arms receive the same fixed real-tool sequence.  The
+caller controls FIRST LOOK, LAST CHECK and candidate exclusion through the
+pipeline flags.
 """
 
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import os
 import sys
@@ -20,6 +22,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+
+def _release_session_memory() -> None:
+    """Keep a long batch from fragmenting the CUDA cache (evaluation only)."""
+    gc.collect()
+    try:
+        import torch
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except Exception:  # noqa: BLE001
+        pass
 
 
 class FixedThenQwen:
@@ -117,6 +129,7 @@ def main() -> int:
     os.environ.setdefault("TRUFOR_HOME", "/root/autodl-tmp/third_party/TruFor")
     os.environ.setdefault("TRUFOR_PYTHON", "/root/miniconda3/bin/python")
     os.environ.setdefault("NO_ALBUMENTATIONS_UPDATE", "1")
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     os.environ.setdefault("PIM_WEIGHTS",
                           "/root/autodl-tmp/third_party/pim/weights/ckpt.pth")
     os.environ.setdefault("PIM_HOME",
@@ -151,6 +164,8 @@ def main() -> int:
             bbox_tools=("trufor", "pim") if args.pim_bbox else ("trufor",))
     started_at = datetime.now().isoformat(timespec="seconds")
     records, failures = [], []
+    (out / "records.jsonl").write_text("", encoding="utf-8")
+    (out / "failures.jsonl").write_text("", encoding="utf-8")
     for index, sample in enumerate(samples, 1):
         logger = SessionLogger(sft_dir=str(out / "traces"))
         fsm._logger = logger
@@ -224,6 +239,8 @@ def main() -> int:
                 "trace_path": str(trace_path.relative_to(ROOT)),
             }
             records.append(record)
+            with (out / "records.jsonl").open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             print(f"[{index}/{len(samples)}] {sample['sample_id']} "
                   f"{record['verdict']}/{record['whole_image_generation']}/"
                   f"{record['local_manipulation']} calls={order} "
@@ -232,8 +249,12 @@ def main() -> int:
             failures.append({"sample_id": sample["sample_id"],
                              "error": f"{type(exc).__name__}: {exc}",
                              "elapsed_s": round(time.perf_counter() - t0, 2)})
+            with (out / "failures.jsonl").open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(failures[-1], ensure_ascii=False) + "\n")
             print(f"[{index}/{len(samples)}] {sample['sample_id']} FAILED: "
                   f"{failures[-1]['error']}", flush=True)
+        finally:
+            _release_session_memory()
     (out / "records.json").write_text(
         json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out / "failures.json").write_text(
