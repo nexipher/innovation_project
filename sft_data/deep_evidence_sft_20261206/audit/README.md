@@ -1,5 +1,7 @@
 # Deep evidence SFT 审核页
 
+完整 36 条静态审核入口：[`../review_platform/index.html`](../review_platform/index.html)。
+
 六条代表轨迹：每类两条。图像与目标答复在同一页，图片用仓库内相对路径。
 
 | 类别 | 代表 1 | 代表 2 |
