@@ -10616,3 +10616,49 @@ coverage 的证据归属，再交付 36 条候选的静态审核平台。旧的 
    `scripts/dry_run_deep_sft_v2b.py`。
 
    本轮提交 `007d376`，推送 `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.103 2026-12-07 v2b 训练切片补专家图与多模态 dry-run
+
+在 `exp/sft-deep-evidence-20261206`、以 `ece585a7`（§14.102）为基础，
+修复 v2b 训练切片缺少专家图的问题。原 v2b 保留；新版训练切片在
+`sft_data/deep_sft_v2c_20261207/`。不重跑 60 图、不训练；c1/c2 逐专家
+强弱说明继续搁置。
+
+1. 原因与修复：`scripts/run_deep_sft_v2.py` 的 trace/compact evidence
+   已保存 `visual_artifacts` 和 `model_image_layout.original_crop.path`；
+   v2b 的切片导出只序列化了证据 turn 的 JSON `value`，没有把实际投递图
+   写进 `image_paths`。v2c 生成器
+   `scripts/build_deep_sft_v2c_slices.py` 按源轨迹的实际投递顺序，
+   对每个证据 turn 按 `evidence_id` 匹配 token：先挂对齐裁剪图，再挂
+   TruFor 异常图/可靠性图，或 PIM 异常图；原证据 JSON 原样保留。掩码和
+   仅供审核的复跑图不进入训练前缀。20 条切片共挂 78 张（75 张唯一），
+   `image_attachment_audit.json` 缺失列表为空；无需重建任何证据轮。
+
+2. 60430 两个目标：
+   - `call_pim` 切片在 TruFor 返回后结束，输入含 1 个专家证据轮、3 张
+     TruFor 图（裁剪/异常/可靠性）+ 原图，共 4 张；不含 PIM 的 JSON 或图。
+   - verdict 切片包含 PIM 返回，输入含 2 个专家证据轮、5 张证据图
+     （TruFor 3 + PIM 2）+ 原图，共 6 张。
+   两条的目标轮都在 `target_in_loss=true`。
+
+3. 多模态 dry-run（Qwen3VLProcessor，20,000 上限）：
+   - 20k 首跑 17/20；三张 MNW 生成图超过 20,000：
+     ByteDance 26,163、Google Imagen 22,691、Midjourney 22,328 tokens。
+   - 按“保留完整证据和目标轮、不截断”的方式，拟采用 **max_length=28,000**；
+     28k 复跑 **20/20 通过，0 failures**，最长仍为 ByteDance 26,163
+     tokens（目标 502 tokens），未截断。
+   - 逐条记录在 `training_slice_report.md`、`dry_run_28k.json`；
+     20k 结果保留为 `dry_run_20k.json`。总图像数 4–6 张/切片；
+     60430 call 13,060 tokens/150 target tokens，verdict 17,204/473。
+   训练前请确认 28k 上限；若坚持 20k，需要另行决定证据图压缩/取舍，
+   本轮没有静默截断。
+
+4. 产物：`candidates_v2c_full.json`（20 条训练切片，含 `image_paths`）、
+   `image_attachment_audit.json`、`dry_run.json`/`dry_run.md`、
+   `dry_run_20k.*`、`dry_run_28k.*`、`training_slice_report.md`、
+   `run_config.json`；审核入口
+   `review_platform_v2c/index.html`（沿用 v2b 静态页，`review_data.js`
+   增加每条切片的 evidence turns/evidence images/loaded images/input
+   tokens/target tokens/target_in_loss）。原 v2b 和 60 图未改，未开训。
+   生成脚本：`scripts/build_deep_sft_v2c_slices.py`、
+   `scripts/dry_run_deep_sft_v2c.py`、`scripts/build_deep_sft_v2c_review.py`。

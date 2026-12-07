@@ -1,0 +1,55 @@
+{
+  "schema": "deep_sft_v2c_run_config/1",
+  "created_at": "2026-12-07T19:20:00",
+  "purpose": "Attach actually delivered expert images to the v2b training slices and re-run the multimodal dry-run.",
+  "base_commit": "ece585a7",
+  "pipeline_commit": "working-tree",
+  "prompt_hash": "375f8f852ee4d4c0",
+  "source": "sft_data/deep_sft_v2b_20261207",
+  "slices": 20,
+  "image_attachment": {
+    "rule": "For each evidence turn, attach the original aligned crop first, then TruFor anomaly/confidence maps or PIM anomaly map; never attach masks or recovered/offline review maps.",
+    "attached_images": 78,
+    "unique_images": 75,
+    "missing": 0
+  },
+  "dry_run": {
+    "max_length_20k": {
+      "passed": 17,
+      "failed": 3,
+      "overflow": [
+        {"sample_id": "mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95", "tokens": 26163},
+        {"sample_id": "mnw__Fake__Google_Imagen4__8e423fb__q95", "tokens": 22691},
+        {"sample_id": "mnw__Fake__Midjourney_v7__b8114c6__q95", "tokens": 22328}
+      ]
+    },
+    "max_length_28k": {
+      "passed": 20,
+      "failed": 0,
+      "longest": {
+        "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95",
+        "tokens": 26163,
+        "target_tokens": 502,
+        "target_in_loss": true
+      }
+    },
+    "proposed_handling": "Use max_length=28000 and keep the full evidence and target turn; do not truncate."
+  },
+  "60430_targets": {
+    "call_pim": {
+      "input_tokens": 13060,
+      "evidence_images": 3,
+      "loaded_images": 4,
+      "target_tokens": 150,
+      "target_in_loss": true
+    },
+    "verdict": {
+      "input_tokens": 17204,
+      "evidence_images": 5,
+      "loaded_images": 6,
+      "target_tokens": 473,
+      "target_in_loss": true
+    }
+  },
+  "notes": "Original v2b preserved. No 60-image rerun; no training; c1/c2 expert-strength notes remain deferred."
+}

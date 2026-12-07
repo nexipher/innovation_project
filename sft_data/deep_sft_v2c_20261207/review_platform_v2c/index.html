@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Evidence SFT 审核平台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">STATIC REVIEW · OFFLINE FIRST</div>
+      <h1>Deep Evidence SFT 审核平台</h1>
+      <p class="lede">
+        36 条深判候选的本地静态审核入口。直接双击 <code>index.html</code> 即可使用；
+        审核状态和备注保存在浏览器本地，也可导出 / 导入 JSON。
+      </p>
+    </div>
+    <div class="hero-actions">
+      <button id="exportButton" class="button primary">导出审核 JSON</button>
+      <button id="importButton" class="button">导入审核 JSON</button>
+      <button id="expandButton" class="button ghost">全部展开</button>
+      <button id="collapseButton" class="button ghost">全部收起</button>
+      <input id="importInput" type="file" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <section class="focus" aria-label="本轮重点">
+    <div class="focus-title">本轮重点</div>
+    <ol>
+      <li>全局高分时，画面看起来正常或局部工具低分，不能单凭这些理由否定全局证据。</li>
+      <li>视觉上看不出局部编辑时，可靠的同区响应仍可支持局部 Tampered 和总体 Fake。</li>
+      <li>高分误报要写清针对该证据的具体反证。区域描述要与实际热点对应，不能把投递裁剪框直接当作热区。</li>
+    </ol>
+  </section>
+
+  <main>
+    <section class="dashboard">
+      <div class="progress-panel">
+        <div class="progress-head">
+          <div>
+            <div class="eyebrow">REVIEW PROGRESS</div>
+            <div id="progressText" class="progress-text">0 / 36 已审核</div>
+          </div>
+          <div id="saveState" class="save-state">未保存</div>
+        </div>
+        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+        <div id="statusCounts" class="status-counts"></div>
+      </div>
+
+      <div class="filters">
+        <label>
+          <span>候选类型</span>
+          <select id="classFilter">
+            <option value="all">全部类型</option>
+            <option value="strong_edited">强局部证据</option>
+            <option value="counter_evidence">同区反证</option>
+            <option value="ambiguous_evidence">歧义 / 补测</option>
+          </select>
+        </label>
+        <label>
+          <span>数据集</span>
+          <select id="datasetFilter">
+            <option value="all">全部数据集</option>
+            <option value="AutoSplice">AutoSplice</option>
+            <option value="GenImage">GenImage</option>
+          </select>
+        </label>
+        <label>
+          <span>审核状态</span>
+          <select id="statusFilter">
+            <option value="all">全部状态</option>
+            <option value="pending">未审核</option>
+            <option value="pass">通过</option>
+            <option value="needs_change">需修改</option>
+            <option value="exclude">排除</option>
+          </select>
+        </label>
+        <label class="search-label">
+          <span>搜索样本</span>
+          <input id="searchInput" type="search" placeholder="sample_id / 关键词">
+        </label>
+        <button id="resetFilters" class="button ghost">重置筛选</button>
+      </div>
+    </section>
+
+    <div class="list-head">
+      <h2>36 条训练候选</h2>
+      <span id="visibleCount" class="muted"></span>
+    </div>
+    <section id="cards" class="cards" aria-live="polite"></section>
+
+    <div class="list-head reference-head">
+      <h2>离线审核参照</h2>
+      <span class="muted">60 图评测侧，不进入训练候选，也不计入审核进度</span>
+    </div>
+    <section id="references" class="cards references"></section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      静态平台只读取仓库内相对路径。热图、可靠性图或原图缺失时，条目内会标出
+      “缺图”。训练目标以 <code>target_text</code> 原样导出，平台不改写候选。
+    </p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="review_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
