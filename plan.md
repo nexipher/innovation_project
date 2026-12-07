@@ -10662,3 +10662,5 @@ coverage 的证据归属，再交付 36 条候选的静态审核平台。旧的 
    tokens/target tokens/target_in_loss）。原 v2b 和 60 图未改，未开训。
    生成脚本：`scripts/build_deep_sft_v2c_slices.py`、
    `scripts/dry_run_deep_sft_v2c.py`、`scripts/build_deep_sft_v2c_review.py`。
+
+   本轮提交 `9ea848d`，推送 `origin/exp/sft-deep-evidence-20261206`。
