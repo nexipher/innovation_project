@@ -41,7 +41,7 @@
         ],
         "direction": "higher_is_fake",
         "is_calibrated_probability": false,
-        "note": "PROBE 对输入图像属于 AI-generated/fake 类的模型预测概率；官方分类阈值为 0.5，高分表示模型更倾向生成类。该输出尚未在本项目目标数据上做概率校准；本项目只按原始分数与已验证性能使用。"
+        "note": "PROBE 对输入图像属于 AI-generated/fake 类的模型预测概率；官方分类阈值为 0.5。保留原始分数与 0.5 阈值，按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。该输出尚未在本项目目标数据上做概率校准；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。"
       },
       "threshold": {
         "value": 0.5,
@@ -62,20 +62,27 @@
         {
           "when": "raw >= threshold",
           "direction": "AI-generated",
-          "prompt_note": "A high score points to AI-generated."
+          "prompt_note": "Raw scores at or above the 0.5 threshold strengthen whole-image AI-generation suspicion; a sufficiently strong score can support overall Fake."
         },
         {
           "when": "raw < threshold",
           "direction": "Real",
-          "note": "格式鲁棒（四格 AUROC 0.975–0.988），低分可以作 Real 证据",
-          "prompt_note": "A low score points to Real; this expert holds across formats."
+          "note": "低档减弱整图 AI 生成嫌疑，不单独建立 Real，也不排除局部编辑；格式鲁棒（四格 AUROC 0.975–0.988）。",
+          "prompt_note": "Raw scores below the 0.5 threshold weaken whole-image AI-generation suspicion; they do not by themselves establish overall Real and do not exclude local editing."
         }
       ],
-      "prompt_note": "PROBE returns the model's predicted probability for the AI-generated/fake class (official classification threshold 0.5; higher means the model leans generated). It is an image-level classifier output, NOT a probability calibrated on this project's target data. Use it to support the whole-image generation judgment, not the local-editing judgment; it locates nothing, so regions and coverage must come from localization evidence. Its measured performance on this project's validation is recorded in `measured_performance`; treat it as context, not a guarantee for this image, and allow for expert error and limits on when it applies. It is the detector's own uncalibrated output, never a calibrated probability of Real or Fake, and one measurement is not a cross-expert comparison.",
+      "prompt_note": "PROBE returns the model’s predicted probability for the AI-generated/fake class (official classification threshold 0.5; raw score and threshold are preserved). It is an image-level classifier output, NOT calibrated on this project’s target data: it is the detector's own uncalibrated output, never a calibrated probability of Real or Fake. Read the five raw_band bins: lower bins weaken whole-image AI-generation suspicion; the middle bin is near the discriminant threshold and is only a weak directional signal; upper bins strengthen it. A sufficiently strong score can support overall Fake; lower bins weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. It is not a separate “whole image AI-generated” field and must not be copied into whole_image_generation; it locates nothing and does not decide local manipulation. One measurement is not a cross-expert comparison.",
       "measured_performance": {
         "validation": "C group independent validation",
         "auroc": 0.986,
         "note": "已在本项目验证数据上测得；是历史性能，不保证当前图像或目标数据上的表现。"
+      },
+      "raw_band_notes": {
+        "low": "原始分数 [0,0.2)：大幅减弱整图 AI 生成嫌疑。",
+        "lower": "原始分数 [0.2,0.4)：减弱整图 AI 生成嫌疑。",
+        "middle": "原始分数 [0.4,0.6)：接近判别阈值，只提供较弱的方向信号。",
+        "higher": "原始分数 [0.6,0.8)：增强整图 AI 生成嫌疑。",
+        "high": "原始分数 [0.8,1]：大幅增强整图 AI 生成嫌疑。"
       }
     },
     "noise_expert": {

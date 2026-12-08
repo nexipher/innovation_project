@@ -7,10 +7,10 @@
   ],
   "capabilities": {
     "whole_image_origin": {
-      "display_name": "整图来源",
-      "question": "这张图整体是相机拍摄还是 AI 生成？",
-      "model_description": "Answers the whole-image origin question: whether the image as a whole is a camera capture or AI-generated. It provides one whole-image origin score. It locates nothing and cannot answer whether a local region was edited.",
-      "provides": "one whole-image origin score with its range, threshold, direction and conditions",
+      "display_name": "整图真伪",
+      "question": "这张图整体是真的还是假的（Real / Fake / Uncertain）？",
+      "model_description": "Answers the single overall truth question: whether the image is Real, Fake or Uncertain under the project target. It provides one whole-image origin score. Read a PROBE raw score in five bands: [0,0.2) greatly weakens AI-generation suspicion; [0.2,0.4) weakens it; [0.4,0.6) is near the threshold and only a weak directional signal; [0.6,0.8) strengthens it; [0.8,1] greatly strengthens it. A sufficiently strong score can support overall Fake; lower bands weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. The score is not a separate “whole image AI-generated” field and cannot answer whether a local region was edited.",
+      "provides": "one whole-image origin score with its range, threshold, direction and conditions; for a PROBE raw score, lower bins weaken whole-image AI-generation suspicion and upper bins strengthen it; a sufficiently strong upper-band score can support overall Fake, while a lower-band score does not by itself establish overall Real and does not exclude local editing; not a separate generation field",
       "verdict_field": "whole_image_generation"
     },
     "local_manipulation": {

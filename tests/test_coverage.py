@@ -1,10 +1,14 @@
 """Evidence-coverage checks for joint verdict fields."""
 
+from pathlib import Path
+
 import pytest
 
 from utils.coverage import actionable, coverage_issues, coverage_note
 
 pytestmark = pytest.mark.core
+DEEP60_RUN = (Path(__file__).resolve().parents[1]
+              / "sft_data/deep60_current_20261207")
 
 SERVED = ["probe_dino_expert", "trufor_expert"]
 
@@ -258,3 +262,94 @@ def test_local_candidate_note_keeps_generated_overall_fake():
                            "phrase": "仅提供候选"}])
     assert "总体必须保持 Fake" in note
     assert "不能改成 Uncertain" in note
+
+
+def _deep60_trace(sample_id: str) -> dict:
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    run = root / "sft_data/deep60_current_20261207"
+    for batch in (1, 2):
+        records = json.loads(
+            (run / f"batch{batch}/records.json").read_text(encoding="utf-8"))
+        for record in records:
+            if record["sample_id"] == sample_id:
+                return json.loads(
+                    (root / record["trace_path"]).read_text(encoding="utf-8"))
+    raise AssertionError(f"missing trace for {sample_id}")
+
+
+def _issues_from_trace(trace: dict):
+    final = trace.get("final_verdict") or {}
+    candidate = {
+        "verdict": final.get("verdict"),
+        "whole_image_generation": final.get("whole_image_generation"),
+        "local_manipulation": final.get("local_manipulation"),
+    }
+    return coverage_issues(
+        candidate, final.get("report") or "", trace.get("evidence_chain") or [],
+        (trace.get("metadata") or {}).get("available_tools") or [],
+        overall_schema=True)
+
+
+@pytest.mark.skipif(
+    not DEEP60_RUN.exists(),
+    reason="§14.97 deep60 traces stay on the experiment branch")
+def test_deep60_real_traces_do_not_treat_local_trufor_as_whole_fake():
+    """The old trace-based false flags disappear after capability filtering."""
+    for sample_id in (
+        "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+        "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+        "autosplice__41587__edited",
+    ):
+        trace = _deep60_trace(sample_id)
+        # Each trace has a high local TruFor token and a Real final verdict.
+        assert any(
+            token.get("capability") == "local_manipulation"
+            and isinstance(token.get("raw_metric"), (int, float))
+            and isinstance(token.get("threshold"), (int, float))
+            and token["raw_metric"] >= token["threshold"]
+            for token in (trace.get("evidence_chain") or [])), sample_id
+        codes = [item["code"] for item in _issues_from_trace(trace)]
+        assert "overall_real_with_whole_fake_evidence" not in codes, sample_id
+
+
+def test_true_whole_high_still_flags_real():
+    for token in (
+        {"source": "probe_dino_expert", "status": "measured",
+         "capability": "whole_image_origin", "raw_metric": 0.9,
+         "threshold": 0.5},
+        # Older/custom evidence can omit capability; the registry resolves it.
+        {"source": "probe_dino_expert", "status": "measured",
+         "raw_metric": 0.9, "threshold": 0.5},
+    ):
+        issues = coverage_issues(
+            {"verdict": "Real", "local_manipulation": "Not tampered"},
+            "", [token], ["probe", "trufor"], overall_schema=True)
+        assert "overall_real_with_whole_fake_evidence" in [
+            item["code"] for item in issues]
+
+
+def test_local_high_never_answers_whole_fake():
+    issues = coverage_issues(
+        {"verdict": "Real", "local_manipulation": "Not tampered"}, "",
+        [{"source": "trufor_expert", "status": "measured",
+          "capability": "local_manipulation", "raw_metric": 0.99,
+          "threshold": 0.5}],
+        ["probe", "trufor"], overall_schema=True)
+    assert "overall_real_with_whole_fake_evidence" not in [
+        item["code"] for item in issues]
+
+
+def test_local_tampered_still_conflicts_with_real_or_uncertain_overall():
+    for overall in ("Real", "Uncertain"):
+        issues = coverage_issues(
+            {"verdict": overall, "local_manipulation": "Tampered"}, "",
+            [{"source": "trufor_expert", "status": "measured",
+              "capability": "local_manipulation", "raw_metric": 0.9,
+              "threshold": 0.5}],
+            ["probe", "trufor"], overall_schema=True)
+        codes = [item["code"] for item in issues]
+        assert "overall_not_fake_with_local_tampered" in codes, overall
+        assert "overall_real_with_whole_fake_evidence" not in codes, overall

@@ -320,8 +320,11 @@ class TestToolPolicies:
         moved the default prompt to a2620b1e1c72fe18.  The 2026-11-28
         joint-independence revision removed local `Not applicable`, made the
         local answer depend only on TruFor/local evidence, and moved it to
-        a0518194b103297a.  Anything that moves it again has to say so in a
-        commit.
+        a0518194b103297a.  The 2026-12-06 overall-truth revision removed the model-writable
+        whole_image_generation schema and moved the default prompt to
+        95883ce232283543.  The 2026-12-07 PROBE five-band wording revision
+        moved it to 95344298668892b8.  Anything that moves it again has to
+        say so in a commit.
         """
         import hashlib
 
@@ -330,7 +333,7 @@ class TestToolPolicies:
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(None)
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(list(TOOL_ORDER))
         assert hashlib.sha256(FORENSIC_SYSTEM_PROMPT.encode()).hexdigest()[:16] == \
-            "9010dc21eee2b550"
+            "95344298668892b8"
 
     def test_probe_leads_the_tool_list(self):
         from mllm.message_builder import TOOL_ORDER
