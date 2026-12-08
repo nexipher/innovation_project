@@ -11245,3 +11245,130 @@ trace 和评测脚本留在实验分支 `exp/base-eval-20261208`（结果提交
    这两项是 §14.84 文案的已知代价，不是新引入的代码缺陷。合入本版，
    深判保持 §14.100 不变；投递修复与 SFT 留到后续。若后续更看重低
    误报而非低弃权，应另立实验对照，不回退本轮快判默认。
+
+### 14.112 2026-12-08 200 图三组 Agent 基线（投递与 SFT 前）
+
+从 `main` `9cf334a3` 开评测分支 `exp/base200-baseline-20261208`，锁定
+200 张全新 JPEG-q95 五数据集清单，固定当前 main 的推理逻辑，建立投递
+改动和下一轮 SFT 之前的基线。本轮只评测，不改运行时、不启动 SFT；
+评测脚本、图片、掩码、专家缓存和批量 trace 均留在评测分支，main
+只收本节文档。
+
+评测分支固定提交 **`3d684271`**（结果提交 `3c1f2be2`，清单锁定
+`176b0368`）：
+
+- 分支：<https://github.com/nexipher/innovation_project/tree/exp/base200-baseline-20261208>
+- 固定提交：<https://github.com/nexipher/innovation_project/commit/3d684271>
+- 清单：`sft_data/five_dataset_200_20261208/samples_200.json`
+  （[JSON](https://github.com/nexipher/innovation_project/blob/3d684271/sft_data/five_dataset_200_20261208/samples_200.json)，
+  [CSV](https://github.com/nexipher/innovation_project/blob/3d684271/sft_data/five_dataset_200_20261208/samples_200.csv)，
+  [selection.md](https://github.com/nexipher/innovation_project/blob/3d684271/sft_data/five_dataset_200_20261208/selection.md)）
+- 运行配置：`run_config.json`
+  （[link](https://github.com/nexipher/innovation_project/blob/3d684271/sft_data/five_dataset_200_20261208/run_config.json)）
+- 逐图结果：`comparison/per_image.json` / `per_image.csv`
+  （[JSON](https://github.com/nexipher/innovation_project/blob/3d684271/sft_data/five_dataset_200_20261208/comparison/per_image.json)，
+  [CSV](https://github.com/nexipher/innovation_project/blob/3d684271/sft_data/five_dataset_200_20261208/comparison/per_image.csv)）
+- 汇总：`comparison/summary.json`、`report.md`、`analysis.md`、`cases.md`
+  （[summary](https://github.com/nexipher/innovation_project/blob/3d684271/sft_data/five_dataset_200_20261208/comparison/summary.json)，
+  [report](https://github.com/nexipher/innovation_project/blob/3d684271/sft_data/five_dataset_200_20261208/comparison/report.md)，
+  [analysis](https://github.com/nexipher/innovation_project/blob/3d684271/sft_data/five_dataset_200_20261208/comparison/analysis.md)，
+  [cases](https://github.com/nexipher/innovation_project/blob/3d684271/sft_data/five_dataset_200_20261208/comparison/cases.md)）
+
+1. **选图**：GenImage 20 纯生成（8 个生成器）+ 20 Real；MNW 20 纯生成
+   （4 个生成器各 5）+ 20 DIV2K Real；AutoSplice 20 对同源
+   authentic+forged；Columbia 20 authentic + 20 spliced；EditBench
+   20 对生成底图 original+edited。共 200 张，真值 80 Real / 120 Fake；
+   纯生成 60、真实底图编辑 40、生成底图再编辑 20。
+2. **排除与锁定**：扫描 27 个 worktree/评审 bundle 下 3,615 个实际
+   运行记录、选中清单、训练清单和审核处置文件；按源图单位排除
+   GenImage 7,677、MNW 103、AutoSplice 234 个 test base、Columbia
+   37 个 stem、EditBench 43 对。选中样本与旧 60 图、旧 200 图重叠为 0。
+   四批各 50 张，每批每个数据集 10 张、类别 5+5；所有组使用同一清单、
+   顺序、真值和掩码，掩码仅离线评分。
+3. **运行配置**：同一 RTX 4090 49,140 MiB、同一 Base Qwen
+   `0c351dd0`、BF16、greedy、non-thinking、`max_new_tokens=1024`、
+   无 LoRA；专家每张图先生成一次原始输出，TruFor/PIM 原始缓存和
+   PROBE 预计算缓存供三组按实际调用取用。
+
+   | 组 | request_mode | FIRST LOOK | LAST CHECK | candidate_exclusion | 工具 |
+   |---|---|---:|---:|---:|---|
+   | 自主快判 | fast | 关 | 关 | 关 | probe/trufor/pim，自主调用 |
+   | 自主深判 | deep | 关 | 开 | 开 | probe/trufor/pim，自主调用 |
+   | 固定三专家深判 | deep | 关 | 开 | 开 | 固定 probe→trufor→pim 各一次 |
+
+4. **三组总表（弃权计入 200 分母）**：
+
+   | 指标 | 自主快判 | 自主深判 | 固定三专家深判 |
+   |---|---:|---:|---:|
+   | 总体判对 /200 | **160 (0.800)** | **156 (0.780)** | **166 (0.830)** |
+   | 弃权 | 19 | 17 | 2 |
+   | 真图误报 /80 | 10 | 9 | 15 |
+   | Fake 检出 /120 | 94 | 93 | 101 |
+   | 纯生成检出 /60 | 50 | 50 | 50 |
+   | 真实底图编辑检出 /40 | 33 | 32 | 39 |
+   | 生成底图再编辑检出 /20 | 11 | 11 | 12 |
+   | 局部 Tampered /60 | — | 28 | **50** |
+   | 局部弃权 /60 | — | 16 | 1 |
+   | 局部误报 /140 | — | **12** | **42** |
+   | 局部 IoU（bbox） | — | 0.320 | **0.490** |
+   | 专家调用 | 329 | 532 | 600 |
+   | 一次调用判对 | 88 | 2 | 0 |
+   | 端到端耗时 | 4271.2 s | 16045.8 s | 11553.3 s |
+
+   四批均 200/200 完成，专家、快判、自主深判、固定深判全部
+   **0 failures**。专家 fresh 推理合计约 37 min（PROBE 均值 0.65 s、
+   TruFor 10.18 s、PIM 0.23 s）；三组 Agent 端到端合计约 8.9 h。
+
+5. **单专家（各自口径）**：
+
+   | 专家 | 口径 | 结果 |
+   |---|---|---|
+   | PROBE | 图级分数 ≥0.5 | 纯生成 **50/60**；真实底图编辑 14/40；整图生成（纯生成+生成底图）61/80；真图误报 8/80 |
+   | TruFor | score≥0.5；map≥0.5 候选框 IoU≥0.1 | score 39/60；map 候选框 **54/60**；bbox IoU **0.504**、mask IoU 0.445；未编辑 score 误报 16/140 |
+   | PIM | map≥0.5 候选框 IoU≥0.1（无图级分数） | map 候选框 **49/60**；bbox IoU **0.514**、mask IoU 0.448；未编辑高响应面积均值 0.064（中位 0.027） |
+
+   60 张编辑图里 TruFor/PIM 能覆盖 49–54 张，但自主深判只把 28 张写成
+   局部 Tampered；瓶颈主要是模型采纳，不是专家没测到。
+
+6. **五数据集（判对/弃权/真图误报）**：
+
+   | 数据集 | 快判 | 自主深判 | 固定深判 |
+   |---|---|---|---|
+   | GenImage | 39/0/1 | 36/4/0 | 36/0/4 |
+   | MNW | 36/3/0 | 37/2/0 | 36/1/1 |
+   | AutoSplice | 31/2/5 | 28/3/5 | 34/0/5 |
+   | Columbia | 31/2/4 | 32/1/4 | 35/0/5 |
+   | EditBench | 23/12/0 | 23/7/0 | 25/1/0 |
+
+   局部（自主/固定）：AutoSplice 7/20→**19/20**、IoU 0.164→**0.467**；
+   Columbia 17/20→**20/20**、0.663→**0.739**；EditBench 4/20→**11/20**、
+   0.132→**0.264**；GenImage 无编辑图、局部误报 1/40→14/40；MNW
+   0/0、局部误报 0/40→13/40。
+
+7. **重点对照**：
+   - 快判 329 次调用，自主深判 532 次、固定深判 600 次；快判分别少
+     **203** 次（-38%）和 **271** 次（-45%），一次调用判对 88 / 2 / 0。
+   - 固定深判把局部检出从 **28/60 提高到 50/60**，IoU 0.320→0.490；
+     局部误报从 **12/140 增至 42/140**。相对自主深判挽回 23 张漏检、
+     丢失 1 张、新增 33 张局部误报、移除 3 张误报。
+   - AutoSplice 20 张编辑图：自主深判 correct 7、专家没测到 2、
+     Agent 没调用 0、**模型没采纳 11**；固定深判 correct 19、专家
+     没测到 1、Agent 没调用 0、模型没采纳 0。唯一剩余
+     `autosplice__41734__edited` 是两位专家都没有强证据的样本。
+   - EditBench 生成底图仍是共同弱点：固定深判 25/40，其中 14 张判
+     Real、1 张 Uncertain；20 张生成原图有 10 张局部误报。部分样本
+     带有 `Imagen` / `Parti ImagenSR` 水印，固定深判在
+     `eb_gen_111_sawfish__original` 把水印高响应写成局部 Tampered，
+     在 `eb_gen_073_dog__edited` 又把水印当作局部编辑的自然解释，
+     水印处理不一致。
+   - 三组真图误报均以 AutoSplice authentic 为主（各 5 张）；Columbia
+     authentic 固定深判 5 张、快判/自主 4 张。
+
+8. **结论**：快判最便宜（329 次调用、4271 s），固定深判总体最高
+   （166/200）且局部召回最高（50/60），但真图误报 15/80、局部误报
+   42/140；自主深判总体 156、局部 28/60、局部弃权 16，未超过快判。
+   下一轮优先处理：（a）模型对已返回同区 TruFor/PIM 强证据的采纳
+   （AutoSplice 11 张没采纳）；（b）固定三专家在 GenImage/MNW 未编辑
+   图上的局部误报（新增 26/80）；（c）EditBench 生成底图的总体真假、
+   generated original 的局部误报和水印处理。本轮固定 main 推理逻辑，
+   不改投递、不改结案规则、不启动 SFT。
