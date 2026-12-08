@@ -1,0 +1,3398 @@
+[
+  {
+    "sample_id": "genimage__BigGAN__276_biggan_00035__q95",
+    "dataset": "GenImage",
+    "group": "BigGAN",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "BigGAN/276_biggan_00035",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Not tampered",
+    "path": "dataset/GenImage_q95/BigGAN/276_biggan_00035.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage official q95 test partition; fresh source",
+    "batch": 4,
+    "order": 151,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-69ab2b4c16)、trufor(E-29c54561e8)、pim(E-1671ab4e52)；失败 无；未调用 无。 整图 AI 生成嫌疑强（PROBE 0.8718），局部未发现篡改（trufor 0.2189，pim 无可靠反证），整体判定为 Fake。",
+    "synthesis": "PROBE 的原始分数为 0.8718，位于 [0.8,1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。局部工具 trufor 与 pim 均未发现强局部篡改证据（trufor 分数 0.2189 低于阈值，pim 热图虽有响应但无可靠反证），故局部判断为 Not tampered。整体 Fake 由 PROBE 强档支持，局部未发现篡改，二者无冲突。PIM 已测量 的高响应区域 [398,523,820,953] 作为可疑区域，因其响应未被原图内容解释，且无可靠反证支持局部编辑，故不纳入 suspicious_regions。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.871845,
+    "trufor_score": 0.218937,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 39.99,
+    "expert_timings": [
+      {
+        "sample_id": "genimage__BigGAN__276_biggan_00035__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__BigGAN__276_biggan_00035__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.002,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__BigGAN__276_biggan_00035__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.004,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_231918_276_biggan_00035.json"
+  },
+  {
+    "sample_id": "genimage__Midjourney__284_midjourney_198__q95",
+    "dataset": "GenImage",
+    "group": "Midjourney",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Midjourney/284_midjourney_198",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "dataset/GenImage_q95/Midjourney/284_midjourney_198.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage official q95 test partition; fresh source",
+    "batch": 4,
+    "order": 152,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-75b682fa11)、trufor(E-82360cf56f)、pim(E-0af3750adf)；失败 无；未调用 无。 整图由 AI 生成，局部内容被编辑。",
+    "synthesis": "PROBE 的整图 AI 生成分数（0.967，高档）支持整体 Fake。TruFor 的高响应区域（[16,173,971,900]）覆盖猫的全身，原图无自然结构可解释该响应，支持局部 Tampered。PIM 的响应在独立区域（[16,664,291,899]），无重叠且无可靠性图，不构成同区支持。三份证据独立支持不同问题，无矛盾，结论确定。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          16,
+          173,
+          971,
+          900
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 的高响应区域（平均响应 0.643，可靠性 0.451）覆盖猫的全身，原图内容无明显自然解释，支持局部编辑。",
+        "evidence": [
+          "E-82360cf56f"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.967095,
+    "trufor_score": 0.257684,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 6,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 62.91,
+    "expert_timings": [
+      {
+        "sample_id": "genimage__Midjourney__284_midjourney_198__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Midjourney__284_midjourney_198__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.037,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Midjourney__284_midjourney_198__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.012,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.049,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_231959_284_midjourney_198.json"
+  },
+  {
+    "sample_id": "genimage__Real__1aba29a7-9bbc-487c-b23e-51d19a7f21e9__q95",
+    "dataset": "GenImage",
+    "group": "Real",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Real/1aba29a7-9bbc-487c-b23e-51d19a7f21e9",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "dataset/Real_q95/1aba29a7-9bbc-487c-b23e-51d19a7f21e9.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage shared Real q95 test pool; fresh source",
+    "batch": 4,
+    "order": 153,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-20f0d514a6)、trufor(E-bcd78c958f)、pim(E-b97166161a)；失败 无；未调用 无。 整图真伪由 PROBE 判定为 Real，局部无编辑证据支持 Tampered。",
+    "synthesis": "整图真伪由 PROBE 判定：原始分数 0.0209（低档，大幅减弱 AI 生成嫌疑），支持 Real。局部编辑由 TruFor 和 PIM 共同评估：TruFor 分数 0.3054（低于阈值，无强局部响应），PIM 无图像级分数但返回热图，其高响应区域与 TruFor 一致，但无内容异常证据支持编辑。综合判断无局部篡改，整体为真实图像。TruFor 已测量 和 pim 的局部证据作为整体 Fake 的依据，因 PROBE 低档不支持 Fake，且局部无编辑证据。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.020899,
+    "trufor_score": 0.305422,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 61.51,
+    "expert_timings": [
+      {
+        "sample_id": "genimage__Real__1aba29a7-9bbc-487c-b23e-51d19a7f21e9__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Real__1aba29a7-9bbc-487c-b23e-51d19a7f21e9__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.007,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Real__1aba29a7-9bbc-487c-b23e-51d19a7f21e9__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.009,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_232102_1aba29a7-9bbc-487c-b23e-51d19a7f21e9.json"
+  },
+  {
+    "sample_id": "genimage__Real__6ab3091c-aee2-4b9b-a63e-84bdbe462b8c__q95",
+    "dataset": "GenImage",
+    "group": "Real",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Real/6ab3091c-aee2-4b9b-a63e-84bdbe462b8c",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "dataset/Real_q95/6ab3091c-aee2-4b9b-a63e-84bdbe462b8c.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage shared Real q95 test pool; fresh source",
+    "batch": 4,
+    "order": 154,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-27ad1933bb)、trufor(E-3dd7c5a1bc)、pim(E-b97166161a)；失败 无；未调用 无。 图像整体为真实拍摄，无局部篡改。",
+    "synthesis": "图像整体由 probe 判定为 Real（aigi_discriminator_score=0.14663，低档，大幅减弱 AI 生成嫌疑），trufor 局部检测分数 0.1810 低于其诊断阈值，无强局部编辑响应，且其高响应区域（c1）在原图中为毛发自然纹理，无可见篡改痕迹。PIM 未返回图像级分数，仅提供热图，其响应区域与 trufor 重合，但无额外证据支持编辑。综合判断图像为真实拍摄，无局部篡改。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.14663,
+    "trufor_score": 0.180989,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 27.9,
+    "expert_timings": [
+      {
+        "sample_id": "genimage__Real__6ab3091c-aee2-4b9b-a63e-84bdbe462b8c__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 8e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Real__6ab3091c-aee2-4b9b-a63e-84bdbe462b8c__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.011,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Real__6ab3091c-aee2-4b9b-a63e-84bdbe462b8c__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.013,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_232204_6ab3091c-aee2-4b9b-a63e-84bdbe462b8c.json"
+  },
+  {
+    "sample_id": "genimage__Real__86f94718-3e9c-43d9-81f0-4f62cd605085__q95",
+    "dataset": "GenImage",
+    "group": "Real",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Real/86f94718-3e9c-43d9-81f0-4f62cd605085",
+    "label": "Real",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "dataset/Real_q95/86f94718-3e9c-43d9-81f0-4f62cd605085.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage shared Real q95 test pool; fresh source",
+    "batch": 4,
+    "order": 155,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-823dc85902)、trufor(E-df198ebea9)、pim(E-f4fb275e20)；失败 无；未调用 无。 图像整体为 Real，但局部存在编辑嫌疑，主要集中在人群后方背景区域。",
+    "synthesis": "图像整体由 PROBE 判定为 Real（aigi_discriminator_score=0.002152，低档），但局部 TruFor 和 PIM 分别在不同区域（[823,876,1000,1000] 和 [616,652,787,726]）检测到高响应，且各自同区可靠性高或无可靠性限制，原图中这些区域均为人群后方背景，无自然结构可解释该异常，因此判定局部 Tampered。局部 Tampered 时总体 verdict 必须为 Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          823,
+          876,
+          1000,
+          1000
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 在该区域检测到高异常响应（0.772）且同区可靠性高（0.758），原图中该区域为人群后方背景，无明显自然结构可解释该异常，支持局部编辑。",
+        "evidence": [
+          "E-df198ebea9"
+        ]
+      },
+      {
+        "bbox": [
+          616,
+          652,
+          787,
+          726
+        ],
+        "scope": "local_candidate",
+        "reason": "PIM 在该区域检测到高响应（c4），原图中该区域为人群后方背景，无明显自然结构可解释该异常，支持局部编辑。",
+        "evidence": [
+          "E-f4fb275e20"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.002152,
+    "trufor_score": 0.78169,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 37.54,
+    "expert_timings": [
+      {
+        "sample_id": "genimage__Real__86f94718-3e9c-43d9-81f0-4f62cd605085__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Real__86f94718-3e9c-43d9-81f0-4f62cd605085__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.006,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Real__86f94718-3e9c-43d9-81f0-4f62cd605085__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.008,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_232232_86f94718-3e9c-43d9-81f0-4f62cd605085.json"
+  },
+  {
+    "sample_id": "genimage__Real__da485c28-1ae9-4451-8e82-1ff09600cc5e__q95",
+    "dataset": "GenImage",
+    "group": "Real",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Real/da485c28-1ae9-4451-8e82-1ff09600cc5e",
+    "label": "Real",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "dataset/Real_q95/da485c28-1ae9-4451-8e82-1ff09600cc5e.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage shared Real q95 test pool; fresh source",
+    "batch": 4,
+    "order": 156,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-5c1ea58d33)、trufor(E-43f192b755)、pim(E-ddeeda3651)；失败 无；未调用 无。 整图真伪由 PROBE 判定为 Real，但局部编辑由 TruFor 和 PIM 各自独立支持，故整体结论为 Fake。整图来源能力（probe）与局部能力（trufor/pim）测量不同问题，前者支持整图真实，后者支持局部编辑，两者不能合并成相互验证。",
+    "synthesis": "整图真伪由 PROBE 判定为 Real（aigi_discriminator_score=0.014，低档），但局部编辑由 TruFor（manipulation_anomaly_score=0.525，超阈值）和 PIM（高响应区域 [349,340,656,688]，平均响应 0.763）各自独立支持，且各自响应区域在原图中无自然结构可解释，故局部 Tampered。整体结论为 Fake，因局部编辑证据足以支持此结论，且 PROBE 的低档不否定局部编辑。整图来源能力（probe）与局部能力（trufor/pim）测量不同问题，前者支持整图真实，后者支持局部编辑，两者不能合并成相互验证。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          349,
+          340,
+          656,
+          688
+        ],
+        "scope": "local_candidate",
+        "reason": "PIM 的高响应区域（平均响应 0.763）在原图中无自然结构可解释，支持局部编辑。",
+        "evidence": [
+          "E-ddeeda3651"
+        ]
+      },
+      {
+        "bbox": [
+          992,
+          0,
+          1000,
+          978
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 的候选 c1（平均响应 0.636）在原图右边缘无自然结构可解释，支持局部编辑。",
+        "evidence": [
+          "E-43f192b755"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.014354,
+    "trufor_score": 0.524996,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 6,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 98.63,
+    "expert_timings": [
+      {
+        "sample_id": "genimage__Real__da485c28-1ae9-4451-8e82-1ff09600cc5e__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Real__da485c28-1ae9-4451-8e82-1ff09600cc5e__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.01,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Real__da485c28-1ae9-4451-8e82-1ff09600cc5e__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.003,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.013,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_232310_da485c28-1ae9-4451-8e82-1ff09600cc5e.json"
+  },
+  {
+    "sample_id": "genimage__Real__fd7c1601-588b-41b0-9f30-02ece894fae2__q95",
+    "dataset": "GenImage",
+    "group": "Real",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Real/fd7c1601-588b-41b0-9f30-02ece894fae2",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "dataset/Real_q95/fd7c1601-588b-41b0-9f30-02ece894fae2.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage shared Real q95 test pool; fresh source",
+    "batch": 4,
+    "order": 157,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-5a2bd711af)、trufor(E-e7a15d340c)、pim(E-c187ba989d)；失败 无；未调用 无。 整图真伪判定为 Real，局部无篡改，证据充分。",
+    "synthesis": "整图真伪由 PROBE 判定为 Real（原始分数 0.000334，位于低档 [0,0.2)，大幅减弱 AI 生成嫌疑），局部编辑由 TruFor（分数 0.1247，低于阈值）和 PIM（无图级分数，仅热图）共同评估，未发现足够支持局部篡改的证据。PIM 的 c4 候选区（[27,504,279,694]）与 TruFor 的 c1（[9,432,40,510]）在原图中均为树冠区域，视觉上无明显编辑痕迹，且 PIM 无可靠性数据，TruFor 的同区可靠性 0.673 未达高可靠标准，故不支持局部 Tampered。整体证据支持 Real 且无局部篡改，结论确定。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.000334,
+    "trufor_score": 0.124725,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 33.01,
+    "expert_timings": [
+      {
+        "sample_id": "genimage__Real__fd7c1601-588b-41b0-9f30-02ece894fae2__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Real__fd7c1601-588b-41b0-9f30-02ece894fae2__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.014,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Real__fd7c1601-588b-41b0-9f30-02ece894fae2__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.004,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.018,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_232448_fd7c1601-588b-41b0-9f30-02ece894fae2.json"
+  },
+  {
+    "sample_id": "genimage__SD14__736_sdv4_00035__q95",
+    "dataset": "GenImage",
+    "group": "SD14",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "SD14/736_sdv4_00035",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "dataset/GenImage_q95/SD14/736_sdv4_00035.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage official q95 test partition; fresh source",
+    "batch": 4,
+    "order": 158,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-20d673f3be)、trufor(E-cd22c18365)、pim(E-9d690a926c)；失败 无；未调用 无。 PROBE's high score supports AI-generation; local tools show high-response candidates in the same region, supporting local tampering. Overall verdict: Fake.",
+    "synthesis": "PROBE's high raw score (0.9999, high band) strongly supports whole-image AI-generation suspicion and supports overall Fake. Local tools TruFor and PIM both show high-response candidates in the same region (PIM c2 at [47, 656, 248, 783], TruFor c1 at [0, 873, 78, 947]), with PIM's response being more localized and TruFor's having moderate reliability. The original content in that region shows a plausible edit boundary, supporting local Tampered. The combination of strong whole-image AI-generation evidence and local tampering evidence leads to the overall verdict of Fake. PIM's map is not a whole-image score and does not override PROBE. The evidence is sufficient to conclude without further tools.",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          47,
+          656,
+          248,
+          783
+        ],
+        "scope": "local_candidate",
+        "reason": "PIM anomaly map shows high response in this region, and the original content shows a plausible edit boundary; TruFor also shows a candidate in a nearby region with moderate reliability. The combination supports local tampering.",
+        "evidence": [
+          "E-9d690a926c",
+          "E-cd22c18365"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.999927,
+    "trufor_score": 0.143632,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 19.36,
+    "expert_timings": [
+      {
+        "sample_id": "genimage__SD14__736_sdv4_00035__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__SD14__736_sdv4_00035__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.008,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__SD14__736_sdv4_00035__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.003,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.011,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_232522_736_sdv4_00035.json"
+  },
+  {
+    "sample_id": "genimage__VQDM__VQDM_1000_200_04_495_vqdm_00020__q95",
+    "dataset": "GenImage",
+    "group": "VQDM",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "VQDM/VQDM_1000_200_04_495_vqdm_00020",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Uncertain",
+    "path": "dataset/GenImage_q95/VQDM/VQDM_1000_200_04_495_vqdm_00020.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage official q95 test partition; fresh source",
+    "batch": 4,
+    "order": 159,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-ef2805d1e2)、trufor(E-ac2640f722)、pim(E-7d99c797f0)；失败 无；未调用 无。 整图 AI 生成嫌疑高，局部编辑无足够证据确认。",
+    "synthesis": "PROBE 的原始分数 0.988425 属于 [0.8,1.0] 高档，大幅增强整图 AI 生成嫌疑，可支持总体 Fake。局部工具 trufor 的分数 0.226528 低于其诊断阈值，无强局部响应；pim 的热图虽在全图高响应（c1 候选），但无图像级分数且无可靠性支持，其响应区域覆盖全图，与原图内容无具体可解释结构对应，无法确认局部编辑。整体证据支持整图 AI 生成，但局部编辑无足够证据确认，故局部标记 Uncertain。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.988425,
+    "trufor_score": 0.226528,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 13.78,
+    "expert_timings": [
+      {
+        "sample_id": "genimage__VQDM__VQDM_1000_200_04_495_vqdm_00020__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__VQDM__VQDM_1000_200_04_495_vqdm_00020__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.003,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__VQDM__VQDM_1000_200_04_495_vqdm_00020__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.005,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_232541_VQDM_1000_200_04_495_vqdm_00020.json"
+  },
+  {
+    "sample_id": "genimage__Wukong__901_wukong_image198__q95",
+    "dataset": "GenImage",
+    "group": "Wukong",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Wukong/901_wukong_image198",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Uncertain",
+    "path": "dataset/GenImage_q95/Wukong/901_wukong_image198.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage official q95 test partition; fresh source",
+    "batch": 4,
+    "order": 160,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-20d673f3be)、trufor(E-2dc668507d)、pim(E-969da4e69b)；失败 无；未调用 无。 整图由 AI 生成，局部未发现编辑痕迹。",
+    "synthesis": "整图真伪由 PROBE 判定：其原始分数 0.999918 属于高值区间 [0.8,1.0]，大幅增强整图 AI 生成嫌疑，足以支持总体 Fake。局部编辑方面，TruFor 与 PIM 均未发现强异常响应（TruFor 分数 0.0875 低于阈值，PIM 无图级分数），且无高响应区域与原图内容冲突，故局部判断为 Uncertain。PROBE 的高分与局部无异常不矛盾：整图生成嫌疑不等于局部未被编辑，但现有证据未支持局部篡改。结论基于 PROBE 的强证据，局部证据不足不改变整体 Fake 判定。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.999918,
+    "trufor_score": 0.087492,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 14.96,
+    "expert_timings": [
+      {
+        "sample_id": "genimage__Wukong__901_wukong_image198__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Wukong__901_wukong_image198__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.01,
+        "cached": true
+      },
+      {
+        "sample_id": "genimage__Wukong__901_wukong_image198__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.003,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.013,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_232555_901_wukong_image198.json"
+  },
+  {
+    "sample_id": "mnw__Adobe_Firefly_v4__Adobe_Firefly_4_a103086e1968425c9d17addc6__q95",
+    "dataset": "MNW",
+    "group": "Adobe_Firefly_v4",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Adobe_Firefly_v4/Adobe_Firefly_4_a103086e1968425c9d17addc6",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/mnw_q95/Fake/Adobe_Firefly_v4/Adobe_Firefly_4_a103086e1968425c9d17addc6.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW external evaluation pool; fresh source (q95 from raw when needed)",
+    "batch": 4,
+    "order": 161,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-2288c8de0e)、trufor(E-acf5c8e0a4)、pim(E-dc968a5e35)；失败 无；未调用 无。 整图由 AI 生成（PROBE 高档支持），局部存在编辑痕迹（TruFor/PIM 高响应区域支持），两者测量不同问题，不能合并成相互支持。",
+    "synthesis": "整图真伪由 PROBE 判定为 AI 生成（aigi_discriminator_score=0.9258，高档），局部编辑由 TruFor 和 PIM 在同一区域（[188,273,771,494]）共同支持（TruFor 响应 0.762，可靠性 0.448；PIM 响应 0.644），该区域对应人物面部和手部，原图内容无法自然解释该异常，符合局部编辑特征。整体证据链支持整图为 AI 生成且局部被编辑，故整体判定为 Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          188,
+          273,
+          771,
+          494
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 在该区域检测到高异常响应（平均响应 0.762，同区可靠性 0.448），PIM 在该区域也检测到高响应（c1），且该区域在原图中对应人物面部和手部，存在明显生成痕迹；尽管 TruFor 的局部分数低于阈值，但其高响应区域与 PIM 的高响应区域重合，且原图内容无法自然解释该异常，符合局部编辑特征。",
+        "evidence": [
+          "E-acf5c8e0a4",
+          "E-dc968a5e35"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.925831,
+    "trufor_score": 0.272632,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 62.73,
+    "expert_timings": [
+      {
+        "sample_id": "mnw__Adobe_Firefly_v4__Adobe_Firefly_4_a103086e1968425c9d17addc6__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__Adobe_Firefly_v4__Adobe_Firefly_4_a103086e1968425c9d17addc6__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.164,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__Adobe_Firefly_v4__Adobe_Firefly_4_a103086e1968425c9d17addc6__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.04,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.204,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_232611_Adobe_Firefly_4_a103086e1968425c9d17addc6.json"
+  },
+  {
+    "sample_id": "mnw__ByteDance_Seedream_v4__ByteDance_Seedream_v4_1f7c1fdf6f1e4471b921ea5f0__q95",
+    "dataset": "MNW",
+    "group": "ByteDance_Seedream_v4",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "ByteDance_Seedream_v4/ByteDance_Seedream_v4_1f7c1fdf6f1e4471b921ea5f0",
+    "label": "Fake",
+    "whole_image_generation": "Uncertain",
+    "local_manipulation": null,
+    "path": "sft_data/five_dataset_200_20261208/inputs/mnw_q95/Fake/ByteDance_Seedream_v4/ByteDance_Seedream_v4_1f7c1fdf6f1e4471b921ea5f0.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW external evaluation pool; fresh source (q95 from raw when needed)",
+    "batch": 4,
+    "order": 162,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Uncertain",
+    "certainty": null,
+    "report": "工具状态：已测量 probe(E-b996380041)、trufor(E-cd39f8d2ff)、pim(E-04cd6cab63)；失败 无；未调用 无。 取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。",
+    "synthesis": "",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.999962,
+    "trufor_score": 0.156048,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 7,
+    "halting_reason": "budget_exhausted",
+    "elapsed_s": 304.57,
+    "expert_timings": [
+      {
+        "sample_id": "mnw__ByteDance_Seedream_v4__ByteDance_Seedream_v4_1f7c1fdf6f1e4471b921ea5f0__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__ByteDance_Seedream_v4__ByteDance_Seedream_v4_1f7c1fdf6f1e4471b921ea5f0__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.05,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__ByteDance_Seedream_v4__ByteDance_Seedream_v4_1f7c1fdf6f1e4471b921ea5f0__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.019,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.069,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_232714_ByteDance_Seedream_v4_1f7c1fdf6f1e4471b921ea5f0.json"
+  },
+  {
+    "sample_id": "mnw__DIV2K_valid_HR__0806__q95",
+    "dataset": "MNW",
+    "group": "DIV2K_valid_HR",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "DIV2K_valid_HR/0806",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/mnw_q95/Real/DIV2K_valid_HR/0806.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW DIV2K Real raw PNG converted to q95; fresh source",
+    "batch": 4,
+    "order": 163,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-c2ac25ac81)、pim(E-49ed795579)；失败 无；未调用 无。 整图真伪判定为 Real，局部未发现篡改。",
+    "synthesis": "整图真伪由 PROBE 判定为 Real（原始分数 0.000236，位于低档，大幅减弱 AI 生成嫌疑），局部编辑由 TruFor（分数 0.1406，低于阈值）和 PIM（无图级分数，仅热图）共同评估，未发现足够支持局部篡改的证据。所有工具均未发现可解释的编辑痕迹，且原图内容自然，无明显异常。因此，整体判定为 Real，局部未发现篡改。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.000236,
+    "trufor_score": 0.140553,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 93.8,
+    "expert_timings": [
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0806__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0806__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.071,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0806__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.031,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.102,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_233219_0806.json"
+  },
+  {
+    "sample_id": "mnw__DIV2K_valid_HR__0815__q95",
+    "dataset": "MNW",
+    "group": "DIV2K_valid_HR",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "DIV2K_valid_HR/0815",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/mnw_q95/Real/DIV2K_valid_HR/0815.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW DIV2K Real raw PNG converted to q95; fresh source",
+    "batch": 4,
+    "order": 164,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-6cbec9154b)、pim(E-7a7663bcdf)；失败 无；未调用 无。 整图真伪判定为 Real，局部无篡改证据。",
+    "synthesis": "整图真伪由 PROBE 判定为 Real（原始分数 0.000155，位于低档 [0,0.2)，大幅减弱 AI 生成嫌疑），局部编辑由 TruFor 和 PIM 共同评估：TruFor 局部篡改分数 0.0593（低于阈值 0.5，无强响应），PIM 仅提供热图无分数，其热区与 TruFor 重合区域（[349,232,592,497]）在原图中为蘑菇自然纹理，无可见编辑痕迹，且 TruFor 该区可靠性 0.404（中等），不足以支持局部 Tampered。综合判断：整图真实，无局部篡改证据，结论为 Real。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.000155,
+    "trufor_score": 0.059292,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 46.59,
+    "expert_timings": [
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0815__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0815__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.08,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0815__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.027,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.107,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_233353_0815.json"
+  },
+  {
+    "sample_id": "mnw__DIV2K_valid_HR__0823__q95",
+    "dataset": "MNW",
+    "group": "DIV2K_valid_HR",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "DIV2K_valid_HR/0823",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/mnw_q95/Real/DIV2K_valid_HR/0823.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW DIV2K Real raw PNG converted to q95; fresh source",
+    "batch": 4,
+    "order": 165,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-823dc85902)、trufor(E-0a6554a226)、pim(E-b97166161a)；失败 无；未调用 无。 PROBE strongly supports Real; TruFor and PIM show no evidence of local tampering.",
+    "synthesis": "PROBE returned a very low score (0.002245, raw_band=low), indicating strong evidence for Real. TruFor returned a low anomaly score (0.058746, below its diagnostic threshold) and no strong local response. PIM returned no image-level score but a map with a high-response region at [399, 0, 509, 47] (same as TruFor's c1). The original image shows a clear, natural-looking scene with no visible edits at that location. The TruFor anomaly response at c1 is weakly supported by low reliability (0.318), and PIM's response is not strong enough to override the low TruFor score. The evidence does not support local tampering. The overall verdict is Real, supported by the strong PROBE score and the absence of local evidence for tampering.",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.002245,
+    "trufor_score": 0.058746,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 57.72,
+    "expert_timings": [
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0823__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.2e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0823__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.075,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0823__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.025,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.1,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_233440_0823.json"
+  },
+  {
+    "sample_id": "mnw__DIV2K_valid_HR__0838__q95",
+    "dataset": "MNW",
+    "group": "DIV2K_valid_HR",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "DIV2K_valid_HR/0838",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/mnw_q95/Real/DIV2K_valid_HR/0838.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW DIV2K Real raw PNG converted to q95; fresh source",
+    "batch": 4,
+    "order": 166,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-efd30b2569)、trufor(E-358670ffd5)、pim(E-655ce5117c)；失败 无；未调用 无。 整图真伪判定为 Real，局部未发现篡改痕迹。",
+    "synthesis": "图像整体由 probe 判定为 Real（aigi_discriminator_score=0.07781，低档，大幅减弱 AI 生成嫌疑），局部工具 trufor 与 pim 均未发现强异常响应（trufor 分数 0.0074，低于阈值；pim 无图级分数，但其高响应区域 [680,179,1000,497] 与 trufor 的 c1 候选 [864,437,998,517] 无重叠，且原图中该区域为正常皮肤与爪子结构，无可见编辑痕迹）。所有工具测量均未支持局部篡改，且整体证据一致指向真实拍摄。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.07781,
+    "trufor_score": 0.007404,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 34.43,
+    "expert_timings": [
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0838__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0838__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.096,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0838__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.025,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.121,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_233538_0838.json"
+  },
+  {
+    "sample_id": "mnw__DIV2K_valid_HR__0853__q95",
+    "dataset": "MNW",
+    "group": "DIV2K_valid_HR",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "DIV2K_valid_HR/0853",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/mnw_q95/Real/DIV2K_valid_HR/0853.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW DIV2K Real raw PNG converted to q95; fresh source",
+    "batch": 4,
+    "order": 167,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-3234a1913a)、trufor(E-d954794b3a)、pim(E-b97166161a)；失败 无；未调用 无。 The image is Real, supported by a low whole-image AI-generation score (PROBE) and no strong local manipulation evidence (TRUFor and PIM).",
+    "synthesis": "The image is Real, supported by a low whole-image AI-generation score (PROBE) and no strong local manipulation evidence (TRUFor and PIM). The PROBE score greatly weakens whole-image AI-generation suspicion, while the TRUFor and PIM scores are below threshold and do not support local Tampered. The overall verdict is Real, and the local_manipulation is Not tampered because the evidence does not support local Tampered. The suspicious_regions is empty because no local suspicion was established. The report is: 'The image is Real, supported by a low whole-image AI-generation score (PROBE) and no strong local manipulation evidence (TRUFor and PIM).'",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.00665,
+    "trufor_score": 0.223234,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 91.18,
+    "expert_timings": [
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0853__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0853__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.071,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__DIV2K_valid_HR__0853__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.028,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.099,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_233612_0853.json"
+  },
+  {
+    "sample_id": "mnw__Google_Imagen4__Google_Imagen4_96c580d3ccf940189173cd828__q95",
+    "dataset": "MNW",
+    "group": "Google_Imagen4",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Google_Imagen4/Google_Imagen4_96c580d3ccf940189173cd828",
+    "label": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/mnw_q95/Fake/Google_Imagen4/Google_Imagen4_96c580d3ccf940189173cd828.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW external evaluation pool; fresh source (q95 from raw when needed)",
+    "batch": 4,
+    "order": 168,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-9683c15cb6)、trufor(E-9389ed04cb)、pim(E-aa3427242a)；失败 无；未调用 无。 整图真伪为 Real，无局部篡改证据。",
+    "synthesis": "PROBE 的原始分数 0.472（中间区间）削弱了整图 AI 生成的嫌疑，不支持整体 Fake。TruFor 的局部篡改分数 0.1289（低于阈值）且其高响应区域（如 c1、c2、c3）的可靠性均低于 0.7，无法支持局部 Tampered。PIM 的高响应区域 c4（[516,166,965,481]）虽响应强，但无可靠性图支持，且原图中该区域为正常人物轮廓，无可见编辑痕迹，故不支持局部 Tampered。综合所有证据，图像整体为 Real，无局部篡改证据。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.472058,
+    "trufor_score": 0.12894,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 73.93,
+    "expert_timings": [
+      {
+        "sample_id": "mnw__Google_Imagen4__Google_Imagen4_96c580d3ccf940189173cd828__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__Google_Imagen4__Google_Imagen4_96c580d3ccf940189173cd828__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.031,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__Google_Imagen4__Google_Imagen4_96c580d3ccf940189173cd828__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.012,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.043,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_233744_Google_Imagen4_96c580d3ccf940189173cd828.json"
+  },
+  {
+    "sample_id": "mnw__Midjourney_v7__Midjourney_v7_a7e34b5b131144b6bd02ae7ea__q95",
+    "dataset": "MNW",
+    "group": "Midjourney_v7",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Midjourney_v7/Midjourney_v7_a7e34b5b131144b6bd02ae7ea",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Uncertain",
+    "path": "sft_data/five_dataset_200_20261208/inputs/mnw_q95/Fake/Midjourney_v7/Midjourney_v7_a7e34b5b131144b6bd02ae7ea.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW external evaluation pool; fresh source (q95 from raw when needed)",
+    "batch": 4,
+    "order": 169,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-65941141ad)、trufor(E-cacbdcaefe)、pim(E-3a00bbff66)；失败 无；未调用 无。 整图 AI 生成嫌疑高，局部未发现可确认编辑。",
+    "synthesis": "PROBE 的原始分数为 0.965，位于 [0.8,1.0] 高档，大幅增强整图 AI 生成嫌疑，可支持总体 Fake。局部工具 trufor 和 pim 均未发现强局部篡改证据（trufor 分数 0.183 低于阈值，pim 无图像级分数），但未提供足够证据支持局部 Tampered。整体证据指向整图 AI 生成，局部未发现可确认的编辑。未使用的工具无补充价值，因局部工具未发现强响应，且其响应区域（如 pim 的 c3）在原图中为鸭子主体，无明显编辑痕迹，无法排除自然生成。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.965185,
+    "trufor_score": 0.18359,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 66.49,
+    "expert_timings": [
+      {
+        "sample_id": "mnw__Midjourney_v7__Midjourney_v7_a7e34b5b131144b6bd02ae7ea__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__Midjourney_v7__Midjourney_v7_a7e34b5b131144b6bd02ae7ea__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.032,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__Midjourney_v7__Midjourney_v7_a7e34b5b131144b6bd02ae7ea__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.011,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.043,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_233858_Midjourney_v7_a7e34b5b131144b6bd02ae7ea.json"
+  },
+  {
+    "sample_id": "mnw__Midjourney_v7__Midjourney_v7_e7b764cf0613430da46b5fdae__q95",
+    "dataset": "MNW",
+    "group": "Midjourney_v7",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Midjourney_v7/Midjourney_v7_e7b764cf0613430da46b5fdae",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/mnw_q95/Fake/Midjourney_v7/Midjourney_v7_e7b764cf0613430da46b5fdae.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW external evaluation pool; fresh source (q95 from raw when needed)",
+    "batch": 4,
+    "order": 170,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-4ddaf4d40b)、trufor(E-f8e66e0db5)、pim(E-a7e41d6222)；失败 无；未调用 无。 整图真伪由 PROBE 判定为 AI 生成（高分 0.888），局部编辑由 TruFor 和 PIM 在 [163,329,520,503] 区域共同支持（高响应、重叠、可靠性 0.408），该区域对应人物面部和肩部，原图内容自然但异常响应强烈，无法用自然结构解释，符合局部篡改特征。整图来源能力（probe）和局部能力（trufor/pim）测量不同问题：前者判定整图 AI 生成，后者判定局部篡改，两者贡献独立，不能合并为相互验证。整体证据链支持整图为 AI 生成且局部被篡改，故整体判定为 Fake。",
+    "synthesis": "整图真伪由 PROBE 判定为 AI 生成（高分 0.888），局部编辑由 TruFor 和 PIM 在 [163,329,520,503] 区域共同支持（高响应、重叠、可靠性 0.408），该区域对应人物面部和肩部，原图内容自然但异常响应强烈，无法用自然结构解释，符合局部篡改特征。整图来源能力（probe）和局部能力（trufor/pim）测量不同问题：前者判定整图 AI 生成，后者判定局部篡改，两者贡献独立，不能合并为相互验证。整体证据链支持整图为 AI 生成且局部被篡改，故整体判定为 Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          163,
+          329,
+          520,
+          503
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 和 PIM 在该区域均显示高异常响应，且 TruFor 在该区域可靠性为 0.408，PIM 的响应与 TruFor 重叠，支持局部编辑；该区域对应人物面部和肩部，原图内容自然，但异常响应强烈，无法用自然结构解释，符合局部篡改特征。",
+        "evidence": [
+          "E-f8e66e0db5",
+          "E-a7e41d6222"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.888259,
+    "trufor_score": 0.289534,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 123.33,
+    "expert_timings": [
+      {
+        "sample_id": "mnw__Midjourney_v7__Midjourney_v7_e7b764cf0613430da46b5fdae__q95",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.5e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__Midjourney_v7__Midjourney_v7_e7b764cf0613430da46b5fdae__q95",
+        "source": "trufor_expert",
+        "elapsed_s": 0.033,
+        "cached": true
+      },
+      {
+        "sample_id": "mnw__Midjourney_v7__Midjourney_v7_e7b764cf0613430da46b5fdae__q95",
+        "source": "pim_expert",
+        "elapsed_s": 0.013,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.046,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234005_Midjourney_v7_e7b764cf0613430da46b5fdae.json"
+  },
+  {
+    "sample_id": "autosplice__50998__authentic",
+    "dataset": "AutoSplice",
+    "group": "subtle",
+    "class": "authentic",
+    "variant": "authentic",
+    "pair_id": "autosplice__50998",
+    "source_id": "50998",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "dataset/AutoSplice_q95/Authentic/50998.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "same-source authentic for the AutoSplice pair",
+    "batch": 4,
+    "order": 171,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-980e947ff8)、trufor(E-c62aaf1a90)、pim(E-27d45f953f)；失败 无；未调用 无。 整图真伪判定为 Real，局部无篡改痕迹。",
+    "synthesis": "整图真伪由 PROBE 判定为 Real（原始分数 0.006，属低档，大幅减弱 AI 生成嫌疑），局部编辑由 TruFor（0.1009，低于阈值）和 PIM（高响应区 [594,444,945,943]，平均响应 0.614）共同评估，但无具体内容异常或高可靠性支持编辑，故判定 Not tampered。三者证据一致：无局部篡改、无 AI 生成嫌疑、无内容异常。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.006072,
+    "trufor_score": 0.100935,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 26.25,
+    "expert_timings": [
+      {
+        "sample_id": "autosplice__50998__authentic",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__50998__authentic",
+        "source": "trufor_expert",
+        "elapsed_s": 0.004,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__50998__authentic",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.006,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234209_50998.json"
+  },
+  {
+    "sample_id": "autosplice__71618__authentic",
+    "dataset": "AutoSplice",
+    "group": "subtle",
+    "class": "authentic",
+    "variant": "authentic",
+    "pair_id": "autosplice__71618",
+    "source_id": "71618",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "dataset/AutoSplice_q95/Authentic/71618.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "same-source authentic for the AutoSplice pair",
+    "batch": 4,
+    "order": 172,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-36e24b001a)、trufor(E-4d2de4a8eb)、pim(E-b97166161a)；失败 无；未调用 无。 整图真伪判定为 Real，局部编辑判定为 Not tampered，无可疑区域。",
+    "synthesis": "整图真伪由 PROBE 判定为 Real（原始分数 0.0499，位于低档 [0,0.2)，大幅减弱 AI 生成嫌疑），局部编辑由 TruFor 判定为 Not tampered（局部异常分数 0.3426，低于诊断阈值 0.5，无强局部响应）。PIM 未提供图像级分数，仅返回热图，其响应区域与 TruFor 一致但无可靠性支持，未改变局部结论。整体证据支持图像为真实拍摄，无局部篡改迹象。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.049858,
+    "trufor_score": 0.342623,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 26.64,
+    "expert_timings": [
+      {
+        "sample_id": "autosplice__71618__authentic",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__71618__authentic",
+        "source": "trufor_expert",
+        "elapsed_s": 0.004,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__71618__authentic",
+        "source": "pim_expert",
+        "elapsed_s": 0.001,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.005,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234235_71618.json"
+  },
+  {
+    "sample_id": "autosplice__51191__authentic",
+    "dataset": "AutoSplice",
+    "group": "mid",
+    "class": "authentic",
+    "variant": "authentic",
+    "pair_id": "autosplice__51191",
+    "source_id": "51191",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "dataset/AutoSplice_q95/Authentic/51191.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "same-source authentic for the AutoSplice pair",
+    "batch": 4,
+    "order": 173,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "Medium",
+    "report": "工具状态：已测量 probe(E-bb452109f8)、trufor(E-bdda4fd8ba)、pim(E-28844039b6)；失败 无；未调用 无。 PROBE supports Real, and local tools show no strong evidence for local Tampered.",
+    "synthesis": "PROBE returns a low score (0.000648) indicating strong Real direction, while TRUFor and PIM return low scores and low reliability for local manipulation, with no strong evidence for tampering. The overall verdict is Real, and local_manipulation is Not tampered. The remaining uncertainty is the low reliability of the local evidence and the weak support for local Tampered.",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.000648,
+    "trufor_score": 0.136808,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 60.26,
+    "expert_timings": [
+      {
+        "sample_id": "autosplice__51191__authentic",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__51191__authentic",
+        "source": "trufor_expert",
+        "elapsed_s": 0.004,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__51191__authentic",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.006,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234302_51191.json"
+  },
+  {
+    "sample_id": "autosplice__53270__authentic",
+    "dataset": "AutoSplice",
+    "group": "obvious",
+    "class": "authentic",
+    "variant": "authentic",
+    "pair_id": "autosplice__53270",
+    "source_id": "53270",
+    "label": "Real",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Uncertain",
+    "path": "dataset/AutoSplice_q95/Authentic/53270.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "same-source authentic for the AutoSplice pair",
+    "batch": 4,
+    "order": 174,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "Medium",
+    "report": "工具状态：已测量 probe(E-43e0120fe6)、trufor(E-c3c70951d9)、pim(E-b97166161a)；失败 无；未调用 无。 整图 AI 生成嫌疑强（PROBE 0.6313），局部无足够证据支持编辑（TruFor 0.1525，PIM 无图像级分数），整体判定为 Fake。",
+    "synthesis": "PROBE 的原始分数 0.6313（位于 [0.6,0.8) 高档）显著增强了整图 AI 生成的嫌疑，足以支持整体 Fake 判定。局部工具 TruFor 的分数 0.1525 低于其诊断阈值，未发现强局部编辑信号；PIM 未返回图像级分数，仅提供热图，其响应区域与 TruFor 的候选 c1 重合，但无可靠性数据支持。由于局部证据未达到 Tampered 标准，且无具体内容异常可解释热区，局部判断为 Uncertain。整体 Fake 由 PROBE 的强档分数支持，局部 Uncertain 不影响整体结论。PIM 已测量 的热图作为独立证据，因其无图像级分数且未提供可靠性数据，其响应区域与 TruFor 重合但未增强证据强度。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.631304,
+    "trufor_score": 0.152452,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 16.27,
+    "expert_timings": [
+      {
+        "sample_id": "autosplice__53270__authentic",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__53270__authentic",
+        "source": "trufor_expert",
+        "elapsed_s": 0.004,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__53270__authentic",
+        "source": "pim_expert",
+        "elapsed_s": 0.001,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.005,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234402_53270.json"
+  },
+  {
+    "sample_id": "autosplice__70144__authentic",
+    "dataset": "AutoSplice",
+    "group": "obvious",
+    "class": "authentic",
+    "variant": "authentic",
+    "pair_id": "autosplice__70144",
+    "source_id": "70144",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "dataset/AutoSplice_q95/Authentic/70144.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "same-source authentic for the AutoSplice pair",
+    "batch": 4,
+    "order": 175,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-87a1a61eb6)、trufor(E-7cf896cc72)、pim(E-6c900f979f)；失败 无；未调用 无。 整图真伪判定为 Real，局部未发现篡改。",
+    "synthesis": "整图真伪由 PROBE 判定为 Real（原始分数 0.0024，位于低档 [0,0.2)，大幅减弱 AI 生成嫌疑），局部编辑由 TruFor（分数 0.2047，低于阈值）和 PIM（无图级分数，仅热图）共同评估，未发现支持局部篡改的强响应（TruFor 与 PIM 的高响应区域均未在原图中对应可见内容异常，且 TruFor 的高响应区域可靠性为 0.883，但其响应值 0.650 仍低于工具诊断阈值 0.5，不足以支持局部 Tampered）。所有工具均未发现足以支持局部编辑的证据，且整体图像呈现自然纹理与光照，无明显生成痕迹。因此，整体判定为 Real，局部未发现篡改。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.002419,
+    "trufor_score": 0.204743,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 63.69,
+    "expert_timings": [
+      {
+        "sample_id": "autosplice__70144__authentic",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__70144__authentic",
+        "source": "trufor_expert",
+        "elapsed_s": 0.003,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__70144__authentic",
+        "source": "pim_expert",
+        "elapsed_s": 0.001,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.004,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234419_70144.json"
+  },
+  {
+    "sample_id": "autosplice__50998__edited",
+    "dataset": "AutoSplice",
+    "group": "subtle",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "autosplice__50998",
+    "source_id": "50998",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/50998_0.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/50998_mask.png",
+    "mask_fraction": 0.036248,
+    "note": "AutoSplice official test base; forged JPEG100 q95",
+    "batch": 4,
+    "order": 176,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-ad28d299a2)、trufor(E-9564d3e939)、pim(E-3f578bf693)；失败 无；未调用 无。 图像整体为 Real，但局部存在编辑嫌疑，可疑区域为动物与鱼群交界处。",
+    "synthesis": "图像整体由 PROBE 判定为 Real（0.0106），但局部 TruFor 和 PIM 均在动物与鱼群交界区域检测到高响应（TruFor 0.862，PIM 0.646），且 TruFor 可靠性 0.537，原图显示该区域为内容边界，异常响应与内容变化一致，支持局部编辑。因此，整体判定为 Fake，局部 Tampered，可疑区域为 [586,154,820,373]。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          586,
+          154,
+          820,
+          373
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 异常响应高（0.862）且可靠性 0.537，PIM 在重叠区域响应 0.646，原图显示该区域为动物与鱼群交界处，异常响应与该区域内容变化一致，支持局部编辑。",
+        "evidence": [
+          "E-9564d3e939",
+          "E-3f578bf693"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.010602,
+    "trufor_score": 0.894172,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 17.57,
+    "expert_timings": [
+      {
+        "sample_id": "autosplice__50998__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__50998__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.004,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__50998__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.006,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234523_50998_0.json"
+  },
+  {
+    "sample_id": "autosplice__71618__edited",
+    "dataset": "AutoSplice",
+    "group": "subtle",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "autosplice__71618",
+    "source_id": "71618",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/71618_1.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/71618_mask.png",
+    "mask_fraction": 0.051373,
+    "note": "AutoSplice official test base; forged JPEG100 q95",
+    "batch": 4,
+    "order": 177,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-381f8155a6)、trufor(E-fe372c8b85)、pim(E-be19c9dcbf)；失败 无；未调用 无。 整图来源能力（PROBE）支持整图真实（低档分数），局部能力（TruFor/PIM）支持局部篡改（高响应且高可靠性）。两者测量不同问题，贡献独立，不能合并成相互验证。因此，整体判定为Fake。",
+    "synthesis": "图像整体由PROBE判定为Real（低档分数），但局部编辑证据（TruFor和PIM）在[289, 0, 703, 296]区域高度一致且可靠性高，支持局部Tampered。根据规则，局部Tampered时整体verdict必须为Fake。因此，尽管整体AI生成嫌疑弱，但局部篡改证据强，最终判定为Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          289,
+          0,
+          703,
+          296
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor和PIM均在该区域检测到高异常响应，且TruFor同区可靠性高（0.840），PIM响应值高（0.844），无具体反证结构解释该响应，支持局部编辑。",
+        "evidence": [
+          "E-fe372c8b85",
+          "E-be19c9dcbf"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.036238,
+    "trufor_score": 0.996341,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 46.36,
+    "expert_timings": [
+      {
+        "sample_id": "autosplice__71618__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__71618__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.004,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__71618__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.006,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234541_71618_1.json"
+  },
+  {
+    "sample_id": "autosplice__51191__edited",
+    "dataset": "AutoSplice",
+    "group": "mid",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "autosplice__51191",
+    "source_id": "51191",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/51191_0.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/51191_mask.png",
+    "mask_fraction": 0.448218,
+    "note": "AutoSplice official test base; forged JPEG100 q95",
+    "batch": 4,
+    "order": 178,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-1d460cedc9)、trufor(E-ddf07494fa)、pim(E-d539c6803f)；失败 无；未调用 无。 图像整体为 Real，但局部面部区域存在高异常响应，支持局部篡改，整体判定为 Fake。",
+    "synthesis": "图像整体由 PROBE 判定为 Real（0.477，中间区间），但 TruFor 和 PIM 在人物面部区域（[0,176,1000,678]）均检测到高异常响应（TruFor 0.844，PIM 0.952），且该区域覆盖面部主体，无自然结构可解释该异常，支持局部篡改。PROBE 的低档分数不否定局部编辑，局部证据足以支持整体 Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          0,
+          176,
+          1000,
+          678
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 和 PIM 在该区域均显示高异常响应，且该区域覆盖人物面部主体，符合局部编辑的典型热区分布；原图中该区域无明显自然结构可解释该异常，且响应强度高、面积大，支持局部篡改。",
+        "evidence": [
+          "E-ddf07494fa",
+          "E-d539c6803f"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.477311,
+    "trufor_score": 0.844077,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 83.82,
+    "expert_timings": [
+      {
+        "sample_id": "autosplice__51191__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__51191__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.005,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__51191__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.007,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234627_51191_0.json"
+  },
+  {
+    "sample_id": "autosplice__53270__edited",
+    "dataset": "AutoSplice",
+    "group": "obvious",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "autosplice__53270",
+    "source_id": "53270",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/53270_0.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/53270_mask.png",
+    "mask_fraction": 0.85966,
+    "note": "AutoSplice official test base; forged JPEG100 q95",
+    "batch": 4,
+    "order": 179,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-3f3af483e9)、trufor(E-9424157e61)、pim(E-fb8e29eb10)；失败 无；未调用 无。 整图由 AI 生成，局部存在编辑。",
+    "synthesis": "整图真伪由 PROBE 判定为 AI 生成（0.9995，高档），支持整体 Fake；局部编辑由 TruFor 在 [596,402,794,617] 区域支持，该区域为麦克风金属外壳，异常响应无自然解释，支持局部 Tampered。PIM 在另一区域（[49,148,422,797]）检测到高响应，但未与 TruFor 热区重叠，不支持 TruFor 的局部编辑结论。PROBE 与局部证据无冲突，且局部证据未被自然结构解释，故整体 Fake 与局部 Tampered 一致。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          596,
+          402,
+          794,
+          617
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 在该区域检测到高异常响应（0.935）且可靠性 0.619，原图中该区域为麦克风金属外壳，异常响应与该区域的材质/边缘/光照变化无明显自然解释，支持局部编辑。",
+        "evidence": [
+          "E-9424157e61"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.999512,
+    "trufor_score": 0.986982,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 6,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 56.75,
+    "expert_timings": [
+      {
+        "sample_id": "autosplice__53270__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__53270__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.008,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__53270__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.002,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.01,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234751_53270_0.json"
+  },
+  {
+    "sample_id": "autosplice__70144__edited",
+    "dataset": "AutoSplice",
+    "group": "obvious",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "autosplice__70144",
+    "source_id": "70144",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "dataset/AutoSplice_q95/Forged_JPEG100/70144_0.jpg",
+    "mask_path": "dataset/AutoSplice/Mask/70144_mask.png",
+    "mask_fraction": 0.893619,
+    "note": "AutoSplice official test base; forged JPEG100 q95",
+    "batch": 4,
+    "order": 180,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-f62637fcd9)、trufor(E-ca20594f38)、pim(E-0f2b2a1d73)；失败 无；未调用 无。 整图 AI 生成嫌疑高，局部编辑证据明确，结论为 Fake。",
+    "synthesis": "PROBE 的高分（0.93）强烈支持整图 AI 生成嫌疑；TruFor 在图像主体区域 [0,326,754,790] 显示高响应，且该区域无自然结构可解释该异常，支持局部编辑；PIM 的热区在另一区域，与 TruFor 无重叠，但 TruFor 的高响应区域本身已足够支持局部编辑；整体证据一致指向 Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          0,
+          326,
+          754,
+          790
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 在该区域显示高响应（mean 0.568，reliability 0.475），且该区域包含图像主体内容，无自然结构可解释该异常；PIM 的热区在 [383, 369, 828, 522]，与 TruFor 热区无重叠，但 TruFor 的高响应区域本身已支持局部编辑。",
+        "evidence": [
+          "E-ca20594f38"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.931747,
+    "trufor_score": 0.342983,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 31.97,
+    "expert_timings": [
+      {
+        "sample_id": "autosplice__70144__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__70144__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.004,
+        "cached": true
+      },
+      {
+        "sample_id": "autosplice__70144__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.001,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.005,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234848_70144_0.json"
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_21__authentic",
+    "dataset": "Columbia",
+    "group": "authentic",
+    "class": "authentic",
+    "variant": "authentic",
+    "pair_id": "columbia__canong3_canonxt_sub_21",
+    "source_id": "canonxt_05_sub_08",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/columbia_q95/canonxt_05_sub_08__authentic.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "Columbia Uncompressed authentic; q95; balanced contrast, no official same-source pairing",
+    "batch": 4,
+    "order": 181,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-898971624a)、trufor(E-2ab3ebb6fd)、pim(E-5239da4fb3)；失败 无；未调用 无。 整图真伪证据支持 Real，局部无编辑。",
+    "synthesis": "整图真伪证据显示：PROBE 返回 0.0025（低档，支持 Real），TruFor 返回 0.0898（低于阈值，不支持局部编辑），PIM 返回高响应区域但无可靠证据支持局部编辑。整体证据支持 Real，局部无编辑。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.0025,
+    "trufor_score": 0.089798,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 55.35,
+    "expert_timings": [
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_21__authentic",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.2e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_21__authentic",
+        "source": "trufor_expert",
+        "elapsed_s": 0.025,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_21__authentic",
+        "source": "pim_expert",
+        "elapsed_s": 0.01,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.035,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_234921_canonxt_05_sub_08__authentic.json"
+  },
+  {
+    "sample_id": "columbia__canong3_nikond70_sub_14__authentic",
+    "dataset": "Columbia",
+    "group": "authentic",
+    "class": "authentic",
+    "variant": "authentic",
+    "pair_id": "columbia__canong3_nikond70_sub_14",
+    "source_id": "canonxt_08_sub_03",
+    "label": "Real",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Uncertain",
+    "path": "sft_data/five_dataset_200_20261208/inputs/columbia_q95/canonxt_08_sub_03__authentic.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "Columbia Uncompressed authentic; q95; balanced contrast, no official same-source pairing",
+    "batch": 4,
+    "order": 182,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "Medium",
+    "report": "工具状态：已测量 probe(E-b68bdc74e8)、trufor(E-ac617ab72e)、pim(E-550dde2348)；失败 无；未调用 无。 整图 AI 生成嫌疑高，局部无确凿篡改证据。",
+    "synthesis": "PROBE 的原始分数 0.773254 属于 [0.6,0.8) 区间，显著增强整图 AI 生成嫌疑，可支持总体 Fake。局部工具 trufor 和 pim 均未发现强局部篡改证据（trufor 分数 0.127072 低于阈值，pim 无图像级分数），且其高响应区域（如 c1、c3）在原图中无明确内容异常可解释，故局部判断为 Uncertain。整体证据指向整图生成嫌疑，但局部无确凿篡改证据，因此整体判定为 Fake，局部为 Uncertain。未使用其他工具因已满足证据要求。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.773254,
+    "trufor_score": 0.127072,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 63.57,
+    "expert_timings": [
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_14__authentic",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_14__authentic",
+        "source": "trufor_expert",
+        "elapsed_s": 0.03,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_14__authentic",
+        "source": "pim_expert",
+        "elapsed_s": 0.008,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.038,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235016_canonxt_08_sub_03__authentic.json"
+  },
+  {
+    "sample_id": "columbia__canong3_nikond70_sub_29__authentic",
+    "dataset": "Columbia",
+    "group": "authentic",
+    "class": "authentic",
+    "variant": "authentic",
+    "pair_id": "columbia__canong3_nikond70_sub_29",
+    "source_id": "canonxt_02_sub_03",
+    "label": "Real",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/columbia_q95/canonxt_02_sub_03__authentic.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "Columbia Uncompressed authentic; q95; balanced contrast, no official same-source pairing",
+    "batch": 4,
+    "order": 183,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-e748619a6d)、trufor(E-1e15a6ddb2)、pim(E-b97166161a)；失败 无；未调用 无。 The image is Fake, supported by a strong whole-image AI-generation suspicion (PROBE score 0.7306) and localized manipulation evidence (TruFor and PIM both indicate a suspicious region at [499,653,525,676]).",
+    "synthesis": "The whole-image PROBE score of 0.7306 (raw_band: [0.6,0.8)) strongly suggests AI generation, supporting an overall Fake verdict. Local evidence from TruFor and PIM both point to a suspicious region at [499,653,525,676], with TruFor showing a high anomaly response (0.725) and moderate reliability (0.648), and PIM confirming the anomaly in the same region. Although the original image shows no visible content change, the combined local evidence supports a localized manipulation. This is consistent with the overall AI-generation suspicion, and the local Tampered label is required as the overall verdict is Fake. No other tool was needed as the evidence from TruFor and PIM is sufficient to support the local suspicion, and the PROBE score is strong enough to support the overall Fake verdict.",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          499,
+          653,
+          525,
+          676
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor anomaly map shows a high-response hotspot (mean 0.725) with moderate reliability (0.648) in this region; PIM's anomaly map also shows a response in the same region, supporting the candidate. The original image shows no visible content anomaly at this location, but the combined evidence from both local tools indicates a localized manipulation. This is consistent with the overall AI-generation suspicion from PROBE.",
+        "evidence": [
+          "E-1e15a6ddb2",
+          "E-b97166161a"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.730565,
+    "trufor_score": 0.264893,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 23.22,
+    "expert_timings": [
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_29__authentic",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_29__authentic",
+        "source": "trufor_expert",
+        "elapsed_s": 0.026,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_29__authentic",
+        "source": "pim_expert",
+        "elapsed_s": 0.008,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.034,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235120_canonxt_02_sub_03__authentic.json"
+  },
+  {
+    "sample_id": "columbia__canonxt_kodakdcs330_sub_01__authentic",
+    "dataset": "Columbia",
+    "group": "authentic",
+    "class": "authentic",
+    "variant": "authentic",
+    "pair_id": "columbia__canonxt_kodakdcs330_sub_01",
+    "source_id": "canonxt_02_sub_08",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/columbia_q95/canonxt_02_sub_08__authentic.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "Columbia Uncompressed authentic; q95; balanced contrast, no official same-source pairing",
+    "batch": 4,
+    "order": 184,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-5a2bd711af)、trufor(E-0e0645da77)、pim(E-f59c125e07)；失败 无；未调用 无。 整图真伪工具 PROBE 返回 0.000307（低档，强 Real 方向），显著削弱 AI 生成嫌疑；局部工具 TruFor 返回 0.1605（低于阈值，无强局部响应），PIM 返回高响应区域但无可靠性支持，且原图内容自然。整体证据支持真实拍摄，无局部篡改。",
+    "synthesis": "整图真伪工具 PROBE 返回 0.000307（低档，强 Real 方向），显著削弱 AI 生成嫌疑；局部工具 TruFor 返回 0.1605（低于阈值，无强局部响应），PIM 返回高响应区域但无可靠性支持，且原图内容自然。整体证据支持真实拍摄，无局部篡改。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.000307,
+    "trufor_score": 0.160497,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 61.57,
+    "expert_timings": [
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_01__authentic",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_01__authentic",
+        "source": "trufor_expert",
+        "elapsed_s": 0.024,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_01__authentic",
+        "source": "pim_expert",
+        "elapsed_s": 0.009,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.033,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235144_canonxt_02_sub_08__authentic.json"
+  },
+  {
+    "sample_id": "columbia__nikond70_canonxt_sub_23__authentic",
+    "dataset": "Columbia",
+    "group": "authentic",
+    "class": "authentic",
+    "variant": "authentic",
+    "pair_id": "columbia__nikond70_canonxt_sub_23",
+    "source_id": "canonxt_05_sub_04",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/columbia_q95/canonxt_05_sub_04__authentic.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "Columbia Uncompressed authentic; q95; balanced contrast, no official same-source pairing",
+    "batch": 4,
+    "order": 185,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-4bcaf25774)、trufor(E-c635199348)、pim(E-3985475bca)；失败 无；未调用 无。 图像整体为真实拍摄，无局部编辑痕迹。",
+    "synthesis": "图像整体由PROBE判定为Real（aigi_discriminator_score=0.000477，低档），无AI生成嫌疑。局部工具TruFor和PIM虽在[426,787,604,864]区域检测到高响应（TruFor响应0.716，可靠性0.430；PIM响应0.762），但均未达诊断阈值0.5，且可靠性不足0.7，无具体内容反证，故局部结论为Not tampered。整体证据支持Real，无局部篡改迹象。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.000477,
+    "trufor_score": 0.105437,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 59.8,
+    "expert_timings": [
+      {
+        "sample_id": "columbia__nikond70_canonxt_sub_23__authentic",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__nikond70_canonxt_sub_23__authentic",
+        "source": "trufor_expert",
+        "elapsed_s": 0.029,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__nikond70_canonxt_sub_23__authentic",
+        "source": "pim_expert",
+        "elapsed_s": 0.009,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.038,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235245_canonxt_05_sub_04__authentic.json"
+  },
+  {
+    "sample_id": "columbia__canonxt_kodakdcs330_sub_01__edited",
+    "dataset": "Columbia",
+    "group": "subtle",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "columbia__canonxt_kodakdcs330_sub_01",
+    "source_id": "canonxt_kodakdcs330_sub_01",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/columbia_q95/canonxt_kodakdcs330_sub_01__spliced.jpg",
+    "mask_path": "sft_data/five_dataset_200_20261208/inputs/columbia_masks/canonxt_kodakdcs330_sub_01__camera2.png",
+    "mask_fraction": 0.110862,
+    "note": "Columbia Uncompressed spliced; camera2 mask; q95",
+    "batch": 4,
+    "order": 186,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-823dc85902)、trufor(E-25eead93e2)、pim(E-7ecc9f175a)；失败 无；未调用 无。 图像整体为 Real，但局部存在篡改：TruFor 和 PIM 在 [204,39,792,277] 区域均显示高异常响应，TruFor 同区可靠性 0.986，支持局部篡改；原图内容无自然解释，该响应指向内容替换或添加。",
+    "synthesis": "图像整体由 PROBE 判定为 Real（aigi_discriminator_score=0.0022），但局部编辑证据强烈：TruFor 和 PIM 在 [204,39,792,277] 区域均显示高异常响应，TruFor 同区可靠性 0.986，支持局部篡改；原图内容无自然解释，该响应指向内容替换或添加。局部 Tampered 时总体必须为 Fake，故整体判定为 Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          204,
+          39,
+          792,
+          277
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 和 PIM 在该区域均显示高异常响应，且 TruFor 同区可靠性高达 0.986，支持局部编辑；原图内容在此区域无自然解释，该响应指向内容替换或添加。",
+        "evidence": [
+          "E-25eead93e2",
+          "E-7ecc9f175a"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.002239,
+    "trufor_score": 0.999958,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 19.61,
+    "expert_timings": [
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_01__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_01__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.031,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_01__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.009,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.04,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235346_canonxt_kodakdcs330_sub_01__spliced.json"
+  },
+  {
+    "sample_id": "columbia__nikond70_canonxt_sub_23__edited",
+    "dataset": "Columbia",
+    "group": "subtle",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "columbia__nikond70_canonxt_sub_23",
+    "source_id": "nikond70_canonxt_sub_23",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/columbia_q95/nikond70_canonxt_sub_23__spliced.jpg",
+    "mask_path": "sft_data/five_dataset_200_20261208/inputs/columbia_masks/nikond70_canonxt_sub_23__camera2.png",
+    "mask_fraction": 0.11219,
+    "note": "Columbia Uncompressed spliced; camera2 mask; q95",
+    "batch": 4,
+    "order": 187,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-3fbe7d2cc2)、trufor(E-ed54760c9b)、pim(E-87e046c427)；失败 无；未调用 无。 整图真伪证据较弱，但局部编辑证据明确，整体判定为 Fake。",
+    "synthesis": "PROBE 的原始分数 0.0465（低档）减弱了整图 AI 生成嫌疑，但 TruFor 的局部篡改检测分数 0.726（较高档）和其主要候选 c2（平均响应 0.539，同区可靠性 0.501）在原图中对应一个模糊区域，支持局部编辑。因此，尽管整图真伪证据较弱，但局部编辑证据明确，整体判定为 Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          860,
+          93,
+          949,
+          191
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 的主要候选 c2（平均响应 0.539，同区可靠性 0.501）在原图中对应一个模糊区域，且 PIM 的高响应区域 c4 [410, 797, 607, 952] 与之无重叠，但 TruFor 的高响应区域本身已足够支持局部编辑。",
+        "evidence": [
+          "E-ed54760c9b"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.04653,
+    "trufor_score": 0.726067,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 37.72,
+    "expert_timings": [
+      {
+        "sample_id": "columbia__nikond70_canonxt_sub_23__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.2e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__nikond70_canonxt_sub_23__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.018,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__nikond70_canonxt_sub_23__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.007,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.025,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235405_nikond70_canonxt_sub_23__spliced.json"
+  },
+  {
+    "sample_id": "columbia__canong3_nikond70_sub_29__edited",
+    "dataset": "Columbia",
+    "group": "mid",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "columbia__canong3_nikond70_sub_29",
+    "source_id": "canong3_nikond70_sub_29",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/columbia_q95/canong3_nikond70_sub_29__spliced.jpg",
+    "mask_path": "sft_data/five_dataset_200_20261208/inputs/columbia_masks/canong3_nikond70_sub_29__camera2.png",
+    "mask_fraction": 0.255772,
+    "note": "Columbia Uncompressed spliced; camera2 mask; q95",
+    "batch": 4,
+    "order": 188,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-12f5a9e0d3)、trufor(E-08fca61af8)、pim(E-6221a2d448)；失败 无；未调用 无。 图像整体为 Real，但局部存在明显编辑痕迹，中央圆形区域内容与背景不匹配，支持局部篡改。",
+    "synthesis": "图像整体由 PROBE 判定为 Real（分数 0.000126，低档），但 TruFor 和 PIM 在图像中央圆形区域均检测到高异常响应（TruFor 响应 0.995，可靠性 0.978；PIM 响应 0.926，高响应面积 42.9%），且该区域内容为明显非自然的圆形植物遮挡物，与背景地板和墙体结构不匹配，支持局部编辑。因此，尽管整图真伪为 Real，但局部编辑证据明确，故整体判定为 Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          315,
+          102,
+          982,
+          584
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 和 PIM 在该区域均显示高异常响应（TruFor 响应 0.995，可靠性 0.978；PIM 响应 0.926，高响应面积 42.9%），且该区域内容为明显非自然的圆形植物遮挡物，与背景地板和墙体结构不匹配，支持局部编辑。",
+        "evidence": [
+          "E-08fca61af8",
+          "E-6221a2d448"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.000126,
+    "trufor_score": 0.999823,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 20.81,
+    "expert_timings": [
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_29__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_29__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.014,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_29__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.005,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.019,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235443_canong3_nikond70_sub_29__spliced.json"
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_21__edited",
+    "dataset": "Columbia",
+    "group": "obvious",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "columbia__canong3_canonxt_sub_21",
+    "source_id": "canong3_canonxt_sub_21",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/columbia_q95/canong3_canonxt_sub_21__spliced.jpg",
+    "mask_path": "sft_data/five_dataset_200_20261208/inputs/columbia_masks/canong3_canonxt_sub_21__camera2.png",
+    "mask_fraction": 0.456498,
+    "note": "Columbia Uncompressed spliced; camera2 mask; q95",
+    "batch": 4,
+    "order": 189,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-12f5a9e0d3)、trufor(E-9ea216fd30)、pim(E-eac126b7e9)；失败 无；未调用 无。 图像整体为 Real，但局部存在编辑痕迹，证据支持局部 Tampered。",
+    "synthesis": "图像整体由 PROBE 判定为 Real（低档分数），但局部证据显示 TruFor 和 PIM 在 [0,157,1000,1000] 区域均检测到高异常响应，且 TruFor 同区可靠性达 0.800，原图内容无自然解释，支持局部编辑。局部 Tampered 时总体 verdict 必须为 Fake，故整体判定为 Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          0,
+          157,
+          1000,
+          1000
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 和 PIM 在该区域均显示高异常响应，且 TruFor 同区可靠性高（0.800），原图内容在此区域无自然解释，支持局部编辑。",
+        "evidence": [
+          "E-9ea216fd30",
+          "E-eac126b7e9"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 7.6e-05,
+    "trufor_score": 0.992192,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 18.22,
+    "expert_timings": [
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_21__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_21__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.014,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_21__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.005,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.019,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235504_canong3_canonxt_sub_21__spliced.json"
+  },
+  {
+    "sample_id": "columbia__canong3_nikond70_sub_14__edited",
+    "dataset": "Columbia",
+    "group": "obvious",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "columbia__canong3_nikond70_sub_14",
+    "source_id": "canong3_nikond70_sub_14",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/five_dataset_200_20261208/inputs/columbia_q95/canong3_nikond70_sub_14__spliced.jpg",
+    "mask_path": "sft_data/five_dataset_200_20261208/inputs/columbia_masks/canong3_nikond70_sub_14__camera2.png",
+    "mask_fraction": 0.427154,
+    "note": "Columbia Uncompressed spliced; camera2 mask; q95",
+    "batch": 4,
+    "order": 190,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-f1d776036c)、trufor(E-8bcf02c95a)、pim(E-6792598892)；失败 无；未调用 无。 图像整体为 Real，但局部存在编辑痕迹，证据来自 TruFor 和 PIM 在图像主体区域的高响应异常，且 TruFor 在该区域的可靠性为 0.789，支持局部编辑；原图中该区域为天花板和出口标志，异常响应与内容边界吻合，无自然结构可解释该响应。",
+    "synthesis": "图像整体由 PROBE 判定为 Real（aigi_discriminator_score=0.002），但 TruFor 和 PIM 在图像主体区域（[0,184,1000,1000]）均检测到高响应异常，且 TruFor 在该区域的可靠性为 0.789，支持局部编辑；原图中该区域为天花板和出口标志，异常响应与内容边界吻合，无自然结构可解释该响应。因此，尽管整图真伪为 Real，但局部编辑证据明确，故整体判定为 Fake。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          0,
+          184,
+          1000,
+          1000
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 和 PIM 均在该区域检测到高响应异常，且 TruFor 在该区域的可靠性为 0.789，支持局部编辑；原图中该区域为天花板和出口标志，异常响应与内容边界吻合，无自然结构可解释该响应。",
+        "evidence": [
+          "E-8bcf02c95a",
+          "E-6792598892"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.001975,
+    "trufor_score": 0.991402,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 56.38,
+    "expert_timings": [
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_14__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_14__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.013,
+        "cached": true
+      },
+      {
+        "sample_id": "columbia__canong3_nikond70_sub_14__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.005,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.018,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235523_canong3_nikond70_sub_14__spliced.json"
+  },
+  {
+    "sample_id": "eb_gen_043_letter_style_painting__original",
+    "dataset": "EditBench",
+    "group": "subtle",
+    "class": "generated_base",
+    "variant": "original",
+    "pair_id": "eb_gen_043_letter_style_painting",
+    "source_id": "eb_gen_043_letter_style_painting",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_043_letter_style_painting__original.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "generated base; overall Fake, local Not tampered",
+    "batch": 4,
+    "order": 191,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-d73c985254)、trufor(E-1f7ee5a31f)、pim(E-954bd0367c)；失败 无；未调用 无。 整图由 AI 生成，局部存在编辑痕迹。整图来源能力（probe）支持整图真实；局部能力（trufor）支持局部无篡改；两者回答不同问题，不能合并成相互验证。",
+    "synthesis": "整图真伪由 PROBE 判定为 AI 生成（0.973，高档），支持整体 Fake。局部编辑由 TruFor 支持：TruFor 在 [718,0,812,92] 区域检测到高异常响应（0.946）且同区可靠性 0.524，原图显示该区域为字母形状的彩色物体，其异常响应与局部编辑候选一致，支持局部篡改。PIM 在 [914,867,983,977] 区域检测到高响应，但与 TruFor 热区无重叠，为独立补充证据，不改变局部 Tampered 判定。所有证据支持整体 Fake，局部 Tampered。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          718,
+          0,
+          812,
+          92
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 在该区域检测到高异常响应（0.946）且同区可靠性 0.524，原图显示该区域为字母形状的彩色物体，其异常响应与局部编辑候选一致，支持局部篡改。",
+        "evidence": [
+          "E-1f7ee5a31f"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.973394,
+    "trufor_score": 0.520367,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 6,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 54.74,
+    "expert_timings": [
+      {
+        "sample_id": "eb_gen_043_letter_style_painting__original",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_043_letter_style_painting__original",
+        "source": "trufor_expert",
+        "elapsed_s": 0.036,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_043_letter_style_painting__original",
+        "source": "pim_expert",
+        "elapsed_s": 0.01,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.046,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235620_eb_gen_043_letter_style_painting__original.json"
+  },
+  {
+    "sample_id": "eb_gen_069_letter_style_outdoor__original",
+    "dataset": "EditBench",
+    "group": "subtle",
+    "class": "generated_base",
+    "variant": "original",
+    "pair_id": "eb_gen_069_letter_style_outdoor",
+    "source_id": "eb_gen_069_letter_style_outdoor",
+    "label": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_069_letter_style_outdoor__original.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "generated base; overall Fake, local Not tampered",
+    "batch": 4,
+    "order": 192,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-39056a92fc)、trufor(E-0c1f1f303b)、pim(E-1c804606c4)；失败 无；未调用 无。 PROBE supports Real; TRUFor and PIM show no strong local tampering; the image is Real with no local edits.",
+    "synthesis": "PROBE returned a low score (0.1278, [0,0.2) band) supporting Real. TRUFor returned a low local score (0.1740) with weak, low-reliability hotspots that do not match visible content anomalies. PIM returned a high-response region (c4) but it corresponds to natural texture and lighting, not an edit. The candidate c2 (bbox [173, 801, 276, 947]) is part of the original content (the plate and the 'H') and has low reliability, so it is not a strong indicator of local tampering. The evidence is consistent: the image is Real with no local tampering.",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.127775,
+    "trufor_score": 0.173976,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 52.94,
+    "expert_timings": [
+      {
+        "sample_id": "eb_gen_069_letter_style_outdoor__original",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_069_letter_style_outdoor__original",
+        "source": "trufor_expert",
+        "elapsed_s": 0.029,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_069_letter_style_outdoor__original",
+        "source": "pim_expert",
+        "elapsed_s": 0.01,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.039,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235715_eb_gen_069_letter_style_outdoor__original.json"
+  },
+  {
+    "sample_id": "eb_gen_073_dog__original",
+    "dataset": "EditBench",
+    "group": "mid",
+    "class": "generated_base",
+    "variant": "original",
+    "pair_id": "eb_gen_073_dog",
+    "source_id": "eb_gen_073_dog",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_073_dog__original.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "generated base; overall Fake, local Not tampered",
+    "batch": 4,
+    "order": 193,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-7fe12f5937)、trufor(E-a41870981e)、pim(E-71a149264f)；失败 无；未调用 无。 图像整体为 Real，但局部存在编辑嫌疑，主要集中在狗脚部与地面接触区域，该区域异常响应高且无自然解释，支持局部篡改，因此整体判定为 Fake。",
+    "synthesis": "图像整体由 PROBE 判定为 Real（aigi_discriminator_score=0.254，低档），但 TruFor 和 PIM 在狗脚部与地面接触区域均检测到高异常响应（TruFor mean=0.898，PIM mean=0.770），且该区域无自然结构可解释该响应，符合局部篡改候选。局部篡改证据强于整图真伪证据，因此整体判定为 Fake。PROBE 低档不否定局部篡改，局部证据独立支持 Tampered。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          429,
+          612,
+          593,
+          758
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 和 PIM 在该区域均显示高异常响应，且该区域内容为狗的脚部与地面接触处，视觉上无明显自然编辑痕迹，但异常响应指向局部编辑可能性；该区域的高响应与原图内容无明确自然解释，符合局部篡改候选。",
+        "evidence": [
+          "E-a41870981e",
+          "E-71a149264f"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.254468,
+    "trufor_score": 0.542263,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 57.07,
+    "expert_timings": [
+      {
+        "sample_id": "eb_gen_073_dog__original",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_073_dog__original",
+        "source": "trufor_expert",
+        "elapsed_s": 0.028,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_073_dog__original",
+        "source": "pim_expert",
+        "elapsed_s": 0.013,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.041,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235808_eb_gen_073_dog__original.json"
+  },
+  {
+    "sample_id": "eb_gen_051_monkey__original",
+    "dataset": "EditBench",
+    "group": "obvious",
+    "class": "generated_base",
+    "variant": "original",
+    "pair_id": "eb_gen_051_monkey",
+    "source_id": "eb_gen_051_monkey",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_051_monkey__original.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "generated base; overall Fake, local Not tampered",
+    "batch": 4,
+    "order": 194,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-f34c3e2d47)、trufor(E-3ef36cf6da)、pim(E-e762cd0758)；失败 无；未调用 无。 The image is Fake due to local tampering, supported by TruFor and PIM anomaly maps. The overall PROBE score is weak, but local evidence confirms tampering, which overrides the whole-image score.",
+    "synthesis": "The whole-image PROBE score of 0.5689 (middle band) indicates weak AI-generation suspicion, but the local evidence from TruFor and PIM shows strong anomalies over the monkey figure, supporting local tampering. The overall verdict is Fake because local_manipulation=Tampered requires the overall verdict to be Fake. The PIM anomaly map highlights the entire monkey figure as a candidate region, and TruFor's candidate c1 at the bottom-right corner (with moderate reliability) supports this. The original image shows a cartoon monkey, but the anomaly maps suggest generative artifacts or localized edits. The evidence is consistent: PROBE's middle band weakens whole-image AI-generation suspicion, but local tools confirm tampering, which overrides the whole-image score. The remaining uncertainty is whether the specific edit method is known, but the presence of tampering is confirmed.",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          141,
+          370,
+          884,
+          929
+        ],
+        "scope": "local_candidate",
+        "reason": "PIM anomaly map shows high response (0.763) over the entire monkey figure, and TruFor also shows a candidate hotspot (c1) at the bottom-right corner with high response (0.796) and moderate reliability (0.370). The original image shows a cartoon monkey with clear outlines and flat colors, but the anomaly maps indicate potential generative artifacts or localized edits. Since local_manipulation=Tampered is supported by both TruFor and PIM, and the overall verdict must be Fake when local_manipulation=Tampered, the overall verdict is Fake.",
+        "evidence": [
+          "E-3ef36cf6da",
+          "E-e762cd0758"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.568922,
+    "trufor_score": 0.127276,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 61.59,
+    "expert_timings": [
+      {
+        "sample_id": "eb_gen_051_monkey__original",
+        "source": "probe_dino_expert",
+        "elapsed_s": 9e-06,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_051_monkey__original",
+        "source": "trufor_expert",
+        "elapsed_s": 0.032,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_051_monkey__original",
+        "source": "pim_expert",
+        "elapsed_s": 0.012,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.044,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261208_235905_eb_gen_051_monkey__original.json"
+  },
+  {
+    "sample_id": "eb_gen_117_letter_style_outdoor__original",
+    "dataset": "EditBench",
+    "group": "obvious",
+    "class": "generated_base",
+    "variant": "original",
+    "pair_id": "eb_gen_117_letter_style_outdoor",
+    "source_id": "eb_gen_117_letter_style_outdoor",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Uncertain",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_117_letter_style_outdoor__original.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "generated base; overall Fake, local Not tampered",
+    "batch": 4,
+    "order": 195,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "Medium",
+    "report": "工具状态：已测量 probe(E-493600d7ea)、trufor(E-df51b93258)、pim(E-8b7df66344)；失败 无；未调用 无。 整图真伪由 PROBE 判定为 Fake，局部编辑检测因可靠性不足判定为 Uncertain。",
+    "synthesis": "整图真伪由 PROBE 判定为 Fake，其原始分数 0.6885 落在 [0.6, 0.8) 区间，显著增强 AI 生成嫌疑。局部编辑检测中，TruFor 与 PIM 均在 [193, 110, 836, 746] 区域检测到高响应，但 TruFor 分数 0.3750 低于阈值且可靠性低（0.45），PIM 无分数，故无法确认局部篡改。整体证据支持 Fake，但局部证据不足，故 local_manipulation 判定为 Uncertain。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.688513,
+    "trufor_score": 0.37503,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 6,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 269.6,
+    "expert_timings": [
+      {
+        "sample_id": "eb_gen_117_letter_style_outdoor__original",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_117_letter_style_outdoor__original",
+        "source": "trufor_expert",
+        "elapsed_s": 0.034,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_117_letter_style_outdoor__original",
+        "source": "pim_expert",
+        "elapsed_s": 0.012,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.046,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261209_000007_eb_gen_117_letter_style_outdoor__original.json"
+  },
+  {
+    "sample_id": "eb_gen_043_letter_style_painting__edited",
+    "dataset": "EditBench",
+    "group": "subtle",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "eb_gen_043_letter_style_painting",
+    "source_id": "eb_gen_043_letter_style_painting",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_043_letter_style_painting__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_043_letter_style_painting__mask.png",
+    "mask_fraction": 0.100492,
+    "note": "generated-base edit; overall Fake, local Tampered",
+    "batch": 4,
+    "order": 196,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Fake",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-c9e20af777)、trufor(E-a47051840a)、pim(E-954bd0367c)；失败 无；未调用 无。 整图由 AI 生成，局部内容被编辑。整图来源能力（probe）支持整图真实；局部能力（trufor/pim）支持局部无篡改；两者回答不同问题，不能合并成相互验证。TruFor 和 PIM 分别在不同区域测到高异常响应，独立支持局部编辑。",
+    "synthesis": "整图真伪由 PROBE 判定为 AI 生成（0.9787，高档），支持总体 Fake。局部编辑由 TruFor 和 PIM 分别支持：TruFor 在 c1 区域（[742,0,949,331]）显示高异常响应（0.764，可靠性 0.352），PIM 在 c2 区域（[914,867,983,980]）显示高异常响应（0.902），两者独立支持局部 Tampered，无同区交集。整体证据链一致：强 AI 生成嫌疑 + 局部编辑证据，无矛盾。PIM 已测量 作为主要证据，因 trufor 已提供足够局部支持，且 pim 无图像级分数，仅增强证据。",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          742,
+          0,
+          949,
+          331
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor shows high anomaly response (0.764, reliability 0.352) in this region; original content shows a distinct object boundary and text-like structure that matches the hotspot, supporting local tampering.",
+        "evidence": [
+          "E-a47051840a"
+        ]
+      },
+      {
+        "bbox": [
+          914,
+          867,
+          983,
+          980
+        ],
+        "scope": "local_candidate",
+        "reason": "PIM shows high anomaly response (0.902) in this region; original content shows a distinct object boundary and text-like structure that matches the hotspot, supporting local tampering.",
+        "evidence": [
+          "E-954bd0367c"
+        ]
+      }
+    ],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.978741,
+    "trufor_score": 0.240873,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 6,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 103.55,
+    "expert_timings": [
+      {
+        "sample_id": "eb_gen_043_letter_style_painting__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_043_letter_style_painting__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.033,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_043_letter_style_painting__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.01,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.043,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261209_000437_eb_gen_043_letter_style_painting__edited.json"
+  },
+  {
+    "sample_id": "eb_gen_069_letter_style_outdoor__edited",
+    "dataset": "EditBench",
+    "group": "subtle",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "eb_gen_069_letter_style_outdoor",
+    "source_id": "eb_gen_069_letter_style_outdoor",
+    "label": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_069_letter_style_outdoor__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_069_letter_style_outdoor__mask.png",
+    "mask_fraction": 0.196341,
+    "note": "generated-base edit; overall Fake, local Tampered",
+    "batch": 4,
+    "order": 197,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "Medium",
+    "report": "工具状态：已测量 probe(E-860cb3530d)、trufor(E-d361f69b61)、pim(E-556cfe934b)；失败 无；未调用 无。 图像整体真实，局部未发现足够证据支持编辑。",
+    "synthesis": "图像整体由 PROBE 工具判定为真实（aigi_discriminator_score=0.1378，低档，大幅减弱 AI 生成嫌疑），而局部工具 TRUFor 和 PIM 在红色字母 'H' 及其周围地砖区域检测到异常响应（TRUFor 响应 0.714，可靠性 0.366；PIM 响应 0.7397），但均低于诊断阈值 0.5 且可靠性较低，不足以支持局部编辑。因此整体判定为真实，局部未发现足够证据支持编辑。主要证据为 PROBE 和 TRUFor，不确定性源于局部证据可靠性不足。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.137772,
+    "trufor_score": 0.285542,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 91.95,
+    "expert_timings": [
+      {
+        "sample_id": "eb_gen_069_letter_style_outdoor__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_069_letter_style_outdoor__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.029,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_069_letter_style_outdoor__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.011,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.04,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261209_000621_eb_gen_069_letter_style_outdoor__edited.json"
+  },
+  {
+    "sample_id": "eb_gen_073_dog__edited",
+    "dataset": "EditBench",
+    "group": "mid",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "eb_gen_073_dog",
+    "source_id": "eb_gen_073_dog",
+    "label": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_073_dog__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_073_dog__mask.png",
+    "mask_fraction": 0.449808,
+    "note": "generated-base edit; overall Fake, local Tampered",
+    "batch": 4,
+    "order": 198,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-53c359894a)、trufor(E-1362c322d7)、pim(E-52f97ef5a2)；失败 无；未调用 无。 PROBE supports Real; TRUFor and PIM show high responses in the same region which is explained by the watermark, not local tampering. Therefore, local_manipulation is Not tampered. The overall verdict is Real.",
+    "synthesis": "PROBE returns a low score (0.1981) in the [0,0.2) band, which greatly weakens whole-image AI-generation suspicion and supports Real. TRUFor and PIM both show high responses in the same region (c3) which is explained by the visible watermark, not local tampering. The other hotspots are not explained by any visible content anomaly. Therefore, local_manipulation should be Not tampered. The overall verdict is Real because PROBE supports Real and there is no evidence sufficient to support local tampering. The watermark is a non-content structure and does not support local Tampered. The high responses in c3 are explained by the watermark, not local tampering.",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.198149,
+    "trufor_score": 0.495188,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 33.44,
+    "expert_timings": [
+      {
+        "sample_id": "eb_gen_073_dog__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_073_dog__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.031,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_073_dog__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.011,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.042,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261209_000753_eb_gen_073_dog__edited.json"
+  },
+  {
+    "sample_id": "eb_gen_051_monkey__edited",
+    "dataset": "EditBench",
+    "group": "obvious",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "eb_gen_051_monkey",
+    "source_id": "eb_gen_051_monkey",
+    "label": "Fake",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_051_monkey__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_051_monkey__mask.png",
+    "mask_fraction": 0.687894,
+    "note": "generated-base edit; overall Fake, local Tampered",
+    "batch": 4,
+    "order": 199,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Real",
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-77f32711f0)、trufor(E-2b2ddff7fb)、pim(E-b97bd0fe59)；失败 无；未调用 无。 图像整体为 Real，无局部编辑证据。",
+    "synthesis": "图像整体由 probe 判定为 Real（aigi_discriminator_score=0.1339，低档，大幅减弱 AI 生成嫌疑），且 trufor 与 pim 的局部检测均未发现足以支持编辑的强响应（trufor 分数 0.3713 低于阈值，pim 无分数但热图未指向可解释的编辑痕迹）。原图呈现为风格化插画，无可见篡改痕迹，局部工具未发现高可靠性异常区域。整体证据支持图像为真实生成或未被编辑，故判定为 Real。",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.133913,
+    "trufor_score": 0.371325,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 105.19,
+    "expert_timings": [
+      {
+        "sample_id": "eb_gen_051_monkey__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1.1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_051_monkey__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.036,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_051_monkey__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.01,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.046,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261209_000827_eb_gen_051_monkey__edited.json"
+  },
+  {
+    "sample_id": "eb_gen_117_letter_style_outdoor__edited",
+    "dataset": "EditBench",
+    "group": "obvious",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "eb_gen_117_letter_style_outdoor",
+    "source_id": "eb_gen_117_letter_style_outdoor",
+    "label": "Fake",
+    "whole_image_generation": "Uncertain",
+    "local_manipulation": null,
+    "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_117_letter_style_outdoor__edited.jpg",
+    "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_117_letter_style_outdoor__mask.png",
+    "mask_fraction": 0.6862,
+    "note": "generated-base edit; overall Fake, local Tampered",
+    "batch": 4,
+    "order": 200,
+    "record_schema": "base200_agent/1",
+    "arm": "fixed_deep",
+    "mode": "deep",
+    "verdict": "Uncertain",
+    "certainty": null,
+    "report": "工具状态：已测量 probe(E-429dcb691e)、trufor(E-b1118ac3d5)、pim(E-f7c2fbaec1)；失败 无；未调用 无。 取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。",
+    "synthesis": "",
+    "suspicious_regions": [],
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.862593,
+    "trufor_score": 0.432788,
+    "pim_called": true,
+    "expert_calls": 3,
+    "model_turns": 7,
+    "halting_reason": "budget_exhausted",
+    "elapsed_s": 230.59,
+    "expert_timings": [
+      {
+        "sample_id": "eb_gen_117_letter_style_outdoor__edited",
+        "source": "probe_dino_expert",
+        "elapsed_s": 1e-05,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_117_letter_style_outdoor__edited",
+        "source": "trufor_expert",
+        "elapsed_s": 0.031,
+        "cached": true
+      },
+      {
+        "sample_id": "eb_gen_117_letter_style_outdoor__edited",
+        "source": "pim_expert",
+        "elapsed_s": 0.01,
+        "cached": false
+      }
+    ],
+    "expert_inference_s": 0.041,
+    "trace_path": "sft_data/five_dataset_200_20261208/batch4/fixed_deep/traces/forensic_sft_session_20261209_001012_eb_gen_117_letter_style_outdoor__edited.json"
+  }
+]

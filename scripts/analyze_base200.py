@@ -94,6 +94,8 @@ def regions_iou(regions, mask):
 
 def arm_metrics(rows, arm):
     n = len(rows)
+    if n == 0:
+        return {"n": 0}
     real = [r for r in rows if r["truth"] == "Real"]
     whole = [r for r in rows if r["truth_whole"] == "AI-generated"]
     generated_only = [r for r in whole if r["truth_local"] != "Tampered"]
@@ -332,14 +334,14 @@ def main() -> int:
             called = set(r.get(f"{arm}_order") or [])
             hit = (r.get(f"{arm}_verdict") == "Fake"
                    and r.get(f"{arm}_local") == "Tampered")
-            if not strong_experts:
+            if hit:
+                kind = "correct"
+            elif not strong_experts:
                 kind = "expert_missed"
             elif not (called & set(strong_experts)):
                 kind = "agent_did_not_call"
-            elif not hit:
-                kind = "model_did_not_adopt"
             else:
-                kind = "correct"
+                kind = "model_did_not_adopt"
             counts[kind] += 1
             details.append({"sample_id": r["sample_id"], "kind": kind,
                             "strong_experts": strong_experts,
@@ -348,6 +350,32 @@ def main() -> int:
                             "local": r.get(f"{arm}_local")})
         attribution[arm] = {"counts": dict(counts), "details": details}
     summary["autosplice_attribution"] = attribution
+
+    def local_correct(r, arm):
+        return r.get(f"{arm}_local") == "Tampered"
+
+    edited_rows = [r for r in rows if r["truth_local"] == "Tampered"]
+    unedited_rows = [r for r in rows if r["truth_local"] != "Tampered"]
+    summary["focus"] = {
+        "calls_saved_fast_vs_auto_deep": (
+            summary["metrics"]["auto_deep"]["calls_total"]
+            - summary["metrics"]["fast"]["calls_total"]),
+        "calls_saved_fast_vs_fixed_deep": (
+            summary["metrics"]["fixed_deep"]["calls_total"]
+            - summary["metrics"]["fast"]["calls_total"]),
+        "fixed_local_recovery_vs_auto_deep": sum(
+            1 for r in edited_rows
+            if not local_correct(r, "auto_deep") and local_correct(r, "fixed_deep")),
+        "fixed_local_lost_vs_auto_deep": sum(
+            1 for r in edited_rows
+            if local_correct(r, "auto_deep") and not local_correct(r, "fixed_deep")),
+        "fixed_local_added_fp_vs_auto_deep": sum(
+            1 for r in unedited_rows
+            if not local_correct(r, "auto_deep") and local_correct(r, "fixed_deep")),
+        "fixed_local_removed_fp_vs_auto_deep": sum(
+            1 for r in unedited_rows
+            if local_correct(r, "auto_deep") and not local_correct(r, "fixed_deep")),
+    }
 
     (out / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
@@ -372,18 +400,21 @@ def main() -> int:
     lines = ["# 200 图三组 Agent 基线", "",
              "| 指标 | 自主快判 | 自主深判 | 固定三专家深判 |",
              "|---|---:|---:|---:|"]
+    n = m["fast"]["n"]
+    edited_n = m["fast"]["edited_n"]
+    unedited_n = m["fast"]["unedited_n"]
     for key, label in (
-        ("correct", "总体判对 /200"),
+        ("correct", f"总体判对 /{n}"),
         ("accuracy_with_abstain_denominator", "准确率（弃权计分母）"),
         ("abstain", "弃权"),
-        ("real_false_positive", "真图误报 /80"),
-        ("fake_detected", "Fake 检出 /120"),
-        ("generated_only_fake", "纯生成检出 /60"),
-        ("real_base_edited_fake", "真实底图编辑检出 /40"),
-        ("generated_edited_fake", "生成底图再编辑检出 /20"),
-        ("local_tampered", "局部 Tampered /60"),
-        ("local_abstain", "局部弃权 /60"),
-        ("local_false_positive", "局部误报 /140"),
+        ("real_false_positive", f"真图误报 /{m['fast']['real_n']}"),
+        ("fake_detected", f"Fake 检出 /{m['fast']['fake_n']}"),
+        ("generated_only_fake", f"纯生成检出 /{m['fast']['generated_only_n']}"),
+        ("edited_real_base_fake", f"真实底图编辑检出 /{m['fast']['edited_real_base_n']}"),
+        ("generated_edited_fake", f"生成底图再编辑检出 /{m['fast']['generated_edited_n']}"),
+        ("local_tampered", f"局部 Tampered /{edited_n}"),
+        ("local_abstain", f"局部弃权 /{edited_n}"),
+        ("local_false_positive", f"局部误报 /{unedited_n}"),
         ("local_iou_bbox_mean", "局部 IoU（bbox）"),
         ("calls_total", "专家调用"),
         ("calls_mean", "场均调用"),
@@ -395,7 +426,8 @@ def main() -> int:
         values = []
         for arm in ARMS:
             value = m[arm].get(key)
-            values.append(f"{value:.3f}" if isinstance(value, float) else str(value))
+            values.append("—" if value is None else
+                          (f"{value:.3f}" if isinstance(value, float) else str(value)))
         lines.append(f"| {label} | " + " | ".join(values) + " |")
     lines += ["", "## 五数据集", "",
               "| 数据集 | 快判 对/弃 | 自主深判 对/弃 | 固定深判 对/弃 |",
@@ -406,7 +438,16 @@ def main() -> int:
             f"| {dataset} | {d['fast']['correct']}/{d['fast']['abstain']} | "
             f"{d['auto_deep']['correct']}/{d['auto_deep']['abstain']} | "
             f"{d['fixed_deep']['correct']}/{d['fixed_deep']['abstain']} |")
-    lines += ["", "## 单专家", "",
+    lines += ["", "## 关键对照", "",
+              f"- 快判相对自主深判少调用 "
+              f"{summary['focus']['calls_saved_fast_vs_auto_deep']} 次，"
+              f"相对固定深判少调用 "
+              f"{summary['focus']['calls_saved_fast_vs_fixed_deep']} 次。",
+              f"- 固定深判相对自主深判挽回局部漏检 "
+              f"{summary['focus']['fixed_local_recovery_vs_auto_deep']} 张，"
+              f"新增局部误报 "
+              f"{summary['focus']['fixed_local_added_fp_vs_auto_deep']} 张。",
+              "", "## 单专家", "",
               f"- PROBE ≥0.5：纯生成 {summary['experts']['probe_pure_generated_fake']}"
               f"/{summary['experts']['probe_pure_generated_n']}，真实底图编辑 "
               f"{summary['experts']['probe_real_base_edited_fake']}"
