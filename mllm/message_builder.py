@@ -45,6 +45,7 @@ from PIL import Image
 
 from config import PROJECT_ROOT
 from experts.capabilities import CapabilityRegistry, ToolBinding, load_registry
+from mllm.legacy_fast_policy import restore_fast_prompt
 
 # Per-tool prompt fragments: the action the model may emit, and what that tool
 # was measured to do on the format-balanced calibration set (G2-b).
@@ -831,11 +832,14 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             rules = rules + DEEP_CANDIDATE_DECISION_RULE
         if first_look:
             mid += FIRST_LOOK
-    return (PROMPT_HEAD
-            + "AVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n"
-            + actions + "\n\nFORBIDDEN:" + mid
-            + measures + "HOW TO READ AN EVIDENCE TOKEN:"
-            + PROMPT_TAIL_BASE + read_notes + rules)
+    prompt = (PROMPT_HEAD
+              + "AVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n"
+              + actions + "\n\nFORBIDDEN:" + mid
+              + measures + "HOW TO READ AN EVIDENCE TOKEN:"
+              + PROMPT_TAIL_BASE + read_notes + rules)
+    if request_mode == "fast":
+        prompt = restore_fast_prompt(prompt)
+    return prompt
 
 
 FORENSIC_SYSTEM_PROMPT = build_forensic_prompt()

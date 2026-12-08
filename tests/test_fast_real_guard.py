@@ -163,7 +163,7 @@ def test_review_then_local_call_executes_and_fake_closes(tmp_path):
     result = _run(tmp_path, [CALL_PROBE, REAL, CALL_TRUFOR, FAKE])
     assert len(_notes(result)) == 1
     note = _notes(result)[0]
-    assert "PROBE 低分只减弱整图 AI 生成嫌疑" in note
+    assert "PROBE 低分只支持真实拍摄倾向" in note
     assert "不能回答是否存在后续局部编辑" in note
     assert "局部编辑可能肉眼难以察觉" in note
     assert "找不到明显接缝" in note

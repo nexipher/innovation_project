@@ -71,7 +71,7 @@ def main() -> int:
         "qwen", greedy=True, inference_mode="non-thinking",
         local_files_only=True, tools=("probe", "trufor", "pim"),
         request_mode="fast", first_look=False, fast_first_look=False,
-        fast_real_guard=False, last_check=False, candidate_exclusion=True)
+        fast_real_guard=False, last_check=False, candidate_exclusion=False)
     started_at = datetime.now().isoformat(timespec="seconds")
     records, failures = [], []
     (out / "records.jsonl").write_text("", encoding="utf-8")
@@ -157,7 +157,7 @@ def main() -> int:
         "fast_first_look": False,
         "fast_real_guard": False,
         "last_check": False,
-        "candidate_exclusion": True,
+        "candidate_exclusion": False,
         "n": len(records),
         "failed": len(failures),
         "cache_dir": str(cache),
