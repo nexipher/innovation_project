@@ -2251,3 +2251,12 @@
 * **涉及/修改的文件清单**：main 修改 `utils/parser.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `tests/fixtures/deep_0808_verdict_rounds.json`、`tests/test_deep_verdict_parse_0808.py`。
 * **执行结果与验证状态**：0808 第 5/6/7 轮原始输出都解析外层 Real，正常结案和预算强制结案均采纳；裁决 JSON 内字面量 `</verdict>`、转义引号和反斜杠原样保留；调用加裁决、双裁决和未闭合输出均不能被采纳。定向 `test_deep_verdict_parse_0808.py`、`test_parser.py`、`test_single_action_protocol.py` 69 passed；全量 `pytest -q` 1826 passed, 4 skipped，0 failures。修复分支保留在 `8e8f179`。
 * **置信度或遗留待办（TODO）**：main 文档与解析修复提交后推送 `origin/main`；不重跑 60 图、不启动 SFT。证据判读问题仍留后续任务。
+
+### 2026-12-08 10:52:04 - §14.91 §14.100 深判 Base 合入 main
+
+* **当前操作动作**：从最新 `origin/main` `cd2e0f20` 建集成分支 `integration/14.100-base-20261208`，以 `41cb7b67`（§14.100 实际运行版本）为运行参照，把该版本的深判运行代码、配置和对应测试合入 main；本轮只到合并和记录，不重跑 60 图、不启动 SFT。
+* **对应计划锚点**：`plan.md` §14.91；`KNOWN_ISSUES.md` G1–G3。
+* **核心变更说明**：`cd2e0f20` 同时是 `origin/main` 与 `41cb7b67` 的 merge-base，main 在分叉后没有独立提交，因此没有会覆盖 §14.100 复现的 main 侧差异；§14.100 的结果提交 `86972a32` 只作实验记录引用，不合并其分析脚本和批量 trace。纳入 `mllm/message_builder.py`、`mllm/mock_client.py`、`state_machine/{candidate_policy,controller,evidence_tokenizer}.py`、`utils/{coverage,eval_overall_truth,final_v2,joint_verdict,score_semantics}.py`、`experts/{capability_registry,score_semantics}.json` 和 `scripts/run_deep_eval7.py`；纳入 13 个运行时测试。两个读取 §14.97 deep60 trace 的测试增加按 trace 目录存在与否的 skip 保护。未纳入 §14.101 之后的 PROBE 投递改写、v2/v2b/v2c SFT/LoRA、训练/审核产物、批量 trace 和 SFT 专用脚本。
+* **涉及/修改的文件清单**：修改上述 12 个运行时文件、`scripts/run_deep_eval7.py`、13 个测试、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `utils/eval_overall_truth.py`、`tests/test_last_check_dedup.py`、`tests/test_overall_truth_schema.py`、`tests/test_probe_band_wording.py`。
+* **执行结果与验证状态**：深判提示词哈希 `95344298668892b8`，与 §14.100 run_config 一致；深判入口、提示词、专家证据投递和结案逻辑定向回归 **161 passed, 2 skipped**；全量 `pytest -q` **1841 passed, 6 skipped, 0 failures**。选版依据：§14.100 53/60、弃权 3；§14.108 39/60、弃权 19，其中 9 张原先判对的真图转为弃权；新版局部结果保留为参考（局部 Tampered 9/18→10/18，未编辑局部误报 6/42→2/42，IoU 0.352→0.339），PROBE 措辞和结案策略留后续调整。
+* **置信度或遗留待办（TODO）**：main 合并提交和推送在提交后记录；`KNOWN_ISSUES.md` G1「低 PROBE 仍可能被当成 Real」、G2「补测后仍报告局部未测量」、G3「如何结合已返回局部证据支持 Real」待后续处理。下一轮在合入的 Base 上补固定三专家和单专家对照，之后再开展新的 SFT。
