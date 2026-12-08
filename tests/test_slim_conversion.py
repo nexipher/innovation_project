@@ -176,7 +176,9 @@ class TestTheTrainingConversationCarriesWhatTheModelSaw:
                           ensure_ascii=False)
         for background in ("strength", "raw_metric", "calibrated_likelihood",
                            "reliability", "applicability", "reasoning"):
-            assert background not in blob, background
+            # Check the JSON key, not a substring: the PROBE band prose uses
+            # "strengthen", which must not be mistaken for a background field.
+            assert f'"{background}"' not in blob, background
 
     def test_the_delivered_turn_is_the_token_that_was_delivered(self, converted):
         """

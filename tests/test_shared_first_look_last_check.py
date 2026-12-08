@@ -149,7 +149,7 @@ def test_shared_first_look_prompt_keeps_each_mode_schema():
                                  first_look=True)
     assert "FIRST LOOK" in fast and "FAST MODE" in fast
     assert '"whole_image_generation"' not in fast
-    assert "FIRST LOOK" in deep and "JOINT TASK" in deep
+    assert "FIRST LOOK" in deep and "DEEP TASK" in deep
     assert '"synthesis"' in deep
 
 

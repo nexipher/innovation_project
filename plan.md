@@ -9682,3 +9682,41 @@ call/verdict；`strip_prose`、`parse_verdict`、`has_verdict`、`has_call`、
 `test_deep_verdict_parse_0808.py`、`test_parser.py`、
 `test_single_action_protocol.py` 69 passed；全量 `pytest -q` 1826 passed,
 4 skipped，0 failures。修复分支保留在 `8e8f179`。
+
+### 14.91 2026-12-08 §14.100 深判 Base 合入 main
+
+从最新 `origin/main` `cd2e0f20` 建集成分支
+`integration/14.100-base-20261208`，以 `41cb7b67`（§14.100 实际运行
+版本）为运行参照，把该版本的深判运行代码、配置和对应测试合入 main。
+`cd2e0f20` 同时是 `origin/main` 与 `41cb7b67` 的 merge-base，main 在
+分叉后没有独立提交，因此没有会覆盖 §14.100 复现的 main 侧差异；
+§14.100 的结果提交 `86972a32` 只作为实验记录引用，不把其分析脚本和
+批量 trace 合入。
+
+纳入的运行改动：`mllm/message_builder.py`、`mllm/mock_client.py`、
+`state_machine/{candidate_policy,controller,evidence_tokenizer}.py`、
+`utils/{coverage,eval_overall_truth,final_v2,joint_verdict,score_semantics}.py`、
+`experts/{capability_registry,score_semantics}.json`，以及 §14.100 使用的
+深判评测入口 `scripts/run_deep_eval7.py`。对应测试 13 个：
+`test_candidate_followups`、`test_coverage`、`test_deep_local_hint`、
+`test_dual_expert_loop`、`test_fast_real_guard`、`test_last_check_dedup`、
+`test_local_evidence_review`、`test_message_builder`、
+`test_overall_truth_schema`、`test_probe_band_wording`、
+`test_request_mode_prompt`、`test_shared_first_look_last_check`、
+`test_slim_conversion`。两个读取 §14.97 deep60 trace 的测试在 trace
+不在 main 时跳过，原因是这些批量 trace 按要求留在实验分支。
+
+未纳入：§14.101 之后的 PROBE 投递改写、v2/v2b/v2c SFT 候选与 LoRA、
+训练/审核产物、批量 trace，以及只服务 SFT/审核构建的脚本。
+
+选版依据：§14.100 总体判对 53/60、弃权 3；§14.108 总体判对 39/60、
+弃权 19，其中 9 张原先判对的真图转为弃权，因此当前 Base 仍以
+`41cb7b67` 为准。新版局部结果作为后续参考保留：局部 Tampered
+9/18→10/18，未编辑局部误报 6/42→2/42，定位 IoU 0.352→0.339；PROBE
+证据措辞和结案策略留到后续调整。
+
+验证：深判提示词哈希 `95344298668892b8`，与 §14.100 run_config 一致；
+深判入口、提示词、专家证据投递和结案逻辑的定向回归 161 passed,
+2 skipped；全量 `pytest -q` **1841 passed, 6 skipped, 0 failures**。
+待处理问题见 `KNOWN_ISSUES.md` G1–G3。本轮不重跑 60 图、不启动 SFT；
+下一轮在合入的 Base 上补固定三专家和单专家对照，之后再开展新的 SFT。

@@ -26,7 +26,7 @@ def test_fast_prompt_accepts_strong_local_evidence_without_naming_the_edit():
     assert "same-region reliability" in fast
     assert "without first naming what changed" in fast or "do not need to first name what changed" in fast
     assert "FAST REAL CLOSING" in fast
-    assert "a low PROBE score only supports a real-photograph" in fast
+    assert "a low PROBE score weakens whole-image AI-generation suspicion" in fast
     assert "cannot answer whether a later local edit exists" in fast
     assert "natural-looking picture or no obvious seam cannot alone exclude" in fast
     assert "sends Real back for one review" in fast
@@ -71,15 +71,17 @@ def test_shared_first_look_applies_to_both_modes_and_keeps_schemas():
                                  first_look=True)
     assert "FIRST LOOK" in fast and "FAST MODE" in fast
     assert '"whole_image_generation"' not in fast
-    assert "FIRST LOOK" in deep and "JOINT TASK" in deep
-    assert '"whole_image_generation"' in deep
+    assert "FIRST LOOK" in deep and "DEEP TASK" in deep
+    assert '"whole_image_generation"' not in deep
+    assert '"local_manipulation"' in deep
     assert '"synthesis"' in deep
 
 
-def test_deep_prompt_keeps_joint_schema_and_requires_synthesis():
+def test_deep_prompt_keeps_overall_truth_schema_and_requires_synthesis():
     prompt = build_forensic_prompt(("probe", "trufor"), request_mode="deep")
-    assert "JOINT TASK" in prompt
-    assert '"whole_image_generation"' in prompt
+    assert "DEEP TASK" in prompt
+    assert '"whole_image_generation"' not in prompt
+    assert "do not output whole_image_generation" in prompt
     assert '"local_manipulation"' in prompt
     assert '"synthesis"' in prompt
     assert "DEEP MODE SYNTHESIS" in prompt

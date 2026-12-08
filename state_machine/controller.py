@@ -37,7 +37,11 @@ from state_machine.evidence_rectifier import EvidenceRectifier
 from state_machine.candidate_regions import build_candidates
 from state_machine.candidate_policy import CANDIDATE_EVIDENCE_POLICY_CN
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
-from utils.joint_verdict import extract as extract_joint_verdict
+from utils.joint_verdict import (
+    extract as extract_joint_verdict,
+    extract_overall,
+    finalise_overall_truth,
+)
 from utils.bbox_review import review_flags as review_region_flags
 from utils.coverage import (
     actionable as actionable_coverage,
@@ -375,6 +379,21 @@ def _latest_candidate_regions(evidence_chain: List[dict]) -> List[dict]:
     return []
 
 
+def _last_check_evidence_key(evidence_chain: List[dict]) -> tuple:
+    """Identity of the valid evidence state, independent of model wording."""
+    return tuple(sorted(
+        str(token.get("evidence_id"))
+        for token in evidence_chain or []
+        if token.get("evidence_id")
+        and token.get("status", "measured") != "failed"))
+
+
+def _last_check_issue_key(kind: str, code: str, evidence_key: tuple,
+                          detail=()) -> tuple:
+    """Substantive issue identity used to avoid repeating the same feedback."""
+    return (kind, code, evidence_key, tuple(detail or ()))
+
+
 def _candidate_is_local(candidate: dict) -> bool:
     bbox = candidate.get("bbox_normalized_1000")
     if bbox == [0, 0, 1000, 1000]:
@@ -409,8 +428,8 @@ def _candidate_followup_hint(candidates: List[dict],
     """Candidates that appeared or changed after a LAST CHECK retest.
 
     This is an evidence-return hint, not another independent LAST CHECK: it is
-    attached to the local expert's returned evidence and never consumes
-    ``review_open``.  Only material local candidates are eligible.
+    attached to the local expert's returned evidence and is not counted as a
+    reviewer feedback.  Only material local candidates are eligible.
     """
     if not checks:
         return None
@@ -1099,7 +1118,7 @@ class ForensicStateMachine:
         # and the review counters can distinguish "still callable" from
         # "attempted and failed".
         failed_sources: set = set()
-        # One closing-gap correction per session, with its audit record.
+        # Closing-gap corrections; each substantive issue is fed back once per evidence state.
         preclose_checks: List[dict] = []
         # Fixed fast-mode Real review: a low whole-image score cannot answer
         # the local question.  At most one review per session; the model
@@ -1112,6 +1131,10 @@ class ForensicStateMachine:
         # Legacy audit fields retain their own entries for existing readers.
         last_check_checks: List[dict] = []
         closing_consistency_checks: List[dict] = []
+        # LAST CHECK may now run on every legal verdict, but the same
+        # substantive issue is fed back only once for the same evidence state.
+        last_check_seen_issues: set = set()
+        last_check_unresolved: List[dict] = []
         # Candidate IDs are stable across local-expert returns in one session.
         candidate_history: List[dict] = []
         # Evidence-return hints: candidates that appeared or changed after a
@@ -1128,7 +1151,7 @@ class ForensicStateMachine:
         untried_experts: List[str] = []
         failed_experts: List[str] = []
         abstention_cited_untried_expert: List[str] = []
-        # One evidence-coverage correction per session, with both sides kept.
+        # Evidence-coverage corrections; each substantive issue is fed back once per evidence state, with both sides kept.
         coverage_check_sent = False
         coverage_original_output: Optional[str] = None
         coverage_feedback: Optional[str] = None
@@ -2060,7 +2083,7 @@ class ForensicStateMachine:
                 # (overall Fake, local Uncertain).  Ask once to make the
                 # action and the reason agree; the model still chooses.
                 review_notes = []
-                review_open = not last_check_checks
+                evidence_key = _last_check_evidence_key(evidence_chain)
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
                         and self._request_mode == "deep"
@@ -2069,7 +2092,6 @@ class ForensicStateMachine:
                         # "overall Fake/Real + an Uncertain sub-dimension"
                         # shape, including 65749's Fake + local Uncertain.
                         and (candidate_verdict or {}).get("verdict") != "Uncertain"
-                        and review_open
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
                     candidate_tool_names = dict(self._call_by_source)
@@ -2083,6 +2105,13 @@ class ForensicStateMachine:
                          for source in untried_now},
                         candidate_tool_names)
                     if gap:
+                        issue_key = _last_check_issue_key(
+                            "closing_consistency", "closing_gap",
+                            evidence_key, gap["cited_tools"])
+                        if issue_key in last_check_seen_issues:
+                            gap = None
+                    if gap:
+                        last_check_seen_issues.add(issue_key)
                         labels = "、".join(
                             f"`{name}`" for name in gap["cited_tools"])
                         check = {
@@ -2159,8 +2188,8 @@ class ForensicStateMachine:
                         }
                         note = (
                             "[System: 快判 Real 复核：当前唯一有效测量是 PROBE "
-                            "低分，没有有效局部测量。PROBE 低分只支持真实拍摄"
-                            "倾向，不能回答是否存在后续局部编辑。局部编辑可能"
+                            "低分，没有有效局部测量。PROBE 低分只减弱整图 AI "
+                            "生成嫌疑，不能单独建立 Real，也不能回答是否存在后续局部编辑。局部编辑可能"
                             "肉眼难以察觉；画面看起来自然、找不到明显接缝，"
                             "都不能单独作为排除局部编辑的依据。请判断一次局部"
                             "测量是否可能改变总体结论：若可能，自主选择一位"
@@ -2173,19 +2202,27 @@ class ForensicStateMachine:
                             "一个动作。同一会话只复核这一次。]"
                         )
                         review_notes.append(note)
-                # One closing-gap correction.  It fires only when the model's
+                # A closing-gap correction.  It fires when the model's
                 # own Uncertain verdict names an expert that is served, still
                 # untried, applicable in this session, and inside budget.  A
                 # justified single-expert conclusion does not match: the text
                 # must actually cite the uncalled expert as the gap.
                 if (HALTING_POLICY == "v3" and accepted
                         and (self._request_mode == "fast" or self._last_check)
-                        and (review_open if self._last_check else not preclose_checks)
+                        and (True if self._last_check else not preclose_checks)
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
                     gap = _closing_gap(
                         raw_output, candidate_verdict, list(self._experts),
                         measured_sources, failed_sources, self._call_by_source)
+                    if gap and self._last_check:
+                        issue_key = _last_check_issue_key(
+                            "closing_gap", "uncertain_tool_gap",
+                            evidence_key, gap["untried_tools"])
+                        if issue_key in last_check_seen_issues:
+                            gap = None
+                        else:
+                            last_check_seen_issues.add(issue_key)
                     if gap:
                         labels = "、".join(gap["cited_tools"])
                         check = {
@@ -2219,7 +2256,7 @@ class ForensicStateMachine:
                             "或它为何不能回答当前问题。最终结论仍由你决定。]"
                         )
                         review_notes.append(note)
-                # One evidence-coverage correction.  It fires only when the
+                # An evidence-coverage correction.  It fires when the
                 # model wrote a definite joint dimension without the expert
                 # that measures it (PROBE for the whole image, TruFor for the
                 # local question), or used cross-task mutual-validation
@@ -2228,28 +2265,42 @@ class ForensicStateMachine:
                     coverage_issues(
                         candidate_verdict or {}, raw_output, evidence_chain,
                         list(self._experts),
-                        registry=self._capabilities)
+                        registry=self._capabilities,
+                        overall_schema=True)
                     if (HALTING_POLICY == "v3" and accepted
                         and self._request_mode == "deep") else []
                 )
+                actionable_now = actionable_coverage(coverage_now)
+                new_coverage = []
+                for issue in actionable_now:
+                    issue_key = _last_check_issue_key(
+                        "coverage", str(issue.get("code")), evidence_key,
+                        (issue.get("field"), tuple(issue.get("tools") or ())))
+                    if issue_key not in last_check_seen_issues:
+                        new_coverage.append((issue_key, issue))
                 if (HALTING_POLICY == "v3" and accepted
                         and self._request_mode == "deep"
                         and self._last_check
-                        and actionable_coverage(coverage_now)
-                        and review_open
+                        and new_coverage
                         and model_turn_count < MAX_MODEL_TURNS):
                     coverage_check_sent = True
-                    coverage_original_output = raw_output
-                    coverage_original_issues = coverage_now
+                    if coverage_original_output is None:
+                        coverage_original_output = raw_output
+                        coverage_original_issues = coverage_now
+                    for issue_key, _issue in new_coverage:
+                        last_check_seen_issues.add(issue_key)
                     last_check_checks.append({
                         "turn": model_turn_count,
                         "mode": "deep",
                         "kind": "coverage_review",
                         "candidate_verdict": (candidate_verdict or {}).get("verdict"),
-                        "issues": [issue.get("code") for issue in coverage_now],
+                        "issues": [issue.get("code")
+                                   for _key, issue in new_coverage],
                         "after_check": "awaiting",
                     })
-                    coverage_feedback = coverage_note(coverage_now, self._capabilities)
+                    coverage_feedback = coverage_note(
+                        [issue for _key, issue in new_coverage],
+                        self._capabilities)
                     coverage_feedback = coverage_feedback.replace(
                         "[System: 证据覆盖检查：",
                         "[System: LAST CHECK（深判证据覆盖复核）：", 1)
@@ -2258,12 +2309,11 @@ class ForensicStateMachine:
                 # account for each material local hotspot candidate, not only
                 # the whole-image score or a generic "natural" explanation.
                 # This joins the same consolidated LAST CHECK feedback and is
-                # therefore delivered at most once per session.
+                # therefore deduplicated by substantive issue and evidence state.
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
                         and self._candidate_exclusion
                         and self._request_mode == "deep"
-                        and review_open
                         and (candidate_verdict or {}).get(
                             "local_manipulation") == "Not tampered"
                         and model_turn_count < MAX_MODEL_TURNS
@@ -2274,6 +2324,13 @@ class ForensicStateMachine:
                     if not gap:
                         gap = _candidate_exclusion_gap(raw_output, candidates)
                     if gap:
+                        issue_key = _last_check_issue_key(
+                            "candidate_exclusion", "unexplained_candidates",
+                            evidence_key, gap["candidate_ids"])
+                        if issue_key in last_check_seen_issues:
+                            gap = None
+                    if gap:
+                        last_check_seen_issues.add(issue_key)
                         parts = []
                         for item in gap["candidates"]:
                             sources = "/".join(
@@ -2583,7 +2640,10 @@ class ForensicStateMachine:
                         final_output, untried_experts, self._call_by_source)
                     if final_label == "Uncertain" else [])
                 if self._request_mode == "deep":
-                    joint_fields, joint_issues = extract_joint_verdict(
+                    # New deep schema: the model writes one overall verdict and
+                    # the local conclusion; the controller fills the legacy
+                    # whole-image field after adoption.
+                    joint_fields, joint_issues = extract_overall(
                         model_candidate,
                         evidence_ids=[token.get("evidence_id")
                                       for token in evidence_chain
@@ -2609,7 +2669,8 @@ class ForensicStateMachine:
                     final_coverage_issues = coverage_issues(
                         model_candidate, final_output, evidence_chain,
                         list(self._experts),
-                        registry=self._capabilities)
+                        registry=self._capabilities,
+                        overall_schema=True)
                     remaining_actionable = actionable_coverage(
                         final_coverage_issues)
                     if coverage_check_sent:
@@ -2638,6 +2699,18 @@ class ForensicStateMachine:
                             f"coverage: {issue.get('code')}: "
                             f"{issue.get('message')}"
                             for issue in remaining_actionable)
+                    if self._last_check and remaining_actionable:
+                        budget_exhausted = (
+                            model_turn_count >= MAX_MODEL_TURNS
+                            or expert_call_count >= MAX_EXPERT_CALLS)
+                        last_check_unresolved = [{
+                            "code": issue.get("code"),
+                            "message": issue.get("message"),
+                            "field": issue.get("field"),
+                            "value": issue.get("value"),
+                            "reason": ("budget_exhausted" if budget_exhausted
+                                       else "not_repeated_same_evidence"),
+                        } for issue in remaining_actionable]
                 synthesis_text = ""
                 if self._request_mode == "deep" and self._has_local_capability():
                     synthesis_text = str(
@@ -2740,6 +2813,8 @@ class ForensicStateMachine:
                     "model_candidate": model_candidate.get("verdict"),
                     "evidence_check": evidence_check,
                     **({"coverage_check": coverage_check} if coverage_check else {}),
+                    **({"last_check_unresolved": last_check_unresolved}
+                       if last_check_unresolved else {}),
                     **({"certainty_check": certainty_check}
                        if certainty_check else {}),
                     **({"synthesis_check": synthesis_check}
@@ -2832,6 +2907,12 @@ class ForensicStateMachine:
                 "request_mode": self._request_mode,
                 "report": "分析过程异常终止，无法做出确定结论。",
             }
+
+        # The controller is the sole writer of the compatibility field.  It
+        # copies the adopted overall verdict into whole_image_generation for
+        # every new deep session, including budget/conflict fallbacks.
+        if self._request_mode == "deep" and isinstance(final_verdict, dict):
+            final_verdict = finalise_overall_truth(final_verdict)
 
         # 6. Finalise SFT data with observable counters
         v3_signals = None
@@ -2927,27 +3008,28 @@ class ForensicStateMachine:
     # ------------------------------------------------------------------
 
     def _attach_joint_fields(self, verdict: dict, evidence_chain=None) -> dict:
-        """Carry the model's two-dimensional verdict through fallback paths.
+        """Carry the new overall-truth/local fields through fallback paths.
 
-        A budget/conflict conclusion still has to keep whole-image and local
-        answers apart; the fields are copied only when the model wrote them.
+        The model no longer writes ``whole_image_generation``; the controller
+        fills it from the adopted overall verdict.  This helper is used by the
+        budget/conflict fallback conclusions as well as the normal close.
         """
         if (self._request_mode != "deep"
                 or not self._has_local_capability()
                 or not isinstance(verdict, dict)):
             return verdict
-        fields, issues = extract_joint_verdict(
+        fields, issues = extract_overall(
             verdict,
             evidence_ids=[token.get("evidence_id")
                           for token in (evidence_chain or [])
                           if token.get("evidence_id")],
         )
         if not fields:
-            issues.append("joint verdict fields missing from the conclusion")
+            issues.append("overall/local fields missing from the conclusion")
         verdict.update(fields)
         if issues:
             verdict["joint_verdict_issues"] = issues
-        return verdict
+        return finalise_overall_truth(verdict)
 
     def _save_artifact(self, image, evidence_id: str, name: str) -> Optional[str]:
         """
@@ -3088,7 +3170,8 @@ class ForensicStateMachine:
             "动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有"
             "能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部"
             "编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。"
-            "低 PROBE 只支持拍摄来源，不影响局部编辑判断。若要排除强响应，"
+            "低 PROBE 只减弱整图 AI 生成嫌疑，不排除局部编辑，也不影响局部判断。"
+            "若要排除强响应，"
             "必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；"
             "“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。"
             "PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为"
@@ -3189,8 +3272,10 @@ class ForensicStateMachine:
             "Tampered、总体 Fake。PIM 按热图和对应内容判断；两位局部专家"
             "在同一区域的真实响应可以增强证据。原图肉眼难以辨认具体改动"
             "时，可以如实写入报告，同时给出专家支持的区域和局部 Tampered "
-            "结论；无需编造可见痕迹或编辑手法。整图来源独立判断，低 PROBE "
-            "不排除局部篡改。若要排除强响应，请说明原图中哪个具体结构能"
+            "结论；无需编造可见痕迹或编辑手法。总体 verdict 是唯一的整图"
+            "真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake，"
+            "不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不排除局部篡改。"
+            "若要排除强响应，请说明原图中哪个具体结构能"
             "解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测或"
             "判 Uncertain。]")
         return {
@@ -3419,7 +3504,11 @@ class ForensicStateMachine:
                 local_note = (
                     "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
                     "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
-                    "整图 AI-generated 不会使局部变成 Not applicable。"
+                    "局部 Tampered 时总体 verdict 必须是 Fake。"
+                    "总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI "
+                    "生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 "
+                    "Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生"
+                    "单独的整图生成分项。"
                     "已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；"
                     "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
                     "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"

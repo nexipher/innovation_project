@@ -384,30 +384,28 @@ class MockMLLMClient(BaseMLLMClient):
         return f"<verdict>\n{verdict_json}\n</verdict>\n"
 
     def _joint_verdict(self) -> str:
-        """Joint verdict for the dual-expert mock (fields are explicit)."""
+        """Deep verdict for the mock: one overall label plus a local finding."""
         if self._source_model == "AutoSplice":
-            whole, local = "Real", "Tampered"
+            local = "Tampered"
             regions = [{
                 "bbox": [120, 80, 420, 360],
                 "reason": "local manipulation candidate inside the tampered object",
                 "evidence": [e for e in self._called_experts if e],
             }]
             verdict = "Fake"
-            report = ("整图来源未见 AI 生成证据，但局部区域存在篡改候选；"
-                      "将整图生成与局部篡改分开记录。")
+            report = "局部区域有篡改候选，支持总体 Fake；控制器会把整图字段同步为 Fake。"
         elif self._image_label == "Fake":
-            whole, local = "AI-generated", "Not tampered"
+            local = "Not tampered"
             regions = []
             verdict = "Fake"
-            report = "整图呈现 AI 生成特征；局部未见明确的后续编辑证据。"
+            report = "整图证据支持总体 Fake；局部未见明确的后续编辑证据。"
         else:
-            whole, local = "Real", "Not tampered"
+            local = "Not tampered"
             regions = []
             verdict = "Real"
             report = "整图与局部均未见明确生成或篡改证据。"
         verdict_json = json.dumps({
             "verdict": verdict,
-            "whole_image_generation": whole,
             "local_manipulation": local,
             "suspicious_regions": regions,
             "certainty": "High",
