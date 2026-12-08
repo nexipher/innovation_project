@@ -14,6 +14,7 @@ import argparse
 import os
 import sys
 from datetime import datetime
+from typing import Optional
 
 from config import (
     REAL_DIR,
@@ -87,7 +88,7 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                    fast_first_look: bool = False,
                    first_look: bool = False,
                    last_check: bool = False,
-                   candidate_exclusion: bool = True) -> ForensicStateMachine:
+                   candidate_exclusion: Optional[bool] = None) -> ForensicStateMachine:
     """
     Construct the forensic pipeline with an explicit tool policy.
 
@@ -105,8 +106,10 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
     switch for the same FIRST LOOK block, and ``last_check=True`` is the shared
     optional closing review (fast Real guard / deep evidence review).  Both
     shared switches default to False.  ``candidate_exclusion`` is the deep
-    LAST CHECK per-region Not-tampered review; it defaults to True and is only
-    exposed here for the A/B experiment.
+    LAST CHECK per-region Not-tampered review.  Its default is mode-specific:
+    True for deep (the §14.100 default) and False for fast (the §14.84 fast
+    configuration validated by the 60-image comparison).  Passing True or
+    False explicitly overrides either default.
 
     解码条件（`greedy`/`inference_mode`/`local_files_only`）走这里传入，而不是让
     调用方自己造一个等价客户端：验收、冒烟与批次生成必须是**同一条构造路径**——
@@ -235,6 +238,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
         mllm = MockMLLMClient(mode=mode)
 
     print(f"工具策略：{tags}｜请求模式：{request_mode}")
+    if candidate_exclusion is None:
+        candidate_exclusion = request_mode == "deep"
     return ForensicStateMachine(mllm, experts, request_mode=request_mode,
                                 capability_registry=cap_registry,
                                 fast_real_guard=fast_real_guard,

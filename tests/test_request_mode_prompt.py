@@ -26,7 +26,7 @@ def test_fast_prompt_accepts_strong_local_evidence_without_naming_the_edit():
     assert "same-region reliability" in fast
     assert "without first naming what changed" in fast or "do not need to first name what changed" in fast
     assert "FAST REAL CLOSING" in fast
-    assert "a low PROBE score weakens whole-image AI-generation suspicion" in fast
+    assert "a low PROBE score only supports a real-photograph tendency" in fast
     assert "cannot answer whether a later local edit exists" in fast
     assert "natural-looking picture or no obvious seam cannot alone exclude" in fast
     assert "sends Real back for one review" in fast

@@ -1,0 +1,76 @@
+"""Fast mode keeps the §14.84 prompt/evidence wording; deep stays §14.100."""
+
+import hashlib
+
+from mllm.message_builder import build_forensic_prompt
+from state_machine.evidence_tokenizer import EvidenceTokenizer
+
+
+def _probe_token(raw=0.01):
+    return {
+        "source": "probe_dino_expert",
+        "call_id": "probe",
+        "evidence_id": "E-test",
+        "evidence_name": "aigi_discriminator_score",
+        "status": "measured",
+        "raw_metric": raw,
+        "threshold": 0.5,
+        "measurement_scope": "global",
+        "capability": "whole_image_origin",
+        "phenomenon": "probe anomaly score",
+    }
+
+
+def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_unchanged():
+    fast = build_forensic_prompt(("probe", "trufor", "pim"),
+                                 request_mode="fast")
+    assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "7d4bfa117fab7a84"
+    assert "a low PROBE score only supports a real-photograph tendency" in fast
+    assert "整图来源" in fast
+    assert "Raw scores below the 0.5 threshold weaken" not in fast
+
+    deep = build_forensic_prompt(("probe", "trufor", "pim"),
+                                 request_mode="deep")
+    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "58355f92451b7248"
+    assert "A sufficiently strong upper-band PROBE score strengthens" in deep
+
+
+def test_fast_and_deep_probe_evidence_packs_use_their_own_wording():
+    token = _probe_token(0.01)
+    fast = EvidenceTokenizer.model_visible(token, request_mode="fast")
+    deep = EvidenceTokenizer.model_visible(token, request_mode="deep")
+
+    assert fast["score"]["direction_for_this_value"] == "Real"
+    assert "大幅减弱整图 AI 生成嫌疑" not in fast["score"]["raw_band"]["note"]
+    assert "A low score points to Real" in fast["reading"]
+
+    assert deep["score"]["direction_for_this_value"] == "Real"
+    assert "大幅减弱整图 AI 生成嫌疑" in deep["score"]["raw_band"]["note"]
+    assert "lower bins weaken" in deep["reading"]
+
+
+def test_normal_fast_entry_defaults_to_the_validated_14_84_switches(monkeypatch):
+    import main as entry
+
+    seen = {}
+    real_builder = entry.build_forensic_prompt
+
+    def spy(*args, **kwargs):
+        seen.update(kwargs)
+        return real_builder(*args, **kwargs)
+
+    monkeypatch.setattr(entry, "build_forensic_prompt", spy)
+
+    fast = entry.build_pipeline("mock", request_mode="fast", tools=("probe",))
+    assert seen["first_look"] is False
+    assert seen["fast_first_look"] is False
+    assert fast._last_check is False
+    assert fast._candidate_exclusion is False
+
+    deep = entry.build_pipeline("mock", request_mode="deep", tools=("probe",))
+    assert deep._candidate_exclusion is True
+
+    explicit = entry.build_pipeline(
+        "mock", request_mode="fast", tools=("probe",),
+        candidate_exclusion=True)
+    assert explicit._candidate_exclusion is True
