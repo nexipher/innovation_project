@@ -9720,3 +9720,7 @@ call/verdict；`strip_prose`、`parse_verdict`、`has_verdict`、`has_call`、
 2 skipped；全量 `pytest -q` **1841 passed, 6 skipped, 0 failures**。
 待处理问题见 `KNOWN_ISSUES.md` G1–G3。本轮不重跑 60 图、不启动 SFT；
 下一轮在合入的 Base 上补固定三专家和单专家对照，之后再开展新的 SFT。
+
+集成提交 `e6abd761`（运行时）和 `888dc758`（计划/问题清单），main 合并
+提交 `7cca7ce1`；合并后在 main 上复跑全量 `pytest -q` 仍为
+**1841 passed, 6 skipped, 0 failures**。
