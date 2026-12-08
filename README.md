@@ -3,7 +3,23 @@
 **主动探索型双分支图像取证系统**
 MLLM 驱动、法证证据锚定的 AI 生成图像检测，输出可解释的法证报告。
 
-> **先读这里（2026-11-08 当前状态）**：当前代次 **g8**（Qwen3-VL-8B-Instruct）；运行时
+> **2026-12-08 当前状态（优先于下方历史记录）**：main 已合入 §14.100 深判
+> Base `41cb7b67`（合并提交 `7cca7ce1`）。运行时默认工具箱为
+> **`probe` / `trufor` / `pim`**；`npr` / `univfd` 仅保留显式 replay 和
+> 历史测试用途，`freq` / `jpeg` / `noise` 仍只做旧 trace replay。该 Base
+> 在同一批 60 张五数据集 JPEG-q95 上总体 **53/60**、弃权 3、真图误报
+> 2/24、编辑局部 Tampered 9/18、未编辑局部误报 6/42、定位 IoU 0.352；
+> 提示词哈希 `95344298668892b8`，合并后全量 `pytest -q` **1841 passed,
+> 6 skipped, 0 failures**。后续 §14.108 版本（39/60、弃权 19）未选为
+> 当前 Base；其局部结果（Tampered 10/18、局部误报 2/42、IoU 0.339）只
+> 作参考，低 PROBE 表述、补测后仍报告未测量、如何用已返回局部证据支持
+> Real 记入 `KNOWN_ISSUES.md` G1–G3。评测分支
+> `exp/base-eval-20261208` 从 `7ee303e7` 开出，正在同一 60 图上补自主
+> 快判、固定三专家深判和单 PROBE/TruFor/PIM 对照；结果完成后再补入
+> `plan.md`。下方 2026-11-08/11-10/11-27/11-28 等记录是历史状态，不得
+> 覆盖本条。
+>
+> **先读这里（2026-11-08 历史状态）**：当前代次 **g8**（Qwen3-VL-8B-Instruct）；运行时
 > 工具箱是 **`probe` / `npr` / `univfd`**，`freq` / `jpeg` / `noise` 已退役、仅保留旧 trace
 > 的 replay 映射。全局评测结论是 **PROBE 单独作为主检测器**，SPAI 保留离线候选、不接入；
 > 定位线 **TruFor 已接入可选双专家策略 `probe+trufor`（最小闭环）**，默认运行时工具箱
@@ -92,21 +108,22 @@ MLLM 驱动、法证证据锚定的 AI 生成图像检测，输出可解释的�
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/pytorch-2.5-red)](https://pytorch.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
-[![Tests](https://img.shields.io/badge/tests-829%20core%20passed-brightgreen)](./tests/)
+[![Tests](https://img.shields.io/badge/tests-1841%20passed-brightgreen)](./tests/)
 
 ---
 
-## 0. 当前版本与代次（2026-11-08 更新）
+## 0. 当前版本与代次（2026-12-08 更新）
 
-**当前代次是 g8**：Qwen3-VL-8B-Instruct + 运行时工具箱 `probe` / `npr` / `univfd`；
-旧 `freq` / `jpeg` / `noise` 已退役，只保留旧 trace replay 映射。**g7 及更早全部冻结并归档**。
-代码默认态即当前版本，不需要额外开关：
+**当前代次是 g8**：Qwen3-VL-8B-Instruct + 运行时默认工具箱
+`probe` / `trufor` / `pim`；`npr` / `univfd` 仅保留显式 replay 和历史测试
+用途，旧 `freq` / `jpeg` / `noise` 只保留旧 trace replay 映射。
+**g7 及更早全部冻结并归档**。代码默认态即当前版本，不需要额外开关：
 
 ```bash
 python main.py --image <path/to/image> --mllm mock        # 单张（CPU：显式选 Mock）
 python main.py --image <path/to/image> --mllm qwen        # 单张（GPU：Qwen3-VL-8B）
 python main.py --image <path/to/image> --mllm qwen \
-  --tools probe,trufor                                    # 可选联合任务（整图+局部）
+  --tools probe,trufor,pim                                # 默认三专家联合任务
 FORENSIC_HALTING_POLICY=v2 python main.py --image <path>  # 仅用于历史复算（v2 已冻结）
 ```
 
@@ -114,8 +131,9 @@ FORENSIC_HALTING_POLICY=v2 python main.py --image <path>  # 仅用于历史复�
 `qwen25` 的 Qwen2.5-VL 权重已于 2026-10-26 删除；历史复算需先重新下载（缺权重时显式报错）。
 （假会话产出的 trace 与真实会话无异，验收会把它当成真结果）。要跑 CPU 就显式写 `--mllm mock`。
 
-**当前任务**：全局 AI 生成检测（Real / Fake）是主交付；AutoSplice 局部定位是并行研究线，
-TruFor 已接入可选双专家闭环（`--tools probe,trufor`），默认工具箱保持不变。
+**当前任务**：全局 AI 生成检测（Real / Fake）是主交付；AutoSplice 局部定位是
+并行研究线。当前深判 Base 为 `41cb7b67`（§14.100，60 图 53/60、弃权 3），
+默认工具箱 `probe`/`trufor`/`pim`，TruFor/PIM 分别提供局部热图和候选响应。
 **Qwen 主导调用与结案，控制器负责执行与安全约束**；联合结案分别输出整图生成、
 局部篡改、可疑区域与证据依据；参考后验只作对照、不覆盖标签。默认策略是 **v3**
 （`config.HALTING_POLICY`）。
@@ -681,11 +699,12 @@ innovation_project/
 
 ## 6. 法证专家与终止机制
 
-### 6.1 专家准入（历史 G2 口径 + 2026-11-05 当前运行时）
+### 6.1 专家准入（历史 G2 口径 + 2026-12-08 当前运行时）
 
-> **当前运行时（2026-11-05）**：`main.py` 只注册 **`probe` / `npr` / `univfd`**
-> （`CURRENT_TOOL_TAGS`）。`freq` / `jpeg` / `noise` 已退役，源码只保留旧 trace 的
-> replay 映射；`frequency` v1 / `ela` 不注册。下面的 G2 表是**历史准入记录**，
+> **当前运行时（2026-12-08）**：`main.py` 默认注册 **`probe` / `trufor` / `pim`**
+> （`CURRENT_TOOL_TAGS`）。`npr` / `univfd` 仅保留显式 replay 和历史测试用途；
+> `freq` / `jpeg` / `noise` 已退役，源码只保留旧 trace 的 replay 映射；
+> `frequency` v1 / `ela` 不注册。下面的 G2 表是**历史准入记录**，
 > “保留/仅佐证”等列**不代表当前注册表**。
 
 G2-b 在格式配平校准集上测得每个专家的**真实方向**，与最初的理论相反；G2-e 据此逐个准入（历史）：
