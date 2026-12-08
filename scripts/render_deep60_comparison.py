@@ -25,6 +25,8 @@ def verdict(value):
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", type=Path, required=True)
+    parser.add_argument("--title",
+                        default="60 图自主深判：§14.97 基线 vs §14.99 PROBE 五档重跑")
     args = parser.parse_args()
     run = args.run.resolve()
     summary = load(run / "comparison/summary.json")
@@ -32,7 +34,7 @@ def main() -> int:
     base = summary["baseline_metrics"]
     cur = summary["current_metrics"]
 
-    lines = ["# 60 图自主深判：§14.97 基线 vs §14.99 PROBE 五档重跑", ""]
+    lines = [f"# {args.title}", ""]
     lines.append(f"- baseline: `{summary['baseline']}`")
     lines.append(f"- current: `{summary['current']}`")
     lines.append("")

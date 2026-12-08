@@ -1,0 +1,65 @@
+{
+  "schema": "deep60_newbase_run_config/1",
+  "created_at": "2026-12-08T09:08:28",
+  "purpose": "Run the current deep Base on the §14.100 locked 60 images and compare with the 41cb7b67 old Base.",
+  "branch": "exp/sft-deep-evidence-20261206",
+  "pipeline_commit": "2f335740",
+  "working_commit": "a69b39fa",
+  "pipeline_note": "a69b39fa has no changes under mllm/, state_machine/, experts/, utils/, main.py or config.py relative to 2f335740.",
+  "samples": "sft_data/deep60_newbase_20261208/samples_60.json",
+  "samples_sha256": "e167f5ec013a661dd271daa31c50fe69e1e450237374f674c87ba51d8f0e0868",
+  "manifests": {
+    "batch1": {
+      "path": "sft_data/deep60_newbase_20261208/manifests/batch1.json",
+      "sha256": "6fb7bf683057b8a301f4d6e05aa127057c02f216b2415c426af52b629cd0c30e"
+    },
+    "batch2": {
+      "path": "sft_data/deep60_newbase_20261208/manifests/batch2.json",
+      "sha256": "7cc34b30d917a0278cd0c903081c708a5a24c9633925961c1987c9d125dd73ad"
+    }
+  },
+  "model": {
+    "name": "Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "dtype": "bfloat16",
+    "inference_mode": "non-thinking",
+    "decoding": {
+      "temperature": 0.0,
+      "do_sample": false,
+      "max_new_tokens": 1024
+    },
+    "adapter": null
+  },
+  "pipeline": {
+    "request_mode": "deep",
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_look": false,
+    "last_check": true,
+    "candidate_exclusion": "on",
+    "fixed_calls": [],
+    "allow_followup": false,
+    "pim_bbox": false
+  },
+  "evaluation": {
+    "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+    "baseline_run": "sft_data/deep60_probe_bands_20261207",
+    "baseline_commit": "41cb7b67",
+    "truth_usage": "offline only",
+    "abstain_counts_in_denominator": true
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090",
+    "total_mib": 49140,
+    "free_before_mib": 48510
+  },
+  "cgroup_memory_max_bytes": 77309411328,
+  "old_records": "sft_data/deep60_probe_bands_20261207/batch{1,2}/records.json",
+  "commands": {
+    "batch1": "FORENSIC_ALLOW_GPU=1 PYTHONUNBUFFERED=1 python scripts/run_deep_eval7.py --samples sft_data/deep60_newbase_20261208/manifests/batch1.json --out sft_data/deep60_newbase_20261208/batch1 --arm base --cache-dir /root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache --last-check --candidate-exclusion on",
+    "batch2": "same with manifests/batch2.json and batch2 out"
+  }
+}
