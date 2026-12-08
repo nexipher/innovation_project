@@ -11084,3 +11084,164 @@ candidate_exclusion=on、greedy、non-thinking、max_new_tokens=1024，
 集成提交 `e6abd761`（运行时）和 `888dc758`（计划/问题清单），main 合并
 提交 `7cca7ce1`；合并后在 main 上复跑全量 `pytest -q` 仍为
 **1841 passed, 6 skipped, 0 failures**。
+
+### 14.110 2026-12-08 合入 Base 的 60 图四臂完整对照
+
+从 `7ee303e7` 开评测分支 `exp/base-eval-20261208`，复用 §14.100 锁定
+的原 60 张 JPEG-q95、真值、掩码和 baseline60 专家缓存，对当时 main
+合入的 §14.100 Base 做四臂对照：自主快判、固定三专家深判、复用
+§14.100 的自主深判，以及独立的 PROBE/TruFor/PIM 单专家 60 张。
+本轮只评测和分析，不改推理规则、不启动 SFT。完整逐图记录、批量
+trace 和评测脚本留在实验分支 `exp/base-eval-20261208`（结果提交
+`f0ae91f1`），main 只保留本节结论和产物入口。
+
+1. **自主快判（恢复前）**：当前 main 默认快判配置实跑 60 张，
+   `request_mode=fast`、tools=probe/trufor/pim、FIRST LOOK=false、
+   fast_real_guard=false、fast_first_look=false、LAST CHECK=false、
+   greedy、non-thinking、`max_new_tokens=1024`，同一专家缓存。两批
+   各 30/30、0 failures；合计 **40/60（0.667）**、弃权 **18**、真图
+   误报 **1/24**、整图生成底图判 Fake 20/24、纯整图生成 15/18、
+   生成底图+编辑 5/6、真实底图编辑 11/12；93 次调用、1423.7 s、
+   一次调用判对 30；首调 probe 53 / trufor 6 / pim 1。
+2. **固定三专家深判**：脚本按 PROBE→TruFor→PIM 各取一次真实证据，
+   再交给同一 Base Qwen 结案；LAST CHECK=true、
+   candidate_exclusion=on、greedy、non-thinking、1024。两批各 30/30、
+   0 failures，每张固定三次调用；合计 **52/60（0.867）**、弃权 3、
+   真图误报 3/24、整图生成底图判 Fake 21/24、局部 Tampered
+   **14/18**、IoU **0.542**、未编辑局部误报 **10/42**；180 次调用、
+   3720.2 s。
+3. **自主深判**：直接复用 §14.100 在 `41cb7b67` 上的 60 条实测记录
+   （该组是历史 RTX 4080 记录，耗时不可与新版直接比较）：
+   **53/60（0.883）**、弃权 3、真图误报 2/24、局部 Tampered 9/18、
+   IoU 0.352、未编辑局部误报 6/42；157 次调用、6262.3 s。
+4. **五数据集判对/弃权**：GenImage 快 7/5、深 10/1、固定 10/1；
+   MNW 9/3、11/1、10/1；AutoSplice 7/4、9/1、10/1；Columbia
+   8/3、11/0、11/0；EditBench 9/3、12/0、11/0。局部：AutoSplice
+   深 0/6（IoU 0）、固定 5/6（0.554）；Columbia 深 5/6（0.816）、
+   固定 5/6（0.816）；EditBench 深 4/6（0.240）、固定 4/6（0.257）。
+5. **单专家**：PROBE 纯整图生成 17/18 ≥0.5、生成底图+编辑 5/6、
+   真实底图编辑 5/12、真图 3/24 ≥0.5（0857/44747 auth/67476 auth）；
+   TruFor score≥0.5 12/18，map 候选框 IoU≥0.1 **16/18**、IoU
+   0.574、mask IoU 0.513，未编辑 score 误报 3/42（真图 2、未编辑
+   生成 1）；PIM map 候选框 IoU≥0.1 **14/18**、IoU 0.515、mask IoU
+   0.426，未编辑高响应面积均值 0.081（中位 0.032），无图级分数。
+6. **典型错例**：专家没测到 `EB 045 edited`（TruFor 0.191/PIM IoU
+   0.088）；专家定位没覆盖 `55762 edited`（TruFor 0.858 但 IoU
+   0.041）；Agent 没调用最强证据 `67476 edited`（PIM IoU 0.874，
+   自主组只调 probe→trufor）；模型没采纳 `41587/44747/63067/
+   EB 024 edited`（TruFor/PIM 已返回覆盖真值区的响应）；高 PROBE
+   真图 `67476 authentic` 三臂均误报 Fake；Imagen 水印
+   `EB 024 original` 两组深判都判局部 Tampered。
+7. **环境与产物**：快判/固定深判跑在 RTX 4090 49,140 MiB，自主深判
+   是 §14.100 在 RTX 4080 SUPER 31.48 GiB 上的历史记录；三组共享
+   baseline60 专家缓存。Columbia 12 张路径按 §14.100 manifest 改写到
+   `../innovation_project_baseline60/...`，单专家使用
+   `samples_60_normalized.json` 才覆盖全部 60 张。
+   - 产物在 `exp/base-eval-20261208`：`sft_data/base_compare60_20261208/
+     run_config.json`、`samples_60_normalized.json`、
+     `autonomous_fast/batch{1,2}/`、`fixed_deep/batch{1,2}/`、
+     `autonomous_deep/{records,verdict_regions}.json`、`experts/`、
+     `comparison/{summary.json,per_image.json,per_image.csv,report.md,
+     analysis.md,cases.md,error_types.json}`。
+   - 脚本：`scripts/run_fast_eval60.py`、
+     `scripts/run_single_experts60.py`、`scripts/compare_base_arms60.py`。
+   - 结论：自主深判总体最好（53/60），固定深判局部召回最高
+     （14/18、IoU 0.542）但局部误报 10/42；恢复前快判最快但 18 弃权、
+     1 张真图误报。单专家 TruFor 局部定位最强（16/18、0.574），PIM
+     次之（14/18、0.515），PROBE 对整图生成强、对真实底图局部编辑
+     几乎无能力。该轮快判结果成为 §14.111 恢复对照的“恢复前”一臂。
+
+### 14.111 2026-12-08 快判恢复 §14.84 并合入 main（深判保持 §14.100）
+
+从最新 `origin/main` `d5d95a3b` 建集成分支
+`integration/14.110-fast-restore-20261208`，把 `exp/base-eval-20261208`
+`cbb2524b` 中已验证的快判恢复运行代码和对应测试合入 main。快判恢复
+§14.84（`7dc5f54c`，运行时 `52785626`）的系统提示、PROBE 证据措辞、
+局部专家返回后的提示和低 PROBE `Real` 复核文案；深判继续使用
+§14.100（`41cb7b67`）。两种模式共用三个专家、工具执行和顶层动作
+解析；评测脚本、批量 trace 和完整逐图结果留在实验分支。
+
+1. **纳入 main 的运行改动**：
+   - 新增 `mllm/legacy_fast_policy.py`：冻结 §14.84 fast 提示的四个
+     片段（PROBE action、`REAL`、规则 7、规则 10/11）和三条 PROBE
+     阅读说明；`restore_fast_prompt()` 只替换这些块，缺少 probe 的
+     fast 提示跳过 PROBE action 替换，其他块缺失时报错。
+   - `mllm/message_builder.py`：提示组装完成后仅 `request_mode="fast"`
+     调用 `restore_fast_prompt()`；deep 路径不变。
+   - `state_machine/evidence_tokenizer.py`：`model_visible()` 增加
+     `request_mode`（默认 `deep`）。fast + probe 使用旧的方向句
+     （`Real` / `AI-generated`）、旧高/低分说明和通用五档 note；deep
+     PROBE 继续使用 §14.100 的 `raw_band_notes` 五档说明。
+   - `state_machine/controller.py`：`_state_line()` 接收 `request_mode`，
+     状态行、`_whole_measurement_low` 和三条证据投递路径都传入当前
+     模式；fast 恢复两条旧文案——低 PROBE `Real` 复核的
+     `PROBE 低分只支持真实拍摄倾向…` 和局部工具返回提示的
+     `低 PROBE 只支持拍摄来源…`；deep 文案不变。
+   - `main.py`：正常入口 `build_pipeline()` 的 `candidate_exclusion`
+     默认值改为按模式解析（`None` → deep=True、fast=False），显式
+     True/False 仍可覆盖；`first_look`、`fast_first_look`、
+     `last_check` 的默认 False 保持不变，因此正常快判入口与 52/60
+     配置一致，深判仍保留 §14.100 的 candidate_exclusion=True 默认。
+   - 测试：新增 `tests/test_legacy_fast_policy.py`（含正常 fast 入口
+     默认开关回归），更新 `tests/test_fast_real_guard.py`、
+     `tests/test_request_mode_prompt.py` 的 fast 文案断言。
+   - `experts/score_semantics.json` 逐项核对后保留 §14.100 版本：它仍是
+     deep PROBE 五档 note 和方向规则的唯一来源；fast 的模型可见措辞
+     在 tokenizer 的 legacy 分支覆盖，不经过该文件的 `prompt_note`。
+2. **一致性核对**：fast 提示
+   `build_forensic_prompt(("probe","trufor","pim"), "fast")` 哈希
+   **`7d4bfa117fab7a84`**，与 §14.84 运行版本逐字一致；deep 默认提示
+   哈希 **`95344298668892b8`**、deep 三专家子集哈希
+   **`58355f92451b7248`**，与 §14.100 一致。deep 代表性 PROBE 证据包
+   仍含五档 note（`大幅减弱整图 AI 生成嫌疑`）和 `lower bins weaken`
+   阅读句；fast PROBE 证据包回到 `A low score points to Real` 和通用
+   五档 note。
+3. **复跑与结果**：同一批 60 张 JPEG-q95、同一 Base
+   `Qwen3-VL-8B-Instruct@0c351dd0`、BF16、greedy、non-thinking、
+   `max_new_tokens=1024`、同一 baseline60 专家缓存，FIRST LOOK /
+   LAST CHECK / fast_real_guard / fast_first_look 均关闭；
+   `candidate_exclusion=false` 与 §14.84 快判口径一致。最终组两批各
+   30/30、0 failures，跑在 RTX 4090 49,140 MiB：
+   - **52/60（0.867）**、弃权 **2**、真图误报 **4/24**、整图生成
+     底图判 Fake 23/24、纯整图生成 17/18、生成底图+编辑 6/6、真实
+     底图编辑 10/12；93 次调用（均值 1.55）、一次调用判对 32、
+     端到端 **1242.3 s**；首调 probe 55 / pim 2 / trufor 3。
+   - 五数据集判对/弃权/真图误报：GenImage 11/0/1、MNW 10/1/1、
+     AutoSplice 9/0/2、Columbia 11/0/0、EditBench 11/1/0。Fake 分项：
+     GenImage 整图 6/6；MNW 6/6；AutoSplice 真实底图编辑 5/6；
+     Columbia 5/6；EditBench 纯生成 5/6、生成底图+编辑 6/6。
+   - 与恢复前对照：总体 **40/60 → 52/60**、弃权 **18 → 2**、真图误报
+     **1/24 → 4/24**；与 §14.84 的 51/60、弃权 3、4/24 同一量级且
+     略优。
+   - 11 张原先 `Real→Uncertain` 的真图：回到 `Real` **10/11**，仍
+     `Uncertain` 0，改判 `Fake` **1**（`eb70b946`）。重点样本：
+     `3aac` Uncertain→Real→**Real**、`41587 authentic`
+     Uncertain→Real→**Real**（均保住）；`41587 edited`
+     Real→Fake→**Real**（丢失，旧文案把低 PROBE 重新当作 Real 倾向，
+     压过同区 TruFor 证据）。
+   - 开启候选开关的首跑（同恢复提示、`candidate_exclusion=true`）为
+     **54/60、弃权 1、真图误报 3/24**；逐条检查 60 条 trace，
+     `candidate_followup_hints` 均为空，没有出现额外候选提示。该组
+     保留为运行记录，不作为最终配置；最终组按 §14.84 口径关闭该开关。
+   - 其他错误：真图误报 `eb70b946`、`0857`、`44747 authentic`、
+     `67476 authentic`（后三张为高/中 PROBE 单调用回归）；`0879`
+     Real→Uncertain、`Columbia sub_15 edited` Real、`EB 016 original`
+     Fake→Uncertain。没有“专家没测到/Agent 没调用”类新问题；快判
+     不输出局部框。
+4. **验证**：定向回归（legacy fast policy、fast real guard、
+   request-mode prompt、toolbox、g8 entry、candidate followups）
+   **85 passed**；main 全量 `pytest -q` **1844 passed, 6 skipped,
+   0 failures**。
+5. **产物与提交**：实验分支 `exp/base-eval-20261208` 的 `cbee7238`
+   （运行代码、测试、最终组和配置对照）与 `cbb2524b`（实验计划/日志）。
+   逐图产物在 `sft_data/base_compare60_20261208/
+   autonomous_fast_legacy/batch{1,2}/`、
+   `autonomous_fast_legacy_ceon/`、
+   `comparison_fast_legacy/{summary.json,per_image.json,per_image.csv,
+   report.md,analysis.md,cases.md}`。§14.110 的完整四臂对照仍在同一
+   实验分支的 `sft_data/base_compare60_20261208/comparison/`。
+6. **结论**：快判恢复后 52/60、弃权 2，明显好于恢复前的 40/60、弃权
+   18；代价是真图误报回到 4/24，且 `41587 edited` 从 Fake 退回 Real。
+   这两项是 §14.84 文案的已知代价，不是新引入的代码缺陷。合入本版，
+   深判保持 §14.100 不变；投递修复与 SFT 留到后续。若后续更看重低
+   误报而非低弃权，应另立实验对照，不回退本轮快判默认。
