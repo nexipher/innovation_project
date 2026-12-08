@@ -11245,3 +11245,93 @@ trace 和评测脚本留在实验分支 `exp/base-eval-20261208`（结果提交
    这两项是 §14.84 文案的已知代价，不是新引入的代码缺陷。合入本版，
    深判保持 §14.100 不变；投递修复与 SFT 留到后续。若后续更看重低
    误报而非低弃权，应另立实验对照，不回退本轮快判默认。
+
+### 14.112 2026-12-08 200 图三组 Agent 基线（投递与 SFT 前）
+
+从 `main` `9cf334a3` 开评测分支 `exp/base200-baseline-20261208`，锁定
+200 张全新 JPEG-q95 五数据集清单，固定当前 main 的推理逻辑，建立投递
+改动和下一轮 SFT 之前的基线。本轮只评测，不改运行时、不启动 SFT。
+
+1. **选图**：GenImage 20 纯生成（8 个生成器）+ 20 Real；MNW 20 纯生成
+   （4 个生成器各 5）+ 20 DIV2K Real；AutoSplice 20 对同源
+   authentic+forged；Columbia 20 authentic + 20 spliced；EditBench
+   20 对生成底图 original+edited。共 200 张，真值 80 Real / 120 Fake。
+2. **排除**：扫描 27 个 worktree/评审 bundle 下 3,615 个实际运行记录、
+   选中清单、训练清单和审核处置文件；按源图单位排除 GenImage 7,677、
+   MNW 103、AutoSplice 234 个 test base、Columbia 37 个 stem、
+   EditBench 43 对。选中样本与旧 60 图、旧 200 图重叠为 0。
+3. **批次**：四批各 50 张，每批每个数据集 10 张，类别 5+5；所有组使用
+   同一清单、顺序、真值和掩码。掩码仅离线评分。
+4. **运行**：同一 RTX 4090、同一 Base Qwen `0c351dd0`、BF16、greedy、
+   non-thinking、`max_new_tokens=1024`、无 LoRA。自主快判用 §14.84
+   恢复版（FIRST LOOK/LAST CHECK/candidate_exclusion 关闭）；自主深判
+   用 §14.100（FIRST LOOK 关闭，LAST CHECK/candidate_exclusion 开启）；
+   固定深判按 PROBE→TruFor→PIM 各一次后交给同一 Qwen。PROBE/TruFor/PIM
+   先对每张图生成一次原始输出，TruFor/PIM 原始缓存和 PROBE 预计算缓存
+   供三组按实际调用取用。
+
+5. **执行结果（2026-12-08/09）**：四批各 50 张全部完成，专家、
+   快判、自主深判、固定深判均 **200/200、0 failures**；GPU 全程为
+   RTX 4090 49,140 MiB，同一 Base Qwen、解码和专家缓存。专家 fresh
+   推理合计约 37 min（PROBE 均值 0.65 s、TruFor 10.18 s、PIM 0.23 s）；
+   三组 Agent 端到端合计约 8.9 h（快判 4271.2 s、自主深判 16045.8 s、
+   固定深判 11553.3 s），加专家缓存与批次切换约 9.5 h。
+   - **总体（弃权计 200 分母）**：快判 **160/200（0.800）**、弃权 19、
+     真图误报 10/80、Fake 检出 94/120、纯生成 50/60、真实底图编辑
+     33/40、生成底图再编辑 11/20；329 次调用、一次调用判对 88、
+     4271.2 s。
+   - **自主深判**：**156/200（0.780）**、弃权 17、真图误报 9/80、
+     Fake 检出 93/120、纯生成 50/60、真实底图编辑 32/40、生成底图
+     再编辑 11/20；局部 Tampered **28/60**、局部弃权 16、局部误报
+     **12/140**、IoU **0.320**；532 次调用、一次调用判对 2、
+     16045.8 s。
+   - **固定三专家深判**：**166/200（0.830）**、弃权 2、真图误报
+     15/80、Fake 检出 101/120、纯生成 50/60、真实底图编辑 39/40、
+     生成底图再编辑 12/20；局部 Tampered **50/60**、局部弃权 1、
+     局部误报 **42/140**、IoU **0.490**；600 次调用（每张固定
+     probe→trufor→pim）、一次调用判对 0、11553.3 s。
+   - **五数据集（对/弃/真图误报）**：GenImage 快 39/0/1、自主 36/4/0、
+     固定 36/0/4；MNW 36/3/0、37/2/0、36/1/1；AutoSplice 31/2/5、
+     28/3/5、34/0/5；Columbia 31/2/4、32/1/4、35/0/5；EditBench
+     23/12/0、23/7/0、25/1/0。
+   - **局部（自主/固定）**：AutoSplice 7/20→**19/20**、IoU
+     0.164→**0.467**，局部误报 1/20→2/20；Columbia 17/20→**20/20**、
+     0.663→**0.739**，0/20→3/20；EditBench 4/20→**11/20**、
+     0.132→**0.264**，10/20→10/20；GenImage 0/0、局部误报 1/40→
+     14/40；MNW 0/0、0/40→13/40。
+   - **单专家**：PROBE 纯生成 50/60、真实底图编辑 14/40、真图误报
+     8/80；TruFor score≥0.5 39/60，map 候选框 IoU≥0.1 **54/60**、
+     bbox IoU 0.504、mask IoU 0.445，未编辑 score 误报 16/140；PIM
+     map IoU≥0.1 **49/60**、bbox IoU 0.514、mask IoU 0.448，未编辑
+     高响应面积均值 0.064（中位 0.027），无图级分数。
+   - **重点对照**：快判相对自主深判少 **203** 次调用、相对固定深判少
+     **271** 次；固定深判相对自主深判挽回局部漏检 **23** 张、丢失 1 张、
+     新增局部误报 **33** 张、移除 3 张。AutoSplice 20 张编辑图：
+     自主深判 correct 7 / 专家没测到 2 / Agent 没调用 0 / 模型没采纳
+     **11**；固定深判 correct **19** / 专家没测到 1 / Agent 没调用 0 /
+     模型没采纳 0。剩余 `autosplice__41734__edited` 是两位专家都没有
+     强证据的样本。
+   - **主要错例**：固定深判在 EditBench 有 14 张判 Real、1 张 Uncertain
+     （20 张生成原图有 10 张局部误报）；GenImage/MNW 未编辑图固定深判
+     局部误报 14/40 和 13/40；三组真图误报均以 AutoSplice authentic
+     为主（各 5 张）。快判弃权集中在 EditBench（12 张）和 MNW（3 张）。
+   - **产物**：`sft_data/five_dataset_200_20261208/` 下
+     `samples_200.json`、`samples_200.csv`、`selection.md`、
+     `excluded_sources.json`、`run_config.json`、
+     `experts/batch{1,2,3,4}/`、`batch{1,2,3,4}/{fast,auto_deep,
+     fixed_deep}/`（含 records、records.jsonl、traces、run_meta）、
+     `comparison/{summary.json,per_image.json,per_image.csv,report.md,
+     analysis.md,cases.md}`、`logs/`；脚本
+     `scripts/{build_five_dataset_200.py,run_experts200.py,
+     run_agent200.py,run_batch200.sh,analyze_base200.py,
+     make_cases200.py,eval200_common.py}`。原始专家缓存
+     `cache/` 约 1.5 GB，按 `.gitignore` 留在本机。
+6. **结论**：本轮建立了投递改动和 SFT 之前的 200 图基线。快判最便宜
+   （329 次调用、4271 s），固定深判总体最高（166/200）且局部召回最高
+   （50/60、IoU 0.490），但真图误报 15/80、局部误报 42/140；自主深判
+   总体 156、局部 28/60、局部弃权 16，未超过快判。最该处理的三个缺口：
+   （a）模型对已返回的同区 TruFor/PIM 强证据的采纳（AutoSplice 11 张
+   没采纳）；（b）固定三专家在 GenImage/MNW 未编辑图上的局部误报
+   （新增 26/80）；（c）EditBench 生成底图的总体真假与 generated
+   original 的局部误报。本轮固定 main 推理逻辑，不改投递、不改结案
+   规则、不启动 SFT。
