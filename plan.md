@@ -10949,4 +10949,92 @@ max_length=28,000；视觉塔冻结并在 `no_grad` 下前向；全部专家图�
    因超过 GitHub 单文件 100 MB 限制未入库；配置、tokenizer 和 sha256
    清单已提交。
 
+### 14.108 2026-12-08 新版 Base 60 图自主深判与旧版对照
+
+在 `exp/sft-deep-evidence-20261206`、以 `2f335740` 的推理管线运行
+（工作提交 `a69b39fa` 相对 `2f335740` 只有文档、脚本和 SFT 产物，
+`mllm/state_machine/experts/utils/main.py/config.py` 无差异），使用原版
+Qwen3-VL-8B-Instruct，不加载 LoRA。复用 §14.100 锁定的 60 张图、真值和
+两个 30 图批次；推理配置沿用 §14.107 的新版 Base：PROBE、TruFor、PIM
+均可自主调用，FIRST LOOK=false、LAST CHECK=true、
+candidate_exclusion=on、greedy、non-thinking、max_new_tokens=1024，
+同一 baseline60 专家缓存和计时口径。12 图对照只作参考，本轮 60 张全部
+用同一配置实跑。
+
+1. 先跑前 30 张；确认 **30/30 完成且没有运行错误**后，再跑后 30 张。
+   模型正常输出的 Uncertain 计弃权，不算运行失败；若出现运行错误，
+   先报告具体问题和已完成进度。
+2. 复用 §14.100 中 `41cb7b67` 的旧版 Base 记录，按 sample_id 逐图
+   对照。汇报总体和五个数据集各自的判对数、弃权、真图误报、局部
+   Tampered 检出、未编辑图局部误报、定位 IoU、各专家调用次数和端到端
+   耗时；弃权计入分母并单列，IoU 沿用旧版 bbox→mask-bbox 口径。
+3. 重点列出新版改对、改错、由明确结论变为弃权的样本，结合实际工具
+   调用和模型原文说明原因。
+4. 产物：`sft_data/deep60_newbase_20261208/`（`samples_60.json`、
+   `manifests/`、`run_config.json`、`batch{1,2}/records/traces/日志`、
+   `comparison/{summary,per_image,report,analysis,cases}`）；更新
+   `plan.md`、操作日志，提交并推送实验分支。本轮到新版与旧版 Base
+   对照为止；固定三专家、单专家对照、合并 main 和新一轮 SFT 放在后续。
+
+5. 执行结果（2026-12-08）：GPU 为 **NVIDIA GeForce RTX 4090**，
+   `nvidia-smi` 49,140 MiB、空闲 48,510 MiB；提示词哈希
+   `375f8f852ee4d4c0`。
+   - 批次 1：30/30、0 failures、83 次专家调用、2585.4 s；批次 2：
+     30/30、0 failures、81 次调用、2634.2 s。合计 **60/60、0
+     failures、164 次调用、5219.7 s**，整图字段与 verdict 同步 60/60。
+   - 总体：判对 **53→39**（弃权计分母 0.883→0.650），弃权
+     **3→19**，真图误报 **2→1**，编辑局部 Tampered **9→10**，
+     未编辑局部误报 **6→2**；IoU mask-bbox **0.3519→0.3385**，
+     mask-pixel **0.3104→0.2853**。
+   - 各专家调用：probe 58→58、trufor 60→60、PIM **39→46**；
+     端到端 6262.3→5219.7 s（旧 Base 跑在 RTX 4080 SUPER 31.48 GiB，
+     新版跑在 RTX 4090 49,140 MiB，耗时含硬件差异）。
+
+   | 数据集 | 总体旧→新 | 弃权 | 真图误报 | 局部 Tampered | 局部误报 | IoU | 调用 | 耗时 s |
+   |---|---|---:|---:|---:|---:|---:|---:|---:|
+   | GenImage | 10/12→7/12 | 1→5 | 1/6→0/6 | 0/0→0/0 | 2/12→0/12 | —→— | 30→30 | 1166.5→1179.9 |
+   | MNW | 11/12→8/12 | 1→4 | 0/6→0/6 | 0/0→0/0 | 1/12→0/12 | —→— | 34→35 | 1621.8→1212.9 |
+   | AutoSplice | 9/12→6/12 | 1→4 | 1/6→1/6 | 0/6→2/6 | 0/6→1/6 | 0→0.1430 | 30→34 | 966.7→957.5 |
+   | Columbia | 11/12→8/12 | 0→4 | 0/6→0/6 | 5/6→4/6 | 0/6→0/6 | 0.8160→0.6532 | 28→31 | 1053.3→772.6 |
+   | EditBench | 12/12→10/12 | 0→2 | 0/0→0/0 | 4/6→4/6 | 3/6→1/6 | 0.2397→0.2195 | 35→34 | 1453.9→1096.7 |
+
+   - 改判分类：总体**改对 0**；**改错 1**（`autosplice__51724__authentic`，
+     旧 Real/Uncertain → 新 Fake/Tampered，只调 probe+trufor，用 TruFor
+     区域 0.715/可靠性 0.475 + “镜片反射光学不匹配”升级为局部编辑，
+     是新版唯一真图误报）；**明确结论→弃权 13**（9 张真图：
+     e283dbf2、0879、62b0de4a、0858、0824、41587 authentic、55762
+     authentic、Columbia sub_11/sub_04 authentic；2 张编辑：
+     Columbia sub_18 edited、EB 110 edited；2 张生成：SD14 977、
+     EB 016 original）；**错误之间变化 3**（67476 authentic
+     Fake→Uncertain，3aac Fake/Tampered→Uncertain/Not，Columbia
+     sub_15 edited Real/Not→Uncertain/Uncertain）。
+   - 原因：低 PROBE 已不再建立 Real，模型需要靠局部 Not tampered 或
+     视觉证据建立 Real；实际中它常把局部写成 Uncertain（“没有具体内容
+     变化”），于是总体 Uncertain。新版有 **9 条**记录在已测
+     probe/trufor/pim 后仍写“局部未测量/无局部工具测量/局部编辑未
+     验证”（旧版 1 条），report 与 tool_status 矛盾，直接造成一批
+     本可判 Real/Not tampered 的样本弃权。PIM 调用 39→46，但 PIM
+     无图像级分数、无可靠性，模型常写“局部证据不足”。水印方面，
+     EB 024/045/016 的旧局部误报被压掉或降为 Uncertain，但
+     `EB 081 original` 新版把右下角水印响应判成局部 Tampered，仍是
+     新的水印误报。`51724` 则是去掉低 PROBE 的 Real 支撑后，用中等
+     可靠性局部响应反向过冲。
+   - 局限：旧 Base 为 `41cb7b67`、RTX 4080 SUPER 31.48 GiB、提示词
+     `95344298668892b8`；新版为 RTX 4090 49,140 MiB、提示词
+     `375f8f852ee4d4c0`。两组共享专家缓存、贪心/非 thinking 和同一
+     LAST CHECK/candidate_exclusion 开关，但硬件和提示词都不同，
+     不是纯受控实验；§14.107 的 12 图 Base 跑在 vGPU-48GB，不能与本轮
+     逐图强行对齐。
+   - 产物：`sft_data/deep60_newbase_20261208/run_config.json`、
+     `samples_60.json`、`manifests/`、`batch{1,2}/records.json|jsonl`、
+     traces、日志；`old_records.json`、`new_records.json`；
+     `comparison/{summary.json,per_image.json,per_image.csv,report.md,
+     analysis.md,changes.md,cases.md,findings.md}`。逐条原文和 trace
+     在 `changes.md`/`cases.md`。
+   - 本轮不重跑旧版、不改推理规则、不启动固定三专家/单专家对照/
+     合并 main/新一轮 SFT。
+
+   本轮代码/结果提交 `15988977`，推送
+   `origin/exp/sft-deep-evidence-20261206`。
+
 
