@@ -80,7 +80,7 @@ def _model_confidence(value) -> float:
     return round(number, 4)
 
 
-def _state_line(token: dict) -> str:
+def _state_line(token: dict, request_mode: str = "deep") -> str:
     """
     One expert, one line — and **only what the model actually received**.
 
@@ -97,7 +97,7 @@ def _state_line(token: dict) -> str:
     those fields.
     """
     if token.get("model_delivered") == "slim":
-        pack = EvidenceTokenizer.model_visible(token)
+        pack = EvidenceTokenizer.model_visible(token, request_mode=request_mode)
         score = pack.get("score") or {}
         if pack.get("status") == "failed":
             return (f"  - {pack.get('expert')}（{pack.get('evidence_id')}）："
@@ -1030,7 +1030,8 @@ class ForensicStateMachine:
                 continue
             if self._capability_key(token.get("source")) != "whole_image_origin":
                 continue
-            pack = EvidenceTokenizer.model_visible(token)
+            pack = EvidenceTokenizer.model_visible(
+                token, request_mode=self._request_mode)
             score = pack.get("score") or {}
             if score.get("direction_for_this_value") == "Real":
                 return True
@@ -1794,7 +1795,9 @@ class ForensicStateMachine:
                         # 执行状态 + 测量范围 + 适用条件；完整 token 仍在 evidence_chain
                         # 与 trace 里，供账本、转换与人工复核。
                         evidence_json = EvidenceTokenizer.to_json(
-                            EvidenceTokenizer.model_visible(evidence_token))
+                            EvidenceTokenizer.model_visible(
+                                evidence_token,
+                                request_mode=self._request_mode))
                         self._logger.add_conversation_turn("user", evidence_json)
                         conversation.append({"from": "user", "value": evidence_json})
                     elif self._evidence_injection == "image":
@@ -1818,7 +1821,9 @@ class ForensicStateMachine:
                         })
                     else:  # "text+image" (default) —— 同样只投递精简包
                         evidence_json = EvidenceTokenizer.to_json(
-                            EvidenceTokenizer.model_visible(evidence_token))
+                            EvidenceTokenizer.model_visible(
+                                evidence_token,
+                                request_mode=self._request_mode))
                         self._logger.add_conversation_turn(
                             "user", evidence_json, image_paths=artifact_rels or None
                         )
@@ -2188,8 +2193,8 @@ class ForensicStateMachine:
                         }
                         note = (
                             "[System: 快判 Real 复核：当前唯一有效测量是 PROBE "
-                            "低分，没有有效局部测量。PROBE 低分只减弱整图 AI "
-                            "生成嫌疑，不能单独建立 Real，也不能回答是否存在后续局部编辑。局部编辑可能"
+                            "低分，没有有效局部测量。PROBE 低分只支持真实拍摄"
+                            "倾向，不能回答是否存在后续局部编辑。局部编辑可能"
                             "肉眼难以察觉；画面看起来自然、找不到明显接缝，"
                             "都不能单独作为排除局部编辑的依据。请判断一次局部"
                             "测量是否可能改变总体结论：若可能，自主选择一位"
@@ -3170,7 +3175,7 @@ class ForensicStateMachine:
             "动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有"
             "能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部"
             "编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。"
-            "低 PROBE 只减弱整图 AI 生成嫌疑，不排除局部编辑，也不影响局部判断。"
+            "低 PROBE 只支持拍摄来源，不影响局部编辑判断。"
             "若要排除强响应，"
             "必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；"
             "“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。"
@@ -3444,7 +3449,8 @@ class ForensicStateMachine:
         def tool_id(source: str) -> str:
             return names.get(source) or cap_registry.call_id_for_source(source) or source
 
-        lines = [_state_line(token) for token in evidence_chain]
+        lines = [_state_line(token, request_mode=request_mode)
+                 for token in evidence_chain]
         # "Failed" means executed and failed; "untried" means served and never
         # executed.  They are different gaps and the note keeps them apart.
         failed_sources = {

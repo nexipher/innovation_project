@@ -257,7 +257,7 @@ class EvidenceTokenizer:
                           "artifact_meaning", "map_coordinates", "artifact_layout")
 
     @classmethod
-    def model_visible(cls, token: dict) -> dict:
+    def model_visible(cls, token: dict, request_mode: str = "deep") -> dict:
         """
         The slim pack: what the model is shown, versus what the trace keeps.
 
@@ -715,35 +715,52 @@ class EvidenceTokenizer:
             score["direction"] = "未登记（无已核实的尺度与方向）"
         else:
             semantics = record["raw_score"]
+            legacy_fast_probe = (
+                request_mode == "fast" and call_id == "probe")
             score.update({
                 "range": semantics["range"],
                 "direction": semantics["direction"],
                 "is_calibrated_probability": False,
                 "threshold": record["threshold"]["value"],
                 "threshold_chosen_on": record["threshold"]["chosen_on"],
-                "raw_band": raw_score_band(
-                    raw, record.get("raw_band_notes")),
+                "raw_band": raw_score_band(raw) if legacy_fast_probe else
+                raw_score_band(raw, record.get("raw_band_notes")),
             })
-            # 判定**这个值**所用的那条规则的说明排在最前：适用限制要跟着分数走，
-            # 而不是躺在一段没人更新的提示词里。
-            try:
-                value_direction, rule = direction_for_value(source, float(raw))
-                # 该值的**结论**进 score（模型据此判断这个数值能不能定方向）
-                score["direction_for_this_value"] = value_direction
-                if rule.get("prompt_note"):
-                    reading_parts.append(rule["prompt_note"])
-            except (SemanticsError, TypeError, ValueError):
-                pass
-            # 只有给模型看的那一句（prompt_note）进包。`usage_conditions` 与
-            # `limits` 是**内部**说明（含 bootstrap 数值、写法要求），把它们拼进
-            # 模型输入就是把我们写给自己的话当成证据条件——这一处曾经就是这样。
+            if legacy_fast_probe:
+                # §14.84 fast mode: the PROBE wording is the threshold rule and
+                # the generic five-bin reading aid.  §14.99+ five-band delivery
+                # remains the deep-mode contract.
+                from mllm.legacy_fast_policy import (
+                    PROBE_HIGH_NOTE, PROBE_LOW_NOTE, PROBE_PROMPT_NOTE,
+                )
+                threshold = float(record["threshold"]["value"])
+                above = isinstance(raw, (int, float)) and float(raw) >= threshold
+                score["direction_for_this_value"] = (
+                    "AI-generated" if above else "Real")
+                reading_parts.append(
+                    PROBE_HIGH_NOTE if above else PROBE_LOW_NOTE)
+                reading_parts.append(PROBE_PROMPT_NOTE)
+            else:
+                # 判定**这个值**所用的那条规则的说明排在最前：适用限制要跟着分数走，
+                # 而不是躺在一段没人更新的提示词里。
+                try:
+                    value_direction, rule = direction_for_value(source, float(raw))
+                    # 该值的**结论**进 score（模型据此判断这个数值能不能定方向）
+                    score["direction_for_this_value"] = value_direction
+                    if rule.get("prompt_note"):
+                        reading_parts.append(rule["prompt_note"])
+                except (SemanticsError, TypeError, ValueError):
+                    pass
+                # 只有给模型看的那一句（prompt_note）进包。`usage_conditions` 与
+                # `limits` 是**内部**说明（含 bootstrap 数值、写法要求），把它们拼进
+                # 模型输入就是把我们写给自己的话当成证据条件——这一处曾经就是这样。
+                if record.get("prompt_note"):
+                    reading_parts.append(record["prompt_note"])
             if record.get("measured_performance"):
                 # Measured performance travels as a structured field, not as
                 # another number in the prose: it is context for weighing the
                 # expert, not a measurement of this image.
                 score["measured_performance"] = dict(record["measured_performance"])
-            if record.get("prompt_note"):
-                reading_parts.append(record["prompt_note"])
 
         visible = {
             "evidence_id": token.get("evidence_id"),
