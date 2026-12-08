@@ -9817,3 +9817,98 @@ call/verdict；`strip_prose`、`parse_verdict`、`has_verdict`、`has_call`、
    `origin/exp/base-eval-20261208`。main 后续已回填 §14.91–§14.108 并把
    合并记录重编号为 §14.109；本分支合入时本节的 §14.92 需改为 §14.110，
    避免与回填历史重号。
+
+### 14.93 2026-12-08 快判恢复 §14.84 策略（深判保持 §14.100）
+
+在 `exp/base-eval-20261208`（`94653ec7`）上保留 §14.92 的四臂 60 图
+记录，新增独立提交：按 `request_mode` 分流快判与深判策略。快判恢复
+§14.84（`7dc5f54c`，运行时 `52785626`）的系统提示、PROBE 证据措辞、
+局部专家返回后的提示和低 PROBE 的 `Real` 复核文案；深判沿用已合入
+main 的 §14.100（`41cb7b67`）。两种模式继续共用三个专家、工具执行和
+现有顶层动作解析，不改专家实现、调用协议和动作解析。
+
+1. **改动位置**：
+   - `mllm/legacy_fast_policy.py`（新增）：冻结 §14.84 fast 提示的四个
+     片段（PROBE action、`REAL`、规则 7、规则 10/11）和三条 PROBE
+     阅读说明；`restore_fast_prompt()` 只替换这些块，缺少 probe 的
+     fast 提示跳过 PROBE action 替换，其他块缺失时报错而不是静默降级。
+   - `mllm/message_builder.py`：提示组装完成后仅 `request_mode="fast"`
+     调用 `restore_fast_prompt()`；deep 路径不变。
+   - `state_machine/evidence_tokenizer.py`：`model_visible()` 增加
+     `request_mode`（默认 `deep`）。fast + probe 使用旧的方向句
+     （`Real` / `AI-generated`）、旧的高/低分说明和通用五档 note；
+     deep PROBE 继续使用 §14.100 的 `raw_band_notes` 五档说明。
+   - `state_machine/controller.py`：`_state_line()` 接收 `request_mode`，
+     状态行、`_whole_measurement_low` 和三条证据投递路径都传入当前
+     模式；fast 恢复两条旧文案——低 PROBE `Real` 复核的
+     `PROBE 低分只支持真实拍摄倾向…` 和局部工具返回提示的
+     `低 PROBE 只支持拍摄来源…`。deep 文案不变。
+   - `experts/score_semantics.json` 与 §14.84 的差异逐项核对后保留
+     §14.100 版本：该文件仍是 deep PROBE 五档 note 和方向规则的唯一
+     来源；fast PROBE 的模型可见措辞在 tokenizer 的 legacy 分支覆盖，
+     不经过该文件的 `prompt_note`，因此本轮不需要改 JSON，也不会让
+     fast 读到“低档不建立 Real”的深判措辞。
+   - `tests/test_legacy_fast_policy.py`（新增）锁定 fast/deep 提示哈希、
+     两种模式的 PROBE 证据包；`tests/test_fast_real_guard.py`、
+     `tests/test_request_mode_prompt.py` 的 fast 断言改回 §14.84 原文。
+2. **一致性核对**：
+   - fast 提示 `build_forensic_prompt(("probe","trufor","pim"), "fast")`
+     哈希 **`7d4bfa117fab7a84`**，与 §14.84 运行版本逐字一致。
+   - deep 默认提示哈希 **`95344298668892b8`**，deep 三专家子集哈希
+     **`58355f92451b7248`**，均与 §14.100 一致。
+   - deep 代表性 PROBE 证据包仍含五档 note（`大幅减弱整图 AI 生成
+     嫌疑`）和 `lower bins weaken` 阅读句；fast PROBE 证据包回到
+     `A low score points to Real` 和通用五档 note。
+   - 全量 `pytest -q`：**1843 passed, 6 skipped, 0 failures**。
+3. **评测条件**：同一批 60 张 JPEG-q95（`samples_60_normalized.json`）、
+   同一 Base Qwen `Qwen3-VL-8B-Instruct@0c351dd0`、BF16、greedy、
+   non-thinking、`max_new_tokens=1024`、同一 baseline60 专家缓存；
+   tools=probe/trufor/pim，FIRST LOOK=false、fast_first_look=false、
+   fast_real_guard=false、LAST CHECK=false。为与 §14.84 快判口径一致，
+   `candidate_exclusion=false`（该开关同时影响 fast 的候选后续提示）。
+   恢复前的 40/60 记录是 `candidate_exclusion=true`；为隔离这个差异，
+   另保留同一恢复提示 + `candidate_exclusion=true` 的中间运行
+   **54/60、弃权 1、真图误报 3/24**（`autonomous_fast_legacy_ceon/`），
+   不作为最终结果。最终组两批各 30/30、0 failures，跑在
+   **RTX 4090 49,140 MiB**。
+4. **执行结果（2026-12-08）**：
+   - 恢复后快判：**52/60（0.867）**、弃权 **2**、真图误报 **4/24**、
+     整图生成底图判 Fake 23/24、纯整图生成 17/18、生成底图+编辑 6/6、
+     真实底图编辑 10/12；93 次调用（均值 1.55）、一次调用判对 32、
+     端到端 **1242.3 s**；首调 probe 55 / pim 2 / trufor 3。
+   - 三臂对照：§14.84 51/60、弃权 3、真图误报 4/24、93 调用、一次
+     调用判对 32、1693.4 s；恢复前 40/60、弃权 18、真图误报 1/24、
+     93 调用、一次调用判对 30、1423.7 s。
+   - 五数据集（判对/弃权、真图误报）：GenImage 11/12、0、1；
+     MNW 10/12、1、1；AutoSplice 9/12、0、2；Columbia 11/12、0、0；
+     EditBench 11/12、1、0。Fake 分项：GenImage 整图 6/6；MNW 6/6；
+     AutoSplice 真实底图编辑 5/6；Columbia 5/6；EditBench 纯生成 5/6、
+     生成底图+编辑 6/6。
+   - 11 张原先 `Real→Uncertain` 的真图：回到 `Real` **10/11**，仍
+     `Uncertain` 0，改判 `Fake` **1**（`eb70b946`，probe→trufor，
+     TruFor 0.634 高响应）。重点样本：`3aac` Uncertain→Real→**Real**、
+     `41587 authentic` Uncertain→Real→**Real**（均保住）；
+     `41587 edited` Real→Fake→**Real**（丢失，旧文案把低 PROBE 重新
+     当作 Real 倾向，压过同区 TruFor 证据）。
+   - 其他错误：真图误报 `eb70b946`、`0857`、`44747 authentic`、
+     `67476 authentic`（后三张为高/中 PROBE 单调用回归）；`0879`
+     Real→Uncertain、`Columbia sub_15 edited` Real、`EB 016 original`
+     Fake→Uncertain。没有“专家没测到/Agent 没调用”类新问题；快判
+     不输出局部框。
+   - 产物：`sft_data/base_compare60_20261208/autonomous_fast_legacy/
+     batch{1,2}/`（最终组）、`autonomous_fast_legacy_ceon/`（配置
+     对照，保留）、`comparison_fast_legacy/{summary.json,per_image.json,
+     per_image.csv,report.md,analysis.md,cases.md}`；脚本
+     `scripts/run_fast_eval60.py`（新增 30 张清单运行器并把
+     candidate_exclusion 固定为 false）、`scripts/compare_fast_legacy60.py`
+     （新增三臂对照）。逐图原文见 `comparison_fast_legacy/cases.md`，
+     完整分析见 `comparison_fast_legacy/analysis.md`。
+5. **结论与建议**：恢复后 52/60、弃权 2，接近并略优于 §14.84 的
+   51/60、弃权 3，明显好于恢复前的 40/60、弃权 18；代价是真图误报
+   从 1 回到 4/24（与 §14.84 同量级），并丢掉 `41587 edited`。提示与
+   证据包已逐字对齐 §14.84，deep 未动。**建议合入这版快判恢复，但
+   接受真图误报 4/24 和 `41587 edited` 退回 Real 这两个代价；如果
+   低误报优先于低弃权，则应保留恢复前版本。** 等用户看完结果再决定
+   是否合入 main；本轮不启动 SFT。main 已回填 §14.91–§14.108 并把
+   合并记录重编号为 §14.109，本分支合入时 §14.92 需改为 §14.110、
+   本节需改为 §14.111，避免重号。
