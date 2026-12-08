@@ -1,0 +1,135 @@
+{
+  "schema": "base_compare60_run_config/1",
+  "created_at": "2026-12-08T11:30:20",
+  "branch": "exp/base-eval-20261208",
+  "base_main": "7ee303e7",
+  "purpose": "Four-arm 60-image comparison on the merged 14.100 Base: autonomous fast, autonomous deep (reuse 14.100), fixed three-expert deep, and independent PROBE/TruFor/PIM.",
+  "samples": {
+    "path": "sft_data/base_compare60_20261208/samples_60.json",
+    "sha256": "e167f5ec013a661dd271daa31c50fe69e1e450237374f674c87ba51d8f0e0868",
+    "source": "§14.100 deep60_probe_bands_20261207/samples_60.json"
+  },
+  "manifests": {
+    "batch1": {
+      "path": "sft_data/base_compare60_20261208/manifests/batch1.json",
+      "sha256": "6fb7bf683057b8a301f4d6e05aa127057c02f216b2415c426af52b629cd0c30e"
+    },
+    "batch2": {
+      "path": "sft_data/base_compare60_20261208/manifests/batch2.json",
+      "sha256": "7cc34b30d917a0278cd0c903081c708a5a24c9633925961c1987c9d125dd73ad"
+    }
+  },
+  "model": {
+    "name": "Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "dtype": "bfloat16",
+    "inference_mode": "non-thinking",
+    "decoding": {
+      "temperature": 0.0,
+      "do_sample": false,
+      "max_new_tokens": 1024
+    },
+    "adapter": null
+  },
+  "autonomous_fast": {
+    "request_mode": "fast",
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_look": false,
+    "fast_first_look": false,
+    "fast_real_guard": false,
+    "last_check": false,
+    "candidate_exclusion": true
+  },
+  "fixed_deep": {
+    "request_mode": "deep",
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "fixed_calls": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "allow_followup": false,
+    "first_look": false,
+    "last_check": true,
+    "candidate_exclusion": true
+  },
+  "autonomous_deep": {
+    "request_mode": "deep",
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_look": false,
+    "last_check": true,
+    "candidate_exclusion": true,
+    "source_run": "sft_data/deep60_probe_bands_20261207",
+    "source_commit": "41cb7b67",
+    "note": "records copied; source traces remain on exp/sft-deep-evidence-20261206"
+  },
+  "experts": {
+    "probe_threshold": 0.5,
+    "trufor_score_threshold": 0.5,
+    "trufor_map_threshold": 0.5,
+    "trufor_localization_iou": 0.1,
+    "pim_map_threshold": 0.5,
+    "pim_localization_iou": 0.1,
+    "pim_image_score": null
+  },
+  "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090",
+    "total_mib": 49140,
+    "free_before_mib": 48510
+  },
+  "historical_refs": {
+    "fixed_deep": "§14.85 sft_data/five_dataset_baseline60_20261206 batch{1,2}/fixed_deep",
+    "autonomous_deep_newbase": "§14.108 sft_data/deep60_newbase_20261208"
+  },
+  "commands": {
+    "fast_batch{i}": "FORENSIC_ALLOW_GPU=1 PYTHONUNBUFFERED=1 python scripts/run_fast_eval60.py --samples sft_data/base_compare60_20261208/manifests/batch{i}.json --out sft_data/base_compare60_20261208/autonomous_fast/batch{i} --cache-dir ...",
+    "fixed_deep_batch{i}": "FORENSIC_ALLOW_GPU=1 PYTHONUNBUFFERED=1 python scripts/run_deep_eval7.py --samples .../manifests/batch{i}.json --out .../fixed_deep/batch{i} --arm fixed --fixed-calls probe,trufor,pim --cache-dir ... --last-check --candidate-exclusion on",
+    "experts": "FORENSIC_ALLOW_GPU=1 PYTHONUNBUFFERED=1 python scripts/run_single_experts60.py --samples .../samples_60.json --out .../experts --cache-dir ..."
+  },
+  "samples_normalized": {
+    "path": "sft_data/base_compare60_20261208/samples_60_normalized.json",
+    "sha256": "5bb2d4522fe6b44e47972c628415ef769a2ded2c041451b9a4fcc36574a10b9c",
+    "note": "Columbia paths rewritten to ../innovation_project_baseline60/... for the main worktree"
+  },
+  "results": {
+    "autonomous_fast": {
+      "correct": 40,
+      "abstain": 18,
+      "real_fp": 1,
+      "calls": 93,
+      "elapsed_s": 1423.7
+    },
+    "autonomous_deep": {
+      "correct": 53,
+      "abstain": 3,
+      "real_fp": 2,
+      "local_tampered": 9,
+      "local_fp": 6,
+      "calls": 157,
+      "elapsed_s": 6262.3,
+      "source": "§14.100 41cb7b67"
+    },
+    "fixed_deep": {
+      "correct": 52,
+      "abstain": 3,
+      "real_fp": 3,
+      "local_tampered": 14,
+      "local_fp": 10,
+      "calls": 180,
+      "elapsed_s": 3720.2
+    }
+  }
+}

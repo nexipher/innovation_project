@@ -9724,3 +9724,91 @@ call/verdict；`strip_prose`、`parse_verdict`、`has_verdict`、`has_call`、
 集成提交 `e6abd761`（运行时）和 `888dc758`（计划/问题清单），main 合并
 提交 `7cca7ce1`；合并后在 main 上复跑全量 `pytest -q` 仍为
 **1841 passed, 6 skipped, 0 failures**。
+
+### 14.92 2026-12-08 合入 Base 的 60 图四臂评测与单专家对照
+
+从当前 `main` `7ee303e7` 开评测分支 `exp/base-eval-20261208`，复用
+§14.100 锁定的原 60 张 JPEG-q95、真值、掩码和专家缓存，覆盖五个数据集
+的自主快判、固定三专家深判、单 PROBE/TruFor/PIM。自主深判直接复用
+§14.100 在 `41cb7b67` 上的实测记录；本轮不改推理规则、不启动 SFT。
+
+1. **自主快判**：用当前 main 默认快判配置实跑 60 张：
+   `request_mode=fast`、tools=probe/trufor/pim、FIRST LOOK=false、
+   fast_real_guard=false、fast_first_look=false、LAST CHECK=false、
+   greedy、non-thinking、max_new_tokens=1024，同一专家缓存。记录首调
+   工具、后续调用、一次调用判对数、总体/分类结果和耗时。
+2. **固定三专家深判**：每张由评测脚本按 PROBE→TruFor→PIM 各取一次
+   真实证据，再交给同一 Base Qwen 结案；沿用 §14.100 的深判参数、
+   证据投递和报告协议（LAST CHECK=true、candidate_exclusion=on、
+   greedy、non-thinking、max_new_tokens=1024）。§14.85 固定组和
+   §14.108 自主组只作历史参照。
+3. **单专家 60 张**：优先复用匹配的原始缓存，缺项补跑。PROBE 按 0.5
+   阈值对照总体真假，分开报告整图生成、局部编辑、真图的分数与判对；
+   TruFor 按 score>=0.5 统计 18 张编辑图局部检出和 42 张未编辑图局部
+   误报（误报拆真图/未编辑生成图），定位用 map>=0.5 的候选框；PIM
+   无图级分数，按 map>=0.5 的高响应区域和既有 IoU>=0.1 口径报告 18
+   张编辑图掩码命中、42 张未编辑图高响应面积与代表案例。TruFor/PIM
+   在 18 张有掩码编辑图上比较区域命中、平均 IoU 和代表漏检，漏定位
+   记 0，注明候选框/像素热图口径。
+4. 新增 60 图推理组分两批各 30 张；前 30 张正常完成后直接跑后 30 张；
+   遇运行错误先报告原因和已完成进度。
+5. 交付总表、五数据集分表、逐图对照；总体真假比较自主快判、自主
+   深判、固定三专家深判和单 PROBE；局部比较两组深判与 TruFor/PIM。
+   弃权计入分母并单列，耗时标明硬件与缓存条件；典型错例区分专家
+   没测到、Agent 没调用、模型没采纳已返回证据三种情况。
+
+产物写入 `sft_data/base_compare60_20261208/`（`samples_60.json`、
+`run_config.json`、`autonomous_fast/`、`fixed_deep/`、
+`autonomous_deep/`、`experts/`、`comparison/`）；更新 `plan.md`、
+操作日志，提交并推送评测分支。
+
+6. 执行结果（2026-12-08）：
+   - **自主快判**：两批各 30/30、0 failures；合计 **40/60（0.667）**、
+     弃权 18、真图误报 1/24、整图生成底图判 Fake 20/24、纯整图生成
+     15/18、生成底图+编辑 5/6、真实底图编辑 11/12；93 次调用、
+     1423.7 s、一次调用判对 30；首调 probe 53 / trufor 6 / pim 1。
+   - **固定三专家深判**：两批各 30/30、0 failures，每张固定
+     probe→trufor→pim 三次；合计 **52/60（0.867）**、弃权 3、真图误报
+     3/24、整图生成底图判 Fake 21/24、局部 Tampered **14/18**、IoU
+     **0.542**、未编辑局部误报 **10/42**；180 次调用、3720.2 s。
+   - **自主深判**：复用 §14.100 的 60 条记录，**53/60（0.883）**、
+     弃权 3、真图误报 2/24、局部 Tampered 9/18、IoU 0.352、未编辑
+     局部误报 6/42；157 次调用、6262.3 s（历史 RTX 4080，耗时不可与
+     新版直接比较）。
+   - 五数据集判对/弃权：GenImage 快 7/5、深 10/1、固定 10/1；MNW
+     9/3、11/1、10/1；AutoSplice 7/4、9/1、10/1；Columbia 8/3、11/0、
+     11/0；EditBench 9/3、12/0、11/0。局部：AutoSplice 深 0/6（IoU
+     0）、固定 5/6（0.554）；Columbia 深 5/6（0.816）、固定 5/6
+     （0.816）；EditBench 深 4/6（0.240）、固定 4/6（0.257）。
+   - 单专家：PROBE 纯整图生成 17/18 ≥0.5、生成底图+编辑 5/6、真实
+     底图编辑 5/12、真图 3/24 ≥0.5（0857/44747 auth/67476 auth）；
+     TruFor score≥0.5 12/18，map 候选框 IoU≥0.1 **16/18**、IoU
+     0.574、mask IoU 0.513，未编辑 score 误报 3/42（真图 2、未编辑
+     生成 1）；PIM map 候选框 IoU≥0.1 **14/18**、IoU 0.515、mask IoU
+     0.426，未编辑高响应面积均值 0.081（中位 0.032），无图级分数、
+     不按二分类误报统计。
+   - 典型错例：专家没测到 `EB 045 edited`（TruFor 0.191/PIM IoU
+     0.088）；专家定位没覆盖 `55762 edited`（TruFor 0.858 但 IoU
+     0.041）；Agent 没调用最强证据 `67476 edited`（PIM IoU 0.874，
+     自主组只调 probe→trufor）；模型没采纳 `41587/44747/63067/
+     EB 024 edited`（TruFor/PIM 已返回覆盖真值区的响应）；高 PROBE
+     真图 `67476 authentic` 三臂均误报 Fake；Imagen 水印
+     `EB 024 original` 两组深判都判局部 Tampered。
+   - 快判/固定深判跑在 **RTX 4090 49,140 MiB**，自主深判是 §14.100
+     在 RTX 4080 SUPER 31.48 GiB 上的历史记录；三组共享 baseline60
+     专家缓存。Columbia 的 12 张路径按 §14.100 manifest 改写到
+     `../innovation_project_baseline60/...`，单专家使用
+     `samples_60_normalized.json` 重跑后才覆盖全部 60 张。
+   - 产物：`run_config.json`、`samples_60_normalized.json`、
+     `autonomous_fast/batch{1,2}/`、`fixed_deep/batch{1,2}/`、
+     `autonomous_deep/{records,verdict_regions}.json`、`experts/`、
+     `comparison/{summary.json,per_image.json,per_image.csv,report.md,
+     analysis.md,cases.md,error_types.json}`；脚本
+     `scripts/run_fast_eval60.py`、`scripts/run_single_experts60.py`、
+     `scripts/compare_base_arms60.py`。逐图原文和 trace 见
+     `comparison/cases.md`，完整分析见 `comparison/analysis.md`。
+   - 结论：自主深判总体最好（53/60），固定深判局部召回最高
+     （14/18、IoU 0.542）但局部误报 10/42；快判最快但 18 弃权、1 张
+     真图误报。单专家 TruFor 局部定位最强（16/18、0.574），PIM 次之
+     （14/18、0.515），PROBE 对整图生成强、对真实底图局部编辑几乎
+     无能力。本轮不改推理规则、不改投递、不启动 SFT。
