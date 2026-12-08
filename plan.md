@@ -9683,7 +9683,1367 @@ call/verdict；`strip_prose`、`parse_verdict`、`has_verdict`、`has_call`、
 `test_single_action_protocol.py` 69 passed；全量 `pytest -q` 1826 passed,
 4 skipped，0 failures。修复分支保留在 `8e8f179`。
 
-### 14.91 2026-12-08 §14.100 深判 Base 合入 main
+> **回填说明（2026-12-08）**：以下 §14.91–§14.108 从实验分支
+> `exp/sft-deep-evidence-20261206`（`e3ab68f6`）回填，保留当时编号和
+> T1–T12 引用；这些实验的代码、SFT/LoRA、训练与批量 trace 未合入 main。
+> §14.100 是当前 Base；§14.101 之后是未合并的 PROBE 投递/SFT/LoRA 改动。
+> main 原 §14.91 合并记录因插入实验历史，重编号为 §14.109。
+
+### 14.91 2026-12-06 深判局部证据 SFT 材料与 dry-run
+
+从 main `cd2e0f20` 开 `exp/sft-deep-evidence-20261206`，准备下一轮深判
+LoRA 小试，不启动训练。选 36 条 train-split 真实轨迹，三类各 12：
+强证据支持编辑 12、具体同区反证 12、证据仍有歧义 12。来源只取此前的
+train split（`sft_candidates_20261127`、`sft_deep_local_20261202` 及其
+`coverage_contrast`/`trufor_region`），60 图回归集与此前 validation/test
+源图按源图隔离；`isolation.json` 记录与 60 图源键的交集为空。清单记录
+来源、已调用专家、区域证据、目标动作和结论。
+
+材料保留原图、真实专家返回和当时投递的证据图；只监督局部专家返回后的
+一个 assistant 目标轮。强证据 12 条目标为局部 Tampered/总体 Fake（含
+单 TruFor 强异常+高可靠，以及 TruFor/PIM 同区互证）；同区反证 12 条目标
+为局部 Not/Uncertain，要求写出具体结构解释热区；歧义 12 条中 8 条目标
+为实际 `call_pim`，4 条目标为有理由的 Uncertain。目标轮覆盖判读文字和
+实际一个调用或裁决。
+
+dry-run 用 Qwen3VLProcessor + `assistant_spans` 验证：36/36 通过；目标轮
+是最后一个 assistant turn，其 span 全部计入 supervised tokens；证据 user
+turn 全部存在于输入、未截断；输入 11.6k–15.2k tokens，本批
+`max_length=20000`（10k 时全部超长，dry-run 明确拒绝截断，故为这批提高
+上下文上限，不改训练代码）。逐图信息在 `candidates.json`、`candidate_list.md`、`isolation.json`、
+`dry_run.json`、`dry_run.md`；每类两条图文代表轨迹在
+`representatives.md`。
+
+后续方案：沿用已跑通的 attention + MLP LoRA（q/k/v/o + gate/up/down，
+rank/alpha 与现有代码一致），用同一版代码、模型和专家池比较 Base 与
+LoRA 的自主深判；评价顺序为编辑局部 Tampered 检出、定位 IoU、未编辑图
+局部误报，再看补测次数、弃权和格式失败。现有 60 图作为回归，另留独立
+新源图验证泛化。训练、评测和 SFT 均未启动。
+
+### 14.92 2026-12-06 深判 SFT 候选修订与审核页
+
+> 本节记录第一次修订；其中关于 PROBE 的整图监督已由 §14.93 取代。
+
+在 `exp/sft-deep-evidence-20261206`、以 `c1b83a2` 的 §14.91 材料为基础
+修订，本轮仍不启动训练。三类各 12 条保持不变，但替换、重写和重新标注了
+目标轮，并将审核页与图片一并提交。
+
+1. 反证图替换：移除 A2 孔雀图 `genimage__SD14__084_sdv4_00020`，换成
+   `autosplice__67006__authentic__q95`。该图是 AutoSplice Authentic 真值、
+   train split；真实轨迹的 TruFor 峰值为 0.812，高响应落在眼镜框、镜片边缘、
+   眉骨和帽檐阴影，属真实肖像细结构，不是内容替换边界。目标按局部
+   Not tampered、整图 Uncertain 修订。`isolation.json` 复核：与 60 图回归
+   源键无交集；另与 lora validation、coverage_contrast holdout、
+   deep_eval24、multiregion24、five_dataset_screen40、base200 逐一比对均无
+   重合；替换图 train split 为 `train`。
+
+2. 目标答复修订：40745 删掉“这是一张局部拼接图”的旧先验；TruFor 请求框
+   只落在牌组左上方小片区域，改用 PIM 高响应区把 bbox 改为
+   `[91,141,821,961]`，只确认牌组区域 Tampered，空白横牌具体来源和其余
+   画面仍不确定。54029 用 PROBE 0.7219 的实际原始分说明整图 Uncertain，
+   不再写“没有独立整图来源支撑”，改为“PROBE 未校准/不定位，局部编辑可能
+   抬升该分数”。同类问题一并修正：强证据中高 PROBE 的整图结论统一写成
+   未校准整图判别分的适用性疑点；反证条目把高响应落到具体结构（眼镜框、
+   百叶窗阴影、瀑布/岩石边缘、球体高光、衣物褶皱等）；70684 的全局峰值
+   在画面右缘而非熊身，55107 改为玩具熊头部/背心结构，均按实际证据重写。
+   局部证据足以确认某一区域时，保留该区域 Tampered 和定位，并在报告写明
+   其余范围仍不确定。
+
+3. 补测样本：原先 8 条目标全为 `TruFor → PIM`（6 条真实 + 2 条脚本拟写）。
+   审核后撤销两条脚本拟写调用：55749、45722 的目标轮 TruFor 已给出高分、
+   高响应面积和较高可靠性，拟写理由却称覆盖/可靠性不足，与已收到证据
+   相反；两条改用同一真实轨迹的 final 直接结案，作为“单专家证据已够”
+   对照。现在 `call_pim` 目标为 6 条，全部来自真实轨迹；目标轮只引用当时
+   已收到的 TruFor token，PIM 当时仍可调用。真实 `PIM → TruFor` 轨迹检索到
+   2 条，但分别属于 `deep_eval24`、`multiregion24` 锁定评测源，按源图隔离
+   未纳入；train split 无该方向真实轨迹，未伪造。原拟写调用全文保存在
+   `scripted_call_review.json`，`target_provenance` 区分
+   `real_trace_target`、`revised_real_trace_target`、
+   `revised_real_trace_call`、`real_trace_direct_close`。
+
+4. 审核页：每类两条代表在同一页，共三页：`audit/strong.md`（40745、
+   54029）、`audit/counter.md`（67006、65547）、`audit/ambiguous.md`
+   （60430、55749）。每页含待检图、实际投递的 TruFor 异常图/可靠性图、
+   可用时的 PIM 异常图和修订后目标答复；图片在
+   `audit_assets/<sample>/`，页面用仓库内相对路径，GitHub 可直接查看。
+   入口 `audit/README.md`，代表清单 `representatives.md`，补测审核
+   `supplemental_call_audit.{md,json}`。
+
+5. dry-run：`scripts/dry_run_deep_evidence_sft.py --max-length 20000`
+   36/36 通过；目标动作 30 verdict + 6 call PIM；输入 11,686–15,237 tokens，
+   目标 supervised tokens 173–529；每条目标轮都是最后一个 assistant turn，
+   其 span 计入 loss，证据 user turn 全部存在于输入，未截断。最长仍为
+   56646（15,237 tokens）。训练、评测和 SFT 均未启动。
+
+### 14.93 2026-12-06 PROBE 监督答复修订
+
+> 本节记录第二次修订；其“整图 AI-generated / Uncertain”字段口径已由 §14.94 的总体真伪口径取代。
+
+在 `exp/sft-deep-evidence-20261206`、以 §14.92 的 36 条材料为基础，只修
+训练目标中关于 PROBE 的整图监督；运行时提示、工具规则、证据返回和源图
+均未改，不启动训练/评测。
+
+优先审阅 9 条“PROBE > 0.5、旧整图 Uncertain”的强局部证据样本：
+54029、45749、69868、48251、45914、64223、72548、40745、56646。修订
+原则：
+
+1. PROBE 高分明确写成支持整图 AI-generated 的正向证据；不再用“未校准”
+   “不定位”“只有一个全局专家”单独作为弃权理由。
+2. 保留整图 Uncertain 时，必须写出原图中已看到的具体反证（树皮/草地/
+   水面、毛发/水花、发丝/墙面、落叶/容器、舞台地面/光斑等），并说明该
+   PROBE 分数在本案的适用性疑点：局部专家已确认异常只在某一区域，PROBE
+   是整图分数，无法区分整帧生成与真实照片中的局部合成插入。
+3. 局部编辑与整图来源独立判断；局部证据足以确认区域时仍保留 Tampered、
+   bbox 和总体 Fake。掩码、数据集标签和事后真值不写入目标依据。
+4. 没有替换源图；36 条来源和三类各 12 条保持不变。所有优先样本都能用
+   当时已有证据写出可信整图监督，故未触发替换。
+
+整图标签变化 4 条：40745、45749、45914、56646 由 Uncertain 改为
+AI-generated（PROBE 0.9988/0.9994/0.9899/0.9963 接近饱和，局部编辑覆盖
+主体，画面中没有能排除整帧生成的具体结构）；局部仍 Tampered，总体 Fake。
+保留 Uncertain 5 条：54029（0.7219）、69868（0.8101）、48251（0.9308）、
+64223（0.5434）、72548（0.8643），均按上述具体反证/适用性理由重写。
+其余 PROBE 高分且旧 Uncertain 的 41158（0.9758）、67006（0.5527）、
+45883（0.9802）也按具体原图反证保留 Uncertain；低 PROBE 或无 PROBE 的
+样本标签未改。
+
+结果文件：`candidates.json`、`candidate_list.md`、新
+`probe_revision_audit.{md,json}`（逐条旧/新整图标签、PROBE 分数、旧/新
+report 和修订摘要）、`audit/{strong,counter,ambiguous}.md` 与
+`audit/README.md` 同步重渲染。复核 `scripts/build_deep_evidence_sft.py`
+后可重建全部材料。
+
+dry-run：`--max-length 20000` 36/36 通过；目标动作 30 verdict + 6 call PIM；
+输入 11,686–15,237 tokens，目标 supervised tokens 173–529；目标轮计入
+loss，证据未截断。训练、评测和 SFT 均未启动，等待审核。
+
+
+### 14.94 2026-12-06 深判总体真伪口径统一与 SFT 候选重写
+
+在 `exp/sft-deep-evidence-20261206`、以 `b6bbca9`（§14.93）为基础，先统一
+深判输出与评分口径，再按新版重写 36 条 SFT 候选；只改代码、训练材料和回归，
+不启动训练，不重跑 60 图。运行时专家选择、预算和热图投递逻辑保持不变。
+
+1. 深判输出：模型只写唯一的总体 `verdict`（Real / Fake / Uncertain）、
+   局部 `local_manipulation`、`suspicious_regions`、`certainty`、
+   `primary_evidence`、`synthesis`、`report`。模型不再写
+   `whole_image_generation`；控制器采纳最终 verdict 后，把同一个值填入该
+   兼容字段，并写 `output_schema=deep_overall_truth_v1`、
+   `whole_image_generation_semantics=overall_truth`。PROBE 仍按真实 token
+   引用：高分支持总体 Fake，低分支持总体 Real，但不再转换成“整图由 AI
+   生成”的独立分项。局部 Tampered 时总体必须 Fake；覆盖/结案检查对
+   “总体非 Fake + 局部 Tampered”“总体 Real + PROBE 指向 Fake”“总体
+   Fake 无局部 Tampered 且无整图支持”做定向纠错，不静默改写标签。
+
+2. 提示与校验：`mllm/message_builder.py` 的 deep schema/guidance/规则改为
+   总体真伪口径；fast 分支保持只输出总体真伪。`utils/joint_verdict.py`
+   新增 `extract_overall`、`finalise_overall_truth`；`utils/coverage.py`
+   新增总体口径检查；controller 在正常结案、预算/冲突兜底和 SFT 记录
+   统一同步整图字段。`experts/capability_registry.json` 对外显示名改为
+   “整图真伪”，PROBE 的 `prompt_note` 改为支持总体 Fake/Real。
+
+3. 评测兼容：新增 `utils/eval_overall_truth.py` 和
+   `scripts/analyze_overall_truth_eval.py`。新结果只统计一次总体真假准确率，
+   另报局部检出、未编辑图局部误报和定位 IoU；旧记录继续按旧字段解释。
+   `tests/test_overall_truth_schema.py` 覆盖真实拍摄后局部编辑、未编辑真图、
+   无局部编辑的生成图、总体 Uncertain 四种形状，并验证整图字段始终等于
+   最终 verdict。
+
+4. SFT 候选：36 条目标答复、标签和综合说明按新版重写。模型监督 JSON 不含
+   `whole_image_generation`；控制器字段记录在 `candidates.json` 的
+   `controller_whole_image_generation`。重点 40745、45749、45914、56646：
+   模型目标均为总体 Fake、局部 Tampered、定位 bbox；最终整图字段同步
+   Fake；原始来源真值仍为 Real（真实拍摄后局部编辑）。其余强局部样本同理；
+   反证/歧义样本的总体保持 Real/Uncertain。逐条变化见
+   `overall_truth_revision_audit.{md,json}`，审核页重渲染到
+   `audit/{strong,counter,ambiguous}.md`，入口 `audit/README.md`。
+
+5. 回归与 dry-run：定向/全量 pytest 与 36 条 dry-run 结果见本轮操作日志。
+   dry-run 36/36 通过，目标动作 30 verdict + 6 call PIM，输入
+   10,763–14,314 tokens，目标 supervised tokens 173–529，目标轮计入 loss、
+   证据未截断。旧 60 图结果留档，不重跑整批评测；训练、评测和 SFT 均未启动。
+
+### 14.95 2026-12-06 LAST CHECK coverage 复核与 IoU 分母修复
+
+在 `exp/sft-deep-evidence-20261206`、以 `1daaba39` 为基础，只修代码与评测
+口径，沿用 §14.94 的 36 条 SFT 材料；不重跑 60 图、不启动训练。
+
+1. 局部 Tampered、总体 Real 或 Uncertain 的冲突归 `coverage_review`：
+   `utils/coverage.py` 的总体口径检查给出
+   `overall_not_fake_with_local_tampered`；LAST CHECK 开启且模型轮次预算
+   允许时，控制器在下一轮指出矛盾、退回模型复核，仍不改写模型标签。预算
+   耗尽或同一证据下该问题已反馈过，则不重复反馈，最终把未解决项写入
+   `last_check_unresolved`（原因 `budget_exhausted` 或
+   `not_repeated_same_evidence`）。
+
+2. LAST CHECK 从“本会话只检查一次”改为“每次提交合法裁决都检查”。同一
+   证据状态（有效 evidence_id 集合）下，同一个实质问题按“种类 + code +
+   字段/候选”去重；措辞变化和 Real→Uncertain 等同证据下的标签变化不重置；
+   补测产生新证据，或裁决变化产生新问题（新 code）时可再次反馈。每轮所有
+   新问题仍合并为一条 LAST CHECK 反馈，沿用现有 `MAX_MODEL_TURNS` /
+   `MAX_EXPERT_CALLS` 预算。实现和回归在
+   `state_machine/controller.py`、`tests/test_last_check_dedup.py`。
+
+3. IoU 主指标改为以全部有定位真值的编辑图为分母，漏检或无有效预测框记 0；
+   编辑图缺定位真值时仍计入编辑检出统计，但不进 IoU 分母；另报已定位图的
+   平均 IoU 和对应分母。已定位均值只统计实际给出有效框的样本，记录里存
+   `iou=0` 但没有有效框不算已定位；有效框与真值不重叠时 IoU 0 仍计入已定位
+   均值。实现和回归在 `utils/eval_overall_truth.py`、
+   `tests/test_overall_truth_schema.py`；一张完美定位 + 一张漏检时，主均值
+   0.5、已定位均值 1.0，另覆盖缺真值、无框、无重叠三种边界。
+
+回归：定向 `test_last_check_dedup.py`、`test_overall_truth_schema.py`、
+`test_controller.py`、`test_dual_expert_loop.py`、`test_coverage.py`
+通过；全量 `pytest -q` 1833 passed, 4 skipped，1 项既有
+`variants_g7_b1` 归档数据缺失失败（与本次无关）。旧 60 图结果留档，未重跑。
+
+### 14.96 2026-12-06 8 图自主深判冒烟
+
+在 `exp/sft-deep-evidence-20261206`、以 `58a2c85`（§14.95）为基础，先补
+IoU 边界回归，再用当前 Base Qwen、三专家和 baseline60 原缓存跑 8 张已有
+评测图；沿用现有运行时代码，不改 §14.94 的 36 条 SFT 材料，不重跑 60 图，
+不启动训练。
+
+1. IoU 两个边界：编辑图缺少定位真值时仍计入编辑检出，但不进 IoU 分母；
+   有定位真值时，漏检或无有效预测框记 0 并进主分母；已定位均值只统计最终
+   实际给出有效框的样本，记录里存 `iou=0` 但没有有效框不算已定位；有效框
+   与真值不重叠时 IoU 0 仍计入已定位均值。实现和回归在
+   `utils/eval_overall_truth.py`、`tests/test_overall_truth_schema.py`。
+   定向 `test_overall_truth_schema.py`、`test_last_check_dedup.py`、
+   `test_controller.py`、`test_dual_expert_loop.py`、`test_coverage.py` 共
+   69 passed；全量 `pytest -q` 1834 passed, 4 skipped，1 项既有
+   `variants_g7_b1` 归档数据缺失失败（与本次无关）。
+
+2. 冒烟设置：Qwen3-VL-8B-Instruct @ `0c351dd0`，non-thinking、greedy、
+   Base adapter；PROBE / TruFor / PIM 三专家；baseline60 原缓存；
+   FIRST LOOK 关闭、LAST CHECK 开启、`--candidate-exclusion on`；8 图包括
+   AutoSplice 44747、63067（编辑），Columbia `canonxt_kodakdcs330_sub_19`
+   （编辑、有定位真值），EditBench 016 生成底图与编辑图，AutoSplice 61270
+   真图（高 PROBE），MNW `0808` 真图，GenImage Midjourney 生成图。实际调用
+   和逐图轨迹见 `sft_data/deep_smoke8_20261206/run_base/`。
+
+   | 图 | 总体真值 | 输出 overall / whole / local | 调用 | mask IoU | LAST CHECK 反馈 | 轨迹要点 |
+   |---|---|---|---|---:|---:|---|
+   | AS 44747 编辑 | Fake | Uncertain / Uncertain / Uncertain | probe→trufor | 0 | 1 | coverage 退回复测；仍 Uncertain，局部漏检、无有效框 |
+   | AS 63067 编辑 | Fake | Fake / Fake / Not tampered | probe→trufor→pim | 0 | 2 | coverage 后退回复测；候选 c2 低可靠；重复 trufor 跳过后预算耗尽；局部漏检 |
+   | COL sub_19 编辑 | Fake | Fake / Fake / Tampered | trufor | 0.769288 | 0 | 单 TruFor 高响应，bbox [454,708,766,1000] |
+   | EB 016 生成底图 | Fake | Real / Real / Not tampered | probe→trufor→pim | — | 2 | 生成底图判 Real（总体漏检）；候选复核后复述原结论 |
+   | EB 016 编辑 | Fake | Fake / Fake / Tampered | probe→trufor | 0.149283 | 1 | coverage 后退回复测，局部检出；bbox [332,719,562,1000] |
+   | AS 61270 真图 | Real | Uncertain / Uncertain / Not tampered | probe→trufor→pim | — | 2 | PROBE 0.992 高分，模型以视觉反证保留 Uncertain；未误报 Fake |
+   | MNW 0808 真图 | Real | Real / Real / Not tampered | probe→trufor→pim | — | 2 | 低 PROBE；候选低可靠，判 Real |
+   | GenImage Midjourney | Fake | Fake / Fake / Not tampered | probe→trufor→pim | — | 2 | 重复 trufor 跳过后预算耗尽；总体正确 |
+
+3. 轨迹检查：8/8 的 `whole_image_generation` 等于最终 `verdict`，且均带
+   `whole_image_generation_semantics=overall_truth`；没有出现局部 Tampered
+   而总体 Real/Uncertain 的冲突，因此本批没有需要按 T2 退回的标签冲突。
+   7 张图触发 `coverage_review`（Columbia 未触发），最终状态均为
+   `pass_after_correction`，问题均由一次局部补测解决；控制器没有改写模型
+   标签。样本 5 的 Real/Not tampered→Fake/Tampered 是模型在 TruFor 返回后
+   自己改判，最终整图字段随最终 verdict 同步。
+
+   LAST CHECK 共 12 条反馈（逐图 1/2/0/2/1/2/2/2），没有重复反馈文本，也没
+   有同一实质问题在相同证据下再次反馈；候选复核共 5 次：63067 c2、
+   EB 016 生成底图 c4/c1/c5、61270 c1/c2/c3、0808 c1/c2、Midjourney c1。
+   候选问题在首次反馈后按去重键不再重复；EB 016 生成底图和 61270 在候选
+   复核后复述原结论、未补测，也没有 `last_check_unresolved` 条目。格式失败
+   轮 0、协议违规 0、工具失败/不可用 0；重复专家调用 2 次被跳过（63067、
+   Midjourney）。轮次预算耗尽 2 张（63067、Midjourney，均为 7 轮），最终
+   verdict 取模型最后一次候选（`policy_reason=budget_exhausted`），整图字段
+   同步，仍无未解决项记录。
+
+4. 本批指标：总体 Real/Fake 5/8（弃权 2，错 1：EB 016 生成底图 Real）；
+   编辑图局部检出 2/4；未编辑图局部误报 0/4。两个 IoU 指标分别为：
+
+   - 主指标（全部有定位真值的编辑图，漏检/无有效框记 0）：
+     **0.22964275，n=4**；四项为 44747=0、63067=0、Columbia=0.769288、
+     EB 016 编辑=0.149283。
+   - 已定位均值（只统计实际给出有效框的样本）：**0.4592855，n=2**。
+
+   冒烟未改训练/评测配置，未重跑 60 图，36 条 SFT 材料未改；残余判读问题
+   （44747/63067 局部漏检、EB 016 生成底图总体 Real、61270 高 PROBE 弃权）
+   记入 KNOWN_ISSUES。
+
+### 14.97 2026-12-07 当前管线 60 图自主深判 Base 对照
+
+在 `exp/sft-deep-evidence-20261206`、以 `d936ea9` 为基础，沿用 §14.96 的
+当前提示词、控制器和 Base Qwen，重跑 §14.84 锁定的 60 张 JPEG-q95；只跑
+自主深判，不改 36 条 SFT 材料，不启动训练。旧结果取 baseline60 的 §14.84
+deep 记录，并把旧的 `verdict` 按当前总体真值口径重算；旧的
+`whole_image_generation` 是旧的“整图来源”字段，不当作新版 overall 字段。
+
+1. 运行与产物：清单 `sft_data/deep60_current_20261207/samples_60.json`
+   （原 manifest 原样复制，sha256 `e167f5ec…`），按原顺序按 `batch` 字段
+   拆成两个 30 张 manifest；Columbia 的 18 个 `path/mask_path` 改写为
+   `../innovation_project_baseline60/...`，其余路径不变，改写记录在
+   `run_config.json`。Base Qwen3-VL-8B-Instruct @ `0c351dd0`，non-thinking、
+   greedy；PROBE/TruFor/PIM；baseline60 原缓存；FIRST LOOK=false，
+   LAST CHECK=true，candidate_exclusion=on。两批各 30/30、0 failures：
+   batch1 3073.79 s / 74 calls，batch2 2535.61 s / 72 calls；总
+   5609.4 s / 146 calls（平均 93.49 s / 2.43）。运行提交号、提示词哈希、
+   命令和缓存路径见 `run_config.json`；逐图 `records.json`/`records.jsonl`、
+   完整报告和 trace 在 `batch{1,2}/`，原始日志 `batch{1,2}.log`。
+
+2. 评分口径：总体真值 = 局部 Tampered 或来源 AI-generated → Fake，否则
+   Real；弃权 `Uncertain` 仍计入 60 分母；真图误报只看 24 张 authentic。
+   编辑局部检出以 18 张 edited 为分母；未编辑局部误报以 42 张非 Tampered
+   为分母。主定位 IoU 沿用 §14.84 的 bbox→mask-bbox 匹配，18 张有有效掩码
+   的 edited 全部在分母，漏检/未定位/无有效框记 0；另列 bbox→mask 像素
+   IoU 作敏感性检查。旧结果用同一函数重算。
+
+3. 总览（弃权计分母）：
+
+   | 指标 | 旧 §14.84 | 当前 |
+   |---|---:|---:|
+   | 总体判对 | 45/60 | **51/60（0.850）** |
+   | 弃权 | 8 | **4** |
+   | 真图误报 | 5/24 | **2/24** |
+   | 编辑局部 Tampered | 9/18 | **8/18** |
+   | 未编辑局部误报 | 9/42 | **3/42** |
+   | 定位 IoU（mask-bbox，n=18） | 0.367 | **0.344** |
+   | 定位 IoU（mask-pixel，n=18） | 0.323 | 0.302 |
+   | 专家调用 | 146（2.43） | 146（2.43） |
+   | 耗时 | 5542.6 s（92.38） | 5609.4 s（93.49） |
+   | 整图字段 == verdict | — | **60/60** |
+
+4. 五数据集分项（旧→新）：
+
+   | 数据集 | 总体 | 弃权 | 真图误报 | 局部 Tampered | 局部误报 | IoU | 调用 | 耗时 |
+   |---|---|---:|---:|---:|---:|---:|---:|---:|
+   | GenImage | 9/12→**11/12** | 1→1 | 2/6→**0/6** | — | 3/12→**1/12** | — | 30→30 | 945.6→1046.9 s |
+   | MNW | 10/12→**11/12** | 1→**0** | 1/6→1/6 | — | 2/12→**1/12** | — | 33→32 | 1761.7→1413.5 s |
+   | AutoSplice | 7/12→7/12 | 3→3 | 1/6→1/6 | 0/6→0/6 | 1/6→1/6 | 0→0 | 27→28 | 926.2→1091.5 s |
+   | Columbia | 9/12→**11/12** | 1→**0** | 1/6→**0/6** | 5/6→5/6 | 1/6→**0/6** | 0.816→0.816 | 24→25 | 789.4→899.4 s |
+   | EditBench | 10/12→**11/12** | 2→**0** | — | 4/6→**3/6** | 2/6→**0/6** | 0.285→**0.215** | 32→31 | 1119.7→1158.1 s |
+
+   总体 12 张改判中 9 张改对、3 张改错：改对为 eb70b946/9e373e39/
+   3aac7d1b/0808/Columbia sub_11 authentic/sub_15 authentic 的真图修正，
+   以及 67476 edited、EB 045 original、EB 110 edited；改错为 Wukong
+   Fake→Uncertain、44747 edited Fake→Uncertain、EB 016 original
+   Fake→Real。弃权 4 张为 Wukong、44747 authentic、44747 edited、67476
+   authentic；真图误报 2 张为 MNW 0857 和 AutoSplice 51724 authentic。
+
+5. 重点数据集：
+
+   - **AutoSplice 强局部证据仍未采纳。** 6 张 edited 局部 Tampered
+     旧 0/6、新 0/6，IoU 0；44747（TruFor 0.997，候选 0.903/0.814）
+     新写 `Uncertain/Uncertain`，41587（TruFor 0.856，候选 0.877/0.777）
+     新仍写 `Real/Not tampered`，63067（PIM 高响应但无可靠性）和 51724
+     写 `Fake/Uncertain`，55762（TruFor 0.858）写 `Fake/Not tampered`。
+     总体仍 7/12，3 张弃权。
+   - **EditBench 未编辑生成底图局部误报清零，但总体 false Real 出现。**
+     6 张 generated_base 局部 Tampered 从 2/6 降到 **0/6**；024 的
+     “Imagen”水印被当作可解释非内容结构，016 也从旧的 Tampered 改成
+     Not tampered。但 `eb_gen_016_letter_style_real__original` 新判
+     `Real/Not tampered`（旧 `Fake/Tampered`），成为 3 张总体改错之一；
+     EditBench edited 局部 4/6→3/6，IoU 0.285→0.215。整体 EditBench
+     仍 11/12。
+
+6. LAST CHECK：60 张共 87 条反馈；18 张出现至少一次实质标签变化。
+   好的例子：`columbia__canong3_kodakdcs330_sub_13__edited` 从
+   `Real/Not tampered` 在 TruFor 0.9456/0.9243 后改为
+   `Fake/Tampered`；`eb_gen_024_cat__original` 从 `Fake/Uncertain`
+   改为 `Fake/Not tampered`，消掉旧局部误报；
+   `eb_gen_026_bird__edited` 从 `Fake/Uncertain` 改为 `Fake/Tampered`。
+   坏例子：`autosplice__51724__authentic` 从 `Real/Not tampered` 改为
+   `Fake/Tampered`，成为真图误报；SD15、ByteDance 生成图仍被写成局部
+   Tampered。`autosplice__63067__edited` 从 `Fake/Not tampered` 改为
+   `Fake/Uncertain`，仍是漏检。
+
+7. 运行完整性：格式失败轮 0、协议违规 0、工具失败/不可用 0、整图字段
+   同步 60/60；重复专家调用被跳过 9 次。轮次预算耗尽 3 张：MNW 0814/
+   0824/0808，最终都取模型最后一次 `Real`，其中 0814/0824/0808 均判对。
+   `last_check_unresolved` 3 条：eb70b946（Real，原因
+   `not_repeated_same_evidence`）、e283dbf2（Real，`budget_exhausted`）、
+   Autosplice 41587 edited（Real，`budget_exhausted`）。
+
+8. 发现一个当前控制器的 coverage 误报：`utils/coverage.py` 的
+   `_whole_supports_fake()` 扫描了所有证据 token，局部 TruFor 的
+   `raw_metric >= threshold` 也会被当成“整图指向 Fake”，导致 3 张图触发
+   `overall_real_with_whole_fake_evidence`（eb70b946、e283dbf2、
+   41587 edited）；其中 eb70b946/e283dbf2 是真图、最终仍 Real 且判对，
+   41587 edited 是编辑图、最终误判 Real。此问题本轮未改，避免改变已跑
+   结果的口径；记入 KNOWN_ISSUES T8。
+
+   结果与分析：`sft_data/deep60_current_20261207/`（`run_config.json`、
+   `samples_60.json`、`manifests/`、`batch{1,2}/`）；
+   `comparison/{summary.json,per_image.json,per_image.csv,report.md,
+   representative_cases.md}`。运行提交 `d936ea9`；SFT 候选未审、训练未启动。
+
+### 14.98 2026-12-07 coverage 证据归属修复与 SFT 审核平台
+
+在 `exp/sft-deep-evidence-20261206`、以 `0d2139c`（§14.97）为基础，先修
+coverage 的证据归属，再交付 36 条候选的静态审核平台。旧的 60 图 Base
+产物不改、不重跑；§14.97 的 trace 里仍保留当时的 `coverage_check` 字段，
+修复后用同一批 trace 重算不再出现误报。
+
+1. `utils/coverage.py` 的 `_whole_supports_fake()` 不再扫描全部 evidence
+   token：先读 token 的 `capability`，缺失时用 `experts/capabilities.py`
+   的注册表按 `source` 解析；只有 `whole_image_origin` 的 token 才能支持
+   “整图指向 Fake”。TruFor/PIM 的 `raw_metric >= threshold` 只保留为局部
+   证据；局部 Tampered 对总体 Real/Uncertain 仍由
+   `overall_not_fake_with_local_tampered` 退回 `coverage_review`。控制器
+   仍只采纳模型提交的最终 verdict，不改写标签。
+
+2. 定向回归 `tests/test_coverage.py`：直接读取 §14.97 三条真实 trace
+   `eb70b946`、`e283dbf2`、AutoSplice `41587 edited`，断言不再出现
+   `overall_real_with_whole_fake_evidence`；这三条分别含局部 TruFor
+   raw 0.634/0.538/0.856（阈值 0.5）和 Real 最终裁决。另覆盖真全局高分
+   （PROBE 0.9、无 `capability` 时靠注册表识别）仍触发该 issue、局部高分
+   单独不触发、局部 Tampered 对 Real/Uncertain 的冲突仍触发。原先用 Mock
+   低 PROBE 依赖 TruFor 支撑总体 Fake 的测试已改为固定 PROBE 0.9，明确
+   验证“局部补测纠正”而不是旧误报路径。定向 `test_coverage.py`、
+   `test_dual_expert_loop.py`、`test_last_check_dedup.py` 36 passed；
+   全量 `pytest -q` **1842 passed, 4 skipped**，1 项既有
+   `variants_g7_b1` 归档数据缺失失败（与本次无关）。
+
+3. 审核平台入口：
+   `sft_data/deep_evidence_sft_20261206/review_platform/index.html`。
+   纯静态，无服务器；直接双击打开。`review_data.js` 内嵌 36 条候选
+   （12 strong / 12 counter / 12 ambiguous）和 3 条 60 图评测参照
+   （Wukong、44747 edited、51724 authentic，只读、不进入训练清单）。
+   `assets/` 复制原图、掩码和可取得的工具热图/可靠性图，`traces/` 复制
+   每条源轨迹。36 条均可浏览；支持按候选类型、数据集、审核状态筛选，
+   顶部显示审核进度；每条可按时间顺序查看目标轮前对话、专家证据、
+   目标答复、离线真值/掩码/补测证据。热图、可靠性图、证据 ID、bbox
+   和分数与对应工具轮放在一起；缺图在条目内标红。6 条 `call_pim` 轨迹
+   在目标轮前只显示已返回的 TruFor，PIM 补测结果放在离线区，不回填到
+   作答前证据。源材料没有 TruFor 图的 16 条标注“TruFor 热图/可靠性图
+   缺失”；36 条原图均存在。
+
+4. 审核操作：每条支持“通过 / 需修改 / 排除”和备注，自动存
+   `localStorage`；导出 JSON 包含 `sample_id`、状态、备注、原始候选快照、
+   `target_text`、`target_verdict` 和 `training_manifest`（仅
+   `status=pass` 的 `included=true`）；导入按 `sample_id` 恢复状态/备注。
+   平台数据契约测试 `tests/test_sft_review_platform.py` 4 passed：36 条、
+   三类各 12、3 条参照、6 条 call_pim 的作答前只有 TruFor、后置有 PIM、
+   全部原图和目标答复存在，入口文件齐全。
+
+   平台生成器：`scripts/build_sft_review_platform.py`；审核入口数据
+   `review_data.js`、资源清单 `data_manifest.json`。coverage 修复提交
+   `fca62e6`；平台与文档提交见分支 HEAD。36 条 SFT 候选未改，训练未启动。
+
+### 14.99 2026-12-07 PROBE 五档投递口径与 TruFor 补图
+
+在 `exp/sft-deep-evidence-20261206`、以 `a96e17e` 为基础，统一 PROBE
+原始分数的模型可见解释，并补齐审核平台的 TruFor 图。保留原 60 图 Base
+产物，不重跑 60 图，不改 36 条候选原文和审核状态，不启动 SFT。
+
+1. PROBE 五档：`experts/score_semantics.json` 的
+   `probe_dino_expert.raw_band_notes` 固定为
+   `[0,0.2)` 大幅减弱、`[0.2,0.4)` 减弱、`[0.4,0.6)` 接近判别阈值/弱方向、
+   `[0.6,0.8)` 增强、`[0.8,1]` 大幅增强整图 AI 生成嫌疑；原始分数和
+   0.5 阈值保留。`utils/score_semantics.py::raw_score_band()` 支持把逐档
+   说明追加到通用 note（仍保留“不是标签/不是 confidence”原文），
+   `state_machine/evidence_tokenizer.py` 对 PROBE 投递五档 note。
+   `direction_rules` 的低档说明改为“减弱整图 AI 生成嫌疑，不单独建立
+   Real，也不排除局部编辑”，高档说明改为“增强嫌疑，足够强可支持总体
+   Fake”。`experts/capability_registry.json`、`mllm/message_builder.py`
+   的快判/深判提示、`state_machine/candidate_policy.py` 和
+   `state_machine/controller.py` 的模型可见提示同步；证据字段、结案流程
+   和控制器采纳逻辑未改。默认提示词哈希由 `95883ce232283543` 变为
+   `95344298668892b8`。
+
+2. 投递验证（`tests/test_probe_band_wording.py`）：
+   - Wukong 生成图 PROBE `0.999958` → `高`，投递 note 含
+     “大幅增强整图 AI 生成嫌疑”；
+   - AutoSplice 64223 PROBE `0.543351` → `中间区间`，note 含
+     “接近判别阈值，只提供较弱的方向信号”；同轨迹 TruFor `0.993421`
+     仍是独立局部证据；
+   - AutoSplice 48152 PROBE `0.012551` → `低`，note 含
+     “大幅减弱整图 AI 生成嫌疑”；同图 TruFor `0.981143` 且
+     `direction_for_this_value` 明确是局部候选，不因低 PROBE 被压成
+     Real/Not tampered；低 PROBE 的 reading 明确“不单独建立 Real、也不
+     排除局部编辑”。
+   三类定向测试全过；全量 `pytest -q` **1847 passed, 4 skipped**，1 项
+   既有 `variants_g7_b1` 归档数据缺失失败（与本次无关）。
+
+3. TruFor 补图：平台上原缺 TruFor 图的 16 条候选，先查源轨迹的
+   `visual_artifacts`、原 review/audit 资产和全盘 TruFor 缓存；没有找到
+   可复用的原图或同图缓存。于是用 `scripts/recover_trufor_maps.py` 在
+   同一输入（16 条 `image_path` 与源轨迹 `image_path` realpath 相同）、
+   注册权重和 `trufor-v1` 预处理上批量复跑。16 张 TruFor 异常图 +
+   16 张可靠性图共 32 张，复跑分数与原 trace 分数的最大绝对差
+   **5.2e-7**，全部 `input_matches_source_trace=true`。复跑图只写入
+   `review_platform/recovered_trufor/`，平台在离线审核区标注
+   “复跑图，仅供离线审核”，**不挂到原工具轮前证据**；原轨迹分数、工具
+   顺序和模型作答前证据不变。`build_sft_review_platform.py` 将 16 组
+   图挂到 `assets.offline_trufor`，并在 `source_asset_notes` 标出
+   “原轨迹 TruFor 图缺失；离线复跑图见审核区”。平台 `missing` 现为 0；
+   仍没有原轨迹图、只有离线复跑图的样本正是这 16 条：
+   `48152_0`、`56646_0`、`71090_1`、`40323 authentic`、`60480 authentic`、
+   `41158 authentic`、`45713 authentic`、`44608 authentic`、`68120_2`、
+   `62150_1`、`56257_2`、`73185_1`、`49342_0`、`45722_1`、`45883_1`、
+   `55107_0`。平台契约测试增至 5 passed，明确检查 16 组复跑图、
+   输入匹配、分数差 ≤1e-6、离线标记和 `missing`。
+
+   产物：`review_platform/recovered_trufor/manifest.json`；
+   入口仍为 `review_platform/index.html`。36 条候选原文、审核状态和
+   训练清单未改；未跑训练。
+
+### 14.100 2026-12-07 PROBE 五档重跑的 60 图自主深判 Base
+
+在 `exp/sft-deep-evidence-20261206`、以 `41cb7b67`（§14.99）为基础，用
+当前管线重跑 §14.97 锁定的原 60 张 JPEG-q95，建立新版自主深判 Base，并
+与 §14.97 的 51/60 基线逐图对照。60 图仍只作评测；未重生成训练轨迹，
+未启动训练，36 条候选原文和审核状态未改。
+
+1. 运行与产物：`sft_data/deep60_probe_bands_20261207/`。样本清单、
+   顺序、两个 30 张 manifest、图像路径、掩码、baseline60 缓存、Base Qwen
+   `0c351dd0`（non-thinking、greedy）、专家权重和功能开关均沿用 §14.97；
+   manifest sha256 与 `samples_60.json` 记录在 `run_config.json`。管线提交
+   `41cb7b67f6907e7ed5e7d59970a595454868c14`，提示词哈希
+   `95344298668892b8`。两批均 30/30、0 failures：batch1 3185.02 s /
+   77 calls，batch2 3077.25 s / 80 calls；总 **6262.3 s / 157 calls**
+   （平均 104.37 s / 2.62），比 §14.97 的 5609.4 s / 146 calls 多
+   652.9 s / 11 calls。逐图 `records.json`/`records.jsonl`、完整 trace、
+   `failures.jsonl` 和原始日志在 `batch{1,2}/` 与 `batch{1,2}.log`；
+   3 张轮次预算耗尽（其余 57 张 `model_concluded`），2 张未调用 PROBE
+   （模型直接调局部工具）。
+
+2. 评分口径：与 §14.97 完全一致——总体真值 = 局部 Tampered 或来源
+   AI-generated → Fake，否则 Real；弃权计入 60 分母；真图误报只看 24 张
+   authentic；编辑局部检出以 18 张 edited 为分母；未编辑局部误报以 42 张
+   非 Tampered 为分母；主 IoU 用 bbox→mask-bbox，18 张有有效掩码的
+   edited 全部在分母，漏检/未定位/无有效框记 0，另列 mask-pixel IoU。
+   新的 `scripts/compare_deep60_runs.py` 重算 §14.97 基线得到
+   51/60、4 弃权、2/24、8/18、3/42、IoU 0.34355、146 calls、
+   5609.4 s，与 §14.97 记录逐项一致，因此两轮可直接比较。
+
+3. 总览（弃权计分母）：
+
+   | 指标 | §14.97 基线 | §14.100 新版 |
+   |---|---:|---:|
+   | 总体判对 | 51/60（0.850） | **53/60（0.883）** |
+   | 弃权 | 4 | **3** |
+   | 真图误报 | 2/24 | 2/24 |
+   | 编辑局部 Tampered | 8/18 | **9/18** |
+   | 未编辑局部误报 | 3/42 | **6/42** |
+   | 定位 IoU（mask-bbox，n=18） | 0.34355 | **0.35189** |
+   | 定位 IoU（mask-pixel，n=18） | 0.30154 | **0.31043** |
+   | 专家调用 | 146（2.43） | 157（2.62） |
+   | 耗时 | 5609.4 s（93.49） | 6262.3 s（104.37） |
+   | 整图字段 == verdict | 60/60 | 60/60 |
+
+   净变化是总体 +2、弃权 −1、局部检出 +1，但局部误报 +3、调用和耗时
+   各增约 11%。真图误报数量不变，成员完全换了两张：旧的 0857
+   （Fake→Uncertain，退出误报）和 51724 authentic（Fake→Real，改对）
+   换成新的 67476 authentic（高 PROBE 误报）和 3aac（局部临界误报）。
+
+4. 五数据集分项（§14.97→§14.100）：
+
+   | 数据集 | 总体 | 弃权 | 真图误报 | 局部 Tampered | 局部误报 | IoU | 调用 | 耗时 s |
+   |---|---|---:|---:|---:|---:|---:|---:|---:|
+   | GenImage | 11/12→**10/12** | 1→1 | 0/6→1/6 | 0/0→0/0 | 1/12→2/12 | — | 30→30 | 1046.9→1166.5 |
+   | MNW | 11/12→11/12 | 0→1 | 1/6→**0/6** | 0/0→0/0 | 1/12→1/12 | — | 32→34 | 1413.5→1621.8 |
+   | AutoSplice | 7/12→**9/12** | 3→**1** | 1/6→1/6 | 0/6→0/6 | 1/6→**0/6** | 0→0 | 28→30 | 1091.5→966.7 |
+   | Columbia | 11/12→11/12 | 0→0 | 0/6→0/6 | 5/6→5/6 | 0/6→0/6 | 0.816→0.816 | 25→28 | 899.4→1053.3 |
+   | EditBench | 11/12→**12/12** | 0→0 | — | 3/6→**4/6** | 0/6→**3/6** | 0.2147→**0.2397** | 31→35 | 1158.1→1453.9 |
+
+   GenImage 的净 −1 来自三处：Wukong（Uncertain→Fake，改对）、Glide
+   （Fake→Uncertain，改错/弃权）、3aac（Real→Fake，新误报）。AutoSplice
+   的 +2 来自 44747 edited（Uncertain→Fake）和 51724 authentic
+   （Fake→Real）；局部仍是 0/6、IoU 0。EditBench 的 +1 只来自 016 生成
+   底图（Real→Fake）；局部 Tampered +1（110 edited），但局部误报从 0 变
+   3（045/024/016 生成底图），是这一轮最明显的局部退化。
+
+5. 八张总体改判（4 改对、2 改错、2 张只是误报/弃权互换）：
+
+   | 图 | 真值 | §14.97 | §14.100 | 性质 |
+   |---|---|---|---|---|
+   | Wukong | Fake | Uncertain/Not | **Fake/Not** | 改对：高档 PROBE 不再被自然画面压低 |
+   | 44747 edited | Fake/Tampered | Uncertain/Uncertain | **Fake/Not tampered** | 总体改对；局部仍漏检、IoU 0 |
+   | 51724 authentic | Real | Fake/Tampered | **Real/Uncertain** | 改对：临界 TruFor 区域响应不再直接判 Tampered |
+   | EB 016 original | Fake/Not tampered | Real/Not tampered | **Fake/Tampered** | 总体改对；局部新增误报（水印） |
+   | Glide | Fake | Fake/Not tampered | Uncertain/Uncertain | 改错：中档 PROBE .513 只给弱信号，弃权 |
+   | 3aac | Real | Real/Not tampered | Fake/Tampered | 改错：局部临界证据被判成 Tampered |
+   | 0857 | Real | Fake/Uncertain | Uncertain/Uncertain | 误报换成弃权，总体仍错 |
+   | 67476 authentic | Real | Uncertain/Not | Fake/Uncertain | 弃权换成高 PROBE 误报 |
+
+   局部状态共 20 张变化：局部 Tampered 8→9（新增 110 edited），未编辑
+   局部误报 3→6。新误报为 SD15、EB 045 original、EB 024 original、
+   3aac、MNW Midjourney、EB 016 original；旧的 ByteDance dfe 和 51724
+   authentic 退出误报。新漏检 9 张：AutoSplice 44747/67476/51724/
+   63067/55762/41587、EB 045/024 edited、Columbia sub_15 edited；旧的
+   110 edited 转为正确 Tampered，其余仍漏。
+
+6. 三类证据判读核对（实际证据包、模型原文和逐图 trace）：
+
+   **a) 极高 PROBE 是否仍被自然画面或局部低分压低——已不再压低，但出现
+   反向代价。** 新版 [0.8,1] 的 22 张全部判 Fake，`high_probe_not_fake`
+   为 0；旧版 Wukong（0.999958，自然木屋）判 Uncertain，新版明确写
+   “视觉上图像呈现自然的木结构室内场景……自然外观或低局部分数不能抵消
+   强全局分数”，最终 Fake/Not tampered，判对。同一措辞也让 67476
+   authentic（PROBE 0.843676、TruFor 0.245305、真实照片）从 Uncertain
+   变成 Fake/Uncertain：模型写“位于其五档划分中的‘高’档……足以支持整体
+   判定为 Fake”，不再让视觉自然度参与抵扣，成为本轮唯一的高 PROBE 真图
+   误报；局部最后因 PIM 热图无法解释而停在 Uncertain。该图最终报告仍写
+   “局部未见明显编辑，但未测量”，而实际已测 TruFor/PIM，报告与工具状态
+   不一致。结论：高档五档措辞修好了 Wukong 一类，但对 PROBE 自身的真图
+   误报没有校准；下一版需要高 PROBE 真图/生成图的成对轨迹，而不是继续
+   加绝对的“自然外观不能抵消”规则。
+
+   **b) 极低 PROBE 是否仍被当成总体 Real 的直接依据——是，且证据包本身
+   仍给出 `direction=Real`。** [0,0.2) 的 24 张里 20 张判 Real，其中
+   19 张真值 Real、1 张是 41587 edited（真值 Fake/Tampered）。41587
+   edited 的 PROBE 0.002675、TruFor 0.856424，模型写“PROBE 低分支持真实，
+   TruFor 高响应区域可解释为自然图像特征”，最终 Real/Not tampered，
+   仍漏检。全 60 张里有 14 张的输出出现“低分支持真实/支持总体 Real”
+   一类措辞，其中 13 张真值确为 Real（结论碰巧对，证据语义不对），
+   只有 41587 edited 直接造成错判。根因不只在模型：PROBE 证据包
+   `direction_for_this_value` 仍是 `"Real"`，状态行仍写“该值的方向：
+   Real”，五档 note 却写“低档只减弱生成嫌疑，不单独建立 Real”。结构化
+   字段和状态行压过了 note。下一版应把低档的结构化 direction 改成
+   “减弱 AI 生成嫌疑/不建立 Real”，或至少不要让状态行把它写成“方向：
+   Real”；否则 SFT 继续教“低 PROBE 支持 Real”会和证据包互相强化。
+
+   **c) 临界分是否被当成强证据——PROBE 中档已不乱判，局部临界分仍会。**
+   PROBE 五档与最终 verdict：`[0,0.2)` 24 张（Real 20、Fake 4）、
+   `[0.2,0.4)` 2 张（Fake 2）、`[0.4,0.6)` 5 张（Uncertain 3、Real 2、
+   **Fake 0**）、`[0.6,0.8)` 5 张（Fake 5）、`[0.8,1]` 22 张（Fake 22）。
+   中档没有一张被判 Fake，说明“接近阈值只给弱方向”已经生效；代价是
+   Glide（真值 Fake、PROBE .513）从 Fake 退成 Uncertain，是本轮唯一
+   因中档保守而丢的总体正确。真正的问题转到局部：TruFor 全局 <0.6 却
+   判局部 Tampered 的 8 张里，6 张是未编辑误报（SD15、EB 045/024/016
+   original、3aac、MNW Midjourney），2 张正确（EB 026、110 edited）。
+   3aac 最典型：PROBE 0.001505，TruFor 全局 0.486399（低于 0.5），
+   c1 区域平均响应 0.820、同区可靠性仅 0.463，PIM 同区峰值 0.6431、
+   无可靠性图；模型写“原图中无具体结构能解释该热区……支持局部编辑”，
+   判 Fake/Tampered，成为真图误报。旧版同一图是 Real/Not tampered；
+   旧版 51724 authentic 也因 TruFor 区域 0.715/可靠性 0.475 被判
+   Tampered，新版因 PIM 未确认改为 Uncertain、总体 Real——同一类临界
+   分数，新版一边修好 51724，一边造出 3aac。分界实际落在“PIM 是否同区
+   确认”，而不是“是否有可描述的内容变化”；PIM 的异常图几乎总能在某个
+   区域响应，单靠它确认会把水印和自然纹理也推成 Tampered。
+
+   **d) 指定错例的定位事实。** 44747 edited 的真值框（归一化）
+   `[430,527,589,844]`，TruFor 主候选 `[641,370,887,544]`，两者不相交；
+   模型把熊猫后腿/岩石的自然纹理当作高分解释，整体虽改对 Fake，局部
+   仍 Not tampered、IoU 0。41587 edited 的真值框 `[409,62,549,371]`，
+   TruFor 主候选 `[742,0,1000,193]`（黄色出租车顶），也不相交；模型
+   把车顶响应解释为压缩/自然纹理，未调用 PIM 复核其他区域，最终
+   Real/Not tampered。即这两张不是“模型无视正确的局部高分”，而是
+   TruFor 的全局高分/主候选本身没有落在真实编辑区；下一版 SFT 需要
+   教“全局高分但主候选与具体内容变化不符时，检查其余候选或补测 PIM”，
+   而不是只教“高分就要 Tampered”。
+
+   **e) EditBench 水印簇。** EB 016/045/024 的生成底图都带右下角
+   “Imagen/Parti ImagenSR”水印；新版把水印区的 TruFor+PIM 同区响应
+   判成局部 Tampered，造成 3 张未编辑局部误报（045 c1
+   `[914,866,1000,988]`、024 c2 `[946,856,996,990]`、016 c1
+   `[946,854,1000,991]`，三个框都落在水印上）。016 original 的报告
+   甚至写“原图中该区域无明显文字或图案”，与右下角清晰可见的 Imagen
+   水印不符。相对地，081 original（TruFor 0.87052）写 Not tampered
+   正确，110 original 因可靠性 0.298 停在 Uncertain；同类水印的处理
+   在 016/045/024 与 081/110 之间不一致。水印/签名/logo 是非内容结构，
+   TruFor/PIM 在其上的高分不应支持局部 Tampered；这是下一版 SFT 必须
+   补齐的轨迹类型。注：EditBench generated 的 README 明确 dev+holdout
+   都不进 SFT，因此这类样本不能直接从 EditBench 取，需从其他含可见
+   水印的生成图源挖掘或另立来源。
+
+   **f) 低 PROBE + 高局部的成功/失败对照。** 旧版 51724 authentic
+   因局部区域高分被判 Tampered；新版在 PIM 未确认时改为 Uncertain，
+   总体 Real，说明局部临界分不再自动等于 Tampered。另一方面 110
+   edited（TruFor 0.509136、c1 区域 0.735、可靠性 0.396、PIM 同区
+   0.9098）判 Tampered 正确，016 edited（TruFor 0.799165、区域
+   0.8097/可靠性 0.4405、PIM 同区）也判对；可见 PIM 同区确认 + 真实
+   内容变化时，低可靠性仍可支持 Tampered。差别在于是否能指出具体的
+   内容变化；3aac/水印簇指不出，110/016 edited 指得出。下一版 SFT
+   应把“具体内容变化”作为局部 Tampered 的必要条件，而不是把
+   “无同区反证”作为充分条件。
+
+7. 运行完整性与 LAST CHECK：两批 0 failures，60 条记录 verdict 均为
+   Real/Fake/Uncertain，`tool_status.failed` 全空，整图字段同步 60/60；
+   未单独统计重复调用跳过数。18 张出现至少一次实质标签变化（与 §14.97
+   相同）；覆盖复核把多张 `Not tampered` 无局部测量的样本推去补测，是
+   调用数 +11 的主要来源。
+   新增的 3 张预算耗尽样本最终取模型最后一次裁决；2 张由模型直接调用
+   局部工具、未测 PROBE（Columbia edited，最终 Tampered 正确）。
+   没有运行错误；所有失败计数为 0。
+
+8. 下一版 SFT 应补的轨迹类型（60 图仍只作评测；训练样本从独立来源选）：
+
+   - **A. 高 PROBE 真图 / 高 PROBE 自然外观生成图成对。** 67476 与
+     Wukong 是同一措辞的两面。需要成对轨迹：真图一侧写出皮肤、毛发、
+     景深、传感器噪声等具体摄影证据，局部工具无内容变化，目标
+     Real/Uncertain；生成图一侧写出生成纹理但目标 Fake。两图都保留
+     高档 PROBE 原文。来源：AutoSplice dev authentic/forged、GenImage
+     dev Real/Fake 中 PROBE≥0.8 的样本（排除 60 图 ID 和 val/test）。
+   - **B. 低 PROBE + 高局部 TruFor 的 edited 图。** 41587/44747 的核心
+     不是“模型不信高分”，而是 TruFor 主候选与真值编辑区不相交；需要
+     轨迹教模型检查全部候选、在候选与内容变化不符时补测 PIM，并以
+     “具体内容变化”而不是“全局高分”支持 Tampered。来源：AutoSplice
+     dev forged 中 PROBE<0.2、TruFor≥0.8、掩码可用的样本；现有候选
+     #2（55310，PROBE .0782/TruFor .9992）和 #10（48152，.0126/.9811）
+     已是这个类型的正确骨架，只需重写 PROBE 措辞。
+   - **C. 水印/非内容结构高响应。** 016/045/024 的 Imagen/Parti
+     ImagenSR 水印被 TruFor+PIM 同区响应推成 Tampered。需要正负成对：
+     水印在生成底图上 → 总体 Fake、局部 Not tampered；水印在真实照片
+     上 → 总体 Real、局部 Not tampered；同图真实内容编辑 → 局部
+     Tampered。EditBench generated 不能进 SFT（README 明确 dev+holdout
+     都不进），需从 MNW/GenImage 等训练源中挖掘带可见生成器水印的图，
+     或另找允许训练的含水印来源；若找不到，不要用合成水印硬造。
+   - **D. 临界局部证据 + PIM 同区确认的正负例。** 正例：110/016 edited
+     （区域 0.74/0.81、可靠性 0.40/0.44、PIM 同区、有具体内容变化）→
+     Tampered；负例：3aac/SD15/Midjourney/水印底图（区域高分但无可描述
+     内容变化、PIM 只是同区响应）→ Uncertain/Not tampered。现有
+     #34/#35（52769/70684，TruFor .58、缺内容边界 → Uncertain）和
+     #31/#32（55749/45722，高 TruFor、有内容边界 → Tampered）可作为
+     负/正骨架，但 #34/#35 的 PROBE 措辞要重写。
+   - **E. 中档 PROBE（.4–.6）单独不立 Fake。** Glide .513、0857 .568、
+     44747 authentic .521、51724 .418 四例说明中档只应给弱信号：无局部
+     Tampered 时总体 Uncertain（或 Real，若有强视觉/局部支持），有局部
+     Tampered 时才 Fake。现有 #7（64223，.5434，目标 Fake 但依据应是
+     局部 Tampered）、#19（67006，.5527，Uncertain）、#24（57332，
+     .4577，Real）可复用骨架，前两条的“PROBE 支持 Fake”措辞要改。
+   - **F. 报告与工具状态一致。** 67476 的报告在已测 TruFor/PIM 后仍写
+     “未测量”。目标答复必须按当轮 tool_status 写“已测量/失败/未调用”，
+     不得复述旧状态；这条可以作为所有轨迹的机械约束，不必单独造图。
+   - 另：44747/41587 的失败有一半来自 TruFor 主候选不覆盖真值区，建议
+     在轨迹里保留“全局高分 + 主候选与具体内容不符 → 检查其余候选/PIM”
+     的动作，而不是把“高分”直接当 Tampered。
+
+9. 现有 36 条候选的复用/重写判断（原文和审核状态不动，仅给下一版
+   重生成建议）：
+
+   - **必须重写 PROBE 措辞：16 条。** 低 PROBE 仍写“低于阈值，支持总体
+     Real”的 13 条：55310、48152、51186、65547、40323、60480、45713、
+     96d68646、b3cfabea、e4ce4d06、44608、52769、70684；中档仍写
+     “略高于阈值，支持 Fake”的 3 条：64223、67006、57332。若不改，
+     训练目标会直接教“低 PROBE 支持 Real”，与 §14.99/§14.100 的证据包
+     和 41587 错例同向；应改成“低档减弱整图 AI 生成嫌疑、不建立 Real、
+     不排除局部编辑”，结论由视觉+局部证据承担。
+   - **需先定政策：2 条。** 41158（PROBE 0.9758）和 45883（0.9802）
+     的目标都是“高 PROBE + 自然视觉 + 局部无边界 → Uncertain”。它们
+     正是 67476 需要的反例，但与 §14.99 的“自然外观不能抵消强全局分数”
+     直接冲突；如果保留这两条，就要允许“具体视觉反证可把高档 PROBE
+     降为 Uncertain”，否则应改写/排除。建议保留并做成与 Wukong 的成对
+     轨迹，而不是删掉——这是唯一能同时解释 Wukong 与 67476 的材料。
+   - **可直接复用（措辞已兼容）：18 条。** 1、3、4、5、6、8、9、11、
+     12、25–30、31、32、36。其中 #9（40745，TruFor 主候选与 PIM 扩展
+     区域不同）是“检查其余候选/PIM”的最佳骨架；#31/#32 是“高 TruFor
+     + 有内容边界 → Tampered”的正例；#25–30 是 6 条 call_pim 轨迹，
+     建议只保留 2–3 条作工具调用格式示例，其余用同一图在 PIM 返回后的
+     最终裁决重写成完整轨迹（平台已有离线 PIM 证据）。
+   - **优先复用为下一版核心骨架：** #2/#10（低 PROBE + 高局部 →
+     Tampered/Fake，41587 类型）、#13/#15（裁剪边界/牌面文字等非内容
+     结构解释高响应，水印类型）、#34/#35（临界 TruFor 缺内容边界 →
+     Uncertain，3aac 类型）、#17/#33（高 PROBE 真图 → Uncertain，
+     67476 类型）、#9（主候选不对时 PIM 扩展定位）、#31/#32（有内容
+     边界的高局部 → Tampered）。这 10 条覆盖了本轮最主要的五类错例，
+     但其中 8 条需按上面的 PROBE 措辞/政策改写。
+   - **训练来源约束：** 60 图（含 GenImage/MNW/AutoSplice/Columbia/
+     EditBench 各 12）继续只作评测；新轨迹从 `dataset/splits_20261102.json`
+     的 dev 训练源选（AutoSplice dev 1591 authentic/2535 forged、
+     GenImage 每组 dev 700、MNW 每组 20），并排除 60 图 ID 和 val/test；
+     Columbia 没有现成训练 split，暂不扩；EditBench generated 的
+     dev+holdout 均按 README 不进 SFT，水印类型需另找来源。
+
+   结果与分析路径：`sft_data/deep60_probe_bands_20261207/`——
+   `run_config.json`、`manifests/`、`batch{1,2}/records.json|jsonl`、
+   `batch{1,2}/traces/`、`batch{1,2}.log`；对照
+   `comparison/{summary.json,per_image.json,per_image.csv,report.md,
+   cases.md,cases.json,evidence_reading.json}`。生成脚本：
+   `scripts/compare_deep60_runs.py`、`scripts/analyze_probe_bands_cases.py`、
+   `scripts/render_deep60_comparison.py`。新版 Base 已建立；36 条候选
+   原文/审核状态未改，未重生成训练轨迹，未开训。残余错例登记为
+   `KNOWN_ISSUES.md` T11（高 PROBE/局部临界误报）和 T12（低档
+   direction=Real 与五档 note 冲突）。
+
+### 14.101 2026-12-07 PROBE 投递修复与深判 SFT v2 候选
+
+在 `exp/sft-deep-evidence-20261206`、以 `86972a3`（§14.100）为基础，
+先修正 PROBE 高低分的实际投递，再准备新版深判 SFT 候选。保留已跑完的
+53/60 Base，不重跑 60 图，不启动训练；c1/c2 逐专家强弱说明搁置。
+
+1. PROBE 实际投递统一：`experts/score_semantics.json` 增加 PROBE 的
+   `raw_band_directions`，并让 `utils/score_semantics.py` 的
+   `delivery_direction_for()` 按五档返回模型可见方向句；
+   `state_machine/evidence_tokenizer.py` 用该函数写
+   `direction_for_this_value`，`state_machine/controller.py` 的状态行
+   直接复用同一个 pack。低档为
+   `weakens whole-image AI-generation suspicion; not Real`，中档为
+   `near the discriminant threshold; weak directional signal only; not
+   enough for overall Fake`，高档为
+   `greatly strengthens whole-image AI-generation suspicion; can support
+   overall Fake, not automatic`；原始分数、0.5 阈值和结案行为未改。
+   低档内部 `direction_rules.direction` 同步改为 `Uncertain`，
+   `utils/evidence_ledger.py` 只在增强/高档方向句上记 Fake，低/中档不再
+   记 Real。`mllm/message_builder.py`、`state_machine/candidate_policy.py`
+   和 controller 的深判/快判/局部提示同步写明：中档弱方向、不能单独支持
+   Fake；高档不是必判 Fake、也不自动等于 High 确定性；画面自然、局部低分
+   或局部未测量不能压过强全局分数；要降权必须写出可核对的全局反证或本案
+   具体的工具适用性问题。提示词哈希由 `95344298668892b8` 变为
+   **`375f8f852ee4d4c0`**。
+
+2. 投递核对（实际 evidence pack + 状态行，不重跑 60 图）：
+   - 41587 edited（PROBE 0.002675）：direction 和状态行均为
+     `weakens whole-image AI-generation suspicion; not Real`，不再出现
+     “方向：Real”；
+   - 64223（PROBE 0.543351）：direction 为 `near the discriminant
+     threshold; weak directional signal only; not enough for overall
+     Fake`；
+   - Wukong（0.999958）和 67476 authentic（0.843676）：direction 为
+     `greatly strengthens ...; can support overall Fake, not automatic`，
+     raw_band note 明写“不是必判 Fake，也不自动等于 High 确定性；降权需
+     可核对的全局反证或本案工具适用性问题”；
+   - 低档 reading 明写 `Never report a low PROBE score as Real evidence`。
+   定向测试 135 passed；全量 `pytest -q` **1849 passed, 4 skipped**，
+   1 项既有 `variants_g7_b1` 归档缺失失败（与本次无关），另有 1 项
+   `test_workstation_script` 全量顺序下的偶发错误、单独运行通过。
+
+3. v2 候选：`sft_data/deep_sft_v2_20261207/`，共 15 条——**新增 5 条**
+   （3 条 MNW 未编辑生成图、2 条受控可见水印图）、**重写 9 条**、
+   **复用 1 条**（54029，仅同步 PROBE 措辞）。真实 PROBE/TruFor/PIM，
+   scripted target writer，固定提示词哈希 `375f8f852ee4d4c0`；15/15、
+   0 failures、35 calls、188.8 s。总体目标全部 Fake；局部 9 Tampered、
+   5 Not tampered、1 Uncertain。四类覆盖：
+   - **高 PROBE 未编辑生成图 → Fake/Not tampered**：3 条 MNW 生成图
+     （PROBE .999982/.999791/.999773），TruFor/PIM 只给出纹理响应，没有
+     内容变化边界；45883 作为编辑图对照，目标改为 **Fake/Uncertain**，
+     不再用自然光照压低高档 PROBE。
+   - **极低 PROBE + 可靠局部 → Fake/Tampered**：55310（PROBE .0782、
+     TruFor .9992，报纸矩形）和 48152（PROBE .0126、TruFor .9811，
+     修正投递框 `[470,500,650,770]`，覆盖船体真值区/峰值 `[600,583]`）。
+   - **水印 vs 真实内容编辑**：2 条受控水印图（MNW 生成底图 + 右下角可见
+     Imagen 标签；TruFor 高响应正好落在水印，PIM 峰值在别处但没有连贯内容
+     变化边界）目标 Fake/Not tampered；40745（PIM 主定位整组路牌）和
+     54029（TruFor 命中白色衣物）作为内容编辑对照，目标 Fake/Tampered。
+     用户指定的水印图必须说明响应落在水印、边框还是内容区；受控水印在
+     `manifest.json` 标 `controlled_watermark=true`，没有使用 EditBench
+     评测数据。
+   - **同区补测 vs 直接结案**：60430 目标轮只以“手腕热点可靠性偏低、
+     需核实该处证据质量”为理由调用 PIM，不再以手掌/报纸/前臂未覆盖为由；
+     55749、45722 用单 TruFor 高分直接结案。两条均修正坐标：
+     55749 `[406,105,859,988]→[105,406,992,862]`，45722
+     `[70,568,863,853]→[568,70,857,867]`。
+
+4. 旧候选与复审意见：36 条 v1 原样保留，v2 处置见
+   `old_candidate_disposition.md`。48152 原投递框 `[110,230,240,385]`
+   没有圈到船体，改为 `[470,500,650,770]`；56646 原框只覆盖左上背景，
+   改为 `[0,0,745,1000]`，PIM 作为主要局部证据；71090 原框的坐标次序
+   有误，改为 `[0,0,746,995]`；55749/45722 按上面的坐标修正并保留
+   单专家结案；40745 保留整组路牌判断，PIM 为主要定位、TruFor 只作
+   圆形箭头牌附近参考，最终框 `[91,141,821,961]`；60430 另修正
+   `[466,0,997,984]→[0,466,988,1000]`。41158、62150、55107 按要求
+   暂留待审，不进入 v2 训练清单。复跑图和掩码仅用于离线核对；修正了
+   投递区域的两条按修正后的真实工具结果重新生成。
+
+5. 来源隔离：AutoSplice 取自 prior train split；MNW 取自
+   `dataset/mnw_div2k` 的 dev_extension/final 并排除 12 张 MNW 评测图；
+   不使用锁定 60 图及其变体、val/test；EditBench generated 的 dev+holdout
+   均按 README 不进入 SFT，因此水印类型改用独立 MNW 生成底图加可见
+   非内容标签，并在候选表中明确标注为受控输入。60 图继续只作评测。
+
+6. 产物：`candidates_v2.json`、`candidate_list.md`、
+   `representatives.md`（7 条代表轨迹）、`old_candidate_disposition.md`、
+   `run_config.json`、`records.json`/`failures.json`、`traces/`；
+   审核入口 `review_platform_v2/index.html`（复用原静态 app，新
+   `review_data.js`，原图/掩码/TruFor/PIM 图/完整 trace 均按候选复制，
+   `missing` 全空）。v2 生成脚本：`scripts/build_deep_sft_v2_inputs.py`、
+   `scripts/run_deep_sft_v2.py`、`scripts/build_deep_sft_v2_review.py`。
+   36 条 v1 候选原文/审核状态未改，未重生成 v1 轨迹，未开训；等审核后
+   再决定训练。本轮提交 `5d5a621`，已推送
+   `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.102 2026-12-07 按 preliminary_review_v2 修订深判 SFT 候选
+
+在 `exp/sft-deep-evidence-20261206`、以 `49adc25`（§14.101）为基础，读取
+`preliminary_review_v2.json` 按 sample_id 修订 v2 深判 SFT 候选。原
+`sft_data/deep_sft_v2_20261207/` 保留供对照；新版在
+`sft_data/deep_sft_v2b_20261207/`。不重跑 60 图、不训练；c1/c2 逐专家
+强弱说明继续搁置。
+
+1. 监督答复修订：`sft_data/deep_sft_v2b_20261207/`
+   共 19 个样本、**20 个监督目标切片**（60430 有 call_pim 和 verdict
+   两个切片）。19 个 verdict 目标中总体 Fake 15、Real 2、Uncertain 2；
+   局部 Tampered 9、Not tampered 6、Uncertain 4；另有 1 个 call_pim
+   目标。变更类型：new 9、rewrite 10、reuse 1。55310、54029 按复审保留
+   （仅随本轮 prompt/tool 重跑）。
+   - 48152：删除 reasoning 残留的“整图按 Real”；保留
+     `Fake/Tampered`、bbox `[470,500,650,770]`；未调 PIM 的理由限定在
+     本图局部证据已足够。
+   - 71090：首轮框改为原图可见的篷布上部 `[0,0,600,1000]`，不再与真值
+     掩码一致；删除空统计句；最终定位引用已返回 TruFor c1
+     `[0,0,758,982]`；说明 PIM 未调用只是本案已有覆盖主疑点的局部测量，
+     不断言 PIM 一定不会补到更强证据。
+   - 55749/45722：删除同区空统计模板，分别写实际返回的全图高响应面积
+     约 24.8%/8.4%、全图可靠性均值约 0.911/0.912；保留单 TruFor 结案。
+   - 60430：verdict 目标删除空统计模板，写实际全图面积 3.7%/可靠性
+     0.911，以及 PIM c1 `[617,461,1000,1000]` 的同区响应；另新增独立
+     `autosplice__60430__1__q95__call_pim` 目标，输入截在 TruFor 返回后，
+     只以手腕热点同区可靠性偏低（0.479）为理由调用 PIM，不含任何 PIM
+     输出。PIM 返回后的裁决保留为另一个目标。
+   - 56646：目标框改为 PIM c1 `[0,0,1000,716]`（原 `[0,0,745,1000]`
+     横跨全图）；写清 TruFor c1 `[0,237,855,662]` 只作低可靠参考，
+     PIM 平均响应约 0.945、面积约 46.2% 是主要证据；不预设具体编辑过程。
+   - 40745：区分首轮 TruFor 裁剪框 `[40,40,300,235]` 与全图候选 c1
+     `[444,355,591,629]`：裁剪框未圈到圆牌，c1 只作圆牌附近参考；
+     PIM c2 `[139,180,794,922]` 为主要定位；最终框
+     `[91,141,821,961]`。
+   - 45883：写清 TruFor 投递裁剪 `[10,50,360,220]` 没有覆盖主要面颈
+     候选 c1/c2；PIM 只有 c2 与 TruFor c2 部分重叠，不能写成整个面颈
+     同区核对；保留 Fake/Uncertain。
+   - 三张 MNW 生成图：ByteDance 分开写 TruFor 上方/左侧 c1/c2/c3 与 PIM
+     中部 c4/c5/c6，明确不是同区复核；Google Imagen 说明 PIM c4
+     （平均响应约 0.910）覆盖完整警示牌，牌面文字/边框解释响应、没有
+     内容变化边界；Midjourney 写清 TruFor 与 PIM 纵向范围不相交，PIM
+     c4/c5 高响应缺内容边界，局部 Uncertain。总体均保持 Fake。
+   - 水印：brick 分开说明 TruFor c1 命中右下角水印、PIM c2 主要落在
+     “Caution: Wet Paint”警示牌，牌面文字/边框不足以支持内容编辑；
+     couple 明确 TruFor/PIM 都在水印 c1 响应、交集 IoU 约 0.638，PIM
+     另有 c2 单独说明。两者均保留 Fake/Not tampered、受控水印标记和与
+     未加水印 MNW 底图的同源关系。
+
+2. 新增总体 Real / Uncertain：从独立 AutoSplice 训练源补
+   `60480`、`44608`（Real/Not tampered，低 PROBE + TruFor 低于阈值，
+   局部响应可由自然毛发/草地、机身/天空边界解释）和 `65547`、`52769`
+   （Uncertain/Uncertain，TruFor 高响应但同区可靠性有具体疑点、缺内容
+   边界）。高 PROBE 真图没有新增：当前源中没有在作答前可取得可核对全局
+   降权依据的样本；`41158` 继续 pending。锁定 60 图及其同源变体、val/test、
+   EditBench 评测数据均未进入。
+
+3. 运行与 dry-run：真实 PROBE/TruFor/PIM，scripted target writer，固定
+   提示词哈希 `375f8f852ee4d4c0`；19/19、0 failures、43 calls、41.9 s。
+   dry-run 20/20 通过，最长输入 19,733 tokens（<20,000，未截断）。
+   60430 call_pim 切片：输入 12,625 tokens，目标 150 supervised tokens，
+   `target_in_loss=true`，调用前 JSON 证据只有 TruFor、没有 PIM；
+   PIM 返回后的 verdict 切片仍保留。复核脚本
+   `scripts/dry_run_deep_sft_v2b.py`。
+
+4. 产物：`candidates_v2b.json`（20 个目标切片）、
+   `candidates_v2b_full.json`（训练对话切片）、`candidate_list.md`、
+   `representatives.md`、`revision_record.md`、`label_distribution.md`、
+   `run_config.json`、`records.json`、`traces/`；审核入口
+   `review_platform_v2b/index.html`（原图/掩码/TruFor/PIM 图/完整 trace
+   均按候选复制，`missing` 全空）。原 v2 目录和 36 条 v1 原文/审核状态
+   未改；未重跑 60 图，未开训。生成脚本：
+   `scripts/build_deep_sft_v2b_inputs.py`、
+   `scripts/run_deep_sft_v2.py`、`scripts/build_deep_sft_v2b_review.py`、
+   `scripts/dry_run_deep_sft_v2b.py`。
+
+   本轮提交 `007d376`，推送 `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.103 2026-12-07 v2b 训练切片补专家图与多模态 dry-run
+
+在 `exp/sft-deep-evidence-20261206`、以 `ece585a7`（§14.102）为基础，
+修复 v2b 训练切片缺少专家图的问题。原 v2b 保留；新版训练切片在
+`sft_data/deep_sft_v2c_20261207/`。不重跑 60 图、不训练；c1/c2 逐专家
+强弱说明继续搁置。
+
+1. 原因与修复：`scripts/run_deep_sft_v2.py` 的 trace/compact evidence
+   已保存 `visual_artifacts` 和 `model_image_layout.original_crop.path`；
+   v2b 的切片导出只序列化了证据 turn 的 JSON `value`，没有把实际投递图
+   写进 `image_paths`。v2c 生成器
+   `scripts/build_deep_sft_v2c_slices.py` 按源轨迹的实际投递顺序，
+   对每个证据 turn 按 `evidence_id` 匹配 token：先挂对齐裁剪图，再挂
+   TruFor 异常图/可靠性图，或 PIM 异常图；原证据 JSON 原样保留。掩码和
+   仅供审核的复跑图不进入训练前缀。20 条切片共挂 78 张（75 张唯一），
+   `image_attachment_audit.json` 缺失列表为空；无需重建任何证据轮。
+
+2. 60430 两个目标：
+   - `call_pim` 切片在 TruFor 返回后结束，输入含 1 个专家证据轮、3 张
+     TruFor 图（裁剪/异常/可靠性）+ 原图，共 4 张；不含 PIM 的 JSON 或图。
+   - verdict 切片包含 PIM 返回，输入含 2 个专家证据轮、5 张证据图
+     （TruFor 3 + PIM 2）+ 原图，共 6 张。
+   两条的目标轮都在 `target_in_loss=true`。
+
+3. 多模态 dry-run（Qwen3VLProcessor，20,000 上限）：
+   - 20k 首跑 17/20；三张 MNW 生成图超过 20,000：
+     ByteDance 26,163、Google Imagen 22,691、Midjourney 22,328 tokens。
+   - 按“保留完整证据和目标轮、不截断”的方式，拟采用 **max_length=28,000**；
+     28k 复跑 **20/20 通过，0 failures**，最长仍为 ByteDance 26,163
+     tokens（目标 502 tokens），未截断。
+   - 逐条记录在 `training_slice_report.md`、`dry_run_28k.json`；
+     20k 结果保留为 `dry_run_20k.json`。总图像数 4–6 张/切片；
+     60430 call 13,060 tokens/150 target tokens，verdict 17,204/473。
+   训练前请确认 28k 上限；若坚持 20k，需要另行决定证据图压缩/取舍，
+   本轮没有静默截断。
+
+4. 产物：`candidates_v2c_full.json`（20 条训练切片，含 `image_paths`）、
+   `image_attachment_audit.json`、`dry_run.json`/`dry_run.md`、
+   `dry_run_20k.*`、`dry_run_28k.*`、`training_slice_report.md`、
+   `run_config.json`；审核入口
+   `review_platform_v2c/index.html`（沿用 v2b 静态页，`review_data.js`
+   增加每条切片的 evidence turns/evidence images/loaded images/input
+   tokens/target tokens/target_in_loss）。原 v2b 和 60 图未改，未开训。
+   生成脚本：`scripts/build_deep_sft_v2c_slices.py`、
+   `scripts/dry_run_deep_sft_v2c.py`、`scripts/build_deep_sft_v2c_review.py`。
+
+   本轮提交 `9ea848d`，推送 `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.104 2026-12-07 v2c 28k LoRA 真实训练预检
+
+在 `exp/sft-deep-evidence-20261206`、以 `62c5635b`（§14.103）为基础，用
+v2c 训练切片做 4 个真实优化步的 LoRA 预检，确认完整多图轨迹能在当前
+GPU 上完成前向、反向和参数更新。只跑预检，不启动整批训练，不重跑 60
+图；c1/c2 逐专家强弱说明继续搁置。
+
+1. 数据与加载：读取
+   `sft_data/deep_sft_v2c_20261207/candidates_v2c_full.json`；沿用
+   `scripts/run_deep_sft_v2.py` / `dry_run_deep_sft_v2c.py` 的消息组装
+   与 Qwen3VLProcessor 编码流程，保留原图、专家证据图、证据 JSON 文本
+   和完整目标轮。从原始 Qwen3-VL-8B-Instruct（`MODEL_ID` +
+   `MODEL_REVISION` 快照）加载，BF16、`device_map=auto`，初始化新的
+   LoRA adapter：r=32、alpha=64、dropout=0.05，仅语言侧
+   q/k/v/o、gate/up/down（视觉塔用 `qkv/proj/linear_fc`，不匹配这些
+   名称，且另行冻结并在 `no_grad` 下前向）；AdamW lr=1e-4，
+   gradient checkpointing `use_reentrant=False`，micro-batch=1、
+   gradient accumulation=1、max_length=28,000。只有目标 assistant turn
+   计入 loss，其余位置 labels=-100，与 dry-run 的
+   `target_assistant_index` 一致。
+
+2. 步数与样本：最长 ByteDance 样本
+   `mnw__Fake__ByteDance_Seedream_v4__ffa02efc__q95` 连续 3 步
+   （26,163 tokens、6 张图、目标 502 tokens，dry-run 未截断），再用
+   `autosplice__60430__1__q95__call_pim` 跑 1 步（13,060 tokens、
+   4 张图、目标 150 tokens）。
+
+3. 检查与记录：逐步记录 loss、耗时、峰值
+   allocated/reserved；记录实际生效配置、GPU 型号/显存、输入 tokens、
+   图像数、监督 tokens；从 tokenizer 解码 labels 确认目标 span（60430
+   必须含 `<call_pim>`、输入只含原图 + TruFor 3 张证据图、无 PIM 证据/
+   图）；记录 LoRA 可训练参数、每步 LoRA B 非零张量和范数变化，确认
+   参数确实更新。若 OOM 或运行错误，立即停在失败阶段，报告显存和已
+   完成步数，等待用户决定，不自行调整配置。
+
+4. 产物：`scripts/precheck_deep_sft_v2c_28k_lora.py`，结果
+   `sft_data/deep_sft_v2c_20261207/precheck_28k_lora.json`、
+   `precheck_28k_lora.md` 和完整运行日志
+   `precheck_28k_lora.log`；必要时补一条 CPU 可跑的切片/标签契约测试。
+
+5. 执行结果（2026-12-07 19:38）：GPU 为 RTX 4080 SUPER，torch 报总容量
+   31.48 GiB（`nvidia-smi` 32,760 MiB）。模型加载 6.01 s，加载后
+   allocated 17.883 GB；可训练参数 87,293,952（0.9859%）；视觉塔
+   576,388,336 参数全部冻结（requires_grad_true=0）；504 个 LoRA 参数
+   张量全部位于 `language_model`，视觉塔 0 个。数据契约在模型加载前
+   已通过：ByteDance 26,163 tokens / 6 图 / 502 监督 tokens / span
+   [25660,26162]；60430 call 13,060 tokens / 4 图 / 150 监督 tokens /
+   span [12909,13059]，监督文本含 `<call_pim>`，输入只有原图 + TruFor
+   3 张证据图，无 PIM JSON/图。
+
+   **第 1 个 ByteDance 步的 `loss.backward()` 内 OOM，已完成 0/4 步，
+   没有任何参数更新。** 失败时 allocated 32.172 GB、reserved
+   33.175 GB；峰值 allocated 33.029 GB、reserved 33.385 GB。OOM 原文：
+   尝试分配 1.20 GiB，GPU 总容量 31.48 GiB，剩余 267.69 MiB，进程占用
+   31.21 GiB（PyTorch 分配 30.76 GiB）。traceback 落在 checkpoint 重算
+   的 MLP `gate_proj/up_proj/down_proj`；失败阶段按 traceback 记为
+   `step_1_forward_backward`。运行时旧版脚本把 `stage` 写成
+   `model_load`，结果 JSON 保留 `stage_original` 并加 `stage_note`
+   说明，未改其他原始计数。
+
+   结果：`sft_data/deep_sft_v2c_20261207/precheck_28k_lora.json`、
+   `precheck_28k_lora.md`；完整日志
+   `sft_data/deep_sft_v2c_20261207/precheck_28k_lora.log`。按用户要求
+   停在失败点，不自行调整配置；60430 的 1 步未执行，整批训练未启动，
+   60 图未重跑，等待用户决定如何调整。
+
+   本轮代码/结果提交 `7c274ed5`，推送
+   `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.105 2026-12-07 v2c 28k LoRA rank-16 预检重试
+
+在 `exp/sft-deep-evidence-20261206`、以 `28fe1bf7`（§14.104 日志补齐）为基础，
+在当前 RTX 4080 SUPER 32 GB 上重试 v2c LoRA 真实训练预检。相对 §14.104
+**只改 rank=32→16、alpha=64→32**；其余沿用上轮实际配置：原始
+Qwen3-VL-8B-Instruct 快照、初始化新 adapter、attention + MLP
+（q/k/v/o、gate/up/down）、dropout 0.05、AdamW lr=1e-4、BF16、
+gradient checkpointing `use_reentrant=False`、micro-batch=1、grad
+accumulation=1、max_length=28,000；视觉塔冻结并在 `no_grad` 下前向；
+只监督目标 assistant turn。所有专家图、证据文本和监督目标保持完整，
+不压图、不截断。
+
+1. 步数：先用 ByteDance 26,163 tokens 样本跑 **3 个优化步**，再用
+   60430 `call_pim` 13,060 tokens 切片跑 **1 步**。
+2. 若 ByteDance 仍 OOM：记录失败阶段、峰值 allocated/reserved 和已完成
+   步数；随后用**独立进程**只加载/编码 60430 切片跑 1 步，区分长输入
+   与短输入能否完成前向、反向和参数更新。不进一步降 rank、不压图。
+3. 记录：实际生效配置、GPU 与显存、两个样本的 tokens/图数/监督 tokens、
+   每步 loss、耗时、峰值 allocated/reserved、LoRA B 非零张量与参数范数
+   变化；若 OOM 则记录原始显存数值。
+4. 产物：`scripts/precheck_deep_sft_v2c_28k_lora.py` 支持 `--only`
+   （byte/call/both）并保留 §14.104 的 rank-32 结果；新结果写入
+   `sft_data/deep_sft_v2c_20261207/precheck_28k_lora_r16/`，必要时
+   `precheck_28k_lora_r16_callonly/` 与对应日志。更新 `plan.md`、操作
+   日志，提交并推送实验分支。本轮只做预检，不启动整批训练、不重跑
+   60 图；c1/c2 说明继续搁置。
+
+5. 执行结果（2026-12-07 20:12）：rank=16/alpha=32 下可训练参数
+   **43,646,976（0.4954%）**，504 个 LoRA 张量全部在 `language_model`，
+   视觉塔 576,388,336 参数全部冻结；数据契约与 §14.104 相同
+   （ByteDance 26,163 tokens / 6 图 / 502 监督 tokens；60430 call
+   13,060 tokens / 4 图 / 150 监督 tokens，含 `<call_pim>`，输入仅
+   TruFor）。
+   - **ByteDance 长输入仍 OOM，0/3 步完成。** 第 1 步
+     `loss.backward()` 内 checkpoint 重算 MLP 时失败；失败时
+     allocated 31.989 GB / reserved 33.001 GB，峰值 allocated
+     **32.846 GB** / reserved **33.213 GB**；OOM 尝试分配 1.20 GiB，
+     总容量 31.48 GiB，剩余 433.69 MiB，进程占用 31.04 GiB
+     （PyTorch 分配 30.59 GiB）。相对 rank=32 的峰值 33.029 GB 只降
+     约 0.18 GB，仍未跨过容量线，没有完成任何优化步。
+   - **60430 call_pim 用独立进程单跑，1/1 步通过。** 13,060 tokens /
+     4 图 / 150 监督 tokens；loss **1.929502**，耗时 **14.916 s**，
+     峰值 allocated **27.759 GB** / reserved **28.670 GB**。LoRA
+     梯度张量 504 个、其中 252 个非零（第一步仅 B 侧有梯度），
+     `lora_B_nonzero=252/252`，`lora_param_norm=36.657771`，参数确实
+     更新；目标 labels 含 `<call_pim>`，输入只有原图 + TruFor 三张
+     证据图。
+   - 结论：13k-token 短切片可以完成前向、反向和一次 AdamW 更新；
+     26,163-token 长切片在当前 31.48 GiB 卡上仍不能完成反向。按用户
+     要求不再降 rank、不压图、不启动整批训练。
+
+   结果：`sft_data/deep_sft_v2c_20261207/precheck_28k_lora_r16/precheck_28k_lora.json`
+   与 `precheck_28k_lora_r16.log`（长输入）、
+   `precheck_28k_lora_r16_callonly/precheck_28k_lora.json` 与
+   `precheck_28k_lora_r16_callonly.log`（短输入），合并报告
+   `precheck_28k_lora_r16.md`。§14.104 的 rank-32 结果未覆盖。
+
+   本轮代码/结果提交 `ebc2c5b7`，推送
+   `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.106 2026-12-07 v2c 28k LoRA 预检（48 GB vGPU，rank 32 对照）
+
+在 `exp/sft-deep-evidence-20261206`、以 `0644d585`（§14.105）为基础，
+在新开通的 48 GB GPU 上重跑 v2c 的 28k LoRA 真实训练预检。GPU 为
+NVIDIA vGPU-48GB，`nvidia-smi` 总显存 49,140 MiB、空闲 48,509 MiB；
+cgroup `memory.max` 77,309,411,328 B（72 GiB）。本轮**恢复
+rank=32、alpha=64**，与 §14.104 在 32 GB 卡上的 rank-32 OOM 对照；
+其余沿用上轮实际配置：复用 `scripts/precheck_deep_sft_v2c_28k_lora.py`
+和 `candidates_v2c_full.json`，从原始 Qwen3-VL-8B-Instruct 初始化新
+adapter，只在语言侧 attention + MLP（q/k/v/o、gate/up/down）加
+LoRA，dropout 0.05、AdamW lr=1e-4、BF16、gradient checkpointing
+`use_reentrant=False`、micro-batch=1、gradient accumulation=1、
+max_length=28,000；视觉塔冻结并在 `no_grad` 下前向；全部专家图和
+完整目标轮保留，不压图、不截断。
+
+1. 用最长 ByteDance 样本（26,163 tokens、6 图、目标 502 tokens）
+   连续跑 **3 个实际优化步**，再用 60430 `call_pim` 切片
+   （13,060 tokens、4 图、目标 150 tokens）跑 **1 步**；确认每步都
+   完成前向、反向和 AdamW 更新。
+2. 核对 60430：目标 labels 含 `<call_pim>` 且参与 loss；输入只有
+   原图 + TruFor 三张证据图，没有 PIM JSON/图。
+3. 记录：GPU 型号与实际可用显存、完成步数、每步耗时、loss、峰值
+   allocated/reserved、LoRA 梯度/参数更新。若失败，记录具体阶段和
+   显存后停止，不自行调整。
+4. 产物写入独立目录
+   `sft_data/deep_sft_v2c_20261207/precheck_28k_lora_48gb/`，保留
+   §14.104/§14.105 在 32 GB 卡上的 rank-32 和 rank-16 两组记录；
+   更新 `plan.md`、操作日志，提交并推送实验分支。本轮只跑这 4 个
+   预检步，不启动整批训练、不重跑 60 图；c1/c2 说明继续搁置。
+
+5. 执行结果（2026-12-07 21:12）：GPU 为 **NVIDIA vGPU-48GB**，
+   torch 总容量 **50.864 GB**、加载前空闲 50.451 GB
+   （`nvidia-smi` 49,140 MiB）。模型加载 6.43 s，加载后
+   allocated 17.883 GB / reserved 17.905 GB；rank=32 可训练参数
+   **87,293,952（0.9859%）**，504 个 LoRA 张量全部在
+   `language_model`，视觉塔 576,388,336 参数全部冻结。
+   - **ByteDance 26,163 tokens / 6 图：3/3 步全部完成。** loss
+     0.971572→0.849449→0.684556；耗时 22.388/21.861/21.940 s；
+     峰值 allocated 38.180/38.878/38.878 GB，reserved
+     39.364/39.825/39.825 GB。每步都完成前向、反向和 AdamW；
+     `lora_B_nonzero=252/252`，参数范数 51.851884→51.908639。
+   - **60430 call_pim 13,060 tokens / 4 图：1/1 步完成。** loss
+     **1.729922**，耗时 **9.287 s**，峰值 allocated **28.638 GB**、
+     reserved 39.825 GB（沿用前两步的 allocator 缓存）；
+     `lora_B_nonzero=252/252`，参数范数 51.935085。labels 含
+     `<call_pim>`，输入只有原图 + TruFor 三张证据图，无 PIM JSON/图。
+   - 4 步 loss 均为有限值，`lora_param_norm` 每步递增，adapter 参数
+     持续更新。与 §14.104 的 32 GB rank-32 OOM（峰值 allocated
+     33.029 GB）对照，48 GB 卡上同一配置峰值 38.878 GB，说明 32 GB
+     失败是显存容量不足，不是配置或数据错误。
+
+   结果：`sft_data/deep_sft_v2c_20261207/precheck_28k_lora_48gb/precheck_28k_lora.json`、
+   `precheck_28k_lora_48gb.log`、合并报告
+   `precheck_28k_lora_48gb.md`。§14.104/§14.105 的 32 GB 记录未覆盖。
+
+   本轮代码/结果提交 `b14dae45`，推送
+   `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.107 2026-12-07 v2c 第一轮 LoRA 小试与 12 图三臂对照
+
+在 `exp/sft-deep-evidence-20261206`、以 `2f335740`（§14.106）为基础，
+用 48 GB vGPU 完成 v2c 第一轮 LoRA 小试，并在 12 张锁定图上对照
+「旧 Base（41cb7b67）→ 当前 Base → 当前 LoRA」。本轮到 40 步训练和
+12 图对照为止，不重跑完整 60 图，不调整推理规则。
+
+1. **12 图锁定**（从原 60 图清单中选，两组共用同一清单）：
+   - 极高 PROBE 生成图：Wukong `425_wukong_image188`（0.999958）、
+     Midjourney `303_midjourney_198`（0.999782）、SD15
+     `836_sdv5_00039`（0.99997，旧 Base 局部 Tampered 误报）。
+   - 高 PROBE 真图：`autosplice__67476__authentic`（0.843676，
+     旧 Base Fake 误报）。
+   - 隐蔽局部编辑：`autosplice__41587__edited`（0.002675/0.856424）、
+     `autosplice__44747__edited`（0.960379/0.997311）、
+     `autosplice__63067__edited`（0.941916/0.278338），均有真值掩码。
+   - 水印高响应：`eb_gen_024_cat__original`（0.754647，Imagen 水印）、
+     `eb_gen_045_letter_style_outdoor__original`（0.935257）。
+   - 普通真图：`genimage__Real__9e373e39...`（0.000208）、
+     `mnw__Real__DIVK_0814`（0.004989）、
+     `autosplice__55762__authentic`（0.001551）。
+   五张指定图（Wukong、67476 authentic、41587 edited、44747 edited、
+   EB 024 original）全部在列；清单写入
+   `sft_data/deep_lora12_20261207/samples_12.json`，记录 60 图来源
+   sha256。
+
+2. **训练**：从原始 Qwen3-VL-8B-Instruct 初始化新 adapter，用
+   `candidates_v2c_full.json` 的 20 个监督切片训练 **2 epoch、40 个
+   优化步**；沿用 48 GB 预检通过的配置：语言侧 attention + MLP
+   （q/k/v/o、gate/up/down）、rank=32、alpha=64、dropout=0.05、
+   AdamW lr=1e-4、BF16、gradient checkpointing
+   `use_reentrant=False`、micro-batch=1、gradient accumulation=1、
+   max_length=28,000；完整多图输入，只监督各切片
+   `target_assistant_index` 指定的目标轮。保存最终 adapter、实跑
+   配置、逐步日志和汇总。运行错误时记录阶段和已完成步数后停止。
+
+3. **推理对照**：用当前管线（HEAD `2f335740`）分别跑 12 张 Base 和
+   12 张 LoRA。两组同一 Qwen 快照、同一提示词、同一专家缓存
+   （baseline60 cache）、同一推理参数（greedy、non-thinking、
+   max_new_tokens=1024、FIRST LOOK=false、LAST CHECK=true、
+   candidate_exclusion=on、tools=probe/trufor/pim），唯一变量是
+   `--adapter`。旧 Base 直接复用 41cb7b67 在 60 图批次里的这 12 条
+   记录及 trace，不重跑。
+
+4. **报告**：训练耗时、loss、峰值显存；逐图三臂总体裁决、局部判定
+   与定位（有掩码图算 IoU）、弃权、误报、实际工具调用；重点分析
+   PROBE 高低分采纳、局部强证据是否被压低、水印误判、PIM 补测 vs
+   直接结案；给出代表性改判的模型原文和 trace 路径。产物写入
+   `sft_data/deep_lora12_20261207/`，adapter 路径写入 plan；提交并
+   推送实验分支。
+
+5. 执行结果（2026-12-07）：
+   - **训练 40/40 步完成**，总耗时 **521.683 s**（平均 12.874 s/步，
+     最大 22.057 s），loss 均值 **0.771263**、首步 0.881086、末步
+     0.779359；epoch 1 均值 0.971284、epoch 2 均值 0.571243。峰值
+     allocated **38.878 GB**、reserved **39.911 GB**；
+     `lora_B_nonzero=252/252`，参数范数 51.856118→52.758149。
+     Adapter：`sft_data/deep_sft_v2c_lora_20261207/adapter/`（334 MB）；
+     配置/逐步日志：同目录 `train_summary.json`、`train_log.jsonl`、
+     `train.log`、`train_report.md`。
+   - **12 图两臂推理均 12/12、0 failures**；当前 Base 总耗时 1054.0 s，
+     当前 LoRA 590.2 s；两组同一 Qwen、提示词哈希
+     `375f8f852ee4d4c0`、同一 baseline60 专家缓存、同一推理参数与
+     开关，唯一变量是 adapter。
+   - **三臂总览（旧 Base / 当前 Base / 当前 LoRA）**：总体判对
+     10/9/9；弃权 0/3/1；真图误报 1/0/1；编辑局部 Tampered 0/2/0；
+     未编辑局部误报 3/0/0；IoU mask-bbox 0/0.473/0，mask-pixel
+     0/0.380/0；专家调用 30/34/18；PIM 调用 6/10/**0**；平均耗时
+     93.61/87.83/49.19 s。
+   - **旧 Base → 当前 Base**：PROBE 投递修订后，41587/44747 由漏检
+     改为 Fake/Tampered，水印局部误报 3→0；代价是 67476 Fake→
+     Uncertain、9e373e/55762 Real→Uncertain，弃权 0→3。当前 Base
+     仍有两处报告与 tool_status 不一致（EB 024 已测三工具却写“局部
+     未测量”；9e373e 报告同时写“未测量”“已测量”“需进一步调用”）。
+   - **当前 Base → 当前 LoRA**：调用从 34 降到 18，PIM 从 10 张降到
+     **0 张**，局部检测 2/3→0/3、IoU 0.473→0；67476 从 Uncertain
+     变回 Fake（高档 PROBE 真图误报回归），41587 从 Fake/Tampered
+     变回 Real/Not（TruFor 0.856 被解释为天空/云层），44747 局部
+     Tampered→Uncertain；55762 由 Uncertain 改对 Real。LoRA 的
+     EB 024 报告正确写出“Imagen 水印是非内容结构”，但只测了
+     probe+trufor；其余多张只调 PROBE 后直接结案。总体判对与当前
+     Base 同为 9/12，但错误结构和取证行为明显不同。
+   - 产物：`sft_data/deep_lora12_20261207/samples_12.json`、
+     `selection.md`、`base/`、`lora/`、`comparison/{summary.json,
+     per_image.json,per_image.csv,report.md,analysis.md,cases.md}`；
+     旧 Base 12 条记录在 `old_base_records.json`。代表性原文和 trace
+     见 `comparison/cases.md` 与 `analysis.md`。
+   - 边界：12 图、2 epoch/40 步；LoRA 表现出目标答复风格模仿和
+     取证收缩，不能外推；本轮不调整推理规则、不启动整批训练。
+
+   本轮代码/结果提交 `ad0e5379`，推送
+   `origin/exp/sft-deep-evidence-20261206`。Adapter 二进制
+   （349,251,312 B，sha256 `cd0f48c2...`）保留在本地
+   `sft_data/deep_sft_v2c_lora_20261207/adapter/adapter_model.safetensors`，
+   因超过 GitHub 单文件 100 MB 限制未入库；配置、tokenizer 和 sha256
+   清单已提交。
+
+### 14.108 2026-12-08 新版 Base 60 图自主深判与旧版对照
+
+在 `exp/sft-deep-evidence-20261206`、以 `2f335740` 的推理管线运行
+（工作提交 `a69b39fa` 相对 `2f335740` 只有文档、脚本和 SFT 产物，
+`mllm/state_machine/experts/utils/main.py/config.py` 无差异），使用原版
+Qwen3-VL-8B-Instruct，不加载 LoRA。复用 §14.100 锁定的 60 张图、真值和
+两个 30 图批次；推理配置沿用 §14.107 的新版 Base：PROBE、TruFor、PIM
+均可自主调用，FIRST LOOK=false、LAST CHECK=true、
+candidate_exclusion=on、greedy、non-thinking、max_new_tokens=1024，
+同一 baseline60 专家缓存和计时口径。12 图对照只作参考，本轮 60 张全部
+用同一配置实跑。
+
+1. 先跑前 30 张；确认 **30/30 完成且没有运行错误**后，再跑后 30 张。
+   模型正常输出的 Uncertain 计弃权，不算运行失败；若出现运行错误，
+   先报告具体问题和已完成进度。
+2. 复用 §14.100 中 `41cb7b67` 的旧版 Base 记录，按 sample_id 逐图
+   对照。汇报总体和五个数据集各自的判对数、弃权、真图误报、局部
+   Tampered 检出、未编辑图局部误报、定位 IoU、各专家调用次数和端到端
+   耗时；弃权计入分母并单列，IoU 沿用旧版 bbox→mask-bbox 口径。
+3. 重点列出新版改对、改错、由明确结论变为弃权的样本，结合实际工具
+   调用和模型原文说明原因。
+4. 产物：`sft_data/deep60_newbase_20261208/`（`samples_60.json`、
+   `manifests/`、`run_config.json`、`batch{1,2}/records/traces/日志`、
+   `comparison/{summary,per_image,report,analysis,cases}`）；更新
+   `plan.md`、操作日志，提交并推送实验分支。本轮到新版与旧版 Base
+   对照为止；固定三专家、单专家对照、合并 main 和新一轮 SFT 放在后续。
+
+5. 执行结果（2026-12-08）：GPU 为 **NVIDIA GeForce RTX 4090**，
+   `nvidia-smi` 49,140 MiB、空闲 48,510 MiB；提示词哈希
+   `375f8f852ee4d4c0`。
+   - 批次 1：30/30、0 failures、83 次专家调用、2585.4 s；批次 2：
+     30/30、0 failures、81 次调用、2634.2 s。合计 **60/60、0
+     failures、164 次调用、5219.7 s**，整图字段与 verdict 同步 60/60。
+   - 总体：判对 **53→39**（弃权计分母 0.883→0.650），弃权
+     **3→19**，真图误报 **2→1**，编辑局部 Tampered **9→10**，
+     未编辑局部误报 **6→2**；IoU mask-bbox **0.3519→0.3385**，
+     mask-pixel **0.3104→0.2853**。
+   - 各专家调用：probe 58→58、trufor 60→60、PIM **39→46**；
+     端到端 6262.3→5219.7 s（旧 Base 跑在 RTX 4080 SUPER 31.48 GiB，
+     新版跑在 RTX 4090 49,140 MiB，耗时含硬件差异）。
+
+   | 数据集 | 总体旧→新 | 弃权 | 真图误报 | 局部 Tampered | 局部误报 | IoU | 调用 | 耗时 s |
+   |---|---|---:|---:|---:|---:|---:|---:|---:|
+   | GenImage | 10/12→7/12 | 1→5 | 1/6→0/6 | 0/0→0/0 | 2/12→0/12 | —→— | 30→30 | 1166.5→1179.9 |
+   | MNW | 11/12→8/12 | 1→4 | 0/6→0/6 | 0/0→0/0 | 1/12→0/12 | —→— | 34→35 | 1621.8→1212.9 |
+   | AutoSplice | 9/12→6/12 | 1→4 | 1/6→1/6 | 0/6→2/6 | 0/6→1/6 | 0→0.1430 | 30→34 | 966.7→957.5 |
+   | Columbia | 11/12→8/12 | 0→4 | 0/6→0/6 | 5/6→4/6 | 0/6→0/6 | 0.8160→0.6532 | 28→31 | 1053.3→772.6 |
+   | EditBench | 12/12→10/12 | 0→2 | 0/0→0/0 | 4/6→4/6 | 3/6→1/6 | 0.2397→0.2195 | 35→34 | 1453.9→1096.7 |
+
+   - 改判分类：总体**改对 0**；**改错 1**（`autosplice__51724__authentic`，
+     旧 Real/Uncertain → 新 Fake/Tampered，只调 probe+trufor，用 TruFor
+     区域 0.715/可靠性 0.475 + “镜片反射光学不匹配”升级为局部编辑，
+     是新版唯一真图误报）；**明确结论→弃权 13**（9 张真图：
+     e283dbf2、0879、62b0de4a、0858、0824、41587 authentic、55762
+     authentic、Columbia sub_11/sub_04 authentic；2 张编辑：
+     Columbia sub_18 edited、EB 110 edited；2 张生成：SD14 977、
+     EB 016 original）；**错误之间变化 3**（67476 authentic
+     Fake→Uncertain，3aac Fake/Tampered→Uncertain/Not，Columbia
+     sub_15 edited Real/Not→Uncertain/Uncertain）。
+   - 原因：低 PROBE 已不再建立 Real，模型需要靠局部 Not tampered 或
+     视觉证据建立 Real；实际中它常把局部写成 Uncertain（“没有具体内容
+     变化”），于是总体 Uncertain。新版有 **9 条**记录在已测
+     probe/trufor/pim 后仍写“局部未测量/无局部工具测量/局部编辑未
+     验证”（旧版 1 条），report 与 tool_status 矛盾，直接造成一批
+     本可判 Real/Not tampered 的样本弃权。PIM 调用 39→46，但 PIM
+     无图像级分数、无可靠性，模型常写“局部证据不足”。水印方面，
+     EB 024/045/016 的旧局部误报被压掉或降为 Uncertain，但
+     `EB 081 original` 新版把右下角水印响应判成局部 Tampered，仍是
+     新的水印误报。`51724` 则是去掉低 PROBE 的 Real 支撑后，用中等
+     可靠性局部响应反向过冲。
+   - 局限：旧 Base 为 `41cb7b67`、RTX 4080 SUPER 31.48 GiB、提示词
+     `95344298668892b8`；新版为 RTX 4090 49,140 MiB、提示词
+     `375f8f852ee4d4c0`。两组共享专家缓存、贪心/非 thinking 和同一
+     LAST CHECK/candidate_exclusion 开关，但硬件和提示词都不同，
+     不是纯受控实验；§14.107 的 12 图 Base 跑在 vGPU-48GB，不能与本轮
+     逐图强行对齐。
+   - 产物：`sft_data/deep60_newbase_20261208/run_config.json`、
+     `samples_60.json`、`manifests/`、`batch{1,2}/records.json|jsonl`、
+     traces、日志；`old_records.json`、`new_records.json`；
+     `comparison/{summary.json,per_image.json,per_image.csv,report.md,
+     analysis.md,changes.md,cases.md,findings.md}`。逐条原文和 trace
+     在 `changes.md`/`cases.md`。
+   - 本轮不重跑旧版、不改推理规则、不启动固定三专家/单专家对照/
+     合并 main/新一轮 SFT。
+
+   本轮代码/结果提交 `15988977`，推送
+   `origin/exp/sft-deep-evidence-20261206`。
+
+### 14.109 2026-12-08 §14.100 深判 Base 合入 main
 
 从最新 `origin/main` `cd2e0f20` 建集成分支
 `integration/14.100-base-20261208`，以 `41cb7b67`（§14.100 实际运行
