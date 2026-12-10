@@ -1,0 +1,77 @@
+[
+ {
+  "sample_id": "autosplice__51724__authentic",
+  "truth": "Real",
+  "truth_local": "Not tampered",
+  "triggers": [
+   {
+    "turn": 4,
+    "mode": "deep",
+    "kind": "whole_image_closing",
+    "candidate_verdict": "Uncertain",
+    "tools": [
+     "probe"
+    ],
+    "evidence": [
+     {
+      "phrase": "当前总体 verdict 为 Fake，但局部_manipulation 为 Uncertain，且未调用整图工具 probe"
+     }
+    ],
+    "after_check": "called",
+    "called_tool": "probe"
+   }
+  ],
+  "choice": "called_probe",
+  "final_global_unmeasured": false,
+  "final_verdict": "Uncertain",
+  "final_local": "Uncertain",
+  "executed_order": [
+   "trufor",
+   "probe"
+  ],
+  "expert_calls": 2,
+  "report": "工具状态：已测量 probe(E-0d3078e09e)、trufor(E-ed6eec74f0)；失败 无；未调用 pim。 图像中镜片反射区域存在非真实环境的卡通图像，TruFor 检测到该区域存在局部编辑嫌疑，但其可靠性不足，局部编辑嫌疑仍存疑，且整图工具未达强档，整体图像被判定为 Uncertain。",
+  "synthesis": "图像中镜片反射区域存在非真实环境的卡通图像，其边界锐利、色彩饱和度高，与真实环境的自然过渡和光影不符。TruFor 工具检测到该区域存在局部编辑嫌疑（响应值 0.715，同区可靠性 0.475），但该响应未达强档标准（响应≥0.75 且同区可靠性≥0.60），且其可靠性中等，不足以支持局部 Tampered。整图工具 probe 返回的整图真伪分数为 0.41837（中间区间），接近判别阈值 0.5，仅提供较弱的方向信号，方向为 Real，不足以支持总体 Fake。因此，整体图像因局部编辑嫌疑未达强档且整图真伪分数未达强档而被判定为 Uncertain。PIM 未被调用，因其测量不会实质改变局部结论。",
+  "reasoning": "probe 工具返回的整图真伪分数为 0.41837，位于 [0.4, 0.6) 区间（中间区间），接近判别阈值 0.5，仅提供较弱的方向信号，方向为 Real。该分数未达到强档（[0.6, 0.8) 或 [0.8, 1]），不足以支持总体 Fake。局部工具 trufor 的局部编辑嫌疑未达强档（响应值 0.715，同区可靠性 0.475），不足以支持局部 Tampered。因此，整体图像因局部编辑嫌疑未达强档且整图真伪分数未达强档而被判定为 Uncertain。PIM 尚未测量，但其测量可能提供更精确的局部响应位置，然而当前 TruFor 的响应已足够支持局部编辑嫌疑，且 PIM 的测量不会实质改变该结论，故无需调用 PIM。",
+  "last": "<reasoning>\nprobe 工具返回的整图真伪分数为 0.41837，位于 [0.4, 0.6) 区间（中间区间），接近判别阈值 0.5，仅提供较弱的方向信号，方向为 Real。该分数未达到强档（[0.6, 0.8) 或 [0.8, 1]），不足以支持总体 Fake。局部工具 trufor 的局部编辑嫌疑未达强档（响应值 0.715，同区可靠性 0.475），不足以支持局部 Tampered。因此，整体图像因局部编辑嫌疑未达强档且整图真伪分数未达强档而被判定为 Uncertain。PIM 尚未测量，但其测量可能提供更精确的局部响应位置，然而当前 TruFor 的响应已足够支持局部编辑嫌疑，且 PIM 的测量不会实质改变该结论，故无需调用 PIM。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-ed6eec74f0\", \"E-0d3078e09e\"], \"synthesis\": \"图像中镜片反射区域存在非真实环境的卡通图像，其边界锐利、色彩饱和度高，与真实环境的自然过渡和光影不符。TruFor 工具检测到该区域存在局部编辑嫌疑（响应值 0.715，同区可靠性 0.475），但该响应未达强档标准（响应≥0.75 且同区可靠性≥0.60），且其可靠性中等，不足以支持局部 Tampered。整图工具 probe 返回的整图真伪分数为 0.41837（中间区间），接近判别阈值 0.5，仅提供较弱的方向信号，方向为 Real，不足以支持总体 Fake。因此，整体图像因局部编辑嫌疑未达强档且整图真伪分数未达强档而被判定为 Uncertain。PIM 未被调用，因其测量不会实质改变局部结论。\", \"report\": \"图像中镜片反射区域存在非真实环境的卡通图像，TruFor 检测到该区域存在局部编辑嫌疑，但其可靠性不足，局部编辑嫌疑仍存疑，且整图工具未达强档，整体图像被判定为 Uncertain。\"}\n</verdict>",
+  "trigger_phrase": "当前总体 verdict 为 Fake，但局部_manipulation 为 Uncertain，且未调用整图工具 probe"
+ },
+ {
+  "sample_id": "columbia__canonxt_kodakdcs330_sub_19__edited",
+  "truth": "Fake",
+  "truth_local": "Tampered",
+  "triggers": [
+   {
+    "turn": 2,
+    "mode": "deep",
+    "kind": "whole_image_closing",
+    "candidate_verdict": "Uncertain",
+    "tools": [
+     "probe"
+    ],
+    "evidence": [
+     {
+      "phrase": "PROBE 尚未测量，但局部编辑已由 TruFor 证实，整体真伪可由 PROBE 决定，但当前证据不足以支持整体 Fake，需等待 PROBE 测量"
+     }
+    ],
+    "after_check": "called",
+    "called_tool": "probe"
+   }
+  ],
+  "choice": "called_probe",
+  "final_global_unmeasured": false,
+  "final_verdict": "Uncertain",
+  "final_local": "Tampered",
+  "executed_order": [
+   "trufor",
+   "probe",
+   "pim"
+  ],
+  "expert_calls": 3,
+  "report": "工具状态：已测量 probe(E-5f58ae0233)、trufor(E-25eead93e2)、pim(E-7b08a7147b)；失败 无；未调用 无。 图像右下角区域存在疑似后期添加的深绿色叶片，其纹理与主植物不一致，边缘模糊且与背景融合不自然。TruFor 工具检测到该区域存在高响应（0.988）且高可靠性（0.981），PIM 工具检测到该区域存在高响应（0.964）且与 TruFor 响应区域高度重叠（IoU 0.973），支持局部篡改。PROBE 工具分数为 0.012288（低档），大幅减弱整图 AI 生成嫌疑，但不单独建立整体 Real，也不排除局部编辑。根据规则，局部 Tampered 时总体 verdict 必须为 Fake，但 PROBE 的低档分数不支持整体 Fake，因此总体 verdict 为 Uncertain。",
+  "synthesis": "图像右下角区域存在疑似后期添加的深绿色叶片，其纹理与主植物不一致，边缘模糊且与背景融合不自然。TruFor 工具检测到该区域存在高响应（0.988）且高可靠性（0.981），PIM 工具检测到该区域存在高响应（0.964）且与 TruFor 响应区域高度重叠（IoU 0.973），支持局部篡改。PROBE 工具分数为 0.012288（低档），大幅减弱整图 AI 生成嫌疑，但不单独建立整体 Real，也不排除局部编辑。根据规则，局部 Tampered 时总体 verdict 必须为 Fake，但 PROBE 的低档分数不支持整体 Fake，因此总体 verdict 为 Uncertain。局部编辑证据明确，但整体真伪证据不足，因此整体 verdict 为 Uncertain。",
+  "reasoning": "TruFor 工具（E-25eead93e2）已成功测量，其主要候选 c1 在区域 [454, 708, 766, 1000] 内的响应值为 0.988（区域响应很强），同区可靠性为 0.981（高），该区域与原图中右下角疑似异常的深绿色叶片区域高度重合。原图中该区域的叶片纹理与主植物不一致，边缘模糊且与背景融合不自然，符合局部编辑的特征。PIM 工具（E-7b08a7147b）也返回了高响应（0.964），且与 TruFor 的响应区域高度重叠（IoU 0.973），进一步支持该区域存在局部编辑。PROBE 工具（E-5f58ae0233）分数为 0.012288（低档），大幅减弱整图 AI 生成嫌疑，但不单独建立整体 Real，也不排除局部编辑。根据规则，局部 Tampered 时总体 verdict 必须为 Fake，但 PROBE 的低档分数不支持整体 Fake，因此总体 verdict 为 Uncertain。由于 PROBE 的低档分数不支持整体 Fake，且局部编辑证据明确，因此总体 verdict 为 Uncertain。",
+  "last": "<reasoning>\nTruFor 工具（E-25eead93e2）已成功测量，其主要候选 c1 在区域 [454, 708, 766, 1000] 内的响应值为 0.988（区域响应很强），同区可靠性为 0.981（高），该区域与原图中右下角疑似异常的深绿色叶片区域高度重合。原图中该区域的叶片纹理与主植物不一致，边缘模糊且与背景融合不自然，符合局部编辑的特征。PIM 工具（E-7b08a7147b）也返回了高响应（0.964），且与 TruFor 的响应区域高度重叠（IoU 0.973），进一步支持该区域存在局部编辑。PROBE 工具（E-5f58ae0233）分数为 0.012288（低档），大幅减弱整图 AI 生成嫌疑，但不单独建立整体 Real，也不排除局部编辑。根据规则，局部 Tampered 时总体 verdict 必须为 Fake，但 PROBE 的低档分数不支持整体 Fake，因此总体 verdict 为 Uncertain。由于 PROBE 的低档分数不支持整体 Fake，且局部编辑证据明确，因此总体 verdict 为 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [454, 708, 766, 1000], \"reason\": \"TruFor 检测到该区域存在高响应（0.988）且高可靠性（0.981），PIM 检测到该区域存在高响应（0.964）且与 TruFor 响应区域高度重叠（IoU 0.973），与原图中右下角疑似异常的深绿色叶片区域高度重合，该区域纹理与主植物不一致，边缘模糊且与背景融合不自然，符合局部编辑特征。\", \"evidence\": [\"E-25eead93e2\", \"E-7b08a7147b\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-25eead93e2\", \"E-7b08a7147b\", \"E-5f58ae0233\"], \"synthesis\": \"图像右下角区域存在疑似后期添加的深绿色叶片，其纹理与主植物不一致，边缘模糊且与背景融合不自然。TruFor 工具检测到该区域存在高响应（0.988）且高可靠性（0.981），PIM 工具检测到该区域存在高响应（0.964）且与 TruFor 响应区域高度重叠（IoU 0.973），支持局部篡改。PROBE 工具分数为 0.012288（低档），大幅减弱整图 AI 生成嫌疑，但不单独建立整体 Real，也不排除局部编辑。根据规则，局部 Tampered 时总体 verdict 必须为 Fake，但 PROBE 的低档分数不支持整体 Fake，因此总体 verdict 为 Uncertain。局部编辑证据明确，但整体真伪证据不足，因此整体 verdict 为 Uncertain。\", \"report\": \"图像右下角区域存在疑似后期添加的深绿色叶片，其纹理与主植物不一致，边缘模糊且与背景融合不自然。TruFor 工具检测到该区域存在高响应（0.988）且高可靠性（0.981），PIM 工具检测到该区域存在高响应（0.964）且与 TruFor 响应区域高度重叠（IoU 0.973），支持局部篡改。PROBE 工具分数为 0.012288（低档），大幅减弱整图 AI 生成嫌疑，但不单独建立整体 Real，也不排除局部编辑。根据规则，局部 Tampered 时总体 verdict 必须为 Fake，但 PROBE 的低档分数不支持整体 Fake，因此总体 verdict 为 Uncertain。\"}\n</verdict>",
+  "trigger_phrase": "PROBE 尚未测量，但局部编辑已由 TruFor 证实，整体真伪可由 PROBE 决定，但当前证据不足以支持整体 Fake，需等待 PROBE 测量"
+ }
+]
