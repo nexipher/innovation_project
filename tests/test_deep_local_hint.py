@@ -16,6 +16,8 @@ pytestmark = pytest.mark.core
 
 CALL_TRUFOR = ("<planning>\nSuspected Region: none\n</planning>\n"
                "<call_trufor></call_trufor>")
+CALL_PIM = ("<planning>\nSuspected Region: none\n</planning>\n"
+            "<call_pim></call_pim>")
 DEEP_FAKE = (
     '<reasoning>局部热区与内容区域一致，支持局部编辑。</reasoning>\n'
     '<verdict>{"verdict": "Fake", "whole_image_generation": "Real", '
@@ -211,3 +213,38 @@ def test_deep_hint_is_not_attached_to_fast_mode(tmp_path):
     assert not any("深判局部证据提示" in turn["value"]
                    for turn in result["conversation"]
                    if turn["from"] == "user")
+
+
+def _run_two_local(tmp_path, trufor_score, pim_score):
+    path = tmp_path / "two-local.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted([CALL_TRUFOR, CALL_PIM, DEEP_FAKE]),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.2),
+         "trufor_expert": _Expert("trufor_expert", trufor_score, with_map=True),
+         "pim_expert": _Expert("pim_expert", pim_score, with_map=True)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces-two-local")),
+        request_mode="deep",
+        last_check=False,
+    )
+    result = fsm.run(str(path), "Fake")
+    notes = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user" and "深判局部证据提示" in turn["value"]]
+    return result, notes
+
+
+def test_pim_without_own_candidate_is_not_called_a_pim_confirmation(tmp_path):
+    _, notes = _run_two_local(tmp_path, 0.9, 0.2)
+    pim_note = next(note for note in notes if "本次 `pim`" in note)
+    assert "PIM 未在该处形成高响应候选" in pim_note
+    assert "不能算作 PIM 的确认" in pim_note
+    assert "本次 `pim` 返回主要候选" not in pim_note
+    assert "TruFor" in pim_note and "bbox" in pim_note
+
+
+def test_pim_overlap_is_described_only_when_hotspots_intersect(tmp_path):
+    _, notes = _run_two_local(tmp_path, 0.9, 0.9)
+    pim_note = next(note for note in notes if "本次 `pim`" in note)
+    assert "两位专家的自有热区实际相交" in pim_note
+    assert "mask IoU" in pim_note
+    assert "可作为同区响应" in pim_note
