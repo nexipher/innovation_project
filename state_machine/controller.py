@@ -318,6 +318,15 @@ def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
     }
 
 
+_LOCAL_UNMEASURED_GENERIC = re.compile(
+    r"(?:局部(?:编辑)?(?:问题|情况|结论)?|局部专家|局部工具)"
+    r"[^。；;\n]{0,8}(?:尚未|未|没有|并未|不曾)(?:被)?"
+    r"(?:测量|测|调用)"
+    r"|(?:尚未|未|没有|并未|不曾)(?:被)?"
+    r"(?:测量|调用)\s*(?:局部(?:编辑)?|局部专家|局部工具)",
+    re.I)
+
+
 def _local_tool_reported_missing(sentence: str,
                                  aliases: List[str]) -> bool:
     """Whether a sentence says this exact local tool was not measured.
@@ -328,7 +337,7 @@ def _local_tool_reported_missing(sentence: str,
     """
     alias = "(?:" + "|".join(re.escape(value) for value in aliases) + ")"
     uncalled = r"(?:未|尚未|没有|并未|不曾)"
-    called = r"(?:再)?(?:调用|测量|使用|测试|评估)"
+    called = r"(?:再)?(?:调用|测量|测|使用|测试|评估)"
     return bool(
         re.search(
             rf"{uncalled}{called}(?:过)?[^a-zA-Z。；;\n]{{0,16}}{alias}",
@@ -445,6 +454,22 @@ def _local_closing_gap(output: str, candidate_verdict: Optional[dict],
                 })
                 break
 
+    if "measured_tool_reported_missing" not in issues:
+        for sentence in sentences:
+            if _LOCAL_UNMEASURED_GENERIC.search(sentence):
+                issues.append("measured_tool_reported_missing")
+                evidence.append({
+                    "tool": "、".join(
+                        _expert_label(source, tool_names)
+                        for source in local_sources),
+                    "evidence_id": "、".join(
+                        str(measured_sources[source])
+                        for source in local_sources
+                        if measured_sources.get(source)),
+                    "phrase": sentence[:220],
+                })
+                break
+
     regions = verdict.get("suspicious_regions") or []
     local_evidence_ids = {
         evidence_id for source, evidence_id in measured_sources.items()
@@ -485,6 +510,42 @@ def _local_closing_gap(output: str, candidate_verdict: Optional[dict],
         "evidence_ids": [measured_sources[source] for source in local_sources],
         "evidence": evidence,
     }
+
+
+_GLOBAL_UNMEASURED = re.compile(
+    r"(?:全局|整图|整体)(?:图像|真伪|生成性|来源|判断|结论)"
+    r"[^。；;\n]{0,16}(?:尚未|未|没有|并未|不曾)"
+    r"(?:被)?(?:测量|测|调用|检测|评估|判断)"
+    r"|(?:全局|整图|整体)\s*(?:尚未|未|没有|并未|不曾)"
+    r"(?:被)?(?:测量|测|调用|检测|评估|判断)"
+    r"|(?:尚未|未|没有|并未|不曾)(?:被)?"
+    r"(?:测量|测|调用|检测|评估|判断)[^。；;\n]{0,20}"
+    r"(?:全局|整图|整体)"
+    r"|(?:尚未|未|没有|并未|不曾)(?:再)?(?:调用|测量|检测|评估|判断)"
+    r"\s*(?:过)?\s*probe"
+    r"|probe\s*(?:尚未|未|没有|并未|不曾)"
+    r"(?:被)?(?:调用|测量|检测|评估|判断)",
+    re.I)
+
+
+def _whole_image_closing_gap(output: str,
+                            candidate_verdict: Optional[dict]
+                            ) -> Optional[dict]:
+    """An overall Uncertain justified by an unmeasured global question.
+
+    PROBE is still callable; the review asks the model to choose a PROBE call
+    or to give a case-specific reason why the existing evidence is enough.
+    The controller never calls PROBE or changes the label itself.
+    """
+    if (candidate_verdict or {}).get("verdict") != "Uncertain":
+        return None
+    sentences = [part.strip() for part in
+                 _CONSISTENCY_SENTENCE_SPLIT.split(output or "")
+                 if part.strip()]
+    for sentence in sentences:
+        if _GLOBAL_UNMEASURED.search(sentence):
+            return {"phrase": sentence[:240]}
+    return None
 
 
 _LOCAL_EXPLANATION_PATTERNS = {
@@ -1301,7 +1362,7 @@ class ForensicStateMachine:
         # Legacy audit fields retain their own entries for existing readers.
         last_check_checks: List[dict] = []
         closing_consistency_checks: List[dict] = []
-        local_closing_check_sent = False
+        whole_image_closing_sent = False
         # LAST CHECK may now run on every legal verdict, but the same
         # substantive issue is fed back only once for the same evidence state.
         last_check_seen_issues: set = set()
@@ -2323,7 +2384,6 @@ class ForensicStateMachine:
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
                         and self._request_mode == "deep"
-                        and not local_closing_check_sent
                         and measured_local_sources
                         and model_turn_count < MAX_MODEL_TURNS):
                     local_gap = _local_closing_gap(
@@ -2337,7 +2397,6 @@ class ForensicStateMachine:
                         if issue_key in last_check_seen_issues:
                             local_gap = None
                     if local_gap:
-                        local_closing_check_sent = True
                         last_check_seen_issues.add(issue_key)
                         check = {
                             "turn": model_turn_count,
@@ -2378,6 +2437,56 @@ class ForensicStateMachine:
                             "不能采纳则改为 Uncertain 或 Not tampered，并说明原图"
                             "中哪个具体结构能解释该候选。不得把已测工具写成未调用。"
                             "最终结论仍由你决定。]")
+                        review_notes.append(note)
+                # Overall Uncertain must not use "the global question is
+                # unmeasured" while PROBE is still callable.  The model
+                # chooses a PROBE call or a case-specific reason; the
+                # controller never calls it or changes the label.
+                probe_sources = [
+                    source for source in self._experts
+                    if self._capability_key(source) == "whole_image_origin"
+                    and source not in measured_sources
+                    and source not in failed_sources]
+                if (HALTING_POLICY == "v3" and accepted
+                        and self._last_check
+                        and self._request_mode == "deep"
+                        and not whole_image_closing_sent
+                        and (candidate_verdict or {}).get("verdict") == "Uncertain"
+                        and probe_sources
+                        and model_turn_count < MAX_MODEL_TURNS
+                        and expert_call_count < MAX_EXPERT_CALLS):
+                    whole_gap = _whole_image_closing_gap(
+                        raw_output, candidate_verdict)
+                    issue_key = _last_check_issue_key(
+                        "whole_image_closing", "global_unmeasured",
+                        evidence_key, tuple(probe_sources))
+                    if whole_gap and issue_key in last_check_seen_issues:
+                        whole_gap = None
+                    if whole_gap:
+                        whole_image_closing_sent = True
+                        last_check_seen_issues.add(issue_key)
+                        labels = "、".join(
+                            f"`{_expert_label(source, self._call_by_source)}`"
+                            for source in probe_sources)
+                        check = {
+                            "turn": model_turn_count,
+                            "mode": "deep",
+                            "kind": "whole_image_closing",
+                            "candidate_verdict": "Uncertain",
+                            "tools": [_expert_label(source, self._call_by_source)
+                                      for source in probe_sources],
+                            "evidence": [whole_gap],
+                            "after_check": "awaiting",
+                        }
+                        last_check_checks.append(check)
+                        note = (
+                            "[System: LAST CHECK（深判全局结案复核）：你提交"
+                            "总体 Uncertain，并把「全局/整图未测量」作为理由，"
+                            f"但 {labels} 仍可用。请重新选择：若 {labels} 可能"
+                            "改变总体结论，只输出一个对应的 <call_probe>，不要"
+                            "同时给 verdict；若现有证据足以结案，或该测量无法"
+                            "解决当前疑点，请说明具体原因后重新提交 verdict。"
+                            "控制器不会自动调用 PROBE，也不改变你的标签。]")
                         review_notes.append(note)
                 # Fixed fast-mode Real review.  A low whole-image score only
                 # supports a real-photograph tendency; it cannot answer local

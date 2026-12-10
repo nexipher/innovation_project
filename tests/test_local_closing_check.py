@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from state_machine.controller import _local_closing_gap
+from state_machine.controller import (
+    _local_closing_gap,
+    _whole_image_closing_gap,
+)
 
 pytestmark = pytest.mark.core
 
@@ -159,3 +162,35 @@ def test_missing_pim_is_not_read_as_missing_trufor():
     }
     assert _local_closing_gap(output, verdict, ["trufor_expert"],
                               MEASURED, TOOL_NAMES) is None
+
+
+def test_generic_local_unmeasured_phrase_is_flagged_after_measurement():
+    output = (
+        "图像整体自然，PROBE 工具支持真实拍摄，但局部编辑未被测量，"
+        "且 TruFor 返回的候选 c1 无具体同区反证，故整体结论为 Uncertain。")
+    verdict = {
+        "verdict": "Uncertain",
+        "local_manipulation": "Uncertain",
+        "suspicious_regions": [],
+    }
+    gap = _local_closing_gap(output, verdict, ["trufor_expert"],
+                              MEASURED, TOOL_NAMES)
+    assert gap is not None
+    assert gap["issues"] == ["measured_tool_reported_missing"]
+
+
+def test_whole_image_unmeasured_reason_is_flagged_for_uncertain():
+    output = "整体图像的真伪尚未测量，因此整体真伪和局部编辑状态均无法确定。"
+    gap = _whole_image_closing_gap(
+        output, {"verdict": "Uncertain"})
+    assert gap is not None
+    assert "整体图像的真伪尚未测量" in gap["phrase"]
+
+
+def test_whole_image_closing_does_not_trigger_without_global_gap():
+    assert _whole_image_closing_gap(
+        "图像整体自然，PROBE 工具支持真实拍摄，但局部编辑未被测量。",
+        {"verdict": "Uncertain"}) is None
+    assert _whole_image_closing_gap(
+        "整体图像的真伪尚未测量。",
+        {"verdict": "Fake"}) is None

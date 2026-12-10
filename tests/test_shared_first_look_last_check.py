@@ -33,6 +33,15 @@ DEEP_FINAL = (
     '"certainty": "Medium", "primary_evidence": [], '
     '"synthesis": "整图高分支持生成；局部证据仍不足以定论。", '
     '"report": "整图高分支持生成，局部证据不足。"}</verdict>')
+DEEP_GLOBAL_UNMEASURED = (
+    '<reasoning>整体图像的真伪尚未测量，局部尚未测量。</reasoning>\n<verdict>'
+    '{"verdict": "Uncertain", "whole_image_generation": "Uncertain", '
+    '"local_manipulation": "Uncertain", "suspicious_regions": [], '
+    '"certainty": null, "primary_evidence": [], '
+    '"synthesis": "整体图像的真伪尚未测量，无法判断。", '
+    '"report": "整体图像的真伪尚未测量。"}</verdict>')
+
+
 DEEP_PIM_SUSPECT = (
     '<reasoning>M 字母区域有异常，但 TruFor 可靠性低。</reasoning>\n<verdict>'
     '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
@@ -309,3 +318,19 @@ def test_pim_can_be_first_in_deep_mode_and_hint_names_trufor(tmp_path):
     assert len(hints) == 1
     assert "trufor" in hints[0]
     assert result["final_verdict"]["local_followup_hints"][0]["other_tools"] == ["trufor"]
+
+def test_whole_image_unmeasured_reason_asks_once_and_can_call_probe(tmp_path):
+    result = _run(
+        tmp_path,
+        [DEEP_GLOBAL_UNMEASURED, CALL_PROBE, DEEP_FINAL],
+        last_check=True,
+    )
+    notes = _notes(result)
+    assert any("全局结案复核" in note for note in notes)
+    assert any("call_probe" in note for note in notes)
+    checks = result["final_verdict"]["last_check_checks"]
+    check = next(row for row in checks if row["kind"] == "whole_image_closing")
+    assert check["after_check"] == "called"
+    assert check["called_tool"] == "probe"
+    assert result["expert_call_count"] == 1
+    assert result["final_verdict"]["verdict"] == "Fake"
