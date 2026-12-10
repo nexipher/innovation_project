@@ -242,3 +242,114 @@ def test_visible_layout_does_not_offer_full_frame_as_a_bbox():
     assert item["inspection_region_source"] == "full_frame"
     assert item["region_normalized_1000"] is None
     assert "context view" in item["note"]
+
+
+class TestDeepLocalBands:
+    """Deep-mode TruFor/PIM score and candidate bands are descriptive only."""
+
+    @staticmethod
+    def _candidate(sources=("trufor", "pim"), reliability=0.35):
+        per_source = {}
+        for expert in sources:
+            per_source[expert] = {
+                "bbox_normalized_1000": [900, 900, 1000, 1000],
+                "mean_response": 0.88,
+                "area_fraction": 0.008,
+                "reliability": reliability if expert == "trufor" else None,
+                "evidence_id": f"E-{expert}",
+            }
+        return {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [900, 900, 1000, 1000],
+            "sources": list(sources),
+            "mean_response": 0.88,
+            "area_fraction": 0.008,
+            "reliability": reliability if "trufor" in sources else None,
+            "reliability_source": "trufor" if "trufor" in sources else None,
+            "per_source": per_source,
+            "overlap": {"mask_iou": 0.5,
+                        "bbox_normalized_1000": [900, 900, 1000, 1000]},
+        }
+
+    @staticmethod
+    def _token(source, call_id, raw, candidates):
+        return {
+            "evidence_id": "E-test",
+            "evidence_name": "manipulation_anomaly_score",
+            "source": source,
+            "call_id": call_id,
+            "capability": "local_manipulation",
+            "status": "measured",
+            "measurement_scope": "global",
+            "raw_metric": raw,
+            "threshold": 0.5,
+            "phenomenon": "local score",
+            "candidate_regions": candidates,
+            **({"score_available": False} if raw is None else {}),
+        }
+
+    def test_trufor_image_band_and_candidate_bands(self):
+        visible = EvidenceTokenizer.model_visible(
+            self._token("trufor_expert", "trufor", 0.72,
+                        [self._candidate()]),
+            request_mode="deep")
+        assert visible["score"]["band_note"] == "图级异常信号明显"
+        assert "图级异常分数 0.7200（图级异常信号明显）" in visible["reading"]
+        candidate = visible["candidate_regions"][0]
+        assert candidate["own_evidence"] is True
+        assert candidate["other_expert_only"] is False
+        assert candidate["per_source"]["trufor"]["mean_response_band"] == \
+            "区域响应明显"
+        assert candidate["per_source"]["trufor"]["reliability_band"] == "偏低"
+        assert candidate["per_source"]["pim"]["mean_response_band"] == \
+            "区域响应明显"
+        assert "reliability_band" not in candidate["per_source"]["pim"]
+        assert candidate["per_source"]["pim"]["area_percent"] == 0.8
+        assert candidate["per_source"]["pim"]["position_hint"] == "右下"
+        assert candidate["cross_expert_overlap_iou"] == 0.5
+        assert visible["candidate_status"]["status"] == "own_candidates"
+
+    def test_pim_has_no_image_band_or_reliability_band(self):
+        visible = EvidenceTokenizer.model_visible(
+            self._token("pim_expert", "pim", None,
+                        [self._candidate(("pim",), None)]),
+            request_mode="deep")
+        assert visible["score"]["score_available"] is False
+        assert "band_note" not in visible["score"]
+        candidate = visible["candidate_regions"][0]
+        assert candidate["own_evidence"] is True
+        assert candidate["per_source"]["pim"]["mean_response_band"] == \
+            "区域响应明显"
+        assert "reliability_band" not in candidate["per_source"]["pim"]
+
+    def test_measured_pim_with_only_trufor_candidate_reports_no_own(self):
+        visible = EvidenceTokenizer.model_visible(
+            self._token("pim_expert", "pim", None,
+                        [self._candidate(("trufor",), 0.7)]),
+            request_mode="deep")
+        status = visible["candidate_status"]
+        assert status["status"] == "other_experts_only"
+        assert status["own_candidate_count"] == 0
+        assert "PIM 未在该处形成高响应候选" in status["note"]
+        candidate = visible["candidate_regions"][0]
+        assert candidate["own_evidence"] is False
+        assert candidate["other_expert_only"] is True
+
+    def test_band_boundaries(self):
+        from state_machine.evidence_tokenizer import (
+            local_response_band, reliability_band, trufor_score_band,
+        )
+        assert trufor_score_band(0.19) == "图级异常信号很弱"
+        assert trufor_score_band(0.2) == "图级异常信号偏弱"
+        assert trufor_score_band(0.4) == "接近图级判别阈值"
+        assert trufor_score_band(0.6) == "图级异常信号明显"
+        assert trufor_score_band(0.8) == "图级异常信号很强"
+        assert local_response_band(0.5) == "接近候选提取阈值"
+        assert local_response_band(0.6) == "区域响应中等"
+        assert local_response_band(0.75) == "区域响应明显"
+        assert local_response_band(0.9) == "区域响应很强"
+        assert reliability_band(0.19) == "很低"
+        assert reliability_band(0.2) == "偏低"
+        assert reliability_band(0.4) == "中等"
+        assert reliability_band(0.6) == "较高"
+        assert reliability_band(0.8) == "高"
