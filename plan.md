@@ -11372,3 +11372,92 @@ trace 和评测脚本留在实验分支 `exp/base-eval-20261208`（结果提交
    图上的局部误报（新增 26/80）；（c）EditBench 生成底图的总体真假、
    generated original 的局部误报和水印处理。本轮固定 main 推理逻辑，
    不改投递、不改结案规则、不启动 SFT。
+
+### 14.113 2026-12-10 深判错例审阅（G5–G7）
+
+从 `origin/main` `c6a644dc` 开审阅分支 `codex/deep-evidence-review`，
+读取 `exp/base200-baseline-20261208@3d684271` 的 200 图逐图结果和 trace，
+逐张复核 AutoSplice 11 张“模型未采纳”编辑图，并补看 GenImage、MNW、
+EditBench 的未编辑高响应反例。本轮只做错例定位和方案，不改推理、
+不重跑、不启动 SFT。完整报告见
+`docs/development/DEEP_EVIDENCE_REVIEW_20261210.md`。
+
+1. **归因修正**：原报告把 AutoSplice 11 张都记为“模型未采纳”。逐
+   trace 对照后拆为：
+   - 已投递、模型无充分依据排除（强/近强 own 证据）：**8 张**
+     （58891、42821、60340、60137、46937、41759、50998、51191）。
+   - Agent 没有调用 PIM，TruFor 候选只覆盖部分编辑区：**1 张**
+     （64375；TruFor 候选真值 IoU 0.103，fixed 补 PIM 后 IoU 0.848）。
+   - 专家响应本身不足或区域不一致，模型 Uncertain 可辩护：**2 张**
+     （73034：TruFor .545/rel .472，PIM 无自有高响应；70144：TruFor
+     .343，PIM 自有候选与 TruFor 无重叠、真值 IoU 0.07）。
+   - 专家输出有响应但投递管线丢失：**0**；11 张的 token 都是
+     `model_delivered=slim`，候选和深判局部提示都进入了 conversation。
+   - 补测后仍写旧工具状态：本 11 张 **0**；该问题在 EditBench 反例
+     `eb_gen_111_sawfish__original` 出现（TruFor/PIM 已测，报告末尾仍
+     写“局部编辑可能性高，但未测量”）。
+   - 11 张 auto 中有 **5 张没有调用 PIM**（58891、60137、64375、
+     50998、51191）；这是行动选择，不是投递丢失。
+2. **首要投递缺陷**：`state_machine/controller.py:3197
+   _deep_local_evidence_note` 从合并后的 `candidate_regions` 取排名第一
+   的候选，却写成“本次 `<tool>` 返回主要候选”。当 PIM 被排在 TruFor
+   之后调用时，第一名可能是 TruFor 的候选。实证：73034 的 PIM
+   `high_response_fraction=0.0`，token 第一名 c1 `sources=["trufor"]`，
+   提示仍写“本次 `pim` 返回主要候选 c1”，fixed 报告因此写
+   “TruFor/PIM确认”；Glide `glide_00127` 和 MNW `0802` 也有同类
+   “PIM 无自有候选但被当成确认”的问题。
+3. **次要投递/判读缺陷**：`state_machine/evidence_tokenizer.py:479
+   model_visible` 的候选包虽有 `sources`/`per_source`/`overlap`，但没有
+   直接给模型“当前专家自有 / 仅他专家”“与自有候选的 overlap IoU”
+   “strong/moderate/weak”标记，深判提示也不打印 overlap。结果：
+   - 60340：TruFor .219（低于阈值）、c1 真值 IoU .002，fixed 仍写
+     “TruFor and PIM … supported by both tools”；
+   - 64375：TruFor c1 真值 IoU .103，PIM c2 .848，fixed 先写“重叠”
+     后自我纠正，最终 bbox 仍只覆盖 .103；
+   - 50998：PIM 自有 c2 与 TruFor c1 无重叠，PIM+TruFor 合并候选的
+     overlap IoU .608；正确表述应是“合并候选重叠”，不是“PIM 原始
+     热区与 TruFor 重叠”；
+   - 70144：TruFor 低于阈值、PIM 自有候选无重叠，fixed 仍判 Tampered；
+   - 301c（GenImage Real）：TruFor c1/c2 的 rel 为 0.29/0.40，
+     c3 mean 仅 0.559；0802（MNW Real）：TruFor c1 rel 0.508，且 PIM
+     token 没有自有候选。fixed 都写成 Fake/Tampered，真实纹理被过度
+     采纳。
+4. **反例结论**：
+   - 纯生成伪影：GenImage `Glide glide_00127`、MNW Adobe Firefly
+     `17a46b` 的 fixed 局部 Tampered 是 FP；PIM 没有自有同区候选时，
+     不能把 TruFor 的强响应写成局部编辑。
+   - 真实纹理：GenImage Real `301c7f29`、MNW DIV2K `0802` 的 fixed
+     局部 Tampered/总体 Fake 是 FP；单一中等 TruFor 候选不足以支持。
+   - 水印：EditBench `eb_gen_111_sawfish__original` 的 PIM c4
+     [914,867,985,989] mean .907 对应右下角 `Parti ImagenSR` 水印；
+     auto 正确解释为 Not tampered，fixed 反而说“水印不能解释高响应”
+     并判 Tampered。`eb_gen_019_letter_style_painting__original` 的
+     “KEEP OUT” 文字区域则出现相反分歧（auto Tampered、fixed Not
+     tampered），说明文字/招牌/水印仍是灰区。
+5. **优先修复位置**：
+   - 第一优先：`state_machine/controller.py:3197
+     _deep_local_evidence_note`，按 `sources` 过滤/单列当前专家自有
+     候选，其他专家候选不得写成“本次专家确认”；无自有高响应时明确
+     说明。
+   - 第二优先：`state_machine/evidence_tokenizer.py:479 model_visible`
+     的候选包增加 `own_evidence`、`other_expert_only`、
+     `overlap_with_own`、`strength`（自有图级分数 + mean/reliability），
+     并在深判提示中明确：strong own 可单独支持 Tampered；moderate 需
+     另一位专家自有候选同区重叠；weak/仅他专家候选只能 Uncertain/
+     Not tampered；整图已判 AI 生成时，局部强响应仍要区分生成伪影。
+   - 验收案例：58891（strong own，必须 Tampered）、41759/51191
+     （own 重叠，必须 Tampered）、73034/70144/301c/0802（不得判
+     Tampered）、60340/64375/50998（不得写错区/错专家的支持）、
+     Glide/111（不得把生成伪影或水印写成局部 Tampered）。
+6. **后续项：深判独立报告轮**。当前 `synthesis` 与裁决同轮生成，模型
+   常在 reasoning/report 先写“共同支持”“PIM 确认”再自我纠正，留下
+   不一致的 synthesis。后续在裁决通过后增加一轮独立报告生成：输入
+   只包括已采纳的 verdict、reasoning、report、证据链和原图观察；
+   不重新选择 verdict/local_manipulation；生成前校验候选 own/other
+   归属、跨专家 overlap、工具状态与 order 一致；若出现“某专家确认”
+   但无该专家 own 候选，或“同区重叠”但 overlap 为空，则拒绝重写。
+   验收案例：73034（禁止“PIM 确认”）、60340（禁止“TruFor 支持”）、
+   50998（禁止把 PIM 独立热区写成与 TruFor 重叠）、58891（不得把
+   probe 与局部证据写成相互验证）。
+7. 本轮不改 `mllm/`、`state_machine/` 运行时，不重跑 200 图，不启动
+   SFT；审阅报告和本节随审阅分支提交、推送。
