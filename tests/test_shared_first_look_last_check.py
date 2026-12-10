@@ -29,10 +29,10 @@ DEEP_WHOLE_FAKE = (
 DEEP_FINAL = (
     '<reasoning>整图与局部证据均已查看。</reasoning>\n<verdict>'
     '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
-    '"local_manipulation": "Tampered", "suspicious_regions": [], '
+    '"local_manipulation": "Uncertain", "suspicious_regions": [], '
     '"certainty": "Medium", "primary_evidence": [], '
-    '"synthesis": "整图高分支持生成；局部工具返回高响应，二者分别回答不同问题。", '
-    '"report": "整图高分支持生成，局部工具也返回高响应。"}</verdict>')
+    '"synthesis": "整图高分支持生成；局部证据仍不足以定论。", '
+    '"report": "整图高分支持生成，局部证据不足。"}</verdict>')
 DEEP_PIM_SUSPECT = (
     '<reasoning>M 字母区域有异常，但 TruFor 可靠性低。</reasoning>\n<verdict>'
     '{"verdict": "Fake", "whole_image_generation": "AI-generated", '

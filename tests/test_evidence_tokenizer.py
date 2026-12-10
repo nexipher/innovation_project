@@ -330,7 +330,7 @@ class TestDeepLocalBands:
         status = visible["candidate_status"]
         assert status["status"] == "other_experts_only"
         assert status["own_candidate_count"] == 0
-        assert "PIM 未在该处形成高响应候选" in status["note"]
+        assert "PIM 未在该区域提供佐证" in status["note"]
         candidate = visible["candidate_regions"][0]
         assert candidate["own_evidence"] is False
         assert candidate["other_expert_only"] is True
