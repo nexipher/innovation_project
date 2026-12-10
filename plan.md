@@ -11717,3 +11717,100 @@ EditBench 的未编辑高响应反例。本轮只做错例定位和方案，不�
      `_local_tool_reported_missing`、`:411` `_local_closing_gap`、
      `:531` `_whole_image_closing_gap`、`:2377` 起的局部结案复核和
      `:2441` 起的全局结案复核。
+
+#### 14.113.4 2026-12-10 完整 60 图自主深判回归
+
+在 `95ad99e2` 上沿用当前代码和原 60 张 JPEG-q95 清单，复用 Base
+Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
+和 candidate_exclusion 开启；按 sample_id 与 §14.113.2
+(`full60_v8_20261210`) 逐图对照。本轮只回归和分析，未改推理代码，
+未启动快判/200 图/SFT。
+
+1. **运行配置**：`full60_regression_20261210/run_config.json`、
+   `run_meta.json`；60/60 完成、0 failures，2026-12-10 19:22:37 至
+   21:36:53。命令与缓存路径记录在 `run_config.json`。
+
+2. **总体与局部**：
+
+   | 指标 | §14.113.2 (`77a48d6`) | 本轮 (`95ad99e`) |
+   |---|---:|---:|
+   | 总体判对 /60 | 51 | **48** |
+   | 总体弃权 | 5 | **7** |
+   | 真图判对 /24 | 19 | **18** |
+   | 真图误报 /24 | 2 | **3** |
+   | 真图弃权 /24 | 3 | 3 |
+   | Fake 检出 /36 | 32 | **30** |
+   | 局部 Tampered /18 | 11 | **10** |
+   | 局部弃权 /18 | 1 | **5** |
+   | 局部误报 /42 | 2 | **4** |
+   | 定位 IoU | 0.4331 | **0.4719** |
+   | 专家调用 | 127 | **132** |
+   | 一次调用判对 | 2 | **1** |
+
+   总体改错：`DIV2K 0879` Real→Fake/Tampered；`Firefly 20`、`0857`
+   和 `columbia 19 edited` 转为弃权。总体改对：`0858`
+   Uncertain→Real/Not tampered。真图误报从 0824/67476 变为
+   0824/0879/67476；真图判对 19→18，真图弃权 3→3，总体弃权 5→7。
+   局部检出 11→10（`EB024 edited` 从 Tampered 变 Not tampered），
+   局部误报 2→4（新增 `SD15 836`、`DIV2K 0879`，保留
+   `026 bird original`、`0824`）。IoU 0.4331→0.4719，但该指标沿用
+   §14.113.1 的 bbox-vs-mask 口径，对 18 张 edited 的
+   `suspicious_regions` 计算，不要求 local 标签为 Tampered；本轮
+   41587/63067 等局部 Uncertain 仍带 bbox，因此 IoU 上升不等于局部
+   检出改善。调用 127→132，一次调用判对 2→1。
+
+3. **已测却写成未测**（`analysis/status_contradictions.json`）：
+   - 实际 `local_closing` 触发 **23** 张；按本轮精确文本核对，有效
+     触发 **12** 张，误触发 **11** 张（95ad99e 的旧别名/通用检测仍会
+     把“PIM 未调用但 TruFor 已测”等句子误判为 TruFor 缺失）。
+   - 触发后纠正 **14** 张；有效触发后纠正 **3** 张
+     （`51724 authentic`、`columbia 19 edited`、`110 gecko edited`）。
+   - 最终仍有矛盾 **9** 张：`Imagen4`、`41587 authentic`、
+     `63067 edited`、`51724 edited`、`columbia 19 authentic`、
+     `canong3 04 authentic`、`045 edited`、`026 edited`、
+     `016 original`。典型原文：
+     - `026 edited`：「未调用 trufor 和 pim 的原因……无需额外局部
+       工具测量」，实际 trufor/pim 均已测。
+     - `Imagen4`：「局部工具尚未测量，故无需再调用 trufor 或 pim」，
+       实际 trufor 已测。
+     - `016 original`：「未调用的局部工具 trufor 和 pim 已经测量」，
+       措辞自相矛盾。
+   - 分类：`measured_but_insufficient` 27 张，`contradiction` 9 张，
+     `other` 24 张；本轮没有出现“局部工具未调用”且确实未测的
+     `not_called` 类，也没有 `failed` 类。`0858` 为
+     `measured_but_insufficient`：2 次调用 `probe,trufor`，report 写
+     「trufor 工具支持局部未被篡改」，无“局部未测量”，不再属于
+     已测写成未测。
+
+4. **全局未测导致弃权**（`analysis/whole_image_closing.json`）：
+   - `whole_image_closing` 触发 **2** 张，全部由模型补调 PROBE，
+     没有“说明理由后直接结案”，也没有最终仍以全局未测弃权。
+   - `autosplice__51724__authentic`：实际调用
+     `['trufor','probe']`，2 次；首轮 overall Fake/局部 Uncertain，
+     复核后补调 PROBE，最终 `Uncertain/Uncertain`，report 写
+     「整图工具未达强档，整体图像被判定为 Uncertain」，使用
+     PROBE `0.41837`，不再写未测量。
+   - `columbia__canonxt_kodakdcs330_sub_19__edited`：实际调用
+     `['trufor','probe','pim']`，3 次；补调 PROBE 后仍为
+     `Uncertain/Tampered`，report 写「局部 Tampered 时总体必须为
+     Fake，但 PROBE 低档不支持整体 Fake，因此总体 Uncertain」；
+     这是 local Tampered 与总体 Uncertain 的标签一致性问题，全局
+     未测本身已被 PROBE 测量替代。
+
+5. **结论**：在 `95ad99e` 上，两处修复没有保住 §14.113.2 的局部
+   收益，且总体回调：51→48、总体弃权 5→7、真图误报 2→3、局部
+   Tampered 11→10、局部弃权 1→5、局部误报 2→4、Fake 检出 32→30；
+   IoU 0.4331→0.4719 主要是局部 Uncertain 仍输出候选框造成的口径
+   上升。状态复核实际触发 23 张，但旧检测器有 11 张误触发，最终
+   仍有 9 张矛盾；全局复核 2 张均由模型选择 PROBE，未发生自动调用
+   或直接改标签。本轮结果不支持合入或扩大训练；下一步应先修正
+   状态检测的误触发/漏纠正，再重跑回归。快判、200 图、独立
+   synthesis 和 SFT 未启动。
+
+6. **产物**：`sft_data/evidence_review60_20261210/
+   full60_regression_20261210/`（`run_config.json`、`run_meta.json`、
+   `records.json|jsonl`、`traces/`、`full60.log`、
+   `comparison/{summary.json,per_image.json,report.md}`、`analysis/
+   {report.json,report.md,status_contradictions.json,
+   whole_image_closing.json,metrics.json,analyze_full60_regression.py,
+   analyze_60_compare.py}`）。
