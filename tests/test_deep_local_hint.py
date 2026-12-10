@@ -103,6 +103,14 @@ def test_deep_local_hint_uses_actual_candidates(tmp_path):
     assert "一位专家即可支持局部 Tampered、总体 Fake" in note
     assert "低档只减弱生成嫌疑，也不排除局部篡改" in note
     assert "具体结构能解释热区" in note
+    assert "TruFor 图级分数偏低" in note
+    assert "PROBE 足以支持总体 Fake 时" in note
+    assert "结案理由引用最新工具状态" in note
+    assert "生成纹理/画面自然" in note
+    assert "强自有候选" in note
+    assert "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered" in note
+    assert "PIM 没有图级分数不等于没有局部证据" in note
+    assert "本轮必须在 verdict 中明确回答主要自有候选" in note
     assert result["final_verdict"]["verdict"] == "Fake"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
     assert result["final_verdict"]["whole_image_generation"] == "Fake"
@@ -236,8 +244,9 @@ def _run_two_local(tmp_path, trufor_score, pim_score):
 def test_pim_without_own_candidate_is_not_called_a_pim_confirmation(tmp_path):
     _, notes = _run_two_local(tmp_path, 0.9, 0.2)
     pim_note = next(note for note in notes if "本次 `pim`" in note)
-    assert "PIM 未在该处形成高响应候选" in pim_note
-    assert "不能算作 PIM 的确认" in pim_note
+    assert "PIM 未在该区域提供佐证" in pim_note
+    assert "已有 TruFor 证据仍按其区域响应和同区可靠性判断" in pim_note
+    assert "其他专家候选只能作为参考" not in pim_note
     assert "本次 `pim` 返回主要候选" not in pim_note
     assert "TruFor" in pim_note and "bbox" in pim_note
 

@@ -696,8 +696,8 @@ class EvidenceTokenizer:
                     elif other:
                         status = "other_experts_only"
                         status_note = (
-                            f"{display} 已测，但 {display} 未在该处形成高响应"
-                            "候选；现有候选来自其他专家，不能算作 "
+                            f"{display} 已测，但 {display} 未在该区域提供"
+                            "佐证；现有候选来自其他专家，不能算作 "
                             f"{display} 的确认。")
                     else:
                         status = "no_candidates"
