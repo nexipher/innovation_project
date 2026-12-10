@@ -11637,3 +11637,83 @@ EditBench 的未编辑高响应反例。本轮只做错例定位和方案，不�
    report.md,representative_text.md}`；运行日志
    `full60_v8_20261210/full60.log`。代码提交 `9787587f`；本轮代码与测试见
    `docs/development/DEEP_EVIDENCE_REVIEW_20261210.md` §9。
+
+#### 14.113.3 2026-12-10 深判结案状态与全局未测复核
+
+沿用 §14.113.2 的 LAST CHECK，只修两个结案问题。
+
+1. **补测后的结案理由**（`state_machine/controller.py`）：
+   - `_local_closing_gap` 扫描 `<reasoning>`、`report`、`synthesis` 所在
+     的完整输出；新增 `measured_tool_reported_missing` 的通用“局部未
+     测量/未调用”检测（`_LOCAL_UNMEASURED_GENERIC`），不再只依赖
+     “TruFor”别名。`_local_tool_reported_missing` 只把被否定的工具
+     当作缺失对象，避免把“PIM 未调用，因为 TruFor 已测”误读成
+     TruFor 缺失。
+   - 删除 `local_closing_check_sent` 的一次性总开关，改为沿用
+     `last_check_seen_issues` 的 evidence-key 去重：每次新增有效局部
+     测量都会得到新的 evidence state，若模型仍写“局部未测量”，可以
+     再退回一次；同一证据状态不重复。
+   - 结案前区分三种状态：`measured_sources` 有有效结果（已测）、
+     `failed_sources`（测量失败）、既不在两者（未调用）。0858 应写
+     「TruFor 已测，局部证据仍不足」，不能写「局部未测量」。
+
+2. **总体 Uncertain + 全局未测**（`state_machine/controller.py:
+   531` `_whole_image_closing_gap`，触发块在 `2377` 之后）：
+   - 仅当总体 `verdict=Uncertain`、PROBE（`whole_image_origin`）仍
+     可用、未测且未失败、预算允许时触发一次。
+   - `_GLOBAL_UNMEASURED` 识别「整体/全局/整图真伪未测」「PROBE 未
+     调用/未测量」等理由，包括缩写「未测」；不把“局部未测量”误判为
+     全局未测。
+   - 复核文本让模型二选一：若 PROBE 可能改变总体结论，只输出
+     `<call_probe>`；若现有证据足够或 PROBE 不能解决当前疑点，说明
+     具体原因后重新提交 verdict。控制器不自动调用 PROBE，不修改
+     模型标签；去重仍用 `last_check_seen_issues`，同一证据状态只退回
+     一次。
+
+3. **实跑验证**：
+   - `0858`（真实图，v8 曾写“局部编辑未被测量”）：v2 先复现补测后
+     仍写未测量；改为按证据状态重复复核后，v3 为 `Real/Not tampered`，
+     仅 `probe,trufor` 2 次调用，report 写「trufor 未发现编辑痕迹」。
+     固定 `probe,trufor,pim` 证据运行时为 `Real/Not tampered`，3 次
+     调用，report 写「所有工具测量均支持图像为真实拍摄」。
+   - `51724 authentic`：自主运行 v3 没有走总体 Uncertain，直接以
+     `Fake/Tampered`、1 次 `trufor` 结案；这是本样本的实际变化，未
+     预设 Real。为验证 Uncertain 分支，另跑固定 `trufor,pim` 证据：
+     首轮总体 Uncertain 且写「整体真伪尚未测量」，触发
+     `whole_image_closing`；模型选择补调 `<call_probe>`，实际执行后
+     以 PROBE `0.4184`（接近阈值，仅弱方向）重写结案为
+     `Uncertain/Uncertain`，不再写“未测量”。复核记录为
+     `after_check=called`、`called_tool=probe`。
+   - 最终原文（节选）：
+
+     - 0858 v3（`probe,trufor`）：
+       `工具状态：已测量 probe(E-5a2bd711af)、trufor(E-1ee496a432)；失败 无；未调用 pim。 图像整体自然，PROBE 工具支持真实拍摄，局部编辑检测工具 trufor 未发现编辑痕迹，因此整体结论为 Real。`
+     - 0858 固定全部证据（`probe,trufor,pim`）：
+       `工具状态：已测量 probe(E-5a2bd711af)、trufor(E-1ee496a432)、pim(E-f370071e8f)；失败 无；未调用 无。 图像为真实拍摄，无局部篡改。`
+     - 51724 固定局部证据（`trufor,pim,probe`）：
+       `工具状态：已测量 probe(E-0d3078e09e)、trufor(E-ed6eec74f0)、pim(E-b97166161a)；失败 无；未调用 无。 局部编辑检测工具 TruFor 未发现强局部编辑信号，PIM 未提供佐证，故局部编辑状态为 Uncertain。整图真伪工具 PROBE 返回分数 0.4184（中间区间），接近判别阈值 0.5，仅提供较弱的方向信号，不足以支持或排除整体为 AI 生成。`
+     - 51724 自主 v3（`trufor`）：
+       `工具状态：已测量 trufor(E-ed6eec74f0)；失败 无；未调用 probe、pim。 ... 因此该图像为局部编辑，整体为 Fake。`
+   - 验收：0858 的结案理由与已测工具一致；51724 的 UNCERTAIN 分支
+     由模型自己选择 PROBE，控制器没有自动调用、没有改标签；最终
+     标签不预设，0858 为 Real，51724 固定证据为 Uncertain，自主运行
+     为 Fake/Tampered。
+
+4. **测试**：新增 `tests/test_local_closing_check.py` 的通用
+   `局部未测量`、全局 `整体真伪未测`、PROBE 未测和 CLEAN 反例；新增
+   `tests/test_shared_first_look_last_check.py` 的
+   `whole_image_closing` 端到端测试（模型选择 `<call_probe>`）。
+   全套 `1862 passed, 6 skipped`。本轮只做这两处修复和两图验证，
+   未改快速、200 图、独立 synthesis 和 SFT。
+
+5. **产物**：
+   - `sft_data/evidence_review60_20261210/fix2_0858_51724_v3_20261210/`
+     （自主运行：0858 Real，51724 Fake/Tampered）
+   - `.../fix2_51724_fixed_v2_20261210/`（51724 固定局部证据，触发
+     全局复核并选择 PROBE）
+   - `.../fix2_0858_fixed_20261210/`（0858 固定全部证据，结案理由
+     与工具状态一致）
+   - 代码位置：`state_machine/controller.py:330`
+     `_local_tool_reported_missing`、`:411` `_local_closing_gap`、
+     `:531` `_whole_image_closing_gap`、`:2377` 起的局部结案复核和
+     `:2441` 起的全局结案复核。

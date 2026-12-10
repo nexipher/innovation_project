@@ -549,3 +549,41 @@ jq '.conversations, .evidence_chain, .final_verdict' \
 7. **产物**：`sft_data/evidence_review60_20261210/directed4_v8/`、
    `full60_v8_20261210/`、`full60_v8_20261210/comparison/`；
    `comparison/representative_text.md` 保留 7 张的实际投递和模型原文。
+
+## 10. 结案状态与全局未测复核（2026-12-10，§14.113.3）
+
+沿用 §14.113.2 的 LAST CHECK，只做两处结案修复。
+
+1. **补测后更新理由**：`state_machine/controller.py:330`
+   `_local_tool_reported_missing` 只匹配被否定的具体工具；
+   `:411` `_local_closing_gap` 增加通用“局部未测量/未调用”检测。
+   删除一次性总开关，改为 evidence-key 去重：每次新增局部测量都可
+   再复核一次，同一证据状态不重复。已测、失败、未调用三种状态分开；
+   0858 应写“TruFor 已测，局部证据不足”，不能写“局部未测量”。
+
+2. **总体 Uncertain + 全局未测**：`:531`
+   `_whole_image_closing_gap` + `:2441` 起的触发块。只在总体
+   Uncertain、PROBE 可用且未测/未失败、预算允许时退回一次，要求
+   模型选择 `<call_probe>` 或说明 PROBE 不改变结论的理由。控制器
+   不自动调用 PROBE、不改标签；同一 evidence state 只退回一次。
+
+3. **实跑**：
+   - 0858 自主 v3：Real/Not tampered，`probe,trufor`，2 次；report
+     写 “trufor 未发现编辑痕迹”。固定 `probe,trufor,pim`：Real/
+     Not tampered，3 次；report 写 “所有工具测量均支持图像为真实
+     拍摄”。0858 v2 曾复现补测后仍写“局部未测量”，据此改成按
+     证据状态重复复核。
+   - 51724 自主 v3：Fake/Tampered，仅 `trufor`，1 次；没有进入
+     总体 Uncertain 分支。固定 `trufor,pim`：首轮总体 Uncertain
+     且写“整体真伪尚未测量”，触发 `whole_image_closing`；模型选择
+     `<call_probe>`，执行后 PROBE 0.4184，最终 Uncertain/Uncertain，
+     理由改为“PROBE 仅弱方向、证据不足”，不再写未测量。复核记录
+     `after_check=called`、`called_tool=probe`。
+
+4. 测试：`tests/test_local_closing_check.py` 覆盖通用局部未测、
+   全局未测和 CLEAN 反例；`tests/test_shared_first_look_last_check.py`
+   覆盖 `whole_image_closing` 端到端选择 PROBE。全套 1862 passed，
+   6 skipped。
+
+5. 产物：`sft_data/evidence_review60_20261210/fix2_0858_51724_v3_20261210/`、
+   `fix2_51724_fixed_v2_20261210/`、`fix2_0858_fixed_20261210/`。
