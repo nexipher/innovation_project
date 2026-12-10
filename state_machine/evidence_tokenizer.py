@@ -29,6 +29,43 @@ from config import (
 )
 
 
+_CANDIDATE_FIELDS = (
+    "candidate_id", "bbox_normalized_1000", "sources", "rank_score",
+    "mean_response", "area_fraction", "high_response_pixels", "reliability",
+    "reliability_source", "aligned_evidence", "merged_from", "merge_iou",
+    "per_source", "overlap",
+)
+
+
+def local_candidate_pack(candidate: dict, current_expert: str) -> dict:
+    """Model-visible local candidate with own/other attribution.
+
+    Raw values are retained.  This attribution-only version leaves the score
+    and band descriptions to the follow-up score-description change.
+    """
+    pack = {key: candidate.get(key) for key in _CANDIDATE_FIELDS
+            if candidate.get(key) is not None}
+    sources = list(candidate.get("sources") or [])
+    pack["own_evidence"] = current_expert in sources
+    pack["other_expert_only"] = bool(sources) and current_expert not in sources
+    raw_per_source = candidate.get("per_source") or {}
+    if isinstance(raw_per_source, dict):
+        per_source = {
+            expert: dict(data) for expert, data in raw_per_source.items()
+            if isinstance(data, dict)}
+        if per_source:
+            pack["per_source"] = per_source
+    overlap = candidate.get("overlap") or {}
+    if isinstance(overlap, dict):
+        if isinstance(overlap.get("mask_iou"), (int, float)):
+            pack["cross_expert_overlap_iou"] = round(
+                float(overlap["mask_iou"]), 4)
+        if overlap.get("bbox_normalized_1000"):
+            pack["cross_expert_overlap_bbox"] = list(
+                overlap["bbox_normalized_1000"])
+    return pack
+
+
 class EvidenceTokenizer:
     """Stateless converter: ExpertResult → Evidence Token dict."""
 
@@ -359,6 +396,8 @@ class EvidenceTokenizer:
                         "the local tool's fixed diagnostic threshold, not fitted "
                         "as a probability"),
                     "raw_band": raw_score_band(raw),
+                    **({"score_available": False}
+                       if token.get("score_available") is False else {}),
                 },
                 "reading": (
                     (token.get("phenomenon") or "").strip()
@@ -482,17 +521,15 @@ class EvidenceTokenizer:
                 for candidate in candidates:
                     if not isinstance(candidate, dict):
                         continue
-                    visible["candidate_regions"].append({
-                        key: candidate.get(key) for key in (
-                            "candidate_id", "bbox_normalized_1000", "sources",
-                            "rank_score", "mean_response", "area_fraction",
-                            "high_response_pixels", "reliability",
-                            "reliability_source", "aligned_evidence",
-                            "merged_from", "merge_iou", "per_source",
-                            "overlap")
-                        if candidate.get(key) is not None
-                    })
-                visible["candidate_regions_note"] = (
+                    if request_mode == "deep":
+                        visible["candidate_regions"].append(
+                            local_candidate_pack(candidate, call_id))
+                    else:
+                        visible["candidate_regions"].append({
+                            key: candidate.get(key) for key in _CANDIDATE_FIELDS
+                            if candidate.get(key) is not None
+                        })
+                note = (
                     "Numbered candidate regions are evidence references from "
                     "the same delivered local maps; they are not labels and not "
                     "a new measurement. The list is ranked by mean response x "
@@ -518,6 +555,41 @@ class EvidenceTokenizer:
                     "returns in this session; the list can be re-sorted, and a "
                     "same-region candidate keeps its ID while a new region gets "
                     "a new ID.")
+                if request_mode == "deep":
+                    note += (
+                        " Deep mode also marks `own_evidence` (this token's "
+                        "expert owns the candidate) and `other_expert_only` "
+                        "(the candidate belongs only to a previously measured "
+                        "expert). Only an own candidate counts as this "
+                        "expert's confirmation.")
+                    own = [c for c in visible["candidate_regions"]
+                           if c.get("own_evidence")]
+                    other = [c for c in visible["candidate_regions"]
+                             if c.get("other_expert_only")]
+                    display = {"pim": "PIM", "trufor": "TruFor"}.get(
+                        call_id, str(call_id).upper())
+                    if own:
+                        status = "own_candidates"
+                        status_note = (
+                            f"{display} 已测；本次有 {len(own)} 个自有高响应候选。")
+                    elif other:
+                        status = "other_experts_only"
+                        status_note = (
+                            f"{display} 已测，但 {display} 未在该处形成高响应"
+                            "候选；现有候选来自其他专家，不能算作 "
+                            f"{display} 的确认。")
+                    else:
+                        status = "no_candidates"
+                        status_note = (
+                            f"{display} 已测，但没有形成高响应候选。")
+                    visible["candidate_status"] = {
+                        "expert": call_id,
+                        "own_candidate_count": len(own),
+                        "other_candidate_count": len(other),
+                        "status": status,
+                        "note": status_note,
+                    }
+                visible["candidate_regions_note"] = note
             hint = token.get("candidate_followup_hint")
             if isinstance(hint, dict):
                 visible["candidate_followup_hint"] = {
