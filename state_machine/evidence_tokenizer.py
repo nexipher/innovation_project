@@ -29,6 +29,72 @@ from config import (
 )
 
 
+def trufor_score_band(value):
+    """Chinese reading aid for TruFor's image-level anomaly score."""
+    if not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    if value < 0.2:
+        return "图级异常信号很弱"
+    if value < 0.4:
+        return "图级异常信号偏弱"
+    if value < 0.6:
+        return "接近图级判别阈值"
+    if value < 0.8:
+        return "图级异常信号明显"
+    return "图级异常信号很强"
+
+
+def local_response_band(value):
+    """Chinese reading aid for an own local candidate's mean response."""
+    if not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    if value < 0.5:
+        return "低于候选提取阈值"
+    if value < 0.6:
+        return "接近候选提取阈值"
+    if value < 0.75:
+        return "区域响应中等"
+    if value < 0.9:
+        return "区域响应明显"
+    return "区域响应很强"
+
+
+def reliability_band(value):
+    """Chinese reading aid for TruFor's mean same-region reliability."""
+    if not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    if value < 0.2:
+        return "很低"
+    if value < 0.4:
+        return "偏低"
+    if value < 0.6:
+        return "中等"
+    if value < 0.8:
+        return "较高"
+    return "高"
+
+
+def position_hint(bbox):
+    """Coarse image position from a normalized-1000 bbox, for PIM text."""
+    if not isinstance(bbox, list) or len(bbox) != 4:
+        return None
+    y0, x0, y1, x1 = (float(v) for v in bbox)
+    cy = (y0 + y1) / 2
+    cx = (x0 + x1) / 2
+    vertical = "上" if cy < 1000 / 3 else "下" if cy > 2000 / 3 else "中"
+    horizontal = "左" if cx < 1000 / 3 else "右" if cx > 2000 / 3 else "中"
+    if vertical == "中" and horizontal == "中":
+        return "中部"
+    if vertical == "中":
+        return f"{horizontal}侧"
+    if horizontal == "中":
+        return f"{vertical}方"
+    return f"{horizontal}{vertical}"
+
+
 _CANDIDATE_FIELDS = (
     "candidate_id", "bbox_normalized_1000", "sources", "rank_score",
     "mean_response", "area_fraction", "high_response_pixels", "reliability",
@@ -38,23 +104,66 @@ _CANDIDATE_FIELDS = (
 
 
 def local_candidate_pack(candidate: dict, current_expert: str) -> dict:
-    """Model-visible local candidate with own/other attribution.
+    """Model-visible local candidate with own/other and band annotations.
 
-    Raw values are retained.  This attribution-only version leaves the score
-    and band descriptions to the follow-up score-description change.
+    Raw values are retained.  Response and reliability are separate bands;
+    they are never multiplied into one score.  ``current_expert`` is the call
+    ID of the expert whose evidence token is being delivered.
     """
     pack = {key: candidate.get(key) for key in _CANDIDATE_FIELDS
             if candidate.get(key) is not None}
     sources = list(candidate.get("sources") or [])
     pack["own_evidence"] = current_expert in sources
     pack["other_expert_only"] = bool(sources) and current_expert not in sources
+
+    per_source = {}
+    response_bands = {}
+    reliability_bands = {}
     raw_per_source = candidate.get("per_source") or {}
     if isinstance(raw_per_source, dict):
-        per_source = {
-            expert: dict(data) for expert, data in raw_per_source.items()
-            if isinstance(data, dict)}
-        if per_source:
-            pack["per_source"] = per_source
+        for expert, data in raw_per_source.items():
+            if not isinstance(data, dict):
+                continue
+            item = dict(data)
+            mean = item.get("mean_response")
+            band = local_response_band(mean)
+            if band is not None:
+                item["mean_response_band"] = band
+                response_bands[expert] = band
+            if expert == "trufor":
+                rb = reliability_band(item.get("reliability"))
+                if rb is not None:
+                    item["reliability_band"] = rb
+                    reliability_bands[expert] = rb
+            if expert == "pim":
+                area = item.get("area_fraction")
+                if isinstance(area, (int, float)):
+                    item["area_percent"] = round(float(area) * 100, 2)
+                pos = position_hint(item.get("bbox_normalized_1000"))
+                if pos:
+                    item["position_hint"] = pos
+            per_source[expert] = item
+    if per_source:
+        pack["per_source"] = per_source
+    if response_bands:
+        pack["response_bands"] = response_bands
+    if reliability_bands:
+        pack["reliability_bands"] = reliability_bands
+
+    top_band = local_response_band(candidate.get("mean_response"))
+    if top_band is not None:
+        pack["mean_response_band"] = top_band
+    if "trufor" in sources:
+        top_rb = reliability_band(candidate.get("reliability"))
+        if top_rb is not None:
+            pack["reliability_band"] = top_rb
+    area = candidate.get("area_fraction")
+    if isinstance(area, (int, float)):
+        pack["area_percent"] = round(float(area) * 100, 2)
+    if "pim" in sources:
+        pos = position_hint(candidate.get("bbox_normalized_1000"))
+        if pos:
+            pack["position_hint"] = pos
     overlap = candidate.get("overlap") or {}
     if isinstance(overlap, dict):
         if isinstance(overlap.get("mask_iou"), (int, float)):
@@ -377,6 +486,12 @@ class EvidenceTokenizer:
                 value_direction = (
                     "no numeric score — the local question is unmeasured; NOT a "
                     "whole-image AI-generation judgment")
+            image_band = (
+                trufor_score_band(raw)
+                if request_mode == "deep" and call_id == "trufor" else None)
+            image_band_text = (
+                f" 图级异常分数 {float(raw):.4f}（{image_band}）。"
+                if image_band is not None else "")
             visible = {
                 "evidence_id": token.get("evidence_id"),
                 "expert": call_id,
@@ -396,11 +511,13 @@ class EvidenceTokenizer:
                         "the local tool's fixed diagnostic threshold, not fitted "
                         "as a probability"),
                     "raw_band": raw_score_band(raw),
+                    **({"band_note": image_band} if image_band else {}),
                     **({"score_available": False}
                        if token.get("score_available") is False else {}),
                 },
                 "reading": (
                     (token.get("phenomenon") or "").strip()
+                    + image_band_text
                     + (
                         " This local capability returns a local anomaly heatmap "
                         "and high-response region ONLY; it has NO image-level "
@@ -560,8 +677,12 @@ class EvidenceTokenizer:
                         " Deep mode also marks `own_evidence` (this token's "
                         "expert owns the candidate) and `other_expert_only` "
                         "(the candidate belongs only to a previously measured "
-                        "expert). Only an own candidate counts as this "
-                        "expert's confirmation.")
+                        "expert). `per_source.<expert>.mean_response_band` and "
+                        "`.reliability_band` are reading aids; raw "
+                        "`mean_response`, `area_fraction` and `reliability` are "
+                        "retained. Response and reliability are not multiplied "
+                        "into one score. PIM has no image-level score and no "
+                        "reliability map.")
                     own = [c for c in visible["candidate_regions"]
                            if c.get("own_evidence")]
                     other = [c for c in visible["candidate_regions"]
