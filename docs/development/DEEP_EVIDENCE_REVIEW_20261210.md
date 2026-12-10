@@ -479,3 +479,73 @@ jq '.conversations, .evidence_chain, .final_verdict' \
 
 产物：`sft_data/evidence_review60_20261210/{rep,full60,comparison}/`；
 `comparison/representative_text.md` 保留上述实际文本。
+
+## 9. 局部采纳、补测与结案（2026-12-10，§14.113.2）
+
+保留 §14.113.1 的候选归属和分档；本轮只改深判拿到局部证据后的采纳、
+补测和结案。代码提交 `9787587f`。
+
+1. **角色句**：`mllm/message_builder.py:DEEP_ROLE_GUIDANCE` 增加：
+
+   > 你是一名图像取证分析员。请分别判断总体真假与局部编辑。局部编辑可能
+   > 肉眼难辨，请结合专家响应的位置、同区可靠性和原图证据作判断。
+
+2. **局部提示**：`state_machine/controller.py:_deep_local_evidence_note`
+   明确：PIM 无自有候选时写「PIM 未在该区域提供佐证」；TruFor 低图级
+   分数仍检查候选位置和同区可靠性；PROBE 支持总体 Fake 不停止局部判断；
+   对每个影响裁决的候选写清原图区域、专家测量和采纳/排除理由；强自有
+   候选不能被“生成纹理/画面自然”解释；水印/logo/文字/已有边界只排除
+   对应候选；局部 Tampered 必须有局部 bbox 和局部 evidence_id。
+
+3. **LAST CHECK 局部结案复核**：
+   - `measured_tool_reported_missing`：报告把已测局部工具写成“未调用/
+     未测量”时回交模型重写。只用本工具的别名匹配，避免把“PIM 未调用”
+     误读成 TruFor 未调用。
+   - `tampered_without_local_region`：Tampered 的全图 bbox、空区域或
+     仅整图证据不算局部定位。
+   - `tampered_without_strong_candidate`：Tampered 必须引用强档候选
+     （TruFor 响应≥0.75 且同区可靠性≥0.60；PIM-only 需≥0.90，或有
+     同区强 TruFor 支持）。
+   复核只反馈，不替模型改标签。
+
+4. **定向 4 张（v8）**：
+
+   | 样本 | 真值 | 模型 | 调用 | 结论 |
+   |---|---|---|---|---|
+   | `autosplice__44747__edited` | Fake/Tampered | Fake/Tampered | probe,trufor | .903/rel .814 强候选被采纳 |
+   | `eb_gen_026_bird__edited` | Fake/Tampered | Fake/Tampered | probe,trufor | .744/rel .414 只到中等；强档复核已报，模型仍保留 Tampered，证据纪律存疑 |
+   | `eb_gen_024_cat__original` | Fake/Not tampered | Fake/Not tampered | probe,trufor,pim | 右下角 Imagen 水印与 PIM 重叠 IoU .528，按水印排除 |
+   | `eb_gen_110_gecko__edited` | Fake/Tampered | Fake/Uncertain | probe,trufor | .735/rel .396，保守 Uncertain |
+
+5. **完整 60 图（v8 vs §14.113.1）**：
+
+   | 指标 | §14.113.1 | v8 |
+   |---|---:|---:|
+   | 总体判对 /60 | 53 | 51 |
+   | 弃权 | 4 | 5 |
+   | 真图误报 /24 | 1 | 2 |
+   | Fake 检出 /36 | 32 | 32 |
+   | 局部 Tampered /18 | 8 | 11 |
+   | 局部弃权 /18 | 5 | 1 |
+   | 局部误报 /42 | 2 | 2 |
+   | 定位 IoU | 0.3246 | 0.4331 |
+   | 专家调用 | 138 | 127 |
+   | 一次调用判对 | 2 | 2 |
+
+   局部增益：`67476 edited`、`026 edited`、`024 edited` 变为
+   Tampered；`081 ostrich original`、`024 cat original` 不再误报。
+   局部新误报：`026 bird original`（右下角水印漏识别）、
+   `DIV2K 0824`（TruFor .832/rel .519 被写成 Tampered）。
+   总体损失：`DIV2K 0858` Real→Uncertain、`DIV2K 0824`
+   Real→Fake/Tampered、`51724 authentic` Real→Uncertain；
+   总体增益：`DIV2K 0857` Uncertain→Real。
+
+6. **结论**：局部召回和定位明显提升，调用下降，局部误报总数不变；
+   但总体真伪 53→51、真图误报 1→2、弃权 4→5。弱候选被采纳并强制
+   总体 Fake 是主要损失；强档复核只有反馈力，模型仍可忽略。因此
+   本轮不是干净的净收益，保留分支、不合入 main。下一步应把弱候选
+   禁止单独支持 Tampered 做成硬校验，或重新校准同区可靠性阈值。
+
+7. **产物**：`sft_data/evidence_review60_20261210/directed4_v8/`、
+   `full60_v8_20261210/`、`full60_v8_20261210/comparison/`；
+   `comparison/representative_text.md` 保留 7 张的实际投递和模型原文。
