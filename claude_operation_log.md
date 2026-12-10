@@ -2426,3 +2426,16 @@
 * **涉及/修改的文件清单**：新增 `docs/development/DEEP_EVIDENCE_REVIEW_20261210.md`；修改 `plan.md`、`claude_operation_log.md`；未改 `mllm/`、`state_machine/`、`experts/` 运行时，未改评测数据。
 * **执行结果与验证状态**：完成 11 张 AutoSplice 与 6 张未编辑反例的逐 trace 对照；报告含样本 ID、两组裁决、实际收到证据、错因、trace 路径、优先代码位置和验收案例。计划 §14.113 记录审阅结论，并把“深判独立报告轮”列为后续项。本轮仅文档审阅，未运行测试、未重跑。
 * **置信度或遗留待办（TODO）**：下一轮先改 `_deep_local_evidence_note` 的 own/other 候选归属与 overlap 展示，再评估 `model_visible` 的 `own_evidence`/`other_expert_only`/`overlap_with_own`/`strength`；验收案例见报告 §2。深判独立报告轮在裁决通过后实现；推理修改、重跑和 SFT 等审阅通过后再排。
+
+### 2026-12-10 12:26:34 - §14.113 深判候选归属与分数分档实现
+
+* **当前操作动作**：在 `codex/deep-evidence-review` 上按 §14.113 先修深判候选归属，再给 TruFor/PIM 增加类似 PROBE 的分数和档位说明；两项分开提交。随后用原 60 张开发图跑 5 张代表样本核对实际投递文本，再跑完整 60 图自主深判，与 §14.100 Base 对照。只改深判证据投递；独立 synthesis 报告轮、200 图和 SFT 未做。
+* **对应计划锚点**：`plan.md` §14.113.1；`docs/development/DEEP_EVIDENCE_REVIEW_20261210.md` §8；`sft_data/evidence_review60_20261210/`。
+* **核心变更说明**：
+  1. `state_machine/controller.py:3197 _deep_local_evidence_note` 使用深判可视图层候选的 `own_evidence`/`other_expert_only`，只把当前专家自有候选称为“本次专家主要候选”；PIM 无自有高响应时写「PIM 未在该处形成高响应候选」；只有 `cross_expert_overlap_iou` 非空且大于 0 时才描述同区响应。
+  2. `state_machine/evidence_tokenizer.py:32` 增加 TruFor 图级分数五档、TruFor/PIM 自有候选响应四档、TruFor 同区可靠性五档；`local_candidate_pack` 保留原始 `mean_response`/`area_fraction`/`reliability`，输出 `mean_response_band`/`reliability_band`/`area_percent`/`position_hint`/`response_bands`/`reliability_bands`，不合成单个分数；PIM 不投图级分数和可靠性档。
+  3. 代表 5 张：67476（高响应低可靠）、41587/55762（两专家同区）、EB110 edited（PIM 无自有候选）、EB024 original（Imagen 水印）；全部 5/5、0 failures，实际投递文本存入 `comparison/representative_text.md`。
+  4. 完整 60 图：60/60、0 failures，同一 Base Qwen 和 baseline60 缓存，deep + LAST CHECK + candidate_exclusion on。
+* **涉及/修改的文件清单**：修改 `state_machine/controller.py`、`state_machine/evidence_tokenizer.py`、`tests/test_deep_local_hint.py`、`tests/test_evidence_tokenizer.py`、`plan.md`、`docs/development/DEEP_EVIDENCE_REVIEW_20261210.md`、`claude_operation_log.md`；新增 `sft_data/evidence_review60_20261210/{rep/,full60/,comparison/}`。未改 `experts/`、样本清单和 200 图数据。
+* **执行结果与验证状态**：提交 `034b213b`（候选归属）、`f823289a`（分数分档）；全量 `pytest -q` **1850 passed, 6 skipped, 0 failures**。60 图对照 §14.100：总体 53/60→53/60，弃权 3→4，真图误报 2→1，Fake 检出 33→32，局部 Tampered 9→8，局部弃权 5→5，局部误报 6→2，IoU 0.3519→0.3246，调用 157→138，一次调用判对 2→2；逐图 15 张变化。实际文本已确认候选归属、高响应低可靠、两专家同区和 PIM 无自有候选都按新字段投递；`autosplice__41587__edited` 仍 Real/Not tampered，`eb_gen_024_cat__original` 仍把水印写成局部 Tampered，说明投递清晰化未解决采纳和水印误报。
+* **置信度或遗留待办（TODO）**：本轮局部误报明显下降（6→2）、调用下降 19，但局部检出 9→8、IoU 0.352→0.325、弃权 3→4，整体不是明确净收益；保留分支等用户看结果，不合入 main。200 图保留作后续评测；独立 synthesis 报告轮、水印/采纳策略和 SFT 后续单独安排。

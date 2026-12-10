@@ -426,3 +426,56 @@ jq '.conversations, .evidence_chain, .final_verdict' \
 ```
 
 本轮只审阅和提出方案；推理修改、重跑和 SFT 留到审阅通过后再安排。
+
+## 8. 实现与 60 图验证（2026-12-10）
+
+两项修改已分开提交：
+
+- `034b213b`：`state_machine/controller.py:3197 _deep_local_evidence_note`
+  按 `own_evidence`/`other_expert_only` 区分本次专家自有候选与此前专家
+  候选；PIM 无自有高响应时投递「PIM 未在该处形成高响应候选」；只有
+  `cross_expert_overlap_iou` 非空时才写同区响应。
+- `f823289a`：`state_machine/evidence_tokenizer.py:32` 增加 TruFor 图级
+  分数、TruFor/PIM 候选响应、TruFor 同区可靠性分档；`local_candidate_pack`
+  保留原始值并输出 `mean_response_band`、`reliability_band`、
+  `area_percent`、`position_hint`、`response_bands`、
+  `reliability_bands`、`own_evidence`、`other_expert_only`、
+  `candidate_status`。分档只解释证据，不相乘、不合成单个分数。
+
+60 图对照（§14.100 Base → 本轮）：
+
+| 指标 | Base | 修改后 |
+|---|---:|---:|
+| 总体判对 /60 | 53 | 53 |
+| 弃权 | 3 | 4 |
+| 真图误报 /24 | 2 | 1 |
+| Fake 检出 /36 | 33 | 32 |
+| 局部 Tampered /18 | 9 | 8 |
+| 局部弃权 /18 | 5 | 5 |
+| 局部误报 /42 | 6 | 2 |
+| 定位 IoU | 0.3519 | 0.3246 |
+| 专家调用 | 157 | 138 |
+| 一次调用判对 | 2 | 2 |
+
+实际投递文本示例：
+
+- `eb_gen_110_gecko__edited`（PIM 无自有候选）：“本次 `pim` 已测，
+  但 PIM 未在该处形成高响应候选。现有候选 c1 · TruFor：响应 0.735
+  （区域响应中等），同区可靠性 0.396（偏低）……不能算作 PIM 的确认。”
+- `autosplice__67476__edited`（高响应低可靠）：“本次 `trufor` 图级
+  异常分数 0.4056（接近图级判别阈值）。c1 · TruFor：响应 0.750
+  （区域响应明显），同区可靠性 0.414（中等）。”
+- `autosplice__41587__edited`（两专家同区）：“c1 · PIM：响应 0.849
+  （区域响应明显）……c1 · TruFor：响应 0.877（区域响应明显），
+  同区可靠性 0.777（较高）……两位专家的自有热区实际相交，mask IoU
+  0.622……可作为同区响应。” 但模型仍判 Real/Not tampered。
+- `eb_gen_024_cat__original`（水印）：报告把右下角 `Imagen` 水印与
+  TruFor/PIM 高响应（mask IoU 0.528）写成局部编辑，仍判 Fake/Tampered；
+  水印误报仍在。
+
+结论：候选归属和分档投递已生效，局部误报 6→2、调用 157→138；但局部
+检出 9→8、IoU 0.352→0.325、弃权 3→4，总体不变，不是明确净收益。
+保留分支等审阅；独立 synthesis 报告轮、200 图和 SFT 后续单独做。
+
+产物：`sft_data/evidence_review60_20261210/{rep,full60,comparison}/`；
+`comparison/representative_text.md` 保留上述实际文本。

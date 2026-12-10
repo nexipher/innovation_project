@@ -11461,3 +11461,87 @@ EditBench 的未编辑高响应反例。本轮只做错例定位和方案，不�
    probe 与局部证据写成相互验证）。
 7. 本轮不改 `mllm/`、`state_machine/` 运行时，不重跑 200 图，不启动
    SFT；审阅报告和本节随审阅分支提交、推送。
+
+#### 14.113.1 2026-12-10 深判候选归属与分数分档实现
+
+按 §14.113 方案实施两项，分开提交：
+
+- `034b213b` `fix(plan-14.113): attribute deep local candidates to their own expert`
+- `f823289a` `feat(plan-14.113): add deep score and candidate bands`
+
+1. **候选归属（`state_machine/controller.py:3197
+   _deep_local_evidence_note`）**：先通过
+   `EvidenceTokenizer.model_visible(..., request_mode="deep")` 取带
+   `own_evidence`/`other_expert_only` 的候选，再按 `sources` 和
+   `per_source` 区分本次专家自有候选与此前专家候选。PIM 已测但没有
+   自有高响应时，实际投递文本为「本次 `pim` 已测，但 PIM 未在该处形成
+   高响应候选……不能算作 PIM 的确认」。只有当前候选的
+   `cross_expert_overlap_iou` 非空且大于 0 时，才写「两位专家的自有
+   热区实际相交，mask IoU …；可作为同区响应」；没有 mask 交叠记录时
+   只列各自候选，不写同区共同支持。
+2. **分数与档位（`state_machine/evidence_tokenizer.py:32` 起的
+   `trufor_score_band`/`local_response_band`/`reliability_band`，
+   以及 `local_candidate_pack`）**：原始数值全部保留，分档只作为解释
+   字段，不相乘、不合成单个分数。
+
+   | 对象 | 区间 | 文本 |
+   |---|---|---|
+   | TruFor 图级异常分数 | [0,0.2) / [0.2,0.4) / [0.4,0.6) / [0.6,0.8) / [0.8,1] | 图级异常信号很弱 / 偏弱 / 接近图级判别阈值 / 明显 / 很强 |
+   | TruFor/PIM 自有候选平均响应 | [0.50,0.60) / [0.60,0.75) / [0.75,0.90) / [0.90,1] | 接近候选提取阈值 / 区域响应中等 / 区域响应明显 / 区域响应很强 |
+   | TruFor 同区平均可靠性 | [0,0.2) / [0.2,0.4) / [0.4,0.6) / [0.6,0.8) / [0.8,1] | 很低 / 偏低 / 中等 / 较高 / 高 |
+
+   模型可见候选新增 `mean_response_band`、`reliability_band`
+   （TruFor）、`area_percent`/`position_hint`（PIM）、
+   `response_bands`/`reliability_bands`，以及
+   `own_evidence`/`other_expert_only`/`cross_expert_overlap_iou`；
+   `candidate_status` 记录 `own_candidates` / `other_experts_only` /
+   `no_candidates`。PIM 不投递图级分数和可靠性档位，对应字段留空。
+   示例实际文本：
+   - `c1 · TruFor：响应 0.877（区域响应明显），同区可靠性 0.777（较高），bbox [742, 0, 1000, 193]，占全图 3.5%`
+   - `c1 · PIM：响应 0.687（区域响应中等），bbox [946, 872, 983, 990]，占全图 0.3%，位置 右下`
+3. **代表样本核对（5 张）**：`autosplice__67476__edited`（TruFor
+   .750/rel .414，高响应低可靠）、`autosplice__41587__edited` 与
+   `autosplice__55762__edited`（两专家自有热区实际相交，mask IoU
+   0.622/0.376）、`eb_gen_110_gecko__edited`（PIM 无自有候选）、
+   `eb_gen_024_cat__original`（`Imagen` 水印）。5/5 完成、0 failures；
+   实际投递文本见 `sft_data/evidence_review60_20261210/comparison/
+   representative_text.md`。
+4. **完整 60 图自主深判**：原 60 张开发图、同一 Base Qwen
+   `0c351dd0`、同一 baseline60 专家缓存、deep + LAST CHECK +
+   candidate_exclusion on；60/60 完成、0 failures。与 §14.100 的
+   `deep60_probe_bands_20261207` Base 对照：
+
+   | 指标 | §14.100 Base | 本轮修改后 |
+   |---|---:|---:|
+   | 总体判对 /60 | 53 | 53 |
+   | 弃权 | 3 | 4 |
+   | 真图误报 /24 | 2 | 1 |
+   | Fake 检出 /36 | 33 | 32 |
+   | 局部 Tampered /18 | 9 | 8 |
+   | 局部弃权 /18 | 5 | 5 |
+   | 局部误报 /42 | 6 | 2 |
+   | 定位 IoU | 0.3519 | 0.3246 |
+   | 专家调用 | 157 | 138 |
+   | 一次调用判对 | 2 | 2 |
+
+   逐图变化 15 张。局部增益：`autosplice__44747__edited` 从
+   Not tampered → Tampered；局部损失：`eb_gen_026_bird__edited` 和
+   `eb_gen_110_gecko__edited` 从 Tampered → Not/Uncertain；局部误报
+   减少主要来自 `genimage__SD15__836...`、`eb_gen_045...__original`、
+   `eb_gen_016...__original`、`genimage__Real__3aac...` 不再写
+   Tampered；新增 `eb_gen_081_ostrich__original` 一个局部误报。
+   `autosplice__41587__edited` 仍为 Real/Not tampered，尽管实际投递
+   已明确写出 TruFor/PIM 自有热区 mask IoU 0.622；说明投递清晰化
+   本身没有解决采纳。`eb_gen_024_cat__original` 仍把右下角 `Imagen`
+   水印写成局部 Tampered（Fake/Tampered），水印误报未解决。
+5. **结论**：候选归属和分档文本按要求生效；PIM 无自有候选不再被写成
+   PIM 确认，跨专家重叠只在有实际 mask IoU 时描述。60 图总体保持
+   53/60，弃权 3→4、真图误报 2→1、局部检出 9→8、局部误报 6→2、
+   IoU 0.352→0.325、调用 157→138。局部误报明显下降，但局部召回和
+   IoU 略降，整体不是明确的净收益；本轮保留分支等用户看结果，不合入
+   main。200 图保留作后续评测；独立 synthesis 报告轮和 SFT 后续单独做。
+6. **产物**：`sft_data/evidence_review60_20261210/rep/`（代表 5 张）、
+   `full60/`（60 条 records、traces、run_meta）、`comparison/
+   {summary.json,per_image.json,report.md,representative_text.md}`；
+   运行日志 `full60.log`。代码位置与验收案例见 §14.113 及
+   `docs/development/DEEP_EVIDENCE_REVIEW_20261210.md`。
