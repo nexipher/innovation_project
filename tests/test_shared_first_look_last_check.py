@@ -176,7 +176,7 @@ def test_deep_last_check_asks_once_and_can_call_the_untried_expert(tmp_path):
     assert "trufor" in _notes(result)[0]
     checks = result["final_verdict"]["last_check_checks"]
     assert checks[-1]["mode"] == "deep"
-    assert checks[-1]["kind"] == "coverage_review"
+    assert checks[-1]["kind"] == "closure_review"
     assert checks[-1]["after_check"] == "called"
     assert checks[-1]["called_tool"] == "trufor"
     assert result["expert_call_count"] == 2
@@ -191,12 +191,9 @@ def test_deep_last_check_groups_findings_and_only_asks_once(tmp_path):
     result = _run(tmp_path, [CALL_PROBE, candidate, candidate], last_check=True)
     notes = _notes(result)
     assert len(notes) == 1
-    assert "深判结案一致性复核" in notes[0]
-    assert "深判证据覆盖复核" in notes[0]
+    assert "深判结案复核" in notes[0]
     checks = result["final_verdict"]["last_check_checks"]
-    assert [check["kind"] for check in checks] == [
-        "closing_consistency", "coverage_review",
-    ]
+    assert [check["kind"] for check in checks] == ["closure_review"]
     assert all(check["after_check"] == "concluded_without_new_measurement"
                for check in checks)
     assert result["expert_call_count"] == 1
@@ -326,10 +323,10 @@ def test_whole_image_unmeasured_reason_asks_once_and_can_call_probe(tmp_path):
         last_check=True,
     )
     notes = _notes(result)
-    assert any("全局结案复核" in note for note in notes)
+    assert any("深判结案复核" in note for note in notes)
     assert any("call_probe" in note for note in notes)
     checks = result["final_verdict"]["last_check_checks"]
-    check = next(row for row in checks if row["kind"] == "whole_image_closing")
+    check = next(row for row in checks if row["kind"] == "closure_review")
     assert check["after_check"] == "called"
     assert check["called_tool"] == "probe"
     assert result["expert_call_count"] == 1

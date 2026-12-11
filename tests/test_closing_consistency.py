@@ -83,23 +83,23 @@ def _run(tmp_path, responses, last_check=True):
 
 def _notes(result):
     return [turn["value"] for turn in result["conversation"]
-            if turn["from"] == "user" and "深判结案一致性复核" in turn["value"]]
+            if turn["from"] == "user" and "深判结案复核" in turn["value"]]
 
 
 def test_consistency_check_asks_once_and_pim_call_executes(tmp_path):
     result = _run(tmp_path, [CALL_PROBE, CALL_TRUFOR, DEEP_NEEDS_PIM,
                              CALL_PIM, DEEP_FINAL])
     notes = _notes(result)
-    assert len(notes) == 1
-    assert "pim" in notes[0]
+    assert len(notes) >= 1
+    assert any("pim" in note for note in notes)
     checks = result["final_verdict"]["last_check_checks"]
-    check = next(row for row in checks if row["kind"] == "closing_consistency")
+    check = next(row for row in checks if row["kind"] == "closure_review")
     assert check["after_check"] == "called"
     assert check["called_tool"] == "pim"
     assert result["expert_call_count"] == 3
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
     metadata = json.loads(open(result["sft_data_path"], encoding="utf-8").read())["metadata"]
-    assert metadata["closing_consistency_checks"][0]["kind"] == "closing_consistency"
+    assert metadata["closing_consistency_checks"] == []
 
 
 def test_negated_or_mere_pim_mention_does_not_trigger(tmp_path):

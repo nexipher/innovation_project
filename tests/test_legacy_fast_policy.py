@@ -31,8 +31,8 @@ def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_unchanged():
 
     deep = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep")
-    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "c5236351e347a021"
-    assert "A sufficiently strong upper-band PROBE score strengthens" in deep
+    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "01b7324d5cc803bd"
+    assert "A low score weakens whole-image generation suspicion" in deep
 
 
 def test_fast_and_deep_probe_evidence_packs_use_their_own_wording():

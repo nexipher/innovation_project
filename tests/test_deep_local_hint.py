@@ -100,17 +100,8 @@ def test_deep_local_hint_uses_actual_candidates(tmp_path):
     note = notes[0]
     assert "主要候选" in note and "c1" in note
     assert "bbox" in note and "同区可靠性" in note
-    assert "一位专家即可支持局部 Tampered、总体 Fake" in note
-    assert "低档只减弱生成嫌疑，也不排除局部篡改" in note
-    assert "具体结构能解释热区" in note
-    assert "TruFor 图级分数偏低" in note
-    assert "PROBE 足以支持总体 Fake 时" in note
-    assert "结案理由引用最新工具状态" in note
-    assert "生成纹理/画面自然" in note
-    assert "强自有候选" in note
-    assert "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered" in note
-    assert "PIM 没有图级分数不等于没有局部证据" in note
-    assert "本轮必须在 verdict 中明确回答主要自有候选" in note
+    assert "分档只解释专家证据" in note
+    assert "候选由你结合原图" in note
     assert result["final_verdict"]["verdict"] == "Fake"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
     assert result["final_verdict"]["whole_image_generation"] == "Fake"
@@ -201,7 +192,7 @@ def test_review_candidate_matching_main_is_not_repeated(
     note = next(text for text in user_texts if "深判局部证据提示" in text)
     assert "本次为复核后返回，主要候选同上" in note
     assert "复核后新增/更新候选" not in note
-    assert note.count("bbox") == 1
+    assert note.count("本次 `trufor` 返回主要候选") == 1
     hints = result["final_verdict"]["deep_local_evidence_hints"]
     assert hints[0]["followup_candidate_ids"] == [hints[0]["candidate_id"]]
 

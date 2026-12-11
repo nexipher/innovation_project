@@ -174,16 +174,13 @@ def test_policy_gap_flags_low_same_region_reliability():
     assert gap["reasons"][0]["reason"] == "low_reliability"
 
 
-def test_missing_explanation_triggers_once(tmp_path):
+def test_unexplained_candidate_is_audit_only_not_a_gate(tmp_path):
     result = _run(tmp_path, [CALL_TRUFOR, NOT_TAMPERED, NOT_TAMPERED])
-    notes = [note for note in _user_notes(result) if "候选复核" in note]
-    assert len(notes) == 1
-    assert "c1" in notes[0]
-    check = next(row for row in result["final_verdict"]["last_check_checks"]
-                 if row["kind"] == "candidate_exclusion")
-    assert check["candidate_ids"] == ["c1"]
-    assert check["after_check"] == "concluded_without_new_measurement"
+    assert not any("候选复核" in note for note in _user_notes(result))
     assert result["expert_call_count"] == 1
+    audit = result["final_verdict"]["candidate_exclusion_audit"]
+    assert audit["status"] == "unexplained_candidates"
+    assert audit["candidate_ids"] == ["c1"]
 
 
 def test_sufficient_explanation_does_not_trigger(tmp_path):
@@ -203,18 +200,15 @@ def test_candidate_exclusion_off_skips_the_review(tmp_path):
                        "last_check_checks", []))
 
 
-def test_candidate_check_joins_consolidated_last_check_feedback(tmp_path):
+def test_candidate_gap_is_folded_into_the_single_closure_feedback(tmp_path):
     result = _run(tmp_path, [CALL_TRUFOR, MERGED_WITH_PIM_GAP,
                              MERGED_WITH_PIM_GAP])
-    notes = [note for note in _user_notes(result) if "同一份结案的复核意见" in note]
+    notes = _user_notes(result)
     assert len(notes) == 1
-    assert "深判结案补测复核" in notes[0]
-    assert "候选复核" in notes[0]
+    assert "深判结案复核" in notes[0]
+    assert "pim" in notes[0]
     kinds = [row["kind"] for row in result["final_verdict"]["last_check_checks"]]
-    assert "closing_gap" in kinds
-    assert "candidate_exclusion" in kinds
-    assert all(row["after_check"] == "concluded_without_new_measurement"
-               for row in result["final_verdict"]["last_check_checks"])
+    assert kinds == ["closure_review"]
 
 
 def test_candidate_followup_hint_only_covers_new_or_updated_local_candidates():
@@ -249,61 +243,6 @@ def test_candidate_followup_hint_only_covers_new_or_updated_local_candidates():
     updated_hint = _candidate_followup_hint([updated], [old], checks)
     assert updated_hint["candidate_ids"] == ["c1"]
     assert _candidate_followup_hint([new], [old], []) is None
-
-
-def _run_review_then_candidate(tmp_path, candidate_exclusion=True):
-    path = tmp_path / "review_then_candidate.png"
-    Image.new("RGB", (128, 128), (20, 40, 60)).save(path)
-    fsm = build_pipeline("mock", tools=("probe", "trufor", "pim"),
-                         request_mode="deep", last_check=True,
-                         candidate_exclusion=candidate_exclusion)
-    fsm._mllm = ScriptedMLLM([
-        CALL_PROBE,
-        NOT_TAMPERED,
-        CALL_TRUFOR,
-        NOT_TAMPERED,
-    ])
-    fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces"))
-    return fsm.run(str(path), "Real")
-
-
-def test_review_then_candidate_merges_hint_and_rechecks_new_verdict(tmp_path):
-    result = _run_review_then_candidate(tmp_path)
-    by_source = {row["source"]: row for row in result["evidence_chain"]}
-    trufor = by_source["trufor_expert"]
-    hint = trufor.get("candidate_followup_hint")
-    assert hint, trufor
-    assert hint["candidate_ids"] == ["c1"]
-    visible = EvidenceTokenizer.model_visible(trufor)
-    assert visible["candidate_followup_hint"]["candidate_ids"] == ["c1"]
-    # Deep mode merges the review-return candidate note into the one deep
-    # local-evidence note; no second "复核后候选核对提示" message.
-    assert not any(
-        turn.get("from") == "user" and "复核后候选核对提示" in turn["value"]
-        for turn in result["conversation"])
-    notes = [turn["value"] for turn in result["conversation"]
-             if turn.get("from") == "user"
-             and "深判局部证据提示" in turn["value"]]
-    assert len(notes) == 1
-    assert "本次为复核后返回，主要候选同上" in notes[0]
-    assert "复核后新增/更新候选" not in notes[0]
-    assert "c1" in notes[0]
-    checks = result["final_verdict"]["last_check_checks"]
-    kinds = [row["kind"] for row in checks]
-    # The new LAST CHECK runs again on the later verdict; the candidate hint
-    # itself is still merged into the single deep local-evidence note.
-    assert "coverage_review" in kinds
-    assert "candidate_exclusion" in kinds
-    assert result["final_verdict"]["candidate_followup_hints"][0][
-        "candidate_ids"] == ["c1"]
-
-
-def test_review_then_candidate_hint_respects_the_switch(tmp_path):
-    result = _run_review_then_candidate(tmp_path, candidate_exclusion=False)
-    trufor = next(row for row in result["evidence_chain"]
-                  if row["source"] == "trufor_expert")
-    assert "candidate_followup_hint" not in trufor
-    assert "candidate_followup_hints" not in result["final_verdict"]
 
 
 def test_measured_tool_status_contradiction_is_normalized():

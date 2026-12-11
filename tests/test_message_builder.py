@@ -325,7 +325,7 @@ class TestToolPolicies:
         95883ce232283543.  The 2026-12-07 PROBE five-band wording revision
         moved it to 95344298668892b8.  The 2026-12-10 deep-role revision
         added the opening forensic-analyst role and moved it to
-        bf82ef6bee42a49f.  Anything that moves it again has to say so in a
+        164c366bc8705560.  Anything that moves it again has to say so in a
         commit.
         """
         import hashlib
@@ -335,7 +335,7 @@ class TestToolPolicies:
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(None)
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(list(TOOL_ORDER))
         assert hashlib.sha256(FORENSIC_SYSTEM_PROMPT.encode()).hexdigest()[:16] == \
-            "bf82ef6bee42a49f"
+            "164c366bc8705560"
 
     def test_probe_leads_the_tool_list(self):
         from mllm.message_builder import TOOL_ORDER

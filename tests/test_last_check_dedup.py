@@ -96,7 +96,7 @@ def _state(tmp_path, responses):
 def _coverage_notes(result):
     return [turn["value"] for turn in result["conversation"]
             if turn["from"] == "user"
-            and "LAST CHECK（深判证据覆盖复核）" in turn["value"]]
+            and "LAST CHECK（深判结案复核）" in turn["value"]]
 
 
 def test_new_evidence_allows_the_same_conflict_to_be_reviewed_again(tmp_path):
@@ -112,7 +112,7 @@ def test_new_evidence_allows_the_same_conflict_to_be_reviewed_again(tmp_path):
     # First verdict + same conflict after a new measurement.
     assert len(notes) == 2
     checks = [check for check in result["final_verdict"]["last_check_checks"]
-              if check.get("kind") == "coverage_review"]
+              if check.get("kind") == "closure_review"]
     assert len(checks) == 2
     # The repeated third verdict is not fed back again; the unresolved
     # conflict is recorded rather than silently rewriting the label.

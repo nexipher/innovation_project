@@ -331,21 +331,208 @@ def _local_tool_reported_missing(sentence: str,
                                  aliases: List[str]) -> bool:
     """Whether a sentence says this exact local tool was not measured.
 
-    Unlike the broad closing-gap detector, the measured alias must be the
-    direct object of the negation.  "未调用 PIM，因为 TruFor 已提供证据" must
-    not be read as "TruFor was not called".
+    The measured alias must be the direct object of the negation.  "未调用
+    PIM，因为 TruFor 已提供证据" must not be read as "TruFor was not called".
     """
     alias = "(?:" + "|".join(re.escape(value) for value in aliases) + ")"
     uncalled = r"(?:未|尚未|没有|并未|不曾)"
     called = r"(?:再)?(?:调用|测量|测|使用|测试|评估)"
-    return bool(
-        re.search(
-            rf"{uncalled}{called}(?:过)?[^a-zA-Z。；;\n]{{0,16}}{alias}",
-            sentence, re.I)
-        or re.search(
-            rf"{alias}\s*(?:[（(][^）)]{{0,40}}[）)])?\s*"
-            rf"{uncalled}{called}",
-            sentence, re.I))
+    target_names = {value.lower() for value in aliases}
+    other_names = [
+        value for value in ("probe", "trufor", "pim")
+        if value not in target_names]
+    for match in re.finditer(alias, sentence, re.I):
+        before = sentence[max(0, match.start() - 64):match.start()]
+        negations = list(re.finditer(
+            rf"{uncalled}\s*{called}", before, re.I))
+        if negations:
+            negation = negations[-1]
+            prefix = before[:negation.start()]
+            between = before[negation.end():]
+            if (not any(re.search(re.escape(other), prefix[-20:], re.I)
+                        for other in other_names)
+                    and not any(re.search(re.escape(other), between, re.I)
+                                for other in other_names)):
+                return True
+        after = sentence[match.end():match.end() + 64]
+        if re.match(
+                rf"\s*(?:[（(][^）)]{{0,40}}[）)])?\s*{uncalled}\s*{called}",
+                after, re.I):
+            return True
+    return False
+
+
+def _generic_local_conflict(sentence: str, measured: set,
+                            not_called: set, failed: set) -> bool:
+    if not _LOCAL_UNMEASURED_GENERIC.search(sentence):
+        return False
+    named = [tool for tool in ("trufor", "pim")
+             if re.search(tool, sentence, re.I)]
+    if named and not any(tool in measured for tool in named):
+        return False
+    return bool(measured)
+
+
+def _global_tool_reported_missing(sentence: str, measured: set,
+                                  not_called: set, failed: set) -> bool:
+    if "probe" in measured and _GLOBAL_STATUS_MISSING.search(sentence):
+        return True
+    return False
+
+
+def _deep_closure_gap(output: str, candidate_verdict: Optional[dict],
+                      served: List[str], measured: Dict[str, str],
+                      failed: set, capability_by_source: Dict[str, str],
+                      tool_names: Optional[Dict[str, str]] = None
+                      ) -> Optional[dict]:
+    """One deep closing review for actual protocol/status contradictions.
+
+    This deliberately merges the old local/global/closing-gap prompts.  It
+    only reports measurable defects: a measured tool described as missing, a
+    callable tool cited as the reason to abstain, a label inconsistency, or a
+    local Tampered without a local region.  It does not score candidates.
+    """
+    verdict = candidate_verdict or {}
+    issues: List[dict] = []
+    evidence_key = tuple(sorted(str(value) for value in measured.values()))
+
+    measured_tools = {
+        str(tool_names.get(source, source)): source
+        for source in measured}
+    measured_names = set(measured_tools)
+    failed_names = {str(tool_names.get(source, source)) for source in failed}
+    not_called_names = {
+        str(tool_names.get(source, source)) for source in served
+        if source not in measured and source not in failed}
+    sentences = [part.strip() for part in
+                 _CONSISTENCY_SENTENCE_SPLIT.split(output or "")
+                 if part.strip()]
+
+    for tool, source in measured_tools.items():
+        aliases = list(_EXPERT_ALIASES.get(source, (source, tool)))
+        if tool not in aliases:
+            aliases.append(tool)
+        capability = capability_by_source.get(source)
+        for sentence in sentences:
+            if _local_tool_reported_missing(sentence, aliases):
+                issues.append({
+                    "code": "measured_tool_reported_missing",
+                    "tool": tool,
+                    "evidence_id": measured.get(source),
+                    "phrase": sentence[:240],
+                })
+                break
+            if capability == "local_manipulation" and _generic_local_conflict(
+                    sentence, measured_names, not_called_names, failed_names):
+                issues.append({
+                    "code": "local_reported_unmeasured",
+                    "tool": tool,
+                    "evidence_id": measured.get(source),
+                    "phrase": sentence[:240],
+                })
+                break
+            if capability == "whole_image_origin" and _global_tool_reported_missing(
+                    sentence, measured_names, not_called_names, failed_names):
+                issues.append({
+                    "code": "whole_reported_unmeasured",
+                    "tool": tool,
+                    "evidence_id": measured.get(source),
+                    "phrase": sentence[:240],
+                })
+                break
+
+    untried = [source for source in served
+               if source not in measured and source not in failed]
+    missing_tools: List[str] = []
+    missing_phrases: List[dict] = []
+    for gap in (
+            _closing_gap(output, verdict, served, measured, failed, tool_names),
+            _closing_consistency_gap(
+                output, verdict, untried,
+                {source: capability_by_source.get(source) for source in untried},
+                tool_names)):
+        if not gap:
+            continue
+        for source in gap.get("cited_experts", []):
+            label = _expert_label(source, tool_names)
+            if label not in missing_tools:
+                missing_tools.append(label)
+        missing_phrases.extend(gap.get("evidence") or [])
+    if (verdict.get("verdict") == "Uncertain"
+            and "probe_dino_expert" in untried
+            and _whole_image_closing_gap(output, verdict)):
+        if "PROBE" not in missing_tools:
+            missing_tools.append("PROBE")
+    if (verdict.get("local_manipulation") == "Uncertain"
+            and any(capability_by_source.get(source) == "local_manipulation"
+                    for source in untried)
+            and any(_LOCAL_UNMEASURED_GENERIC.search(sentence)
+                    for sentence in sentences)):
+        for source in untried:
+            if capability_by_source.get(source) == "local_manipulation":
+                label = _expert_label(source, tool_names)
+                if label not in missing_tools:
+                    missing_tools.append(label)
+    if missing_tools:
+        issues.append({
+            "code": "missing_evidence",
+            "tools": missing_tools,
+            "phrase": (missing_phrases[0].get("phrase")
+                       if missing_phrases else ""),
+        })
+
+    measured_local = [
+        source for source in measured
+        if capability_by_source.get(source) == "local_manipulation"]
+    if (verdict.get("local_manipulation") in ("Tampered", "Not tampered")
+            and not measured_local):
+        issues.append({
+            "code": "local_label_without_measurement",
+            "phrase": "definite local label without a local measurement",
+        })
+
+    if (verdict.get("local_manipulation") == "Tampered"
+            and verdict.get("verdict") != "Fake"):
+        issues.append({
+            "code": "local_tampered_overall_not_fake",
+            "phrase": "local_manipulation=Tampered",
+        })
+
+    if verdict.get("local_manipulation") == "Tampered":
+        measured_local_ids = {
+            evidence_id for source, evidence_id in measured.items()
+            if capability_by_source.get(source) == "local_manipulation"}
+        grounded = False
+        for region in verdict.get("suspicious_regions") or []:
+            if not isinstance(region, dict):
+                continue
+            bbox = region.get("bbox")
+            if not (isinstance(bbox, list) and len(bbox) == 4):
+                continue
+            try:
+                y0, x0, y1, x1 = [float(value) for value in bbox]
+            except (TypeError, ValueError):
+                continue
+            area = max(0.0, min(1000.0, y1) - max(0.0, y0)) * \
+                max(0.0, min(1000.0, x1) - max(0.0, x0)) / 1_000_000.0
+            if area >= 0.95 or region.get("scope") == "global_range":
+                continue
+            if {str(value) for value in (region.get("evidence") or [])} & \
+                    measured_local_ids:
+                grounded = True
+                break
+        if not grounded:
+            issues.append({
+                "code": "tampered_without_local_region",
+                "phrase": "local Tampered without a local bbox/evidence_id",
+            })
+
+    if not issues:
+        return None
+    # Keep the same issue once per (evidence, issue, tool) state.
+    issues.sort(key=lambda item: (item.get("code", ""),
+                                  tuple(item.get("tools") or [item.get("tool")])))
+    return {"issues": issues, "evidence_ids": sorted(evidence_key)}
 
 
 def _bbox_iou(a, b) -> float:
@@ -496,11 +683,6 @@ def _local_closing_gap(output: str, candidate_verdict: Optional[dict],
                 break
         if not grounded:
             issues.append("tampered_without_local_region")
-        cited_candidates = _cited_local_candidates(
-            regions, candidates or [])
-        if candidates and not any(
-                _candidate_is_strong(item) for item in cited_candidates):
-            issues.append("tampered_without_strong_candidate")
 
     if not issues:
         return None
@@ -528,6 +710,17 @@ _GLOBAL_UNMEASURED = re.compile(
     re.I)
 
 
+_GLOBAL_STATUS_MISSING = re.compile(
+    r"(?:全局|整图|整体)(?:图像|真伪|生成性|来源|判断|结论)?"
+    r"[^。；;\n，]{0,8}(?:尚未|未|没有|并未|不曾)(?:被)?"
+    r"(?:测量|测|调用|执行)"
+    r"|(?:尚未|未|没有|并未|不曾)(?:被)?(?:测量|测|调用|执行)"
+    r"\s*(?:过)?\s*probe"
+    r"|probe\s*(?:尚未|未|没有|并未|不曾)(?:被)?"
+    r"(?:调用|测量|测|执行)",
+    re.I)
+
+
 def _whole_image_closing_gap(output: str,
                             candidate_verdict: Optional[dict]
                             ) -> Optional[dict]:
@@ -543,7 +736,7 @@ def _whole_image_closing_gap(output: str,
                  _CONSISTENCY_SENTENCE_SPLIT.split(output or "")
                  if part.strip()]
     for sentence in sentences:
-        if _GLOBAL_UNMEASURED.search(sentence):
+        if _GLOBAL_STATUS_MISSING.search(sentence):
             return {"phrase": sentence[:240]}
     return None
 
@@ -859,6 +1052,45 @@ def _candidate_policy_gap(output: str, candidates: List[dict],
         "sources": [item.get("sources") for item in flagged],
         "reliabilities": [item.get("reliability") for item in flagged],
         "reasons": reasons,
+    }
+
+
+def _candidate_strength_audit(output: str,
+                             candidate_verdict: Optional[dict],
+                             candidates: List[dict]) -> dict:
+    """Audit-only view of whether a Tampered label cites a strong candidate."""
+    verdict = candidate_verdict or {}
+    if verdict.get("local_manipulation") != "Tampered":
+        return {"status": "not_applicable"}
+    cited = _cited_local_candidates(
+        verdict.get("suspicious_regions") or [], candidates)
+    rows = [{
+        "candidate_id": item.get("candidate_id"),
+        "bbox_normalized_1000": item.get("bbox_normalized_1000"),
+        "sources": item.get("sources"),
+        "strong": _candidate_is_strong(item),
+    } for item in cited]
+    return {
+        "status": "strong" if any(row["strong"] for row in rows)
+        else "candidate_not_strong",
+        "candidates": rows,
+    }
+
+
+def _candidate_exclusion_audit(output: str,
+                               candidate_verdict: Optional[dict],
+                               candidates: List[dict]) -> dict:
+    """Audit-only view of a Not tampered label against material candidates."""
+    verdict = candidate_verdict or {}
+    if verdict.get("local_manipulation") != "Not tampered":
+        return {"status": "not_applicable"}
+    gap = _candidate_exclusion_gap(output, candidates)
+    if not gap:
+        return {"status": "pass"}
+    return {
+        "status": "unexplained_candidates",
+        "candidate_ids": gap["candidate_ids"],
+        "bboxes": gap["bboxes"],
     }
 
 
@@ -2322,7 +2554,7 @@ class ForensicStateMachine:
                 evidence_key = _last_check_evidence_key(evidence_chain)
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
-                        and self._request_mode == "deep"
+                        and self._request_mode == "fast"
                         # Overall Uncertain is handled by the existing
                         # closing-gap check below; this check owns the
                         # "overall Fake/Real + an Uncertain sub-dimension"
@@ -2383,7 +2615,7 @@ class ForensicStateMachine:
                     if self._capability_key(source) == "local_manipulation"]
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
-                        and self._request_mode == "deep"
+                        and self._request_mode == "fast"
                         and measured_local_sources
                         and model_turn_count < MAX_MODEL_TURNS):
                     local_gap = _local_closing_gap(
@@ -2449,7 +2681,7 @@ class ForensicStateMachine:
                     and source not in failed_sources]
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
-                        and self._request_mode == "deep"
+                        and self._request_mode == "fast"
                         and not whole_image_closing_sent
                         and (candidate_verdict or {}).get("verdict") == "Uncertain"
                         and probe_sources
@@ -2558,7 +2790,7 @@ class ForensicStateMachine:
                 # justified single-expert conclusion does not match: the text
                 # must actually cite the uncalled expert as the gap.
                 if (HALTING_POLICY == "v3" and accepted
-                        and (self._request_mode == "fast" or self._last_check)
+                        and self._request_mode == "fast"
                         and (True if self._last_check else not preclose_checks)
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
@@ -2629,7 +2861,7 @@ class ForensicStateMachine:
                     if issue_key not in last_check_seen_issues:
                         new_coverage.append((issue_key, issue))
                 if (HALTING_POLICY == "v3" and accepted
-                        and self._request_mode == "deep"
+                        and self._request_mode == "fast"
                         and self._last_check
                         and new_coverage
                         and model_turn_count < MAX_MODEL_TURNS):
@@ -2663,7 +2895,7 @@ class ForensicStateMachine:
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
                         and self._candidate_exclusion
-                        and self._request_mode == "deep"
+                        and self._request_mode == "fast"
                         and (candidate_verdict or {}).get(
                             "local_manipulation") == "Not tampered"
                         and model_turn_count < MAX_MODEL_TURNS
@@ -2716,6 +2948,90 @@ class ForensicStateMachine:
                             "tampered，请具体说明这些候选为何不影响局部结论。"
                             "最终结论仍由你决定。]"
                         )
+                        review_notes.append(note)
+                # §14.114 compact deep closure: one feedback for actual
+                # status/reference/label problems.  Candidate strength and
+                # keyword-based exclusion are audit-only, not gates.
+                if (HALTING_POLICY == "v3" and accepted
+                        and self._last_check
+                        and self._request_mode == "deep"
+                        and model_turn_count < MAX_MODEL_TURNS
+                        and expert_call_count < MAX_EXPERT_CALLS):
+                    closure = _deep_closure_gap(
+                        raw_output, candidate_verdict, list(self._experts),
+                        measured_sources, failed_sources,
+                        {source: self._capability_key(source)
+                         for source in self._experts},
+                        self._call_by_source)
+                    if closure:
+                        codes = [item["code"] for item in closure["issues"]]
+                        detail = tuple(
+                            sorted({str(value)
+                                    for item in closure["issues"]
+                                    for value in (item.get("tools")
+                                                  or [item.get("tool")])
+                                    if value}))
+                        issue_key = _last_check_issue_key(
+                            "closure_review", ",".join(codes),
+                            evidence_key, detail)
+                        if issue_key in last_check_seen_issues:
+                            closure = None
+                    if closure:
+                        last_check_seen_issues.add(issue_key)
+                        check = {
+                            "turn": model_turn_count,
+                            "mode": "deep",
+                            "kind": "closure_review",
+                            "candidate_verdict": (
+                                candidate_verdict or {}).get("verdict"),
+                            "issues": [item["code"]
+                                       for item in closure["issues"]],
+                            "evidence": closure["issues"],
+                            "after_check": "awaiting",
+                        }
+                        last_check_checks.append(check)
+                        lines = []
+                        for item in closure["issues"]:
+                            code = item.get("code")
+                            if code == "measured_tool_reported_missing":
+                                lines.append(
+                                    f"- 已测工具 {item.get('tool')}"
+                                    f"（{item.get('evidence_id')}）被写成未调用/"
+                                    "未测量；实际已返回有效结果。")
+                            elif code == "local_reported_unmeasured":
+                                lines.append(
+                                    "- 局部工具已返回有效结果，结案文本却说局部未测量。")
+                            elif code == "whole_reported_unmeasured":
+                                lines.append(
+                                    "- 整图工具已返回有效结果，结案文本却说整图未测量。")
+                            elif code == "missing_evidence":
+                                labels = "、".join(
+                                    f"`{name}`" for name in item.get("tools") or [])
+                                tags = "、".join(
+                                    f"<call_{str(name).lower()}>"
+                                    for name in item.get("tools") or [])
+                                lines.append(
+                                    f"- 你以 {labels} 未测/缺口为理由，但它仍可用；"
+                                    "请补测或说明它为何不应改变结论。若补测，只输出"
+                                    f"一个对应的 {tags}，不要同时给 verdict。")
+                            elif code == "local_tampered_overall_not_fake":
+                                lines.append(
+                                    "- local_manipulation=Tampered，但总体 verdict "
+                                    "不是 Fake；请统一协议。")
+                            elif code == "local_label_without_measurement":
+                                lines.append(
+                                    "- 你给出了确定的局部标签，但本会话没有局部工具的"
+                                    "有效测量；请补测，或把局部改为 Uncertain。")
+                            elif code == "tampered_without_local_region":
+                                lines.append(
+                                    "- local_manipulation=Tampered 未引用局部 bbox "
+                                    "和局部 evidence_id。")
+                        note = (
+                            "[System: LAST CHECK（深判结案复核）：本轮发现：\n"
+                            + "\n".join(lines)
+                            + "\n请按最新工具状态重写 reasoning、report 和 synthesis。"
+                            "若决定补测，只输出一个 <call_x>，不要同时给 verdict；"
+                            "若现有证据足够，说明为什么不补测。控制器不修改你的标签。]")
                         review_notes.append(note)
                 if review_notes:
                     note = review_notes[0]
@@ -3145,6 +3461,13 @@ class ForensicStateMachine:
                        if report_fixes or synthesis_fixes else {}),
                     **({"candidate_assessment_check": candidate_assessment}
                        if candidate_assessment["assessments"] else {}),
+                    **({"candidate_strength_audit": _candidate_strength_audit(
+                        final_output, candidate_verdict or {},
+                        _latest_candidate_regions(evidence_chain)),
+                       "candidate_exclusion_audit": _candidate_exclusion_audit(
+                        final_output, candidate_verdict or {},
+                        _latest_candidate_regions(evidence_chain))}
+                       if self._request_mode == "deep" else {}),
                     "report": report_text,
                     **({"synthesis": synthesis_text}
                        if self._request_mode == "deep"
@@ -3768,41 +4091,10 @@ class ForensicStateMachine:
                 "判断，不要求两位专家同时响应。")
 
         parts.append(
-            "分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合"
-            "原图和具体反证作出，不能把分档当作标签。"
-            "TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释"
-            "该响应的具体同区反证，一位专家即可支持局部 Tampered、总体 "
-            "Fake。TruFor 图级分数偏低时，仍要检查具体候选的响应位置、"
-            "同区可靠性和原图内容。PIM 按热图和对应内容判断；只有两位专家"
-            "各自的自有热区实际相交时，才能写成同区共同增强；无同区交叠时"
-            "只按各自候选分别判断。两位专家的热区重叠只说明响应指向同一"
-            "区域，还要看该区域是内容编辑、水印还是已有结构；排除时说明"
-            "原图中哪个结构能解释热区的位置和形状。对影响裁决的候选，写清"
-            "原图是什么区域、专家测到了什么、为什么采纳或排除。具体内容"
-            "区域有充分专家证据时，即使肉眼看不出修改过程，也可以判局部 "
-            "Tampered；无需编造可见痕迹或编辑手法。不能把“生成过程/"
-            "生成纹理/画面自然”当作解释热区的具体同区结构；若无法指出"
-            "原图中的具体物体、边界、文字或水印，强自有候选（区域响应"
-            "明显/很强且同区可靠性较高/高）应支持局部 Tampered。若确有"
-            "可见水印、logo、时间戳、边框、文字或已有物体边界能解释热区"
-            "的位置和形状，仍可按该结构排除。总体 verdict 是唯一的"
-            "整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 "
-            "Fake，不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不"
-            "排除局部篡改。PROBE 足以支持总体 Fake 时，局部编辑仍要独立"
-            "判断；若仍有具体疑点且另一位局部专家可能改变局部结论，由你"
-            "决定是否补测。结案理由引用最新工具状态，明确区分「已测但证据"
-            "有限」和「未调用」。若要排除强响应，请说明原图中哪个具体结构"
-            "能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测"
-            "或判 Uncertain。"
-            "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；"
-            "局部 Tampered 必须由局部工具的自有候选和同区内容证据支持。"
-            "PIM 没有图级分数不等于没有局部证据；其热图仍须按同区内容"
-            "判断，不能以“无图级分数”为由跳过。"
-            f"本轮必须在 verdict 中明确回答主要自有候选 "
-            f"{top.get('candidate_id') or '该候选'}：采纳则 "
-            "local_manipulation=Tampered；排除则写出原图中能解释其位置和"
-            "形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明"
-            "缺少什么。不得只写“局部无证据支持”。")
+            "分档只解释专家证据，不是标签。候选由你结合原图和本区域证据"
+            "自行判断；若采纳局部 Tampered，在 suspicious_regions 写清 bbox、"
+            "原图内容和对应 evidence_id；若排除，说明原图中与该热区位置和"
+            "形状相符的具体结构。")
         note = "[System: 深判局部证据提示：" + image_line + "".join(parts) + "]"
         return {
             "note": note,
@@ -4022,6 +4314,14 @@ class ForensicStateMachine:
                         if question_lines else "")
         remaining_text = "、".join(tool_id(source) for source in remaining) or "（无）"
         failed_text = "、".join(tool_id(source) for source in sorted(failed_sources)) or "（无）"
+        if request_mode == "deep":
+            return (
+                "[System: 本会话状态 —— 已执行的专家/工具：\n" + "\n".join(lines) +
+                status_block +
+                f"\n尚可调用（尚未尝试）：{remaining_text}。已尝试但失败：{failed_text}。"
+                "每个工具每次会话只测一次；重复请求会浪费一轮；是否补测由你判断。"
+                "局部输出只能是 Tampered、Not tampered 或 Uncertain；"
+                "局部 Tampered 时总体 verdict 必须是 Fake；若局部工具尚未尝试且预算允许，先补测。]")
         local_note = ""
         if "local_manipulation" in groups:
             if request_mode == "fast":

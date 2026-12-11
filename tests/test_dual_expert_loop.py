@@ -247,14 +247,16 @@ def test_preclose_check_can_lead_to_the_uncalled_expert(tmp_path):
     result = fsm.run(str(image), "Fake")
     notes = [turn["value"] for turn in result["conversation"]
              if turn["from"] == "user"]
-    assert any("你的结案以" in note for note in notes)
-    feedback = next(note for note in notes if "你的结案以" in note)
-    assert "补测" in feedback and "最终结论仍由你决定" in feedback
+    assert any("深判结案复核" in note for note in notes)
+    feedback = next(note for note in notes if "深判结案复核" in note)
+    assert "补测" in feedback and "控制器不修改" in feedback
     assert result["expert_call_count"] == 2
     assert result["final_verdict"]["verdict"] == "Uncertain"
     metadata = json.loads(
         open(result["sft_data_path"], encoding="utf-8").read())["metadata"]
-    assert metadata["preclose_checks"][0]["after_check"] == "called"
+    check = next(row for row in metadata["last_check_checks"]
+                 if row["kind"] == "closure_review")
+    assert check["after_check"] == "called"
     assert metadata["untried_experts"] == []
     assert metadata["abstention_cited_untried_expert"] == []
 
@@ -281,12 +283,13 @@ def test_preclose_check_keeps_the_models_verdict_when_it_does_not_call(tmp_path)
     result = fsm.run(str(image), "Fake")
     notes = [turn["value"] for turn in result["conversation"]
              if turn["from"] == "user"]
-    assert sum("你的结案以" in note for note in notes) == 1
+    assert sum("深判结案复核" in note for note in notes) == 1
     assert result["final_verdict"]["verdict"] == "Uncertain"
     metadata = json.loads(
         open(result["sft_data_path"], encoding="utf-8").read())["metadata"]
-    assert metadata["preclose_checks"][0]["after_check"] == \
-        "concluded_without_new_measurement"
+    check = next(row for row in metadata["last_check_checks"]
+                 if row["kind"] == "closure_review")
+    assert check["after_check"] == "concluded_without_new_measurement"
     assert metadata["abstention_cited_untried_expert"] == ["probe_dino_expert"]
 
 
@@ -305,7 +308,6 @@ def test_fast_state_note_only_suggests_followup_that_can_change_the_verdict():
         [], ["probe_dino_expert", "trufor_expert"],
         {"probe_dino_expert": "E-probe"}, request_mode="deep")
     assert "若局部工具尚未尝试且预算允许，先补测" in deep
-    assert "若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测" in deep
 
 
 def test_state_note_separates_failed_from_never_tried():
@@ -390,10 +392,9 @@ def test_coverage_correction_keeps_original_feedback_and_reanswer(tmp_path,
     assert any("LAST CHECK" in note for note in notes)
     assert result["final_verdict"]["local_manipulation"] == "Uncertain"
     check = result["final_verdict"]["coverage_check"]
-    assert check["status"] == "pass_after_correction"
-    assert "Not tampered" in check["original_output"]
-    assert "局部问题未测" in check["feedback"]
-    assert "Uncertain" in check["corrected_output"]
+    assert check["status"] == "pass"
+    assert check["original_output"] is None
+    assert check["corrected_output"] is None
     assert check["remaining_issues"] == []
 
 
@@ -417,13 +418,13 @@ def test_coverage_correction_records_a_failed_reanswer_without_changing_label(tm
     fsm._logger = SessionLogger(sft_dir=str(tmp_path / "traces"))
     result = fsm.run(str(image), "Fake")
     check = result["final_verdict"]["coverage_check"]
-    assert check["status"] == "failed"
+    assert check["status"] == "not_corrected"
     assert check["remaining_issues"]
     assert result["final_verdict"]["local_manipulation"] == "Not tampered"
     assert any("coverage: local_manipulation_without_trufor"
                in issue for issue in
                result["final_verdict"].get("joint_verdict_issues") or [])
-    assert check["original_output"] and check["corrected_output"]
+    assert check["original_output"] is None and check["corrected_output"] is None
 
 
 def test_region_triptych_full_frame_uses_closed_normalized_edges():

@@ -207,8 +207,160 @@ JOINT_VERDICT_JSON = (
     'but unused expert and why it was not needed", '
     '"report": "concise forensic report in Chinese"}')
 DEEP_ROLE_GUIDANCE = (
-    "\n你是一名图像取证分析员。请分别判断总体真假与局部编辑。局部编辑可能"
-    "肉眼难辨，请结合专家响应的位置、同区可靠性和原图证据作判断。\n")
+    "\n你是一名专业的图像取证分析人员，根据原图和取证工具返回的证据作出判断。\n")
+
+
+DEEP_COMPACT_MID = (
+    "\nONE ACTION PER RESPONSE: exactly one <call_X> (bbox optional) or one "
+    "<verdict>; never both, never two calls.\n"
+    "COORDINATES: bbox is [ymin, xmin, ymax, xmax] in normalized [0,1000]; "
+    "use [0,0,1000,1000] only for the whole frame.\n\n"
+    "Structure A — need evidence:\n"
+    "<planning>\nSuspected Region: [bbox] or none\n"
+    "Visual Observation: objective scene/content description\n"
+    "Suspected Anomalies: what looks off; if nothing stands out, say so plainly. Never invent noise, compression blocks or sensor artifacts you cannot see.\n"
+    "Tool Target & Hypothesis: call id and why; a <call_x> tag here is read as a second request\n</planning>\n"
+    "<call_EXPERT_NAME>[bbox]</call_EXPERT_NAME>\n"
+    "The bbox is OPTIONAL; do NOT invent a suspicious region. The call tag appears EXACTLY ONCE, AFTER </planning>.\n\n"
+    "Structure B — conclude:\n"
+    "<reasoning>[brief cross-check of the evidence and the remaining limitation]"
+    "</reasoning>\n<verdict>__SCHEMA__</verdict>\n")
+
+
+DEEP_COMPACT_LOCAL = (
+    "\nDEEP MODE SYNTHESIS: write one coherent synthesis paragraph connecting "
+    "the key observations, the separate whole-image and local evidence, the "
+    "final verdict and the remaining uncertainty. Do not average the two "
+    "capabilities or call simultaneous responses mutual verification.\n")
+
+
+DEEP_COMPACT_PIM = (
+    "\nPIM EVIDENCE (deep mode): PIM returns a high-response location heatmap "
+    "and candidate region, but NO image-level score and no independent "
+    "reliability map. Judge the original content under that high-response "
+    "location; a bright region is a candidate, not proof.\n")
+
+
+DEEP_COMPACT_LOCAL_EXPLANATION = (
+    "\nLOCAL EVIDENCE EXPLANATION (deep mode): describe the hotspot with one or "
+    "two natural sentences: original content, anomaly response, same-region "
+    "reliability, and how it supports or limits the local label. Apply a "
+    "watermark, natural edge or texture explanation ONLY to the hotspot whose "
+    "position and shape it matches; it does not explain a different independent "
+    "content hotspot. The overall verdict is the single whole-image truth "
+    "judgment. A sufficiently strong upper-band PROBE score strengthens "
+    "whole-image AI-generation suspicion and can support overall Fake.\n")
+
+
+DEEP_COMPACT_GUIDANCE = (
+    "\nDEEP TASK: the overall `verdict` is the only whole-image truth judgment "
+    "(Real / Fake / Uncertain); `local_manipulation` is a separate local finding "
+    "(Tampered / Not tampered / Uncertain). do not output whole_image_generation; "
+    "the controller fills that compatibility field from the overall verdict.\n"
+    "Principles:\n"
+    "- Whole-image generation and local editing may be hard to see. Absence of a "
+    "visible artefact cannot by itself reject strong expert evidence.\n"
+    "- PROBE measures whole-image generation evidence. A low score weakens "
+    "whole-image generation suspicion but does not by itself establish overall "
+    "Real; a strong upper-band score can support overall Fake. PROBE cannot "
+    "decide whether a local edit exists.\n"
+    "- TruFor and PIM are independent local measurements; either may be called "
+    "first and either may review the other.\n"
+    "- Sufficient evidence from one expert can support a conclusion; responses "
+    "from two experts in the same region can corroborate each other. one valid "
+    "local measurement is a local evidence base, not automatic closure; whether "
+    "you can close depends on whether a specific suspicion still materially "
+    "affects the local judgment. State "
+    "the separate measurements rather than calling them independent validation.\n"
+    "- Explain a watermark, natural edge, texture or shadow only by pointing to "
+    "the specific region, shape and evidence. Plausibility alone is not an "
+    "exclusion. A candidate or bright map region is not proof. A strong local "
+    "candidate in a specific content region, with no specific same-region "
+    "explanation, can support local Tampered even when the edit process is not "
+    "visible; do not default to Uncertain merely because it is hard to see.\n"
+    "- You decide whether to retest. Close when the evidence is sufficient; if "
+    "the evidence remains insufficient, Uncertain is allowed and must name the "
+    "unresolved question.\n"
+    "- Local Tampered requires a valid local measurement and same-region content "
+    "support; when local_manipulation=Tampered the overall verdict MUST be Fake. "
+    "A definite local Not tampered also requires a valid local measurement; "
+    "without one use local Uncertain. A local Uncertain or Not tampered does "
+    "not force the overall label.\n"
+    "- Report the actual tool status: never describe a measured tool as not "
+    "called or not measured. Distinguish measured-but-insufficient, not called, "
+    "and measurement failed.\n"
+    "- LOCAL EVIDENCE EXPLANATION (deep mode): state the original content, the "
+    "anomaly response and the same-region reliability separately. PIM heatmap: read the content it covers and the candidate "
+    "region. Do not invent artefacts you cannot see; you cannot see SRM residuals, "
+    "DCT histograms or sensor noise without the tool that measures them.\n"
+    "- Use evidence IDs and candidate IDs/bboxes from the delivered tokens; "
+    "never invent a measurement or a region. Call order is yours; either served "
+    "local tool may start or review the other. A local anomaly response is not "
+    "proof of absence; state which question is uncertain and what measurement is "
+    "missing. In maps, blue = low response and red = high response; the panels "
+    "show the SAME content region. Take pixel width/height from metadata, never "
+    "from appearance. Do not state that content was 'added later' from an "
+    "anomaly map. Check low reliability and high reliability at the object's own "
+    "location; the LOCAL MANIPULATION capability is separate from whole-image "
+    "origin.\n")
+
+
+DEEP_COMPACT_EVIDENCE = (
+    "\nEVIDENCE TOKEN: read `evidence_id`, `expert`, `capability`, "
+    "`measurement`, `status`, `scope`, `score` (including `direction`, "
+    "`direction` (`direction` says which side means what), "
+    "`direction_for_this_value`, `raw_band`), `reading`, and, when present, "
+    "`candidate_regions`/`visual_artifacts`. A failed or missing measurement is "
+    "not a neutral result. Do not compare or average scores from different "
+    "tools; scores are NOT comparable across tools. A local map/crop, anomaly "
+    "map and reliability map show the same "
+    "content region; bbox values are normalized [0,1000]. A bright map region "
+    "is a candidate, not proof. `visual_artifacts` are tool-produced images "
+    "delivered with the token; check the original crop, anomaly map and "
+    "reliability map at the same content location.\n")
+
+
+DEEP_COMPACT_RULES = (
+    "\nRULES:\n"
+    "1. One action per response; call each tool at most once per session. "
+    "Every tool measures the whole image, so a repeated call returns the same "
+    "measurement.\n"
+    "2. Never fabricate evidence, scores, evidence IDs or candidate IDs. Use "
+    "only tokens actually delivered in this session.\n"
+    "3. Before a verdict, check which question has a valid measurement, which "
+    "is untried, and which failed; do not write 'not measured' for a measured "
+    "tool. A missing measurement cannot be reported as Not tampered.\n"
+    "4. If a served tool is still callable and a concrete unresolved question "
+    "could change the conclusion, you may call it. If you close without it, "
+    "state the case-specific reason. Do not write \"I did not call X\" as the "
+    "reason for Uncertain when X is still callable.\n"
+    "5. Describe visible artefacts as observations; an anomaly map is a "
+    "response, not an edit history. Do not claim an edit process from a map.\n"
+    "6. `certainty` is your qualitative confidence in the final overall "
+    "verdict: High/Medium/Low for Real/Fake, null for Uncertain; never derive "
+    "it from a score formula.\n"
+    "7. Never write the Chinese phrases “交叉验证/相互验证/共同支持” as if "
+    "two tools were independent; state their separate contributions.\n"
+    "8. Each expert measures the WHOLE image and locates nothing by itself; a "
+    "bbox marks visual interest, not a measurement region. Do not restate a "
+    "crop-based measurement as a whole-image finding; `scope=center_crop` "
+    "never saw the edges. Call each tool AT MOST ONCE per session; this is a "
+    "hard rule, not advice.\n"
+    "9. Describe visible artefacts as observations; do not assert their cause. "
+    "A conclusion may state how many distinct tools returned a VALID measurement "
+    "and call it a cross-tool comparison, but never a cross-expert comparison or "
+    "independent cross-validation. Never invoke a 'presumption of innocence' "
+    "instead of analysing the evidence. Take image dimensions from input "
+    "metadata; never infer \"high resolution\" from appearance.\n"
+    "10. You decide when the evidence is sufficient to conclude, subject only "
+    "to the session budget; an honest Uncertain is preferred over a confident "
+    "mistake. OVERALL LABEL: verdict is the project's overall truth label. "
+    "Target local tampering means content addition, deletion or replacement; "
+    "ordinary re-encoding is not itself Fake. Authentic capture and later local "
+    "tampering can coexist. `certainty` is your qualitative certainty in the "
+    "final overall verdict: High/Medium/Low for Real/Fake; for Uncertain use "
+    "null. Never derive certainty from tool scores or a formula. A single-tool "
+    "conclusion is allowed when its evidence is sufficient.\n")
 
 
 JOINT_GUIDANCE = (
@@ -266,7 +418,7 @@ JOINT_GUIDANCE = (
     "Do not cite 'X was not called' as the reason for Uncertain while X is still "
     "callable; if X failed, treat that gap separately. MULTIPLE LOCAL TOOLS: when "
     "more than one local tool is served, each has its own call ID, call status and "
-    "evidence attribution. You may measure with one and skip the other. One valid "
+    "evidence attribution. You may measure with one and skip the other. one valid "
     "local measurement is a local evidence base, not automatic closure; whether "
     "you can close depends on whether a specific suspicion still materially "
     "affects the local judgment. When you skip a served local tool, say what it "
@@ -824,31 +976,28 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
         rules += FAST_LOCAL_EVIDENCE_RULE
         rules += FAST_ACTION_RULE
     elif request_mode == "deep":
-        rules = _deep_tail_rules()
-        mid = mid.replace(
-            "Before giving the verdict, check that the overall\n"
-            " label, whole_image_generation, local_manipulation and report are mutually consistent.",
-            "Before giving the verdict, check that the overall verdict, local_manipulation, "
-            "suspicious_regions and report are mutually consistent; do not output "
-            "whole_image_generation, because the controller fills that compatibility field.")
         local_served = any(
             binding.capability == "local_manipulation" for binding in bindings)
+        schema = JOINT_VERDICT_JSON if local_served else LEGACY_VERDICT_JSON
+        deep_mid = DEEP_COMPACT_MID.replace("__SCHEMA__", schema)
         if local_served:
-            mid = mid.replace(LEGACY_VERDICT_JSON, JOINT_VERDICT_JSON) + JOINT_GUIDANCE
-            mid += DEEP_SYNTHESIS_GUIDANCE
-            rules = rules + JOINT_RULE_10 + DEEP_SYNTHESIS_RULE
+            deep_mid += DEEP_COMPACT_LOCAL
+            deep_mid += DEEP_COMPACT_LOCAL_EXPLANATION
         if ("pim" in tools
                 and os.environ.get("FORENSIC_DEEP_PIM_GUIDANCE", "1") != "0"):
-            mid += DEEP_PIM_GUIDANCE
-            rules = rules + DEEP_PIM_RULE
-        if (local_served
-                and os.environ.get("FORENSIC_DEEP_LOCAL_REVIEW", "1") != "0"):
-            mid += DEEP_LOCAL_EXPLANATION_GUIDANCE
-            mid += DEEP_CANDIDATE_DECISION_GUIDANCE
-            rules = rules + DEEP_LOCAL_EXPLANATION_RULE
-            rules = rules + DEEP_CANDIDATE_DECISION_RULE
+            deep_mid += DEEP_COMPACT_PIM
         if first_look:
-            mid += FIRST_LOOK
+            deep_mid += FIRST_LOOK
+        deep_mid += DEEP_COMPACT_GUIDANCE
+        prompt = (PROMPT_HEAD
+                  + DEEP_ROLE_GUIDANCE
+                  + "AVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n"
+                  + actions + "\n\nFORBIDDEN: one action with two calls, a call inside "
+                  "planning/reasoning, invented tool names, or a call and verdict together.\n"
+                  + deep_mid
+                  + measures + DEEP_COMPACT_EVIDENCE
+                  + read_notes + DEEP_COMPACT_RULES)
+        return prompt
     role_note = DEEP_ROLE_GUIDANCE if request_mode == "deep" else ""
     prompt = (PROMPT_HEAD
               + role_note

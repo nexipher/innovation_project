@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from state_machine.controller import (
+    _candidate_strength_audit,
     _local_closing_gap,
     _whole_image_closing_gap,
 )
@@ -117,8 +118,9 @@ def test_weak_local_candidate_is_flagged_for_tampered():
     }]
     gap = _local_closing_gap(output, verdict, ["trufor_expert"],
                              MEASURED, TOOL_NAMES, candidates)
-    assert gap is not None
-    assert "tampered_without_strong_candidate" in gap["issues"]
+    assert gap is None
+    audit = _candidate_strength_audit(output, verdict, candidates)
+    assert audit["status"] == "candidate_not_strong"
 
 
 def test_strong_local_candidate_does_not_trigger_strength_check():
