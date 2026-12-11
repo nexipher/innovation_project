@@ -11814,3 +11814,141 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    {report.json,report.md,status_contradictions.json,
    whole_image_closing.json,metrics.json,analyze_full60_regression.py,
    analyze_60_compare.py}`）。
+
+#### 14.114 2026-12-11 深判控制器与提示词精简
+
+目标：减少控制器对模型取证判断的干预，让 MLLM 理解证据、选择工具
+和作出裁决；控制器只维护客观状态、执行工具、保证协议一致。先在
+原 60 图里选 16 张代表样本对照，等确认后再扩到完整 60 图。快判、
+200 图、独立 synthesis 和 SFT 未动。
+
+1. **控制器检查清单（修改前 → 修改后）**：
+
+   | 检查 | 修改前 | §14.114 |
+   |---|---|---|
+   | 输出格式、必要字段、标签合法性 | Parser/HaltingPolicy | 保留 |
+   | 证据 ID、候选 ID、bbox、专家归属、双专家同区引用 | EvidenceLedger + same-region | 保留 |
+   | 工具真实调用、执行成功、报告与 tool_status 矛盾 | 分散在多个复核 | 合并到 `closure_review` |
+   | 局部 Tampered 必须总体 Fake；确定局部标签需局部测量 | coverage/local review | 保留在 `closure_review` |
+   | 工具预算、重复调用、不可用工具 | 主循环 | 保留，不变 |
+   | `closing_consistency` / `local_closing` / `whole_image_closing` / `closing_gap` / `coverage_review` / `candidate_exclusion` | 多路强制反馈 | 不再作为深判结案门槛；合并为一个 `closure_review` |
+   | 候选强度（TruFor .75/.60、PIM .90） | `tampered_without_strong_candidate` 强制退回 | 只写 `candidate_strength_audit`，不再据此反馈 |
+   | 高响应候选的自然结构/水印解释 | `candidate_exclusion`/`candidate_policy_gap` 关键词和固定分数 | 只写 `candidate_exclusion_audit`，由模型判断 |
+   | certainty、synthesis 缺失 | 独立协议检查 | 保留为 LAST CHECK 外的协议校验 |
+   | 证据 ledger 自发纠正、same-region 纠正 | 保留 | 保留 |
+
+   `closure_review` 只在有实际缺陷时反馈：已测工具被写成未测、
+   可补测工具被当作缺口、确定的局部标签没有局部测量、局部
+   Tampered 却总体不是 Fake、局部 Tampered 没有局部 bbox/evidence_id。
+   同一 evidence state 只反馈一次；新增证据后重新判断。反馈只要求
+   模型补测或重写理由，控制器不改标签。
+
+2. **提示词精简**：
+
+   - 深判三专家系统提示：**41,654 → 14,410 字符（-65.4%）**；提示词
+     哈希 `c5236351e347a021` → `01b7324d5cc803bd`。
+   - 局部证据提示均值：**1,367 → 425 字符（-68.9%）**。
+   - 状态提示均值：**950 → 435 字符（-54.2%）**。
+   - 系统提示只保留角色、七个原则（PROBE/TruFor/PIM、单位专家充分
+     证据、同区印证、水印/自然结构、自主补测、局部/总体协议、状态
+     纪律）、统一 schema、证据 token 读法和工具调用协议；删除每次
+     工具返回重复的整套原则。
+   - 保留 §14.113.1 的 own/other 候选归属、候选区域、TruFor 响应/同区
+     可靠性分档、PIM 区域响应分档。
+
+   实际系统提示开头（`analysis/prompt_deep.txt`）：
+
+   > 你是一名专业的图像取证分析人员，根据原图和取证工具返回的证据作出判断。
+   >
+   > DEEP TASK: the overall `verdict` is the only whole-image truth judgment
+   > (Real / Fake / Uncertain); `local_manipulation` is a separate local finding.
+
+   典型局部证据提示（51724 authentic，425 字符）：
+
+   > 本次 `trufor` 返回主要候选（本专家自有）c1 · TruFor：响应 0.715
+   > （区域响应中等），同区可靠性 0.475（中等），bbox [141,327,547,620]，
+   > 占全图 8.7%……分档只解释专家证据，不是标签；候选由你结合原图和
+   > 本区域证据自行判断。
+
+   典型 LAST CHECK（67476，单次 `closure_review`）：
+
+   > 本轮发现：你以 `trufor`、`pim` 未测/缺口为理由，但它仍可用；请补测
+   > 或说明它为何不应改变结论……控制器不修改你的标签。
+
+3. **16 张代表样本对照**（同一 Base/权重/缓存/生成参数；FIRST LOOK
+   off，LAST CHECK on，thinking off；`rep14_114_v3_20261211/`）：
+
+   | 指标 | §14.113.4 | §14.114 |
+   |---|---:|---:|
+   | 总体判对 /16 | 13 | **15** |
+   | 总体弃权 | 2 | **1** |
+   | 真图判对 /4 | 2 | **3** |
+   | 真图误报 | 1 | **0** |
+   | 真图弃权 | 1 | 1 |
+   | 局部 Tampered /8 | 4 | **1** |
+   | 局部弃权 /8 | 2 | **7** |
+   | 局部误报 | 3 | **0** |
+   | IoU | 0.4015 | **0.1229** |
+   | 专家调用 | 38 | **20** |
+   | 模型轮次 | 92 | **52** |
+   | 耗时 s | 2418.4 | **791.6** |
+   | 结案检查记录 | 45 条旧检查 | **13 条 `closure_review`** |
+
+   逐图（详细原文见 `analysis/report.md`）：
+
+   | sample | truth | 旧 | 新 | 调用 |
+   |---|---|---|---|---|
+   | `0858` | Real/Not | Real/Not | Real/Not | 2→2 |
+   | `51724 authentic` | Real/Not | Uncertain/Uncertain | **Uncertain/Uncertain** | 2→2 |
+   | `columbia 19 edited` | Fake/Tampered | Uncertain/Tampered | **Fake/Tampered** | 3→1 |
+   | `44747 edited` | Fake/Tampered | Fake/Tampered | Fake/Uncertain | 2→1 |
+   | `67476 edited` | Fake/Tampered | Fake/Tampered | Fake/Uncertain | 3→1 |
+   | `55762 edited` | Fake/Tampered | Fake/Not | Fake/Uncertain | 2→1 |
+   | `024 original` | Fake/Not | Fake/Not | Fake/Uncertain | 2→1 |
+   | `024 edited` | Fake/Tampered | Fake/Not | Fake/Uncertain | 2→1 |
+   | `026 original` | Fake/Not | Fake/Tampered | Fake/Uncertain | 3→1 |
+   | `026 edited` | Fake/Tampered | Fake/Tampered | Fake/Uncertain | 3→1 |
+   | `0824` | Real/Not | Fake/Tampered | **Real/Not** | 2→2 |
+   | `3aac` | Real/Not | Real/Not | Real/Uncertain | 2→1 |
+   | `SD15 836` | Fake/Not | Fake/Tampered | Fake/Uncertain | 2→1 |
+   | `110 edited` | Fake/Tampered | Fake/Uncertain | Fake/Uncertain | 2→2 |
+   | `303` | Fake/Not | Fake/Uncertain | Fake/Uncertain | 3→1 |
+   | `51724 edited` | Fake/Tampered | Fake/Uncertain | Fake/Uncertain | 3→1 |
+
+4. **分析**：
+
+   - **总体更稳，局部更保守**：总体 13→15，只改对 `0824`（Fake/
+     Tampered→Real/Not）和 `columbia 19 edited`（Uncertain→Fake/
+     Tampered），没有新增总体错误；`51724 authentic` 仍为
+     Uncertain。真图误报 1→0，真图判对 2→3。
+   - **强局部证据采纳不稳定**：`columbia 19 edited` 的 PIM 0.964 被
+     采纳为 Tampered；但 `44747` 的 TruFor 0.903/rel 0.814 在只调
+     PROBE 后直接结案，局部 Uncertain；`67476` 同样只调 PROBE；
+     `51724 authentic` 的 TruFor 0.715/rel 0.475 被正确判为不足。
+     因此模型不是普遍“更愿意采纳强证据”，而是更依赖 PROBE，局部
+     工具调用从 38→20。
+   - **局部收益没有保住**：局部 Tampered 4→1，局部弃权 2→7，IoU
+     0.4015→0.1229；局部误报 3→0 是收益，但代价是几乎没有局部
+     正检。`closure_review` 13 次中只有 3 次触发补测（0858、0824、
+     110），10 次模型说明后直接结案；强证据样本仍可能不调用局部
+     工具。
+   - **协议矛盾**：16 张未见“局部 Tampered 但总体 Uncertain”的最终
+     组合；0858 先出确定局部标签再被 `local_label_without_measurement`
+     退回，补 TruFor 后写成 Real/Not；51724 无 closure，最终
+     Uncertain/Uncertain 且理由明确，不是全局未测伪装。
+   - **效率**：调用 38→20、轮次 92→52、耗时 2418→791.6 s，系统提示
+     和局部/状态提示显著缩短；代价是局部召回塌缩。
+
+5. **结论**：控制器精简和提示词压缩确实减少了反馈与调用，并使总体
+   真图误报降为 0，但没有实现“更合理采纳强局部证据”：模型更常
+   以 PROBE 结案，局部 Tampered 从 4/8 降到 1/8，IoU 降到 0.1229。
+   因此本轮只保留代表对照，不扩到完整 60 图，等待确认。下一步应把
+   “总体 Fake + 局部未测时，模型至少选择一次局部工具或明确说明”
+   做成一条最小提示，而不是恢复旧的固定分数/关键词强制复核。
+   快判、200 图、独立 synthesis 和 SFT 未启动。
+
+6. **产物**：`sft_data/evidence_review60_20261210/rep14_114_v3_20261211/`
+   （`run_config.json`、`run_meta.json`、`records.json|jsonl`、`traces/`、
+   `rep.log`、`analysis/{report.md,report.json,prompt_deep.txt,
+   analyze_rep14.py,analyze_60_compare.py}`）。代码提交 `4f2f1a6e`，
+   数据提交 `f08cb140`。

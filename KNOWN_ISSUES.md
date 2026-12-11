@@ -418,3 +418,13 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | G5 | AutoSplice 自主深判未采纳已返回的局部证据 | 待处理 | §14.112 的 20 张 AutoSplice 编辑图中，自主深判 correct 7、专家没测到 2、Agent 没调用 0、**模型没采纳 11**；多张已经调用了 TruFor/PIM 仍写成局部 Uncertain/Not tampered 或总体 Real/Uncertain。固定深判 correct 19/20，唯一剩余 `autosplice__41734__edited` 是两位专家都没有强证据。验收：同区 TruFor≥0.5 或 PIM 候选 IoU≥0.1 已返回时，局部 Tampered 采纳率提升且总体不降。 |
 | G6 | 固定深判在 GenImage/MNW 未编辑图上的局部误报 | 待处理 | §14.112 固定深判局部误报 42/140，其中 GenImage 14/40、MNW 13/40（两组相加新增 26/80）；局部召回虽从 28/60 提到 50/60，但这两组没有编辑真值。验收：降低未编辑图的局部 Tampered 误报，不牺牲 AutoSplice/Columbia 的局部召回。 |
 | G7 | EditBench 生成底图总体判定与水印误报 | 待处理 | §14.112 固定深判 EditBench 25/40，其中 14 张 generated original 判 Real、1 张 Uncertain；20 张生成原图有 10 张局部误报。部分样本带 `Imagen` / `Parti ImagenSR` 水印：`eb_gen_111_sawfish__original` 把水印高响应写成局部 Tampered，`eb_gen_073_dog__edited` 又把水印当作局部编辑的自然解释。验收：generated original 总体判 Fake；水印不作为局部 Tampered 证据，也不被用来否定真实局部编辑。 |
+
+## H. §14.114 深判控制器/提示词精简（2026-12-11）
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| H1 | 深判控制器反馈过多 | **已精简，待完整回归确认** | 将 `closing_consistency`、`local_closing`、`whole_image_closing`、`closing_gap`、`coverage_review`、`candidate_exclusion` 的深判强制反馈合并为单个 `closure_review`；候选强度/自然结构关键词检查改为 `candidate_strength_audit`/`candidate_exclusion_audit`。同一 evidence state 只反馈一次。快判不变。 |
+| H2 | 提示词重复和冲突 | **已压缩，待完整回归确认** | 深判三专家系统提示 41,654→14,410 字符（-65.4%），局部提示均值 1,367→425，状态提示 950→435；保留角色、七条原则、统一 schema、证据读法和工具协议；每轮工具返回不再重复整套原则。 |
+| H3 | 强局部证据采纳仍不稳定 | **新发现（16 图）** | 16 张代表样本中总体 13→15、真图误报 1→0，但局部 Tampered 4→1、IoU 0.4015→0.1229、局部弃权 2→7。`columbia 19 edited` 的 PIM 0.964 被采纳；`44747` 的 TruFor 0.903/rel 0.814 在只调 PROBE 后直接结案；`67476` 同样未调局部工具。模型更依赖 PROBE，不是普遍更采纳强局部证据。验收：补一条“总体 Fake + 局部未测时至少选择一次局部工具或明确说明”的最小提示后，强证据样本局部检出提升且真图误报不升。 |
+| H4 | 旧深判检查仍留在代码中 | **待清理** | 为保持快判/历史兼容，`closing_consistency`、`local_closing`、`whole_image_closing`、`closing_gap`、`coverage_review`、`candidate_exclusion` 的旧实现仍存在但深判不再触发；下一步应删除死路径或标为 legacy，避免误读控制器职责。 |
+| H5 | 完整 60 图尚未运行 | **等待用户确认** | §14.114 只完成 16 张代表对照；按用户要求先确认，再扩到完整 60 图。快判、200 图、独立 synthesis、SFT 均未启动。 |
