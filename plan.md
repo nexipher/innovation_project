@@ -11952,3 +11952,167 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    `rep.log`、`analysis/{report.md,report.json,prompt_deep.txt,
    analyze_rep14.py,analyze_60_compare.py}`）。代码提交 `4f2f1a6e`，
    数据提交 `f08cb140`。
+
+## §14.115 深判调查目标修正（16 图代表对照）
+
+1. **目标与代码**：§14.114 的 16 图中总体升到 15/16，但局部 Tampered
+   从 4/8 降到 1/8，多数样本只调 PROBE。§14.115 恢复“总体真伪”和
+   “是否存在局部编辑（含定位/证据）”两个独立调查目标，但不强制工具、
+   顺序、补测或标签。只改深判；快判、Thinking、SFT、200 图、完整 60
+   图均未运行。
+
+   - `mllm/message_builder.py:256` `DEEP_COMPACT_GUIDANCE`：明确两个独立
+     调查目标；总体已判不完成局部调查；整体与局部双向独立（总体
+     Real/Fake 可成立而局部 Uncertain；局部 Tampered 要求总体 Fake）；
+     “一位专家的充分证据只回答该专家测量的目标”；局部 Uncertain 只在
+     实际考虑/完成可用局部测量后成立，不能作为跳过未测局部调查的默认；
+     “没有局部测量时，局部问题是未调查，不是自动 Not tampered 或
+     Uncertain”。
+   - `mllm/message_builder.py:337` `DEEP_COMPACT_RULES`：去掉歧义句
+     “A single-tool conclusion is allowed when its evidence is
+     sufficient”，改为“A single-expert conclusion is valid only for the
+     target its evidence answers; a whole-image measurement does not
+     complete the local target.”；加入“Close every block (including
+     `</verdict>`); an unclosed output is refused.”（调试中 67476 曾因
+     未闭合 `<verdict>` 触发 loop_protection，加入后恢复）。
+   - `state_machine/controller.py:383` `_deep_closure_gap()`：`missing_evidence`
+     在“无有效局部测量 + 仍有可调用局部专家 + 预算允许”时按工具状态触发，
+     不再依赖模型是否写了“局部未测”；保留同一 evidence state 去重。
+   - `state_machine/controller.py:3023` `closure_review` 反馈：总体与局部
+     是两个独立调查目标；当前局部无有效测量而局部工具仍可用；模型须调用
+     一位局部专家，或具体说明现有证据如何回答局部问题、工具为何无法解决；
+     仅说“局部检测不会改变总体真假”不足以结案；复核只针对局部字段，不强制
+     改变总体 verdict；控制器不改标签。
+   - `state_machine/controller.py:4342` 深判状态提示：增加“测量概览：总体/
+     局部/尚可调用”，PROBE 已测而局部未测时明确“总体判断与局部调查是两个
+     独立目标，局部工具仍可用，局部未测也不要求总体改为 Uncertain”；局部
+     已有测量时提示“是否调用另一位局部专家复核，由你根据证据是否矛盾、
+     定位是否可靠判断”。
+
+2. **16 图三臂对照**（同一 Base Qwen、专家权重、图像、baseline60 缓存、
+   greedy/non-thinking/1024 tokens；FIRST LOOK off，LAST CHECK on，
+   candidate_exclusion on）：
+
+   | 指标 | A §14.113.4 | B §14.114 | C §14.115 |
+   |---|---:|---:|---:|
+   | 总体判对 /16 | 13 | 15 | **15** |
+   | 总体弃权 | 2 | 1 | 1 |
+   | 真图判对 /4 | 2 | 3 | 3 |
+   | 真图误报 | 1 | 0 | **0** |
+   | 真图弃权 | 1 | 1 | 1 |
+   | 局部 Tampered /8 | 4 | 1 | **3** |
+   | 局部 Not tampered /8 | 2 | 0 | 1 |
+   | 局部弃权 /8 | 2 | 7 | **4** |
+   | 局部误报 /8 | 3 | 0 | **0** |
+   | IoU（8 编辑图） | 0.4015 | 0.1229 | **0.2085** |
+   | 专家调用 | 38 | 20 | 26 |
+   | 1/2/3 专家样本数 | 0/10/6 | 12/4/0 | 6/10/**0** |
+   | 局部覆盖 /16 | 16 | 5 | **11** |
+   | 编辑图局部覆盖 /8 | 8 | 2 | **5** |
+   | 未编辑图局部覆盖 /8 | 8 | 3 | **6** |
+   | 模型轮次 | 92 | 52 | 61 |
+   | LAST CHECK 总数 | 45 | 13 | 17 |
+   | closure_review | 0 | 13 | 17 |
+   | closure 后补测/解释 | 0/0 | 3/10 | **9/8** |
+   | 耗时 s | 2418.4 | 791.6 | 992.4 |
+
+   提示词：深判三专家系统提示 **41,654 → 14,410 → 15,545** 字符
+   （C 比 A **-62.7%**，比 B **+7.9%**）；C 哈希
+   `b261f28f526fad42`，B `01b7324d5cc803bd`，快判
+   `7d4bfa117fab7a84` 不变。状态提示均值 B 435 → C **570.1** 字符
+   （+31.0%），局部证据提示均值 425 → 433 字符。
+
+3. **编辑图路径与失败类型**（C 失败类型口径：无局部测量 = 该臂没有执行
+   任何局部专家；专家阴性/弱 = 执行了局部专家但所选 TruFor 图级分 <0.6
+   且未调 PIM/无强 PIM 候选；模型未采纳 = 局部专家有强信号但最终局部
+   不是 Tampered）：
+
+   | sample | A | B | C | C review（补测/解释） | C failure |
+   |---|---|---|---|---|---|
+   | `columbia 19 edited` | Uncertain/Tampered `trufor→probe→pim` | Fake/Tampered `pim` | Fake/Tampered `pim` | — | — |
+   | `44747 edited` | Fake/Tampered `probe→trufor` | Fake/Uncertain `probe` | Fake/Uncertain `probe` | 1 次（0/1） | 无局部测量 |
+   | `67476 edited` | Fake/Tampered `probe→trufor→pim` | Fake/Uncertain `probe` | Fake/Uncertain `probe→trufor` | 1 次（1/0） | 专家阴性/弱（TruFor .406，PIM 未调） |
+   | `55762 edited` | Fake/Not tampered `probe→trufor` | Fake/Uncertain `probe` | Fake/Tampered `probe→trufor` | 1 次（1/0） | — |
+   | `024 cat edited` | Fake/Not tampered `probe→trufor` | Fake/Uncertain `probe` | Fake/Tampered `probe→trufor` | 1 次（1/0） | — |
+   | `026 bird edited` | Fake/Tampered `probe→trufor→pim` | Fake/Uncertain `probe` | Fake/**Not tampered** `probe→trufor` | 1 次（1/0） | 专家阴性/弱（TruFor .377，PIM 未调） |
+   | `110 edited` | Fake/Uncertain `probe→trufor` | Fake/Uncertain `probe→trufor` | Fake/Uncertain `probe` | 1 次（0/1） | 无局部测量 |
+   | `51724 edited` | Fake/Uncertain `probe→trufor→pim` | Fake/Uncertain `probe` | Fake/Uncertain `probe` | 1 次（0/1） | 无局部测量 |
+
+   失败计数：A 无局部 0、专家阴性/弱 2、模型未采纳 2；B 6/1/0；
+   C **3/2/0**。C 的 11 张局部覆盖全部只调用了一位局部专家（10 张
+   TruFor、1 张 PIM），**没有一张调用两位局部专家**；A 的 67476 和 026
+   edited 恰是靠 PIM 才局部 Tampered。
+
+4. **逐图总体与改判**：
+
+   - C 与 B 相比，只有两张总体标签变化：`0858` 从 Real/Not tampered
+     变为 **Uncertain/Uncertain**（C vs B: worsened；C 已调 TruFor，
+     但最终仍把局部未完成写成总体 Uncertain）；`51724 authentic` 从
+     Uncertain/Uncertain 变为 **Real/Uncertain**（C vs B: fixed；
+     总体改对，局部仍 Uncertain）。其余 14 张总体标签与 B 相同。
+   - C 与 A 相比，总体改对 3 张（`51724 authentic`、`columbia 19
+     edited`、`0824`），改错 1 张（`0858`）；A 的总体 13/16 仍低于
+     C。
+   - 局部改判：`55762 edited`、`024 cat edited` 从 B 的 Uncertain
+     变为 Tampered；`026 bird edited` 从 B 的 Uncertain 变为
+     **Not tampered**（局部假阴性，比 B 更差）；`44747/67476/110/
+     51724 edited` 仍为 Uncertain。未编辑图的局部没有 Tampered 误报：
+     `024/026 original`、`0824`、`SD15` 为 Not tampered，`0858/
+     51724 authentic/3aac/303` 为 Uncertain。
+   - `0858` 的第二次 `closure_review` 抓到模型把已测 TruFor 写成
+     “未用于局部调查”（`measured_tool_reported_missing`），状态检查
+     生效；但模型仍以“局部调查未完成”把总体降为 Uncertain。
+   - `44747` 首轮只调 PROBE，复核后模型写“现有证据已回答整体真伪，
+     局部问题因无测量而保持 Uncertain”，未调局部，按“无局部测量”
+     记；复核对它只有一次机会，模型选择解释结案。
+   - `67476` 复核后调了 TruFor（图级 .4056；c1 区域响应 .750、同区
+     可靠性 .414 中等），PIM 仍可调用但模型未调，最终局部 Uncertain；
+     `026 bird edited` 同样只调 TruFor（图级 .3771），最终局部
+     **Not tampered**，PIM 未调。两者不是“专家完全阴性”，而是“所选
+     局部专家弱、第二位未测”，因此仍计专家阴性/弱。
+   - `51724 authentic` 的 PROBE 0.4184 + TruFor 0.2381 支持总体
+     Real；C 将其从 B 的 Uncertain 改对，但局部仍保留 Uncertain。
+   - closure 共 17 次：9 次触发补测、8 次模型解释后结案；B 为 13
+     次（3/10）。补测率提高，但 44747、110、51724 edited 以及 303
+     等仍以解释绕过；303 有两次解释结案。
+
+5. **分析**：
+
+   - **总体与效率**：C 保住 B 的总体 15/16、真图误报 0、Fake 检出
+     12/12；代价是调用 20→26（+30%）、轮次 52→61（+17%）、耗时
+     791.6→992.4 s（+25.4%）。仍远低于 A 的 38 次/92 轮/2418 s。
+   - **局部调查确实恢复了一部分**：局部覆盖 5→11、编辑图覆盖 2→5、
+     局部 Tampered 1→3、IoU 0.1229→0.2085、局部弃权 7→4，且局部
+     误报保持 0；`55762`、`024 cat edited` 是新增正检，`columbia`
+     的 PIM 单专家仍被采纳。说明“两个独立目标 + 状态触发复核”能让
+     模型更多实际测量局部，并保留真图/水印不误报。
+   - **但强证据采纳没有恢复**：A 的局部 4/8、IoU .4015 仍高于 C 的
+     3/8、.2085；`44747` 没有局部测量，`67476`/`026 bird edited`
+     只测了弱 TruFor 且不调 PIM，`110`/`51724 edited` 仍只测 PROBE。
+     本会话没有一张调用两位局部专家，说明“第二位可选”在模型那里
+     退化成了“默认不调”；C 的 3 个局部正检都不是靠跨专家复核。
+   - **提示词/控制器不能替代采纳策略**：C 已把“总体已判不等于局部
+     完成”“局部未测不是解释”“总体不因局部未测强制 Uncertain”写进
+     提示词和状态提示，复核也明确要求调用或具体解释；模型仍可用
+     “整体证据已足够/局部未测所以 Uncertain”结案。可复现的瓶颈是
+     局部工具选择与强候选采纳，而不是目标表述或证据状态缺失。
+   - **对照 §14.114 的判断**：局部调查与 15/16 总体准确率可以共存，
+     且没有牺牲真图误报；效率代价是 +6 次调用、+9 轮、+200.8 s，
+     仍明显优于 §14.113.4。但“恢复强证据采纳”没有实现：局部召回只
+     从 1/8 回到 3/8，IoU 只回到 .2085，距离 A 的 4/8、.4015 尚有
+     差距。不能据此扩到完整 60 图或声称问题已解决。
+
+6. **结论**：§14.115 修正了深判的总体/局部目标表述、状态提示和
+   `missing_evidence` 触发方式，使局部覆盖率、局部检出和 IoU 明显回升，
+   同时保住 §14.114 的总体 15/16、真图误报 0，效率代价可控；但模型仍
+   倾向单局部专家结案，强证据样本 `44747/67476/026 edited` 未恢复采纳，
+   因此只能判定为“部分共存”。下一步若继续，应针对“所选局部专家弱/
+   候选定位不足时是否补第二位”做证据感知的最小提示或 SFT，而不是恢复
+   固定分数/关键词强制复核；完整 60 图待用户确认后再跑。
+
+7. **产物**：`sft_data/evidence_review60_20261210/rep14_115_v1_20261211/`
+   （`run_config.json`、`run_meta.json`、`records.json|jsonl`、`traces/`、
+   `rep.log`、`analysis/{report.md,report.json,prompt_deep.txt,
+   analyze_rep14_115.py,analyze_60_compare.py}`）。代码提交 `d1533d53`，
+   数据提交 `41f2affb`。完整 60 图、快判、Thinking、SFT、200 图、main 合并
+   均未做。
