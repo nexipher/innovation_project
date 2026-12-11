@@ -253,7 +253,16 @@ class TestThePromptContractAfterB1:
         assert "2+ evidence tokens" not in flat
         assert "You decide when the evidence is sufficient to conclude" in flat
         assert "budget" in flat
-        assert "single-tool conclusion" in flat
+        assert "single-expert conclusion" in flat
+        assert "does not complete the local target" in flat
+        assert "complete two independent investigation targets" in flat
+        assert "does not complete the local investigation" in flat
+        assert "not a default for skipping an unmeasured local investigation" in flat
+        assert "the local question is uninvestigated" in flat
+        assert "overall Real/Fake can stand while local is Uncertain" in flat
+        assert "Close every block (including </verdict>)" in flat
+        assert "A single-tool conclusion is allowed" not in flat
+        assert "without one use local Uncertain" not in flat
         # 弃权原则保留，但只在完成可行调查之后
         assert "an honest Uncertain is preferred over a confident mistake" in flat
         assert "Do not write \"I did not call X\"" in flat
@@ -325,8 +334,9 @@ class TestToolPolicies:
         95883ce232283543.  The 2026-12-07 PROBE five-band wording revision
         moved it to 95344298668892b8.  The 2026-12-10 deep-role revision
         added the opening forensic-analyst role and moved it to
-        164c366bc8705560.  Anything that moves it again has to say so in a
-        commit.
+        164c366bc8705560.  The 2026-12-11 §14.115 independent-target revision
+        moved it to ba750058ea866744.  Anything that moves it again has to say
+        so in a commit.
         """
         import hashlib
 
@@ -335,7 +345,7 @@ class TestToolPolicies:
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(None)
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(list(TOOL_ORDER))
         assert hashlib.sha256(FORENSIC_SYSTEM_PROMPT.encode()).hexdigest()[:16] == \
-            "164c366bc8705560"
+            "ba750058ea866744"
 
     def test_probe_leads_the_tool_list(self):
         from mllm.message_builder import TOOL_ORDER

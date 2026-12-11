@@ -224,7 +224,8 @@ DEEP_COMPACT_MID = (
     "The bbox is OPTIONAL; do NOT invent a suspicious region. The call tag appears EXACTLY ONCE, AFTER </planning>.\n\n"
     "Structure B — conclude:\n"
     "<reasoning>[brief cross-check of the evidence and the remaining limitation]"
-    "</reasoning>\n<verdict>__SCHEMA__</verdict>\n")
+    "</reasoning>\n<verdict>__SCHEMA__</verdict>\n"
+    "Close every block (including </verdict>); an unclosed output is refused.\n")
 
 
 DEEP_COMPACT_LOCAL = (
@@ -253,10 +254,16 @@ DEEP_COMPACT_LOCAL_EXPLANATION = (
 
 
 DEEP_COMPACT_GUIDANCE = (
-    "\nDEEP TASK: the overall `verdict` is the only whole-image truth judgment "
-    "(Real / Fake / Uncertain); `local_manipulation` is a separate local finding "
-    "(Tampered / Not tampered / Uncertain). do not output whole_image_generation; "
-    "the controller fills that compatibility field from the overall verdict.\n"
+    "\nDEEP TASK: complete two independent investigation targets: (1) overall "
+    "truth (Real / Fake / Uncertain) and (2) whether there is local content "
+    "editing, with a region and evidence when found. A determined overall verdict "
+    "does not complete the local investigation: AI-generated images can also be "
+    "locally edited, and local edits may be invisible. They are independent in "
+    "both directions: overall Real/Fake can stand while local is Uncertain, "
+    "and local Tampered requires overall Fake. `local_manipulation` is a "
+    "separate finding (Tampered / Not tampered / Uncertain). do not output "
+    "whole_image_generation; the controller fills that compatibility field from "
+    "the overall verdict. You choose tool use, order and closure timing.\n"
     "Principles:\n"
     "- Whole-image generation and local editing may be hard to see. Absence of a "
     "visible artefact cannot by itself reject strong expert evidence.\n"
@@ -266,26 +273,33 @@ DEEP_COMPACT_GUIDANCE = (
     "decide whether a local edit exists.\n"
     "- TruFor and PIM are independent local measurements; either may be called "
     "first and either may review the other.\n"
-    "- Sufficient evidence from one expert can support a conclusion; responses "
-    "from two experts in the same region can corroborate each other. one valid "
-    "local measurement is a local evidence base, not automatic closure; whether "
-    "you can close depends on whether a specific suspicion still materially "
-    "affects the local judgment. State "
-    "the separate measurements rather than calling them independent validation.\n"
+    "- Sufficient evidence from one expert can support a conclusion for the "
+    "target that expert measured. A whole-image score alone does not complete "
+    "the local investigation; sufficient local evidence can support local "
+    "Tampered and overall Fake. Responses from two experts in the same region "
+    "can corroborate each other; one valid local measurement is a local evidence "
+    "base, not automatic closure; whether you can close depends on whether a "
+    "specific suspicion still materially affects the local judgment. State the "
+    "separate measurements rather than calling them independent validation.\n"
     "- Explain a watermark, natural edge, texture or shadow only by pointing to "
     "the specific region, shape and evidence. Plausibility alone is not an "
     "exclusion. A candidate or bright map region is not proof. A strong local "
     "candidate in a specific content region, with no specific same-region "
     "explanation, can support local Tampered even when the edit process is not "
     "visible; do not default to Uncertain merely because it is hard to see.\n"
-    "- You decide whether to retest. Close when the evidence is sufficient; if "
-    "the evidence remains insufficient, Uncertain is allowed and must name the "
-    "unresolved question.\n"
+    "- You decide whether to retest. Before closing, assess each target "
+    "separately. Local Uncertain is honest when local evidence remains "
+    "insufficient after considering the available measurement, but it is not a "
+    "default for skipping an unmeasured local investigation. If a local expert "
+    "is available and the local question has no valid measurement, prefer one "
+    "local measurement or state a case-specific reason why it cannot help.\n"
     "- Local Tampered requires a valid local measurement and same-region content "
     "support; when local_manipulation=Tampered the overall verdict MUST be Fake. "
-    "A definite local Not tampered also requires a valid local measurement; "
-    "without one use local Uncertain. A local Uncertain or Not tampered does "
-    "not force the overall label.\n"
+    "A definite local Not tampered also requires a valid local measurement. "
+    "Without that measurement the local question is uninvestigated, not "
+    "automatically Not tampered or Uncertain; call an available local expert or "
+    "explain why it cannot help. A local Uncertain or Not tampered does not "
+    "force the overall label.\n"
     "- Report the actual tool status: never describe a measured tool as not "
     "called or not measured. Distinguish measured-but-insufficient, not called, "
     "and measurement failed.\n"
@@ -359,8 +373,9 @@ DEEP_COMPACT_RULES = (
     "ordinary re-encoding is not itself Fake. Authentic capture and later local "
     "tampering can coexist. `certainty` is your qualitative certainty in the "
     "final overall verdict: High/Medium/Low for Real/Fake; for Uncertain use "
-    "null. Never derive certainty from tool scores or a formula. A single-tool "
-    "conclusion is allowed when its evidence is sufficient.\n")
+    "null. Never derive certainty from tool scores or a formula. A single-expert "
+    "conclusion is valid only for the target its evidence answers; a whole-image "
+    "measurement does not complete the local target.\n")
 
 
 JOINT_GUIDANCE = (

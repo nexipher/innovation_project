@@ -388,9 +388,12 @@ def _deep_closure_gap(output: str, candidate_verdict: Optional[dict],
     """One deep closing review for actual protocol/status contradictions.
 
     This deliberately merges the old local/global/closing-gap prompts.  It
-    only reports measurable defects: a measured tool described as missing, a
+    reports measurable defects: a measured tool described as missing, a
     callable tool cited as the reason to abstain, a label inconsistency, or a
-    local Tampered without a local region.  It does not score candidates.
+    local Tampered without a local region.  It also reports an unmeasured local
+    target while a local expert is still callable, even when the model's text
+    does not mention the gap; the review asks for a call or an explicit reason,
+    not a forced tool or label.  It does not score candidates.
     """
     verdict = candidate_verdict or {}
     issues: List[dict] = []
@@ -463,27 +466,32 @@ def _deep_closure_gap(output: str, candidate_verdict: Optional[dict],
             and _whole_image_closing_gap(output, verdict)):
         if "PROBE" not in missing_tools:
             missing_tools.append("PROBE")
-    if (verdict.get("local_manipulation") == "Uncertain"
-            and any(capability_by_source.get(source) == "local_manipulation"
-                    for source in untried)
-            and any(_LOCAL_UNMEASURED_GENERIC.search(sentence)
-                    for sentence in sentences)):
-        for source in untried:
-            if capability_by_source.get(source) == "local_manipulation":
-                label = _expert_label(source, tool_names)
-                if label not in missing_tools:
-                    missing_tools.append(label)
+    measured_local = [
+        source for source in measured
+        if capability_by_source.get(source) == "local_manipulation"]
+    untried_local = [
+        source for source in untried
+        if capability_by_source.get(source) == "local_manipulation"]
+    # State-driven, not wording-driven: the local question is unmeasured while
+    # a local expert is still callable.  The model may still close after
+    # explaining why the existing evidence or tool limits answer the local
+    # question; the review only refuses silence about the missing measurement.
+    local_investigation_unmeasured = bool(untried_local and not measured_local)
+    if local_investigation_unmeasured:
+        for source in untried_local:
+            label = _expert_label(source, tool_names)
+            if label not in missing_tools:
+                missing_tools.append(label)
     if missing_tools:
-        issues.append({
+        issue = {
             "code": "missing_evidence",
             "tools": missing_tools,
             "phrase": (missing_phrases[0].get("phrase")
                        if missing_phrases else ""),
-        })
-
-    measured_local = [
-        source for source in measured
-        if capability_by_source.get(source) == "local_manipulation"]
+        }
+        if local_investigation_unmeasured:
+            issue["local_investigation"] = True
+        issues.append(issue)
     if (verdict.get("local_manipulation") in ("Tampered", "Not tampered")
             and not measured_local):
         issues.append({
@@ -3010,10 +3018,23 @@ class ForensicStateMachine:
                                 tags = "、".join(
                                     f"<call_{str(name).lower()}>"
                                     for name in item.get("tools") or [])
-                                lines.append(
-                                    f"- 你以 {labels} 未测/缺口为理由，但它仍可用；"
-                                    "请补测或说明它为何不应改变结论。若补测，只输出"
-                                    f"一个对应的 {tags}，不要同时给 verdict。")
+                                if item.get("local_investigation"):
+                                    lines.append(
+                                        "- 总体真伪与局部编辑是两个独立调查目标；"
+                                        "当前局部问题没有任何有效测量，而 "
+                                        f"{labels} 仍可调用。仅说明“局部检测不会"
+                                        "改变总体真假”不足以结案：请调用一位局部"
+                                        "专家，或具体说明现有证据如何已经回答局部"
+                                        "编辑问题、或工具为何无法解决该问题。"
+                                        "这条复核只针对局部字段，不要求改变总体 "
+                                        "verdict；总体仍按总体证据判断。"
+                                        "若补测，只输出一个对应的 "
+                                        f"{tags}，不要同时给 verdict。")
+                                else:
+                                    lines.append(
+                                        f"- 你以 {labels} 未测/缺口为理由，但它仍可用；"
+                                        "请补测或说明它为何不应改变结论。若补测，只输出"
+                                        f"一个对应的 {tags}，不要同时给 verdict。")
                             elif code == "local_tampered_overall_not_fake":
                                 lines.append(
                                     "- local_manipulation=Tampered，但总体 verdict "
@@ -4263,6 +4284,10 @@ class ForensicStateMachine:
         def tool_id(source: str) -> str:
             return names.get(source) or cap_registry.call_id_for_source(source) or source
 
+        def capability_of(source: str) -> str:
+            binding = cap_registry.binding_for_source(source)
+            return binding.capability if binding else "other"
+
         lines = [_state_line(token, request_mode=request_mode)
                  for token in evidence_chain]
         # "Failed" means executed and failed; "untried" means served and never
@@ -4315,13 +4340,54 @@ class ForensicStateMachine:
         remaining_text = "、".join(tool_id(source) for source in remaining) or "（无）"
         failed_text = "、".join(tool_id(source) for source in sorted(failed_sources)) or "（无）"
         if request_mode == "deep":
+            measured_whole = [
+                source for source in measured_sources
+                if capability_of(source) == "whole_image_origin"]
+            measured_local = [
+                source for source in measured_sources
+                if capability_of(source) == "local_manipulation"]
+            remaining_local = [
+                source for source in remaining
+                if capability_of(source) == "local_manipulation"]
+
+            def measured_summary(sources: List[str]) -> str:
+                if not sources:
+                    return "未测"
+                return "、".join(
+                    f"{tool_id(source)}（{measured_sources[source]}）"
+                    for source in sources)
+
+            overview = (
+                "\n测量概览：总体 " + measured_summary(measured_whole)
+                + "；局部 " + measured_summary(measured_local)
+                + "；尚可调用（尚未尝试）：" + remaining_text + "。")
+            if groups.get("local_manipulation"):
+                if measured_local and remaining_local:
+                    local_goal = (
+                        "\n局部编辑调查已有测量；是否调用另一位局部专家复核，"
+                        "由你根据证据是否矛盾、定位是否可靠判断。")
+                elif measured_local:
+                    local_goal = (
+                        "\n局部编辑调查已有测量，当前无其他局部工具可补测。")
+                elif remaining_local:
+                    local_goal = (
+                        "\n局部编辑调查尚未获得有效测量；总体判断与局部调查是"
+                        "两个独立目标，局部工具仍可用；是否补测由你判断，"
+                        "不能用“局部不影响总体”代替局部调查；局部未测也不"
+                        "要求总体改为 Uncertain。")
+                else:
+                    local_goal = (
+                        "\n局部编辑调查尚未获得有效测量，且无可用局部工具；"
+                        "结案时说明这一测量限制。")
+            else:
+                local_goal = ""
             return (
                 "[System: 本会话状态 —— 已执行的专家/工具：\n" + "\n".join(lines) +
-                status_block +
-                f"\n尚可调用（尚未尝试）：{remaining_text}。已尝试但失败：{failed_text}。"
+                status_block + overview + local_goal +
+                f"\n已尝试但失败：{failed_text}。"
                 "每个工具每次会话只测一次；重复请求会浪费一轮；是否补测由你判断。"
                 "局部输出只能是 Tampered、Not tampered 或 Uncertain；"
-                "局部 Tampered 时总体 verdict 必须是 Fake；若局部工具尚未尝试且预算允许，先补测。]")
+                "局部 Tampered 时总体 verdict 必须是 Fake。]")
         local_note = ""
         if "local_manipulation" in groups:
             if request_mode == "fast":

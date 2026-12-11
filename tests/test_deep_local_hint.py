@@ -248,3 +248,36 @@ def test_pim_overlap_is_described_only_when_hotspots_intersect(tmp_path):
     assert "两位专家的自有热区实际相交" in pim_note
     assert "mask IoU" in pim_note
     assert "可作为同区响应" in pim_note
+
+
+CALL_PROBE = ("<planning>\nSuspected Region: none\n</planning>\n"
+              "<call_probe></call_probe>")
+PROBE_ONLY_UNCERTAIN = (
+    '<reasoning>PROBE 已返回总体测量；局部编辑尚未调查。</reasoning>\n'
+    '<verdict>{"verdict": "Fake", "local_manipulation": "Uncertain", '
+    '"suspicious_regions": [], "certainty": "Medium", '
+    '"primary_evidence": ["probe_dino_expert"], '
+    '"report": "总体证据支持 Fake；局部尚未调查。"}</verdict>')
+
+
+def test_local_investigation_review_is_state_driven_and_deduped(tmp_path):
+    path = tmp_path / "probe-only.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted([CALL_PROBE, PROBE_ONLY_UNCERTAIN, PROBE_ONLY_UNCERTAIN]),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.9),
+         "trufor_expert": _Expert("trufor_expert", 0.9, with_map=True)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces_local_review")),
+        request_mode="deep",
+        last_check=True,
+    )
+    result = fsm.run(str(path), "Fake")
+    notes = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user" and "深判结案复核" in turn["value"]]
+    assert len(notes) == 1
+    assert "两个独立调查目标" in notes[0]
+    assert "局部问题没有任何有效测量" in notes[0]
+    assert "trufor" in notes[0]
+    assert result["final_verdict"]["local_manipulation"] == "Uncertain"
+    checks = result["final_verdict"]["last_check_checks"]
+    assert [row["kind"] for row in checks].count("closure_review") == 1

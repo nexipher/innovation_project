@@ -6,6 +6,7 @@ import pytest
 
 from state_machine.controller import (
     _candidate_strength_audit,
+    _deep_closure_gap,
     _local_closing_gap,
     _whole_image_closing_gap,
 )
@@ -196,3 +197,62 @@ def test_whole_image_closing_does_not_trigger_without_global_gap():
     assert _whole_image_closing_gap(
         "整体图像的真伪尚未测量。",
         {"verdict": "Fake"}) is None
+
+
+def test_unmeasured_local_is_flagged_from_state_without_keyword():
+    output = (
+        "<reasoning>PROBE 已返回强 AI 生成证据，总体判 Fake；局部没有可用结论。"
+        "</reasoning>\n"
+        '<verdict>{"verdict": "Fake", "local_manipulation": "Uncertain", '
+        '"suspicious_regions": []}</verdict>')
+    verdict = {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "suspicious_regions": [],
+    }
+    gap = _deep_closure_gap(
+        output, verdict, ["probe_dino_expert", "trufor_expert"],
+        {"probe_dino_expert": "E-probe"}, set(),
+        {"probe_dino_expert": "whole_image_origin",
+         "trufor_expert": "local_manipulation"}, TOOL_NAMES)
+    assert gap is not None
+    item = next(row for row in gap["issues"]
+                if row["code"] == "missing_evidence")
+    assert item["local_investigation"] is True
+    assert item["tools"] == ["trufor"]
+
+
+def test_local_missing_is_not_flagged_after_a_valid_local_measurement():
+    output = (
+        "<reasoning>PROBE 与 TruFor 均已返回，局部仍不确定。</reasoning>\n"
+        '<verdict>{"verdict": "Fake", "local_manipulation": "Uncertain", '
+        '"suspicious_regions": []}</verdict>')
+    verdict = {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "suspicious_regions": [],
+    }
+    gap = _deep_closure_gap(
+        output, verdict, ["probe_dino_expert", "trufor_expert"],
+        {"probe_dino_expert": "E-probe", "trufor_expert": "E-trufor"},
+        set(), {"probe_dino_expert": "whole_image_origin",
+                "trufor_expert": "local_manipulation"}, TOOL_NAMES)
+    assert gap is None
+
+
+def test_failed_local_tool_is_not_treated_as_still_callable():
+    output = (
+        "<reasoning>PROBE 已返回；TruFor 执行失败，局部无法测量。</reasoning>\n"
+        '<verdict>{"verdict": "Fake", "local_manipulation": "Uncertain", '
+        '"suspicious_regions": []}</verdict>')
+    verdict = {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "suspicious_regions": [],
+    }
+    gap = _deep_closure_gap(
+        output, verdict, ["probe_dino_expert", "trufor_expert"],
+        {"probe_dino_expert": "E-probe"}, {"trufor_expert"},
+        {"probe_dino_expert": "whole_image_origin",
+         "trufor_expert": "local_manipulation"}, TOOL_NAMES)
+    assert gap is None

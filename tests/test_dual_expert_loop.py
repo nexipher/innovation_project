@@ -307,7 +307,17 @@ def test_fast_state_note_only_suggests_followup_that_can_change_the_verdict():
     deep = ForensicStateMachine._state_note(
         [], ["probe_dino_expert", "trufor_expert"],
         {"probe_dino_expert": "E-probe"}, request_mode="deep")
-    assert "若局部工具尚未尝试且预算允许，先补测" in deep
+    assert "局部编辑调查尚未获得有效测量" in deep
+    assert "总体判断与局部调查是两个独立目标" in deep
+    assert "不能用“局部不影响总体”代替局部调查" in deep
+    assert "测量概览" in deep and "局部 未测" in deep
+    after_local = ForensicStateMachine._state_note(
+        [], ["probe_dino_expert", "trufor_expert", "pim_expert"],
+        {"probe_dino_expert": "E-probe", "trufor_expert": "E-trufor"},
+        request_mode="deep")
+    assert "局部编辑调查已有测量" in after_local
+    assert "另一位局部专家复核" in after_local
+    assert "定位是否可靠" in after_local
 
 
 def test_state_note_separates_failed_from_never_tried():
