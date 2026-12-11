@@ -88,7 +88,10 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                    fast_first_look: bool = False,
                    first_look: bool = False,
                    last_check: bool = False,
-                   candidate_exclusion: Optional[bool] = None) -> ForensicStateMachine:
+                   candidate_exclusion: Optional[bool] = None,
+                   model_variant: str = "instruct",
+                   model_id: Optional[str] = None,
+                   max_new_tokens: Optional[int] = None) -> ForensicStateMachine:
     """
     Construct the forensic pipeline with an explicit tool policy.
 
@@ -115,6 +118,9 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
     调用方自己造一个等价客户端：验收、冒烟与批次生成必须是**同一条构造路径**——
     否则"我看的那批"与"跑出来的那批"会在没人注意的地方分叉（默认是采样解码，
     温度 0.1；批次与冒烟都用贪心，便于复现）。
+
+    `model_variant` 选择官方 Instruct（默认）或 Thinking；`model_id` 可指向
+    本地权重目录；`max_new_tokens` 只在显式给出时覆盖客户端默认值。
     """
     from experts.capabilities import load_registry
 
@@ -214,12 +220,21 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
     if mllm_type in ("qwen", "qwen25"):
         if mllm_type == "qwen":
             from mllm.qwen3_client import Qwen3VLClient
-            mllm = Qwen3VLClient(system_prompt=system_prompt,
-                                 inference_mode=inference_mode,
-                                 do_sample=not greedy,
-                                 temperature=0.0 if greedy else 0.1,
-                                 local_files_only=local_files_only,
-                                 adapter_path=adapter_path)
+            client_kwargs = dict(
+                system_prompt=system_prompt,
+                inference_mode=("thinking" if model_variant == "thinking"
+                                else inference_mode),
+                do_sample=not greedy,
+                temperature=0.0 if greedy else 0.1,
+                local_files_only=local_files_only,
+                adapter_path=adapter_path,
+                model_variant=model_variant,
+            )
+            if model_id:
+                client_kwargs["model_id"] = model_id
+            if max_new_tokens is not None:
+                client_kwargs["max_new_tokens"] = max_new_tokens
+            mllm = Qwen3VLClient(**client_kwargs)
             revision = getattr(mllm, "revision", None)
             print(f"Using {mllm.name}" + (f" @ {revision[:8]}" if revision else "") + " (GPU)")
             if callable(getattr(mllm, "identity", None)):

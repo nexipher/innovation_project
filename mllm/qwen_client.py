@@ -199,6 +199,8 @@ class QwenVLClient(BaseMLLMClient):
                 "prompt_sha256": _sha256(self.last_prompt_text),
                 "images_attached": self.last_prompt_image_count,
                 "input_stats": dict(self.last_input_stats or {}),
+                "generation_stats": dict(
+                    getattr(self, "last_generation_stats", None) or {}),
                 "messages_len": len(messages),
                 # 上一次尝试被拒后注入的纠正（第一次尝试为 None）
                 "correction_from_previous_attempt": correction,

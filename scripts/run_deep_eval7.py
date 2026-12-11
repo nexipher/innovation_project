@@ -119,6 +119,16 @@ def main() -> int:
                         default="on",
                         help="A/B switch for the deep LAST CHECK per-region "
                              "Not-tampered candidate review (default: on)")
+    parser.add_argument("--model-variant", choices=("instruct", "thinking"),
+                        default="instruct",
+                        help="Qwen3-VL-8B variant (default: instruct; preserves "
+                             "the §14.115 behavior)")
+    parser.add_argument("--model-dir", default=None,
+                        help="local snapshot directory; defaults to the stable "
+                             "-current symlink for the chosen variant if present")
+    parser.add_argument("--max-new-tokens", type=int, default=None,
+                        help="generation cap; default 1024 for Instruct and "
+                             "32768 for Thinking")
     args = parser.parse_args()
     if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
         raise SystemExit("GPU 未授权：设置 FORENSIC_ALLOW_GPU=1")
@@ -150,13 +160,27 @@ def main() -> int:
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     (out / "traces").mkdir(exist_ok=True)
+    model_dir = args.model_dir
+    if model_dir is None:
+        stable = Path(f"/root/autodl-tmp/models/Qwen3-VL-8B-"
+                      f"{args.model_variant.capitalize()}-current")
+        if stable.is_dir():
+            model_dir = str(stable)
+    max_new_tokens = args.max_new_tokens
+    if max_new_tokens is None:
+        max_new_tokens = 32768 if args.model_variant == "thinking" else 1024
     fsm = build_pipeline(
-        "qwen", greedy=True, inference_mode="non-thinking",
+        "qwen", greedy=True,
+        inference_mode=("thinking" if args.model_variant == "thinking"
+                        else "non-thinking"),
         local_files_only=True, tools=("probe", "trufor", "pim"),
         request_mode="deep", first_look=False, last_check=args.last_check,
         candidate_exclusion=args.candidate_exclusion == "on",
         fast_first_look=False, fast_real_guard=False,
-        adapter_path=str(Path(args.adapter).resolve()) if args.adapter else None)
+        adapter_path=str(Path(args.adapter).resolve()) if args.adapter else None,
+        model_variant=args.model_variant,
+        model_id=model_dir,
+        max_new_tokens=max_new_tokens)
     fixed_calls = [x.strip() for x in args.fixed_calls.split(",") if x.strip()]
     if fixed_calls:
         fsm._mllm = FixedThenQwen(
@@ -238,6 +262,32 @@ def main() -> int:
                 "elapsed_s": elapsed,
                 "trace_path": str(trace_path.relative_to(ROOT)),
             }
+            model_calls = meta.get("model_calls") or []
+            gen_stats = [
+                call.get("generation_stats") or {}
+                for call in model_calls
+            ]
+            record.update({
+                "model_call_attempts": len(model_calls),
+                "format_retries": sum(
+                    int(call.get("attempt") or 0) > 0 for call in model_calls),
+                "protocol_violations": int(
+                    meta.get("protocol_violations") or 0),
+                "generated_tokens": sum(
+                    int(stats.get("generated_tokens") or 0)
+                    for stats in gen_stats),
+                "thinking_chars": sum(
+                    int(stats.get("thinking_chars") or 0)
+                    for stats in gen_stats),
+                "final_chars": sum(
+                    int(stats.get("final_chars") or 0)
+                    for stats in gen_stats),
+                "truncated_calls": sum(
+                    bool(stats.get("truncated")) for stats in gen_stats),
+                "peak_vram_gb": max(
+                    (float(stats.get("peak_vram_gb") or 0)
+                     for stats in gen_stats), default=0.0),
+            })
             records.append(record)
             with (out / "records.jsonl").open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -259,14 +309,33 @@ def main() -> int:
         json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out / "failures.json").write_text(
         json.dumps(failures, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    identity_fn = getattr(fsm._mllm, "identity", None)
+    model_identity = identity_fn() if callable(identity_fn) else {}
+    totals = {
+        "generated_tokens": sum(r.get("generated_tokens", 0) for r in records),
+        "thinking_chars": sum(r.get("thinking_chars", 0) for r in records),
+        "final_chars": sum(r.get("final_chars", 0) for r in records),
+        "truncated_calls": sum(r.get("truncated_calls", 0) for r in records),
+        "format_retries": sum(r.get("format_retries", 0) for r in records),
+        "protocol_violations": sum(
+            r.get("protocol_violations", 0) for r in records),
+        "elapsed_s": round(sum(r.get("elapsed_s", 0) for r in records), 1),
+        "peak_vram_gb": max(
+            (r.get("peak_vram_gb", 0.0) for r in records), default=0.0),
+    }
     (out / "run_meta.json").write_text(json.dumps({
         "schema": "deep_eval7/1",
         "arm": args.arm,
         "adapter": str(Path(args.adapter).resolve()) if args.adapter else None,
         "started_at": started_at,
         "finished_at": datetime.now().isoformat(timespec="seconds"),
-        "model": "Qwen3-VL-8B-Instruct",
-        "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+        "model": model_identity.get("name"),
+        "model_revision": model_identity.get("revision"),
+        "model_variant": args.model_variant,
+        "inference_mode": model_identity.get("inference_mode"),
+        "max_new_tokens": (model_identity.get("generation") or {}).get(
+            "max_new_tokens"),
+        "model_identity": model_identity,
         "request_mode": "deep",
         "first_look": False,
         "last_check": args.last_check,
@@ -281,6 +350,7 @@ def main() -> int:
         "pim_bbox": args.pim_bbox,
         "n": len(records),
         "failed": len(failures),
+        "generation_totals": totals,
         "cache_dir": str(cache),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"done: {out} ({len(records)} records, {len(failures)} failures)")
