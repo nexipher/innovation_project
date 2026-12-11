@@ -1661,6 +1661,33 @@ class ForensicStateMachine:
             conversation.append({"from": "gpt", "value": raw_output})
             evidence_before_turn = len(evidence_chain)
 
+            # Inference-layer hard stops.  They are not model abstentions:
+            # keep them as explicit timeout/failed statuses so the batch
+            # denominator and diagnosis stay separate from Uncertain.
+            timed_out = bool(getattr(self._mllm, "sample_timed_out", False))
+            inference_failed = bool(
+                getattr(self._mllm, "inference_failed", False))
+            if timed_out or inference_failed:
+                inference_status = "timeout" if timed_out else "failed"
+                final_verdict = {
+                    "verdict": "Uncertain",
+                    "verdict_status": f"inference_{inference_status}",
+                    "inference_status": inference_status,
+                    "certainty": None,
+                    **({"verdict_schema": CERTAINTY_VERDICT_SCHEMA}
+                       if HALTING_POLICY == "v3"
+                       and self._request_mode == "deep" else {}),
+                    "report": ("推理超时，未形成可采纳结论。"
+                               if timed_out else
+                               "Thinking 推理失败，未形成可采纳结论。"),
+                    **({"local_manipulation": "Uncertain"}
+                       if self._request_mode == "deep"
+                       and self._has_local_capability() else {}),
+                }
+                halting_reason = ("model_timeout" if timed_out
+                                  else "inference_failed")
+                break
+
             # 4b. A verdict tag is a *candidate*: v2 weighs it against the
             # posterior, v1 halts on it immediately (kept for replay).
             candidate_verdict = Parser.parse_verdict(raw_output)

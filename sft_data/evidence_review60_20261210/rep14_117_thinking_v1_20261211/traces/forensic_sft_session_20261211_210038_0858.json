@@ -1,0 +1,884 @@
+{
+  "id": "session_20261211_210038_0858",
+  "image_path": "/root/autodl-tmp/innovation_project/dataset/mnw_div2k/inputs/jpeg_q95/Real/DIV2K_valid_HR/0858.jpg",
+  "ground_truth": "Real",
+  "source_model": "Real",
+  "final_verdict": {
+    "verdict": "Real",
+    "verdict_status": "model_concluded",
+    "certainty": "High",
+    "verdict_schema": "certainty_v1",
+    "request_mode": "deep",
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "deep_local_evidence_hints": [
+      {
+        "note": "[System: 深判局部证据提示：本次 `trufor` 图级异常分数 0.0950（图级异常信号很弱）。本次 `trufor` 返回主要候选（本专家自有）c1 · TruFor：响应 0.675（区域响应中等），同区可靠性 0.519（中等），bbox [370, 481, 747, 832]，占全图 5.0%。另有 2 个自有候选。本次没有其他已测局部专家的自有候选，不能声称两位同区。分档只解释专家证据，不是标签。候选由你结合原图和本区域证据自行判断；若采纳局部 Tampered，在 suspicious_regions 写清 bbox、原图内容和对应 evidence_id；若排除，说明原图中与该热区位置和形状相符的具体结构。]",
+        "source": "trufor_expert",
+        "tool": "trufor",
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          370,
+          481,
+          747,
+          832
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "mean_response": 0.67487,
+        "reliability": 0.519443,
+        "area_fraction": 0.050315,
+        "other_candidates": 0,
+        "candidate_status": "own_candidates",
+        "followup_candidates": [],
+        "followup_candidate_ids": []
+      }
+    ],
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-5a2bd711af"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-1ee496a432"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-5a2bd711af)、trufor(E-1ee496a432)；失败 无；未调用 pim。"
+    },
+    "candidate_strength_audit": {
+      "status": "not_applicable"
+    },
+    "candidate_exclusion_audit": {
+      "status": "pass"
+    },
+    "report": "工具状态：已测量 probe(E-5a2bd711af)、trufor(E-1ee496a432)；失败 无；未调用 pim。 整图真伪：PROBE检测到0.000321（低分，方向Real），仅减弱AI生成嫌疑，不证明整体为Real；局部编辑：TRUFor检测到0.0950（低于诊断阈值），无强局部响应，原图中候选区域对应位置均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。结论：整图为Real，局部未被篡改。",
+    "synthesis": "PROBE检测到0.000321的低分（方向Real），仅减弱整图AI生成嫌疑，不证明整体为Real；TRUFor检测到0.0950的低异常分数（低于诊断阈值），无强局部响应，且原图中TRUFor候选区域（c1/c2/c3）对应位置均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。整图真伪与局部编辑为独立目标：整图低分支持Real，局部无强响应支持Not tampered。无证据表明局部编辑存在，且TRUFor测量已覆盖主要区域。PIM未调用因TRUFor已提供足够证据且无明显疑点。",
+    "local_manipulation": "Not tampered",
+    "suspicious_regions": [],
+    "primary_evidence": [
+      "probe",
+      "trufor"
+    ],
+    "policy_reason": "model_concluded",
+    "policy_reasons": [
+      "model_concluded"
+    ],
+    "model_candidate": "Real",
+    "evidence_check": {
+      "status": "pass",
+      "findings": [],
+      "candidates": [],
+      "same_region_check": {
+        "status": "pass",
+        "findings": []
+      },
+      "entry": "candidate",
+      "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+    },
+    "coverage_check": {
+      "status": "pass",
+      "issues": [],
+      "feedback": null,
+      "original_output": null,
+      "corrected_output": null,
+      "remaining_issues": []
+    },
+    "certainty_check": {
+      "status": "pass",
+      "issues": [],
+      "feedback": null,
+      "original_output": null,
+      "corrected_output": null,
+      "remaining_issues": []
+    },
+    "synthesis_check": {
+      "status": "pass",
+      "feedback": null,
+      "original_output": null,
+      "remaining_missing": false
+    },
+    "conclusion": {
+      "source": "candidate",
+      "calls": [],
+      "calls_executed": true,
+      "verdict_parse": "ok"
+    },
+    "whole_image_generation": "Real",
+    "output_schema": "deep_overall_truth_v1",
+    "whole_image_generation_semantics": "overall_truth"
+  },
+  "conversations": [
+    {
+      "from": "user",
+      "value": "<image>\n请分析这张图像的真实性，并使用法证工具箱开展多轮质证。"
+    },
+    {
+      "from": "gpt",
+      "value": "<planning>\nSuspected Region: none\nVisual Observation: 一张森林地面的蘑菇照片，蘑菇呈橙色，有自然纹理和细节，背景包含落叶、树枝和苔藓覆盖的树干\nSuspected Anomalies: 无明显视觉异常，但需专业工具验证整体真实性\nTool Target & Hypothesis: 调用probe工具检查整张图片是否为AI生成，因为需要确定整体真实性\n</planning>\n<call_probe>[0,0,1000,1000]</call_probe>"
+    },
+    {
+      "from": "user",
+      "value": "{\"evidence_id\": \"E-5a2bd711af\", \"expert\": \"probe\", \"capability\": \"whole_image_origin\", \"measurement\": \"aigi_discriminator_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"aigi_discriminator_score\", \"value\": 0.000321, \"range\": [0.0, 1.0], \"direction\": \"higher_is_fake\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"外部默认\", \"raw_band\": {\"label\": \"低\", \"english\": \"low\", \"range\": [0.0, 0.2], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。 原始分数 [0,0.2)：大幅减弱整图 AI 生成嫌疑。\"}, \"direction_for_this_value\": \"Real\", \"measured_performance\": {\"validation\": \"C group independent validation\", \"auroc\": 0.986, \"note\": \"已在本项目验证数据上测得；是历史性能，不保证当前图像或目标数据上的表现。\"}}, \"reading\": \"AI 生成类预测概率 0.0003（外部判别器的原始输出，未经本地校准）。输入预处理：2040×1356 → pad to ≥336 → 35 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。 Raw scores below the 0.5 threshold weaken whole-image AI-generation suspicion; they do not by themselves establish overall Real and do not exclude local editing. PROBE returns the model’s predicted probability for the AI-generated/fake class (official classification threshold 0.5; raw score and threshold are preserved). It is an image-level classifier output, NOT calibrated on this project’s target data: it is the detector's own uncalibrated output, never a calibrated probability of Real or Fake. Read the five raw_band bins: lower bins weaken whole-image AI-generation suspicion; the middle bin is near the discriminant threshold and is only a weak directional signal; upper bins strengthen it. A sufficiently strong score can support overall Fake; lower bins weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. It is not a separate “whole image AI-generated” field and must not be copied into whole_image_generation; it locates nothing and does not decide local manipulation. One measurement is not a cross-expert comparison.\"}",
+      "image_paths": [
+        "traces/evidence/session_20261211_210038_0858/region_E-5a2bd711af.png"
+      ]
+    },
+    {
+      "from": "user",
+      "value": "[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-5a2bd711af）：aigi_discriminator_score=0.000321（该值的方向：Real）\n问题状态：\n- 整图真伪（whole_image_origin）\n  - probe：已测量（E-5a2bd711af）\n- 局部编辑与定位（local_manipulation）\n  - trufor：尚未测量\n  - pim：尚未测量\n测量概览：总体 probe（E-5a2bd711af）；局部 未测；尚可调用（尚未尝试）：trufor、pim。\n局部编辑调查尚未获得有效测量；总体判断与局部调查是两个独立目标，局部工具仍可用；是否补测由你判断，不能用“局部不影响总体”代替局部调查；局部未测也不要求总体改为 Uncertain。\n已尝试但失败：（无）。每个工具每次会话只测一次；重复请求会浪费一轮；是否补测由你判断。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。]"
+    },
+    {
+      "from": "gpt",
+      "value": "<planning>\nSuspected Region: none\nVisual Observation: 一张森林地面的蘑菇照片，蘑菇呈橙色，有自然纹理和细节，背景包含落叶、树枝和苔藓覆盖的树干\nSuspected Anomalies: 无明显视觉异常，但需专业工具验证局部内容\nTool Target & Hypothesis: 调用trufor工具检查局部编辑，因为整图probe显示低分（0.000321）仅减弱AI生成嫌疑，但局部编辑仍需独立验证；原图无明确可疑区域，优先调用trufor获取分数和热力图\n</planning>\n<call_trufor>[0,0,1000,1000]</call_trufor>"
+    },
+    {
+      "from": "user",
+      "value": "{\"evidence_id\": \"E-1ee496a432\", \"expert\": \"trufor\", \"capability\": \"local_manipulation\", \"measurement\": \"manipulation_anomaly_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"manipulation_anomaly_score\", \"value\": 0.094972, \"range\": [0.0, 1.0], \"direction\": \"higher_is_local_manipulation\", \"direction_for_this_value\": \"below the tool's diagnostic threshold — no strong local response; NOT proof that the image is untampered and NOT a whole-image AI-generation judgment\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"the local tool's fixed diagnostic threshold, not fitted as a probability\", \"raw_band\": {\"label\": \"低\", \"english\": \"low\", \"range\": [0.0, 0.2], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。\"}, \"band_note\": \"图级异常信号很弱\"}, \"reading\": \"局部篡改检测分数 0.0950（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。 图级异常分数 0.0950（图级异常信号很弱）。 This local capability returns a LOCAL manipulation score plus, when the tool supports it, anomaly/confidence maps aligned to the original image. A high score or bright map is a local candidate, not proof; the confidence map says where the map is reliable. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.\", \"map_coordinates\": {\"space\": \"original_image\", \"bbox_format\": \"[ymin, xmin, ymax, xmax]\", \"bbox_units\": \"normalized_0_1000\", \"note\": \"Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions.\"}, \"artifact_layout\": {\"original_crop\": {\"title\": \"Original image — full frame\", \"low_colour\": null, \"high_colour\": null, \"low_label\": \"SAME CROP\", \"high_label\": \"ORIGINAL\", \"content_area\": \"full original-image frame\", \"inspection_region_source\": \"full_frame\", \"region_normalized_1000\": null, \"note\": \"The panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is a context view, not a localisation. Do not use [0,0,1000,1000] as a suspicious_regions bbox; if you cannot localise, leave the list empty and say so.\"}, \"anomaly_map\": {\"title\": \"TruFor anomaly map — full frame\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW response (blue)\", \"high_label\": \"HIGH response (red)\", \"content_area\": \"full original-image frame\", \"inspection_region_source\": \"full_frame\", \"region_normalized_1000\": null, \"note\": \"The panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is a context view, not a localisation. Do not use [0,0,1000,1000] as a suspicious_regions bbox; if you cannot localise, leave the list empty and say so.\"}, \"confidence_map\": {\"title\": \"TruFor confidence map — full frame\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW reliability (blue)\", \"high_label\": \"HIGH reliability (red)\", \"content_area\": \"full original-image frame\", \"inspection_region_source\": \"full_frame\", \"region_normalized_1000\": null, \"note\": \"The panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is a context view, not a localisation. Do not use [0,0,1000,1000] as a suspicious_regions bbox; if you cannot localise, leave the list empty and say so.\"}}, \"candidate_regions\": [{\"candidate_id\": \"c1\", \"bbox_normalized_1000\": [370, 481, 747, 832], \"sources\": [\"trufor\"], \"rank_score\": 0.15138, \"mean_response\": 0.67487, \"area_fraction\": 0.050315, \"high_response_pixels\": 139183, \"reliability\": 0.519443, \"reliability_source\": \"trufor\", \"aligned_evidence\": [{\"expert\": \"trufor\", \"evidence_id\": \"E-1ee496a432\", \"panels\": \"anomaly + confidence maps\"}], \"per_source\": {\"trufor\": {\"bbox_normalized_1000\": [370, 481, 747, 832], \"evidence_id\": \"E-1ee496a432\", \"mean_response\": 0.67487, \"area_fraction\": 0.050315, \"high_response_pixels\": 139183, \"reliability\": 0.519443, \"reliability_source\": \"trufor\", \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\"}}, \"own_evidence\": true, \"other_expert_only\": false, \"response_bands\": {\"trufor\": \"区域响应中等\"}, \"reliability_bands\": {\"trufor\": \"中等\"}, \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\", \"area_percent\": 5.03}, {\"candidate_id\": \"c2\", \"bbox_normalized_1000\": [374, 140, 763, 482], \"sources\": [\"trufor\"], \"rank_score\": 0.129172, \"mean_response\": 0.652349, \"area_fraction\": 0.039208, \"high_response_pixels\": 108460, \"reliability\": 0.487873, \"reliability_source\": \"trufor\", \"aligned_evidence\": [{\"expert\": \"trufor\", \"evidence_id\": \"E-1ee496a432\", \"panels\": \"anomaly + confidence maps\"}], \"per_source\": {\"trufor\": {\"bbox_normalized_1000\": [374, 140, 763, 482], \"evidence_id\": \"E-1ee496a432\", \"mean_response\": 0.652349, \"area_fraction\": 0.039208, \"high_response_pixels\": 108460, \"reliability\": 0.487873, \"reliability_source\": \"trufor\", \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\"}}, \"own_evidence\": true, \"other_expert_only\": false, \"response_bands\": {\"trufor\": \"区域响应中等\"}, \"reliability_bands\": {\"trufor\": \"中等\"}, \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\", \"area_percent\": 3.92}, {\"candidate_id\": \"c3\", \"bbox_normalized_1000\": [659, 645, 751, 703], \"sources\": [\"trufor\"], \"rank_score\": 0.03911, \"mean_response\": 0.651555, \"area_fraction\": 0.003603, \"high_response_pixels\": 9967, \"reliability\": 0.516618, \"reliability_source\": \"trufor\", \"aligned_evidence\": [{\"expert\": \"trufor\", \"evidence_id\": \"E-1ee496a432\", \"panels\": \"anomaly + confidence maps\"}], \"per_source\": {\"trufor\": {\"bbox_normalized_1000\": [659, 645, 751, 703], \"evidence_id\": \"E-1ee496a432\", \"mean_response\": 0.651555, \"area_fraction\": 0.003603, \"high_response_pixels\": 9967, \"reliability\": 0.516618, \"reliability_source\": \"trufor\", \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\"}}, \"own_evidence\": true, \"other_expert_only\": false, \"response_bands\": {\"trufor\": \"区域响应中等\"}, \"reliability_bands\": {\"trufor\": \"中等\"}, \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\", \"area_percent\": 0.36}], \"candidate_status\": {\"expert\": \"trufor\", \"own_candidate_count\": 3, \"other_candidate_count\": 0, \"status\": \"own_candidates\", \"note\": \"TruFor 已测；本次有 3 个自有高响应候选。\"}, \"candidate_regions_note\": \"Numbered candidate regions are evidence references from the same delivered local maps; they are not labels and not a new measurement. The list is ranked by mean response x sqrt(area fraction) and shows at most the first 3 candidates. `bbox_normalized_1000` uses original-image [ymin, xmin, ymax, xmax]. `sources` names the local expert(s) whose masks produced the candidate; `aligned_evidence` names the corresponding evidence_id and panels, and `reliability` is the available same-region TruFor confidence (null when PIM is the only source). `per_source` keeps each expert's own hotspot statistics: `per_source.trufor` and `per_source.pim` each give their own bbox, mean response, area and evidence_id; PIM reliability is null because PIM provides no confidence map. `overlap` is the actual mask intersection of the two hotspots, with its bbox, area fraction, IoU, and `trufor_reliability_mean` computed only inside that intersection. Overlap and reliability are descriptive: they do not add to the score and do not remove candidates. If you accept a candidate, cite its `candidate_id` in your reasoning and use its bbox in `suspicious_regions` only when the original content supports it. IDs are stable across local-expert returns in this session; the list can be re-sorted, and a same-region candidate keeps its ID while a new region gets a new ID. Deep mode also marks `own_evidence` (this token's expert owns the candidate) and `other_expert_only` (the candidate belongs only to a previously measured expert). `per_source.<expert>.mean_response_band` and `.reliability_band` are reading aids; raw `mean_response`, `area_fraction` and `reliability` are retained. Response and reliability are not multiplied into one score. PIM has no image-level score and no reliability map.\", \"visual_artifacts\": [\"model_anomaly_map_E-1ee496a432.png\", \"model_confidence_map_E-1ee496a432.png\"], \"artifact_meaning\": \"Attached order: original crop, anomaly-map crop, confidence-map crop. All three panels show the SAME original-image region at the same content size; titles and legends are outside the content. If the layout says the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a new measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. In the confidence map, blue = low reliability and red = high reliability. For the SAME region, first say what is visible in the original, then what the anomaly response is there, then what the reliability is there, then how that combination supports or limits the local conclusion. Do not transfer a red background from the reliability map onto the object; check the object's own location. A bright anomaly is a candidate, not proof; low reliability means do not rely on it. Do not assert a specific edit process (for example 'text was added later') from an anomaly map. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The score is not a whole-image generation probability.\"}",
+      "image_paths": [
+        "traces/evidence/session_20261211_210038_0858/model_original_crop_E-1ee496a432.png",
+        "traces/evidence/session_20261211_210038_0858/model_anomaly_map_E-1ee496a432.png",
+        "traces/evidence/session_20261211_210038_0858/model_confidence_map_E-1ee496a432.png"
+      ]
+    },
+    {
+      "from": "user",
+      "value": "[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-5a2bd711af）：aigi_discriminator_score=0.000321（该值的方向：Real）\n  - trufor（E-1ee496a432）：manipulation_anomaly_score=0.094972（该值的方向：below the tool's diagnostic threshold — no strong local response; NOT proof that the image is untampered and NOT a whole-image AI-generation judgment）\n问题状态：\n- 整图真伪（whole_image_origin）\n  - probe：已测量（E-5a2bd711af）\n- 局部编辑与定位（local_manipulation）\n  - trufor：已测量（E-1ee496a432）\n  - pim：尚未测量\n测量概览：总体 probe（E-5a2bd711af）；局部 trufor（E-1ee496a432）；尚可调用（尚未尝试）：pim。\n局部编辑调查已有测量；是否调用另一位局部专家复核，由你根据证据是否矛盾、定位是否可靠判断。\n已尝试但失败：（无）。每个工具每次会话只测一次；重复请求会浪费一轮；是否补测由你判断。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。]"
+    },
+    {
+      "from": "user",
+      "value": "[System: 局部证据复核提示：当前局部工具已返回对齐的原图/异常图（以及可用时的可靠性图）。如果你在同一区域看到具体疑点（物体、接缝、背景或文字），而该工具在该处可靠性低、覆盖不足或定位不清，可以调用另一位局部专家复核：`pim`。疑点是否值得补测由你判断；若现有证据已足够，可继续。]"
+    },
+    {
+      "from": "user",
+      "value": "[System: 深判局部证据提示：本次 `trufor` 图级异常分数 0.0950（图级异常信号很弱）。本次 `trufor` 返回主要候选（本专家自有）c1 · TruFor：响应 0.675（区域响应中等），同区可靠性 0.519（中等），bbox [370, 481, 747, 832]，占全图 5.0%。另有 2 个自有候选。本次没有其他已测局部专家的自有候选，不能声称两位同区。分档只解释专家证据，不是标签。候选由你结合原图和本区域证据自行判断；若采纳局部 Tampered，在 suspicious_regions 写清 bbox、原图内容和对应 evidence_id；若排除，说明原图中与该热区位置和形状相符的具体结构。]"
+    },
+    {
+      "from": "gpt",
+      "value": "<reasoning>\nPROBE返回0.000321（低分，方向Real），仅减弱整图AI生成嫌疑，不证明整体为Real；TRUFor返回0.0950（低于诊断阈值），无强局部响应，且原图无明显视觉异常。TRUFor候选区域（c1/c2/c3）可靠性均为中等，但原图中对应位置（蘑菇主体/边缘/底部）均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。整图真伪与局部编辑为独立目标：整图低分支持Real，局部无强响应支持Not tampered。无证据表明局部编辑存在，且TRUFor测量已覆盖主要区域。\n</reasoning>\n<verdict>{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"PROBE检测到0.000321的低分（方向Real），仅减弱整图AI生成嫌疑，不证明整体为Real；TRUFor检测到0.0950的低异常分数（低于诊断阈值），无强局部响应，且原图中TRUFor候选区域（c1/c2/c3）对应位置均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。整图真伪与局部编辑为独立目标：整图低分支持Real，局部无强响应支持Not tampered。无证据表明局部编辑存在，且TRUFor测量已覆盖主要区域。PIM未调用因TRUFor已提供足够证据且无明显疑点。\", \"report\": \"整图真伪：PROBE检测到0.000321（低分，方向Real），仅减弱AI生成嫌疑，不证明整体为Real；局部编辑：TRUFor检测到0.0950（低于诊断阈值），无强局部响应，原图中候选区域对应位置均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。结论：整图为Real，局部未被篡改。\"}</verdict>"
+    }
+  ],
+  "evidence_chain": [
+    {
+      "evidence_id": "E-5a2bd711af",
+      "evidence_name": "aigi_discriminator_score",
+      "region": "patch_coordinates_[0, 0, 1356, 2040]",
+      "region_pixels": [
+        0,
+        0,
+        1356,
+        2040
+      ],
+      "image_shape": [
+        1356,
+        2040
+      ],
+      "region_normalized_1000": [
+        0,
+        0,
+        1000,
+        1000
+      ],
+      "coordinate_space": "pixels",
+      "region_semantics": "diagnostic_evidence_region",
+      "measurement_scope": "global",
+      "phenomenon": "AI 生成类预测概率 0.0003（外部判别器的原始输出，未经本地校准）。输入预处理：2040×1356 → pad to ≥336 → 35 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+      "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+      "strength": 0.0003,
+      "raw_metric": 0.000321,
+      "source": "probe_dino_expert",
+      "support": "Real",
+      "interpretation_text": "Score semantics: this expert's score (0.000321) sits on the camera side of its recorded threshold (0.5); the benign reading applies.",
+      "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+      "condition_metadata": {
+        "region_area_ratio": 1.0
+      },
+      "call_id": "probe",
+      "capability": "whole_image_origin",
+      "support_raw": "Uncertain",
+      "direction": "Real",
+      "direction_source": "score_semantics",
+      "interpretation_text_raw": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+      "diagnostic_region_image": "traces/evidence/session_20261211_210038_0858/region_E-5a2bd711af.png",
+      "model_delivered": "slim"
+    },
+    {
+      "evidence_id": "E-1ee496a432",
+      "evidence_name": "manipulation_anomaly_score",
+      "region": "patch_coordinates_[0, 0, 1356, 2040]",
+      "region_pixels": [
+        0,
+        0,
+        1356,
+        2040
+      ],
+      "image_shape": [
+        1356,
+        2040
+      ],
+      "region_normalized_1000": [
+        0,
+        0,
+        1000,
+        1000
+      ],
+      "coordinate_space": "pixels",
+      "region_semantics": "diagnostic_evidence_region",
+      "measurement_scope": "global",
+      "phenomenon": "局部篡改检测分数 0.0950（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。",
+      "reasoning": "该分数是外部判别器对整幅图像的预测输出（TruFor 检测头（RGB + Noiseprint++ 融合）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+      "strength": 0.095,
+      "raw_metric": 0.094972,
+      "source": "trufor_expert",
+      "support": "Uncertain",
+      "interpretation_text": "该分数尚未在本地拟合组上建立概率映射，因此不作为方向性证据：它只作为原始测量被记录，方向待校准后确定。",
+      "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+      "condition_metadata": {
+        "region_area_ratio": 1.0
+      },
+      "threshold": 0.5,
+      "map_stats": {
+        "anomaly_peak": 0.981327474117279,
+        "anomaly_peak_normalized_1000": [
+          545,
+          811
+        ],
+        "high_response_fraction": 0.1056003817456186,
+        "confidence_mean": 0.9159625219995771,
+        "low_confidence_fraction": 0.05520959858869802
+      },
+      "map_size": [
+        1356,
+        2040
+      ],
+      "confidence_map_size": [
+        1356,
+        2040
+      ],
+      "call_id": "trufor",
+      "capability": "local_manipulation",
+      "direction_source": "expert_claim_uncalibrated",
+      "consistency": {
+        "status": "fail",
+        "failures": [
+          "support_strength_mismatch"
+        ]
+      },
+      "diagnostic_region_image": "traces/evidence/session_20261211_210038_0858/model_original_crop_E-1ee496a432.png",
+      "artifact_layout": {
+        "anomaly_map": {
+          "title": "TruFor anomaly map (local manipulation response)",
+          "content_box": [
+            0,
+            38,
+            2040,
+            1394
+          ],
+          "canvas_size": [
+            2245,
+            1456
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW response (blue)",
+          "high_label": "HIGH response (red)",
+          "path": "traces/evidence/session_20261211_210038_0858/anomaly_map_E-1ee496a432.png"
+        },
+        "confidence_map": {
+          "title": "TruFor confidence map (reliability)",
+          "content_box": [
+            0,
+            38,
+            2040,
+            1394
+          ],
+          "canvas_size": [
+            2245,
+            1456
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW reliability (blue)",
+          "high_label": "HIGH reliability (red)",
+          "path": "traces/evidence/session_20261211_210038_0858/confidence_map_E-1ee496a432.png"
+        }
+      },
+      "model_image_layout": {
+        "original_crop": {
+          "title": "Original image — full frame",
+          "content_box": [
+            0,
+            38,
+            2040,
+            1394
+          ],
+          "canvas_size": [
+            2245,
+            1456
+          ],
+          "low_colour": null,
+          "high_colour": null,
+          "low_label": "SAME CROP",
+          "high_label": "ORIGINAL",
+          "content_area": "full original-image frame",
+          "region_source": "full_frame",
+          "region_pixels": [
+            0,
+            0,
+            1356,
+            2040
+          ],
+          "region_normalized_1000": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "source_size": [
+            1356,
+            2040
+          ],
+          "map_size": [
+            1356,
+            2040
+          ],
+          "crop_size": [
+            1356,
+            2040
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261211_210038_0858/model_original_crop_E-1ee496a432.png"
+        },
+        "anomaly_map": {
+          "title": "TruFor anomaly map — full frame",
+          "content_box": [
+            0,
+            38,
+            2040,
+            1394
+          ],
+          "canvas_size": [
+            2245,
+            1456
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW response (blue)",
+          "high_label": "HIGH response (red)",
+          "content_area": "full original-image frame",
+          "region_source": "full_frame",
+          "region_pixels": [
+            0,
+            0,
+            1356,
+            2040
+          ],
+          "region_normalized_1000": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "source_size": [
+            1356,
+            2040
+          ],
+          "map_size": [
+            1356,
+            2040
+          ],
+          "crop_size": [
+            1356,
+            2040
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261211_210038_0858/model_anomaly_map_E-1ee496a432.png"
+        },
+        "confidence_map": {
+          "title": "TruFor confidence map — full frame",
+          "content_box": [
+            0,
+            38,
+            2040,
+            1394
+          ],
+          "canvas_size": [
+            2245,
+            1456
+          ],
+          "low_colour": "blue",
+          "high_colour": "red",
+          "low_label": "LOW reliability (blue)",
+          "high_label": "HIGH reliability (red)",
+          "content_area": "full original-image frame",
+          "region_source": "full_frame",
+          "region_pixels": [
+            0,
+            0,
+            1356,
+            2040
+          ],
+          "region_normalized_1000": [
+            0,
+            0,
+            1000,
+            1000
+          ],
+          "source_size": [
+            1356,
+            2040
+          ],
+          "map_size": [
+            1356,
+            2040
+          ],
+          "crop_size": [
+            1356,
+            2040
+          ],
+          "scale_map_to_source": [
+            1.0,
+            1.0
+          ],
+          "path": "traces/evidence/session_20261211_210038_0858/model_confidence_map_E-1ee496a432.png"
+        }
+      },
+      "visual_artifacts": [
+        "traces/evidence/session_20261211_210038_0858/model_anomaly_map_E-1ee496a432.png",
+        "traces/evidence/session_20261211_210038_0858/model_confidence_map_E-1ee496a432.png"
+      ],
+      "candidate_regions": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            370,
+            481,
+            747,
+            832
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.15138,
+          "mean_response": 0.67487,
+          "area_fraction": 0.050315,
+          "high_response_pixels": 139183,
+          "reliability": 0.519443,
+          "reliability_source": "trufor",
+          "aligned_evidence": [
+            {
+              "expert": "trufor",
+              "evidence_id": "E-1ee496a432",
+              "panels": "anomaly + confidence maps"
+            }
+          ],
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                370,
+                481,
+                747,
+                832
+              ],
+              "evidence_id": "E-1ee496a432",
+              "mean_response": 0.67487,
+              "area_fraction": 0.050315,
+              "high_response_pixels": 139183,
+              "reliability": 0.519443,
+              "reliability_source": "trufor"
+            }
+          }
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            374,
+            140,
+            763,
+            482
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.129172,
+          "mean_response": 0.652349,
+          "area_fraction": 0.039208,
+          "high_response_pixels": 108460,
+          "reliability": 0.487873,
+          "reliability_source": "trufor",
+          "aligned_evidence": [
+            {
+              "expert": "trufor",
+              "evidence_id": "E-1ee496a432",
+              "panels": "anomaly + confidence maps"
+            }
+          ],
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                374,
+                140,
+                763,
+                482
+              ],
+              "evidence_id": "E-1ee496a432",
+              "mean_response": 0.652349,
+              "area_fraction": 0.039208,
+              "high_response_pixels": 108460,
+              "reliability": 0.487873,
+              "reliability_source": "trufor"
+            }
+          }
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            659,
+            645,
+            751,
+            703
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "rank_score": 0.03911,
+          "mean_response": 0.651555,
+          "area_fraction": 0.003603,
+          "high_response_pixels": 9967,
+          "reliability": 0.516618,
+          "reliability_source": "trufor",
+          "aligned_evidence": [
+            {
+              "expert": "trufor",
+              "evidence_id": "E-1ee496a432",
+              "panels": "anomaly + confidence maps"
+            }
+          ],
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                659,
+                645,
+                751,
+                703
+              ],
+              "evidence_id": "E-1ee496a432",
+              "mean_response": 0.651555,
+              "area_fraction": 0.003603,
+              "high_response_pixels": 9967,
+              "reliability": 0.516618,
+              "reliability_source": "trufor"
+            }
+          }
+        }
+      ],
+      "model_delivered": "slim"
+    }
+  ],
+  "metadata": {
+    "image_size": [
+      1356,
+      2040
+    ],
+    "total_steps": 3,
+    "halting_reason": "model_concluded",
+    "mock_mode": "qwen3_real",
+    "request_mode": "deep",
+    "session_timestamp": "2026-12-11T21:00:38.388935",
+    "task_type": "fully_generated",
+    "evidence_scope": "global",
+    "region_semantics": "diagnostic_evidence_region",
+    "model_turn_count": 3,
+    "expert_call_count": 2,
+    "unique_evidence_count": 2,
+    "suppressed_duplicate_count": 0,
+    "skipped_duplicate_calls": 0,
+    "weighted_cost": 3.5,
+    "policy_version": "v3",
+    "available_experts": [
+      "pim_expert",
+      "probe_dino_expert",
+      "trufor_expert"
+    ],
+    "available_tools": [
+      "pim",
+      "probe",
+      "trufor"
+    ],
+    "tool_bindings": {
+      "pim": {
+        "expert": "pim_expert",
+        "capability": "local_manipulation"
+      },
+      "probe": {
+        "expert": "probe_dino_expert",
+        "capability": "whole_image_origin"
+      },
+      "trufor": {
+        "expert": "trufor_expert",
+        "capability": "local_manipulation"
+      }
+    },
+    "calibration_condition": null,
+    "protocol_violations": 0,
+    "unavailable_tool_calls": [],
+    "failed_tool_calls": [],
+    "untried_experts": [
+      "pim_expert"
+    ],
+    "failed_experts": [],
+    "untried_tools": [
+      "pim"
+    ],
+    "failed_tools": [],
+    "preclose_checks": [],
+    "fast_real_guard": false,
+    "fast_real_guard_checks": [],
+    "fast_real_review": null,
+    "last_check": true,
+    "last_check_checks": [],
+    "closing_consistency_checks": [],
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "fast_local_evidence_hints": [],
+    "deep_local_evidence_hints": [
+      {
+        "note": "[System: 深判局部证据提示：本次 `trufor` 图级异常分数 0.0950（图级异常信号很弱）。本次 `trufor` 返回主要候选（本专家自有）c1 · TruFor：响应 0.675（区域响应中等），同区可靠性 0.519（中等），bbox [370, 481, 747, 832]，占全图 5.0%。另有 2 个自有候选。本次没有其他已测局部专家的自有候选，不能声称两位同区。分档只解释专家证据，不是标签。候选由你结合原图和本区域证据自行判断；若采纳局部 Tampered，在 suspicious_regions 写清 bbox、原图内容和对应 evidence_id；若排除，说明原图中与该热区位置和形状相符的具体结构。]",
+        "source": "trufor_expert",
+        "tool": "trufor",
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          370,
+          481,
+          747,
+          832
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "mean_response": 0.67487,
+        "reliability": 0.519443,
+        "area_fraction": 0.050315,
+        "other_candidates": 0,
+        "candidate_status": "own_candidates",
+        "followup_candidates": [],
+        "followup_candidate_ids": []
+      }
+    ],
+    "candidate_followup_hints": [],
+    "local_explanation_checks": [
+      {
+        "evidence_id": "E-1ee496a432",
+        "source": "trufor_expert",
+        "tool": "trufor",
+        "after_local_turn": 2,
+        "need_trufor": true,
+        "status": "observed",
+        "correction_sent": false,
+        "observed_components": {
+          "location": true,
+          "visible": true,
+          "effect": true,
+          "reliability": true,
+          "trufor_required": true
+        },
+        "audited_output": "<reasoning>\nPROBE返回0.000321（低分，方向Real），仅减弱整图AI生成嫌疑，不证明整体为Real；TRUFor返回0.0950（低于诊断阈值），无强局部响应，且原图无明显视觉异常。TRUFor候选区域（c1/c2/c3）可靠性均为中等，但原图中对应位置（蘑菇主体/边缘/底部）均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。整图真伪与局部编辑为独立目标：整图低分支持Real，局部无强响应支持Not tampered。无证据表明局部编辑存在，且TRUFor测量已覆盖主要区域。\n</reasoning>\n<verdict>{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"PROBE检测到0.000321的低分（方向Real），仅减弱整图AI生成嫌疑，不证明整体为Real；TRUFor检测到0.0950的低异常分数（低于诊断阈值），无强局部响应，且原图中TRUFor候选区域（c1/c2/c3）对应位置均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。整图真伪与局部编辑为独立目标：整图低分支持Real，局部无强响应支持Not tampered。无证据表明局部编辑存在，且TRUFor测量已覆盖主要区域。PIM未调用因TRUFor已提供足够证据且无明显疑点。\", \"report\": \"整图真伪：PROBE检测到0.000321（低分，方向Real），仅减弱AI生成嫌疑，不证明整体为Real；局部编辑：TRUFor检测到0.0950（低于诊断阈值），无强局部响应，原图中候选区域对应位置均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。结论：整图为Real，局部未被篡改。\"}</verdict>"
+      }
+    ],
+    "local_explanations_observed": 1,
+    "local_explanations_not_detected": 0,
+    "local_explanation_corrections": 0,
+    "abstention_cited_untried_expert": [],
+    "abstention_cited_untried_tool": [],
+    "policy_reason": "model_concluded",
+    "policy_reasons": [
+      "model_concluded"
+    ],
+    "evidence_check_status": "pass",
+    "repeated_action_turns": 0,
+    "invalid_action_turns": 0,
+    "format_failure_turns": 0,
+    "model_label": "Real",
+    "conclusion_source": "candidate",
+    "conclusion_verdict_parse": "ok",
+    "conclusion_calls_unexecuted": false,
+    "verdict_status": "model_concluded",
+    "model_abstained": false,
+    "evidence_candidates": 0,
+    "evidence_candidate_kinds": [],
+    "model_calls": [
+      {
+        "turn": 1,
+        "attempt": 0,
+        "valid": true,
+        "format_error": null,
+        "inference_status": "ok",
+        "raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 一张森林地面的蘑菇照片，蘑菇呈橙色，有自然纹理和细节，背景包含落叶、树枝和苔藓覆盖的树干\nSuspected Anomalies: 无明显视觉异常，但需专业工具验证整体真实性\nTool Target & Hypothesis: 调用probe工具检查整张图片是否为AI生成，因为需要确定整体真实性\n</planning>\n<call_probe>[0,0,1000,1000]</call_probe>",
+        "prompt_text": "<|im_start|>system\nYou are an AI forensic image analyst. You MUST follow this EXACT format in EVERY response. Do NOT write free-form analysis.\n\n\n你是一名专业的图像取证分析人员，根据原图和取证工具返回的证据作出判断。\nAVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n- <call_probe>[ymin, xmin, ymax, xmax]</call_probe> → tool `probe`; capability `whole_image_origin` (整图真伪)\n  Answers: 这张图整体是真的还是假的（Real / Fake / Uncertain）？\n  Provides: one whole-image origin score with its range, threshold, direction and conditions; for a PROBE raw score, lower bins weaken whole-image AI-generation suspicion and upper bins strengthen it; a sufficiently strong upper-band score can support overall Fake, while a lower-band score does not by itself establish overall Real and does not exclude local editing; not a separate generation field.\n  Range 0.0–1.0, threshold 0.5 (chosen on: 外部默认). HIGH points to Fake, LOW points to Real.\n  It is NOT a calibrated probability; do not average it with another tool's score.\n  Scope: global — it measures the WHOLE image and locates nothing.\n  Condition: `probe` returns the model’s predicted probability for the AI-generated/fake class (official classification threshold 0.5; raw score and threshold are preserved). It is an image-level classifier output, NOT calibrated on this project’s target data: it is the detector's own uncalibrated output, never a calibrated probability of Real or Fake. Read the five raw_band bins: lower bins weaken whole-image AI-generation suspicion; the middle bin is near the discriminant threshold and is only a weak directional signal; upper bins strengthen it. A sufficiently strong score can support overall Fake; lower bins weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. It is not a separate “whole image AI-generated” field and must not be copied into whole_image_generation; it locates nothing and does not decide local manipulation. One measurement is not a cross-expert comparison.\n  This is the WHOLE-IMAGE ORIGIN capability; it cannot answer local editing or localisation.\n  Call ID `probe` is the only tag for this tool; do not invent variations.\n- <call_trufor>[ymin, xmin, ymax, xmax]</call_trufor> → tool `trufor`; capability `local_manipulation` (局部编辑与定位)\n  Answers: 图像中是否有局部内容被添加、删除或替换，以及在哪里？\n  Provides: a local manipulation score and, when available, anomaly/confidence maps and a candidate region. PIM returns only an anomaly heatmap and candidate region; TruFor returns a score plus anomaly and confidence maps. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..\n  General local manipulation/localization tool: returns a local score plus an anomaly map and a confidence map aligned to the original image. It can be called first for a general local check, or when both maps are needed to judge evidence quality. If the original already shows a concrete filled/redrawn/replaced region and localization is the priority, PIM can be called first instead. If TruFor's map leaves the same region suspicious because of low reliability, incomplete coverage or unclear localization, and that would affect the conclusion, PIM can be called for a second map. A high score or bright region is a LOCAL candidate, not proof; this is not a whole-image AI-generation score.\n  This is the LOCAL MANIPULATION capability; it cannot answer whole-image origin.\n  It returns visual artifacts: anomaly_map, confidence_map.\n  Call ID `trufor` is the only tag for this tool; do not invent variations.\n- <call_pim>[ymin, xmin, ymax, xmax]</call_pim> → tool `pim`; capability `local_manipulation` (局部编辑与定位)\n  Answers: 图像中是否有局部内容被添加、删除或替换，以及在哪里？\n  Provides: a local manipulation score and, when available, anomaly/confidence maps and a candidate region. PIM returns only an anomaly heatmap and candidate region; TruFor returns a score plus anomaly and confidence maps. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..\n  Map-only local tool. It can be called FIRST when the original image already shows a concrete region that looks filled, redrawn or replaced, and the priority is to localize that suspected generative edit. It returns an anomaly heatmap and its high-response region only: NO image-level score and NO confidence map. If that heatmap is hard to trust or interpret, call TruFor to re-check the same region with its anomaly and confidence maps. A high response is a candidate, not proof, and must be checked against the original content. This is not a whole-image AI-generation score.\n  This is the LOCAL MANIPULATION capability; it cannot answer whole-image origin.\n  It returns visual artifacts: anomaly_map.\n  Call ID `pim` is the only tag for this tool; do not invent variations.\n(In this session ONLY the tools listed above exist. Requests for any other tool will not be served, and spending a turn on one wastes the budget.)\n\nFORBIDDEN: one action with two calls, a call inside planning/reasoning, invented tool names, or a call and verdict together.\n\nONE ACTION PER RESPONSE: exactly one <call_X> (bbox optional) or one <verdict>; never both, never two calls.\nCOORDINATES: bbox is [ymin, xmin, ymax, xmax] in normalized [0,1000]; use [0,0,1000,1000] only for the whole frame.\n\nStructure A — need evidence:\n<planning>\nSuspected Region: [bbox] or none\nVisual Observation: objective scene/content description\nSuspected Anomalies: what looks off; if nothing stands out, say so plainly. Never invent noise, compression blocks or sensor artifacts you cannot see.\nTool Target & Hypothesis: call id and why; a <call_x> tag here is read as a second request\n</planning>\n<call_EXPERT_NAME>[bbox]</call_EXPERT_NAME>\nThe bbox is OPTIONAL; do NOT invent a suspicious region. The call tag appears EXACTLY ONCE, AFTER </planning>.\n\nStructure B — conclude:\n<reasoning>[brief cross-check of the evidence and the remaining limitation]</reasoning>\n<verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_name1\"], \"synthesis\": \"one coherent paragraph in Chinese: key observations, how the evidence pieces relate, the overall verdict and the remaining uncertainty; name every served but unused expert and why it was not needed\", \"report\": \"concise forensic report in Chinese\"}</verdict>\nClose every block (including </verdict>); an unclosed output is refused.\n\nDEEP MODE SYNTHESIS: write one coherent synthesis paragraph connecting the key observations, the separate whole-image and local evidence, the final verdict and the remaining uncertainty. Do not average the two capabilities or call simultaneous responses mutual verification.\n\nLOCAL EVIDENCE EXPLANATION (deep mode): describe the hotspot with one or two natural sentences: original content, anomaly response, same-region reliability, and how it supports or limits the local label. Apply a watermark, natural edge or texture explanation ONLY to the hotspot whose position and shape it matches; it does not explain a different independent content hotspot. The overall verdict is the single whole-image truth judgment. A sufficiently strong upper-band PROBE score strengthens whole-image AI-generation suspicion and can support overall Fake.\n\nPIM EVIDENCE (deep mode): PIM returns a high-response location heatmap and candidate region, but NO image-level score and no independent reliability map. Judge the original content under that high-response location; a bright region is a candidate, not proof.\n\nDEEP TASK: complete two independent investigation targets: (1) overall truth (Real / Fake / Uncertain) and (2) whether there is local content editing, with a region and evidence when found. A determined overall verdict does not complete the local investigation: AI-generated images can also be locally edited, and local edits may be invisible. They are independent in both directions: overall Real/Fake can stand while local is Uncertain, and local Tampered requires overall Fake. `local_manipulation` is a separate finding (Tampered / Not tampered / Uncertain). do not output whole_image_generation; the controller fills that compatibility field from the overall verdict. You choose tool use, order and closure timing.\nPrinciples:\n- Whole-image generation and local editing may be hard to see. Absence of a visible artefact cannot by itself reject strong expert evidence.\n- PROBE measures whole-image generation evidence. A low score weakens whole-image generation suspicion but does not by itself establish overall Real; a strong upper-band score can support overall Fake. PROBE cannot decide whether a local edit exists.\n- TruFor and PIM are independent local measurements; either may be called first and either may review the other.\n- Sufficient evidence from one expert can support a conclusion for the target that expert measured. A whole-image score alone does not complete the local investigation; sufficient local evidence can support local Tampered and overall Fake. Responses from two experts in the same region can corroborate each other; one valid local measurement is a local evidence base, not automatic closure; whether you can close depends on whether a specific suspicion still materially affects the local judgment. State the separate measurements rather than calling them independent validation.\n- Explain a watermark, natural edge, texture or shadow only by pointing to the specific region, shape and evidence. Plausibility alone is not an exclusion. A candidate or bright map region is not proof. A strong local candidate in a specific content region, with no specific same-region explanation, can support local Tampered even when the edit process is not visible; do not default to Uncertain merely because it is hard to see.\n- You decide whether to retest. Before closing, assess each target separately. Local Uncertain is honest when local evidence remains insufficient after considering the available measurement, but it is not a default for skipping an unmeasured local investigation. If a local expert is available and the local question has no valid measurement, prefer one local measurement or state a case-specific reason why it cannot help.\n- Local Tampered requires a valid local measurement and same-region content support; when local_manipulation=Tampered the overall verdict MUST be Fake. A definite local Not tampered also requires a valid local measurement. Without that measurement the local question is uninvestigated, not automatically Not tampered or Uncertain; call an available local expert or explain why it cannot help. A local Uncertain or Not tampered does not force the overall label.\n- Report the actual tool status: never describe a measured tool as not called or not measured. Distinguish measured-but-insufficient, not called, and measurement failed.\n- LOCAL EVIDENCE EXPLANATION (deep mode): state the original content, the anomaly response and the same-region reliability separately. PIM heatmap: read the content it covers and the candidate region. Do not invent artefacts you cannot see; you cannot see SRM residuals, DCT histograms or sensor noise without the tool that measures them.\n- Use evidence IDs and candidate IDs/bboxes from the delivered tokens; never invent a measurement or a region. Call order is yours; either served local tool may start or review the other. A local anomaly response is not proof of absence; state which question is uncertain and what measurement is missing. In maps, blue = low response and red = high response; the panels show the SAME content region. Take pixel width/height from metadata, never from appearance. Do not state that content was 'added later' from an anomaly map. Check low reliability and high reliability at the object's own location; the LOCAL MANIPULATION capability is separate from whole-image origin.\n\nEVIDENCE TOKEN: read `evidence_id`, `expert`, `capability`, `measurement`, `status`, `scope`, `score` (including `direction`, `direction` (`direction` says which side means what), `direction_for_this_value`, `raw_band`), `reading`, and, when present, `candidate_regions`/`visual_artifacts`. A failed or missing measurement is not a neutral result. Do not compare or average scores from different tools; scores are NOT comparable across tools. A local map/crop, anomaly map and reliability map show the same content region; bbox values are normalized [0,1000]. A bright map region is a candidate, not proof. `visual_artifacts` are tool-produced images delivered with the token; check the original crop, anomaly map and reliability map at the same content location.\n\nRULES:\n1. One action per response; call each tool at most once per session. Every tool measures the whole image, so a repeated call returns the same measurement.\n2. Never fabricate evidence, scores, evidence IDs or candidate IDs. Use only tokens actually delivered in this session.\n3. Before a verdict, check which question has a valid measurement, which is untried, and which failed; do not write 'not measured' for a measured tool. A missing measurement cannot be reported as Not tampered.\n4. If a served tool is still callable and a concrete unresolved question could change the conclusion, you may call it. If you close without it, state the case-specific reason. Do not write \"I did not call X\" as the reason for Uncertain when X is still callable.\n5. Describe visible artefacts as observations; an anomaly map is a response, not an edit history. Do not claim an edit process from a map.\n6. `certainty` is your qualitative confidence in the final overall verdict: High/Medium/Low for Real/Fake, null for Uncertain; never derive it from a score formula.\n7. Never write the Chinese phrases “交叉验证/相互验证/共同支持” as if two tools were independent; state their separate contributions.\n8. Each expert measures the WHOLE image and locates nothing by itself; a bbox marks visual interest, not a measurement region. Do not restate a crop-based measurement as a whole-image finding; `scope=center_crop` never saw the edges. Call each tool AT MOST ONCE per session; this is a hard rule, not advice.\n9. Describe visible artefacts as observations; do not assert their cause. A conclusion may state how many distinct tools returned a VALID measurement and call it a cross-tool comparison, but never a cross-expert comparison or independent cross-validation. Never invoke a 'presumption of innocence' instead of analysing the evidence. Take image dimensions from input metadata; never infer \"high resolution\" from appearance.\n10. You decide when the evidence is sufficient to conclude, subject only to the session budget; an honest Uncertain is preferred over a confident mistake. OVERALL LABEL: verdict is the project's overall truth label. Target local tampering means content addition, deletion or replacement; ordinary re-encoding is not itself Fake. Authentic capture and later local tampering can coexist. `certainty` is your qualitative certainty in the final overall verdict: High/Medium/Low for Real/Fake; for Uncertain use null. Never derive certainty from tool scores or a formula. A single-expert conclusion is valid only for the target its evidence answers; a whole-image measurement does not complete the local target.\n<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>请分析这张图像的真实性，并使用法证工具箱开展多轮质证。首先输出 <planning> 标签，然后根据需要调用本会话提供的工具。<|im_end|>\n<|im_start|>assistant\n<think>\n",
+        "prompt_sha256": "9dd1c2d3d8a1ba63",
+        "images_attached": 1,
+        "input_stats": {
+          "input_tokens": 6079,
+          "image_tokens": 2688,
+          "pil_images_attached": 1
+        },
+        "generation_stats": {
+          "generated_tokens": 659,
+          "prompt_tokens": 6079,
+          "thinking_chars": 941,
+          "final_chars": 255,
+          "thinking_text": "首先，我需要理解任务要求：作为AI法证图像分析师，必须严格遵循指定格式。用户要求分析一张蘑菇照片的真实性，并使用提供的工具进行多轮质证。\n\n我需要检查图像内容：\n- 这是一张森林地面的蘑菇照片\n- 蘑菇呈橙色，有明显的纹理和细节\n- 背景有落叶、树枝和苔藓覆盖的树干\n- 整体看起来是自然环境中的真实蘑菇\n\n根据规则，我需要先输出<planning>标签，然后根据需要调用工具。由于这是第一次分析，我应该先考虑整体真实性（whole-image origin）和局部编辑（local manipulation）两个独立目标。\n\n对于整体真实性，我应该首先调用probe工具来检查整张图片是否为AI生成。probe工具会返回一个0-1的分数，0.5为阈值，高于0.5表示可能是假的。\n\n对于局部编辑，我需要检查是否有局部内容被添加、删除或替换。这需要调用trufor或pim工具。由于图像中蘑菇看起来很自然，但可能有局部异常，我应该先调用trufor进行初步检查。\n\n在<planning>部分，我需要：\n1. 指出可疑区域（如果有）\n2. 描述视觉观察\n3. 指出可疑异常\n4. 说明调用工具的原因\n\n现在，我来规划：\n- 可疑区域：整个图像，因为需要检查整体真实性\n- 视觉观察：自然环境中的蘑菇，有落叶、树枝和苔藓\n- 可疑异常：没有明显异常，但需要专业工具验证\n- 工具选择：首先调用probe检查整体真实性\n\n所以<planning>应该包含这些内容，然后调用probe工具。\n\n注意：坐标应该是[0,0,1000,1000]，因为这是整个图像。\n\n让我写<planning>部分：\n- Suspected Region: none（因为没有明显可疑区域）\n- Visual Observation: 一张森林地面的蘑菇照片，蘑菇呈橙色，有自然纹理，背景有落叶、树枝和苔藓覆盖的树干\n- Suspected Anomalies: 无明显异常，但需要专业工具验证\n- Tool Target & Hypothesis: 调用probe工具检查整张图片是否为AI生成\n\n然后调用probe工具，坐标为[0,0,1000,1000]\n\n我需要确保格式完全正确，不添加任何额外内容。",
+          "final_answer": "<planning>\nSuspected Region: none\nVisual Observation: 一张森林地面的蘑菇照片，蘑菇呈橙色，有自然纹理和细节，背景包含落叶、树枝和苔藓覆盖的树干\nSuspected Anomalies: 无明显视觉异常，但需专业工具验证整体真实性\nTool Target & Hypothesis: 调用probe工具检查整张图片是否为AI生成，因为需要确定整体真实性\n</planning>\n<call_probe>[0,0,1000,1000]</call_probe>",
+          "truncated": false,
+          "thinking_truncated": false,
+          "thinking_unclosed": false,
+          "timed_out": false,
+          "hit_max_new_tokens": false,
+          "last_token": 151645,
+          "eos": [
+            151643,
+            151645
+          ],
+          "peak_vram_gb": 19.29,
+          "repetition": {
+            "segment_count": 20,
+            "max_segment_repeat": 1,
+            "repeated_segment_kinds": 0,
+            "repeated_chars": 0,
+            "suspected": false
+          },
+          "inference_status": "ok",
+          "phase_at_end": "formal"
+        },
+        "messages_len": 2,
+        "correction_from_previous_attempt": null
+      },
+      {
+        "turn": 2,
+        "attempt": 0,
+        "valid": true,
+        "format_error": null,
+        "inference_status": "ok",
+        "raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 一张森林地面的蘑菇照片，蘑菇呈橙色，有自然纹理和细节，背景包含落叶、树枝和苔藓覆盖的树干\nSuspected Anomalies: 无明显视觉异常，但需专业工具验证局部内容\nTool Target & Hypothesis: 调用trufor工具检查局部编辑，因为整图probe显示低分（0.000321）仅减弱AI生成嫌疑，但局部编辑仍需独立验证；原图无明确可疑区域，优先调用trufor获取分数和热力图\n</planning>\n<call_trufor>[0,0,1000,1000]</call_trufor>",
+        "prompt_text": "<|im_start|>system\nYou are an AI forensic image analyst. You MUST follow this EXACT format in EVERY response. Do NOT write free-form analysis.\n\n\n你是一名专业的图像取证分析人员，根据原图和取证工具返回的证据作出判断。\nAVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n- <call_probe>[ymin, xmin, ymax, xmax]</call_probe> → tool `probe`; capability `whole_image_origin` (整图真伪)\n  Answers: 这张图整体是真的还是假的（Real / Fake / Uncertain）？\n  Provides: one whole-image origin score with its range, threshold, direction and conditions; for a PROBE raw score, lower bins weaken whole-image AI-generation suspicion and upper bins strengthen it; a sufficiently strong upper-band score can support overall Fake, while a lower-band score does not by itself establish overall Real and does not exclude local editing; not a separate generation field.\n  Range 0.0–1.0, threshold 0.5 (chosen on: 外部默认). HIGH points to Fake, LOW points to Real.\n  It is NOT a calibrated probability; do not average it with another tool's score.\n  Scope: global — it measures the WHOLE image and locates nothing.\n  Condition: `probe` returns the model’s predicted probability for the AI-generated/fake class (official classification threshold 0.5; raw score and threshold are preserved). It is an image-level classifier output, NOT calibrated on this project’s target data: it is the detector's own uncalibrated output, never a calibrated probability of Real or Fake. Read the five raw_band bins: lower bins weaken whole-image AI-generation suspicion; the middle bin is near the discriminant threshold and is only a weak directional signal; upper bins strengthen it. A sufficiently strong score can support overall Fake; lower bins weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. It is not a separate “whole image AI-generated” field and must not be copied into whole_image_generation; it locates nothing and does not decide local manipulation. One measurement is not a cross-expert comparison.\n  This is the WHOLE-IMAGE ORIGIN capability; it cannot answer local editing or localisation.\n  Call ID `probe` is the only tag for this tool; do not invent variations.\n- <call_trufor>[ymin, xmin, ymax, xmax]</call_trufor> → tool `trufor`; capability `local_manipulation` (局部编辑与定位)\n  Answers: 图像中是否有局部内容被添加、删除或替换，以及在哪里？\n  Provides: a local manipulation score and, when available, anomaly/confidence maps and a candidate region. PIM returns only an anomaly heatmap and candidate region; TruFor returns a score plus anomaly and confidence maps. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..\n  General local manipulation/localization tool: returns a local score plus an anomaly map and a confidence map aligned to the original image. It can be called first for a general local check, or when both maps are needed to judge evidence quality. If the original already shows a concrete filled/redrawn/replaced region and localization is the priority, PIM can be called first instead. If TruFor's map leaves the same region suspicious because of low reliability, incomplete coverage or unclear localization, and that would affect the conclusion, PIM can be called for a second map. A high score or bright region is a LOCAL candidate, not proof; this is not a whole-image AI-generation score.\n  This is the LOCAL MANIPULATION capability; it cannot answer whole-image origin.\n  It returns visual artifacts: anomaly_map, confidence_map.\n  Call ID `trufor` is the only tag for this tool; do not invent variations.\n- <call_pim>[ymin, xmin, ymax, xmax]</call_pim> → tool `pim`; capability `local_manipulation` (局部编辑与定位)\n  Answers: 图像中是否有局部内容被添加、删除或替换，以及在哪里？\n  Provides: a local manipulation score and, when available, anomaly/confidence maps and a candidate region. PIM returns only an anomaly heatmap and candidate region; TruFor returns a score plus anomaly and confidence maps. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..\n  Map-only local tool. It can be called FIRST when the original image already shows a concrete region that looks filled, redrawn or replaced, and the priority is to localize that suspected generative edit. It returns an anomaly heatmap and its high-response region only: NO image-level score and NO confidence map. If that heatmap is hard to trust or interpret, call TruFor to re-check the same region with its anomaly and confidence maps. A high response is a candidate, not proof, and must be checked against the original content. This is not a whole-image AI-generation score.\n  This is the LOCAL MANIPULATION capability; it cannot answer whole-image origin.\n  It returns visual artifacts: anomaly_map.\n  Call ID `pim` is the only tag for this tool; do not invent variations.\n(In this session ONLY the tools listed above exist. Requests for any other tool will not be served, and spending a turn on one wastes the budget.)\n\nFORBIDDEN: one action with two calls, a call inside planning/reasoning, invented tool names, or a call and verdict together.\n\nONE ACTION PER RESPONSE: exactly one <call_X> (bbox optional) or one <verdict>; never both, never two calls.\nCOORDINATES: bbox is [ymin, xmin, ymax, xmax] in normalized [0,1000]; use [0,0,1000,1000] only for the whole frame.\n\nStructure A — need evidence:\n<planning>\nSuspected Region: [bbox] or none\nVisual Observation: objective scene/content description\nSuspected Anomalies: what looks off; if nothing stands out, say so plainly. Never invent noise, compression blocks or sensor artifacts you cannot see.\nTool Target & Hypothesis: call id and why; a <call_x> tag here is read as a second request\n</planning>\n<call_EXPERT_NAME>[bbox]</call_EXPERT_NAME>\nThe bbox is OPTIONAL; do NOT invent a suspicious region. The call tag appears EXACTLY ONCE, AFTER </planning>.\n\nStructure B — conclude:\n<reasoning>[brief cross-check of the evidence and the remaining limitation]</reasoning>\n<verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_name1\"], \"synthesis\": \"one coherent paragraph in Chinese: key observations, how the evidence pieces relate, the overall verdict and the remaining uncertainty; name every served but unused expert and why it was not needed\", \"report\": \"concise forensic report in Chinese\"}</verdict>\nClose every block (including </verdict>); an unclosed output is refused.\n\nDEEP MODE SYNTHESIS: write one coherent synthesis paragraph connecting the key observations, the separate whole-image and local evidence, the final verdict and the remaining uncertainty. Do not average the two capabilities or call simultaneous responses mutual verification.\n\nLOCAL EVIDENCE EXPLANATION (deep mode): describe the hotspot with one or two natural sentences: original content, anomaly response, same-region reliability, and how it supports or limits the local label. Apply a watermark, natural edge or texture explanation ONLY to the hotspot whose position and shape it matches; it does not explain a different independent content hotspot. The overall verdict is the single whole-image truth judgment. A sufficiently strong upper-band PROBE score strengthens whole-image AI-generation suspicion and can support overall Fake.\n\nPIM EVIDENCE (deep mode): PIM returns a high-response location heatmap and candidate region, but NO image-level score and no independent reliability map. Judge the original content under that high-response location; a bright region is a candidate, not proof.\n\nDEEP TASK: complete two independent investigation targets: (1) overall truth (Real / Fake / Uncertain) and (2) whether there is local content editing, with a region and evidence when found. A determined overall verdict does not complete the local investigation: AI-generated images can also be locally edited, and local edits may be invisible. They are independent in both directions: overall Real/Fake can stand while local is Uncertain, and local Tampered requires overall Fake. `local_manipulation` is a separate finding (Tampered / Not tampered / Uncertain). do not output whole_image_generation; the controller fills that compatibility field from the overall verdict. You choose tool use, order and closure timing.\nPrinciples:\n- Whole-image generation and local editing may be hard to see. Absence of a visible artefact cannot by itself reject strong expert evidence.\n- PROBE measures whole-image generation evidence. A low score weakens whole-image generation suspicion but does not by itself establish overall Real; a strong upper-band score can support overall Fake. PROBE cannot decide whether a local edit exists.\n- TruFor and PIM are independent local measurements; either may be called first and either may review the other.\n- Sufficient evidence from one expert can support a conclusion for the target that expert measured. A whole-image score alone does not complete the local investigation; sufficient local evidence can support local Tampered and overall Fake. Responses from two experts in the same region can corroborate each other; one valid local measurement is a local evidence base, not automatic closure; whether you can close depends on whether a specific suspicion still materially affects the local judgment. State the separate measurements rather than calling them independent validation.\n- Explain a watermark, natural edge, texture or shadow only by pointing to the specific region, shape and evidence. Plausibility alone is not an exclusion. A candidate or bright map region is not proof. A strong local candidate in a specific content region, with no specific same-region explanation, can support local Tampered even when the edit process is not visible; do not default to Uncertain merely because it is hard to see.\n- You decide whether to retest. Before closing, assess each target separately. Local Uncertain is honest when local evidence remains insufficient after considering the available measurement, but it is not a default for skipping an unmeasured local investigation. If a local expert is available and the local question has no valid measurement, prefer one local measurement or state a case-specific reason why it cannot help.\n- Local Tampered requires a valid local measurement and same-region content support; when local_manipulation=Tampered the overall verdict MUST be Fake. A definite local Not tampered also requires a valid local measurement. Without that measurement the local question is uninvestigated, not automatically Not tampered or Uncertain; call an available local expert or explain why it cannot help. A local Uncertain or Not tampered does not force the overall label.\n- Report the actual tool status: never describe a measured tool as not called or not measured. Distinguish measured-but-insufficient, not called, and measurement failed.\n- LOCAL EVIDENCE EXPLANATION (deep mode): state the original content, the anomaly response and the same-region reliability separately. PIM heatmap: read the content it covers and the candidate region. Do not invent artefacts you cannot see; you cannot see SRM residuals, DCT histograms or sensor noise without the tool that measures them.\n- Use evidence IDs and candidate IDs/bboxes from the delivered tokens; never invent a measurement or a region. Call order is yours; either served local tool may start or review the other. A local anomaly response is not proof of absence; state which question is uncertain and what measurement is missing. In maps, blue = low response and red = high response; the panels show the SAME content region. Take pixel width/height from metadata, never from appearance. Do not state that content was 'added later' from an anomaly map. Check low reliability and high reliability at the object's own location; the LOCAL MANIPULATION capability is separate from whole-image origin.\n\nEVIDENCE TOKEN: read `evidence_id`, `expert`, `capability`, `measurement`, `status`, `scope`, `score` (including `direction`, `direction` (`direction` says which side means what), `direction_for_this_value`, `raw_band`), `reading`, and, when present, `candidate_regions`/`visual_artifacts`. A failed or missing measurement is not a neutral result. Do not compare or average scores from different tools; scores are NOT comparable across tools. A local map/crop, anomaly map and reliability map show the same content region; bbox values are normalized [0,1000]. A bright map region is a candidate, not proof. `visual_artifacts` are tool-produced images delivered with the token; check the original crop, anomaly map and reliability map at the same content location.\n\nRULES:\n1. One action per response; call each tool at most once per session. Every tool measures the whole image, so a repeated call returns the same measurement.\n2. Never fabricate evidence, scores, evidence IDs or candidate IDs. Use only tokens actually delivered in this session.\n3. Before a verdict, check which question has a valid measurement, which is untried, and which failed; do not write 'not measured' for a measured tool. A missing measurement cannot be reported as Not tampered.\n4. If a served tool is still callable and a concrete unresolved question could change the conclusion, you may call it. If you close without it, state the case-specific reason. Do not write \"I did not call X\" as the reason for Uncertain when X is still callable.\n5. Describe visible artefacts as observations; an anomaly map is a response, not an edit history. Do not claim an edit process from a map.\n6. `certainty` is your qualitative confidence in the final overall verdict: High/Medium/Low for Real/Fake, null for Uncertain; never derive it from a score formula.\n7. Never write the Chinese phrases “交叉验证/相互验证/共同支持” as if two tools were independent; state their separate contributions.\n8. Each expert measures the WHOLE image and locates nothing by itself; a bbox marks visual interest, not a measurement region. Do not restate a crop-based measurement as a whole-image finding; `scope=center_crop` never saw the edges. Call each tool AT MOST ONCE per session; this is a hard rule, not advice.\n9. Describe visible artefacts as observations; do not assert their cause. A conclusion may state how many distinct tools returned a VALID measurement and call it a cross-tool comparison, but never a cross-expert comparison or independent cross-validation. Never invoke a 'presumption of innocence' instead of analysing the evidence. Take image dimensions from input metadata; never infer \"high resolution\" from appearance.\n10. You decide when the evidence is sufficient to conclude, subject only to the session budget; an honest Uncertain is preferred over a confident mistake. OVERALL LABEL: verdict is the project's overall truth label. Target local tampering means content addition, deletion or replacement; ordinary re-encoding is not itself Fake. Authentic capture and later local tampering can coexist. `certainty` is your qualitative certainty in the final overall verdict: High/Medium/Low for Real/Fake; for Uncertain use null. Never derive certainty from tool scores or a formula. A single-expert conclusion is valid only for the target its evidence answers; a whole-image measurement does not complete the local target.\n<|im_end|>\n<|im_start|>assistant\n<planning>\nSuspected Region: none\nVisual Observation: 一张森林地面的蘑菇照片，蘑菇呈橙色，有自然纹理和细节，背景包含落叶、树枝和苔藓覆盖的树干\nSuspected Anomalies: 无明显视觉异常，但需专业工具验证整体真实性\nTool Target & Hypothesis: 调用probe工具检查整张图片是否为AI生成，因为需要确定整体真实性\n</planning>\n<call_probe>[0,0,1000,1000]</call_probe><|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>{\"evidence_id\": \"E-5a2bd711af\", \"expert\": \"probe\", \"capability\": \"whole_image_origin\", \"measurement\": \"aigi_discriminator_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"aigi_discriminator_score\", \"value\": 0.000321, \"range\": [0.0, 1.0], \"direction\": \"higher_is_fake\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"外部默认\", \"raw_band\": {\"label\": \"低\", \"english\": \"low\", \"range\": [0.0, 0.2], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。 原始分数 [0,0.2)：大幅减弱整图 AI 生成嫌疑。\"}, \"direction_for_this_value\": \"Real\", \"measured_performance\": {\"validation\": \"C group independent validation\", \"auroc\": 0.986, \"note\": \"已在本项目验证数据上测得；是历史性能，不保证当前图像或目标数据上的表现。\"}}, \"reading\": \"AI 生成类预测概率 0.0003（外部判别器的原始输出，未经本地校准）。输入预处理：2040×1356 → pad to ≥336 → 35 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。 Raw scores below the 0.5 threshold weaken whole-image AI-generation suspicion; they do not by themselves establish overall Real and do not exclude local editing. PROBE returns the model’s predicted probability for the AI-generated/fake class (official classification threshold 0.5; raw score and threshold are preserved). It is an image-level classifier output, NOT calibrated on this project’s target data: it is the detector's own uncalibrated output, never a calibrated probability of Real or Fake. Read the five raw_band bins: lower bins weaken whole-image AI-generation suspicion; the middle bin is near the discriminant threshold and is only a weak directional signal; upper bins strengthen it. A sufficiently strong score can support overall Fake; lower bins weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. It is not a separate “whole image AI-generated” field and must not be copied into whole_image_generation; it locates nothing and does not decide local manipulation. One measurement is not a cross-expert comparison.\"}<|im_end|>\n<|im_start|>user\n[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-5a2bd711af）：aigi_discriminator_score=0.000321（该值的方向：Real）\n问题状态：\n- 整图真伪（whole_image_origin）\n  - probe：已测量（E-5a2bd711af）\n- 局部编辑与定位（local_manipulation）\n  - trufor：尚未测量\n  - pim：尚未测量\n测量概览：总体 probe（E-5a2bd711af）；局部 未测；尚可调用（尚未尝试）：trufor、pim。\n局部编辑调查尚未获得有效测量；总体判断与局部调查是两个独立目标，局部工具仍可用；是否补测由你判断，不能用“局部不影响总体”代替局部调查；局部未测也不要求总体改为 Uncertain。\n已尝试但失败：（无）。每个工具每次会话只测一次；重复请求会浪费一轮；是否补测由你判断。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。]<|im_end|>\n<|im_start|>assistant\n<think>\n",
+        "prompt_sha256": "063dd78ceafa4a45",
+        "images_attached": 1,
+        "input_stats": {
+          "input_tokens": 7012,
+          "image_tokens": 2688,
+          "pil_images_attached": 1
+        },
+        "generation_stats": {
+          "generated_tokens": 642,
+          "prompt_tokens": 7012,
+          "thinking_chars": 775,
+          "final_chars": 312,
+          "thinking_text": "首先，我需要分析当前情况。已执行的工具是probe，返回了aigi_discriminator_score=0.000321，属于低分（raw_band: 低），方向为Real。根据规则，低分（0.0-0.2）大幅减弱整图AI生成嫌疑，但不能单独证明整体为Real，也不能排除局部编辑。\n\n接下来，我需要判断是否需要调用局部工具（trufor或pim）。根据规则：\n- 整图真伪已测量（probe），但局部编辑尚未测量。\n- 局部调查是独立目标，即使整图判断为Real，仍需确认是否有局部编辑。\n- 规则要求：局部未测时，不能默认Not tampered或Uncertain；应调用可用的局部工具。\n\n当前图像中，蘑菇和背景看起来自然，但probe的低分仅表示整图生成嫌疑弱，不能排除局部编辑。例如，蘑菇的纹理或背景可能被替换。因此，需要调用局部工具检查。\n\n选择哪个局部工具？规则提到：\n- PIM适合当原图已显示具体可疑区域（如填充/重绘区域）时优先调用。\n- 本图中，蘑菇和背景看起来自然，但无明显视觉异常，需专业工具验证局部。\n- 由于原图无明显可疑区域，但需检查，可先调用TruFor（返回分数+热力图），或PIM（仅热力图）。\n\n根据规则，当原图无明确可疑区域时，可先调用TruFor。TruFor返回分数和热力图，能提供更全面的局部证据。\n\n因此，我决定调用trufor，覆盖整个图像（[0,0,1000,1000]），以检查是否有局部编辑。\n\n结构上，应使用Structure A（需要证据）：\n- <planning>部分：描述可疑区域（none）、视觉观察、可疑异常（无明显异常）、工具目标（trufor）。\n- 然后调用<call_trufor>[0,0,1000,1000]。\n\n注意：不能同时调用两个工具，且必须严格按格式。",
+          "final_answer": "<planning>\nSuspected Region: none\nVisual Observation: 一张森林地面的蘑菇照片，蘑菇呈橙色，有自然纹理和细节，背景包含落叶、树枝和苔藓覆盖的树干\nSuspected Anomalies: 无明显视觉异常，但需专业工具验证局部内容\nTool Target & Hypothesis: 调用trufor工具检查局部编辑，因为整图probe显示低分（0.000321）仅减弱AI生成嫌疑，但局部编辑仍需独立验证；原图无明确可疑区域，优先调用trufor获取分数和热力图\n</planning>\n<call_trufor>[0,0,1000,1000]</call_trufor>",
+          "truncated": false,
+          "thinking_truncated": false,
+          "thinking_unclosed": false,
+          "timed_out": false,
+          "hit_max_new_tokens": false,
+          "last_token": 151645,
+          "eos": [
+            151643,
+            151645
+          ],
+          "peak_vram_gb": 20.75,
+          "repetition": {
+            "segment_count": 17,
+            "max_segment_repeat": 1,
+            "repeated_segment_kinds": 0,
+            "repeated_chars": 0,
+            "suspected": false
+          },
+          "inference_status": "ok",
+          "phase_at_end": "formal"
+        },
+        "messages_len": 4,
+        "correction_from_previous_attempt": null
+      },
+      {
+        "turn": 3,
+        "attempt": 0,
+        "valid": true,
+        "format_error": null,
+        "inference_status": "ok",
+        "raw_output": "<reasoning>\nPROBE返回0.000321（低分，方向Real），仅减弱整图AI生成嫌疑，不证明整体为Real；TRUFor返回0.0950（低于诊断阈值），无强局部响应，且原图无明显视觉异常。TRUFor候选区域（c1/c2/c3）可靠性均为中等，但原图中对应位置（蘑菇主体/边缘/底部）均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。整图真伪与局部编辑为独立目标：整图低分支持Real，局部无强响应支持Not tampered。无证据表明局部编辑存在，且TRUFor测量已覆盖主要区域。\n</reasoning>\n<verdict>{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"PROBE检测到0.000321的低分（方向Real），仅减弱整图AI生成嫌疑，不证明整体为Real；TRUFor检测到0.0950的低异常分数（低于诊断阈值），无强局部响应，且原图中TRUFor候选区域（c1/c2/c3）对应位置均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。整图真伪与局部编辑为独立目标：整图低分支持Real，局部无强响应支持Not tampered。无证据表明局部编辑存在，且TRUFor测量已覆盖主要区域。PIM未调用因TRUFor已提供足够证据且无明显疑点。\", \"report\": \"整图真伪：PROBE检测到0.000321（低分，方向Real），仅减弱AI生成嫌疑，不证明整体为Real；局部编辑：TRUFor检测到0.0950（低于诊断阈值），无强局部响应，原图中候选区域对应位置均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。结论：整图为Real，局部未被篡改。\"}</verdict>",
+        "prompt_text": "<|im_start|>system\nYou are an AI forensic image analyst. You MUST follow this EXACT format in EVERY response. Do NOT write free-form analysis.\n\n\n你是一名专业的图像取证分析人员，根据原图和取证工具返回的证据作出判断。\nAVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n- <call_probe>[ymin, xmin, ymax, xmax]</call_probe> → tool `probe`; capability `whole_image_origin` (整图真伪)\n  Answers: 这张图整体是真的还是假的（Real / Fake / Uncertain）？\n  Provides: one whole-image origin score with its range, threshold, direction and conditions; for a PROBE raw score, lower bins weaken whole-image AI-generation suspicion and upper bins strengthen it; a sufficiently strong upper-band score can support overall Fake, while a lower-band score does not by itself establish overall Real and does not exclude local editing; not a separate generation field.\n  Range 0.0–1.0, threshold 0.5 (chosen on: 外部默认). HIGH points to Fake, LOW points to Real.\n  It is NOT a calibrated probability; do not average it with another tool's score.\n  Scope: global — it measures the WHOLE image and locates nothing.\n  Condition: `probe` returns the model’s predicted probability for the AI-generated/fake class (official classification threshold 0.5; raw score and threshold are preserved). It is an image-level classifier output, NOT calibrated on this project’s target data: it is the detector's own uncalibrated output, never a calibrated probability of Real or Fake. Read the five raw_band bins: lower bins weaken whole-image AI-generation suspicion; the middle bin is near the discriminant threshold and is only a weak directional signal; upper bins strengthen it. A sufficiently strong score can support overall Fake; lower bins weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. It is not a separate “whole image AI-generated” field and must not be copied into whole_image_generation; it locates nothing and does not decide local manipulation. One measurement is not a cross-expert comparison.\n  This is the WHOLE-IMAGE ORIGIN capability; it cannot answer local editing or localisation.\n  Call ID `probe` is the only tag for this tool; do not invent variations.\n- <call_trufor>[ymin, xmin, ymax, xmax]</call_trufor> → tool `trufor`; capability `local_manipulation` (局部编辑与定位)\n  Answers: 图像中是否有局部内容被添加、删除或替换，以及在哪里？\n  Provides: a local manipulation score and, when available, anomaly/confidence maps and a candidate region. PIM returns only an anomaly heatmap and candidate region; TruFor returns a score plus anomaly and confidence maps. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..\n  General local manipulation/localization tool: returns a local score plus an anomaly map and a confidence map aligned to the original image. It can be called first for a general local check, or when both maps are needed to judge evidence quality. If the original already shows a concrete filled/redrawn/replaced region and localization is the priority, PIM can be called first instead. If TruFor's map leaves the same region suspicious because of low reliability, incomplete coverage or unclear localization, and that would affect the conclusion, PIM can be called for a second map. A high score or bright region is a LOCAL candidate, not proof; this is not a whole-image AI-generation score.\n  This is the LOCAL MANIPULATION capability; it cannot answer whole-image origin.\n  It returns visual artifacts: anomaly_map, confidence_map.\n  Call ID `trufor` is the only tag for this tool; do not invent variations.\n- <call_pim>[ymin, xmin, ymax, xmax]</call_pim> → tool `pim`; capability `local_manipulation` (局部编辑与定位)\n  Answers: 图像中是否有局部内容被添加、删除或替换，以及在哪里？\n  Provides: a local manipulation score and, when available, anomaly/confidence maps and a candidate region. PIM returns only an anomaly heatmap and candidate region; TruFor returns a score plus anomaly and confidence maps. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..\n  Map-only local tool. It can be called FIRST when the original image already shows a concrete region that looks filled, redrawn or replaced, and the priority is to localize that suspected generative edit. It returns an anomaly heatmap and its high-response region only: NO image-level score and NO confidence map. If that heatmap is hard to trust or interpret, call TruFor to re-check the same region with its anomaly and confidence maps. A high response is a candidate, not proof, and must be checked against the original content. This is not a whole-image AI-generation score.\n  This is the LOCAL MANIPULATION capability; it cannot answer whole-image origin.\n  It returns visual artifacts: anomaly_map.\n  Call ID `pim` is the only tag for this tool; do not invent variations.\n(In this session ONLY the tools listed above exist. Requests for any other tool will not be served, and spending a turn on one wastes the budget.)\n\nFORBIDDEN: one action with two calls, a call inside planning/reasoning, invented tool names, or a call and verdict together.\n\nONE ACTION PER RESPONSE: exactly one <call_X> (bbox optional) or one <verdict>; never both, never two calls.\nCOORDINATES: bbox is [ymin, xmin, ymax, xmax] in normalized [0,1000]; use [0,0,1000,1000] only for the whole frame.\n\nStructure A — need evidence:\n<planning>\nSuspected Region: [bbox] or none\nVisual Observation: objective scene/content description\nSuspected Anomalies: what looks off; if nothing stands out, say so plainly. Never invent noise, compression blocks or sensor artifacts you cannot see.\nTool Target & Hypothesis: call id and why; a <call_x> tag here is read as a second request\n</planning>\n<call_EXPERT_NAME>[bbox]</call_EXPERT_NAME>\nThe bbox is OPTIONAL; do NOT invent a suspicious region. The call tag appears EXACTLY ONCE, AFTER </planning>.\n\nStructure B — conclude:\n<reasoning>[brief cross-check of the evidence and the remaining limitation]</reasoning>\n<verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_name1\"], \"synthesis\": \"one coherent paragraph in Chinese: key observations, how the evidence pieces relate, the overall verdict and the remaining uncertainty; name every served but unused expert and why it was not needed\", \"report\": \"concise forensic report in Chinese\"}</verdict>\nClose every block (including </verdict>); an unclosed output is refused.\n\nDEEP MODE SYNTHESIS: write one coherent synthesis paragraph connecting the key observations, the separate whole-image and local evidence, the final verdict and the remaining uncertainty. Do not average the two capabilities or call simultaneous responses mutual verification.\n\nLOCAL EVIDENCE EXPLANATION (deep mode): describe the hotspot with one or two natural sentences: original content, anomaly response, same-region reliability, and how it supports or limits the local label. Apply a watermark, natural edge or texture explanation ONLY to the hotspot whose position and shape it matches; it does not explain a different independent content hotspot. The overall verdict is the single whole-image truth judgment. A sufficiently strong upper-band PROBE score strengthens whole-image AI-generation suspicion and can support overall Fake.\n\nPIM EVIDENCE (deep mode): PIM returns a high-response location heatmap and candidate region, but NO image-level score and no independent reliability map. Judge the original content under that high-response location; a bright region is a candidate, not proof.\n\nDEEP TASK: complete two independent investigation targets: (1) overall truth (Real / Fake / Uncertain) and (2) whether there is local content editing, with a region and evidence when found. A determined overall verdict does not complete the local investigation: AI-generated images can also be locally edited, and local edits may be invisible. They are independent in both directions: overall Real/Fake can stand while local is Uncertain, and local Tampered requires overall Fake. `local_manipulation` is a separate finding (Tampered / Not tampered / Uncertain). do not output whole_image_generation; the controller fills that compatibility field from the overall verdict. You choose tool use, order and closure timing.\nPrinciples:\n- Whole-image generation and local editing may be hard to see. Absence of a visible artefact cannot by itself reject strong expert evidence.\n- PROBE measures whole-image generation evidence. A low score weakens whole-image generation suspicion but does not by itself establish overall Real; a strong upper-band score can support overall Fake. PROBE cannot decide whether a local edit exists.\n- TruFor and PIM are independent local measurements; either may be called first and either may review the other.\n- Sufficient evidence from one expert can support a conclusion for the target that expert measured. A whole-image score alone does not complete the local investigation; sufficient local evidence can support local Tampered and overall Fake. Responses from two experts in the same region can corroborate each other; one valid local measurement is a local evidence base, not automatic closure; whether you can close depends on whether a specific suspicion still materially affects the local judgment. State the separate measurements rather than calling them independent validation.\n- Explain a watermark, natural edge, texture or shadow only by pointing to the specific region, shape and evidence. Plausibility alone is not an exclusion. A candidate or bright map region is not proof. A strong local candidate in a specific content region, with no specific same-region explanation, can support local Tampered even when the edit process is not visible; do not default to Uncertain merely because it is hard to see.\n- You decide whether to retest. Before closing, assess each target separately. Local Uncertain is honest when local evidence remains insufficient after considering the available measurement, but it is not a default for skipping an unmeasured local investigation. If a local expert is available and the local question has no valid measurement, prefer one local measurement or state a case-specific reason why it cannot help.\n- Local Tampered requires a valid local measurement and same-region content support; when local_manipulation=Tampered the overall verdict MUST be Fake. A definite local Not tampered also requires a valid local measurement. Without that measurement the local question is uninvestigated, not automatically Not tampered or Uncertain; call an available local expert or explain why it cannot help. A local Uncertain or Not tampered does not force the overall label.\n- Report the actual tool status: never describe a measured tool as not called or not measured. Distinguish measured-but-insufficient, not called, and measurement failed.\n- LOCAL EVIDENCE EXPLANATION (deep mode): state the original content, the anomaly response and the same-region reliability separately. PIM heatmap: read the content it covers and the candidate region. Do not invent artefacts you cannot see; you cannot see SRM residuals, DCT histograms or sensor noise without the tool that measures them.\n- Use evidence IDs and candidate IDs/bboxes from the delivered tokens; never invent a measurement or a region. Call order is yours; either served local tool may start or review the other. A local anomaly response is not proof of absence; state which question is uncertain and what measurement is missing. In maps, blue = low response and red = high response; the panels show the SAME content region. Take pixel width/height from metadata, never from appearance. Do not state that content was 'added later' from an anomaly map. Check low reliability and high reliability at the object's own location; the LOCAL MANIPULATION capability is separate from whole-image origin.\n\nEVIDENCE TOKEN: read `evidence_id`, `expert`, `capability`, `measurement`, `status`, `scope`, `score` (including `direction`, `direction` (`direction` says which side means what), `direction_for_this_value`, `raw_band`), `reading`, and, when present, `candidate_regions`/`visual_artifacts`. A failed or missing measurement is not a neutral result. Do not compare or average scores from different tools; scores are NOT comparable across tools. A local map/crop, anomaly map and reliability map show the same content region; bbox values are normalized [0,1000]. A bright map region is a candidate, not proof. `visual_artifacts` are tool-produced images delivered with the token; check the original crop, anomaly map and reliability map at the same content location.\n\nRULES:\n1. One action per response; call each tool at most once per session. Every tool measures the whole image, so a repeated call returns the same measurement.\n2. Never fabricate evidence, scores, evidence IDs or candidate IDs. Use only tokens actually delivered in this session.\n3. Before a verdict, check which question has a valid measurement, which is untried, and which failed; do not write 'not measured' for a measured tool. A missing measurement cannot be reported as Not tampered.\n4. If a served tool is still callable and a concrete unresolved question could change the conclusion, you may call it. If you close without it, state the case-specific reason. Do not write \"I did not call X\" as the reason for Uncertain when X is still callable.\n5. Describe visible artefacts as observations; an anomaly map is a response, not an edit history. Do not claim an edit process from a map.\n6. `certainty` is your qualitative confidence in the final overall verdict: High/Medium/Low for Real/Fake, null for Uncertain; never derive it from a score formula.\n7. Never write the Chinese phrases “交叉验证/相互验证/共同支持” as if two tools were independent; state their separate contributions.\n8. Each expert measures the WHOLE image and locates nothing by itself; a bbox marks visual interest, not a measurement region. Do not restate a crop-based measurement as a whole-image finding; `scope=center_crop` never saw the edges. Call each tool AT MOST ONCE per session; this is a hard rule, not advice.\n9. Describe visible artefacts as observations; do not assert their cause. A conclusion may state how many distinct tools returned a VALID measurement and call it a cross-tool comparison, but never a cross-expert comparison or independent cross-validation. Never invoke a 'presumption of innocence' instead of analysing the evidence. Take image dimensions from input metadata; never infer \"high resolution\" from appearance.\n10. You decide when the evidence is sufficient to conclude, subject only to the session budget; an honest Uncertain is preferred over a confident mistake. OVERALL LABEL: verdict is the project's overall truth label. Target local tampering means content addition, deletion or replacement; ordinary re-encoding is not itself Fake. Authentic capture and later local tampering can coexist. `certainty` is your qualitative certainty in the final overall verdict: High/Medium/Low for Real/Fake; for Uncertain use null. Never derive certainty from tool scores or a formula. A single-expert conclusion is valid only for the target its evidence answers; a whole-image measurement does not complete the local target.\n<|im_end|>\n<|im_start|>assistant\n<planning>\nSuspected Region: none\nVisual Observation: 一张森林地面的蘑菇照片，蘑菇呈橙色，有自然纹理和细节，背景包含落叶、树枝和苔藓覆盖的树干\nSuspected Anomalies: 无明显视觉异常，但需专业工具验证整体真实性\nTool Target & Hypothesis: 调用probe工具检查整张图片是否为AI生成，因为需要确定整体真实性\n</planning>\n<call_probe>[0,0,1000,1000]</call_probe><|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>{\"evidence_id\": \"E-5a2bd711af\", \"expert\": \"probe\", \"capability\": \"whole_image_origin\", \"measurement\": \"aigi_discriminator_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"aigi_discriminator_score\", \"value\": 0.000321, \"range\": [0.0, 1.0], \"direction\": \"higher_is_fake\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"外部默认\", \"raw_band\": {\"label\": \"低\", \"english\": \"low\", \"range\": [0.0, 0.2], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。 原始分数 [0,0.2)：大幅减弱整图 AI 生成嫌疑。\"}, \"direction_for_this_value\": \"Real\", \"measured_performance\": {\"validation\": \"C group independent validation\", \"auroc\": 0.986, \"note\": \"已在本项目验证数据上测得；是历史性能，不保证当前图像或目标数据上的表现。\"}}, \"reading\": \"AI 生成类预测概率 0.0003（外部判别器的原始输出，未经本地校准）。输入预处理：2040×1356 → pad to ≥336 → 35 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。 Raw scores below the 0.5 threshold weaken whole-image AI-generation suspicion; they do not by themselves establish overall Real and do not exclude local editing. PROBE returns the model’s predicted probability for the AI-generated/fake class (official classification threshold 0.5; raw score and threshold are preserved). It is an image-level classifier output, NOT calibrated on this project’s target data: it is the detector's own uncalibrated output, never a calibrated probability of Real or Fake. Read the five raw_band bins: lower bins weaken whole-image AI-generation suspicion; the middle bin is near the discriminant threshold and is only a weak directional signal; upper bins strengthen it. A sufficiently strong score can support overall Fake; lower bins weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. It is not a separate “whole image AI-generated” field and must not be copied into whole_image_generation; it locates nothing and does not decide local manipulation. One measurement is not a cross-expert comparison.\"}<|im_end|>\n<|im_start|>user\n[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-5a2bd711af）：aigi_discriminator_score=0.000321（该值的方向：Real）\n问题状态：\n- 整图真伪（whole_image_origin）\n  - probe：已测量（E-5a2bd711af）\n- 局部编辑与定位（local_manipulation）\n  - trufor：尚未测量\n  - pim：尚未测量\n测量概览：总体 probe（E-5a2bd711af）；局部 未测；尚可调用（尚未尝试）：trufor、pim。\n局部编辑调查尚未获得有效测量；总体判断与局部调查是两个独立目标，局部工具仍可用；是否补测由你判断，不能用“局部不影响总体”代替局部调查；局部未测也不要求总体改为 Uncertain。\n已尝试但失败：（无）。每个工具每次会话只测一次；重复请求会浪费一轮；是否补测由你判断。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。]<|im_end|>\n<|im_start|>assistant\n<planning>\nSuspected Region: none\nVisual Observation: 一张森林地面的蘑菇照片，蘑菇呈橙色，有自然纹理和细节，背景包含落叶、树枝和苔藓覆盖的树干\nSuspected Anomalies: 无明显视觉异常，但需专业工具验证局部内容\nTool Target & Hypothesis: 调用trufor工具检查局部编辑，因为整图probe显示低分（0.000321）仅减弱AI生成嫌疑，但局部编辑仍需独立验证；原图无明确可疑区域，优先调用trufor获取分数和热力图\n</planning>\n<call_trufor>[0,0,1000,1000]</call_trufor><|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|><|vision_start|><|image_pad|><|vision_end|><|vision_start|><|image_pad|><|vision_end|>{\"evidence_id\": \"E-1ee496a432\", \"expert\": \"trufor\", \"capability\": \"local_manipulation\", \"measurement\": \"manipulation_anomaly_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"manipulation_anomaly_score\", \"value\": 0.094972, \"range\": [0.0, 1.0], \"direction\": \"higher_is_local_manipulation\", \"direction_for_this_value\": \"below the tool's diagnostic threshold — no strong local response; NOT proof that the image is untampered and NOT a whole-image AI-generation judgment\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"the local tool's fixed diagnostic threshold, not fitted as a probability\", \"raw_band\": {\"label\": \"低\", \"english\": \"low\", \"range\": [0.0, 0.2], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。\"}, \"band_note\": \"图级异常信号很弱\"}, \"reading\": \"局部篡改检测分数 0.0950（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。 图级异常分数 0.0950（图级异常信号很弱）。 This local capability returns a LOCAL manipulation score plus, when the tool supports it, anomaly/confidence maps aligned to the original image. A high score or bright map is a local candidate, not proof; the confidence map says where the map is reliable. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.\", \"map_coordinates\": {\"space\": \"original_image\", \"bbox_format\": \"[ymin, xmin, ymax, xmax]\", \"bbox_units\": \"normalized_0_1000\", \"note\": \"Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions.\"}, \"artifact_layout\": {\"original_crop\": {\"title\": \"Original image — full frame\", \"low_colour\": null, \"high_colour\": null, \"low_label\": \"SAME CROP\", \"high_label\": \"ORIGINAL\", \"content_area\": \"full original-image frame\", \"inspection_region_source\": \"full_frame\", \"region_normalized_1000\": null, \"note\": \"The panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is a context view, not a localisation. Do not use [0,0,1000,1000] as a suspicious_regions bbox; if you cannot localise, leave the list empty and say so.\"}, \"anomaly_map\": {\"title\": \"TruFor anomaly map — full frame\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW response (blue)\", \"high_label\": \"HIGH response (red)\", \"content_area\": \"full original-image frame\", \"inspection_region_source\": \"full_frame\", \"region_normalized_1000\": null, \"note\": \"The panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is a context view, not a localisation. Do not use [0,0,1000,1000] as a suspicious_regions bbox; if you cannot localise, leave the list empty and say so.\"}, \"confidence_map\": {\"title\": \"TruFor confidence map — full frame\", \"low_colour\": \"blue\", \"high_colour\": \"red\", \"low_label\": \"LOW reliability (blue)\", \"high_label\": \"HIGH reliability (red)\", \"content_area\": \"full original-image frame\", \"inspection_region_source\": \"full_frame\", \"region_normalized_1000\": null, \"note\": \"The panels show the SAME content region at the same content size. Titles and legends are outside the content. Never use a pixel size or layout value as a bbox. This is a context view, not a localisation. Do not use [0,0,1000,1000] as a suspicious_regions bbox; if you cannot localise, leave the list empty and say so.\"}}, \"candidate_regions\": [{\"candidate_id\": \"c1\", \"bbox_normalized_1000\": [370, 481, 747, 832], \"sources\": [\"trufor\"], \"rank_score\": 0.15138, \"mean_response\": 0.67487, \"area_fraction\": 0.050315, \"high_response_pixels\": 139183, \"reliability\": 0.519443, \"reliability_source\": \"trufor\", \"aligned_evidence\": [{\"expert\": \"trufor\", \"evidence_id\": \"E-1ee496a432\", \"panels\": \"anomaly + confidence maps\"}], \"per_source\": {\"trufor\": {\"bbox_normalized_1000\": [370, 481, 747, 832], \"evidence_id\": \"E-1ee496a432\", \"mean_response\": 0.67487, \"area_fraction\": 0.050315, \"high_response_pixels\": 139183, \"reliability\": 0.519443, \"reliability_source\": \"trufor\", \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\"}}, \"own_evidence\": true, \"other_expert_only\": false, \"response_bands\": {\"trufor\": \"区域响应中等\"}, \"reliability_bands\": {\"trufor\": \"中等\"}, \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\", \"area_percent\": 5.03}, {\"candidate_id\": \"c2\", \"bbox_normalized_1000\": [374, 140, 763, 482], \"sources\": [\"trufor\"], \"rank_score\": 0.129172, \"mean_response\": 0.652349, \"area_fraction\": 0.039208, \"high_response_pixels\": 108460, \"reliability\": 0.487873, \"reliability_source\": \"trufor\", \"aligned_evidence\": [{\"expert\": \"trufor\", \"evidence_id\": \"E-1ee496a432\", \"panels\": \"anomaly + confidence maps\"}], \"per_source\": {\"trufor\": {\"bbox_normalized_1000\": [374, 140, 763, 482], \"evidence_id\": \"E-1ee496a432\", \"mean_response\": 0.652349, \"area_fraction\": 0.039208, \"high_response_pixels\": 108460, \"reliability\": 0.487873, \"reliability_source\": \"trufor\", \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\"}}, \"own_evidence\": true, \"other_expert_only\": false, \"response_bands\": {\"trufor\": \"区域响应中等\"}, \"reliability_bands\": {\"trufor\": \"中等\"}, \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\", \"area_percent\": 3.92}, {\"candidate_id\": \"c3\", \"bbox_normalized_1000\": [659, 645, 751, 703], \"sources\": [\"trufor\"], \"rank_score\": 0.03911, \"mean_response\": 0.651555, \"area_fraction\": 0.003603, \"high_response_pixels\": 9967, \"reliability\": 0.516618, \"reliability_source\": \"trufor\", \"aligned_evidence\": [{\"expert\": \"trufor\", \"evidence_id\": \"E-1ee496a432\", \"panels\": \"anomaly + confidence maps\"}], \"per_source\": {\"trufor\": {\"bbox_normalized_1000\": [659, 645, 751, 703], \"evidence_id\": \"E-1ee496a432\", \"mean_response\": 0.651555, \"area_fraction\": 0.003603, \"high_response_pixels\": 9967, \"reliability\": 0.516618, \"reliability_source\": \"trufor\", \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\"}}, \"own_evidence\": true, \"other_expert_only\": false, \"response_bands\": {\"trufor\": \"区域响应中等\"}, \"reliability_bands\": {\"trufor\": \"中等\"}, \"mean_response_band\": \"区域响应中等\", \"reliability_band\": \"中等\", \"area_percent\": 0.36}], \"candidate_status\": {\"expert\": \"trufor\", \"own_candidate_count\": 3, \"other_candidate_count\": 0, \"status\": \"own_candidates\", \"note\": \"TruFor 已测；本次有 3 个自有高响应候选。\"}, \"candidate_regions_note\": \"Numbered candidate regions are evidence references from the same delivered local maps; they are not labels and not a new measurement. The list is ranked by mean response x sqrt(area fraction) and shows at most the first 3 candidates. `bbox_normalized_1000` uses original-image [ymin, xmin, ymax, xmax]. `sources` names the local expert(s) whose masks produced the candidate; `aligned_evidence` names the corresponding evidence_id and panels, and `reliability` is the available same-region TruFor confidence (null when PIM is the only source). `per_source` keeps each expert's own hotspot statistics: `per_source.trufor` and `per_source.pim` each give their own bbox, mean response, area and evidence_id; PIM reliability is null because PIM provides no confidence map. `overlap` is the actual mask intersection of the two hotspots, with its bbox, area fraction, IoU, and `trufor_reliability_mean` computed only inside that intersection. Overlap and reliability are descriptive: they do not add to the score and do not remove candidates. If you accept a candidate, cite its `candidate_id` in your reasoning and use its bbox in `suspicious_regions` only when the original content supports it. IDs are stable across local-expert returns in this session; the list can be re-sorted, and a same-region candidate keeps its ID while a new region gets a new ID. Deep mode also marks `own_evidence` (this token's expert owns the candidate) and `other_expert_only` (the candidate belongs only to a previously measured expert). `per_source.<expert>.mean_response_band` and `.reliability_band` are reading aids; raw `mean_response`, `area_fraction` and `reliability` are retained. Response and reliability are not multiplied into one score. PIM has no image-level score and no reliability map.\", \"visual_artifacts\": [\"model_anomaly_map_E-1ee496a432.png\", \"model_confidence_map_E-1ee496a432.png\"], \"artifact_meaning\": \"Attached order: original crop, anomaly-map crop, confidence-map crop. All three panels show the SAME original-image region at the same content size; titles and legends are outside the content. If the layout says the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a new measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. In the confidence map, blue = low reliability and red = high reliability. For the SAME region, first say what is visible in the original, then what the anomaly response is there, then what the reliability is there, then how that combination supports or limits the local conclusion. Do not transfer a red background from the reliability map onto the object; check the object's own location. A bright anomaly is a candidate, not proof; low reliability means do not rely on it. Do not assert a specific edit process (for example 'text was added later') from an anomaly map. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The score is not a whole-image generation probability.\"}<|im_end|>\n<|im_start|>user\n[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-5a2bd711af）：aigi_discriminator_score=0.000321（该值的方向：Real）\n  - trufor（E-1ee496a432）：manipulation_anomaly_score=0.094972（该值的方向：below the tool's diagnostic threshold — no strong local response; NOT proof that the image is untampered and NOT a whole-image AI-generation judgment）\n问题状态：\n- 整图真伪（whole_image_origin）\n  - probe：已测量（E-5a2bd711af）\n- 局部编辑与定位（local_manipulation）\n  - trufor：已测量（E-1ee496a432）\n  - pim：尚未测量\n测量概览：总体 probe（E-5a2bd711af）；局部 trufor（E-1ee496a432）；尚可调用（尚未尝试）：pim。\n局部编辑调查已有测量；是否调用另一位局部专家复核，由你根据证据是否矛盾、定位是否可靠判断。\n已尝试但失败：（无）。每个工具每次会话只测一次；重复请求会浪费一轮；是否补测由你判断。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。]<|im_end|>\n<|im_start|>user\n[System: 局部证据复核提示：当前局部工具已返回对齐的原图/异常图（以及可用时的可靠性图）。如果你在同一区域看到具体疑点（物体、接缝、背景或文字），而该工具在该处可靠性低、覆盖不足或定位不清，可以调用另一位局部专家复核：`pim`。疑点是否值得补测由你判断；若现有证据已足够，可继续。]<|im_end|>\n<|im_start|>user\n[System: 深判局部证据提示：本次 `trufor` 图级异常分数 0.0950（图级异常信号很弱）。本次 `trufor` 返回主要候选（本专家自有）c1 · TruFor：响应 0.675（区域响应中等），同区可靠性 0.519（中等），bbox [370, 481, 747, 832]，占全图 5.0%。另有 2 个自有候选。本次没有其他已测局部专家的自有候选，不能声称两位同区。分档只解释专家证据，不是标签。候选由你结合原图和本区域证据自行判断；若采纳局部 Tampered，在 suspicious_regions 写清 bbox、原图内容和对应 evidence_id；若排除，说明原图中与该热区位置和形状相符的具体结构。]<|im_end|>\n<|im_start|>assistant\n<think>\n",
+        "prompt_sha256": "1af0eac47b53838e",
+        "images_attached": 4,
+        "input_stats": {
+          "input_tokens": 20406,
+          "image_tokens": 12348,
+          "pil_images_attached": 4
+        },
+        "generation_stats": {
+          "generated_tokens": 1626,
+          "prompt_tokens": 20406,
+          "thinking_chars": 1863,
+          "final_chars": 846,
+          "thinking_text": "首先，我需要分析当前的证据情况。已有的证据包括：\n1. probe工具（E-5a2bd711af）：aigi_discriminator_score=0.000321，方向为Real（低分，弱化AI生成嫌疑）\n2. trufor工具（E-1ee496a432）：manipulation_anomaly_score=0.094972，方向为\"below the tool's diagnostic threshold\"（低于诊断阈值，无强局部响应）\n\n根据规则：\n- PROBE的低分（0.000321）仅减弱整图AI生成嫌疑，但不证明整体为Real，也不排除局部编辑\n- TruFor的分数0.0950低于其诊断阈值（0.5），表示无强局部响应，但不证明未被篡改\n\n现在需要判断是否需要调用pim工具进行复核。根据系统提示：\n- 如果在同一区域看到具体疑点，且trufor在该处可靠性低、覆盖不足或定位不清，可以调用pim\n- 但当前trufor的候选区域（c1, c2, c3）的可靠性均为中等（0.519-0.488），且原图中没有明显视觉异常\n\n查看trufor返回的候选区域：\n- c1: [370, 481, 747, 832]，占全图5.0%，响应0.675（区域响应中等），可靠性0.519（中等）\n- c2: [374, 140, 763, 482]，占全图3.92%，响应0.652，可靠性0.488\n- c3: [659, 645, 751, 703]，占全图0.36%，响应0.652，可靠性0.517\n\n这些候选区域在原图中对应的位置：\n- c1: 蘑菇主体部分（橙色菌盖区域）\n- c2: 蘑菇边缘部分\n- c3: 蘑菇底部小区域\n\n原图中这些区域的特征：\n- 蘑菇主体：自然纹理，有细微的褶皱和颜色渐变\n- 蘑菇边缘：与周围环境自然过渡\n- 蘑菇底部：与地面接触处有自然的阴影和细节\n\n根据规则：\n- \"PIM返回高响应位置热力图和候选区域，但无图像级分数和无独立可靠性图\"\n- \"高响应区域是候选，不是证明\"\n- \"必须检查原图内容，才能判断该高响应区域是否支持局部篡改\"\n\n当前trufor的候选区域在原图中没有明显异常：\n- 蘑菇主体区域（c1）：自然纹理，无明显拼接痕迹\n- 蘑菇边缘区域（c2）：与周围环境自然过渡\n- 蘑菇底部区域（c3）：与地面接触处有自然的阴影和细节\n\n此外，trufor的图级异常分数0.0950低于其诊断阈值，表明没有强局部响应。\n\n根据规则：\n- \"局部Tampered需要有效局部测量和同区域内容支持\"\n- \"当局部Tampered时，整体verdict必须是Fake\"\n- \"局部Not tampered也需要有效局部测量\"\n\n当前情况：\n- 整图probe显示低分（0.000321），仅减弱AI生成嫌疑\n- 局部trufor显示无强局部响应（0.0950 < 0.5）\n- 无明显视觉异常\n\n因此，可以得出结论：\n- 整图真伪：Real（因为probe低分，且无证据表明是AI生成）\n- 局部编辑：Not tampered（因为trufor无强局部响应，且原图无明显异常）\n\n但需要确认：\n- 是否需要调用pim进行复核？根据规则，\"如果在同一区域看到具体疑点，且trufor在该处可靠性低、覆盖不足或定位不清，可以调用pim\"\n- 但当前trufor的候选区域可靠性均为中等，且原图中没有明显疑点，因此不需要调用pim\n\n现在可以得出结论：\n- 整图真伪：Real\n- 局部编辑：Not tampered\n\n根据规则：\n- \"局部Not tampered也需要有效局部测量\"\n- \"局部Uncertain是当局部证据不足时的诚实结论\"\n\n当前情况：\n- 有有效的局部测量（trufor）\n- 无强局部响应\n- 原图无明显异常\n\n因此，局部编辑应为Not tampered\n\n最后，需要填写verdict：\n- verdict: Real\n- local_manipulation: Not tampered\n- suspicious_regions: 空（因为无证据表明局部编辑）\n- certainty: High（因为有明确证据支持）\n- primary_evidence: [\"probe\", \"trufor\"]\n- synthesis: 用中文写一个连贯段落\n- report: 简洁的取证报告\n\n现在，我将按照要求格式输出verdict。",
+          "final_answer": "<reasoning>\nPROBE返回0.000321（低分，方向Real），仅减弱整图AI生成嫌疑，不证明整体为Real；TRUFor返回0.0950（低于诊断阈值），无强局部响应，且原图无明显视觉异常。TRUFor候选区域（c1/c2/c3）可靠性均为中等，但原图中对应位置（蘑菇主体/边缘/底部）均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。整图真伪与局部编辑为独立目标：整图低分支持Real，局部无强响应支持Not tampered。无证据表明局部编辑存在，且TRUFor测量已覆盖主要区域。\n</reasoning>\n<verdict>{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\"], \"synthesis\": \"PROBE检测到0.000321的低分（方向Real），仅减弱整图AI生成嫌疑，不证明整体为Real；TRUFor检测到0.0950的低异常分数（低于诊断阈值），无强局部响应，且原图中TRUFor候选区域（c1/c2/c3）对应位置均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。整图真伪与局部编辑为独立目标：整图低分支持Real，局部无强响应支持Not tampered。无证据表明局部编辑存在，且TRUFor测量已覆盖主要区域。PIM未调用因TRUFor已提供足够证据且无明显疑点。\", \"report\": \"整图真伪：PROBE检测到0.000321（低分，方向Real），仅减弱AI生成嫌疑，不证明整体为Real；局部编辑：TRUFor检测到0.0950（低于诊断阈值），无强局部响应，原图中候选区域对应位置均呈现自然纹理与环境过渡，无拼接痕迹或异常结构。结论：整图为Real，局部未被篡改。\"}</verdict>",
+          "truncated": false,
+          "thinking_truncated": false,
+          "thinking_unclosed": false,
+          "timed_out": false,
+          "hit_max_new_tokens": false,
+          "last_token": 151645,
+          "eos": [
+            151643,
+            151645
+          ],
+          "peak_vram_gb": 24.88,
+          "repetition": {
+            "segment_count": 38,
+            "max_segment_repeat": 2,
+            "repeated_segment_kinds": 1,
+            "repeated_chars": 27,
+            "suspected": false
+          },
+          "inference_status": "ok",
+          "phase_at_end": "formal"
+        },
+        "messages_len": 9,
+        "correction_from_previous_attempt": null
+      }
+    ],
+    "system_prompt": {
+      "text": "You are an AI forensic image analyst. You MUST follow this EXACT format in EVERY response. Do NOT write free-form analysis.\n\n\n你是一名专业的图像取证分析人员，根据原图和取证工具返回的证据作出判断。\nAVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n- <call_probe>[ymin, xmin, ymax, xmax]</call_probe> → tool `probe`; capability `whole_image_origin` (整图真伪)\n  Answers: 这张图整体是真的还是假的（Real / Fake / Uncertain）？\n  Provides: one whole-image origin score with its range, threshold, direction and conditions; for a PROBE raw score, lower bins weaken whole-image AI-generation suspicion and upper bins strengthen it; a sufficiently strong upper-band score can support overall Fake, while a lower-band score does not by itself establish overall Real and does not exclude local editing; not a separate generation field.\n  Range 0.0–1.0, threshold 0.5 (chosen on: 外部默认). HIGH points to Fake, LOW points to Real.\n  It is NOT a calibrated probability; do not average it with another tool's score.\n  Scope: global — it measures the WHOLE image and locates nothing.\n  Condition: `probe` returns the model’s predicted probability for the AI-generated/fake class (official classification threshold 0.5; raw score and threshold are preserved). It is an image-level classifier output, NOT calibrated on this project’s target data: it is the detector's own uncalibrated output, never a calibrated probability of Real or Fake. Read the five raw_band bins: lower bins weaken whole-image AI-generation suspicion; the middle bin is near the discriminant threshold and is only a weak directional signal; upper bins strengthen it. A sufficiently strong score can support overall Fake; lower bins weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. It is not a separate “whole image AI-generated” field and must not be copied into whole_image_generation; it locates nothing and does not decide local manipulation. One measurement is not a cross-expert comparison.\n  This is the WHOLE-IMAGE ORIGIN capability; it cannot answer local editing or localisation.\n  Call ID `probe` is the only tag for this tool; do not invent variations.\n- <call_trufor>[ymin, xmin, ymax, xmax]</call_trufor> → tool `trufor`; capability `local_manipulation` (局部编辑与定位)\n  Answers: 图像中是否有局部内容被添加、删除或替换，以及在哪里？\n  Provides: a local manipulation score and, when available, anomaly/confidence maps and a candidate region. PIM returns only an anomaly heatmap and candidate region; TruFor returns a score plus anomaly and confidence maps. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..\n  General local manipulation/localization tool: returns a local score plus an anomaly map and a confidence map aligned to the original image. It can be called first for a general local check, or when both maps are needed to judge evidence quality. If the original already shows a concrete filled/redrawn/replaced region and localization is the priority, PIM can be called first instead. If TruFor's map leaves the same region suspicious because of low reliability, incomplete coverage or unclear localization, and that would affect the conclusion, PIM can be called for a second map. A high score or bright region is a LOCAL candidate, not proof; this is not a whole-image AI-generation score.\n  This is the LOCAL MANIPULATION capability; it cannot answer whole-image origin.\n  It returns visual artifacts: anomaly_map, confidence_map.\n  Call ID `trufor` is the only tag for this tool; do not invent variations.\n- <call_pim>[ymin, xmin, ymax, xmax]</call_pim> → tool `pim`; capability `local_manipulation` (局部编辑与定位)\n  Answers: 图像中是否有局部内容被添加、删除或替换，以及在哪里？\n  Provides: a local manipulation score and, when available, anomaly/confidence maps and a candidate region. PIM returns only an anomaly heatmap and candidate region; TruFor returns a score plus anomaly and confidence maps. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..\n  Map-only local tool. It can be called FIRST when the original image already shows a concrete region that looks filled, redrawn or replaced, and the priority is to localize that suspected generative edit. It returns an anomaly heatmap and its high-response region only: NO image-level score and NO confidence map. If that heatmap is hard to trust or interpret, call TruFor to re-check the same region with its anomaly and confidence maps. A high response is a candidate, not proof, and must be checked against the original content. This is not a whole-image AI-generation score.\n  This is the LOCAL MANIPULATION capability; it cannot answer whole-image origin.\n  It returns visual artifacts: anomaly_map.\n  Call ID `pim` is the only tag for this tool; do not invent variations.\n(In this session ONLY the tools listed above exist. Requests for any other tool will not be served, and spending a turn on one wastes the budget.)\n\nFORBIDDEN: one action with two calls, a call inside planning/reasoning, invented tool names, or a call and verdict together.\n\nONE ACTION PER RESPONSE: exactly one <call_X> (bbox optional) or one <verdict>; never both, never two calls.\nCOORDINATES: bbox is [ymin, xmin, ymax, xmax] in normalized [0,1000]; use [0,0,1000,1000] only for the whole frame.\n\nStructure A — need evidence:\n<planning>\nSuspected Region: [bbox] or none\nVisual Observation: objective scene/content description\nSuspected Anomalies: what looks off; if nothing stands out, say so plainly. Never invent noise, compression blocks or sensor artifacts you cannot see.\nTool Target & Hypothesis: call id and why; a <call_x> tag here is read as a second request\n</planning>\n<call_EXPERT_NAME>[bbox]</call_EXPERT_NAME>\nThe bbox is OPTIONAL; do NOT invent a suspicious region. The call tag appears EXACTLY ONCE, AFTER </planning>.\n\nStructure B — conclude:\n<reasoning>[brief cross-check of the evidence and the remaining limitation]</reasoning>\n<verdict>{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", \"local_manipulation\": \"Tampered\"|\"Not tampered\"|\"Uncertain\", \"suspicious_regions\": [{\"bbox\": [ymin,xmin,ymax,xmax], \"reason\": \"what local evidence supports this region\", \"evidence\": [\"evidence_id1\"]}], \"certainty\": \"High\"|\"Medium\"|\"Low\"|null, \"primary_evidence\": [\"evidence_name1\"], \"synthesis\": \"one coherent paragraph in Chinese: key observations, how the evidence pieces relate, the overall verdict and the remaining uncertainty; name every served but unused expert and why it was not needed\", \"report\": \"concise forensic report in Chinese\"}</verdict>\nClose every block (including </verdict>); an unclosed output is refused.\n\nDEEP MODE SYNTHESIS: write one coherent synthesis paragraph connecting the key observations, the separate whole-image and local evidence, the final verdict and the remaining uncertainty. Do not average the two capabilities or call simultaneous responses mutual verification.\n\nLOCAL EVIDENCE EXPLANATION (deep mode): describe the hotspot with one or two natural sentences: original content, anomaly response, same-region reliability, and how it supports or limits the local label. Apply a watermark, natural edge or texture explanation ONLY to the hotspot whose position and shape it matches; it does not explain a different independent content hotspot. The overall verdict is the single whole-image truth judgment. A sufficiently strong upper-band PROBE score strengthens whole-image AI-generation suspicion and can support overall Fake.\n\nPIM EVIDENCE (deep mode): PIM returns a high-response location heatmap and candidate region, but NO image-level score and no independent reliability map. Judge the original content under that high-response location; a bright region is a candidate, not proof.\n\nDEEP TASK: complete two independent investigation targets: (1) overall truth (Real / Fake / Uncertain) and (2) whether there is local content editing, with a region and evidence when found. A determined overall verdict does not complete the local investigation: AI-generated images can also be locally edited, and local edits may be invisible. They are independent in both directions: overall Real/Fake can stand while local is Uncertain, and local Tampered requires overall Fake. `local_manipulation` is a separate finding (Tampered / Not tampered / Uncertain). do not output whole_image_generation; the controller fills that compatibility field from the overall verdict. You choose tool use, order and closure timing.\nPrinciples:\n- Whole-image generation and local editing may be hard to see. Absence of a visible artefact cannot by itself reject strong expert evidence.\n- PROBE measures whole-image generation evidence. A low score weakens whole-image generation suspicion but does not by itself establish overall Real; a strong upper-band score can support overall Fake. PROBE cannot decide whether a local edit exists.\n- TruFor and PIM are independent local measurements; either may be called first and either may review the other.\n- Sufficient evidence from one expert can support a conclusion for the target that expert measured. A whole-image score alone does not complete the local investigation; sufficient local evidence can support local Tampered and overall Fake. Responses from two experts in the same region can corroborate each other; one valid local measurement is a local evidence base, not automatic closure; whether you can close depends on whether a specific suspicion still materially affects the local judgment. State the separate measurements rather than calling them independent validation.\n- Explain a watermark, natural edge, texture or shadow only by pointing to the specific region, shape and evidence. Plausibility alone is not an exclusion. A candidate or bright map region is not proof. A strong local candidate in a specific content region, with no specific same-region explanation, can support local Tampered even when the edit process is not visible; do not default to Uncertain merely because it is hard to see.\n- You decide whether to retest. Before closing, assess each target separately. Local Uncertain is honest when local evidence remains insufficient after considering the available measurement, but it is not a default for skipping an unmeasured local investigation. If a local expert is available and the local question has no valid measurement, prefer one local measurement or state a case-specific reason why it cannot help.\n- Local Tampered requires a valid local measurement and same-region content support; when local_manipulation=Tampered the overall verdict MUST be Fake. A definite local Not tampered also requires a valid local measurement. Without that measurement the local question is uninvestigated, not automatically Not tampered or Uncertain; call an available local expert or explain why it cannot help. A local Uncertain or Not tampered does not force the overall label.\n- Report the actual tool status: never describe a measured tool as not called or not measured. Distinguish measured-but-insufficient, not called, and measurement failed.\n- LOCAL EVIDENCE EXPLANATION (deep mode): state the original content, the anomaly response and the same-region reliability separately. PIM heatmap: read the content it covers and the candidate region. Do not invent artefacts you cannot see; you cannot see SRM residuals, DCT histograms or sensor noise without the tool that measures them.\n- Use evidence IDs and candidate IDs/bboxes from the delivered tokens; never invent a measurement or a region. Call order is yours; either served local tool may start or review the other. A local anomaly response is not proof of absence; state which question is uncertain and what measurement is missing. In maps, blue = low response and red = high response; the panels show the SAME content region. Take pixel width/height from metadata, never from appearance. Do not state that content was 'added later' from an anomaly map. Check low reliability and high reliability at the object's own location; the LOCAL MANIPULATION capability is separate from whole-image origin.\n\nEVIDENCE TOKEN: read `evidence_id`, `expert`, `capability`, `measurement`, `status`, `scope`, `score` (including `direction`, `direction` (`direction` says which side means what), `direction_for_this_value`, `raw_band`), `reading`, and, when present, `candidate_regions`/`visual_artifacts`. A failed or missing measurement is not a neutral result. Do not compare or average scores from different tools; scores are NOT comparable across tools. A local map/crop, anomaly map and reliability map show the same content region; bbox values are normalized [0,1000]. A bright map region is a candidate, not proof. `visual_artifacts` are tool-produced images delivered with the token; check the original crop, anomaly map and reliability map at the same content location.\n\nRULES:\n1. One action per response; call each tool at most once per session. Every tool measures the whole image, so a repeated call returns the same measurement.\n2. Never fabricate evidence, scores, evidence IDs or candidate IDs. Use only tokens actually delivered in this session.\n3. Before a verdict, check which question has a valid measurement, which is untried, and which failed; do not write 'not measured' for a measured tool. A missing measurement cannot be reported as Not tampered.\n4. If a served tool is still callable and a concrete unresolved question could change the conclusion, you may call it. If you close without it, state the case-specific reason. Do not write \"I did not call X\" as the reason for Uncertain when X is still callable.\n5. Describe visible artefacts as observations; an anomaly map is a response, not an edit history. Do not claim an edit process from a map.\n6. `certainty` is your qualitative confidence in the final overall verdict: High/Medium/Low for Real/Fake, null for Uncertain; never derive it from a score formula.\n7. Never write the Chinese phrases “交叉验证/相互验证/共同支持” as if two tools were independent; state their separate contributions.\n8. Each expert measures the WHOLE image and locates nothing by itself; a bbox marks visual interest, not a measurement region. Do not restate a crop-based measurement as a whole-image finding; `scope=center_crop` never saw the edges. Call each tool AT MOST ONCE per session; this is a hard rule, not advice.\n9. Describe visible artefacts as observations; do not assert their cause. A conclusion may state how many distinct tools returned a VALID measurement and call it a cross-tool comparison, but never a cross-expert comparison or independent cross-validation. Never invoke a 'presumption of innocence' instead of analysing the evidence. Take image dimensions from input metadata; never infer \"high resolution\" from appearance.\n10. You decide when the evidence is sufficient to conclude, subject only to the session budget; an honest Uncertain is preferred over a confident mistake. OVERALL LABEL: verdict is the project's overall truth label. Target local tampering means content addition, deletion or replacement; ordinary re-encoding is not itself Fake. Authentic capture and later local tampering can coexist. `certainty` is your qualitative certainty in the final overall verdict: High/Medium/Low for Real/Fake; for Uncertain use null. Never derive certainty from tool scores or a formula. A single-expert conclusion is valid only for the target its evidence answers; a whole-image measurement does not complete the local target.\n",
+      "sha256": "b261f28f526fad42",
+      "chars": 15545
+    }
+  }
+}

@@ -67,6 +67,10 @@ class QwenVLClient(BaseMLLMClient):
         # 而中间那两次与纠正文本无从核对。逐会话累积，`reset()` 清空。
         self._call_log: List[dict] = []
         self._call_index = 0
+        self._current_attempt: Optional[int] = None
+        self.last_inference_status: Optional[str] = None
+        self.inference_failed = False
+        self.sample_timed_out = False
         # 上一次 `_inference` 真正送进模型的文本与图像数（由子类填写）
         self.last_prompt_text: Optional[str] = None
         self.last_prompt_image_count = 0
@@ -181,10 +185,16 @@ class QwenVLClient(BaseMLLMClient):
         # Build Qwen-format messages from our conversation history
         messages = self._build_messages(image_path, history)
 
-        # Generate with retry loop for format correction
+        # Generate with retry loop for format correction.
         correction = None
+        thinking_retry_used = False
         for attempt in range(self._max_retries + 1):
+            self._current_attempt = attempt
             raw_output = self._inference(messages)
+            generation_stats = dict(
+                getattr(self, "last_generation_stats", None) or {})
+            inference_status = getattr(
+                self, "last_inference_status", None) or "ok"
 
             # Validate format
             valid, error_msg = Parser.validate_tag_structure(raw_output)
@@ -193,19 +203,54 @@ class QwenVLClient(BaseMLLMClient):
                 "attempt": attempt,
                 "valid": bool(valid),
                 "format_error": None if valid else error_msg,
+                "inference_status": inference_status,
                 "raw_output": raw_output,
                 # **这次调用真正发出去的东西**：完整提示文本 + 图像数 + 统计。
                 "prompt_text": self.last_prompt_text,
                 "prompt_sha256": _sha256(self.last_prompt_text),
                 "images_attached": self.last_prompt_image_count,
                 "input_stats": dict(self.last_input_stats or {}),
-                "generation_stats": dict(
-                    getattr(self, "last_generation_stats", None) or {}),
+                "generation_stats": generation_stats,
                 "messages_len": len(messages),
-                # 上一次尝试被拒后注入的纠正（第一次尝试为 None）
+                # 上一次尝试被拒后注入的纠正（第一次尝试为 None）。
                 "correction_from_previous_attempt": correction,
             })
             if valid:
+                return raw_output
+
+            # A sample-level deadline is a hard stop: do not spend another
+            # turn on correction after the 1200 s budget has expired.
+            if getattr(self, "sample_timed_out", False):
+                return raw_output
+
+            # Thinking truncation is not an ordinary missing-label error.
+            # Allow exactly one targeted retry, then record a reasoning
+            # failure rather than restarting the same long generation again.
+            if generation_stats.get("thinking_truncated"):
+                if thinking_retry_used:
+                    self.inference_failed = True
+                    self.last_inference_status = "thinking_failed"
+                    return raw_output
+                thinking_retry_used = True
+                self._retry_count += 1
+                correction = (
+                    "[System: 上一轮 Thinking 已达到生成长度上限，尚未输出 "
+                    "</think> 和正式回答。本次只输出 </think> 之后的正式回答；"
+                    "不要只输出 <verdict>：正式回答必须包含一个 "
+                    "<reasoning>...</reasoning> 和一个 <verdict>（或一个 "
+                    "<call_*>），不要再写思考过程。]"
+                )
+                messages.append({
+                    "role": "user",
+                    "content": [{"type": "text", "text": correction}],
+                })
+                continue
+
+            # If the one targeted retry has already been used, do not fall
+            # back to the generic correction loop.
+            if thinking_retry_used:
+                self.inference_failed = True
+                self.last_inference_status = "thinking_failed"
                 return raw_output
 
             # Format error — inject correction and retry
@@ -249,6 +294,10 @@ class QwenVLClient(BaseMLLMClient):
         self._retry_count = 0
         self._call_log = []
         self._call_index = 0
+        self._current_attempt = None
+        self.last_inference_status = None
+        self.inference_failed = False
+        self.sample_timed_out = False
 
     @property
     def name(self) -> str:

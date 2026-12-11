@@ -202,8 +202,19 @@ class TestArtifactsComeWithTheirMeaning:
         token = _token("probe_dino_expert", "aigi_discriminator_score", 0.9)
         token["visual_artifacts"] = ["traces/evidence/x/region_E-1.png"]
         pack = EvidenceTokenizer.model_visible(token)
-        assert pack["visual_artifacts"] == ["traces/evidence/x/region_E-1.png"]
+        assert pack["visual_artifacts"] == ["region_E-1.png"]
+        assert "traces/evidence" not in json.dumps(pack, ensure_ascii=False)
         assert "高响应是候选而非证明" in pack["artifact_meaning"]
+
+    def test_same_artifact_in_two_sessions_is_identical_to_the_model(self):
+        first = _token("probe_dino_expert", "aigi_discriminator_score", 0.9)
+        second = _token("probe_dino_expert", "aigi_discriminator_score", 0.9)
+        first["visual_artifacts"] = [
+            "traces/evidence/session_20261211_134517_0858/region_E-1.png"]
+        second["visual_artifacts"] = [
+            "traces/evidence/session_20261211_184812_0858/region_E-1.png"]
+        assert (EvidenceTokenizer.model_visible(first)
+                == EvidenceTokenizer.model_visible(second))
 
 
 class TestRawScoreBands:

@@ -128,7 +128,7 @@ def main() -> int:
                              "-current symlink for the chosen variant if present")
     parser.add_argument("--max-new-tokens", type=int, default=None,
                         help="generation cap; default 1024 for Instruct and "
-                             "32768 for Thinking")
+                             "16384 for Thinking")
     args = parser.parse_args()
     if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
         raise SystemExit("GPU 未授权：设置 FORENSIC_ALLOW_GPU=1")
@@ -168,7 +168,7 @@ def main() -> int:
             model_dir = str(stable)
     max_new_tokens = args.max_new_tokens
     if max_new_tokens is None:
-        max_new_tokens = 32768 if args.model_variant == "thinking" else 1024
+        max_new_tokens = 16384 if args.model_variant == "thinking" else 1024
     fsm = build_pipeline(
         "qwen", greedy=True,
         inference_mode=("thinking" if args.model_variant == "thinking"
@@ -196,6 +196,11 @@ def main() -> int:
         if fixed_calls and hasattr(fsm._mllm, "set_bbox"):
             fsm._mllm.set_bbox(sample.get("bbox"))
         t0 = time.perf_counter()
+        client = fsm._mllm
+        if callable(getattr(client, "begin_sample", None)):
+            client.begin_sample(
+                sample["sample_id"], timeout_s=1200,
+                progress_log_path=str(out / "thinking_progress.jsonl"))
         try:
             result = fsm.run(str(ROOT / sample["path"]),
                              ground_truth=sample["label"])
@@ -287,6 +292,18 @@ def main() -> int:
                 "peak_vram_gb": max(
                     (float(stats.get("peak_vram_gb") or 0)
                      for stats in gen_stats), default=0.0),
+                "inference_status": verdict.get("inference_status"),
+                "timed_out": verdict.get("inference_status") == "timeout",
+                "inference_failed": verdict.get("inference_status") == "failed",
+                "thinking_truncated_calls": sum(
+                    bool(stats.get("thinking_truncated"))
+                    for stats in gen_stats),
+                "thinking_unclosed_calls": sum(
+                    bool(stats.get("thinking_unclosed"))
+                    for stats in gen_stats),
+                "repetition_suspected_calls": sum(
+                    bool((stats.get("repetition") or {}).get("suspected"))
+                    for stats in gen_stats),
             })
             records.append(record)
             with (out / "records.jsonl").open("a", encoding="utf-8") as handle:
@@ -304,6 +321,8 @@ def main() -> int:
             print(f"[{index}/{len(samples)}] {sample['sample_id']} FAILED: "
                   f"{failures[-1]['error']}", flush=True)
         finally:
+            if callable(getattr(client, "end_sample", None)):
+                client.end_sample()
             _release_session_memory()
     (out / "records.json").write_text(
         json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -319,6 +338,15 @@ def main() -> int:
         "format_retries": sum(r.get("format_retries", 0) for r in records),
         "protocol_violations": sum(
             r.get("protocol_violations", 0) for r in records),
+        "thinking_truncated_calls": sum(
+            r.get("thinking_truncated_calls", 0) for r in records),
+        "thinking_unclosed_calls": sum(
+            r.get("thinking_unclosed_calls", 0) for r in records),
+        "repetition_suspected_calls": sum(
+            r.get("repetition_suspected_calls", 0) for r in records),
+        "timed_out_samples": sum(bool(r.get("timed_out")) for r in records),
+        "inference_failed_samples": sum(
+            bool(r.get("inference_failed")) for r in records),
         "elapsed_s": round(sum(r.get("elapsed_s", 0) for r in records), 1),
         "peak_vram_gb": max(
             (r.get("peak_vram_gb", 0.0) for r in records), default=0.0),

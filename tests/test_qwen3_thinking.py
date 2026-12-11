@@ -7,7 +7,9 @@ from mllm.qwen3_client import (
     MODEL_ID_THINKING,
     MODEL_REVISION,
     MODEL_REVISION_THINKING,
+    GenerationMonitor,
     Qwen3VLClient,
+    repetition_diagnostics,
     split_thinking_answer,
     thinking_template_style,
 )
@@ -61,3 +63,34 @@ def test_variant_identity_records_the_official_checkpoint_and_revision():
     assert thinking.identity()["revision"] == MODEL_REVISION_THINKING
     assert thinking.identity()["model_variant"] == "thinking"
     assert thinking.name == "Qwen3-VL-8B-Thinking"
+
+
+def test_repetition_diagnostics_flags_repeated_segments():
+    text = ("这是一段足够长的重复诊断文本，用来观察模型是否陷入循环。\n" * 4)
+    stats = repetition_diagnostics(text)
+    assert stats["max_segment_repeat"] >= 3
+    assert stats["suspected"] is True
+    assert repetition_diagnostics("短句。\n" * 2)["suspected"] is False
+
+
+def test_generation_monitor_logs_every_1024_tokens_and_can_timeout():
+    import time
+    import torch
+
+    events = []
+    monitor = GenerationMonitor(
+        prompt_tokens=10, deadline=time.monotonic() + 60,
+        callback=events.append, think_end_id=151668, interval=1024)
+    ids = torch.ones((1, 10 + 1024), dtype=torch.long)
+    assert monitor(ids, None) is False
+    assert events and events[0]["generated_tokens"] == 1024
+    assert events[0]["phase"] == "thinking"
+
+    timeout_events = []
+    timeout = GenerationMonitor(
+        prompt_tokens=0, deadline=time.monotonic() - 1,
+        callback=timeout_events.append, think_end_id=151668)
+    ids = torch.ones((1, 4), dtype=torch.long)
+    assert timeout(ids, None) is True
+    assert timeout.timed_out is True
+    assert timeout_events[-1]["event"] == "timeout"

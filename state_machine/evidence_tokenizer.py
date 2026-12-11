@@ -17,6 +17,7 @@ G1 additions (plan.md §4.8):
 
 import hashlib
 import json
+import os
 from typing import List, Optional
 
 from config import (
@@ -402,6 +403,17 @@ class EvidenceTokenizer:
                           "status", "scope", "score", "reading", "visual_artifacts",
                           "artifact_meaning", "map_coordinates", "artifact_layout")
 
+    @staticmethod
+    def visible_artifact_names(artifacts: Optional[List[str]]) -> List[str]:
+        """Stable artifact labels for the model, without session directories.
+
+        The rendered PNGs are delivered as actual images; the model only needs
+        a stable type/evidence label, never the local session path or the
+        dynamically generated directory.  Internal tokens keep full paths.
+        """
+        return [os.path.basename(str(path)) for path in (artifacts or [])
+                if str(path).strip()]
+
     @classmethod
     def model_visible(cls, token: dict, request_mode: str = "deep") -> dict:
         """
@@ -721,7 +733,8 @@ class EvidenceTokenizer:
                 }
             artifacts = token.get("visual_artifacts")
             if artifacts:
-                visible["visual_artifacts"] = list(artifacts)
+                visible["visual_artifacts"] = cls.visible_artifact_names(
+                    artifacts)
                 has_confidence = any(
                     "confidence" in str(key) for key in layout_source)
                 aligned = bool(token.get("aligned_evidence")) or any(
@@ -970,7 +983,7 @@ class EvidenceTokenizer:
         }
         artifacts = token.get("visual_artifacts")
         if artifacts:
-            visible["visual_artifacts"] = list(artifacts)
+            visible["visual_artifacts"] = cls.visible_artifact_names(artifacts)
             visible["artifact_meaning"] = (
                 "工具生成的可视化证据图（随该 token 一起投送给模型）。用它们检查"
                 "局部证据，例如 map/conf；高响应是候选而非证明，低 conf 表示该区域"
