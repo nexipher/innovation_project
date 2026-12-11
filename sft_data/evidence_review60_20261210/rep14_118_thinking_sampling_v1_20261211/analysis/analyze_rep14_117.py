@@ -156,6 +156,7 @@ def metrics(rows):
         "model_abstain": sum(
             r["verdict"] == "Uncertain"
             and not r["timed_out"] and not r["inference_failed"]
+            and r.get("halting_reason") != "format_failure"
             for r in values),
         "timeout_samples": sum(r["timed_out"] for r in values),
         "inference_failed_samples": sum(r["inference_failed"] for r in values),
