@@ -94,3 +94,19 @@ def test_generation_monitor_logs_every_1024_tokens_and_can_timeout():
     assert timeout(ids, None) is True
     assert timeout.timed_out is True
     assert timeout_events[-1]["event"] == "timeout"
+
+
+def test_sampling_parameters_are_recorded_in_identity():
+    client = Qwen3VLClient(
+        model_variant="thinking", inference_mode="thinking",
+        do_sample=True, temperature=0.6, top_p=0.95, top_k=20,
+        repetition_penalty=1.0, presence_penalty=0.0, seed=1234,
+        max_new_tokens=16384)
+    generation = client.identity()["generation"]
+    assert generation["temperature"] == 0.6
+    assert generation["do_sample"] is True
+    assert generation["top_p"] == 0.95
+    assert generation["top_k"] == 20
+    assert generation["presence_penalty"] == 0.0
+    assert generation["seed"] == 1234
+    assert generation["max_new_tokens"] == 16384

@@ -129,6 +129,17 @@ def main() -> int:
     parser.add_argument("--max-new-tokens", type=int, default=None,
                         help="generation cap; default 1024 for Instruct and "
                              "16384 for Thinking")
+    parser.add_argument("--decoding", choices=("greedy", "sampling"),
+                        default="greedy",
+                        help="greedy preserves §14.117; sampling uses the "
+                             "official Qwen3-VL Thinking generation parameters "
+                             "unless overridden")
+    parser.add_argument("--temperature", type=float, default=0.6)
+    parser.add_argument("--top-p", type=float, default=0.95)
+    parser.add_argument("--top-k", type=int, default=20)
+    parser.add_argument("--repetition-penalty", type=float, default=1.0)
+    parser.add_argument("--presence-penalty", type=float, default=0.0)
+    parser.add_argument("--seed", type=int, default=1234)
     args = parser.parse_args()
     if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
         raise SystemExit("GPU 未授权：设置 FORENSIC_ALLOW_GPU=1")
@@ -169,8 +180,9 @@ def main() -> int:
     max_new_tokens = args.max_new_tokens
     if max_new_tokens is None:
         max_new_tokens = 16384 if args.model_variant == "thinking" else 1024
+    greedy = args.decoding == "greedy"
     fsm = build_pipeline(
-        "qwen", greedy=True,
+        "qwen", greedy=greedy,
         inference_mode=("thinking" if args.model_variant == "thinking"
                         else "non-thinking"),
         local_files_only=True, tools=("probe", "trufor", "pim"),
@@ -180,7 +192,13 @@ def main() -> int:
         adapter_path=str(Path(args.adapter).resolve()) if args.adapter else None,
         model_variant=args.model_variant,
         model_id=model_dir,
-        max_new_tokens=max_new_tokens)
+        max_new_tokens=max_new_tokens,
+        temperature=(None if greedy else args.temperature),
+        top_p=(None if greedy else args.top_p),
+        top_k=(None if greedy else args.top_k),
+        repetition_penalty=args.repetition_penalty,
+        presence_penalty=args.presence_penalty,
+        seed=(None if greedy else args.seed))
     fixed_calls = [x.strip() for x in args.fixed_calls.split(",") if x.strip()]
     if fixed_calls:
         fsm._mllm = FixedThenQwen(
@@ -361,6 +379,7 @@ def main() -> int:
         "model_revision": model_identity.get("revision"),
         "model_variant": args.model_variant,
         "inference_mode": model_identity.get("inference_mode"),
+        "decoding": args.decoding,
         "max_new_tokens": (model_identity.get("generation") or {}).get(
             "max_new_tokens"),
         "model_identity": model_identity,

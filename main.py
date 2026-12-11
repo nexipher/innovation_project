@@ -91,7 +91,13 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                    candidate_exclusion: Optional[bool] = None,
                    model_variant: str = "instruct",
                    model_id: Optional[str] = None,
-                   max_new_tokens: Optional[int] = None) -> ForensicStateMachine:
+                   max_new_tokens: Optional[int] = None,
+                   temperature: Optional[float] = None,
+                   top_p: Optional[float] = None,
+                   top_k: Optional[int] = None,
+                   repetition_penalty: float = 1.0,
+                   presence_penalty: float = 0.0,
+                   seed: Optional[int] = None) -> ForensicStateMachine:
     """
     Construct the forensic pipeline with an explicit tool policy.
 
@@ -225,11 +231,18 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                 inference_mode=("thinking" if model_variant == "thinking"
                                 else inference_mode),
                 do_sample=not greedy,
-                temperature=0.0 if greedy else 0.1,
+                temperature=(0.0 if greedy else 0.1),
                 local_files_only=local_files_only,
                 adapter_path=adapter_path,
                 model_variant=model_variant,
+                top_p=top_p,
+                top_k=top_k,
+                repetition_penalty=repetition_penalty,
+                presence_penalty=presence_penalty,
+                seed=seed,
             )
+            if temperature is not None:
+                client_kwargs["temperature"] = temperature
             if model_id:
                 client_kwargs["model_id"] = model_id
             if max_new_tokens is not None:

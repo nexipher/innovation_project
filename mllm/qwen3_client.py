@@ -36,6 +36,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import re
 import time
 from collections import Counter
@@ -166,7 +167,12 @@ class Qwen3VLClient(QwenVLClient):
                  do_sample: bool = True,
                  max_new_tokens: int = 1024,
                  local_files_only: bool = False,
-                 model_variant: str = "instruct"):
+                 model_variant: str = "instruct",
+                 top_p: Optional[float] = None,
+                 top_k: Optional[int] = None,
+                 repetition_penalty: float = 1.0,
+                 presence_penalty: float = 0.0,
+                 seed: Optional[int] = None):
         super().__init__(max_retries=max_retries, system_prompt=system_prompt,
                          adapter_path=adapter_path)
         if inference_mode not in INFERENCE_MODES:
@@ -189,6 +195,11 @@ class Qwen3VLClient(QwenVLClient):
         self._temperature = temperature
         self._do_sample = do_sample
         self._max_new_tokens = max_new_tokens
+        self._top_p = top_p
+        self._top_k = top_k
+        self._repetition_penalty = repetition_penalty
+        self._presence_penalty = presence_penalty
+        self._seed = seed
         self._local_files_only = local_files_only
         self._supports_thinking = None      # decided from the real template
         self._thinking_template_style: Optional[str] = None
@@ -216,6 +227,11 @@ class Qwen3VLClient(QwenVLClient):
         self.inference_failed = False
         self.progress_log_path = (str(progress_log_path)
                                   if progress_log_path else None)
+        if self._seed is not None:
+            random.seed(self._seed)
+            torch.manual_seed(self._seed)
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(self._seed)
 
     def end_sample(self) -> None:
         self._sample_started_at = None
@@ -285,9 +301,16 @@ class Qwen3VLClient(QwenVLClient):
             "inference_mode": self._inference_mode,
             "thinking_supported_by_template": self._supports_thinking,
             "thinking_template_style": self._thinking_template_style,
-            "generation": {"temperature": self._temperature,
-                           "do_sample": self._do_sample,
-                           "max_new_tokens": self._max_new_tokens},
+            "generation": {
+                "temperature": self._temperature,
+                "do_sample": self._do_sample,
+                "max_new_tokens": self._max_new_tokens,
+                "top_p": self._top_p,
+                "top_k": self._top_k,
+                "repetition_penalty": self._repetition_penalty,
+                "presence_penalty": self._presence_penalty,
+                "seed": self._seed,
+            },
         }
         if self._model_id != self._source_model_id:
             identity["local_path"] = self._model_id
@@ -491,6 +514,18 @@ class Qwen3VLClient(QwenVLClient):
         # makes transformers warn that the flag is ignored, and a warning that
         # says "ignored" is exactly the kind of noise that hides a real one.
         sampling = ({"temperature": self._temperature} if self._do_sample else {})
+        if self._do_sample:
+            if self._top_p is not None:
+                sampling["top_p"] = self._top_p
+            if self._top_k is not None:
+                sampling["top_k"] = self._top_k
+            if self._repetition_penalty is not None:
+                sampling["repetition_penalty"] = self._repetition_penalty
+            if self._presence_penalty:
+                # Transformers accepts presence_penalty natively for models
+                # that expose it; the official value 0.0 is a no-op and is
+                # recorded in identity without being passed.
+                sampling["presence_penalty"] = self._presence_penalty
         generate_kwargs = {}
         if self._sample_deadline is not None:
             generate_kwargs["stopping_criteria"] = [monitor]
