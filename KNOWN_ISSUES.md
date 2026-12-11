@@ -458,3 +458,14 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | K3 | Thinking greedy 总体/局部指标 | **不如 C** | D 总体 11/16（C 15/16），Fake 检出 7/12，局部 Tampered 2/8，局部误报 1/8，IoU 0.1932，总耗时 9793 s；真图 4/4、真图误报 0。D 的局部覆盖 14/16、PIM 10 次、双局部 4 次，但未转化为稳定采纳；不能用 D 替代 C。 |
 | K4 | 截断重试的格式要求 | **已修复（51724 验证）** | 16384 截断后仅允许一次针对性重试，并要求 `<reasoning>`+`<verdict>`；4 图验证中 51724 曾因只输出 `<verdict>` 记 inference_failed，正式 D 中同一路径已成功结案。 |
 | K5 | 官方采样参数是否缓解重复 | **§14.118 待验证** | 下一轮使用 greedy=False / temperature 0.6 / top_p 0.95 / top_k 20 / repetition_penalty 1.0 / presence_penalty 0.0 / seed 1234 / max_new_tokens 16384，需与 D 比较重复、截断、超时和准确率。 |
+
+## L. §14.118 Thinking 官方采样解码（2026-12-12）
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| L1 | 采样解码参数可配置 | **已实现** | `scripts/run_deep_eval7.py --decoding sampling` 使用 greedy=False、temperature 0.6、top_p 0.95、top_k 20、repetition_penalty 1.0、presence_penalty 0.0、seed 1234、max_new_tokens 16384；每样本开始前固定 seed，参数写入 run_config/run_meta；`--decoding greedy` 保留 §14.117 行为。代码 `cea87a8b`。 |
+| L2 | 采样是否缓解重复/截断/超时 | **部分有效** | D→E：重复疑似 16→7，截断调用 9→5，timeout 3→1，推理失败 1→0，token 235,380→164,021，总耗时 9,793→6,769 s，正常均值 459.5→371.3 s；但 E 新增 1 次格式失败，Columbia 仍 timeout，说明采样只降低长尾，不消除持续循环。 |
+| L3 | 采样对总体/局部的影响 | **总体改善，局部仍差** | E 总体 14/16（D 11、C 15）、真图 4/4、真图误报 0、Fake 10/12；局部 Tampered 1/8、局部弃权 7、局部误报 1、IoU 0.1289，仍低于 C 的 3/8、0.2085、0。E 的 9 次 PIM、3 次双局部仍未转化为局部采纳。 |
+| L4 | 推荐深判 Base | **C（§14.115 Instruct）** | Thinking greedy/sampling 均未超过 C 的总体 15/16、局部 3/8、IoU 0.2085、总耗时 992 s；D/E 的高真图正确率和 0 真图误报是收益，但不足以覆盖总体/局部/时间成本。 |
+| L5 | 证据路径修复的归因边界 | **已注明** | D/E 使用 §14.117 的 basename 投递，C 仍为旧 session 路径；0858/51724 的 prompt 去旧前缀后跨 8192/32768/117/118 一致，artifact 图片 SHA256 一致。D/E 与 C 的差异不能全部归因于 Thinking。 |
+| L6 | 完整 60/200 图与 SFT | **未启动** | 本轮只做 16 图；快判、SFT、200 图、main 合并均未做。 |

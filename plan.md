@@ -12269,3 +12269,106 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    generation_budget、prompt_deep、model_manifest）；4 图验证在
    `rep14_117_thinking_4sample_validation_20261211/`。完整 60 图、
    快判、SFT、200 图、main 合并未做。
+
+## §14.118 Thinking 官方采样解码实验
+
+1. **目标与配置**：只改变 Thinking 解码，沿用 §14.117 的权重
+   `Qwen/Qwen3-VL-8B-Thinking@92f3c4b4...`、BF16、16 图、输入顺序、
+   专家缓存、控制器、提示词、证据包、LAST CHECK、专家/轮次预算和
+   1200 s 单样本超时。新增运行参数 `--decoding sampling`，使用官方
+   Qwen3-VL Thinking 生成参数：`do_sample=True`、`temperature=0.6`、
+   `top_p=0.95`、`top_k=20`、`repetition_penalty=1.0`、
+   `presence_penalty=0.0`、`seed=1234`、`max_new_tokens=16384`；
+   每张样本开始前固定 seed。`--decoding greedy` 保留原 §14.117 路径。
+   采样参数写入 `run_config.json` / `run_meta.json`；代码提交
+   `cea87a8b`。
+
+2. **五组结果**（A/B/C/D 直接复用，E 为 sampling）：
+
+   | 指标 | A §14.113.4 | B §14.114 | C §14.115 | D §14.117 greedy | E §14.118 sampling |
+   |---|---:|---:|---:|---:|---:|
+   | 总体判对 /16 | 13 | 15 | 15 | 11 | **14** |
+   | 总体准确率 | 81.3% | 93.8% | 93.8% | 68.8% | **87.5%** |
+   | 总体弃权 | 2 | 1 | 1 | 5 | 2 |
+   | 模型主动弃权 | 2 | 1 | 1 | 1 | 1 |
+   | 超时样本 | 0 | 0 | 0 | 3 | 1 |
+   | 推理失败样本 | 0 | 0 | 0 | 1 | 0 |
+   | 格式失败样本 | 0 | 0 | 0 | 0 | 1 |
+   | 真图判对 /4 | 2 | 3 | 3 | 4 | **4** |
+   | 真图误报 | 1 | 0 | 0 | 0 | **0** |
+   | Fake 检出 /12 | 11 | 12 | 12 | 7 | 10 |
+   | 局部 Tampered /8 | 4 | 1 | 3 | 2 | 1 |
+   | 局部 Not tampered /8 | 2 | 0 | 1 | 1 | 0 |
+   | 局部弃权 /8 | 2 | 7 | 4 | 5 | 7 |
+   | 局部误报 /8 | 3 | 0 | 0 | 1 | 1 |
+   | IoU（8 编辑图） | 0.4015 | 0.1229 | 0.2085 | 0.1932 | 0.1289 |
+   | 总体+局部同时判对 | 6 | 3 | 7 | 4 | 5 |
+   | 专家调用 | 38 | 20 | 26 | 34 | 34 |
+   | 1/2/3 专家样本数 | 0/10/6 | 12/4/0 | 6/10/0 | 2/10/4 | 1/12/3 |
+   | 平均调用 | 2.38 | 1.25 | 1.62 | 2.12 | 2.12 |
+   | 局部覆盖 /16 | 16 | 5 | 11 | 14 | 16 |
+   | 双局部专家复核 | 6 | 0 | 0 | 4 | 3 |
+   | PIM 调用/首调 | 6/0 | 1/1 | 1/1 | 10/0 | 9/1 |
+   | PIM 在 TruFor 后 | 6 | 0 | 0 | 2 | 1 |
+   | closure_review / 补测 / 解释 | 45 / — / — | 13/3/10 | 17/9/8 | 0/0/0 | 0/0/0 |
+   | 模型轮次 | 92 | 52 | 61 | 51 | 54 |
+   | 总耗时 s | 2418.4 | 791.6 | 992.4 | 9793.0 | 6769.2 |
+   | 正常样本均值 s | 151.1 | 49.5 | 62.0 | 459.5 | 371.3 |
+   | 全部样本均值 s | 151.1 | 49.5 | 62.0 | 612.1 | 423.1 |
+
+   E 的 62 次调用、生成 token 总量 164,021，均值 2,645.5、P50 1,051、
+   P90 7,843、P95 16,384、max 16,384；>8192 6 次、到 16384 5 次、
+   截断 5 次/5 个样本、重复疑似 7 次、格式重试 8 次、timeout 1 次、
+   推理失败 0、格式失败 1 次、峰值显存 24.93 GB。机器仍为 RTX 4080
+   SUPER 32,760 MiB。
+
+3. **D vs E 稳定性/成本**：E 相比 D 明显降低资源与异常：token
+   235,380→164,021，均值 3,923→2,645.5，P90 16,384→7,843，
+   >8192 调用 12→6，截断 9→5，timeout 3→1，推理失败 1→0，
+   重复疑似 16→7，总耗时 9,793→6,769.2 s，正常均值 459.5→371.3 s。
+   但 E 多出 1 次格式失败，局部 Tampered 2→1、IoU 0.1932→0.1289，
+   总体+局部同时判对 4→5。采样降低了长尾，却没有恢复局部采纳。
+
+4. **重点案例**：
+   - `Columbia 19 edited`：D 和 E 都在 1200 s timeout（E 只调 PIM，
+     重复思考），采样没有摆脱该样本的持续循环。
+   - `024 cat original`：D timeout；E 为 Fake/Uncertain，总体正确，
+     但局部仍 Uncertain。
+   - `51724 authentic`：D Real/Uncertain → E Real/Not tampered
+     （PIM 单局部），局部改善。
+   - `67476`：D Fake/Uncertain、860.5 s、16384 截断重试；E
+     Fake/Uncertain、151.6 s、无截断，速度改善但 PIM 仍未转化为
+     Tampered。
+   - `44747`：D/E 都 Fake/Tampered（PROBE→TruFor）。`55762`：D
+     Fake/Uncertain，E 在 PROBE→PIM→TruFor 后格式失败 Uncertain/None，
+     总体反而变差；`024 edited`：D Fake/Tampered，E Fake/Uncertain；
+     `026 edited`：D/E 都 Uncertain；`026 original`：D/E 都局部
+     Tampered 误报。
+   - `SD15`、`303`：D 分别为 timeout、inference_failed，E 都恢复为
+     Fake/Not tampered；`110`：D 主动 Uncertain，E Fake/Uncertain；
+     `51724 edited`：D 局部 Not tampered，E 局部 Uncertain。
+   - E 的局部覆盖 16/16、PIM 9 次、双局部 3 次，但只有 44747 一个
+     局部 Tampered；失败类型仍是 expert_negative 2、model_failed_to_adopt
+     5，说明工具已调用但采纳没有解决。
+
+5. **证据路径修复**：D/E 都使用 §14.117 的 basename 投递；C 仍是旧
+   session 路径。0858/51724 的 prompt 在 8192/32768/117(greedy)/
+   118(sampling) 中，去掉旧 session 前缀后完全一致，artifact 图片
+   SHA256 一致。因此 D/E 与 C 的差异不能全部归因于 Thinking，必须
+   同时注明路径修复。
+
+6. **结论**：官方采样参数（temperature 0.6/top_p 0.95/top_k 20/
+   seed 1234）确实缓解了 D 的长尾：总体 11→14、Fake 7→10、timeout
+   3→1、截断 9→5、重复疑似 16→7、总耗时 9793→6769 s；但仍未解决
+   Columbia 的持续重复，E 局部 Tampered 仅 1/8、IoU 0.1289、局部
+   误报 1，明显低于 C 的 3/8、0.2085、0。E 的真图 4/4、真图误报 0
+   是收益，但总体仍低于 C 15/16，局部和总体+局部同时判对也更差。
+   因此当前推荐仍以 C（§14.115 Instruct）作为深判 Base；Thinking
+   greedy/sampling 都不适合作为默认。若继续研究 Thinking，应针对
+   Columbia 类持续重复做早停/上限策略或 SFT，而不是继续调采样参数。
+
+7. **产物**：`rep14_118_thinking_sampling_v1_20261211/`（records、
+   traces、thinking_progress、run_config/run_meta、rep.log、
+   analysis/report、five_arm_report、generation_budget、
+   prompt_deep、model_manifest）；代码提交 `cea87a8b`。完整 60/200 图、
+   快判、SFT、main 合并未做。

@@ -1,0 +1,36 @@
+{
+  "schema": "deep_eval7/1",
+  "status": "completed",
+  "git_commit": "cea87a8b",
+  "command": "FORENSIC_ALLOW_GPU=1 python scripts/run_deep_eval7.py --samples /tmp/samples_rep16.json --out sft_data/evidence_review60_20261210/rep14_118_thinking_sampling_v1_20261211 --arm rep14_118 --model-variant thinking --decoding sampling --temperature 0.6 --top-p 0.95 --top-k 20 --repetition-penalty 1.0 --presence-penalty 0.0 --seed 1234 --max-new-tokens 16384 --cache-dir /root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache --last-check --candidate-exclusion on",
+  "samples": "/tmp/samples_rep16.json",
+  "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "request_mode": "deep",
+  "model": "Qwen/Qwen3-VL-8B-Thinking@92f3c4b4feadd3a016ef468d103bb5f58b2a2c6b",
+  "model_variant": "thinking",
+  "inference_mode": "thinking",
+  "decoding": "sampling",
+  "generation": {
+    "temperature": 0.6,
+    "do_sample": true,
+    "top_p": 0.95,
+    "top_k": 20,
+    "repetition_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "seed": 1234,
+    "max_new_tokens": 16384
+  },
+  "first_look": false,
+  "last_check": true,
+  "candidate_exclusion": true,
+  "tools": [
+    "probe",
+    "trufor",
+    "pim"
+  ],
+  "n": 16,
+  "sample_timeout_s": 1200,
+  "repeat_progress_tokens": 1024,
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER (32.8 GB)",
+  "evidence_path_policy": "visible visual_artifacts use stable basenames; internal tokens keep full paths"
+}
