@@ -12116,3 +12116,156 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    analyze_rep14_115.py,analyze_60_compare.py}`）。代码提交 `d1533d53`，
    数据提交 `41f2affb`。完整 60 图、快判、Thinking、SFT、200 图、main 合并
    均未做。
+
+## §14.116 Thinking 推理诊断（8192 / 32768，正式对照未完成）
+
+1. **模型与适配**：保留 Instruct；新增官方 Thinking
+   `Qwen/Qwen3-VL-8B-Thinking@92f3c4b4...`（ModelScope 镜像，4 个
+   shard 的 SHA256 与 HF LFS oid 一致），BF16 原始权重。客户端识别官方
+   模板的 `always` 思考模式，在 `</think>` 后取正式回答；思考中的
+   `<call_x>`/候选不会进入 Parser。运行参数
+   `--model-variant thinking`，Instruct 默认不变。代码提交 `7e212986`，
+   诊断数据提交 `bc75c45b`。
+
+2. **8192 诊断组**（`rep14_116_thinking_8192_partial_20261211/`）：
+   14/16 完成，65 次调用中 **13 次在 8192 token 截止**，影响 **10/14
+   样本**；token 均值 2476.4，P50 1084，P90/P95/Max 均为 8192；
+   格式重试 13 次，峰值显存 24.91 GB，累计 6416.9 s。截断调用的正式
+   回答字符为 0；`110 edited` 在重试后输出 `}></verdict>` 畸形 verdict，
+   被控制器回退为 Uncertain。该组仅作截断诊断，不是正式 D。
+
+3. **32768 诊断组**（`rep14_116_thinking_32768_v1_20261211/`）：
+   完成 2/16。`0858` Real/Not tampered、174.5 s、0 截断、3098 tokens；
+   `51724 authentic` Real/Not tampered、161.4 s、0 截断、3900 tokens；
+   两张都比 8192 更干净（8192 的 0858 为 Uncertain/Uncertain、51724
+   为 Real/Uncertain）。第 3 张 `Columbia 19 edited` 超过 72 分钟没有
+   trace，GPU 96–100%、显存约 24/32.8 GB、无 OOM；进程被主动停止。
+   说明 8192 的截断不是唯一问题，Thinking 在部分样本会进入长时间/重复
+   思考，单纯放大预算不能可靠收敛。
+
+4. **输入可复现性审计**：0858 与 51724 的两组前两轮 `prompt_text`
+   完全一致；第 3 轮唯一差异是
+   `visual_artifacts` 中的 `traces/evidence/session_<timestamp>_<image>/...`
+   路径。将 session 目录替换后提示文本完全一致；对应 artifact 图片的
+   SHA256 也逐个一致。因此模型输入差异来自证据文件路径投递，不是
+   专家内容或图片内容差异。§14.117 在 `EvidenceTokenizer.model_visible`
+   中改为只投递 artifact 的稳定 basename（如
+   `model_anomaly_map_E-....png`），完整路径仍留在内部 token/trace。
+
+5. **结论**：§14.116 未形成完整正式 D 组。8192 的 13 次截断与
+   32768 的 72 分钟未完成共同指向 Thinking 的长思考/重复问题；需要在
+   §14.117 用 16384、实时进度、重复诊断和 1200 s 单样本硬超时重新验证。
+   完整 60 图、快判、SFT、200 图、main 合并均未做。
+
+## §14.117 Thinking 推理稳定性修复与 16 图对照
+
+1. **目标与代码**：只改 Thinking 推理层和证据序列化，保持 §14.115
+   的深判策略、专家选择、结案规则和提示词不变。
+
+   - `state_machine/evidence_tokenizer.py` 的模型可见
+     `visual_artifacts` 改为稳定 basename（如
+     `model_anomaly_map_E-....png`），不再投递
+     `traces/evidence/session_<timestamp>_<image>/...`；内部 token/trace
+     仍保留完整路径。
+   - `mllm/qwen3_client.py`：Thinking 默认 16384；每 1024 tokens
+     写 `thinking_progress.jsonl`（样本 ID、模型轮次、attempt、已生成
+     token、耗时、速度、thinking/formal 阶段）；记录长片段重复诊断；
+     区分 `thinking_truncated`、`thinking_unclosed`、timeout 和普通格式
+     错误；截断后最多一次针对性重试，失败记 `inference_failed`；单样本
+     1200 s 硬超时，达到后实际停止生成并继续下一张。
+   - `state_machine/controller.py` 在生成异常后以
+     `model_timeout`/`inference_failed` 结束当前样本，不伪装成模型主动
+     Uncertain；`scripts/run_deep_eval7.py` 设置样本起点、progress 日志、
+     逐样本超时和状态字段；默认 Thinking 预算 16384。
+   - 代码/测试/结果提交 `d81bd101`。全量 `pytest -q` **1872 passed,
+     6 skipped**。
+
+2. **输入可复现性**：0858 和 51724 在 §14.116 的 8192/32768 与
+   §14.117 三次运行中，前两轮 `prompt_text` 完全一致；第三轮原始文本
+   唯一差异是 session 时间戳目录。把旧 session 前缀去掉后三次 prompt
+   完全一致；artifact 图片 SHA256 也逐个一致。§14.117 实际投递只含
+   basename，因此同一图片、同一专家结果在不同会话下文本和图片内容
+   一致。
+
+3. **4 图验证**（`rep14_117_thinking_4sample_validation_20261211/`，
+   使用修正前的一次性重试提示）：`0858` Real/Not、`44747` Fake/Fake/
+   Tampered 正常；`51724 authentic` 在 16384 截断后一次重试仍缺
+   `<reasoning>`，记 `inference_failed`；`Columbia 19 edited` 在
+   1200 s 超时。该目录保留为验证快照，不并入正式 D 主表。
+
+4. **正式 D 组**（`rep14_117_thinking_v1_20261211/`，Thinking greedy，
+   16384，16 图完整）：
+
+   | 指标 | A §14.113.4 | B §14.114 | C §14.115 | D §14.117 |
+   |---|---:|---:|---:|---:|
+   | 总体判对 /16 | 13 | 15 | 15 | **11** |
+   | 总体准确率 | 81.3% | 93.8% | 93.8% | **68.8%** |
+   | 总体弃权 | 2 | 1 | 1 | 5 |
+   | 真图判对 /4 | 2 | 3 | 3 | **4** |
+   | 真图误报 | 1 | 0 | 0 | **0** |
+   | Fake 检出 /12 | 11 | 12 | 12 | **7** |
+   | 局部 Tampered /8 | 4 | 1 | 3 | **2** |
+   | 局部 Not tampered /8 | 2 | 0 | 1 | 1 |
+   | 局部弃权 /8 | 2 | 7 | 4 | 5 |
+   | 局部误报 /8 | 3 | 0 | 0 | 1 |
+   | IoU（8 编辑图） | 0.4015 | 0.1229 | 0.2085 | 0.1932 |
+   | 专家调用 | 38 | 20 | 26 | 34 |
+   | 1/2/3 专家样本数 | 0/10/6 | 12/4/0 | 6/10/0 | 2/10/4 |
+   | 局部覆盖 /16 | 16 | 5 | 11 | 14 |
+   | 编辑图局部覆盖 /8 | 8 | 2 | 5 | 8 |
+   | 未编辑图局部覆盖 /8 | 8 | 3 | 6 | 6 |
+   | 双局部专家样本 | 6 | 0 | 0 | 4 |
+   | PROBE/TruFor/PIM 调用 | 16/16/6 | 15/4/1 | 15/10/1 | 16/8/10 |
+   | PIM 在 TruFor 后 | 6 | 0 | 0 | 2 |
+   | 模型轮次 | 92 | 52 | 61 | 51 |
+   | LAST CHECK/closure | 45/0 | 13/13 | 17/17 | 0/0 |
+   | 生成 token 总量 | — | — | — | 235,380 |
+   | 生成 token 均值/P50/P90/P95/max | — | — | — | 3,923/1,054/16,384/16,384/16,384 |
+   | >8192 token 调用 | — | — | — | 12/60 |
+   | 截断调用 / 受影响样本 | — | — | — | 9 / 9 |
+   | 超时样本 | — | — | — | **3** |
+   | 推理失败样本 | — | — | — | **1** |
+   | 重复生成疑似调用 | — | — | — | 16/60 |
+   | 格式重试 | — | — | — | 9 |
+   | 峰值显存 | — | — | — | 24.89 GB |
+   | 总耗时 | 2418.4 s | 791.6 s | 992.4 s | **9793.0 s** |
+
+   机器：NVIDIA GeForce RTX 4080 SUPER，总显存 32,760 MiB；BF16、
+   greedy、max_new_tokens=16384。D 的 3 个超时为 Columbia 19、
+   024 cat original、SD15；1 个推理失败为 303；只有 `110 edited` 是
+   模型主动 Uncertain。正常完成 12 张平均 459.5 s，全部 16 张平均
+   612.1 s。
+
+5. **D 逐图关键结果**：
+   - `0858` **Real/Not tampered**（C 为 Uncertain/Uncertain），修复了
+     总体弃权；`44747` **Fake/Tampered**（C 为 Fake/Uncertain），
+     局部强证据被采纳。
+   - `51724 authentic` Real/Uncertain；16384 截断后针对性重试成功，
+     但仍保留局部 Uncertain。
+   - `Columbia 19 edited` **timeout**：PIM 首调后，第一次 16384 仍处于
+     thinking，第二次重试到 deadline；重复诊断显示单片段最多重复 67 次、
+     重复字符约 30k，确认是持续重复思考，不是文件路径或工具缓存问题。
+   - `67476` Fake/Uncertain：调用 PROBE→TruFor→PIM，TruFor 弱仍不采纳，
+     16384 截断重试后结案；`55762` Fake/Uncertain（只调 PIM）；
+     `026 edited` Fake/Uncertain（只调 TruFor）；`51724 edited`
+     Fake/Not tampered（PIM+TruFor 后仍写成 Not）。
+   - `024 original` **timeout**；`024 edited` Fake/Tampered 正确；
+     `026 original` Fake/Tampered（局部误报）；`110` 主动 Uncertain；
+     `303` inference_failed；`SD15` timeout。
+   - D 的局部正检只有 44747、024 edited；强局部证据采纳仍不稳定；
+     D 的专家调用/局部覆盖更高（14/16，PIM 10 次，双局部 4），但代价是
+     3 次 timeout、1 次 inference failure 和 9 次截断重试。
+
+6. **结论**：证据路径修复和推理诊断机制有效：输入可复现、progress/
+   超时/重复诊断均实际工作，异常被单独记录而不混入模型主动 Uncertain。
+   但在 16384 greedy 下 Thinking 仍出现严重重复思考和超时，正式 D
+   总体只有 11/16，局部 Tampered 2/8，IoU 0.1932，总耗时 9793 s；
+   它没有取代 C 的 15/16，也不能作为后续深判 Base。下一步应验证
+   §14.118 的官方采样解码是否能降低重复/超时，再决定是否值得继续
+   Thinking。
+
+7. **产物**：`rep14_117_thinking_v1_20261211/`（records、traces、
+   thinking_progress、run_config/run_meta、rep.log、analysis/report、
+   generation_budget、prompt_deep、model_manifest）；4 图验证在
+   `rep14_117_thinking_4sample_validation_20261211/`。完整 60 图、
+   快判、SFT、200 图、main 合并未做。
