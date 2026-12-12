@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""§14.122 four-image offline evidence-order replay.
+"""§14.123 four-image offline evidence-order replay.
 
 This is a diagnostic reader, not the Agent pipeline: it never calls a tool,
 never changes a label in the controller and never writes an SFT trace.  It
-reads the already-delivered TruFor/PROBE tokens and same-region TruFor crops
-from `prepare_replay_14122.py`, then asks the same Instruct model two rounds.
+reads the already-delivered TruFor/PROBE tokens and expanded same-region
+TruFor context crops from `prepare_replay_14123.py`, then asks the same
+Instruct model two rounds.  The §14.123 prompt adds spatial boundary/context
+analysis and an explicit PIM review-intent schema.
 
 A: TruFor + PROBE in round 1; round 2 submits the final verdict.
 B: TruFor only in round 1; PROBE is added in round 2.
@@ -34,24 +36,98 @@ Final label rules (same as §14.121):
 - PROBE is whole-image AI-generation evidence. Its low-score direction Real is
   PROBE's own detection tendency, not the overall verdict; low PROBE does not
   exclude local editing, and low PROBE + local Tampered still means Fake.
+- A high-band PROBE score is whole-image AI-generation evidence supporting
+  Fake. Whole-image and local judgments are independent: high PROBE + local
+  Not tampered/Uncertain can yield overall Fake. High PROBE must NEVER be used
+  to change a local Not/Uncertain into Tampered or to invent a local cutout,
+  halo or seam. Do not output Real solely because local tampering is absent;
+  if no concrete non-generation explanation is named, set overall Fake even
+  when local is Not/Uncertain; local uncertainty alone is not a non-generation
+  explanation. Real requires neither sufficient whole-image Fake evidence nor
+  local Tampered evidence.
+Local evidence principles:
+- Local editing can leave low-level forensic traces invisible to the eye.
+- A strong region response, high same-region reliability and a concrete content
+  region can jointly support Tampered.
+- No visible edit is missing visual evidence; it is not a reason to reject
+  expert evidence.
+- Natural interior texture, a real-looking object, or visual harmony with the
+  scene cannot alone exclude a whole-object splice, insertion or replacement.
+- If no reasonable non-edit explanation is found, retain the expert evidence's
+  support.
+- A specific same-region structure that explains the response is concrete
+  counter-evidence; re-evaluate in its light.
+- Sufficient expert evidence can support Tampered even when no visible edit is
+  found; report that visual absence honestly.
+- The hotspot is the candidate bbox; identify its content from the expanded
+  context crop. Do not substitute the most salient object elsewhere in the
+  full image for the hotspot.
+- Local Tampered requires a concrete local content region. If you cannot
+  identify one, use Not tampered/Uncertain; if local Tampered, the
+  suspicious_regions list must include the candidate bbox.
+- If a cutout, halo, seam or shadow mismatch is visibly present, name it; if
+  none is visible, say so. Do not infer one from PROBE or from the expected
+  label.
+- Natural material properties (smooth plastic, cartoonish shape, uniform paint)
+  are not by themselves manipulation evidence.
+- If reliability is insufficient, localization unclear, or evidence ambiguous,
+  consider another local expert.
+- PIM review intent is not a tool call. This is a hard review-intent rule,
+  separate from the label: if the image-level TruFor band is lower or middle,
+  OR the same-region reliability band is medium or low, set needed=true with
+  the candidate bbox in normalized [0,1000] original-image coordinates and a
+  concrete question. Only when the image-level TruFor band is high AND the
+  same-region reliability band is high may needed=false (bbox=null,
+  question=null, with a reason). Do not use "strong" or "localized" to set
+  false when reliability is medium/low; medium/low reliability is itself the
+  unresolved question. If local, visual and whole-image evidence conflict,
+  also set needed=true.
+- Distinguish confirming a local edit from hypothesizing a method; do not
+  invent an edit process.
 Do not use truth or masks; they are not provided."""
 
 ROUND1_REQUIRED = (
-    "Answer exactly these three questions in round 1:\n"
-    "1. What original content does the TruFor hotspot cover?\n"
-    "2. What did TruFor measure in that same region (score, candidate bbox, "
-    "anomaly response, same-region reliability, and the attached maps)?\n"
-    "3. Is there a specific structure (watermark, edge, texture, object) that "
-    "explains the response? If not, say what is missing.\n"
-    "You may judge an invisible edit from reliable local evidence when the "
-    "three questions support it; otherwise use Uncertain.\n"
+    "Round 1 is local evidence analysis only; do not give an overall verdict. "
+    "Use the full original image, the expanded aligned context crop, the "
+    "TruFor anomaly map, the confidence map, and the TruFor token. Answer in "
+    "this order:\n"
+    "1. ANOMALY COVERAGE: what content does the hotspot cover (object, "
+    "background, spatial range)? Does it cover a whole object, part of an "
+    "object, or several independent regions?\n"
+    "2. TRUFOR EVIDENCE: read the image-level score, candidate region "
+    "response, same-region reliability, anomaly map and confidence map; judge "
+    "evidence strength and localization quality.\n"
+    "3. NON-EDIT EXPLANATION: is there a specific watermark, natural edge, "
+    "texture, compression artifact or other non-edit factor? State its "
+    "position, shape and range and whether they match the hotspot. This "
+    "question looks for concrete counter-evidence, not a reason to dismiss "
+    "the response.\n"
+    "Spatial analysis at three levels:\n"
+    "- REGION INTERIOR: object content, texture and structure.\n"
+    "- REGION BOUNDARY: does the response follow the object outline? Are the "
+    "transition, occlusion, seam and edge continuity plausible? If a cutout, "
+    "halo or seam is visibly present, name it; if none is visible, say so.\n"
+    "- SURROUNDING CONTEXT: lighting, shadow, perspective, scale, depth of "
+    "field and colour relative to the scene.\n"
+    "The hotspot is the candidate bbox inside the context crop; do not "
+    "substitute the most salient object elsewhere in the full image.\n"
+    "Do not treat natural material properties (smooth plastic, cartoonish "
+    "shape, uniform paint) as manipulation evidence by themselves.\n"
+    "If a high-reliability response covers a whole object and the hotspot "
+    "outline is spatially consistent with the object outline, treat "
+    "whole-object splice, insertion or replacement as a reasonable edit "
+    "hypothesis. Use the full image and expanded crop; do not infer a specific "
+    "edit method beyond the evidence.\n"
     "Use exactly this plain-text format:\n"
-    "LOCAL HOTSPOT CONTENT: ...\n"
-    "TRUFOR MEASUREMENT: ...\n"
-    "EXPLANATION CHECK: ...\n"
+    "ANOMALY COVERAGE: ...\n"
+    "TRUFOR EVIDENCE: ...\n"
+    "NON-EDIT EXPLANATION: ...\n"
+    "REGION INTERIOR: ...\n"
+    "REGION BOUNDARY: ...\n"
+    "SURROUNDING CONTEXT: ...\n"
+    "HOTSPOT-OBJECT ALIGNMENT: ...\n"
     "LOCAL ASSESSMENT: Tampered | Not tampered | Uncertain\n"
     "LOCAL REASON: ...\n"
-    "Do not give an overall verdict in round 1."
 )
 
 ROUND2_FORMAT = (
@@ -61,17 +137,35 @@ ROUND2_FORMAT = (
     '"suspicious_regions":[{"bbox":[ymin,xmin,ymax,xmax],'
     '"reason":"...","evidence":["E-..."]}],'
     '"certainty":"High|Medium|Low|null", "hotspot_explanation":"...",'
+    '"spatial_analysis":{"region_interior":"...","region_boundary":"...",'
+    '"surrounding_context":"..."}, "hotspot_object_alignment":"...",'
+    '"expert_evidence_adoption":"...", "counter_evidence":"...",'
     '"probe_effect":"...", "local_revision_reason":"... or null",'
+    '"pim_review":{"needed":true|false,"bbox":[ymin,xmin,ymax,xmax]|null,'
+    '"question":"...|null","reason":"..."},'
     '"report":"..."}\n'
     "Keep the §14.121 field meanings and the local-Tampered/overall-Fake rule. "
+    "A high-band PROBE score supports overall Fake when local is Not/Uncertain, "
+    "but it must not change the local label or create a local cutout; local "
+    "Not/Uncertain + high PROBE can be overall Fake. If no concrete "
+    "non-generation explanation is named, set overall Fake even when local is "
+    "Not/Uncertain; local uncertainty alone is not an explanation. Do not "
+    "choose Real solely because local tampering is absent. Local Tampered "
+    "requires a concrete content region and a candidate bbox in "
+    "suspicious_regions. "
     "Use an empty suspicious_regions list if you cannot localise. "
-    "If TruFor evidence is weak or unlocalized, you MUST fill pim_review with "
-    "the specific bbox/content region and the question PIM would review, or "
-    "explain in local_reason why PIM cannot help; this is a review intention "
-    "only, never a call. If the accepted local evidence is already strong, "
-    "set pim_review to null."
+    "Any change in the local label from round 1 must have a non-null, specific "
+    "local_revision_reason; if unchanged, set it to null. "
+    "PIM review-intent hard rule: if the image-level TruFor band is lower or "
+    "middle, OR the same-region reliability band is medium or low, "
+    "pim_review.needed MUST be true with the candidate bbox and a concrete "
+    "question; this is not optional. Only when the image-level band is high "
+    "AND the same-region reliability band is high may needed=false, with bbox "
+    "and question null. State both bands in pim_review.reason. Do not use "
+    "'strong' or 'localized' to set false when reliability is medium/low. This "
+    "is a review intention only, never a call. Keep every free-text field to "
+    "at most two short sentences and report to at most three sentences."
 )
-
 
 def parse_local(text):
     match = re.search(
@@ -143,10 +237,11 @@ def token_text(token):
 def make_round1(item, group):
     lines = [
         "Evidence replay round 1. Image 1 is the full original image; image 2 "
-        "is the same-region original crop; image 3 is the TruFor anomaly map "
-        "(blue low / red high); image 4 is the TruFor confidence map "
-        "(grayscale reliability). All four describe the same original frame; "
-        "the crop and maps are aligned to candidate c1.",
+        "is the expanded same-region original context crop; image 3 is the "
+        "expanded TruFor anomaly map (blue low / red high); image 4 is the "
+        "expanded TruFor confidence map (grayscale reliability). The crop and "
+        "maps share the same context region and candidate c1 is inside it; "
+        "use the full image for wider context.",
         "TruFor evidence token:",
         token_text(item["trufor"]),
     ]
@@ -170,9 +265,8 @@ def make_round2(item, group):
         "round only records review intention; do not call it."
     ]
     if group == "A":
-        lines += ["PROBE was already present in round 1; the same PROBE token "
-                  "is repeated here for reference:",
-                  token_text(item["probe"])]
+        lines += ["PROBE was already provided in round 1; it is not repeated "
+                  "here. Use that same PROBE result if relevant."]
     else:
         lines += ["The PROBE result is now provided for the first time:",
                   token_text(item["probe"])]
@@ -188,14 +282,16 @@ def make_round2(item, group):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
+    parser.add_argument(
+        "--manifest",
+        default=str(ROOT / "sft_data/evidence_review60_20261210/"
+                        "rep14_123_evidence_replay_20261212/inputs/manifest.json"))
     parser.add_argument("--model-dir", default="/root/autodl-tmp/models/Qwen3-VL-8B-Instruct-current")
-    parser.add_argument("--max-new-tokens", type=int, default=1024)
+    parser.add_argument("--max-new-tokens", type=int, default=1536)
     args = parser.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    manifest = json.load(open(
-        ROOT / "sft_data/evidence_review60_20261210/"
-        "rep14_122_evidence_replay_20261212/inputs/manifest.json"))
+    manifest = json.load(open(args.manifest))
     client = Qwen3VLClient(
         model_id=args.model_dir,
         inference_mode="non-thinking",
@@ -209,7 +305,8 @@ def main():
     for item in manifest:
         for group in ("A", "B"):
             t0 = time.time()
-            image_paths = [item["crop"], item["anomaly"], item["confidence"]]
+            image_paths = [item["context_crop"], item["context_anomaly"],
+                           item["context_confidence"]]
             history = [{"from": "user",
                         "value": "<image>\n" + make_round1(item, group),
                         "image_paths": image_paths}]
