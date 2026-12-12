@@ -233,8 +233,16 @@ def metrics(rows):
         "truncated_calls": sum(r["truncated_calls"] for r in values),
         "format_retries": sum(r["format_retries"] for r in values),
         "elapsed": round(sum(r["elapsed"] for r in values), 1),
+        "probe_calls": sum("probe" in r["order"] for r in values),
+        "trufor_calls": sum("trufor" in r["order"] for r in values),
         "pim_calls": sum(r["pim"]["pim_called"] for r in values),
+        "probe_first": sum(bool(r["order"]) and r["order"][0] == "probe"
+                           for r in values),
+        "trufor_first": sum(bool(r["order"]) and r["order"][0] == "trufor"
+                            for r in values),
         "pim_first": sum(r["pim"]["pim_first"] for r in values),
+        "expert_count_distribution": dict(sorted(collections.Counter(
+            len(set(r["order"])) for r in values).items())),
         "pim_after_trufor": sum(r["pim"]["pim_after_trufor"] for r in values),
         "pim_after_any_local": sum(r["pim"]["pim_after_any_local"] for r in values),
         "pim_adopted": sum(r["pim"]["pim_adopted_in_regions"] for r in values),
