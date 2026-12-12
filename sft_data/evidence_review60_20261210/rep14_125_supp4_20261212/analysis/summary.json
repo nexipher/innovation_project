@@ -1,0 +1,283 @@
+{
+ "schema": "rep14_125_supplement/1",
+ "metrics": {
+  "n": 4,
+  "correct": 4,
+  "abstain": 0,
+  "real_n": 0,
+  "real_correct": 0,
+  "real_fp": 0,
+  "real_abstain": 0,
+  "fake_n": 4,
+  "fake_detected": 4,
+  "edited_n": 4,
+  "local_tampered": 4,
+  "local_abstain": 0,
+  "local_not_tampered": 0,
+  "local_fp": 0,
+  "unedited_n": 0,
+  "iou": 0.7285,
+  "both_correct": 4,
+  "calls": 5,
+  "call_distribution": {
+   "1": 3,
+   "2": 1
+  },
+  "mean_calls": 1.25,
+  "local_coverage": 4,
+  "local_coverage_edited": 4,
+  "local_coverage_unedited": 0,
+  "turns": 12,
+  "generated_tokens": 5058,
+  "truncated_calls": 0,
+  "format_retries": 0,
+  "elapsed": 262.2,
+  "probe_calls": 1,
+  "trufor_calls": 2,
+  "pim_calls": 2,
+  "probe_first": 1,
+  "trufor_first": 1,
+  "pim_first": 2,
+  "expert_count_distribution": {
+   "1": 3,
+   "2": 1
+  },
+  "pim_after_trufor": 0,
+  "pim_after_any_local": 0,
+  "pim_adopted": 2,
+  "last_check_total": 3,
+  "closure_reviews": 3,
+  "closure_retest": 0,
+  "closure_explain": 3,
+  "validation_rewrite_success": 0,
+  "validation_failed": 0,
+  "validation_ungrounded_downgrade": 0,
+  "validation_local_downgrade": 0,
+  "local_tampered_overall_not_fake": 0,
+  "strong_signal_not_local_tampered": 0
+ },
+ "rows": [
+  {
+   "sample_id": "columbia__canonxt_kodakdcs330_sub_11__edited",
+   "dataset": "Columbia",
+   "truth": "Fake",
+   "truth_local": "Tampered",
+   "verdict": "Fake",
+   "local": "Tampered",
+   "calls": 1,
+   "order": [
+    "trufor"
+   ],
+   "local_measured": true,
+   "local_tools": [
+    "trufor"
+   ],
+   "strong_signal": true,
+   "iou": 0.9566,
+   "turns": 2,
+   "generated_tokens": 673,
+   "truncated_calls": 0,
+   "format_retries": 0,
+   "elapsed": 38.0,
+   "region_count": 1,
+   "pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "trufor"
+    ]
+   },
+   "review": {
+    "last_check_total": 0,
+    "last_check_kinds": {},
+    "closure_review": 0,
+    "closure_retest": 0,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "validation_local_downgrade": false,
+   "report": "工具状态：已测量 trufor(E-25eead93e2)；失败 无；未调用 probe、pim。 图像中黄色橡皮鸭区域存在强局部异常响应，支持局部编辑或替换，整体图像为 Fake。",
+   "synthesis": "图像中黄色橡皮鸭区域（[264, 692, 630, 973]）存在极强局部异常响应（0.993）且可靠性高（0.988），覆盖完整物体，支持局部编辑或替换假设。无具体反证，可支持局部 Tampered。整体图像真伪未测，但局部 Tampered 已足够支持整体 Fake。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_125_supp4_20261212/traces/forensic_sft_session_20261212_172212_canonxt_kodakdcs330_sub_11__spliced.json"
+  },
+  {
+   "sample_id": "columbia__canong3_kodakdcs330_sub_18__edited",
+   "dataset": "Columbia",
+   "truth": "Fake",
+   "truth_local": "Tampered",
+   "verdict": "Fake",
+   "local": "Tampered",
+   "calls": 1,
+   "order": [
+    "pim"
+   ],
+   "local_measured": true,
+   "local_tools": [
+    "pim"
+   ],
+   "strong_signal": true,
+   "iou": 0.8374,
+   "turns": 4,
+   "generated_tokens": 1843,
+   "truncated_calls": 0,
+   "format_retries": 0,
+   "elapsed": 83.14,
+   "region_count": 1,
+   "pim": {
+    "pim_called": true,
+    "pim_first": true,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [
+     "E-66696cab3e"
+    ],
+    "pim_adopted_in_regions": true,
+    "order": [
+     "pim"
+    ]
+   },
+   "review": {
+    "last_check_total": 2,
+    "last_check_kinds": {
+     "closure_review": 2
+    },
+    "closure_review": 2,
+    "closure_retest": 0,
+    "closure_explain": 2,
+    "validation_status": "pass_after_correction",
+    "validation_failed": false,
+    "validation_original_local": "Tampered",
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": true,
+    "validation_checks": 2
+   },
+   "validation_local_downgrade": false,
+   "report": "工具状态：已测量 pim(E-66696cab3e)；失败 无；未调用 probe、trufor。 图像下方区域存在局部编辑嫌疑，PIM 异常响应强度高（0.861），覆盖完整植物与花盆，边界过渡不自然，支持局部 Tampered 判断。根据项目规则，局部 Tampered 时总体 verdict 必须为 Fake，故整体 verdict 为 Fake。",
+   "synthesis": "图像下方区域（bbox [641, 120, 1000, 863]）存在明显局部编辑嫌疑：PIM 异常响应强度高（0.861），覆盖完整植物与花盆，边界过渡不自然，支持局部 Tampered 判断。根据项目规则，局部 Tampered 时总体 verdict 必须为 Fake，故整体 verdict 为 Fake。PIM 为唯一局部测量工具，其高响应覆盖完整物体且原图结构异常，足以支持局部编辑，但未测整图真伪，故无法确认整体真伪，但局部 Tampered 优先于整图真伪判断。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_125_supp4_20261212/traces/forensic_sft_session_20261212_172250_canong3_kodakdcs330_sub_18__spliced.json"
+  },
+  {
+   "sample_id": "columbia__canong3_kodakdcs330_sub_04__edited",
+   "dataset": "Columbia",
+   "truth": "Fake",
+   "truth_local": "Tampered",
+   "verdict": "Fake",
+   "local": "Tampered",
+   "calls": 1,
+   "order": [
+    "pim"
+   ],
+   "local_measured": true,
+   "local_tools": [
+    "pim"
+   ],
+   "strong_signal": true,
+   "iou": 0.9785,
+   "turns": 3,
+   "generated_tokens": 1533,
+   "truncated_calls": 0,
+   "format_retries": 0,
+   "elapsed": 66.94,
+   "region_count": 1,
+   "pim": {
+    "pim_called": true,
+    "pim_first": true,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [
+     "E-1b40afb032"
+    ],
+    "pim_adopted_in_regions": true,
+    "order": [
+     "pim"
+    ]
+   },
+   "review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 0,
+    "closure_explain": 1,
+    "validation_status": "pass_after_correction",
+    "validation_failed": false,
+    "validation_original_local": "Tampered",
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": true,
+    "validation_checks": 2
+   },
+   "validation_local_downgrade": false,
+   "report": "工具状态：已测量 pim(E-1b40afb032)；失败 无；未调用 probe、trufor。 图像中圆形孔洞区域（bbox [0, 0, 620, 539]）经 PIM 检测显示异常响应极强（0.953），覆盖完整孔洞，孔洞内物体与边缘过渡不自然，符合局部替换特征，支持局部 Tampered 判断。根据项目规则，确认局部 Tampered 时，总体 verdict 必须为 Fake。因此，尽管整图真伪尚未测量，但局部 Tampered 已足够支持总体 Fake。剩余不确定性在于整图真伪未测，但不影响局部 Tampered 和总体 Fake 的结论。",
+   "synthesis": "图像中圆形孔洞区域（bbox [0, 0, 620, 539]）经 PIM 检测显示异常响应极强（0.953），覆盖完整孔洞，孔洞内物体与边缘过渡不自然，符合局部替换特征，支持局部 Tampered 判断。根据项目规则，确认局部 Tampered 时，总体 verdict 必须为 Fake。因此，尽管整图真伪尚未测量，但局部 Tampered 已足够支持总体 Fake。剩余不确定性在于整图真伪未测，但不影响局部 Tampered 和总体 Fake 的结论。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_125_supp4_20261212/traces/forensic_sft_session_20261212_172414_canong3_kodakdcs330_sub_04__spliced.json"
+  },
+  {
+   "sample_id": "eb_gen_016_letter_style_real__edited",
+   "dataset": "EditBench",
+   "truth": "Fake",
+   "truth_local": "Tampered",
+   "verdict": "Fake",
+   "local": "Tampered",
+   "calls": 2,
+   "order": [
+    "probe",
+    "trufor"
+   ],
+   "local_measured": true,
+   "local_tools": [
+    "trufor"
+   ],
+   "strong_signal": true,
+   "iou": 0.1415,
+   "turns": 3,
+   "generated_tokens": 1009,
+   "truncated_calls": 0,
+   "format_retries": 0,
+   "elapsed": 74.17,
+   "region_count": 1,
+   "pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "review": {
+    "last_check_total": 0,
+    "last_check_kinds": {},
+    "closure_review": 0,
+    "closure_retest": 0,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "validation_local_downgrade": false,
+   "report": "工具状态：已测量 probe(E-584c4c3e1c)、trufor(E-17b515705d)；失败 无；未调用 pim。 图像整体未被判定为 AI 生成（probe 分数 0.2503），但局部存在编辑嫌疑。TruFor 在向日葵区域检测到明显异常响应（0.765），结合原图中向日葵颜色过于鲜艳、边缘不自然、与砖墙纹理轻微不协调等视觉异常，支持局部编辑。因此，图像整体判定为 Fake，局部编辑已确认。",
+   "synthesis": "图像整体由 probe 判定为 Real（AI 生成概率 0.2503），但 TruFor 在向日葵区域检测到明显异常响应（0.765）且可靠性中等，结合原图中向日葵颜色过于鲜艳、边缘不自然、与砖墙纹理轻微不协调等视觉异常，支持局部编辑嫌疑。因此，尽管整图未被判定为 AI 生成，但局部内容存在编辑，整体判定为 Fake。剩余不确定性在于编辑的具体方式（插入、替换等）和编辑范围是否完整，但现有证据已足够支持局部 Tampered 的结论。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_125_supp4_20261212/traces/forensic_sft_session_20261212_172521_eb_gen_016_letter_style_real__edited.json"
+  }
+ ]
+}
