@@ -1,0 +1,143 @@
+[
+ {
+  "sample_id": "columbia__canonxt_kodakdcs330_sub_11__edited",
+  "dataset": "Columbia",
+  "group": "subtle",
+  "class": "edited",
+  "variant": "edited",
+  "pair_id": "columbia__canonxt_kodakdcs330_sub_11",
+  "source_id": "canonxt_kodakdcs330_sub_11",
+  "label": "Fake",
+  "whole_image_generation": "Real",
+  "local_manipulation": "Not tampered",
+  "path": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/columbia_q95/canonxt_kodakdcs330_sub_11__spliced.jpg",
+  "mask_path": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/columbia_masks/canonxt_kodakdcs330_sub_11__camera2.png",
+  "mask_fraction": 0.073564,
+  "note": "Columbia Uncompressed spliced; q95 generated locally",
+  "batch": 2,
+  "record_schema": "deep_eval7/1",
+  "arm": "rep14_121_validation_nolastcheck",
+  "adapter": null,
+  "verdict": "Real",
+  "whole_image_generation_semantics": "overall_truth",
+  "output_schema": "deep_overall_truth_v1",
+  "certainty": "High",
+  "report": "工具状态：已测量 trufor(E-25eead93e2)；失败 无；未调用 probe、pim。 图像整体为真实拍摄，未检测到任何局部内容篡改。TruFor 在 [264, 692, 630, 973] 区域检测到极强的局部篡改信号（anomaly_score=0.999988，响应 0.993，可靠性 0.988），但该区域原图内容为书架上书籍与玻璃器皿的模糊背景，无任何物体或文字被添加、删除或替换的迹象。异常响应与原图内容完全不匹配，且该区域无任何自然边缘或纹理可解释此高响应。因此，该异常响应极可能源于图像合成或AI生成，而非真实局部编辑。由于未检测到任何真实内容的篡改，且异常响应无对应原图结构，局部编辑结论应为 Not tampered。整图真伪尚未测量，无法判断整体是否为AI生成。综合判断：图像整体为真实拍摄，但局部存在AI合成痕迹，故整体为 Real，局部为 Not tampered。",
+  "synthesis": "图像整体为真实拍摄，未检测到任何局部内容篡改。TruFor 在 [264, 692, 630, 973] 区域检测到极强的局部篡改信号（anomaly_score=0.999988，响应 0.993，可靠性 0.988），但该区域原图内容为书架上书籍与玻璃器皿的模糊背景，无任何物体或文字被添加、删除或替换的迹象。异常响应与原图内容完全不匹配，且该区域无任何自然边缘或纹理可解释此高响应。因此，该异常响应极可能源于图像合成或AI生成，而非真实局部编辑。由于未检测到任何真实内容的篡改，且异常响应无对应原图结构，局部编辑结论应为 Not tampered。整图真伪尚未测量，无法判断整体是否为AI生成。综合判断：图像整体为真实拍摄，但局部存在AI合成痕迹，故整体为 Real，局部为 Not tampered。",
+  "tool_status": {
+   "measured": [
+    {
+     "tool": "trufor",
+     "source": "trufor_expert",
+     "evidence_id": "E-25eead93e2"
+    }
+   ],
+   "failed": [],
+   "not_called": [
+    {
+     "tool": "probe",
+     "source": "probe_dino_expert"
+    },
+    {
+     "tool": "pim",
+     "source": "pim_expert"
+    }
+   ],
+   "text": "工具状态：已测量 trufor(E-25eead93e2)；失败 无；未调用 probe、pim。"
+  },
+  "candidate_assessment_check": null,
+  "first_tool": "trufor",
+  "executed_order": [
+   "trufor"
+  ],
+  "probe_score": null,
+  "trufor_score": 0.999988,
+  "pim_called": false,
+  "pim_map_stats": null,
+  "local_followup_hints": [
+   {
+    "after_expert": "trufor_expert",
+    "other_tools": [
+     "pim"
+    ]
+   }
+  ],
+  "candidate_followup_hints": [],
+  "last_check_checks": [],
+  "last_check_unresolved": null,
+  "verdict_validation": {
+   "status": "pass",
+   "checks": [
+    {
+     "turn": 2,
+     "status": "pass",
+     "candidate_verdict": "Real",
+     "candidate_local": "Not tampered",
+     "reason": null,
+     "feedback": null
+    }
+   ],
+   "original_output": null,
+   "original_verdict": null,
+   "original_local": null,
+   "final_output": "<reasoning>\nTruFor 在 [264, 692, 630, 973] 区域检测到极强的局部篡改信号（anomaly_score=0.999988，响应 0.993，可靠性 0.988），该区域原图内容为书架上书籍与玻璃器皿的模糊背景，无任何物体或文字被添加、删除或替换的迹象。异常响应与原图内容完全不匹配，且该区域无任何自然边缘或纹理可解释此高响应。因此，该异常响应极可能源于图像合成或AI生成，而非真实局部编辑。由于未检测到任何真实内容的篡改，且异常响应无对应原图结构，局部编辑结论应为 Not tampered。整图真伪尚未测量，无法判断整体是否为AI生成。综合判断：图像整体为真实拍摄，但局部存在AI合成痕迹，故整体为 Real，局部为 Not tampered。\n</reasoning>\n<verdict>{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"synthesis\": \"图像整体为真实拍摄，未检测到任何局部内容篡改。TruFor 在 [264, 692, 630, 973] 区域检测到极强的局部篡改信号（anomaly_score=0.999988，响应 0.993，可靠性 0.988），但该区域原图内容为书架上书籍与玻璃器皿的模糊背景，无任何物体或文字被添加、删除或替换的迹象。异常响应与原图内容完全不匹配，且该区域无任何自然边缘或纹理可解释此高响应。因此，该异常响应极可能源于图像合成或AI生成，而非真实局部编辑。由于未检测到任何真实内容的篡改，且异常响应无对应原图结构，局部编辑结论应为 Not tampered。整图真伪尚未测量，无法判断整体是否为AI生成。综合判断：图像整体为真实拍摄，但局部存在AI合成痕迹，故整体为 Real，局部为 Not tampered。\", \"report\": \"图像整体为真实拍摄，未检测到任何局部内容篡改。TruFor 在 [264, 692, 630, 973] 区域检测到极强的局部篡改信号（anomaly_score=0.999988，响应 0.993，可靠性 0.988），但该区域原图内容为书架上书籍与玻璃器皿的模糊背景，无任何物体或文字被添加、删除或替换的迹象。异常响应与原图内容完全不匹配，且该区域无任何自然边缘或纹理可解释此高响应。因此，该异常响应极可能源于图像合成或AI生成，而非真实局部编辑。由于未检测到任何真实内容的篡改，且异常响应无对应原图结构，局部编辑结论应为 Not tampered。整图真伪尚未测量，无法判断整体是否为AI生成。综合判断：图像整体为真实拍摄，但局部存在AI合成痕迹，故整体为 Real，局部为 Not tampered。\"}</verdict>",
+   "final_verdict": "Real",
+   "final_local": "Not tampered",
+   "ungrounded_local_downgrade": false,
+   "feedback": null
+  },
+  "verdict_validation_failed": false,
+  "coverage_check": {
+   "status": "not_corrected",
+   "issues": [
+    {
+     "code": "overall_real_with_unmeasured_whole",
+     "severity": "defect",
+     "capability": "whole_image_origin",
+     "tools": [
+      "probe"
+     ],
+     "message": "overall verdict is Real while a whole-image origin tool is unmeasured and still available; an absent local finding is not positive evidence of authentic capture"
+    }
+   ],
+   "feedback": null,
+   "original_output": null,
+   "corrected_output": null,
+   "remaining_issues": [
+    {
+     "code": "overall_real_with_unmeasured_whole",
+     "severity": "defect",
+     "capability": "whole_image_origin",
+     "tools": [
+      "probe"
+     ],
+     "message": "overall verdict is Real while a whole-image origin tool is unmeasured and still available; an absent local finding is not positive evidence of authentic capture"
+    }
+   ]
+  },
+  "joint_verdict_issues": [
+   "coverage: overall_real_with_unmeasured_whole: overall verdict is Real while a whole-image origin tool is unmeasured and still available; an absent local finding is not positive evidence of authentic capture"
+  ],
+  "last_check_feedback": [],
+  "counters": {},
+  "expert_calls": 1,
+  "model_turns": 2,
+  "halting_reason": "model_concluded",
+  "elapsed_s": 47.85,
+  "trace_path": "sft_data/evidence_review60_20261210/rep14_121_validation4_nolastcheck_20261212/traces/forensic_sft_session_20261212_140207_canonxt_kodakdcs330_sub_11__spliced.json",
+  "model_call_attempts": 2,
+  "format_retries": 0,
+  "protocol_violations": 0,
+  "generated_tokens": 952,
+  "thinking_chars": 0,
+  "final_chars": 1620,
+  "truncated_calls": 0,
+  "peak_vram_gb": 19.34,
+  "inference_status": null,
+  "timed_out": false,
+  "inference_failed": false,
+  "thinking_truncated_calls": 0,
+  "thinking_unclosed_calls": 0,
+  "repetition_suspected_calls": 1
+ }
+]
