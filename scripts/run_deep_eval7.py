@@ -208,6 +208,7 @@ def main() -> int:
                     "whole_image_generation_semantics"),
                 "output_schema": verdict.get("output_schema"),
                 "local_manipulation": verdict.get("local_manipulation"),
+                "suspicious_regions": verdict.get("suspicious_regions"),
                 "certainty": verdict.get("certainty"),
                 "report": verdict.get("report"),
                 "synthesis": verdict.get("synthesis"),
