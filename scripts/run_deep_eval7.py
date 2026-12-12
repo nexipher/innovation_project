@@ -287,6 +287,8 @@ def main() -> int:
                 "halting_reason": result.get("halting_reason"),
                 "elapsed_s": elapsed,
                 "trace_path": str(trace_path.relative_to(ROOT)),
+                "local_context_margin": float(
+                    os.environ.get("FORENSIC_LOCAL_CONTEXT_MARGIN", "0.25")),
             }
             model_calls = meta.get("model_calls") or []
             gen_stats = [
@@ -394,6 +396,8 @@ def main() -> int:
             "FORENSIC_EVIDENCE_PRESENTATION", ""),
         "evidence_artifact_paths": os.environ.get(
             "FORENSIC_VISIBLE_ARTIFACT_PATHS", "basename"),
+        "local_context_margin": float(
+            os.environ.get("FORENSIC_LOCAL_CONTEXT_MARGIN", "0.25")),
         "deep_pim_guidance": os.environ.get(
             "FORENSIC_DEEP_PIM_GUIDANCE", "1"),
         "tools": ["probe", "trufor", "pim"],

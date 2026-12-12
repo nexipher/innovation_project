@@ -69,6 +69,32 @@ RECIPE_VERSION = "trufor-v1"
 DEFAULT_RESULTS_DIR = os.path.join(PROJECT_ROOT, "calibration", "trufor_raw")
 
 
+def expand_context_bbox(bbox: List[int], width: int, height: int,
+                        margin: float) -> List[int]:
+    """Expand a pixel bbox by ``margin`` of its width/height on every side.
+
+    Used only for the visual inspection crop: the candidate bbox, its
+    normalized coordinates and all region statistics remain the actual
+    hotspot.  The expanded crop adds surrounding context for lighting,
+    boundary and scene analysis.  Clipped to the source frame.
+    """
+    try:
+        margin = max(0.0, min(1.0, float(margin)))
+    except (TypeError, ValueError):
+        margin = 0.0
+    ymin, xmin, ymax, xmax = [int(round(float(v))) for v in bbox]
+    ymin = max(0, min(height - 1, ymin))
+    xmin = max(0, min(width - 1, xmin))
+    ymax = max(ymin + 1, min(height, ymax))
+    xmax = max(xmin + 1, min(width, xmax))
+    if margin <= 0:
+        return [ymin, xmin, ymax, xmax]
+    pad_y = int(round((ymax - ymin) * margin))
+    pad_x = int(round((xmax - xmin) * margin))
+    return [max(0, ymin - pad_y), max(0, xmin - pad_x),
+            min(height, ymax + pad_y), min(width, xmax + pad_x)]
+
+
 class TruForCUDAOutOfMemory(RuntimeError):
     """The TruFor child process failed on a CUDA allocation.
 
@@ -600,7 +626,8 @@ class TruForExpert(ExternalScoreExpert):
 
     def render_region_artifacts(self, img_bgr: np.ndarray,
                                 region_pixels: Optional[List[int]] = None,
-                                region_normalized: Optional[List[int]] = None):
+                                region_normalized: Optional[List[int]] = None,
+                                context_margin: float = 0.0):
         """
         Render one same-content trio from the *last* measurement.
 
@@ -621,9 +648,16 @@ class TruForExpert(ExternalScoreExpert):
         so low-response/authentic cases do not silently switch to a full-frame
         context view.  Only a missing map falls back to `full_frame`.
 
-        Returns ``(artifacts, layout)``.  ``layout`` records the region in
-        both coordinate systems and the map->source scale, so a reviewer can
-        audit the transform instead of inferring it from the canvas.
+        ``context_margin`` expands only the visual crop by that fraction of
+        the actual region's width/height on each side; the candidate bbox,
+        normalized region and region statistics stay on the actual hotspot.
+        This supplies the surrounding context needed for boundary/lighting
+        analysis without turning the crop boundary into a localization.
+
+        Returns ``(artifacts, layout)``.  ``layout`` records the actual region
+        and the context crop in both coordinate systems, plus the map->source
+        scale, so a reviewer can audit the transform instead of inferring it
+        from the canvas.
         """
         if not self._last:
             return {}, {}
@@ -709,8 +743,9 @@ class TruForExpert(ExternalScoreExpert):
             full = (ymin, xmin, ymax, xmax) == (0, 0, source_h, source_w)
             region_source = "full_frame" if full else "model_bbox"
 
-        full = (ymin, xmin, ymax, xmax) == (0, 0, source_h, source_w)
-        if full:
+        actual_pixels = [ymin, xmin, ymax, xmax]
+        actual_full = (ymin, xmin, ymax, xmax) == (0, 0, source_h, source_w)
+        if actual_full:
             region_source = "full_frame"
         if region_normalized is None or region_source in ("anomaly_peak", "anomaly_region"):
             # Bbox edges divide by the image size; only a pixel *centre*
@@ -726,17 +761,38 @@ class TruForExpert(ExternalScoreExpert):
             region_normalized = [
                 max(0, min(1000, int(v))) for v in region_normalized]
 
-        original_crop = img_bgr[ymin:ymax, xmin:xmax].copy()
-        anomaly_crop = (map_array[ymin:ymax, xmin:xmax]
+        # Context expansion is a view-only operation.  `actual_pixels` and
+        # `region_normalized` remain the candidate; only the delivered crop
+        # grows so boundary, lighting and surrounding scene are visible.
+        crop_pixels = expand_context_bbox(
+            actual_pixels, source_w, source_h, context_margin)
+        cymin, cxmin, cymax, cxmax = crop_pixels
+        crop_normalized = [
+            int(round(cymin / max(1, source_h) * 1000)),
+            int(round(cxmin / max(1, source_w) * 1000)),
+            int(round(cymax / max(1, source_h) * 1000)),
+            int(round(cxmax / max(1, source_w) * 1000)),
+        ]
+        context_applied = crop_pixels != actual_pixels
+        original_crop = img_bgr[cymin:cymax, cxmin:cxmax].copy()
+        anomaly_crop = (map_array[cymin:cymax, cxmin:cxmax]
                         if map_array is not None else None)
-        conf_crop = (conf_array[ymin:ymax, xmin:xmax]
+        conf_crop = (conf_array[cymin:cymax, cxmin:cxmax]
                      if conf_array is not None else None)
         crop_h, crop_w = original_crop.shape[:2]
-        if full:
+        if actual_full:
             area_label = "full original-image frame"
             title_suffix = "full frame"
             footer = ("full original-image frame; all three panels share the "
                       "same content size; do not use the frame as a local bbox")
+        elif context_applied:
+            area_label = "expanded same-region context crop"
+            title_suffix = "same region + context"
+            footer = ("expanded same-region context crop; the actual candidate "
+                      "region is inside. The crop adds surrounding context for "
+                      "boundary/lighting/scene analysis; candidate bbox and "
+                      "region statistics remain the actual region, not the "
+                      "crop boundary")
         elif region_source in ("anomaly_peak", "anomaly_region"):
             area_label = "high-response inspection crop"
             title_suffix = "high-response crop"
@@ -787,8 +843,12 @@ class TruForExpert(ExternalScoreExpert):
                 "high_label": high_label,
                 "content_area": area_label,
                 "region_source": region_source,
-                "region_pixels": [ymin, xmin, ymax, xmax],
+                "region_pixels": actual_pixels,
                 "region_normalized_1000": region_normalized,
+                "crop_pixels": crop_pixels,
+                "crop_normalized_1000": crop_normalized,
+                "context_margin": float(context_margin),
+                "context_applied": context_applied,
                 "source_size": [source_h, source_w],
                 "map_size": map_size,
                 "crop_size": [crop_h, crop_w],

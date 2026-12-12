@@ -102,6 +102,10 @@ def test_deep_local_hint_uses_actual_candidates(tmp_path):
     assert "bbox" in note and "同区可靠性" in note
     assert "分档只解释专家证据" in note
     assert "候选由你结合原图" in note
+    assert "不要用全图其他" in note
+    assert "区域边界" in note
+    assert "整物体" in note
+    assert "外扩 25%" in note
     assert result["final_verdict"]["verdict"] == "Fake"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
     assert result["final_verdict"]["whole_image_generation"] == "Fake"

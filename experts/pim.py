@@ -346,12 +346,17 @@ class PIMExpert(BaseExpert):
 
     def render_region_artifacts(self, img_bgr: np.ndarray,
                                 region_pixels: Optional[List[int]] = None,
-                                region_normalized: Optional[List[int]] = None):
-        """Original crop + PIM anomaly crop of the same content region."""
+                                region_normalized: Optional[List[int]] = None,
+                                context_margin: float = 0.0):
+        """Original crop + PIM anomaly crop of the same content region.
+
+        ``context_margin`` expands only the visual crop; the candidate bbox
+        and normalized region remain the actual hotspot.
+        """
         if self._last_map is None:
             return {}, {}
         import cv2
-        from experts.trufor import TruForExpert
+        from experts.trufor import TruForExpert, expand_context_bbox
 
         source_h, source_w = img_bgr.shape[:2]
         map_array = self._last_map
@@ -378,14 +383,33 @@ class PIMExpert(BaseExpert):
             region_normalized = [max(0, min(1000, int(v)))
                                  for v in region_normalized]
 
-        original = img_bgr[ymin:ymax, xmin:xmax].copy()
-        anomaly = map_array[ymin:ymax, xmin:xmax]
+        actual_pixels = [ymin, xmin, ymax, xmax]
+        actual_full = (ymin, xmin, ymax, xmax) == (0, 0, source_h, source_w)
+        crop_pixels = expand_context_bbox(
+            actual_pixels, source_w, source_h, context_margin)
+        cymin, cxmin, cymax, cxmax = crop_pixels
+        crop_normalized = [
+            int(round(cymin / max(1, source_h) * 1000)),
+            int(round(cxmin / max(1, source_w) * 1000)),
+            int(round(cymax / max(1, source_h) * 1000)),
+            int(round(cxmax / max(1, source_w) * 1000)),
+        ]
+        context_applied = crop_pixels != actual_pixels
+        original = img_bgr[cymin:cymax, cxmin:cxmax].copy()
+        anomaly = map_array[cymin:cymax, cxmin:cxmax]
         crop_h, crop_w = original.shape[:2]
-        if region_source == "full_frame":
+        if actual_full:
             area = "full original-image frame"
             suffix = "full frame"
             footer = ("full original-image frame; the two panels share the same "
                       "content size; do not use the frame as a local bbox")
+        elif context_applied:
+            area = "expanded same-region context crop"
+            suffix = "same region + context"
+            footer = ("expanded same-region context crop; the actual candidate "
+                      "region is inside. The crop adds surrounding context; "
+                      "candidate bbox and region statistics remain the actual "
+                      "region, not the crop boundary")
         elif region_source in ("anomaly_peak", "anomaly_region"):
             area = "high-response inspection crop"
             suffix = "high-response crop"
@@ -420,8 +444,12 @@ class PIMExpert(BaseExpert):
                 "high_label": high_label,
                 "content_area": area,
                 "region_source": region_source,
-                "region_pixels": [ymin, xmin, ymax, xmax],
+                "region_pixels": actual_pixels,
                 "region_normalized_1000": region_normalized,
+                "crop_pixels": crop_pixels,
+                "crop_normalized_1000": crop_normalized,
+                "context_margin": float(context_margin),
+                "context_applied": context_applied,
                 "source_size": [source_h, source_w],
                 "map_size": [int(map_array.shape[0]), int(map_array.shape[1])],
                 "crop_size": [crop_h, crop_w],
@@ -432,7 +460,8 @@ class PIMExpert(BaseExpert):
                                 region_pixels: Optional[List[int]] = None,
                                 region_normalized: Optional[List[int]] = None,
                                 trufor_map: Optional[np.ndarray] = None,
-                                trufor_conf: Optional[np.ndarray] = None):
+                                trufor_conf: Optional[np.ndarray] = None,
+                                context_margin: float = 0.0):
         """Render one aligned evidence board for PIM + prior TruFor maps.
 
         The crop covers both the model's requested region and PIM's actual
@@ -446,7 +475,7 @@ class PIMExpert(BaseExpert):
         if self._last_map is None:
             return {}, {}
         import cv2
-        from experts.trufor import TruForExpert
+        from experts.trufor import TruForExpert, expand_context_bbox
 
         source_h, source_w = img_bgr.shape[:2]
 
@@ -505,15 +534,23 @@ class PIMExpert(BaseExpert):
                      max(request[3], response[3])]
         pad = max(4, int(round(min(union[2] - union[0],
                                    union[3] - union[1]) * 0.05)))
-        union = [max(0, union[0] - pad), max(0, union[1] - pad),
-                 min(source_h, union[2] + pad), min(source_w, union[3] + pad)]
-        ymin, xmin, ymax, xmax = union
-        if ymax <= ymin or xmax <= xmin:
-            ymin, xmin, ymax, xmax = 0, 0, source_h, source_w
-        union_norm = _norm_bbox([ymin, xmin, ymax, xmax], source_w, source_h)
-        full = (ymin, xmin, ymax, xmax) == (0, 0, source_h, source_w)
+        actual_union = [max(0, union[0] - pad), max(0, union[1] - pad),
+                        min(source_h, union[2] + pad),
+                        min(source_w, union[3] + pad)]
+        if (actual_union[2] <= actual_union[0]
+                or actual_union[3] <= actual_union[1]):
+            actual_union = [0, 0, source_h, source_w]
+        actual_full = actual_union == [0, 0, source_h, source_w]
+        union_norm = _norm_bbox(actual_union, source_w, source_h)
+        # Expand only the visual board; the requested/response overlays and
+        # the candidate region remain the actual boxes above.
+        crop_pixels = expand_context_bbox(
+            actual_union, source_w, source_h, context_margin)
+        ymin, xmin, ymax, xmax = crop_pixels
+        crop_normalized = _norm_bbox(crop_pixels, source_w, source_h)
+        context_applied = crop_pixels != actual_union
         region_source = (
-            "full_frame" if full else
+            "full_frame" if actual_full else
             ("aligned_requested_and_response" if model_requested else
              ("expert_high_response" if high_count else "anomaly_peak_fallback")))
         request_overlay = request if model_requested else None
@@ -567,10 +604,12 @@ class PIMExpert(BaseExpert):
                  "HIGH reliability (red)", "LOW reliability (blue)", True))
 
         footer = (
-            "green box = requested region; white box = PIM high-response bbox; "
-            "all panels share one content crop" if model_requested else
-            "no model bbox: no green requested-region box; white box = PIM "
-            "high-response bbox; all panels share one content crop")
+            ("green box = requested region; white box = PIM high-response bbox; "
+             "all panels share one content crop" if model_requested else
+             "no model bbox: no green requested-region box; white box = PIM "
+             "high-response bbox; all panels share one content crop")
+            + ("; crop expands the actual region for surrounding context"
+               if context_applied else ""))
         artifacts: Dict[str, np.ndarray] = {}
         layout: Dict[str, dict] = {}
         crop_h, crop_w = ymax - ymin, xmax - xmin
@@ -588,13 +627,17 @@ class PIMExpert(BaseExpert):
                 "low_label": low_label,
                 "high_label": high_label,
                 "content_area": (
-                    "full original-image frame" if full
-                    else ("aligned requested region + PIM response crop"
+                    "full original-image frame" if actual_full
+                    else ("aligned requested region + PIM response context crop"
                           if model_requested
-                          else "PIM high-response region crop")),
+                          else "PIM high-response region context crop")),
                 "region_source": region_source,
-                "region_pixels": [ymin, xmin, ymax, xmax],
+                "region_pixels": actual_union,
                 "region_normalized_1000": union_norm,
+                "crop_pixels": crop_pixels,
+                "crop_normalized_1000": crop_normalized,
+                "context_margin": float(context_margin),
+                "context_applied": context_applied,
                 "model_requested_region": model_requested,
                 "requested_region_pixels": request if model_requested else None,
                 "requested_region_normalized_1000": request_norm,

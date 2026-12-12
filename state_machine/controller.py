@@ -59,6 +59,16 @@ from state_machine.halting_v2 import HaltingPolicyV2
 from state_machine.halting_v3 import MODEL_CONFIDENCE_FALLBACK, HaltingPolicyV3
 
 
+def _local_context_margin() -> float:
+    """Fraction added on each side of a local evidence crop (visual only)."""
+    raw = os.environ.get("FORENSIC_LOCAL_CONTEXT_MARGIN", "0.25")
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return 0.25
+    return max(0.0, min(1.0, value))
+
+
 def _model_confidence(value) -> float:
     """
     The model's own confidence, as it wrote it.
@@ -1479,6 +1489,7 @@ class ForensicStateMachine:
         self._logger = logger or SessionLogger()
         self._evidence_injection = evidence_injection
         self._allow_exploration = allow_exploration
+        self._local_context_margin = _local_context_margin()
 
         # 参考后验只属于 v1/v2 复算；v3 没有读者，就不加载校准表——"关闭"必须是
         # 真的不读。这里按**运行中的策略**求值（策略可在运行时切换），不是 import 时常量。
@@ -2189,7 +2200,8 @@ class ForensicStateMachine:
                                     panels, model_layout = render_aligned(
                                         img, requested_pixels, requested_norm,
                                         trufor_maps.get("map"),
-                                        trufor_maps.get("conf"))
+                                        trufor_maps.get("conf"),
+                                        context_margin=self._local_context_margin)
                                     if panels:
                                         evidence_token["aligned_evidence"] = True
                             if not panels:
@@ -2209,7 +2221,8 @@ class ForensicStateMachine:
                                         transform.get("region_normalized_1000")
                                         if rel_bbox is not None else None)
                                     panels, model_layout = render_region(
-                                        img, region_arg, normalized_arg)
+                                        img, region_arg, normalized_arg,
+                                        context_margin=self._local_context_margin)
                             for panel_name, panel_image in panels.items():
                                 rel = self._save_artifact(
                                     panel_image, evidence_id,
@@ -4455,9 +4468,21 @@ class ForensicStateMachine:
 
         parts.append(
             "分档只解释专家证据，不是标签。候选由你结合原图和本区域证据"
-            "自行判断；若采纳局部 Tampered，在 suspicious_regions 写清 bbox、"
-            "原图内容和对应 evidence_id；若排除，说明原图中与该热区位置和"
-            "形状相符的具体结构。")
+            "自行判断；先确认候选 bbox 内实际覆盖的原图内容，不要用全图其他"
+            "显著物体替代，再按区域内部（内容/纹理/结构）、区域边界（热区与"
+            "物体轮廓、接缝、切边、光晕、遮挡/过渡）、周边环境（光照/阴影/"
+            "透视/比例/景深/色彩）三层判断。高可靠性响应覆盖整物体且热区轮廓"
+            "一致时，考虑整物体拼接/插入/替换；物体内部自然、画面协调不能单独"
+            "排除。强响应+高同区可靠性+具体内容区域可支持 Tampered；无可见编辑"
+            "痕迹不是拒绝专家证据的理由；水印/自然边缘/纹理/压缩伪影必须与热区"
+            "位置、形状、范围相符；找不到合理非编辑解释时保留专家证据支持。"
+            "允许一般编辑方式假设，不要编造可见异常或具体步骤。若同区可靠性不足、"
+            "覆盖不完整或定位不清且 PIM 能解决具体疑点，可考虑 PIM 复核；不强制。"
+            f"附件裁剪会在实际候选区域外扩 {self._local_context_margin:.0%} 作为"
+            "周边上下文；候选定位、区域统计和 suspicious_regions 仍使用实际 bbox，"
+            "不是裁剪边界。若采纳局部"
+            " Tampered，在 suspicious_regions 写清 bbox、原图内容和对应 evidence_id；"
+            "若排除，说明原图中与该热区位置和形状相符的具体结构。")
         note = "[System: 深判局部证据提示：" + image_line + "".join(parts) + "]"
         return {
             "note": note,

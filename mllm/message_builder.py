@@ -244,13 +244,33 @@ DEEP_COMPACT_PIM = (
 
 DEEP_COMPACT_LOCAL_EXPLANATION = (
     "\nLOCAL EVIDENCE EXPLANATION (deep mode): first name the original content "
-    "under the candidate region, then state what the expert actually measured: "
-    "for TruFor, the region response and same-region reliability separately; "
-    "for PIM, the hotspot's position, extent and covered content. Local edits "
-    "may be invisible. A watermark, natural edge or texture exclusion must "
-    "match the actual hotspot and visible structure, not a different region; "
-    "it does not explain a different independent content hotspot. The field "
-    "meanings below are fixed; do not restate them.\n")
+    "under the candidate bbox, using the actual candidate region rather than the "
+    "most salient object elsewhere in the full image; then state what the expert "
+    "actually measured: for TruFor, the region response and same-region "
+    "reliability separately; for PIM, the hotspot's position, extent and covered "
+    "content. Local edits may be invisible.\n"
+    "Analyze the candidate at three spatial levels:\n"
+    "- INTERIOR: object content, texture and structure.\n"
+    "- BOUNDARY: whether the response follows the object outline; seam, cutout, "
+    "halo, occlusion and transition/edge continuity.\n"
+    "- SURROUNDING: lighting, shadow, perspective, scale, depth of field and "
+    "colour relative to the scene.\n"
+    "A high-reliability response may cover a whole edited object. Natural "
+    "interior texture, a real-looking object, or visual harmony with the scene "
+    "cannot alone exclude a whole-object splice, insertion or replacement; when "
+    "a high-reliability response covers a whole object and the hotspot outline "
+    "is spatially consistent with the object outline, consider that hypothesis.\n"
+    "A strong region response plus high same-region reliability and a concrete "
+    "content region can jointly support Tampered. A watermark, natural edge, "
+    "texture or compression-artifact explanation must match the actual hotspot "
+    "and visible structure in position, shape and extent; a matching specific "
+    "structure is concrete counter-evidence, while a different-region "
+    "explanation does not explain this hotspot. If no reasonable non-edit "
+    "explanation is found, retain the expert evidence's support. Sufficient "
+    "expert evidence can support Tampered even with no visible edit; report the "
+    "visual absence honestly. Do not invent visual anomalies or a specific edit "
+    "process; a general splice/insertion/replacement hypothesis is allowed. "
+    "The field meanings below are fixed; do not restate them.\n")
 
 
 DEEP_FIELD_SEMANTICS = (
@@ -284,7 +304,11 @@ DEEP_COMPACT_GUIDANCE = (
     "- Whole-image generation and local editing may be hard to see. Absence of a "
     "visible artefact cannot by itself reject strong expert evidence.\n"
     "- TruFor and PIM are independent local measurements; either may be called "
-    "first and either may review the other.\n"
+    "first and either may review the other. If the TruFor hotspot has a concrete "
+    "suspicion but same-region reliability is not high, its coverage is incomplete "
+    "or localization is unclear, consider whether PIM can resolve that specific "
+    "point or improve localization; PIM first may also be reviewed by TruFor. "
+    "This is a judgment, not a forced call.\n"
     "- Sufficient evidence from one expert can support a conclusion for the "
     "target that expert measured. A whole-image score alone does not complete "
     "the local investigation; sufficient local evidence can support local "
@@ -339,7 +363,10 @@ DEEP_COMPACT_EVIDENCE = (
     "content region; bbox values are normalized [0,1000]. A bright map region "
     "is a candidate, not proof. `visual_artifacts` are tool-produced images "
     "delivered with the token; check the original crop, anomaly map and "
-    "reliability map at the same content location.\n")
+    "reliability map at the same content location. When `artifact_layout."
+    "context_applied` is true, the crop also shows surrounding context around "
+    "the actual candidate region; `region_normalized_1000` is the candidate, "
+    "not the crop boundary.\n")
 
 
 DEEP_COMPACT_RULES = (

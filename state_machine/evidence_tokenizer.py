@@ -575,6 +575,8 @@ class EvidenceTokenizer:
                         continue
                     region = item.get("region_normalized_1000")
                     source = item.get("region_source")
+                    context_margin = item.get("context_margin") or 0.0
+                    context_applied = bool(item.get("context_applied"))
                     full = (not region
                             or list(region) == [0, 0, 1000, 1000]
                             or source == "full_frame")
@@ -624,6 +626,8 @@ class EvidenceTokenizer:
                         inspection_note = (
                             "This is the inspection crop requested by your own "
                             "call; the three panels share it.")
+                    if context_applied:
+                        content_area = content_area + " with surrounding context"
                     visible["artifact_layout"][name] = {
                         "title": item.get("title"),
                         "low_colour": item.get("low_colour"),
@@ -633,6 +637,8 @@ class EvidenceTokenizer:
                         "content_area": content_area,
                         "inspection_region_source": source,
                         "region_normalized_1000": visible_region,
+                        "context_margin": context_margin,
+                        "context_applied": context_applied,
                         **({"requested_region_normalized_1000": item.get(
                             "requested_region_normalized_1000")}
                            if item.get("requested_region_normalized_1000") is not None
@@ -646,7 +652,14 @@ class EvidenceTokenizer:
                         "note": ("The panels show the SAME content region at the "
                                  "same content size. Titles and legends are "
                                  "outside the content. Never use a pixel size or "
-                                 "layout value as a bbox. " + inspection_note),
+                                 "layout value as a bbox. "
+                                 + ("The crop expands the actual candidate region "
+                                    f"by {float(context_margin):.0%} of its width/"
+                                    "height on each side to show surrounding "
+                                    "context; `region_normalized_1000` is the "
+                                    "actual candidate, not the crop boundary. "
+                                    if context_applied else "")
+                                 + inspection_note),
                     }
             candidates = token.get("candidate_regions")
             if isinstance(candidates, list):
@@ -818,6 +831,20 @@ class EvidenceTokenizer:
                         "dimensions and layout values are not bboxes. The map is "
                         "not a whole-image generation score."
                     )
+            context_values = [
+                float(item.get("context_margin") or 0.0)
+                for item in layout_source.values()
+                if isinstance(item, dict) and item.get("context_applied")
+            ]
+            if context_values and visible.get("artifact_meaning"):
+                visible["artifact_meaning"] = (
+                    visible["artifact_meaning"].rstrip()
+                    + " The delivered crop expands the actual candidate region "
+                    f"by {max(context_values):.0%} on each side to show "
+                    "surrounding context; the candidate bbox and region "
+                    "statistics remain the actual hotspot, not the crop "
+                    "boundary."
+                )
             summary = token.get("region_summary")
             if isinstance(summary, dict):
                 # Region-level summary computed from the delivered maps for

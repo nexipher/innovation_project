@@ -1,4 +1,4 @@
-"""Fast mode keeps the §14.84 prompt/evidence wording; deep stays §14.100."""
+"""Fast mode keeps the §14.84 prompt/evidence wording; deep tracks §14.124."""
 
 import hashlib
 
@@ -21,7 +21,7 @@ def _probe_token(raw=0.01):
     }
 
 
-def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_unchanged():
+def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_current():
     fast = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="fast")
     assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "7d4bfa117fab7a84"
@@ -31,7 +31,8 @@ def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_unchanged():
 
     deep = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep")
-    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "be36c334559c1d53"
+    # §14.124 moved the deep prompt with the spatial/whole-object method.
+    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "ee769d1193dc748e"
     assert "a low PROBE score weakens whole-image generation suspicion" in deep
 
 
