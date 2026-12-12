@@ -566,3 +566,16 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | S8 | 补充验证 | **4/4 T/Fake，PIM-only 成功** | 11 TruFor T .9566；18 PIM-only T .8374；04 PIM-only T .9785；016 probe→TruFor T .1415；IoU 均值 .7285；PIM2首调/2采纳；5调用、12轮、5058 tokens、262.2s；无截断/格式失败；LAST CHECK3解释0补测；校验全pass。 |
 | S9 | LAST CHECK/校验/运行 | **全部 pass，PIM无正向** | LAST CHECK16（补测10/解释6）；无标签冲突/重写/最终校验失败/ungrounded 降级；PIM2（19、024 edited，均TruFor后），采纳1，无正向改判；probe15/TruFor12/PIM2；首调probe15/TruFor1/PIM0；局部覆盖12/16（编辑7/8、未编辑5/8）；截断1、格式重试1；无timeout/推理失败。 |
 | S10 | 60/SFT/main | **不扩，不迁移** | C 总体与D同14，但 Fake 11<12、局部T1<3、IoU .1291<.2193、同时3<5，且51724 FP、024字段语义、67476截断未解；本轮不扩60/200、不SFT、不合并main。 |
+
+## T. §14.126 证据采纳 / 主动复核 / 正确结案 SFT 数据准备（2026-12-12）
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| T1 | 训练数据基线与隔离 | **已准备 60 条，未训练** | 基于 §14.115 prompt `b261f28f526fad42`（15,545 chars），PROBE/TruFor/PIM，FIRST LOOK off、LAST CHECK on、candidate exclusion on、context margin 0；保留 §14.121 最终一致性校验/§14.117 basename/§14.123-124 candidate-anchored crop，未迁入 §14.124/125 实验提示。60 个独立 dev 源：AutoSplice 43（28 forged/15 authentic）、GenImage 17（10 Fake/7 Real）、MNW 0（无独立训练划分）；与保留评测 source_id/路径交集 0。 |
+| T2 | 真实证据与教师轨迹 | **60/60 完成，0 failure** | 全部专家调用、证据 token、工具图和控制器反馈为真实 runtime；教师文本人工/脚本构建，`raw_model_output=null`。旧候选复用 6（重新测量并重写监督文本），直接沿用旧轨迹 0，新增源 54。primary A/B/C 各 20；首调 PROBE 22 / TruFor 25 / PIM 13；单/双/三次 11/41/8；双局部 25（T→P 20、P→T 5）；调用 117。标签总体 Fake 37/Real 19/U 4，局部 Tampered 28/Not 19/U 13；28 个 T 区域 mask IoU 均值 .8406、最小 .5647（仅离线）。 |
+| T3 | Dry-run 监督 | **60/60 通过** | 输入 token max 19,465、P50 9,318；图片 3–7；监督 token 56,859；超 20,000 0 条；必需调用/最终 verdict/local 字段均 60/60 被监督。监督占比：PROBE 7.3%、TruFor 10.6%、PIM 11.0%、最终 71.1%。最终结案文本占主导；若首轮 LoRA 动作学习不足，建议按 assistant 轮归一化/动作轮 1.5–2×，不要复制样本或截断报告；本轮不训练。 |
+| T4 | 审核工作台 | **已生成** | `sft_data/sft_evidence60_20261212/review/index.html`：60 条、相对路径、无外部资源；按能力/数据集/首调/复核/最终/局部/状态筛选；通过/需修改/排除/已修改/待审核、备注、导入导出；真值/mask 与模型可见区分开；压缩资源 13 MB、447 文件；原始 66 MB artifacts、180 MB TruFor cache 本地保留不提交。 |
+| T5 | 真实图误响应与冲突样本 | **有意保留，需人工审核** | 51588 热狗、56338 刀刃、46645 画框等真实图高响应按具体自然结构排除；44154/41158/62579 高 PROBE 与局部中等证据冲突，总体保留 Uncertain；GenImage Fake 44–52 局部保留 Uncertain，不写成 Not tampered。审核需确认这些教师解释是否过宽或过保守。 |
+| T6 | MNW 与旧候选 | **限制已记录** | MNW 只有 dev/extension/final，无独立训练划分，本轮 0；6 条旧候选来自旧 train-side 审核，但本轮全部重新测量/重写，未直接沿用旧模型输出；报告明确标注。 |
+| T7 | 训练/正式评测/main | **未启动** | 本轮只准备候选、dry-run 和审核工作台；不训练、不改正式推理、不扩 60/200、不合 main。等待审核通过后再谈 LoRA 配置与 16+4 对照。 |
+

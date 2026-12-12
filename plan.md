@@ -13244,3 +13244,35 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    token 分布、工作台入口和本地目录、后续 LoRA 配置与评测建议。更新
    `KNOWN_ISSUES.md`、`claude_operation_log.md`，提交并推送当前分支。审核通过前
    不启动训练、不扩正式评测。
+
+### §14.126 执行结果（60 条候选，未训练）
+
+- **数据**：115 张 dev 池真实测量后选 60 个独立源：
+  AutoSplice 43（28 forged + 15 authentic）、GenImage 17（10 Fake + 7 Real）、
+  MNW 0（无独立训练划分）。最终 60 条与所有已保留评测清单的 source_id/路径交集均为 0；
+  AutoSplice/GenImage 的 val/test 未使用。产物
+  `sft_data/sft_evidence60_20261212/`。
+- **来源**：旧候选复用 6 条（55310、54029、40745、45713、41158、40323，全部重新测量并
+  重写监督文本）；直接沿用旧模型轨迹 0；本轮新增源 54 条、新增监督文本 54 条。
+- **能力/调用**：primary A/B/C 各 20；首调 PROBE 22 / TruFor 25 / PIM 13；
+  单/双/三次调用 11/41/8；双局部 25 条（TruFor→PIM 20、PIM→TruFor 5）；
+  专家调用共 117（PROBE 32 / TruFor 45 / PIM 40）。
+- **标签**：总体 Fake 37 / Real 19 / Uncertain 4；局部 Tampered 28 / Not tampered 19 /
+  Uncertain 13。28 个局部 Tampered 的候选 bbox 与 mask IoU 均值 0.8406、最小 0.5647
+  （mask 仅离线核对，未进入教师输入）。GenImage Fake 的 9 条局部为 Uncertain，
+  避免把整图生成纹理写成局部编辑证据。
+- **轨迹**：60/60 完成，0 failure；全部真实 PROBE/TruFor/PIM 调用、真实 evidence token、
+  工具图和控制器反馈。§14.115 prompt（15,545 chars，`b261f28f526fad42`）；
+  candidate-anchored crop 保留，context margin 0；未迁入 §14.124/§14.125 实验提示；
+  最终标签一致性校验保留。教师文本由人工/脚本构建，`raw_model_output=null`。
+- **dry-run**：只加载 processor，60 条；输入 token min 7,311 / P50 9,318 / P90 12,627 /
+  max 19,465；图片 3–7（均值 5.12）；监督 token 合计 56,859（均值 947.6）；
+  超 20,000 的 0 条；必需工具调用/最终 verdict/local 标签均 60/60 被监督。
+  监督占比：call_probe 7.3%、call_trufor 10.6%、call_pim 11.0%、最终 71.1%。
+  建议后续按 assistant 轮归一化或动作轮 1.5–2× 权重，本轮不训练、不改参数。
+- **工作台**：`sft_data/sft_evidence60_20261212/review/index.html`，60 条，按能力/数据集/
+  首调/复核/最终/局部/状态筛选，支持通过/需修改/排除/已修改/待审核、备注和导入导出；
+  图片全部相对路径，压缩资源 13 MB；真值与 mask 单独展示。
+- **提交前检查**：`tests/test_sft_evidence60.py` 5 项通过；完整 `pytest -q` **1890 passed, 6 skipped**（2026-12-12）。
+- **边界**：本轮未启动 SFT、未改正式推理策略、未新增控制器规则、未跑正式评测、
+  未合并 main；等待人工审核。完整报告 `sft_data/sft_evidence60_20261212/report.md`。

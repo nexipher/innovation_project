@@ -266,6 +266,9 @@ sft_data/sft_evidence60_20261212/review/index.html
   `sft_data/sft_evidence60_20261212/review/{index.html,assets/,samples.json,README.md}`
 - 代码：`scripts/{prepare,measure,build_plans,build_trajectories,dry_run,build_workbench}_sft_evidence60*.py`；
   测试：`tests/test_sft_evidence60.py`。
+- 验证：`pytest -q` **1890 passed, 6 skipped**（2026-12-12）；`tests/test_sft_evidence60.py`
+  5 项通过；审核页在 jsdom 中执行成功（60 卡、A 筛选 20、状态按钮/备注校验生效）。
+- 提交：代码 `49525675`；数据 `52cc2065`；审核页兼容修复 `6cf68a72`。
 - 限制：
   - 教师轨迹是人工/脚本构建，不是 Base 模型输出；审核页已明确标注；
   - MNW 因无独立训练划分未使用；

@@ -2577,3 +2577,24 @@
 * **关键分析**：51724 authentic 仍 Fake/T（真图FP）：TruFor 墨镜反射 [141,327,547,620] .715/.475，模型明白写出编辑/镜面反射两种解释，却以“反射与真实背景透视/光照/景深不一致”选编辑，未调PIM；024 edited 调PIM后总体U，PROBE .8938 高分段应Fake，字段语义失败；67476 未调PIM且截断1/格式1；44747仅probe无局部；55762/110由D的T退回U，55762 IoU .0409无改善；19 TruFor→PIM T/Fake .9917，PIM支持但未改标签；3aac由D U/U修成Real/U；026 original由U改Not。补充集4/4且18/04 PIM-only成功，说明强证据/PIM能力在强样本可用，但16图的PIM复核无正向改判、局部T从D3降到1。
 * **置信度或遗留待办（TODO）**：可靠性分档使局部过度保守，总体与D同14但Fake 11<12、局部T1<3、IoU .1291<.2193、同时3<5；51724 FP、024高PROBE字段语义、67476截断、44747/024触发未解。**不扩60图，不建议迁移正式管线或锁基线。** 下一步先修高PROBE+局部U总体一致性、镜面反射/遮挡反证、局部测量触发、PIM复核与输出预算，再重跑16图。本轮未扩60/200、未SFT、未合并main，未修改快判。
 * **提交**：基线修复 `49df6862`；提示 `1a137d19`；D对照 `1f3ffb50`；数据 `e43ce217`；文档提交见本 commit。
+
+### [2026-12-12 18:24:37 +0800] - §14.126 证据采纳 / 主动复核 / 正确结案 SFT 数据准备
+
+* **当前操作动作**：新增训练候选池准备、真实专家测量、教师轨迹构建、processor dry-run、审核工作台与静态测试；未启动训练或正式评测。
+* **对应计划锚点**：plan.md §14.126；KNOWN_ISSUES.md T1–T7；sft_data/sft_evidence60_20261212/。
+* **核心变更说明**：
+  1. 从 AutoSplice/GenImage dev 训练侧选取 115 张候选池，按保留评测 source_id/路径排除后选 60 个独立源；MNW 因只有 dev/extension/final、无独立训练划分不进入训练。
+  2. 用真实 PROBE/TruFor/PIM 测量 115 张池和 6 条旧候选；构建 60 条多轮教师轨迹，调用/证据/工具图/控制器反馈均为真实 runtime，教师文本明确标注为脚本构建（raw_model_output=null），不直接沿用旧模型轨迹。
+  3. 采用 §14.115 prompt（15,545 chars，b261f28f526fad42）；保留 §14.121 最终标签一致性、§14.117 basename 路径、candidate-anchored 裁剪；context margin=0，不迁入 §14.124/125 实验提示。
+  4. 产出 primary A/B/C 各 20、首调 PROBE 22/TruFor 25/PIM 13、单/双/三次 11/41/8、双局部 25（T→P20/P→T5）；总体 Fake37/Real19/U4，局部 T28/Not19/U13；28 个局部 T 候选与 mask 的 bbox IoU 均值 .8406、最小 .5647（仅离线筛选/审核）。
+  5. dry-run 只加载 processor：60 条、输入 token max 19,465、P50 9,318、图片 3–7、监督 token 56,859；必需调用/最终 verdict/local 字段均 60/60 被监督；最终结案轮占监督 token 71.1%。
+  6. 生成独立静态审核页（13 MB、447 个相对路径资源，60 条）；支持能力/数据集/首调/复核/最终/局部/状态筛选、五种审核状态、备注、localStorage 草稿与 JSON 导入导出；真值/mask 与模型可见区分开。
+* **涉及/修改的文件清单**：
+  - 新增 `scripts/prepare_sft_evidence60.py`、`scripts/measure_sft_evidence60_pool.py`、`scripts/build_sft_evidence60_plans.py`、`scripts/build_sft_evidence60_trajectories.py`、`scripts/dry_run_sft_evidence60.py`、`scripts/build_sft_evidence60_workbench.py`；
+  - 新增 `tests/test_sft_evidence60.py`；
+  - 新增 `sft_data/sft_evidence60_20261212/`（pool/selected/plans/evidence measurements、60 traces/records、dry-run、review、PROVENANCE、report）；
+  - 修改 `.gitignore`、`plan.md`、`KNOWN_ISSUES.md`。
+* **执行结果与验证状态**：60/60 轨迹完成、0 failure；dry-run 60/60 必需调用/最终 verdict/local 字段被监督、超 20,000 为 0；`pytest -q tests/test_sft_evidence60.py` 5 passed。完整 `pytest -q` **1890 passed, 6 skipped**。审核页本地资源路径全部可解析；未训练、未改正式推理、未扩 60/200、未合并 main。
+* **置信度或遗留待办（TODO）**：教师文本不是 Base 模型输出，需人工审核证据解释是否过宽/过保守；MNW 无可用训练划分；6 条旧候选已重新测量并重写监督文本；LoRA 配置（rank16/alpha32/SGD/bf16/max_length 20,480 或 24,576）与 16+4 评测方案见 report.md §11，待用户审核确认后启动。
+---
+
