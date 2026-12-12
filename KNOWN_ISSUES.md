@@ -469,3 +469,16 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | L4 | 推荐深判 Base | **C（§14.115 Instruct）** | Thinking greedy/sampling 均未超过 C 的总体 15/16、局部 3/8、IoU 0.2085、总耗时 992 s；D/E 的高真图正确率和 0 真图误报是收益，但不足以覆盖总体/局部/时间成本。 |
 | L5 | 证据路径修复的归因边界 | **已注明** | D/E 使用 §14.117 的 basename 投递，C 仍为旧 session 路径；0858/51724 的 prompt 去旧前缀后跨 8192/32768/117/118 一致，artifact 图片 SHA256 一致。D/E 与 C 的差异不能全部归因于 Thinking。 |
 | L6 | 完整 60/200 图与 SFT | **未启动** | 本轮只做 16 图；快判、SFT、200 图、main 合并均未做。 |
+
+## M. §14.119 Instruct 局部证据采纳与复核提示改写（2026-12-12）
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| M1 | 提示词改写范围 | **已实现** | 只改 `mllm/message_builder.py` 的深判局部证据读法/采纳/复核条目，以及 `state_machine/controller.py` 的局部返回 hint 和 `_deep_local_evidence_note`；`closure_review`、候选、工具池、输出字段未改，未新增规则/阈值/强制调用/模型轮次。代码 `9d559f6c`；实验后 `4d6cafe4` 恢复 C 提示词，全量 `pytest` 1873 passed / 6 skipped。 |
+| M2 | 证据投递可比性 | **已控制** | 运行设置 `FORENSIC_VISIBLE_ARTIFACT_PATHS=full`，复用 §14.115 C 的 session 相对证据图路径；分支默认仍为 §14.117 basename。实际值写入 run_config/run_meta。 |
+| M3 | 总体/局部是否超过 C | **没有** | R 总体 14/16（C 15）、Fake 11/12（C 12）、局部 T 2/8（C 3）、IoU 0.1291（C 0.2085）、PIM 0（C 1）、耗时 1127.0 s（C 992.4）；局部总覆盖 13/16 反而高于 C 的 11，但编辑图覆盖同为 5/8，增量全在未编辑图（8/8 vs C 6/8），属于覆盖错位。v1 诊断为 15/16、局部 T2、IoU 0.2003、PIM0，正式 v2 比 v1 还差。 |
+| M4 | 强局部证据是否被采纳 | **部分/测量触发失败** | 已测强证据可采纳：Columbia TruFor .988/.981 判局部 T（IoU≈.99），55762 .854/.546 判 T。但 `44747`、`024 edited`、`026 edited` 三张编辑图只调 PROBE、未做局部测量；v1 的 44747 强证据（.997/.903/.814、候选 IoU≈.81）在 v2 没有复现。026 edited 的 reasoning 甚至声称“预算只允许一次工具调用”，与实际工具池不符。 |
+| M5 | PIM 复核是否发生/有效 | **未发生** | v2 PIM 调用 0。67476 以“可靠性中等、未达强响应”为由拒绝 PIM；110 的 c1 可靠性 .396（偏低）本应满足复核条件，模型仍直接保留 U，没有调用 PIM；026 edited/024 edited/44747 甚至未测局部。PIM 没有带来改判或定位收益；C 的 Columbia 单 PIM 在本轮被 TruFor 单专家替代，但总体映射成 U。 |
+| M6 | 局部 T 与总体一致性 | **新回归** | `Columbia 19 edited` 在 TruFor 强证据下判 local T，随后又调 PROBE（0.012，Real），以“局部 T 与整图 Real 矛盾”判总体 Uncertain，违反 local T→overall Fake。closure_review 三次检测 `local_tampered_overall_not_fake`，只促成 PROBE 调用，未纠正标签；C/v1 均未出现该组合。这是最严重的单点错误，单靠提示词和现有软复核无法保证硬规则。 |
+| M7 | 未编辑原图的水印/高响应 | **更保守且不一致** | `024 original` 测 TruFor .830/.406，但把 Imagen 水印仅作口头说明，保留 U（C 为 Not）；`026 original` 三候选未指向明确编辑，U（C 为 Not）；`0824` TruFor .0158 仍 U（C 为 Not），而 `303` TruFor .0227 却判 Not。未编辑图局部 Not 3/8（C 4），U 5/8（C 4）；无局部误报。 |
+| M8 | 完整 60/200 图与 SFT | **未启动** | 本轮只做 16 图；快判、Thinking、SFT、200 图、main 合并均未做。 |

@@ -12372,3 +12372,156 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    analysis/report、five_arm_report、generation_budget、
    prompt_deep、model_manifest）；代码提交 `cea87a8b`。完整 60/200 图、
    快判、SFT、main 合并未做。
+
+## §14.119 Instruct 深判局部证据采纳与专家复核提示改写（16 图对照）
+
+1. **目标与配置**：以 §14.115 C 的 `Qwen/Qwen3-VL-8B-Instruct@0c351dd0...`
+   深判为基线，只改写“局部证据采纳”和“一位局部专家返回后是否请另一位复核”
+   的提示；不改控制器规则、固定阈值、强制调用或模型轮次。模型 BF16、
+   16 张原代表样本及顺序、专家缓存、工具池（probe/trufor/pim）、
+   FIRST LOOK 关闭、LAST CHECK 与 candidate_exclusion 开启、greedy
+   1024 tokens、1200 s 单样本超时均与 C 相同。为让 C 与新组只差提示词，
+   运行设置 `FORENSIC_VISIBLE_ARTIFACT_PATHS=full`，复用 §14.115 的
+   session 相对证据图路径；分支默认仍是 §14.117 的稳定 basename。
+   该开关和实际值写入 `run_config.json` / `run_meta.json`。正式 R 的
+   提示词哈希 `326f909a4657778b`、长度 16,113 字符（C 15,545）；
+   v1 诊断（缺两条契约句）哈希 `f664735de91fc654`。实验代码提交
+   `9d559f6c`，结果数据 `d04ab85a`；因 R 未通过，随后以 `4d6cafe4`
+   恢复 C 提示词。
+
+2. **提示词改写**：
+   - `DEEP_COMPACT_LOCAL_EXPLANATION`：先写候选覆盖的原图内容，再写专家
+     实际测量；TruFor 分开区域响应与同区可靠性，PIM 看热区位置、范围和
+     覆盖内容；局部编辑可能不可见；专家证据质量足够且指向具体内容区域
+     可支持 Tampered；水印/边缘/纹理排除必须对应实际热区和可见结构，
+     不能解释另一个区域。
+   - `DEEP_COMPACT_PIM`：把“判断热区下的原图内容”改为“读热区位置、范围
+     和覆盖内容”，仍明确 PIM 无图级分数/独立可靠性。
+   - `DEEP_COMPACT_GUIDANCE` 单专家条目：局部裁决只依据局部证据；
+     PROBE 高分可支持总体 Fake，但总体已判仍要完成局部调查；低/模糊
+     局部证据要先判断是否排除编辑，不能排除则保留 Uncertain 并写未解点；
+     一位专家证据充分可结案，但是否结案取决于具体疑点是否仍实质影响
+     局部判断。
+   - `DEEP_COMPACT_GUIDANCE` 复核条目：一位局部专家返回后，判断另一位
+     是否解决具体问题；TruFor 热区仍有疑点而同区可靠性低、覆盖不完整
+     或定位不清，且复核可能改变局部判断/定位时，可请 PIM 复核该区域；
+     PIM 首调后 TruFor 也可复核；热区重叠时核对是否同一疑似内容，还是
+     同一水印/边缘/非目标结构；单个专家证据充分可结案。
+   - `state_machine/controller.py` 的局部返回 hint 与
+     `_deep_local_evidence_note` 同步以上读法；`closure_review`、候选、
+     工具池、输出字段未改。提示词从 C 的 15,545 字符增至 16,113
+     （+3.7%），远低于 §14.113.4 的 41,654。
+
+3. **C vs R 结果**（正式 R = v2；v1 为契约句恢复前诊断）：
+
+   | 指标 | C §14.115 | R §14.119 | 变化 |
+   |---|---:|---:|---:|
+   | 总体判对 /16 | 15 | **14** | -1 |
+   | 总体弃权 | 1 | **2** | +1 |
+   | 真图判对 /4 | 3 | 3 | 0 |
+   | 真图误报 | 0 | 0 | 0 |
+   | Fake 检出 /12 | 12 | **11** | -1 |
+   | 局部 Tampered /8 | 3 | **2** | -1 |
+   | 局部 Not /8 | 1 | 1 | 0 |
+   | 局部弃权 /8 | 4 | **5** | +1 |
+   | 局部误报 /8 | 0 | 0 | 0 |
+   | IoU /8 | 0.2085 | **0.1291** | -0.0794 |
+   | 专家调用 | 26 | 29 | +3 |
+   | 模型轮次 | 61 | 65 | +4 |
+   | 局部覆盖 /16 | 11 | **13** | +2 |
+   | 编辑图覆盖 /8 | 5 | 5 | 0 |
+   | 未编辑图覆盖 /8 | 6 | **8** | +2 |
+   | PIM 调用/首调 | 1/1 | **0/0** | -1/-1 |
+   | closure_review / 补测 / 解释 | 17/9/8 | 18/10/8 | +1/+1/0 |
+   | 耗时 s | 992.4 | **1127.0** | +134.6 |
+
+4. **逐图**：
+   - `0858`：probe→trufor，**Real/Not tampered**（C 为 Uncertain/
+     Uncertain）。TruFor 0.095、候选菌类主体 .675/.519，低分且无强
+     响应，支持局部 Not；这是本轮少数稳定收益。
+   - `51724 authentic`：probe→trufor，**Uncertain/Uncertain**（C 为
+     Real/Uncertain）。PROBE .418 中段、TruFor .238，局部未排除编辑，
+     模型把总体也写成 Uncertain；总体退步。
+   - `Columbia 19 edited`：trufor→probe，**Uncertain/Tampered**
+     （C 为 Fake/Tampered）。TruFor 图级 1.0、候选 .988/.981、
+     bbox [454,708,766,1000]，局部定位 IoU≈0.99；但随后补调 PROBE
+     （0.012，方向 Real），模型以“局部 T 与整图 Real 矛盾”判总体
+     Uncertain。它口头承认 local Tampered 必须 Fake，却仍输出
+     local T + overall U；closure_review 三次检测到
+     `local_tampered_overall_not_fake`，只促成 PROBE 调用，未能纠正
+     标签。这是本轮最严重的硬规则违反。
+   - `44747 edited`：**probe only，Fake/Uncertain**。v1 曾调用 TruFor
+     得到 .997/.903/.814、候选 bbox 与真值 mask IoU≈0.81，但 v2 在
+     closure_review 后以“无具体可疑区域需定位”解释结案，连局部测量
+     都没有；强证据未被看到，更谈不上采纳。
+   - `67476 edited`：probe→trufor，**Fake/Uncertain**（v1 为
+     Fake/Not）。TruFor .406、c1 面部 .750/.414，证据不足，保留 U
+     比 v1 的 Not 更稳；模型明确考虑 PIM，但以“可靠性中等、未达强
+     响应”为由不调。
+   - `55762 edited`：probe→trufor，**Fake/Tampered**。TruFor .858、
+     c1 .854/.546，采纳为 T；bbox [406,365,652,529] 与大面积真值
+     mask 的 IoU 仅 .041，定位改善有限。
+   - `024 cat original`：probe→trufor，**Fake/Uncertain**（C 为
+     Fake/Not）。TruFor .369、c1 全图 .830/.406；模型承认 Imagen
+     水印但认为未被专门测量、可靠性中等，保留 U。比 C 的 Not 更
+     保守，但未把水印/高响应当作可核对的局部证据。
+   - `024 cat edited`：**probe only，Fake/Uncertain**（C 为
+     Fake/Tampered）。closure_review 提示局部未测，模型仍以
+     “图像有 Imagen 水印但无局部测量”解释结案；局部调查未执行。
+   - `026 bird original`：probe→trufor，**Fake/Uncertain**（C 为
+     Fake/Not）。TruFor .211，三个候选均未指向明确编辑内容；保留 U。
+   - `026 bird edited`：**probe only，Fake/Uncertain**（C 为
+     Fake/Not，v1 为 Fake/Uncertain）。模型没有调用 TruFor/PIM，而是
+     在 reasoning 中声称“当前会话预算仅允许一次工具调用”，以此解释
+     局部未测；该预算说法与实际工具池（probe/trufor/pim）不符。
+     closure_review 提示局部缺失后仍以“无明确局部可疑区域”解释结案。
+     这是本轮最直接的“未测量”失败，也意味着 PIM 复核不可能发生。
+   - `0824`：probe→trufor，**Real/Uncertain**（C 为 Real/Not）。
+     TruFor .0158 极低，但模型以“候选响应明显、可靠性不足、编辑可能
+     不可见”保留 U；局部 Not 特异性下降。
+   - `3aac`：probe→trufor，Real/Uncertain（与 C 相同）。
+   - `SD15`：probe→trufor，Fake/Not（与 C 相同）。
+   - `110 gecko edited`：probe→trufor，**Fake/Uncertain**。TruFor .509，三候选可靠性 .396–.558（偏低/中等），模型保留 U，但没有调用 PIM；这是“可靠性低且复核可能改变局部判断”的条件已出现、PIM 仍未触发的直接案例。`303 Midjourney`：probe→trufor，**Fake/Not tampered**（C 为 Fake/Uncertain）。TruFor .0227 低分，三候选自然过渡，局部 Not 正确；这是 v2 新增覆盖带来的正面案例。`51724 edited`：probe→trufor，**Fake/Not tampered**（C 为 Fake/Uncertain）。TruFor .181，候选电视边框/过曝区；模型把低分/非内容候选写成 Not，局部标签错误（truth Tampered），但总体 Fake 正确；未调 PIM。
+
+5. **失败分类**：
+   - **未局部测量**：`44747`、`024 edited`、`026 edited` 三张编辑图。
+     其中 `44747` 在 v1 已测到强证据，v2 退回未测，是本轮最关键的
+     覆盖退步；`024 edited` 在 C 曾测到弱候选并判 T，v2 连测量都没有；
+     `026 edited` 还以“预算只允许一次工具调用”的错误理由跳过。
+   - **测得但弱**：`67476`（.406、.750/.414）、`026 original`
+     （.211）、`110`（.509，c1 可靠性 .396 偏低）、`51724 edited`
+     （.181，边缘候选）、`024 original`（.369、全图 .830/.406）。
+     这些样本保留 U，属于证据不足，不是“强证据不采纳”。`51724 edited`
+     被写成局部 Not（truth 为 Tampered），是低分/非内容候选被过度
+     否定的一例；`110` 在可靠性偏低、满足复核条件时仍未调 PIM。
+   - **测得强且采纳**：`Columbia 19`（.988/.981，局部 T，IoU≈.99）和
+     `55762`（.854/.546，局部 T，IoU .041）。说明改写后的“专家质量
+     足够+具体内容区域”表述在已测强证据上可以工作；问题主要在上游
+     是否调用局部工具，以及局部 T 之后的总体映射。
+   - **低分 Not/U 不一致**：`303` TruFor .0227 判 Not，而 `0824`
+     TruFor .0158 反而保留 U（C 为 Not）。同一提示词下，相似低分的
+     Not/U 判定不一致，说明“低分是否足以排除编辑”仍没有稳定执行。
+   - **强证据未采纳**：v2 没有出现“测到强证据但局部仍 U”的编辑图；
+     v1 的 `44747` 是这一类型，v2 变成了更强的失败——没有测量。因此
+     本轮不能把主要瓶颈归因于“采纳措辞”，而是“测量触发”和“总体
+     一致性”。
+
+6. **结论**：这版改写没有达到“提高局部采纳”的目标，且引入了新的总体错误。
+   R 的总体 14/16（C 15/16），Fake 检出 11/12（C 12/12），局部 T 2/8
+   （C 3/8），IoU 0.1291（C 0.2085），PIM 0（C 1），总体耗时 1127.0 s
+   （C 992.4 s）。局部覆盖 13/16 反而高于 C 的 11/16，但编辑图覆盖
+   仍为 5/8，增量全部来自未编辑图（8/8 vs C 6/8）；这是“覆盖错位”
+   而非覆盖不足。更严重的是 `Columbia 19 edited` 出现 local T +
+   overall U 的硬规则违反；`44747`/`024 edited`/`026 edited` 三张
+   编辑图只调 PROBE、未做局部测量，说明“局部调查仍要完成”的措辞没有
+   转成工具调用，反而被“无具体可疑区域/预算”解释绕过。已测强证据
+   （Columbia、55762）能被采纳，说明采纳措辞本身不是主要瓶颈；瓶颈
+   在测量触发和 local T→overall Fake 的一致性。因此不采用 R，代码
+   恢复到 §14.115 C；若继续，应优先做控制器硬约束或 SFT，而不是继续
+   堆提示词。
+
+7. **产物**：`rep14_119_instruct_prompt_v2_20261212/`（records、traces、
+   run_config/run_meta、analysis/report、c_vs_r、cases、prompt_diff、
+   prompt_changes、prompt_deep、model_manifest）；v1 为恢复两条提示词
+   契约句之前的诊断运行。完整 60/200 图、快判、Thinking、SFT、main
+   合并未做。
