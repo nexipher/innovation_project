@@ -59,17 +59,6 @@ from state_machine.halting_v2 import HaltingPolicyV2
 from state_machine.halting_v3 import MODEL_CONFIDENCE_FALLBACK, HaltingPolicyV3
 
 
-def _is_full_frame_normalized(bbox) -> bool:
-    """True for the whole-frame [0,0,1000,1000] request (or None)."""
-    if bbox is None:
-        return False
-    try:
-        return all(abs(float(v) - target) <= 1
-                   for v, target in zip(bbox, (0, 0, 1000, 1000)))
-    except (TypeError, ValueError):
-        return False
-
-
 def _local_context_margin() -> float:
     """Fraction added on each side of a local evidence crop (visual only)."""
     raw = os.environ.get("FORENSIC_LOCAL_CONTEXT_MARGIN", "0.25")
@@ -2226,21 +2215,16 @@ class ForensicStateMachine:
                                     # 2026-11-28 validation; the new crop covers
                                     # the high-response bounding box.  A model
                                     # bbox still selects its diagnostic crop.
-                                    # A whole-frame call is a valid request to
-                                    # measure the image, but it is not a useful
-                                    # visual crop: the full original is already
-                                    # the first image.  Let the expert's own
-                                    # high-response candidate (if any) anchor
-                                    # the context crop; the token/statistics
-                                    # still carry the actual measurement.
-                                    full_frame_request = _is_full_frame_normalized(
-                                        rel_bbox)
-                                    region_arg = (
-                                        None if full_frame_request or rel_bbox is None
-                                        else abs_bbox)
-                                    normalized_arg = (
-                                        None if full_frame_request or rel_bbox is None
-                                        else transform.get("region_normalized_1000"))
+                                    # The visual crop is anchored on the
+                                    # expert's own high-response candidate, not
+                                    # on a model-supplied bbox.  §14.123 showed
+                                    # that a wrong pre-call bbox makes the model
+                                    # describe the wrong content; the full
+                                    # original is already the first image, and
+                                    # the token carries the actual candidate /
+                                    # requested region statistics separately.
+                                    region_arg = None
+                                    normalized_arg = None
                                     panels, model_layout = render_region(
                                         img, region_arg, normalized_arg,
                                         context_margin=self._local_context_margin)
