@@ -522,3 +522,17 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | P6 | 局部判断是否随 PROBE 改变 | **没有** | A/B 首轮到最终的局部标签均未改变；B 的收益是 04 的总体/定位映射，不是局部标签采纳。A 在 04 上出现 local T + overall U（回放诊断，不是 Agent 最终校验）。 |
 | P7 | 下一步 | **成对 SFT** | 证据顺序本身不足以修复 11；应优先从独立训练源准备成对 SFT 轨迹，教强同区证据的隐性编辑采纳和弱 TruFor 的 PIM 复核区域/问题。B 可作为输入顺序模板，但不能替代训练。 |
 | P8 | 60/200 图、快判、Thinking、SFT、main | **未启动** | 本轮只到 4 图回放；未改 Agent 管线，未锁基线。 |
+
+## Q. §14.123 四图空间证据与 PIM 复核意向回放（2026-12-12）
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| Q1 | 范围与输入复用 | **已完成** | 只做 4 图离线回放，不改正式 Agent 管线；复用 §14.122 原图和 §14.120 TruFor/PROBE token/raw maps，无新专家调用；真值/掩码只离线核对，不进入 prompt。 |
+| Q2 | A/B 与 PROBE 一次 | **已完成** | A 第一轮 TruFor+PROBE，B 第一轮仅 TruFor、第二轮首次给同一 PROBE；两组同模型/greedy/证据/图片/候选/输出结构；每组 PROBE 恰好一次，PIM 只记录不执行。 |
+| Q3 | 强证据 11/04 | **标签一致，边界视觉仍错** | v4 11 A/B 都 T/Fake、IoU .9566；04 A/B 都 T/Fake、IoU .9785；PIM 均 false（high/high）。§14.122 的 11 U/U、04 A T/U 冲突消失。但 04 的明显圆形切边、11 的白色硬边/光晕仍被写成“no visible cutout/halo/seam”，边界文本不能作为监督正例。 |
+| Q4 | 未编辑 026 | **v4 无局部 FP，v3 曾 2 FP** | v4 A Not/Fake、B U/Fake，均无局部 T；A 正确识别左下珊瑚背景，B 仍写“bird-like object”但保持 U。高 PROBE 只支撑总体 Fake，不改变局部。v3 曾把中央黄色鸟当成珊瑚 hotspot，A/B 都局部 T，造成 2 个 FP，是明确内容错位/视觉编造。 |
+| Q5 | 弱证据 67476 | **U+PIM，比 v2 B T 更校准** | v4 A/B 都 U/Fake + PIM true，bbox `[51,313,566,573]`；真值局部 T，但可靠性 .414 中等，U+PIM 比 v2 B 的直接 T 更合理；无局部 FP。总体 Fake 由高 PROBE .9485 支撑。PIM bbox 若用于定位，IoU≈.1678，定位仍弱。 |
+| Q6 | local T / 总体非 Fake | **v4 0/8** | §14.122 有 1 例（04 A T/U）；v4 11/04 T/Fake、026/67476 非 T+Fake，冲突 0；v4 局部 FP 0/8。 |
+| Q7 | 视觉编造/内容错位 | **v3 明确；v4 仍有漏报** | v3 026 把左下珊瑚 hotspot 误读为中央黄色鸟并写光晕/光照不一致，B 由 U→T，属于为支持标签而编造视觉异常；v4 不再由编造内容推 T，但 04/11 漏报真实切边/光晕、026 B 仍有 bird-like 误读。未发现编造工具证据 ID 或具体编辑步骤；编辑假设仅到 splice/insertion/replacement。 |
+| Q8 | PIM 协议与输出预算 | **v4 4/8；1536 完整** | v4 PIM true 4/8（026 A/B、67476 A/B），false 4/8（11/04）；true 项有 bbox/question/reason，false 项 bbox/question=null 且有 reason。v1 1024 时 67476 B 截断（4,677 chars；嵌套片段，无 local/verdict）；v2–v4 1536 完整，v4 JSON 约 1.4–1.9k chars。正式 1024 预算仍需验证。 |
+| Q9 | 迁移/60/SFT/main | **不迁移，不扩跑** | 4 张全为 Fake，无 Real，不能检验总体 Real 误报；prompt 按 4 张失败模式迭代，存在过拟合；04/11 边界视觉、026 B 内容误读、PIM 执行/gating、controller 校验、1024 预算和独立 16/60 均未完成。本轮未改正式管线、未扩 60、未 SFT、未合并 main；下一步正式 4 图验证 + 独立成对 SFT。 |

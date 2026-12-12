@@ -12855,3 +12855,109 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    run.log）；诊断脚本 `scripts/prepare_replay_14122.py`、
    `scripts/run_replay_14122.py`。代码 `b4794648`；结果数据和文档提交
    见后续 commit。
+
+## §14.123 四图空间证据与 PIM 复核意向回放（诊断）
+
+1. **目标与范围**：只做 4 图离线回放，不改正式 Agent 管线，不扩
+   60/200 图，不开展 SFT，不合并 main。复用 §14.122 的原 4 图和
+   §14.120 已投递的 TruFor/PROBE token 与 TruFor raw maps；没有重新
+   调用专家。输入为原图、候选 bbox、按 25% margin 扩展的同区
+   context crop（原图/anomaly/confidence）；真值/掩码只离线核对，
+   不进入 prompt。
+
+2. **A/B 与两轮结构**：同模型、同 greedy 解码、同证据/图片/候选/
+   输出结构，只改 PROBE 时机：
+   - A：第一轮 TruFor+PROBE；第二轮最终；
+   - B：第一轮仅 TruFor；第二轮首次给同一 PROBE 后最终。
+   每组 PROBE 恰好一次。第一轮回答异常覆盖、TruFor 同区测量、非编辑
+   解释，再做区域内部/边界/周边三层空间分析和 hotspot-object 对齐；
+   若高可靠响应覆盖整物体且轮廓一致，允许把 whole-object
+   splice/insertion/replacement 作为编辑假设。第二轮 JSON 增加
+   `spatial_analysis`、`hotspot_object_alignment`、
+   `expert_evidence_adoption`、`counter_evidence`、`probe_effect`、
+   `local_revision_reason` 和 `pim_review{needed,bbox,question,reason}`。
+   沿用 §14.121 字段语义：PROBE 低分方向 Real、局部 Tampered→总体
+   Fake；高 band PROBE 作为整图生成证据支持 Fake，但不得改变局部
+   标签或诱导编造局部切边。PIM 只记录意向，不执行。
+
+3. **实现与四轮诊断**：`scripts/prepare_replay_14123.py` 生成 4 张
+   输入；`scripts/run_replay_14122.py` 做两轮 `Qwen3VLClient.ask`
+   纯读取；`scripts/analyze_replay_14123.py` 汇总。v1 greedy 1024
+   时 67476 B 在 report 中途截断（4,677 chars），PIM 0/8，026 A
+   局部 Not/总体 Real；v2 1536 仍 PIM 0/8，04 仍写“无可见接缝”；
+   v3 加 hard band PIM 后达到 4/8，但把 026 左下珊瑚 hotspot 误读成
+   全图黄色鸟/光晕，A/B 都新增局部 FP；v4 加入局部/整图分离、
+   hotspot bbox guard、局部 T 必须有候选 bbox，并把 PIM 保留为
+   hard band，作为最终结果。v1–v3 保留为诊断。
+
+4. **逐图结果（v4；§14.122 对照）**：
+
+   | 样本 | 真值 | 14.122 A/B | 14.123 v4 A/B | v4 IoU | v4 PIM |
+   |---|---|---|---|---:|---|
+   | canonxt 11 edited | Fake/T | U/U, U/U | **T/Fake, T/Fake** | **.9566** | false/false |
+   | canong3 04 edited | Fake/T | T/U, T/Fake | **T/Fake, T/Fake** | **.9785** | false/false |
+   | 026 bird original | Fake/Not | U/U, U/U | **Not/Fake, U/Fake** | — | true/true（bbox 731,114,983,593） |
+   | 67476 edited | Fake/T | U/U, U/U | **U/Fake, U/Fake** | —（PIM bbox 若定位 IoU≈.1678） | true/true（bbox 51,313,566,573） |
+
+   v4 8 序列：总体 **8/8 Fake**、局部 T **4/8**（11 两 + 04 两）、
+   局部 FP **0/8**、local T/总体非 Fake **0/8**、PIM true **4/8**
+   （026 A/B、67476 A/B）。026 的 A 局部 Not、B 局部 U，均无局部
+   FP；67476 A/B 局部 U，PIM bbox 为候选面部/上身。所有 v4 JSON
+   完整解析；无 timeout/工具调用。
+
+5. **重点观察**：
+   - **强证据 11/04**：v4 A/B 都局部 T/总体 Fake，IoU .9566/.9785，
+     bbox 齐全，PIM high/high→false；§14.122 的 11 U/U 和 04 A T/U
+     冲突消失，强证据采纳对 PROBE 顺序不敏感。**但边界视觉仍错**：
+     04 的明显圆形抠图切边、11 的白色硬边/光晕都被写成
+     “no visible cutout/halo/seam”；正确标签来自 TruFor/PIM 专家证据，
+     不能把 04/11 的 boundary 文本当正例。11 不再把自然塑料/卡通
+     外观当异常，这是进步。
+   - **未编辑 026**：v3 的局部 T/2 FP 是明确的内容错位/视觉编造：
+     候选 bbox 是左下珊瑚，模型把全图中央黄色鸟当 hotspot，写鸟/
+     光晕/光照不一致，B 还从 U 改成 T。v4 A 正确描述为自然水下
+     背景、局部 Not、总体 Fake；B 仍写“bird-like object”但保持 U，
+     未再 FP。高 PROBE 只支撑总体 Fake，不改变局部；A 的
+     Not+Fake 正是“整图生成、局部未编辑”的字段语义。026 的 PIM
+     intent 为 true，但执行 PIM 有把背景纹理拉成 T 的风险（§14.120
+     A 的 026 original 曾 U→T 误报）。
+   - **弱证据 67476**：v4 A/B 都 U/Fake + PIM true；局部真值 T，
+     但可靠性 .414（中等），U+PIM 比 v2 B 的直接 T 更校准；无局部
+     FP。总体 Fake 由高 PROBE .9485 支撑；局部 U 未被改成 T。定位
+     仍弱：无 suspicious bbox；PIM bbox 与真值 mask bbox IoU≈.1678。
+     PIM 是正确动作，尚未执行。
+   - **冲突/误报**：v4 0 个 local T/总体非 Fake、0 个局部 FP；v3 的
+     026 两个局部 FP 已修复。§14.122 的 04 A T/U 冲突已消失。
+   - **PIM 协议**：v4 4/8 true（026 A/B、67476 A/B）+ 4/8 false
+     （11/04）；true 项都有 needed/bbox/question/reason，false 项
+     bbox/question 为 null 且有 reason；PIM 未执行。v1/v2 0/8，v3 4/8
+     但伴随 026 FP；说明只加 schema 不够，hard band 规则才能稳定
+     意向，但仍需 controller 校验/执行策略。
+   - **输出预算**：v1 1024 截断 67476 B；v2–v4 1536 完整，v4 JSON
+     约 1.4–1.9k chars。v1 截断主要来自冗长 report；正式 1024 预算
+     仍需单独验证或提高。
+
+6. **结论与迁移**：**不建议本轮迁移或锁定基线**。4 张总体真值全为
+   Fake，没有 Real 图，无法检验总体 Real 误报；prompt 按这 4 张失败
+   模式迭代（v1→v4），有过拟合风险；04/11 的边界视觉仍明显错误，
+   026 B 仍有 hotspot 内容误读；PIM 执行/gating、controller 校验、
+   1024 预算和独立 16/60 都未做。可迁移的候选是「局部/整图分离 +
+   hotspot bbox guard + PIM hard band + 局部 T 必须带 bbox」，但必须
+   先在正式控制器上做 4 图验证（含 PIM 意向校验和 local T→Fake 门），
+   再决定 16/60。**本轮不合并 main。**
+
+7. **成对 SFT 应监督**：从独立训练源构造 A/B 成对轨迹（不用这 4 张
+   评测图），监督：强同区证据采纳（高响应+高可靠性+具体区域+无
+   具体反证→T，不要求肉眼可见）；空间接地（切边/光晕/接缝/阴影
+   不连续要写出；自然材质不是异常）；高 PROBE + 局部 Not/U →
+   总体 Fake（局部 Not≠总体 Real）；弱/中可靠性 → U+PIM，不硬判 T；
+   局部变更必须有具体 reason；完整 JSON/简短字段；负例包括
+   04/11“明显切边/光晕说没有”、v3 026“把显著鸟替换成 hotspot 并
+   局部 T”、v2 67476“中等可靠性直接 T”、v1 长报告截断。
+
+8. **产物**：`rep14_123_evidence_replay_20261212/`（inputs manifest/
+   original archive/crops、runs/v1–v4（results.json/run.log）、run_config、
+   analysis/report、summary、tables、prompts、raw_outputs、cases）；
+   脚本 `scripts/prepare_replay_14123.py`、`scripts/run_replay_14122.py`、
+   `scripts/analyze_replay_14123.py`。代码 commit `03fabf33`；数据/文档
+   commit 见后续提交。本轮未改正式管线、未扩 60、未 SFT、未合并 main。
