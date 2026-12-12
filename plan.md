@@ -11496,3 +11496,37 @@ trace 和评测脚本留在实验分支 `exp/base-eval-20261208`（结果提交
   局部 T 0/6。保留 `codex/deep-base-integration` 分支与全部产物，下一轮
   优先修复 AutoSplice/EditBench 强候选采纳、可靠性阈值、7 轮预算和
   截断/重试，再重跑同一 60 图后决定合入。
+
+## §14.128 深判结果不一致诊断（2026-12-12/13）
+
+1. **目的与样本**：§14.113.2 → §14.127 的总体+局部同时判对从 41/60 降到 32/60。按 sample_id 取两者 both-correct 状态发生变化的 13 张（11 张退化、2 张改善），复用原 JPEG-q95、真值和专家缓存；本轮只做差异诊断，不作整体性能评价。
+2. **四组**：
+   - A：历史 §14.113.2（runtime `9787587f`，result `77a48d68`），复用 records/traces；
+   - B：在 `/tmp/wt14128B` worktree 恢复 `9787587f`，当前 GPU 重跑 13 张；模型可见 `visual_artifacts` 精确恢复为历史路径文本（含原 session 目录），实际图片仍从当前文件读取；
+   - C：当前 §14.127 代码 + 历史路径文本；
+   - D：当前 §14.127 basename 路径 + 当前裁剪（复用 14.127 records）。
+   B/C 用同一台机器、同一 GPU、同一软件环境；路径文本与实际图片读取路径在 runner 中分离。
+3. **复现实验**：B 13/13 完成、0 failures；C 13/13、0 failures；C 重复 3 张（44747/67476/eb024 edited）3/3 完成。A 的历史 artifact 位于 `traces/evidence/`，按 sha256/尺寸与 B/C/D 对比。
+4. **四组结果（13 图）**：
+
+| 组 | 总体判对 | 局部 T | 局部 FP | 局部弃权 | 同时判对 | IoU | 调用 | PIM | 轮次 | 耗时 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A 历史 §14.113.2 | 11/13 | 3 | 1 | 1 | **11/13** | **0.5365** | 28 | 2 | 71 | 1840.0 |
+| B 当前 GPU + 历史代码/路径 | 11/13 | 3 | 1 | 1 | **11/13** | **0.5365** | 28 | 2 | 71 | 1936.6 |
+| C 当前代码 + 历史路径 | 11/13 | 3 | 1 | 2 | 10/13 | 0.5365 | 28 | 2 | 70 | 1916.1 |
+| D 当前 §14.127 | 12/13 | 0 | 0 | 10 | **2/13** | **0.0** | 28 | 2 | 65 | 1646.1 |
+
+5. **首次分歧**：
+   - **B vs A：0/13**。13 张的每一次模型调用 `prompt_text`、`raw_output`，以及局部证据三张图片的 sha256/尺寸全部相同；标签、调用数、轮次也相同。B 仅比 A 慢约 5.2%（1936.6 vs 1840.0 s）。
+   - **C vs A：1/13**。唯一差异是 `eb_gen_110_gecko__original` 的首次局部判决（call 3/turn 4）：当前候选裁剪为 1229×1107，历史为 307×233；历史 `inspection_region_source=model_bbox`，当前 `anomaly_region`；三张 panel 哈希全不同。历史 Fake/Not tampered → 当前 Fake/Uncertain。其余 12 张 C 与 A 完全一致。
+   - **D vs A：13/13**。12 张首次分歧只改 `visual_artifacts` 路径文本，`artifact_layout` 和三张图片哈希/尺寸不变；1 张 eb110 同时改裁剪。12 张路径样本中 10 张退化、2 张改善：局部 T 3→0、局部 FP 1→0、局部弃权 1→10、同时判对 11→2、IoU 0.5365→0；总体 11→12（2 张改善，0857 总体从 Real 退为 Uncertain）。
+   - D 的首次分歧集中在 call 3（0857 为 call 4）、turn 4；路径文本差异约 96 chars，raw output 从首字符附近开始改写（首差 1–268）。
+6. **环境**：当前环境为 RTX 4080 SUPER 32,760 MiB、driver 580.105.08、CUDA 12.4、torch 2.5.1+cu124、transformers 5.14.0、cuDNN 90100、attention `sdpa`、BF16、greedy、non-thinking、1024 tokens、prompt `c5236351e347a021` / 41,654 chars。§14.113.2 历史 GPU/驱动/CUDA/PyTorch/Transformers 未写入 run_meta/full60.log，标记未知；但 B 在当前环境 13/13 精确复现 A，当前环境内 C 重复 3/3 精确一致，GPU/环境不能解释本轮差异。
+7. **结论**：
+   - §14.113.2 在当前 GPU 上可复现（B 13/13）；GPU/推理环境不是主因。
+   - 完整路径改 basename **不是无害格式变化**：它单独改变 12/13，且主要是负向（10 降 2 升）；裸 basename 不能继续用于正式深判。
+   - 候选裁剪只影响 eb110（1/13）：当前裁剪把 307×233 变成 1229×1107，局部 Not→Uncertain；其余 12 张裁剪实际图片与历史相同，不能把其他退化归因于裁剪。
+   - C 在 12/13 与 A 完全一致，说明最终标签一致性门、记录 schema/生成统计等工程修复在这些样本上没有改变行为；校验门本轮未触发冲突。可保留为防护/可观测性，但不能据此声称改善。
+   - 路径文本影响是双向的：D 在 0824/0858 上改对，但在其余路径样本上改坏；正式方案不能用“basename 更保守”概括。
+8. **正式管线建议**：模型可见路径改为稳定、样本作用域的逻辑路径（如 `evidence/{sample_id}/{evidence_id}/{role}.png`），保留目录层级，不使用 session 时间戳，也不使用裸 basename；实际文件读取走内部映射，trace 同时记录显示路径与实际路径。该路径模板必须先在 13 图 A/B/C/D 口径验证，再跑 60 图。候选裁剪需先查清 eb110 的大区域/水印覆盖，考虑面积上限或回退历史裁剪语义。**§14.127 在路径和裁剪修正前暂不合入 main。**
+9. **验证**：新增 `scripts/prepare_14_128.py`、`scripts/run_deep_path_diag.py`、`scripts/analyze_14_128.py`；产物在 `sft_data/deep_base_14128_20261212/`（samples/prefixes、B/C/C_repeat3 records/traces、summary/per_sample/first_divergence/input_diff/report/conclusion）。全量 `pytest -q` **1865 passed, 6 skipped**；脚本 `py_compile` 通过。

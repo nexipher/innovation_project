@@ -433,3 +433,15 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | H6 | 截断、格式重试与耗时 | 待处理 | 157,694 generated tokens；18 次截断、20 次格式重试；5 张 7 轮、13 张 6 轮；总耗时 8190.7 s（136.5 s/图），高于 main 6262.3 s 和 §14.113.2 8030.6 s。验收：在不降总体/局部的前提下降低截断和重试；合入前给出单图 P95。 |
 | H7 | 最终一致性门本轮未被实际触发 | 已记录，待冲突样本覆盖 | 60/60 中 final conflicts 0、local downgrade 0、validation failed 0、corrected 0；所有 local Tampered 都与总体 Fake 一致。5 个定向测试覆盖纠正、拒绝工具、预算耗尽；但本轮没有生产冲突样本，不能以 0 失败推断纠正路径已在真实分布验证。 |
 | H8 | 快判隔离与记录口径 | 已完成 / 已记录 | fast prompt 仍为 27,754 chars / `7d4bfa117fab7a84`，fast 的 artifact 路径和 crop anchor 保持 main；全量 `pytest -q` 1865 passed、6 skipped。batch1 启动早于 `cde5813c`，records 无 `suspicious_regions`，分析从 trace 读取；batch1 与 batch2 的 deep 运行代码分别为 `d0484039`、`0dd290dc`（后者只隔离 fast），`run_meta.git_commit` 是批次结束时 HEAD，不是启动版本。 |
+
+## I. §14.128 路径/裁剪差异诊断（2026-12-13）
+
+13 张差异诊断集（11 退化 + 2 改善）；A=历史 §14.113.2，B=当前 GPU + 历史代码/路径，C=当前代码 + 历史路径，D=当前 §14.127。结果：A 11/13、both 11/13、IoU 0.5365；B 与 A 13/13 完全一致；C 12/13 一致（仅 eb110 裁剪变化）；D both 2/13、IoU 0、局部 T 0。**§14.127 暂不合入 main**。
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| I1 | basename 路径文本不是无害格式变化 | 待处理 | D 相对 A 13/13 出现首次分歧；其中 12 张只改 `visual_artifacts` 路径，`artifact_layout` 和图片哈希/尺寸完全不变，仍造成 10 张退化、2 张改善；局部 T 3→0、同时判对 11→2、IoU 0.5365→0。验收：正式深判不再投递裸 basename；改为稳定、样本作用域的逻辑路径（如 `evidence/{sample_id}/{evidence_id}/{role}.png`），并在 13 图 A/B/C/D 口径复测后再跑 60 图。 |
+| I2 | §14.124 候选裁剪在 eb110 改变有效证据 | 待处理 | `eb_gen_110_gecko__original` 历史裁剪 307×233、`inspection_region_source=model_bbox`；当前 1229×1107、`anomaly_region`，三张 panel sha256 全不同；局部 Not tampered→Uncertain。这是 C 相对 A 的唯一分歧（1/13）。验收：查清大区域/水印覆盖，考虑面积上限或回退历史裁剪语义；修正后 13 图复测，不把裁剪当已整体验证。 |
+| I3 | 历史 GPU/软件环境未记录 | 已记录，无法回填 | §14.113.2 run_meta/full60.log 没有 GPU、driver、CUDA、torch、transformers 记录；只能确认 model revision、BF16、greedy、non-thinking、1024 tokens。当前环境为 RTX 4080 SUPER、driver 580.105.08、CUDA 12.4、torch 2.5.1+cu124、transformers 5.14.0、cuDNN 90100、attention `sdpa`。由于 B 在当前环境 13/13 精确复现 A，GPU/环境不是本轮差异主因；但历史值仍标记未知。后续 run_meta 必须记录完整环境。 |
+| I4 | 同环境稳定性已验证 3/3 | 已完成 | C 重复 3 张（44747/67476/eb024 edited）：prompt/raw/局部证据 3/3 完全一致，说明当前 greedy 解码稳定；B 13/13 精确复现 A。不能把本轮路径效应归因于采样随机性。 |
+| I5 | 最终一致性门在本诊断中未实际触发 | 已记录，待生产冲突覆盖 | C 在 12/13 与 A 完全一致，eb110 仅裁剪差异；13 张中没有 `local Tampered + overall != Fake` 的最终冲突，校验门未改写/失败。可保留为防护与可观测性，但不能以本诊断证明其纠正效果。 |
