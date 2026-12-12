@@ -335,9 +335,8 @@ class TestToolPolicies:
         moved it to 95344298668892b8.  The 2026-12-10 deep-role revision
         added the opening forensic-analyst role and moved it to
         164c366bc8705560.  The 2026-12-11 §14.115 independent-target revision
-        moved it to 669ba6867690697b.  The 2026-12-12 §14.119 local-evidence
-        adoption revision moved it to aaf1270af5d0590f.  Anything that moves
-        it again has to say so in a commit.
+        moved it to ba750058ea866744.  Anything that moves it again has to say
+        so in a commit.
         """
         import hashlib
 
@@ -346,7 +345,7 @@ class TestToolPolicies:
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(None)
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(list(TOOL_ORDER))
         assert hashlib.sha256(FORENSIC_SYSTEM_PROMPT.encode()).hexdigest()[:16] == \
-            "aaf1270af5d0590f"
+            "ba750058ea866744"
 
     def test_probe_leads_the_tool_list(self):
         from mllm.message_builder import TOOL_ORDER

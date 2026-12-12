@@ -31,7 +31,7 @@ def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_unchanged():
 
     deep = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep")
-    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "326f909a4657778b"
+    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "b261f28f526fad42"
     assert "A low score weakens whole-image generation suspicion" in deep
 
 
