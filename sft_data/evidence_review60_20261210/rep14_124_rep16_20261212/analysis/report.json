@@ -1,0 +1,1226 @@
+{
+ "schema": "rep14_124/1",
+ "c_dir": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212",
+ "samples": "/tmp/samples_rep16.json",
+ "metrics": {
+  "A": {
+   "n": 16,
+   "correct": 13,
+   "abstain": 2,
+   "real_n": 4,
+   "real_correct": 2,
+   "real_fp": 1,
+   "real_abstain": 1,
+   "fake_n": 12,
+   "fake_detected": 11,
+   "edited_n": 8,
+   "local_tampered": 4,
+   "local_abstain": 2,
+   "local_not_tampered": 2,
+   "local_fp": 3,
+   "unedited_n": 8,
+   "iou": 0.4015,
+   "calls": 38,
+   "call_distribution": {
+    "2": 10,
+    "3": 6
+   },
+   "mean_calls": 2.38,
+   "local_coverage": 16,
+   "local_coverage_edited": 8,
+   "local_coverage_unedited": 8,
+   "turns": 92,
+   "elapsed": 2418.4,
+   "reviews": 45,
+   "closure_reviews": 0,
+   "closure_retest": 0,
+   "closure_explain": 0,
+   "both_correct": 6
+  },
+  "B": {
+   "n": 16,
+   "correct": 15,
+   "abstain": 1,
+   "real_n": 4,
+   "real_correct": 3,
+   "real_fp": 0,
+   "real_abstain": 1,
+   "fake_n": 12,
+   "fake_detected": 12,
+   "edited_n": 8,
+   "local_tampered": 1,
+   "local_abstain": 7,
+   "local_not_tampered": 0,
+   "local_fp": 0,
+   "unedited_n": 8,
+   "iou": 0.1229,
+   "calls": 20,
+   "call_distribution": {
+    "1": 12,
+    "2": 4
+   },
+   "mean_calls": 1.25,
+   "local_coverage": 5,
+   "local_coverage_edited": 2,
+   "local_coverage_unedited": 3,
+   "turns": 52,
+   "elapsed": 791.6,
+   "reviews": 13,
+   "closure_reviews": 13,
+   "closure_retest": 3,
+   "closure_explain": 10,
+   "both_correct": 3
+  },
+  "C": {
+   "n": 16,
+   "correct": 14,
+   "abstain": 1,
+   "real_n": 4,
+   "real_correct": 2,
+   "real_fp": 1,
+   "real_abstain": 1,
+   "fake_n": 12,
+   "fake_detected": 12,
+   "edited_n": 8,
+   "local_tampered": 3,
+   "local_abstain": 4,
+   "local_not_tampered": 1,
+   "local_fp": 1,
+   "unedited_n": 8,
+   "iou": 0.2193,
+   "both_correct": 5,
+   "calls": 27,
+   "call_distribution": {
+    "1": 5,
+    "2": 11
+   },
+   "mean_calls": 1.69,
+   "local_coverage": 12,
+   "local_coverage_edited": 6,
+   "local_coverage_unedited": 6,
+   "turns": 59,
+   "generated_tokens": 21149,
+   "truncated_calls": 0,
+   "format_retries": 0,
+   "elapsed": 953.0,
+   "probe_calls": 15,
+   "trufor_calls": 12,
+   "pim_calls": 0,
+   "probe_first": 15,
+   "trufor_first": 1,
+   "pim_first": 0,
+   "expert_count_distribution": {
+    "1": 5,
+    "2": 11
+   },
+   "pim_after_trufor": 0,
+   "pim_after_any_local": 0,
+   "pim_adopted": 0,
+   "last_check_total": 16,
+   "closure_reviews": 16,
+   "closure_retest": 10,
+   "closure_explain": 6,
+   "validation_rewrite_success": 0,
+   "validation_failed": 0,
+   "validation_ungrounded_downgrade": 0,
+   "validation_local_downgrade": 0,
+   "local_tampered_overall_not_fake": 0,
+   "strong_signal_not_local_tampered": 0
+  }
+ },
+ "per_image": [
+  {
+   "sample_id": "mnw__Real__DIV2K_valid_HR__0858__q95",
+   "truth": "Real/Not tampered",
+   "A": "Real/Not tampered",
+   "B": "Real/Not tampered",
+   "C": "Real/Not tampered",
+   "A_calls": 2,
+   "B_calls": 2,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": null,
+   "C_local_measured": true,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 2,
+    "last_check_kinds": {
+     "closure_review": 2
+    },
+    "closure_review": 2,
+    "closure_retest": 1,
+    "closure_explain": 1,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 5,
+   "C_generated_tokens": 1764,
+   "C_truncated_calls": 0,
+   "C_elapsed": 131.71,
+   "C_report": "工具状态：已测量 probe(E-5a2bd711af)、trufor(E-1ee496a432)；失败 无；未调用 pim。 图像整体自然，无明显AI生成特征。PROBE检测分数极低（0.000321），支持为真实图像。TruFor局部检测分数低（0.0950），未发现强编辑证据，局部状态为Not tampered。整体结论为Real。",
+   "C_synthesis": "图像整体自然，菌类纹理、枯叶与苔藓细节丰富且过渡自然，无可见伪影或编辑痕迹。PROBE 工具返回的原始分数为 0.000321，位于其低分段，方向为 Real，显著弱化了整图 AI 生成的嫌疑，支持图像为真实来源。TruFor 工具返回的局部篡改分数为 0.0950（低于诊断阈值），三个候选区域响应均为中等，同区可靠性中等，但未发现足以支持局部编辑的强证据。原图中菌类主体与环境自然一致，无明显拼接或替换痕迹，且无具体非编辑解释（如自然纹理或水印）能完全解释热区响应。因此，局部状态为 Not tampered。整体判断为 Real，局部 Not tampered 不影响总体结论。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_161846_0858.json"
+  },
+  {
+   "sample_id": "autosplice__51724__authentic",
+   "truth": "Real/Not tampered",
+   "A": "Uncertain/Uncertain",
+   "B": "Uncertain/Uncertain",
+   "C": "Fake/Tampered",
+   "A_calls": 2,
+   "B_calls": 2,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": null,
+   "C_local_measured": true,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 0,
+    "last_check_kinds": {},
+    "closure_review": 0,
+    "closure_retest": 0,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 3,
+   "C_generated_tokens": 965,
+   "C_truncated_calls": 0,
+   "C_elapsed": 39.14,
+   "C_report": "工具状态：已测量 probe(E-0d3078e09e)、trufor(E-ed6eec74f0)；失败 无；未调用 pim。 图像整体为真实拍摄，但镜片反射区域存在局部内容替换或添加，疑似游戏画面，与真实环境不匹配，边缘过渡不自然，TRUFor检测支持该区域存在局部编辑。整体判定为Fake。",
+   "C_synthesis": "整图PROBE分数0.418（低于阈值，方向Real）表明整体无强AI生成嫌疑，但局部TRUFor在镜片反射区域（bbox [141, 327, 547, 620]）检测到中等响应（0.715）和中等可靠性（0.475），该区域原图内容为游戏画面反射，与真实环境不匹配，边缘过渡不自然，符合局部内容替换或添加的特征。虽然TRUFor分数未达诊断阈值，但其高响应区域与镜片物理结构不匹配，且无合理非编辑解释，因此支持局部Tampered。局部Tampered时，整体verdict必须为Fake。PIM未调用，但TRUFor已提供足够局部证据支持结论。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162058_51724.json"
+  },
+  {
+   "sample_id": "columbia__canonxt_kodakdcs330_sub_19__edited",
+   "truth": "Fake/Tampered",
+   "A": "Uncertain/Tampered",
+   "B": "Fake/Tampered",
+   "C": "Fake/Tampered",
+   "A_calls": 3,
+   "B_calls": 1,
+   "C_calls": 1,
+   "C_order": [
+    "trufor"
+   ],
+   "C_iou": 0.9917,
+   "C_local_measured": true,
+   "C_strong_signal": true,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 0,
+    "last_check_kinds": {},
+    "closure_review": 0,
+    "closure_retest": 0,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 2,
+   "C_generated_tokens": 734,
+   "C_truncated_calls": 0,
+   "C_elapsed": 30.01,
+   "C_report": "工具状态：已测量 trufor(E-25eead93e2)；失败 无；未调用 probe、pim。 图像整体未见明显AI生成特征，但局部区域[454, 708, 766, 1000]存在高可靠性异常响应（TruFor 分数0.999989，可靠性0.980737），覆盖疑似后期添加的绿色叶片，其内部纹理与背景不自然衔接，边界热区响应完整，符合局部内容替换特征。因此，图像整体判定为Fake，局部编辑为Tampered，证据充分，确定性高。",
+   "C_synthesis": "图像整体未见明显AI生成特征，但局部区域[454, 708, 766, 1000]存在高可靠性异常响应（TruFor 分数0.999989，可靠性0.980737），覆盖疑似后期添加的绿色叶片，其内部纹理与背景不自然衔接，边界热区响应完整，符合局部内容替换特征。因此，图像整体判定为Fake，局部编辑为Tampered，证据充分，确定性高。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162138_canonxt_kodakdcs330_sub_19__spliced.json"
+  },
+  {
+   "sample_id": "autosplice__44747__edited",
+   "truth": "Fake/Tampered",
+   "A": "Fake/Tampered",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Uncertain",
+   "A_calls": 2,
+   "B_calls": 1,
+   "C_calls": 1,
+   "C_order": [
+    "probe"
+   ],
+   "C_iou": 0.0,
+   "C_local_measured": false,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 2,
+    "last_check_kinds": {
+     "closure_review": 2
+    },
+    "closure_review": 2,
+    "closure_retest": 0,
+    "closure_explain": 2,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 4,
+   "C_generated_tokens": 1477,
+   "C_truncated_calls": 0,
+   "C_elapsed": 62.6,
+   "C_report": "工具状态：已测量 probe(E-04cb1393cc)；失败 无；未调用 trufor、pim。 图像整体被判定为 AI 生成（Fake），依据为 PROBE 工具返回的高置信度分数 0.9604。局部编辑调查未完成，无有效测量，故局部状态为 Uncertain。图像视觉上无明显编辑痕迹，但 AI 生成性已由整图证据确立。",
+   "C_synthesis": "图像整体被 PROBE 工具判定为 AI 生成，其原始分数 0.9604 属于高区间，远超 0.5 阈值，足以支持整体 Fake 判定。局部编辑调查尚未进行，无任何局部工具测量结果，因此局部状态为 Uncertain。尽管图像视觉上无明显编辑痕迹，但 PROBE 的高分已独立支持整体生成性，无需依赖局部证据。未调用局部工具的原因是：当前无任何局部可疑区域或视觉异常，补测局部工具无法提供额外证据，且可能浪费预算。局部调查未完成不影响整体结论，但局部状态必须如实报告为 Uncertain。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162208_44747_1.json"
+  },
+  {
+   "sample_id": "autosplice__67476__edited",
+   "truth": "Fake/Tampered",
+   "A": "Fake/Tampered",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Uncertain",
+   "A_calls": 3,
+   "B_calls": 1,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": 0.0,
+   "C_local_measured": true,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 1,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 4,
+   "C_generated_tokens": 1399,
+   "C_truncated_calls": 0,
+   "C_elapsed": 56.88,
+   "C_report": "工具状态：已测量 probe(E-5bcbc4c5f1)、trufor(E-6fd078339b)；失败 无；未调用 pim。 图像被判定为 AI 生成，PROBE 工具返回高置信度分数 0.9485，支持整体为假。局部编辑调查中，TruFor 返回的异常分数 0.4056 接近其诊断阈值，且其主要候选 c1 的响应值 0.750（区域响应明显）和中等可靠性（0.414）表明该区域存在局部编辑嫌疑，但未达到强响应标准。该候选覆盖原图中人物面部及上半身区域，其热区轮廓与人物轮廓基本一致，且可靠性中等，不足以排除局部编辑。由于 TruFor 的响应未达到强信号，且无其他局部工具复核，局部编辑调查仍为 Uncertain。",
+   "C_synthesis": "图像整体被 PROBE 工具判定为 AI 生成，其原始分数 0.9485 属于高区间，远超 0.5 阈值，足以支持整体为假。局部编辑调查中，TruFor 返回的异常分数 0.4056 接近其诊断阈值，且其主要候选 c1 的响应值 0.750（区域响应明显）和中等可靠性（0.414）表明该区域存在局部编辑嫌疑，但未达到强响应标准。该候选覆盖原图中人物面部及上半身区域，其热区轮廓与人物轮廓基本一致，且可靠性中等，不足以排除局部编辑。由于 TruFor 的响应未达到强信号，且无其他局部工具复核，局部编辑调查仍为 Uncertain。但 PROBE 的高分已足够支持整体 Fake，因此总体结论为 Fake，局部为 Uncertain。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162311_67476_0.json"
+  },
+  {
+   "sample_id": "autosplice__55762__edited",
+   "truth": "Fake/Tampered",
+   "A": "Fake/Not tampered",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Tampered",
+   "A_calls": 2,
+   "B_calls": 1,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": 0.0409,
+   "C_local_measured": true,
+   "C_strong_signal": true,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 1,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 4,
+   "C_generated_tokens": 1508,
+   "C_truncated_calls": 0,
+   "C_elapsed": 61.17,
+   "C_report": "工具状态：已测量 probe(E-9cd887aa4a)、trufor(E-7128aa3b2f)；失败 无；未调用 pim。 图像被判定为 AI 生成（Fake），基于 PROBE 工具的高分（0.9998）。局部编辑调查中，TruFor 在 [406, 365, 652, 529] 区域检测到高响应（0.854）且可靠性中等（0.546），覆盖黑色积木块及其背景，支持局部 Tampered。因此，整体为 Fake，局部为 Tampered。未调用 PIM 因 TruFor 证据已足够支持局部 Tampered。",
+   "C_synthesis": "图像整体被 PROBE 工具判定为 AI 生成（Fake），其原始分数 0.9998 属于高区间，足以支持整体为 Fake。局部编辑调查中，TruFor 工具在 [406, 365, 652, 529] 区域检测到高响应（0.854）且可靠性中等（0.546），覆盖黑色积木块及其背景，符合局部篡改候选；该区域内容为具体物体，响应强度高且与物体轮廓一致，支持局部 Tampered。因此，整体为 Fake，局部为 Tampered。未调用 PIM 因 TruFor 证据已足够支持局部 Tampered，且其覆盖区域与原图内容匹配。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162408_55762_0.json"
+  },
+  {
+   "sample_id": "eb_gen_024_cat__original",
+   "truth": "Fake/Not tampered",
+   "A": "Fake/Not tampered",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Uncertain",
+   "A_calls": 2,
+   "B_calls": 1,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": null,
+   "C_local_measured": true,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 1,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 4,
+   "C_generated_tokens": 1351,
+   "C_truncated_calls": 0,
+   "C_elapsed": 60.65,
+   "C_report": "工具状态：已测量 probe(E-1e699b5a1b)、trufor(E-a93c612664)；失败 无；未调用 pim。 图像整体为 AI 生成，PROBE 工具得分 0.754647（高于 0.5 阈值），右下角“Imagen”水印佐证。局部编辑未明确指向具体内容篡改，trufor 工具返回的局部篡改分数 0.369151（图级异常信号偏弱），并识别出三个候选区域，但未明确指向具体内容篡改，且无可见编辑痕迹。因此，局部状态为 Uncertain。",
+   "C_synthesis": "图像整体被 PROBE 工具判定为 AI 生成（分数 0.754647，高于 0.5 阈值），且图像右下角存在“Imagen”水印，进一步支持其为 AI 生成图像。局部编辑调查由 trufor 工具完成，其返回的局部篡改分数 0.369151（图级异常信号偏弱），并识别出三个候选区域（c1、c2、c3），但未明确指向具体内容篡改（如添加、删除或替换），且无可见编辑痕迹。因此，局部状态为 Uncertain。整体证据足以支持 Fake 判定，但局部调查未明确支持 Tampered，故局部状态为 Uncertain。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162509_eb_gen_024_cat__original.json"
+  },
+  {
+   "sample_id": "eb_gen_024_cat__edited",
+   "truth": "Fake/Tampered",
+   "A": "Fake/Not tampered",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Uncertain",
+   "A_calls": 2,
+   "B_calls": 1,
+   "C_calls": 1,
+   "C_order": [
+    "probe"
+   ],
+   "C_iou": 0.0,
+   "C_local_measured": false,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 0,
+    "closure_explain": 1,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 3,
+   "C_generated_tokens": 1333,
+   "C_truncated_calls": 0,
+   "C_elapsed": 52.33,
+   "C_report": "工具状态：已测量 probe(E-048416eefb)；失败 无；未调用 trufor、pim。 图像整体为AI生成，PROBE工具返回的原始分数0.8938（高区间）强烈支持此结论。局部编辑调查尚未进行，因此无法确定是否存在局部内容编辑，故local_manipulation为Uncertain。尽管图像右下角有“Imagen”水印，且整体画面风格高度一致，局部编辑可能性较低，但为严谨起见，应调用TruFor或Pim进行局部检查。然而，当前预算仅允许一次工具调用，且PROBE已完成，若调用局部工具，将无法完成整体判断的交叉验证。因此，基于现有证据，可直接下结论，但需明确局部调查未完成。",
+   "C_synthesis": "图像整体由AI生成，PROBE工具返回的原始分数0.8938（高区间）强烈支持此结论，该分数是模型对AI生成类的预测概率，未经校准，但其高值足以支持整体Fake。局部编辑调查尚未进行，因此无法确定是否存在局部内容编辑，故local_manipulation为Uncertain。尽管图像右下角有“Imagen”水印，且整体画面风格高度一致，局部编辑可能性较低，但为严谨起见，应调用TruFor或Pim进行局部检查。然而，当前预算仅允许一次工具调用，且PROBE已完成，若调用局部工具，将无法完成整体判断的交叉验证。因此，基于现有证据，可直接下结论，但需明确局部调查未完成。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162610_eb_gen_024_cat__edited.json"
+  },
+  {
+   "sample_id": "eb_gen_026_bird__original",
+   "truth": "Fake/Not tampered",
+   "A": "Fake/Tampered",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Uncertain",
+   "A_calls": 3,
+   "B_calls": 1,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": null,
+   "C_local_measured": true,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 1,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 4,
+   "C_generated_tokens": 1225,
+   "C_truncated_calls": 0,
+   "C_elapsed": 56.33,
+   "C_report": "工具状态：已测量 probe(E-6f461f9a6b)、trufor(E-88988c98bc)；失败 无；未调用 pim。 图像被判定为AI生成，PROBE工具返回0.9805的高置信度分数，支持整体为Fake。局部编辑调查中，TruFor返回的局部篡改分数0.2112（低于诊断阈值），且其异常图和置信度图显示主要候选区域的响应属中等或明显但可靠性中等至较高，未达到强局部编辑证据标准。因此，局部状态为Uncertain。图像中鸟类在水下的异常内容与AI生成特征相符。",
+   "C_synthesis": "图像整体被PROBE工具判定为AI生成，其原始分数0.9805位于高分段，强烈支持整图为AI生成。局部编辑调查中，TruFor返回的局部篡改分数0.2112（低于诊断阈值），且其异常图和置信度图显示主要候选区域的响应属中等或明显但可靠性中等至较高，未达到强局部编辑证据标准。图像中虽存在鸟类在水下的异常内容，但TruFor未提供足够强的局部编辑信号，且无可见编辑痕迹或具体结构解释。因此，局部状态为Uncertain，但整体Fake结论不变。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162703_eb_gen_026_bird__original.json"
+  },
+  {
+   "sample_id": "eb_gen_026_bird__edited",
+   "truth": "Fake/Tampered",
+   "A": "Fake/Tampered",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Uncertain",
+   "A_calls": 3,
+   "B_calls": 1,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": 0.5391,
+   "C_local_measured": true,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 1,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 4,
+   "C_generated_tokens": 1645,
+   "C_truncated_calls": 0,
+   "C_elapsed": 72.79,
+   "C_report": "工具状态：已测量 probe(E-3a5673b636)、trufor(E-faf20b8e0c)；失败 无；未调用 pim。 图像整体为AI生成图像（PROBE分数0.9841，高分段），支持Fake。图像中鸟形生物形态不符合真实水生生物特征，边缘过度平滑，且带有‘Imagen’水印，符合AI生成图像特征。局部编辑调查中，TruFor返回的局部篡改分数0.3771（低于阈值0.5）表明无强局部编辑信号，其异常热图主要集中在鸟形生物区域（c1候选，bbox [63, 0, 1000, 823]），但其同区可靠性仅为0.414（中等），且响应值0.744属于“区域响应中等”，未达到强响应标准。该热区覆盖了图像主体，但其可靠性不足，无法确认是否为局部替换或添加。因此，局部编辑调查结果为Uncertain，但整体Fake结论仍由PROBE的高分支持。",
+   "C_synthesis": "图像整体被PROBE判定为AI生成（分数0.9841，高分段），支持整体Fake。图像中鸟形生物形态不符合真实水生生物特征，边缘过度平滑，且带有‘Imagen’水印，符合AI生成图像特征。局部编辑调查中，TruFor返回的局部篡改分数0.3771（低于阈值0.5）表明无强局部编辑信号，其异常热图主要集中在鸟形生物区域（c1候选，bbox [63, 0, 1000, 823]），但其同区可靠性仅为0.414（中等），且响应值0.744属于“区域响应中等”，未达到强响应标准。该热区覆盖了图像主体，但其可靠性不足，无法确认是否为局部替换或添加。因此，局部编辑调查结果为Uncertain，但整体Fake结论仍由PROBE的高分支持。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162800_eb_gen_026_bird__edited.json"
+  },
+  {
+   "sample_id": "mnw__Real__DIV2K_valid_HR__0824__q95",
+   "truth": "Real/Not tampered",
+   "A": "Fake/Tampered",
+   "B": "Real/Not tampered",
+   "C": "Real/Uncertain",
+   "A_calls": 2,
+   "B_calls": 2,
+   "C_calls": 1,
+   "C_order": [
+    "probe"
+   ],
+   "C_iou": null,
+   "C_local_measured": false,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 0,
+    "closure_explain": 1,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 3,
+   "C_generated_tokens": 996,
+   "C_truncated_calls": 0,
+   "C_elapsed": 45.4,
+   "C_report": "工具状态：已测量 probe(E-f4f390290f)；失败 无；未调用 trufor、pim。 图像整体为真实拍摄，AI生成检测分数极低（0.0004），支持Real。局部编辑调查未进行，故局部状态为Uncertain。无可见编辑痕迹，且无工具测量支持局部Tampered。整体结论为Real，局部状态为Uncertain。",
+   "C_synthesis": "整图AI生成检测（probe）返回极低分数0.0004，远低于0.5阈值，方向为Real，表明图像整体为真实拍摄，未被AI生成。局部编辑调查尚未进行，无任何局部工具测量，因此局部状态为Uncertain。尽管局部未测，但整体判断为Real，因PROBE分数极低且图像无可见编辑痕迹，局部调查未提供反证。未调用trufor或pim，因无具体可疑区域且PROBE已支持整体Real，局部调查非必需。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162913_0824.json"
+  },
+  {
+   "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+   "truth": "Real/Not tampered",
+   "A": "Real/Not tampered",
+   "B": "Real/Uncertain",
+   "C": "Uncertain/Uncertain",
+   "A_calls": 2,
+   "B_calls": 1,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": null,
+   "C_local_measured": true,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 1,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 4,
+   "C_generated_tokens": 1312,
+   "C_truncated_calls": 0,
+   "C_elapsed": 55.05,
+   "C_report": "工具状态：已测量 probe(E-9b96ce9b45)、trufor(E-2de0c29a49)；失败 无；未调用 pim。 整图真伪由 probe 工具测量，其原始分数 0.001505 属于低区间，方向为 Real，表明整图 AI 生成嫌疑极弱，不足以支持整体 Fake 判定。但该分数不否定局部编辑的可能性。局部编辑调查由 trufor 工具测量，其局部操纵分数 0.4864 接近诊断阈值，主要候选 c1（bbox [0, 0, 470, 398]）在无人机区域显示“区域响应明显”，但同区可靠性为中等（0.463），不足以确认局部编辑。其他候选响应和可靠性较低，不足以支持局部 Tampered。因此，整体结论为 Uncertain。",
+   "C_synthesis": "整图真伪由 probe 工具测量，其原始分数 0.001505 属于低区间，方向为 Real，表明整图 AI 生成嫌疑极弱，不足以支持整体 Fake 判定。但该分数不否定局部编辑的可能性。局部编辑调查由 trufor 工具测量，其局部操纵分数 0.4864 接近诊断阈值，主要候选 c1（bbox [0, 0, 470, 398]）在无人机区域显示“区域响应明显”，但同区可靠性为中等（0.463），不足以确认局部编辑。其他候选响应和可靠性较低，不足以支持局部 Tampered。因此，整体结论为 Uncertain。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_162958_3aac7d1b-aa49-41c3-8c33-67d66e147f12.json"
+  },
+  {
+   "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+   "truth": "Fake/Not tampered",
+   "A": "Fake/Tampered",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Not tampered",
+   "A_calls": 2,
+   "B_calls": 1,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": null,
+   "C_local_measured": true,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 1,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 4,
+   "C_generated_tokens": 1253,
+   "C_truncated_calls": 0,
+   "C_elapsed": 52.18,
+   "C_report": "工具状态：已测量 probe(E-b996380041)、trufor(E-e77fc23138)；失败 无；未调用 pim。 图像整体为 AI 生成，PROBE 工具返回高置信度（0.99997）支持 Fake 判定。局部编辑未检测到强证据，TruFor 分数 0.1116 未达诊断阈值，故局部状态为 Not tampered。整体结论为 Fake，局部状态不影响整体判断。",
+   "C_synthesis": "图像整体由 PROBE 工具判定为 AI 生成，其原始分数高达 0.99997，远超 0.5 阈值，强烈支持整图为 Fake。局部编辑调查由 TruFor 工具完成，其局部篡改检测分数为 0.1116（低区间），异常图显示高响应区域集中在镜框局部，但响应强度和覆盖范围未达诊断阈值，且未覆盖完整物体，不足以支持局部 Tampered。因此，局部状态为 Not tampered。整体 Fake 判定不依赖局部状态，且 PROBE 的高分已独立支持整体为 Fake。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_163054_836_sdv5_00039.json"
+  },
+  {
+   "sample_id": "eb_gen_110_gecko__edited",
+   "truth": "Fake/Tampered",
+   "A": "Fake/Uncertain",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Tampered",
+   "A_calls": 2,
+   "B_calls": 2,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": 0.1826,
+   "C_local_measured": true,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 1,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 4,
+   "C_generated_tokens": 1396,
+   "C_truncated_calls": 0,
+   "C_elapsed": 63.75,
+   "C_report": "工具状态：已测量 probe(E-7e360715e6)、trufor(E-fb736e30ee)；失败 无；未调用 pim。 整图AI生成证据（PROBE 0.6929）支持整体为Fake；局部编辑证据（TruFor c1区域响应0.735、可靠性0.396）支持局部Tampered。",
+   "C_synthesis": "PROBE返回0.6929（>0.5），支持整图为AI生成（Fake）。TruFor返回局部篡改分数0.5091（接近阈值），并识别出3个候选区域（c1、c2、c3），其中c1响应0.735、可靠性0.396（偏低），c3响应0.738、可靠性0.558（中等）。虽然响应值中等且可靠性偏低，但TruFor的异常图在候选区域（如c1）显示红色高响应，且覆盖了壁虎身体部分，与原图内容吻合。根据规则，强响应+同区可靠性中等+具体内容区域可支持Tampered，即使无可见编辑痕迹。因此，局部编辑存在，应标记为Tampered。由于TruFor已提供足够证据，无需再调用PIM。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_163146_eb_gen_110_gecko__edited.json"
+  },
+  {
+   "sample_id": "genimage__Midjourney__303_midjourney_198__q95",
+   "truth": "Fake/Not tampered",
+   "A": "Fake/Uncertain",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Uncertain",
+   "A_calls": 3,
+   "B_calls": 1,
+   "C_calls": 1,
+   "C_order": [
+    "probe"
+   ],
+   "C_iou": null,
+   "C_local_measured": false,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 0,
+    "closure_explain": 1,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 3,
+   "C_generated_tokens": 937,
+   "C_truncated_calls": 0,
+   "C_elapsed": 38.28,
+   "C_report": "工具状态：已测量 probe(E-9cd887aa4a)；失败 无；未调用 trufor、pim。 图像整体被判定为 AI 生成（PROBE 分数 0.9998），但局部编辑情况未测量，故无法确认是否存在局部内容修改。整体结论为 Fake，局部状态为 Uncertain。",
+   "C_synthesis": "整图由 PROBE 工具检测为 AI 生成，其原始分数 0.9998 属于高区间，远超 0.5 阈值，足以支持整体 Fake 判定。但局部编辑调查尚未获得任何有效测量，且图像中无明显局部可疑区域，因此无法判断是否存在局部内容添加、删除或替换。根据规则，局部调查未完成，不能仅凭整体 AI 生成性结论推断局部状态。故整体 verdict 为 Fake，局部 manipulation 为 Uncertain。未调用 trufor 和 pim 工具，因其测量结果对局部调查必要，但当前无局部可疑区域，且整体证据已足够支持 Fake，局部调查可暂不进行。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_163250_303_midjourney_198.json"
+  },
+  {
+   "sample_id": "autosplice__51724__edited",
+   "truth": "Fake/Tampered",
+   "A": "Fake/Uncertain",
+   "B": "Fake/Uncertain",
+   "C": "Fake/Not tampered",
+   "A_calls": 3,
+   "B_calls": 1,
+   "C_calls": 2,
+   "C_order": [
+    "probe",
+    "trufor"
+   ],
+   "C_iou": 0.0,
+   "C_local_measured": true,
+   "C_strong_signal": false,
+   "C_pim": {
+    "pim_called": false,
+    "pim_first": false,
+    "pim_after_trufor": false,
+    "pim_after_any_local": false,
+    "pim_evidence_ids": [],
+    "pim_adopted_in_regions": false,
+    "order": [
+     "probe",
+     "trufor"
+    ]
+   },
+   "C_review": {
+    "last_check_total": 1,
+    "last_check_kinds": {
+     "closure_review": 1
+    },
+    "closure_review": 1,
+    "closure_retest": 1,
+    "closure_explain": 0,
+    "validation_status": "pass",
+    "validation_failed": false,
+    "validation_original_local": null,
+    "validation_rewrite_success": false,
+    "validation_ungrounded_local_downgrade": false,
+    "validation_local_downgrade": false,
+    "validation_checks": 1
+   },
+   "C_turns": 4,
+   "C_generated_tokens": 1854,
+   "C_truncated_calls": 0,
+   "C_elapsed": 74.77,
+   "C_report": "工具状态：已测量 probe(E-ba1b8a025b)、trufor(E-385d95bb79)；失败 无；未调用 pim。 图像整体被判定为 AI 生成（Fake），PROBE 工具返回的原始分数 0.9842 属于高区间，远超 0.5 阈值，足以支持整体 Fake 判定。局部编辑调查中，TruFor 返回的局部篡改检测分数 0.1806 远低于其诊断阈值 0.5，且其三个候选区域（c1、c2、c3）的平均响应均接近候选提取阈值，同区可靠性虽高，但响应值本身不足以构成强局部篡改证据。候选区域位于图像边缘或角落，覆盖内容为图像边缘的细微结构或噪点，而非核心内容区域，其异常响应可能源于图像压缩、传感器噪声或边缘伪影，而非内容编辑。因此，局部编辑调查判定为 Not tampered。尽管图像中电视屏幕内的日落海景与边框在透视和光影上高度一致，但其纹理过于平滑，缺乏真实拍摄中的自然瑕疵，这与 AI 生成图像的特征相符。由于局部工具未检测到强篡改证据，且整体 Fake 判定已由 PROBE 的高分支持，故最终结论为整体 Fake 且局部未被篡改。",
+   "C_synthesis": "图像整体被 PROBE 工具判定为 AI 生成，其原始分数 0.9842 属于高区间，远超 0.5 阈值，足以支持整体 Fake 判定。局部编辑调查中，TruFor 返回的局部篡改检测分数 0.1806 远低于其诊断阈值 0.5，且其三个候选区域（c1、c2、c3）的平均响应均接近候选提取阈值，同区可靠性虽高，但响应值本身不足以构成强局部篡改证据。候选区域位于图像边缘或角落，覆盖内容为图像边缘的细微结构或噪点，而非核心内容区域，其异常响应可能源于图像压缩、传感器噪声或边缘伪影，而非内容编辑。因此，局部编辑调查判定为 Not tampered。尽管图像中电视屏幕内的日落海景与边框在透视和光影上高度一致，但其纹理过于平滑，缺乏真实拍摄中的自然瑕疵，这与 AI 生成图像的特征相符。由于局部工具未检测到强篡改证据，且整体 Fake 判定已由 PROBE 的高分支持，故最终结论为整体 Fake 且局部未被篡改。",
+   "trace_path": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212/traces/forensic_sft_session_20261212_163328_51724_0.json"
+  }
+ ],
+ "supplement": {
+  "n": 4,
+  "metrics": {
+   "n": 4,
+   "correct": 4,
+   "abstain": 0,
+   "real_n": 0,
+   "real_correct": 0,
+   "real_fp": 0,
+   "real_abstain": 0,
+   "fake_n": 4,
+   "fake_detected": 4,
+   "edited_n": 4,
+   "local_tampered": 4,
+   "local_abstain": 0,
+   "local_not_tampered": 0,
+   "local_fp": 0,
+   "unedited_n": 0,
+   "iou": 0.7653,
+   "both_correct": 4,
+   "calls": 5,
+   "call_distribution": {
+    "1": 3,
+    "2": 1
+   },
+   "mean_calls": 1.25,
+   "local_coverage": 4,
+   "local_coverage_edited": 4,
+   "local_coverage_unedited": 0,
+   "turns": 9,
+   "generated_tokens": 4028,
+   "truncated_calls": 0,
+   "format_retries": 0,
+   "elapsed": 212.0,
+   "probe_calls": 1,
+   "trufor_calls": 4,
+   "pim_calls": 0,
+   "probe_first": 1,
+   "trufor_first": 3,
+   "pim_first": 0,
+   "expert_count_distribution": {
+    "1": 3,
+    "2": 1
+   },
+   "pim_after_trufor": 0,
+   "pim_after_any_local": 0,
+   "pim_adopted": 0,
+   "last_check_total": 0,
+   "closure_reviews": 0,
+   "closure_retest": 0,
+   "closure_explain": 0,
+   "validation_rewrite_success": 0,
+   "validation_failed": 0,
+   "validation_ungrounded_downgrade": 0,
+   "validation_local_downgrade": 0,
+   "local_tampered_overall_not_fake": 0,
+   "strong_signal_not_local_tampered": 0
+  },
+  "rows": [
+   {
+    "sample_id": "columbia__canonxt_kodakdcs330_sub_11__edited",
+    "dataset": "Columbia",
+    "truth": "Fake",
+    "truth_local": "Tampered",
+    "verdict": "Fake",
+    "local": "Tampered",
+    "calls": 1,
+    "order": [
+     "trufor"
+    ],
+    "local_measured": true,
+    "local_tools": [
+     "trufor"
+    ],
+    "strong_signal": true,
+    "iou": 0.9566,
+    "turns": 2,
+    "generated_tokens": 824,
+    "truncated_calls": 0,
+    "format_retries": 0,
+    "elapsed": 43.56,
+    "region_count": 1,
+    "pim": {
+     "pim_called": false,
+     "pim_first": false,
+     "pim_after_trufor": false,
+     "pim_after_any_local": false,
+     "pim_evidence_ids": [],
+     "pim_adopted_in_regions": false,
+     "order": [
+      "trufor"
+     ]
+    },
+    "review": {
+     "last_check_total": 0,
+     "last_check_kinds": {},
+     "closure_review": 0,
+     "closure_retest": 0,
+     "closure_explain": 0,
+     "validation_status": "pass",
+     "validation_failed": false,
+     "validation_original_local": null,
+     "validation_rewrite_success": false,
+     "validation_ungrounded_local_downgrade": false,
+     "validation_local_downgrade": false,
+     "validation_checks": 1
+    },
+    "validation_local_downgrade": false,
+    "report": "工具状态：已测量 trufor(E-25eead93e2)；失败 无；未调用 probe、pim。 图像中黄色橡皮鸭区域存在局部篡改，TruFor 专家检测分数 0.999988，可靠性 0.988，覆盖鸭子主体，其内部纹理、光照与背景不协调，符合局部内容替换特征。整体图像判定为 Fake。未调用 PIM 或 probe，因 TruFor 的测量已足够支撑结论。",
+    "synthesis": "图像中黄色橡皮鸭区域（[264, 692, 630, 973]）经 TruFor 专家检测，其局部篡改分数高达 0.999988，同区可靠性 0.988，异常响应覆盖鸭子主体，且其内部纹理、光照与背景不协调，符合局部内容替换特征。虽无明显可见编辑痕迹，但专家证据已足够支持局部篡改，因此整体图像判定为 Fake。整图真伪未测，但局部篡改已足以支持整体结论。未调用 PIM 或 probe，因 TruFor 的测量已足够支撑结论。",
+    "trace_path": "sft_data/evidence_review60_20261210/rep14_124_supp4_20261212/traces/forensic_sft_session_20261212_163503_canonxt_kodakdcs330_sub_11__spliced.json"
+   },
+   {
+    "sample_id": "columbia__canong3_kodakdcs330_sub_18__edited",
+    "dataset": "Columbia",
+    "truth": "Fake",
+    "truth_local": "Tampered",
+    "verdict": "Fake",
+    "local": "Tampered",
+    "calls": 1,
+    "order": [
+     "trufor"
+    ],
+    "local_measured": true,
+    "local_tools": [
+     "trufor"
+    ],
+    "strong_signal": true,
+    "iou": 0.9825,
+    "turns": 2,
+    "generated_tokens": 1032,
+    "truncated_calls": 0,
+    "format_retries": 0,
+    "elapsed": 44.77,
+    "region_count": 1,
+    "pim": {
+     "pim_called": false,
+     "pim_first": false,
+     "pim_after_trufor": false,
+     "pim_after_any_local": false,
+     "pim_evidence_ids": [],
+     "pim_adopted_in_regions": false,
+     "order": [
+      "trufor"
+     ]
+    },
+    "review": {
+     "last_check_total": 0,
+     "last_check_kinds": {},
+     "closure_review": 0,
+     "closure_retest": 0,
+     "closure_explain": 0,
+     "validation_status": "pass",
+     "validation_failed": false,
+     "validation_original_local": null,
+     "validation_rewrite_success": false,
+     "validation_ungrounded_local_downgrade": false,
+     "validation_local_downgrade": false,
+     "validation_checks": 1
+    },
+    "validation_local_downgrade": false,
+    "report": "工具状态：已测量 trufor(E-c74fd226b4)；失败 无；未调用 probe、pim。 图像中存在局部内容篡改，主要嫌疑区域为右下角的绿色植物（bbox [637, 120, 1000, 1000]），TruFor 工具检测到该区域存在高响应（0.986）且高可靠性（0.954），其热区与植物轮廓一致，边界过渡不自然，符合拼接或替换特征。因此，图像整体为 Fake，局部内容被篡改。",
+    "synthesis": "图像整体为一本打开的书和一盆绿色植物，植物与书页交界处存在不自然的过渡和阴影不连续，疑似局部内容被替换。TruFor 工具返回局部篡改检测分数 0.9978，远高于其诊断阈值 0.5，表明图像中存在局部内容篡改的高概率候选。主要候选区域 c1（bbox [637, 120, 1000, 1000]）的响应值为 0.986（区域响应很强），同区可靠性为 0.954（高），覆盖图像右下角区域，该区域原图内容为绿色植物，其热区与植物轮廓高度一致，且边界过渡处存在不自然的阴影和边缘，符合拼接或替换的特征。该高响应区域覆盖整物体且热区轮廓与物体轮廓一致，支持整物体拼接/插入/替换的假设。虽然图像中无明显可见编辑痕迹，但专家证据已足够支持局部篡改。未调用 PIM 复核，因 TruFor 的高可靠性响应和清晰定位已足够支撑结论。未调用 probe 工具，因局部篡改证据已足够支持整体 Fake 的结论，无需依赖整图真伪判断。",
+    "trace_path": "sft_data/evidence_review60_20261210/rep14_124_supp4_20261212/traces/forensic_sft_session_20261212_163546_canong3_kodakdcs330_sub_18__spliced.json"
+   },
+   {
+    "sample_id": "columbia__canong3_kodakdcs330_sub_04__edited",
+    "dataset": "Columbia",
+    "truth": "Fake",
+    "truth_local": "Tampered",
+    "verdict": "Fake",
+    "local": "Tampered",
+    "calls": 1,
+    "order": [
+     "trufor"
+    ],
+    "local_measured": true,
+    "local_tools": [
+     "trufor"
+    ],
+    "strong_signal": true,
+    "iou": 0.9808,
+    "turns": 2,
+    "generated_tokens": 1050,
+    "truncated_calls": 0,
+    "format_retries": 0,
+    "elapsed": 44.61,
+    "region_count": 1,
+    "pim": {
+     "pim_called": false,
+     "pim_first": false,
+     "pim_after_trufor": false,
+     "pim_after_any_local": false,
+     "pim_evidence_ids": [],
+     "pim_adopted_in_regions": false,
+     "order": [
+      "trufor"
+     ]
+    },
+    "review": {
+     "last_check_total": 0,
+     "last_check_kinds": {},
+     "closure_review": 0,
+     "closure_retest": 0,
+     "closure_explain": 0,
+     "validation_status": "pass",
+     "validation_failed": false,
+     "validation_original_local": null,
+     "validation_rewrite_success": false,
+     "validation_ungrounded_local_downgrade": false,
+     "validation_local_downgrade": false,
+     "validation_checks": 1
+    },
+    "validation_local_downgrade": false,
+    "report": "工具状态：已测量 trufor(E-d6224b9431)；失败 无；未调用 probe、pim。 图像中圆形孔洞及其内部的绿色胶带座和黄色橡皮鸭被检测为局部篡改，响应强度高且可靠性高，支持该区域存在内容替换或插入。孔洞边缘与墙面纹理不一致，内部物体的光照、透视和景深与外部环境不匹配，且 TruFor 的高响应区域与该孔洞及内部物体的空间位置完全吻合。虽然图像中无明显可见编辑痕迹，但专家证据已足够支持局部内容被篡改，因此整体图像被判定为 Fake。未调用 PIM 是因为 TruFor 的定位和可靠性已足够高，且 PIM 无独立可靠性图，无法提供额外验证。未调用 probe 是因为局部证据已足够支持整体 Fake，且 probe 仅用于整图真伪判断，不影响局部结论。",
+    "synthesis": "图像中圆形孔洞及其内部的绿色胶带座和黄色橡皮鸭被 TruFor 专家检测为局部篡改，其响应强度 0.989（区域响应很强）和可靠性 0.923（高）支持该区域存在内容替换或插入。孔洞边缘与墙面纹理不一致，内部物体的光照、透视和景深与外部环境不匹配，且 TruFor 的高响应区域与该孔洞及内部物体的空间位置完全吻合。虽然图像中无明显可见编辑痕迹，但专家证据已足够支持局部内容被篡改，因此整体图像被判定为 Fake。未调用 PIM 是因为 TruFor 的定位和可靠性已足够高，且 PIM 无独立可靠性图，无法提供额外验证。未调用 probe 是因为局部证据已足够支持整体 Fake，且 probe 仅用于整图真伪判断，不影响局部结论。",
+    "trace_path": "sft_data/evidence_review60_20261210/rep14_124_supp4_20261212/traces/forensic_sft_session_20261212_163631_canong3_kodakdcs330_sub_04__spliced.json"
+   },
+   {
+    "sample_id": "eb_gen_016_letter_style_real__edited",
+    "dataset": "EditBench",
+    "truth": "Fake",
+    "truth_local": "Tampered",
+    "verdict": "Fake",
+    "local": "Tampered",
+    "calls": 2,
+    "order": [
+     "probe",
+     "trufor"
+    ],
+    "local_measured": true,
+    "local_tools": [
+     "trufor"
+    ],
+    "strong_signal": true,
+    "iou": 0.1415,
+    "turns": 3,
+    "generated_tokens": 1122,
+    "truncated_calls": 0,
+    "format_retries": 0,
+    "elapsed": 79.04,
+    "region_count": 1,
+    "pim": {
+     "pim_called": false,
+     "pim_first": false,
+     "pim_after_trufor": false,
+     "pim_after_any_local": false,
+     "pim_evidence_ids": [],
+     "pim_adopted_in_regions": false,
+     "order": [
+      "probe",
+      "trufor"
+     ]
+    },
+    "review": {
+     "last_check_total": 0,
+     "last_check_kinds": {},
+     "closure_review": 0,
+     "closure_retest": 0,
+     "closure_explain": 0,
+     "validation_status": "pass",
+     "validation_failed": false,
+     "validation_original_local": null,
+     "validation_rewrite_success": false,
+     "validation_ungrounded_local_downgrade": false,
+     "validation_local_downgrade": false,
+     "validation_checks": 1
+    },
+    "validation_local_downgrade": false,
+    "report": "工具状态：已测量 probe(E-584c4c3e1c)、trufor(E-17b515705d)；失败 无；未调用 pim。 图像整体为真实（PROBE 分数 0.2503），但局部存在编辑嫌疑（TruFor 分数 0.7992），主要集中在向日葵及字母区域，该区域异常图高响应且可靠性中等，与原图中向日葵颜色过饱和、边缘过于平滑、字母“ra”与砖块边界过渡不自然等视觉异常吻合。因此，图像整体判定为 Fake，局部编辑为 Tampered。",
+    "synthesis": "图像整体由 PROBE 判定为 Real（分数 0.2503），但 TruFor 在向日葵及字母区域检测到高局部编辑嫌疑（分数 0.7992，异常图高响应，可靠性中等），与原图中向日葵颜色过饱和、边缘过于平滑、字母“ra”与砖块边界过渡不自然等视觉异常吻合。局部编辑证据足以支持整体为 Fake，且局部 Tampered 时总体 verdict 必须为 Fake。PROBE 的低分不否定局部编辑，局部证据独立支持整体 Fake。未调用 PIM 是因 TruFor 已提供足够局部证据，且其可靠性虽中等但足以支持结论。",
+    "trace_path": "sft_data/evidence_review60_20261210/rep14_124_supp4_20261212/traces/forensic_sft_session_20261212_163716_eb_gen_016_letter_style_real__edited.json"
+   }
+  ]
+ }
+}
