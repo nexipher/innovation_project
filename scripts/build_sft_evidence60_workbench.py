@@ -379,7 +379,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 function esc(v) {{ return String(v ?? "").replace(/[&<>"]/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}}[c])); }}
 function loadDraft() {{ try {{ return JSON.parse(localStorage.getItem(KEY) || "{{}}"); }} catch(e) {{ return {{}}; }} }}
-function saveDraft(d) {{ localStorage.setItem(KEY, JSON.stringify(d)); }}
+function saveDraft(d) {{ try {{ localStorage.setItem(KEY, JSON.stringify(d)); }} catch(e) {{ console.warn("localStorage unavailable; export JSON to keep decisions", e); }} }}
 function statusOf(id) {{ return (loadDraft()[id] || {{status:"pending", note:""}}); }}
 function badge(v) {{ return `<span class="badge ${{v==="Tampered"||v==="Fake"?"bad":v==="Real"||v==="Not tampered"?"good":v==="Uncertain"?"warn":"muted"}}">${{esc(v)}}</span>`; }}
 function img(path, cap, missing="未提供") {{
@@ -457,9 +457,9 @@ function render() {{
   updateProgress(); applyFilters();
 }}
 function setStatus(card, status) {{
-  const id = card.dataset.id; const note = ($("#note-"+CSS.escape(id))?.value || "").trim();
+  const id = card.dataset.id; const note = ($("#note-"+id)?.value || "").trim();
   if ((status === "revise" || status === "exclude") && !note) {{ alert("需修改/排除必须填写备注原因。"); return; }}
-  const reviewer = ($("#rev-"+CSS.escape(id))?.value || "").trim();
+  const reviewer = ($("#rev-"+id)?.value || "").trim();
   const d = loadDraft(); d[id] = {{status, note, reviewer, updated_at: new Date().toISOString().slice(0,19)}}; saveDraft(d);
   card.dataset.status = status; paint(card); updateProgress(); applyFilters();
 }}
@@ -471,8 +471,8 @@ function paint(card) {{
 }}
 function restore(card) {{
   const rec = statusOf(card.dataset.id); card.dataset.status = rec.status || "pending";
-  const n = card.querySelector("#note-"+CSS.escape(card.dataset.id)); if (n) n.value = rec.note || "";
-  const r = card.querySelector("#rev-"+CSS.escape(card.dataset.id)); if (r) r.value = rec.reviewer || "";
+  const n = card.querySelector("#note-"+card.dataset.id); if (n) n.value = rec.note || "";
+  const r = card.querySelector("#rev-"+card.dataset.id); if (r) r.value = rec.reviewer || "";
   paint(card);
 }}
 function updateProgress() {{
