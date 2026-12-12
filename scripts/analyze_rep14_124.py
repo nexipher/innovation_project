@@ -286,6 +286,8 @@ def main():
         default=str(ROOT / "sft_data/evidence_review60_20261210/"
                     "rep14_115_v1_20261211"),
         help="§14.115 original records directory (B baseline)")
+    parser.add_argument("--d-dir", default=None,
+                        help="optional §14.124 records directory for a D comparison")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     out = Path(args.out)
@@ -318,11 +320,19 @@ def main():
         "B": b_metrics,
         "C": c_metrics,
     }
+    d_by_id = {}
+    if args.d_dir:
+        d_records = load_records(Path(args.d_dir))
+        d_rows = [row_for(d_records[sid], sample)
+                  for sid, sample in sample_map.items() if sid in d_records]
+        d_by_id = {row["sample_id"]: row for row in d_rows}
+        comparison["D"] = metrics(d_rows)
     comparison["A"]["both_correct"] = both_a
     per_image = []
     for row in rows:
         change = changes.get(row["sample_id"]) or {}
         brow = b_by_id.get(row["sample_id"]) or {}
+        drow = d_by_id.get(row["sample_id"]) or {}
         per_image.append({
             "sample_id": row["sample_id"],
             "truth": f"{row['truth']}/{row['truth_local']}",
@@ -333,6 +343,10 @@ def main():
             "B_calls": brow.get("calls"),
             "B_order": brow.get("order"),
             "B_iou": brow.get("iou"),
+            **({"D": f"{drow.get('verdict')}/{drow.get('local')}",
+                "D_calls": drow.get("calls"),
+                "D_iou": drow.get("iou"),
+                "D_order": drow.get("order")} if drow else {}),
             "C_calls": row["calls"],
             "C_order": row["order"],
             "C_iou": row["iou"],
@@ -368,6 +382,7 @@ def main():
         "schema": "rep14_124/1",
         "c_dir": str(Path(args.c_dir)),
         "b_dir": str(Path(args.b_dir)),
+        "d_dir": str(Path(args.d_dir)) if args.d_dir else None,
         "samples": args.samples,
         "metrics": comparison,
         "per_image": per_image,
