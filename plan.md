@@ -13181,3 +13181,66 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    run_meta/samples/analysis/run_config）；`rep14_125_supp4_20261212/`。
    Prompt/报告/配置在各自 `analysis/` 与 `run_config.json`。代码
    `1a137d19`（提示）、`1f3ffb50`（D对照）、基线修复 `49df6862`；数据 `e43ce217`；文档提交见本 commit。
+
+## §14.126 证据采纳 / 主动复核 / 正确结案的 SFT 训练数据准备（60 条候选，未训练）
+
+1. **目标与边界**：基于 §14.115 Instruct 深判基线准备约 60 条多轮教师轨迹，训练
+   （A）局部专家证据解读与采纳、（B）歧义下的主动复核与工具选择、（C）总体/局部
+   分项结案与证据综合。本轮只做候选筛选、真实专家证据补跑、轨迹构建、dry-run 和
+   可视化审核工作台；**不训练、不改正式推理策略、不新增控制器规则、不跑正式评测、
+   不合并 main**。
+
+2. **训练基线**：系统提示采用 §14.115 产物
+   `sft_data/evidence_review60_20261210/rep14_115_v1_20261211/analysis/prompt_deep.txt`
+   （15,545 chars；sha256 前 16 位 `b261f28f526fad42`）；工具体系为
+   PROBE/TruFor/PIM；请求模式 deep，FIRST LOOK 关闭，LAST CHECK 开启，
+   candidate exclusion 开启，greedy、non-thinking、Qwen3-VL-8B-Instruct
+   `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b`。保留 §14.121 最终标签一致性校验、
+   §14.117 basename 证据路径等已定位工程修复；不迁入 §14.124 的 25% 周边上下文、
+   整物体/三层空间提示，也不迁入 §14.125 的可靠性四档提示。`FORENSIC_LOCAL_CONTEXT_MARGIN=0`，
+   证据裁剪仍锚定专家候选而不是模型预调用 bbox（§14.123/§14.124 定位修复），
+   实际差异逐项写入 run_config/report。教师轨迹中的原图观察、局部证据解读和复核
+   理由由人工/脚本构建，工具结果全部是真实执行；原始模型输出与监督答案分开记录。
+
+3. **数据来源与隔离**：
+   - AutoSplice：只取 `dataset/AutoSplice_q95/split_manifest.json` 的 `dev` 源；
+     伪造图使用 JPEG100 原图的 q95 变体，mask 只用于离线筛选/审核；
+   - GenImage：只取 `dataset/GenImage_q95/split_manifest.json` 的 `dev` 源；
+   - MNW：现有 `dev_final_split.json` 只有 dev/extension/final，全部属于已保留评测
+     或最终留出，没有独立训练划分，本轮**不进入训练**，在报告中记为 0；
+   - 排除已用于 §14.115/§14.121/§14.124/§14.125 的 16+4、完整 60、base200、
+     deep_eval24、screen40 等评测样本；按源图去重，同一 AutoSplice 源只取一张图；
+   - 不使用 test/val 划分，不把 mask/真值写进教师输入。
+
+4. **候选池与三轮能力构成**：先测量约 115 张 dev 候选（AutoSplice 50 forged /
+   25 authentic；GenImage 25 Fake / 15 Real），按真实专家输出分层选取 60 个独立源：
+   约 28 AutoSplice forged、15 AutoSplice authentic、10 GenImage Fake、7 GenImage
+   Real。每条至少标一个能力标签；允许一条同时覆盖 A/B/C，目标各约 20 条，实际
+   数量按证据质量调整。覆盖强响应高可靠、视觉不明显、整物体候选、中等可靠性 +
+   第二专家、PIM 独立定位、真实图自然误响应、TruFor/PIM 互相复核、冲突、单专家
+   充分结案、证据不足 Uncertain、高/低/中 PROBE 与局部分项组合。
+   - 训练路径必须实际执行对应专家调用；需要复核的轨迹产生真实工具调用标签；
+     专家未定位真实编辑时不据 mask 反向编造定位理由；必要时如实写
+     “肉眼未见明显编辑痕迹，但专家证据支持局部篡改”。
+
+5. **轨迹与监督**：每条沿用 runtime 的多轮消息格式（原图首轮、真实证据 token、
+   工具图、状态/复核反馈、最终 `<reasoning>` + `<verdict>`）；仅 assistant 轮
+   进 loss，system/user/tool/图像 token/控制器反馈全掩码。dry-run 用真实
+   processor 统计序列长度、图片数和每轮监督 token，重点确认 `call_probe`、
+   `call_trufor`、`call_pim` 与最终 verdict 标签实际被监督；按“首轮工具选择 /
+   局部证据解读 / 复核决策 / 最终结案”分轮统计占比，给出是否分轮采样或加权的
+   建议，但本轮不训练。
+
+6. **审核工作台**：独立静态 HTML，相对路径；逐条展示样本编号、数据集、能力标签、
+   真值/拟训练标签、原图与 mask（有则）、首轮描述/疑点/首调、真实调用顺序与每轮
+   候选答复、PROBE 分数、TruFor 原图/异常/可靠性图与候选区域、PIM 热图/裁剪/
+   候选、每轮证据解读与补测理由、最终总体/局部/定位/reason/report、数据来源
+   与监督范围、审核重点。真值区与模型可见区分开；支持按能力、数据集、首调、
+   是否复核、最终标签、审核状态筛选；支持通过/需修改/排除/待审核/已修改状态、
+   备注和导入导出；标记旧候选复用/改写/新增。审核图片压缩后随仓库提供相对路径。
+
+7. **交付**：候选数、独立源图数、数据集分布、A/B/C 数量、首调/单/双/三调用与
+   双向局部复核分布、标签分布、复用/改写/新增数量、dry-run 长度/图片/监督
+   token 分布、工作台入口和本地目录、后续 LoRA 配置与评测建议。更新
+   `KNOWN_ISSUES.md`、`claude_operation_log.md`，提交并推送当前分支。审核通过前
+   不启动训练、不扩正式评测。
