@@ -78,7 +78,7 @@ def test_controller_passes_25_percent_context_to_trufor_token(tmp_path):
             return "scripted"
 
     call = ("<planning>\nSuspected Region: none\n</planning>\n"
-            "<call_trufor></call_trufor>")
+            "<call_trufor>[0,0,1000,1000]</call_trufor>")
     verdict = ('<reasoning>strong local evidence</reasoning>\n<verdict>'
                '{"verdict": "Fake", "whole_image_generation": "AI-generated", '
                '"local_manipulation": "Tampered", "suspicious_regions": '
