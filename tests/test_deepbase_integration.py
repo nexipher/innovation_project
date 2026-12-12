@@ -17,6 +17,11 @@ def test_visible_artifacts_use_stable_basenames():
     assert EvidenceTokenizer.visible_artifact_names(
         token["visual_artifacts"]) == [
             "model_anomaly_E-1.png", "model_confidence_E-1.png"]
+    deep = EvidenceTokenizer.model_visible(token, request_mode="deep")
+    fast = EvidenceTokenizer.model_visible(token, request_mode="fast")
+    assert deep["visual_artifacts"] == [
+        "model_anomaly_E-1.png", "model_confidence_E-1.png"]
+    assert fast["visual_artifacts"] == token["visual_artifacts"]
 
 
 class _CropExpert(_Expert):

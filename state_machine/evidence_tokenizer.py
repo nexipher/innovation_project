@@ -733,7 +733,9 @@ class EvidenceTokenizer:
                 }
             artifacts = token.get("visual_artifacts")
             if artifacts:
-                visible["visual_artifacts"] = cls.visible_artifact_names(artifacts)
+                visible["visual_artifacts"] = (
+                    cls.visible_artifact_names(artifacts)
+                    if request_mode == "deep" else list(artifacts))
                 has_confidence = any(
                     "confidence" in str(key) for key in layout_source)
                 aligned = bool(token.get("aligned_evidence")) or any(
@@ -982,7 +984,9 @@ class EvidenceTokenizer:
         }
         artifacts = token.get("visual_artifacts")
         if artifacts:
-            visible["visual_artifacts"] = cls.visible_artifact_names(artifacts)
+            visible["visual_artifacts"] = (
+                cls.visible_artifact_names(artifacts)
+                if request_mode == "deep" else list(artifacts))
             visible["artifact_meaning"] = (
                 "工具生成的可视化证据图（随该 token 一起投送给模型）。用它们检查"
                 "局部证据，例如 map/conf；高响应是候选而非证明，低 conf 表示该区域"

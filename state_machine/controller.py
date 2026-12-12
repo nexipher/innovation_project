@@ -1832,17 +1832,24 @@ class ForensicStateMachine:
                                 render_region = getattr(
                                     expert, "render_region_artifacts", None)
                                 if callable(render_region):
-                                    # The visual crop is anchored on the
+                                    # Deep mode anchors the visual crop on the
                                     # expert's own high-response candidate, not
-                                    # on a model-supplied bbox.  A wrong
-                                    # pre-call bbox made the model describe
-                                    # unrelated content; the full original is
-                                    # already the first image, and the token
-                                    # carries the actual candidate/requested
-                                    # region statistics separately.  No
-                                    # context expansion is applied here.
-                                    region_arg = None
-                                    normalized_arg = None
+                                    # on a model-supplied bbox: a wrong pre-call
+                                    # bbox made the model describe unrelated
+                                    # content.  Fast mode keeps its historical
+                                    # delivery (requested bbox when present) so
+                                    # this integration does not change fast.
+                                    if self._request_mode == "deep":
+                                        region_arg = None
+                                        normalized_arg = None
+                                    else:
+                                        region_arg = (
+                                            abs_bbox if rel_bbox is not None
+                                            else None)
+                                        normalized_arg = (
+                                            transform.get(
+                                                "region_normalized_1000")
+                                            if rel_bbox is not None else None)
                                     panels, model_layout = render_region(
                                         img, region_arg, normalized_arg)
                             for panel_name, panel_image in panels.items():
