@@ -14,6 +14,7 @@ import argparse
 import gc
 import json
 import os
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -225,6 +226,9 @@ def main() -> int:
                 "last_check_checks": (verdict.get("last_check_checks")
                                       or meta.get("last_check_checks") or []),
                 "last_check_unresolved": verdict.get("last_check_unresolved"),
+                "verdict_validation": verdict.get("verdict_validation"),
+                "verdict_validation_failed": verdict.get(
+                    "verdict_validation_failed"),
                 "coverage_check": verdict.get("coverage_check"),
                 "joint_verdict_issues": verdict.get("joint_verdict_issues"),
                 "last_check_feedback": [
@@ -238,6 +242,25 @@ def main() -> int:
                 "elapsed_s": elapsed,
                 "trace_path": str(trace_path.relative_to(ROOT)),
             }
+            model_calls = meta.get("model_calls") or []
+            gen_stats = [call.get("generation_stats") or {}
+                         for call in model_calls]
+            record.update({
+                "model_call_attempts": len(model_calls),
+                "format_retries": sum(
+                    int(call.get("attempt") or 0) > 0 for call in model_calls),
+                "protocol_violations": int(
+                    meta.get("protocol_violations") or 0),
+                "generated_tokens": sum(
+                    int(stats.get("generated_tokens") or 0)
+                    for stats in gen_stats),
+                "truncated_calls": sum(
+                    bool(stats.get("truncated")) for stats in gen_stats),
+                "max_new_tokens": getattr(fsm._mllm, "_max_new_tokens", None),
+                "peak_vram_gb": max(
+                    (float(stats.get("peak_vram_gb") or 0)
+                     for stats in gen_stats), default=0.0),
+            })
             records.append(record)
             with (out / "records.jsonl").open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -282,7 +305,43 @@ def main() -> int:
         "n": len(records),
         "failed": len(failures),
         "cache_dir": str(cache),
+        "max_new_tokens": getattr(fsm._mllm, "_max_new_tokens", None),
+        "decoding": "greedy",
+        "inference_mode": "non-thinking",
+        "model_identity": (fsm._mllm.identity()
+                           if callable(getattr(fsm._mllm, "identity", None))
+                           else {}),
+        "git_commit": subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT,
+            capture_output=True, text=True).stdout.strip(),
+        "gpu": subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,memory.total,memory.free",
+             "--format=csv,noheader"], capture_output=True, text=True).stdout.strip(),
+        "generation_totals": {
+            "model_call_attempts": sum(
+                int(r.get("model_call_attempts") or 0) for r in records),
+            "format_retries": sum(
+                int(r.get("format_retries") or 0) for r in records),
+            "protocol_violations": sum(
+                int(r.get("protocol_violations") or 0) for r in records),
+            "generated_tokens": sum(
+                int(r.get("generated_tokens") or 0) for r in records),
+            "truncated_calls": sum(
+                int(r.get("truncated_calls") or 0) for r in records),
+            "peak_vram_gb": max(
+                (float(r.get("peak_vram_gb") or 0) for r in records),
+                default=0.0),
+            "elapsed_s": round(sum(
+                float(r.get("elapsed_s") or 0) for r in records), 1),
+        },
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    prompt_record = fsm._mllm.system_prompt_record()
+    if prompt_record:
+        (out / "prompt_deep.txt").write_text(
+            prompt_record.get("text") or "", encoding="utf-8")
+        (out / "system_prompt.json").write_text(
+            json.dumps(prompt_record, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
     print(f"done: {out} ({len(records)} records, {len(failures)} failures)")
     return 0 if not failures else 1
 

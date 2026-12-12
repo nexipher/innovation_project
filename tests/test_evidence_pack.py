@@ -202,7 +202,7 @@ class TestArtifactsComeWithTheirMeaning:
         token = _token("probe_dino_expert", "aigi_discriminator_score", 0.9)
         token["visual_artifacts"] = ["traces/evidence/x/region_E-1.png"]
         pack = EvidenceTokenizer.model_visible(token)
-        assert pack["visual_artifacts"] == ["traces/evidence/x/region_E-1.png"]
+        assert pack["visual_artifacts"] == ["region_E-1.png"]
         assert "高响应是候选而非证明" in pack["artifact_meaning"]
 
 
