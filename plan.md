@@ -12700,3 +12700,85 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
     pim_first、pim_review、conflicts、prompt_deep、model_manifest）。
     运行代码 `4f30e960`；完整 200 图、快判、Thinking、SFT、main 合并
     未做。
+
+## §14.121 深判字段语义澄清与最终裁决一致性校验（4 图验证）
+
+1. **目标与配置**：以 §14.115 Instruct / §14.120 原 60 图结果为基线，
+   先做 4 图定向验证；模型
+   `Qwen/Qwen3-VL-8B-Instruct@0c351dd0...`、证据投递
+   `FORENSIC_VISIBLE_ARTIFACT_PATHS=full`、baseline60 缓存、greedy
+   1024 tokens、预算和 FIRST LOOK 关闭 / LAST CHECK 开启均沿用
+   §14.120。4 图：Columbia canonxt 11 edited、Columbia canong3 18
+   edited、EditBench 016 edited、Columbia canong3 04 edited。代码提交
+   `5df7b2cc`；新深判提示词哈希 `be36c334559c1d53`（15,697 字符）。
+
+2. **提示词字段语义**：新增集中的 `FIELD SEMANTICS` 段，并删除重复的
+   PROBE/局部 T 表述：
+   - 总体 `verdict` 判断图像是否属于项目定义的 Fake：整图 AI 生成或
+     局部内容篡改，任一项有充分证据即可支持总体 Fake。
+   - `local_manipulation` 判断是否存在局部内容编辑；拍摄图和生成图都
+     可能被局部编辑。确认局部 `Tampered` 时，总体 `verdict` 必须为
+     `Fake`。
+   - PROBE 分数是整图 AI 生成方向证据；低分方向 `Real` 是 PROBE 自身
+     的检测倾向，不是总体裁决；低分减弱整图生成嫌疑、不排除局部编辑，
+     低 PROBE 与局部 Tampered 可以同时成立，此时总体仍为 Fake。
+   - PROBE 现有低分方向、五档、阈值和证据包文案未改；PIM 复核与专家
+     调用策略沿用 §14.115。局部证据解释段只保留局部读法，不再重复总体
+     语义。
+
+3. **最终裁决校验**：在每次接受深判最终裁决前执行，独立于 LAST CHECK
+   开关和 `last_check_seen_issues` 去重：
+   - 覆盖正常结案、LAST CHECK/其他复核后的裁决，以及预算/冲突兜底
+     输出。
+   - 有模型轮次余量时，把 `local Tampered + 总体非 Fake` 合并进同一轮
+     的纠正反馈（没有其他反馈时单独一条），请模型基于已有证据重写；
+     若把局部改为 Uncertain/Not tampered，必须引用局部 evidence_id、
+     候选 bbox、响应/可靠性或热区内容；该轮不执行新的专家调用。
+   - 校验轮若出现 `<call_x>`，在执行前拒绝并记录
+     `tool_call_refused`，保证不触发额外专家调用。
+   - 预算耗尽仍冲突时，记录
+     `verdict_validation.status=failed` / `verdict_validation_failed`，
+     保留原始模型标签和输出；不静默改标签。评测计入总分母，并与
+     模型主动弃权分列。
+   - 最终输出包含 `verdict_validation`（checks、original/final output、
+     original/final labels、ungrounded_local_downgrade、feedback）。
+   - 若模型先写局部 T、后续改为 U/Not 且没有引用具体局部证据，记录/
+     反馈 `ungrounded_local_downgrade`；有局部证据的降级记录
+     `downgraded_with_local_evidence`。
+
+4. **定向回归**：全量 `pytest -q` **1880 passed, 6 skipped**。新增
+   `tests/test_final_verdict_validation.py` 覆盖：
+   - LAST CHECK 关闭时，U/T → Fake/T 的纠正确认，且专家调用数仍为 1；
+   - 校验轮工具调用被拒绝；
+   - 相同冲突重复提交时仍重新校验，不依赖 LAST CHECK 去重；
+   - 预算边界保留原始 U/T，记录 `failed`，不产生 pass；
+   - 无局部证据的 U/U 降级被拒绝；引用局部 bbox/响应/可靠性的降级可
+     接受。
+   同时更新 `test_last_check_dedup.py`，确认重复冲突在最终校验中仍被
+   重新检查。
+
+5. **4 图结果**：
+
+   | 样本 | 最终 | validation | 说明 |
+   |---|---|---|---|
+   | Columbia canonxt 11 edited | **Uncertain/Uncertain** | pass（无冲突可纠正） | TruFor 0.999988、候选响应 .993、可靠性 .988，模型直接降为局部 U；LAST CHECK 关闭时更变为 **Real/Not tampered**。没有提交过局部 T，最终门看到的是 U/U 或 Real/Not，因此没有触发冲突反馈。 |
+   | Columbia canong3 18 edited | **Fake/Tampered** | pass | TruFor .998、候选 .986/.954；直接采纳，无需纠正。 |
+   | Columbia canong3 04 edited | **Fake/Tampered** | pass | TruFor .998、候选 .989/.923；采纳强同区证据，未调用 PIM。 |
+   | EditBench 016 edited | **Fake/Tampered** | pass | PROBE .250（Real 方向）+ TruFor .799；LAST CHECK 后补调 TruFor，最终采纳局部 T 并判总体 Fake。 |
+
+6. **失败结论**：4 张中 3 张通过，`canonxt 11 edited` 未通过。它在
+   LAST CHECK 开启时直接输出 `Uncertain/Uncertain`，关闭时输出
+   `Real/Not tampered`，都没有先提交局部 `Tampered`，因此绕过了
+   “局部 T → 总体 Fake” 的最终校验；这不是“冲突被接受”，而是
+   “强局部证据在进入校验前被无有效反证地降级”。原始输出见
+   `rep14_121_validation4_20261212/analysis/validation4.md` 和
+   `rep14_121_validation4_nolastcheck_20261212/analysis/report.md`。
+   按用户要求，先报告具体样本和原始输出，**暂不扩跑 60 图**；本轮
+   没有完成 60 图评测，也没有锁定深判基线。
+
+7. **产物**：`rep14_121_validation4_20261212/`（4 图 records、traces、
+   run_config/run_meta、analysis/validation4）、
+   `rep14_121_validation4_nolastcheck_20261212/`（LAST CHECK off 1 图
+   records、traces、run_config、analysis/report）；代码 `5df7b2cc`，
+   数据 `20d01531`。完整 60/200 图、快判、Thinking、SFT、main 合并
+   未做。

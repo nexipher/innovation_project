@@ -496,3 +496,16 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | N7 | 超时/格式失败/模型主动弃权 | **0/0/10** | 0 timeout、0 inference failed、0 format failure；模型主动弃权 10（A 7），包括 Glide、e283、0858、0857、44747 authentic、Columbia 11 authentic、Columbia 11 edited、canong3 04 edited、016 original、016 edited。弃权增加主要来自 Real 图和 local T 与 PROBE Real 冲突。 |
 | N8 | 是否锁定为深判开发基线 | **不适合直接锁定** | C 的 precision/efficiency 明显更好（真图 FP 3→1、局部 FP 4→0、调用 -20%、耗时 -53%、无异常），但总体 47<48、44 子集 32<35、局部 T 9<10、IoU .391<.472、弃权 10>7、最终冲突 3>1、局部覆盖 46<60、PIM 复核 0<13。建议先修硬规则 local T→Fake、恢复覆盖/PIM 复核，再重跑 60；当前 A 更接近总体/局部召回基线，但 A 也有 1 个未修正冲突和 4 个局部误报。 |
 | N9 | 200 图、快判、Thinking、SFT、main | **未启动** | 本轮只做 60 图评测和归档。 |
+
+## O. §14.121 深判字段语义与最终裁决校验（2026-12-12）
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| O1 | 三个字段语义集中说明 | **已实现** | 深判提示新增 `FIELD SEMANTICS`，明确总体 `verdict`、`local_manipulation`、PROBE 低分方向 `Real` 的关系；删除重复的 PROBE/局部 T 表述。PROBE 低分方向、五档、阈值、证据包文案未改，PIM/专家调用策略沿用 §14.115。代码 `5df7b2cc`，提示词哈希 `be36c334559c1d53`。 |
+| O2 | 最终裁决校验 | **已实现** | 每次接受最终裁决前检查 `local Tampered → overall Fake`，独立于 LAST CHECK/反馈去重；覆盖正常、复核后、预算/冲突兜底。有轮次时只发一条合并反馈，要求重写且不触发额外专家调用；预算耗尽仍冲突则记录 `verdict_validation_failed`，保留原始标签。校验轮工具调用被拒绝。 |
+| O3 | 定向单元回归 | **通过** | 全量 `pytest -q` **1880 passed, 6 skipped**。`tests/test_final_verdict_validation.py` 覆盖 LAST CHECK off 纠正、校验轮拒绝工具调用、相同冲突重复提交、预算边界失败、无证据降级拒绝、有证据降级接受；`test_last_check_dedup.py` 更新为重复冲突仍重新校验。 |
+| O4 | 4 图验证 | **3/4 通过** | 18 edited、canong3 04、016 edited 均为 Fake/Tampered；04 采纳 TruFor .998/.989/.923 强同区证据，未调 PIM。canonxt 11 edited 未通过：LAST CHECK on 为 U/U，off 为 Real/Not tampered，TruFor .999988/响应 .993/可靠性 .988 被直接降级，从未提交局部 T。 |
+| O5 | 降级绕过校验 | **未解决** | 当前最终校验只拦“局部 T + 总体非 Fake”；模型在进入校验前把强局部证据直接写成 U/Not，门看到的是无冲突标签，无法纠正。11 的原始输出保留在 `rep14_121_validation4_20261212/analysis/validation4.md` 和 no-last-check 目录。 |
+| O6 | 60 图扩展 | **按用户要求暂停** | 4 图未全部通过，未启动 60 图；未扩到 200 图。 |
+| O7 | 深判基线 | **未锁定** | 当前不能把 §14.115/§14.121 锁定为基线；需先增加强局部证据降级的审计/反证要求，再重跑 4 图和 60 图。 |
+| O8 | 快判、Thinking、SFT、main | **未启动** | 本轮只做字段/校验和 4 图验证。 |
