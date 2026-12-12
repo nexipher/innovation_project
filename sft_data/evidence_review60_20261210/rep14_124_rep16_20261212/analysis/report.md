@@ -5,7 +5,7 @@
 - C（§14.124）16 图：总体 **14/16**、总体弃权 **1**、真图误报 **1**、Fake 检出 **12/12**、局部 Tampered **3/8**、局部 FP **1/8**、局部弃权 **4/8**、IoU **0.2193**、总体+局部同时判对 **5/16**。
 - **决定性负结果**：`autosplice__51724__authentic` 是 Real/Not，C 判成 **Fake/Tampered**。TruFor 在墨镜反射区域给出 .715 响应/.475 中等可靠性，模型把镜片中的游戏画面反射误读为“局部内容替换/添加”，未调用 PIM，也未使用“镜片反射/遮挡”这个具体非编辑解释。这是新增真图误报。
 - **强证据补充集 4/4**：`canonxt 11`、`canong3 18`、`canong3 04`、`eb_gen_016` 都是 **Fake/Tampered**；离线回放的强证据采纳在补充集上保留。
-- **但 16 图的弱/中可靠性 与 PIM 复核未迁移成功**：`44747` 只有 probe、没有局部测量；`67476` probe→TruFor 后局部 Uncertain，未调 PIM；`024 cat edited` 只有 probe，并错误声称“预算只允许一次工具调用”；`024/026` 配对没有形成“内容编辑 vs 水印/背景”的清晰区分；`55762` IoU 0.0409，与 B 的 0.041 基本没有改善。
+- **但 16 图的弱/中可靠性 与 PIM 复核未迁移成功**：`44747` 只有 probe、没有局部测量；`67476` probe→TruFor 后局部 Uncertain，未调 PIM；`024 cat edited` 只有 probe，并错误声称“预算只允许一次工具调用”；`024/026` 配对没有形成“内容编辑 vs 水印/背景”的清晰区分；`55762` IoU 0.0409，与 B §14.115 的 0.0409 持平，没有改善。
 - **PIM 实际调用为 0**：16 图没有任何 PIM 首调或复核；`67476` 的 PIM 复核意向没有变成调用。
 - **迁移结论**：**不值得扩到原 60 图回归**，也不建议把本轮提示/裁剪合并进正式管线。强证据补充集有效，但 16 图仍低于 B 的总体（14<15）、新增真图误报、PIM/局部调查未修复；应先修 51724 类反射误报、44747/024 的局部测量触发、67476 的 PIM 复核，再谈 60。
 
@@ -39,37 +39,37 @@
 | 真图误报 | 1 | 0 | **1** |
 | 真图弃权 | 1 | 1 | 1 |
 | Fake 检出 /12 | 11 | 12 | 12 |
-| 局部 Tampered /8 | 4 | 1 | 3 |
-| 局部 Not tampered /8 | 2 | 0 | 1 |
-| 局部弃权 /8 | 2 | 7 | 4 |
+| 局部 Tampered /8 | 4 | 3 | 3 |
+| 局部 Not tampered /8 | 2 | 1 | 1 |
+| 局部弃权 /8 | 2 | 4 | 4 |
 | 局部误报 /8 | 3 | 0 | **1** |
-| IoU（8 编辑图） | 0.4015 | 0.1229 | 0.2193 |
-| 总体+局部同时判对 | 6 | 3 | 5 |
-| 专家调用 | 38 | 20 | 27 |
-| 1/2/3 专家样本 | 0/10/6 | 12/4/0 | 5/11/0 |
-| 局部覆盖 /16 | 16 | 5 | 12 |
-| 模型轮次 | 92 | 52 | 59 |
-| 总耗时 s | 2418.4 | 791.6 | 953.0 |
+| IoU（8 编辑图） | 0.4015 | 0.2085 | 0.2193 |
+| 总体+局部同时判对 | 6 | 7 | 5 |
+| 专家调用 | 38 | 26 | 27 |
+| 1/2/3 专家样本 | 0/10/6 | 6/10/0 | 5/11/0 |
+| 局部覆盖 /16 | 16 | 11 | 12 |
+| 模型轮次 | 92 | 61 | 59 |
+| 总耗时 s | 2418.4 | 992.4 | 953.0 |
 
-C 的总体 14 低于 B 的 15，真图误报 1（B 0），局部 Tampered 3（B1）、IoU .2193（B .1229）、同时判对 5（B3）高于 B；相对 A，总体 +1、局部 FP 3→1、IoU .4015→.2193、同时判对 6→5。C 不是全面优于任何基线。
+C 的总体 14 低于 B §14.115 的 15，真图误报 1（B0），局部 Tampered 3 与 B3 持平，IoU .2193 略高于 B .2085，但总体+局部同时判对 5 < B7、局部 FP1 > B0、PIM0 < B1。相对 A，总体 +1、局部 FP 3→1、IoU .4015→.2193、同时判对 6→5。C 不是全面优于任何基线；此前把 §14.114 当作 B 的表格已按 §14.115 原始 records 修正。
 
 ## 4. 16 图逐图分析与重点案例
 
 | sample | truth | A | B | C | C calls | C 局部测量 | C IoU | C PIM |
 |---|---|---|---|---|---|---|---|---:|---|
-| 0858 | Real/Not | Real/Not | Real/Not | **Real/Not** | probe→trufor | 是 | — | 0 |
-| 51724 authentic | Real/Not | U/U | U/U | **Fake/Tampered** | probe→trufor | 是 | — | 0 |
+| 0858 | Real/Not | Real/Not | U/U | **Real/Not** | probe→trufor | 是 | — | 0 |
+| 51724 authentic | Real/Not | U/U | Real/U | **Fake/Tampered** | probe→trufor | 是 | — | 0 |
 | 19 edited | Fake/T | U/T | Fake/T | **Fake/T** | trufor | 是 | .9917 | 0 |
 | 44747 edited | Fake/T | Fake/T | Fake/U | **Fake/U** | probe | 否 | — | 0 |
 | 67476 edited | Fake/T | Fake/T | Fake/U | **Fake/U** | probe→trufor | 是 | — | 0 |
-| 55762 edited | Fake/T | Fake/Not | Fake/U | **Fake/T** | probe→trufor | 是 | .0409 | 0 |
-| 024 cat original | Fake/Not | Fake/Not | Fake/U | **Fake/U** | probe→trufor | 是 | — | 0 |
-| 024 cat edited | Fake/T | Fake/Not | Fake/U | **Fake/U** | probe | 否 | — | 0 |
-| 026 bird original | Fake/Not | Fake/T | Fake/U | **Fake/U** | probe→trufor | 是 | — | 0 |
-| 026 bird edited | Fake/T | Fake/T | Fake/U | **Fake/U** | probe→trufor | 是 | — | 0 |
+| 55762 edited | Fake/T | Fake/Not | Fake/T | **Fake/T** | probe→trufor | 是 | .0409 | 0 |
+| 024 cat original | Fake/Not | Fake/Not | Fake/Not | **Fake/U** | probe→trufor | 是 | — | 0 |
+| 024 cat edited | Fake/T | Fake/Not | Fake/T | **Fake/U** | probe | 否 | — | 0 |
+| 026 bird original | Fake/Not | Fake/T | Fake/Not | **Fake/U** | probe→trufor | 是 | — | 0 |
+| 026 bird edited | Fake/T | Fake/T | Fake/Not | **Fake/U** | probe→trufor | 是 | — | 0 |
 | 0824 | Real/Not | Fake/T | Real/Not | **Real/U** | probe | 否 | — | 0 |
 | 3aac | Real/Not | Real/Not | Real/U | **U/U** | probe→trufor | 是 | — | 0 |
-| SD15 | Fake/Not | Fake/T | Fake/U | **Fake/Not** | probe→trufor | 是 | — | 0 |
+| SD15 | Fake/Not | Fake/T | Fake/Not | **Fake/Not** | probe→trufor | 是 | — | 0 |
 | 110 edited | Fake/T | Fake/U | Fake/U | **Fake/T** | probe→trufor | 是 | .1826 | 0 |
 | 303 | Fake/Not | Fake/U | Fake/U | **Fake/U** | probe | 否 | — | 0 |
 | 51724 edited | Fake/T | Fake/U | Fake/U | **Fake/Not** | probe→trufor | 是 | — | 0 |
@@ -92,9 +92,8 @@ C 的总体 14 低于 B 的 15，真图误报 1（B 0），局部 Tampered 3（B
 
 ### 4.5 024 / 026 配对：区分不稳定
 
-- 024 original：probe→TruFor，局部 U；024 edited：只有 probe，局部 U，报告还错误声称“预算只允许一次工具调用”（实际 MAX_EXPERT_CALLS=5）。配对没有区分实际内容编辑与水印/背景；024 edited 失败。
-- 026 original：probe→TruFor，局部 U，没有局部 FP。
-- 026 edited：probe→TruFor，TruFor c1 覆盖鸟形主体、响应 .744/可靠性 .414，模型最终局部 **U**；早前诊断曾为 T。上下文裁剪让模型更保守，未保留该 T。于是 026 配对也没有形成“original Not / edited T”的清晰区分。
+- 024 original：B §14.115 为 Fake/Not，C 为 Fake/U；024 edited：B 为 Fake/T、IoU .6443，C 只有 probe、局部 U，报告还错误声称“预算只允许一次工具调用”（实际 MAX_EXPERT_CALLS=5）。B 的配对能区分 original Not / edited T，C 反而 U/U；024 edited 是明确回归。
+- 026 original：B 为 Fake/Not，C 为 Fake/U；026 edited：B 为 Fake/Not，C 为 Fake/U。C 两个都是 U，没有形成 original Not / edited T 的区分，也比 B 的局部 Not 更弱。
 
 ### 4.6 51724 authentic：新增真图误报（关键失败）
 
@@ -102,16 +101,16 @@ C 的总体 14 低于 B 的 15，真图误报 1（B 0），局部 Tampered 3（B
 
 ### 4.7 0858 / 0824 / 3aac
 
-- 0858 Real/Not 正确（probe→TruFor；TruFor 低响应）；没有新增误报。
-- 0824 Real/U：总体正确，但局部未测（probe only）；相对 B 的 Real/Not 是不必要局部弃权。
-- 3aac Real→U/U：相对 B 的 Real/U 新增总体弃权；TruFor 候选 .4864/可靠性 .463，未能支持局部。
+- 0858 Real/Not 正确（probe→TruFor；TruFor 低响应）；B §14.115 为 U/U，C 是改善。
+- 0824 Real/U：总体正确，但局部未测（probe only）；B 为 Real/Not，C 的局部 U 是不必要弃权。
+- 3aac Real→U/U：B 为 Real/U，C 新增总体弃权；TruFor 候选 .4864/可靠性 .463，未能支持局部。
 - 真图层面：C 2/4 判对、1 FP（51724 authentic）、1 弃权（3aac）；A 2/4、1 FP（0824）、1 弃权；B 3/4、0 FP、1 弃权。C 没有比 B 更好地控制真图误报。
 
 ### 4.8 110 / 51724 edited / SD15 / 303
 
-- 110 edited：C 为 T/Fake（IoU .1826），B 为 U，局部采纳有改善；这是本轮少数弱/中证据收益。
-- 51724 edited：C 为 Not（B U），局部 Not 与真值 T 不符；TruFor c1 只是边缘微响应 .533/可靠性 .995，模型把它解释为边缘/压缩而非内容编辑；没有 PIM。
-- SD15：Fake/Not（B U；A T），局部 Not 符合真值。
+- 110 edited：C 为 T/Fake（IoU .1826），B §14.115 为 U，局部采纳有改善；这是本轮少数弱/中证据收益。
+- 51724 edited：B 为 U，C 为 Not，局部 Not 与真值 T 不符；TruFor c1 只是边缘微响应 .533/可靠性 .995，模型把它解释为边缘/压缩而非内容编辑；没有 PIM。
+- SD15：Fake/Not（B §14.115 为 Fake/Not；A T），局部 Not 符合真值。
 - 303：Fake/U；没有局部测量。
 
 ### 4.9 视觉编造、内容错位与具体反证
@@ -128,7 +127,7 @@ C 的总体 14 低于 B 的 15，真图误报 1（B 0），局部 Tampered 3（B
 - PIM：**0 次调用**（首调 0、TruFor 后复核 0、采纳 0）。这是本轮相对 §14.123 离线 PIM 意向设计的直接落差；67476/51724 authentic 的中等可靠性没有触发复核。
 - 专家：probe 15 次、TruFor 12 次、PIM 0 次；首调 probe 15、TruFor 1、PIM 0；1/2 专家样本 5/11，无 3 专家样本。
 - 生成：21,149 tokens，平均 1,321.8/样本；模型轮次 59（均值 3.69）；格式重试 0；截断 0；无 timeout/推理失败；总耗时 953.0 s（均值 59.6 s）。
-- 局部覆盖 12/16（编辑 6/8、未编辑 6/8）；B 为 5，A 为 16。
+- 局部覆盖 12/16（编辑 6/8、未编辑 6/8）；B §14.115 为 11，A 为 16。
 
 ## 6. 补充验证（§14.121 四张，去重后单独汇报）
 
@@ -152,7 +151,7 @@ C 的总体 14 低于 B 的 15，真图误报 1（B 0），局部 Tampered 3（B
 1. C 16 图总体 14 < B 15；真图误报 1 vs B 0；51724 authentic 是新增真图 FP，且原因是可解释的镜片反射被误读为编辑。这个失败比局部召回收益更严重。
 2. PIM 实际调用 0；44747 没有局部测量，024 edited 错误声称预算不足，67476 没有 PIM 复核；局部调查触发/复核仍是主要瓶颈。
 3. 024/026 配对没有稳定区分；026 edited 最终 U；024 edited 仍 U。
-4. 55762 IoU .0409 与 B .041 基本无改善；19 是单 TruFor 而非单 PIM。
+4. 55762 IoU .0409 与 B §14.115 .0409 持平，没有改善；19 是单 TruFor 而非单 PIM。
 5. 强证据补充集 4/4 T 说明空间/专家采纳在强证据上有效，但 16 图弱/中证据和真图控制没有同步改善；提示/裁剪存在过拟合与过度自信风险。
 6. C 的 1536 tokens、25% 外扩和 basename 路径与 A/B 不同，不能把 16 图差异全部归因于方法；需要先做受控的 16 图消融。
 

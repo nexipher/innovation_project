@@ -281,6 +281,11 @@ def main():
     parser.add_argument("--supp-dir", default=None)
     parser.add_argument("--supp-samples", default=None)
     parser.add_argument("--prior-report", required=True)
+    parser.add_argument(
+        "--b-dir",
+        default=str(ROOT / "sft_data/evidence_review60_20261210/"
+                    "rep14_115_v1_20261211"),
+        help="§14.115 original records directory (B baseline)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     out = Path(args.out)
@@ -295,33 +300,39 @@ def main():
 
     prior = json.loads(Path(args.prior_report).read_text())
     changes = {x["sample_id"]: x for x in prior.get("changes") or []}
-    both_a = both_b = 0
+    # B is §14.115, not the middle arm of the older §14.115 report table
+    # (that middle arm was §14.114).  Read B's original records by sample_id.
+    b_records = load_records(Path(args.b_dir))
+    b_rows = [row_for(b_records[sid], sample)
+              for sid, sample in sample_map.items() if sid in b_records]
+    b_by_id = {row["sample_id"]: row for row in b_rows}
+    b_metrics = metrics(b_rows)
+    both_a = 0
     for row in rows:
         change = changes.get(row["sample_id"]) or {}
         av, al = parse_pair(change.get("A"))
-        bv, bl = parse_pair(change.get("B"))
         if av == row["truth"] and al == row["truth_local"]:
             both_a += 1
-        if bv == row["truth"] and bl == row["truth_local"]:
-            both_b += 1
     comparison = {
         "A": dict(prior["metrics"]["A"]),
-        "B": dict(prior["metrics"]["B"]),
+        "B": b_metrics,
         "C": c_metrics,
     }
     comparison["A"]["both_correct"] = both_a
-    comparison["B"]["both_correct"] = both_b
     per_image = []
     for row in rows:
         change = changes.get(row["sample_id"]) or {}
+        brow = b_by_id.get(row["sample_id"]) or {}
         per_image.append({
             "sample_id": row["sample_id"],
             "truth": f"{row['truth']}/{row['truth_local']}",
             "A": change.get("A"),
-            "B": change.get("B"),
+            "B": f"{brow.get('verdict')}/{brow.get('local')}",
             "C": f"{row['verdict']}/{row['local']}",
             "A_calls": change.get("A_calls"),
-            "B_calls": change.get("B_calls"),
+            "B_calls": brow.get("calls"),
+            "B_order": brow.get("order"),
+            "B_iou": brow.get("iou"),
             "C_calls": row["calls"],
             "C_order": row["order"],
             "C_iou": row["iou"],
@@ -356,6 +367,7 @@ def main():
     payload = {
         "schema": "rep14_124/1",
         "c_dir": str(Path(args.c_dir)),
+        "b_dir": str(Path(args.b_dir)),
         "samples": args.samples,
         "metrics": comparison,
         "per_image": per_image,

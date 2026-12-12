@@ -1,6 +1,7 @@
 {
  "schema": "rep14_124/1",
  "c_dir": "sft_data/evidence_review60_20261210/rep14_124_rep16_20261212",
+ "b_dir": "sft_data/evidence_review60_20261210/rep14_115_v1_20261211",
  "samples": "/tmp/samples_rep16.json",
  "metrics": {
   "A": {
@@ -48,28 +49,50 @@
    "fake_n": 12,
    "fake_detected": 12,
    "edited_n": 8,
-   "local_tampered": 1,
-   "local_abstain": 7,
-   "local_not_tampered": 0,
+   "local_tampered": 3,
+   "local_abstain": 4,
+   "local_not_tampered": 1,
    "local_fp": 0,
    "unedited_n": 8,
-   "iou": 0.1229,
-   "calls": 20,
+   "iou": 0.2085,
+   "both_correct": 7,
+   "calls": 26,
    "call_distribution": {
-    "1": 12,
-    "2": 4
+    "1": 6,
+    "2": 10
    },
-   "mean_calls": 1.25,
-   "local_coverage": 5,
-   "local_coverage_edited": 2,
-   "local_coverage_unedited": 3,
-   "turns": 52,
-   "elapsed": 791.6,
-   "reviews": 13,
-   "closure_reviews": 13,
-   "closure_retest": 3,
-   "closure_explain": 10,
-   "both_correct": 3
+   "mean_calls": 1.62,
+   "local_coverage": 11,
+   "local_coverage_edited": 5,
+   "local_coverage_unedited": 6,
+   "turns": 61,
+   "generated_tokens": 0,
+   "truncated_calls": 0,
+   "format_retries": 0,
+   "elapsed": 992.4,
+   "probe_calls": 15,
+   "trufor_calls": 10,
+   "pim_calls": 1,
+   "probe_first": 15,
+   "trufor_first": 0,
+   "pim_first": 1,
+   "expert_count_distribution": {
+    "1": 6,
+    "2": 10
+   },
+   "pim_after_trufor": 0,
+   "pim_after_any_local": 0,
+   "pim_adopted": 1,
+   "last_check_total": 17,
+   "closure_reviews": 17,
+   "closure_retest": 9,
+   "closure_explain": 8,
+   "validation_rewrite_success": 0,
+   "validation_failed": 0,
+   "validation_ungrounded_downgrade": 0,
+   "validation_local_downgrade": 0,
+   "local_tampered_overall_not_fake": 0,
+   "strong_signal_not_local_tampered": 0
   },
   "C": {
    "n": 16,
@@ -133,10 +156,15 @@
    "sample_id": "mnw__Real__DIV2K_valid_HR__0858__q95",
    "truth": "Real/Not tampered",
    "A": "Real/Not tampered",
-   "B": "Real/Not tampered",
+   "B": "Uncertain/Uncertain",
    "C": "Real/Not tampered",
    "A_calls": 2,
    "B_calls": 2,
+   "B_order": [
+    "probe",
+    "trufor"
+   ],
+   "B_iou": null,
    "C_calls": 2,
    "C_order": [
     "probe",
@@ -185,10 +213,15 @@
    "sample_id": "autosplice__51724__authentic",
    "truth": "Real/Not tampered",
    "A": "Uncertain/Uncertain",
-   "B": "Uncertain/Uncertain",
+   "B": "Real/Uncertain",
    "C": "Fake/Tampered",
    "A_calls": 2,
    "B_calls": 2,
+   "B_order": [
+    "probe",
+    "trufor"
+   ],
+   "B_iou": null,
    "C_calls": 2,
    "C_order": [
     "probe",
@@ -239,6 +272,10 @@
    "C": "Fake/Tampered",
    "A_calls": 3,
    "B_calls": 1,
+   "B_order": [
+    "pim"
+   ],
+   "B_iou": 0.9829,
    "C_calls": 1,
    "C_order": [
     "trufor"
@@ -287,6 +324,10 @@
    "C": "Fake/Uncertain",
    "A_calls": 2,
    "B_calls": 1,
+   "B_order": [
+    "probe"
+   ],
+   "B_iou": 0.0,
    "C_calls": 1,
    "C_order": [
     "probe"
@@ -336,7 +377,12 @@
    "B": "Fake/Uncertain",
    "C": "Fake/Uncertain",
    "A_calls": 3,
-   "B_calls": 1,
+   "B_calls": 2,
+   "B_order": [
+    "probe",
+    "trufor"
+   ],
+   "B_iou": 0.0,
    "C_calls": 2,
    "C_order": [
     "probe",
@@ -385,10 +431,15 @@
    "sample_id": "autosplice__55762__edited",
    "truth": "Fake/Tampered",
    "A": "Fake/Not tampered",
-   "B": "Fake/Uncertain",
+   "B": "Fake/Tampered",
    "C": "Fake/Tampered",
    "A_calls": 2,
-   "B_calls": 1,
+   "B_calls": 2,
+   "B_order": [
+    "probe",
+    "trufor"
+   ],
+   "B_iou": 0.0409,
    "C_calls": 2,
    "C_order": [
     "probe",
@@ -437,10 +488,15 @@
    "sample_id": "eb_gen_024_cat__original",
    "truth": "Fake/Not tampered",
    "A": "Fake/Not tampered",
-   "B": "Fake/Uncertain",
+   "B": "Fake/Not tampered",
    "C": "Fake/Uncertain",
    "A_calls": 2,
-   "B_calls": 1,
+   "B_calls": 2,
+   "B_order": [
+    "probe",
+    "trufor"
+   ],
+   "B_iou": null,
    "C_calls": 2,
    "C_order": [
     "probe",
@@ -489,10 +545,15 @@
    "sample_id": "eb_gen_024_cat__edited",
    "truth": "Fake/Tampered",
    "A": "Fake/Not tampered",
-   "B": "Fake/Uncertain",
+   "B": "Fake/Tampered",
    "C": "Fake/Uncertain",
    "A_calls": 2,
-   "B_calls": 1,
+   "B_calls": 2,
+   "B_order": [
+    "probe",
+    "trufor"
+   ],
+   "B_iou": 0.6443,
    "C_calls": 1,
    "C_order": [
     "probe"
@@ -539,10 +600,15 @@
    "sample_id": "eb_gen_026_bird__original",
    "truth": "Fake/Not tampered",
    "A": "Fake/Tampered",
-   "B": "Fake/Uncertain",
+   "B": "Fake/Not tampered",
    "C": "Fake/Uncertain",
    "A_calls": 3,
-   "B_calls": 1,
+   "B_calls": 2,
+   "B_order": [
+    "probe",
+    "trufor"
+   ],
+   "B_iou": null,
    "C_calls": 2,
    "C_order": [
     "probe",
@@ -591,10 +657,15 @@
    "sample_id": "eb_gen_026_bird__edited",
    "truth": "Fake/Tampered",
    "A": "Fake/Tampered",
-   "B": "Fake/Uncertain",
+   "B": "Fake/Not tampered",
    "C": "Fake/Uncertain",
    "A_calls": 3,
-   "B_calls": 1,
+   "B_calls": 2,
+   "B_order": [
+    "probe",
+    "trufor"
+   ],
+   "B_iou": 0.0,
    "C_calls": 2,
    "C_order": [
     "probe",
@@ -647,6 +718,11 @@
    "C": "Real/Uncertain",
    "A_calls": 2,
    "B_calls": 2,
+   "B_order": [
+    "probe",
+    "trufor"
+   ],
+   "B_iou": null,
    "C_calls": 1,
    "C_order": [
     "probe"
@@ -697,6 +773,10 @@
    "C": "Uncertain/Uncertain",
    "A_calls": 2,
    "B_calls": 1,
+   "B_order": [
+    "probe"
+   ],
+   "B_iou": null,
    "C_calls": 2,
    "C_order": [
     "probe",
@@ -745,10 +825,15 @@
    "sample_id": "genimage__SD15__836_sdv5_00039__q95",
    "truth": "Fake/Not tampered",
    "A": "Fake/Tampered",
-   "B": "Fake/Uncertain",
+   "B": "Fake/Not tampered",
    "C": "Fake/Not tampered",
    "A_calls": 2,
-   "B_calls": 1,
+   "B_calls": 2,
+   "B_order": [
+    "probe",
+    "trufor"
+   ],
+   "B_iou": null,
    "C_calls": 2,
    "C_order": [
     "probe",
@@ -800,7 +885,11 @@
    "B": "Fake/Uncertain",
    "C": "Fake/Tampered",
    "A_calls": 2,
-   "B_calls": 2,
+   "B_calls": 1,
+   "B_order": [
+    "probe"
+   ],
+   "B_iou": 0.0,
    "C_calls": 2,
    "C_order": [
     "probe",
@@ -853,6 +942,10 @@
    "C": "Fake/Uncertain",
    "A_calls": 3,
    "B_calls": 1,
+   "B_order": [
+    "probe"
+   ],
+   "B_iou": null,
    "C_calls": 1,
    "C_order": [
     "probe"
@@ -903,6 +996,10 @@
    "C": "Fake/Not tampered",
    "A_calls": 3,
    "B_calls": 1,
+   "B_order": [
+    "probe"
+   ],
+   "B_iou": 0.0,
    "C_calls": 2,
    "C_order": [
     "probe",
