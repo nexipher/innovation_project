@@ -47,11 +47,11 @@ def test_deep_prompt_uses_natural_scoped_explanation():
     fast = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="fast")
     assert "LOCAL EVIDENCE EXPLANATION (deep mode)" in deep
-    assert "one or two natural sentences" in deep
-    assert "ONLY to the hotspot" in deep
-    assert "different independent content hotspot" in deep
-    assert "The overall verdict is the single whole-image truth judgment" in deep
-    assert "A sufficiently strong upper-band PROBE score strengthens" in deep
+    assert "first name the original content" in deep
+    assert "region response and same-region reliability separately" in deep
+    assert "hotspot position, extent and covered content" in deep
+    assert "local edits may be invisible" in deep
+    assert "must match the actual hotspot and visible structure" in deep
     assert "Local Evidence Review" not in deep
     assert "Response location:" not in deep
     assert "LOCAL EVIDENCE EXPLANATION (deep mode)" not in fast

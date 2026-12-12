@@ -389,6 +389,8 @@ def main() -> int:
         "candidate_exclusion": args.candidate_exclusion == "on",
         "evidence_presentation": os.environ.get(
             "FORENSIC_EVIDENCE_PRESENTATION", ""),
+        "evidence_artifact_paths": os.environ.get(
+            "FORENSIC_VISIBLE_ARTIFACT_PATHS", "basename"),
         "deep_pim_guidance": os.environ.get(
             "FORENSIC_DEEP_PIM_GUIDANCE", "1"),
         "tools": ["probe", "trufor", "pim"],

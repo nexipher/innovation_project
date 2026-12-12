@@ -2413,11 +2413,14 @@ class ForensicStateMachine:
                                        for source in other_local]
                         hint = (
                             "[System: 局部证据复核提示：当前局部工具已返回对齐的"
-                            "原图/异常图（以及可用时的可靠性图）。如果你在同一区域"
-                            "看到具体疑点（物体、接缝、背景或文字），而该工具在"
-                            "该处可靠性低、覆盖不足或定位不清，可以调用另一位局部"
-                            "专家复核：" + "、".join(f"`{name}`" for name in other_tools)
-                            + "。疑点是否值得补测由你判断；若现有证据已足够，可继续。]"
+                            "原图/异常图（以及可用时的可靠性图）。先核对候选覆盖的"
+                            "原图内容和专家实际测量。若 TruFor 热区仍有具体疑点，"
+                            "而同区可靠性不足、覆盖不完整或定位不清，且复核可能改变"
+                            "局部判断或定位，可调用另一位局部专家复核："
+                            + "、".join(f"`{name}`" for name in other_tools)
+                            + "；PIM 首调后也可用 TruFor 复核。两位热区重叠时核对"
+                            "是否指向同一疑似内容，还是同一水印/边缘等结构。单个"
+                            "专家证据充分时可结案；是否补测由你判断。]"
                         )
                         local_followup_hints.append({
                             "after_expert": last_evidence_source,
@@ -4139,10 +4142,16 @@ class ForensicStateMachine:
                 "判断，不要求两位专家同时响应。")
 
         parts.append(
-            "分档只解释专家证据，不是标签。候选由你结合原图和本区域证据"
-            "自行判断；若采纳局部 Tampered，在 suspicious_regions 写清 bbox、"
-            "原图内容和对应 evidence_id；若排除，说明原图中与该热区位置和"
-            "形状相符的具体结构。")
+            "分档只解释专家证据，不是标签。先说明候选覆盖的原图内容，再写"
+            "专家实际测量：TruFor 分开区域响应和同区可靠性，PIM 看热区位置、"
+            "范围和覆盖内容；局部编辑可能肉眼不可见。专家证据质量足够且指向"
+            "具体内容区域，可支持 Tampered；排除水印/边缘/纹理必须对应实际"
+            "热区和可见结构。局部裁决只依据局部证据；PROBE 高分可支持总体 "
+            "Fake，但总体已判仍要完成局部调查。若一位专家证据充分可结案；"
+            "若 TruFor 热区仍有疑点而同区可靠性/覆盖/定位不足，且复核可能"
+            "改变局部判断或定位，可调用 PIM；两位热区重叠时核对是否同一"
+            "疑似内容还是同一非目标结构。若采纳局部 Tampered，在 "
+            "suspicious_regions 写清 bbox、原图内容和 evidence_id。")
         note = "[System: 深判局部证据提示：" + image_line + "".join(parts) + "]"
         return {
             "note": note,

@@ -101,7 +101,8 @@ def test_deep_local_hint_uses_actual_candidates(tmp_path):
     assert "主要候选" in note and "c1" in note
     assert "bbox" in note and "同区可靠性" in note
     assert "分档只解释专家证据" in note
-    assert "候选由你结合原图" in note
+    assert "先说明候选覆盖的原图内容" in note
+    assert "局部裁决只依据局部证据" in note
     assert result["final_verdict"]["verdict"] == "Fake"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
     assert result["final_verdict"]["whole_image_generation"] == "Fake"

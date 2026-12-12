@@ -411,6 +411,10 @@ class EvidenceTokenizer:
         a stable type/evidence label, never the local session path or the
         dynamically generated directory.  Internal tokens keep full paths.
         """
+        if os.environ.get("FORENSIC_VISIBLE_ARTIFACT_PATHS") == "full":
+            # §14.115 replay compatibility: keep the old session-relative
+            # paths when a controlled comparison needs that exact delivery.
+            return [str(path) for path in (artifacts or []) if str(path).strip()]
         return [os.path.basename(str(path)) for path in (artifacts or [])
                 if str(path).strip()]
 
