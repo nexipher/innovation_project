@@ -380,6 +380,64 @@ def _global_tool_reported_missing(sentence: str, measured: set,
     return False
 
 
+def _local_tampered_overall_conflict(candidate: Optional[dict]) -> bool:
+    """The project's hard consistency rule, used by the final gate."""
+    candidate = candidate or {}
+    return (str(candidate.get("local_manipulation") or "").strip().lower()
+            == "tampered"
+            and candidate.get("verdict") != "Fake")
+
+
+def _local_evidence_grounded(output: str, evidence_chain: List[dict]) -> bool:
+    """Whether a changed local label cites a concrete local measurement.
+
+    This is deliberately a citation check, not a label check: it accepts a
+    local evidence id, or a candidate bbox/hotspot together with a response or
+    reliability value.  It never decides whether the cited evidence is strong
+    enough; that remains the model's call.
+    """
+    text = output or ""
+    local_ids = {
+        str(token.get("evidence_id"))
+        for token in evidence_chain
+        if token.get("capability") == "local_manipulation"
+        and token.get("evidence_id")
+    }
+    if any(value and value in text for value in local_ids):
+        return True
+    has_region = bool(re.search(r"bbox|候选|热区|区域", text, re.I))
+    has_measure = bool(re.search(
+        r"响应|可靠性|mean_response|reliability|IoU", text, re.I))
+    return has_region and has_measure
+
+
+def _final_validation_feedback(overall: str, local: str,
+                               ungrounded=False) -> str:
+    if ungrounded:
+        return (
+            "[System: 最终裁决一致性校验：你此前写过局部 Tampered，"
+            "后续没有保留 Tampered，却没有引用任何具体局部证据。"
+            "若要把局部改为 Uncertain 或 Not tampered，必须引用已有的局部 "
+            "evidence_id、候选 bbox、响应值、同区可靠性或热区覆盖内容；"
+            "不能仅凭 PROBE 低分、总体 Real 或“看不出编辑”降级局部。"
+            "请基于已有证据重写 <reasoning>、report、synthesis 和 <verdict>；"
+            "本轮不要调用新的专家（不要输出 <call_x>）。"
+            "控制器不修改你的标签。]"
+        )
+    return (
+        "[System: 最终裁决一致性校验：当前 <verdict> 写 "
+        f"local_manipulation={local}，但总体 verdict={overall}。"
+        "项目规则要求：确认局部 Tampered 时，总体 verdict 必须为 Fake。"
+        "请基于已有证据重写 <reasoning>、report、synthesis 和 <verdict>；"
+        "若保留局部 Tampered，总体必须改为 Fake。"
+        "若要把局部改为 Uncertain 或 Not tampered，必须引用具体的局部证据"
+        "（局部 evidence_id、候选 bbox、响应值/同区可靠性/热区内容），"
+        "不能仅因 PROBE 低分或总体 Real 降级局部。"
+        "本轮不要调用新的专家（不要输出 <call_x>）。"
+        "控制器不修改你的标签。]"
+    )
+
+
 def _deep_closure_gap(output: str, candidate_verdict: Optional[dict],
                       served: List[str], measured: Dict[str, str],
                       failed: set, capability_by_source: Dict[str, str],
@@ -1607,6 +1665,19 @@ class ForensicStateMachine:
         # substantive issue is fed back only once for the same evidence state.
         last_check_seen_issues: set = set()
         last_check_unresolved: List[dict] = []
+        # Final verdict consistency is independent of LAST CHECK and of the
+        # LAST CHECK feedback dedup set.  Every submitted final verdict goes
+        # through this gate; a conflict is fed back while turns remain, and a
+        # remaining conflict at the budget boundary is recorded, never silently
+        # relabelled.
+        verdict_validation_checks: List[dict] = []
+        verdict_validation_original_output: Optional[str] = None
+        verdict_validation_original_verdict: Optional[str] = None
+        verdict_validation_original_local: Optional[str] = None
+        verdict_validation_feedback: Optional[str] = None
+        verdict_validation_pending = False
+        verdict_validation_failed = False
+        verdict_validation_ungrounded = False
         # Candidate IDs are stable across local-expert returns in one session.
         candidate_history: List[dict] = []
         # Evidence-return hints: candidates that appeared or changed after a
@@ -1797,6 +1868,29 @@ class ForensicStateMachine:
                 pending["audited_output"] = raw_output[-3000:]
                 local_explanation_checks.append(pending)
                 pending_local_explanation = None
+
+            # A validation correction asks for a rewritten verdict only.  A
+            # tool call in that turn is refused before the executor runs, so
+            # the consistency gate cannot trigger an extra expert call.
+            if verdict_validation_pending and calls:
+                verdict_validation_checks.append({
+                    "turn": model_turn_count,
+                    "status": "tool_call_refused",
+                    "candidate_verdict": (candidate_verdict or {}).get("verdict"),
+                    "candidate_local": (candidate_verdict or {}).get(
+                        "local_manipulation"),
+                    "reason": "validation_correction_accepts_verdict_only",
+                })
+                note = (
+                    "[System: 最终裁决一致性校验轮只接受结案标签，不接受新的"
+                    "专家调用；本轮工具调用未执行。请基于已有证据重写 "
+                    "<reasoning>、report、synthesis 和 <verdict>，不要输出 "
+                    "<call_x>。控制器不修改你的标签。]"
+                )
+                self._logger.add_system_message(note)
+                conversation.append({"from": "user", "value": note})
+                previous_action = None
+                continue
 
             turn_calls_executed = True
             turn_signature_parts: list = []
@@ -3081,6 +3175,50 @@ class ForensicStateMachine:
                             "若决定补测，只输出一个 <call_x>，不要同时给 verdict；"
                             "若现有证据足够，说明为什么不补测。控制器不修改你的标签。]")
                         review_notes.append(note)
+                # Final label consistency is independent of LAST CHECK and of
+                # its dedup set.  This early gate merges the conflict into the
+                # same turn's correction note; the final gate below re-checks
+                # every submitted verdict, including a repeat of the same
+                # conflict.
+                if (HALTING_POLICY == "v3" and accepted
+                        and self._request_mode == "deep"
+                        and self._has_local_capability()
+                        and _local_tampered_overall_conflict(candidate_verdict)):
+                    if verdict_validation_original_output is None:
+                        verdict_validation_original_output = raw_output
+                        verdict_validation_original_verdict = (
+                            candidate_verdict or {}).get("verdict")
+                        verdict_validation_original_local = (
+                            candidate_verdict or {}).get("local_manipulation")
+                    feedback = _final_validation_feedback(
+                        str((candidate_verdict or {}).get("verdict")),
+                        str((candidate_verdict or {}).get("local_manipulation")))
+                    verdict_validation_feedback = feedback
+                    if model_turn_count < MAX_MODEL_TURNS:
+                        verdict_validation_pending = True
+                        verdict_validation_checks.append({
+                            "turn": model_turn_count,
+                            "status": "correcting",
+                            "candidate_verdict": (candidate_verdict or {}).get(
+                                "verdict"),
+                            "candidate_local": (candidate_verdict or {}).get(
+                                "local_manipulation"),
+                            "reason": "local_tampered_overall_not_fake",
+                            "feedback": feedback,
+                        })
+                        review_notes.append(feedback)
+                    else:
+                        verdict_validation_failed = True
+                        verdict_validation_checks.append({
+                            "turn": model_turn_count,
+                            "status": "failed",
+                            "candidate_verdict": (candidate_verdict or {}).get(
+                                "verdict"),
+                            "candidate_local": (candidate_verdict or {}).get(
+                                "local_manipulation"),
+                            "reason": "budget_exhausted",
+                            "feedback": None,
+                        })
                 if review_notes:
                     note = review_notes[0]
                     if len(review_notes) > 1:
@@ -3365,6 +3503,114 @@ class ForensicStateMachine:
                     )
                 else:
                     joint_fields, joint_issues = {}, []
+                # Final gate: this runs after normal closure, after LAST CHECK
+                # rewrites and after the ledger/certainty/synthesis
+                # corrections.  It is not conditional on self._last_check and
+                # does not consult last_check_seen_issues, so a repeated
+                # conflict is checked again.
+                if (HALTING_POLICY == "v3" and self._request_mode == "deep"
+                        and self._has_local_capability()):
+                    validation_local = (
+                        joint_fields.get("local_manipulation")
+                        or model_candidate.get("local_manipulation"))
+                    validation_override = (
+                        str(validation_local or "").strip().lower()
+                        == "tampered" and final_label != "Fake")
+                    already_failed_this_turn = any(
+                        check.get("turn") == model_turn_count
+                        and check.get("status") == "failed"
+                        for check in verdict_validation_checks)
+                    if validation_override and not already_failed_this_turn:
+                        if verdict_validation_original_output is None:
+                            verdict_validation_original_output = final_output
+                            verdict_validation_original_verdict = final_label
+                            verdict_validation_original_local = validation_local
+                        if model_turn_count < MAX_MODEL_TURNS:
+                            feedback = _final_validation_feedback(
+                                final_label, str(validation_local))
+                            verdict_validation_feedback = feedback
+                            verdict_validation_pending = True
+                            verdict_validation_checks.append({
+                                "turn": model_turn_count,
+                                "status": "correcting",
+                                "candidate_verdict": final_label,
+                                "candidate_local": validation_local,
+                                "reason": "local_tampered_overall_not_fake",
+                                "feedback": feedback,
+                            })
+                            self._logger.add_system_message(feedback)
+                            conversation.append({
+                                "from": "user", "value": feedback})
+                            previous_action = None
+                            continue
+                        verdict_validation_failed = True
+                        verdict_validation_checks.append({
+                            "turn": model_turn_count,
+                            "status": "failed",
+                            "candidate_verdict": final_label,
+                            "candidate_local": validation_local,
+                            "reason": "budget_exhausted",
+                            "feedback": None,
+                        })
+                    elif validation_override:
+                        # The early gate already recorded this turn's failure;
+                        # do not append a misleading "pass" for the same
+                        # submission.
+                        pass
+                    elif (verdict_validation_original_local == "Tampered"
+                          and str(validation_local or "").strip().lower()
+                          != "tampered"):
+                        grounded = _local_evidence_grounded(
+                            final_output, evidence_chain)
+                        if not grounded:
+                            if model_turn_count < MAX_MODEL_TURNS:
+                                feedback = _final_validation_feedback(
+                                    final_label, str(validation_local),
+                                    ungrounded=True)
+                                verdict_validation_feedback = feedback
+                                verdict_validation_pending = True
+                                verdict_validation_checks.append({
+                                    "turn": model_turn_count,
+                                    "status": "correcting_ungrounded_downgrade",
+                                    "candidate_verdict": final_label,
+                                    "candidate_local": validation_local,
+                                    "reason": "local_downgrade_without_evidence",
+                                    "feedback": feedback,
+                                })
+                                self._logger.add_system_message(feedback)
+                                conversation.append({
+                                    "from": "user", "value": feedback})
+                                previous_action = None
+                                continue
+                            verdict_validation_failed = True
+                            verdict_validation_ungrounded = True
+                            verdict_validation_checks.append({
+                                "turn": model_turn_count,
+                                "status": "failed_ungrounded_downgrade",
+                                "candidate_verdict": final_label,
+                                "candidate_local": validation_local,
+                                "reason": "local_downgrade_without_evidence",
+                                "feedback": None,
+                            })
+                        else:
+                            verdict_validation_checks.append({
+                                "turn": model_turn_count,
+                                "status": "downgraded_with_local_evidence",
+                                "candidate_verdict": final_label,
+                                "candidate_local": validation_local,
+                                "reason": "local_downgrade_cited_evidence",
+                                "feedback": None,
+                            })
+                    else:
+                        verdict_validation_checks.append({
+                            "turn": model_turn_count,
+                            "status": "pass",
+                            "candidate_verdict": final_label,
+                            "candidate_local": validation_local,
+                            "reason": None,
+                            "feedback": None,
+                        })
+                    verdict_validation_pending = False
                 joint_issues.extend(f"certainty: {problem}"
                                     for problem in certainty_problems)
                 # Review flags only; the model's bbox is preserved verbatim.
@@ -3480,6 +3726,29 @@ class ForensicStateMachine:
                     if report_text else tool_status["text"])
                 candidate_assessment = _candidate_assessment_audit(
                     final_output, _latest_candidate_regions(evidence_chain))
+                validation_local_final = (
+                    joint_fields.get("local_manipulation")
+                    or model_candidate.get("local_manipulation"))
+                validation_changed = any(
+                    check.get("status") != "pass"
+                    for check in verdict_validation_checks)
+                validation_status = (
+                    "failed" if verdict_validation_failed
+                    else "pass_after_correction" if validation_changed
+                    else "pass")
+                validation_payload = {
+                    "status": validation_status,
+                    "checks": list(verdict_validation_checks),
+                    "original_output": verdict_validation_original_output,
+                    "original_verdict": verdict_validation_original_verdict,
+                    "original_local": verdict_validation_original_local,
+                    "final_output": final_output,
+                    "final_verdict": final_label,
+                    "final_local": validation_local_final,
+                    "ungrounded_local_downgrade": (
+                        verdict_validation_ungrounded),
+                    "feedback": verdict_validation_feedback,
+                }
                 final_verdict = {
                     "verdict": final_label,
                     # Was this label the model's own conclusion, or the
@@ -3521,6 +3790,12 @@ class ForensicStateMachine:
                        if self._request_mode == "deep"
                        and self._has_local_capability() else {}),
                     **joint_fields,
+                    **({"verdict_validation": validation_payload,
+                        "verdict_validation_failed": bool(
+                            verdict_validation_failed)}
+                       if (self._request_mode == "deep"
+                           and self._has_local_capability())
+                       else {}),
                     # 参考后验与预计收益只属于 v1/v2 复算；v3 里这些字段**不出现**，
                     # 而不是写成 0.5/0.0 那种"看起来像算过"的缺省值。
                     **({
@@ -3588,6 +3863,8 @@ class ForensicStateMachine:
                     }
                     final_verdict["request_mode"] = self._request_mode
                     final_verdict = self._attach_joint_fields(final_verdict, evidence_chain)
+                    final_verdict = self._attach_final_validation_failure(
+                        final_verdict, final_output, model_turn_count)
 
                 # Conflict: force reflection + uncertain verdict
                 elif reason == HaltingChecker.EVIDENCE_CONFLICT:
@@ -3610,6 +3887,8 @@ class ForensicStateMachine:
                     }
                     final_verdict["request_mode"] = self._request_mode
                     final_verdict = self._attach_joint_fields(final_verdict, evidence_chain)
+                    final_verdict = self._attach_final_validation_failure(
+                        final_verdict, final_output, model_turn_count)
 
                 break
 
@@ -3727,6 +4006,42 @@ class ForensicStateMachine:
     # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------
+
+    def _attach_final_validation_failure(self, verdict: dict, output: str,
+                                         turn: int) -> dict:
+        """Record, never repair, a conflict in a fallback conclusion.
+
+        The normal loop has already spent its turn budget by the time these
+        fallbacks run; there is no correction turn to ask for.  The original
+        model labels and output are preserved and the sample is marked as a
+        final-validation failure for the evaluator.
+        """
+        if (self._request_mode != "deep" or not self._has_local_capability()
+                or not isinstance(verdict, dict)):
+            return verdict
+        if not _local_tampered_overall_conflict(verdict):
+            return verdict
+        verdict["verdict_validation"] = {
+            "status": "failed",
+            "checks": [{
+                "turn": turn,
+                "status": "failed",
+                "candidate_verdict": verdict.get("verdict"),
+                "candidate_local": verdict.get("local_manipulation"),
+                "reason": "budget_exhausted",
+                "feedback": None,
+            }],
+            "original_output": output,
+            "original_verdict": verdict.get("verdict"),
+            "original_local": verdict.get("local_manipulation"),
+            "final_output": output,
+            "final_verdict": verdict.get("verdict"),
+            "final_local": verdict.get("local_manipulation"),
+            "ungrounded_local_downgrade": False,
+            "feedback": None,
+        }
+        verdict["verdict_validation_failed"] = True
+        return verdict
 
     def _attach_joint_fields(self, verdict: dict, evidence_chain=None) -> dict:
         """Carry the new overall-truth/local fields through fallback paths.

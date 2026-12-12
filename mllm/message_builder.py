@@ -243,14 +243,30 @@ DEEP_COMPACT_PIM = (
 
 
 DEEP_COMPACT_LOCAL_EXPLANATION = (
-    "\nLOCAL EVIDENCE EXPLANATION (deep mode): describe the hotspot with one or "
-    "two natural sentences: original content, anomaly response, same-region "
-    "reliability, and how it supports or limits the local label. Apply a "
-    "watermark, natural edge or texture explanation ONLY to the hotspot whose "
-    "position and shape it matches; it does not explain a different independent "
-    "content hotspot. The overall verdict is the single whole-image truth "
-    "judgment. A sufficiently strong upper-band PROBE score strengthens "
-    "whole-image AI-generation suspicion and can support overall Fake.\n")
+    "\nLOCAL EVIDENCE EXPLANATION (deep mode): first name the original content "
+    "under the candidate region, then state what the expert actually measured: "
+    "for TruFor, the region response and same-region reliability separately; "
+    "for PIM, the hotspot's position, extent and covered content. Local edits "
+    "may be invisible. A watermark, natural edge or texture exclusion must "
+    "match the actual hotspot and visible structure, not a different region; "
+    "it does not explain a different independent content hotspot. The field "
+    "meanings below are fixed; do not restate them.\n")
+
+
+DEEP_FIELD_SEMANTICS = (
+    "\nFIELD SEMANTICS (deep mode; read once, do not restate):\n"
+    "- `verdict` answers whether the current image is Fake under the project "
+    "definition: sufficient whole-image AI-generation evidence OR sufficient "
+    "local content tampering evidence supports overall Fake.\n"
+    "- `local_manipulation` answers whether local content editing exists; a "
+    "capture and a generated image can both be locally edited. When it is "
+    "`Tampered`, `verdict` MUST be `Fake`.\n"
+    "- PROBE is whole-image AI-generation evidence. Its low-score direction "
+    "`Real` is PROBE's own detection tendency, not the overall verdict; a low "
+    "PROBE score weakens whole-image generation suspicion and does not exclude "
+    "local editing. Low PROBE and local `Tampered` can coexist, and then "
+    "`verdict` MUST still be `Fake`. PROBE's five bands, threshold and "
+    "evidence-token wording are unchanged.\n")
 
 
 DEEP_COMPACT_GUIDANCE = (
@@ -259,18 +275,14 @@ DEEP_COMPACT_GUIDANCE = (
     "editing, with a region and evidence when found. A determined overall verdict "
     "does not complete the local investigation: AI-generated images can also be "
     "locally edited, and local edits may be invisible. They are independent in "
-    "both directions: overall Real/Fake can stand while local is Uncertain, "
-    "and local Tampered requires overall Fake. `local_manipulation` is a "
-    "separate finding (Tampered / Not tampered / Uncertain). do not output "
+    "both directions: overall Real/Fake can stand while local is Uncertain. "
+    "`local_manipulation` is a separate finding (Tampered / Not tampered / "
+    "Uncertain). do not output "
     "whole_image_generation; the controller fills that compatibility field from "
     "the overall verdict. You choose tool use, order and closure timing.\n"
     "Principles:\n"
     "- Whole-image generation and local editing may be hard to see. Absence of a "
     "visible artefact cannot by itself reject strong expert evidence.\n"
-    "- PROBE measures whole-image generation evidence. A low score weakens "
-    "whole-image generation suspicion but does not by itself establish overall "
-    "Real; a strong upper-band score can support overall Fake. PROBE cannot "
-    "decide whether a local edit exists.\n"
     "- TruFor and PIM are independent local measurements; either may be called "
     "first and either may review the other.\n"
     "- Sufficient evidence from one expert can support a conclusion for the "
@@ -293,9 +305,7 @@ DEEP_COMPACT_GUIDANCE = (
     "default for skipping an unmeasured local investigation. If a local expert "
     "is available and the local question has no valid measurement, prefer one "
     "local measurement or state a case-specific reason why it cannot help.\n"
-    "- Local Tampered requires a valid local measurement and same-region content "
-    "support; when local_manipulation=Tampered the overall verdict MUST be Fake. "
-    "A definite local Not tampered also requires a valid local measurement. "
+    "- A definite local Not tampered requires a valid local measurement. "
     "Without that measurement the local question is uninvestigated, not "
     "automatically Not tampered or Uncertain; call an available local expert or "
     "explain why it cannot help. A local Uncertain or Not tampered does not "
@@ -303,10 +313,8 @@ DEEP_COMPACT_GUIDANCE = (
     "- Report the actual tool status: never describe a measured tool as not "
     "called or not measured. Distinguish measured-but-insufficient, not called, "
     "and measurement failed.\n"
-    "- LOCAL EVIDENCE EXPLANATION (deep mode): state the original content, the "
-    "anomaly response and the same-region reliability separately. PIM heatmap: read the content it covers and the candidate "
-    "region. Do not invent artefacts you cannot see; you cannot see SRM residuals, "
-    "DCT histograms or sensor noise without the tool that measures them.\n"
+    "- You cannot see SRM residuals, DCT histograms or sensor noise without the "
+    "tool that measures them; do not invent artefacts.\n"
     "- Use evidence IDs and candidate IDs/bboxes from the delivered tokens; "
     "never invent a measurement or a region. Call order is yours; either served "
     "local tool may start or review the other. A local anomaly response is not "
@@ -1003,6 +1011,7 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             deep_mid += DEEP_COMPACT_PIM
         if first_look:
             deep_mid += FIRST_LOOK
+        deep_mid += DEEP_FIELD_SEMANTICS
         deep_mid += DEEP_COMPACT_GUIDANCE
         prompt = (PROMPT_HEAD
                   + DEEP_ROLE_GUIDANCE

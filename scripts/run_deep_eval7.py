@@ -272,6 +272,9 @@ def main() -> int:
                 "last_check_checks": (verdict.get("last_check_checks")
                                       or meta.get("last_check_checks") or []),
                 "last_check_unresolved": verdict.get("last_check_unresolved"),
+                "verdict_validation": verdict.get("verdict_validation"),
+                "verdict_validation_failed": verdict.get(
+                    "verdict_validation_failed"),
                 "coverage_check": verdict.get("coverage_check"),
                 "joint_verdict_issues": verdict.get("joint_verdict_issues"),
                 "last_check_feedback": [

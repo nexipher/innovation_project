@@ -99,7 +99,7 @@ def _coverage_notes(result):
             and "LAST CHECK（深判结案复核）" in turn["value"]]
 
 
-def test_new_evidence_allows_the_same_conflict_to_be_reviewed_again(tmp_path):
+def test_repeated_conflict_is_revalidated_even_after_feedback(tmp_path):
     fsm, path = _state(tmp_path, [
         CALL_TRUFOR,
         _conflict_verdict("Real"),
@@ -108,19 +108,23 @@ def test_new_evidence_allows_the_same_conflict_to_be_reviewed_again(tmp_path):
         _conflict_verdict("Real"),
     ])
     result = fsm.run(path, "Fake")
-    notes = _coverage_notes(result)
-    # First verdict + same conflict after a new measurement.
-    assert len(notes) == 2
-    checks = [check for check in result["final_verdict"]["last_check_checks"]
-              if check.get("kind") == "closure_review"]
-    assert len(checks) == 2
-    # The repeated third verdict is not fed back again; the unresolved
-    # conflict is recorded rather than silently rewriting the label.
+    validation = result["final_verdict"]["verdict_validation"]
+    checks = validation["checks"]
+    # The first conflict is corrected, the tool call in the correction turn
+    # is refused (no extra expert call), and the repeated conflicts are
+    # revalidated instead of being deduped by LAST CHECK.
+    assert validation["status"] == "failed"
+    assert any(check.get("status") == "tool_call_refused" for check in checks)
+    assert len([check for check in checks
+                if check.get("status") == "correcting"]) >= 2
+    assert not any(check.get("status") == "pass" for check in checks)
+    # The original model labels are preserved; the controller never relabels.
     assert result["final_verdict"]["verdict"] == "Real"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
+    assert result["final_verdict"]["verdict_validation_failed"] is True
     unresolved = result["final_verdict"]["last_check_unresolved"]
     assert unresolved and unresolved[0]["code"] == "overall_not_fake_with_local_tampered"
-    assert unresolved[0]["reason"] == "not_repeated_same_evidence"
+    assert unresolved[0]["reason"] == "budget_exhausted"
 
 
 def test_budget_exhausted_records_the_conflict_without_feedback(tmp_path, monkeypatch):
