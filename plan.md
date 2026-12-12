@@ -11372,3 +11372,41 @@ trace 和评测脚本留在实验分支 `exp/base-eval-20261208`（结果提交
    图上的局部误报（新增 26/80）；（c）EditBench 生成底图的总体真假、
    generated original 的局部误报和水印处理。本轮固定 main 推理逻辑，
    不改投递、不改结案规则、不启动 SFT。
+
+## §14.127 深判新 Base 整合与 60 图回归（2026-12-12）
+
+1. **新分支与基线**：从最新 `origin/main`（`c6a644dc`）建立
+   `codex/deep-base-integration`；以 §14.113.2 运行时（`9787587f`）的深判提示、
+   局部采纳/补测/结案策略和 PROBE/TruFor/PIM 自主工具池为基线，选择性迁入
+   §14.113.1 的候选归属、稳定候选 ID、TruFor/PIM 自有候选与分数分档。
+   快判提示、投递和默认配置保持 main 不变；不合并整个
+   `codex/deep-evidence-review` 实验分支。
+
+2. **工程修复（与实验策略分开）**：
+   - §14.117 证据路径稳定化：模型可见 `visual_artifacts` 只给 basename，
+     trace/内部 token 保留完整路径；不迁入 Thinking 推理改动。
+   - §14.121 最终标签一致性：每次采纳最终裁决前检查
+     `local_manipulation=Tampered → verdict=Fake`，独立于 LAST CHECK 和反馈去重；
+     有预算时只让 MLLM 重写结案，不执行新工具；预算耗尽仍冲突时记录
+     `verdict_validation_failed` 并保留原始输出，不静默改标签。
+   - §14.124 专家候选裁剪对齐：TruFor/PIM 的原图、异常图和可靠性图使用专家
+     实际候选区域裁剪；不迁入 25% 外扩、空间分析提示或可靠性四档。
+
+3. **明确不迁入**：§14.114/§14.115 的控制器精简/提示压缩、Thinking 实验、
+   §14.119 实验提示、§14.124 的 25% 上下文/整物体/三层空间提示、§14.125 的
+   可靠性采纳与 PIM 触发提示。保留其历史数据，不把实验分支直接合并。
+
+4. **60 图回归**：原 60 张 JPEG-q95 开发图，Qwen3-VL-8B-Instruct 原版 Base，
+   greedy、non-thinking、max_new_tokens=1024；PROBE/TruFor/PIM 自主调用，
+   FIRST LOOK off、LAST CHECK on、candidate_exclusion on、上下文外扩 0；
+   复用 baseline60 专家缓存，只重新执行 MLLM 决策。记录 GPU、配置、实际提示词、
+   代码版本、耗时和失败。
+
+5. **对照与交付**：按 sample_id 读取 §14.100/§14.113.1/§14.113.2/§14.113.4/
+   §14.115（§14.120 完整 60）和本轮原始 records，不重跑历史版本；报告总体/
+   局部/五数据集/工具调用/PIM 复核/LAST CHECK/校验/性能，并列出相对 main 和
+   §14.113.2 的新增判对、误报、弃权、局部检出及定位变化。同步列出固定三专家、
+   单 PROBE、单 TruFor、单 PIM 的已有 60 图结果作为参考。
+   保存 records/traces/run config/prompt/comparison/report，更新 plan、
+   KNOWN_ISSUES、操作日志，提交推送；**本轮停止，不合并 main，不跑 200/训练/
+   SFT，不改 synthesis**。
