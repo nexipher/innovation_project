@@ -12961,3 +12961,115 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    脚本 `scripts/prepare_replay_14123.py`、`scripts/run_replay_14122.py`、
    `scripts/analyze_replay_14123.py`。代码 commit `03fabf33`；数据/文档
    commit 见后续提交。本轮未改正式管线、未扩 60、未 SFT、未合并 main。
+
+## §14.124 空间分析与专家证据采纳迁入正式深判（16 图对照）
+
+1. **目标与配置**：在 `codex/deep-evidence-review` 上以 §14.121 正式深判
+   管线为基础，把 §14.123 v4 的整物体编辑假设、区域内部/边界/周边三层
+   分析、专家证据采纳与具体反证迁入正式 Agent；用 §14.115 原 16 图跑
+   完整自主调用，并补测 §14.121 的 4 张验证样本（均不在 16 图内，单独
+   汇报）。C 为本轮，A 为 §14.113.4，B 为 §14.115。本轮不扩 60/200、
+   不改快判、不 SFT、不合并 main。模型 Qwen3-VL-8B-Instruct
+   `0c351dd0`，BF16/non-thinking/greedy；FIRST LOOK off、LAST CHECK on、
+   candidate exclusion on；工具 probe/trufor/pim 自主调用；专家缓存
+   `five_dataset_baseline60_20261206/cache`。C 使用 `max_new_tokens=1536`、
+   `FORENSIC_LOCAL_CONTEXT_MARGIN=0.25`、`FORENSIC_VISIBLE_ARTIFACT_PATHS=
+   basename`。C prompt 17,510 chars/17,810 bytes，SHA256 前 16 位
+   `ee769d1193dc748e`；A 41,654 chars/1024；B 15,545 chars/1024。
+
+2. **提示词与上下文裁剪**：`mllm/message_builder.py` 的
+   `DEEP_COMPACT_LOCAL_EXPLANATION` 增加整物体拼接/插入/替换假设、区域
+   内部/边界/周边三层、候选 bbox 实际覆盖内容（不得用全图其他显著物体
+   替代）、强响应+高同区可靠性+具体内容区域支持 Tampered、水印/自然
+   边缘/纹理/压缩伪影必须匹配热区位置形状范围、无合理非编辑解释时保留
+   专家支持、无可见编辑时如实报告、允许一般编辑方式假设但禁止编造视觉
+   异常/具体步骤；TruFor 可靠性不足/覆盖不完整/定位不清时可考虑 PIM
+   复核，不强制。`state_machine/controller.py` 的局部返回提示同步该读法，
+   并说明裁剪是“实际候选区域外扩 25% 的周边上下文”，候选定位/统计/
+   `suspicious_regions` 仍使用实际 bbox。`experts/trufor.py` / `pim.py`
+   对 TruFor 原图/异常/可靠性、PIM 原图/异常均围绕专家候选候选区域外扩
+   25%（`crop_pixels`/`crop_normalized_1000`/`context_margin`/
+   `context_applied`）；视觉裁剪锚定专家候选，模型预调用 bbox 与候选
+   不一致时也不再描述错误内容。tokenizer 在模型可见布局中说明上下文
+   外扩、crop 边界不是 bbox。未新增控制器裁决规则、未强制调用专家、未
+   修改模型标签；最终校验、LAST CHECK、PROBE 分档/低分方向 Real、预算、
+   缓存均未改。
+
+3. **16 图 A/B/C 指标**：
+
+   | 指标 | A §14.113.4 | B §14.115 | C §14.124 |
+   |---|---:|---:|---:|
+   | 总体判对 /16 | 13 | **15** | 14 |
+   | 总体弃权 | 2 | 1 | 1 |
+   | 真图判对 /4 | 2 | 3 | 2 |
+   | 真图误报 | 1 | 0 | **1** |
+   | 真图弃权 | 1 | 1 | 1 |
+   | Fake 检出 /12 | 11 | 12 | 12 |
+   | 局部 Tampered /8 | 4 | 1 | 3 |
+   | 局部 Not /8 | 2 | 0 | 1 |
+   | 局部弃权 /8 | 2 | 7 | 4 |
+   | 局部误报 /8 | 3 | 0 | **1** |
+   | IoU /8 | 0.4015 | 0.1229 | 0.2193 |
+   | 总体+局部同时判对 | 6 | 3 | 5 |
+   | 专家调用 | 38 | 20 | 27 |
+   | 1/2/3 专家样本 | 0/10/6 | 12/4/0 | 5/11/0 |
+   | 局部覆盖 /16 | 16 | 5 | 12 |
+   | 模型轮次 | 92 | 52 | 59 |
+   | 总耗时 s | 2418.4 | 791.6 | 953.0 |
+
+   C 总体 14 低于 B 15，真图误报 1（B0），但局部 T3（B1）、IoU .2193
+   （B .1229）、同时判对 5（B3）高于 B；相对 A，总体 +1、局部 FP 3→1、
+   IoU .4015→.2193、同时判对 6→5。C 不是全面优于任何基线。
+
+4. **16 图重点**：
+   - **19**：只调 TruFor（1 次，2 轮，30.0 s），T/Fake，IoU .9917；
+     单专家结案保留，但**不是单 PIM**，PIM 未调用。
+   - **44747**：仅 probe，局部 U；两次 closure_review 均解释而非补测，
+     没有实际获取局部证据。
+   - **67476**：probe→TruFor，局部 U；TruFor 面部 c1 响应 .750/可靠性
+     .414，中可靠性下未调 PIM，也未升级/排除；PIM 复核 0。
+   - **55762**：probe→TruFor，T/Fake；bbox IoU **.0409**，B .041，定位
+     没有改善；PIM 未调用。
+   - **024/026 配对**：024 original U、024 edited 仅 probe 且 U，报告错误
+     声称“预算只允许一次工具调用”；026 original U，026 edited 由 v1 的
+     T 退回 U（.744/.414 中可靠性）；配对没有形成“内容编辑 vs 水印/
+     背景”的稳定区分。
+   - **51724 authentic（关键负结果）**：真值 Real/Not，C 为 **Fake/
+     Tampered**；probe→TruFor，镜片反射候选 [141,327,547,620] 响应
+     .715/可靠性 .475；模型把墨镜中的游戏画面反射误读为局部替换/添加，
+     未使用“镜片反射/遮挡”这一具体非编辑解释，未调 PIM；新增真图 FP。
+   - **0858/0824/3aac**：0858 Real/Not 正确；0824 Real/U（局部未测，
+     相对 B 的 Real/Not 是不必要弃权）；3aac U/U（相对 B Real/U 新增总体
+     弃权）；真图 2/4 正确、1 FP、1 弃权，未优于 B 的 3/4、0 FP。
+   - **110/51724 edited**：110 T/Fake IoU .1826（B U，局部采纳改善）；
+     51724 edited Not（B U；真值 T），局部漏检。
+
+5. **补充验证（单独汇报，不混入 16 图）**：4/4 **Fake/Tampered**，
+   局部 FP 0，IoU 均值 **.7653**；PIM 0；5 次专家调用；3 张单专家、1 张
+   双专家；9 轮；4,028 tokens；212.0 s；无重试/截断；LAST CHECK 0；
+   最终校验全部 pass。逐图：11 T/Fake IoU .9566（正确识别黄色橡皮鸭，
+   修复 §14.121 U/U）；18 T/Fake .9825；04 T/Fake .9808（明确圆形
+   孔洞/边缘/光照不一致）；016 T/Fake .1415（probe .2503 Real，但
+   TruFor .7992 局部 T）。补充集说明强证据/整物体方法有效，但不能抵消
+   16 图的 51724 真图 FP 和 PIM/弱证据失败。
+
+6. **PIM/LAST CHECK/生成**：C PIM **0 次**（首调 0、TruFor 后复核 0、
+   采纳 0）；probe 15、TruFor 12。LAST CHECK 16 次（closure_review 16；
+   补测 10/解释 6）；无标签冲突、无重写、无 `verdict_validation_failed`、
+   无 ungrounded 局部降级；最终校验全部 pass。生成 21,149 tokens（平均
+   1,321.8/样本），59 轮（均值 3.69），格式重试 0、截断 0、无 timeout/
+   推理失败，总耗时 953.0 s（平均 59.6 s），峰值显存 25.74 GB。
+
+7. **结论与 60 图**：**不值得扩到原 60 图回归，也不建议迁移正式管线或
+   锁定基线。** C 总体 14<B15、真图误报 1 vs B0；51724 authentic 的
+   镜片反射被误读为编辑，是比局部召回收益更严重的失败。PIM 0 次、
+   44747 未测局部、024 edited 错误预算、67476 未 PIM、024/026 配对失败、
+   55762 IoU 无改善；强证据补充集 4/4 只说明强样本有效。应先修反射/
+   遮挡反证、局部测量触发、中可靠性 PIM 复核和 024/026 配对，再做 16 图
+   复验，才考虑 60。本轮不扩 60/200、不 SFT、不合并 main。
+
+8. **产物**：`rep14_124_rep16_20261212/`（records/traces/run.log/run_meta/
+   samples/analysis/report、run_config）；
+   `rep14_124_supp4_20261212/`（最终补充）；prompt/analysis 在各自 `analysis/`。
+   代码提交 `7eed54fc`（含 `dbcbc0c3`/`981fc583`/`cf198910`/`aead92d1`）；
+   数据 `554335a4`；文档提交见本 commit。
