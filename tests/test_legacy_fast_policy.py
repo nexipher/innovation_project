@@ -31,8 +31,8 @@ def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_current():
 
     deep = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep")
-    # §14.124 moved the deep prompt with the spatial/whole-object method.
-    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "ee769d1193dc748e"
+    # §14.125 moved the deep prompt with the reliability-aware local method.
+    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "2faeb2c2df41a842"
     assert "a low PROBE score weakens whole-image generation suspicion" in deep
 
 

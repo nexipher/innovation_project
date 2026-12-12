@@ -104,3 +104,16 @@ def test_controller_passes_25_percent_context_to_trufor_token(tmp_path):
     visible = EvidenceTokenizer.model_visible(token)
     assert visible["artifact_layout"]["original_crop"]["context_applied"] is True
     assert "expands the actual candidate region" in visible["artifact_meaning"]
+
+
+def test_deep_prompt_adds_reliability_regimes_and_pim_review():
+    prompt = build_forensic_prompt(("probe", "trufor", "pim"),
+                                   request_mode="deep")
+    assert "Strong response + high same-region reliability" in prompt
+    assert "Visible response + medium/low reliability" in prompt
+    assert "Low response + high reliability" in prompt
+    assert "Low response + low reliability" in prompt
+    assert "mirror/glass reflection" in prompt
+    assert "prefer an actual PIM call" in prompt
+    assert "PIM has no independent reliability map" in prompt
+    assert "When both local experts have been called" in prompt
