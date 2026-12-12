@@ -12782,3 +12782,76 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    records、traces、run_config、analysis/report）；代码 `5df7b2cc`，
    数据 `20d01531`。完整 60/200 图、快判、Thinking、SFT、main 合并
    未做。
+
+## §14.122 四图离线证据顺序回放（诊断）
+
+1. **目标与范围**：只做 4 图离线证据回放，不改正式 Agent 管线。
+   复用 §14.120 C 全 60 图中这 4 张已有的 TruFor 分数/候选/同区
+   anomaly+confidence 图、PROBE token 和原图；没有重新调用专家。两组
+   使用同一 Instruct 模型、greedy 1024 tokens、同一证据和两轮输出结构，
+   只改变 PROBE 出现的时机：
+   - A：第一轮同时给 TruFor + PROBE，先做局部判断/理由；第二轮提交
+     总体与局部裁决。
+   - B：第一轮只给 TruFor，先做局部判断/理由；第二轮再给同一份
+     PROBE，提交总体与局部裁决；若修订局部判断，必须写明依据变化。
+   第一轮两组都回答三问：热区覆盖什么内容、TruFor 在同区测到什么、
+   有没有具体结构能解释该响应。允许可靠局部证据判断隐性编辑，也允许
+   证据不足判 Uncertain；沿用 §14.121 字段语义和 local Tampered→总体
+   Fake，PROBE 低分方向仍为 Real。真值/掩码只用于离线评估。
+
+2. **输入与实现**：`scripts/prepare_replay_14122.py` 从 §14.120
+   trace 中读取这 4 张的 TruFor/PROBE token，按 TruFor 记录分数从
+   `trufor_raw` 缓存匹配同一测量，按第一候选 bbox 从原图/全图 anomaly/
+   confidence 裁剪同区三联图；`scripts/run_replay_14122.py` 用
+   `Qwen3VLClient.ask` 做两轮纯读取（不走控制器、不执行工具、不写
+   SFT）。实际输入、两轮 prompt、原始输出和解析结果保存在
+   `rep14_122_evidence_replay_20261212/`。代码 `b4794648`。
+
+3. **逐图结果**：
+
+   | 样本 | 组 | 真值 | 首轮局部 | 最终局部/总体 | IoU | 变化 | PIM 意向 |
+   |---|---|---|---|---|---:|---|---|
+   | canonxt 11 edited | A | Fake/T | Uncertain | Uncertain/Uncertain | — | no | null |
+   | canonxt 11 edited | B | Fake/T | Uncertain | Uncertain/Uncertain | — | no | null |
+   | canong3 04 edited | A | Fake/T | Tampered | Tampered/Uncertain | — | no | null |
+   | canong3 04 edited | B | Fake/T | Tampered | **Tampered/Fake** | **0.9785** | no | null |
+   | 026 bird original | A | Fake/Not | Uncertain | Uncertain/Uncertain | — | no | null |
+   | 026 bird original | B | Fake/Not | Uncertain | Uncertain/Uncertain | — | no | null |
+   | 67476 edited | A | Fake/T | Uncertain | Uncertain/Uncertain | — | no | null |
+   | 67476 edited | B | Fake/T | Uncertain | Uncertain/Uncertain | — | no | null |
+
+4. **重点观察**：
+   - **强证据是否采纳**：`canong3 04` 两组首轮都判局部 Tampered；A 看到
+     PROBE 早，最终只给 Tampered/Uncertain 且没有 bbox；B 在局部判断
+     之后才看到同一 PROBE，最终 Tampered/Fake，bbox 与真值 mask
+     IoU 0.9785。`canonxt 11` 两组都看到 TruFor 响应 0.993、同区可靠性
+     0.988，却都因“热区是正常橡皮鸭、没有可见结构解释”保持 Uncertain；
+     B 的顺序没有改变这一点。
+   - **未编辑图是否新增误报**：`026 bird original` 两组都 U/U，没有把
+     右侧珊瑚/水面热区误判为局部 Tampered；两组都没有明确说“水印/边缘
+     解释该热区”，但也没有新增 FP。
+   - **弱证据是否恰当处理**：`67476 edited` 两组都 U/U，指出面部/上身
+     热区响应 0.750、同区可靠性 0.414、无具体结构；弱证据没有变成
+     Tampered。两组都没有给出 PIM 应该复核的 bbox/疑点；原始 JSON 甚至
+     省略了 `pim_review`，A 的报告还写“不需要 PIM 复核”。
+   - **PROBE 时机**：两组首轮→最终的局部标签都没有改变；B 的收益在
+     `canong3 04` 的总体/定位映射，而不是局部标签采纳。A 在 04 上出现
+     local T + overall U（回放诊断，不是 Agent 最终校验）。
+   - **PIM 复核意向**：8 个输出中 0 个给出具体 PIM 区域/问题；全部解析
+     为 null。这是本轮未满足的观察项，不是 PIM 无用的证据。
+
+5. **结论**：证据顺序优化 **不足以** 修复核心失败。B（先局部、后
+   PROBE）在 04 上保住了局部 Tampered、总体 Fake 和正确 bbox，在 026
+   上没有新增误报；但 11 在 A/B 都仍为 Uncertain，说明模型仍要求“肉眼
+   可见的具体结构”才采纳强同区证据。67476 的弱证据处理保守，但没有
+   产生所要求的 PIM 复核意向。因此下一步应优先从独立训练源准备成对
+   SFT 轨迹，教“强同区响应+高可靠性的隐性编辑也可支持 Tampered”和
+   “弱 TruFor 要给出具体 PIM 复核区域/问题”；B 的顺序可作为输入模板，
+   但不能替代训练。本轮不扩 60/200 图，不改快判/Thinking/SFT/Agent
+   管线，不锁定基线。
+
+6. **产物**：`rep14_122_evidence_replay_20261212/`（inputs manifest/
+   tokens/crops、results.json、run_config、analysis/report、analysis/cases、
+   run.log）；诊断脚本 `scripts/prepare_replay_14122.py`、
+   `scripts/run_replay_14122.py`。代码 `b4794648`；结果数据和文档提交
+   见后续 commit。

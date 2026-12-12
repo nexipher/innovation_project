@@ -2533,3 +2533,13 @@
 * **执行结果与验证状态**：全量 `pytest -q` **1880 passed, 6 skipped**。4 图（LAST CHECK on）：18 edited **Fake/Tampered**、canong3 04 **Fake/Tampered**（TruFor .998/候选 .989/可靠性 .923，未调 PIM）、016 edited **Fake/Tampered**；canonxt 11 edited **Uncertain/Uncertain**，TruFor .999988/响应 .993/可靠性 .988 被直接降级，从未提交局部 T，最终校验因无冲突而 pass。LAST CHECK off 复跑 11 为 **Real/Not tampered**，同样没有提交局部 T。单元回归覆盖 LAST CHECK off 纠正、校验轮拒绝工具调用、相同冲突重复提交、预算边界失败、无证据降级拒绝、有证据降级接受；均通过（1880 passed）。
 * **置信度或遗留待办（TODO）**：4 图仅 3/4 通过。`canonxt 11 edited` 暴露的是“强局部证据在进入最终校验前被无有效反证降级”的绕过：当前校验只拦 local T + overall non-Fake，模型直接写 U/U（LAST CHECK off 为 Real/Not）时看不到冲突。按用户要求暂不扩 60；下一步应增强强局部候选降级的本地证据/反证审计，或让 prompt 明确“具体内容区域的强响应不能仅凭背景/看不到编辑降级”，再重跑 4 图和 60 图。未完成 60/200 图、快判、Thinking、SFT、main 合并；深判基线未锁定。
 * **提交**：代码/测试 `5df7b2cc`；4 图/回归数据 `20d01531`；文档提交见本条日志所在 commit。
+
+### 2026-12-12 14:39:28 - §14.122 四图离线证据顺序回放（诊断）
+
+* **当前操作动作**：在 `codex/deep-evidence-review` 上以 §14.121 Instruct 做 4 图离线证据回放，只做诊断，不改正式 Agent 管线；A/B 两组同模型、greedy 1024、同证据，只改变 PROBE 出现时机。本轮只到 4 图回放，不扩 60/200，不锁基线。
+* **对应计划锚点**：`plan.md` §14.122；`KNOWN_ISSUES.md` P1–P8；`sft_data/evidence_review60_20261210/rep14_122_evidence_replay_20261212/`。
+* **核心变更说明**：新增诊断脚本 `scripts/prepare_replay_14122.py`（复用 §14.120 的 4 张 TruFor/PROBE token，按 TruFor 记录分数匹配缓存，按候选 bbox 裁剪原图/anomaly/confidence 同区三联图）和 `scripts/run_replay_14122.py`（两轮 `Qwen3VLClient.ask` 纯读取，不执行工具、不写 SFT）。A 第一轮同时给 TruFor+PROBE；B 第一轮只给 TruFor，第二轮给同一 PROBE。两组第二轮提交 §14.121 字段含义的 JSON，B 若改局部须写依据变化；真值/掩码只离线评估。代码 `b4794648`。
+* **涉及/修改的文件清单**：新增 `scripts/prepare_replay_14122.py`、`scripts/run_replay_14122.py`、`rep14_122_evidence_replay_20261212/`（inputs manifest/tokens/crops、results.json、analysis/report、analysis/cases、run_config、run.log）；修改 `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：8 组两轮输出（4 图×A/B）。强证据：`canong3 04` A 首轮/最终均局部 Tampered，但最终总体 Uncertain、无 bbox；B 首轮 Tampered，最终 **Tampered/Fake**、bbox IoU **0.9785**。`canonxt 11` A/B 都首轮 Uncertain、最终 Uncertain/Uncertain，未采纳响应 .993/可靠性 .988。未编辑 `026 bird original` A/B 都 Uncertain/Uncertain，无局部 FP；热区被解释为珊瑚/水面，未明确指出水印/边缘。弱证据 `67476 edited` A/B 都 Uncertain/Uncertain，指出面部/上身响应 .750、可靠性 .414、无具体结构；PIM 意向全部为 null，原始 JSON 省略 `pim_review`，A 报告称不需要 PIM。A/B 首轮到最终的局部标签均未改变；B 的收益在 04 的总体/定位映射。PIM 具体区域/问题 0/8。
+* **置信度或遗留待办（TODO）**：证据顺序优化不足以修复核心失败：B 在 04 上保住局部 T、总体 Fake 和 bbox，在 026 上不新增 FP，但 11 在 A/B 都仍 U；67476 弱证据处理保守但没有 PIM 复核意向。下一步优先从独立训练源准备成对 SFT 轨迹（强同区证据的隐性编辑采纳、弱 TruFor 的具体 PIM 复核区域/问题），B 可作为输入顺序模板但不能替代训练。未扩 60/200 图，未改快判/Thinking/SFT/Agent 管线，未锁基线。
+* **提交**：代码 `b4794648`；结果数据和文档提交见后续 commit。
