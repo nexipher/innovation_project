@@ -11410,3 +11410,26 @@ trace 和评测脚本留在实验分支 `exp/base-eval-20261208`（结果提交
    保存 records/traces/run config/prompt/comparison/report，更新 plan、
    KNOWN_ISSUES、操作日志，提交推送；**本轮停止，不合并 main，不跑 200/训练/
    SFT，不改 synthesis**。
+
+### §14.127 代码整合（已完成，60 图运行中）
+
+- 新分支 `codex/deep-base-integration` 从 `origin/main` `c6a644dc` 建立；没有合并
+  `codex/deep-evidence-review` 整个实验分支。
+- 选择性迁入：
+  - `522ef571` / `07cfd838`：§14.113.1 候选归属、稳定候选 ID、TruFor/PIM 自有候选
+    与分数/可靠性分档；
+  - `ee3ceac3`：§14.113.2 深判局部采纳、补测与结案；
+  - `d0484039`：本分支整合提交，加入 §14.117 basename 证据路径（仅 deep）、
+    §14.121 最终标签一致性门和 §14.124 专家候选裁剪（仅 deep）；
+  - `cde5813c`：run_deep_eval7 记录 `suspicious_regions`。
+- 快判核对：`build_forensic_prompt(("probe","trufor","pim"), "fast")` 仍为
+  **27,754 chars / `7d4bfa117fab7a84`**，与 main 一致；fast 的
+  `visual_artifacts` 仍保留原路径，视觉裁剪仍使用模型 bbox，basename/候选锚定仅 deep。
+- 深判提示：**41,654 chars / `c5236351e347a021`**，即 §14.113.2 提示主体；
+  FIRST LOOK 关闭、LAST CHECK/candidate_exclusion 开启；未迁入 §14.114/§14.115
+  精简、Thinking、§14.119/§14.124 空间提示、§14.125 可靠性策略。
+- 最终校验：每次采纳 deep 最终裁决前检查 `local Tampered → verdict Fake`；
+  独立于 LAST CHECK/去重；有预算时只让 MLLM 重写，校验轮拒绝新工具调用；
+  预算耗尽记录 `verdict_validation_failed` 并保留原始标签。定向测试 5 项通过。
+- 快判、专家投递默认配置未改；共享测试与新增集成测试通过（完整 pytest 在
+  60 图结束后补跑）。
