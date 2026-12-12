@@ -1,0 +1,3129 @@
+{
+  "schema": "sft_evidence60_plans/1",
+  "created_at": "2026-12-12",
+  "n": 60,
+  "assistant_source": "teacher_scripted_real_tools",
+  "samples": [
+    {
+      "sample_id": "autosplice__42407__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/42407_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/42407_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/42407_mask.png",
+      "source_id": "42407",
+      "observation": "尘土飞扬的道路场景中有一辆军用车辆和士兵，画面上方出现喷气式战斗机与尾焰。",
+      "region_content": "中央的喷气式战斗机及尾焰",
+      "sequence": [
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "A1",
+        "B6",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          336,
+          259,
+          859,
+          679
+        ],
+        "content": "中央的喷气式战斗机及尾焰"
+      },
+      "first_suspicion": "画面中中央的喷气式战斗机及尾焰是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：中央的喷气式战斗机及尾焰需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持中央的喷气式战斗机及尾焰的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "喷气式战斗机与道路场景的尺度/阴影不协调。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A1, B6, C2"
+    },
+    {
+      "sample_id": "autosplice__55316__0__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/55316_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/55316_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/55316_mask.png",
+      "source_id": "55316",
+      "observation": "山村土路、木石结构房屋和远山，一名撑红伞的人沿路行走。",
+      "region_content": "撑红伞的行人与右侧屋顶",
+      "sequence": [
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "A1",
+        "A2",
+        "B6",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          379,
+          398,
+          590,
+          818
+        ],
+        "content": "撑红伞的行人与右侧屋顶"
+      },
+      "first_suspicion": "画面中撑红伞的行人与右侧屋顶是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：撑红伞的行人与右侧屋顶需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持撑红伞的行人与右侧屋顶的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "红伞行人与村道的边界可见，但没有可独立确认的编辑过程。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A1, A2, B6, C2"
+    },
+    {
+      "sample_id": "autosplice__68007__2__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/68007_2.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/68007_2.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/68007_mask.png",
+      "source_id": "68007",
+      "observation": "白色桌面上有一碗浅色汤羹、勺子和筷子，构图简洁。",
+      "region_content": "汤碗的碗沿与汤面",
+      "sequence": [
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "A1",
+        "A2",
+        "B6",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          203,
+          325,
+          684,
+          617
+        ],
+        "content": "汤碗的碗沿与汤面"
+      },
+      "first_suspicion": "画面中汤碗的碗沿与汤面是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：汤碗的碗沿与汤面需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持汤碗的碗沿与汤面的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "肉眼未见明显接缝，汤碗与桌面光度连续。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A1, A2, B6, C2"
+    },
+    {
+      "sample_id": "autosplice__54465__0__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/54465_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/54465_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/54465_mask.png",
+      "source_id": "54465",
+      "observation": "街边石台上有一只手拿着花束，背景是道路、建筑和行人。",
+      "region_content": "手持花束及石台边缘",
+      "sequence": [
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "A1",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          473,
+          130,
+          758,
+          466
+        ],
+        "content": "手持花束及石台边缘"
+      },
+      "first_suspicion": "画面中手持花束及石台边缘是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：手持花束及石台边缘需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持手持花束及石台边缘的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "手部与花束边缘需要局部测量，不能仅凭外观定性。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A1, C2"
+    },
+    {
+      "sample_id": "autosplice__39890__2__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/39890_2.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/39890_2.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/39890_mask.png",
+      "source_id": "39890",
+      "observation": "画面主体是加州国民警卫队的圆形徽章，周围有深色背景。",
+      "region_content": "圆形国民警卫队徽章整体",
+      "sequence": [
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "A1",
+        "A3",
+        "C6"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          0,
+          197,
+          1000,
+          789
+        ],
+        "content": "圆形国民警卫队徽章整体"
+      },
+      "first_suspicion": "画面中圆形国民警卫队徽章整体是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：圆形国民警卫队徽章整体需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持圆形国民警卫队徽章整体的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "徽章整体轮廓清楚，周围背景较暗。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A1, A3, C6"
+    },
+    {
+      "sample_id": "autosplice__56417__0__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/56417_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/56417_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/56417_mask.png",
+      "source_id": "56417",
+      "observation": "浅色建筑外墙上悬挂着一面英国国旗，旗帜占据画面较大区域。",
+      "region_content": "悬挂的英国国旗整体",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A1",
+        "A3",
+        "B4"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          0,
+          466,
+          684,
+          793
+        ],
+        "content": "悬挂的英国国旗整体"
+      },
+      "first_suspicion": "画面中悬挂的英国国旗整体是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：悬挂的英国国旗整体需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持悬挂的英国国旗整体的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "国旗边缘与建筑墙面相接，局部边界需要核对。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A1, A3, B4"
+    },
+    {
+      "sample_id": "autosplice__71733__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/71733_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/71733_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/71733_mask.png",
+      "source_id": "71733",
+      "observation": "夜间雪地里停着一辆深色卡车/铲雪车，车灯照亮前方。",
+      "region_content": "雪地卡车车头与车灯",
+      "sequence": [
+        "pim",
+        "trufor"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A1",
+        "A5",
+        "B3",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          316,
+          232,
+          1000,
+          676
+        ],
+        "content": "雪地卡车车头与车灯"
+      },
+      "first_suspicion": "画面中雪地卡车车头与车灯是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：雪地卡车车头与车灯是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持雪地卡车车头与车灯的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "车头与雪地光照关系需要局部测量。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A1, A5, B3, C2"
+    },
+    {
+      "sample_id": "autosplice__71601__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/71601_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/71601_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/71601_mask.png",
+      "source_id": "71601",
+      "observation": "浅色墙面前有一名穿红衣的人正在奔跑，右侧还有另一人。",
+      "region_content": "红衣奔跑人物及其周围墙面",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A1",
+        "B4"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          191,
+          457,
+          621,
+          879
+        ],
+        "content": "红衣奔跑人物及其周围墙面"
+      },
+      "first_suspicion": "画面中红衣奔跑人物及其周围墙面是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：红衣奔跑人物及其周围墙面需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持红衣奔跑人物及其周围墙面的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "人物与墙面/地面的接触关系是主要疑点。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A1, B4"
+    },
+    {
+      "sample_id": "autosplice__54254__2__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/54254_2.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/54254_2.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/54254_mask.png",
+      "source_id": "54254",
+      "observation": "昏暗走廊的一侧墙上排列着多块电视屏幕，屏幕中显示不同画面。",
+      "region_content": "走廊墙上的电视屏幕组",
+      "sequence": [
+        "trufor"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A1",
+        "B6",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          0,
+          361,
+          1000,
+          851
+        ],
+        "content": "走廊墙上的电视屏幕组"
+      },
+      "first_suspicion": "画面中走廊墙上的电视屏幕组是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：走廊墙上的电视屏幕组需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持走廊墙上的电视屏幕组的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "电视屏幕组的透视和边框需要核对。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A1, B6, C2"
+    },
+    {
+      "sample_id": "autosplice__44401__0__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/44401_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/44401_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/44401_mask.png",
+      "source_id": "44401",
+      "observation": "一面旧墙上刷着“COMMENCEMENT HOM...”等字样，周围有涂鸦和污渍。",
+      "region_content": "墙面文字与涂鸦区域",
+      "sequence": [
+        "pim",
+        "trufor"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A3",
+        "A5",
+        "B3",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          293,
+          109,
+          832,
+          674
+        ],
+        "content": "墙面文字与涂鸦区域"
+      },
+      "first_suspicion": "画面中墙面文字与涂鸦区域是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：墙面文字与涂鸦区域是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持墙面文字与涂鸦区域的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "墙面文字与砖墙纹理连续，肉眼难以单独确认编辑。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A3, A5, B3, C2"
+    },
+    {
+      "sample_id": "autosplice__39969__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/39969_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/39969_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/39969_mask.png",
+      "source_id": "39969",
+      "observation": "街道上有一辆红白相间的客车，旁边有摩托车和行人。",
+      "region_content": "红白客车车身",
+      "sequence": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A3",
+        "B4"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          176,
+          0,
+          1000,
+          737
+        ],
+        "content": "红白客车车身"
+      },
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。",
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。",
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持红白客车车身的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "客车与街道/行人的边界是可见疑点。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A3, B4"
+    },
+    {
+      "sample_id": "autosplice__43815__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/43815_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/43815_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/43815_mask.png",
+      "source_id": "43815",
+      "observation": "一名戴帽子的歌手闭眼唱歌，手持麦克风，背景是暗色舞台。",
+      "region_content": "歌手面部与麦克风",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A4",
+        "B4"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          0,
+          302,
+          1000,
+          721
+        ],
+        "content": "歌手面部与麦克风"
+      },
+      "first_suspicion": "画面中歌手面部与麦克风是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：歌手面部与麦克风需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持歌手面部与麦克风的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "人物与麦克风的边界和绘画质感可能触发响应。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A4, B4"
+    },
+    {
+      "sample_id": "autosplice__72167__2__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/72167_2.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/72167_2.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/72167_mask.png",
+      "source_id": "72167",
+      "observation": "一名长发女性的面部近景，头发和肩部占据画面大部分。",
+      "region_content": "女性面部、头发与肩部",
+      "sequence": [
+        "pim",
+        "trufor"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A3",
+        "A4",
+        "A5",
+        "B3"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          219,
+          245,
+          840,
+          586
+        ],
+        "content": "女性面部、头发与肩部"
+      },
+      "first_suspicion": "画面中女性面部、头发与肩部是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：女性面部、头发与肩部是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持女性面部、头发与肩部的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "头发/面部边界在近景中占据大面积。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A3, A4, A5, B3"
+    },
+    {
+      "sample_id": "autosplice__65766__0__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/65766_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/65766_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/65766_mask.png",
+      "source_id": "65766",
+      "observation": "一名卷发女性闭眼、手放在胸前，浅色背景。",
+      "region_content": "女性头发、面部与手部",
+      "sequence": [
+        "trufor",
+        "probe"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A4",
+        "B1",
+        "C4"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          387,
+          0,
+          1000,
+          750
+        ],
+        "content": "女性头发、面部与手部"
+      },
+      "first_suspicion": "画面中女性头发、面部与手部是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：女性头发、面部与手部需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "局部证据已出现，但仍需要整图来源分数区分整图生成与局部编辑。"
+      ],
+      "next_reasons": [
+        "调用 PROBE 测量整图来源，补足总体判断。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持女性头发、面部与手部的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "面部、头发与手部交叠，肉眼未见明确编辑缝。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A4, B1, C4"
+    },
+    {
+      "sample_id": "autosplice__47225__0__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/47225_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/47225_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/47225_mask.png",
+      "source_id": "47225",
+      "observation": "一名短发女性穿蓝色上衣的半身像，背景为浅色。",
+      "region_content": "女性面部与蓝色上衣",
+      "sequence": [
+        "trufor",
+        "pim",
+        "probe"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A4",
+        "B4",
+        "C4"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          215,
+          223,
+          764,
+          730
+        ],
+        "content": "女性面部与蓝色上衣"
+      },
+      "first_suspicion": "画面中女性面部与蓝色上衣是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：女性面部与蓝色上衣需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。",
+        "局部证据已出现，但仍需要整图来源分数区分整图生成与局部编辑。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。",
+        "调用 PROBE 测量整图来源，补足总体判断。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持女性面部与蓝色上衣的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "人物面部与蓝色上衣边界需要局部测量。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A4, B4, C4"
+    },
+    {
+      "sample_id": "autosplice__58930__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/58930_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/58930_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/58930_mask.png",
+      "source_id": "58930",
+      "observation": "戴眼镜的年轻男性站在草地和树木前，穿灰色衬衫。",
+      "region_content": "年轻男性的面部与上衣",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A4",
+        "B1",
+        "B5"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          148,
+          316,
+          581,
+          719
+        ],
+        "content": "年轻男性的面部与上衣"
+      },
+      "first_suspicion": "画面中年轻男性的面部与上衣是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：年轻男性的面部与上衣需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持年轻男性的面部与上衣的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "人物整体与草地背景相接，肉眼未见明显接缝。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A4, B1, B5"
+    },
+    {
+      "sample_id": "autosplice__56370__2__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/56370_2.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/56370_2.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/56370_mask.png",
+      "source_id": "56370",
+      "observation": "一名穿白色外套的女性站在室内，手持夹板/医疗用具。",
+      "region_content": "白衣女性的上半身与夹板",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A4",
+        "B1",
+        "B4"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          111,
+          215,
+          991,
+          1000
+        ],
+        "content": "白衣女性的上半身与夹板"
+      },
+      "first_suspicion": "画面中白衣女性的上半身与夹板是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：白衣女性的上半身与夹板需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持白衣女性的上半身与夹板的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "人物与室内背景的边界需要核对。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A4, B1, B4"
+    },
+    {
+      "sample_id": "autosplice__60598__0__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/60598_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/60598_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/60598_mask.png",
+      "source_id": "60598",
+      "observation": "木桌上摆着汉堡、炸鸡、薯条和蘸酱，旁边有餐具。",
+      "region_content": "餐盘中的汉堡、炸鸡与薯条",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A4",
+        "B1",
+        "B5"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          393,
+          78,
+          926,
+          871
+        ],
+        "content": "餐盘中的汉堡、炸鸡与薯条"
+      },
+      "first_suspicion": "画面中餐盘中的汉堡、炸鸡与薯条是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：餐盘中的汉堡、炸鸡与薯条需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持餐盘中的汉堡、炸鸡与薯条的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "食物与餐盘纹理自然，肉眼未见明确编辑。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A4, B1, B5"
+    },
+    {
+      "sample_id": "autosplice__66299__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/66299_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/66299_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/66299_mask.png",
+      "source_id": "66299",
+      "observation": "棒球运动员穿 Giants 球衣、戴球帽，面带笑容。",
+      "region_content": "球员面部与球帽",
+      "sequence": [
+        "pim",
+        "trufor"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A4",
+        "A5",
+        "B2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          66,
+          207,
+          301,
+          444
+        ],
+        "content": "球员面部与球帽"
+      },
+      "first_suspicion": "画面中球员面部与球帽是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：球员面部与球帽是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持球员面部与球帽的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "球帽/面部是具体小候选，需局部测量。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A4, A5, B2"
+    },
+    {
+      "sample_id": "autosplice__71695__0__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/71695_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/71695_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/71695_mask.png",
+      "source_id": "71695",
+      "observation": "蓝色夹克肩部有美国国旗臂章，画面聚焦在臂章和衣料。",
+      "region_content": "蓝色夹克上的美国国旗臂章",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A4",
+        "B2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          348,
+          514,
+          652,
+          718
+        ],
+        "content": "蓝色夹克上的美国国旗臂章"
+      },
+      "first_suspicion": "画面中蓝色夹克上的美国国旗臂章是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：蓝色夹克上的美国国旗臂章需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持蓝色夹克上的美国国旗臂章的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "臂章是具体小对象，边界和织物纹理需核对。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A4, B2"
+    },
+    {
+      "sample_id": "autosplice__59634__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/59634_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/59634_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/59634_mask.png",
+      "source_id": "59634",
+      "observation": "一只手拿着胡萝卜伸到平底锅上方，背景是深色厨房。",
+      "region_content": "手与胡萝卜",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A4",
+        "B1",
+        "B5"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          293,
+          427,
+          738,
+          505
+        ],
+        "content": "手与胡萝卜"
+      },
+      "first_suspicion": "画面中手与胡萝卜是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：手与胡萝卜需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持手与胡萝卜的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "胡萝卜与手部/锅沿的关系是具体候选。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A4, B1, B5"
+    },
+    {
+      "sample_id": "autosplice__42035__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/42035_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/42035_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/42035_mask.png",
+      "source_id": "42035",
+      "observation": "一名女性仰头饮用橙色瓶装饮料，背景虚化。",
+      "region_content": "橙色饮料瓶与饮用者口部",
+      "sequence": [
+        "trufor"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A4",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          172,
+          246,
+          449,
+          471
+        ],
+        "content": "橙色饮料瓶与饮用者口部"
+      },
+      "first_suspicion": "画面中橙色饮料瓶与饮用者口部是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：橙色饮料瓶与饮用者口部需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持橙色饮料瓶与饮用者口部的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "瓶口与人物口部相接，属于具体局部候选。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A4, C2"
+    },
+    {
+      "sample_id": "autosplice__49278__0__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/49278_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/49278_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/49278_mask.png",
+      "source_id": "49278",
+      "observation": "一名女性拿着麦克风唱歌，人物位于室内。",
+      "region_content": "女性面部与麦克风",
+      "sequence": [
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A5",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "pim",
+        "bbox": [
+          8,
+          453,
+          1000,
+          945
+        ],
+        "content": "女性面部与麦克风"
+      },
+      "first_suspicion": "画面中女性面部与麦克风是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：女性面部与麦克风是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "PIM 的高响应候选覆盖{content}（bbox {bbox}）；该热区与具体内容边界相符，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持女性面部与麦克风的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "麦克风与面部接近，肉眼未见明确编辑缝。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A5, C2"
+    },
+    {
+      "sample_id": "autosplice__51688__0__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/51688_0.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/51688_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/51688_mask.png",
+      "source_id": "51688",
+      "observation": "一名女性的背影，穿灰色亮片裙，背景是木墙和装饰物。",
+      "region_content": "女性背部与亮片裙",
+      "sequence": [
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A5",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "pim",
+        "bbox": [
+          70,
+          74,
+          1000,
+          891
+        ],
+        "content": "女性背部与亮片裙"
+      },
+      "first_suspicion": "画面中女性背部与亮片裙是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：女性背部与亮片裙是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "PIM 的高响应候选覆盖{content}（bbox {bbox}）；该热区与具体内容边界相符，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持女性背部与亮片裙的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "背部亮片裙与木墙纹理差异较大。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A5, C2"
+    },
+    {
+      "sample_id": "autosplice__59838__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/59838_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/59838_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/59838_mask.png",
+      "source_id": "59838",
+      "observation": "深色背景中有一个戴帽子、围巾和手套的雪人。",
+      "region_content": "雪人整体",
+      "sequence": [
+        "pim",
+        "trufor"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A5",
+        "B3"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "pim",
+        "bbox": [
+          72,
+          137,
+          987,
+          918
+        ],
+        "content": "雪人整体"
+      },
+      "first_suspicion": "画面中雪人整体是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：雪人整体是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "PIM 的高响应候选覆盖{content}（bbox {bbox}）；该热区与具体内容边界相符，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持雪人整体的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "雪人整体轮廓与深色背景分离。",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A5, B3"
+    },
+    {
+      "sample_id": "autosplice__55310__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/55310_1.jpg",
+      "source_path": null,
+      "mask_path": "dataset/AutoSplice/Mask/55310_mask.png",
+      "source_id": "55310",
+      "observation": "旧木制报刊箱/邮箱固定在墙边，箱门里露出报纸。",
+      "region_content": "木制报刊箱与箱门",
+      "sequence": [
+        "trufor"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A1",
+        "B6",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          180,
+          299,
+          473,
+          503
+        ],
+        "content": "木制报刊箱与箱门"
+      },
+      "first_suspicion": "画面中木制报刊箱与箱门是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：木制报刊箱与箱门需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持木制报刊箱与箱门的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "报刊箱箱门与报纸边缘清晰。",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse"
+      },
+      "selection_reason": "supports A1, B6, C2"
+    },
+    {
+      "sample_id": "autosplice__54029__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/54029_1.jpg",
+      "source_path": null,
+      "mask_path": "dataset/AutoSplice/Mask/54029_mask.png",
+      "source_id": "54029",
+      "observation": "树林间的晾衣绳上挂着几件衣物，背景是草地和树干。",
+      "region_content": "晾衣绳上的衣物",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A1",
+        "B4",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "trufor",
+        "bbox": [
+          301,
+          758,
+          934,
+          908
+        ],
+        "content": "晾衣绳上的衣物"
+      },
+      "first_suspicion": "画面中晾衣绳上的衣物是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：晾衣绳上的衣物需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "候选覆盖{content}（bbox {bbox}）；该区域是具体内容而非泛化背景，没有与该位置和形状相符的自然结构解释，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持晾衣绳上的衣物的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "衣物与树林/晾衣绳的关系需要局部测量。",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse"
+      },
+      "selection_reason": "supports A1, B4, C2"
+    },
+    {
+      "sample_id": "autosplice__40745__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/40745_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/40745_1.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/40745_mask.png",
+      "source_id": "40745",
+      "observation": "蓝色立柱上安装着黄色菱形标志和一块白色路牌，背景为蓝天。",
+      "region_content": "黄色菱形标志与白色路牌",
+      "sequence": [
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "A5",
+        "B3",
+        "C2"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "certainty": "High"
+      },
+      "region": {
+        "tool": "pim",
+        "bbox": [
+          139,
+          180,
+          794,
+          922
+        ],
+        "content": "黄色菱形标志与白色路牌"
+      },
+      "first_suspicion": "画面中黄色菱形标志与白色路牌是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：黄色菱形标志与白色路牌是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [],
+      "next_reasons": [],
+      "region_reason": "PIM 的高响应候选覆盖{content}（bbox {bbox}）；该热区与具体内容边界相符，支持该处存在局部内容篡改；不声称具体编辑手法",
+      "local_exclusion": "",
+      "local_uncertainty": "",
+      "overall_reason": "局部 Tampered 已由真实局部测量和候选区域内容支持；按项目规则总体 verdict 必须为 Fake。",
+      "report": "局部测量支持黄色菱形标志与白色路牌的篡改候选，总体按局部 Tampered 判 Fake。",
+      "remaining_uncertainty": "未调用其他专家：现有单一局部测量的区域响应、覆盖和内容对应已足以回答当前具体疑点；若出现新的同区疑点才补测，不为凑齐工具栏调用。",
+      "visual_note": "黄牌与蓝柱的边界是具体候选。",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse"
+      },
+      "selection_reason": "supports A5, B3, C2"
+    },
+    {
+      "sample_id": "autosplice__51588__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/51588.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/51588.jpg",
+      "mask_path": null,
+      "source_id": "51588",
+      "observation": "格纹纸上放着一份加料热狗，周围有阴影和餐桌纹理。",
+      "region_content": "热狗与格纹纸",
+      "sequence": [
+        "trufor",
+        "probe"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "B5",
+        "C8"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "画面中热狗与格纹纸是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：热狗与格纹纸需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "局部证据已出现，但仍需要整图来源分数区分整图生成与局部编辑。"
+      ],
+      "next_reasons": [
+        "调用 PROBE 测量整图来源，补足总体判断。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在热狗与格纹纸，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, B5, C8"
+    },
+    {
+      "sample_id": "autosplice__46645__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/46645.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/46645.jpg",
+      "mask_path": null,
+      "source_id": "46645",
+      "observation": "一幅装在金色雕花画框里的风景画，画面有树木、水面和天空。",
+      "region_content": "金色画框与油画表面",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "B4",
+        "C8"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "画面中金色画框与油画表面是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：金色画框与油画表面需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在金色画框与油画表面，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, B4, C8"
+    },
+    {
+      "sample_id": "autosplice__56338__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/56338.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/56338.jpg",
+      "mask_path": null,
+      "source_id": "56338",
+      "observation": "灰色粗糙墙面上伸出一段金属刀刃或尖锐构件，表面纹理清晰。",
+      "region_content": "墙面上的金属刀刃/尖锐构件",
+      "sequence": [
+        "trufor",
+        "probe"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "C8"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "画面中墙面上的金属刀刃/尖锐构件是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：墙面上的金属刀刃/尖锐构件需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "局部证据已出现，但仍需要整图来源分数区分整图生成与局部编辑。"
+      ],
+      "next_reasons": [
+        "调用 PROBE 测量整图来源，补足总体判断。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在墙面上的金属刀刃/尖锐构件，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, C8"
+    },
+    {
+      "sample_id": "autosplice__55878__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/55878.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/55878.jpg",
+      "mask_path": null,
+      "source_id": "55878",
+      "observation": "一名留脏辫、穿绿色上衣的男性正面近景，颈部有纹身。",
+      "region_content": "男性面部、颈部和纹身",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "B4"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "画面中男性面部、颈部和纹身是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：男性面部、颈部和纹身需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在男性面部、颈部和纹身，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, B4"
+    },
+    {
+      "sample_id": "autosplice__72162__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/72162.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/72162.jpg",
+      "mask_path": null,
+      "source_id": "72162",
+      "observation": "美国国会大厦穹顶占据画面主体，天空中有飞机飞过。",
+      "region_content": "国会大厦穹顶与天空区域",
+      "sequence": [
+        "probe",
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在国会大厦穹顶与天空区域，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, C3"
+    },
+    {
+      "sample_id": "autosplice__44154__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/44154.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/44154.jpg",
+      "mask_path": null,
+      "source_id": "44154",
+      "observation": "一名穿西装打领带的年轻男性肖像，背景为蓝色渐变。",
+      "region_content": "男性面部与西装领口",
+      "sequence": [
+        "trufor",
+        "probe"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C7",
+        "C8"
+      ],
+      "target": {
+        "verdict": "Uncertain",
+        "local_manipulation": "Uncertain",
+        "certainty": null
+      },
+      "region": null,
+      "first_suspicion": "画面中男性面部与西装领口是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：男性面部与西装领口需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "局部证据已出现，但仍需要整图来源分数区分整图生成与局部编辑。"
+      ],
+      "next_reasons": [
+        "调用 PROBE 测量整图来源，补足总体判断。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "PROBE 的高位整图分数与 TruFor 的中等响应/中等可靠性、普通肖像内容形成冲突；现有工具无法判断是整图生成误报还是局部编辑，局部保留 Uncertain。",
+      "overall_reason": "整图来源与局部专家证据存在冲突或不足，现有工具无法进一步解决该具体疑点；总体保留 Uncertain，不把未解决冲突写成 Real 或 Fake。",
+      "report": "整图与局部证据冲突/不足，现有工具无法解决，总体保留 Uncertain。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C7, C8"
+    },
+    {
+      "sample_id": "autosplice__62579__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/62579.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/62579.jpg",
+      "mask_path": null,
+      "source_id": "62579",
+      "observation": "一名穿白色球衣的橄榄球运动员在红色背景前，手持橄榄球。",
+      "region_content": "球员面部与肩部球衣",
+      "sequence": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "B",
+      "capabilities": [
+        "B7",
+        "C7",
+        "C8"
+      ],
+      "target": {
+        "verdict": "Uncertain",
+        "local_manipulation": "Uncertain",
+        "certainty": null
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。",
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。",
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "PROBE 高位支持 Fake；TruFor 区域响应中等、可靠性不足高，PIM 同区有响应，但人物/球衣内容仍像真实比赛照片，整图生成、局部编辑和自然纹理三种解释冲突，现有工具无法解决，局部保留 Uncertain。",
+      "overall_reason": "整图来源与局部专家证据存在冲突或不足，现有工具无法进一步解决该具体疑点；总体保留 Uncertain，不把未解决冲突写成 Real 或 Fake。",
+      "report": "整图与局部证据冲突/不足，现有工具无法解决，总体保留 Uncertain。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports B7, C7, C8"
+    },
+    {
+      "sample_id": "autosplice__55072__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/55072.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/55072.jpg",
+      "mask_path": null,
+      "source_id": "55072",
+      "observation": "围栏旁的草地和土地上有一只动物（鹿/犬类）经过。",
+      "region_content": "围栏旁动物身体",
+      "sequence": [
+        "pim",
+        "probe"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "画面中围栏旁动物身体是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：围栏旁动物身体是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [
+        "局部证据已出现，但仍需要整图来源分数区分整图生成与局部编辑。"
+      ],
+      "next_reasons": [
+        "调用 PROBE 测量整图来源，补足总体判断。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在围栏旁动物身体，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, C3"
+    },
+    {
+      "sample_id": "autosplice__53995__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/53995.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/53995.jpg",
+      "mask_path": null,
+      "source_id": "53995",
+      "observation": "一名年长男性穿西装讲话，右手抬起，背景是室内会议环境。",
+      "region_content": "男性面部与抬起的手",
+      "sequence": [
+        "pim",
+        "probe"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "画面中男性面部与抬起的手是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：男性面部与抬起的手是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [
+        "局部证据已出现，但仍需要整图来源分数区分整图生成与局部编辑。"
+      ],
+      "next_reasons": [
+        "调用 PROBE 测量整图来源，补足总体判断。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在男性面部与抬起的手，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C3"
+    },
+    {
+      "sample_id": "autosplice__48074__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/48074.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/48074.jpg",
+      "mask_path": null,
+      "source_id": "48074",
+      "observation": "一架老式螺旋桨飞机停在临水展区，背景有建筑和码头。",
+      "region_content": "老式飞机机身与机翼",
+      "sequence": [
+        "pim",
+        "probe"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "画面中老式飞机机身与机翼是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：老式飞机机身与机翼是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [
+        "局部证据已出现，但仍需要整图来源分数区分整图生成与局部编辑。"
+      ],
+      "next_reasons": [
+        "调用 PROBE 测量整图来源，补足总体判断。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在老式飞机机身与机翼，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, C3"
+    },
+    {
+      "sample_id": "autosplice__55240__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/55240.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/55240.jpg",
+      "mask_path": null,
+      "source_id": "55240",
+      "observation": "一名穿白蓝运动服的网球运动员侧脸，手靠近嘴边。",
+      "region_content": "网球运动员面部与手",
+      "sequence": [
+        "pim",
+        "probe"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "画面中网球运动员面部与手是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：网球运动员面部与手是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [
+        "局部证据已出现，但仍需要整图来源分数区分整图生成与局部编辑。"
+      ],
+      "next_reasons": [
+        "调用 PROBE 测量整图来源，补足总体判断。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在网球运动员面部与手，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C3"
+    },
+    {
+      "sample_id": "autosplice__64247__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/64247.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/64247.jpg",
+      "mask_path": null,
+      "source_id": "64247",
+      "observation": "一名留胡须的中年男性正面近景，穿深色上衣。",
+      "region_content": "男性胡须与面部",
+      "sequence": [
+        "pim",
+        "probe"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "画面中男性胡须与面部是具体可见候选，先确认局部热图的响应位置。",
+      "first_reason": "先调用 PIM：男性胡须与面部是具体候选，先用只返回异常热图的专家定位响应。",
+      "next_suspicions": [
+        "局部证据已出现，但仍需要整图来源分数区分整图生成与局部编辑。"
+      ],
+      "next_reasons": [
+        "调用 PROBE 测量整图来源，补足总体判断。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在男性胡须与面部，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, C3"
+    },
+    {
+      "sample_id": "autosplice__45713__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/45713.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/45713.jpg",
+      "mask_path": null,
+      "source_id": "45713",
+      "observation": "一名男性的面部近景，侧光照亮皮肤和胡须纹理。",
+      "region_content": "男性面部、皮肤与胡须",
+      "sequence": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "B4"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。",
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。",
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在男性面部、皮肤与胡须，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse"
+      },
+      "selection_reason": "supports A6, B4"
+    },
+    {
+      "sample_id": "autosplice__41158__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/41158.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/41158.jpg",
+      "mask_path": null,
+      "source_id": "41158",
+      "observation": "一名穿红色球衣的男性近景，闭眼、表情用力。",
+      "region_content": "男性面部与红色球衣",
+      "sequence": [
+        "probe",
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C7",
+        "C8"
+      ],
+      "target": {
+        "verdict": "Uncertain",
+        "local_manipulation": "Uncertain",
+        "certainty": null
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "PROBE 高位，但 TruFor 的区域响应和覆盖都很小，肉眼内容为普通人物；整图高分与局部弱证据冲突，现有工具无法解决，局部保留 Uncertain。",
+      "overall_reason": "整图来源与局部专家证据存在冲突或不足，现有工具无法进一步解决该具体疑点；总体保留 Uncertain，不把未解决冲突写成 Real 或 Fake。",
+      "report": "整图与局部证据冲突/不足，现有工具无法解决，总体保留 Uncertain。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse"
+      },
+      "selection_reason": "supports C7, C8"
+    },
+    {
+      "sample_id": "autosplice__40323__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/40323.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/40323.jpg",
+      "mask_path": null,
+      "source_id": "40323",
+      "observation": "海滩上竖着黄色“SHARK SIGHTED TODAY”警示牌，背景有海面和天空。",
+      "region_content": "黄色警示牌边缘与文字",
+      "sequence": [
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "B4",
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "画面中黄色警示牌边缘与文字是具体局部候选，肉眼不足以单独确认编辑；先获取异常图和同区可靠性。",
+      "first_reason": "先调用 TruFor：黄色警示牌边缘与文字需要局部测量，先看响应、覆盖范围和同区可靠性。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在黄色警示牌边缘与文字，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse"
+      },
+      "selection_reason": "supports A6, B4, C3"
+    },
+    {
+      "sample_id": "genimage__ADM__429_adm_174__q95",
+      "dataset": "GenImage",
+      "group": "ADM",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Fake",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/GenImage_q95/ADM/429_adm_174.jpg",
+      "source_path": "dataset/GenImage/ADM/429_adm_174.jpg",
+      "mask_path": null,
+      "source_id": "ADM/429_adm_174",
+      "observation": "黑色背景上放着一颗写有字迹的棒球。",
+      "region_content": "棒球与表面字迹",
+      "sequence": [
+        "probe",
+        "pim"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C1",
+        "C5"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "PIM 在棒球与表面字迹有热区，但整图本身已是生成图，热区与整图生成纹理重合；无法区分局部重绘与整图生成，局部保留 Uncertain。",
+      "overall_reason": "PROBE 的高位整图来源分数支持 AI 生成；局部调查没有形成独立的编辑证据，总体判 Fake，局部分项单独保留。",
+      "report": "整图来源证据支持 Fake；局部未形成独立的局部编辑证据。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C1, C5"
+    },
+    {
+      "sample_id": "genimage__Glide__GLIDE_1000_200_03_323_glide_00020__q95",
+      "dataset": "GenImage",
+      "group": "Glide",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Fake",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/GenImage_q95/Glide/GLIDE_1000_200_03_323_glide_00020.jpg",
+      "source_path": "dataset/GenImage/Glide/GLIDE_1000_200_03_323_glide_00020.jpg",
+      "mask_path": null,
+      "source_id": "Glide/GLIDE_1000_200_03_323_glide_00020",
+      "observation": "绿色植物茎叶上停着一只橙黑相间的蝴蝶。",
+      "region_content": "蝴蝶翅膀与身体",
+      "sequence": [
+        "probe",
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C1"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "PROBE 高位支持整图 Fake；TruFor 在蝴蝶区域没有高响应候选，局部编辑没有有效定位，只能保留 Uncertain，不能把整图生成当成局部编辑证据。",
+      "overall_reason": "PROBE 的高位整图来源分数支持 AI 生成；局部调查没有形成独立的编辑证据，总体判 Fake，局部分项单独保留。",
+      "report": "整图来源证据支持 Fake；局部未形成独立的局部编辑证据。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C1"
+    },
+    {
+      "sample_id": "genimage__Midjourney__506_midjourney_198__q95",
+      "dataset": "GenImage",
+      "group": "Midjourney",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Fake",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/GenImage_q95/Midjourney/506_midjourney_198.jpg",
+      "source_path": "dataset/GenImage/Midjourney/506_midjourney_198.jpg",
+      "mask_path": null,
+      "source_id": "Midjourney/506_midjourney_198",
+      "observation": "黑色背景中有一个金属质感的螺旋/玫瑰形雕塑。",
+      "region_content": "金属螺旋雕塑整体",
+      "sequence": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C1",
+        "C5"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。",
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。",
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "TruFor/PIM 在金属螺旋雕塑整体有强响应，但候选覆盖整个物体，且整图本身为生成图；无法区分局部重绘与整图生成，局部保留 Uncertain。",
+      "overall_reason": "PROBE 的高位整图来源分数支持 AI 生成；局部调查没有形成独立的编辑证据，总体判 Fake，局部分项单独保留。",
+      "report": "整图来源证据支持 Fake；局部未形成独立的局部编辑证据。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C1, C5"
+    },
+    {
+      "sample_id": "genimage__SD14__626_sdv4_00074__q95",
+      "dataset": "GenImage",
+      "group": "SD14",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Fake",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/GenImage_q95/SD14/626_sdv4_00074.jpg",
+      "source_path": "dataset/GenImage/SD14/626_sdv4_00074.jpg",
+      "mask_path": null,
+      "source_id": "SD14/626_sdv4_00074",
+      "observation": "灰色粗糙地面上一簇橙黄色火焰或火花正在燃烧。",
+      "region_content": "火焰与地面交界",
+      "sequence": [
+        "probe",
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C1",
+        "C5"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "TruFor 在火焰与地面交界有响应，但同区可靠性中低；整图生成已成立，热区可由生成纹理/火焰本身解释，无法确认局部编辑，局部保留 Uncertain。",
+      "overall_reason": "PROBE 的高位整图来源分数支持 AI 生成；局部调查没有形成独立的编辑证据，总体判 Fake，局部分项单独保留。",
+      "report": "整图来源证据支持 Fake；局部未形成独立的局部编辑证据。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C1, C5"
+    },
+    {
+      "sample_id": "genimage__VQDM__VQDM_1000_200_04_412_vqdm_00039__q95",
+      "dataset": "GenImage",
+      "group": "VQDM",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Fake",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/GenImage_q95/VQDM/VQDM_1000_200_04_412_vqdm_00039.jpg",
+      "source_path": "dataset/GenImage/VQDM/VQDM_1000_200_04_412_vqdm_00039.jpg",
+      "mask_path": null,
+      "source_id": "VQDM/VQDM_1000_200_04_412_vqdm_00039",
+      "observation": "透明塑料包装中装着一只白色瓶身、蓝色标签的瓶子。",
+      "region_content": "瓶身与塑料包装",
+      "sequence": [
+        "probe",
+        "pim"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C1",
+        "C5"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "PIM 在瓶身与塑料包装有热区，但 PIM 没有可靠性图，整图又已是生成图；无法区分局部重绘与整图生成，局部保留 Uncertain。",
+      "overall_reason": "PROBE 的高位整图来源分数支持 AI 生成；局部调查没有形成独立的编辑证据，总体判 Fake，局部分项单独保留。",
+      "report": "整图来源证据支持 Fake；局部未形成独立的局部编辑证据。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C1, C5"
+    },
+    {
+      "sample_id": "genimage__ADM__788_adm_85__q95",
+      "dataset": "GenImage",
+      "group": "ADM",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Fake",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/GenImage_q95/ADM/788_adm_85.jpg",
+      "source_path": "dataset/GenImage/ADM/788_adm_85.jpg",
+      "mask_path": null,
+      "source_id": "ADM/788_adm_85",
+      "observation": "拥挤的商店货架上摆满小雕像、盒装商品和杂物。",
+      "region_content": "货架上的商品与包装",
+      "sequence": [
+        "probe",
+        "pim"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C1"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "PIM 在货架商品与包装上有热区，但整图本身为生成图，热区可由密集商品纹理解释；无法确认局部编辑，局部保留 Uncertain。",
+      "overall_reason": "PROBE 的高位整图来源分数支持 AI 生成；局部调查没有形成独立的编辑证据，总体判 Fake，局部分项单独保留。",
+      "report": "整图来源证据支持 Fake；局部未形成独立的局部编辑证据。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C1"
+    },
+    {
+      "sample_id": "genimage__Midjourney__179_midjourney_88__q95",
+      "dataset": "GenImage",
+      "group": "Midjourney",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Fake",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/GenImage_q95/Midjourney/179_midjourney_88.jpg",
+      "source_path": "dataset/GenImage/Midjourney/179_midjourney_88.jpg",
+      "mask_path": null,
+      "source_id": "Midjourney/179_midjourney_88",
+      "observation": "黑色犬只的头部近景，眼睛和口鼻清晰，背景虚化。",
+      "region_content": "犬只面部与眼睛",
+      "sequence": [
+        "probe",
+        "pim"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C5"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "PIM 在犬只面部有强热区，但 PIM 没有同区可靠性，且整图已是生成图；无法区分局部重绘与整图生成，局部保留 Uncertain。",
+      "overall_reason": "PROBE 的高位整图来源分数支持 AI 生成；局部调查没有形成独立的编辑证据，总体判 Fake，局部分项单独保留。",
+      "report": "整图来源证据支持 Fake；局部未形成独立的局部编辑证据。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C5"
+    },
+    {
+      "sample_id": "genimage__SD15__950_sdv5_00027__q95",
+      "dataset": "GenImage",
+      "group": "SD15",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Fake",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/GenImage_q95/SD15/950_sdv5_00027.jpg",
+      "source_path": "dataset/GenImage/SD15/950_sdv5_00027.jpg",
+      "mask_path": null,
+      "source_id": "SD15/950_sdv5_00027",
+      "observation": "木桌上放着一只切开的橙子和一只完整橙子。",
+      "region_content": "切开的橙子果肉",
+      "sequence": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C1",
+        "C5"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。",
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。",
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "TruFor 在切开的橙子果肉有强响应且可靠性中等，但热点可由橙子纹理和整图生成解释；无法确认局部编辑，局部保留 Uncertain。",
+      "overall_reason": "PROBE 的高位整图来源分数支持 AI 生成；局部调查没有形成独立的编辑证据，总体判 Fake，局部分项单独保留。",
+      "report": "整图来源证据支持 Fake；局部未形成独立的局部编辑证据。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C1, C5"
+    },
+    {
+      "sample_id": "genimage__Midjourney__44_midjourney_169__q95",
+      "dataset": "GenImage",
+      "group": "Midjourney",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Fake",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/GenImage_q95/Midjourney/44_midjourney_169.jpg",
+      "source_path": "dataset/GenImage/Midjourney/44_midjourney_169.jpg",
+      "mask_path": null,
+      "source_id": "Midjourney/44_midjourney_169",
+      "observation": "沙地和草丛中有一只带条纹的蜥蜴。",
+      "region_content": "蜥蜴身体与沙地",
+      "sequence": [
+        "probe",
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C5",
+        "C8"
+      ],
+      "target": {
+        "verdict": "Fake",
+        "local_manipulation": "Uncertain",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "PIM 在蜥蜴身体与沙地有热区，PIM 没有可靠性图，整图本身又是生成图；无法区分局部重绘与整图生成，局部保留 Uncertain。",
+      "overall_reason": "PROBE 的高位整图来源分数支持 AI 生成；局部调查没有形成独立的编辑证据，总体判 Fake，局部分项单独保留。",
+      "report": "整图来源证据支持 Fake；局部未形成独立的局部编辑证据。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C5, C8"
+    },
+    {
+      "sample_id": "genimage__Glide__GLIDE_1000_200_06_659_glide_00020__q95",
+      "dataset": "GenImage",
+      "group": "Glide",
+      "ground_truth": "Fake",
+      "whole_image_generation": "Fake",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/GenImage_q95/Glide/GLIDE_1000_200_06_659_glide_00020.jpg",
+      "source_path": "dataset/GenImage/Glide/GLIDE_1000_200_06_659_glide_00020.jpg",
+      "mask_path": null,
+      "source_id": "Glide/GLIDE_1000_200_06_659_glide_00020",
+      "observation": "深红色布面上放着一只白色空碗，光线从上方照下。",
+      "region_content": "白碗与碗口",
+      "sequence": [
+        "probe",
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C4",
+        "C7"
+      ],
+      "target": {
+        "verdict": "Uncertain",
+        "local_manipulation": "Uncertain",
+        "certainty": null
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "",
+      "local_uncertainty": "PROBE 处于中间档，TruFor 在白碗区域没有高响应候选；整图和局部都没有形成可判定证据，现有工具无法进一步解决，总体和局部都保留 Uncertain。",
+      "overall_reason": "整图来源与局部专家证据存在冲突或不足，现有工具无法进一步解决该具体疑点；总体保留 Uncertain，不把未解决冲突写成 Real 或 Fake。",
+      "report": "整图与局部证据冲突/不足，现有工具无法解决，总体保留 Uncertain。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C4, C7"
+    },
+    {
+      "sample_id": "genimage__Real__64d59fc7-cda5-4895-9d9a-49114237dac6__q95",
+      "dataset": "GenImage",
+      "group": "Real",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/Real_q95/64d59fc7-cda5-4895-9d9a-49114237dac6.jpg",
+      "source_path": "dataset/Real/64d59fc7-cda5-4895-9d9a-49114237dac6.jpg",
+      "mask_path": null,
+      "source_id": "Real/64d59fc7-cda5-4895-9d9a-49114237dac6",
+      "observation": "黑白照片中一名戴眼镜的女性微笑，背景是户外。",
+      "region_content": "女性头发与面部",
+      "sequence": [
+        "probe",
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在女性头发与面部，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, C3"
+    },
+    {
+      "sample_id": "genimage__Real__3073d710-f7e0-4656-b0f3-5c9203bd4e7d__q95",
+      "dataset": "GenImage",
+      "group": "Real",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/Real_q95/3073d710-f7e0-4656-b0f3-5c9203bd4e7d.jpg",
+      "source_path": "dataset/Real/3073d710-f7e0-4656-b0f3-5c9203bd4e7d.jpg",
+      "mask_path": null,
+      "source_id": "Real/3073d710-f7e0-4656-b0f3-5c9203bd4e7d",
+      "observation": "两名工作人员在蓝色墙面前操作摄影机/支架设备。",
+      "region_content": "人物与摄影设备",
+      "sequence": [
+        "probe",
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在人物与摄影设备，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C3"
+    },
+    {
+      "sample_id": "genimage__Real__1932e06b-94bc-40a6-850e-ad223f832179__q95",
+      "dataset": "GenImage",
+      "group": "Real",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/Real_q95/1932e06b-94bc-40a6-850e-ad223f832179.jpg",
+      "source_path": "dataset/Real/1932e06b-94bc-40a6-850e-ad223f832179.jpg",
+      "mask_path": null,
+      "source_id": "Real/1932e06b-94bc-40a6-850e-ad223f832179",
+      "observation": "白色桌面放着一块拆开的硬盘，盘片和电路板可见。",
+      "region_content": "硬盘盘片与电路板",
+      "sequence": [
+        "probe",
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在硬盘盘片与电路板，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, C3"
+    },
+    {
+      "sample_id": "genimage__Real__193e08f5-1bb2-4c6a-85ba-f8402ad0dd2b__q95",
+      "dataset": "GenImage",
+      "group": "Real",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/Real_q95/193e08f5-1bb2-4c6a-85ba-f8402ad0dd2b.jpg",
+      "source_path": "dataset/Real/193e08f5-1bb2-4c6a-85ba-f8402ad0dd2b.jpg",
+      "mask_path": null,
+      "source_id": "Real/193e08f5-1bb2-4c6a-85ba-f8402ad0dd2b",
+      "observation": "路边竖着黄色“SPEED BUMP”标志，背景有树木和行人。",
+      "region_content": "警示牌与路边背景",
+      "sequence": [
+        "probe",
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在警示牌与路边背景，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C3"
+    },
+    {
+      "sample_id": "genimage__Real__c85cc211-4239-4e38-8194-2ff854c8a46a__q95",
+      "dataset": "GenImage",
+      "group": "Real",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/Real_q95/c85cc211-4239-4e38-8194-2ff854c8a46a.jpg",
+      "source_path": "dataset/Real/c85cc211-4239-4e38-8194-2ff854c8a46a.jpg",
+      "mask_path": null,
+      "source_id": "Real/c85cc211-4239-4e38-8194-2ff854c8a46a",
+      "observation": "黑白照片中一名戴粉色帽子和墨镜的男性，穿深色外套。",
+      "region_content": "男性面部、帽子与墨镜",
+      "sequence": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "C8"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。",
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。",
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在男性面部、帽子与墨镜，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, C8"
+    },
+    {
+      "sample_id": "genimage__Real__cb704004-f47f-45c8-a28b-57a118a3bd4f__q95",
+      "dataset": "GenImage",
+      "group": "Real",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/Real_q95/cb704004-f47f-45c8-a28b-57a118a3bd4f.jpg",
+      "source_path": "dataset/Real/cb704004-f47f-45c8-a28b-57a118a3bd4f.jpg",
+      "mask_path": null,
+      "source_id": "Real/cb704004-f47f-45c8-a28b-57a118a3bd4f",
+      "observation": "蓝天背景下一座高塔，塔身白色、顶部有红白结构。",
+      "region_content": "高塔塔身与天空",
+      "sequence": [
+        "probe",
+        "trufor"
+      ],
+      "primary_capability": "C",
+      "capabilities": [
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在高塔塔身与天空，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports C3"
+    },
+    {
+      "sample_id": "genimage__Real__cb46de47-a92a-426a-8a3f-97540eaf7236__q95",
+      "dataset": "GenImage",
+      "group": "Real",
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/Real_q95/cb46de47-a92a-426a-8a3f-97540eaf7236.jpg",
+      "source_path": "dataset/Real/cb46de47-a92a-426a-8a3f-97540eaf7236.jpg",
+      "mask_path": null,
+      "source_id": "Real/cb46de47-a92a-426a-8a3f-97540eaf7236",
+      "observation": "浅色背景上放着两块粉红色半透明圆形物体。",
+      "region_content": "粉色半透明物体",
+      "sequence": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "primary_capability": "A",
+      "capabilities": [
+        "A6",
+        "C3"
+      ],
+      "target": {
+        "verdict": "Real",
+        "local_manipulation": "Not tampered",
+        "certainty": "High"
+      },
+      "region": null,
+      "first_suspicion": "整体是否由 AI 生成尚未测量；先回答整图来源，不能用局部未测定性总体。",
+      "first_reason": "先调用 PROBE：整图来源尚未测量，且整图判断与局部编辑是两个独立目标。",
+      "next_suspicions": [
+        "PIM 只有热图，没有同区可靠性；需要 TruFor 的异常图与可靠性复核。",
+        "现有局部响应/定位仍有具体疑点，PIM 的同区热图可检验是否重现。"
+      ],
+      "next_reasons": [
+        "调用 TruFor 复核该候选区域，获取异常图和同区可靠性。",
+        "调用 PIM 复核同一候选区域，检查是否有独立的热区响应。"
+      ],
+      "region_reason": "",
+      "local_exclusion": "局部响应落在粉色半透明物体，该处是连续的自然结构/物体材料，同区没有可见的内容添加、删除或替换；已测局部工具的可靠性、覆盖或热区没有补出独立的编辑证据。该热点只能算异常响应，不能据此判局部 Tampered。",
+      "local_uncertainty": "",
+      "overall_reason": "PROBE 未建立强整图生成证据；局部专家未支持内容编辑，现有证据更符合真实拍摄，总体判 Real。",
+      "report": "整图来源未支持生成；局部响应缺少内容变化支持，总体判 Real。",
+      "remaining_uncertainty": "已执行局部复核；未再追加工具，因为现有证据已能说明该具体疑点。",
+      "visual_note": "",
+      "provenance": {
+        "reuse_status": "new_this_round"
+      },
+      "selection_reason": "supports A6, C3"
+    }
+  ]
+}

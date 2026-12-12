@@ -1,0 +1,3286 @@
+{
+  "schema": "sft_evidence60_measurements/1",
+  "created_at": "2026-12-12T18:10:48",
+  "pool": "sft_data/sft_evidence60_20261212/reuse_pool.json",
+  "n": 6,
+  "tools": [
+    "probe",
+    "trufor",
+    "pim"
+  ],
+  "context_margin": 0.0,
+  "qwen_loaded": false,
+  "notes": "Real expert outputs; masks/truth only in offline metrics. Candidate regions are a descriptive view of the delivered maps.",
+  "samples": [
+    {
+      "sample_id": "autosplice__55310__1__q95",
+      "variant_id": "autosplice__55310__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "source_id": "55310",
+      "variant": "1",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/55310_1.jpg",
+      "source_path": null,
+      "q95_sha256": "7c903f0b21215c76a9680972a94ac30ea5e72303db1ea8ed0d9565ef8bf9f715",
+      "mask_path": "dataset/AutoSplice/Mask/55310_mask.png",
+      "mask_sha256": "602f14bf73bdf8d46324b9f3cf0036f259459628a9cd9e0e7e4b160595a86423",
+      "mask_bbox": null,
+      "mask_area_fraction": null,
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse",
+        "source_batch": "sft_candidates_20261127"
+      },
+      "measured_at": "2026-12-12T18:10:47",
+      "image_size": [
+        256,
+        384
+      ],
+      "probe": {
+        "score": 0.07820478081703186,
+        "strength": 0.07820478081703186,
+        "seconds": 28.81
+      },
+      "trufor": {
+        "score": 0.9991629123687744,
+        "strength": 0.9991629123687744,
+        "stats": {
+          "score": 0.9991629123687744,
+          "anomaly_peak": 0.9984608888626099,
+          "anomaly_mean": 0.05122701547643924,
+          "anomaly_peak_normalized_1000": [
+            275,
+            329
+          ],
+          "high_response_fraction": 0.048604329427083336,
+          "anomaly_entropy": 0.6443602443034513,
+          "confidence_mean": 0.9627037764770042,
+          "low_confidence_fraction": 0.002227783203125,
+          "confidence_weighted_anomaly": 0.04177915748545442
+        },
+        "seconds": 0.01
+      },
+      "pim": {
+        "score_available": false,
+        "strength": 0.046875,
+        "stats": {
+          "anomaly_peak": 0.9960784316062927,
+          "anomaly_mean": 0.05147194489836693,
+          "high_response_fraction": 0.046875,
+          "anomaly_peak_normalized_1000": [
+            227,
+            355
+          ]
+        },
+        "seconds": 0.0
+      },
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            180,
+            299,
+            473,
+            503
+          ],
+          "sources": [
+            "pim",
+            "trufor"
+          ],
+          "mean_response": 0.942765,
+          "area_fraction": 0.048686,
+          "rank_score": 0.207846,
+          "reliability": 0.806549,
+          "reliability_source": "trufor",
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                180,
+                299,
+                473,
+                503
+              ],
+              "evidence_id": null,
+              "mean_response": 0.942765,
+              "area_fraction": 0.048604,
+              "high_response_pixels": 4778,
+              "reliability": 0.806386,
+              "reliability_source": "trufor"
+            },
+            "pim": {
+              "bbox_normalized_1000": [
+                188,
+                305,
+                469,
+                500
+              ],
+              "evidence_id": null,
+              "mean_response": 0.899555,
+              "area_fraction": 0.044149,
+              "high_response_pixels": 4340,
+              "reliability": null,
+              "reliability_source": null
+            }
+          }
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            539,
+            339,
+            613,
+            451
+          ],
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.536957,
+          "area_fraction": 0.002675,
+          "rank_score": 0.027774,
+          "reliability": null,
+          "reliability_source": null,
+          "per_source": {
+            "pim": {
+              "bbox_normalized_1000": [
+                539,
+                339,
+                613,
+                451
+              ],
+              "evidence_id": null,
+              "mean_response": 0.536957,
+              "area_fraction": 0.002675,
+              "high_response_pixels": 263,
+              "reliability": null,
+              "reliability_source": null
+            }
+          }
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            543,
+            445,
+            555,
+            451
+          ],
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.529412,
+          "area_fraction": 4.1e-05,
+          "rank_score": 0.003377,
+          "reliability": null,
+          "reliability_source": null,
+          "per_source": {
+            "pim": {
+              "bbox_normalized_1000": [
+                543,
+                445,
+                555,
+                451
+              ],
+              "evidence_id": null,
+              "mean_response": 0.529412,
+              "area_fraction": 4.1e-05,
+              "high_response_pixels": 4,
+              "reliability": null,
+              "reliability_source": null
+            }
+          }
+        }
+      ],
+      "top_candidate": {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          180,
+          299,
+          473,
+          503
+        ],
+        "sources": [
+          "pim",
+          "trufor"
+        ],
+        "rank_score": 0.207846,
+        "mean_response": 0.942765,
+        "area_fraction": 0.048686,
+        "high_response_pixels": 4786,
+        "reliability": 0.806549,
+        "reliability_source": "trufor",
+        "aligned_evidence": [
+          {
+            "expert": "trufor",
+            "evidence_id": null,
+            "panels": "anomaly + confidence maps"
+          },
+          {
+            "expert": "pim",
+            "evidence_id": null,
+            "panels": "PIM anomaly map"
+          }
+        ],
+        "merged_from": [
+          "pim",
+          "trufor"
+        ],
+        "merge_iou": 0.90514,
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              180,
+              299,
+              473,
+              503
+            ],
+            "evidence_id": null,
+            "mean_response": 0.942765,
+            "area_fraction": 0.048604,
+            "high_response_pixels": 4778,
+            "reliability": 0.806386,
+            "reliability_source": "trufor"
+          },
+          "pim": {
+            "bbox_normalized_1000": [
+              188,
+              305,
+              469,
+              500
+            ],
+            "evidence_id": null,
+            "mean_response": 0.899555,
+            "area_fraction": 0.044149,
+            "high_response_pixels": 4340,
+            "reliability": null,
+            "reliability_source": null
+          }
+        },
+        "overlap": {
+          "bbox_normalized_1000": [
+            188,
+            305,
+            469,
+            500
+          ],
+          "area_fraction": 0.044067,
+          "high_response_pixels": 4332,
+          "mask_iou": 0.90514,
+          "overlap_fraction_of_trufor": 0.906656,
+          "overlap_fraction_of_pim": 0.998157,
+          "trufor_reliability_mean": 0.810614,
+          "trufor_reliability_source": "trufor"
+        }
+      },
+      "top_reliability": 0.806549,
+      "top_mean_response": 0.942765,
+      "top_area_fraction": 0.048686,
+      "top_trufor_response": null,
+      "top_trufor_reliability": null,
+      "top_pim_response": null,
+      "top_has_both": true,
+      "top_overlap_iou": 0.90514,
+      "mask_bbox_pixels": [
+        49,
+        116,
+        121,
+        192
+      ],
+      "mask_bbox_normalized_1000": [
+        191,
+        302,
+        473,
+        500
+      ],
+      "mask_bbox_iou_top": 0.93415,
+      "artifacts": {
+        "trufor_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__55310__1__q95/trufor_original_crop.png",
+        "trufor_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__55310__1__q95/trufor_anomaly_map.png",
+        "trufor_confidence_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__55310__1__q95/trufor_confidence_map.png",
+        "pim_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__55310__1__q95/pim_original_crop.png",
+        "pim_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__55310__1__q95/pim_anomaly_map.png"
+      },
+      "artifact_layout": {
+        "trufor": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              86,
+              121
+            ],
+            "canvas_size": [
+              291,
+              183
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              42,
+              111,
+              125,
+              197
+            ],
+            "region_normalized_1000": [
+              164,
+              289,
+              488,
+              513
+            ],
+            "crop_pixels": [
+              42,
+              111,
+              125,
+              197
+            ],
+            "crop_normalized_1000": [
+              164,
+              289,
+              488,
+              513
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              83,
+              86
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              86,
+              121
+            ],
+            "canvas_size": [
+              291,
+              183
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              42,
+              111,
+              125,
+              197
+            ],
+            "region_normalized_1000": [
+              164,
+              289,
+              488,
+              513
+            ],
+            "crop_pixels": [
+              42,
+              111,
+              125,
+              197
+            ],
+            "crop_normalized_1000": [
+              164,
+              289,
+              488,
+              513
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              83,
+              86
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              86,
+              121
+            ],
+            "canvas_size": [
+              291,
+              183
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              42,
+              111,
+              125,
+              197
+            ],
+            "region_normalized_1000": [
+              164,
+              289,
+              488,
+              513
+            ],
+            "crop_pixels": [
+              42,
+              111,
+              125,
+              197
+            ],
+            "crop_normalized_1000": [
+              164,
+              289,
+              488,
+              513
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              83,
+              86
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "pim": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              83,
+              155
+            ],
+            "canvas_size": [
+              288,
+              217
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              44,
+              113,
+              161,
+              196
+            ],
+            "region_normalized_1000": [
+              172,
+              294,
+              629,
+              510
+            ],
+            "crop_pixels": [
+              44,
+              113,
+              161,
+              196
+            ],
+            "crop_normalized_1000": [
+              172,
+              294,
+              629,
+              510
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              117,
+              83
+            ]
+          },
+          "anomaly_map": {
+            "title": "PIM anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              83,
+              155
+            ],
+            "canvas_size": [
+              288,
+              217
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              44,
+              113,
+              161,
+              196
+            ],
+            "region_normalized_1000": [
+              172,
+              294,
+              629,
+              510
+            ],
+            "crop_pixels": [
+              44,
+              113,
+              161,
+              196
+            ],
+            "crop_normalized_1000": [
+              172,
+              294,
+              629,
+              510
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              117,
+              83
+            ]
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "autosplice__54029__1__q95",
+      "variant_id": "autosplice__54029__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "source_id": "54029",
+      "variant": "1",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/54029_1.jpg",
+      "source_path": null,
+      "q95_sha256": "e09deb0653142b84020e0e818672fb027a50787d9e8d7a60ce4c55431ed1008f",
+      "mask_path": "dataset/AutoSplice/Mask/54029_mask.png",
+      "mask_sha256": "0289ebb107f7c82f055068712539bba4e5deba1da14670ee5b8a5989447c953b",
+      "mask_bbox": null,
+      "mask_area_fraction": null,
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse",
+        "source_batch": "sft_candidates_20261127"
+      },
+      "measured_at": "2026-12-12T18:10:47",
+      "image_size": [
+        256,
+        401
+      ],
+      "probe": {
+        "score": 0.721900224685669,
+        "strength": 0.721900224685669,
+        "seconds": 0.04
+      },
+      "trufor": {
+        "score": 0.9995173215866089,
+        "strength": 0.9995173215866089,
+        "stats": {
+          "score": 0.9995173215866089,
+          "anomaly_peak": 0.9997798800468445,
+          "anomaly_mean": 0.09554130529821807,
+          "anomaly_peak_normalized_1000": [
+            557,
+            828
+          ],
+          "high_response_fraction": 0.09104192643391522,
+          "anomaly_entropy": 1.4625935410586386,
+          "confidence_mean": 0.9364113172126046,
+          "low_confidence_fraction": 0.00011689526184538653,
+          "confidence_weighted_anomaly": 0.08184176207568654
+        },
+        "seconds": 0.01
+      },
+      "pim": {
+        "score_available": false,
+        "strength": 0.04536510286783042,
+        "stats": {
+          "anomaly_peak": 0.9960784316062927,
+          "anomaly_mean": 0.04608580470085144,
+          "high_response_fraction": 0.04536510286783042,
+          "anomaly_peak_normalized_1000": [
+            353,
+            858
+          ]
+        },
+        "seconds": 0.0
+      },
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            297,
+            758,
+            934,
+            913
+          ],
+          "sources": [
+            "pim",
+            "trufor"
+          ],
+          "mean_response": 0.938435,
+          "area_fraction": 0.069036,
+          "rank_score": 0.231522,
+          "reliability": 0.856394,
+          "reliability_source": "trufor",
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                301,
+                758,
+                934,
+                908
+              ],
+              "evidence_id": null,
+              "mean_response": 0.909513,
+              "area_fraction": 0.064799,
+              "high_response_pixels": 6652,
+              "reliability": 0.853614,
+              "reliability_source": "trufor"
+            },
+            "pim": {
+              "bbox_normalized_1000": [
+                297,
+                781,
+                891,
+                913
+              ],
+              "evidence_id": null,
+              "mean_response": 0.938435,
+              "area_fraction": 0.045355,
+              "high_response_pixels": 4656,
+              "reliability": null,
+              "reliability_source": null
+            }
+          }
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            0,
+            953,
+            1000,
+            1000
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.695284,
+          "area_fraction": 0.02447,
+          "rank_score": 0.108763,
+          "reliability": 0.878212,
+          "reliability_source": "trufor",
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                0,
+                953,
+                1000,
+                1000
+              ],
+              "evidence_id": null,
+              "mean_response": 0.695284,
+              "area_fraction": 0.02447,
+              "high_response_pixels": 2512,
+              "reliability": 0.878212,
+              "reliability_source": "trufor"
+            }
+          }
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            445,
+            925,
+            535,
+            950
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.660547,
+          "area_fraction": 0.001568,
+          "rank_score": 0.026159,
+          "reliability": 0.709027,
+          "reliability_source": "trufor",
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                445,
+                925,
+                535,
+                950
+              ],
+              "evidence_id": null,
+              "mean_response": 0.660547,
+              "area_fraction": 0.001568,
+              "high_response_pixels": 161,
+              "reliability": 0.709027,
+              "reliability_source": "trufor"
+            }
+          }
+        }
+      ],
+      "top_candidate": {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          297,
+          758,
+          934,
+          913
+        ],
+        "sources": [
+          "pim",
+          "trufor"
+        ],
+        "rank_score": 0.231522,
+        "mean_response": 0.938435,
+        "area_fraction": 0.069036,
+        "high_response_pixels": 7087,
+        "reliability": 0.856394,
+        "reliability_source": "trufor",
+        "aligned_evidence": [
+          {
+            "expert": "trufor",
+            "evidence_id": null,
+            "panels": "anomaly + confidence maps"
+          },
+          {
+            "expert": "pim",
+            "evidence_id": null,
+            "panels": "PIM anomaly map"
+          }
+        ],
+        "merged_from": [
+          "pim",
+          "trufor"
+        ],
+        "merge_iou": 0.595598,
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              301,
+              758,
+              934,
+              908
+            ],
+            "evidence_id": null,
+            "mean_response": 0.909513,
+            "area_fraction": 0.064799,
+            "high_response_pixels": 6652,
+            "reliability": 0.853614,
+            "reliability_source": "trufor"
+          },
+          "pim": {
+            "bbox_normalized_1000": [
+              297,
+              781,
+              891,
+              913
+            ],
+            "evidence_id": null,
+            "mean_response": 0.938435,
+            "area_fraction": 0.045355,
+            "high_response_pixels": 4656,
+            "reliability": null,
+            "reliability_source": null
+          }
+        },
+        "overlap": {
+          "bbox_normalized_1000": [
+            305,
+            781,
+            891,
+            908
+          ],
+          "area_fraction": 0.041118,
+          "high_response_pixels": 4221,
+          "mask_iou": 0.595598,
+          "overlap_fraction_of_trufor": 0.634546,
+          "overlap_fraction_of_pim": 0.906572,
+          "trufor_reliability_mean": 0.896179,
+          "trufor_reliability_source": "trufor"
+        }
+      },
+      "top_reliability": 0.856394,
+      "top_mean_response": 0.938435,
+      "top_area_fraction": 0.069036,
+      "top_trufor_response": null,
+      "top_trufor_reliability": null,
+      "top_pim_response": null,
+      "top_has_both": true,
+      "top_overlap_iou": 0.595598,
+      "mask_bbox_pixels": [
+        81,
+        314,
+        243,
+        368
+      ],
+      "mask_bbox_normalized_1000": [
+        316,
+        783,
+        949,
+        918
+      ],
+      "mask_bbox_iou_top": 0.773616,
+      "artifacts": {
+        "trufor_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__54029__1__q95/trufor_original_crop.png",
+        "trufor_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__54029__1__q95/trufor_anomaly_map.png",
+        "trufor_confidence_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__54029__1__q95/trufor_confidence_map.png",
+        "pim_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__54029__1__q95/pim_original_crop.png",
+        "pim_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__54029__1__q95/pim_anomaly_map.png"
+      },
+      "artifact_layout": {
+        "trufor": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              102,
+              294
+            ],
+            "canvas_size": [
+              307,
+              356
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              299,
+              256,
+              401
+            ],
+            "region_normalized_1000": [
+              0,
+              746,
+              1000,
+              1000
+            ],
+            "crop_pixels": [
+              0,
+              299,
+              256,
+              401
+            ],
+            "crop_normalized_1000": [
+              0,
+              746,
+              1000,
+              1000
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              401
+            ],
+            "map_size": [
+              256,
+              401
+            ],
+            "crop_size": [
+              256,
+              102
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              102,
+              294
+            ],
+            "canvas_size": [
+              307,
+              356
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              299,
+              256,
+              401
+            ],
+            "region_normalized_1000": [
+              0,
+              746,
+              1000,
+              1000
+            ],
+            "crop_pixels": [
+              0,
+              299,
+              256,
+              401
+            ],
+            "crop_normalized_1000": [
+              0,
+              746,
+              1000,
+              1000
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              401
+            ],
+            "map_size": [
+              256,
+              401
+            ],
+            "crop_size": [
+              256,
+              102
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              102,
+              294
+            ],
+            "canvas_size": [
+              307,
+              356
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              299,
+              256,
+              401
+            ],
+            "region_normalized_1000": [
+              0,
+              746,
+              1000,
+              1000
+            ],
+            "crop_pixels": [
+              0,
+              299,
+              256,
+              401
+            ],
+            "crop_normalized_1000": [
+              0,
+              746,
+              1000,
+              1000
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              401
+            ],
+            "map_size": [
+              256,
+              401
+            ],
+            "crop_size": [
+              256,
+              102
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "pim": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              61,
+              198
+            ],
+            "canvas_size": [
+              266,
+              260
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              72,
+              309,
+              232,
+              370
+            ],
+            "region_normalized_1000": [
+              281,
+              771,
+              906,
+              923
+            ],
+            "crop_pixels": [
+              72,
+              309,
+              232,
+              370
+            ],
+            "crop_normalized_1000": [
+              281,
+              771,
+              906,
+              923
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              401
+            ],
+            "map_size": [
+              256,
+              401
+            ],
+            "crop_size": [
+              160,
+              61
+            ]
+          },
+          "anomaly_map": {
+            "title": "PIM anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              61,
+              198
+            ],
+            "canvas_size": [
+              266,
+              260
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              72,
+              309,
+              232,
+              370
+            ],
+            "region_normalized_1000": [
+              281,
+              771,
+              906,
+              923
+            ],
+            "crop_pixels": [
+              72,
+              309,
+              232,
+              370
+            ],
+            "crop_normalized_1000": [
+              281,
+              771,
+              906,
+              923
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              401
+            ],
+            "map_size": [
+              256,
+              401
+            ],
+            "crop_size": [
+              160,
+              61
+            ]
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "autosplice__40745__1__q95",
+      "variant_id": "autosplice__40745__1__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Forged",
+      "source_id": "40745",
+      "variant": null,
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/40745_1.jpg",
+      "source_path": "dataset/AutoSplice/Forged_JPEG100/40745_1.jpg",
+      "q95_sha256": null,
+      "mask_path": "dataset/AutoSplice/Mask/40745_mask.png",
+      "mask_sha256": null,
+      "mask_bbox": null,
+      "mask_area_fraction": null,
+      "ground_truth": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse",
+        "source_batch": "sft_deep_local_20261202"
+      },
+      "measured_at": "2026-12-12T18:10:48",
+      "image_size": [
+        374,
+        256
+      ],
+      "probe": {
+        "score": 0.9987768530845642,
+        "strength": 0.9987768530845642,
+        "seconds": 0.04
+      },
+      "trufor": {
+        "score": 0.8646760582923889,
+        "strength": 0.8646760582923889,
+        "stats": {
+          "score": 0.8646760582923889,
+          "anomaly_peak": 0.9751586318016052,
+          "anomaly_mean": 0.04340047295660106,
+          "anomaly_peak_normalized_1000": [
+            475,
+            416
+          ],
+          "high_response_fraction": 0.03231534090909091,
+          "anomaly_entropy": 1.2165641912258383,
+          "confidence_mean": 0.9381011917610979,
+          "low_confidence_fraction": 0.011102523395721925,
+          "confidence_weighted_anomaly": 0.028705543111403595
+        },
+        "seconds": 0.01
+      },
+      "pim": {
+        "score_available": false,
+        "strength": 0.3888807653743315,
+        "stats": {
+          "anomaly_peak": 0.9960784316062927,
+          "anomaly_mean": 0.37928032875061035,
+          "high_response_fraction": 0.3888807653743315,
+          "anomaly_peak_normalized_1000": [
+            298,
+            318
+          ]
+        },
+        "seconds": 0.0
+      },
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            139,
+            180,
+            794,
+            922
+          ],
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.947477,
+          "area_fraction": 0.3884,
+          "rank_score": 0.590484,
+          "reliability": null,
+          "reliability_source": null,
+          "per_source": {
+            "pim": {
+              "bbox_normalized_1000": [
+                139,
+                180,
+                794,
+                922
+              ],
+              "evidence_id": null,
+              "mean_response": 0.947477,
+              "area_fraction": 0.3884,
+              "high_response_pixels": 37187,
+              "reliability": null,
+              "reliability_source": null
+            }
+          }
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            444,
+            355,
+            591,
+            629
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.857475,
+          "area_fraction": 0.032315,
+          "rank_score": 0.154144,
+          "reliability": 0.541866,
+          "reliability_source": "trufor",
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                444,
+                355,
+                591,
+                629
+              ],
+              "evidence_id": null,
+              "mean_response": 0.857475,
+              "area_fraction": 0.032315,
+              "high_response_pixels": 3094,
+              "reliability": 0.541866,
+              "reliability_source": "trufor"
+            }
+          }
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            150,
+            695,
+            163,
+            723
+          ],
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.55236,
+          "area_fraction": 0.000282,
+          "rank_score": 0.009276,
+          "reliability": null,
+          "reliability_source": null,
+          "per_source": {
+            "pim": {
+              "bbox_normalized_1000": [
+                150,
+                695,
+                163,
+                723
+              ],
+              "evidence_id": null,
+              "mean_response": 0.55236,
+              "area_fraction": 0.000282,
+              "high_response_pixels": 27,
+              "reliability": null,
+              "reliability_source": null
+            }
+          }
+        }
+      ],
+      "top_candidate": {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          139,
+          180,
+          794,
+          922
+        ],
+        "sources": [
+          "pim"
+        ],
+        "rank_score": 0.590484,
+        "mean_response": 0.947477,
+        "area_fraction": 0.3884,
+        "high_response_pixels": 37187,
+        "reliability": null,
+        "reliability_source": null,
+        "aligned_evidence": [
+          {
+            "expert": "pim",
+            "evidence_id": null,
+            "panels": "PIM anomaly map"
+          }
+        ],
+        "per_source": {
+          "pim": {
+            "bbox_normalized_1000": [
+              139,
+              180,
+              794,
+              922
+            ],
+            "evidence_id": null,
+            "mean_response": 0.947477,
+            "area_fraction": 0.3884,
+            "high_response_pixels": 37187,
+            "reliability": null,
+            "reliability_source": null
+          }
+        }
+      },
+      "top_reliability": null,
+      "top_mean_response": 0.947477,
+      "top_area_fraction": 0.3884,
+      "top_trufor_response": null,
+      "top_trufor_reliability": null,
+      "top_pim_response": null,
+      "top_has_both": false,
+      "top_overlap_iou": null,
+      "mask_bbox_pixels": [
+        43,
+        47,
+        301,
+        230
+      ],
+      "mask_bbox_normalized_1000": [
+        115,
+        184,
+        805,
+        898
+      ],
+      "mask_bbox_iou_top": 0.915205,
+      "artifacts": {
+        "trufor_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__40745__1__q95/trufor_original_crop.png",
+        "trufor_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__40745__1__q95/trufor_anomaly_map.png",
+        "trufor_confidence_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__40745__1__q95/trufor_confidence_map.png",
+        "pim_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__40745__1__q95/pim_original_crop.png",
+        "pim_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__40745__1__q95/pim_anomaly_map.png"
+      },
+      "artifact_layout": {
+        "trufor": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              78,
+              101
+            ],
+            "canvas_size": [
+              283,
+              163
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              162,
+              87,
+              225,
+              165
+            ],
+            "region_normalized_1000": [
+              433,
+              340,
+              602,
+              645
+            ],
+            "crop_pixels": [
+              162,
+              87,
+              225,
+              165
+            ],
+            "crop_normalized_1000": [
+              433,
+              340,
+              602,
+              645
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              374,
+              256
+            ],
+            "map_size": [
+              374,
+              256
+            ],
+            "crop_size": [
+              63,
+              78
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              78,
+              101
+            ],
+            "canvas_size": [
+              283,
+              163
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              162,
+              87,
+              225,
+              165
+            ],
+            "region_normalized_1000": [
+              433,
+              340,
+              602,
+              645
+            ],
+            "crop_pixels": [
+              162,
+              87,
+              225,
+              165
+            ],
+            "crop_normalized_1000": [
+              433,
+              340,
+              602,
+              645
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              374,
+              256
+            ],
+            "map_size": [
+              374,
+              256
+            ],
+            "crop_size": [
+              63,
+              78
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              78,
+              101
+            ],
+            "canvas_size": [
+              283,
+              163
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              162,
+              87,
+              225,
+              165
+            ],
+            "region_normalized_1000": [
+              433,
+              340,
+              602,
+              645
+            ],
+            "crop_pixels": [
+              162,
+              87,
+              225,
+              165
+            ],
+            "crop_normalized_1000": [
+              433,
+              340,
+              602,
+              645
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              374,
+              256
+            ],
+            "map_size": [
+              374,
+              256
+            ],
+            "crop_size": [
+              63,
+              78
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "pim": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              210,
+              311
+            ],
+            "canvas_size": [
+              415,
+              373
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              34,
+              36,
+              307,
+              246
+            ],
+            "region_normalized_1000": [
+              91,
+              141,
+              821,
+              961
+            ],
+            "crop_pixels": [
+              34,
+              36,
+              307,
+              246
+            ],
+            "crop_normalized_1000": [
+              91,
+              141,
+              821,
+              961
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              374,
+              256
+            ],
+            "map_size": [
+              374,
+              256
+            ],
+            "crop_size": [
+              273,
+              210
+            ]
+          },
+          "anomaly_map": {
+            "title": "PIM anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              210,
+              311
+            ],
+            "canvas_size": [
+              415,
+              373
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              34,
+              36,
+              307,
+              246
+            ],
+            "region_normalized_1000": [
+              91,
+              141,
+              821,
+              961
+            ],
+            "crop_pixels": [
+              34,
+              36,
+              307,
+              246
+            ],
+            "crop_normalized_1000": [
+              91,
+              141,
+              821,
+              961
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              374,
+              256
+            ],
+            "map_size": [
+              374,
+              256
+            ],
+            "crop_size": [
+              273,
+              210
+            ]
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "autosplice__45713__authentic__q95",
+      "variant_id": "autosplice__45713__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "source_id": "45713",
+      "variant": null,
+      "path": "dataset/AutoSplice_q95/Authentic/45713.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/45713.jpg",
+      "q95_sha256": null,
+      "mask_path": null,
+      "mask_sha256": null,
+      "mask_bbox": null,
+      "mask_area_fraction": null,
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse",
+        "source_batch": "sft_deep_local_20261202"
+      },
+      "measured_at": "2026-12-12T18:10:48",
+      "image_size": [
+        256,
+        384
+      ],
+      "probe": {
+        "score": 0.15156494081020355,
+        "strength": 0.15156494081020355,
+        "seconds": 0.04
+      },
+      "trufor": {
+        "score": 0.535899817943573,
+        "strength": 0.535899817943573,
+        "stats": {
+          "score": 0.535899817943573,
+          "anomaly_peak": 0.975852906703949,
+          "anomaly_mean": 0.14731070228642196,
+          "anomaly_peak_normalized_1000": [
+            459,
+            399
+          ],
+          "high_response_fraction": 0.127777099609375,
+          "anomaly_entropy": 2.667744168745686,
+          "confidence_mean": 0.8502829939734511,
+          "low_confidence_fraction": 0.093292236328125,
+          "confidence_weighted_anomaly": 0.0803836975697324
+        },
+        "seconds": 0.01
+      },
+      "pim": {
+        "score_available": false,
+        "strength": 0.0010986328125,
+        "stats": {
+          "anomaly_peak": 0.615686297416687,
+          "anomaly_mean": 0.011567916721105576,
+          "high_response_fraction": 0.0010986328125,
+          "anomaly_peak_normalized_1000": [
+            510,
+            739
+          ]
+        },
+        "seconds": 0.0
+      },
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            0,
+            318,
+            797,
+            586
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.746713,
+          "area_fraction": 0.127777,
+          "rank_score": 0.266919,
+          "reliability": 0.464995,
+          "reliability_source": "trufor",
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                0,
+                318,
+                797,
+                586
+              ],
+              "evidence_id": null,
+              "mean_response": 0.746713,
+              "area_fraction": 0.127777,
+              "high_response_pixels": 12561,
+              "reliability": 0.464995,
+              "reliability_source": "trufor"
+            }
+          }
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            469,
+            729,
+            543,
+            747
+          ],
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.566293,
+          "area_fraction": 0.000854,
+          "rank_score": 0.016554,
+          "reliability": null,
+          "reliability_source": null,
+          "per_source": {
+            "pim": {
+              "bbox_normalized_1000": [
+                469,
+                729,
+                543,
+                747
+              ],
+              "evidence_id": null,
+              "mean_response": 0.566293,
+              "area_fraction": 0.000854,
+              "high_response_pixels": 84,
+              "reliability": null,
+              "reliability_source": null
+            }
+          }
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            109,
+            292,
+            125,
+            302
+          ],
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.522876,
+          "area_fraction": 0.000122,
+          "rank_score": 0.005777,
+          "reliability": null,
+          "reliability_source": null,
+          "per_source": {
+            "pim": {
+              "bbox_normalized_1000": [
+                109,
+                292,
+                125,
+                302
+              ],
+              "evidence_id": null,
+              "mean_response": 0.522876,
+              "area_fraction": 0.000122,
+              "high_response_pixels": 12,
+              "reliability": null,
+              "reliability_source": null
+            }
+          }
+        }
+      ],
+      "top_candidate": {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          0,
+          318,
+          797,
+          586
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "rank_score": 0.266919,
+        "mean_response": 0.746713,
+        "area_fraction": 0.127777,
+        "high_response_pixels": 12561,
+        "reliability": 0.464995,
+        "reliability_source": "trufor",
+        "aligned_evidence": [
+          {
+            "expert": "trufor",
+            "evidence_id": null,
+            "panels": "anomaly + confidence maps"
+          }
+        ],
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              0,
+              318,
+              797,
+              586
+            ],
+            "evidence_id": null,
+            "mean_response": 0.746713,
+            "area_fraction": 0.127777,
+            "high_response_pixels": 12561,
+            "reliability": 0.464995,
+            "reliability_source": "trufor"
+          }
+        }
+      },
+      "top_reliability": 0.464995,
+      "top_mean_response": 0.746713,
+      "top_area_fraction": 0.127777,
+      "top_trufor_response": null,
+      "top_trufor_reliability": null,
+      "top_pim_response": null,
+      "top_has_both": false,
+      "top_overlap_iou": null,
+      "mask_bbox_pixels": null,
+      "mask_bbox_normalized_1000": null,
+      "mask_bbox_iou_top": null,
+      "artifacts": {
+        "trufor_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__45713__authentic__q95/trufor_original_crop.png",
+        "trufor_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__45713__authentic__q95/trufor_anomaly_map.png",
+        "trufor_confidence_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__45713__authentic__q95/trufor_confidence_map.png",
+        "pim_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__45713__authentic__q95/pim_original_crop.png",
+        "pim_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__45713__authentic__q95/pim_anomaly_map.png"
+      },
+      "artifact_layout": {
+        "trufor": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              113,
+              247
+            ],
+            "canvas_size": [
+              318,
+              309
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              117,
+              209,
+              230
+            ],
+            "region_normalized_1000": [
+              0,
+              305,
+              816,
+              599
+            ],
+            "crop_pixels": [
+              0,
+              117,
+              209,
+              230
+            ],
+            "crop_normalized_1000": [
+              0,
+              305,
+              816,
+              599
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              209,
+              113
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              113,
+              247
+            ],
+            "canvas_size": [
+              318,
+              309
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              117,
+              209,
+              230
+            ],
+            "region_normalized_1000": [
+              0,
+              305,
+              816,
+              599
+            ],
+            "crop_pixels": [
+              0,
+              117,
+              209,
+              230
+            ],
+            "crop_normalized_1000": [
+              0,
+              305,
+              816,
+              599
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              209,
+              113
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              113,
+              247
+            ],
+            "canvas_size": [
+              318,
+              309
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              117,
+              209,
+              230
+            ],
+            "region_normalized_1000": [
+              0,
+              305,
+              816,
+              599
+            ],
+            "crop_pixels": [
+              0,
+              117,
+              209,
+              230
+            ],
+            "crop_normalized_1000": [
+              0,
+              305,
+              816,
+              599
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              209,
+              113
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "pim": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              187,
+              167
+            ],
+            "canvas_size": [
+              392,
+              229
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              22,
+              106,
+              151,
+              293
+            ],
+            "region_normalized_1000": [
+              86,
+              276,
+              590,
+              763
+            ],
+            "crop_pixels": [
+              22,
+              106,
+              151,
+              293
+            ],
+            "crop_normalized_1000": [
+              86,
+              276,
+              590,
+              763
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              129,
+              187
+            ]
+          },
+          "anomaly_map": {
+            "title": "PIM anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              187,
+              167
+            ],
+            "canvas_size": [
+              392,
+              229
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              22,
+              106,
+              151,
+              293
+            ],
+            "region_normalized_1000": [
+              86,
+              276,
+              590,
+              763
+            ],
+            "crop_pixels": [
+              22,
+              106,
+              151,
+              293
+            ],
+            "crop_normalized_1000": [
+              86,
+              276,
+              590,
+              763
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              384
+            ],
+            "map_size": [
+              256,
+              384
+            ],
+            "crop_size": [
+              129,
+              187
+            ]
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "autosplice__41158__authentic__q95",
+      "variant_id": "autosplice__41158__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "source_id": "41158",
+      "variant": null,
+      "path": "dataset/AutoSplice_q95/Authentic/41158.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/41158.jpg",
+      "q95_sha256": null,
+      "mask_path": null,
+      "mask_sha256": null,
+      "mask_bbox": null,
+      "mask_area_fraction": null,
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse",
+        "source_batch": "sft_deep_local_20261202"
+      },
+      "measured_at": "2026-12-12T18:10:48",
+      "image_size": [
+        256,
+        383
+      ],
+      "probe": {
+        "score": 0.9758214354515076,
+        "strength": 0.9758214354515076,
+        "seconds": 0.04
+      },
+      "trufor": {
+        "score": 0.12275251001119614,
+        "strength": 0.12275251001119614,
+        "stats": {
+          "score": 0.12275251001119614,
+          "anomaly_peak": 0.5829551815986633,
+          "anomaly_mean": 0.0623693453492269,
+          "anomaly_peak_normalized_1000": [
+            541,
+            463
+          ],
+          "high_response_fraction": 0.002447780678851175,
+          "anomaly_entropy": 2.7768830200963626,
+          "confidence_mean": 0.9325763528647422,
+          "low_confidence_fraction": 0.0,
+          "confidence_weighted_anomaly": 0.049064144186274715
+        },
+        "seconds": 0.01
+      },
+      "pim": {
+        "score_available": false,
+        "strength": 0.0,
+        "stats": {
+          "anomaly_peak": 0.35686275362968445,
+          "anomaly_mean": 0.05850428342819214,
+          "high_response_fraction": 0.0,
+          "anomaly_peak_normalized_1000": [
+            255,
+            183
+          ]
+        },
+        "seconds": 0.0
+      },
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            500,
+            433,
+            582,
+            488
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.530449,
+          "area_fraction": 0.002448,
+          "rank_score": 0.026244,
+          "reliability": 0.656226,
+          "reliability_source": "trufor",
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                500,
+                433,
+                582,
+                488
+              ],
+              "evidence_id": null,
+              "mean_response": 0.530449,
+              "area_fraction": 0.002448,
+              "high_response_pixels": 240,
+              "reliability": 0.656226,
+              "reliability_source": "trufor"
+            }
+          }
+        }
+      ],
+      "top_candidate": {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          500,
+          433,
+          582,
+          488
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "rank_score": 0.026244,
+        "mean_response": 0.530449,
+        "area_fraction": 0.002448,
+        "high_response_pixels": 240,
+        "reliability": 0.656226,
+        "reliability_source": "trufor",
+        "aligned_evidence": [
+          {
+            "expert": "trufor",
+            "evidence_id": null,
+            "panels": "anomaly + confidence maps"
+          }
+        ],
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              500,
+              433,
+              582,
+              488
+            ],
+            "evidence_id": null,
+            "mean_response": 0.530449,
+            "area_fraction": 0.002448,
+            "high_response_pixels": 240,
+            "reliability": 0.656226,
+            "reliability_source": "trufor"
+          }
+        }
+      },
+      "top_reliability": 0.656226,
+      "top_mean_response": 0.530449,
+      "top_area_fraction": 0.002448,
+      "top_trufor_response": null,
+      "top_trufor_reliability": null,
+      "top_pim_response": null,
+      "top_has_both": false,
+      "top_overlap_iou": null,
+      "mask_bbox_pixels": null,
+      "mask_bbox_normalized_1000": null,
+      "mask_bbox_iou_top": null,
+      "artifacts": {
+        "trufor_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__41158__authentic__q95/trufor_original_crop.png",
+        "trufor_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__41158__authentic__q95/trufor_anomaly_map.png",
+        "trufor_confidence_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__41158__authentic__q95/trufor_confidence_map.png",
+        "pim_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__41158__authentic__q95/pim_original_crop.png",
+        "pim_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__41158__authentic__q95/pim_anomaly_map.png"
+      },
+      "artifact_layout": {
+        "trufor": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              128,
+              166
+            ],
+            "canvas_size": [
+              333,
+              228
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_peak",
+            "region_pixels": [
+              74,
+              113,
+              202,
+              241
+            ],
+            "region_normalized_1000": [
+              289,
+              295,
+              789,
+              629
+            ],
+            "crop_pixels": [
+              74,
+              113,
+              202,
+              241
+            ],
+            "crop_normalized_1000": [
+              289,
+              295,
+              789,
+              629
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              383
+            ],
+            "map_size": [
+              256,
+              383
+            ],
+            "crop_size": [
+              128,
+              128
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              128,
+              166
+            ],
+            "canvas_size": [
+              333,
+              228
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_peak",
+            "region_pixels": [
+              74,
+              113,
+              202,
+              241
+            ],
+            "region_normalized_1000": [
+              289,
+              295,
+              789,
+              629
+            ],
+            "crop_pixels": [
+              74,
+              113,
+              202,
+              241
+            ],
+            "crop_normalized_1000": [
+              289,
+              295,
+              789,
+              629
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              383
+            ],
+            "map_size": [
+              256,
+              383
+            ],
+            "crop_size": [
+              128,
+              128
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              128,
+              166
+            ],
+            "canvas_size": [
+              333,
+              228
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_peak",
+            "region_pixels": [
+              74,
+              113,
+              202,
+              241
+            ],
+            "region_normalized_1000": [
+              289,
+              295,
+              789,
+              629
+            ],
+            "crop_pixels": [
+              74,
+              113,
+              202,
+              241
+            ],
+            "crop_normalized_1000": [
+              289,
+              295,
+              789,
+              629
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              383
+            ],
+            "map_size": [
+              256,
+              383
+            ],
+            "crop_size": [
+              128,
+              128
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "pim": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              128,
+              166
+            ],
+            "canvas_size": [
+              333,
+              228
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_peak",
+            "region_pixels": [
+              1,
+              6,
+              129,
+              134
+            ],
+            "region_normalized_1000": [
+              4,
+              16,
+              504,
+              350
+            ],
+            "crop_pixels": [
+              1,
+              6,
+              129,
+              134
+            ],
+            "crop_normalized_1000": [
+              4,
+              16,
+              504,
+              350
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              383
+            ],
+            "map_size": [
+              256,
+              383
+            ],
+            "crop_size": [
+              128,
+              128
+            ]
+          },
+          "anomaly_map": {
+            "title": "PIM anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              128,
+              166
+            ],
+            "canvas_size": [
+              333,
+              228
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_peak",
+            "region_pixels": [
+              1,
+              6,
+              129,
+              134
+            ],
+            "region_normalized_1000": [
+              4,
+              16,
+              504,
+              350
+            ],
+            "crop_pixels": [
+              1,
+              6,
+              129,
+              134
+            ],
+            "crop_normalized_1000": [
+              4,
+              16,
+              504,
+              350
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              383
+            ],
+            "map_size": [
+              256,
+              383
+            ],
+            "crop_size": [
+              128,
+              128
+            ]
+          }
+        }
+      }
+    },
+    {
+      "sample_id": "autosplice__40323__authentic__q95",
+      "variant_id": "autosplice__40323__authentic__q95",
+      "dataset": "AutoSplice",
+      "group": "AutoSplice_Authentic",
+      "source_id": "40323",
+      "variant": null,
+      "path": "dataset/AutoSplice_q95/Authentic/40323.jpg",
+      "source_path": "dataset/AutoSplice/Authentic/40323.jpg",
+      "q95_sha256": null,
+      "mask_path": null,
+      "mask_sha256": null,
+      "mask_bbox": null,
+      "mask_area_fraction": null,
+      "ground_truth": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "provenance": {
+        "reuse_status": "old_candidate_reuse",
+        "source_batch": "sft_deep_local_20261202"
+      },
+      "measured_at": "2026-12-12T18:10:48",
+      "image_size": [
+        256,
+        379
+      ],
+      "probe": {
+        "score": 0.005920300260186195,
+        "strength": 0.005920300260186195,
+        "seconds": 0.04
+      },
+      "trufor": {
+        "score": 0.5521920323371887,
+        "strength": 0.5521920323371887,
+        "stats": {
+          "score": 0.5521920323371887,
+          "anomaly_peak": 0.9586003422737122,
+          "anomaly_mean": 0.173615114376805,
+          "anomaly_peak_normalized_1000": [
+            667,
+            997
+          ],
+          "high_response_fraction": 0.24819632255936674,
+          "anomaly_entropy": 2.228794115946352,
+          "confidence_mean": 0.8521244844288435,
+          "low_confidence_fraction": 0.11479633905013192,
+          "confidence_weighted_anomaly": 0.09507742823695765
+        },
+        "seconds": 0.01
+      },
+      "pim": {
+        "score_available": false,
+        "strength": 0.2665835257255937,
+        "stats": {
+          "anomaly_peak": 0.8588235378265381,
+          "anomaly_mean": 0.20587345957756042,
+          "high_response_fraction": 0.2665835257255937,
+          "anomaly_peak_normalized_1000": [
+            435,
+            243
+          ]
+        },
+        "seconds": 0.0
+      },
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            31,
+            211,
+            1000,
+            794
+          ],
+          "sources": [
+            "pim",
+            "trufor"
+          ],
+          "mean_response": 0.751786,
+          "area_fraction": 0.267903,
+          "rank_score": 0.38816,
+          "reliability": 0.521425,
+          "reliability_source": "trufor",
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                31,
+                211,
+                887,
+                784
+              ],
+              "evidence_id": null,
+              "mean_response": 0.609063,
+              "area_fraction": 0.244001,
+              "high_response_pixels": 23674,
+              "reliability": 0.505161,
+              "reliability_source": "trufor"
+            },
+            "pim": {
+              "bbox_normalized_1000": [
+                31,
+                211,
+                1000,
+                794
+              ],
+              "evidence_id": null,
+              "mean_response": 0.751786,
+              "area_fraction": 0.266584,
+              "high_response_pixels": 25865,
+              "reliability": null,
+              "reliability_source": null
+            }
+          }
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            258,
+            982,
+            734,
+            1000
+          ],
+          "sources": [
+            "trufor"
+          ],
+          "mean_response": 0.696489,
+          "area_fraction": 0.004195,
+          "rank_score": 0.04511,
+          "reliability": 0.943427,
+          "reliability_source": "trufor",
+          "per_source": {
+            "trufor": {
+              "bbox_normalized_1000": [
+                258,
+                982,
+                734,
+                1000
+              ],
+              "evidence_id": null,
+              "mean_response": 0.696489,
+              "area_fraction": 0.004195,
+              "high_response_pixels": 407,
+              "reliability": 0.943427,
+              "reliability_source": "trufor"
+            }
+          }
+        }
+      ],
+      "top_candidate": {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          31,
+          211,
+          1000,
+          794
+        ],
+        "sources": [
+          "pim",
+          "trufor"
+        ],
+        "rank_score": 0.38816,
+        "mean_response": 0.751786,
+        "area_fraction": 0.267903,
+        "high_response_pixels": 25993,
+        "reliability": 0.521425,
+        "reliability_source": "trufor",
+        "aligned_evidence": [
+          {
+            "expert": "trufor",
+            "evidence_id": null,
+            "panels": "anomaly + confidence maps"
+          },
+          {
+            "expert": "pim",
+            "evidence_id": null,
+            "panels": "PIM anomaly map"
+          }
+        ],
+        "merged_from": [
+          "pim",
+          "trufor"
+        ],
+        "merge_iou": 0.905859,
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              31,
+              211,
+              887,
+              784
+            ],
+            "evidence_id": null,
+            "mean_response": 0.609063,
+            "area_fraction": 0.244001,
+            "high_response_pixels": 23674,
+            "reliability": 0.505161,
+            "reliability_source": "trufor"
+          },
+          "pim": {
+            "bbox_normalized_1000": [
+              31,
+              211,
+              1000,
+              794
+            ],
+            "evidence_id": null,
+            "mean_response": 0.751786,
+            "area_fraction": 0.266584,
+            "high_response_pixels": 25865,
+            "reliability": null,
+            "reliability_source": null
+          }
+        },
+        "overlap": {
+          "bbox_normalized_1000": [
+            31,
+            211,
+            887,
+            784
+          ],
+          "area_fraction": 0.242682,
+          "high_response_pixels": 23546,
+          "mask_iou": 0.905859,
+          "overlap_fraction_of_trufor": 0.994593,
+          "overlap_fraction_of_pim": 0.910342,
+          "trufor_reliability_mean": 0.504638,
+          "trufor_reliability_source": "trufor"
+        }
+      },
+      "top_reliability": 0.521425,
+      "top_mean_response": 0.751786,
+      "top_area_fraction": 0.267903,
+      "top_trufor_response": null,
+      "top_trufor_reliability": null,
+      "top_pim_response": null,
+      "top_has_both": true,
+      "top_overlap_iou": 0.905859,
+      "mask_bbox_pixels": null,
+      "mask_bbox_normalized_1000": null,
+      "mask_bbox_iou_top": null,
+      "artifacts": {
+        "trufor_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__40323__authentic__q95/trufor_original_crop.png",
+        "trufor_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__40323__authentic__q95/trufor_anomaly_map.png",
+        "trufor_confidence_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__40323__authentic__q95/trufor_confidence_map.png",
+        "pim_original_crop": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__40323__authentic__q95/pim_original_crop.png",
+        "pim_anomaly_map": "sft_data/sft_evidence60_20261212/evidence_reuse/artifacts/autosplice__40323__authentic__q95/pim_anomaly_map.png"
+      },
+      "artifact_layout": {
+        "trufor": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              310,
+              276
+            ],
+            "canvas_size": [
+              515,
+              338
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              69,
+              238,
+              379
+            ],
+            "region_normalized_1000": [
+              0,
+              182,
+              930,
+              1000
+            ],
+            "crop_pixels": [
+              0,
+              69,
+              238,
+              379
+            ],
+            "crop_normalized_1000": [
+              0,
+              182,
+              930,
+              1000
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              379
+            ],
+            "map_size": [
+              256,
+              379
+            ],
+            "crop_size": [
+              238,
+              310
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "anomaly_map": {
+            "title": "TruFor anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              310,
+              276
+            ],
+            "canvas_size": [
+              515,
+              338
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              69,
+              238,
+              379
+            ],
+            "region_normalized_1000": [
+              0,
+              182,
+              930,
+              1000
+            ],
+            "crop_pixels": [
+              0,
+              69,
+              238,
+              379
+            ],
+            "crop_normalized_1000": [
+              0,
+              182,
+              930,
+              1000
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              379
+            ],
+            "map_size": [
+              256,
+              379
+            ],
+            "crop_size": [
+              238,
+              310
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              310,
+              276
+            ],
+            "canvas_size": [
+              515,
+              338
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              69,
+              238,
+              379
+            ],
+            "region_normalized_1000": [
+              0,
+              182,
+              930,
+              1000
+            ],
+            "crop_pixels": [
+              0,
+              69,
+              238,
+              379
+            ],
+            "crop_normalized_1000": [
+              0,
+              182,
+              930,
+              1000
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              379
+            ],
+            "map_size": [
+              256,
+              379
+            ],
+            "crop_size": [
+              238,
+              310
+            ],
+            "scale_map_to_source": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "pim": {
+          "original_crop": {
+            "title": "Original image — high-response crop",
+            "content_box": [
+              0,
+              38,
+              243,
+              294
+            ],
+            "canvas_size": [
+              448,
+              356
+            ],
+            "low_colour": null,
+            "high_colour": null,
+            "low_label": "SAME CROP",
+            "high_label": "ORIGINAL",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              69,
+              256,
+              312
+            ],
+            "region_normalized_1000": [
+              0,
+              182,
+              1000,
+              823
+            ],
+            "crop_pixels": [
+              0,
+              69,
+              256,
+              312
+            ],
+            "crop_normalized_1000": [
+              0,
+              182,
+              1000,
+              823
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              379
+            ],
+            "map_size": [
+              256,
+              379
+            ],
+            "crop_size": [
+              256,
+              243
+            ]
+          },
+          "anomaly_map": {
+            "title": "PIM anomaly map — high-response crop",
+            "content_box": [
+              0,
+              38,
+              243,
+              294
+            ],
+            "canvas_size": [
+              448,
+              356
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)",
+            "content_area": "high-response inspection crop",
+            "region_source": "anomaly_region",
+            "region_pixels": [
+              0,
+              69,
+              256,
+              312
+            ],
+            "region_normalized_1000": [
+              0,
+              182,
+              1000,
+              823
+            ],
+            "crop_pixels": [
+              0,
+              69,
+              256,
+              312
+            ],
+            "crop_normalized_1000": [
+              0,
+              182,
+              1000,
+              823
+            ],
+            "context_margin": 0.0,
+            "context_applied": false,
+            "source_size": [
+              256,
+              379
+            ],
+            "map_size": [
+              256,
+              379
+            ],
+            "crop_size": [
+              256,
+              243
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

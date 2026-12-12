@@ -1,0 +1,112 @@
+{
+  "schema": "sft_evidence60_provenance/1",
+  "created_at": "2026-12-12",
+  "git_head_at_build": "7335d9bb347658ed88d58632d8a2d2a47478577a",
+  "branch": "codex/deep-evidence-review",
+  "code_snapshot": {
+    "source_scripts": [
+      {
+        "path": "scripts/prepare_sft_evidence60.py",
+        "sha256": "9e440340ad172002a6c5e8b314ee798822e3a926ea7882842c239525475c99c1",
+        "bytes": 14288
+      },
+      {
+        "path": "scripts/measure_sft_evidence60_pool.py",
+        "sha256": "36a576a32772a7bee46b700fd3b2690ed164802fd8cc7a14384eff1c2299c0d5",
+        "bytes": 11749
+      },
+      {
+        "path": "scripts/build_sft_evidence60_plans.py",
+        "sha256": "384399c691768d0cf6515e2e8e2f53b51482965758e0663cd0f31051aa160884",
+        "bytes": 37437
+      },
+      {
+        "path": "scripts/build_sft_evidence60_trajectories.py",
+        "sha256": "97029b35dfb0a981867f0e0f46b77c689ee2722bdb750251a85f6022bb19ed5e",
+        "bytes": 25163
+      },
+      {
+        "path": "scripts/dry_run_sft_evidence60.py",
+        "sha256": "e154645060602f9b8b0b79ac28fc790e4e774c42bef8dd5a075564768247975b",
+        "bytes": 12197
+      },
+      {
+        "path": "scripts/build_sft_evidence60_workbench.py",
+        "sha256": "baa5d2a7436f85c7a201d6d28421710ffc09272ae8ee074addd684ef7c974117",
+        "bytes": 35085
+      }
+    ],
+    "note": "Teacher/data scripts were uncommitted during generation; the hashes identify the exact files used."
+  },
+  "system_prompt": {
+    "path": "sft_data/evidence_review60_20261210/rep14_115_v1_20261211/analysis/prompt_deep.txt",
+    "sha256": "b261f28f526fad42b4345183a0bb488ac9cecc6c7f8ebdb448ebc52e21560056",
+    "bytes": 15845
+  },
+  "inputs": {
+    "pool": {
+      "path": "sft_data/sft_evidence60_20261212/pool_manifest.json",
+      "sha256": "6597422bd2581b012d17ebbba67a89c80486062d312105dd88a698a09ca1c206",
+      "bytes": 88459
+    },
+    "selected": {
+      "path": "sft_data/sft_evidence60_20261212/selected.json",
+      "sha256": "9df22fde9ed50f7e51c4eeb0126b87d999b0ca5b8af042db81af6a42946f78b6",
+      "bytes": 883991
+    },
+    "exclusions": {
+      "path": "sft_data/sft_evidence60_20261212/exclusion_audit.json",
+      "sha256": "020e409f95e7ff58a8e57adc127076ec778f1d5395c775b53b8ef2a962fb93e7",
+      "bytes": 35345
+    },
+    "plans": {
+      "path": "sft_data/sft_evidence60_20261212/plans.json",
+      "sha256": "bcdd5a977967dadb84813eb3c24deb66be63895edb3895e31f89c128a4186a43",
+      "bytes": 144733
+    },
+    "measurements": {
+      "path": "sft_data/sft_evidence60_20261212/evidence/measurements.json",
+      "sha256": "afdd906ccc21e95d91ba40ee8a44087b94e8015481edb792bd3c7df5c2bb867b",
+      "bytes": 1653005
+    },
+    "reuse_measurements": {
+      "path": "sft_data/sft_evidence60_20261212/evidence_reuse/measurements.json",
+      "sha256": "b5fe72ee077ae67f81d82efbe1765e9feec3c9c586dfe6fb57ea6165054d9cff",
+      "bytes": 87076
+    },
+    "records": {
+      "path": "sft_data/sft_evidence60_20261212/trajectories/records.json",
+      "sha256": "13c7539fcde576302935f5044df905d1cf1a46ba261aabaf813c04940b2e6172",
+      "bytes": 1306572
+    },
+    "dry_run": {
+      "path": "sft_data/sft_evidence60_20261212/trajectories/dry_run.json",
+      "sha256": "25317a3c4e72276f0898583f1a78d6bc2216bfd82d04317a606eb87281057e26",
+      "bytes": 133460
+    }
+  },
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "used_for_supervision": false,
+    "note": "Teacher scripted; real PROBE/TruFor/PIM only. No Qwen generation in the 60 teacher sessions."
+  },
+  "experts": [
+    "probe",
+    "trufor",
+    "pim"
+  ],
+  "expert_cache": "sft_data/sft_evidence60_20261212/evidence",
+  "context_margin": 0.0,
+  "first_look": false,
+  "last_check": true,
+  "candidate_exclusion": true,
+  "changes_vs_14_115": [
+    "candidate-anchored visual crop retained from §14.123/§14.124",
+    "final verdict consistency validation retained from §14.121",
+    "stable basename evidence paths retained from §14.117",
+    "§14.124 25% context / whole-object / three-level prompt not used",
+    "§14.125 reliability regimes and PIM review prompt not used",
+    "teacher-scripted assistant text; real tools/evidence/controller"
+  ]
+}

@@ -1,0 +1,3806 @@
+{
+  "schema": "sft_evidence60_dry_run/1",
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  "system_prompt": {
+    "path": "sft_data/evidence_review60_20261210/rep14_115_v1_20261211/analysis/prompt_deep.txt",
+    "sha256": "b261f28f526fad42b4345183a0bb488ac9cecc6c7f8ebdb448ebc52e21560056",
+    "chars": 15545
+  },
+  "max_length": 20000,
+  "n": 60,
+  "samples": [
+    {
+      "sample_id": "autosplice__42407__1__q95",
+      "input_tokens": 8443,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 820,
+      "masked_tokens": 7623,
+      "supervised_fraction": 0.0971,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 135,
+          "supervised_tokens": 135,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 尘土飞扬的道路场景中有一辆军用车辆和士兵，画面上方出现喷气式战斗机与尾焰。\nSuspected Anomalies: 画面中中央的"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 685,
+          "supervised_tokens": 685,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9819（图级异常信号很强）；候选 c1 覆盖中央的喷气式战斗机及尾焰（bbox [336, 259, 859, 679]），区域响应 0.8650，同区可靠性 0.831"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__55316__0__q95",
+      "input_tokens": 7747,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 806,
+      "masked_tokens": 6941,
+      "supervised_fraction": 0.104,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 129,
+          "supervised_tokens": 129,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 山村土路、木石结构房屋和远山，一名撑红伞的人沿路行走。\nSuspected Anomalies: 画面中撑红伞的行人与右侧屋顶是具"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 677,
+          "supervised_tokens": 677,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9914（图级异常信号很强）；候选 c1 覆盖撑红伞的行人与右侧屋顶（bbox [379, 398, 590, 818]），区域响应 0.8351，同区可靠性 0.9085"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__68007__2__q95",
+      "input_tokens": 7709,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 804,
+      "masked_tokens": 6905,
+      "supervised_fraction": 0.1043,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 127,
+          "supervised_tokens": 127,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 白色桌面上有一碗浅色汤羹、勺子和筷子，构图简洁。\nSuspected Anomalies: 画面中汤碗的碗沿与汤面是具体局部候选，"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 677,
+          "supervised_tokens": 677,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9975（图级异常信号很强）；候选 c1 覆盖汤碗的碗沿与汤面（bbox [203, 325, 684, 617]），区域响应 0.9424，同区可靠性 0.9454，占全"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__54465__0__q95",
+      "input_tokens": 7311,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 795,
+      "masked_tokens": 6516,
+      "supervised_fraction": 0.1087,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 124,
+          "supervised_tokens": 124,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 街边石台上有一只手拿着花束，背景是道路、建筑和行人。\nSuspected Anomalies: 画面中手持花束及石台边缘是具体局部"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 671,
+          "supervised_tokens": 671,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9989（图级异常信号很强）；候选 c1 覆盖手持花束及石台边缘（bbox [473, 130, 758, 466]），区域响应 0.8304，同区可靠性 0.7563，占"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__39890__2__q95",
+      "input_tokens": 7659,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 799,
+      "masked_tokens": 6860,
+      "supervised_fraction": 0.1043,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 126,
+          "supervised_tokens": 126,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 画面主体是加州国民警卫队的圆形徽章，周围有深色背景。\nSuspected Anomalies: 画面中圆形国民警卫队徽章整体是具体"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 673,
+          "supervised_tokens": 673,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9903（图级异常信号很强）；候选 c1 覆盖圆形国民警卫队徽章整体（bbox [0, 197, 1000, 789]），区域响应 0.9687，同区可靠性 0.9252，"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__56417__0__q95",
+      "input_tokens": 12608,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1099,
+      "masked_tokens": 11509,
+      "supervised_fraction": 0.0872,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 118,
+          "supervised_tokens": 118,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 浅色建筑外墙上悬挂着一面英国国旗，旗帜占据画面较大区域。\nSuspected Anomalies: 画面中悬挂的英国国旗整体是具体"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 191,
+          "supervised_tokens": 191,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 浅色建筑外墙上悬挂着一面英国国旗，旗帜占据画面较大区域。 TruFor 图级异常分数 0.9320（图级异常信号很强）；候选 c1"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 790,
+          "supervised_tokens": 790,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9320（图级异常信号很强）；候选 c1 覆盖悬挂的英国国旗整体（bbox [0, 466, 684, 793]），区域响应 0.9568，同区可靠性 0.8335，占全图"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__71733__1__q95",
+      "input_tokens": 12129,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1145,
+      "masked_tokens": 10984,
+      "supervised_fraction": 0.0944,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 119,
+          "supervised_tokens": 119,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 夜间雪地里停着一辆深色卡车/铲雪车，车灯照亮前方。\nSuspected Anomalies: 画面中雪地卡车车头与车灯是具体可见候"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 190,
+          "supervised_tokens": 190,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 夜间雪地里停着一辆深色卡车/铲雪车，车灯照亮前方。 PIM 没有图级分数；候选 c1 覆盖雪地卡车车头与车灯（bbox [371,"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 836,
+          "supervised_tokens": 836,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖雪地卡车车头与车灯（bbox [371, 379, 965, 627]），区域响应 0.8228，占全图 9.8%；PIM 没有同区可靠性图。 TruFor 图级异常"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__71601__1__q95",
+      "input_tokens": 11527,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1137,
+      "masked_tokens": 10390,
+      "supervised_fraction": 0.0986,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 123,
+          "supervised_tokens": 123,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 浅色墙面前有一名穿红衣的人正在奔跑，右侧还有另一人。\nSuspected Anomalies: 画面中红衣奔跑人物及其周围墙面是具"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 196,
+          "supervised_tokens": 196,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 浅色墙面前有一名穿红衣的人正在奔跑，右侧还有另一人。 TruFor 图级异常分数 0.9982（图级异常信号很强）；候选 c1 覆"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 818,
+          "supervised_tokens": 818,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9982（图级异常信号很强）；候选 c1 覆盖红衣奔跑人物及其周围墙面（bbox [191, 457, 621, 879]），区域响应 0.9175，同区可靠性 0.931"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__54254__2__q95",
+      "input_tokens": 8235,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 783,
+      "masked_tokens": 7452,
+      "supervised_fraction": 0.0951,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 122,
+          "supervised_tokens": 122,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 昏暗走廊的一侧墙上排列着多块电视屏幕，屏幕中显示不同画面。\nSuspected Anomalies: 画面中走廊墙上的电视屏幕组是"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 661,
+          "supervised_tokens": 661,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9890（图级异常信号很强）；候选 c1 覆盖走廊墙上的电视屏幕组（bbox [0, 361, 1000, 851]），区域响应 0.9380，同区可靠性 0.8947，占"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__44401__0__q95",
+      "input_tokens": 12520,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1116,
+      "masked_tokens": 11404,
+      "supervised_fraction": 0.0891,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 118,
+          "supervised_tokens": 118,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一面旧墙上刷着“COMMENCEMENT HOM...”等字样，周围有涂鸦和污渍。\nSuspected Anomalies: 画面"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 190,
+          "supervised_tokens": 190,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一面旧墙上刷着“COMMENCEMENT HOM...”等字样，周围有涂鸦和污渍。 PIM 没有图级分数；候选 c1 覆盖墙面文字"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 808,
+          "supervised_tokens": 808,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖墙面文字与涂鸦区域（bbox [0, 109, 898, 742]），区域响应 0.9384，占全图 46.8%；PIM 没有同区可靠性图。 TruFor 图级异常分"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__39969__1__q95",
+      "input_tokens": 14007,
+      "image_count": 7,
+      "over_max_length": false,
+      "supervised_turns": 4,
+      "supervised_tokens": 1289,
+      "masked_tokens": 12718,
+      "supervised_fraction": 0.092,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 107,
+          "supervised_tokens": 107,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 街道上有一辆红白相间的客车，旁边有摩托车和行人。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 134,
+          "supervised_tokens": 134,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 街道上有一辆红白相间的客车，旁边有摩托车和行人。 PROBE 图级分数 0.7674（较高档）；该工具未返回明确的自有候选。\nSu"
+        },
+        {
+          "round": 3,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 191,
+          "supervised_tokens": 191,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 街道上有一辆红白相间的客车，旁边有摩托车和行人。 TruFor 图级异常分数 0.9407（图级异常信号很强）；候选 c1 覆盖红"
+        },
+        {
+          "round": 4,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 857,
+          "supervised_tokens": 857,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.7674（较高档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.9407（图级异常信号很强）；候选 c1 覆盖红白客车车身（bbox [176, 0, 1000"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__43815__1__q95",
+      "input_tokens": 12116,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1110,
+      "masked_tokens": 11006,
+      "supervised_fraction": 0.0916,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 120,
+          "supervised_tokens": 120,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名戴帽子的歌手闭眼唱歌，手持麦克风，背景是暗色舞台。\nSuspected Anomalies: 画面中歌手面部与麦克风是具体局部"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 194,
+          "supervised_tokens": 194,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名戴帽子的歌手闭眼唱歌，手持麦克风，背景是暗色舞台。 TruFor 图级异常分数 0.7252（图级异常信号明显）；候选 c1 "
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 796,
+          "supervised_tokens": 796,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.7252（图级异常信号明显）；候选 c1 覆盖歌手面部与麦克风（bbox [0, 302, 1000, 721]），区域响应 0.7554，同区可靠性 0.4875，占全图"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__72167__2__q95",
+      "input_tokens": 12042,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1121,
+      "masked_tokens": 10921,
+      "supervised_fraction": 0.0931,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 113,
+          "supervised_tokens": 113,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名长发女性的面部近景，头发和肩部占据画面大部分。\nSuspected Anomalies: 画面中女性面部、头发与肩部是具体可见"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 185,
+          "supervised_tokens": 185,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名长发女性的面部近景，头发和肩部占据画面大部分。 PIM 没有图级分数；候选 c1 覆盖女性面部、头发与肩部（bbox [27,"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 823,
+          "supervised_tokens": 823,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖女性面部、头发与肩部（bbox [27, 38, 1000, 801]），区域响应 0.9685，占全图 46.7%；PIM 没有同区可靠性图。 TruFor 图级异"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__65766__0__q95",
+      "input_tokens": 8674,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1021,
+      "masked_tokens": 7653,
+      "supervised_fraction": 0.1177,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 120,
+          "supervised_tokens": 120,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名卷发女性闭眼、手放在胸前，浅色背景。\nSuspected Anomalies: 画面中女性头发、面部与手部是具体局部候选，肉眼"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 185,
+          "supervised_tokens": 185,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名卷发女性闭眼、手放在胸前，浅色背景。 TruFor 图级异常分数 0.5498（接近图级判别阈值）；候选 c1 覆盖女性头发、"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 716,
+          "supervised_tokens": 716,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.5498（接近图级判别阈值）；候选 c1 覆盖女性头发、面部与手部（bbox [387, 0, 1000, 750]），区域响应 0.7103，同区可靠性 0.4664，占"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__47225__0__q95",
+      "input_tokens": 14121,
+      "image_count": 7,
+      "over_max_length": false,
+      "supervised_turns": 4,
+      "supervised_tokens": 1374,
+      "masked_tokens": 12747,
+      "supervised_fraction": 0.0973,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 121,
+          "supervised_tokens": 121,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名短发女性穿蓝色上衣的半身像，背景为浅色。\nSuspected Anomalies: 画面中女性面部与蓝色上衣是具体局部候选，肉"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 196,
+          "supervised_tokens": 196,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名短发女性穿蓝色上衣的半身像，背景为浅色。 TruFor 图级异常分数 0.3563（图级异常信号偏弱）；候选 c1 覆盖女性面"
+        },
+        {
+          "round": 3,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 174,
+          "supervised_tokens": 174,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名短发女性穿蓝色上衣的半身像，背景为浅色。 PIM 没有图级分数；候选 c1 覆盖女性面部与蓝色上衣（bbox [33, 191"
+        },
+        {
+          "round": 4,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 883,
+          "supervised_tokens": 883,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.3563（图级异常信号偏弱）；候选 c1 覆盖女性面部与蓝色上衣（bbox [215, 223, 764, 730]），区域响应 0.6698，同区可靠性 0.4529，占"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__58930__1__q95",
+      "input_tokens": 12062,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1138,
+      "masked_tokens": 10924,
+      "supervised_fraction": 0.0943,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 120,
+          "supervised_tokens": 120,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 戴眼镜的年轻男性站在草地和树木前，穿灰色衬衫。\nSuspected Anomalies: 画面中年轻男性的面部与上衣是具体局部候选"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 195,
+          "supervised_tokens": 195,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 戴眼镜的年轻男性站在草地和树木前，穿灰色衬衫。 TruFor 图级异常分数 0.4052（接近图级判别阈值）；候选 c1 覆盖年轻"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 823,
+          "supervised_tokens": 823,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.4052（接近图级判别阈值）；候选 c1 覆盖年轻男性的面部与上衣（bbox [148, 316, 581, 719]），区域响应 0.7072，同区可靠性 0.5572，"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__56370__2__q95",
+      "input_tokens": 12722,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1166,
+      "masked_tokens": 11556,
+      "supervised_fraction": 0.0917,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 126,
+          "supervised_tokens": 126,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿白色外套的女性站在室内，手持夹板/医疗用具。\nSuspected Anomalies: 画面中白衣女性的上半身与夹板是具体局"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 198,
+          "supervised_tokens": 198,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿白色外套的女性站在室内，手持夹板/医疗用具。 TruFor 图级异常分数 0.9106（图级异常信号很强）；候选 c1 覆盖"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 842,
+          "supervised_tokens": 842,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9106（图级异常信号很强）；候选 c1 覆盖白衣女性的上半身与夹板（bbox [111, 215, 991, 1000]），区域响应 0.7494，同区可靠性 0.478"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__60598__0__q95",
+      "input_tokens": 12615,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1168,
+      "masked_tokens": 11447,
+      "supervised_fraction": 0.0926,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 130,
+          "supervised_tokens": 130,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 木桌上摆着汉堡、炸鸡、薯条和蘸酱，旁边有餐具。\nSuspected Anomalies: 画面中餐盘中的汉堡、炸鸡与薯条是具体局部"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 199,
+          "supervised_tokens": 199,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 木桌上摆着汉堡、炸鸡、薯条和蘸酱，旁边有餐具。 TruFor 图级异常分数 0.8056（图级异常信号很强）；候选 c1 覆盖餐盘"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 839,
+          "supervised_tokens": 839,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.8056（图级异常信号很强）；候选 c1 覆盖餐盘中的汉堡、炸鸡与薯条（bbox [393, 78, 926, 871]），区域响应 0.6523，同区可靠性 0.4418"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__66299__1__q95",
+      "input_tokens": 11257,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1084,
+      "masked_tokens": 10173,
+      "supervised_fraction": 0.0963,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 111,
+          "supervised_tokens": 111,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 棒球运动员穿 Giants 球衣、戴球帽，面带笑容。\nSuspected Anomalies: 画面中球员面部与球帽是具体可见候选"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 184,
+          "supervised_tokens": 184,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 棒球运动员穿 Giants 球衣、戴球帽，面带笑容。 PIM 没有图级分数；候选 c1 覆盖球员面部与球帽（bbox [78, 2"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 789,
+          "supervised_tokens": 789,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖球员面部与球帽（bbox [78, 213, 340, 405]），区域响应 0.7096，占全图 2.5%；PIM 没有同区可靠性图。 TruFor 图级异常分数 "
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__71695__0__q95",
+      "input_tokens": 11031,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1149,
+      "masked_tokens": 9882,
+      "supervised_fraction": 0.1042,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 129,
+          "supervised_tokens": 129,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 蓝色夹克肩部有美国国旗臂章，画面聚焦在臂章和衣料。\nSuspected Anomalies: 画面中蓝色夹克上的美国国旗臂章是具体"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 200,
+          "supervised_tokens": 200,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 蓝色夹克肩部有美国国旗臂章，画面聚焦在臂章和衣料。 TruFor 图级异常分数 0.8691（图级异常信号很强）；候选 c1 覆盖"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 820,
+          "supervised_tokens": 820,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.8691（图级异常信号很强）；候选 c1 覆盖蓝色夹克上的美国国旗臂章（bbox [348, 514, 652, 718]），区域响应 0.9077，同区可靠性 0.592"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__59634__1__q95",
+      "input_tokens": 11695,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1088,
+      "masked_tokens": 10607,
+      "supervised_fraction": 0.093,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 113,
+          "supervised_tokens": 113,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一只手拿着胡萝卜伸到平底锅上方，背景是深色厨房。\nSuspected Anomalies: 画面中手与胡萝卜是具体局部候选，肉眼不"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 189,
+          "supervised_tokens": 189,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一只手拿着胡萝卜伸到平底锅上方，背景是深色厨房。 TruFor 图级异常分数 0.8405（图级异常信号很强）；候选 c1 覆盖手"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 786,
+          "supervised_tokens": 786,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.8405（图级异常信号很强）；候选 c1 覆盖手与胡萝卜（bbox [293, 427, 738, 505]），区域响应 0.9077，同区可靠性 0.2513，占全图 1"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__42035__1__q95",
+      "input_tokens": 7330,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 803,
+      "masked_tokens": 6527,
+      "supervised_fraction": 0.1095,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 124,
+          "supervised_tokens": 124,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名女性仰头饮用橙色瓶装饮料，背景虚化。\nSuspected Anomalies: 画面中橙色饮料瓶与饮用者口部是具体局部候选，肉"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 679,
+          "supervised_tokens": 679,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9611（图级异常信号很强）；候选 c1 覆盖橙色饮料瓶与饮用者口部（bbox [172, 246, 449, 471]），区域响应 0.8575，同区可靠性 0.5205"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__49278__0__q95",
+      "input_tokens": 7588,
+      "image_count": 3,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 711,
+      "masked_tokens": 6877,
+      "supervised_fraction": 0.0937,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 103,
+          "supervised_tokens": 103,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名女性拿着麦克风唱歌，人物位于室内。\nSuspected Anomalies: 画面中女性面部与麦克风是具体可见候选，先确认局部"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 608,
+          "supervised_tokens": 608,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖女性面部与麦克风（bbox [8, 453, 1000, 945]），区域响应 0.8842，占全图 33.5%；PIM 没有同区可靠性图。 局部 Tampered："
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__51688__0__q95",
+      "input_tokens": 7670,
+      "image_count": 3,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 728,
+      "masked_tokens": 6942,
+      "supervised_fraction": 0.0949,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 114,
+          "supervised_tokens": 114,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名女性的背影，穿灰色亮片裙，背景是木墙和装饰物。\nSuspected Anomalies: 画面中女性背部与亮片裙是具体可见候选"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 614,
+          "supervised_tokens": 614,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖女性背部与亮片裙（bbox [70, 74, 1000, 891]），区域响应 0.9293，占全图 41.1%；PIM 没有同区可靠性图。 局部 Tampered："
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__59838__1__q95",
+      "input_tokens": 11749,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1046,
+      "masked_tokens": 10703,
+      "supervised_fraction": 0.089,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 105,
+          "supervised_tokens": 105,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 深色背景中有一个戴帽子、围巾和手套的雪人。\nSuspected Anomalies: 画面中雪人整体是具体可见候选，先确认局部热图"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 181,
+          "supervised_tokens": 181,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 深色背景中有一个戴帽子、围巾和手套的雪人。 PIM 没有图级分数；候选 c1 覆盖雪人整体（bbox [72, 137, 987,"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 760,
+          "supervised_tokens": 760,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖雪人整体（bbox [72, 137, 987, 918]），区域响应 0.9413，占全图 34.2%；PIM 没有同区可靠性图。 TruFor 图级异常分数 0."
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__55310__1__q95",
+      "input_tokens": 7343,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 794,
+      "masked_tokens": 6549,
+      "supervised_fraction": 0.1081,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 123,
+          "supervised_tokens": 123,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 旧木制报刊箱/邮箱固定在墙边，箱门里露出报纸。\nSuspected Anomalies: 画面中木制报刊箱与箱门是具体局部候选，肉"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 671,
+          "supervised_tokens": 671,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9992（图级异常信号很强）；候选 c1 覆盖木制报刊箱与箱门（bbox [180, 299, 473, 503]），区域响应 0.9428，同区可靠性 0.8064，占全"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__54029__1__q95",
+      "input_tokens": 12305,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1114,
+      "masked_tokens": 11191,
+      "supervised_fraction": 0.0905,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 120,
+          "supervised_tokens": 120,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 树林间的晾衣绳上挂着几件衣物，背景是草地和树干。\nSuspected Anomalies: 画面中晾衣绳上的衣物是具体局部候选，肉"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 194,
+          "supervised_tokens": 194,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 树林间的晾衣绳上挂着几件衣物，背景是草地和树干。 TruFor 图级异常分数 0.9995（图级异常信号很强）；候选 c1 覆盖晾"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 800,
+          "supervised_tokens": 800,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9995（图级异常信号很强）；候选 c1 覆盖晾衣绳上的衣物（bbox [301, 758, 934, 908]），区域响应 0.9095，同区可靠性 0.8536，占全图"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__40745__1__q95",
+      "input_tokens": 7578,
+      "image_count": 3,
+      "over_max_length": false,
+      "supervised_turns": 2,
+      "supervised_tokens": 750,
+      "masked_tokens": 6828,
+      "supervised_fraction": 0.099,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 120,
+          "supervised_tokens": 120,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 蓝色立柱上安装着黄色菱形标志和一块白色路牌，背景为蓝天。\nSuspected Anomalies: 画面中黄色菱形标志与白色路牌是"
+        },
+        {
+          "round": 2,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 630,
+          "supervised_tokens": 630,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖黄色菱形标志与白色路牌（bbox [139, 180, 794, 922]），区域响应 0.9475，占全图 38.8%；PIM 没有同区可靠性图。 局部 Tampe"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__51588__authentic__q95",
+      "input_tokens": 8844,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 901,
+      "masked_tokens": 7943,
+      "supervised_fraction": 0.1019,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 121,
+          "supervised_tokens": 121,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 格纹纸上放着一份加料热狗，周围有阴影和餐桌纹理。\nSuspected Anomalies: 画面中热狗与格纹纸是具体局部候选，肉眼"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 184,
+          "supervised_tokens": 184,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 格纹纸上放着一份加料热狗，周围有阴影和餐桌纹理。 TruFor 图级异常分数 0.9608（图级异常信号很强）；候选 c1 覆盖热"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 596,
+          "supervised_tokens": 596,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9608（图级异常信号很强）；候选 c1 覆盖热狗与格纹纸（bbox [0, 912, 969, 1000]），区域响应 0.8407，同区可靠性 0.7676，占全图 4"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__46645__authentic__q95",
+      "input_tokens": 12325,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1015,
+      "masked_tokens": 11310,
+      "supervised_fraction": 0.0824,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 123,
+          "supervised_tokens": 123,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一幅装在金色雕花画框里的风景画，画面有树木、水面和天空。\nSuspected Anomalies: 画面中金色画框与油画表面是具体"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 197,
+          "supervised_tokens": 197,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一幅装在金色雕花画框里的风景画，画面有树木、水面和天空。 TruFor 图级异常分数 0.7015（图级异常信号明显）；候选 c1"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 695,
+          "supervised_tokens": 695,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.7015（图级异常信号明显）；候选 c1 覆盖金色画框与油画表面（bbox [242, 203, 719, 782]），区域响应 0.7033，同区可靠性 0.5427，占"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__56338__authentic__q95",
+      "input_tokens": 9266,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 935,
+      "masked_tokens": 8331,
+      "supervised_fraction": 0.1009,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 131,
+          "supervised_tokens": 131,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 灰色粗糙墙面上伸出一段金属刀刃或尖锐构件，表面纹理清晰。\nSuspected Anomalies: 画面中墙面上的金属刀刃/尖锐构"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 191,
+          "supervised_tokens": 191,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 灰色粗糙墙面上伸出一段金属刀刃或尖锐构件，表面纹理清晰。 TruFor 图级异常分数 0.9523（图级异常信号很强）；候选 c1"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 613,
+          "supervised_tokens": 613,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.9523（图级异常信号很强）；候选 c1 覆盖墙面上的金属刀刃/尖锐构件（bbox [0, 915, 1000, 1000]），区域响应 0.8630，同区可靠性 0.82"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__55878__authentic__q95",
+      "input_tokens": 11346,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1025,
+      "masked_tokens": 10321,
+      "supervised_fraction": 0.0903,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 125,
+          "supervised_tokens": 125,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名留脏辫、穿绿色上衣的男性正面近景，颈部有纹身。\nSuspected Anomalies: 画面中男性面部、颈部和纹身是具体局部"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 197,
+          "supervised_tokens": 197,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名留脏辫、穿绿色上衣的男性正面近景，颈部有纹身。 TruFor 图级异常分数 0.6820（图级异常信号明显）；候选 c1 覆盖"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 703,
+          "supervised_tokens": 703,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.6820（图级异常信号明显）；候选 c1 覆盖男性面部、颈部和纹身（bbox [62, 262, 664, 586]），区域响应 0.7067，同区可靠性 0.4621，占"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__72162__authentic__q95",
+      "input_tokens": 9195,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 810,
+      "masked_tokens": 8385,
+      "supervised_fraction": 0.0881,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 107,
+          "supervised_tokens": 107,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 美国国会大厦穹顶占据画面主体，天空中有飞机飞过。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 131,
+          "supervised_tokens": 131,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 美国国会大厦穹顶占据画面主体，天空中有飞机飞过。 PROBE 图级分数 0.0013（低档）；该工具未返回明确的自有候选。\nSus"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 572,
+          "supervised_tokens": 572,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.0013（低档）；该工具未返回明确的自有候选。 PIM 没有图级分数；候选 c1 覆盖国会大厦穹顶与天空区域（bbox [24, 22, 184, 142]），区域响应 0.72"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__44154__authentic__q95",
+      "input_tokens": 9229,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 882,
+      "masked_tokens": 8347,
+      "supervised_fraction": 0.0956,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 121,
+          "supervised_tokens": 121,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿西装打领带的年轻男性肖像，背景为蓝色渐变。\nSuspected Anomalies: 画面中男性面部与西装领口是具体局部候选"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 187,
+          "supervised_tokens": 187,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿西装打领带的年轻男性肖像，背景为蓝色渐变。 TruFor 图级异常分数 0.3668（图级异常信号偏弱）；候选 c1 覆盖男"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 574,
+          "supervised_tokens": 574,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.3668（图级异常信号偏弱）；候选 c1 覆盖男性面部与西装领口（bbox [118, 328, 603, 750]），区域响应 0.6725，同区可靠性 0.4640，占"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__62579__authentic__q95",
+      "input_tokens": 12627,
+      "image_count": 7,
+      "over_max_length": false,
+      "supervised_turns": 4,
+      "supervised_tokens": 1223,
+      "masked_tokens": 11404,
+      "supervised_fraction": 0.0969,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 108,
+          "supervised_tokens": 108,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿白色球衣的橄榄球运动员在红色背景前，手持橄榄球。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 134,
+          "supervised_tokens": 134,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿白色球衣的橄榄球运动员在红色背景前，手持橄榄球。 PROBE 图级分数 0.9734（高档）；该工具未返回明确的自有候选。\n"
+        },
+        {
+          "round": 3,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 197,
+          "supervised_tokens": 197,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿白色球衣的橄榄球运动员在红色背景前，手持橄榄球。 TruFor 图级异常分数 0.4647（接近图级判别阈值）；候选 c1 "
+        },
+        {
+          "round": 4,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 784,
+          "supervised_tokens": 784,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.9734（高档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.4647（接近图级判别阈值）；候选 c1 覆盖球员面部与肩部球衣（bbox [27, 216, 6"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__55072__authentic__q95",
+      "input_tokens": 8369,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 854,
+      "masked_tokens": 7515,
+      "supervised_fraction": 0.102,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 111,
+          "supervised_tokens": 111,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 围栏旁的草地和土地上有一只动物（鹿/犬类）经过。\nSuspected Anomalies: 画面中围栏旁动物身体是具体可见候选，先"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 174,
+          "supervised_tokens": 174,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 围栏旁的草地和土地上有一只动物（鹿/犬类）经过。 PIM 没有图级分数；候选 c1 覆盖围栏旁动物身体（bbox [250, 47"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 569,
+          "supervised_tokens": 569,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖围栏旁动物身体（bbox [250, 470, 914, 859]），区域响应 0.7576，占全图 16.8%；PIM 没有同区可靠性图。 PROBE 图级分数 0"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__53995__authentic__q95",
+      "input_tokens": 8675,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 846,
+      "masked_tokens": 7829,
+      "supervised_fraction": 0.0975,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 109,
+          "supervised_tokens": 109,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名年长男性穿西装讲话，右手抬起，背景是室内会议环境。\nSuspected Anomalies: 画面中男性面部与抬起的手是具体可"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 171,
+          "supervised_tokens": 171,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名年长男性穿西装讲话，右手抬起，背景是室内会议环境。 PIM 没有图级分数；候选 c1 覆盖男性面部与抬起的手（bbox [12"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 566,
+          "supervised_tokens": 566,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖男性面部与抬起的手（bbox [12, 225, 953, 566]），区域响应 0.5485，占全图 14.6%；PIM 没有同区可靠性图。 PROBE 图级分数 "
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__48074__authentic__q95",
+      "input_tokens": 8511,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 861,
+      "masked_tokens": 7650,
+      "supervised_fraction": 0.1012,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 114,
+          "supervised_tokens": 114,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一架老式螺旋桨飞机停在临水展区，背景有建筑和码头。\nSuspected Anomalies: 画面中老式飞机机身与机翼是具体可见候"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 174,
+          "supervised_tokens": 174,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一架老式螺旋桨飞机停在临水展区，背景有建筑和码头。 PIM 没有图级分数；候选 c1 覆盖老式飞机机身与机翼（bbox [688,"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 573,
+          "supervised_tokens": 573,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖老式飞机机身与机翼（bbox [688, 445, 770, 492]），区域响应 0.7183，占全图 0.3%；PIM 没有同区可靠性图。 PROBE 图级分数 "
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__55240__authentic__q95",
+      "input_tokens": 8516,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 846,
+      "masked_tokens": 7670,
+      "supervised_fraction": 0.0993,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 109,
+          "supervised_tokens": 109,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿白蓝运动服的网球运动员侧脸，手靠近嘴边。\nSuspected Anomalies: 画面中网球运动员面部与手是具体可见候选，"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 171,
+          "supervised_tokens": 171,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿白蓝运动服的网球运动员侧脸，手靠近嘴边。 PIM 没有图级分数；候选 c1 覆盖网球运动员面部与手（bbox [828, 3"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 566,
+          "supervised_tokens": 566,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖网球运动员面部与手（bbox [828, 380, 926, 521]），区域响应 0.5910，占全图 0.5%；PIM 没有同区可靠性图。 PROBE 图级分数 "
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__64247__authentic__q95",
+      "input_tokens": 8662,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 851,
+      "masked_tokens": 7811,
+      "supervised_fraction": 0.0982,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 110,
+          "supervised_tokens": 110,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名留胡须的中年男性正面近景，穿深色上衣。\nSuspected Anomalies: 画面中男性胡须与面部是具体可见候选，先确认局"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 173,
+          "supervised_tokens": 173,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名留胡须的中年男性正面近景，穿深色上衣。 PIM 没有图级分数；候选 c1 覆盖男性胡须与面部（bbox [106, 180, "
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 568,
+          "supervised_tokens": 568,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PIM 没有图级分数；候选 c1 覆盖男性胡须与面部（bbox [106, 180, 997, 863]），区域响应 0.6498，占全图 41.5%；PIM 没有同区可靠性图。 PROBE 图级分数 0"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__45713__authentic__q95",
+      "input_tokens": 12241,
+      "image_count": 7,
+      "over_max_length": false,
+      "supervised_turns": 4,
+      "supervised_tokens": 1206,
+      "masked_tokens": 11035,
+      "supervised_fraction": 0.0985,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 106,
+          "supervised_tokens": 106,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名男性的面部近景，侧光照亮皮肤和胡须纹理。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 133,
+          "supervised_tokens": 133,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名男性的面部近景，侧光照亮皮肤和胡须纹理。 PROBE 图级分数 0.1516（低档）；该工具未返回明确的自有候选。\nSuspe"
+        },
+        {
+          "round": 3,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 194,
+          "supervised_tokens": 194,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名男性的面部近景，侧光照亮皮肤和胡须纹理。 TruFor 图级异常分数 0.5359（接近图级判别阈值）；候选 c1 覆盖男性面"
+        },
+        {
+          "round": 4,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 773,
+          "supervised_tokens": 773,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.1516（低档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.5359（接近图级判别阈值）；候选 c1 覆盖男性面部、皮肤与胡须（bbox [0, 318, 7"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__41158__authentic__q95",
+      "input_tokens": 8366,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 809,
+      "masked_tokens": 7557,
+      "supervised_fraction": 0.0967,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 106,
+          "supervised_tokens": 106,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿红色球衣的男性近景，闭眼、表情用力。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图来"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 132,
+          "supervised_tokens": 132,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 一名穿红色球衣的男性近景，闭眼、表情用力。 PROBE 图级分数 0.9758（高档）；该工具未返回明确的自有候选。\nSuspec"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 571,
+          "supervised_tokens": 571,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.9758（高档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.1228（图级异常信号很弱）；候选 c1 覆盖男性面部与红色球衣（bbox [500, 433, "
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "autosplice__40323__authentic__q95",
+      "input_tokens": 11879,
+      "image_count": 6,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 1033,
+      "masked_tokens": 10846,
+      "supervised_fraction": 0.087,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 127,
+          "supervised_tokens": 127,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 海滩上竖着黄色“SHARK SIGHTED TODAY”警示牌，背景有海面和天空。\nSuspected Anomalies: 画面"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 202,
+          "supervised_tokens": 202,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 海滩上竖着黄色“SHARK SIGHTED TODAY”警示牌，背景有海面和天空。 TruFor 图级异常分数 0.5522（接近"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 704,
+          "supervised_tokens": 704,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：TruFor 图级异常分数 0.5522（接近图级判别阈值）；候选 c1 覆盖黄色警示牌边缘与文字（bbox [31, 211, 887, 784]），区域响应 0.6091，同区可靠性 0.5052，占"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": false,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__ADM__429_adm_174__q95",
+      "input_tokens": 8453,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 766,
+      "masked_tokens": 7687,
+      "supervised_fraction": 0.0906,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 105,
+          "supervised_tokens": 105,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑色背景上放着一颗写有字迹的棒球。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图来源，不能"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 128,
+          "supervised_tokens": 128,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑色背景上放着一颗写有字迹的棒球。 PROBE 图级分数 0.8545（高档）；该工具未返回明确的自有候选。\nSuspected "
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 533,
+          "supervised_tokens": 533,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.8545（高档）；该工具未返回明确的自有候选。 PIM 没有图级分数；候选 c1 覆盖棒球与表面字迹（bbox [234, 211, 773, 801]），区域响应 0.7179"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Glide__GLIDE_1000_200_03_323_glide_00020__q95",
+      "input_tokens": 7656,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 673,
+      "masked_tokens": 6983,
+      "supervised_fraction": 0.0879,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 105,
+          "supervised_tokens": 105,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 绿色植物茎叶上停着一只橙黑相间的蝴蝶。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图来源，"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 131,
+          "supervised_tokens": 131,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 绿色植物茎叶上停着一只橙黑相间的蝴蝶。 PROBE 图级分数 0.9965（高档）；该工具未返回明确的自有候选。\nSuspecte"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 437,
+          "supervised_tokens": 437,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.9965（高档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.1292（图级异常信号很弱）；该工具未返回明确的自有候选。 局部 Uncertain：PROBE "
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Midjourney__506_midjourney_198__q95",
+      "input_tokens": 19465,
+      "image_count": 7,
+      "over_max_length": false,
+      "supervised_turns": 4,
+      "supervised_tokens": 1136,
+      "masked_tokens": 18329,
+      "supervised_fraction": 0.0584,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 104,
+          "supervised_tokens": 104,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑色背景中有一个金属质感的螺旋/玫瑰形雕塑。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 130,
+          "supervised_tokens": 130,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑色背景中有一个金属质感的螺旋/玫瑰形雕塑。 PROBE 图级分数 0.9332（高档）；该工具未返回明确的自有候选。\nSuspe"
+        },
+        {
+          "round": 3,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 190,
+          "supervised_tokens": 190,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑色背景中有一个金属质感的螺旋/玫瑰形雕塑。 TruFor 图级异常分数 0.2104（图级异常信号偏弱）；候选 c1 覆盖金属螺"
+        },
+        {
+          "round": 4,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 712,
+          "supervised_tokens": 712,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.9332（高档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.2104（图级异常信号偏弱）；候选 c1 覆盖金属螺旋雕塑整体（bbox [162, 171, 8"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__SD14__626_sdv4_00074__q95",
+      "input_tokens": 9583,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 796,
+      "masked_tokens": 8787,
+      "supervised_fraction": 0.0831,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 106,
+          "supervised_tokens": 106,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 灰色粗糙地面上一簇橙黄色火焰或火花正在燃烧。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 132,
+          "supervised_tokens": 132,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 灰色粗糙地面上一簇橙黄色火焰或火花正在燃烧。 PROBE 图级分数 0.9999（高档）；该工具未返回明确的自有候选。\nSuspe"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 558,
+          "supervised_tokens": 558,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.9999（高档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.0778（图级异常信号很弱）；候选 c1 覆盖火焰与地面交界（bbox [201, 719, 62"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__VQDM__VQDM_1000_200_04_412_vqdm_00039__q95",
+      "input_tokens": 8354,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 760,
+      "masked_tokens": 7594,
+      "supervised_fraction": 0.091,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 106,
+          "supervised_tokens": 106,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 透明塑料包装中装着一只白色瓶身、蓝色标签的瓶子。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 129,
+          "supervised_tokens": 129,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 透明塑料包装中装着一只白色瓶身、蓝色标签的瓶子。 PROBE 图级分数 0.9997（高档）；该工具未返回明确的自有候选。\nSus"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 525,
+          "supervised_tokens": 525,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.9997（高档）；该工具未返回明确的自有候选。 PIM 没有图级分数；候选 c1 覆盖瓶身与塑料包装（bbox [336, 305, 672, 695]），区域响应 0.7688"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__ADM__788_adm_85__q95",
+      "input_tokens": 8429,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 752,
+      "masked_tokens": 7677,
+      "supervised_fraction": 0.0892,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 108,
+          "supervised_tokens": 108,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 拥挤的商店货架上摆满小雕像、盒装商品和杂物。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 131,
+          "supervised_tokens": 131,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 拥挤的商店货架上摆满小雕像、盒装商品和杂物。 PROBE 图级分数 0.9927（高档）；该工具未返回明确的自有候选。\nSuspe"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 513,
+          "supervised_tokens": 513,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.9927（高档）；该工具未返回明确的自有候选。 PIM 没有图级分数；候选 c1 覆盖货架上的商品与包装（bbox [477, 453, 945, 633]），区域响应 0.70"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Midjourney__179_midjourney_88__q95",
+      "input_tokens": 12807,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 763,
+      "masked_tokens": 12044,
+      "supervised_fraction": 0.0596,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 109,
+          "supervised_tokens": 109,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑色犬只的头部近景，眼睛和口鼻清晰，背景虚化。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 132,
+          "supervised_tokens": 132,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑色犬只的头部近景，眼睛和口鼻清晰，背景虚化。 PROBE 图级分数 1.0000（高档）；该工具未返回明确的自有候选。\nSusp"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 522,
+          "supervised_tokens": 522,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 1.0000（高档）；该工具未返回明确的自有候选。 PIM 没有图级分数；候选 c1 覆盖犬只面部与眼睛（bbox [57, 5, 1000, 953]），区域响应 0.9719，占"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__SD15__950_sdv5_00027__q95",
+      "input_tokens": 12321,
+      "image_count": 7,
+      "over_max_length": false,
+      "supervised_turns": 4,
+      "supervised_tokens": 1157,
+      "masked_tokens": 11164,
+      "supervised_fraction": 0.0939,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 106,
+          "supervised_tokens": 106,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 木桌上放着一只切开的橙子和一只完整橙子。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图来源"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 132,
+          "supervised_tokens": 132,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 木桌上放着一只切开的橙子和一只完整橙子。 PROBE 图级分数 0.9998（高档）；该工具未返回明确的自有候选。\nSuspect"
+        },
+        {
+          "round": 3,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 194,
+          "supervised_tokens": 194,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 木桌上放着一只切开的橙子和一只完整橙子。 TruFor 图级异常分数 0.2095（图级异常信号偏弱）；候选 c1 覆盖切开的橙子"
+        },
+        {
+          "round": 4,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 725,
+          "supervised_tokens": 725,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.9998（高档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.2095（图级异常信号偏弱）；候选 c1 覆盖切开的橙子果肉（bbox [564, 303, 81"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Midjourney__44_midjourney_169__q95",
+      "input_tokens": 12517,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 790,
+      "masked_tokens": 11727,
+      "supervised_fraction": 0.0631,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 106,
+          "supervised_tokens": 106,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 沙地和草丛中有一只带条纹的蜥蜴。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图来源，不能用"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 132,
+          "supervised_tokens": 132,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 沙地和草丛中有一只带条纹的蜥蜴。 PROBE 图级分数 0.9991（高档）；该工具未返回明确的自有候选。\nSuspected A"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 552,
+          "supervised_tokens": 552,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.9991（高档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.5642（接近图级判别阈值）；候选 c1 覆盖蜥蜴身体与沙地（bbox [665, 0, 894,"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Glide__GLIDE_1000_200_06_659_glide_00020__q95",
+      "input_tokens": 7671,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 701,
+      "masked_tokens": 6970,
+      "supervised_fraction": 0.0914,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 108,
+          "supervised_tokens": 108,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 深红色布面上放着一只白色空碗，光线从上方照下。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 135,
+          "supervised_tokens": 135,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 深红色布面上放着一只白色空碗，光线从上方照下。 PROBE 图级分数 0.6458（较高档）；该工具未返回明确的自有候选。\nSus"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 458,
+          "supervised_tokens": 458,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.6458（较高档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.1101（图级异常信号很弱）；该工具未返回明确的自有候选。 局部 Uncertain：PROBE"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Real__64d59fc7-cda5-4895-9d9a-49114237dac6__q95",
+      "input_tokens": 8222,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 796,
+      "masked_tokens": 7426,
+      "supervised_fraction": 0.0968,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 105,
+          "supervised_tokens": 105,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑白照片中一名戴眼镜的女性微笑，背景是户外。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 129,
+          "supervised_tokens": 129,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑白照片中一名戴眼镜的女性微笑，背景是户外。 PROBE 图级分数 0.0010（低档）；该工具未返回明确的自有候选。\nSuspe"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 562,
+          "supervised_tokens": 562,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.0010（低档）；该工具未返回明确的自有候选。 PIM 没有图级分数；候选 c1 覆盖女性头发与面部（bbox [0, 220, 1000, 800]），区域响应 0.9704，"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Real__3073d710-f7e0-4656-b0f3-5c9203bd4e7d__q95",
+      "input_tokens": 8924,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 827,
+      "masked_tokens": 8097,
+      "supervised_fraction": 0.0927,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 103,
+          "supervised_tokens": 103,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 两名工作人员在蓝色墙面前操作摄影机/支架设备。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 130,
+          "supervised_tokens": 130,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 两名工作人员在蓝色墙面前操作摄影机/支架设备。 PROBE 图级分数 0.0300（低档）；该工具未返回明确的自有候选。\nSusp"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 594,
+          "supervised_tokens": 594,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.0300（低档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.3649（图级异常信号偏弱）；候选 c1 覆盖人物与摄影设备（bbox [929, 298, 10"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Real__1932e06b-94bc-40a6-850e-ad223f832179__q95",
+      "input_tokens": 8976,
+      "image_count": 4,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 811,
+      "masked_tokens": 8165,
+      "supervised_fraction": 0.0904,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 108,
+          "supervised_tokens": 108,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 白色桌面放着一块拆开的硬盘，盘片和电路板可见。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 132,
+          "supervised_tokens": 132,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 白色桌面放着一块拆开的硬盘，盘片和电路板可见。 PROBE 图级分数 0.0001（低档）；该工具未返回明确的自有候选。\nSusp"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 571,
+          "supervised_tokens": 571,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.0001（低档）；该工具未返回明确的自有候选。 PIM 没有图级分数；候选 c1 覆盖硬盘盘片与电路板（bbox [136, 200, 920, 866]），区域响应 0.727"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": false,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Real__193e08f5-1bb2-4c6a-85ba-f8402ad0dd2b__q95",
+      "input_tokens": 10145,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 840,
+      "masked_tokens": 9305,
+      "supervised_fraction": 0.0828,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 110,
+          "supervised_tokens": 110,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 路边竖着黄色“SPEED BUMP”标志，背景有树木和行人。\nSuspected Anomalies: 整体是否由 AI 生成尚未"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 137,
+          "supervised_tokens": 137,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 路边竖着黄色“SPEED BUMP”标志，背景有树木和行人。 PROBE 图级分数 0.1635（低档）；该工具未返回明确的自有候"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 593,
+          "supervised_tokens": 593,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.1635（低档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.2531（图级异常信号偏弱）；候选 c1 覆盖警示牌与路边背景（bbox [279, 330, 4"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Real__c85cc211-4239-4e38-8194-2ff854c8a46a__q95",
+      "input_tokens": 14696,
+      "image_count": 7,
+      "over_max_length": false,
+      "supervised_turns": 4,
+      "supervised_tokens": 1210,
+      "masked_tokens": 13486,
+      "supervised_fraction": 0.0823,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 109,
+          "supervised_tokens": 109,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑白照片中一名戴粉色帽子和墨镜的男性，穿深色外套。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 136,
+          "supervised_tokens": 136,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑白照片中一名戴粉色帽子和墨镜的男性，穿深色外套。 PROBE 图级分数 0.0141（低档）；该工具未返回明确的自有候选。\nSu"
+        },
+        {
+          "round": 3,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 197,
+          "supervised_tokens": 197,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 黑白照片中一名戴粉色帽子和墨镜的男性，穿深色外套。 TruFor 图级异常分数 0.8102（图级异常信号很强）；候选 c1 覆盖"
+        },
+        {
+          "round": 4,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 768,
+          "supervised_tokens": 768,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.0141（低档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.8102（图级异常信号很强）；候选 c1 覆盖男性面部、帽子与墨镜（bbox [287, 18, "
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Real__cb704004-f47f-45c8-a28b-57a118a3bd4f__q95",
+      "input_tokens": 9371,
+      "image_count": 5,
+      "over_max_length": false,
+      "supervised_turns": 3,
+      "supervised_tokens": 842,
+      "masked_tokens": 8529,
+      "supervised_fraction": 0.0899,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 108,
+          "supervised_tokens": 108,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 蓝天背景下一座高塔，塔身白色、顶部有红白结构。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 135,
+          "supervised_tokens": 135,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 蓝天背景下一座高塔，塔身白色、顶部有红白结构。 PROBE 图级分数 0.0422（低档）；该工具未返回明确的自有候选。\nSusp"
+        },
+        {
+          "round": 3,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 599,
+          "supervised_tokens": 599,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.0422（低档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.0692（图级异常信号很弱）；候选 c1 覆盖高塔塔身与天空（bbox [513, 392, 66"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": false
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    },
+    {
+      "sample_id": "genimage__Real__cb46de47-a92a-426a-8a3f-97540eaf7236__q95",
+      "input_tokens": 11997,
+      "image_count": 7,
+      "over_max_length": false,
+      "supervised_turns": 4,
+      "supervised_tokens": 1184,
+      "masked_tokens": 10813,
+      "supervised_fraction": 0.0987,
+      "rounds": [
+        {
+          "round": 1,
+          "kind": "tool_call",
+          "tool": "probe",
+          "tags": [
+            "call_probe"
+          ],
+          "tokens": 105,
+          "supervised_tokens": 105,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 浅色背景上放着两块粉红色半透明圆形物体。\nSuspected Anomalies: 整体是否由 AI 生成尚未测量；先回答整图来源"
+        },
+        {
+          "round": 2,
+          "kind": "tool_call",
+          "tool": "trufor",
+          "tags": [
+            "call_trufor"
+          ],
+          "tokens": 132,
+          "supervised_tokens": 132,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 浅色背景上放着两块粉红色半透明圆形物体。 PROBE 图级分数 0.0456（低档）；该工具未返回明确的自有候选。\nSuspect"
+        },
+        {
+          "round": 3,
+          "kind": "tool_call",
+          "tool": "pim",
+          "tags": [
+            "call_pim"
+          ],
+          "tokens": 191,
+          "supervised_tokens": 191,
+          "contains_call": true,
+          "contains_verdict": false,
+          "text_head": "\n<planning>\nSuspected Region: none\nVisual Observation: 浅色背景上放着两块粉红色半透明圆形物体。 TruFor 图级异常分数 0.4722（接近图级判别阈值）；候选 c1 覆盖粉色半透明"
+        },
+        {
+          "round": 4,
+          "kind": "final_verdict",
+          "tool": null,
+          "tags": [
+            "verdict"
+          ],
+          "tokens": 756,
+          "supervised_tokens": 756,
+          "contains_call": false,
+          "contains_verdict": true,
+          "text_head": "\n<reasoning>\n逐项证据：PROBE 图级分数 0.0456（低档）；该工具未返回明确的自有候选。 TruFor 图级异常分数 0.4722（接近图级判别阈值）；候选 c1 覆盖粉色半透明物体（bbox [393, 336, 74"
+        }
+      ],
+      "call_tags_supervised": {
+        "probe": true,
+        "trufor": true,
+        "pim": true
+      },
+      "final_labels_supervised": {
+        "verdict": true,
+        "local_label": true
+      },
+      "all_required_calls_supervised": true,
+      "final_verdict_supervised": true,
+      "local_label_supervised": true
+    }
+  ],
+  "summary": {
+    "input_tokens": {
+      "min": 7311,
+      "max": 19465,
+      "mean": 10290.5,
+      "p50": 9318,
+      "p90": 12627,
+      "p95": 14007
+    },
+    "image_count": {
+      "min": 3,
+      "max": 7,
+      "mean": 5.12
+    },
+    "supervised_tokens": {
+      "min": 673,
+      "max": 1374,
+      "mean": 947.6,
+      "total": 56859
+    },
+    "over_max_length": [],
+    "required_calls_supervised": 60,
+    "final_verdict_supervised": 60,
+    "local_label_supervised": 60,
+    "round_supervision": {
+      "call_pim": {
+        "samples": 40,
+        "tokens": 6270,
+        "token_share": 0.1103
+      },
+      "call_probe": {
+        "samples": 32,
+        "tokens": 4129,
+        "token_share": 0.0726
+      },
+      "call_trufor": {
+        "samples": 45,
+        "tokens": 6023,
+        "token_share": 0.1059
+      },
+      "final_verdict": {
+        "samples": 60,
+        "tokens": 40437,
+        "token_share": 0.7112
+      }
+    },
+    "longest": "genimage__Midjourney__506_midjourney_198__q95",
+    "most_images": "autosplice__39969__1__q95"
+  }
+}
