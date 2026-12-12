@@ -1,0 +1,43 @@
+Evidence replay round 2. The same TruFor evidence and images are still in the conversation.
+PIM is a local high-response heatmap tool with no image-level score and no independent reliability map; it can review one region. This round only records review intention; do not call it.
+The PROBE result is now provided for the first time:
+{
+ "evidence_id": "E-13e18eaa70",
+ "expert": "probe",
+ "capability": "whole_image_origin",
+ "measurement": "aigi_discriminator_score",
+ "status": "measured",
+ "scope": "global",
+ "score": {
+  "name": "aigi_discriminator_score",
+  "value": 0.00021,
+  "range": [
+   0.0,
+   1.0
+  ],
+  "direction": "higher_is_fake",
+  "is_calibrated_probability": false,
+  "threshold": 0.5,
+  "threshold_chosen_on": "外部默认",
+  "raw_band": {
+   "label": "低",
+   "english": "low",
+   "range": [
+    0.0,
+    0.2
+   ],
+   "note": "仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。 原始分数 [0,0.2)：大幅减弱整图 AI 生成嫌疑。"
+  },
+  "direction_for_this_value": "Real",
+  "measured_performance": {
+   "validation": "C group independent validation",
+   "auroc": 0.986,
+   "note": "已在本项目验证数据上测得；是历史性能，不保证当前图像或目标数据上的表现。"
+  }
+ },
+ "reading": "AI 生成类预测概率 0.0002（外部判别器的原始输出，未经本地校准）。输入预处理：757×568 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。 Raw scores below the 0.5 threshold weaken whole-image AI-generation suspicion; they do not by themselves establish overall Real and do not exclude local editing. PROBE returns the model’s predicted probability for the AI-generated/fake class (official classification threshold 0.5; raw score and threshold are preserved). It is an image-level classifier output, NOT calibrated on this project’s target data: it is the detector's own uncalibrated output, never a calibrated probability of Real or Fake. Read the five raw_band bins: lower bins weaken whole-image AI-generation suspicion; the middle bin is near the discriminant threshold and is only a weak directional signal; upper bins strengthen it. A sufficiently strong score can support overall Fake; lower bins weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. It is not a separate “whole image AI-generated” field and must not be copied into whole_image_generation; it locates nothing and does not decide local manipulation. One measurement is not a cross-expert comparison."
+}
+Compare with your round-1 local assessment. If the local judgment changed, set local_revision_reason to the specific evidence that changed it; otherwise set it to null.
+Submit the final answer as ONE JSON object, no prose and no tool call:
+{"local_manipulation":"Tampered|Not tampered|Uncertain","local_reason":"...", "verdict":"Fake|Real|Uncertain","suspicious_regions":[{"bbox":[ymin,xmin,ymax,xmax],"reason":"...","evidence":["E-..."]}],"certainty":"High|Medium|Low|null", "hotspot_explanation":"...","spatial_analysis":{"region_interior":"...","region_boundary":"...","surrounding_context":"..."}, "hotspot_object_alignment":"...","expert_evidence_adoption":"...", "counter_evidence":"...","probe_effect":"...", "local_revision_reason":"... or null","pim_review":{"needed":true|false,"bbox":[ymin,xmin,ymax,xmax]|null,"question":"...|null","reason":"..."},"report":"..."}
+Keep the §14.121 field meanings and the local-Tampered/overall-Fake rule. A high-band PROBE score supports overall Fake when local is Not/Uncertain, but it must not change the local label or create a local cutout; local Not/Uncertain + high PROBE can be overall Fake. If no concrete non-generation explanation is named, set overall Fake even when local is Not/Uncertain; local uncertainty alone is not an explanation. Do not choose Real solely because local tampering is absent. Local Tampered requires a concrete content region and a candidate bbox in suspicious_regions. Use an empty suspicious_regions list if you cannot localise. Any change in the local label from round 1 must have a non-null, specific local_revision_reason; if unchanged, set it to null. PIM review-intent hard rule: if the image-level TruFor band is lower or middle, OR the same-region reliability band is medium or low, pim_review.needed MUST be true with the candidate bbox and a concrete question; this is not optional. Only when the image-level band is high AND the same-region reliability band is high may needed=false, with bbox and question null. State both bands in pim_review.reason. Do not use 'strong' or 'localized' to set false when reliability is medium/low. This is a review intention only, never a call. Keep every free-text field to at most two short sentences and report to at most three sentences.

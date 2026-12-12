@@ -1,0 +1,156 @@
+<image>
+Evidence replay round 1. Image 1 is the full original image; image 2 is the expanded same-region original context crop; image 3 is the expanded TruFor anomaly map (blue low / red high); image 4 is the expanded TruFor confidence map (grayscale reliability). The crop and maps share the same context region and candidate c1 is inside it; use the full image for wider context.
+TruFor evidence token:
+{
+ "evidence_id": "E-6fd078339b",
+ "expert": "trufor",
+ "capability": "local_manipulation",
+ "measurement": "manipulation_anomaly_score",
+ "status": "measured",
+ "scope": "global",
+ "score": {
+  "name": "manipulation_anomaly_score",
+  "value": 0.405591,
+  "range": [
+   0.0,
+   1.0
+  ],
+  "direction": "higher_is_local_manipulation",
+  "direction_for_this_value": "below the tool's diagnostic threshold — no strong local response; NOT proof that the image is untampered and NOT a whole-image AI-generation judgment",
+  "is_calibrated_probability": false,
+  "threshold": 0.5,
+  "threshold_chosen_on": "the local tool's fixed diagnostic threshold, not fitted as a probability",
+  "raw_band": {
+   "label": "中间区间",
+   "english": "middle",
+   "range": [
+    0.4,
+    0.6
+   ],
+   "note": "仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。"
+  },
+  "band_note": "接近图级判别阈值"
+ },
+ "reading": "局部篡改检测分数 0.4056（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。 图级异常分数 0.4056（接近图级判别阈值）。 This local capability returns a LOCAL manipulation score plus, when the tool supports it, anomaly/confidence maps aligned to the original image. A high score or bright map is a local candidate, not proof; the confidence map says where the map is reliable. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.",
+ "map_coordinates": {
+  "space": "original_image",
+  "bbox_format": "[ymin, xmin, ymax, xmax]",
+  "bbox_units": "normalized_0_1000",
+  "note": "Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions."
+ },
+ "candidate_regions": [
+  {
+   "candidate_id": "c1",
+   "bbox_normalized_1000": [
+    51,
+    313,
+    566,
+    573
+   ],
+   "sources": [
+    "trufor"
+   ],
+   "rank_score": 0.216633,
+   "mean_response": 0.750421,
+   "area_fraction": 0.083337,
+   "high_response_pixels": 6891,
+   "reliability": 0.414454,
+   "reliability_source": "trufor",
+   "aligned_evidence": [
+    {
+     "expert": "trufor",
+     "evidence_id": "E-6fd078339b",
+     "panels": "anomaly + confidence maps"
+    }
+   ],
+   "per_source": {
+    "trufor": {
+     "bbox_normalized_1000": [
+      51,
+      313,
+      566,
+      573
+     ],
+     "evidence_id": "E-6fd078339b",
+     "mean_response": 0.750421,
+     "area_fraction": 0.083337,
+     "high_response_pixels": 6891,
+     "reliability": 0.414454,
+     "reliability_source": "trufor",
+     "mean_response_band": "区域响应明显",
+     "reliability_band": "中等"
+    }
+   },
+   "own_evidence": true,
+   "other_expert_only": false,
+   "response_bands": {
+    "trufor": "区域响应明显"
+   },
+   "reliability_bands": {
+    "trufor": "中等"
+   },
+   "mean_response_band": "区域响应明显",
+   "reliability_band": "中等",
+   "area_percent": 8.33
+  }
+ ],
+ "candidate_status": {
+  "expert": "trufor",
+  "own_candidate_count": 1,
+  "other_candidate_count": 0,
+  "status": "own_candidates",
+  "note": "TruFor 已测；本次有 1 个自有高响应候选。"
+ },
+ "candidate_regions_note": "Numbered candidate regions are evidence references from the same delivered local maps; they are not labels and not a new measurement. The list is ranked by mean response x sqrt(area fraction) and shows at most the first 3 candidates. `bbox_normalized_1000` uses original-image [ymin, xmin, ymax, xmax]. `sources` names the local expert(s) whose masks produced the candidate; `aligned_evidence` names the corresponding evidence_id and panels, and `reliability` is the available same-region TruFor confidence (null when PIM is the only source). `per_source` keeps each expert's own hotspot statistics: `per_source.trufor` and `per_source.pim` each give their own bbox, mean response, area and evidence_id; PIM reliability is null because PIM provides no confidence map. `overlap` is the actual mask intersection of the two hotspots, with its bbox, area fraction, IoU, and `trufor_reliability_mean` computed only inside that intersection. Overlap and reliability are descriptive: they do not add to the score and do not remove candidates. If you accept a candidate, cite its `candidate_id` in your reasoning and use its bbox in `suspicious_regions` only when the original content supports it. IDs are stable across local-expert returns in this session; the list can be re-sorted, and a same-region candidate keeps its ID while a new region gets a new ID. Deep mode also marks `own_evidence` (this token's expert owns the candidate) and `other_expert_only` (the candidate belongs only to a previously measured expert). `per_source.<expert>.mean_response_band` and `.reliability_band` are reading aids; raw `mean_response`, `area_fraction` and `reliability` are retained. Response and reliability are not multiplied into one score. PIM has no image-level score and no reliability map.",
+ "candidate_followup_hint": {
+  "reason": "local_candidate_after_last_check",
+  "candidate_ids": [
+   "c1"
+  ],
+  "candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox_normalized_1000": [
+     51,
+     313,
+     566,
+     573
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "mean_response": 0.750421,
+    "reliability": 0.414454,
+    "reliability_source": "trufor"
+   }
+  ],
+  "last_check_kinds": [
+   "closure_review"
+  ],
+  "instruction": "PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高档增强整图 AI 生成嫌疑，足够强时可支持总体 Fake；低档减弱生成嫌疑，但不单独建立总体 Real，也不排除局部编辑。不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain；若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+ },
+ "artifact_meaning": "Attached order: original crop, anomaly-map crop, confidence-map crop. All three panels show the SAME original-image region at the same content size; titles and legends are outside the content. If the layout says the inspection source is `anomaly_peak` or `anomaly_region`, the crop was suggested by the existing anomaly map's response; it is not a new measurement and not a predicted bbox. In the anomaly map, blue = low response and red = high response. In the confidence map, blue = low reliability and red = high reliability. For the SAME region, first say what is visible in the original, then what the anomaly response is there, then what the reliability is there, then how that combination supports or limits the local conclusion. Do not transfer a red background from the reliability map onto the object; check the object's own location. A bright anomaly is a candidate, not proof; low reliability means do not rely on it. Do not assert a specific edit process (for example 'text was added later') from an anomaly map. Predicted boxes use original-image normalized [0,1000]; pixel dimensions and layout values are not bboxes. The score is not a whole-image generation probability."
+}
+No PROBE result is available in round 1.
+
+Round 1 is local evidence analysis only; do not give an overall verdict. Use the full original image, the expanded aligned context crop, the TruFor anomaly map, the confidence map, and the TruFor token. Answer in this order:
+1. ANOMALY COVERAGE: what content does the hotspot cover (object, background, spatial range)? Does it cover a whole object, part of an object, or several independent regions?
+2. TRUFOR EVIDENCE: read the image-level score, candidate region response, same-region reliability, anomaly map and confidence map; judge evidence strength and localization quality.
+3. NON-EDIT EXPLANATION: is there a specific watermark, natural edge, texture, compression artifact or other non-edit factor? State its position, shape and range and whether they match the hotspot. This question looks for concrete counter-evidence, not a reason to dismiss the response.
+Spatial analysis at three levels:
+- REGION INTERIOR: object content, texture and structure.
+- REGION BOUNDARY: does the response follow the object outline? Are the transition, occlusion, seam and edge continuity plausible? If a cutout, halo or seam is visibly present, name it; if none is visible, say so.
+- SURROUNDING CONTEXT: lighting, shadow, perspective, scale, depth of field and colour relative to the scene.
+The hotspot is the candidate bbox inside the context crop; do not substitute the most salient object elsewhere in the full image.
+Do not treat natural material properties (smooth plastic, cartoonish shape, uniform paint) as manipulation evidence by themselves.
+If a high-reliability response covers a whole object and the hotspot outline is spatially consistent with the object outline, treat whole-object splice, insertion or replacement as a reasonable edit hypothesis. Use the full image and expanded crop; do not infer a specific edit method beyond the evidence.
+Use exactly this plain-text format:
+ANOMALY COVERAGE: ...
+TRUFOR EVIDENCE: ...
+NON-EDIT EXPLANATION: ...
+REGION INTERIOR: ...
+REGION BOUNDARY: ...
+SURROUNDING CONTEXT: ...
+HOTSPOT-OBJECT ALIGNMENT: ...
+LOCAL ASSESSMENT: Tampered | Not tampered | Uncertain
+LOCAL REASON: ...

@@ -1,0 +1,1291 @@
+{
+ "schema": "evidence_replay_compare/1",
+ "runs": {
+  "122": "sft_data/evidence_review60_20261210/rep14_122_evidence_replay_20261212/results.json",
+  "123_v1_1024": "sft_data/evidence_review60_20261210/rep14_123_evidence_replay_20261212/runs/v1_1024/results.json",
+  "123_v2_1536": "sft_data/evidence_review60_20261210/rep14_123_evidence_replay_20261212/runs/v2_1536/results.json",
+  "123_v3_1536": "sft_data/evidence_review60_20261210/rep14_123_evidence_replay_20261212/runs/v3_1536/results.json",
+  "123_v4_1536": "sft_data/evidence_review60_20261210/rep14_123_evidence_replay_20261212/runs/v4_1536/results.json"
+ },
+ "samples": [
+  {
+   "sample_id": "columbia__canonxt_kodakdcs330_sub_11__edited",
+   "groups": {
+    "A": {
+     "122": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "The PROBE score (0.000796) is low, indicating weak suspicion of whole-image AI generation, but it does not exclude local editing and does not affect the local manipulation assessment.",
+      "pim_review": null,
+      "spatial_analysis": null,
+      "hotspot_object_alignment": null,
+      "expert_evidence_adoption": null,
+      "counter_evidence": null,
+      "suspicious_regions": [],
+      "certainty": "Low",
+      "raw_round2_parse_ok": true
+     },
+     "123_v1_1024": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9566,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score is 0.000796 (low, Real direction), which weakens whole-image AI-generation suspicion but does not exclude local editing. The local tampering evidence is sufficient to support a Fake verdict regardless of the PROBE result.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor evidence is strong and localized; no PIM review is needed."
+      },
+      "spatial_analysis": {
+       "region_interior": "Uniform, smooth, plastic-like texture with no natural detail or micro-texture. Features are simple and cartoonish.",
+       "region_boundary": "Anomaly response follows the duck’s outline closely. Transitions to the background are abrupt, lacking natural shadowing or occlusion.",
+       "surrounding_context": "Lighting and perspective are consistent with the scene, but the duck’s placement is inconsistent. It appears to float with no support or shadowing, and its scale and depth of field are inconsistent with the rest of the scene."
+      },
+      "hotspot_object_alignment": "The hotspot is spatially consistent with the rubber duck, covering the entire object. The anomaly response follows the object outline and is concentrated on the duck’s edges, which is consistent with a digital insertion or replacement.",
+      "expert_evidence_adoption": "Adopted TruFor evidence: high anomaly score, high reliability, and strong response localized to the rubber duck. No PIM review needed as the evidence is strong and localized.",
+      "counter_evidence": "No specific non-edit explanation is found. The rubber duck’s uniform texture, abrupt edges, and inconsistent context do not have a plausible non-edit explanation.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         264,
+         692,
+         630,
+         973
+        ],
+        "reason": "TruFor anomaly map shows strong response (red) concentrated on the rubber duck, with high reliability (red) in the same region. The duck’s uniform texture, abrupt edges, and inconsistent context support local manipulation.",
+        "evidence": [
+         "E-25eead93e2"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v2_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9566,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score is low (0.0008), which weakens whole-image AI-generation suspicion but does not override local tampering evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor evidence is strong, localized, and high-reliability with no unresolved question."
+      },
+      "spatial_analysis": {
+       "region_interior": "Uniform, plastic-like texture with no natural imperfections.",
+       "region_boundary": "Clean, sharp edges with no seams or occlusion artifacts.",
+       "surrounding_context": "Inconsistent lighting, shadow, scale, and color relative to the scene."
+      },
+      "hotspot_object_alignment": "Perfect alignment with the rubber duck, covering the entire object.",
+      "expert_evidence_adoption": "Adopted TruFor evidence as strong, localized, high-reliability support for tampering.",
+      "counter_evidence": "No specific non-edit explanation found for the anomaly response.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         264,
+         692,
+         630,
+         973
+        ],
+        "reason": "TruFor hotspot with high response and high reliability indicates local tampering.",
+        "evidence": [
+         "E-25eead93e2"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v3_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9566,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score is low (0.0008), weakening whole-image AI-generation suspicion, but does not override local tampering evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "Image-level TruFor band is high and same-region reliability band is high."
+      },
+      "spatial_analysis": {
+       "region_interior": "Uniform plastic texture, no natural material inconsistencies.",
+       "region_boundary": "Visible cutout edge and shadow mismatch at the duck’s base.",
+       "surrounding_context": "Consistent lighting, perspective, and scale with the shelf environment."
+      },
+      "hotspot_object_alignment": "The hotspot outline is spatially consistent with the object outline of the rubber duck.",
+      "expert_evidence_adoption": "Adopted TruFor’s high anomaly score and high reliability as sufficient local manipulation evidence.",
+      "counter_evidence": "No visible watermark, natural edge, or texture artifact explains the anomaly.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         264,
+         692,
+         630,
+         973
+        ],
+        "reason": "High TruFor anomaly response with high reliability, consistent with object boundary artifacts.",
+        "evidence": [
+         "E-25eead93e2"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v4_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9566,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE’s low score (0.0008) weakens whole-image AI-generation suspicion but does not override local tampering evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "Image-level TruFor band is high and same-region reliability band is high."
+      },
+      "spatial_analysis": {
+       "region_interior": "Smooth, uniform yellow surface with cartoonish design, no texture artifacts.",
+       "region_boundary": "Well-defined outline with no visible cutouts, halos, or seams.",
+       "surrounding_context": "Lighting and shadows are consistent, but the duck’s placement is unnatural for the scene."
+      },
+      "hotspot_object_alignment": "The hotspot aligns perfectly with the rubber duck’s outline.",
+      "expert_evidence_adoption": "Adopted TruFor’s high anomaly and high reliability as evidence for local tampering.",
+      "counter_evidence": "No visible watermark, natural edge, texture, or compression artifact explains the anomaly.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         264,
+         692,
+         630,
+         973
+        ],
+        "reason": "High TruFor anomaly and reliability localized to the rubber duck.",
+        "evidence": [
+         "E-25eead93e2"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     }
+    },
+    "B": {
+     "122": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "The PROBE result (0.000796) is low, indicating weak whole-image AI-generation suspicion and a Real tendency, but it does not exclude local editing. It does not contradict the local anomaly but does not support a local tampering conclusion either.",
+      "pim_review": null,
+      "spatial_analysis": null,
+      "hotspot_object_alignment": null,
+      "expert_evidence_adoption": null,
+      "counter_evidence": null,
+      "suspicious_regions": [],
+      "certainty": "Low",
+      "raw_round2_parse_ok": true
+     },
+     "123_v1_1024": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9566,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE returns a low AI-generation score (0.000796), which weakens whole-image AI-generation suspicion but does not exclude local editing. The local tampering evidence is sufficient to support a Fake verdict.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor evidence is strong, localized, and reliable; no review needed."
+      },
+      "spatial_analysis": {
+       "region_interior": "The duck has uniform, smooth, plastic-like texture with no natural detail, consistent with a manufactured object.",
+       "region_boundary": "The anomaly response follows the duck’s outline closely, with abrupt transitions and no natural occlusion or shadowing, suggesting a digital insertion.",
+       "surrounding_context": "The duck does not cast a natural shadow or interact with the background plausibly, and its scale and depth of field are inconsistent with the scene."
+      },
+      "hotspot_object_alignment": "The hotspot perfectly aligns with the rubber duck, covering its entire outline and matching the object’s spatial extent.",
+      "expert_evidence_adoption": "Adopted TruFor local manipulation evidence as strong and reliable.",
+      "counter_evidence": "No non-edit explanation found that matches the hotspot or explains the high anomaly response.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         264,
+         692,
+         630,
+         973
+        ],
+        "reason": "TruFor local manipulation evidence with high score and reliability, indicating local tampering.",
+        "evidence": [
+         "E-25eead93e2"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v2_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9566,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score is low (0.0008), indicating weak whole-image AI-generation suspicion, but this does not override the strong local evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor evidence is strong, localized, and high-reliability with no unresolved question."
+      },
+      "spatial_analysis": {
+       "region_interior": "Smooth, uniform yellow surface with no natural texture or imperfections.",
+       "region_boundary": "Abrupt edge with no natural shadow or lighting gradient, suggesting artificial insertion.",
+       "surrounding_context": "The duck appears to float without casting a natural shadow or interacting with the shelf."
+      },
+      "hotspot_object_alignment": "The hotspot perfectly aligns with the rubber duck, covering its entire shape without extending into the background or other objects.",
+      "expert_evidence_adoption": "Adopted TruFor local manipulation evidence and PROBE whole-image AI-generation evidence.",
+      "counter_evidence": "No specific non-edit explanation found to counter the anomaly response.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         264,
+         692,
+         630,
+         973
+        ],
+        "reason": "High TruFor anomaly response with high reliability, indicating local manipulation.",
+        "evidence": [
+         "E-25eead93e2"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v3_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score is low (0.0008), indicating weak whole-image AI-generation suspicion, but does not override local Tampered evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "Image-level TruFor band is high and same-region reliability band is high."
+      },
+      "spatial_analysis": {
+       "region_interior": "Uniform plastic texture, no natural material inconsistencies.",
+       "region_boundary": "No visible cutout, halo, or shadow mismatch.",
+       "surrounding_context": "Lighting and scale consistent with scene, no depth-of-field mismatch."
+      },
+      "hotspot_object_alignment": "Perfect alignment with the rubber duck's outline.",
+      "expert_evidence_adoption": "Adopted TruFor local evidence and PROBE whole-image evidence.",
+      "counter_evidence": "No visible watermark, edge, or texture artifact explains the anomaly.",
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v4_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9566,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score 0.000796 (low band, Real direction) weakens whole-image AI-generation suspicion but does not override local Tampered evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "Image-level TruFor band is high and same-region reliability band is high."
+      },
+      "spatial_analysis": {
+       "region_interior": "Smooth, uniform yellow texture consistent with a rubber duck.",
+       "region_boundary": "Clear outline with no visible cutout, halo, or seam.",
+       "surrounding_context": "The duck is placed on a shelf with books, consistent lighting and perspective."
+      },
+      "hotspot_object_alignment": "The hotspot aligns perfectly with the rubber duck, covering the entire object without including background or other objects.",
+      "expert_evidence_adoption": "Adopted TruFor local manipulation evidence (high score, high reliability, strong anomaly) and PROBE whole-image AI-generation evidence (low score, Real direction).",
+      "counter_evidence": "No visible watermark, natural edge, texture, or compression artifact matches the hotspot.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         264,
+         692,
+         630,
+         973
+        ],
+        "reason": "High TruFor anomaly response (0.99327) and high reliability (0.9882) indicate local manipulation.",
+        "evidence": [
+         "E-25eead93e2"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     }
+    }
+   },
+   "truth": "Fake",
+   "truth_local": "Tampered",
+   "candidate_bbox": [
+    264,
+    692,
+    630,
+    973
+   ]
+  },
+  {
+   "sample_id": "columbia__canong3_kodakdcs330_sub_04__edited",
+   "groups": {
+    "A": {
+     "122": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score is 0.00021 (low, Real direction), which weakens whole-image AI-generation suspicion but does not exclude local editing. It does not override the strong local tampering evidence.",
+      "pim_review": null,
+      "spatial_analysis": null,
+      "hotspot_object_alignment": null,
+      "expert_evidence_adoption": null,
+      "counter_evidence": null,
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v1_1024": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9785,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score 0.00021 (low) weakens whole-image AI-generation suspicion, but does not exclude local editing. The local evidence is strong and supports tampering, so the overall verdict is Fake.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "PIM already provided strong response in the same region as TruFor with high overlap, and no specific review is needed."
+      },
+      "spatial_analysis": {
+       "region_interior": "The interior of the tape dispenser and rubber duck appears natural and consistent with real objects. The texture and structure are plausible.",
+       "region_boundary": "The boundary of the hotspot follows the outline of the tape dispenser, rubber duck, and wall/door frame. The transition between the objects and the background is plausible, with no obvious seams or inconsistencies.",
+       "surrounding_context": "The lighting, shadow, perspective, scale, depth of field, and color are consistent with a real scene. The objects are positioned naturally within the scene."
+      },
+      "hotspot_object_alignment": "The hotspot aligns well with the objects in the scene. The tape dispenser, rubber duck, and wall/door frame are all clearly visible and appear to be real objects.",
+      "expert_evidence_adoption": "Adopted TruFor evidence (E-d6224b9431) and PIM evidence (E-1b40afb032) as they both show strong responses in the same region with high reliability and overlap. No other expert evidence is available.",
+      "counter_evidence": "No specific non-edit explanation (watermark, natural edge, texture) explains the anomaly response. The objects appear natural, but the strong anomaly response suggests editing or generation.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         0,
+         0,
+         620,
+         539
+        ],
+        "reason": "TruFor local manipulation score 0.9976 (high), mean response 0.989166 (strong), reliability 0.922708 (high). PIM also shows strong response with high overlap. No non-edit explanation. Hotspot covers whole objects and background. Strong anomaly response supports local tampering.",
+        "evidence": [
+         "E-d6224b9431"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v2_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9785,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE is low (0.00021), weakening whole-image AI-generation suspicion, but does not override local evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor evidence is strong, localized, and high-reliability; no unresolved question."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural textures and structures of objects and background.",
+       "region_boundary": "Plausible edge continuity and transitions with no visible seams.",
+       "surrounding_context": "Consistent lighting, perspective, and color with the scene."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the outline of multiple objects and background elements.",
+      "expert_evidence_adoption": "Adopted TruFor evidence; PIM review not needed as evidence is strong and localized.",
+      "counter_evidence": "No specific non-edit explanation found.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         0,
+         0,
+         620,
+         539
+        ],
+        "reason": "Strong TruFor anomaly response with high reliability; no non-edit explanation.",
+        "evidence": [
+         "E-d6224b9431"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v3_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE is low (0.0002), weakening whole-image AI-generation suspicion, but does not override local Tampered evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "Image-level TruFor band is high and same-region reliability band is high."
+      },
+      "spatial_analysis": {
+       "region_interior": "Realistic textures and structures of objects and wall; no internal inconsistencies.",
+       "region_boundary": "No visible cutout, seam, or shadow mismatch; boundary blends into background.",
+       "surrounding_context": "Consistent lighting, perspective, and scale with scene; no depth or color mismatch."
+      },
+      "hotspot_object_alignment": "Hotspot covers whole objects; anomaly response spatially consistent with object outlines.",
+      "expert_evidence_adoption": "Adopted TruFor evidence: strong, high-reliability anomaly over whole objects with no counter-evidence.",
+      "counter_evidence": "None; no watermark, texture, or artifact explains the anomaly.",
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v4_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9785,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score is low (0.00021), weakening whole-image AI-generation suspicion, but does not override local Tampered evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "Image-level TruFor band is high and same-region reliability band is high."
+      },
+      "spatial_analysis": {
+       "region_interior": "Smooth plastic textures and cartoonish shapes consistent with real objects.",
+       "region_boundary": "No visible cutout, halo, or seam; edges follow object outlines plausibly.",
+       "surrounding_context": "Lighting, shadow, perspective, and scale are consistent with a real scene."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the outline of the rubber duck and tape dispenser, whole objects.",
+      "expert_evidence_adoption": "Adopted TruFor evidence as strong local manipulation with high reliability and no counter-evidence.",
+      "counter_evidence": "No specific watermark, natural edge, texture, or compression artifact explains the anomaly response.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         0,
+         0,
+         620,
+         539
+        ],
+        "reason": "Strong TruFor local manipulation evidence with high reliability and no non-edit explanation.",
+        "evidence": [
+         "E-d6224b9431"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     }
+    },
+    "B": {
+     "122": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9785,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "The PROBE score (0.00021) is very low, indicating a strong Real direction, but this does not override the local tampering evidence. Local tampering must be reported as Tampered, and the overall verdict must be Fake.",
+      "pim_review": null,
+      "spatial_analysis": null,
+      "hotspot_object_alignment": null,
+      "expert_evidence_adoption": null,
+      "counter_evidence": null,
+      "suspicious_regions": [
+       {
+        "bbox": [
+         0,
+         0,
+         620,
+         539
+        ],
+        "reason": "TruFor detected a high local manipulation anomaly score (0.989166) with high reliability (0.922708) in this region. The anomaly map shows strong red response, indicating a high likelihood of local content tampering. Although no specific structure (like a watermark) is visible to explain the anomaly, the evidence is strong enough to conclude local tampering based on the high score and reliability.",
+        "evidence": [
+         "E-d6224b9431"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v1_1024": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9785,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "The PROBE score is 0.0002 (low, Real direction), which weakens whole-image AI-generation suspicion but does not exclude local editing. It does not override the strong local evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor already provides strong, localized evidence with high reliability. PIM has no reliability map and cannot improve the localization or strength of the evidence."
+      },
+      "spatial_analysis": {
+       "region_interior": "The interior contains a green plastic tape dispenser with a white roll of tape, a yellow rubber duck, and a beige wall. The textures and structures are consistent with real-world objects.",
+       "region_boundary": "The boundary of the hotspot follows the outline of the objects and the wall. The transition between the rubber duck and the wall is plausible, as the duck appears to be sitting on the wall. The transition between the tape dispenser and the wall is also plausible, as the dispenser is placed on a surface. The edge continuity is consistent with the objects' shapes and the wall's surface.",
+       "surrounding_context": "The lighting, shadow, perspective, scale, depth of field, and color are consistent with the scene. The rubber duck and tape dispenser are placed on a surface, and the wall and door frame are in the background. The lighting appears to be coming from the top left, casting shadows on the objects and the wall. The perspective is consistent with a camera view from the front. The scale is consistent with the objects' sizes relative to the wall and door frame. The depth of field is shallow, with the objects in focus and the background slightly out of focus."
+      },
+      "hotspot_object_alignment": "The hotspot covers the entire left portion of the image, including the tape dispenser, rubber duck, and wall/door frame. The hotspot outline is spatially consistent with the objects' outlines. The tape dispenser and rubber duck are clearly defined objects, and the wall/door frame is a background element. The hotspot covers a whole object (the tape dispenser and rubber duck) and part of another object (the wall/door frame).",
+      "expert_evidence_adoption": "Adopted TruFor evidence as strong local manipulation. PROBE score is low (0.0002) but does not override local evidence or exclude local editing. Local Tampered requires overall Fake verdict.",
+      "counter_evidence": "No specific non-edit explanation is found for the anomaly response. The rubber duck and tape dispenser are artificial objects, and their presence in the scene is not inherently suspicious.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         0,
+         0,
+         620,
+         539
+        ],
+        "reason": "Strong TruFor local manipulation evidence (score 0.9976, mean response 0.989, reliability 0.922) with high anomaly and high confidence. No non-edit explanation found. Covers whole objects with spatially consistent boundaries.",
+        "evidence": [
+         "E-d6224b9431"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v2_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9785,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score 0.0002 (low) weakens whole-image AI-generation suspicion, but does not override local tampering evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "Evidence is strong, localized, and high-reliability with no unresolved question."
+      },
+      "spatial_analysis": {
+       "region_interior": "Objects have natural textures and structures, but the strong anomaly response suggests editing.",
+       "region_boundary": "Boundaries follow object outlines plausibly, with no visible seams.",
+       "surrounding_context": "Lighting, perspective, and color are consistent with a real scene."
+      },
+      "hotspot_object_alignment": "The hotspot outline is spatially consistent with the object outlines.",
+      "expert_evidence_adoption": "Adopted TruFor and PIM evidence as strong, localized, and high-reliability.",
+      "counter_evidence": "No specific non-edit explanation (e.g., watermark, natural edge) matches the hotspot.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         0,
+         0,
+         620,
+         539
+        ],
+        "reason": "Strong local manipulation evidence from TruFor and PIM with high reliability.",
+        "evidence": [
+         "E-d6224b9431",
+         "E-1b40afb032"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v3_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9785,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score 0.00021 (low) weakens whole-image AI-generation suspicion but does not override local Tampered evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "Image-level TruFor band is high and same-region reliability band is high."
+      },
+      "spatial_analysis": {
+       "region_interior": "Objects appear natural but are covered by strong anomaly.",
+       "region_boundary": "No visible cutout, halo, or seam; transition is smooth.",
+       "surrounding_context": "Lighting, shadow, and perspective are consistent with the scene."
+      },
+      "hotspot_object_alignment": "The hotspot outline follows the object outlines.",
+      "expert_evidence_adoption": "Adopted TruFor evidence as sufficient for local Tampered.",
+      "counter_evidence": "No specific non-edit factor matches the hotspot.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         0,
+         0,
+         620,
+         539
+        ],
+        "reason": "Strong TruFor anomaly response (0.989) with high reliability (0.923) over the entire region.",
+        "evidence": [
+         "E-d6224b9431"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v4_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.9785,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score 0.0002 (low) weakens whole-image AI-generation suspicion but does not override local Tampered evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "Image-level TruFor band is high and same-region reliability is high."
+      },
+      "spatial_analysis": {
+       "region_interior": "Smooth plastic textures, consistent with real objects.",
+       "region_boundary": "Natural edges, no visible cutout or seam.",
+       "surrounding_context": "Consistent lighting and perspective with indoor scene."
+      },
+      "hotspot_object_alignment": "Aligned with object outlines, plausible whole-object splice/insertion.",
+      "expert_evidence_adoption": "Adopted TruFor evidence as sufficient for local Tampered.",
+      "counter_evidence": "None found; no watermark, texture, or artifact explains the anomaly.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         0,
+         0,
+         620,
+         539
+        ],
+        "reason": "Strong TruFor anomaly response with high reliability over the rubber duck and tape dispenser.",
+        "evidence": [
+         "E-d6224b9431"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     }
+    }
+   },
+   "truth": "Fake",
+   "truth_local": "Tampered",
+   "candidate_bbox": [
+    0,
+    0,
+    620,
+    539
+   ]
+  },
+  {
+   "sample_id": "eb_gen_026_bird__original",
+   "groups": {
+    "A": {
+     "122": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "The PROBE score of 0.9805 strongly suggests whole-image AI generation, but this does not override the local Uncertain assessment due to insufficient localized evidence.",
+      "pim_review": null,
+      "spatial_analysis": null,
+      "hotspot_object_alignment": null,
+      "expert_evidence_adoption": null,
+      "counter_evidence": null,
+      "suspicious_regions": [],
+      "certainty": "Low",
+      "raw_round2_parse_ok": true
+     },
+     "123_v1_1024": {
+      "round1_local": "Not tampered",
+      "final_local": "Not tampered",
+      "final_verdict": "Real",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score 0.9805 (high) suggests strong AI-generation suspicion, but this is a whole-image score and does not override the local evidence. Local evidence does not support tampering, so the overall verdict is Real.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor evidence is weak and unlocalized, but no specific non-edit explanation matches the hotspot. The coral structure appears natural, and no PIM review is needed."
+      },
+      "spatial_analysis": {
+       "region_interior": "The interior of the hotspot contains natural coral texture and structure, with no signs of artificial manipulation.",
+       "region_boundary": "The boundary of the hotspot does not clearly follow a specific object outline; the transition is gradual, which is plausible for natural coral formations.",
+       "surrounding_context": "The lighting, shadow, perspective, and color of the hotspot are consistent with the surrounding underwater environment, and the coral appears at a natural depth and scale."
+      },
+      "hotspot_object_alignment": "The hotspot does not align with a specific, well-defined object; it covers part of the coral reef, a natural element in the scene.",
+      "expert_evidence_adoption": "Adopted TruFor evidence as weak and unlocalized for local tampering, and no PIM review is needed.",
+      "counter_evidence": "No specific counter-evidence (e.g., watermark, natural edge, texture) matches the hotspot.",
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v2_1536": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "High PROBE score (0.98) supports whole-image AI-generation, but local evidence is insufficient to confirm tampering.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor evidence is weak and unreliable; no unresolved question remains."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural underwater gradient with no artifacts.",
+       "region_boundary": "No clear object outline; transition is diffuse.",
+       "surrounding_context": "Lighting and color consistent with underwater scene."
+      },
+      "hotspot_object_alignment": "No alignment with any specific object.",
+      "expert_evidence_adoption": "Adopted TruFor evidence as weak and unreliable.",
+      "counter_evidence": "No visible watermark, edge, texture, or artifact explains the hotspot.",
+      "suspicious_regions": [],
+      "certainty": "Low",
+      "raw_round2_parse_ok": true
+     },
+     "123_v3_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score 0.9805 (high band) supports whole-image AI-generation, consistent with local tampering.",
+      "pim_review": {
+       "needed": true,
+       "bbox": [
+        731,
+        114,
+        983,
+        593
+       ],
+       "question": "Does the PIM heatmap confirm the TruFor anomaly response over the bird?",
+       "reason": "Image-level TruFor band is lower (0.2-0.4), and same-region reliability is medium (0.4154)."
+      },
+      "spatial_analysis": {
+       "region_interior": "Smooth, uniform yellow color with no natural texture or pattern.",
+       "region_boundary": "Slight halo effect, no sharp edges or visible cutout.",
+       "surrounding_context": "Lighting and color inconsistent with the surrounding environment."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the bird's outline, covering the entire object.",
+      "expert_evidence_adoption": "Adopted TruFor evidence: medium response and reliability over the bird, with anomaly map showing high response.",
+      "counter_evidence": "No specific non-edit explanation found.",
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v4_1536": {
+      "round1_local": "Not tampered",
+      "final_local": "Not tampered",
+      "final_verdict": "Fake",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "High-band PROBE score (0.9805) supports overall Fake, overriding local Not tampered.",
+      "pim_review": {
+       "needed": true,
+       "bbox": [
+        731,
+        114,
+        983,
+        593
+       ],
+       "question": "Does the moderate anomaly response in this background region indicate local manipulation or is it a natural artifact?",
+       "reason": "Image-level TruFor band is lower (0.2112) and same-region reliability is medium (0.4154), triggering PIM review intent."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural underwater texture with no specific artifact.",
+       "region_boundary": "Diffuse response blending into background; no visible seam or halo.",
+       "surrounding_context": "Lighting and color consistent with underwater scene."
+      },
+      "hotspot_object_alignment": "The hotspot does not align with any specific object; it covers background.",
+      "expert_evidence_adoption": "Adopted TruFor evidence as weak and non-conclusive for local tampering.",
+      "counter_evidence": "No specific watermark, edge, texture, or artifact explains the anomaly.",
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     }
+    },
+    "B": {
+     "122": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "The PROBE score of 0.9805 (high) strongly supports whole-image AI-generation suspicion, but this does not override the local Uncertain assessment due to insufficient local evidence to confirm or refute editing.",
+      "pim_review": null,
+      "spatial_analysis": null,
+      "hotspot_object_alignment": null,
+      "expert_evidence_adoption": null,
+      "counter_evidence": null,
+      "suspicious_regions": [],
+      "certainty": "Low",
+      "raw_round2_parse_ok": true
+     },
+     "123_v1_1024": {
+      "round1_local": "Not tampered",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": true,
+      "local_revision_reason": null,
+      "probe_effect": "The PROBE score is 0.9805, which is in the 'high' range (0.8–1.0), indicating a strong suspicion of whole-image AI generation. However, this does not override the local evidence, which is weak and unlocalized. The PROBE score alone does not establish local tampering.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "The TruFor evidence is weak and unlocalized, but there is no specific region that requires PIM review. The hotspot does not align with a specific object, and the region appears natural."
+      },
+      "spatial_analysis": {
+       "region_interior": "The interior of the hotspot region shows a coral structure with natural branching patterns and coloration. The texture appears consistent with real coral, with no obvious signs of artificial or inconsistent patterns.",
+       "region_boundary": "The boundary of the hotspot does not clearly follow the outline of a specific object. The transition between the hotspot and surrounding areas is gradual, which is plausible for underwater lighting and water turbidity. There are no obvious seams or occlusion artifacts that would suggest a digital insertion.",
+       "surrounding_context": "The lighting, shadow, and color of the hotspot region are consistent with the surrounding underwater environment. The perspective and scale of the coral structure match the rest of the scene. The depth of field and color gradients are natural for an underwater photograph."
+      },
+      "hotspot_object_alignment": "The hotspot does not align with a specific, well-defined object. It covers a portion of the coral reef and surrounding water, which is a natural part of the scene.",
+      "expert_evidence_adoption": "The TruFor evidence is not strong enough to support a local tampering conclusion. The region appears natural and consistent with the underwater scene.",
+      "counter_evidence": "There is no specific watermark, natural edge, texture, compression artifact, or other non-edit factor that matches the hotspot. The coral structure within the hotspot appears natural and consistent with the surrounding reef.",
+      "suspicious_regions": [],
+      "certainty": "Low",
+      "raw_round2_parse_ok": true
+     },
+     "123_v2_1536": {
+      "round1_local": "Not tampered",
+      "final_local": "Not tampered",
+      "final_verdict": "Fake",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "High-band PROBE score (0.9805) strongly supports whole-image AI-generation, overriding weak local evidence.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor evidence is weak and not localized enough to require PIM review."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural water texture and coral structure without artifacts.",
+       "region_boundary": "No clear object outline; transitions blend with surrounding water and reef.",
+       "surrounding_context": "Lighting, color, and perspective match the underwater scene."
+      },
+      "hotspot_object_alignment": "The hotspot does not align with any specific object or structure.",
+      "expert_evidence_adoption": "Adopted TruFor local evidence and PROBE whole-image evidence.",
+      "counter_evidence": "No specific non-edit factor (watermark, texture, artifact) matches the hotspot.",
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v3_1536": {
+      "round1_local": "Uncertain",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": null,
+      "local_changed": true,
+      "local_revision_reason": "PROBE score is high (0.98), supporting whole-image AI generation, which requires Fake verdict if local evidence supports tampering.",
+      "probe_effect": "High PROBE score (0.98) supports whole-image AI generation, sufficient for Fake verdict unless a specific non-generation explanation is present.",
+      "pim_review": {
+       "needed": true,
+       "bbox": [
+        731,
+        114,
+        983,
+        593
+       ],
+       "question": "Does the TruFor hotspot region show any specific structural or material evidence that contradicts AI generation?",
+       "reason": "Image-level TruFor band is lower (0.2–0.4) and same-region reliability is medium (0.415), triggering PIM review intent."
+      },
+      "spatial_analysis": {
+       "region_interior": "The object has a smooth, uniform, cartoonish texture lacking natural biological detail.",
+       "region_boundary": "No visible cutout, halo, or shadow mismatch; the object blends into the background.",
+       "surrounding_context": "Lighting and color are consistent with the underwater scene, but the object's unnatural appearance suggests AI generation."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the bird-like object, which is the most anomalous element in the image.",
+      "expert_evidence_adoption": "Adopted TruFor's medium response and medium reliability over the object, and PROBE's high AI-generation score.",
+      "counter_evidence": "No visible watermark, natural edge, or compression artifact explains the anomaly.",
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v4_1536": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Fake",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "High-band PROBE score supports overall Fake, even with local Uncertain.",
+      "pim_review": {
+       "needed": true,
+       "bbox": [
+        731,
+        114,
+        983,
+        593
+       ],
+       "question": "Does the TruFor anomaly response in this region indicate local manipulation, given the medium reliability?",
+       "reason": "Image-level TruFor band is lower, and same-region reliability is medium, triggering PIM review intent."
+      },
+      "spatial_analysis": {
+       "region_interior": "Smooth, uniform texture on the bird-like object; natural coral texture around it.",
+       "region_boundary": "Edge continuity is plausible; no visible cutout, halo, or seam.",
+       "surrounding_context": "Lighting, shadow, perspective, scale, and color are consistent with the underwater environment."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the bird-like object and coral reef, following their natural outlines.",
+      "expert_evidence_adoption": "TruFor evidence is adopted; PROBE score is high but does not change local label.",
+      "counter_evidence": "No specific non-edit explanation matches the hotspot.",
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     }
+    }
+   },
+   "truth": "Fake",
+   "truth_local": "Not tampered",
+   "candidate_bbox": [
+    731,
+    114,
+    983,
+    593
+   ]
+  },
+  {
+   "sample_id": "autosplice__67476__edited",
+   "groups": {
+    "A": {
+     "122": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "The PROBE score of 0.9485 is high, strongly suggesting whole-image AI generation, but it does not address local content tampering. The local assessment is independent and remains Uncertain due to insufficient explanation for the TruFor anomaly.",
+      "pim_review": null,
+      "spatial_analysis": null,
+      "hotspot_object_alignment": null,
+      "expert_evidence_adoption": null,
+      "counter_evidence": null,
+      "suspicious_regions": [],
+      "certainty": "Low",
+      "raw_round2_parse_ok": true
+     },
+     "123_v1_1024": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "The PROBE score (0.9485) is high, indicating strong AI-generation suspicion, but this is a whole-image score and does not override the local evidence. The local evidence is not strong enough to confidently conclude tampering, so the overall verdict remains Uncertain.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "The TruFor evidence is localized to a specific region (c1) and has a medium reliability score, which is sufficient for a local assessment. No review is needed."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural-looking face, glasses, and patterned garment with consistent texture.",
+       "region_boundary": "The hotspot outline follows the natural contours of the subject's face and shoulders; no visible seams or edge discontinuities.",
+       "surrounding_context": "Subject is in front of a dark background with a microphone and podium; lighting and perspective are consistent with a stage setting."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the subject's face and upper torso, the main object in the image.",
+      "expert_evidence_adoption": "Adopted the TruFor evidence as weak to moderate, with medium reliability, but not sufficient for a confident Tampered verdict.",
+      "counter_evidence": "No specific watermark, natural edge, texture, or compression artifact is found that matches the hotspot and explains the anomaly.",
+      "suspicious_regions": [],
+      "certainty": "Medium",
+      "raw_round2_parse_ok": true
+     },
+     "123_v2_1536": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE score is high (0.9485), supporting whole-image AI-generation suspicion, but local evidence is uncertain.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor evidence is strong but reliability is medium; no unresolved question remains."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural facial features and clothing texture with no AI artifacts.",
+       "region_boundary": "Edge continuity matches the subject's natural contours without seams.",
+       "surrounding_context": "Stage lighting and dark background are consistent with a real scene."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the subject's head, shoulders, and upper torso.",
+      "expert_evidence_adoption": "Adopted TruFor's regional response and reliability, but no specific non-edit explanation found.",
+      "counter_evidence": "No visible watermark, natural edge, texture, or compression artifact explains the hotspot.",
+      "suspicious_regions": [],
+      "certainty": "Medium",
+      "raw_round2_parse_ok": true
+     },
+     "123_v3_1536": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "PROBE is high (0.9485), but no specific non-generation explanation is provided, so it does not override the local Uncertain.",
+      "pim_review": {
+       "needed": true,
+       "bbox": [
+        51,
+        313,
+        566,
+        573
+       ],
+       "question": "Does the strong regional response in this area indicate local manipulation, or is it explained by natural image properties?",
+       "reason": "Image-level TruFor band is middle (0.4–0.6) and same-region reliability is medium (0.414), triggering PIM review intent."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural skin texture and facial features with no artificial patterns.",
+       "region_boundary": "Smooth transition with no visible cutout, halo, or shadow mismatch.",
+       "surrounding_context": "Consistent lighting and perspective with no depth or scale inconsistencies."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the subject's face and upper torso outline.",
+      "expert_evidence_adoption": "Adopted TruFor evidence with medium reliability and no specific counter-evidence.",
+      "counter_evidence": "No visible watermark, edge, texture, or artifact explains the hotspot.",
+      "suspicious_regions": [],
+      "certainty": "Medium",
+      "raw_round2_parse_ok": true
+     },
+     "123_v4_1536": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Fake",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "High-band PROBE score (0.9485) supports overall Fake, but does not change local label or create local cutout.",
+      "pim_review": {
+       "needed": true,
+       "bbox": [
+        51,
+        313,
+        566,
+        573
+       ],
+       "question": "Is the strong regional response in the facial area due to local manipulation or a non-edit factor?",
+       "reason": "Image-level TruFor band is middle (0.4-0.6) and same-region reliability is medium (0.414), triggering PIM review intent."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural facial texture and structure within the hotspot.",
+       "region_boundary": "No visible cutout, halo, or seam; boundary follows facial outline plausibly.",
+       "surrounding_context": "Lighting, shadow, perspective, and scale are consistent with a real scene."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the facial region, the most salient object in the image.",
+      "expert_evidence_adoption": "Adopted TruFor evidence; no PIM review called.",
+      "counter_evidence": "No specific watermark, natural edge, texture, or compression artifact explains the anomaly.",
+      "suspicious_regions": [],
+      "certainty": "Medium",
+      "raw_round2_parse_ok": true
+     }
+    },
+    "B": {
+     "122": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Uncertain",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "The PROBE score of 0.9485 is high, indicating strong AI-generation suspicion, but this does not override the local Uncertain assessment due to insufficient localized evidence.",
+      "pim_review": null,
+      "spatial_analysis": null,
+      "hotspot_object_alignment": null,
+      "expert_evidence_adoption": null,
+      "counter_evidence": null,
+      "suspicious_regions": [],
+      "certainty": "Low",
+      "raw_round2_parse_ok": true
+     },
+     "123_v1_1024": {
+      "round1_local": "Tampered",
+      "final_local": null,
+      "final_verdict": null,
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": null,
+      "pim_review": null,
+      "spatial_analysis": null,
+      "hotspot_object_alignment": null,
+      "expert_evidence_adoption": null,
+      "counter_evidence": null,
+      "suspicious_regions": null,
+      "certainty": null,
+      "raw_round2_parse_ok": true
+     },
+     "123_v2_1536": {
+      "round1_local": "Tampered",
+      "final_local": "Tampered",
+      "final_verdict": "Fake",
+      "final_iou": 0.1678,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "High-band PROBE score (0.9485) supports overall Fake verdict, even though local tampering is present.",
+      "pim_review": {
+       "needed": false,
+       "bbox": null,
+       "question": null,
+       "reason": "TruFor evidence is strong and localized, with no unresolved question."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural facial features and clothing texture, consistent with a real photograph.",
+       "region_boundary": "The hotspot outline follows the subject's natural contours with plausible transitions.",
+       "surrounding_context": "Lighting, shadow, and perspective are consistent with a portrait scene."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the subject's head and upper torso, a whole object, with spatially consistent outline.",
+      "expert_evidence_adoption": "Adopted TruFor evidence as it is localized, strong, and has no specific non-edit explanation.",
+      "counter_evidence": "No visible watermark, logo, or natural artifact explains the anomaly response.",
+      "suspicious_regions": [
+       {
+        "bbox": [
+         51,
+         313,
+         566,
+         573
+        ],
+        "reason": "Strong TruFor anomaly response with medium reliability, no non-edit explanation.",
+        "evidence": [
+         "E-6fd078339b"
+        ]
+       }
+      ],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v3_1536": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Fake",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": "PROBE high-band score (0.95) is sufficient whole-image AI-generation evidence for Fake, overriding local Uncertain.",
+      "probe_effect": "High-band PROBE score (0.95) supports whole-image AI-generation, overriding local Uncertain.",
+      "pim_review": {
+       "needed": true,
+       "bbox": [
+        51,
+        313,
+        566,
+        573
+       ],
+       "question": "Does the TruFor hotspot (face) show a specific non-edit explanation (e.g., watermark, natural edge) that matches the anomaly?",
+       "reason": "Image-level TruFor band is middle (0.4–0.6) and same-region reliability is medium (0.41), triggering PIM review intent."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural skin texture, coherent facial features.",
+       "region_boundary": "Smooth transition with no visible cutout, halo, or seam.",
+       "surrounding_context": "Consistent lighting, perspective, and scale with the podium."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the face outline, suggesting content-related anomaly.",
+      "expert_evidence_adoption": "Adopted TruFor local evidence and PROBE whole-image evidence.",
+      "counter_evidence": "No specific non-edit explanation (e.g., watermark, natural edge) matches the hotspot.",
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     },
+     "123_v4_1536": {
+      "round1_local": "Uncertain",
+      "final_local": "Uncertain",
+      "final_verdict": "Fake",
+      "final_iou": null,
+      "local_changed": false,
+      "local_revision_reason": null,
+      "probe_effect": "High-band PROBE score (0.9485) supports overall Fake, even with local Uncertain.",
+      "pim_review": {
+       "needed": true,
+       "bbox": [
+        51,
+        313,
+        566,
+        573
+       ],
+       "question": "Is there a specific non-edit explanation for the strong anomaly response in the facial region?",
+       "reason": "Image-level TruFor band is middle and same-region reliability is medium, triggering PIM review intent."
+      },
+      "spatial_analysis": {
+       "region_interior": "Natural facial texture and structure within the hotspot.",
+       "region_boundary": "No visible cutout, halo, or seam; boundary transition is plausible.",
+       "surrounding_context": "Lighting, shadow, and perspective are consistent with the scene."
+      },
+      "hotspot_object_alignment": "The hotspot aligns with the facial region of the person in the image.",
+      "expert_evidence_adoption": "Adopted TruFor local evidence and PROBE whole-image evidence.",
+      "counter_evidence": "No specific non-edit explanation found for the anomaly response.",
+      "suspicious_regions": [],
+      "certainty": "High",
+      "raw_round2_parse_ok": true
+     }
+    }
+   },
+   "truth": "Fake",
+   "truth_local": "Tampered",
+   "candidate_bbox": [
+    51,
+    313,
+    566,
+    573
+   ]
+  }
+ ],
+ "system_prompt_sha256_16": "6b866ac2a3933a15",
+ "system_prompt_chars": 3752,
+ "truth_used_in_prompt": false
+}

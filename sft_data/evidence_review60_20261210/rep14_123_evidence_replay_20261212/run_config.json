@@ -1,0 +1,67 @@
+{
+  "schema": "evidence_replay/1",
+  "status": "completed",
+  "git_commit": "03fabf330d7fe249bd33066f0e99a5d271e8cee7",
+  "primary_run": "runs/v4_1536",
+  "command": "python scripts/run_replay_14122.py --out sft_data/evidence_review60_20261210/rep14_123_evidence_replay_20261212/runs/v4_1536 --max-new-tokens 1536",
+  "groups": {
+    "A": "TruFor+PROBE in round 1; final in round 2",
+    "B": "TruFor only in round 1; TruFor+PROBE in round 2"
+  },
+  "model": "Qwen/Qwen3-VL-8B-Instruct@0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "model_path": "/root/autodl-tmp/models/Qwen3-VL-8B-Instruct-current",
+  "model_variant": "instruct",
+  "inference_mode": "non-thinking",
+  "decoding": "greedy",
+  "max_new_tokens": 1536,
+  "n_sequences": 8,
+  "n_images": 4,
+  "samples": [
+    "columbia__canonxt_kodakdcs330_sub_11__edited",
+    "columbia__canong3_kodakdcs330_sub_04__edited",
+    "eb_gen_026_bird__original",
+    "autosplice__67476__edited"
+  ],
+  "evidence_source": "sft_data/evidence_review60_20261210/full60_rep14_115_20261212 (reused tokens/maps; no new expert call)",
+  "inputs_manifest": "sft_data/evidence_review60_20261210/rep14_123_evidence_replay_20261212/inputs/manifest.json",
+  "inputs_manifest_sha256_16": "a376a96a8d58a3ab",
+  "original_sources": "sft_data/evidence_review60_20261210/rep14_123_evidence_replay_20261212/inputs/original_sources.json",
+  "system_prompt_sha256_16": "6b866ac2a3933a15",
+  "system_prompt_chars": 3752,
+  "truth_used_in_prompt": false,
+  "pim_executed": false,
+  "pim_intent_schema": {
+    "needed": "true|false",
+    "bbox": "[ymin,xmin,ymax,xmax] normalized_0_1000 | null",
+    "question": "string | null",
+    "reason": "string"
+  },
+  "iterations": [
+    {
+      "run": "runs/v1_1024",
+      "max_new_tokens": 1024,
+      "status": "diagnostic",
+      "note": "67476 B truncated mid-report; PIM 0/8; 026 A local Not/overall Real"
+    },
+    {
+      "run": "runs/v2_1536",
+      "max_new_tokens": 1536,
+      "status": "diagnostic",
+      "note": "PIM 0/8; 026 A U, 67476 A U; 04 still says no visible seam"
+    },
+    {
+      "run": "runs/v3_1536",
+      "max_new_tokens": 1536,
+      "status": "diagnostic",
+      "note": "PIM 4/8 but 026 A/B local FP (bird/halo hallucination); 11 B/04 A missing bbox"
+    },
+    {
+      "run": "runs/v4_1536",
+      "max_new_tokens": 1536,
+      "status": "final",
+      "note": "8/8 overall Fake, 0 local FP, 0 local-T/non-Fake conflict, PIM 4/8; 04/11 boundary visual grounding still wrong"
+    }
+  ],
+  "started_at": "2026-12-12T15:13:17",
+  "finished_at": "2026-12-12T15:19:07"
+}
