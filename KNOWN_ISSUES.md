@@ -482,3 +482,17 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | M6 | 局部 T 与总体一致性 | **新回归** | `Columbia 19 edited` 在 TruFor 强证据下判 local T，随后又调 PROBE（0.012，Real），以“局部 T 与整图 Real 矛盾”判总体 Uncertain，违反 local T→overall Fake。closure_review 三次检测 `local_tampered_overall_not_fake`，只促成 PROBE 调用，未纠正标签；C/v1 均未出现该组合。这是最严重的单点错误，单靠提示词和现有软复核无法保证硬规则。 |
 | M7 | 未编辑原图的水印/高响应 | **更保守且不一致** | `024 original` 测 TruFor .830/.406，但把 Imagen 水印仅作口头说明，保留 U（C 为 Not）；`026 original` 三候选未指向明确编辑，U（C 为 Not）；`0824` TruFor .0158 仍 U（C 为 Not），而 `303` TruFor .0227 却判 Not。未编辑图局部 Not 3/8（C 4），U 5/8（C 4）；无局部误报。 |
 | M8 | 完整 60/200 图与 SFT | **未启动** | 本轮只做 16 图；快判、Thinking、SFT、200 图、main 合并均未做。 |
+
+## N. §14.115 C 完整 60 图深判基线评测（2026-12-12）
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| N1 | 60 图配置与可复现性 | **已执行，非逐样本复现** | 使用 §14.113.4 的 `/tmp/samples_60_abs.json`，C 的 Instruct 权重/提示词（`b261f28f`）/控制器/缓存/预算；`FORENSIC_VISIBLE_ARTIFACT_PATHS=full` 与 §14.115 证据投递一致；FIRST LOOK 关闭，LAST CHECK/candidate_exclusion 开启。60/60 完成，0 timeout/0 failed/0 format。新 16 子集总体仍 15/16、局部 T3，但 4 张局部标签与旧 C16 不同（024e T→U、026e Not→T、026 original Not→U、SD15 Not→U），说明 full session 路径投递不能逐样本复现。 |
+| N2 | 总体指标是否延续 | **没有超过 A** | C 总体 47/60（A 48）、弃权 10（7）、真图误报 1（3）、Fake 29（30）、局部 T 9/18（10）、局部 FP 0/42（4）、IoU 0.3912（0.4719）。C 的精度/成本更好：调用 106（132）、耗时 3788.3 s（8037.9）、无异常；但总体、Fake、局部 T、IoU、弃权都更差。 |
+| N3 | 16 张代表图与其余 44 张 | **16 提升，44 退步** | 16 张：C 15/16（A 13）、局部 T3（4）、局部 FP0（3）、IoU .2202（.4015）、调用26（38）；44 张：C 32/44（A 35）、Fake17（19）、弃权9（5）、局部 T6（6）、IoU .528（.528）、调用80（94）。16 的 +2 没有延续到 44，44 净 -3，主要损失是 Columbia canong3 11/18/04、016 edited 和若干 Real 转 U。 |
+| N4 | 局部漏检分类 | **测量触发为主** | 18 张编辑图：已采纳局部 T9（其中 3 张最终总体非 Fake）；未调用局部专家 3（44747、51724e、110）；专家未定位 1（63067，TruFor IoU .048，A 的 PIM 候选 .963）；已定位但弱 4（67476、canong3 15、045、024e）；已定位强证据未采纳 1（canong3 04，PIM/TruFor IoU .9785，最终 U/U）。强证据“未采纳”只有 1 例，主要瓶颈仍是调用/复核与总体映射。 |
+| N5 | PIM 首调/复核 | **首调 2，复核 0** | C PIM 2 次，全部首调：Columbia 19 首调成功 Fake/T（IoU .983），canong3 04 首调+PROBE+TruFor 仍 U/U（强证据未采纳）。复核 0 次；A 有 13 次复核（67476e/081e U→T 正确，026 original U→T 误报）。C 的“单专家可结案”抑制了复核，失去 67476e 等收益，但避免了 026 original 的 PIM 误报。 |
+| N6 | 局部 T、总体非 Fake | **3 例，0 例修正** | `Columbia canonxt 11 edited` U/T（turn2 触发补 PROBE，turn4 无新测量结案）、`canong3 18 edited` Real/T（turn3 触发后直接结案）、`016 edited` U/T（turn4 触发后直接结案）。另有 `canong3 04 edited` U/U（turn2 触发后把局部 T 退回 U，强证据丢失）。A 只有 1 例（Columbia 19）且未触发复核；C 的总体一致性更差。 |
+| N7 | 超时/格式失败/模型主动弃权 | **0/0/10** | 0 timeout、0 inference failed、0 format failure；模型主动弃权 10（A 7），包括 Glide、e283、0858、0857、44747 authentic、Columbia 11 authentic、Columbia 11 edited、canong3 04 edited、016 original、016 edited。弃权增加主要来自 Real 图和 local T 与 PROBE Real 冲突。 |
+| N8 | 是否锁定为深判开发基线 | **不适合直接锁定** | C 的 precision/efficiency 明显更好（真图 FP 3→1、局部 FP 4→0、调用 -20%、耗时 -53%、无异常），但总体 47<48、44 子集 32<35、局部 T 9<10、IoU .391<.472、弃权 10>7、最终冲突 3>1、局部覆盖 46<60、PIM 复核 0<13。建议先修硬规则 local T→Fake、恢复覆盖/PIM 复核，再重跑 60；当前 A 更接近总体/局部召回基线，但 A 也有 1 个未修正冲突和 4 个局部误报。 |
+| N9 | 200 图、快判、Thinking、SFT、main | **未启动** | 本轮只做 60 图评测和归档。 |

@@ -12525,3 +12525,178 @@ Qwen `0c351dd0`、baseline60 专家缓存、FIRST LOOK 关闭、LAST CHECK
    prompt_changes、prompt_deep、model_manifest）；v1 为恢复两条提示词
    契约句之前的诊断运行。完整 60/200 图、快判、Thinking、SFT、main
    合并未做。
+
+## §14.120 §14.115 C 完整 60 图深判基线评测
+
+1. **目标与配置**：在 `codex/deep-evidence-review` 上用 §14.115 C 的
+   Instruct 深判配置跑完整 §14.113.4 的 60 张开发图（24 Real / 36 Fake，
+   18 张局部 edited / 42 张 unedited）。沿用 C 的模型
+   `Qwen/Qwen3-VL-8B-Instruct@0c351dd0...`、C 提示词
+   （哈希 `b261f28f526fad42`，15,545 字符）、控制器、probe/trufor/pim
+   工具池、baseline60 专家缓存、greedy 1024 tokens 和单样本上限；
+   FIRST LOOK 关闭，LAST CHECK 与 candidate_exclusion 开启。证据投递
+   设置 `FORENSIC_VISIBLE_ARTIFACT_PATHS=full`，与 §14.115 C 的
+   session 相对路径一致；样本清单 `/tmp/samples_60_abs.json` 与
+   §14.113.4 相同；标签逻辑不改，末轮标签冲突只记录。运行代码提交
+   `4f30e960`，输出 `full60_rep14_115_20261212/`。
+
+2. **总体结果（A §14.113.4 vs C §14.115）**：
+
+   | 指标 | A | C | 变化 |
+   |---|---:|---:|---:|
+   | 总体判对 /60 | 48 | **47** | -1 |
+   | 总体弃权 | 7 | **10** | +3 |
+   | 模型主动弃权 | 7 | 10 | +3 |
+   | 超时 / 推理失败 / 格式失败 | 0/0/0 | 0/0/0 | 0 |
+   | 真图判对 /24 | 18 | 18 | 0 |
+   | 真图误报 | 3 | **1** | -2 |
+   | Fake 检出 /36 | 30 | **29** | -1 |
+   | 局部 Tampered /18 | 10 | **9** | -1 |
+   | 局部 Not /18 | 3 | 2 | -1 |
+   | 局部弃权 /18 | 5 | **7** | +2 |
+   | 局部误报 /42 | 4 | **0** | -4 |
+   | IoU | 0.4719 | **0.3912** | -0.0807 |
+   | 专家调用 | 132 | **106** | -26 |
+   | 模型轮次 | 309 | **245** | -64 |
+   | 局部覆盖 /60 | 60 | **46** | -14 |
+   | 编辑图覆盖 /18 | 18 | **15** | -3 |
+   | 未编辑图覆盖 /42 | 42 | **31** | -11 |
+   | PIM 调用 | 13 | **2** | -11 |
+   | PIM 首调 / 复核 | 0 / 13 | **2 / 0** | +2 / -13 |
+   | 局部 T / 总体非 Fake | 1 | **3** | +2 |
+   | 耗时 s | 8037.9 | **3788.3** | -4249.6 |
+
+   C 的生成 token 总量 92,824，截断调用 3、格式重试 3、重复疑似 21、
+   峰值显存 26.77 GB；60/60 完成，0 failures。C 的调用和耗时明显下降
+   （调用 -20%，耗时 -53%），真图误报和局部误报也明显下降；代价是
+   总体 -1、Fake -1、局部 T -1、IoU -0.08、弃权 +3、局部 T/总体非 Fake
+   冲突由 1 增至 3。
+
+3. **16 张代表图与其余 44 张**：
+
+   | 指标 | A 16 | C 16 | A 44 | C 44 |
+   |---|---:|---:|---:|---:|
+   | 总体判对 | 13 | **15** | 35 | **32** |
+   | 总体弃权 | 2 | 1 | 5 | **9** |
+   | 真图判对 | 2 | 3 | 16 | 15 |
+   | 真图误报 | 1 | 0 | 2 | 1 |
+   | Fake 检出 | 11 | 12 | 19 | **17** |
+   | 局部 Tampered | 4 | 3 | 6 | 6 |
+   | 局部弃权 | 2 | 5 | 3 | 2 |
+   | 局部误报 | 3 | 0 | 1 | 0 |
+   | IoU | 0.4015 | 0.2202 | 0.5282 | 0.5280 |
+   | 专家调用 | 38 | 26 | 94 | 80 |
+   | 局部覆盖 | 16 | 11 | 44 | 35 |
+   | PIM 调用 | 6 | 1 | 7 | 1 |
+   | 耗时 s | 2418.4 | 931.3 | 5619.5 | 2857.0 |
+
+   C 在原 16 张上总体 15/16，比 A 的 13/16 高 2；但其余 44 张只有
+   32/44，比 A 的 35/44 低 3。16 张的提升不能延续到其余样本，44 张的
+   损失主要来自 Columbia canong3 的 3 个编辑图（11、18、04）和
+   `016 edited`，以及若干 Real 图转为 Uncertain。
+   **原 16 张并非逐样本复现**：新 60 图的 16 子集总体仍为 15/16、
+   局部 T 仍为 3，但 4 张局部标签与旧 §14.115 C16 不同（024e T→U、
+   026e Not→T、026 original Not→U、SD15 Not→U）；总体不变，IoU
+   0.2085→0.2202。原因是 §14.115 的 full session 路径投递使 artifact
+   文件名随会话变化，属于证据路径的可复现性边界，不是策略改动。
+
+4. **逐图总体变化**：C 改对 6 张（Firefly U→Fake、0879 Fake/T→Real/
+   U、0824 Fake/T→Real/Not、41587 Real/U→Fake/T、51724 authentic
+   U→Real/U、Columbia 19 U/T→Fake/T）；改错 7 张（e283 Real→U、
+   0858 Real→U、Columbia 11 authentic Real→U、Columbia 11 edited
+   Fake/T→U/T、canong3 18 edited Fake/T→Real/T、canong3 04 edited
+   Fake/T→U/U、016 edited Fake/T→U/T）。其中 16 张内改对 3、改错 1
+   （净 +2）；44 张改对 3、改错 6（净 -3）。局部 T 改对 2 张
+   （41587、55762），改失 3 张（44747、67476、canong3 04）；局部
+   误报 4→0（SD15、0879、0824、026 original 均被修正）。
+
+5. **局部漏检分类**（18 张编辑图，C）：
+
+   | 类型 | 数量 | 样本 |
+   |---|---:|---|
+   | 已采纳（局部 T） | 9 | 41587、55762、Columbia 19、Columbia 11、canong3 18、canong3 13、081、026 edited、016 edited |
+   | 未调用局部专家 | 3 | 44747、51724 edited、110 |
+   | 专家未定位到编辑区 | 1 | 63067 |
+   | 已定位但证据弱 | 4 | 67476、canong3 15、045、024 edited |
+   | 已定位强证据但未采纳 | 1 | canong3 04 |
+
+   “已采纳”9 张中有 3 张最终总体非 Fake（11 U/T、18 Real/T、
+   016 U/T），所以真正 local T + overall Fake 只有 6 张。未调用局部
+   专家的 3 张中，44747 是 A 已采纳、C 退回 U；51724 edited 与 110
+   在 A 也未采纳，属于延续性漏检。专家未定位的 63067：TruFor 候选
+   IoU 0.048，A 的 PIM 候选 IoU 0.963 但 A 仍 U；C 未调 PIM，最终
+   局部 Not，漏检加深。已定位但弱的 67476：TruFor 候选 IoU 0.168、
+   响应 0.750/可靠性 0.414，A 用 PIM 复核后判 T，C 未复核、保持 U。
+   canong3 04 是唯一“已定位强证据但未采纳”：PIM IoU 0.9785、
+   TruFor IoU 0.9785/响应 0.989/可靠性 0.923，模型仍因 PROBE 0.00021
+   判总体 U，最终局部也退回 U。
+
+6. **PIM 首调与复核**：PIM 调用 **2 次，全部是首调；复核 0 次**。
+   A 是 0 次首调、13 次复核。C 的两个首调案例：
+   - `Columbia 19 edited`：PIM 首调，候选 IoU 0.9829、响应 0.964，
+     最终 Fake/T；修复了 A 的 Uncertain/T 冲突，是正面案例。
+   - `canong3 04 edited`：PIM 首调（0.9785/0.953），随后 PROBE
+     （0.00021，Real）和 TruFor（0.989/0.923），最终仍 U/U；强证据
+     未采纳。PIM 补充了与 TruFor 一致的强定位，但没有改变裁决。
+   由于复核 0 次，本轮没有“PIM 复核补充证据后改变局部裁决/定位”的
+   案例。A 的 13 次复核中，67476 edited、081 edited 由 U→T（正确），
+   026 original 由 U→T（误报）；C 没有复核，因而失去前两者的收益，
+   同时避免了 026 original 的误报。
+
+7. **局部 Tampered、总体非 Fake**：C 最终 **3 例**（A 1 例），
+   closure_review 共实际触发 4 例，0 例被修正：
+   - `Columbia canonxt 11 edited`：U/T；turn 2 触发，补调 PROBE
+     （0.0008，Real），turn 4 以“无新测量”结案，仍冲突。
+   - `canong3 18 edited`：Real/T；turn 3 触发，未补测，直接结案，
+     仍冲突。
+   - `016 edited`：U/T；turn 4 触发，未补测，直接结案，仍冲突。
+   - `canong3 04 edited`：最终 U/U；turn 2 触发，补调 PROBE 后把局部
+     从 T 退回 U，未形成最终冲突，但强证据被丢弃。
+   这 3 例都是“局部强证据 + PROBE 低分/Real”时，模型选择总体
+   Uncertain/Real 而不是执行 local T→Fake。closure_review 只能提示，
+   不能强制改标签；当前标签逻辑“末轮冲突只记录”因此留下了 3 个
+   最终冲突。与 A 的 1 例（Columbia 19，且 A 未触发复核）相比，C
+   的总体一致性更差。
+
+8. **异常与弃权**：超时 0、推理失败 0、格式失败 0；模型主动弃权
+   10 张（A 7）。10 张为 Glide、e283、0858、0857、44747 authentic、
+   Columbia 11 authentic、Columbia 11 edited、canong3 04 edited、
+   016 original、016 edited。其中 Columbia 11 edited、016 edited 是
+   local T/overall U 冲突，canong3 04 是强证据未采纳。C 的弃权增加
+   主要来自 Real 图和“局部 T 与 PROBE Real 冲突”的编辑图。
+
+9. **代表错例与正例**：
+   - 正例：`41587 edited` A 为 Real/U（强候选 IoU .66 未采纳），C
+     为 Fake/T；`Columbia 19` A U/T，C 用 PIM 首调得到 Fake/T，
+     IoU .983；`0879`、`0824` 从 A 的 Real 误报改为 Real/Not 或
+     Real/U；`SD15`、`026 original` 的局部误报被清除。
+   - 错例：`canong3 04` 双专家强定位 IoU .9785 仍 U/U；`11 edited`
+     TruFor .999/.993/.988、PROBE .0008 → U/T；`18 edited` TruFor
+     .998、PROBE 4.7e-5 → Real/T；`016 edited` TruFor .799/.765/
+     .507、PROBE .250 → U/T；`44747` 连局部工具都没调；`67476`、
+     `63067` 没有 PIM 复核，分别停在 U/Not；`e283`、`0858`、
+     `0857`、`44747 authentic`、`Columbia 11 authentic` 等 Real 图
+     转 U。
+   - 16 张内的代表：0858 从 A 的 Real/Not 退为 U/U；0824 从 A 的
+     Fake/T 改为 Real/Not；Columbia 19 从 A 的 U/T 改为 Fake/T；
+     51724 authentic 从 A 的 U/U 改为 Real/U。这些抵消后 16 张净 +2。
+
+10. **结论与基线建议**：**§14.115 C 目前不适合直接锁定为深判开发
+    基线。** 支持判断的指标是：总体 47/60（A 48），44 张子集 32/44
+    （A 35），局部 T 9/18（A 10），IoU 0.3912（A 0.4719），弃权
+    10（A 7），最终 local T/overall non-Fake 3（A 1），局部覆盖
+    46/60（A 60），PIM 复核 0（A 13）。C 的优势是精度和成本：真图
+    误报 1（A 3）、局部误报 0（A 4）、调用 106（A 132）、耗时
+    3788 s（A 8038 s），且无超时/格式失败；但这些收益不足以抵消
+    44 张总体 -3、局部 IoU -0.08、3 个最终冲突和覆盖/PIM 复核下降。
+    若项目必须现在冻结一个基线，A 在总体/局部召回和 IoU 上更接近
+    （但 A 也有 1 个未修正冲突和 4 个局部误报）；C 应作为“精度/
+    效率优先”的候选，先修硬规则冲突（local T→Fake）、恢复局部覆盖
+    与 PIM 复核，再重跑 60 图后决定是否锁定。不建议把当前 C 直接
+    作为后续 200 图/SFT 的基线。
+
+11. **产物**：`full60_rep14_115_20261212/`（records、traces、run.log、
+    run_config/run_meta、analysis/report、per_image、edited_cases、
+    pim_first、pim_review、conflicts、prompt_deep、model_manifest）。
+    运行代码 `4f30e960`；完整 200 图、快判、Thinking、SFT、main 合并
+    未做。
