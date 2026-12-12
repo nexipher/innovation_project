@@ -418,3 +418,18 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | G5 | AutoSplice 自主深判未采纳已返回的局部证据 | 待处理 | §14.112 的 20 张 AutoSplice 编辑图中，自主深判 correct 7、专家没测到 2、Agent 没调用 0、**模型没采纳 11**；多张已经调用了 TruFor/PIM 仍写成局部 Uncertain/Not tampered 或总体 Real/Uncertain。固定深判 correct 19/20，唯一剩余 `autosplice__41734__edited` 是两位专家都没有强证据。验收：同区 TruFor≥0.5 或 PIM 候选 IoU≥0.1 已返回时，局部 Tampered 采纳率提升且总体不降。 |
 | G6 | 固定深判在 GenImage/MNW 未编辑图上的局部误报 | 待处理 | §14.112 固定深判局部误报 42/140，其中 GenImage 14/40、MNW 13/40（两组相加新增 26/80）；局部召回虽从 28/60 提到 50/60，但这两组没有编辑真值。验收：降低未编辑图的局部 Tampered 误报，不牺牲 AutoSplice/Columbia 的局部召回。 |
 | G7 | EditBench 生成底图总体判定与水印误报 | 待处理 | §14.112 固定深判 EditBench 25/40，其中 14 张 generated original 判 Real、1 张 Uncertain；20 张生成原图有 10 张局部误报。部分样本带 `Imagen` / `Parti ImagenSR` 水印：`eb_gen_111_sawfish__original` 把水印高响应写成局部 Tampered，`eb_gen_073_dog__edited` 又把水印当作局部编辑的自然解释。验收：generated original 总体判 Fake；水印不作为局部 Tampered 证据，也不被用来否定真实局部编辑。 |
+
+## H. §14.127 深判新 Base 60 图回归（2026-12-12）
+
+`codex/deep-base-integration` 完成 60/60，0 runtime failures；总体 53/60、弃权 4、真图 FP 1/24、局部 T 8/18、局部 FP 3/42、IoU 0.3432、同时判对 32/60、调用 133。相对 main 总体持平，但同时判对、局部 T、IoU 均低；相对 §14.113.2 总体 +2，但同时判对 41→32、局部 T 11→8、IoU 0.433→0.343。**本轮不合入 main**，保留分支与产物。
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| H1 | AutoSplice 局部 Tampered 0/6 | 待处理 | 6 张编辑图全部未写 Tampered：44747/41587 有满足强档的 TruFor 候选（0.9030/0.8142、0.8768/0.7765），但被模型用“红熊猫毛发”“出租车自然结构”解释掉；67476（0.7504/0.4145 + PIM 0.8503/0.7905 同区）、55762（0.8539/0.5455）、63067（0.6049/0.5512）、51724 均落到 Uncertain/Not tampered。验收：同区强 TruFor≥0.75 且可靠性≥0.60 或 PIM≥0.90 已返回时，局部 Tampered 采纳率提升，且不把整图生成图误写成局部编辑。 |
+| H2 | 局部召回与总体 IoU 下降 | 待处理 | 当前 T 8/18，整体 IoU 0.3432；但已采纳的 8 张 bbox 平均 IoU 0.7723，高于 main 0.7032 和 §14.113.2 0.7087。10 张编辑图缺失预测按 0 计入，拉低总 IoU。验收：保持已检出 bbox 质量，提升 T 覆盖到 ≥11/18，且 AutoSplice 至少恢复 2 张。 |
+| H3 | 生成图局部 FP / 未编辑局部弃权 | 待处理 | GenImage 总体 12/12，但 836、Glide 写成局部 Tampered（真值无编辑掩码）；EditBench 026 original 也是局部 FP；GenImage/MNW 未编辑图局部 Uncertain 分别为 2/12、5/12。Glide 用 PIM-only c1（16.4% 全图、0.8376、无 reliability）在第 7 轮采纳，局部结案复核因 `model_turn_count >= MAX_MODEL_TURNS` 未触发。验收：PIM-only 无 reliability 且响应 <0.90 时不支持局部 Tampered；7 轮边界仍能执行强候选复核。 |
+| H4 | 真图 FP 与新弃权 | 待处理 | 唯一真图 FP 为 `autosplice__67476__authentic`（Fake/Not tampered；TruFor score 0.4056，PIM 大区域 0.8503），§14.113.2 同样 Fake；`mnw__Real__DIV2K_valid_HR__0857` 从 main/§14.113.2 的 Real 退为 Uncertain。验收：真图 FP 不高于 1/24，低 PROBE + 局部无强同区响应时优先给出局部 Not tampered 和总体 Real，而不是弃权。 |
+| H5 | 7 轮预算边界 | 待处理 | 5/60 样本用到 7 轮；MAX_MODEL_TURNS=6，LAST CHECK/局部结案复核条件使用 `< MAX_MODEL_TURNS`，第 7 轮只接受结案，不再触发复核。Glide 的局部 FP 由此漏掉。验收：预算边界仍能拒绝/复核不合法局部候选，或明确记录“预算耗尽未复核”并在指标中单列。 |
+| H6 | 截断、格式重试与耗时 | 待处理 | 157,694 generated tokens；18 次截断、20 次格式重试；5 张 7 轮、13 张 6 轮；总耗时 8190.7 s（136.5 s/图），高于 main 6262.3 s 和 §14.113.2 8030.6 s。验收：在不降总体/局部的前提下降低截断和重试；合入前给出单图 P95。 |
+| H7 | 最终一致性门本轮未被实际触发 | 已记录，待冲突样本覆盖 | 60/60 中 final conflicts 0、local downgrade 0、validation failed 0、corrected 0；所有 local Tampered 都与总体 Fake 一致。5 个定向测试覆盖纠正、拒绝工具、预算耗尽；但本轮没有生产冲突样本，不能以 0 失败推断纠正路径已在真实分布验证。 |
+| H8 | 快判隔离与记录口径 | 已完成 / 已记录 | fast prompt 仍为 27,754 chars / `7d4bfa117fab7a84`，fast 的 artifact 路径和 crop anchor 保持 main；全量 `pytest -q` 1865 passed、6 skipped。batch1 启动早于 `cde5813c`，records 无 `suspicious_regions`，分析从 trace 读取；batch1 与 batch2 的 deep 运行代码分别为 `d0484039`、`0dd290dc`（后者只隔离 fast），`run_meta.git_commit` 是批次结束时 HEAD，不是启动版本。 |
