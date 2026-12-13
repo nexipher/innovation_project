@@ -403,16 +403,66 @@ class EvidenceTokenizer:
                           "status", "scope", "score", "reading", "visual_artifacts",
                           "artifact_meaning", "map_coordinates", "artifact_layout")
 
-    @staticmethod
-    def visible_artifact_names(artifacts: Optional[List[str]]) -> List[str]:
-        """Stable artifact labels for the model, without session directories.
+    _ARTIFACT_ROLES = {
+        "model_original_crop": "original_crop",
+        "model_anomaly_map": "anomaly_map",
+        "model_confidence_map": "reliability_map",
+        "model_pim_anomaly_map": "anomaly_map",
+        "model_region": "region",
+        "anomaly": "anomaly_map",
+        "confidence": "reliability_map",
+        "original_crop": "original_crop",
+        "anomaly_map": "anomaly_map",
+        "confidence_map": "reliability_map",
+        "pim_anomaly_map": "anomaly_map",
+        "region": "region",
+    }
 
-        The rendered PNGs are delivered as actual images; the model only needs
-        a stable type/evidence label, never the local session path or the
-        dynamically generated directory.  Internal tokens keep full paths.
+    @classmethod
+    def visible_artifact_path(cls, path: str, evidence_id: Optional[str]) -> str:
+        """Return a stable, anonymous logical path for one artifact.
+
+        The model must not see sample names, dataset names, edited/original
+        markers, generator names, or session timestamps.  Evidence id is the
+        only per-item component; the role comes from a fixed allow-list, so an
+        unknown basename cannot leak through.
         """
-        return [os.path.basename(str(path)) for path in (artifacts or [])
-                if str(path).strip()]
+        safe_id = "".join(
+            ch for ch in str(evidence_id or "") if ch.isalnum() or ch in "-_"
+        ) or "unknown"
+        stem = os.path.splitext(os.path.basename(str(path)))[0]
+        suffix = "_" + str(evidence_id or "")
+        if evidence_id and stem.endswith(suffix):
+            stem = stem[:-len(suffix)]
+        if stem.startswith("model_"):
+            stem = stem[len("model_"):]
+        role = cls._ARTIFACT_ROLES.get(stem, "artifact")
+        return f"evidence/{safe_id}/{role}.png"
+
+    @classmethod
+    def visible_artifact_names(cls, artifacts: Optional[List[str]],
+                               evidence_id: Optional[str] = None) -> List[str]:
+        """Stable, anonymous logical labels for the model.
+
+        The rendered PNGs are delivered as actual images; the model only sees
+        a deterministic evidence/role path.  Internal tokens keep full paths.
+        Duplicate roles get an order suffix so the delivered image order is
+        unambiguous.
+        """
+        result = []
+        counts = {}
+        for path in (artifacts or []):
+            if not str(path).strip():
+                continue
+            logical = cls.visible_artifact_path(str(path), evidence_id)
+            prefix, filename = logical.rsplit("/", 1)
+            stem = filename[:-4] if filename.endswith(".png") else filename
+            count = counts.get((prefix, stem), 0) + 1
+            counts[(prefix, stem)] = count
+            if count > 1:
+                filename = f"{stem}_{count}.png"
+            result.append(f"{prefix}/{filename}")
+        return result
 
     @classmethod
     def model_visible(cls, token: dict, request_mode: str = "deep") -> dict:
@@ -733,9 +783,21 @@ class EvidenceTokenizer:
                 }
             artifacts = token.get("visual_artifacts")
             if artifacts:
-                visible["visual_artifacts"] = (
-                    cls.visible_artifact_names(artifacts)
-                    if request_mode == "deep" else list(artifacts))
+                if request_mode == "deep":
+                    visible_paths = cls.visible_artifact_names(
+                        artifacts, token.get("evidence_id"))
+                    display_map = {
+                        item["actual"]: item for item in
+                        (token.get("artifact_display_map") or [])
+                        if isinstance(item, dict) and "actual" in item
+                    }
+                    for actual, shown in zip(artifacts, visible_paths):
+                        display_map[str(actual)] = {
+                            "actual": str(actual), "visible": shown}
+                    token["artifact_display_map"] = list(display_map.values())
+                    visible["visual_artifacts"] = visible_paths
+                else:
+                    visible["visual_artifacts"] = list(artifacts)
                 has_confidence = any(
                     "confidence" in str(key) for key in layout_source)
                 aligned = bool(token.get("aligned_evidence")) or any(
@@ -984,9 +1046,21 @@ class EvidenceTokenizer:
         }
         artifacts = token.get("visual_artifacts")
         if artifacts:
-            visible["visual_artifacts"] = (
-                cls.visible_artifact_names(artifacts)
-                if request_mode == "deep" else list(artifacts))
+            if request_mode == "deep":
+                visible_paths = cls.visible_artifact_names(
+                    artifacts, token.get("evidence_id"))
+                display_map = {
+                    item["actual"]: item for item in
+                    (token.get("artifact_display_map") or [])
+                    if isinstance(item, dict) and "actual" in item
+                }
+                for actual, shown in zip(artifacts, visible_paths):
+                    display_map[str(actual)] = {
+                        "actual": str(actual), "visible": shown}
+                token["artifact_display_map"] = list(display_map.values())
+                visible["visual_artifacts"] = visible_paths
+            else:
+                visible["visual_artifacts"] = list(artifacts)
             visible["artifact_meaning"] = (
                 "工具生成的可视化证据图（随该 token 一起投送给模型）。用它们检查"
                 "局部证据，例如 map/conf；高响应是候选而非证明，低 conf 表示该区域"

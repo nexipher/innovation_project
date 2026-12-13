@@ -1876,6 +1876,20 @@ class ForensicStateMachine:
                             # Fallback for experts without a region renderer.
                             evidence_token["visual_artifacts"] = artifact_rels[1:]
 
+                    if self._request_mode == "deep" and artifact_rels:
+                        # Keep the real filesystem path and the anonymous
+                        # model-visible path together in the internal token.
+                        # The model sees only the latter; image loading below
+                        # still uses `artifact_rels`.
+                        evidence_token["artifact_display_map"] = [
+                            {
+                                "actual": str(rel),
+                                "visible": EvidenceTokenizer.visible_artifact_path(
+                                    str(rel), evidence_token.get("evidence_id")),
+                            }
+                            for rel in artifact_rels
+                        ]
+
                     # New evidence presentation: when the model supplied a
                     # concrete suspicious bbox and the expert exposes the
                     # delivered maps, add a region-level summary computed from

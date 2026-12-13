@@ -9,19 +9,50 @@ from tests.test_deep_local_hint import _Expert, _Scripted, CALL_TRUFOR, DEEP_FAK
 from utils.logger import SessionLogger
 
 
-def test_visible_artifacts_use_stable_basenames():
-    token = {"visual_artifacts": [
-        "traces/evidence/session_20261212_1/model_anomaly_E-1.png",
-        "traces/evidence/session_20261212_1/model_confidence_E-1.png",
-    ]}
+def test_visible_artifacts_use_anonymous_logical_paths():
+    token = {
+        "evidence_id": "E-1",
+        "visual_artifacts": [
+            "traces/evidence/session_20261212_1/model_anomaly_E-1.png",
+            "traces/evidence/session_20261212_1/model_confidence_E-1.png",
+        ],
+    }
     assert EvidenceTokenizer.visible_artifact_names(
-        token["visual_artifacts"]) == [
-            "model_anomaly_E-1.png", "model_confidence_E-1.png"]
+        token["visual_artifacts"], token["evidence_id"]) == [
+            "evidence/E-1/anomaly_map.png",
+            "evidence/E-1/reliability_map.png"]
     deep = EvidenceTokenizer.model_visible(token, request_mode="deep")
     fast = EvidenceTokenizer.model_visible(token, request_mode="fast")
     assert deep["visual_artifacts"] == [
-        "model_anomaly_E-1.png", "model_confidence_E-1.png"]
+        "evidence/E-1/anomaly_map.png",
+        "evidence/E-1/reliability_map.png"]
     assert fast["visual_artifacts"] == token["visual_artifacts"]
+    assert token["artifact_display_map"] == [
+        {"actual": token["visual_artifacts"][0],
+         "visible": "evidence/E-1/anomaly_map.png"},
+        {"actual": token["visual_artifacts"][1],
+         "visible": "evidence/E-1/reliability_map.png"},
+    ]
+
+
+def test_unknown_artifact_names_and_duplicate_roles_do_not_leak():
+    token = {
+        "evidence_id": "E-deadbeef",
+        "visual_artifacts": [
+            "traces/evidence/session_x/edited_original_midjourney_E-deadbeef.png",
+            "traces/evidence/session_x/model_anomaly_map_E-deadbeef.png",
+            "traces/evidence/session_x/model_anomaly_map_E-deadbeef.png",
+        ],
+    }
+    visible = EvidenceTokenizer.model_visible(token, request_mode="deep")
+    assert visible["visual_artifacts"] == [
+        "evidence/E-deadbeef/artifact.png",
+        "evidence/E-deadbeef/anomaly_map.png",
+        "evidence/E-deadbeef/anomaly_map_2.png",
+    ]
+    joined = " ".join(visible["visual_artifacts"])
+    assert "edited" not in joined and "original" not in joined
+    assert "midjourney" not in joined and "session" not in joined
 
 
 class _CropExpert(_Expert):
@@ -49,3 +80,30 @@ def test_local_visual_crop_is_anchored_on_expert_candidate(tmp_path):
     result = fsm.run(str(path), "Fake")
     assert result["final_verdict"]["verdict"] == "Fake"
     assert expert.crop_args == [(None, None)]
+
+
+def test_display_map_keeps_actual_original_crop_mapping():
+    token = {
+        "evidence_id": "E-1",
+        "visual_artifacts": [
+            "traces/x/model_anomaly_map_E-1.png",
+            "traces/x/model_confidence_map_E-1.png",
+        ],
+        "artifact_display_map": [
+            {"actual": "traces/x/model_original_crop_E-1.png",
+             "visible": "evidence/E-1/original_crop.png"},
+            {"actual": "traces/x/model_anomaly_map_E-1.png",
+             "visible": "evidence/E-1/anomaly_map.png"},
+            {"actual": "traces/x/model_confidence_map_E-1.png",
+             "visible": "evidence/E-1/reliability_map.png"},
+        ],
+    }
+    EvidenceTokenizer.model_visible(token, request_mode="deep")
+    assert token["artifact_display_map"] == [
+        {"actual": "traces/x/model_original_crop_E-1.png",
+         "visible": "evidence/E-1/original_crop.png"},
+        {"actual": "traces/x/model_anomaly_map_E-1.png",
+         "visible": "evidence/E-1/anomaly_map.png"},
+        {"actual": "traces/x/model_confidence_map_E-1.png",
+         "visible": "evidence/E-1/reliability_map.png"},
+    ]
