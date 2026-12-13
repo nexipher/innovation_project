@@ -138,6 +138,12 @@ def prompt_kind(a: str, b: str) -> str:
         return re.sub(r'traces/evidence/[^/]+/', '', text)
     if strip_artifact_prefix(a) == strip_artifact_prefix(b):
         return 'artifact_path_only'
+    # E-group logical paths change role names as well as the prefix.  Normalize
+    # any quoted .png path so a visual_artifacts-only change is still visible as
+    # a path change rather than being mislabeled as a layout change.
+    png_re = re.compile(r'"(?:[^"\\]|\\.)*\.png"')
+    if png_re.sub('"ARTIFACT"', a) == png_re.sub('"ARTIFACT"', b):
+        return 'artifact_path_only'
     if '"artifact_layout"' in a and '"artifact_layout"' in b:
         # A coarse signal; exact field-level diagnosis is in local_diff.
         return 'layout_or_regions'

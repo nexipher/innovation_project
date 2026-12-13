@@ -1,0 +1,62 @@
+{
+  "schema": "deep_base_14129_config/1",
+  "purpose": "Remove label-leaking artifact paths from deep evidence delivery; validate anonymous logical paths on 13 diagnostic images, then run the full 60-image regression.",
+  "branch": "codex/deep-base-integration",
+  "runtime_commit": "03b3e255",
+  "base_commit_14_127": "b8038797",
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "decoding": "greedy",
+  "do_sample": false,
+  "inference_mode": "non-thinking",
+  "max_new_tokens": 1024,
+  "first_look": false,
+  "last_check": true,
+  "candidate_exclusion": true,
+  "tools": ["probe", "trufor", "pim"],
+  "context_margin": 0,
+  "expert_cache": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER 32760 MiB",
+  "driver": "580.105.08",
+  "cuda": "12.4",
+  "torch": "2.5.1+cu124",
+  "transformers": "5.14.0",
+  "cudnn": 90100,
+  "attention": "sdpa",
+  "prompt": {
+    "sha16": "c5236351e347a021",
+    "chars": 41654
+  },
+  "path_delivery": {
+    "visible_template": "evidence/{evidence_id}/{role}.png",
+    "roles": ["original_crop", "anomaly_map", "reliability_map", "region", "artifact"],
+    "actual_paths": "internal artifact paths; image loading unchanged",
+    "trace_mapping": "evidence_chain[*].artifact_display_map = [{actual, visible}]",
+    "fast_mode": "unchanged; fast visual_artifacts keep full paths"
+  },
+  "samples": {
+    "diagnostic": "sft_data/deep_base_14128_20261212/samples_13.json",
+    "full": "sft_data/deep_base_14129_20261213/samples_60.json",
+    "batches": "samples_batch1.json / samples_batch2.json"
+  },
+  "runs": {
+    "E13": {"out": "E13", "n": 13, "failed": 0, "started_at": "2026-12-13T10:26:33", "finished_at": "2026-12-13T10:58:20", "elapsed_s": 1902.5},
+    "E60_batch1": {"out": "E60/batch1", "n": 30, "failed": 0, "started_at": "2026-12-13T11:10:18", "finished_at": "2026-12-13T12:14:58", "elapsed_s": 3870.3},
+    "E60_batch2": {"out": "E60/batch2", "n": 30, "failed": 0, "started_at": "2026-12-13T12:15:07", "finished_at": "2026-12-13T13:38:36", "elapsed_s": 4999.1}
+  },
+  "results": {
+    "E13": {"correct": 11, "local_t": 2, "local_fp": 1, "local_abstain": 3, "both": 7, "iou_bbox": 0.2706, "calls": 28, "elapsed_s": 1902.5},
+    "E60": {"correct": 51, "abstain": 5, "real_fp": 2, "fake_detected": 32, "local_t": 10, "local_fp": 4, "local_abstain_edited": 3, "local_abstain_unedited": 10, "unedited_local_correct": 28, "both": 36, "iou_bbox": 0.3863, "iou_pixel": 0.3466, "calls": 131, "pim_calls": 13, "turns": 308, "generated_tokens": 172021, "truncated_calls": 28, "format_retries": 29, "elapsed_s": 8869.4, "format_exhausted_samples": 2}
+  },
+  "path_audit": {
+    "E13": "sft_data/deep_base_14129_20261213/analysis/path_audit_E13.json",
+    "E60": "sft_data/deep_base_14129_20261213/analysis/path_audit_E60.json",
+    "result_E60": "131 evidence tokens / 133 visible paths, 133 anonymous, 0 leak hits"
+  },
+  "format_exhausted": [
+    {"sample_id": "autosplice__51724__authentic", "verdict": "Uncertain", "local": null, "format_retries": 9, "truncated_calls": 9, "elapsed_s": 684.54},
+    {"sample_id": "eb_gen_045_letter_style_outdoor__edited", "verdict": "Uncertain", "local": null, "format_retries": 4, "truncated_calls": 3, "elapsed_s": 411.73}
+  ],
+  "recommendation": "do_not_merge_main_yet; anonymous path delivery is correct and leak-free, but E60 is 51/60 with 2 real FPs and 2 format-exhausted samples; fix format stability and local adoption before calling it the new baseline."
+}
