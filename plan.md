@@ -11530,3 +11530,42 @@ trace 和评测脚本留在实验分支 `exp/base-eval-20261208`（结果提交
    - 路径文本影响是双向的：D 在 0824/0858 上改对，但在其余路径样本上改坏；正式方案不能用“basename 更保守”概括。
 8. **正式管线建议**：模型可见路径改为稳定、样本作用域的逻辑路径（如 `evidence/{sample_id}/{evidence_id}/{role}.png`），保留目录层级，不使用 session 时间戳，也不使用裸 basename；实际文件读取走内部映射，trace 同时记录显示路径与实际路径。该路径模板必须先在 13 图 A/B/C/D 口径验证，再跑 60 图。候选裁剪需先查清 eb110 的大区域/水印覆盖，考虑面积上限或回退历史裁剪语义。**§14.127 在路径和裁剪修正前暂不合入 main。**
 9. **验证**：新增 `scripts/prepare_14_128.py`、`scripts/run_deep_path_diag.py`、`scripts/analyze_14_128.py`；产物在 `sft_data/deep_base_14128_20261212/`（samples/prefixes、B/C/C_repeat3 records/traces、summary/per_sample/first_divergence/input_diff/report/conclusion）。全量 `pytest -q` **1865 passed, 6 skipped**；脚本 `py_compile` 通过。
+
+## §14.129 匿名证据路径与新深判 Base（2026-12-13）
+
+1. **目标**：解决 §14.128 发现的证据路径敏感性，并消除历史 full path 可能暴露类别信息的风险；建立可审计的匿名逻辑路径投递，再跑 13 图诊断和完整 60 图回归。保留 §14.127 候选裁剪、最终标签一致性校验和其他工程修复；快判不变，不改深判提示词策略、控制器规则、专家分数、阈值和调用策略。
+2. **实现**：
+   - `state_machine/evidence_tokenizer.py` deep 分支把 `visual_artifacts` 改为 `evidence/{evidence_id}/{role}.png`；role 只允许 `original_crop`/`anomaly_map`/`reliability_map`/`region`/`artifact`，未知 basename 落到 `artifact`，重复 role 加顺序后缀。
+   - 模型可见路径不含 sample_id、原始文件名、数据集名、生成器名、`edited`/`original`/`authentic`/`spliced` 或 session 时间戳；evidence_id 为 `E-<hex>`。
+   - 实际图片仍从内部 `artifact_rels` 读取；`state_machine/controller.py` 在内部 token 记录 `artifact_display_map=[{actual, visible}]`。快判仍保留完整路径。
+   - 新增 `scripts/audit_14_129_paths.py` 审计 prompt_text/可见路径；新增 `scripts/analyze_14_129.py` 与 `scripts/analyze_14_129_e13.py`。代码运行提交 `03b3e255`。
+3. **13 图诊断（A/B/C/D/E）**：E 使用匿名路径；A/B/C/D 复用 §14.128。结果：
+
+| 组 | 总体 | 局部T | 局部FP | 局部弃权 | 同时判对 | IoU | 调用 | 耗时s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A 历史 §14.113.2 | 11/13 | 3 | 1 | 1 | 11/13 | 0.5365 | 28 | 1840.0 |
+| B 当前GPU+历史代码/路径 | 11/13 | 3 | 1 | 1 | 11/13 | 0.5365 | 28 | 1936.6 |
+| C 当前代码+历史路径 | 11/13 | 3 | 1 | 2 | 10/13 | 0.5365 | 28 | 1916.1 |
+| D §14.127 basename | 12/13 | 0 | 0 | 10 | 2/13 | 0.0 | 28 | 1646.1 |
+| E §14.129 匿名路径 | 11/13 | 2 | 1 | 3 | 7/13 | 0.2706 | 28 | 1902.5 |
+
+E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb110 回到 Not（C/D 为 Uncertain）；Columbia sub04 authentic 新增 Fake/Tampered 真图 FP；0824/0858 保住总体改善但 0824 局部为 Uncertain。E 相对 A/D 的首次分歧均在首次局部判决（call 3，0857 call 4），12 张仅路径文本，eb110 为路径+裁剪/布局。E 的 28 条可见路径全部匿名（28/28，0 命中）。
+4. **60 图完整回归**：E13 完成后直接分两批各 30 张；batch1 11:10:18–12:14:58（3870.3 s），batch2 12:15:07–13:38:36（4999.1 s），60/60、0 runtime failures。主表：
+
+| arm | 总体 | 弃权 | 真图FP | Fake检出 | 局部T | 局部FP | 编辑局部弃权 | 同时判对 | bbox IoU | pixel IoU | 调用 | 耗时s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| main §14.100 | **53/60** | 3 | 2/24 | 33/36 | 9/18 | 6/42 | 5/18 | 33/60 | .3516 | .3104 | 157 | 6262.3 |
+| §14.113.2 | 51/60 | 5 | 2/24 | 32/36 | **11/18** | **2/42** | **1/18** | **41/60** | **.4331** | **.3817** | 127 | 8030.6 |
+| §14.127 basename | **53/60** | 4 | **1/24** | 33/36 | 8/18 | 3/42 | 7/18 | 32/60 | .3432 | .3015 | 133 | 8190.7 |
+| **E §14.129** | 51/60 | 5 | 2/24 | 32/36 | 10/18 | 4/42 | 3/18 | 36/60 | .3863 | .3466 | 131 | 8869.4 |
+
+- E 相对 main：总体 -2（53→51）、both +3（33→36）、局部T +1（9→10）、局部FP -2（6→4）、bbox/pixel IoU +.035/+.036、真图FP 2=2、弃权 +2。
+- E 相对 §14.113.2：总体持平 51、both -5（41→36）、局部T -1（11→10）、局部FP +2（2→4）、IoU 下降、真图FP 2=2。
+- E 相对 §14.127：总体 -2（53→51）、both +4（32→36）、局部T +2（8→10）、局部FP +1（3→4）、IoU 上升、真图FP 1→2；new_wrong 2（Columbia sub04 authentic、EditBench 045 edited），new_correct 0。
+- 五数据集：GenImage 12/12（局部FP 2，both10）、MNW 11/12（both5）、AutoSplice 8/12（局部T仅1/6，IoU .0279）、Columbia 10/12（局部T5/6，新增 sub04 真图FP）、EditBench 10/12（局部T4/6，045 edited 格式耗尽）。
+- 行为：首调 probe 57/trufor 3/pim 0；调用 131（单/双/三 2/45/13）；PIM 13；轮次 308、generated tokens 172,021、截断 28、格式重试 29；总耗时 8869.4 s（147.8 s/图）。**2 个 format-exhausted**：`autosplice__51724__authentic`（9 retries/9 trunc，684.5s，verdict Uncertain/local null）、`eb_gen_045_letter_style_outdoor__edited`（4/3，411.7s，Uncertain/null）；`failures.json` 均为 0，但最终无 parseable conclusion，按 Uncertain 计入指标。
+- 路径审计：E60 131 evidence tokens、133 条可见路径，**133/133 匿名、0 泄漏命中**；prompt_text 无 sample_id/source_id、traces/evidence、session、.jpg、dataset 命中。E13 28/28。
+5. **结论**：匿名路径投递正确且无可见标签泄漏，但 E60 总体 51/60，低于 main/§14.127 的 53；both 36 高于 main 33/§14.127 32，但低于 §14.113.2 41；局部 T 10 高于 main 9/§14.127 8，但低于 §14.113.2 11；局部 FP 4 高于 §14.113.2 2；真图 FP 2（67476 authentic 延续，sub04 authentic 新增）。2 个格式耗尽直接造成 2 张总体错误，不能接受。**E 暂不作为新深判基线，不合入 main。**
+6. **历史路径泄露登记**：历史 full `visual_artifacts` 路径可能含 edited/original/authentic/spliced、生成器名、sample/session 名。受影响版本至少 §14.100 main（`41cb7b67`/`86972a32`）、§14.113.1（`fd6ed26b`）、§14.113.2（`9787587f`/`77a48d68`）、§14.113.4（`e3131957`）、§14.115/§14.120（`b4b1a02e`）、§14.127（basename，无 sample 名但路径形态本身仍有影响）。受影响范围包括上述 60 图和 §14.112 的 200 图系列及其他使用 full visual_artifacts 的深判运行。历史结果保留，**不直接认定模型利用了标签**，但这些结果不能当作“无路径信息”的干净基线；需逐版本审计并优先用匿名路径重跑关键基线。
+7. **后续**：保留匿名路径、`artifact_display_map`、真实/可见路径分离、最终标签一致性门和记录 schema；先修 1024-token 格式耗尽/`local=null`，再修 AutoSplice 强候选采纳、Columbia sub04/67476 真图 FP，重跑 60；达到总体 ≥main/§14.127、both 明显高于 36、局部 T≥11、局部 FP≤2 后再讨论新基线和 main 合并。本轮不合并 main、不重跑 200、不训练/SFT/改 synthesis。
+8. **验证**：`pytest -q` **1867 passed, 6 skipped**；新增匿名路径/重复 role/映射测试；`audit_14_129_paths.py` E13/E60 均 `ok`。

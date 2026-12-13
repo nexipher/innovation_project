@@ -445,3 +445,17 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | I3 | 历史 GPU/软件环境未记录 | 已记录，无法回填 | §14.113.2 run_meta/full60.log 没有 GPU、driver、CUDA、torch、transformers 记录；只能确认 model revision、BF16、greedy、non-thinking、1024 tokens。当前环境为 RTX 4080 SUPER、driver 580.105.08、CUDA 12.4、torch 2.5.1+cu124、transformers 5.14.0、cuDNN 90100、attention `sdpa`。由于 B 在当前环境 13/13 精确复现 A，GPU/环境不是本轮差异主因；但历史值仍标记未知。后续 run_meta 必须记录完整环境。 |
 | I4 | 同环境稳定性已验证 3/3 | 已完成 | C 重复 3 张（44747/67476/eb024 edited）：prompt/raw/局部证据 3/3 完全一致，说明当前 greedy 解码稳定；B 13/13 精确复现 A。不能把本轮路径效应归因于采样随机性。 |
 | I5 | 最终一致性门在本诊断中未实际触发 | 已记录，待生产冲突覆盖 | C 在 12/13 与 A 完全一致，eb110 仅裁剪差异；13 张中没有 `local Tampered + overall != Fake` 的最终冲突，校验门未改写/失败。可保留为防护与可观测性，但不能以本诊断证明其纠正效果。 |
+
+## J. §14.129 匿名证据路径与新深判 Base（2026-12-13）
+
+匿名路径投递完成并通过审计；E60 为 51/60、both 36/60、局部 T 10/18、局部 FP 4/42、真图 FP 2/24、bbox/pixel IoU 0.3863/0.3466、131 调用、8869.4 s。相对 main/§14.127 总体 -2；相对 §14.113.2 both -5、局部 T -1、局部 FP +2。**本轮不合入 main，E 暂不作为新深判基线。**
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| J1 | 历史完整路径可能含类别/生成器信息 | 已登记，待逐版本审计 | 历史 full `visual_artifacts` 路径可能含 edited/original/authentic/spliced、生成器名、sample/session 名。受影响版本至少：§14.100 main（41cb7b67/86972a32）、§14.113.1（fd6ed26b）、§14.113.2（9787587f/77a48d68）、§14.113.4（e3131957）、§14.115/§14.120（b4b1a02e）、§14.127（basename；无 sample 名但路径形态仍影响输出）。待核查范围包括上述 60 图与 §14.112 的 200 图系列及其他 full visual_artifacts 深判运行。历史结果保留，不直接认定模型利用了标签；不能作为“无路径信息”的干净基线。 |
+| J2 | 匿名路径 E 未达到新基线/合入门槛 | 待处理 | E60 51/60，低于 main/§14.127 53；both 36 高于 main 33/§14.127 32，但低于 §14.113.2 41；局部 T 10 低于 §14.113.2 11，局部 FP 4 高于 2；真图 FP 2（67476 authentic 延续、sub04 authentic 新增）。验收：先修 J3–J5，再以匿名路径重跑 60；总体 ≥main/§14.127、both 明显高于 36、局部 T≥11、局部 FP≤2 后才讨论新基线和 main 合并。 |
+| J3 | 1024-token 格式耗尽导致 local=null | 待处理 | `autosplice__51724__authentic`：9 次格式重试、9 次截断、684.5 s，最终 Uncertain/local null；`eb_gen_045_letter_style_outdoor__edited`：4/3、411.7 s，Uncertain/null。两者均按 Uncertain 计入指标；`failures.json` 为 0，但最终无 parseable conclusion。验收：降低截断/重试，或更早触发结案兜底；生产管线不得返回 local=null。 |
+| J4 | 真图 FP 新增 | 待处理 | E 的真图 FP 为 67476 authentic（Fake/Uncertain，TruFor 0.4056 + PIM 大区域 0.8503）和 Columbia sub04 authentic（Fake/Tampered；A/C Real/Not，D Real/Uncertain）。验收：真图 FP ≤1/24，且匿名路径不产生新的整图或局部误报。 |
+| J5 | AutoSplice 局部采纳仍差 | 待处理 | E 局部 T 仅 1/6（67476 edited）；44747（TruFor 0.9030/0.8142）、41587（0.8768/0.7765）、55762（0.8539/0.5455）、63067、51724 均未采纳/未检出；41587/sub15 总体仍 Real。验收：同区强 TruFor 已返回时局部 T 采纳率提升；区分定位问题、模型解释问题和结案问题。 |
+| J6 | 最终一致性门在生产冲突上仍未验证 | 已记录 | E60 的 local T 均与 overall Fake 一致，未出现 `local Tampered + overall != Fake` 的最终冲突；校验门未改写/失败。定向测试覆盖纠正/拒绝工具/预算耗尽，但不能把本轮 0 失败当作真实分布验证。 |
+| J7 | 匿名路径审计通过 | 已完成 | E60 131 个 evidence token、133 条可见路径，133/133 匿名、0 泄漏命中；prompt_text 无 sample_id/source_id、traces/evidence、session、.jpg、dataset 命中；`artifact_display_map` 保留 actual/visible。快判仍保留完整路径，fast prompt 未变。 |
