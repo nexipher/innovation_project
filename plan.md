@@ -11574,22 +11574,19 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 
 1. **目标**：修复 §14.129 中 51724 authentic、045 edited 在末轮结案时的格式契约冲突；把深判 Instruct 的 `max_new_tokens` 从 1024 提高到 2048。保持模型轮次上限、专家调用预算、格式重试次数、局部采纳策略、专家选择、快判、synthesis 和 SFT 不变。
 2. **协议修复**：
-   - `utils/parser.py::validate_tag_structure` 增加 `protocol_mode`：
-     - `normal`：保留 planning/reasoning + 恰好一个 `<call_*>` 或 `<verdict>`；LAST CHECK 自主补测仍用 normal。
-     - `final`：结案/仅重写裁决轮只接受一个 verdict；允许短 `<reasoning>` + 完整 `<verdict>`，也接受结构完整、可解析的裸 `<verdict>`；拒绝 `<call_*>`。
-   - `mllm/qwen_client.py::generate` 接收 `protocol_mode`；final 模式格式错误时重试提示只要求 `<reasoning>` + `<verdict>`，明确不接受 `<call_*>`，不再复用“必须包含 call 或 verdict”的通用提示；调用日志记录 `protocol_mode`。
-   - `state_machine/controller.py`：`_request_conclusion` 以 final 模式调用，并在提示中追加结案格式契约；最终标签一致性轮的下一轮生成以 final 模式运行；同区引用纠错改为明确要求 reasoning/verdict；`_generate_model` 兼容旧测试 double 的两参数 generate。
-   - 加强局部状态复核：已测局部工具被写成“局部编辑未测量”时触发 local_closing 复核；允许在最后一个常规轮（turn=MAX_MODEL_TURNS）触发一次结案重写，不改变标签，只要求修正 tool_status 矛盾。
-   - `main.py`：deep 传 `max_new_tokens=2048`；fast 仍 1024；Qwen3VLClient 默认仍 1024。
+   - `utils/parser.py::validate_tag_structure` 增加 `protocol_mode`：normal 保留 planning/reasoning + 单 call/verdict；final 只接受 verdict（短 reasoning+完整 verdict，或结构完整裸 verdict），拒绝 call。
+   - `mllm/qwen_client.py::generate` 接收 protocol_mode；final 格式重试只要求重写裁决，不再提示可调用专家；调用日志记录 protocol_mode。
+   - `state_machine/controller.py`：`_request_conclusion` 使用 final 模式并追加结案格式契约；最终一致性轮的下一轮生成使用 final；同区引用纠错明确要求 reasoning/verdict；`_generate_model` 兼容旧测试 double；局部结案复核新增“已测工具被写成未测量”的直接表述检测：只匹配“局部编辑未测量/尚未测量”等，不把“PIM 尚未测量”误判为已测 TruFor 缺失。允许最后常规轮触发一次结案重写，不修改标签。
+   - `main.py` deep 传 2048，fast 仍 1024；Qwen3VLClient 默认仍 1024。新增 `tests/test_final_protocol_14_130.py`。
 3. **两张失败样本复跑**：
 
 | sample | E §14.129 | F §14.130 | 调用 | 轮次 | 重试/截断 | 耗时s |
 |---|---|---|---|---|---:|---:|---:|
-| `autosplice__51724__authentic` | Uncertain/local null | **Uncertain/Uncertain** | trufor,pim | 6 | 0/0 | 248.5 |
-| `eb_gen_045_letter_style_outdoor__edited` | Uncertain/local null | **Fake/Uncertain** | probe,trufor | 5 | 0/0 | 182.5 |
+| `autosplice__51724__authentic` | Uncertain/local null | **Uncertain/Uncertain** | trufor,pim | 6 | 0/0 | 240.3 |
+| `eb_gen_045_letter_style_outdoor__edited` | Uncertain/local null | **Fake/Uncertain** | probe,trufor | 5 | 0/0 | 180.2 |
 
-两张均合法输出 verdict/local；045 报告从“局部编辑未测量”修正为“局部编辑已测量（TruFor E-...），但证据不足”；51724 未重复 probe，045 未重复 PIM。51724 仍判 Uncertain（本轮不要求判对）。
-4. **60 图结果**：
+两张均合法输出 verdict/local；045 报告修正为“局部编辑已测量（TruFor E-...），但证据不足”；51724 未重复 probe，045 未重复 PIM；51724 仍判 Uncertain（本轮不要求判对）。
+4. **最终 60 图结果**（batch1 17:46:55–18:50:00，3775.7 s；batch2 18:50:07–19:52:30，3733.8 s；60/60、0 runtime failures、0 format exhausted）：
 
 | arm | 总体 | 弃权 | 真图FP | Fake检出 | 局部T | 局部FP | 编辑局部弃权 | 未编辑局部对 | 同时判对 | bbox IoU | pixel IoU | 调用 | 耗时s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -11597,15 +11594,10 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 | §14.113.2 | 51/60 | 5 | 2/24 | 32/36 | **11/18** | **2/42** | **1/18** | **33/42** | **41/60** | **.4331** | **.3817** | 127 | 8030.6 |
 | §14.127 basename | **53/60** | 4 | **1/24** | 33/36 | 8/18 | 3/42 | 7/18 | 25/42 | 32/60 | .3432 | .3015 | 133 | 8190.7 |
 | §14.129 E | 51/60 | 5 | 2/24 | 32/36 | 10/18 | 4/42 | 3/18 | 28/42 | 36/60 | .3863 | .3466 | 131 | 8869.4 |
-| **§14.130 F** | **52/60** | **4** | **2/24** | **32/36** | **9/18** | **3/42** | **4/18** | **28/42** | **36/60** | **.3567** | **.3198** | **124** | **7817.8** |
+| **§14.130 F** | **53/60** | **3** | **2/24** | **33/36** | **9/18** | **4/42** | **4/18** | **28/42** | **36/60** | **.354** | **.3169** | **126** | **7509.5** |
 
-五数据集（F）：GenImage 11/12、MNW 12/12、AutoSplice 8/12（局部 T 1/6）、Columbia 10/12（局部 T 5/6，sub04 真图 FP）、EditBench 11/12（局部 T 3/6，045 总体修正、026 edited 局部 T 丢失）。
-5. **E→F 变化**：
-   - 总体 51→52（+1），弃权 5→4，both 36=36；局部 T 10→9（-1），局部 FP 4→3（-1）。
-   - 截断 **28→4**（-24，-85.7%），格式重试 **29→8**（-21，-72.4%），format exhausted **2→0**；调用 131→124，PIM 13→7，tokens 172,021→159,056，耗时 8869.4→7817.8 s（-1051.6 s，-11.9%）；轮次 308=308。
-   - 逐图仅 4 张变化：0857 Uncertain→Real（+1 总体）、045 edited Uncertain/null→Fake/Uncertain（+1 总体，格式修复）、Glide Fake/Tampered→Uncertain（-1 总体，局部 FP 移除，E 调 PIM、F 未调 PIM）、026 edited Fake/Tampered→Fake/Uncertain（局部 T -1，总体仍对，同调用 probe,trufor）。
-   - 51724 auth 格式修复但总体仍 Uncertain（未改判）；F60 最终 `local Tampered + verdict != Fake` 冲突 0，`verdict_validation_failed` 0，未出现已测工具被报告为未测量的审计命中。
-   - 剩余 4 次截断在普通决策轮：0824、0857、026 edited、016 edited；均重试后合法，没有 local=null。
-6. **路径与状态**：F60 124 evidence tokens、127 条可见路径，**127/127 匿名、0 泄漏命中**；§14.129 的匿名路径/`artifact_display_map`、候选裁剪、快判隔离保持。
-7. **结论**：格式协议与 2048 预算修复成功；两张原失败样本合法、format exhausted 0、截断/重试大幅下降、端到端快约 1052 s。但 F60 总体 52/60 仍低于 main/§14.127 的 53，both 36 低于 §14.113.2 41，局部 T 9 低于 11，真图 FP 2 高于 §14.127 1。**F 暂不作为正式深判基线，不合入 main**；保留 F 的结案协议/2048 预算/匿名路径作为工程基线，继续修 AutoSplice 局部采纳（1/6）、Columbia sub04/67476 真图 FP、Glide/026 局部变化和剩余 4 次普通轮截断后再复测。
-8. **验证**：`pytest -q` **1873 passed, 6 skipped**；新增 `tests/test_final_protocol_14_130.py`（final bare verdict、reasoning+verdict、call 拒绝、final 重试契约）和兼容旧测试 double 的 `_generate_model`。
+五数据集（F）：GenImage 12/12（局部 FP 2）、MNW 12/12、AutoSplice 8/12（局部 T 1/6，IoU .0279）、Columbia 10/12（局部 T 5/6，IoU .8155，sub04 真图 FP）、EditBench 11/12（局部 T 3/6，IoU .2184）。
+5. **E→F**：总体 51→53（+2）、弃权 5→3、both 36=36、局部 T 10→9（-1）、局部 FP 4=4；截断 **28→4**、格式重试 **29→7**、format exhausted **2→0**；调用 131→126、PIM 13→9、tokens 172,021→154,264、耗时 8869.4→7509.5 s（-1359.9 s）、轮次 308→303。仅 3 张变化：0857 Uncertain→Real（+1）、045 edited Uncertain/null→Fake/Uncertain（+1）、026 edited Fake/Tampered→Fake/Uncertain（局部 T -1，总体仍对）；Glide 在收紧误判检查后恢复 Fake/Tampered。最终冲突 0、`verdict_validation_failed` 0、已测工具被写成未测量 0；剩余 4 次截断在普通轮（0824/0857/026 edited/016 edited）且重试后合法。
+6. **路径**：F60 126 evidence tokens、129 条可见路径，**129/129 匿名、0 泄漏命中**；§14.129 的匿名路径/`artifact_display_map`、候选裁剪、快判隔离保持。
+7. **结论与建议**：格式协议与 2048 预算修复成功；最终 F60 与 main 总体持平（53/60），both 33→36、局部 FP 6→4、IoU 上升、调用 157→126，并保留匿名路径和 0 format exhausted；**建议确立为正式深判基线，并建议合并 main（本轮未合并，等待用户确认/推送）**。遗留：AutoSplice 局部 T 1/6、真图 FP 2/24、026 edited 局部 T 丢失、剩余 4 次普通轮截断/7 次重试、历史路径泄露待逐版本审计。
+8. **验证**：`pytest -q` **1875 passed, 6 skipped**；新增 `tests/test_final_protocol_14_130.py`（final 裸 verdict、reasoning+verdict、call 拒绝、final 重试契约、误判正则回归）。
