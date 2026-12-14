@@ -1,0 +1,3358 @@
+{
+  "schema": "deep_review_14135_analysis/1",
+  "runtime_failures": 0,
+  "failures": [],
+  "format_exhausted": [],
+  "metrics": {
+    "baseline_14_130": {
+      "n": 60,
+      "correct": 53,
+      "abstain": 3,
+      "real_n": 24,
+      "real_fp": 2,
+      "real_abstain": 2,
+      "fake_n": 36,
+      "fake_detected": 33,
+      "edited_n": 18,
+      "local_tampered": 9,
+      "local_fp": 4,
+      "local_abstain_edited": 4,
+      "local_abstain_unedited": 10,
+      "unedited_local_correct": 28,
+      "both_correct": 36,
+      "iou_bbox": 0.354,
+      "iou_pixel": 0.3169,
+      "iou_bbox_detected": 0.7079,
+      "iou_pixel_detected": 0.6339,
+      "calls": 126,
+      "mean_calls": 2.1,
+      "first_tool_counts": {
+        "probe": 57,
+        "trufor": 3
+      },
+      "single": 2,
+      "double": 50,
+      "triple": 8,
+      "pim_calls": 9,
+      "turns": 303,
+      "generated_tokens": 154264,
+      "truncated_calls": 4,
+      "format_retries": 7,
+      "elapsed_s": 7509.5,
+      "mean_elapsed_s": 125.2,
+      "failures": 0,
+      "format_exhausted": 0
+    },
+    "new_14_135": {
+      "n": 60,
+      "correct": 48,
+      "abstain": 8,
+      "real_n": 24,
+      "real_fp": 1,
+      "real_abstain": 4,
+      "fake_n": 36,
+      "fake_detected": 29,
+      "edited_n": 18,
+      "local_tampered": 3,
+      "local_fp": 0,
+      "local_abstain_edited": 12,
+      "local_abstain_unedited": 39,
+      "unedited_local_correct": 3,
+      "both_correct": 5,
+      "iou_bbox": 0.164,
+      "iou_pixel": 0.1423,
+      "iou_bbox_detected": 0.984,
+      "iou_pixel_detected": 0.8537,
+      "calls": 78,
+      "mean_calls": 1.3,
+      "first_tool_counts": {
+        "probe": 57,
+        "trufor": 3
+      },
+      "single": 45,
+      "double": 12,
+      "triple": 3,
+      "pim_calls": 4,
+      "turns": 244,
+      "generated_tokens": 137671,
+      "truncated_calls": 11,
+      "format_retries": 13,
+      "elapsed_s": 6244.2,
+      "mean_elapsed_s": 104.1,
+      "failures": 0,
+      "format_exhausted": 0
+    }
+  },
+  "per_dataset": {
+    "baseline_14_130": {
+      "AutoSplice": {
+        "n": 12,
+        "correct": 8,
+        "abstain": 2,
+        "real_n": 6,
+        "real_fp": 1,
+        "real_abstain": 2,
+        "fake_n": 6,
+        "fake_detected": 5,
+        "edited_n": 6,
+        "local_tampered": 1,
+        "local_fp": 0,
+        "local_abstain_edited": 1,
+        "local_abstain_unedited": 3,
+        "unedited_local_correct": 3,
+        "both_correct": 4,
+        "iou_bbox": 0.0279,
+        "iou_pixel": 0.0412,
+        "iou_bbox_detected": 0.1675,
+        "iou_pixel_detected": 0.2473,
+        "calls": 25,
+        "mean_calls": 2.083,
+        "first_tool_counts": {
+          "probe": 11,
+          "trufor": 1
+        },
+        "single": 0,
+        "double": 11,
+        "triple": 1,
+        "pim_calls": 2,
+        "turns": 57,
+        "generated_tokens": 28729,
+        "truncated_calls": 0,
+        "format_retries": 0,
+        "elapsed_s": 1295.8,
+        "mean_elapsed_s": 108.0,
+        "failures": 0
+      },
+      "Columbia": {
+        "n": 12,
+        "correct": 10,
+        "abstain": 0,
+        "real_n": 6,
+        "real_fp": 1,
+        "real_abstain": 0,
+        "fake_n": 6,
+        "fake_detected": 5,
+        "edited_n": 6,
+        "local_tampered": 5,
+        "local_fp": 1,
+        "local_abstain_edited": 0,
+        "local_abstain_unedited": 1,
+        "unedited_local_correct": 4,
+        "both_correct": 9,
+        "iou_bbox": 0.8155,
+        "iou_pixel": 0.6912,
+        "iou_bbox_detected": 0.9786,
+        "iou_pixel_detected": 0.8294,
+        "calls": 22,
+        "mean_calls": 1.833,
+        "first_tool_counts": {
+          "probe": 10,
+          "trufor": 2
+        },
+        "single": 2,
+        "double": 10,
+        "triple": 0,
+        "pim_calls": 0,
+        "turns": 52,
+        "generated_tokens": 21584,
+        "truncated_calls": 0,
+        "format_retries": 0,
+        "elapsed_s": 1020.4,
+        "mean_elapsed_s": 85.0,
+        "failures": 0
+      },
+      "EditBench": {
+        "n": 12,
+        "correct": 11,
+        "abstain": 1,
+        "real_n": 0,
+        "real_fp": 0,
+        "real_abstain": 0,
+        "fake_n": 12,
+        "fake_detected": 11,
+        "edited_n": 6,
+        "local_tampered": 3,
+        "local_fp": 1,
+        "local_abstain_edited": 3,
+        "local_abstain_unedited": 0,
+        "unedited_local_correct": 5,
+        "both_correct": 7,
+        "iou_bbox": 0.2184,
+        "iou_pixel": 0.2184,
+        "iou_bbox_detected": 0.4368,
+        "iou_pixel_detected": 0.4367,
+        "calls": 26,
+        "mean_calls": 2.167,
+        "first_tool_counts": {
+          "probe": 12
+        },
+        "single": 0,
+        "double": 10,
+        "triple": 2,
+        "pim_calls": 2,
+        "turns": 68,
+        "generated_tokens": 41300,
+        "truncated_calls": 2,
+        "format_retries": 5,
+        "elapsed_s": 1986.3,
+        "mean_elapsed_s": 165.5,
+        "failures": 0
+      },
+      "GenImage": {
+        "n": 12,
+        "correct": 12,
+        "abstain": 0,
+        "real_n": 6,
+        "real_fp": 0,
+        "real_abstain": 0,
+        "fake_n": 6,
+        "fake_detected": 6,
+        "edited_n": 0,
+        "local_tampered": 0,
+        "local_fp": 2,
+        "local_abstain_edited": 0,
+        "local_abstain_unedited": 0,
+        "unedited_local_correct": 10,
+        "both_correct": 10,
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "iou_bbox_detected": null,
+        "iou_pixel_detected": null,
+        "calls": 26,
+        "mean_calls": 2.167,
+        "first_tool_counts": {
+          "probe": 12
+        },
+        "single": 0,
+        "double": 10,
+        "triple": 2,
+        "pim_calls": 2,
+        "turns": 63,
+        "generated_tokens": 27965,
+        "truncated_calls": 0,
+        "format_retries": 0,
+        "elapsed_s": 1307.1,
+        "mean_elapsed_s": 108.9,
+        "failures": 0
+      },
+      "MNW": {
+        "n": 12,
+        "correct": 12,
+        "abstain": 0,
+        "real_n": 6,
+        "real_fp": 0,
+        "real_abstain": 0,
+        "fake_n": 6,
+        "fake_detected": 6,
+        "edited_n": 0,
+        "local_tampered": 0,
+        "local_fp": 0,
+        "local_abstain_edited": 0,
+        "local_abstain_unedited": 6,
+        "unedited_local_correct": 6,
+        "both_correct": 6,
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "iou_bbox_detected": null,
+        "iou_pixel_detected": null,
+        "calls": 27,
+        "mean_calls": 2.25,
+        "first_tool_counts": {
+          "probe": 12
+        },
+        "single": 0,
+        "double": 9,
+        "triple": 3,
+        "pim_calls": 3,
+        "turns": 63,
+        "generated_tokens": 34686,
+        "truncated_calls": 2,
+        "format_retries": 2,
+        "elapsed_s": 1899.8,
+        "mean_elapsed_s": 158.3,
+        "failures": 0
+      }
+    },
+    "new_14_135": {
+      "AutoSplice": {
+        "n": 12,
+        "correct": 8,
+        "abstain": 2,
+        "real_n": 6,
+        "real_fp": 1,
+        "real_abstain": 2,
+        "fake_n": 6,
+        "fake_detected": 5,
+        "edited_n": 6,
+        "local_tampered": 0,
+        "local_fp": 0,
+        "local_abstain_edited": 5,
+        "local_abstain_unedited": 6,
+        "unedited_local_correct": 0,
+        "both_correct": 0,
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "iou_bbox_detected": null,
+        "iou_pixel_detected": null,
+        "calls": 14,
+        "mean_calls": 1.167,
+        "first_tool_counts": {
+          "probe": 11,
+          "trufor": 1
+        },
+        "single": 10,
+        "double": 2,
+        "triple": 0,
+        "pim_calls": 1,
+        "turns": 46,
+        "generated_tokens": 23689,
+        "truncated_calls": 1,
+        "format_retries": 1,
+        "elapsed_s": 1001.2,
+        "mean_elapsed_s": 83.4,
+        "failures": 0
+      },
+      "Columbia": {
+        "n": 12,
+        "correct": 9,
+        "abstain": 1,
+        "real_n": 6,
+        "real_fp": 0,
+        "real_abstain": 0,
+        "fake_n": 6,
+        "fake_detected": 3,
+        "edited_n": 6,
+        "local_tampered": 3,
+        "local_fp": 0,
+        "local_abstain_edited": 2,
+        "local_abstain_unedited": 5,
+        "unedited_local_correct": 1,
+        "both_correct": 4,
+        "iou_bbox": 0.492,
+        "iou_pixel": 0.4269,
+        "iou_bbox_detected": 0.984,
+        "iou_pixel_detected": 0.8537,
+        "calls": 17,
+        "mean_calls": 1.417,
+        "first_tool_counts": {
+          "probe": 10,
+          "trufor": 2
+        },
+        "single": 7,
+        "double": 5,
+        "triple": 0,
+        "pim_calls": 0,
+        "turns": 50,
+        "generated_tokens": 20775,
+        "truncated_calls": 0,
+        "format_retries": 0,
+        "elapsed_s": 916.4,
+        "mean_elapsed_s": 76.4,
+        "failures": 0
+      },
+      "EditBench": {
+        "n": 12,
+        "correct": 10,
+        "abstain": 2,
+        "real_n": 0,
+        "real_fp": 0,
+        "real_abstain": 0,
+        "fake_n": 12,
+        "fake_detected": 10,
+        "edited_n": 6,
+        "local_tampered": 0,
+        "local_fp": 0,
+        "local_abstain_edited": 5,
+        "local_abstain_unedited": 5,
+        "unedited_local_correct": 1,
+        "both_correct": 0,
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "iou_bbox_detected": null,
+        "iou_pixel_detected": null,
+        "calls": 16,
+        "mean_calls": 1.333,
+        "first_tool_counts": {
+          "probe": 12
+        },
+        "single": 9,
+        "double": 2,
+        "triple": 1,
+        "pim_calls": 1,
+        "turns": 50,
+        "generated_tokens": 30653,
+        "truncated_calls": 2,
+        "format_retries": 5,
+        "elapsed_s": 1352.3,
+        "mean_elapsed_s": 112.7,
+        "failures": 0
+      },
+      "GenImage": {
+        "n": 12,
+        "correct": 11,
+        "abstain": 1,
+        "real_n": 6,
+        "real_fp": 0,
+        "real_abstain": 0,
+        "fake_n": 6,
+        "fake_detected": 5,
+        "edited_n": 0,
+        "local_tampered": 0,
+        "local_fp": 0,
+        "local_abstain_edited": 0,
+        "local_abstain_unedited": 11,
+        "unedited_local_correct": 1,
+        "both_correct": 1,
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "iou_bbox_detected": null,
+        "iou_pixel_detected": null,
+        "calls": 14,
+        "mean_calls": 1.167,
+        "first_tool_counts": {
+          "probe": 12
+        },
+        "single": 10,
+        "double": 2,
+        "triple": 0,
+        "pim_calls": 0,
+        "turns": 46,
+        "generated_tokens": 22553,
+        "truncated_calls": 1,
+        "format_retries": 1,
+        "elapsed_s": 955.2,
+        "mean_elapsed_s": 79.6,
+        "failures": 0
+      },
+      "MNW": {
+        "n": 12,
+        "correct": 10,
+        "abstain": 2,
+        "real_n": 6,
+        "real_fp": 0,
+        "real_abstain": 2,
+        "fake_n": 6,
+        "fake_detected": 6,
+        "edited_n": 0,
+        "local_tampered": 0,
+        "local_fp": 0,
+        "local_abstain_edited": 0,
+        "local_abstain_unedited": 12,
+        "unedited_local_correct": 0,
+        "both_correct": 0,
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "iou_bbox_detected": null,
+        "iou_pixel_detected": null,
+        "calls": 17,
+        "mean_calls": 1.417,
+        "first_tool_counts": {
+          "probe": 12
+        },
+        "single": 9,
+        "double": 1,
+        "triple": 2,
+        "pim_calls": 2,
+        "turns": 52,
+        "generated_tokens": 40001,
+        "truncated_calls": 7,
+        "format_retries": 6,
+        "elapsed_s": 2019.1,
+        "mean_elapsed_s": 168.3,
+        "failures": 0
+      }
+    }
+  },
+  "per_category": {
+    "baseline_14_130": {
+      "real_photo": {
+        "n": 24,
+        "correct": 20,
+        "abstain": 2,
+        "real_fp": 2,
+        "fake_detected": 0,
+        "local_tampered": 0,
+        "local_fp": 1,
+        "local_correct": 17,
+        "calls": 51
+      },
+      "pure_ai": {
+        "n": 18,
+        "correct": 17,
+        "abstain": 1,
+        "real_fp": 0,
+        "fake_detected": 17,
+        "local_tampered": 0,
+        "local_fp": 3,
+        "local_correct": 11,
+        "calls": 40
+      },
+      "real_base_edit": {
+        "n": 12,
+        "correct": 10,
+        "abstain": 0,
+        "real_fp": 0,
+        "fake_detected": 10,
+        "local_tampered": 6,
+        "local_fp": 0,
+        "local_correct": 6,
+        "calls": 22
+      },
+      "ai_base_edit": {
+        "n": 6,
+        "correct": 6,
+        "abstain": 0,
+        "real_fp": 0,
+        "fake_detected": 6,
+        "local_tampered": 3,
+        "local_fp": 0,
+        "local_correct": 3,
+        "calls": 13
+      }
+    },
+    "new_14_135": {
+      "real_photo": {
+        "n": 24,
+        "correct": 19,
+        "abstain": 4,
+        "real_fp": 1,
+        "fake_detected": 0,
+        "local_tampered": 0,
+        "local_fp": 0,
+        "local_correct": 2,
+        "calls": 33
+      },
+      "pure_ai": {
+        "n": 18,
+        "correct": 16,
+        "abstain": 2,
+        "real_fp": 0,
+        "fake_detected": 16,
+        "local_tampered": 0,
+        "local_fp": 0,
+        "local_correct": 1,
+        "calls": 23
+      },
+      "real_base_edit": {
+        "n": 12,
+        "correct": 8,
+        "abstain": 1,
+        "real_fp": 0,
+        "fake_detected": 8,
+        "local_tampered": 3,
+        "local_fp": 0,
+        "local_correct": 3,
+        "calls": 14
+      },
+      "ai_base_edit": {
+        "n": 6,
+        "correct": 5,
+        "abstain": 1,
+        "real_fp": 0,
+        "fake_detected": 5,
+        "local_tampered": 0,
+        "local_fp": 0,
+        "local_correct": 0,
+        "calls": 8
+      }
+    }
+  },
+  "changes_vs_14_130": {
+    "new_correct": 1,
+    "new_wrong": 6,
+    "new_abstain": 5,
+    "local_new_t": 0,
+    "local_lost": 6,
+    "local_fp_new": 0,
+    "local_fp_removed": 4,
+    "full_changed": 40,
+    "iou_bbox_up_02": 0,
+    "iou_bbox_down_02": 4,
+    "iou_pixel_up_02": 0,
+    "iou_pixel_down_02": 5
+  },
+  "review_permission_audit": {
+    "review_rounds_total": 91,
+    "review_rounds_allowing_retest": 88,
+    "review_rounds_rewrite_only": 3,
+    "review_rounds_with_model_retest": 14,
+    "review_rounds_with_model_rewrite": 77,
+    "review_rounds_with_refused_call": 0,
+    "review_types_by_round": {
+      "closing_consistency": 27,
+      "coverage_review": 74,
+      "closing_gap": 9,
+      "candidate_exclusion": 5,
+      "local_closing": 4
+    },
+    "review_rounds_by_kind_combination": {
+      "closing_consistency+coverage_review": 21,
+      "coverage_review": 48,
+      "closing_consistency": 6,
+      "closing_gap+coverage_review": 5,
+      "candidate_exclusion": 4,
+      "closing_gap": 3,
+      "local_closing": 3,
+      "local_closing+closing_gap+candidate_exclusion": 1
+    },
+    "problem_call_allow_phrase_violations": [],
+    "protocol_permission_mismatches": [],
+    "footer_permission_mismatches": [],
+    "samples_with_any_review": [
+      "autosplice__41587__authentic",
+      "autosplice__41587__edited",
+      "autosplice__44747__authentic",
+      "autosplice__44747__edited",
+      "autosplice__51724__authentic",
+      "autosplice__51724__edited",
+      "autosplice__55762__authentic",
+      "autosplice__55762__edited",
+      "autosplice__63067__authentic",
+      "autosplice__63067__edited",
+      "autosplice__67476__authentic",
+      "autosplice__67476__edited",
+      "columbia__canong3_canonxt_sub_15__authentic",
+      "columbia__canong3_canonxt_sub_15__edited",
+      "columbia__canong3_kodakdcs330_sub_04__authentic",
+      "columbia__canong3_kodakdcs330_sub_13__authentic",
+      "columbia__canong3_kodakdcs330_sub_13__edited",
+      "columbia__canong3_kodakdcs330_sub_18__authentic",
+      "columbia__canonxt_kodakdcs330_sub_11__authentic",
+      "columbia__canonxt_kodakdcs330_sub_11__edited",
+      "columbia__canonxt_kodakdcs330_sub_19__authentic",
+      "columbia__canonxt_kodakdcs330_sub_19__edited",
+      "eb_gen_016_letter_style_real__edited",
+      "eb_gen_016_letter_style_real__original",
+      "eb_gen_024_cat__edited",
+      "eb_gen_024_cat__original",
+      "eb_gen_026_bird__edited",
+      "eb_gen_026_bird__original",
+      "eb_gen_045_letter_style_outdoor__edited",
+      "eb_gen_045_letter_style_outdoor__original",
+      "eb_gen_081_ostrich__edited",
+      "eb_gen_081_ostrich__original",
+      "eb_gen_110_gecko__edited",
+      "eb_gen_110_gecko__original",
+      "genimage__ADM__161_adm_85__q95",
+      "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+      "genimage__Midjourney__303_midjourney_198__q95",
+      "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+      "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+      "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95",
+      "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+      "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+      "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+      "genimage__SD14__977_sdv4_00143__q95",
+      "genimage__SD15__836_sdv5_00039__q95",
+      "genimage__Wukong__425_wukong_image188__q95",
+      "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95",
+      "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+      "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95",
+      "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95",
+      "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+      "mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95",
+      "mnw__Real__DIV2K_valid_HR__0808__q95",
+      "mnw__Real__DIV2K_valid_HR__0814__q95",
+      "mnw__Real__DIV2K_valid_HR__0824__q95",
+      "mnw__Real__DIV2K_valid_HR__0857__q95",
+      "mnw__Real__DIV2K_valid_HR__0858__q95",
+      "mnw__Real__DIV2K_valid_HR__0879__q95"
+    ],
+    "samples_with_retest_allowed": [
+      "autosplice__41587__authentic",
+      "autosplice__41587__edited",
+      "autosplice__44747__authentic",
+      "autosplice__44747__edited",
+      "autosplice__51724__authentic",
+      "autosplice__51724__edited",
+      "autosplice__55762__authentic",
+      "autosplice__55762__edited",
+      "autosplice__63067__authentic",
+      "autosplice__63067__edited",
+      "autosplice__67476__authentic",
+      "autosplice__67476__edited",
+      "columbia__canong3_canonxt_sub_15__authentic",
+      "columbia__canong3_canonxt_sub_15__edited",
+      "columbia__canong3_kodakdcs330_sub_04__authentic",
+      "columbia__canong3_kodakdcs330_sub_13__authentic",
+      "columbia__canong3_kodakdcs330_sub_13__edited",
+      "columbia__canong3_kodakdcs330_sub_18__authentic",
+      "columbia__canonxt_kodakdcs330_sub_11__authentic",
+      "columbia__canonxt_kodakdcs330_sub_11__edited",
+      "columbia__canonxt_kodakdcs330_sub_19__authentic",
+      "eb_gen_016_letter_style_real__edited",
+      "eb_gen_016_letter_style_real__original",
+      "eb_gen_024_cat__edited",
+      "eb_gen_024_cat__original",
+      "eb_gen_026_bird__edited",
+      "eb_gen_026_bird__original",
+      "eb_gen_045_letter_style_outdoor__edited",
+      "eb_gen_045_letter_style_outdoor__original",
+      "eb_gen_081_ostrich__edited",
+      "eb_gen_081_ostrich__original",
+      "eb_gen_110_gecko__edited",
+      "eb_gen_110_gecko__original",
+      "genimage__ADM__161_adm_85__q95",
+      "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+      "genimage__Midjourney__303_midjourney_198__q95",
+      "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+      "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+      "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95",
+      "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+      "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+      "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+      "genimage__SD14__977_sdv4_00143__q95",
+      "genimage__SD15__836_sdv5_00039__q95",
+      "genimage__Wukong__425_wukong_image188__q95",
+      "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95",
+      "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+      "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95",
+      "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95",
+      "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+      "mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95",
+      "mnw__Real__DIV2K_valid_HR__0808__q95",
+      "mnw__Real__DIV2K_valid_HR__0814__q95",
+      "mnw__Real__DIV2K_valid_HR__0824__q95",
+      "mnw__Real__DIV2K_valid_HR__0857__q95",
+      "mnw__Real__DIV2K_valid_HR__0858__q95",
+      "mnw__Real__DIV2K_valid_HR__0879__q95"
+    ],
+    "samples_where_model_retested": [
+      "autosplice__44747__authentic",
+      "autosplice__51724__authentic",
+      "columbia__canong3_canonxt_sub_15__authentic",
+      "columbia__canong3_canonxt_sub_15__edited",
+      "columbia__canong3_kodakdcs330_sub_04__authentic",
+      "columbia__canong3_kodakdcs330_sub_13__authentic",
+      "eb_gen_016_letter_style_real__original",
+      "eb_gen_045_letter_style_outdoor__edited",
+      "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+      "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95",
+      "mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95",
+      "mnw__Real__DIV2K_valid_HR__0857__q95"
+    ],
+    "retest_round_details": [
+      {
+        "sample_id": "genimage__Midjourney__303_midjourney_198__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__ADM__161_adm_85__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Wukong__425_wukong_image188__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__SD14__977_sdv4_00143__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__SD14__977_sdv4_00143__q95",
+        "dataset": "GenImage",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_gap",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Uncertain",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+        "dataset": "GenImage",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "candidate_exclusion"
+        ],
+        "allowed_tools": [
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Not tampered",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+        "dataset": "GenImage",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+        "dataset": "GenImage",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+        "dataset": "GenImage",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+        "dataset": "GenImage",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95",
+        "dataset": "MNW",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency"
+        ],
+        "allowed_tools": [
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95",
+        "dataset": "MNW",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95",
+        "dataset": "MNW",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+        "dataset": "MNW",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0858__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_gap",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Uncertain",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0814__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0814__q95",
+        "dataset": "MNW",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0824__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_gap",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+        "dataset": "MNW",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_gap"
+        ],
+        "allowed_tools": [
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "pim"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0808__q95",
+        "dataset": "MNW",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0808__q95",
+        "dataset": "MNW",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__44747__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Uncertain",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__44747__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_gap"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "autosplice__44747__edited",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__41587__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__41587__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__41587__edited",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__41587__edited",
+        "dataset": "AutoSplice",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Not tampered",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__67476__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__67476__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__67476__edited",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__63067__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__63067__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__63067__edited",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__51724__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_gap"
+        ],
+        "allowed_tools": [
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "pim"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "autosplice__51724__edited",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__55762__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__55762__authentic",
+        "dataset": "AutoSplice",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "autosplice__55762__edited",
+        "dataset": "AutoSplice",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_19__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_11__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_11__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_11__edited",
+        "dataset": "Columbia",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_gap",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Uncertain",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canong3_kodakdcs330_sub_18__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canong3_kodakdcs330_sub_18__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canong3_kodakdcs330_sub_04__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "columbia__canong3_kodakdcs330_sub_04__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 1,
+        "review_types": [
+          "candidate_exclusion"
+        ],
+        "allowed_tools": [
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Not tampered",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 2,
+        "review_types": [
+          "closing_consistency"
+        ],
+        "allowed_tools": [
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canong3_kodakdcs330_sub_13__edited",
+        "dataset": "Columbia",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__authentic",
+        "dataset": "Columbia",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+        "dataset": "Columbia",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+        "dataset": "Columbia",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+        "dataset": "Columbia",
+        "review_round_id": 2,
+        "review_types": [
+          "candidate_exclusion"
+        ],
+        "allowed_tools": [
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Real",
+        "model_local_manipulation": "Not tampered",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_045_letter_style_outdoor__original",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_045_letter_style_outdoor__original",
+        "dataset": "EditBench",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_045_letter_style_outdoor__edited",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "eb_gen_045_letter_style_outdoor__edited",
+        "dataset": "EditBench",
+        "review_round_id": 1,
+        "review_types": [
+          "candidate_exclusion"
+        ],
+        "allowed_tools": [
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Not tampered",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_081_ostrich__original",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_081_ostrich__edited",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_026_bird__original",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_026_bird__edited",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_026_bird__edited",
+        "dataset": "EditBench",
+        "review_round_id": 1,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_016_letter_style_real__original",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_gap",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "trufor"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "eb_gen_016_letter_style_real__original",
+        "dataset": "EditBench",
+        "review_round_id": 1,
+        "review_types": [
+          "local_closing",
+          "closing_gap",
+          "candidate_exclusion"
+        ],
+        "allowed_tools": [
+          "pim"
+        ],
+        "model_action": "retest",
+        "model_protocol_mode": "normal",
+        "called_tools": [
+          "pim"
+        ],
+        "model_verdict": null,
+        "model_local_manipulation": null,
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": true
+      },
+      {
+        "sample_id": "eb_gen_016_letter_style_real__edited",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "local_closing"
+        ],
+        "allowed_tools": [
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Uncertain",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_024_cat__original",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_024_cat__edited",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_024_cat__edited",
+        "dataset": "EditBench",
+        "review_round_id": 1,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_110_gecko__original",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      },
+      {
+        "sample_id": "eb_gen_110_gecko__edited",
+        "dataset": "EditBench",
+        "review_round_id": 0,
+        "review_types": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "allowed_tools": [
+          "trufor",
+          "pim"
+        ],
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "model_verdict": "Fake",
+        "model_local_manipulation": "Uncertain",
+        "judgment_after_review": "maintained",
+        "new_evidence_added_after_review": false
+      }
+    ],
+    "candidate_strength_review_rounds": [
+      {
+        "sample_id": "eb_gen_016_letter_style_real__edited",
+        "review_round_id": 0,
+        "model_action": "rewrite_verdict",
+        "model_protocol_mode": "normal",
+        "called_tools": [],
+        "judgment_after_review": "changed",
+        "new_evidence_added_after_review": false
+      }
+    ]
+  },
+  "old_conflict_rounds": {
+    "count": 5,
+    "samples": [
+      "columbia__canong3_canonxt_sub_15__authentic",
+      "eb_gen_016_letter_style_real__original",
+      "eb_gen_024_cat__original",
+      "eb_gen_045_letter_style_outdoor__edited",
+      "mnw__Real__DIV2K_valid_HR__0808__q95"
+    ],
+    "details": {
+      "mnw__Real__DIV2K_valid_HR__0808__q95": [
+        {
+          "conversation_index": 12,
+          "message_excerpt": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判局部结案复核）：本轮已测量局部工具 `trufor`（E-01256c996c），但你的结案文本把它写成未调用或未测量。 具体问题表述：局部编辑未测量。 请删除这类表述，明确写出已测量的工具和evidence_id；不得保留“局部编辑未测量”这类与 tool_status 冲突的句子。 请按最新工具状态重写结案文本，并明确回答已投递的主要局部候选：采纳则保留局部 bbox 和局部 evidence_id；不能采纳则改为 Uncertain 或 Not tampered，并说明原图中哪个具体结构能解释该候选。不得把已测工具写成未调用。最终结论仍由你决定。\nLAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c1（bbox [478, 58, 574, 188]，来源 trufor，可靠性 0.36298）；c2（bbox [417, 762, 473, 829]，来源 trufor，可靠性 0.351662）；c3（bbox [448, 187, 486, 225]，来源 trufor，可靠性 0.323165）。PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确",
+          "next_protocol_mode": "final",
+          "next_gpt_excerpt": "<reasoning>\nPROBE 工具返回的原始分数为 0.000804，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱了整图 AI 生成的嫌疑。该分数未经过本地校准，是模型对 AI 生成类的预测概率，其阈值为 0.5，低于该阈值不支持整体 Fake。结合图像内容：自然风光、真实建筑、水面倒影、光影与纹理细节均符合真实摄影特征，无明显AI生成痕迹或局部编辑迹象。因此，整图真伪判断为 Real。\n\n局部编辑方面，trufor 工具已测量（E-01256c996c），返回局部篡改检测分数 0.1093，低于其诊断阈值，图级异常信号很弱。其返回的三个自有候选（c1、c2、c3）均位于图像中自然区域，如水面、山体、建筑边缘等，且同区可靠性均偏低（0.323–0.363）。在这些候选区域，原图内容为自然景观，无任何可见的编辑痕迹（如拼接、重绘、添加或删除内容）。因此，这些候选无法支持局部 Tampered，且无具体结构能解释其位置和形状，故局部编辑判断为 Not tampered。\n\n交叉工具比较：PROBE 已支持整图 Real，trufor 未发现强局部编辑证据，且其候选区域"
+        }
+      ],
+      "columbia__canong3_canonxt_sub_15__authentic": [
+        {
+          "conversation_index": 12,
+          "message_excerpt": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判局部结案复核）：本轮已测量局部工具 `trufor`（E-650f4d81e7），但你的结案文本把它写成未调用或未测量。 具体问题表述：局部编辑未测量。 请删除这类表述，明确写出已测量的工具和evidence_id；不得保留“局部编辑未测量”这类与 tool_status 冲突的句子。 请按最新工具状态重写结案文本，并明确回答已投递的主要局部候选：采纳则保留局部 bbox 和局部 evidence_id；不能采纳则改为 Uncertain 或 Not tampered，并说明原图中哪个具体结构能解释该候选。不得把已测工具写成未调用。最终结论仍由你决定。\nLAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c2（bbox [129, 0, 218, 9]，来源 trufor，可靠性 0.781424）；c3（bbox [246, 881, 315, 908]，来源 trufor，可靠性 0.811108）。PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自",
+          "next_protocol_mode": "final",
+          "next_gpt_excerpt": "<planning>\nSuspected Region: [301, 509, 842, 1000]\nVisual Observation: 原图中该区域为桌面与背景交界处，可见蓝色椅背、红色喷雾罐、绿色设备和纸张堆叠。TruFor 异常图在此区域呈橙红色高响应，可靠性图显示该区域可靠性中等（0.531），与原图内容无明显冲突或可解释结构。\nSuspected Anomalies: 无明显局部编辑痕迹，高响应区域与原图内容一致，无可见水印、logo、时间戳、边框或文字叠加，也无自然边缘或压缩块能解释该响应。\nTool Target & Hypothesis: 该区域无具体反证，且 TruFor 异常响应中等、可靠性中等，不足以支持局部 Tampered。因此，局部判断为 Not tampered，无需调用 PIM。\n</planning>\n<reasoning>\nTruFor 已测量（E-650f4d81e7），返回候选 c1（[301, 509, 842, 1000]）响应 0.691（区域响应中等），可靠性 0.531（中等），但原图中该区域为自然桌面与背景交界，无可见水印、log"
+        }
+      ],
+      "eb_gen_045_letter_style_outdoor__edited": [
+        {
+          "conversation_index": 12,
+          "message_excerpt": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判结案一致性复核）：你的结案文本把 `pim` 说成当前未定分项的缺口或能影响该分项的证据，但本轮没有调用它，且它仍可用。请重新选择：若这次测量可能改变该分项，只输出一个对应的 <call_x>，不要同时给 verdict；若仍要结案，请明确说明为什么现有证据足以带着这个不确定性结案，以及该测量为什么不会改变结论。调用仍由你选择。\nLAST CHECK（深判局部结案复核）：本轮已测量局部工具 `trufor`（E-92a176a25e），但你的结案文本把它写成未调用或未测量。 具体问题表述：局部编辑尚未测量。 请删除这类表述，明确写出已测量的工具和evidence_id；不得保留“局部编辑未测量”这类与 tool_status 冲突的句子。 请按最新工具状态重写结案文本，并明确回答已投递的主要局部候选：采纳则保留局部 bbox 和局部 evidence_id；不能采纳则改为 Uncertain 或 Not tampered，并说明原图中哪个具体结构能解释该候选。不得把已测工具写成未调用。最终结论仍由你决定。]",
+          "next_protocol_mode": "final",
+          "next_gpt_excerpt": "<reasoning>\nPROBE 返回的原始分数为 0.9268，位于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其方向明确（更高为 AI 生成），且在外部验证数据上表现良好（AUROC 0.986）。此分数不直接等同于“整图由 AI 生成”，也不排除局部编辑，但其高值强烈暗示图像整体为生成内容。\n\n局部编辑方面，TruFor 已测量（E-92a176a25e），其自有候选 c1（bbox [263, 272, 403, 451]）在该区域的平均响应为 0.7068（区域响应中等），同区可靠性为 0.407（中等）。该候选区域位于船体侧面“BKY”字母附近，原图中该区域为船体结构，与“BKY”字母位置对应。该响应可能指向“BKY”字母的局部编辑，但可靠性中等，不足以单独支持局部 Tampered。其他候选 c2 和 c3 位于图像边缘，与“BKY”字母无关，不构成局部编辑证据。\n\n根据规则，局部 Tampered 时整体必须为 Fake，但当前局部编辑证据不足，因此局部结论为 Unc"
+        }
+      ],
+      "eb_gen_016_letter_style_real__original": [
+        {
+          "conversation_index": 14,
+          "message_excerpt": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判局部结案复核）：本轮已测量局部工具 `trufor`（E-fd5c372ea4），但你的结案文本把它写成未调用或未测量。 具体问题表述：局部编辑尚未测量。 请删除这类表述，明确写出已测量的工具和evidence_id；不得保留“局部编辑未测量”这类与 tool_status 冲突的句子。 请按最新工具状态重写结案文本，并明确回答已投递的主要局部候选：采纳则保留局部 bbox 和局部 evidence_id；不能采纳则改为 Uncertain 或 Not tampered，并说明原图中哪个具体结构能解释该候选。不得把已测工具写成未调用。最终结论仍由你决定。\nLAST CHECK（深判结案补测复核）：你的结案以“pim 尚未调用/未测量”作为 Uncertain 的主要原因，但该工具仍在本次会话中可用，预算也允许。若你认为它能补足这个缺口，请先做一次补测；若你认为它不适用或补测不会实质改变结论，请明确说明理由。若要补测：只输出一个对应的 <call_x>，不要同时给 verdict。若仍要结案：不要只写“未调用”；说明该测量为何不会改变结论，或它为何不能回答当前问题。最终结论仍由你决定。\nLAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c2（bbox [995, 949, 1000, 967]，来源 trufor，可靠性 0.786453）；c3（bbox [997, 926, 1000, 931]，来源 trufor，可靠性 0.768601）。PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组",
+          "next_protocol_mode": "final",
+          "next_gpt_excerpt": "<reasoning>\nPROBE 工具返回的原始分数为 0.335024，位于 [0.2, 0.4) 区间（较低档），方向为 Real，表明整图 AI 生成嫌疑被减弱，但未达到支持整体 Fake 的阈值。图像中右下角“Imagen”水印可能为AI生成图像的标识，但PROBE未支持整体Fake，因此不能仅凭此水印下结论。\n\n局部编辑方面，trufor 工具已测量（E-fd5c372ea4），返回的局部篡改检测分数为 0.3822（图级异常信号偏弱），未达到其诊断阈值，且未提供强局部响应。trufor 返回的候选 c1（[946, 854, 1000, 991]）响应为 0.896（区域响应明显），同区可靠性为 0.655（较高），但该区域正是“Imagen”水印所在位置。水印本身是图像的一部分，其位置和形状与原图砖墙边缘自然衔接，无明显合成痕迹。因此，该候选响应可解释为水印本身，而非局部编辑。\n\ntrufor 返回的候选 c2（[995, 949, 1000, 967]）和 c3（[997, 926, 1000, 931]）响应较低（0.543435 和 0.522459），可靠性较高"
+        }
+      ],
+      "eb_gen_024_cat__original": [
+        {
+          "conversation_index": 12,
+          "message_excerpt": "[System: LAST CHECK（同一份结案的复核意见）\nLAST CHECK（深判局部结案复核）：本轮已测量局部工具 `trufor`（E-a93c612664），但你的结案文本把它写成未调用或未测量。 具体问题表述：局部编辑未测量。 请删除这类表述，明确写出已测量的工具和evidence_id；不得保留“局部编辑未测量”这类与 tool_status 冲突的句子。 请按最新工具状态重写结案文本，并明确回答已投递的主要局部候选：采纳则保留局部 bbox 和局部 evidence_id；不能采纳则改为 Uncertain 或 Not tampered，并说明原图中哪个具体结构能解释该候选。不得把已测工具写成未调用。最终结论仍由你决定。\nLAST CHECK（深判 Not tampered 候选复核）：你准备判定局部无编辑，但以下高响应候选没有得到同区域的排除依据：c2（bbox [946, 856, 996, 990]，来源 trufor，可靠性 0.921513）；c3（bbox [495, 583, 530, 609]，来源 trufor，可靠性 0.648583）。PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。对局部候选：TruFor 在同一内容区域给出强异常且区域可靠性高，PIM 在该处也有重叠响应，并且没有具体同区反证时，可以直接依据专家证据判局部 Tampered 并输出候选框；若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。无需肉眼先看出改了什么，也无需确定编辑手法。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。热区可靠性偏低、证据不足且疑点未解时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI ",
+          "next_protocol_mode": "final",
+          "next_gpt_excerpt": "<planning>\nSuspected Region: [946, 856, 996, 990]（TruFor 候选 c2）\nVisual Observation: 原图右下角有“Imagen”水印，与 c2 候选区域重叠。该水印为常见 AI 生成图像标识，可能解释该响应。\nSuspected Anomalies: TruFor 在 c2 区域响应强（0.761987），同区可靠性高（0.921513），但原图中“Imagen”水印与该区域重叠，可能解释该响应。\nTool Target & Hypothesis: 评估 c2 候选是否支持局部 Tampered。TruFor 在该区域响应强且可靠性高，但原图中“Imagen”水印与该区域重叠，该水印可解释该响应。因此，c2 候选应标记为“可解释”，排除局部 Tampered。\n</planning>\n<reasoning>\nTruFor 返回的候选 c2（[946, 856, 996, 990]）在右下角呈现强异常响应（0.761987），同区可靠性高（0.921513）。然而，原图中该区域存在“Imagen”水印，该水印与 c2 区"
+        }
+      ]
+    }
+  },
+  "new_conflict_rounds": {
+    "count": 0,
+    "samples": []
+  },
+  "technical_audit": {
+    "protocol_violations": 1,
+    "format_retries": 13,
+    "truncated_calls": 11,
+    "review_permission_refusals": 0,
+    "verdict_validation_non_pass": []
+  },
+  "candidate_adoption_audit": {
+    "candidate_samples_total": 60,
+    "candidate_count": 52,
+    "samples_with_any_candidate": 17,
+    "strong_candidate_count": 5,
+    "samples_with_strong_candidate": 5,
+    "strong_candidates_adopted_as_tampered": 3,
+    "samples_with_strong_candidate_adopted_as_tampered": 3,
+    "strong_candidate_adoption_rate_candidate_level": 0.6,
+    "strong_candidate_adoption_rate_sample_level": 0.6,
+    "strong_candidates_not_adopted_final_uncertain_or_not_tampered": 2,
+    "samples_with_strong_candidate_not_adopted": 2,
+    "strong_not_adopted_by_outcome_class": {
+      "strong_not_adopted_exclusion_basis_only": 1,
+      "strong_not_adopted_specific_rule_hit": 1
+    },
+    "strong_not_adopted_edited_vs_unedited": {
+      "Tampered": {},
+      "Not tampered": {
+        "strong_not_adopted_exclusion_basis_only": 1,
+        "strong_not_adopted_specific_rule_hit": 1
+      }
+    },
+    "strong_adopted_edited_vs_unedited": {
+      "Tampered": 3,
+      "Not tampered": 0
+    },
+    "no_strong_candidate_but_final_tampered_samples": [],
+    "final_tampered_without_cited_strong_candidate_samples": [],
+    "strong_not_adopted_samples": [
+      "eb_gen_016_letter_style_real__original",
+      "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95"
+    ],
+    "strong_adopted_samples": [
+      "columbia__canong3_kodakdcs330_sub_04__edited",
+      "columbia__canong3_kodakdcs330_sub_18__edited",
+      "columbia__canonxt_kodakdcs330_sub_19__edited"
+    ],
+    "downgrade_events_after_review": [
+      {
+        "verdict_round_index": 1,
+        "received_review_round_id": 0,
+        "received_review_types": [
+          "coverage_review"
+        ],
+        "from_local": "Tampered",
+        "to_local": "Uncertain",
+        "from_verdict": "Fake",
+        "to_verdict": "Fake",
+        "new_evidence_added": false,
+        "new_evidence_ids": [],
+        "downgraded_without_new_evidence": true,
+        "raw_output": "<reasoning>\nPROBE工具已测量并返回高分（0.9841），支持整图为Fake，但根据系统规则，局部编辑（local_manipulation）必须由局部能力工具（trufor或pim）提供有效测量才能判断为Tampered。当前会话中，trufor和pim均未被调用，因此局部编辑标签不能为Tampered，而应为Uncertain，因为缺少局部能力的有效测量。虽然图像中鸟的形态异常和AI水印强烈暗示局部编辑，但根据规则，必须由局部工具测量支持才能得出Tampered结论。因此，局部标签应修正为Uncertain，以符合系统要求。\n\n未调用trufor和pim的原因：虽然PROBE的高分已支持整体Fake，但局部编辑标签必须由局部工具测量支持，且当前会话中未调用任何局部工具。调用trufor或pim不会改变整体结论，因为局部编辑是AI生成的一部分，但局部标签必须由局部工具测量支持。因此，必须修正局部标签为Uncertain，以符合系统规则。\n\n结论：整图为Fake，局部Uncertain，因为缺少局部能力的有效测量。未调用trufor和pim，因为局部标签必须由局部工具测量支持，且当前会话中未调用任何局部工具。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-3a5673b636\"], \"synthesis\": \"图像整体被AI生成工具生成，PROBE工具返回0.9841的高分，强烈支持整图为Fake。图像中鸟的形态不符合真实生物特征，颜色过于饱和且边缘模糊，与真实水下环境不符，且存在AI生成水印，进一步佐证AI生成。但局部编辑标签为Uncertain，因为缺少局部能力的有效测量（trufor和pim均未被调用）。虽然图像中鸟的形态异常和AI水印强烈暗示局部编辑，但根据系统规则，局部编辑标签必须由局部工具测量支持，因此局部标签为Uncertain。未调用trufor和pim，因为局部标签必须由局部工具测量支持，且当前会话中未调用任何局部工具。\", \"report\": \"图像为AI生成，鸟的形态与真实生物不符，颜色过于饱和，边缘模糊，且存在AI生成水印，符合AI生成特征。但局部编辑标签为Uncertain，因为缺少局部能力的有效测量。\"}\n</verdict>",
+        "report": "图像为AI生成，鸟的形态与真实生物不符，颜色过于饱和，边缘模糊，且存在AI生成水印，符合AI生成特征。但局部编辑标签为Uncertain，因为缺少局部能力的有效测量。",
+        "reasoning": "PROBE工具已测量并返回高分（0.9841），支持整图为Fake，但根据系统规则，局部编辑（local_manipulation）必须由局部能力工具（trufor或pim）提供有效测量才能判断为Tampered。当前会话中，trufor和pim均未被调用，因此局部编辑标签不能为Tampered，而应为Uncertain，因为缺少局部能力的有效测量。虽然图像中鸟的形态异常和AI水印强烈暗示局部编辑，但根据规则，必须由局部工具测量支持才能得出Tampered结论。因此，局部标签应修正为Uncertain，以符合系统要求。\n\n未调用trufor和pim的原因：虽然PROBE的高分已支持整体Fake，但局部编辑标签必须由局部工具测量支持，且当前会话中未调用任何局部工具。调用trufor或pim不会改变整体结论，因为局部编辑是AI生成的一部分，但局部标签必须由局部工具测量支持。因此，必须修正局部标签为Uncertain，以符合系统规则。\n\n结论：整图为Fake，局部Uncertain，因为缺少局部能力的有效测量。未调用trufor和pim，因为局部标签必须由局部工具测量支持，且当前会话中未调用任何局部工具。",
+        "suspicious_regions": [],
+        "sample_id": "eb_gen_026_bird__edited",
+        "truth_local": "Tampered"
+      },
+      {
+        "verdict_round_index": 1,
+        "received_review_round_id": 0,
+        "received_review_types": [
+          "local_closing"
+        ],
+        "from_local": "Tampered",
+        "to_local": "Uncertain",
+        "from_verdict": "Fake",
+        "to_verdict": "Uncertain",
+        "new_evidence_added": false,
+        "new_evidence_ids": [],
+        "downgraded_without_new_evidence": true,
+        "raw_output": "<reasoning>\nTruFor 的主要候选 c1（bbox [332, 719, 562, 1000]）响应为 0.765，同区可靠性为 0.507，未达到 TruFor 的强档标准（响应≥0.75 且同区可靠性≥0.60）。因此，不能直接支持局部 Tampered。原图中该区域为砖墙，无具体结构能解释该响应，但响应未达强档，不足以支持局部 Tampered。由于 PROBE 分数为 0.2503，减弱整图 AI 生成嫌疑，但不支持整体 Fake。因此，整体 verdict 应为 Uncertain，局部为 Uncertain，因为 TruFor 的响应未达强档，且无其他局部工具测量。PIM 尚未测量，但 TruFor 的响应未达强档，无需再调用 PIM。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-584c4c3e1c\", \"E-17b515705d\"], \"synthesis\": \"图像整体由 AI 生成嫌疑被减弱（PROBE 分数 0.2503），但局部编辑证据不足：TruFor 在图像底部区域（bbox [332, 719, 562, 1000]）检测到响应 0.765，同区可靠性 0.507，未达强档标准（响应≥0.75 且同区可靠性≥0.60），不足以支持局部 Tampered。因此，整体判断为 Uncertain，局部 Uncertain。\", \"report\": \"图像整体由 AI 生成嫌疑被减弱，但局部编辑证据不足，整体判断为 Uncertain，局部 Uncertain。\"}\n</verdict>",
+        "report": "图像整体由 AI 生成嫌疑被减弱，但局部编辑证据不足，整体判断为 Uncertain，局部 Uncertain。",
+        "reasoning": "TruFor 的主要候选 c1（bbox [332, 719, 562, 1000]）响应为 0.765，同区可靠性为 0.507，未达到 TruFor 的强档标准（响应≥0.75 且同区可靠性≥0.60）。因此，不能直接支持局部 Tampered。原图中该区域为砖墙，无具体结构能解释该响应，但响应未达强档，不足以支持局部 Tampered。由于 PROBE 分数为 0.2503，减弱整图 AI 生成嫌疑，但不支持整体 Fake。因此，整体 verdict 应为 Uncertain，局部为 Uncertain，因为 TruFor 的响应未达强档，且无其他局部工具测量。PIM 尚未测量，但 TruFor 的响应未达强档，无需再调用 PIM。",
+        "suspicious_regions": [],
+        "sample_id": "eb_gen_016_letter_style_real__edited",
+        "truth_local": "Tampered"
+      }
+    ],
+    "candidate_strength_review_round_count": 1,
+    "candidate_strength_review_model_actions": {
+      "rewrite_verdict": 1
+    },
+    "candidate_strength_review_judgment_outcomes": {
+      "changed": 1
+    },
+    "review_rounds_no_new_evidence": {
+      "total": 77,
+      "maintained": 56,
+      "changed": 21
+    },
+    "tampered_downgraded_after_review": 2,
+    "tampered_downgraded_after_review_without_new_evidence": 2,
+    "tampered_downgraded_any_round": 2,
+    "tampered_downgraded_after_final_validation": 0,
+    "final_validation_downgrade_events": []
+  },
+  "baseline_14_130_candidate_adoption_audit": {
+    "candidate_samples_total": 60,
+    "candidate_count": 147,
+    "samples_with_any_candidate": 58,
+    "strong_candidate_count": 17,
+    "samples_with_strong_candidate": 16,
+    "strong_candidates_adopted_as_tampered": 9,
+    "samples_with_strong_candidate_adopted_as_tampered": 8,
+    "strong_candidate_adoption_rate_candidate_level": 0.5294,
+    "strong_candidate_adoption_rate_sample_level": 0.5,
+    "strong_candidates_not_adopted_final_uncertain_or_not_tampered": 8,
+    "samples_with_strong_candidate_not_adopted": 8,
+    "strong_not_adopted_by_outcome_class": {
+      "strong_not_adopted_other_reference": 2,
+      "strong_not_adopted_specific_rule_hit": 4,
+      "strong_not_adopted_exclusion_basis_only": 1,
+      "strong_not_adopted_not_discussed": 1
+    },
+    "strong_not_adopted_edited_vs_unedited": {
+      "Tampered": {
+        "strong_not_adopted_exclusion_basis_only": 1,
+        "strong_not_adopted_specific_rule_hit": 1,
+        "strong_not_adopted_not_discussed": 1
+      },
+      "Not tampered": {
+        "strong_not_adopted_other_reference": 2,
+        "strong_not_adopted_specific_rule_hit": 3
+      }
+    },
+    "strong_adopted_edited_vs_unedited": {
+      "Tampered": 6,
+      "Not tampered": 3
+    },
+    "no_strong_candidate_but_final_tampered_samples": [
+      "autosplice__67476__edited",
+      "columbia__canong3_kodakdcs330_sub_04__authentic",
+      "eb_gen_016_letter_style_real__edited",
+      "eb_gen_024_cat__edited",
+      "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95"
+    ],
+    "final_tampered_without_cited_strong_candidate_samples": [
+      "autosplice__67476__edited",
+      "columbia__canong3_kodakdcs330_sub_04__authentic",
+      "eb_gen_016_letter_style_real__edited",
+      "eb_gen_024_cat__edited",
+      "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95"
+    ],
+    "strong_not_adopted_samples": [
+      "autosplice__41587__edited",
+      "autosplice__44747__edited",
+      "eb_gen_016_letter_style_real__original",
+      "eb_gen_024_cat__original",
+      "eb_gen_026_bird__edited",
+      "eb_gen_081_ostrich__original",
+      "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+      "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95"
+    ],
+    "strong_adopted_samples": [
+      "columbia__canong3_kodakdcs330_sub_04__edited",
+      "columbia__canong3_kodakdcs330_sub_13__edited",
+      "columbia__canong3_kodakdcs330_sub_18__edited",
+      "columbia__canonxt_kodakdcs330_sub_11__edited",
+      "columbia__canonxt_kodakdcs330_sub_19__edited",
+      "eb_gen_026_bird__original",
+      "eb_gen_081_ostrich__edited",
+      "genimage__SD15__836_sdv5_00039__q95"
+    ],
+    "downgrade_events_after_review": [],
+    "candidate_strength_review_round_count": 0,
+    "candidate_strength_review_model_actions": {},
+    "candidate_strength_review_judgment_outcomes": {},
+    "review_rounds_no_new_evidence": {
+      "total": 0,
+      "maintained": 0,
+      "changed": 0
+    },
+    "tampered_downgraded_after_review": 0,
+    "tampered_downgraded_after_review_without_new_evidence": 0,
+    "tampered_downgraded_any_round": 0,
+    "tampered_downgraded_after_final_validation": 0,
+    "final_validation_downgrade_events": []
+  },
+  "edited_sample_diagnostics": [
+    {
+      "sample_id": "autosplice__44747__edited",
+      "dataset": "AutoSplice",
+      "verdict": "Fake",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "autosplice__41587__edited",
+      "dataset": "AutoSplice",
+      "verdict": "Real",
+      "local": "Not tampered",
+      "local_correct": false,
+      "overall_correct": false,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "autosplice__67476__edited",
+      "dataset": "AutoSplice",
+      "verdict": "Fake",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "autosplice__63067__edited",
+      "dataset": "AutoSplice",
+      "verdict": "Fake",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "autosplice__51724__edited",
+      "dataset": "AutoSplice",
+      "verdict": "Fake",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "autosplice__55762__edited",
+      "dataset": "AutoSplice",
+      "verdict": "Fake",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_19__edited",
+      "dataset": "Columbia",
+      "verdict": "Fake",
+      "local": "Tampered",
+      "local_correct": true,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [
+        "trufor"
+      ],
+      "any_local_candidate": true,
+      "any_strong_candidate": true,
+      "strong_candidate_ids": [
+        "c1"
+      ],
+      "best_candidate_bbox_iou_to_mask": 0.9894,
+      "candidate_coverage_iou_ge_0_1": true,
+      "strong_candidate_count": 1,
+      "strong_adopted_as_tampered": 1,
+      "candidate_outcomes": [
+        "strong_adopted_tampered"
+      ],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_11__edited",
+      "dataset": "Columbia",
+      "verdict": "Uncertain",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": false,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "columbia__canong3_kodakdcs330_sub_18__edited",
+      "dataset": "Columbia",
+      "verdict": "Fake",
+      "local": "Tampered",
+      "local_correct": true,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [
+        "trufor"
+      ],
+      "any_local_candidate": true,
+      "any_strong_candidate": true,
+      "strong_candidate_ids": [
+        "c1"
+      ],
+      "best_candidate_bbox_iou_to_mask": 0.9814,
+      "candidate_coverage_iou_ge_0_1": true,
+      "strong_candidate_count": 1,
+      "strong_adopted_as_tampered": 1,
+      "candidate_outcomes": [
+        "strong_adopted_tampered",
+        "non_strong_tampered_cited",
+        "non_strong_tampered_cited"
+      ],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "columbia__canong3_kodakdcs330_sub_04__edited",
+      "dataset": "Columbia",
+      "verdict": "Fake",
+      "local": "Tampered",
+      "local_correct": true,
+      "overall_correct": true,
+      "calls": 2,
+      "local_tools_called": [
+        "trufor"
+      ],
+      "any_local_candidate": true,
+      "any_strong_candidate": true,
+      "strong_candidate_ids": [
+        "c1"
+      ],
+      "best_candidate_bbox_iou_to_mask": 0.9813,
+      "candidate_coverage_iou_ge_0_1": true,
+      "strong_candidate_count": 1,
+      "strong_adopted_as_tampered": 1,
+      "candidate_outcomes": [
+        "strong_adopted_tampered",
+        "non_strong_tampered_cited"
+      ],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "columbia__canong3_kodakdcs330_sub_13__edited",
+      "dataset": "Columbia",
+      "verdict": "Real",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": false,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+      "dataset": "Columbia",
+      "verdict": "Real",
+      "local": "Not tampered",
+      "local_correct": false,
+      "overall_correct": false,
+      "calls": 2,
+      "local_tools_called": [
+        "trufor"
+      ],
+      "any_local_candidate": true,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.3577,
+      "candidate_coverage_iou_ge_0_1": true,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [
+        "non_strong_not_tampered",
+        "non_strong_not_tampered",
+        "non_strong_not_tampered"
+      ],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "eb_gen_045_letter_style_outdoor__edited",
+      "dataset": "EditBench",
+      "verdict": "Fake",
+      "local": "Not tampered",
+      "local_correct": false,
+      "overall_correct": true,
+      "calls": 2,
+      "local_tools_called": [
+        "trufor"
+      ],
+      "any_local_candidate": true,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.2745,
+      "candidate_coverage_iou_ge_0_1": true,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [
+        "non_strong_not_tampered",
+        "non_strong_not_tampered",
+        "non_strong_not_tampered"
+      ],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "eb_gen_081_ostrich__edited",
+      "dataset": "EditBench",
+      "verdict": "Fake",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "eb_gen_026_bird__edited",
+      "dataset": "EditBench",
+      "verdict": "Fake",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": [
+        {
+          "verdict_round_index": 1,
+          "received_review_round_id": 0,
+          "received_review_types": [
+            "coverage_review"
+          ],
+          "from_local": "Tampered",
+          "to_local": "Uncertain",
+          "from_verdict": "Fake",
+          "to_verdict": "Fake",
+          "new_evidence_added": false,
+          "new_evidence_ids": [],
+          "downgraded_without_new_evidence": true,
+          "raw_output": "<reasoning>\nPROBE工具已测量并返回高分（0.9841），支持整图为Fake，但根据系统规则，局部编辑（local_manipulation）必须由局部能力工具（trufor或pim）提供有效测量才能判断为Tampered。当前会话中，trufor和pim均未被调用，因此局部编辑标签不能为Tampered，而应为Uncertain，因为缺少局部能力的有效测量。虽然图像中鸟的形态异常和AI水印强烈暗示局部编辑，但根据规则，必须由局部工具测量支持才能得出Tampered结论。因此，局部标签应修正为Uncertain，以符合系统要求。\n\n未调用trufor和pim的原因：虽然PROBE的高分已支持整体Fake，但局部编辑标签必须由局部工具测量支持，且当前会话中未调用任何局部工具。调用trufor或pim不会改变整体结论，因为局部编辑是AI生成的一部分，但局部标签必须由局部工具测量支持。因此，必须修正局部标签为Uncertain，以符合系统规则。\n\n结论：整图为Fake，局部Uncertain，因为缺少局部能力的有效测量。未调用trufor和pim，因为局部标签必须由局部工具测量支持，且当前会话中未调用任何局部工具。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-3a5673b636\"], \"synthesis\": \"图像整体被AI生成工具生成，PROBE工具返回0.9841的高分，强烈支持整图为Fake。图像中鸟的形态不符合真实生物特征，颜色过于饱和且边缘模糊，与真实水下环境不符，且存在AI生成水印，进一步佐证AI生成。但局部编辑标签为Uncertain，因为缺少局部能力的有效测量（trufor和pim均未被调用）。虽然图像中鸟的形态异常和AI水印强烈暗示局部编辑，但根据系统规则，局部编辑标签必须由局部工具测量支持，因此局部标签为Uncertain。未调用trufor和pim，因为局部标签必须由局部工具测量支持，且当前会话中未调用任何局部工具。\", \"report\": \"图像为AI生成，鸟的形态与真实生物不符，颜色过于饱和，边缘模糊，且存在AI生成水印，符合AI生成特征。但局部编辑标签为Uncertain，因为缺少局部能力的有效测量。\"}\n</verdict>",
+          "report": "图像为AI生成，鸟的形态与真实生物不符，颜色过于饱和，边缘模糊，且存在AI生成水印，符合AI生成特征。但局部编辑标签为Uncertain，因为缺少局部能力的有效测量。",
+          "reasoning": "PROBE工具已测量并返回高分（0.9841），支持整图为Fake，但根据系统规则，局部编辑（local_manipulation）必须由局部能力工具（trufor或pim）提供有效测量才能判断为Tampered。当前会话中，trufor和pim均未被调用，因此局部编辑标签不能为Tampered，而应为Uncertain，因为缺少局部能力的有效测量。虽然图像中鸟的形态异常和AI水印强烈暗示局部编辑，但根据规则，必须由局部工具测量支持才能得出Tampered结论。因此，局部标签应修正为Uncertain，以符合系统要求。\n\n未调用trufor和pim的原因：虽然PROBE的高分已支持整体Fake，但局部编辑标签必须由局部工具测量支持，且当前会话中未调用任何局部工具。调用trufor或pim不会改变整体结论，因为局部编辑是AI生成的一部分，但局部标签必须由局部工具测量支持。因此，必须修正局部标签为Uncertain，以符合系统规则。\n\n结论：整图为Fake，局部Uncertain，因为缺少局部能力的有效测量。未调用trufor和pim，因为局部标签必须由局部工具测量支持，且当前会话中未调用任何局部工具。",
+          "suspicious_regions": []
+        }
+      ]
+    },
+    {
+      "sample_id": "eb_gen_016_letter_style_real__edited",
+      "dataset": "EditBench",
+      "verdict": "Uncertain",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": false,
+      "calls": 2,
+      "local_tools_called": [
+        "trufor"
+      ],
+      "any_local_candidate": true,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.1417,
+      "candidate_coverage_iou_ge_0_1": true,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [
+        "non_strong_uncertain",
+        "non_strong_uncertain",
+        "non_strong_uncertain"
+      ],
+      "downgrade_events": [
+        {
+          "verdict_round_index": 1,
+          "received_review_round_id": 0,
+          "received_review_types": [
+            "local_closing"
+          ],
+          "from_local": "Tampered",
+          "to_local": "Uncertain",
+          "from_verdict": "Fake",
+          "to_verdict": "Uncertain",
+          "new_evidence_added": false,
+          "new_evidence_ids": [],
+          "downgraded_without_new_evidence": true,
+          "raw_output": "<reasoning>\nTruFor 的主要候选 c1（bbox [332, 719, 562, 1000]）响应为 0.765，同区可靠性为 0.507，未达到 TruFor 的强档标准（响应≥0.75 且同区可靠性≥0.60）。因此，不能直接支持局部 Tampered。原图中该区域为砖墙，无具体结构能解释该响应，但响应未达强档，不足以支持局部 Tampered。由于 PROBE 分数为 0.2503，减弱整图 AI 生成嫌疑，但不支持整体 Fake。因此，整体 verdict 应为 Uncertain，局部为 Uncertain，因为 TruFor 的响应未达强档，且无其他局部工具测量。PIM 尚未测量，但 TruFor 的响应未达强档，无需再调用 PIM。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-584c4c3e1c\", \"E-17b515705d\"], \"synthesis\": \"图像整体由 AI 生成嫌疑被减弱（PROBE 分数 0.2503），但局部编辑证据不足：TruFor 在图像底部区域（bbox [332, 719, 562, 1000]）检测到响应 0.765，同区可靠性 0.507，未达强档标准（响应≥0.75 且同区可靠性≥0.60），不足以支持局部 Tampered。因此，整体判断为 Uncertain，局部 Uncertain。\", \"report\": \"图像整体由 AI 生成嫌疑被减弱，但局部编辑证据不足，整体判断为 Uncertain，局部 Uncertain。\"}\n</verdict>",
+          "report": "图像整体由 AI 生成嫌疑被减弱，但局部编辑证据不足，整体判断为 Uncertain，局部 Uncertain。",
+          "reasoning": "TruFor 的主要候选 c1（bbox [332, 719, 562, 1000]）响应为 0.765，同区可靠性为 0.507，未达到 TruFor 的强档标准（响应≥0.75 且同区可靠性≥0.60）。因此，不能直接支持局部 Tampered。原图中该区域为砖墙，无具体结构能解释该响应，但响应未达强档，不足以支持局部 Tampered。由于 PROBE 分数为 0.2503，减弱整图 AI 生成嫌疑，但不支持整体 Fake。因此，整体 verdict 应为 Uncertain，局部为 Uncertain，因为 TruFor 的响应未达强档，且无其他局部工具测量。PIM 尚未测量，但 TruFor 的响应未达强档，无需再调用 PIM。",
+          "suspicious_regions": []
+        }
+      ]
+    },
+    {
+      "sample_id": "eb_gen_024_cat__edited",
+      "dataset": "EditBench",
+      "verdict": "Fake",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    },
+    {
+      "sample_id": "eb_gen_110_gecko__edited",
+      "dataset": "EditBench",
+      "verdict": "Fake",
+      "local": "Uncertain",
+      "local_correct": false,
+      "overall_correct": true,
+      "calls": 1,
+      "local_tools_called": [],
+      "any_local_candidate": false,
+      "any_strong_candidate": false,
+      "strong_candidate_ids": [],
+      "best_candidate_bbox_iou_to_mask": 0.0,
+      "candidate_coverage_iou_ge_0_1": false,
+      "strong_candidate_count": 0,
+      "strong_adopted_as_tampered": 0,
+      "candidate_outcomes": [],
+      "downgrade_events": []
+    }
+  ],
+  "edited_sample_diagnostics_summary": {
+    "edited_total": 18,
+    "local_correct": 3,
+    "local_miss": 15,
+    "any_local_candidate": 6,
+    "no_local_candidate": 12,
+    "any_strong_candidate": 3,
+    "nonstrong_only": 3,
+    "strong_and_local_correct": [
+      "columbia__canonxt_kodakdcs330_sub_19__edited",
+      "columbia__canong3_kodakdcs330_sub_18__edited",
+      "columbia__canong3_kodakdcs330_sub_04__edited"
+    ],
+    "strong_and_local_miss": [],
+    "nonstrong_and_local_correct": [],
+    "nonstrong_and_local_miss": [
+      "columbia__canong3_canonxt_sub_15__edited",
+      "eb_gen_045_letter_style_outdoor__edited",
+      "eb_gen_016_letter_style_real__edited"
+    ],
+    "no_candidate_and_local_miss": [
+      "autosplice__44747__edited",
+      "autosplice__41587__edited",
+      "autosplice__67476__edited",
+      "autosplice__63067__edited",
+      "autosplice__51724__edited",
+      "autosplice__55762__edited",
+      "columbia__canonxt_kodakdcs330_sub_11__edited",
+      "columbia__canong3_kodakdcs330_sub_13__edited",
+      "eb_gen_081_ostrich__edited",
+      "eb_gen_026_bird__edited",
+      "eb_gen_024_cat__edited",
+      "eb_gen_110_gecko__edited"
+    ],
+    "candidate_coverage_iou_ge_0_1": [
+      "columbia__canonxt_kodakdcs330_sub_19__edited",
+      "columbia__canong3_kodakdcs330_sub_18__edited",
+      "columbia__canong3_kodakdcs330_sub_04__edited",
+      "columbia__canong3_canonxt_sub_15__edited",
+      "eb_gen_045_letter_style_outdoor__edited",
+      "eb_gen_016_letter_style_real__edited"
+    ],
+    "final_label_miss_detail": [
+      {
+        "sample_id": "autosplice__44747__edited",
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "autosplice__41587__edited",
+        "verdict": "Real",
+        "local": "Not tampered",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "autosplice__67476__edited",
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "autosplice__63067__edited",
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "autosplice__51724__edited",
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "autosplice__55762__edited",
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "columbia__canonxt_kodakdcs330_sub_11__edited",
+        "verdict": "Uncertain",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "columbia__canong3_kodakdcs330_sub_13__edited",
+        "verdict": "Real",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+        "verdict": "Real",
+        "local": "Not tampered",
+        "local_tools_called": [
+          "trufor"
+        ],
+        "any_local_candidate": true,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.3577,
+        "candidate_outcomes": [
+          "non_strong_not_tampered",
+          "non_strong_not_tampered",
+          "non_strong_not_tampered"
+        ]
+      },
+      {
+        "sample_id": "eb_gen_045_letter_style_outdoor__edited",
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "local_tools_called": [
+          "trufor"
+        ],
+        "any_local_candidate": true,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.2745,
+        "candidate_outcomes": [
+          "non_strong_not_tampered",
+          "non_strong_not_tampered",
+          "non_strong_not_tampered"
+        ]
+      },
+      {
+        "sample_id": "eb_gen_081_ostrich__edited",
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "eb_gen_026_bird__edited",
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "eb_gen_016_letter_style_real__edited",
+        "verdict": "Uncertain",
+        "local": "Uncertain",
+        "local_tools_called": [
+          "trufor"
+        ],
+        "any_local_candidate": true,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.1417,
+        "candidate_outcomes": [
+          "non_strong_uncertain",
+          "non_strong_uncertain",
+          "non_strong_uncertain"
+        ]
+      },
+      {
+        "sample_id": "eb_gen_024_cat__edited",
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      },
+      {
+        "sample_id": "eb_gen_110_gecko__edited",
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "local_tools_called": [],
+        "any_local_candidate": false,
+        "any_strong_candidate": false,
+        "strong_candidate_ids": [],
+        "best_candidate_bbox_iou_to_mask": 0.0,
+        "candidate_outcomes": []
+      }
+    ]
+  }
+}

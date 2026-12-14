@@ -1,0 +1,1068 @@
+{
+  "counts": {
+    "new_correct": 1,
+    "new_wrong": 6,
+    "new_abstain": 5,
+    "local_new_t": 0,
+    "local_lost": 6,
+    "local_fp_new": 0,
+    "local_fp_removed": 4,
+    "full_changed": 40,
+    "iou_bbox_up_02": 0,
+    "iou_bbox_down_02": 4,
+    "iou_pixel_up_02": 0,
+    "iou_pixel_down_02": 5
+  },
+  "rows": [
+    {
+      "sample_id": "genimage__Midjourney__303_midjourney_198__q95",
+      "dataset": "GenImage",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-9cd887aa4a)；失败 无；未调用 trufor、pim。 图像整体呈现自然生态摄影特征，但 PROBE 工具返回的原始分数 0.999782 属于 [0.8,1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。局部编辑状态未知，尚未调用任何局部工具，因此局部结论为 Uncertain，但此不确定性不影响整体 Fake 判定。",
+        "raw_final": "<reasoning>\nPROBE 工具已测量并返回高分（0.999782，[0.8,1.0] 高档），足以支持整体 Fake 判定。局部编辑方面，尚未调用任何局部能力工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换。根据规则，局部编辑状态未知时，局部结论应为 “Uncertain”，且此“Uncertain”不等同于“Not tampered”，而是因缺乏局部测量。PROBE 的高分已足够支持整体 Fake，局部编辑的不确定性不影响整体结论。若后续调用 trufor 或 pim，其结果可能支持或排除局部编辑，但不会改变整体 Fake 的判定。因此，当前可基于 PROBE 的高分直接得出整体 Fake 判定，无需等待局部工具测量。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-9cd887aa4a\"], \"synthesis\": \"图像整体呈现自然生态摄影特征，但 PROBE 工具返回的原始分数 0.999782 属于 [0.8,1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。局部编辑状态未知，尚未调用任何局部工具，因此局部结论为 Uncertain，但此不确定性不影响整体 Fake 判定。PROBE 的高分已足够支持整体 Fake，无需其他工具补充。\", \"report\": \"图像整体呈现自然生态摄影特征，但 PROBE 工具返回的原始分数 0.999782 属于 [0.8,1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。局部编辑状态未知，尚未调用任何局部工具，因此局部结论为 Uncertain，但此不确定性不影响整体 Fake 判定。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "genimage__ADM__161_adm_85__q95",
+      "dataset": "GenImage",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-07c15eb656)；失败 无；未调用 trufor、pim。 图像整体为 AI 生成，PROBE 工具高分支持此结论，局部编辑无足够证据支持。",
+        "raw_final": "<reasoning>\nPROBE 工具已提供整图真伪的有效测量，其高分（0.9735，高档）足以支持整体 Fake 判定。局部编辑问题在当前证据下无实质影响，且未调用任何局部能力工具（trufor、pim），因此 local_manipulation 无法获得有效测量支持，应保持 Uncertain。根据规则，局部问题在无有效测量时只能写 Uncertain，不能用“未测量”等非法值代替。由于 PROBE 已提供足够证据支持整体 Fake，且局部编辑问题在当前证据下无实质影响，无需再调用局部工具。因此，维持原结论，但需在 report 中明确说明局部未测量。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-07c15eb656\"], \"synthesis\": \"PROBE 工具返回的原始分数 0.9735 属于 [0.8,1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。图像虽视觉上自然，但 PROBE 的高分表明其整体生成特征强烈，与局部编辑无关。局部工具 trufor 和 pim 尚未测量，但 PROBE 已提供足够证据支持整体 Fake，且局部编辑问题在当前证据下无实质影响。因此，无需再调用局部工具，可直接下结论。\", \"report\": \"图像整体为 AI 生成，PROBE 工具高分支持此结论，局部编辑无足够证据支持。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "genimage__Wukong__425_wukong_image188__q95",
+      "dataset": "GenImage",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-b996380041)；失败 无；未调用 trufor、pim。 图像整体为 AI 生成，支持整体 Fake 判定。局部编辑可能性存在，但尚未测量，无法确认。",
+        "raw_final": "<reasoning>\nPROBE 的高分（0.999958，[0.8,1.0] 高档）已足够支持整体 Fake 判定，且该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始值和阈值（0.5）已记录，且在历史验证数据上表现良好（AUROC 0.986）。此分数不等同于“整图由 AI 生成”，也不排除局部编辑，但其高值足以支持整体 Fake。图像中无明显局部编辑迹象，但 PROBE 的高分表明图像整体可能为 AI 生成，因此局部编辑的可能性存在。由于尚未调用局部工具，无法确认是否存在局部编辑，因此局部编辑判断为 Uncertain。但整体 Fake 判定成立，因为 PROBE 的高分已足够支持整体 Fake，局部编辑的存在与否不影响整体结论。\n\n局部编辑检查：尚未调用 trufor 或 pim。由于 PROBE 已支持整体 Fake，若局部编辑存在，局部 Tampered 必须成立。但当前无局部工具测量，无法确认是否存在局部编辑。若调用 trufor 或 pim，可能发现局部编辑痕迹，但 PROBE 的高分已足够支持整体 Fake，局部编辑的存在与否不影响整体结论。因此，可暂不调用局部工具，直接基于 PROBE 的高分得出整体 Fake 判定。\n\n局部编辑可能性：图像中无明显人为添加、删除或替换的痕迹，但 PROBE 的高分表明图像整体可能为 AI 生成，因此局部编辑的可能性存在。若调用 trufor 或 pim，可能发现局部编辑痕迹，但 PROBE 的高分已足够支持整体 Fake，局部编辑的存在与否不影响整体结论。因此，可暂不调用局部工具，直接基于 PROBE 的高分得出整体 Fake 判定。\n\n结论：基于 PROBE 的高分，图像整体为 AI 生成，支持整体 Fake 判定。局部编辑可能性存在，但尚未测量，无法确认。因此，局部编辑判断为 Uncertain，但整体 Fake 判定成立。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-b996380041\"], \"synthesis\": \"图像整体呈现自然场景，但 PROBE 返回的原始分数 0.999958 位于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。图像中无明显局部编辑迹象，但 PROBE 的高分表明图像整体可能为 AI 生成，因此局部编辑的可能性存在。由于尚未调用局部工具，无法确认是否存在局部编辑，因此局部编辑判断为 Uncertain。但整体 Fake 判定成立，因为 PROBE 的高分已足够支持整体 Fake，局部编辑的存在与否不影响整体结论。\", \"report\": \"图像整体为 AI 生成，支持整体 Fake 判定。局部编辑可能性存在，但尚未测量，无法确认。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "genimage__SD14__977_sdv4_00143__q95",
+      "dataset": "GenImage",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-20d673f3be)；失败 无；未调用 trufor、pim。 图像整体自然，但 PROBE 工具高分（0.999928）支持整体为 AI 生成，故判定为 Fake。局部未被编辑，但未测量，故局部标记为 Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 工具已返回有效测量（E-20d673f3be），其高分（0.999928）位于 [0.8,1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。局部编辑工具（trufor、pim）尚未测量，因此局部_manipulation 无法确认，必须标记为 Uncertain。根据规则，局部未测量时不能写成“未测量”或“不可测”，只能写 Uncertain，并在文字中说明“尚未调用局部工具”。由于 PROBE 的高分已独立支持整体 Fake，无需局部工具确认局部是否被编辑，因此局部标记为 Uncertain 是合法且必要的。若补测局部工具，其结果可能支持或否定局部编辑，但不会改变整体 Fake 的结论，因为整图 AI 生成嫌疑已足够强。因此，当前结论无需修改，局部标记为 Uncertain 是正确的，且已说明未调用局部工具。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-20d673f3be\"], \"synthesis\": \"图像整体呈现自然景观，但 PROBE 工具返回的高分（0.999928，位于 [0.8,1.0] 高档）显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。局部编辑工具（trufor、pim）未被调用，因 PROBE 的高分已独立支持整体 Fake，无需局部工具确认局部是否被编辑。局部未被编辑不影响整体 Fake 判定，因此局部标记为 Uncertain。证据充分，结论确定。\", \"report\": \"图像整体自然，但 PROBE 工具高分（0.999928）支持整体为 AI 生成，故判定为 Fake。局部未被编辑，但未测量，故局部标记为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+      "dataset": "GenImage",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-b996380041)；失败 无；未调用 trufor、pim。 图像整体呈现高度AI生成特征，PROBE原始分数0.99997位于[0.8,1.0]高档，大幅增强整图AI生成嫌疑，足以支持整体Fake判定。局部编辑问题尚未测量，但PROBE高值已表明图像整体倾向AI生成，局部编辑的可能性更高。然而，局部编辑的判断需依赖trufor或pim的测量，目前尚未执行。若调用trufor或pim，其结果可能支持或不支持局部编辑，但PROBE的高值已足以支持整体Fake，且局部编辑的判断不影响整体Fake的成立。因此，无需再调用局部工具即可结案。",
+        "raw_final": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 0.99997，位于 [0.8,1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数为模型对 AI 生成类的预测概率，未经本地校准，但其高值在项目验证数据上表现良好（AUROC 0.986），且方向明确：越高越倾向 Fake。此测量独立于局部编辑判断，不构成“整图由 AI 生成”的单独字段，但其高值可直接支持整体 Fake。\n\n局部编辑问题尚未测量，但 PROBE 的高值已表明图像整体倾向 AI 生成，若存在局部编辑，其可能性更高。然而，局部编辑的判断需依赖 trufor 或 pim 的测量，目前尚未执行。若调用 trufor 或 pim，其结果可能支持或不支持局部编辑，但 PROBE 的高值已足以支持整体 Fake，且局部编辑的判断不影响整体 Fake 的成立。因此，无需再调用局部工具即可结案。\n\n局部编辑判断的不确定性在于：若局部工具测量结果为 Not tampered，是否能与整体 Fake 共存？根据规则，局部 Not tampered 不排除整体 Fake，只要整体证据支持 Fake 即可。因此，即使局部未测量，整体 Fake 仍可成立。\n\n综上，PROBE 的高值已足够支持整体 Fake，局部编辑问题虽未测量，但不影响整体结论。因此，可直接结案。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-b996380041\"], \"synthesis\": \"图像整体呈现高度AI生成特征，PROBE原始分数0.99997位于[0.8,1.0]高档，大幅增强整图AI生成嫌疑，足以支持整体Fake判定。局部编辑问题尚未测量，但PROBE高值已表明图像整体倾向AI生成，局部编辑的可能性更高。然而，局部编辑的判断需依赖trufor或pim的测量，目前尚未执行。若调用trufor或pim，其结果可能支持或不支持局部编辑，但PROBE的高值已足以支持整体Fake，且局部编辑的判断不影响整体Fake的成立。因此，无需再调用局部工具即可结案。局部未测量不影响整体Fake的成立，因为整体证据已足够支持Fake。\", \"report\": \"图像整体呈现高度AI生成特征，PROBE原始分数0.99997位于[0.8,1.0]高档，大幅增强整图AI生成嫌疑，足以支持整体Fake判定。局部编辑问题尚未测量，但PROBE高值已表明图像整体倾向AI生成，局部编辑的可能性更高。然而，局部编辑的判断需依赖trufor或pim的测量，目前尚未执行。若调用trufor或pim，其结果可能支持或不支持局部编辑，但PROBE的高值已足以支持整体Fake，且局部编辑的判断不影响整体Fake的成立。因此，无需再调用局部工具即可结案。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+      "dataset": "GenImage",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 3
+      },
+      "new": {
+        "verdict": "Uncertain",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-cfa59f182f)；失败 无；未调用 trufor、pim。 图像整体呈现高度合成感，缺乏真实金属纹理和自然阴影过渡，PROBE 分数为 0.513234（中间区间），仅提供弱方向信号，不足以支持整体 Fake。局部工具尚未调用，无法确认是否存在局部编辑。因此，整体真伪判断为 Uncertain，局部编辑状态也为 Uncertain。",
+        "raw_final": "<reasoning>\n当前整体 verdict 为 Uncertain，根据规则，certainty 必须为 null。之前的 certainty=Medium 是错误的，因为 Medium 仅适用于 Real 或 Fake 的结论，不能用于 Uncertain。因此，必须将 certainty 设置为 null，以符合规则要求。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"E-cfa59f182f\"], \"synthesis\": \"图像整体呈现高度合成感，缺乏真实金属纹理和自然阴影过渡，PROBE 工具返回的原始分数 0.513234 位于中间区间，仅提供弱方向信号，不足以支持整体 Fake。局部工具尚未调用，无法确认是否存在局部编辑。因此，整体真伪判断为 Uncertain，局部编辑状态也为 Uncertain。PROBE 分数未达强上档，且局部工具尚未调用，是当前结论的主要限制因素。\", \"report\": \"图像整体呈现高度合成感，缺乏真实金属纹理和自然阴影过渡，PROBE 分数为 0.513234（中间区间），仅提供弱方向信号，不足以支持整体 Fake。局部工具尚未调用，无法确认是否存在局部编辑。因此，整体真伪判断为 Uncertain，局部编辑状态也为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+      "dataset": "GenImage",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-2a0dcdd3d1)；失败 无；未调用 trufor、pim。 图像整体自然，无明显AI生成或局部编辑痕迹，PROBE工具分数支持整体为Real。局部问题未测，故局部标签为Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 工具已测量并返回低档分数（0.005335），支持整体为 Real，但未调用任何局部编辑检测工具（trufor 和 pim），因此局部问题未获得有效测量。根据规则，局部问题未测时，局部标签必须为 Uncertain，并在文字中说明是尚未调用或无可测工具的限制。虽然视觉上无明显局部编辑迹象，但缺乏局部工具的测量支持，因此局部结论应为 Uncertain。整体 verdict 仍为 Real，因 PROBE 分数低档不支持整体 Fake，且无局部编辑证据。未调用 trufor 和 pim，因 PROBE 已提供足够证据支持整体 Real，且无局部编辑嫌疑，无需进一步局部测量。但局部标签必须修正为 Uncertain，以符合规则。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-2a0dcdd3d1\"], \"synthesis\": \"图像整体呈现自然的户外场景，无明显AI生成痕迹。PROBE工具返回的原始分数0.005335位于低档，显著减弱了AI生成嫌疑，支持整体为Real。视觉上无局部编辑迹象，但未调用局部工具（trufor、pim），因此局部问题未获得有效测量，局部标签为Uncertain。未调用trufor和pim，因PROBE已提供足够证据支持整体Real，且无局部编辑嫌疑，无需进一步局部测量。\", \"report\": \"图像整体自然，无明显AI生成或局部编辑痕迹，PROBE工具分数支持整体为Real。局部问题未测，故局部标签为Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+      "dataset": "GenImage",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2,
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "report": "工具状态：已测量 probe(E-5368ab4691)、trufor(E-539a0fbe4c)；失败 无；未调用 pim。 图像整体自然，PROBE 低分支持整体真实。TruFor 返回的候选 c1（图像边缘）响应明显但无具体内容可解释，且原图无可见编辑痕迹，因此局部编辑的疑点未被证实，局部结论为 Uncertain。",
+        "raw_final": "<planning>\nSuspected Region: [964, 0, 1000, 1000]（对应 TruFor 候选 c1）\nVisual Observation: 原图中该区域为企鹅头部和颈部的上半部分，羽毛纹理清晰，边缘锐利，无可见编辑痕迹。背景为模糊的自然景观，与企鹅主体形成自然过渡。\nSuspected Anomalies: TruFor 异常图显示该区域响应明显（红色），可靠性高（0.858），但原图内容无任何可见编辑痕迹或结构异常，无法解释该响应。\nTool Target & Hypothesis: 该候选响应位于图像边缘（964, 0, 1000, 1000），与原图内容无具体结构对应，且无可见编辑痕迹，因此该响应可能为图像边缘的自然伪影或传感器噪声，而非局部编辑。无需调用 PIM，因为该响应无具体内容可解释，且原图无可见编辑痕迹。\n</planning>\n<reasoning>\nTruFor 返回的候选 c1（bbox [964, 0, 1000, 1000]）在图像边缘区域响应明显（0.773），同区可靠性高（0.858），但原图中该区域为企鹅头部和颈部的上半部分，羽毛纹理清晰，边缘锐利，无可见编辑痕迹或结构异常。该响应可能为图像边缘的自然伪影或传感器噪声，而非局部编辑。因此，该响应不支持局部 Tampered，且无具体结构可解释其位置和形状。\n\n由于该响应无具体内容可解释，且原图无可见编辑痕迹，因此局部编辑的疑点未被证实。PROBE 的低分支持整体 Real，但局部编辑的疑点未被证实，因此局部结论为 Uncertain。\n\n在当前证据下，未测量的局部工具（pim）若调用，可能提供局部编辑的证据，但 TruFor 的响应无具体内容可解释，且原图无可见编辑痕迹，因此补测 pim 不会改变局部结论。局部结论为 Uncertain，因为 TruFor 的响应无具体内容可解释，且原图无可见编辑痕迹。\n\n综上，整体 verdict 为 Real，局部 manipulation 为 Uncertain，因为 TruFor 的响应无具体内容可解释，且原图无可见编辑痕迹。PROBE 的低分支持整体 Real，但局部编辑的疑点未被证实，因此局部结论为 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-5368ab4691\", \"E-539a0fbe4c\"], \"synthesis\": \"图像整体呈现高度自然的摄影特征，PROBE 低分支持整体真实。TruFor 返回的候选 c1（图像边缘）响应明显但无具体内容可解释，且原图无可见编辑痕迹，因此局部编辑的疑点未被证实，局部结论为 Uncertain。补测 pim 不会改变局部结论，因为 TruFor 的响应无具体内容可解释，且原图无可见编辑痕迹。\", \"report\": \"图像整体自然，PROBE 低分支持整体真实。TruFor 返回的候选 c1（图像边缘）响应明显但无具体内容可解释，且原图无可见编辑痕迹，因此局部编辑的疑点未被证实，局部结论为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+      "dataset": "GenImage",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-9b96ce9b45)；失败 无；未调用 trufor、pim。 图像整体为真实拍摄，PROBE低分支持其真实性；局部未调用工具，无法确认是否存在编辑，故局部标签为 Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 工具返回的原始分数为 0.001505，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱了整图 AI 生成的嫌疑。该分数未经过本地校准，但其原始值和方向明确：低值意味着图像更可能为真实拍摄，而非AI生成。然而，PROBE 仅提供全局真伪判断，不涉及局部编辑检测，且低分不等于“无局部编辑”，不能排除局部内容被修改的可能性。\n\n当前图像中未发现任何明显的人为添加、删除或替换的痕迹（如水印、文字、边界异常等），视觉上无人机、植被、悬崖和天空的结构与纹理自然，无压缩块或传感器噪声等异常。但整体画面的光影和色彩处理过于理想化，可能暗示后期处理或AI生成，这与PROBE的低分结果一致（即图像更可能为真实拍摄，但处理痕迹可能来自后期）。\n\n由于PROBE的低分结果支持“Real”，但未提供局部编辑证据，且图像中无明显局部异常，因此局部编辑问题仍需进一步验证。然而，当前图像中无任何可明确指向局部编辑的视觉线索，且PROBE的低分结果已足够支持整体真实性。若调用局部工具（trufor 或 pim），其结果可能仅能确认“无局部编辑”或“Uncertain”，但不会改变整体“Real”的结论，因为PROBE的低分已足够支持整体真实性，且局部编辑的证据不足。\n\n因此，本会话可基于现有证据结案：整体图像为真实拍摄，无局部编辑证据支持，且PROBE的低分结果已足够支持“Real”结论。局部工具虽可调用，但其结果不会实质改变整体结论，故无需再调用。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-9b96ce9b45\"], \"synthesis\": \"图像整体呈现自然的无人机坠落场景，背景峡谷与日落光影处理虽理想化，但无明显AI生成痕迹。PROBE工具返回极低AI生成概率（0.0015），显著支持图像为真实拍摄。局部无任何可识别的编辑痕迹，但因未调用局部能力工具（trufor/pim），无法确认是否存在局部编辑，故局部标签为 Uncertain。PROBE低分已足够支持整体真实性，无需局部工具进一步验证。\", \"report\": \"图像整体为真实拍摄，PROBE低分支持其真实性；局部未调用工具，无法确认是否存在编辑，故局部标签为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+      "dataset": "GenImage",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 3
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-f1d776036c)；失败 无；未调用 trufor、pim。 图像为真实拍摄，但局部编辑判断未测，故局部为 Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 工具已测量整图，返回原始分数 0.001954（低档，方向 Real），显著减弱 AI 生成嫌疑，支持整图为真实拍摄。视觉上无任何局部编辑痕迹，但局部编辑判断未由任何局部能力工具（trufor 或 pim）测量。根据规则，局部未测时局部标签只能为 Uncertain，不能写 Not tampered。未调用 trufor 或 pim 是因为图像无任何可疑区域，但局部工具测量是必要条件。当前无任何局部编辑迹象，且 PROBE 低分已支持整体真实，局部工具测量不会改变结论。因此，整体真实，局部未测，故局部为 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-f1d776036c\"], \"synthesis\": \"图像整体为真实拍摄，PROBE 工具返回的低原始分数（0.001954）显著减弱 AI 生成嫌疑，支持整体真实。视觉上无任何局部编辑痕迹，但局部编辑判断未由任何局部能力工具（trufor 或 pim）测量，因此局部标签为 Uncertain。未调用 trufor 或 pim 是因为图像无任何可疑区域，但局部工具测量是必要条件。当前无任何局部编辑迹象，且 PROBE 低分已支持整体真实，局部工具测量不会改变结论。因此，整体真实，局部未测，故局部为 Uncertain。\", \"report\": \"图像为真实拍摄，但局部编辑判断未测，故局部为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+      "dataset": "GenImage",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-0e3ea27806)；失败 无；未调用 trufor、pim。 图像整体为真实拍摄，但局部未测量，因此局部状态为 Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 工具已测量，返回分数 0.42189（方向 Real），未达到 0.5 阈值，不支持整体为 Fake。图像无明显局部编辑迹象，但根据规则，局部问题（local_manipulation）在未测量时不能写为 Not tampered，必须写为 Uncertain，并说明是尚未调用局部工具的限制。因此，局部标签应为 Uncertain，而非 Not tampered。由于 PROBE 分数较低，且图像无局部可疑区域，无需调用局部工具（trufor 或 pim）进行补充测量。当前证据不足以支持局部编辑，但局部未测量，因此局部标签为 Uncertain。整体真伪由 PROBE 的弱支持 Real 信号决定，因此整体判断为 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-0e3ea27806\"], \"synthesis\": \"图像整体呈现自然水下摄影效果，无明显局部编辑迹象。PROBE 工具返回的原始分数为 0.42189，位于中间区间，方向为 Real，未达到 0.5 阈值，不支持整体为 Fake。因此，整体判断为 Real。局部问题未测量，根据规则，局部标签应为 Uncertain，而非 Not tampered。未调用局部工具是因为图像无局部可疑区域，且 PROBE 分数较低，无需补充测量。\", \"report\": \"图像整体为真实拍摄，但局部未测量，因此局部状态为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95",
+      "dataset": "MNW",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-6284a22ed9)；失败 无；未调用 trufor、pim。 图像整体呈现AI生成特征，PROBE工具返回的AI生成倾向分数为0.9950（位于[0.8,1.0]高档），显著增强整图AI生成嫌疑，足以支持整体Fake的结论。局部未测，因此局部标签为Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 工具已提供整图 AI 生成倾向的高值证据（0.9950，位于 [0.8,1.0] 高档），足以支持整体 Fake 的结论。然而，根据系统复核意见，局部编辑判断（local_manipulation）必须基于局部能力工具的有效测量，而本会话尚未调用任何局部工具（trufor 或 pim）。因此，不能将 local_manipulation 设为 Not tampered 或其他值，因为该标签要求有局部能力的有效测量支持，而当前无任何局部测量。\n\n根据系统规则，局部问题未测时，局部标签只能写 Uncertain，并在文字中说明是尚未调用或无可测工具的限制。因此，必须将 local_manipulation 修正为 Uncertain，以反映当前证据的局限性。\n\n由于 PROBE 的高值已支持整体 Fake，且局部未测，因此整体 Fake 的结论仍可维持，但必须修正局部标签为 Uncertain。局部工具（trufor 或 pim）的测量结果不会改变整体 Fake 的结论，因为即使局部未被编辑，整图 AI 生成倾向的高值仍足以支持整体 Fake。然而，局部未测的限制必须如实反映在局部标签中。\n\n因此，本会话的结论为整体 Fake，局部 Uncertain，并基于 PROBE 的高值证据支持整体 Fake。局部 Uncertain 的判断是基于 PROBE 的高值和图像整体呈现 AI 生成特征，而非局部工具的测量结果。局部工具的测量结果不会改变整体 Fake 的结论，因为即使局部未被编辑，整图 AI 生成倾向的高值仍足以支持整体 Fake。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-6284a22ed9\"], \"synthesis\": \"图像整体呈现AI生成特征，PROBE工具返回的AI生成倾向分数为0.9950（位于[0.8,1.0]高档），显著增强整图AI生成嫌疑，足以支持整体Fake的结论。局部未测，因此局部标签为Uncertain，以反映当前证据的局限性。局部工具的测量结果不会改变整体Fake的结论，因为即使局部未被编辑，整图AI生成倾向的高值仍足以支持整体Fake。\", \"report\": \"图像整体呈现AI生成特征，PROBE工具返回的AI生成倾向分数为0.9950（位于[0.8,1.0]高档），显著增强整图AI生成嫌疑，足以支持整体Fake的结论。局部未测，因此局部标签为Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95",
+      "dataset": "MNW",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 3,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "工具状态：已测量 probe(E-a421f87f6a)、trufor(E-e6047572d3)、pim(E-b802eb26f0)；失败 无；未调用 无。 图像整体为 AI 生成，局部编辑状态未知（因无具体同区内容证据支持）。",
+        "raw_final": "<reasoning>\nPROBE 工具已测量并返回整图 AI 生成嫌疑分数 0.996（高分档），支持整体 Fake。局部编辑问题已由 trufor 和 pim 两位专家测量，但其证据均指向图像内容区域，而非具体编辑痕迹。TruFor 的候选 c1（[266, 97, 378, 154]）和 PIM 的候选 c4（[195, 301, 645, 765]）均指向图像中的人物和背景区域，但原图中这些区域为自然建筑结构和人物形象，无任何内容被添加、删除或替换的迹象。PIM 的热图虽显示高响应，但其响应区域为人物全身，与原图内容完全吻合，无任何编辑痕迹。因此，两位专家的高响应均不能支持局部 Tampered，而应视为图像自然结构的正常响应。\n\n根据系统复核要求，局部编辑问题必须有具体同区内容证据支持才能判 Tampered。当前两位专家的响应区域均无任何内容编辑痕迹，且无具体结构能解释其响应位置和形状，因此局部编辑问题应判为 Uncertain，以反映证据不足的限制。PROBE 的高分足以支持整体 Fake，但局部编辑的缺失不影响整体结论。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-a421f87f6a\", \"E-e6047572d3\", \"E-b802eb26f0\"], \"synthesis\": \"图像整体被 PROBE 工具判定为 AI 生成（分数 0.996，高分档），支持整体 Fake。局部编辑问题因两位专家（trufor、pim）的高响应区域均指向图像自然结构（建筑、人物），无任何内容被添加、删除或替换的迹象，因此局部编辑判断为 Uncertain，以反映证据不足的限制。PROBE 的高分足以支持整体 Fake，局部编辑的缺失不影响整体结论。\", \"report\": \"图像整体为 AI 生成，局部编辑状态未知（因无具体同区内容证据支持）。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0858__q95",
+      "dataset": "MNW",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Uncertain",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-5a2bd711af)；失败 无；未调用 trufor、pim。 图像整体自然，PROBE 工具支持真实拍摄，但局部编辑未被测量，无法排除局部修改，故整体结论为 Uncertain。",
+        "raw_final": "<reasoning>\n整体 verdict 为 Uncertain，根据规则，certainty 必须为 null。PROBE 工具返回低 AI 生成概率（0.000321），支持整图真实，但局部编辑未被测量，无法排除局部修改的可能性，因此整体结论为 Uncertain。局部未测，局部结论为 Uncertain 是合理的。若调用 trufor 或 pim，可能发现局部编辑，但当前证据不足以支持局部 Tampered，且整体真伪仍倾向 Real。因此，整体结论为 Uncertain 是合理的，因为局部未测，无法排除局部编辑的可能性。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"E-5a2bd711af\"], \"synthesis\": \"图像整体呈现自然的森林蘑菇场景，纹理和光影过渡平滑，PROBE 工具返回极低的 AI 生成概率（0.000321），支持整图真实；但局部编辑未被测量，无法排除局部内容修改的可能性，因此整体结论为 Uncertain。PROBE 的低分不支持局部 Tampered，且无局部工具测量，局部结论为 Uncertain。若调用 trufor 或 pim，可能发现局部编辑，但当前证据不足以支持局部 Tampered，且整体真伪仍倾向 Real。\", \"report\": \"图像整体自然，PROBE 工具支持真实拍摄，但局部编辑未被测量，无法排除局部修改，故整体结论为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0814__q95",
+      "dataset": "MNW",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-1f3dc27084)；失败 无；未调用 trufor、pim。 图像为真实拍摄，无局部编辑迹象，PROBE 工具低分支持真实来源。局部编辑工具未测量，故局部状态为 Uncertain。",
+        "raw_final": "<reasoning>\n本会话中，PROBE 工具已测量整图真伪，返回低分（0.005）支持 Real，且图像无任何视觉异常，因此无需调用局部编辑工具（trufor 或 pim）。根据规则，局部问题未测时，local_manipulation 不能写 Not tampered，而应写 Uncertain，并说明是尚未调用局部工具的限制。虽然图像无局部编辑迹象，但局部工具未测量，因此局部标签必须为 Uncertain。整体真伪由 PROBE 的低分支持为 Real，局部未测，故局部标签为 Uncertain。此结论符合规则：局部未测时不能写 Not tampered，且整体 Real 与局部 Uncertain 无矛盾，因为局部未测不代表无编辑，只是未测量。因此，修正后结论为：整体 Real，局部 Uncertain，因局部工具未测量。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-1f3dc27084\"], \"synthesis\": \"图像整体呈现为真实拍摄，PROBE 工具返回的极低 AI 生成分数（0.005）强烈支持真实来源，且图像中无任何视觉异常或局部编辑迹象。但局部编辑工具（trufor、pim）未被调用，因此局部编辑状态无法确定，局部标签为 Uncertain。整体真伪判断为 Real，局部未测，结论高度确定。\", \"report\": \"图像为真实拍摄，无局部编辑迹象，PROBE 工具低分支持真实来源。局部编辑工具未测量，故局部状态为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+      "dataset": "MNW",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Uncertain",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 3,
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "report": "工具状态：已测量 probe(E-fd6bb680dd)、trufor(E-80fcba41e7)、pim(E-9a6ea63172)；失败 无；未调用 无。 图像整体视觉自然，无明显局部编辑痕迹，但 PROBE 工具返回的原始分数 0.568419 位于中间区间，仅提供较弱的 AI 生成方向性倾向，不足以支持整图为 AI 生成或排除局部编辑。trufor 工具返回的局部篡改检测分数 0.090283 低于其诊断阈值，图级异常信号很弱，表明无强局部响应。trufor 返回的三个自有候选（c1、c2、c3）中，c1 的响应值 0.790823 属于“区域响应明显”，但同区可靠性仅为 0.391058（偏低），且其响应区域 [407, 459, 556, 529] 位于植物中心花苞结构，该区域在原图中为自然结构，无可见编辑痕迹或非内容结构（如水印、logo、时间戳、边框或文字）能解释该热区的位置和形状。因此，c1 的强响应无法被具体同区结构解释，且其可靠性偏低，不足以支持局部 Tampered。c2 和 c3 的响应值和可靠性均低于 c1，且其响应区域同样位于植物自然结构中，无具体反证。因此，trufor 的所有候选均无法被具体同区结构解释，且可靠性偏低，不足以支持局部 Tampered。pim 工具返回的局部异常热图中，主要自有候选 c4 的响应值 0.628181 属于“区域响应中等”，其响应区域 [58, 796, 179, 926] 位于植物叶片边缘，该区域在原图中为自然结构，无可见编辑痕迹或非内容结构能解释该热区的位置和形状。因此，c4 的强响应无法被具体同区结构解释，且其可靠性不可用，不足以支持局部 Tampered。pim 的另一个自有候选 c5 的响应值 0.544348 属于“接近候选提取阈值”，其响应区域 [212, 715, 348, 911] 位于植物叶片边缘，该区域在原图中为自然结构，无可见编辑痕迹或非内容结构能解释该热区的位置和形状。因此，c5 的强响应无法被具体同区结构解释，且其可靠性不可用，不足以支持局部 Tampered。由于 PROBE 分数未达到足以支持 Fake 的强上档，且 trufor 和 pim 的所有候选均无法被具体同区结构解释，可靠性偏低或不可用，整体 verdict 应为 Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 分数 0.568419 位于中间区间，仅提供较弱 AI 生成方向性倾向，不足以支持整图为 AI 生成。trufor 分数 0.090283 低于阈值，图级异常信号弱。trufor 的三个候选（c1、c2、c3）均位于植物自然结构，无具体同区结构解释其响应，且可靠性偏低或不可用。pim 的两个候选（c4、c5）同样位于植物自然结构，无具体同区结构解释其响应，且可靠性不可用。由于 PROBE 未达强上档，且所有局部候选均无法被具体同区结构解释，整体 verdict 应为 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Low\", \"primary_evidence\": [\"E-fd6bb680dd\", \"E-80fcba41e7\", \"E-9a6ea63172\"], \"synthesis\": \"图像整体视觉自然，无明显局部编辑痕迹，但 PROBE 工具返回的原始分数 0.568419 位于中间区间，仅提供较弱的 AI 生成方向性倾向，不足以支持整图为 AI 生成或排除局部编辑。trufor 工具返回的局部篡改检测分数 0.090283 低于其诊断阈值，图级异常信号很弱，表明无强局部响应。trufor 返回的三个自有候选（c1、c2、c3）中，c1 的响应值 0.790823 属于“区域响应明显”，但同区可靠性仅为 0.391058（偏低），且其响应区域 [407, 459, 556, 529] 位于植物中心花苞结构，该区域在原图中为自然结构，无可见编辑痕迹或非内容结构（如水印、logo、时间戳、边框或文字）能解释该热区的位置和形状。因此，c1 的强响应无法被具体同区结构解释，且其可靠性偏低，不足以支持局部 Tampered。c2 和 c3 的响应值和可靠性均低于 c1，且其响应区域同样位于植物自然结构中，无具体反证。因此，trufor 的所有候选均无法被具体同区结构解释，且可靠性偏低，不足以支持局部 Tampered。pim 工具返回的局部异常热图中，主要自有候选 c4 的响应值 0.628181 属于“区域响应中等”，其响应区域 [58, 796, 179, 926] 位于植物叶片边缘，该区域在原图中为自然结构，无可见编辑痕迹或非内容结构能解释该热区的位置和形状。因此，c4 的强响应无法被具体同区结构解释，且其可靠性不可用，不足以支持局部 Tampered。pim 的另一个自有候选 c5 的响应值 0.544348 属于“接近候选提取阈值”，其响应区域 [212, 715, 348, 911] 位于植物叶片边缘，该区域在原图中为自然结构，无可见编辑痕迹或非内容结构能解释该热区的位置和形状。因此，c5 的强响应无法被具体同区结构解释，且其可靠性不可用，不足以支持局部 Tampered。由于 PROBE 分数未达到足以支持 Fake 的强上档，且 trufor 和 pim 的所有候选均无法被具体同区结构解释，可靠性偏低或不可用，整体 verdict 应为 Uncertain。\", \"report\": \"图像整体视觉自然，无明显局部编辑痕迹，但 PROBE 工具返回的原始分数 0.568419 位于中间区间，仅提供较弱的 AI 生成方向性倾向，不足以支持整图为 AI 生成或排除局部编辑。trufor 工具返回的局部篡改检测分数 0.090283 低于其诊断阈值，图级异常信号很弱，表明无强局部响应。trufor 返回的三个自有候选（c1、c2、c3）中，c1 的响应值 0.790823 属于“区域响应明显”，但同区可靠性仅为 0.391058（偏低），且其响应区域 [407, 459, 556, 529] 位于植物中心花苞结构，该区域在原图中为自然结构，无可见编辑痕迹或非内容结构（如水印、logo、时间戳、边框或文字）能解释该热区的位置和形状。因此，c1 的强响应无法被具体同区结构解释，且其可靠性偏低，不足以支持局部 Tampered。c2 和 c3 的响应值和可靠性均低于 c1，且其响应区域同样位于植物自然结构中，无具体反证。因此，trufor 的所有候选均无法被具体同区结构解释，且可靠性偏低，不足以支持局部 Tampered。pim 工具返回的局部异常热图中，主要自有候选 c4 的响应值 0.628181 属于“区域响应中等”，其响应区域 [58, 796, 179, 926] 位于植物叶片边缘，该区域在原图中为自然结构，无可见编辑痕迹或非内容结构能解释该热区的位置和形状。因此，c4 的强响应无法被具体同区结构解释，且其可靠性不可用，不足以支持局部 Tampered。pim 的另一个自有候选 c5 的响应值 0.544348 属于“接近候选提取阈值”，其响应区域 [212, 715, 348, 911] 位于植物叶片边缘，该区域在原图中为自然结构，无可见编辑痕迹或非内容结构能解释该热区的位置和形状。因此，c5 的强响应无法被具体同区结构解释，且其可靠性不可用，不足以支持局部 Tampered。由于 PROBE 分数未达到足以支持 Fake 的强上档，且 trufor 和 pim 的所有候选均无法被具体同区结构解释，可靠性偏低或不可用，整体 verdict 应为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0808__q95",
+      "dataset": "MNW",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-fdb3c3be3c)；失败 无；未调用 trufor、pim。 图像为真实拍摄，但局部编辑未测量，因此局部标签为 Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 工具已测量整图真伪，返回低档分数（0.000804），支持整图 Real。局部编辑问题尚未测量，因此根据规则，局部标签必须写 Uncertain，因为局部工具（trufor 或 pim）未被调用，且无任何局部测量支持或排除局部编辑。图像中无任何视觉异常，但局部未测量，因此局部结论为 Uncertain，而非 Not tampered。\n\n由于局部工具未测量，无法确认是否存在局部编辑，因此局部标签必须为 Uncertain。整图真伪仍为 Real，因为 PROBE 的低档分数支持真实，且图像无任何局部编辑迹象。但局部未测量，因此局部标签不能写 Not tampered。\n\n若调用 trufor 或 pim，可能发现局部异常，但当前图像无任何视觉异常，且 PROBE 已支持 Real，因此局部工具的测量不会实质改变整体结论。但局部未测量，因此局部标签必须为 Uncertain。\n\n剩余不确定性：局部编辑未测量，因此无法排除极小概率的局部编辑，但图像中无任何可疑区域，且整图真伪已支持 Real，因此局部 Uncertain 的结论是合理的。若未来调用局部工具，可能发现局部异常，但当前图像无任何视觉异常，且 PROBE 已支持 Real，因此局部 Uncertain 的结论是合理的。\n\n结论：整图真伪为 Real，局部编辑为 Uncertain，无可疑区域，证据支持真实拍摄，但局部未测量，因此局部标签为 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-fdb3c3be3c\"], \"synthesis\": \"图像整体呈现自然风光，细节真实，水面倒影与建筑纹理符合真实摄影特征，PROBE 工具返回低档分数（0.000804）支持整图真实，未发现任何局部编辑迹象，因此判定为 Real。局部编辑未测量，因此局部标签为 Uncertain，以反映未测量的限制。\", \"report\": \"图像为真实拍摄，但局部编辑未测量，因此局部标签为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "autosplice__44747__edited",
+      "dataset": "AutoSplice",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-04cb1393cc)；失败 无；未调用 trufor、pim。 图像整体为 AI 生成，PROBE 工具返回高分支持此结论，局部编辑无证据支持。",
+        "raw_final": "<reasoning>\nPROBE 工具已提供有效测量，其高分（0.9604）足以支持整图 Fake 判定，且该测量独立于局部编辑判断。根据规则，局部_manipulation 无需依赖局部工具测量即可为 Uncertain，因为当前无任何局部工具提供有效测量，且局部工具 trufor 和 pim 仍可调用但非必需。PROBE 的高分已覆盖整图真伪问题，局部编辑问题因无测量支持而保持 Uncertain。因此，无需补测局部工具，可直接修正并维持当前结论。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-04cb1393cc\"], \"synthesis\": \"PROBE 工具返回的原始分数 0.9604 属于 [0.8,1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数是模型对 AI 生成类的预测概率，非校准概率，其方向为“越高越假”，且已超过 0.5 的官方阈值。尽管图像在视觉上无明显局部编辑痕迹，但 PROBE 的高分表明整图可能为 AI 生成，这与局部编辑无关。根据规则，PROBE 的高分可直接支持整体 Fake，无需依赖局部工具测量。局部工具 trufor 和 pim 尚未测量，但它们仅用于判断局部编辑，而当前 PROBE 已提供足够强的整图真伪证据。因此，无需再调用局部工具，可直接下结论。\", \"report\": \"图像整体为 AI 生成，PROBE 工具返回高分支持此结论，局部编辑无证据支持。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "autosplice__41587__authentic",
+      "dataset": "AutoSplice",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-443ab9198d)；失败 无；未调用 trufor、pim。 图像整体自然，无明显AI生成特征，PROBE工具支持Real，但局部编辑未测量，故局部结论为Uncertain。",
+        "raw_final": "<reasoning>\n当前局部_manipulation 为 Uncertain 是因尚未调用任何局部能力工具（trufor 和 pim 均未测量），无法判断是否存在局部内容添加、删除或替换。根据规则，局部未测量时不能写成 Not tampered，只能写 Uncertain，并在文字中说明尚未调用或无可测工具。由于 PROBE 分数极低支持整体 Real，但局部未测量导致 Uncertain，整体结论仍为 Real。未使用的 trufor 和 pim 可补充局部编辑证据，但当前预算和问题优先级下，可暂不调用，因 PROBE 已支持 Real，局部未测量不影响整体结论。合成段落需连接视觉自然性、PROBE 低分支持 Real、局部未测量导致 Uncertain。报告中需说明 PROBE 分数低支持 Real，但局部未测量导致 Uncertain。本轮允许补测，但因局部未测量不影响整体结论，且 PROBE 已支持 Real，可直接重新结案，无需补测。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-443ab9198d\"], \"synthesis\": \"图像整体呈现自然街景，无明显AI生成特征，PROBE工具返回极低AI生成概率（0.0018），支持整体为Real。但局部编辑尚未测量，无法排除局部内容被添加、删除或替换的可能性，因此局部结论为Uncertain。未使用的trufor和pim工具可补充局部编辑证据，但当前预算和问题优先级下，可暂不调用，因PROBE已支持Real，局部未测量不影响整体结论。\", \"report\": \"图像整体自然，无明显AI生成特征，PROBE工具支持Real，但局部编辑未测量，故局部结论为Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "autosplice__67476__edited",
+      "dataset": "AutoSplice",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "iou_bbox": 0.1675,
+        "iou_pixel": 0.24729546991210277,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-5bcbc4c5f1)；失败 无；未调用 trufor、pim。 图像整体为AI生成，PROBE工具高分支持Fake，局部编辑未测量，故局部状态为Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 工具已测量并返回高分（0.9485，位于[0.8,1.0]高档），足以支持整体 Fake 判定。局部编辑问题尚未测量，因此 local_manipulation 必须为 Uncertain，且必须说明“尚未调用局部工具（trufor/pim）”，不能用“未测量”等非法值代替。局部工具 trufor 和 pim 仍可调用，但当前证据已足够支持整体 Fake，且局部编辑的存在与否不影响整体 Fake 的判定（因局部编辑是 Fake 的子类）。因此，无需再调用局部工具，可直接基于 PROBE 的高分得出整体 Fake 的结论。局部编辑判断仍为 Uncertain，因无局部工具测量，但整体 Fake 判定已由 PROBE 支持。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-5bcbc4c5f1\"], \"synthesis\": \"图像整体由AI生成，PROBE工具返回的高分（0.9485，位于[0.8,1.0]高档）显著增强AI生成嫌疑，足以支持整体Fake判定。局部编辑尚未测量，因此局部状态为Uncertain，但整体Fake判定不受影响。未调用局部工具（trufor/pim）是因为PROBE的高分已足够支持整体Fake，且局部编辑的存在与否不影响整体Fake的判定。\", \"report\": \"图像整体为AI生成，PROBE工具高分支持Fake，局部编辑未测量，故局部状态为Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "autosplice__63067__authentic",
+      "dataset": "AutoSplice",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-e5b8620520)；失败 无；未调用 trufor、pim。 图像为真实拍摄，但局部编辑状态因未调用局部工具而无法确定，故标记为Uncertain。",
+        "raw_final": "<reasoning>\n本会话中，PROBE 工具已测量整图真伪，返回分数 0.00696（低档，支持 Real），且图像视觉上无任何局部编辑迹象。根据规则，局部编辑问题必须由局部能力工具（trufor 或 pim）测量后才能得出结论。由于尚未调用任何局部工具，局部_manipulation 不能写为 Not tampered，而应写为 Uncertain，并说明是因尚未调用局部工具导致的限制。虽然视觉上无编辑迹象，但局部工具的测量是判断局部编辑的必要条件，不能仅凭视觉或整图真伪推断局部未编辑。因此，需修正局部标签为 Uncertain，并在报告中说明限制。总体 verdict 仍为 Real，因为整图真伪由 PROBE 支持，且局部未测不影响整体真伪判断。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-e5b8620520\"], \"synthesis\": \"图像整体呈现真实针织帽的自然纹理与光影，无任何AI生成痕迹。PROBE工具返回的原始分数0.00696位于低档（[0.0,0.2)），显著减弱了整图AI生成嫌疑，支持整体为Real。但局部编辑问题尚未由任何局部能力工具（trufor 或 pim）测量，因此局部标签为Uncertain，限制为未调用局部工具。总体真伪由PROBE支持Real，局部未测不影响整体真伪。\", \"report\": \"图像为真实拍摄，但局部编辑状态因未调用局部工具而无法确定，故标记为Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "autosplice__51724__edited",
+      "dataset": "AutoSplice",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-ba1b8a025b)；失败 无；未调用 trufor、pim。 图像整体呈现高度理想化的自然景观，缺乏真实拍摄中常见的噪点、压缩痕迹或传感器缺陷，与 PROBE 工具返回的高 AI 生成嫌疑分数（0.9842，位于 [0.8,1.0] 高档）一致，足以支持整体 Fake 判定。局部编辑因无任何局部工具测量结果，状态为 Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 工具已测量并返回高 AI 生成嫌疑分数（0.9842，位于 [0.8,1.0] 高档），足以支持整体 Fake 判定。局部编辑方面，本会话尚未调用任何局部能力工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换。根据规则，局部编辑状态只能为 Uncertain，且必须说明尚未调用或无可测工具，不能用“未测量”等非法值代替。由于局部工具尚未测量，无法排除局部编辑的可能性，但整图 AI 生成嫌疑已足够强，足以支持整体 Fake 判定。\n\n未调用的局部工具（trufor、pim）：若调用，可能提供局部编辑证据，但 PROBE 的高分已足以支持整体 Fake，且局部编辑的判断需依赖局部工具的测量结果，目前无测量结果，因此无需调用。若调用局部工具，其结果可能补充局部编辑证据，但不会改变整体 Fake 的结论，因为整图 AI 生成嫌疑已足够强。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-ba1b8a025b\"], \"synthesis\": \"图像整体呈现高度理想化的自然景观，缺乏真实拍摄中常见的噪点、压缩痕迹或传感器缺陷，与 PROBE 工具返回的高 AI 生成嫌疑分数（0.9842，位于 [0.8,1.0] 高档）一致，足以支持整体 Fake 判定。局部编辑因无任何局部工具测量结果，状态为 Uncertain。未调用的局部工具（trufor、pim）虽可能提供局部编辑证据，但 PROBE 的高分已足以支持整体 Fake，且局部编辑的判断需依赖局部工具的测量结果，目前无测量结果，因此无需调用。\", \"report\": \"图像整体呈现高度理想化的自然景观，缺乏真实拍摄中常见的噪点、压缩痕迹或传感器缺陷，与 PROBE 工具返回的高 AI 生成嫌疑分数（0.9842，位于 [0.8,1.0] 高档）一致，足以支持整体 Fake 判定。局部编辑因无任何局部工具测量结果，状态为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "autosplice__55762__authentic",
+      "dataset": "AutoSplice",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-6556a25b5c)；失败 无；未调用 trufor、pim。 图像为真实拍摄，但局部编辑状态未测，因此局部判断为 Uncertain。",
+        "raw_final": "<reasoning>\n本会话中，PROBE 工具已提供整图真伪判断，其分数为 0.001551（低档），支持整体为 Real。然而，局部编辑判断（local_manipulation）尚未由任何局部能力工具（trufor 或 pim）进行有效测量。根据规则，局部问题未测时，局部标签只能为 Uncertain，不能写 Not tampered。虽然图像视觉上无明显编辑痕迹，但缺乏局部工具的测量支持，因此局部判断必须为 Uncertain。由于 PROBE 低分不支持整体 Fake，且图像自然外观与低分一致，无需调用局部工具。但根据系统复核意见，局部标签必须修正为 Uncertain，以反映尚未测量的事实。因此，重新结案时，局部标签应为 Uncertain，而非 Not tampered。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-6556a25b5c\"], \"synthesis\": \"图像整体呈现自然食物场景，无明显伪影或编辑痕迹。PROBE 工具返回的整图真伪分数为 0.001551，位于低档（[0.0, 0.2)），大幅减弱 AI 生成嫌疑，支持整体为 Real。但局部编辑判断尚未由任何局部能力工具（trufor 或 pim）进行有效测量，因此局部标签必须为 Uncertain，以反映尚未测量的事实。PROBE 低分不支持整体 Fake，且图像自然外观与低分一致，无需调用局部工具。\", \"report\": \"图像为真实拍摄，但局部编辑状态未测，因此局部判断为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "autosplice__55762__edited",
+      "dataset": "AutoSplice",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-9cd887aa4a)；失败 无；未调用 trufor、pim。 图像整体为AI生成，PROBE高分支持Fake，局部编辑检测未执行，因此local_manipulation为Uncertain，但其结果不影响整体Fake结论。",
+        "raw_final": "<reasoning>\nPROBE 已测量并返回高分（0.9998），支持整体 Fake，但局部编辑检测（trufor/pim）尚未执行。根据规则，局部_manipulation 不能写为 Not tampered 或 Tampered，除非有局部能力的有效测量。当前无局部有效测量，因此 local_manipulation 必须为 Uncertain，并在报告中说明“尚未调用局部工具”。局部工具（trufor/pim）仍可调用，但其测量结果不影响整体 Fake 的结论，因 PROBE 的高分已独立支持整体生成性。因此，局部 Uncertain 是合法且必要的，无需补测局部工具，因整体 Fake 已由 PROBE 独立支持，且局部编辑检测结果不会改变此结论。\n\n修正：local_manipulation 保持 Uncertain，但需在报告中说明“尚未调用局部工具”，并明确局部工具的测量结果不影响整体 Fake 的结论。整体 Fake 的结论仍由 PROBE 高分支持，无需补测局部工具。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-9cd887aa4a\"], \"synthesis\": \"图像整体由AI生成，PROBE返回的高分（0.9998）大幅增强AI生成嫌疑，足以支持整体Fake。局部编辑检测未执行，因此local_manipulation为Uncertain，但其结果不影响整体Fake结论，因PROBE的高分已独立支持整体生成性。图像中人工积木与自然苔藓的混合场景在AI生成图像中常见，且景深效果、塑料质感与自然纹理的结合符合生成模型输出特征。未调用局部工具因PROBE高分已足够支持整体Fake，且局部编辑检测结果不会改变此结论。\", \"report\": \"图像整体为AI生成，PROBE高分支持Fake，局部编辑检测未执行，因此local_manipulation为Uncertain，但其结果不影响整体Fake结论。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_11__authentic",
+      "dataset": "Columbia",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-3bf412f632)；失败 无；未调用 trufor、pim。 图像为真实拍摄，但局部编辑情况未测，故局部标签为 Uncertain。",
+        "raw_final": "<reasoning>\n本会话中，PROBE 工具已测量整图真伪，返回分数 0.055131（低档，支持 Real），但未调用任何局部编辑检测工具（trufor 或 pim）。根据规则，局部问题未测时，local_manipulation 不能写 \"Not tampered\"，而应写 \"Uncertain\"，并说明是尚未调用局部工具的限制。虽然图像视觉上无明显局部编辑迹象，但缺乏局部工具的有效测量，无法确认是否存在不可见的局部编辑。因此，局部标签应为 Uncertain，而非 Not tampered。总体 verdict 仍为 Real，因为 PROBE 的低档分数支持真实拍摄，且无任何局部编辑的证据或工具测量支持。未调用 trufor 和 pim 是因为图像无明显局部编辑迹象，且 PROBE 的低档分数已足够支持整体 Real，无需额外局部检查。但根据规则，局部未测时必须写 Uncertain，不能写 Not tampered。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-3bf412f632\"], \"synthesis\": \"图像整体呈现自然的墙壁、画框和头发边缘，无明显拼接或异常纹理。PROBE 工具返回的原始分数 0.055131 位于低档，显著减弱了整图 AI 生成的嫌疑，支持整体为 Real。但未调用任何局部编辑检测工具（trufor 或 pim），因此局部问题无法确认，局部标签为 Uncertain。未调用 trufor 和 pim 是因为图像无明显局部编辑迹象，且 PROBE 的低档分数已足够支持整体 Real，无需额外局部检查。\", \"report\": \"图像为真实拍摄，但局部编辑情况未测，故局部标签为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_11__edited",
+      "dataset": "Columbia",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "iou_bbox": 0.9571,
+        "iou_pixel": 0.7083255829221057,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Uncertain",
+        "local": "Uncertain",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-fdb3c3be3c)；失败 无；未调用 trufor、pim。 图像整体真伪倾向 Real，但局部存在明显异常，局部编辑未测量，无法确认。",
+        "raw_final": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 0.000796，位于 [0,0.2) 低档，方向为 Real，大幅减弱整图 AI 生成嫌疑。该分数不单独建立整体 Real，也不排除局部编辑。图像中存在明显的局部异常（橡皮鸭玩具边缘白色轮廓、纹理与光影不自然），但 PROBE 未检测到整图生成嫌疑，因此不能排除局部编辑。局部编辑需由 local_manipulation 工具测量确认。当前尚未调用 trufor 或 pim，但它们是唯一能回答局部编辑问题的工具。由于 PROBE 分数低，整图真伪倾向 Real，但局部编辑仍需验证。若调用 trufor 或 pim，其结果可能支持或否定局部编辑，但 PROBE 分数低意味着整图真伪倾向 Real，局部编辑若存在，可能为后期添加或替换。因此，需调用局部工具确认局部编辑是否存在。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"E-fdb3c3be3c\"], \"synthesis\": \"图像整体真伪倾向 Real（PROBE 分数 0.000796，低档），但局部存在明显异常（橡皮鸭玩具边缘白色轮廓、纹理与光影不自然），局部编辑需由 trufor 或 pim 测量确认。当前未调用局部工具，无法确认局部编辑是否存在。PROBE 分数低不单独建立整体 Real，也不排除局部编辑。因此，整体真伪为 Uncertain，局部编辑为 Uncertain，因局部工具未测量，无法确认局部编辑是否存在。\", \"report\": \"图像整体真伪倾向 Real，但局部存在明显异常，局部编辑未测量，无法确认。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "columbia__canong3_kodakdcs330_sub_18__authentic",
+      "dataset": "Columbia",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-13e18eaa70)；失败 无；未调用 trufor、pim。 图像为真实拍摄，但局部编辑未被测量，故局部状态为 Uncertain。",
+        "raw_final": "<reasoning>\n本会话中，PROBE 工具已测量整图真伪，返回低分（0.000174，位于 [0.0, 0.2) 低档），支持图像为真实拍摄。然而，局部编辑（local_manipulation）的判断必须基于局部能力工具（trufor 或 pim）的有效测量。当前尚未调用任何局部工具，因此根据规则，局部标签不能为 Not tampered，而应为 Uncertain，以反映尚未调用工具的限制。尽管图像视觉上无明显编辑痕迹，但局部编辑的判断需依赖工具测量，不能仅凭主观观察。因此，需修正 local_manipulation 为 Uncertain，并在报告中说明未调用局部工具的限制。总体 verdict 仍为 Real，因 PROBE 的低分支持真实拍摄，且无局部编辑证据。未调用局部工具不影响整体真伪判断，但局部问题必须如实标注为 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-13e18eaa70\"], \"synthesis\": \"图像整体视觉自然，PROBE 工具返回极低 AI 生成概率（0.000174，位于低档），支持图像为真实拍摄。但局部编辑未被任何局部能力工具测量，故 local_manipulation 判定为 Uncertain，以反映未调用工具的限制。未调用局部工具不影响整体 Real 判定，因无局部编辑证据。\", \"report\": \"图像为真实拍摄，但局部编辑未被测量，故局部状态为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "columbia__canong3_kodakdcs330_sub_04__authentic",
+      "dataset": "Columbia",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2,
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "report": "工具状态：已测量 probe(E-f4f390290f)、trufor(E-c76c581308)；失败 无；未调用 pim。 PROBE 分数极低支持真实拍摄，TruFor 未提供强局部编辑证据，主要候选响应区域为自然过渡，无内容编辑痕迹，c2 和 c3 为极小区域，响应接近阈值，可靠性高，但无具体内容异常，可解释为自然伪影，故整体为 Real，局部为 Not tampered。",
+        "raw_final": "<reasoning>\nTruFor 返回的候选 c2（bbox [232, 769, 252, 782]）和 c3（bbox [106, 721, 118, 731]）均为极小区域，响应接近阈值（0.5155 和 0.5113），可靠性高（0.791 和 0.868）。原图中，该区域位于纸张文字边缘或键盘按键间隙，无可见添加、删除或替换痕迹。这些响应可能源于图像压缩、传感器噪声或局部模糊，而非内容编辑。由于无具体结构（如水印、文字、边框）能解释其位置和形状，且响应区域与原图内容一致，这些候选可解释为自然伪影，不支持局部 Tampered。因此，局部状态仍为 Not tampered。PIM 尚未测量，但其热图可能补充局部证据，但当前 TruFor 证据已足够判断局部 Not tampered，无需补测。结论为 Real，局部 Not tampered，因 TruFor 未提供强局部编辑证据，且原图内容无异常。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-f4f390290f\", \"E-c76c581308\"], \"synthesis\": \"PROBE 分数极低（0.000433）支持真实拍摄，TruFor 分数 0.4821 低于阈值，未提供强局部编辑证据。主要候选 c1 响应区域为纸张与键盘交界处，原图显示自然过渡，无内容编辑痕迹，响应可解释为模糊或压缩伪影。c2 和 c3 为极小区域，响应接近阈值，可靠性高，但无具体内容异常，可解释为自然伪影。因此，整体为 Real，局部为 Not tampered。\", \"report\": \"PROBE 分数极低支持真实拍摄，TruFor 未提供强局部编辑证据，主要候选响应区域为自然过渡，无内容编辑痕迹，c2 和 c3 为极小区域，响应接近阈值，可靠性高，但无具体内容异常，可解释为自然伪影，故整体为 Real，局部为 Not tampered。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+      "dataset": "Columbia",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2,
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "report": "工具状态：已测量 probe(E-4bcaf25774)、trufor(E-38d64de9a2)；失败 无；未调用 pim。 图像为真实拍摄，但局部编辑问题未测，故局部标签为 Uncertain。",
+        "raw_final": "<planning>\nSuspected Region: [262, 490, 336, 581]（c1候选区域）\nVisual Observation: 原图中该区域为海报上的文字“An exhibit at the IEEE Conference Ce...”，文字清晰，无明显添加、删除或替换痕迹。该区域在原图中为正常印刷文字，无可见编辑边界或异常结构。\nSuspected Anomalies: TruFor 在该区域检测到高响应（0.838，区域响应明显），但可靠性为中等（0.461）。该响应位置与原图内容一致，无具体结构能解释该响应（如水印、logo、时间戳、边框或文字），且无其他专家支持该响应。\nTool Target & Hypothesis: 该候选响应位置与原图内容一致，无具体结构能解释该响应，且可靠性中等，不足以支持局部 Tampered。因此，局部标签应为 Uncertain，而非 Tampered。pim 未调用，但其热图仍需按同区内容判断，不能以“无图级分数”为由跳过。本轮必须在 verdict 中明确回答主要自有候选 c1：采纳则 local_manipulation=Tampered；排除则写出原图中能解释其位置和形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明缺少什么。由于该响应位置与原图内容一致，无具体结构能解释该响应，且可靠性中等，不足以支持局部 Tampered，因此局部标签为 Uncertain。\n</planning>\n<reasoning>\nTruFor 返回的候选 c1（bbox [262, 490, 336, 581]）在该区域检测到高响应（0.838，区域响应明显），但同区可靠性为中等（0.461）。该区域在原图中为正常印刷文字，无可见编辑边界或异常结构，且无其他专家支持该响应。由于该响应位置与原图内容一致，无具体结构能解释该响应，且可靠性中等，不足以支持局部 Tampered。因此，局部标签应为 Uncertain，而非 Tampered。PROBE 已支持整体为 Real，局部未测或证据不足时，局部标签为 Uncertain 是合法且必要的。pim 未调用，但其热图仍需按同区内容判断，不能以“无图级分数”为由跳过。本轮必须在 verdict 中明确回答主要自有候选 c1：采纳则 local_manipulation=Tampered；排除则写出原图中能解释其位置和形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明缺少什么。由于该响应位置与原图内容一致，无具体结构能解释该响应，且可靠性中等，不足以支持局部 Tampered，因此局部标签为 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-4bcaf25774\", \"E-38d64de9a2\"], \"synthesis\": \"图像整体呈现真实拍摄特征，PROBE 工具返回的原始分数 0.000505 位于低档，显著减弱 AI 生成嫌疑，支持整体为 Real。然而，局部编辑问题未由任何局部能力工具（trufor 或 pim）提供充分证据支持。TruFor 返回的候选 c1（bbox [262, 490, 336, 581]）在该区域检测到高响应（0.838，区域响应明显），但同区可靠性为中等（0.461），且该区域在原图中为正常印刷文字，无可见编辑边界或异常结构，无具体结构能解释该响应。因此，局部标签为 Uncertain。未调用 pim 是因为 TruFor 已提供局部证据，且其响应位置与原图内容一致，无具体结构能解释该响应，可靠性中等，不足以支持局部 Tampered。\", \"report\": \"图像为真实拍摄，但局部编辑问题未测，故局部标签为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "columbia__canong3_kodakdcs330_sub_13__edited",
+      "dataset": "Columbia",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "iou_bbox": 0.984,
+        "iou_pixel": 0.8777470910845566,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-12f5a9e0d3)；失败 无；未调用 trufor、pim。 图像整体为真实拍摄，但局部存在不自然过渡，疑似编辑，但未测量局部工具，因此局部编辑状态为 Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 6.3e-05，位于 [0,0.2) 低档，方向为 Real，显著减弱了整图 AI 生成的嫌疑。该分数不单独支持整体 Real，也不排除局部编辑，但结合图像中植物与背景交界处的不自然过渡和纹理不连续，整体真伪倾向 Real，但局部存在可疑编辑痕迹。由于 PROBE 未检测到 AI 生成，且图像中存在局部不自然区域，需进一步检查局部编辑情况。当前尚未调用任何局部编辑工具（trufor 或 pim），因此无法确认是否存在局部添加、删除或替换。若调用 trufor 或 pim，可能发现植物部分与背景交界处的异常区域，但 PROBE 的低分表明整图非 AI 生成，因此局部编辑更可能是后期合成或替换，而非 AI 生成。若调用局部工具，其结果可能支持局部 Tampered，但整体 verdict 必须为 Fake，而 PROBE 的低分不支持整体 Fake，因此若局部工具确认 Tampered，需重新评估整体 verdict。当前证据不足以支持局部 Tampered，因为尚未测量局部编辑，且 PROBE 的低分不支持整体 Fake。因此，局部编辑状态为 Uncertain，整体 verdict 为 Real，但存在局部编辑疑点。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-12f5a9e0d3\"], \"synthesis\": \"图像整体由真实拍摄构成，PROBE 的低分（6.3e-05）显著减弱了 AI 生成嫌疑，支持整体 Real。但图像中植物与背景交界处存在不自然过渡，疑似局部编辑，但尚未调用局部工具（trufor/pim）进行验证，因此局部编辑状态为 Uncertain。整体 verdict 为 Real，但局部编辑疑点未排除，需进一步测量局部工具以确认是否存在编辑。\", \"report\": \"图像整体为真实拍摄，但局部存在不自然过渡，疑似编辑，但未测量局部工具，因此局部编辑状态为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "columbia__canong3_canonxt_sub_15__authentic",
+      "dataset": "Columbia",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2,
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "report": "工具状态：已测量 probe(E-f4f390290f)、trufor(E-650f4d81e7)；失败 无；未调用 pim。 图像为真实拍摄，无局部编辑迹象，PROBE低分支持真实。已测量局部工具 `trufor`（E-650f4d81e7），其返回的主要候选 c1 [301,509,842,1000] 响应中等（0.691），可靠性中等（0.531），但原图中无任何具体结构能解释该响应的位置和形状，且该区域为自然场景，无编辑痕迹。因此，该候选不支持局部Tampered，局部标签为Uncertain。",
+        "raw_final": "<reasoning>\n已测量局部工具 `trufor`（E-650f4d81e7），其返回的主要候选 c1 [301,509,842,1000] 响应中等（0.691），可靠性中等（0.531），但原图中无任何具体结构（如水印、logo、时间戳、边框或文字）能解释该响应的位置和形状，且该区域为自然场景，无编辑痕迹。因此，该候选不支持局部 Tampered，局部标签应为 Uncertain。PROBE 低分支持整图 Real，且无局部编辑迹象，故总体为 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-f4f390290f\", \"E-650f4d81e7\"], \"synthesis\": \"图像整体外观自然，无明显AI生成痕迹或局部编辑迹象。PROBE测量得原始分数0.000406（低档，方向Real），显著减弱整图AI生成嫌疑，支持图像为真实拍摄。已测量局部工具 `trufor`（E-650f4d81e7），其返回的主要候选 c1 [301,509,842,1000] 响应中等（0.691），可靠性中等（0.531），但原图中无任何具体结构能解释该响应的位置和形状，且该区域为自然场景，无编辑痕迹。因此，该候选不支持局部Tampered，局部标签为Uncertain。PIM未测量，但其热图可能提供补充，但当前证据已足够支持Uncertain。整体证据充分支持Real，且无重要未解决疑问，故确定为Real。\", \"report\": \"图像为真实拍摄，无局部编辑迹象，PROBE低分支持真实。已测量局部工具 `trufor`（E-650f4d81e7），其返回的主要候选 c1 [301,509,842,1000] 响应中等（0.691），可靠性中等（0.531），但原图中无任何具体结构能解释该响应的位置和形状，且该区域为自然场景，无编辑痕迹。因此，该候选不支持局部Tampered，局部标签为Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "eb_gen_045_letter_style_outdoor__original",
+      "dataset": "EditBench",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-2bffa71091)；失败 无；未调用 trufor、pim。 图像整体呈现AI生成特征，PROBE返回高分支持整图Fake判定。局部编辑方面，尚未调用任何局部能力工具（trufor、pim），因此无法确认是否存在局部编辑。图像中无明显局部编辑痕迹，但右下角水印“Parti ImagenSR”可能为后期添加，这属于局部编辑的潜在嫌疑，但尚未有工具测量支持或排除。因此，局部编辑判断为Uncertain是合理的，但必须说明尚未调用局部工具。",
+        "raw_final": "<reasoning>\nPROBE 已测量并返回高分（0.9353），支持整图 Fake 判定。局部编辑方面，尚未调用任何局部能力工具（trufor、pim），因此无法确认是否存在局部编辑。根据规则，局部编辑判断为 Uncertain 是合法的，但必须说明尚未调用局部工具。图像中无明显局部编辑痕迹，但右下角水印“Parti ImagenSR”可能为后期添加，这属于局部编辑的潜在嫌疑，但尚未有工具测量支持或排除。因此，局部编辑判断为 Uncertain 是合理的，但必须说明尚未调用局部工具。\n\n综合判断：整图真伪为 Fake，局部编辑为 Uncertain。PROBE 的高分支持整图 AI 生成，但局部编辑尚无明确证据支持或排除，因此局部编辑判断为 Uncertain。图像中无明显局部编辑痕迹，但右下角水印“Parti ImagenSR”可能为后期添加，需进一步验证。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-2bffa71091\"], \"synthesis\": \"图像整体呈现AI生成特征，PROBE返回高分（0.9353）支持整图Fake判定。局部编辑方面，尚未调用任何局部能力工具（trufor、pim），因此无法确认是否存在局部编辑。图像中无明显局部编辑痕迹，但右下角水印“Parti ImagenSR”可能为后期添加，这属于局部编辑的潜在嫌疑，但尚未有工具测量支持或排除。因此，局部编辑判断为Uncertain是合理的，但必须说明尚未调用局部工具。\", \"report\": \"图像整体呈现AI生成特征，PROBE返回高分支持整图Fake判定。局部编辑方面，尚未调用任何局部能力工具（trufor、pim），因此无法确认是否存在局部编辑。图像中无明显局部编辑痕迹，但右下角水印“Parti ImagenSR”可能为后期添加，这属于局部编辑的潜在嫌疑，但尚未有工具测量支持或排除。因此，局部编辑判断为Uncertain是合理的，但必须说明尚未调用局部工具。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "eb_gen_045_letter_style_outdoor__edited",
+      "dataset": "EditBench",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 2,
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "report": "工具状态：已测量 probe(E-95b4b2d9f0)、trufor(E-92a176a25e)；失败 无；未调用 pim。 图像整体为 AI 生成，PROBE 分数 0.9268（高档）支持此结论。局部编辑未被证实，TruFor 返回的三个候选均不足以支持局部 Tampered，且 c2 可解释，c1 和 c3 的响应和可靠性不足以支持局部 Tampered。因此，局部结论为 Not tampered。",
+        "raw_final": "<reasoning>\nTruFor 返回的候选 c1（bbox [263, 272, 403, 451]）位于船体下方冰面区域，该区域原图显示为冰面，有裂纹和气泡，与“BKY”字母的倒影位置对应。该区域的异常响应（0.707）与原图内容（冰面裂纹和气泡）无明显冲突，且可靠性中等（0.407），不足以支持局部 Tampered。\n\nc2 候选位于图像右下角，原图显示为“Parti ImagenSR”水印，该水印是可见的非内容结构，其位置和形状能解释该处热区，因此该候选可解释，不应视为局部编辑。\n\nc3 候选位于图像左上角，原图显示为船体边缘，该区域无明显编辑痕迹，且可靠性较高（0.668），但响应较低（0.557），不足以支持局部 Tampered。\n\n综上，TruFor 返回的三个候选均不足以支持局部 Tampered，且 c2 可解释，c1 和 c3 的响应和可靠性不足以支持局部 Tampered。因此，局部编辑未被证实，局部结论为 Not tampered。\n\nPROBE 的高分（0.9268）已支持整体 Fake，但局部编辑未被证实，因此整体 Fake 判定成立。\n\n未调用 pim，是因为 TruFor 的三个候选均不足以支持局部 Tampered，且 c2 可解释，c1 和 c3 的响应和可靠性不足以支持局部 Tampered。因此，无需再调用 pim。\n\n最终结论：整体 Fake，局部 Not tampered。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-95b4b2d9f0\", \"E-92a176a25e\"], \"synthesis\": \"PROBE 返回的原始分数为 0.9268，位于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。TruFor 返回的局部篡改检测分数为 0.1911，低于其诊断阈值，图级异常信号很弱，但其返回了三个自有候选（c1、c2、c3）。c1（bbox [263, 272, 403, 451]）的平均响应为 0.707（区域响应中等），同区可靠性为 0.407（中等），但该区域原图显示为冰面，与“BKY”字母的倒影位置对应，无明显冲突，不足以支持局部 Tampered。c2（bbox [915, 865, 1000, 987]）位于“Parti ImagenSR”水印处，该水印是可见的非内容结构，其位置和形状能解释该处热区，因此该候选可解释，不应视为局部编辑。c3（bbox [0, 222, 62, 503]）位于船体边缘，原图无明显编辑痕迹，且可靠性较高（0.668），但响应较低（0.557），不足以支持局部 Tampered。因此，局部编辑未被证实，局部结论为 Not tampered。整体 Fake 判定成立。\", \"report\": \"图像整体为 AI 生成，PROBE 分数 0.9268（高档）支持此结论。局部编辑未被证实，TruFor 返回的三个候选均不足以支持局部 Tampered，且 c2 可解释，c1 和 c3 的响应和可靠性不足以支持局部 Tampered。因此，局部结论为 Not tampered。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "eb_gen_081_ostrich__original",
+      "dataset": "EditBench",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-cdecd7bfb2)；失败 无；未调用 trufor、pim。 图像整体为AI生成，PROBE工具高分支持；局部编辑状态不确定，因无有效局部测量且无明确编辑痕迹。",
+        "raw_final": "<reasoning>\n本会话中，PROBE 已测量整图，其原始分数 0.6483 落在 [0.6, 0.8) 高分区间，方向为 AI-generated，足以支持整体 Fake 的结论。局部编辑方面，尚未调用任何局部能力工具（trufor 或 pim），因此无法得出“Tampered”或“Not tampered”的结论。根据规则，局部编辑问题必须由局部能力工具测量才能得出结论，未测量时只能写“Uncertain”，且必须在文字中说明“尚未调用”或“无可测工具”，不能用“未测量”等非法值代替。\n\n当前结论中，local_manipulation=Uncertain 是合法的，因为局部编辑问题尚未测量，且图像中无明确局部内容添加、删除或替换的视觉证据。虽然图像右下角有“Parti ImagenSR”水印，但这属于AI生成图像的常见标识，而非局部编辑的直接证据，且其位置和形态符合AI水印特征，不构成局部编辑的明确支持。\n\n根据规则，若局部工具尚未尝试且预算允许，应优先补测。但本会话中，PROBE 的高分已足以支持整体 Fake，且局部编辑问题无明确疑点，补测 trufor 或 pim 不会实质改变整体结论。因此，当前结论可维持，但需修正文字说明，明确说明“尚未调用局部工具”，并强调“局部编辑状态为 Uncertain 是因无有效局部测量”。\n\n最终结论：整体为 Fake，由 PROBE 高分支持；局部编辑状态为 Uncertain，因无有效局部测量，且图像中无明确局部编辑痕迹。未调用 trufor 和 pim 是因局部编辑无明确疑点，且 PROBE 高分已足以支持整体 Fake，局部工具补充测量不会实质改变整体结论。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-cdecd7bfb2\"], \"synthesis\": \"图像整体为AI生成，PROBE工具返回的原始分数0.6483落在[0.6,0.8)高分区间，显著增强AI生成嫌疑，足以支持整体Fake结论。局部编辑方面，图像中虽有荒诞的鸵鸟与斑点狗组合及AI水印，但无明确局部内容添加、删除或替换的视觉证据，且未调用局部工具（trufor、pim），故局部状态为Uncertain。未调用局部工具是因局部编辑无明确疑点，且PROBE高分已足以支持整体Fake，局部工具补充测量不会实质改变整体结论。\", \"report\": \"图像整体为AI生成，PROBE工具高分支持；局部编辑状态不确定，因无有效局部测量且无明确编辑痕迹。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "eb_gen_081_ostrich__edited",
+      "dataset": "EditBench",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "iou_bbox": 0.5734,
+        "iou_pixel": 0.6218521782926215,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-720d6dce66)；失败 无；未调用 trufor、pim。 图像整体为AI生成，PROBE工具高分支持；局部编辑因尚未调用任何局部工具，无法判断，故为Uncertain。",
+        "raw_final": "<reasoning>\n当前结案中，local_manipulation 被设为 Uncertain，但本会话尚未调用任何局部能力工具（trufor 或 pim），因此该状态是合法的，但必须明确说明“尚未调用局部工具”，而非“未测量”或“无有效测量”。根据规则，局部问题仅需一位有效测量即可覆盖，无需全部工具测量。由于尚未调用，无法判断是否存在局部编辑，因此 Uncertain 是唯一合法选项。\n\nPROBE 的高分（0.6450）已足以支持整体 Fake，且局部编辑的判断不影响整体结论。若后续调用 trufor 或 pim，可能发现局部编辑痕迹，但当前证据不足以支持局部 Tampered，且局部 Tampered 必须与整体 Fake 一致，因此在未测量前，局部状态应为 Uncertain。\n\n未调用的局部工具（trufor 和 pim）若调用，可能提供局部编辑的证据，但当前 PROBE 的高分已足以支持整体 Fake，且局部编辑的判断不影响整体结论。因此，无需调用局部工具即可得出整体 Fake 的结论。\n\n综上，整体判为 Fake，局部为 Uncertain，因无局部工具测量，无法判断是否存在局部编辑。该结论符合规则，无需补测。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-720d6dce66\"], \"synthesis\": \"图像整体呈现明显的AI生成特征，如不合常理的生物比例、艺术化风格和平台水印，PROBE工具返回0.6450的高分（位于[0.6,0.8)区间），显著增强整图AI生成嫌疑，足以支持整体判为Fake。局部编辑问题因尚未调用任何局部能力工具（trufor和pim），无法判断是否存在内容添加、删除或替换，故局部状态为Uncertain。未调用的局部工具若调用可能提供局部编辑证据，但当前PROBE高分已足以支持整体Fake，且局部编辑判断不影响整体结论，因此无需调用局部工具即可得出整体Fake的结论。\", \"report\": \"图像整体为AI生成，PROBE工具高分支持；局部编辑因尚未调用任何局部工具，无法判断，故为Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "eb_gen_026_bird__original",
+      "dataset": "EditBench",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 3
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-6f461f9a6b)；失败 无；未调用 trufor、pim。 图像整体为AI生成，PROBE工具返回高分支持Fake判定，局部编辑未测量，但不影响整体结论。",
+        "raw_final": "<reasoning>\nPROBE 工具已提供足够强的全局证据支持整体 Fake 判定，且局部编辑的判断不影响整体真伪结论。虽然尚未调用局部工具（trufor 或 pim），但根据规则，局部_manipulation 仍可合法写为 Uncertain，因为尚未测量局部编辑问题。局部工具的缺失不影响整体 Fake 判定，且 PROBE 的高分已足够支持整体 Fake。因此，无需调用局部工具，直接根据 PROBE 的高分结果得出整体 Fake 判定。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-6f461f9a6b\"], \"synthesis\": \"图像整体由AI生成，PROBE工具返回的AI生成概率高达0.9805，位于高分区间，足以支持整体Fake判定。图像中存在鸟类在水下等明显不自然元素，与AI生成特征一致。局部编辑的判断不影响整体真伪结论，因此无需调用局部工具，直接根据PROBE的高分结果得出整体Fake判定。\", \"report\": \"图像整体为AI生成，PROBE工具返回高分支持Fake判定，局部编辑未测量，但不影响整体结论。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "eb_gen_016_letter_style_real__edited",
+      "dataset": "EditBench",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "iou_bbox": 0.0928,
+        "iou_pixel": 0.09793411945315705,
+        "calls": 3
+      },
+      "new": {
+        "verdict": "Uncertain",
+        "local": "Uncertain",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 2,
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "report": "工具状态：已测量 probe(E-584c4c3e1c)、trufor(E-17b515705d)；失败 无；未调用 pim。 图像整体由 AI 生成嫌疑被减弱，但局部编辑证据不足，整体判断为 Uncertain，局部 Uncertain。",
+        "raw_final": "<reasoning>\n图像整体由 AI 生成嫌疑被减弱（PROBE 分数 0.2503），但局部编辑证据不足：TruFor 在图像底部区域（bbox [332, 719, 562, 1000]）检测到响应 0.765，同区可靠性 0.507，未达强档标准（响应≥0.75 且同区可靠性≥0.60），不足以支持局部 Tampered。因此，整体判断为 Uncertain，局部 Uncertain。certainty 必须为 null，因为总体 verdict 为 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": null, \"primary_evidence\": [\"E-584c4c3e1c\", \"E-17b515705d\"], \"synthesis\": \"图像整体由 AI 生成嫌疑被减弱（PROBE 分数 0.2503），但局部编辑证据不足：TruFor 在图像底部区域（bbox [332, 719, 562, 1000]）检测到响应 0.765，同区可靠性 0.507，未达强档标准（响应≥0.75 且同区可靠性≥0.60），不足以支持局部 Tampered。因此，整体判断为 Uncertain，局部 Uncertain。\", \"report\": \"图像整体由 AI 生成嫌疑被减弱，但局部编辑证据不足，整体判断为 Uncertain，局部 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "eb_gen_024_cat__original",
+      "dataset": "EditBench",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-1e699b5a1b)；失败 无；未调用 trufor、pim。 图像整体为AI生成，PROBE工具高分支持，局部编辑未测量，结论为Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 工具返回的原始分数为 0.7546，位于 [0.6, 0.8) 区间，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。图像中存在“Imagen”水印，与 AI 生成图像特征一致，进一步支持该结论。局部编辑尚未测量，因此局部结论为 Uncertain，但不影响整体 Fake 的判定。未调用局部工具（trufor/pim）是因为其测量结果不会改变整体 Fake 的结论，且局部工具的测量结果本身不独立决定整体真伪。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-1e699b5a1b\"], \"synthesis\": \"图像整体由AI生成，PROBE工具返回的原始分数0.7546位于[0.6,0.8)区间，显著增强AI生成嫌疑，足以支持整体Fake判定。图像中存在'Imagen'水印，与AI生成图像特征一致，进一步支持该结论。局部编辑尚未测量，因此局部结论为Uncertain，但不影响整体Fake的判定。未调用局部工具（trufor/pim）是因为其测量结果不会改变整体Fake的结论，且局部工具的测量结果本身不独立决定整体真伪。\", \"report\": \"图像整体为AI生成，PROBE工具高分支持，局部编辑未测量，结论为Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "eb_gen_024_cat__edited",
+      "dataset": "EditBench",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "iou_bbox": 0.6443,
+        "iou_pixel": 0.5904315862735581,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": 0.0,
+        "iou_pixel": 0.0,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-048416eefb)；失败 无；未调用 trufor、pim。 图像整体为 AI 生成，局部编辑未测量，故局部标签为 Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 已明确支持整图 Fake，且图像中无可见局部编辑痕迹。虽然局部工具 trufor 和 pim 尚未测量，但根据规则，局部问题在未测量时不能标记为 Not tampered，而应标记为 Uncertain，并说明限制。然而，PROBE 的高分已足以支持整体 Fake，且局部编辑无实质影响，因此局部标签应为 Uncertain，而非 Not tampered。同时，由于局部工具尚未测量，无法提供局部编辑证据，故局部标签必须为 Uncertain。整体结论仍为 Fake，因 PROBE 高分支持 AI 生成，且局部未测不影响整体判断。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-048416eefb\"], \"synthesis\": \"图像整体由 AI 生成，PROBE 返回的高分（0.8938）明确支持此结论。局部编辑工具未测量，故局部标签为 Uncertain，但无局部编辑迹象。\", \"report\": \"图像整体为 AI 生成，局部编辑未测量，故局部标签为 Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    },
+    {
+      "sample_id": "eb_gen_110_gecko__original",
+      "dataset": "EditBench",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "old": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 2
+      },
+      "new": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "iou_bbox": null,
+        "iou_pixel": null,
+        "calls": 1,
+        "order": [
+          "probe"
+        ],
+        "report": "工具状态：已测量 probe(E-d6e732adac)；失败 无；未调用 trufor、pim。 图像整体AI生成嫌疑高，PROBE分数0.9679支持Fake；局部编辑未测量，状态为Uncertain。",
+        "raw_final": "<reasoning>\nPROBE 已提供足够强的整图 AI 生成证据（0.9679，[0.8,1.0]档），支持整体 Fake。局部编辑问题尚未测量，因此 local_manipulation 必须为 Uncertain，且必须说明未调用局部工具（trufor 和 pim）。由于局部编辑的判断未完成，且未测量，不能写成 Not tampered。当前证据下，局部编辑的不确定性不影响整体 Fake 的结论，因此整体 Fake 判定仍成立。未调用 trufor 和 pim 是因为 PROBE 的高分已足以支持整体 Fake，且局部编辑的判断在当前证据下不影响整体结论，故无需额外测量。但根据系统要求，必须说明局部未测量，因此需修正为：局部未测量，状态为 Uncertain，且说明未调用局部工具。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-d6e732adac\"], \"synthesis\": \"图像整体呈现高度AI生成特征，PROBE返回0.9679的高分（[0.8,1.0]档），大幅增强AI生成嫌疑，足以支持整体Fake。局部编辑未测量，状态为Uncertain。整体Fake结论基于PROBE的强证据，局部编辑的不确定性不影响整体判断。\", \"report\": \"图像整体AI生成嫌疑高，PROBE分数0.9679支持Fake；局部编辑未测量，状态为Uncertain。\"}\n</verdict>"
+      },
+      "old_source": "§14.130 F60"
+    }
+  ]
+}

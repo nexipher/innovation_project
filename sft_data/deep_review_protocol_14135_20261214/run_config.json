@@ -1,0 +1,204 @@
+{
+  "schema": "deep_review_protocol_14135_config/1",
+  "purpose": "§14.135 unify deep review action permission + read-only candidate adoption audit; validate 4 known conflict samples then original 60-image deep regression",
+  "branch": "codex/deep-review-protocol",
+  "base_main_commit": "0fe9de2d",
+  "runtime_commits": [
+    "a8a33c4b",
+    "074e9c6d",
+    "92644d11",
+    "012ee3ea"
+  ],
+  "runtime_note": "Final 60-image batches ran with git HEAD 012ee3ea (see batch1/2 run_meta.environment.git_commit). conflict4 final run started while coverage legal-label fix was in working tree but before its commit, so its run_meta records 92644d11; the trace content matches final code 012ee3ea.",
+  "runtime_file_sha256": {
+    "state_machine/controller.py": "3e55f61766eb51a056df9d4e08e7ee65160ca0357531a2b9b26ee478cc191204",
+    "utils/coverage.py": "cc9cffee7cf8bc73a77267d64e480f598e35662daa1db61a944cd13eacd9ac06",
+    "utils/parser.py": "950141fb45826daa521be5675047b99dce7dde6e2e31f6ab47ce56496712c17e",
+    "mllm/qwen_client.py": "c2f83614f19e88006f9f256c710d66f43d0f836fad8653e4b32181c474e69426",
+    "scripts/run_deep_review_protocol_14135.py": "13be3486878fba8f5fe3ab87cd30b2bb491972eedd55c41bd3a4cc24c9b4fe4d"
+  },
+  "comparison_baseline": {
+    "section": "§14.130 F60",
+    "dir": "sft_data/deep_base_14130_20261214/F60/batch{1,2}",
+    "results": {
+      "overall": 53,
+      "abstain": 3,
+      "real_fp": 2,
+      "fake_detected": 33,
+      "local_t": 9,
+      "local_fp": 4,
+      "both": 36,
+      "iou_bbox": 0.354,
+      "iou_pixel": 0.3169,
+      "calls": 126,
+      "pim_calls": 9,
+      "truncated_calls": 4,
+      "format_retries": 7,
+      "format_exhausted": 0,
+      "elapsed_s": 7509.5
+    }
+  },
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "adapter": null,
+  "dtype": "bfloat16",
+  "decoding": "greedy",
+  "do_sample": false,
+  "inference_mode": "non-thinking",
+  "max_new_tokens": 2048,
+  "fast_max_new_tokens": 1024,
+  "tools": [
+    "probe",
+    "trufor",
+    "pim"
+  ],
+  "first_look": false,
+  "last_check": true,
+  "candidate_exclusion": true,
+  "prompt_expected": {
+    "sha16": "c5236351e347a021",
+    "chars": 41654,
+    "sha256_observed_in_run_meta": "c5236351e347a021"
+  },
+  "expert_cache": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "conflict4_samples": [
+    "mnw__Real__DIV2K_valid_HR__0808__q95",
+    "columbia__canong3_canonxt_sub_15__authentic",
+    "eb_gen_016_letter_style_real__original",
+    "eb_gen_024_cat__original"
+  ],
+  "samples_sha256": {
+    "samples_60.json": "4c190453a99bc39e4a86c93c6feb6540c73dbdb763b24f02ea27e9e4ed002923",
+    "samples_batch1.json": "51a4dcd9d63b475d1be074e22f7f07ee80d698821c3d08dc5e96f940ae937243",
+    "samples_batch2.json": "5b7e329115eeccff40af436c02d8b04ef5b7f42f05eddad99cd108e3a20bc5a8",
+    "samples_conflict4.json": "fb29868ae37846500cac8e3169edc9e9e850c091e33cc09cdd310501b20302c1"
+  },
+  "actual_runs": {
+    "conflict4": {
+      "started_at": "2026-12-14T22:54:25",
+      "finished_at": "2026-12-14T23:06:05",
+      "records": 4,
+      "failures": 0,
+      "elapsed_s": 698.5,
+      "elapsed_is_sum_of_samples_s": true,
+      "model_call_attempts": 22,
+      "format_retries": 1,
+      "truncated_calls": 1,
+      "protocol_violations": 0,
+      "generated_tokens": 14741,
+      "peak_vram_gb": 26.63,
+      "review_permission_refusals": 0,
+      "new_conflict_rounds": 0,
+      "results": {
+        "mnw__Real__DIV2K_valid_HR__0808__q95": {"verdict": "Real", "local_manipulation": "Uncertain", "executed_order": ["probe"]},
+        "columbia__canong3_canonxt_sub_15__authentic": {"verdict": "Real", "local_manipulation": "Uncertain", "executed_order": ["probe", "trufor"]},
+        "eb_gen_016_letter_style_real__original": {"verdict": "Uncertain", "local_manipulation": "Not tampered", "executed_order": ["probe", "trufor", "pim"]},
+        "eb_gen_024_cat__original": {"verdict": "Fake", "local_manipulation": "Uncertain", "executed_order": ["probe"]}
+      }
+    },
+    "batch1": {
+      "started_at": "2026-12-14T23:06:45",
+      "finished_at": "2026-12-15T00:05:04",
+      "n": 30,
+      "failures": 0,
+      "elapsed_s": 3491.2,
+      "model_call_attempts": 130,
+      "format_retries": 8,
+      "truncated_calls": 9,
+      "protocol_violations": 1,
+      "generated_tokens": 75326,
+      "peak_vram_gb": 31.08
+    },
+    "batch2": {
+      "started_at": "2026-12-15T00:05:11",
+      "finished_at": "2026-12-15T00:51:12",
+      "n": 30,
+      "failures": 0,
+      "elapsed_s": 2753.1,
+      "model_call_attempts": 127,
+      "format_retries": 5,
+      "truncated_calls": 2,
+      "protocol_violations": 0,
+      "generated_tokens": 62345,
+      "peak_vram_gb": 26.63
+    }
+  },
+  "results_60": {
+    "overall_correct": 48,
+    "abstain": 8,
+    "wrong": 4,
+    "real_fp": 1,
+    "fake_detected": 29,
+    "local_tampered": 3,
+    "local_fp": 0,
+    "local_abstain_edited": 12,
+    "unedited_local_correct": 3,
+    "both_correct": 5,
+    "iou_bbox": 0.164,
+    "iou_pixel": 0.1423,
+    "calls": 78,
+    "pim_calls": 4,
+    "turns": 244,
+    "generated_tokens": 137671,
+    "truncated_calls": 11,
+    "format_retries": 13,
+    "format_exhausted": 0,
+    "protocol_violations": 1,
+    "elapsed_s_sum": 6244.2,
+    "elapsed_s_batch_wall": 6244.3
+  },
+  "review_permission_audit": {
+    "samples_run": 60,
+    "review_rounds_total": 91,
+    "review_rounds_allowing_retest": 88,
+    "review_rounds_rewrite_only": 3,
+    "review_rounds_with_model_retest": 14,
+    "review_rounds_with_model_rewrite": 77,
+    "actual_retest_unique_samples": 12,
+    "review_permission_refusals": 0,
+    "new_conflict_rounds": 0,
+    "old_conflict_rounds": 5,
+    "problem_call_allow_phrase_violations": 0,
+    "protocol_permission_mismatches": 0,
+    "footer_permission_mismatches": 0
+  },
+  "candidate_adoption_audit": {
+    "candidate_count": 52,
+    "samples_with_any_candidate": 17,
+    "strong_candidate_count": 5,
+    "samples_with_strong_candidate": 5,
+    "strong_candidates_adopted_as_tampered": 3,
+    "strong_candidate_adoption_rate_candidate_level": 0.6,
+    "strong_candidate_adoption_rate_sample_level": 0.6,
+    "strong_candidates_not_adopted": 2,
+    "no_strong_candidate_but_final_tampered_samples": 0,
+    "tampered_downgraded_after_review": 2,
+    "tampered_downgraded_after_review_without_new_evidence": 2,
+    "baseline_14_130": {
+      "candidate_count": 147,
+      "strong_candidate_count": 17,
+      "strong_candidates_adopted_as_tampered": 9,
+      "strong_candidate_adoption_rate_candidate_level": 0.5294,
+      "strong_candidate_adoption_rate_sample_level": 0.5
+    }
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER, 32760 MiB",
+    "python": "3.12.3",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cudnn": 90100,
+    "transformers": "5.14.0",
+    "pillow": "11.0.0",
+    "opencv": "4.10.0",
+    "model_snapshot": "/root/.cache/huggingface/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "model_index_sha256": "520b2e05079402e9"
+  },
+  "merge_recommendation": "do not merge main yet: permission conflicts fixed and audit usable, but 60-image regression regressed sharply (overall 53->48, local T 9->3, both 36->5, bbox IoU 0.354->0.164, coverage failed 2->44)",
+  "notes": [
+    "本轮不修改快判、不精简深判系统提示、不调整强候选阈值/专家策略/预算、不做 synthesis/SFT/200图、不合并main。",
+    "审计字段只读记录，不改变模型输入、结案、权限或标签。",
+    "4张冲突样本先复核，通过后跑完整60图两批各30。",
+    "中间运行（覆盖措辞修正前）曾出现非法 local_manipulation='未测量' 被 parser 记录 joint issue 并落成 local=None，停止该批后以 012ee3ea 修正措辞并全量重跑；最终数据无非法 local/null。"
+  ]
+}

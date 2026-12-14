@@ -11737,3 +11737,49 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
    - 已修复并通过 60 图回归：深判与快判匿名证据路径/显示映射（L-A1、L-P1、M-1）；具体：fast 53/60、FP3/24、Fake33/36、弃权2、调用92、路径 85/85 匿名 0 泄漏；deep 53/60、FP2/24、Fake33/36、弃权3、局部T9/18、局部FP4/42、both36/60、调用126、路径129/129 匿名0泄漏。
    - 保留未解决/待验证：历史 200 图路径泄露风险与独立评测需求（L-E3/L-E4，旧 106/46 记录）；深判复核动作权限冲突及 4 个真实案例（L-P2：MNW 0808、Columbia 15 authentic、EditBench 016 original、024 original）；强候选采纳与降级不一致（L-P5）；PIM 主动复核不足（L-P6）；AutoSplice 检出不足（L-P4 deep 局部 T1/6；fast 总体 8/12）；普通决策轮截断与格式重试（L-P3：deep F60 4 截断/7 重试；fast 1 截断/13 重试）；局部误报/真图误报（L-P7：deep 局部FP4/42、真图FP2/24；fast 真图FP3/24）；重复提示/提示词冗长（L-P8）；synthesis 独立化与 SFT 轨迹适配（L-P9）等，均保持原编号。
 5. **回归测试与文档**：合并后全量 `pytest -q` **1879 passed, 6 skipped, 2 warnings**（含 `tests/test_fast_anonymous_evidence.py` 3 项、`tests/test_deepbase_integration.py`、`tests/test_legacy_fast_policy.py`、`tests/test_doc_layout.py` 等）；配置核对 fast prompt 27,754 / `7d4bfa117fab7a84`、1024 / 五开关 false；deep prompt 41,654 / `c5236351e347a021`、2048 / 正式评测 `last_check=true,candidate_exclusion=true,first_look=false`；双模式匿名路径映射与候选合同隔离通过。更新 `plan.md`（本节）、`README.md`、`KNOWN_ISSUES.md`、`EXPERIMENT_REVIEW.md`、`claude_operation_log.md`；合并提交 `f7cf5855`，文档提交见 main HEAD；推送至 `origin/main`。
+
+## §14.135 深判复核动作权限修复与强候选采纳审计（2026-12-14–2026-12-15，实验分支完成，未合 main）
+
+1. **目标、边界与分支**：从最新 `origin/main`（`0fe9de2d`，§14.133 fast + §14.130 deep 正式基线）新建分支 `codex/deep-review-protocol`；修复 §14.130 深判复核动作权限冲突（L-P2），统一同一份裁决全部复核意见后的动作权限/提示/协议/重试；增加独立只读强候选采纳与降级审计（B2，不改变模型输入、结案、权限或标签）。严格未修改快判、未精简深判系统提示、未调整强候选阈值/专家策略/预算、未开展独立 synthesis/SFT/200 图、未合并 main。
+2. **代码修复（提交 `a8a33c4b`、`074e9c6d`、`92644d11`、`012ee3ea`）**：
+   - `state_machine/controller.py`：深判复核检查（closing_consistency、local_closing、closing_gap、coverage_review、candidate_exclusion）改为生成结构化 `review_entries`（kind/issues/candidate_ids/substantive/applicable_tools/problem/check 引用）；`_review_permission_decision` 在收集完同一裁决全部意见后统一计算权限：仅格式/已测状态/引用/标签一致性/非实质修正 → `final` 只重写；存在未解决实质性证据疑点且仍有适用可调用工具与预算 → `normal` 允许自主补测或重新结案；工具状态修正与证据复核并存时保留全部修正并允许补测；无适用可调用工具/预算不足/final validation pending → `final` 不出现补测提示。`_review_feedback_message` 将逐项检查文本（仅问题/需重新考虑，无调用标签/“只输出/重新输出”指令）与唯一的统一动作结尾合并；`review_permission_pending`/`turn_protocol_mode` 决定实际协议；final 权限下控制器拒绝工具调用并记录审计；保留强制结案与独立最终标签一致性门，控制器不静默改标签；fast 路径未改。
+   - `utils/coverage.py`：`_coverage_reconsider_note` 只描述问题、动作去调用化；`012ee3ea` 明确局部未测时合法值仍只能为 `Tampered/Not tampered/Uncertain`，不能用“未测量”等非法值（修复首版 action-free 文案诱发的非法 local 被记录为 joint issue 并落成 local=None 的问题）。
+   - 只读审计：trace `final_verdict`/`metadata` 写入 `candidate_adoption_audit` 与 `review_action_permission_audit`；按候选/裁决轮/复核轮记录 candidate_id、bbox、evidence_id/per_source_evidence_id、专家来源、TruFor response/reliability、PIM response、强候选判定/规则、两局部专家同区支持、复核前后 local/overall、触发类型、允许动作/实际选择、引用区域/证据/解释原文、新增证据与无新证据降级；启发式字段仅筛选不作自然结构解释对错判定；不改变决策/权限/标签（回归测试验证）。
+3. **回归测试与配置核对**：新增 `tests/test_deep_review_protocol_14135.py` 10 项（仅重写 final 无调用提示；单独证据复核允许补测；工具状态修正+候选复核合并；多复核合并统一反馈；专家用尽 final；预算不足/final validation pending final；final 轮控制器拒绝调用；normal/final 格式重试继承；审计分类与无新证据降级；审计字段存在且不改变决策动作/标签）；`012ee3ea` 更新覆盖复核合法标签断言。最终全量 `pytest -q`：**1889 passed, 6 skipped, 2 warnings in 79.20s**（2026-12-15 00:56:43 启动，退出码 0；含定向 `tests/test_deep_review_protocol_14135.py` 10 项）。配置核对：deep prompt 41,654 chars / `c5236351e347a021` 不变，Base Qwen3-VL-8B-Instruct（revision `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b`）、BF16、greedy、non-thinking、`max_new_tokens=2048`、FIRST LOOK=false、LAST CHECK=true、candidate_exclusion=true、三专家、匿名路径、原 60 JPEG-q95、同 baseline60 缓存；两批 run_meta 均确认配置与 `git_commit=012ee3ea`（`conflict4` run_meta 记 `92644d11`，工作树已含 `012ee3ea` 内容）。快判/深判系统提示/阈值/预算未改。
+4. **4 张已知冲突样本验证**（`sft_data/deep_review_protocol_14135_20261214/conflict4/`，4/4，0 failure，0 refusal/冲突；原文对照 `analysis/conflict4_comparison.md`）：
+   - `mnw 0808`：旧 Real/Not tampered probe>trufor 且 final 冲突 #12 → 新 **Real/Uncertain** 仅 probe，4 轮 114.63s，protocol `normal×4`；round0 coverage_review normal 重写（changed），round1 closing_consistency+coverage_review normal 重写（maintained）。
+   - `columbia canonxt15 authentic`：旧 Real/Not tampered 且 final 冲突 → 新 **Real/Uncertain** probe>trufor，6 轮 114.35s，`normal×5,final`；round0 normal 重写→round1 normal **retest trufor**（c1/c2/c3 非强）→round2 local_closing final 重写（无调用冲突）。
+   - `eb_gen_016 letter_style_real original`：旧 Uncertain/Not tampered final 冲突 #14 → 新 **Uncertain/Not tampered** probe>trufor>**pim**，7 轮 398.13s（1 重试/1 截断后合法）；round0 closing_gap+coverage_review normal **retest trufor**；round1 local_closing+closing_gap+candidate_exclusion normal **retest pim**；强候选 c1 0.8955/0.6545 同区 PIM 0.6608 以 Imagen 水印排除。
+   - `eb_gen_024 cat original`：旧 Fake/Not tampered final 冲突 #12 → 新 **Fake/Uncertain** 仅 probe，4 轮 71.39s，`normal×3,final`；round0 closing_consistency+coverage_review normal 重写（maintained），后续仅 certainty 格式 final 重写。
+   - 旧扫描实际 5 个冲突轮（用户 4 例 + `eb_gen_045_letter_style_outdoor__edited` 同机制）；新 60 图 0 冲突。4 样本验收：提示/动作权限一致，模型可自主补测（2 例）或重新结案（2 例），审计字段完整；不以调用 PIM/改判为通过条件。
+5. **完整 60 图回归结果**（`batch1/` 30 张 23:06:45–00:05:04，`batch2/` 30 张 00:05:11–00:51:12；60/60，0 runtime failure，0 format exhausted；运行代码 `012ee3ea`）：
+
+| 指标 | §14.130 baseline | §14.135 新运行 |
+|---|---:|---:|
+| 总体判对 / 弃权 / 判错 | 53 / 3 / 4 | **48 / 8 / 4** |
+| 真图 FP | 2/24 | **1/24** |
+| Fake 检出 | 33/36 | **29/36** |
+| 局部 T | 9/18 | **3/18** |
+| 局部 FP | 4/42 | **0/42** |
+| 编辑局部弃权 / 未编辑局部对 | 4/18 / 28/42 | **12/18 / 3/42** |
+| both | 36/60 | **5/60** |
+| bbox IoU / pixel IoU | 0.3540 / 0.3169 | **0.1640 / 0.1423** |
+| 专家调用 / PIM / 带局部工具样本 | 126 / 9 / 60 | **78 / 4 / 17** |
+| 轮次 / tokens | 303 / 154,264 | **244 / 137,671** |
+| 截断 / 重试 / exhausted | 4 / 7 / 0 | **11 / 13 / 0** |
+| 覆盖 failed / joint issues / certainty not_corrected | 2 / 3 / 1 | **44 / 47 / 3** |
+| 总耗时 s（批均） | 7509.5 (125.2) | **6244.2 (104.1)** |
+
+   - 五数据集（新 vs 旧总体/局部T/局部FP/both/调用）：AutoSplice 8/12(旧8)、局部T 0/6(旧1)、局部FP0/6(旧0)、both0(旧4)、调用14(旧25)；Columbia 9/12(旧10)、3/6(旧5)、0/6(旧1)、both4(旧9)、调用17(旧22)；EditBench 10/12(旧11)、0/6(旧3)、0/6(旧1)、both0(旧7)、调用16(旧26)；GenImage 11/12(旧12)、局部FP0/12(旧2)、both1(旧10)、调用14(旧26)；MNW 10/12(旧12)、both0(旧6)、调用17(旧27)。新真图 FP 仅 AutoSplice 67476 authentic；新 Fake 漏检 7（41587e/canonxt15e/columbia13e Real + columbia11e/016e/016orig/Glide Uncertain）。
+   - 四类别（新判对/弃权/local T/local FP/调用，旧对照）：real_photo 19/24,4,0,0,33（旧20/24,2,0,1,51）；pure_ai 16/18,2,0,0,23（旧17/18,1,0,3,40）；real_base_edit 8/12,1,3,0,14（旧10/12,0,6,0,22）；ai_base_edit 5/6,1,0,0,8（旧6/6,0,3,0,13）。
+   - 变化：旧对→新错/弃权 6（columbia13e、columbia11e、016e、Glide、MNW0857、MNW0858）；旧错→新对 1（columbia04 authentic）；局部标签分布 Not tampered 33→6、Tampered13→3、Uncertain14→51；局部 FP 0 与未编辑 local 正确 28→3 同时出现，不能当作判别力提升。
+6. **复核动作权限专项审计**（`analysis/review_permission_audit.{md,json}`、`review_permission_rounds.csv`）：
+   - 新 91 轮复核（coverage_review 74、closing_consistency 27、closing_gap 9、candidate_exclusion 5、local_closing 4）：允许补测 88、只重写 3；模型实际补测 14 轮/12 样本、重写 77 轮（允许轮中 74/88 选重写）；final 权限调用被拒 0；问题文本调用措辞 0；协议/权限 mismatch 0；footer/权限 mismatch 0；新冲突轮 0。唯一 protocol_violations=1 为 MNW 0857 普通轮未闭合截断（5 截断/4 重试/898.6s），非权限冲突。
+   - 只重写 3 轮：autosplice 44747 authentic local_closing final；columbia canonxt19 edited coverage_review 非实质 final；columbia canonxt15 authentic local_closing final（均 rewrite，无调用）。
+   - PIM 4 次（51724 auth、016 original、Midjourney 159bb8、MNW 0857）；覆盖 failed 44/60、joint issues 47/60（旧2/3），模型重写后保留未解决覆盖问题并按既有 LAST CHECK 去重结案（详见 KNOWN_ISSUES §N-R1/N-R2）。
+7. **强候选采纳与降级审计**（`analysis/candidate_adoption_audit.{md,json}`、候选 CSV、`focus_cases.md`、`edited_sample_diagnostics.json`）：
+   - 新候选 52/17 样本（旧离线同规则 147/58）；强候选 5/5 样本（旧 17/16）；强候选采纳 3/5=60%、样本级 3/5=60%（旧 9/17=52.94%、8/16=50%）；采纳 3 均为真实 Tampered（Columbia 04/18/canonxt19 edited，TruFor 0.986–0.989，可靠性 0.923–0.981）；强候选未采纳 2 均为未编辑（eb_gen_016 original c1 水印 specific_rule_hit，PIM 0.6608 同区 true；eb70b946 c1 自然边缘 exclusion_basis_only）。
+   - 无强候选仍 Tampered 0（旧5）；最终 Tampered 未引用强候选 0（旧5）；复核后 Last Check 降级 2 且均无新证据：026 edited（coverage_review，Tampered→Uncertain，旧已 Uncertain）、016 edited（local_closing，Tampered→Uncertain，旧正确→新双错）；最终标签一致性门降级 0；候选强度复核 1 轮 rewrite/changed；无新证据复核 77 轮（维持56/改变21）。
+   - 编辑样本归因：旧 18/18 有候选（强9：采纳6/未采纳3；非强9：正确T3/漏6）；新仅 6/18 有候选（强3全采纳；非强3未采纳：canonxt15e/045e/016e），**12/18 无局部候选（模型未调局部工具）**。局部检出不足三层：专家在已调用 6 编辑样本中 3 强成功、3 非强证据不足；12/18 漏检主因模型选择直接重写/不调查（旧强候选 41587/44747/026e 新未进入局部工具路径）；控制器统一权限消除冲突但 normal rewrite+既有去重允许保留覆盖缺陷（44/60 failed），016e local_closing 无新证据降级直接丢正例。局部 FP0 系多数未测改 Uncertain，旧 4 FP 非因判别力修复；旧强候选未采纳语义需人工复核，审计不关键词判真假。
+8. **残余问题与合入建议**：已知问题原编号完整更新见 `KNOWN_ISSUES.md` §N（L-A1…L-E5 + N-R1…N-R7），新增重点：N-R1 normal 重写保留实质覆盖缺陷 44/60；N-R2 局部/both 大幅回退且 FP0 为弃权转移；N-R3 非法 local 标签 Parser 未硬校验（最终数据已通过措辞修复规避）；N-R4 certainty not_corrected 3/60；N-R5 截断/重试升与 MNW0857 898.6s；N-R7 未开展项。**合入建议：不建议当前直接合入 main**（权限冲突修复与只读审计有效，但总体 53→48、局部T 9→3、both 36→5、IoU .354→.164、coverage failed 2→44，效果回退需先修反馈/约束或提示/SFT 后重跑 60 图再评估）；本轮未合并 main。
+9. **产物与文档**：`sft_data/deep_review_protocol_14135_20261214/`（`run_config.json`、samples 4 份、`README.md`、`conflict4/`、`batch1/`、`batch2/` 含 records/traces/run_meta/failures、日志、`analysis/{report.md,conclusion.md,summary.json,per_image.*,changes.*,review_permission_audit.*,review_permission_rounds.csv,candidate_adoption_audit.*,candidate_adoption_candidates.csv,baseline_14_130_candidate_adoption_candidates.csv,focus_cases.*,edited_sample_diagnostics.json,conflict4_comparison.*}`）；脚本 `scripts/{run_deep_review_protocol_14135.py,analyze_conflict4_14135.py,analyze_14_135.py,render_14_135_reports.py,render_report_14_135.py}`；更新 `plan.md` 本节、`KNOWN_ISSUES.md` §L 注记+§N、`EXPERIMENT_REVIEW.md` §14.135、`claude_operation_log.md`；代码提交 `a8a33c4b`、`074e9c6d`、`92644d11`、`012ee3ea`，数据/文档提交见本实验分支 HEAD；推送 `codex/deep-review-protocol`（不推送/不合并 main）。

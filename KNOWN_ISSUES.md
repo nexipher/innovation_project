@@ -512,6 +512,8 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 
 ## L. §14.134 正式双模式基线合并后的完整问题清单（2026-12-14）
 
+> 注：§14.135 实验分支（`codex/deep-review-protocol`）的结果与按原编号更新的完整问题状态见本节之后的 **§N**；本节保留 §14.134 时点记录，不撤销历史内容。
+
 本节按 §14.130 深判正式 Base、§14.133 快判正式 Base、§14.131 历史复盘及 §14.132/§14.134 合并结果重新整理当前问题清单。**G–K 与更早的 H/I/J/K、A–F 条目原样保留为历史记录**；同类问题在此合并映射，不重复开新编号，原编号仍可追溯。§14.134 已将 `codex/fast-anonymous-evidence`（`0c9d982c`）合并入 main（合并提交 `f7cf5855`），确立 §14.133 为正式快判基线、§14.130 为正式深判基线。完整实验依据见 [`EXPERIMENT_REVIEW.md`](EXPERIMENT_REVIEW.md)、`plan.md` §14.130–§14.134、`sft_data/fast_anonymous_14133_20261214/analysis/report.md`。
 
 ### L.1 状态总览
@@ -609,3 +611,43 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - **M-R6 未开展项**：§14.133 未改 deep controller/复核权限、未跑 200 图、未做 synthesis/SFT/其他策略实验；§14.134 仅完成合并与文档更新，上述项目继续暂不开展。
 
 > 历史编号与更早解决记录仍见上文 §A–§F、§G–§K；本节只汇总当前正式基线后仍需关注的事项。
+
+
+## N. §14.135 深判复核动作权限修复与强候选采纳审计后的完整问题清单（2026-12-15，实验分支，未合 main）
+
+本节按原编号（L-A1…L-E5）完整更新 §14.135 实验分支（代码 `a8a33c4b`→`074e9c6d`→`92644d11`→`012ee3ea`；分支 `codex/deep-review-protocol`；从 `origin/main` `0fe9de2d` 创建）后的状态。实验复跑了 4 张冲突样本与完整 60 图两批各 30；**未修改快判、未精简深判系统提示、未调整阈值/专家策略/预算，未做 synthesis/SFT/200 图，未合并 main**。完整依据见 `sft_data/deep_review_protocol_14135_20261214/analysis/report.md`、`analysis/conclusion.md`、`analysis/review_permission_audit.md`、`analysis/candidate_adoption_audit.md`、`analysis/focus_cases.md`、`plan.md` §14.135、`EXPERIMENT_REVIEW.md` §14.135。
+
+### N.1 状态总览（原编号完整清单）
+
+| 编号 | 问题 | §14.135 后状态 | 本轮依据/结果 |
+|---|---|---|---|
+| L-A1 | 深判/快判匿名证据路径与真实/显示路径映射 | **已解决（工程；§14.134 已合 main）** | 本轮未改路径机制；deep prompt/配置/anonym路径沿用；60 图最终 trace 路径继续匿名；未重做路径审计脚本（继承 §14.130 129/129 与 §14.133 85/85） |
+| L-A2 | 稳定候选 ID、候选归属与同区证据引用 | **已解决（工程）** | 未改候选合同；新审计按 candidate_id/bbox/evidence_id/per_source 记录 52 候选；同区支持字段 `two_local_experts_same_region_support` 在 016 original c1 为 true（TruFor 0.8955+PIM 0.6608） |
+| L-A3 | 最终标签一致性校验，不静默修改模型裁决 | **已解决（工程）；最终门独立运行** | 新 60 图 `verdict_validation_non_pass=[]`、最终标签门降级 0；控制器不静默改标签；`local_closing/candidate` 动作统一后 0 final 调用被拒；真实冲突纠正路径仍见 L-E1 |
+| L-A4 | normal/final 协议分离及末轮格式冲突 | **已解决（工程）；新增统一复核权限一致** | 91 复核轮协议/权限 mismatch 0、footer mismatch 0、refusal 0、新版 allow-call/final 冲突 0；旧 §14.130 实际 5 个冲突轮→新 0；格式重试继承 normal/final 且 0 format exhausted（但截断/重试升到 11/13，见 L-P3） |
+| L-A5 | 已测工具被错误描述为未测量 | **已解决（工程文本审计）** | 新复核问题文本 0 条残留调用/“未测量”输出指令；local_closing 4 轮按统一权限（3 轮 final-only/1 轮 normal 补测）处理；已测写成未测的文本审计仍保留 |
+| L-P1 | 快判路径匿名化 | **已解决（§14.133；§14.134 已合 main）** | 本轮未改快判；fast 基线保持 53/60、FP3/24、Fake33/36、弃权2、调用92、路径 85/85 匿名；无新 fast 回归 |
+| L-P2 | 深判复核动作权限冲突、强候选采纳与降级审计 | **工程冲突已修复（实验分支未合 main）；60 图效果回退待决策** | 旧 5 冲突轮→新 0；4 冲突样本最终代码 4/4、0 failure、0 refusal/冲突、模型自主 retest/reconclude；只读候选+复核审计上线且不改变决策；但统一 normal 允许 rewrite 后覆盖 failed 44/60、both 5/60、local T 3/18，见 N.2/N-R1/N-R2 |
+| L-P3 | 普通决策轮截断/格式重试与重复提示风险 | **部分解决/仍待处理（新运行回退）** | 新 60 图截断 11（旧4）、格式重试 13（旧7）、format exhausted 0；MNW 0857 5 截断/4 重试/1 protocol violation（普通轮 unclosed，非权限冲突）耗时 898.6s；fast §14.133 保持 1 截断/13 重试 |
+| L-P4 | AutoSplice 检出不足 | **仍待处理且新运行更弱（局部）** | 新 deep AutoSplice 0/12 both、local 0/6（旧 local 1/6、both 4/12）；新 41587/55762/51724/67476 edited 均未调局部工具（仅 probe），41587e 仍 Real 错；fast §14.133 仍 8/12（2 弃权+2 错）未改 |
+| L-P5 | 强候选采纳、证据降级及中低可靠性判断不稳定 | **仍待处理；新增只读审计字段与无新证据降级记录** | 新运行候选 147/58样本→52/17样本，强候选 17/16→5/5（局部工具调用样本 60→17）；强候选采纳率 9/17=52.94%→3/5=60%，但绝对采纳 3（全正确 T，旧6 T+3 FP）；无强候选仍 Tampered 5→0；强候选未采纳 2（均未编辑）；复核后无新证据降级 2（026e coverage_review、016e local_closing，016e 旧正确→新错）；禁止阈值改动未变 |
+| L-P6 | PIM 主动复核不足 | **仍待处理（新运行调用更少）** | 新 PIM 4 次（旧9）：51724 auth、016 original、Midjourney 159bb8、MNW 0857；允许补测 88 轮实际补测 14 轮/12 样本（84%选择重写）；仍不强制 PIM，fast PIM 12 次/局部首调 3 张未改 |
+| L-P7 | 局部误报/深判真图 FP/快判真图 FP | **部分改善但口径需谨慎；新运行覆盖代价大** | 新 deep 局部 FP 0/42（旧4/42，但未编辑 local 正确 28→3、局部 Uncertain 14→51，FP 消失主要因不测量/弃权）；真图总体 FP 1/24（旧2/24，仅 67476 auth 保留；Columbia 04 auth 因重测+重写改对）；fast 真图 FP 3/24 未改；验收数字 `deep local FP≤2/42`/`deep real FP≤1/24` 数值达标但以 both 36→5 为代价 |
+| L-P8 | 深判提示词/状态反馈冗长、规则重复 | **待处理（本轮按约束未精简提示）** | deep prompt 仍 41,654 chars/`c5236351e347a021`；复核反馈改为统一结尾+动作去重（91 轮、77 重写、14 补测），但 coverage failed 44/60 表明还需“精简+约束/训练”联合解决；本轮未改系统提示 |
+| L-P9 | synthesis 尚未独立生成；SFT 轨迹未适配最新 Base | **待处理（本轮未开展）** | 未做独立 synthesis/SFT/LoRA；§14.126 轨迹仍基于旧 §14.115；本轮产出审计/焦点/候选表可供后续 SFT 配对 |
+| L-E1 | 最终一致性门在真实冲突样本上的纠正路径未验证 | **仍待实验验证** | 新 60 图最终门触发 0、`verdict_validation_non_pass=[]`；4 冲突样本验证的是 LAST CHECK 统一权限/解析一致性（旧 final 冲突），不是最终一致性门触发纠正；定向单测覆盖纠正/拒绝调用/预算耗尽；生产分布仍 0 触发 |
+| L-E2 | eb110 候选裁剪差异 | **仍待实验验证** | 本轮未单独做裁剪对照；新 eb_gen_110 original/edited 均仅 probe → Fake/Uncertain（无局部候选），无法补充裁剪结论 |
+| L-E3 | 历史完整路径/历史版本审计与独立评测需求 | **部分解决（历史风险保留）** | 当前 deep §14.135/§14.130 与 fast §14.133 匿名路径 60 图验收；历史 200 图快判 106 张完整路径/46 类别信息及旧 deep/fixed 记录未重跑，保留旧风险与独立评测需求 |
+| L-E4 | 200 图规模泛化与独立留出评测 | **待实验验证（本轮未开展）** | 200 图 old fast160/deep156/fixed166（旧路径/环境）未重跑；本轮仅 4 图+60 图；独立留出未做 |
+| L-E5 | 历史 GPU/软件环境未记录 | **已记录，部分解决** | 本轮 batch1/2/conflict4 run_meta 均记录 RTX4080 SUPER 32,760 MiB、torch2.5.1+cu124、cuda12.4、transformers5.14.0、cuDNN90100、Python3.12.3、模型 revision/snapshot/shard sha 等；历史 §14.111 等仍缺失 |
+
+### N.2 新发现/残余问题（按 §14.135 编号）
+
+- **N-R1（最高优先）统一 normal 允许 rewrite 后，实质覆盖缺陷未修正仍被接受**：新运行 91 复核轮中 88 允许补测，但模型 74/88 选择 rewrite；LAST CHECK 既有 `last_check_seen_issues` 去重使相同 `local_uncertain_without_trufor`/`local_manipulation_without_trufor` 重写后不再追问，控制器最终接受并记录 `coverage_check.status=failed` 44/60、`joint_verdict_issues` 47/60（旧 2/60、3/60）。模型自主选择 rewrite 是权限设计允许的，但“若直接结案需先修正已有全部问题”在 Base 模型上未实现；例如 `autosplice__41587__edited` round0 从 Not tampered 改 Uncertain，round1 又写回无测量的 Not tampered，仍最终 Real/Not tampered（coverage failed）。后续必须决定：对不能靠文字修复的覆盖缺口二次反馈/硬拒绝/独立计数，或通过提示/SFT 校准，不得把 failed 静默当有效覆盖。
+- **N-R2 局部覆盖与 both 大幅回退（不可直接合 main）**：总调用 126→78、带局部工具样本 60→17、PIM 9→4、局部 T 9/18→3/18、both 36/60→5/60、bbox IoU 0.354→0.164、coverage failed 2→44；仅 12 个编辑样本未调局部工具直接造成 12/15 局部漏检；局部 FP 0/42 伴随未编辑 local Not tampered 正确 28→3（39/42 local Uncertain），不能视作判别力提升。建议不合 main，先修 N-R1/统一反馈与提示/SFT。
+- **N-R3 非法 local 标签的 Parser 兜底缺口（已在最终运行规避但未加硬校验）**：首个中间版本的 action-free 覆盖文案去掉“请先调用局部工具”后，模型在 `eb_gen_024_cat__original` 等写出 `local_manipulation="未测量"`；`utils/joint_verdict.extract_overall` 记录 `illegal local_manipulation` 到 `joint_verdict_issues`，但控制器仍接受并把最终 `local_manipulation` 落为 None（不是合法三值）。在完整批早期 Glide 复现后停止该批（未交付该数据）；`utils/coverage.py` 补丁 `012ee3ea` 明确“局部未测仍写合法值 Uncertain、不能用未测量等非法值”，复测 Glide/冲突4/最终 60 图无非法 local/null。缺口仍在：Parser/最终门未把非法 local 作为阻断性格式错误重试；后续若精简提示或换模型需补硬校验（不得静默改标签）。
+- **N-R4 certainty 检查与轮次交互**：最终 60 图 `certainty_check` not_corrected 3/60（旧1），`joint_verdict_issues` 中 3 条 certainty；如 `eb_gen_016 original` raw verdict certainty 仍 `"Low"`（总体 Uncertain 应为 null），`certainty_issues` 返回 final certainty=None，但 correction 未成功/轮次耗尽；新运行 final_verdict certainty 显示 null 容易掩盖 raw 输出仍 Low。属既有 certainty 校验/轮次问题，本轮未改规则。
+- **N-R5 截断/重试/单样本耗时**：新 60 图截断 11（旧4）、格式重试 13（旧7）；`mnw__Real__DIV2K_valid_HR__0857__q95` 发生 5 次截断、4 次重试、1 次 protocol_violation（普通轮 unclosed_output 触发协议纠正），8 轮 898.56s；复核过程中 `eb_gen_045 original` 等重写增加轮次；format exhausted 仍 0，最终记录全部合法。后续与 L-P3/L-P8 合并处理。
+- **N-R6 审计只读边界**：`_build_candidate_adoption_audit`/`review_action_permission_audit` 只读字段、不改变输入/权限/标签已由定向测试 `test_audit_fields_present_and_do_not_change_decisions` 验证；`heuristic_note` 明确关键词/既有规则命中不等于语义真假，强候选未采纳 2 例（水印/自然边缘）需人工/离线语义复核，不靠关键词判对错。
+- **N-R7 未开展项与合入状态**：快判、深判系统提示、阈值/专家策略/预算均未改；严格按约束未做独立 synthesis、SFT、200 图；`codex/deep-review-protocol` 仅本地/远端实验分支交付，**未合并 main**；合并建议为“暂不合并，先解决 N-R1/N-R2（并考虑 N-R3 硬校验）后重跑 60 图再评估”。
+
