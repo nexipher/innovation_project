@@ -332,7 +332,7 @@ def _local_tool_reported_missing(sentence: str,
     called = r"(?:再)?(?:调用|测量|使用|测试|评估)"
     return bool(
         re.search(
-            rf"{uncalled}{called}(?:过)?[^a-zA-Z。；;\n]{{0,16}}{alias}",
+            rf"{uncalled}{called}(?:过)?[，,、\s]{{0,4}}{alias}",
             sentence, re.I)
         or re.search(
             rf"{alias}\s*(?:[（(][^）)]{{0,40}}[）)])?\s*"
@@ -699,10 +699,10 @@ _EXCLUSION_BASIS = re.compile(
 # Generic stale-status wording, e.g. "局部编辑未测量" after TruFor/PIM have
 # already been measured.  Tool-specific matches are handled separately.
 _LOCAL_MISSING_GENERIC = re.compile(
-    r"(局部(?:编辑|篡改|工具|证据)?[^。；;\n]{0,10}"
-    r"(?:未测量|未调用|未验证|未执行)|"
-    r"(?:未测量|未调用|未验证|未执行)[^。；;\n]{0,10}"
-    r"局部(?:编辑|篡改|工具|证据))", re.I)
+    r"(局部(?!工具)(?:编辑|篡改|证据|判断)?[，,、\s]{0,4}"
+    r"(?:尚未|未|没有|并未|不曾)(?:测量|验证|执行)|"
+    r"(?:尚未|未|没有|并未|不曾)(?:测量|验证|执行)[，,、\s]{0,4}"
+    r"局部(?:编辑|篡改|证据|判断))", re.I)
 
 
 def _candidate_segment_has_reference(segment: str, candidate: dict) -> bool:

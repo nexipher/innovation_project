@@ -81,3 +81,20 @@ def test_final_retry_inherits_verdict_only_contract():
     assert "结案/仅重写裁决轮" in correction
     assert "不要输出 <call_*>" in correction
     assert "必须包含 <call_*>" not in correction
+
+
+def test_untried_pim_sentence_does_not_mean_measured_trufor_is_missing():
+    from state_machine.controller import _local_tool_reported_missing
+    sentence = "PIM 尚未测量，但 TruFor 的响应已足够支持局部 Tampered"
+    assert not _local_tool_reported_missing(
+        sentence, ["trufor", "TruFor"])
+    assert not _local_tool_reported_missing(
+        "局部工具 pim 尚未测量", ["trufor", "TruFor"])
+
+
+def test_generic_local_missing_phrase_is_narrow():
+    from state_machine.controller import _LOCAL_MISSING_GENERIC
+    assert _LOCAL_MISSING_GENERIC.search("局部编辑尚未测量")
+    assert _LOCAL_MISSING_GENERIC.search("未测量局部编辑")
+    assert not _LOCAL_MISSING_GENERIC.search("局部工具 pim 尚未测量")
+    assert not _LOCAL_MISSING_GENERIC.search("未调用的局部工具")
