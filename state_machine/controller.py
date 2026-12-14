@@ -8,6 +8,7 @@ Implements the core active-exploration loop:
 Pure Python while-loop; no external agent framework dependency.
 """
 
+import inspect
 import json
 import math
 import os
@@ -469,6 +470,18 @@ def _local_closing_gap(output: str, candidate_verdict: Optional[dict],
                 })
                 break
 
+    if local_sources:
+        match = _LOCAL_MISSING_GENERIC.search(output or "")
+        if match and "measured_tool_reported_missing" not in issues:
+            issues.append("measured_tool_reported_missing")
+            evidence.append({
+                "tool": "local_manipulation",
+                "evidence_id": ", ".join(
+                    str(measured_sources[source]) for source in local_sources
+                    if measured_sources.get(source)),
+                "phrase": match.group(0)[:220],
+            })
+
     regions = verdict.get("suspicious_regions") or []
     local_evidence_ids = {
         evidence_id for source, evidence_id in measured_sources.items()
@@ -683,6 +696,13 @@ _EXCLUSION_BASIS = re.compile(
     r"(水印|自然边缘|自然纹理|自然过渡|压缩|块效应|噪点|阴影|光照|背景|"
     r"接缝|纹理|边缘|过渡|模糊|JPEG|logo|watermark|compression|"
     r"texture|edge|shadow|lighting|background|boundary|transition)", re.I)
+# Generic stale-status wording, e.g. "局部编辑未测量" after TruFor/PIM have
+# already been measured.  Tool-specific matches are handled separately.
+_LOCAL_MISSING_GENERIC = re.compile(
+    r"(局部(?:编辑|篡改|工具|证据)?[^。；;\n]{0,10}"
+    r"(?:未测量|未调用|未验证|未执行)|"
+    r"(?:未测量|未调用|未验证|未执行)[^。；;\n]{0,10}"
+    r"局部(?:编辑|篡改|工具|证据))", re.I)
 
 
 def _candidate_segment_has_reference(segment: str, candidate: dict) -> bool:
@@ -1012,7 +1032,8 @@ def _same_region_correction(findings: List[dict]) -> str:
     lines.append(
         "请分别说明 TruFor 和 PIM 各自在哪一区域测到了什么；只有实际热区"
         "交集才能写成同区一致支持。单专家证据仍可独立支持结案，不要把另一位"
-        "专家的不同热区借给该候选。请重新输出最终 verdict；不要再调用专家；"
+        "专家的不同热区借给该候选。请输出简短的 <reasoning> 和完整的 "
+        "<verdict>；也接受结构完整、可解析的裸 <verdict>。不要再调用专家；"
         "最终标签由你决定。]")
     return "\n".join(lines)
 
@@ -1339,6 +1360,7 @@ class ForensicStateMachine:
         verdict_validation_original_local: Optional[str] = None
         verdict_validation_feedback: Optional[str] = None
         verdict_validation_pending = False
+        status_rewrite_pending = False
         verdict_validation_corrected = False
         verdict_validation_failed = False
         # Candidate IDs are stable across local-expert returns in one session.
@@ -1387,7 +1409,12 @@ class ForensicStateMachine:
         # forced-conclusion turn that budget halting triggers.
         while model_turn_count < MAX_MODEL_TURNS + 1:
             # 4a. Get MLLM response
-            raw_output = self._mllm.generate(image_path, conversation)
+            raw_output = self._generate_model(
+                image_path, conversation,
+                protocol_mode=("final" if (verdict_validation_pending
+                                           or status_rewrite_pending)
+                               else "normal"))
+            status_rewrite_pending = False
             model_turn_count += 1
 
             # Log the assistant turn
@@ -2403,7 +2430,7 @@ class ForensicStateMachine:
                         and self._request_mode == "deep"
                         and not local_closing_check_sent
                         and measured_local_sources
-                        and model_turn_count < MAX_MODEL_TURNS):
+                        and model_turn_count <= MAX_MODEL_TURNS):
                     local_gap = _local_closing_gap(
                         raw_output, candidate_verdict, measured_local_sources,
                         measured_sources, self._call_by_source,
@@ -2416,6 +2443,7 @@ class ForensicStateMachine:
                             local_gap = None
                     if local_gap:
                         local_closing_check_sent = True
+                        status_rewrite_pending = True
                         last_check_seen_issues.add(issue_key)
                         check = {
                             "turn": model_turn_count,
@@ -2434,10 +2462,19 @@ class ForensicStateMachine:
                         tools_text = "、".join(
                             f"`{name}`" for name in local_gap["tools"])
                         if "measured_tool_reported_missing" in local_gap["issues"]:
+                            stale = [
+                                str(item.get("phrase") or "").strip()
+                                for item in local_gap.get("evidence") or []
+                                if str(item.get("phrase") or "").strip()]
                             sentences.append(
                                 f"本轮已测量局部工具 {tools_text}"
                                 f"（{', '.join(local_gap['evidence_ids'])}），"
-                                "但你的结案文本把它写成未调用或未测量。")
+                                "但你的结案文本把它写成未调用或未测量。"
+                                + (f" 具体问题表述：{'；'.join(stale)}。"
+                                   if stale else "")
+                                + " 请删除这类表述，明确写出已测量的工具和"
+                                  "evidence_id；不得保留“局部编辑未测量”"
+                                  "这类与 tool_status 冲突的句子。")
                         if "tampered_without_local_region" in local_gap["issues"]:
                             sentences.append(
                                 "你的局部结论是 Tampered，但 suspicious_regions "
@@ -4227,14 +4264,46 @@ class ForensicStateMachine:
             body += summary + "。"
         return f"{body}{tail}]"
 
+    def _generate_model(self, image_path: str,
+                        conversation: List[Dict[str, str]],
+                        protocol_mode: str = "normal") -> str:
+        """Call generate with protocol_mode when the client supports it.
+
+        Test doubles and older clients keep their two-argument signature; the
+        real Qwen client carries the mode into parser validation and retry
+        wording.
+        """
+        try:
+            params = inspect.signature(self._mllm.generate).parameters
+        except (TypeError, ValueError):
+            params = {}
+        if "protocol_mode" in params:
+            return self._mllm.generate(
+                image_path, conversation, protocol_mode=protocol_mode)
+        return self._mllm.generate(image_path, conversation)
+
+    @staticmethod
+    def _final_output_contract() -> str:
+        return (
+            "[System: 结案输出格式：本轮只重写裁决，请输出简短的 <reasoning> "
+            "和完整的 <verdict>；如果直接返回结构完整、可解析的裸 <verdict> "
+            "也可以接受。不要输出 <call_*>，不要调用任何专家。]"
+        )
+
     def _request_conclusion(
-        self, image_path: str, conversation: List[Dict[str, str]], note: str
+        self, image_path: str, conversation: List[Dict[str, str]], note: str,
+        protocol_mode: str = "final",
     ) -> str:
         """Inject a system note and ask the MLLM for its final verdict turn."""
         self._logger.add_system_message(note)
         conversation.append({"from": "user", "value": note})
+        if protocol_mode == "final":
+            contract = self._final_output_contract()
+            self._logger.add_system_message(contract)
+            conversation.append({"from": "user", "value": contract})
 
-        output = self._mllm.generate(image_path, conversation)
+        output = self._generate_model(
+            image_path, conversation, protocol_mode=protocol_mode)
         self._logger.add_conversation_turn("gpt", output)
         conversation.append({"from": "gpt", "value": output})
         return output
