@@ -267,6 +267,8 @@ def test_multiple_evidence_reviews_merge_into_one_feedback(tmp_path):
     assert "若需要补测" not in problem
     assert "只输出一个对应的 <call_x>" not in problem
     assert "请先调用其中一位" not in problem
+    assert "只输出" not in problem and "重新输出" not in problem
+    assert "<call_x>" not in problem
     checks = [c for c in result["final_verdict"]["last_check_checks"]
               if c["kind"] in ("closing_gap", "coverage_review")]
     assert {c["kind"] for c in checks} == {"closing_gap", "coverage_review"}
@@ -483,6 +485,21 @@ def test_audit_candidate_categories_and_downgrade_without_new_evidence():
     assert f["downgrade_events_after_review"][0]["from_local"] == "Tampered"
     assert f["downgrade_events_after_review"][0]["to_local"] == "Uncertain"
     assert f["review_rounds"][0]["judgment_after_review"] == "changed"
+    # A final-validation correction downgrade is recorded separately from a
+    # LAST CHECK review downgrade.
+    rounds_fv = [
+        {"round_index": 0, "verdict": "Real", "local_manipulation": "Tampered",
+         "suspicious_regions": [], "evidence_ids": ["E-trufor"], "raw_output": "r0"},
+        {"round_index": 1, "verdict": "Real", "local_manipulation": "Uncertain",
+         "suspicious_regions": [], "evidence_ids": ["E-trufor"], "raw_output": "r1",
+         "received_final_validation_feedback": True},
+    ]
+    g = _build_candidate_adoption_audit(
+        "r1", {"verdict": "Real", "local_manipulation": "Uncertain"},
+        [], [], rounds_fv, [])
+    assert g["summary"]["tampered_downgraded_after_final_validation"] == 1
+    assert g["summary"]["tampered_downgraded_after_review"] == 0
+    assert len(g["downgrade_events_after_final_validation"]) == 1
 
 
 def test_audit_fields_present_and_do_not_change_decisions(tmp_path, monkeypatch):

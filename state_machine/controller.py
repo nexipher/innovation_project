@@ -1459,6 +1459,45 @@ def _build_candidate_adoption_audit(
         for candidate in (candidates or [])
         if isinstance(candidate, dict) and _candidate_is_local(candidate)
     ]
+    # Attach the review rounds that concern each candidate (by candidate_id,
+    # or any candidate-strength/exclusion review in the same session).  This
+    # keeps the per-candidate and per-review views independently readable.
+    for record in candidate_records:
+        cid = record.get("candidate_id")
+        related = []
+        for review in enriched_reviews:
+            entries = review.get("review_entries") or []
+            mentioned = any(
+                cid in (entry.get("candidate_ids") or [])
+                for entry in entries)
+            strength = any(
+                entry.get("kind") in ("candidate_exclusion", "local_closing")
+                for entry in entries)
+            if not (mentioned or strength):
+                continue
+            related.append({
+                "review_round_id": review.get("review_round_id"),
+                "review_types": [
+                    entry.get("kind") for entry in entries],
+                "candidate_ids_in_review": sorted({
+                    item for entry in entries
+                    for item in (entry.get("candidate_ids") or [])}),
+                "permission": review.get("permission"),
+                "allowed_actions": (review.get("permission") or {}).get(
+                    "allowed_actions"),
+                "allowed_tools": (review.get("permission") or {}).get(
+                    "allowed_tools"),
+                "model_action": review.get("model_action"),
+                "model_protocol_mode": review.get("model_protocol_mode"),
+                "model_verdict": review.get("model_verdict"),
+                "model_local_manipulation": review.get("model_local_manipulation"),
+                "judgment_after_review": review.get("judgment_after_review"),
+                "new_evidence_added_after_review": review.get(
+                    "new_evidence_added_after_review"),
+                "downgraded_without_new_evidence": review.get(
+                    "downgraded_without_new_evidence"),
+            })
+        record["related_review_rounds"] = related
     final_local = str(final_verdict.get("local_manipulation") or "")
     strong_records = [c for c in candidate_records if c["is_strong_candidate"]]
     strong_adopted = [c for c in strong_records if c["adopted_as_tampered"]]
@@ -1487,6 +1526,31 @@ def _build_candidate_adoption_audit(
         for r in rounds
         if r.get("local_downgraded_from_tampered")
         and r.get("received_review_round_id") is not None
+    ]
+    final_validation_downgrade_events = [
+        {
+            "verdict_round_index": r["round_index"],
+            "received_final_validation_feedback": True,
+            "from_local": rounds[r["round_index"] - 1].get("local_manipulation")
+            if r["round_index"] > 0 else None,
+            "to_local": r.get("local_manipulation"),
+            "from_verdict": rounds[r["round_index"] - 1].get("verdict")
+            if r["round_index"] > 0 else None,
+            "to_verdict": r.get("verdict"),
+            "new_evidence_added": r.get(
+                "new_evidence_added_since_previous_verdict"),
+            "new_evidence_ids": r.get(
+                "new_evidence_ids_since_previous_verdict") or [],
+            "downgraded_without_new_evidence": r.get(
+                "downgraded_without_new_evidence"),
+            "raw_output": r.get("raw_output"),
+            "report": r.get("report"),
+            "reasoning": r.get("reasoning"),
+            "suspicious_regions": r.get("suspicious_regions") or [],
+        }
+        for r in rounds
+        if r.get("local_downgraded_from_tampered")
+        and r.get("received_final_validation_feedback")
     ]
     summary = {
         "final_overall_verdict": final_verdict.get("verdict"),
@@ -1518,6 +1582,12 @@ def _build_candidate_adoption_audit(
         "tampered_downgraded_after_review_without_new_evidence": sum(
             1 for event in downgrade_events
             if event.get("downgraded_without_new_evidence")),
+        "tampered_downgraded_any_round": sum(
+            1 for r in rounds if r.get("local_downgraded_from_tampered")),
+        "tampered_downgraded_after_final_validation": sum(
+            1 for r in rounds
+            if r.get("local_downgraded_from_tampered")
+            and r.get("received_final_validation_feedback")),
         "review_rounds_total": len(enriched_reviews),
         "review_rounds_allowing_retest": sum(
             1 for review in enriched_reviews if review.get("allowed_retest")),
@@ -1543,6 +1613,7 @@ def _build_candidate_adoption_audit(
         "verdict_rounds": rounds,
         "review_rounds": enriched_reviews,
         "downgrade_events_after_review": downgrade_events,
+        "downgrade_events_after_final_validation": final_validation_downgrade_events,
         "summary": summary,
         "notes": [
             "独立内部分析字段，不改变模型输入、结案条件、工具权限或最终标签。",
@@ -3042,6 +3113,8 @@ class ForensicStateMachine:
                             for entry in (received_audit.get("review_entries")
                                           or [])]
                         if isinstance(received_audit, dict) else [],
+                        "received_final_validation_feedback": bool(
+                            verdict_validation_pending),
                         "reviews_triggered": [],
                     }
                     audit_verdict_rounds.append(current_audit_verdict_round)

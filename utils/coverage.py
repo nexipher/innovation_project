@@ -515,8 +515,7 @@ def _coverage_reconsider_note(issues: Iterable[dict],
     whole_ids = list(cap_registry.call_ids_for(WHOLE))
     lines = [
         "[System: 证据覆盖检查：以下分项、总体标签关系或措辞没有得到本会话的"
-        "测量支持或需要修正。请重新考虑并修正这些问题，用 <reasoning> 简要"
-        "说明并重新输出 <verdict>。"
+        "测量支持或需要修正。请重新考虑并修正这些问题。"
     ]
     for issue in issues:
         code = issue.get("code")
