@@ -1903,10 +1903,11 @@ class ForensicStateMachine:
                             # Fallback for experts without a region renderer.
                             evidence_token["visual_artifacts"] = artifact_rels[1:]
 
-                    if self._request_mode == "deep" and artifact_rels:
+                    if artifact_rels:
                         # Keep the real filesystem path and the anonymous
                         # model-visible path together in the internal token.
-                        # The model sees only the latter; image loading below
+                        # Fast and deep share this path mapping; the model sees
+                        # only the anonymous path while image loading below
                         # still uses `artifact_rels`.
                         evidence_token["artifact_display_map"] = [
                             {

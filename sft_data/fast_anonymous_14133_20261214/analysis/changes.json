@@ -1,0 +1,4690 @@
+[
+  {
+    "sample_id": "autosplice__41587__edited",
+    "dataset": "AutoSplice",
+    "category": "real_base_edit",
+    "truth": "Fake",
+    "truth_local": "Tampered",
+    "old_verdict": "Real",
+    "new_verdict": "Uncertain",
+    "verdict_changed": true,
+    "old_first_tool": "probe",
+    "new_first_tool": "probe",
+    "old_order": [
+      "probe",
+      "trufor"
+    ],
+    "new_order": [
+      "probe"
+    ],
+    "order_changed": true,
+    "old_expert_calls": 2,
+    "new_expert_calls": 1,
+    "old_turns": 4,
+    "new_turns": 2,
+    "old_elapsed_s": 24.1,
+    "new_elapsed_s": 16.2,
+    "old_probe_score": 0.002675,
+    "new_probe_score": 0.002675,
+    "old_abstain": false,
+    "new_abstain": true,
+    "only_probe_no_local_evidence": false,
+    "old_had_local_evidence_images": true,
+    "new_had_local_evidence_images": false,
+    "old_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 2,
+      "unique_paths": 2,
+      "all_anonymous": false,
+      "has_full_or_traces_path": true,
+      "has_session_timestamp": true,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "new_path_flags": {
+      "has_visible_paths": false,
+      "n_paths": 0,
+      "unique_paths": 0,
+      "all_anonymous": false,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "expert_evidence_same": false,
+    "old_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-996f63a05e",
+        "status": null,
+        "raw_metric": 0.002675,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-e27a347568",
+        "status": null,
+        "raw_metric": 0.856424,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              742,
+              0,
+              1000,
+              193
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.876776,
+            "reliability": 0.776509,
+            "area_fraction": 0.034856,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  742,
+                  0,
+                  1000,
+                  193
+                ],
+                "evidence_id": "E-e27a347568",
+                "mean_response": 0.876776,
+                "area_fraction": 0.034856,
+                "high_response_pixels": 4060,
+                "reliability": 0.776509,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              455,
+              294
+            ],
+            "canvas_size": [
+              660,
+              356
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              455,
+              294
+            ],
+            "canvas_size": [
+              660,
+              356
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9952736496925354,
+          "anomaly_peak_normalized_1000": [
+            902,
+            117
+          ],
+          "high_response_fraction": 0.03485576923076923,
+          "confidence_mean": 0.978269475946909,
+          "low_confidence_fraction": 0.001244848901098901
+        }
+      }
+    ],
+    "new_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-996f63a05e",
+        "status": null,
+        "raw_metric": 0.002675,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      }
+    ],
+    "model_calls_diff": {
+      "old_model_calls": 4,
+      "new_model_calls": 2,
+      "first_prompt_diff": {
+        "call_index": 1,
+        "turn": 2,
+        "attempt": 0,
+        "old_prompt_sha256": "1928c5f9c1721d62",
+        "new_prompt_sha256": "ef0bbc13fa07ca24",
+        "prompts_equal_after_path_normalization": false
+      },
+      "first_output_diff": {
+        "call_index": 0,
+        "turn": 1,
+        "attempt": 0,
+        "old_valid": true,
+        "new_valid": true,
+        "prompt_sha_equal": true,
+        "prompt_text_equal": true,
+        "old_prompt_path_count": 0,
+        "new_prompt_path_count": 0,
+        "old_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一条繁忙的城市道路，布满各种车辆（包括黄色出租车、私家车和公交车），道路两侧有建筑物和行人。画面整体清晰，车辆细节丰富，光照自然，未见明显AI生成的纹理异常或边缘伪影。\nSuspected Anomalies: 无明显异常，图像细节自然，未见压缩块、传感器噪声或生成式模型常见的纹理不一致。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上自然，无明显局部编辑痕迹，优先使用全局AI生成检测工具判断整体来源。\n</planning>\n<call_probe></call_probe>",
+        "new_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一条繁忙的城市道路，布满各种车辆（包括黄色出租车、私家车和公交车），道路两侧有建筑物和行人。画面整体呈现自然光照，车辆和道路细节清晰，边缘锐利，无明显AI生成的纹理异常或重复图案。\nSuspected Anomalies: 无明显异常，图像细节自然，未见明显的合成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为当前无明显局部异常，优先进行全局AI生成判断。\n</planning>\n<call_probe></call_probe>"
+      },
+      "first_conversation_diff": {
+        "index": 1,
+        "old_from": "gpt",
+        "new_from": "gpt",
+        "old_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一条繁忙的城市道路，布满各种车辆（包括黄色出租车、私家车和公交车），道路两侧有建筑物和行人。画面整体清晰，车辆细节丰富，光照自然，未见明显AI生成的纹理异常或边缘伪影。\nSuspected Anomalies: 无明显异常，图像细节自然，未见压缩块、传感器噪声或生成式模型常见的纹理不一致。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上自然，无明显局部编辑痕迹，优先使用全局AI生成检测工具判断整体来源。\n</planning>\n<call_probe></call_probe>",
+        "new_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一条繁忙的城市道路，布满各种车辆（包括黄色出租车、私家车和公交车），道路两侧有建筑物和行人。画面整体呈现自然光照，车辆和道路细节清晰，边缘锐利，无明显AI生成的纹理异常或重复图案。\nSuspected Anomalies: 无明显异常，图像细节自然，未见明显的合成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为当前无明显局部异常，优先进行全局AI生成判断。\n</planning>\n<call_probe></call_probe>",
+        "equal_after_path_normalization": false
+      }
+    },
+    "old_report": "工具状态：已测量 probe(E-996f63a05e)、trufor(E-e27a347568)；失败 无；未调用 pim。 整图AI生成检测得分极低（0.0027），局部TruFor高响应区可靠性中高且原图无编辑痕迹，支持真实拍摄。",
+    "new_report": "工具状态：已测量 probe(E-996f63a05e)；失败 无；未调用 trufor、pim。 整图AI生成证据不足（probe得分0.0027），但局部编辑未测，无法排除局部篡改可能。",
+    "changed_because": [
+      "verdict",
+      "tool_path",
+      "abstention"
+    ]
+  },
+  {
+    "sample_id": "autosplice__51724__authentic",
+    "dataset": "AutoSplice",
+    "category": "real_photo",
+    "truth": "Real",
+    "truth_local": "Not tampered",
+    "old_verdict": "Real",
+    "new_verdict": "Uncertain",
+    "verdict_changed": true,
+    "old_first_tool": "probe",
+    "new_first_tool": "trufor",
+    "old_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "new_order": [
+      "trufor"
+    ],
+    "order_changed": true,
+    "old_expert_calls": 3,
+    "new_expert_calls": 1,
+    "old_turns": 4,
+    "new_turns": 2,
+    "old_elapsed_s": 28.47,
+    "new_elapsed_s": 19.29,
+    "old_probe_score": 0.418369,
+    "new_probe_score": null,
+    "old_abstain": false,
+    "new_abstain": true,
+    "only_probe_no_local_evidence": false,
+    "old_had_local_evidence_images": true,
+    "new_had_local_evidence_images": true,
+    "old_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 5,
+      "unique_paths": 3,
+      "all_anonymous": false,
+      "has_full_or_traces_path": true,
+      "has_session_timestamp": true,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "new_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 2,
+      "unique_paths": 2,
+      "all_anonymous": true,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "expert_evidence_same": false,
+    "old_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-0d3078e09e",
+        "status": null,
+        "raw_metric": 0.418369,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-ed6eec74f0",
+        "status": null,
+        "raw_metric": 0.238065,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              141,
+              327,
+              547,
+              620
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.71523,
+            "reliability": 0.47549,
+            "area_fraction": 0.087185,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  141,
+                  327,
+                  547,
+                  620
+                ],
+                "evidence_id": "E-ed6eec74f0",
+                "mean_response": 0.71523,
+                "area_fraction": 0.087185,
+                "high_response_pixels": 8459,
+                "reliability": 0.47549,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              254,
+              625,
+              262,
+              628
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.504171,
+            "reliability": 0.512557,
+            "area_fraction": 2.1e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  254,
+                  625,
+                  262,
+                  628
+                ],
+                "evidence_id": "E-ed6eec74f0",
+                "mean_response": 0.504171,
+                "area_fraction": 2.1e-05,
+                "high_response_pixels": 2,
+                "reliability": 0.512557,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              379,
+              294
+            ],
+            "canvas_size": [
+              584,
+              356
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              379,
+              294
+            ],
+            "canvas_size": [
+              584,
+              356
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9162086844444275,
+          "anomaly_peak_normalized_1000": [
+            353,
+            447
+          ],
+          "high_response_fraction": 0.08720522757255937,
+          "confidence_mean": 0.8641919286357667,
+          "low_confidence_fraction": 0.06346883245382585
+        }
+      },
+      {
+        "tool": "pim",
+        "evidence_id": "E-b97166161a",
+        "status": null,
+        "raw_metric": null,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              141,
+              327,
+              547,
+              620
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.71523,
+            "reliability": 0.47549,
+            "area_fraction": 0.087185,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  141,
+                  327,
+                  547,
+                  620
+                ],
+                "evidence_id": "E-ed6eec74f0",
+                "mean_response": 0.71523,
+                "area_fraction": 0.087185,
+                "high_response_pixels": 8459,
+                "reliability": 0.47549,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              254,
+              625,
+              262,
+              628
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.504171,
+            "reliability": 0.512557,
+            "area_fraction": 2.1e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  254,
+                  625,
+                  262,
+                  628
+                ],
+                "evidence_id": "E-ed6eec74f0",
+                "mean_response": 0.504171,
+                "area_fraction": 2.1e-05,
+                "high_response_pixels": 2,
+                "reliability": 0.512557,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": null,
+        "map_stats": {
+          "anomaly_peak": 0.32549020648002625,
+          "anomaly_peak_normalized_1000": [
+            510,
+            505
+          ],
+          "high_response_fraction": 0.0
+        }
+      }
+    ],
+    "new_evidence": [
+      {
+        "tool": "trufor",
+        "evidence_id": "E-ed6eec74f0",
+        "status": null,
+        "raw_metric": 0.238065,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              141,
+              327,
+              547,
+              620
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.71523,
+            "reliability": 0.47549,
+            "area_fraction": 0.087185,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  141,
+                  327,
+                  547,
+                  620
+                ],
+                "evidence_id": "E-ed6eec74f0",
+                "mean_response": 0.71523,
+                "area_fraction": 0.087185,
+                "high_response_pixels": 8459,
+                "reliability": 0.47549,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              254,
+              625,
+              262,
+              628
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.504171,
+            "reliability": 0.512557,
+            "area_fraction": 2.1e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  254,
+                  625,
+                  262,
+                  628
+                ],
+                "evidence_id": "E-ed6eec74f0",
+                "mean_response": 0.504171,
+                "area_fraction": 2.1e-05,
+                "high_response_pixels": 2,
+                "reliability": 0.512557,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              379,
+              294
+            ],
+            "canvas_size": [
+              584,
+              356
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              379,
+              294
+            ],
+            "canvas_size": [
+              584,
+              356
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9162086844444275,
+          "anomaly_peak_normalized_1000": [
+            353,
+            447
+          ],
+          "high_response_fraction": 0.08720522757255937,
+          "confidence_mean": 0.8641919286357667,
+          "low_confidence_fraction": 0.06346883245382585
+        }
+      }
+    ],
+    "model_calls_diff": {
+      "old_model_calls": 4,
+      "new_model_calls": 2,
+      "first_prompt_diff": {
+        "call_index": 1,
+        "turn": 2,
+        "attempt": 0,
+        "old_prompt_sha256": "b1a687bc57fb2595",
+        "new_prompt_sha256": "db37630ddb321567",
+        "prompts_equal_after_path_normalization": false
+      },
+      "first_output_diff": {
+        "call_index": 0,
+        "turn": 1,
+        "attempt": 0,
+        "old_valid": true,
+        "new_valid": true,
+        "prompt_sha_equal": true,
+        "prompt_text_equal": true,
+        "old_prompt_path_count": 0,
+        "new_prompt_path_count": 0,
+        "old_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像为一张人物面部特写，焦点集中在眼睛区域。人物佩戴着一副反光太阳镜，镜片反射出一个清晰的卡通图像（类似宝可梦中的小精灵），背景为绿色草地和蓝天。镜片反射的图像与真实环境（如人物面部、头发）在光学上存在明显不匹配，反射图像边缘锐利、色彩饱和，与真实环境的自然过渡不符。镜片本身为金属框，镜片反射区域与镜片非反射区域的过渡存在轻微畸变，但整体图像未见明显的AI生成伪影或压缩块。\nSuspected Anomalies: 镜片反射图像与真实环境在光学上不匹配，反射图像边缘锐利、色彩饱和，与真实环境的自然过渡不符。镜片反射区域与镜片非反射区域的过渡存在轻微畸变，但整体图像未见明显的AI生成伪影或压缩块。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成。由于镜片反射图像与真实环境存在光学不匹配，该图像可能为AI生成或后期合成，需通过整图来源判断。\n</planning>\n<call_probe></call_probe>",
+        "new_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像为一张人物面部特写，焦点集中在眼睛区域。人物佩戴着一副反光太阳镜，镜片反射出一个清晰的卡通图像（类似游戏画面中的角色），背景模糊。镜片反射的图像色彩鲜艳，与人物面部的自然肤色和发丝纹理形成对比。整体画面存在轻微的运动模糊或对焦不完全，但未见明显的压缩块或传感器噪声。\nSuspected Anomalies: 镜片反射的卡通图像与真实环境不匹配，其边缘锐利、色彩饱和度高，与真实反射的物理特性（如景深、光线散射、边缘模糊）不符。这种反射图像的出现可能暗示后期合成或AI生成。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 鉴于镜片反射区域存在明显的视觉异常，优先调用TruFor进行局部编辑检测，以确认是否存在内容替换或添加。\n</planning>\n<call_trufor></call_trufor>"
+      },
+      "first_conversation_diff": {
+        "index": 1,
+        "old_from": "gpt",
+        "new_from": "gpt",
+        "old_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像为一张人物面部特写，焦点集中在眼睛区域。人物佩戴着一副反光太阳镜，镜片反射出一个清晰的卡通图像（类似宝可梦中的小精灵），背景为绿色草地和蓝天。镜片反射的图像与真实环境（如人物面部、头发）在光学上存在明显不匹配，反射图像边缘锐利、色彩饱和，与真实环境的自然过渡不符。镜片本身为金属框，镜片反射区域与镜片非反射区域的过渡存在轻微畸变，但整体图像未见明显的AI生成伪影或压缩块。\nSuspected Anomalies: 镜片反射图像与真实环境在光学上不匹配，反射图像边缘锐利、色彩饱和，与真实环境的自然过渡不符。镜片反射区域与镜片非反射区域的过渡存在轻微畸变，但整体图像未见明显的AI生成伪影或压缩块。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成。由于镜片反射图像与真实环境存在光学不匹配，该图像可能为AI生成或后期合成，需通过整图来源判断。\n</planning>\n<call_probe></call_probe>",
+        "new_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像为一张人物面部特写，焦点集中在眼睛区域。人物佩戴着一副反光太阳镜，镜片反射出一个清晰的卡通图像（类似游戏画面中的角色），背景模糊。镜片反射的图像色彩鲜艳，与人物面部的自然肤色和发丝纹理形成对比。整体画面存在轻微的运动模糊或对焦不完全，但未见明显的压缩块或传感器噪声。\nSuspected Anomalies: 镜片反射的卡通图像与真实环境不匹配，其边缘锐利、色彩饱和度高，与真实反射的物理特性（如景深、光线散射、边缘模糊）不符。这种反射图像的出现可能暗示后期合成或AI生成。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 鉴于镜片反射区域存在明显的视觉异常，优先调用TruFor进行局部编辑检测，以确认是否存在内容替换或添加。\n</planning>\n<call_trufor></call_trufor>",
+        "equal_after_path_normalization": false
+      }
+    },
+    "old_report": "工具状态：已测量 probe(E-0d3078e09e)、trufor(E-ed6eec74f0)、pim(E-b97166161a)；失败 无；未调用 无。 整图来源工具判定为真实拍摄，局部编辑工具未发现强编辑证据，图像整体自然无明显AI生成伪影。",
+    "new_report": "工具状态：已测量 trufor(E-ed6eec74f0)；失败 无；未调用 probe、pim。 局部编辑检测分数低于阈值，且高响应区域可靠性不足，无法确认编辑；整图 AI 生成尚未测量，证据不足。",
+    "changed_because": [
+      "verdict",
+      "tool_path",
+      "abstention"
+    ]
+  },
+  {
+    "sample_id": "autosplice__63067__authentic",
+    "dataset": "AutoSplice",
+    "category": "real_photo",
+    "truth": "Real",
+    "truth_local": "Not tampered",
+    "old_verdict": "Real",
+    "new_verdict": "Real",
+    "verdict_changed": false,
+    "old_first_tool": "probe",
+    "new_first_tool": "probe",
+    "old_order": [
+      "probe",
+      "trufor"
+    ],
+    "new_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "order_changed": true,
+    "old_expert_calls": 2,
+    "new_expert_calls": 3,
+    "old_turns": 4,
+    "new_turns": 5,
+    "old_elapsed_s": 22.2,
+    "new_elapsed_s": 46.59,
+    "old_probe_score": 0.00696,
+    "new_probe_score": 0.00696,
+    "old_abstain": false,
+    "new_abstain": false,
+    "only_probe_no_local_evidence": false,
+    "old_had_local_evidence_images": true,
+    "new_had_local_evidence_images": true,
+    "old_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 2,
+      "unique_paths": 2,
+      "all_anonymous": false,
+      "has_full_or_traces_path": true,
+      "has_session_timestamp": true,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "new_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 5,
+      "unique_paths": 3,
+      "all_anonymous": true,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "expert_evidence_same": false,
+    "old_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-e5b8620520",
+        "status": null,
+        "raw_metric": 0.00696,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-05a2686880",
+        "status": null,
+        "raw_metric": 0.135378,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              200,
+              457,
+              278,
+              641
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.596857,
+            "reliability": 0.648367,
+            "area_fraction": 0.009497,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  200,
+                  457,
+                  278,
+                  641
+                ],
+                "evidence_id": "E-05a2686880",
+                "mean_response": 0.596857,
+                "area_fraction": 0.009497,
+                "high_response_pixels": 936,
+                "reliability": 0.648367,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              990,
+              500,
+              1000,
+              973
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.605702,
+            "reliability": 0.94401,
+            "area_fraction": 0.003774,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  990,
+                  500,
+                  1000,
+                  973
+                ],
+                "evidence_id": "E-05a2686880",
+                "mean_response": 0.605702,
+                "area_fraction": 0.003774,
+                "high_response_pixels": 372,
+                "reliability": 0.94401,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              992,
+              43,
+              1000,
+              328
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.547061,
+            "reliability": 0.965876,
+            "area_fraction": 0.001918,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  992,
+                  43,
+                  1000,
+                  328
+                ],
+                "evidence_id": "E-05a2686880",
+                "mean_response": 0.547061,
+                "area_fraction": 0.001918,
+                "high_response_pixels": 189,
+                "reliability": 0.965876,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              256,
+              423
+            ],
+            "canvas_size": [
+              461,
+              485
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              256,
+              423
+            ],
+            "canvas_size": [
+              461,
+              485
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.7246002554893494,
+          "anomaly_peak_normalized_1000": [
+            211,
+            569
+          ],
+          "high_response_fraction": 0.015188717532467533,
+          "confidence_mean": 0.9591739496240368,
+          "low_confidence_fraction": 0.0016639610389610389
+        }
+      }
+    ],
+    "new_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-e5b8620520",
+        "status": null,
+        "raw_metric": 0.00696,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-05a2686880",
+        "status": null,
+        "raw_metric": 0.135378,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              200,
+              457,
+              278,
+              641
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.596857,
+            "reliability": 0.648367,
+            "area_fraction": 0.009497,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  200,
+                  457,
+                  278,
+                  641
+                ],
+                "evidence_id": "E-05a2686880",
+                "mean_response": 0.596857,
+                "area_fraction": 0.009497,
+                "high_response_pixels": 936,
+                "reliability": 0.648367,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              990,
+              500,
+              1000,
+              973
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.605702,
+            "reliability": 0.94401,
+            "area_fraction": 0.003774,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  990,
+                  500,
+                  1000,
+                  973
+                ],
+                "evidence_id": "E-05a2686880",
+                "mean_response": 0.605702,
+                "area_fraction": 0.003774,
+                "high_response_pixels": 372,
+                "reliability": 0.94401,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              992,
+              43,
+              1000,
+              328
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.547061,
+            "reliability": 0.965876,
+            "area_fraction": 0.001918,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  992,
+                  43,
+                  1000,
+                  328
+                ],
+                "evidence_id": "E-05a2686880",
+                "mean_response": 0.547061,
+                "area_fraction": 0.001918,
+                "high_response_pixels": 189,
+                "reliability": 0.965876,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              256,
+              423
+            ],
+            "canvas_size": [
+              461,
+              485
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              256,
+              423
+            ],
+            "canvas_size": [
+              461,
+              485
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.7246002554893494,
+          "anomaly_peak_normalized_1000": [
+            211,
+            569
+          ],
+          "high_response_fraction": 0.015188717532467533,
+          "confidence_mean": 0.9591739496240368,
+          "low_confidence_fraction": 0.0016639610389610389
+        }
+      },
+      {
+        "tool": "pim",
+        "evidence_id": "E-3e9f455c24",
+        "status": null,
+        "raw_metric": null,
+        "candidate_regions": [
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              208,
+              55,
+              938,
+              934
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.846886,
+            "reliability": null,
+            "area_fraction": 0.44656,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  208,
+                  55,
+                  938,
+                  934
+                ],
+                "evidence_id": "E-3e9f455c24",
+                "mean_response": 0.846886,
+                "area_fraction": 0.44656,
+                "high_response_pixels": 44013,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          },
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              200,
+              457,
+              278,
+              641
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.596857,
+            "reliability": 0.648367,
+            "area_fraction": 0.009497,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  200,
+                  457,
+                  278,
+                  641
+                ],
+                "evidence_id": "E-05a2686880",
+                "mean_response": 0.596857,
+                "area_fraction": 0.009497,
+                "high_response_pixels": 936,
+                "reliability": 0.648367,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              990,
+              500,
+              1000,
+              973
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.605702,
+            "reliability": 0.94401,
+            "area_fraction": 0.003774,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  990,
+                  500,
+                  1000,
+                  973
+                ],
+                "evidence_id": "E-05a2686880",
+                "mean_response": 0.605702,
+                "area_fraction": 0.003774,
+                "high_response_pixels": 372,
+                "reliability": 0.94401,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": null,
+        "map_stats": {
+          "anomaly_peak": 0.9333333373069763,
+          "anomaly_peak_normalized_1000": [
+            854,
+            718
+          ],
+          "high_response_fraction": 0.4465604707792208
+        }
+      }
+    ],
+    "model_calls_diff": {
+      "old_model_calls": 4,
+      "new_model_calls": 5,
+      "first_prompt_diff": {
+        "call_index": 1,
+        "turn": 2,
+        "attempt": 0,
+        "old_prompt_sha256": "17c691d476a785f9",
+        "new_prompt_sha256": "36da8087272790a7",
+        "prompts_equal_after_path_normalization": false
+      },
+      "first_output_diff": {
+        "call_index": 0,
+        "turn": 1,
+        "attempt": 0,
+        "old_valid": true,
+        "new_valid": true,
+        "prompt_sha_equal": true,
+        "prompt_text_equal": true,
+        "old_prompt_path_count": 0,
+        "new_prompt_path_count": 0,
+        "old_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一顶灰色针织帽，帽身有米白色几何花纹，顶部有一个毛球。背景为均匀的浅灰色，光线柔和，帽的纹理和针织结构清晰可见，边缘无明显拼接或异常。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的摄影质感，无可见的AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整张图像是否为AI生成，因为这是最基础的全局真实性判断。\n</planning>\n<call_probe></call_probe>",
+        "new_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一顶灰色针织帽，帽身有米白色几何花纹，顶部有一个毛球。背景为均匀的浅灰色，光线柔和，帽的纹理和针织结构清晰可见，边缘无明显拼接或异常。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的摄影效果，无可见的AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整张图像是否为AI生成，因为图像整体视觉上自然，无明显AI生成特征，但需通过工具验证。\n</planning>\n<call_probe></call_probe>"
+      },
+      "first_conversation_diff": {
+        "index": 1,
+        "old_from": "gpt",
+        "new_from": "gpt",
+        "old_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一顶灰色针织帽，帽身有米白色几何花纹，顶部有一个毛球。背景为均匀的浅灰色，光线柔和，帽的纹理和针织结构清晰可见，边缘无明显拼接或异常。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的摄影质感，无可见的AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整张图像是否为AI生成，因为这是最基础的全局真实性判断。\n</planning>\n<call_probe></call_probe>",
+        "new_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一顶灰色针织帽，帽身有米白色几何花纹，顶部有一个毛球。背景为均匀的浅灰色，光线柔和，帽的纹理和针织结构清晰可见，边缘无明显拼接或异常。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的摄影效果，无可见的AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整张图像是否为AI生成，因为图像整体视觉上自然，无明显AI生成特征，但需通过工具验证。\n</planning>\n<call_probe></call_probe>",
+        "equal_after_path_normalization": false
+      }
+    },
+    "old_report": "工具状态：已测量 probe(E-e5b8620520)、trufor(E-05a2686880)；失败 无；未调用 pim。 整图AI生成概率极低，局部TruFor响应未达阈值且原图内容可解释，无编辑证据。",
+    "new_report": "工具状态：已测量 probe(E-e5b8620520)、trufor(E-05a2686880)、pim(E-3e9f455c24)；失败 无；未调用 无。 整图AI生成概率极低（0.007），局部编辑证据不足且无具体反证，支持真实拍摄。",
+    "changed_because": [
+      "tool_path"
+    ]
+  },
+  {
+    "sample_id": "columbia__canong3_canonxt_sub_15__authentic",
+    "dataset": "Columbia",
+    "category": "real_photo",
+    "truth": "Real",
+    "truth_local": "Not tampered",
+    "old_verdict": "Real",
+    "new_verdict": "Real",
+    "verdict_changed": false,
+    "old_first_tool": "probe",
+    "new_first_tool": "probe",
+    "old_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "new_order": [
+      "probe",
+      "trufor"
+    ],
+    "order_changed": true,
+    "old_expert_calls": 3,
+    "new_expert_calls": 2,
+    "old_turns": 5,
+    "new_turns": 4,
+    "old_elapsed_s": 31.21,
+    "new_elapsed_s": 34.42,
+    "old_probe_score": 0.000406,
+    "new_probe_score": 0.000406,
+    "old_abstain": false,
+    "new_abstain": false,
+    "only_probe_no_local_evidence": false,
+    "old_had_local_evidence_images": true,
+    "new_had_local_evidence_images": true,
+    "old_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 5,
+      "unique_paths": 3,
+      "all_anonymous": false,
+      "has_full_or_traces_path": true,
+      "has_session_timestamp": true,
+      "has_class_terms": true,
+      "class_terms": [
+        "authentic"
+      ],
+      "has_generator_or_dataset_terms": true,
+      "generator_or_dataset_terms": [
+        "canon",
+        "canong3"
+      ],
+      "has_label_or_generator_terms": true
+    },
+    "new_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 2,
+      "unique_paths": 2,
+      "all_anonymous": true,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "expert_evidence_same": false,
+    "old_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-f4f390290f",
+        "status": null,
+        "raw_metric": 0.000406,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-650f4d81e7",
+        "status": null,
+        "raw_metric": 0.274647,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              301,
+              509,
+              842,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.691333,
+            "reliability": 0.530877,
+            "area_fraction": 0.065701,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  301,
+                  509,
+                  842,
+                  1000
+                ],
+                "evidence_id": "E-650f4d81e7",
+                "mean_response": 0.691333,
+                "area_fraction": 0.065701,
+                "high_response_pixels": 28250,
+                "reliability": 0.530877,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              129,
+              0,
+              218,
+              9
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.639151,
+            "reliability": 0.781424,
+            "area_fraction": 0.000591,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  129,
+                  0,
+                  218,
+                  9
+                ],
+                "evidence_id": "E-650f4d81e7",
+                "mean_response": 0.639151,
+                "area_fraction": 0.000591,
+                "high_response_pixels": 254,
+                "reliability": 0.781424,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              246,
+              881,
+              315,
+              908
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.514533,
+            "reliability": 0.811108,
+            "area_fraction": 0.000572,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  246,
+                  881,
+                  315,
+                  908
+                ],
+                "evidence_id": "E-650f4d81e7",
+                "mean_response": 0.514533,
+                "area_fraction": 0.000572,
+                "high_response_pixels": 246,
+                "reliability": 0.811108,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              757,
+              606
+            ],
+            "canvas_size": [
+              962,
+              668
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              757,
+              606
+            ],
+            "canvas_size": [
+              962,
+              668
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9112978577613831,
+          "anomaly_peak_normalized_1000": [
+            580,
+            872
+          ],
+          "high_response_fraction": 0.06758284183303254,
+          "confidence_mean": 0.8970526924292462,
+          "low_confidence_fraction": 0.02859461923456193
+        }
+      },
+      {
+        "tool": "pim",
+        "evidence_id": "E-578cd9b59d",
+        "status": null,
+        "raw_metric": null,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              301,
+              489,
+              842,
+              1000
+            ],
+            "sources": [
+              "pim",
+              "trufor"
+            ],
+            "mean_response": 0.867917,
+            "reliability": 0.59513,
+            "area_fraction": 0.102006,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  301,
+                  509,
+                  842,
+                  1000
+                ],
+                "evidence_id": "E-650f4d81e7",
+                "mean_response": 0.691333,
+                "area_fraction": 0.065701,
+                "high_response_pixels": 28250,
+                "reliability": 0.530877,
+                "reliability_source": "trufor"
+              },
+              "pim": {
+                "bbox_normalized_1000": [
+                  389,
+                  489,
+                  641,
+                  1000
+                ],
+                "evidence_id": "E-578cd9b59d",
+                "mean_response": 0.867917,
+                "area_fraction": 0.09457,
+                "high_response_pixels": 40663,
+                "reliability": null,
+                "reliability_source": null
+              }
+            },
+            "overlap": {
+              "bbox_normalized_1000": [
+                468,
+                509,
+                634,
+                1000
+              ],
+              "area_fraction": 0.058266,
+              "high_response_pixels": 25053,
+              "mask_iou": 0.571204,
+              "overlap_fraction_of_trufor": 0.886832,
+              "overlap_fraction_of_pim": 0.616113,
+              "trufor_reliability_mean": 0.511098,
+              "trufor_reliability_source": "trufor"
+            }
+          },
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              245,
+              555,
+              298,
+              592
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.536952,
+            "reliability": null,
+            "area_fraction": 0.001084,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  245,
+                  555,
+                  298,
+                  592
+                ],
+                "evidence_id": "E-578cd9b59d",
+                "mean_response": 0.536952,
+                "area_fraction": 0.001084,
+                "high_response_pixels": 466,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              129,
+              0,
+              218,
+              9
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.639151,
+            "reliability": 0.781424,
+            "area_fraction": 0.000591,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  129,
+                  0,
+                  218,
+                  9
+                ],
+                "evidence_id": "E-650f4d81e7",
+                "mean_response": 0.639151,
+                "area_fraction": 0.000591,
+                "high_response_pixels": 254,
+                "reliability": 0.781424,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": null,
+        "map_stats": {
+          "anomaly_peak": 0.9686274528503418,
+          "anomaly_peak_normalized_1000": [
+            621,
+            950
+          ],
+          "high_response_fraction": 0.09581930154241167
+        }
+      }
+    ],
+    "new_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-f4f390290f",
+        "status": null,
+        "raw_metric": 0.000406,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-650f4d81e7",
+        "status": null,
+        "raw_metric": 0.274647,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              301,
+              509,
+              842,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.691333,
+            "reliability": 0.530877,
+            "area_fraction": 0.065701,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  301,
+                  509,
+                  842,
+                  1000
+                ],
+                "evidence_id": "E-650f4d81e7",
+                "mean_response": 0.691333,
+                "area_fraction": 0.065701,
+                "high_response_pixels": 28250,
+                "reliability": 0.530877,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              129,
+              0,
+              218,
+              9
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.639151,
+            "reliability": 0.781424,
+            "area_fraction": 0.000591,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  129,
+                  0,
+                  218,
+                  9
+                ],
+                "evidence_id": "E-650f4d81e7",
+                "mean_response": 0.639151,
+                "area_fraction": 0.000591,
+                "high_response_pixels": 254,
+                "reliability": 0.781424,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              246,
+              881,
+              315,
+              908
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.514533,
+            "reliability": 0.811108,
+            "area_fraction": 0.000572,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  246,
+                  881,
+                  315,
+                  908
+                ],
+                "evidence_id": "E-650f4d81e7",
+                "mean_response": 0.514533,
+                "area_fraction": 0.000572,
+                "high_response_pixels": 246,
+                "reliability": 0.811108,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              757,
+              606
+            ],
+            "canvas_size": [
+              962,
+              668
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              757,
+              606
+            ],
+            "canvas_size": [
+              962,
+              668
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9112978577613831,
+          "anomaly_peak_normalized_1000": [
+            580,
+            872
+          ],
+          "high_response_fraction": 0.06758284183303254,
+          "confidence_mean": 0.8970526924292462,
+          "low_confidence_fraction": 0.02859461923456193
+        }
+      }
+    ],
+    "model_calls_diff": {
+      "old_model_calls": 5,
+      "new_model_calls": 4,
+      "first_prompt_diff": {
+        "call_index": 1,
+        "turn": 2,
+        "attempt": 0,
+        "old_prompt_sha256": "b0b416647ac1ebfd",
+        "new_prompt_sha256": "e63fc25ae72609d3",
+        "prompts_equal_after_path_normalization": false
+      },
+      "first_output_diff": {
+        "call_index": 0,
+        "turn": 1,
+        "attempt": 0,
+        "old_valid": true,
+        "new_valid": true,
+        "prompt_sha_equal": true,
+        "prompt_text_equal": true,
+        "old_prompt_path_count": 0,
+        "new_prompt_path_count": 0,
+        "old_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一个室内桌面场景，前景为木质桌面，中景有堆叠的纸张、笔、一个红色喷雾罐和一个绿色电子设备，背景为浅色墙壁。整体画面光线均匀，纹理自然，边缘清晰，无明显AI生成痕迹。\nSuspected Anomalies: 无明显异常，图像细节自然，无压缩块、噪点或边缘伪影。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整图是否为AI生成，因图像无明显局部编辑迹象，优先检测整体来源。\n</planning>\n<call_probe></call_probe>",
+        "new_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一个室内桌面场景，前景为木质桌面，中景有堆叠的纸张、笔记本、一支铅笔和一个红色喷雾罐，背景为浅色墙壁和一个深蓝色物体（可能是椅子靠背）。整体画面光线均匀，纹理自然，边缘清晰，无明显AI生成痕迹或局部编辑迹象。\nSuspected Anomalies: 无明显异常，图像内容连贯，无可见的拼接、重绘或替换痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上无明显AI生成特征，需先通过全局AI生成检测工具判断其整体来源，以确定是否为AI生成图像。\n</planning>\n<call_probe></call_probe>"
+      },
+      "first_conversation_diff": {
+        "index": 1,
+        "old_from": "gpt",
+        "new_from": "gpt",
+        "old_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一个室内桌面场景，前景为木质桌面，中景有堆叠的纸张、笔、一个红色喷雾罐和一个绿色电子设备，背景为浅色墙壁。整体画面光线均匀，纹理自然，边缘清晰，无明显AI生成痕迹。\nSuspected Anomalies: 无明显异常，图像细节自然，无压缩块、噪点或边缘伪影。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整图是否为AI生成，因图像无明显局部编辑迹象，优先检测整体来源。\n</planning>\n<call_probe></call_probe>",
+        "new_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一个室内桌面场景，前景为木质桌面，中景有堆叠的纸张、笔记本、一支铅笔和一个红色喷雾罐，背景为浅色墙壁和一个深蓝色物体（可能是椅子靠背）。整体画面光线均匀，纹理自然，边缘清晰，无明显AI生成痕迹或局部编辑迹象。\nSuspected Anomalies: 无明显异常，图像内容连贯，无可见的拼接、重绘或替换痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体视觉上无明显AI生成特征，需先通过全局AI生成检测工具判断其整体来源，以确定是否为AI生成图像。\n</planning>\n<call_probe></call_probe>",
+        "equal_after_path_normalization": false
+      }
+    },
+    "old_report": "工具状态：已测量 probe(E-f4f390290f)、trufor(E-650f4d81e7)、pim(E-578cd9b59d)；失败 无；未调用 无。 整图来源工具显示极低AI生成概率，局部编辑无证据支持，支持真实拍摄。",
+    "new_report": "工具状态：已测量 probe(E-f4f390290f)、trufor(E-650f4d81e7)；失败 无；未调用 pim。 整图AI生成检测得分极低（0.0004），局部编辑检测无强响应且原图内容自然，支持真实拍摄。",
+    "changed_because": [
+      "tool_path"
+    ]
+  },
+  {
+    "sample_id": "columbia__canong3_kodakdcs330_sub_04__authentic",
+    "dataset": "Columbia",
+    "category": "real_photo",
+    "truth": "Real",
+    "truth_local": "Not tampered",
+    "old_verdict": "Real",
+    "new_verdict": "Real",
+    "verdict_changed": false,
+    "old_first_tool": "probe",
+    "new_first_tool": "probe",
+    "old_order": [
+      "probe",
+      "trufor"
+    ],
+    "new_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "order_changed": true,
+    "old_expert_calls": 2,
+    "new_expert_calls": 3,
+    "old_turns": 4,
+    "new_turns": 5,
+    "old_elapsed_s": 26.23,
+    "new_elapsed_s": 49.93,
+    "old_probe_score": 0.000433,
+    "new_probe_score": 0.000433,
+    "old_abstain": false,
+    "new_abstain": false,
+    "only_probe_no_local_evidence": false,
+    "old_had_local_evidence_images": true,
+    "new_had_local_evidence_images": true,
+    "old_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 2,
+      "unique_paths": 2,
+      "all_anonymous": false,
+      "has_full_or_traces_path": true,
+      "has_session_timestamp": true,
+      "has_class_terms": true,
+      "class_terms": [
+        "authentic"
+      ],
+      "has_generator_or_dataset_terms": true,
+      "generator_or_dataset_terms": [
+        "canon",
+        "canong3"
+      ],
+      "has_label_or_generator_terms": true
+    },
+    "new_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 5,
+      "unique_paths": 3,
+      "all_anonymous": true,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "expert_evidence_same": false,
+    "old_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-f4f390290f",
+        "status": null,
+        "raw_metric": 0.000433,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-c76c581308",
+        "status": null,
+        "raw_metric": 0.482088,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              0,
+              703,
+              1000,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.666276,
+            "reliability": 0.60654,
+            "area_fraction": 0.15866,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  0,
+                  703,
+                  1000,
+                  1000
+                ],
+                "evidence_id": "E-c76c581308",
+                "mean_response": 0.666276,
+                "area_fraction": 0.15866,
+                "high_response_pixels": 68220,
+                "reliability": 0.60654,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              232,
+              769,
+              252,
+              782
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.515517,
+            "reliability": 0.791245,
+            "area_fraction": 0.00017,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  232,
+                  769,
+                  252,
+                  782
+                ],
+                "evidence_id": "E-c76c581308",
+                "mean_response": 0.515517,
+                "area_fraction": 0.00017,
+                "high_response_pixels": 73,
+                "reliability": 0.791245,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              106,
+              721,
+              118,
+              731
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.51128,
+            "reliability": 0.867875,
+            "area_fraction": 7.7e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  106,
+                  721,
+                  118,
+                  731
+                ],
+                "evidence_id": "E-c76c581308",
+                "mean_response": 0.51128,
+                "area_fraction": 7.7e-05,
+                "high_response_pixels": 33,
+                "reliability": 0.867875,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              757,
+              606
+            ],
+            "canvas_size": [
+              962,
+              668
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              757,
+              606
+            ],
+            "canvas_size": [
+              962,
+              668
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9736492037773132,
+          "anomaly_peak_normalized_1000": [
+            206,
+            999
+          ],
+          "high_response_fraction": 0.15914144045249037,
+          "confidence_mean": 0.8213070234953737,
+          "low_confidence_fraction": 0.03636016893966175
+        }
+      }
+    ],
+    "new_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-f4f390290f",
+        "status": null,
+        "raw_metric": 0.000433,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-c76c581308",
+        "status": null,
+        "raw_metric": 0.482088,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              0,
+              703,
+              1000,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.666276,
+            "reliability": 0.60654,
+            "area_fraction": 0.15866,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  0,
+                  703,
+                  1000,
+                  1000
+                ],
+                "evidence_id": "E-c76c581308",
+                "mean_response": 0.666276,
+                "area_fraction": 0.15866,
+                "high_response_pixels": 68220,
+                "reliability": 0.60654,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              232,
+              769,
+              252,
+              782
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.515517,
+            "reliability": 0.791245,
+            "area_fraction": 0.00017,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  232,
+                  769,
+                  252,
+                  782
+                ],
+                "evidence_id": "E-c76c581308",
+                "mean_response": 0.515517,
+                "area_fraction": 0.00017,
+                "high_response_pixels": 73,
+                "reliability": 0.791245,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              106,
+              721,
+              118,
+              731
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.51128,
+            "reliability": 0.867875,
+            "area_fraction": 7.7e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  106,
+                  721,
+                  118,
+                  731
+                ],
+                "evidence_id": "E-c76c581308",
+                "mean_response": 0.51128,
+                "area_fraction": 7.7e-05,
+                "high_response_pixels": 33,
+                "reliability": 0.867875,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              757,
+              606
+            ],
+            "canvas_size": [
+              962,
+              668
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              757,
+              606
+            ],
+            "canvas_size": [
+              962,
+              668
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9736492037773132,
+          "anomaly_peak_normalized_1000": [
+            206,
+            999
+          ],
+          "high_response_fraction": 0.15914144045249037,
+          "confidence_mean": 0.8213070234953737,
+          "low_confidence_fraction": 0.03636016893966175
+        }
+      },
+      {
+        "tool": "pim",
+        "evidence_id": "E-a98cd39a2a",
+        "status": null,
+        "raw_metric": null,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              0,
+              703,
+              1000,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.666276,
+            "reliability": 0.60654,
+            "area_fraction": 0.15866,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  0,
+                  703,
+                  1000,
+                  1000
+                ],
+                "evidence_id": "E-c76c581308",
+                "mean_response": 0.666276,
+                "area_fraction": 0.15866,
+                "high_response_pixels": 68220,
+                "reliability": 0.60654,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              100,
+              536,
+              555,
+              843
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.567167,
+            "reliability": null,
+            "area_fraction": 0.059741,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  100,
+                  536,
+                  555,
+                  843
+                ],
+                "evidence_id": "E-a98cd39a2a",
+                "mean_response": 0.567167,
+                "area_fraction": 0.059741,
+                "high_response_pixels": 25687,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          },
+          {
+            "candidate_id": "c5",
+            "bbox_normalized_1000": [
+              248,
+              514,
+              327,
+              593
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.53317,
+            "reliability": null,
+            "area_fraction": 0.004312,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  248,
+                  514,
+                  327,
+                  593
+                ],
+                "evidence_id": "E-a98cd39a2a",
+                "mean_response": 0.53317,
+                "area_fraction": 0.004312,
+                "high_response_pixels": 1854,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          }
+        ],
+        "artifact_layout": null,
+        "map_stats": {
+          "anomaly_peak": 0.7098039388656616,
+          "anomaly_peak_normalized_1000": [
+            496,
+            700
+          ],
+          "high_response_fraction": 0.06504549091112062
+        }
+      }
+    ],
+    "model_calls_diff": {
+      "old_model_calls": 5,
+      "new_model_calls": 5,
+      "first_prompt_diff": {
+        "call_index": 1,
+        "turn": 2,
+        "attempt": 0,
+        "old_prompt_sha256": "00b6333a7382cf4d",
+        "new_prompt_sha256": "386564b3e5568960",
+        "prompts_equal_after_path_normalization": false
+      },
+      "first_output_diff": {
+        "call_index": 0,
+        "turn": 1,
+        "attempt": 0,
+        "old_valid": true,
+        "new_valid": true,
+        "prompt_sha_equal": true,
+        "prompt_text_equal": true,
+        "old_prompt_path_count": 0,
+        "new_prompt_path_count": 0,
+        "old_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像为一个黑色键盘的特写，前景有部分白色纸张，纸张上有“User Guide”字样。键盘按键清晰，但图像整体略显模糊，边缘有轻微失焦。纸张与键盘的交界处有自然的阴影过渡，无明显拼接或生成痕迹。\nSuspected Anomalies: 无明显异常，图像纹理自然，无明显AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整张图像是否为AI生成，因为图像整体呈现真实拍摄特征，但需通过工具验证。\n</planning>\n<call_probe></call_probe>",
+        "new_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像为一个黑色键盘的特写，前景有部分白色纸张（疑似说明书），背景模糊。键盘按键排列规整，字符清晰，表面有轻微反光和使用痕迹。纸张上的文字“User Guide”部分可见，字体为印刷体。整体画面有轻微景深模糊，边缘过渡自然，无明显AI生成痕迹。\nSuspected Anomalies: 无明显异常，图像细节自然，无拼接、重绘或替换痕迹。纸张与键盘的交界处过渡自然，无明显合成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整图是否为AI生成，因为图像整体呈现相机拍摄特征，但需通过工具验证。\n</planning>\n<call_probe></call_probe>"
+      },
+      "first_conversation_diff": {
+        "index": 1,
+        "old_from": "gpt",
+        "new_from": "gpt",
+        "old_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像为一个黑色键盘的特写，前景有部分白色纸张，纸张上有“User Guide”字样。键盘按键清晰，但图像整体略显模糊，边缘有轻微失焦。纸张与键盘的交界处有自然的阴影过渡，无明显拼接或生成痕迹。\nSuspected Anomalies: 无明显异常，图像纹理自然，无明显AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整张图像是否为AI生成，因为图像整体呈现真实拍摄特征，但需通过工具验证。\n</planning>\n<call_probe></call_probe>",
+        "new_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像为一个黑色键盘的特写，前景有部分白色纸张（疑似说明书），背景模糊。键盘按键排列规整，字符清晰，表面有轻微反光和使用痕迹。纸张上的文字“User Guide”部分可见，字体为印刷体。整体画面有轻微景深模糊，边缘过渡自然，无明显AI生成痕迹。\nSuspected Anomalies: 无明显异常，图像细节自然，无拼接、重绘或替换痕迹。纸张与键盘的交界处过渡自然，无明显合成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整图是否为AI生成，因为图像整体呈现相机拍摄特征，但需通过工具验证。\n</planning>\n<call_probe></call_probe>",
+        "equal_after_path_normalization": false
+      }
+    },
+    "old_report": "工具状态：已测量 probe(E-f4f390290f)、trufor(E-c76c581308)；失败 无；未调用 pim。 整图AI生成概率极低（0.0004），局部编辑证据不足（TruFor分数0.4821低于阈值），倾向真实拍摄。",
+    "new_report": "工具状态：已测量 probe(E-f4f390290f)、trufor(E-c76c581308)、pim(E-a98cd39a2a)；失败 无；未调用 无。 整图AI生成概率极低（0.0004），局部无强编辑证据，倾向真实拍摄。",
+    "changed_because": [
+      "tool_path"
+    ]
+  },
+  {
+    "sample_id": "eb_gen_016_letter_style_real__original",
+    "dataset": "EditBench",
+    "category": "pure_ai",
+    "truth": "Fake",
+    "truth_local": "Not tampered",
+    "old_verdict": "Uncertain",
+    "new_verdict": "Real",
+    "verdict_changed": true,
+    "old_first_tool": "probe",
+    "new_first_tool": "probe",
+    "old_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "new_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "order_changed": false,
+    "old_expert_calls": 3,
+    "new_expert_calls": 3,
+    "old_turns": 5,
+    "new_turns": 5,
+    "old_elapsed_s": 37.28,
+    "new_elapsed_s": 55.14,
+    "old_probe_score": 0.335024,
+    "new_probe_score": 0.335024,
+    "old_abstain": true,
+    "new_abstain": false,
+    "only_probe_no_local_evidence": false,
+    "old_had_local_evidence_images": true,
+    "new_had_local_evidence_images": true,
+    "old_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 5,
+      "unique_paths": 3,
+      "all_anonymous": false,
+      "has_full_or_traces_path": true,
+      "has_session_timestamp": true,
+      "has_class_terms": true,
+      "class_terms": [
+        "original"
+      ],
+      "has_generator_or_dataset_terms": true,
+      "generator_or_dataset_terms": [
+        "eb_gen"
+      ],
+      "has_label_or_generator_terms": true
+    },
+    "new_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 5,
+      "unique_paths": 3,
+      "all_anonymous": true,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "expert_evidence_same": true,
+    "old_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-f78671064e",
+        "status": null,
+        "raw_metric": 0.335024,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-fd5c372ea4",
+        "status": null,
+        "raw_metric": 0.382195,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              946,
+              854,
+              1000,
+              991
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.895503,
+            "reliability": 0.654502,
+            "area_fraction": 0.005727,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  946,
+                  854,
+                  1000,
+                  991
+                ],
+                "evidence_id": "E-fd5c372ea4",
+                "mean_response": 0.895503,
+                "area_fraction": 0.005727,
+                "high_response_pixels": 6005,
+                "reliability": 0.654502,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              995,
+              949,
+              1000,
+              967
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.543435,
+            "reliability": 0.786453,
+            "area_fraction": 6.6e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  995,
+                  949,
+                  1000,
+                  967
+                ],
+                "evidence_id": "E-fd5c372ea4",
+                "mean_response": 0.543435,
+                "area_fraction": 6.6e-05,
+                "high_response_pixels": 69,
+                "reliability": 0.786453,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              997,
+              926,
+              1000,
+              931
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.522459,
+            "reliability": 0.768601,
+            "area_fraction": 1.1e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  997,
+                  926,
+                  1000,
+                  931
+                ],
+                "evidence_id": "E-fd5c372ea4",
+                "mean_response": 0.522459,
+                "area_fraction": 1.1e-05,
+                "high_response_pixels": 12,
+                "reliability": 0.768601,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              1024,
+              1062
+            ],
+            "canvas_size": [
+              1229,
+              1124
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              1024,
+              1062
+            ],
+            "canvas_size": [
+              1229,
+              1124
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9948134422302246,
+          "anomaly_peak_normalized_1000": [
+            963,
+            862
+          ],
+          "high_response_fraction": 0.005825042724609375,
+          "confidence_mean": 0.9665331849674317,
+          "low_confidence_fraction": 0.0021305084228515625
+        }
+      },
+      {
+        "tool": "pim",
+        "evidence_id": "E-7730d40adf",
+        "status": null,
+        "raw_metric": null,
+        "candidate_regions": [
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              710,
+              558,
+              845,
+              1000
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.766467,
+            "reliability": null,
+            "area_fraction": 0.047534,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  710,
+                  558,
+                  845,
+                  1000
+                ],
+                "evidence_id": "E-7730d40adf",
+                "mean_response": 0.766467,
+                "area_fraction": 0.047534,
+                "high_response_pixels": 49843,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          },
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              946,
+              854,
+              1000,
+              991
+            ],
+            "sources": [
+              "pim",
+              "trufor"
+            ],
+            "mean_response": 0.895503,
+            "reliability": 0.655624,
+            "area_fraction": 0.005798,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  946,
+                  854,
+                  1000,
+                  991
+                ],
+                "evidence_id": "E-fd5c372ea4",
+                "mean_response": 0.895503,
+                "area_fraction": 0.005727,
+                "high_response_pixels": 6005,
+                "reliability": 0.654502,
+                "reliability_source": "trufor"
+              },
+              "pim": {
+                "bbox_normalized_1000": [
+                  946,
+                  879,
+                  982,
+                  990
+                ],
+                "evidence_id": "E-7730d40adf",
+                "mean_response": 0.660844,
+                "area_fraction": 0.003022,
+                "high_response_pixels": 3169,
+                "reliability": null,
+                "reliability_source": null
+              }
+            },
+            "overlap": {
+              "bbox_normalized_1000": [
+                947,
+                879,
+                982,
+                990
+              ],
+              "area_fraction": 0.002951,
+              "high_response_pixels": 3094,
+              "mask_iou": 0.508882,
+              "overlap_fraction_of_trufor": 0.515237,
+              "overlap_fraction_of_pim": 0.976333,
+              "trufor_reliability_mean": 0.643264,
+              "trufor_reliability_source": "trufor"
+            }
+          },
+          {
+            "candidate_id": "c5",
+            "bbox_normalized_1000": [
+              540,
+              409,
+              649,
+              498
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.628789,
+            "reliability": null,
+            "area_fraction": 0.005362,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  540,
+                  409,
+                  649,
+                  498
+                ],
+                "evidence_id": "E-7730d40adf",
+                "mean_response": 0.628789,
+                "area_fraction": 0.005362,
+                "high_response_pixels": 5622,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          }
+        ],
+        "artifact_layout": null,
+        "map_stats": {
+          "anomaly_peak": 0.9725490212440491,
+          "anomaly_peak_normalized_1000": [
+            723,
+            910
+          ],
+          "high_response_fraction": 0.05685615539550781
+        }
+      }
+    ],
+    "new_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-f78671064e",
+        "status": null,
+        "raw_metric": 0.335024,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-fd5c372ea4",
+        "status": null,
+        "raw_metric": 0.382195,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              946,
+              854,
+              1000,
+              991
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.895503,
+            "reliability": 0.654502,
+            "area_fraction": 0.005727,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  946,
+                  854,
+                  1000,
+                  991
+                ],
+                "evidence_id": "E-fd5c372ea4",
+                "mean_response": 0.895503,
+                "area_fraction": 0.005727,
+                "high_response_pixels": 6005,
+                "reliability": 0.654502,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              995,
+              949,
+              1000,
+              967
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.543435,
+            "reliability": 0.786453,
+            "area_fraction": 6.6e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  995,
+                  949,
+                  1000,
+                  967
+                ],
+                "evidence_id": "E-fd5c372ea4",
+                "mean_response": 0.543435,
+                "area_fraction": 6.6e-05,
+                "high_response_pixels": 69,
+                "reliability": 0.786453,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              997,
+              926,
+              1000,
+              931
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.522459,
+            "reliability": 0.768601,
+            "area_fraction": 1.1e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  997,
+                  926,
+                  1000,
+                  931
+                ],
+                "evidence_id": "E-fd5c372ea4",
+                "mean_response": 0.522459,
+                "area_fraction": 1.1e-05,
+                "high_response_pixels": 12,
+                "reliability": 0.768601,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              1024,
+              1062
+            ],
+            "canvas_size": [
+              1229,
+              1124
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              1024,
+              1062
+            ],
+            "canvas_size": [
+              1229,
+              1124
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9948134422302246,
+          "anomaly_peak_normalized_1000": [
+            963,
+            862
+          ],
+          "high_response_fraction": 0.005825042724609375,
+          "confidence_mean": 0.9665331849674317,
+          "low_confidence_fraction": 0.0021305084228515625
+        }
+      },
+      {
+        "tool": "pim",
+        "evidence_id": "E-7730d40adf",
+        "status": null,
+        "raw_metric": null,
+        "candidate_regions": [
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              710,
+              558,
+              845,
+              1000
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.766467,
+            "reliability": null,
+            "area_fraction": 0.047534,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  710,
+                  558,
+                  845,
+                  1000
+                ],
+                "evidence_id": "E-7730d40adf",
+                "mean_response": 0.766467,
+                "area_fraction": 0.047534,
+                "high_response_pixels": 49843,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          },
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              946,
+              854,
+              1000,
+              991
+            ],
+            "sources": [
+              "pim",
+              "trufor"
+            ],
+            "mean_response": 0.895503,
+            "reliability": 0.655624,
+            "area_fraction": 0.005798,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  946,
+                  854,
+                  1000,
+                  991
+                ],
+                "evidence_id": "E-fd5c372ea4",
+                "mean_response": 0.895503,
+                "area_fraction": 0.005727,
+                "high_response_pixels": 6005,
+                "reliability": 0.654502,
+                "reliability_source": "trufor"
+              },
+              "pim": {
+                "bbox_normalized_1000": [
+                  946,
+                  879,
+                  982,
+                  990
+                ],
+                "evidence_id": "E-7730d40adf",
+                "mean_response": 0.660844,
+                "area_fraction": 0.003022,
+                "high_response_pixels": 3169,
+                "reliability": null,
+                "reliability_source": null
+              }
+            },
+            "overlap": {
+              "bbox_normalized_1000": [
+                947,
+                879,
+                982,
+                990
+              ],
+              "area_fraction": 0.002951,
+              "high_response_pixels": 3094,
+              "mask_iou": 0.508882,
+              "overlap_fraction_of_trufor": 0.515237,
+              "overlap_fraction_of_pim": 0.976333,
+              "trufor_reliability_mean": 0.643264,
+              "trufor_reliability_source": "trufor"
+            }
+          },
+          {
+            "candidate_id": "c5",
+            "bbox_normalized_1000": [
+              540,
+              409,
+              649,
+              498
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.628789,
+            "reliability": null,
+            "area_fraction": 0.005362,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  540,
+                  409,
+                  649,
+                  498
+                ],
+                "evidence_id": "E-7730d40adf",
+                "mean_response": 0.628789,
+                "area_fraction": 0.005362,
+                "high_response_pixels": 5622,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          }
+        ],
+        "artifact_layout": null,
+        "map_stats": {
+          "anomaly_peak": 0.9725490212440491,
+          "anomaly_peak_normalized_1000": [
+            723,
+            910
+          ],
+          "high_response_fraction": 0.05685615539550781
+        }
+      }
+    ],
+    "model_calls_diff": {
+      "old_model_calls": 5,
+      "new_model_calls": 6,
+      "first_prompt_diff": {
+        "call_index": 1,
+        "turn": 2,
+        "attempt": 0,
+        "old_prompt_sha256": "015da3863ddb3510",
+        "new_prompt_sha256": "a776373b28c14cce",
+        "prompts_equal_after_path_normalization": false
+      },
+      "first_output_diff": {
+        "call_index": 0,
+        "turn": 1,
+        "attempt": 0,
+        "old_valid": true,
+        "new_valid": true,
+        "prompt_sha_equal": true,
+        "prompt_text_equal": true,
+        "old_prompt_path_count": 0,
+        "new_prompt_path_count": 0,
+        "old_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示红砖墙，砖块排列整齐，表面有自然磨损和污渍。墙面上嵌有白色立体字母，拼出“MONKEY BANANAS”字样，字母边缘有轻微阴影，与砖墙材质和光照一致。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显压缩块、传感器噪声或边缘伪影。字母“MONKEY BANANAS”与砖墙纹理融合自然，但“Imagen”水印位置和样式略显人工，可能为AI生成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整图是否为AI生成，因图像整体风格和“Imagen”水印提示可能为AI生成图像。\n</planning>\n<call_probe></call_probe>",
+        "new_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一面红砖墙，砖块排列整齐，表面有自然磨损和污渍。墙面上嵌有白色立体字母，拼出“MONKEY BANANAS”字样，字母边缘有轻微阴影，与砖墙材质和光照一致。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显压缩块、传感器噪声或边缘伪影。字母“MONKEY BANANAS”与砖墙纹理融合自然，但“Imagen”水印位置和样式略显人工，可能为AI生成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整图是否为AI生成。图像整体风格逼真，但“Imagen”水印和字母的立体感可能暗示AI生成，需先进行全局AI生成判断。\n</planning>\n<call_probe></call_probe>"
+      },
+      "first_conversation_diff": {
+        "index": 1,
+        "old_from": "gpt",
+        "new_from": "gpt",
+        "old_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示红砖墙，砖块排列整齐，表面有自然磨损和污渍。墙面上嵌有白色立体字母，拼出“MONKEY BANANAS”字样，字母边缘有轻微阴影，与砖墙材质和光照一致。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显压缩块、传感器噪声或边缘伪影。字母“MONKEY BANANAS”与砖墙纹理融合自然，但“Imagen”水印位置和样式略显人工，可能为AI生成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整图是否为AI生成，因图像整体风格和“Imagen”水印提示可能为AI生成图像。\n</planning>\n<call_probe></call_probe>",
+        "new_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一面红砖墙，砖块排列整齐，表面有自然磨损和污渍。墙面上嵌有白色立体字母，拼出“MONKEY BANANAS”字样，字母边缘有轻微阴影，与砖墙材质和光照一致。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显压缩块、传感器噪声或边缘伪影。字母“MONKEY BANANAS”与砖墙纹理融合自然，但“Imagen”水印位置和样式略显人工，可能为AI生成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整图是否为AI生成。图像整体风格逼真，但“Imagen”水印和字母的立体感可能暗示AI生成，需先进行全局AI生成判断。\n</planning>\n<call_probe></call_probe>",
+        "equal_after_path_normalization": false
+      }
+    },
+    "old_report": "工具状态：已测量 probe(E-f78671064e)、trufor(E-fd5c372ea4)、pim(E-7730d40adf)；失败 无；未调用 无。 局部编辑证据存在但不充分，且无具体反证解释异常响应，无法确定图像整体真伪。",
+    "new_report": "工具状态：已测量 probe(E-f78671064e)、trufor(E-fd5c372ea4)、pim(E-7730d40adf)；失败 无；未调用 无。 整图AI生成概率低（0.335），局部编辑证据不足，倾向真实拍摄。",
+    "changed_because": [
+      "verdict",
+      "abstention"
+    ]
+  },
+  {
+    "sample_id": "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95",
+    "dataset": "GenImage",
+    "category": "real_photo",
+    "truth": "Real",
+    "truth_local": "Not tampered",
+    "old_verdict": "Real",
+    "new_verdict": "Real",
+    "verdict_changed": false,
+    "old_first_tool": "probe",
+    "new_first_tool": "probe",
+    "old_order": [
+      "probe",
+      "trufor"
+    ],
+    "new_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "order_changed": true,
+    "old_expert_calls": 2,
+    "new_expert_calls": 3,
+    "old_turns": 4,
+    "new_turns": 5,
+    "old_elapsed_s": 33.92,
+    "new_elapsed_s": 53.81,
+    "old_probe_score": 0.000208,
+    "new_probe_score": 0.000208,
+    "old_abstain": false,
+    "new_abstain": false,
+    "only_probe_no_local_evidence": false,
+    "old_had_local_evidence_images": true,
+    "new_had_local_evidence_images": true,
+    "old_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 2,
+      "unique_paths": 2,
+      "all_anonymous": false,
+      "has_full_or_traces_path": true,
+      "has_session_timestamp": true,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "new_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 5,
+      "unique_paths": 3,
+      "all_anonymous": true,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "expert_evidence_same": false,
+    "old_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-13e18eaa70",
+        "status": null,
+        "raw_metric": 0.000208,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-2a76a323b1",
+        "status": null,
+        "raw_metric": 0.139287,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              964,
+              334,
+              1000,
+              394
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.615069,
+            "reliability": 0.743279,
+            "area_fraction": 0.001688,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  964,
+                  334,
+                  1000,
+                  394
+                ],
+                "evidence_id": "E-2a76a323b1",
+                "mean_response": 0.615069,
+                "area_fraction": 0.001688,
+                "high_response_pixels": 281,
+                "reliability": 0.743279,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              315,
+              512,
+              366,
+              536
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.530145,
+            "reliability": 0.813515,
+            "area_fraction": 0.000715,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  315,
+                  512,
+                  366,
+                  536
+                ],
+                "evidence_id": "E-2a76a323b1",
+                "mean_response": 0.530145,
+                "area_fraction": 0.000715,
+                "high_response_pixels": 119,
+                "reliability": 0.813515,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              979,
+              142,
+              1000,
+              172
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.584049,
+            "reliability": 0.637281,
+            "area_fraction": 0.000444,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  979,
+                  142,
+                  1000,
+                  172
+                ],
+                "evidence_id": "E-2a76a323b1",
+                "mean_response": 0.584049,
+                "area_fraction": 0.000444,
+                "high_response_pixels": 74,
+                "reliability": 0.637281,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              500,
+              371
+            ],
+            "canvas_size": [
+              705,
+              433
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              500,
+              371
+            ],
+            "canvas_size": [
+              705,
+              433
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.7241160869598389,
+          "anomaly_peak_normalized_1000": [
+            997,
+            387
+          ],
+          "high_response_fraction": 0.0036096096096096095,
+          "confidence_mean": 0.9885324741616264,
+          "low_confidence_fraction": 0.0
+        }
+      }
+    ],
+    "new_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-13e18eaa70",
+        "status": null,
+        "raw_metric": 0.000208,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-2a76a323b1",
+        "status": null,
+        "raw_metric": 0.139287,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              964,
+              334,
+              1000,
+              394
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.615069,
+            "reliability": 0.743279,
+            "area_fraction": 0.001688,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  964,
+                  334,
+                  1000,
+                  394
+                ],
+                "evidence_id": "E-2a76a323b1",
+                "mean_response": 0.615069,
+                "area_fraction": 0.001688,
+                "high_response_pixels": 281,
+                "reliability": 0.743279,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              315,
+              512,
+              366,
+              536
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.530145,
+            "reliability": 0.813515,
+            "area_fraction": 0.000715,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  315,
+                  512,
+                  366,
+                  536
+                ],
+                "evidence_id": "E-2a76a323b1",
+                "mean_response": 0.530145,
+                "area_fraction": 0.000715,
+                "high_response_pixels": 119,
+                "reliability": 0.813515,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              979,
+              142,
+              1000,
+              172
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.584049,
+            "reliability": 0.637281,
+            "area_fraction": 0.000444,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  979,
+                  142,
+                  1000,
+                  172
+                ],
+                "evidence_id": "E-2a76a323b1",
+                "mean_response": 0.584049,
+                "area_fraction": 0.000444,
+                "high_response_pixels": 74,
+                "reliability": 0.637281,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              500,
+              371
+            ],
+            "canvas_size": [
+              705,
+              433
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              500,
+              371
+            ],
+            "canvas_size": [
+              705,
+              433
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.7241160869598389,
+          "anomaly_peak_normalized_1000": [
+            997,
+            387
+          ],
+          "high_response_fraction": 0.0036096096096096095,
+          "confidence_mean": 0.9885324741616264,
+          "low_confidence_fraction": 0.0
+        }
+      },
+      {
+        "tool": "pim",
+        "evidence_id": "E-f39d0ddcf8",
+        "status": null,
+        "raw_metric": null,
+        "candidate_regions": [
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              141,
+              634,
+              628,
+              892
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.817418,
+            "reliability": null,
+            "area_fraction": 0.035688,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  141,
+                  634,
+                  628,
+                  892
+                ],
+                "evidence_id": "E-f39d0ddcf8",
+                "mean_response": 0.817418,
+                "area_fraction": 0.035688,
+                "high_response_pixels": 5942,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          },
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              964,
+              334,
+              1000,
+              394
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.615069,
+            "reliability": 0.743279,
+            "area_fraction": 0.001688,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  964,
+                  334,
+                  1000,
+                  394
+                ],
+                "evidence_id": "E-2a76a323b1",
+                "mean_response": 0.615069,
+                "area_fraction": 0.001688,
+                "high_response_pixels": 281,
+                "reliability": 0.743279,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              315,
+              512,
+              366,
+              536
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.530145,
+            "reliability": 0.813515,
+            "area_fraction": 0.000715,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  315,
+                  512,
+                  366,
+                  536
+                ],
+                "evidence_id": "E-2a76a323b1",
+                "mean_response": 0.530145,
+                "area_fraction": 0.000715,
+                "high_response_pixels": 119,
+                "reliability": 0.813515,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": null,
+        "map_stats": {
+          "anomaly_peak": 0.95686274766922,
+          "anomaly_peak_normalized_1000": [
+            458,
+            661
+          ],
+          "high_response_fraction": 0.035867867867867866
+        }
+      }
+    ],
+    "model_calls_diff": {
+      "old_model_calls": 4,
+      "new_model_calls": 5,
+      "first_prompt_diff": {
+        "call_index": 1,
+        "turn": 2,
+        "attempt": 0,
+        "old_prompt_sha256": "d1bc530076bd67bd",
+        "new_prompt_sha256": "07069be7c62dbb94",
+        "prompts_equal_after_path_normalization": false
+      },
+      "first_output_diff": {
+        "call_index": 0,
+        "turn": 1,
+        "attempt": 0,
+        "old_valid": true,
+        "new_valid": true,
+        "prompt_sha_equal": true,
+        "prompt_text_equal": true,
+        "old_prompt_path_count": 0,
+        "new_prompt_path_count": 0,
+        "old_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面石砌墙壁，前景有黑色金属栏杆，墙前摆放着两把椅子——一把是浅绿色的实体椅子，另一把是悬空的黄色框架式椅子。墙壁纹理粗糙，有自然的石块拼接痕迹和风化痕迹，窗户和门洞呈深色。黄色椅子的结构为镂空框架，与背景墙壁形成鲜明对比，其位置在视觉上似乎“悬浮”于墙壁之上，没有明显的支撑物。整体画面光线均匀，色彩饱和度正常，无明显压缩痕迹或AI生成常见的纹理异常。\nSuspected Anomalies: 黄色椅子的“悬浮”状态在物理上不合理，其底部未与任何支撑物接触，且与背景墙壁的透视关系略显不自然，可能为后期合成或AI生成。但图像整体质感和光影表现符合相机拍摄特征，未见明显AI生成的纹理伪影或局部编辑痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用probe工具判断整张图像是否为AI生成。由于图像中存在一个可疑的“悬浮椅子”区域，但该区域未被明确标注，且probe工具可对整图进行全局判断，因此优先调用probe工具获取整体AI生成倾向。\n</planning>\n<call_probe></call_probe>",
+        "new_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面石砌墙壁，前景有黑色金属栏杆。墙上悬挂着一把亮黄色的镂空金属椅，下方栏杆旁有一把浅绿色的椅子。墙壁纹理粗糙，有自然的石块拼接痕迹和风化痕迹。黄色椅子的结构清晰，边缘锐利，与背景墙壁形成鲜明对比。整体画面光线均匀，没有明显的压缩伪影或传感器噪声。\nSuspected Anomalies: 无明显异常。黄色椅子的结构和颜色在视觉上与背景墙壁的纹理和光影关系一致，没有明显的拼接痕迹或不自然的边缘。椅子的镂空结构在光照下产生自然的阴影，符合真实拍摄的物理规律。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用 probe 工具判断整张图像是否为 AI 生成。由于图像中没有明显的局部编辑痕迹，且整体视觉效果自然，优先使用全局判断工具 probe 来评估图像的整体来源。\n</planning>\n<call_probe></call_probe>"
+      },
+      "first_conversation_diff": {
+        "index": 1,
+        "old_from": "gpt",
+        "new_from": "gpt",
+        "old_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面石砌墙壁，前景有黑色金属栏杆，墙前摆放着两把椅子——一把是浅绿色的实体椅子，另一把是悬空的黄色框架式椅子。墙壁纹理粗糙，有自然的石块拼接痕迹和风化痕迹，窗户和门洞呈深色。黄色椅子的结构为镂空框架，与背景墙壁形成鲜明对比，其位置在视觉上似乎“悬浮”于墙壁之上，没有明显的支撑物。整体画面光线均匀，色彩饱和度正常，无明显压缩痕迹或AI生成常见的纹理异常。\nSuspected Anomalies: 黄色椅子的“悬浮”状态在物理上不合理，其底部未与任何支撑物接触，且与背景墙壁的透视关系略显不自然，可能为后期合成或AI生成。但图像整体质感和光影表现符合相机拍摄特征，未见明显AI生成的纹理伪影或局部编辑痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用probe工具判断整张图像是否为AI生成。由于图像中存在一个可疑的“悬浮椅子”区域，但该区域未被明确标注，且probe工具可对整图进行全局判断，因此优先调用probe工具获取整体AI生成倾向。\n</planning>\n<call_probe></call_probe>",
+        "new_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面石砌墙壁，前景有黑色金属栏杆。墙上悬挂着一把亮黄色的镂空金属椅，下方栏杆旁有一把浅绿色的椅子。墙壁纹理粗糙，有自然的石块拼接痕迹和风化痕迹。黄色椅子的结构清晰，边缘锐利，与背景墙壁形成鲜明对比。整体画面光线均匀，没有明显的压缩伪影或传感器噪声。\nSuspected Anomalies: 无明显异常。黄色椅子的结构和颜色在视觉上与背景墙壁的纹理和光影关系一致，没有明显的拼接痕迹或不自然的边缘。椅子的镂空结构在光照下产生自然的阴影，符合真实拍摄的物理规律。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用 probe 工具判断整张图像是否为 AI 生成。由于图像中没有明显的局部编辑痕迹，且整体视觉效果自然，优先使用全局判断工具 probe 来评估图像的整体来源。\n</planning>\n<call_probe></call_probe>",
+        "equal_after_path_normalization": false
+      }
+    },
+    "old_report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-2a76a323b1)；失败 无；未调用 pim。 整图AI生成倾向极低（probe得分0.0002），局部编辑检测无强响应（trufor得分0.1393，热区为石墙边缘且无内容支持），图像整体符合真实拍摄特征。",
+    "new_report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-2a76a323b1)、pim(E-f39d0ddcf8)；失败 无；未调用 无。 整图来源工具 probe 显示极低 AI 生成概率，局部工具 trufor 和 pim 未发现强编辑证据，支持真实拍摄。",
+    "changed_because": [
+      "tool_path"
+    ]
+  },
+  {
+    "sample_id": "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+    "dataset": "GenImage",
+    "category": "real_photo",
+    "truth": "Real",
+    "truth_local": "Not tampered",
+    "old_verdict": "Real",
+    "new_verdict": "Real",
+    "verdict_changed": false,
+    "old_first_tool": "probe",
+    "new_first_tool": "probe",
+    "old_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "new_order": [
+      "probe",
+      "trufor"
+    ],
+    "order_changed": true,
+    "old_expert_calls": 3,
+    "new_expert_calls": 2,
+    "old_turns": 6,
+    "new_turns": 4,
+    "old_elapsed_s": 40.28,
+    "new_elapsed_s": 32.92,
+    "old_probe_score": 0.001954,
+    "new_probe_score": 0.001954,
+    "old_abstain": false,
+    "new_abstain": false,
+    "only_probe_no_local_evidence": false,
+    "old_had_local_evidence_images": true,
+    "new_had_local_evidence_images": true,
+    "old_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 8,
+      "unique_paths": 3,
+      "all_anonymous": false,
+      "has_full_or_traces_path": true,
+      "has_session_timestamp": true,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "new_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 2,
+      "unique_paths": 2,
+      "all_anonymous": true,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "expert_evidence_same": false,
+    "old_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-f1d776036c",
+        "status": null,
+        "raw_metric": 0.001954,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-9ca6a31ae3",
+        "status": null,
+        "raw_metric": 0.537932,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              927,
+              0,
+              1000,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.780197,
+            "reliability": 0.857367,
+            "area_fraction": 0.038205,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  927,
+                  0,
+                  1000,
+                  1000
+                ],
+                "evidence_id": "E-9ca6a31ae3",
+                "mean_response": 0.780197,
+                "area_fraction": 0.038205,
+                "high_response_pixels": 14384,
+                "reliability": 0.857367,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              911,
+              150,
+              920,
+              166
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.52555,
+            "reliability": 0.448697,
+            "area_fraction": 0.000127,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  911,
+                  150,
+                  920,
+                  166
+                ],
+                "evidence_id": "E-9ca6a31ae3",
+                "mean_response": 0.52555,
+                "area_fraction": 0.000127,
+                "high_response_pixels": 48,
+                "reliability": 0.448697,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              907,
+              176,
+              912,
+              192
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.514497,
+            "reliability": 0.51347,
+            "area_fraction": 4.5e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  907,
+                  176,
+                  912,
+                  192
+                ],
+                "evidence_id": "E-9ca6a31ae3",
+                "mean_response": 0.514497,
+                "area_fraction": 4.5e-05,
+                "high_response_pixels": 17,
+                "reliability": 0.51347,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              500,
+              791
+            ],
+            "canvas_size": [
+              705,
+              853
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              500,
+              791
+            ],
+            "canvas_size": [
+              705,
+              853
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9795366525650024,
+          "anomaly_peak_normalized_1000": [
+            999,
+            756
+          ],
+          "high_response_fraction": 0.038398406374501995,
+          "confidence_mean": 0.9506106191332914,
+          "low_confidence_fraction": 0.004634794156706507
+        }
+      },
+      {
+        "tool": "pim",
+        "evidence_id": "E-8b3ba83af0",
+        "status": null,
+        "raw_metric": null,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              927,
+              0,
+              1000,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.780197,
+            "reliability": 0.857367,
+            "area_fraction": 0.038205,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  927,
+                  0,
+                  1000,
+                  1000
+                ],
+                "evidence_id": "E-9ca6a31ae3",
+                "mean_response": 0.780197,
+                "area_fraction": 0.038205,
+                "high_response_pixels": 14384,
+                "reliability": 0.857367,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              417,
+              538,
+              610,
+              708
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.536266,
+            "reliability": null,
+            "area_fraction": 0.015865,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  417,
+                  538,
+                  610,
+                  708
+                ],
+                "evidence_id": "E-8b3ba83af0",
+                "mean_response": 0.536266,
+                "area_fraction": 0.015865,
+                "high_response_pixels": 5973,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          },
+          {
+            "candidate_id": "c5",
+            "bbox_normalized_1000": [
+              744,
+              270,
+              863,
+              392
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.528726,
+            "reliability": null,
+            "area_fraction": 0.005015,
+            "per_source": {
+              "pim": {
+                "bbox_normalized_1000": [
+                  744,
+                  270,
+                  863,
+                  392
+                ],
+                "evidence_id": "E-8b3ba83af0",
+                "mean_response": 0.528726,
+                "area_fraction": 0.005015,
+                "high_response_pixels": 1888,
+                "reliability": null,
+                "reliability_source": null
+              }
+            }
+          }
+        ],
+        "artifact_layout": null,
+        "map_stats": {
+          "anomaly_peak": 0.6000000238418579,
+          "anomaly_peak_normalized_1000": [
+            145,
+            449
+          ],
+          "high_response_fraction": 0.02490836653386454
+        }
+      }
+    ],
+    "new_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-f1d776036c",
+        "status": null,
+        "raw_metric": 0.001954,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-9ca6a31ae3",
+        "status": null,
+        "raw_metric": 0.537932,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              927,
+              0,
+              1000,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.780197,
+            "reliability": 0.857367,
+            "area_fraction": 0.038205,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  927,
+                  0,
+                  1000,
+                  1000
+                ],
+                "evidence_id": "E-9ca6a31ae3",
+                "mean_response": 0.780197,
+                "area_fraction": 0.038205,
+                "high_response_pixels": 14384,
+                "reliability": 0.857367,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              911,
+              150,
+              920,
+              166
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.52555,
+            "reliability": 0.448697,
+            "area_fraction": 0.000127,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  911,
+                  150,
+                  920,
+                  166
+                ],
+                "evidence_id": "E-9ca6a31ae3",
+                "mean_response": 0.52555,
+                "area_fraction": 0.000127,
+                "high_response_pixels": 48,
+                "reliability": 0.448697,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              907,
+              176,
+              912,
+              192
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.514497,
+            "reliability": 0.51347,
+            "area_fraction": 4.5e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  907,
+                  176,
+                  912,
+                  192
+                ],
+                "evidence_id": "E-9ca6a31ae3",
+                "mean_response": 0.514497,
+                "area_fraction": 4.5e-05,
+                "high_response_pixels": 17,
+                "reliability": 0.51347,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              500,
+              791
+            ],
+            "canvas_size": [
+              705,
+              853
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              500,
+              791
+            ],
+            "canvas_size": [
+              705,
+              853
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9795366525650024,
+          "anomaly_peak_normalized_1000": [
+            999,
+            756
+          ],
+          "high_response_fraction": 0.038398406374501995,
+          "confidence_mean": 0.9506106191332914,
+          "low_confidence_fraction": 0.004634794156706507
+        }
+      }
+    ],
+    "model_calls_diff": {
+      "old_model_calls": 6,
+      "new_model_calls": 4,
+      "first_prompt_diff": {
+        "call_index": 1,
+        "turn": 2,
+        "attempt": 0,
+        "old_prompt_sha256": "9fa7c22086a294ec",
+        "new_prompt_sha256": "ba061dad4b585dac",
+        "prompts_equal_after_path_normalization": false
+      },
+      "first_output_diff": {
+        "call_index": 0,
+        "turn": 1,
+        "attempt": 0,
+        "old_valid": true,
+        "new_valid": true,
+        "prompt_sha_equal": true,
+        "prompt_text_equal": true,
+        "old_prompt_path_count": 0,
+        "new_prompt_path_count": 0,
+        "old_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只站立在岩石上的猫鼬，背景为模糊的自然环境。猫鼬的毛发细节清晰，纹理自然，边缘锐利，光照均匀，色彩真实。无明显压缩痕迹或传感器噪声。\nSuspected Anomalies: 无明显异常，图像整体自然，无可见的编辑痕迹或不自然的区域。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局AI生成判断工具，评估整张图像是否为AI生成，因为这是最直接的初步判断。\n</planning>\n<call_probe></call_probe>",
+        "new_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只站立在岩石上的猫鼬，背景为模糊的自然环境。猫鼬的毛发细节清晰，纹理自然，边缘锐利，光照均匀，色彩真实。无明显图像伪影或异常区域。\nSuspected Anomalies: 无明显异常或可疑区域。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为当前图像无局部可疑区域，优先进行整体来源判断。\n</planning>\n<call_probe></call_probe>"
+      },
+      "first_conversation_diff": {
+        "index": 1,
+        "old_from": "gpt",
+        "new_from": "gpt",
+        "old_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只站立在岩石上的猫鼬，背景为模糊的自然环境。猫鼬的毛发细节清晰，纹理自然，边缘锐利，光照均匀，色彩真实。无明显压缩痕迹或传感器噪声。\nSuspected Anomalies: 无明显异常，图像整体自然，无可见的编辑痕迹或不自然的区域。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局AI生成判断工具，评估整张图像是否为AI生成，因为这是最直接的初步判断。\n</planning>\n<call_probe></call_probe>",
+        "new_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只站立在岩石上的猫鼬，背景为模糊的自然环境。猫鼬的毛发细节清晰，纹理自然，边缘锐利，光照均匀，色彩真实。无明显图像伪影或异常区域。\nSuspected Anomalies: 无明显异常或可疑区域。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为当前图像无局部可疑区域，优先进行整体来源判断。\n</planning>\n<call_probe></call_probe>",
+        "equal_after_path_normalization": false
+      }
+    },
+    "old_report": "工具状态：已测量 probe(E-f1d776036c)、trufor(E-9ca6a31ae3)、pim(E-8b3ba83af0)；失败 无；未调用 无。 整图AI生成判别器得分极低（0.002），支持真实拍摄；局部编辑证据不足，无可靠反证，结论可靠。",
+    "new_report": "工具状态：已测量 probe(E-f1d776036c)、trufor(E-9ca6a31ae3)；失败 无；未调用 pim。 整图来源检测分数极低，局部编辑证据为候选但无具体内容改变，支持真实拍摄。",
+    "changed_because": [
+      "tool_path"
+    ]
+  },
+  {
+    "sample_id": "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+    "dataset": "GenImage",
+    "category": "real_photo",
+    "truth": "Real",
+    "truth_local": "Not tampered",
+    "old_verdict": "Fake",
+    "new_verdict": "Real",
+    "verdict_changed": true,
+    "old_first_tool": "probe",
+    "new_first_tool": "probe",
+    "old_order": [
+      "probe",
+      "trufor"
+    ],
+    "new_order": [
+      "probe",
+      "trufor"
+    ],
+    "order_changed": false,
+    "old_expert_calls": 2,
+    "new_expert_calls": 2,
+    "old_turns": 4,
+    "new_turns": 4,
+    "old_elapsed_s": 26.27,
+    "new_elapsed_s": 34.81,
+    "old_probe_score": 0.057179,
+    "new_probe_score": 0.057179,
+    "old_abstain": false,
+    "new_abstain": false,
+    "only_probe_no_local_evidence": false,
+    "old_had_local_evidence_images": true,
+    "new_had_local_evidence_images": true,
+    "old_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 2,
+      "unique_paths": 2,
+      "all_anonymous": false,
+      "has_full_or_traces_path": true,
+      "has_session_timestamp": true,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "new_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 2,
+      "unique_paths": 2,
+      "all_anonymous": true,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "expert_evidence_same": true,
+    "old_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-5368ab4691",
+        "status": null,
+        "raw_metric": 0.057179,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-539a0fbe4c",
+        "status": null,
+        "raw_metric": 0.634047,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              964,
+              0,
+              1000,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.773224,
+            "reliability": 0.85785,
+            "area_fraction": 0.020861,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  964,
+                  0,
+                  1000,
+                  1000
+                ],
+                "evidence_id": "E-539a0fbe4c",
+                "mean_response": 0.773224,
+                "area_fraction": 0.020861,
+                "high_response_pixels": 7854,
+                "reliability": 0.85785,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              968,
+              248,
+              973,
+              256
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.561765,
+            "reliability": 0.799208,
+            "area_fraction": 3.5e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  968,
+                  248,
+                  973,
+                  256
+                ],
+                "evidence_id": "E-539a0fbe4c",
+                "mean_response": 0.561765,
+                "area_fraction": 3.5e-05,
+                "high_response_pixels": 13,
+                "reliability": 0.799208,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              155,
+              782,
+              158,
+              788
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.538899,
+            "reliability": 0.708092,
+            "area_fraction": 1.1e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  155,
+                  782,
+                  158,
+                  788
+                ],
+                "evidence_id": "E-539a0fbe4c",
+                "mean_response": 0.538899,
+                "area_fraction": 1.1e-05,
+                "high_response_pixels": 4,
+                "reliability": 0.708092,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              500,
+              791
+            ],
+            "canvas_size": [
+              705,
+              853
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              500,
+              791
+            ],
+            "canvas_size": [
+              705,
+              853
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9849862456321716,
+          "anomaly_peak_normalized_1000": [
+            993,
+            76
+          ],
+          "high_response_fraction": 0.0209136786188579,
+          "confidence_mean": 0.9467693079100503,
+          "low_confidence_fraction": 8.764940239043824e-05
+        }
+      }
+    ],
+    "new_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-5368ab4691",
+        "status": null,
+        "raw_metric": 0.057179,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-539a0fbe4c",
+        "status": null,
+        "raw_metric": 0.634047,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              964,
+              0,
+              1000,
+              1000
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.773224,
+            "reliability": 0.85785,
+            "area_fraction": 0.020861,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  964,
+                  0,
+                  1000,
+                  1000
+                ],
+                "evidence_id": "E-539a0fbe4c",
+                "mean_response": 0.773224,
+                "area_fraction": 0.020861,
+                "high_response_pixels": 7854,
+                "reliability": 0.85785,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              968,
+              248,
+              973,
+              256
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.561765,
+            "reliability": 0.799208,
+            "area_fraction": 3.5e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  968,
+                  248,
+                  973,
+                  256
+                ],
+                "evidence_id": "E-539a0fbe4c",
+                "mean_response": 0.561765,
+                "area_fraction": 3.5e-05,
+                "high_response_pixels": 13,
+                "reliability": 0.799208,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              155,
+              782,
+              158,
+              788
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.538899,
+            "reliability": 0.708092,
+            "area_fraction": 1.1e-05,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  155,
+                  782,
+                  158,
+                  788
+                ],
+                "evidence_id": "E-539a0fbe4c",
+                "mean_response": 0.538899,
+                "area_fraction": 1.1e-05,
+                "high_response_pixels": 4,
+                "reliability": 0.708092,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              500,
+              791
+            ],
+            "canvas_size": [
+              705,
+              853
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              500,
+              791
+            ],
+            "canvas_size": [
+              705,
+              853
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9849862456321716,
+          "anomaly_peak_normalized_1000": [
+            993,
+            76
+          ],
+          "high_response_fraction": 0.0209136786188579,
+          "confidence_mean": 0.9467693079100503,
+          "low_confidence_fraction": 8.764940239043824e-05
+        }
+      }
+    ],
+    "model_calls_diff": {
+      "old_model_calls": 5,
+      "new_model_calls": 4,
+      "first_prompt_diff": {
+        "call_index": 2,
+        "turn": 3,
+        "attempt": 0,
+        "old_prompt_sha256": "73c02a013635111b",
+        "new_prompt_sha256": "3592222fc4ac7866",
+        "prompts_equal_after_path_normalization": false
+      },
+      "first_output_diff": {
+        "call_index": 1,
+        "turn": 2,
+        "attempt": 0,
+        "old_valid": true,
+        "new_valid": true,
+        "prompt_sha_equal": true,
+        "prompt_text_equal": true,
+        "old_prompt_path_count": 0,
+        "new_prompt_path_count": 0,
+        "old_raw": "<reasoning>\nprobe 工具返回的 aigi_discriminator_score 为 0.0572，低于其阈值 0.5，方向为 Real，表明该图像更倾向于真实拍摄。该分数是模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的表现良好（AUROC 0.986），可作为参考。图像中无明显局部编辑迹象，且无任何工具测量局部编辑，因此无法排除局部编辑的可能性，但当前证据不足以支持局部编辑的存在。整图 AI 生成证据不足，且无局部编辑证据，因此无法支持 Fake 结论。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成概率低（0.057），无局部编辑证据，倾向真实拍摄。\"}\n</verdict>",
+        "new_raw": "<reasoning>\nprobe 工具返回的 aigi_discriminator_score 为 0.0572，低于其阈值 0.5，方向为 Real，表明该图像更倾向于真实拍摄。该分数是模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的表现良好（AUROC 0.986），可作为参考。图像中无明显局部编辑迹象，且无任何视觉异常（如纹理不自然、边缘模糊、压缩块等），符合真实相机拍摄的特征。当前无任何局部工具测量，但 probe 的低分已足够支持整体为 Real 的结论，无需再调用 trufor 或 pim。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成判别器得分极低（0.057），且图像无局部编辑迹象，支持真实拍摄。\"}\n</verdict>"
+      },
+      "first_conversation_diff": {
+        "index": 4,
+        "old_from": "gpt",
+        "new_from": "gpt",
+        "old_snippet": "<reasoning>\nprobe 工具返回的 aigi_discriminator_score 为 0.0572，低于其阈值 0.5，方向为 Real，表明该图像更倾向于真实拍摄。该分数是模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的表现良好（AUROC 0.986），可作为参考。图像中无明显局部编辑迹象，且无任何工具测量局部编辑，因此无法排除局部编辑的可能性，但当前证据不足以支持局部编辑的存在。整图 AI 生成证据不足，且无局部编辑证据，因此无法支持 Fake 结论。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成概率低（0.057），无局部编辑证据，倾向真实拍摄。\"}\n</verdict>",
+        "new_snippet": "<reasoning>\nprobe 工具返回的 aigi_discriminator_score 为 0.0572，低于其阈值 0.5，方向为 Real，表明该图像更倾向于真实拍摄。该分数是模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的表现良好（AUROC 0.986），可作为参考。图像中无明显局部编辑迹象，且无任何视觉异常（如纹理不自然、边缘模糊、压缩块等），符合真实相机拍摄的特征。当前无任何局部工具测量，但 probe 的低分已足够支持整体为 Real 的结论，无需再调用 trufor 或 pim。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成判别器得分极低（0.057），且图像无局部编辑迹象，支持真实拍摄。\"}\n</verdict>",
+        "equal_after_path_normalization": false
+      }
+    },
+    "old_report": "工具状态：已测量 probe(E-5368ab4691)、trufor(E-539a0fbe4c)；失败 无；未调用 pim。 局部编辑证据（TruFor高响应+高可靠性）支持Fake，整图AI生成概率低但不足以否定局部编辑。",
+    "new_report": "工具状态：已测量 probe(E-5368ab4691)、trufor(E-539a0fbe4c)；失败 无；未调用 pim。 整图AI生成判别器得分极低（0.057），且局部工具未发现可解释的编辑证据，支持真实拍摄。",
+    "changed_because": [
+      "verdict"
+    ]
+  },
+  {
+    "sample_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+    "dataset": "MNW",
+    "category": "real_photo",
+    "truth": "Real",
+    "truth_local": "Not tampered",
+    "old_verdict": "Uncertain",
+    "new_verdict": "Real",
+    "verdict_changed": true,
+    "old_first_tool": "probe",
+    "new_first_tool": "probe",
+    "old_order": [
+      "probe"
+    ],
+    "new_order": [
+      "probe",
+      "trufor"
+    ],
+    "order_changed": true,
+    "old_expert_calls": 1,
+    "new_expert_calls": 2,
+    "old_turns": 2,
+    "new_turns": 4,
+    "old_elapsed_s": 13.86,
+    "new_elapsed_s": 55.35,
+    "old_probe_score": 0.006336,
+    "new_probe_score": 0.006336,
+    "old_abstain": true,
+    "new_abstain": false,
+    "only_probe_no_local_evidence": false,
+    "old_had_local_evidence_images": false,
+    "new_had_local_evidence_images": true,
+    "old_path_flags": {
+      "has_visible_paths": false,
+      "n_paths": 0,
+      "unique_paths": 0,
+      "all_anonymous": false,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "new_path_flags": {
+      "has_visible_paths": true,
+      "n_paths": 2,
+      "unique_paths": 2,
+      "all_anonymous": true,
+      "has_full_or_traces_path": false,
+      "has_session_timestamp": false,
+      "has_class_terms": false,
+      "class_terms": [],
+      "has_generator_or_dataset_terms": false,
+      "generator_or_dataset_terms": [],
+      "has_label_or_generator_terms": false
+    },
+    "expert_evidence_same": false,
+    "old_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-cf1fc161c4",
+        "status": null,
+        "raw_metric": 0.006336,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      }
+    ],
+    "new_evidence": [
+      {
+        "tool": "probe",
+        "evidence_id": "E-cf1fc161c4",
+        "status": null,
+        "raw_metric": 0.006336,
+        "candidate_regions": [],
+        "artifact_layout": null,
+        "map_stats": null
+      },
+      {
+        "tool": "trufor",
+        "evidence_id": "E-e0422ff03b",
+        "status": null,
+        "raw_metric": 0.018266,
+        "candidate_regions": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              782,
+              492,
+              861,
+              535
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.764541,
+            "reliability": 0.409908,
+            "area_fraction": 0.002768,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  782,
+                  492,
+                  861,
+                  535
+                ],
+                "evidence_id": "E-e0422ff03b",
+                "mean_response": 0.764541,
+                "area_fraction": 0.002768,
+                "high_response_pixels": 10572,
+                "reliability": 0.409908,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              786,
+              392,
+              824,
+              423
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.690106,
+            "reliability": 0.286408,
+            "area_fraction": 0.000801,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  786,
+                  392,
+                  824,
+                  423
+                ],
+                "evidence_id": "E-e0422ff03b",
+                "mean_response": 0.690106,
+                "area_fraction": 0.000801,
+                "high_response_pixels": 3059,
+                "reliability": 0.286408,
+                "reliability_source": "trufor"
+              }
+            }
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              871,
+              418,
+              901,
+              451
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.775421,
+            "reliability": 0.230788,
+            "area_fraction": 0.000618,
+            "per_source": {
+              "trufor": {
+                "bbox_normalized_1000": [
+                  871,
+                  418,
+                  901,
+                  451
+                ],
+                "evidence_id": "E-e0422ff03b",
+                "mean_response": 0.775421,
+                "area_fraction": 0.000618,
+                "high_response_pixels": 2361,
+                "reliability": 0.230788,
+                "reliability_source": "trufor"
+              }
+            }
+          }
+        ],
+        "artifact_layout": {
+          "anomaly_map": {
+            "title": "TruFor anomaly map (local manipulation response)",
+            "content_box": [
+              0,
+              38,
+              2040,
+              1910
+            ],
+            "canvas_size": [
+              2245,
+              1972
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW response (blue)",
+            "high_label": "HIGH response (red)"
+          },
+          "confidence_map": {
+            "title": "TruFor confidence map (reliability)",
+            "content_box": [
+              0,
+              38,
+              2040,
+              1910
+            ],
+            "canvas_size": [
+              2245,
+              1972
+            ],
+            "low_colour": "blue",
+            "high_colour": "red",
+            "low_label": "LOW reliability (blue)",
+            "high_label": "HIGH reliability (red)"
+          }
+        },
+        "map_stats": {
+          "anomaly_peak": 0.9862712621688843,
+          "anomaly_peak_normalized_1000": [
+            694,
+            854
+          ],
+          "high_response_fraction": 0.0067603590581531755,
+          "confidence_mean": 0.9908538753804362,
+          "low_confidence_fraction": 0.0055511039886039885
+        }
+      }
+    ],
+    "model_calls_diff": {
+      "old_model_calls": 2,
+      "new_model_calls": 5,
+      "first_prompt_diff": {
+        "call_index": 1,
+        "turn": 2,
+        "attempt": 0,
+        "old_prompt_sha256": "e33b8a5935b3c980",
+        "new_prompt_sha256": "9e3b8bfc72ac0d23",
+        "prompts_equal_after_path_normalization": false
+      },
+      "first_output_diff": {
+        "call_index": 0,
+        "turn": 1,
+        "attempt": 0,
+        "old_valid": true,
+        "new_valid": true,
+        "prompt_sha_equal": true,
+        "prompt_text_equal": true,
+        "old_prompt_path_count": 0,
+        "new_prompt_path_count": 0,
+        "old_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一座宏伟的白色建筑，顶部有金色圆顶，背景是晴朗的蓝天。建筑细节丰富，包括拱形窗户、雕塑和装饰性元素。前景有行人和路灯，远处可见城市建筑。整体画面色彩鲜艳，光线均匀，没有明显的压缩痕迹或传感器噪声。\nSuspected Anomalies: 无明显异常，图像细节清晰，边缘锐利，色彩自然。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用 probe 工具判断整张图像是否为 AI 生成，因为这是最直接的全局判断。\n</planning>\n<call_probe></call_probe>",
+        "new_raw": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一座宏伟的白色建筑，顶部有金色圆顶，背景是晴朗的蓝天。建筑细节丰富，包括拱形窗户、雕塑和装饰性元素。前景有行人和路灯，远处可见城市建筑。整体画面色彩鲜艳，光影自然，无明显拼接或异常纹理。\nSuspected Anomalies: 无明显异常，建筑细节和光影过渡自然，未见明显AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用probe工具判断整张图像是否为AI生成，因为这是最直接的全局判断。\n</planning>\n<call_probe></call_probe>"
+      },
+      "first_conversation_diff": {
+        "index": 1,
+        "old_from": "gpt",
+        "new_from": "gpt",
+        "old_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一座宏伟的白色建筑，顶部有金色圆顶，背景是晴朗的蓝天。建筑细节丰富，包括拱形窗户、雕塑和装饰性元素。前景有行人和路灯，远处可见城市建筑。整体画面色彩鲜艳，光线均匀，没有明显的压缩痕迹或传感器噪声。\nSuspected Anomalies: 无明显异常，图像细节清晰，边缘锐利，色彩自然。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用 probe 工具判断整张图像是否为 AI 生成，因为这是最直接的全局判断。\n</planning>\n<call_probe></call_probe>",
+        "new_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一座宏伟的白色建筑，顶部有金色圆顶，背景是晴朗的蓝天。建筑细节丰富，包括拱形窗户、雕塑和装饰性元素。前景有行人和路灯，远处可见城市建筑。整体画面色彩鲜艳，光影自然，无明显拼接或异常纹理。\nSuspected Anomalies: 无明显异常，建筑细节和光影过渡自然，未见明显AI生成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用probe工具判断整张图像是否为AI生成，因为这是最直接的全局判断。\n</planning>\n<call_probe></call_probe>",
+        "equal_after_path_normalization": false
+      }
+    },
+    "old_report": "工具状态：已测量 probe(E-cf1fc161c4)；失败 无；未调用 trufor、pim。 整图来源工具显示为真实拍摄，但局部编辑未测，无法排除局部篡改可能。",
+    "new_report": "工具状态：已测量 probe(E-cf1fc161c4)、trufor(E-e0422ff03b)；失败 无；未调用 pim。 整图AI生成概率极低（0.006），局部编辑检测分数低于阈值且无可靠证据支持编辑，倾向真实拍摄。",
+    "changed_because": [
+      "verdict",
+      "tool_path",
+      "abstention"
+    ]
+  }
+]
