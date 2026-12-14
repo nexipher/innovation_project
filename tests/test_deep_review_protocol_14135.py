@@ -268,7 +268,9 @@ def test_multiple_evidence_reviews_merge_into_one_feedback(tmp_path):
     assert "只输出一个对应的 <call_x>" not in problem
     assert "请先调用其中一位" not in problem
     assert "只输出" not in problem and "重新输出" not in problem
-    assert "<call_x>" not in problem
+    assert "<call_x>" not in problem and "<call_" not in problem
+    assert "合法值 Uncertain" in problem
+    assert "不能用“未测量”等非法值代替" in problem
     checks = [c for c in result["final_verdict"]["last_check_checks"]
               if c["kind"] in ("closing_gap", "coverage_review")]
     assert {c["kind"] for c in checks} == {"closing_gap", "coverage_review"}

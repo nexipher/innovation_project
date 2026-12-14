@@ -558,7 +558,9 @@ def _coverage_reconsider_note(issues: Iterable[dict],
             tools = plain_tools(issue, local_ids)
             lines.append(
                 f"- local_manipulation={issue.get('value')}，但本会话没有局部能力"
-                f"的有效测量。局部工具：{tools}。局部问题未测时应写 Uncertain；"
+                f"的有效测量。局部工具：{tools}。局部问题未测时局部标签只能写"
+                "合法值 Uncertain，并在文字中说明是尚未调用或无可测工具的"
+                "限制；不能把“未测量”等非法词当作 local_manipulation 的值。"
                 "一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部"
                 "测量一遍；若跳过另一位，说明它能补充什么、为什么本案可以跳过。"
                 "有局部有效测量后，若局部高分且同区域有高响应，局部写 Tampered "
@@ -570,7 +572,9 @@ def _coverage_reconsider_note(issues: Iterable[dict],
             lines.append(
                 "- local_manipulation=Uncertain，但本会话没有局部能力的有效测量。"
                 f"局部工具：{tools}。没有局部有效测量时不能把 Uncertain 当作"
-                "已调查；一位局部工具有效测量即可覆盖局部问题，不要求全部测量。"
+                "已调查，但 local_manipulation 仍只能写合法值 Uncertain，并在"
+                "文字中说明尚未调用或无可测工具，不能用“未测量”等非法值代替；"
+                "一位局部工具有效测量即可覆盖局部问题，不要求全部测量。"
                 "有局部有效测量后，若低分/无高响应，局部写 Not tampered；若有"
                 "同区域高响应，按内容变化写 Tampered；整图 AI-generated 不会使"
                 "局部变成 Not applicable。")
