@@ -6,4 +6,4 @@
 - `report.md`：主表、五数据集、调用/耗时、E→F 截断/重试下降、失败样本和路径审计。
 - `cases.md`：F 未同时判对样本及相对 E/§14.127 的变化，含原始输出和证据摘要。
 - `conclusion.md`：完整结论、改判归因和基线建议。
-- `path_audit_F60.json`：F60 124 evidence tokens /127 路径，127 匿名、0 泄漏。
+- `path_audit_F60.json`：F60 126 evidence tokens /129 路径，129 匿名、0 泄漏。
