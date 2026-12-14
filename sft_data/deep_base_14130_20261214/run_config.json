@@ -1,0 +1,63 @@
+{
+  "schema": "deep_base_14130_config/1",
+  "purpose": "Fix final-turn format contract conflicts, raise deep generation budget to 2048, validate the two exhausted samples, then run the 60-image regression with anonymous evidence paths.",
+  "branch": "codex/deep-base-integration",
+  "runtime_commit": "6196319c",
+  "base_commit_14_129": "64e01f7a",
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "decoding": "greedy",
+  "do_sample": false,
+  "inference_mode": "non-thinking",
+  "max_new_tokens": 2048,
+  "fast_max_new_tokens": 1024,
+  "first_look": false,
+  "last_check": true,
+  "candidate_exclusion": true,
+  "tools": ["probe", "trufor", "pim"],
+  "expert_cache": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER 32760 MiB",
+  "driver": "580.105.08",
+  "cuda": "12.4",
+  "torch": "2.5.1+cu124",
+  "transformers": "5.14.0",
+  "cudnn": 90100,
+  "attention": "sdpa",
+  "prompt": {"sha16": "c5236351e347a021", "chars": 41654},
+  "protocol": {
+    "normal": "planning/reasoning + exactly one call or verdict; tool access retained",
+    "final": "short reasoning + complete verdict, or structurally complete bare verdict; tool calls rejected; retry carries the same final-only contract",
+    "last_check_autonomous": "normal protocol; tool calls remain allowed"
+  },
+  "runs": {
+    "failed2": {"out": "failed2", "n": 2, "failed": 0, "started_at": "2026-12-14T10:38:34", "finished_at": "2026-12-14T10:45:45", "elapsed_s": 431.0},
+    "F60_batch1": {"out": "F60/batch1", "n": 30, "failed": 0, "started_at": "2026-12-14T10:48:51", "finished_at": "2026-12-14T11:55:23", "elapsed_s": 3983.5},
+    "F60_batch2": {"out": "F60/batch2", "n": 30, "failed": 0, "started_at": "2026-12-14T11:55:30", "finished_at": "2026-12-14T12:59:33", "elapsed_s": 3834.3}
+  },
+  "failed2": [
+    {"sample_id": "autosplice__51724__authentic", "verdict": "Uncertain", "local_manipulation": "Uncertain", "calls": ["trufor", "pim"], "turns": 6, "format_retries": 0, "truncated_calls": 0, "elapsed_s": 248.49},
+    {"sample_id": "eb_gen_045_letter_style_outdoor__edited", "verdict": "Fake", "local_manipulation": "Uncertain", "calls": ["probe", "trufor"], "turns": 5, "format_retries": 0, "truncated_calls": 0, "elapsed_s": 182.46}
+  ],
+  "results": {
+    "E60": {"correct": 51, "abstain": 5, "real_fp": 2, "fake_detected": 32, "local_t": 10, "local_fp": 4, "both": 36, "iou_bbox": 0.3863, "iou_pixel": 0.3466, "calls": 131, "pim_calls": 13, "turns": 308, "generated_tokens": 172021, "truncated_calls": 28, "format_retries": 29, "format_exhausted": 2, "elapsed_s": 8869.4},
+    "F60": {"correct": 52, "abstain": 4, "real_fp": 2, "fake_detected": 32, "local_t": 9, "local_fp": 3, "both": 36, "iou_bbox": 0.3567, "iou_pixel": 0.3198, "calls": 124, "pim_calls": 7, "turns": 308, "generated_tokens": 159056, "truncated_calls": 4, "format_retries": 8, "format_exhausted": 0, "elapsed_s": 7817.8}
+  },
+  "deltas_E_to_F": {
+    "correct": 1,
+    "truncated_calls": -24,
+    "format_retries": -21,
+    "format_exhausted": -2,
+    "calls": -7,
+    "pim_calls": -6,
+    "elapsed_s": -1051.6,
+    "both": 0,
+    "local_t": -1,
+    "local_fp": -1
+  },
+  "path_audit": {
+    "file": "analysis/path_audit_F60.json",
+    "F60": "124 evidence tokens / 127 visible paths, 127 anonymous, 0 hits"
+  },
+  "recommendation": "do_not_merge_main_yet; final protocol and 2048 budget are validated (0 format-exhausted), but F60 is 52/60 vs main/§14.127 53, both 36 vs §14.113.2 41, local T 9 vs 11, and real FP 2 vs §14.127 1. Keep as engineering base, not formal baseline yet."
+}
