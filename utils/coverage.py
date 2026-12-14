@@ -513,6 +513,12 @@ def _coverage_reconsider_note(issues: Iterable[dict],
     issues = list(issues or [])
     local_ids = list(cap_registry.call_ids_for(LOCAL))
     whole_ids = list(cap_registry.call_ids_for(WHOLE))
+
+    def plain_tools(issue: dict, default_ids: list) -> str:
+        tools = issue.get("tools") or default_ids
+        names = [str(tool) for tool in tools if tool]
+        return "、".join(f"`{name}`" for name in names) or "对应工具"
+
     lines = [
         "[System: 证据覆盖检查：以下分项、总体标签关系或措辞没有得到本会话的"
         "测量支持或需要修正。请重新考虑并修正这些问题。"
@@ -539,7 +545,7 @@ def _coverage_reconsider_note(issues: Iterable[dict],
                 "结论或补充相应证据依据，或改为 Uncertain 并说明缺口；不要把"
                 "局部自然解释或未测量的整图来源当成 Fake 依据。")
         elif code == "whole_image_without_probe":
-            tools = _tool_phrase(issue, _call_tags(whole_ids) or "对应的整图来源工具")
+            tools = plain_tools(issue, whole_ids)
             lines.append(
                 f"- whole_image_generation={issue.get('value')}，但本会话没有 "
                 "整图来源能力的有效测量。局部证据可以支持总体 Fake，但整图生成"
@@ -549,7 +555,7 @@ def _coverage_reconsider_note(issues: Iterable[dict],
                 "applicable。若局部只是 Not tampered，总体 Real 也仍缺正向真实"
                 "证据，需要同时重新考虑总体结论或整图测量。")
         elif code == "local_manipulation_without_trufor":
-            tools = _tool_phrase(issue, _call_tags(local_ids) or "对应的局部工具")
+            tools = plain_tools(issue, local_ids)
             lines.append(
                 f"- local_manipulation={issue.get('value')}，但本会话没有局部能力"
                 f"的有效测量。局部工具：{tools}。局部问题未测时应写 Uncertain；"
@@ -560,7 +566,7 @@ def _coverage_reconsider_note(issues: Iterable[dict],
                 "（不是 Not applicable）。总体真伪由唯一的 overall verdict 回答；"
                 "局部 Tampered 时总体必须是 Fake。")
         elif code == "local_uncertain_without_trufor":
-            tools = _tool_phrase(issue, _call_tags(local_ids) or "对应的局部工具")
+            tools = plain_tools(issue, local_ids)
             lines.append(
                 "- local_manipulation=Uncertain，但本会话没有局部能力的有效测量。"
                 f"局部工具：{tools}。没有局部有效测量时不能把 Uncertain 当作"
@@ -605,7 +611,7 @@ def _coverage_reconsider_note(issues: Iterable[dict],
                 "“另一个维度未测”为总体 Uncertain 的理由，也不能保留确定"
                 "Fake 分项而总体 Uncertain。")
         elif code == "overall_real_with_unmeasured_whole":
-            tools = _tool_phrase(issue, _call_tags(whole_ids) or "对应的整图工具")
+            tools = plain_tools(issue, whole_ids)
             lines.append(
                 "- 总体 verdict=Real，但整图来源能力仍可调用却未测量（整图分项"
                 f"可能写成了 Real 或 Uncertain）。整图工具：{tools}。"
