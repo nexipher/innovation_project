@@ -3,8 +3,8 @@ Documentation layout (2026-10-15 reorganisation).
 
 Two rules the user set, checked mechanically because both decay silently:
 
-  * the root keeps **four daily documents** — anything else belongs under
-    `docs/{design,development,archive}/`;
+  * the root keeps the **four daily documents plus the experiment review** —
+    anything else belongs under `docs/{design,development,archive}/`;
   * every relative link in the **current** documents resolves.  The archived v1
     documents are exempt: they are kept exactly as they were, links included,
     and `archive/legacy_v1_20261015/` is therefore not walked here.
@@ -17,7 +17,8 @@ import pytest
 
 from config import PROJECT_ROOT
 
-ROOT_DOCS = {"README.md", "plan.md", "claude_operation_log.md", "KNOWN_ISSUES.md"}
+ROOT_DOCS = {"README.md", "plan.md", "claude_operation_log.md", "KNOWN_ISSUES.md",
+             "EXPERIMENT_REVIEW.md"}
 LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 SKIP_DIRS = {".git", "archive", "__pycache__", "dataset", "traces", "logs",
              "calibration", "sft_data", "experts", "mllm", "state_machine",
@@ -46,6 +47,7 @@ class TestTheRootKeepsFourDocuments:
                    and os.path.isfile(os.path.join(PROJECT_ROOT, name))}
         assert present == ROOT_DOCS, (
             f"根目录多出/缺少文档：{sorted(present ^ ROOT_DOCS)}；"
+            "根目录只保留四份日常文档与 EXPERIMENT_REVIEW.md，"
             "其余文档按用途放 docs/design、docs/development 或 docs/archive")
 
     def test_the_design_and_development_documents_are_where_they_moved_to(self):

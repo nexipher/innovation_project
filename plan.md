@@ -1,5 +1,7 @@
 # 计划（当前代次 g8）
 
+> **2026-12-14 当前状态（正式深判 Base，优先于下方历史记录）**：main 已合并 §14.130 深判基线与 §14.131 历史实验复盘（合并记录与后续计划见 §14.132）。当前共用 **`probe` / `trufor` / `pim`** 三专家工具池；快判沿用 **§14.84 legacy** 策略（fast prompt 27,754 chars / `7d4bfa117fab7a84`，1024 tokens，FIRST LOOK / LAST CHECK / candidate_exclusion 默认关闭），深判采用 **§14.130**（Qwen3-VL-8B-Instruct `0c351dd0…`、BF16、greedy、non-thinking、`max_new_tokens=2048`；deep prompt 41,654 chars / `c5236351e347a021`；正式深判评测配置 `first_look=false`、`last_check=true`、`candidate_exclusion=true`，保留匿名证据路径、稳定候选 ID、候选锚定裁剪、专家证据归属与分数/可靠性分档、LAST CHECK、最终标签一致性校验及 normal/final 协议分离）。§14.130 F60：总体 **53/60**、弃权 3、真图FP 2/24、局部T 9/18、局部FP 4/42、both **36/60**、bbox/pixel IoU **.3540/.3169**、调用 126、耗时 7509.5 s、最终格式耗尽 0；相对原 main §14.100：总体 53=53、both 33→36、局部 FP 6→4、IoU 上升、调用 157→126。历史完整路径存在潜在标签泄露风险，历史成绩保留作参考，后续深判实验统一以 §14.130 匿名路径版本作为对照基线。详见 `EXPERIMENT_REVIEW.md`、`KNOWN_ISSUES.md` §L 与 plan §14.132。
+>
 > **2026-11-08 当前状态（入口；覆盖历史段落中的过时表述）**：默认运行时工具箱是
 > **`probe` / `npr` / `univfd`**；`freq` / `jpeg` / `noise` 已退役、仅 replay；`ela` /
 > `frequency` v1 不注册。可选联合任务 `--tools probe,trufor` 已接入同一真实调用流程，
@@ -28,22 +30,23 @@
 > `docs/archive/NEW_GENERATION_NAMING.md`（代次/冻结/归档映射的规则）、
 > `docs/design/CURRENT_PROGRAM_ARCHITECTURE.md`（当前架构）、
 > `KNOWN_ISSUES.md`（问题清单）、`docs/development/TESTING.md`（测试分层与运行方式）。
-> 文档布局见 §1b：**根目录只保留四份日常文档**，其余在 `docs/{design,development,archive}/`。
+> 文档布局见 §1b：**根目录保留四份日常文档及 §14.131 复盘报告 `EXPERIMENT_REVIEW.md`**，其余在 `docs/{design,development,archive}/`。
 
-## 0. 当前状态（2026-11-08 更新）
+## 0. 当前状态（2026-12-14 更新；覆盖下文历史状态）
 
 | 事实 | 值 |
 |------|-----|
 | 当前代次 | `g8`（`sft_data/g8/`，Qwen3-VL-8B-Instruct 固定 revision `0c351dd0…`；`g7` 及更早已冻结） |
-| 运行时工具箱 | 默认 `probe`（主检测器）/ `npr` / `univfd`；可选 `probe+trufor` 联合任务；`freq` / `jpeg` / `noise` 仅旧 trace replay |
-| 全局线 | GenImage q95 dev/val：**PROBE 保留，SPAI 不接入**（见 §11.4） |
-| 定位线 | **TruFor 已接入可选双专家闭环，人工验收 pending**；IML-ViT 已核实但未选中（见 §11.5/§12） |
+| 运行时工具箱 | 共用三专家工具池 **`probe` / `trufor` / `pim`**；`npr` / `univfd` 仅显式 replay/历史测试，`freq` / `jpeg` / `noise` 仅旧 trace replay |
+| 全局线 | GenImage q95 dev/val：**PROBE 保留，SPAI 不接入**（见 §11.4）；PROBE 同时作为三专家中的整图专家 |
+| 定位线 | **TruFor/PIM 作为局部专家接入三专家自主深判；快判 §14.84 legacy，深判 §14.130 正式 Base**（见 §14.132）；IML-ViT 已核实但未选中 |
+| 正式基线配置 | 快判：§14.84 legacy，Qwen3-VL-8B-Instruct、BF16、greedy、non-thinking、1024；深判：§14.130，同模型、BF16、greedy、non-thinking、`max_new_tokens=2048`；深判正式评测配置 `last_check=true`、`candidate_exclusion=true`、`first_look=false`，匿名证据路径、normal/final 协议分离、最终标签一致性门 |
 | test | 无可靠未见性：新 test 旧划分为 train 1,258/val 37/test 42/holdout 13，旧 test 30/286 先验使用；test 隔离 |
 | 默认策略 | `v3`（Qwen 主导；`config.HALTING_POLICY`，可用 `FORENSIC_HALTING_POLICY` 选择 v1/v2 复算） |
 | 数据布局 | 代次是目录、批次名是纯名字：`sft_data/<generation>/{trajectories,variants,review,train/batches}/<batch>/`；三个写入入口的 `--generation` **必填** |
 | 冻结 | `sft_data/FROZEN.json` 以 **(代次, 批次)** 为身份，代码层拒收；**两级**：未登记代次一律拒、冻结代次下不得新建任何批次、已登记冻结批次走 `--allow-frozen` 复算。九个写入入口同一函数 |
 | 归档 | v1 全部产物已移入 `archive/legacy_v1_20261015/`（34 项、2141 个文件），逐文件核对通过 |
-| 上一批实测 | `g7_b2`（56 会话，v3）：协议合规 56/56、0 违规、0 解析失败；但 **PROBE 单专家 53/55 优于 Agent 44/56** —— 这是换代的直接依据，不是待修的小问题 |
+| 上一批实测 | **§14.130 F60**：总体 53/60、弃权 3、真图FP 2/24、局部T 9/18、局部FP 4/42、both 36/60、bbox/pixel IoU .3540/.3169、调用 126、耗时 7509.5 s、0 runtime failure、0 format exhausted、匿名路径 129/129；对照见 §14.132。历史 `g7_b2` 等记录保留在下方历史段落 |
 
 ## 1. 阶段 1（**已完成，2026-10-15**）：目录隔离、冻结升级、归档
 
@@ -69,7 +72,7 @@
 
 ## 1b. 阶段 1 收尾：根目录文档归类（2026-10-15，用户指定）
 
-**规则**：根目录原则上只保留四份日常文档，其余按用途归类；**不改写历史资料、不改变运行逻辑**。
+**规则**：根目录原则上只保留四份日常文档，其余按用途归类；**不改写历史资料、不改变运行逻辑**。（2026-12-14 补充：按用户要求保留 §14.131 历史实验复盘 `EXPERIMENT_REVIEW.md` 于根目录，作为正式基线合并的配套报告；`tests/test_doc_layout.py` 白名单同步加入该文件。）
 
 | 去处 | 文件 | 理由 |
 |------|------|------|
@@ -11614,3 +11617,40 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
    - **停止/放弃（E）**：b4 独立摘要、b5 结案措辞、b6 Not-tampered 强热区复核；Thinking 作当前 Base；§14.124/125 直接扩 60/200；继续叠加不可执行软提示/软强档门；小规模 LoRA 默认启用；固定三专家默认；回退 full path/basename/旧覆盖策略。
 3. **§14.115 vs §14.130 专项要点**：R 47/60、局部 FP 0/42、覆盖 46/60（未编辑 31/42、编辑 15/18）、局部 Uncertain 33/60；F 53/60、局部 FP 4/42、覆盖 60/60、局部 Uncertain 14/60、both 36/60。R 的 FP0 部分来自 11/42 未编辑图未做局部测量，另 15/31 已测未编辑仍 Uncertain；F 的 4 张局部 FP 中 SD15、026 original 落在 R 已测弃权样本，Glide、Columbia 04 authentic 落在 R 未测样本。同证据不同决策实例：026 edited（R T / F 因强档软复核 U）、SD15（R U / F T）、41587（R T / F 自然内容排除 Not）、026 original（R U / F 水印 c2 采纳 FP）、024 edited（F 无视强档警告保留 T，而 026e 服从降 U）。§14.113.4 的 IoU .4331→.4719 主要来自 67476 bbox 扩大和 41587 保留 Uncertain 框，不是局部 T 增加（11→10）。§14.124/125 因反射/水印反证未解决、PIM 触发/采纳不稳定、16 图配置混合而 14/16<15/16，不支持直接扩量。
 4. **产物与验证**：新增根目录 `EXPERIMENT_REVIEW.md`；更新 `plan.md`、`claude_operation_log.md`；本轮不改运行时、不新增评测数据、不运行训练/模型评测。下一步建议先由用户复核/合并 §14.130 基线，再按报告顺序做 fast 匿名化与路径/协议回归，随后做可观测审计与 anonymous-path 重测；不先改提示/阈值。
+
+## §14.132 正式深判基线合并与后续计划（2026-12-14）
+
+1. **合并目标与结果**：同步远端最新状态后，将 `codex/deep-base-integration`（`9d3c5ff9`，§14.130 深判基线与 §14.131 历史实验复盘）合并入 `main`（原 `c6a644dc`）。使用 `--no-ff` 保留分支提交历史，不创建 PR，不删除 `codex/deep-base-integration` 分支；合并提交 `d2c6cdbc`（父提交 `c6a644dc` 与 `9d3c5ff9`）。本次合并带入 §14.127–§14.131 的运行时、测试、实验数据、分析脚本、`EXPERIMENT_REVIEW.md` 及文档记录。合并阶段未修改运行时行为，随后只做文档与测试白名单更新；快判匿名化、复核动作权限修复、提示词精简、独立 synthesis、模型评测和 SFT 均未开展。
+2. **正式基线配置**：
+   - **快判**：沿用 §14.84 legacy 策略，保持现有配置；快判 prompt 27,754 字符 / `7d4bfa117fab7a84`，`max_new_tokens=1024`，FIRST LOOK / LAST CHECK / `candidate_exclusion` 关闭，`fast_real_guard` 关闭；不因本次合并改变。
+   - **深判**：采用 §14.130 正式 Base。模型 `Qwen/Qwen3-VL-8B-Instruct`（revision `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b`）、BF16、greedy、non-thinking、`max_new_tokens=2048`；deep prompt 41,654 字符 / `c5236351e347a021`；正式深判评测配置 `first_look=false`、`last_check=true`、`candidate_exclusion=true`（`main.py` 的 `build_pipeline` 对 `candidate_exclusion` 按模式默认 deep=True/fast=False；`last_check` 作为运行参数由正式评测/fixture 显式开启，本轮未改运行时代码）。
+   - **共通**：共用 PROBE（整图真伪）/ TruFor / PIM（局部编辑）三专家工具池；保留深判匿名证据路径与真实/显示路径映射、稳定候选 ID、候选锚定裁剪、专家证据归属（own/other）与分数/可靠性分档、LAST CHECK、最终标签一致性校验（local Tampered→Fake，不静默改模型标签）、normal/final 协议分离与 final-only 重试。
+3. **§14.130 60 图正式基线成绩（与原 main §14.100 对照）**：
+
+| 指标 | 原 main §14.100 | 新正式 Base §14.130 |
+|---|---:|---:|
+| 总体判对 | 53/60 | **53/60** |
+| 总体弃权 | 3 | **3** |
+| 真图误报 | 2/24 | **2/24** |
+| 局部检出（Tampered） | 9/18 | **9/18** |
+| 局部误报 | 6/42 | **4/42** |
+| 总体与局部同时判对 | 33/60 | **36/60** |
+| bbox IoU | 0.3516 | **0.3540** |
+| pixel IoU | 0.3104 | **0.3169** |
+| 专家调用 | 157 | **126** |
+| 耗时 | 6262.3 s | **7509.5 s** |
+| 最终格式耗尽 | — | **0** |
+
+   - §14.130 F60 运行完整性：60/60 完成、0 runtime failure、0 format exhausted、最终冲突 0、`verdict_validation_failed` 0、已测工具被写成未测量 0；路径审计 126 evidence tokens / 129 条可见路径全部匿名、0 泄漏。
+4. **历史路径风险与基线口径**：历史完整路径（含 §14.100 等 full `visual_artifacts`）存在潜在标签泄露风险，历史成绩保留作为参考，不直接认定模型利用了标签；后续深判实验统一以 §14.130 匿名路径版本（F60）作为对照基线。详见 [`EXPERIMENT_REVIEW.md`](EXPERIMENT_REVIEW.md) 与 `KNOWN_ISSUES.md` §L。
+5. **后续计划（仅记录，本轮不开展）**：
+   1. 快判匿名证据路径修复及 60 图回归。
+   2. 统一深判结案复核的动作权限，增加强候选采纳与降级审计。
+   3. 选择性借鉴 §14.115 的紧凑提示和状态概览。
+   4. 独立生成 synthesis。
+   5. 正式 Base 全面对照。
+   6. 更新 §14.126 的 60 条 SFT 候选轨迹和审核工作台。
+   7. LoRA SFT 训练及对照。
+   8. 独立留出数据综合评测。
+6. **回归测试与配置核对**：定向回归 `tests/test_legacy_fast_policy.py`、`test_request_mode_prompt.py`、`test_final_protocol_14_130.py`、`test_deepbase_integration.py`、`test_evidence_pack.py`、`test_evidence_tokenizer.py`、`test_final_verdict_validation_deepbase.py`、`test_deep_local_hint.py`、`test_local_closing_check.py`、`test_last_check_dedup.py` 共 **104 passed**；全量 `pytest -q` **1876 passed, 6 skipped, 0 failed**（新增 `tests/test_doc_layout.py` 白名单允许根目录 `EXPERIMENT_REVIEW.md`；共 2 条既有 warning）。配置核对：fast prompt **27,754 chars / `7d4bfa117fab7a84`**，`build_pipeline` fast 默认 `last_check=False`、`candidate_exclusion=False`；deep prompt **41,654 chars / `c5236351e347a021`**，`build_pipeline` deep `candidate_exclusion=True`，以 §14.130 正式参数 `first_look=False,last_check=True,candidate_exclusion=True` 构造时与 F60 配置一致；`main.py` 对 deep 传 `max_new_tokens=2048`、fast 传 1024。
+7. **产物**：合并提交 `d2c6cdbc`；文档更新修改 `plan.md`、`README.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`、`tests/test_doc_layout.py`；保留 `EXPERIMENT_REVIEW.md`（§14.131，根目录）。根目录文档布局白名单同步允许 `EXPERIMENT_REVIEW.md`。

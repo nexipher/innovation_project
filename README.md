@@ -3,6 +3,8 @@
 **主动探索型双分支图像取证系统**
 MLLM 驱动、法证证据锚定的 AI 生成图像检测，输出可解释的法证报告。
 
+> **2026-12-14 当前状态（正式深判 Base，优先于下方历史记录）**：main 已合并 §14.130 深判基线与 §14.131 历史实验复盘（§14.132）。共用 **`probe` / `trufor` / `pim`** 三专家工具池；快判沿用 **§14.84 legacy** 策略；深判采用 **§14.130**：Qwen3-VL-8B-Instruct `0c351dd0…`、BF16、greedy、non-thinking、`max_new_tokens=2048`，正式深判评测配置 `last_check=true`、`candidate_exclusion=true`、`first_look=false`，保留匿名证据路径、稳定候选 ID、候选锚定裁剪、专家证据归属与分数/可靠性分档、LAST CHECK、最终标签一致性校验、normal/final 协议分离。§14.130 F60：总体 **53/60**、弃权 3、真图误报 2/24、局部 Tampered 9/18、局部误报 4/42、both **36/60**、bbox/pixel IoU .3540/.3169、专家调用 126、耗时 7509.5 s、最终格式耗尽 0；相对 §14.100：总体持平，both 33→36、局部 FP 6→4、IoU 上升、调用 157→126。历史完整路径存在潜在标签泄露风险，历史成绩保留作参考，后续深判实验统一以匿名路径版本为对照基线。详见 `plan.md` §14.132、`EXPERIMENT_REVIEW.md`、`KNOWN_ISSUES.md` §L。下方历史状态记录保留。
+>
 > **2026-12-08 当前状态（优先于下方历史记录）**：main 已合入 §14.100 深判
 > Base `41cb7b67`（合并提交 `7cca7ce1`）。运行时默认工具箱为
 > **`probe` / `trufor` / `pim`**；`npr` / `univfd` 仅保留显式 replay 和
@@ -166,17 +168,22 @@ sft_data/g8/{trajectories,variants,review,train/batches}/b1/
 | [`docs/archive/ARCHIVE_INVENTORY.md`](docs/archive/ARCHIVE_INVENTORY.md) | v1 归档清单快照（口径、角色、能证明什么/不能证明什么） |
 | [`sft_data/BATCH_INVENTORY.md`](sft_data/BATCH_INVENTORY.md) | 批次台账（自动生成；已归档批次会标明读的是归档副本） |
 
-**文档布局（2026-10-15）**：根目录只保留四份日常文档——`README.md`、`plan.md`、
-`claude_operation_log.md`、`KNOWN_ISSUES.md`；其余在 `docs/design/`（需求与设计资料、
-当前架构、新专家组方案原案）、`docs/development/`（测试与工程协作规范）、
-`docs/archive/`（归档清单快照、代次/冻结规则）。规则与例外见 §8.1。
+**文档布局（2026-12-14 更新）**：根目录保留四份日常文档——`README.md`、`plan.md`、
+`claude_operation_log.md`、`KNOWN_ISSUES.md`——以及 §14.131 历史复盘报告
+`EXPERIMENT_REVIEW.md`；其余在 `docs/design/`（需求与设计资料、当前架构、新专家组方案原案）、
+`docs/development/`（测试与工程协作规范）、`docs/archive/`（归档清单快照、代次/冻结规则）。
+规则与例外见 §8.1 与 `plan.md` §14.132。
 
-**当前运行时工具箱**（`main.py` / `state_machine/controller.py::CURRENT_TOOL_TAGS`）：
-`probe`（外部权重，主检测器）、`npr`、`univfd`。旧 `freq`(frequency_v2) / `jpeg` / `noise`
-已退役，源码仍保留派发/解析映射以 replay 旧 trace；`frequency`(v1)、`ela` 不再注册。
-`trufor` 不在默认全局主链，但可通过显式策略 `--tools probe,trufor` 接入同一真实调用流程，
-回答局部篡改问题并投送 map/conf；`spai` 只在离线评测中，不接入 Agent；AIDE/DRCT/SSP
-已退出并删除权重；IML-ViT 代码/权重已核实但未选中（见上方当前状态与 §7.3）。
+**当前运行时工具箱**（2026-12-14；`main.py` / `state_machine/controller.py::CURRENT_TOOL_TAGS`）：
+共用三专家工具池 `probe`（整图真伪）、`trufor`、`pim`（局部编辑）。`npr` / `univfd` 仅保留
+显式 replay 与历史测试；旧 `freq`(frequency_v2) / `jpeg` / `noise` 已退役，源码仍保留
+派发/解析映射以 replay 旧 trace；`frequency`(v1)、`ela` 不再注册。快判沿用 §14.84 legacy
+（1024 tokens，FIRST LOOK/LAST CHECK/candidate_exclusion 关闭）；深判采用 §14.130 正式
+Base（Qwen3-VL-8B-Instruct、BF16、greedy、non-thinking、2048 tokens；正式评测配置
+`last_check=true`、`candidate_exclusion=true`、`first_look=false`；匿名证据路径、稳定候选
+ID、候选锚定裁剪、最后一致性门、normal/final 协议分离）。`spai` 只在离线评测中，不接入
+Agent；AIDE/DRCT/SSP 已退出并删除权重；IML-ViT 代码/权重已核实但未选中（见上方当前状态、
+§7.3 与 `plan.md` §14.132）。
 
 ### 0.3 v1 归档（2026-10-15）
 
@@ -701,7 +708,7 @@ innovation_project/
 
 ### 6.1 专家准入（历史 G2 口径 + 2026-12-08 当前运行时）
 
-> **当前运行时（2026-12-08）**：`main.py` 默认注册 **`probe` / `trufor` / `pim`**
+> **当前运行时（2026-12-14）**：`main.py` 默认注册 **`probe` / `trufor` / `pim`**
 > （`CURRENT_TOOL_TAGS`）。`npr` / `univfd` 仅保留显式 replay 和历史测试用途；
 > `freq` / `jpeg` / `noise` 已退役，源码只保留旧 trace 的 replay 映射；
 > `frequency` v1 / `ela` 不注册。下面的 G2 表是**历史准入记录**，
@@ -909,8 +916,9 @@ v2 原样保留供历史批次复算；策略选择进入配置指纹。
 | `docs/design/CURRENT_PROGRAM_ARCHITECTURE.md` | 当前实现、已确认缺陷与论文架构依据 | 源码或架构事实变化时更新，不维护待办 |
 | `docs/design/Reasoning_Framework.md` | 早期研究动机与概念设计 | 仅作背景参考，不作为当前实现或计划 |
 
-> **根目录只保留四份日常文档**（`README.md` / `plan.md` / `claude_operation_log.md` /
-> `KNOWN_ISSUES.md`，2026-10-15 起）：设计资料在 `docs/design/`、工程规范在
+> **根目录保留四份日常文档**（`README.md` / `plan.md` / `claude_operation_log.md` /
+> `KNOWN_ISSUES.md`，2026-10-15 起）**及历史实验复盘报告 `EXPERIMENT_REVIEW.md`**（§14.131
+> 起，2026-12-14 纳入）：设计资料在 `docs/design/`、工程规范在
 > `docs/development/`、历史清单与代次规则在 `docs/archive/`。`docs/development/agent.md` 的位置核实过——
 > 没有工具依赖它（无 hook、无代码读取），因此随本次一并移入 `docs/development/`。
 
