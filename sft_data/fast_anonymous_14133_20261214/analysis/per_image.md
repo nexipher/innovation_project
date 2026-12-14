@@ -1,0 +1,66 @@
+# §14.133 逐图新旧对照（60 图）
+
+按 sample_id 排序；`old` = 历史 §14.111 legacy 快判（`cbb2524b`，`autonomous_fast_legacy`，完整路径），`new` = §14.133 快判（匿名证据路径）。完整字段见 `per_image.json` / `per_image.csv`。
+
+| sample_id | 数据集 | 类别 | 真值 | 旧判 | 新判 | 旧工具路径 | 新工具路径 | 旧对 | 新对 | 变化 | 旧耗时s | 新耗时s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| autosplice__41587__authentic | AutoSplice | real_photo | Real | Real | Real | probe>trufor | probe>trufor | True | True | False | 22.84 | 33.15 |
+| autosplice__41587__edited | AutoSplice | real_base_edit | Fake | Real | Uncertain | probe>trufor | probe | False | False | True | 24.1 | 16.2 |
+| autosplice__44747__authentic | AutoSplice | real_photo | Real | Fake | Fake | probe | probe | False | False | False | 10.58 | 14.95 |
+| autosplice__44747__edited | AutoSplice | real_base_edit | Fake | Fake | Fake | probe | probe | True | True | False | 10.58 | 15.57 |
+| autosplice__51724__authentic | AutoSplice | real_photo | Real | Real | Uncertain | probe>trufor>pim | trufor | True | False | True | 28.47 | 19.29 |
+| autosplice__51724__edited | AutoSplice | real_base_edit | Fake | Fake | Fake | probe | probe | True | True | False | 10.96 | 15.05 |
+| autosplice__55762__authentic | AutoSplice | real_photo | Real | Real | Real | probe>trufor>pim | probe>trufor>pim | True | True | False | 30.72 | 42.04 |
+| autosplice__55762__edited | AutoSplice | real_base_edit | Fake | Fake | Fake | probe | probe | True | True | False | 13.87 | 18.94 |
+| autosplice__63067__authentic | AutoSplice | real_photo | Real | Real | Real | probe>trufor | probe>trufor>pim | True | True | True | 22.2 | 46.59 |
+| autosplice__63067__edited | AutoSplice | real_base_edit | Fake | Fake | Fake | probe | probe | True | True | False | 9.81 | 13.69 |
+| autosplice__67476__authentic | AutoSplice | real_photo | Real | Fake | Fake | probe | probe | False | False | False | 10.45 | 14.95 |
+| autosplice__67476__edited | AutoSplice | real_base_edit | Fake | Fake | Fake | probe | probe | True | True | False | 9.85 | 15.71 |
+| columbia__canong3_canonxt_sub_15__authentic | Columbia | real_photo | Real | Real | Real | probe>trufor>pim | probe>trufor | True | True | True | 31.21 | 34.42 |
+| columbia__canong3_canonxt_sub_15__edited | Columbia | real_base_edit | Fake | Real | Real | probe>trufor | probe>trufor | False | False | False | 23.93 | 33.83 |
+| columbia__canong3_kodakdcs330_sub_04__authentic | Columbia | real_photo | Real | Real | Real | probe>trufor | probe>trufor>pim | True | True | True | 26.23 | 49.93 |
+| columbia__canong3_kodakdcs330_sub_04__edited | Columbia | real_base_edit | Fake | Fake | Fake | pim | pim | True | True | False | 13.24 | 18.08 |
+| columbia__canong3_kodakdcs330_sub_13__authentic | Columbia | real_photo | Real | Real | Real | probe>trufor>pim | probe>trufor>pim | True | True | False | 29.69 | 45.58 |
+| columbia__canong3_kodakdcs330_sub_13__edited | Columbia | real_base_edit | Fake | Fake | Fake | trufor | trufor | True | True | False | 13.66 | 17.89 |
+| columbia__canong3_kodakdcs330_sub_18__authentic | Columbia | real_photo | Real | Real | Real | probe>trufor>pim | probe>trufor>pim | True | True | False | 31.34 | 48.29 |
+| columbia__canong3_kodakdcs330_sub_18__edited | Columbia | real_base_edit | Fake | Fake | Fake | pim | pim | True | True | False | 14.29 | 20.58 |
+| columbia__canonxt_kodakdcs330_sub_11__authentic | Columbia | real_photo | Real | Real | Real | probe>trufor | probe>trufor | True | True | False | 26.85 | 40.63 |
+| columbia__canonxt_kodakdcs330_sub_11__edited | Columbia | real_base_edit | Fake | Fake | Fake | trufor | trufor | True | True | False | 14.42 | 21.17 |
+| columbia__canonxt_kodakdcs330_sub_19__authentic | Columbia | real_photo | Real | Real | Real | probe>trufor | probe>trufor | True | True | False | 28.77 | 39.71 |
+| columbia__canonxt_kodakdcs330_sub_19__edited | Columbia | real_base_edit | Fake | Fake | Fake | pim | pim | True | True | False | 12.45 | 19.17 |
+| eb_gen_016_letter_style_real__edited | EditBench | ai_base_edit | Fake | Fake | Fake | probe>trufor | probe>trufor | True | True | False | 21.52 | 31.37 |
+| eb_gen_016_letter_style_real__original | EditBench | pure_ai | Fake | Uncertain | Real | probe>trufor>pim | probe>trufor>pim | False | False | True | 37.28 | 55.14 |
+| eb_gen_024_cat__edited | EditBench | ai_base_edit | Fake | Fake | Fake | probe | probe | True | True | False | 14.38 | 19.65 |
+| eb_gen_024_cat__original | EditBench | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 11.36 | 15.77 |
+| eb_gen_026_bird__edited | EditBench | ai_base_edit | Fake | Fake | Fake | probe | probe | True | True | False | 13.39 | 19.1 |
+| eb_gen_026_bird__original | EditBench | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 13.95 | 16.9 |
+| eb_gen_045_letter_style_outdoor__edited | EditBench | ai_base_edit | Fake | Fake | Fake | probe | probe | True | True | False | 13.13 | 17.69 |
+| eb_gen_045_letter_style_outdoor__original | EditBench | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 11.71 | 16.32 |
+| eb_gen_081_ostrich__edited | EditBench | ai_base_edit | Fake | Fake | Fake | probe | probe | True | True | False | 12.02 | 19.84 |
+| eb_gen_081_ostrich__original | EditBench | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 11.87 | 17.84 |
+| eb_gen_110_gecko__edited | EditBench | ai_base_edit | Fake | Fake | Fake | probe | probe | True | True | False | 10.64 | 16.11 |
+| eb_gen_110_gecko__original | EditBench | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 9.78 | 19.59 |
+| genimage__ADM__161_adm_85__q95 | GenImage | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 41.79 | 39.45 |
+| genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95 | GenImage | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 10.29 | 14.63 |
+| genimage__Midjourney__303_midjourney_198__q95 | GenImage | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 41.93 | 51.9 |
+| genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95 | GenImage | real_photo | Real | Real | Real | probe>trufor>pim | probe>trufor>pim | True | True | False | 66.91 | 67.09 |
+| genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95 | GenImage | real_photo | Real | Real | Real | probe>trufor | probe>trufor | True | True | False | 24.47 | 29.98 |
+| genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95 | GenImage | real_photo | Real | Real | Real | probe>trufor | probe>trufor>pim | True | True | True | 33.92 | 53.81 |
+| genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95 | GenImage | real_photo | Real | Real | Real | probe>trufor>pim | probe>trufor>pim | True | True | False | 31.52 | 49.6 |
+| genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95 | GenImage | real_photo | Real | Real | Real | probe>trufor>pim | probe>trufor | True | True | True | 40.28 | 32.92 |
+| genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95 | GenImage | real_photo | Real | Fake | Real | probe>trufor | probe>trufor | False | True | True | 26.27 | 34.81 |
+| genimage__SD14__977_sdv4_00143__q95 | GenImage | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 11.12 | 13.62 |
+| genimage__SD15__836_sdv5_00039__q95 | GenImage | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 10.44 | 17.44 |
+| genimage__Wukong__425_wukong_image188__q95 | GenImage | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 11.66 | 16.02 |
+| mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95 | MNW | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 14.37 | 20.33 |
+| mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95 | MNW | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 15.81 | 19.19 |
+| mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95 | MNW | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 11.8 | 16.45 |
+| mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95 | MNW | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 16.8 | 23.53 |
+| mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95 | MNW | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 13.66 | 17.9 |
+| mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95 | MNW | pure_ai | Fake | Fake | Fake | probe | probe | True | True | False | 10.95 | 15.79 |
+| mnw__Real__DIV2K_valid_HR__0808__q95 | MNW | real_photo | Real | Real | Real | probe>trufor | probe>trufor | True | True | False | 32.93 | 42.36 |
+| mnw__Real__DIV2K_valid_HR__0814__q95 | MNW | real_photo | Real | Real | Real | probe>trufor | probe>trufor | True | True | False | 28.48 | 43.12 |
+| mnw__Real__DIV2K_valid_HR__0824__q95 | MNW | real_photo | Real | Real | Real | probe>trufor | probe>trufor | True | True | False | 31.35 | 80.7 |
+| mnw__Real__DIV2K_valid_HR__0857__q95 | MNW | real_photo | Real | Fake | Fake | probe | probe | False | False | False | 14.49 | 18.78 |
+| mnw__Real__DIV2K_valid_HR__0858__q95 | MNW | real_photo | Real | Real | Real | probe>trufor | probe>trufor | True | True | False | 35.67 | 45.94 |
+| mnw__Real__DIV2K_valid_HR__0879__q95 | MNW | real_photo | Real | Uncertain | Real | probe | probe>trufor | False | True | True | 13.86 | 55.35 |

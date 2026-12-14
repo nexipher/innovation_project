@@ -1,0 +1,57 @@
+{
+  "schema": "fast_anonymous_14133_config/1",
+  "purpose": "§14.133 custom fast evidence paths to anonymous logical paths and rerun original 60-image baseline",
+  "branch": "codex/fast-anonymous-evidence",
+  "base_main_commit": "4c6fb46b",
+  "runtime_commit_before_docs": "27a5afff",
+  "comparison_baseline": {
+    "branch": "origin/exp/base-eval-20261208",
+    "commit": "cbb2524b",
+    "results": "sft_data/base_compare60_20261208/autonomous_fast_legacy/batch{1,2}",
+    "candidate_exclusion": false,
+    "note": "uses autonomous_fast_legacy, NOT autonomous_fast_legacy_ceon"
+  },
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "decoding": "greedy",
+  "do_sample": false,
+  "inference_mode": "non-thinking",
+  "max_new_tokens": 1024,
+  "tools": [
+    "probe",
+    "trufor",
+    "pim"
+  ],
+  "first_look": false,
+  "fast_first_look": false,
+  "fast_real_guard": false,
+  "last_check": false,
+  "candidate_exclusion": false,
+  "fast_prompt_expected": {
+    "sha16": "7d4bfa117fab7a84",
+    "chars": 27754
+  },
+  "experts": [
+    "PROBE-DINOv2",
+    "TruFor",
+    "PIM"
+  ],
+  "expert_cache": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "gpu_expected": "NVIDIA GeForce RTX 4080 SUPER 32760 MiB",
+  "samples": {
+    "n": 60,
+    "batch1": 30,
+    "batch2": 30,
+    "sha256": {
+      "samples_60.json": "654ceec0924cfcc56c216aaa8baaf9d72f573bf11b79d0e691ce8ac73bbe0d81",
+      "samples_batch1.json": "6fb7bf683057b8a301f4d6e05aa127057c02f216b2415c426af52b629cd0c30e",
+      "samples_batch2.json": "7cc34b30d917a0278cd0c903081c708a5a24c9633925961c1987c9d125dd73ad"
+    }
+  },
+  "notes": [
+    "Only model-visible evidence paths changed; fast prompt/cropping/closing policy unchanged.",
+    "Historical baseline first-tool counts in records: probe 55 / trufor 2 / pim 3 (plan §14.111 text listed 55/3/2; raw records used for comparison).",
+    "Historical baseline has full paths; new run uses evidence/E-<id>/<role>.png and artifact_display_map."
+  ]
+}

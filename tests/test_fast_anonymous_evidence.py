@@ -206,3 +206,51 @@ def test_fast_flow_keeps_images_scores_candidates_and_crop_unchanged(tmp_path,
     text = json.dumps(pack, ensure_ascii=False)
     assert "edited_midjourney" not in text
     assert "session_2026" not in text
+
+
+def test_fast_and_deep_keep_their_own_candidate_contracts():
+    token = {
+        "evidence_id": "E-test",
+        "evidence_name": "manipulation_anomaly_score",
+        "source": "trufor_expert",
+        "call_id": "trufor",
+        "capability": "local_manipulation",
+        "status": "measured",
+        "measurement_scope": "global",
+        "raw_metric": 0.73,
+        "threshold": 0.5,
+        "phenomenon": "local score",
+        "visual_artifacts": [
+            "traces/evidence/session_20261214_120000_edited/model_anomaly_map_E-test.png",
+            "traces/evidence/session_20261214_120000_edited/model_confidence_map_E-test.png",
+        ],
+        "candidate_regions": [{
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [900, 900, 1000, 1000],
+            "sources": ["trufor", "pim"],
+            "mean_response": 0.88,
+            "area_fraction": 0.008,
+            "reliability": 0.35,
+            "per_source": {
+                "trufor": {"bbox_normalized_1000": [900, 900, 1000, 1000],
+                           "mean_response": 0.88, "area_fraction": 0.008,
+                           "reliability": 0.35, "evidence_id": "E-trufor"},
+                "pim": {"bbox_normalized_1000": [900, 900, 1000, 1000],
+                        "mean_response": 0.88, "area_fraction": 0.008,
+                        "reliability": None, "evidence_id": "E-pim"},
+            },
+            "overlap": {"mask_iou": 0.5,
+                        "bbox_normalized_1000": [900, 900, 1000, 1000]},
+        }],
+    }
+    import copy
+    fast = EvidenceTokenizer.model_visible(copy.deepcopy(token), request_mode="fast")
+    deep = EvidenceTokenizer.model_visible(copy.deepcopy(token), request_mode="deep")
+    assert fast["visual_artifacts"] == deep["visual_artifacts"] == [
+        "evidence/E-test/anomaly_map.png",
+        "evidence/E-test/reliability_map.png",
+    ]
+    assert "own_evidence" not in fast["candidate_regions"][0]
+    assert deep["candidate_regions"][0]["own_evidence"] is True
+    assert fast["score"]["value"] == deep["score"]["value"] == 0.73
+    assert fast["artifact_meaning"] == deep["artifact_meaning"]
