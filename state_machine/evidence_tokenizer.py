@@ -17,6 +17,7 @@ G1 additions (plan.md §4.8):
 
 import hashlib
 import json
+import os
 from typing import List, Optional
 
 from config import (
@@ -27,6 +28,152 @@ from config import (
     STRENGTH_TEXT_MAP,
     STRENGTH_SUPPORT_MAP,
 )
+
+
+def trufor_score_band(value):
+    """Chinese reading aid for TruFor's image-level anomaly score."""
+    if not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    if value < 0.2:
+        return "图级异常信号很弱"
+    if value < 0.4:
+        return "图级异常信号偏弱"
+    if value < 0.6:
+        return "接近图级判别阈值"
+    if value < 0.8:
+        return "图级异常信号明显"
+    return "图级异常信号很强"
+
+
+def local_response_band(value):
+    """Chinese reading aid for an own local candidate's mean response."""
+    if not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    if value < 0.5:
+        return "低于候选提取阈值"
+    if value < 0.6:
+        return "接近候选提取阈值"
+    if value < 0.75:
+        return "区域响应中等"
+    if value < 0.9:
+        return "区域响应明显"
+    return "区域响应很强"
+
+
+def reliability_band(value):
+    """Chinese reading aid for TruFor's mean same-region reliability."""
+    if not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    if value < 0.2:
+        return "很低"
+    if value < 0.4:
+        return "偏低"
+    if value < 0.6:
+        return "中等"
+    if value < 0.8:
+        return "较高"
+    return "高"
+
+
+def position_hint(bbox):
+    """Coarse image position from a normalized-1000 bbox, for PIM text."""
+    if not isinstance(bbox, list) or len(bbox) != 4:
+        return None
+    y0, x0, y1, x1 = (float(v) for v in bbox)
+    cy = (y0 + y1) / 2
+    cx = (x0 + x1) / 2
+    vertical = "上" if cy < 1000 / 3 else "下" if cy > 2000 / 3 else "中"
+    horizontal = "左" if cx < 1000 / 3 else "右" if cx > 2000 / 3 else "中"
+    if vertical == "中" and horizontal == "中":
+        return "中部"
+    if vertical == "中":
+        return f"{horizontal}侧"
+    if horizontal == "中":
+        return f"{vertical}方"
+    return f"{horizontal}{vertical}"
+
+
+_CANDIDATE_FIELDS = (
+    "candidate_id", "bbox_normalized_1000", "sources", "rank_score",
+    "mean_response", "area_fraction", "high_response_pixels", "reliability",
+    "reliability_source", "aligned_evidence", "merged_from", "merge_iou",
+    "per_source", "overlap",
+)
+
+
+def local_candidate_pack(candidate: dict, current_expert: str) -> dict:
+    """Model-visible local candidate with own/other and band annotations.
+
+    Raw values are retained.  Response and reliability are separate bands;
+    they are never multiplied into one score.  ``current_expert`` is the call
+    ID of the expert whose evidence token is being delivered.
+    """
+    pack = {key: candidate.get(key) for key in _CANDIDATE_FIELDS
+            if candidate.get(key) is not None}
+    sources = list(candidate.get("sources") or [])
+    pack["own_evidence"] = current_expert in sources
+    pack["other_expert_only"] = bool(sources) and current_expert not in sources
+
+    per_source = {}
+    response_bands = {}
+    reliability_bands = {}
+    raw_per_source = candidate.get("per_source") or {}
+    if isinstance(raw_per_source, dict):
+        for expert, data in raw_per_source.items():
+            if not isinstance(data, dict):
+                continue
+            item = dict(data)
+            mean = item.get("mean_response")
+            band = local_response_band(mean)
+            if band is not None:
+                item["mean_response_band"] = band
+                response_bands[expert] = band
+            if expert == "trufor":
+                rb = reliability_band(item.get("reliability"))
+                if rb is not None:
+                    item["reliability_band"] = rb
+                    reliability_bands[expert] = rb
+            if expert == "pim":
+                area = item.get("area_fraction")
+                if isinstance(area, (int, float)):
+                    item["area_percent"] = round(float(area) * 100, 2)
+                pos = position_hint(item.get("bbox_normalized_1000"))
+                if pos:
+                    item["position_hint"] = pos
+            per_source[expert] = item
+    if per_source:
+        pack["per_source"] = per_source
+    if response_bands:
+        pack["response_bands"] = response_bands
+    if reliability_bands:
+        pack["reliability_bands"] = reliability_bands
+
+    top_band = local_response_band(candidate.get("mean_response"))
+    if top_band is not None:
+        pack["mean_response_band"] = top_band
+    if "trufor" in sources:
+        top_rb = reliability_band(candidate.get("reliability"))
+        if top_rb is not None:
+            pack["reliability_band"] = top_rb
+    area = candidate.get("area_fraction")
+    if isinstance(area, (int, float)):
+        pack["area_percent"] = round(float(area) * 100, 2)
+    if "pim" in sources:
+        pos = position_hint(candidate.get("bbox_normalized_1000"))
+        if pos:
+            pack["position_hint"] = pos
+    overlap = candidate.get("overlap") or {}
+    if isinstance(overlap, dict):
+        if isinstance(overlap.get("mask_iou"), (int, float)):
+            pack["cross_expert_overlap_iou"] = round(
+                float(overlap["mask_iou"]), 4)
+        if overlap.get("bbox_normalized_1000"):
+            pack["cross_expert_overlap_bbox"] = list(
+                overlap["bbox_normalized_1000"])
+    return pack
 
 
 class EvidenceTokenizer:
@@ -256,6 +403,67 @@ class EvidenceTokenizer:
                           "status", "scope", "score", "reading", "visual_artifacts",
                           "artifact_meaning", "map_coordinates", "artifact_layout")
 
+    _ARTIFACT_ROLES = {
+        "model_original_crop": "original_crop",
+        "model_anomaly_map": "anomaly_map",
+        "model_confidence_map": "reliability_map",
+        "model_pim_anomaly_map": "anomaly_map",
+        "model_region": "region",
+        "anomaly": "anomaly_map",
+        "confidence": "reliability_map",
+        "original_crop": "original_crop",
+        "anomaly_map": "anomaly_map",
+        "confidence_map": "reliability_map",
+        "pim_anomaly_map": "anomaly_map",
+        "region": "region",
+    }
+
+    @classmethod
+    def visible_artifact_path(cls, path: str, evidence_id: Optional[str]) -> str:
+        """Return a stable, anonymous logical path for one artifact.
+
+        The model must not see sample names, dataset names, edited/original
+        markers, generator names, or session timestamps.  Evidence id is the
+        only per-item component; the role comes from a fixed allow-list, so an
+        unknown basename cannot leak through.
+        """
+        safe_id = "".join(
+            ch for ch in str(evidence_id or "") if ch.isalnum() or ch in "-_"
+        ) or "unknown"
+        stem = os.path.splitext(os.path.basename(str(path)))[0]
+        suffix = "_" + str(evidence_id or "")
+        if evidence_id and stem.endswith(suffix):
+            stem = stem[:-len(suffix)]
+        if stem.startswith("model_"):
+            stem = stem[len("model_"):]
+        role = cls._ARTIFACT_ROLES.get(stem, "artifact")
+        return f"evidence/{safe_id}/{role}.png"
+
+    @classmethod
+    def visible_artifact_names(cls, artifacts: Optional[List[str]],
+                               evidence_id: Optional[str] = None) -> List[str]:
+        """Stable, anonymous logical labels for the model.
+
+        The rendered PNGs are delivered as actual images; the model only sees
+        a deterministic evidence/role path.  Internal tokens keep full paths.
+        Duplicate roles get an order suffix so the delivered image order is
+        unambiguous.
+        """
+        result = []
+        counts = {}
+        for path in (artifacts or []):
+            if not str(path).strip():
+                continue
+            logical = cls.visible_artifact_path(str(path), evidence_id)
+            prefix, filename = logical.rsplit("/", 1)
+            stem = filename[:-4] if filename.endswith(".png") else filename
+            count = counts.get((prefix, stem), 0) + 1
+            counts[(prefix, stem)] = count
+            if count > 1:
+                filename = f"{stem}_{count}.png"
+            result.append(f"{prefix}/{filename}")
+        return result
+
     @classmethod
     def model_visible(cls, token: dict, request_mode: str = "deep") -> dict:
         """
@@ -340,6 +548,12 @@ class EvidenceTokenizer:
                 value_direction = (
                     "no numeric score — the local question is unmeasured; NOT a "
                     "whole-image AI-generation judgment")
+            image_band = (
+                trufor_score_band(raw)
+                if request_mode == "deep" and call_id == "trufor" else None)
+            image_band_text = (
+                f" 图级异常分数 {float(raw):.4f}（{image_band}）。"
+                if image_band is not None else "")
             visible = {
                 "evidence_id": token.get("evidence_id"),
                 "expert": call_id,
@@ -359,9 +573,13 @@ class EvidenceTokenizer:
                         "the local tool's fixed diagnostic threshold, not fitted "
                         "as a probability"),
                     "raw_band": raw_score_band(raw),
+                    **({"band_note": image_band} if image_band else {}),
+                    **({"score_available": False}
+                       if token.get("score_available") is False else {}),
                 },
                 "reading": (
                     (token.get("phenomenon") or "").strip()
+                    + image_band_text
                     + (
                         " This local capability returns a local anomaly heatmap "
                         "and high-response region ONLY; it has NO image-level "
@@ -482,17 +700,15 @@ class EvidenceTokenizer:
                 for candidate in candidates:
                     if not isinstance(candidate, dict):
                         continue
-                    visible["candidate_regions"].append({
-                        key: candidate.get(key) for key in (
-                            "candidate_id", "bbox_normalized_1000", "sources",
-                            "rank_score", "mean_response", "area_fraction",
-                            "high_response_pixels", "reliability",
-                            "reliability_source", "aligned_evidence",
-                            "merged_from", "merge_iou", "per_source",
-                            "overlap")
-                        if candidate.get(key) is not None
-                    })
-                visible["candidate_regions_note"] = (
+                    if request_mode == "deep":
+                        visible["candidate_regions"].append(
+                            local_candidate_pack(candidate, call_id))
+                    else:
+                        visible["candidate_regions"].append({
+                            key: candidate.get(key) for key in _CANDIDATE_FIELDS
+                            if candidate.get(key) is not None
+                        })
+                note = (
                     "Numbered candidate regions are evidence references from "
                     "the same delivered local maps; they are not labels and not "
                     "a new measurement. The list is ranked by mean response x "
@@ -518,6 +734,45 @@ class EvidenceTokenizer:
                     "returns in this session; the list can be re-sorted, and a "
                     "same-region candidate keeps its ID while a new region gets "
                     "a new ID.")
+                if request_mode == "deep":
+                    note += (
+                        " Deep mode also marks `own_evidence` (this token's "
+                        "expert owns the candidate) and `other_expert_only` "
+                        "(the candidate belongs only to a previously measured "
+                        "expert). `per_source.<expert>.mean_response_band` and "
+                        "`.reliability_band` are reading aids; raw "
+                        "`mean_response`, `area_fraction` and `reliability` are "
+                        "retained. Response and reliability are not multiplied "
+                        "into one score. PIM has no image-level score and no "
+                        "reliability map.")
+                    own = [c for c in visible["candidate_regions"]
+                           if c.get("own_evidence")]
+                    other = [c for c in visible["candidate_regions"]
+                             if c.get("other_expert_only")]
+                    display = {"pim": "PIM", "trufor": "TruFor"}.get(
+                        call_id, str(call_id).upper())
+                    if own:
+                        status = "own_candidates"
+                        status_note = (
+                            f"{display} 已测；本次有 {len(own)} 个自有高响应候选。")
+                    elif other:
+                        status = "other_experts_only"
+                        status_note = (
+                            f"{display} 已测，但 {display} 未在该区域提供"
+                            "佐证；现有候选来自其他专家，不能算作 "
+                            f"{display} 的确认。")
+                    else:
+                        status = "no_candidates"
+                        status_note = (
+                            f"{display} 已测，但没有形成高响应候选。")
+                    visible["candidate_status"] = {
+                        "expert": call_id,
+                        "own_candidate_count": len(own),
+                        "other_candidate_count": len(other),
+                        "status": status,
+                        "note": status_note,
+                    }
+                visible["candidate_regions_note"] = note
             hint = token.get("candidate_followup_hint")
             if isinstance(hint, dict):
                 visible["candidate_followup_hint"] = {
@@ -528,7 +783,21 @@ class EvidenceTokenizer:
                 }
             artifacts = token.get("visual_artifacts")
             if artifacts:
-                visible["visual_artifacts"] = list(artifacts)
+                if request_mode == "deep":
+                    visible_paths = cls.visible_artifact_names(
+                        artifacts, token.get("evidence_id"))
+                    display_map = {
+                        item["actual"]: item for item in
+                        (token.get("artifact_display_map") or [])
+                        if isinstance(item, dict) and "actual" in item
+                    }
+                    for actual, shown in zip(artifacts, visible_paths):
+                        display_map[str(actual)] = {
+                            "actual": str(actual), "visible": shown}
+                    token["artifact_display_map"] = list(display_map.values())
+                    visible["visual_artifacts"] = visible_paths
+                else:
+                    visible["visual_artifacts"] = list(artifacts)
                 has_confidence = any(
                     "confidence" in str(key) for key in layout_source)
                 aligned = bool(token.get("aligned_evidence")) or any(
@@ -777,7 +1046,21 @@ class EvidenceTokenizer:
         }
         artifacts = token.get("visual_artifacts")
         if artifacts:
-            visible["visual_artifacts"] = list(artifacts)
+            if request_mode == "deep":
+                visible_paths = cls.visible_artifact_names(
+                    artifacts, token.get("evidence_id"))
+                display_map = {
+                    item["actual"]: item for item in
+                    (token.get("artifact_display_map") or [])
+                    if isinstance(item, dict) and "actual" in item
+                }
+                for actual, shown in zip(artifacts, visible_paths):
+                    display_map[str(actual)] = {
+                        "actual": str(actual), "visible": shown}
+                token["artifact_display_map"] = list(display_map.values())
+                visible["visual_artifacts"] = visible_paths
+            else:
+                visible["visual_artifacts"] = list(artifacts)
             visible["artifact_meaning"] = (
                 "工具生成的可视化证据图（随该 token 一起投送给模型）。用它们检查"
                 "局部证据，例如 map/conf；高响应是候选而非证明，低 conf 表示该区域"

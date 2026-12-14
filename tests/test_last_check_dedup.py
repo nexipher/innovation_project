@@ -120,7 +120,11 @@ def test_new_evidence_allows_the_same_conflict_to_be_reviewed_again(tmp_path):
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
     unresolved = result["final_verdict"]["last_check_unresolved"]
     assert unresolved and unresolved[0]["code"] == "overall_not_fake_with_local_tampered"
-    assert unresolved[0]["reason"] == "not_repeated_same_evidence"
+    # §14.127 adds an independent final-label gate: the conflict is now
+    # rewritten until the turn budget, so the unresolved reason is
+    # budget_exhausted rather than LAST CHECK's same-evidence dedup marker.
+    assert unresolved[0]["reason"] == "budget_exhausted"
+    assert result["final_verdict"]["verdict_validation_failed"] is True
 
 
 def test_budget_exhausted_records_the_conflict_without_feedback(tmp_path, monkeypatch):

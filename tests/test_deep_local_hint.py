@@ -16,6 +16,8 @@ pytestmark = pytest.mark.core
 
 CALL_TRUFOR = ("<planning>\nSuspected Region: none\n</planning>\n"
                "<call_trufor></call_trufor>")
+CALL_PIM = ("<planning>\nSuspected Region: none\n</planning>\n"
+            "<call_pim></call_pim>")
 DEEP_FAKE = (
     '<reasoning>局部热区与内容区域一致，支持局部编辑。</reasoning>\n'
     '<verdict>{"verdict": "Fake", "whole_image_generation": "Real", '
@@ -101,6 +103,14 @@ def test_deep_local_hint_uses_actual_candidates(tmp_path):
     assert "一位专家即可支持局部 Tampered、总体 Fake" in note
     assert "低档只减弱生成嫌疑，也不排除局部篡改" in note
     assert "具体结构能解释热区" in note
+    assert "TruFor 图级分数偏低" in note
+    assert "PROBE 足以支持总体 Fake 时" in note
+    assert "结案理由引用最新工具状态" in note
+    assert "生成纹理/画面自然" in note
+    assert "强自有候选" in note
+    assert "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered" in note
+    assert "PIM 没有图级分数不等于没有局部证据" in note
+    assert "本轮必须在 verdict 中明确回答主要自有候选" in note
     assert result["final_verdict"]["verdict"] == "Fake"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
     assert result["final_verdict"]["whole_image_generation"] == "Fake"
@@ -211,3 +221,39 @@ def test_deep_hint_is_not_attached_to_fast_mode(tmp_path):
     assert not any("深判局部证据提示" in turn["value"]
                    for turn in result["conversation"]
                    if turn["from"] == "user")
+
+
+def _run_two_local(tmp_path, trufor_score, pim_score):
+    path = tmp_path / "two-local.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    fsm = ForensicStateMachine(
+        _Scripted([CALL_TRUFOR, CALL_PIM, DEEP_FAKE]),
+        {"probe_dino_expert": _Expert("probe_dino_expert", 0.2),
+         "trufor_expert": _Expert("trufor_expert", trufor_score, with_map=True),
+         "pim_expert": _Expert("pim_expert", pim_score, with_map=True)},
+        logger=SessionLogger(sft_dir=str(tmp_path / "traces-two-local")),
+        request_mode="deep",
+        last_check=False,
+    )
+    result = fsm.run(str(path), "Fake")
+    notes = [turn["value"] for turn in result["conversation"]
+             if turn["from"] == "user" and "深判局部证据提示" in turn["value"]]
+    return result, notes
+
+
+def test_pim_without_own_candidate_is_not_called_a_pim_confirmation(tmp_path):
+    _, notes = _run_two_local(tmp_path, 0.9, 0.2)
+    pim_note = next(note for note in notes if "本次 `pim`" in note)
+    assert "PIM 未在该区域提供佐证" in pim_note
+    assert "已有 TruFor 证据仍按其区域响应和同区可靠性判断" in pim_note
+    assert "其他专家候选只能作为参考" not in pim_note
+    assert "本次 `pim` 返回主要候选" not in pim_note
+    assert "TruFor" in pim_note and "bbox" in pim_note
+
+
+def test_pim_overlap_is_described_only_when_hotspots_intersect(tmp_path):
+    _, notes = _run_two_local(tmp_path, 0.9, 0.9)
+    pim_note = next(note for note in notes if "本次 `pim`" in note)
+    assert "两位专家的自有热区实际相交" in pim_note
+    assert "mask IoU" in pim_note
+    assert "可作为同区响应" in pim_note

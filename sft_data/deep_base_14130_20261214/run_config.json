@@ -1,0 +1,154 @@
+{
+  "schema": "deep_base_14130_config/1",
+  "purpose": "Fix final-turn format contract conflicts, raise deep generation budget to 2048, validate the two exhausted samples, then run the 60-image regression with anonymous evidence paths.",
+  "branch": "codex/deep-base-integration",
+  "runtime_commit": "6053807f",
+  "base_commit_14_129": "64e01f7a",
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "decoding": "greedy",
+  "do_sample": false,
+  "inference_mode": "non-thinking",
+  "max_new_tokens": 2048,
+  "fast_max_new_tokens": 1024,
+  "first_look": false,
+  "last_check": true,
+  "candidate_exclusion": true,
+  "tools": [
+    "probe",
+    "trufor",
+    "pim"
+  ],
+  "expert_cache": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER 32760 MiB",
+  "driver": "580.105.08",
+  "cuda": "12.4",
+  "torch": "2.5.1+cu124",
+  "transformers": "5.14.0",
+  "cudnn": 90100,
+  "attention": "sdpa",
+  "prompt": {
+    "sha16": "c5236351e347a021",
+    "chars": 41654
+  },
+  "protocol": {
+    "normal": "planning/reasoning + exactly one call or verdict; tool access retained",
+    "final": "short reasoning + complete verdict, or structurally complete bare verdict; tool calls rejected; retry carries the same final-only contract",
+    "last_check_autonomous": "normal protocol; tool calls remain allowed"
+  },
+  "runs": {
+    "failed2": {
+      "out": "failed2",
+      "n": 2,
+      "failed": 0,
+      "started_at": "2026-12-14T14:14:56",
+      "finished_at": "2026-12-14T14:21:57",
+      "elapsed_s": 420.5
+    },
+    "F60_batch1": {
+      "out": "F60/batch1",
+      "n": 30,
+      "failed": 0,
+      "started_at": "2026-12-14T17:46:55",
+      "finished_at": "2026-12-14T18:50:00",
+      "elapsed_s": 3775.7
+    },
+    "F60_batch2": {
+      "out": "F60/batch2",
+      "n": 30,
+      "failed": 0,
+      "started_at": "2026-12-14T18:50:07",
+      "finished_at": "2026-12-14T19:52:30",
+      "elapsed_s": 3733.8
+    }
+  },
+  "failed2": [
+    {
+      "sample_id": "autosplice__51724__authentic",
+      "verdict": "Uncertain",
+      "local_manipulation": "Uncertain",
+      "calls": [
+        "trufor",
+        "pim"
+      ],
+      "turns": 6,
+      "format_retries": 0,
+      "truncated_calls": 0,
+      "elapsed_s": 240.3
+    },
+    {
+      "sample_id": "eb_gen_045_letter_style_outdoor__edited",
+      "verdict": "Fake",
+      "local_manipulation": "Uncertain",
+      "calls": [
+        "probe",
+        "trufor"
+      ],
+      "turns": 5,
+      "format_retries": 0,
+      "truncated_calls": 0,
+      "elapsed_s": 180.2
+    }
+  ],
+  "results": {
+    "E60": {
+      "correct": 51,
+      "abstain": 5,
+      "real_fp": 2,
+      "fake_detected": 32,
+      "local_t": 10,
+      "local_fp": 4,
+      "both": 36,
+      "iou_bbox": 0.3863,
+      "iou_pixel": 0.3466,
+      "calls": 131,
+      "pim_calls": 13,
+      "turns": 308,
+      "generated_tokens": 172021,
+      "truncated_calls": 28,
+      "format_retries": 29,
+      "format_exhausted": 2,
+      "elapsed_s": 8869.4
+    },
+    "F60": {
+      "correct": 53,
+      "abstain": 3,
+      "real_fp": 2,
+      "fake_detected": 33,
+      "local_t": 9,
+      "local_fp": 4,
+      "local_abstain_edited": 4,
+      "local_abstain_unedited": 10,
+      "unedited_local_correct": 28,
+      "both": 36,
+      "iou_bbox": 0.354,
+      "iou_pixel": 0.3169,
+      "calls": 126,
+      "pim_calls": 9,
+      "turns": 303,
+      "generated_tokens": 154264,
+      "truncated_calls": 4,
+      "format_retries": 7,
+      "format_exhausted": 0,
+      "elapsed_s": 7509.5
+    }
+  },
+  "deltas_E_to_F": {
+    "correct": 2,
+    "truncated_calls": -24,
+    "format_retries": -22,
+    "format_exhausted": -2,
+    "calls": -5,
+    "pim_calls": -4,
+    "elapsed_s": -1359.9,
+    "both": 0,
+    "local_t": -1,
+    "local_fp": 0
+  },
+  "path_audit": {
+    "file": "analysis/path_audit_F60.json",
+    "F60": "126 evidence tokens / 129 visible paths, 129 anonymous, 0 hits"
+  },
+  "recommendation": "suitable_as_new_deep_baseline; recommend merging main after user review. F60 ties main/§14.127 at 53/60, improves both-correct 36 vs 33/32 and local FP 4 vs 6/3, keeps real FP 2, uses anonymous paths and has 0 format-exhausted; residual issues remain (AutoSplice local T 1/6, real FP 2, 4 ordinary-turn truncations)."
+}

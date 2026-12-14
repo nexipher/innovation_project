@@ -218,6 +218,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                                  inference_mode=inference_mode,
                                  do_sample=not greedy,
                                  temperature=0.0 if greedy else 0.1,
+                                 max_new_tokens=(2048 if request_mode == "deep"
+                                                 else 1024),
                                  local_files_only=local_files_only,
                                  adapter_path=adapter_path)
             revision = getattr(mllm, "revision", None)

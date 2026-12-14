@@ -162,6 +162,7 @@ class QwenVLClient(BaseMLLMClient):
         self,
         image_path: str,
         history: List[Dict[str, str]],
+        protocol_mode: str = "normal",
     ) -> str:
         """
         Run Qwen2.5-VL inference with format-correction feedback loop.
@@ -187,18 +188,22 @@ class QwenVLClient(BaseMLLMClient):
             raw_output = self._inference(messages)
 
             # Validate format
-            valid, error_msg = Parser.validate_tag_structure(raw_output)
+            valid, error_msg = Parser.validate_tag_structure(
+                raw_output, protocol_mode=protocol_mode)
             self._call_log.append({
                 "turn": turn,
                 "attempt": attempt,
                 "valid": bool(valid),
                 "format_error": None if valid else error_msg,
+                "protocol_mode": protocol_mode,
                 "raw_output": raw_output,
                 # **这次调用真正发出去的东西**：完整提示文本 + 图像数 + 统计。
                 "prompt_text": self.last_prompt_text,
                 "prompt_sha256": _sha256(self.last_prompt_text),
                 "images_attached": self.last_prompt_image_count,
                 "input_stats": dict(self.last_input_stats or {}),
+                "generation_stats": dict(
+                    getattr(self, "last_generation_stats", None) or {}),
                 "messages_len": len(messages),
                 # 上一次尝试被拒后注入的纠正（第一次尝试为 None）
                 "correction_from_previous_attempt": correction,
@@ -209,11 +214,20 @@ class QwenVLClient(BaseMLLMClient):
             # Format error — inject correction and retry
             if attempt < self._max_retries:
                 self._retry_count += 1
-                correction = (
-                    f"[System: 输出格式错误 — {error_msg} "
-                    f"请严格按照 SOP 格式重新输出。"
-                    f"必须包含 <call_*> 或 <verdict> 标签。]"
-                )
+                if protocol_mode == "final":
+                    correction = (
+                        f"[System: 输出格式错误 — {error_msg} "
+                        "本轮是结案/仅重写裁决轮：只允许输出简短的 "
+                        "<reasoning> 和完整的 <verdict>；也接受结构完整、"
+                        "可解析的裸 <verdict>。不要输出 <call_*>，"
+                        "不要调用任何专家。]"
+                    )
+                else:
+                    correction = (
+                        f"[System: 输出格式错误 — {error_msg} "
+                        f"请严格按照 SOP 格式重新输出。"
+                        f"必须包含 <call_*> 或 <verdict> 标签。]"
+                    )
                 # Append correction as a user message
                 messages.append({
                     "role": "user",

@@ -8,6 +8,7 @@ Implements the core active-exploration loop:
 Pure Python while-loop; no external agent framework dependency.
 """
 
+import inspect
 import json
 import math
 import os
@@ -318,6 +319,211 @@ def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
     }
 
 
+def _local_tool_reported_missing(sentence: str,
+                                 aliases: List[str]) -> bool:
+    """Whether a sentence says this exact local tool was not measured.
+
+    Unlike the broad closing-gap detector, the measured alias must be the
+    direct object of the negation.  "未调用 PIM，因为 TruFor 已提供证据" must
+    not be read as "TruFor was not called".
+    """
+    alias = "(?:" + "|".join(re.escape(value) for value in aliases) + ")"
+    uncalled = r"(?:未|尚未|没有|并未|不曾)"
+    called = r"(?:再)?(?:调用|测量|使用|测试|评估)"
+    return bool(
+        re.search(
+            rf"{uncalled}{called}(?:过)?[，,、\s]{{0,4}}{alias}",
+            sentence, re.I)
+        or re.search(
+            rf"{alias}\s*(?:[（(][^）)]{{0,40}}[）)])?\s*"
+            rf"{uncalled}{called}",
+            sentence, re.I))
+
+
+def _bbox_iou(a, b) -> float:
+    ay0, ax0, ay1, ax1 = [float(value) for value in a]
+    by0, bx0, by1, bx1 = [float(value) for value in b]
+    inter = (max(0.0, min(ay1, by1) - max(ay0, by0))
+             * max(0.0, min(ax1, bx1) - max(ax0, bx0)))
+    union = ((ay1 - ay0) * (ax1 - ax0)
+             + (by1 - by0) * (bx1 - bx0) - inter)
+    return inter / union if union > 0 else 0.0
+
+
+def _cited_local_candidates(regions: List[dict],
+                            candidates: List[dict]) -> List[dict]:
+    """Candidates that the suspicious_regions actually cite, not every hotspot."""
+    cited: List[dict] = []
+    for region in regions or []:
+        if not isinstance(region, dict):
+            continue
+        bbox = region.get("bbox")
+        matched = []
+        if isinstance(bbox, list) and len(bbox) == 4:
+            for candidate in candidates:
+                candidate_bbox = candidate.get("bbox_normalized_1000")
+                if (isinstance(candidate_bbox, list)
+                        and len(candidate_bbox) == 4
+                        and _bbox_iou(bbox, candidate_bbox) >= 0.5):
+                    matched.append(candidate)
+        if not matched:
+            evidence_ids = {str(value)
+                            for value in (region.get("evidence") or [])}
+            for candidate in candidates:
+                if evidence_ids & {
+                        str(per_source.get("evidence_id"))
+                        for per_source in (candidate.get("per_source") or {}).values()
+                        if per_source.get("evidence_id")}:
+                    matched.append(candidate)
+        cited.extend(matched)
+    return cited
+
+
+def _candidate_is_strong(candidate: dict) -> bool:
+    """The §14.113.1 strong-own band: response 明显/很强 and reliability 较高/高."""
+    per_source = candidate.get("per_source") or {}
+    trufor = per_source.get("trufor") or {}
+    mean = trufor.get("mean_response", candidate.get("mean_response"))
+    reliability = trufor.get("reliability", candidate.get("reliability"))
+    if (isinstance(mean, (int, float)) and float(mean) >= 0.75
+            and isinstance(reliability, (int, float))
+            and float(reliability) >= 0.60):
+        return True
+    # PIM has no reliability map.  A PIM-only hotspot must be very strong;
+    # moderate PIM responses need a same-region TruFor candidate.
+    pim = per_source.get("pim") or {}
+    pim_mean = pim.get("mean_response")
+    if pim_mean is None and "pim" in (candidate.get("sources") or []):
+        pim_mean = candidate.get("mean_response")
+    if isinstance(pim_mean, (int, float)) and float(pim_mean) >= 0.90:
+        return True
+    return False
+
+
+def _local_tampered_overall_conflict(candidate: Optional[dict]) -> bool:
+    """The project's hard consistency rule, used by the final gate."""
+    candidate = candidate or {}
+    return (str(candidate.get("local_manipulation") or "").strip().lower()
+            == "tampered"
+            and candidate.get("verdict") != "Fake")
+
+
+def _final_validation_feedback(overall: str, local: str) -> str:
+    """One rewrite request; it never changes the label or calls a tool."""
+    return (
+        "[System: 最终裁决一致性校验：当前 <verdict> 写 "
+        f"local_manipulation={local}，但总体 verdict={overall}。"
+        "项目规则要求：确认局部 Tampered 时，总体 verdict 必须为 Fake。"
+        "请基于已有证据重写 <reasoning>、report、synthesis 和 <verdict>；"
+        "若保留局部 Tampered，总体必须改为 Fake。"
+        "若要把局部改为 Uncertain 或 Not tampered，必须引用具体的局部证据"
+        "（局部 evidence_id、候选 bbox、响应值/同区可靠性/热区内容），"
+        "不能仅因 PROBE 低分或总体 Real 降级局部。"
+        "本轮不要调用新的专家（不要输出 <call_x>）。"
+        "控制器不修改你的标签。]"
+    )
+
+
+def _local_closing_gap(output: str, candidate_verdict: Optional[dict],
+                       measured_local_sources: List[str],
+                       measured_sources: Dict[str, str],
+                       tool_names: Optional[Dict[str, str]] = None,
+                       candidates: Optional[List[dict]] = None,
+                       ) -> Optional[dict]:
+    """Measured local tools described as missing, or ungrounded Tampered.
+
+    §14.113.2: the model may keep a stale pre-local paragraph after a local
+    return (``eb_gen_026_bird__edited``) or put a full-image bbox in a
+    ``local_manipulation=Tampered`` verdict.  This is a review trigger, not a
+    label override: the model must reconcile the latest tool status and either
+    ground the local label in a local candidate or change the label.
+    """
+    verdict = candidate_verdict or {}
+    issues: List[str] = []
+    evidence: List[dict] = []
+    local_sources = [source for source in measured_local_sources
+                     if source in measured_sources]
+    if not local_sources:
+        return None
+
+    sentences = [part.strip() for part in
+                 _CONSISTENCY_SENTENCE_SPLIT.split(output or "")
+                 if part.strip()]
+    for source in local_sources:
+        aliases = list(_EXPERT_ALIASES.get(source, (source,)))
+        call_id = (tool_names or {}).get(source)
+        if call_id and call_id not in aliases:
+            aliases.append(call_id)
+        find_ids = [str(measured_sources[source])] if measured_sources.get(source) else []
+        for sentence in sentences:
+            if find_ids and any(evidence_id in sentence for evidence_id in find_ids):
+                continue
+            if not any(re.search(re.escape(alias), sentence, re.I)
+                       for alias in aliases):
+                continue
+            if _local_tool_reported_missing(sentence, aliases):
+                issues.append("measured_tool_reported_missing")
+                evidence.append({
+                    "tool": _expert_label(source, tool_names),
+                    "evidence_id": measured_sources[source],
+                    "phrase": sentence[:220],
+                })
+                break
+
+    if local_sources:
+        match = _LOCAL_MISSING_GENERIC.search(output or "")
+        if match and "measured_tool_reported_missing" not in issues:
+            issues.append("measured_tool_reported_missing")
+            evidence.append({
+                "tool": "local_manipulation",
+                "evidence_id": ", ".join(
+                    str(measured_sources[source]) for source in local_sources
+                    if measured_sources.get(source)),
+                "phrase": match.group(0)[:220],
+            })
+
+    regions = verdict.get("suspicious_regions") or []
+    local_evidence_ids = {
+        evidence_id for source, evidence_id in measured_sources.items()
+        if source in local_sources and evidence_id}
+    if verdict.get("local_manipulation") == "Tampered":
+        grounded = False
+        for region in regions:
+            if not isinstance(region, dict):
+                continue
+            bbox = region.get("bbox")
+            if not (isinstance(bbox, list) and len(bbox) == 4):
+                continue
+            try:
+                y0, x0, y1, x1 = [float(value) for value in bbox]
+            except (TypeError, ValueError):
+                continue
+            area = max(0.0, min(1000.0, y1) - max(0.0, y0)) * \
+                max(0.0, min(1000.0, x1) - max(0.0, x0)) / 1_000_000.0
+            if area >= 0.95 or region.get("scope") == "global_range":
+                continue
+            region_ids = {str(value) for value in (region.get("evidence") or [])}
+            if local_evidence_ids & region_ids:
+                grounded = True
+                break
+        if not grounded:
+            issues.append("tampered_without_local_region")
+        cited_candidates = _cited_local_candidates(
+            regions, candidates or [])
+        if candidates and not any(
+                _candidate_is_strong(item) for item in cited_candidates):
+            issues.append("tampered_without_strong_candidate")
+
+    if not issues:
+        return None
+    return {
+        "issues": sorted(set(issues)),
+        "tools": [_expert_label(source, tool_names) for source in local_sources],
+        "evidence_ids": [measured_sources[source] for source in local_sources],
+        "evidence": evidence,
+    }
+
+
 _LOCAL_EXPLANATION_PATTERNS = {
     "location": re.compile(
         r"(位置|区域|部位|热区|响应|坐标|归一化|bbox|\[\s*\d+\s*,\s*\d+|"
@@ -490,6 +696,13 @@ _EXCLUSION_BASIS = re.compile(
     r"(水印|自然边缘|自然纹理|自然过渡|压缩|块效应|噪点|阴影|光照|背景|"
     r"接缝|纹理|边缘|过渡|模糊|JPEG|logo|watermark|compression|"
     r"texture|edge|shadow|lighting|background|boundary|transition)", re.I)
+# Generic stale-status wording, e.g. "局部编辑未测量" after TruFor/PIM have
+# already been measured.  Tool-specific matches are handled separately.
+_LOCAL_MISSING_GENERIC = re.compile(
+    r"(局部(?!工具)(?:编辑|篡改|证据|判断)?[，,、\s]{0,4}"
+    r"(?:尚未|未|没有|并未|不曾)(?:测量|验证|执行)|"
+    r"(?:尚未|未|没有|并未|不曾)(?:测量|验证|执行)[，,、\s]{0,4}"
+    r"局部(?:编辑|篡改|证据|判断))", re.I)
 
 
 def _candidate_segment_has_reference(segment: str, candidate: dict) -> bool:
@@ -819,7 +1032,8 @@ def _same_region_correction(findings: List[dict]) -> str:
     lines.append(
         "请分别说明 TruFor 和 PIM 各自在哪一区域测到了什么；只有实际热区"
         "交集才能写成同区一致支持。单专家证据仍可独立支持结案，不要把另一位"
-        "专家的不同热区借给该候选。请重新输出最终 verdict；不要再调用专家；"
+        "专家的不同热区借给该候选。请输出简短的 <reasoning> 和完整的 "
+        "<verdict>；也接受结构完整、可解析的裸 <verdict>。不要再调用专家；"
         "最终标签由你决定。]")
     return "\n".join(lines)
 
@@ -1132,10 +1346,23 @@ class ForensicStateMachine:
         # Legacy audit fields retain their own entries for existing readers.
         last_check_checks: List[dict] = []
         closing_consistency_checks: List[dict] = []
+        local_closing_check_sent = False
         # LAST CHECK may now run on every legal verdict, but the same
         # substantive issue is fed back only once for the same evidence state.
         last_check_seen_issues: set = set()
         last_check_unresolved: List[dict] = []
+        # Final label consistency is independent of LAST CHECK and of its
+        # feedback dedup set.  A conflict is fed back once while budget
+        # remains; a remaining conflict is recorded, never silently changed.
+        verdict_validation_checks: List[dict] = []
+        verdict_validation_original_output: Optional[str] = None
+        verdict_validation_original_verdict: Optional[str] = None
+        verdict_validation_original_local: Optional[str] = None
+        verdict_validation_feedback: Optional[str] = None
+        verdict_validation_pending = False
+        status_rewrite_pending = False
+        verdict_validation_corrected = False
+        verdict_validation_failed = False
         # Candidate IDs are stable across local-expert returns in one session.
         candidate_history: List[dict] = []
         # Evidence-return hints: candidates that appeared or changed after a
@@ -1182,7 +1409,12 @@ class ForensicStateMachine:
         # forced-conclusion turn that budget halting triggers.
         while model_turn_count < MAX_MODEL_TURNS + 1:
             # 4a. Get MLLM response
-            raw_output = self._mllm.generate(image_path, conversation)
+            raw_output = self._generate_model(
+                image_path, conversation,
+                protocol_mode=("final" if (verdict_validation_pending
+                                           or status_rewrite_pending)
+                               else "normal"))
+            status_rewrite_pending = False
             model_turn_count += 1
 
             # Log the assistant turn
@@ -1278,6 +1510,29 @@ class ForensicStateMachine:
                 calls, candidate_verdict = [], None
             else:
                 calls = action["calls"]
+
+            # A final-consistency correction accepts a rewritten verdict only.
+            # Refuse a tool call before the executor runs, so the gate cannot
+            # trigger an extra expert call.
+            if verdict_validation_pending and calls:
+                verdict_validation_checks.append({
+                    "turn": model_turn_count,
+                    "status": "tool_call_refused",
+                    "candidate_verdict": (candidate_verdict or {}).get("verdict"),
+                    "candidate_local": (candidate_verdict or {}).get(
+                        "local_manipulation"),
+                    "reason": "validation_correction_accepts_verdict_only",
+                })
+                note = (
+                    "[System: 最终裁决一致性校验轮只接受结案标签，不接受新的"
+                    "专家调用；本轮工具调用未执行。请基于已有证据重写 "
+                    "<reasoning>、report、synthesis 和 <verdict>，不要输出 "
+                    "<call_x>。控制器不修改你的标签。]"
+                )
+                self._logger.add_system_message(note)
+                conversation.append({"from": "user", "value": note})
+                previous_action = None
+                continue
 
             # Audit the natural-language explanation after a local return.
             # This deliberately does NOT gate the action: no fixed heading or
@@ -1604,18 +1859,24 @@ class ForensicStateMachine:
                                 render_region = getattr(
                                     expert, "render_region_artifacts", None)
                                 if callable(render_region):
-                                    # No bbox means no model-selected region.
-                                    # Let TruFor choose a high-response crop from
-                                    # the existing map.  The old peak-only crop
-                                    # covered 26-52% of the edited mask in the
-                                    # 2026-11-28 validation; the new crop covers
-                                    # the high-response bounding box.  A model
-                                    # bbox still selects its diagnostic crop.
-                                    region_arg = (abs_bbox if rel_bbox is not None
-                                                  else None)
-                                    normalized_arg = (
-                                        transform.get("region_normalized_1000")
-                                        if rel_bbox is not None else None)
+                                    # Deep mode anchors the visual crop on the
+                                    # expert's own high-response candidate, not
+                                    # on a model-supplied bbox: a wrong pre-call
+                                    # bbox made the model describe unrelated
+                                    # content.  Fast mode keeps its historical
+                                    # delivery (requested bbox when present) so
+                                    # this integration does not change fast.
+                                    if self._request_mode == "deep":
+                                        region_arg = None
+                                        normalized_arg = None
+                                    else:
+                                        region_arg = (
+                                            abs_bbox if rel_bbox is not None
+                                            else None)
+                                        normalized_arg = (
+                                            transform.get(
+                                                "region_normalized_1000")
+                                            if rel_bbox is not None else None)
                                     panels, model_layout = render_region(
                                         img, region_arg, normalized_arg)
                             for panel_name, panel_image in panels.items():
@@ -1641,6 +1902,20 @@ class ForensicStateMachine:
                         elif len(artifact_rels) > 1:
                             # Fallback for experts without a region renderer.
                             evidence_token["visual_artifacts"] = artifact_rels[1:]
+
+                    if self._request_mode == "deep" and artifact_rels:
+                        # Keep the real filesystem path and the anonymous
+                        # model-visible path together in the internal token.
+                        # The model sees only the latter; image loading below
+                        # still uses `artifact_rels`.
+                        evidence_token["artifact_display_map"] = [
+                            {
+                                "actual": str(rel),
+                                "visible": EvidenceTokenizer.visible_artifact_path(
+                                    str(rel), evidence_token.get("evidence_id")),
+                            }
+                            for rel in artifact_rels
+                        ]
 
                     # New evidence presentation: when the model supplied a
                     # concrete suspicious bbox and the expert exposes the
@@ -2142,6 +2417,82 @@ class ForensicStateMachine:
                             f"说明为什么现有证据足以带着这个不确定性结案，以及"
                             f"该测量为什么不会改变结论。调用仍由你选择。]"
                         )
+                        review_notes.append(note)
+                # Measured local tools must not be described as missing, and a
+                # local Tampered label must be grounded in a local candidate.
+                # This is the §14.113.2 closure check for stale pre-local text
+                # (eb_gen_026_bird__edited) and full-image "local" bboxes.
+                measured_local_sources = [
+                    source for source in measured_sources
+                    if self._capability_key(source) == "local_manipulation"]
+                if (HALTING_POLICY == "v3" and accepted
+                        and self._last_check
+                        and self._request_mode == "deep"
+                        and not local_closing_check_sent
+                        and measured_local_sources
+                        and model_turn_count <= MAX_MODEL_TURNS):
+                    local_gap = _local_closing_gap(
+                        raw_output, candidate_verdict, measured_local_sources,
+                        measured_sources, self._call_by_source,
+                        _latest_candidate_regions(evidence_chain))
+                    if local_gap:
+                        issue_key = _last_check_issue_key(
+                            "local_closing", ",".join(local_gap["issues"]),
+                            evidence_key, tuple(local_gap["tools"]))
+                        if issue_key in last_check_seen_issues:
+                            local_gap = None
+                    if local_gap:
+                        local_closing_check_sent = True
+                        status_rewrite_pending = True
+                        last_check_seen_issues.add(issue_key)
+                        check = {
+                            "turn": model_turn_count,
+                            "mode": "deep",
+                            "kind": "local_closing",
+                            "candidate_verdict": (
+                                candidate_verdict or {}).get("verdict"),
+                            "issues": local_gap["issues"],
+                            "tools": local_gap["tools"],
+                            "evidence_ids": local_gap["evidence_ids"],
+                            "evidence": local_gap["evidence"],
+                            "after_check": "awaiting",
+                        }
+                        last_check_checks.append(check)
+                        sentences = []
+                        tools_text = "、".join(
+                            f"`{name}`" for name in local_gap["tools"])
+                        if "measured_tool_reported_missing" in local_gap["issues"]:
+                            stale = [
+                                str(item.get("phrase") or "").strip()
+                                for item in local_gap.get("evidence") or []
+                                if str(item.get("phrase") or "").strip()]
+                            sentences.append(
+                                f"本轮已测量局部工具 {tools_text}"
+                                f"（{', '.join(local_gap['evidence_ids'])}），"
+                                "但你的结案文本把它写成未调用或未测量。"
+                                + (f" 具体问题表述：{'；'.join(stale)}。"
+                                   if stale else "")
+                                + " 请删除这类表述，明确写出已测量的工具和"
+                                  "evidence_id；不得保留“局部编辑未测量”"
+                                  "这类与 tool_status 冲突的句子。")
+                        if "tampered_without_local_region" in local_gap["issues"]:
+                            sentences.append(
+                                "你的局部结论是 Tampered，但 suspicious_regions "
+                                "没有引用局部候选 bbox 和局部 evidence_id；"
+                                "全图 bbox 或只有整图证据不算局部定位。")
+                        if "tampered_without_strong_candidate" in local_gap["issues"]:
+                            sentences.append(
+                                "局部 Tampered 的候选未达到强档：TruFor 需响应"
+                                "≥0.75 且同区可靠性≥0.60；PIM-only 需响应≥0.90，"
+                                "或有同区强 TruFor 支持。")
+                        note = (
+                            "[System: LAST CHECK（深判局部结案复核）："
+                            + "".join(sentences)
+                            + " 请按最新工具状态重写结案文本，并明确回答已投递的"
+                            "主要局部候选：采纳则保留局部 bbox 和局部 evidence_id；"
+                            "不能采纳则改为 Uncertain 或 Not tampered，并说明原图"
+                            "中哪个具体结构能解释该候选。不得把已测工具写成未调用。"
+                            "最终结论仍由你决定。]")
                         review_notes.append(note)
                 # Fixed fast-mode Real review.  A low whole-image score only
                 # supports a real-photograph tendency; it cannot answer local
@@ -2658,6 +3009,67 @@ class ForensicStateMachine:
                     joint_fields, joint_issues = {}, []
                 joint_issues.extend(f"certainty: {problem}"
                                     for problem in certainty_problems)
+                # Final label consistency gate.  This is independent of
+                # LAST CHECK and its dedup set: a local Tampered label must
+                # co-occur with overall Fake.  The gate asks the MLLM to
+                # rewrite once; if the conflict remains it records failure
+                # and keeps the model's output unchanged.
+                validation_local = (
+                    joint_fields.get("local_manipulation")
+                    or model_candidate.get("local_manipulation"))
+                validation_conflict = bool(
+                    str(validation_local or "").strip().lower() == "tampered"
+                    and final_label != "Fake")
+                if (HALTING_POLICY == "v3"
+                        and self._request_mode == "deep"
+                        and self._has_local_capability()):
+                    if validation_conflict:
+                        if verdict_validation_original_output is None:
+                            verdict_validation_original_output = final_output
+                            verdict_validation_original_verdict = final_label
+                            verdict_validation_original_local = validation_local
+                        if model_turn_count < MAX_MODEL_TURNS:
+                            feedback = _final_validation_feedback(
+                                final_label, str(validation_local))
+                            verdict_validation_feedback = feedback
+                            verdict_validation_pending = True
+                            verdict_validation_checks.append({
+                                "turn": model_turn_count,
+                                "status": "correcting",
+                                "candidate_verdict": final_label,
+                                "candidate_local": validation_local,
+                                "reason": "local_tampered_overall_not_fake",
+                                "feedback": feedback,
+                            })
+                            self._logger.add_system_message(feedback)
+                            conversation.append({
+                                "from": "user", "value": feedback})
+                            previous_action = None
+                            continue
+                        verdict_validation_failed = True
+                        verdict_validation_pending = False
+                        verdict_validation_checks.append({
+                            "turn": model_turn_count,
+                            "status": "failed",
+                            "candidate_verdict": final_label,
+                            "candidate_local": validation_local,
+                            "reason": "budget_exhausted",
+                            "feedback": None,
+                        })
+                    else:
+                        if verdict_validation_pending:
+                            verdict_validation_corrected = True
+                        verdict_validation_checks.append({
+                            "turn": model_turn_count,
+                            "status": ("pass_after_correction"
+                                       if verdict_validation_corrected
+                                       else "pass"),
+                            "candidate_verdict": final_label,
+                            "candidate_local": validation_local,
+                            "reason": None,
+                            "feedback": None,
+                        })
+                        verdict_validation_pending = False
                 # Review flags only; the model's bbox is preserved verbatim.
                 map_stats = next(
                     (token.get("map_stats") for token in evidence_chain
@@ -2771,6 +3183,33 @@ class ForensicStateMachine:
                     if report_text else tool_status["text"])
                 candidate_assessment = _candidate_assessment_audit(
                     final_output, _latest_candidate_regions(evidence_chain))
+                validation_payload = None
+                if (HALTING_POLICY == "v3"
+                        and self._request_mode == "deep"
+                        and self._has_local_capability()):
+                    validation_status = (
+                        "failed" if verdict_validation_failed
+                        else "pass_after_correction"
+                        if verdict_validation_corrected else "pass")
+                    validation_payload = {
+                        "status": validation_status,
+                        "checks": list(verdict_validation_checks),
+                        "original_output": verdict_validation_original_output,
+                        "original_verdict": verdict_validation_original_verdict,
+                        "original_local": verdict_validation_original_local,
+                        "final_output": final_output,
+                        "final_verdict": final_label,
+                        "final_local": (
+                            joint_fields.get("local_manipulation")
+                            or model_candidate.get("local_manipulation")),
+                        "local_downgrade": bool(
+                            verdict_validation_original_local == "Tampered"
+                            and str(joint_fields.get("local_manipulation")
+                                    or model_candidate.get(
+                                        "local_manipulation") or "")
+                            .strip().lower() != "tampered"),
+                        "feedback": verdict_validation_feedback,
+                    }
                 final_verdict = {
                     "verdict": final_label,
                     # Was this label the model's own conclusion, or the
@@ -2805,6 +3244,10 @@ class ForensicStateMachine:
                        if self._request_mode == "deep"
                        and self._has_local_capability() else {}),
                     **joint_fields,
+                    **({"verdict_validation": validation_payload,
+                        "verdict_validation_failed": bool(
+                            verdict_validation_failed)}
+                       if validation_payload is not None else {}),
                     # 参考后验与预计收益只属于 v1/v2 复算；v3 里这些字段**不出现**，
                     # 而不是写成 0.5/0.0 那种"看起来像算过"的缺省值。
                     **({
@@ -2913,6 +3356,43 @@ class ForensicStateMachine:
                 "report": "分析过程异常终止，无法做出确定结论。",
             }
 
+        # A budget/conflict fallback can bypass the normal adoption block.
+        # Apply the same hard consistency audit there and record it, without
+        # changing labels.  Normal paths already carry a validation payload.
+        if (HALTING_POLICY == "v3"
+                and self._request_mode == "deep"
+                and self._has_local_capability()
+                and isinstance(final_verdict, dict)
+                and "verdict_validation" not in final_verdict):
+            fallback_local = final_verdict.get("local_manipulation")
+            fallback_conflict = bool(
+                str(fallback_local or "").strip().lower() == "tampered"
+                and final_verdict.get("verdict") != "Fake")
+            checks = [{
+                "turn": model_turn_count,
+                "status": "failed" if fallback_conflict else "pass",
+                "candidate_verdict": final_verdict.get("verdict"),
+                "candidate_local": fallback_local,
+                "reason": ("local_tampered_overall_not_fake"
+                           if fallback_conflict else None),
+                "feedback": None,
+            }]
+            final_verdict["verdict_validation"] = {
+                "status": "failed" if fallback_conflict else "pass",
+                "checks": checks,
+                "original_output": (verdict_validation_original_output
+                                    or final_output),
+                "original_verdict": (verdict_validation_original_verdict
+                                     or final_verdict.get("verdict")),
+                "original_local": (verdict_validation_original_local
+                                   or fallback_local),
+                "final_output": final_output,
+                "final_verdict": final_verdict.get("verdict"),
+                "final_local": fallback_local,
+                "local_downgrade": False,
+                "feedback": None,
+            }
+            final_verdict["verdict_validation_failed"] = fallback_conflict
         # The controller is the sole writer of the compatibility field.  It
         # copies the adopted overall verdict into whole_image_generation for
         # every new deep session, including budget/conflict fallbacks.
@@ -3196,12 +3676,13 @@ class ForensicStateMachine:
 
     def _deep_local_evidence_note(self, evidence_chain: List[dict],
                                   source: str) -> Optional[dict]:
-        """Deep-only note tying the returned candidates to local editing.
+        """One deep local return, with own/other candidate attribution.
 
-        It reuses the same candidate fields as fast mode but keeps the deep
-        joint schema: whole-image origin stays independent, and the model
-        still chooses whether to call, close, or abstain.  No mask or ground
-        truth is read.
+        PIM is often called after TruFor.  The candidate list attached to the
+        PIM token is merged, so its first candidate may belong only to TruFor.
+        This note therefore separates the current expert's own candidates from
+        previously measured experts' candidates.  Same-region wording is only
+        emitted when the two own hotspots actually intersect.
         """
         token = next(
             (item for item in reversed(evidence_chain)
@@ -3210,90 +3691,266 @@ class ForensicStateMachine:
             None)
         if token is None:
             return None
+        tool_id = self._tool_id(source)
+        display = {"pim": "PIM", "trufor": "TruFor"}.get(
+            tool_id, str(tool_id).upper())
+
+        def display_for(expert: str) -> str:
+            return {"pim": "PIM", "trufor": "TruFor"}.get(
+                expert, str(expert).upper())
+
+        visible = EvidenceTokenizer.model_visible(
+            token, request_mode="deep")
         candidates = [
-            item for item in (token.get("candidate_regions") or [])
+            item for item in (visible.get("candidate_regions") or [])
             if isinstance(item, dict) and _candidate_is_local(item)]
-        if not candidates:
-            return None
-        top = candidates[0]
+        own = [item for item in candidates if item.get("own_evidence")]
+        other_in_token = [
+            item for item in candidates if item.get("other_expert_only")]
+        candidate_status = visible.get("candidate_status") or {}
+
+        def fmt(item: dict, expert: str) -> str:
+            per_source = item.get("per_source") or {}
+            data = per_source.get(expert) or {}
+            bbox = (data.get("bbox_normalized_1000")
+                    or item.get("bbox_normalized_1000"))
+            mean = data.get("mean_response")
+            if mean is None:
+                mean = item.get("mean_response")
+            mean_band = (data.get("mean_response_band")
+                         or item.get("mean_response_band"))
+            area = data.get("area_fraction")
+            if area is None:
+                area = item.get("area_fraction")
+            head = (f"{item.get('candidate_id') or '候选'} · "
+                    f"{display_for(expert)}")
+            parts = []
+            if isinstance(mean, (int, float)):
+                parts.append(f"响应 {float(mean):.3f}"
+                             f"（{mean_band or '未分档'}）")
+            else:
+                parts.append("响应 不可用")
+            if expert == "trufor":
+                reliability = data.get("reliability")
+                if reliability is None:
+                    reliability = item.get("reliability")
+                reliability_band = (data.get("reliability_band")
+                                    or item.get("reliability_band"))
+                if isinstance(reliability, (int, float)):
+                    parts.append(f"同区可靠性 {float(reliability):.3f}"
+                                 f"（{reliability_band or '未分档'}）")
+                else:
+                    parts.append("同区可靠性 不可用")
+            parts.append(f"bbox {bbox}")
+            if isinstance(area, (int, float)):
+                parts.append(f"占全图 {float(area) * 100:.1f}%")
+            if expert == "pim":
+                position = (data.get("position_hint")
+                            or item.get("position_hint"))
+                if position:
+                    parts.append(f"位置 {position}")
+            return head + "：" + "，".join(parts)
+
+        image_line = ""
+        if tool_id == "trufor":
+            raw = token.get("raw_metric")
+            image_band = (visible.get("score") or {}).get("band_note")
+            if isinstance(raw, (int, float)) and image_band:
+                image_line = (f"本次 `trufor` 图级异常分数 "
+                              f"{float(raw):.4f}（{image_band}）。")
+        elif tool_id == "pim":
+            image_line = "PIM 无图级分数、无独立可靠性图。"
+
+        if not own:
+            other_text = ""
+            if other_in_token:
+                other = other_in_token[0]
+                other_expert = next(
+                    (expert for expert in (other.get("sources") or [])
+                     if expert != tool_id), "其他专家")
+                other_text = (
+                    " 现有候选 " + fmt(other, other_expert)
+                    + " 属于已测的其他专家，不能算作 "
+                    + f"{display} 的确认。")
+            else:
+                other_text = " 当前没有该专家自己的高响应候选。"
+            if tool_id == "pim":
+                status_line = (
+                    " PIM 未在该区域提供佐证。已有 TruFor 证据仍按其区域"
+                    "响应和同区可靠性判断。")
+            elif tool_id == "trufor":
+                status_line = (
+                    " TruFor 未在该区域提供佐证。已有 PIM 证据仍按其区域"
+                    "响应判断。")
+            else:
+                status_line = (
+                    f" {display} 未在该区域提供佐证；已有其他局部专家的"
+                    "证据仍按其区域响应判断。")
+            note = (
+                "[System: 深判局部证据提示：本次 `"
+                + tool_id
+                + "` 已测。"
+                + other_text
+                + status_line
+                + "]")
+            return {
+                "note": note,
+                "source": source,
+                "tool": tool_id,
+                "candidate_id": None,
+                "bbox_normalized_1000": None,
+                "sources": [],
+                "mean_response": None,
+                "reliability": None,
+                "area_fraction": None,
+                "other_candidates": len(other_in_token),
+                "candidate_status": candidate_status.get("status"),
+                "followup_candidates": [],
+                "followup_candidate_ids": [],
+            }
+
+        top = own[0]
         bbox = top.get("bbox_normalized_1000")
-        sources = "、".join(
-            str(item) for item in (top.get("sources") or [])) or "未知"
-        mean = top.get("mean_response")
-        reliability = top.get("reliability")
-        area = top.get("area_fraction")
-        mean_text = f"{float(mean):.3f}" if isinstance(mean, (int, float)) else "不可用"
-        reliability_text = (
-            f"{float(reliability):.3f}"
-            if isinstance(reliability, (int, float)) else "不可用")
-        area_text = (
-            f"{float(area) * 100:.1f}%"
-            if isinstance(area, (int, float)) else "未知")
-        candidate_text = (
-            f"{top.get('candidate_id') or '候选'}（bbox {bbox}，来源 {sources}，"
-            f"平均响应 {mean_text}，同区可靠性 {reliability_text}，"
-            f"高响应面积 {area_text}）")
-        if len(candidates) > 1:
-            candidate_text += f"；另有 {len(candidates) - 1} 个较小候选"
+        parts = [f"本次 `{tool_id}` 返回主要候选（本专家自有）"
+                 f"{fmt(top, tool_id)}。"]
+        if len(own) > 1:
+            parts.append(f"另有 {len(own) - 1} 个自有候选。")
+
+        # Cross-expert candidates that are present in this merged candidate.
+        per_source = top.get("per_source") or {}
+        cross_experts = [
+            expert for expert in per_source if expert != tool_id]
+        overlap_iou = top.get("cross_expert_overlap_iou")
+        if cross_experts:
+            for expert in cross_experts:
+                parts.append(fmt(top, expert) + "。")
+            if isinstance(overlap_iou, (int, float)) and overlap_iou > 0:
+                overlap_bbox = top.get("cross_expert_overlap_bbox")
+                parts.append(
+                    "两位专家的自有热区实际相交，mask IoU "
+                    f"{float(overlap_iou):.3f}"
+                    + (f"，交叠 bbox {overlap_bbox}" if overlap_bbox else "")
+                    + "；可作为同区响应。")
+            else:
+                parts.append(
+                    "当前候选没有记录到与上述专家的同区 mask 交叠，不能"
+                    "写成同区共同支持。")
+        else:
+            # The current token may only carry its own candidate; look for
+            # another measured local expert's own candidate in the chain.
+            other_own = []
+            for other_token in evidence_chain:
+                if other_token is token:
+                    continue
+                if other_token.get("status") == "failed":
+                    continue
+                if self._capability_key(other_token.get("source")) != \
+                        "local_manipulation":
+                    continue
+                other_tool = self._tool_id(other_token.get("source"))
+                other_visible = EvidenceTokenizer.model_visible(
+                    other_token, request_mode="deep")
+                for item in other_visible.get("candidate_regions") or []:
+                    if not isinstance(item, dict):
+                        continue
+                    if other_tool in (item.get("sources") or []):
+                        other_own.append((other_tool, item))
+                        break
+            if other_own:
+                other_tool, other_item = other_own[0]
+                parts.append(
+                    f"此前已测 {display_for(other_tool)} 的自有候选："
+                    + fmt(other_item, other_tool) + "。")
+                if isinstance(overlap_iou, (int, float)) and overlap_iou > 0:
+                    parts.append(
+                        "两位专家的自有热区实际相交，mask IoU "
+                        f"{float(overlap_iou):.3f}；可作为同区响应。")
+                else:
+                    parts.append(
+                        "当前候选没有记录到与该候选的同区 mask 交叠，不能"
+                        "写成同区共同支持。")
+            else:
+                parts.append(
+                    "本次没有其他已测局部专家的自有候选，不能声称两位同区。")
+
+        # Keep the existing review-return candidate merge.  It is a new or
+        # updated candidate, not a second confirmation of the main one.
         followup = token.get("candidate_followup_hint") or {}
         followup_candidates = [
             item for item in (followup.get("candidates") or [])
             if isinstance(item, dict)]
-        # If the review-return hint only repeats the main candidate, the main
-        # line above already carries it.  Repeat only genuinely new/updated
-        # candidates; otherwise the duplicate reads like a second candidate
-        # and can push the model away from the strong-response principle.
         new_followup = [
             item for item in followup_candidates
             if not (item.get("candidate_id") == top.get("candidate_id")
                     and item.get("bbox_normalized_1000") == bbox)]
-        review_text = ""
         if followup_candidates and not new_followup:
-            review_text = "；本次为复核后返回，主要候选同上。"
+            parts.append("本次为复核后返回，主要候选同上。")
         elif new_followup:
-            parts = []
+            review_parts = []
             for item in new_followup:
                 item_sources = "/".join(
                     str(value) for value in (item.get("sources") or [])) or "未知"
                 item_mean = item.get("mean_response")
                 item_reliability = item.get("reliability")
-                parts.append(
+                review_parts.append(
                     f"{item.get('candidate_id')}（bbox "
                     f"{item.get('bbox_normalized_1000')}，来源 {item_sources}，"
                     f"平均响应 {item_mean if isinstance(item_mean, (int, float)) else '不可用'}，"
                     f"同区可靠性 {item_reliability if isinstance(item_reliability, (int, float)) else '不可用'}）")
-            review_text = (
-                "；复核后新增/更新候选：" + "；".join(parts)
+            parts.append(
+                "复核后新增/更新候选：" + "；".join(review_parts)
                 + "。这些候选只是证据引用，不是标签；仍按上述同区证据原则"
                 "判断，不要求两位专家同时响应。")
-        note = (
-            "[System: 深判局部证据提示：本次 `"
-            + self._tool_id(source)
-            + "` 返回主要候选 " + candidate_text
-            + (review_text or "。") + "请结合原图说明该热区"
-            "对应什么内容、这份证据是否支持局部编辑，再按现有协议只输出"
-            "一个动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果"
-            "没有能解释该响应的具体同区反证，一位专家即可支持局部 "
-            "Tampered、总体 Fake。PIM 按热图和对应内容判断；两位局部专家"
-            "在同一区域的真实响应可以增强证据。原图肉眼难以辨认具体改动"
-            "时，可以如实写入报告，同时给出专家支持的区域和局部 Tampered "
-            "结论；无需编造可见痕迹或编辑手法。总体 verdict 是唯一的整图"
-            "真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake，"
-            "不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不排除局部篡改。"
-            "若要排除强响应，请说明原图中哪个具体结构能"
-            "解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测或"
-            "判 Uncertain。]")
+
+        parts.append(
+            "分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合"
+            "原图和具体反证作出，不能把分档当作标签。"
+            "TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释"
+            "该响应的具体同区反证，一位专家即可支持局部 Tampered、总体 "
+            "Fake。TruFor 图级分数偏低时，仍要检查具体候选的响应位置、"
+            "同区可靠性和原图内容。PIM 按热图和对应内容判断；只有两位专家"
+            "各自的自有热区实际相交时，才能写成同区共同增强；无同区交叠时"
+            "只按各自候选分别判断。两位专家的热区重叠只说明响应指向同一"
+            "区域，还要看该区域是内容编辑、水印还是已有结构；排除时说明"
+            "原图中哪个结构能解释热区的位置和形状。对影响裁决的候选，写清"
+            "原图是什么区域、专家测到了什么、为什么采纳或排除。具体内容"
+            "区域有充分专家证据时，即使肉眼看不出修改过程，也可以判局部 "
+            "Tampered；无需编造可见痕迹或编辑手法。不能把“生成过程/"
+            "生成纹理/画面自然”当作解释热区的具体同区结构；若无法指出"
+            "原图中的具体物体、边界、文字或水印，强自有候选（区域响应"
+            "明显/很强且同区可靠性较高/高）应支持局部 Tampered。若确有"
+            "可见水印、logo、时间戳、边框、文字或已有物体边界能解释热区"
+            "的位置和形状，仍可按该结构排除。总体 verdict 是唯一的"
+            "整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 "
+            "Fake，不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不"
+            "排除局部篡改。PROBE 足以支持总体 Fake 时，局部编辑仍要独立"
+            "判断；若仍有具体疑点且另一位局部专家可能改变局部结论，由你"
+            "决定是否补测。结案理由引用最新工具状态，明确区分「已测但证据"
+            "有限」和「未调用」。若要排除强响应，请说明原图中哪个具体结构"
+            "能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测"
+            "或判 Uncertain。"
+            "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；"
+            "局部 Tampered 必须由局部工具的自有候选和同区内容证据支持。"
+            "PIM 没有图级分数不等于没有局部证据；其热图仍须按同区内容"
+            "判断，不能以“无图级分数”为由跳过。"
+            f"本轮必须在 verdict 中明确回答主要自有候选 "
+            f"{top.get('candidate_id') or '该候选'}：采纳则 "
+            "local_manipulation=Tampered；排除则写出原图中能解释其位置和"
+            "形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明"
+            "缺少什么。不得只写“局部无证据支持”。")
+        note = "[System: 深判局部证据提示：" + image_line + "".join(parts) + "]"
         return {
             "note": note,
             "source": source,
-            "tool": self._tool_id(source),
+            "tool": tool_id,
             "candidate_id": top.get("candidate_id"),
             "bbox_normalized_1000": bbox,
             "sources": list(top.get("sources") or []),
-            "mean_response": mean,
-            "reliability": reliability,
-            "area_fraction": area,
-            "other_candidates": max(0, len(candidates) - 1),
+            "mean_response": top.get("mean_response"),
+            "reliability": top.get("reliability"),
+            "area_fraction": top.get("area_fraction"),
+            "other_candidates": len(other_in_token),
+            "candidate_status": candidate_status.get("status"),
             "followup_candidates": followup_candidates,
             "followup_candidate_ids": [
                 item.get("candidate_id") for item in followup_candidates],
@@ -3607,14 +4264,46 @@ class ForensicStateMachine:
             body += summary + "。"
         return f"{body}{tail}]"
 
+    def _generate_model(self, image_path: str,
+                        conversation: List[Dict[str, str]],
+                        protocol_mode: str = "normal") -> str:
+        """Call generate with protocol_mode when the client supports it.
+
+        Test doubles and older clients keep their two-argument signature; the
+        real Qwen client carries the mode into parser validation and retry
+        wording.
+        """
+        try:
+            params = inspect.signature(self._mllm.generate).parameters
+        except (TypeError, ValueError):
+            params = {}
+        if "protocol_mode" in params:
+            return self._mllm.generate(
+                image_path, conversation, protocol_mode=protocol_mode)
+        return self._mllm.generate(image_path, conversation)
+
+    @staticmethod
+    def _final_output_contract() -> str:
+        return (
+            "[System: 结案输出格式：本轮只重写裁决，请输出简短的 <reasoning> "
+            "和完整的 <verdict>；如果直接返回结构完整、可解析的裸 <verdict> "
+            "也可以接受。不要输出 <call_*>，不要调用任何专家。]"
+        )
+
     def _request_conclusion(
-        self, image_path: str, conversation: List[Dict[str, str]], note: str
+        self, image_path: str, conversation: List[Dict[str, str]], note: str,
+        protocol_mode: str = "final",
     ) -> str:
         """Inject a system note and ask the MLLM for its final verdict turn."""
         self._logger.add_system_message(note)
         conversation.append({"from": "user", "value": note})
+        if protocol_mode == "final":
+            contract = self._final_output_contract()
+            self._logger.add_system_message(contract)
+            conversation.append({"from": "user", "value": contract})
 
-        output = self._mllm.generate(image_path, conversation)
+        output = self._generate_model(
+            image_path, conversation, protocol_mode=protocol_mode)
         self._logger.add_conversation_turn("gpt", output)
         conversation.append({"from": "gpt", "value": output})
         return output

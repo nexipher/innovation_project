@@ -11372,3 +11372,245 @@ trace 和评测脚本留在实验分支 `exp/base-eval-20261208`（结果提交
    图上的局部误报（新增 26/80）；（c）EditBench 生成底图的总体真假、
    generated original 的局部误报和水印处理。本轮固定 main 推理逻辑，
    不改投递、不改结案规则、不启动 SFT。
+
+## §14.127 深判新 Base 整合与 60 图回归（2026-12-12）
+
+1. **新分支与基线**：从最新 `origin/main`（`c6a644dc`）建立
+   `codex/deep-base-integration`；以 §14.113.2 运行时（`9787587f`）的深判提示、
+   局部采纳/补测/结案策略和 PROBE/TruFor/PIM 自主工具池为基线，选择性迁入
+   §14.113.1 的候选归属、稳定候选 ID、TruFor/PIM 自有候选与分数分档。
+   快判提示、投递和默认配置保持 main 不变；不合并整个
+   `codex/deep-evidence-review` 实验分支。
+
+2. **工程修复（与实验策略分开）**：
+   - §14.117 证据路径稳定化：模型可见 `visual_artifacts` 只给 basename，
+     trace/内部 token 保留完整路径；不迁入 Thinking 推理改动。
+   - §14.121 最终标签一致性：每次采纳最终裁决前检查
+     `local_manipulation=Tampered → verdict=Fake`，独立于 LAST CHECK 和反馈去重；
+     有预算时只让 MLLM 重写结案，不执行新工具；预算耗尽仍冲突时记录
+     `verdict_validation_failed` 并保留原始输出，不静默改标签。
+   - §14.124 专家候选裁剪对齐：TruFor/PIM 的原图、异常图和可靠性图使用专家
+     实际候选区域裁剪；不迁入 25% 外扩、空间分析提示或可靠性四档。
+
+3. **明确不迁入**：§14.114/§14.115 的控制器精简/提示压缩、Thinking 实验、
+   §14.119 实验提示、§14.124 的 25% 上下文/整物体/三层空间提示、§14.125 的
+   可靠性采纳与 PIM 触发提示。保留其历史数据，不把实验分支直接合并。
+
+4. **60 图回归**：原 60 张 JPEG-q95 开发图，Qwen3-VL-8B-Instruct 原版 Base，
+   greedy、non-thinking、max_new_tokens=1024；PROBE/TruFor/PIM 自主调用，
+   FIRST LOOK off、LAST CHECK on、candidate_exclusion on、上下文外扩 0；
+   复用 baseline60 专家缓存，只重新执行 MLLM 决策。记录 GPU、配置、实际提示词、
+   代码版本、耗时和失败。
+
+5. **对照与交付**：按 sample_id 读取 §14.100/§14.113.1/§14.113.2/§14.113.4/
+   §14.115（§14.120 完整 60）和本轮原始 records，不重跑历史版本；报告总体/
+   局部/五数据集/工具调用/PIM 复核/LAST CHECK/校验/性能，并列出相对 main 和
+   §14.113.2 的新增判对、误报、弃权、局部检出及定位变化。同步列出固定三专家、
+   单 PROBE、单 TruFor、单 PIM 的已有 60 图结果作为参考。
+   保存 records/traces/run config/prompt/comparison/report，更新 plan、
+   KNOWN_ISSUES、操作日志，提交推送；**本轮停止，不合并 main，不跑 200/训练/
+   SFT，不改 synthesis**。
+
+### §14.127 代码整合（已完成，60 图结果见下）
+
+- 新分支 `codex/deep-base-integration` 从 `origin/main` `c6a644dc` 建立；没有合并
+  `codex/deep-evidence-review` 整个实验分支。
+- 选择性迁入：
+  - `522ef571` / `07cfd838`：§14.113.1 候选归属、稳定候选 ID、TruFor/PIM 自有候选
+    与分数/可靠性分档；
+  - `ee3ceac3`：§14.113.2 深判局部采纳、补测与结案；
+  - `d0484039`：本分支整合提交，加入 §14.117 basename 证据路径（仅 deep）、
+    §14.121 最终标签一致性门和 §14.124 专家候选裁剪（仅 deep）；
+  - `cde5813c`：run_deep_eval7 记录 `suspicious_regions`。
+- 快判核对：`build_forensic_prompt(("probe","trufor","pim"), "fast")` 仍为
+  **27,754 chars / `7d4bfa117fab7a84`**，与 main 一致；fast 的
+  `visual_artifacts` 仍保留原路径，视觉裁剪仍使用模型 bbox，basename/候选锚定仅 deep。
+- 深判提示：**41,654 chars / `c5236351e347a021`**，即 §14.113.2 提示主体；
+  FIRST LOOK 关闭、LAST CHECK/candidate_exclusion 开启；未迁入 §14.114/§14.115
+  精简、Thinking、§14.119/§14.124 空间提示、§14.125 可靠性策略。
+- 最终校验：每次采纳 deep 最终裁决前检查 `local Tampered → verdict Fake`；
+  独立于 LAST CHECK/去重；有预算时只让 MLLM 重写，校验轮拒绝新工具调用；
+  预算耗尽记录 `verdict_validation_failed` 并保留原始标签。定向测试 5 项通过。
+- 快判、专家投递默认配置未改；共享测试与新增集成测试通过（完整 pytest 在
+  60 图结束后补跑）。
+
+### §14.127 60 图结果（2026-12-12）
+
+60/60 完成，0 runtime failures；batch1 30/30（19:20:23–20:32:54，
+4340.8 s），batch2 30/30（20:33:11–21:37:30，3850.0 s）。统一口径结果：
+
+| arm | 总体判对 | 弃权 | 真图FP | Fake检出 | 局部T | 局部FP | IoU | 同时判对 | 调用 | 耗时s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| main §14.100 | 53/60 | 3 | 2/24 | 33/36 | 9/18 | 6/42 | 0.3516 | 33/60 | 157 | 6262.3 |
+| §14.113.1 | 53/60 | 4 | 1/24 | 32/36 | 8/18 | 2/42 | 0.3244 | 36/60 | 138 | 6025.6 |
+| §14.113.2 | 51/60 | 5 | 2/24 | 32/36 | 11/18 | 2/42 | 0.4331 | 41/60 | 127 | 8030.6 |
+| §14.113.4 | 48/60 | 7 | 3/24 | 30/36 | 10/18 | 4/42 | 0.4719 | 35/60 | 132 | 8037.9 |
+| §14.115/§14.120 | 47/60 | 10 | 1/24 | 29/36 | 9/18 | 0/42 | 0.3912 | 20/60 | 106 | 3788.3 |
+| **§14.127** | **53/60** | **4** | **1/24** | **33/36** | **8/18** | **3/42** | **0.3432** | **32/60** | **133** | **8190.7** |
+
+- 总体：与 main 持平，较 §14.113.2 +2、较 §14.115 +6；真图 FP 1/24，
+  为六臂最低档；弃权 4。
+- 局部：T 8/18、编辑弃权 7/18、未编辑判对 25/42、未编辑弃权 14/42、
+  未编辑局部 FP 3/42；IoU 0.3432。已采纳的 8 张局部 T bbox 平均 IoU
+  0.7723（main 0.7032、§14.113.2 0.7087），**定位质量最好但覆盖不足**；
+  总 IoU 偏低主要是 10 张编辑图缺失预测记 0。
+- 同时判对 32/60，低于 main 33 和 §14.113.2 41；相对 main 新增判对 2
+  （Glide、3aac）、新增判错 2（51724 authentic、eb016 original）、
+  新增弃权 2（同两张）；新增局部 T 0、局部 T 丢失 1（eb110 edited）、
+  新增局部 FP 2（Glide、eb026 original）、移除局部 FP 5。
+- 相对 §14.113.2：新增判对 3（Glide、0858、0824）、新增判错 1（0857）、
+  新增弃权 1（0857）；新增局部 T 0、局部 T 丢失 3（44747 edited、
+  67476 edited、eb024 edited）、新增局部 FP 2（836、Glide）、移除 1
+  （0824）；IoU 明显下降 2 张（44747 .8053→0、eb024 .6443→0）。
+- 五数据集：GenImage 12/12（局部 FP 2/12）、MNW 11/12（局部 FP 0/12）、
+  AutoSplice 8/12（局部 T **0/6**、IoU 0、真图 FP 1）、Columbia 11/12
+  （局部 T 5/6、IoU 0.8155）、EditBench 11/12（局部 T 3/6、IoU 0.2142、
+  局部 FP 1）。AutoSplice/EditBench 是局部召回退化的主因。
+- 工具：首调 probe 57、trufor 3、pim 0；总调用 133（单/双/三专家
+  2/43/15），局部覆盖 60/60。PIM 15 次，全部 TruFor→PIM；PIM 首调 0、
+  PIM→TruFor 0；PIM 样本总体 13/15（main 13、113.2 12），但局部 T 只 1。
+- LAST CHECK 59/60（Columbia sub04 edited 3 轮结案未触发），反馈后补测
+  55；最终冲突 0、局部降级 0、校验失败/纠正 0。校验门本轮未被冲突触发。
+- 性能：304 轮、157,694 tokens、截断 18、格式重试 20；总耗时 8190.7 s，
+  平均 136.5 s/图；峰值显存 28.52 GB。5 张 7 轮、13 张 6 轮；Glide 在
+  第 7 轮采纳 PIM-only `.8376`（无 reliability），局部结案复核因预算
+  未触发，成为局部 FP 之一。
+- 关键错例：44747 edited 的 TruFor `[641,370,887,544]`
+  （0.9030/0.8142）被“红熊猫自然毛发”解释掉；41587 edited
+  `[742,0,1000,193]`（0.8768/0.7765）被“出租车自然结构”解释掉，且总体
+  仍 Real；67476 edited 的 TruFor 0.7504/0.4145 + PIM 0.8503/0.7905
+  同区仍 Uncertain；55762（0.8539/0.5455）和 eb024（0.7985/0.4352）
+  被可靠性强档阈值挡住。证据、raw final 与逐图变化见
+  `sft_data/deep_base_14127_20261212/analysis/{errors.md,cases.md,conclusion.md}`。
+- 参考：§14.110 固定三专家 52/60、弃权3、真图FP3/24、局部T14/18、
+  IoU .542、局部FP10/42、180调用；单 PROBE 整图生成底图 22/24 ≥.5、
+  真图 3/24 ≥.5；单 TruFor 局部 score≥.5 12/18、bbox IoU .574、
+  未编辑 score FP 3/42；单 PIM bbox IoU≥.1 14/18、IoU .515、
+  未编辑高响应面积均值 .081。
+- 验证：fast prompt 仍 `7d4bfa117fab7a84`（27,754 chars），deep prompt
+  41,654 chars / `c5236351e347a021`；`pytest -q` **1865 passed,
+  6 skipped**。
+- **合入建议：本轮暂不合入 main。** 总体仅与 main 持平；同时判对
+  32 < 33、局部 T 8 < 9、IoU 0.343 < 0.352；相对 §14.113.2 虽然总体
+  +2，但同时判对 41→32、局部 T 11→8、IoU 0.433→0.343，且 AutoSplice
+  局部 T 0/6。保留 `codex/deep-base-integration` 分支与全部产物，下一轮
+  优先修复 AutoSplice/EditBench 强候选采纳、可靠性阈值、7 轮预算和
+  截断/重试，再重跑同一 60 图后决定合入。
+
+## §14.128 深判结果不一致诊断（2026-12-12/13）
+
+1. **目的与样本**：§14.113.2 → §14.127 的总体+局部同时判对从 41/60 降到 32/60。按 sample_id 取两者 both-correct 状态发生变化的 13 张（11 张退化、2 张改善），复用原 JPEG-q95、真值和专家缓存；本轮只做差异诊断，不作整体性能评价。
+2. **四组**：
+   - A：历史 §14.113.2（runtime `9787587f`，result `77a48d68`），复用 records/traces；
+   - B：在 `/tmp/wt14128B` worktree 恢复 `9787587f`，当前 GPU 重跑 13 张；模型可见 `visual_artifacts` 精确恢复为历史路径文本（含原 session 目录），实际图片仍从当前文件读取；
+   - C：当前 §14.127 代码 + 历史路径文本；
+   - D：当前 §14.127 basename 路径 + 当前裁剪（复用 14.127 records）。
+   B/C 用同一台机器、同一 GPU、同一软件环境；路径文本与实际图片读取路径在 runner 中分离。
+3. **复现实验**：B 13/13 完成、0 failures；C 13/13、0 failures；C 重复 3 张（44747/67476/eb024 edited）3/3 完成。A 的历史 artifact 位于 `traces/evidence/`，按 sha256/尺寸与 B/C/D 对比。
+4. **四组结果（13 图）**：
+
+| 组 | 总体判对 | 局部 T | 局部 FP | 局部弃权 | 同时判对 | IoU | 调用 | PIM | 轮次 | 耗时 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A 历史 §14.113.2 | 11/13 | 3 | 1 | 1 | **11/13** | **0.5365** | 28 | 2 | 71 | 1840.0 |
+| B 当前 GPU + 历史代码/路径 | 11/13 | 3 | 1 | 1 | **11/13** | **0.5365** | 28 | 2 | 71 | 1936.6 |
+| C 当前代码 + 历史路径 | 11/13 | 3 | 1 | 2 | 10/13 | 0.5365 | 28 | 2 | 70 | 1916.1 |
+| D 当前 §14.127 | 12/13 | 0 | 0 | 10 | **2/13** | **0.0** | 28 | 2 | 65 | 1646.1 |
+
+5. **首次分歧**：
+   - **B vs A：0/13**。13 张的每一次模型调用 `prompt_text`、`raw_output`，以及局部证据三张图片的 sha256/尺寸全部相同；标签、调用数、轮次也相同。B 仅比 A 慢约 5.2%（1936.6 vs 1840.0 s）。
+   - **C vs A：1/13**。唯一差异是 `eb_gen_110_gecko__original` 的首次局部判决（call 3/turn 4）：当前候选裁剪为 1229×1107，历史为 307×233；历史 `inspection_region_source=model_bbox`，当前 `anomaly_region`；三张 panel 哈希全不同。历史 Fake/Not tampered → 当前 Fake/Uncertain。其余 12 张 C 与 A 完全一致。
+   - **D vs A：13/13**。12 张首次分歧只改 `visual_artifacts` 路径文本，`artifact_layout` 和三张图片哈希/尺寸不变；1 张 eb110 同时改裁剪。12 张路径样本中 10 张退化、2 张改善：局部 T 3→0、局部 FP 1→0、局部弃权 1→10、同时判对 11→2、IoU 0.5365→0；总体 11→12（2 张改善，0857 总体从 Real 退为 Uncertain）。
+   - D 的首次分歧集中在 call 3（0857 为 call 4）、turn 4；路径文本差异约 96 chars，raw output 从首字符附近开始改写（首差 1–268）。
+6. **环境**：当前环境为 RTX 4080 SUPER 32,760 MiB、driver 580.105.08、CUDA 12.4、torch 2.5.1+cu124、transformers 5.14.0、cuDNN 90100、attention `sdpa`、BF16、greedy、non-thinking、1024 tokens、prompt `c5236351e347a021` / 41,654 chars。§14.113.2 历史 GPU/驱动/CUDA/PyTorch/Transformers 未写入 run_meta/full60.log，标记未知；但 B 在当前环境 13/13 精确复现 A，当前环境内 C 重复 3/3 精确一致，GPU/环境不能解释本轮差异。
+7. **结论**：
+   - §14.113.2 在当前 GPU 上可复现（B 13/13）；GPU/推理环境不是主因。
+   - 完整路径改 basename **不是无害格式变化**：它单独改变 12/13，且主要是负向（10 降 2 升）；裸 basename 不能继续用于正式深判。
+   - 候选裁剪只影响 eb110（1/13）：当前裁剪把 307×233 变成 1229×1107，局部 Not→Uncertain；其余 12 张裁剪实际图片与历史相同，不能把其他退化归因于裁剪。
+   - C 在 12/13 与 A 完全一致，说明最终标签一致性门、记录 schema/生成统计等工程修复在这些样本上没有改变行为；校验门本轮未触发冲突。可保留为防护/可观测性，但不能据此声称改善。
+   - 路径文本影响是双向的：D 在 0824/0858 上改对，但在其余路径样本上改坏；正式方案不能用“basename 更保守”概括。
+8. **正式管线建议**：模型可见路径改为稳定、样本作用域的逻辑路径（如 `evidence/{sample_id}/{evidence_id}/{role}.png`），保留目录层级，不使用 session 时间戳，也不使用裸 basename；实际文件读取走内部映射，trace 同时记录显示路径与实际路径。该路径模板必须先在 13 图 A/B/C/D 口径验证，再跑 60 图。候选裁剪需先查清 eb110 的大区域/水印覆盖，考虑面积上限或回退历史裁剪语义。**§14.127 在路径和裁剪修正前暂不合入 main。**
+9. **验证**：新增 `scripts/prepare_14_128.py`、`scripts/run_deep_path_diag.py`、`scripts/analyze_14_128.py`；产物在 `sft_data/deep_base_14128_20261212/`（samples/prefixes、B/C/C_repeat3 records/traces、summary/per_sample/first_divergence/input_diff/report/conclusion）。全量 `pytest -q` **1865 passed, 6 skipped**；脚本 `py_compile` 通过。
+
+## §14.129 匿名证据路径与新深判 Base（2026-12-13）
+
+1. **目标**：解决 §14.128 发现的证据路径敏感性，并消除历史 full path 可能暴露类别信息的风险；建立可审计的匿名逻辑路径投递，再跑 13 图诊断和完整 60 图回归。保留 §14.127 候选裁剪、最终标签一致性校验和其他工程修复；快判不变，不改深判提示词策略、控制器规则、专家分数、阈值和调用策略。
+2. **实现**：
+   - `state_machine/evidence_tokenizer.py` deep 分支把 `visual_artifacts` 改为 `evidence/{evidence_id}/{role}.png`；role 只允许 `original_crop`/`anomaly_map`/`reliability_map`/`region`/`artifact`，未知 basename 落到 `artifact`，重复 role 加顺序后缀。
+   - 模型可见路径不含 sample_id、原始文件名、数据集名、生成器名、`edited`/`original`/`authentic`/`spliced` 或 session 时间戳；evidence_id 为 `E-<hex>`。
+   - 实际图片仍从内部 `artifact_rels` 读取；`state_machine/controller.py` 在内部 token 记录 `artifact_display_map=[{actual, visible}]`。快判仍保留完整路径。
+   - 新增 `scripts/audit_14_129_paths.py` 审计 prompt_text/可见路径；新增 `scripts/analyze_14_129.py` 与 `scripts/analyze_14_129_e13.py`。代码运行提交 `03b3e255`。
+3. **13 图诊断（A/B/C/D/E）**：E 使用匿名路径；A/B/C/D 复用 §14.128。结果：
+
+| 组 | 总体 | 局部T | 局部FP | 局部弃权 | 同时判对 | IoU | 调用 | 耗时s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A 历史 §14.113.2 | 11/13 | 3 | 1 | 1 | 11/13 | 0.5365 | 28 | 1840.0 |
+| B 当前GPU+历史代码/路径 | 11/13 | 3 | 1 | 1 | 11/13 | 0.5365 | 28 | 1936.6 |
+| C 当前代码+历史路径 | 11/13 | 3 | 1 | 2 | 10/13 | 0.5365 | 28 | 1916.1 |
+| D §14.127 basename | 12/13 | 0 | 0 | 10 | 2/13 | 0.0 | 28 | 1646.1 |
+| E §14.129 匿名路径 | 11/13 | 2 | 1 | 3 | 7/13 | 0.2706 | 28 | 1902.5 |
+
+E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb110 回到 Not（C/D 为 Uncertain）；Columbia sub04 authentic 新增 Fake/Tampered 真图 FP；0824/0858 保住总体改善但 0824 局部为 Uncertain。E 相对 A/D 的首次分歧均在首次局部判决（call 3，0857 call 4），12 张仅路径文本，eb110 为路径+裁剪/布局。E 的 28 条可见路径全部匿名（28/28，0 命中）。
+4. **60 图完整回归**：E13 完成后直接分两批各 30 张；batch1 11:10:18–12:14:58（3870.3 s），batch2 12:15:07–13:38:36（4999.1 s），60/60、0 runtime failures。主表：
+
+| arm | 总体 | 弃权 | 真图FP | Fake检出 | 局部T | 局部FP | 编辑局部弃权 | 同时判对 | bbox IoU | pixel IoU | 调用 | 耗时s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| main §14.100 | **53/60** | 3 | 2/24 | 33/36 | 9/18 | 6/42 | 5/18 | 33/60 | .3516 | .3104 | 157 | 6262.3 |
+| §14.113.2 | 51/60 | 5 | 2/24 | 32/36 | **11/18** | **2/42** | **1/18** | **41/60** | **.4331** | **.3817** | 127 | 8030.6 |
+| §14.127 basename | **53/60** | 4 | **1/24** | 33/36 | 8/18 | 3/42 | 7/18 | 32/60 | .3432 | .3015 | 133 | 8190.7 |
+| **E §14.129** | 51/60 | 5 | 2/24 | 32/36 | 10/18 | 4/42 | 3/18 | 36/60 | .3863 | .3466 | 131 | 8869.4 |
+
+- E 相对 main：总体 -2（53→51）、both +3（33→36）、局部T +1（9→10）、局部FP -2（6→4）、bbox/pixel IoU +.035/+.036、真图FP 2=2、弃权 +2。
+- E 相对 §14.113.2：总体持平 51、both -5（41→36）、局部T -1（11→10）、局部FP +2（2→4）、IoU 下降、真图FP 2=2。
+- E 相对 §14.127：总体 -2（53→51）、both +4（32→36）、局部T +2（8→10）、局部FP +1（3→4）、IoU 上升、真图FP 1→2；new_wrong 2（Columbia sub04 authentic、EditBench 045 edited），new_correct 0。
+- 五数据集：GenImage 12/12（局部FP 2，both10）、MNW 11/12（both5）、AutoSplice 8/12（局部T仅1/6，IoU .0279）、Columbia 10/12（局部T5/6，新增 sub04 真图FP）、EditBench 10/12（局部T4/6，045 edited 格式耗尽）。
+- 行为：首调 probe 57/trufor 3/pim 0；调用 131（单/双/三 2/45/13）；PIM 13；轮次 308、generated tokens 172,021、截断 28、格式重试 29；总耗时 8869.4 s（147.8 s/图）。**2 个 format-exhausted**：`autosplice__51724__authentic`（9 retries/9 trunc，684.5s，verdict Uncertain/local null）、`eb_gen_045_letter_style_outdoor__edited`（4/3，411.7s，Uncertain/null）；`failures.json` 均为 0，但最终无 parseable conclusion，按 Uncertain 计入指标。
+- 路径审计：E60 131 evidence tokens、133 条可见路径，**133/133 匿名、0 泄漏命中**；prompt_text 无 sample_id/source_id、traces/evidence、session、.jpg、dataset 命中。E13 28/28。
+5. **结论**：匿名路径投递正确且无可见标签泄漏，但 E60 总体 51/60，低于 main/§14.127 的 53；both 36 高于 main 33/§14.127 32，但低于 §14.113.2 41；局部 T 10 高于 main 9/§14.127 8，但低于 §14.113.2 11；局部 FP 4 高于 §14.113.2 2；真图 FP 2（67476 authentic 延续，sub04 authentic 新增）。2 个格式耗尽直接造成 2 张总体错误，不能接受。**E 暂不作为新深判基线，不合入 main。**
+6. **历史路径泄露登记**：历史 full `visual_artifacts` 路径可能含 edited/original/authentic/spliced、生成器名、sample/session 名。受影响版本至少 §14.100 main（`41cb7b67`/`86972a32`）、§14.113.1（`fd6ed26b`）、§14.113.2（`9787587f`/`77a48d68`）、§14.113.4（`e3131957`）、§14.115/§14.120（`b4b1a02e`）、§14.127（basename，无 sample 名但路径形态本身仍有影响）。受影响范围包括上述 60 图和 §14.112 的 200 图系列及其他使用 full visual_artifacts 的深判运行。历史结果保留，**不直接认定模型利用了标签**，但这些结果不能当作“无路径信息”的干净基线；需逐版本审计并优先用匿名路径重跑关键基线。
+7. **后续**：保留匿名路径、`artifact_display_map`、真实/可见路径分离、最终标签一致性门和记录 schema；先修 1024-token 格式耗尽/`local=null`，再修 AutoSplice 强候选采纳、Columbia sub04/67476 真图 FP，重跑 60；达到总体 ≥main/§14.127、both 明显高于 36、局部 T≥11、局部 FP≤2 后再讨论新基线和 main 合并。本轮不合并 main、不重跑 200、不训练/SFT/改 synthesis。
+8. **验证**：`pytest -q` **1867 passed, 6 skipped**；新增匿名路径/重复 role/映射测试；`audit_14_129_paths.py` E13/E60 均 `ok`。
+
+## §14.130 结案格式协议与 2048 token 回归（2026-12-14）
+
+1. **目标**：修复 §14.129 中 51724 authentic、045 edited 在末轮结案时的格式契约冲突；把深判 Instruct 的 `max_new_tokens` 从 1024 提高到 2048。保持模型轮次上限、专家调用预算、格式重试次数、局部采纳策略、专家选择、快判、synthesis 和 SFT 不变。
+2. **协议修复**：
+   - `utils/parser.py::validate_tag_structure` 增加 `protocol_mode`：normal 保留 planning/reasoning + 单 call/verdict；final 只接受 verdict（短 reasoning+完整 verdict，或结构完整裸 verdict），拒绝 call。
+   - `mllm/qwen_client.py::generate` 接收 protocol_mode；final 格式重试只要求重写裁决，不再提示可调用专家；调用日志记录 protocol_mode。
+   - `state_machine/controller.py`：`_request_conclusion` 使用 final 模式并追加结案格式契约；最终一致性轮的下一轮生成使用 final；同区引用纠错明确要求 reasoning/verdict；`_generate_model` 兼容旧测试 double；局部结案复核新增“已测工具被写成未测量”的直接表述检测：只匹配“局部编辑未测量/尚未测量”等，不把“PIM 尚未测量”误判为已测 TruFor 缺失。允许最后常规轮触发一次结案重写，不修改标签。
+   - `main.py` deep 传 2048，fast 仍 1024；Qwen3VLClient 默认仍 1024。新增 `tests/test_final_protocol_14_130.py`。
+3. **两张失败样本复跑**：
+
+| sample | E §14.129 | F §14.130 | 调用 | 轮次 | 重试/截断 | 耗时s |
+|---|---|---|---|---|---:|---:|---:|
+| `autosplice__51724__authentic` | Uncertain/local null | **Uncertain/Uncertain** | trufor,pim | 6 | 0/0 | 240.3 |
+| `eb_gen_045_letter_style_outdoor__edited` | Uncertain/local null | **Fake/Uncertain** | probe,trufor | 5 | 0/0 | 180.2 |
+
+两张均合法输出 verdict/local；045 报告修正为“局部编辑已测量（TruFor E-...），但证据不足”；51724 未重复 probe，045 未重复 PIM；51724 仍判 Uncertain（本轮不要求判对）。
+4. **最终 60 图结果**（batch1 17:46:55–18:50:00，3775.7 s；batch2 18:50:07–19:52:30，3733.8 s；60/60、0 runtime failures、0 format exhausted）：
+
+| arm | 总体 | 弃权 | 真图FP | Fake检出 | 局部T | 局部FP | 编辑局部弃权 | 未编辑局部对 | 同时判对 | bbox IoU | pixel IoU | 调用 | 耗时s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| main §14.100 | **53/60** | 3 | 2/24 | 33/36 | 9/18 | 6/42 | 5/18 | 24/42 | 33/60 | .3516 | .3104 | 157 | 6262.3 |
+| §14.113.2 | 51/60 | 5 | 2/24 | 32/36 | **11/18** | **2/42** | **1/18** | **33/42** | **41/60** | **.4331** | **.3817** | 127 | 8030.6 |
+| §14.127 basename | **53/60** | 4 | **1/24** | 33/36 | 8/18 | 3/42 | 7/18 | 25/42 | 32/60 | .3432 | .3015 | 133 | 8190.7 |
+| §14.129 E | 51/60 | 5 | 2/24 | 32/36 | 10/18 | 4/42 | 3/18 | 28/42 | 36/60 | .3863 | .3466 | 131 | 8869.4 |
+| **§14.130 F** | **53/60** | **3** | **2/24** | **33/36** | **9/18** | **4/42** | **4/18** | **28/42** | **36/60** | **.354** | **.3169** | **126** | **7509.5** |
+
+五数据集（F）：GenImage 12/12（局部 FP 2）、MNW 12/12、AutoSplice 8/12（局部 T 1/6，IoU .0279）、Columbia 10/12（局部 T 5/6，IoU .8155，sub04 真图 FP）、EditBench 11/12（局部 T 3/6，IoU .2184）。
+5. **E→F**：总体 51→53（+2）、弃权 5→3、both 36=36、局部 T 10→9（-1）、局部 FP 4=4；截断 **28→4**、格式重试 **29→7**、format exhausted **2→0**；调用 131→126、PIM 13→9、tokens 172,021→154,264、耗时 8869.4→7509.5 s（-1359.9 s）、轮次 308→303。仅 3 张变化：0857 Uncertain→Real（+1）、045 edited Uncertain/null→Fake/Uncertain（+1）、026 edited Fake/Tampered→Fake/Uncertain（局部 T -1，总体仍对）；Glide 在收紧误判检查后恢复 Fake/Tampered。最终冲突 0、`verdict_validation_failed` 0、已测工具被写成未测量 0；剩余 4 次截断在普通轮（0824/0857/026 edited/016 edited）且重试后合法。
+6. **路径**：F60 126 evidence tokens、129 条可见路径，**129/129 匿名、0 泄漏命中**；§14.129 的匿名路径/`artifact_display_map`、候选裁剪、快判隔离保持。
+7. **结论与建议**：格式协议与 2048 预算修复成功；最终 F60 与 main 总体持平（53/60），both 33→36、局部 FP 6→4、IoU 上升、调用 157→126，并保留匿名路径和 0 format exhausted；**建议确立为正式深判基线，并建议合并 main（本轮未合并，等待用户确认/推送）**。遗留：AutoSplice 局部 T 1/6、真图 FP 2/24、026 edited 局部 T 丢失、剩余 4 次普通轮截断/7 次重试、历史路径泄露待逐版本审计。
+8. **验证**：`pytest -q` **1875 passed, 6 skipped**；新增 `tests/test_final_protocol_14_130.py`（final 裸 verdict、reasoning+verdict、call 拒绝、final 重试契约、误判正则回归）。
+
+## §14.131 历史实验全面复盘（2026-12-14）
+
+1. **范围与边界**：在当前 `codex/deep-base-integration` 分支、以 §14.130 为当前深判候选基线，复盘 b4–b7 系列、各 `exp/*`、`fix/*`、`codex/deep-evidence-review`、`main` 及已合并/删除分支的历史代码、提示词、控制器、数据、实际测评和错例；**仅分析和更新文档，未改运行时代码、未开展新评测或训练、未合并 main**。完整报告写入仓库根目录 [`EXPERIMENT_REVIEW.md`](EXPERIMENT_REVIEW.md)。
+2. **核心结论**：
+   - §14.130 F60：总体 **53/60**、弃权 3、真图 FP 2/24、Fake 33/36、局部 T 9/18、局部 FP 4/42、both **36/60**、bbox IoU **.3540**、pixel IoU **.3169**、调用 126、PIM 9、耗时 7509.5 s；60/60 完成、0 runtime failure、0 format exhausted、最终冲突 0、路径 129/129 匿名 0 泄漏。相对 main 总体持平，但 both 33→36、局部 FP 6→4、IoU 上升、调用 157→126。**结论：建议 F 作为正式深判候选基线，用户复核后可合并 main；本轮未合并，不把实验性 B/C 改动混入合并。**
+   - **保留（A）**：匿名路径与 display map、normal/final 协议与 final-only 重试、深判 2048、最终标签一致性门、候选锚定裁剪、稳定 ID/own-other/分档、PROBE 五档/总体真值 schema、候选不解释与工具状态核对、parser 修复、fast §14.84 legacy 隔离。
+   - **优先迁移（B）**：fast 路径仍在 full path（需按 §14.129 机制匿名化，保持 fast prompt/行为不变）；增加强候选无证据降级审计（参考 §14.121，不自动改标签）；合并重复的 coverage/closing/candidate 复核消息（先审计/开关，保留全部硬校验）；路径/协议回归。
+   - **匿名路径下重测（C）**：§14.115 15.5k 紧凑提示/双目标/closure_review；§14.124 候选内容与空间读法；§14.125 可靠性感知 PIM 触发；强档阈值/软门校准；§14.112 200 图复验。
+   - **适合 SFT（D）**：§14.126 60 条轨迹需按 §14.130 匿名路径/final/2048 与当前工具状态重生成/审核，并补同证据正反配对；监督完整决策轮（planning/reasoning+动作+verdict JSON），不沿用只监督值 token 的旧 LoRA；源图隔离 holdout 验收。
+   - **停止/放弃（E）**：b4 独立摘要、b5 结案措辞、b6 Not-tampered 强热区复核；Thinking 作当前 Base；§14.124/125 直接扩 60/200；继续叠加不可执行软提示/软强档门；小规模 LoRA 默认启用；固定三专家默认；回退 full path/basename/旧覆盖策略。
+3. **§14.115 vs §14.130 专项要点**：R 47/60、局部 FP 0/42、覆盖 46/60（未编辑 31/42、编辑 15/18）、局部 Uncertain 33/60；F 53/60、局部 FP 4/42、覆盖 60/60、局部 Uncertain 14/60、both 36/60。R 的 FP0 部分来自 11/42 未编辑图未做局部测量，另 15/31 已测未编辑仍 Uncertain；F 的 4 张局部 FP 中 SD15、026 original 落在 R 已测弃权样本，Glide、Columbia 04 authentic 落在 R 未测样本。同证据不同决策实例：026 edited（R T / F 因强档软复核 U）、SD15（R U / F T）、41587（R T / F 自然内容排除 Not）、026 original（R U / F 水印 c2 采纳 FP）、024 edited（F 无视强档警告保留 T，而 026e 服从降 U）。§14.113.4 的 IoU .4331→.4719 主要来自 67476 bbox 扩大和 41587 保留 Uncertain 框，不是局部 T 增加（11→10）。§14.124/125 因反射/水印反证未解决、PIM 触发/采纳不稳定、16 图配置混合而 14/16<15/16，不支持直接扩量。
+4. **产物与验证**：新增根目录 `EXPERIMENT_REVIEW.md`；更新 `plan.md`、`claude_operation_log.md`；本轮不改运行时、不新增评测数据、不运行训练/模型评测。下一步建议先由用户复核/合并 §14.130 基线，再按报告顺序做 fast 匿名化与路径/协议回归，随后做可观测审计与 anonymous-path 重测；不先改提示/阈值。

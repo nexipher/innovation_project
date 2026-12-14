@@ -93,3 +93,13 @@ def test_both_correction_notes_require_a_reasoning_block():
     assert "<reasoning>" in cnote and "<verdict>" in cnote
     assert "只重新输出" not in cnote
     assert "<reasoning>" in onote and "<verdict>" in onote
+
+
+def test_deep_prompt_opens_with_the_forensic_analyst_role():
+    role = ("你是一名图像取证分析员。请分别判断总体真假与局部编辑。"
+            "局部编辑可能肉眼难辨，请结合专家响应的位置、同区可靠性和"
+            "原图证据作判断。")
+    deep = build_forensic_prompt(("probe", "trufor", "pim"), request_mode="deep")
+    fast = build_forensic_prompt(("probe", "trufor", "pim"), request_mode="fast")
+    assert role in deep
+    assert role not in fast

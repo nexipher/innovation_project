@@ -200,9 +200,11 @@ class TestStatusIsExplicit:
 class TestArtifactsComeWithTheirMeaning:
     def test_artifacts_are_listed_with_a_note_that_they_are_not_evidence(self):
         token = _token("probe_dino_expert", "aigi_discriminator_score", 0.9)
-        token["visual_artifacts"] = ["traces/evidence/x/region_E-1.png"]
+        token["visual_artifacts"] = [
+            f"traces/evidence/x/region_{token['evidence_id']}.png"]
         pack = EvidenceTokenizer.model_visible(token)
-        assert pack["visual_artifacts"] == ["traces/evidence/x/region_E-1.png"]
+        assert pack["visual_artifacts"] == [
+            f"evidence/{token['evidence_id']}/region.png"]
         assert "高响应是候选而非证明" in pack["artifact_meaning"]
 
 

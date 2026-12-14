@@ -206,6 +206,11 @@ JOINT_VERDICT_JSON = (
     'pieces relate, the overall verdict and the remaining uncertainty; name every served '
     'but unused expert and why it was not needed", '
     '"report": "concise forensic report in Chinese"}')
+DEEP_ROLE_GUIDANCE = (
+    "\n你是一名图像取证分析员。请分别判断总体真假与局部编辑。局部编辑可能"
+    "肉眼难辨，请结合专家响应的位置、同区可靠性和原图证据作判断。\n")
+
+
 JOINT_GUIDANCE = (
     "\nDEEP TASK: the overall `verdict` is the ONLY whole-image truth judgment. "
     "Use Real / Fake / Uncertain. Do NOT output `whole_image_generation`; the "
@@ -232,7 +237,19 @@ JOINT_GUIDANCE = (
     "which question is uncertain, what limits the evidence (failed/missing "
     "measurement, applicability, low reliability, image-text mismatch), and what "
     "information is missing. Do not use 'cannot prove it was not tampered' as the "
-    "whole reason, and do not turn a missing measurement into Not tampered. Put "
+    "whole reason, and do not turn a missing measurement into Not tampered. "
+    "Local closing check: if a local expert was measured, the report must not say "
+    "it was not measured or not called; distinguish 'measured but evidence "
+    "limited' from 'not called'. If TruFor and PIM own hotspots overlap with a "
+    "strong response (明显/很强) and at least 较高/高 reliability where available, "
+    "and no specific same-region structure (watermark, logo, timestamp, border, "
+    "text, or an existing object boundary) explains the position and shape of the "
+    "hotspot, choose local Tampered; do not use generation texture, generation "
+    "process, or natural appearance as the counter-evidence. Exception: if the "
+    "overlapping strong response is exactly a visible watermark, logo, timestamp, "
+    "border, or text overlay, treat that candidate as non-content and exclude it; "
+    "strong responses from both experts on a watermark still do not make it a "
+    "local edit. Put "
     "local suspicions in `suspicious_regions` with original-image [0,1000] bbox, a "
     "concrete reason, and the evidence_id(s) that support them; use an empty list "
     "when there is no local suspicion. A full-image bbox means the global range, "
@@ -832,7 +849,9 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             rules = rules + DEEP_CANDIDATE_DECISION_RULE
         if first_look:
             mid += FIRST_LOOK
+    role_note = DEEP_ROLE_GUIDANCE if request_mode == "deep" else ""
     prompt = (PROMPT_HEAD
+              + role_note
               + "AVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n"
               + actions + "\n\nFORBIDDEN:" + mid
               + measures + "HOW TO READ AN EVIDENCE TOKEN:"

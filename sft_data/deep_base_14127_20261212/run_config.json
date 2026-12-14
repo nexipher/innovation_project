@@ -1,0 +1,97 @@
+{
+  "schema": "deep_base_14127_config/1",
+  "branch": "codex/deep-base-integration",
+  "base_commit": "c6a644dc",
+  "integration_commit": "d0484039",
+  "record_schema_commit": "cde5813c",
+  "runtime_commit": "d0484039",
+  "batch1_runtime_commit": "d0484039",
+  "batch2_runtime_commit": "0dd290dc",
+  "runtime_note": "batch1 启动于 2026-12-12 19:20:10，早于 cde5813c，因此 batch1 records 不含 suspicious_regions，分析从同批 trace 的 final_verdict 读取；batch2 加载 0dd290dc。两批 deep 行为相同，0dd290dc 仅把 basename/候选裁剪限定到 deep，快判路径未参与本评测。run_meta.git_commit 是批次结束时 HEAD，不是进程启动版本。",
+  "source_commit_14_113_2": "9787587f",
+  "system_prompt": {
+    "sha256": "c5236351e347a021b7fd5da8340df686c04a6e9954383adc4b35dc7a267af500",
+    "sha16": "c5236351e347a021",
+    "chars": 41654,
+    "file": "sft_data/deep_base_14127_20261212/prompt_deep.txt"
+  },
+  "model": "Qwen/Qwen3-VL-8B-Instruct@0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "inference_mode": "non-thinking",
+  "decoding": "greedy",
+  "max_new_tokens": 1024,
+  "temperature": 0.0,
+  "do_sample": false,
+  "tools": [
+    "probe",
+    "trufor",
+    "pim"
+  ],
+  "request_mode": "deep",
+  "first_look": false,
+  "last_check": true,
+  "candidate_exclusion": true,
+  "context_margin": 0,
+  "samples": "sft_data/deep_base_14127_20261212/samples_60.json",
+  "batches": [
+    "batch1 (30)",
+    "batch2 (30)"
+  ],
+  "expert_cache": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "reused_expert_cache": true,
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER 32760 MiB",
+  "changes_vs_14_113_2": [
+    "14.113.1 candidate ownership/stable ids/bands included",
+    "14.117 visual artifact basenames included (no session path)",
+    "14.121 hard final-label validation included (local Tampered -> Fake)",
+    "14.124 expert-candidate-anchored visual crops included; 25% context and spatial prompts excluded",
+    "14.114/14.115/14.119/14.125 prompts excluded"
+  ],
+  "notes": "Fast mode untouched; three reference runs read from git, not rerun.",
+  "result_summary": {
+    "n": 60,
+    "runtime_failures": 0,
+    "batch1": {
+      "started_at": "2026-12-12T19:20:23",
+      "finished_at": "2026-12-12T20:32:54",
+      "n": 30,
+      "failed": 0,
+      "elapsed_s": 4340.8
+    },
+    "batch2": {
+      "started_at": "2026-12-12T20:33:11",
+      "finished_at": "2026-12-12T21:37:30",
+      "n": 30,
+      "failed": 0,
+      "elapsed_s": 3850.0
+    },
+    "metrics": {
+      "correct": 53,
+      "abstain": 4,
+      "real_fp": 1,
+      "fake_detected": 33,
+      "local_tampered": 8,
+      "local_fp": 3,
+      "iou": 0.3432,
+      "both_correct": 32,
+      "calls": 133,
+      "pim_calls": 15,
+      "pim_first": 0,
+      "last_check_samples": 59,
+      "last_check_retests": 55,
+      "final_conflicts": 0,
+      "validation_failed": 0,
+      "turns": 304,
+      "generated_tokens": 157694,
+      "truncated_calls": 18,
+      "format_retries": 20,
+      "elapsed_s": 8190.7
+    },
+    "analysis": "sft_data/deep_base_14127_20261212/analysis",
+    "recommendation": "do_not_merge_main_yet"
+  },
+  "commands": {
+    "batch1": "FORENSIC_ALLOW_GPU=1 python scripts/run_deep_eval7.py --samples sft_data/deep_base_14127_20261212/samples_batch1.json --out sft_data/deep_base_14127_20261212/batch1 --arm deepbase_14_127 --cache-dir /root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache --last-check --candidate-exclusion on",
+    "batch2": "FORENSIC_ALLOW_GPU=1 python scripts/run_deep_eval7.py --samples sft_data/deep_base_14127_20261212/samples_batch2.json --out sft_data/deep_base_14127_20261212/batch2 --arm deepbase_14_127 --cache-dir /root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache --last-check --candidate-exclusion on"
+  }
+}

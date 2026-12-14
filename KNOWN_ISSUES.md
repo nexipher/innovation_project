@@ -418,3 +418,94 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 | G5 | AutoSplice 自主深判未采纳已返回的局部证据 | 待处理 | §14.112 的 20 张 AutoSplice 编辑图中，自主深判 correct 7、专家没测到 2、Agent 没调用 0、**模型没采纳 11**；多张已经调用了 TruFor/PIM 仍写成局部 Uncertain/Not tampered 或总体 Real/Uncertain。固定深判 correct 19/20，唯一剩余 `autosplice__41734__edited` 是两位专家都没有强证据。验收：同区 TruFor≥0.5 或 PIM 候选 IoU≥0.1 已返回时，局部 Tampered 采纳率提升且总体不降。 |
 | G6 | 固定深判在 GenImage/MNW 未编辑图上的局部误报 | 待处理 | §14.112 固定深判局部误报 42/140，其中 GenImage 14/40、MNW 13/40（两组相加新增 26/80）；局部召回虽从 28/60 提到 50/60，但这两组没有编辑真值。验收：降低未编辑图的局部 Tampered 误报，不牺牲 AutoSplice/Columbia 的局部召回。 |
 | G7 | EditBench 生成底图总体判定与水印误报 | 待处理 | §14.112 固定深判 EditBench 25/40，其中 14 张 generated original 判 Real、1 张 Uncertain；20 张生成原图有 10 张局部误报。部分样本带 `Imagen` / `Parti ImagenSR` 水印：`eb_gen_111_sawfish__original` 把水印高响应写成局部 Tampered，`eb_gen_073_dog__edited` 又把水印当作局部编辑的自然解释。验收：generated original 总体判 Fake；水印不作为局部 Tampered 证据，也不被用来否定真实局部编辑。 |
+
+## H. §14.127 深判新 Base 60 图回归（2026-12-12）
+
+`codex/deep-base-integration` 完成 60/60，0 runtime failures；总体 53/60、弃权 4、真图 FP 1/24、局部 T 8/18、局部 FP 3/42、IoU 0.3432、同时判对 32/60、调用 133。相对 main 总体持平，但同时判对、局部 T、IoU 均低；相对 §14.113.2 总体 +2，但同时判对 41→32、局部 T 11→8、IoU 0.433→0.343。**本轮不合入 main**，保留分支与产物。
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| H1 | AutoSplice 局部 Tampered 0/6 | 待处理 | 6 张编辑图全部未写 Tampered：44747/41587 有满足强档的 TruFor 候选（0.9030/0.8142、0.8768/0.7765），但被模型用“红熊猫毛发”“出租车自然结构”解释掉；67476（0.7504/0.4145 + PIM 0.8503/0.7905 同区）、55762（0.8539/0.5455）、63067（0.6049/0.5512）、51724 均落到 Uncertain/Not tampered。验收：同区强 TruFor≥0.75 且可靠性≥0.60 或 PIM≥0.90 已返回时，局部 Tampered 采纳率提升，且不把整图生成图误写成局部编辑。 |
+| H2 | 局部召回与总体 IoU 下降 | 待处理 | 当前 T 8/18，整体 IoU 0.3432；但已采纳的 8 张 bbox 平均 IoU 0.7723，高于 main 0.7032 和 §14.113.2 0.7087。10 张编辑图缺失预测按 0 计入，拉低总 IoU。验收：保持已检出 bbox 质量，提升 T 覆盖到 ≥11/18，且 AutoSplice 至少恢复 2 张。 |
+| H3 | 生成图局部 FP / 未编辑局部弃权 | 待处理 | GenImage 总体 12/12，但 836、Glide 写成局部 Tampered（真值无编辑掩码）；EditBench 026 original 也是局部 FP；GenImage/MNW 未编辑图局部 Uncertain 分别为 2/12、5/12。Glide 用 PIM-only c1（16.4% 全图、0.8376、无 reliability）在第 7 轮采纳，局部结案复核因 `model_turn_count >= MAX_MODEL_TURNS` 未触发。验收：PIM-only 无 reliability 且响应 <0.90 时不支持局部 Tampered；7 轮边界仍能执行强候选复核。 |
+| H4 | 真图 FP 与新弃权 | 待处理 | 唯一真图 FP 为 `autosplice__67476__authentic`（Fake/Not tampered；TruFor score 0.4056，PIM 大区域 0.8503），§14.113.2 同样 Fake；`mnw__Real__DIV2K_valid_HR__0857` 从 main/§14.113.2 的 Real 退为 Uncertain。验收：真图 FP 不高于 1/24，低 PROBE + 局部无强同区响应时优先给出局部 Not tampered 和总体 Real，而不是弃权。 |
+| H5 | 7 轮预算边界 | 待处理 | 5/60 样本用到 7 轮；MAX_MODEL_TURNS=6，LAST CHECK/局部结案复核条件使用 `< MAX_MODEL_TURNS`，第 7 轮只接受结案，不再触发复核。Glide 的局部 FP 由此漏掉。验收：预算边界仍能拒绝/复核不合法局部候选，或明确记录“预算耗尽未复核”并在指标中单列。 |
+| H6 | 截断、格式重试与耗时 | 待处理 | 157,694 generated tokens；18 次截断、20 次格式重试；5 张 7 轮、13 张 6 轮；总耗时 8190.7 s（136.5 s/图），高于 main 6262.3 s 和 §14.113.2 8030.6 s。验收：在不降总体/局部的前提下降低截断和重试；合入前给出单图 P95。 |
+| H7 | 最终一致性门本轮未被实际触发 | 已记录，待冲突样本覆盖 | 60/60 中 final conflicts 0、local downgrade 0、validation failed 0、corrected 0；所有 local Tampered 都与总体 Fake 一致。5 个定向测试覆盖纠正、拒绝工具、预算耗尽；但本轮没有生产冲突样本，不能以 0 失败推断纠正路径已在真实分布验证。 |
+| H8 | 快判隔离与记录口径 | 已完成 / 已记录 | fast prompt 仍为 27,754 chars / `7d4bfa117fab7a84`，fast 的 artifact 路径和 crop anchor 保持 main；全量 `pytest -q` 1865 passed、6 skipped。batch1 启动早于 `cde5813c`，records 无 `suspicious_regions`，分析从 trace 读取；batch1 与 batch2 的 deep 运行代码分别为 `d0484039`、`0dd290dc`（后者只隔离 fast），`run_meta.git_commit` 是批次结束时 HEAD，不是启动版本。 |
+
+## I. §14.128 路径/裁剪差异诊断（2026-12-13）
+
+13 张差异诊断集（11 退化 + 2 改善）；A=历史 §14.113.2，B=当前 GPU + 历史代码/路径，C=当前代码 + 历史路径，D=当前 §14.127。结果：A 11/13、both 11/13、IoU 0.5365；B 与 A 13/13 完全一致；C 12/13 一致（仅 eb110 裁剪变化）；D both 2/13、IoU 0、局部 T 0。**§14.127 暂不合入 main**。
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| I1 | basename 路径文本不是无害格式变化 | 待处理 | D 相对 A 13/13 出现首次分歧；其中 12 张只改 `visual_artifacts` 路径，`artifact_layout` 和图片哈希/尺寸完全不变，仍造成 10 张退化、2 张改善；局部 T 3→0、同时判对 11→2、IoU 0.5365→0。验收：正式深判不再投递裸 basename；改为稳定、样本作用域的逻辑路径（如 `evidence/{sample_id}/{evidence_id}/{role}.png`），并在 13 图 A/B/C/D 口径复测后再跑 60 图。 |
+| I2 | §14.124 候选裁剪在 eb110 改变有效证据 | 待处理 | `eb_gen_110_gecko__original` 历史裁剪 307×233、`inspection_region_source=model_bbox`；当前 1229×1107、`anomaly_region`，三张 panel sha256 全不同；局部 Not tampered→Uncertain。这是 C 相对 A 的唯一分歧（1/13）。验收：查清大区域/水印覆盖，考虑面积上限或回退历史裁剪语义；修正后 13 图复测，不把裁剪当已整体验证。 |
+| I3 | 历史 GPU/软件环境未记录 | 已记录，无法回填 | §14.113.2 run_meta/full60.log 没有 GPU、driver、CUDA、torch、transformers 记录；只能确认 model revision、BF16、greedy、non-thinking、1024 tokens。当前环境为 RTX 4080 SUPER、driver 580.105.08、CUDA 12.4、torch 2.5.1+cu124、transformers 5.14.0、cuDNN 90100、attention `sdpa`。由于 B 在当前环境 13/13 精确复现 A，GPU/环境不是本轮差异主因；但历史值仍标记未知。后续 run_meta 必须记录完整环境。 |
+| I4 | 同环境稳定性已验证 3/3 | 已完成 | C 重复 3 张（44747/67476/eb024 edited）：prompt/raw/局部证据 3/3 完全一致，说明当前 greedy 解码稳定；B 13/13 精确复现 A。不能把本轮路径效应归因于采样随机性。 |
+| I5 | 最终一致性门在本诊断中未实际触发 | 已记录，待生产冲突覆盖 | C 在 12/13 与 A 完全一致，eb110 仅裁剪差异；13 张中没有 `local Tampered + overall != Fake` 的最终冲突，校验门未改写/失败。可保留为防护与可观测性，但不能以本诊断证明其纠正效果。 |
+
+## J. §14.129 匿名证据路径与新深判 Base（2026-12-13）
+
+匿名路径投递完成并通过审计；E60 为 51/60、both 36/60、局部 T 10/18、局部 FP 4/42、真图 FP 2/24、bbox/pixel IoU 0.3863/0.3466、131 调用、8869.4 s。相对 main/§14.127 总体 -2；相对 §14.113.2 both -5、局部 T -1、局部 FP +2。**本轮不合入 main，E 暂不作为新深判基线。**
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| J1 | 历史完整路径可能含类别/生成器信息 | 部分解决：当前匿名路径已审计；历史版本待逐版本审计 | 历史 full `visual_artifacts` 路径可能含 edited/original/authentic/spliced、生成器名、sample/session 名。受影响版本至少：§14.100 main（41cb7b67/86972a32）、§14.113.1（fd6ed26b）、§14.113.2（9787587f/77a48d68）、§14.113.4（e3131957）、§14.115/§14.120（b4b1a02e）、§14.127（basename；无 sample 名但路径形态仍影响输出）。待核查范围包括上述 60 图与 §14.112 的 200 图系列及其他 full visual_artifacts 深判运行。历史结果保留，不直接认定模型利用了标签；不能作为“无路径信息”的干净基线。 |
+| J2 | 匿名路径 E/F 未达到新基线/合入门槛 | 已解决：F60 53/60 与 main/§14.127 持平，both36，建议作为新基线 | E60 51/60，低于 main/§14.127 53；both 36 高于 main 33/§14.127 32，但低于 §14.113.2 41；局部 T 10 低于 §14.113.2 11，局部 FP 4 高于 2；真图 FP 2（67476 authentic 延续、sub04 authentic 新增）。验收：先修 J3–J5，再以匿名路径重跑 60；总体 ≥main/§14.127、both 明显高于 36、局部 T≥11、局部 FP≤2 后才讨论新基线和 main 合并。 |
+| J3 | 1024-token 格式耗尽导致 local=null | 已解决（§14.130：两张均合法，F60 0 format exhausted） | `autosplice__51724__authentic`：9 次格式重试、9 次截断、684.5 s，最终 Uncertain/local null；`eb_gen_045_letter_style_outdoor__edited`：4/3、411.7 s，Uncertain/null。两者均按 Uncertain 计入指标；`failures.json` 为 0，但最终无 parseable conclusion。验收：降低截断/重试，或更早触发结案兜底；生产管线不得返回 local=null。 |
+| J4 | 真图 FP 新增 | 待处理 | E 的真图 FP 为 67476 authentic（Fake/Uncertain，TruFor 0.4056 + PIM 大区域 0.8503）和 Columbia sub04 authentic（Fake/Tampered；A/C Real/Not，D Real/Uncertain）。验收：真图 FP ≤1/24，且匿名路径不产生新的整图或局部误报。 |
+| J5 | AutoSplice 局部采纳仍差 | 待处理 | E 局部 T 仅 1/6（67476 edited）；44747（TruFor 0.9030/0.8142）、41587（0.8768/0.7765）、55762（0.8539/0.5455）、63067、51724 均未采纳/未检出；41587/sub15 总体仍 Real。验收：同区强 TruFor 已返回时局部 T 采纳率提升；区分定位问题、模型解释问题和结案问题。 |
+| J6 | 最终一致性门在生产冲突上仍未验证 | 仍待处理（F60 冲突 0，门未触发） | E60 的 local T 均与 overall Fake 一致，未出现 `local Tampered + overall != Fake` 的最终冲突；校验门未改写/失败。定向测试覆盖纠正/拒绝工具/预算耗尽，但不能把本轮 0 失败当作真实分布验证。 |
+| J7 | 匿名路径审计通过 | 已完成 | E60 131 个 evidence token、133 条可见路径，133/133 匿名、0 泄漏命中；prompt_text 无 sample_id/source_id、traces/evidence、session、.jpg、dataset 命中；`artifact_display_map` 保留 actual/visible。快判仍保留完整路径，fast prompt 未变。 |
+
+## K. §14.130 结案协议与 2048 token（2026-12-14）
+
+最终 F60：**53/60**、弃权 3、真图 FP 2/24、Fake 33/36、局部 T 9/18、局部 FP 4/42、both 36/60、bbox/pixel IoU 0.354/0.3169、126 调用、7509.5 s；0 runtime failures、0 format exhausted。**建议确立为正式深判基线，并建议合并 main（本轮不合并，等待用户确认/推送）。**
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| K1 | 末轮结案格式契约冲突 | **已解决** | Parser normal/final；final 接受 reasoning+verdict 或结构完整裸 verdict，拒绝工具调用；final 重试只要求重写裁决。两张原失败样本合法，F60 0 format exhausted。 |
+| K2 | 1024 token 截断/重试 | **已解决（主要）** | E→F 截断 28→4、重试 29→7、exhausted 2→0；剩余 4 次截断在普通决策轮（0824/0857/026 edited/016 edited），均重试后合法，无 local=null。 |
+| K3 | 两张原失败样本恢复正常结案 | **已完成** | 51724 auth：Uncertain/Uncertain，trufor,pim，6 轮，0/0，240.3 s；045 edited：Fake/Uncertain，probe,trufor，5 轮，0/0，180.2 s。均未重复已测专家；045 状态矛盾修正。 |
+| K4 | F 是否适合作为正式深判基线 | **已解决（建议作为新基线）** | F60 53/60 = main/§14.127，both 36 > main33/§14.127 32，局部 FP 4 < main6，IoU 更高，调用 126 <157/133，匿名路径安全且 0 format exhausted。相对 §14.113.2 仍 both 41→36、局部 T 11→9。建议合入 main；本轮未执行。 |
+| K5 | AutoSplice 局部采纳 | 仍待处理 | F 局部 T 仅 1/6（67476 edited）；44747/41587/55762/63067/51724 未采纳或未检出。 |
+| K6 | 真图 FP | 仍待处理 | F 真图 FP 2：67476 authentic（Fake/Uncertain）、Columbia sub04 authentic（Fake/Tampered）；验收 ≤1/24。 |
+| K7 | 026 edited 局部变化 | 仍待处理 | 026 edited E Tampered → F Uncertain（局部 T -1，总体仍对）；Glide 已通过收紧误判检查恢复 Fake/Tampered。 |
+| K8 | 最终一致性门仍未在生产冲突上验证 | 仍待处理 | F60 冲突 0、`verdict_validation_failed` 0；门没有实际改写。 |
+| K9 | 已测工具被写成未测量 | **已解决（收紧检测）** | 直接“局部编辑未测量/尚未测量”触发复核；`PIM 尚未测量` 不再误判为已测 TruFor 缺失；F60 审计命中 0，045 报告修正。 |
+
+### K.10 原编号状态总表
+
+| 编号 | 状态 | 最新依据 |
+|---|---|---|
+| H1 AutoSplice 局部 T 0/6 | 仍待处理 | F60 1/6（仅 67476） |
+| H2 局部召回/IoU | 部分解决 | F60 T9、bbox .354、pixel .3169；低于 §14.113.2 T11/.4331 |
+| H3 生成图局部 FP/未编辑弃权 | 部分解决 | F60 GenImage 局部 FP 2、MNW 0；未编辑局部对 28/42 |
+| H4 真图 FP/新弃权 | 部分解决 | F60 真图 FP 2；0857 已改对，67476/sub04 仍在 |
+| H5 7 轮预算边界 | 部分解决 | final 协议不再让结案重试请求工具；Glide 仍 7 轮 |
+| H6 截断/格式重试 | 已解决（主要） | 28→4 截断、29→7 重试、2→0 exhausted；剩余 4 次普通轮 |
+| H7 最终一致性门未触发 | 仍待处理 | F60 冲突 0，门未改写 |
+| H8 快判隔离/记录口径 | 已完成 | fast 1024/full paths；全量测试通过 |
+| I1 basename 信息路径 | 已解决（当前管线） | E/F 匿名路径审计 129/129，0 命中 |
+| I2 eb110 裁剪变化 | 仍待处理 | F eb110 Not；C/D Uncertain；需单独裁剪复核 |
+| I3 历史环境未知 | 部分解决 | B 精确复现 A；历史 GPU 版本仍未知 |
+| I4 同环境稳定性 | 已完成 | C 重复 3/3 精确一致 |
+| I5 最终门未实际触发 | 仍待处理 | 同 H7 |
+| J1 历史路径泄露 | 部分解决 | 当前匿名路径已审计；历史版本待逐版本审计 |
+| J2 匿名路径未达基线 | 已解决 | F60 53/60，both36，建议作为新基线 |
+| J3 格式耗尽/local null | 已解决 | K3：两张合法，F60 0 exhausted |
+| J4 真图 FP | 仍待处理 | F 2/24 |
+| J5 AutoSplice 采纳 | 仍待处理 | F 1/6 |
+| J6 最终门未验证 | 仍待处理 | F 冲突 0 |
+| J7 匿名路径审计 | 已完成 | 129/129、0 命中 |
+| K1 末轮格式冲突 | 已解决 | 0 format exhausted；两张合法 |
+| K2 截断/重试 | 已解决（主要） | 28→4、29→7、2→0 |
+| K3 两张失败样本 | 已完成 | 51724 Uncertain/Uncertain；045 Fake/Uncertain |
+| K4 F 正式基线 | 已解决（建议作为基线） | 53/60、both36、T9、FP4、126 调用 |
+| K5 AutoSplice 局部 T | 仍待处理 | 1/6 |
+| K6 真图 FP | 仍待处理 | 2/24 |
+| K7 026 局部 T 丢失 | 仍待处理 | 026 T→Uncertain；Glide 已恢复 |
+| K8 一致性门未触发 | 仍待处理 | 0 冲突 |
+| K9 已测工具误写 | 已解决（收紧检测） | 045 修正，F60 0 命中 |

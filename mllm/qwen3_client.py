@@ -76,6 +76,7 @@ class Qwen3VLClient(QwenVLClient):
         # What the model actually received on the last call — the mechanical
         # form of "the picture entered the input" (a path in a message is not).
         self.last_input_stats: Optional[dict] = None
+        self.last_generation_stats: Optional[dict] = None
 
     # ------------------------------------------------------------------
     # Identity
@@ -262,9 +263,28 @@ class Qwen3VLClient(QwenVLClient):
                 pad_token_id=getattr(self._processor.tokenizer, "pad_token_id", None),
                 **sampling,
             )
+        input_tokens = int(input_ids.shape[1])
+        generated_ids = generated[0, input_tokens:]
+        generated_tokens = int(generated_ids.shape[0])
+        eos = getattr(getattr(self._model, "generation_config", None),
+                      "eos_token_id", None)
+        eos_ids = set(eos if isinstance(eos, (list, tuple)) else [eos])
+        last_token = (int(generated_ids[-1]) if generated_tokens else None)
+        truncated = bool(generated_tokens >= self._max_new_tokens
+                         and last_token not in eos_ids)
+        self.last_generation_stats = {
+            "generated_tokens": generated_tokens,
+            "prompt_tokens": input_tokens,
+            "max_new_tokens": self._max_new_tokens,
+            "truncated": truncated,
+            "last_token": last_token,
+            "eos": sorted(int(value) for value in eos_ids
+                          if value is not None),
+            "peak_vram_gb": round(
+                torch.cuda.max_memory_allocated() / 1e9, 2),
+        }
         return self._processor.decode(
-            generated[0, inputs["input_ids"].shape[1]:],
-            skip_special_tokens=True).strip()
+            generated_ids, skip_special_tokens=True).strip()
 
     # ------------------------------------------------------------------
 
