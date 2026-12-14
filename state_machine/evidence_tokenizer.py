@@ -465,6 +465,28 @@ class EvidenceTokenizer:
         return result
 
     @classmethod
+    def _visible_artifacts_with_map(cls, token: dict,
+                                    artifacts: List[str]) -> List[str]:
+        """Anonymous model paths + internal actual-to-visible display map.
+
+        Shared by fast and deep: path text is delivery metadata, not a policy
+        switch.  Existing mappings (e.g. the original-crop panel saved by the
+        controller) are preserved and new entries are appended in order.
+        """
+        visible_paths = cls.visible_artifact_names(
+            artifacts, token.get("evidence_id"))
+        display_map = {
+            item["actual"]: item for item in
+            (token.get("artifact_display_map") or [])
+            if isinstance(item, dict) and "actual" in item
+        }
+        for actual, shown in zip(artifacts, visible_paths):
+            display_map[str(actual)] = {
+                "actual": str(actual), "visible": shown}
+        token["artifact_display_map"] = list(display_map.values())
+        return visible_paths
+
+    @classmethod
     def model_visible(cls, token: dict, request_mode: str = "deep") -> dict:
         """
         The slim pack: what the model is shown, versus what the trace keeps.
@@ -783,21 +805,8 @@ class EvidenceTokenizer:
                 }
             artifacts = token.get("visual_artifacts")
             if artifacts:
-                if request_mode == "deep":
-                    visible_paths = cls.visible_artifact_names(
-                        artifacts, token.get("evidence_id"))
-                    display_map = {
-                        item["actual"]: item for item in
-                        (token.get("artifact_display_map") or [])
-                        if isinstance(item, dict) and "actual" in item
-                    }
-                    for actual, shown in zip(artifacts, visible_paths):
-                        display_map[str(actual)] = {
-                            "actual": str(actual), "visible": shown}
-                    token["artifact_display_map"] = list(display_map.values())
-                    visible["visual_artifacts"] = visible_paths
-                else:
-                    visible["visual_artifacts"] = list(artifacts)
+                visible["visual_artifacts"] = cls._visible_artifacts_with_map(
+                    token, artifacts)
                 has_confidence = any(
                     "confidence" in str(key) for key in layout_source)
                 aligned = bool(token.get("aligned_evidence")) or any(
@@ -1046,21 +1055,8 @@ class EvidenceTokenizer:
         }
         artifacts = token.get("visual_artifacts")
         if artifacts:
-            if request_mode == "deep":
-                visible_paths = cls.visible_artifact_names(
-                    artifacts, token.get("evidence_id"))
-                display_map = {
-                    item["actual"]: item for item in
-                    (token.get("artifact_display_map") or [])
-                    if isinstance(item, dict) and "actual" in item
-                }
-                for actual, shown in zip(artifacts, visible_paths):
-                    display_map[str(actual)] = {
-                        "actual": str(actual), "visible": shown}
-                token["artifact_display_map"] = list(display_map.values())
-                visible["visual_artifacts"] = visible_paths
-            else:
-                visible["visual_artifacts"] = list(artifacts)
+            visible["visual_artifacts"] = cls._visible_artifacts_with_map(
+                token, artifacts)
             visible["artifact_meaning"] = (
                 "工具生成的可视化证据图（随该 token 一起投送给模型）。用它们检查"
                 "局部证据，例如 map/conf；高响应是候选而非证明，低 conf 表示该区域"

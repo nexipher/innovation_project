@@ -26,7 +26,9 @@ def test_visible_artifacts_use_anonymous_logical_paths():
     assert deep["visual_artifacts"] == [
         "evidence/E-1/anomaly_map.png",
         "evidence/E-1/reliability_map.png"]
-    assert fast["visual_artifacts"] == token["visual_artifacts"]
+    assert fast["visual_artifacts"] == [
+        "evidence/E-1/anomaly_map.png",
+        "evidence/E-1/reliability_map.png"]
     assert token["artifact_display_map"] == [
         {"actual": token["visual_artifacts"][0],
          "visible": "evidence/E-1/anomaly_map.png"},
