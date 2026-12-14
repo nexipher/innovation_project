@@ -452,10 +452,58 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 
 | # | 项 | 状态 | 说明 / 验收条件 |
 |---|----|------|----------------|
-| J1 | 历史完整路径可能含类别/生成器信息 | 已登记，待逐版本审计 | 历史 full `visual_artifacts` 路径可能含 edited/original/authentic/spliced、生成器名、sample/session 名。受影响版本至少：§14.100 main（41cb7b67/86972a32）、§14.113.1（fd6ed26b）、§14.113.2（9787587f/77a48d68）、§14.113.4（e3131957）、§14.115/§14.120（b4b1a02e）、§14.127（basename；无 sample 名但路径形态仍影响输出）。待核查范围包括上述 60 图与 §14.112 的 200 图系列及其他 full visual_artifacts 深判运行。历史结果保留，不直接认定模型利用了标签；不能作为“无路径信息”的干净基线。 |
-| J2 | 匿名路径 E 未达到新基线/合入门槛 | 待处理 | E60 51/60，低于 main/§14.127 53；both 36 高于 main 33/§14.127 32，但低于 §14.113.2 41；局部 T 10 低于 §14.113.2 11，局部 FP 4 高于 2；真图 FP 2（67476 authentic 延续、sub04 authentic 新增）。验收：先修 J3–J5，再以匿名路径重跑 60；总体 ≥main/§14.127、both 明显高于 36、局部 T≥11、局部 FP≤2 后才讨论新基线和 main 合并。 |
-| J3 | 1024-token 格式耗尽导致 local=null | 待处理 | `autosplice__51724__authentic`：9 次格式重试、9 次截断、684.5 s，最终 Uncertain/local null；`eb_gen_045_letter_style_outdoor__edited`：4/3、411.7 s，Uncertain/null。两者均按 Uncertain 计入指标；`failures.json` 为 0，但最终无 parseable conclusion。验收：降低截断/重试，或更早触发结案兜底；生产管线不得返回 local=null。 |
+| J1 | 历史完整路径可能含类别/生成器信息 | 部分解决：当前匿名路径已审计；历史版本待逐版本审计 | 历史 full `visual_artifacts` 路径可能含 edited/original/authentic/spliced、生成器名、sample/session 名。受影响版本至少：§14.100 main（41cb7b67/86972a32）、§14.113.1（fd6ed26b）、§14.113.2（9787587f/77a48d68）、§14.113.4（e3131957）、§14.115/§14.120（b4b1a02e）、§14.127（basename；无 sample 名但路径形态仍影响输出）。待核查范围包括上述 60 图与 §14.112 的 200 图系列及其他 full visual_artifacts 深判运行。历史结果保留，不直接认定模型利用了标签；不能作为“无路径信息”的干净基线。 |
+| J2 | 匿名路径 E/F 未达到新基线/合入门槛 | 部分解决：F60 52/60，仍低于 main/§14.127 53 | E60 51/60，低于 main/§14.127 53；both 36 高于 main 33/§14.127 32，但低于 §14.113.2 41；局部 T 10 低于 §14.113.2 11，局部 FP 4 高于 2；真图 FP 2（67476 authentic 延续、sub04 authentic 新增）。验收：先修 J3–J5，再以匿名路径重跑 60；总体 ≥main/§14.127、both 明显高于 36、局部 T≥11、局部 FP≤2 后才讨论新基线和 main 合并。 |
+| J3 | 1024-token 格式耗尽导致 local=null | 已解决（§14.130：两张均合法，F60 0 format exhausted） | `autosplice__51724__authentic`：9 次格式重试、9 次截断、684.5 s，最终 Uncertain/local null；`eb_gen_045_letter_style_outdoor__edited`：4/3、411.7 s，Uncertain/null。两者均按 Uncertain 计入指标；`failures.json` 为 0，但最终无 parseable conclusion。验收：降低截断/重试，或更早触发结案兜底；生产管线不得返回 local=null。 |
 | J4 | 真图 FP 新增 | 待处理 | E 的真图 FP 为 67476 authentic（Fake/Uncertain，TruFor 0.4056 + PIM 大区域 0.8503）和 Columbia sub04 authentic（Fake/Tampered；A/C Real/Not，D Real/Uncertain）。验收：真图 FP ≤1/24，且匿名路径不产生新的整图或局部误报。 |
 | J5 | AutoSplice 局部采纳仍差 | 待处理 | E 局部 T 仅 1/6（67476 edited）；44747（TruFor 0.9030/0.8142）、41587（0.8768/0.7765）、55762（0.8539/0.5455）、63067、51724 均未采纳/未检出；41587/sub15 总体仍 Real。验收：同区强 TruFor 已返回时局部 T 采纳率提升；区分定位问题、模型解释问题和结案问题。 |
-| J6 | 最终一致性门在生产冲突上仍未验证 | 已记录 | E60 的 local T 均与 overall Fake 一致，未出现 `local Tampered + overall != Fake` 的最终冲突；校验门未改写/失败。定向测试覆盖纠正/拒绝工具/预算耗尽，但不能把本轮 0 失败当作真实分布验证。 |
+| J6 | 最终一致性门在生产冲突上仍未验证 | 仍待处理（F60 冲突 0，门未触发） | E60 的 local T 均与 overall Fake 一致，未出现 `local Tampered + overall != Fake` 的最终冲突；校验门未改写/失败。定向测试覆盖纠正/拒绝工具/预算耗尽，但不能把本轮 0 失败当作真实分布验证。 |
 | J7 | 匿名路径审计通过 | 已完成 | E60 131 个 evidence token、133 条可见路径，133/133 匿名、0 泄漏命中；prompt_text 无 sample_id/source_id、traces/evidence、session、.jpg、dataset 命中；`artifact_display_map` 保留 actual/visible。快判仍保留完整路径，fast prompt 未变。 |
+
+## K. §14.130 结案协议与 2048 token（2026-12-14）
+
+F60 为 52/60、弃权 4、真图 FP 2/24、局部 T 9/18、局部 FP 3/42、both 36/60、bbox/pixel IoU 0.3567/0.3198、124 调用、7817.8 s。格式协议和预算修复成功，但总体仍低于 main/§14.127 的 53；**不合并 main，F 暂不作为正式深判基线**。
+
+| # | 项 | 状态 | 说明 / 验收条件 |
+|---|----|------|----------------|
+| K1 | 末轮结案格式契约冲突 | **已解决** | Parser 增加 normal/final 两种协议；final 接受 reasoning+verdict 或结构完整裸 verdict，拒绝工具调用；客户端 final 重试只要求重写裁决；控制器 `_request_conclusion` 和最终一致性轮使用 final。两张原失败样本均合法，0 format exhausted。 |
+| K2 | 1024 token 截断/重试 | **已解决（主要部分）** | E→F 截断 28→4、格式重试 29→8、format exhausted 2→0；剩余 4 次截断在普通决策轮（0824/0857/026 edited/016 edited），均重试后合法，无 local=null。验收：若继续降普通轮截断，不得重新引入 final-only 契约冲突。 |
+| K3 | 两张原失败样本恢复正常结案 | **已完成** | 51724 auth：Uncertain/Uncertain，trufor,pim，6 轮，0 重试/截断，248.5 s；045 edited：Fake/Uncertain，probe,trufor，5 轮，0/0，182.5 s。均未重复调用已测专家；045 的“局部编辑未测量”已修正为“已测量 TruFor”。 |
+| K4 | F 的总体/局部回归仍未解决 | 仍待处理 | F60 52/60 vs main/§14.127 53；both 36 vs §14.113.2 41；局部 T 9 vs 11；真图 FP 2 vs §14.127 1。变化主要来自 0857 修复、045 修复、Glide 转 Uncertain、026 edited 局部 T 丢失；保留为工程基线，不作为正式基线。 |
+| K5 | AutoSplice 局部采纳 | 仍待处理 | F 局部 T 仅 1/6（67476 edited）；44747/41587/55762/63067/51724 未采纳或未检出；不属于本轮格式协议范围。 |
+| K6 | Columbia sub04 / 67476 authentic 真图 FP | 仍待处理 | F 真图 FP 2：67476 authentic（Fake/Uncertain）、Columbia sub04 authentic（Fake/Tampered）。验收：真图 FP ≤1/24。 |
+| K7 | Glide / 026 edited 的新局部变化 | 仍待处理 | Glide E Fake/Tampered 正确 → F Uncertain/Uncertain（总体 -1）；026 edited E T → F Uncertain（局部 T -1，总体仍对）。需要区分是 2048 预算、final 协议还是模型证据判断变化。 |
+| K8 | 最终一致性门仍未在生产冲突上验证 | 仍待处理 | F60 `local Tampered + verdict != Fake` 冲突 0、`verdict_validation_failed` 0；门没有实际改写。不能以本轮 0 失败证明真实分布的纠正效果。 |
+
+### K.9 原编号状态总表
+
+| 编号 | 状态 | 最新依据 |
+|---|---|---|
+| H1 AutoSplice 局部 T 0/6 | 仍待处理 | F60 1/6（仅 67476），仍差 |
+| H2 局部召回/IoU | 部分解决 | F60 T9、bbox .3567、pixel .3198；低于 §14.113.2 T11/.4331 |
+| H3 生成图局部 FP/未编辑弃权 | 部分解决 | F60 GenImage 局部 FP 1、MNW 0；未编辑局部对 28/42 |
+| H4 真图 FP/新弃权 | 部分解决 | F60 真图 FP 2；0857 已从 Uncertain 改对，但 67476/sub04 仍在 |
+| H5 7 轮预算边界 | 部分解决 | final 协议不再让结案重试请求工具；Glide 仍 7 轮 |
+| H6 截断/格式重试 | 已解决（主要） | 28→4 截断、29→8 重试、2→0 exhausted；剩余 4 次普通轮 |
+| H7 最终一致性门未触发 | 仍待处理 | F60 冲突 0，门未改写 |
+| H8 快判隔离/记录口径 | 已完成 | fast 1024/full paths；全量测试通过 |
+| I1 basename 信息路径 | 已解决（当前管线） | E/F 匿名路径审计 133/133、127/127，0 命中 |
+| I2 eb110 裁剪变化 | 仍待处理 | F eb110 Not；C/D Uncertain；需单独裁剪复核 |
+| I3 历史环境未知 | 部分解决 | B 精确复现 A；历史 GPU 版本仍未知 |
+| I4 同环境稳定性 | 已完成 | C 重复 3/3 精确一致 |
+| I5 最终门未实际触发 | 仍待处理 | 同 H7 |
+| J1 历史路径泄露 | 部分解决 | 当前匿名路径已审计；历史版本待逐版本审计 |
+| J2 匿名路径未达基线 | 部分解决 | E51 → F52；仍低于 main/§14.127 53 |
+| J3 格式耗尽/local null | 已解决 | K3：两张合法，F60 0 exhausted |
+| J4 真图 FP | 仍待处理 | F 2/24 |
+| J5 AutoSplice 采纳 | 仍待处理 | F 1/6 |
+| J6 最终门未验证 | 仍待处理 | F 冲突 0 |
+| J7 匿名路径审计 | 已完成 | 127/127、0 命中 |
+| K1 末轮格式冲突 | 已解决 | 0 format exhausted；两张合法 |
+| K2 截断/重试 | 已解决（主要） | 28→4、29→8、2→0 |
+| K3 两张失败样本 | 已完成 | 51724 Uncertain/Uncertain；045 Fake/Uncertain |
+| K4 F 未达正式基线 | 仍待处理 | 52/60、both36、T9、FP2 |
+| K5 AutoSplice 局部 T | 仍待处理 | 1/6 |
+| K6 真图 FP | 仍待处理 | 2/24 |
+| K7 Glide/026 局部变化 | 仍待处理 | Glide -1 总体；026 -1 局部 T |
+| K8 一致性门未触发 | 仍待处理 | 0 冲突 |
