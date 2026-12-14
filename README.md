@@ -3,7 +3,7 @@
 **主动探索型双分支图像取证系统**
 MLLM 驱动、法证证据锚定的 AI 生成图像检测，输出可解释的法证报告。
 
-> **2026-12-14 当前状态（正式深判 Base，优先于下方历史记录）**：main 已合并 §14.130 深判基线与 §14.131 历史实验复盘（§14.132）。共用 **`probe` / `trufor` / `pim`** 三专家工具池；快判沿用 **§14.84 legacy** 策略；深判采用 **§14.130**：Qwen3-VL-8B-Instruct `0c351dd0…`、BF16、greedy、non-thinking、`max_new_tokens=2048`，正式深判评测配置 `last_check=true`、`candidate_exclusion=true`、`first_look=false`，保留匿名证据路径、稳定候选 ID、候选锚定裁剪、专家证据归属与分数/可靠性分档、LAST CHECK、最终标签一致性校验、normal/final 协议分离。§14.130 F60：总体 **53/60**、弃权 3、真图误报 2/24、局部 Tampered 9/18、局部误报 4/42、both **36/60**、bbox/pixel IoU .3540/.3169、专家调用 126、耗时 7509.5 s、最终格式耗尽 0；相对 §14.100：总体持平，both 33→36、局部 FP 6→4、IoU 上升、调用 157→126。历史完整路径存在潜在标签泄露风险，历史成绩保留作参考，后续深判实验统一以匿名路径版本为对照基线。详见 `plan.md` §14.132、`EXPERIMENT_REVIEW.md`、`KNOWN_ISSUES.md` §L。下方历史状态记录保留。
+> **2026-12-14 当前状态（正式双模式 Base：快判 §14.133 + 深判 §14.130，优先于下方历史记录）**：main 已合并 §14.130 深判基线（§14.132）与 §14.133 快判匿名路径基线（§14.134，合并提交 `f7cf5855`）。两种模式共用 **`probe` / `trufor` / `pim`** 三专家工具池及匿名证据路径机制（`evidence/E-<hex>/{role}.png` + 实际↔显示 `artifact_display_map`），保留各自提示词、调用策略与功能开关。**快判 §14.133**：保留 §14.84 legacy 策略，Qwen3-VL-8B-Instruct `0c351dd0…`、BF16、greedy、non-thinking、`max_new_tokens=1024`，fast prompt 27,754 chars / `7d4bfa117fab7a84`，FIRST LOOK / LAST CHECK / `candidate_exclusion` / `fast_real_guard` 关闭；正式 60 图总体 **53/60**、真图误报 **3/24**、Fake 检出 **33/36**、弃权 **2**、专家调用 **92**（均 1.53）、总耗时 1741.4 s；路径审计 29/60 样本、85/85 匿名、0 泄漏。匿名化后总体由旧 §14.111 的 52/60 变为 53/60，但变化样本首次生成分歧发生在接收路径之前（相同 prompt、路径 token 0/0），不能将准确率变化直接归因匿名化；历史不同环境下的耗时仅作参考。**深判 §14.130**：Qwen3-VL-8B-Instruct `0c351dd0…`、BF16、greedy、non-thinking、`max_new_tokens=2048`，deep prompt 41,654 chars / `c5236351e347a021`，正式深判评测配置 `last_check=true`、`candidate_exclusion=true`、`first_look=false`；保留匿名证据路径、稳定候选 ID、候选锚定裁剪、专家证据归属与分数/可靠性分档、LAST CHECK、最终标签一致性校验、normal/final 协议分离；正式 60 图总体 **53/60**、真图误报 **2/24**、Fake 检出 **33/36**、弃权 **3**、局部 Tampered **9/18**、局部误报 **4/42**、both **36/60**、专家调用 **126**（均 2.10）、总耗时 7509.5 s、路径 129/129 匿名 0 泄漏、最终格式耗尽 0。完整对照见 `plan.md` §14.134、`EXPERIMENT_REVIEW.md`、`KNOWN_ISSUES.md` §L/§M；历史完整路径风险（含历史 200 图快判 106 张完整路径/46 张类别信息）保留为后续独立评测/逐版本审计需求，历史成绩仅作参考。下方历史状态记录保留。
 >
 > **2026-12-08 当前状态（优先于下方历史记录）**：main 已合入 §14.100 深判
 > Base `41cb7b67`（合并提交 `7cca7ce1`）。运行时默认工具箱为
@@ -110,11 +110,11 @@ MLLM 驱动、法证证据锚定的 AI 生成图像检测，输出可解释的�
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/pytorch-2.5-red)](https://pytorch.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
-[![Tests](https://img.shields.io/badge/tests-1841%20passed-brightgreen)](./tests/)
+[![Tests](https://img.shields.io/badge/tests-1879%20passed-brightgreen)](./tests/)
 
 ---
 
-## 0. 当前版本与代次（2026-12-08 更新）
+## 0. 当前版本与代次（2026-12-14 更新）
 
 **当前代次是 g8**：Qwen3-VL-8B-Instruct + 运行时默认工具箱
 `probe` / `trufor` / `pim`；`npr` / `univfd` 仅保留显式 replay 和历史测试
@@ -134,8 +134,11 @@ FORENSIC_HALTING_POLICY=v2 python main.py --image <path>  # 仅用于历史复�
 （假会话产出的 trace 与真实会话无异，验收会把它当成真结果）。要跑 CPU 就显式写 `--mllm mock`。
 
 **当前任务**：全局 AI 生成检测（Real / Fake）是主交付；AutoSplice 局部定位是
-并行研究线。当前深判 Base 为 `41cb7b67`（§14.100，60 图 53/60、弃权 3），
-默认工具箱 `probe`/`trufor`/`pim`，TruFor/PIM 分别提供局部热图和候选响应。
+并行研究线。当前正式双模式基线：**快判 §14.133**（§14.84 legacy，`max_new_tokens=1024`，
+匿名证据路径；60 图 53/60、真图 FP 3/24、Fake 33/36、弃权 2、调用 92），
+**深判 §14.130**（`max_new_tokens=2048`，匿名证据路径；60 图 53/60、真图 FP 2/24、
+Fake 33/36、弃权 3、局部 T 9/18、局部 FP 4/42、both 36/60、调用 126）。默认工具箱
+`probe`/`trufor`/`pim`，TruFor/PIM 分别提供局部热图和候选响应。
 **Qwen 主导调用与结案，控制器负责执行与安全约束**；联合结案分别输出整图生成、
 局部篡改、可疑区域与证据依据；参考后验只作对照、不覆盖标签。默认策略是 **v3**
 （`config.HALTING_POLICY`）。
@@ -172,18 +175,20 @@ sft_data/g8/{trajectories,variants,review,train/batches}/b1/
 `claude_operation_log.md`、`KNOWN_ISSUES.md`——以及 §14.131 历史复盘报告
 `EXPERIMENT_REVIEW.md`；其余在 `docs/design/`（需求与设计资料、当前架构、新专家组方案原案）、
 `docs/development/`（测试与工程协作规范）、`docs/archive/`（归档清单快照、代次/冻结规则）。
-规则与例外见 §8.1 与 `plan.md` §14.132。
+规则与例外见 §8.1 与 `plan.md` §14.134。
 
 **当前运行时工具箱**（2026-12-14；`main.py` / `state_machine/controller.py::CURRENT_TOOL_TAGS`）：
 共用三专家工具池 `probe`（整图真伪）、`trufor`、`pim`（局部编辑）。`npr` / `univfd` 仅保留
 显式 replay 与历史测试；旧 `freq`(frequency_v2) / `jpeg` / `noise` 已退役，源码仍保留
-派发/解析映射以 replay 旧 trace；`frequency`(v1)、`ela` 不再注册。快判沿用 §14.84 legacy
-（1024 tokens，FIRST LOOK/LAST CHECK/candidate_exclusion 关闭）；深判采用 §14.130 正式
-Base（Qwen3-VL-8B-Instruct、BF16、greedy、non-thinking、2048 tokens；正式评测配置
-`last_check=true`、`candidate_exclusion=true`、`first_look=false`；匿名证据路径、稳定候选
-ID、候选锚定裁剪、最后一致性门、normal/final 协议分离）。`spai` 只在离线评测中，不接入
-Agent；AIDE/DRCT/SSP 已退出并删除权重；IML-ViT 代码/权重已核实但未选中（见上方当前状态、
-§7.3 与 `plan.md` §14.132）。
+派发/解析映射以 replay 旧 trace；`frequency`(v1)、`ela` 不再注册。两种模式共用匿名证据路径
+机制（`evidence/E-<hex>/{role}.png` + actual↔visible `artifact_display_map`）。快判正式基线
+为 §14.133，保留 §14.84 legacy（1024 tokens，prompt 27,754/`7d4bfa117fab7a84`，FIRST LOOK /
+LAST CHECK / candidate_exclusion / fast_real_guard 关闭）；深判正式基线为 §14.130
+（Qwen3-VL-8B-Instruct、BF16、greedy、non-thinking、2048 tokens；正式评测配置
+`last_check=true`、`candidate_exclusion=true`、`first_look=false`；deep prompt 41,654/`c5236351e347a021`；
+稳定候选 ID、候选锚定裁剪、专家证据归属/分档、最后一致性门、normal/final 协议分离）。
+`spai` 只在离线评测中，不接入 Agent；AIDE/DRCT/SSP 已退出并删除权重；IML-ViT 代码/权重
+已核实但未选中（见上方当前状态、§7.3 与 `plan.md` §14.134）。
 
 ### 0.3 v1 归档（2026-10-15）
 

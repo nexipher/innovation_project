@@ -11708,3 +11708,32 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 9. **成本与环境**：新版 RTX4080 SUPER 32760 MiB、Python 3.12.3、torch 2.5.1+cu124、transformers 5.14.0、cuDNN 90100、Pillow 11.0.0、OpenCV 4.10.0、BF16/greedy/non-thinking、模型快照 `0c351dd0`（4 shards，index sha256 `520b2e05079402e9`）；旧 §14.111 run_meta 仅记录模型/配置/cache，未记录软件/GPU 详细信息，plan 记录硬件 RTX 4090 49,140 MiB；两版 cache 同为 baseline60。新版总耗时 1741.4 s vs 旧 1242.3 s (+40.2%) 含硬件/环境差异，不能归因路径；调用 92<93。
 10. **产物**：`sft_data/fast_anonymous_14133_20261214/`：`run_config.json`、`samples_{60,batch1,batch2}.json`、`batch{1,2}/{records.json,records.jsonl,failures.json,traces/,run_meta.json}`、`batch{1,2}.log`、`README.md`、`analysis/{summary.json,report.md,conclusion.md,per_image.json,csv,md,changes.json,csv,md,path_audit_old.json,path_audit_new.json,path_audit_fixed_14_110.json,path_audit_14129.json,model_inputs/batch1_model_inputs.jsonl,batch2_model_inputs.jsonl}`；分析脚本 `scripts/{run_fast_eval_14133.py,export_model_inputs_14133.py,analyze_14_133.py}`；实际模型输入每条 model_call prompt_text/sha/raw_output/images/input/generation stats 已导出（86+102 次）。本节更新 `plan.md`、`KNOWN_ISSUES.md`（L 更新 + §M）、`EXPERIMENT_REVIEW.md`（fast/path 相关章节）、`claude_operation_log.md`；代码提交 `27a5afff`，数据/文档提交见分支 HEAD。
 11. **结论与合入建议**：fast 匿名路径修复达成且保持 §14.84 legacy 配置/prompt、证据/裁剪/策略不变；60 图 53/60（+1）、真图 FP 3/24（-1）、Fake33/36 持平、弃权2 持平、调用92（-1），路径审计 0 泄漏，deep 隔离回归通过；所有变化经第一分歧检查不归因路径，历史正确率不直接归因标签泄漏。**建议用户复核后将 `codex/fast-anonymous-evidence` 合入 main（仅路径修复/测试/文档/数据，本轮未合并 main，未推送 main）**。剩余：fast 真图 FP3/24 与 Fake 漏检3（AutoSplice 8/12）、1 截断/13 重试、耗时环境差异、历史 200/旧路径记录未重跑、旧 §14.111 首调工具文档口径差异（records 55/2/3 vs 文字 55/3/2，已记 KNOWN_ISSUES §M-R5）。
+
+## §14.134 正式双模式基线合并与更新（2026-12-14）
+
+1. **合并同步与结果**：合并前获取远端最新状态并核对：`origin/main` = `4c6fb46b`（§14.130 深判基线 + §14.132 合并记录），`origin/codex/fast-anonymous-evidence` = `0c9d982c`（§14.133 快判匿名路径 + 60 图回归 + 文档/数据）。在 main 上以 `--no-ff` 合并 `origin/codex/fast-anonymous-evidence`，保留原提交历史与实验分支 `codex/fast-anonymous-evidence`（仍指向 `0c9d982c`），不创建 PR；合并提交 **`f7cf5855`**（父提交 `4c6fb46b` 与 `0c9d982c`）。合并范围包括快判匿名证据路径、双模式共用路径映射、相关回归测试、60 图实验记录及文档。本轮只完成合并与文档更新；深判复核动作权限修复、强候选降级审计、提示词精简、独立 synthesis、模型评测、200 图复跑和 SFT 均未开展。
+2. **当前正式系统配置**：
+   - **快判采用 §14.133**：保留 §14.84 legacy 策略，模型 `Qwen/Qwen3-VL-8B-Instruct`（revision `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b`）、BF16、greedy、non-thinking、**`max_new_tokens=1024`**；工具池 PROBE/TruFor/PIM 自主调用；`first_look=false`、`fast_first_look=false`、`fast_real_guard=false`、`last_check=false`、`candidate_exclusion=false`；fast prompt 27,754 chars / `7d4bfa117fab7a84`；投递匿名证据路径 `evidence/E-<hex>/{role}.png` 并保留实际↔显示路径映射（`artifact_display_map`）。
+   - **深判采用 §14.130**：同模型 Base、BF16、greedy、non-thinking、**`max_new_tokens=2048`**；工具池 PROBE/TruFor/PIM 自主调用；正式深判评测配置 `first_look=false`、`last_check=true`、`candidate_exclusion=true`；deep prompt 41,654 chars / `c5236351e347a021`；保留匿名证据路径、稳定候选 ID、候选锚定裁剪、专家证据归属（own/other）与分数/可靠性分档、LAST CHECK、最终标签一致性校验（local Tampered→Fake，不静默改模型标签）、normal/final 协议分离与 final-only 重试。
+   - **共用与隔离**：两种模式共用 PROBE（整图真伪）/ TruFor / PIM（局部编辑）三专家与匿名证据路径机制（`evidence_tokenizer.py` `_visible_artifacts_with_map`、`controller.py` `artifact_display_map`、实际读图继续走内部 `artifact_rels`）；保留各自现有提示词、调用策略和功能开关（候选合同隔离：fast 不出现 `own_evidence`，deep 保留归属/分档）。
+3. **当前两种模式正式 60 图基线汇总**（原 60 图五数据集 JPEG-q95，24 Real / 36 Fake，18 edited / 42 unedited；弃权计入分母）：
+
+| 指标 | 快判 §14.133 | 深判 §14.130 |
+|---|---:|---:|
+| 总体判对 | 53/60 | 53/60 |
+| 真图误报 | 3/24 | 2/24 |
+| Fake 检出 | 33/36 | 33/36 |
+| 总体弃权 | 2 | 3 |
+| 局部检出 | — | 9/18 |
+| 局部误报 | — | 4/42 |
+| 同时判对 | — | 36/60 |
+| 专家调用 | 92 | 126 |
+| 平均调用 | 1.53 | 2.10 |
+| 总耗时 | 1741.4 s | 7509.5 s |
+
+   - **快判匿名化口径说明**：快判匿名化后总体判对由旧 §14.111 的 **52/60 变为 53/60**，但 10 张变化样本（含判决/调用路径/弃权变化）的首次生成分歧都发生在 `call0`（9 张）或 `call1`（1 张 `eb70b946`，当时仅收到 PROBE 返回），对应新旧 prompt 逐字相同且路径 token 均为 0/0，发生在接收匿名路径之前；因此**不能将准确率变化直接归因于匿名化**，更可能来自历史（RTX4090/旧环境/旧代码）与当前（RTX4080 SUPER/当前环境/当前代码）运行差异。**历史不同环境下的耗时仅作参考**（快判新版 RTX4080 SUPER 1741.4 s vs 旧 §14.111 RTX4090 1242.3 s；深判 7509.5 s 为当前环境记录），不应直接当作路径匿名化或策略本身的耗时效应。
+   - **路径回归审计**：快判 §14.133 旧 §14.111 29/60 样本、85 次完整路径（14 显式类别词）→ §14.133 同 29/60 样本、85/85 匿名、0 泄漏；深判 §14.130 F60 126 evidence tokens、129/129 匿名、0 泄漏。历史 200 图快判 106 张完整路径/46 张类别信息仍为旧记录风险，保留作后续独立评测/逐版本审查需求，本轮未重跑 200 图。
+4. **完整问题清单状态（按 KNOWN_ISSUES §L/§M 原编号）**：
+   - 已修复并通过 60 图回归：深判与快判匿名证据路径/显示映射（L-A1、L-P1、M-1）；具体：fast 53/60、FP3/24、Fake33/36、弃权2、调用92、路径 85/85 匿名 0 泄漏；deep 53/60、FP2/24、Fake33/36、弃权3、局部T9/18、局部FP4/42、both36/60、调用126、路径129/129 匿名0泄漏。
+   - 保留未解决/待验证：历史 200 图路径泄露风险与独立评测需求（L-E3/L-E4，旧 106/46 记录）；深判复核动作权限冲突及 4 个真实案例（L-P2：MNW 0808、Columbia 15 authentic、EditBench 016 original、024 original）；强候选采纳与降级不一致（L-P5）；PIM 主动复核不足（L-P6）；AutoSplice 检出不足（L-P4 deep 局部 T1/6；fast 总体 8/12）；普通决策轮截断与格式重试（L-P3：deep F60 4 截断/7 重试；fast 1 截断/13 重试）；局部误报/真图误报（L-P7：deep 局部FP4/42、真图FP2/24；fast 真图FP3/24）；重复提示/提示词冗长（L-P8）；synthesis 独立化与 SFT 轨迹适配（L-P9）等，均保持原编号。
+5. **回归测试与文档**：合并后全量 `pytest -q` **1879 passed, 6 skipped, 2 warnings**（含 `tests/test_fast_anonymous_evidence.py` 3 项、`tests/test_deepbase_integration.py`、`tests/test_legacy_fast_policy.py`、`tests/test_doc_layout.py` 等）；配置核对 fast prompt 27,754 / `7d4bfa117fab7a84`、1024 / 五开关 false；deep prompt 41,654 / `c5236351e347a021`、2048 / 正式评测 `last_check=true,candidate_exclusion=true,first_look=false`；双模式匿名路径映射与候选合同隔离通过。更新 `plan.md`（本节）、`README.md`、`KNOWN_ISSUES.md`、`EXPERIMENT_REVIEW.md`、`claude_operation_log.md`；合并提交 `f7cf5855`，文档提交见 main HEAD；推送至 `origin/main`。

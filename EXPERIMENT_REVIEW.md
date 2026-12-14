@@ -1,4 +1,4 @@
-# 历史实验全面复盘（§14.131，当前深判候选基线：§14.130）
+# 历史实验全面复盘（§14.131，当前正式双模式基线：快判 §14.133 / 深判 §14.130）
 
 > **日期**：2026-12-14  
 > **分支**：`codex/deep-base-integration`（HEAD `31a5901e`）  
@@ -6,7 +6,7 @@
 > **主要来源**：`plan.md` §14.1–§14.130、`/tmp/plan_review.md`（`codex/deep-evidence-review:plan.md` §14.113–§14.126）、各分支 tip 与提交、`sft_data/` 历史 records/traces/analysis、`KNOWN_ISSUES.md`、`claude_operation_log.md`。  
 > **口径说明**：所有 60 图数字均为弃权计入分母；真图 FP 的分母为 24 张 Real，局部 T 的分母为 18 张 edited，局部 FP 的分母为 42 张未编辑图。IoU 若未额外注明，为 bbox→mask-bbox 的旧口径（漏检/无框记 0，n=18）；§14.129 起同时报 bbox/pixel 两种口径。不同规模（16/24/60/200）与不同配置不可直接混算。
 
-> **§14.133 更新（2026-12-14，`codex/fast-anonymous-evidence`）**：fast 匿名路径已实现并完成原 60 图回归：**53/60、真图 FP 3/24、Fake 33/36、弃权 2、调用 92、1741.4 s**；实际 `prompt_text` 路径审计旧版 29/60 样本、85 次完整路径（14 样本显式类别词）→ 新版 29/60、85/85 匿名、0 泄漏；fast prompt 仍 27,754 chars/`7d4bfa117fab7a84`，§14.84 legacy 配置不变，deep 匿名化未受影响。当前仅在实验分支，待用户复核合入 main；历史章节中“fast 尚未匿名”为 §14.131 时点记录。详见 `plan.md` §14.133、`KNOWN_ISSUES.md` §M、`sft_data/fast_anonymous_14133_20261214/analysis/report.md`。
+> **§14.134 正式基线更新（2026-12-14，main）**：§14.133 fast 匿名路径基线已通过 §14.134 以 `--no-ff` 合入 main（合并提交 `f7cf5855`，父提交 `4c6fb46b` 与 `0c9d982c`；原实验分支 `codex/fast-anonymous-evidence` 保留于 `0c9d982c`）。当前正式双模式基线：**快判 §14.133**（§14.84 legacy，Qwen3-VL-8B-Instruct `0c351dd0…`、BF16/greedy/non-thinking、`max_new_tokens=1024`、prompt 27,754/`7d4bfa117fab7a84`，FIRST LOOK/LAST CHECK/candidate_exclusion/fast_real_guard 关闭，匿名证据路径；60 图 **53/60**、真图 FP **3/24**、Fake **33/36**、弃权 2、调用 92/均1.53、耗时 1741.4 s；路径 29/60 样本 85/85 匿名 0 泄漏）与 **深判 §14.130**（`max_new_tokens=2048`、prompt 41,654/`c5236351e347a021`、正式评测 `last_check=true,candidate_exclusion=true,first_look=false`；60 图 **53/60**、真图 FP 2/24、Fake 33/36、弃权 3、局部 T 9/18、局部 FP 4/42、both 36/60、调用 126/均2.10、耗时 7509.5 s；路径 129/129 匿名 0 泄漏）。两种模式共用 PROBE/TruFor/PIM 三专家及匿名路径机制，保留各自提示词/调用策略/开关。快判匿名化后总体由旧 §14.111 的 52/60 变为 53/60，但 10 张变化样本首次生成分歧均在接收路径之前（相同 prompt、路径 token 0/0），不能将准确率变化直接归因匿名化；历史不同环境耗时仅作参考。历史 200 图路径风险与未解决项（深判复核动作权限冲突等）见 `KNOWN_ISSUES.md` §L/§M；§14.134 仅合并/文档，未开展修复、200 图、评测或 SFT。历史章节中“fast 尚未匿名/待合并”为 §14.131/§14.133 时点记录。详见 `plan.md` §14.133–§14.134、`KNOWN_ISSUES.md` §L/§M、`sft_data/fast_anonymous_14133_20261214/analysis/report.md`。
 
 ---
 
@@ -15,20 +15,20 @@
 ### 0.1 结论先行
 
 1. **§14.130 F60 是当前最强、最干净的深判候选基线**：60 图总体 **53/60**（与 main §14.100 持平）、弃权 3、真图 FP **2/24**、Fake 33/36、局部 T **9/18**、局部 FP **4/42**、同时判对（both）**36/60**、bbox IoU **0.3540**、pixel IoU **0.3169**、专家调用 **126**、PIM **9**、总耗时 **7509.5 s**；60/60 完成、0 runtime failure、**0 format exhausted**、最终标签冲突 0；F60 路径审计 126 个 evidence token / 129 条可见路径 **全部匿名、0 泄漏**。相对 main，它同时把 both 33→36、局部 FP 6→4、IoU 提高、调用 157→126，并修复了 1024 token 下的格式耗尽。  
-2. **建议**：在用户复核后把 **§14.130 原样确立为正式深判基线并合并 main**；**不要把 B/C 类实验性改动混进这次合并**。当前分支尚未合并 main，符合 §14.131 边界。合并前不需要等待更多提示词/阈值实验；若必须做一项低风险工程收尾，优先只补文档/测试与路径审计，不改 fast 行为。  
+2. **合并状态（§14.134 更新）**：§14.130 已通过 §14.132 合入 main 并确立为正式深判基线；§14.133 已通过 §14.134 合入 main 并确立为正式快判基线，合并均未混入 B/C 实验性策略改动。历史 §14.131 时点的“建议合并 deep 基线”已执行；后续应在当前正式双模式基线上再按优先级开展审计/校准/评测，不改写历史结论。  
 3. **最值得保留的机制**：匿名逻辑路径 `evidence/{E-id}/{role}.png` 与实际/显示路径双映射；normal/final 协议分离与 final-only 重试；2048 深判预算；最终标签一致性硬门（local Tampered→Fake，不静默改标签）；候选锚定裁剪；稳定候选 ID、own/other 归属与分数/可靠性分档；candidate_exclusion、局部结案一致性与工具状态核对；PROBE 五档/总体真值 schema；§14.84 fast 恢复与模式隔离。  
 4. **最值得在匿名路径下重测的机制**：§14.115 的 15.5k 紧凑提示与“两个独立调查目标/closure_review”语义；§14.124 的候选内容/整物体/三层空间读法；§14.125 的可靠性感知 PIM 复核触发；强档候选阈值与“软复核”是否应改为经校准的可选硬规则；§14.112 的 200 图规模泛化。上述旧实验分别受 full path/旧 session 路径、basename、25% 上下文、1536/1024 预算或不同覆盖策略影响，不能直接按旧数字下结论。  
 5. **最值得留给 SFT 的行为**：同区强/中/弱证据下的采纳与不采纳边界；水印、镜面反射、遮挡、自然结构的反证；何时补调第二位局部专家；证据不足的 Uncertain 与结案措辞；事实/标签/工具状态一致。小规模 LoRA 多次证明“只监督动作 token 或结果标签”不足以改变决策，SFT 应训练完整决策轮（planning/reasoning + 动作 + 最终结案），并用同证据正反配对与严格 holdout 验收。  
 6. **应停止或不再加码的方向**：b4 独立 TruFor 摘要、b5 局部结案措辞、b6 Not-tampered 强热区复核（小样本均为负或零净收益）；Thinking greedy/采样作为当前 Base（重复/超时严重，局部更差）；把 §14.124/§14.125 提示直接扩到 60/200；继续堆叠非强制的提示词软检查；把 LoRA 标量训练当作主线；固定三专家作为默认（召回高但 FP/调用代价大）。  
 7. **§14.115 vs §14.130 的核心**：§14.115 （47/60、局部 FP 0/42、局部覆盖仅 46/60、局部 Uncertain 33 张）是“高精度、强弃权”的旧策略；§14.130（53/60、局部 FP 4/42、局部覆盖 60/60、局部 Uncertain 14 张）是“全覆盖、更多决断”的新策略。§14.115 的 FP=0 并非只靠准确排除：42 张未编辑中 11 张根本没做局部测量，31 张做过的里有 15 张仍写 Uncertain，只有 16 张明确 Not tampered。§14.130 新增的 4 张局部 FP 中，2 张来自 §14.115 已测但弃权的样本，2 张来自 §14.115 未测的样本；同时 §14.130 多出 3 张正确局部 T、多 3 张丢失局部 T，局部 FP 从 0 增至 4。收益主要来自覆盖、结局一致和 overall 判定变果断，不是“局部精度全面提升”。  
-8. **第一个建议动作（本轮不执行）**：先以 §14.130 为冻结基线，完成一次**低风险工程收尾**（补充 fast 匿名路径设计与审计测试/文档，保持 fast 提示与行为不变；或在用户同意合并时直接合并 §14.130，fast 匿名化另起分支），随后按“候选级证据/反证与降级审计 → 紧凑提示 profile → 阈值/硬规则校准 → 200 图与 SFT”顺序推进。不要第一步就改提示或强推阈值。
+8. **下一步建议（§14.134 后）**：§14.130/§14.133 已完成正式合并；下一步按“深判复核动作权限/强候选降级审计 → 紧凑提示 profile → 阈值/硬规则校准 → 200 图与独立留出评测 → SFT 重生成/训练”顺序推进（本轮全部暂不开展）。不要第一步就改提示或强推阈值。
 
 ### 0.2 一句话决策表
 
 | 决策 | 代表项 |
 |---|---|
 | **A 当前有效/长期保留** | 匿名路径与显示映射；final 协议/2048；最终标签一致性门；候选锚定裁剪；稳定 ID/own-other/分档；PROBE 五档与总体真值 schema；候选不解释复核与工具状态核对；fast §14.84 模式隔离；解析器修复 |
-| **B 明确有益/优先迁移** | fast 匿名路径（当前 fast 仍暴露完整路径）；“强候选被无证据降级”审计（不自动改标签）；合并重复的局部结案/覆盖检查事件为单入口（保留硬校验、减少重复提示）；路径/协议回归测试 |
+| **B 明确有益/优先迁移** | fast 匿名路径（§14.133 已修复合入 main）；“强候选被无证据降级”审计（不自动改标签）；合并重复的局部结案/覆盖检查事件为单入口（保留硬校验、减少重复提示）；路径/协议回归测试 |
 | **C 有潜在价值/匿名路径下重测** | §14.115 紧凑提示+closure_review；§14.124 候选内容/空间读法；§14.125 可靠性感知 PIM 触发；强档阈值/软门校准；§14.112 200 图复验 |
 | **D 适合 SFT** | §14.126 60 条教师轨迹（需用 §14.130 协议/匿名路径重生成与补反例）；候选采纳/拒绝配对；PIM 补测决策；反射/水印反证；结案措辞 |
 | **E 收益不足/明确副作用/停止** | b4 独立摘要；b5 结案措辞；b6 Not-tampered 强热区复核；Thinking 作 Base；§14.124/14.125 直接扩量；小规模 LoRA 默认启用；固定三专家默认；继续叠加不可执行软检查 |
@@ -56,8 +56,9 @@
 | `exp/sft-deep-evidence-20261206` (`e3ab68f6`) | §14.91–§14.108 / 12-06–12-08 | 深判 SFT 材料、审核平台、PROBE 五档、总体真值 schema、v2c 40-step LoRA、12 图对照 | 36→60 候选；12 图 LoRA | 工程修复（PROBE bands/overall truth/LAST CHECK dedup/coverage）合入 main；§14.107 12 图旧Base/当前Base/LoRA 总体 10/9/9，LoRA 局部 T 2→0、PIM 10→0、IoU .473→0；不采用 LoRA | **已部分纳入**（工程修复纳入；LoRA/旧 SFT 未纳入） |
 | `fix/deep-verdict-parse-0808` (`8e8f1799`) | §14.87–§14.89 / 12-06 | 顶层 verdict 解析、重复 verdict/call 拒收、只关闭 JSON 字符串外的 `</verdict>` | 单元/回归 | 修复 JSON 内标签误截断、重复 verdict/顶层动作边界；当前 parser 仍保留 | **已完整纳入** |
 | `codex/deep-evidence-review` (`b4b1a02e`) | §14.113–§14.126 / 12-10–12-12 | 新深判局部候选/采纳/补测/结案、Thinking、提示词实验、空间/可靠性、SFT 准备 | 16/60 图 + 4 图 | §14.113.2 51/60（局部 T11、FP2、IoU .4331）；§14.115/120 47/60（局部 FP0、覆盖46/60）；§14.124/125 16 图 14/16（局部 T3/1）；§14.126 60 条 SFT 未训练 | **已部分纳入**（§14.113.1/113.2 策略、候选/路径/门/裁剪已择入当前；§14.114/115/119/124/125/126 未迁入） |
-| `codex/deep-base-integration` (`31a5901e`) | §14.127–§14.130 / 12-12–12-14 | 新 Base 整合、路径诊断/匿名、final 协议+2048、60 图回归 | 60 图 | §14.127 53/60；§14.128 路径归因；§14.129 E 51/60（2 format exhausted）；§14.130 F **53/60**、both 36、局部T9/FP4、IoU .354/.3169、126 调用、0 format exhausted、129/129 匿名路径 | **已完整纳入**（当前分支候选基线） |
-| `main` (`c6a644dc`) | §14.100/§14.111 | 当前主线：§14.100 深判 Base + §14.84 fast 恢复 | 60/200 图 | main 深判 53/60、both 33、局部T9/FP6、IoU .3516/.3104、157 调用；fast §14.111 52/60 | **已部分纳入**（当前分支从 main 出发，领先 25 commits，尚未合并回 main） |
+| `codex/deep-base-integration` (`31a5901e`) | §14.127–§14.130 / 12-12–12-14 | 新 Base 整合、路径诊断/匿名、final 协议+2048、60 图回归 | 60 图 | §14.127 53/60；§14.128 路径归因；§14.129 E 51/60（2 format exhausted）；§14.130 F **53/60**、both 36、局部T9/FP4、IoU .354/.3169、126 调用、0 format exhausted、129/129 匿名路径 | **已完整纳入**（§14.132 合入 main，正式深判基线） |
+| `codex/fast-anonymous-evidence` (`0c9d982c`) | §14.133–§14.134 / 12-14 | 快判匿名证据路径 + 双模式映射 + 60 图回归 | 60 图 | 旧 §14.111 52/60→新 53/60、FP4→3、Fake33/36、弃权2、调用93→92、1741.4 s；路径旧 29/60 样本 85 次完整路径（14 类别词）→ 新 85/85 匿名 0 泄漏；10 张变化首次分歧早于路径、不归因匿名化 | **已完整纳入**（§14.134 `--no-ff` 合并提交 `f7cf5855`，正式快判基线；原分支保留） |
+| `main` (`c6a644dc` → §14.134) | §14.100/§14.111/§14.132/§14.134 | 当前主线：历史 §14.100 深判 Base + §14.84 fast 恢复；§14.132 后为深判 §14.130，§14.134 后为快判 §14.133 + 深判 §14.130 正式双模式 | 60/200 图 | 历史 main 深判 53/60、both 33、局部T9/FP6、IoU .3516/.3104、157 调用；fast §14.111 52/60；正式双模式 60 图：快 §14.133 53/60/FP3、深 §14.130 53/60/FP2/局部T9/局部FP4/both36 | **已完整纳入**（§14.132 合入深判 §14.130；§14.134 合并提交 `f7cf5855` 合入快判 §14.133） |
 
 ### 1.2 已合并/已结束的历史实验（不再作为独立分支保留）
 
@@ -114,7 +115,7 @@
 - **§14.129 匿名路径**：`state_machine/evidence_tokenizer.py:422-466` 实现 `visible_artifact_path/visible_artifact_names`，deep 只输出 `evidence/{E-id}/{role}.png`（role 白名单 `original_crop/anomaly_map/reliability_map/region/artifact`，未知归 `artifact`，重复加 `_2`）；内部 `artifact_rels` 继续用于读图，`controller.py` 在 token 记录 `artifact_display_map=[{actual,visible}]`；E13 28/28 匿名、E60 131 evidence tokens/133 路径全部匿名、0 泄漏。E60 51/60（低于 main/§14.127 53），both 36、局部 T10/FP4、IoU .3863/.3466、2 张 format exhausted（51724 authentic、045 edited）。  
 - **§14.130** 修复 final 协议与 2048 后，F60 53/60、129/129 匿名且 0 泄漏、0 format exhausted。注意：F 与 E 之间只改变协议/预算，与 §14.115 之间还同时改变提示词、覆盖策略、路径、预算和门，不能把 F 相对 R 的所有差异归因于路径或单一模块。  
 - **fast 仍未匿名（§14.131 时点）**：按 §14.129/§14.130 边界，fast 的 `visual_artifacts` 原保留完整路径（fast 路径裁剪也保留模型 bbox），是当时已知的输入侧标签泄露面。  
-- **§14.133 fast 匿名路径（已实现，待合入 main）**：`evidence_tokenizer.py` 两个 artifact 投递分支统一调用 `_visible_artifacts_with_map` 输出匿名角色路径并保留 `artifact_display_map`；`controller.py` 去掉 `artifact_display_map` 仅 deep 的限制；evidence_id/顺序/`artifact_layout`/实际 `artifact_rels` 读取、证据内容、裁剪、fast prompt（27,754/`7d4bfa117fab7a84`）和 §14.84 legacy 开关全部不变。60 图回归 53/60、真图 FP 3/24、Fake 33/36、弃权 2、调用 92；路径审计旧 29/60 样本 85 次完整路径（含 session、14 显式类别词、14 生成器/数据集词）→ 新 85/85 匿名 0 泄漏；deep 匿名与测试隔离通过。新旧 10 张变化样本首次输出分歧均在 call0/1、当时 prompt 逐字相同且无路径 token，不能归因匿名路径本身；历史成绩也不直接归因标签泄漏。  
+- **§14.133 fast 匿名路径（已实现，§14.134 合入 main）**：`evidence_tokenizer.py` 两个 artifact 投递分支统一调用 `_visible_artifacts_with_map` 输出匿名角色路径并保留 `artifact_display_map`；`controller.py` 去掉 `artifact_display_map` 仅 deep 的限制；evidence_id/顺序/`artifact_layout`/实际 `artifact_rels` 读取、证据内容、裁剪、fast prompt（27,754/`7d4bfa117fab7a84`）和 §14.84 legacy 开关全部不变。60 图回归 53/60、真图 FP 3/24、Fake 33/36、弃权 2、调用 92；路径审计旧 29/60 样本 85 次完整路径（含 session、14 显式类别词、14 生成器/数据集词）→ 新 85/85 匿名 0 泄漏；deep 匿名与测试隔离通过。新旧 10 张变化样本首次输出分歧均在 call0/1、当时 prompt 逐字相同且无路径 token，不能归因匿名路径本身；历史成绩也不直接归因标签泄漏。fast 匿名化后总体由旧 §14.111 52/60 变为 53/60，但同样不能将准确率变化直接归因于匿名化。  
 
 ### 2.2 自主调用与结案
 
@@ -172,11 +173,11 @@
 ### 2.5 快判历史与 §14.84 恢复
 
 - §14.84 五数据集 60 图基线：fast 51/60、弃权 3、真图 FP 4/24、调用 93、1693.4 s、一次调用判对 32；deep 45/60、弃权 8、真图 FP 5/24、调用 146、5542.6 s。fast 的主要优势是单调用覆盖高、成本低，主要弱点是真图 FP 4/24、局部能力在 fast 协议下不输出。  
-- §14.100/§14.110 的历史教训：把 shared 的深判总体真值/PROBE bands/证据协议改动一起作用到 fast 构建路径后，恢复前 fast 在 §14.110 退化为 **40/60、弃权 18、真图 FP 1/24**；§14.111 新建 `mllm/legacy_fast_policy.py`，恢复 §14.84 的 4 个提示片段、PROBE 方向措辞和部分状态提示，fast 回到 **52/60、弃权 2、真图 FP 4/24、93 调用、1242.3 s**（恢复后评测）。深判继续用 §14.100（后由当前分支升级到 §14.130）。  
+- §14.100/§14.110 的历史教训：把 shared 的深判总体真值/PROBE bands/证据协议改动一起作用到 fast 构建路径后，恢复前 fast 在 §14.110 退化为 **40/60、弃权 18、真图 FP 1/24**；§14.111 新建 `mllm/legacy_fast_policy.py`，恢复 §14.84 的 4 个提示片段、PROBE 方向措辞和部分状态提示，fast 回到 **52/60、弃权 2、真图 FP 4/24、93 调用、1242.3 s**（恢复后评测）。深判继续用 §14.100（后由 §14.132 合并升级到正式 §14.130）。  
 - **为何恢复 §14.84**：§14.84 的 fast 是已被 60 图验证的低成本高覆盖基线；§14.100 的 deep 语义（五档 PROBE、总体真值、局部调查）不适合 fast 的单动作/轻量结案；把模式策略混在共享 builder 中导致 fast 大面积弃权。当前 `mllm/message_builder.py:841` 只对 `request_mode == "fast"` 调 `restore_fast_prompt`；`main.py`/`state_machine/controller.py` 对 fast 默认 `candidate_exclusion=False`、LAST CHECK off、FIRST LOOK off、1024；deep 默认 `candidate_exclusion=True`、LAST CHECK on、2048。  
 - **哪些机制应共享**：三专家测量/缓存、工具执行与超时/失败记录、`utils/parser.py` 解析与安全门、证据 token 核心字段与 ledger、总体真值/PROBE bands（fast 用 legacy 文案覆盖）、候选区域提取与稳定 ID、路径匿名映射（**应扩展到 fast**）、格式/预算/错误统计、最终标签一致性的最简规则。  
 - **哪些应保持模式独立**：fast legacy prompt/Real guard/轻量局部提示；deep 局部调查、LAST CHECK、candidate_exclusion、强档/反证、空间/可靠性提示、synthesis；任何实验性 prompt profile 都必须显式按模式开关，不能经共享常量泄漏到 fast。  
-- **未闭环（§14.131 时点）→ §14.133 更新**：原 fast 完整路径在 `visual_artifacts` 暴露标签/元数据，测试与审计原只覆盖 deep。§14.133 已在从 main `4c6fb46b` 新建的 `codex/fast-anonymous-evidence` 分支完成 fast 匿名路径复用与回归：代码提交 `27a5afff`，60/60 完成、0 failure；53/60（旧 52/60）、真图 FP 3/24（旧 4/24）、Fake 33/36（持平）、弃权 2（持平）、调用 92（旧 93）、1741.4 s（旧 1242.3 s，RTX4080 SUPER vs 历史 RTX4090，环境/耗时不可归因路径）；路径审计 29/60 样本、85/85 匿名、0 泄漏；新增 `tests/test_fast_anonymous_evidence.py` 3 项与双模式隔离回归。10 张变化样本首次输出分歧均出现在无路径 token 的相同 call0/1 prompt，不能归因匿名路径；不把历史正确率直接归因标签泄漏。**建议：用户复核后将该分支（仅 fast 匿名路径+测试/文档/数据）合入 main；本轮未合并 main。**  
+- **未闭环（§14.131 时点）→ §14.133/§14.134 已闭环**：原 fast 完整路径在 `visual_artifacts` 暴露标签/元数据，测试与审计原只覆盖 deep。§14.133 已在从 main `4c6fb46b` 新建的 `codex/fast-anonymous-evidence` 分支完成 fast 匿名路径复用与回归：代码提交 `27a5afff`，60/60 完成、0 failure；53/60（旧 52/60）、真图 FP 3/24（旧 4/24）、Fake 33/36（持平）、弃权 2（持平）、调用 92（旧 93）、1741.4 s（旧 1242.3 s，RTX4080 SUPER vs 历史 RTX4090，环境/耗时不可归因路径）；路径审计 29/60 样本、85/85 匿名、0 泄漏；新增 `tests/test_fast_anonymous_evidence.py` 3 项与双模式隔离回归。10 张变化样本首次输出分歧均出现在无路径 token 的相同 call0/1 prompt，不能归因匿名路径；不把历史正确率直接归因标签泄漏。**§14.134 已将该分支以 `--no-ff` 合入 main（合并提交 `f7cf5855`，原分支保留于 `0c9d982c`），main 当前正式快判为 §14.133 匿名路径，历史 200 图旧记录 106/46 风险继续保留作后续独立评测需求。**  
 
 ---
 
@@ -192,16 +193,16 @@
 | §14.110 恢复前 fast | fast 退化配置 | 40 | 18 | 1 | 20底图Fake | — | — | — | — | — | 93 | 1423.7 |
 | §14.110 固定深判 | deep 固定3专家 | 52 | 3 | 3 | — | 14 | 10 | — | .542 | — | 180 | 3720.2 |
 | §14.111 恢复后 fast | fast §14.84 legacy | 52 | 2 | 4 | 23底图Fake | — | — | — | — | — | 93 | 1242.3 |
-| **§14.133 fast 匿名** | **fast §14.84 legacy + 匿名路径** | **53** | **2** | **3** | **33** | — | — | — | — | — | **92** | **1741.4** |
+| **§14.133 fast 匿名（正式快判基线）** | **fast §14.84 legacy + 匿名路径** | **53** | **2** | **3** | **33** | — | — | — | — | — | **92** | **1741.4** |
 | §14.113.1 | deep 41,654 | 53 | 4 | 1 | 32 | 8 | 2 | 36 | .3244 | — | 138 | 6025.6 |
 | §14.113.2 | deep 41,654 + 强采纳/补测 | 51 | 5 | 2 | 32 | **11** | **2** | **41** | **.4331** | .3817 | 127 | 8030.6 |
 | §14.113.4 | deep §14.113.3 修后回归 | 48 | 7 | 3 | 30 | 10 | 4 | 35 | .4719 | — | 132 | 8037.9 |
 | §14.115/§14.120 | deep 紧凑15,545 | 47 | 10 | 1 | 29 | 9 | **0** | 20 | .3912 | — | 106 | 3788.3 |
 | §14.127 | 新Base basename | 53 | 4 | 1 | 33 | 8 | 3 | 32 | .3432 | .3015 | 133 | 8190.7 |
 | §14.129 E | 匿名路径 1024 | 51 | 5 | 2 | 32 | 10 | 4 | 36 | .3863 | .3466 | 131 | 8869.4 |
-| **§14.130 F** | **匿名路径 final+2048** | **53** | **3** | **2** | **33** | **9** | **4** | **36** | **.3540** | **.3169** | **126** | **7509.5** |
+| **§14.130 F（正式深判基线）** | **匿名路径 final+2048** | **53** | **3** | **2** | **33** | **9** | **4** | **36** | **.3540** | **.3169** | **126** | **7509.5** |
 
-> 注：§14.113.1/113.2/113.4/115/120/127/129 为历史路径（full/basename）；§14.113.4 的 IoU .4719 含 Uncertain 仍带框的贡献（见 §4.5）；§14.110 恢复前 fast 的 Fake 底图统计与 §14.111 恢复后不完全同口径，仅作历史参考。§14.85 fixed 与 §14.110 fixed 使用不同提示/基线与硬件，不能当作同一配置复现。§14.133 fast 与 §14.111 同为 fast §14.84 legacy 配置、同 60 manifests/缓存，但旧版为历史 full path（`cbb2524b`，RTX4090/旧环境），新版为匿名逻辑路径（RTX4080 SUPER/当前环境）；版本对比的耗时/环境差异不能归因路径。
+> 注：§14.113.1/113.2/113.4/115/120/127/129 为历史路径（full/basename）；§14.113.4 的 IoU .4719 含 Uncertain 仍带框的贡献（见 §4.5）；§14.110 恢复前 fast 的 Fake 底图统计与 §14.111 恢复后不完全同口径，仅作历史参考。§14.85 fixed 与 §14.110 fixed 使用不同提示/基线与硬件，不能当作同一配置复现。§14.133 fast 与 §14.111 同为 fast §14.84 legacy 配置、同 60 manifests/缓存，但旧版为历史 full path（`cbb2524b`，RTX4090/旧环境），新版为匿名逻辑路径（RTX4080 SUPER/当前环境）；版本对比的耗时/环境差异不能归因路径。§14.134 后正式双模式基线为快判 §14.133 与深判 §14.130，二者均使用匿名路径机制；快判匿名化后总体 52→53 但首次生成分歧在接收路径之前，不能直接归因匿名化；历史不同环境耗时仅作参考。
 
 ### 3.2 60 图行为/成本补充
 
@@ -258,7 +259,7 @@
 | §14.127 | basename | 无 sample 名，但裸 basename/形态仍是材料变量；13 图 D 组 10 退化/2 改善 |
 | §14.129/§14.130 E/F | `evidence/E-<hex>/{role}.png` | E/F 路径审计 133/133、129/129 匿名、0 泄漏；这是当前应保留的干净投递 |
 | fast §14.111（历史 `cbb2524b`，仍在 main） | 完整路径（未匿名） | 60 图实测：29/60 样本、85 次完整路径，14 样本显式类别词、14 生成器/数据集词、2 样本 prompt 提及 sample/dataset，0 匿名；历史 200 图 106 张完整路径/46 类别信息 |
-| fast §14.133（实验分支，待合入 main） | `evidence/E-<hex>/{role}.png` | 60 图实测：29/60 样本、85/85 匿名、0 泄漏命中；fast prompt/配置不变；53/60、FP3/24、Fake33/36、弃权2、调用92；**main 尚未包含**，合入前 main fast 仍为完整路径 |
+| fast §14.133（§14.134 已合入 main，正式快判基线） | `evidence/E-<hex>/{role}.png` | 60 图实测：29/60 样本、85/85 匿名、0 泄漏命中；fast prompt/配置不变；53/60、FP3/24、Fake33/36、弃权2、调用92；main 当前 fast 已匿名路径；历史 200 图旧记录 106/46 风险仍保留 |
 
 > 历史指标保留但不证明模型利用标签；§14.128 的 A/B/C/D 证明路径作用是双向且可复现的（B 13/13 复现），因此跨版本因果要谨慎，优先用匿名路径重跑关键假设。
 
@@ -403,8 +404,8 @@
 | §14.126 60 条 SFT 轨迹 | 数据保存在 `codex/deep-evidence-review` 历史（当前工作树目录存在但非当前分支运行时）；未训练、无 adapter | **尚未纳入**（D 候选） | 需按 §14.130 匿名路径/协议重生成；工作台/夹具可复用 |
 | §14.127 新 Base 整合 | 当前分支主体（§14.127 整合 commit 及后续） | **已完整纳入** | 路径/裁剪/门整合；60 图 53/60 为基线前身 |
 | §14.128 路径诊断 | 仅诊断文档/数据；结论作为 §14.129 设计依据 | **已完整纳入**（结论/约束） | 不是运行时模块；禁止 basename/full path |
-| §14.129 匿名路径/display map | `evidence_tokenizer.py` `visible_artifact_path/Names`、`_visible_artifacts_with_map`；`controller.py` artifact_display_map；`scripts/audit_14_129_paths.py` | **已完整纳入**（deep；fast 由 §14.133 补全） | F60 129/129；fast 旧版未匿名，§14.133 分支已改为 85/85 匿名（待合入 main） |
-| §14.133 fast 匿名路径 | `evidence_tokenizer.py` 两处 artifact 投递 + `_visible_artifacts_with_map`；`controller.py` artifact_display_map 去 deep 限制；`tests/test_fast_anonymous_evidence.py` | **已完整纳入（当前分支 `27a5afff`，待合入 main）** | 60 图路径审计 29/60、85/85 匿名 0 泄漏；53/60、FP3、Fake33、弃权2、调用92、1741.4 s；fast prompt `7d4bfa117fab7a84` 不变；10 张变化第一分歧均在无路径相同 call0/1，不归因匿名化 |
+| §14.129 匿名路径/display map | `evidence_tokenizer.py` `visible_artifact_path/Names`、`_visible_artifacts_with_map`；`controller.py` artifact_display_map；`scripts/audit_14_129_paths.py` | **已完整纳入**（deep；fast 由 §14.133 补全，§14.134 合入 main） | F60 129/129；fast §14.133 85/85 匿名（已随 §14.134 合入 main） |
+| §14.133 fast 匿名路径 | `evidence_tokenizer.py` 两处 artifact 投递 + `_visible_artifacts_with_map`；`controller.py` artifact_display_map 去 deep 限制；`tests/test_fast_anonymous_evidence.py` | **已完整纳入（§14.134 合入 main；原分支 `0c9d982c`，合并提交 `f7cf5855`）** | 60 图路径审计 29/60、85/85 匿名 0 泄漏；53/60、FP3、Fake33、弃权2、调用92、1741.4 s；fast prompt `7d4bfa117fab7a84` 不变；10 张变化第一分歧均在无路径相同 call0/1，不归因匿名化 |
 | §14.130 final协议/2048 | `parser.py:445`; `qwen_client.py:165-225`; `controller.py:4267-4312`; `main.py:221` | **已完整纳入** | F60 53/60、0 format exhausted；`tests/test_final_protocol_14_130.py` |
 | §14.112 200 图基线 | 仅评测数据/记录，无运行时改动 | **待验证** | full-path 历史；需新基线在 200 图复验 |
 
@@ -418,7 +419,7 @@
 
 | 项 | 代码/位置 | 保留理由 | 风险/注意事项 |
 |---|---|---|---|
-| A1 匿名证据路径/显示映射 | `state_machine/evidence_tokenizer.py`（deep/fast 共用匿名 helper）；`controller.py` artifact_display_map/读取实际 `artifact_rels` | §14.128/129 证明 full/basename 均改变决策且可能暴露标签；F60 129/129 匿名 0 泄漏；§14.133 fast 60 图 85/85 匿名 0 泄漏（分支待合入） | §14.133 已修复 fast（实验分支待合入 main）；新增 artifact role 需审计；不允许回退 basename/full path |
+| A1 匿名证据路径/显示映射 | `state_machine/evidence_tokenizer.py`（deep/fast 共用匿名 helper）；`controller.py` artifact_display_map/读取实际 `artifact_rels` | §14.128/129 证明 full/basename 均改变决策且可能暴露标签；F60 129/129 匿名 0 泄漏；§14.133 fast 60 图 85/85 匿名 0 泄漏 | §14.133 已修复 fast 并随 §14.134 合入 main；新增 artifact role 需审计；不允许回退 basename/full path |
 | A2 final 协议/重试契约 | `utils/parser.py:445-485`；`mllm/qwen_client.py:165-225`；`controller.py:4267-4312` | 修复 §14.129 两个 format exhausted；F60 截断 28→4、重试 29→7、exhausted 2→0 | 保留 normal vs final 语义；不得让 final 轮再邀请工具；测试 `test_final_protocol_14_130.py` 必须随合并保留 |
 | A3 深判 2048（fast 1024） | `main.py:221` | 与 A2 一起消除末轮强截断；F 仅 4 次普通轮截断且重试合法 | 不要顺手改 fast；长期可按模型/数据调整但需评测 |
 | A4 最终标签一致性门 | `controller.py:2990-3060`；`_final_validation_feedback:411` | 强制 local T→Fake，不静默改模型标签；R 3 冲突→F 0；预算失败保留原标签 | 只能拦门前冲突；不能防止强证据降级成 U/Not；补“门前降级审计”见 B2 |
@@ -433,7 +434,7 @@
 
 | 编号 | 位置与设计 | 为什么有用/预期收益 | 成本/风险 | 最小验证 |
 |---|---|---|---|---|
-| **B1 fast 路径匿名化 — §14.133 已完成（实验分支 `27a5afff`，待合入 main）** | `state_machine/evidence_tokenizer.py` `_visible_artifacts_with_map`（两处 artifact 投递无条件匿名）；`controller.py` artifact_display_map 去 deep 限制；`_fast_local_evidence_note`/`main.py` fast 配置不变 | 原 fast `visual_artifacts` 仍 full path，存在标签/生成器/session 泄漏面；§14.133 已统一匿名 schema 并验证未破坏 fast legacy/deep 隔离 | 低到中：理论上可能改变 fast 局部调用行为；实测未改 fast prompt `7d4bfa117fab7a84`、1024/LAST CHECK off/candidate_exclusion off；变更样本第一分歧早于路径，不归因路径 | **已验证**：路径审计 29/60 样本 85/85 匿名 0 泄漏（旧 85 完整路径/14 类别词）；60 图 fast 53/60、FP3/24、Fake33/36、弃权2、调用92、1741.4 s；`tests/test_fast_anonymous_evidence.py` 等路径/隔离回归通过；确认 `legacy_fast_policy` 哈希不变；合入 main 待用户确认 |
+| **B1 fast 路径匿名化 — §14.133 已完成并随 §14.134 合入 main（`27a5afff`；合并提交 `f7cf5855`）** | `state_machine/evidence_tokenizer.py` `_visible_artifacts_with_map`（两处 artifact 投递无条件匿名）；`controller.py` artifact_display_map 去 deep 限制；`_fast_local_evidence_note`/`main.py` fast 配置不变 | 原 fast `visual_artifacts` 仍 full path，存在标签/生成器/session 泄漏面；§14.133 已统一匿名 schema 并验证未破坏 fast legacy/deep 隔离 | 低到中：理论上可能改变 fast 局部调用行为；实测未改 fast prompt `7d4bfa117fab7a84`、1024/LAST CHECK off/candidate_exclusion off；变更样本第一分歧早于路径，不归因路径 | **已验证**：路径审计 29/60 样本 85/85 匿名 0 泄漏（旧 85 完整路径/14 类别词）；60 图 fast 53/60、FP3/24、Fake33/36、弃权2、调用92、1741.4 s；`tests/test_fast_anonymous_evidence.py` 等路径/隔离回归通过；确认 `legacy_fast_policy` 哈希不变；§14.134 已合入 main |
 | **B2 强候选无证据降级审计**（不自动改标签） | `controller.py:427-524` `_local_closing_gap`、`:2990-3060` 最终门之前；新增 audit `ungrounded_local_downgrade`/`strong_candidate_downgraded`（参考 §14.121 分支语义），记录模型从强候选 T 或强候选存在时改为 U/Not 且未引用局部 evidence/bbox 的情况 | §14.121 4 图已暴露 canonxt11 绕过门；F 的 41587/55762 在门前把强候选排除成 Not；当前缺审计看不到此类“静默降级”；可观测+可按开关退回一次（不改标签） | 中：新增反馈会增加轮次/可能被模型忽略；必须先把规则限制在“候选本身强档+最终无局部证据引用”，避免误伤 51724 反射等合理排除 | 4 图 §14.121 用例 + 16 图 + §14.130 60 匿名路径；审计命中样例人工复核；确认不改变 F60 主指标除非有意开关 |
 | **B3 合并复核/检查事件与路径补测** | `controller.py:190-230`（closing/consistency）、`:427-540`、`:765`、`:944`、`:2434-2703`、`:4082` 状态文本；设计：保留硬校验和审计记录，但同一 evidence state 的 coverage/closing/candidate 反馈合并为一条去重消息；状态提示引用单一“待测/已测/缺测/冲突”结构 | 当前 F 有 coverage_review 57、candidate_exclusion 29、closing_consistency 17、local_closing 17、closing_gap 9；多轮重复解释/重写拉高轮次/tokens 与截断重试；合并可降延迟并减少冲突指示 | 中：合并可能削弱某类提醒；需保留各检查 code 与可回退开关；不能恢复 §14.114 的“取消局部覆盖” | 先做仅日志/审计合并（不改行为）确认 60 图事件分布；再开合并消息开关跑 13 图/16 图/60 图，比较 calls/turns/time 与局部覆盖/T/FP |
 | **B4（工程）路径/协议回归与配置清单** | 新增/复用 `tests/test_fast_anonymous_evidence.py`（§14.133）、`tests/test_final_protocol_14_130.py`、`scripts/audit_14_129_paths.py`、`scripts/analyze_14_133.py`、`tests/test_deepbase_integration.py`；文档/run_config 记录 fast/deep 提示 hash | 防止后续 B/C 改动绕过匿名路径/final 契约/fast 隔离；§14.130 已验证 1876 passed；§14.133 新增双模式隔离/裁剪/映射/候选合同回归 | 低；纯测试/文档 | `pytest -q` 全量 + 路径审计脚本在 smoke 输出上 0 泄漏（§14.133 审计结果 `ok=true`） |
@@ -478,7 +479,7 @@
 - **冲突/重复**：`coverage_review`/`missing_evidence`/`closing_gap`/`closing_consistency`/`local_closing`/`candidate_exclusion`/same-region 纠正/最终门在 F 中共存；同一问题可能多轮退回（如 026e：coverage→local_closing；Glide：closing_gap/coverage→local_closing）。C1 紧凑提示不能削弱 A4 硬门；B3 合并必须以“保留全部硬校验/审计 code”为前提。强档阈值改动（C4）与 current prompt 的强采纳语句互相耦合，必须先做提示/阈值解耦再改，不要在 §14.130 合并前动。  
 - **实施顺序（建议）**：  
   1. **冻结/合并 §14.130**（用户复核后；运行时代码不改；保留测试/文档/匿名路径/门/final/2048）。  
-  2. **B1 fast 匿名化 + B4 路径/协议回归**（§14.133 已在新分支 `codex/fast-anonymous-evidence` 完成，待用户确认合入 main；不碰 deep 策略；fast 53/60、0 泄漏、prompt 不变）。  
+  2. **B1 fast 匿名化 + B4 路径/协议回归**（§14.133 已完成并随 §14.134 合入 main；不碰 deep 策略；fast 53/60、0 泄漏、prompt 不变）。  
   3. **B2 强候选降级审计 + B3 复核事件合并（先日志/开关）**（只观测不改默认；13/16/60 数据审计）。  
   4. **C1 紧凑提示 profile**（匿名路径 13/16 先验，再 60；保持硬门/候选归属；目标不降覆盖）。  
   5. **C2/C3 候选反证/可靠性/PIM 触发 profile**（需要先有 4.3 的配对集；16+4 图验证；只在匿名路径下报告）。  
@@ -489,21 +490,21 @@
 
 ### 6.7 对用户关键问题的直接回答
 
-- **§14.130 是否适合现在合并 main？** **适合作为正式深判基线的候选**，建议合并；它在 60 图上总体与 main 持平 53/60，同时 both 33→36、局部 FP 6→4、bbox/pixel IoU 上升、调用 157→126，且匿名路径 129/129、0 format exhausted、0 最终冲突；比历史旧 Base 更干净。合并应作为“基线冻结”，不是宣称局部召回/FP 已解决。**本轮不执行合并**，等待用户确认。  
-- **合并前应吸收什么？** 不建议把 C/D/B 策略塞进合并。合并前只需保留/验证 §14.130 现有工程件（匿名路径+display map、final 协议+重试、2048、最终门、候选锚定、候选归属/ID、candidate_exclusion/状态检查、fast legacy 恢复）与测试；可立即补低风险文档/路径审计（B4）。**【§14.133 更新】** B1 fast 匿名化已在独立分支 `codex/fast-anonymous-evidence` 完成（60 图 53/60、FP3/24、调用92、路径 85/85 匿名 0 泄漏、fast prompt 不变），建议仅将该分支路径/测试/文档/数据合入 main，不带入其他实验策略。  
+- **§14.130 是否适合合并 main？** **已通过 §14.132 合入 main 并确立为正式深判基线**；它在 60 图上总体与旧 main 持平 53/60，同时 both 33→36、局部 FP 6→4、bbox/pixel IoU 上升、调用 157→126，且匿名路径 129/129、0 format exhausted、0 最终冲突；比历史旧 Base 更干净。合并是“基线冻结”，不是宣称局部召回/FP 已解决。**§14.133 fast 匿名基线已通过 §14.134（合并提交 `f7cf5855`）合入 main，正式双模式基线为快判 §14.133 + 深判 §14.130；历史 200 图与旧路径记录仍未重跑。**  
+- **合并前应吸收什么？** 不建议把 C/D/B 策略塞进合并。§14.132 已合入 §14.130 工程件与测试；§14.134 已将 B1 fast 匿名化（60 图 53/60、FP3/24、调用92、路径 85/85 匿名 0 泄漏、fast prompt 不变）随路径修复/测试/文档/数据合入 main，未带入其他实验策略。后续若做 B2/B3/C/D 需另立开关/分支并完成对应回归。  
 - **工程 vs SFT 分工**：工程（确定性/可审计）：A1–A10、B1–B4、协议/路径/门/裁剪/状态/预算/测试。语义决策（需数据/校准或 SFT）：强/中/弱候选采纳与排除、反射/水印/自然结构反证、PIM 补测时机、局部 Uncertain/Not 的边界、结案措辞、独立 synthesis（D1–D3）。不要把语义判断继续编码成更多关键词正则或软提示硬门。  
 - **应保持可开关的模块**：fast 匿名化/legacy fast；compact prompt profile；spatial/context/可靠性 profile；PIM 触发/复核；强档阈值/软硬门；独立 synthesis；LoRA/SFT adapter；25% context margin；200 图 eval runner。**不应可开关的核心**：匿名路径与真实路径映射（至少 deep；fast 尽快）、final/normal 协议与解析、最终标签一致性门、证据/工具状态真实性、预算/重试/失败记录、总体真值/PROBE 五档语义。  
-- **独立 synthesis、fast 匿名化、SFT、formal eval 如何衔接**：以 §14.130 冻结为单一基线；先做 fast 匿名化（共享路径/映射但保留 fast prompt/行为）；再做可观测 B2/B3 与 C1–C4 profile，所有评测用匿名路径并同时报 T/FP/both/cost；在策略稳定后用 §14.126 工作流按新协议重生成并训练 SFT（D1/D2），以独立源图 holdout 和 60 图对照验收；最后跑 200 图 formal eval（C5）检验泛化。独立 synthesis 只在裁决/证据稳定后接为可选报告轮，不参与工具/标签闭环。  
+- **独立 synthesis、fast 匿名化、SFT、formal eval 如何衔接**：§14.132/§14.134 已把深判 §14.130 与快判 §14.133 确立为双模式正式基线且均使用匿名路径；后续先做可观测 B2/B3 与 C1–C4 profile，所有评测用匿名路径并同时报 T/FP/both/cost；在策略稳定后用 §14.126 工作流按新协议重生成并训练 SFT（D1/D2），以独立源图 holdout 和 60 图对照验收；最后跑 200 图 formal eval（C5）检验泛化并处理历史 200 图旧路径记录风险。独立 synthesis 只在裁决/证据稳定后接为可选报告轮，不参与工具/标签闭环。  
 
 ### 6.8 第一个建议动作
 
-**本轮文档提交并推送后**，第一个实际动作应是把 **§14.130 作为冻结候选基线交付用户确认/合并**；若用户要求先做工程准备，则只做 **B1+B4（fast 匿名路径 + 路径/协议回归，不改 fast 行为与深判策略）**。**【§14.133 更新】** B1+B4 已在 `codex/fast-anonymous-evidence` 完成并推送到实验分支（60 图 53/60、FP3/24、Fake33/36、调用92、路径 85/85 匿名 0 泄漏）；下一步建议用户复核并决定是否将该分支合入 main，随后再做 B2/B3 审计和 C1 的匿名路径 13/16 图最小对照。不要第一步改提示词、阈值或跑 200/SFT。
+**【§14.134 后状态】** §14.132 已合并 §14.130 深判基线，§14.134 已合并 §14.133 快判匿名基线（`f7cf5855`，原分支保留），当前正式双模式基线（快判 §14.133 + 深判 §14.130）均已确立且使用匿名证据路径。下一步应按优先级开展 B2/B3 审计（先不改默认标签）和 C1 的匿名路径 13/16 图最小对照；不要第一步改提示词、阈值或跑 200/SFT。
 
 ---
 
 ## 7. 附：验证与边界
 
-- 本复盘仅读取现有 git/数据/日志，未运行模型、未重跑评测、未训练、未修改运行时、未合并 main。  
+- 本复盘（§14.131 时点）仅读取现有 git/数据/日志，未运行模型、未重跑评测、未训练、未修改运行时、未合并 main；后续 §14.132 合并深判 §14.130、§14.134 合并快判 §14.133 已另行执行，历史章节保留时点口径。  
 - 历史 records/traces 与 plan 的数字可能存在口径差异（如 LFS/旧口径完整路径/IoU 旧口径/硬件差异）；文中已标注分母与来源；引用时以对应运行目录 records 和 plan 原始表为准。  
 - 关键新核对（本轮从实际 records/traces 计算）：§14.115 R 局部覆盖 46/60（编辑 15/18、未编辑 31/42），局部 Uncertain 33/60，局部 FP0/42 中 11/42 未测；§14.130 F 局部覆盖 60/60，局部 FP4 中 2 张落在 R 已测未编辑样本（SD15、026 orig）、2 张落在 R 未测样本（Glide、04 auth）；R/F 总体改判 12 张、局部改判列表与 §4.3 一致；F 强档 local_closing 事件 17 次（9 `tampered_without_strong_candidate`、8 `measured_tool_reported_missing`），6 张最终局部 T 在强档警告后仍保留，1 张 026 edited 服从降为 Uncertain。上述数字来自 `full60_rep14_115_20261212/records.json`、`deep_base_14130_20261214/F60/batch{1,2}/records.json` 与对应 traces。  
 
