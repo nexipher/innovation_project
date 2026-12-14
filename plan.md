@@ -11601,3 +11601,16 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 6. **路径**：F60 126 evidence tokens、129 条可见路径，**129/129 匿名、0 泄漏命中**；§14.129 的匿名路径/`artifact_display_map`、候选裁剪、快判隔离保持。
 7. **结论与建议**：格式协议与 2048 预算修复成功；最终 F60 与 main 总体持平（53/60），both 33→36、局部 FP 6→4、IoU 上升、调用 157→126，并保留匿名路径和 0 format exhausted；**建议确立为正式深判基线，并建议合并 main（本轮未合并，等待用户确认/推送）**。遗留：AutoSplice 局部 T 1/6、真图 FP 2/24、026 edited 局部 T 丢失、剩余 4 次普通轮截断/7 次重试、历史路径泄露待逐版本审计。
 8. **验证**：`pytest -q` **1875 passed, 6 skipped**；新增 `tests/test_final_protocol_14_130.py`（final 裸 verdict、reasoning+verdict、call 拒绝、final 重试契约、误判正则回归）。
+
+## §14.131 历史实验全面复盘（2026-12-14）
+
+1. **范围与边界**：在当前 `codex/deep-base-integration` 分支、以 §14.130 为当前深判候选基线，复盘 b4–b7 系列、各 `exp/*`、`fix/*`、`codex/deep-evidence-review`、`main` 及已合并/删除分支的历史代码、提示词、控制器、数据、实际测评和错例；**仅分析和更新文档，未改运行时代码、未开展新评测或训练、未合并 main**。完整报告写入仓库根目录 [`EXPERIMENT_REVIEW.md`](EXPERIMENT_REVIEW.md)。
+2. **核心结论**：
+   - §14.130 F60：总体 **53/60**、弃权 3、真图 FP 2/24、Fake 33/36、局部 T 9/18、局部 FP 4/42、both **36/60**、bbox IoU **.3540**、pixel IoU **.3169**、调用 126、PIM 9、耗时 7509.5 s；60/60 完成、0 runtime failure、0 format exhausted、最终冲突 0、路径 129/129 匿名 0 泄漏。相对 main 总体持平，但 both 33→36、局部 FP 6→4、IoU 上升、调用 157→126。**结论：建议 F 作为正式深判候选基线，用户复核后可合并 main；本轮未合并，不把实验性 B/C 改动混入合并。**
+   - **保留（A）**：匿名路径与 display map、normal/final 协议与 final-only 重试、深判 2048、最终标签一致性门、候选锚定裁剪、稳定 ID/own-other/分档、PROBE 五档/总体真值 schema、候选不解释与工具状态核对、parser 修复、fast §14.84 legacy 隔离。
+   - **优先迁移（B）**：fast 路径仍在 full path（需按 §14.129 机制匿名化，保持 fast prompt/行为不变）；增加强候选无证据降级审计（参考 §14.121，不自动改标签）；合并重复的 coverage/closing/candidate 复核消息（先审计/开关，保留全部硬校验）；路径/协议回归。
+   - **匿名路径下重测（C）**：§14.115 15.5k 紧凑提示/双目标/closure_review；§14.124 候选内容与空间读法；§14.125 可靠性感知 PIM 触发；强档阈值/软门校准；§14.112 200 图复验。
+   - **适合 SFT（D）**：§14.126 60 条轨迹需按 §14.130 匿名路径/final/2048 与当前工具状态重生成/审核，并补同证据正反配对；监督完整决策轮（planning/reasoning+动作+verdict JSON），不沿用只监督值 token 的旧 LoRA；源图隔离 holdout 验收。
+   - **停止/放弃（E）**：b4 独立摘要、b5 结案措辞、b6 Not-tampered 强热区复核；Thinking 作当前 Base；§14.124/125 直接扩 60/200；继续叠加不可执行软提示/软强档门；小规模 LoRA 默认启用；固定三专家默认；回退 full path/basename/旧覆盖策略。
+3. **§14.115 vs §14.130 专项要点**：R 47/60、局部 FP 0/42、覆盖 46/60（未编辑 31/42、编辑 15/18）、局部 Uncertain 33/60；F 53/60、局部 FP 4/42、覆盖 60/60、局部 Uncertain 14/60、both 36/60。R 的 FP0 部分来自 11/42 未编辑图未做局部测量，另 15/31 已测未编辑仍 Uncertain；F 的 4 张局部 FP 中 SD15、026 original 落在 R 已测弃权样本，Glide、Columbia 04 authentic 落在 R 未测样本。同证据不同决策实例：026 edited（R T / F 因强档软复核 U）、SD15（R U / F T）、41587（R T / F 自然内容排除 Not）、026 original（R U / F 水印 c2 采纳 FP）、024 edited（F 无视强档警告保留 T，而 026e 服从降 U）。§14.113.4 的 IoU .4331→.4719 主要来自 67476 bbox 扩大和 41587 保留 Uncertain 框，不是局部 T 增加（11→10）。§14.124/125 因反射/水印反证未解决、PIM 触发/采纳不稳定、16 图配置混合而 14/16<15/16，不支持直接扩量。
+4. **产物与验证**：新增根目录 `EXPERIMENT_REVIEW.md`；更新 `plan.md`、`claude_operation_log.md`；本轮不改运行时、不新增评测数据、不运行训练/模型评测。下一步建议先由用户复核/合并 §14.130 基线，再按报告顺序做 fast 匿名化与路径/协议回归，随后做可观测审计与 anonymous-path 重测；不先改提示/阈值。
