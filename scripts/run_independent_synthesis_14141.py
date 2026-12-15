@@ -194,6 +194,8 @@ def main() -> int:
                 "reasoning": frozen_fields.get("reasoning"),
                 "synthesis": verdict.get("synthesis"),
                 "synthesis_status": synthesis_record.get("status"),
+                "synthesis_context_version": synthesis_record.get(
+                    "context_version"),
                 "synthesis_failure_reason": synthesis_record.get(
                     "failure_reason") or synthesis_record.get("skipped_reason"),
                 "synthesis_check": verdict.get("synthesis_check"),

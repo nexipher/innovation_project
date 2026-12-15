@@ -63,6 +63,7 @@ from utils.certainty import (
 )
 from state_machine.evidence_tokenizer import EvidenceTokenizer
 from state_machine.synthesis_report import (
+    SYNTHESIS_CONTEXT_VERSION,
     SYNTHESIS_MAX_NEW_TOKENS,
     SYNTHESIS_SCHEMA,
     prepare_independent_synthesis,
@@ -1077,6 +1078,7 @@ _NEGATED_SAME_REGION = re.compile(
     r"没有.{0,12}(?:同区交叠|同区重叠|同区支持|交叠|相互印证|互相印证)|"
     r"不足以.{0,16}(?:支持|成立|Tampered|编辑|篡改|印证)|"
     r"未.{0,12}支持|无法.{0,12}支持|"
+    r"(?:无|没有|未见|缺乏).{0,12}证据.{0,6}支持|"
     r"不构成|不支持|"
     r"不能.{0,24}(?:同一|同区|一致|重叠|交叠|共同支持|相互印证|互相印证|支持))",
     re.I)
@@ -1135,22 +1137,184 @@ def _find_pim_candidate(candidates: List[dict], cited_ids: set,
     return pim_candidates[0]
 
 
-def _same_region_claim_text(text: str, candidate: dict) -> str:
-    """The nearby text that makes a same-region claim about one candidate."""
-    segments = [s for s in re.split(r"[。；;\n]", text or "") if s.strip()]
-    cid = str(candidate.get("candidate_id") or "")
+_CANDIDATE_ID_MENTION = re.compile(
+    r"(?<![A-Za-z0-9])(c\d+)(?![A-Za-z0-9])", re.I)
+_ANAPHORIC_REGION = re.compile(
+    r"(?:该|此|上述|这一|前述)(?:区域|候选|热区|位置|处|部位)|"
+    r"两者|二者|该处", re.I)
+
+
+def _candidate_mention_key(candidate: dict) -> str:
+    cid = candidate.get("candidate_id")
+    if cid not in (None, ""):
+        return str(cid).lower()
     bbox = candidate.get("bbox_normalized_1000")
-    wanted = (tuple(int(round(float(v))) for v in bbox)
-              if isinstance(bbox, list) and len(bbox) == 4 else None)
-    for index, segment in enumerate(segments):
-        hit = bool(cid and re.search(r"\b" + re.escape(cid) + r"\b",
-                                     segment, re.I))
-        if not hit and wanted is not None:
-            hit = any(tuple(int(v) for v in match.groups()) == wanted
-                      for match in _COORDINATE_GROUP.finditer(segment))
-        if not hit:
+    if isinstance(bbox, (list, tuple)) and len(bbox) == 4:
+        try:
+            return "bbox:" + ",".join(str(int(round(float(v)))) for v in bbox)
+        except (TypeError, ValueError):
+            pass
+    return "unknown"
+
+
+def _candidate_mentioned_in_text(piece: str, candidate: dict) -> bool:
+    """Whether one clause mentions this candidate by stable ID or exact bbox."""
+    if not piece:
+        return False
+    cid = str(candidate.get("candidate_id") or "")
+    if cid and re.search(
+            r"(?<![A-Za-z0-9])" + re.escape(cid) + r"(?![A-Za-z0-9])",
+            piece, re.I):
+        return True
+    bbox = candidate.get("bbox_normalized_1000")
+    if isinstance(bbox, (list, tuple)) and len(bbox) == 4:
+        try:
+            wanted = tuple(int(round(float(v))) for v in bbox)
+        except (TypeError, ValueError):
+            wanted = None
+        if wanted is not None:
+            for match in _COORDINATE_GROUP.finditer(piece):
+                if tuple(int(v) for v in match.groups()) == wanted:
+                    return True
+    return False
+
+
+def _split_candidate_clauses(segment: str) -> List[str]:
+    """Split one sentence at top-level commas, keeping bracketed bboxes intact."""
+    pieces: List[str] = []
+    buf: List[str] = []
+    depth = 0
+    for ch in segment or "":
+        if ch in "[（(":
+            depth += 1
+        elif ch in "]）)":
+            depth = max(0, depth - 1)
+        if ch in "，," and depth == 0:
+            text = "".join(buf).strip()
+            if text:
+                pieces.append(text)
+            buf = []
+        else:
+            buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        pieces.append(tail)
+    return pieces or ([segment.strip()] if segment and segment.strip() else [])
+
+
+def _clause_candidate_keys(clause: str, candidates: List[dict]) -> set:
+    keys = set()
+    known_by_id = {}
+    for candidate in candidates or []:
+        if not isinstance(candidate, dict):
             continue
-        window = "。".join(segments[max(0, index - 1):index + 2])
+        key = _candidate_mention_key(candidate)
+        known_by_id[key] = candidate
+        if _candidate_mentioned_in_text(clause, candidate):
+            keys.add(key)
+    # A mentioned candidate ID that was not in the supplied list still marks
+    # a boundary so clauses about that other candidate cannot be inherited.
+    for match in _CANDIDATE_ID_MENTION.finditer(clause or ""):
+        cid = match.group(1).lower()
+        if cid not in known_by_id:
+            keys.add(cid)
+    return keys
+
+
+def _sentence_links_to_candidate(sentence: str) -> bool:
+    if _ANAPHORIC_REGION.search(sentence or ""):
+        return True
+    return bool(
+        _SAME_REGION_CLAIM.search(sentence or "")
+        and _SUPPORTS_TAMPERED.search(sentence or "")
+        and ((_TRUFOR_NAME.search(sentence or "")
+              and _PIM_NAME.search(sentence or ""))
+             or _PAIR_NAME.search(sentence or "")))
+
+
+def _candidate_scoped_windows(text: str, candidate: dict,
+                              all_candidates: Optional[List[dict]] = None
+                              ) -> List[str]:
+    """Text windows whose expert/overlap/support claims belong to one candidate.
+
+    Each sentence is split into clauses; clauses without an explicit candidate
+    reference only inherit the candidate context within the same sentence.
+    Clauses naming another candidate stop that inheritance, so adjacent
+    candidate descriptions (e.g. TruFor c2 overlap then PIM independent c4)
+    can never be combined into a joint-support claim about the wrong region.
+    A following/preceding sentence without candidate references is attached
+    only when it clearly refers back (anaphora) or makes a generic joint claim.
+    """
+    sentences = [part.strip() for part in re.split(
+        r"[。；;\n]", text or "") if part.strip()]
+    if not sentences:
+        return []
+    candidate_list = [item for item in (all_candidates or [])
+                      if isinstance(item, dict)]
+    target_key = _candidate_mention_key(candidate)
+    if not any(_candidate_mention_key(item) == target_key
+               for item in candidate_list):
+        candidate_list.append(candidate)
+    parsed = []
+    for sentence in sentences:
+        clauses = _split_candidate_clauses(sentence)
+        explicit = [_clause_candidate_keys(clause, candidate_list)
+                    for clause in clauses]
+        first_nonempty = next((refs for refs in explicit if refs), set())
+        assigned: List[set] = []
+        last = set()
+        for refs in explicit:
+            if refs:
+                last = set(refs)
+                assigned.append(set(refs))
+            elif last:
+                assigned.append(set(last))
+            elif first_nonempty:
+                # Leading clauses such as a shared assertion before the first
+                # candidate name belong to the candidate first named.
+                assigned.append(set(first_nonempty))
+            else:
+                assigned.append(set())
+        sentence_refs = set().union(*explicit) if explicit else set()
+        target_clauses = [
+            clauses[index] for index, refs in enumerate(assigned)
+            if target_key in refs]
+        parsed.append({
+            "sentence": sentence,
+            "sentence_refs": sentence_refs,
+            "target_clauses": target_clauses,
+        })
+    windows: List[str] = []
+    for index, info in enumerate(parsed):
+        if not info["target_clauses"]:
+            continue
+        current = "，".join(info["target_clauses"]).strip()
+        if not current:
+            continue
+        parts = [current]
+        # Neighbor sentences may supply an anaphoric support/negation clause,
+        # but only when they mention no candidate at all and this sentence
+        # mentions only the target candidate.
+        if info["sentence_refs"] and info["sentence_refs"] <= {target_key}:
+            if (index > 0 and not parsed[index - 1]["sentence_refs"]
+                    and _sentence_links_to_candidate(
+                        parsed[index - 1]["sentence"])):
+                parts.insert(0, parsed[index - 1]["sentence"])
+            if (index + 1 < len(parsed)
+                    and not parsed[index + 1]["sentence_refs"]
+                    and _sentence_links_to_candidate(
+                        parsed[index + 1]["sentence"])):
+                parts.append(parsed[index + 1]["sentence"])
+        windows.append("。".join(parts))
+    return windows
+
+
+def _same_region_claim_text(text: str, candidate: dict,
+                            all_candidates: Optional[List[dict]] = None
+                            ) -> str:
+    """The candidate-scoped text that makes a same-region claim."""
+    for window in _candidate_scoped_windows(
+            text, candidate, all_candidates):
         if _NEGATED_SAME_REGION.search(window):
             continue
         if not (_SAME_REGION_CLAIM.search(window)
@@ -1180,14 +1344,15 @@ def _same_region_citation_findings(output: str,
     for candidate in candidates or []:
         if not isinstance(candidate, dict) or not _candidate_is_local(candidate):
             continue
-        claim_text = _same_region_claim_text(text, candidate)
+        claim_text = _same_region_claim_text(text, candidate, candidates)
         if not claim_text:
             continue
+        claim_cited = set(_EVIDENCE_ID.findall(claim_text))
         per_source = candidate.get("per_source") or {}
         trufor = per_source.get("trufor") or {}
         pim = per_source.get("pim") or {}
         pim_candidate = candidate if pim else _find_pim_candidate(
-            candidates, cited, candidate)
+            candidates, claim_cited, candidate)
         pim_other = ((pim_candidate or {}).get("per_source") or {}).get("pim") or {}
         overlap = candidate.get("overlap") or {}
         cid = candidate.get("candidate_id")
@@ -1220,7 +1385,8 @@ def _same_region_citation_findings(output: str,
                 "PIM": pim.get("evidence_id"),
             }
             wrong = [name for name, evidence_id in expected.items()
-                     if cited and evidence_id and evidence_id not in cited]
+                     if claim_cited and evidence_id
+                     and evidence_id not in claim_cited]
             if not wrong:
                 continue
             why = (f"{cid} {bbox} 的候选证据是 TruFor "
@@ -1234,7 +1400,7 @@ def _same_region_citation_findings(output: str,
             "bbox": bbox,
             "sentence": claim_text[:300],
             "why": why,
-            "cited_evidence_ids": sorted(cited),
+            "cited_evidence_ids": sorted(claim_cited or cited),
             "trufor_bbox": trufor.get("bbox_normalized_1000"),
             "trufor_evidence_id": trufor.get("evidence_id"),
             "pim_bbox": (pim or pim_other).get("bbox_normalized_1000"),
@@ -1399,14 +1565,12 @@ def _actual_owner_description(local_key: str, token: Optional[dict],
 
 
 def _region_text_negates_same_region(text: str,
-                                     candidate: dict) -> str:
-    """Text window that explicitly denies same-region support for candidate."""
-    segments = [part for part in re.split(r"[。；;\n]", text or "")
-                if part.strip()]
-    for index, segment in enumerate(segments):
-        if not _candidate_segment_has_reference(segment, candidate):
-            continue
-        window = "。".join(segments[max(0, index - 1):index + 2])
+                                     candidate: dict,
+                                     all_candidates: Optional[List[dict]] = None
+                                     ) -> str:
+    """Candidate-scoped text window that explicitly denies same-region support."""
+    for window in _candidate_scoped_windows(
+            text, candidate, all_candidates):
         if (not _NEGATED_SAME_REGION.search(window)
                 or not _PIM_NAME.search(window)
                 or not _TRUFOR_NAME.search(window)):
@@ -1613,7 +1777,8 @@ def _structured_region_citation_findings(
                     # Both per_source entries exist, but the model's own text
                     # may explicitly deny that PIM overlaps this region while
                     # still registering the PIM token id as positive support.
-                    denial = _region_text_negates_same_region(text, candidate)
+                    denial = _region_text_negates_same_region(
+                        text, candidate, snapshots)
                     if denial:
                         actual = _actual_owner_description("pim",
                                                            tokens_by_id.get(
@@ -6055,6 +6220,7 @@ class ForensicStateMachine:
             return finish(record), ""
 
         record = dict(base_record)
+        record["context_version"] = SYNTHESIS_CONTEXT_VERSION
         method = getattr(self._mllm, "generate_independent_report", None)
         started = time.perf_counter()
         client_record = None
@@ -6125,6 +6291,7 @@ class ForensicStateMachine:
             record["prompt_sha256"] = hashlib.sha256(
                 str(prompt_text).encode("utf-8")).hexdigest()[:16]
         record["actual_input"] = {
+            "context_version": prepared.get("context_version"),
             "system_prompt": prepared["system_prompt"],
             "system_prompt_sha256": hashlib.sha256(
                 prepared["system_prompt"].encode("utf-8")).hexdigest()[:16],

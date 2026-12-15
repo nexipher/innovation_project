@@ -267,10 +267,14 @@ def test_independent_synthesis_runs_after_verdict_and_preserves_frozen_fields(tm
     assert len(image_blocks) >= 2
     text = "\n".join(b.get("text", "") for b in blocks
                      if b.get("type") == "text")
-    assert "冻结的最终裁决" in text
-    assert "TruFor 已测量" in text
-    assert "PIM 未调用原因" in text
-    assert "证据1 · TruFor" in text
+    assert "【最终判断】" in text
+    assert "TruFor" in text and "PIM" in text
+    assert "调查推理依据" in text
+    assert "局部编辑" in text
+    assert "C1" not in text and "c1" not in text
+    assert "local_manipulation" not in text
+    assert "bbox" not in text.lower()
+    assert "冻结" not in text
     # Frozen effective fields remain identical to the record snapshot.
     frozen = record["frozen_fields"]
     assert frozen["verdict"] == final["verdict"] == "Fake"
@@ -466,6 +470,21 @@ def test_qwen3_independent_report_uses_1024_and_separate_log_without_mutating_st
     assert client.report_log() == []
 
 
+def test_independent_synthesis_prompt_is_natural_and_scope_aware():
+    prompt = INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT
+    assert "200–400" in prompt
+    for name in ("PROBE", "TruFor", "PIM"):
+        assert name in prompt
+    assert "只反映整图 AI 生成倾向" in prompt
+    assert "局部未发现异常不能进一步证明整图由 AI 生成" in prompt
+    assert "视觉上未发现明显痕迹" in prompt
+    assert "不要自行推断或虚构具体修改方式或编辑操作" in prompt
+    assert "不要输出任何内部编号" in prompt
+    for forbidden in ("c1", "bbox", "local_manipulation", "强候选标准",
+                      "裁决冻结", "冻结"):
+        assert forbidden not in prompt
+
+
 def test_prepare_synthesis_input_is_anonymous_final_only_and_maps_visual_evidence(tmp_path):
     original = tmp_path / "secret_sample_dataset_name.jpg"
     Image.new("RGB", (64, 64), (10, 20, 30)).save(original)
@@ -517,10 +536,10 @@ def test_prepare_synthesis_input_is_anonymous_final_only_and_maps_visual_evidenc
         "verdict": "Fake",
         "local_manipulation": "Tampered",
         "certainty": "Medium",
-        "report": "最终有效报告文本。",
+        "report": "工具状态：已测量 trufor(E-local1)；未调用 pim。 最终有效报告文本。",
         "suspicious_regions": [{
             "bbox": [100, 200, 300, 400],
-            "reason": "TruFor 响应与结构不一致",
+            "reason": "TruFor 在 c1（bbox [100, 200, 300, 400]）发现响应与结构不一致，局部判断需结合原图。",
             "evidence": ["E-local1"],
             "scope": "local_candidate",
         }],
@@ -545,12 +564,18 @@ def test_prepare_synthesis_input_is_anonymous_final_only_and_maps_visual_evidenc
     context = prepared["context_text"]
     assert "最终有效报告文本。" in context
     assert "TruFor 已测量" in context
-    assert "PIM 未调用原因" in context
+    assert "未调用 PIM" in context
     assert "PIM 未调用，因为 TruFor 证据已经足够" in context
-    assert "证据1（TruFor），对应局部候选1" in context
+    assert "依据：TruFor 的局部检测" in context
     assert "仍有疑点未解决" in context
     assert "E-local1" not in context  # internal evidence id not in model text
     assert "c1" not in context
+    assert "工具状态" not in context
+    assert "bbox" not in context.lower()
+    assert "local_manipulation" not in context
+    assert "冻结" not in context
+    assert "强候选" not in context
+    assert "[100, 200, 300, 400]" not in context
     assert "secret_sample_dataset_name" not in context
     # Anonymous visible path mapping is preserved in metadata and images.
     refs = prepared["mapping"]["evidence_refs"]
@@ -562,4 +587,6 @@ def test_prepare_synthesis_input_is_anonymous_final_only_and_maps_visual_evidenc
     assert prepared["attached_images"][0]["visible_path"] == "original_image"
     assert prepared["attached_images"][1]["visible_path"] == (
         "evidence/E-local1/original_crop.png")
-    assert prepared["frozen_fields"]["report"] == "最终有效报告文本。"
+    assert "TruFor" in prepared["attached_images"][1]["caption"]
+    assert "局部原始画面" in prepared["attached_images"][1]["caption"]
+    assert prepared["frozen_fields"]["report"].startswith("工具状态：")
