@@ -1,0 +1,26 @@
+### run started at 2026-12-15 22:38:01 CST
+commit 40dbdc1b
+66571993088
+专家设备：trufor_expert=cuda
+专家设备：pim_expert=cuda
+Using Qwen3-VL-8B-Instruct @ 0c351dd0 (GPU)
+  model identity: {'name': 'Qwen3-VL-8B-Instruct', 'checkpoint': 'Qwen/Qwen3-VL-8B-Instruct', 'revision': '0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', 'licence': 'apache-2.0', 'dtype': 'bfloat16', 'inference_mode': 'non-thinking', 'thinking_supported_by_template': None, 'generation': {'temperature': 0.0, 'do_sample': False, 'max_new_tokens': 2048}}
+工具策略：['probe', 'trufor', 'pim']｜请求模式：deep
+[Qwen3VLClient] Loading Qwen/Qwen3-VL-8B-Instruct@0c351dd0 (bfloat16, mode=non-thinking)...
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s]Loading weights:   0%|          | 2/750 [00:00<01:19,  9.38it/s]Loading weights:   2%|▏         | 12/750 [00:00<00:16, 45.69it/s]Loading weights:   3%|▎         | 26/750 [00:00<00:09, 73.99it/s]Loading weights:   5%|▌         | 38/750 [00:00<00:08, 84.00it/s]Loading weights:   7%|▋         | 49/750 [00:00<00:07, 90.45it/s]Loading weights:   8%|▊         | 61/750 [00:00<00:07, 94.44it/s]Loading weights:  10%|█         | 76/750 [00:00<00:06, 108.03it/s]Loading weights:  12%|█▏        | 89/750 [00:00<00:05, 112.04it/s]Loading weights:  14%|█▎        | 103/750 [00:01<00:05, 113.51it/s]Loading weights:  15%|█▌        | 115/750 [00:01<00:05, 108.23it/s]Loading weights:  17%|█▋        | 127/750 [00:01<00:05, 107.58it/s]Loading weights:  19%|█▊        | 140/750 [00:01<00:05, 113.69it/s]Loading weights:  20%|██        | 153/750 [00:01<00:05, 116.53it/s]Loading weights:  22%|██▏       | 167/750 [00:01<00:04, 123.02it/s]Loading weights:  24%|██▍       | 180/750 [00:01<00:04, 120.87it/s]Loading weights:  26%|██▌       | 193/750 [00:01<00:05, 108.86it/s]Loading weights:  28%|██▊       | 208/750 [00:02<00:04, 117.68it/s]Loading weights:  29%|██▉       | 221/750 [00:02<00:04, 120.74it/s]Loading weights:  31%|███▏      | 235/750 [00:02<00:04, 119.04it/s]Loading weights:  33%|███▎      | 248/750 [00:02<00:04, 109.05it/s]Loading weights:  35%|███▌      | 263/750 [00:02<00:04, 119.62it/s]Loading weights:  37%|███▋      | 277/750 [00:02<00:03, 124.35it/s]Loading weights:  39%|███▊      | 290/750 [00:02<00:03, 121.00it/s]Loading weights:  40%|████      | 303/750 [00:02<00:04, 109.75it/s]Loading weights:  42%|████▏     | 318/750 [00:02<00:03, 119.09it/s]Loading weights:  44%|████▍     | 332/750 [00:03<00:03, 124.45it/s]Loading weights:  46%|████▌     | 345/750 [00:03<00:03, 122.39it/s]Loading weights:  48%|████▊     | 358/750 [00:03<00:03, 110.25it/s]Loading weights:  50%|█████     | 375/750 [00:03<00:03, 123.70it/s]Loading weights:  52%|█████▏    | 388/750 [00:03<00:02, 124.53it/s]Loading weights:  54%|█████▍    | 405/750 [00:03<00:02, 136.98it/s]Loading weights:  70%|███████   | 525/750 [00:03<00:00, 434.52it/s]Loading weights:  85%|████████▍ | 635/750 [00:03<00:00, 618.79it/s]Loading weights:  97%|█████████▋| 730/750 [00:03<00:00, 714.01it/s]Loading weights: 100%|██████████| 750/750 [00:03<00:00, 187.72it/s]
+[Qwen3VLClient] Loaded in 8.6s｜峰值显存 17.53 GB｜thinking 模板支持：False
+Loading weights:   0%|          | 0/440 [00:00<?, ?it/s]Loading weights: 100%|██████████| 440/440 [00:00<00:00, 4498.66it/s]
+[1/12] mnw__Real__DIV2K_valid_HR__0879__q95 Real/Not tampered calls=['probe', 'trufor'] pim=False synthesis=completed inv=143.984s syn=19.673s 164.0s
+[2/12] mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95 Fake/Not tampered calls=['probe', 'trufor'] pim=False synthesis=completed inv=130.258s syn=24.568s 155.1s
+[3/12] autosplice__44747__edited Fake/Tampered calls=['probe', 'trufor'] pim=False synthesis=completed inv=68.818s syn=10.615s 79.5s
+[4/12] autosplice__41587__edited Fake/Tampered calls=['probe', 'trufor'] pim=False synthesis=completed inv=58.286s syn=10.318s 68.6s
+[5/12] autosplice__51724__authentic Uncertain/Uncertain calls=['trufor', 'pim'] pim=True synthesis=completed inv=157.562s syn=10.648s 168.2s
+[6/12] eb_gen_026_bird__original Fake/Not tampered calls=['probe', 'trufor', 'pim'] pim=True synthesis=completed inv=242.466s syn=11.663s 254.3s
+[7/12] eb_gen_026_bird__edited Fake/Uncertain calls=['probe', 'trufor', 'pim'] pim=True synthesis=completed inv=161.606s syn=12.754s 174.5s
+[8/12] eb_gen_016_letter_style_real__original Real/Not tampered calls=['probe', 'trufor'] pim=False synthesis=completed inv=172.387s syn=11.985s 184.4s
+[9/12] eb_gen_016_letter_style_real__edited Fake/Tampered calls=['probe', 'trufor'] pim=False synthesis=completed inv=146.099s syn=13.548s 159.7s
+[10/12] eb_gen_024_cat__edited Fake/Tampered calls=['probe', 'trufor'] pim=False synthesis=completed inv=253.476s syn=15.248s 268.8s
+[11/12] columbia__canong3_kodakdcs330_sub_13__edited Fake/Tampered calls=['probe', 'trufor'] pim=False synthesis=completed inv=77.143s syn=12.36s 89.6s
+[12/12] genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95 Uncertain/Uncertain calls=['probe', 'trufor'] pim=False synthesis=completed inv=65.432s syn=12.819s 78.3s
+done: /root/autodl-tmp/innovation_project/sft_data/deep_review_independent_synthesis_14141_20261215/run12 (12 records, 0 failures)
+### run finished at 2026-12-15 23:08:57 CST

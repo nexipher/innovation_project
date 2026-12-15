@@ -1,0 +1,74 @@
+{
+  "schema": "independent_synthesis_14141_config/1",
+  "plan_section": "§14.141 深判独立 synthesis 生成",
+  "branch": "codex/independent-synthesis",
+  "base_main_commit": "f483c2ef",
+  "runtime_commit_plan": "40dbdc1b",
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "adapter": null,
+  "dtype": "bfloat16",
+  "decoding": "greedy",
+  "inference_mode": "non-thinking",
+  "investigation": {
+    "max_new_tokens": 2048,
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_look": false,
+    "fast_first_look": false,
+    "fast_real_guard": false,
+    "last_check": true,
+    "candidate_exclusion": true,
+    "prompt_expected": {
+      "chars": 44569,
+      "sha16": "8270f418371e3fea"
+    },
+    "anonymous_evidence_paths": true
+  },
+  "independent_synthesis": {
+    "enabled_for": "deep mode with local capability, after frozen valid verdict",
+    "max_new_tokens": 1024,
+    "parser_protocol": false,
+    "retry_loop": false,
+    "separate_call_log": true,
+    "system_prompt": {
+      "chars": 823,
+      "sha16": "9dc3deb87b2b5de1"
+    },
+    "trigger_uncertain": true,
+    "skip_on_invalid_verdict": true,
+    "failure_preserves_verdict": true,
+    "fast_mode_never_triggers": true
+  },
+  "expert_cache": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "truth_source": "sft_data/deep_review_delivery_14138_20261215/samples_60.json (by sample_id)",
+  "old_comparison_sources": {
+    "preferred": "sft_data/deep_review_evidence_citation_14139_20261215/focus8/records.json (8 samples)",
+    "fallback": [
+      "sft_data/deep_review_delivery_14138_20261215/batch1/records.json",
+      "sft_data/deep_review_delivery_14138_20261215/batch2/records.json"
+    ]
+  },
+  "sample_ids": [
+    "mnw__Real__DIV2K_valid_HR__0879__q95",
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+    "autosplice__44747__edited",
+    "autosplice__41587__edited",
+    "autosplice__51724__authentic",
+    "eb_gen_026_bird__original",
+    "eb_gen_026_bird__edited",
+    "eb_gen_016_letter_style_real__original",
+    "eb_gen_016_letter_style_real__edited",
+    "eb_gen_024_cat__edited",
+    "columbia__canong3_kodakdcs330_sub_13__edited",
+    "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95"
+  ],
+  "notes": [
+    "Same 12 JPEG-q95 representative images; no full 60/200/SFT run in this round.",
+    "Independent synthesis records actual input, raw output, status, tokens and timing separately from investigation model_calls/retries/truncations.",
+    "Frozen verdict/local_manipulation/certainty/report/suspicious_regions and evidence chain are verified preserved."
+  ]
+}
