@@ -475,6 +475,7 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
         },
     }
     matched = None
+    requested_bbox = None
     if requested_pixels is not None and requested_norm is not None:
         try:
             summary = expert.region_summary(
@@ -483,6 +484,7 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
             summary = {}
         bbox = (summary.get("requested_region_normalized_1000")
                 or [int(v) for v in requested_norm])
+        requested_bbox = bbox
         matched = _match(bbox)
         same_support, basis = _same_region_support(matched)
         response_present = int(summary.get("high_response_pixels") or 0) > 0
@@ -513,6 +515,10 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
         if matched is not None and cid == matched.get("candidate_id"):
             continue
         cb = item.get("bbox_normalized_1000")
+        if (isinstance(cb, list) and requested_bbox is not None
+                and _bbox_iou(cb, requested_bbox) >= 0.20):
+            # Overlaps the requested review region: not an independent candidate.
+            continue
         if isinstance(cb, list) and any(
                 _bbox_iou(cb, pb) >= 0.20 for pb in prior_boxes if len(pb) == 4):
             # A PIM response over the prior candidate's own region is a

@@ -453,7 +453,8 @@ def test_invented_strong_threshold_flagged_even_with_percentage_value():
                for f in findings), findings
     # Legal thresholds are not flagged.
     clean = ledger.findings(
-        "TruFor 需响应≥0.75 且同区可靠性≥0.60；PIM 需响应≥0.90。")
+        "TruFor 需响应≥0.75 且同区可靠性≥0.60；PIM 需响应≥0.90。"
+        "强档要求 0.75 与强档要求 0.60 是规则阈值。")
     assert not any(f["kind"] in ("fabricated_value", "unsupported_rule_threshold")
                    for f in clean), clean
 

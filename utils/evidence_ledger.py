@@ -55,7 +55,8 @@ RULE_THRESHOLD_CONTEXT = re.compile(
     re.I)
 RULE_COMPARATOR_BEFORE = re.compile(
     r"(?:≥|>=|＞=|>|≤|<=|＜=|＜|<|不低于|不超过|大于|小于|高于|低于|至少|至多|超过|"
-    r"(?:阈值|门槛|强档|强候选|标准)\s*(?:为|是|=|[:：])?)\s*$")
+    r"(?:阈值|门槛|强档|强候选|标准|规则|要求)(?:要求|标准|阈值|门槛)?\s*"
+    r"(?:为|是|=|[:：])?)\s*$")
 RULE_COMPARATOR_AFTER = re.compile(
     r"^\s*(?:以上|以下|及以上|及以下|即强|即可|才|便可|可视为|视为)")
 # Threshold constants that are actually part of the delivered rules (`0.5` is
@@ -285,7 +286,7 @@ def _rule_threshold_context_at(clause: str, match) -> bool:
     if RULE_COMPARATOR_AFTER.search(after):
         return True
     # Explicit "threshold = X" wording.
-    if re.search(r"(?:阈值|门槛|标准|强档|强候选)\s*(?:为|是|=|[:：])\s*$", before):
+    if re.search(r"(?:阈值|门槛|标准|强档|强候选|规则|要求)(?:要求|标准|阈值|门槛)?\s*(?:为|是|=|[:：])\s*$", before):
         return True
     if RULE_THRESHOLD_CONTEXT.search(clause) and re.search(
             r"(?:≥|>=|＞=|>|≤|<=|＜=|＜|<)\s*$", before):
