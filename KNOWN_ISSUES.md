@@ -650,3 +650,29 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - **N-R5 成本与格式**：C 调用134（+8 vs A）、PIM17（+8）、turns310（+7）、tokens155,968（+1,704）、耗时7763.4 s（+253.9s/+3.4%），截断4/重试7/协议违规0 与 A 相同；增加来自真实补测收益（局部覆盖恢复、局部T+1/both+1/IoU提升），仅可接受小幅成本；MNW0857 等长样本仍需关注。
 - **N-R6 未开展与合入状态**：`codex/deep-review-preserve-coverage`（`989a0556` + `c9f6f024` + 操作日志提交）为实验分支交付/推送，未合并 main；快判、深判系统提示、阈值/专家策略/预算均未改；独立 synthesis/SFT/200图未做。**合入建议：有条件建议合入 main**——权限冲突5→0、main覆盖/调查行为保持且局部T/both/IoU/强候选采纳改善；合并说明需记录 overall53→52、真图FP2→3、局部FP4→6（N-R1）；若团队要求总体不降，先复核 MNW0879/Firefly20aff 后再合。
 - **N-R7 审计只读**：`candidate_adoption_audit`/`review_action_permission_audit` 不改变输入/决策/标签由 `test_audit_fields_present_and_do_not_change_decisions` 验证；`heuristic_note` 声明关键词/既有规则仅离线筛选，自然结构解释对错保留原文供人工判断。
+
+
+## O. §14.137 局部证据采纳与 PIM 复核专项分析更新（2026-12-15，离线分析后状态，未改代码/未合 main）
+
+本附录基于 §14.136 C 与 §14.130 A 已有 traces 与离线缓存 map 核对，不新增运行结果；对应报告 `sft_data/deep_review_analysis_14137_20261215/report.md`、HTML `.../index.html`、17 PIM 表 `.../pim_17_contributions.{md,csv,json}`、`plan.md` §14.137、`EXPERIMENT_REVIEW.md` §9。原编号状态更新如下：
+
+| 编号 | §14.137 分析后更新 |
+|---|---|
+| L-A2/L-A4 | 权限统一实现无实现错误（冲突0/违规0，A/C 0879、Firefly 前 4 调用逐字同）；但新允许补测路径暴露并触发 `local_closing_check_sent` 一次性（补测后不复检强档）、`evidence_check` failed 不阻断、同区合并连通域 IoU≥.20 containment 漏判等控制流/归因缺陷；详见 O-R1/O-R4。 |
+| L-P2/L-P5 | 强候选采纳主结论保持：C 相对 A 局部T+1、both+1、IoU 提升；但两新 FP 原因已定位到 A/C 首次分歧 call4（A rewrite-only 降级 Uncertain vs C normal 补测 PIM 后仍 Tampered）。44747e/41587e A/C 4 次模型输出逐字相同，非权限改动；TruFor 定位真值准确（bbox IoU .805/.660、mask 像素 IoU .607/.616、高响应 mask IoU .716/.687），主因模型“自然外观”否定强候选的语义/逻辑错误 + `candidate_exclusion` 未覆盖强 TruFor-only 拒绝。 |
+| L-P4 | AutoSplice 仍待处理；44747e/41587e 强命中未采纳原因已细化为模型语义/逻辑+gate/缩略裁剪；专家本身命中。 |
+| L-P6 | PIM 17 次实际贡献：0 纠正、3 补充有效证据（016e、045e、081e，045e 未采纳）、2 增强（e283、0808）、8 未提供有效增量、4 引入误导（Columbia04、026orig、Glide、Firefly）。6 个带请求框调用中 5 个框内 PIM 高响应为 0（仅 081 命中 80.4%），PIM 异地响应常被误用；当前净增量偏负。 |
+| L-P7 | 原因细分：0879 新增 FP=模型自创 `>0.3` 阈值+忽略可靠性+PIM 阴性未改判+一次性 gate 接受无强候选 Tampered（A 在 rewrite-only 下可修正）；Firefly 新增 FP=请求 c1 零 PIM 响应，却把异地 c4 PIM-only 0.925 臂部热点当独立支持（`_candidate_is_strong` PIM-only≥.90 与 prompt rule 14 矛盾），evidence_check 已报 fabricated+same_region 但失败不阻断。既有 FP（SD15/Glide/026orig/Columbia04）与既有强候选误报边界保留。 |
+| L-P8 | 提示未改；已确认 rule 14、POLICY、deep 局部证据提示、`_candidate_is_strong`/LAST CHECK 存在多套阈值/单专家 vs 双专家/PIM-only 语义冲突（具体行号见报告 §4.1）。 |
+| L-P9 | 已产出 4 类 SFT 正负配对轨迹建议（报告 §0.6/§5.4）；SFT 本轮未开展。 |
+| L-E1 | 最终标签门仍只查 local Tampered→overall Fake；不查强档要求与强候选被 Not tampered 拒绝；0879/44747/41587 均通过该门。 |
+
+### O.1 本轮新增/确诊问题（工程优先）
+- **O-R1 补测后强档不复检**：`state_machine/controller.py:1978,3311 local_closing_check_sent` 每会话一次；0879 C 补测 PIM 后仍 `Tampered` 且 `strong_candidate_count=0`，审计 `no_strong_candidate_but_final_tampered=true` 仍接受。建议取消一次性或补测后重跑 `_local_closing_gap`/强档门。
+- **O-R2 PIM-only 强档与 prompt 矛盾**：`mllm/message_builder.py:556` rule 14 明确“PIM-only 无可靠性未解释热点→Uncertain”，POLICY 要求 TruFor 强+高可靠性+PIM 同区重叠；而 `controller.py:383` `_candidate_is_strong` 与 LAST CHECK 允许 PIM-only≥.90 计强候选。Firefly C 由此无降级复核直接 Tampered（真值 Not tampered）；Glide 0.838 PIM-only 亦被模型误升 Tampered。需统一阈值语义（建议 PIM-only 不得单独满足强档，除非有同区强 TruFor/可靠支持）。
+- **O-R3 evidence_check 失败不阻断 + 误/漏检**：`controller.py:3849-3905` 只纠正一次，Firefly C `status=failed, correction_incomplete=evidence_reference_failed` 仍保留 `Fake/Tampered`；fabricated_value 将 `[0.6,0.8)` 误报却因“占全图 0.3%”漏掉 0879 `>0.3`。建议失败阻断/强制降级或标记不可收结，并修数值匹配（区分区间/百分号/中文规则表述）。
+- **O-R4 candidate_exclusion 漏强 TruFor-only 拒绝与宽泛自然词**：`_EXCLUSION_BASIS`（`:696`）把纹理/边缘/阴影/光照/背景当排除；`_candidate_policy_gap`（`:801`）strong 需 TruFor/PIM overlap，故 44747e/41587e 强 TruFor-only 被 Not tampered 拒绝时 `related_review_rounds=[]`；`_candidate_has_specific_exclusion` 否定窗口漏“无任何可见”，41587 审计 `specific_rule_hit=true` 假阳性。建议强候选拒绝且无具体匹配结构时强制复核；修否定词窗口。
+- **O-R5 同区归因/合并二值化**：`candidate_regions.py:24,327` 全局连通域 mask IoU≥0.20；大 PIM 连通域包含小 TruFor 连通域时未合并并提示无同区交叠（Imagen4 c2 90.7%/c3 99.1%、045 c1 23.2% 均为未合并但实际 containment 高）。建议增加 overlap/containment 比例判定并区分“无重叠/部分包含/同一区域”。
+- **O-R6 PIM 请求框实测未投递**：`experts/pim.py:231 region_summary` 与 `controller.py:2683-2747 aligned_pim` 已有能力，C 未启用 `FORENSIC_EVIDENCE_PRESENTATION=aligned_pim`；Firefly 请求 c1 内 PIM 实测 0 未告知模型，模型仅看到异地 c4 0.925。建议默认投递请求框实际 mean/max/高响应像素、PIM 实际热点与交叉 TruFor 统计。
+- **O-R7 候选裁剪投递低分辨率/无框**：`controller.py:2625 region_arg=None` 忽略模型 bbox；44747e/41587e 内容 71×75/70×92 px 缩在 280×171/297×170 画布，0879 近整栋建筑 1964×1648，Firefly 近全图；无候选框叠加，模型文本对 0879 c1 位置描述错误（称右侧穹顶下方，实际中央门扇）。建议候选居中放大+全图上下文 inset+框叠加。
+- **O-R8 PIM 贡献现状**：17 次 0 纠正/3 有效补证/4 误导/6 请求框中 5 框内零高响应；在修复 O-R2/O-R5/O-R6 与 SFT 前，PIM 当前净贡献偏负，不建议继续扩大 PIM 调用覆盖作为主要改进手段。
