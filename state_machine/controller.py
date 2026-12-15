@@ -363,7 +363,12 @@ def _cited_local_candidates(regions: List[dict],
             continue
         bbox = region.get("bbox")
         matched = []
-        if isinstance(bbox, list) and len(bbox) == 4:
+        region_cid = region.get("candidate_id")
+        if region_cid not in (None, ""):
+            for candidate in candidates:
+                if str(candidate.get("candidate_id")) == str(region_cid):
+                    matched.append(candidate)
+        if not matched and isinstance(bbox, list) and len(bbox) == 4:
             for candidate in candidates:
                 candidate_bbox = candidate.get("bbox_normalized_1000")
                 if (isinstance(candidate_bbox, list)
@@ -1244,6 +1249,416 @@ def _same_region_correction(findings: List[dict]) -> str:
         "专家的不同热区借给该候选。请输出简短的 <reasoning> 和完整的 "
         "<verdict>；也接受结构完整、可解析的裸 <verdict>。不要再调用专家；"
         "最终标签由你决定。]")
+    return "\n".join(lines)
+
+
+_REGION_EXPERT_LABELS = {"trufor": "TruFor", "pim": "PIM"}
+
+
+def _token_local_expert(token: dict) -> Optional[str]:
+    """Return 'trufor'/'pim' for a local expert token, else None."""
+    if not isinstance(token, dict):
+        return None
+    call_id = str(token.get("call_id") or "").strip().lower()
+    source = str(token.get("source") or "").strip().lower()
+    if call_id in ("trufor", "pim"):
+        return call_id
+    if "trufor" in source:
+        return "trufor"
+    if source == "pim" or source.startswith("pim_"):
+        return "pim"
+    return None
+
+
+def _candidate_snapshots(evidence_chain: List[dict]) -> List[dict]:
+    """Latest delivered snapshot for each candidate ID (plus its token origin)."""
+    by_key: Dict[tuple, dict] = {}
+    order: List[tuple] = []
+    for token_index, token in enumerate(evidence_chain or []):
+        if not isinstance(token, dict):
+            continue
+        candidates = token.get("candidate_regions")
+        if not isinstance(candidates, list):
+            continue
+        for candidate in candidates:
+            if not isinstance(candidate, dict):
+                continue
+            cid = candidate.get("candidate_id")
+            key = (("cid", str(cid)) if cid else
+                   ("bbox", tuple(candidate.get("bbox_normalized_1000") or [])))
+            if key not in by_key:
+                order.append(key)
+            snapshot = dict(candidate)
+            snapshot["_token_index"] = token_index
+            snapshot["_token_source"] = token.get("source")
+            snapshot["_token_call_id"] = token.get("call_id")
+            snapshot["_token_evidence_id"] = token.get("evidence_id")
+            snapshot["_token_status"] = token.get("status", "measured")
+            by_key[key] = snapshot
+    return [by_key[key] for key in order]
+
+
+def _valid_bbox(bbox) -> bool:
+    return (isinstance(bbox, (list, tuple)) and len(bbox) == 4
+            and all(isinstance(value, (int, float)) and not isinstance(value, bool)
+                    for value in bbox))
+
+
+def _region_bbox_iou(bbox, candidate_bbox) -> float:
+    if not (_valid_bbox(bbox) and _valid_bbox(candidate_bbox)):
+        return 0.0
+    try:
+        return _bbox_iou(bbox, candidate_bbox)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _match_region_candidate(region: dict, snapshots: List[dict]):
+    """Match a suspicious region's bbox/candidate_id to delivered candidates.
+
+    Returns (candidate_or_None, error_code_or_None, candidate_id_candidates).
+    Latest snapshots are authoritative; a historical snapshot with the same
+    stable candidate_id is already superseded here.
+    """
+    bbox = region.get("bbox")
+    requested_cid = region.get("candidate_id")
+    if requested_cid not in (None, ""):
+        requested_cid = str(requested_cid)
+        matching = [item for item in snapshots
+                    if str(item.get("candidate_id")) == requested_cid]
+        if not matching:
+            return None, "candidate_id_not_found", []
+        best = max(matching, key=lambda item: (
+            _region_bbox_iou(bbox, item.get("bbox_normalized_1000")),
+            item.get("_token_index", -1)))
+        if _valid_bbox(bbox) and _region_bbox_iou(
+                bbox, best.get("bbox_normalized_1000")) < 0.5:
+            return best, "bbox_candidate_mismatch", matching
+        return best, None, matching
+    if not _valid_bbox(bbox):
+        return None, None, []
+    scored = []
+    for item in snapshots:
+        iou = _region_bbox_iou(bbox, item.get("bbox_normalized_1000"))
+        if iou >= 0.5:
+            scored.append((iou, item.get("_token_index", -1), item))
+    if not scored:
+        return None, None, []
+    scored.sort(key=lambda row: (-row[0], -row[1]))
+    return scored[0][2], None, []
+
+
+def _actual_owner_description(local_key: str, token: Optional[dict],
+                              snapshots: List[dict],
+                              target_candidate: Optional[dict] = None) -> str:
+    """Human-readable actual ownership of a cited expert's evidence."""
+    parts: List[str] = []
+    owner_items = []
+    for item in snapshots:
+        per_source = item.get("per_source") or {}
+        if isinstance(per_source.get(local_key), dict):
+            entry = per_source[local_key]
+            owner_items.append(
+                f"{item.get('candidate_id')} {item.get('bbox_normalized_1000')}"
+                f"（per_source.{local_key} bbox={entry.get('bbox_normalized_1000')}"
+                f", mean_response={entry.get('mean_response')}）")
+    if owner_items:
+        parts.append("实际投递候选中的归属：" + "；".join(owner_items[:4]))
+    elif token is not None:
+        parts.append(f"{_REGION_EXPERT_LABELS.get(local_key, local_key)} token "
+                     f"{token.get('evidence_id')} 未在候选列表中产生该专家的 "
+                     f"per_source 区域")
+    if local_key == "pim" and isinstance(token, dict):
+        check = token.get("pim_region_check") or {}
+        requested = check.get("requested_region")
+        if isinstance(requested, dict):
+            parts.append(
+                f"PIM 请求区域 {requested.get('candidate_id') or '—'} "
+                f"{requested.get('bbox')} mean={requested.get('mean_response')}"
+                f" peak={requested.get('peak_response')}"
+                f" high_fraction={requested.get('high_response_fraction')}"
+                f" same_region_support={requested.get('same_region_support')}")
+        independent = check.get("independent_candidates") or []
+        if independent:
+            parts.append("PIM 独立候选：" + ", ".join(map(str, independent)))
+        actual = check.get("actual_high_response")
+        if isinstance(actual, dict) and actual.get("bbox_normalized_1000"):
+            parts.append(
+                f"PIM 实际高响应区域 {actual.get('bbox_normalized_1000')}"
+                f" peak={actual.get('peak_response')}"
+                f" high_pixels_global={actual.get('high_response_pixels_global')}")
+    return "；".join(parts)
+
+
+def _region_text_negates_same_region(text: str,
+                                     candidate: dict) -> str:
+    """Text window that explicitly denies same-region support for candidate."""
+    segments = [part for part in re.split(r"[。；;\n]", text or "")
+                if part.strip()]
+    for index, segment in enumerate(segments):
+        if not _candidate_segment_has_reference(segment, candidate):
+            continue
+        window = "。".join(segments[max(0, index - 1):index + 2])
+        if (not _NEGATED_SAME_REGION.search(window)
+                or not _PIM_NAME.search(window)
+                or not _TRUFOR_NAME.search(window)):
+            continue
+        return window
+    return ""
+
+
+def _structured_region_citation_findings(
+        output: str, final_verdict: dict,
+        candidates: Optional[List[dict]] = None,
+        evidence_chain: Optional[List[dict]] = None) -> List[dict]:
+    """Check structured suspicious_regions citations against delivered candidates.
+
+    Textual same-region claims are checked separately by
+    `_same_region_citation_findings`.  Here each suspicious_region is matched
+    to a delivered candidate by stable ID/bbox, and every cited evidence_id is
+    checked against that candidate's per_source ownership and, for dual-expert
+    same-region citations, against actual overlap.  Different regions may cite
+    their own experts independently; single-expert support remains legal.
+    """
+    if evidence_chain is None:
+        # A direct-call fallback for unit tests that pass only candidates.
+        evidence_chain = []
+    snapshots = (_candidate_snapshots(evidence_chain)
+                 if evidence_chain else
+                 [dict(item) for item in (candidates or [])
+                  if isinstance(item, dict)])
+    tokens_by_id: Dict[str, dict] = {}
+    for token in evidence_chain or []:
+        if isinstance(token, dict) and token.get("evidence_id"):
+            tokens_by_id[str(token["evidence_id"])] = token
+    verdict = final_verdict if isinstance(final_verdict, dict) else {}
+    regions = verdict.get("suspicious_regions") or []
+    findings: List[dict] = []
+    text = output or ""
+
+    def add(region_index: int, code: str, why: str, *,
+            candidate: Optional[dict] = None, bbox=None,
+            cited_ids: Optional[List[str]] = None,
+            wrong_id: Optional[str] = None,
+            actual_source: Optional[str] = None,
+            actual_candidates: Optional[List[str]] = None,
+            text_window: str = "", reason: str = ""):
+        findings.append({
+            "kind": "structured_region_citation",
+            "code": code,
+            "severity": "defect",
+            "region_index": region_index,
+            "candidate_id": (candidate or {}).get("candidate_id"),
+            "bbox": bbox,
+            "cited_evidence_ids": list(cited_ids or []),
+            "wrong_evidence_id": wrong_id,
+            "actual_source": actual_source,
+            "actual_candidates": list(actual_candidates or []),
+            "text_window": text_window[:300],
+            "sentence": (reason or text_window or why)[:300],
+            "why": why,
+        })
+
+    for region_index, region in enumerate(regions):
+        if not isinstance(region, dict):
+            continue
+        bbox = region.get("bbox")
+        if not _valid_bbox(bbox):
+            continue
+        area = ((max(0.0, min(1000.0, float(bbox[2])) - max(0.0, float(bbox[0])))
+                 * max(0.0, min(1000.0, float(bbox[3])) - max(0.0, float(bbox[1]))))
+                / 1_000_000.0)
+        if area >= 0.98 or region.get("scope") == "global_range":
+            # A global bbox is not a local candidate citation.
+            continue
+        cited_ids = [str(item) for item in (region.get("evidence") or [])
+                     if isinstance(item, str) and item.strip()]
+        reason = str(region.get("reason") or "")
+        candidate, match_error, cid_matches = _match_region_candidate(
+            region, snapshots)
+        if match_error == "candidate_id_not_found":
+            known = [item.get("candidate_id") for item in snapshots
+                     if item.get("candidate_id")]
+            add(region_index, "candidate_id_not_found",
+                f"region bbox {bbox} 的 candidate_id={region.get('candidate_id')} "
+                f"不在已投递候选中（实际候选 ID：{', '.join(map(str, known))}）",
+                bbox=bbox, cited_ids=cited_ids, reason=reason)
+        elif match_error == "bbox_candidate_mismatch":
+            actual = [f"{item.get('candidate_id')} {item.get('bbox_normalized_1000')}"
+                      for item in cid_matches]
+            add(region_index, "bbox_candidate_mismatch",
+                f"region bbox {bbox} 与 candidate_id={region.get('candidate_id')} "
+                f"的实际候选 bbox 不一致（{'; '.join(actual)}）",
+                candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                actual_candidates=actual, reason=reason)
+
+        matched_local: Dict[str, str] = {}
+        structural_error = False
+        cited_local_ids: List[str] = []
+        for evidence_id in cited_ids:
+            token = tokens_by_id.get(evidence_id)
+            if token is None:
+                add(region_index, "unknown_evidence_id",
+                    f"region bbox {bbox} 引用了本会话未投递的 evidence_id "
+                    f"{evidence_id}；不能作为已测量证据引用",
+                    candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id, reason=reason)
+                structural_error = True
+                continue
+            status = str(token.get("status", "measured") or "measured").lower()
+            if status == "failed":
+                add(region_index, "unmeasured_evidence_id",
+                    f"region bbox {bbox} 引用了失败/未测量的 token "
+                    f"{evidence_id}（{_token_local_expert(token) or token.get('source')}）；"
+                    "失败测量不能作为区域支持证据",
+                    candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id,
+                    actual_source=str(token.get("source") or ""),
+                    reason=reason)
+                structural_error = True
+                continue
+            local_key = _token_local_expert(token)
+            if local_key is None:
+                add(region_index, "evidence_source_mismatch",
+                    f"region bbox {bbox} 引用了非局部专家 token {evidence_id} "
+                    f"（{token.get('source')}/{token.get('call_id')}）；整图/其他来源"
+                    "不能作为局部 suspicious_region 的支持证据",
+                    candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id,
+                    actual_source=str(token.get("source") or ""),
+                    reason=reason)
+                structural_error = True
+                continue
+            cited_local_ids.append(evidence_id)
+            if candidate is None:
+                actual = _actual_owner_description(local_key, token,
+                                                   snapshots, None)
+                owner_list = [f"{item.get('candidate_id')} "
+                              f"{item.get('bbox_normalized_1000')}"
+                              for item in snapshots
+                              if isinstance((item.get("per_source") or {}).get(local_key),
+                                            dict)]
+                add(region_index, "bbox_candidate_mismatch",
+                    f"region bbox {bbox} 未匹配任何已投递候选（bbox IoU<0.5），"
+                    f"却引用 {_REGION_EXPERT_LABELS[local_key]} {evidence_id}；"
+                    f"{actual}；实际候选位置：{'; '.join(owner_list[:4]) or '无'}",
+                    candidate=None, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id, actual_source=local_key,
+                    actual_candidates=owner_list, reason=reason)
+                structural_error = True
+                break
+            per_source = candidate.get("per_source") or {}
+            entry = per_source.get(local_key)
+            if not isinstance(entry, dict):
+                actual = _actual_owner_description(local_key, token,
+                                                   snapshots, candidate)
+                owner_list = [f"{item.get('candidate_id')} "
+                              f"{item.get('bbox_normalized_1000')}"
+                              for item in snapshots
+                              if isinstance((item.get("per_source") or {}).get(local_key),
+                                            dict)]
+                add(region_index, "evidence_candidate_mismatch",
+                    f"region bbox {bbox} 匹配候选 "
+                    f"{candidate.get('candidate_id')}，但该候选 per_source 只有 "
+                    f"{list(per_source)}，没有 {_REGION_EXPERT_LABELS[local_key]} "
+                    f"来源；不能把 {_REGION_EXPERT_LABELS[local_key]} {evidence_id} "
+                    f"登记为该区域的正向支持证据。{actual}",
+                    candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id, actual_source=local_key,
+                    actual_candidates=owner_list, reason=reason)
+                structural_error = True
+                continue
+            expected_id = entry.get("evidence_id")
+            if expected_id and str(expected_id) != evidence_id:
+                actual = _actual_owner_description(local_key, token,
+                                                   snapshots, candidate)
+                add(region_index, "evidence_candidate_mismatch",
+                    f"region bbox {bbox} 候选 {candidate.get('candidate_id')} 的 "
+                    f"{_REGION_EXPERT_LABELS[local_key]} 证据应为 {expected_id}，"
+                    f"不是 {evidence_id}；{actual}",
+                    candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id, actual_source=local_key,
+                    actual_candidates=[str(expected_id)], reason=reason)
+                structural_error = True
+                continue
+            matched_local[local_key] = evidence_id
+
+        if candidate is not None and not structural_error:
+            cited_experts = set(matched_local)
+            if {"trufor", "pim"}.issubset(cited_experts):
+                # The region cites both local experts as positive support for
+                # one candidate: require actual same-region overlap.
+                overlap = candidate.get("overlap") or {}
+                overlap_pixels = overlap.get("high_response_pixels") if isinstance(
+                    overlap, dict) else None
+                if not isinstance(overlap_pixels, (int, float)) or overlap_pixels <= 0:
+                    add(region_index, "same_region_support_missing",
+                        f"region bbox {bbox} 匹配候选 "
+                        f"{candidate.get('candidate_id')}，同时引用 TruFor "
+                        f"{matched_local.get('trufor')} 与 PIM "
+                        f"{matched_local.get('pim')} 作为该区域支持，但该候选"
+                        f"没有实际同区热区重叠（overlap 为空/0）；不同区域结果"
+                        "不能登记为当前区域同区支持",
+                        candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                        actual_source="trufor+pim", reason=reason)
+                else:
+                    # Both per_source entries exist, but the model's own text
+                    # may explicitly deny that PIM overlaps this region while
+                    # still registering the PIM token id as positive support.
+                    denial = _region_text_negates_same_region(text, candidate)
+                    if denial:
+                        actual = _actual_owner_description("pim",
+                                                           tokens_by_id.get(
+                                                               matched_local.get("pim")),
+                                                           snapshots, candidate)
+                        per_source = candidate.get("per_source") or {}
+                        pim_entry = per_source.get("pim") or {}
+                        trufor_entry = per_source.get("trufor") or {}
+                        add(region_index,
+                            "text_structured_same_region_conflict",
+                            f"region bbox {bbox} 匹配候选 "
+                            f"{candidate.get('candidate_id')}，evidence 同时列出 "
+                            f"TruFor {matched_local.get('trufor')} 与 PIM "
+                            f"{matched_local.get('pim')} 作为该区域正向支持，"
+                            f"但结案文字明确说明两位专家响应不同区/不重叠："
+                            f"“{denial[:180]}”。该候选 TruFor per_source="
+                            f"{trufor_entry.get('bbox_normalized_1000')} "
+                            f"mean={trufor_entry.get('mean_response')}，PIM "
+                            f"per_source={pim_entry.get('bbox_normalized_1000')} "
+                            f"mean={pim_entry.get('mean_response')}，overlap "
+                            f"high_response_pixels={overlap_pixels} "
+                            f"mask_iou={overlap.get('mask_iou')}。{actual}。"
+                            "结构化引用与文字归属冲突：若要以 PIM 支持该候选，"
+                            "必须在文字/理由中明确说明该同区 PIM 实测并保留该 ID；"
+                            "若只依据 TruFor 支持该候选，请从该区域 evidence 移除 "
+                            f"{matched_local.get('pim')}；若要把 PIM 的其他区域作为"
+                            "独立发现，请单独列出其区域与证据，不得把它登记为当前"
+                            "候选正向支持证据",
+                            candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                            wrong_id=matched_local.get("pim"),
+                            actual_source="pim", text_window=denial, reason=reason)
+    return findings
+
+
+def _structured_region_correction(findings: List[dict]) -> str:
+    lines = [
+        "[System: 结构化候选/证据引用核对：你的 suspicious_regions 中存在"
+        "与候选 per_source 归属或实际同区证据不一致的引用。"
+    ]
+    for finding in findings:
+        prefix = f"region[{finding.get('region_index')}] bbox {finding.get('bbox')}"
+        if finding.get("candidate_id"):
+            prefix += f"（候选 {finding.get('candidate_id')}）"
+        lines.append(f"- {prefix}：{finding.get('why')}")
+    lines.append(
+        "请逐一核对 suspicious_regions：每个区域的 bbox/candidate_id/evidence "
+        "必须与已投递候选及其 per_source 证据归属一致；只有实际热区交集才能把 "
+        "TruFor 和 PIM 同时列为同一区域的正向支持；两位专家分别发现不同异常区域时，"
+        "请分别列出各自区域和各自 evidence_id；可以在文字中解释另一位专家的分歧、"
+        "未复现或独立发现，但不得把他区证据列入当前区域 evidence 作为正向支持；"
+        "单专家证据仍可独立支持局部 Tampered，不要求双专家确认。请保持原始证据"
+        "归属，不要编造 evidence_id 或候选 bbox。本轮不要调用工具；请重新输出完整 "
+        "<reasoning> 和 <verdict>（最终标签与区域由你决定）。")
     return "\n".join(lines)
 
 
@@ -4098,7 +4513,14 @@ class ForensicStateMachine:
                 region_candidates = _latest_candidate_regions(evidence_chain)
                 region_findings = _same_region_citation_findings(
                     final_output, region_candidates)
-                defects = ledger_defects + region_findings
+                initial_verdict_for_regions = (
+                    Parser.parse_verdict(final_output) or {})
+                structured_region_findings = (
+                    _structured_region_citation_findings(
+                        final_output, initial_verdict_for_regions,
+                        region_candidates, evidence_chain))
+                defects = (ledger_defects + region_findings
+                           + structured_region_findings)
                 evidence_check = {
                     "status": "pass",
                     "findings": [],
@@ -4106,6 +4528,11 @@ class ForensicStateMachine:
                     "same_region_check": {
                         "status": "pass" if not region_findings else "finding",
                         "findings": region_findings,
+                    },
+                    "structured_region_check": {
+                        "status": ("pass" if not structured_region_findings
+                                   else "finding"),
+                        "findings": structured_region_findings,
                     },
                     "entry": adopted_from,
                     "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式",
@@ -4120,6 +4547,10 @@ class ForensicStateMachine:
                     if region_findings:
                         correction_parts.append(
                             _same_region_correction(region_findings))
+                    if structured_region_findings:
+                        correction_parts.append(
+                            _structured_region_correction(
+                                structured_region_findings))
                     correction = "\n".join(correction_parts)
                     corrected = self._request_conclusion(
                         image_path, conversation, correction)
@@ -4130,6 +4561,10 @@ class ForensicStateMachine:
                     remaining_region = _same_region_citation_findings(
                         corrected, region_candidates)
                     corrected_verdict = Parser.parse_verdict(corrected) or {}
+                    remaining_structured = (
+                        _structured_region_citation_findings(
+                            corrected, corrected_verdict,
+                            region_candidates, evidence_chain))
                     corrected_calls = Parser.executable_calls(
                         corrected, self._known_parser_tools)
                     correction_incomplete = None
@@ -4137,18 +4572,21 @@ class ForensicStateMachine:
                         correction_incomplete = (
                             "tool_call_only" if corrected_calls
                             else "no_parseable_verdict")
-                    elif remaining_defects or remaining_region:
+                    elif (remaining_defects or remaining_region
+                            or remaining_structured):
                         correction_incomplete = "evidence_reference_failed"
                     evidence_check = {
                         "status": ("pass_after_correction"
                                    if (corrected_verdict.get("verdict")
                                        and not remaining_defects
-                                       and not remaining_region)
+                                       and not remaining_region
+                                       and not remaining_structured)
                                    else "failed"),
                         **({"correction_incomplete": correction_incomplete}
                            if correction_incomplete else {}),
                         "findings": defects,
-                        "after_correction": remaining_defects + remaining_region,
+                        "after_correction": (remaining_defects + remaining_region
+                                             + remaining_structured),
                         "candidates": ledger_candidates + [
                             f for f in remaining
                             if f.get("severity", "defect") != "defect"],
@@ -4158,8 +4596,16 @@ class ForensicStateMachine:
                             "findings": region_findings,
                             "after_correction": remaining_region,
                         },
+                        "structured_region_check": {
+                            "status": ("pass_after_correction"
+                                       if not remaining_structured
+                                       else "failed"),
+                            "findings": structured_region_findings,
+                            "after_correction": remaining_structured,
+                        },
                         "correction_note": correction,
                         "original_closing": final_output[-4000:],
+                        "original_verdict": initial_verdict_for_regions,
                         "entry": adopted_from,
                         "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式",
                     }
