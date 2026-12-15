@@ -28,7 +28,7 @@
 
 ## 2. 真实 §14.138 trace 回放验证
 
-脚本 `scripts/replay_evidence_citation_14139.py` 读取 §14.138 完整 60 图真实 trace 与最终模型输出：
+脚本 `scripts/replay_evidence_citation_14139.py` 读取 §14.138 完整 60 图真实 trace 与最终模型输出；**真值统一按 `sample_id` 关联 `sft_data/deep_review_delivery_14138_20261215/samples_60.json` 读取（60 张：Fake 36/Real 24；Tampered 18/Not tampered 42），模型预测单独取自 trace 最终 verdict**（已修复原先 8 焦点表把 records 中模型预测 `local_manipulation` 当作局部真值的读取错误：016 original 真值为 Fake/Not tampered、44747 edited 真值为 Fake/Tampered；基线发现统计不受影响，仅 `trace_replay.json/md` 焦点表真值字段与新增 60 图真值归属核对受影响）：
 
 - 60 图基线回放：仅 **`eb_gen_016_letter_style_real__original`** 触发结构化问题 `text_structured_same_region_conflict`；其余 59 图 0 结构化/0 文字同区误报。
 - 12 项反事实/边界回放全部通过：

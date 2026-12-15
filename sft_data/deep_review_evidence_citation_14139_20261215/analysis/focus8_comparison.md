@@ -1156,6 +1156,16 @@ PROBE 工具返回的原始分数为 6.3e-05，位于 [0.0, 0.2) 区间，显著
 {
   "baseline_summary": {
     "n": 60,
+    "truth_source": "sft_data/deep_review_delivery_14138_20261215/samples_60.json",
+    "truth_sample_count": 60,
+    "truth_label_counts": {
+      "Fake": 36,
+      "Real": 24
+    },
+    "truth_local_counts": {
+      "Not tampered": 42,
+      "Tampered": 18
+    },
     "samples_with_structured_findings": [
       "eb_gen_016_letter_style_real__original"
     ],

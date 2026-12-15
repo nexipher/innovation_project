@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,6 +70,13 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     records = load_records()
     by_id = {row["sample_id"]: row for row in records}
+    truth_samples = json.loads((C_DIR / "samples_60.json").read_text(
+        encoding="utf-8"))["samples"]
+    truth_by_id = {sample["sample_id"]: sample for sample in truth_samples}
+    missing_truth_ids = sorted(set(by_id) - set(truth_by_id))
+    if missing_truth_ids:
+        raise SystemExit(
+            f"samples_60.json missing sample truth: {missing_truth_ids}")
     traces = {}
     for sid, row in by_id.items():
         traces[sid] = json.loads((ROOT / row["trace_path"]).read_text(
@@ -76,12 +84,20 @@ def main() -> int:
     baseline_rows = []
     baseline_summary = {
         "n": len(records),
+        "truth_source": str(
+            (C_DIR / "samples_60.json").relative_to(ROOT)),
+        "truth_sample_count": len(truth_by_id),
+        "truth_label_counts": dict(Counter(
+            sample.get("label") for sample in truth_samples)),
+        "truth_local_counts": dict(Counter(
+            sample.get("local_manipulation") for sample in truth_samples)),
         "samples_with_structured_findings": [],
         "samples_with_text_findings": [],
         "suspicious_region_samples": [],
     }
     for row in records:
         sid = row["sample_id"]
+        truth = truth_by_id[sid]
         trace = traces[sid]
         output = final_output(trace)
         verdict = Parser.parse_verdict(output) or {}
@@ -94,6 +110,8 @@ def main() -> int:
             baseline_summary["samples_with_text_findings"].append(sid)
         baseline_rows.append({
             "sample_id": sid,
+            "truth_label": truth.get("label"),
+            "truth_local": truth.get("local_manipulation"),
             "verdict": verdict.get("verdict"),
             "local": verdict.get("local_manipulation"),
             "suspicious_regions": verdict.get("suspicious_regions") or [],
@@ -104,14 +122,19 @@ def main() -> int:
     focus_rows = []
     for sid in FOCUS:
         row = by_id[sid]
+        truth = truth_by_id[sid]
         trace = traces[sid]
         output = final_output(trace)
         verdict = Parser.parse_verdict(output) or {}
         structured, textual = run_check(output, verdict, trace)
         focus_rows.append({
             "sample_id": sid,
-            "truth": f"{row.get('label')}/{row.get('local_manipulation')}",
-            "final": f"{row.get('verdict')}/{row.get('local_manipulation')}",
+            "truth": f"{truth.get('label')}/{truth.get('local_manipulation')}",
+            "truth_label": truth.get("label"),
+            "truth_local": truth.get("local_manipulation"),
+            "final": f"{verdict.get('verdict')}/{verdict.get('local_manipulation')}",
+            "final_label": verdict.get("verdict"),
+            "final_local": verdict.get("local_manipulation"),
             "order": row.get("executed_order") or [],
             "suspicious_regions": verdict.get("suspicious_regions") or [],
             "structured_finding_codes": _codes(structured),
@@ -258,6 +281,7 @@ def main() -> int:
     lines = [
         "# §14.139 §14.138 真实 trace 引用校验回放",
         "",
+        f"- 真值来源：`{baseline_summary['truth_source']}`（{baseline_summary['truth_sample_count']} 张，按 sample_id 关联；标签分布 {baseline_summary['truth_label_counts']}，局部真值分布 {baseline_summary['truth_local_counts']}）",
         f"- 60 图回放：结构化发现样本 {baseline_summary['samples_with_structured_findings']}",
         f"- 60 图文本同区检查发现样本：{baseline_summary['samples_with_text_findings']}",
         f"- 有 suspicious_regions 样本：{len(baseline_summary['suspicious_region_samples'])}",

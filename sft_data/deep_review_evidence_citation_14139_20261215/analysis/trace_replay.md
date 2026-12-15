@@ -1,5 +1,6 @@
 # §14.139 §14.138 真实 trace 引用校验回放
 
+- 真值来源：`sft_data/deep_review_delivery_14138_20261215/samples_60.json`（60 张，按 sample_id 关联；标签分布 {'Fake': 36, 'Real': 24}，局部真值分布 {'Not tampered': 42, 'Tampered': 18}）
 - 60 图回放：结构化发现样本 ['eb_gen_016_letter_style_real__original']
 - 60 图文本同区检查发现样本：[]
 - 有 suspicious_regions 样本：10
@@ -8,10 +9,10 @@
 ## 8 焦点样本回放
 | sample | truth | final | order | structured codes | text codes | suspicious_regions |
 |---|---|---|---|---|---|---|
-| eb_gen_016_letter_style_real__original | Fake/Tampered | Fake/Tampered | probe>trufor>pim | text_structured_same_region_conflict | — | [{"bbox": [946, 854, 1000, 991], "reason": "TruFor 和 PIM 的局部编辑检测结果表明该区域可能存在局部编辑", "evidence": ["E-fd5c372ea4", "E-7730d40adf"]}] |
+| eb_gen_016_letter_style_real__original | Fake/Not tampered | Fake/Tampered | probe>trufor>pim | text_structured_same_region_conflict | — | [{"bbox": [946, 854, 1000, 991], "reason": "TruFor 和 PIM 的局部编辑检测结果表明该区域可能存在局部编辑", "evidence": ["E-fd5c372ea4", "E-7730d40adf"]}] |
 | mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95 | Fake/Not tampered | Fake/Not tampered | probe>trufor | — | — | [] |
 | mnw__Real__DIV2K_valid_HR__0879__q95 | Real/Not tampered | Real/Not tampered | probe>trufor | — | — | [] |
-| autosplice__44747__edited | Fake/Uncertain | Fake/Uncertain | probe>trufor>pim | — | — | [] |
+| autosplice__44747__edited | Fake/Tampered | Fake/Uncertain | probe>trufor>pim | — | — | [] |
 | eb_gen_024_cat__edited | Fake/Tampered | Fake/Tampered | probe>trufor>pim | — | — | [{"bbox": [17, 0, 973, 670], "reason": "TruFor 响应 0.798（区域响应明显），同区可靠性 0.435（中等），虽未达强候选（strong_candidate=false），但结合原图猫毛发边缘不自然、背景图案均匀、整体画面AI痕迹，支持局部编辑。PIM 已测但无同区支持，不影响结论。", "evidence": ["E-1193a6a5c6"]}] |
 | eb_gen_026_bird__edited | Fake/Tampered | Fake/Tampered | probe>trufor | — | — | [{"bbox": [63, 0, 1000, 823], "reason": "TruFor c1候选响应0.744（区域响应中等），同区可靠性0.414（中等），strong_candidate=false，strength_basis=\"区域响应未达到强档要求，同区可靠性未达到强档要求\"。除该候选外，原图中该区域为鸟的主体，其形态与水下环境不协调，翅膀和尾羽过于平滑、边缘模糊，缺乏真实生物的细节，符合AI生成特征，且无具体自然结构能解释其位置和形状，因此足以支持局部Tampered。", "evidence": ["E-faf20b8e0c"]}] |
 | eb_gen_026_bird__original | Fake/Not tampered | Fake/Not tampered | probe>trufor>pim | — | — | [] |
