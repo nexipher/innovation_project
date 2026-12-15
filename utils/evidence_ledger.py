@@ -42,6 +42,31 @@ CLAUSE_SPLIT = re.compile(r"[，,、]")
 NUMBER = re.compile(r"(?<![A-Za-z0-9_.\-])(\d+(?:\.\d+)?)\s*([%％])?")
 COORDINATE_BLOCK = re.compile(r"\[[^\[\]]*\]")
 DIMENSION = re.compile(r"\d+(?:\.\d+)?\s*[×xX*]\s*\d+(?:\.\d+)?")
+# §14.138: legal score intervals / bands such as [0.6,0.8) or 0.6–0.8 are
+# rules or reading bands, not measured values.  Bracketed half-open intervals
+# were previously not matched by COORDINATE_BLOCK (it required a closing ]),
+# so 0.6 and 0.8 were reported as fabricated expert values.
+SCORE_INTERVAL_BRACKET = re.compile(
+    r"[\[\(]\s*\d+(?:\.\d+)?\s*[,，]\s*\d+(?:\.\d+)?\s*[\]\)]")
+SCORE_INTERVAL_RANGE = re.compile(
+    r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:–|—|-|~|～|至|到)\s*(\d+(?:\.\d+)?)(?![\d.])")
+RULE_THRESHOLD_CONTEXT = re.compile(
+    r"(强档|强候选|阈值|门槛|标准|规则|条件|要求|判定|strong|candidate threshold|threshold)",
+    re.I)
+RULE_COMPARATOR_BEFORE = re.compile(
+    r"(?:≥|>=|＞=|>|≤|<=|＜=|＜|<|不低于|不超过|大于|小于|高于|低于|至少|至多|超过|"
+    r"(?:阈值|门槛|强档|强候选|标准)\s*(?:为|是|=|[:：])?)\s*$")
+RULE_COMPARATOR_AFTER = re.compile(
+    r"^\s*(?:以上|以下|及以上|及以下|即强|即可|才|便可|可视为|视为)")
+# Threshold constants that are actually part of the delivered rules (`0.5` is
+# the local diagnostic / PROBE discriminant threshold; `0.2/0.4/0.6/0.8` are
+# PROBE reading-band edges; `0.6/0.75/0.9` are the candidate strong thresholds).
+PROBE_THRESHOLD_EDGES = (0.2, 0.4, 0.6, 0.8)
+LOCAL_RULE_THRESHOLDS = (0.5, 0.6, 0.75, 0.9)
+PROBE_CONTEXT = re.compile(r"(probe|探针|整图|档位|五档|区间|band|range)", re.I)
+LOCAL_CONTEXT = re.compile(
+    r"(trufor|pim|可靠性|reliability|响应|mean_response|强档|强候选|阈值|threshold|局部)",
+    re.I)
 # Call tags are requests, not measurements; the bbox inside them is a
 # coordinate, and "1. <call_noise>…" is a list marker, not a value.  Leaving
 # them in made the replay flag "1" as the JPEG expert's reliability.
@@ -218,6 +243,75 @@ def _numbers(text: str) -> List[float]:
     return [float(match.group(1)) for match in NUMBER.finditer(text or "")]
 
 
+def _strip_score_intervals(text: str) -> str:
+    """Remove legal score intervals/bands before numeric claim checking."""
+    def _replace_bracket(match):
+        parts = re.findall(r"\d+(?:\.\d+)?", match.group(0))
+        if len(parts) == 2:
+            try:
+                vals = [float(x) for x in parts]
+            except ValueError:
+                return match.group(0)
+            if all(0.0 <= v <= 1.0 for v in vals):
+                return " "
+        return match.group(0)
+
+    def _replace_range(match):
+        try:
+            vals = [float(match.group(1)), float(match.group(2))]
+        except ValueError:
+            return match.group(0)
+        if all(0.0 <= v <= 1.0 for v in vals):
+            return " "
+        return match.group(0)
+
+    out = SCORE_INTERVAL_BRACKET.sub(_replace_bracket, text or "")
+    return SCORE_INTERVAL_RANGE.sub(_replace_range, out)
+
+
+def _clean_sentence(sentence: str) -> str:
+    cleaned = COORDINATE_BLOCK.sub(" ", sentence or "")
+    cleaned = DIMENSION.sub(" ", CALL_TAG.sub(" ", cleaned))
+    cleaned = _strip_score_intervals(cleaned)
+    return ENUMERATOR.sub(r"\1", cleaned)
+
+
+def _rule_threshold_context_at(clause: str, match) -> bool:
+    """Whether a number is introduced as a rule threshold / comparator bound."""
+    before = clause[max(0, match.start() - 24):match.start()]
+    after = clause[match.end():match.end() + 12]
+    if RULE_COMPARATOR_BEFORE.search(before):
+        return True
+    if RULE_COMPARATOR_AFTER.search(after):
+        return True
+    # Explicit "threshold = X" wording.
+    if re.search(r"(?:阈值|门槛|标准|强档|强候选)\s*(?:为|是|=|[:：])\s*$", before):
+        return True
+    if RULE_THRESHOLD_CONTEXT.search(clause) and re.search(
+            r"(?:≥|>=|＞=|>|≤|<=|＜=|＜|<)\s*$", before):
+        return True
+    return False
+
+
+def _allowed_rule_thresholds(clause: str) -> List[float]:
+    allowed = {0.5}
+    if PROBE_CONTEXT.search(clause):
+        allowed.update(PROBE_THRESHOLD_EDGES)
+    if LOCAL_CONTEXT.search(clause) or not PROBE_CONTEXT.search(clause):
+        allowed.update(LOCAL_RULE_THRESHOLDS)
+    return sorted(allowed)
+
+
+def _matches_rule_threshold(value: float, allowed: Sequence[float]) -> bool:
+    return any(abs(value - float(edge)) <= 1e-6 for edge in allowed)
+
+
+def _number_is_rule_threshold(clause: str, match) -> bool:
+    return _rule_threshold_context_at(clause, match) and bool(
+        re.search(r"(?:≥|>=|＞=|>|≤|<=|＜=|＜|<|不低于|不超过|高于|低于|超过|"
+                  r"阈值|门槛|标准|强档|强候选|以上|以下)", clause))
+
+
 @dataclass
 class ExpertRecord:
     """One executed measurement: which expert, which token, which fields."""
@@ -322,6 +416,8 @@ def ledger_view(token: dict) -> dict:
         view["candidate_regions"] = [
             dict(item) for item in token["candidate_regions"]
             if isinstance(item, dict)]
+    if isinstance(token.get("pim_region_check"), dict):
+        view["pim_region_check"] = dict(token["pim_region_check"])
     return {key: item for key, item in view.items() if item is not None}
 
 
@@ -475,6 +571,12 @@ class Ledger:
                         name = f"candidate_regions.{cid}.{key}"
                         record.fields[name] = float(value)
                         record.delivered[name] = float(value)
+                area_fraction = candidate.get("area_fraction")
+                if isinstance(area_fraction, (int, float)):
+                    name = f"candidate_regions.{cid}.area_percent"
+                    value = round(float(area_fraction) * 100.0, 2)
+                    record.fields[name] = value
+                    record.delivered[name] = value
                 for key, value in zip(
                         ("ymin", "xmin", "ymax", "xmax"),
                         candidate.get("bbox_normalized_1000") or []):
@@ -520,6 +622,42 @@ class Ledger:
                             name = f"{prefix}.bbox.{key}"
                             record.fields[name] = float(value)
                             record.delivered[name] = float(value)
+            pim_check = token.get("pim_region_check")
+            if isinstance(pim_check, dict):
+                def _add_check_num(name, value):
+                    if isinstance(value, (int, float)) and not isinstance(value, bool):
+                        fname = f"pim_region_check.{name}"
+                        record.fields[fname] = float(value)
+                        record.delivered[fname] = float(value)
+                req = pim_check.get("requested_region")
+                if isinstance(req, dict):
+                    req_cid = str(req.get("candidate_id") or "").lower()
+                    for key in ("mean_response", "peak_response",
+                                "high_response_fraction", "high_response_pixels"):
+                        _add_check_num(f"requested_region.{key}", req.get(key))
+                        if req_cid:
+                            _add_check_num(
+                                f"requested_region.{req_cid}.{key}", req.get(key))
+                for item in pim_check.get("prior_candidate_regions") or []:
+                    if not isinstance(item, dict):
+                        continue
+                    cid = item.get("candidate_id") or "candidate"
+                    for key in ("mean_response", "peak_response",
+                                "high_response_fraction", "high_response_pixels"):
+                        _add_check_num(f"prior_candidate_regions.{cid}.{key}",
+                                       item.get(key))
+                for item in pim_check.get("independent_candidate_details") or []:
+                    if not isinstance(item, dict):
+                        continue
+                    cid = item.get("candidate_id") or "candidate"
+                    _add_check_num(
+                        f"independent_candidate_details.{cid}.mean_response",
+                        item.get("mean_response"))
+                actual = pim_check.get("actual_high_response")
+                if isinstance(actual, dict):
+                    for key in ("peak_response", "high_response_pixels_global"):
+                        _add_check_num(f"actual_high_response.{key}",
+                                       actual.get(key))
             for name, value in (token.get("calibrated_likelihood") or {}).items():
                 if isinstance(value, (int, float)):
                     record.fields[f"calibrated_likelihood.{name}"] = float(value)
@@ -612,6 +750,7 @@ class Ledger:
             sentence = sentence.strip()
             if not sentence:
                 continue
+            output.extend(self._rule_threshold_findings(sentence))
             claims, cited = self._sentence_findings(sentence, aliases)
             output.extend(claims)
             # A direction is often asserted in the sentence after the number
@@ -631,21 +770,58 @@ class Ledger:
 
     # -- sentence level -------------------------------------------------
 
+    def _rule_threshold_findings(self, sentence: str) -> List[dict]:
+        """Flag invented strong-candidate / rule thresholds (e.g. >0.3即强).
+
+        This runs even when the clause names no expert or is not a result
+        claim: a rule threshold is a rule citation, not a measurement.  Legal
+        intervals are stripped first; legal delivered thresholds pass; an
+        invented threshold is reported even if the same digits happen to occur
+        as a percentage/area value elsewhere in the evidence.
+        """
+        cleaned = _clean_sentence(sentence)
+        findings: List[dict] = []
+        for clause in [c.strip() for c in CLAUSE_SPLIT.split(cleaned) if c.strip()]:
+            allowed = _allowed_rule_thresholds(clause)
+            for match in NUMBER.finditer(clause):
+                if not _rule_threshold_context_at(clause, match):
+                    continue
+                literal = match.group(1)
+                value = float(literal) / (100.0 if match.group(2) else 1.0)
+                if _matches_rule_threshold(value, allowed):
+                    continue
+                findings.append({
+                    "kind": "unsupported_rule_threshold",
+                    "severity": DEFECT,
+                    "value": value,
+                    "sentence": clause[:220],
+                    "why": (f"{value:g} 被写成强档/阈值规则，但本会话规则阈值"
+                            f"不包含该值（可用规则阈值：{', '.join(f'{x:g}' for x in allowed)}）；"
+                            "不能把证据中的百分比或其他字段数值当作规则阈值"),
+                })
+        return findings
+
     def _sentence_findings(self, sentence: str, aliases=None) -> Tuple[List[dict], List[str]]:
         """Findings in one sentence, and the experts whose values it cites."""
-        cleaned = COORDINATE_BLOCK.sub(" ", sentence)
-        cleaned = DIMENSION.sub(" ", CALL_TAG.sub(" ", cleaned))
-        cleaned = ENUMERATOR.sub(r"\1", cleaned)
+        cleaned = _clean_sentence(sentence)
         clauses = [clause.strip() for clause in CLAUSE_SPLIT.split(cleaned) if clause.strip()]
         findings: List[dict] = []
         subjects: List[str] = []
         cited: List[str] = []
         skipped_here: set = set()
+        sentence_cands = re.findall(r"(?<![A-Za-z0-9])c(\d+)(?![A-Za-z0-9])", cleaned, re.I)
+        last_cands: List[str] = []
         for clause in clauses:
             # 顺序有意义：**先判断这是不是一句"断言"**。一句视觉描述
             # （"未发现压缩块、噪点或边缘异常"）不该把它提到的词当成主语，
             # 更不该把下一个断言（"该专家的高分表明…"）归到那个主语头上——
             # b2 里就因此把模型的一句观察判成了"声称 jpeg 专家的结果"。
+            clause_cands = re.findall(
+                r"(?<![A-Za-z0-9])c(\d+)(?![A-Za-z0-9])", clause, re.I)
+            if clause_cands:
+                last_cands = ["c" + item for item in clause_cands]
+            candidate_ids = last_cands or (
+                ["c" + sentence_cands[0]] if len(set(sentence_cands)) == 1 else [])
             if not _is_claim(clause):
                 continue
             named = _named_sources(clause, aliases, self.blocked_words)
@@ -668,7 +844,7 @@ class Ledger:
             ran_subjects = [source for source in subjects if self.ran(source)]
             if ran_subjects:
                 clause_findings, clause_cited = self._numbers_in(
-                    clause, ran_subjects, aliases)
+                    clause, ran_subjects, aliases, candidate_ids=candidate_ids)
                 findings.extend(clause_findings)
                 cited.extend(clause_cited)
         # A skipped expert is unrun *and* was asked twice; when the clause
@@ -759,19 +935,26 @@ class Ledger:
     # -- number checking -------------------------------------------------
 
     def _numbers_in(self, clause: str, subjects: Sequence[str],
-                    aliases=None) -> Tuple[List[dict], List[str]]:
+                    aliases=None, candidate_ids: Optional[Sequence[str]] = None
+                    ) -> Tuple[List[dict], List[str]]:
         cues = _cues(clause)
         system_cue = any(kind == "system" for _, kind in cues)
         positions = _mention_positions(clause, subjects, aliases)
+        cand_ids = [str(c).lower() for c in (candidate_ids or []) if c]
         findings: List[dict] = []
         cited: List[str] = []
         for match in NUMBER.finditer(clause):
+            # Rule thresholds/comparators are handled by the sentence-level
+            # rule-threshold check, not as measured values.
+            if _number_is_rule_threshold(clause, match):
+                continue
             cue = _cue_covering(cues, match.start())
             if cue == "self":
                 continue
             primary = _nearest_source(positions, match.start(), subjects)
             label = _strict_label(cue, cues)
             strict = label != ""          # "" = the clause calls it no kind of probability
+            role = _number_field_role(clause, match)
             literal = match.group(1)
             value = float(literal)
             decimals = _decimals(literal)
@@ -781,7 +964,8 @@ class Ledger:
                 # precision in the fraction domain is two digits finer.
                 decimals += 2
             finding = self._check_number(
-                value, decimals, primary, subjects, strict, label, system_cue, clause)
+                value, decimals, primary, subjects, strict, label, system_cue, clause,
+                role=role, candidate_ids=cand_ids)
             if finding is not None:
                 finding["value"] = value
                 finding["sentence"] = clause.strip()[:220]
@@ -795,7 +979,8 @@ class Ledger:
 
     def _check_number(self, value: float, decimals: int, primary: Optional[str],
                       subjects: Sequence[str], strict: bool, label: Optional[str],
-                      system_cue: bool, clause: str = "") -> Optional[dict]:
+                      system_cue: bool, clause: str = "", role: Optional[str] = None,
+                      candidate_ids: Optional[Sequence[str]] = None) -> Optional[dict]:
         """
         Judge one number: it belongs to the *nearest* named expert first.
 
@@ -810,6 +995,20 @@ class Ledger:
         prob_cap = PROBABILITY_TOLERANCE_CAP
         wrong_field: Optional[Tuple[str, str]] = None
         text_only: Optional[str] = None
+        cand_ids = [str(c).lower() for c in (candidate_ids or []) if c]
+
+        def _claim_field_allowed(field_name: str) -> bool:
+            if role and not _field_matches_role(field_name, role):
+                return False
+            if cand_ids:
+                lowered = field_name.lower()
+                if not any(
+                        f"candidate_regions.{cid}." in lowered
+                        or f".{cid}." in lowered
+                        or lowered.endswith(f".{cid}")
+                        for cid in cand_ids):
+                    return False
+            return True
 
         if primary is not None:
             record = self.measured[primary]
@@ -836,14 +1035,58 @@ class Ledger:
                     if _matches_any(record.text_values, value, decimals, metric_cap):
                         text_only = primary
             else:
-                # 先看"模型能引用的字段"；命中即通过（这是正常路径）。
-                if _matches_any(list(record.delivered.values()), value, decimals, metric_cap):
+                restricted = bool(role or cand_ids)
+                delivered_allowed = [
+                    known for name, known in record.delivered.items()
+                    if not restricted or _claim_field_allowed(name)]
+                if _matches_any(delivered_allowed, value, decimals, metric_cap):
                     return None
+                if restricted:
+                    # The value may correspond to a real delivered field, but
+                    # to a different candidate/role than the sentence claims.
+                    wrong_field_match = None
+                    wrong_cand_match = None
+                    for name, known in record.delivered.items():
+                        if not _matches(value, known, decimals, metric_cap):
+                            continue
+                        lowered = name.lower()
+                        same_candidate = (not cand_ids) or any(
+                            f"candidate_regions.{cid}." in lowered
+                            or f".{cid}." in lowered
+                            or lowered.endswith(f".{cid}")
+                            for cid in cand_ids)
+                        same_role = (not role) or _field_matches_role(name, role)
+                        if same_candidate and not same_role:
+                            wrong_field_match = wrong_field_match or (primary, name)
+                        elif same_role and not same_candidate:
+                            wrong_cand_match = wrong_cand_match or (primary, name)
+                        elif not same_candidate and not same_role:
+                            wrong_cand_match = wrong_cand_match or (primary, name)
+                    if wrong_field_match is not None:
+                        source, name = wrong_field_match
+                        return {
+                            "kind": "misattributed_field", "source": source,
+                            "field": name, "severity": DEFECT,
+                            "evidence_id": record.evidence_id,
+                            "why": (f"{value:g} 是 {source} 的 {name}，不是句子所称的"
+                                    f" {role or '字段'}"),
+                        }
+                    if wrong_cand_match is not None:
+                        source, name = wrong_cand_match
+                        return {
+                            "kind": "misattributed_value", "source": source,
+                            "field": name, "severity": DEFECT,
+                            "evidence_id": record.evidence_id,
+                            "why": (f"{value:g} 属于 {source} 的 {name}，"
+                                    f"不属于句子所指的候选 {','.join(cand_ids) or '—'}"),
+                        }
                 # 数值对得上，但对的是**没投递给它**的字段（阶段 4.3）：
                 # 典型是 noise 的 raw_metric 与 strength 方向不同、量纲不同，
                 # 引用另一个字段的数值等于在讨论一个它没见过的量。
                 for name, known in record.fields.items():
                     if name in record.delivered:
+                        continue
+                    if restricted and not _claim_field_allowed(name):
                         continue
                     if _matches(value, known, decimals, metric_cap):
                         return {
@@ -854,13 +1097,15 @@ class Ledger:
                                     f"投递了 {sorted(record.delivered) or ['（未投递）']}；"
                                     "引用未被投递的字段不能算忠实引用"),
                         }
-                if _matches_any(list(record.fields.values()), value, decimals, metric_cap):
+                allowed_fields = [known for name, known in record.fields.items()
+                                  if not restricted or _claim_field_allowed(name)]
+                if _matches_any(allowed_fields, value, decimals, metric_cap):
                     return None
                 if system_cue and _matches_any(self.system_values, value, decimals, metric_cap):
                     return None
                 if _names_its_own_submetric(record, clause, value, decimals):
                     return None
-                if _matches_any(record.text_values, value, decimals, metric_cap):
+                if not restricted and _matches_any(record.text_values, value, decimals, metric_cap):
                     text_only = primary
 
         if wrong_field is not None:
@@ -993,6 +1238,56 @@ def _is_claim(clause: str) -> bool:
     if any(marker in lowered for marker in NON_EXECUTION_MARKERS):
         return False
     return not NON_EXECUTION_PATTERN.search(lowered)
+
+
+_ROLE_PATTERNS = {
+    "area": re.compile(r"(占全图|面积|占比|比例|百分比|area_percent|area_fraction|"
+                       r"高响应面积|高响应占比|high_response_fraction)", re.I),
+    "overlap": re.compile(r"(重叠|交集|iou|overlap|mask_iou)", re.I),
+    "reliability": re.compile(r"(可靠性|reliability|同区可靠|置信度|confidence)", re.I),
+    "pixels": re.compile(r"(像素|pixels|\bpx\b)", re.I),
+    "response": re.compile(r"(响应|response|峰值|peak|均值|mean)", re.I),
+    "score": re.compile(r"(分数|score|raw_metric|图级|检测分数|异常分数)", re.I),
+}
+
+
+def _number_field_role(clause: str, match) -> Optional[str]:
+    """Infer the field category the number is bound to in this clause."""
+    # Prefer a cue nearest to the number, then fixed priority for ties.
+    best = None
+    for order, (role, pattern) in enumerate(_ROLE_PATTERNS.items()):
+        for m in pattern.finditer(clause or ""):
+            distance = min(abs(match.start() - m.end()),
+                           abs(m.start() - match.end()))
+            key = (distance, order)
+            if best is None or key < best[0]:
+                best = (key, role)
+    return best[1] if best else None
+
+
+def _field_matches_role(field_name: str, role: str) -> bool:
+    name = field_name.lower()
+    if role == "area":
+        return any(token in name for token in (
+            "area_fraction", "area_percent", "high_response_fraction",
+            "anomaly_high_fraction", "pim_high_fraction",
+            "overlap_fraction", "truth_fraction"))
+    if role == "overlap":
+        return any(token in name for token in (
+            "mask_iou", "overlap", "iou"))
+    if role == "reliability":
+        return any(token in name for token in (
+            "reliability", "confidence_mean", "confidence_low"))
+    if role == "pixels":
+        return "pixels" in name or name.endswith(".px")
+    if role == "response":
+        return any(token in name for token in (
+            "mean_response", "anomaly_mean", "pim_mean", "anomaly_peak",
+            "pim_peak", "peak_response"))
+    if role == "score":
+        return any(token in name for token in (
+            "raw_metric", "strength", "score", "anomaly_peak"))
+    return True
 
 
 def _names_its_own_submetric(record: ExpertRecord, clause: str, value: float,
@@ -1188,7 +1483,8 @@ def correction_note(ledger: Ledger, findings: List[dict],
                        for finding in findings[:3])
     tail = ("请只使用上面“已执行”的专家返回过的数值重写结论；"
             "如果这些测量不足以判定，就如实说明还缺什么测量，"
-            "不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值。")
+            "不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值，"
+            "不要自行编造不存在的强档规则或阈值。")
     if verdict_only:
         tail += ("本轮只接受结案：必须输出可解析的 <verdict>，不要再发起"
                  "任何工具调用；无法结案时输出 Uncertain 并说明原因。")

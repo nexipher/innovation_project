@@ -1,0 +1,46 @@
+{
+  "schema": "deep_review_14138_config/1",
+  "purpose": "§14.138 local evidence delivery and closing review fixes; 12-case validation then full 60 regression",
+  "branch": "codex/deep-review-preserve-coverage",
+  "base_main_commit": "0fe9de2d",
+  "reference_A": "sft_data/deep_base_14130_20261214/F60",
+  "reference_B": "sft_data/deep_review_preserve_coverage_14136_20261215",
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "decoding": "greedy",
+  "inference_mode": "non-thinking",
+  "max_new_tokens": 2048,
+  "tools": [
+    "probe",
+    "trufor",
+    "pim"
+  ],
+  "first_look": false,
+  "fast_first_look": false,
+  "fast_real_guard": false,
+  "last_check": true,
+  "candidate_exclusion": true,
+  "expert_cache": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "valid12_sample_ids": [
+    "mnw__Real__DIV2K_valid_HR__0879__q95",
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+    "autosplice__44747__edited",
+    "autosplice__41587__edited",
+    "eb_gen_026_bird__original",
+    "eb_gen_026_bird__edited",
+    "eb_gen_016_letter_style_real__original",
+    "eb_gen_016_letter_style_real__edited",
+    "eb_gen_081_ostrich__edited",
+    "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+    "columbia__canong3_kodakdcs330_sub_04__authentic",
+    "mnw__Real__DIV2K_valid_HR__0808__q95"
+  ],
+  "changes": [
+    "structured candidate strong_candidate/strength_basis in deep candidate pack",
+    "unified PIM independent evidence semantics",
+    "local_closing re-check per evidence state (session bool removed)",
+    "PIM requested-region response delivery (pim_region_check; prior candidate summaries when no bbox)",
+    "numeric citation validation intervals/rule thresholds/candidate binding"
+  ]
+}

@@ -20,6 +20,7 @@ import json
 import os
 from typing import List, Optional
 
+from state_machine.candidate_policy import candidate_strength_assessment
 from config import (
     NORMALIZATION_SCALE,
     REGION_SEMANTICS_DIAGNOSTIC,
@@ -120,6 +121,8 @@ def local_candidate_pack(candidate: dict, current_expert: str) -> dict:
     per_source = {}
     response_bands = {}
     reliability_bands = {}
+    strength = candidate_strength_assessment(candidate)
+    strength_by_source = strength.get("per_source") or {}
     raw_per_source = candidate.get("per_source") or {}
     if isinstance(raw_per_source, dict):
         for expert, data in raw_per_source.items():
@@ -130,6 +133,7 @@ def local_candidate_pack(candidate: dict, current_expert: str) -> dict:
             band = local_response_band(mean)
             if band is not None:
                 item["mean_response_band"] = band
+                item["response_band"] = band
                 response_bands[expert] = band
             if expert == "trufor":
                 rb = reliability_band(item.get("reliability"))
@@ -143,6 +147,10 @@ def local_candidate_pack(candidate: dict, current_expert: str) -> dict:
                 pos = position_hint(item.get("bbox_normalized_1000"))
                 if pos:
                     item["position_hint"] = pos
+            item["source"] = expert
+            assessment = strength_by_source.get(expert) or {}
+            item["strong_candidate"] = bool(assessment.get("strong_candidate"))
+            item["strength_basis"] = assessment.get("strength_basis")
             per_source[expert] = item
     if per_source:
         pack["per_source"] = per_source
@@ -154,10 +162,14 @@ def local_candidate_pack(candidate: dict, current_expert: str) -> dict:
     top_band = local_response_band(candidate.get("mean_response"))
     if top_band is not None:
         pack["mean_response_band"] = top_band
+        pack["response_band"] = top_band
     if "trufor" in sources:
         top_rb = reliability_band(candidate.get("reliability"))
         if top_rb is not None:
             pack["reliability_band"] = top_rb
+    pack["source"] = "+".join(sources) if sources else None
+    pack["strong_candidate"] = bool(strength.get("strong_candidate"))
+    pack["strength_basis"] = strength.get("strength_basis")
     area = candidate.get("area_fraction")
     if isinstance(area, (int, float)):
         pack["area_percent"] = round(float(area) * 100, 2)
@@ -605,16 +617,25 @@ class EvidenceTokenizer:
                     + (
                         " This local capability returns a local anomaly heatmap "
                         "and high-response region ONLY; it has NO image-level "
-                        "score and NO confidence map. A bright region is a local "
-                        "candidate, not proof; check it against the original "
-                        "content. This is not a whole-image AI-generation score; "
+                        "score and NO confidence map. A strong own-region response "
+                        "is important local-anomaly evidence and can independently "
+                        "support local editing when the response region, its "
+                        "spatial distribution, and the visible original evidence "
+                        "make the doubt sufficient; a high response is NOT proof "
+                        "and is NOT equivalent to high reliability. Check it "
+                        "against the original content and any same-region TruFor "
+                        "evidence. This is not a whole-image AI-generation score; "
                         "use a whole-image origin tool for that question."
                         if token.get("score_available") is False else
                         " This local capability returns a LOCAL manipulation score"
                         " plus, when the tool supports it, anomaly/confidence maps "
-                        "aligned to the original image. A high score or bright map "
-                        "is a local candidate, not proof; the confidence map says "
-                        "where the map is reliable. This is not a whole-image "
+                        "aligned to the original image. A strong same-region "
+                        "anomaly with high same-region reliability can independently "
+                        "support local editing; medium/low reliability responses "
+                        "must be judged together with the original content, "
+                        "response location, and other evidence. A bright map is a "
+                        "local candidate, not proof; the confidence map says where "
+                        "the map is reliable. This is not a whole-image "
                         "AI-generation score; use a whole-image origin tool for "
                         "that question.")
                 ).strip(),
@@ -761,12 +782,25 @@ class EvidenceTokenizer:
                         " Deep mode also marks `own_evidence` (this token's "
                         "expert owns the candidate) and `other_expert_only` "
                         "(the candidate belongs only to a previously measured "
-                        "expert). `per_source.<expert>.mean_response_band` and "
-                        "`.reliability_band` are reading aids; raw "
-                        "`mean_response`, `area_fraction` and `reliability` are "
-                        "retained. Response and reliability are not multiplied "
-                        "into one score. PIM has no image-level score and no "
-                        "reliability map.")
+                        "expert). Every candidate and each `per_source.<expert>` "
+                        "entry carries the precomputed structured fields `source`, "
+                        "`mean_response`, `response_band`, `reliability` (TruFor "
+                        "only), `reliability_band` (TruFor only), `strong_candidate` "
+                        "and `strength_basis`. `strong_candidate` is a fixed "
+                        "evidence-strength flag, not a label: TruFor is strong iff "
+                        "its own-region mean_response >= 0.75 AND same-region "
+                        "reliability >= 0.60; PIM is strong iff its own-region "
+                        "mean_response >= 0.90 (PIM has no reliability map; a high "
+                        "response is not the same as high reliability). For a "
+                        "candidate owned by both experts, read each expert's own "
+                        "numbers and `strength_basis` from `per_source`; never "
+                        "transfer one expert's response or reliability to the "
+                        "other. A non-strong candidate does not forbid local "
+                        "Tampered when other valid evidence supports it, and a "
+                        "strong candidate does not by itself decide the label. "
+                        "Response and reliability are never multiplied into one "
+                        "score. PIM has no image-level score and no reliability "
+                        "map.")
                     own = [c for c in visible["candidate_regions"]
                            if c.get("own_evidence")]
                     other = [c for c in visible["candidate_regions"]
@@ -795,6 +829,9 @@ class EvidenceTokenizer:
                         "note": status_note,
                     }
                 visible["candidate_regions_note"] = note
+            if request_mode == "deep" and isinstance(
+                    token.get("pim_region_check"), dict):
+                visible["pim_region_check"] = dict(token["pim_region_check"])
             hint = token.get("candidate_followup_hint")
             if isinstance(hint, dict):
                 visible["candidate_followup_hint"] = {
@@ -860,7 +897,10 @@ class EvidenceTokenizer:
                         "a red background from the reliability map onto the "
                         "object; check the object's own location. A bright "
                         "anomaly is a candidate, not proof; low reliability means "
-                        "do not rely on it. Do not assert a specific edit "
+                        "do not rely on it alone. A strong same-region anomaly "
+                        "with high same-region reliability can independently "
+                        "support local editing; medium/low reliability needs "
+                        "combined evidence. Do not assert a specific edit "
                         "process (for example 'text was added later') from an "
                         "anomaly map. Predicted boxes use original-image "
                         "normalized [0,1000]; pixel dimensions and layout values "
@@ -880,11 +920,16 @@ class EvidenceTokenizer:
                         "high response. For the SAME region, say what is visible "
                         "in the original, what the anomaly response is there, "
                         "and how that combination supports or limits the local "
-                        "conclusion. A bright anomaly is a candidate, not proof; "
-                        "do not assert a specific edit process from it. Predicted "
-                        "boxes use original-image normalized [0,1000]; pixel "
-                        "dimensions and layout values are not bboxes. The map is "
-                        "not a whole-image generation score."
+                        "conclusion. A strong own-region response is important "
+                        "anomaly evidence and can independently support local "
+                        "editing when the response location, spatial distribution "
+                        "and original content make the doubt sufficient; a high "
+                        "response is not equivalent to high reliability. A bright "
+                        "anomaly is a candidate, not proof; do not assert a "
+                        "specific edit process from it. Predicted boxes use "
+                        "original-image normalized [0,1000]; pixel dimensions and "
+                        "layout values are not bboxes. The map is not a "
+                        "whole-image generation score."
                     )
             summary = token.get("region_summary")
             if isinstance(summary, dict):

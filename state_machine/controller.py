@@ -36,7 +36,10 @@ from utils.reliability import ReliabilityTable
 from utils.logger import SessionLogger, log_operation
 from state_machine.evidence_rectifier import EvidenceRectifier
 from state_machine.candidate_regions import build_candidates
-from state_machine.candidate_policy import CANDIDATE_EVIDENCE_POLICY_CN
+from state_machine.candidate_policy import (
+    CANDIDATE_EVIDENCE_POLICY_CN,
+    candidate_strength_assessment,
+)
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
 from utils.joint_verdict import (
     extract as extract_joint_verdict,
@@ -381,24 +384,212 @@ def _cited_local_candidates(regions: List[dict],
 
 
 def _candidate_is_strong(candidate: dict) -> bool:
-    """The §14.113.1 strong-own band: response 明显/很强 and reliability 较高/高."""
-    per_source = candidate.get("per_source") or {}
-    trufor = per_source.get("trufor") or {}
-    mean = trufor.get("mean_response", candidate.get("mean_response"))
-    reliability = trufor.get("reliability", candidate.get("reliability"))
-    if (isinstance(mean, (int, float)) and float(mean) >= 0.75
-            and isinstance(reliability, (int, float))
-            and float(reliability) >= 0.60):
-        return True
-    # PIM has no reliability map.  A PIM-only hotspot must be very strong;
-    # moderate PIM responses need a same-region TruFor candidate.
-    pim = per_source.get("pim") or {}
-    pim_mean = pim.get("mean_response")
-    if pim_mean is None and "pim" in (candidate.get("sources") or []):
-        pim_mean = candidate.get("mean_response")
-    if isinstance(pim_mean, (int, float)) and float(pim_mean) >= 0.90:
-        return True
-    return False
+    """The §14.113.1/§14.138 strong-own evidence flag (not a label).
+
+    TruFor: own-region mean response >= 0.75 AND same-region reliability
+    >= 0.60.  PIM: own-region mean response >= 0.90 (no reliability map).
+    Shared with the model-visible candidate pack via candidate_policy.
+    """
+    return bool(candidate_strength_assessment(candidate or {}).get(
+        "strong_candidate"))
+
+
+def _pim_region_check(expert, requested_pixels, requested_norm,
+                      prior_candidates, candidates, height, width) -> Optional[dict]:
+    """§14.138 PIM requested-region response delivery (read-only view).
+
+    Computes the PIM map statistics inside the exact bbox the model supplied
+    to PIM (when one was supplied), maps it to any matching delivered
+    candidate, and lists PIM's own independent candidates elsewhere.  When the
+    model gave no bbox, no requested region is fabricated; instead the PIM map
+    is summarised inside prior delivered TruFor candidate regions, explicitly
+    labeled with their source.  Values come from the real PIM response map via
+    PIMExpert.region_summary(); no new expert inference is run and candidate
+    ranking is unchanged.
+    """
+    if expert is None or not callable(getattr(expert, "region_summary", None)):
+        return None
+    try:
+        global_summary = expert.region_summary(
+            None, None, "expert_high_response", (height, width)) or {}
+    except Exception:  # noqa: BLE001
+        global_summary = {}
+
+    def _stats(summary):
+        return {
+            "mean_response": round(float(summary.get("pim_mean")), 6)
+            if isinstance(summary.get("pim_mean"), (int, float)) else None,
+            "peak_response": round(float(summary.get("pim_peak")), 6)
+            if isinstance(summary.get("pim_peak"), (int, float)) else None,
+            "high_response_fraction": round(float(summary.get("pim_high_fraction")), 6)
+            if isinstance(summary.get("pim_high_fraction"), (int, float)) else None,
+            "high_response_pixels": int(summary.get("high_response_pixels") or 0),
+        }
+
+    def _match(bbox):
+        pool = []
+        for item in list(candidates or []) + list(prior_candidates or []):
+            if not isinstance(item, dict) or not item.get("candidate_id"):
+                continue
+            cb = item.get("bbox_normalized_1000")
+            if not (isinstance(cb, list) and len(cb) == 4):
+                continue
+            iou = _bbox_iou(bbox, cb)
+            if iou >= 0.5:
+                pool.append((iou, item))
+        if not pool:
+            return None
+        pool.sort(key=lambda pair: (-pair[0], str(pair[1].get("candidate_id"))))
+        return pool[0][1]
+
+    def _same_region_support(candidate):
+        if not isinstance(candidate, dict):
+            return False, "no matching delivered candidate"
+        sources = set(candidate.get("sources") or [])
+        if "trufor" in sources and "pim" in sources:
+            overlap = candidate.get("overlap") or {}
+            iou = overlap.get("mask_iou")
+            if isinstance(iou, (int, float)):
+                return True, f"same-region merged candidate (mask IoU={round(float(iou), 4)})"
+            return True, "same-region merged candidate"
+        return False, "no same-region TruFor/PIM mask overlap for this candidate"
+
+    details = {
+        "schema": "pim_region_check/1",
+        "requested_region": None,
+        "prior_candidate_regions": [],
+        "independent_candidates": [],
+        "independent_candidate_details": [],
+        "actual_high_response": {
+            "bbox_normalized_1000": (
+                global_summary.get("pim_high_response_bbox_normalized_1000")
+                if global_summary.get("has_significant_high_response") else None),
+            "peak_response": (
+                round(float(global_summary.get("pim_peak")), 6)
+                if isinstance(global_summary.get("pim_peak"), (int, float)) else None),
+            "high_response_pixels_global": int(
+                global_summary.get("high_response_pixels") or 0)
+            if global_summary.get("has_significant_high_response") else 0,
+            "has_high_response": bool(
+                global_summary.get("has_significant_high_response")),
+        },
+    }
+    matched = None
+    if requested_pixels is not None and requested_norm is not None:
+        try:
+            summary = expert.region_summary(
+                requested_pixels, requested_norm, "model_bbox", (height, width)) or {}
+        except Exception:  # noqa: BLE001
+            summary = {}
+        bbox = (summary.get("requested_region_normalized_1000")
+                or [int(v) for v in requested_norm])
+        matched = _match(bbox)
+        same_support, basis = _same_region_support(matched)
+        response_present = int(summary.get("high_response_pixels") or 0) > 0
+        if not same_support and response_present:
+            basis = ("PIM has high response inside the requested bbox, but no "
+                     "same-region TruFor/PIM overlap is recorded for a merged candidate")
+        elif not same_support and not response_present:
+            basis = ("PIM high-response pixels inside the requested bbox = 0; "
+                     "no same-region support for this requested region")
+        details["requested_region"] = {
+            "candidate_id": matched.get("candidate_id") if matched else None,
+            "bbox": bbox,
+            "source": "model_bbox",
+            **_stats(summary),
+            "same_region_support": bool(same_support),
+            "same_region_support_basis": basis,
+        }
+    # Independent PIM candidates: PIM owns them and they are not the matched
+    # requested candidate and not an overlap of a prior delivered candidate.
+    prior_boxes = [item.get("bbox_normalized_1000")
+                   for item in (prior_candidates or [])
+                   if isinstance(item, dict)
+                   and isinstance(item.get("bbox_normalized_1000"), list)]
+    for item in candidates or []:
+        if not isinstance(item, dict) or "pim" not in (item.get("sources") or []):
+            continue
+        cid = item.get("candidate_id")
+        if matched is not None and cid == matched.get("candidate_id"):
+            continue
+        cb = item.get("bbox_normalized_1000")
+        if isinstance(cb, list) and any(
+                _bbox_iou(cb, pb) >= 0.20 for pb in prior_boxes if len(pb) == 4):
+            # A PIM response over the prior candidate's own region is a
+            # same-region response, not an independent candidate elsewhere.
+            continue
+        mean = item.get("mean_response")
+        band = None
+        try:
+            from state_machine.evidence_tokenizer import local_response_band
+            band = local_response_band(mean)
+        except Exception:  # noqa: BLE001
+            band = None
+        details["independent_candidates"].append(cid)
+        details["independent_candidate_details"].append({
+            "candidate_id": cid,
+            "bbox": cb,
+            "mean_response": round(float(mean), 6)
+            if isinstance(mean, (int, float)) else None,
+            "response_band": band,
+            "sources": list(item.get("sources") or []),
+        })
+    # No model-requested bbox was supplied: do not invent a requested region.
+    # If PIM follows prior delivered candidates, report PIM's response inside
+    # those candidate regions explicitly as a prior-candidate source.
+    if details["requested_region"] is None:
+        seen = set()
+        for prior in prior_candidates or []:
+            if not isinstance(prior, dict) or not prior.get("candidate_id"):
+                continue
+            cid = prior.get("candidate_id")
+            if cid in seen:
+                continue
+            seen.add(cid)
+            bbox = prior.get("bbox_normalized_1000")
+            if not (isinstance(bbox, list) and len(bbox) == 4):
+                continue
+            try:
+                transform = CoordinateTransformer.transform(bbox, width, height)
+                summary = expert.region_summary(
+                    transform["region_pixels"], bbox,
+                    "prior_trufor_candidate", (height, width)) or {}
+            except Exception:  # noqa: BLE001
+                continue
+            # Use the candidate from the post-merge list if it exists, so the
+            # same-region flag reflects the actual merged candidate overlap;
+            # otherwise fall back to the prior candidate record.
+            current = next((item for item in (candidates or [])
+                            if isinstance(item, dict)
+                            and item.get("candidate_id") == cid), prior)
+            same_support, basis = _same_region_support(current)
+            stats = _stats(summary)
+            if not same_support and stats["high_response_pixels"] > 0:
+                basis = ("PIM responds inside this prior candidate region, but "
+                         "no same-region merged candidate overlap is recorded")
+            elif not same_support and stats["high_response_pixels"] == 0:
+                basis = ("PIM high-response pixels inside this prior candidate "
+                         "region = 0")
+            details["prior_candidate_regions"].append({
+                "candidate_id": cid,
+                "bbox": bbox,
+                "source": "prior_trufor_candidate",
+                **stats,
+                "same_region_support": bool(same_support),
+                "same_region_support_basis": basis,
+            })
+            if len(details["prior_candidate_regions"]) >= 3:
+                break
+    details["note"] = (
+        "PIM has no image-level score and no reliability map; these values come "
+        "from the real PIM response map already measured (not a new expert "
+        "call). `requested_region` reports the exact bbox supplied on the PIM "
+        "call (absent/None when no bbox was supplied); `prior_candidate_regions` "
+        "are labeled as prior TruFor candidate regions, not a model request. "
+        "`independent_candidates` are PIM's own candidates elsewhere; "
+        "different-region responses are evaluated separately and are not "
+        "same-region corroboration.")
+    return details
 
 
 def _local_tampered_overall_conflict(candidate: Optional[dict]) -> bool:
@@ -1144,8 +1335,10 @@ def _local_closing_retest_note(entry: dict) -> str:
         + f"工具中选择一个{avail_note}，只输出一个对应的 <call_x>，不要同时给"
         + " verdict；补测后依据最新证据重新判断。若直接结案，请先按最新工具"
         + "状态修正结案文本，并明确回答已投递的主要局部候选：采纳则保留局部"
-        + " bbox 和局部 evidence_id；不能采纳则改为 Uncertain 或 Not tampered，"
-        + "并说明原图中哪个具体结构能解释该候选。若直接结案而不调用仍可用的"
+        + " bbox 和局部 evidence_id，并说明候选的 strong_candidate/strength_basis"
+        + " 以及除该候选外仍有哪些有效证据足以支持 Tampered；不能采纳则说明"
+        + "原图中哪个具体结构能解释该候选，或将局部改为 Uncertain（证据不足/"
+        + "疑点未解）或 Not tampered（已排除）。若直接结案而不调用仍可用的"
         + f"局部工具{avail_note}，请结合当前图像、已有证据和该工具能力说明为什么"
         + "它无法实质解决剩余疑点或补测为何不会改变结论；总体已经明确不能"
         + "单独作为跳过局部调查的理由。不得把已测工具写成未调用。"
@@ -1190,7 +1383,8 @@ def _candidate_audit_record(candidate: dict, final_output: str,
               for item in (candidate.get("aligned_evidence") or [])
               if isinstance(item, dict)])
         if value})
-    strong = bool(_candidate_is_strong(candidate))
+    strength_info = candidate_strength_assessment(candidate)
+    strong = bool(strength_info.get("strong_candidate"))
     same_region_support = bool(
         ("trufor" in per_source and "pim" in per_source)
         or ({"trufor", "pim"}.issubset(set(sources))))
@@ -1257,6 +1451,8 @@ def _candidate_audit_record(candidate: dict, final_output: str,
         "overall_mean_response": candidate.get("mean_response"),
         "overall_reliability": candidate.get("reliability"),
         "is_strong_candidate": strong,
+        "strength_basis": strength_info.get("strength_basis"),
+        "per_source_strength": strength_info.get("per_source"),
         "strong_rule": _AUDIT_STRONG_RULE,
         "two_local_experts_same_region_support": same_region_support,
         "overlap": candidate.get("overlap"),
@@ -1304,6 +1500,11 @@ def _candidate_audit_snapshot(candidates: List[dict]) -> List[dict]:
             "trufor_region_reliability": trufor.get("reliability"),
             "pim_region_response": pim.get("mean_response"),
             "is_strong_candidate": bool(_candidate_is_strong(candidate)),
+            "strong_candidate_per_source": {
+                expert: bool(item.get("strong_candidate"))
+                for expert, item in (
+                    candidate_strength_assessment(candidate).get("per_source")
+                    or {}).items()},
         })
     return out
 
@@ -1975,7 +2176,6 @@ class ForensicStateMachine:
         # Legacy audit fields retain their own entries for existing readers.
         last_check_checks: List[dict] = []
         closing_consistency_checks: List[dict] = []
-        local_closing_check_sent = False
         # LAST CHECK may now run on every legal verdict, but the same
         # substantive issue is fed back only once for the same evidence state.
         last_check_seen_issues: set = set()
@@ -2753,6 +2953,9 @@ class ForensicStateMachine:
                     # measurements; it never calls an expert and never uses
                     # masks or ground truth.  If only one local expert has
                     # returned, its candidates are delivered normally.
+                    prior_candidate_snapshot = [
+                        dict(item) for item in candidate_history
+                        if isinstance(item, dict)]
                     if expert_result.source in ("trufor_expert", "pim_expert"):
                         local_maps = {}
                         for source_name in ("trufor_expert", "pim_expert"):
@@ -2801,6 +3004,20 @@ class ForensicStateMachine:
                                 # Candidate discovery is an aid; never fail a
                                 # measurement that already succeeded.
                                 pass
+                    if (self._request_mode == "deep"
+                            and expert_result.source == "pim_expert"
+                            and evidence_token.get("status", "measured") != "failed"):
+                        try:
+                            pim_check = _pim_region_check(
+                                expert, requested_pixels, requested_norm,
+                                prior_candidate_snapshot,
+                                evidence_token.get("candidate_regions") or [],
+                                h, w)
+                            if pim_check:
+                                evidence_token["pim_region_check"] = pim_check
+                        except Exception:  # noqa: BLE001
+                            # Region-view aid must never fail a valid measurement.
+                            pass
 
                     # 这次投递给模型的是什么形状（阶段 4.3）：token 自己记住，
                     # 账本、转换与审计都据此判断"模型当时能引用哪些字段"，
@@ -3294,7 +3511,6 @@ class ForensicStateMachine:
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
                         and self._request_mode == "deep"
-                        and not local_closing_check_sent
                         and measured_local_sources
                         and model_turn_count <= MAX_MODEL_TURNS):
                     local_gap = _local_closing_gap(
@@ -3308,7 +3524,6 @@ class ForensicStateMachine:
                         if issue_key in last_check_seen_issues:
                             local_gap = None
                     if local_gap:
-                        local_closing_check_sent = True
                         last_check_seen_issues.add(issue_key)
                         check = {
                             "turn": model_turn_count,
@@ -3347,16 +3562,25 @@ class ForensicStateMachine:
                                 "全图 bbox 或只有整图证据不算局部定位。")
                         if "tampered_without_strong_candidate" in local_gap["issues"]:
                             sentences.append(
-                                "局部 Tampered 的候选未达到强档：TruFor 需响应"
-                                "≥0.75 且同区可靠性≥0.60；PIM-only 需响应≥0.90，"
-                                "或有同区强 TruFor 支持。")
+                                "局部 Tampered 所引用候选的预计算 strong_candidate "
+                                "均为 false。强候选只是证据强度标记，不直接决定标签："
+                                "TruFor 强档要求自有区域响应≥0.75 且同区可靠性≥0.60；"
+                                "PIM 强响应要求自有区域响应≥0.90（PIM 无可靠性图，"
+                                "高响应不等同于高可靠性）。若保留 Tampered，请逐项引用"
+                                "候选的响应、可靠性、strong_candidate 与 strength_basis，"
+                                "并说明除该非强候选外还有哪些有效证据（原图具体结构、"
+                                "同区或其他专家响应等）足以支持局部编辑；若没有足够"
+                                "证据，请改为 Uncertain 或 Not tampered。没有找到自然"
+                                "结构解释本身不能把弱证据升级为强证据。")
                         note = (
                             "[System: LAST CHECK（深判局部结案复核）："
                             + "".join(sentences)
                             + " 请按最新工具状态重写结案文本，并明确回答已投递的"
-                            "主要局部候选：采纳则保留局部 bbox 和局部 evidence_id；"
-                            "不能采纳则改为 Uncertain 或 Not tampered，并说明原图"
-                            "中哪个具体结构能解释该候选。不得把已测工具写成未调用。"
+                            "主要局部候选：采纳则保留局部 bbox 和局部 evidence_id，"
+                            "并说明 strong_candidate/strength_basis 与支持 Tampered "
+                            "的其他有效证据；不采纳则说明原图中与其位置形状吻合的"
+                            "具体结构，或改为 Uncertain（证据不足/疑点未解）或 "
+                            "Not tampered（已排除）。不得把已测工具写成未调用。"
                             "最终结论仍由你决定。]")
                         local_substantive = (
                             "tampered_without_strong_candidate"
@@ -4866,8 +5090,10 @@ class ForensicStateMachine:
                 other_text = " 当前没有该专家自己的高响应候选。"
             if tool_id == "pim":
                 status_line = (
-                    " PIM 未在该区域提供佐证。已有 TruFor 证据仍按其区域"
-                    "响应和同区可靠性判断。")
+                    " PIM 未在该区域提供佐证（若本次未指定请求框，表示 PIM "
+                    "未形成自有高响应候选，具体请求框/此前候选区域响应见 "
+                    "pim_region_check；不能据此直接否定 TruFor 的独立证据）。"
+                    "已有 TruFor 证据仍按其区域响应和同区可靠性判断。")
             elif tool_id == "trufor":
                 status_line = (
                     " TruFor 未在该区域提供佐证。已有 PIM 证据仍按其区域"
@@ -4992,23 +5218,82 @@ class ForensicStateMachine:
                 + "。这些候选只是证据引用，不是标签；仍按上述同区证据原则"
                 "判断，不要求两位专家同时响应。")
 
+        pim_check = token.get("pim_region_check") if tool_id == "pim" else None
+        if isinstance(pim_check, dict):
+            req = pim_check.get("requested_region")
+            if isinstance(req, dict):
+                parts.append(
+                    "PIM 请求区域"
+                    + (f"（对应候选 {req.get('candidate_id')}）"
+                       if req.get("candidate_id") else "（未匹配已投递候选）")
+                    + f" bbox {req.get('bbox')} 内实际响应：mean "
+                    f"{req.get('mean_response')}、peak {req.get('peak_response')}、"
+                    f"高响应占比 {req.get('high_response_fraction')}"
+                    f"（{req.get('high_response_pixels')} px）；"
+                    f"same_region_support={str(bool(req.get('same_region_support'))).lower()}"
+                    f"（{req.get('same_region_support_basis')}）。")
+            else:
+                priors = pim_check.get("prior_candidate_regions") or []
+                if priors:
+                    prior_text = "；".join(
+                        f"{item.get('candidate_id')} bbox {item.get('bbox')} "
+                        f"mean {item.get('mean_response')} / peak "
+                        f"{item.get('peak_response')} / 高响应占比 "
+                        f"{item.get('high_response_fraction')}（source="
+                        f"{item.get('source')}，same_region_support="
+                        f"{str(bool(item.get('same_region_support'))).lower()}）"
+                        for item in priors)
+                    parts.append(
+                        "本次 PIM 调用未指定请求区域，不虚构 requested_region；"
+                        "以下 PIM 响应位于此前已投递的 TruFor 候选区域，来源标记为 "
+                        "prior_trufor_candidate，不是模型本次请求框：" + prior_text + "。")
+                else:
+                    parts.append(
+                        "本次 PIM 调用未指定请求区域，且此前没有已投递局部候选；"
+                        "requested_region 为空，不虚构请求区域。")
+            independent = pim_check.get("independent_candidates") or []
+            if independent:
+                parts.append(
+                    "PIM 在其他位置发现的独立候选：" + "、".join(str(x) for x in independent)
+                    + "；它们与请求区域/此前候选不同区，必须分别评价，不能写成"
+                    "同区共同支持。请明确回答两点：PIM 是否支持原来的局部疑点，"
+                    "以及 PIM 是否在其他位置发现了独立异常。")
+            else:
+                parts.append("PIM 没有在其他位置形成独立候选。")
+            actual = pim_check.get("actual_high_response") or {}
+            if actual:
+                parts.append(
+                    "PIM 全图实际高响应：has_high_response="
+                    f"{str(bool(actual.get('has_high_response'))).lower()}，"
+                    f"bbox={actual.get('bbox_normalized_1000')}，"
+                    f"peak={actual.get('peak_response')}。")
+
         parts.append(
             "分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合"
             "原图和具体反证作出，不能把分档当作标签。"
-            "TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释"
-            "该响应的具体同区反证，一位专家即可支持局部 Tampered、总体 "
-            "Fake。TruFor 图级分数偏低时，仍要检查具体候选的响应位置、"
-            "同区可靠性和原图内容。PIM 按热图和对应内容判断；只有两位专家"
-            "各自的自有热区实际相交时，才能写成同区共同增强；无同区交叠时"
-            "只按各自候选分别判断。两位专家的热区重叠只说明响应指向同一"
-            "区域，还要看该区域是内容编辑、水印还是已有结构；排除时说明"
-            "原图中哪个结构能解释热区的位置和形状。对影响裁决的候选，写清"
-            "原图是什么区域、专家测到了什么、为什么采纳或排除。具体内容"
-            "区域有充分专家证据时，即使肉眼看不出修改过程，也可以判局部 "
-            "Tampered；无需编造可见痕迹或编辑手法。不能把“生成过程/"
-            "生成纹理/画面自然”当作解释热区的具体同区结构；若无法指出"
-            "原图中的具体物体、边界、文字或水印，强自有候选（区域响应"
-            "明显/很强且同区可靠性较高/高）应支持局部 Tampered。若确有"
+            "候选已带有预计算字段 strong_candidate 与 strength_basis，不要自行"
+            "编造阈值。强候选只是证据强度标记，不直接决定标签：TruFor 自有"
+            "区域强异常且同区可靠性高时，没有具体同区反证，一位专家即可支持局部 "
+            "Tampered、总体 Fake；TruFor 响应高但同区可靠性中低时，应结合原图、"
+            "响应位置/形状、区域结构及其他专家结果综合判断。PIM 无独立可靠性图，"
+            "高响应不等同于高可靠性；PIM 强响应（自有区域响应≥0.90）是重要局部"
+            "异常证据，结合响应区域、空间分布、原图内容及其他可见证据，可独立"
+            "支持 Tampered，不要求必须双专家确认。TruFor 与 PIM 在同一区域"
+            "都提供有效自有响应时，可相互印证；不同区域的响应必须分别评价，"
+            "不得写成同区互证或同区共同增强。PIM 未在原请求区域复现异常，只表示"
+            "缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据。"
+            "非强候选仍可结合其他有效证据支持 Tampered，但须说明具体依据；"
+            "没有找到自然结构解释本身不能把弱证据升级为强证据。TruFor 图级"
+            "分数偏低时，仍要检查具体候选的响应位置、同区可靠性和原图内容。"
+            "两位专家的热区重叠只说明响应指向同一区域，还要看该区域是内容编辑、"
+            "水印还是已有结构；排除时说明原图中哪个结构能解释热区的位置和形状。"
+            "对影响裁决的候选，写清原图是什么区域、专家测到了什么、为什么采纳"
+            "或排除。具体内容区域有充分专家证据时，即使肉眼看不出修改过程，"
+            "也可以判局部 Tampered；无需编造可见痕迹或编辑手法。不能把"
+            "“生成过程/生成纹理/画面自然”当作解释热区的具体同区结构；"
+            "强自有候选（TruFor，区域响应明显/很强且同区可靠性较高/高）若"
+            "无法指出原图中的具体物体、边界、文字或水印，应支持局部 Tampered。"
+            "若确有"
             "可见水印、logo、时间戳、边框、文字或已有物体边界能解释热区"
             "的位置和形状，仍可按该结构排除。总体 verdict 是唯一的"
             "整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 "
@@ -5020,9 +5305,10 @@ class ForensicStateMachine:
             "能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测"
             "或判 Uncertain。"
             "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；"
-            "局部 Tampered 必须由局部工具的自有候选和同区内容证据支持。"
-            "PIM 没有图级分数不等于没有局部证据；其热图仍须按同区内容"
-            "判断，不能以“无图级分数”为由跳过。"
+            "局部 Tampered 必须由局部工具的自有候选和对应区域的原图内容证据支持。"
+            "PIM 没有图级分数不等于没有局部证据；其热图仍须按实际响应区域的内容"
+            "及其他可见证据判断，不能以“无图级分数”为由跳过，也不能因 PIM 未在"
+            "请求区域复现就自动否定 TruFor 的独立证据。"
             f"本轮必须在 verdict 中明确回答主要自有候选 "
             f"{top.get('candidate_id') or '该候选'}：采纳则 "
             "local_manipulation=Tampered；排除则写出原图中能解释其位置和"
