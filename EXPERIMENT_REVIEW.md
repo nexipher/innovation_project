@@ -561,3 +561,61 @@ Prompt_text 对照（实际 trace `model_calls.prompt_text`）：系统 prompt �
 - **规则/代码审计（已确认 vs 推测）**：确认 rule 14（`mllm/message_builder.py:556`）与 `controller.py:383 _candidate_is_strong` PIM-only≥.90 冲突；`local_closing` 一次（`:1978,3311`）；evidence_check failed 不阻断（`:3849-3905`）；`_EXCLUSION_BASIS`/`_candidate_policy_gap`（`:696,:801`）漏强 TruFor-only 拒绝；`candidate_regions.py:24,327` IoU≥.20 对containment 漏判（Imagen4 c2 90.7%/c3 99.1%、045 c1 23.2%）；PIM region_summary/aligned_pim 未启用（`:2683-2747`）；deep 裁剪 `region_arg=None`（`:2625`）无框叠加。推测项（小样本率、裁剪贡献、阈值取舍、fabricated 规则 P/R）见报告。
 - **六问结论**：①新 FP 非权限判定 bug 但为本轮补测权限直接触发的控制流回归；②强候选未采纳主因模型自然外观否定强候选+逻辑矛盾+gate 漏触发+裁剪小，非专家误定位；③PIM 有效增量低且净偏负；④§14.136 不建议无条件直接合 main，先修 7 类工程项并回归 4 焦点+17PIM+60 图；⑤工程修复优先（补测后强档复检、PIM-only 规则一致、evidence_check 阻断、candidate_exclusion 覆盖强单专家+否定词、region_summary 投递、同区 containment、裁剪放大+框）与 SFT（强候选语义/整对象替换/阈值忠实/跨区 PIM/纠错服从/水印边界）；⑥SFT 4 类正负配对轨迹见报告 §0.6/§5.4。
 - **状态与未改动**：本轮只新增离线脚本 `scripts/build_analysis_14137.py`、`scripts/build_pim17_table_14137.py`、`scripts/render_analysis_14137.py`、分析数据/HTML/图片与文档；未改运行时/提示/阈值/控制器，未补跑模型，未 SFT，未合 main。交付分支 `codex/deep-review-preserve-coverage`，待用户审核。
+
+## 10. §14.138 局部证据投递与结案复核修复实验（2026-12-15，实验分支完成，未合 main）
+
+### 10.1 目标与实现
+
+- **定位**：在 `codex/deep-review-preserve-coverage` 上基于 §14.136/§14.137 完成五项修改：①候选强度及依据结构化投递；②统一 TruFor/PIM 独立证据判定语义；③移除 local_closing 会话级限制并按证据状态/单个问题去重；④补充 PIM 请求区域响应投递；⑤修复数值引用校验（区间/阈值/字段-候选绑定/科学计数法）。硬约束：未改快判、未改专家阈值/候选合并 IoU/裁剪、未做系统提示整体精简/独立 synthesis/SFT/200 图、未合并 main。最终运行提交 `986a6c3d`（首个完整 60 图发现科学计数法/否定同区/local_closing 部分修复复述 3 个校验缺陷，补齐测试后以 `986a6c3d` 重跑全部 60+12）。
+- **核心交付代码**：`state_machine/candidate_policy.py`（统一阈值与 `strength_basis`/per-source 判定）、`state_machine/evidence_tokenizer.py`（候选强度字段、能力语义、`pim_region_check` 可见）、`state_machine/controller.py`（`_candidate_is_strong` 委托共享实现、`_pim_region_check`、移除 `local_closing_check_sent`、逐 issue evidence-key 去重、同区否定词扩展、审计字段）、`mllm/message_builder.py`（统一 PIM/候选规则与去重文案）、`utils/evidence_ledger.py`（区间剥离、规则阈值、角色/候选绑定、科学计数法、PIM 区域数值/area_percent）、`scripts/run_deep_review_14138.py`、`scripts/analyze_14_138.py`、`scripts/analyze_valid12_14138.py`、`scripts/render_14_138_reports.py`、`tests/test_deep_review_delivery_14138.py`（14 项）。deep prompt 44,752 chars/`bfe6923235173c17`；fast prompt 未变 `7d4bfa117fab7a84`。
+- **测试**：最终运行前全量 `pytest -q` **1904 passed, 6 skipped, 2 warnings in 95.87s**（退出码 0）；相关 controller/ledger/preserve 5 文件 146 passed；14 项新测试覆盖候选强度/per_source 分离、统一 prompt、local_closing 新证据重检/部分修复去重/failed token、PIM 请求区域/prior/首调/ledger 数值、区间/阈值/候选字段绑定/全局 raw score 不误绑、科学计数法、同区否定与真实误报。
+
+### 10.2 12 样本专项验证（A / B / C）
+
+| 指标 | A §14.130 | B §14.136 | C §14.138 |
+|---|---:|---:|---:|
+| 总体判对 / 弃权 | 9 / 1 | 8 / 1 | **10 / 1** |
+| 真图 FP / Fake 检出 | 1 / 7 | 2 / 7 | **0 / 7** |
+| 局部 T / 局部 FP | 2 / 3 | 3 / 5 | **2 / 1** |
+| 未编辑局部对 / both | 2 / 3 | 2 / 4 | **6 / 7** |
+| 调用 / PIM / 轮次 | 27 / 3 / 66 | 33 / 9 / 70 | **28 / 4 / 66** |
+| tokens / 截断 / 重试 / 协议违规 | 39,811 / 2 / 5 / 0 | 40,222 / 2 / 5 / 0 | **31,014 / 1 / 1 / 0** |
+| 耗时 s | 1940.9 | 2062.1 | **1695.7** |
+
+- 逐样本：C 0879 Real/Not tampered（A Real/Uncertain、B Fake/Tampered）、Firefly20aff Fake/Not tampered（A Fake/Uncertain、B Fake/Tampered）、44747e Fake/Uncertain（A/B Fake/Not tampered，仍局部漏）、41587e Real/Not tampered（三组同，强候选未采纳）、026orig Fake/Not tampered（A/B Fake/Tampered，修局部 FP）、026e Fake/Tampered（A Fake/Uncertain）、016orig Fake/Tampered（A/B Uncertain/Not tampered，新局部 FP）、016e Fake/Tampered、081e Fake/Not tampered（A/B Fake/Tampered，强候选拒绝/漏）、Glide Uncertain/Not tampered（A/B Fake/Tampered，局部 FP 消除但丢总体）、Columbia04a Real/Not tampered（A/B Fake/Tampered）、0808 Real/Not tampered。
+- 审计：候选强度 39/39 候选、42/42 per_source 完整、strong 0 不一致；local_closing 2 次/2 样本无重复；evidence_check 12/12 pass；PIM 4/4 可见、请求区域 2/2 高响应且同区支持、raw map 2/2 无差异；健康度 0 failure、0 协议违规、0 最终标签冲突、1 loop_protection（026orig）、2 coverage failed（41587e/016e 存储状态）。完整证据/输出/LAST CHECK 原文保存于 `valid12_typical_evidence.json`、`valid12_typical_cases.md`、`valid12/traces/`。
+
+### 10.3 完整 60 图回归（A / B / C）
+
+| 指标 | A §14.130 | B §14.136 | C §14.138 |
+|---|---:|---:|---:|
+| 总体判对 / 判错 / 弃权 | 53 / 4 / 3 | 52 / 5 / 3 | **51 / 4 / 5** |
+| 真图 FP | 2/24 | 3/24 | **2/24** |
+| Fake 检出 | 33/36 | 33/36 | **31/36** |
+| 局部 T / 局部 FP / both | 9/18 / 4/42 / 36 | 10/18 / 6/42 / 37 | **8/18 / 2/42 / 37** |
+| 编辑局部弃权 / 未编辑局部对 | 4 / 28 | 3 / 28 | **2 / 32** |
+| bbox / pixel IoU | .3540 / .3169 | .3899 / .3465 | **.3472 / .2998** |
+| 调用 / PIM / 双局部样本 | 126 / 9 / 9 | 134 / 17 / 17 | **126 / 9 / 9** |
+| 首调 probe/trufor；单/双/三专家 | 57/3；2/50/8 | 57/3；2/42/16 | **56/4；3/48/9** |
+| 仅 PROBE 结案；局部覆盖/编辑覆盖 | 0；60/60/18/18 | 0；60/60/18/18 | **0；60/60/18/18** |
+| 截断/重试/exhausted；protocol 违规 | 4/7/0；0 | 4/7/0；0 | **5/7/0；0** |
+| 复核权限冲突轮；coverage failed/joint | 5；2/3 | 0；3/4 | **0；3/5** |
+| 最终标签冲突；未完成局部直接结案 | 0；— | 0；0 | **0；0** |
+| 轮次 / tokens / 耗时 s | 303 / 154,264 / 7509.5 | 310 / 155,968 / 7763.4 | **296 / 149,074 / 7491.5** |
+
+- 五数据集 C（A/B 对照）：AutoSplice 9/12（A/B8；局部 T0/6，A1/B1；局部 FP0/6；both3/12）；Columbia 11/12（10/10；局部 T5/6、局部 FP0/6、both11/12）；EditBench 10/12（11/11；局部 T3/6、局部 FP1/6、both6/12）；GenImage 10/12（12/12；局部 FP0/12、both9/12）；MNW 11/12（12/11；真图 FP1/6、局部 FP1/12、both8/12）。四类别 C 对/弃权/局T/局FP：real_photo 20/24,2,0,1；pure_ai 16/18,2,0,1；real_base_edit 10/12,0,5,0；ai_base_edit 5/6,1,3,0。
+- 变化：C vs A 总体改善 3（51724 authentic、Columbia04auth、016orig）退化 5（081orig、110e edited、Glide、062b0、0857），局部 FP4→2（修 SD15/Glide/026orig/Columbia04auth，新 0857/016orig）；C vs B 总体改善 4 退化 5；60 图局部覆盖恢复/保持 60/60、0 权限冲突、0 无证据降级、0 最终标签冲突。
+
+### 10.4 §14.138 新增审计
+
+- **候选强度投递/采纳**：57 样本 171 候选/177 per_source 完整，strong mismatch0。strong 17/16 样本，采纳 7/17=41.2%（7 样本 43.8%；A 9/17=52.9%，B 11/18=61.1%）；未采纳 10/9 样本含 41587e、44747e、081e、SD15、024orig、026orig、081orig、e283、eb70b946；无强候选仍 Tampered 3（016e/024e 真 T，0857 FP）；无新证据降级 0。
+- **local_closing/权限**：C 8 次/8 样本（A/B 17）；重复同证据反馈 0；60 图无新增有效证据后再次 local_closing（0，由单测覆盖）；复核 103 轮（允许补测 93/只重写 10；模型实际补测 55/重写 48；旧式冲突 0、协议不匹配 0）。
+- **数值引用校验**：C 存储 evidence_check 58 pass + 2 pass_after_correction + **0 failed**（A 8 failed/B 7 failed）；0814 misattributed_value(PIM c4 0.793) 与 024orig misattributed_field(TruFor 0.83 作 reliability) 纠正后清除；合法区间误报 0；C 自创阈值漏检 0（B 0879 >0.3 离线漏检 1）；离线复检只剩 062b0 3 条 direction_conflict candidate 级（非 defect）。
+- **PIM 请求区域/贡献**：9/9 PIM token 有 pim_region_check 且模型可见；4 次请求框（44747e/Columbia13e/045e/016orig）全部匹配候选、请求区有高响应、同区支持 true、raw-map 4/4 无差异；5 次无 bbox 仅投递既有候选摘要，未虚构；独立候选 5 样本。PIM 实际贡献 9 次：2 纠正（026orig、024e）、1 确立正确（Columbia13e）、2 错误（016orig 局部 FP、045e 漏检）、1 强候选未解决（44747e）、3 维持正确（0814/0808/024orig）；较 §14.137 的 0 纠正/4 误导改善但净贡献有限。
+- **漏检/误报归因**：C 18 编辑漏 10：类别 4 强命中未采纳 2（44747e 0.903/0.814 + PIM 0.918 同区仍 Uncertain；41587e 0.877/0.777 仍 Not tampered）；类别 3 命中弱 5（67476e/045e/081e/canonxt15e/110e）；类别 2 调用未命中 3（63067e/51724e/55762e）；类别 1/5/6=0。42 未编辑局部 FP 2（A4/B6）：0857 非强候选+无自然结构解释维持 Tampered；016orig 强水印候选 0.896/0.655 被采纳、请求区 PIM 高响应但异区 PIM c4 evidence_id 被写入 suspicious_regions，文本“不重叠”否定句规避同区检查。
+
+### 10.5 结论与合入建议
+
+- **收益**：局部 FP 4/6→2、未编辑局部对 28→32、both 37（=B，+1 vs A）、真图 FP 2（=A，优于 B3）、权限冲突 0、数值 evidence_check failed 8/7→0 且区间/阈值误漏报消除、PIM 请求区实测投递 9/9 且 raw-map 一致、候选强度字段投递完整、12 样本总体 10/12 与局部 FP1 改善；运行轮次/tokens/耗时与 PIM 调用低于 B，专家调用回到 A 水平。
+- **代价/残余**：总体 51/60（A53/B52）、Fake 检出 31（A/B33）、局部 T 8（A9/B10）、bbox/pixel IoU 下降、强候选采纳率 41.2%（A52.9/B61.1%）；44747e/41587e/081e 强候选仍未采纳；新局部 FP 0857/016orig（016orig 同区引用检查缺口）；PIM 9 次中 2 错/1 未解决；coverage failed3、joint5、截断5、1 loop_protection；local_closing 新证据重检 60 图自然触发 0。
+- **合入建议：不建议直接合入 main**。§14.138 在局部精确率/未编辑局部对/权限/数值校验/PIM 投递/审计完整性上改善，但总体、Fake 检出、局部 T、IoU 与强候选采纳退化，且新局部 FP/引用缺口未解；建议保留实验分支，先完成强候选采纳提示/SFT 与引用检查修复后再评估。未合并 main；未改快判/阈值/IoU/裁剪，未做提示整体精简/独立 synthesis/SFT/200 图。交付目录 `sft_data/deep_review_delivery_14138_20261215/`，报告 `analysis/report.md`、`analysis/conclusion.md`。

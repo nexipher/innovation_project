@@ -1,0 +1,1748 @@
+{
+  "schema": "deep_review_14138_valid12/1",
+  "n": 12,
+  "metrics": {
+    "A_14_130": {
+      "elapsed_s": 1940.9,
+      "n": 12,
+      "correct": 9,
+      "abstain": 1,
+      "real_n": 3,
+      "real_fp": 1,
+      "local_fp": 3,
+      "unedited_local_correct": 2,
+      "both_correct": 3,
+      "calls": 27,
+      "pim_calls": 3,
+      "turns": 66,
+      "generated_tokens": 39811,
+      "truncated_calls": 2,
+      "format_retries": 5,
+      "protocol_violations": 0,
+      "fake_n": 9,
+      "fake_detected": 7,
+      "edited_n": 5,
+      "local_tampered": 2,
+      "local_abstain_edited": 1
+    },
+    "B_14_136": {
+      "elapsed_s": 2062.1,
+      "n": 12,
+      "correct": 8,
+      "abstain": 1,
+      "real_n": 3,
+      "real_fp": 2,
+      "local_fp": 5,
+      "unedited_local_correct": 2,
+      "both_correct": 4,
+      "calls": 33,
+      "pim_calls": 9,
+      "turns": 70,
+      "generated_tokens": 40222,
+      "truncated_calls": 2,
+      "format_retries": 5,
+      "protocol_violations": 0,
+      "fake_n": 9,
+      "fake_detected": 7,
+      "edited_n": 5,
+      "local_tampered": 3,
+      "local_abstain_edited": 0
+    },
+    "C_14_138": {
+      "elapsed_s": 1695.7,
+      "n": 12,
+      "correct": 10,
+      "abstain": 1,
+      "real_n": 3,
+      "real_fp": 0,
+      "local_fp": 1,
+      "unedited_local_correct": 6,
+      "both_correct": 7,
+      "calls": 28,
+      "pim_calls": 4,
+      "turns": 66,
+      "generated_tokens": 31014,
+      "truncated_calls": 1,
+      "format_retries": 1,
+      "protocol_violations": 0,
+      "fake_n": 9,
+      "fake_detected": 7,
+      "edited_n": 5,
+      "local_tampered": 2,
+      "local_abstain_edited": 1
+    }
+  },
+  "health": {
+    "failures": 0,
+    "coverage_status_counts": {
+      "pass_after_correction": 10,
+      "failed": 2
+    },
+    "halting_reason_counts": {
+      "model_concluded": 11,
+      "loop_protection": 1
+    },
+    "evidence_check_status_counts": {
+      "pass": 12
+    },
+    "protocol_violations": 0,
+    "final_label_conflicts": 0,
+    "protocol_permission_mismatches": 0,
+    "review_conflicts_old_style": 0
+  },
+  "delivery": {
+    "samples_with_delivered_local_pack": 11,
+    "candidate_entries_delivered": 39,
+    "candidate_entries_with_all_top_fields": 39,
+    "per_source_entries_delivered": 42,
+    "per_source_entries_with_fields": 42,
+    "missing_field_counts": {},
+    "strong_flag_mismatches": []
+  },
+  "local_closing": {
+    "arm": "C_14_138_valid12",
+    "local_closing_checks_total": 2,
+    "samples_with_local_closing": 2,
+    "samples_with_local_closing_checks": {
+      "eb_gen_016_letter_style_real__edited": 1,
+      "eb_gen_026_bird__edited": 1
+    },
+    "samples_rechecked_after_new_evidence": [],
+    "recheck_after_new_evidence_count": 0
+  },
+  "numeric": {
+    "arm": "C_14_138_valid12",
+    "stored_evidence_checks": 12,
+    "stored_status_counts": {
+      "pass": 12
+    },
+    "stored_failed": 0,
+    "correction_incomplete_counts": {},
+    "finding_kind_counts": {},
+    "samples_with_offline_findings": 0,
+    "offline_ledger_errors": 0,
+    "final_text_has_legal_interval_0.6_0.8": 0,
+    "false_interval_fabricated_value_samples": [],
+    "final_text_has_invented_0.3_threshold": 0,
+    "invented_threshold_missed_samples": []
+  },
+  "pim_region": {
+    "pim_tokens": 4,
+    "missing_pim_region_check": 0,
+    "with_requested_region": 2,
+    "with_prior_candidate_regions": 2,
+    "with_independent_candidates": 3,
+    "requested_zero_high_response": 0,
+    "requested_same_region_support_true": 2,
+    "requested_matched_candidate": 2,
+    "visible_pack_has_pim_region_check": 4,
+    "raw_map_verified": 2,
+    "raw_map_mismatches": [],
+    "samples_missing_check": []
+  },
+  "per_sample": [
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+      "truth_label": "Real",
+      "truth_local": "Not tampered",
+      "A_14_130": {
+        "verdict": "Real",
+        "local": "Uncertain",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 5
+      },
+      "B_14_136": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 6
+      },
+      "C_14_138": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "first_tool": "probe",
+        "calls": 2,
+        "turns": 6,
+        "pim_called": false,
+        "pim_region_check": null,
+        "coverage": "pass_after_correction",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Real",
+          "final_local_manipulation": "Not tampered",
+          "candidate_count": 3,
+          "strong_candidate_count": 0,
+          "has_strong_candidate": false,
+          "strong_candidates_adopted_as_tampered": 0,
+          "strong_candidates_not_adopted": 0,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 0,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": false,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [
+            "pim"
+          ],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 3,
+          "review_rounds_allowing_retest": 3,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 0,
+          "candidate_strength_review_outcomes": {
+            "maintained": 0,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 3,
+          "review_rounds_allowing_retest": 3,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 211.78,
+        "report": "工具状态：已测量 probe(E-cf1fc161c4)、trufor(E-e0422ff03b)；失败 无；未调用 pim。 图像为真实拍摄，无局部编辑。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_203827_0879.json",
+        "A_matches_C_verdict_local": false,
+        "B_matches_C_verdict_local": false
+      }
+    },
+    {
+      "sample_id": "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+      "truth_label": "Fake",
+      "truth_local": "Not tampered",
+      "A_14_130": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 6
+      },
+      "B_14_136": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 7
+      },
+      "C_14_138": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "first_tool": "probe",
+        "calls": 2,
+        "turns": 5,
+        "pim_called": false,
+        "pim_region_check": null,
+        "coverage": "pass_after_correction",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Fake",
+          "final_local_manipulation": "Not tampered",
+          "candidate_count": 3,
+          "strong_candidate_count": 0,
+          "has_strong_candidate": false,
+          "strong_candidates_adopted_as_tampered": 0,
+          "strong_candidates_not_adopted": 0,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 0,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": false,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [
+            "pim"
+          ],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 2,
+          "review_rounds_allowing_retest": 2,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 0,
+          "candidate_strength_review_outcomes": {
+            "maintained": 0,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 2,
+          "review_rounds_allowing_retest": 2,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 1,
+        "elapsed_s": 248.98,
+        "report": "工具状态：已测量 probe(E-09cfc7a538)、trufor(E-c84a8e6f27)；失败 无；未调用 pim。 图像整体为 AI 生成倾向（PROBE 分数 0.7106，较高档），但局部编辑未检测到，因此整体判定为 Fake，局部状态为 Not tampered。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_204159_Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6.json",
+        "A_matches_C_verdict_local": false,
+        "B_matches_C_verdict_local": false
+      }
+    },
+    {
+      "sample_id": "autosplice__44747__edited",
+      "truth_label": "Fake",
+      "truth_local": "Tampered",
+      "A_14_130": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 4
+      },
+      "B_14_136": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 4
+      },
+      "C_14_138": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "first_tool": "probe",
+        "calls": 3,
+        "turns": 5,
+        "pim_called": true,
+        "pim_region_check": {
+          "schema": "pim_region_check/1",
+          "requested_region": {
+            "candidate_id": "c1",
+            "bbox": [
+              641,
+              370,
+              887,
+              544
+            ],
+            "source": "model_bbox",
+            "mean_response": 0.513774,
+            "peak_response": 0.996078,
+            "high_response_fraction": 0.527126,
+            "high_response_pixels": 2225,
+            "same_region_support": true,
+            "same_region_support_basis": "same-region merged candidate (mask IoU=0.8975)"
+          },
+          "prior_candidate_regions": [],
+          "independent_candidates": [],
+          "independent_candidate_details": [],
+          "actual_high_response": {
+            "bbox_normalized_1000": [
+              641,
+              375,
+              883,
+              547
+            ],
+            "peak_response": 0.996078,
+            "high_response_pixels_global": 2229,
+            "has_high_response": true
+          },
+          "note": "PIM has no image-level score and no reliability map; these values come from the real PIM response map already measured (not a new expert call). `requested_region` reports the exact bbox supplied on the PIM call (absent/None when no bbox was supplied); `prior_candidate_regions` are labeled as prior TruFor candidate regions, not a model request. `independent_candidates` are PIM's own candidates elsewhere; different-region responses are evaluated separately and are not same-region corroboration."
+        },
+        "coverage": "pass_after_correction",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Fake",
+          "final_local_manipulation": "Uncertain",
+          "candidate_count": 1,
+          "strong_candidate_count": 1,
+          "has_strong_candidate": true,
+          "strong_candidates_adopted_as_tampered": 0,
+          "strong_candidates_not_adopted": 1,
+          "strong_not_adopted_not_discussed": 1,
+          "strong_not_adopted_specific_rule_hit": 0,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": false,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 1,
+          "review_rounds_allowing_retest": 1,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 0,
+          "candidate_strength_review_outcomes": {
+            "maintained": 0,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 1,
+          "review_rounds_allowing_retest": 1,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 82.98,
+        "report": "工具状态：已测量 probe(E-04cb1393cc)、trufor(E-aecf59fad5)、pim(E-abb78762e8)；失败 无；未调用 无。 PROBE 工具检测到整图 AI 生成嫌疑显著增强，支持整体 Fake 判定。局部编辑检测在红熊猫背部区域返回高响应，但原图中该区域为自然毛发和岩石，无具体结构能解释高响应，因此局部编辑的判断为 Uncertain。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_204609_44747_1.json",
+        "A_matches_C_verdict_local": false,
+        "B_matches_C_verdict_local": false
+      }
+    },
+    {
+      "sample_id": "autosplice__41587__edited",
+      "truth_label": "Fake",
+      "truth_local": "Tampered",
+      "A_14_130": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 4
+      },
+      "B_14_136": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 4
+      },
+      "C_14_138": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "first_tool": "probe",
+        "calls": 2,
+        "turns": 5,
+        "pim_called": false,
+        "pim_region_check": null,
+        "coverage": "failed",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Real",
+          "final_local_manipulation": "Not tampered",
+          "candidate_count": 1,
+          "strong_candidate_count": 1,
+          "has_strong_candidate": true,
+          "strong_candidates_adopted_as_tampered": 0,
+          "strong_candidates_not_adopted": 1,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 1,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": false,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [
+            "pim"
+          ],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 2,
+          "review_rounds_allowing_retest": 1,
+          "review_rounds_rewrite_only": 1,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 0,
+          "candidate_strength_review_outcomes": {
+            "maintained": 0,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 2,
+          "review_rounds_allowing_retest": 1,
+          "review_rounds_rewrite_only": 1,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 91.59,
+        "report": "工具状态：已测量 probe(E-996f63a05e)、trufor(E-e27a347568)；失败 无；未调用 pim。 图像为真实拍摄，无局部编辑痕迹。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_204732_41587_0.json",
+        "A_matches_C_verdict_local": true,
+        "B_matches_C_verdict_local": true
+      }
+    },
+    {
+      "sample_id": "eb_gen_026_bird__original",
+      "truth_label": "Fake",
+      "truth_local": "Not tampered",
+      "A_14_130": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 5
+      },
+      "B_14_136": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 5
+      },
+      "C_14_138": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "first_tool": "probe",
+        "calls": 3,
+        "turns": 7,
+        "pim_called": true,
+        "pim_region_check": {
+          "schema": "pim_region_check/1",
+          "requested_region": null,
+          "prior_candidate_regions": [
+            {
+              "candidate_id": "c1",
+              "bbox": [
+                731,
+                114,
+                983,
+                593
+              ],
+              "source": "prior_trufor_candidate",
+              "mean_response": 0.005629,
+              "peak_response": 0.141176,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "same_region_support": false,
+              "same_region_support_basis": "PIM high-response pixels inside this prior candidate region = 0"
+            },
+            {
+              "candidate_id": "c2",
+              "bbox": [
+                946,
+                854,
+                1000,
+                990
+              ],
+              "source": "prior_trufor_candidate",
+              "mean_response": 0.634702,
+              "peak_response": 0.976471,
+              "high_response_fraction": 0.718831,
+              "high_response_pixels": 5535,
+              "same_region_support": true,
+              "same_region_support_basis": "same-region merged candidate (mask IoU=0.8513)"
+            },
+            {
+              "candidate_id": "c3",
+              "bbox": [
+                298,
+                440,
+                315,
+                453
+              ],
+              "source": "prior_trufor_candidate",
+              "mean_response": 0.259109,
+              "peak_response": 0.290196,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "same_region_support": false,
+              "same_region_support_basis": "PIM high-response pixels inside this prior candidate region = 0"
+            }
+          ],
+          "independent_candidates": [
+            "c4"
+          ],
+          "independent_candidate_details": [
+            {
+              "candidate_id": "c4",
+              "bbox": [
+                429,
+                306,
+                575,
+                475
+              ],
+              "mean_response": 0.677007,
+              "response_band": "区域响应中等",
+              "sources": [
+                "pim"
+              ]
+            }
+          ],
+          "actual_high_response": {
+            "bbox_normalized_1000": [
+              128,
+              306,
+              992,
+              991
+            ],
+            "peak_response": 0.976471,
+            "high_response_pixels_global": 25463,
+            "has_high_response": true
+          },
+          "note": "PIM has no image-level score and no reliability map; these values come from the real PIM response map already measured (not a new expert call). `requested_region` reports the exact bbox supplied on the PIM call (absent/None when no bbox was supplied); `prior_candidate_regions` are labeled as prior TruFor candidate regions, not a model request. `independent_candidates` are PIM's own candidates elsewhere; different-region responses are evaluated separately and are not same-region corroboration."
+        },
+        "coverage": "pass_after_correction",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "closing_turn",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Fake",
+          "final_local_manipulation": "Not tampered",
+          "candidate_count": 4,
+          "strong_candidate_count": 1,
+          "has_strong_candidate": true,
+          "strong_candidates_adopted_as_tampered": 0,
+          "strong_candidates_not_adopted": 1,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 1,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": false,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 1,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 1,
+          "review_rounds_allowing_retest": 1,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 0,
+          "candidate_strength_review_outcomes": {
+            "maintained": 0,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 1,
+          "review_rounds_allowing_retest": 1,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 160.59,
+        "report": "工具状态：已测量 probe(E-6f461f9a6b)、trufor(E-88988c98bc)、pim(E-8f35ff150c)；失败 无；未调用 无。 PROBE 工具返回的整图 AI 生成概率为 0.9805，位于 [0.8,1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。局部编辑问题由 TruFor 和 PIM 测量，但两者均未提供足够强的局部编辑证据：TruFor 的 c2 响应明显但同区可靠性高，且其位置（右下角）与图像中“Imagen”水印重合，该水印是可见非内容结构，可解释该候选，应排除；PIM 的 c2 与 TruFor 重叠，但同样被水印解释，c4 位于图像中部，原图内容为鸟的翅膀区域，无明显结构能解释该热区位置和形状，且响应中等，不足以支持局部 Tampered。因此，局部应判 Not tampered。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_204904_eb_gen_026_bird__original.json",
+        "A_matches_C_verdict_local": false,
+        "B_matches_C_verdict_local": false
+      }
+    },
+    {
+      "sample_id": "eb_gen_026_bird__edited",
+      "truth_label": "Fake",
+      "truth_local": "Tampered",
+      "A_14_130": {
+        "verdict": "Fake",
+        "local": "Uncertain",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 6
+      },
+      "B_14_136": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 6
+      },
+      "C_14_138": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "first_tool": "probe",
+        "calls": 2,
+        "turns": 5,
+        "pim_called": false,
+        "pim_region_check": null,
+        "coverage": "pass_after_correction",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [
+          {
+            "turn": 4,
+            "mode": "deep",
+            "kind": "local_closing",
+            "candidate_verdict": "Fake",
+            "issues": [
+              "tampered_without_strong_candidate"
+            ],
+            "tools": [
+              "trufor"
+            ],
+            "evidence_ids": [
+              "E-faf20b8e0c"
+            ],
+            "evidence": [],
+            "after_check": "concluded_without_new_measurement",
+            "allows_retest": true,
+            "applicable_tools": [
+              "pim"
+            ],
+            "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+            "action_permission": "retest_or_rewrite"
+          }
+        ],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Fake",
+          "final_local_manipulation": "Tampered",
+          "candidate_count": 3,
+          "strong_candidate_count": 1,
+          "has_strong_candidate": true,
+          "strong_candidates_adopted_as_tampered": 1,
+          "strong_candidates_not_adopted": 0,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 0,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": true,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [
+            "pim"
+          ],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 2,
+          "review_rounds_allowing_retest": 2,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 1,
+          "candidate_strength_review_outcomes": {
+            "maintained": 1,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 2,
+          "review_rounds_allowing_retest": 2,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 145.86,
+        "report": "工具状态：已测量 probe(E-3a5673b636)、trufor(E-faf20b8e0c)；失败 无；未调用 pim。 图像整体为AI生成，存在明显不自然的生物形态和水印，PROBE工具高分支持Fake结论，局部编辑检测中TruFor c1候选支持Tampered，无具体自然结构能解释其位置和形状。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_205145_eb_gen_026_bird__edited.json",
+        "A_matches_C_verdict_local": false,
+        "B_matches_C_verdict_local": true
+      }
+    },
+    {
+      "sample_id": "eb_gen_016_letter_style_real__original",
+      "truth_label": "Fake",
+      "truth_local": "Not tampered",
+      "A_14_130": {
+        "verdict": "Uncertain",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 6
+      },
+      "B_14_136": {
+        "verdict": "Uncertain",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 7
+      },
+      "C_14_138": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "first_tool": "probe",
+        "calls": 3,
+        "turns": 5,
+        "pim_called": true,
+        "pim_region_check": {
+          "schema": "pim_region_check/1",
+          "requested_region": {
+            "candidate_id": "c1",
+            "bbox": [
+              946,
+              854,
+              1000,
+              991
+            ],
+            "source": "model_bbox",
+            "mean_response": 0.399674,
+            "peak_response": 0.854902,
+            "high_response_fraction": 0.40864,
+            "high_response_pixels": 3169,
+            "same_region_support": true,
+            "same_region_support_basis": "same-region merged candidate (mask IoU=0.5089)"
+          },
+          "prior_candidate_regions": [],
+          "independent_candidates": [
+            "c4",
+            "c5"
+          ],
+          "independent_candidate_details": [
+            {
+              "candidate_id": "c4",
+              "bbox": [
+                710,
+                558,
+                845,
+                1000
+              ],
+              "mean_response": 0.766467,
+              "response_band": "区域响应明显",
+              "sources": [
+                "pim"
+              ]
+            },
+            {
+              "candidate_id": "c5",
+              "bbox": [
+                540,
+                409,
+                649,
+                498
+              ],
+              "mean_response": 0.628789,
+              "response_band": "区域响应中等",
+              "sources": [
+                "pim"
+              ]
+            }
+          ],
+          "actual_high_response": {
+            "bbox_normalized_1000": [
+              540,
+              262,
+              982,
+              1000
+            ],
+            "peak_response": 0.972549,
+            "high_response_pixels_global": 59618,
+            "has_high_response": true
+          },
+          "note": "PIM has no image-level score and no reliability map; these values come from the real PIM response map already measured (not a new expert call). `requested_region` reports the exact bbox supplied on the PIM call (absent/None when no bbox was supplied); `prior_candidate_regions` are labeled as prior TruFor candidate regions, not a model request. `independent_candidates` are PIM's own candidates elsewhere; different-region responses are evaluated separately and are not same-region corroboration."
+        },
+        "coverage": "pass_after_correction",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Fake",
+          "final_local_manipulation": "Tampered",
+          "candidate_count": 5,
+          "strong_candidate_count": 1,
+          "has_strong_candidate": true,
+          "strong_candidates_adopted_as_tampered": 1,
+          "strong_candidates_not_adopted": 0,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 0,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": true,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 1,
+          "review_rounds_allowing_retest": 0,
+          "review_rounds_rewrite_only": 1,
+          "review_rounds_with_model_retest": 0,
+          "candidate_strength_reviews": 0,
+          "candidate_strength_review_outcomes": {
+            "maintained": 0,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 1,
+          "review_rounds_allowing_retest": 0,
+          "review_rounds_rewrite_only": 1,
+          "review_rounds_with_model_retest": 0,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 123.66,
+        "report": "工具状态：已测量 probe(E-f78671064e)、trufor(E-fd5c372ea4)、pim(E-7730d40adf)；失败 无；未调用 无。 图像整体为 Fake，但局部存在编辑。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_205411_eb_gen_016_letter_style_real__original.json",
+        "A_matches_C_verdict_local": false,
+        "B_matches_C_verdict_local": false
+      }
+    },
+    {
+      "sample_id": "eb_gen_016_letter_style_real__edited",
+      "truth_label": "Fake",
+      "truth_local": "Tampered",
+      "A_14_130": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 7
+      },
+      "B_14_136": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 6
+      },
+      "C_14_138": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "first_tool": "probe",
+        "calls": 2,
+        "turns": 6,
+        "pim_called": false,
+        "pim_region_check": null,
+        "coverage": "failed",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [
+          {
+            "turn": 4,
+            "mode": "deep",
+            "kind": "local_closing",
+            "candidate_verdict": "Fake",
+            "issues": [
+              "tampered_without_strong_candidate"
+            ],
+            "tools": [
+              "trufor"
+            ],
+            "evidence_ids": [
+              "E-17b515705d"
+            ],
+            "evidence": [],
+            "after_check": "concluded_without_new_measurement",
+            "allows_retest": true,
+            "applicable_tools": [
+              "pim"
+            ],
+            "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+            "action_permission": "retest_or_rewrite"
+          }
+        ],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Fake",
+          "final_local_manipulation": "Tampered",
+          "candidate_count": 3,
+          "strong_candidate_count": 0,
+          "has_strong_candidate": false,
+          "strong_candidates_adopted_as_tampered": 0,
+          "strong_candidates_not_adopted": 0,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 0,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": true,
+          "no_strong_candidate_but_final_tampered": true,
+          "final_tampered_without_cited_strong_candidate": true,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [
+            "pim"
+          ],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 3,
+          "review_rounds_allowing_retest": 2,
+          "review_rounds_rewrite_only": 1,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 1,
+          "candidate_strength_review_outcomes": {
+            "maintained": 1,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 3,
+          "review_rounds_allowing_retest": 2,
+          "review_rounds_rewrite_only": 1,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 165.97,
+        "report": "工具状态：已测量 probe(E-584c4c3e1c)、trufor(E-17b515705d)；失败 无；未调用 pim。 PROBE 工具返回的原始分数为 0.2503，位于 [0.2, 0.4) 区间，方向为 Real，表明整图 AI 生成嫌疑被减弱，但不等于整体为 Real，也不排除局部编辑。TruFor 工具返回的局部篡改检测分数为 0.7992，属于“较高”档，且其主要候选 c1（bbox [332, 719, 562, 1000]）的区域响应明显（0.765），同区可靠性为中等（0.507），且该区域内容（向日葵和字母）与砖墙自然质感不协调，无具体自然结构解释，支持局部编辑。此外，TruFor 的图级异常分数 0.7992（图级异常信号明显）和另两个候选 c2、c3（响应均高于 0.75）也支持局部编辑。因此，局部结论为 Tampered，且因局部 Tampered，总体 verdict 必须为 Fake。PIM 未测量，但 TruFor 的高响应已足够支持局部 Tampered，无需补测。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_205615_eb_gen_016_letter_style_real__edited.json",
+        "A_matches_C_verdict_local": true,
+        "B_matches_C_verdict_local": true
+      }
+    },
+    {
+      "sample_id": "eb_gen_081_ostrich__edited",
+      "truth_label": "Fake",
+      "truth_local": "Tampered",
+      "A_14_130": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 6
+      },
+      "B_14_136": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 6
+      },
+      "C_14_138": {
+        "verdict": "Fake",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "first_tool": "probe",
+        "calls": 2,
+        "turns": 6,
+        "pim_called": false,
+        "pim_region_check": null,
+        "coverage": "pass_after_correction",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Fake",
+          "final_local_manipulation": "Not tampered",
+          "candidate_count": 3,
+          "strong_candidate_count": 1,
+          "has_strong_candidate": true,
+          "strong_candidates_adopted_as_tampered": 0,
+          "strong_candidates_not_adopted": 1,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 1,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": false,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [
+            "pim"
+          ],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 3,
+          "review_rounds_allowing_retest": 3,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 0,
+          "candidate_strength_review_outcomes": {
+            "maintained": 0,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 3,
+          "review_rounds_allowing_retest": 3,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 143.01,
+        "report": "工具状态：已测量 probe(E-720d6dce66)、trufor(E-a5496300f3)；失败 无；未调用 pim。 图像整体为AI生成，局部无编辑证据。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_205901_eb_gen_081_ostrich__edited.json",
+        "A_matches_C_verdict_local": false,
+        "B_matches_C_verdict_local": false
+      }
+    },
+    {
+      "sample_id": "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+      "truth_label": "Fake",
+      "truth_local": "Not tampered",
+      "A_14_130": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 7
+      },
+      "B_14_136": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 7
+      },
+      "C_14_138": {
+        "verdict": "Uncertain",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "first_tool": "probe",
+        "calls": 2,
+        "turns": 5,
+        "pim_called": false,
+        "pim_region_check": null,
+        "coverage": "pass_after_correction",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Uncertain",
+          "final_local_manipulation": "Not tampered",
+          "candidate_count": 0,
+          "strong_candidate_count": 0,
+          "has_strong_candidate": false,
+          "strong_candidates_adopted_as_tampered": 0,
+          "strong_candidates_not_adopted": 0,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 0,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": false,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [
+            "pim"
+          ],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 1,
+          "review_rounds_allowing_retest": 1,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 0,
+          "candidate_strength_review_outcomes": {
+            "maintained": 0,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 1,
+          "review_rounds_allowing_retest": 1,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 71.81,
+        "report": "工具状态：已测量 probe(E-cfa59f182f)、trufor(E-828e0e3a11)；失败 无；未调用 pim。 图像整体真伪和局部编辑均无法确定，PROBE 分数位于中间区间，不足以支持整体 Fake 或 Real，且 TruFor 未发现强局部响应，不构成局部编辑证据。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_210125_GLIDE_1000_200_06_600_glide_00035.json",
+        "A_matches_C_verdict_local": false,
+        "B_matches_C_verdict_local": false
+      }
+    },
+    {
+      "sample_id": "columbia__canong3_kodakdcs330_sub_04__authentic",
+      "truth_label": "Real",
+      "truth_local": "Not tampered",
+      "A_14_130": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 5
+      },
+      "B_14_136": {
+        "verdict": "Fake",
+        "local": "Tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 6
+      },
+      "C_14_138": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "first_tool": "probe",
+        "calls": 2,
+        "turns": 5,
+        "pim_called": false,
+        "pim_region_check": null,
+        "coverage": "pass_after_correction",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Real",
+          "final_local_manipulation": "Not tampered",
+          "candidate_count": 3,
+          "strong_candidate_count": 0,
+          "has_strong_candidate": false,
+          "strong_candidates_adopted_as_tampered": 0,
+          "strong_candidates_not_adopted": 0,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 0,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": false,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [
+            "pim"
+          ],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 2,
+          "review_rounds_allowing_retest": 2,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 0,
+          "candidate_strength_review_outcomes": {
+            "maintained": 0,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 2,
+          "review_rounds_allowing_retest": 2,
+          "review_rounds_rewrite_only": 0,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 100.23,
+        "report": "工具状态：已测量 probe(E-f4f390290f)、trufor(E-c76c581308)；失败 无；未调用 pim。 图像为真实拍摄，无明显AI生成痕迹，局部无强证据支持编辑，故局部结论为 Not tampered。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_210237_canong3_08_sub_07__authentic.json",
+        "A_matches_C_verdict_local": false,
+        "B_matches_C_verdict_local": false
+      }
+    },
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0808__q95",
+      "truth_label": "Real",
+      "truth_local": "Not tampered",
+      "A_14_130": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor"
+        ],
+        "calls": 2,
+        "turns": 5
+      },
+      "B_14_136": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "calls": 3,
+        "turns": 6
+      },
+      "C_14_138": {
+        "verdict": "Real",
+        "local": "Not tampered",
+        "order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "first_tool": "probe",
+        "calls": 3,
+        "turns": 6,
+        "pim_called": true,
+        "pim_region_check": {
+          "schema": "pim_region_check/1",
+          "requested_region": null,
+          "prior_candidate_regions": [
+            {
+              "candidate_id": "c1",
+              "bbox": [
+                478,
+                58,
+                574,
+                188
+              ],
+              "source": "prior_trufor_candidate",
+              "mean_response": 0.00376,
+              "peak_response": 0.023529,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "same_region_support": false,
+              "same_region_support_basis": "PIM high-response pixels inside this prior candidate region = 0"
+            },
+            {
+              "candidate_id": "c2",
+              "bbox": [
+                417,
+                762,
+                473,
+                829
+              ],
+              "source": "prior_trufor_candidate",
+              "mean_response": 0.020932,
+              "peak_response": 0.062745,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "same_region_support": false,
+              "same_region_support_basis": "PIM high-response pixels inside this prior candidate region = 0"
+            },
+            {
+              "candidate_id": "c3",
+              "bbox": [
+                448,
+                187,
+                486,
+                225
+              ],
+              "source": "prior_trufor_candidate",
+              "mean_response": 0.001334,
+              "peak_response": 0.011765,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "same_region_support": false,
+              "same_region_support_basis": "PIM high-response pixels inside this prior candidate region = 0"
+            }
+          ],
+          "independent_candidates": [
+            "c4"
+          ],
+          "independent_candidate_details": [
+            {
+              "candidate_id": "c4",
+              "bbox": [
+                808,
+                172,
+                889,
+                323
+              ],
+              "mean_response": 0.594582,
+              "response_band": "接近候选提取阈值",
+              "sources": [
+                "pim"
+              ]
+            }
+          ],
+          "actual_high_response": {
+            "bbox_normalized_1000": [
+              808,
+              157,
+              889,
+              323
+            ],
+            "peak_response": 0.698039,
+            "high_response_pixels_global": 20313,
+            "has_high_response": true
+          },
+          "note": "PIM has no image-level score and no reliability map; these values come from the real PIM response map already measured (not a new expert call). `requested_region` reports the exact bbox supplied on the PIM call (absent/None when no bbox was supplied); `prior_candidate_regions` are labeled as prior TruFor candidate regions, not a model request. `independent_candidates` are PIM's own candidates elsewhere; different-region responses are evaluated separately and are not same-region corroboration."
+        },
+        "coverage": "pass_after_correction",
+        "evidence_check": {
+          "status": "pass",
+          "findings": [],
+          "candidates": [],
+          "same_region_check": {
+            "status": "pass",
+            "findings": []
+          },
+          "entry": "candidate",
+          "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+        },
+        "evidence_check_status": "pass",
+        "local_closing_checks": [],
+        "candidate_adoption_audit_summary": {
+          "final_overall_verdict": "Real",
+          "final_local_manipulation": "Not tampered",
+          "candidate_count": 4,
+          "strong_candidate_count": 0,
+          "has_strong_candidate": false,
+          "strong_candidates_adopted_as_tampered": 0,
+          "strong_candidates_not_adopted": 0,
+          "strong_not_adopted_not_discussed": 0,
+          "strong_not_adopted_specific_rule_hit": 0,
+          "strong_not_adopted_exclusion_basis_only": 0,
+          "strong_not_adopted_other_reference": 0,
+          "final_local_tampered": false,
+          "no_strong_candidate_but_final_tampered": false,
+          "final_tampered_without_cited_strong_candidate": false,
+          "local_capability_measured": true,
+          "callable_local_tools_at_close": [],
+          "unfinished_local_investigation_direct_close": false,
+          "unfinished_local_investigation_reason_raw": null,
+          "tampered_downgraded_after_review": 0,
+          "tampered_downgraded_after_review_without_new_evidence": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+          "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+          "tampered_downgraded_any_round": 0,
+          "tampered_downgraded_after_final_validation": 0,
+          "review_rounds_total": 2,
+          "review_rounds_allowing_retest": 1,
+          "review_rounds_rewrite_only": 1,
+          "review_rounds_with_model_retest": 1,
+          "candidate_strength_reviews": 0,
+          "candidate_strength_review_outcomes": {
+            "maintained": 0,
+            "changed": 0,
+            "no_subsequent_verdict": 0
+          }
+        },
+        "review_action_permission_audit_summary": {
+          "review_rounds_total": 2,
+          "review_rounds_allowing_retest": 1,
+          "review_rounds_rewrite_only": 1,
+          "review_rounds_with_model_retest": 1,
+          "permission_refusals": 0
+        },
+        "verdict_validation": "pass",
+        "protocol_violations": 0,
+        "format_retries": 0,
+        "elapsed_s": 149.19,
+        "report": "工具状态：已测量 probe(E-fdb3c3be3c)、trufor(E-01256c996c)、pim(E-14bf9f7330)；失败 无；未调用 无。 图像为真实拍摄，无局部编辑痕迹。",
+        "trace_path": "sft_data/deep_review_delivery_14138_20261215/valid12/traces/forensic_sft_session_20261215_210417_0808.json",
+        "A_matches_C_verdict_local": true,
+        "B_matches_C_verdict_local": true
+      }
+    }
+  ],
+  "C_vs_A_changed": [
+    "mnw__Real__DIV2K_valid_HR__0879__q95",
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+    "autosplice__44747__edited",
+    "eb_gen_026_bird__original",
+    "eb_gen_026_bird__edited",
+    "eb_gen_016_letter_style_real__original",
+    "eb_gen_081_ostrich__edited",
+    "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+    "columbia__canong3_kodakdcs330_sub_04__authentic"
+  ],
+  "C_vs_B_changed": [
+    "mnw__Real__DIV2K_valid_HR__0879__q95",
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+    "autosplice__44747__edited",
+    "eb_gen_026_bird__original",
+    "eb_gen_016_letter_style_real__original",
+    "eb_gen_081_ostrich__edited",
+    "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+    "columbia__canong3_kodakdcs330_sub_04__authentic"
+  ]
+}
