@@ -1056,11 +1056,16 @@ _SAME_REGION_CLAIM = re.compile(
     r"相互重叠|重叠|共同支持|相互支持|共同验证|"
     r"在.{0,10}区域.{0,16}(?:均|都)|在.{0,10}处.{0,16}(?:均|都))", re.I)
 _NEGATED_SAME_REGION = re.compile(
-    r"(不在同一|并非同区|不是同一|不同区域|不重叠|无交集|无实际交集|"
+    r"(不在同一|并非同区|不是同一|不同区域|不同热区|不重叠|无交集|无实际交集|"
     r"无重叠|没有重叠|无.{0,12}重叠|没有.{0,12}重叠|"
-    r"无.{0,12}交集|没有.{0,12}交集|各自热区|分别位于|不同热区|"
-    r"不足以.{0,16}(?:支持|成立|Tampered|编辑|篡改)|未.{0,12}支持|无法.{0,12}支持|"
-    r"不构成|不支持|不能.{0,24}(?:同一|同区|一致|重叠|共同支持|支持))",
+    r"无.{0,12}交集|没有.{0,12}交集|各自热区|分别位于|"
+    r"无同区|没有同区|未.{0,8}同区|不.{0,8}同区|"
+    r"无.{0,12}(?:同区交叠|同区重叠|同区支持|交叠|相互印证|互相印证)|"
+    r"没有.{0,12}(?:同区交叠|同区重叠|同区支持|交叠|相互印证|互相印证)|"
+    r"不足以.{0,16}(?:支持|成立|Tampered|编辑|篡改|印证)|"
+    r"未.{0,12}支持|无法.{0,12}支持|"
+    r"不构成|不支持|"
+    r"不能.{0,24}(?:同一|同区|一致|重叠|交叠|共同支持|相互印证|互相印证|支持))",
     re.I)
 _SUPPORTS_TAMPERED = re.compile(
     r"(支持.{0,20}(?:Tampered|局部编辑|局部篡改|编辑|篡改)|"
@@ -3530,13 +3535,22 @@ class ForensicStateMachine:
                         measured_sources, self._call_by_source,
                         _latest_candidate_regions(evidence_chain))
                     if local_gap:
-                        issue_key = _last_check_issue_key(
-                            "local_closing", ",".join(local_gap["issues"]),
-                            evidence_key, tuple(local_gap["tools"]))
-                        if issue_key in last_check_seen_issues:
+                        # Deduplicate each substantive issue independently within
+                        # the same evidence state.  A combined feedback (e.g.
+                        # stale tool wording + ungrounded Tampered) must not
+                        # re-send the remaining issue after the model fixes only
+                        # the wording; only new evidence changes evidence_key.
+                        local_issue_keys = {
+                            _last_check_issue_key(
+                                "local_closing", issue, evidence_key,
+                                tuple(local_gap["tools"]))
+                            for issue in local_gap["issues"]}
+                        if local_issue_keys and all(
+                                key in last_check_seen_issues
+                                for key in local_issue_keys):
                             local_gap = None
                     if local_gap:
-                        last_check_seen_issues.add(issue_key)
+                        last_check_seen_issues.update(local_issue_keys)
                         check = {
                             "turn": model_turn_count,
                             "mode": "deep",

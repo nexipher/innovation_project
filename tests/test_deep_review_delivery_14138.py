@@ -227,6 +227,37 @@ def test_local_closing_rechecks_after_new_evidence_and_dedups_same_state(tmp_pat
     assert _last_check_evidence_key(chain) == _last_check_evidence_key(chain[:1])
 
 
+def test_local_closing_dedups_each_issue_when_combined_feedback_is_partially_fixed(tmp_path):
+    """Fixing only stale wording must not re-send an already-seen substantive issue.
+
+    Regression from full60 eb_gen_024_cat__edited: the first local_closing
+    combined measured_tool_reported_missing with tampered_without_strong_candidate;
+    the rewrite fixed only the wording, but the combined issue string changed
+    and the same evidence state was fed the substantive issue a second time.
+    """
+    path = tmp_path / "partial-fix.png"
+    Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
+    base = _tampered()
+    stale = base.replace(
+        "<reasoning>TruFor 已测量，",
+        "<reasoning>未调用 pim 无影响，因 TruFor 已测量，")
+    mllm = _Scripted([CALL_TRUFOR, CALL_PIM, stale, base])
+    experts = {
+        "trufor_expert": _Expert("trufor_expert", 0.71, with_map=True),
+        "pim_expert": _Expert("pim_expert", 0.50, with_map=True),
+    }
+    fsm = ForensicStateMachine(
+        mllm, experts, logger=SessionLogger(sft_dir=str(tmp_path / "traces")),
+        request_mode="deep", last_check=True, candidate_exclusion=True)
+    result = fsm.run(str(path), "Fake")
+    checks = result["final_verdict"]["last_check_checks"]
+    local_checks = [c for c in checks if c["kind"] == "local_closing"]
+    assert len(local_checks) == 1
+    assert "measured_tool_reported_missing" in local_checks[0]["issues"]
+    assert "tampered_without_strong_candidate" in local_checks[0]["issues"]
+    assert result["model_turn_count"] == 4
+
+
 # ---------------------------------------------------------------------------
 # 4. PIM requested-region response delivery
 # ---------------------------------------------------------------------------
@@ -460,6 +491,24 @@ def test_invented_strong_threshold_flagged_even_with_percentage_value():
                    for f in clean), clean
 
 
+def test_scientific_notation_is_one_cited_value_not_fabricated():
+    """Regression from full60 columbia13e: PROBE raw metric 6.3e-05 was split
+    into 6.3 and flagged fabricated."""
+    probe, tr = _candidate_tokens()
+    probe = copy.deepcopy(probe)
+    probe["raw_metric"] = 6.3e-05
+    ledger = Ledger.from_session(
+        [probe, tr], served=["probe_dino_expert", "trufor_expert", "pim_expert"],
+        tool_names={"probe_dino_expert": "probe", "trufor_expert": "trufor",
+                    "pim_expert": "pim"})
+    ok = ledger.findings(
+        "PROBE 工具返回的原始分数为 6.3e-05，位于 [0.0, 0.2) 区间。")
+    assert not any(f["kind"] == "fabricated_value" for f in ok), ok
+    # The mantissa alone (6.3) is not the measured value and stays flagged.
+    bad = ledger.findings("PROBE 工具返回的原始分数为 6.3。")
+    assert any(f["kind"] == "fabricated_value" for f in bad), bad
+
+
 def test_candidate_and_field_binding_for_measurements_and_area_percent():
     probe, tr = _candidate_tokens()
     ledger = Ledger.from_session(
@@ -518,3 +567,34 @@ def test_global_raw_metric_not_bound_to_nearby_candidate_and_same_region_negatio
              "无明显结构能解释该热区，且响应中等，不足以支持局部 Tampered，"
              "应判 Not tampered。")
     assert _same_region_citation_findings(text2, cands) == []
+    # Explicit negative same-region wording from full60 (0814 / 024 edited)
+    # must not be read as a joint same-region claim.
+    neg_cands = [
+        {"candidate_id": "c1", "bbox_normalized_1000": [601, 99, 823, 239],
+         "sources": ["trufor"], "per_source": {
+             "trufor": {"mean_response": 0.746, "reliability": 0.255}},
+         "overlap": None},
+        {"candidate_id": "c4", "bbox_normalized_1000": [720, 639, 868, 1000],
+         "sources": ["pim"], "per_source": {
+             "pim": {"mean_response": 0.793}}, "overlap": None},
+    ]
+    neg_0814 = (
+        "PIM 的候选 c4（[720, 639, 868, 1000]）响应 0.793（区域响应明显），"
+        "且与 TruFor 的 c1（[601, 99, 823, 239]）无同区交叠，不能相互印证，"
+        "但该响应强度足以支持局部 Tampered。")
+    assert _same_region_citation_findings(neg_0814, neg_cands) == []
+    neg_cands2 = [
+        {"candidate_id": "c1", "bbox_normalized_1000": [17, 0, 973, 670],
+         "sources": ["trufor"], "per_source": {
+             "trufor": {"mean_response": 0.798, "reliability": 0.435}},
+         "overlap": None},
+    ]
+    neg_024 = (
+        "TruFor 的候选 c1（[17, 0, 973, 670]）响应 0.798，但未达强候选。"
+        "PIM 已测但无同区支持，不影响结论，仍支持局部 Tampered。")
+    assert _same_region_citation_findings(neg_024, neg_cands2) == []
+    # A genuine false joint claim remains flagged.
+    false_claim = (
+        "TruFor 和 PIM 在同一区域重叠，c1 的响应得到两位专家共同支持，"
+        "判为 Tampered。")
+    assert _same_region_citation_findings(false_claim, neg_cands)

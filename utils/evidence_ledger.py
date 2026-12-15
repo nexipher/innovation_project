@@ -39,7 +39,10 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 SENTENCE_SPLIT = re.compile(r"[。；;\n]")
 CLAUSE_SPLIT = re.compile(r"[，,、]")
 # A leading-digit guard keeps ids (E-1a2b), versions (v2) and identifiers out.
-NUMBER = re.compile(r"(?<![A-Za-z0-9_.\-])(\d+(?:\.\d+)?)\s*([%％])?")
+# Scientific notation ("6.3e-05") is one value, not 6.3 followed by a stray id.
+NUMBER = re.compile(
+    r"(?<![A-Za-z0-9_.\-])(?P<num>\d+(?:\.\d+)?)"
+    r"(?:[eE](?P<exp>[+-]?\d+))?\s*(?P<pct>[%％])?")
 COORDINATE_BLOCK = re.compile(r"\[[^\[\]]*\]")
 DIMENSION = re.compile(r"\d+(?:\.\d+)?\s*[×xX*]\s*\d+(?:\.\d+)?")
 # §14.138: legal score intervals / bands such as [0.6,0.8) or 0.6–0.8 are
@@ -240,8 +243,31 @@ def _matches(claim: float, known: float, decimals: int, cap: float) -> bool:
     return abs(claim - known) <= tolerance
 
 
+def _number_value(match, *, divide_percent: bool = True) -> Tuple[float, int]:
+    """Parse one NUMBER match, including scientific notation and percent.
+
+    Returns (value, decimals).  For "6.3e-05" the mantissa has one decimal and
+    the exponent shifts it five places, so the rounding precision in the value
+    domain is six decimals (not one).  For a percent claim the fraction-domain
+    precision is two digits finer, as before.
+    """
+    mantissa = match.group("num")
+    value = float(mantissa)
+    decimals = _decimals(mantissa)
+    exp_text = match.group("exp")
+    if exp_text:
+        exp = int(exp_text)
+        value *= 10.0 ** exp
+        decimals = max(0, decimals - exp)
+    if divide_percent and match.group("pct"):
+        value /= 100.0
+        decimals += 2
+    return value, decimals
+
+
 def _numbers(text: str) -> List[float]:
-    return [float(match.group(1)) for match in NUMBER.finditer(text or "")]
+    return [_number_value(match, divide_percent=False)[0]
+            for match in NUMBER.finditer(text or "")]
 
 
 def _strip_score_intervals(text: str) -> str:
@@ -787,8 +813,8 @@ class Ledger:
             for match in NUMBER.finditer(clause):
                 if not _rule_threshold_context_at(clause, match):
                     continue
-                literal = match.group(1)
-                value = float(literal) / (100.0 if match.group(2) else 1.0)
+                literal = match.group("num")
+                value, _ = _number_value(match, divide_percent=True)
                 if _matches_rule_threshold(value, allowed):
                     continue
                 findings.append({
@@ -956,14 +982,7 @@ class Ledger:
             label = _strict_label(cue, cues)
             strict = label != ""          # "" = the clause calls it no kind of probability
             role = _number_field_role(clause, match)
-            literal = match.group(1)
-            value = float(literal)
-            decimals = _decimals(literal)
-            if match.group(2):
-                value /= 100.0
-                # "93.9%" is displayed to a tenth of a *percent*: the rounding
-                # precision in the fraction domain is two digits finer.
-                decimals += 2
+            value, decimals = _number_value(match, divide_percent=True)
             finding = self._check_number(
                 value, decimals, primary, subjects, strict, label, system_cue, clause,
                 role=role, candidate_ids=cand_ids)
