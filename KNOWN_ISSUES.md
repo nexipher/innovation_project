@@ -813,3 +813,33 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 4. 复用 §14.112 原有 200 张 JPEG-q95、原样本清单及真值，在统一环境下开展单专家、固定调用、自主快判和自主深判完整对照。
 5. 更新 §14.126 的 60 条 SFT 候选轨迹，开展后续 LoRA 微调。
 6. 原 200 张继续作为 Base 与 SFT 的对照评测集，不进入训练集。
+
+## S. §14.141 深判独立 synthesis 生成后的完整问题清单（2026-12-15，实验分支 codex/independent-synthesis，未合 main）
+
+本节为 §14.141 独立 synthesis 实验分支验证后的状态快照（运行时代码提交 `40dbdc1b`，基线 main `f483c2ef`）。正式 main 的 Base 仍为快判 §14.133 + 深判 §14.139（§14.140），本分支不合并 main。12 张代表样本对照均为 JPEG-q95、baseline60 缓存、Qwen3-VL-8B-Instruct Base（`0c351dd0…`）、BF16、greedy、non-thinking；旧对照 8 张来自 focus8 §14.139、4 张来自 §14.138 batch1/2；真值按 `sample_id` 读取 `samples_60.json`。
+
+### S.1 已解决 / 新增工程能力
+
+| 编号 | 项 | 状态 |
+|---|---|---|
+| S-1 | 调查 verdict 与 synthesis 解耦 | **已实现（实验分支）**：`JOINT_VERDICT_JSON` 只保留 verdict/local_manipulation/certainty/primary_evidence/report/suspicious_regions；移除 synthesis guidance/rule 与缺失 synthesis 改写反馈及最终校验中的 synthesis 改写；未用专家解释保留在调查最终 reasoning/report；深判提示 44,569 chars / `8270f418371e3fea`，快判 27,754 / `7d4bfa117fab7a84` 未改。 |
+| S-2 | 冻结裁决后独立多模态 synthesis | **已实现（实验分支）**：仅 deep+local 能力在全部检查/纠错/冻结后调用一次 `Qwen3VLClient.generate_independent_report`；`max_new_tokens=1024`、BF16/greedy/non-thinking、无 Parser/格式重试/工具协议；复用已加载模型；输入仅最终有效信息+原图+实际投递有效专家图（匿名路径映射），不重投历史对话/旧裁决/纠正；12/12 completed、0 截断/0 重试/0 协议违规、冻结字段与证据链保持 12/12。 |
+| S-3 | 失败/无有效裁决处理与统计隔离 | **已实现（实验分支）**：无有效裁决（`no_parseable_conclusion`、`verdict_validation_failed`、非法标签）跳过并记录实际状态；异常/空输出保留原裁决并记录 failed 状态；Uncertain 有效裁决仍生成；快判永不触发；独立 `report_log`/`independent_synthesis_calls`/`counters.synthesis_stage` 与调查 `model_calls`/重试/截断统计分开；调查/合成/总 wall time 分字段记录；回归测试 13 项 + 全量 `pytest -q` 1925 passed/6 skipped。 |
+| S-4 | 本地 HTML 审核工作台 | **已交付（实验分支）**：`sft_data/deep_review_independent_synthesis_14141_20261215/review/index.html`，覆盖 12 张（原图、实际输入专家证据图、测量/区域归属、真值/旧新标签、旧新路径、新 reasoning/report、旧/新 synthesis 并排全文、耗时、自动分析发现）；相对本地图片路径，页面与 65 个图片文件随分支提交，无 ZIP。 |
+
+### S.2 12 张验证暴露的问题 / 剩余风险
+
+| 编号 | 问题 | 本轮证据 | 影响/后续 |
+|---|---|---|---|
+| S-R1 | 调查阶段总体准确率波动 | 总体判对旧 10/12 → 新 9/12；④ 41587e 修对（Real/Not tampered→Fake/Tampered），⑤ 51724a（Real→Uncertain）⑧ 016orig（Fake→Real）退化；局部判对旧 8/12 → 新 9/12（③ 44747e、④ 41587e、⑧ 016orig 修对；⑦ 026e、⑫ Glide 退化）；both 7→8。 | 独立 synthesis 在冻结后调用且冻结字段保持全真，不参与调查；变化归因于调查提示移除旧 verdict synthesis 字段/指导及缺失改写反馈后的行为变化（叠加贪心随机性）。仅 12 张不能证明全量趋势；后续需按用户要求在审核后冻结 Base 并做 200 图统一对照。 |
+| S-R2 | 026orig `evidence_check` 新旧回归 | ⑥ 026orig 新 `evidence_check` failed（旧 pass），触发器为同区引用核对误伤 PIM 独立候选 c4 的“自然结构可解释/排除”说明；不是 synthesis 影响。 | 调查阶段检查器/提示行为回归，需在合 main 前评估是否修复检查器误判或提示措辞；当前只作为已知问题保留，未在本轮改调查逻辑。 |
+| S-R3 | 新独立 synthesis 内部字段/编号泄漏 | 自动检查 2 defect：⑥ 026orig 出现 `local_manipulation` 字段；⑦ 026e 出现内部候选编号 `c1/c2`。 | 虽提示明确禁止内部字段/编号，模型仍可能偶尔泄漏；建议后续在独立 synthesis 提示强化或增加轻量格式检查/重试策略（本轮按用户要求不重写原始输出、不静默改写）。 |
+| S-R4 | 新独立 synthesis 表述/证据精度 warning | 7 warning：③ 44747e、⑧ 016orig 出现“重绘”等编辑过程推测；④ 41587e 末句“图像整体真实但局部被修改”与冻结总体 Fake 存在措辞张力；⑤ 51724a 将 TruFor 强候选阈值写成“0.8+”（实际 strong 规则为响应≥0.75 且可靠性≥0.60）；⑦ 026e（c2 0.8145/0.635 为强候选）与 ⑧ 016orig（c1 0.8955/0.6545 为强候选）却称未发现强候选/强信号；⑫ Glide 泄漏 `confidence_mean/anomaly_peak/high_response_fraction` 字段名。 | 新 synthesis 仍需提示/SFT 对齐：冻结裁决表述口径、强候选事实、原始分数/阈值非概率、内部字段禁用；旧 synthesis 对照 defect/warning 20/8，新 2/7，已无机械照搬/重复/过短问题。 |
+| S-R5 | 旧 synthesis 口径问题（历史对照） | 旧 synthesis 20 defects/8 warnings：内部 `c1`/E-id/协议标签、照搬 report/reasoning（多例 6-gram 0.7–1.0）、长度过短（35–136 CJK 字）。 | 独立 synthesis 已消除机械照搬与过短；旧对照保留作质量对比。 |
+| S-R6 | 调查阶段截断/重试与成本上升 | 新调查截断 2→4、格式重试 3→4（受路径/轮次变化与提示变更影响），调查 tokens 32,082→32,322、调用 67→65；独立 synthesis 额外 +166.20 s（+9.01% 全流程）/+3,518 output tokens/+102,136 input tokens/12 calls；新全流程 1844.88 s（旧 1712.65 s，+7.72%）。 | 独立报告成本可量化且独立记录；是否压缩输入图片/token、减少无谓截断待后续优化，本轮不调整调查 2048 或 prompt 主体。 |
+| S-R7 | 既有深判/SFT 问题仍在 | §14.138/§14.139 既有剩余问题未变：AutoSplice 局部检出、强候选采纳/证据权衡、PIM 自主复核收益、水印/自然结构局部 FP、200 图独立留出未做、SFT 轨迹未更新等。 | 审核通过并冻结双模式 Base 后按 §14.112 原 200 张做完整对照，再更新 §14.126 60 条 SFT 轨迹与 LoRA；原 200 张不入训练集。 |
+
+### S.3 合入建议
+
+- 独立 synthesis 工程链路与测试/审核页已就绪，12/12 独立调用成功、冻结保持 12/12、无协议标签/机械照搬、成本与调查统计分离、快判未触发；**但 12 张总体判对 10→9、026orig 证据引用检查回退、新 synthesis 2 defect/7 warning 未清，且未跑完整 60/200 图**。
+- **结论：本轮不合并 main，保留 `codex/independent-synthesis` 等待用户审核**；审核重点为是否接受移除 verdict synthesis 字段后的调查行为波动、是否先修复 026orig evidence_check 误报与独立 synthesis 内部字段/强候选口径提示，再进行双模式 Base 冻结与 200 图统一对照。交付与入口见 `plan.md` §14.141、`EXPERIMENT_REVIEW.md` §13、`sft_data/deep_review_independent_synthesis_14141_20261215/README.md`。
