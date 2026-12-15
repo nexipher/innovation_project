@@ -304,7 +304,7 @@ def test_pim_region_check_helper_matches_candidate_and_same_region_support():
               "mean_response": 0.9, "reliability": 0.8,
               "per_source": {"trufor": {"mean_response": 0.9, "reliability": 0.8}}}]
     merged = [{"candidate_id": "c1", "sources": ["trufor", "pim"],
-               "bbox_normalized_1000": [0, 0, 100, 1000], "mean_response": 0.9,
+               "bbox_normalized_1000": [0, 0, 102, 1002], "mean_response": 0.9,
                "reliability": 0.8, "overlap": {"mask_iou": 0.6}},
               {"candidate_id": "c4", "sources": ["pim"],
                "bbox_normalized_1000": [700, 100, 1000, 400],

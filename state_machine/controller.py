@@ -427,20 +427,25 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
         }
 
     def _match(bbox):
-        pool = []
-        for item in list(candidates or []) + list(prior_candidates or []):
-            if not isinstance(item, dict) or not item.get("candidate_id"):
-                continue
-            cb = item.get("bbox_normalized_1000")
-            if not (isinstance(cb, list) and len(cb) == 4):
-                continue
-            iou = _bbox_iou(bbox, cb)
-            if iou >= 0.5:
-                pool.append((iou, item))
-        if not pool:
-            return None
-        pool.sort(key=lambda pair: (-pair[0], str(pair[1].get("candidate_id"))))
-        return pool[0][1]
+        # Prefer the freshly built/merged candidate list over the pre-PIM
+        # snapshot: a merged candidate can have a slightly wider union bbox
+        # than the prior TruFor-only entry and carries the authoritative
+        # same-region overlap information.
+        for source_pool in (candidates or [], prior_candidates or []):
+            pool = []
+            for item in source_pool:
+                if not isinstance(item, dict) or not item.get("candidate_id"):
+                    continue
+                cb = item.get("bbox_normalized_1000")
+                if not (isinstance(cb, list) and len(cb) == 4):
+                    continue
+                iou = _bbox_iou(bbox, cb)
+                if iou >= 0.5:
+                    pool.append((iou, item))
+            if pool:
+                pool.sort(key=lambda pair: (-pair[0], str(pair[1].get("candidate_id"))))
+                return pool[0][1]
+        return None
 
     def _same_region_support(candidate):
         if not isinstance(candidate, dict):
