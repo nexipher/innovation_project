@@ -8,6 +8,8 @@
 
 > **§14.134 正式基线更新（2026-12-14，main）**：§14.133 fast 匿名路径基线已通过 §14.134 以 `--no-ff` 合入 main（合并提交 `f7cf5855`，父提交 `4c6fb46b` 与 `0c9d982c`；原实验分支 `codex/fast-anonymous-evidence` 保留于 `0c9d982c`）。当前正式双模式基线：**快判 §14.133**（§14.84 legacy，Qwen3-VL-8B-Instruct `0c351dd0…`、BF16/greedy/non-thinking、`max_new_tokens=1024`、prompt 27,754/`7d4bfa117fab7a84`，FIRST LOOK/LAST CHECK/candidate_exclusion/fast_real_guard 关闭，匿名证据路径；60 图 **53/60**、真图 FP **3/24**、Fake **33/36**、弃权 2、调用 92/均1.53、耗时 1741.4 s；路径 29/60 样本 85/85 匿名 0 泄漏）与 **深判 §14.130**（`max_new_tokens=2048`、prompt 41,654/`c5236351e347a021`、正式评测 `last_check=true,candidate_exclusion=true,first_look=false`；60 图 **53/60**、真图 FP 2/24、Fake 33/36、弃权 3、局部 T 9/18、局部 FP 4/42、both 36/60、调用 126/均2.10、耗时 7509.5 s；路径 129/129 匿名 0 泄漏）。两种模式共用 PROBE/TruFor/PIM 三专家及匿名路径机制，保留各自提示词/调用策略/开关。快判匿名化后总体由旧 §14.111 的 52/60 变为 53/60，但 10 张变化样本首次生成分歧均在接收路径之前（相同 prompt、路径 token 0/0），不能将准确率变化直接归因匿名化；历史不同环境耗时仅作参考。历史 200 图路径风险与未解决项（深判复核动作权限冲突等）见 `KNOWN_ISSUES.md` §L/§M；§14.134 仅合并/文档，未开展修复、200 图、评测或 SFT。历史章节中“fast 尚未匿名/待合并”为 §14.131/§14.133 时点记录。详见 `plan.md` §14.133–§14.134、`KNOWN_ISSUES.md` §L/§M、`sft_data/fast_anonymous_14133_20261214/analysis/report.md`。
 
+> **§14.136 实验分支更新（2026-12-15，`codex/deep-review-preserve-coverage`，运行提交 `989a0556`，未合 main）**：选择性迁入 §14.135 统一复核动作权限与只读候选/复核审计，保留 §14.130 main 覆盖判断、覆盖/复核原文、系统提示、阈值/候选强度/工具策略；旧 5 个复核权限冲突轮→0，正常复核 prompt_text 与 main 一致（83/102 轮主路径原文、13 轮 local_closing 必要适配、6 轮 final 无调用提示）。12 代表样本 12/12、0 冲突、0 仅 PROBE、局部覆盖 12/12；C 与 A 11/12 一致 + 026 edited 改善。60 图：总体 52/60（A53/B48）、弃权3、真图FP3/24（A2/B1）、Fake33/36、局部T10/18（A9/B3）、局部FP6/42（A4/B0）、both37/60（A36/B5）、bbox/pixel IoU .3899/.3465（A .354/.317）、调用134/PIM17（A126/9）、局部覆盖60/60（B17/60）、仅PROBE0（B43）、coverage failed3（A2/B44）、权限冲突0（A5）。候选审计：强候选18/17，采纳11（61.1%）/10样本（58.8%）；无强候选仍Tampered6（3真编辑+3FP）；复核无新证据降级事件1（026e 中间后恢复，最终降级0）；未完成局部直接结案0/60（B启发式43）。相对 A 仅3张变化：026e 局部改善、MNW0879 新真图FP、Firefly20aff 新局部FP；有条件建议合入 main，详见本文件 §8（§14.136）、`plan.md` §14.136、`KNOWN_ISSUES.md` §N、`sft_data/deep_review_preserve_coverage_14136_20261215/analysis/report.md`。
+
 ---
 
 ## 0. 执行摘要
@@ -506,5 +508,46 @@
 
 - 本复盘（§14.131 时点）仅读取现有 git/数据/日志，未运行模型、未重跑评测、未训练、未修改运行时、未合并 main；后续 §14.132 合并深判 §14.130、§14.134 合并快判 §14.133 已另行执行，历史章节保留时点口径。  
 - 历史 records/traces 与 plan 的数字可能存在口径差异（如 LFS/旧口径完整路径/IoU 旧口径/硬件差异）；文中已标注分母与来源；引用时以对应运行目录 records 和 plan 原始表为准。  
-- 关键新核对（本轮从实际 records/traces 计算）：§14.115 R 局部覆盖 46/60（编辑 15/18、未编辑 31/42），局部 Uncertain 33/60，局部 FP0/42 中 11/42 未测；§14.130 F 局部覆盖 60/60，局部 FP4 中 2 张落在 R 已测未编辑样本（SD15、026 orig）、2 张落在 R 未测样本（Glide、04 auth）；R/F 总体改判 12 张、局部改判列表与 §4.3 一致；F 强档 local_closing 事件 17 次（9 `tampered_without_strong_candidate`、8 `measured_tool_reported_missing`），6 张最终局部 T 在强档警告后仍保留，1 张 026 edited 服从降为 Uncertain。上述数字来自 `full60_rep14_115_20261212/records.json`、`deep_base_14130_20261214/F60/batch{1,2}/records.json` 与对应 traces。  
+- 关键新核对（本轮从实际 records/traces 计算）：§14.115 R 局部覆盖 46/60（编辑 15/18、未编辑 31/42），局部 Uncertain 33/60，局部 FP0/42 中 11/42 未测；§14.130 F 局部覆盖 60/60，局部 FP4 中 2 张落在 R 已测未编辑样本（SD15、026 orig）、2 张落在 R 未测样本（Glide、04 auth）；R/F 总体改判 12 张、局部改判列表与 §4.3 一致；F 强档 local_closing 事件 17 次（9 `tampered_without_strong_candidate`、8 `measured_tool_reported_missing`），6 张最终局部 T 在强档警告后仍保留，1 张 026 edited 服从降为 Uncertain。上述数字来自 `full60_rep14_115_20261212/records.json`、`deep_base_14130_20261214/F60/batch{1,2}/records.json` 与对应 traces。
 
+## 8. §14.136 深判复核权限修复与调查行为保持实验（2026-12-15，实验分支，未合 main）
+
+> 分支 `codex/deep-review-preserve-coverage`（自 `origin/main` `0fe9de2d`）；运行提交 `989a0556`；数据/报告 `sft_data/deep_review_preserve_coverage_14136_20261215/`。未改快判、未精简深判系统提示、未改阈值/预算/策略、未做 synthesis/SFT/200图、未合并 main。
+
+### 8.1 选择性迁入与 main 保留
+
+- 迁入 §14.135：`review_entries` → `_review_permission_decision` 统一权限、`review_permission_pending`/`turn_protocol_mode`、final 权限拒绝工具调用、normal/final 格式重试继承、只读 `review_action_permission_audit`/`candidate_adoption_audit`（并新增未完成局部调查直接结案 flag+raw reason、按裁决轮 tools_measured/local_measurement_present、按复核轮 tools_measured_before/new_tools_after、无新证据降级至 Uncertain/Not tampered 分类）、测试/分析工具。
+- 保留 main：未迁入 §14.135 action-free coverage/通用“可自主选择补测或重新结案”footer；normal 权限 coverage_review 使用 main `coverage_note` 全文，closing_consistency/closing_gap/candidate_exclusion 原文与 review_notes 合并方式不变；删除 `local_closing` 独断 `status_rewrite_pending`，纯状态/引用修正仍 final 且保留原文；实质候选强度疑点有可调用局部工具+预算时 normal，保留全部 main 修正并增加可用工具/跳过调查理由要求；新增仅 final 使用的 `coverage_final_note`（无调用标签/指令，保留 main 语义：不能把未测量当作已调查/非法局部值）。保留 main 阈值、候选强度、专家策略、系统提示、最终标签门、fast 路径。
+
+### 8.2 12 张代表样本验证
+
+12/12 完成、0 failures、0 refused/冲突、0 仅 PROBE、12/12 局部专家覆盖、覆盖检查全部 pass/pass_after。C 与 A 在 11/12 结论一致，026 edited 改善（A Fake/Uncertain→C Fake/Tampered）；B 多数样本直接重写为 Uncertain/仅 PROBE。重点差异：MNW0808 C Real/Not（probe>trufor>pim；normal coverage retest trufor、local_closing+candidate_exclusion normal retest pim）；Columbia canonxt15 authentic Real/Not；EB016 original Uncertain/Not（2 次 retest）；EB024 original Fake/Not；045e Fake/Uncertain（retest pim）；44747e Fake/Not（retest trufor，强候选仍未采纳）；67476e Fake/Tampered；024e Fake/Tampered（retest pim）；016e Fake/Tampered（新跳过理由要求下 retest pim，避免 B 双错）；026e Fake/Tampered（改善）；columbia13e Fake/Tampered（retest trufor）；Glide Fake/Tampered（与 A 同旧 FP，非新增）。逐图首次结案/反馈原文/normal-final 权限/模型理由/调用路径/候选表见 `analysis/valid12_comparison.md`。
+
+Prompt_text 对照（实际 trace `model_calls.prompt_text`）：系统 prompt 均 41,654 chars / sha256 `c5236351e347a021b7fd5da8340df686c04a6e9954383adc4b35dc7a267af500`；C 102 复核轮全部反馈在 prompt_text 中（102/102）；83 轮 normal 主路径保留 main 关键措辞；13 轮 normal local_closing 为必要适配（保留全部 main 修正+可用工具+跳过理由要求）；6 轮 final 无调用提示/标签（`final_forbidden_violations=0`）；通用 §14.135 footer 0 轮（B 91/91 轮带该 footer、88/91 带“可自主选择补测”）。A 旧 5 个冲突轮（MNW0808、Columbia canonxt15 authentic、EB016 original、EB024 original、045 edited）→C 0。
+
+### 8.3 60 图回归（A §14.130 / B §14.135 / C §14.136）
+
+| 指标 | A | B | C |
+|---|---:|---:|---:|
+| 总体判对 / 弃权 / 判错 | 53 / 3 / 4 | 48 / 8 / 4 | **52 / 3 / 5** |
+| 真图 FP / Fake 检出 | 2/24 / 33/36 | 1/24 / 29/36 | **3/24 / 33/36** |
+| 局部 T / 局部 FP / both | 9/18 / 4/42 / 36 | 3/18 / 0/42 / 5 | **10/18 / 6/42 / 37** |
+| bbox / pixel IoU | .3540 / .3169 | .1640 / .1423 | **.3899 / .3465** |
+| 调用 / PIM / 双局部样本 | 126 / 9 / 9 | 78 / 4 / 4 | **134 / 17 / 17** |
+| 首调 probe/trufor/pim；单/双/三专家 | 57/3/0；2/50/8 | 57/3/0；45/12/3 | **57/3/0；2/42/16** |
+| 仅 PROBE 结案；局部覆盖/编辑覆盖 | 0；60/60/18/18 | 43；17/60/6/18 | **0；60/60/18/18** |
+| 截断/重试/exhausted；protocol违规 | 4/7/0；0 | 11/13/0；1 | **4/7/0；0** |
+| 复核权限冲突轮；coverage failed/joint | 5；2/3 | 0；44/47 | **0；3/4** |
+| 最终标签冲突；未完成局部直接结案 | 0；0(启发式) | 0；43(启发式) | **0；0** |
+| 轮次/tokens/耗时s | 303/154264/7509.5 | 244/137671/6244.2 | **310/155968/7763.4** |
+
+- 五数据集 C（A 对照）：AutoSplice 8/12 同 A（局部T1/6、both4/12）；Columbia 10/12 同 A（调23 vs22）；EditBench 11/12 同 A，局部T4/6（A3）、both8/12（A7）、IoU .3262(A.2184)；GenImage 12/12 同 A（局部FP2/12）；MNW 11/12（A12），真图FP1(A0)、局部FP2(A0)、调用30(A27)。四类别 C 对/弃权/局T/局FP：real_photo 19/24,2,0,2；pure_ai 17/18,1,0,4；real_base_edit 10/12,0,6,0；ai_base_edit 6/6,0,4,0。
+- 变化仅3样本：026 edited 局部T/both/IoU改善（A Fake/Uncertain→C Fake/Tampered）；Firefly20aff4 新局部FP（PIM-only c4 0.925 强响应采纳，Fake/Uncertain→Fake/Tampered）；MNW0879 新真图FP（非强候选经补测 PIM 后仍 Fake/Tampered，A Real/Uncertain）。其余57/60 verdict/local 与 A 相同。
+
+### 8.4 复核与候选审计结论
+
+- 复核：C 102轮/129检查项与 A 102消息/129检查项分布几乎一致（C 17/57/30/8/17；A 17/57/29/9/17）；允许补测96/只重写6；模型实际补测67轮/56样本、重写35（A main下一动作 call59/verdict43；B 14/77）；0拒绝/0不匹配/0冲突。6 rewrite-only 明细见 `review_permission_audit.md`。coverage failed3（canonxt19e edit_process_claim、081e cross_task_mutual_validation、MNW0857 overall_real_with_whole_fake_evidence）及 joint4（含016orig certainty），均非局部未测类缺口。
+- 候选：164候选/58样本；强候选18/17样本，采纳11(61.1%)/10样本(58.8%)（A 9/17=52.94%/8=50%；B 3/5）；7候选/7真Tampered正确采纳（Columbia 04/13/18/canonxt11/canonxt19e + EB081e/026e），4候选/3未编辑误采纳（SD15 c1/c2、Firefly PIM-only .925、026orig 水印区强候选）；强候选未采纳7（41587e/44747e 两真编辑仍被自然解释忽略 + 5 未编辑）；无强候选仍Tampered6（67476e/016e/024e 真T + Glide/Columbia04auth/MNW0879 FP）；复核无新证据降级事件1（026e round0 初Tampered→Uncertain，随后 coverage retest trufor 强候选恢复 Tampered；最终降级0，B最终2）；候选强度复核9轮；未完成局部调查直接结案0/60（审计完整且不改行为）。
+- 编辑漏检（18）：C漏8（A漏9/B漏15）——类别1未调用局部0（B11）；类别2调用未命中3（63067e/51724e/55762e，IoU≤.048）；类别3命中弱3（canonxt15e/045e/110e）；类别4强命中未采纳2（44747e/41587e）；类别5最终降级0（026e恢复）；类别6其他0。C仅比A恢复026e，其余8漏与A相同。
+- 未编辑FP/误报来源（42）：C局部FP6（A4/B0）= A原有4（SD15 强 TruFor 太阳镜框、Glide PIM-only .838、026orig 水印强候选、Columbia04auth 非强仍Tampered）+ 新2（Firefly20aff PIM-only .925 强档误报；MNW0879 无强候选仍Tampered）。启发式来源标签（40个有候选/FP未编辑图）：水印/文字/logo 28、自然边缘/纹理 35、生成纹理/光照 6、反射2、PIM-only 12（多标签）；B 因39/42未局部测量，FP0不可比。专家改进（水印/物体边界/PIM-only 假热区与可靠性）、证据投递（分档/同区支持/候选位置）、控制器（非强Tampered软复核/最终记录；权限冲突已修）、SFT（强候选采纳 vs 自然结构反例、非强降级、水印/反射排除）分工详见 `analysis/unedited_fp_sources.md` 与报告 §7。
+- **结论与建议**：核心目标（权限冲突清零、main覆盖语义与调查保持、自主工具选择）达成；局部覆盖/局部T/both/IoU与强候选采纳改善，代价 overall53→52、真图FP2→3、局部FP4→6（新MNW0879/Firefly20aff及既有FP）。**有条件建议合入 main**（若要求总体不降先复核这两例）；main 当前正式基线仍快判 §14.133 + 深判 §14.130，本轮未合并 main。详见 `sft_data/deep_review_preserve_coverage_14136_20261215/analysis/report.md`、`conclusion.md`。

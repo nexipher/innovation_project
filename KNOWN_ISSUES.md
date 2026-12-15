@@ -512,6 +512,8 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 
 ## L. §14.134 正式双模式基线合并后的完整问题清单（2026-12-14）
 
+> 注：§14.136 实验分支（`codex/deep-review-preserve-coverage`）的结果与按原编号更新的完整问题状态见本文末尾 **§N**；本节保留 §14.134 时点记录。
+
 本节按 §14.130 深判正式 Base、§14.133 快判正式 Base、§14.131 历史复盘及 §14.132/§14.134 合并结果重新整理当前问题清单。**G–K 与更早的 H/I/J/K、A–F 条目原样保留为历史记录**；同类问题在此合并映射，不重复开新编号，原编号仍可追溯。§14.134 已将 `codex/fast-anonymous-evidence`（`0c9d982c`）合并入 main（合并提交 `f7cf5855`），确立 §14.133 为正式快判基线、§14.130 为正式深判基线。完整实验依据见 [`EXPERIMENT_REVIEW.md`](EXPERIMENT_REVIEW.md)、`plan.md` §14.130–§14.134、`sft_data/fast_anonymous_14133_20261214/analysis/report.md`。
 
 ### L.1 状态总览
@@ -609,3 +611,42 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - **M-R6 未开展项**：§14.133 未改 deep controller/复核权限、未跑 200 图、未做 synthesis/SFT/其他策略实验；§14.134 仅完成合并与文档更新，上述项目继续暂不开展。
 
 > 历史编号与更早解决记录仍见上文 §A–§F、§G–§K；本节只汇总当前正式基线后仍需关注的事项。
+
+
+## N. §14.136 深判复核权限修复与调查行为保持后的完整问题清单（2026-12-15，实验分支，未合 main）
+
+本节按原编号（L-A1…L-E5）完整更新 §14.136 实验分支（`codex/deep-review-preserve-coverage`，自 `origin/main` `0fe9de2d`；运行提交 `989a0556`）后的状态。该分支选择性迁入 §14.135 统一复核权限与只读审计，保留 main 覆盖判断/文案/系统提示/阈值/工具策略；未改快判、未精简深判提示、未调阈值/专家策略/预算、未做独立 synthesis/SFT/200图、未合并 main。完整依据见 `sft_data/deep_review_preserve_coverage_14136_20261215/analysis/{report.md,conclusion.md,valid12_comparison.md,review_permission_audit.md,prompt_text_audit.md,candidate_adoption_audit.md,edited_miss_causes.md,unedited_fp_sources.md}`、`plan.md` §14.136、`EXPERIMENT_REVIEW.md` §8（§14.136）。
+
+### N.1 状态总览（原编号完整清单）
+
+| 编号 | 问题 | §14.136 后状态 | 本轮依据/结果 |
+|---|---|---|---|
+| L-A1 | 深判/快判匿名证据路径与真实/显示路径映射 | **已解决（工程，main 沿用）** | C 配置/提示/匿名路径沿用；60 图未改路径机制；fast 未改（§14.133 85/85 匿名） |
+| L-A2 | 稳定候选 ID、候选归属与同区证据引用 | **已解决（工程，main 沿用）** | 候选审计 164 候选/58 样本完整记录 candidate_id/bbox/evidence/per_source/同区支持；原候选合同未改 |
+| L-A3 | 最终标签一致性校验，不静默修改模型裁决 | **已解决（工程）；最终门独立运行** | C 60 图最终标签冲突 0、`verdict_validation_non_pass` 0、最终门降级 0；控制器不改标签；L-E1 真实冲突触发仍未验证 |
+| L-A4 | normal/final 协议分离及权限一致性 | **已解决（工程）；§14.136 统一复核权限达成** | C 102 复核轮：允许补测96/只重写6、模型补测67轮/56样本、重写35、0 拒绝、0 protocol_permission_mismatch、0 权限冲突（A旧5→C0）；6 final 轮无调用提示/标签（`final_forbidden_violations=0`）；83 normal 主路径保留 main 措辞、13 local_closing 必要适配；格式重试继承权限测试通过；`format_exhausted=0` |
+| L-A5 | 已测工具被错误描述为未测量 | **已解决（工程）** | C local_closing 反馈保留 main 修正句（measured_tool_reported_missing 状态修正轮均为 rewrite-only/final 或与实质复核合并保留全部修正）；normal 13 轮 local_closing 适配保留全部 main 修正与跳过理由要求；无已测误报残留 |
+| L-P1 | 快判路径匿名化 | **已解决（§14.133；main）** | 本轮未改快判；fast 基线保持 53/60、FP3/24、Fake33/36、弃权2、调用92、路径 85/85 匿名；无新 fast 回归 |
+| L-P2 | 深判复核动作权限冲突、强候选采纳与降级审计 | **工程冲突已修复并验证（实验分支未合 main；有条件建议合入）** | A旧5冲突轮（含045e）→C0；12 代表样本 12/12、0冲突、0仅PROBE、12/12局部覆盖，C与A 11/12同+026e改善；C 60图恢复局部覆盖60/60、局部T10/18(旧9)、both37/60(旧36)、IoU .3899/.3456(.354/.3169)，强候选审计/未完成局部调查审计完整且不改行为；但C overall52/60(旧53)、真图FP3/24(旧2)、局部FP6/42(旧4)，见N.2 |
+| L-P3 | 普通决策轮截断/格式重试与重复提示风险 | **部分解决/保持基线** | C 截断4、格式重试7、protocol_violations0、exhausted0 与 A 相同（B 11/13/1）；未新增截断退化；MNW 0857 等长样本仍存在；fast §14.133 1截断/13重试未改 |
+| L-P4 | AutoSplice 检出不足 | **仍待处理（C 与 A 同）** | C AutoSplice 8/12、局部T 1/6（67476e）、both4/12（与A同）；漏检 63067e 类别2（调用未命中）、51724e/55762e 类别2、41587e 类别4（强命中未采纳）；fast 8/12 未改；属专家定位/模型采纳混合 |
+| L-P5 | 强候选采纳、证据降级及中低可靠性判断不稳定 | **部分改善/仍有残余；新增只读审计字段** | C 强候选18/17样本（A17/16），采纳11/18=61.1%、样本10/17=58.8%（A 52.94%/50%、B60%）；7候选/7真编辑正确采纳；4候选/3未编辑误采纳（SD15x2、Firefly20aff PIM-only .925、026orig水印）；强候选未采纳7（41587e/44747e 两真编辑仍被自然解释忽略 + 5未编辑）；无强候选仍Tampered6（3真T+3FP含新MNW0879）；复核无新证据降级事件1（026e 中间降级后经 retest 恢复，最终降级0；B最终2）；最终标签门0；未改阈值/候选强度定义，审计完整 |
+| L-P6 | PIM 主动复核不足 | **部分改善（实验分支）** | C PIM 调用17（A9/B4）、双局部样本17（A9/B4）、实际补测67轮/56样本（B14/12）；local_closing+candidate_exclusion 统一 normal 允许补测 PIM（MNW0808 补PIM、016e 补PIM 保持Tampered等）；仍不强制PIM、fast PIM12/首调3未改；PIM-only 强档 Firefly20aff 新FP待校准 |
+| L-P7 | 局部误报/深判真图 FP/快判真图 FP | **仍待处理（C 局部FP/真图FP 较 A 增）** | C 局部FP 6/42（A4/B0）、真图FP 3/24（A2/B1）、Fake检出33/36（与A同）；A原4FP（SD15、Glide、026orig、Columbia04auth）保留+新2（Firefly20aff PIM-only .925；MNW0879无强候选仍Tampered并致Real→Fake/Tampered）；验收目标 `deep局部FP≤2/42`,`deep真图FP≤1/24` 未达；fast 真图FP3/24未改 |
+| L-P8 | 深判提示词/状态反馈冗长、规则重复 | **待处理（本轮按约束未精简提示）** | deep prompt 41,654 chars/`c5236351e347a021` 未变；C 保留 main 正常复核措辞（83轮主路径）+13轮 local_closing 必要适配，无通用弱化 footer；review触发分布与A几乎一致（129检查项）；未做提示精简 |
+| L-P9 | synthesis 尚未独立生成；SFT 轨迹未适配最新 Base | **待处理（本轮未开展）** | 未做独立 synthesis/SFT/LoRA；本轮 18编辑漏检/42未编辑FP归因、候选级审计表可供后续配对/阶段 SFT |
+| L-E1 | 最终一致性门在真实冲突样本上的纠正路径未验证 | **仍待实验验证** | C 60图 final_label_conflicts0、最终门降级0、`verdict_validation_non_pass`0；12代表样本验证的是 LAST CHECK 权限统一/解析一致性而非最终门触发；定向测试覆盖纠正/拒绝调用/预算耗尽；生产分布仍0触发 |
+| L-E2 | eb110 候选裁剪差异 | **仍待实验验证** | 本轮未单独裁剪复核；C eb110 original Fake/Not tampered、edited Fake/Uncertain（局部漏）；未补充裁剪结论 |
+| L-E3 | 历史完整路径/历史版本审计与独立评测需求 | **部分解决（历史风险保留）** | deep §14.130/§14.136 与 fast §14.133 60图匿名路径；历史 200图快判106张完整路径/46类别及旧 deep/fixed 记录未重跑，保留旧风险 |
+| L-E4 | 200 图规模泛化与独立留出评测 | **待实验验证（本轮未开展）** | 旧 200 图 fast160/deep156/fixed166（旧路径/环境）未重跑；独立留出未做 |
+| L-E5 | 历史 GPU/软件环境未记录 | **已记录，部分解决** | C valid12/batch1/2 run_meta 记录 RTX4080 SUPER 32,760 MiB、torch2.5.1+cu124、cuda12.4、transformers5.14.0、cuDNN90100、Python3.12.3、模型 revision/snapshot/shard sha；历史 §14.111 等仍缺失 |
+
+### N.2 §14.136 残余问题与后续方向
+
+- **N-R1 新增/既有局部与真图 FP（主要残余）**：C 局部FP6/42、真图FP3/24。新增两例：`mnw__Real__DIV2K_valid_HR__0879__q95`（Real/Not tampered）：TruFor 非强候选（c1 0.765/0.410 等）+ PIM 0.549，无强候选；local_closing normal 允许补测 PIM 后模型仍维持 Fake/Tampered，旧 A 为 Real/Uncertain；属模型未遵守候选强度复核（软复核/last_check 去重后接受）并造成总体 FP。`mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95`（Fake/Not tampered）：PIM-only c4 0.924755 达 PIM-only 强档（≥.90）被模型采纳为 Tampered，构成局部 FP；属 PIM-only 强档误报（本轮按要求未调阈值/专家策略）。既有 FP：SD15 TruFor 强边界（太阳镜框）、Glide PIM-only 0.838 全物体响应、026 original 水印强候选、Columbia04auth 非强仍Tampered。后续：离线候选分级表评估 PIM-only 强档/同区支持条件、水印/边界反例交付、SFT 非强候选降级与 PIM-only 谨慎；不改基线阈值则至少记录并复核。
+- **N-R2 强候选未采纳仍存在**：`41587 edited`（c1 0.877/0.777）、`44747 edited`（c1 0.903/0.814）仍被模型用自然车头/毛发解释（specific_rule_hit/exclusion_basis_only）；与 A 相同，属模型证据采纳/SFT 重点配对（强候选 vs 自然解释边界）。
+- **N-R3 专家定位/弱证据漏检**：`63067e/51724e/55762e` 已调用 TruFor 但候选未命中真实编辑区（bbox/pixel IoU 最高.001–.048）；`canonxt15e/045e/110e` 命中但响应/可靠性不足或模型不采纳。分别对应专家热图覆盖、候选锚定/可靠性校准；非控制器权限问题。
+- **N-R4 少量覆盖/措辞/certainty 残留**：C coverage failed 3/60、joint issues4/60（A 2/3）：`canonxt19 edited` edit_process_claim、`081 edited` cross_task_mutual_validation、`MNW0857` overall_real_with_whole_fake_evidence、`016 original` certainty must be null；均无未完成局部测量缺口（`unfinished_local_investigation_direct_close=0`、无仅PROBE结案）。未改覆盖语义；后续结合提示精简/SFT 处理文本一致性。
+- **N-R5 成本与格式**：C 调用134（+8 vs A）、PIM17（+8）、turns310（+7）、tokens155,968（+1,704）、耗时7763.4 s（+253.9s/+3.4%），截断4/重试7/协议违规0 与 A 相同；增加来自真实补测收益（局部覆盖恢复、局部T+1/both+1/IoU提升），仅可接受小幅成本；MNW0857 等长样本仍需关注。
+- **N-R6 未开展与合入状态**：`codex/deep-review-preserve-coverage`（`989a0556` + 本轮数据/文档提交）仅实验分支交付，未推送/未合并 main（完成时推送实验分支）；快判、深判系统提示、阈值/专家策略/预算均未改；独立 synthesis/SFT/200图未做。**合入建议：有条件建议合入 main**——权限冲突5→0、main覆盖/调查行为保持且局部T/both/IoU/强候选采纳改善；合并说明需记录 overall53→52、真图FP2→3、局部FP4→6（N-R1）；若团队要求总体不降，先复核 MNW0879/Firefly20aff 后再合。
+- **N-R7 审计只读**：`candidate_adoption_audit`/`review_action_permission_audit` 不改变输入/决策/标签由 `test_audit_fields_present_and_do_not_change_decisions` 验证；`heuristic_note` 声明关键词/既有规则仅离线筛选，自然结构解释对错保留原文供人工判断。

@@ -110,15 +110,31 @@ def main():
     for arm, p in (
             ('A_14_130', ROOT / 'sft_data/deep_base_14130_20261214/F60/batch1/run_meta.json'),
             ('C_14_136', NEW / 'batch1/run_meta.json')):
+        text = None
+        chars = sha = None
         if p.exists():
             m = json.loads(p.read_text(encoding='utf-8'))
-            sys_hashes[arm] = {
-                'chars': (m.get('prompt') or {}).get('chars'),
-                'sha256': (m.get('prompt') or {}).get('sha256'),
-                'text_sha256': hashlib.sha256(
-                    ((m.get('prompt') or {}).get('text') or '').encode('utf-8')
-                ).hexdigest() if (m.get('prompt') or {}).get('text') else None,
-            }
+            chars = (m.get('prompt') or {}).get('chars')
+            sha = (m.get('prompt') or {}).get('sha256')
+            text = (m.get('prompt') or {}).get('text')
+        if not text and arm == 'A_14_130':
+            tp = ROOT / 'sft_data/deep_base_14130_20261214/prompt_deep.txt'
+            if tp.exists():
+                text = tp.read_text(encoding='utf-8')
+                chars = len(text)
+                sha = hashlib.sha256(text.encode('utf-8')).hexdigest()[:16]
+        if not text and arm == 'C_14_136':
+            tp = NEW / 'batch1/prompt_deep.txt'
+            if tp.exists():
+                text = tp.read_text(encoding='utf-8')
+                chars = len(text)
+                sha = hashlib.sha256(text.encode('utf-8')).hexdigest()[:16]
+        sys_hashes[arm] = {
+            'chars': chars,
+            'sha256': sha,
+            'text_sha256': hashlib.sha256(text.encode('utf-8')).hexdigest()
+            if text else None,
+        }
     payload = {
         'schema': 'deep_review_14136_prompt_text_audit/1',
         'summary': dict(summary),

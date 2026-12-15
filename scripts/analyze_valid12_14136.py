@@ -178,6 +178,9 @@ def arm_info(record, root):
                 'model_protocol_mode': protocols.get(next_idx),
                 'model_verdict': nv.get('verdict'),
                 'model_local_manipulation': nv.get('local_manipulation'),
+                'model_reasoning': Parser.parse_reasoning(next_raw) or '',
+                'model_report': nv.get('report'),
+                'model_synthesis': nv.get('synthesis'),
                 'model_output': next_raw,
                 'called_tools': [n for n, _ in Parser.executable_calls(
                     next_raw, {'probe', 'trufor', 'pim'})],

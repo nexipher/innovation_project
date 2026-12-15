@@ -28,9 +28,9 @@ DIRS = {'A_14_130': (A_DIR, ROOT), 'B_14_135': (B_DIR, B_ROOT),
         'C_14_136': (C_DIR, ROOT)}
 
 ALLOW_PHRASES = (
-    '只输出一个', '<call_x>', '<call_trufor>', '<call_pim>', '<call_probe>',
-    '请先调用', '请先输出一个局部', '若需要补测', '若要补测', '请先做一次补测',
-    '若这次测量可能改变', '若你认为它能补足', '你可以自主选择补测')
+    '只输出一个', '请先调用', '请先输出一个局部', '若需要补测', '若要补测',
+    '请先做一次补测', '若这次测量可能改变', '若你认为它能补足',
+    '你可以自主选择补测')
 
 
 def load_json(path):
@@ -339,20 +339,31 @@ def candidate_audit_reports(records, traces, rows):
             if (a.get('summary') or {}).get(
                 'final_tampered_without_cited_strong_candidate')}),
         'tampered_downgraded_after_review': sum(
-            (a.get('summary') or {}).get('tampered_downgraded_after_review', 0)
+            len(a.get('downgrade_events_after_review') or [])
             for a in audits.values()),
         'tampered_downgraded_after_review_without_new_evidence': sum(
-            (a.get('summary') or {}).get(
-                'tampered_downgraded_after_review_without_new_evidence', 0)
-            for a in audits.values()),
+            1 for a in audits.values()
+            for ev in (a.get('downgrade_events_after_review') or [])
+            if ev.get('downgraded_without_new_evidence')),
         'tampered_downgraded_after_review_without_new_evidence_to_uncertain': sum(
-            (a.get('summary') or {}).get(
-                'tampered_downgraded_after_review_without_new_evidence_to_uncertain', 0)
-            for a in audits.values()),
+            1 for a in audits.values()
+            for ev in (a.get('downgrade_events_after_review') or [])
+            if ev.get('downgraded_without_new_evidence')
+            and ev.get('to_local') == 'Uncertain'),
         'tampered_downgraded_after_review_without_new_evidence_to_not_tampered': sum(
-            (a.get('summary') or {}).get(
-                'tampered_downgraded_after_review_without_new_evidence_to_not_tampered', 0)
-            for a in audits.values()),
+            1 for a in audits.values()
+            for ev in (a.get('downgrade_events_after_review') or [])
+            if ev.get('downgraded_without_new_evidence')
+            and ev.get('to_local') == 'Not tampered'),
+        'tampered_downgraded_after_review_still_not_tampered_final_samples': sorted(
+            sid for sid, a in audits.items()
+            if (a.get('downgrade_events_after_review') or [])
+            and (a.get('summary') or {}).get('final_local_manipulation')
+            in ('Uncertain', 'Not tampered')),
+        'tampered_downgraded_events': [
+            {'sample_id': sid, **ev}
+            for sid, a in audits.items()
+            for ev in (a.get('downgrade_events_after_review') or [])],
         'tampered_downgraded_after_final_validation': sum(
             (a.get('summary') or {}).get(
                 'tampered_downgraded_after_final_validation', 0)
