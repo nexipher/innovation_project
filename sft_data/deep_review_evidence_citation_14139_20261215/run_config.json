@@ -1,0 +1,41 @@
+{
+  "schema": "deep_review_14139/1",
+  "plan_section": "§14.139 最终证据引用一致性修复",
+  "branch": "codex/deep-review-preserve-coverage",
+  "base_main_commit": "0fe9de2d",
+  "previous_experiment_commit": "6db448d8",
+  "runtime_commit_plan": "d8ebbb35",
+  "controller_model": "Qwen3-VL-8B-Instruct Base (no LoRA), revision 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "decoding": {
+    "dtype": "bfloat16",
+    "temperature": 0.0,
+    "do_sample": false,
+    "max_new_tokens": 2048,
+    "inference_mode": "non-thinking",
+    "first_look": false,
+    "last_check": true,
+    "candidate_exclusion": true
+  },
+  "tools": ["probe", "trufor", "pim"],
+  "anonymous_evidence_paths": true,
+  "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "prompt_expected": {
+    "chars": 44752,
+    "sha16": "bfe6923235173c17"
+  },
+  "focus8_samples": [
+    "eb_gen_016_letter_style_real__original",
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+    "mnw__Real__DIV2K_valid_HR__0879__q95",
+    "autosplice__44747__edited",
+    "eb_gen_024_cat__edited",
+    "eb_gen_026_bird__edited",
+    "eb_gen_026_bird__original",
+    "columbia__canong3_kodakdcs330_sub_13__edited"
+  ],
+  "notes": [
+    "This round focuses on structured suspicious_regions citation consistency only; no changes to fast mode, thresholds, candidate merge IoU, cropping, prompt subject, synthesis, SFT or 200-image evaluation.",
+    "Compare against §14.138 C records/traces under sft_data/deep_review_delivery_14138_20261215.",
+    "Full 60-image run is not repeated in §14.139."
+  ]
+}

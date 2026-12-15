@@ -501,6 +501,122 @@ def _tool_phrase(issue: dict, fallback: str) -> str:
     return tags or fallback
 
 
+def coverage_final_note(issues: Iterable[dict],
+                        registry: Optional[CapabilityRegistry] = None) -> str:
+    """Rewrite-only coverage feedback for a final-permission review turn.
+
+    Used only when the controller has decided there is no applicable callable
+    expert or no remaining budget.  It keeps the main coverage standards but
+    contains no tool-call instruction/tag so prompt, parser and controller
+    agree on a rewrite-only turn.  The normal coverage_note is unchanged.
+    """
+    issues = list(issues or [])
+    lines = [
+        "[System: 证据覆盖检查（仅重写裁决轮）：以下分项、总体标签关系或措辞"
+        "没有得到本会话的测量支持，且当前没有可用于补测的适用工具或剩余预算。"
+        "本轮不要输出工具调用；请在不伪造测量、不把未测量写成已调查的前提下"
+        "修正以下问题，并如实说明测量缺失或限制。"
+    ]
+    for issue in issues:
+        code = issue.get("code")
+        if code == "overall_not_fake_with_local_tampered":
+            lines.append(
+                "- local_manipulation=Tampered，但总体 verdict 不是 Fake。"
+                "项目规则要求局部确认 Tampered 时总体必须是 Fake。请把总体"
+                "改为 Fake，或说明为什么该局部 Tampered 不成立并降级局部。")
+        elif code == "overall_real_with_whole_fake_evidence":
+            lines.append(
+                "- 总体 verdict=Real，但整图工具的有效测量指向 Fake（如 PROBE "
+                "落在增强/大幅增强档）。PROBE 强档增强整图 AI 生成嫌疑，可支持"
+                "总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部"
+                "编辑。请重新权衡总体，或说明该分数在本案不适用的具体反证，"
+                "并把总体改为 Uncertain。")
+        elif code == "overall_fake_without_support":
+            lines.append(
+                "- 总体 verdict=Fake，但局部不是 Tampered，且没有整图工具的"
+                "有效测量指向 Fake。当前不能补测；请改为 Uncertain 并说明缺口，"
+                "不要把局部自然解释或未测量的整图来源当成 Fake 依据。")
+        elif code == "whole_image_without_probe":
+            lines.append(
+                "- whole_image_generation=" + str(issue.get("value"))
+                + "，但本会话没有整图来源能力的有效测量。整图生成分项应写 "
+                "Uncertain，或明确说明非整图来源的依据边界；不要把局部工具的"
+                "高分改写成整图生成结论。整图生成与局部编辑独立，不要因为整图"
+                "改为 Uncertain 就把局部分项改成 Not applicable；局部仍按局部"
+                "能力测量/同区域内容写 Tampered、Not tampered 或 Uncertain。"
+                "若局部只是 Not tampered，总体 Real 也仍缺正向真实证据，需同时"
+                "把总体改为 Uncertain 或说明已有正向依据的边界。")
+        elif code == "local_manipulation_without_trufor":
+            lines.append(
+                "- local_manipulation=" + str(issue.get("value"))
+                + "，但本会话没有局部能力的有效测量；当前不能补测。局部问题"
+                "未测时只能如实写合法值 Uncertain，并明确说明是尚未调用/缺乏"
+                "可用局部工具，不能把未测量当作已调查；不能使用“未测量”等非法 "
+                "local_manipulation 值。整图生成与局部编辑独立，不能用整图生成"
+                "判局部为 Not applicable；总体真伪由唯一的 overall verdict 回答；"
+                "局部 Tampered 时总体必须是 Fake。")
+        elif code == "local_uncertain_without_trufor":
+            lines.append(
+                "- local_manipulation=Uncertain，但本会话没有局部能力的有效测量；"
+                "当前不能补测。不要在没有局部测量时把 Uncertain 当作已完成调查；"
+                "本轮只能如实保留合法值 Uncertain，并在文字中明确说明是尚未调用"
+                "或没有可用局部工具的限制（不能写成“未测量”等非法值）。整图 "
+                "AI-generated 不会使局部变成 Not applicable。")
+        elif code == "local_not_applicable_removed":
+            lines.append(
+                "- local_manipulation=Not applicable 已不再是合法输出。整图生成"
+                "与局部编辑是两个独立问题，生成图也可能被后续局部篡改。"
+                "请只按局部能力测量/同区域内容写 Tampered、Not tampered 或 "
+                "Uncertain；若 whole=AI-generated，总体仍必须是 Fake。")
+        elif code == "cross_task_mutual_validation":
+            lines.append(
+                "- “" + str(issue.get("phrase")) + "”把整图来源能力和局部能力"
+                "写成相互验证/相互支持。两者测量不同问题，只能分别说明各自"
+                "贡献；若同一句已经否定该说法，可保留否定表述。这条检查覆盖 "
+                "reasoning 和报告全文。")
+        elif code == "edit_process_claim":
+            lines.append(
+                "- “" + str(issue.get("phrase")) + "”从异常图断言了具体编辑"
+                "过程。异常图只是响应候选，不是编辑历史；请改为描述响应位置/"
+                "强度及其局限。")
+        elif code == "overall_real_with_fake_dimension":
+            lines.append(
+                "- 总体 verdict=Real，但整图生成分项为 AI-generated 或局部分项为 "
+                "Tampered。Real 要求本次检查没有足以支持目标局部篡改的证据；"
+                "若分项确有 Fake 支持，总体应为 Fake，或明确说明证据冲突。")
+        elif code == "overall_fake_without_fake_dimension":
+            lines.append(
+                "- 总体 verdict=Fake，但两个分项都没有支持整图生成或局部篡改。"
+                "Fake 需要至少一个目标分项有证据支持；当前不能补测，请修正"
+                "分项或把总体改为 Uncertain 并说明未决问题。")
+        elif code == "overall_uncertain_with_fake_dimension":
+            lines.append(
+                "- 只要 whole_image_generation=AI-generated（即使 local="
+                "Uncertain），总体必须是 Fake；只要 local_manipulation="
+                "Tampered（即使 whole=Uncertain），总体也必须是 Fake。"
+                "若认为该分项本身不可靠，应先把该分项改为 Uncertain 并在报告中"
+                "说明未决矛盾；不能用“另一个维度未测”作为总体 Uncertain 的理由。")
+        elif code == "overall_real_with_unmeasured_whole":
+            lines.append(
+                "- 总体 verdict=Real，但整图来源能力仍可调用却未测量（整图分项"
+                "可能写成了 Real 或 Uncertain）。当前不能补测；局部“未发现篡改”"
+                "只排除了一个方向，不能单独证明整图真实；请把总体改为 Uncertain "
+                "或说明已有的正向真实证据及其边界。")
+        elif code == "local_tampered_candidate_only":
+            lines.append(
+                "- “" + str(issue.get("phrase")) + "”说明你把局部证据当作"
+                "“仅候选/非证明”，但 local_manipulation 写成了 Tampered。"
+                "Tampered 需要能说明被支持的内容变化和同区域响应；若只有候选，"
+                "请改为 Uncertain。若把局部改为 Uncertain，请同时检查总体：只要 "
+                "whole_image_generation=AI-generated，整图仍是 Fake 分项，总体必须"
+                "保持 Fake，不能改成 Uncertain；只有整图分项也降为 Uncertain 时，"
+                "才按无 Fake 分项改为 Real 或 Uncertain。")
+    lines.append(
+        "如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是"
+        "没有适用工具；不要为了保持原结论而编造测量。]")
+    return "\n".join(lines)
+
+
 def coverage_note(issues: Iterable[dict],
                   registry: Optional[CapabilityRegistry] = None) -> str:
     """One targeted correction; it never supplies a label."""

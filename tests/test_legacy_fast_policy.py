@@ -21,7 +21,7 @@ def _probe_token(raw=0.01):
     }
 
 
-def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_unchanged():
+def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_updated_for_14138():
     fast = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="fast")
     assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "7d4bfa117fab7a84"
@@ -31,7 +31,7 @@ def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_unchanged():
 
     deep = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep")
-    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "c5236351e347a021"
+    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "bfe6923235173c17"
     assert "A sufficiently strong upper-band PROBE score strengthens" in deep
 
 

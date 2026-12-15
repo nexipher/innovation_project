@@ -36,7 +36,10 @@ from utils.reliability import ReliabilityTable
 from utils.logger import SessionLogger, log_operation
 from state_machine.evidence_rectifier import EvidenceRectifier
 from state_machine.candidate_regions import build_candidates
-from state_machine.candidate_policy import CANDIDATE_EVIDENCE_POLICY_CN
+from state_machine.candidate_policy import (
+    CANDIDATE_EVIDENCE_POLICY_CN,
+    candidate_strength_assessment,
+)
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
 from utils.joint_verdict import (
     extract as extract_joint_verdict,
@@ -48,6 +51,7 @@ from utils.coverage import (
     actionable as actionable_coverage,
     coverage_issues,
     coverage_note,
+    coverage_final_note,
 )
 from utils.certainty import (
     VERDICT_SCHEMA as CERTAINTY_VERDICT_SCHEMA,
@@ -359,7 +363,12 @@ def _cited_local_candidates(regions: List[dict],
             continue
         bbox = region.get("bbox")
         matched = []
-        if isinstance(bbox, list) and len(bbox) == 4:
+        region_cid = region.get("candidate_id")
+        if region_cid not in (None, ""):
+            for candidate in candidates:
+                if str(candidate.get("candidate_id")) == str(region_cid):
+                    matched.append(candidate)
+        if not matched and isinstance(bbox, list) and len(bbox) == 4:
             for candidate in candidates:
                 candidate_bbox = candidate.get("bbox_normalized_1000")
                 if (isinstance(candidate_bbox, list)
@@ -380,24 +389,223 @@ def _cited_local_candidates(regions: List[dict],
 
 
 def _candidate_is_strong(candidate: dict) -> bool:
-    """The §14.113.1 strong-own band: response 明显/很强 and reliability 较高/高."""
-    per_source = candidate.get("per_source") or {}
-    trufor = per_source.get("trufor") or {}
-    mean = trufor.get("mean_response", candidate.get("mean_response"))
-    reliability = trufor.get("reliability", candidate.get("reliability"))
-    if (isinstance(mean, (int, float)) and float(mean) >= 0.75
-            and isinstance(reliability, (int, float))
-            and float(reliability) >= 0.60):
-        return True
-    # PIM has no reliability map.  A PIM-only hotspot must be very strong;
-    # moderate PIM responses need a same-region TruFor candidate.
-    pim = per_source.get("pim") or {}
-    pim_mean = pim.get("mean_response")
-    if pim_mean is None and "pim" in (candidate.get("sources") or []):
-        pim_mean = candidate.get("mean_response")
-    if isinstance(pim_mean, (int, float)) and float(pim_mean) >= 0.90:
-        return True
-    return False
+    """The §14.113.1/§14.138 strong-own evidence flag (not a label).
+
+    TruFor: own-region mean response >= 0.75 AND same-region reliability
+    >= 0.60.  PIM: own-region mean response >= 0.90 (no reliability map).
+    Shared with the model-visible candidate pack via candidate_policy.
+    """
+    return bool(candidate_strength_assessment(candidate or {}).get(
+        "strong_candidate"))
+
+
+def _pim_region_check(expert, requested_pixels, requested_norm,
+                      prior_candidates, candidates, height, width) -> Optional[dict]:
+    """§14.138 PIM requested-region response delivery (read-only view).
+
+    Computes the PIM map statistics inside the exact bbox the model supplied
+    to PIM (when one was supplied), maps it to any matching delivered
+    candidate, and lists PIM's own independent candidates elsewhere.  When the
+    model gave no bbox, no requested region is fabricated; instead the PIM map
+    is summarised inside prior delivered TruFor candidate regions, explicitly
+    labeled with their source.  Values come from the real PIM response map via
+    PIMExpert.region_summary(); no new expert inference is run and candidate
+    ranking is unchanged.
+    """
+    if expert is None or not callable(getattr(expert, "region_summary", None)):
+        return None
+    try:
+        global_summary = expert.region_summary(
+            None, None, "expert_high_response", (height, width)) or {}
+    except Exception:  # noqa: BLE001
+        global_summary = {}
+
+    def _stats(summary):
+        return {
+            "mean_response": round(float(summary.get("pim_mean")), 6)
+            if isinstance(summary.get("pim_mean"), (int, float)) else None,
+            "peak_response": round(float(summary.get("pim_peak")), 6)
+            if isinstance(summary.get("pim_peak"), (int, float)) else None,
+            "high_response_fraction": round(float(summary.get("pim_high_fraction")), 6)
+            if isinstance(summary.get("pim_high_fraction"), (int, float)) else None,
+            "high_response_pixels": int(summary.get("high_response_pixels") or 0),
+        }
+
+    def _match(bbox):
+        # Prefer the freshly built/merged candidate list over the pre-PIM
+        # snapshot: a merged candidate can have a slightly wider union bbox
+        # than the prior TruFor-only entry and carries the authoritative
+        # same-region overlap information.
+        for source_pool in (candidates or [], prior_candidates or []):
+            pool = []
+            for item in source_pool:
+                if not isinstance(item, dict) or not item.get("candidate_id"):
+                    continue
+                cb = item.get("bbox_normalized_1000")
+                if not (isinstance(cb, list) and len(cb) == 4):
+                    continue
+                iou = _bbox_iou(bbox, cb)
+                if iou >= 0.5:
+                    pool.append((iou, item))
+            if pool:
+                pool.sort(key=lambda pair: (-pair[0], str(pair[1].get("candidate_id"))))
+                return pool[0][1]
+        return None
+
+    def _same_region_support(candidate):
+        if not isinstance(candidate, dict):
+            return False, "no matching delivered candidate"
+        sources = set(candidate.get("sources") or [])
+        if "trufor" in sources and "pim" in sources:
+            overlap = candidate.get("overlap") or {}
+            iou = overlap.get("mask_iou")
+            if isinstance(iou, (int, float)):
+                return True, f"same-region merged candidate (mask IoU={round(float(iou), 4)})"
+            return True, "same-region merged candidate"
+        return False, "no same-region TruFor/PIM mask overlap for this candidate"
+
+    details = {
+        "schema": "pim_region_check/1",
+        "requested_region": None,
+        "prior_candidate_regions": [],
+        "independent_candidates": [],
+        "independent_candidate_details": [],
+        "actual_high_response": {
+            "bbox_normalized_1000": (
+                global_summary.get("pim_high_response_bbox_normalized_1000")
+                if global_summary.get("has_significant_high_response") else None),
+            "peak_response": (
+                round(float(global_summary.get("pim_peak")), 6)
+                if isinstance(global_summary.get("pim_peak"), (int, float)) else None),
+            "high_response_pixels_global": int(
+                global_summary.get("high_response_pixels") or 0)
+            if global_summary.get("has_significant_high_response") else 0,
+            "has_high_response": bool(
+                global_summary.get("has_significant_high_response")),
+        },
+    }
+    matched = None
+    requested_bbox = None
+    if requested_pixels is not None and requested_norm is not None:
+        try:
+            summary = expert.region_summary(
+                requested_pixels, requested_norm, "model_bbox", (height, width)) or {}
+        except Exception:  # noqa: BLE001
+            summary = {}
+        bbox = (summary.get("requested_region_normalized_1000")
+                or [int(v) for v in requested_norm])
+        requested_bbox = bbox
+        matched = _match(bbox)
+        same_support, basis = _same_region_support(matched)
+        response_present = int(summary.get("high_response_pixels") or 0) > 0
+        if not same_support and response_present:
+            basis = ("PIM has high response inside the requested bbox, but no "
+                     "same-region TruFor/PIM overlap is recorded for a merged candidate")
+        elif not same_support and not response_present:
+            basis = ("PIM high-response pixels inside the requested bbox = 0; "
+                     "no same-region support for this requested region")
+        details["requested_region"] = {
+            "candidate_id": matched.get("candidate_id") if matched else None,
+            "bbox": bbox,
+            "source": "model_bbox",
+            **_stats(summary),
+            "same_region_support": bool(same_support),
+            "same_region_support_basis": basis,
+        }
+    # Independent PIM candidates: PIM owns them and they are not the matched
+    # requested candidate and not an overlap of a prior delivered candidate.
+    prior_boxes = [item.get("bbox_normalized_1000")
+                   for item in (prior_candidates or [])
+                   if isinstance(item, dict)
+                   and isinstance(item.get("bbox_normalized_1000"), list)]
+    for item in candidates or []:
+        if not isinstance(item, dict) or "pim" not in (item.get("sources") or []):
+            continue
+        cid = item.get("candidate_id")
+        if matched is not None and cid == matched.get("candidate_id"):
+            continue
+        cb = item.get("bbox_normalized_1000")
+        if (isinstance(cb, list) and requested_bbox is not None
+                and _bbox_iou(cb, requested_bbox) >= 0.20):
+            # Overlaps the requested review region: not an independent candidate.
+            continue
+        if isinstance(cb, list) and any(
+                _bbox_iou(cb, pb) >= 0.20 for pb in prior_boxes if len(pb) == 4):
+            # A PIM response over the prior candidate's own region is a
+            # same-region response, not an independent candidate elsewhere.
+            continue
+        mean = item.get("mean_response")
+        band = None
+        try:
+            from state_machine.evidence_tokenizer import local_response_band
+            band = local_response_band(mean)
+        except Exception:  # noqa: BLE001
+            band = None
+        details["independent_candidates"].append(cid)
+        details["independent_candidate_details"].append({
+            "candidate_id": cid,
+            "bbox": cb,
+            "mean_response": round(float(mean), 6)
+            if isinstance(mean, (int, float)) else None,
+            "response_band": band,
+            "sources": list(item.get("sources") or []),
+        })
+    # No model-requested bbox was supplied: do not invent a requested region.
+    # If PIM follows prior delivered candidates, report PIM's response inside
+    # those candidate regions explicitly as a prior-candidate source.
+    if details["requested_region"] is None:
+        seen = set()
+        for prior in prior_candidates or []:
+            if not isinstance(prior, dict) or not prior.get("candidate_id"):
+                continue
+            cid = prior.get("candidate_id")
+            if cid in seen:
+                continue
+            seen.add(cid)
+            bbox = prior.get("bbox_normalized_1000")
+            if not (isinstance(bbox, list) and len(bbox) == 4):
+                continue
+            try:
+                transform = CoordinateTransformer.transform(bbox, width, height)
+                summary = expert.region_summary(
+                    transform["region_pixels"], bbox,
+                    "prior_trufor_candidate", (height, width)) or {}
+            except Exception:  # noqa: BLE001
+                continue
+            # Use the candidate from the post-merge list if it exists, so the
+            # same-region flag reflects the actual merged candidate overlap;
+            # otherwise fall back to the prior candidate record.
+            current = next((item for item in (candidates or [])
+                            if isinstance(item, dict)
+                            and item.get("candidate_id") == cid), prior)
+            same_support, basis = _same_region_support(current)
+            stats = _stats(summary)
+            if not same_support and stats["high_response_pixels"] > 0:
+                basis = ("PIM responds inside this prior candidate region, but "
+                         "no same-region merged candidate overlap is recorded")
+            elif not same_support and stats["high_response_pixels"] == 0:
+                basis = ("PIM high-response pixels inside this prior candidate "
+                         "region = 0")
+            details["prior_candidate_regions"].append({
+                "candidate_id": cid,
+                "bbox": bbox,
+                "source": "prior_trufor_candidate",
+                **stats,
+                "same_region_support": bool(same_support),
+                "same_region_support_basis": basis,
+            })
+            if len(details["prior_candidate_regions"]) >= 3:
+                break
+    details["note"] = (
+        "PIM has no image-level score and no reliability map; these values come "
+        "from the real PIM response map already measured (not a new expert "
+        "call). `requested_region` reports the exact bbox supplied on the PIM "
+        "call (absent/None when no bbox was supplied); `prior_candidate_regions` "
+        "are labeled as prior TruFor candidate regions, not a model request. "
+        "`independent_candidates` are PIM's own candidates elsewhere; "
+        "different-region responses are evaluated separately and are not "
+        "same-region corroboration.")
+    return details
 
 
 def _local_tampered_overall_conflict(candidate: Optional[dict]) -> bool:
@@ -853,10 +1061,16 @@ _SAME_REGION_CLAIM = re.compile(
     r"相互重叠|重叠|共同支持|相互支持|共同验证|"
     r"在.{0,10}区域.{0,16}(?:均|都)|在.{0,10}处.{0,16}(?:均|都))", re.I)
 _NEGATED_SAME_REGION = re.compile(
-    r"(不在同一|并非同区|不是同一|不同区域|不重叠|无交集|无实际交集|"
+    r"(不在同一|并非同区|不是同一|不同区域|不同热区|不重叠|无交集|无实际交集|"
     r"无重叠|没有重叠|无.{0,12}重叠|没有.{0,12}重叠|"
-    r"无.{0,12}交集|没有.{0,12}交集|各自热区|分别位于|不同热区|"
-    r"不构成|不支持|不能.{0,24}(?:同一|同区|一致|重叠|共同支持|支持))",
+    r"无.{0,12}交集|没有.{0,12}交集|各自热区|分别位于|"
+    r"无同区|没有同区|未.{0,8}同区|不.{0,8}同区|"
+    r"无.{0,12}(?:同区交叠|同区重叠|同区支持|交叠|相互印证|互相印证)|"
+    r"没有.{0,12}(?:同区交叠|同区重叠|同区支持|交叠|相互印证|互相印证)|"
+    r"不足以.{0,16}(?:支持|成立|Tampered|编辑|篡改|印证)|"
+    r"未.{0,12}支持|无法.{0,12}支持|"
+    r"不构成|不支持|"
+    r"不能.{0,24}(?:同一|同区|一致|重叠|交叠|共同支持|相互印证|互相印证|支持))",
     re.I)
 _SUPPORTS_TAMPERED = re.compile(
     r"(支持.{0,20}(?:Tampered|局部编辑|局部篡改|编辑|篡改)|"
@@ -1036,6 +1250,1054 @@ def _same_region_correction(findings: List[dict]) -> str:
         "<verdict>；也接受结构完整、可解析的裸 <verdict>。不要再调用专家；"
         "最终标签由你决定。]")
     return "\n".join(lines)
+
+
+_REGION_EXPERT_LABELS = {"trufor": "TruFor", "pim": "PIM"}
+
+
+def _token_local_expert(token: dict) -> Optional[str]:
+    """Return 'trufor'/'pim' for a local expert token, else None."""
+    if not isinstance(token, dict):
+        return None
+    call_id = str(token.get("call_id") or "").strip().lower()
+    source = str(token.get("source") or "").strip().lower()
+    if call_id in ("trufor", "pim"):
+        return call_id
+    if "trufor" in source:
+        return "trufor"
+    if source == "pim" or source.startswith("pim_"):
+        return "pim"
+    return None
+
+
+def _candidate_snapshots(evidence_chain: List[dict]) -> List[dict]:
+    """Latest delivered snapshot for each candidate ID (plus its token origin)."""
+    by_key: Dict[tuple, dict] = {}
+    order: List[tuple] = []
+    for token_index, token in enumerate(evidence_chain or []):
+        if not isinstance(token, dict):
+            continue
+        candidates = token.get("candidate_regions")
+        if not isinstance(candidates, list):
+            continue
+        for candidate in candidates:
+            if not isinstance(candidate, dict):
+                continue
+            cid = candidate.get("candidate_id")
+            key = (("cid", str(cid)) if cid else
+                   ("bbox", tuple(candidate.get("bbox_normalized_1000") or [])))
+            if key not in by_key:
+                order.append(key)
+            snapshot = dict(candidate)
+            snapshot["_token_index"] = token_index
+            snapshot["_token_source"] = token.get("source")
+            snapshot["_token_call_id"] = token.get("call_id")
+            snapshot["_token_evidence_id"] = token.get("evidence_id")
+            snapshot["_token_status"] = token.get("status", "measured")
+            by_key[key] = snapshot
+    return [by_key[key] for key in order]
+
+
+def _valid_bbox(bbox) -> bool:
+    return (isinstance(bbox, (list, tuple)) and len(bbox) == 4
+            and all(isinstance(value, (int, float)) and not isinstance(value, bool)
+                    for value in bbox))
+
+
+def _region_bbox_iou(bbox, candidate_bbox) -> float:
+    if not (_valid_bbox(bbox) and _valid_bbox(candidate_bbox)):
+        return 0.0
+    try:
+        return _bbox_iou(bbox, candidate_bbox)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _match_region_candidate(region: dict, snapshots: List[dict]):
+    """Match a suspicious region's bbox/candidate_id to delivered candidates.
+
+    Returns (candidate_or_None, error_code_or_None, candidate_id_candidates).
+    Latest snapshots are authoritative; a historical snapshot with the same
+    stable candidate_id is already superseded here.
+    """
+    bbox = region.get("bbox")
+    requested_cid = region.get("candidate_id")
+    if requested_cid not in (None, ""):
+        requested_cid = str(requested_cid)
+        matching = [item for item in snapshots
+                    if str(item.get("candidate_id")) == requested_cid]
+        if not matching:
+            return None, "candidate_id_not_found", []
+        best = max(matching, key=lambda item: (
+            _region_bbox_iou(bbox, item.get("bbox_normalized_1000")),
+            item.get("_token_index", -1)))
+        if _valid_bbox(bbox) and _region_bbox_iou(
+                bbox, best.get("bbox_normalized_1000")) < 0.5:
+            return best, "bbox_candidate_mismatch", matching
+        return best, None, matching
+    if not _valid_bbox(bbox):
+        return None, None, []
+    scored = []
+    for item in snapshots:
+        iou = _region_bbox_iou(bbox, item.get("bbox_normalized_1000"))
+        if iou >= 0.5:
+            scored.append((iou, item.get("_token_index", -1), item))
+    if not scored:
+        return None, None, []
+    scored.sort(key=lambda row: (-row[0], -row[1]))
+    return scored[0][2], None, []
+
+
+def _actual_owner_description(local_key: str, token: Optional[dict],
+                              snapshots: List[dict],
+                              target_candidate: Optional[dict] = None) -> str:
+    """Human-readable actual ownership of a cited expert's evidence."""
+    parts: List[str] = []
+    owner_items = []
+    for item in snapshots:
+        per_source = item.get("per_source") or {}
+        if isinstance(per_source.get(local_key), dict):
+            entry = per_source[local_key]
+            owner_items.append(
+                f"{item.get('candidate_id')} {item.get('bbox_normalized_1000')}"
+                f"（per_source.{local_key} bbox={entry.get('bbox_normalized_1000')}"
+                f", mean_response={entry.get('mean_response')}）")
+    if owner_items:
+        parts.append("实际投递候选中的归属：" + "；".join(owner_items[:4]))
+    elif token is not None:
+        parts.append(f"{_REGION_EXPERT_LABELS.get(local_key, local_key)} token "
+                     f"{token.get('evidence_id')} 未在候选列表中产生该专家的 "
+                     f"per_source 区域")
+    if local_key == "pim" and isinstance(token, dict):
+        check = token.get("pim_region_check") or {}
+        requested = check.get("requested_region")
+        if isinstance(requested, dict):
+            parts.append(
+                f"PIM 请求区域 {requested.get('candidate_id') or '—'} "
+                f"{requested.get('bbox')} mean={requested.get('mean_response')}"
+                f" peak={requested.get('peak_response')}"
+                f" high_fraction={requested.get('high_response_fraction')}"
+                f" same_region_support={requested.get('same_region_support')}")
+        independent = check.get("independent_candidates") or []
+        if independent:
+            parts.append("PIM 独立候选：" + ", ".join(map(str, independent)))
+        actual = check.get("actual_high_response")
+        if isinstance(actual, dict) and actual.get("bbox_normalized_1000"):
+            parts.append(
+                f"PIM 实际高响应区域 {actual.get('bbox_normalized_1000')}"
+                f" peak={actual.get('peak_response')}"
+                f" high_pixels_global={actual.get('high_response_pixels_global')}")
+    return "；".join(parts)
+
+
+def _region_text_negates_same_region(text: str,
+                                     candidate: dict) -> str:
+    """Text window that explicitly denies same-region support for candidate."""
+    segments = [part for part in re.split(r"[。；;\n]", text or "")
+                if part.strip()]
+    for index, segment in enumerate(segments):
+        if not _candidate_segment_has_reference(segment, candidate):
+            continue
+        window = "。".join(segments[max(0, index - 1):index + 2])
+        if (not _NEGATED_SAME_REGION.search(window)
+                or not _PIM_NAME.search(window)
+                or not _TRUFOR_NAME.search(window)):
+            continue
+        return window
+    return ""
+
+
+def _structured_region_citation_findings(
+        output: str, final_verdict: dict,
+        candidates: Optional[List[dict]] = None,
+        evidence_chain: Optional[List[dict]] = None) -> List[dict]:
+    """Check structured suspicious_regions citations against delivered candidates.
+
+    Textual same-region claims are checked separately by
+    `_same_region_citation_findings`.  Here each suspicious_region is matched
+    to a delivered candidate by stable ID/bbox, and every cited evidence_id is
+    checked against that candidate's per_source ownership and, for dual-expert
+    same-region citations, against actual overlap.  Different regions may cite
+    their own experts independently; single-expert support remains legal.
+    """
+    if evidence_chain is None:
+        # A direct-call fallback for unit tests that pass only candidates.
+        evidence_chain = []
+    snapshots = (_candidate_snapshots(evidence_chain)
+                 if evidence_chain else
+                 [dict(item) for item in (candidates or [])
+                  if isinstance(item, dict)])
+    tokens_by_id: Dict[str, dict] = {}
+    for token in evidence_chain or []:
+        if isinstance(token, dict) and token.get("evidence_id"):
+            tokens_by_id[str(token["evidence_id"])] = token
+    verdict = final_verdict if isinstance(final_verdict, dict) else {}
+    regions = verdict.get("suspicious_regions") or []
+    findings: List[dict] = []
+    text = output or ""
+
+    def add(region_index: int, code: str, why: str, *,
+            candidate: Optional[dict] = None, bbox=None,
+            cited_ids: Optional[List[str]] = None,
+            wrong_id: Optional[str] = None,
+            actual_source: Optional[str] = None,
+            actual_candidates: Optional[List[str]] = None,
+            text_window: str = "", reason: str = ""):
+        findings.append({
+            "kind": "structured_region_citation",
+            "code": code,
+            "severity": "defect",
+            "region_index": region_index,
+            "candidate_id": (candidate or {}).get("candidate_id"),
+            "bbox": bbox,
+            "cited_evidence_ids": list(cited_ids or []),
+            "wrong_evidence_id": wrong_id,
+            "actual_source": actual_source,
+            "actual_candidates": list(actual_candidates or []),
+            "text_window": text_window[:300],
+            "sentence": (reason or text_window or why)[:300],
+            "why": why,
+        })
+
+    for region_index, region in enumerate(regions):
+        if not isinstance(region, dict):
+            continue
+        bbox = region.get("bbox")
+        if not _valid_bbox(bbox):
+            continue
+        area = ((max(0.0, min(1000.0, float(bbox[2])) - max(0.0, float(bbox[0])))
+                 * max(0.0, min(1000.0, float(bbox[3])) - max(0.0, float(bbox[1]))))
+                / 1_000_000.0)
+        if area >= 0.98 or region.get("scope") == "global_range":
+            # A global bbox is not a local candidate citation.
+            continue
+        cited_ids = [str(item) for item in (region.get("evidence") or [])
+                     if isinstance(item, str) and item.strip()]
+        reason = str(region.get("reason") or "")
+        candidate, match_error, cid_matches = _match_region_candidate(
+            region, snapshots)
+        if match_error == "candidate_id_not_found":
+            known = [item.get("candidate_id") for item in snapshots
+                     if item.get("candidate_id")]
+            add(region_index, "candidate_id_not_found",
+                f"region bbox {bbox} 的 candidate_id={region.get('candidate_id')} "
+                f"不在已投递候选中（实际候选 ID：{', '.join(map(str, known))}）",
+                bbox=bbox, cited_ids=cited_ids, reason=reason)
+        elif match_error == "bbox_candidate_mismatch":
+            actual = [f"{item.get('candidate_id')} {item.get('bbox_normalized_1000')}"
+                      for item in cid_matches]
+            add(region_index, "bbox_candidate_mismatch",
+                f"region bbox {bbox} 与 candidate_id={region.get('candidate_id')} "
+                f"的实际候选 bbox 不一致（{'; '.join(actual)}）",
+                candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                actual_candidates=actual, reason=reason)
+
+        matched_local: Dict[str, str] = {}
+        structural_error = False
+        cited_local_ids: List[str] = []
+        for evidence_id in cited_ids:
+            token = tokens_by_id.get(evidence_id)
+            if token is None:
+                add(region_index, "unknown_evidence_id",
+                    f"region bbox {bbox} 引用了本会话未投递的 evidence_id "
+                    f"{evidence_id}；不能作为已测量证据引用",
+                    candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id, reason=reason)
+                structural_error = True
+                continue
+            status = str(token.get("status", "measured") or "measured").lower()
+            if status == "failed":
+                add(region_index, "unmeasured_evidence_id",
+                    f"region bbox {bbox} 引用了失败/未测量的 token "
+                    f"{evidence_id}（{_token_local_expert(token) or token.get('source')}）；"
+                    "失败测量不能作为区域支持证据",
+                    candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id,
+                    actual_source=str(token.get("source") or ""),
+                    reason=reason)
+                structural_error = True
+                continue
+            local_key = _token_local_expert(token)
+            if local_key is None:
+                add(region_index, "evidence_source_mismatch",
+                    f"region bbox {bbox} 引用了非局部专家 token {evidence_id} "
+                    f"（{token.get('source')}/{token.get('call_id')}）；整图/其他来源"
+                    "不能作为局部 suspicious_region 的支持证据",
+                    candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id,
+                    actual_source=str(token.get("source") or ""),
+                    reason=reason)
+                structural_error = True
+                continue
+            cited_local_ids.append(evidence_id)
+            if candidate is None:
+                actual = _actual_owner_description(local_key, token,
+                                                   snapshots, None)
+                owner_list = [f"{item.get('candidate_id')} "
+                              f"{item.get('bbox_normalized_1000')}"
+                              for item in snapshots
+                              if isinstance((item.get("per_source") or {}).get(local_key),
+                                            dict)]
+                add(region_index, "bbox_candidate_mismatch",
+                    f"region bbox {bbox} 未匹配任何已投递候选（bbox IoU<0.5），"
+                    f"却引用 {_REGION_EXPERT_LABELS[local_key]} {evidence_id}；"
+                    f"{actual}；实际候选位置：{'; '.join(owner_list[:4]) or '无'}",
+                    candidate=None, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id, actual_source=local_key,
+                    actual_candidates=owner_list, reason=reason)
+                structural_error = True
+                break
+            per_source = candidate.get("per_source") or {}
+            entry = per_source.get(local_key)
+            if not isinstance(entry, dict):
+                actual = _actual_owner_description(local_key, token,
+                                                   snapshots, candidate)
+                owner_list = [f"{item.get('candidate_id')} "
+                              f"{item.get('bbox_normalized_1000')}"
+                              for item in snapshots
+                              if isinstance((item.get("per_source") or {}).get(local_key),
+                                            dict)]
+                add(region_index, "evidence_candidate_mismatch",
+                    f"region bbox {bbox} 匹配候选 "
+                    f"{candidate.get('candidate_id')}，但该候选 per_source 只有 "
+                    f"{list(per_source)}，没有 {_REGION_EXPERT_LABELS[local_key]} "
+                    f"来源；不能把 {_REGION_EXPERT_LABELS[local_key]} {evidence_id} "
+                    f"登记为该区域的正向支持证据。{actual}",
+                    candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id, actual_source=local_key,
+                    actual_candidates=owner_list, reason=reason)
+                structural_error = True
+                continue
+            expected_id = entry.get("evidence_id")
+            if expected_id and str(expected_id) != evidence_id:
+                actual = _actual_owner_description(local_key, token,
+                                                   snapshots, candidate)
+                add(region_index, "evidence_candidate_mismatch",
+                    f"region bbox {bbox} 候选 {candidate.get('candidate_id')} 的 "
+                    f"{_REGION_EXPERT_LABELS[local_key]} 证据应为 {expected_id}，"
+                    f"不是 {evidence_id}；{actual}",
+                    candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                    wrong_id=evidence_id, actual_source=local_key,
+                    actual_candidates=[str(expected_id)], reason=reason)
+                structural_error = True
+                continue
+            matched_local[local_key] = evidence_id
+
+        if candidate is not None and not structural_error:
+            cited_experts = set(matched_local)
+            if {"trufor", "pim"}.issubset(cited_experts):
+                # The region cites both local experts as positive support for
+                # one candidate: require actual same-region overlap.
+                overlap = candidate.get("overlap") or {}
+                overlap_pixels = overlap.get("high_response_pixels") if isinstance(
+                    overlap, dict) else None
+                if not isinstance(overlap_pixels, (int, float)) or overlap_pixels <= 0:
+                    add(region_index, "same_region_support_missing",
+                        f"region bbox {bbox} 匹配候选 "
+                        f"{candidate.get('candidate_id')}，同时引用 TruFor "
+                        f"{matched_local.get('trufor')} 与 PIM "
+                        f"{matched_local.get('pim')} 作为该区域支持，但该候选"
+                        f"没有实际同区热区重叠（overlap 为空/0）；不同区域结果"
+                        "不能登记为当前区域同区支持",
+                        candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                        actual_source="trufor+pim", reason=reason)
+                else:
+                    # Both per_source entries exist, but the model's own text
+                    # may explicitly deny that PIM overlaps this region while
+                    # still registering the PIM token id as positive support.
+                    denial = _region_text_negates_same_region(text, candidate)
+                    if denial:
+                        actual = _actual_owner_description("pim",
+                                                           tokens_by_id.get(
+                                                               matched_local.get("pim")),
+                                                           snapshots, candidate)
+                        per_source = candidate.get("per_source") or {}
+                        pim_entry = per_source.get("pim") or {}
+                        trufor_entry = per_source.get("trufor") or {}
+                        add(region_index,
+                            "text_structured_same_region_conflict",
+                            f"region bbox {bbox} 匹配候选 "
+                            f"{candidate.get('candidate_id')}，evidence 同时列出 "
+                            f"TruFor {matched_local.get('trufor')} 与 PIM "
+                            f"{matched_local.get('pim')} 作为该区域正向支持，"
+                            f"但结案文字明确说明两位专家响应不同区/不重叠："
+                            f"“{denial[:180]}”。该候选 TruFor per_source="
+                            f"{trufor_entry.get('bbox_normalized_1000')} "
+                            f"mean={trufor_entry.get('mean_response')}，PIM "
+                            f"per_source={pim_entry.get('bbox_normalized_1000')} "
+                            f"mean={pim_entry.get('mean_response')}，overlap "
+                            f"high_response_pixels={overlap_pixels} "
+                            f"mask_iou={overlap.get('mask_iou')}。{actual}。"
+                            "结构化引用与文字归属冲突：若要以 PIM 支持该候选，"
+                            "必须在文字/理由中明确说明该同区 PIM 实测并保留该 ID；"
+                            "若只依据 TruFor 支持该候选，请从该区域 evidence 移除 "
+                            f"{matched_local.get('pim')}；若要把 PIM 的其他区域作为"
+                            "独立发现，请单独列出其区域与证据，不得把它登记为当前"
+                            "候选正向支持证据",
+                            candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                            wrong_id=matched_local.get("pim"),
+                            actual_source="pim", text_window=denial, reason=reason)
+    return findings
+
+
+def _structured_region_correction(findings: List[dict]) -> str:
+    lines = [
+        "[System: 结构化候选/证据引用核对：你的 suspicious_regions 中存在"
+        "与候选 per_source 归属或实际同区证据不一致的引用。"
+    ]
+    for finding in findings:
+        prefix = f"region[{finding.get('region_index')}] bbox {finding.get('bbox')}"
+        if finding.get("candidate_id"):
+            prefix += f"（候选 {finding.get('candidate_id')}）"
+        lines.append(f"- {prefix}：{finding.get('why')}")
+    lines.append(
+        "请逐一核对 suspicious_regions：每个区域的 bbox/candidate_id/evidence "
+        "必须与已投递候选及其 per_source 证据归属一致；只有实际热区交集才能把 "
+        "TruFor 和 PIM 同时列为同一区域的正向支持；两位专家分别发现不同异常区域时，"
+        "请分别列出各自区域和各自 evidence_id；可以在文字中解释另一位专家的分歧、"
+        "未复现或独立发现，但不得把他区证据列入当前区域 evidence 作为正向支持；"
+        "单专家证据仍可独立支持局部 Tampered，不要求双专家确认。请保持原始证据"
+        "归属，不要编造 evidence_id 或候选 bbox。本轮不要调用工具；请重新输出完整 "
+        "<reasoning> 和 <verdict>（最终标签与区域由你决定）。")
+    return "\n".join(lines)
+
+
+_REVIEW_SUBSTANTIVE_COVERAGE_CODES = frozenset({
+    "whole_image_without_probe",
+    "local_manipulation_without_trufor",
+    "local_uncertain_without_trufor",
+    "overall_real_with_unmeasured_whole",
+    "overall_fake_without_support",
+})
+
+
+def _review_permission_decision(review_entries: List[dict], *,
+                                budget_remaining: bool,
+                                final_validation_pending: bool = False
+                                ) -> dict:
+    """Aggregate all review entries for one verdict into one permission.
+
+    A substantive evidence/investigation item with an applicable callable
+    expert and remaining budget allows normal mode (retest or reconclude);
+    pure status/citation/label/wording corrections, no applicable tool, or
+    exhausted budget use final mode (rewrite only).
+    """
+    for entry in review_entries:
+        applicable = list(dict.fromkeys(
+            str(tool) for tool in (entry.get("applicable_tools") or [])
+            if tool))
+        substantive = bool(entry.get("substantive"))
+        if final_validation_pending:
+            reason = "final_label_validation_rewrite_pending"
+        elif not substantive:
+            reason = "rewrite_only_correction"
+        elif not applicable:
+            reason = "no_applicable_callable_tool"
+        elif not budget_remaining:
+            reason = "budget_remaining_insufficient"
+        else:
+            reason = "substantive_evidence_review_with_callable_tool"
+        allows = bool(reason == "substantive_evidence_review_with_callable_tool")
+        entry["allows_retest"] = allows
+        entry["retest_permission_reason"] = reason
+        check = entry.get("check")
+        if isinstance(check, dict):
+            check["allows_retest"] = allows
+            check["applicable_tools"] = applicable
+            check["retest_permission_reason"] = reason
+            check["action_permission"] = (
+                "retest_or_rewrite" if allows else "rewrite_only")
+    retest_tools: List[str] = []
+    for entry in review_entries:
+        if entry.get("allows_retest"):
+            for tool in entry.get("applicable_tools") or []:
+                if tool not in retest_tools:
+                    retest_tools.append(tool)
+    retest_allowed = bool(retest_tools)
+    if final_validation_pending:
+        reason = "final_label_validation_rewrite_pending"
+    elif retest_allowed:
+        reason = "substantive_evidence_review_with_callable_tool"
+    elif any(entry.get("substantive") and not (entry.get("applicable_tools") or [])
+             for entry in review_entries):
+        reason = "no_applicable_callable_tool"
+    elif not budget_remaining:
+        reason = "budget_remaining_insufficient"
+    else:
+        reason = "rewrite_only_correction"
+    return {
+        "protocol_mode": "normal" if retest_allowed else "final",
+        "allowed_actions": ([
+            "call_one_untried_expert", "rewrite_verdict"]
+            if retest_allowed else ["rewrite_verdict_only"]),
+        "retest_allowed": retest_allowed,
+        "allowed_tools": retest_tools,
+        "budget_remaining": bool(budget_remaining),
+        "final_validation_pending": bool(final_validation_pending),
+        "reason": reason,
+    }
+
+
+def _review_entry_audit(entry: dict) -> dict:
+    check = entry.get("check") if isinstance(entry.get("check"), dict) else {}
+    return {
+        "kind": entry.get("kind"),
+        "issues": list(entry.get("issues") or []),
+        "candidate_ids": list(entry.get("candidate_ids") or []),
+        "substantive": bool(entry.get("substantive")),
+        "applicable_tools": list(entry.get("applicable_tools") or []),
+        "allows_retest": bool(entry.get("allows_retest")),
+        "retest_permission_reason": entry.get("retest_permission_reason"),
+        "check_turn": check.get("turn"),
+        "check_after": check.get("after_check"),
+    }
+
+
+def _local_closing_retest_note(entry: dict) -> str:
+    """Normal-permission local_closing feedback that retains every correction
+    while allowing a retest; only used when the unified permission is normal.
+    """
+    sentences = "".join(entry.get("local_sentences") or [])
+    avail = list(entry.get("available_tools") or [])
+    avail_text = "、".join(f"`{tool}`" for tool in avail)
+    avail_note = f"（当前仍可调用：{avail_text}）" if avail_text else ""
+    return (
+        "[System: LAST CHECK（深判局部结案复核）：" + sentences
+        + " 请保留并修正上述全部问题：若需要补测，请从仍适用且可调用的局部"
+        + f"工具中选择一个{avail_note}，只输出一个对应的 <call_x>，不要同时给"
+        + " verdict；补测后依据最新证据重新判断。若直接结案，请先按最新工具"
+        + "状态修正结案文本，并明确回答已投递的主要局部候选：采纳则保留局部"
+        + " bbox 和局部 evidence_id，并说明候选的 strong_candidate/strength_basis"
+        + " 以及除该候选外仍有哪些有效证据足以支持 Tampered；不能采纳则说明"
+        + "原图中哪个具体结构能解释该候选，或将局部改为 Uncertain（证据不足/"
+        + "疑点未解）或 Not tampered（已排除）。若直接结案而不调用仍可用的"
+        + f"局部工具{avail_note}，请结合当前图像、已有证据和该工具能力说明为什么"
+        + "它无法实质解决剩余疑点或补测为何不会改变结论；总体已经明确不能"
+        + "单独作为跳过局部调查的理由。不得把已测工具写成未调用。"
+        + "最终结论仍由你决定。]")
+
+
+_AUDIT_GENERIC_VISUAL_TERMS = re.compile(
+    r"(整体自然|画面自然|看起来自然|视觉上自然|未见明显异常|无明显异常|"
+    r"没有明显异常|无明显编辑痕迹|未见明显编辑痕迹|缺乏明显接缝|"
+    r"未见明显接缝|没有明显接缝|纹理自然|自然过渡|自然纹理|"
+    r"looks?\s+natural|no\s+obvious|no\s+visible\s+abnorm|natural\s+texture)",
+    re.I)
+_AUDIT_SPECIFIC_STRUCTURE_TERMS = re.compile(
+    r"(水印|watermark|logo|文字|text|边界|轮廓|倒影|反射|reflection|"
+    r"阴影|shadow|压缩块|块效应|compression|接缝|seam|物体|object|"
+    r"人脸|face|边缘|edge|纹理|texture|背景|background|光照|lighting)",
+    re.I)
+_AUDIT_STRONG_RULE = (
+    "trufor mean_response>=0.75 and same-region reliability>=0.60; "
+    "or pim-only mean_response>=0.90")
+
+
+def _candidate_audit_record(candidate: dict, final_output: str,
+                            final_verdict: dict) -> dict:
+    """Read-only candidate-level audit; never changes inputs or labels."""
+    per_source = candidate.get("per_source") or {}
+    sources = list(candidate.get("sources") or [])
+    trufor = per_source.get("trufor") or {}
+    pim = per_source.get("pim") or {}
+    trufor_mean = trufor.get("mean_response")
+    trufor_reliability = trufor.get("reliability")
+    if "trufor" in sources and not trufor:
+        trufor_mean = candidate.get("mean_response")
+        trufor_reliability = candidate.get("reliability")
+    pim_mean = pim.get("mean_response")
+    if pim_mean is None and "pim" in sources and "trufor" not in sources:
+        pim_mean = candidate.get("mean_response")
+    evidence_ids = sorted({
+        str(value) for value in (
+            trufor.get("evidence_id"), pim.get("evidence_id"),
+            *[item.get("evidence_id")
+              for item in (candidate.get("aligned_evidence") or [])
+              if isinstance(item, dict)])
+        if value})
+    strength_info = candidate_strength_assessment(candidate)
+    strong = bool(strength_info.get("strong_candidate"))
+    same_region_support = bool(
+        ("trufor" in per_source and "pim" in per_source)
+        or ({"trufor", "pim"}.issubset(set(sources))))
+    segments = _candidate_reference_segments(final_output or "", candidate)
+    discussion_text = "。".join(segments)
+    generic_terms = sorted(set(
+        match.group(0) for match in
+        _AUDIT_GENERIC_VISUAL_TERMS.finditer(discussion_text)))
+    structure_terms = sorted(set(
+        match.group(0) for match in
+        _AUDIT_SPECIFIC_STRUCTURE_TERMS.finditer(discussion_text)))
+    specific_rule_hit = bool(
+        _candidate_has_specific_exclusion(final_output or "", candidate))
+    explanation_basis_hit = bool(
+        _candidate_explained(final_output or "", candidate))
+    regions = final_verdict.get("suspicious_regions") or []
+    cited_regions = _cited_local_candidates(regions, [candidate])
+    cited_in_regions = bool(cited_regions)
+    referenced_in_text = bool(segments)
+    discussed = bool(referenced_in_text or cited_in_regions)
+    final_local = str(final_verdict.get("local_manipulation") or "")
+    final_overall = final_verdict.get("verdict")
+    cited_evidence_ids = sorted(set(_EVIDENCE_ID.findall(final_output or "")))
+    if strong:
+        if final_local == "Tampered":
+            outcome = ("strong_adopted_tampered" if cited_in_regions
+                       else ("strong_candidate_tampered_text_reference_only"
+                             if referenced_in_text
+                             else "strong_candidate_tampered_uncited"))
+        elif final_local in ("Uncertain", "Not tampered"):
+            if not discussed:
+                outcome = "strong_not_adopted_not_discussed"
+            elif specific_rule_hit:
+                outcome = "strong_not_adopted_specific_rule_hit"
+            elif explanation_basis_hit:
+                outcome = "strong_not_adopted_exclusion_basis_only"
+            else:
+                outcome = "strong_not_adopted_other_reference"
+        else:
+            outcome = "strong_other_final_local"
+    else:
+        if final_local == "Tampered":
+            outcome = ("non_strong_tampered_cited"
+                       if discussed else "non_strong_tampered_uncited")
+        elif final_local == "Not tampered":
+            outcome = "non_strong_not_tampered"
+        elif final_local == "Uncertain":
+            outcome = "non_strong_uncertain"
+        else:
+            outcome = "non_strong_other_final_local"
+    return {
+        "candidate_id": candidate.get("candidate_id"),
+        "bbox_normalized_1000": candidate.get("bbox_normalized_1000"),
+        "area_fraction": candidate.get("area_fraction"),
+        "expert_sources": sources,
+        "evidence_ids": evidence_ids,
+        "per_source_evidence_ids": {
+            "trufor": trufor.get("evidence_id"),
+            "pim": pim.get("evidence_id"),
+        },
+        "trufor_region_response": trufor_mean,
+        "trufor_region_reliability": trufor_reliability,
+        "pim_region_response": pim_mean,
+        "overall_mean_response": candidate.get("mean_response"),
+        "overall_reliability": candidate.get("reliability"),
+        "is_strong_candidate": strong,
+        "strength_basis": strength_info.get("strength_basis"),
+        "per_source_strength": strength_info.get("per_source"),
+        "strong_rule": _AUDIT_STRONG_RULE,
+        "two_local_experts_same_region_support": same_region_support,
+        "overlap": candidate.get("overlap"),
+        "final_overall_verdict": final_overall,
+        "final_local_manipulation": final_local,
+        "cited_in_final_suspicious_regions": cited_in_regions,
+        "cited_region_bboxes": [
+            item.get("bbox") for item in regions
+            if isinstance(item, dict)
+        ],
+        "referenced_in_final_text": referenced_in_text,
+        "discussed_by_model": discussed,
+        "discussion_segments_raw": segments,
+        "cited_evidence_ids_in_final_output": cited_evidence_ids,
+        "existing_exclusion_basis_rule_hit": explanation_basis_hit,
+        "existing_specific_exclusion_rule_hit": specific_rule_hit,
+        "generic_visual_terms_found_heuristic": generic_terms,
+        "specific_structure_terms_found_heuristic": structure_terms,
+        "heuristic_note": (
+            "关键词/既有规则字段只用于离线筛选；不判定自然结构解释是否成立"
+            "或反证是否充分，原始片段与模型输出保留供人工/离线分析"),
+        "outcome_class": outcome,
+        "adopted_as_tampered": bool(
+            final_local == "Tampered" and cited_in_regions),
+        "strong_present_final_tampered": bool(
+            strong and final_local == "Tampered"),
+        "strong_present_final_not_tampered": bool(
+            strong and final_local in ("Uncertain", "Not tampered")),
+    }
+
+
+def _candidate_audit_snapshot(candidates: List[dict]) -> List[dict]:
+    out = []
+    for candidate in candidates or []:
+        if not isinstance(candidate, dict) or not _candidate_is_local(candidate):
+            continue
+        per_source = candidate.get("per_source") or {}
+        trufor = per_source.get("trufor") or {}
+        pim = per_source.get("pim") or {}
+        out.append({
+            "candidate_id": candidate.get("candidate_id"),
+            "bbox_normalized_1000": candidate.get("bbox_normalized_1000"),
+            "sources": list(candidate.get("sources") or []),
+            "trufor_region_response": trufor.get("mean_response"),
+            "trufor_region_reliability": trufor.get("reliability"),
+            "pim_region_response": pim.get("mean_response"),
+            "is_strong_candidate": bool(_candidate_is_strong(candidate)),
+            "strong_candidate_per_source": {
+                expert: bool(item.get("strong_candidate"))
+                for expert, item in (
+                    candidate_strength_assessment(candidate).get("per_source")
+                    or {}).items()},
+        })
+    return out
+
+
+def _build_candidate_adoption_audit(
+        final_output: str, final_verdict: dict, evidence_chain: List[dict],
+        candidates: List[dict], verdict_rounds: List[dict],
+        review_rounds: List[dict], model_candidate: Optional[dict] = None,
+        local_investigation: Optional[dict] = None) -> dict:
+    """Build the independent candidate/review audit payload (read-only)."""
+    rounds = [dict(round_data) for round_data in (verdict_rounds or [])]
+    final_round_output = final_output or ""
+    if (not rounds
+            or rounds[-1].get("raw_output") != final_round_output):
+        candidate_obj = model_candidate or {}
+        rounds.append({
+            "round_index": len(rounds),
+            "turn": None,
+            "source": "final_adopted_output",
+            "verdict": final_verdict.get("verdict"),
+            "local_manipulation": final_verdict.get("local_manipulation"),
+            "suspicious_regions": final_verdict.get("suspicious_regions") or [],
+            "primary_evidence": candidate_obj.get("primary_evidence") or [],
+            "report": candidate_obj.get("report") or final_verdict.get("report"),
+            "synthesis": (candidate_obj.get("synthesis")
+                          or final_verdict.get("synthesis")),
+            "reasoning": Parser.parse_reasoning(final_round_output) or "",
+            "planning": Parser.parse_planning(final_round_output) or "",
+            "raw_output": final_round_output,
+            "evidence_ids": [
+                token.get("evidence_id") for token in evidence_chain or []
+                if token.get("evidence_id")],
+            "evidence_count": len(evidence_chain or []),
+            "tools_measured": [],
+            "local_tools_measured": [],
+            "local_measurement_present": False,
+            "candidate_snapshot": _candidate_audit_snapshot(candidates),
+            "received_review_round_id": None,
+            "received_review_types": [],
+            "reviews_triggered": [],
+        })
+    for index, round_data in enumerate(rounds):
+        round_data["round_index"] = index
+        round_data.setdefault("source", "model_verdict_round")
+        ids = list(round_data.get("evidence_ids") or [])
+        if index == 0:
+            prev_ids: List[str] = []
+            prev_tools: List[str] = []
+        else:
+            prev_ids = list(rounds[index - 1].get("evidence_ids") or [])
+            prev_tools = list(rounds[index - 1].get("tools_measured") or [])
+        new_ids = [eid for eid in ids if eid not in prev_ids]
+        round_data["new_evidence_ids_since_previous_verdict"] = new_ids
+        round_data["new_evidence_added_since_previous_verdict"] = bool(new_ids)
+        tools_measured = list(round_data.get("tools_measured") or [])
+        round_data["new_tools_since_previous_verdict"] = [
+            tool for tool in tools_measured if tool not in prev_tools]
+        round_data["local_measurement_present"] = bool(
+            round_data.get("local_measurement_present"))
+        prev_local = (rounds[index - 1].get("local_manipulation")
+                      if index > 0 else None)
+        prev_verdict = (rounds[index - 1].get("verdict")
+                        if index > 0 else None)
+        cur_local = round_data.get("local_manipulation")
+        cur_verdict = round_data.get("verdict")
+        round_data["local_changed_from_previous_verdict"] = bool(
+            index > 0 and prev_local != cur_local)
+        round_data["verdict_changed_from_previous_verdict"] = bool(
+            index > 0 and prev_verdict != cur_verdict)
+        round_data["local_downgraded_from_tampered"] = bool(
+            prev_local == "Tampered"
+            and cur_local in ("Uncertain", "Not tampered"))
+        round_data["downgraded_without_new_evidence"] = bool(
+            round_data["local_downgraded_from_tampered"] and not new_ids)
+    round_by_index = {round_data["round_index"]: round_data for round_data in rounds}
+    enriched_reviews = []
+    for review in review_rounds or []:
+        item = dict(review)
+        source_index = item.get("source_verdict_round_index")
+        source_round = round_by_index.get(source_index) if source_index is not None else None
+        if source_round is not None:
+            item.setdefault("source_verdict", {
+                "verdict": source_round.get("verdict"),
+                "local_manipulation": source_round.get("local_manipulation"),
+            })
+            source_ids = set(source_round.get("evidence_ids") or [])
+            before_tools = list(source_round.get("tools_measured") or [])
+        else:
+            source_ids = set()
+            before_tools = []
+        item["tools_measured_before_review"] = before_tools
+        next_round = None
+        if source_index is not None:
+            next_round = next(
+                (round_data for round_data in rounds
+                 if round_data["round_index"] > source_index), None)
+        if next_round is not None:
+            next_ids = set(next_round.get("evidence_ids") or [])
+            new_ids = sorted(next_ids - source_ids)
+            after_tools = list(next_round.get("tools_measured") or [])
+            item["next_verdict_round_index"] = next_round["round_index"]
+            item["next_verdict"] = next_round.get("verdict")
+            item["next_local_manipulation"] = next_round.get(
+                "local_manipulation")
+            item["new_evidence_ids_after_review"] = new_ids
+            item["new_evidence_added_after_review"] = bool(new_ids)
+            item["tools_measured_after_review"] = after_tools
+            item["new_tools_after_review"] = [
+                tool for tool in after_tools if tool not in set(before_tools)]
+            item["tools_called_during_review"] = list(
+                item.get("called_tools") or [])
+            before_local = (source_round or {}).get("local_manipulation")
+            before_verdict = (source_round or {}).get("verdict")
+            after_local = next_round.get("local_manipulation")
+            after_verdict = next_round.get("verdict")
+            if before_local == after_local and before_verdict == after_verdict:
+                item["judgment_after_review"] = "maintained"
+            else:
+                item["judgment_after_review"] = "changed"
+            item["local_downgraded_after_review"] = bool(
+                before_local == "Tampered"
+                and after_local in ("Uncertain", "Not tampered"))
+            item["downgraded_without_new_evidence"] = bool(
+                item["local_downgraded_after_review"] and not new_ids)
+        else:
+            item.setdefault("judgment_after_review", "no_subsequent_verdict")
+            item.setdefault("new_evidence_ids_after_review", [])
+            item.setdefault("new_evidence_added_after_review", False)
+            item.setdefault("tools_measured_after_review", before_tools)
+            item.setdefault("new_tools_after_review", [])
+            item.setdefault("tools_called_during_review", list(
+                item.get("called_tools") or []))
+            item.setdefault("local_downgraded_after_review", False)
+            item.setdefault("downgraded_without_new_evidence", False)
+        items = item.get("review_entries") or []
+        item["candidate_strength_review"] = bool(any(
+            entry.get("kind") == "local_closing"
+            and "tampered_without_strong_candidate" in (entry.get("issues") or [])
+            for entry in items))
+        item["candidate_exclusion_review"] = bool(any(
+            entry.get("kind") == "candidate_exclusion" for entry in items))
+        item["allowed_retest"] = bool(
+            (item.get("permission") or {}).get("retest_allowed"))
+        item["allowed_tools"] = list(
+            (item.get("permission") or {}).get("allowed_tools") or [])
+        item["protocol_mode_for_response"] = (
+            (item.get("permission") or {}).get("protocol_mode"))
+        enriched_reviews.append(item)
+    for review in enriched_reviews:
+        idx = review.get("source_verdict_round_index")
+        if idx in round_by_index:
+            round_by_index[idx].setdefault("reviews_triggered", []).append({
+                "review_round_id": review.get("review_round_id"),
+                "review_types": [
+                    entry.get("kind") for entry in review.get("review_entries") or []],
+                "allows_retest": review.get("allowed_retest"),
+                "protocol_mode": review.get("protocol_mode_for_response"),
+                "allowed_tools": review.get("allowed_tools"),
+            })
+    candidate_records = [
+        _candidate_audit_record(candidate, final_round_output, final_verdict)
+        for candidate in (candidates or [])
+        if isinstance(candidate, dict) and _candidate_is_local(candidate)
+    ]
+    for record in candidate_records:
+        cid = record.get("candidate_id")
+        related = []
+        for review in enriched_reviews:
+            entries = review.get("review_entries") or []
+            mentioned = any(
+                cid in (entry.get("candidate_ids") or [])
+                for entry in entries)
+            strength = any(
+                entry.get("kind") in ("candidate_exclusion", "local_closing")
+                for entry in entries)
+            if not (mentioned or strength):
+                continue
+            related.append({
+                "review_round_id": review.get("review_round_id"),
+                "review_types": [
+                    entry.get("kind") for entry in entries],
+                "candidate_ids_in_review": sorted({
+                    item for entry in entries
+                    for item in (entry.get("candidate_ids") or [])}),
+                "permission": review.get("permission"),
+                "allowed_actions": (review.get("permission") or {}).get(
+                    "allowed_actions"),
+                "allowed_tools": (review.get("permission") or {}).get(
+                    "allowed_tools"),
+                "model_action": review.get("model_action"),
+                "model_protocol_mode": review.get("model_protocol_mode"),
+                "model_verdict": review.get("model_verdict"),
+                "model_local_manipulation": review.get("model_local_manipulation"),
+                "judgment_after_review": review.get("judgment_after_review"),
+                "new_evidence_added_after_review": review.get(
+                    "new_evidence_added_after_review"),
+                "new_tools_after_review": review.get("new_tools_after_review") or [],
+                "downgraded_without_new_evidence": review.get(
+                    "downgraded_without_new_evidence"),
+            })
+        record["related_review_rounds"] = related
+    final_local = str(final_verdict.get("local_manipulation") or "")
+    strong_records = [c for c in candidate_records if c["is_strong_candidate"]]
+    strong_adopted = [c for c in strong_records if c["adopted_as_tampered"]]
+    strong_not_adopted = [
+        c for c in strong_records
+        if final_local in ("Uncertain", "Not tampered")]
+    downgrade_events = [
+        {
+            "verdict_round_index": r["round_index"],
+            "received_review_round_id": r.get("received_review_round_id"),
+            "received_review_types": r.get("received_review_types") or [],
+            "from_local": rounds[r["round_index"] - 1].get("local_manipulation")
+            if r["round_index"] > 0 else None,
+            "to_local": r.get("local_manipulation"),
+            "from_verdict": rounds[r["round_index"] - 1].get("verdict")
+            if r["round_index"] > 0 else None,
+            "to_verdict": r.get("verdict"),
+            "new_evidence_added": r.get("new_evidence_added_since_previous_verdict"),
+            "new_evidence_ids": r.get("new_evidence_ids_since_previous_verdict") or [],
+            "new_tools": r.get("new_tools_since_previous_verdict") or [],
+            "downgraded_without_new_evidence": r.get("downgraded_without_new_evidence"),
+            "raw_output": r.get("raw_output"),
+            "report": r.get("report"),
+            "reasoning": r.get("reasoning"),
+            "suspicious_regions": r.get("suspicious_regions") or [],
+        }
+        for r in rounds
+        if r.get("local_downgraded_from_tampered")
+        and r.get("received_review_round_id") is not None
+    ]
+    final_validation_downgrade_events = [
+        {
+            "verdict_round_index": r["round_index"],
+            "received_final_validation_feedback": True,
+            "from_local": rounds[r["round_index"] - 1].get("local_manipulation")
+            if r["round_index"] > 0 else None,
+            "to_local": r.get("local_manipulation"),
+            "from_verdict": rounds[r["round_index"] - 1].get("verdict")
+            if r["round_index"] > 0 else None,
+            "to_verdict": r.get("verdict"),
+            "new_evidence_added": r.get(
+                "new_evidence_added_since_previous_verdict"),
+            "new_evidence_ids": r.get(
+                "new_evidence_ids_since_previous_verdict") or [],
+            "new_tools": r.get("new_tools_since_previous_verdict") or [],
+            "downgraded_without_new_evidence": r.get(
+                "downgraded_without_new_evidence"),
+            "raw_output": r.get("raw_output"),
+            "report": r.get("report"),
+            "reasoning": r.get("reasoning"),
+            "suspicious_regions": r.get("suspicious_regions") or [],
+        }
+        for r in rounds
+        if r.get("local_downgraded_from_tampered")
+        and r.get("received_final_validation_feedback")
+    ]
+    loc = local_investigation or {}
+    local_measured = loc.get("local_capability_measured")
+    if local_measured is None:
+        local_measured = any(
+            token.get("capability") == "local_manipulation"
+            and token.get("status", "measured") != "failed"
+            for token in (evidence_chain or []))
+    callable_local = list(loc.get("callable_local_tools_at_close") or [])
+    unfinished = loc.get("unfinished_local_investigation_direct_close")
+    if unfinished is None:
+        unfinished = bool(
+            not local_measured
+            and final_local in ("Uncertain", "Not tampered", ""))
+    reason_raw = loc.get("direct_close_reason_raw")
+    if unfinished and not reason_raw:
+        last = rounds[-1] if rounds else {}
+        reason_raw = {
+            "verdict": last.get("verdict"),
+            "local_manipulation": last.get("local_manipulation"),
+            "reasoning": last.get("reasoning"),
+            "synthesis": last.get("synthesis"),
+            "report": last.get("report"),
+        }
+    summary = {
+        "final_overall_verdict": final_verdict.get("verdict"),
+        "final_local_manipulation": final_local,
+        "candidate_count": len(candidate_records),
+        "strong_candidate_count": len(strong_records),
+        "has_strong_candidate": bool(strong_records),
+        "strong_candidates_adopted_as_tampered": len(strong_adopted),
+        "strong_candidates_not_adopted": len(strong_not_adopted),
+        "strong_not_adopted_not_discussed": sum(
+            1 for c in strong_not_adopted
+            if c["outcome_class"] == "strong_not_adopted_not_discussed"),
+        "strong_not_adopted_specific_rule_hit": sum(
+            1 for c in strong_not_adopted
+            if c["outcome_class"] == "strong_not_adopted_specific_rule_hit"),
+        "strong_not_adopted_exclusion_basis_only": sum(
+            1 for c in strong_not_adopted
+            if c["outcome_class"] == "strong_not_adopted_exclusion_basis_only"),
+        "strong_not_adopted_other_reference": sum(
+            1 for c in strong_not_adopted
+            if c["outcome_class"] == "strong_not_adopted_other_reference"),
+        "final_local_tampered": final_local == "Tampered",
+        "no_strong_candidate_but_final_tampered": bool(
+            final_local == "Tampered" and not strong_records),
+        "final_tampered_without_cited_strong_candidate": bool(
+            final_local == "Tampered"
+            and not any(c["adopted_as_tampered"] for c in strong_records)),
+        "local_capability_measured": bool(local_measured),
+        "callable_local_tools_at_close": callable_local,
+        "unfinished_local_investigation_direct_close": bool(unfinished),
+        "unfinished_local_investigation_reason_raw": reason_raw,
+        "tampered_downgraded_after_review": len(downgrade_events),
+        "tampered_downgraded_after_review_without_new_evidence": sum(
+            1 for event in downgrade_events
+            if event.get("downgraded_without_new_evidence")),
+        "tampered_downgraded_after_review_without_new_evidence_to_uncertain": sum(
+            1 for event in downgrade_events
+            if event.get("downgraded_without_new_evidence")
+            and event.get("to_local") == "Uncertain"),
+        "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": sum(
+            1 for event in downgrade_events
+            if event.get("downgraded_without_new_evidence")
+            and event.get("to_local") == "Not tampered"),
+        "tampered_downgraded_any_round": sum(
+            1 for r in rounds if r.get("local_downgraded_from_tampered")),
+        "tampered_downgraded_after_final_validation": sum(
+            1 for r in rounds
+            if r.get("local_downgraded_from_tampered")
+            and r.get("received_final_validation_feedback")),
+        "review_rounds_total": len(enriched_reviews),
+        "review_rounds_allowing_retest": sum(
+            1 for review in enriched_reviews if review.get("allowed_retest")),
+        "review_rounds_rewrite_only": sum(
+            1 for review in enriched_reviews if not review.get("allowed_retest")),
+        "review_rounds_with_model_retest": sum(
+            1 for review in enriched_reviews
+            if review.get("model_action") in ("retest", "call")),
+        "candidate_strength_reviews": sum(
+            1 for review in enriched_reviews
+            if review.get("candidate_strength_review")),
+        "candidate_strength_review_outcomes": {
+            str(key): sum(
+                1 for review in enriched_reviews
+                if review.get("candidate_strength_review")
+                and review.get("judgment_after_review") == key)
+            for key in ("maintained", "changed", "no_subsequent_verdict")
+        },
+    }
+    return {
+        "schema": "deep_candidate_adoption_audit/1",
+        "candidates": candidate_records,
+        "verdict_rounds": rounds,
+        "review_rounds": enriched_reviews,
+        "downgrade_events_after_review": downgrade_events,
+        "downgrade_events_after_final_validation": final_validation_downgrade_events,
+        "summary": summary,
+        "notes": [
+            "独立内部分析字段，不改变模型输入、结案条件、工具权限或最终标签。",
+            "explanation/outcome heuristic 字段仅用于离线筛选；原始模型片段保留，"
+            "自然结构解释是否成立、反证是否充分需离线/人工语义判断。",
+        ],
+    }
 
 
 class ForensicStateMachine:
@@ -1346,7 +2608,6 @@ class ForensicStateMachine:
         # Legacy audit fields retain their own entries for existing readers.
         last_check_checks: List[dict] = []
         closing_consistency_checks: List[dict] = []
-        local_closing_check_sent = False
         # LAST CHECK may now run on every legal verdict, but the same
         # substantive issue is fed back only once for the same evidence state.
         last_check_seen_issues: set = set()
@@ -1363,6 +2624,14 @@ class ForensicStateMachine:
         status_rewrite_pending = False
         verdict_validation_corrected = False
         verdict_validation_failed = False
+        # §14.136 unified deep review permission + read-only audit.
+        review_permission_pending: Optional[dict] = None
+        review_protocol_rounds: List[dict] = []
+        review_permission_refusals: List[dict] = []
+        audit_verdict_rounds: List[dict] = []
+        current_audit_verdict_round: Optional[dict] = None
+        final_output = ""
+        model_candidate: dict = {}
         # Candidate IDs are stable across local-expert returns in one session.
         candidate_history: List[dict] = []
         # Evidence-return hints: candidates that appeared or changed after a
@@ -1408,12 +2677,22 @@ class ForensicStateMachine:
         # Outer safety net: the halting budget fires first; the +1 allows the
         # forced-conclusion turn that budget halting triggers.
         while model_turn_count < MAX_MODEL_TURNS + 1:
-            # 4a. Get MLLM response
+            # 4a. Get MLLM response.  Deep review permission is decided once
+            # from all findings of the preceding verdict; fast mode preserves
+            # its previous protocol selection exactly.
+            active_review_permission = review_permission_pending
+            if verdict_validation_pending:
+                turn_protocol_mode = "final"
+            elif (active_review_permission is not None
+                  and self._request_mode == "deep"):
+                turn_protocol_mode = active_review_permission.get(
+                    "protocol_mode", "final")
+            elif status_rewrite_pending:
+                turn_protocol_mode = "final"
+            else:
+                turn_protocol_mode = "normal"
             raw_output = self._generate_model(
-                image_path, conversation,
-                protocol_mode=("final" if (verdict_validation_pending
-                                           or status_rewrite_pending)
-                               else "normal"))
+                image_path, conversation, protocol_mode=turn_protocol_mode)
             status_rewrite_pending = False
             model_turn_count += 1
 
@@ -1511,24 +2790,112 @@ class ForensicStateMachine:
             else:
                 calls = action["calls"]
 
-            # A final-consistency correction accepts a rewritten verdict only.
-            # Refuse a tool call before the executor runs, so the gate cannot
-            # trigger an extra expert call.
-            if verdict_validation_pending and calls:
-                verdict_validation_checks.append({
-                    "turn": model_turn_count,
-                    "status": "tool_call_refused",
-                    "candidate_verdict": (candidate_verdict or {}).get("verdict"),
-                    "candidate_local": (candidate_verdict or {}).get(
-                        "local_manipulation"),
-                    "reason": "validation_correction_accepts_verdict_only",
-                })
-                note = (
-                    "[System: 最终裁决一致性校验轮只接受结案标签，不接受新的"
-                    "专家调用；本轮工具调用未执行。请基于已有证据重写 "
-                    "<reasoning>、report、synthesis 和 <verdict>，不要输出 "
-                    "<call_x>。控制器不修改你的标签。]"
-                )
+            # Record the model's response to a deep review-permission turn
+            # before any controller refusal/execution changes the action.
+            if (active_review_permission is not None
+                    and self._request_mode == "deep"):
+                audit_round = active_review_permission.get("audit_round")
+                if isinstance(audit_round, dict):
+                    attempt = {
+                        "turn": model_turn_count,
+                        "protocol_mode": turn_protocol_mode,
+                        "raw_output": raw_output,
+                        "action_kind": (
+                            "call" if calls else
+                            "verdict" if candidate_verdict else
+                            "protocol_violation" if action.get("violation")
+                            else "no_action"),
+                        "calls": [
+                            {"tool": name, "bbox": bbox}
+                            for name, bbox in (calls or [])],
+                        "violation": action.get("violation"),
+                        "verdict": (candidate_verdict or {}).get("verdict"),
+                        "local_manipulation": (candidate_verdict or {}).get(
+                            "local_manipulation"),
+                        "suspicious_regions": (candidate_verdict or {}).get(
+                            "suspicious_regions") or [],
+                        "primary_evidence": (candidate_verdict or {}).get(
+                            "primary_evidence") or [],
+                        "report": (candidate_verdict or {}).get("report"),
+                        "synthesis": (candidate_verdict or {}).get("synthesis"),
+                        "reasoning": Parser.parse_reasoning(raw_output) or "",
+                        "planning": Parser.parse_planning(raw_output) or "",
+                        "refused": False,
+                    }
+                    audit_round.setdefault("model_attempts", []).append(attempt)
+                    audit_round["model_response_turn"] = model_turn_count
+                    audit_round["model_protocol_mode"] = turn_protocol_mode
+                    audit_round["model_output"] = raw_output
+                    audit_round["model_action"] = attempt["action_kind"]
+                    audit_round["model_verdict"] = attempt["verdict"]
+                    audit_round["model_local_manipulation"] = attempt[
+                        "local_manipulation"]
+                    audit_round["model_report"] = attempt["report"]
+                    audit_round["model_synthesis"] = attempt["synthesis"]
+                    audit_round["model_reasoning"] = attempt["reasoning"]
+                    audit_round["model_planning"] = attempt["planning"]
+                    audit_round["model_suspicious_regions"] = attempt[
+                        "suspicious_regions"]
+                    audit_round["model_calls_requested"] = attempt["calls"]
+
+            # A final-consistency correction or a final-permission review
+            # accepts a rewritten verdict only.  Refuse a tool call before the
+            # executor runs, so neither path can trigger an extra expert call.
+            review_final_permission = bool(
+                active_review_permission is not None
+                and self._request_mode == "deep"
+                and active_review_permission.get("protocol_mode") == "final")
+            if ((verdict_validation_pending and calls)
+                    or (review_final_permission and calls)):
+                reason = (
+                    "validation_correction_accepts_verdict_only"
+                    if verdict_validation_pending
+                    else "review_final_permission_accepts_verdict_only")
+                if verdict_validation_pending:
+                    verdict_validation_checks.append({
+                        "turn": model_turn_count,
+                        "status": "tool_call_refused",
+                        "candidate_verdict": (candidate_verdict or {}).get(
+                            "verdict"),
+                        "candidate_local": (candidate_verdict or {}).get(
+                            "local_manipulation"),
+                        "reason": reason,
+                    })
+                if review_final_permission:
+                    audit_round = active_review_permission.get("audit_round")
+                    if isinstance(audit_round, dict):
+                        refusal = {
+                            "turn": model_turn_count,
+                            "protocol_mode": turn_protocol_mode,
+                            "reason": reason,
+                            "calls_requested": [
+                                {"tool": name, "bbox": bbox}
+                                for name, bbox in calls],
+                            "raw_output": raw_output,
+                        }
+                        review_permission_refusals.append(refusal)
+                        audit_round.setdefault(
+                            "refused_attempts", []).append(refusal)
+                        if audit_round.get("model_attempts"):
+                            audit_round["model_attempts"][-1]["refused"] = True
+                            audit_round["model_attempts"][-1][
+                                "refused_reason"] = reason
+                        audit_round["model_action"] = (
+                            "call_refused_final_permission")
+                if verdict_validation_pending:
+                    note = (
+                        "[System: 最终裁决一致性校验轮只接受结案标签，不接受新的"
+                        "专家调用；本轮工具调用未执行。请基于已有证据重写 "
+                        "<reasoning>、report、synthesis 和 <verdict>，不要输出 "
+                        "<call_x>。控制器不修改你的标签。]"
+                    )
+                else:
+                    note = (
+                        "[System: 本轮复核只允许重写裁决，不接受新的专家调用；"
+                        "本轮工具调用未执行。请先修正复核意见指出的全部问题，"
+                        "只输出简短的 <reasoning> 和完整 <verdict>，不要输出 "
+                        "<call_x>。控制器不修改你的标签。]"
+                    )
                 self._logger.add_system_message(note)
                 conversation.append({"from": "user", "value": note})
                 previous_action = None
@@ -1562,6 +2929,15 @@ class ForensicStateMachine:
                 # 4d. Execute each expert call
                 turn_calls_executed = True   # did every call in this turn run?
                 last_evidence_source = None
+                if (active_review_permission is not None
+                        and self._request_mode == "deep"):
+                    audit_round = active_review_permission.get("audit_round")
+                    if isinstance(audit_round, dict):
+                        audit_round["model_action"] = "retest"
+                        audit_round["called_tools"] = [
+                            name for name, _ in calls]
+                        audit_round["resolved_turn"] = model_turn_count
+                    review_permission_pending = None
                 for expert_name, rel_bbox in calls:
                     # Convert normalized [0,1000] → absolute pixel coordinates,
                     # keeping both spaces in the trace (plan.md §4.8 G1).
@@ -1777,6 +3153,17 @@ class ForensicStateMachine:
                         if check.get("after_check") == "awaiting":
                             check["after_check"] = "called"
                             check["called_tool"] = self._tool_id(expert_result.source)
+                    if (active_review_permission is not None
+                            and self._request_mode == "deep"):
+                        audit_round = active_review_permission.get("audit_round")
+                        if isinstance(audit_round, dict):
+                            audit_round.setdefault(
+                                "executed_call_results", []).append({
+                                    "turn": model_turn_count,
+                                    "tool": self._tool_id(expert_result.source),
+                                    "source": expert_result.source,
+                                    "evidence_id": evidence_id,
+                                })
                     turns_without_new_evidence = -1  # counted at the turn's end
 
                     # Persist the diagnostic region crop (G1) and the expert's
@@ -1998,6 +3385,9 @@ class ForensicStateMachine:
                     # measurements; it never calls an expert and never uses
                     # masks or ground truth.  If only one local expert has
                     # returned, its candidates are delivered normally.
+                    prior_candidate_snapshot = [
+                        dict(item) for item in candidate_history
+                        if isinstance(item, dict)]
                     if expert_result.source in ("trufor_expert", "pim_expert"):
                         local_maps = {}
                         for source_name in ("trufor_expert", "pim_expert"):
@@ -2046,6 +3436,20 @@ class ForensicStateMachine:
                                 # Candidate discovery is an aid; never fail a
                                 # measurement that already succeeded.
                                 pass
+                    if (self._request_mode == "deep"
+                            and expert_result.source == "pim_expert"
+                            and evidence_token.get("status", "measured") != "failed"):
+                        try:
+                            pim_check = _pim_region_check(
+                                expert, requested_pixels, requested_norm,
+                                prior_candidate_snapshot,
+                                evidence_token.get("candidate_regions") or [],
+                                h, w)
+                            if pim_check:
+                                evidence_token["pim_region_check"] = pim_check
+                        except Exception:  # noqa: BLE001
+                            # Region-view aid must never fail a valid measurement.
+                            pass
 
                     # 这次投递给模型的是什么形状（阶段 4.3）：token 自己记住，
                     # 账本、转换与审计都据此判断"模型当时能引用哪些字段"，
@@ -2358,20 +3762,112 @@ class ForensicStateMachine:
                         HaltingPolicyV2.CANDIDATE_ACCEPTED,
                         HaltingPolicyV2.CANDIDATE_WITHOUT_TOOLS,
                     )
+                # §14.136 audit: record each accepted verdict round and close
+                # the previous review-permission turn.  Audit reads only.
+                current_audit_verdict_round = None
+                if (self._request_mode == "deep"
+                        and HALTING_POLICY == "v3"
+                        and accepted
+                        and isinstance(candidate_verdict, dict)):
+                    received_audit = (
+                        (active_review_permission or {}).get("audit_round")
+                        if active_review_permission is not None else None)
+                    measured_tokens_at_round = [
+                        token for token in evidence_chain
+                        if token.get("status", "measured") != "failed"]
+                    measured_tools_at_round = sorted({
+                        token.get("call_id")
+                        or self._tool_id(token.get("source"))
+                        for token in measured_tokens_at_round
+                        if token.get("source") or token.get("call_id")})
+                    local_tools_at_round = sorted({
+                        token.get("call_id")
+                        or self._tool_id(token.get("source"))
+                        for token in measured_tokens_at_round
+                        if self._capability_key(token.get("source"))
+                        == "local_manipulation"})
+                    current_audit_verdict_round = {
+                        "round_index": len(audit_verdict_rounds),
+                        "turn": model_turn_count,
+                        "protocol_mode": turn_protocol_mode,
+                        "source": "model_verdict_round",
+                        "verdict": candidate_verdict.get("verdict"),
+                        "local_manipulation": candidate_verdict.get(
+                            "local_manipulation"),
+                        "suspicious_regions": candidate_verdict.get(
+                            "suspicious_regions") or [],
+                        "primary_evidence": candidate_verdict.get(
+                            "primary_evidence") or [],
+                        "report": candidate_verdict.get("report"),
+                        "synthesis": candidate_verdict.get("synthesis"),
+                        "reasoning": Parser.parse_reasoning(raw_output) or "",
+                        "planning": Parser.parse_planning(raw_output) or "",
+                        "raw_output": raw_output,
+                        "evidence_ids": [
+                            token.get("evidence_id")
+                            for token in evidence_chain
+                            if token.get("evidence_id")],
+                        "evidence_count": len(evidence_chain),
+                        "tools_measured": measured_tools_at_round,
+                        "local_tools_measured": local_tools_at_round,
+                        "local_measurement_present": bool(local_tools_at_round),
+                        "candidate_snapshot": _candidate_audit_snapshot(
+                            _latest_candidate_regions(evidence_chain)),
+                        "received_review_round_id": (
+                            received_audit.get("review_round_id")
+                            if isinstance(received_audit, dict) else None),
+                        "received_review_types": [
+                            entry.get("kind")
+                            for entry in (received_audit.get("review_entries")
+                                          or [])]
+                        if isinstance(received_audit, dict) else [],
+                        "received_final_validation_feedback": bool(
+                            verdict_validation_pending),
+                        "reviews_triggered": [],
+                    }
+                    audit_verdict_rounds.append(current_audit_verdict_round)
+                    if active_review_permission is not None:
+                        audit_round = active_review_permission.get("audit_round")
+                        if isinstance(audit_round, dict):
+                            if audit_round.get("model_action") != "retest":
+                                audit_round["model_action"] = "rewrite_verdict"
+                            audit_round["resolved_turn"] = model_turn_count
+                            audit_round["model_verdict"] = candidate_verdict.get(
+                                "verdict")
+                            audit_round["model_local_manipulation"] = (
+                                candidate_verdict.get("local_manipulation"))
+                        review_permission_pending = None
                 # Deep LAST CHECK consistency review.  A verdict may be legal
                 # while its own text says an untried, still-callable local tool
                 # is needed for an Uncertain dimension -- the 65749 shape
                 # (overall Fake, local Uncertain).  Ask once to make the
                 # action and the reason agree; the model still chooses.
                 review_notes = []
+                review_entries = []
                 evidence_key = _last_check_evidence_key(evidence_chain)
+                callable_sources_now = [
+                    source for source in self._experts
+                    if source not in measured_sources
+                    and source not in failed_sources]
+                callable_tool_ids_now = [
+                    self._tool_id(source) for source in callable_sources_now]
+                callable_local_tool_ids_now = [
+                    self._tool_id(source) for source in callable_sources_now
+                    if self._capability_key(source) == "local_manipulation"]
+                callable_whole_tool_ids_now = [
+                    self._tool_id(source) for source in callable_sources_now
+                    if self._capability_key(source) == "whole_image_origin"]
+                budget_remaining_now = (
+                    model_turn_count < MAX_MODEL_TURNS
+                    and expert_call_count < MAX_EXPERT_CALLS)
+                # Deep LAST CHECK consistency review.  A verdict may be legal
+                # while its own text says an untried, still-callable local tool
+                # is needed for an Uncertain dimension.  The model still
+                # chooses; unified permission below keeps prompt/parser/action
+                # agreement.
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
                         and self._request_mode == "deep"
-                        # Overall Uncertain is handled by the existing
-                        # closing-gap check below; this check owns the
-                        # "overall Fake/Real + an Uncertain sub-dimension"
-                        # shape, including 65749's Fake + local Uncertain.
                         and (candidate_verdict or {}).get("verdict") != "Uncertain"
                         and model_turn_count < MAX_MODEL_TURNS
                         and expert_call_count < MAX_EXPERT_CALLS):
@@ -2418,18 +3914,35 @@ class ForensicStateMachine:
                             f"说明为什么现有证据足以带着这个不确定性结案，以及"
                             f"该测量为什么不会改变结论。调用仍由你选择。]"
                         )
+                        final_note = (
+                            f"[System: LAST CHECK（深判结案一致性复核）：你的结案"
+                            f"文本把 {labels} 说成当前未定分项的缺口或能影响该分项"
+                            "的证据，但当前没有可用于该测量的工具或剩余预算不足，"
+                            "本轮不能补测。请重新考虑该分项/结论：说明为什么现有"
+                            "证据足以带着这个不确定性结案，以及该测量为什么不会"
+                            "改变结论；本轮不要输出工具调用。最终结论仍由你决定。]"
+                        )
                         review_notes.append(note)
+                        review_entries.append({
+                            "kind": "closing_consistency",
+                            "issues": [],
+                            "candidate_ids": [],
+                            "substantive": True,
+                            "applicable_tools": [
+                                tool for tool in gap["cited_tools"]
+                                if tool in callable_tool_ids_now],
+                            "note": note,
+                            "final_note": final_note,
+                            "check": check,
+                        })
                 # Measured local tools must not be described as missing, and a
                 # local Tampered label must be grounded in a local candidate.
-                # This is the §14.113.2 closure check for stale pre-local text
-                # (eb_gen_026_bird__edited) and full-image "local" bboxes.
                 measured_local_sources = [
                     source for source in measured_sources
                     if self._capability_key(source) == "local_manipulation"]
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
                         and self._request_mode == "deep"
-                        and not local_closing_check_sent
                         and measured_local_sources
                         and model_turn_count <= MAX_MODEL_TURNS):
                     local_gap = _local_closing_gap(
@@ -2437,15 +3950,22 @@ class ForensicStateMachine:
                         measured_sources, self._call_by_source,
                         _latest_candidate_regions(evidence_chain))
                     if local_gap:
-                        issue_key = _last_check_issue_key(
-                            "local_closing", ",".join(local_gap["issues"]),
-                            evidence_key, tuple(local_gap["tools"]))
-                        if issue_key in last_check_seen_issues:
+                        # Deduplicate each substantive issue independently within
+                        # the same evidence state.  A combined feedback (e.g.
+                        # stale tool wording + ungrounded Tampered) must not
+                        # re-send the remaining issue after the model fixes only
+                        # the wording; only new evidence changes evidence_key.
+                        local_issue_keys = {
+                            _last_check_issue_key(
+                                "local_closing", issue, evidence_key,
+                                tuple(local_gap["tools"]))
+                            for issue in local_gap["issues"]}
+                        if local_issue_keys and all(
+                                key in last_check_seen_issues
+                                for key in local_issue_keys):
                             local_gap = None
                     if local_gap:
-                        local_closing_check_sent = True
-                        status_rewrite_pending = True
-                        last_check_seen_issues.add(issue_key)
+                        last_check_seen_issues.update(local_issue_keys)
                         check = {
                             "turn": model_turn_count,
                             "mode": "deep",
@@ -2483,26 +4003,45 @@ class ForensicStateMachine:
                                 "全图 bbox 或只有整图证据不算局部定位。")
                         if "tampered_without_strong_candidate" in local_gap["issues"]:
                             sentences.append(
-                                "局部 Tampered 的候选未达到强档：TruFor 需响应"
-                                "≥0.75 且同区可靠性≥0.60；PIM-only 需响应≥0.90，"
-                                "或有同区强 TruFor 支持。")
+                                "局部 Tampered 所引用候选的预计算 strong_candidate "
+                                "均为 false。强候选只是证据强度标记，不直接决定标签："
+                                "TruFor 强档要求自有区域响应≥0.75 且同区可靠性≥0.60；"
+                                "PIM 强响应要求自有区域响应≥0.90（PIM 无可靠性图，"
+                                "高响应不等同于高可靠性）。若保留 Tampered，请逐项引用"
+                                "候选的响应、可靠性、strong_candidate 与 strength_basis，"
+                                "并说明除该非强候选外还有哪些有效证据（原图具体结构、"
+                                "同区或其他专家响应等）足以支持局部编辑；若没有足够"
+                                "证据，请改为 Uncertain 或 Not tampered。没有找到自然"
+                                "结构解释本身不能把弱证据升级为强证据。")
                         note = (
                             "[System: LAST CHECK（深判局部结案复核）："
                             + "".join(sentences)
                             + " 请按最新工具状态重写结案文本，并明确回答已投递的"
-                            "主要局部候选：采纳则保留局部 bbox 和局部 evidence_id；"
-                            "不能采纳则改为 Uncertain 或 Not tampered，并说明原图"
-                            "中哪个具体结构能解释该候选。不得把已测工具写成未调用。"
+                            "主要局部候选：采纳则保留局部 bbox 和局部 evidence_id，"
+                            "并说明 strong_candidate/strength_basis 与支持 Tampered "
+                            "的其他有效证据；不采纳则说明原图中与其位置形状吻合的"
+                            "具体结构，或改为 Uncertain（证据不足/疑点未解）或 "
+                            "Not tampered（已排除）。不得把已测工具写成未调用。"
                             "最终结论仍由你决定。]")
+                        local_substantive = (
+                            "tampered_without_strong_candidate"
+                            in local_gap["issues"])
                         review_notes.append(note)
-                # Fixed fast-mode Real review.  A low whole-image score only
-                # supports a real-photograph tendency; it cannot answer local
-                # editing.  When the local question is still unmeasured and a
-                # local expert is callable, ask once.  The model may call one
-                # local expert or reaffirm Real with a reason.  The review is
-                # independent of FIRST LOOK / LAST CHECK, and it never supplies
-                # or changes a label.  Without a callable local expert or
-                # budget, the Real is adopted directly.
+                        review_entries.append({
+                            "kind": "local_closing",
+                            "issues": list(local_gap["issues"]),
+                            "candidate_ids": [],
+                            "substantive": local_substantive,
+                            "applicable_tools": (
+                                list(callable_local_tool_ids_now)
+                                if local_substantive else []),
+                            "note": note,
+                            "final_note": note,
+                            "local_sentences": sentences,
+                            "available_tools": list(callable_local_tool_ids_now),
+                            "check": check,
+                        })
+                # Fixed fast-mode Real review: keep main fast path untouched.
                 if (HALTING_POLICY == "v3"
                         and self._request_mode == "fast"
                         and accepted
@@ -2559,11 +4098,9 @@ class ForensicStateMachine:
                             "一个动作。同一会话只复核这一次。]"
                         )
                         review_notes.append(note)
-                # A closing-gap correction.  It fires when the model's
-                # own Uncertain verdict names an expert that is served, still
-                # untried, applicable in this session, and inside budget.  A
-                # justified single-expert conclusion does not match: the text
-                # must actually cite the uncalled expert as the gap.
+                # A closing-gap correction.  It fires when the model's own
+                # Uncertain verdict names an expert that is served, still
+                # untried, applicable in this session, and inside budget.
                 if (HALTING_POLICY == "v3" and accepted
                         and (self._request_mode == "fast" or self._last_check)
                         and (True if self._last_check else not preclose_checks)
@@ -2599,8 +4136,6 @@ class ForensicStateMachine:
                             mode_label = "深判" if self._request_mode == "deep" else "快判"
                             title = f"LAST CHECK（{mode_label}结案补测复核）"
                         else:
-                            # Fast mode's basic abstention-gap check is always
-                            # available; it is not the optional LAST CHECK.
                             title = "结案前检查"
                         note = (
                             f"[System: {title}：你的结案以“"
@@ -2613,11 +4148,31 @@ class ForensicStateMachine:
                             "或它为何不能回答当前问题。最终结论仍由你决定。]"
                         )
                         review_notes.append(note)
-                # An evidence-coverage correction.  It fires when the
-                # model wrote a definite joint dimension without the expert
-                # that measures it (PROBE for the whole image, TruFor for the
-                # local question), or used cross-task mutual-validation
-                # wording.  It never supplies a label; the model re-answers.
+                        if self._request_mode == "deep":
+                            final_note = (
+                                f"[System: {title}：你的结案以“"
+                                f"{labels} 尚未调用/未测量”作为 Uncertain 的"
+                                "主要原因，但当前没有可用于该测量的工具或剩余"
+                                "预算不足，本轮不能补测。请重新考虑该分项/结论："
+                                "说明该测量为何不适用或不会实质改变结论，或为何"
+                                "现有证据足以结案；本轮不要输出工具调用。最终"
+                                "结论仍由你决定。]"
+                            )
+                            review_entries.append({
+                                "kind": "closing_gap",
+                                "issues": [],
+                                "candidate_ids": [],
+                                "substantive": True,
+                                "applicable_tools": [
+                                    tool for tool in gap["cited_tools"]
+                                    if tool in callable_tool_ids_now],
+                                "note": note,
+                                "final_note": final_note,
+                                "check": check,
+                            })
+                # An evidence-coverage correction: preserve main semantics and
+                # wording on normal permission; final-permission only strips
+                # call guidance.  It never supplies a label.
                 coverage_now = (
                     coverage_issues(
                         candidate_verdict or {}, raw_output, evidence_chain,
@@ -2646,7 +4201,7 @@ class ForensicStateMachine:
                         coverage_original_issues = coverage_now
                     for issue_key, _issue in new_coverage:
                         last_check_seen_issues.add(issue_key)
-                    last_check_checks.append({
+                    coverage_check_record = {
                         "turn": model_turn_count,
                         "mode": "deep",
                         "kind": "coverage_review",
@@ -2654,19 +4209,50 @@ class ForensicStateMachine:
                         "issues": [issue.get("code")
                                    for _key, issue in new_coverage],
                         "after_check": "awaiting",
-                    })
+                    }
+                    last_check_checks.append(coverage_check_record)
+                    coverage_issues_new = [
+                        issue for _key, issue in new_coverage]
                     coverage_feedback = coverage_note(
-                        [issue for _key, issue in new_coverage],
-                        self._capabilities)
+                        coverage_issues_new, self._capabilities)
                     coverage_feedback = coverage_feedback.replace(
                         "[System: 证据覆盖检查：",
                         "[System: LAST CHECK（深判证据覆盖复核）：", 1)
+                    coverage_final = coverage_final_note(
+                        coverage_issues_new, self._capabilities)
+                    coverage_final = coverage_final.replace(
+                        "[System: 证据覆盖检查（仅重写裁决轮）：",
+                        "[System: LAST CHECK（深判证据覆盖复核）：", 1)
+                    coverage_substantive = any(
+                        issue.get("code") in _REVIEW_SUBSTANTIVE_COVERAGE_CODES
+                        for issue in coverage_issues_new)
+                    coverage_applicable = []
+                    if coverage_substantive:
+                        for issue in coverage_issues_new:
+                            if issue.get("code") not in _REVIEW_SUBSTANTIVE_COVERAGE_CODES:
+                                continue
+                            issue_tools = list(issue.get("tools") or [])
+                            tools_to_consider = (
+                                issue_tools if issue_tools
+                                else list(callable_tool_ids_now))
+                            for tool in tools_to_consider:
+                                if (tool in callable_tool_ids_now
+                                        and tool not in coverage_applicable):
+                                    coverage_applicable.append(tool)
                     review_notes.append(coverage_feedback)
+                    review_entries.append({
+                        "kind": "coverage_review",
+                        "issues": [issue.get("code")
+                                   for issue in coverage_issues_new],
+                        "candidate_ids": [],
+                        "substantive": bool(coverage_substantive),
+                        "applicable_tools": coverage_applicable,
+                        "note": coverage_feedback,
+                        "final_note": coverage_final,
+                        "check": coverage_check_record,
+                    })
                 # Per-region negative check: a Not tampered conclusion must
-                # account for each material local hotspot candidate, not only
-                # the whole-image score or a generic "natural" explanation.
-                # This joins the same consolidated LAST CHECK feedback and is
-                # therefore deduplicated by substantive issue and evidence state.
+                # account for each material local hotspot candidate.
                 if (HALTING_POLICY == "v3" and accepted
                         and self._last_check
                         and self._candidate_exclusion
@@ -2723,7 +4309,102 @@ class ForensicStateMachine:
                             "tampered，请具体说明这些候选为何不影响局部结论。"
                             "最终结论仍由你决定。]"
                         )
+                        final_note = (
+                            "[System: LAST CHECK（深判 Not tampered 候选复核）："
+                            "你准备判定局部无编辑，但以下高响应候选没有得到同"
+                            "区域的排除依据："
+                            + "；".join(parts)
+                            + "。" + CANDIDATE_EVIDENCE_POLICY_CN
+                            + " 当前没有适用的可调用局部工具或预算不足，本轮"
+                            "不要输出工具调用；请逐项具体说明这些候选为何不影响"
+                            "局部结论或哪个具体结构能解释该热区。最终结论仍由你决定。]"
+                        )
                         review_notes.append(note)
+                        review_entries.append({
+                            "kind": "candidate_exclusion",
+                            "issues": [],
+                            "candidate_ids": list(gap["candidate_ids"]),
+                            "substantive": True,
+                            "applicable_tools": list(callable_local_tool_ids_now),
+                            "note": note,
+                            "final_note": final_note,
+                            "check": check,
+                        })
+                if self._request_mode == "deep" and review_entries:
+                    permission = _review_permission_decision(
+                        review_entries,
+                        budget_remaining=budget_remaining_now,
+                        final_validation_pending=verdict_validation_pending)
+                    if permission.get("protocol_mode") == "normal":
+                        notes_for_feedback = [
+                            (_local_closing_retest_note(entry)
+                             if entry.get("kind") == "local_closing"
+                             else entry.get("note") or "")
+                            for entry in review_entries]
+                    else:
+                        notes_for_feedback = [
+                            (entry.get("note")
+                             if entry.get("kind") == "local_closing"
+                             else entry.get("final_note") or entry.get("note") or "")
+                            for entry in review_entries]
+                        if any(entry.get("kind") == "coverage_review"
+                               for entry in review_entries):
+                            for entry in review_entries:
+                                if entry.get("kind") == "coverage_review":
+                                    coverage_feedback = entry.get("final_note")
+                    if len(notes_for_feedback) == 1:
+                        feedback_note = notes_for_feedback[0]
+                    else:
+                        findings = "\n".join(
+                            item.removeprefix("[System: ").removesuffix("]")
+                            for item in notes_for_feedback if item)
+                        feedback_note = (
+                            "[System: LAST CHECK（同一份结案的复核意见）\n"
+                            f"{findings}]")
+                    review_round_id = len(review_protocol_rounds)
+                    source_round = (
+                        current_audit_verdict_round
+                        if isinstance(current_audit_verdict_round, dict)
+                        else None)
+                    audit_round = {
+                        "review_round_id": review_round_id,
+                        "feedback_turn": model_turn_count,
+                        "source_verdict_round_index": (
+                            source_round.get("round_index")
+                            if source_round is not None else None),
+                        "source_verdict": {
+                            "verdict": (candidate_verdict or {}).get("verdict"),
+                            "local_manipulation": (candidate_verdict or {}).get(
+                                "local_manipulation"),
+                        },
+                        "review_entries": [
+                            _review_entry_audit(entry)
+                            for entry in review_entries],
+                        "review_types": [entry.get("kind")
+                                         for entry in review_entries],
+                        "permission": dict(permission),
+                        "feedback_text": feedback_note,
+                        "model_attempts": [],
+                        "model_action": None,
+                        "resolved_turn": None,
+                        "model_response_turn": None,
+                        "model_protocol_mode": None,
+                        "allowed_retest": bool(permission.get("retest_allowed")),
+                        "retest_allowed": bool(permission.get("retest_allowed")),
+                    }
+                    review_protocol_rounds.append(audit_round)
+                    review_permission_pending = {
+                        "protocol_mode": permission["protocol_mode"],
+                        "allowed_actions": permission["allowed_actions"],
+                        "allowed_tools": permission["allowed_tools"],
+                        "permission": permission,
+                        "audit_round": audit_round,
+                        "review_entries": audit_round["review_entries"],
+                    }
+                    self._logger.add_system_message(feedback_note)
+                    conversation.append({"from": "user", "value": feedback_note})
+                    previous_action = None
+                    continue
                 if review_notes:
                     note = review_notes[0]
                     if len(review_notes) > 1:
@@ -2832,7 +4513,14 @@ class ForensicStateMachine:
                 region_candidates = _latest_candidate_regions(evidence_chain)
                 region_findings = _same_region_citation_findings(
                     final_output, region_candidates)
-                defects = ledger_defects + region_findings
+                initial_verdict_for_regions = (
+                    Parser.parse_verdict(final_output) or {})
+                structured_region_findings = (
+                    _structured_region_citation_findings(
+                        final_output, initial_verdict_for_regions,
+                        region_candidates, evidence_chain))
+                defects = (ledger_defects + region_findings
+                           + structured_region_findings)
                 evidence_check = {
                     "status": "pass",
                     "findings": [],
@@ -2840,6 +4528,11 @@ class ForensicStateMachine:
                     "same_region_check": {
                         "status": "pass" if not region_findings else "finding",
                         "findings": region_findings,
+                    },
+                    "structured_region_check": {
+                        "status": ("pass" if not structured_region_findings
+                                   else "finding"),
+                        "findings": structured_region_findings,
                     },
                     "entry": adopted_from,
                     "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式",
@@ -2854,6 +4547,10 @@ class ForensicStateMachine:
                     if region_findings:
                         correction_parts.append(
                             _same_region_correction(region_findings))
+                    if structured_region_findings:
+                        correction_parts.append(
+                            _structured_region_correction(
+                                structured_region_findings))
                     correction = "\n".join(correction_parts)
                     corrected = self._request_conclusion(
                         image_path, conversation, correction)
@@ -2864,6 +4561,10 @@ class ForensicStateMachine:
                     remaining_region = _same_region_citation_findings(
                         corrected, region_candidates)
                     corrected_verdict = Parser.parse_verdict(corrected) or {}
+                    remaining_structured = (
+                        _structured_region_citation_findings(
+                            corrected, corrected_verdict,
+                            region_candidates, evidence_chain))
                     corrected_calls = Parser.executable_calls(
                         corrected, self._known_parser_tools)
                     correction_incomplete = None
@@ -2871,18 +4572,21 @@ class ForensicStateMachine:
                         correction_incomplete = (
                             "tool_call_only" if corrected_calls
                             else "no_parseable_verdict")
-                    elif remaining_defects or remaining_region:
+                    elif (remaining_defects or remaining_region
+                            or remaining_structured):
                         correction_incomplete = "evidence_reference_failed"
                     evidence_check = {
                         "status": ("pass_after_correction"
                                    if (corrected_verdict.get("verdict")
                                        and not remaining_defects
-                                       and not remaining_region)
+                                       and not remaining_region
+                                       and not remaining_structured)
                                    else "failed"),
                         **({"correction_incomplete": correction_incomplete}
                            if correction_incomplete else {}),
                         "findings": defects,
-                        "after_correction": remaining_defects + remaining_region,
+                        "after_correction": (remaining_defects + remaining_region
+                                             + remaining_structured),
                         "candidates": ledger_candidates + [
                             f for f in remaining
                             if f.get("severity", "defect") != "defect"],
@@ -2892,8 +4596,16 @@ class ForensicStateMachine:
                             "findings": region_findings,
                             "after_correction": remaining_region,
                         },
+                        "structured_region_check": {
+                            "status": ("pass_after_correction"
+                                       if not remaining_structured
+                                       else "failed"),
+                            "findings": structured_region_findings,
+                            "after_correction": remaining_structured,
+                        },
                         "correction_note": correction,
                         "original_closing": final_output[-4000:],
+                        "original_verdict": initial_verdict_for_regions,
                         "entry": adopted_from,
                         "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式",
                     }
@@ -3400,6 +5112,75 @@ class ForensicStateMachine:
         if self._request_mode == "deep" and isinstance(final_verdict, dict):
             final_verdict = finalise_overall_truth(final_verdict)
 
+        # §14.136 independent read-only candidate/review audit.  It reads
+        # already collected evidence/review/round records only and never
+        # changes model input, closing rules, permissions or final labels.
+        audit_payload = None
+        if (self._request_mode == "deep" and HALTING_POLICY == "v3"
+                and isinstance(final_verdict, dict)):
+            audit_candidates = (
+                candidate_history or _latest_candidate_regions(evidence_chain))
+            local_measured_now = any(
+                token.get("capability") == "local_manipulation"
+                and token.get("status", "measured") != "failed"
+                for token in evidence_chain)
+            callable_local_now = [
+                self._tool_id(source) for source in self._experts
+                if self._capability_key(source) == "local_manipulation"
+                and source not in measured_sources
+                and source not in failed_sources]
+            final_local_now = str(
+                final_verdict.get("local_manipulation") or "")
+            unfinished_now = bool(
+                not local_measured_now
+                and final_local_now in ("Uncertain", "Not tampered", ""))
+            reason_raw_now = None
+            if unfinished_now:
+                reason_raw_now = {
+                    "verdict": final_verdict.get("verdict"),
+                    "local_manipulation": final_verdict.get(
+                        "local_manipulation"),
+                    "reasoning": Parser.parse_reasoning(final_output) or "",
+                    "synthesis": (model_candidate.get("synthesis")
+                                  or final_verdict.get("synthesis") or ""),
+                    "report": (model_candidate.get("report")
+                               or final_verdict.get("report") or ""),
+                }
+            audit_payload = _build_candidate_adoption_audit(
+                final_output=final_output,
+                final_verdict=final_verdict,
+                evidence_chain=evidence_chain,
+                candidates=audit_candidates,
+                verdict_rounds=audit_verdict_rounds,
+                review_rounds=review_protocol_rounds,
+                model_candidate=model_candidate,
+                local_investigation={
+                    "local_capability_measured": local_measured_now,
+                    "callable_local_tools_at_close": callable_local_now,
+                    "unfinished_local_investigation_direct_close": (
+                        unfinished_now),
+                    "direct_close_reason_raw": reason_raw_now,
+                },
+            )
+            review_audit = {
+                "schema": "deep_review_action_permission_audit/1",
+                "rounds": audit_payload.get("review_rounds") or [],
+                "permission_refusals": list(review_permission_refusals),
+                "summary": {
+                    "review_rounds_total": audit_payload["summary"].get(
+                        "review_rounds_total"),
+                    "review_rounds_allowing_retest": audit_payload[
+                        "summary"].get("review_rounds_allowing_retest"),
+                    "review_rounds_rewrite_only": audit_payload[
+                        "summary"].get("review_rounds_rewrite_only"),
+                    "review_rounds_with_model_retest": audit_payload[
+                        "summary"].get("review_rounds_with_model_retest"),
+                    "permission_refusals": len(review_permission_refusals),
+                },
+            }
+            final_verdict["candidate_adoption_audit"] = audit_payload
+            final_verdict["review_action_permission_audit"] = review_audit
+
         # 6. Finalise SFT data with observable counters
         v3_signals = None
         if HALTING_POLICY == "v3":
@@ -3462,6 +5243,10 @@ class ForensicStateMachine:
             reference_fields=self._uses_reference,
         )
         counters["request_mode"] = self._request_mode
+        if audit_payload is not None:
+            counters["candidate_adoption_audit"] = audit_payload
+            counters["review_action_permission_audit"] = final_verdict.get(
+                "review_action_permission_audit")
         self._logger.finalize_sft(
             final_verdict, model_turn_count, halting_reason, counters=counters,
             # 模型侧的原始记录：每次调用的提示原文与统计、被格式校验拒掉的尝试、
@@ -3777,8 +5562,10 @@ class ForensicStateMachine:
                 other_text = " 当前没有该专家自己的高响应候选。"
             if tool_id == "pim":
                 status_line = (
-                    " PIM 未在该区域提供佐证。已有 TruFor 证据仍按其区域"
-                    "响应和同区可靠性判断。")
+                    " PIM 未在该区域提供佐证（若本次未指定请求框，表示 PIM "
+                    "未形成自有高响应候选，具体请求框/此前候选区域响应见 "
+                    "pim_region_check；不能据此直接否定 TruFor 的独立证据）。"
+                    "已有 TruFor 证据仍按其区域响应和同区可靠性判断。")
             elif tool_id == "trufor":
                 status_line = (
                     " TruFor 未在该区域提供佐证。已有 PIM 证据仍按其区域"
@@ -3903,23 +5690,82 @@ class ForensicStateMachine:
                 + "。这些候选只是证据引用，不是标签；仍按上述同区证据原则"
                 "判断，不要求两位专家同时响应。")
 
+        pim_check = token.get("pim_region_check") if tool_id == "pim" else None
+        if isinstance(pim_check, dict):
+            req = pim_check.get("requested_region")
+            if isinstance(req, dict):
+                parts.append(
+                    "PIM 请求区域"
+                    + (f"（对应候选 {req.get('candidate_id')}）"
+                       if req.get("candidate_id") else "（未匹配已投递候选）")
+                    + f" bbox {req.get('bbox')} 内实际响应：mean "
+                    f"{req.get('mean_response')}、peak {req.get('peak_response')}、"
+                    f"高响应占比 {req.get('high_response_fraction')}"
+                    f"（{req.get('high_response_pixels')} px）；"
+                    f"same_region_support={str(bool(req.get('same_region_support'))).lower()}"
+                    f"（{req.get('same_region_support_basis')}）。")
+            else:
+                priors = pim_check.get("prior_candidate_regions") or []
+                if priors:
+                    prior_text = "；".join(
+                        f"{item.get('candidate_id')} bbox {item.get('bbox')} "
+                        f"mean {item.get('mean_response')} / peak "
+                        f"{item.get('peak_response')} / 高响应占比 "
+                        f"{item.get('high_response_fraction')}（source="
+                        f"{item.get('source')}，same_region_support="
+                        f"{str(bool(item.get('same_region_support'))).lower()}）"
+                        for item in priors)
+                    parts.append(
+                        "本次 PIM 调用未指定请求区域，不虚构 requested_region；"
+                        "以下 PIM 响应位于此前已投递的 TruFor 候选区域，来源标记为 "
+                        "prior_trufor_candidate，不是模型本次请求框：" + prior_text + "。")
+                else:
+                    parts.append(
+                        "本次 PIM 调用未指定请求区域，且此前没有已投递局部候选；"
+                        "requested_region 为空，不虚构请求区域。")
+            independent = pim_check.get("independent_candidates") or []
+            if independent:
+                parts.append(
+                    "PIM 在其他位置发现的独立候选：" + "、".join(str(x) for x in independent)
+                    + "；它们与请求区域/此前候选不同区，必须分别评价，不能写成"
+                    "同区共同支持。请明确回答两点：PIM 是否支持原来的局部疑点，"
+                    "以及 PIM 是否在其他位置发现了独立异常。")
+            else:
+                parts.append("PIM 没有在其他位置形成独立候选。")
+            actual = pim_check.get("actual_high_response") or {}
+            if actual:
+                parts.append(
+                    "PIM 全图实际高响应：has_high_response="
+                    f"{str(bool(actual.get('has_high_response'))).lower()}，"
+                    f"bbox={actual.get('bbox_normalized_1000')}，"
+                    f"peak={actual.get('peak_response')}。")
+
         parts.append(
             "分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合"
             "原图和具体反证作出，不能把分档当作标签。"
-            "TruFor 在具体内容区域强异常且同区可靠性高时，如果没有能解释"
-            "该响应的具体同区反证，一位专家即可支持局部 Tampered、总体 "
-            "Fake。TruFor 图级分数偏低时，仍要检查具体候选的响应位置、"
-            "同区可靠性和原图内容。PIM 按热图和对应内容判断；只有两位专家"
-            "各自的自有热区实际相交时，才能写成同区共同增强；无同区交叠时"
-            "只按各自候选分别判断。两位专家的热区重叠只说明响应指向同一"
-            "区域，还要看该区域是内容编辑、水印还是已有结构；排除时说明"
-            "原图中哪个结构能解释热区的位置和形状。对影响裁决的候选，写清"
-            "原图是什么区域、专家测到了什么、为什么采纳或排除。具体内容"
-            "区域有充分专家证据时，即使肉眼看不出修改过程，也可以判局部 "
-            "Tampered；无需编造可见痕迹或编辑手法。不能把“生成过程/"
-            "生成纹理/画面自然”当作解释热区的具体同区结构；若无法指出"
-            "原图中的具体物体、边界、文字或水印，强自有候选（区域响应"
-            "明显/很强且同区可靠性较高/高）应支持局部 Tampered。若确有"
+            "候选已带有预计算字段 strong_candidate 与 strength_basis，不要自行"
+            "编造阈值。强候选只是证据强度标记，不直接决定标签：TruFor 自有"
+            "区域强异常且同区可靠性高时，没有具体同区反证，一位专家即可支持局部 "
+            "Tampered、总体 Fake；TruFor 响应高但同区可靠性中低时，应结合原图、"
+            "响应位置/形状、区域结构及其他专家结果综合判断。PIM 无独立可靠性图，"
+            "高响应不等同于高可靠性；PIM 强响应（自有区域响应≥0.90）是重要局部"
+            "异常证据，结合响应区域、空间分布、原图内容及其他可见证据，可独立"
+            "支持 Tampered，不要求必须双专家确认。TruFor 与 PIM 在同一区域"
+            "都提供有效自有响应时，可相互印证；不同区域的响应必须分别评价，"
+            "不得写成同区互证或同区共同增强。PIM 未在原请求区域复现异常，只表示"
+            "缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据。"
+            "非强候选仍可结合其他有效证据支持 Tampered，但须说明具体依据；"
+            "没有找到自然结构解释本身不能把弱证据升级为强证据。TruFor 图级"
+            "分数偏低时，仍要检查具体候选的响应位置、同区可靠性和原图内容。"
+            "两位专家的热区重叠只说明响应指向同一区域，还要看该区域是内容编辑、"
+            "水印还是已有结构；排除时说明原图中哪个结构能解释热区的位置和形状。"
+            "对影响裁决的候选，写清原图是什么区域、专家测到了什么、为什么采纳"
+            "或排除。具体内容区域有充分专家证据时，即使肉眼看不出修改过程，"
+            "也可以判局部 Tampered；无需编造可见痕迹或编辑手法。不能把"
+            "“生成过程/生成纹理/画面自然”当作解释热区的具体同区结构；"
+            "强自有候选（TruFor，区域响应明显/很强且同区可靠性较高/高）若"
+            "无法指出原图中的具体物体、边界、文字或水印，应支持局部 Tampered。"
+            "若确有"
             "可见水印、logo、时间戳、边框、文字或已有物体边界能解释热区"
             "的位置和形状，仍可按该结构排除。总体 verdict 是唯一的"
             "整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 "
@@ -3931,9 +5777,10 @@ class ForensicStateMachine:
             "能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测"
             "或判 Uncertain。"
             "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；"
-            "局部 Tampered 必须由局部工具的自有候选和同区内容证据支持。"
-            "PIM 没有图级分数不等于没有局部证据；其热图仍须按同区内容"
-            "判断，不能以“无图级分数”为由跳过。"
+            "局部 Tampered 必须由局部工具的自有候选和对应区域的原图内容证据支持。"
+            "PIM 没有图级分数不等于没有局部证据；其热图仍须按实际响应区域的内容"
+            "及其他可见证据判断，不能以“无图级分数”为由跳过，也不能因 PIM 未在"
+            "请求区域复现就自动否定 TruFor 的独立证据。"
             f"本轮必须在 verdict 中明确回答主要自有候选 "
             f"{top.get('candidate_id') or '该候选'}：采纳则 "
             "local_manipulation=Tampered；排除则写出原图中能解释其位置和"
