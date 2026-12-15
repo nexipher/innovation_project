@@ -714,3 +714,41 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - **P-R5 数值校验残余与误报边界**：C 存储 evidence_check 58 pass+2 pass_after_correction、0 failed；合法区间误报 0；C 无自创阈值漏检（A/B 离线仍有 B 0879 >0.3）；离线仅 062b0 3 条 Probe 中间区间 direction_conflict candidate 级记录（非 defect）；016orig 类文本否定词遮蔽同区借用的边界仍需扩展检查（非数值本身）。
 - **P-R6 coverage/joint/运行健康**：C coverage failed3（41587e local_manipulation_without_trufor、081orig/016e local_uncertain_without_trufor）、joint issues5（cross_task_mutual_validation/certainty 文本）；截断 5（A/B 4）、026orig loop_protection；无协议/权限/最终标签冲突；local_closing 新证据后重检 60 图自然触发 0（单元测试覆盖），后续需在真实补测轨迹中观察。
 - **P-R7 合入结论**：**不建议直接合入 main**。§14.138 在局部精确率/未编辑局部对/both/权限/数值校验/PIM 请求区投递/审计完整性改善显著，但总体判对、Fake 检出、局部 T、IoU 与强候选采纳率退化，新增局部 FP 与强候选漏采纳未解决；建议保留实验分支，完成强候选采纳/引用检查修复及 SFT 或提示策略评估后再评估合入。未合并 main、未改快判/阈值/IoU/裁剪、未做系统提示整体精简/SFT/200 图。
+
+
+## Q. §14.139 最终证据引用一致性修复后的完整问题清单（2026-12-15，实验分支，未合 main）
+
+本节按原编号（L-A1…L-E5）更新 §14.139 实验分支（`codex/deep-review-preserve-coverage`，最终运行提交 `d8ebbb35`；main `0fe9de2d`）后的状态。本轮只修复结构化 `suspicious_regions` 证据引用一致性（候选 ID/bbox/evidence_id 与 per_source 归属、双专家同区实际 overlap、文字与结构化冲突、单专家/独立区域合法保留、一次纠错与失败保留），保留 §14.136/§14.138 全部 Base 策略与硬约束；未改快判/阈值/候选合并 IoU/裁剪/系统提示主体，未重跑 60 图，未做 synthesis/SFT/200 图，未合并 main。依据见 `sft_data/deep_review_evidence_citation_14139_20261215/analysis/{report.md,conclusion.md,focus8_comparison.json,md,trace_replay.json,md}`、`plan.md` §14.139、`EXPERIMENT_REVIEW.md` §11。
+
+### Q.1 原编号状态总览
+
+| 编号 | 问题 | §14.139 后状态 | 本轮依据/结果 |
+|---|---|---|---|
+| L-A1 | 深判/快判匿名证据路径与真实/显示路径映射 | **已解决（工程，main 沿用）** | 8 样本沿用 §14.138 匿名路径/同 baseline60 缓存；fast prompt 未改（27,754/`7d4bfa117fab7a84`）；未改快判 |
+| L-A2 | 稳定候选 ID、候选归属与同区证据引用 | **已解决（工程，补齐结构化引用检查）** | 新增 `_structured_region_citation_findings`：suspicious_regions 候选 ID/bbox/evidence_id 对照最新候选快照与 per_source 归属；同区双专家需实际 overlap；未知/失败/非局部 token/候选缺失来源等错误码；016 original 结构化引用错误被捕获并纠正；仍存在模型不输出显式 candidate_id（按 bbox 匹配候选 ID，提示主体未改） |
+| L-A3 | 最终标签一致性校验，不静默修改模型裁决 | **已解决（工程）；最终门独立运行** | 8 样本最终标签冲突 0、verdict_validation 失败 0；纠错流程不静默修改模型标签/bbox/evidence_id，失败时保留 `original_closing`/`original_verdict`；真实冲突触发仍未验证（L-E1） |
+| L-A4 | normal/final 协议分离及权限一致性 | **已解决（工程）；§14.136 统一权限保持** | §14.139 未改权限规则；8 样本协议违规 0、0 失败；016orig 引用纠错走最终结论轮（不调用工具）；原 local_closing 证据状态去重与统一动作权限保留 |
+| L-A5 | 已测工具被错误描述为未测量 | **保持** | §14.138 local_closing 状态修正保留；8 样本 coverage 无 failed；60 图既有 coverage failed3 仍未处理（见 Q-R5） |
+| L-P1 | 快判路径匿名化 | **已解决（§14.133；main）** | 本轮未改快判；fast prompt hash 未变；仅全量既有回归通过 |
+| L-P2 | 深判复核动作权限冲突、强候选采纳与降级审计 | **权限冲突已消除；强候选采纳/总体召回仍待处理** | §14.139 未改采纳策略/阈值/提示主体；§14.138 全60强候选采纳 41.2%、总体 51/60 等结果仍适用（本轮未重跑60）；016orig 引用已纠正但 Fake/Tampered 判断未变（真值 Not tampered，局部 FP 仍在） |
+| L-P3 | 普通决策轮截断/格式重试与重复提示风险 | **保持基线（少量截断/重试）** | 8 样本：重试2、截断2、协议违规0、0失败；026orig 既有 loop_protection 1 例；016orig 引用纠错仅增 1 轮次（5→6），无新增循环 |
+| L-P4 | AutoSplice 检出不足 | **仍待处理（本轮未重跑60；44747e 引用合法但未改判断）** | 44747e 真实双专家同区支持（merged c1 overlap .897）在 §14.139 中合法通过、无引用误报，但最终仍 Fake/Uncertain（强候选未采纳）；全60 AutoSplice 9/12、局部 T0/6 仍待后续处理 |
+| L-P5 | 强候选采纳、证据降级及中低可靠性判断不稳定 | **工程引用 bug 修复；模型采纳语义残余** | 8 样本 verdict/local 与 §14.138 全一致；引用校验不改变强候选阈值/采纳策略；44747e/41587e/081e 强候选未采纳、0857/016orig 局部 FP 仍待提示/SFT；016orig 引用改正为 c1/TruFor + c4/PIM 两独立区域 |
+| L-P6 | PIM 主动复核不足 | **请求区投递/引用归属保持；净贡献仍有限** | 8 样本 PIM 调用5（同§14.138对应样本）；024e 单专家合法、026orig 水印解释合法、Columbia13 双专家同区合法；PIM 全60贡献仍见 §14.138（2纠正+1确立正确/2错误/1未解决/3维持）；本轮未扩大调用 |
+| L-P7 | 局部误报/深判真图 FP/快判真图 FP | **工程一致性改善；全60行为回退仍在** | §14.138 全60 C：总体51/60（A53/B52）、真图FP2/24（A2/B3）、Fake31/36（A/B33）、局部T8/18（A9/B10）、局部FP2/42（A4/B6）；§14.139 未重跑60，8样本仅016orig引用变化且局部FP未消除；是否改善全量行为未知 |
+| L-P8 | 深判提示词/状态反馈冗长、规则重复 | **提示主体未改；新增纠错反馈文案** | deep prompt 保持 44,752 chars/`bfe6923235173c17`；§14.139 未改系统提示，仅新增 evidence_check 纠错反馈；未做整体精简 |
+| L-P9 | synthesis 尚未独立生成；SFT 轨迹未适配最新 Base | **未开展；已列后续顺序** | 未做独立 synthesis/SFT；后续顺序见 plan.md §14.139：定 Base→拆 synthesis→冻结双模式 Base→复用 §14.112 200 张清单做 Base 对照（不进入训练集） |
+| L-E1 | 最终一致性门在真实冲突样本上的纠正路径未验证 | **仍待实验验证** | 8+全60仍 0 最终标签冲突；仅定向测试覆盖冲突/拒绝调用/预算耗尽 |
+| L-E2 | eb110 候选裁剪差异 | **仍待实验验证** | 本轮未做裁剪复核；未改裁剪策略 |
+| L-E3 | 历史完整路径/历史版本审计与独立评测需求 | **部分解决（历史风险保留）** | 当前分支已有匿名路径及 60+12+8 运行记录；历史旧路径/环境未重跑；§14.112 200 图复用评测仍待后续 |
+| L-E4 | 200 图规模泛化与独立留出评测 | **待实验验证（本轮未开展，已列工作顺序）** | 未做 200 图；下一步按 plan.md §14.139 复用 §14.112 同一批 200 张 JPEG-q95 与原始评测清单做 Base 对照（后续用于 SFT 前后对照，不进入训练集） |
+| L-E5 | 历史 GPU/软件环境未记录 | **已记录（本轮）** | §14.139 `focus8/run_meta.json` 记录 commit `d8ebbb35`、模型 revision、BF16/greedy/non-thinking/2048、prompt 44,752 chars、RTX4080 SUPER 等；历史旧记录仍缺 |
+
+### Q.2 §14.139 残余问题
+
+- **Q-R1 016original 引用修复但判断未变**：结构化引用从 c1 双 ID 改为 c1/TruFor + c4/PIM 两独立区域，`evidence_check=pass_after_correction`；最终仍 Fake/Tampered，而样本真值 Fake/Not tampered（局部 FP 仍存在）；本轮只验证引用逻辑，不要求判对。
+- **Q-R2 全60行为回退未在 §14.139 重跑验证**：§14.138 C 相对 main/A 的总体 51 vs 53、Fake 31 vs 33、局部 T 8 vs 9、IoU .3472/.2998 vs .354/.3169、强候选采纳率 41.2% 等仍为最新全量依据；§14.139 8 样本 verdict/local 全部不变，不能假设全60行为会改变/改善。
+- **Q-R3 强候选采纳与局部 FP**：44747e/41587e/081e 强候选仍未采纳；0857/016orig 局部 FP 保留；需要后续 SFT 配对/提示策略或专家校准处理，不在本轮范围。
+- **Q-R4 suspicious_regions 无显式 candidate_id**：模型目前只输出 bbox/reason/evidence；校验器兼容可选 candidate_id 并以 bbox 匹配候选，但提示 schema 未改（遵守“系统提示主体不改”）。
+- **Q-R5 coverage/joint/运行健康**：§14.138 全60 coverage failed3、joint issues5、截断5、loop_protection1 保留；§14.139 8 样本 coverage 无 failed、重试2/截断2、协议违规0、0失败；未见新协议冲突。
+- **Q-R6 合并状态**：§14.139 引用修复本身建议合入；整个实验分支不建议无条件直接合入 main（详见 §14.138/Q-R2 回退）；本轮未合并 main，未改快判/阈值/IoU/裁剪，未做提示整体精简/独立 synthesis/SFT/200 图。
