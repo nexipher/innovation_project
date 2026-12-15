@@ -997,17 +997,22 @@ class Ledger:
         wrong_field: Optional[Tuple[str, str]] = None
         text_only: Optional[str] = None
         cand_ids = [str(c).lower() for c in (candidate_ids or []) if c]
+        # Global/whole-image score fields (TruFor raw_metric, PROBE score)
+        # belong to the expert, not to whichever candidate happened to be
+        # mentioned earlier in the same sentence.  Do not bind them to a
+        # candidate ID.
+        effective_cand_ids = [] if role == "score" else cand_ids
 
         def _claim_field_allowed(field_name: str) -> bool:
             if role and not _field_matches_role(field_name, role):
                 return False
-            if cand_ids:
+            if effective_cand_ids:
                 lowered = field_name.lower()
                 if not any(
                         f"candidate_regions.{cid}." in lowered
                         or f".{cid}." in lowered
                         or lowered.endswith(f".{cid}")
-                        for cid in cand_ids):
+                        for cid in effective_cand_ids):
                     return False
             return True
 
@@ -1036,7 +1041,7 @@ class Ledger:
                     if _matches_any(record.text_values, value, decimals, metric_cap):
                         text_only = primary
             else:
-                restricted = bool(role or cand_ids)
+                restricted = bool(role or effective_cand_ids)
                 delivered_allowed = [
                     known for name, known in record.delivered.items()
                     if not restricted or _claim_field_allowed(name)]
@@ -1051,11 +1056,11 @@ class Ledger:
                         if not _matches(value, known, decimals, metric_cap):
                             continue
                         lowered = name.lower()
-                        same_candidate = (not cand_ids) or any(
+                        same_candidate = (not effective_cand_ids) or any(
                             f"candidate_regions.{cid}." in lowered
                             or f".{cid}." in lowered
                             or lowered.endswith(f".{cid}")
-                            for cid in cand_ids)
+                            for cid in effective_cand_ids)
                         same_role = (not role) or _field_matches_role(name, role)
                         if same_candidate and not same_role:
                             wrong_field_match = wrong_field_match or (primary, name)
@@ -1079,7 +1084,7 @@ class Ledger:
                             "field": name, "severity": DEFECT,
                             "evidence_id": record.evidence_id,
                             "why": (f"{value:g} 属于 {source} 的 {name}，"
-                                    f"不属于句子所指的候选 {','.join(cand_ids) or '—'}"),
+                                    f"不属于句子所指的候选 {','.join(effective_cand_ids) or '—'}"),
                         }
                 # 数值对得上，但对的是**没投递给它**的字段（阶段 4.3）：
                 # 典型是 noise 的 raw_metric 与 strength 方向不同、量纲不同，

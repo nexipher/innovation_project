@@ -21,6 +21,7 @@ from state_machine.controller import (
     _candidate_is_strong,
     _last_check_evidence_key,
     _pim_region_check,
+    _same_region_citation_findings,
 )
 from state_machine.evidence_tokenizer import EvidenceTokenizer, local_candidate_pack
 from tests.test_controller import ScriptedMLLM
@@ -480,3 +481,40 @@ def test_candidate_and_field_binding_for_measurements_and_area_percent():
     # fabricated value remains flagged.
     fab = ledger.findings("TruFor 候选 c1 的响应为 0.900。")
     assert any(f["kind"] == "fabricated_value" for f in fab), fab
+
+
+
+def test_global_raw_metric_not_bound_to_nearby_candidate_and_same_region_negation():
+    tr = {
+        "source": "trufor_expert", "call_id": "trufor", "evidence_id": "E-t",
+        "status": "measured", "model_delivered": "slim", "raw_metric": 0.1405,
+        "threshold": 0.5,
+        "candidate_regions": [
+            {"candidate_id": "c1", "bbox_normalized_1000": [235, 455, 388, 611],
+             "sources": ["trufor"], "mean_response": 0.7077,
+             "reliability": 0.3957, "area_fraction": 0.0104,
+             "per_source": {"trufor": {"mean_response": 0.7077,
+                                       "reliability": 0.3957}}},
+        ],
+    }
+    ledger = Ledger.from_session(
+        [tr], served=["trufor_expert", "pim_expert"],
+        tool_names={"trufor_expert": "trufor", "pim_expert": "pim"})
+    text = "主要候选 c1 响应 0.708，可靠性 0.396；TruFor 返回的局部编辑分数为 0.1405（图级异常信号很弱）。"
+    findings = ledger.findings(text)
+    assert not any(f["kind"] in ("misattributed_value", "misattributed_field",
+                                 "fabricated_value") for f in findings), findings
+    cands = [
+        {"candidate_id": "c2", "bbox_normalized_1000": [946, 854, 1000, 990],
+         "sources": ["trufor", "pim"], "per_source": {
+             "trufor": {"mean_response": 0.89, "reliability": 0.65},
+             "pim": {"mean_response": 0.82}},
+         "overlap": {"high_response_pixels": 3094}},
+        {"candidate_id": "c4", "bbox_normalized_1000": [710, 558, 845, 1000],
+         "sources": ["pim"], "per_source": {"pim": {"mean_response": 0.677}},
+         "overlap": None},
+    ]
+    text2 = ("PIM 的 c2 与 TruFor 重叠但被水印解释；c4 位于中部，"
+             "无明显结构能解释该热区，且响应中等，不足以支持局部 Tampered，"
+             "应判 Not tampered。")
+    assert _same_region_citation_findings(text2, cands) == []
