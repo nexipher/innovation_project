@@ -11838,3 +11838,49 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
    2. 将 synthesis 从最终裁决轮拆出，独立生成综合报告。
    3. 冻结双模式 Base。
    4. 复用 §14.112 已有的同一批 200 张 JPEG-q95 和原始评测清单，在统一配置下开展完整 Base 对照，后续继续用于 SFT 前后对照，不进入训练集。
+
+
+## §14.140 正式深判 Base 定型与 main 合并记录（2026-12-15，已合并 main）
+
+1. **合并概要与提交链**：main 原提交 `0fe9de2d`；实验分支 `codex/deep-review-preserve-coverage` 在 §14.139 交付提交 `79e47b34` 上补充离线回放真值读取修复 `54a3db93`（`scripts/replay_evidence_citation_14139.py` 按 `sample_id` 从 `samples_60.json` 读取真值，不再把 records 中模型预测 `local_manipulation` 当真值；重生成 `trace_replay.json/md` 及 60 图真值核对；发现统计与结论不变）。随后将 `codex/deep-review-preserve-coverage` 以 `--no-ff` 合并入 main，合并提交 `d9ea5913`；保留完整提交历史与原实验分支，未创建 PR；本轮随后在 main 上更新正式基线文档。保留快判 §14.133 的匿名路径、提示词、配置和策略，不改模型判定逻辑。
+2. **正式纳入 §14.136–§14.139 的成果**：
+   1. 统一深判复核动作权限，消除提示允许补测但 Parser 禁止调用的冲突；
+   2. 候选采纳、标签降级和复核权限只读审计；
+   3. TruFor/PIM 候选强度及判定依据投递（`strong_candidate`/`strength_basis`/per_source 分源）；
+   4. PIM 请求区域统计、同区支持和独立候选投递（`pim_region_check`）；
+   5. local_closing 按证据状态和具体问题去重（移除会话级 `local_closing_check_sent`）；
+   6. 数值、区间、百分比及规则阈值引用校验修复（含科学计数法、候选/字段绑定）；
+   7. `suspicious_regions` 与候选区域、专家来源、`evidence_id` 的结构化引用一致性检查与一次纠错/失败保留。
+3. **正式双模式配置**：
+   - 模型：Qwen3-VL-8B-Instruct Base（revision `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b`，无 LoRA），BF16、greedy、non-thinking；
+   - 快判：采用 §14.133，`max_new_tokens=1024`，系统提示 27,754 chars / sha16 `7d4bfa117fab7a84`，FIRST LOOK / LAST CHECK / `candidate_exclusion` / `fast_real_guard` 关闭（保留 §14.133 匿名路径与策略）；
+   - 深判：采用 §14.139，`max_new_tokens=2048`，系统提示 44,752 chars / sha16 `bfe6923235173c17`，FIRST LOOK=false、LAST CHECK=true、`candidate_exclusion=true`；
+   - 两种模式共用 PROBE、TruFor、PIM 三专家工具池及匿名证据路径机制（`evidence/E-<hex>/{role}.png` + actual↔visible `artifact_display_map`），保留各自提示词、调用策略与功能开关。
+4. **历史 60 图对照（只读参考；本轮未重跑完整 60 图）**：
+
+| 指标 | §14.130 | §14.136 | §14.138 |
+|---|---:|---:|---:|
+| 总体判对 | 53/60 | 52/60 | 51/60 |
+| 总体弃权 | 3 | 3 | 5 |
+| 真图误报 | 2/24 | 3/24 | 2/24 |
+| Fake 检出 | 33/36 | 33/36 | 31/36 |
+| 局部检出 | 9/18 | 10/18 | 8/18 |
+| 局部误报 | 4/42 | 6/42 | 2/42 |
+| 未编辑局部判对 | 28/42 | 28/42 | 32/42 |
+| 两项同时判对 | 36/60 | 37/60 | 37/60 |
+| bbox IoU | 0.3540 | 0.3899 | 0.3472 |
+| pixel IoU | 0.3169 | 0.3465 | 0.2998 |
+| 专家调用 | 126 | 134 | 126 |
+| PIM 调用 | 9 | 17 | 9 |
+| 权限冲突 | 5 | 0 | 0 |
+| evidence_check 最终失败 | 8 | 7 | 0 |
+
+   §14.139 在 §14.138 基础上修复结构化证据引用（016 original 引用错误被捕获并由模型改正）；8 张专项真实推理的总体和局部标签均未发生变化；60 张完成离线回放（仅 016 original 触发 `text_structured_same_region_conflict`，12 项合法/反事实边界通过），尚未开展完整 60 图真实重跑。
+5. **性能取舍与定型决定**：正式 Base 接受总体准确率和局部召回的小幅回退（相对 §14.130：总体 53→51/60、局部检出 9→8/18、Fake 33→31/36、bbox/pixel IoU .3540/.3169→.3472/.2998），保留局部误报改善（4→2/42）、未编辑局部判对提升（28→32/42）、两项同时判对 37/60、真图误报 2/24、权限冲突清零、evidence_check 最终失败清零、证据协议一致性与候选/复核/引用审计能力；由此确立后续独立 synthesis、正式评测与 SFT 的工程基础。现有剩余问题见 `KNOWN_ISSUES.md` §R。
+6. **正式 Base 后续计划（已确定顺序）**：
+   1. 保持当前 Base 判定逻辑稳定，暂不继续调整专家阈值、结案规则和提示词主体。
+   2. 独立生成 synthesis，将其从最终裁决轮拆出。
+   3. 完成 synthesis 验证后冻结双模式 Base。
+   4. 复用 §14.112 原有 200 张 JPEG-q95、原样本清单及真值，在统一环境下开展单专家、固定调用、自主快判和自主深判完整对照。
+   5. 更新 §14.126 的 60 条 SFT 候选轨迹，开展后续 LoRA 微调。
+   6. 原 200 张继续作为 Base 与 SFT 的对照评测集，不进入训练集。

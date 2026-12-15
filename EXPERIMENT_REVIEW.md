@@ -630,3 +630,31 @@ Prompt_text 对照（实际 trace `model_calls.prompt_text`）：系统 prompt �
 - **相对 main 运行时代码差异**：main `0fe9de2d`→`d8ebbb35` 仅 6 个运行时文件（+2795/-302）：`state_machine/controller.py`、`state_machine/candidate_policy.py`、`state_machine/evidence_tokenizer.py`、`mllm/message_builder.py`、`utils/coverage.py`、`utils/evidence_ledger.py`；`main.py`/`config.py`/`experts/*` 无差异。准备合入功能：统一 deep 复核权限与 audit、local_closing 状态/逐问题去重、候选强度字段/统一 PIM 语义、PIM 请求区域与独立候选投递、数值引用校验、结构化 suspicious_regions 引用校验与纠错、匿名路径/最终标签门保持。
 - **剩余问题**：§14.138 全60相对 main/A 的总体 51 vs53、Fake 31 vs33、局部T8 vs9、IoU .3472/.2998 vs .354/.3169、强候选采纳41.2% 等回退仍在；44747e/41587e/081e 强候选仍未采纳，局部 FP 0857/016orig 仍在（016orig 仅引用改正）；PIM 净贡献有限；coverage failed3/joint5/截断5/loop_protection1；§14.139 未重跑60图，8样本verdict/local不变不能证明全量改善；模型仍不输出显式 candidate_id。
 - **交付与建议**：交付 `sft_data/deep_review_evidence_citation_14139_20261215/`（`run_config.json`、`samples_focus8.json`、`focus8/`、`focus8_run.log`、`README.md`、`analysis/{report.md,conclusion.md,focus8_comparison.json,md,trace_replay.json,md}`）；更新 `plan.md` §14.139、`KNOWN_ISSUES.md` §Q、`EXPERIMENT_REVIEW.md` §11、`claude_operation_log.md`。**§14.139 引用修复本身可合入；不建议整个实验分支无条件直接合入 main**，因 §14.138 全60回退仍在且未重跑验证；若接受局部精确率/工程一致性优先可条件合入并记录回退，若要求总体不降先完成强候选采纳/SFT 或提示策略修复。后续工作顺序已记入 plan.md §14.139：①确定并合并正式深判 Base；②将 synthesis 从最终裁决轮拆出独立生成综合报告；③冻结双模式 Base；④复用 §14.112 同一批 200 张 JPEG-q95 与原始评测清单做统一配置 Base 对照（后续 SFT 前后对照，不进入训练集）。
+
+## 12. §14.140 正式深判 Base 定型与 main 合并记录（2026-12-15，已合 main）
+
+- **合并与提交链**：main 原 `0fe9de2d`；`codex/deep-review-preserve-coverage` 在 §14.139 提交 `79e47b34` 上先修复离线回放真值读取（`54a3db93`：按 `sample_id` 从 `samples_60.json` 读真值；016 original=Fake/Not tampered、44747 edited=Fake/Tampered；重生成 trace_replay 及真值核对；发现统计/结论不变），随后以 `--no-ff` 合并至 main（合并提交 `d9ea5913`），保留提交历史与原实验分支，未创建 PR。合并后本轮仅在 main 更新文档，不改模型判定逻辑。
+- **正式纳入 main 的 §14.136–§14.139 成果**：①统一深判复核动作权限（提示允许补测与 Parser 冲突消除）；②候选采纳/标签降级/复核权限只读审计；③TruFor/PIM 候选强度及判定依据投递；④PIM 请求区域统计/同区支持/独立候选投递；⑤local_closing 按证据状态和具体问题去重；⑥数值/区间/百分比/规则阈值引用校验修复；⑦suspicious_regions 与候选区域/专家来源/evidence_id 结构化引用一致性与一次纠错/失败保留。快判 §14.133 匿名路径、提示词、配置和策略原样保留。
+- **正式双模式配置**：Qwen3-VL-8B-Instruct Base（`0c351dd0…`）、BF16、greedy、non-thinking。快判 §14.133 `max_new_tokens=1024`，prompt 27,754/`7d4bfa117fab7a84`；深判 §14.139 `max_new_tokens=2048`，prompt 44,752/`bfe6923235173c17`，FIRST LOOK=false、LAST CHECK=true、candidate_exclusion=true；两模式共用 PROBE/TruFor/PIM 三专家与匿名证据路径。
+- **历史 60 图对照（只读；§14.139 未做完整 60 图真实重跑）**：
+
+| 指标 | §14.130 | §14.136 | §14.138 |
+|---|---:|---:|---:|
+| 总体判对 | 53/60 | 52/60 | 51/60 |
+| 总体弃权 | 3 | 3 | 5 |
+| 真图误报 | 2/24 | 3/24 | 2/24 |
+| Fake 检出 | 33/36 | 33/36 | 31/36 |
+| 局部检出 | 9/18 | 10/18 | 8/18 |
+| 局部误报 | 4/42 | 6/42 | 2/42 |
+| 未编辑局部判对 | 28/42 | 28/42 | 32/42 |
+| 两项同时判对 | 36/60 | 37/60 | 37/60 |
+| bbox IoU | 0.3540 | 0.3899 | 0.3472 |
+| pixel IoU | 0.3169 | 0.3465 | 0.2998 |
+| 专家调用 | 126 | 134 | 126 |
+| PIM 调用 | 9 | 17 | 9 |
+| 权限冲突 | 5 | 0 | 0 |
+| evidence_check 最终失败 | 8 | 7 | 0 |
+
+- **§14.139 补充**：在 §14.138 基础上修复结构化证据引用（016 original 引用错误被捕获并由模型改正）；8 张专项真实推理总体和局部标签均未变化；60 张离线回放仅 016 original 触发结构化冲突、12 项边界通过，尚未开展完整 60 图真实重跑。
+- **性能取舍与定型决定**：接受总体准确率与局部召回小幅回退（总体 53→51/60、局部 T 9→8/18、Fake 33→31/36、IoU 下降），保留局部误报改善（4→2/42）、未编辑局部判对（28→32/42）、both 37/60、真图误报 2/24、权限冲突 0、evidence_check 最终失败 0、证据协议一致性和候选/复核/引用审计能力，作为后续独立 synthesis、正式评测与 SFT 的工程基础。
+- **完整问题清单与后续**：最终问题清单见 `KNOWN_ISSUES.md` §R（区分已解决/部分解决/后续研究，重点保留 AutoSplice 局部检出不足、44747 双专家强证据未采纳、41587 单专家高证据被视觉否定、PIM 自主复核收益/误响应、水印/自然结构/生成纹理局部误报、引用正确但判断错误、强候选采纳/主动复核/证据权衡 SFT 重点、深判提示词冗长与格式重试）；后续顺序见 `plan.md` §14.140（保持 Base 稳定→拆出独立 synthesis→验证后冻结双模式 Base→复用 §14.112 200 张统一对照→更新 §14.126 60 条 SFT 轨迹并 LoRA→原 200 张作为 Base/SFT 对照不进入训练集）。正式文档更新：`plan.md` §14.140、`KNOWN_ISSUES.md` §R、`README.md`、`EXPERIMENT_REVIEW.md` §12、`claude_operation_log.md`。
