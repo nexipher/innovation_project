@@ -202,9 +202,6 @@ JOINT_VERDICT_JSON = (
     '"suspicious_regions": [{"bbox": [ymin,xmin,ymax,xmax], "reason": "what local '
     'evidence supports this region", "evidence": ["evidence_id1"]}], '
     '"certainty": "High"|"Medium"|"Low"|null, "primary_evidence": ["evidence_name1"], '
-    '"synthesis": "one coherent paragraph in Chinese: key observations, how the evidence '
-    'pieces relate, the overall verdict and the remaining uncertainty; name every served '
-    'but unused expert and why it was not needed", '
     '"report": "concise forensic report in Chinese"}')
 DEEP_ROLE_GUIDANCE = (
     "\n你是一名图像取证分析员。请分别判断总体真假与局部编辑。局部编辑可能"
@@ -440,19 +437,19 @@ FAST_FIRST_LOOK = (
 # Shared FIRST LOOK block.  The legacy name is kept because the fast A/B
 # prompts and tests from §14.15 reference it; new callers use `first_look`.
 FIRST_LOOK = FAST_FIRST_LOOK
-DEEP_SYNTHESIS_GUIDANCE = (
-    "\nDEEP MODE SYNTHESIS: in addition to the overall verdict and the local "
-    "conclusion, write `synthesis`: one coherent paragraph after the evidence "
-    "record. It must connect the key visual observations and the tool "
-    "measurements, explain how they support the overall verdict, and name the "
-    "remaining uncertainty. For every served tool that was not called, say what "
-    "it could have added and why this case could proceed without it. Do not turn "
-    "the synthesis into a second list of scores; explain the reasoning.\n")
-DEEP_SYNTHESIS_RULE = (
-    "\n11. DEEP MODE: the verdict must include a non-empty `synthesis` paragraph "
-    "after the local conclusion and the report. It connects observations, evidence "
-    "and the overall verdict, and explains why any served-but-unused tool could be "
-    "skipped.\n")
+DEEP_REPORT_GUIDANCE = (
+    "\nDEEP MODE REPORT BASIS: in addition to the overall verdict and the local "
+    "conclusion, the final `<reasoning>` and `report` must connect the key visual "
+    "observations and the tool measurements, explain how they support the overall "
+    "verdict, and name the remaining uncertainty. For every served tool that was "
+    "not called, state in `<reasoning>` or `report` what it could have added and "
+    "why this case could proceed without it. Do not turn the report into a second "
+    "list of scores; explain the reasoning.\n")
+DEEP_REPORT_RULE = (
+    "\n11. DEEP MODE: the final `<reasoning>` and `report` must state the key "
+    "observations, how the evidence supports the overall verdict, the remaining "
+    "uncertainty, and why any served-but-unused tool could be skipped. The "
+    "`<verdict>` contains only the fields in the schema above.\n")
 DEEP_PIM_GUIDANCE = (
     "\nPIM EVIDENCE (deep mode): PIM is a map-only local tool. After PIM returns, "
     "state explicitly (a) which part of the image its high-response falls on and the "
@@ -753,8 +750,8 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             tool names are resolved through the capability registry, so a
             caller holding an old trace does not have to translate them.
         request_mode: "fast" answers only the overall verdict with one short
-            reason; "deep" keeps whole/local dimensions and requires a synthesis
-            paragraph.  Old callers default to deep.
+            reason; "deep" keeps the whole/local dimensions and requires the
+            investigation reasoning/report basis.  Old callers default to deep.
         capability_registry: binding table to use.  None loads the shipped one;
             tests and replacements pass an overlay.
         fast_first_look: legacy fast-only observation prompt variant.  It asks
@@ -847,8 +844,8 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
             binding.capability == "local_manipulation" for binding in bindings)
         if local_served:
             mid = mid.replace(LEGACY_VERDICT_JSON, JOINT_VERDICT_JSON) + JOINT_GUIDANCE
-            mid += DEEP_SYNTHESIS_GUIDANCE
-            rules = rules + JOINT_RULE_10 + DEEP_SYNTHESIS_RULE
+            mid += DEEP_REPORT_GUIDANCE
+            rules = rules + JOINT_RULE_10 + DEEP_REPORT_RULE
         if ("pim" in tools
                 and os.environ.get("FORENSIC_DEEP_PIM_GUIDANCE", "1") != "0"):
             mid += DEEP_PIM_GUIDANCE
@@ -874,6 +871,31 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
 
 
 FORENSIC_SYSTEM_PROMPT = build_forensic_prompt()
+
+INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT = (
+    "你是一名专业的图像取证分析员。最终裁决已经完成并冻结；你只负责基于冻结的"
+    "最终裁决、调查阶段的最终 reasoning/report、原始图像和真实专家证据，独立撰写"
+    "一段面向用户的中文综合鉴伪说明，不重新调查，也不改变裁决。\n"
+    "输出要求：\n"
+    "- 只输出自然连贯的中文正文（约200–400字，可按内容略作调整），不要输出标题、"
+    "编号、列表、JSON，也不要输出 <planning>/<reasoning>/<verdict>/<call_*> 等标签、"
+    "verdict JSON、内部 candidate_id/evidence_id（如 c1、E-xxxx）、工具调用标签或"
+    "控制器字段。不要照抄输入中的内部编号或状态字段。\n"
+    "- 按内容自然组织，不套固定标题：先写原图中实际可见的关键观察；再说明专家证据的"
+    "真实含义（区分整图真伪与局部编辑；异常图/响应图蓝低红高、可靠性图蓝低红高；"
+    "同区可靠性与区域响应分开；原始分数不是校准概率，不得编造概率；只选关键数据，"
+    "不逐项罗列所有分数）；然后综合分析证据一致或分歧、同区印证/原疑点未复现/其他"
+    "区域独立异常，说明这些证据如何支持冻结裁决；最后写结论与局限。\n"
+    "- 即使画面视觉上无明显异常，只要可靠局部证据与同区内容支持，也要解释为何仍可"
+    "支持局部编辑，不能要求先肉眼看出修改过程；可结合对象、边界、文字与周围环境的"
+    "整体关系说明，并考虑整体对象被添加、替换或重画；区分总体真伪、整图生成与局部"
+    "编辑，不把总体的整图生成结论自动推成局部篡改。\n"
+    "- 严格以冻结的 verdict、local_manipulation、certainty 为最终判断，不改判为"
+    "相反结论；若冻结裁决与部分证据存在张力，要诚实说明限制和未决疑点，不编造理由。"
+    "只使用给定证据与图像中真实可见内容，不编造图像内容、编辑过程、未确认物体或"
+    "未测量证据。未调用专家的解释只依据调查阶段最终 reasoning/report；若其中没有"
+    "说明，不要编造原因。"
+)
 
 # A TruFor turn carries three images: the diagnostic region crop, the anomaly
 # map and the confidence map.  Capping at two silently dropped the confidence
@@ -1007,6 +1029,51 @@ def build_messages(image_path: str, history: List[Dict[str, str]],
         messages.append({"role": "user", "content": content_blocks})
 
     return messages
+
+
+def build_independent_synthesis_messages(context_text: str,
+                                         image_specs: List[dict],
+                                         system_prompt: str = INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT):
+    """Build a standalone post-verdict synthesis input (plain text, no protocol tags).
+
+    ``image_specs`` entries carry ``actual_path`` (used only to load pixels),
+    ``caption``, ``visible_path``, ``role``, ``evidence_id`` and ``source``.
+    The returned metadata keeps the anonymous visible path and caption mapping;
+    the actual filesystem path is never put into model text.
+    """
+    blocks: List[dict] = [{
+        "type": "text",
+        "text": ("以下图像仅供综合说明使用：先给出原始待检图像，再按证据编号给出"
+                 "已投递的专家证据图；每张图前有对应说明。"),
+    }]
+    attached: List[dict] = []
+    order = 0
+    for spec in image_specs or []:
+        actual_path = spec.get("actual_path") if isinstance(spec, dict) else None
+        if not actual_path:
+            continue
+        image = _load_image(str(actual_path))
+        if image is None:
+            continue
+        order += 1
+        caption = str(spec.get("caption") or "专家证据图")
+        blocks.append({"type": "text", "text": f"【图{order}】{caption}"})
+        blocks.append({"type": "image", "image": image})
+        attached.append({
+            "order": order,
+            "caption": caption,
+            "visible_path": spec.get("visible_path"),
+            "role": spec.get("role"),
+            "evidence_id": spec.get("evidence_id"),
+            "source": spec.get("source"),
+            "loaded": True,
+        })
+    blocks.append({"type": "text", "text": context_text})
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": blocks},
+    ]
+    return messages, attached
 
 
 def collect_images(messages: List[dict]) -> List[Image.Image]:

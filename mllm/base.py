@@ -53,6 +53,21 @@ class BaseMLLMClient(ABC):
         """初始 system prompt 的原文与哈希；拿不到就返回空 dict。"""
         return {}
 
+    def generate_independent_report(self, messages: list,
+                                    max_new_tokens: int = 1024) -> dict:
+        """Post-verdict multimodal report interface (no investigation protocol).
+
+        Clients that support independent synthesis override this method and
+        return a record with raw output, prompt text, input/generation stats
+        and a status.  Test doubles or older clients may leave it unimplemented.
+        """
+        raise NotImplementedError(
+            "this MLLM client does not implement independent report generation")
+
+    def report_log(self) -> list:
+        """Independent-synthesis call log, kept apart from investigation calls."""
+        return []
+
     @property
     @abstractmethod
     def name(self) -> str:

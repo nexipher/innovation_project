@@ -31,7 +31,7 @@ from typing import List, Optional
 
 import torch
 
-from .qwen_client import QwenVLClient
+from .qwen_client import QwenVLClient, _sha256
 
 MODEL_ID = "Qwen/Qwen3-VL-8B-Instruct"
 # Pinned by the user on 2026-10-15.  A revision is a content address: the hub
@@ -225,7 +225,10 @@ class Qwen3VLClient(QwenVLClient):
     # Inference
     # ------------------------------------------------------------------
 
-    def _inference(self, messages: List[dict]) -> str:
+    def _inference(self, messages: List[dict],
+                   max_new_tokens: Optional[int] = None) -> str:
+        limit = (self._max_new_tokens if max_new_tokens is None
+                 else int(max_new_tokens))
         template_kwargs = {}
         if self._supports_thinking:
             template_kwargs["enable_thinking"] = (self._inference_mode == "thinking")
@@ -258,7 +261,7 @@ class Qwen3VLClient(QwenVLClient):
         with torch.no_grad():
             generated = self._model.generate(
                 **inputs,
-                max_new_tokens=self._max_new_tokens,
+                max_new_tokens=limit,
                 do_sample=self._do_sample,
                 pad_token_id=getattr(self._processor.tokenizer, "pad_token_id", None),
                 **sampling,
@@ -270,12 +273,12 @@ class Qwen3VLClient(QwenVLClient):
                       "eos_token_id", None)
         eos_ids = set(eos if isinstance(eos, (list, tuple)) else [eos])
         last_token = (int(generated_ids[-1]) if generated_tokens else None)
-        truncated = bool(generated_tokens >= self._max_new_tokens
+        truncated = bool(generated_tokens >= limit
                          and last_token not in eos_ids)
         self.last_generation_stats = {
             "generated_tokens": generated_tokens,
             "prompt_tokens": input_tokens,
-            "max_new_tokens": self._max_new_tokens,
+            "max_new_tokens": limit,
             "truncated": truncated,
             "last_token": last_token,
             "eos": sorted(int(value) for value in eos_ids
@@ -285,6 +288,87 @@ class Qwen3VLClient(QwenVLClient):
         }
         return self._processor.decode(
             generated_ids, skip_special_tokens=True).strip()
+
+    # ------------------------------------------------------------------
+    # Independent post-verdict synthesis (separate from investigation calls)
+    # ------------------------------------------------------------------
+
+    def generate_independent_report(self, messages: List[dict],
+                                    max_new_tokens: int = 1024) -> dict:
+        """One plain multimodal report call, no protocol parser or retry loop.
+
+        Reuses the already-loaded model (BF16, greedy/non-thinking settings),
+        records a separate log entry and preserves the investigation-stage
+        ``call_log`` / ``last_*`` state untouched.  Failures are returned as a
+        status record so the caller can retain the frozen verdict.
+        """
+        started = time.time()
+        prior = (
+            getattr(self, "last_prompt_text", None),
+            getattr(self, "last_prompt_image_count", 0),
+            getattr(self, "last_input_stats", None),
+            getattr(self, "last_generation_stats", None),
+        )
+        record = {
+            "status": "failed",
+            "raw_output": "",
+            "output_text": "",
+            "max_new_tokens": int(max_new_tokens),
+            "parser_protocol_used": False,
+            "retry_count": 0,
+            "call_attempts": 1,
+            "prompt_text": None,
+            "prompt_sha256": None,
+            "images_attached": 0,
+            "input_stats": {},
+            "generation_stats": {},
+            "elapsed_s": 0.0,
+        }
+        # Clear only the transient last_* slots while the report call runs so
+        # an early failure cannot be mistaken for the investigation prompt.
+        self.last_prompt_text = None
+        self.last_prompt_image_count = 0
+        self.last_input_stats = None
+        self.last_generation_stats = None
+        try:
+            self._ensure_loaded()
+            raw = self._inference(messages, max_new_tokens=int(max_new_tokens))
+            record["prompt_text"] = self.last_prompt_text
+            record["prompt_sha256"] = _sha256(self.last_prompt_text)
+            record["images_attached"] = int(self.last_prompt_image_count or 0)
+            record["input_stats"] = dict(self.last_input_stats or {})
+            record["generation_stats"] = dict(self.last_generation_stats or {})
+            text = (raw or "").strip()
+            record["raw_output"] = text
+            if text:
+                record["status"] = "completed"
+                record["output_text"] = text
+            else:
+                record["status"] = "failed"
+                record["failure_reason"] = "empty_output"
+        except Exception as exc:  # noqa: BLE001
+            record["status"] = "failed"
+            record["failure_reason"] = "inference_error"
+            record["error"] = f"{type(exc).__name__}: {exc}"
+            if self.last_prompt_text is not None:
+                record["prompt_text"] = self.last_prompt_text
+                record["prompt_sha256"] = _sha256(self.last_prompt_text)
+            record["images_attached"] = int(
+                getattr(self, "last_prompt_image_count", 0) or 0)
+            record["input_stats"] = dict(
+                getattr(self, "last_input_stats", None) or {})
+            record["generation_stats"] = dict(
+                getattr(self, "last_generation_stats", None) or {})
+        finally:
+            record["elapsed_s"] = round(time.time() - started, 3)
+            (self.last_prompt_text, self.last_prompt_image_count,
+             self.last_input_stats, self.last_generation_stats) = prior
+            self._report_log.append({
+                **record,
+                "input_stats": dict(record.get("input_stats") or {}),
+                "generation_stats": dict(record.get("generation_stats") or {}),
+            })
+        return record
 
     # ------------------------------------------------------------------
 
