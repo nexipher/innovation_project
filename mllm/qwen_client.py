@@ -67,6 +67,8 @@ class QwenVLClient(BaseMLLMClient):
         # 而中间那两次与纠正文本无从核对。逐会话累积，`reset()` 清空。
         self._call_log: List[dict] = []
         self._call_index = 0
+        # 独立 synthesis 报告调用单独记录，不混入调查阶段 _call_log。
+        self._report_log: List[dict] = []
         # 上一次 `_inference` 真正送进模型的文本与图像数（由子类填写）
         self.last_prompt_text: Optional[str] = None
         self.last_prompt_image_count = 0
@@ -245,6 +247,10 @@ class QwenVLClient(BaseMLLMClient):
         """本次会话里每次模型调用的记录（逐次尝试，含被格式校验拒掉的）。"""
         return [dict(entry) for entry in self._call_log]
 
+    def report_log(self) -> List[dict]:
+        """本次会话独立 synthesis 记录（与调查阶段 call_log 分开）。"""
+        return [dict(entry) for entry in self._report_log]
+
     def system_prompt_record(self) -> Optional[dict]:
         """
         初始 system prompt 的原文与哈希。
@@ -261,6 +267,7 @@ class QwenVLClient(BaseMLLMClient):
         self._retry_count = 0
         self._call_log = []
         self._call_index = 0
+        self._report_log = []
 
     @property
     def name(self) -> str:

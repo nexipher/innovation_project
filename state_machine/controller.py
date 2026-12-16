@@ -8,11 +8,14 @@ Implements the core active-exploration loop:
 Pure Python while-loop; no external agent framework dependency.
 """
 
+import copy
+import hashlib
 import inspect
 import json
 import math
 import os
 import re
+import time
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -59,6 +62,12 @@ from utils.certainty import (
     certainty_note,
 )
 from state_machine.evidence_tokenizer import EvidenceTokenizer
+from state_machine.synthesis_report import (
+    SYNTHESIS_CONTEXT_VERSION,
+    SYNTHESIS_MAX_NEW_TOKENS,
+    SYNTHESIS_SCHEMA,
+    prepare_independent_synthesis,
+)
 from state_machine.halting import HaltingChecker
 from state_machine.halting_v2 import HaltingPolicyV2
 from state_machine.halting_v3 import MODEL_CONFIDENCE_FALLBACK, HaltingPolicyV3
@@ -622,7 +631,7 @@ def _final_validation_feedback(overall: str, local: str) -> str:
         "[System: 最终裁决一致性校验：当前 <verdict> 写 "
         f"local_manipulation={local}，但总体 verdict={overall}。"
         "项目规则要求：确认局部 Tampered 时，总体 verdict 必须为 Fake。"
-        "请基于已有证据重写 <reasoning>、report、synthesis 和 <verdict>；"
+        "请基于已有证据重写 <reasoning>、report 和 <verdict>；"
         "若保留局部 Tampered，总体必须改为 Fake。"
         "若要把局部改为 Uncertain 或 Not tampered，必须引用具体的局部证据"
         "（局部 evidence_id、候选 bbox、响应值/同区可靠性/热区内容），"
@@ -1069,6 +1078,7 @@ _NEGATED_SAME_REGION = re.compile(
     r"没有.{0,12}(?:同区交叠|同区重叠|同区支持|交叠|相互印证|互相印证)|"
     r"不足以.{0,16}(?:支持|成立|Tampered|编辑|篡改|印证)|"
     r"未.{0,12}支持|无法.{0,12}支持|"
+    r"(?:无|没有|未见|缺乏).{0,12}证据.{0,6}支持|"
     r"不构成|不支持|"
     r"不能.{0,24}(?:同一|同区|一致|重叠|交叠|共同支持|相互印证|互相印证|支持))",
     re.I)
@@ -1127,22 +1137,184 @@ def _find_pim_candidate(candidates: List[dict], cited_ids: set,
     return pim_candidates[0]
 
 
-def _same_region_claim_text(text: str, candidate: dict) -> str:
-    """The nearby text that makes a same-region claim about one candidate."""
-    segments = [s for s in re.split(r"[。；;\n]", text or "") if s.strip()]
-    cid = str(candidate.get("candidate_id") or "")
+_CANDIDATE_ID_MENTION = re.compile(
+    r"(?<![A-Za-z0-9])(c\d+)(?![A-Za-z0-9])", re.I)
+_ANAPHORIC_REGION = re.compile(
+    r"(?:该|此|上述|这一|前述)(?:区域|候选|热区|位置|处|部位)|"
+    r"两者|二者|该处", re.I)
+
+
+def _candidate_mention_key(candidate: dict) -> str:
+    cid = candidate.get("candidate_id")
+    if cid not in (None, ""):
+        return str(cid).lower()
     bbox = candidate.get("bbox_normalized_1000")
-    wanted = (tuple(int(round(float(v))) for v in bbox)
-              if isinstance(bbox, list) and len(bbox) == 4 else None)
-    for index, segment in enumerate(segments):
-        hit = bool(cid and re.search(r"\b" + re.escape(cid) + r"\b",
-                                     segment, re.I))
-        if not hit and wanted is not None:
-            hit = any(tuple(int(v) for v in match.groups()) == wanted
-                      for match in _COORDINATE_GROUP.finditer(segment))
-        if not hit:
+    if isinstance(bbox, (list, tuple)) and len(bbox) == 4:
+        try:
+            return "bbox:" + ",".join(str(int(round(float(v)))) for v in bbox)
+        except (TypeError, ValueError):
+            pass
+    return "unknown"
+
+
+def _candidate_mentioned_in_text(piece: str, candidate: dict) -> bool:
+    """Whether one clause mentions this candidate by stable ID or exact bbox."""
+    if not piece:
+        return False
+    cid = str(candidate.get("candidate_id") or "")
+    if cid and re.search(
+            r"(?<![A-Za-z0-9])" + re.escape(cid) + r"(?![A-Za-z0-9])",
+            piece, re.I):
+        return True
+    bbox = candidate.get("bbox_normalized_1000")
+    if isinstance(bbox, (list, tuple)) and len(bbox) == 4:
+        try:
+            wanted = tuple(int(round(float(v))) for v in bbox)
+        except (TypeError, ValueError):
+            wanted = None
+        if wanted is not None:
+            for match in _COORDINATE_GROUP.finditer(piece):
+                if tuple(int(v) for v in match.groups()) == wanted:
+                    return True
+    return False
+
+
+def _split_candidate_clauses(segment: str) -> List[str]:
+    """Split one sentence at top-level commas, keeping bracketed bboxes intact."""
+    pieces: List[str] = []
+    buf: List[str] = []
+    depth = 0
+    for ch in segment or "":
+        if ch in "[（(":
+            depth += 1
+        elif ch in "]）)":
+            depth = max(0, depth - 1)
+        if ch in "，," and depth == 0:
+            text = "".join(buf).strip()
+            if text:
+                pieces.append(text)
+            buf = []
+        else:
+            buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        pieces.append(tail)
+    return pieces or ([segment.strip()] if segment and segment.strip() else [])
+
+
+def _clause_candidate_keys(clause: str, candidates: List[dict]) -> set:
+    keys = set()
+    known_by_id = {}
+    for candidate in candidates or []:
+        if not isinstance(candidate, dict):
             continue
-        window = "。".join(segments[max(0, index - 1):index + 2])
+        key = _candidate_mention_key(candidate)
+        known_by_id[key] = candidate
+        if _candidate_mentioned_in_text(clause, candidate):
+            keys.add(key)
+    # A mentioned candidate ID that was not in the supplied list still marks
+    # a boundary so clauses about that other candidate cannot be inherited.
+    for match in _CANDIDATE_ID_MENTION.finditer(clause or ""):
+        cid = match.group(1).lower()
+        if cid not in known_by_id:
+            keys.add(cid)
+    return keys
+
+
+def _sentence_links_to_candidate(sentence: str) -> bool:
+    if _ANAPHORIC_REGION.search(sentence or ""):
+        return True
+    return bool(
+        _SAME_REGION_CLAIM.search(sentence or "")
+        and _SUPPORTS_TAMPERED.search(sentence or "")
+        and ((_TRUFOR_NAME.search(sentence or "")
+              and _PIM_NAME.search(sentence or ""))
+             or _PAIR_NAME.search(sentence or "")))
+
+
+def _candidate_scoped_windows(text: str, candidate: dict,
+                              all_candidates: Optional[List[dict]] = None
+                              ) -> List[str]:
+    """Text windows whose expert/overlap/support claims belong to one candidate.
+
+    Each sentence is split into clauses; clauses without an explicit candidate
+    reference only inherit the candidate context within the same sentence.
+    Clauses naming another candidate stop that inheritance, so adjacent
+    candidate descriptions (e.g. TruFor c2 overlap then PIM independent c4)
+    can never be combined into a joint-support claim about the wrong region.
+    A following/preceding sentence without candidate references is attached
+    only when it clearly refers back (anaphora) or makes a generic joint claim.
+    """
+    sentences = [part.strip() for part in re.split(
+        r"[。；;\n]", text or "") if part.strip()]
+    if not sentences:
+        return []
+    candidate_list = [item for item in (all_candidates or [])
+                      if isinstance(item, dict)]
+    target_key = _candidate_mention_key(candidate)
+    if not any(_candidate_mention_key(item) == target_key
+               for item in candidate_list):
+        candidate_list.append(candidate)
+    parsed = []
+    for sentence in sentences:
+        clauses = _split_candidate_clauses(sentence)
+        explicit = [_clause_candidate_keys(clause, candidate_list)
+                    for clause in clauses]
+        first_nonempty = next((refs for refs in explicit if refs), set())
+        assigned: List[set] = []
+        last = set()
+        for refs in explicit:
+            if refs:
+                last = set(refs)
+                assigned.append(set(refs))
+            elif last:
+                assigned.append(set(last))
+            elif first_nonempty:
+                # Leading clauses such as a shared assertion before the first
+                # candidate name belong to the candidate first named.
+                assigned.append(set(first_nonempty))
+            else:
+                assigned.append(set())
+        sentence_refs = set().union(*explicit) if explicit else set()
+        target_clauses = [
+            clauses[index] for index, refs in enumerate(assigned)
+            if target_key in refs]
+        parsed.append({
+            "sentence": sentence,
+            "sentence_refs": sentence_refs,
+            "target_clauses": target_clauses,
+        })
+    windows: List[str] = []
+    for index, info in enumerate(parsed):
+        if not info["target_clauses"]:
+            continue
+        current = "，".join(info["target_clauses"]).strip()
+        if not current:
+            continue
+        parts = [current]
+        # Neighbor sentences may supply an anaphoric support/negation clause,
+        # but only when they mention no candidate at all and this sentence
+        # mentions only the target candidate.
+        if info["sentence_refs"] and info["sentence_refs"] <= {target_key}:
+            if (index > 0 and not parsed[index - 1]["sentence_refs"]
+                    and _sentence_links_to_candidate(
+                        parsed[index - 1]["sentence"])):
+                parts.insert(0, parsed[index - 1]["sentence"])
+            if (index + 1 < len(parsed)
+                    and not parsed[index + 1]["sentence_refs"]
+                    and _sentence_links_to_candidate(
+                        parsed[index + 1]["sentence"])):
+                parts.append(parsed[index + 1]["sentence"])
+        windows.append("。".join(parts))
+    return windows
+
+
+def _same_region_claim_text(text: str, candidate: dict,
+                            all_candidates: Optional[List[dict]] = None
+                            ) -> str:
+    """The candidate-scoped text that makes a same-region claim."""
+    for window in _candidate_scoped_windows(
+            text, candidate, all_candidates):
         if _NEGATED_SAME_REGION.search(window):
             continue
         if not (_SAME_REGION_CLAIM.search(window)
@@ -1172,14 +1344,15 @@ def _same_region_citation_findings(output: str,
     for candidate in candidates or []:
         if not isinstance(candidate, dict) or not _candidate_is_local(candidate):
             continue
-        claim_text = _same_region_claim_text(text, candidate)
+        claim_text = _same_region_claim_text(text, candidate, candidates)
         if not claim_text:
             continue
+        claim_cited = set(_EVIDENCE_ID.findall(claim_text))
         per_source = candidate.get("per_source") or {}
         trufor = per_source.get("trufor") or {}
         pim = per_source.get("pim") or {}
         pim_candidate = candidate if pim else _find_pim_candidate(
-            candidates, cited, candidate)
+            candidates, claim_cited, candidate)
         pim_other = ((pim_candidate or {}).get("per_source") or {}).get("pim") or {}
         overlap = candidate.get("overlap") or {}
         cid = candidate.get("candidate_id")
@@ -1212,7 +1385,8 @@ def _same_region_citation_findings(output: str,
                 "PIM": pim.get("evidence_id"),
             }
             wrong = [name for name, evidence_id in expected.items()
-                     if cited and evidence_id and evidence_id not in cited]
+                     if claim_cited and evidence_id
+                     and evidence_id not in claim_cited]
             if not wrong:
                 continue
             why = (f"{cid} {bbox} 的候选证据是 TruFor "
@@ -1226,7 +1400,7 @@ def _same_region_citation_findings(output: str,
             "bbox": bbox,
             "sentence": claim_text[:300],
             "why": why,
-            "cited_evidence_ids": sorted(cited),
+            "cited_evidence_ids": sorted(claim_cited or cited),
             "trufor_bbox": trufor.get("bbox_normalized_1000"),
             "trufor_evidence_id": trufor.get("evidence_id"),
             "pim_bbox": (pim or pim_other).get("bbox_normalized_1000"),
@@ -1391,14 +1565,12 @@ def _actual_owner_description(local_key: str, token: Optional[dict],
 
 
 def _region_text_negates_same_region(text: str,
-                                     candidate: dict) -> str:
-    """Text window that explicitly denies same-region support for candidate."""
-    segments = [part for part in re.split(r"[。；;\n]", text or "")
-                if part.strip()]
-    for index, segment in enumerate(segments):
-        if not _candidate_segment_has_reference(segment, candidate):
-            continue
-        window = "。".join(segments[max(0, index - 1):index + 2])
+                                     candidate: dict,
+                                     all_candidates: Optional[List[dict]] = None
+                                     ) -> str:
+    """Candidate-scoped text window that explicitly denies same-region support."""
+    for window in _candidate_scoped_windows(
+            text, candidate, all_candidates):
         if (not _NEGATED_SAME_REGION.search(window)
                 or not _PIM_NAME.search(window)
                 or not _TRUFOR_NAME.search(window)):
@@ -1605,7 +1777,8 @@ def _structured_region_citation_findings(
                     # Both per_source entries exist, but the model's own text
                     # may explicitly deny that PIM overlaps this region while
                     # still registering the PIM token id as positive support.
-                    denial = _region_text_negates_same_region(text, candidate)
+                    denial = _region_text_negates_same_region(
+                        text, candidate, snapshots)
                     if denial:
                         actual = _actual_owner_description("pim",
                                                            tokens_by_id.get(
@@ -2546,6 +2719,7 @@ class ForensicStateMachine:
         """
         # 0. Reset MLLM state for new session
         self._mllm.reset()
+        run_started = time.perf_counter()
 
         # 1. Load image
         img = ImageUtils.load_image(image_path)
@@ -2661,11 +2835,6 @@ class ForensicStateMachine:
         certainty_feedback: Optional[str] = None
         certainty_original_issues: List[str] = []
         certainty_check: Optional[dict] = None
-        # One deep-synthesis correction per session.  Fast mode does not use it.
-        synthesis_check_sent = False
-        synthesis_original_output: Optional[str] = None
-        synthesis_feedback: Optional[str] = None
-        synthesis_check: Optional[dict] = None
         # Deep local-evidence explanation: after every TruFor/PIM return the
         # prompt asks the next assistant turn for one or two natural sentences
         # about location, visible content, and local effect.  The controller
@@ -2886,7 +3055,7 @@ class ForensicStateMachine:
                     note = (
                         "[System: 最终裁决一致性校验轮只接受结案标签，不接受新的"
                         "专家调用；本轮工具调用未执行。请基于已有证据重写 "
-                        "<reasoning>、report、synthesis 和 <verdict>，不要输出 "
+                        "<reasoning>、report 和 <verdict>，不要输出 "
                         "<call_x>。控制器不修改你的标签。]"
                     )
                 else:
@@ -4442,30 +4611,6 @@ class ForensicStateMachine:
                     conversation.append({"from": "user", "value": certainty_feedback})
                     previous_action = None
                     continue
-                # Deep mode requires one coherent synthesis paragraph after the
-                # two dimensions.  Fast mode deliberately does not.
-                synthesis_now = (
-                    self._request_mode == "deep"
-                    and self._has_local_capability()
-                    and not str((candidate_verdict or {}).get("synthesis") or "").strip()
-                )
-                if (HALTING_POLICY == "v3" and accepted
-                        and synthesis_now
-                        and not synthesis_check_sent
-                        and model_turn_count < MAX_MODEL_TURNS):
-                    synthesis_check_sent = True
-                    synthesis_original_output = raw_output
-                    synthesis_feedback = (
-                        "[System: 深判综合说明检查：当前 <verdict> 缺少非空 synthesis。"
-                        "请保留现有分项和总体判断，用 <reasoning> 简要说明后重新输出 "
-                        "<verdict>，并在其中加入一段连贯的 synthesis：连接关键观察、"
-                        "证据之间的关系、最终判断和剩余不确定性；对仍可用但未调用的"
-                        "专家，说明它能补充什么、本案为何可以跳过。不要再调用专家。]"
-                    )
-                    self._logger.add_system_message(synthesis_feedback)
-                    conversation.append({"from": "user", "value": synthesis_feedback})
-                    previous_action = None
-                    continue
                 # §4.17 R3/R4: the ledger is the only authority on what was
                 # measured, and **every** conclusion this pipeline adopts goes
                 # through it — the accepted-candidate shortcut used to skip the
@@ -4841,26 +4986,6 @@ class ForensicStateMachine:
                             "reason": ("budget_exhausted" if budget_exhausted
                                        else "not_repeated_same_evidence"),
                         } for issue in remaining_actionable]
-                synthesis_text = ""
-                if self._request_mode == "deep" and self._has_local_capability():
-                    synthesis_text = str(
-                        (model_candidate or {}).get("synthesis") or "").strip()
-                    if synthesis_check_sent:
-                        synthesis_status = (
-                            "pass_after_correction" if synthesis_text else "failed")
-                    elif synthesis_text:
-                        synthesis_status = "pass"
-                    else:
-                        synthesis_status = "not_corrected"
-                    synthesis_check = {
-                        "status": synthesis_status,
-                        "feedback": synthesis_feedback,
-                        "original_output": synthesis_original_output,
-                        "remaining_missing": not bool(synthesis_text),
-                    }
-                    if not synthesis_text:
-                        joint_issues.append(
-                            "deep synthesis missing from the adopted conclusion")
                 if (self._request_mode == "deep"
                         and self._has_local_capability()
                         and not joint_fields):
@@ -4889,8 +5014,6 @@ class ForensicStateMachine:
                     else "基于校准后验与已获取证据的判定。")
                 report_text, report_fixes = _normalize_measured_tool_status(
                     report_text, measured_tools)
-                synthesis_text, synthesis_fixes = _normalize_measured_tool_status(
-                    synthesis_text, measured_tools)
                 report_text = (
                     f"{tool_status['text']} {report_text}"
                     if report_text else tool_status["text"])
@@ -4948,14 +5071,11 @@ class ForensicStateMachine:
                     **({"candidate_followup_hints": candidate_followup_hints}
                        if candidate_followup_hints else {}),
                     "tool_status": tool_status,
-                    **({"tool_status_corrections": report_fixes + synthesis_fixes}
-                       if report_fixes or synthesis_fixes else {}),
+                    **({"tool_status_corrections": report_fixes}
+                       if report_fixes else {}),
                     **({"candidate_assessment_check": candidate_assessment}
                        if candidate_assessment["assessments"] else {}),
                     "report": report_text,
-                    **({"synthesis": synthesis_text}
-                       if self._request_mode == "deep"
-                       and self._has_local_capability() else {}),
                     **joint_fields,
                     **({"verdict_validation": validation_payload,
                         "verdict_validation_failed": bool(
@@ -4978,8 +5098,6 @@ class ForensicStateMachine:
                        if last_check_unresolved else {}),
                     **({"certainty_check": certainty_check}
                        if certainty_check else {}),
-                    **({"synthesis_check": synthesis_check}
-                       if synthesis_check else {}),
                     # §4.17 R4: check-pass / format-valid / conclusion-faithful
                     # / trainable are four different things.  This block is the
                     # first three; `trainable` is the conversion gate's call.
@@ -5181,6 +5299,99 @@ class ForensicStateMachine:
             final_verdict["candidate_adoption_audit"] = audit_payload
             final_verdict["review_action_permission_audit"] = review_audit
 
+        # §14.141 Independent post-verdict synthesis.  Only deep mode with a
+        # local capability triggers it; fast mode never calls this interface.
+        synthesis_stage = None
+        investigation_stage = None
+        if (self._request_mode == "deep"
+                and self._has_local_capability()
+                and isinstance(final_verdict, dict)):
+            investigation_elapsed_s = round(
+                time.perf_counter() - run_started, 3)
+            synthesis_record, synthesis_text = self._run_independent_synthesis(
+                image_path, final_output, final_verdict, evidence_chain,
+                measured_sources, failed_sources, halting_reason)
+            total_elapsed_s = round(time.perf_counter() - run_started, 3)
+            synthesis_elapsed_s = float(
+                synthesis_record.get("elapsed_s") or 0.0)
+            timing = {
+                "investigation_elapsed_s": investigation_elapsed_s,
+                "synthesis_elapsed_s": synthesis_elapsed_s,
+                "total_elapsed_s": total_elapsed_s,
+                "end_to_end_elapsed_s": total_elapsed_s,
+            }
+            synthesis_record["investigation_elapsed_s"] = investigation_elapsed_s
+            synthesis_record["synthesis_elapsed_s"] = synthesis_elapsed_s
+            synthesis_record["total_elapsed_s"] = total_elapsed_s
+            synthesis_record["timing"] = dict(timing)
+            # Write the independent report into the existing public field; the
+            # frozen verdict/local/certainty/report/regions remain untouched.
+            final_verdict["synthesis"] = synthesis_text
+            final_verdict["independent_synthesis"] = synthesis_record
+            record_status = synthesis_record.get("status")
+            if record_status == "completed":
+                check_status = "pass"
+            elif record_status == "skipped_invalid_verdict":
+                check_status = "skipped_invalid_verdict"
+            else:
+                check_status = "failed"
+            synthesis_check = {
+                "status": check_status,
+                "stage": "independent_post_verdict",
+                "independent": True,
+                "feedback": None,
+                "original_output": None,
+                "remaining_missing": not bool(synthesis_text),
+                **({"reason": (synthesis_record.get("failure_reason")
+                               or synthesis_record.get("skipped_reason"))}
+                   if (synthesis_record.get("failure_reason")
+                       or synthesis_record.get("skipped_reason")) else {}),
+            }
+            final_verdict["synthesis_check"] = synthesis_check
+            final_verdict["stage_timing"] = dict(timing)
+            input_stats = dict(synthesis_record.get("input_stats") or {})
+            gen_stats = dict(synthesis_record.get("generation_stats") or {})
+            synthesis_stage = {
+                "schema": SYNTHESIS_SCHEMA,
+                "status": record_status,
+                "failure_reason": synthesis_record.get("failure_reason"),
+                "elapsed_s": synthesis_elapsed_s,
+                "max_new_tokens": SYNTHESIS_MAX_NEW_TOKENS,
+                "input_tokens": (input_stats.get("input_tokens")
+                                 if input_stats.get("input_tokens") is not None
+                                 else gen_stats.get("prompt_tokens")),
+                "generated_tokens": gen_stats.get("generated_tokens"),
+                "truncated": gen_stats.get("truncated"),
+                "images_attached": synthesis_record.get("images_attached"),
+                "call_attempts": synthesis_record.get("call_attempts"),
+                "retry_count": synthesis_record.get("retry_count"),
+                "parser_protocol_used": False,
+                "frozen_fields_preserved": synthesis_record.get(
+                    "frozen_fields_preserved"),
+                "evidence_chain_preserved": synthesis_record.get(
+                    "evidence_chain_preserved"),
+            }
+            investigation_calls = self._model_log().get("model_calls") or []
+            inv_gen = [call.get("generation_stats") or {}
+                       for call in investigation_calls]
+            inv_inputs = [call.get("input_stats") or {}
+                          for call in investigation_calls]
+            investigation_stage = {
+                "elapsed_s": investigation_elapsed_s,
+                "model_call_attempts": len(investigation_calls),
+                "generated_tokens": sum(
+                    int(stats.get("generated_tokens") or 0)
+                    for stats in inv_gen),
+                "input_tokens": sum(
+                    int(stats.get("input_tokens") or 0)
+                    for stats in inv_inputs),
+                "format_retries": sum(
+                    int(call.get("attempt") or 0) > 0
+                    for call in investigation_calls),
+                "truncated_calls": sum(
+                    bool(stats.get("truncated")) for stats in inv_gen),
+            }
+
         # 6. Finalise SFT data with observable counters
         v3_signals = None
         if HALTING_POLICY == "v3":
@@ -5241,6 +5452,8 @@ class ForensicStateMachine:
             verdict_status=(final_verdict or {}).get("verdict_status"),
             verdict_label=(final_verdict or {}).get("verdict"),
             reference_fields=self._uses_reference,
+            synthesis_stage=synthesis_stage,
+            investigation_stage=investigation_stage,
         )
         counters["request_mode"] = self._request_mode
         if audit_payload is not None:
@@ -5272,6 +5485,10 @@ class ForensicStateMachine:
             "evidence_chain": evidence_chain,
             "conversation": conversation,
             "sft_data_path": sft_path,
+            **({"independent_synthesis": final_verdict.get("independent_synthesis")}
+               if (final_verdict or {}).get("independent_synthesis") else {}),
+            **({"stage_timing": final_verdict.get("stage_timing")}
+               if (final_verdict or {}).get("stage_timing") else {}),
         }
 
     # ------------------------------------------------------------------
@@ -5875,10 +6092,227 @@ class ForensicStateMachine:
         """
         calls = getattr(self._mllm, "call_log", None)
         prompt = getattr(self._mllm, "system_prompt_record", None)
-        return {
+        report_calls = getattr(self._mllm, "report_log", None)
+        log = {
             "model_calls": list(calls() or []) if callable(calls) else [],
             "system_prompt": (prompt() or {}) if callable(prompt) else {},
         }
+        if callable(report_calls):
+            log["independent_synthesis_calls"] = [
+                dict(entry) for entry in (report_calls() or [])]
+        return log
+
+    def _run_independent_synthesis(
+            self, image_path: str, final_output: str, final_verdict: dict,
+            evidence_chain: List[dict], measured_sources: Dict[str, str],
+            failed_sources: set, halting_reason: Optional[str]):
+        """Run the single post-verdict synthesis call without touching the verdict."""
+        protected_keys = (
+            "verdict", "verdict_status", "local_manipulation", "certainty",
+            "report", "suspicious_regions", "whole_image_generation",
+            "conclusion", "evidence_check", "coverage_check",
+            "last_check_checks", "last_check_unresolved", "verdict_validation",
+            "verdict_validation_failed", "tool_status",
+            "candidate_adoption_audit", "review_action_permission_audit",
+            "model_candidate", "joint_verdict_issues",
+        )
+        frozen_before = copy.deepcopy({
+            key: final_verdict.get(key)
+            for key in protected_keys if key in final_verdict})
+        evidence_digest_before = hashlib.sha256(json.dumps(
+            evidence_chain, ensure_ascii=False, sort_keys=True,
+            default=str).encode("utf-8")).hexdigest()[:16]
+        base_record = {
+            "schema": SYNTHESIS_SCHEMA,
+            "stage": "independent_post_verdict",
+            "status": "failed",
+            "raw_output": "",
+            "output_text": "",
+            "max_new_tokens": SYNTHESIS_MAX_NEW_TOKENS,
+            "parser_protocol_used": False,
+            "retry_count": 0,
+            "call_attempts": 0,
+            "prompt_text": None,
+            "prompt_sha256": None,
+            "images_attached": 0,
+            "input_stats": {},
+            "generation_stats": {},
+            "elapsed_s": 0.0,
+            "input_tokens": None,
+            "generated_tokens": None,
+            "truncated": None,
+        }
+
+        def finish(record: dict) -> dict:
+            frozen_after = {
+                key: final_verdict.get(key)
+                for key in protected_keys if key in final_verdict}
+            record["frozen_fields_preserved"] = bool(
+                frozen_before == copy.deepcopy(frozen_after))
+            evidence_digest_after = hashlib.sha256(json.dumps(
+                evidence_chain, ensure_ascii=False, sort_keys=True,
+                default=str).encode("utf-8")).hexdigest()[:16]
+            record["evidence_chain_preserved"] = bool(
+                evidence_digest_before == evidence_digest_after)
+            return record
+
+        label = (final_verdict or {}).get("verdict")
+        skip_reason = None
+        if label not in HaltingPolicyV3.LEGAL_LABELS:
+            skip_reason = "invalid_verdict_label"
+        elif (final_verdict or {}).get("verdict_status") == "no_parseable_conclusion":
+            skip_reason = "no_parseable_conclusion"
+        elif (final_verdict or {}).get("verdict_validation_failed"):
+            skip_reason = "verdict_validation_failed"
+        else:
+            parsed_final = Parser.parse_verdict(final_output) or {}
+            if (not parsed_final.get("verdict")
+                    and (final_verdict or {}).get("model_candidate")
+                    not in HaltingPolicyV3.LEGAL_LABELS):
+                skip_reason = "no_parseable_conclusion"
+        if skip_reason:
+            record = dict(base_record)
+            record["status"] = "skipped_invalid_verdict"
+            record["skipped_reason"] = skip_reason
+            record["frozen_fields"] = {
+                "verdict": (final_verdict or {}).get("verdict"),
+                "local_manipulation": (final_verdict or {}).get(
+                    "local_manipulation"),
+                "certainty": (final_verdict or {}).get("certainty"),
+                "report": (final_verdict or {}).get("report") or "",
+                "reasoning": Parser.parse_reasoning(final_output) or "",
+                "suspicious_regions": copy.deepcopy(
+                    (final_verdict or {}).get("suspicious_regions") or []),
+            }
+            return finish(record), ""
+
+        served = [{
+            "tool": self._tool_id(source),
+            "source": source,
+            "capability": self._capability_key(source),
+        } for source in self._experts]
+        try:
+            prepared = prepare_independent_synthesis(
+                final_verdict=final_verdict,
+                final_output=final_output,
+                evidence_chain=evidence_chain,
+                image_path=image_path,
+                served_tools=served,
+                measured_sources=measured_sources,
+                failed_sources=failed_sources,
+                halting_reason=halting_reason,
+            )
+        except Exception as exc:  # noqa: BLE001
+            record = dict(base_record)
+            record["status"] = "failed"
+            record["failure_reason"] = "input_build_error"
+            record["error"] = f"{type(exc).__name__}: {exc}"
+            record["frozen_fields"] = {
+                "verdict": (final_verdict or {}).get("verdict"),
+                "local_manipulation": (final_verdict or {}).get(
+                    "local_manipulation"),
+                "certainty": (final_verdict or {}).get("certainty"),
+                "report": (final_verdict or {}).get("report") or "",
+                "reasoning": Parser.parse_reasoning(final_output) or "",
+                "suspicious_regions": copy.deepcopy(
+                    (final_verdict or {}).get("suspicious_regions") or []),
+            }
+            return finish(record), ""
+
+        record = dict(base_record)
+        record["context_version"] = SYNTHESIS_CONTEXT_VERSION
+        method = getattr(self._mllm, "generate_independent_report", None)
+        started = time.perf_counter()
+        client_record = None
+        if not callable(method):
+            record["failure_reason"] = "client_interface_unavailable"
+            record["error"] = (
+                "MLLM client does not expose generate_independent_report")
+        else:
+            record["call_attempts"] = 1
+            try:
+                client_record = method(
+                    prepared["messages"],
+                    max_new_tokens=SYNTHESIS_MAX_NEW_TOKENS)
+                if not isinstance(client_record, dict):
+                    record["failure_reason"] = "invalid_client_record"
+                    record["error"] = (
+                        f"generate_independent_report returned "
+                        f"{type(client_record).__name__}")
+                    client_record = {}
+            except Exception as exc:  # noqa: BLE001
+                record["failure_reason"] = "inference_error"
+                record["error"] = f"{type(exc).__name__}: {exc}"
+                client_record = {}
+        elapsed_s = round(time.perf_counter() - started, 3)
+        record["elapsed_s"] = elapsed_s
+        if isinstance(client_record, dict) and client_record:
+            for key in (
+                    "status", "raw_output", "output_text", "prompt_text",
+                    "prompt_sha256", "images_attached", "input_stats",
+                    "generation_stats", "retry_count", "call_attempts",
+                    "parser_protocol_used", "failure_reason", "error"):
+                if key in client_record:
+                    record[key] = copy.deepcopy(client_record[key])
+            if client_record.get("elapsed_s") is not None:
+                record["client_elapsed_s"] = client_record.get("elapsed_s")
+        raw_text = str(record.get("raw_output") or "")
+        output_text = str(record.get("output_text") or raw_text or "").strip()
+        record["raw_output"] = raw_text
+        record["max_new_tokens"] = SYNTHESIS_MAX_NEW_TOKENS
+        record["parser_protocol_used"] = False
+        if not record.get("status") and output_text:
+            record["status"] = "completed"
+        if record.get("status") == "completed" and output_text:
+            record["status"] = "completed"
+            record["output_text"] = output_text
+        else:
+            if record.get("status") != "skipped_invalid_verdict":
+                record["status"] = "failed"
+            if not record.get("failure_reason"):
+                record["failure_reason"] = (
+                    "empty_output" if not output_text
+                    else str(record.get("status") or "generation_failed"))
+            record["output_text"] = ""
+        input_stats = dict(record.get("input_stats") or {})
+        gen_stats = dict(record.get("generation_stats") or {})
+        record["input_stats"] = input_stats
+        record["generation_stats"] = gen_stats
+        record["input_tokens"] = (
+            input_stats.get("input_tokens")
+            if input_stats.get("input_tokens") is not None
+            else gen_stats.get("prompt_tokens"))
+        record["generated_tokens"] = gen_stats.get("generated_tokens")
+        record["truncated"] = gen_stats.get("truncated")
+        if not record.get("images_attached"):
+            record["images_attached"] = len(prepared["attached_images"])
+        prompt_text = record.get("prompt_text")
+        if not record.get("prompt_sha256") and prompt_text:
+            record["prompt_sha256"] = hashlib.sha256(
+                str(prompt_text).encode("utf-8")).hexdigest()[:16]
+        record["actual_input"] = {
+            "context_version": prepared.get("context_version"),
+            "system_prompt": prepared["system_prompt"],
+            "system_prompt_sha256": hashlib.sha256(
+                prepared["system_prompt"].encode("utf-8")).hexdigest()[:16],
+            "context_text": prepared["context_text"],
+            "prompt_text": prompt_text,
+            "prompt_sha256": record.get("prompt_sha256"),
+            "images": prepared["attached_images"],
+            "mapping": prepared["mapping"],
+        }
+        record["frozen_fields"] = prepared["frozen_fields"]
+        record["candidate_count"] = prepared["candidate_count"]
+        record["served_count"] = prepared["served_count"]
+        record["model"] = {
+            "name": getattr(self._mllm, "name", None),
+            "model_id": getattr(self._mllm, "model_id", None),
+            "revision": getattr(self._mllm, "revision", None),
+        }
+        record = finish(record)
+        synthesis_text = (
+            output_text if record.get("status") == "completed" else "")
+        return record, synthesis_text
 
     def _tool_status(self, evidence_chain: List[dict],
                      measured_sources: Dict[str, str],
@@ -6195,6 +6629,8 @@ class ForensicStateMachine:
         reference_fields: bool = True,
         verdict_status: Optional[str] = None,
         verdict_label: Optional[str] = None,
+        synthesis_stage: Optional[dict] = None,
+        investigation_stage: Optional[dict] = None,
     ) -> dict:
         """Assemble the observable counter block recorded in the trace."""
         counters = {
@@ -6263,6 +6699,10 @@ class ForensicStateMachine:
             "abstention_cited_untried_tool": sorted(
                 abstention_cited_untried_tool or []),
         }
+        if investigation_stage is not None:
+            counters["investigation_stage"] = dict(investigation_stage)
+        if synthesis_stage is not None:
+            counters["synthesis_stage"] = dict(synthesis_stage)
         if policy_decision is not None:
             # A replay must be able to explain the stop from the trace alone.
             counters.update({

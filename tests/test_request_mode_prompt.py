@@ -74,17 +74,19 @@ def test_shared_first_look_applies_to_both_modes_and_keeps_schemas():
     assert "FIRST LOOK" in deep and "DEEP TASK" in deep
     assert '"whole_image_generation"' not in deep
     assert '"local_manipulation"' in deep
-    assert '"synthesis"' in deep
+    assert '"synthesis"' not in deep
+    assert "DEEP MODE REPORT BASIS" in deep
 
 
-def test_deep_prompt_keeps_overall_truth_schema_and_requires_synthesis():
+def test_deep_prompt_keeps_overall_truth_schema_without_synthesis_field():
     prompt = build_forensic_prompt(("probe", "trufor"), request_mode="deep")
     assert "DEEP TASK" in prompt
     assert '"whole_image_generation"' not in prompt
     assert "do not output whole_image_generation" in prompt
     assert '"local_manipulation"' in prompt
-    assert '"synthesis"' in prompt
-    assert "DEEP MODE SYNTHESIS" in prompt
+    assert '"synthesis"' not in prompt
+    assert "DEEP MODE REPORT BASIS" in prompt
+    assert "served tool that was not called" in prompt
 
 
 def test_both_correction_notes_require_a_reasoning_block():

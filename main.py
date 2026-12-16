@@ -382,7 +382,7 @@ def main():
     )
     parser.add_argument(
         "--request-mode", type=str, default="deep", choices=["fast", "deep"],
-        help="fast: overall verdict + one-sentence reason; deep: whole/local/overall + synthesis.",
+        help="fast: overall verdict + one-sentence reason; deep: whole/local/overall + independent post-verdict synthesis report.",
     )
 
     args = parser.parse_args()

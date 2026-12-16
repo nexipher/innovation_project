@@ -48,6 +48,7 @@ class MockMLLMClient(BaseMLLMClient):
         self._image_shape: Tuple[int, int] = (0, 0)
         self._called_experts: List[str] = []      # track which experts were called
         self._last_evidence_strength: float = 0.5
+        self._report_log: List[dict] = []
 
     # ------------------------------------------------------------------
     # Public API
@@ -88,6 +89,71 @@ class MockMLLMClient(BaseMLLMClient):
         self._image_shape = (0, 0)
         self._called_experts = []
         self._last_evidence_strength = 0.5
+        self._report_log = []
+
+    def report_log(self) -> List[dict]:
+        """Independent synthesis call log, separate from investigation calls."""
+        return [dict(entry) for entry in self._report_log]
+
+    def generate_independent_report(self, messages: List[dict],
+                                    max_new_tokens: int = 1024) -> dict:
+        """Deterministic CPU-only stand-in for the independent synthesis call."""
+        texts: List[str] = []
+        images = 0
+        for message in messages or []:
+            content = message.get("content", "")
+            if isinstance(content, str):
+                texts.append(content)
+            elif isinstance(content, list):
+                for block in content:
+                    if not isinstance(block, dict):
+                        continue
+                    if block.get("type") == "image":
+                        images += 1
+                    elif block.get("type") == "text":
+                        texts.append(str(block.get("text") or ""))
+        joined = "\n".join(texts)
+        verdict = "Uncertain"
+        local = "Uncertain"
+        certainty = "null"
+        m = re.search(r"verdict：\s*(Real|Fake|Uncertain)", joined)
+        if m:
+            verdict = m.group(1)
+        m = re.search(r"local_manipulation：\s*(Tampered|Not tampered|Uncertain)", joined)
+        if m:
+            local = m.group(1)
+        m = re.search(r"certainty：\s*(High|Medium|Low|null)", joined)
+        if m:
+            certainty = m.group(1)
+        text = (
+            f"根据冻结的最终裁决（总体为 {verdict}，局部为 {local}，确定性为 "
+            f"{certainty}）与调查阶段记录的真实专家证据，原图及对应证据图已纳入"
+            "综合说明。证据的整图来源、局部异常响应与同区域可靠性分别评价，"
+            "未测与未调用工具的限制按调查记录保留；本说明仅解释已冻结结论，"
+            "不重新调查或改变裁决。")
+        record = {
+            "status": "completed",
+            "raw_output": text,
+            "output_text": text,
+            "max_new_tokens": int(max_new_tokens),
+            "parser_protocol_used": False,
+            "retry_count": 0,
+            "call_attempts": 1,
+            "prompt_text": joined,
+            "prompt_sha256": __import__("hashlib").sha256(
+                joined.encode("utf-8")).hexdigest()[:16],
+            "images_attached": images,
+            "input_stats": {"input_tokens": len(joined) // 2,
+                            "image_tokens": None,
+                            "pil_images_attached": images},
+            "generation_stats": {"generated_tokens": len(text),
+                                 "prompt_tokens": len(joined) // 2,
+                                 "max_new_tokens": int(max_new_tokens),
+                                 "truncated": False},
+            "elapsed_s": 0.0,
+        }
+        self._report_log.append(dict(record))
+        return record
 
     @property
     def name(self) -> str:
