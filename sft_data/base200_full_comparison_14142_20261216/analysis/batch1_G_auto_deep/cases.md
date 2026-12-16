@@ -1,0 +1,60 @@
+# §14.142 典型与逐图对照案例
+
+生成时间：2026-12-16T15:09:12
+说明：真值与掩码仅用于离线分析；历史对照来自 §14.112 汇总。
+
+## 1. 单专家与 Agent 关键案例
+
+### F 自主快判 ↔ 历史 fast
+
+- 总体新挽回正确：3；新丢失正确：1；新增真图FP：0；移除真图FP：0；局部新挽回：0；局部丢失：0；新增局部FP：0；移除局部FP：0。
+
+- `autosplice__58891__authentic` [AutoSplice] truth=Real/Not tampered: 新=Real/None 历史=Uncertain/None
+- `columbia__canonxt_kodakdcs330_sub_20__edited` [Columbia] truth=Fake/Tampered: 新=Real/None 历史=Fake/None
+- `columbia__canong3_canonxt_sub_25__edited` [Columbia] truth=Fake/Tampered: 新=Real/None 历史=Uncertain/None
+- `eb_gen_095_letter_style_outdoor__edited` [EditBench] truth=Fake/Tampered: 新=Fake/None 历史=Uncertain/None
+- `eb_gen_083_wombat__edited` [EditBench] truth=Fake/Tampered: 新=Fake/None 历史=Uncertain/None
+
+### G 自主深判 ↔ 历史 auto_deep
+
+- 总体新挽回正确：6；新丢失正确：3；新增真图FP：1；移除真图FP：1；局部新挽回：4；局部丢失：1；新增局部FP：1；移除局部FP：3。
+
+- `genimage__Real__301c7f29-5c5a-47d4-9cb1-8edb4f70f44d__q95` [GenImage] truth=Real/Not tampered: 新=Fake/Tampered 历史=Real/Not tampered
+- `genimage__Real__7c5a37fe-1d91-4365-afcf-40913ca44486__q95` [GenImage] truth=Real/Not tampered: 新=Real/Not tampered 历史=Uncertain/Uncertain
+- `genimage__Real__e98dcc72-e679-4a3b-a373-7ced47736201__q95` [GenImage] truth=Real/Not tampered: 新=Real/Not tampered 历史=Uncertain/Uncertain
+- `mnw__DIV2K_valid_HR__0829__q95` [MNW] truth=Real/Not tampered: 新=Uncertain/Not tampered 历史=Real/Not tampered
+- `autosplice__42821__authentic` [AutoSplice] truth=Real/Not tampered: 新=Real/Not tampered 历史=Fake/Tampered
+- `autosplice__54568__authentic` [AutoSplice] truth=Real/Not tampered: 新=Uncertain/Not tampered 历史=Real/Not tampered
+- `autosplice__58891__edited` [AutoSplice] truth=Fake/Tampered: 新=Fake/Tampered 历史=Real/Not tampered
+- `autosplice__42821__edited` [AutoSplice] truth=Fake/Tampered: 新=Fake/Tampered 历史=Fake/Uncertain
+- `autosplice__54568__edited` [AutoSplice] truth=Fake/Tampered: 新=Fake/Uncertain 历史=Fake/Tampered
+- `autosplice__60340__edited` [AutoSplice] truth=Fake/Tampered: 新=Real/Not tampered 历史=Uncertain/Uncertain
+- `columbia__nikond70_kodakdcs330_sub_01__authentic` [Columbia] truth=Real/Not tampered: 新=Real/Not tampered 历史=Uncertain/Uncertain
+- `columbia__canonxt_kodakdcs330_sub_05__edited` [Columbia] truth=Fake/Tampered: 新=Fake/Tampered 历史=Real/Uncertain
+- `eb_gen_044_letter_style_indoor__original` [EditBench] truth=Fake/Not tampered: 新=Fake/Not tampered 历史=Fake/Tampered
+- `eb_gen_037_sloth__original` [EditBench] truth=Fake/Not tampered: 新=Fake/Uncertain 历史=Fake/Tampered
+- `eb_gen_044_letter_style_indoor__edited` [EditBench] truth=Fake/Tampered: 新=Fake/Tampered 历史=Fake/Uncertain
+
+### E 固定三专家深判 ↔ 历史 fixed_deep
+
+- 总体新挽回正确：0；新丢失正确：0；新增真图FP：0；移除真图FP：0；局部新挽回：0；局部丢失：0；新增局部FP：0；移除局部FP：0。
+
+
+## 2. 证据采纳与专家互补案例
+
+- 专家命中但 G_auto_deep 未判 Tampered：`autosplice__73034__edited` [AutoSplice] truth=Tampered，专家 hit(TruFor=True,PIM=False)，Agent=Uncertain，调用=['probe', 'trufor']
+- 专家命中但 G_auto_deep 未判 Tampered：`autosplice__54568__edited` [AutoSplice] truth=Tampered，专家 hit(TruFor=True,PIM=True)，Agent=Uncertain，调用=['probe', 'trufor']
+- 专家命中但 G_auto_deep 未判 Tampered：`autosplice__60340__edited` [AutoSplice] truth=Tampered，专家 hit(TruFor=False,PIM=True)，Agent=Not tampered，调用=['probe', 'trufor']
+- 专家命中但 G_auto_deep 未判 Tampered：`eb_gen_098_bird__edited` [EditBench] truth=Tampered，专家 hit(TruFor=True,PIM=True)，Agent=Not tampered，调用=['probe', 'trufor']
+
+### 最终 Tampered 且定位正确/失败案例（样本）
+
+- D_fixed_dual 编辑图 final Tampered 0 张：
+- E_fixed_triple 编辑图 final Tampered 0 张：
+- G_auto_deep 编辑图 final Tampered 11 张：`autosplice__58891__edited` hit=True bboxIoU=0.6630552546045504；`autosplice__42821__edited` hit=True bboxIoU=0.6753928440915584；`columbia__canonxt_kodakdcs330_sub_05__edited` hit=True bboxIoU=0.9730596938815537；`columbia__nikond70_kodakdcs330_sub_01__edited` hit=True bboxIoU=0.4985320342742812；`columbia__canong3_kodakdcs330_sub_02__edited` hit=True bboxIoU=0.9653178420582789；`columbia__canonxt_kodakdcs330_sub_20__edited` hit=True bboxIoU=0.9905362776025236；`columbia__canong3_canonxt_sub_25__edited` hit=True bboxIoU=0.9973118279569892；`eb_gen_044_letter_style_indoor__edited` hit=True bboxIoU=0.10167950683149855；`eb_gen_095_letter_style_outdoor__edited` hit=False bboxIoU=0.0；`eb_gen_037_sloth__edited` hit=True bboxIoU=0.7405433491686461；`eb_gen_083_wombat__edited` hit=True bboxIoU=0.9796961262946571
+
+## 3. 单专家分数案例
+
+- PROBE 真图 FP（1）：autosplice__73034__authentic
+- PROBE Fake 漏检（9）：mnw__Midjourney_v7__Midjourney_v7_15f391481c3f47c0bde5b27d6__q95，autosplice__58891__edited，columbia__canonxt_kodakdcs330_sub_05__edited，columbia__nikond70_kodakdcs330_sub_01__edited，columbia__canong3_kodakdcs330_sub_02__edited，columbia__canonxt_kodakdcs330_sub_20__edited，columbia__canong3_canonxt_sub_25__edited，eb_gen_083_wombat__original，eb_gen_083_wombat__edited
+- TruFor/PIM 均未定位命中的编辑图（0）：
