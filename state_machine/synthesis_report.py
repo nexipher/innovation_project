@@ -31,7 +31,7 @@ from state_machine.evidence_tokenizer import (
 from utils.parser import Parser
 
 SYNTHESIS_SCHEMA = "independent_synthesis/1"
-SYNTHESIS_CONTEXT_VERSION = "natural_report_v2"
+SYNTHESIS_CONTEXT_VERSION = "natural_report_v3"
 SYNTHESIS_MAX_NEW_TOKENS = 1024
 
 _TOOL_LABELS = {"probe": "PROBE", "trufor": "TruFor", "pim": "PIM"}
@@ -57,8 +57,13 @@ _RANGE_RE = re.compile(
 _CID_RE = re.compile(r"(?<![A-Za-z0-9])(c\d+)(?![A-Za-z0-9])", re.I)
 _EID_RE = re.compile(r"E-[0-9a-fA-F]{6,}")
 _NATURAL_TERMS = (
+    ("manipulation_anomaly_score", "图级异常分数"),
     ("local_manipulation", "局部判断"),
     ("局部_manipulation", "局部判断"),
+    ("局部 manipulation", "局部判断"),
+    ("manipulation", "局部判断"),
+    ("anomaly_map", "异常响应图"),
+    ("confidence_map", "可靠性图"),
     ("whole_image_generation", "整图判断"),
     ("verdict_status", "结论状态"),
     ("verdict_schema", "结论格式"),
@@ -181,6 +186,11 @@ def _natural_location(bbox) -> str:
     else:
         vertical = "上部" if cy < 340 else "下部" if cy > 660 else "中部"
         horizontal = "左侧" if cx < 340 else "右侧" if cx > 660 else "中央"
+        # A wide box anchored on the right edge (e.g. a large right-side
+        # subject spanning most of the image height) should not be described
+        # as centered merely because its center barely crosses x=660.
+        if (x0 >= 250 and x1 >= 900 and cx >= 600):
+            horizontal = "右侧"
         if vertical == "中部" and horizontal == "中央":
             base = "画面中央"
         elif vertical == "中部":
@@ -327,14 +337,26 @@ def _naturalize_text(text: str, bbox_locations: Dict[tuple, str],
                    value, flags=re.I)
     value = value.replace("`", "")
     # Naturalize enum-like labels if the investigation prose quoted them.
+    # Keep the user-facing label meanings: Real/Fake describe the whole
+    # verdict (Fake includes local-only edits), never "non-real capture".
+    value = value.replace("存在局部编辑证据证据", "存在局部编辑证据")
+    value = value.replace("局部存在局部编辑证据", "存在局部编辑证据")
+    value = value.replace("局部存在局部编辑", "存在局部编辑证据")
+    value = value.replace("局部为存在局部编辑", "局部存在编辑证据")
     for old, new in (
             ("Not tampered", "未发现足以支持局部编辑的证据"),
-            ("Tampered", "存在局部编辑"),
+            ("Tampered", "存在局部编辑证据"),
             ("Uncertain", "尚不确定"),
-            ("Real", "真实拍摄"),
-            ("Fake", "非真实拍摄")):
+            ("Real", "真实"),
+            ("Fake", "假")):
         value = re.sub(r"(?<![A-Za-z0-9])" + re.escape(old)
                        + r"(?![A-Za-z0-9])", new, value, flags=re.I)
+    value = re.sub(
+        r"证据强度\s*(?:为|=|:)?\s*false(?![A-Za-z0-9])",
+        "未达到较高证据强度", value, flags=re.I)
+    value = re.sub(
+        r"证据强度\s*(?:为|=|:)?\s*true(?![A-Za-z0-9])",
+        "达到较高证据强度", value, flags=re.I)
     for old, new in (("trufor", "TruFor"), ("pim", "PIM"), ("probe", "PROBE")):
         value = re.sub(r"(?<![A-Za-z0-9])" + old + r"(?![A-Za-z0-9])",
                        new, value, flags=re.I)
@@ -346,8 +368,41 @@ def _naturalize_text(text: str, bbox_locations: Dict[tuple, str],
     value = value.replace("总体总体判断", "总体判断")
     value = re.sub(
         r"(?:把握程度|总体判断|局部判断)\s*(?:必须|应|需)\s*(?:标注为|为|是)?\s*"
-        r"(未确定|非真实拍摄|真实拍摄|存在局部编辑|未发现足以支持局部编辑的证据)",
+        r"(未确定|尚不确定|假|真实|存在局部编辑证据|未发现足以支持局部编辑的证据)",
         r"\1", value)
+    value = value.replace("局部存在局部编辑证据", "存在局部编辑证据")
+    value = value.replace("局部为存在局部编辑证据", "局部存在编辑证据")
+    value = value.replace("足以支持存在局部编辑证据的证据", "足以支持局部编辑的证据")
+    value = value.replace("支持存在局部编辑证据", "支持存在局部编辑")
+    # Remove unsupported process speculation / broad generalizations that may
+    # appear in frozen investigation prose; the report must rely on current
+    # image measurements rather than general priors or guessed operations.
+    value = value.replace("无明显内容添加、删除或替换的痕迹", "未见明显局部编辑痕迹")
+    value = value.replace("无明显内容添加或替换痕迹", "未见明显内容编辑痕迹")
+    value = value.replace("无明显人为添加或替换痕迹", "未见明显人为编辑痕迹")
+    value = re.sub(r"[，,]?因为局部编辑在\s*AI\s*生成图像中是常见现象[，,]?",
+                   "，", value)
+    value = re.sub(r"[，,]?局部编辑在\s*AI\s*生成图像中(?:是|属于)?常见(?:现象|情况)?[，,]?",
+                   "，", value)
+    value = re.sub(
+        r"可能源于AI生成的[“\"]?(?:纹理增强|风格化)[”\"]?"
+        r"(?:或[“\"]?(?:纹理增强|风格化)[”\"]?)?(?:过程)?",
+        "也可能与本图自身的纹理或算法误报有关", value)
+    value = value.replace("而非局部内容篡改", "而非局部编辑证据")
+    value = re.sub(r"[，,]{2,}", "，", value)
+    value = value.replace("整体总体判断", "整体判断")
+    value = value.replace("相应档位区间区间", "相应档位区间")
+    value = value.replace("与原图内容不一致，与原图局部内容不一致", "与原图内容不一致")
+    value = value.replace("与原始图像内容不一致，与原图局部内容不一致", "与原始图像内容不一致")
+    value = value.replace("区域区域", "区域")
+    value = value.replace("区域的平均响应", "区域平均响应")
+    value = re.sub(
+        r"平均响应均在?\s*0?\.\d+\s*以上",
+        "各区域平均响应数值见关键测量核对", value)
+    value = re.sub(
+        r"同区可靠性(?:在|均为|为)?\s*0?\.\d+\s*(?:至|到|[-–~])\s*"
+        r"0?\.\d+\s*之间",
+        "同区可靠性数值见关键测量核对", value)
     value = value.replace("可见依据", "可见事实")
     for _ in range(2):
         value = re.sub(
@@ -355,6 +410,9 @@ def _naturalize_text(text: str, bbox_locations: Dict[tuple, str],
         value = re.sub(
             r"([^，。；、（）()]{1,40}?)\s*\(\s*\1\s*\)", r"\1", value)
     value = re.sub(r"（\s*）", "", value)
+    value = value.replace("局部区域画面", "画面")
+    value = value.replace("局部候选画面", "画面")
+    value = value.replace("局部区域局部区域", "局部区域")
     value = re.sub(r"[ \t]+", " ", value).strip()
     value = re.sub(r"[ \t]+", " ", value)
     value = re.sub(r"\n\s*\n+", "\n", value)
@@ -429,15 +487,16 @@ def _format_candidate_natural(cand: dict, idx: int,
             phrase = _candidate_strength_phrase(
                 source_name, data, per_assess.get(source_name) or {})
             lines.append(
-                f"  - {expert} 在自有区域的测量：平均响应 {_fmt(mean, 3)}"
+                f"  - {expert} 在自有区域的测量：区域平均响应 {_fmt(mean, 3)}"
                 f"（{band or '不可用'}），同区可靠性 {_fmt(rel, 3)}"
-                f"（{rel_band or '不可用'}）；{phrase}。")
+                f"（{rel_band or '不可用'}，来自 {expert} 可靠性图）；{phrase}。")
         elif source_name == "pim":
             phrase = _candidate_strength_phrase(
                 source_name, data, per_assess.get(source_name) or {})
             lines.append(
-                f"  - {expert} 在自有区域的响应：平均响应 {_fmt(mean, 3)}"
-                f"（{band or '不可用'}），PIM 无独立可靠性图；{phrase}。")
+                f"  - {expert} 在自有区域的响应：区域平均响应 {_fmt(mean, 3)}"
+                f"（{band or '不可用'}），PIM 无图级分数、无独立可靠性分数/图；"
+                f"{phrase}。")
         else:
             lines.append(
                 f"  - {expert} 测量：平均响应 {_fmt(mean, 3)}"
@@ -714,12 +773,12 @@ def prepare_independent_synthesis(final_verdict: dict,
     local = frozen_fields["local_manipulation"]
     certainty = frozen_fields["certainty"]
     verdict_text = {
-        "Real": "这张图像总体上更可能来自真实拍摄",
-        "Fake": "这张图像总体上不属于真实拍摄（判定为假）",
-        "Uncertain": "整图真伪的证据不足，无法确定",
+        "Real": "总体判断为真实，未发现足够的整图生成或局部编辑证据",
+        "Fake": "总体判断为假，存在整图 AI 生成或局部编辑证据",
+        "Uncertain": "当前证据不足以确定总体真实性",
     }.get(verdict, str(verdict))
     local_text = {
-        "Tampered": "存在局部编辑",
+        "Tampered": "存在局部编辑证据",
         "Not tampered": "未发现足以支持局部编辑的证据",
         "Uncertain": "局部是否存在编辑尚不确定",
     }.get(local, str(local))
@@ -735,16 +794,94 @@ def prepare_independent_synthesis(final_verdict: dict,
     lines: List[str] = []
     lines.append("以下信息已经核实；请据此写成面向普通读者的自然中文说明，"
                  "只做解释，不要重新判断或改变最终判断。")
+    lines.append(
+        "专家数值、响应位置、同区可靠性、专家归属和实际调用状态，以"
+        "【专家检测事实】【局部区域测量汇总】【检测使用情况】中的实际测量为准；"
+        "调查结论报告、调查推理依据和疑点区域原因用于理解裁决理由，若文字描述与"
+        "实际测量不一致，不要照搬与测量不符的数值、位置或调用状态。")
     lines.append("")
     lines.append("【最终判断】")
-    lines.append(f"- 总体判断：{verdict_text}")
+    lines.append(f"- {verdict_text}")
     lines.append(f"- 局部判断：{local_text}")
     lines.append(f"- 把握程度：{certainty_text}")
-    lines.append(f"- 调查结论报告：{report_natural or '（无补充报告）'}")
-    lines.append(f"- 调查推理依据：{reasoning_natural or '（无补充推理）'}")
-
-    lines.append("")
-    lines.append("【局部疑点区域】")
+    lines.append(
+        "- 判断口径：总体判断为真实表示未发现足够的整图生成或局部编辑证据；"
+        "总体判断为假表示存在整图 AI 生成或局部编辑证据（真实拍摄的图片经局部"
+        "编辑也应总体判断为假，需根据实际证据区分整图 AI 生成、局部编辑或两者"
+        "同时存在）；当前证据不足以确定总体真实性时，不应写成确定的真实或假。"
+        "存在局部编辑证据表示局部专家证据支持编辑；未发现足以支持局部编辑的"
+        "证据表示现有证据不足以支持编辑，不等于证明未被编辑。")
+    if verdict == "Uncertain":
+        lines.append(
+            "- 总体结论说明：当前证据不足以确定总体真实性，正文要明确保持尚不确定，"
+            "不要写成确定的真实或假。")
+    if local == "Uncertain":
+        lines.append(
+            "- 局部结论说明：局部是否存在编辑尚不确定；正文要说明目前无法确认是否存在"
+            "局部编辑及原因，不能写成已确认存在局部编辑证据，也不能把被水印或自然"
+            "结构解释的热点当作确定支持编辑的证据。")
+    elif local == "Tampered":
+        lines.append(
+            "- 局部结论说明：存在局部编辑证据；正文须明确专家证据支持该区域存在局部"
+            "编辑，不能写成只是嫌疑或无法确认。")
+    elif local == "Not tampered":
+        lines.append(
+            "- 局部结论说明：未发现足以支持局部编辑的证据；正文说明现有证据不足以"
+            "支持局部编辑，不要另写可能发生局部修改。")
+    if verdict == "Uncertain" and not any(
+            _label(tok.get("call_id"), tok.get("source")) == "PROBE"
+            for tok in measured_tokens):
+        lines.append(
+            "- 未调用提示：PROBE 未调用，整图 AI 生成倾向没有测量结果；正文说明"
+            "总体不确定性时须明确写出未调用 PROBE。")
+    probe_measured = [
+        tok for tok in measured_tokens
+        if _label(tok.get("call_id"), tok.get("source")) == "PROBE"]
+    probe_band_key = None
+    if probe_measured:
+        try:
+            vis = EvidenceTokenizer.model_visible(
+                probe_measured[0], request_mode="deep")
+            band_label = (((vis or {}).get("score") or {}).get("raw_band")
+                          or {}).get("label")
+            probe_band_key = _PROBE_BAND_CN.get(band_label)
+        except Exception:
+            probe_band_key = None
+    if local == "Tampered" and probe_band_key in ("low", "lower"):
+        lines.append(
+            "- 判断提示：PROBE 原始分数处于较低水平，提示整图更接近真实拍摄；"
+            "但局部存在编辑证据，因此总体判断为假。正文要保留底层画面可能来自"
+            "真实拍摄、但局部有编辑证据的可能性，不要写成整张图并非真实拍摄或"
+            "并非原始拍摄。")
+    trufor_measured = [
+        tok for tok in measured_tokens
+        if _label(tok.get("call_id"), tok.get("source")) == "TruFor"]
+    if trufor_measured:
+        raw_score = trufor_measured[0].get("raw_metric")
+        img_band = (trufor_score_band(raw_score) or "").replace(
+            "接近图级判别阈值", "接近中间水平")
+        if isinstance(raw_score, (int, float)) and (
+                "明显" in img_band or "很强" in img_band):
+            lines.append(
+                f"- 图级分数提示：TruFor 图级异常原始分数为 {_fmt(raw_score, 4)}"
+                f"（{img_band}）。正文说明 TruFor 局部证据时，须将该数值明确称为图级"
+                "异常分数，与候选区域平均响应、同区可靠性分开说明，不能当作区域响应，"
+                "也不要省略该图级数值。")
+    # Rationale prose is kept separate and appended AFTER the authoritative
+    # structured measurements so that conflicting wording in the investigation
+    # report/reasoning cannot outweigh actual measured values or locations.
+    rationale_lines: List[str] = []
+    rationale_lines.append("")
+    rationale_lines.append("【调查阶段文字说明（仅用于理解裁决理由）】")
+    rationale_lines.append(
+        "- 以下文字来自调查阶段，仅用于理解裁决理由；其数值、位置、专家归属和"
+        "调用状态若与上述实际测量不一致，以【专家检测事实】【局部区域测量汇总】"
+        "【检测使用情况】为准，不要照搬与测量不符的描述。")
+    rationale_lines.append(
+        f"- 调查结论报告：{report_natural or '（无补充报告）'}")
+    rationale_lines.append(
+        f"- 调查推理依据：{reasoning_natural or '（无补充推理）'}")
+    rationale_lines.append("- 局部疑点区域原因：")
     if suspicious:
         for region in suspicious:
             if not isinstance(region, dict):
@@ -760,10 +897,11 @@ def prepare_independent_synthesis(final_verdict: dict,
                 if info and info["label"] not in owners:
                     owners.append(info["label"])
             owner_text = f"；依据：{'、'.join(owners)} 的局部检测" if owners else ""
-            lines.append(f"- {loc}：{reason or '局部异常'}（{owner_text.lstrip('；')}）"
-                         if owner_text else f"- {loc}：{reason or '局部异常'}")
+            rationale_lines.append(
+                f"  - {loc}：{reason or '局部异常'}（{owner_text.lstrip('；')}）"
+                if owner_text else f"  - {loc}：{reason or '局部异常'}")
     else:
-        lines.append("- 调查结论没有单独列出具体的局部疑点区域。")
+        rationale_lines.append("  - 调查结论没有单独列出具体的局部疑点区域。")
 
     # Tool usage (natural, no status field names / field names).
     measured_groups = {}
@@ -822,6 +960,10 @@ def prepare_independent_synthesis(final_verdict: dict,
                     "不需要为此补充未记录的理由。")
     else:
         lines.append("- 未调用：无")
+    lines.append(
+        "- 状态区分：未调用表示没有该专家的测量；执行失败表示没有有效测量结果；"
+        "已测量但证据不足或被原图结构合理解释表示有实际测量但不足以支持编辑，"
+        "三者含义不同，不要混用。")
 
     lines.append("")
     lines.append("【专家检测事实】")
@@ -846,7 +988,7 @@ def prepare_independent_synthesis(final_verdict: dict,
             band_key = _PROBE_BAND_CN.get(band_label, band.get("english"))
             band_phrase = _PROBE_BAND_TEXT.get(band_key, "")
             lines.append(
-                f"- PROBE（整图 AI 生成倾向检测）：本次整图原始分数为 "
+                f"- PROBE（整图 AI 生成倾向检测）：本次整图 AI 生成倾向原始分数为 "
                 f"{_fmt(raw, 4)}（0–1，只是判别器的原始输出，不是校准概率）；"
                 f"{band_phrase or '分数处于相应档位'}。")
             if token.get("phenomenon"):
@@ -856,8 +998,9 @@ def prepare_independent_synthesis(final_verdict: dict,
                 lines.append(f"  测量含义：{phenom}")
             lines.append(
                 "  适用范围：PROBE 只反映整图 AI 生成倾向，不判断局部编辑；"
-                "分数偏低不单独证明整图为真，也不排除局部编辑；"
-                "即使整图被判为 AI 生成，也不能据此推断存在后续局部编辑。")
+                "分数偏低不单独证明整图为真实拍摄，也不排除局部编辑；"
+                "即使整图被判为 AI 生成，也不能据此推断存在后续局部编辑；"
+                "反过来，发现局部编辑也不能证明整图由 AI 生成。")
             if token.get("counter_explanation"):
                 lines.append(
                     "  局限：" + _naturalize_text(
@@ -869,7 +1012,8 @@ def prepare_independent_synthesis(final_verdict: dict,
             lines.append(
                 f"- TruFor（局部编辑检测）：图级异常原始分数为 {_fmt(raw, 4)}"
                 f"（0–1，不是校准概率；{image_band or '图级信号未分档'}）。"
-                "图级分数只作背景参考，需要结合局部区域响应与同区可靠性阅读。")
+                "这个图级异常分数只作背景参考，不等于任何候选区域的平均响应、"
+                "区域峰值或同区可靠性，需要结合各候选区域的实际测量阅读。")
             stats = token.get("map_stats") or {}
             if isinstance(stats, dict) and stats:
                 peak_loc = "画面中的响应位置"
@@ -885,18 +1029,24 @@ def prepare_independent_synthesis(final_verdict: dict,
                 low_frac = stats.get("low_confidence_fraction")
                 parts = []
                 if stats.get("anomaly_peak") is not None:
-                    parts.append(f"异常图峰值约 {_fmt(stats.get('anomaly_peak'), 3)}"
-                                 f"（位于{peak_loc}）")
+                    parts.append(f"异常图全图峰值约 {_fmt(stats.get('anomaly_peak'), 3)}"
+                                 f"（位于{peak_loc}；这是全图统计，不是某个候选区域"
+                                 "平均响应或该区域峰值）")
                 if isinstance(high_frac, (int, float)):
-                    parts.append(f"高响应面积约占全图 {high_frac * 100:.1f}%")
+                    parts.append(f"全图高响应面积约占 {high_frac * 100:.1f}%")
                 if isinstance(conf_mean, (int, float)):
-                    parts.append(f"可靠性图平均约 {_fmt(conf_mean, 3)}")
+                    parts.append(f"全图可靠性图平均约 {_fmt(conf_mean, 3)}"
+                                 "（全图统计，不是某区域同区可靠性）")
                 if isinstance(low_frac, (int, float)):
-                    parts.append(f"低可靠性区域约 {low_frac * 100:.1f}%")
+                    parts.append(f"低可靠性区域约占全图 {low_frac * 100:.1f}%")
                 if parts:
                     lines.append(
                         "  图像统计：" + "，".join(parts)
                         + "；异常图和可靠性图均为红色表示高、蓝色表示低。")
+                lines.append(
+                    "  口径提醒：结构化记录只给出全图异常峰值和各候选区域的"
+                    "平均响应、同区可靠性；未提供逐候选区域峰值，不能编造区域峰值，"
+                    "也不能把全图峰值或图级异常分数当作区域平均响应。")
             if token.get("phenomenon"):
                 lines.append(
                     "  测量含义：" + _naturalize_text(
@@ -910,7 +1060,8 @@ def prepare_independent_synthesis(final_verdict: dict,
         else:
             if token.get("score_available") is False or label == "PIM":
                 lines.append(
-                    "- PIM（局部异常响应检测，无图级分数、无独立可靠性图）：")
+                    "- PIM（局部异常响应检测，无图级分数、无独立可靠性分数/图，"
+                    "仅提供局部区域响应和空间证据）：")
             else:
                 lines.append(
                     f"- {label}（局部检测）：原始分数 {_fmt(raw, 4)}"
@@ -925,8 +1076,8 @@ def prepare_independent_synthesis(final_verdict: dict,
                         [max(0, py - 20), max(0, px - 20),
                          min(1000, py + 20), min(1000, px + 20)])
                 frac = stats.get("high_response_fraction")
-                line = (f"  响应图峰值约 {_fmt(stats.get('anomaly_peak'), 3)}"
-                        f"（位于{peak_loc}）")
+                line = (f"  响应图全图峰值约 {_fmt(stats.get('anomaly_peak'), 3)}"
+                        f"（位于{peak_loc}；这是全图统计，不是某候选区域平均响应）")
                 if isinstance(frac, (int, float)):
                     line += f"，高响应面积约占全图 {frac * 100:.1f}%"
                 lines.append(line + "；响应图红色表示响应高、蓝色表示低。")
@@ -956,18 +1107,40 @@ def prepare_independent_synthesis(final_verdict: dict,
             lines.extend(_format_candidate_natural(
                 cand, idx, candidate_locations))
         lines.append("- 以上各局部区域应分别评价；只有实际热区重叠才算同区响应，"
-                     "不同位置的异常不能互相替代或拼成同区支持。")
+                     "不同位置的平均响应、峰值或可靠性不能互相替代或拼成同区支持。")
     else:
         lines.append("- 没有返回可列出的局部异常区域。")
+
+    # Append rationale only after structured facts/candidate measurements.
+    lines.extend(rationale_lines)
 
     # PIM requested-region interpretation is already attached above; keep
     # relation notes concise and natural.
     lines.append("")
     lines.append("【证据之间的关系与限制】")
     lines.append(
+        "- 判断口径：总体判断为假可能是因为存在整图 AI 生成证据或局部编辑证据，"
+        "也可能两者同时存在；真实拍摄的图片经局部编辑也应总体判断为假。"
+        "总体为假时不要直接写成整张图由 AI 生成，要根据实际证据说明判假原因。")
+    lines.append(
         "- 证据范围：PROBE 只说明整图 AI 生成倾向；TruFor 和 PIM 只说明局部编辑。"
-        "局部未发现异常不能进一步证明整图由 AI 生成，整图 AI 生成也不能证明存在"
-        "后续局部编辑。")
+        "整图生成证据与局部编辑证据可以分别或共同支持总体判断，但不能互相证明，"
+        "不要写成彼此相互印证；也不要用一般化经验或缺少当前图像证据支持的概括来"
+        "替代具体测量。局部未发现异常不能进一步证明整图由 AI 生成，"
+        "整图 AI 生成也不能证明存在后续局部编辑。")
+    lines.append(
+        "- 指标口径：TruFor 图级异常分数、异常图全图峰值、候选区域平均响应、"
+        "同区可靠性和 PIM 区域响应是不同指标；要把数值与对应专家、区域和指标"
+        "关联，不要把图级分数或全图峰值说成区域响应，不要把不同区域的测量拼成"
+        "同区支持，也不要虚构未提供的测量数值。")
+    lines.append(
+        "- 局部编辑可能肉眼不可见；当可靠的局部专家证据支持存在编辑时，"
+        "即使原图没有明显视觉异常，也应说明专家证据如何支持该判断；"
+        "无法确定具体编辑方式时，不推断具体修改操作或修改了哪些内容，"
+        "也不猜测水印或自然元素的加入方式。")
+    lines.append(
+        "- 状态区分：未调用表示该专家没有测量；调用失败表示没有有效结果；"
+        "已测量但证据不足或被原图结构解释表示有实际测量但不足以支持编辑。")
     pim_check = None
     for token in reversed(measured_tokens):
         if token.get("call_id") == "pim" or token.get("source") == "pim_expert":
@@ -1017,6 +1190,252 @@ def prepare_independent_synthesis(final_verdict: dict,
         lines.append(
             f"- 最终把握程度为{certainty_text}，依然存在不确定性；"
             "说明中应如实写出限制或未决原因。")
+
+    # Compact authoritative measurement snapshot near the end of the context:
+    # makes key numbers and called/un-called states easy to cite faithfully
+    # without forcing every metric for every sample.
+    lines.append("")
+    lines.append("【关键测量核对】")
+    lines.append("- 以下为结构化测量的精简核对，正文引用数值、指标、专家归属和调用状态时须与此一致：")
+    probe_tokens = [
+        tok for tok in measured_tokens
+        if _label(tok.get("call_id"), tok.get("source")) == "PROBE"]
+    trufor_tokens = [
+        tok for tok in measured_tokens
+        if _label(tok.get("call_id"), tok.get("source")) == "TruFor"]
+    pim_tokens = [
+        tok for tok in measured_tokens
+        if _label(tok.get("call_id"), tok.get("source")) == "PIM"]
+    if probe_tokens:
+        tok = probe_tokens[0]
+        lines.append(
+            f"- PROBE：已调用；整图 AI 生成倾向原始分数 {_fmt(tok.get('raw_metric'), 4)}。")
+    elif any(tok.get("source") == "probe_dino_expert"
+             for tok in failed_tokens):
+        lines.append("- PROBE：调用失败，没有有效整图测量结果。")
+    elif any(meta["label"] == "PROBE" for meta, _ in not_called):
+        lines.append("- PROBE：未调用，没有整图 AI 生成倾向测量结果。")
+    else:
+        lines.append("- PROBE：未调用，没有整图 AI 生成倾向测量结果。")
+    if trufor_tokens:
+        tok = trufor_tokens[0]
+        raw = tok.get("raw_metric")
+        image_band = (trufor_score_band(raw) or "").replace(
+            "接近图级判别阈值", "接近中间水平")
+        lines.append(
+            f"- TruFor：已调用；图级异常原始分数 {_fmt(raw, 4)}"
+            f"（{image_band or '图级信号未分档'}，这是图级分数，不是区域响应）。")
+        trufor_rows = []
+        for key, cand in candidates.items():
+            data = _candidate_source_data(cand, "trufor")
+            pim_data = _candidate_source_data(cand, "pim")
+            if not data and not pim_data:
+                continue
+            cid = str(cand.get("candidate_id") or key).lower()
+            loc = candidate_locations.get(cid) or _natural_location(
+                cand.get("bbox_normalized_1000"))
+            parts = []
+            if data:
+                mean = data.get("mean_response")
+                rel = data.get("reliability")
+                parts.append(
+                    f"TruFor 区域平均响应 {_fmt(mean, 3)}"
+                    f"（{_natural_band(local_response_band(mean))}），"
+                    f"同区可靠性 {_fmt(rel, 3)}（{reliability_band(rel)}）")
+            if pim_data:
+                pmean = pim_data.get("mean_response")
+                parts.append(
+                    f"PIM 区域平均响应 {_fmt(pmean, 3)}"
+                    f"（{_natural_band(local_response_band(pmean))}；"
+                    "无独立可靠性分数）")
+            overlap = cand.get("overlap") or {}
+            if data and pim_data and isinstance(overlap, dict) and overlap:
+                iou = overlap.get("mask_iou")
+                iou_txt = f"（重叠度 {_fmt(iou, 3)}）" if isinstance(
+                    iou, (int, float)) else ""
+                parts.append(f"TruFor 与 PIM 同区实际重叠{iou_txt}")
+            elif data and pim_data:
+                parts.append("TruFor 与 PIM 未记录实际同区重叠")
+            trufor_rows.append(f"{loc}：{'；'.join(parts)}")
+        if trufor_rows:
+            for row in trufor_rows:
+                lines.append(f"- 关键局部区域 {row}。")
+        else:
+            lines.append("- 关键局部区域：没有返回可列出的局部候选区域。")
+    elif any(tok.get("source") == "trufor_expert" for tok in failed_tokens):
+        lines.append("- TruFor：调用失败，没有有效局部测量结果。")
+    else:
+        lines.append("- TruFor：未调用，没有局部编辑测量结果。")
+    if pim_tokens:
+        tok = pim_tokens[0]
+        pim_cand_rows = []
+        for key, cand in candidates.items():
+            data = _candidate_source_data(cand, "pim")
+            if not data:
+                continue
+            cid = str(cand.get("candidate_id") or key).lower()
+            loc = candidate_locations.get(cid) or _natural_location(
+                cand.get("bbox_normalized_1000"))
+            pim_cand_rows.append(
+                f"{loc}：区域平均响应 {_fmt(data.get('mean_response'), 3)}"
+                f"（{_natural_band(local_response_band(data.get('mean_response')))}；"
+                "无独立可靠性分数）")
+        extra = ""
+        check = tok.get("pim_region_check") or {}
+        req = (check.get("requested_region")
+               if isinstance(check, dict) else None)
+        if isinstance(req, dict):
+            req_loc = candidate_locations.get(
+                str(req.get("candidate_id") or "").lower()) or _natural_location(
+                req.get("bbox"))
+            support = "是" if req.get("same_region_support") else "否"
+            extra = (
+                f"；复核区域 {req_loc}：平均响应 "
+                f"{_fmt(req.get('mean_response'), 3)}，峰值 "
+                f"{_fmt(req.get('peak_response'), 3)}，同区支持：{support}")
+        pim_text = "- PIM：已调用；无图级分数、无独立可靠性分数"
+        if pim_cand_rows:
+            pim_text += "；局部响应：" + "；".join(pim_cand_rows)
+        pim_text += extra or "。"
+        lines.append(pim_text.rstrip("。") + "。")
+    elif any(tok.get("source") == "pim_expert" for tok in failed_tokens):
+        lines.append("- PIM：调用失败，没有有效局部测量结果。")
+    else:
+        lines.append("- PIM：未调用，没有局部编辑测量结果。")
+
+    # Label- and measurement-derived writing directives (general logic, no
+    # sample-specific hardcoding) placed right before the final checklist.
+    lines.append("")
+    lines.append("【写作要点】")
+    if verdict == "Fake":
+        if local == "Tampered":
+            if probe_band_key in ("low", "lower"):
+                lines.append(
+                    "- 总体判断为假，依据是存在局部编辑证据；整图 AI 生成倾向低，"
+                    "更接近真实拍摄，底层画面可能来自真实拍摄但局部存在编辑证据；"
+                    "不要写成整张图并非真实拍摄或由 AI 生成。")
+            elif probe_band_key in ("higher", "high"):
+                lines.append(
+                    "- 总体判断为假，整图 AI 生成倾向高与局部编辑证据分别支持总体"
+                    "判断，但二者不能互相证明；正文要分别说明这两方面依据，不要"
+                    "只写其中一项或写成并非整图由 AI 生成。")
+            else:
+                lines.append(
+                    "- 总体判断为假：根据实际证据分别说明整图 AI 生成倾向和局部编辑"
+                    "证据的支持或限制，二者不能互相证明。")
+        elif local == "Not tampered":
+            if probe_band_key in ("higher", "high"):
+                lines.append(
+                    "- 总体判断为假，主要依据整图 AI 生成倾向高；未发现足以支持局部"
+                    "编辑的证据，不要另写存在或可能发生局部修改。")
+            else:
+                lines.append(
+                    "- 总体判断为假，按实际证据说明依据；未发现足以支持局部编辑的"
+                    "证据，不要另写存在或可能发生局部修改。")
+        elif local == "Uncertain":
+            lines.append(
+                "- 总体判断为假，主要依据整图 AI 生成倾向高；局部是否存在编辑尚不"
+                "确定，不得写成已确认存在局部编辑证据或已排除局部编辑。")
+    elif verdict == "Real":
+        lines.append(
+            "- 总体判断为真实，未发现足够的整图生成或局部编辑证据；保持这一结论，"
+            "不要写成整图由 AI 生成或存在局部编辑。")
+    elif verdict == "Uncertain":
+        probe_note = ("PROBE 未调用，正文如说明总体判断应明确指出未调用 PROBE；"
+                      if probe_band_key is None and not probe_measured else "")
+        lines.append(
+            f"- 总体判断尚不确定，现有证据不足以确定总体真实性；{probe_note}"
+            "不要写成确定的真实或假。")
+    if local == "Uncertain":
+        lines.append(
+            "- 局部是否存在编辑尚不确定；说明无法确认的原因（如热点与水印/自然"
+            "结构重合、证据不足或缺少同区支持），不得把被解释的热点当作确定支持"
+            "编辑的证据。")
+    elif local == "Not tampered":
+        lines.append(
+            "- 局部判断为未发现足以支持局部编辑的证据；不要写成已确认或可能存在"
+            "局部编辑；若高响应热点被水印或自然结构解释，应先写其区域平均响应和"
+            "同区可靠性（如有）及排除依据。")
+    elif local == "Tampered":
+        lines.append(
+            "- 局部判断为存在局部编辑证据；正文须明确专家证据支持该区域存在局部"
+            "编辑，不得写成只是嫌疑或无法确认。")
+    if trufor_measured and isinstance(
+            trufor_measured[0].get("raw_metric"), (int, float)):
+        raw_tf = trufor_measured[0]["raw_metric"]
+        img_band_tf = (trufor_score_band(raw_tf) or "").replace(
+            "接近图级判别阈值", "接近中间水平")
+        if "明显" in img_band_tf or "很强" in img_band_tf:
+            lines.append(
+                f"- TruFor 图级异常分数为 {_fmt(raw_tf, 4)}（{img_band_tf}）；"
+                "正文须写出该图级异常分数并明确标为图级分数，与候选区域平均响应、"
+                "同区可靠性分开说明，不能当作区域响应，也不要省略该图级数值。")
+    # Exact local candidate measurement reminders (one line, ordered by response).
+    cand_reminders = []
+    for key, cand in candidates.items():
+        data = _candidate_source_data(cand, "trufor")
+        pim_data = _candidate_source_data(cand, "pim")
+        if not data and not pim_data:
+            continue
+        cid = str(cand.get("candidate_id") or key).lower()
+        loc = candidate_locations.get(cid) or _natural_location(
+            cand.get("bbox_normalized_1000"))
+        pieces = []
+        if data:
+            mean = data.get("mean_response")
+            rel = data.get("reliability")
+            pieces.append(
+                f"TruFor 区域平均响应 {_fmt(mean, 3)}、同区可靠性 "
+                f"{_fmt(rel, 3)}")
+        if pim_data:
+            pmean = pim_data.get("mean_response")
+            pieces.append(f"PIM 区域平均响应 {_fmt(pmean, 3)}（无独立可靠性分数）")
+        overlap = cand.get("overlap") or {}
+        if data and pim_data and isinstance(overlap, dict) and overlap:
+            iou = overlap.get("mask_iou")
+            if isinstance(iou, (int, float)):
+                pieces.append(f"两专家同区实际重叠（重叠度 {_fmt(iou, 3)}）")
+            else:
+                pieces.append("两专家同区实际重叠")
+        sort_val = float(data.get("mean_response") or 0) if data else 0.0
+        cand_reminders.append((sort_val, loc, "；".join(pieces)))
+    if cand_reminders:
+        cand_reminders.sort(key=lambda x: x[0], reverse=True)
+        reminder_txt = "；".join(
+            f"{loc}（{pieces}）" for _, loc, pieces in cand_reminders[:3])
+        lines.append(
+            "- 关键局部候选测量（引用时必须使用这些具体数字，不要改成范围或"
+            f"笼统描述，可择要但不得改变数值或指标）：{reminder_txt}。")
+
+    # Final writing checklist placed at the end of the user context so the
+    # generator keeps the label semantics, measurement precedence and
+    # evidence boundaries in the foreground.
+    lines.append("")
+    lines.append("【写作检查】")
+    lines.append(
+        "- 用自然中文一至两段；总体结论直接写‘真实/假/尚不确定’并说明依据，"
+        "不要改写成对整张图是否来自真实拍摄的判断。")
+    lines.append(
+        "- 正文结论必须与最终判断一致：最终为存在局部编辑证据时，明确说明专家证据"
+        "支持该区域存在局部编辑；最终为未发现足以支持局部编辑的证据时，不要另写"
+        "可能发生局部修改，只说明现有证据不足；最终为尚不确定时，明确说明目前无法"
+        "确认局部编辑及原因，不得写成已确认存在局部编辑证据或把被排除热点当作确定"
+        "支持编辑的证据。")
+    lines.append(
+        "- 凡提到局部高响应或热点（包括被水印或自然结构排除的热点），写出位置、"
+        "区域平均响应和同区可靠性数字（记录提供时）及支持或排除依据，优先使用"
+        "【关键测量核对】中的具体数字，不要只用范围（如0.75以上）或‘中等’等"
+        "笼统说法代替关键候选的具体测量；提到两专家同区响应时写明 TruFor 与 PIM "
+        "是否在该区域实际重叠；TruFor 图级异常分数与区域平均响应、同区可靠性分开"
+        "说明，图级分数有解释价值时写出其数字并标明是图级异常分数；PIM 没有独立"
+        "可靠性分数。")
+    lines.append(
+        "- 不写未经证实的具体操作或生成过程（不要写添加、替换、微调、重绘、拼接、"
+        "合成、后期处理，也不要写添加水印），描述视觉不协调时写‘与原图内容、"
+        "纹理或光影不一致’；不猜测水印或自然元素的加入方式。")
+    lines.append(
+        "- 未调用专家时按调查记录说明理由（无记录不编造），并区分未调用、调用失败、"
+        "已测量但证据不足；不输出内部编号、坐标、字段名或协议标签。")
 
     context_text = "\n".join(lines).strip() + "\n"
     from mllm.message_builder import (

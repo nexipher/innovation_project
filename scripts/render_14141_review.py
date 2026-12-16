@@ -148,7 +148,8 @@ def _copy_assets(idx: int, record: dict, trace: dict, review_dir: Path) -> dict:
     return {"raw_image": raw_rel, "images": images}
 
 
-def _findings_html(findings: List[dict], jargon: dict, ops: list, label: str) -> str:
+def _findings_html(findings: List[dict], jargon: dict, ops: list, label: str,
+                   semantic: dict | None = None) -> str:
     parts = [f"<h4>{label}</h4>"]
     relevant = [f for f in findings if f.get("kind") != "summary_signal"]
     if relevant:
@@ -176,6 +177,11 @@ def _findings_html(findings: List[dict], jargon: dict, ops: list, label: str) ->
         parts.append(f"<p class='finding'><span class='badge warning'>操作推断</span> {ctx}</p>")
     else:
         parts.append("<p class='ok'>具体编辑操作推断（添加/替换/重绘/拼接/微调等）：0</p>")
+    if semantic:
+        parts.append("<p class='finding'><span class='badge warning'>语义提示</span> "
+                     + _esc(json.dumps(semantic, ensure_ascii=False)) + "</p>")
+    else:
+        parts.append("<p class='ok'>标签/证据语义自动检查：无异常</p>")
     return "\n".join(parts)
 
 
@@ -319,12 +325,12 @@ def _render_panel(idx: int, item: dict, r1: dict, r2: dict, trace: dict,
 
   <div class='synthesis-compare'>
     <div class='synth-col old'>
-      <h3>修改前 v1 独立 synthesis（旧提示/旧上下文）</h3>
+      <h3>V2 独立 synthesis（上一版）</h3>
       <div class='synth-text'>{_esc(b.get('synthesis') or '（空）')}</div>
       <p class='muted'>{_esc(b.get('cjk_chars'))} 中文字符 / {_esc(b.get('chars'))} chars · {_esc(_metrics_text(r1))}</p>
     </div>
     <div class='synth-col new'>
-      <h3>修改后 v2 独立 synthesis（自然化上下文/新提示）</h3>
+      <h3>V3 独立 synthesis（报告层修复后）</h3>
       <div class='synth-text'>{_esc(a.get('synthesis') or '（空）')}</div>
       <p class='muted'>{_esc(a.get('cjk_chars'))} 中文字符 / {_esc(a.get('chars'))} chars · {_esc(_metrics_text(r2))}</p>
     </div>
@@ -353,12 +359,12 @@ def _render_panel(idx: int, item: dict, r1: dict, r2: dict, trace: dict,
   </div>
 
   <div class='findings-two'>
-    <div class='card'>{_findings_html(a.get('findings') or [], a.get('jargon_hits') or {}, a.get('positive_operation_claims') or [], '修改后 v2 自动检查')}</div>
-    <div class='card'>{_findings_html(b.get('findings') or [], b.get('jargon_hits') or {}, b.get('positive_operation_claims') or [], '修改前 v1 自动检查（对照）')}</div>
+    <div class='card'>{_findings_html(a.get('findings') or [], a.get('jargon_hits') or {}, a.get('positive_operation_claims') or [], 'V3 自动检查', a.get('semantic_checks') or {})}</div>
+    <div class='card'>{_findings_html(b.get('findings') or [], b.get('jargon_hits') or {}, b.get('positive_operation_claims') or [], 'V2 自动检查（对照）', b.get('semantic_checks') or {})}</div>
   </div>
 
   <div class='card'>
-    <h3>v2 实际输入上下文、提示词、原始输出</h3>
+    <h3>V3 实际输入上下文、提示词、原始输出</h3>
     <details><summary>context_text（自然化后的最终有效信息上下文）</summary><pre class='raw-text'>{_esc(context_text)}</pre></details>
     <details><summary>prompt_text（聊天模板后完整输入）</summary><pre class='raw-text'>{_esc(prompt_text)}</pre></details>
     <details><summary>raw_output / 状态</summary><pre class='raw-text'>{_esc(raw_out)}</pre></details>
@@ -369,11 +375,11 @@ def _render_panel(idx: int, item: dict, r1: dict, r2: dict, trace: dict,
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--analysis-dir", type=Path, default=Path(
-        "sft_data/deep_review_independent_synthesis_14141_20261215/analysis_v2"))
+        "sft_data/deep_review_independent_synthesis_14141_20261215/analysis_v3"))
     parser.add_argument("--v1", type=Path, default=Path(
-        "sft_data/deep_review_independent_synthesis_14141_20261215/run12/records.json"))
-    parser.add_argument("--v2", type=Path, default=Path(
         "sft_data/deep_review_independent_synthesis_14141_20261215/synthesis_v2/records.json"))
+    parser.add_argument("--v2", type=Path, default=Path(
+        "sft_data/deep_review_independent_synthesis_14141_20261215/synthesis_v3/records.json"))
     parser.add_argument("--review-dir", type=Path, default=Path(
         "sft_data/deep_review_independent_synthesis_14141_20261215/review"))
     args = parser.parse_args()
@@ -407,21 +413,27 @@ def main() -> int:
             f"<span class='nav-main'><span class='nav-ds'>{_esc(item['dataset'])}</span>"
             f"<code class='nav-sid'>{_esc(sid)}</code>"
             f"<span class='nav-labels'>冻结 {_esc(item['frozen'].get('verdict'))}/"
-            f"{_esc(item['frozen'].get('local_manipulation'))} · v2 {a['cjk_chars']} 字 · "
+            f"{_esc(item['frozen'].get('local_manipulation'))} · V3 {a['cjk_chars']} 字 · "
             f"defect {a['finding_counts'].get('defect', 0)}/warning {a['finding_counts'].get('warning', 0)}</span></span>"
             f"{('<span class=dot></span>' if residual else '')}</button>")
         panels.append(_render_panel(idx, item, r1, r2, trace, assets))
 
-    sv1, sv2 = summary["before_v1"], summary["after_v2"]
+    sv1 = summary.get("v2") or summary.get("before_v1") or {}
+    sv2 = summary.get("v3") or summary.get("after_v2") or {}
     rr = summary.get("rerun_026_original_full_deep") or {}
+    if not rr:
+        prev_summary = analysis_dir.parent / "analysis_v2" / "summary.json"
+        if prev_summary.exists():
+            rr = _read_json(prev_summary).get("rerun_026_original_full_deep") or {}
     cards = [
         ("样本 / 架构", "12 张冻结裁决复用；调查不重跑 · 冻结后单次独立 synthesis（1024 tokens，无 Parser/重试/截断）"),
-        ("中文字符均值", f"v1 {sv1['avg_cjk']}（{sv1['min_cjk']}–{sv1['max_cjk']}） → v2 {sv2['avg_cjk']}（{sv2['min_cjk']}–{sv2['max_cjk']}，200–400 内 {sv2['within_200_400_cjk']}/12）"),
-        ("系统术语/内部编号泄漏", f"v1 {sv1['jargon_affected_samples']}/12 → v2 {sv2['jargon_affected_samples']}/12"),
-        ("具体编辑操作推断", f"v1 {len(sv1['samples_with_positive_operation_claims'])}/12 → v2 {len(sv2['samples_with_positive_operation_claims'])}/12"),
-        ("自动检查 defect / warning", f"v1 {sv1['defect_total']} / {sv1['warning_total']} → v2 {sv2['defect_total']} / {sv2['warning_total']}"),
-        ("synthesis 生成耗时", f"v1 {sv1['elapsed_total_s']}s（均 {sv1['elapsed_avg_s']}s）→ v2 {sv2['elapsed_total_s']}s（均 {sv2['elapsed_avg_s']}s）"),
-        ("冻结字段保持 / completed", f"{sv2['frozen_preserved']}；v2 completed {sv2['synthesis_completed']}/12"),
+        ("中文字符均值", f"V2 {sv1['avg_cjk']}（{sv1['min_cjk']}–{sv1['max_cjk']}） → V3 {sv2['avg_cjk']}（{sv2['min_cjk']}–{sv2['max_cjk']}，200–400 内 {sv2['within_200_400_cjk']}/12）"),
+        ("系统术语/内部编号泄漏", f"V2 {sv1['jargon_affected_samples']}/12 → V3 {sv2['jargon_affected_samples']}/12"),
+        ("具体编辑操作推断", f"V2 {len(sv1.get('positive_operation_claim_samples', []))}/12 → V3 {len(sv2.get('positive_operation_claim_samples', []))}/12"),
+        ("自动检查 defect / warning", f"V2 {sv1['defect_total']} / {sv1['warning_total']} → V3 {sv2['defect_total']} / {sv2['warning_total']}"),
+        ("语义检查命中样本", f"V2 {sv1.get('semantic_issue_samples', [])} → V3 {sv2.get('semantic_issue_samples', [])}"),
+        ("synthesis 生成耗时", f"V2 {sv1['elapsed_total_s']}s（均 {sv1['elapsed_avg_s']}s）→ V3 {sv2['elapsed_total_s']}s（均 {sv2['elapsed_avg_s']}s）"),
+        ("冻结字段保持", f"{sv2['frozen_preserved']}（12/12 冻结裁决/证据复用）"),
         ("026 original 完整深判复跑", f"evidence_check {rr.get('old_evidence_check_status')} → {rr.get('new_evidence_check_status')}；冻结裁决 "
                                     f"{rr.get('new_verdict')}/{rr.get('new_local')} 不变"),
     ]
@@ -456,7 +468,7 @@ def main() -> int:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>§14.141 后续：引用检查修复与独立 synthesis 质量对比审核工作台</title>
+<title>§14.141 报告层修复：独立 synthesis V2 → V3 审核工作台</title>
 <style>
 :root {{ --bg:#f5f7fb; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#dde3ec;
   --accent:#3157d8; --ok:#0f7b4b; --warn:#b25e09; --bad:#b42318; --chip:#eef2ff; }}
@@ -548,16 +560,16 @@ details summary {{ cursor:pointer; color:var(--accent); margin:6px 0; }}
 </head>
 <body>
 <div class="top">
-  <h1>§14.141 后续审核工作台：同区引用检查修复 + 独立 synthesis v1 → v2</h1>
-  <p>12 张冻结裁决/原图/专家证据复用；仅重生成独立 synthesis（Qwen3-VL-8B-Instruct Base · BF16 · greedy · non-thinking ·
-  1024 tokens · 无 Parser/重试/截断）。页面展示原图、专家证据图、冻结裁决、修改前 v1 与修改后 v2、自动检查与耗时；所有资源相对路径。</p>
+  <h1>§14.141 报告层修复审核工作台：独立 synthesis V2 → V3</h1>
+  <p>12 张冻结裁决/原图/专家证据复用；仅重生成 V3 独立 synthesis（Qwen3-VL-8B-Instruct Base · BF16 · greedy · non-thinking ·
+  1024 tokens · 无 Parser/重试/截断）。页面展示原图、专家证据图、冻结裁决、V2/V3 独立 synthesis 并排全文、自动检查/语义提示与耗时；所有资源相对路径。</p>
 </div>
 <div class="stats">{cards_html}</div>
 <div class="layout">
   <aside>
     <div class="filters">
       <button data-filter="all" class="active">全部 12</button>
-      <button data-filter="flagged">v2 残留问题</button>
+      <button data-filter="flagged">V3 残留问题</button>
     </div>
     {''.join(sidebar)}
   </aside>
@@ -589,13 +601,13 @@ show(fromHash ? fromHash[1] : (navItems[0] ? navItems[0].dataset.target.split('-
 """
     (review_dir / "index.html").write_text(doc, encoding="utf-8")
     readme = [
-        "# §14.141 后续审核工作台（v1 → v2 独立 synthesis）",
+        "# §14.141 报告层修复审核工作台（V2 → V3 独立 synthesis）",
         "",
         "- 入口：`review/index.html`（浏览器直接打开；图片均使用相对路径 `assets/...`，无外部依赖）。",
-        f"- 覆盖 12 张样本；旧版 v1 synthesis 来自 `run12/records.json`，新版 v2 来自 `synthesis_v2/records.json`，冻结裁决/证据未重跑。",
+        "- 覆盖 12 张样本；上一版 V2 synthesis 来自 `synthesis_v2/records.json`，本阶段 V3 来自 `synthesis_v3/records.json`，冻结裁决/证据未重跑。",
         "- 页面内容：原图、专家证据图、冻结裁决与 reasoning/report、专家测量与候选区域归属、",
-        "  v1/v2 独立 synthesis 并排全文、自动检查/术语/操作推断对照、耗时、026 original 完整深判复跑验证。",
-        "- 重新生成：`python scripts/compare_synthesis_v2_14141.py && python scripts/render_14141_review.py`。",
+        "  V2/V3 独立 synthesis 并排全文、自动检查/术语/操作推断/语义检查对照、耗时，以及 026 original 完整深判复跑验证。",
+        "- 重新生成：`python scripts/compare_synthesis_v3_14141.py && python scripts/render_14141_review.py`。",
     ]
     (review_dir / "README.md").write_text("\n".join(readme) + "\n", encoding="utf-8")
     print(f"wrote {review_dir/'index.html'} and assets")

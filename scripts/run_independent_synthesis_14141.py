@@ -116,6 +116,7 @@ def main() -> int:
         INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT,
         build_forensic_prompt,
     )
+    from state_machine.synthesis_report import SYNTHESIS_CONTEXT_VERSION
     from main import build_pipeline
     from utils.logger import SessionLogger
 
@@ -337,6 +338,7 @@ def main() -> int:
         "text": synth_prompt,
         "chars": len(synth_prompt),
         "sha16": hashlib.sha256(synth_prompt.encode("utf-8")).hexdigest()[:16],
+        "context_version": SYNTHESIS_CONTEXT_VERSION,
         "max_new_tokens": 1024,
         "parser_protocol": False,
         "retry_loop": False,

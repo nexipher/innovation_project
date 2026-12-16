@@ -2,6 +2,13 @@
 
 > 首轮记录见下方及 `run12/`、`analysis/`；后续同分支修复/重跑/对照见本节。
 
+## 报告层修复（2026-12-16，同分支未合 main）
+
+- **标签与证据语义修复**：`state_machine/synthesis_report.py` 将总体标签统一为「总体判断为真实（未发现足够的整图生成或局部编辑证据）/ 总体判断为假（存在整图 AI 生成或局部编辑证据）/ 当前证据不足以确定总体真实性」，局部为「存在局部编辑证据 / 未发现足以支持局部编辑的证据」；移除 Fake→“非真实拍摄”映射；`natural_report_v3` 上下文把结构化专家测量置于调查理由之前，区分 TruFor 图级异常分数、异常图全图峰值、区域平均响应、区域峰值与同区可靠性，区分未调用/失败/已测量但证据不足，增加关键测量核对、条件化写作要点与写作检查，并清理推理中的笼统概括/未经证实操作措辞。`mllm/message_builder.py` 独立提示同步要求 PROBE/TruFor/PIM 数值按实际测量提供（取消无条件凑齐整图分数、局部响应、同区可靠性），保留 V2 内部字段/编号/坐标/协议术语自然化；未改动快判/深判调查策略、阈值、调用逻辑或冻结机制。
+- **V3 验证**：`synthesis_v3/`（`scripts/rerun_independent_synthesis_14141.py --out synthesis_v3 --stage-version v3`，复用 `run12` 12 张冻结裁决/原图/实际证据，不重跑调查；Qwen3-VL-8B-Instruct Base、BF16、greedy、non-thinking、1024 tokens）：12/12 completed、0 failures/0 truncated/0 retry/0 protocol、冻结字段与证据链保持 12/12；系统提示 1865 chars / sha16 `aad42ae1eeb5f3dd`，`context_version=natural_report_v3`；平均 266.6 中文字符（242–339，200–400 内 11/12，仅 024 edited 184 字），总耗时 141.485s（均 11.79s）。
+- **V2 → V3 对照**（`analysis_v3/`，`scripts/compare_synthesis_v3_14141.py`；保留 `synthesis_v2/`、`analysis_v2/` 与 `synthesis_v3/`）：V2 平均 194.9 字、7/12 <200 字、自动检查 warning 1、语义检查命中 7 张（非真实拍摄替代总体标签、AI生成图像常伴随局部修改/相互印证、51724 未提未调用 PROBE、026edited 缺同区重叠、016edited 将图级 0.7992 当区域响应）；V3 平均 266.6 字、0 自动缺陷/警告、0 系统术语/内部字段泄漏、0 具体编辑操作推断、语义检查 0 命中；V3 12/12 有局部响应数字，11/12 有同区可靠性数字（Glide 无局部候选），整图分数 11/12（51724 未调用 PROBE，未编造）。重点：41587/Columbia 低 PROBE+局部编辑正确判总体假并保留底层真实拍摄可能性；44747、024 edited 分别说明整图生成与局部编辑证据；51724 明确未调用 PROBE 且证据不足；016 edited 分别写出图级异常分数 0.7992 与三个区域平均响应/同区可靠性；026 original/edited 写清水印、TruFor/PIM 重叠（0.889/0.656/0.818/0.851 与 0.815/0.635/0.806/0.826）、排除依据及局部不确定。
+- **测试与审核页**：`tests/test_independent_synthesis_14141.py` 更新标签语义/提示/上下文断言与自然化回归；全量 `pytest -q` **1933 passed, 6 skipped, 2 warnings in 95.59s**；`review/index.html` 更新为 V2/V3 并排对照（原图、专家证据图、冻结裁决/推理/report、候选测量归属、自动检查/语义提示、耗时、026 完整复跑验证卡；相对本地路径、65 图片）。
+
 ## 后续更新（2026-12-15 23:55–2026-12-16 00:02 CST，同分支未合 main）
 
 - **同区引用检查修复**：`state_machine/controller.py` 按候选作用域划分同区 claim 文本（句内子句绑定候选 ID/bbox、不跨候选继承），新增 `tests/test_same_region_scope_14141.py` 6 项；`tests/test_independent_synthesis_14141.py` 同步自然化断言。

@@ -53,8 +53,9 @@ def main() -> int:
     parser.add_argument("--source-run", type=Path, default=Path(
         "sft_data/deep_review_independent_synthesis_14141_20261215/run12"))
     parser.add_argument("--out", type=Path, default=Path(
-        "sft_data/deep_review_independent_synthesis_14141_20261215/synthesis_v2"))
+        "sft_data/deep_review_independent_synthesis_14141_20261215/synthesis_v3"))
     parser.add_argument("--max-new-tokens", type=int, default=1024)
+    parser.add_argument("--stage-version", default="v3")
     args = parser.parse_args()
     if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
         raise SystemExit("GPU 未授权：设置 FORENSIC_ALLOW_GPU=1")
@@ -180,7 +181,7 @@ def main() -> int:
                 "schema": SYNTHESIS_SCHEMA,
                 "stage": "independent_post_verdict",
                 "context_version": SYNTHESIS_CONTEXT_VERSION,
-                "prompt_version": "natural_report_v2",
+                "prompt_version": SYNTHESIS_CONTEXT_VERSION,
                 "status": status,
                 **({"failure_reason": client_record.get("failure_reason"),
                     "error": client_record.get("error")}
@@ -244,7 +245,8 @@ def main() -> int:
             record["timing"] = dict(timing)
 
             new_record = copy.deepcopy(source)
-            new_record["record_schema"] = "independent_synthesis_14141_v2/1"
+            new_record["record_schema"] = (
+                f"independent_synthesis_14141_{args.stage_version}/1")
             new_record["synthesis"] = synthesis_text
             new_record["independent_synthesis"] = record
             new_record["synthesis_status"] = status
@@ -281,7 +283,7 @@ def main() -> int:
             new_record["synthesis_evidence_chain_preserved"] = record[
                 "evidence_chain_preserved"]
             new_record["synthesis_context_version"] = SYNTHESIS_CONTEXT_VERSION
-            new_record["v2_output_elapsed_s"] = elapsed_s
+            new_record[f"{args.stage_version}_output_elapsed_s"] = elapsed_s
             new_record["source_run_record_schema"] = source.get("record_schema")
             records.append(new_record)
             with (out / "records.jsonl").open("a", encoding="utf-8") as fh:
@@ -311,7 +313,7 @@ def main() -> int:
         json.dumps(failures, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
     (out / "run_meta.json").write_text(json.dumps({
-        "schema": "independent_synthesis_rerun_v2/1",
+        "schema": f"independent_synthesis_rerun_{args.stage_version}/1",
         "source_run": str(source_run.relative_to(ROOT)),
         "out": str(out.relative_to(ROOT)),
         "started_at": started_at,

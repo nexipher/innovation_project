@@ -472,18 +472,36 @@ def test_qwen3_independent_report_uses_1024_and_separate_log_without_mutating_st
 
 def test_independent_synthesis_prompt_is_natural_and_scope_aware():
     prompt = INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT
-    assert "200–400" in prompt
     for name in ("PROBE", "TruFor", "PIM"):
         assert name in prompt
+    assert "总体判断为真实表示未发现足够的整图生成或局部编辑证据" in prompt
+    assert "总体判断为假" in prompt
+    assert "存在整图 AI 生成或局部编辑证据" in prompt
+    assert "真实拍摄的图片经局部编辑也应总体判断为假" in prompt
+    assert "当前证据不足以确定总体真实性" in prompt
+    assert "存在局部编辑证据表示局部专家证据支持编辑" in prompt
+    assert "未发现足以支持局部编辑的证据表示证据不足" in prompt
+    assert "不必凑字数" in prompt
     assert "只反映整图 AI 生成倾向" in prompt
     assert "局部未发现异常不能进一步证明整图由 AI 生成" in prompt
-    assert "视觉上未发现明显痕迹" in prompt
-    assert "不要自行推断或虚构具体修改方式或编辑操作" in prompt
+    assert "不能互相证明" in prompt
+    assert "一般化经验" in prompt
+    assert "区分 TruFor 图级异常分数、异常图全图峰值、区域平均响应、区域峰值和同区可靠性" in prompt
+    assert "不得把图级分数或全图峰值当作区域响应" in prompt
+    assert "没有独立可靠性分数" in prompt
+    assert "肉眼不可见" in prompt and "原图无明显视觉异常" in prompt
+    assert "未经证实的操作词" in prompt
+    assert "不猜测修改方式" in prompt
+    assert "不要写‘添加水印’或猜测水印、自然元素的加入方式" in prompt
+    assert "区分未调用、调用失败、已测量但证据不足" in prompt
+    assert "未调用某专家" in prompt
+    assert "若最终局部判断为存在局部编辑证据" in prompt
+    assert "若最终局部判断为尚不确定" in prompt
+    assert "不得写成并非整图由 AI 生成" in prompt
     assert "不要输出任何内部编号" in prompt
     for forbidden in ("c1", "bbox", "local_manipulation", "强候选标准",
                       "裁决冻结", "冻结"):
         assert forbidden not in prompt
-
 
 def test_prepare_synthesis_input_is_anonymous_final_only_and_maps_visual_evidence(tmp_path):
     original = tmp_path / "secret_sample_dataset_name.jpg"
@@ -576,6 +594,26 @@ def test_prepare_synthesis_input_is_anonymous_final_only_and_maps_visual_evidenc
     assert "冻结" not in context
     assert "强候选" not in context
     assert "[100, 200, 300, 400]" not in context
+    # V3 label semantics and measurement authority.
+    assert "总体判断为假，存在整图 AI 生成或局部编辑证据" in context
+    assert "局部判断：存在局部编辑证据" in context
+    assert "非真实拍摄" not in context
+    assert "判断口径：" in context
+    assert "真实拍摄的图片经局部编辑也应总体判断为假" in context
+    assert "专家数值、响应位置、同区可靠性、专家归属和实际调用状态" in context
+    assert "仅用于理解裁决理由" in context
+    assert "以【专家检测事实】【局部区域测量汇总】" in context
+    assert "调查阶段文字说明" in context
+    assert "【写作检查】" in context
+    assert "不要写添加、替换、微调、重绘、拼接、合成、后期处理" in context
+    assert "【关键测量核对】" in context
+    assert "图级异常原始分数" in context
+    assert "区域平均响应" in context
+    assert "同区可靠性 0.700" in context
+    assert "异常图全图峰值" in context
+    assert "未提供逐候选区域峰值" in context
+    assert "状态区分：未调用表示没有该专家的测量" in context
+    assert "cannot" not in context.lower()
     assert "secret_sample_dataset_name" not in context
     # Anonymous visible path mapping is preserved in metadata and images.
     refs = prepared["mapping"]["evidence_refs"]
@@ -590,3 +628,25 @@ def test_prepare_synthesis_input_is_anonymous_final_only_and_maps_visual_evidenc
     assert "TruFor" in prepared["attached_images"][1]["caption"]
     assert "局部原始画面" in prepared["attached_images"][1]["caption"]
     assert prepared["frozen_fields"]["report"].startswith("工具状态：")
+
+
+def test_synthesis_label_normalization_uses_overall_fake_semantics():
+    from state_machine.synthesis_report import (
+        SYNTHESIS_CONTEXT_VERSION,
+        _naturalize_text,
+    )
+    assert SYNTHESIS_CONTEXT_VERSION == "natural_report_v3"
+    out = _naturalize_text(
+        "整体判断为 Fake，局部判断为 Not tampered；局部 manipulation 为 "
+        "Tampered。manipulation_anomaly_score=0.7992；证据强度为 false；"
+        "局部存在局部编辑证据。",
+        {}, {})
+    assert "非真实拍摄" not in out
+    assert "整体判断为假" in out
+    assert "未发现足以支持局部编辑的证据" in out
+    assert "局部判断" in out
+    assert "存在局部编辑证据" in out
+    assert "图级异常分数" in out
+    assert "manipulation" not in out.lower()
+    assert "manipulation_anomaly_score" not in out
+    assert "false" not in out.lower()
