@@ -1,0 +1,257 @@
+{
+  "schema": "base200_seven_group_run_config/1",
+  "created_at": "2026-12-16T13:00:00+08:00",
+  "branch": "codex/base200-full-comparison",
+  "base_commit": "5d8e603a23bda7f2b9aa0c39aad294e8a32513cd",
+  "task": "§14.142 正式 Base 200 图七组完整横向评测",
+  "experiment_dir": "sft_data/base200_full_comparison_14142_20261216",
+  "locked_dataset": {
+    "source_branch": "exp/base200-baseline-20261208",
+    "source_commit": "3d684271",
+    "source_manifest": "sft_data/five_dataset_200_20261208/samples_200.json",
+    "samples_200_json": "sft_data/base200_full_comparison_14142_20261216/samples_200.json",
+    "samples_200_csv": "sft_data/base200_full_comparison_14142_20261216/samples_200.csv",
+    "samples_sha256": "1801031be2e1adbec25791d515ab97c206bcb782e7aed012ee197b34eb25c284",
+    "n": 200,
+    "batches": 4,
+    "batch_size": 50,
+    "composition": {
+      "GenImage": 40,
+      "MNW": 40,
+      "AutoSplice": 40,
+      "Columbia": 40,
+      "EditBench": 40,
+      "Real": 80,
+      "Fake": 120,
+      "pure_generated": 60,
+      "real_base_edited": 40,
+      "generated_base_edited": 20,
+      "local_edited": 60,
+      "unedited": 140
+    },
+    "truth_and_masks": "offline evaluation only; never provided to model/experts",
+    "policy": "reuse locked 200 images/order/truth/masks/batches; do not put these 200 into SFT"
+  },
+  "model": {
+    "name": "Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "dtype": "bfloat16",
+    "decoding": "greedy",
+    "do_sample": false,
+    "temperature": 0.0,
+    "inference_mode": "non-thinking",
+    "adapter": null,
+    "local_files_only": true,
+    "vision_feature_selector": "default formal Base"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "memory_mib": 32760,
+    "note": "actual environment recorded at runtime in each run_meta.json; historical §14.112 used RTX 4090 49140 MiB"
+  },
+  "experts": {
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_threshold": 0.5,
+    "trufor_threshold": 0.5,
+    "pim_map_threshold": 0.5,
+    "pim_rule": "map>=0.5 high pixels -> candidate bbox; localization hit if bbox IoU vs truth mask bbox >=0.1; no native image-level score; do not use map peak as overall truth score",
+    "trufor_criteria": "§14.112 image-level score >=0.5 local detection/false positive; map>=0.5 candidate bbox IoU>=0.1 localization hit; bbox/mask IoU per existing method",
+    "cache_scheme": "fresh experiment cache under sft_data/base200_full_comparison_14142_20261216/cache/ (ignored); each image PROBE/TruFor/PIM raw inference executed once during batch experts stage; A/B/C use cold elapsed and D/E/F/G read cache; historical cache not reused",
+    "probe_cache": "batch{b}/experts/probe_cache.json",
+    "trufor_cache": "cache/trufor_raw",
+    "pim_cache": "cache/pim_raw",
+    "single_expert_raw_inference": "run_experts200_14142.py --fresh-cache (batch1) + runtime cached=False verification"
+  },
+  "schedule": {
+    "per_batch_order": [
+      "A/B/C single experts + fresh cache",
+      "F_fast",
+      "G_auto_deep",
+      "D_fixed_dual",
+      "E_fixed_triple",
+      "batch/cumulative analysis + PROGRESS + commit/push"
+    ],
+    "batches": "1: samples 1-50; 2: 51-100; 3: 101-150; 4: 151-200; automatic continuation",
+    "analysis_after_each_group": true
+  },
+  "groups": {
+    "A_probe": {
+      "type": "single_expert",
+      "tools": [
+        "probe"
+      ],
+      "score_threshold": 0.5,
+      "description": "PROBE single expert raw image-level score; overall truth at threshold 0.5; no local verdict"
+    },
+    "B_trufor": {
+      "type": "single_expert",
+      "tools": [
+        "trufor"
+      ],
+      "score_threshold": 0.5,
+      "map_threshold": 0.5,
+      "description": "TruFor single expert §14.112 image score/localization; score>=0.5 local detection/FP; map>=0.5 bbox IoU>=0.1 hit"
+    },
+    "C_pim": {
+      "type": "single_expert",
+      "tools": [
+        "pim"
+      ],
+      "map_threshold": 0.5,
+      "description": "PIM single expert anomaly map §14.112; no overall truth score; map>=0.5/localization; Unedited high response/peak/distribution"
+    },
+    "D_fixed_dual": {
+      "type": "agent_fixed_deep",
+      "request_mode": "deep",
+      "tools": [
+        "probe",
+        "trufor"
+      ],
+      "fixed_calls": [
+        "probe",
+        "trufor"
+      ],
+      "fixed_wrapper": "mllm.fixed_dual.FixedDualMLLM",
+      "first_look": false,
+      "fast_first_look": false,
+      "fast_real_guard": false,
+      "last_check": true,
+      "candidate_exclusion": true,
+      "max_new_tokens_investigation": 2048,
+      "synthesis": "natural_report_v3",
+      "max_new_tokens_synthesis": 1024,
+      "description": "Fixed PROBE->TruFor once each, then current formal deep MLLM synthesizes evidence + independent synthesis; tools restricted to probe,trufor so no extra PIM call; duplicates skipped by controller"
+    },
+    "E_fixed_triple": {
+      "type": "agent_fixed_deep",
+      "request_mode": "deep",
+      "tools": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "fixed_calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "fixed_wrapper": "mllm.fixed_dual.FixedDualMLLM",
+      "first_look": false,
+      "fast_first_look": false,
+      "fast_real_guard": false,
+      "last_check": true,
+      "candidate_exclusion": true,
+      "max_new_tokens_investigation": 2048,
+      "synthesis": "natural_report_v3",
+      "max_new_tokens_synthesis": 1024,
+      "description": "Fixed PROBE->TruFor->PIM once each, then current formal deep MLLM + independent synthesis; duplicate/unavailable calls never execute extra expert"
+    },
+    "F_fast": {
+      "type": "agent_autonomous_fast",
+      "request_mode": "fast",
+      "tools": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "fixed_calls": [],
+      "first_look": false,
+      "fast_first_look": false,
+      "fast_real_guard": false,
+      "last_check": false,
+      "candidate_exclusion": false,
+      "max_new_tokens": 1024,
+      "synthesis": null,
+      "description": "Current main formal fast §14.133: autonomous first/follow-up/closing; anonymous paths; no independent synthesis; no local verdict schema"
+    },
+    "G_auto_deep": {
+      "type": "agent_autonomous_deep",
+      "request_mode": "deep",
+      "tools": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "fixed_calls": [],
+      "first_look": false,
+      "fast_first_look": false,
+      "fast_real_guard": false,
+      "last_check": true,
+      "candidate_exclusion": true,
+      "max_new_tokens_investigation": 2048,
+      "synthesis": "natural_report_v3",
+      "max_new_tokens_synthesis": 1024,
+      "description": "Current main formal deep §14.141: autonomous first/follow-up/review/closing; anonymous paths; independent synthesis"
+    }
+  },
+  "timing_and_cache_reporting": {
+    "single_expert_actual_inference": "sum/mean/median/P95 of cold per-sample expert elapsed (A/B/C)",
+    "agent_cached_investigation": "stage_timing.investigation_elapsed_s for D/E/G; wall elapsed for F",
+    "independent_synthesis": "stage_timing.synthesis_elapsed_s for D/E/G; N/A for F",
+    "agent_cached_full": "outer measured fsm.run wall elapsed_s",
+    "estimated_no_cache_end_to_end": "measured cached full elapsed - cached expert lookup time + sum of cold expert inference time for executed experts; reported separately from measured"
+  },
+  "metrics_spec": {
+    "overall": "correct/200, Fake/120, Real correct/80, Real FP/80, abstain rate, Precision/Recall/F1/Balanced Accuracy, determined accuracy & coverage, pure-generated/60, real-base edit/40, generated-base re-edit/20; A also score distribution/AUROC/AP",
+    "local": "edited Tampered/60, unedited local FP/140, unedited local correct/140, local abstain, local P/R/F1, actual local-expert coverage, real-base vs generated-base edits, bbox/mask IoU, localization hit, overall+local both correct; distinguish expert heatmap hit, Agent final Tampered decision, Agent final localization hit, plus final Tampered & localization correct; all-edited IoU and final-Tampered-subset IoU; Explain Uncertain retained candidate boxes",
+    "autonomy": "first/total calls per expert, call ratios, path distribution, single/double/triple call counts, mean calls, one-call correct, accuracy/abstain/time by path, PIM first/proactive/same-region/independent/post-followup verdict changes, LAST CHECK triggers/post-check followups/conclusion changes, autonomous vs controller-feedback-triggered followups",
+    "adoption": "verdict distribution by PROBE low/middle/high, TruFor high-response+high-reliability adoption, mid-low reliability adoption/abstention, PIM same-region-with-TruFor adoption, expert correctly localized but MLLM not Tampered, expert wrong localization filtered false response, local expert uncalled causing miss, expert itself missed true edit region (masks offline)",
+    "engineering": "model turns, input/output tokens, format retries, truncation, budget exhaustion, label consistency failures, evidence-check failures, per-group inference/investigation/synthesis/full times mean/median/P95, peak VRAM, independent synthesis success/frozen preservation/evidence citation accuracy/jargon leakage; failures and abstentions in denominator plus separate counts"
+  },
+  "historical_reference": {
+    "documented_in": "sft_data/base200_full_comparison_14142_20261216/analysis.md and report.md",
+    "reference_files": "sft_data/base200_full_comparison_14142_20261216/reference_14112/",
+    "source_branch": "exp/base200-baseline-20261208",
+    "source_commit": "3d684271",
+    "differences": "RTX4090 vs RTX4080 SUPER; base commit 176b0368 vs 5d8e603a; historical fast prompt 27754 chars sha16 7d4bfa117fab7a84 vs new formal; historical deep prompt 40758 chars sha16 58355f92451b7248 vs new 3-tool 44569 chars sha16 8270f418371e3fea; historical deep max_new_tokens=1024 vs new 2048; historical fixed_deep used FixedThenQwen(allow_followup=False) with final note vs FixedDualMLLM; no independent natural_report_v3 synthesis historical; controller evidence/candidate/closing/label checks evolved"
+  },
+  "outputs": {
+    "records": [
+      "batch{b}/experts/A_probe/records.json",
+      "batch{b}/experts/B_trufor/records.json",
+      "batch{b}/experts/C_pim/records.json",
+      "batch{b}/F_fast/records.json",
+      "batch{b}/G_auto_deep/records.json",
+      "batch{b}/D_fixed_dual/records.json",
+      "batch{b}/E_fixed_triple/records.json"
+    ],
+    "traces": "batch{b}/{group}/traces/",
+    "logs": [
+      "run.log",
+      "progress_state.json",
+      "batch{b}/batch_report/",
+      "analysis/"
+    ],
+    "final": [
+      "summary.json",
+      "per_image.csv",
+      "per_image.json",
+      "report.md",
+      "analysis.md",
+      "cases.md",
+      "PROGRESS.md"
+    ]
+  },
+  "constraints": [
+    "evaluation/analysis only; do not modify runtime decision policy, expert thresholds, prompts or controller during this run",
+    "do not start SFT; do not merge to main; wait for review",
+    "normal model abstention/individual format failure recorded per formal eval; runtime error/OOM/systemic anomaly preserves progress and stops for report",
+    "all MLLM outputs freshly generated; no historical model answers reused"
+  ],
+  "prompt_sha16_observed": {
+    "F_fast": "7d4bfa117fab7a84 (matches historical fast prompt)",
+    "G_auto_deep": "8270f418371e3fea (formal 3-tool deep prompt 44,569 chars)",
+    "E_fixed_triple": "8270f418371e3fea (same formal 3-tool deep prompt)",
+    "D_fixed_dual": "4822441f6425df4f (2-tool probe/trufor deep prompt; required by fixed dual tool pool)",
+    "D_prompt_note": "D fixed dual excludes PIM from tool pool to guarantee no extra expert call; prompt built by current build_forensic_prompt for (probe,trufor), other deep flags/model/evidence/synthesis identical to E/G"
+  },
+  "pilot_validation": {
+    "sample_id": "autosplice__58891__edited",
+    "date": "2026-12-16",
+    "result": "all seven groups completed with 0 failures; D/E/G independent synthesis completed and frozen/evidence preserved; F fast schema has no local fields; pilot outputs under ignored pilot/"
+  }
+}
