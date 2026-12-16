@@ -35,3 +35,10 @@
   - 新运行：`run12/{records.json,records.jsonl,traces/,run_meta.json,failures.json,prompt_deep.txt,system_prompt.json,synthesis_system_prompt.*}`
   - 配置/样本：`run_config.json`、`samples_12.json`
 - 说明：`review/assets/originals/` 为原图副本；`review/assets/evidence/` 为独立 synthesis 实际输入专家证据图的本地显示副本（JPEG q88，最长边 1600），页面与图片使用相对路径随分支提交，未打包 ZIP。所有旧对照与原始运行 trace 保留在原目录，未修改。
+
+## 完整 60 图深判回归（2026-12-16，同分支，随后合并 main）
+- 目录 `full60/`（见 `full60/README.md`）：两批 30 张于 10:36:25–12:34:02 CST 顺序完成，60/60、0 failures；配置沿用 §14.138 正式深判（Base 0c351dd0、BF16/greedy/non-thinking、FIRST LOOK=false/LAST CHECK=true/candidate_exclusion=true、PROBE/TruFor/PIM、匿名路径、调查 2048、synthesis 1024、baseline60 缓存），`natural_report_v3`，独立 prompt 1865/`aad42ae1eeb5f3dd`。
+- 结果：总体 53/60（弃权4、真图FP2/24、Fake34/36），局部 T 12/18、局部 FP 3/42、未编辑局部对 30/42、both 40/60、bbox/pixel IoU .4578/.4079；对照 §14.138 C60 51/60：总体+2、Fake+3、局部T+4、局部FP+1、both+3、IoU 明显提升；对照 §14.130 F60 53/60：总体持平、局部T+3、FP-1、both+4、IoU 提升。
+- 自主调用 123（首调 probe55/trufor5，单/双/三 4/49/7）、轮次 292、PIM 8（均后续复核；指定区域 1、同区支持 0、独立候选 4；PIM 前后局部改变 1，SD15 836 属新增 FP）、LAST CHECK 57 样本/105 次触发/补测 60（trufor55/pim5）。
+- 工程：调查截断9/格式重试9/protocol0/verdict_validation_failed0/evidence_check failed0/failures0；独立 synthesis 60/60 completed、冻结字段/证据链保持 60/60、自动检查 0 defect/0 warning、语义检查 0、平均 257.5 中文字符（184–373），7/60 出现“阈值”措辞；调查 6392.15s + synthesis 624.54s = 总体 7020.64s；调查 generated/input 123111/4869473，synthesis 13236/528456。
+- 结论：相对现有正式深判 Base（§14.138/§14.139 C60）总体与局部检出、同时判对与 IoU 均改善，无系统性退化或新增工程故障；满足合并条件，正常 merge 到 main（保留实验分支与历史提交）。

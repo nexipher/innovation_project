@@ -44,15 +44,33 @@ def _semantic_checks(text: str, record: dict, trace: dict) -> Dict[str, list]:
         r"相互印证", text or "")
     if gen:
         out["unsupported_generalization"] = sorted(set(gen))
-    # TruFor image-level score used as a region response.
+    # TruFor image-level score used as a region response.  A coincidental
+    # closeness between the image score and a candidate mean is not a misuse;
+    # only flag when the decimal is NOT a legitimate candidate-region mean.
     trufor_score = record.get("trufor_score")
+    cand_means = []
+    for token in trace.get("evidence_chain") or []:
+        for cand in token.get("candidate_regions") or []:
+            if not isinstance(cand, dict):
+                continue
+            per = cand.get("per_source") or {}
+            data = per.get("trufor") if isinstance(per, dict) else None
+            if isinstance(data, dict) and isinstance(
+                    data.get("mean_response"), (int, float)):
+                cand_means.append(float(data["mean_response"]))
+            elif isinstance(cand.get("mean_response"), (int, float)):
+                cand_means.append(float(cand["mean_response"]))
     if isinstance(trufor_score, (int, float)):
         for seg in sentences:
             if not re.search(r"响应", seg):
                 continue
             decimals = [float(x) for x in re.findall(
                 r"(?<![A-Za-z0-9])-?\d+\.\d+", seg)]
-            if any(abs(d - float(trufor_score)) <= 0.004 for d in decimals):
+            image_hit = any(abs(d - float(trufor_score)) <= 0.004
+                            for d in decimals)
+            region_hit = any(
+                abs(d - m) <= 0.004 for d in decimals for m in cand_means)
+            if image_hit and not region_hit:
                 if "图级" not in seg and "全图" not in seg and "峰值" not in seg:
                     out.setdefault("trufor_image_score_as_region_response", []).append(
                         seg[:160])

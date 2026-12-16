@@ -1,0 +1,49 @@
+{
+  "schema": "deep_independent_synthesis_14141_full60_config/1",
+  "plan_section": "§14.141 报告层修复 + 完整60图深判回归",
+  "branch": "codex/independent-synthesis",
+  "runtime_commit": "f64db0a7",
+  "model": "Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "decoding": "greedy",
+  "inference_mode": "non-thinking",
+  "investigation": {
+    "max_new_tokens": 2048,
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "first_look": false,
+    "fast_first_look": false,
+    "fast_real_guard": false,
+    "last_check": true,
+    "candidate_exclusion": true,
+    "prompt_chars": 44569,
+    "prompt_sha16": "8270f418371e3fea"
+  },
+  "independent_synthesis": {
+    "max_new_tokens": 1024,
+    "context_version": "natural_report_v3",
+    "prompt_chars": 1865,
+    "prompt_sha16": "aad42ae1eeb5f3dd",
+    "parser_protocol": false,
+    "retry_loop": false
+  },
+  "expert_cache": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "samples": "sft_data/deep_review_delivery_14138_20261215/samples_60.json",
+  "batches": [
+    "sft_data/deep_review_delivery_14138_20261215/samples_batch1.json",
+    "sft_data/deep_review_delivery_14138_20261215/samples_batch2.json"
+  ],
+  "comparison_sources": {
+    "primary": "sft_data/deep_review_delivery_14138_20261215/batch1+2",
+    "citation_focus8": "sft_data/deep_review_evidence_citation_14139_20261215/focus8",
+    "historical_baseline": "sft_data/deep_base_14130_20261214/F60/batch1+2"
+  },
+  "notes": [
+    "Full 60 JPEG-q95 samples; images and truth from samples_60.json; no 200-image eval or SFT in this stage.",
+    "Fields synthesis/config recorded separately from investigation."
+  ]
+}
