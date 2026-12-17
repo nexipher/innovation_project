@@ -2876,3 +2876,18 @@
 * **涉及/修改的文件清单**：`scripts/analyze_base200_14142.py`；`sft_data/base200_full_comparison_14142_20261216/{summary.json,per_image.csv,per_image.json,report.md,analysis.md,cases.md,v1_v2_diff.md/json,PROGRESS.md,legacy_v2_pre_ba_14142/,legacy_v1_14142/,analysis/...}`、`DATA_SOURCES.md`；`plan.md`、`KNOWN_ISSUES.md`、`EXPERIMENT_REVIEW.md`、本日志。
 * **执行结果与验证状态**：离线重算 n=200、failures=0；脚本 py_compile通过；main合入后确认origin/main与main一致；测试结果沿用/再次py_compile与pytest记录（本轮未改runtime）；未重新推理。
 * **置信度或遗留待办（TODO）**：等待main基线与后续§14.143诊断结果评审；本轮停在诊断阶段，不实施修复、不开展新模型评测/SFT/千图。
+
+
+### 2026-12-17 13:07:36 CST - §14.143 深判过度弃权专项诊断（33 张 D正确/G局部Uncertain，仅诊断）
+
+* **当前操作动作**：从合入 §14.142 v2.1 正式基线后的最新 main（merge `5b32d5cd`，已推送 origin/main）新建 `codex/deep-abstention-diagnosis`；复用原实验分支 `codex/base200-full-comparison`（原始数据提交 `4a99d8f4`，worktree `/root/autodl-tmp/innovation_project_base200_raw_14142`）已有 200 图 records/traces/专家证据，离线逐图诊断 33 张 D 总体+局部正确而 G 局部 Uncertain 样本；新增 `scripts/analyze_deep_abstention_14143.py`，生成诊断报告、33 张逐图对照（md/csv/json）与 summary；未改运行时/提示/控制器/专家阈值，未重新推理，未做新评测/SFT/千图；停在诊断阶段等待确认修复。
+* **对应计划锚点**：`plan.md` §14.143；`KNOWN_ISSUES.md` §V（V-1..V-8）；`EXPERIMENT_REVIEW.md` §16。
+* **核心结果**：
+  1. **证据等效性**：33/33 PROBE 证据 JSON 相等；TruFor 证据 JSON 去掉 G 独有 `candidate_followup_hint` 后 33/33 相等，分数/区域响应/可靠性/候选/strong_candidate 与投递图片 SHA-256（probe 1 图、trufor 3 图）全部 33/33 相同；D 无 PIM，G 12 张额外 PIM 不可同证据比较。专家证据质量不是差异来源。
+  2. **首裁与轨迹**：G 33/33 首裁均在仅 probe、0 局部调用后提交；局部首裁 Uncertain 32/33（未编辑28/28，编辑4/5），#33 首裁错误 Not tampered（编辑）；**0/33 首裁局部正确→无正确后退化**。G 终裁局部 33/33 Uncertain；总体 correct23/active_abstain8/error2（#15/#33 总体 Real）；总体标签 33/33 不变，局部仅 #33 补测 TruFor 后错误 Not tampered→Uncertain。D 首裁=终裁 33/33 正确，复核 28 轮均 rewrite、标签变化0。
+  3. **互斥主因（33）**：A1 无 TruFor 高响应候选仍 Uncertain=4（#1,#11,#16,#25）；A2 TruFor 非强候选两不靠 Uncertain=26（未编辑24 + 编辑#05/#24；PIM路径10=PIM无自有3/自有非强5/自有强2）；A3 TruFor 强候选被画面自然/无可见编辑否定=3（编辑#15,#31,#33；#15/#33 总体 Real error）。未编辑28中 TruFor strong=0、分数>=0.5仅#10；D 28/28 Not tampered，G 0/28；G 终裁27/33证据不足/未达强、19/33无法排除、4/33明确不足以Not tampered、28/33画面自然、16/33强阈值，显示对 Not tampered 要求过高且与 RULE 5 冲突。
+  4. **上下文/复核差异**：D 提示40808 chars/2工具 vs G 44569/3工具（仅 PIM 段 +3761）；G 独有 `candidate_followup_hint` TruFor29/33+PIM9/12、`local_followup_hint`33/33、状态持续 pim未测；G LAST CHECK 50轮/78检查（coverage33/closing_consistency23/closing_gap12/local_closing10；44轮retest、6轮rewrite），D 28轮/29检查（candidate_exclusion26/local_closing2/coverage_review1）全部 final rewrite-only。G 首裁 coverage 33/33 后补调 trufor；12张 PIM路径补调后0转确定；PIM强响应2例(#20/#26)均在未编辑生成图，提示不可简单强制PIM→Tampered。
+  5. **建议优先级（未实施）**：P0 控制器/编排+证据投递/提示词一致性（控制非自主上下文差异、统一低分/无高响应→Not tampered与候选未解决→Uncertain优先级、去/约束hint偏置、明确一位局部测量覆盖局部问题、修正local_closing“局部工具未测量”漏检）；P1 SFT（强候选采纳、未编辑非强候选落Not tampered、工具状态/复核遵循、PIM假响应校准）；P2 控制变量小样本回归。
+* **涉及/修改的文件清单**：`scripts/analyze_deep_abstention_14143.py`；`sft_data/deep_abstention_diagnosis_14143_20261217/{diagnosis_report.md,per_image_comparison.md,per_image_comparison.csv,per_image_comparison.json,summary.json,README.md}`；`plan.md` §14.143、`KNOWN_ISSUES.md` §V、`EXPERIMENT_REVIEW.md` §16、本日志。
+* **执行结果与验证状态**：离线脚本运行 n=33（28未编辑/5编辑，21同路径/12PIM路径，A1=4/A2=26/A3=3）；逐图 JSON 33/33 含首裁/终裁 MLLM 原文与控制器反馈原文、CSV 33行、Markdown 33节；py_compile 通过；未改 runtime、未重跑模型/SFT/千图；main `5b32d5cd` 与实验分支 `4a99d8f4` 已确认推送 origin；诊断分支提交并推送（HEAD 见最终汇报）。
+* **置信度或遗留待办（TODO）**：停在诊断阶段，等待用户确认后再实施 P0/P1/P2；33 张为选择样本，主因/文本计数不外推到全 200 图；图片 hash 依赖工作区保留的忽略目录 `traces/evidence/session_*`（缺失时脚本标记 files_present=false）；未修改运行时/提示词/控制器，未做新模型评测/SFT/千图。

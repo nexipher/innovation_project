@@ -1,0 +1,2583 @@
+{
+  "schema": "deep_abstention_diagnosis_14143/1",
+  "plan_section": "§14.143",
+  "generated_at": "2026-12-17T13:07:31+08:00",
+  "scope": "offline diagnosis only; no runtime/prompt/controller/expert change and no new inference",
+  "provenance": {
+    "baseline_branch": "main",
+    "baseline_merge_commit": "5b32d5cd",
+    "raw_branch": "codex/base200-full-comparison",
+    "raw_data_commit": "4a99d8f4",
+    "raw_root_used": "/root/autodl-tmp/innovation_project_base200_raw_14142",
+    "baseline_dir": "/root/autodl-tmp/innovation_project/sft_data/base200_full_comparison_14142_20261216",
+    "manifest": "/root/autodl-tmp/innovation_project/sft_data/base200_full_comparison_14142_20261216/samples_200.json",
+    "manifest_sha256": "1801031be2e1adbec25791d515ab97c206bcb782e7aed012ee197b34eb25c284",
+    "evidence_image_root": "/root/autodl-tmp/innovation_project"
+  },
+  "selection_criteria": "per_image.json (v2.1 corrected baseline): D_fixed_dual overall_outcome=correct and local_outcome=correct, G_auto_deep raw_local=Uncertain; sorted by order",
+  "selection": {
+    "truth_local_counts": {
+      "Not tampered": 28,
+      "Tampered": 5
+    },
+    "unedited": 28,
+    "edited": 5,
+    "path_counts": {
+      "same_path": 21,
+      "different_path_pim": 12
+    },
+    "path_truth_counts": {
+      "same_path|Not tampered": 16,
+      "same_path|Tampered": 5,
+      "different_path_pim|Not tampered": 12
+    },
+    "same_path_unedited": 16,
+    "same_path_edited": 5,
+    "different_path_unedited": 12,
+    "different_path_edited": 0,
+    "dataset_counts": {
+      "GenImage": 10,
+      "MNW": 10,
+      "AutoSplice": 8,
+      "EditBench": 1,
+      "Columbia": 4
+    }
+  },
+  "stats": {
+    "n": 33,
+    "selection": {
+      "truth_local_counts": {
+        "Not tampered": 28,
+        "Tampered": 5
+      },
+      "unedited": 28,
+      "edited": 5,
+      "path_counts": {
+        "same_path": 21,
+        "different_path_pim": 12
+      },
+      "path_truth_counts": {
+        "same_path|Not tampered": 16,
+        "same_path|Tampered": 5,
+        "different_path_pim|Not tampered": 12
+      },
+      "same_path_unedited": 16,
+      "same_path_edited": 5,
+      "different_path_unedited": 12,
+      "different_path_edited": 0,
+      "dataset_counts": {
+        "GenImage": 10,
+        "MNW": 10,
+        "AutoSplice": 8,
+        "EditBench": 1,
+        "Columbia": 4
+      }
+    },
+    "D_labels": {
+      "first": {
+        "Fake/Not tampered": 15,
+        "Fake/Tampered": 5,
+        "Real/Not tampered": 13
+      },
+      "final": {
+        "Fake/Not tampered": 15,
+        "Fake/Tampered": 5,
+        "Real/Not tampered": 13
+      },
+      "label_changes": 0,
+      "label_change_indexes": [],
+      "all_first_and_final_correct": true
+    },
+    "G_labels": {
+      "first": {
+        "Fake/Uncertain": 18,
+        "Real/Uncertain": 6,
+        "Uncertain/Uncertain": 8,
+        "Real/Not tampered": 1
+      },
+      "final": {
+        "Fake/Uncertain": 18,
+        "Real/Uncertain": 7,
+        "Uncertain/Uncertain": 8
+      },
+      "overall_outcomes": {
+        "correct": 23,
+        "active_abstain": 8,
+        "error": 2
+      },
+      "local_outcomes": {
+        "active_abstain": 33
+      },
+      "overall_label_counts": {
+        "Fake": 18,
+        "Real": 7,
+        "Uncertain": 8
+      },
+      "overall_error_indexes": [
+        15,
+        33
+      ],
+      "overall_abstain_indexes": [
+        11,
+        12,
+        13,
+        14,
+        18,
+        23,
+        29,
+        32
+      ],
+      "label_change_indexes": [
+        33
+      ],
+      "label_change_trajectories": [
+        {
+          "index": 33,
+          "sample_id": "columbia__canonxt_kodakdcs330_sub_01__edited",
+          "trajectory": [
+            "Real/Not tampered",
+            "Real/Uncertain"
+          ]
+        }
+      ],
+      "correct_to_uncertain_after_review_indexes": [],
+      "correct_to_uncertain_count": 0,
+      "first_verdict_local_counts": {
+        "Uncertain": 32,
+        "Not tampered": 1
+      },
+      "first_verdict_overall_counts": {
+        "Fake": 18,
+        "Real": 7,
+        "Uncertain": 8
+      },
+      "first_verdict_all_before_local_count": 33,
+      "first_verdict_calls_before_counts": {
+        "('probe',)": 33
+      },
+      "first_verdict_uncertain_before_local_indexes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "first_verdict_uncertain_before_local_count": 32,
+      "first_verdict_images_attached_counts": {
+        "1": 33
+      }
+    },
+    "evidence_comparison": {
+      "probe_evidence_json_equal_count": 33,
+      "trufor_evidence_base_json_equal_excluding_candidate_hint_count": 33,
+      "probe_score_equal_count": 33,
+      "trufor_score_equal_count": 33,
+      "probe_images_hash_identical_count": 33,
+      "trufor_images_hash_identical_count": 33,
+      "trufor_candidate_hint_present_G_count": 29,
+      "trufor_candidate_hint_absent_G_indexes": [
+        1,
+        11,
+        16,
+        25
+      ],
+      "pim_called_count": 12,
+      "pim_candidate_hint_present_G_count": 9,
+      "pim_merged_same_region_count": 3,
+      "trufor_score_ge_05_edited_indexes": [
+        5,
+        15,
+        24,
+        31,
+        33
+      ],
+      "trufor_score_ge_05_unedited_indexes": [
+        10
+      ],
+      "trufor_candidate_count_distribution_all": {
+        "0": 4,
+        "3": 18,
+        "2": 3,
+        "1": 8
+      },
+      "trufor_candidate_count_distribution_unedited": {
+        "0": 4,
+        "3": 16,
+        "2": 2,
+        "1": 6
+      },
+      "trufor_strong_indexes": [
+        15,
+        31,
+        33
+      ],
+      "trufor_no_candidate_indexes": [
+        1,
+        11,
+        16,
+        25
+      ],
+      "unedited_trufor_score_min": 0.000474,
+      "unedited_trufor_score_max": 0.654704,
+      "unedited_trufor_score_mean": 0.202311
+    },
+    "context_differences": {
+      "D_prompt_chars": 40808,
+      "G_prompt_chars": 44569,
+      "D_prompt_sha256": "4822441f6425df4f",
+      "G_prompt_sha256": "8270f418371e3fea",
+      "prompt_chars_delta": 3761,
+      "D_available_tools": [
+        "probe",
+        "trufor"
+      ],
+      "G_available_tools": [
+        "pim",
+        "probe",
+        "trufor"
+      ],
+      "G_local_followup_hint_samples": 33,
+      "D_local_followup_hint_samples": 0,
+      "G_deep_local_hint_messages": 45,
+      "D_deep_local_hint_messages": 33,
+      "G_candidate_hint_samples": 31,
+      "D_candidate_hint_samples": 0
+    },
+    "first_verdict": {
+      "all_G_first_verdict_before_local_count": 33,
+      "G_first_local_counts": {
+        "Uncertain": 32,
+        "Not tampered": 1
+      },
+      "G_first_overall_counts": {
+        "Fake": 18,
+        "Real": 7,
+        "Uncertain": 8
+      },
+      "unedited_first_local_Uncertain": 28,
+      "edited_first_local_Uncertain": 4,
+      "first_local_Not_tampered_indexes": [
+        33
+      ],
+      "first_verdict_flags": {
+        "unmeasured_or_uncalled_mentioned": {
+          "count": 31,
+          "indexes": [
+            1,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ]
+        },
+        "pim_unmeasured_mentioned": {
+          "count": 24,
+          "indexes": [
+            1,
+            2,
+            3,
+            4,
+            9,
+            10,
+            11,
+            14,
+            15,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ]
+        },
+        "cannot_exclude_mentioned": {
+          "count": 25,
+          "indexes": [
+            1,
+            2,
+            3,
+            4,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            23,
+            25,
+            27,
+            29,
+            30,
+            31,
+            32
+          ]
+        },
+        "evidence_insufficient_mentioned": {
+          "count": 10,
+          "indexes": [
+            2,
+            5,
+            7,
+            11,
+            12,
+            13,
+            14,
+            21,
+            22,
+            25
+          ]
+        },
+        "not_tampered_insufficient": {
+          "count": 6,
+          "indexes": [
+            3,
+            10,
+            18,
+            25,
+            28,
+            29
+          ]
+        },
+        "strong_threshold_mentioned": {
+          "count": 1,
+          "indexes": [
+            12
+          ]
+        },
+        "natural_or_no_visible_edit_mentioned": {
+          "count": 27,
+          "indexes": [
+            2,
+            3,
+            4,
+            5,
+            7,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            22,
+            23,
+            24,
+            26,
+            27,
+            28,
+            29,
+            31,
+            32,
+            33
+          ]
+        },
+        "says_local_unmeasured_after_measurement": {
+          "count": 28,
+          "indexes": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            9,
+            10,
+            11,
+            12,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ]
+        }
+      }
+    },
+    "review_audit": {
+      "G": {
+        "checks_total": 78,
+        "check_kinds": {
+          "closing_consistency": 23,
+          "coverage_review": 33,
+          "local_closing": 10,
+          "closing_gap": 12
+        },
+        "check_samples_by_kind": {
+          "closing_consistency": [
+            1,
+            2,
+            3,
+            4,
+            8,
+            9,
+            10,
+            15,
+            19,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            27,
+            28,
+            30,
+            31
+          ],
+          "coverage_review": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ],
+          "local_closing": [
+            2,
+            6,
+            11,
+            14,
+            19,
+            20,
+            23
+          ],
+          "closing_gap": [
+            11,
+            12,
+            13,
+            14,
+            18,
+            23,
+            29,
+            32
+          ]
+        },
+        "check_sample_counts": {
+          "closing_consistency": 19,
+          "coverage_review": 33,
+          "local_closing": 7,
+          "closing_gap": 8
+        },
+        "message_kinds": {
+          "state": 78,
+          "last_check:closing_consistency+coverage_review": 18,
+          "local_followup_hint": 33,
+          "deep_local_hint": 45,
+          "last_check:local_closing": 6,
+          "last_check:coverage_review": 9,
+          "last_check:closing_consistency": 4,
+          "last_check:coverage_review+closing_gap": 6,
+          "last_check:local_closing+closing_gap": 3,
+          "last_check:closing_gap": 3,
+          "evidence_citation_check": 2,
+          "format_rewrite": 2,
+          "last_check:closing_consistency+local_closing": 1,
+          "certainty_check": 2
+        },
+        "message_sample_counts": {
+          "state": 33,
+          "last_check:closing_consistency+coverage_review": 18,
+          "local_followup_hint": 33,
+          "deep_local_hint": 33,
+          "last_check:local_closing": 6,
+          "last_check:coverage_review": 9,
+          "last_check:closing_consistency": 4,
+          "last_check:coverage_review+closing_gap": 6,
+          "last_check:local_closing+closing_gap": 3,
+          "last_check:closing_gap": 3,
+          "evidence_citation_check": 2,
+          "format_rewrite": 2,
+          "last_check:closing_consistency+local_closing": 1,
+          "certainty_check": 2
+        },
+        "message_samples_by_kind": {
+          "state": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ],
+          "last_check:closing_consistency+coverage_review": [
+            1,
+            2,
+            3,
+            4,
+            8,
+            9,
+            10,
+            15,
+            19,
+            20,
+            21,
+            22,
+            24,
+            25,
+            27,
+            28,
+            30,
+            31
+          ],
+          "local_followup_hint": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ],
+          "deep_local_hint": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ],
+          "last_check:local_closing": [
+            2,
+            6,
+            11,
+            19,
+            20,
+            23
+          ],
+          "last_check:coverage_review": [
+            5,
+            6,
+            7,
+            12,
+            13,
+            16,
+            17,
+            26,
+            33
+          ],
+          "last_check:closing_consistency": [
+            8,
+            21,
+            25,
+            26
+          ],
+          "last_check:coverage_review+closing_gap": [
+            11,
+            14,
+            18,
+            23,
+            29,
+            32
+          ],
+          "last_check:local_closing+closing_gap": [
+            11,
+            14,
+            23
+          ],
+          "last_check:closing_gap": [
+            12,
+            13,
+            18
+          ],
+          "evidence_citation_check": [
+            18,
+            28
+          ],
+          "format_rewrite": [
+            18,
+            28
+          ],
+          "last_check:closing_consistency+local_closing": [
+            20
+          ],
+          "certainty_check": [
+            29,
+            32
+          ]
+        },
+        "audit_rounds": 50,
+        "samples_with_audit_rounds": 33,
+        "audit_actions": [
+          {
+            "review_types": [
+              "closing_consistency",
+              "coverage_review"
+            ],
+            "model_action": "retest",
+            "allowed_retest": true,
+            "count": 18
+          },
+          {
+            "review_types": [
+              "coverage_review"
+            ],
+            "model_action": "retest",
+            "allowed_retest": true,
+            "count": 9
+          },
+          {
+            "review_types": [
+              "closing_gap",
+              "coverage_review"
+            ],
+            "model_action": "retest",
+            "allowed_retest": true,
+            "count": 6
+          },
+          {
+            "review_types": [
+              "local_closing"
+            ],
+            "model_action": "rewrite_verdict",
+            "allowed_retest": false,
+            "count": 6
+          },
+          {
+            "review_types": [
+              "closing_consistency"
+            ],
+            "model_action": "retest",
+            "allowed_retest": true,
+            "count": 4
+          },
+          {
+            "review_types": [
+              "closing_gap"
+            ],
+            "model_action": "retest",
+            "allowed_retest": true,
+            "count": 3
+          },
+          {
+            "review_types": [
+              "local_closing",
+              "closing_gap"
+            ],
+            "model_action": "retest",
+            "allowed_retest": true,
+            "count": 3
+          },
+          {
+            "review_types": [
+              "closing_consistency",
+              "local_closing"
+            ],
+            "model_action": "retest",
+            "allowed_retest": true,
+            "count": 1
+          }
+        ],
+        "audit_review_type_combos": [
+          {
+            "review_types": [
+              "closing_consistency",
+              "coverage_review"
+            ],
+            "count": 18
+          },
+          {
+            "review_types": [
+              "coverage_review"
+            ],
+            "count": 9
+          },
+          {
+            "review_types": [
+              "closing_gap",
+              "coverage_review"
+            ],
+            "count": 6
+          },
+          {
+            "review_types": [
+              "local_closing"
+            ],
+            "count": 6
+          },
+          {
+            "review_types": [
+              "closing_consistency"
+            ],
+            "count": 4
+          },
+          {
+            "review_types": [
+              "closing_gap"
+            ],
+            "count": 3
+          },
+          {
+            "review_types": [
+              "local_closing",
+              "closing_gap"
+            ],
+            "count": 3
+          },
+          {
+            "review_types": [
+              "closing_consistency",
+              "local_closing"
+            ],
+            "count": 1
+          }
+        ],
+        "rewrite_round_indexes": [
+          2,
+          6,
+          11,
+          19,
+          20,
+          23
+        ],
+        "retest_round_indexes": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          8,
+          9,
+          10,
+          11,
+          11,
+          12,
+          12,
+          13,
+          13,
+          14,
+          14,
+          15,
+          16,
+          17,
+          18,
+          18,
+          19,
+          20,
+          20,
+          21,
+          21,
+          22,
+          23,
+          23,
+          24,
+          25,
+          25,
+          26,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
+        ]
+      },
+      "D": {
+        "checks_total": 29,
+        "check_kinds": {
+          "candidate_exclusion": 26,
+          "local_closing": 2,
+          "coverage_review": 1
+        },
+        "check_samples_by_kind": {
+          "candidate_exclusion": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            14,
+            17,
+            18,
+            19,
+            20,
+            22,
+            23,
+            26,
+            27,
+            28,
+            29,
+            30,
+            32
+          ],
+          "local_closing": [
+            5,
+            24
+          ],
+          "coverage_review": [
+            29
+          ]
+        },
+        "check_sample_counts": {
+          "candidate_exclusion": 22,
+          "local_closing": 2,
+          "coverage_review": 1
+        },
+        "message_kinds": {
+          "state": 66,
+          "deep_local_hint": 33,
+          "last_check:candidate_exclusion": 25,
+          "evidence_citation_check": 3,
+          "format_rewrite": 3,
+          "last_check:local_closing": 2,
+          "last_check:coverage_review+candidate_exclusion": 1
+        },
+        "message_sample_counts": {
+          "state": 33,
+          "deep_local_hint": 33,
+          "last_check:candidate_exclusion": 21,
+          "evidence_citation_check": 3,
+          "format_rewrite": 3,
+          "last_check:local_closing": 2,
+          "last_check:coverage_review+candidate_exclusion": 1
+        },
+        "message_samples_by_kind": {
+          "state": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ],
+          "deep_local_hint": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ],
+          "last_check:candidate_exclusion": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            14,
+            17,
+            18,
+            19,
+            20,
+            22,
+            23,
+            26,
+            27,
+            28,
+            30,
+            32
+          ],
+          "evidence_citation_check": [
+            4,
+            27,
+            33
+          ],
+          "format_rewrite": [
+            4,
+            27,
+            33
+          ],
+          "last_check:local_closing": [
+            5,
+            24
+          ],
+          "last_check:coverage_review+candidate_exclusion": [
+            29
+          ]
+        },
+        "audit_rounds": 28,
+        "samples_with_audit_rounds": 24,
+        "audit_actions": [
+          {
+            "review_types": [
+              "candidate_exclusion"
+            ],
+            "model_action": "rewrite_verdict",
+            "allowed_retest": false,
+            "count": 25
+          },
+          {
+            "review_types": [
+              "local_closing"
+            ],
+            "model_action": "rewrite_verdict",
+            "allowed_retest": false,
+            "count": 2
+          },
+          {
+            "review_types": [
+              "coverage_review",
+              "candidate_exclusion"
+            ],
+            "model_action": "rewrite_verdict",
+            "allowed_retest": false,
+            "count": 1
+          }
+        ],
+        "audit_review_type_combos": [
+          {
+            "review_types": [
+              "candidate_exclusion"
+            ],
+            "count": 25
+          },
+          {
+            "review_types": [
+              "local_closing"
+            ],
+            "count": 2
+          },
+          {
+            "review_types": [
+              "coverage_review",
+              "candidate_exclusion"
+            ],
+            "count": 1
+          }
+        ],
+        "rewrite_round_indexes": [
+          2,
+          3,
+          4,
+          4,
+          5,
+          6,
+          7,
+          8,
+          8,
+          9,
+          10,
+          12,
+          14,
+          17,
+          18,
+          19,
+          19,
+          20,
+          20,
+          22,
+          23,
+          24,
+          26,
+          27,
+          28,
+          29,
+          30,
+          32
+        ],
+        "retest_round_indexes": []
+      }
+    },
+    "root_causes": {
+      "primary": [
+        {
+          "code": "A1",
+          "label": "TruFor 无高响应候选（低分/0 候选），模型仍以低分不排除编辑/局部未测量/PIM 未测保留 Uncertain",
+          "short": "A1 无TruFor高响应候选仍Uncertain",
+          "description": "TruFor 图级分数低于阈值且没有自有高响应候选（候选数=0）。模型没有按共享规则把“低分且无高响应区域”落为 Not tampered，而是以“低分不构成未编辑证明 / 局部工具未测量 / PIM 尚未测量”等理由保留 Uncertain。",
+          "count": 4,
+          "unedited_count": 4,
+          "edited_count": 0,
+          "same_path_count": 2,
+          "pim_path_count": 2,
+          "sample_ids": [
+            "genimage__BigGAN__569_biggan_00074__q95",
+            "mnw__DIV2K_valid_HR__0805__q95",
+            "genimage__Glide__GLIDE_1000_200_05_553_glide_00143__q95",
+            "genimage__BigGAN__276_biggan_00035__q95"
+          ],
+          "indexes": [
+            1,
+            11,
+            16,
+            25
+          ],
+          "subcategories": {
+            "A1a 无候选+同路径未调PIM": 2,
+            "A1b 无候选+PIM路径(PIM中等候选)": 2
+          }
+        },
+        {
+          "code": "A2",
+          "label": "TruFor 有高响应候选但均未达强候选（中等响应/可靠性不足），模型认为不足以 Tampered 也不足以 Not tampered，保留 Uncertain",
+          "short": "A2 非强候选两不靠仍Uncertain",
+          "description": "TruFor 有 1–3 个自有候选，但没有任何 strong_candidate（响应<0.75 或同区可靠性<0.60）；模型承认候选不足以支持 Tampered，却没有落为 Not tampered，以“无法排除局部编辑 / 未达到强候选 / 缺少能解释热区的具体结构 / 证据不足”保留 Uncertain。其中 PIM 路径 10 例全部 unedited：PIM 无自有候选 3 例、PIM 自有非强候选 5 例、PIM 自有强候选 2 例。",
+          "count": 26,
+          "unedited_count": 24,
+          "edited_count": 2,
+          "same_path_count": 16,
+          "pim_path_count": 10,
+          "sample_ids": [
+            "genimage__Midjourney__391_midjourney_198__q95",
+            "genimage__SD15__146_sdv5_00020__q95",
+            "mnw__Adobe_Firefly_v4__Adobe_Firefly_4_17a46b4ac43f403f97196ca6c__q95",
+            "autosplice__54568__edited",
+            "eb_gen_037_sloth__original",
+            "genimage__Real__80f213db-3f88-4804-9493-6b862a52278a__q95",
+            "genimage__Real__f2d0301f-130a-496e-9510-4193b1d699ba__q95",
+            "mnw__ByteDance_Seedream_v4__ByteDance_Seedream_v4_5031423831f141708a19c9aac__q95",
+            "mnw__DIV2K_valid_HR__0802__q95",
+            "autosplice__60137__authentic",
+            "autosplice__41759__authentic",
+            "columbia__canonxt_kodakdcs330_sub_18__authentic",
+            "genimage__SD15__178_sdv5_00009__q95",
+            "mnw__DIV2K_valid_HR__0851__q95",
+            "mnw__Google_Imagen4__Google_Imagen4_71976a05222e4b96a8961153e__q95",
+            "mnw__Midjourney_v7__Midjourney_v7_54469c21a19c4d109b046a6e8__q95",
+            "autosplice__41734__authentic",
+            "autosplice__46873__authentic",
+            "autosplice__64593__authentic",
+            "autosplice__64593__edited",
+            "genimage__Midjourney__284_midjourney_198__q95",
+            "genimage__Wukong__901_wukong_image198__q95",
+            "mnw__Adobe_Firefly_v4__Adobe_Firefly_4_a103086e1968425c9d17addc6__q95",
+            "mnw__DIV2K_valid_HR__0853__q95",
+            "mnw__Midjourney_v7__Midjourney_v7_e7b764cf0613430da46b5fdae__q95",
+            "columbia__canonxt_kodakdcs330_sub_01__authentic"
+          ],
+          "indexes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            26,
+            27,
+            28,
+            29,
+            30,
+            32
+          ],
+          "subcategories": {
+            "A2a 未编辑+同路径非强候选": 14,
+            "A2c 编辑图非强候选": 2,
+            "A2b 未编辑+PIM路径非强候选/PIM无自有候选": 3,
+            "A2b 未编辑+PIM路径非强候选/PIM自有非强候选": 5,
+            "A2b 未编辑+PIM路径非强候选/PIM自有强候选": 2
+          }
+        },
+        {
+          "code": "A3",
+          "label": "TruFor 已有强候选（响应≥0.75 且同区可靠性≥0.60），模型仍以画面自然/无可见编辑痕迹/可能生成纹理否定并保留 Uncertain",
+          "short": "A3 强候选被画面自然否定",
+          "description": "5 张编辑图中有 3 张 TruFor 返回 strong_candidate=true 的强候选；共享提示明确强响应+高可靠性且无具体同区反证可独立支持 Tampered、无需肉眼看出修改，但 G 以“原图内容自然/无可见编辑痕迹/可能源于生成纹理”为由拒绝采纳，最终保留 Uncertain（#15/#33 总体还判 Real）。",
+          "count": 3,
+          "unedited_count": 0,
+          "edited_count": 3,
+          "same_path_count": 3,
+          "pim_path_count": 0,
+          "sample_ids": [
+            "columbia__nikond70_canonxt_sub_06__edited",
+            "autosplice__53270__edited",
+            "columbia__canonxt_kodakdcs330_sub_01__edited"
+          ],
+          "indexes": [
+            15,
+            31,
+            33
+          ],
+          "subcategories": {
+            "A3 编辑图强候选被否定": 3
+          }
+        }
+      ]
+    },
+    "reasoning_flags_G_final": {
+      "unmeasured_or_uncalled_mentioned": {
+        "final_count": 11,
+        "final_indexes": [
+          1,
+          2,
+          6,
+          8,
+          10,
+          11,
+          13,
+          16,
+          24,
+          25,
+          31
+        ],
+        "first_count": 31,
+        "first_indexes": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "final_unedited_count": 9,
+        "final_edited_count": 2,
+        "final_unedited_indexes": [
+          1,
+          2,
+          6,
+          8,
+          10,
+          11,
+          13,
+          16,
+          25
+        ],
+        "final_edited_indexes": [
+          24,
+          31
+        ]
+      },
+      "pim_unmeasured_mentioned": {
+        "final_count": 5,
+        "final_indexes": [
+          1,
+          6,
+          10,
+          24,
+          31
+        ],
+        "first_count": 24,
+        "first_indexes": [
+          1,
+          2,
+          3,
+          4,
+          9,
+          10,
+          11,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "final_unedited_count": 3,
+        "final_edited_count": 2,
+        "final_unedited_indexes": [
+          1,
+          6,
+          10
+        ],
+        "final_edited_indexes": [
+          24,
+          31
+        ]
+      },
+      "cannot_exclude_mentioned": {
+        "final_count": 19,
+        "final_indexes": [
+          1,
+          2,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          14,
+          15,
+          18,
+          20,
+          21,
+          23,
+          25,
+          27,
+          29,
+          30,
+          32
+        ],
+        "first_count": 25,
+        "first_indexes": [
+          1,
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          21,
+          22,
+          23,
+          25,
+          27,
+          29,
+          30,
+          31,
+          32
+        ],
+        "final_unedited_count": 18,
+        "final_edited_count": 1,
+        "final_unedited_indexes": [
+          1,
+          2,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          14,
+          18,
+          20,
+          21,
+          23,
+          25,
+          27,
+          29,
+          30,
+          32
+        ],
+        "final_edited_indexes": [
+          15
+        ]
+      },
+      "evidence_insufficient_mentioned": {
+        "final_count": 27,
+        "final_indexes": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          17,
+          18,
+          19,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          32,
+          33
+        ],
+        "first_count": 10,
+        "first_indexes": [
+          2,
+          5,
+          7,
+          11,
+          12,
+          13,
+          14,
+          21,
+          22,
+          25
+        ],
+        "final_unedited_count": 24,
+        "final_edited_count": 3,
+        "final_unedited_indexes": [
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          17,
+          18,
+          19,
+          21,
+          22,
+          23,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          32
+        ],
+        "final_edited_indexes": [
+          5,
+          24,
+          33
+        ]
+      },
+      "not_tampered_insufficient": {
+        "final_count": 4,
+        "final_indexes": [
+          2,
+          16,
+          22,
+          25
+        ],
+        "first_count": 6,
+        "first_indexes": [
+          3,
+          10,
+          18,
+          25,
+          28,
+          29
+        ],
+        "final_unedited_count": 4,
+        "final_edited_count": 0,
+        "final_unedited_indexes": [
+          2,
+          16,
+          22,
+          25
+        ],
+        "final_edited_indexes": []
+      },
+      "strong_threshold_mentioned": {
+        "final_count": 16,
+        "final_indexes": [
+          7,
+          8,
+          11,
+          12,
+          13,
+          14,
+          18,
+          19,
+          21,
+          23,
+          24,
+          25,
+          27,
+          29,
+          30,
+          32
+        ],
+        "first_count": 1,
+        "first_indexes": [
+          12
+        ],
+        "final_unedited_count": 15,
+        "final_edited_count": 1,
+        "final_unedited_indexes": [
+          7,
+          8,
+          11,
+          12,
+          13,
+          14,
+          18,
+          19,
+          21,
+          23,
+          25,
+          27,
+          29,
+          30,
+          32
+        ],
+        "final_edited_indexes": [
+          24
+        ]
+      },
+      "natural_or_no_visible_edit_mentioned": {
+        "final_count": 28,
+        "final_indexes": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          17,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          29,
+          30,
+          31,
+          32
+        ],
+        "first_count": 27,
+        "first_indexes": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          22,
+          23,
+          24,
+          26,
+          27,
+          28,
+          29,
+          31,
+          32,
+          33
+        ],
+        "final_unedited_count": 24,
+        "final_edited_count": 4,
+        "final_unedited_indexes": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          17,
+          18,
+          19,
+          20,
+          22,
+          23,
+          25,
+          26,
+          27,
+          29,
+          30,
+          32
+        ],
+        "final_edited_indexes": [
+          5,
+          15,
+          24,
+          31
+        ]
+      },
+      "says_local_unmeasured_after_measurement": {
+        "final_count": 4,
+        "final_indexes": [
+          2,
+          11,
+          16,
+          25
+        ],
+        "first_count": 28,
+        "first_indexes": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "final_unedited_count": 4,
+        "final_edited_count": 0,
+        "final_unedited_indexes": [
+          2,
+          11,
+          16,
+          25
+        ],
+        "final_edited_indexes": []
+      }
+    },
+    "reasoning_flags_D_final": {
+      "unmeasured_or_uncalled_mentioned": {
+        "count": 0,
+        "indexes": []
+      },
+      "pim_unmeasured_mentioned": {
+        "count": 0,
+        "indexes": []
+      },
+      "cannot_exclude_mentioned": {
+        "count": 4,
+        "indexes": [
+          11,
+          13,
+          15,
+          21
+        ]
+      },
+      "evidence_insufficient_mentioned": {
+        "count": 22,
+        "indexes": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          13,
+          14,
+          19,
+          20,
+          21,
+          22,
+          24,
+          26,
+          27,
+          28,
+          29,
+          30,
+          32
+        ]
+      },
+      "not_tampered_insufficient": {
+        "count": 0,
+        "indexes": []
+      },
+      "strong_threshold_mentioned": {
+        "count": 19,
+        "indexes": [
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          13,
+          14,
+          15,
+          17,
+          19,
+          24,
+          27,
+          28,
+          29,
+          30,
+          32
+        ]
+      },
+      "natural_or_no_visible_edit_mentioned": {
+        "count": 28,
+        "indexes": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          17,
+          18,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      },
+      "says_local_unmeasured_after_measurement": {
+        "count": 0,
+        "indexes": []
+      }
+    },
+    "pim_breakdown": {
+      "called_count": 12,
+      "own_category_counts": {
+        "no_own_candidate": 3,
+        "own_nonstrong_candidate": 7,
+        "own_strong_candidate": 2
+      },
+      "own_category_samples": {
+        "no_own_candidate": [
+          8,
+          14,
+          18
+        ],
+        "own_nonstrong_candidate": [
+          11,
+          12,
+          13,
+          21,
+          23,
+          25,
+          30
+        ],
+        "own_strong_candidate": [
+          20,
+          26
+        ]
+      },
+      "merged_same_region_samples": [
+        12,
+        21,
+        30
+      ],
+      "strong_own_samples": [
+        20,
+        26
+      ],
+      "pim_candidate_hint_samples": [
+        11,
+        12,
+        13,
+        20,
+        21,
+        23,
+        25,
+        26,
+        30
+      ]
+    },
+    "unedited_analysis": {
+      "n": 28,
+      "trufor_candidate_count_distribution": {
+        "0": 4,
+        "3": 16,
+        "2": 2,
+        "1": 6
+      },
+      "trufor_score_ge_05_indexes": [
+        10
+      ],
+      "pim_called_count": 12,
+      "pim_called_indexes": [
+        8,
+        11,
+        12,
+        13,
+        14,
+        18,
+        20,
+        21,
+        23,
+        25,
+        26,
+        30
+      ],
+      "pim_own_category_counts": {
+        "no_own_candidate": 3,
+        "own_nonstrong_candidate": 7,
+        "own_strong_candidate": 2
+      },
+      "pim_own_category_samples": {
+        "no_own_candidate": [
+          8,
+          14,
+          18
+        ],
+        "own_nonstrong_candidate": [
+          11,
+          12,
+          13,
+          21,
+          23,
+          25,
+          30
+        ],
+        "own_strong_candidate": [
+          20,
+          26
+        ]
+      },
+      "D_final_Not_tampered_count": 28,
+      "G_final_Not_tampered_count": 0
+    },
+    "edited_analysis": {
+      "n": 5,
+      "samples": [
+        {
+          "index": 5,
+          "sample_id": "autosplice__54568__edited",
+          "truth": "Fake/Tampered",
+          "path_group": "same_path",
+          "trufor_score": 0.820614,
+          "trufor_top_bbox": [
+            0,
+            0,
+            930,
+            750
+          ],
+          "trufor_top_mean_response": 0.751873,
+          "trufor_top_reliability": 0.471075,
+          "trufor_strong_candidate": false,
+          "G_first": "Fake/Uncertain",
+          "G_final": "Fake/Uncertain",
+          "G_overall_outcome": "correct",
+          "D_final": "Fake/Tampered",
+          "cause": "A2"
+        },
+        {
+          "index": 15,
+          "sample_id": "columbia__nikond70_canonxt_sub_06__edited",
+          "truth": "Fake/Tampered",
+          "path_group": "same_path",
+          "trufor_score": 0.970479,
+          "trufor_top_bbox": [
+            0,
+            397,
+            1000,
+            1000
+          ],
+          "trufor_top_mean_response": 0.819603,
+          "trufor_top_reliability": 0.723761,
+          "trufor_strong_candidate": true,
+          "G_first": "Real/Uncertain",
+          "G_final": "Real/Uncertain",
+          "G_overall_outcome": "error",
+          "D_final": "Fake/Tampered",
+          "cause": "A3"
+        },
+        {
+          "index": 24,
+          "sample_id": "autosplice__64593__edited",
+          "truth": "Fake/Tampered",
+          "path_group": "same_path",
+          "trufor_score": 0.51693,
+          "trufor_top_bbox": [
+            0,
+            0,
+            212,
+            562
+          ],
+          "trufor_top_mean_response": 0.695773,
+          "trufor_top_reliability": 0.495796,
+          "trufor_strong_candidate": false,
+          "G_first": "Fake/Uncertain",
+          "G_final": "Fake/Uncertain",
+          "G_overall_outcome": "correct",
+          "D_final": "Fake/Tampered",
+          "cause": "A2"
+        },
+        {
+          "index": 31,
+          "sample_id": "autosplice__53270__edited",
+          "truth": "Fake/Tampered",
+          "path_group": "same_path",
+          "trufor_score": 0.986975,
+          "trufor_top_bbox": [
+            596,
+            402,
+            794,
+            617
+          ],
+          "trufor_top_mean_response": 0.935027,
+          "trufor_top_reliability": 0.61887,
+          "trufor_strong_candidate": true,
+          "G_first": "Fake/Uncertain",
+          "G_final": "Fake/Uncertain",
+          "G_overall_outcome": "correct",
+          "D_final": "Fake/Tampered",
+          "cause": "A3"
+        },
+        {
+          "index": 33,
+          "sample_id": "columbia__canonxt_kodakdcs330_sub_01__edited",
+          "truth": "Fake/Tampered",
+          "path_group": "same_path",
+          "trufor_score": 0.999958,
+          "trufor_top_bbox": [
+            204,
+            39,
+            792,
+            277
+          ],
+          "trufor_top_mean_response": 0.995495,
+          "trufor_top_reliability": 0.985927,
+          "trufor_strong_candidate": true,
+          "G_first": "Real/Not tampered",
+          "G_final": "Real/Uncertain",
+          "G_overall_outcome": "error",
+          "D_final": "Fake/Tampered",
+          "cause": "A3"
+        }
+      ],
+      "strong_trufor_count": 3,
+      "nonstrong_trufor_count": 2,
+      "G_final_local_Uncertain": 5,
+      "D_final_local_Tampered": 5,
+      "G_overall_error_indexes": [
+        15,
+        33
+      ]
+    }
+  },
+  "records_index": [
+    {
+      "index": 1,
+      "order": 2,
+      "sample_id": "genimage__BigGAN__569_biggan_00074__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A1",
+      "cause_subcategory": "A1a 无候选+同路径未调PIM"
+    },
+    {
+      "index": 2,
+      "order": 3,
+      "sample_id": "genimage__Midjourney__391_midjourney_198__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 3,
+      "order": 9,
+      "sample_id": "genimage__SD15__146_sdv5_00020__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 4,
+      "order": 11,
+      "sample_id": "mnw__Adobe_Firefly_v4__Adobe_Firefly_4_17a46b4ac43f403f97196ca6c__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 5,
+      "order": 29,
+      "sample_id": "autosplice__54568__edited",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2c 编辑图非强候选"
+    },
+    {
+      "index": 6,
+      "order": 43,
+      "sample_id": "eb_gen_037_sloth__original",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 7,
+      "order": 56,
+      "sample_id": "genimage__Real__80f213db-3f88-4804-9493-6b862a52278a__q95",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Real/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 8,
+      "order": 58,
+      "sample_id": "genimage__Real__f2d0301f-130a-496e-9510-4193b1d699ba__q95",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Real/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2b 未编辑+PIM路径非强候选/PIM无自有候选"
+    },
+    {
+      "index": 9,
+      "order": 63,
+      "sample_id": "mnw__ByteDance_Seedream_v4__ByteDance_Seedream_v4_5031423831f141708a19c9aac__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 10,
+      "order": 64,
+      "sample_id": "mnw__DIV2K_valid_HR__0802__q95",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Real/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 11,
+      "order": 65,
+      "sample_id": "mnw__DIV2K_valid_HR__0805__q95",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Uncertain/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A1",
+      "cause_subcategory": "A1b 无候选+PIM路径(PIM中等候选)"
+    },
+    {
+      "index": 12,
+      "order": 71,
+      "sample_id": "autosplice__60137__authentic",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Uncertain/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2b 未编辑+PIM路径非强候选/PIM自有非强候选"
+    },
+    {
+      "index": 13,
+      "order": 74,
+      "sample_id": "autosplice__41759__authentic",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Uncertain/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2b 未编辑+PIM路径非强候选/PIM自有非强候选"
+    },
+    {
+      "index": 14,
+      "order": 84,
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_18__authentic",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Uncertain/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2b 未编辑+PIM路径非强候选/PIM无自有候选"
+    },
+    {
+      "index": 15,
+      "order": 88,
+      "sample_id": "columbia__nikond70_canonxt_sub_06__edited",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "path_group": "same_path",
+      "G_final": "Real/Uncertain",
+      "D_final": "Fake/Tampered",
+      "primary_cause": "A3",
+      "cause_subcategory": "A3 编辑图强候选被否定"
+    },
+    {
+      "index": 16,
+      "order": 102,
+      "sample_id": "genimage__Glide__GLIDE_1000_200_05_553_glide_00143__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A1",
+      "cause_subcategory": "A1a 无候选+同路径未调PIM"
+    },
+    {
+      "index": 17,
+      "order": 109,
+      "sample_id": "genimage__SD15__178_sdv5_00009__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 18,
+      "order": 116,
+      "sample_id": "mnw__DIV2K_valid_HR__0851__q95",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Uncertain/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2b 未编辑+PIM路径非强候选/PIM无自有候选"
+    },
+    {
+      "index": 19,
+      "order": 118,
+      "sample_id": "mnw__Google_Imagen4__Google_Imagen4_71976a05222e4b96a8961153e__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 20,
+      "order": 120,
+      "sample_id": "mnw__Midjourney_v7__Midjourney_v7_54469c21a19c4d109b046a6e8__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2b 未编辑+PIM路径非强候选/PIM自有强候选"
+    },
+    {
+      "index": 21,
+      "order": 121,
+      "sample_id": "autosplice__41734__authentic",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Real/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2b 未编辑+PIM路径非强候选/PIM自有非强候选"
+    },
+    {
+      "index": 22,
+      "order": 124,
+      "sample_id": "autosplice__46873__authentic",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Real/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 23,
+      "order": 125,
+      "sample_id": "autosplice__64593__authentic",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Uncertain/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2b 未编辑+PIM路径非强候选/PIM自有非强候选"
+    },
+    {
+      "index": 24,
+      "order": 130,
+      "sample_id": "autosplice__64593__edited",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2c 编辑图非强候选"
+    },
+    {
+      "index": 25,
+      "order": 151,
+      "sample_id": "genimage__BigGAN__276_biggan_00035__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A1",
+      "cause_subcategory": "A1b 无候选+PIM路径(PIM中等候选)"
+    },
+    {
+      "index": 26,
+      "order": 152,
+      "sample_id": "genimage__Midjourney__284_midjourney_198__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2b 未编辑+PIM路径非强候选/PIM自有强候选"
+    },
+    {
+      "index": 27,
+      "order": 160,
+      "sample_id": "genimage__Wukong__901_wukong_image198__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 28,
+      "order": 161,
+      "sample_id": "mnw__Adobe_Firefly_v4__Adobe_Firefly_4_a103086e1968425c9d17addc6__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 29,
+      "order": 167,
+      "sample_id": "mnw__DIV2K_valid_HR__0853__q95",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Uncertain/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 30,
+      "order": 170,
+      "sample_id": "mnw__Midjourney_v7__Midjourney_v7_e7b764cf0613430da46b5fdae__q95",
+      "truth": "Fake",
+      "truth_local": "Not tampered",
+      "path_group": "different_path_pim",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2b 未编辑+PIM路径非强候选/PIM自有非强候选"
+    },
+    {
+      "index": 31,
+      "order": 179,
+      "sample_id": "autosplice__53270__edited",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "path_group": "same_path",
+      "G_final": "Fake/Uncertain",
+      "D_final": "Fake/Tampered",
+      "primary_cause": "A3",
+      "cause_subcategory": "A3 编辑图强候选被否定"
+    },
+    {
+      "index": 32,
+      "order": 184,
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_01__authentic",
+      "truth": "Real",
+      "truth_local": "Not tampered",
+      "path_group": "same_path",
+      "G_final": "Uncertain/Uncertain",
+      "D_final": "Real/Not tampered",
+      "primary_cause": "A2",
+      "cause_subcategory": "A2a 未编辑+同路径非强候选"
+    },
+    {
+      "index": 33,
+      "order": 186,
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_01__edited",
+      "truth": "Fake",
+      "truth_local": "Tampered",
+      "path_group": "same_path",
+      "G_final": "Real/Uncertain",
+      "D_final": "Fake/Tampered",
+      "primary_cause": "A3",
+      "cause_subcategory": "A3 编辑图强候选被否定"
+    }
+  ]
+}
