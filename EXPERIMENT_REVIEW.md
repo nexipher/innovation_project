@@ -702,3 +702,87 @@ Prompt_text 对照（实际 trace `model_calls.prompt_text`）：系统 prompt �
 - **历史对照**：§14.138 C60：51/60、弃权5、FP2/24、Fake31/36、局部T8/18、局部FP2/42、未编辑局部对32/42、both37/60、IoU .3472/.2998、调用126、调查7491.5s；§14.130 F60：53/60、弃权3、FP2/24、Fake33/36、局部T9/18、局部FP4/42、未编辑局部对28/42、both36/60、IoU .3540/.3169、调用126、调查7509.5s；§14.139 focus8（8）：8/8、局部T3/4、FP1/4、both6/8、IoU .5496/.4944、调用21、1293.6s。本轮相对 C60：总体 +2、Fake +3、局部T +4、局部FP +1、未编辑局部对 -2、both +3、IoU 显著改善、调查调用 -3；相对 §14.130：总体持平、局部T +3、FP -1、both +4、IoU 提升。逐图 vs C60：总体新增判对 5（genimage Real 62b0de4a、41587e、columbia canonxt15e、081 ostrich orig、110 gecko e），丢失 3（genimage Real 3aac7d1b、51724a、016 orig）；局部新增 T 5（44747e、41587e、67476e、columbia canonxt15e、081 ostrich e），丢失 1（026e）；局部新增 FP 2（SD15 836、081 ostrich orig），移除 1（016 orig）；路径变化 16。
 - **正式 Base 配置与合并**：快判保持 §14.133；深判正式 Base = 调查 §14.138 配置 + 冻结后独立 synthesis `natural_report_v3`（prompt 1865 chars/`aad42ae1eeb5f3dd`，1024 tokens，单次无 Parser/重试/截断）；已按用户要求判断满足合并条件并正常 merge 到最新 main（保留实验分支与历史提交，无 PR），随后确认 main 与 origin/main 一致。后续按用户计划停止本轮，暂不启动 §14.112 原 200 张横向对比与 SFT。
 - **交付**：`full60/{batch1,batch2,run_config.json,README.md,analysis/...}`、`synthesis_v3/`、`analysis_v3/`、`review/index.html`；脚本 `run_independent_synthesis_14141.py`、`rerun_independent_synthesis_14141.py`、`compare_synthesis_v3_14141.py`、`analyze_full60_14141.py`、`render_14141_review.py`。全量测试 1933 passed/6 skipped/2 warnings。
+
+## 14. §14.142 正式 Base 200 图七组完整横向评测（2026-12-16 至 2026-12-17，实验分支 codex/base200-full-comparison，未合 main）
+
+### 14.1 范围、数据与配置
+
+- **基线/分支/目录**：从 `origin/main` `5d8e603a`（§14.141 正式 Base）建立 `codex/base200-full-comparison`；实验目录 `sft_data/base200_full_comparison_14142_20261216/`；只做评测与分析，未修改运行时策略、专家阈值、提示词、控制器，未启动 SFT，未合并 main。
+- **锁定 200 张**：复用 §14.112 `exp/base200-baseline-20261208` commit `3d684271` 的 `samples_200.json`（sha256 `1801031be2e1adbec25791d515ab97c206bcb782e7aed012ee197b34eb25c284`），GenImage/MNW/AutoSplice/Columbia/EditBench 各 40；Real 80/Fake 120；纯生成 60/真实底图编辑 40/生成底图再编辑 20；局部编辑 60/未编辑 140；四批各 50；真值/掩码仅离线评分，200 张不入训练集。
+- **七组**：A PROBE 单专家（score≥.5 总体）；B TruFor 单专家（§14.112 score≥.5 局部阳性、map≥.5 候选 bbox IoU≥.1 定位命中）；C PIM 单专家（无图级分数，异常图 map≥.5，不把峰值当总体真伪）；D 固定双专家（`FixedDualMLLM` 强制 probe→trufor，工具池仅两专家，正式深判+独立 synthesis）；E 固定三专家（强制 probe→trufor→pim，正式深判+独立 synthesis）；F 自主快判（fresh §14.133：Base `0c351dd0`、BF16/greedy/non-thinking、无 LoRA、1024、FIRST LOOK=false/fast_first_look=false/fast_real_guard=false/LAST CHECK=false/candidate_exclusion=false、三专家池、匿名路径、无独立 synthesis、schema 无局部字段）；G 自主深判（fresh §14.141：同 Base、FIRST LOOK=false、LAST CHECK=true、candidate_exclusion=true、调查2048、独立 synthesis `natural_report_v3` 1024）。
+- **缓存/配置**：本轮新建 fresh cache（ignored），每图 PROBE/TruFor/PIM 实际冷推理一次，batch1 `--fresh-cache` 且运行时核验 TruFor/PIM `cached=False`；不读取历史旧缓存；A/B/C 记录冷推理耗时，D/E/F/G 只读缓存，所有 MLLM 输出本轮新生成。D 因固定两工具提示 40,808 chars/`4822441f6425df4f`，E/G 三工具提示 44,569/`8270f418371e3fea`，F fast 27,754/`7d4bfa117fab7a84`（与历史一致）。实际硬件 RTX 4080 SUPER 32,760 MiB；历史对照为 RTX 4090 49,140 MiB。
+
+### 14.2 完成度、运行与工程
+
+- **完成度**：A/B/C/D/E/F/G 各 200/200，四批全完成，运行时/记录 failures=0。2026-12-16 13:09:22 CST 启动；batch1–3 自动完成并提交推送；batch4 于 2026-12-17 03:42 CST 中断在 G 47/50，08:44:50 CST 断点续跑完成 G 尾3、D50、E50；11:05:54 CST 全部完成并提交推送 `2a6f4ddf`；最终文档/分析随后提交推送实验分支。
+- **成本（实测与估算分列）**：A/B/C 单专家实测均值/中位/P95（s）：PROBE .79/.22/.69（4 个每批首样本约 28s 冷加载尖峰，其余中位 .22）、TruFor 7.63/7.34/10.78、PIM .33/.23/.65。D/E/F/G 缓存调查均值/P95：47.9/88.0、80.5/189.7、30.7/59.2、99.8/177.1；独立 synthesis 均值/P95：9.8/15.3、11.2/19.3、10.5/17.9（F N/A）；Agent 缓存全流程均值/中位/P95：57.8/54.9/101.6、91.8/72.6/201.6、30.7/23.2/59.2、110.4/102.6/185.7；无缓存估算均值/P95：66.2/109.1、100.5/208.7、35.4/67.7、118.8/193.3。模型轮次均值：D3.91/E4.96/F3.20/G4.89；调查+合成输入/输出 token 均值：D44590/1112、E65535/1592、F31308/632、G88584/2156；重试/截断/预算耗尽：D3/3/0、E39/37/1、F35/1/0、G22/17/1；标签一致性失败/证据检查失败：D0/6、E2/10、F0/19、G0/3；峰值显存 max/mean GB：D28.09/26.18、E31.99/28.94、F26.10/23.87、G29.54/27.78。
+- **独立 synthesis**：D 200/0/0、E 197/0/3（1 no_parseable_conclusion + 2 verdict_validation_failed 跳过）、G 200/0/0；完成样本冻结字段/证据链保持 200/200、197/197、200/200；引用准确率 .9969/1.0/1.0；自动缺陷 0/0/0、warning 12/0/6；术语泄漏样本 15/19/30；语义提示 3/7/11；平均中文字符 252.3/268.9/268.8。E 的 `eb_gen_048_cat__original` budget_exhausted；G 的 `eb_gen_073_dog__edited` budget_exhausted；E 2 例 verdict_validation_failed 为 `genimage__Real__c1fd7045-...` 与 `eb_gen_057_ostrich__edited`。
+
+### 14.3 七组结果总表
+
+| 组 | 总体正确/200 | 总体弃权 | 真图FP/80 | Fake检出/120 | 局部阳性(Tampered)/60 | 未编辑局部FP/140 | 未编辑局部正确/140 | 编辑局部弃权 | 局部P/R/F1 | 专家热图命中/60 | 最终Tampered子集IoU bbox/mask | 总体+局部同时正确 | 调用总数/均次 | 缓存全流程均值s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---|---:|---:|---:|
+| A PROBE 单专家 | 147 | 0 | 8 | 75 | — | — | — | — | — | — | — | — | — | 实际推理 .79 |
+| B TruFor 单专家 | — | — | — | — | 39 | 16 | 124 | 0 | .709/.650/.678 | 54 | .534/.453 (n39) | — | — | 实际推理 7.63 |
+| C PIM 单专家 | — | — | — | — | 59 | 121 | 19 | 0 | .328/.983/.492 | 49 | .514/.448 (n59) | — | — | 实际推理 .33 |
+| D 固定双专家深判 | 161 | 9 | 13 | 97 | 34 | 12 | 116 | 4（全部16） | .739/.567/.641 | 57（已调54） | .681/.608 (n34) | 136 | 400/2.00 | 57.8 |
+| E 固定三专家深判 | 154 | 3 | 28 | 102 | 44 | 39 | 89 | 5（全部17） | .530/.733/.615 | 57（已调57） | .680/.605 (n44) | 116 | 600/3.00 | 91.8 |
+| F 自主快判 | 160 | 16 | 10 | 95 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 323/1.615 | 30.7 |
+| G 自主深判 | 150 | 25 | 9 | 94 | 33 | 11 | 92 | 14（全部51） | .750/.550/.635 | 57（已调54） | .672/.604 (n33) | 109 | 417/2.085 | 110.4 |
+
+- A：纯生成 50/60、真实底图编辑 14/40、生成底图再编辑 11/20，P/R/F1 .904/.625/.739、BA .762、AUROC .8142、AP .8905、score 均值 .4201/中位 .1982；D 纯生成 49/60、真实底图编辑 36/40、生成底图再编辑 12/20；E 49/60、37/40、16/20；F 50/60、33/40、12/20；G 49/60、34/40、11/20。
+- 局部全部编辑 IoU：B .504/.445、C .514/.448、D .386/.345、E .499/.443、G .383/.345；最终Tampered+定位正确：D33/E40/G30（热图命中列为专家 map≥.5 候选框 IoU≥.1；Agent区域命中含保留候选 Uncertain 为 D33/E40/G31）。
+- 真实底图/生成底图编辑局部 Tampered：B 35/40、4/20；C 39/40、20/20；D 32/40、2/20；E 33/40、11/20；G 27/40、6/20。
+- 自主性：D 200/200 路径 probe>trufor（forced=2；LAST CHECK 139样本/161检查/0追调/结论变1）；E probe>trufor>pim（forced=3；PIM 200/200 主动复核、同区109、独立132；LAST CHECK 144/157/0/5）；F 首调 probe186/trufor12/pim2，路径 probe95/trufor12/probe>trufor59/probe>trufor>pim32/pim2，单双三 109/59/32，一次调用判对90，自主追调3/控制器反馈120，PIM 首调2/总34/复核32/同区16/独立0/verdict变化2/local0；G 首调 probe193/trufor7，路径 probe>trufor169/probe>trufor>pim24/trufor7，单双三7/169/24，一次调用判对7，自主追调2/控制器反馈215，PIM 首调0/总24/复核24/同区11/独立14/verdict0/local变化2；LAST CHECK 194样本/343检查/后追调214/结论变化93（closing_consistency62、coverage_review198、local_closing36、candidate_exclusion103、closing_gap41）。
+- 证据采纳：TruFor 高响应+高可靠最终 Tampered 率 D .561（32/57）、E .649（37/57）、G .456（26/57）；中低可靠 T/U/N D14/12/109、E45/16/74（+1 null）、G18/37/80；PIM 同区采纳 E65/109、G0/11；专家命中未判 Tampered 23/57、13/57、24/57；未编辑高响应过滤 D115/139、E88/139、G92/139；专家自身漏检均3；编辑漏判 D26=0+23+3、E16=0+13+3、G27=0+24+3（未调+已调未采纳+专家漏检）。
+
+### 14.4 研究问题结论
+
+1. **Agent 是否提升单专家总体/局部能力？** 总体上 D（161 vs A147，配对净胜+14，McNemar p=.0288）与 F（160 vs147，+13，p=.0241）显著优于 A PROBE；E +7（p=.41）、G +3（p=.761）不显著。局部上 Agent 精确率/FP 控制优于 PIM 单专家，但最终 Tampered 召回（D34/E44/G33）低于 PIM 59 与 TruFor 热图命中 54；最终 Tampered 子集 IoU .67–.68/.60–.61 高于单专家全编辑 IoU（.50/.44），说明 Agent 判 Tampered 时定位更准但更保守。
+2. **自主是否能减调用/耗时且保/升准确？** F 自主快判 1.615 次/30.7s 明显低于固定 D（2 次/57.8s）与 E（3 次/91.8s），总体 160 与 D161 持平（p=1.0）；G 自主深判 2.085 次/110.4s 比 E 少 183 次调用但耗时高于 E（因 LAST CHECK/复核与合成），总体 150、弃权 25，未同时省时与保准确。
+3. **第三专家 PIM 的互补价值？** 定位互补存在（TruFor∩PIM46、仅TruFor8、仅PIM3、并集57、共同漏检3），但接入 E 后 D→E 局部召回 34→44（+10）伴随局部FP 12→39（+27）、真图FP 13→28（+15）、总体 161→154（-7，p=.265）；PIM 高召回（59/60）但未编辑高响应 121/140，净收益被假阳性和采纳校准抵消。
+4. **深判相对快判多花成本买到什么？** F 160/200、弃权16、耗时30.7s；G 150/200、弃权25、110.4s（3.60x），额外成本主要换来局部 Tampered/定位与结构化报告/独立 synthesis，但总体下降、更多弃权与复核改判（LAST CHECK触发194/343、后追调214、结论变化93）；当前成本收益不划算。
+5. **主要瓶颈？** 证据采纳与最终裁决校准：三组专家自身漏检均3、未调用可命中0，漏判主体为已调用命中未采纳（23/13/24）；E 降低未采纳但过度判 Tampered导致局部/真图FP升高；不是专家能力或工具数量不足。
+6. **SFT 重点？** 优先做“已返回强局部证据但最终未判 Tampered/局部 Uncertain”的采纳与结案校准、真图/未编辑假响应过滤与拒答校准、PIM 同区/独立证据权衡、深判复核/追调预算与独立 synthesis 引用忠实度；保持 F 快判低调用低成本优势，不通过继续加长深判或增加专家调用获益。200 张不入训练集。
+
+### 14.5 与 §14.112 历史对照及差异
+
+- 历史来源 `exp/base200-baseline-20261208` commit `3d684271`，历史 Base `176b0368`、RTX4090；本轮 Base `5d8e603a`、RTX4080 SUPER；历史 fast/auto_deep/fixed_deep 三臂（无 D 双专家），历史 fast prompt 27754/`7d4bfa117fab7a84`、deep 40758/`58355f92451b7248`、deep max_new_tokens 1024；本轮 F fast prompt 同历史、E/G deep 44569/`8270f418371e3fea`/2048、冻结后独立 synthesis `natural_report_v3`/1024；历史固定组 `FixedThenQwen(allow_followup=False, 末尾附加固定序列完成提示)`，本轮 `FixedDualMLLM`（D 仅 probe/trufor 两工具池，E 三工具池）；证据路径同为锁定 manifest 的 `dataset/...jpg` 与匿名 image_map/evidence_id，历史缓存 `sft_data/five_dataset_200_20261208/cache` vs 本轮 fresh `sft_data/base200_full_comparison_14142_20261216/cache`；历史缺本轮自主性细分/采纳审计/stage_timing/token/重试字段，指标口径按本轮七组扩展，不能把差异归因单一机制。
+- 历史指标：fast 160/200（弃权19、真图FP10、Fake94、纯生成50/60、真实底图33/40、生成底图11/20、调用329、4271.2s）；auto_deep 156/200（弃权17、FP9、Fake93、局部T28、局部FP12、调用532、16045.8s）；fixed_deep 166/200（弃权2、FP15、Fake101、局部T50、局部FP42、调用600、11553.3s）。
+- 逐图得失（本轮 vs 历史映射臂）：F↔fast n200：总体新挽回8/新丢失8、新真图FP0/移除0、局部N/A；G↔auto_deep n200：总体新挽回11/丢失17、新真图FP3/移除3、新弃权17/移除9、局部新挽回10/丢失5、新局部FP8/移除9；E↔fixed_deep n200：总体新挽回6/丢失18、新真图FP13/移除0、新弃权3/移除2、局部新挽回5/丢失11、新局部FP17/移除20。逐图/案例见 `sft_data/base200_full_comparison_14142_20261216/{per_image.csv,cases.md,analysis.md}`。
+
+### 14.6 验证、交付与评审重点
+
+- **验证**：最终实验目录 `sft_data/base200_full_comparison_14142_20261216/` 下 `samples_200.json/csv`、`run_config.json`、`PROGRESS.md`、`run.log`、`progress_state.json`、`batch{1..4}/{experts,A_probe/../C_pim,D_fixed_dual,E_fixed_triple,F_fast,G_auto_deep}/{records*,traces,run_meta}`、`batch*/comparison/`、`analysis/` 全阶段快照、`reference_14112/`、根 `summary.json/per_image.csv/per_image.json/report.md/analysis.md/cases.md` 均存在；最终 `analyze_base200_14142.py` 重新生成 final 快照（n=200、failures=0）；脚本 `eval200_14142_common.py/run_experts200_14142.py/run_agent200_14142.py/run_base200_14142.py/analyze_base200_14142.py` py_compile 通过；全量 `pytest -q` **1933 passed, 6 skipped, 2 warnings in 91.59s**（退出码 0）；未修改运行时测试覆盖范围。
+- **改动清单**：仅新增评测脚本/配置/结果与更新文档（`plan.md` §14.142、`KNOWN_ISSUES.md` §T、本文件 §14、`claude_operation_log.md`）；运行时 `main.py`、`state_machine/`、`mllm/`、专家/阈值/提示/控制器未改；分支 `codex/base200-full-comparison` 已推送，main 未合并。
+- **评审重点**：①D/F 总体最高、F 更快无局部；E 高召回但真图FP28/80、局部FP39/140、3 合成跳过、重试/截断/显存高（31.99GB）；G 弃权25/200、局部弃权51、耗时3.6x，总体低于 D/E/F、略高于 A（+3，p=.761）；②PIM 互补定位存在但净收益被假阳性/采纳校准抵消，PIM 峰值不可作总体分数；③证据采纳瓶颈与同区强证据未采纳（23/13/24）；④独立 synthesis 引用准确但术语泄漏/语义提示残留（D15/3、E19/7、G30/11）；⑤历史对照配置/提示/证据路径/口径差异已注明，不能直接作为同配置增益；⑥实验分支等待用户审核，不合并 main。
+
+## 15. §14.142 统计口径修正与重生成报告（v2，2026-12-17，离线；实验分支 codex/base200-full-comparison，未合 main）
+
+- **范围**：复用 §14.142 已完成的 200 图七组原始 records、traces 与专家测量，离线重新统计，**未重新推理**；未修改 `main.py`/`state_machine/`/`mllm/`/专家/阈值/提示/控制器，未开展专项错例分析、SFT或千图评测，不合并 main。旧版统计与脚本保留于 `sft_data/base200_full_comparison_14142_20261216/legacy_v1_14142/`（含 legacy_final/ 与 v1 脚本）及 `scripts/analyze_base200_14142_v1.py`；更新 `scripts/analyze_base200_14142.py`（v2）。
+- **修正内容**：①无效裁决/无可解析/运行失败按总分母200拆出 correct/error/active_abstain/protocol_failure/runtime_failure；无效裁决保留原始输出，不计正确、不计有效错误、不计模型主动弃权，单列原因；②删除原“总/局”混列表，独立生成五数据集表1总体、表2局部、表3总体+局部同时判对、表4定位命中与IoU，全部标实际分子/分母、不适用标N/A；③PROBE总体真假与整图AI生成来源检测分列；TruFor图级异常分数判定与异常图定位分开；PIM map>=0.5统一称“存在高响应区域”，正式局部裁决/F1/最终Tampered子集N/A，单列编辑高响应覆盖/未编辑比例/高响应面积/峰值/定位；④统一定位主分母=全部60编辑图，无有效预测区域/无效裁决IoU=0，阈值bbox IoU>=0.1，分列专家原始热图命中、Agent实际调用专家热图命中、Agent输出区域命中、最终Tampered+定位正确、全部编辑IoU、非空区域IoU、最终Tampered子集IoU；⑤自主调用按控制器事件+trace全量消息与Parser重分类，区别模型自主首调/补测、控制器复核建议后模型自选、控制器协议纠错要求后动作、固定程序安排、重复请求跳过/不可用/失败/拒绝/实际执行，无法可靠区分单列（本轮0）；⑥提供 v1→v2 指标差异表并说明结论影响。
+- **修正后七组总表（总分母200；B/C无总体裁决N/A）**：
+
+| 组 | 总体正确 | 总体错误 | 主动弃权 | 协议失败 | 运行失败 | 真图FP/80 | Fake检出/120 | 局部TP/60 | 未编辑局部FP/140 | 局部正确/错误/主动弃权/协议失败 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| A PROBE | 147 | 53 | 0 | 0 | 0 | 8 | 75 | N/A | N/A | N/A |
+| B TruFor | N/A | N/A | N/A | N/A | N/A | N/A | N/A | 39（图级score判定） | 16 | 163/37/0/0（图级score判定） |
+| C PIM | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A（高响应覆盖59/60） | N/A（高响应未编辑121/140） | N/A（非正式裁决） |
+| D 固定双专家 | 161 | 30 | 9 | 0 | 0 | 13 | 97 | 34 | 12 | 150/34/16/0 |
+| E 固定三专家 | 153 | 42 | 2 | 3 | 0 | 28 | 102 | 43 | 38 | 132/49/16/3 |
+| F 自主快判 | 160 | 24 | 16 | 0 | 0 | 10 | 95 | N/A | N/A | N/A |
+| G 自主深判 | 150 | 25 | 25 | 0 | 0 | 9 | 94 | 33 | 11 | 125/24/51/0 |
+
+- **无效裁决明细（E组3例，原始输出保留）**：`eb_gen_048_cat__original`（no_parseable_conclusion，raw Uncertain/None，v1主动弃权→v2协议失败）；`genimage__Real__c1fd7045-df08-401c-826d-0d3705a2bec6__q95`（verdict_validation_failed，raw Real/Tampered，v1总体正确+局部FP→v2协议失败）；`eb_gen_057_ostrich__edited`（verdict_validation_failed，raw Real/Tampered；校验曾因local_tampered_overall_not_fake纠正，最终budget_exhausted失败；v1局部TP+定位命中→v2协议失败）。运行失败0。
+- **定位统一结果（全部60编辑图为主分母）**：B专家原始命中54/60、全编辑IoU .5037/.4445、非空n60 .5037/.4445；C PIM原始命中49/60、全编辑IoU .5054/.4405、非空n59 .5140/.4479；D专家原始57/已调54/Agent区域33/最终Tampered+定位33、全编辑IoU .3861/.3447、非空n34 .6814/.6082、最终子集n34 .6814/.6082；E专家原始57/已调57/Agent区域39/最终Tampered+定位39、全编辑IoU .4880/.4336、非空n43 .6809/.6050、最终子集n43 .6809/.6050；G专家原始57/已调54/Agent区域31/最终Tampered+定位30、全编辑IoU .3833/.3446、非空n35 .6570/.5908、最终子集n33 .6717/.6039。G中1例Uncertain保留候选（未命中）计入输出区域命中/全编辑/非空IoU但不计入最终Tampered子集/最终Tampered+定位正确；另1例有效Not tampered但保留候选且命中（`eb_gen_018_letter_style_real__edited`）同样计入Agent输出区域命中但不计入最终Tampered+定位正确，解释31 vs 30。
+- **单专家分列要点**：A PROBE总体真假147/200（AUROC .8142/AP .8905），整图AI生成来源（AI-generated80/Real120）TP61/FP22/FN19/TN98、准确率.7950、P/R/F1 .735/.762/.749、BA .7896、AUROC/AP .8900/.8155；B图级异常分数>=.5判定TP39/FP16/FN21/TN124（正确163/200）与异常图定位54/60分列；C PIM存在高响应区域覆盖59/60、未编辑121/140、面积均值.1703/.0642、峰值均值.9511/.8127、定位49/60。
+- **自主调用事件复核**：D固定程序400请求/400执行；E固定程序600/600 + 1次协议/格式显式纠错后probe重复请求（跳过，0执行），总请求601/执行600/重复跳过1；F自主首调200、自主补测3、控制器复核建议后模型自选120（fast_real_review86/local_review_hint31/preclose3）；G自主首调200、自主补测2、复核建议后自选214（LAST CHECK209+local_review_hint5）、协议/格式显式纠错后动作1；不可用0/失败0/协议拒绝0/只写拒绝0/无法可靠区分0；malformed/未闭合协议轮E7/G2单列；逐样本事件执行序列与executed_order 0不匹配；控制器明确指定具体专家调用0。旧v1“按上一条System反馈”F120实为120次复核建议后模型自选，G215=214复核建议后自选+1显式纠错要求（非控制器强制指定工具）。
+- **v1→v2差异与结论影响**：见 `report.md` §10、`v1_v2_diff.md/json`（最终45项数值/新增分类差异，含BA统一口径）。E总体正确154→153、主动弃权3→2、错误43→42、协议失败0→3、准确率.770→.765、确定准确率.7817→.7846、覆盖率.985→.975、BA .750→.7437（统一BA后）；E局部TP44→43、FP39→38、主动弃权全部17→16、错误50→49、协议失败0→3、精度.5301→.5309、召回.7333→.7167、F1 .6154→.6099、BA .7274→.6762（统一BA后）、局部正确133→132；E定位命中/最终Tampered+定位40→39、全编辑IoU .4987/.4434→.4880/.4336、最终子集n44→43 IoU .6801/.6046→.6809/.6050；C全编辑IoU主口径.514/.4479→.5054/.4405；E相关配对检验与历史逐图计数微调；其余A/B/D/F/G数值不变。**结论未改变**：D/F总体最高、E高召回高假阳性且3协议失败、G高弃权/高成本、PIM互补定位存在但净收益被假阳性/采纳抵消、主要瓶颈为证据采纳与最终裁决校准、F快判成本最低且深判相对快判成本收益不划算。
+- **验证与交付**：`scripts/analyze_base200_14142.py`（v2）重新生成根目录 `summary.json/per_image.csv/json/report.md/analysis.md/cases.md/v1_v2_diff.md/json/PROGRESS.md` 与 `analysis/final_corrected/`并更新 `analysis/final/`、分批comparison；旧版完整保留 `legacy_v1_14142/`；`scripts/analyze_base200_14142_v1.py`保留旧脚本。5个评测脚本 py_compile 通过；全量 `pytest -q` **1933 passed, 6 skipped, 2 warnings in 97.16s**；原始200图未重跑、运行时未改；分支 `codex/base200-full-comparison` 提交推送，未合并 main，等待评审。
+
+
+### 15.1 Balanced Accuracy统一口径与正式 Base 200 图开发评测基线（2026-12-17，合并main）
+
+- **BA口径统一**：TPR（正类召回）与TNR（负类召回）均以对应真值全部样本为分母，主动弃权/协议失败/运行失败均保留在分母中；确定答案准确率与覆盖率继续单列。最终总体BA：A .7625、D .8042（TPR .8083/TNR .8000）、E .7437（.8500/.6375）、F .8021（.7917/.8125）、G .7417（.7833/.7000）；局部BA：B .7679（TP .6500/TNR .8857）、D .6976（.5667/.8286）、E .6762（.7167/.6357）、G .6036（.5500/.6571）。统计版本 `v2.1_corrected_ba`；v1→最终差异表45项；BA前的V2快照保留于 `legacy_v2_pre_ba_14142/`，v1保留于 `legacy_v1_14142/`。
+- **正式基线范围与合并**：将评测脚本（`scripts/eval200_14142_common.py`、`run_experts200_14142.py`、`run_agent200_14142.py`、`run_base200_14142.py`、`analyze_base200_14142.py`（v2.1）、`analyze_base200_14142_v1.py`）、最终修正版统计/逐图对照/报告（`summary.json`、`per_image.csv`、`per_image.json`、`report.md`、`analysis.md`、`cases.md`、`v1_v2_diff.*`、`PROGRESS.md`、`run_config.json`、`samples_200.json/csv`、小体积legacy副本）及相关文档合入main并推送 `origin/main`；无PR，保留实验分支 `codex/base200-full-comparison` 与全部历史提交。大体积原始records/traces、专家缓存与图片/掩码保留在原实验分支，main通过 `sft_data/base200_full_comparison_14142_20261216/DATA_SOURCES.md` 记录原始分支、提交及数据路径。正式登记为 **Base 200图开发评测基线**（七组200图，v2.1统计口径；E总体153/200、错误42、主动弃权2、协议失败3、运行失败0；局部TP43、FP38、主动弃权16、协议失败3）。
+- **验证**：分析脚本离线重生成200/200七组统计与报告；py_compile通过；全量pytest基线跑仍为1933 passed/6 skipped/2 warnings（此前v2代码验证97.16s；本轮仅统计与文档更新，未改运行时）。后续从合并main新建 `codex/deep-abstention-diagnosis` 进行§14.143诊断，本轮停在诊断阶段，不实施修复/新评测/SFT/千图。

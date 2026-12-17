@@ -1,0 +1,82 @@
+{
+  "schema": "base200_run_config/1",
+  "created_at": "2026-12-08T14:41:23",
+  "branch": "exp/base200-baseline-20261208",
+  "base_commit": "176b03689b7269a1c3c2bc51d95110fa92577dd6",
+  "samples": "sft_data/five_dataset_200_20261208/samples_200.json",
+  "samples_sha256": "1801031be2e1adbec25791d515ab97c206bcb782e7aed012ee197b34eb25c284",
+  "n": 200,
+  "batches": 4,
+  "batch_rule": "50 images per batch; 10 per dataset; each dataset 5+5 class balance",
+  "model": {
+    "name": "Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "dtype": "bfloat16",
+    "inference_mode": "non-thinking",
+    "decoding": "greedy",
+    "do_sample": false,
+    "temperature": 0.0,
+    "max_new_tokens": 1024,
+    "adapter": null
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "memory_mib": 49140
+  },
+  "arms": {
+    "fast": {
+      "request_mode": "fast",
+      "tools": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "first_look": false,
+      "fast_first_look": false,
+      "fast_real_guard": false,
+      "last_check": false,
+      "candidate_exclusion": false
+    },
+    "auto_deep": {
+      "request_mode": "deep",
+      "tools": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "first_look": false,
+      "last_check": true,
+      "candidate_exclusion": true
+    },
+    "fixed_deep": {
+      "request_mode": "deep",
+      "tools": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "first_look": false,
+      "last_check": true,
+      "candidate_exclusion": true,
+      "fixed_calls": [
+        "probe",
+        "trufor",
+        "pim"
+      ],
+      "allow_followup": false
+    }
+  },
+  "experts": {
+    "tools": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_threshold": 0.5,
+    "trufor_threshold": 0.5,
+    "pim_map_threshold": 0.5,
+    "cache_dir": "sft_data/five_dataset_200_20261208/cache",
+    "probe_cache": "precomputed once per image in experts/batch*/probe_cache.json"
+  },
+  "truth_and_masks": "offline scoring only"
+}
