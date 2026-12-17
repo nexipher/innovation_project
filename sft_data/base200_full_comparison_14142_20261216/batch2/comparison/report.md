@@ -173,6 +173,24 @@
       "score_auroc_fake_diagnostic": 0.7517,
       "map_has_high_edited": 15,
       "map_has_high_unedited_fp": 34,
+      "map_high_fraction_edited": {
+        "n": 15,
+        "mean": 0.2385,
+        "median": 0.2321,
+        "p95": 0.5951,
+        "min": 0.0229,
+        "max": 0.5951,
+        "total": 3.578
+      },
+      "map_high_fraction_unedited": {
+        "n": 35,
+        "mean": 0.0652,
+        "median": 0.022,
+        "p95": 0.3113,
+        "min": 0.0,
+        "max": 0.3495,
+        "total": 2.283
+      },
       "unedited_high_fraction": {
         "n": 35,
         "mean": 0.0652,
@@ -181,6 +199,53 @@
         "min": 0.0,
         "max": 0.3495,
         "total": 2.283
+      },
+      "map_peak_edited": {
+        "n": 15,
+        "mean": 0.9768,
+        "median": 0.9941,
+        "p95": 1.0,
+        "min": 0.8816,
+        "max": 1.0,
+        "total": 14.652
+      },
+      "map_peak_unedited": {
+        "n": 35,
+        "mean": 0.9042,
+        "median": 0.9503,
+        "p95": 0.997,
+        "min": 0.2516,
+        "max": 0.9987,
+        "total": 31.646
+      },
+      "trufor_high_response_edited_n": 15,
+      "trufor_high_response_unedited_n": 34,
+      "trufor_high_response_confidence_mean": {
+        "n": 49,
+        "mean": 0.5458,
+        "median": 0.5313,
+        "p95": 0.9163,
+        "min": 0.1506,
+        "max": 0.9885,
+        "total": 26.746
+      },
+      "trufor_high_response_confidence_mean_edited": {
+        "n": 15,
+        "mean": 0.6513,
+        "median": 0.6063,
+        "p95": 0.9885,
+        "min": 0.4063,
+        "max": 0.9885,
+        "total": 9.769
+      },
+      "trufor_high_response_confidence_mean_unedited": {
+        "n": 34,
+        "mean": 0.4993,
+        "median": 0.5075,
+        "p95": 0.7907,
+        "min": 0.1506,
+        "max": 0.8495,
+        "total": 16.977
       },
       "trufor_pim_complementarity": {
         "edited_n": 15,

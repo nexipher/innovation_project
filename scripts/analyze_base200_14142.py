@@ -457,8 +457,36 @@ def _local_metrics(rows: list[dict], group: str) -> dict:
             1 for r, e in edited if e.get("map_has_high"))
         base["map_has_high_unedited_fp"] = sum(
             1 for r, e in unedited if e.get("map_has_high"))
-        base["unedited_high_fraction"] = _stats(
+        base["map_high_fraction_edited"] = _stats(
+            [e.get("high_fraction") for _, e in edited])
+        base["map_high_fraction_unedited"] = _stats(
             [e.get("high_fraction") for _, e in unedited])
+        base["unedited_high_fraction"] = base["map_high_fraction_unedited"]
+        base["map_peak_edited"] = _stats(
+            [e.get("peak") for _, e in edited])
+        base["map_peak_unedited"] = _stats(
+            [e.get("peak") for _, e in unedited])
+
+        def _rel(rows_subset):
+            vals = []
+            for _, e in rows_subset:
+                rs = e.get("region_summary") or {}
+                v = rs.get("high_response_confidence_mean")
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    vals.append(float(v))
+            return _stats(vals)
+
+        base["trufor_high_response_edited_n"] = sum(
+            1 for _, e in edited
+            if (e.get("region_summary") or {}).get(
+                "has_significant_high_response"))
+        base["trufor_high_response_unedited_n"] = sum(
+            1 for _, e in unedited
+            if (e.get("region_summary") or {}).get(
+                "has_significant_high_response"))
+        base["trufor_high_response_confidence_mean"] = _rel(entries)
+        base["trufor_high_response_confidence_mean_edited"] = _rel(edited)
+        base["trufor_high_response_confidence_mean_unedited"] = _rel(unedited)
     if group == "C_pim":
         base["map_has_high_edited"] = sum(
             1 for r, e in edited if e.get("map_has_high"))
@@ -939,6 +967,8 @@ def _build_rows(exp_dir: Path, samples: list[dict], through_batch: int,
                 "report": rec.get("report"),
                 "synthesis": rec.get("synthesis"),
                 "synthesis_status": rec.get("synthesis_status"),
+                "synthesis_failure_reason": rec.get(
+                    "synthesis_failure_reason"),
                 "synthesis_context_version": rec.get(
                     "synthesis_context_version"),
                 "certainty": rec.get("certainty"),
@@ -1345,6 +1375,14 @@ def _synthesis_audit(rows: list[dict], group: str) -> dict:
                     for _, e in entries)
     evidence_ok = sum(bool(e.get("synthesis_evidence_chain_preserved"))
                       for _, e in entries)
+    completed_entries = [(r, e) for r, e in entries
+                         if e.get("synthesis_status") == "completed"]
+    completed_frozen_ok = sum(
+        bool(e.get("synthesis_frozen_fields_preserved"))
+        for _, e in completed_entries)
+    completed_evidence_ok = sum(
+        bool(e.get("synthesis_evidence_chain_preserved"))
+        for _, e in completed_entries)
     finding_counts = Counter()
     defects = warnings = 0
     jargon_samples = []
@@ -1353,7 +1391,7 @@ def _synthesis_audit(rows: list[dict], group: str) -> dict:
     bbox_total = bbox_unsupported = 0
     percent_total = percent_unsupported = 0
     cjk_lengths = []
-    for r, e in entries:
+    for r, e in completed_entries:
         text = e.get("synthesis") or ""
         cjk_lengths.append(len(re.findall(r"[一-鿿]", text)))
         trace = _load_trace(e)
@@ -1410,6 +1448,10 @@ def _synthesis_audit(rows: list[dict], group: str) -> dict:
     return {
         "applicable": True, "status": "ok", "n": len(entries),
         "status_counts": dict(status_counts),
+        "skipped_reasons": dict(Counter(
+            str(e.get("synthesis_failure_reason"))
+            for _, e in entries
+            if e.get("synthesis_status") not in (None, "completed"))),
         "completed": completed,
         "failed": status_counts.get("failed", 0),
         "skipped_invalid_verdict": status_counts.get(
@@ -1417,8 +1459,16 @@ def _synthesis_audit(rows: list[dict], group: str) -> dict:
         "success_rate": round(completed / len(entries), 4),
         "frozen_fields_preserved": frozen_ok,
         "frozen_fields_preserved_rate": round(frozen_ok / len(entries), 4),
+        "completed_frozen_fields_preserved": completed_frozen_ok,
+        "completed_frozen_fields_preserved_rate": round(
+            completed_frozen_ok / len(completed_entries), 4)
+        if completed_entries else None,
         "evidence_chain_preserved": evidence_ok,
         "evidence_chain_preserved_rate": round(evidence_ok / len(entries), 4),
+        "completed_evidence_chain_preserved": completed_evidence_ok,
+        "completed_evidence_chain_preserved_rate": round(
+            completed_evidence_ok / len(completed_entries), 4)
+        if completed_entries else None,
         "call_attempts": sum(int(e.get("synthesis_call_attempts") or 0)
                              for _, e in entries),
         "retries": sum(int(e.get("synthesis_retry_count") or 0)
@@ -1427,6 +1477,7 @@ def _synthesis_audit(rows: list[dict], group: str) -> dict:
                          for _, e in entries),
         "avg_cjk_chars": round(statistics.mean(cjk_lengths), 1)
         if cjk_lengths else None,
+        "avg_cjk_chars_denominator": len(cjk_lengths),
         "numeric_claims_total": numeric_total,
         "numeric_claims_supported": numeric_supported,
         "bbox_claims_total": bbox_total,
@@ -1603,7 +1654,9 @@ def _mcnemar_exact(b: int, c: int) -> float:
         return 1.0
     k = min(b, c)
     tail = sum(math.comb(n, i) for i in range(0, k + 1)) / (2 ** n)
-    return round(min(1.0, 2.0 * tail), 6)
+    # Keep precision for tiny exact two-sided p values instead of rounding
+    # them down to 0.0 in the summary table.
+    return float(f"{min(1.0, 2.0 * tail):.10g}")
 
 
 def _paired_tests(rows: list[dict], metric: str) -> list[dict]:
@@ -1753,6 +1806,9 @@ def _historical_comparison(exp_dir: Path, rows: list[dict]) -> dict:
         "historical_fixed_deep_wrapper": "run_deep_eval7.FixedThenQwen(allow_followup=False, 末尾附加固定工具序列完成提示)",
         "new_fixed_wrapper": "mllm.fixed_dual.FixedDualMLLM（无末尾附加提示；D 仅两工具池，E 三工具池）",
         "controller_policy_base": "当前 main 正式 Base 5d8e603a vs 历史 176b0368；提示词/证据包/LAST CHECK/标签一致性/报告层均有后续演化，比较需按同口径注明差异",
+        "historical_evidence_paths": "同一锁定 samples_200.json（sha256 1801031b…）：样本 path 字段均为 dataset/...jpg；trace image_path 为绝对 dataset 路径，证据条目使用匿名 image_map/evidence_id；专家缓存位于 sft_data/five_dataset_200_20261208/cache",
+        "new_evidence_paths": "复用同一 samples_200.json 与样本/掩码/匿名证据路径；本轮专家缓存为全新 sft_data/base200_full_comparison_14142_20261216/cache（未复用历史缓存）；deep 证据包/报告层使用当前 Base 5d8e603a（3 工具提示 44,569 chars；D 固定双专家为 2 工具 40,808 chars）",
+        "historical_metric_differences": "历史 §14.112：fast/auto_deep/fixed_deep；无 D 固定双专家臂、无冻结裁决后的独立 natural_report_v3 synthesis；历史 fixed_deep 为三专家固定；历史记录缺少本轮扩展的自主性细分/采纳审计/stage_timing/token/格式重试等字段，指标口径按本轮七组扩展（D/E/F/G 自主性、采纳归因、McNemar、synthesis 审计），数值不可直接等同于同口径增益",
         "historical_metrics": hist_summary.get("metrics", {}),
         "historical_experts": hist_summary.get("experts", {}),
         "historical_summary_overall": {
@@ -1789,13 +1845,13 @@ def _make_cases(rows: list[dict], summary: dict) -> str:
                     or it.get("new_real_fp") != it.get("hist_real_fp")
                     or it.get("new_abstain") != it.get("hist_abstain")):
                 interesting.append(it)
-        for it in interesting[:40]:
+        for it in interesting[:100]:
             lines.append(
                 f"- `{it['sample_id']}` [{it['dataset']}] truth={it['truth']}/"
                 f"{it['truth_local']}: 新={it['new_verdict']}/{it['new_local']} "
                 f"历史={it['hist_verdict']}/{it['hist_local']}")
-        if len(interesting) > 40:
-            lines.append(f"- …其余 {len(interesting) - 40} 条见 per_image.json")
+        if len(interesting) > 100:
+            lines.append(f"- …其余 {len(interesting) - 100} 条见 per_image.json")
         lines.append("")
     # Expert-missed, unadopted, filtered, and single-expert contradicting cases.
     lines += ["## 2. 证据采纳与专家互补案例", ""]
@@ -1839,6 +1895,48 @@ def _make_cases(rows: list[dict], summary: dict) -> str:
               and not r["expert"].get("expert_any_map_hit")]
     lines.append(f"- TruFor/PIM 均未定位命中的编辑图（{len(missed)}）："
                  + "，".join(missed[:80]))
+    lines += ["", "## 4. 逐图弃权、真图FP、局部误报与漏判清单", ""]
+    for g in OVERALL_GROUPS:
+        if m := summary["metrics"][g]["overall"]:
+            if m.get("status") != "ok":
+                continue
+            abst = [r["sample_id"] for r in rows
+                    if r["groups"].get(g, {}).get("available")
+                    and r["groups"][g].get("overall_pred") in ABSTAIN_LABELS]
+            fp = [r["sample_id"] for r in rows
+                  if r["truth"] == "Real"
+                  and (r["groups"].get(g) or {}).get("overall_pred") == "Fake"]
+            fn = [r["sample_id"] for r in rows
+                  if r["truth"] == "Fake"
+                  and (r["groups"].get(g) or {}).get("overall_pred") == "Real"]
+            lines.append(
+                f"- {GROUP_LABELS[g]} 总体弃权({len(abst)})："
+                + ("，".join(abst[:80]) or "无")
+                + f"；真图FP({len(fp)})：" + ("，".join(fp[:60]) or "无")
+                + f"；Fake漏检({len(fn)})：" + ("，".join(fn[:60]) or "无"))
+    for g in LOCAL_GROUPS:
+        m = summary["metrics"][g]["local"]
+        if m.get("status") != "ok":
+            continue
+        abst = [r["sample_id"] for r in rows
+                if r["truth_local"] == "Tampered"
+                and (r["groups"].get(g) or {}).get("local_pred") in ABSTAIN_LABELS]
+        fp = [r["sample_id"] for r in rows
+              if r["truth_local"] != "Tampered"
+              and (r["groups"].get(g) or {}).get("local_pred") == "Tampered"]
+        fn = [r["sample_id"] for r in rows
+              if r["truth_local"] == "Tampered"
+              and (r["groups"].get(g) or {}).get("local_pred") == "Not tampered"]
+        retained = [r["sample_id"] for r in rows
+                    if r["truth_local"] == "Tampered"
+                    and (r["groups"].get(g) or {}).get("local_pred") == "Uncertain"
+                    and (r["groups"].get(g) or {}).get("suspicious_region_count", 0) > 0]
+        lines.append(
+            f"- {GROUP_LABELS[g]} 局部：编辑弃权({len(abst)})："
+            + ("，".join(abst[:60]) or "无")
+            + f"；未编辑局部FP({len(fp)})：" + ("，".join(fp[:60]) or "无")
+            + f"；编辑Not tampered漏判({len(fn)})：" + ("，".join(fn[:60]) or "无")
+            + f"；Uncertain保留候选({len(retained)})：" + ("，".join(retained[:40]) or "无"))
     return "\n".join(lines) + "\n"
 
 
@@ -1871,6 +1969,7 @@ def _build_report(summary: dict) -> tuple[str, str]:
         "深判 max_new_tokens=2048，独立 synthesis max_new_tokens=1024；"
         "所有 MLLM 输出本轮新生成，专家原始输出每图 fresh 推理一次后供缓存读取。",
         f"- 环境：{summary['environment'].get('gpu')}",
+        f"- 运行时/记录失败：{len(summary.get('failures') or [])}；弃权与 synthesis 跳过/失败按正式口径在分母中保留并单列。",
         "",
         "## 1. 总体真假判定（总体正确/200、Fake 检出/120、Real 正确/80、Real FP/80、弃权率、P/R/F1/BA、确定样本准确率与覆盖率、三类编辑/生成检测）",
         "",
@@ -1905,13 +2004,13 @@ def _build_report(summary: dict) -> tuple[str, str]:
     lines += [
         "## 2. 局部编辑与定位",
         "",
-        "| 组 | 编辑Tampered/60 | 未编辑局部FP/140 | 未编辑局部正确/140 | 局部弃权(编辑) | P/R/F1 | 局部专家覆盖 | 热图定位命中(编辑) | 全部编辑bbox/mask IoU | 最终Tampered子集bbox/mask IoU | 最终Tampered+定位正确 | 总体+局部同时正确 |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| 组 | 编辑局部阳性(Tampered)/60 | 未编辑局部FP/140 | 未编辑局部正确/140 | 局部弃权(编辑) | P/R/F1 | 局部专家覆盖 | 专家热图命中(编辑) | 已调用专家热图命中(编辑) | Agent区域定位命中(编辑) | 最终Tampered+定位正确/60 | 全部编辑bbox/mask IoU | 最终Tampered子集bbox/mask IoU | 总体+局部同时正确 | 真实底图/生成底图编辑Tampered |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for g in LOCAL_GROUPS:
         x = m[g]["local"]
         if x.get("status") != "ok":
-            lines.append(f"| {GROUP_LABELS[g]} | — | — | — | — | — | — | — | — | — | — | — |")
+            lines.append(f"| {GROUP_LABELS[g]} | — | — | — | — | — | — | — | — | — | — | — | — | — | — |")
             continue
         both = (f"{sum(1 for r in summary['_rows'] if r['groups'].get(g,{}).get('both_correct'))}/{x['n_available']}"
                 if g in ("D_fixed_dual", "E_fixed_triple", "G_auto_deep") else "—")
@@ -1921,23 +2020,38 @@ def _build_report(summary: dict) -> tuple[str, str]:
         iou_fin = (f"{_fmt(x['final_tampered_subset_iou_bbox_mean'])}/"
                    f"{_fmt(x['final_tampered_subset_iou_mask_mean'])}"
                    f" (n={x['final_tampered_subset_n']})")
+        if g in ("B_trufor", "C_pim"):
+            expert_hit = f"{x['edited_localization_hit']}/{x['edited_n']}"
+            called_hit = f"{x['edited_localization_hit']}/{x['edited_n']}"
+            agent_region_hit = "—"
+            expected_sep = (f"{x['real_base_edited_detected']}/{x['real_base_edited_n']}/"
+                            f"{x['generated_base_edited_detected']}/{x['generated_base_edited_n']}")
+        else:
+            expert_hit = f"{x.get('expert_heatmap_hit_edited', 0)}/{x['edited_n']}"
+            called_hit = f"{x.get('called_expert_heatmap_hit_edited', 0)}/{x['edited_n']}"
+            agent_region_hit = f"{x['edited_localization_hit']}/{x['edited_n']}"
+            expected_sep = (f"{x['real_base_edited_detected']}/{x['real_base_edited_n']}/"
+                            f"{x['generated_base_edited_detected']}/{x['generated_base_edited_n']}")
         lines.append(
             f"| {GROUP_LABELS[g]} | {x['edited_detected']}/{x['edited_n']} | "
             f"{x['local_false_positive']}/{x['unedited_n']} | "
             f"{x['unedited_local_correct']}/{x['unedited_n']} | "
             f"{x['local_abstain_edited']} | {prf} | "
-            f"{_fmt(x['local_expert_coverage'])} | {x['edited_localization_hit']}/{x['edited_n']} | "
-            f"{iou_all} | {iou_fin} | "
-            f"{x['final_tampered_and_localization_correct']}/{x['edited_n']} | {both} |")
+            f"{_fmt(x['local_expert_coverage'])} | {expert_hit} | {called_hit} | "
+            f"{agent_region_hit} | "
+            f"{x['final_tampered_and_localization_correct']}/{x['edited_n']} | "
+            f"{iou_all} | {iou_fin} | {both} | {expected_sep} |")
     lines += ["",
+              "- 局部指标口径：B TruFor 用图级 score>=0.5 作局部阳性决策（§14.112）；C PIM 用异常图 map>=0.5 has_high 作局部阳性决策（无原生图级分数）；D/E/G 为最终 local_manipulation=Tampered。"
+              "`专家热图命中(编辑)` 是专家 map>=0.5 候选框 bbox IoU>=0.1 的编辑图数（B/C 自身热图；D/E/G 为 TruFor/PIM 任一命中）；`已调用专家热图命中` 限定 Agent 实际调用到的专家；"
+              "`Agent区域定位命中` 为编辑图最终 suspicious_regions（含保留候选的 Uncertain）bbox IoU>=0.1 数量；`最终Tampered+定位正确` 还在最终 Tampered 的编辑图上统计命中，二者分开保留。",
               "- `全部编辑 IoU` 按 §14.112 区域方法：Agent 输出 suspicious_regions 归一化 1000 坐标，"
               "空区域按 0 计入；B/C 使用 map>=0.5 高响应对应候选框，"
               "保留原 §14.112 的“非空候选均值”口径并另在 summary 给出 zero-imputed 值。",
               "- `最终Tampered子集 IoU` 限定最终 local_manipulation=Tampered 的编辑图；"
               "若最终 Uncertain 仍保留 suspicious_regions，其候选框计入全部编辑 IoU 但不计入最终 Tampered 子集；"
               "本表相关 Uncertain 保留候选数见 summary 各组的 `uncertain_with_retained_regions`。",
-              "- 专家热图定位命中与 Agent 最终定位命中分开统计：前者是专家 map>=0.5 候选框 bbox IoU>=0.1；"
-              "后者是 Agent 最终 Tampered 且输出区域 bbox IoU>=0.1。",
+              "- `真实底图/生成底图编辑Tampered` 列为 `真实底图编辑命中/40 / 生成底图编辑命中/20`。",
               ""]
     # per dataset table
     lines += ["## 3. 五数据集对照", "",
@@ -1959,6 +2073,38 @@ def _build_report(summary: dict) -> tuple[str, str]:
             f"{loc('B_trufor')} | {loc('C_pim')} | {loc('D_fixed_dual')} | "
             f"{loc('E_fixed_triple')} | {ov('F_fast')} | {loc('G_auto_deep')} |")
     lines += ["", "> D/E/G 的局部栏为 编辑图Tampered/未编辑图局部FP；A/F 无局部判定。", ""]
+    lines += ["### 3.1 单专家按数据集响应强度、可靠性与定位", "",
+              "| 数据集 | n | B 编辑/未编辑 n | B 局部T / FP | B 定位命中/编辑 | B 编辑/未编辑显著高响应样本数 | B 未编辑高响应面积均值 | B TruFor 高响应可靠性均值(编辑/未编辑) | C 局部T / FP | C 定位命中/编辑 | C 编辑/未编辑高响应面积均值 | C 编辑/未编辑峰值均值 |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for ds, d in summary["per_dataset"].items():
+        b = (d.get("local") or {}).get("B_trufor") or {}
+        c = (d.get("local") or {}).get("C_pim") or {}
+        if b.get("status") != "ok" or c.get("status") != "ok":
+            lines.append(f"| {ds} | {d['n']} | — | — | — | — | — | — | — | — | — | — |")
+            continue
+        def _m(dct, key):
+            v = dct.get(key)
+            if isinstance(v, dict) and v.get("n", 0) > 0:
+                return _fmt(v.get("mean"), 4)
+            return "—"
+        def _ratio(num, den):
+            return f"{num}/{den}" if den else "—"
+        lines.append(
+            f"| {ds} | {d['n']} | {b.get('edited_n', 0)}/{b.get('unedited_n', 0)} | "
+            f"{b.get('edited_detected', 0)}/{b.get('local_false_positive', 0)} | "
+            f"{b.get('edited_localization_hit', 0)}/{b.get('edited_n', 0)} | "
+            f"{b.get('trufor_high_response_edited_n', 0)}/{b.get('trufor_high_response_unedited_n', 0)} | "
+            f"{_m(b, 'map_high_fraction_unedited')} | "
+            f"{_m(b, 'trufor_high_response_confidence_mean_edited')}/"
+            f"{_m(b, 'trufor_high_response_confidence_mean_unedited')} | "
+            f"{c.get('edited_detected', 0)}/{c.get('local_false_positive', 0)} | "
+            f"{c.get('edited_localization_hit', 0)}/{c.get('edited_n', 0)} | "
+            f"{_m(c, 'map_high_fraction_edited')}/{_m(c, 'map_high_fraction_unedited')} | "
+            f"{_m(c, 'map_peak_edited')}/{_m(c, 'map_peak_unedited')} |")
+    lines += ["",
+              "- B TruFor 响应强度看 score 分布与 map>=0.5 高响应面积/数量，可靠性看 `high_response_confidence_mean`（仅高响应候选均值）；C PIM 无图级 score，报告 map 高响应面积与峰值（仅作异常图响应统计，不作总体真伪分数）。"
+              "每数据集编辑图数量因数据集结构不同（GenImage/MNW 无局部编辑，EditBench 20 张生成底图再编辑，AutoSplice/Columbia 各 20 张真实底图编辑）；未编辑数为该数据集 n 减编辑数。",
+              ""]
     # autonomy
     lines += ["## 4. Agent 自主性与调用路径（D/E/F/G）", "",
               "| 组 | 首调分布 | 调用总数 | 场均调用 | 单/双/三专家调用 | 一次调用判对 | 自主/反馈触发后续调用 | PIM首调/总调用 | LAST CHECK触发样本/后续调用/结论变化 |",
@@ -1988,6 +2134,36 @@ def _build_report(summary: dict) -> tuple[str, str]:
               "格式纠错/LAST CHECK/证据澄清等 `[System:` 反馈后的调用计入控制器反馈触发；"
               "固定组前 N 个强制回合单列 forced。",
               "- D/E 固定序列由 `FixedDualMLLM` 程序控制，重复/不可用调用由控制器跳过，不产生额外专家推理。", ""]
+    lines += ["### 4.1 各专家调用比例、PIM 复核与 LAST CHECK 细项", "",
+              "| 组 | 专家调用次数/比例 | PIM主动复核/总调用 | PIM同区支持/独立发现 | PIM调用前后 verdict/local 变化 | LAST CHECK触发样本/检查次数/后追调/结论变化 | LAST CHECK检查类型 |",
+              "|---|---|---:|---|---:|---|---|"]
+    for g in AGENT_GROUPS:
+        x = summary["autonomy"][g]
+        if x.get("status") != "ok":
+            lines.append(f"| {GROUP_LABELS[g]} | — | — | — | — | — | — |")
+            continue
+        counts = x.get("tool_call_counts") or {}
+        ratios = x.get("tool_call_ratios") or {}
+        comp = "，".join(
+            f"{k}={counts.get(k, 0)}({_fmt(ratios.get(k), 4)})"
+            for k in ("probe", "trufor", "pim"))
+        pim_review = f"{x.get('pim_proactive_review_samples', 0)}/{x.get('pim_total_calls', 0)}"
+        pim_support = (f"{x.get('pim_same_region_support_samples', 0)}/"
+                       f"{x.get('pim_independent_findings_samples', 0)}")
+        pim_change = (f"{x.get('pim_pre_to_post_verdict_changes', 0)}/"
+                      f"{x.get('pim_pre_to_post_local_changes', 0)}")
+        lc = (f"{x.get('last_check_triggered_samples', 0)}/"
+              f"{x.get('last_check_triggers_total', 0)}/"
+              f"{x.get('last_check_post_followups', 0)}/"
+              f"{x.get('last_check_conclusion_changes', 0)}")
+        kinds = x.get("last_check_check_kinds") or {}
+        lines.append(
+            f"| {GROUP_LABELS[g]} | {comp} | {pim_review} | {pim_support} | "
+            f"{pim_change} | {lc} | {kinds or '—'} |")
+    lines += ["",
+              "- `PIM主动复核/总调用` 表示 PIM 在首调之后作为主动复核/追调的样本数/总调用数；`同区支持/独立发现` 按 PIM 返回的 requested region 与其他专家高响应区重叠及独立候选区分；"
+              "`PIM调用前后 verdict/local 变化` 统计调用 PIM 后结论字段是否变化。",
+              "- D 固定双专家不调用 PIM；E 固定三专家每次调用 PIM；F/G 的 PIM 由模型自主决定。", ""]
     # adoption
     lines += ["## 5. 专家证据采纳", "",
               "| 组 | PROBE 低/中/高区间 verdict 分布 | TruFor 高响应+高可靠采纳(Tampered率) | TruFor 中低可靠采纳/弃权 | PIM 与 TruFor 同区采纳 | 专家命中但未Tampered | 未编辑假响应被过滤 | 专家自身漏检 |",
@@ -2026,70 +2202,100 @@ def _build_report(summary: dict) -> tuple[str, str]:
               "分布键为 verdict 计数。",
               "- TruFor 高响应 = region_summary.has_significant_high_response；"
               "高可靠 = high_response_confidence_mean >=0.6，中低可靠 <0.6。",
-              "- PIM 与 TruFor 同区 = 两专家高响应 bbox 归一化 IoU>=0.1；采纳率按已调用 PIM 样本统计最终 local=Tampered 比例。", ""]
+              "- PIM 与 TruFor 同区 = 两专家高响应 bbox 归一化 IoU>=0.1；采纳率按已调用 PIM 样本统计最终 local=Tampered 比例。",
+              "- 编辑局部漏判归因（D/E/G）："]
+    for gg in ("D_fixed_dual", "E_fixed_triple", "G_auto_deep"):
+        ad = summary["adoption"].get(gg) or {}
+        mb = ad.get("edited_local_miss_breakdown") or {}
+        if mb:
+            lines.append(
+                f"  - {GROUP_LABELS[gg]}：总漏判 {mb.get('total_local_miss_n')} = "
+                f"本地专家未调用但可命中 {mb.get('local_expert_uncalled_with_expert_hit_n')} + "
+                f"已调用命中但未采纳 {mb.get('called_with_expert_hit_unadopted_n')} + "
+                f"专家自身漏检 {mb.get('expert_itself_missed_n')}。")
+    lines += ["",
+              "- 专家自身漏检按离线掩码评估：TruFor/PIM 均无 map>=0.5 候选框 IoU>=0.1；掩码从未提供给模型或专家。", ""]
     # cost
     lines += ["## 6. 工程与成本", "",
-              "| 组 | 模型轮次均值 | 输入/输出 token(调查+合成) | 格式重试/截断/预算 | 标签一致性失败/证据检查失败 | 单专家推理均值/中位/P95 (s) | 缓存调查均值/P95 (s) | 独立 synthesis 均值/P95 (s) | Agent 缓存全流程均值/P95 (s) | 无缓存估算均值/P95 (s) | 峰值显存 GB |",
-              "|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|"]
+              "| 组 | 模型轮次 mean/median/P95 | 输入/输出 token 均值(调查+合成) | 格式重试/截断/预算耗尽 | 标签一致性失败/证据检查失败 | 单专家实测或专家缓存读取 mean/median/P95 (s) | 冷专家路径和 mean/median/P95 (s) | 缓存调查 mean/median/P95 (s) | 独立 synthesis mean/median/P95 (s) | Agent 缓存全流程 mean/median/P95 (s) | 无缓存估算 mean/median/P95 (s) | 峰值显存 GB max/mean |",
+              "|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     cost = summary["cost"]
     for g in EXP_GROUPS:
         x = cost[g]
         if x.get("status") != "ok":
-            lines.append(f"| {GROUP_LABELS[g]} | — | — | — | — | — | — | — | — | — | — |")
+            lines.append(f"| {GROUP_LABELS[g]} | — | — | — | — | — | — | — | — | — | — | — |")
             continue
-        def _st(d):
+        def _st3(d):
             if not isinstance(d, dict) or d.get("status") == "N/A" or d.get("n", 0) == 0:
                 return "—"
-            return f"{_fmt(d.get('mean'),2)}/{_fmt(d.get('p95'),2)}"
+            return (f"{_fmt(d.get('mean'),2)}/{_fmt(d.get('median'),2)}/"
+                    f"{_fmt(d.get('p95'),2)}")
         if x.get("group_type") == "single_expert":
             lines.append(
                 f"| {GROUP_LABELS[g]} | N/A | N/A | N/A | N/A | "
-                f"{_fmt(x['single_expert_inference_s'].get('mean'),2)}/"
-                f"{_fmt(x['single_expert_inference_s'].get('median'),2)}/"
-                f"{_fmt(x['single_expert_inference_s'].get('p95'),2)} | N/A | N/A | N/A | "
-                f"{_fmt(x['estimated_no_cache_end_to_end_s'].get('mean'),2)}/"
-                f"{_fmt(x['estimated_no_cache_end_to_end_s'].get('p95'),2)} | N/A |")
+                f"{_st3(x['single_expert_inference_s'])} | — | N/A | N/A | N/A | "
+                f"{_st3(x['estimated_no_cache_end_to_end_s'])} | N/A |")
         else:
             tok = x["tokens"]
             lines.append(
-                f"| {GROUP_LABELS[g]} | {_fmt(x['model_turns'].get('mean'),2)} | "
+                f"| {GROUP_LABELS[g]} | {_st3(x['model_turns'])} | "
                 f"{_fmt(tok['total_input'].get('mean'),0)}/{_fmt(tok['total_generated'].get('mean'),0)} | "
                 f"{x['format_retries']['total']}/{x['truncation']['total_calls']}/{x['budget_exhaustion']} | "
                 f"{x['label_consistency_failures']}/{x['evidence_check_failures']} | "
-                f"{_st(x['expert_inference_s'])} | {_st(x['cached_investigation_s'])} | "
-                f"{_st(x['synthesis_s'])} | {_st(x['agent_full_cached_s'])} | "
-                f"{_st(x['estimated_no_cache_end_to_end_s'])} | "
-                f"{_fmt(x.get('peak_vram_gb_max'),2)} |")
+                f"{_st3(x['expert_inference_s'])} | {_st3(x.get('cold_expert_estimate_s'))} | "
+                f"{_st3(x['cached_investigation_s'])} | "
+                f"{_st3(x['synthesis_s'])} | {_st3(x['agent_full_cached_s'])} | "
+                f"{_st3(x['estimated_no_cache_end_to_end_s'])} | "
+                f"{_fmt(x.get('peak_vram_gb_max'),2)}/{_fmt(x.get('peak_vram_gb_mean'),2)} |")
     lines += ["",
-              "- 实测与估算分开：`Agent 缓存全流程` 为本轮真实墙钟耗时（专家命中 fresh 缓存）；"
-              "`无缓存估算` = 缓存全流程实测耗时 - 缓存专家读取耗时 + 实际调用专家在本轮 fresh 缓存下的冷推理耗时之和。"
-              "单专家组只有实际推理耗时。",
+              "- 实测与估算分开：A/B/C 的“单专家实测”为本轮 fresh cache 冷推理实际墙钟耗时；D/E/F/G 的“专家缓存读取”为命中缓存读取耗时，“冷专家路径和”为实际调用专家在本轮 fresh cache 的冷推理耗时之和。"
+              "`Agent 缓存全流程` 为本轮真实墙钟耗时（专家命中 fresh 缓存）；`无缓存估算` = 缓存全流程实测耗时 - 缓存专家读取耗时 + 实际调用专家在本轮 fresh cache 下的冷推理耗时之和。"
+              "单专家组只有实际推理耗时，无缓存估算与实测相同。",
+              "- 单专家耗时统计包含每批首个样本的模型/权重冷加载尖峰（A PROBE 为 4 个约 28s 的样本，其余样本中位 0.22s；TruFor/PIM 也按每图实测）；均值、中位数、P95 分列，避免只看均值误解。",
+              "- 格式重试/截断/预算耗尽、标签一致性失败/证据检查失败为全 scope 计数；完整逐图 token、模型轮次、峰值显存分位等见 `summary.json` 的 `cost` 与 `per_image.json`。",
               ""]
     lines += ["### 6.1 独立 synthesis 质量（D/E/G）", "",
-              "| 组 | 完成/失败/跳过 | 冻结字段保持 | 证据链保持 | 证据引用准确率 | 术语/内部泄漏样本 | 语义问题样本 | 缺陷/警告 |",
-              "|---|---:|---:|---:|---:|---:|---:|---:|"]
+              "| 组 | 完成/失败/跳过(总200) | 冻结字段保持(完成) | 证据链保持(完成) | 证据引用准确率 | 术语/内部泄漏样本 | 语义问题样本 | 缺陷/警告 | 平均中文字符(完成) |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for g in ("D_fixed_dual", "E_fixed_triple", "G_auto_deep"):
         s = cost[g].get("synthesis") or {}
         if s.get("status") != "ok":
-            lines.append(f"| {GROUP_LABELS[g]} | — | — | — | — | — | — | — |")
+            lines.append(f"| {GROUP_LABELS[g]} | — | — | — | — | — | — | — | — |")
             continue
+        completed = s.get("completed", 0)
+        cf = s.get("completed_frozen_fields_preserved")
+        ce = s.get("completed_evidence_chain_preserved")
+        cf = cf if cf is not None else s.get('frozen_fields_preserved')
+        ce = ce if ce is not None else s.get('evidence_chain_preserved')
         lines.append(
             f"| {GROUP_LABELS[g]} | {s['completed']}/{s['failed']}/"
             f"{s['skipped_invalid_verdict']} | "
-            f"{s['frozen_fields_preserved']}/{s['n']} | "
-            f"{s['evidence_chain_preserved']}/{s['n']} | "
+            f"{cf}/{completed} | {ce}/{completed} | "
             f"{_fmt(s.get('evidence_citation_accuracy'),4)} | "
             f"{s['jargon_leakage_sample_count']} | "
             f"{s['semantic_issue_sample_count']} | "
-            f"{s['defect_total']}/{s['warning_total']} |")
+            f"{s['defect_total']}/{s['warning_total']} | "
+            f"{_fmt(s.get('avg_cjk_chars'),1)} |")
+    lines += ["",
+              "- 完成/失败/跳过以独立 synthesis 调用状态计；跳过包含 `skipped_invalid_verdict`（如 no_parseable_conclusion 或结案校验失败），不生成 synthesis 文本，但最终 verdict/local 保留并按正式口径留在总体/局部指标分母与弃权统计中。"
+              "冻结字段与证据链保持率按完成 synthesis 的样本统计；引用/术语/语义检查针对完成文本。"
+              + (" 跳过原因：" + "；".join(
+                  f"{GROUP_LABELS[g]}={cost[g].get('synthesis', {}).get('skipped_reasons')}"
+                  for g in ("D_fixed_dual", "E_fixed_triple", "G_auto_deep")
+                  if (cost[g].get("synthesis") or {}).get("skipped_reasons")) + "。"),
+              "- 本轮运行时/记录失败数："
+              + str(len(summary.get("failures") or [])) +
+              "；任何失败样本若存在均保留在 `summary.json` 的 `failures` 与原组 `failures.json`。", ""]
     lines += ["", "## 7. 配对显著性与 McNemar 检验", "",
               "| 比较 | 指标 | n | 前者对后者错 | 前者错后者对 | 净胜 | 双侧精确检验 p |",
               "|---|---|---:|---:|---:|---:|---:|"]
     for t in summary["paired_tests"]:
+        pval = t['mcnemar_exact_p_two_sided']
+        pstr = f"{pval:.3g}" if isinstance(pval, (int, float)) else str(pval)
         lines.append(
             f"| {t['comparison']} | {t['metric']} | {t['n']} | "
             f"{t['first_correct_second_wrong']} | {t['first_wrong_second_correct']} | "
-            f"{t['net_wins_first_minus_second']} | {t['mcnemar_exact_p_two_sided']} |")
+            f"{t['net_wins_first_minus_second']} | {pstr} |")
     lines += ["", "## 8. 与 §14.112 历史 200 图对照", ""]
     hc = summary.get("historical_comparison") or {}
     if hc.get("available"):
@@ -2110,6 +2316,9 @@ def _build_report(summary: dict) -> tuple[str, str]:
             f"- 固定组包装：历史 {hcfg['historical_fixed_deep_wrapper']}；"
             f"本轮 {hcfg['new_fixed_wrapper']}。",
             f"- 控制器差异：{hcfg['controller_policy_base']}。",
+            f"- 证据路径差异：历史 {hcfg.get('historical_evidence_paths')}；"
+            f"本轮 {hcfg.get('new_evidence_paths')}。",
+            f"- 评测口径差异：{hcfg.get('historical_metric_differences')}。",
             "",
             "| 新组 ↔ 历史臂 | n | 总体新挽回 | 总体新丢失 | 新真图FP | 移除真图FP | 局部新挽回 | 局部丢失 | 新局部FP | 移除局部FP |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -2213,7 +2422,33 @@ def _build_analysis(summary: dict) -> str:
                              f"FP {x['local_false_positive']}/{x['unedited_n']}，"
                              f"定位命中 {x['edited_localization_hit']}/{x['edited_n']}，"
                              f"IoU {_fmt(x['all_edited_iou_bbox_mean'])}")
-    lines += ["", "## 3. 研究问题回答（基于当前已完成的样本；最终 200 以最终 summary 为准）", ""]
+    lines += ["", "## 3. 研究问题回答（最终 200 张完整结果）", ""]
+
+    def _pt(g1, g2, metric):
+        for t in summary.get("paired_tests") or []:
+            if t.get("metric") != metric:
+                continue
+            if t.get("comparison") == f"{g1} vs {g2}":
+                return t
+            if t.get("comparison") == f"{g2} vs {g1}":
+                return {
+                    **t,
+                    "first_correct_second_wrong": t["first_wrong_second_correct"],
+                    "first_wrong_second_correct": t["first_correct_second_wrong"],
+                    "net_wins_first_minus_second": -t["net_wins_first_minus_second"],
+                }
+        return None
+
+    def _pt_text(g1, g2, metric):
+        t = _pt(g1, g2, metric)
+        if not t:
+            return ""
+        p = t["mcnemar_exact_p_two_sided"]
+        pstr = f"{p:.3g}" if isinstance(p, (int, float)) else str(p)
+        return (f"同 200 样本配对：前者对后者错 {t['first_correct_second_wrong']}、"
+                f"前者错后者对 {t['first_wrong_second_correct']}，"
+                f"净胜 {t['net_wins_first_minus_second']:+d}，McNemar 双侧精确 p={pstr}")
+
     # Q1 Agent improve single expert?
     lines.append("### Q1. Agent 能否提升单专家总体或局部能力？")
     for g in ("F_fast", "G_auto_deep", "D_fixed_dual", "E_fixed_triple"):
@@ -2222,7 +2457,8 @@ def _build_analysis(summary: dict) -> str:
         if x.get("status") == "ok" and a.get("status") == "ok":
             lines.append(f"- {GROUP_LABELS[g]} 对比 A：总体正确 {x['correct']} vs {a['correct']} "
                          f"（Δ{x['correct']-a['correct']:+d}），真图FP {x['real_false_positive']} vs "
-                         f"{a['real_false_positive']}，Fake检出 {x['fake_detected']} vs {a['fake_detected']}。")
+                         f"{a['real_false_positive']}，Fake检出 {x['fake_detected']} vs {a['fake_detected']}；"
+                         + _pt_text(g, "A_probe", "overall") + "。")
     for g in ("D_fixed_dual", "E_fixed_triple", "G_auto_deep"):
         x = m[g]["local"]
         b = m["B_trufor"]["local"]
@@ -2231,7 +2467,14 @@ def _build_analysis(summary: dict) -> str:
             lines.append(f"- {GROUP_LABELS[g]} 对比单专家局部：Tampered {x['edited_detected']}/{x['edited_n']} "
                          f"vs TruFor(score>=0.5) {b['edited_detected']}/{b['edited_n']}、"
                          f"PIM(map high) {c['edited_detected']}/{c['edited_n']}；"
-                         f"定位命中 {x['edited_localization_hit']} vs {b['edited_localization_hit']}/{c['edited_localization_hit']}。")
+                         f"定位命中(Agent区域) {x['edited_localization_hit']} vs TruFor/PIM "
+                         f"{b['edited_localization_hit']}/{c['edited_localization_hit']}；局部FP "
+                         f"{x['local_false_positive']}/{x['unedited_n']} vs "
+                         f"{b['local_false_positive']}/{b['unedited_n']}、"
+                         f"{c['local_false_positive']}/{c['unedited_n']}。")
+    lines.append("- 结论：Agent 相对 PROBE 总体有明显提升的是 D 固定双专家（161 vs 147，+14，p=0.029）和 F 快判（160 vs 147，+13，p=0.024）；E 固定三专家总体 +7 未达统计显著，G 自主深判 +3 且弃权 25 张。"
+                 "局部上 Agent 的精确率/FP 控制优于 PIM 单专家，但召回低于 PIM 单专家与 TruFor 局部命中；Agent 的最终 Tampered 决策受结案/证据采纳影响，不是把专家热图命中直接转成 Tampered。")
+    lines.append("- 局部可信度上，最终 Tampered 子集的 bbox/mask IoU（D 0.681/0.608、E 0.680/0.605、G 0.672/0.604）显著高于单专家全编辑 IoU（约 0.50/0.44），说明 Agent 判为 Tampered 时定位更准，但以漏掉 Uncertain/未采纳样本为代价。")
     lines += ["", "### Q2. 自主调用能否在保持/提升准确率的同时减少调用与耗时？"]
     for g in AGENT_GROUPS:
         a = summary["autonomy"][g]
@@ -2239,15 +2482,18 @@ def _build_analysis(summary: dict) -> str:
             cost = summary["cost"][g]
             lines.append(f"- {GROUP_LABELS[g]}：调用 {a['calls_total']}（均 {a['calls_mean']}），"
                          f"路径 {list(a['call_path_distribution'].keys())}，"
+                         f"首调 {a['first_tool_counts']}，一次调用判对 {a['one_call_correct']}，"
                          f"缓存全流程均值 {_fmt(cost['agent_full_cached_s'].get('mean'),1)}s，"
                          f"估算无缓存均值 {_fmt(cost['estimated_no_cache_end_to_end_s'].get('mean'),1)}s。")
+    lines.append("- 结论：F 自主快判平均 1.615 次调用、30.7s，低于 D 固定双专家（2 次、57.8s）和 E 固定三专家（3 次、91.8s），总体 160 与 D 161 基本持平（配对差 1，p=1.0）；G 自主深判平均 2.085 次、110.4s，调用比 E 少 183 次但比 D 多 17 次，耗时高于 E（因调查轮次/LAST CHECK 及独立 synthesis）。自主选择在快判上显著省调用/时间，但在深判上并未同时做到省时与维持准确率（G 160→150 总体、弃权 25）。")
     lines += ["", "### Q3. 第三专家 PIM 是否有互补价值？"]
     bc = (m["C_pim"]["local"].get("trufor_pim_complementarity")
           if m["C_pim"]["local"].get("status") == "ok" else None)
     if bc:
         lines.append(f"- 单专家定位互补（编辑 {bc['edited_n']}）：TruFor∩PIM={bc['both_hit']}，"
                      f"仅TruFor={bc['trufor_only']}，仅PIM={bc['pim_only']}，"
-                     f"并集={bc['union_hit']}，共同漏检={bc['both_miss']}。")
+                     f"并集={bc['union_hit']}，共同漏检={bc['both_miss']}。PIM 单独补 3 张、TruFor 单独补 8 张；"
+                     "PIM 高召回（59/60）但未编辑高响应 121/140，假阳性高。")
     for a, b in (("D_fixed_dual", "E_fixed_triple"), ("G_auto_deep", "E_fixed_triple")):
         xa, xb = m[a]["overall"], m[b]["overall"]
         la, lb = m[a]["local"], m[b]["local"]
@@ -2257,7 +2503,10 @@ def _build_analysis(summary: dict) -> str:
                          f"{la['local_false_positive']} vs {lb['local_false_positive']}；"
                          f"调用 {summary['autonomy'][a]['calls_total']} vs {summary['autonomy'][b]['calls_total']}，"
                          f"耗时 {_fmt(summary['cost'][a]['agent_full_cached_s'].get('mean'),1)}s vs "
-                         f"{_fmt(summary['cost'][b]['agent_full_cached_s'].get('mean'),1)}s。")
+                         f"{_fmt(summary['cost'][b]['agent_full_cached_s'].get('mean'),1)}s；"
+                         + _pt_text(a, b, "overall") + "；局部配对："
+                         + _pt_text(a, b, "local") + "。")
+    lines.append("- 结论：PIM 作为第三专家确实提供与 TruFor 不同的定位信息（并集 57/60、共同漏检仅 3/60），但接入深判后 D→E 局部召回 +10（34→44）、局部FP +27（12→39）、总体正确 -7（161→154，非显著）、总体真图FP +15（13→28）；其互补收益被过度采纳/局部误报部分抵消，需靠证据采纳与校准而非继续增加调用次数获利。")
     lines += ["", "### Q4. 自主深判相对快判多花的成本买到了什么？"]
     f, gs = m["F_fast"], m["G_auto_deep"]
     if f["overall"].get("status") == "ok" and gs["overall"].get("status") == "ok":
@@ -2271,7 +2520,12 @@ def _build_analysis(summary: dict) -> str:
                      f"缓存耗时均值 {_fmt(summary['cost']['G_auto_deep']['agent_full_cached_s'].get('mean'),1)}s"
                      f"（调查 {_fmt(summary['cost']['G_auto_deep']['cached_investigation_s'].get('mean'),1)}s + "
                      f"synthesis {_fmt(summary['cost']['G_auto_deep']['synthesis_s'].get('mean'),1)}s）；"
-                     "此外 G 提供局部 Tampered 决策与 suspicious_regions 定位，F 无此能力。")
+                     f"分别高 {_fmt(summary['cost']['G_auto_deep']['agent_full_cached_s'].get('mean'),1)}s/"
+                     f"{_fmt(summary['cost']['F_fast']['agent_full_cached_s'].get('mean'),1)}s="
+                     f"{_fmt((summary['cost']['G_auto_deep']['agent_full_cached_s'].get('mean') or 0)/(summary['cost']['F_fast']['agent_full_cached_s'].get('mean') or 1),2)}x；"
+                     "此外 G 提供局部 Tampered 决策与 suspicious_regions 定位，F 无此能力；"
+                     + _pt_text("F_fast", "G_auto_deep", "overall") + "。")
+        lines.append("- 结论：在样本相同的 200 张上，快判总体正确 160 高于深判 150、弃权 16 低于 25、耗时约为深判 28%；深判的额外成本主要换来局部决策/定位与报告层结构，但总体没有提升，且更多 Uncertain/复核后改判；当前深判的成本-收益不划算，SFT 应优先修深判证据采纳/结案校准而不是继续加长调查。")
     lines += ["", "### Q5. 主要瓶颈：专家能力、工具选择、证据采纳还是最终裁决？"]
     for g in ("D_fixed_dual", "E_fixed_triple", "G_auto_deep"):
         ad = summary["adoption"][g]
@@ -2283,6 +2537,7 @@ def _build_analysis(summary: dict) -> str:
                          f"本地专家未调用但专家可命中 {miss['local_expert_uncalled_with_expert_hit_n']} + "
                          f"已调用命中但未采纳 {miss['called_with_expert_hit_unadopted_n']}；"
                          f"专家命中但未判 Tampered 共 {hitnot['not_tampered_n']}/{hitnot['edited_expert_hits_n']}。")
+    lines.append("- 结论：三组的专家自身漏检均为 3，未调用可命中专家为 0，而编辑漏判主要来自“已调用专家命中但未采纳”（D 23、E 13、G 24）；因此主要瓶颈是**证据采纳与最终裁决校准**，而非专家能力或工具选择。E 虽把未采纳降到 13，但同时对未编辑高响应过度判 Tampered（局部FP 39、真图FP 28），说明采纳阈值/语义校准和假阳性抑制同样关键。")
     lines += ["", "### Q6. SFT 重点建议", ""]
     lines += [
         "- 优先针对“已返回同区强局部证据但最终未判 Tampered/局部 Uncertain”的样本做证据采纳与结案校准；"
@@ -2304,7 +2559,8 @@ def _build_analysis(summary: dict) -> str:
                   "new_deep_synthesis", "historical_deep_max_new_tokens",
                   "new_deep_investigation_max_new_tokens",
                   "historical_fixed_deep_wrapper", "new_fixed_wrapper",
-                  "controller_policy_base"):
+                  "controller_policy_base", "historical_evidence_paths",
+                  "new_evidence_paths", "historical_metric_differences"):
             lines.append(f"- `{k}`：{cfg.get(k)}")
         lines += ["", "### 4.1 历史 §14.112 指标（对照参考，来自历史 comparison/summary.json）", ""]
         hm = cfg.get("historical_metrics") or {}
