@@ -1,11 +1,11 @@
-# §14.142 七组横向评测分析（统计修正版 v2）
+# §14.142 七组横向评测分析（统计修正版 v2.1 · BA统一口径）
 
-- 生成时间：2026-12-17T11:42:34；范围 batch 1..4，scope 200 张；统计版本 `v2_corrected_offline`；原始records/traces/专家测量未改、无重新推理。
+- 生成时间：2026-12-17T12:49:46；范围 batch 1..4，scope 200 张；统计版本 `v2.1_corrected_ba`；原始records/traces/专家测量未改、无重新推理。
 - 旧版统计保留：`legacy_v1_14142/`（含v1 summary/report/analysis/cases/per_image/PROGRESS与旧脚本副本）。
 
 ## 1. 本轮统计修正口径
 - 决策结果按总分母200拆分：correct（正确）/error（有效错误）/active_abstain（仅有效Uncertain主动弃权）/protocol_failure（verdict_validation_failed、no_parseable_conclusion、无效标签）/runtime_failure（记录缺失或运行失败）；无效裁决保留原始输出、不扣出分母、不计正确、不计主动弃权。
-- 总体P/R/F1与局部P/R/F1的TP/FP/FN/TN、实际分子分母均记录于summary各metric的prf_inputs；局部召回分母为全部60张编辑图；局部TN=有效Not tampered，BA的TNR沿用v1口径以有效未编辑非FP(Not tampered+主动弃权)为负例分母，协议失败/运行失败排除且不计为负例；总体TNR为有效真图正确/(有效真图正确+有效真图FP)。
+- 总体P/R/F1与局部P/R/F1的TP/FP/FN/TN、实际分子分母均记录于summary各metric的prf_inputs；**Balanced Accuracy统一口径**：TPR（正类召回）与TNR（负类召回）均以对应真值的全部样本为分母，弃权/协议失败/运行失败保留在分母中——总体TPR=TP/全部Fake(120)、TNR=真图正确/全部Real(80)；局部TPR=TP/全部编辑(60)、TNR=有效Not tampered/全部未编辑(140)；precision分母仍为有效预测正例(TP+FP)，F1由precision/recall按标准式获得。
 - PROBE保留图级score>=0.5总体真假评测；另以 whole_image_generation=AI-generated(80) vs Real(120) 计算整图AI生成来源检测，不把两类编辑/生成子类混同。
 - TruFor分开图级异常分数>=0.5判定（对local_manipulation真值）与异常图map>=0.5定位/响应；PIM无原生图级分数，map>=0.5统一称“存在高响应区域”，仅作高响应覆盖/未编辑比例/面积/峰值/定位，不称Tampered裁决；C的正式局部F1与最终Tampered子集N/A。
 - 定位主分母=全部60张编辑图，缺失/无效预测区域IoU=0；bbox IoU>=0.1命中；专家原始热图命中、Agent实际调用专家热图命中、Agent最终输出区域命中、最终Tampered+定位正确、全部编辑IoU、非空区域IoU、最终Tampered子集IoU分列。Uncertain保留候选框计入Agent输出区域命中/全部及非空IoU，不计入最终Tampered子集或最终Tampered+定位正确。
@@ -14,12 +14,12 @@
 ## 2. 修正后的七组结果要点
 - **A PROBE 单专家 总体**：正确 147/200（错误53、主动弃权0、协议失败0、运行失败0）；真图FP 8/80；Fake检出 75/120；P/R/F1 0.904/0.625/0.739；BA 0.762；确定准确率/覆盖率 0.735/1.000。
 - **B TruFor 单专家 局部**（TruFor 图级异常分数>=0.5 判定）：TP 39/60、未编辑FP 16/140、未编辑Not tampered 124/140、编辑主动弃权 0、协议失败/全部 0/200；P/R/F1 0.709/0.650/0.678；正确/错误/主动弃权/协议失败 = 163/37/0/0。
-- **D 固定双专家深判 总体**：正确 161/200（错误30、主动弃权9、协议失败0、运行失败0）；真图FP 13/80；Fake检出 97/120；P/R/F1 0.882/0.808/0.844；BA 0.820；确定准确率/覆盖率 0.843/0.955。
+- **D 固定双专家深判 总体**：正确 161/200（错误30、主动弃权9、协议失败0、运行失败0）；真图FP 13/80；Fake检出 97/120；P/R/F1 0.882/0.808/0.844；BA 0.804；确定准确率/覆盖率 0.843/0.955。
 - **D 固定双专家深判 局部**（Agent 最终 local_manipulation）：TP 34/60、未编辑FP 12/140、未编辑Not tampered 116/140、编辑主动弃权 4、协议失败/全部 0/200；P/R/F1 0.739/0.567/0.641；正确/错误/主动弃权/协议失败 = 150/34/16/0。
-- **E 固定三专家深判 总体**：正确 153/200（错误42、主动弃权2、协议失败3、运行失败0）；真图FP 28/80；Fake检出 102/120；P/R/F1 0.785/0.850/0.816；BA 0.748；确定准确率/覆盖率 0.785/0.975。
+- **E 固定三专家深判 总体**：正确 153/200（错误42、主动弃权2、协议失败3、运行失败0）；真图FP 28/80；Fake检出 102/120；P/R/F1 0.785/0.850/0.816；BA 0.744；确定准确率/覆盖率 0.785/0.975。
 - **E 固定三专家深判 局部**（Agent 最终 local_manipulation）：TP 43/60、未编辑FP 38/140、未编辑Not tampered 89/140、编辑主动弃权 5、协议失败/全部 3/200；P/R/F1 0.531/0.717/0.610；正确/错误/主动弃权/协议失败 = 132/49/16/3。
-- **F 自主快判 总体**：正确 160/200（错误24、主动弃权16、协议失败0、运行失败0）；真图FP 10/80；Fake检出 95/120；P/R/F1 0.905/0.792/0.844；BA 0.829；确定准确率/覆盖率 0.870/0.920。
-- **G 自主深判 总体**：正确 150/200（错误25、主动弃权25、协议失败0、运行失败0）；真图FP 9/80；Fake检出 94/120；P/R/F1 0.913/0.783/0.843；BA 0.822；确定准确率/覆盖率 0.857/0.875。
+- **F 自主快判 总体**：正确 160/200（错误24、主动弃权16、协议失败0、运行失败0）；真图FP 10/80；Fake检出 95/120；P/R/F1 0.905/0.792/0.844；BA 0.802；确定准确率/覆盖率 0.870/0.920。
+- **G 自主深判 总体**：正确 150/200（错误25、主动弃权25、协议失败0、运行失败0）；真图FP 9/80；Fake检出 94/120；P/R/F1 0.913/0.783/0.843；BA 0.742；确定准确率/覆盖率 0.857/0.875。
 - **G 自主深判 局部**（Agent 最终 local_manipulation）：TP 33/60、未编辑FP 11/140、未编辑Not tampered 92/140、编辑主动弃权 14、协议失败/全部 0/200；P/R/F1 0.750/0.550/0.635；正确/错误/主动弃权/协议失败 = 125/24/51/0。
 - **A PROBE整图AI生成来源检测**：TP 61/80 AI-generated，FP 22/120 Real，准确率 0.795，P/R/F1 0.735/0.762/0.749，AUROC/AP 0.8900/0.8155。
 - **C PIM存在高响应区域**：编辑图高响应覆盖 59/60，未编辑高响应比例 121/140，编辑/未编辑高响应面积均值 0.1703/0.0642，峰值均值 0.951/0.813，定位命中 49/60；不作正式篡改裁决。
@@ -73,25 +73,30 @@
 
 ## 6. 修正前后差异与结论影响
 
-- v1→v2共 40 项数值差异，完整表见 `report.md` §10 与 `v1_v2_diff.md`/`v1_v2_diff.json`。
+- v1→v2共 45 项数值差异，完整表见 `report.md` §10 与 `v1_v2_diff.md`/`v1_v2_diff.json`。
+  - D_fixed_dual overall.balanced_accuracy: 0.8198 → 0.8042（同口径复核）
   - E_fixed_triple overall.correct: 154 → 153（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple overall.abstain: 3 → 2（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple overall.accuracy_with_abstain_denominator: 0.77 → 0.765（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple overall.determined_accuracy: 0.7817 → 0.7846（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple overall.coverage: 0.985 → 0.975（无效裁决/协议失败/主动弃权拆分）
-  - E_fixed_triple overall.balanced_accuracy: 0.75 → 0.7478（无效裁决/协议失败/主动弃权拆分）
+  - E_fixed_triple overall.balanced_accuracy: 0.75 → 0.7437（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple overall.error: 43 → 42（v1隐含error=n-correct-abstain（未单列协议失败））
   - E_fixed_triple overall.protocol_failure: 未单列(0) → 3（新增协议校验/无可解析/运行失败独立分类）
+  - F_fast overall.balanced_accuracy: 0.8292 → 0.8021（同口径复核）
+  - G_auto_deep overall.balanced_accuracy: 0.8224 → 0.7417（同口径复核）
+  - D_fixed_dual local.balanced_accuracy: 0.7405 → 0.6976（同口径复核）
   - E_fixed_triple local.edited_detected: 44 → 43（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple local.local_false_positive: 39 → 38（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple local.local_abstain_all: 17 → 16（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple local.precision: 0.5301 → 0.5309（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple local.recall: 0.7333 → 0.7167（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple local.f1: 0.6154 → 0.6099（无效裁决/协议失败/主动弃权拆分）
-  - E_fixed_triple local.balanced_accuracy: 0.7274 → 0.7207（无效裁决/协议失败/主动弃权拆分）
+  - E_fixed_triple local.balanced_accuracy: 0.7274 → 0.6762（无效裁决/协议失败/主动弃权拆分）
   - E_fixed_triple local.correct: 133 → 132（v1正确=局部TP+未编辑Not tampered；不扣协议失败）
   - E_fixed_triple local.error: 50 → 49（v1隐含error=n-正确-局部弃权（未单列协议失败））
   - E_fixed_triple local.protocol_failure: 未单列(0) → 3（新增协议校验/无可解析/运行失败独立分类）
+  - G_auto_deep local.balanced_accuracy: 0.7357 → 0.6036（同口径复核）
   - C_pim localization.all_edited_iou_bbox_primary: 0.514 → 0.5054（C主口径改为全60编辑图zero-imputed；非空预测区域另列）
   - C_pim localization.all_edited_iou_mask_primary: 0.4479 → 0.4405（C主口径改为全60编辑图zero-imputed；非空预测区域另列）
   - E_fixed_triple localization.edited_localization_hit: 40 → 39（有效裁决输出区域命中；E invalid排除）
@@ -114,7 +119,7 @@
   - E_fixed_triple historical_paired.new_local_protocol_failure: 0 → 3（无效裁决/新口径重算逐图得失）
   - E_fixed_triple historical_paired.new_overall_protocol_failure: 0 → 3（无效裁决/新口径重算逐图得失）
   - E_fixed_triple historical_paired.overall_lost_correct: 18 → 19（无效裁决/新口径重算逐图得失）
-- **结论是否改变**：核心结论不变——D/F总体最高；E高召回但高假阳性且新增协议校验失败计数；G弃权/耗时最高；PIM互补存在但净收益被假阳性/采纳抵消；主要瓶颈为证据采纳与裁决校准；快判成本最低、深判相对快判成本收益不划算。E总体正确154→153、主动弃权3→2、协议失败0→3、错误43→42；E局部TP44→43、FP39→38、局部正确133→132、协议失败0→3；其余六组正式裁决/局部计数原始数值不变（C PIM定位主口径按全60 zero-imputed重述为.5054/.4405），PIM/TruFor/定位/自主统计的语义与表格结构修正不改变实验结论。
+- **结论是否改变**：核心结论不变——D/F总体最高；E高召回但高假阳性且新增协议校验失败计数；G弃权/耗时最高；PIM互补存在但净收益被假阳性/采纳抵消；主要瓶颈为证据采纳与裁决校准；快判成本最低、深判相对快判成本收益不划算。E总体正确154→153、主动弃权3→2、协议失败0→3、错误43→42；E局部TP44→43、FP39→38、局部正确133→132、协议失败0→3；BA统一为全部真值分母后，总体BA A .7625、D .8042、E .7437、F .8021、G .7417，局部BA B .7679、D .6976、E .6762、G .6036（较v1变化见v1_v2_diff）；其余六组正式裁决/局部计数原始数值不变（C PIM定位主口径按全60 zero-imputed重述为.5054/.4405），PIM/TruFor/定位/自主统计的语义与表格结构修正不改变核心实验结论。
 
 ## 7. 交付与文件索引
 

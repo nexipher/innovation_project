@@ -645,6 +645,7 @@ def whole_image_source_metrics(rows: list[dict]) -> dict:
         "truth_real_n": sum(1 for r, _ in pairs
                             if r["truth_whole"] != "AI-generated"),
         **prf,
+        "balanced_accuracy": round(((tp / (tp + fn) if (tp + fn) else 0.0) + (tn / (tn + fp) if (tn + fp) else 0.0)) / 2, 4),
         "accuracy": round((tp + tn) / len(pairs), 4),
         "auroc_ai_generated": legacy._auroc(labels, scores),
         "ap_ai_generated": legacy._average_precision(labels, scores),
@@ -709,6 +710,10 @@ def overall_metrics(rows: list[dict], group: str) -> dict:
     determined = correct + error
     prf = _prf_inputs(fake_detected, real_fp,
                       fake_n - fake_detected, real_correct)
+    tpr_all = fake_detected / fake_n if fake_n else None
+    tnr_all = real_correct / real_n if real_n else None
+    ba_all = (round((tpr_all + tnr_all) / 2, 4)
+              if tpr_all is not None and tnr_all is not None else None)
     out = {
         "status": "ok",
         "outcome_counts": {k: counts.get(k, 0) for k in OUTCOME_KEYS},
@@ -729,11 +734,17 @@ def overall_metrics(rows: list[dict], group: str) -> dict:
         "real_false_positive": real_fp,
         "fake_n": fake_n, "fake_detected": fake_detected,
         **prf,
+        "balanced_accuracy": ba_all,
+        "balanced_accuracy_tpr": round(tpr_all, 4) if tpr_all is not None else None,
+        "balanced_accuracy_tnr": round(tnr_all, 4) if tnr_all is not None else None,
         "prf_inputs": {
             "TP": fake_detected, "FP": real_fp,
             "FN": fake_n - fake_detected, "TN": real_correct,
             "recall_denominator": fake_n,
-            "tnr_denominator": real_correct + real_fp,
+            "tnr_denominator": real_n,
+            "tpr_denominator": fake_n,
+            "tnr_definition": "负类召回率TNR=real_correct/全部真图真值(real_n=80)，主动弃权/协议失败/运行失败留在分母",
+            "tpr_definition": "正类召回率TPR=fake_detected/全部Fake真值(fake_n=120)，主动弃权/协议失败/运行失败留在分母",
         },
         "pure_generated_n": cats["pure_generated"][1],
         "pure_generated_fake": cats["pure_generated"][0],
@@ -825,19 +836,9 @@ def local_metrics(rows: list[dict], group: str) -> dict:
     # non-FP decisions: Not tampered + active Uncertain; protocol/runtime
     # failures excluded rather than counted as negative).
     tn_valid_not_tampered = tn
-    tnr_negative_n = 0
-    for r in rows:
-        if r["truth_local"] == "Tampered":
-            continue
-        e = r["groups"].get(group) or {}
-        oc = e.get("local_outcome", "runtime_failure")
-        bucket = _local_bucket(e, group)
-        if oc in ("correct", "error", "active_abstain") and bucket != "Tampered":
-            tnr_negative_n += 1
     prf = _prf_inputs(tp, fp, fn, tn_valid_not_tampered)
     tpr = tp / edited_n if edited_n else None
-    tnr = (tnr_negative_n / (tnr_negative_n + fp)
-           if (tnr_negative_n + fp) else None)
+    tnr = tn_valid_not_tampered / unedited_n if unedited_n else None
     ba = (round(((tpr or 0.0) + tnr) / 2, 4)
           if tpr is not None and tnr is not None else None)
     base.update({
@@ -867,14 +868,16 @@ def local_metrics(rows: list[dict], group: str) -> dict:
         "local_error_edited": error_edited,
         **prf,
         "balanced_accuracy": ba,
-        "balanced_accuracy_tnr_negative_n": tnr_negative_n,
+        "balanced_accuracy_tpr": round(tpr, 4) if tpr is not None else None,
+        "balanced_accuracy_tnr": round(tnr, 4) if tnr is not None else None,
         "prf_inputs": {
             "TP": tp, "FP": fp, "FN": fn, "TN": tn_valid_not_tampered,
             "recall_denominator": edited_n,
-            "tnr_negative_n": tnr_negative_n,
-            "tnr_denominator": tnr_negative_n + fp,
+            "tnr_denominator": unedited_n,
+            "tpr_denominator": edited_n,
             "fn_definition": "edited_n - TP (主动弃权/协议失败/运行失败/有效Not tampered均未检出)",
-            "tn_definition": "TN为有效Not tampered未编辑；BA的TNR负例沿用v1口径=有效未编辑非FP(Not tampered+主动弃权)，协议失败/运行失败排除；精度/召回/F1不受TN影响",
+            "tn_definition": "TN=有效Not tampered；负类召回率TNR=TN/全部未编辑真值(unedited_n=140)，局部主动弃权/协议失败/运行失败留在分母；精度/召回/F1不受TN影响",
+            "tpr_definition": "正类召回率TPR=TP/全部编辑真值(edited_n=60)，局部主动弃权/协议失败/运行失败留在分母",
         },
         "local_expert_coverage_n": coverage_n,
         "local_expert_coverage": round(coverage_n / n, 4) if n else None,
@@ -2101,8 +2104,8 @@ def build_summary(exp_dir: Path, samples: list[dict], through_batch: int,
         if env:
             break
     summary = {
-        "schema": "base200_seven_group_14142_v2_corrected/1",
-        "stats_version": "v2_corrected_offline",
+        "schema": "base200_seven_group_14142_v2_1_ba_fixed/1",
+        "stats_version": "v2.1_corrected_ba",
         "supersedes": "legacy_v1_14142/summary.json",
         "generated_at": now_iso(),
         "through_batch": through_batch,
@@ -2120,7 +2123,7 @@ def build_summary(exp_dir: Path, samples: list[dict], through_batch: int,
             "active_abstain": "仅有效裁决中的 Uncertain 计主动弃权",
             "pim_high_response": "PIM map>=0.5 命名为存在高响应区域，不作正式篡改裁决或总体真伪分数；C的局部正式裁决指标N/A",
             "localization": "全部60张编辑图为主分母；无有效预测区域/无效裁决预测区域IoU计0；bbox IoU>=0.1命中；Uncertain保留候选框计入Agent输出区域命中/全部与非空IoU，不计入最终Tampered子集/最终Tampered+定位正确",
-            "prf": "总体/局部 precision=TP/(TP+FP)；recall=TP/(该真类全部样本分母，弃权与协议失败不出正例但留分母)；TNR=TN/(TN+FP)，TN仅有效正确负例；全部分子/分母见各metric.prf_inputs",
+            "prf": "总体/局部 precision=TP/(TP+FP)；TPR=TP/对应真值全部样本(总体Fake120/局部编辑60，弃权/协议失败留分母)；TNR=TN/对应负类真值全部样本(总体Real80/局部未编辑140，弃权/协议失败/运行失败留分母)；BA=(TPR+TNR)/2；F1=2PR/(P+R)；全部分子/分母见各metric.prf_inputs",
             "autonomy": "按控制器事件与trace区分自主首调/自主补测/控制器复核建议后模型自选/控制器明确纠错要求后动作/固定程序安排/无法可靠区分；同时区分请求、重复跳过、不可用、失败、协议拒绝与实际执行",
         },
         "outcome_audit": audit,
@@ -2691,7 +2694,7 @@ def _diff_lines(summary: dict, diff: dict) -> list[str]:
               "- TruFor拆分：B的图级异常分数>=0.5判定与map>=0.5异常图定位分表；B原有指标数值不变；map候选IoU全60zero-imputed（B无缺失仍同值），非空区域另列。",
               "- 定位主口径统一：全部60张编辑图为主分母，C全部编辑IoU由v1非空口径0.514/0.448改为全60 zero-imputed 0.5054/0.4405（B及D/G数值不变，E因无效裁决排除而变化）；非空区域IoU保留并标n。",
               "- 自主调用复核：旧版仅按上一条消息是否含System判定autonomous/feedback；v2按控制器事件/元数据细分为模型自主首调/补测、控制器复核建议后模型自选、控制器协议纠错后动作、固定程序安排、重复跳过/未执行/不可靠；旧版F feedback120与G feedback215中，F的120实为120次复核建议后自选，G的215=214次复核建议后自选+1次协议/格式显式纠错要求后动作（E另有1次同类请求因重复测量被跳过），不是“控制器强制指定工具”。",
-              "- 结论影响：**原有核心结论不变**：D/F总体最高（161/153/160等修正后E153），E仍高召回伴随高假阳性（TP43/FP38、真图FP28、协议失败3），G弃权/耗时最高、局部弱于TruFor/PIM专家热图，PIM互补定位存在但净收益被假阳性/采纳抵消，主要瓶颈仍是证据采纳与最终裁决校准，F快判成本最低、深判相对快判成本收益不划算。仅E相关精确数值及配对检验/E-vs历史逐图计数微调，以及C PIM全编辑IoU主口径改为全60 zero-imputed（.5054/.4405）与PIM/TruFor/定位/自主统计语义/结构修正，不改变任何定性结论；详见analysis.md§6。",
+              "- 结论影响：**原有核心结论不变**：D/F总体最高（161/153/160等修正后E153），E仍高召回伴随高假阳性（TP43/FP38、真图FP28、协议失败3），G弃权/耗时最高、局部弱于TruFor/PIM专家热图，PIM互补定位存在但净收益被假阳性/采纳抵消，主要瓶颈仍是证据采纳与最终裁决校准，F快判成本最低、深判相对快判成本收益不划算。仅E相关精确数值及配对检验/E-vs历史逐图计数微调、C PIM全编辑IoU主口径改为全60 zero-imputed（.5054/.4405）、以及Balanced Accuracy统一为“TPR/TNR均以对应真值全部样本为分母（弃权/协议失败/运行失败留分母）”：总体BA A .7625、D .8198→.8042、E .7500→.7437、F .8292→.8021、G .8224→.7417；局部BA B .7679、D .7405→.6976、E .7274→.6762、G .7357→.6036。PIM/TruFor/定位/自主统计语义/结构修正不改变核心定性结论；详见analysis.md§6。",
               ""]
     return lines
 
@@ -2745,14 +2748,14 @@ def _research_questions_lines(summary: dict, heading: str | None = "## 11. 研�
 def _analysis_md(summary: dict, diff: dict) -> str:
     m = summary["metrics"]
     lines = [
-        "# §14.142 七组横向评测分析（统计修正版 v2）",
+        "# §14.142 七组横向评测分析（统计修正版 v2.1 · BA统一口径）",
         "",
         f"- 生成时间：{summary['generated_at']}；范围 batch 1..{summary['through_batch']}，scope {summary['n_scope']} 张；统计版本 `{summary['stats_version']}`；原始records/traces/专家测量未改、无重新推理。",
         "- 旧版统计保留：`legacy_v1_14142/`（含v1 summary/report/analysis/cases/per_image/PROGRESS与旧脚本副本）。",
         "",
         "## 1. 本轮统计修正口径",
         "- 决策结果按总分母200拆分：correct（正确）/error（有效错误）/active_abstain（仅有效Uncertain主动弃权）/protocol_failure（verdict_validation_failed、no_parseable_conclusion、无效标签）/runtime_failure（记录缺失或运行失败）；无效裁决保留原始输出、不扣出分母、不计正确、不计主动弃权。",
-        "- 总体P/R/F1与局部P/R/F1的TP/FP/FN/TN、实际分子分母均记录于summary各metric的prf_inputs；局部召回分母为全部60张编辑图；局部TN=有效Not tampered，BA的TNR沿用v1口径以有效未编辑非FP(Not tampered+主动弃权)为负例分母，协议失败/运行失败排除且不计为负例；总体TNR为有效真图正确/(有效真图正确+有效真图FP)。",
+        "- 总体P/R/F1与局部P/R/F1的TP/FP/FN/TN、实际分子分母均记录于summary各metric的prf_inputs；**Balanced Accuracy统一口径**：TPR（正类召回）与TNR（负类召回）均以对应真值的全部样本为分母，弃权/协议失败/运行失败保留在分母中——总体TPR=TP/全部Fake(120)、TNR=真图正确/全部Real(80)；局部TPR=TP/全部编辑(60)、TNR=有效Not tampered/全部未编辑(140)；precision分母仍为有效预测正例(TP+FP)，F1由precision/recall按标准式获得。",
         "- PROBE保留图级score>=0.5总体真假评测；另以 whole_image_generation=AI-generated(80) vs Real(120) 计算整图AI生成来源检测，不把两类编辑/生成子类混同。",
         "- TruFor分开图级异常分数>=0.5判定（对local_manipulation真值）与异常图map>=0.5定位/响应；PIM无原生图级分数，map>=0.5统一称“存在高响应区域”，仅作高响应覆盖/未编辑比例/面积/峰值/定位，不称Tampered裁决；C的正式局部F1与最终Tampered子集N/A。",
         "- 定位主分母=全部60张编辑图，缺失/无效预测区域IoU=0；bbox IoU>=0.1命中；专家原始热图命中、Agent实际调用专家热图命中、Agent最终输出区域命中、最终Tampered+定位正确、全部编辑IoU、非空区域IoU、最终Tampered子集IoU分列。Uncertain保留候选框计入Agent输出区域命中/全部及非空IoU，不计入最终Tampered子集或最终Tampered+定位正确。",
@@ -2809,7 +2812,7 @@ def _analysis_md(summary: dict, diff: dict) -> str:
         lines.append(f"- v1→v2共 {diff['changed_count']} 项数值差异，完整表见 `report.md` §10 与 `v1_v2_diff.md`/`v1_v2_diff.json`。")
         for x in diff["rows_changed"]:
             lines.append(f"  - {x['group']} {x['scope']}.{x['metric']}: {x['v1']} → {x['v2']}（{x['note']}）")
-    lines += ["- **结论是否改变**：核心结论不变——D/F总体最高；E高召回但高假阳性且新增协议校验失败计数；G弃权/耗时最高；PIM互补存在但净收益被假阳性/采纳抵消；主要瓶颈为证据采纳与裁决校准；快判成本最低、深判相对快判成本收益不划算。E总体正确154→153、主动弃权3→2、协议失败0→3、错误43→42；E局部TP44→43、FP39→38、局部正确133→132、协议失败0→3；其余六组正式裁决/局部计数原始数值不变（C PIM定位主口径按全60 zero-imputed重述为.5054/.4405），PIM/TruFor/定位/自主统计的语义与表格结构修正不改变实验结论。",
+    lines += ["- **结论是否改变**：核心结论不变——D/F总体最高；E高召回但高假阳性且新增协议校验失败计数；G弃权/耗时最高；PIM互补存在但净收益被假阳性/采纳抵消；主要瓶颈为证据采纳与裁决校准；快判成本最低、深判相对快判成本收益不划算。E总体正确154→153、主动弃权3→2、协议失败0→3、错误43→42；E局部TP44→43、FP39→38、局部正确133→132、协议失败0→3；BA统一为全部真值分母后，总体BA A .7625、D .8042、E .7437、F .8021、G .7417，局部BA B .7679、D .6976、E .6762、G .6036（较v1变化见v1_v2_diff）；其余六组正式裁决/局部计数原始数值不变（C PIM定位主口径按全60 zero-imputed重述为.5054/.4405），PIM/TruFor/定位/自主统计的语义与表格结构修正不改变核心实验结论。",
         "", "## 7. 交付与文件索引", "",
         "- `summary.json`（v2 corrected）、`per_image.csv/json`（修正后逐图结果+raw字段+outcome）、`report.md`、`analysis.md`、`cases.md`、`v1_v2_diff.md/json`；旧版：`legacy_v1_14142/`。",
         "- 脚本：`scripts/analyze_base200_14142.py`（修正版v2）；旧版脚本保留 `scripts/analyze_base200_14142_v1.py` 与 `legacy_v1_14142/analyze_base200_14142_v1.py`。",
@@ -3058,14 +3061,14 @@ def _build_report_v2(summary: dict, diff: dict) -> str:
     m = summary["metrics"]
     audit = summary["outcome_audit"]
     lines = [
-        "# §14.142 正式 Base 200 图七组横向评测报告（统计修正版 v2）",
+        "# §14.142 正式 Base 200 图七组横向评测报告（统计修正版 v2.1 · BA统一口径）",
         "",
         f"- 生成时间：{summary['generated_at']}",
         f"- 范围：batch 1..{summary['through_batch']}，scope={summary['n_scope']}/200；统计版本：`{summary['stats_version']}`；**离线重算，未重新推理**；原始 records/traces/专家测量未改动。",
         "- 旧版统计：`legacy_v1_14142/`；原始运行：2026-12-16 13:09:22 CST 启动，2026-12-17 08:44:50 CST 断点续跑，11:05:54 CST 全部200×7完成，0记录失败。",
         f"- 环境：{summary['environment'].get('gpu')}",
         f"- 运行时/记录失败：{len(summary['failures'])}；协议校验失败/无可解析裁决：{len(audit['protocol_failure_details'])} 例（E组3例，详见§1.3）；主动弃权仅计有效Uncertain。",
-        "- 口径核心修正：①无效裁决/无可解析/运行失败三分独立，无效裁决计总分母、不计正确/不计主动弃权；②五数据集独立表含实际分子分母与N/A；③PROBE总体真假+整图AI生成来源分列；TruFor图级异常分数判定与异常图定位分离；PIM map>=0.5仅称“存在高响应区域”、无正式局部裁决；④统一定位主分母=全部60编辑图，missing/invalid IoU=0；⑤自主调用按控制器事件+trace事件重分类，区分模型自主/复核建议后自选/显式纠错要求/固定程序/重复跳过/实际执行/不可靠区分。",
+        "- 口径核心修正：①无效裁决/无可解析/运行失败三分独立，无效裁决计总分母、不计正确/不计主动弃权；②五数据集独立表含实际分子分母与N/A；③PROBE总体真假+整图AI生成来源分列；TruFor图级异常分数判定与异常图定位分离；PIM map>=0.5仅称“存在高响应区域”、无正式局部裁决；④统一定位主分母=全部60编辑图，missing/invalid IoU=0；⑤自主调用按控制器事件+trace事件重分类，区分模型自主/复核建议后自选/显式纠错要求/固定程序/重复跳过/实际执行/不可靠区分；⑥Balanced Accuracy统一口径：正负类召回率均以对应真值全部样本为分母（总体TPR/120、TNR/80；局部TPR/60、TNR/140），主动弃权/协议失败/运行失败保留在分母中，确定答案准确率与覆盖率继续单列。",
         "",
         "## 1. 无效裁决/协议校验失败与决策结果拆解",
         "",
@@ -3139,7 +3142,7 @@ def _build_report_v2(summary: dict, diff: dict) -> str:
         lines.append(
             f"| {GROUP_LABELS[g]} | {pi['TP']} | {pi['FP']} | {pi['FN']} | {pi['TN']} | "
             f"{_f(o['precision'],4)} | {_f(o['recall'],4)} | {_f(o['f1'],4)} | "
-            f"{_f(o['balanced_accuracy'],4)} | 精度TP/(TP+FP)；召回TP/{pi['recall_denominator']}(全部Fake)；TNR={pi['TN']}/{pi['tnr_denominator']}(有效负例) |")
+            f"{_f(o['balanced_accuracy'],4)} | 精度TP/(TP+FP)；TPR=TP/{pi['tpr_denominator']}(全部Fake真值)；TNR=TN/{pi['tnr_denominator']}(全部Real真值；主动弃权/协议失败/运行失败留分母) |")
     lines += ["", "### 1.5 局部 P/R/F1/BA（有效局部裁决口径，分母明细）", "",
               "| 组 | 局部决策类型 | TP | FP | FN | TN | 精度 | 召回 | F1 | BA | 分母说明 |",
               "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
@@ -3149,7 +3152,7 @@ def _build_report_v2(summary: dict, diff: dict) -> str:
         lines.append(
             f"| {GROUP_LABELS[g]} | {l['decision_kind_label']} | {pi['TP']} | {pi['FP']} | {pi['FN']} | {pi['TN']} | "
             f"{_f(l['precision'],4)} | {_f(l['recall'],4)} | {_f(l['f1'],4)} | {_f(l['balanced_accuracy'],4)} | "
-            f"精度TP/(TP+FP)；召回TP/{pi['recall_denominator']}(全部编辑，弃权/协议失败留分母)；TN=有效Not tampered；BA的TNR={pi['tnr_negative_n']}/({pi['tnr_negative_n']}+{pi['FP']})（有效未编辑非FP，沿用v1；协议失败/运行失败排除） |")
+            f"精度TP/(TP+FP)；TPR=TP/{pi['tpr_denominator']}(全部编辑真值；主动弃权/协议失败/运行失败留分母)；TNR=TN/{pi['tnr_denominator']}(全部未编辑真值；主动弃权/协议失败/运行失败留分母)；TN=有效Not tampered |")
     lines += ["", "> C PIM无正式局部篡改裁决，局部F1/最终Tampered指标均为N/A；其map>=0.5仅称“存在高响应区域”，见§2.3。", ""]
 
     # Section 2 single experts / PIM
@@ -3333,7 +3336,7 @@ def _build_report_v2(summary: dict, diff: dict) -> str:
     lines += _research_questions_lines(summary)
 
     lines += ["## 12. 交付与索引", "",
-              "- 修正版：`summary.json`、`per_image.csv`、`per_image.json`、`report.md`、`analysis.md`、`cases.md`、`v1_v2_diff.md`、`v1_v2_diff.json`；旧版：`legacy_v1_14142/`。",
+              "- 修正版（v2.1 BA统一口径）：`summary.json`、`per_image.csv`、`per_image.json`、`report.md`、`analysis.md`、`cases.md`、`v1_v2_diff.md`、`v1_v2_diff.json`；旧版统计：`legacy_v1_14142/`（v1原始）与`legacy_v2_pre_ba_14142/`（V2未统一BA前）。",
               "- 逐图修正语义见`per_image.csv`新增列（overall_outcome/local_outcome/failure_reason/raw_verdict/raw_local/valid_output等）；原始records/traces/专家测量不变。",
               ""]
     return "\n".join(lines) + "\n"
@@ -3364,7 +3367,7 @@ def main() -> int:
     summary = build_summary(exp_dir, samples, through, rows, failures_map)
     diff = build_v1_v2_diff(exp_dir, summary)
     summary["stat_corrections"] = {
-        "stats_version": "v2_corrected_offline",
+        "stats_version": "v2.1_corrected_ba",
         "legacy_dir": "legacy_v1_14142/",
         "diff_file": "v1_v2_diff.md",
         "changed_count": diff.get("changed_count"),
@@ -3488,7 +3491,7 @@ def main() -> int:
         if not sub:
             continue
         bsum = {
-            "schema": "base200_seven_group_batch_14142_v2_corrected/1",
+            "schema": "base200_seven_group_batch_14142_v2_1_ba_fixed/1",
             "generated_at": now_iso(), "batch": b, "n": len(sub),
             "metrics": {g: {"overall": overall_metrics(sub, g),
                             "local": local_metrics(sub, g)}

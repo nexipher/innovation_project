@@ -4,24 +4,29 @@
 
 | 组 | 范围 | 指标 | v1旧值 | v2修正值 | 说明 |
 |---|---|---|---|---|---|
+| D_fixed_dual | overall | balanced_accuracy | 0.8198 | 0.8042 | 同口径复核 |
 | E_fixed_triple | overall | correct | 154 | 153 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | overall | abstain | 3 | 2 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | overall | accuracy_with_abstain_denominator | 0.77 | 0.765 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | overall | determined_accuracy | 0.7817 | 0.7846 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | overall | coverage | 0.985 | 0.975 | 无效裁决/协议失败/主动弃权拆分 |
-| E_fixed_triple | overall | balanced_accuracy | 0.75 | 0.7478 | 无效裁决/协议失败/主动弃权拆分 |
+| E_fixed_triple | overall | balanced_accuracy | 0.75 | 0.7437 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | overall | error | 43 | 42 | v1隐含error=n-correct-abstain（未单列协议失败） |
 | E_fixed_triple | overall | protocol_failure | 未单列(0) | 3 | 新增协议校验/无可解析/运行失败独立分类 |
+| F_fast | overall | balanced_accuracy | 0.8292 | 0.8021 | 同口径复核 |
+| G_auto_deep | overall | balanced_accuracy | 0.8224 | 0.7417 | 同口径复核 |
+| D_fixed_dual | local | balanced_accuracy | 0.7405 | 0.6976 | 同口径复核 |
 | E_fixed_triple | local | edited_detected | 44 | 43 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | local | local_false_positive | 39 | 38 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | local | local_abstain_all | 17 | 16 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | local | precision | 0.5301 | 0.5309 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | local | recall | 0.7333 | 0.7167 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | local | f1 | 0.6154 | 0.6099 | 无效裁决/协议失败/主动弃权拆分 |
-| E_fixed_triple | local | balanced_accuracy | 0.7274 | 0.7207 | 无效裁决/协议失败/主动弃权拆分 |
+| E_fixed_triple | local | balanced_accuracy | 0.7274 | 0.6762 | 无效裁决/协议失败/主动弃权拆分 |
 | E_fixed_triple | local | correct | 133 | 132 | v1正确=局部TP+未编辑Not tampered；不扣协议失败 |
 | E_fixed_triple | local | error | 50 | 49 | v1隐含error=n-正确-局部弃权（未单列协议失败） |
 | E_fixed_triple | local | protocol_failure | 未单列(0) | 3 | 新增协议校验/无可解析/运行失败独立分类 |
+| G_auto_deep | local | balanced_accuracy | 0.7357 | 0.6036 | 同口径复核 |
 | C_pim | localization | all_edited_iou_bbox_primary | 0.514 | 0.5054 | C主口径改为全60编辑图zero-imputed；非空预测区域另列 |
 | C_pim | localization | all_edited_iou_mask_primary | 0.4479 | 0.4405 | C主口径改为全60编辑图zero-imputed；非空预测区域另列 |
 | E_fixed_triple | localization | edited_localization_hit | 40 | 39 | 有效裁决输出区域命中；E invalid排除 |
