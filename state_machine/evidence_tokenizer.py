@@ -562,19 +562,34 @@ class EvidenceTokenizer:
             threshold = token.get("threshold")
             if not isinstance(threshold, (int, float)):
                 threshold = 0.5
+            deep_mode = request_mode == "deep"
             if isinstance(raw, (int, float)):
                 if float(raw) >= threshold:
                     value_direction = (
+                        "above the tool's diagnostic threshold — evaluate this "
+                        "local candidate under LOCAL DECISION SEMANTICS; a "
+                        "candidate is not proof by itself and is NOT a whole-image "
+                        "AI-generation judgment" if deep_mode else
                         "above the tool's diagnostic threshold — a local "
                         "manipulation candidate; NOT proof and NOT a whole-image "
                         "AI-generation judgment")
                 else:
                     value_direction = (
                         "below the tool's diagnostic threshold — no strong local "
+                        "response; with no significant abnormal region or concrete "
+                        "unresolved editing doubt this supports local Not tampered "
+                        "(not proof of absence; NOT a whole-image AI-generation "
+                        "judgment)" if deep_mode else
+                        "below the tool's diagnostic threshold — no strong local "
                         "response; NOT proof that the image is untampered and NOT a "
                         "whole-image AI-generation judgment")
             elif token.get("score_available") is False:
                 value_direction = (
+                    "no image-level score — this tool returns a local anomaly "
+                    "map and high-response region only; evaluate its own-region "
+                    "evidence under LOCAL DECISION SEMANTICS; the map is a "
+                    "candidate, not proof, and NOT a whole-image AI-generation "
+                    "judgment" if deep_mode else
                     "no image-level score — this tool returns a local anomaly "
                     "map and high-response region only; the map is a candidate, "
                     "not proof, and NOT a whole-image AI-generation judgment")
@@ -615,6 +630,54 @@ class EvidenceTokenizer:
                     (token.get("phenomenon") or "").strip()
                     + image_band_text
                     + (
+                        " This local capability returns a local anomaly heatmap "
+                        "and high-response region ONLY; it has NO image-level "
+                        "score and NO confidence map. A strong own-region response "
+                        "is important local-anomaly evidence and, with matching "
+                        "location, spatial distribution, original content and other "
+                        "visible evidence, can independently support local Tampered "
+                        "without requiring TruFor confirmation; a high response is "
+                        "NOT proof and is NOT equivalent to high reliability. A "
+                        "valid local measurement with only weak/scattered responses "
+                        "and no concrete editing doubt supports Not tampered; a "
+                        "weak response alone does not automatically mean Uncertain, "
+                        "and Uncertain requires a concrete unresolved doubt, a "
+                        "missing measurement, or an inability to measure. Check it "
+                        "against the original content and any same-region TruFor "
+                        "evidence. This is not a whole-image AI-generation score; "
+                        "use a whole-image origin tool for that question."
+                        if deep_mode and token.get("score_available") is False else
+                        " This local capability returns a LOCAL manipulation score"
+                        " plus, when the tool supports it, anomaly/confidence maps "
+                        "aligned to the original image. A strong same-region "
+                        "anomaly with high same-region reliability and no concrete "
+                        "same-region counter-evidence can independently support "
+                        "local Tampered; do not require a visible seam or name the "
+                        "edit method. Judge medium/low reliability responses and "
+                        "significant responses together with the original content, "
+                        "response location and other expert evidence. A valid local "
+                        "measurement with a low score and no significant abnormal "
+                        "region, or only scattered weak responses lacking other "
+                        "valid support and forming no concrete editing doubt, "
+                        "supports Not tampered; Not tampered does not require "
+                        "proving absolute absence of editing or a definite natural "
+                        "explanation for every weak response. A significant response "
+                        "may be explained as non-target only by an actual original "
+                        "image structure (watermark, text, natural edge, texture, "
+                        "etc.) whose location, shape and extent match. Keep local "
+                        "Uncertain only for a concrete unresolved doubt that could "
+                        "change the conclusion (for example a significant response "
+                        "with insufficient reliability, a substantive conflict "
+                        "between valid expert evidence, an abnormal region nature "
+                        "that cannot be determined, or a specific suspicious region "
+                        "not effectively covered), a missing measurement, or an "
+                        "inability to measure; a weak response alone does not "
+                        "automatically mean Uncertain. After new evidence, reassess "
+                        "from all currently valid evidence. A bright map is a local "
+                        "candidate, not proof; the confidence map says where the "
+                        "map is reliable. This is not a whole-image AI-generation "
+                        "score; use a whole-image origin tool for that question."
+                        if deep_mode else
                         " This local capability returns a local anomaly heatmap "
                         "and high-response region ONLY; it has NO image-level "
                         "score and NO confidence map. A strong own-region response "
@@ -800,7 +863,19 @@ class EvidenceTokenizer:
                         "strong candidate does not by itself decide the label. "
                         "Response and reliability are never multiplied into one "
                         "score. PIM has no image-level score and no reliability "
-                        "map.")
+                        "map. Apply LOCAL DECISION SEMANTICS: a valid local "
+                        "measurement with a low score and no significant abnormal "
+                        "region, or only scattered weak responses lacking other "
+                        "valid support and forming no concrete editing doubt, "
+                        "supports Not tampered; do not keep Uncertain only because "
+                        "editing cannot be completely ruled out or another expert "
+                        "is available. A significant response may be marked "
+                        "可解释 as non-target only when an actual original-image "
+                        "structure (watermark, text, natural edge, texture, etc.) "
+                        "matching its location, shape and extent explains it; "
+                        "generic 'looks natural' is not a specific explanation. "
+                        "Weak responses without concrete editing doubt do not "
+                        "require a definite natural explanation.")
                     own = [c for c in visible["candidate_regions"]
                            if c.get("own_evidence")]
                     other = [c for c in visible["candidate_regions"]
@@ -877,6 +952,7 @@ class EvidenceTokenizer:
                         "normalized [0,1000]; pixel dimensions and layout values "
                         "are not bboxes. The maps are not whole-image "
                         "generation scores."
+
                     )
                 elif has_confidence:
                     visible["artifact_meaning"] = (
@@ -906,6 +982,7 @@ class EvidenceTokenizer:
                         "normalized [0,1000]; pixel dimensions and layout values "
                         "are not bboxes. The score is not a whole-image "
                         "generation probability."
+
                     )
                 else:
                     visible["artifact_meaning"] = (
@@ -930,6 +1007,7 @@ class EvidenceTokenizer:
                         "original-image normalized [0,1000]; pixel dimensions and "
                         "layout values are not bboxes. The map is not a "
                         "whole-image generation score."
+
                     )
             summary = token.get("region_summary")
             if isinstance(summary, dict):

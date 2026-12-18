@@ -189,7 +189,7 @@ def test_two_local_tools_keep_independent_status_and_evidence(tmp_path):
         ["trufor", "local_b"], capability_registry=registry)
     assert "<call_trufor>" in prompt and "<call_local_b>" in prompt
     assert "one valid local measurement is a local evidence base" in prompt
-    assert "whether you can close depends on whether a specific suspicion" in prompt
+    assert "depends on LOCAL DECISION SEMANTICS: a concrete unresolved doubt" in prompt
 
     result = _run(
         tmp_path,

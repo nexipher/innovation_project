@@ -672,19 +672,28 @@ def coverage_note(issues: Iterable[dict],
                 f"（只输出一个 <call_x>）；局部问题未测时应写 Uncertain。"
                 "一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部调用"
                 "一遍；若跳过另一位，说明它能补充什么、为什么本案可以跳过。"
-                "调用后若局部高分且同区域有高响应，局部写 Tampered 并说明响应"
-                "区域与内容；若低分/无高响应，局部写 Not tampered（不是 Not "
-                "applicable）。总体真伪由唯一的 overall verdict 回答；局部 "
-                "Tampered 时总体必须是 Fake。")
+                "调用后按统一局部裁决语义判断：强响应、同区可靠性高且无具体同区"
+                "反证支持 Tampered；有效测量后低分且无显著异常区域、或仅零散微弱"
+                "且无其他有效支持/无具体编辑疑点、或显著响应能由原图实际非目标结构"
+                "按位置、形状和范围合理解释时支持 Not tampered（不是 Not applicable，"
+                "无需证明图像绝对未修改，也无需为每个微弱响应找确定自然解释）；"
+                "只有存在具体且可能改变局部结论的未解疑点，或尚未测量/无法测量时"
+                "保留 Uncertain 并说明属于哪种情况。总体真伪由唯一的 overall verdict "
+                "回答；局部 Tampered 时总体必须是 Fake。")
         elif code == "local_uncertain_without_trufor":
             tools = _tool_phrase(issue, _call_tags(local_ids) or "对应的局部工具")
             lines.append(
                 "- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，"
                 f"而局部工具仍可调用：{tools}。请先输出一个局部 <call_x> 再结案；"
                 "一位局部工具有效测量即可覆盖局部问题，不要求全部调用。"
-                "调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，"
-                "按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作"
-                "已调查；整图 AI-generated 不会使局部变成 Not applicable。")
+                "调用后按统一局部裁决语义判断：强响应、同区可靠性高且无具体同区"
+                "反证支持 Tampered；有效测量后低分无显著异常、或仅零散微弱且无"
+                "其他有效支持/无具体编辑疑点、或显著响应能由原图实际非目标结构按"
+                "位置形状范围合理解释时支持 Not tampered（无需证明绝对未修改，"
+                "也无需为每个微弱响应找确定自然解释）；只有存在具体且可能改变局部"
+                "结论的未解疑点，或无法测量时才保留 Uncertain 并说明属于哪种情况。"
+                "不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated "
+                "不会使局部变成 Not applicable。")
         elif code == "local_not_applicable_removed":
             lines.append(
                 "- local_manipulation=Not applicable 已不再是合法输出。整图生成"
