@@ -1,0 +1,14 @@
+专家设备：trufor_expert=cuda
+专家设备：pim_expert=cuda
+Using Qwen3-VL-8B-Instruct @ 0c351dd0 (GPU)
+  model identity: {'name': 'Qwen3-VL-8B-Instruct', 'checkpoint': 'Qwen/Qwen3-VL-8B-Instruct', 'revision': '0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', 'licence': 'apache-2.0', 'dtype': 'bfloat16', 'inference_mode': 'non-thinking', 'thinking_supported_by_template': None, 'generation': {'temperature': 0.0, 'do_sample': False, 'max_new_tokens': 2048}}
+工具策略：['probe', 'trufor', 'pim']｜请求模式：deep
+[Qwen3VLClient] Loading Qwen/Qwen3-VL-8B-Instruct@0c351dd0 (bfloat16, mode=non-thinking)...
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s]Loading weights:   1%|▏         | 10/750 [00:00<00:07, 99.79it/s]Loading weights:   4%|▎         | 28/750 [00:00<00:05, 135.87it/s]Loading weights:   7%|▋         | 49/750 [00:00<00:04, 163.56it/s]Loading weights:   9%|▉         | 70/750 [00:00<00:03, 171.19it/s]Loading weights:  12%|█▏        | 92/750 [00:00<00:03, 187.62it/s]Loading weights:  15%|█▍        | 111/750 [00:00<00:03, 187.40it/s]Loading weights:  17%|█▋        | 131/750 [00:00<00:03, 189.99it/s]Loading weights:  20%|██        | 151/750 [00:00<00:03, 187.90it/s]Loading weights:  23%|██▎       | 171/750 [00:00<00:03, 187.05it/s]Loading weights:  26%|██▌       | 193/750 [00:01<00:02, 193.89it/s]Loading weights:  29%|██▉       | 219/750 [00:01<00:02, 208.83it/s]Loading weights:  32%|███▏      | 241/750 [00:01<00:02, 209.85it/s]Loading weights:  35%|███▍      | 262/750 [00:01<00:02, 207.06it/s]Loading weights:  38%|███▊      | 283/750 [00:01<00:02, 198.09it/s]Loading weights:  40%|████      | 303/750 [00:01<00:02, 187.84it/s]Loading weights:  43%|████▎     | 324/750 [00:01<00:02, 192.87it/s]Loading weights:  46%|████▌     | 345/750 [00:01<00:02, 196.40it/s]Loading weights:  49%|████▊     | 365/750 [00:01<00:01, 196.39it/s]Loading weights:  51%|█████▏    | 385/750 [00:02<00:01, 192.53it/s]Loading weights:  63%|██████▎   | 475/750 [00:02<00:00, 395.26it/s]Loading weights:  91%|█████████ | 679/750 [00:02<00:00, 872.82it/s]Loading weights: 100%|██████████| 750/750 [00:02<00:00, 325.82it/s]
+[Qwen3VLClient] Loaded in 7.2s｜峰值显存 17.53 GB｜thinking 模板支持：False
+Loading weights:   0%|          | 0/440 [00:00<?, ?it/s]Loading weights: 100%|██████████| 440/440 [00:00<00:00, 4615.00it/s]
+[1/16] mnw__Real__DIV2K_valid_HR__0858__q95 Real/Not tampered calls=['probe', 'trufor', 'pim'] finish=2 inv_turns=5 ver_turns=3 review=2 syn=completed 277.2s
+[2/16] autosplice__51724__authentic Fake/Tampered calls=['trufor', 'pim'] finish=2 inv_turns=4 ver_turns=3 review=2 syn=completed 195.9s
+[3/16] columbia__canonxt_kodakdcs330_sub_19__edited Fake/Tampered calls=['trufor'] finish=1 inv_turns=2 ver_turns=1 review=0 syn=completed 71.2s
+done: /root/autodl-tmp/innovation_project/sft_data/deep_phased_investigation_14146_20261218/runs/pilot3 (3 records, 0 failures)
+EXIT:0

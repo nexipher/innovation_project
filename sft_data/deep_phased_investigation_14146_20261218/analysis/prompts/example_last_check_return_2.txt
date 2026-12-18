@@ -1,0 +1,16 @@
+[System: LAST CHECK 复核允许补测，已返回调查阶段。请根据复核意见自主选择：调用一个当前仍被允许且尚未测量的专家（只输出一个 <call_x>，bbox 可选），或输出 <finish_investigation> 说明现有证据为何已经足够、为何无需补测。本轮不要输出 <verdict>。若补测，控制器会更新调查状态；之后由你决定继续调用、再次 finish_investigation，或进入正式裁决。
+global_investigation: Unmeasured
+measured: none
+remaining: none
+unused: probe
+
+local_investigation: Measured
+measured: trufor
+remaining: pim
+
+当前阶段：调查
+当前允许动作：call_pim / finish_investigation
+预算：专家调用剩余 4/5
+预算：模型轮次剩余 6/9
+说明：调查状态只客观记录是否获得有效测量；Measured 不代表证据充分或支持任何标签。
+复核返回原因：substantive_evidence_review_with_callable_tool]
