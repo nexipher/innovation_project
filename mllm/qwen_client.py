@@ -224,10 +224,17 @@ class QwenVLClient(BaseMLLMClient):
                         "可解析的裸 <verdict>。不要输出 <call_*>，"
                         "不要调用任何专家。]"
                     )
+                elif protocol_mode == "investigation":
+                    correction = (
+                        f"[System: 输出格式错误 — {error_msg} "
+                        "当前是调查阶段：本轮只允许输出一个 <call_x> 或一个 "
+                        "<finish_investigation>；不要输出 <verdict>。"
+                        "请严格按照调查阶段格式重新输出。]"
+                    )
                 else:
                     correction = (
                         f"[System: 输出格式错误 — {error_msg} "
-                        f"请严格按照 SOP 格式重新输出。"
+                        f"请严格按照 SOP 格式输出。"
                         f"必须包含 <call_*> 或 <verdict> 标签。]"
                     )
                 # Append correction as a user message

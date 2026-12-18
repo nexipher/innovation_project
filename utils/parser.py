@@ -39,6 +39,14 @@ class Parser:
         re.DOTALL | re.IGNORECASE,
     )
 
+    # §14.146 investigation-phase closing action.  It is a top-level action
+    # only; a mention inside <planning>/<reasoning> is prose, like <call_x>.
+    _RE_FINISH_OPEN = re.compile(
+        r"<finish_investigation\b[^>]*>",
+        re.IGNORECASE,
+    )
+    _FINISH_CLOSE = "</finish_investigation>"
+
     # Generic call tag: captures expert name and bbox
     # §4.17 R9: the bbox is optional.  Every expert measures the whole image,
     # so which region the model names is a diagnostic note, not a requirement
@@ -142,8 +150,9 @@ class Parser:
         duplicate verdicts and unclosed output return None.  This is the same
         action rule used by the client and the controller.
         """
-        calls, verdicts, unclosed, _stripped = cls._scan_top_level(text)
-        if unclosed or calls or len(verdicts) != 1:
+        calls, verdicts, finishes, unclosed, _stripped = (
+            cls._scan_top_level_full(text))
+        if unclosed or calls or finishes or len(verdicts) != 1:
             return None
         json_str = verdicts[0].strip()
         try:
@@ -287,20 +296,19 @@ class Parser:
         return -1
 
     @classmethod
-    def _scan_top_level(cls, text: str,
-                        known_tools: Optional[Iterable[str]] = None):
-        """Scan only the outer level of a turn.
+    def _scan_top_level_full(cls, text: str,
+                             known_tools: Optional[Iterable[str]] = None):
+        """Scan the outer level, including §14.146 finish actions.
 
-        Planning/reasoning blocks and the JSON inside a verdict are opaque:
-        a tag quoted in either is not an action.  The verdict JSON is returned
-        verbatim; only the outer action tags are counted.  An unterminated
-        planning/reasoning/verdict block is reported as ``unclosed`` and no
-        action after it is exposed.
+        Returns ``(calls, verdicts, finishes, unclosed, stripped)``.  Prose
+        blocks, verdict JSON and finish_investigation payloads are opaque:
+        action-shaped text quoted inside them is not a second action.
         """
         text = text or ""
         allowed = set(cls.CALLABLE_TOOLS if known_tools is None else known_tools)
         calls: List[Tuple[str, Optional[List[int]]]] = []
         verdicts: List[str] = []
+        finishes: List[str] = []
         parts: List[str] = []
         unclosed: Optional[str] = None
         i, n = 0, len(text)
@@ -334,6 +342,17 @@ class Parser:
                 parts.append(" ")
                 i = end + len("</verdict>")
                 continue
+            m = cls._RE_FINISH_OPEN.match(rest)
+            if m:
+                start = lt + m.end()
+                end = text.lower().find(cls._FINISH_CLOSE, start)
+                if end < 0:
+                    unclosed = "finish_investigation"
+                    break
+                finishes.append(text[start:end])
+                parts.append(" ")
+                i = end + len(cls._FINISH_CLOSE)
+                continue
             m = cls._RE_CALL_OPEN.match(rest)
             if m:
                 cm = cls._RE_CALL_ANY.match(text, lt)
@@ -348,7 +367,15 @@ class Parser:
                     continue
             parts.append("<")
             i = lt + 1
-        return calls, verdicts, unclosed, "".join(parts)
+        return calls, verdicts, finishes, unclosed, "".join(parts)
+
+    @classmethod
+    def _scan_top_level(cls, text: str,
+                        known_tools: Optional[Iterable[str]] = None):
+        """Backward-compatible 4-tuple wrapper (§14.145 callers/tests)."""
+        calls, verdicts, _finishes, unclosed, stripped = (
+            cls._scan_top_level_full(text, known_tools=known_tools))
+        return calls, verdicts, unclosed, stripped
 
     @classmethod
     def strip_prose(cls, text: str) -> str:
@@ -401,25 +428,49 @@ class Parser:
         quietly picking a half), so the controller can answer it with a
         protocol correction and execute nothing.
         """
-        calls, verdicts, unclosed, _stripped = cls._scan_top_level(
-            text, known_tools=known_tools)
+        calls, verdicts, finishes, unclosed, _stripped = (
+            cls._scan_top_level_full(text, known_tools=known_tools))
         if unclosed:
             return {"calls": [], "verdict": False, "violation": "unclosed_output"}
         verdict = bool(verdicts)
+        finish = bool(finishes)
         violation = None
         if calls and verdict:
             violation = "call_and_verdict"
+        elif calls and finish:
+            violation = "call_and_finish"
+        elif verdict and finish:
+            violation = "finish_and_verdict"
         elif len(calls) > 1:
             violation = "multiple_calls"
         elif len(verdicts) > 1:
             violation = "multiple_verdicts"
-        return {"calls": calls, "verdict": verdict, "violation": violation}
+        elif len(finishes) > 1:
+            violation = "multiple_finishes"
+        action = {"calls": calls, "verdict": verdict, "violation": violation}
+        if finishes or violation in (
+                "call_and_finish", "finish_and_verdict", "multiple_finishes"):
+            action["finish"] = finish
+            action["finish_count"] = len(finishes)
+            action["finish_text"] = (finishes[0].strip()
+                                     if len(finishes) == 1 else None)
+        return action
+
+    @classmethod
+    def parse_finish_investigation(cls, text: str) -> Optional[str]:
+        """Return the explanation of a sole top-level finish action, else None."""
+        calls, verdicts, finishes, unclosed, _stripped = (
+            cls._scan_top_level_full(text))
+        if unclosed or calls or verdicts or len(finishes) != 1:
+            return None
+        return finishes[0].strip()
 
     @classmethod
     def has_verdict(cls, text: str) -> bool:
         """Check for exactly one top-level <verdict> tag."""
-        _calls, verdicts, unclosed, _stripped = cls._scan_top_level(text)
-        return not unclosed and len(verdicts) == 1
+        _calls, verdicts, finishes, unclosed, _stripped = (
+            cls._scan_top_level_full(text))
+        return not unclosed and not finishes and len(verdicts) == 1
 
     @classmethod
     def has_call(cls, text: str) -> bool:
@@ -432,7 +483,8 @@ class Parser:
         A call quoted inside <planning>/<reasoning> or inside a verdict JSON
         string is not a request.
         """
-        calls, _verdicts, unclosed, _stripped = cls._scan_top_level(text)
+        calls, _verdicts, _finishes, unclosed, _stripped = (
+            cls._scan_top_level_full(text))
         return not unclosed and bool(calls)
 
     @classmethod
@@ -456,22 +508,40 @@ class Parser:
         action = cls.protocol_action(text)
 
         if action["violation"] == "unclosed_output":
-            return False, "存在未闭合的 <planning>/<reasoning>/<verdict>，请补全后重新输出。"
+            return False, "存在未闭合的 <planning>/<reasoning>/<verdict>/<finish_investigation>，请补全后重新输出。"
         if action["violation"] == "multiple_verdicts":
             return False, "同一轮出现多个顶层 <verdict>，每轮只能输出一个结论。"
         if action["violation"] == "multiple_calls":
             return False, "同一轮出现多个顶层 <call_*>，每轮只能调用一个专家。"
+        if action["violation"] == "multiple_finishes":
+            return False, "同一轮出现多个顶层 <finish_investigation>，每轮只能输出一次结束调查。"
         if action["violation"] == "call_and_verdict":
             return False, "同一轮不能同时输出 <call_*> 和 <verdict>，请只输出一个动作。"
+        if action["violation"] == "call_and_finish":
+            return False, "同一轮不能同时输出 <call_*> 和 <finish_investigation>，请只输出一个动作。"
+        if action["violation"] == "finish_and_verdict":
+            return False, "同一轮不能同时输出 <finish_investigation> 和 <verdict>，请只输出一个动作。"
+        finish = bool(action.get("finish"))
 
         if protocol_mode == "final":
-            if action["calls"]:
+            if action["calls"] or finish:
                 return False, ("结案/重写裁决轮只接受 <verdict>，"
-                               "不接受 <call_*> 或专家调用。")
+                               "不接受 <call_*>、<finish_investigation> 或专家调用。")
             if not action["verdict"]:
                 return False, ("结案/重写裁决轮缺少 <verdict>；"
                                "请输出简短的 <reasoning> 和完整 <verdict>，"
                                "也接受结构完整的裸 <verdict>。")
+            return True, ""
+
+        if protocol_mode == "investigation":
+            if action["verdict"]:
+                return False, ("调查阶段不能输出 <verdict> 或正式裁决 JSON；"
+                               "请只输出一个 <call_x> 或一个 <finish_investigation>。")
+            if not has_planning and not has_reasoning:
+                return False, "缺少 <planning> 或 <reasoning> 标签，请按 SOP 格式输出。"
+            if not action["calls"] and not finish:
+                return False, ("缺少 <call_x> 或 <finish_investigation> 标签；"
+                               "调查阶段每轮只输出一次专家调用或结束调查动作。")
             return True, ""
 
         if protocol_mode != "normal":

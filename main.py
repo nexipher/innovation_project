@@ -88,7 +88,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                    fast_first_look: bool = False,
                    first_look: bool = False,
                    last_check: bool = False,
-                   candidate_exclusion: Optional[bool] = None) -> ForensicStateMachine:
+                   candidate_exclusion: Optional[bool] = None,
+                   separated_phases: Optional[bool] = None) -> ForensicStateMachine:
     """
     Construct the forensic pipeline with an explicit tool policy.
 
@@ -246,7 +247,9 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                                 capability_registry=cap_registry,
                                 fast_real_guard=fast_real_guard,
                                 last_check=last_check,
-                                candidate_exclusion=candidate_exclusion)
+                                candidate_exclusion=candidate_exclusion,
+                                first_look=first_look,
+                                separated_phases=separated_phases)
 
 def run_single(image_path: str, mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                tools=None, request_mode: str = "deep"):

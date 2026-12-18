@@ -233,6 +233,12 @@ class InvestigationTracker:
             "format_failure": False,
             "details": {},
         }
+        # §14.146 execution context.  None preserves §14.145 semantics exactly
+        # (available_tools = tools never measured/failed; can_retest = available
+        # and not budget-exhausted).  When a controller starts a phased deep
+        # session it calls update_execution_context() so available_tools and
+        # can_retest mirror the controller's actual immediate permissions.
+        self._execution: Optional[dict] = None
 
     # ------------------------------------------------------------------
     # Resolution / bookkeeping helpers
@@ -259,8 +265,66 @@ class InvestigationTracker:
         return binding
 
     def _available_tools(self, dim: dict) -> List[str]:
+        """Tools never measured/failed (potential availability, no phase)."""
         used = set(dim["measured_tools"]) | set(dim["failed_tools"])
         return [tool for tool in dim["served_tools"] if tool not in used]
+
+    def _phase_callable_tools(self, dim: dict, *, budget: bool) -> List[str]:
+        """Tools immediately callable under the current execution context."""
+        unused = self._available_tools(dim)
+        if self._execution is None:
+            # §14.145 compatibility: no phase context was supplied.
+            return unused
+        ctx = self._execution
+        if budget or ctx.get("budget_exhausted"):
+            return []
+        if not bool(ctx.get("tools_allowed", True)):
+            return []
+        if bool(ctx.get("forced_closure")):
+            return []
+        allowed = ctx.get("allowed_tools")
+        if allowed is not None:
+            allowed_set = {str(tool) for tool in allowed}
+            unused = [tool for tool in unused if tool in allowed_set]
+        exp_remaining = ctx.get("expert_calls_remaining")
+        if exp_remaining is not None and int(exp_remaining) <= 0:
+            return []
+        turn_remaining = ctx.get("model_turns_remaining")
+        if turn_remaining is not None and int(turn_remaining) <= 0:
+            return []
+        return list(unused)
+
+    def update_execution_context(self, **context: Any) -> dict:
+        """Sync controller phase / permission / budget facts (§14.146).
+
+        Fields accepted (all optional; merged with the existing context):
+          phase, tools_allowed, allowed_tools, forced_closure,
+          expert_calls_used, expert_calls_limit, expert_calls_remaining,
+          model_turns_used, model_turns_limit, model_turns_remaining,
+          budget_exhausted, retest_allowed, review_protocol_mode,
+          restriction_reason, forcing_reason.
+        """
+        if self._execution is None:
+            self._execution = {
+                "phase": "investigation",
+                "tools_allowed": True,
+                "allowed_tools": None,
+                "forced_closure": False,
+                "expert_calls_used": None,
+                "expert_calls_limit": None,
+                "expert_calls_remaining": None,
+                "model_turns_used": None,
+                "model_turns_limit": None,
+                "model_turns_remaining": None,
+                "budget_exhausted": False,
+                "retest_allowed": False,
+                "review_protocol_mode": None,
+                "restriction_reason": None,
+                "forcing_reason": None,
+            }
+        for key, value in context.items():
+            self._execution[key] = copy.deepcopy(value)
+        return copy.deepcopy(self._execution)
 
     def _append_event(self, dim: dict, event: dict, *, previous_status: str) -> None:
         event = copy.deepcopy(event)
@@ -563,7 +627,8 @@ class InvestigationTracker:
         dim = self._dimensions[dimension]
         budget = (self._budget.get("exhausted", False)
                   if budget_exhausted is None else bool(budget_exhausted))
-        available = self._available_tools(dim)
+        unused = self._available_tools(dim)
+        available = self._phase_callable_tools(dim, budget=budget)
         term = (termination_reason if termination_reason is not None
                 else self._termination.get("reason"))
 
@@ -609,9 +674,17 @@ class InvestigationTracker:
                                for t in dim["failed_tools"]
                                if t in self._served],
             "failures": copy.deepcopy(dim["failures"]),
+            # §14.146: unused_tools = not yet measured/failed regardless of
+            # phase; available_tools = immediately callable under the current
+            # phase/permission/budget context (identical when no context).
+            "unused_tools": list(unused),
+            "unused_experts": [self._served[t].source_name
+                               for t in unused if t in self._served],
+            "has_unused_tools": bool(unused),
             "available_tools": available,
             "available_experts": [self._served[t].source_name
                                   for t in available if t in self._served],
+            "immediately_callable_tools": list(available),
             "served_tools": list(dim["served_tools"]),
             "served_experts": [self._served[t].source_name
                                for t in dim["served_tools"]
@@ -741,6 +814,8 @@ class InvestigationTracker:
         }
         if termination_reason is not None:
             snap["termination"]["reason"] = termination_reason
+        if self._execution is not None:
+            snap["execution_context"] = copy.deepcopy(self._execution)
         if include_history:
             snap["history"] = self._events_snapshot()
         if evidence_chain is not None or measured_sources is not None or failed_sources is not None:
@@ -774,11 +849,61 @@ class InvestigationTracker:
                 parts.append("available=" + ",".join(d["available_tools"]))
             else:
                 parts.append("available=none")
+            if set(d.get("unused_tools") or []) != set(d["available_tools"]):
+                parts.append("unused=" + (",".join(d["unused_tools"]) or "none"))
             if d["failed_tools"]:
                 parts.append("failed=" + ",".join(d["failed_tools"]))
             parts.append(f"can_retest={str(d['can_retest']).lower()}")
             out[dimension] = "; ".join(parts)
         return out
+
+    def prompt_state_block(self, *, phase: str = "investigation",
+                           allowed_actions: Optional[Sequence[str]] = None,
+                           budget_context: Optional[Mapping[str, Any]] = None
+                           ) -> str:
+        """Multi-line objective state block for the §14.146 phase prompts.
+
+        Deliberately reports only measurement facts; it never states that
+        evidence is sufficient, supports a label, or recommends a verdict.
+        """
+        snap = self.snapshot(include_history=False)
+        phase_labels = {
+            "investigation": "调查",
+            "verdict": "正式裁决",
+            "formal_verdict": "正式裁决",
+            "review": "复核",
+        }
+        lines: List[str] = []
+        for dimension in ("global", "local"):
+            d = snap[f"{dimension}_investigation"]
+            lines.append(f"{dimension}_investigation: {d['status']}")
+            lines.append("measured: " + (",".join(d["measured_tools"]) or "none"))
+            lines.append("remaining: " + (",".join(d["available_tools"]) or "none"))
+            if set(d.get("unused_tools") or []) != set(d["available_tools"]):
+                lines.append("unused: " + (",".join(d["unused_tools"]) or "none"))
+            if d["failed_tools"]:
+                lines.append("failed: " + ",".join(d["failed_tools"]))
+            lines.append("")
+        if phase:
+            lines.append("当前阶段：" + phase_labels.get(phase, phase))
+        if allowed_actions:
+            lines.append("当前允许动作：" + " / ".join(allowed_actions))
+        if budget_context:
+            exp_rem = budget_context.get("expert_calls_remaining")
+            exp_lim = budget_context.get("expert_calls_limit")
+            turn_rem = budget_context.get("model_turns_remaining")
+            turn_lim = budget_context.get("model_turns_limit")
+            if exp_rem is not None or exp_lim is not None:
+                lines.append(
+                    f"预算：专家调用剩余 {exp_rem if exp_rem is not None else '?'}"
+                    f"/{exp_lim if exp_lim is not None else '?'}")
+            if turn_rem is not None or turn_lim is not None:
+                lines.append(
+                    f"预算：模型轮次剩余 {turn_rem if turn_rem is not None else '?'}"
+                    f"/{turn_lim if turn_lim is not None else '?'}")
+        lines.append("说明：调查状态只客观记录是否获得有效测量；"
+                     "Measured 不代表证据充分或支持任何标签。")
+        return "\n".join(lines)
 
     def audit_trail(self) -> List[dict]:
         return self._events_snapshot()

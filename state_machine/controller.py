@@ -74,6 +74,9 @@ from state_machine.halting_v3 import MODEL_CONFIDENCE_FALLBACK, HaltingPolicyV3
 from state_machine.investigation_state import InvestigationTracker
 from state_machine.abstention_reasons import classify_abstention_reasons
 
+DEEP_SEPARATED_PHASES_ENV = "FORENSIC_DEEP_SEPARATED_PHASES"
+DEEP_SEPARATED_TURN_BUDGET_EXTRA = 3
+
 
 def _model_confidence(value) -> float:
     """
@@ -2539,6 +2542,8 @@ class ForensicStateMachine:
         fast_real_guard: bool = False,
         last_check: bool = False,
         candidate_exclusion: bool = True,
+        first_look: bool = False,
+        separated_phases: Optional[bool] = None,
     ):
         """
         Args:
@@ -2596,6 +2601,23 @@ class ForensicStateMachine:
         self._fast_real_guard = bool(fast_real_guard)
         self._last_check = bool(last_check)
         self._candidate_exclusion = bool(candidate_exclusion)
+        self._first_look = bool(first_look)
+        env_flag = os.environ.get(
+            DEEP_SEPARATED_PHASES_ENV, "0").strip().lower() in (
+                "1", "true", "yes", "on")
+        self._separated_phases_requested = bool(
+            env_flag if separated_phases is None else separated_phases)
+        # §14.146: independent switch; only deep mode under v3 is eligible.
+        # Off keeps §14.145 behaviour and frozen prompt hashes unchanged.
+        self._deep_phased = bool(
+            self._separated_phases_requested
+            and self._request_mode == "deep"
+            and HALTING_POLICY == "v3")
+        self._phase_turn_budget = (
+            MAX_MODEL_TURNS + DEEP_SEPARATED_TURN_BUDGET_EXTRA
+            if self._deep_phased else MAX_MODEL_TURNS)
+        self._phase_prompts: Optional[dict] = None
+        self._phase_runtime: Optional[dict] = None
 
         self._mllm = mllm_client
         self._experts = experts  # source_name -> BaseExpert instance
@@ -2634,6 +2656,12 @@ class ForensicStateMachine:
         # existing "this tag is not a tool" behaviour.
         self._known_parser_tools = set(Parser.CALLABLE_TOOLS) | set(
             self._expert_by_call) | set(self._capabilities.tool_ids())
+        if self._deep_phased:
+            from mllm.message_builder import build_deep_separated_phase_prompts
+            served_tools = sorted(self._expert_by_call)
+            self._phase_prompts = build_deep_separated_phase_prompts(
+                served_tools, capability_registry=self._capabilities,
+                first_look=self._first_look)
 
     # ------------------------------------------------------------------
     # Capability interface
@@ -2695,6 +2723,469 @@ class ForensicStateMachine:
             if token.get("support") == "Real":
                 return True
         return False
+
+    # ------------------------------------------------------------------
+    # §14.146 separated deep investigation / formal verdict phase helpers
+    # ------------------------------------------------------------------
+
+    def _phase_active(self) -> bool:
+        return bool(self._deep_phased and self._phase_runtime is not None)
+
+    def _set_mllm_system_prompt(self, text: str) -> None:
+        """Switch the system prompt of the MLLM client for the active phase.
+
+        Real Qwen clients expose a writable ``system_prompt`` property; test
+        doubles without one simply keep their own behaviour and are unaffected.
+        """
+        if not text:
+            return
+        try:
+            setattr(self._mllm, "system_prompt", text)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _phase_set_system_prompt(self, phase: str) -> None:
+        if not self._phase_prompts:
+            return
+        text = (self._phase_prompts["investigation_system_prompt"]
+                if phase == "investigation"
+                else self._phase_prompts["formal_verdict_system_prompt"])
+        self._set_mllm_system_prompt(text)
+
+    @staticmethod
+    def _phase_prompt_record(text: str) -> dict:
+        return {
+            "chars": len(text or ""),
+            "sha16": hashlib.sha256((text or "").encode("utf-8")).hexdigest()[:16],
+            "text": text or "",
+        }
+
+    def _phase_add_prompt_message(self, kind: str, text: str,
+                                  *, turn: Optional[int] = None) -> dict:
+        rt = self._phase_runtime
+        if rt is None:
+            return {}
+        rec = {
+            "seq": len(rt["prompt_messages"]),
+            "kind": kind,
+            "turn": int(rt.get("model_turn_count", 0)
+                        if turn is None else turn),
+            "chars": len(text or ""),
+            "sha16": hashlib.sha256((text or "").encode("utf-8")).hexdigest()[:16],
+            "text": text or "",
+        }
+        rt["prompt_messages"].append(rec)
+        return rec
+
+    def _phase_event(self, kind: str, **details) -> dict:
+        rt = self._phase_runtime
+        if rt is None:
+            return {}
+        ev = {
+            "seq": len(rt["events"]),
+            "kind": kind,
+            "turn": int(rt.get("model_turn_count", 0)),
+            "phase": rt.get("phase"),
+            **details,
+        }
+        rt["events"].append(ev)
+        return ev
+
+    def _phase_execution_context(
+            self, *, phase: Optional[str] = None,
+            review_pending: Optional[dict] = None,
+            forced_closure: bool = False,
+            budget_exhausted: bool = False,
+            restriction_reason: Optional[str] = None) -> dict:
+        rt = self._phase_runtime
+        phase_now = phase or rt.get("phase", "investigation")
+        used_turns = int(rt.get("model_turn_count", 0))
+        limit_turns = int(rt.get("turn_budget", self._phase_turn_budget))
+        used_exp = int(rt.get("expert_call_count", 0))
+        exp_limit = MAX_EXPERT_CALLS
+        remaining_exp = max(0, exp_limit - used_exp)
+        remaining_turns = max(0, limit_turns - used_turns)
+        tools_allowed = phase_now == "investigation"
+        allowed_tools: Optional[List[str]] = None
+        retest_allowed = False
+        review_mode = None
+        if review_pending:
+            review_mode = review_pending.get("protocol_mode")
+            retest_allowed = bool(
+                review_pending.get("retest_allowed")
+                or (review_pending.get("permission") or {}).get(
+                    "retest_allowed"))
+            if review_mode == "final" or not retest_allowed:
+                tools_allowed = False
+                allowed_tools = []
+                restriction_reason = restriction_reason or "review_rewrite_only"
+            else:
+                tools_allowed = True
+                allowed_tools = list(review_pending.get("allowed_tools") or [])
+        if phase_now != "investigation":
+            tools_allowed = False
+            allowed_tools = []
+            restriction_reason = restriction_reason or "formal_verdict_phase_no_tools"
+        if forced_closure:
+            tools_allowed = False
+            allowed_tools = []
+            restriction_reason = restriction_reason or "forced_closure"
+        if budget_exhausted or remaining_exp <= 0 or remaining_turns <= 0:
+            if phase_now == "investigation":
+                restriction_reason = restriction_reason or (
+                    "budget_exhausted" if budget_exhausted
+                    else "expert_call_budget_exhausted" if remaining_exp <= 0
+                    else "model_turn_budget_exhausted")
+        if restriction_reason and review_mode == "final":
+            restriction_reason = "review_rewrite_only"
+        ctx = {
+            "phase": phase_now,
+            "tools_allowed": bool(tools_allowed),
+            "allowed_tools": allowed_tools,
+            "forced_closure": bool(forced_closure),
+            "expert_calls_used": used_exp,
+            "expert_calls_limit": exp_limit,
+            "expert_calls_remaining": remaining_exp,
+            "model_turns_used": used_turns,
+            "model_turns_limit": limit_turns,
+            "model_turns_remaining": remaining_turns,
+            "budget_exhausted": bool(budget_exhausted),
+            "retest_allowed": bool(retest_allowed),
+            "review_protocol_mode": review_mode,
+            "restriction_reason": restriction_reason,
+        }
+        rt["tracker"].update_execution_context(**ctx)
+        return ctx
+
+    def _phase_snapshot(
+            self, node: str, action_type: str, *,
+            tool: Optional[str] = None, reason: Optional[str] = None,
+            phase: Optional[str] = None,
+            review_pending: Optional[dict] = None,
+            forced_closure: bool = False,
+            budget_exhausted: bool = False,
+            restriction_reason: Optional[str] = None,
+            extra: Optional[dict] = None) -> Optional[dict]:
+        if not self._phase_active():
+            return None
+        rt = self._phase_runtime
+        phase_now = phase or rt.get("phase", "investigation")
+        ctx = self._phase_execution_context(
+            phase=phase_now, review_pending=review_pending,
+            forced_closure=forced_closure,
+            budget_exhausted=budget_exhausted,
+            restriction_reason=restriction_reason)
+        snap = rt["tracker"].snapshot(
+            budget_exhausted=budget_exhausted,
+            termination_reason=rt.get("termination_reason"),
+            turn=int(rt.get("model_turn_count", 0)),
+            include_history=False)
+        g = snap["global_investigation"]
+        loc = snap["local_investigation"]
+        rec = {
+            "seq": len(rt["snapshots"]),
+            "node": node,
+            "phase": phase_now,
+            "model_turn": int(rt.get("model_turn_count", 0)),
+            "action_type": action_type,
+            "tool": tool,
+            "reason": reason,
+            "global_investigation": g,
+            "local_investigation": loc,
+            "served_tools": snap["served_tools"],
+            "executed_experts": [
+                expert for item in (
+                    g.get("measured_experts") or []) + (
+                    loc.get("measured_experts") or [])
+                for expert in [item]],
+            "used_tools": list(g.get("measured_tools") or []) + list(
+                loc.get("measured_tools") or []),
+            "valid_evidence_ids": [
+                m.get("evidence_id") for m in (
+                    (g.get("measurements") or []) +
+                    (loc.get("measurements") or []))
+                if isinstance(m, dict) and m.get("evidence_id")],
+            "failed_tools": list(g.get("failed_tools") or []) + list(
+                loc.get("failed_tools") or []),
+            "budget": {
+                "expert_calls_used": ctx["expert_calls_used"],
+                "expert_calls_limit": ctx["expert_calls_limit"],
+                "expert_calls_remaining": ctx["expert_calls_remaining"],
+                "model_turns_used": ctx["model_turns_used"],
+                "model_turns_limit": ctx["model_turns_limit"],
+                "model_turns_remaining": ctx["model_turns_remaining"],
+                "expert_budget_exhausted": ctx["expert_calls_remaining"] <= 0,
+                "model_turn_budget_exhausted": ctx["model_turns_remaining"] <= 0,
+                "budget_exhausted": ctx["budget_exhausted"],
+            },
+            "execution_context": ctx,
+            "phase_permissions": {
+                "tools_allowed": ctx["tools_allowed"],
+                "allowed_tools": ctx["allowed_tools"],
+                "retest_allowed": ctx["retest_allowed"],
+                "review_protocol_mode": ctx["review_protocol_mode"],
+                "restriction_reason": ctx["restriction_reason"],
+                "forced_closure": ctx["forced_closure"],
+            },
+        }
+        if extra:
+            for key, value in extra.items():
+                rec[key] = copy.deepcopy(value)
+        rt["snapshots"].append(rec)
+        return rec
+
+    def _phase_allowed_actions(
+            self, *, phase: Optional[str] = None,
+            review_pending: Optional[dict] = None,
+            forced_closure: bool = False,
+            budget_exhausted: bool = False) -> tuple:
+        rt = self._phase_runtime
+        phase_now = phase or rt.get("phase", "investigation")
+        ctx = self._phase_execution_context(
+            phase=phase_now, review_pending=review_pending,
+            forced_closure=forced_closure,
+            budget_exhausted=budget_exhausted)
+        snap = rt["tracker"].snapshot(
+            budget_exhausted=budget_exhausted,
+            termination_reason=rt.get("termination_reason"),
+            include_history=False)
+        callable_tools: List[str] = []
+        for dim in ("global", "local"):
+            for tool in snap[f"{dim}_investigation"].get("available_tools") or []:
+                if tool not in callable_tools:
+                    callable_tools.append(tool)
+        if phase_now == "investigation":
+            actions = [f"call_{tool}" for tool in callable_tools]
+            actions.append("finish_investigation")
+        else:
+            if forced_closure or (
+                    review_pending is not None
+                    and review_pending.get("protocol_mode") == "final"):
+                actions = ["rewrite_verdict_only"]
+            else:
+                actions = ["submit_verdict"]
+        return actions, ctx, callable_tools
+
+    def _phase_state_block(
+            self, *, phase: Optional[str] = None,
+            review_pending: Optional[dict] = None,
+            forced_closure: bool = False,
+            budget_exhausted: bool = False) -> tuple:
+        rt = self._phase_runtime
+        phase_now = phase or rt.get("phase", "investigation")
+        actions, ctx, callable_tools = self._phase_allowed_actions(
+            phase=phase_now, review_pending=review_pending,
+            forced_closure=forced_closure,
+            budget_exhausted=budget_exhausted)
+        block = rt["tracker"].prompt_state_block(
+            phase=phase_now, allowed_actions=actions,
+            budget_context={
+                "expert_calls_remaining": ctx["expert_calls_remaining"],
+                "expert_calls_limit": ctx["expert_calls_limit"],
+                "model_turns_remaining": ctx["model_turns_remaining"],
+                "model_turns_limit": ctx["model_turns_limit"],
+            })
+        return block, actions, ctx
+
+    def _phase_inject_state_note(self, kind: str, *, conversation=None,
+                                 review_pending: Optional[dict] = None,
+                                 phase: Optional[str] = None) -> Optional[str]:
+        if not self._phase_active():
+            return None
+        rt = self._phase_runtime
+        block, _actions, _ctx = self._phase_state_block(
+            phase=phase, review_pending=review_pending)
+        note = ("[System: 调查状态（客观记录；Measured 仅表示已获得有效测量，"
+                "不代表证据充分或支持任何标签）\n" + block + "]")
+        self._phase_add_prompt_message(kind, note)
+        self._logger.add_system_message(note)
+        if conversation is not None:
+            conversation.append({"from": "user", "value": note})
+        return note
+
+    def _phase_switch_formal_message(self) -> str:
+        rt = self._phase_runtime
+        block, _actions, _ctx = self._phase_state_block(phase="verdict")
+        msg = self._phase_prompts["phase_switch_formal_template"].replace(
+            "{state_block}", block)
+        return msg
+
+    def _phase_return_investigation_message(
+            self, return_reason: str,
+            review_pending: Optional[dict] = None) -> str:
+        rt = self._phase_runtime
+        block, actions, _ctx = self._phase_state_block(
+            phase="investigation", review_pending=review_pending)
+        msg = self._phase_prompts["last_check_return_template"].replace(
+            "{state_block}", block).replace(
+                "{allowed_actions}", " / ".join(actions)).replace(
+                    "{return_reason}", return_reason or "last_check_retest_allowed")
+        return msg
+
+    def _phase_forced_formal_message(self) -> str:
+        block, _actions, _ctx = self._phase_state_block(phase="verdict")
+        msg = ("[System: 已进入正式裁决阶段（调查在当前预算/协议条件下结束）。"
+               "请仅依据完整会话中的原图、所有实际专家证据、候选区域和调查状态，"
+               "按正式裁决 schema 输出一个 <verdict>；不得输出 <call_*> 或 "
+               "<finish_investigation>；控制器不会执行专家调用。\n"
+               "schema: " + self._phase_prompts["verdict_schema_line"] + "\n"
+               + block + "]")
+        return msg
+
+    def _phase_init_runtime(self, tracker, *, evidence_chain, measured_sources,
+                            failed_sources, conversation) -> None:
+        if not self._deep_phased or not self._phase_prompts:
+            self._phase_runtime = None
+            return
+        prompts = self._phase_prompts
+        rt = {
+            "phase": "investigation",
+            "tracker": tracker,
+            "snapshots": [],
+            "events": [],
+            "turn_records": [],
+            "finish_events": [],
+            "prompt_messages": [],
+            "review_returns": [],
+            "turn_budget": self._phase_turn_budget,
+            "original_turn_budget": MAX_MODEL_TURNS,
+            "model_turn_count": 0,
+            "expert_call_count": 0,
+            "evidence_chain": evidence_chain,
+            "measured_sources": measured_sources,
+            "failed_sources": failed_sources,
+            "termination_reason": None,
+            "in_post_last_check_investigation": False,
+            "last_formal_verdict_evidence_count": None,
+            "formal_verdict_count": 0,
+            "finish_count": 0,
+            "early_verdict_violations": 0,
+            "verdict_phase_call_refusals": 0,
+            "verdict_phase_finish_refusals": 0,
+            "investigation_stage_calls": 0,
+            "investigation_stage_first_calls": 0,
+            "investigation_stage_autonomous_retests": 0,
+            "post_last_check_retests": 0,
+            "pure_verdict_rewrites": 0,
+            "last_check_returns_to_investigation": 0,
+            "last_check_rewrite_only": 0,
+            "retest_permission_refusals": 0,
+            "forced_conclusion_count": 0,
+            "prompt_artifacts": {
+                "before_deep_prompt": self._phase_prompt_record(
+                    prompts["base_deep_prompt"]),
+                "investigation_system_prompt": self._phase_prompt_record(
+                    prompts["investigation_system_prompt"]),
+                "formal_verdict_system_prompt": self._phase_prompt_record(
+                    prompts["formal_verdict_system_prompt"]),
+                "phase_switch_formal_template": self._phase_prompt_record(
+                    prompts["phase_switch_formal_template"]),
+                "last_check_return_template": self._phase_prompt_record(
+                    prompts["last_check_return_template"]),
+                "verdict_schema_line": self._phase_prompt_record(
+                    prompts["verdict_schema_line"]),
+            },
+        }
+        self._phase_runtime = rt
+        self._phase_set_system_prompt("investigation")
+        self._phase_execution_context(phase="investigation")
+        self._phase_snapshot("initial", "init", reason="initial_investigation_state")
+
+    def _phase_finalize_protocol(self, *, final_verdict: Optional[dict],
+                                 model_turn_count: int) -> dict:
+        rt = self._phase_runtime
+        if rt is None:
+            return {}
+        rt["model_turn_count"] = int(model_turn_count)
+        self._phase_execution_context(
+            phase=rt.get("phase", "investigation"),
+            review_pending=None,
+            forced_closure=bool(
+                (final_verdict or {}).get("verdict_validation_failed")
+                or (final_verdict or {}).get("verdict_status")
+                == "no_parseable_conclusion"))
+        tracker = rt["tracker"]
+        snap = tracker.snapshot(
+            budget_exhausted=bool(rt.get("budget_exhausted")),
+            termination_reason=rt.get("termination_reason"),
+            turn=int(model_turn_count), include_history=False)
+        phase_turns = {
+            "investigation": 0,
+            "verdict": 0,
+        }
+        context_counts: Dict[str, int] = {}
+        for rec in rt["turn_records"]:
+            ph = rec.get("phase")
+            if ph in phase_turns:
+                phase_turns[ph] += 1
+            context = str(rec.get("context") or "unknown")
+            context_counts[context] = context_counts.get(context, 0) + 1
+        finish_count = len(rt["finish_events"])
+        review_verdict_turns = context_counts.get("review_verdict", 0)
+        review_investigation_turns = context_counts.get("review_investigation", 0)
+        forced_turns = context_counts.get("forced_conclusion", 0)
+        protocol = {
+            "schema": "deep_separated_phases/1",
+            "enabled": True,
+            "flag": DEEP_SEPARATED_PHASES_ENV,
+            "request_mode": self._request_mode,
+            "halting_policy": HALTING_POLICY,
+            "turn_budget": {
+                "original": MAX_MODEL_TURNS,
+                "adjusted": self._phase_turn_budget,
+                "delta": self._phase_turn_budget - MAX_MODEL_TURNS,
+                "reason": ("为新增 finish_investigation 动作、正式裁决提交及 "
+                           "LAST CHECK 返回调查/复核预留模型轮次；单次生成预算 "
+                           "和专家调用预算不变"),
+                "max_new_tokens": getattr(self._mllm, "_max_new_tokens", None),
+                "expert_calls_limit": MAX_EXPERT_CALLS,
+            },
+            "turn_counts": {
+                "total_recorded_loop_turns": len(rt["turn_records"]),
+                "by_phase": phase_turns,
+                "by_context": context_counts,
+                "investigation_turns": phase_turns["investigation"],
+                "formal_verdict_turns": phase_turns["verdict"],
+                "review_turns": (review_verdict_turns
+                                 + review_investigation_turns),
+                "review_verdict_turns": review_verdict_turns,
+                "review_investigation_turns": review_investigation_turns,
+                "formal_verdict_context_turns": context_counts.get(
+                    "formal_verdict", 0),
+                "forced_conclusion_turns": forced_turns,
+                "model_turn_count_final": int(model_turn_count),
+            },
+            "finish_investigation_count": finish_count,
+            "finish_investigation_reasons": list(rt["finish_events"]),
+            "early_verdict_protocol_violations": rt["early_verdict_violations"],
+            "verdict_phase_call_refusals": rt["verdict_phase_call_refusals"],
+            "verdict_phase_finish_refusals": rt["verdict_phase_finish_refusals"],
+            "investigation_stage_calls": rt["investigation_stage_calls"],
+            "investigation_stage_first_calls": rt["investigation_stage_first_calls"],
+            "investigation_stage_autonomous_retests": rt[
+                "investigation_stage_autonomous_retests"],
+            "post_last_check_retests": rt["post_last_check_retests"],
+            "pure_verdict_rewrites": rt["pure_verdict_rewrites"],
+            "formal_verdict_count": rt["formal_verdict_count"],
+            "last_check_returns_to_investigation": rt[
+                "last_check_returns_to_investigation"],
+            "last_check_rewrite_only": rt["last_check_rewrite_only"],
+            "retest_permission_refusals": rt["retest_permission_refusals"],
+            "forced_conclusion_count": rt["forced_conclusion_count"],
+            "turn_records": copy.deepcopy(rt["turn_records"]),
+            "phase_transitions": copy.deepcopy(rt["events"]),
+            "review_returns": copy.deepcopy(rt["review_returns"]),
+            "prompt_artifacts": copy.deepcopy(rt["prompt_artifacts"]),
+            "prompt_messages": copy.deepcopy(rt["prompt_messages"]),
+            "snapshots": copy.deepcopy(rt["snapshots"]),
+            "final_state_summary": {
+                "phase": rt.get("phase"),
+                "global_investigation": snap["global_investigation"],
+                "local_investigation": snap["local_investigation"],
+                "execution_context": copy.deepcopy(snap.get("execution_context")),
+            },
+        }
+        return protocol
 
     # ------------------------------------------------------------------
     # Public API
@@ -2846,14 +3337,33 @@ class ForensicStateMachine:
         local_explanation_checks: List[dict] = []
 
         # §14.145 independent investigation state (capability-registry driven;
-        # internal maintenance and audit only -- it never changes prompts,
-        # labels, tool permissions, budgets or controller flow).
+        # internal maintenance and audit only by default; §14.146 phase mode
+        # additionally feeds the objective state into prompts and snapshots).
         investigation_tracker = InvestigationTracker(
             self._capabilities, self._expert_by_call)
+        current_phase = "investigation"
+        turn_budget = (self._phase_turn_budget if self._deep_phased
+                       else MAX_MODEL_TURNS)
+        self._phase_runtime = None
+        if self._deep_phased:
+            self._phase_init_runtime(
+                investigation_tracker,
+                evidence_chain=evidence_chain,
+                measured_sources=measured_sources,
+                failed_sources=failed_sources,
+                conversation=conversation)
+            # Keep the first user turn empty so the real client attaches the
+            # original image exactly as in the baseline (build_messages only
+            # attaches it for an empty history).
+            self._phase_runtime["prompt_messages"] = [
+                rec for rec in self._phase_runtime["prompt_messages"]
+                if rec.get("kind") != "initial_state_note"]
+            # Initial state is recorded in snapshots/prompt_artifacts; do not
+            # inject a user turn before the image-bearing first turn.
 
         # Outer safety net: the halting budget fires first; the +1 allows the
         # forced-conclusion turn that budget halting triggers.
-        while model_turn_count < MAX_MODEL_TURNS + 1:
+        while model_turn_count < turn_budget + 1:
             # 4a. Get MLLM response.  Deep review permission is decided once
             # from all findings of the preceding verdict; fast mode preserves
             # its previous protocol selection exactly.
@@ -2868,10 +3378,53 @@ class ForensicStateMachine:
                 turn_protocol_mode = "final"
             else:
                 turn_protocol_mode = "normal"
+            phase_turn_meta = None
+            if self._phase_active():
+                rt = self._phase_runtime
+                rt["model_turn_count"] = model_turn_count
+                rt["expert_call_count"] = expert_call_count
+                rt["phase"] = current_phase
+                phase_at_turn_start = current_phase
+                if phase_at_turn_start == "investigation":
+                    turn_protocol_mode = "investigation"
+                else:
+                    turn_protocol_mode = "final"
+                self._phase_set_system_prompt(phase_at_turn_start)
+                if active_review_permission is not None:
+                    turn_context_label = (
+                        "review_investigation"
+                        if phase_at_turn_start == "investigation"
+                        else "review_verdict")
+                elif verdict_validation_pending or status_rewrite_pending:
+                    turn_context_label = "review_verdict"
+                elif phase_at_turn_start == "investigation":
+                    turn_context_label = "investigation"
+                else:
+                    turn_context_label = "formal_verdict"
+                phase_turn_meta = {
+                    "turn": model_turn_count + 1,
+                    "phase": phase_at_turn_start,
+                    "protocol_mode": turn_protocol_mode,
+                    "context": turn_context_label,
+                    "active_review": active_review_permission is not None,
+                    "verdict_validation_pending": bool(
+                        verdict_validation_pending),
+                    "status_rewrite_pending": bool(status_rewrite_pending),
+                    "action_type": "pending",
+                    "tool": None,
+                    "finish": False,
+                    "verdict": None,
+                }
             raw_output = self._generate_model(
                 image_path, conversation, protocol_mode=turn_protocol_mode)
             status_rewrite_pending = False
             model_turn_count += 1
+            if self._phase_active():
+                rt = self._phase_runtime
+                rt["model_turn_count"] = model_turn_count
+                rt["expert_call_count"] = expert_call_count
+                rt["phase"] = current_phase
+                rt["turn_records"].append(phase_turn_meta)
 
             # Log the assistant turn
             self._logger.add_conversation_turn("gpt", raw_output)
@@ -2955,17 +3508,32 @@ class ForensicStateMachine:
                     action = {"calls": [], "verdict": True, "violation": None}
             if action["violation"]:
                 protocol_violations += 1
-                protocol = (
-                    "[System: 协议要求每轮只有一个动作 —— 要么一次工具调用"
-                    "（一个 <call_x> 标签），要么一次结案（一个 <verdict> 标签）。"
-                    "本轮同时出现了多个动作，因此都未执行。"
-                    "请重新输出：只保留你要做的那个动作。]"
-                )
+                if self._phase_active():
+                    protocol = (
+                        "[System: 协议要求每轮只有一个动作 —— 要么一次工具调用"
+                        "（一个 <call_x> 标签），要么一个调查结束动作（一个 "
+                        "<finish_investigation> 标签），要么（仅正式裁决阶段）"
+                        "一次 <verdict>。本轮同时出现了多个动作，因此都未执行。"
+                        "请重新输出：只保留你要做的那个动作。]"
+                    )
+                else:
+                    protocol = (
+                        "[System: 协议要求每轮只有一个动作 —— 要么一次工具调用"
+                        "（一个 <call_x> 标签），要么一次结案（一个 <verdict> 标签）。"
+                        "本轮同时出现了多个动作，因此都未执行。"
+                        "请重新输出：只保留你要做的那个动作。]"
+                    )
                 self._logger.add_system_message(protocol)
                 conversation.append({"from": "user", "value": protocol})
                 calls, candidate_verdict = [], None
             else:
                 calls = action["calls"]
+            phase_action_finish = bool(
+                self._phase_active()
+                and not action.get("violation")
+                and action.get("finish")
+                and not candidate_verdict
+                and not calls)
 
             # Record the model's response to a deep review-permission turn
             # before any controller refusal/execution changes the action.
@@ -2980,6 +3548,7 @@ class ForensicStateMachine:
                         "action_kind": (
                             "call" if calls else
                             "verdict" if candidate_verdict else
+                            "finish_investigation" if phase_action_finish else
                             "protocol_violation" if action.get("violation")
                             else "no_action"),
                         "calls": [
@@ -3014,6 +3583,216 @@ class ForensicStateMachine:
                     audit_round["model_suspicious_regions"] = attempt[
                         "suspicious_regions"]
                     audit_round["model_calls_requested"] = attempt["calls"]
+
+            # §14.146 phase legality: investigation turns accept one expert
+            # call or finish_investigation (never a formal verdict); formal
+            # verdict turns accept one verdict only (never calls/finish).
+            phase_violation_handled = False
+            if self._phase_active():
+                rt = self._phase_runtime
+                rt["model_turn_count"] = model_turn_count
+                rt["expert_call_count"] = expert_call_count
+                rt["phase"] = current_phase
+                if phase_turn_meta is not None:
+                    if calls:
+                        phase_turn_meta["action_type"] = "expert_call"
+                        phase_turn_meta["tool"] = calls[0][0] if calls else None
+                    elif candidate_verdict:
+                        phase_turn_meta["verdict"] = candidate_verdict.get(
+                            "verdict")
+                    elif phase_action_finish:
+                        phase_turn_meta["finish"] = True
+                if current_phase == "investigation":
+                    if phase_action_finish:
+                        finish_text = str(action.get("finish_text") or "").strip()
+                        if phase_turn_meta is not None:
+                            phase_turn_meta["action_type"] = "finish_investigation"
+                        finish_record = {
+                            "turn": model_turn_count,
+                            "reason": finish_text,
+                            "phase_before": "investigation",
+                            "phase_after": "verdict",
+                            "global_status": rt["tracker"].status("global"),
+                            "local_status": rt["tracker"].status("local"),
+                            "evidence_count": len(evidence_chain),
+                            "evidence_ids": [
+                                token.get("evidence_id")
+                                for token in evidence_chain
+                                if token.get("evidence_id")],
+                            "measured_tools": {
+                                "global": list(rt["tracker"].snapshot(
+                                    include_history=False)[
+                                        "global_investigation"]["measured_tools"]),
+                                "local": list(rt["tracker"].snapshot(
+                                    include_history=False)[
+                                        "local_investigation"]["measured_tools"]),
+                            },
+                            "had_pending_review": bool(
+                                active_review_permission is not None),
+                        }
+                        rt["finish_events"].append(finish_record)
+                        rt["finish_count"] += 1
+                        self._phase_snapshot(
+                            "finish_investigation", "finish_investigation",
+                            reason=finish_text,
+                            phase="investigation",
+                            review_pending=active_review_permission,
+                            extra={
+                                "finish_reason": finish_text,
+                                "phase_before": "investigation",
+                                "phase_after": "verdict",
+                            })
+                        if active_review_permission is not None:
+                            audit_round = active_review_permission.get(
+                                "audit_round")
+                            if isinstance(audit_round, dict):
+                                audit_round["model_action"] = "rewrite_verdict"
+                                audit_round["resolved_turn"] = model_turn_count
+                                audit_round["model_finish_reason"] = finish_text
+                            review_permission_pending = None
+                        current_phase = "verdict"
+                        rt["phase"] = "verdict"
+                        rt["in_post_last_check_investigation"] = False
+                        self._phase_set_system_prompt("verdict")
+                        self._phase_event(
+                            "finish_investigation",
+                            finish_reason=finish_text,
+                            phase_before="investigation",
+                            phase_after="verdict",
+                            model_turn=model_turn_count)
+                        msg = self._phase_switch_formal_message()
+                        self._phase_add_prompt_message(
+                            "phase_switch_to_formal", msg)
+                        self._logger.add_system_message(msg)
+                        conversation.append({"from": "user", "value": msg})
+                        self._phase_snapshot(
+                            "finish_investigation_phase_switch",
+                            "phase_switch",
+                            reason=finish_text,
+                            phase="verdict",
+                            extra={"phase_before": "investigation",
+                                   "phase_after": "verdict"})
+                        previous_action = None
+                        continue
+                    if candidate_verdict or action.get("verdict"):
+                        # A formal verdict is not a legal investigation action.
+                        rt["early_verdict_violations"] += 1
+                        protocol_violations += 1
+                        if phase_turn_meta is not None:
+                            phase_turn_meta["action_type"] = "early_verdict_refused"
+                        msg = (
+                            "[System: 当前仍是调查阶段，不能提交正式 <verdict> "
+                            "或最终标签；本轮裁决未采纳，也未触发 LAST CHECK。"
+                            "请先完成调查：只输出一个 <call_x> 调用剩余专家，"
+                            "或输出 <finish_investigation> 说明现有证据已足够并"
+                            "进入正式裁决阶段。]"
+                        )
+                        self._phase_add_prompt_message(
+                            "early_verdict_refusal", msg)
+                        self._logger.add_system_message(msg)
+                        conversation.append({"from": "user", "value": msg})
+                        self._phase_snapshot(
+                            "phase_violation", "early_verdict_refused",
+                            reason="formal_verdict_not_allowed_in_investigation",
+                            review_pending=active_review_permission,
+                            extra={
+                                "raw_verdict": (
+                                    candidate_verdict or {}).get("verdict"),
+                                "raw_local_manipulation": (
+                                    candidate_verdict or {}).get(
+                                        "local_manipulation"),
+                            })
+                        candidate_verdict = None
+                        action["verdict"] = False
+                        calls = []
+                        phase_violation_handled = True
+                    elif (calls and active_review_permission is not None
+                          and active_review_permission.get("protocol_mode")
+                          == "normal"):
+                        allowed = [
+                            str(tool) for tool in (
+                                active_review_permission.get("allowed_tools")
+                                or [])]
+                        bad = [name for name, _bbox in calls
+                               if allowed and name not in allowed]
+                        if bad:
+                            rt["retest_permission_refusals"] += 1
+                            protocol_violations += 1
+                            if phase_turn_meta is not None:
+                                phase_turn_meta["action_type"] = (
+                                    "retest_permission_refused")
+                            allowed_text = "、".join(
+                                f"`{tool}`" for tool in allowed)
+                            msg = (
+                                "[System: LAST CHECK 复核返回调查阶段后，本轮只允许"
+                                "调用复核权限内的工具"
+                                + (f"（{allowed_text}）" if allowed_text else "")
+                                + " 或输出 <finish_investigation>；本轮请求的"
+                                f" {', '.join(bad)} 不在允许补测范围内，未执行。"
+                                "请重新选择。]"
+                            )
+                            self._phase_add_prompt_message(
+                                "retest_permission_refusal", msg)
+                            self._logger.add_system_message(msg)
+                            conversation.append({"from": "user", "value": msg})
+                            self._phase_snapshot(
+                                "phase_violation",
+                                "retest_permission_refused",
+                                tool=bad[0] if bad else None,
+                                reason="tool_not_in_last_check_retest_permission",
+                                review_pending=active_review_permission,
+                                extra={"requested_tools": [
+                                    name for name, _bbox in calls],
+                                    "allowed_tools": allowed})
+                            calls = []
+                            phase_violation_handled = True
+                else:  # current_phase == "verdict"
+                    if calls:
+                        rt["verdict_phase_call_refusals"] += 1
+                        protocol_violations += 1
+                        requested = [name for name, _bbox in calls]
+                        if phase_turn_meta is not None:
+                            phase_turn_meta["action_type"] = (
+                                "verdict_phase_call_refused")
+                            phase_turn_meta["tool"] = (requested[0]
+                                                       if requested else None)
+                        msg = (
+                            "[System: 当前是正式裁决阶段，只允许输出一个 "
+                            "<verdict>；本轮专家调用未执行。请依据已有证据直接"
+                            "提交或重写正式裁决，不要输出 <call_x>。]"
+                        )
+                        self._phase_add_prompt_message(
+                            "verdict_phase_call_refusal", msg)
+                        self._logger.add_system_message(msg)
+                        conversation.append({"from": "user", "value": msg})
+                        self._phase_snapshot(
+                            "phase_violation", "verdict_phase_call_refused",
+                            tool=requested[0] if requested else None,
+                            reason="call_not_allowed_in_formal_verdict_phase",
+                            review_pending=active_review_permission,
+                            extra={"requested_tools": requested})
+                        calls = []
+                        phase_violation_handled = True
+                    elif phase_action_finish:
+                        rt["verdict_phase_finish_refusals"] += 1
+                        protocol_violations += 1
+                        if phase_turn_meta is not None:
+                            phase_turn_meta["action_type"] = (
+                                "verdict_phase_finish_refused")
+                        msg = (
+                            "[System: 当前已是正式裁决阶段，不能重复输出 "
+                            "<finish_investigation>；请直接依据已有证据输出一个 "
+                            "<verdict>。]"
+                        )
+                        self._phase_add_prompt_message(
+                            "verdict_phase_finish_refusal", msg)
+                        self._logger.add_system_message(msg)
+                        conversation.append({"from": "user", "value": msg})
+                        self._phase_snapshot(
+                            "phase_violation", "verdict_phase_finish_refused",
+                            reason="finish_not_allowed_in_formal_verdict_phase",
+                            review_pending=active_review_permission)
+                        phase_violation_handled = True
 
             # A final-consistency correction or a final-permission review
             # accepts a rewritten verdict only.  Refuse a tool call before the
@@ -3116,6 +3895,21 @@ class ForensicStateMachine:
                         audit_round["resolved_turn"] = model_turn_count
                     review_permission_pending = None
                 for expert_name, rel_bbox in calls:
+                    if self._phase_active():
+                        rt = self._phase_runtime
+                        rt["model_turn_count"] = model_turn_count
+                        rt["expert_call_count"] = expert_call_count
+                        rt["phase"] = current_phase
+                        self._phase_snapshot(
+                            "expert_call_before", "expert_call",
+                            tool=expert_name,
+                            review_pending=(review_permission_pending
+                                            if review_permission_pending is not None
+                                            else active_review_permission),
+                            extra={"requested_bbox": rel_bbox,
+                                   "phase_at_call": current_phase,
+                                   "expert_source": self._expert_by_call.get(
+                                       expert_name, "")})
                     # Convert normalized [0,1000] → absolute pixel coordinates,
                     # keeping both spaces in the trace (plan.md §4.8 G1).
                     # §4.17 R9: a call without a bbox is legal — every expert
@@ -3142,13 +3936,31 @@ class ForensicStateMachine:
                         turn_calls_executed = False
                         turn_signature_parts.append(("unavailable", expert_name))
                         available = ", ".join(sorted(self._expert_by_call)) or "（无）"
-                        notice = (
-                            f"[System: 本次会话不提供 {expert_name}。可用工具：{available}。"
-                            "请从可用工具中选择仍能回答当前问题的工具；若确实没有适用"
-                            "工具，再说明限制并结案。]"
-                        )
+                        if self._phase_active() and current_phase == "investigation":
+                            notice = (
+                                f"[System: 本次会话不提供 {expert_name}。可用工具：{available}。"
+                                "请从可用工具中选择仍能回答当前问题的工具；若确实没有"
+                                "适用工具，可输出 <finish_investigation> 说明限制并结束调查。]"
+                            )
+                        else:
+                            notice = (
+                                f"[System: 本次会话不提供 {expert_name}。可用工具：{available}。"
+                                "请从可用工具中选择仍能回答当前问题的工具；若确实没有适用"
+                                "工具，再说明限制并结案。]"
+                            )
                         self._logger.add_system_message(notice)
                         conversation.append({"from": "user", "value": notice})
+                        if self._phase_active():
+                            rt = self._phase_runtime
+                            rt["model_turn_count"] = model_turn_count
+                            rt["phase"] = current_phase
+                            if phase_turn_meta is not None:
+                                phase_turn_meta["call_outcome"] = "tool_not_served"
+                            self._phase_snapshot(
+                                "expert_call_after", "expert_call_not_executed",
+                                tool=expert_name,
+                                reason="tool_not_served",
+                                extra={"phase_at_call": current_phase})
                         continue
 
                     # G7 entry 3 (measured in the acceptance run): every expert
@@ -3171,18 +3983,54 @@ class ForensicStateMachine:
                         turn_signature_parts.append(("repeat", source_name))
                         if source_name not in skipped_sources:
                             skipped_sources.append(source_name)
-                        notice = (
-                            f"[System: 工具 `{self._tool_id(source_name)}` 已在本会话对整图测量过"
-                            f"（{measured_sources[source_name]}），整图测量与区域无关，"
-                            f"重复调用不会产生新的测量，已跳过执行。请转向尚未解决的"
-                            f"问题；若现有证据已足够，再说明结案依据。]"
-                        )
+                        if self._phase_active() and current_phase == "investigation":
+                            notice = (
+                                f"[System: 工具 `{self._tool_id(source_name)}` 已在本会话对整图测量过"
+                                f"（{measured_sources[source_name]}），整图测量与区域无关，"
+                                f"重复调用不会产生新的测量，已跳过执行。请转向尚未解决的"
+                                f"问题；若现有证据已足够，可输出 <finish_investigation> 说明理由。]"
+                            )
+                        else:
+                            notice = (
+                                f"[System: 工具 `{self._tool_id(source_name)}` 已在本会话对整图测量过"
+                                f"（{measured_sources[source_name]}），整图测量与区域无关，"
+                                f"重复调用不会产生新的测量，已跳过执行。请转向尚未解决的"
+                                f"问题；若现有证据已足够，再说明结案依据。]"
+                            )
                         self._logger.add_conversation_turn("user", notice)
                         conversation.append({"from": "user", "value": notice})
+                        if self._phase_active():
+                            rt = self._phase_runtime
+                            rt["model_turn_count"] = model_turn_count
+                            rt["phase"] = current_phase
+                            if phase_turn_meta is not None:
+                                phase_turn_meta["call_outcome"] = "duplicate_skipped"
+                            self._phase_snapshot(
+                                "expert_call_after", "expert_call_not_executed",
+                                tool=self._tool_id(source_name),
+                                reason="duplicate_measurement",
+                                extra={"existing_evidence_id":
+                                       measured_sources[source_name]})
                         continue
 
                     expert_call_count += 1
                     turn_signature_parts.append(("call", source_name))
+                    if self._phase_active():
+                        rt = self._phase_runtime
+                        rt["model_turn_count"] = model_turn_count
+                        rt["expert_call_count"] = expert_call_count
+                        rt["phase"] = current_phase
+                        if phase_turn_meta is not None:
+                            phase_turn_meta["tool"] = self._tool_id(source_name)
+                        if current_phase == "investigation":
+                            if rt.get("in_post_last_check_investigation"):
+                                rt["post_last_check_retests"] += 1
+                            else:
+                                rt["investigation_stage_calls"] += 1
+                                if not evidence_chain:
+                                    rt["investigation_stage_first_calls"] += 1
+                                else:
+                                    rt["investigation_stage_autonomous_retests"] += 1
 
                     # G3-a: the measurement is taken on the whole image.  The
                     # reliability table is calibrated on full images (n=700),
@@ -3222,28 +4070,61 @@ class ForensicStateMachine:
                             expert=source_name,
                             turn=model_turn_count,
                         )
-                        notice = (
-                            f"[System: 工具 `{self._tool_id(source_name)}` 执行失败"
-                            f"（{type(exc).__name__}）。"
-                            "**这不是中性测量，也不是证据**：不要把它当作已获得的测量。"
-                            "这是一项缺失的测量；请说明它限制了哪一问。"
-                            "先检查其他仍可调用的工具能否回答同一问题或另一个问题；"
-                            "若有这样的工具且预算允许，先继续调查。只有当前条件确实无法"
-                            "继续调查时，才在 Uncertain 中说明该失败缺口和无法继续的原因。]"
-                        )
+                        if self._phase_active() and current_phase == "investigation":
+                            notice = (
+                                f"[System: 工具 `{self._tool_id(source_name)}` 执行失败"
+                                f"（{type(exc).__name__}）。"
+                                "**这不是中性测量，也不是证据**：不要把它当作已获得的测量。"
+                                "这是一项缺失的测量；请说明它限制了哪一问。"
+                                "先检查其他仍可调用的工具能否回答同一问题或另一个问题；"
+                                "若有这样的工具且预算允许，继续调用；若当前条件确实无法"
+                                "继续调查，可输出 <finish_investigation> 说明该失败缺口和"
+                                "无法继续的原因。]"
+                            )
+                        else:
+                            notice = (
+                                f"[System: 工具 `{self._tool_id(source_name)}` 执行失败"
+                                f"（{type(exc).__name__}）。"
+                                "**这不是中性测量，也不是证据**：不要把它当作已获得的测量。"
+                                "这是一项缺失的测量；请说明它限制了哪一问。"
+                                "先检查其他仍可调用的工具能否回答同一问题或另一个问题；"
+                                "若有这样的工具且预算允许，先继续调查。只有当前条件确实无法"
+                                "继续调查时，才在 Uncertain 中说明该失败缺口和无法继续的原因。]"
+                            )
                         self._logger.add_system_message(notice)
                         conversation.append({"from": "user", "value": notice})
+                        if self._phase_active():
+                            rt = self._phase_runtime
+                            rt["model_turn_count"] = model_turn_count
+                            rt["expert_call_count"] = expert_call_count
+                            rt["phase"] = current_phase
+                            if phase_turn_meta is not None:
+                                phase_turn_meta["call_outcome"] = "failed"
+                            self._phase_snapshot(
+                                "expert_call_after", "expert_call_failed",
+                                tool=self._tool_id(source_name),
+                                reason=f"execution_failure:{failure_kind}",
+                                review_pending=review_permission_pending,
+                                extra={"failure_kind": failure_kind,
+                                       "expert_source": source_name,
+                                       "phase_at_call": current_phase})
                         # The failure is a measurement gap, not a neutral
                         # result.  Restate both question statuses so the model
                         # sees what failed and what is still callable in one
                         # place — the same state note used after a success.
-                        state_note = self._state_note(
-                            evidence_chain, list(self._experts), measured_sources,
-                            tool_names=self._call_by_source,
-                            registry=self._capabilities,
-                            request_mode=self._request_mode)
-                        self._logger.add_system_message(state_note)
-                        conversation.append({"from": "user", "value": state_note})
+                        if self._phase_active():
+                            self._phase_inject_state_note(
+                                "state_note_after_failure",
+                                conversation=conversation,
+                                review_pending=review_permission_pending)
+                        else:
+                            state_note = self._state_note(
+                                evidence_chain, list(self._experts), measured_sources,
+                                tool_names=self._call_by_source,
+                                registry=self._capabilities,
+                                request_mode=self._request_mode)
+                            self._logger.add_system_message(state_note)
+                            conversation.append({"from": "user", "value": state_note})
                         continue
 
                     # G2 §4.9: attach empirical reliability / calibrated
@@ -3655,6 +4536,21 @@ class ForensicStateMachine:
                         token=evidence_token,
                         turn=model_turn_count,
                     )
+                    if self._phase_active():
+                        rt = self._phase_runtime
+                        rt["model_turn_count"] = model_turn_count
+                        rt["expert_call_count"] = expert_call_count
+                        rt["phase"] = current_phase
+                        if phase_turn_meta is not None:
+                            phase_turn_meta["call_outcome"] = "measured"
+                        self._phase_snapshot(
+                            "expert_call_after", "expert_call_measured",
+                            tool=self._tool_id(expert_result.source),
+                            reason="valid_measurement",
+                            review_pending=review_permission_pending,
+                            extra={"evidence_id": evidence_id,
+                                   "expert_source": expert_result.source,
+                                   "phase_at_call": current_phase})
                     last_evidence_source = expert_result.source
 
                     # Surface to the model according to the injection mode
@@ -3707,13 +4603,19 @@ class ForensicStateMachine:
                         # The token stays above; this line is what stops the
                         # model from going back for a measurement it already
                         # has (41 of 56 acceptance sessions did).
-                        state_note = self._state_note(
-                            evidence_chain, list(self._experts), measured_sources,
-                            tool_names=self._call_by_source,
-                            registry=self._capabilities,
-                            request_mode=self._request_mode)
-                        self._logger.add_conversation_turn("user", state_note)
-                        conversation.append({"from": "user", "value": state_note})
+                        if self._phase_active():
+                            self._phase_inject_state_note(
+                                "state_note_after_measurement",
+                                conversation=conversation,
+                                review_pending=review_permission_pending)
+                        else:
+                            state_note = self._state_note(
+                                evidence_chain, list(self._experts), measured_sources,
+                                tool_names=self._call_by_source,
+                                registry=self._capabilities,
+                                request_mode=self._request_mode)
+                            self._logger.add_conversation_turn("user", state_note)
+                            conversation.append({"from": "user", "value": state_note})
                         hint = evidence_token.get("candidate_followup_hint")
                         # Deep mode merges this review-return candidate note
                         # into the deep local-evidence note below, so the same
@@ -3825,7 +4727,8 @@ class ForensicStateMachine:
                         and self._capability_key(last_evidence_source)
                         == "local_manipulation"):
                     deep_hint = self._deep_local_evidence_note(
-                        evidence_chain, last_evidence_source)
+                        evidence_chain, last_evidence_source,
+                        phase=(current_phase if self._phase_active() else None))
                     if deep_hint:
                         self._logger.add_system_message(deep_hint["note"])
                         conversation.append({"from": "user",
@@ -3837,13 +4740,23 @@ class ForensicStateMachine:
                 # structure looks valid: a call buried inside <planning> or an
                 # unparseable <verdict> is not an action, and silently
                 # continuing would let the model repeat it.
-                if not candidate_verdict:
-                    valid, msg = Parser.validate_tag_structure(raw_output)
+                if not candidate_verdict and not phase_violation_handled:
+                    valid, msg = Parser.validate_tag_structure(
+                        raw_output,
+                        protocol_mode=("investigation"
+                                       if self._phase_active()
+                                       and current_phase == "investigation"
+                                       else "normal"))
                     if not valid or self._request_mode == "fast":
+                        default_msg = (
+                            "本轮没有合法动作：每轮必须恰好输出一个 <call_*> "
+                            "或一个 <finish_investigation>。"
+                            if self._phase_active()
+                            and current_phase == "investigation"
+                            else ("本轮没有合法动作：每轮必须恰好输出一个 "
+                                  "<call_*> 或一个 <verdict>。"))
                         correction = self._format_correction(
-                            raw_output,
-                            msg or ("本轮没有合法动作：每轮必须恰好输出一个 "
-                                    "<call_*> 或一个 <verdict>。"),
+                            raw_output, msg or default_msg,
                             self._known_parser_tools)
                         self._logger.add_system_message(correction)
                         conversation.append({"from": "user", "value": correction})
@@ -3888,6 +4801,7 @@ class ForensicStateMachine:
                         repeated_actions=repeated_action_turns,
                         invalid_actions=invalid_action_turns,
                         tools_available=self._allow_exploration,
+                        max_model_turns=turn_budget,
                     )
                 else:
                     decision = HaltingPolicyV2.decide(
@@ -3953,6 +4867,44 @@ class ForensicStateMachine:
                         HaltingPolicyV2.CANDIDATE_ACCEPTED,
                         HaltingPolicyV2.CANDIDATE_WITHOUT_TOOLS,
                     )
+                # §14.146 formal-verdict snapshot (one per accepted formal
+                # verdict, including pure rewrites after review/validation).
+                if (self._phase_active() and accepted
+                        and isinstance(candidate_verdict, dict)
+                        and current_phase == "verdict"):
+                    rt = self._phase_runtime
+                    rt["model_turn_count"] = model_turn_count
+                    rt["expert_call_count"] = expert_call_count
+                    rt["phase"] = current_phase
+                    ev_count = len(evidence_chain)
+                    previous_ev_count = rt.get(
+                        "last_formal_verdict_evidence_count")
+                    pure_rewrite = bool(
+                        previous_ev_count is not None
+                        and ev_count == previous_ev_count)
+                    rt["formal_verdict_count"] += 1
+                    if pure_rewrite:
+                        rt["pure_verdict_rewrites"] += 1
+                    rt["last_formal_verdict_evidence_count"] = ev_count
+                    if phase_turn_meta is not None:
+                        phase_turn_meta["action_type"] = "formal_verdict"
+                        phase_turn_meta["verdict"] = candidate_verdict.get(
+                            "verdict")
+                    self._phase_snapshot(
+                        "formal_verdict", "formal_verdict",
+                        reason=("pure_verdict_rewrite" if pure_rewrite
+                                else "formal_verdict"),
+                        phase="verdict",
+                        review_pending=active_review_permission,
+                        extra={
+                            "candidate_verdict": candidate_verdict.get(
+                                "verdict"),
+                            "candidate_local_manipulation": candidate_verdict.get(
+                                "local_manipulation"),
+                            "formal_verdict_index": rt["formal_verdict_count"],
+                            "evidence_count": ev_count,
+                            "pure_verdict_rewrite": pure_rewrite,
+                        })
                 # §14.136 audit: record each accepted verdict round and close
                 # the previous review-permission turn.  Audit reads only.
                 current_audit_verdict_round = None
@@ -4049,7 +5001,7 @@ class ForensicStateMachine:
                     self._tool_id(source) for source in callable_sources_now
                     if self._capability_key(source) == "whole_image_origin"]
                 budget_remaining_now = (
-                    model_turn_count < MAX_MODEL_TURNS
+                    model_turn_count < turn_budget
                     and expert_call_count < MAX_EXPERT_CALLS)
                 # Deep LAST CHECK consistency review.  A verdict may be legal
                 # while its own text says an untried, still-callable local tool
@@ -4060,7 +5012,7 @@ class ForensicStateMachine:
                         and self._last_check
                         and self._request_mode == "deep"
                         and (candidate_verdict or {}).get("verdict") != "Uncertain"
-                        and model_turn_count < MAX_MODEL_TURNS
+                        and model_turn_count < turn_budget
                         and expert_call_count < MAX_EXPERT_CALLS):
                     candidate_tool_names = dict(self._call_by_source)
                     untried_now = [
@@ -4135,7 +5087,7 @@ class ForensicStateMachine:
                         and self._last_check
                         and self._request_mode == "deep"
                         and measured_local_sources
-                        and model_turn_count <= MAX_MODEL_TURNS):
+                        and model_turn_count <= turn_budget):
                     local_gap = _local_closing_gap(
                         raw_output, candidate_verdict, measured_local_sources,
                         measured_sources, self._call_by_source,
@@ -4238,7 +5190,7 @@ class ForensicStateMachine:
                         and accepted
                         and (candidate_verdict or {}).get("verdict") == "Real"
                         and not fast_real_review_sent
-                        and model_turn_count < MAX_MODEL_TURNS
+                        and model_turn_count < turn_budget
                         and expert_call_count < MAX_EXPERT_CALLS
                         and self._fast_low_probe_without_local(evidence_chain)):
                     local_callable = [
@@ -4295,7 +5247,7 @@ class ForensicStateMachine:
                 if (HALTING_POLICY == "v3" and accepted
                         and (self._request_mode == "fast" or self._last_check)
                         and (True if self._last_check else not preclose_checks)
-                        and model_turn_count < MAX_MODEL_TURNS
+                        and model_turn_count < turn_budget
                         and expert_call_count < MAX_EXPERT_CALLS):
                     gap = _closing_gap(
                         raw_output, candidate_verdict, list(self._experts),
@@ -4385,7 +5337,7 @@ class ForensicStateMachine:
                         and self._request_mode == "deep"
                         and self._last_check
                         and new_coverage
-                        and model_turn_count < MAX_MODEL_TURNS):
+                        and model_turn_count < turn_budget):
                     coverage_check_sent = True
                     if coverage_original_output is None:
                         coverage_original_output = raw_output
@@ -4450,7 +5402,7 @@ class ForensicStateMachine:
                         and self._request_mode == "deep"
                         and (candidate_verdict or {}).get(
                             "local_manipulation") == "Not tampered"
-                        and model_turn_count < MAX_MODEL_TURNS
+                        and model_turn_count < turn_budget
                         and expert_call_count < MAX_EXPERT_CALLS):
                     candidates = _latest_candidate_regions(evidence_chain)
                     gap = _candidate_policy_gap(
@@ -4592,6 +5544,112 @@ class ForensicStateMachine:
                         "audit_round": audit_round,
                         "review_entries": audit_round["review_entries"],
                     }
+                    if self._phase_active():
+                        rt = self._phase_runtime
+                        rt["model_turn_count"] = model_turn_count
+                        rt["expert_call_count"] = expert_call_count
+                        if permission.get("protocol_mode") == "normal":
+                            # §14.146: LAST CHECK permits retesting -> return
+                            # to the investigation phase; model chooses a
+                            # permitted retest or finish_investigation.
+                            rt["last_check_returns_to_investigation"] += 1
+                            self._phase_snapshot(
+                                "last_check_feedback", "last_check_feedback",
+                                reason=permission.get("reason"),
+                                phase="verdict",
+                                review_pending=None,
+                                extra={
+                                    "review_round_id": review_round_id,
+                                    "review_types": [
+                                        entry.get("kind")
+                                        for entry in review_entries],
+                                    "permission": permission,
+                                    "feedback_text": feedback_note,
+                                })
+                            current_phase = "investigation"
+                            rt["phase"] = current_phase
+                            rt["in_post_last_check_investigation"] = True
+                            self._phase_set_system_prompt("investigation")
+                            self._phase_event(
+                                "last_check_return_to_investigation",
+                                reason=permission.get("reason"),
+                                allowed_tools=list(
+                                    permission.get("allowed_tools") or []),
+                                review_round_id=review_round_id,
+                                review_types=[
+                                    entry.get("kind")
+                                    for entry in review_entries],
+                                model_turn=model_turn_count)
+                            rt["review_returns"].append({
+                                "turn": model_turn_count,
+                                "reason": permission.get("reason"),
+                                "review_round_id": review_round_id,
+                                "review_types": [
+                                    entry.get("kind")
+                                    for entry in review_entries],
+                                "allowed_tools": list(
+                                    permission.get("allowed_tools") or []),
+                                "feedback_text": feedback_note,
+                            })
+                            self._phase_add_prompt_message(
+                                "last_check_feedback", feedback_note)
+                            self._logger.add_system_message(feedback_note)
+                            conversation.append(
+                                {"from": "user", "value": feedback_note})
+                            return_msg = self._phase_return_investigation_message(
+                                permission.get("reason")
+                                or "last_check_retest_allowed",
+                                review_pending=review_permission_pending)
+                            self._phase_add_prompt_message(
+                                "last_check_return_to_investigation",
+                                return_msg)
+                            self._logger.add_system_message(return_msg)
+                            conversation.append(
+                                {"from": "user", "value": return_msg})
+                            self._phase_snapshot(
+                                "last_check_return_to_investigation",
+                                "return_to_investigation",
+                                reason=permission.get("reason"),
+                                phase="investigation",
+                                review_pending=review_permission_pending,
+                                extra={
+                                    "review_round_id": review_round_id,
+                                    "allowed_tools": list(
+                                        permission.get("allowed_tools") or []),
+                                    "phase_before": "verdict",
+                                    "phase_after": "investigation",
+                                })
+                            previous_action = None
+                            continue
+                        # Rewrite-only review stays in the formal verdict phase.
+                        rt["last_check_rewrite_only"] += 1
+                        self._phase_event(
+                            "last_check_rewrite_only",
+                            reason=permission.get("reason"),
+                            review_round_id=review_round_id,
+                            review_types=[
+                                entry.get("kind") for entry in review_entries],
+                            model_turn=model_turn_count)
+                        self._phase_snapshot(
+                            "last_check_feedback", "last_check_feedback",
+                            reason=permission.get("reason"),
+                            phase="verdict",
+                            review_pending=review_permission_pending,
+                            extra={
+                                "review_round_id": review_round_id,
+                                "review_types": [
+                                    entry.get("kind")
+                                    for entry in review_entries],
+                                "permission": permission,
+                                "feedback_text": feedback_note,
+                            })
+                        self._phase_add_prompt_message(
+                            "last_check_feedback_rewrite_only", feedback_note)
+                        self._logger.add_system_message(feedback_note)
+                        conversation.append(
+                            {"from": "user", "value": feedback_note})
+                        previous_action = None
+                        continue
                     self._logger.add_system_message(feedback_note)
                     conversation.append({"from": "user", "value": feedback_note})
                     previous_action = None
@@ -4624,7 +5682,7 @@ class ForensicStateMachine:
                         and self._request_mode == "deep"
                         and certainty_now
                         and not certainty_check_sent
-                        and model_turn_count < MAX_MODEL_TURNS):
+                        and model_turn_count < turn_budget):
                     certainty_check_sent = True
                     certainty_original_output = raw_output
                     certainty_original_issues = list(certainty_now)
@@ -4908,7 +5966,7 @@ class ForensicStateMachine:
                             verdict_validation_original_output = final_output
                             verdict_validation_original_verdict = final_label
                             verdict_validation_original_local = validation_local
-                        if model_turn_count < MAX_MODEL_TURNS:
+                        if model_turn_count < turn_budget:
                             feedback = _final_validation_feedback(
                                 final_label, str(validation_local))
                             verdict_validation_feedback = feedback
@@ -4998,7 +6056,7 @@ class ForensicStateMachine:
                             for issue in remaining_actionable)
                     if self._last_check and remaining_actionable:
                         budget_exhausted = (
-                            model_turn_count >= MAX_MODEL_TURNS
+                            model_turn_count >= turn_budget
                             or expert_call_count >= MAX_EXPERT_CALLS)
                         last_check_unresolved = [{
                             "code": issue.get("code"),
@@ -5446,6 +6504,37 @@ class ForensicStateMachine:
                     fv_for_state.get("verdict_validation_failed")),
             },
         )
+        if self._phase_active():
+            rt = self._phase_runtime
+            rt["model_turn_count"] = model_turn_count
+            rt["expert_call_count"] = expert_call_count
+            rt["termination_reason"] = halting_reason or None
+            rt["budget_exhausted"] = bool(budget_exhausted_final)
+            final_forced = bool(
+                budget_exhausted_final or format_failure_final
+                or fv_for_state.get("verdict_validation_failed")
+                or not fv_for_state.get("verdict_status"))
+            self._phase_snapshot(
+                "final_closure", "final_closure",
+                reason=(halting_reason or (
+                    "model_concluded"
+                    if fv_for_state.get("verdict_status") else None)),
+                phase=rt.get("phase", "investigation"),
+                forced_closure=final_forced,
+                budget_exhausted=budget_exhausted_final,
+                extra={
+                    "closed": True,
+                    "final_phase": rt.get("phase", "investigation"),
+                    "final_verdict": fv_for_state.get("verdict"),
+                    "final_local_manipulation": fv_for_state.get(
+                        "local_manipulation"),
+                    "verdict_status": fv_for_state.get("verdict_status"),
+                    "evidence_count": len(evidence_chain),
+                    "evidence_ids": [
+                        token.get("evidence_id")
+                        for token in evidence_chain
+                        if token.get("evidence_id")],
+                })
         investigation_snapshot = investigation_tracker.snapshot(
             budget_exhausted=budget_exhausted_final,
             termination_reason=halting_reason or None,
@@ -5454,11 +6543,18 @@ class ForensicStateMachine:
             measured_sources=measured_sources,
             failed_sources=failed_sources,
         )
+        if self._phase_active():
+            investigation_snapshot["phase"] = self._phase_runtime.get(
+                "phase", "investigation")
         state_reasoning = Parser.parse_reasoning(final_output or "") or ""
         state_report = (fv_for_state.get("report") or "")
         if not state_report:
             parsed_for_state = Parser.parse_verdict(final_output or "") or {}
             state_report = parsed_for_state.get("report") or ""
+        phase_protocol = None
+        if self._phase_active():
+            phase_protocol = self._phase_finalize_protocol(
+                final_verdict=final_verdict, model_turn_count=model_turn_count)
         abstention_audit = classify_abstention_reasons(
             overall_label=fv_for_state.get("verdict"),
             local_label=fv_for_state.get("local_manipulation"),
@@ -5551,6 +6647,13 @@ class ForensicStateMachine:
         counters["local_investigation"] = investigation_snapshot.get(
             "local_investigation")
         counters["abstention_reasons"] = abstention_audit
+        if phase_protocol is not None:
+            counters["phase_protocol"] = phase_protocol
+            counters["phase"] = self._phase_runtime.get("phase", "investigation")
+            counters["investigation_snapshots"] = copy.deepcopy(
+                self._phase_runtime["snapshots"])
+            counters["finish_investigation"] = copy.deepcopy(
+                self._phase_runtime["finish_events"])
         if audit_payload is not None:
             counters["candidate_adoption_audit"] = audit_payload
             counters["review_action_permission_audit"] = final_verdict.get(
@@ -5586,6 +6689,13 @@ class ForensicStateMachine:
             "local_investigation": investigation_snapshot.get(
                 "local_investigation"),
             "abstention_reasons": abstention_audit,
+            **({"phase_protocol": phase_protocol,
+                "phase": self._phase_runtime.get("phase", "investigation"),
+                "investigation_snapshots": copy.deepcopy(
+                    self._phase_runtime["snapshots"]),
+                "finish_investigation": copy.deepcopy(
+                    self._phase_runtime["finish_events"])}
+               if phase_protocol is not None else {}),
             **({"independent_synthesis": final_verdict.get("independent_synthesis")}
                if (final_verdict or {}).get("independent_synthesis") else {}),
             **({"stage_timing": final_verdict.get("stage_timing")}
@@ -5779,7 +6889,8 @@ class ForensicStateMachine:
         }
 
     def _deep_local_evidence_note(self, evidence_chain: List[dict],
-                                  source: str) -> Optional[dict]:
+                                  source: str, *,
+                                  phase: Optional[str] = None) -> Optional[dict]:
         """One deep local return, with own/other candidate attribution.
 
         PIM is often called after TruFor.  The candidate list attached to the
@@ -6099,11 +7210,17 @@ class ForensicStateMachine:
             "PIM 没有图级分数不等于没有局部证据；其热图仍须按实际响应区域的内容"
             "及其他可见证据判断，不能以“无图级分数”为由跳过，也不能因 PIM 未在"
             "请求区域复现就自动否定 TruFor 的独立证据。"
-            f"本轮必须在 verdict 中明确回答主要自有候选 "
-            f"{top.get('candidate_id') or '该候选'}：采纳则 "
-            "local_manipulation=Tampered；排除则写出原图中能解释其位置和"
-            "形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明"
-            "缺少什么。不得只写“局部无证据支持”。")
+            + (
+                f"当前仍是调查阶段：请结合上述证据决定是否继续调用剩余专家，"
+                f"或在 <finish_investigation> 中说明调查已充分/无需继续的理由；"
+                f"不要在本阶段输出 <verdict> 或最终标签。进入正式裁决后需明确回答"
+                f"主要自有候选 {top.get('candidate_id') or '该候选'}。"
+                if phase == "investigation" else
+                f"本轮必须在 verdict 中明确回答主要自有候选 "
+                f"{top.get('candidate_id') or '该候选'}：采纳则 "
+                "local_manipulation=Tampered；排除则写出原图中能解释其位置和"
+                "形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明"
+                "缺少什么。不得只写“局部无证据支持”。"))
         note = "[System: 深判局部证据提示：" + image_line + "".join(parts) + "]"
         return {
             "note": note,
@@ -6678,6 +7795,51 @@ class ForensicStateMachine:
         protocol_mode: str = "final",
     ) -> str:
         """Inject a system note and ask the MLLM for its final verdict turn."""
+        phase_turn_record = None
+        if self._phase_active():
+            rt = self._phase_runtime
+            rt["phase"] = rt.get("phase", "investigation")
+            switched = rt["phase"] != "verdict"
+            if switched:
+                rt["phase"] = "verdict"
+                self._phase_set_system_prompt("verdict")
+                self._phase_event(
+                    "forced_conclusion_phase_switch",
+                    reason=(note or "")[:200],
+                    phase_before="investigation", phase_after="verdict",
+                    model_turn=int(rt.get("model_turn_count", 0)) + 1)
+                self._phase_snapshot(
+                    "forced_conclusion_phase_switch", "forced_conclusion",
+                    reason=(note or "")[:200], phase="verdict",
+                    forced_closure=True,
+                    extra={"phase_before": "investigation",
+                           "phase_after": "verdict",
+                           "note": note})
+                forced_msg = self._phase_forced_formal_message()
+                self._phase_add_prompt_message("forced_formal_phase", forced_msg)
+                self._logger.add_system_message(forced_msg)
+                conversation.append({"from": "user", "value": forced_msg})
+                rt["forced_conclusion_count"] += 1
+            else:
+                self._phase_set_system_prompt("verdict")
+            phase_turn_record = {
+                "turn": int(rt.get("model_turn_count", 0)) + 1,
+                "phase": "verdict",
+                "protocol_mode": protocol_mode,
+                "context": ("forced_conclusion" if switched
+                            else "review_verdict"),
+                "active_review": False,
+                "verdict_validation_pending": bool(
+                    getattr(self, "_phase_pending_validation", False)),
+                "status_rewrite_pending": False,
+                "action_type": "closing_verdict",
+                "tool": None,
+                "finish": False,
+                "verdict": None,
+                "closing_note": note,
+            }
+            rt["turn_records"].append(phase_turn_record)
+            self._phase_add_prompt_message("closing_note", note)
         self._logger.add_system_message(note)
         conversation.append({"from": "user", "value": note})
         if protocol_mode == "final":
@@ -6689,6 +7851,12 @@ class ForensicStateMachine:
             image_path, conversation, protocol_mode=protocol_mode)
         self._logger.add_conversation_turn("gpt", output)
         conversation.append({"from": "gpt", "value": output})
+        if self._phase_active():
+            rt = self._phase_runtime
+            rt["model_turn_count"] = int(rt.get("model_turn_count", 0)) + 1
+            parsed = Parser.parse_verdict(output) or {}
+            if phase_turn_record is not None:
+                phase_turn_record["verdict"] = parsed.get("verdict")
         return output
 
     @staticmethod

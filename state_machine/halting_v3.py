@@ -98,6 +98,7 @@ class HaltingPolicyV3:
         invalid_actions: int = 0,
         tools_available: bool = True,
         compute_reference: bool = False,
+        max_model_turns: Optional[int] = None,
     ) -> HaltingDecision:
         """
         Decide whether the session ends, and record the reference beside it.
@@ -158,7 +159,9 @@ class HaltingPolicyV3:
             decision.all_reasons = [cls.LOOP_PROTECTION,
                                     f"repeated_actions={repeated_actions}"]
             return cls._stop(decision, cls.LOOP_PROTECTION)
-        if model_turns >= MAX_MODEL_TURNS or expert_calls >= MAX_EXPERT_CALLS:
+        max_turns = (MAX_MODEL_TURNS if max_model_turns is None
+                     else int(max_model_turns))
+        if model_turns >= max_turns or expert_calls >= MAX_EXPERT_CALLS:
             decision.all_reasons = [cls.BUDGET_EXHAUSTED]
             return cls._stop(decision, cls.BUDGET_EXHAUSTED)
 

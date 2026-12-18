@@ -870,6 +870,434 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
     return prompt
 
 
+
+# ---------------------------------------------------------------------------
+# §14.146 deep investigation / formal verdict phase separation
+# ---------------------------------------------------------------------------
+# The default deep prompt above is frozen (sha16 8270f418371e3fea for the
+# probe/trufor/pim tool set).  The helpers below derive phase-specific variants
+# at runtime without touching that default string.
+
+INVESTIGATION_PHASE_HEADER = (
+    "INVESTIGATION PHASE (current phase): You are gathering evidence before any "
+    "formal verdict exists. Your ONLY legal actions in this phase are one expert "
+    "<call_x> (bbox optional) or one <finish_investigation>...</finish_investigation>. "
+    "Do NOT output <verdict>, certainty, or final overall/local labels in this phase; "
+    "a formal verdict is requested only after finish_investigation. You may call "
+    "different experts consecutively in separate turns without submitting a verdict "
+    "first. The controller supplies an objective investigation state after evidence "
+    "returns: status/measured/remaining only report whether valid measurements were "
+    "obtained; Measured means a valid measurement exists, not that the evidence is "
+    "sufficient or supports any label. Consider whole-image origin and local "
+    "manipulation separately: an established overall Fake does not by itself make the "
+    "local question sufficiently investigated, and an established local Tampered "
+    "finding does not make the whole-image question irrelevant if an available global "
+    "expert could add meaningful information. For an unmeasured dimension with an "
+    "applicable remaining tool, decide whether it could materially change your "
+    "judgment; if you decide not to call it, explain why in finish_investigation. For "
+    "a measured dimension, you may still call another applicable expert when "
+    "reliability, response coverage or conflicting evidence leaves a concrete doubt. "
+    "There is no fixed call order, minimum number of experts, or mandatory expert. "
+    "End the investigation when you judge it sufficient (or no useful call remains) "
+    "by outputting <finish_investigation> with a concise explanation of what is "
+    "covered, what uncertainty remains, which unused tools you skip and why, and why "
+    "no further measurement is needed. finish_investigation is not a verdict and "
+    "does not trigger LAST CHECK; the controller then switches to the formal verdict "
+    "phase.\n\n"
+)
+
+FORMAL_VERDICT_PHASE_HEADER = (
+    "FORMAL VERDICT PHASE (current phase): the investigation phase is closed and all "
+    "actual measurements, candidate regions and the finish_investigation reason are "
+    "fixed in the conversation. In this phase your ONLY legal action is one <verdict> "
+    "JSON in the structure below. Do NOT output any <call_x> or <finish_investigation>; "
+    "the controller refuses them and executes no expert call in this phase. Base the "
+    "verdict on the original image, all received expert evidence, candidate regions, "
+    "the investigation state and the finish_investigation reason already in the "
+    "conversation. Do not output whole_image_generation.\n\n"
+)
+
+_INVESTIGATION_STRUCTURE_B = (
+    "Structure B — When you judge the investigation is sufficient (or no further useful call remains):\n"
+    "<reasoning>\n"
+    "[Cross-reference the expert findings with your visual observations. When the evidence\n"
+    " points in different directions, name the conflicting experts, their readings and the\n"
+    " limits those readings carry. Describe visible artefacts as what you see (blockiness, blur);\n"
+    " do not assert their cause, and take image dimensions from the input metadata rather\n"
+    " than from appearance. State how many experts returned a valid measurement and whether\n"
+    " you compared them across experts. State what questions are covered and which remain\n"
+    " unresolved, and whether any unused applicable expert could materially change the\n"
+    " judgment; explain why continuing is unnecessary. Do not output final labels or a\n"
+    " formal verdict JSON in this phase.]\n"
+    "</reasoning>\n"
+    "<finish_investigation>\n"
+    "[concise explanation: what questions the evidence covers; what uncertainties remain;\n"
+    " which unused tools you choose not to call and why they cannot materially improve the\n"
+    " judgment; why no further measurement is needed.]\n"
+    "</finish_investigation>\n\n"
+)
+
+_FORMAL_STRUCTURE_A_PLACEHOLDER = (
+    "Tool-call structure disabled in this phase: all expert measurements are already "
+    "fixed in the conversation; do not call or re-call any expert.\n\n"
+)
+
+_INVESTIGATION_RULE_1 = (
+    "1. INVESTIGATION: Before ending the investigation, check which questions already "
+    "have a valid measurement, which are unresolved, and which served tools have not "
+    "been tried. If an unresolved question is material and a served tool is applicable, "
+    "callable and the budget allows, call it. Use as many measurements as the "
+    "unresolved questions require, but never repeat a measurement. You may finish with "
+    "a single tool only when you explain in finish_investigation why a second "
+    "measurement would not materially change the judgment. Do not output final labels "
+    "or <verdict> in this phase.\n"
+)
+
+_FORMAL_RULE_1 = (
+    "1. FORMAL VERDICT: all investigation is closed. Review which questions already "
+    "have a valid measurement and which remain unresolved. Do not call any tool; output "
+    "only one <verdict> with the report and explain why any served-but-unused tool was "
+    "skipped or why an unresolved gap does not change the conclusion.\n"
+)
+
+_INVESTIGATION_RULE_3 = (
+    "3. EVERY response in the investigation phase carries exactly one action tag: one "
+    "<call_x> (bbox optional) or one <finish_investigation>...</finish_investigation>. "
+    "A <verdict> is not legal in this phase; a response with no action or more than one "
+    "action is refused.\n"
+)
+
+_FORMAL_RULE_3 = (
+    "3. EVERY response in the formal verdict phase carries exactly one action tag: one "
+    "<verdict>. <call_x> and <finish_investigation> are not legal actions in this phase "
+    "and are refused unexecuted.\n"
+)
+
+_INVESTIGATION_RULE_5 = (
+    "5. You decide when the investigation is sufficient to finish. `Measured` means a "
+    "valid measurement exists, not that the evidence is sufficient or supports any "
+    "label. If an unresolved material question could be answered by a served, "
+    "applicable, currently callable tool and the budget allows, investigate before "
+    "finishing; if you decide not to call an available tool for an unmeasured or "
+    "doubtful dimension, briefly explain why it would not materially change your "
+    "judgment. Do not write final Uncertain/Real/Fake or Not tampered/Tampered labels "
+    "during the investigation phase; those labels belong only to the formal verdict "
+    "stage after finish_investigation. Missing measurements must not be turned into "
+    "final labels, and visible artefacts are observations, not conclusions.\n"
+)
+
+_FORMAL_RULE_5_REPLACEMENT = (
+    "5. In this formal verdict phase, the investigation is closed and you decide the "
+    "conclusion from the measurements already received. `Uncertain` is not a default; "
+    "it must describe the limitation that remains after the feasible investigation or "
+    "why the investigation could not continue. If the evidence is\n"
+)
+
+_INVESTIGATION_FINISH_GUIDANCE = (
+    "\nINVESTIGATION PHASE EXPLANATION: in `<finish_investigation>` state what "
+    "questions the obtained evidence covers, what uncertainties remain, which unused "
+    "served tools you choose not to call and why they cannot materially improve the "
+    "judgment, and why no further measurement is needed. A finish is not a verdict: do "
+    "not output final labels or a <verdict> JSON in this phase.\n"
+)
+
+_INVESTIGATION_RULE_11 = (
+    "\n11. INVESTIGATION PHASE: the finish_investigation explanation must state the "
+    "covered questions, remaining uncertainties, skipped unused tools and why no "
+    "further measurement is needed. The `<verdict>` schema belongs to the formal "
+    "verdict phase only; do not output it in the investigation phase.\n"
+)
+
+
+def _replace_once(text: str, old: str, new: str) -> str:
+    if text.count(old) != 1:
+        raise RuntimeError(
+            f"deep prompt marker count {text.count(old)} for {old[:80]!r}")
+    return text.replace(old, new, 1)
+
+
+def _replace_optional(text: str, old: str, new: str) -> str:
+    """Replace a prompt fragment that only appears in some tool policies."""
+    if old not in text:
+        return text
+    if text.count(old) != 1:
+        raise RuntimeError(
+            f"deep prompt optional marker count {text.count(old)} for {old[:80]!r}")
+    return text.replace(old, new, 1)
+
+
+def _replace_block(text: str, start_marker: str, end_marker: str,
+                   replacement: str) -> str:
+    start = text.find(start_marker)
+    if start < 0 or text.find(start_marker, start + 1) >= 0:
+        raise RuntimeError(f"deep prompt start marker not unique: {start_marker[:80]!r}")
+    end = text.find(end_marker, start)
+    if end < 0:
+        raise RuntimeError(f"deep prompt end marker missing: {end_marker[:80]!r}")
+    return text[:start] + replacement + text[end:]
+
+
+_ONE_ACTION_INTRO = (
+    "ONE ACTION PER RESPONSE (mandatory): exactly ONE of the two structures below.\n"
+    "Never a call together with a verdict, never two calls in one response. A response\n"
+    "carrying more than one action is refused unexecuted, and the turn is wasted."
+)
+_CALL_ORDER_SENTENCE = (
+    "Call order is yours: if your initial observation gives a concrete local "
+    "suspicion, you may call a local tool first, then decide whether a whole-image "
+    "tool is needed for the overall question."
+)
+_BEFORE_VERDICT_SENTENCE = (
+    "Before a verdict, check which question has a valid measurement, which is "
+    "unresolved, and whether an untried served tool could change the answer. If it "
+    "could, and the budget allows, call it. If you conclude with one tool, explain "
+    "why the other measurement would not materially change the final conclusion. Do "
+    "not cite 'X was not called' as the reason for Uncertain while X is still "
+    "callable; if X failed, treat that gap separately."
+)
+_MULTI_LOCAL_SENTENCE = (
+    "You may measure with one and skip the other. One valid local measurement is a "
+    "local evidence base, not automatic closure; whether you can close depends on "
+    "whether a specific suspicion still materially affects the local judgment. When "
+    "you skip a served local tool, say what it could add and why it would not "
+    "materially change the local answer. Do not call every local tool merely to fill "
+    "a list, and never treat one local tool's score as another's."
+)
+
+
+_PIM_UNTRIED_SENTENCE = (
+    "Before you conclude with local_manipulation=Uncertain while PIM is still "
+    "untried, decide once: if PIM's map could resolve the specific uncovered or "
+    "unreliable content region, call PIM (one call); if it cannot, say why. Do not "
+    "write that PIM is needed and then submit a verdict without calling it."
+)
+_RECHECK_PIM_SENTENCE = (
+    "If the evidence is still insufficient and a recheck could change the local "
+    "conclusion, decide whether to call PIM."
+)
+_RECHECK_PIM_SENTENCE_2 = (
+    "If a recheck could change the local conclusion, decide whether to call PIM."
+)
+_EVIDENCE_GAP_CALL_SENTENCE = (
+    "If another served tool can still measure that question and the budget allows,\n"
+    "   call it before treating the gap as final."
+)
+_STRUCTURE_B_CALL_PHRASE = (
+    "limits those readings carry, then decide from the evidence whether to call another\n"
+    " expert, conclude or abstain."
+)
+
+
+def _build_investigation_prompt(base: str) -> str:
+    text = base
+    anchor = "AVAILABLE ACTIONS (use EXACTLY"
+    text = _replace_once(text, anchor, INVESTIGATION_PHASE_HEADER + anchor)
+    text = _replace_once(
+        text, _ONE_ACTION_INTRO,
+        "ONE ACTION PER RESPONSE (mandatory; investigation phase): exactly ONE of the "
+        "two structures below.\nNever a call together with a finish_investigation, "
+        "never two calls in one response, and never a <verdict> in this phase. A "
+        "response\ncarrying more than one action (or a verdict) is refused unexecuted, "
+        "and the turn is wasted.")
+    end_marker = ("DEEP TASK:" if "DEEP TASK:" in text
+                  else "HOW TO READ AN EVIDENCE TOKEN:")
+    text = _replace_block(
+        text,
+        "Structure B — When you have enough evidence to conclude:",
+        end_marker, _INVESTIGATION_STRUCTURE_B + end_marker)
+    text = _replace_block(
+        text,
+        "1. Before you conclude, check which questions already have a valid measurement,",
+        "2. Call each tool AT MOST ONCE per session.", _INVESTIGATION_RULE_1)
+    text = _replace_once(
+        text,
+        "3. EVERY response carries exactly one action tag: one <call_x> (bbox optional) or\n"
+        "   one <verdict>. A response with no tag, or with more than one action, is refused.\n",
+        _INVESTIGATION_RULE_3)
+    text = _replace_block(
+        text,
+        "5. You decide when the evidence is sufficient to conclude.",
+        "6. Describe only what you can SEE", _INVESTIGATION_RULE_5)
+    text = _replace_optional(text, DEEP_REPORT_GUIDANCE, _INVESTIGATION_FINISH_GUIDANCE)
+    text = _replace_optional(text, DEEP_REPORT_RULE, _INVESTIGATION_RULE_11)
+    text = _replace_optional(text, _CALL_ORDER_SENTENCE, (
+        "Call order is yours: if your initial observation gives a concrete local "
+        "suspicion, you may call a local tool first, then decide whether a whole-image "
+        "tool is needed; you may also call several different experts consecutively, in "
+        "separate turns, before ending the investigation."))
+    text = _replace_optional(text, _BEFORE_VERDICT_SENTENCE, (
+        "Before ending the investigation, check which question has a valid measurement, "
+        "which is unresolved, and whether an unused served tool could materially change "
+        "the answer. If it could and the budget allows, call it. If you finish with one "
+        "tool, explain in finish_investigation why the other measurement would not "
+        "materially change the judgment. Do not simply leave an available expert "
+        "unused without explaining why; if an expert failed, treat that gap separately. "
+        "Do not output final verdict labels in this phase."))
+    text = _replace_optional(text, _MULTI_LOCAL_SENTENCE, (
+        "Use one or both local tools as the remaining doubts require. One valid local "
+        "measurement is a local evidence base, not automatic closure; whether you can "
+        "finish depends on whether a specific suspicion still materially affects the "
+        "local judgment. When you finish without calling a served local tool, say in "
+        "finish_investigation what it could add and why it would not materially change "
+        "the judgment. Do not call every local tool merely to fill a list, and never "
+        "treat one local tool's score as another's."))
+    text = _replace_optional(text, _PIM_UNTRIED_SENTENCE, (
+        "Before you finish the investigation while PIM is still untried, decide once "
+        "whether PIM's map could resolve the specific uncovered or unreliable content "
+        "region: if it could and the budget allows, call PIM (one call); if it cannot, "
+        "explain why in finish_investigation. Do not leave an unused PIM unexplained or "
+        "write that PIM is needed without calling it."))
+    if _RECHECK_PIM_SENTENCE in text:
+        text = text.replace(_RECHECK_PIM_SENTENCE, (
+            "If the evidence is still insufficient and a recheck could change the local "
+            "judgment, decide whether to call PIM or explain in finish_investigation "
+            "why not."))
+    if _RECHECK_PIM_SENTENCE_2 in text:
+        text = text.replace(_RECHECK_PIM_SENTENCE_2, (
+            "If a recheck could change the local judgment, decide whether to call PIM "
+            "or explain in finish_investigation why not."))
+    return text
+
+
+def _build_formal_verdict_prompt(base: str) -> str:
+    text = base
+    anchor = "AVAILABLE ACTIONS (use EXACTLY"
+    text = _replace_once(text, anchor, FORMAL_VERDICT_PHASE_HEADER + anchor)
+    text = _replace_once(
+        text, _ONE_ACTION_INTRO,
+        "FORMAL VERDICT PHASE: exactly ONE action per response is allowed: one "
+        "<verdict>. Never output a <call_x> or <finish_investigation> in this phase; "
+        "a response with a tool or finish action is refused unexecuted, and the turn "
+        "is wasted.")
+    text = _replace_once(
+        text,
+        "RESPONSE FORMAT (MANDATORY — every response must contain one of these two structures):",
+        "RESPONSE FORMAT (MANDATORY — every response must use this single formal-verdict structure):")
+    text = _replace_block(
+        text,
+        "Structure A — When you need forensic evidence:",
+        "Structure B — When you have enough evidence to conclude:",
+        _FORMAL_STRUCTURE_A_PLACEHOLDER)
+    text = _replace_once(
+        text,
+        "Structure B — When you have enough evidence to conclude:",
+        "FORMAL VERDICT STRUCTURE — output the single required conclusion:")
+    text = _replace_block(
+        text,
+        "1. Before you conclude, check which questions already have a valid measurement,",
+        "2. Call each tool AT MOST ONCE per session.", _FORMAL_RULE_1)
+    text = _replace_once(
+        text,
+        "3. EVERY response carries exactly one action tag: one <call_x> (bbox optional) or\n"
+        "   one <verdict>. A response with no tag, or with more than one action, is refused.\n",
+        _FORMAL_RULE_3)
+    text = _replace_once(
+        text,
+        "5. You decide when the evidence is sufficient to conclude. `Uncertain` is not a default\n"
+        "   when a tool is still available: if an unresolved question could be answered by a served,\n"
+        "   applicable tool and the budget allows, investigate before concluding. If the evidence is\n",
+        _FORMAL_RULE_5_REPLACEMENT)
+    text = _replace_optional(text, _CALL_ORDER_SENTENCE, (
+        "The investigation phase is closed: do not call any tool in this phase. Use the "
+        "valid measurements already received and state which questions remain "
+        "unmeasured and why."))
+    text = _replace_optional(text, _BEFORE_VERDICT_SENTENCE, (
+        "Before giving the verdict, check which question has a valid measurement and "
+        "which is unresolved. No new tool call is allowed in this phase; if a served "
+        "tool was not called, explain why the existing evidence is sufficient or why "
+        "the remaining gap does not change your conclusion. If X failed, treat that gap "
+        "separately."))
+    text = _replace_optional(text, _MULTI_LOCAL_SENTENCE, (
+        "Use the valid local measurements already received. One valid local "
+        "measurement is a local evidence base, not automatic closure; whether you can "
+        "close depends on whether a specific suspicion still materially affects the "
+        "local judgment. When a served local tool was not called, say what it could "
+        "have added and why it would not materially change the local answer. Never "
+        "treat one local tool's score as another's."))
+    text = _replace_optional(text, _PIM_UNTRIED_SENTENCE, (
+        "Before you conclude with local_manipulation=Uncertain when PIM was not called, "
+        "state why PIM's map would not resolve the specific uncovered or unreliable "
+        "content region or why the existing evidence is sufficient. Do not call PIM in "
+        "the formal verdict phase; the controller executes no expert calls."))
+    if _RECHECK_PIM_SENTENCE in text:
+        text = text.replace(_RECHECK_PIM_SENTENCE, (
+            "If the evidence is still insufficient, state what gap remains; no new PIM "
+            "call is allowed in the formal verdict phase."))
+    if _RECHECK_PIM_SENTENCE_2 in text:
+        text = text.replace(_RECHECK_PIM_SENTENCE_2, (
+            "If a recheck could change the local judgment, state what gap remains; no "
+            "new PIM call is allowed in the formal verdict phase."))
+    text = _replace_optional(text, _EVIDENCE_GAP_CALL_SENTENCE, (
+        "If another served tool could have measured that question but was not called,\n"
+        "   explain in the verdict why the existing evidence is sufficient or why that \n"
+        "   gap does not change the conclusion; do not call tools in this phase."))
+    text = _replace_once(text, _STRUCTURE_B_CALL_PHRASE, (
+        "limits those readings carry, then decide the final conclusion from the\n"
+        " measurements already received."))
+    text = _replace_once(
+        text,
+        "If nothing\nstands out, call the expert once without a bbox — do NOT invent a suspicious region.",
+        "If nothing stands out, do not invent a suspicious region; no expert calls are allowed in this phase.")
+    text = _replace_optional(
+        text,
+        "If that heatmap is hard to trust or interpret, call TruFor to re-check the same region with its anomaly and confidence maps.",
+        "If that heatmap is hard to trust or interpret, the investigation phase could have consulted TruFor; in this formal verdict phase no new call is allowed, so evaluate the existing evidence and state the remaining limitation.")
+    rule2 = (
+        "2. Call each tool AT MOST ONCE per session. Every tool measures the WHOLE image, so a\n"
+        "   second call — whatever region you name — returns the same measurement: the system\n"
+        "   answers it with the numbers you already have, and the turn is wasted. This is a\n"
+        "   hard rule, not advice.")
+    text = _replace_optional(
+        text, rule2,
+        "2. In this formal verdict phase, do not request any tool call; all measurements are "
+        "already fixed in the conversation. Use only the evidence tokens already received.")
+    return text
+
+
+PHASE_SWITCH_FORMAL_TEMPLATE = (
+    "[System: 调查阶段结束（finish_investigation）。已进入正式裁决阶段。请依据完整会话中的"
+    "原图、所有实际专家证据与候选区域、当前调查状态以及你刚给出的结束调查理由，"
+    "按当前深判 verdict schema 输出正式裁决。本轮只允许输出一个 <verdict>，不得输出 "
+    "<call_*> 或 <finish_investigation>；控制器不会在本阶段执行专家调用。\n"
+    "schema: " + JOINT_VERDICT_JSON + "\n"
+    "{state_block}]"
+)
+
+LAST_CHECK_RETURN_TEMPLATE = (
+    "[System: LAST CHECK 复核允许补测，已返回调查阶段。请根据复核意见自主选择："
+    "调用一个当前仍被允许且尚未测量的专家（只输出一个 <call_x>，bbox 可选），"
+    "或输出 <finish_investigation> 说明现有证据为何已经足够、为何无需补测。"
+    "本轮不要输出 <verdict>。若补测，控制器会更新调查状态；之后由你决定继续调用、"
+    "再次 finish_investigation，或进入正式裁决。\n"
+    "{state_block}\n"
+    "复核返回原因：{return_reason}]"
+)
+
+FORMAL_VERDICT_SCHEMA_LINE = JOINT_VERDICT_JSON
+
+
+def build_deep_separated_phase_prompts(allowed_tools: Optional[Iterable[str]] = None,
+                                       capability_registry: Optional[CapabilityRegistry] = None,
+                                       first_look: bool = False) -> Dict[str, str]:
+    """Return the §14.146 phase-specific deep system prompts.
+
+    ``base_deep_prompt`` is the frozen §14.141 deep prompt (unchanged when the
+    separate-phase flag is off).  ``investigation_system_prompt`` removes the
+    verdict action/schema from the active protocol; ``formal_verdict_system_prompt``
+    keeps the current deep verdict semantics/schema and disables tool calls.
+    """
+    base = build_forensic_prompt(
+        allowed_tools, request_mode="deep",
+        capability_registry=capability_registry, first_look=first_look)
+    return {
+        "base_deep_prompt": base,
+        "investigation_system_prompt": _build_investigation_prompt(base),
+        "formal_verdict_system_prompt": _build_formal_verdict_prompt(base),
+        "phase_switch_formal_template": PHASE_SWITCH_FORMAL_TEMPLATE,
+        "last_check_return_template": LAST_CHECK_RETURN_TEMPLATE,
+        "verdict_schema_line": FORMAL_VERDICT_SCHEMA_LINE,
+    }
+
 FORENSIC_SYSTEM_PROMPT = build_forensic_prompt()
 
 INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT = (

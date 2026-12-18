@@ -201,6 +201,20 @@ def _record_from_run(sample: dict, args, fsm, result: dict, trace_path: Path,
             meta.get("abstention_reasons")
             or result.get("abstention_reasons")),
     })
+    phase_protocol = (meta.get("phase_protocol")
+                      or result.get("phase_protocol"))
+    phase_fields = {}
+    if phase_protocol:
+        phase_fields = {
+            "phase": meta.get("phase") or result.get("phase"),
+            "phase_protocol": phase_protocol,
+            "investigation_snapshots": (
+                meta.get("investigation_snapshots")
+                or result.get("investigation_snapshots") or []),
+            "finish_investigation": (
+                meta.get("finish_investigation")
+                or result.get("finish_investigation") or []),
+        }
     record = {
         **sample,
         "record_schema": record_schema,
@@ -256,6 +270,7 @@ def _record_from_run(sample: dict, args, fsm, result: dict, trace_path: Path,
         "stage_timing": stage_timing,
         "tool_status": verdict.get("tool_status"),
         **investigation_fields,
+        **phase_fields,
         "candidate_assessment_check": verdict.get(
             "candidate_assessment_check"),
         "first_tool": order[0] if order else None,
