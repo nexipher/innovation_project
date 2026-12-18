@@ -266,6 +266,7 @@ def main() -> int:
                 "adapter": None,
                 "request_mode": "deep",
                 "verdict": verdict.get("verdict"),
+                "verdict_status": verdict.get("verdict_status"),
                 "whole_image_generation": verdict.get("whole_image_generation"),
                 "whole_image_generation_semantics": verdict.get(
                     "whole_image_generation_semantics"),

@@ -280,7 +280,8 @@ def enrich_common(rec: dict, sample: dict) -> dict:
         "model_turns": int(rec.get("model_turns") or rec.get("model_turn_count") or 0),
         "pim_called": bool(rec.get("pim_called") or "pim" in order),
         "halting_reason": rec.get("halting_reason"),
-        "verdict_status": rec.get("verdict_status"),
+        "verdict_status": (rec.get("verdict_status")
+                           or (rec.get("counters") or {}).get("verdict_status")),
         "report": rec.get("report") or "",
         "reasoning": rec.get("reasoning") or "",
         "certainty": rec.get("certainty"),
@@ -320,6 +321,11 @@ def enrich_a(rec: dict, sample: dict, replay: dict) -> dict:
         "pim_pre_verdict_calls": sum(
             1 for e in pim_events
             if e.get("category") == "first" or e.get("prior_verdicts") == 0),
+        "pim_other_post_verdict_calls": sum(
+            1 for e in pim_events
+            if e.get("category") not in (
+                "first", "post_last_check_retest")
+            and int(e.get("prior_verdicts") or 0) > 0),
         "pim_events": pim_events,
     }
     row.update({
@@ -361,6 +367,8 @@ def enrich_a(rec: dict, sample: dict, replay: dict) -> dict:
         "pim_calls": len(pim_events),
         "pim_pre_verdict_calls": retest["pim_pre_verdict_calls"],
         "pim_post_last_check_calls": retest["pim_post_last_check_calls"],
+        "pim_other_post_verdict_calls": retest[
+            "pim_other_post_verdict_calls"],
         "pim_events": pim_events,
         "retests": retest,
         "last_check_checks_count": len(rec.get("last_check_checks") or []),
@@ -429,9 +437,8 @@ def enrich_b(rec: dict, sample: dict) -> dict:
         and int(e["turn"]) < int(f_turn)]
     pim_post_last_check = [
         e for e in pim_events
-        if (e.get("context") == "review_investigation"
-            or (f_turn is not None and e["turn"] is not None
-                and int(e["turn"]) > int(f_turn)) and e.get("context") != "investigation")]
+        if f_turn is not None and e["turn"] is not None
+        and int(e["turn"]) > int(f_turn)]
     # PIM adoption: called + final reasoning/report mentions PIM + final local.
     text_final = f"{rec.get('reasoning') or ''} {rec.get('report') or ''}"
     pim_mentioned = bool(pim_events) and ("pim" in text_final.lower())
@@ -509,9 +516,24 @@ def enrich_b(rec: dict, sample: dict) -> dict:
         "pim_post_last_check_calls": len(pim_post_last_check),
         "pim_events": pim_events,
         "pim_mentioned_final": pim_mentioned,
+        "pim_adoption": {
+            "called": bool(pim_events),
+            "timing_pre_first_formal": len(pim_before_first),
+            "timing_post_last_check": len(pim_post_last_check),
+            "first_formal_overall": overall,
+            "first_formal_local": local,
+            "final_overall": row["verdict"],
+            "final_local": row["local_manipulation"],
+            "first_to_final_changed": bool(
+                f_turn is not None and (
+                    overall != row["verdict"]
+                    or local != row["local_manipulation"])),
+            "mentioned_in_final_text": pim_mentioned,
+        },
         "pim_adoption_note": (
-            f"called={len(pim_events)}, before_first={len(pim_before_first)}, "
-            f"post_lc={len(pim_post_last_check)}, final_local={row['local_manipulation']}, "
+            f"called={len(pim_events)}, pre_first={len(pim_before_first)}, "
+            f"post_lc={len(pim_post_last_check)}, first_local={local}, "
+            f"final_local={row['local_manipulation']}, "
             f"mentioned_final={pim_mentioned}"),
         "retests": retest,
         "last_check_checks_count": len(rec.get("last_check_checks") or []),
@@ -623,6 +645,8 @@ def autonomy_metrics(rows: List[dict], arm: str) -> dict:
             r["first_verdict_local_status"] == "Measured" for r in rows),
         "first_verdict_both_measured": sum(
             r["first_verdict_both_measured"] for r in rows),
+        "first_verdict_both_measured_samples": [
+            r["sample_id"] for r in rows if r["first_verdict_both_measured"]],
         "first_verdict_ge2_experts": sum(
             r["first_verdict_ge2_experts"] for r in rows),
         "first_verdict_ge2_experts_samples": [
@@ -687,6 +711,15 @@ def autonomy_metrics(rows: List[dict], arm: str) -> dict:
             len((f.get("measured_tools") or {}).get("global") or []) +
             len((f.get("measured_tools") or {}).get("local") or [])
             for r in rows for f in (r.get("finish_reasons") or []))),
+        "initial_finish_measured_tool_count_distribution": dict(Counter(
+            len((f.get("measured_tools") or {}).get("global") or []) +
+            len((f.get("measured_tools") or {}).get("local") or [])
+            for r in rows if (r.get("finish_reasons") or [])
+            for f in [r["finish_reasons"][0]])),
+        "later_finish_measured_tool_count_distribution": dict(Counter(
+            len((f.get("measured_tools") or {}).get("global") or []) +
+            len((f.get("measured_tools") or {}).get("local") or [])
+            for r in rows for f in (r.get("finish_reasons") or [])[1:])),
         "expert_count_distribution": dict(Counter(
             len(r["executed_order"]) for r in rows)),
         "single_expert_samples": [r["sample_id"] for r in rows
@@ -700,6 +733,8 @@ def autonomy_metrics(rows: List[dict], arm: str) -> dict:
             int(r.get("pim_pre_verdict_calls") or 0) for r in rows),
         "pim_post_last_check_calls_total": sum(
             int(r.get("pim_post_last_check_calls") or 0) for r in rows),
+        "pim_other_post_verdict_calls_total": sum(
+            int(r.get("pim_other_post_verdict_calls") or 0) for r in rows),
         "pim_samples": [r["sample_id"] for r in rows if r["pim_called"]],
         "early_verdict_protocol_violations": sum(
             int(r.get("early_verdict_protocol_violations") or 0) for r in rows),
@@ -1426,13 +1461,18 @@ def render_report(summary, per_image, cases, prompt_comp, combined_meta,
     base_item = prompt_comp["items"]["before_deep_prompt"]
     for key, label in labels.items():
         item = prompt_comp["items"][key]
-        dc = item["chars"] - base_item["chars"]
-        dt = (item["tokens"] - base_item["tokens"]
-              if isinstance(item["tokens"], int)
+        is_system = key in ("before_deep_prompt",
+                            "investigation_system_prompt",
+                            "formal_verdict_system_prompt")
+        dc = item["chars"] - base_item["chars"] if is_system else None
+        dt = ((item["tokens"] - base_item["tokens"])
+              if is_system and isinstance(item["tokens"], int)
               and isinstance(base_item["tokens"], int) else None)
+        delta_cells = (
+            f"{dc:+d} | {dt:+d} |" if dt is not None else
+            (f"{dc:+d} | — |" if dc is not None else "— | — |"))
         add(f"| {label} | {item['chars']} | {fmt_num(item['tokens'])} | "
-            f"`{item['sha16']}` | {dc:+d} | "
-            f"{dt:+d}" if dt is not None else f"| {label} | {item['chars']} | — | `{item['sha16']}` | {dc:+d} | — |")
+            f"`{item['sha16']}` | {delta_cells}")
     add("")
     add("- token 计数方法：" + prompt_comp["token_count_method"] + "。")
     add("- 原文保存在 `analysis/prompts/`（含修改前深判 system、调查/正式裁决 system、"
@@ -1537,10 +1577,17 @@ def render_report(summary, per_image, cases, prompt_comp, combined_meta,
     add(f"| PIM LAST CHECK 后调用总次数 | "
         f"{aut_a['pim_post_last_check_calls_total']} | "
         f"{aut_b['pim_post_last_check_calls_total']} |")
+    add(f"| PIM 首裁后其他自主调用总次数 | "
+        f"{aut_a['pim_other_post_verdict_calls_total']} | "
+        f"{aut_b['pim_other_post_verdict_calls_total']} |")
     add(f"| 单/双/三专家结案分布 | {aut_a['expert_count_distribution']} | "
         f"{aut_b['expert_count_distribution']} |")
-    add(f"| finish 时已测专家数分布 | — | "
+    add(f"| finish 时已测专家数分布（全部 finish） | — | "
         f"{aut_b['finish_measured_tool_count_distribution']} |")
+    add(f"| 首次 finish 时已测专家数分布 | — | "
+        f"{aut_b['initial_finish_measured_tool_count_distribution']} |")
+    add(f"| 后续 finish 时已测专家数分布 | — | "
+        f"{aut_b['later_finish_measured_tool_count_distribution']} |")
     add(f"| LAST CHECK 样本/检查次数 | {aut_a['last_check_checks_samples']} / "
         f"{aut_a['last_check_checks_total']} | {aut_b['last_check_checks_samples']} / "
         f"{aut_b['last_check_checks_total']} |")
@@ -1711,80 +1758,142 @@ def render_report(summary, per_image, cases, prompt_comp, combined_meta,
     add("")
     add("### 7.1 模型是否真正学会在首次正式裁决前主动补测，还是仍在首个专家返回后立即结束调查？")
     add("")
-    add(f"- B 组首裁前已测≥2位专家的样本：{aut_b['first_verdict_ge2_experts']}/16"
-        f"（{aut_b['first_verdict_ge2_experts_samples']}）；"
-        f"调查阶段主动补测总次数 {aut_b['investigation_stage_autonomous_retests_total']}"
-        f"（{aut_b['investigation_stage_autonomous_retests_samples']}）。"
-        f"对照 A 组首裁前自主追调 {aut_a['investigation_stage_autonomous_retests_total']} 次。")
-    add(f"- B 组 finish 时已测专家数分布：{aut_b['finish_measured_tool_count_distribution']}；"
-        f"最终调用数分布：{aut_b['expert_count_distribution']}。"
-        "如 finish 时已测专家数集中在 1，说明模型仍倾向于首位专家后立即结束调查，"
-        "后续补测主要来自 LAST CHECK 返回调查。")
-    add(f"- 首正式裁决前两维均已测：B {aut_b['first_verdict_both_measured']}/16，"
-        f"A {aut_a['first_verdict_both_measured']}/16。")
+    initial_dist = aut_b["initial_finish_measured_tool_count_distribution"]
+    later_dist = aut_b["later_finish_measured_tool_count_distribution"]
+    add(f"- B 组 16 个会话共 finish_investigation {aut_b['finish_investigation_total']} 次"
+        f"（初始 finish 分布 {initial_dist}，后续 finish 分布 {later_dist}）；"
+        f"初始 finish 后有 {sum(v for k, v in initial_dist.items() if int(k) < 2)}/16 "
+        "仍在只测 1 位专家后结束调查，只有 "
+        f"{sum(v for k, v in initial_dist.items() if int(k) >= 2)}/16 在首次 finish 前"
+        "自主测了≥2位专家。")
+    add(f"- 首正式裁决前已测≥2位专家的样本：B {aut_b['first_verdict_ge2_experts']}/16"
+        f"（{aut_b['first_verdict_ge2_experts_samples']}），A "
+        f"{aut_a['first_verdict_ge2_experts']}/16；B 首正式裁决前两维均已测 "
+        f"{aut_b['first_verdict_both_measured']}/16"
+        f"（{aut_b['first_verdict_both_measured_samples']}），A "
+        f"{aut_a['first_verdict_both_measured']}/16。")
+    add(f"- 调查阶段主动补测：B {aut_b['investigation_stage_autonomous_retests_total']} 次"
+        f"（{aut_b['investigation_stage_autonomous_retests_samples']}），"
+        f"A {aut_a['investigation_stage_autonomous_retests_total']} 次；"
+        f"但 B 初始 finish 中绝大多数仍只测 1 位专家（14/16），说明本轮模型在"
+        "首次正式裁决前自主连续补测的习惯尚未形成；仅 2 张真实图（0824、3aac）"
+        "在首次 finish 前主动调用到 3 位专家，且两者后续均出现局部过度采纳/多次重写。")
+    add(f"- PIM 首裁前主动调用 B {aut_b['pim_pre_verdict_calls_total']} 次 vs A "
+        f"{aut_a['pim_pre_verdict_calls_total']} 次；PIM 是否真的在正式裁决前完成复核，"
+        "仍需结合 LAST CHECK 返回后的补测比例（下节）。")
     add("")
     add("### 7.2 是否减少被动补测，同时保留自主单专家结案能力？")
     add("")
     add(f"- LAST CHECK 后补测：B {aut_b['post_last_check_retests_total']} 次"
-        f"（{len(aut_b['post_last_check_retests_samples'])} 样本），"
-        f"A {aut_a['post_last_check_retests_total']} 次"
-        f"（{len(aut_a['post_last_check_retests_samples'])} 样本）；"
-        f"B LAST CHECK 返回调查 {aut_b['last_check_returns_to_investigation_total']} 次，"
+        f"（{len(aut_b['post_last_check_retests_samples'])} 样本），A "
+        f"{aut_a['post_last_check_retests_total']} 次"
+        f"（{len(aut_a['post_last_check_retests_samples'])} 样本）——B 反而增加 "
+        f"{aut_b['post_last_check_retests_total'] - aut_a['post_last_check_retests_total']} 次；"
+        f"B LAST CHECK 返回调查 {aut_b['last_check_returns_to_investigation_total']} 次、"
+        f"rewrite-only {aut_b['last_check_rewrite_only_total']} 次、"
         f"纯裁决重写 {aut_b['pure_verdict_rewrites_total']} 次。")
-    add(f"- B 单专家结案 {len(aut_b['single_expert_samples'])}/16"
-        f"（{aut_b['single_expert_samples']}）；A 单专家 "
-        f"{len(aut_a['single_expert_samples'])}/16；双/三专家 B "
-        f"{len(aut_b['double_expert_samples'])}/{len(aut_b['triple_expert_samples'])}。")
+    add(f"- 说明“调查阶段结束后再经 LAST CHECK 推动补测”的路径没有减少：B 在初始 "
+        "finish 只测 1 位专家后，仍主要靠 LAST CHECK 返回调查完成剩余局部/整图测量"
+        f"（B 最终三专家调用 {len(aut_b['triple_expert_samples'])}/16，A "
+        f"{len(aut_a['triple_expert_samples'])}/16）。")
+    add(f"- 单专家结案：B {len(aut_b['single_expert_samples'])}/16"
+        f"（{aut_b['single_expert_samples']}），A "
+        f"{len(aut_a['single_expert_samples'])}/16（{aut_a['single_expert_samples']}）；"
+        "单专家结案能力保留，但并非通过更早自主判断实现，而是该样本强 TruFor 证据"
+        "直接支撑了最终结论。")
     add("")
     add("### 7.3 强局部证据是否得到更合理采纳？")
     add("")
     add(f"- 局部 Tampered 检出 B {b['local_tampered_detected_edited']}/8 vs A "
         f"{a['local_tampered_detected_edited']}/8；局部 FP B "
         f"{b['local_fp_unedited']}/8 vs A {a['local_fp_unedited']}/8；"
-        f"局部弃权 B {b['local_abstain_total']} vs A {a['local_abstain_total']}；"
-        f"同时判对 B {b['both_correct']}/16 vs A {a['both_correct']}/16；"
-        f"IoU bbox B {fmt_num(b['iou_bbox_mean_edited'])} vs A "
-        f"{fmt_num(a['iou_bbox_mean_edited'])}，pixel B "
-        f"{fmt_num(b['iou_pixel_mean_edited'])} vs A {fmt_num(a['iou_pixel_mean_edited'])}。")
-    add("- 案例中的具体采纳/过度采纳见第6节；pilot3 已见 `51724 authentic` "
-        "由 A 的 Uncertain/Uncertain 变为 B 的 Fake/Tampered（真图误报/局部FP）"
-        "的反向案例，需结合完整16张结果判断。")
+        f"编辑局部弃权 B {b['local_edited_abstain']}/8 vs A "
+        f"{a['local_edited_abstain']}/8；未编辑局部弃权 B "
+        f"{b['local_unedited_abstain']}/8 vs A {a['local_unedited_abstain']}/8；"
+        f"局部正确 B {b['local_correct']}/16 vs A {a['local_correct']}/16；"
+        f"总体+局部同时判对 B {b['both_correct']}/16 vs A {a['both_correct']}/16。")
+    add(f"- IoU：B mask-bbox {fmt_num(b['iou_bbox_mean_edited'])} vs A "
+        f"{fmt_num(a['iou_bbox_mean_edited'])}（Δ "
+        f"{fmt_num(round(b['iou_bbox_mean_edited'] - a['iou_bbox_mean_edited'], 4))}），"
+        f"mask-pixel {fmt_num(b['iou_pixel_mean_edited'])} vs A "
+        f"{fmt_num(a['iou_pixel_mean_edited'])}（Δ "
+        f"{fmt_num(round(b['iou_pixel_mean_edited'] - a['iou_pixel_mean_edited'], 4))}）；"
+        "命中≥0.1 均为 4/8。IoU 提升主要来自已检出的框更贴合（如 67476、026 bird "
+        "edited），不是新增局部 Tampered 检出。")
+    add("- 采纳并未全面改善：B 在 2 张真实图上出现局部 FP 并拖累总体（0824 "
+        "Real/Not→Fake/Tampered；51724 authentic Uncertain/Uncertain→Fake/Tampered），"
+        "同时 024 cat edited 由正确 Tampered 退化为 Uncertain；改善样本主要是 A "
+        "局部 Uncertain 的样本（024 original、026 bird edited）和 3aac 总体/局部"
+        "经多轮重写回到正确。详见第6节案例。")
     add("")
     add("### 7.4 PIM 自主复核是否增加，新增调用是否改善判断？")
     add("")
-    add(f"- PIM 调用样本：A {aut_a['pim_called']} vs B {aut_b['pim_called']}；"
-        f"首裁前 PIM 调用总次数 A {aut_a['pim_pre_verdict_calls_total']} vs B "
-        f"{aut_b['pim_pre_verdict_calls_total']}；LAST CHECK 后 A "
-        f"{aut_a['pim_post_last_check_calls_total']} vs B "
-        f"{aut_b['pim_post_last_check_calls_total']}。")
-    add("- 逐样本 PIM 调用时序与最终采纳标注在 `per_image_16.json` 的 "
-        "`pim_events` / `pim_adoption_note`；实际判断改善/无改善/退化需结合对照表案例。")
+    add(f"- PIM 调用样本/总次数：A {aut_a['pim_called']} 样本 / "
+        f"{aut_a['pim_called']} 次 vs B {aut_b['pim_called']} 样本 / "
+        f"{aut_b['pim_called']} 次。")
+    add(f"- PIM 时序：A 首裁前 {aut_a['pim_pre_verdict_calls_total']} 次、LAST CHECK 后 "
+        f"{aut_a['pim_post_last_check_calls_total']} 次、首裁后其他自主 "
+        f"{aut_a['pim_other_post_verdict_calls_total']} 次；B 首正式裁前 "
+        f"{aut_b['pim_pre_verdict_calls_total']} 次、LAST CHECK 后 "
+        f"{aut_b['pim_post_last_check_calls_total']} 次、其他 "
+        f"{aut_b['pim_other_post_verdict_calls_total']} 次。B 的 PIM 调用显著增加，"
+        "但绝大多数仍发生在首次正式裁决之后/LAST CHECK 返回调查阶段，未变成首裁前"
+        "主动复核。")
+    add("- B 组 PIM 调用时序与最终采纳摘要（逐样本字段见 per_image_16.json）：")
+    for row in summary["per_image"]:
+        br = row["B"]
+        if not br.get("pim_calls"):
+            continue
+        ad = br.get("pim_adoption") or {}
+        add(f"  - `{row['sample_id']}`：pre_first={ad.get('timing_pre_first_formal')}, "
+            f"post_lc={ad.get('timing_post_last_check')}, 首正式局部="
+            f"{ad.get('first_formal_local')}→终裁局部={ad.get('final_local')}, "
+            f"终裁={br['verdict']}, 首正式→终裁改变="
+            f"{ad.get('first_to_final_changed')}, 终裁文本提及PIM="
+            f"{ad.get('mentioned_in_final_text')}")
+    add("- 逐样本看，PIM 新调用有的与 TruFor/首裁形成补充（如 026 bird edited "
+        "最终采为 Tampered、IoU 0.5702），也有未改变结论或与错误局部采纳同时出现；"
+        "PIM 调用量增加本身不等同于判断改善。")
     add("")
     add("### 7.5 是否出现为了结束调查而机械调用全部专家？")
     add("")
-    add(f"- B 三专家调用样本 {len(aut_b['triple_expert_samples'])}/16"
-        f"（{aut_b['triple_expert_samples']}）；双专家 "
-        f"{len(aut_b['double_expert_samples'])}/16；单专家 "
-        f"{len(aut_b['single_expert_samples'])}/16。")
-    add(f"- B finish 时已测专家数分布 {aut_b['finish_measured_tool_count_distribution']}；"
-        "若三专家调用多发生在 LAST CHECK 返回补测或确有具体疑点，则不全是"
-        "机械全调；逐样本 finish 理由已于上节列出供核验。")
+    add(f"- B 最终调用 3 位专家 {len(aut_b['triple_expert_samples'])}/16、2 位 "
+        f"{len(aut_b['double_expert_samples'])}/16、1 位 "
+        f"{len(aut_b['single_expert_samples'])}/16；A 为 3 位 "
+        f"{len(aut_a['triple_expert_samples'])}/16、2 位 "
+        f"{len(aut_a['double_expert_samples'])}/16、1 位 "
+        f"{len(aut_a['single_expert_samples'])}/16。")
+    add(f"- 结合初始 finish 分布 {initial_dist}：模型没有在调查阶段一开始就机械"
+        "调用全部专家；但最终三专家比例升至 14/16，新增调用主要发生在 LAST CHECK "
+        "返回调查后，属于复核/覆盖驱动的补齐，而非调查阶段主动全调。")
     add("")
     add("### 7.6 相比原 Base，判断质量和调查成本发生了什么变化？")
     add("")
-    add(f"- 总体判对 {a['overall_correct']}→{b['overall_correct']}，弃权 "
-        f"{a['overall_abstain']}→{b['overall_abstain']}，真图 FP "
-        f"{a['real_fp']}→{b['real_fp']}；局部 T {a['local_tampered_detected_edited']}→"
+    add(f"- 判断质量：总体判对 {a['overall_correct']}→{b['overall_correct']}（"
+        f"{a['overall_accuracy_denominator_n']:.4f}→{b['overall_accuracy_denominator_n']:.4f}），"
+        f"弃权 {a['overall_abstain']}→{b['overall_abstain']}，真图 FP "
+        f"{a['real_fp']}→{b['real_fp']}，Fake 检出 {a['fake_detected']}→"
+        f"{b['fake_detected']}；局部 T {a['local_tampered_detected_edited']}→"
         f"{b['local_tampered_detected_edited']}，局部 FP {a['local_fp_unedited']}→"
-        f"{b['local_fp_unedited']}，both {a['both_correct']}→{b['both_correct']}。")
+        f"{b['local_fp_unedited']}，局部正确 {a['local_correct']}→"
+        f"{b['local_correct']}，both {a['both_correct']}→{b['both_correct']}，"
+        f"IoU bbox {fmt_num(a['iou_bbox_mean_edited'])}→"
+        f"{fmt_num(b['iou_bbox_mean_edited'])}，pixel "
+        f"{fmt_num(a['iou_pixel_mean_edited'])}→{fmt_num(b['iou_pixel_mean_edited'])}。")
     add(f"- 成本：专家调用 {ca['expert_calls_total']}→{cb['expert_calls_total']}"
         f"（均值 {ca['expert_calls_mean']}→{cb['expert_calls_mean']}），"
         f"模型轮次 {ca['model_turns_total']}→{cb['model_turns_total']}"
         f"（均值 {ca['model_turns_mean']}→{cb['model_turns_mean']}），"
+        f"输入 token {ca['input_tokens_total']}→{cb['input_tokens_total']}，"
+        f"输出 token {ca['generated_tokens_total']}→{cb['generated_tokens_total']}，"
         f"端到端均值 {fmt_num(ca['end_to_end_elapsed_s_mean'])}→"
-        f"{fmt_num(cb['end_to_end_elapsed_s_mean'])} s，输入 token "
-        f"{ca['input_tokens_total']}→{cb['input_tokens_total']}，输出 token "
-        f"{ca['generated_tokens_total']}→{cb['generated_tokens_total']}。")
+        f"{fmt_num(cb['end_to_end_elapsed_s_mean'])} s，"
+        f"调查耗时均值 {fmt_num(ca['investigation_elapsed_s_mean'])}→"
+        f"{fmt_num(cb['investigation_elapsed_s_mean'])} s；格式重试 "
+        f"{ca['format_retries_total']}→{cb['format_retries_total']}，截断 "
+        f"{ca['truncated_calls_total']}→{cb['truncated_calls_total']}，协议失败 "
+        f"{a['protocol_failures']}→{b['protocol_failures']}，预算/强制结案 "
+        f"{len(ca['budget_exhausted_samples'])}→{len(cb['budget_exhausted_samples'])}。")
     add("")
     add("## 8. 结论与限制")
     add("")
@@ -1794,7 +1903,19 @@ def render_report(summary, per_image, cases, prompt_comp, combined_meta,
         + str(env_base.get("gpu")) + "`，B pilot3 `" + str(env_p.get("gpu"))
         + "` / rest13 `" + str(env_r.get("gpu")) + "`；"
         "模型/精度/解码/缓存/提示语义保持一致。")
-    add("- 提示词/状态提示仅提供客观测量状态，不直接给标签建议；语义原因/采纳判断"
+    add("- 本轮16图对照结论：阶段切换/协议/快照/权限同步工程实现全部正常"
+        "（16/16完成、0 failures、0协议违规、0预算耗尽、synthesis冻结保持16/16；"
+        "调查阶段 system +1457 chars/+170 tokens，正式阶段 -395 chars/-167 tokens），"
+        "但模型行为上初始 finish 仍多在 1 位专家后发生（14/16），LAST CHECK 后补测"
+        "由18升至25次、三专家调用升至14/16，调查阶段主动补测仅4次（2张真实图），"
+        "没有减少被动补测；质量上总体14→13、真图FP0→2、局部FP1→2、both8→8，"
+        "IoU略升，但代价是调用/轮次/token/时延显著增加（端到端均值133→234s，"
+        "+75.7%）。")
+    add("- 建议：暂不扩大到完整60图、不合并 main；下一步应针对“模型在首专家后"
+        "过早 finish”与“PIM/TruFor 对真实图的局部过度采纳”做受控提示/决策校准"
+        "（另开实验验证），并继续观察 LAST CHECK 返回调查是否可被真正的前置自主"
+        "复核替代。本轮按边界停止，不实施 SFT/200图/千图。")
+    add("- 提示词/状态提示仅提供客观测量事实，不直接给标签建议；语义原因/采纳判断"
         "需结合原始输出核验，不能从标签自动推断意图。")
     add("- 原始记录："
         "`sft_data/deep_phased_investigation_14146_20261218/records.json`、"
