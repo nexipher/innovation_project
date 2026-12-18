@@ -555,6 +555,9 @@ def enrich_b(rec: dict, sample: dict) -> dict:
         "peak_vram_gb": rec.get("peak_vram_gb"),
         "state_consistency": (rec.get("investigation_state") or {}).get(
             "consistency"),
+        "snapshot_node_counts": dict(Counter(
+            s.get("node") for s in snaps)),
+        "snapshot_total": len(snaps),
         "final_state_summary": pp.get("final_state_summary"),
         "prompt_artifact_hashes": {
             k: {"chars": (v or {}).get("chars"),
@@ -817,6 +820,18 @@ def cost_metrics(rows: List[dict], arm: str) -> dict:
             if rows else None,
         "peak_vram_gb_max": max(
             (float(r.get("peak_vram_gb") or 0) for r in rows), default=0.0),
+        "state_consistency_consistent": sum(
+            bool((r.get("state_consistency") or {}).get("consistent"))
+            for r in rows),
+        "snapshot_nodes_total": {
+            k: sum(int((r.get("snapshot_node_counts") or {}).get(k, 0))
+                   for r in rows)
+            for k in ("initial", "expert_call_before", "expert_call_after",
+                      "finish_investigation",
+                      "finish_investigation_phase_switch",
+                      "formal_verdict", "last_check_feedback",
+                      "last_check_return_to_investigation",
+                      "forced_conclusion_phase_switch", "final_closure")},
         "synthesis_completed": sum(
             r.get("synthesis_status") == "completed" for r in rows),
         "frozen_fields_preserved": sum(
@@ -1439,12 +1454,14 @@ def render_report(summary, per_image, cases, prompt_comp, combined_meta,
         + str(env_p.get("gpu")) + "`；B rest13 GPU=`" + str(env_r.get("gpu"))
         + "`；B torch=" + str(env_r.get("torch")) + "，transformers="
         + str(env_r.get("transformers")) + "。")
-    add("- 失败/协议：B 组 16/16 完成、0 failures；synthesis 完成 "
+    add("- 失败/协议：B 组 16/16 完成、0 failures；状态与证据对账一致 "
+        f"{cb['state_consistency_consistent']}/16；synthesis 完成 "
         f"{cb['synthesis_completed']}/16，冻结字段保持 {cb['frozen_fields_preserved']}/16，"
         f"证据链保持 {cb['evidence_chain_preserved']}/16；"
         f"格式重试 {cb['format_retries_total']}，截断 {cb['truncated_calls_total']}，"
         f"协议违规 {cb['protocol_violations_total']}，预算/强制结案 "
         f"{len(cb['budget_exhausted_samples'])}。")
+    add(f"- 快照节点计数：`{json.dumps(cb['snapshot_nodes_total'], ensure_ascii=False)}`。")
     add("")
     add("## 1. 提示词与阶段投递变化")
     add("")
