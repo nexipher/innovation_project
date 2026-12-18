@@ -90,7 +90,10 @@ def _count_tokens(tokenizer, text: str):
         return None
     try:
         encoded = tokenizer(text, add_special_tokens=False)
-        ids = encoded.get("input_ids") if isinstance(encoded, dict) else encoded
+        ids = (encoded.get("input_ids")
+               if hasattr(encoded, "get") else encoded)
+        if isinstance(ids, list) and ids and isinstance(ids[0], list):
+            ids = ids[0]
         return len(ids)
     except Exception:  # noqa: BLE001
         return None
