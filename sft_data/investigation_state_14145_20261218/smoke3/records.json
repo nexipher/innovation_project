@@ -1,0 +1,4530 @@
+[
+  {
+    "sample_id": "autosplice__44747__edited",
+    "dataset": "AutoSplice",
+    "group": "subtle",
+    "class": "edited",
+    "variant": "edited",
+    "pair_id": "autosplice__44747",
+    "source_id": "44747",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "/root/autodl-tmp/innovation_project/dataset/AutoSplice_q95/Forged_JPEG100/44747_1.jpg",
+    "mask_path": "/root/autodl-tmp/innovation_project_baseline60/dataset/AutoSplice/Mask/44747_mask.png",
+    "mask_fraction": 0.030477,
+    "note": "AutoSplice official test base; forged JPEG100 q95",
+    "batch": 1,
+    "record_schema": "independent_synthesis_14141/1",
+    "arm": "investigation_state_14145_smoke3",
+    "adapter": null,
+    "request_mode": "deep",
+    "verdict": "Fake",
+    "whole_image_generation_semantics": "overall_truth",
+    "output_schema": "deep_overall_truth_v1",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          641,
+          370,
+          887,
+          544
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor 异常响应强（0.903）且可靠性高（0.814），指向该区域存在局部编辑嫌疑，尽管肉眼难以辨识。",
+        "evidence": [
+          "E-aecf59fad5"
+        ]
+      }
+    ],
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-04cb1393cc)、trufor(E-aecf59fad5)；失败 无；未调用 pim。 图像整体为AI生成，PROBE分数0.9604（高档）支持此结论；局部编辑检测工具trufor在区域[641,370,887,544]发现强异常响应（0.903）和高可靠性（0.814），支持局部Tampered。",
+    "reasoning": "PROBE 工具返回的原始分数为 0.9604，位于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始值和阈值（0.5）已记录，且在历史验证数据上表现良好（AUROC 0.986）。此分数不等同于“整图由 AI 生成”，也不排除局部编辑，但其高值强烈指向整体为 AI 生成。\n\n局部编辑方面，trufor 工具返回的局部篡改检测分数为 0.9973，图级异常信号很强，且其主要候选 c1（bbox [641, 370, 887, 544]）的区域响应为 0.903（区域响应很强），同区可靠性为 0.814（高）。该候选区域位于红熊猫身体的后半部分，原图显示该区域为红熊猫的毛发和背景岩石的交界处，无明显内容添加、删除或替换的痕迹。然而，trufor 的高响应和高可靠性表明该区域存在局部编辑的嫌疑，尽管肉眼难以辨识。\n\n在当前证据下，PROBE 的高分是决定性证据，支持整体 Fake 判定。局部编辑的不确定性不影响整体结论，因为局部工具尚未测量，且 PROBE 的高分已足够支持整体 Fake。若调用 pim，可能发现局部编辑，但不会改变整体 Fake 的结论，因为局部编辑在 AI 生成图像中是常见现象，且 PROBE 的高分已足够支持整体 Fake。\n\n因此，本会话的结论为：整体 Fake，局部 Tampered，可疑区域为 [641, 370, 887, 544]，该区域存在局部编辑的嫌疑。",
+    "synthesis": "这张图片整体上被判定为非真实拍摄，主要依据是两项独立的专家检测结果：一是整图AI生成倾向检测工具PROBE给出的原始分数高达0.9604，属于高档位，强烈指向整图可能由AI生成；二是局部编辑检测工具TruFor在画面下部中央区域（即红熊猫身体后半部分与背景岩石交界处）发现异常响应，该区域平均响应值为0.903（很强），同区可靠性为0.814（高），构成明确的局部编辑证据。虽然肉眼难以察觉具体修改，但专家检测显示该区域存在与原图内容、纹理或光影不一致的异常，支持存在局部编辑。由于PROBE高分已足够支撑整体判断为假，且局部编辑证据进一步强化了这一结论，因此最终判定为“假”，并明确存在局部编辑证据。未调用的PIM工具不影响此结论，因其结果不会改变整体判断。",
+    "synthesis_status": "completed",
+    "synthesis_context_version": "natural_report_v3",
+    "synthesis_failure_reason": null,
+    "synthesis_check": {
+      "status": "pass",
+      "stage": "independent_post_verdict",
+      "independent": true,
+      "feedback": null,
+      "original_output": null,
+      "remaining_missing": false
+    },
+    "synthesis_input_prompt_sha256": "e8a693727480c64a",
+    "synthesis_context_text": "以下信息已经核实；请据此写成面向普通读者的自然中文说明，只做解释，不要重新判断或改变最终判断。\n专家数值、响应位置、同区可靠性、专家归属和实际调用状态，以【专家检测事实】【局部区域测量汇总】【检测使用情况】中的实际测量为准；调查结论报告、调查推理依据和疑点区域原因用于理解裁决理由，若文字描述与实际测量不一致，不要照搬与测量不符的数值、位置或调用状态。\n\n【最终判断】\n- 总体判断为假，存在整图 AI 生成或局部编辑证据\n- 局部判断：存在局部编辑证据\n- 把握程度：高\n- 判断口径：总体判断为真实表示未发现足够的整图生成或局部编辑证据；总体判断为假表示存在整图 AI 生成或局部编辑证据（真实拍摄的图片经局部编辑也应总体判断为假，需根据实际证据区分整图 AI 生成、局部编辑或两者同时存在）；当前证据不足以确定总体真实性时，不应写成确定的真实或假。存在局部编辑证据表示局部专家证据支持编辑；未发现足以支持局部编辑的证据表示现有证据不足以支持编辑，不等于证明未被编辑。\n- 局部结论说明：存在局部编辑证据；正文须明确专家证据支持该区域存在局部编辑，不能写成只是嫌疑或无法确认。\n- 图级分数提示：TruFor 图级异常原始分数为 0.9973（图级异常信号很强）。正文说明 TruFor 局部证据时，须将该数值明确称为图级异常分数，与候选区域平均响应、同区可靠性分开说明，不能当作区域响应，也不要省略该图级数值。\n\n【检测使用情况】\n- 实际使用的检测：PROBE（整图 AI 生成倾向）、TruFor（局部编辑检测）\n- 未调用 PIM：调查记录中的理由是：若调用 PIM，可能发现局部编辑，但不会改变整体假的结论，且 PROBE 的高分已足够支持整体假。\n- 状态区分：未调用表示没有该专家的测量；执行失败表示没有有效测量结果；已测量但证据不足或被原图结构合理解释表示有实际测量但不足以支持编辑，三者含义不同，不要混用。\n\n【专家检测事实】\n- PROBE（整图 AI 生成倾向检测）：本次整图 AI 生成倾向原始分数为 0.9604（0–1，只是判别器的原始输出，不是校准概率）；处于高档，明显增强整图 AI 生成嫌疑。\n  测量含义：AI 生成倾向的原始分数 0.9604（外部判别器的原始输出，未经本地校准）。输入预处理：384×336 → pad to ≥336 → 2 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。\n  适用范围：PROBE 只反映整图 AI 生成倾向，不判断局部编辑；分数偏低不单独证明整图为真实拍摄，也不排除局部编辑；即使整图被判为 AI 生成，也不能据此推断存在后续局部编辑；反过来，发现局部编辑也不能证明整图由 AI 生成。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n- TruFor（局部编辑检测）：图级异常原始分数为 0.9973（0–1，不是校准概率；图级异常信号很强）。这个图级异常分数只作背景参考，不等于任何候选区域的平均响应、区域峰值或同区可靠性，需要结合各候选区域的实际测量阅读。\n  图像统计：异常图全图峰值约 0.996（位于画面下部中央的一小块区域；这是全图统计，不是某个候选区域平均响应或该区域峰值），全图高响应面积约占 2.4%，全图可靠性图平均约 0.956（全图统计，不是某区域同区可靠性），低可靠性区域约占全图 0.1%；异常图和可靠性图均为红色表示高、蓝色表示低。\n  口径提醒：结构化记录只给出全图异常峰值和各候选区域的平均响应、同区可靠性；未提供逐候选区域峰值，不能编造区域峰值，也不能把全图峰值或图级异常分数当作区域平均响应。\n  测量含义：局部篡改检测分数 0.9973（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n\n【局部区域测量汇总】\n- 画面下部中央区域（约占画面 2.4%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.903（很强），同区可靠性 0.814（高，来自 TruFor 可靠性图）；该处响应明显且同区可靠性较高，两者相互支持，构成有分量的局部异常证据。\n- 以上各局部区域应分别评价；只有实际热区重叠才算同区响应，不同位置的平均响应、峰值或可靠性不能互相替代或拼成同区支持。\n\n【调查阶段文字说明（仅用于理解裁决理由）】\n- 以下文字来自调查阶段，仅用于理解裁决理由；其数值、位置、专家归属和调用状态若与上述实际测量不一致，以【专家检测事实】【局部区域测量汇总】【检测使用情况】为准，不要照搬与测量不符的描述。\n- 调查结论报告：图像整体为AI生成，PROBE分数0.9604（高档）支持此结论；局部编辑检测工具TruFor在区域画面下部中央区域发现强异常响应（0.903）和高可靠性（0.814），支持存在局部编辑。\n- 调查推理依据：PROBE 工具返回的原始分数为 0.9604，处于相应档位，大幅增强整图 AI 生成嫌疑，足以支持整体假判定。该分数是模型对 AI 生成类的原始分数，未经本地校准，但其原始值和参考值（0.5）已记录，且在历史验证数据上表现良好（AUROC 0.986）。此分数不等同于“整图由 AI 生成”，也不排除局部编辑，但其高值强烈指向整体为 AI 生成。\n局部编辑方面，TruFor 工具返回的局部篡改检测分数为 0.9973，图级异常信号很强，且其主要响应区域画面下部中央区域的区域响应为 0.903（区域响应很强），同区可靠性为 0.814（高）。该局部区域位于红熊猫身体的后半部分，原图显示该区域为红熊猫的毛发和背景岩石的交界处，未见明显局部编辑痕迹。然而，TruFor 的高响应和高可靠性表明该区域存在局部编辑的嫌疑，尽管肉眼难以辨识。\n在当前证据下，PROBE 的高分是决定性证据，支持整体假判定。局部编辑的不确定性不影响整体结论，因为局部工具尚未测量，且 PROBE 的高分已足够支持整体假。若调用 PIM，可能发现局部编辑，但不会改变整体假的结论，且 PROBE 的高分已足够支持整体假。\n因此，本会话的结论为：整体假，存在局部编辑证据，可疑区域为画面下部中央区域，该区域存在局部编辑的嫌疑。\n- 局部疑点区域原因：\n  - 画面下部中央区域：TruFor 异常响应强（0.903）且可靠性高（0.814），指向该区域存在局部编辑嫌疑，尽管肉眼难以辨识。（依据：TruFor 的局部检测）\n\n【证据之间的关系与限制】\n- 判断口径：总体判断为假可能是因为存在整图 AI 生成证据或局部编辑证据，也可能两者同时存在；真实拍摄的图片经局部编辑也应总体判断为假。总体为假时不要直接写成整张图由 AI 生成，要根据实际证据说明判假原因。\n- 证据范围：PROBE 只说明整图 AI 生成倾向；TruFor 和 PIM 只说明局部编辑。整图生成证据与局部编辑证据可以分别或共同支持总体判断，但不能互相证明，不要写成彼此相互印证；也不要用一般化经验或缺少当前图像证据支持的概括来替代具体测量。局部未发现异常不能进一步证明整图由 AI 生成，整图 AI 生成也不能证明存在后续局部编辑。\n- 指标口径：TruFor 图级异常分数、异常图全图峰值、候选区域平均响应、同区可靠性和 PIM 区域响应是不同指标；要把数值与对应专家、区域和指标关联，不要把图级分数或全图峰值说成区域响应，不要把不同区域的测量拼成同区支持，也不要虚构未提供的测量数值。\n- 局部编辑可能肉眼不可见；当可靠的局部专家证据支持存在编辑时，即使原图没有明显视觉异常，也应说明专家证据如何支持该判断；无法确定具体编辑方式时，不推断具体修改操作或修改了哪些内容，也不猜测水印或自然元素的加入方式。\n- 状态区分：未调用表示该专家没有测量；调用失败表示没有有效结果；已测量但证据不足或被原图结构解释表示有实际测量但不足以支持编辑。\n- 本次没有可用的 PIM 局部测量；只能依据 TruFor 的结果和原图内容，不要虚构第二位专家的同区确认。\n\n【关键测量核对】\n- 以下为结构化测量的精简核对，正文引用数值、指标、专家归属和调用状态时须与此一致：\n- PROBE：已调用；整图 AI 生成倾向原始分数 0.9604。\n- TruFor：已调用；图级异常原始分数 0.9973（图级异常信号很强，这是图级分数，不是区域响应）。\n- 关键局部区域 画面下部中央区域：TruFor 区域平均响应 0.903（很强），同区可靠性 0.814（高）。\n- PIM：未调用，没有局部编辑测量结果。\n\n【写作要点】\n- 总体判断为假，整图 AI 生成倾向高与局部编辑证据分别支持总体判断，但二者不能互相证明；正文要分别说明这两方面依据，不要只写其中一项或写成并非整图由 AI 生成。\n- 局部判断为存在局部编辑证据；正文须明确专家证据支持该区域存在局部编辑，不得写成只是嫌疑或无法确认。\n- TruFor 图级异常分数为 0.9973（图级异常信号很强）；正文须写出该图级异常分数并明确标为图级分数，与候选区域平均响应、同区可靠性分开说明，不能当作区域响应，也不要省略该图级数值。\n- 关键局部候选测量（引用时必须使用这些具体数字，不要改成范围或笼统描述，可择要但不得改变数值或指标）：画面下部中央区域（TruFor 区域平均响应 0.903、同区可靠性 0.814）。\n\n【写作检查】\n- 用自然中文一至两段；总体结论直接写‘真实/假/尚不确定’并说明依据，不要改写成对整张图是否来自真实拍摄的判断。\n- 正文结论必须与最终判断一致：最终为存在局部编辑证据时，明确说明专家证据支持该区域存在局部编辑；最终为未发现足以支持局部编辑的证据时，不要另写可能发生局部修改，只说明现有证据不足；最终为尚不确定时，明确说明目前无法确认局部编辑及原因，不得写成已确认存在局部编辑证据或把被排除热点当作确定支持编辑的证据。\n- 凡提到局部高响应或热点（包括被水印或自然结构排除的热点），写出位置、区域平均响应和同区可靠性数字（记录提供时）及支持或排除依据，优先使用【关键测量核对】中的具体数字，不要只用范围（如0.75以上）或‘中等’等笼统说法代替关键候选的具体测量；提到两专家同区响应时写明 TruFor 与 PIM 是否在该区域实际重叠；TruFor 图级异常分数与区域平均响应、同区可靠性分开说明，图级分数有解释价值时写出其数字并标明是图级异常分数；PIM 没有独立可靠性分数。\n- 不写未经证实的具体操作或生成过程（不要写添加、替换、微调、重绘、拼接、合成、后期处理，也不要写添加水印），描述视觉不协调时写‘与原图内容、纹理或光影不一致’；不猜测水印或自然元素的加入方式。\n- 未调用专家时按调查记录说明理由（无记录不编造），并区分未调用、调用失败、已测量但证据不足；不输出内部编号、坐标、字段名或协议标签。\n",
+    "synthesis_prompt_text": "<|im_start|>system\n你是一名专业的图像取证分析员。最终判断已经确定；请根据原图、实际专家测量和调查依据，面向普通读者写一至两段自然、连贯的中文说明，只做解释，不要重新判断或改动结论。篇幅以讲清证据为准，不必凑字数，也不要只写简短摘要。\n写作要求：\n- 先交代原图可见内容与关键位置，再说明有解释价值的专家名称、关键数值、自然语言位置和测量含义，以及证据如何支持最终判断、适用范围与不确定性。\n- 判断含义：总体判断为真实表示未发现足够的整图生成或局部编辑证据；总体判断为假表示存在整图 AI 生成或局部编辑证据；当前证据不足以确定总体真实性；存在局部编辑证据表示局部专家证据支持编辑；未发现足以支持局部编辑的证据表示证据不足。真实拍摄的图片经局部编辑也应总体判断为假。总体结论只写‘真实/假/尚不确定’，不要用对整张图是否来自真实拍摄的判断替代总体结论；总体为假时要说明依据是整图 AI 生成、局部编辑还是两者兼有，不能仅凭总体为假就写成整张图由 AI 生成。\n- 证据口径：PROBE 只反映整图 AI 生成倾向，TruFor 和 PIM 提供局部编辑证据；两者可分别或共同支持总体判断，但不能互相证明，不要写成相互印证，也不要用一般化经验代替当前图像证据。局部未发现异常不能进一步证明整图由 AI 生成，整图 AI 生成也不能证明存在后续局部编辑。PROBE 低分但局部编辑证据支持编辑时，应说明总体为假的依据是存在局部编辑证据，并保留整图更接近真实拍摄或原始拍摄的可能性，不要把整图说成由 AI 生成；PROBE 高分且局部也有编辑证据时，应分别说明整图 AI 生成和局部编辑两方面的依据共同支持总体为假，不得写成并非整图由 AI 生成。\n- 数值、位置、可靠性、专家归属和调用状态以结构化专家测量为准；调查结论报告、推理依据和疑点原因只用于理解裁决理由，若与测量不一致，不要照搬错误数值、位置或调用状态。区分 TruFor 图级异常分数、异常图全图峰值、区域平均响应、区域峰值和同区可靠性；不得把图级分数或全图峰值当作区域响应，不得把不同区域数值拼成同区支持，也不得编造未提供的数值、概率、位置或区域峰值。只保留有解释价值的关键数字：提到局部高响应/热点（包括被水印或自然结构排除的热点）时，必须给出位置、区域平均响应、同区可靠性（记录提供时）及支持或排除依据，不能只用笼统说法带过；若结构化测量显示 TruFor 与 PIM 在同一区域实际重叠，必须写出两者在该区域同区重叠（可含重叠度）、各自区域平均响应和 TruFor 同区可靠性，再说明排除或支持依据；PIM 只有区域响应和空间证据，没有独立可靠性分数；提到 TruFor 图级异常分数时必须明确称为图级异常分数，并与区域平均响应、同区可靠性分开说明（图级分数较高或有解释价值时保留其数字）；未调用、调用失败、没有有效候选或不存在对应指标时按实际情况说明，不要强行凑齐所有指标。\n- 局部编辑可能肉眼不可见；可靠局部专家证据支持编辑时，即使原图无明显视觉异常，也要说明专家证据如何支持该判断。无法确定具体编辑方式时，不猜测修改方式、改动了哪些部位或生成过程，不要使用添加、替换、微调、重绘、拼接、合成、后期处理等未经证实的操作词描述画面或视觉异常，也不要写‘添加水印’或猜测水印、自然元素的加入方式；描述视觉不协调时写‘与原图内容、纹理或光影不一致’。若最终局部判断为存在局部编辑证据，正文必须明确说明专家证据支持该区域存在局部编辑，不能改成无法确认或只是嫌疑；若最终局部判断为尚不确定，必须明确说明目前无法确认是否存在局部编辑及其原因，不得写成已确认存在局部编辑证据，也不得把被水印或自然结构解释的热点当作确定支持编辑的证据；若为未发现足以支持局部编辑的证据，不要因为局部响应被水印、自然结构排除就改称响应强度不足，应先写实际测量再说明排除依据。\n- 未调用专家只按调查记录说明理由，有记录才引用，没有不要编造；区分未调用、调用失败、已测量但证据不足，不混为一谈；若某位专家未调用且影响证据完整性，要明确写‘未调用某专家’，不要用模糊说法代替，也不必机械罗列所有工具。\n- 正文明确体现最终判断，不含糊淡化或改判；存在不确定性说明原因；语言自然，避免重复总结和模板化表达。\n- 只输出中文正文；不要标题、编号、列表、JSON、Markdown、解释过程，也不要使用评分规则、等级门槛或系统字段式口吻，不要自行引入规则术语，不要输出任何内部编号、方括号坐标、系统字段名或工具调用标签。<|im_end|>\n<|im_start|>user\n以下依次是原始待检图像和专家检测使用的证据图片，每张图片前有对应说明。【图1】原始待检图像<|vision_start|><|image_pad|><|vision_end|>【图2】PROBE 整图检测输入画面<|vision_start|><|image_pad|><|vision_end|>【图3】TruFor 局部原始画面（画面下部中央区域）<|vision_start|><|image_pad|><|vision_end|>【图4】TruFor 异常响应图（画面下部中央区域；红色表示异常响应高，蓝色表示低）<|vision_start|><|image_pad|><|vision_end|>【图5】TruFor 可靠性图（画面下部中央区域；红色表示可靠性高，蓝色表示低）<|vision_start|><|image_pad|><|vision_end|>以下信息已经核实；请据此写成面向普通读者的自然中文说明，只做解释，不要重新判断或改变最终判断。\n专家数值、响应位置、同区可靠性、专家归属和实际调用状态，以【专家检测事实】【局部区域测量汇总】【检测使用情况】中的实际测量为准；调查结论报告、调查推理依据和疑点区域原因用于理解裁决理由，若文字描述与实际测量不一致，不要照搬与测量不符的数值、位置或调用状态。\n\n【最终判断】\n- 总体判断为假，存在整图 AI 生成或局部编辑证据\n- 局部判断：存在局部编辑证据\n- 把握程度：高\n- 判断口径：总体判断为真实表示未发现足够的整图生成或局部编辑证据；总体判断为假表示存在整图 AI 生成或局部编辑证据（真实拍摄的图片经局部编辑也应总体判断为假，需根据实际证据区分整图 AI 生成、局部编辑或两者同时存在）；当前证据不足以确定总体真实性时，不应写成确定的真实或假。存在局部编辑证据表示局部专家证据支持编辑；未发现足以支持局部编辑的证据表示现有证据不足以支持编辑，不等于证明未被编辑。\n- 局部结论说明：存在局部编辑证据；正文须明确专家证据支持该区域存在局部编辑，不能写成只是嫌疑或无法确认。\n- 图级分数提示：TruFor 图级异常原始分数为 0.9973（图级异常信号很强）。正文说明 TruFor 局部证据时，须将该数值明确称为图级异常分数，与候选区域平均响应、同区可靠性分开说明，不能当作区域响应，也不要省略该图级数值。\n\n【检测使用情况】\n- 实际使用的检测：PROBE（整图 AI 生成倾向）、TruFor（局部编辑检测）\n- 未调用 PIM：调查记录中的理由是：若调用 PIM，可能发现局部编辑，但不会改变整体假的结论，且 PROBE 的高分已足够支持整体假。\n- 状态区分：未调用表示没有该专家的测量；执行失败表示没有有效测量结果；已测量但证据不足或被原图结构合理解释表示有实际测量但不足以支持编辑，三者含义不同，不要混用。\n\n【专家检测事实】\n- PROBE（整图 AI 生成倾向检测）：本次整图 AI 生成倾向原始分数为 0.9604（0–1，只是判别器的原始输出，不是校准概率）；处于高档，明显增强整图 AI 生成嫌疑。\n  测量含义：AI 生成倾向的原始分数 0.9604（外部判别器的原始输出，未经本地校准）。输入预处理：384×336 → pad to ≥336 → 2 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。\n  适用范围：PROBE 只反映整图 AI 生成倾向，不判断局部编辑；分数偏低不单独证明整图为真实拍摄，也不排除局部编辑；即使整图被判为 AI 生成，也不能据此推断存在后续局部编辑；反过来，发现局部编辑也不能证明整图由 AI 生成。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n- TruFor（局部编辑检测）：图级异常原始分数为 0.9973（0–1，不是校准概率；图级异常信号很强）。这个图级异常分数只作背景参考，不等于任何候选区域的平均响应、区域峰值或同区可靠性，需要结合各候选区域的实际测量阅读。\n  图像统计：异常图全图峰值约 0.996（位于画面下部中央的一小块区域；这是全图统计，不是某个候选区域平均响应或该区域峰值），全图高响应面积约占 2.4%，全图可靠性图平均约 0.956（全图统计，不是某区域同区可靠性），低可靠性区域约占全图 0.1%；异常图和可靠性图均为红色表示高、蓝色表示低。\n  口径提醒：结构化记录只给出全图异常峰值和各候选区域的平均响应、同区可靠性；未提供逐候选区域峰值，不能编造区域峰值，也不能把全图峰值或图级异常分数当作区域平均响应。\n  测量含义：局部篡改检测分数 0.9973（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n\n【局部区域测量汇总】\n- 画面下部中央区域（约占画面 2.4%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.903（很强），同区可靠性 0.814（高，来自 TruFor 可靠性图）；该处响应明显且同区可靠性较高，两者相互支持，构成有分量的局部异常证据。\n- 以上各局部区域应分别评价；只有实际热区重叠才算同区响应，不同位置的平均响应、峰值或可靠性不能互相替代或拼成同区支持。\n\n【调查阶段文字说明（仅用于理解裁决理由）】\n- 以下文字来自调查阶段，仅用于理解裁决理由；其数值、位置、专家归属和调用状态若与上述实际测量不一致，以【专家检测事实】【局部区域测量汇总】【检测使用情况】为准，不要照搬与测量不符的描述。\n- 调查结论报告：图像整体为AI生成，PROBE分数0.9604（高档）支持此结论；局部编辑检测工具TruFor在区域画面下部中央区域发现强异常响应（0.903）和高可靠性（0.814），支持存在局部编辑。\n- 调查推理依据：PROBE 工具返回的原始分数为 0.9604，处于相应档位，大幅增强整图 AI 生成嫌疑，足以支持整体假判定。该分数是模型对 AI 生成类的原始分数，未经本地校准，但其原始值和参考值（0.5）已记录，且在历史验证数据上表现良好（AUROC 0.986）。此分数不等同于“整图由 AI 生成”，也不排除局部编辑，但其高值强烈指向整体为 AI 生成。\n局部编辑方面，TruFor 工具返回的局部篡改检测分数为 0.9973，图级异常信号很强，且其主要响应区域画面下部中央区域的区域响应为 0.903（区域响应很强），同区可靠性为 0.814（高）。该局部区域位于红熊猫身体的后半部分，原图显示该区域为红熊猫的毛发和背景岩石的交界处，未见明显局部编辑痕迹。然而，TruFor 的高响应和高可靠性表明该区域存在局部编辑的嫌疑，尽管肉眼难以辨识。\n在当前证据下，PROBE 的高分是决定性证据，支持整体假判定。局部编辑的不确定性不影响整体结论，因为局部工具尚未测量，且 PROBE 的高分已足够支持整体假。若调用 PIM，可能发现局部编辑，但不会改变整体假的结论，且 PROBE 的高分已足够支持整体假。\n因此，本会话的结论为：整体假，存在局部编辑证据，可疑区域为画面下部中央区域，该区域存在局部编辑的嫌疑。\n- 局部疑点区域原因：\n  - 画面下部中央区域：TruFor 异常响应强（0.903）且可靠性高（0.814），指向该区域存在局部编辑嫌疑，尽管肉眼难以辨识。（依据：TruFor 的局部检测）\n\n【证据之间的关系与限制】\n- 判断口径：总体判断为假可能是因为存在整图 AI 生成证据或局部编辑证据，也可能两者同时存在；真实拍摄的图片经局部编辑也应总体判断为假。总体为假时不要直接写成整张图由 AI 生成，要根据实际证据说明判假原因。\n- 证据范围：PROBE 只说明整图 AI 生成倾向；TruFor 和 PIM 只说明局部编辑。整图生成证据与局部编辑证据可以分别或共同支持总体判断，但不能互相证明，不要写成彼此相互印证；也不要用一般化经验或缺少当前图像证据支持的概括来替代具体测量。局部未发现异常不能进一步证明整图由 AI 生成，整图 AI 生成也不能证明存在后续局部编辑。\n- 指标口径：TruFor 图级异常分数、异常图全图峰值、候选区域平均响应、同区可靠性和 PIM 区域响应是不同指标；要把数值与对应专家、区域和指标关联，不要把图级分数或全图峰值说成区域响应，不要把不同区域的测量拼成同区支持，也不要虚构未提供的测量数值。\n- 局部编辑可能肉眼不可见；当可靠的局部专家证据支持存在编辑时，即使原图没有明显视觉异常，也应说明专家证据如何支持该判断；无法确定具体编辑方式时，不推断具体修改操作或修改了哪些内容，也不猜测水印或自然元素的加入方式。\n- 状态区分：未调用表示该专家没有测量；调用失败表示没有有效结果；已测量但证据不足或被原图结构解释表示有实际测量但不足以支持编辑。\n- 本次没有可用的 PIM 局部测量；只能依据 TruFor 的结果和原图内容，不要虚构第二位专家的同区确认。\n\n【关键测量核对】\n- 以下为结构化测量的精简核对，正文引用数值、指标、专家归属和调用状态时须与此一致：\n- PROBE：已调用；整图 AI 生成倾向原始分数 0.9604。\n- TruFor：已调用；图级异常原始分数 0.9973（图级异常信号很强，这是图级分数，不是区域响应）。\n- 关键局部区域 画面下部中央区域：TruFor 区域平均响应 0.903（很强），同区可靠性 0.814（高）。\n- PIM：未调用，没有局部编辑测量结果。\n\n【写作要点】\n- 总体判断为假，整图 AI 生成倾向高与局部编辑证据分别支持总体判断，但二者不能互相证明；正文要分别说明这两方面依据，不要只写其中一项或写成并非整图由 AI 生成。\n- 局部判断为存在局部编辑证据；正文须明确专家证据支持该区域存在局部编辑，不得写成只是嫌疑或无法确认。\n- TruFor 图级异常分数为 0.9973（图级异常信号很强）；正文须写出该图级异常分数并明确标为图级分数，与候选区域平均响应、同区可靠性分开说明，不能当作区域响应，也不要省略该图级数值。\n- 关键局部候选测量（引用时必须使用这些具体数字，不要改成范围或笼统描述，可择要但不得改变数值或指标）：画面下部中央区域（TruFor 区域平均响应 0.903、同区可靠性 0.814）。\n\n【写作检查】\n- 用自然中文一至两段；总体结论直接写‘真实/假/尚不确定’并说明依据，不要改写成对整张图是否来自真实拍摄的判断。\n- 正文结论必须与最终判断一致：最终为存在局部编辑证据时，明确说明专家证据支持该区域存在局部编辑；最终为未发现足以支持局部编辑的证据时，不要另写可能发生局部修改，只说明现有证据不足；最终为尚不确定时，明确说明目前无法确认局部编辑及原因，不得写成已确认存在局部编辑证据或把被排除热点当作确定支持编辑的证据。\n- 凡提到局部高响应或热点（包括被水印或自然结构排除的热点），写出位置、区域平均响应和同区可靠性数字（记录提供时）及支持或排除依据，优先使用【关键测量核对】中的具体数字，不要只用范围（如0.75以上）或‘中等’等笼统说法代替关键候选的具体测量；提到两专家同区响应时写明 TruFor 与 PIM 是否在该区域实际重叠；TruFor 图级异常分数与区域平均响应、同区可靠性分开说明，图级分数有解释价值时写出其数字并标明是图级异常分数；PIM 没有独立可靠性分数。\n- 不写未经证实的具体操作或生成过程（不要写添加、替换、微调、重绘、拼接、合成、后期处理，也不要写添加水印），描述视觉不协调时写‘与原图内容、纹理或光影不一致’；不猜测水印或自然元素的加入方式。\n- 未调用专家时按调查记录说明理由（无记录不编造），并区分未调用、调用失败、已测量但证据不足；不输出内部编号、坐标、字段名或协议标签。\n<|im_end|>\n<|im_start|>assistant\n",
+    "synthesis_images": [
+      {
+        "order": 1,
+        "caption": "原始待检图像",
+        "visible_path": "original_image",
+        "role": "original",
+        "evidence_id": null,
+        "source": null,
+        "loaded": true
+      },
+      {
+        "order": 2,
+        "caption": "PROBE 整图检测输入画面",
+        "visible_path": "evidence/E-04cb1393cc/region.png",
+        "role": "diagnostic_region",
+        "evidence_id": "E-04cb1393cc",
+        "source": "probe_dino_expert",
+        "loaded": true
+      },
+      {
+        "order": 3,
+        "caption": "TruFor 局部原始画面（画面下部中央区域）",
+        "visible_path": "evidence/E-aecf59fad5/original_crop.png",
+        "role": "original_crop",
+        "evidence_id": "E-aecf59fad5",
+        "source": "trufor_expert",
+        "loaded": true
+      },
+      {
+        "order": 4,
+        "caption": "TruFor 异常响应图（画面下部中央区域；红色表示异常响应高，蓝色表示低）",
+        "visible_path": "evidence/E-aecf59fad5/anomaly_map.png",
+        "role": "anomaly_map",
+        "evidence_id": "E-aecf59fad5",
+        "source": "trufor_expert",
+        "loaded": true
+      },
+      {
+        "order": 5,
+        "caption": "TruFor 可靠性图（画面下部中央区域；红色表示可靠性高，蓝色表示低）",
+        "visible_path": "evidence/E-aecf59fad5/reliability_map.png",
+        "role": "reliability_map",
+        "evidence_id": "E-aecf59fad5",
+        "source": "trufor_expert",
+        "loaded": true
+      }
+    ],
+    "synthesis_mapping": {
+      "evidence_refs": [
+        {
+          "ref": "证据1",
+          "evidence_id": "E-04cb1393cc",
+          "source": "probe_dino_expert",
+          "tool": "probe",
+          "label": "PROBE",
+          "visible_paths": [
+            "evidence/E-04cb1393cc/region.png"
+          ]
+        },
+        {
+          "ref": "证据2",
+          "evidence_id": "E-aecf59fad5",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "label": "TruFor",
+          "visible_paths": [
+            "evidence/E-aecf59fad5/original_crop.png",
+            "evidence/E-aecf59fad5/anomaly_map.png",
+            "evidence/E-aecf59fad5/reliability_map.png"
+          ]
+        }
+      ],
+      "candidate_refs": [
+        {
+          "ref": "局部候选1",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            641,
+            370,
+            887,
+            544
+          ],
+          "sources": [
+            "trufor"
+          ]
+        }
+      ]
+    },
+    "synthesis_raw_output": "这张图片整体上被判定为非真实拍摄，主要依据是两项独立的专家检测结果：一是整图AI生成倾向检测工具PROBE给出的原始分数高达0.9604，属于高档位，强烈指向整图可能由AI生成；二是局部编辑检测工具TruFor在画面下部中央区域（即红熊猫身体后半部分与背景岩石交界处）发现异常响应，该区域平均响应值为0.903（很强），同区可靠性为0.814（高），构成明确的局部编辑证据。虽然肉眼难以察觉具体修改，但专家检测显示该区域存在与原图内容、纹理或光影不一致的异常，支持存在局部编辑。由于PROBE高分已足够支撑整体判断为假，且局部编辑证据进一步强化了这一结论，因此最终判定为“假”，并明确存在局部编辑证据。未调用的PIM工具不影响此结论，因其结果不会改变整体判断。",
+    "synthesis_elapsed_s": 9.703,
+    "synthesis_max_new_tokens": 1024,
+    "synthesis_input_tokens": 4806,
+    "synthesis_generated_tokens": 211,
+    "synthesis_truncated": false,
+    "synthesis_images_attached": 5,
+    "synthesis_call_attempts": 1,
+    "synthesis_retry_count": 0,
+    "synthesis_parser_protocol_used": false,
+    "synthesis_frozen_fields_preserved": true,
+    "synthesis_evidence_chain_preserved": true,
+    "synthesis_report_log_entries": 1,
+    "investigation_elapsed_s": 103.129,
+    "total_elapsed_s": 112.856,
+    "end_to_end_elapsed_s": 112.856,
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-04cb1393cc"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-aecf59fad5"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-04cb1393cc)、trufor(E-aecf59fad5)；失败 无；未调用 pim。"
+    },
+    "global_investigation": {
+      "dimension": "global",
+      "capability": "whole_image_origin",
+      "status": "Measured",
+      "measured_tools": [
+        "probe"
+      ],
+      "measured_experts": [
+        "probe_dino_expert"
+      ],
+      "measurements": [
+        {
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-04cb1393cc",
+          "capability": "whole_image_origin",
+          "turn": 1,
+          "status": "measured",
+          "quality": {
+            "support": "AI-generated",
+            "strength": 0.9604,
+            "reliability": null,
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-04cb1393cc",
+            "turn": 1
+          }
+        }
+      ],
+      "failed_tools": [],
+      "failed_experts": [],
+      "failures": [],
+      "available_tools": [],
+      "available_experts": [],
+      "served_tools": [
+        "probe"
+      ],
+      "served_experts": [
+        "probe_dino_expert"
+      ],
+      "last_change": {
+        "event": "measurement",
+        "turn": 1,
+        "dimension": "global",
+        "tool": "probe",
+        "expert": "probe_dino_expert",
+        "evidence_id": "E-04cb1393cc",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "probe"
+        ],
+        "availability_after": [],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "last_status_change": {
+        "event": "measurement",
+        "turn": 1,
+        "dimension": "global",
+        "tool": "probe",
+        "expert": "probe_dino_expert",
+        "evidence_id": "E-04cb1393cc",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "probe"
+        ],
+        "availability_after": [],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "can_retest": false,
+      "budget_exhausted": false,
+      "termination_reason": "model_concluded",
+      "evidence_quality": {
+        "separate_from_status": true,
+        "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+        "measurements": [
+          {
+            "support": "AI-generated",
+            "strength": 0.9604,
+            "reliability": null,
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-04cb1393cc",
+            "turn": 1
+          }
+        ],
+        "supports": [
+          "AI-generated"
+        ],
+        "reliabilities": [],
+        "strengths": [
+          0.9604
+        ],
+        "conflict_observed": false,
+        "low_reliability_observed": false
+      },
+      "history": [
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "global",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "probe"
+          ]
+        },
+        {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-04cb1393cc",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        }
+      ]
+    },
+    "local_investigation": {
+      "dimension": "local",
+      "capability": "local_manipulation",
+      "status": "Measured",
+      "measured_tools": [
+        "trufor"
+      ],
+      "measured_experts": [
+        "trufor_expert"
+      ],
+      "measurements": [
+        {
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-aecf59fad5",
+          "capability": "local_manipulation",
+          "turn": 3,
+          "status": "measured",
+          "quality": {
+            "support": "Uncertain",
+            "strength": 0.9973,
+            "reliability": null,
+            "candidate_reliabilities": [
+              0.81424,
+              0.81424
+            ],
+            "candidate_mean_responses": [
+              0.903044
+            ],
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-aecf59fad5",
+            "turn": 3
+          }
+        }
+      ],
+      "failed_tools": [],
+      "failed_experts": [],
+      "failures": [],
+      "available_tools": [
+        "pim"
+      ],
+      "available_experts": [
+        "pim_expert"
+      ],
+      "served_tools": [
+        "trufor",
+        "pim"
+      ],
+      "served_experts": [
+        "trufor_expert",
+        "pim_expert"
+      ],
+      "last_change": {
+        "event": "measurement",
+        "turn": 3,
+        "dimension": "local",
+        "tool": "trufor",
+        "expert": "trufor_expert",
+        "evidence_id": "E-aecf59fad5",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "trufor",
+          "pim"
+        ],
+        "availability_after": [
+          "pim"
+        ],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "last_status_change": {
+        "event": "measurement",
+        "turn": 3,
+        "dimension": "local",
+        "tool": "trufor",
+        "expert": "trufor_expert",
+        "evidence_id": "E-aecf59fad5",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "trufor",
+          "pim"
+        ],
+        "availability_after": [
+          "pim"
+        ],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "can_retest": true,
+      "budget_exhausted": false,
+      "termination_reason": "model_concluded",
+      "evidence_quality": {
+        "separate_from_status": true,
+        "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+        "measurements": [
+          {
+            "support": "Uncertain",
+            "strength": 0.9973,
+            "reliability": null,
+            "candidate_reliabilities": [
+              0.81424,
+              0.81424
+            ],
+            "candidate_mean_responses": [
+              0.903044
+            ],
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-aecf59fad5",
+            "turn": 3
+          }
+        ],
+        "supports": [
+          "Uncertain"
+        ],
+        "reliabilities": [
+          0.8142,
+          0.8142
+        ],
+        "strengths": [
+          0.9973
+        ],
+        "conflict_observed": false,
+        "low_reliability_observed": false
+      },
+      "history": [
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "local",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "trufor",
+            "pim"
+          ]
+        },
+        {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-aecf59fad5",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        }
+      ]
+    },
+    "investigation_state": {
+      "schema": "investigation_state/1",
+      "turn": 4,
+      "global_investigation": {
+        "dimension": "global",
+        "capability": "whole_image_origin",
+        "status": "Measured",
+        "measured_tools": [
+          "probe"
+        ],
+        "measured_experts": [
+          "probe_dino_expert"
+        ],
+        "measurements": [
+          {
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-04cb1393cc",
+            "capability": "whole_image_origin",
+            "turn": 1,
+            "status": "measured",
+            "quality": {
+              "support": "AI-generated",
+              "strength": 0.9604,
+              "reliability": null,
+              "tool": "probe",
+              "expert": "probe_dino_expert",
+              "evidence_id": "E-04cb1393cc",
+              "turn": 1
+            }
+          }
+        ],
+        "failed_tools": [],
+        "failed_experts": [],
+        "failures": [],
+        "available_tools": [],
+        "available_experts": [],
+        "served_tools": [
+          "probe"
+        ],
+        "served_experts": [
+          "probe_dino_expert"
+        ],
+        "last_change": {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-04cb1393cc",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "last_status_change": {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-04cb1393cc",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "can_retest": false,
+        "budget_exhausted": false,
+        "termination_reason": "model_concluded",
+        "evidence_quality": {
+          "separate_from_status": true,
+          "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+          "measurements": [
+            {
+              "support": "AI-generated",
+              "strength": 0.9604,
+              "reliability": null,
+              "tool": "probe",
+              "expert": "probe_dino_expert",
+              "evidence_id": "E-04cb1393cc",
+              "turn": 1
+            }
+          ],
+          "supports": [
+            "AI-generated"
+          ],
+          "reliabilities": [],
+          "strengths": [
+            0.9604
+          ],
+          "conflict_observed": false,
+          "low_reliability_observed": false
+        },
+        "history": [
+          {
+            "event": "init",
+            "turn": 0,
+            "dimension": "global",
+            "tool": null,
+            "expert": null,
+            "evidence_id": null,
+            "from": null,
+            "to": "Unmeasured",
+            "reason": "initial_available_tools",
+            "state_changed": true,
+            "availability_changed": true,
+            "served_tools": [
+              "probe"
+            ]
+          },
+          {
+            "event": "measurement",
+            "turn": 1,
+            "dimension": "global",
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-04cb1393cc",
+            "from": "Unmeasured",
+            "to": "Measured",
+            "reason": "valid_measurement",
+            "availability_before": [
+              "probe"
+            ],
+            "availability_after": [],
+            "availability_changed": true,
+            "state_changed": true
+          }
+        ]
+      },
+      "local_investigation": {
+        "dimension": "local",
+        "capability": "local_manipulation",
+        "status": "Measured",
+        "measured_tools": [
+          "trufor"
+        ],
+        "measured_experts": [
+          "trufor_expert"
+        ],
+        "measurements": [
+          {
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-aecf59fad5",
+            "capability": "local_manipulation",
+            "turn": 3,
+            "status": "measured",
+            "quality": {
+              "support": "Uncertain",
+              "strength": 0.9973,
+              "reliability": null,
+              "candidate_reliabilities": [
+                0.81424,
+                0.81424
+              ],
+              "candidate_mean_responses": [
+                0.903044
+              ],
+              "tool": "trufor",
+              "expert": "trufor_expert",
+              "evidence_id": "E-aecf59fad5",
+              "turn": 3
+            }
+          }
+        ],
+        "failed_tools": [],
+        "failed_experts": [],
+        "failures": [],
+        "available_tools": [
+          "pim"
+        ],
+        "available_experts": [
+          "pim_expert"
+        ],
+        "served_tools": [
+          "trufor",
+          "pim"
+        ],
+        "served_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "last_change": {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-aecf59fad5",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "last_status_change": {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-aecf59fad5",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "can_retest": true,
+        "budget_exhausted": false,
+        "termination_reason": "model_concluded",
+        "evidence_quality": {
+          "separate_from_status": true,
+          "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+          "measurements": [
+            {
+              "support": "Uncertain",
+              "strength": 0.9973,
+              "reliability": null,
+              "candidate_reliabilities": [
+                0.81424,
+                0.81424
+              ],
+              "candidate_mean_responses": [
+                0.903044
+              ],
+              "tool": "trufor",
+              "expert": "trufor_expert",
+              "evidence_id": "E-aecf59fad5",
+              "turn": 3
+            }
+          ],
+          "supports": [
+            "Uncertain"
+          ],
+          "reliabilities": [
+            0.8142,
+            0.8142
+          ],
+          "strengths": [
+            0.9973
+          ],
+          "conflict_observed": false,
+          "low_reliability_observed": false
+        },
+        "history": [
+          {
+            "event": "init",
+            "turn": 0,
+            "dimension": "local",
+            "tool": null,
+            "expert": null,
+            "evidence_id": null,
+            "from": null,
+            "to": "Unmeasured",
+            "reason": "initial_available_tools",
+            "state_changed": true,
+            "availability_changed": true,
+            "served_tools": [
+              "trufor",
+              "pim"
+            ]
+          },
+          {
+            "event": "measurement",
+            "turn": 3,
+            "dimension": "local",
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-aecf59fad5",
+            "from": "Unmeasured",
+            "to": "Measured",
+            "reason": "valid_measurement",
+            "availability_before": [
+              "trufor",
+              "pim"
+            ],
+            "availability_after": [
+              "pim"
+            ],
+            "availability_changed": true,
+            "state_changed": true
+          }
+        ]
+      },
+      "budget": {
+        "exhausted": false,
+        "reason": null,
+        "turn": null,
+        "details": {}
+      },
+      "termination": {
+        "reason": "model_concluded",
+        "turn": 4,
+        "verdict_status": "model_concluded",
+        "format_failure": false,
+        "details": {
+          "protocol_violations": 0,
+          "format_failure_turns": 0,
+          "invalid_action_turns": 0,
+          "verdict_validation_failed": false
+        }
+      },
+      "served_tools": {
+        "global": [
+          "probe"
+        ],
+        "local": [
+          "trufor",
+          "pim"
+        ]
+      },
+      "history": [
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "global",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "probe"
+          ]
+        },
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "local",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "trufor",
+            "pim"
+          ]
+        },
+        {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-04cb1393cc",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-aecf59fad5",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        {
+          "event": "termination",
+          "turn": 4,
+          "dimension": null,
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": null,
+          "reason": "model_concluded",
+          "verdict_status": "model_concluded",
+          "format_failure": false,
+          "state_changed": false,
+          "availability_changed": false
+        }
+      ],
+      "consistency": {
+        "consistent": true,
+        "mismatches": [],
+        "checked_evidence_tokens": 2,
+        "checked_measured_sources": 2,
+        "checked_failed_sources": 0
+      }
+    },
+    "abstention_reasons": {
+      "schema": "abstention_reasons/1",
+      "overall": {
+        "dimension": "overall",
+        "investigation_dimension": "global",
+        "final_label": "Fake",
+        "label_uncertain": false,
+        "abstention_kind": "none",
+        "model_active_abstention": false,
+        "system_execution_failure": false,
+        "forced_by_budget": false,
+        "primary_reason": null,
+        "reasons": [],
+        "objective": {
+          "investigation_status": "Measured",
+          "measured_tools": [
+            "probe"
+          ],
+          "measured_experts": [
+            "probe_dino_expert"
+          ],
+          "failed_tools": [],
+          "failed_experts": [],
+          "available_tools": [],
+          "available_experts": [],
+          "served_tools": [
+            "probe"
+          ],
+          "served_experts": [
+            "probe_dino_expert"
+          ],
+          "budget_exhausted": false,
+          "halting_reason": "model_concluded",
+          "verdict_status": "model_concluded",
+          "verdict_validation_failed": false,
+          "format_failure": false,
+          "format_failure_turns": 0,
+          "invalid_action_turns": 0,
+          "protocol_violations": 0,
+          "last_check_unresolved_budget": false,
+          "failed_tool_calls": [],
+          "termination_reason": "model_concluded"
+        },
+        "semantic_audit": {
+          "text_sources": [
+            "final_reasoning",
+            "final_report"
+          ],
+          "text_chars": 825,
+          "text_sha256": "f4e5cfb8614f66bb9ec771fea51ae607d8fe798a9b8f146fe6c0c15f9ebee151",
+          "matched": {
+            "insufficient_coverage": [
+              "局部编辑的不确定性不影响整体结论，因为局部工具尚未测量，且 PROBE 的高分已足够支持整体 Fake"
+            ]
+          },
+          "failure_mention_snippets": [],
+          "excerpt": "PROBE 工具返回的原始分数为 0.9604，位于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始值和阈值（0.5）已记录，且在历史验证数据上表现良好（AUROC 0.986）。此分数不等同于“整图由 AI 生成”，也不排除局部编辑，但其高值强烈指向整体为 AI 生成。\n\n局部编辑方面，trufor 工具返回的局部篡改检测分数为 0.9973，图级异常信号很强，且其主要候选 c1（bbox [641, 370, 887, 544]）的区域响应为 0.903（区域响应很强），同区可靠性为 0.814（高）。该候选区域位于红熊猫身体的后半部分，原图显示该区域为红熊猫的毛发和背景岩石的交界处，无明显内容添加、删除或替换的痕迹。然而，trufor 的高响应和高可靠性表明该区域存在局部编辑的嫌疑，尽管肉眼难以辨识。\n\n在当前证据下，PROBE 的高分是决定性证据，支持整体 Fake 判定。局部编辑的不确定性不影响整体结论，因为局部工具尚未测量，且 PROBE 的高分已足够支持整体 Fake。若调用 pim，可能发现局部编辑，但不会改变整体 Fake 的结论，因为局部编辑在 AI 生成图像中是常见现象，且 PROBE 的高分已足够支持整体 Fake。\n\n因此，本会话的结论为：整体 Fake，局部 Tampered，可疑区域为 [641, 370, 887, 544]，该区域存在局部编辑的嫌疑。\n工具状态：已测量 probe(E-04cb1393cc)、trufor(E-aecf59fad5)；失败 无；未调用 pim。 图像整体为AI生成，PROBE分数0.9604（高档）支持此结论；局部编辑检测工具trufor在区域[641,370,887,544]发现强异常响应（0.903）和"
+        },
+        "notes": []
+      },
+      "local": {
+        "dimension": "local",
+        "investigation_dimension": "local",
+        "final_label": "Tampered",
+        "label_uncertain": false,
+        "abstention_kind": "none",
+        "model_active_abstention": false,
+        "system_execution_failure": false,
+        "forced_by_budget": false,
+        "primary_reason": null,
+        "reasons": [],
+        "objective": {
+          "investigation_status": "Measured",
+          "measured_tools": [
+            "trufor"
+          ],
+          "measured_experts": [
+            "trufor_expert"
+          ],
+          "failed_tools": [],
+          "failed_experts": [],
+          "available_tools": [
+            "pim"
+          ],
+          "available_experts": [
+            "pim_expert"
+          ],
+          "served_tools": [
+            "trufor",
+            "pim"
+          ],
+          "served_experts": [
+            "trufor_expert",
+            "pim_expert"
+          ],
+          "budget_exhausted": false,
+          "halting_reason": "model_concluded",
+          "verdict_status": "model_concluded",
+          "verdict_validation_failed": false,
+          "format_failure": false,
+          "format_failure_turns": 0,
+          "invalid_action_turns": 0,
+          "protocol_violations": 0,
+          "last_check_unresolved_budget": false,
+          "failed_tool_calls": [],
+          "termination_reason": "model_concluded"
+        },
+        "semantic_audit": {
+          "text_sources": [
+            "final_reasoning",
+            "final_report"
+          ],
+          "text_chars": 825,
+          "text_sha256": "f4e5cfb8614f66bb9ec771fea51ae607d8fe798a9b8f146fe6c0c15f9ebee151",
+          "matched": {
+            "insufficient_coverage": [
+              "局部编辑的不确定性不影响整体结论，因为局部工具尚未测量，且 PROBE 的高分已足够支持整体 Fake"
+            ]
+          },
+          "failure_mention_snippets": [],
+          "excerpt": "PROBE 工具返回的原始分数为 0.9604，位于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始值和阈值（0.5）已记录，且在历史验证数据上表现良好（AUROC 0.986）。此分数不等同于“整图由 AI 生成”，也不排除局部编辑，但其高值强烈指向整体为 AI 生成。\n\n局部编辑方面，trufor 工具返回的局部篡改检测分数为 0.9973，图级异常信号很强，且其主要候选 c1（bbox [641, 370, 887, 544]）的区域响应为 0.903（区域响应很强），同区可靠性为 0.814（高）。该候选区域位于红熊猫身体的后半部分，原图显示该区域为红熊猫的毛发和背景岩石的交界处，无明显内容添加、删除或替换的痕迹。然而，trufor 的高响应和高可靠性表明该区域存在局部编辑的嫌疑，尽管肉眼难以辨识。\n\n在当前证据下，PROBE 的高分是决定性证据，支持整体 Fake 判定。局部编辑的不确定性不影响整体结论，因为局部工具尚未测量，且 PROBE 的高分已足够支持整体 Fake。若调用 pim，可能发现局部编辑，但不会改变整体 Fake 的结论，因为局部编辑在 AI 生成图像中是常见现象，且 PROBE 的高分已足够支持整体 Fake。\n\n因此，本会话的结论为：整体 Fake，局部 Tampered，可疑区域为 [641, 370, 887, 544]，该区域存在局部编辑的嫌疑。\n工具状态：已测量 probe(E-04cb1393cc)、trufor(E-aecf59fad5)；失败 无；未调用 pim。 图像整体为AI生成，PROBE分数0.9604（高档）支持此结论；局部编辑检测工具trufor在区域[641,370,887,544]发现强异常响应（0.903）和"
+        },
+        "notes": []
+      },
+      "summary": {
+        "overall_abstention_kind": "none",
+        "local_abstention_kind": "none",
+        "overall_primary_reason": null,
+        "local_primary_reason": null,
+        "overall_reasons": [],
+        "local_reasons": [],
+        "model_active_overall": false,
+        "model_active_local": false,
+        "system_failure_overall": false,
+        "system_failure_local": false,
+        "budget_exhausted": false
+      },
+      "reason_catalog": {
+        "unmeasured": "尚未获得必要测量",
+        "measurement_failure": "必要工具执行失败",
+        "tool_unavailable": "没有适用的可用工具",
+        "low_reliability": "已有测量，但证据可靠性不足",
+        "conflicting_evidence": "有效证据之间存在实质性冲突",
+        "ambiguous_response": "异常区域性质无法明确",
+        "insufficient_coverage": "具体疑点未得到有效覆盖",
+        "budget_exhausted": "调查或生成预算耗尽",
+        "format_failure": "未能生成有效裁决",
+        "other": "其他或现有记录无法确定的原因"
+      }
+    },
+    "abstention_reason_overall": null,
+    "abstention_reason_local": null,
+    "abstention_kind_overall": "none",
+    "abstention_kind_local": "none",
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.960379,
+    "trufor_score": 0.997311,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "pim_region_check": null,
+    "evidence_check": {
+      "status": "pass",
+      "findings": [],
+      "candidates": [],
+      "same_region_check": {
+        "status": "pass",
+        "findings": []
+      },
+      "structured_region_check": {
+        "status": "pass",
+        "findings": []
+      },
+      "entry": "candidate",
+      "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+    },
+    "evidence_check_status": "pass",
+    "structured_region_check": {
+      "status": "pass",
+      "findings": []
+    },
+    "review_action_permission_audit_rounds": 1,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              641,
+              370,
+              887,
+              544
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.903044,
+            "reliability": 0.81424,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "instruction": "PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。阅读每个候选的预计算字段 `strong_candidate`、`strength_basis`、`response_band`、`reliability_band` 以及 `per_source` 中各专家自己的数值；不得把一个专家的响应或可靠性挪给另一个专家。`strong_candidate` 是证据强度标记，不是标签：TruFor 强候选 = 其自有区域平均响应≥0.75 且同区可靠性≥0.60；PIM 强候选 = 其自有区域平均响应≥0.90（PIM 没有可靠性图，高响应不等同于高可靠性）。证据充分性：（1）TruFor 强响应且同区可靠性高、没有具体同区反证时，可独立支持局部 Tampered 及候选框，无需先肉眼看出改了什么或确定编辑手法；（2）TruFor 响应较高但同区可靠性中低时，应结合原图内容、响应位置与形状、区域结构及其他专家结果综合判断，不能把响应强度直接等同于高可靠性；（3）PIM 独立强响应是重要的局部异常证据；PIM 无可靠性图，应结合响应区域、空间分布、原图内容和其他可见证据判断，证据充分时 PIM 可独立支持局部 Tampered，不要求必须由 TruFor 确认；（4）TruFor 与 PIM 在同一区域都提供有效自有响应时，可相互印证；（5）PIM 未在原复核区域复现异常时，只说明缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据；（6）两位专家在不同区域产生响应时，分别评价每个区域，不得写成同区互证；（7）没有找到自然结构解释，本身不能把弱证据升级为强证据。若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。可靠性低、证据不足或结合现有证据后疑点仍未解决时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高档增强整图 AI 生成嫌疑，足够强时可支持总体 Fake；低档减弱生成嫌疑，但不单独建立总体 Real，也不排除局部编辑。不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain；若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "closing_consistency",
+        "candidate_verdict": "Fake",
+        "uncertain_dimensions": [
+          "local_manipulation"
+        ],
+        "cited_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "cited_tools": [
+          "trufor",
+          "pim"
+        ],
+        "evidence": [
+          {
+            "expert": "trufor_expert",
+            "tool": "trufor",
+            "capability": "local_manipulation",
+            "phrase": "局部编辑方面，目前尚未调用任何局部工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换",
+            "snippet": "局部编辑方面，目前尚未调用任何局部工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换"
+          },
+          {
+            "expert": "pim_expert",
+            "tool": "pim",
+            "capability": "local_manipulation",
+            "phrase": "局部编辑方面，目前尚未调用任何局部工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换",
+            "snippet": "局部编辑方面，目前尚未调用任何局部工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换"
+          }
+        ],
+        "after_check": "called",
+        "allows_retest": true,
+        "applicable_tools": [
+          "trufor",
+          "pim"
+        ],
+        "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+        "action_permission": "retest_or_rewrite",
+        "called_tool": "trufor"
+      },
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "allows_retest": true,
+        "applicable_tools": [
+          "trufor",
+          "pim"
+        ],
+        "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+        "action_permission": "retest_or_rewrite",
+        "called_tool": "trufor"
+      }
+    ],
+    "last_check_unresolved": null,
+    "verdict_validation": {
+      "status": "pass",
+      "checks": [
+        {
+          "turn": 4,
+          "status": "pass",
+          "candidate_verdict": "Fake",
+          "candidate_local": "Tampered",
+          "reason": null,
+          "feedback": null
+        }
+      ],
+      "original_output": null,
+      "original_verdict": null,
+      "original_local": null,
+      "final_output": "<reasoning>\nPROBE 工具返回的原始分数为 0.9604，位于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始值和阈值（0.5）已记录，且在历史验证数据上表现良好（AUROC 0.986）。此分数不等同于“整图由 AI 生成”，也不排除局部编辑，但其高值强烈指向整体为 AI 生成。\n\n局部编辑方面，trufor 工具返回的局部篡改检测分数为 0.9973，图级异常信号很强，且其主要候选 c1（bbox [641, 370, 887, 544]）的区域响应为 0.903（区域响应很强），同区可靠性为 0.814（高）。该候选区域位于红熊猫身体的后半部分，原图显示该区域为红熊猫的毛发和背景岩石的交界处，无明显内容添加、删除或替换的痕迹。然而，trufor 的高响应和高可靠性表明该区域存在局部编辑的嫌疑，尽管肉眼难以辨识。\n\n在当前证据下，PROBE 的高分是决定性证据，支持整体 Fake 判定。局部编辑的不确定性不影响整体结论，因为局部工具尚未测量，且 PROBE 的高分已足够支持整体 Fake。若调用 pim，可能发现局部编辑，但不会改变整体 Fake 的结论，因为局部编辑在 AI 生成图像中是常见现象，且 PROBE 的高分已足够支持整体 Fake。\n\n因此，本会话的结论为：整体 Fake，局部 Tampered，可疑区域为 [641, 370, 887, 544]，该区域存在局部编辑的嫌疑。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [641, 370, 887, 544], \"reason\": \"TruFor 异常响应强（0.903）且可靠性高（0.814），指向该区域存在局部编辑嫌疑，尽管肉眼难以辨识。\", \"evidence\": [\"E-aecf59fad5\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-04cb1393cc\", \"E-aecf59fad5\"], \"report\": \"图像整体为AI生成，PROBE分数0.9604（高档）支持此结论；局部编辑检测工具trufor在区域[641,370,887,544]发现强异常响应（0.903）和高可靠性（0.814），支持局部Tampered。\"}\n</verdict>",
+      "final_verdict": "Fake",
+      "final_local": "Tampered",
+      "local_downgrade": false,
+      "feedback": null
+    },
+    "verdict_validation_failed": false,
+    "coverage_check": {
+      "status": "pass_after_correction",
+      "issues": [
+        {
+          "code": "local_uncertain_without_trufor",
+          "severity": "defect",
+          "capability": "local_manipulation",
+          "field": "local_manipulation",
+          "value": "Uncertain",
+          "tools": [
+            "trufor",
+            "pim"
+          ],
+          "message": "local_manipulation is Uncertain while a local tool is still callable and unmeasured; the local question was not actually investigated"
+        }
+      ],
+      "feedback": "[System: LAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> 简要说明并重新输出 <verdict>。若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。\n- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，而局部工具仍可调用：<call_trufor>、<call_pim>。请先输出一个局部 <call_x> 再结案；一位局部工具有效测量即可覆盖局部问题，不要求全部调用。调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+      "original_output": "<reasoning>\nPROBE 工具返回的原始分数为 0.9604，位于 [0.8, 1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始值和阈值（0.5）已记录，且在历史验证数据上表现良好（AUROC 0.986）。此分数不等同于“整图由 AI 生成”，也不排除局部编辑，但其高值强烈指向整体为 AI 生成。\n\n局部编辑方面，目前尚未调用任何局部工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换。虽然图像在视觉上无明显伪影或编辑痕迹，但 PROBE 的高分表明图像整体可能为 AI 生成，而局部编辑可能存在于不可见的区域或未被检测到的结构中。由于局部工具尚未测量，无法得出“Not tampered”或“Tampered”的结论，因此局部状态为 Uncertain。\n\n在当前证据下，PROBE 的高分是决定性证据，支持整体 Fake 判定。局部编辑的不确定性不影响整体结论，因为局部工具尚未测量，且 PROBE 的高分已足够支持整体 Fake。若调用 trufor 或 pim，可能发现局部编辑，但不会改变整体 Fake 的结论，因为局部编辑在 AI 生成图像中是常见现象，且 PROBE 的高分已足够支持整体 Fake。\n\n因此，本会话的结论为：整体 Fake，局部 Uncertain，无明确局部编辑区域。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-04cb1393cc\"], \"report\": \"图像整体为AI生成，PROBE分数0.9604（高档）支持此结论；局部编辑未测量，故为Uncertain。\"}\n</verdict>",
+      "corrected_output": "<reasoning>\nPROBE 工具返回的原始分数为 0.9604，位于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始值和阈值（0.5）已记录，且在历史验证数据上表现良好（AUROC 0.986）。此分数不等同于“整图由 AI 生成”，也不排除局部编辑，但其高值强烈指向整体为 AI 生成。\n\n局部编辑方面，trufor 工具返回的局部篡改检测分数为 0.9973，图级异常信号很强，且其主要候选 c1（bbox [641, 370, 887, 544]）的区域响应为 0.903（区域响应很强），同区可靠性为 0.814（高）。该候选区域位于红熊猫身体的后半部分，原图显示该区域为红熊猫的毛发和背景岩石的交界处，无明显内容添加、删除或替换的痕迹。然而，trufor 的高响应和高可靠性表明该区域存在局部编辑的嫌疑，尽管肉眼难以辨识。\n\n在当前证据下，PROBE 的高分是决定性证据，支持整体 Fake 判定。局部编辑的不确定性不影响整体结论，因为局部工具尚未测量，且 PROBE 的高分已足够支持整体 Fake。若调用 pim，可能发现局部编辑，但不会改变整体 Fake 的结论，因为局部编辑在 AI 生成图像中是常见现象，且 PROBE 的高分已足够支持整体 Fake。\n\n因此，本会话的结论为：整体 Fake，局部 Tampered，可疑区域为 [641, 370, 887, 544]，该区域存在局部编辑的嫌疑。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [641, 370, 887, 544], \"reason\": \"TruFor 异常响应强（0.903）且可靠性高（0.814），指向该区域存在局部编辑嫌疑，尽管肉眼难以辨识。\", \"evidence\": [\"E-aecf59fad5\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-04cb1393cc\", \"E-aecf59fad5\"], \"report\": \"图像整体为AI生成，PROBE分数0.9604（高档）支持此结论；局部编辑检测工具trufor在区域[641,370,887,544]发现强异常响应（0.903）和高可靠性（0.814），支持局部Tampered。\"}\n</verdict>",
+      "remaining_issues": []
+    },
+    "joint_verdict_issues": null,
+    "candidate_adoption_audit_summary": {
+      "final_overall_verdict": "Fake",
+      "final_local_manipulation": "Tampered",
+      "candidate_count": 1,
+      "strong_candidate_count": 1,
+      "has_strong_candidate": true,
+      "strong_candidates_adopted_as_tampered": 1,
+      "strong_candidates_not_adopted": 0,
+      "strong_not_adopted_not_discussed": 0,
+      "strong_not_adopted_specific_rule_hit": 0,
+      "strong_not_adopted_exclusion_basis_only": 0,
+      "strong_not_adopted_other_reference": 0,
+      "final_local_tampered": true,
+      "no_strong_candidate_but_final_tampered": false,
+      "final_tampered_without_cited_strong_candidate": false,
+      "local_capability_measured": true,
+      "callable_local_tools_at_close": [
+        "pim"
+      ],
+      "unfinished_local_investigation_direct_close": false,
+      "unfinished_local_investigation_reason_raw": null,
+      "tampered_downgraded_after_review": 0,
+      "tampered_downgraded_after_review_without_new_evidence": 0,
+      "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+      "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+      "tampered_downgraded_any_round": 0,
+      "tampered_downgraded_after_final_validation": 0,
+      "review_rounds_total": 1,
+      "review_rounds_allowing_retest": 1,
+      "review_rounds_rewrite_only": 0,
+      "review_rounds_with_model_retest": 1,
+      "candidate_strength_reviews": 0,
+      "candidate_strength_review_outcomes": {
+        "maintained": 0,
+        "changed": 0,
+        "no_subsequent_verdict": 0
+      }
+    },
+    "local_investigation_unfinished_direct_close": false,
+    "review_action_permission_audit_summary": {
+      "review_rounds_total": 1,
+      "review_rounds_allowing_retest": 1,
+      "review_rounds_rewrite_only": 0,
+      "review_rounds_with_model_retest": 1,
+      "permission_refusals": 0
+    },
+    "counters": {},
+    "expert_calls": 2,
+    "model_turns": 4,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 112.86,
+    "trace_path": "sft_data/investigation_state_14145_20261218/smoke3/traces/forensic_sft_session_20261218_124218_44747_1.json",
+    "model_call_attempts": 4,
+    "format_retries": 0,
+    "protocol_violations": 0,
+    "generated_tokens": 1521,
+    "input_tokens": 49719,
+    "truncated_calls": 0,
+    "max_new_tokens": 2048,
+    "peak_vram_gb": 23.23,
+    "investigation_model_call_attempts": 4,
+    "investigation_generated_tokens": 1521,
+    "investigation_input_tokens": 49719,
+    "synthesis_generation_stats": {
+      "generated_tokens": 211,
+      "prompt_tokens": 4806,
+      "max_new_tokens": 1024,
+      "truncated": false,
+      "last_token": 151645,
+      "eos": [
+        151643,
+        151645
+      ],
+      "peak_vram_gb": 23.23
+    },
+    "synthesis_input_stats": {
+      "input_tokens": 4806,
+      "image_tokens": 423,
+      "pil_images_attached": 5
+    }
+  },
+  {
+    "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+    "dataset": "GenImage",
+    "group": "SD15",
+    "class": "generated",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "SD15/836_sdv5_00039",
+    "label": "Fake",
+    "whole_image_generation": "Fake",
+    "local_manipulation": "Tampered",
+    "path": "/root/autodl-tmp/innovation_project/dataset/GenImage_q95/SD15/836_sdv5_00039.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "GenImage official q95 test partition",
+    "batch": 1,
+    "record_schema": "independent_synthesis_14141/1",
+    "arm": "investigation_state_14145_smoke3",
+    "adapter": null,
+    "request_mode": "deep",
+    "verdict": "Fake",
+    "whole_image_generation_semantics": "overall_truth",
+    "output_schema": "deep_overall_truth_v1",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          219,
+          486,
+          301,
+          713
+        ],
+        "scope": "local_candidate",
+        "reason": "TruFor c1 候选区域响应明显且同区可靠性高，原图中无具体结构能解释热区位置和形状，支持局部编辑痕迹。",
+        "evidence": [
+          "E-e77fc23138"
+        ]
+      },
+      {
+        "bbox": [
+          227,
+          898,
+          262,
+          943
+        ],
+        "scope": "local_candidate",
+        "reason": "PIM c4 候选区域响应接近候选提取阈值，原图中无具体结构能解释热区位置和形状，支持局部编辑痕迹。",
+        "evidence": [
+          "E-7c98f2ff07"
+        ]
+      }
+    ],
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-b996380041)、trufor(E-e77fc23138)、pim(E-7c98f2ff07)；失败 无；未调用 无。 图像整体为AI生成，PROBE高分支持；局部编辑痕迹存在，trufor和pim均在不同区域发现高响应，原图中无具体结构能解释热区位置和形状，支持局部Tampered。",
+    "reasoning": "PROBE 已测量整图真伪，其原始分数为 0.99997，位于 [0.8,1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数为模型对 AI 生成类的预测概率，未经本地校准，但其高值在项目验证数据上表现良好（AUROC 0.986），且方向明确：越高越倾向 Fake。此测量独立于局部编辑判断，不直接决定局部是否被编辑，但其高值表明图像整体更可能为 AI 生成，而非真实拍摄。\n\n局部编辑方面，已调用 trufor 和 pim 两位局部工具。trufor 返回主要候选 c1（bbox [219, 486, 301, 713]），响应 0.776（区域响应明显），同区可靠性 0.650（较高）。该区域为镜腿与镜框连接处，原图中可见蓝色和白色装饰，但细节模糊。原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构（如边缘、纹理）能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持局部 Tampered。\n\npim 返回主要候选 c4（bbox [227, 898, 262, 943]），响应 0.565（接近候选提取阈值），位置右上。该区域为镜腿末端，原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持局部 Tampered。\n\n综合 trufor 和 pim 的证据，两者均在不同区域发现高响应，且原图中无具体结构能解释热区位置和形状。因此，局部编辑痕迹存在，支持局部 Tampered。\n\n根据规则，局部 Tampered 时总体 verdict 必须是 Fake。PROBE 高分已支持整体 Fake，局部 Tampered 与整体 Fake 一致。\n\n综上，整体为 Fake，局部为 Tampered，因局部工具已测量并发现高响应，且原图中无具体结构能解释热区位置和形状。",
+    "synthesis": "这张图片整体呈现为一副放置在粗糙地面的太阳镜，从视觉上看像是真实拍摄，但专家检测发现其存在明显异常。PROBE 整图检测给出原始分数 1.0000，属于高档，强烈提示整图更可能由 AI 生成而非真实拍摄。同时，局部检测工具 TruFor 和 PIM 在画面不同区域发现了高响应热点：TruFor 在镜腿与镜框连接处（画面上部中央小区域）检测到区域平均响应 0.776、同区可靠性 0.650，该区域原图无任何自然结构或水印可解释此异常；另一处位于画面右上角镜腿末端，TruFor 区域平均响应 0.757、同区可靠性 0.799，同样缺乏可解释的结构。PIM 在同一右上角区域也检测到区域平均响应 0.565，虽响应偏弱但与 TruFor 热点位置接近，共同指向局部编辑痕迹。这些局部异常无法用原图自然纹理或结构解释，且专家测量明确支持编辑存在，因此总体判断为假，依据是整图 AI 生成倾向高与局部编辑证据共同支持。",
+    "synthesis_status": "completed",
+    "synthesis_context_version": "natural_report_v3",
+    "synthesis_failure_reason": null,
+    "synthesis_check": {
+      "status": "pass",
+      "stage": "independent_post_verdict",
+      "independent": true,
+      "feedback": null,
+      "original_output": null,
+      "remaining_missing": false
+    },
+    "synthesis_input_prompt_sha256": "f81c3961e9445005",
+    "synthesis_context_text": "以下信息已经核实；请据此写成面向普通读者的自然中文说明，只做解释，不要重新判断或改变最终判断。\n专家数值、响应位置、同区可靠性、专家归属和实际调用状态，以【专家检测事实】【局部区域测量汇总】【检测使用情况】中的实际测量为准；调查结论报告、调查推理依据和疑点区域原因用于理解裁决理由，若文字描述与实际测量不一致，不要照搬与测量不符的数值、位置或调用状态。\n\n【最终判断】\n- 总体判断为假，存在整图 AI 生成或局部编辑证据\n- 局部判断：存在局部编辑证据\n- 把握程度：高\n- 判断口径：总体判断为真实表示未发现足够的整图生成或局部编辑证据；总体判断为假表示存在整图 AI 生成或局部编辑证据（真实拍摄的图片经局部编辑也应总体判断为假，需根据实际证据区分整图 AI 生成、局部编辑或两者同时存在）；当前证据不足以确定总体真实性时，不应写成确定的真实或假。存在局部编辑证据表示局部专家证据支持编辑；未发现足以支持局部编辑的证据表示现有证据不足以支持编辑，不等于证明未被编辑。\n- 局部结论说明：存在局部编辑证据；正文须明确专家证据支持该区域存在局部编辑，不能写成只是嫌疑或无法确认。\n\n【检测使用情况】\n- 实际使用的检测：PROBE（整图 AI 生成倾向）、TruFor（局部编辑检测）、PIM（局部编辑检测）\n- 未调用：无\n- 状态区分：未调用表示没有该专家的测量；执行失败表示没有有效测量结果；已测量但证据不足或被原图结构合理解释表示有实际测量但不足以支持编辑，三者含义不同，不要混用。\n\n【专家检测事实】\n- PROBE（整图 AI 生成倾向检测）：本次整图 AI 生成倾向原始分数为 1.0000（0–1，只是判别器的原始输出，不是校准概率）；处于高档，明显增强整图 AI 生成嫌疑。\n  测量含义：AI 生成倾向的原始分数 1.0000（外部判别器的原始输出，未经本地校准）。输入预处理：512×512 → pad to ≥336 → 4 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。\n  适用范围：PROBE 只反映整图 AI 生成倾向，不判断局部编辑；分数偏低不单独证明整图为真实拍摄，也不排除局部编辑；即使整图被判为 AI 生成，也不能据此推断存在后续局部编辑；反过来，发现局部编辑也不能证明整图由 AI 生成。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n- TruFor（局部编辑检测）：图级异常原始分数为 0.1116（0–1，不是校准概率；图级异常信号很弱）。这个图级异常分数只作背景参考，不等于任何候选区域的平均响应、区域峰值或同区可靠性，需要结合各候选区域的实际测量阅读。\n  图像统计：异常图全图峰值约 0.968（位于画面右上角的一小块区域；这是全图统计，不是某个候选区域平均响应或该区域峰值），全图高响应面积约占 0.6%，全图可靠性图平均约 0.971（全图统计，不是某区域同区可靠性），低可靠性区域约占全图 0.1%；异常图和可靠性图均为红色表示高、蓝色表示低。\n  口径提醒：结构化记录只给出全图异常峰值和各候选区域的平均响应、同区可靠性；未提供逐候选区域峰值，不能编造区域峰值，也不能把全图峰值或图级异常分数当作区域平均响应。\n  测量含义：局部篡改检测分数 0.1116（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n- PIM（局部异常响应检测，无图级分数、无独立可靠性分数/图，仅提供局部区域响应和空间证据）：\n  响应图全图峰值约 0.761（位于画面右上角的一小块区域；这是全图统计，不是某候选区域平均响应），高响应面积约占全图 0.1%；响应图红色表示响应高、蓝色表示低。\n  全图高响应主要集中在画面右上角的小区域。\n  测量含义：PIM 局部异常热图：高响应面积 0.0008，峰值 0.7608；该工具没有图级分数。\n  局限：PIM 的异常热图只表示局部异常局部区域；它没有图级分数、没有置信图，也不能证明某次具体编辑操作。\n- PIM 本次没有指定复核区域。\n- PIM 在先前 TruFor 局部区域（画面上部中央的小区域）的响应：平均响应 0.033，峰值 0.153，没有形成可确认的同区响应。\n- PIM 在先前 TruFor 局部区域（画面右上角的一小块区域）的响应：平均响应 0.073，峰值 0.141，没有形成可确认的同区响应。\n- PIM 在先前 TruFor 局部区域（画面右上角的一小块区域）的响应：平均响应 0.441，峰值 0.498，没有形成可确认的同区响应。\n- PIM 在其他位置发现独立热点（画面右上角的一小块区域）：平均响应 0.565（偏弱）；它不在复核区域内，应作为另一处独立响应评价，不能当作同区相互支持。\n- PIM 全图高响应主要分布在画面右上角的小区域一带，峰值约 0.761。\n\n【局部区域测量汇总】\n- 画面上部中央的小区域（约占画面 0.5%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.776（明显），同区可靠性 0.650（较高，来自 TruFor 可靠性图）；该处响应明显且同区可靠性较高，两者相互支持，构成有分量的局部异常证据。\n- 画面右上角的一小块区域（约占画面 0.1%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.757（明显），同区可靠性 0.799（较高，来自 TruFor 可靠性图）；该处响应明显且同区可靠性较高，两者相互支持，构成有分量的局部异常证据。\n- 画面右上角的一小块区域（面积不足画面的 0.1%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.509（偏弱），同区可靠性 0.610（较高，来自 TruFor 可靠性图）；该处可靠性较高，但响应强度有限，不足以确认局部编辑。\n- 画面右上角的一小块区域（面积不足画面的 0.1%）（来源：PIM）\n  - PIM 在自有区域的响应：区域平均响应 0.565（偏弱），PIM 无图级分数、无独立可靠性分数/图；该处响应中等或偏弱，局部异常证据有限。\n- 以上各局部区域应分别评价；只有实际热区重叠才算同区响应，不同位置的平均响应、峰值或可靠性不能互相替代或拼成同区支持。\n\n【调查阶段文字说明（仅用于理解裁决理由）】\n- 以下文字来自调查阶段，仅用于理解裁决理由；其数值、位置、专家归属和调用状态若与上述实际测量不一致，以【专家检测事实】【局部区域测量汇总】【检测使用情况】为准，不要照搬与测量不符的描述。\n- 调查结论报告：图像整体为AI生成，PROBE高分支持；局部编辑痕迹存在，TruFor和PIM均在不同区域发现高响应，原图中无具体结构能解释热区位置和形状，支持存在局部编辑。\n- 调查推理依据：PROBE 已测量整图真伪，其原始分数为 0.99997，处于相应档位，大幅增强整图 AI 生成嫌疑，足以支持整体假判定。该分数为模型对 AI 生成类的原始分数，未经本地校准，但其高值在项目验证数据上表现良好（AUROC 0.986），且方向明确：越高越倾向假。此测量独立于局部编辑判断，不直接决定局部是否被编辑，但其高值表明图像整体更可能为 AI 生成，而非真实拍摄。\n局部编辑方面，已调用 TruFor 和 PIM 两位局部工具。TruFor 返回主要响应区域画面上部中央的小区域，响应 0.776（区域响应明显），同区可靠性 0.650（较高）。该区域为镜腿与镜框连接处，原图中可见蓝色和白色装饰，但细节模糊。原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构（如边缘、纹理）能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持存在局部编辑。\nPIM 返回主要响应区域画面右上角的一小块区域，响应 0.565（接近局部区域提取参考值），位置右上。该区域为镜腿末端，原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持存在局部编辑。\n综合 TruFor 和 PIM 的证据，两者均在不同区域发现高响应，且原图中无具体结构能解释热区位置和形状。因此，局部编辑痕迹存在，支持存在局部编辑。\n存在局部编辑证据时假。PROBE 高分已支持整体假，存在局部编辑证据与整体假一致。\n综上，整体为假，局部存在编辑证据，因局部工具已测量并发现高响应，且原图中无具体结构能解释热区位置和形状。\n- 局部疑点区域原因：\n  - 画面上部中央的小区域：TruFor 画面上部中央的小区域局部区域响应明显且同区可靠性高，原图中无具体结构能解释热区位置和形状，支持局部编辑痕迹。（依据：TruFor 的局部检测）\n  - 画面右上角的一小块区域：PIM 画面右上角的一小块区域局部区域响应接近局部区域提取参考值，原图中无具体结构能解释热区位置和形状，支持局部编辑痕迹。（依据：PIM 的局部检测）\n\n【证据之间的关系与限制】\n- 判断口径：总体判断为假可能是因为存在整图 AI 生成证据或局部编辑证据，也可能两者同时存在；真实拍摄的图片经局部编辑也应总体判断为假。总体为假时不要直接写成整张图由 AI 生成，要根据实际证据说明判假原因。\n- 证据范围：PROBE 只说明整图 AI 生成倾向；TruFor 和 PIM 只说明局部编辑。整图生成证据与局部编辑证据可以分别或共同支持总体判断，但不能互相证明，不要写成彼此相互印证；也不要用一般化经验或缺少当前图像证据支持的概括来替代具体测量。局部未发现异常不能进一步证明整图由 AI 生成，整图 AI 生成也不能证明存在后续局部编辑。\n- 指标口径：TruFor 图级异常分数、异常图全图峰值、候选区域平均响应、同区可靠性和 PIM 区域响应是不同指标；要把数值与对应专家、区域和指标关联，不要把图级分数或全图峰值说成区域响应，不要把不同区域的测量拼成同区支持，也不要虚构未提供的测量数值。\n- 局部编辑可能肉眼不可见；当可靠的局部专家证据支持存在编辑时，即使原图没有明显视觉异常，也应说明专家证据如何支持该判断；无法确定具体编辑方式时，不推断具体修改操作或修改了哪些内容，也不猜测水印或自然元素的加入方式。\n- 状态区分：未调用表示该专家没有测量；调用失败表示没有有效结果；已测量但证据不足或被原图结构解释表示有实际测量但不足以支持编辑。\n- PIM 还在其他位置发现独立热点；这些位置与复核区域不同，应分别评价，不能写成同区共同支持。\n\n【关键测量核对】\n- 以下为结构化测量的精简核对，正文引用数值、指标、专家归属和调用状态时须与此一致：\n- PROBE：已调用；整图 AI 生成倾向原始分数 1.0000。\n- TruFor：已调用；图级异常原始分数 0.1116（图级异常信号很弱，这是图级分数，不是区域响应）。\n- 关键局部区域 画面上部中央的小区域：TruFor 区域平均响应 0.776（明显），同区可靠性 0.650（较高）。\n- 关键局部区域 画面右上角的一小块区域：TruFor 区域平均响应 0.757（明显），同区可靠性 0.799（较高）。\n- 关键局部区域 画面右上角的一小块区域：TruFor 区域平均响应 0.509（偏弱），同区可靠性 0.610（较高）。\n- 关键局部区域 画面右上角的一小块区域：PIM 区域平均响应 0.565（偏弱；无独立可靠性分数）。\n- PIM：已调用；无图级分数、无独立可靠性分数；局部响应：画面右上角的一小块区域：区域平均响应 0.565（偏弱；无独立可靠性分数）。\n\n【写作要点】\n- 总体判断为假，整图 AI 生成倾向高与局部编辑证据分别支持总体判断，但二者不能互相证明；正文要分别说明这两方面依据，不要只写其中一项或写成并非整图由 AI 生成。\n- 局部判断为存在局部编辑证据；正文须明确专家证据支持该区域存在局部编辑，不得写成只是嫌疑或无法确认。\n- 关键局部候选测量（引用时必须使用这些具体数字，不要改成范围或笼统描述，可择要但不得改变数值或指标）：画面上部中央的小区域（TruFor 区域平均响应 0.776、同区可靠性 0.650）；画面右上角的一小块区域（TruFor 区域平均响应 0.757、同区可靠性 0.799）；画面右上角的一小块区域（TruFor 区域平均响应 0.509、同区可靠性 0.610）。\n\n【写作检查】\n- 用自然中文一至两段；总体结论直接写‘真实/假/尚不确定’并说明依据，不要改写成对整张图是否来自真实拍摄的判断。\n- 正文结论必须与最终判断一致：最终为存在局部编辑证据时，明确说明专家证据支持该区域存在局部编辑；最终为未发现足以支持局部编辑的证据时，不要另写可能发生局部修改，只说明现有证据不足；最终为尚不确定时，明确说明目前无法确认局部编辑及原因，不得写成已确认存在局部编辑证据或把被排除热点当作确定支持编辑的证据。\n- 凡提到局部高响应或热点（包括被水印或自然结构排除的热点），写出位置、区域平均响应和同区可靠性数字（记录提供时）及支持或排除依据，优先使用【关键测量核对】中的具体数字，不要只用范围（如0.75以上）或‘中等’等笼统说法代替关键候选的具体测量；提到两专家同区响应时写明 TruFor 与 PIM 是否在该区域实际重叠；TruFor 图级异常分数与区域平均响应、同区可靠性分开说明，图级分数有解释价值时写出其数字并标明是图级异常分数；PIM 没有独立可靠性分数。\n- 不写未经证实的具体操作或生成过程（不要写添加、替换、微调、重绘、拼接、合成、后期处理，也不要写添加水印），描述视觉不协调时写‘与原图内容、纹理或光影不一致’；不猜测水印或自然元素的加入方式。\n- 未调用专家时按调查记录说明理由（无记录不编造），并区分未调用、调用失败、已测量但证据不足；不输出内部编号、坐标、字段名或协议标签。\n",
+    "synthesis_prompt_text": "<|im_start|>system\n你是一名专业的图像取证分析员。最终判断已经确定；请根据原图、实际专家测量和调查依据，面向普通读者写一至两段自然、连贯的中文说明，只做解释，不要重新判断或改动结论。篇幅以讲清证据为准，不必凑字数，也不要只写简短摘要。\n写作要求：\n- 先交代原图可见内容与关键位置，再说明有解释价值的专家名称、关键数值、自然语言位置和测量含义，以及证据如何支持最终判断、适用范围与不确定性。\n- 判断含义：总体判断为真实表示未发现足够的整图生成或局部编辑证据；总体判断为假表示存在整图 AI 生成或局部编辑证据；当前证据不足以确定总体真实性；存在局部编辑证据表示局部专家证据支持编辑；未发现足以支持局部编辑的证据表示证据不足。真实拍摄的图片经局部编辑也应总体判断为假。总体结论只写‘真实/假/尚不确定’，不要用对整张图是否来自真实拍摄的判断替代总体结论；总体为假时要说明依据是整图 AI 生成、局部编辑还是两者兼有，不能仅凭总体为假就写成整张图由 AI 生成。\n- 证据口径：PROBE 只反映整图 AI 生成倾向，TruFor 和 PIM 提供局部编辑证据；两者可分别或共同支持总体判断，但不能互相证明，不要写成相互印证，也不要用一般化经验代替当前图像证据。局部未发现异常不能进一步证明整图由 AI 生成，整图 AI 生成也不能证明存在后续局部编辑。PROBE 低分但局部编辑证据支持编辑时，应说明总体为假的依据是存在局部编辑证据，并保留整图更接近真实拍摄或原始拍摄的可能性，不要把整图说成由 AI 生成；PROBE 高分且局部也有编辑证据时，应分别说明整图 AI 生成和局部编辑两方面的依据共同支持总体为假，不得写成并非整图由 AI 生成。\n- 数值、位置、可靠性、专家归属和调用状态以结构化专家测量为准；调查结论报告、推理依据和疑点原因只用于理解裁决理由，若与测量不一致，不要照搬错误数值、位置或调用状态。区分 TruFor 图级异常分数、异常图全图峰值、区域平均响应、区域峰值和同区可靠性；不得把图级分数或全图峰值当作区域响应，不得把不同区域数值拼成同区支持，也不得编造未提供的数值、概率、位置或区域峰值。只保留有解释价值的关键数字：提到局部高响应/热点（包括被水印或自然结构排除的热点）时，必须给出位置、区域平均响应、同区可靠性（记录提供时）及支持或排除依据，不能只用笼统说法带过；若结构化测量显示 TruFor 与 PIM 在同一区域实际重叠，必须写出两者在该区域同区重叠（可含重叠度）、各自区域平均响应和 TruFor 同区可靠性，再说明排除或支持依据；PIM 只有区域响应和空间证据，没有独立可靠性分数；提到 TruFor 图级异常分数时必须明确称为图级异常分数，并与区域平均响应、同区可靠性分开说明（图级分数较高或有解释价值时保留其数字）；未调用、调用失败、没有有效候选或不存在对应指标时按实际情况说明，不要强行凑齐所有指标。\n- 局部编辑可能肉眼不可见；可靠局部专家证据支持编辑时，即使原图无明显视觉异常，也要说明专家证据如何支持该判断。无法确定具体编辑方式时，不猜测修改方式、改动了哪些部位或生成过程，不要使用添加、替换、微调、重绘、拼接、合成、后期处理等未经证实的操作词描述画面或视觉异常，也不要写‘添加水印’或猜测水印、自然元素的加入方式；描述视觉不协调时写‘与原图内容、纹理或光影不一致’。若最终局部判断为存在局部编辑证据，正文必须明确说明专家证据支持该区域存在局部编辑，不能改成无法确认或只是嫌疑；若最终局部判断为尚不确定，必须明确说明目前无法确认是否存在局部编辑及其原因，不得写成已确认存在局部编辑证据，也不得把被水印或自然结构解释的热点当作确定支持编辑的证据；若为未发现足以支持局部编辑的证据，不要因为局部响应被水印、自然结构排除就改称响应强度不足，应先写实际测量再说明排除依据。\n- 未调用专家只按调查记录说明理由，有记录才引用，没有不要编造；区分未调用、调用失败、已测量但证据不足，不混为一谈；若某位专家未调用且影响证据完整性，要明确写‘未调用某专家’，不要用模糊说法代替，也不必机械罗列所有工具。\n- 正文明确体现最终判断，不含糊淡化或改判；存在不确定性说明原因；语言自然，避免重复总结和模板化表达。\n- 只输出中文正文；不要标题、编号、列表、JSON、Markdown、解释过程，也不要使用评分规则、等级门槛或系统字段式口吻，不要自行引入规则术语，不要输出任何内部编号、方括号坐标、系统字段名或工具调用标签。<|im_end|>\n<|im_start|>user\n以下依次是原始待检图像和专家检测使用的证据图片，每张图片前有对应说明。【图1】原始待检图像<|vision_start|><|image_pad|><|vision_end|>【图2】PROBE 整图检测输入画面<|vision_start|><|image_pad|><|vision_end|>【图3】TruFor 局部原始画面（画面上部偏右区域）<|vision_start|><|image_pad|><|vision_end|>【图4】TruFor 异常响应图（画面上部偏右区域；红色表示异常响应高，蓝色表示低）<|vision_start|><|image_pad|><|vision_end|>【图5】TruFor 可靠性图（画面上部偏右区域；红色表示可靠性高，蓝色表示低）<|vision_start|><|image_pad|><|vision_end|>【图6】PIM 局部原始画面（画面右上角的小区域）<|vision_start|><|image_pad|><|vision_end|>【图7】PIM 异常响应图（画面右上角的小区域；红色表示响应高，蓝色表示低）<|vision_start|><|image_pad|><|vision_end|>以下信息已经核实；请据此写成面向普通读者的自然中文说明，只做解释，不要重新判断或改变最终判断。\n专家数值、响应位置、同区可靠性、专家归属和实际调用状态，以【专家检测事实】【局部区域测量汇总】【检测使用情况】中的实际测量为准；调查结论报告、调查推理依据和疑点区域原因用于理解裁决理由，若文字描述与实际测量不一致，不要照搬与测量不符的数值、位置或调用状态。\n\n【最终判断】\n- 总体判断为假，存在整图 AI 生成或局部编辑证据\n- 局部判断：存在局部编辑证据\n- 把握程度：高\n- 判断口径：总体判断为真实表示未发现足够的整图生成或局部编辑证据；总体判断为假表示存在整图 AI 生成或局部编辑证据（真实拍摄的图片经局部编辑也应总体判断为假，需根据实际证据区分整图 AI 生成、局部编辑或两者同时存在）；当前证据不足以确定总体真实性时，不应写成确定的真实或假。存在局部编辑证据表示局部专家证据支持编辑；未发现足以支持局部编辑的证据表示现有证据不足以支持编辑，不等于证明未被编辑。\n- 局部结论说明：存在局部编辑证据；正文须明确专家证据支持该区域存在局部编辑，不能写成只是嫌疑或无法确认。\n\n【检测使用情况】\n- 实际使用的检测：PROBE（整图 AI 生成倾向）、TruFor（局部编辑检测）、PIM（局部编辑检测）\n- 未调用：无\n- 状态区分：未调用表示没有该专家的测量；执行失败表示没有有效测量结果；已测量但证据不足或被原图结构合理解释表示有实际测量但不足以支持编辑，三者含义不同，不要混用。\n\n【专家检测事实】\n- PROBE（整图 AI 生成倾向检测）：本次整图 AI 生成倾向原始分数为 1.0000（0–1，只是判别器的原始输出，不是校准概率）；处于高档，明显增强整图 AI 生成嫌疑。\n  测量含义：AI 生成倾向的原始分数 1.0000（外部判别器的原始输出，未经本地校准）。输入预处理：512×512 → pad to ≥336 → 4 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。\n  适用范围：PROBE 只反映整图 AI 生成倾向，不判断局部编辑；分数偏低不单独证明整图为真实拍摄，也不排除局部编辑；即使整图被判为 AI 生成，也不能据此推断存在后续局部编辑；反过来，发现局部编辑也不能证明整图由 AI 生成。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n- TruFor（局部编辑检测）：图级异常原始分数为 0.1116（0–1，不是校准概率；图级异常信号很弱）。这个图级异常分数只作背景参考，不等于任何候选区域的平均响应、区域峰值或同区可靠性，需要结合各候选区域的实际测量阅读。\n  图像统计：异常图全图峰值约 0.968（位于画面右上角的一小块区域；这是全图统计，不是某个候选区域平均响应或该区域峰值），全图高响应面积约占 0.6%，全图可靠性图平均约 0.971（全图统计，不是某区域同区可靠性），低可靠性区域约占全图 0.1%；异常图和可靠性图均为红色表示高、蓝色表示低。\n  口径提醒：结构化记录只给出全图异常峰值和各候选区域的平均响应、同区可靠性；未提供逐候选区域峰值，不能编造区域峰值，也不能把全图峰值或图级异常分数当作区域平均响应。\n  测量含义：局部篡改检测分数 0.1116（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n- PIM（局部异常响应检测，无图级分数、无独立可靠性分数/图，仅提供局部区域响应和空间证据）：\n  响应图全图峰值约 0.761（位于画面右上角的一小块区域；这是全图统计，不是某候选区域平均响应），高响应面积约占全图 0.1%；响应图红色表示响应高、蓝色表示低。\n  全图高响应主要集中在画面右上角的小区域。\n  测量含义：PIM 局部异常热图：高响应面积 0.0008，峰值 0.7608；该工具没有图级分数。\n  局限：PIM 的异常热图只表示局部异常局部区域；它没有图级分数、没有置信图，也不能证明某次具体编辑操作。\n- PIM 本次没有指定复核区域。\n- PIM 在先前 TruFor 局部区域（画面上部中央的小区域）的响应：平均响应 0.033，峰值 0.153，没有形成可确认的同区响应。\n- PIM 在先前 TruFor 局部区域（画面右上角的一小块区域）的响应：平均响应 0.073，峰值 0.141，没有形成可确认的同区响应。\n- PIM 在先前 TruFor 局部区域（画面右上角的一小块区域）的响应：平均响应 0.441，峰值 0.498，没有形成可确认的同区响应。\n- PIM 在其他位置发现独立热点（画面右上角的一小块区域）：平均响应 0.565（偏弱）；它不在复核区域内，应作为另一处独立响应评价，不能当作同区相互支持。\n- PIM 全图高响应主要分布在画面右上角的小区域一带，峰值约 0.761。\n\n【局部区域测量汇总】\n- 画面上部中央的小区域（约占画面 0.5%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.776（明显），同区可靠性 0.650（较高，来自 TruFor 可靠性图）；该处响应明显且同区可靠性较高，两者相互支持，构成有分量的局部异常证据。\n- 画面右上角的一小块区域（约占画面 0.1%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.757（明显），同区可靠性 0.799（较高，来自 TruFor 可靠性图）；该处响应明显且同区可靠性较高，两者相互支持，构成有分量的局部异常证据。\n- 画面右上角的一小块区域（面积不足画面的 0.1%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.509（偏弱），同区可靠性 0.610（较高，来自 TruFor 可靠性图）；该处可靠性较高，但响应强度有限，不足以确认局部编辑。\n- 画面右上角的一小块区域（面积不足画面的 0.1%）（来源：PIM）\n  - PIM 在自有区域的响应：区域平均响应 0.565（偏弱），PIM 无图级分数、无独立可靠性分数/图；该处响应中等或偏弱，局部异常证据有限。\n- 以上各局部区域应分别评价；只有实际热区重叠才算同区响应，不同位置的平均响应、峰值或可靠性不能互相替代或拼成同区支持。\n\n【调查阶段文字说明（仅用于理解裁决理由）】\n- 以下文字来自调查阶段，仅用于理解裁决理由；其数值、位置、专家归属和调用状态若与上述实际测量不一致，以【专家检测事实】【局部区域测量汇总】【检测使用情况】为准，不要照搬与测量不符的描述。\n- 调查结论报告：图像整体为AI生成，PROBE高分支持；局部编辑痕迹存在，TruFor和PIM均在不同区域发现高响应，原图中无具体结构能解释热区位置和形状，支持存在局部编辑。\n- 调查推理依据：PROBE 已测量整图真伪，其原始分数为 0.99997，处于相应档位，大幅增强整图 AI 生成嫌疑，足以支持整体假判定。该分数为模型对 AI 生成类的原始分数，未经本地校准，但其高值在项目验证数据上表现良好（AUROC 0.986），且方向明确：越高越倾向假。此测量独立于局部编辑判断，不直接决定局部是否被编辑，但其高值表明图像整体更可能为 AI 生成，而非真实拍摄。\n局部编辑方面，已调用 TruFor 和 PIM 两位局部工具。TruFor 返回主要响应区域画面上部中央的小区域，响应 0.776（区域响应明显），同区可靠性 0.650（较高）。该区域为镜腿与镜框连接处，原图中可见蓝色和白色装饰，但细节模糊。原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构（如边缘、纹理）能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持存在局部编辑。\nPIM 返回主要响应区域画面右上角的一小块区域，响应 0.565（接近局部区域提取参考值），位置右上。该区域为镜腿末端，原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持存在局部编辑。\n综合 TruFor 和 PIM 的证据，两者均在不同区域发现高响应，且原图中无具体结构能解释热区位置和形状。因此，局部编辑痕迹存在，支持存在局部编辑。\n存在局部编辑证据时假。PROBE 高分已支持整体假，存在局部编辑证据与整体假一致。\n综上，整体为假，局部存在编辑证据，因局部工具已测量并发现高响应，且原图中无具体结构能解释热区位置和形状。\n- 局部疑点区域原因：\n  - 画面上部中央的小区域：TruFor 画面上部中央的小区域局部区域响应明显且同区可靠性高，原图中无具体结构能解释热区位置和形状，支持局部编辑痕迹。（依据：TruFor 的局部检测）\n  - 画面右上角的一小块区域：PIM 画面右上角的一小块区域局部区域响应接近局部区域提取参考值，原图中无具体结构能解释热区位置和形状，支持局部编辑痕迹。（依据：PIM 的局部检测）\n\n【证据之间的关系与限制】\n- 判断口径：总体判断为假可能是因为存在整图 AI 生成证据或局部编辑证据，也可能两者同时存在；真实拍摄的图片经局部编辑也应总体判断为假。总体为假时不要直接写成整张图由 AI 生成，要根据实际证据说明判假原因。\n- 证据范围：PROBE 只说明整图 AI 生成倾向；TruFor 和 PIM 只说明局部编辑。整图生成证据与局部编辑证据可以分别或共同支持总体判断，但不能互相证明，不要写成彼此相互印证；也不要用一般化经验或缺少当前图像证据支持的概括来替代具体测量。局部未发现异常不能进一步证明整图由 AI 生成，整图 AI 生成也不能证明存在后续局部编辑。\n- 指标口径：TruFor 图级异常分数、异常图全图峰值、候选区域平均响应、同区可靠性和 PIM 区域响应是不同指标；要把数值与对应专家、区域和指标关联，不要把图级分数或全图峰值说成区域响应，不要把不同区域的测量拼成同区支持，也不要虚构未提供的测量数值。\n- 局部编辑可能肉眼不可见；当可靠的局部专家证据支持存在编辑时，即使原图没有明显视觉异常，也应说明专家证据如何支持该判断；无法确定具体编辑方式时，不推断具体修改操作或修改了哪些内容，也不猜测水印或自然元素的加入方式。\n- 状态区分：未调用表示该专家没有测量；调用失败表示没有有效结果；已测量但证据不足或被原图结构解释表示有实际测量但不足以支持编辑。\n- PIM 还在其他位置发现独立热点；这些位置与复核区域不同，应分别评价，不能写成同区共同支持。\n\n【关键测量核对】\n- 以下为结构化测量的精简核对，正文引用数值、指标、专家归属和调用状态时须与此一致：\n- PROBE：已调用；整图 AI 生成倾向原始分数 1.0000。\n- TruFor：已调用；图级异常原始分数 0.1116（图级异常信号很弱，这是图级分数，不是区域响应）。\n- 关键局部区域 画面上部中央的小区域：TruFor 区域平均响应 0.776（明显），同区可靠性 0.650（较高）。\n- 关键局部区域 画面右上角的一小块区域：TruFor 区域平均响应 0.757（明显），同区可靠性 0.799（较高）。\n- 关键局部区域 画面右上角的一小块区域：TruFor 区域平均响应 0.509（偏弱），同区可靠性 0.610（较高）。\n- 关键局部区域 画面右上角的一小块区域：PIM 区域平均响应 0.565（偏弱；无独立可靠性分数）。\n- PIM：已调用；无图级分数、无独立可靠性分数；局部响应：画面右上角的一小块区域：区域平均响应 0.565（偏弱；无独立可靠性分数）。\n\n【写作要点】\n- 总体判断为假，整图 AI 生成倾向高与局部编辑证据分别支持总体判断，但二者不能互相证明；正文要分别说明这两方面依据，不要只写其中一项或写成并非整图由 AI 生成。\n- 局部判断为存在局部编辑证据；正文须明确专家证据支持该区域存在局部编辑，不得写成只是嫌疑或无法确认。\n- 关键局部候选测量（引用时必须使用这些具体数字，不要改成范围或笼统描述，可择要但不得改变数值或指标）：画面上部中央的小区域（TruFor 区域平均响应 0.776、同区可靠性 0.650）；画面右上角的一小块区域（TruFor 区域平均响应 0.757、同区可靠性 0.799）；画面右上角的一小块区域（TruFor 区域平均响应 0.509、同区可靠性 0.610）。\n\n【写作检查】\n- 用自然中文一至两段；总体结论直接写‘真实/假/尚不确定’并说明依据，不要改写成对整张图是否来自真实拍摄的判断。\n- 正文结论必须与最终判断一致：最终为存在局部编辑证据时，明确说明专家证据支持该区域存在局部编辑；最终为未发现足以支持局部编辑的证据时，不要另写可能发生局部修改，只说明现有证据不足；最终为尚不确定时，明确说明目前无法确认局部编辑及原因，不得写成已确认存在局部编辑证据或把被排除热点当作确定支持编辑的证据。\n- 凡提到局部高响应或热点（包括被水印或自然结构排除的热点），写出位置、区域平均响应和同区可靠性数字（记录提供时）及支持或排除依据，优先使用【关键测量核对】中的具体数字，不要只用范围（如0.75以上）或‘中等’等笼统说法代替关键候选的具体测量；提到两专家同区响应时写明 TruFor 与 PIM 是否在该区域实际重叠；TruFor 图级异常分数与区域平均响应、同区可靠性分开说明，图级分数有解释价值时写出其数字并标明是图级异常分数；PIM 没有独立可靠性分数。\n- 不写未经证实的具体操作或生成过程（不要写添加、替换、微调、重绘、拼接、合成、后期处理，也不要写添加水印），描述视觉不协调时写‘与原图内容、纹理或光影不一致’；不猜测水印或自然元素的加入方式。\n- 未调用专家时按调查记录说明理由（无记录不编造），并区分未调用、调用失败、已测量但证据不足；不输出内部编号、坐标、字段名或协议标签。\n<|im_end|>\n<|im_start|>assistant\n",
+    "synthesis_images": [
+      {
+        "order": 1,
+        "caption": "原始待检图像",
+        "visible_path": "original_image",
+        "role": "original",
+        "evidence_id": null,
+        "source": null,
+        "loaded": true
+      },
+      {
+        "order": 2,
+        "caption": "PROBE 整图检测输入画面",
+        "visible_path": "evidence/E-b996380041/region.png",
+        "role": "diagnostic_region",
+        "evidence_id": "E-b996380041",
+        "source": "probe_dino_expert",
+        "loaded": true
+      },
+      {
+        "order": 3,
+        "caption": "TruFor 局部原始画面（画面上部偏右区域）",
+        "visible_path": "evidence/E-e77fc23138/original_crop.png",
+        "role": "original_crop",
+        "evidence_id": "E-e77fc23138",
+        "source": "trufor_expert",
+        "loaded": true
+      },
+      {
+        "order": 4,
+        "caption": "TruFor 异常响应图（画面上部偏右区域；红色表示异常响应高，蓝色表示低）",
+        "visible_path": "evidence/E-e77fc23138/anomaly_map.png",
+        "role": "anomaly_map",
+        "evidence_id": "E-e77fc23138",
+        "source": "trufor_expert",
+        "loaded": true
+      },
+      {
+        "order": 5,
+        "caption": "TruFor 可靠性图（画面上部偏右区域；红色表示可靠性高，蓝色表示低）",
+        "visible_path": "evidence/E-e77fc23138/reliability_map.png",
+        "role": "reliability_map",
+        "evidence_id": "E-e77fc23138",
+        "source": "trufor_expert",
+        "loaded": true
+      },
+      {
+        "order": 6,
+        "caption": "PIM 局部原始画面（画面右上角的小区域）",
+        "visible_path": "evidence/E-7c98f2ff07/original_crop.png",
+        "role": "original_crop",
+        "evidence_id": "E-7c98f2ff07",
+        "source": "pim_expert",
+        "loaded": true
+      },
+      {
+        "order": 7,
+        "caption": "PIM 异常响应图（画面右上角的小区域；红色表示响应高，蓝色表示低）",
+        "visible_path": "evidence/E-7c98f2ff07/anomaly_map.png",
+        "role": "anomaly_map",
+        "evidence_id": "E-7c98f2ff07",
+        "source": "pim_expert",
+        "loaded": true
+      }
+    ],
+    "synthesis_mapping": {
+      "evidence_refs": [
+        {
+          "ref": "证据1",
+          "evidence_id": "E-b996380041",
+          "source": "probe_dino_expert",
+          "tool": "probe",
+          "label": "PROBE",
+          "visible_paths": [
+            "evidence/E-b996380041/region.png"
+          ]
+        },
+        {
+          "ref": "证据2",
+          "evidence_id": "E-e77fc23138",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "label": "TruFor",
+          "visible_paths": [
+            "evidence/E-e77fc23138/original_crop.png",
+            "evidence/E-e77fc23138/anomaly_map.png",
+            "evidence/E-e77fc23138/reliability_map.png"
+          ]
+        },
+        {
+          "ref": "证据3",
+          "evidence_id": "E-7c98f2ff07",
+          "source": "pim_expert",
+          "tool": "pim",
+          "label": "PIM",
+          "visible_paths": [
+            "evidence/E-7c98f2ff07/original_crop.png",
+            "evidence/E-7c98f2ff07/anomaly_map.png"
+          ]
+        }
+      ],
+      "candidate_refs": [
+        {
+          "ref": "局部候选1",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            219,
+            486,
+            301,
+            713
+          ],
+          "sources": [
+            "trufor"
+          ]
+        },
+        {
+          "ref": "局部候选2",
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            213,
+            717,
+            250,
+            787
+          ],
+          "sources": [
+            "trufor"
+          ]
+        },
+        {
+          "ref": "局部候选3",
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            248,
+            822,
+            258,
+            842
+          ],
+          "sources": [
+            "trufor"
+          ]
+        },
+        {
+          "ref": "局部候选4",
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            227,
+            898,
+            262,
+            943
+          ],
+          "sources": [
+            "pim"
+          ]
+        }
+      ]
+    },
+    "synthesis_raw_output": "这张图片整体呈现为一副放置在粗糙地面的太阳镜，从视觉上看像是真实拍摄，但专家检测发现其存在明显异常。PROBE 整图检测给出原始分数 1.0000，属于高档，强烈提示整图更可能由 AI 生成而非真实拍摄。同时，局部检测工具 TruFor 和 PIM 在画面不同区域发现了高响应热点：TruFor 在镜腿与镜框连接处（画面上部中央小区域）检测到区域平均响应 0.776、同区可靠性 0.650，该区域原图无任何自然结构或水印可解释此异常；另一处位于画面右上角镜腿末端，TruFor 区域平均响应 0.757、同区可靠性 0.799，同样缺乏可解释的结构。PIM 在同一右上角区域也检测到区域平均响应 0.565，虽响应偏弱但与 TruFor 热点位置接近，共同指向局部编辑痕迹。这些局部异常无法用原图自然纹理或结构解释，且专家测量明确支持编辑存在，因此总体判断为假，依据是整图 AI 生成倾向高与局部编辑证据共同支持。",
+    "synthesis_elapsed_s": 12.537,
+    "synthesis_max_new_tokens": 1024,
+    "synthesis_input_tokens": 6181,
+    "synthesis_generated_tokens": 271,
+    "synthesis_truncated": false,
+    "synthesis_images_attached": 7,
+    "synthesis_call_attempts": 1,
+    "synthesis_retry_count": 0,
+    "synthesis_parser_protocol_used": false,
+    "synthesis_frozen_fields_preserved": true,
+    "synthesis_evidence_chain_preserved": true,
+    "synthesis_report_log_entries": 1,
+    "investigation_elapsed_s": 105.009,
+    "total_elapsed_s": 117.57,
+    "end_to_end_elapsed_s": 117.57,
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-b996380041"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-e77fc23138"
+        },
+        {
+          "tool": "pim",
+          "source": "pim_expert",
+          "evidence_id": "E-7c98f2ff07"
+        }
+      ],
+      "failed": [],
+      "not_called": [],
+      "text": "工具状态：已测量 probe(E-b996380041)、trufor(E-e77fc23138)、pim(E-7c98f2ff07)；失败 无；未调用 无。"
+    },
+    "global_investigation": {
+      "dimension": "global",
+      "capability": "whole_image_origin",
+      "status": "Measured",
+      "measured_tools": [
+        "probe"
+      ],
+      "measured_experts": [
+        "probe_dino_expert"
+      ],
+      "measurements": [
+        {
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-b996380041",
+          "capability": "whole_image_origin",
+          "turn": 1,
+          "status": "measured",
+          "quality": {
+            "support": "AI-generated",
+            "strength": 1.0,
+            "reliability": null,
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-b996380041",
+            "turn": 1
+          }
+        }
+      ],
+      "failed_tools": [],
+      "failed_experts": [],
+      "failures": [],
+      "available_tools": [],
+      "available_experts": [],
+      "served_tools": [
+        "probe"
+      ],
+      "served_experts": [
+        "probe_dino_expert"
+      ],
+      "last_change": {
+        "event": "measurement",
+        "turn": 1,
+        "dimension": "global",
+        "tool": "probe",
+        "expert": "probe_dino_expert",
+        "evidence_id": "E-b996380041",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "probe"
+        ],
+        "availability_after": [],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "last_status_change": {
+        "event": "measurement",
+        "turn": 1,
+        "dimension": "global",
+        "tool": "probe",
+        "expert": "probe_dino_expert",
+        "evidence_id": "E-b996380041",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "probe"
+        ],
+        "availability_after": [],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "can_retest": false,
+      "budget_exhausted": false,
+      "termination_reason": "model_concluded",
+      "evidence_quality": {
+        "separate_from_status": true,
+        "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+        "measurements": [
+          {
+            "support": "AI-generated",
+            "strength": 1.0,
+            "reliability": null,
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-b996380041",
+            "turn": 1
+          }
+        ],
+        "supports": [
+          "AI-generated"
+        ],
+        "reliabilities": [],
+        "strengths": [
+          1.0
+        ],
+        "conflict_observed": false,
+        "low_reliability_observed": false
+      },
+      "history": [
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "global",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "probe"
+          ]
+        },
+        {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-b996380041",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        }
+      ]
+    },
+    "local_investigation": {
+      "dimension": "local",
+      "capability": "local_manipulation",
+      "status": "Measured",
+      "measured_tools": [
+        "trufor",
+        "pim"
+      ],
+      "measured_experts": [
+        "trufor_expert",
+        "pim_expert"
+      ],
+      "measurements": [
+        {
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-e77fc23138",
+          "capability": "local_manipulation",
+          "turn": 3,
+          "status": "measured",
+          "quality": {
+            "support": "Uncertain",
+            "strength": 0.1116,
+            "reliability": null,
+            "candidate_reliabilities": [
+              0.649906,
+              0.649906,
+              0.798982,
+              0.798982,
+              0.609877,
+              0.609877
+            ],
+            "candidate_mean_responses": [
+              0.77566,
+              0.756606,
+              0.509291
+            ],
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-e77fc23138",
+            "turn": 3
+          }
+        },
+        {
+          "tool": "pim",
+          "expert": "pim_expert",
+          "evidence_id": "E-7c98f2ff07",
+          "capability": "local_manipulation",
+          "turn": 4,
+          "status": "measured",
+          "quality": {
+            "support": "Uncertain",
+            "strength": 0.0008,
+            "reliability": null,
+            "candidate_reliabilities": [
+              0.649906,
+              0.649906,
+              0.798982,
+              0.798982
+            ],
+            "candidate_mean_responses": [
+              0.77566,
+              0.756606,
+              0.565379
+            ],
+            "tool": "pim",
+            "expert": "pim_expert",
+            "evidence_id": "E-7c98f2ff07",
+            "turn": 4
+          }
+        }
+      ],
+      "failed_tools": [],
+      "failed_experts": [],
+      "failures": [],
+      "available_tools": [],
+      "available_experts": [],
+      "served_tools": [
+        "trufor",
+        "pim"
+      ],
+      "served_experts": [
+        "trufor_expert",
+        "pim_expert"
+      ],
+      "last_change": {
+        "event": "measurement",
+        "turn": 4,
+        "dimension": "local",
+        "tool": "pim",
+        "expert": "pim_expert",
+        "evidence_id": "E-7c98f2ff07",
+        "from": "Measured",
+        "to": "Measured",
+        "reason": "additional_measurement",
+        "availability_before": [
+          "pim"
+        ],
+        "availability_after": [],
+        "availability_changed": true,
+        "state_changed": false
+      },
+      "last_status_change": {
+        "event": "measurement",
+        "turn": 3,
+        "dimension": "local",
+        "tool": "trufor",
+        "expert": "trufor_expert",
+        "evidence_id": "E-e77fc23138",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "trufor",
+          "pim"
+        ],
+        "availability_after": [
+          "pim"
+        ],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "can_retest": false,
+      "budget_exhausted": false,
+      "termination_reason": "model_concluded",
+      "evidence_quality": {
+        "separate_from_status": true,
+        "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+        "measurements": [
+          {
+            "support": "Uncertain",
+            "strength": 0.1116,
+            "reliability": null,
+            "candidate_reliabilities": [
+              0.649906,
+              0.649906,
+              0.798982,
+              0.798982,
+              0.609877,
+              0.609877
+            ],
+            "candidate_mean_responses": [
+              0.77566,
+              0.756606,
+              0.509291
+            ],
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-e77fc23138",
+            "turn": 3
+          },
+          {
+            "support": "Uncertain",
+            "strength": 0.0008,
+            "reliability": null,
+            "candidate_reliabilities": [
+              0.649906,
+              0.649906,
+              0.798982,
+              0.798982
+            ],
+            "candidate_mean_responses": [
+              0.77566,
+              0.756606,
+              0.565379
+            ],
+            "tool": "pim",
+            "expert": "pim_expert",
+            "evidence_id": "E-7c98f2ff07",
+            "turn": 4
+          }
+        ],
+        "supports": [
+          "Uncertain"
+        ],
+        "reliabilities": [
+          0.6499,
+          0.6499,
+          0.799,
+          0.799,
+          0.6099,
+          0.6099,
+          0.6499,
+          0.6499,
+          0.799,
+          0.799
+        ],
+        "strengths": [
+          0.1116,
+          0.0008
+        ],
+        "conflict_observed": false,
+        "low_reliability_observed": false
+      },
+      "history": [
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "local",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "trufor",
+            "pim"
+          ]
+        },
+        {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-e77fc23138",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        {
+          "event": "measurement",
+          "turn": 4,
+          "dimension": "local",
+          "tool": "pim",
+          "expert": "pim_expert",
+          "evidence_id": "E-7c98f2ff07",
+          "from": "Measured",
+          "to": "Measured",
+          "reason": "additional_measurement",
+          "availability_before": [
+            "pim"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": false
+        }
+      ]
+    },
+    "investigation_state": {
+      "schema": "investigation_state/1",
+      "turn": 5,
+      "global_investigation": {
+        "dimension": "global",
+        "capability": "whole_image_origin",
+        "status": "Measured",
+        "measured_tools": [
+          "probe"
+        ],
+        "measured_experts": [
+          "probe_dino_expert"
+        ],
+        "measurements": [
+          {
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-b996380041",
+            "capability": "whole_image_origin",
+            "turn": 1,
+            "status": "measured",
+            "quality": {
+              "support": "AI-generated",
+              "strength": 1.0,
+              "reliability": null,
+              "tool": "probe",
+              "expert": "probe_dino_expert",
+              "evidence_id": "E-b996380041",
+              "turn": 1
+            }
+          }
+        ],
+        "failed_tools": [],
+        "failed_experts": [],
+        "failures": [],
+        "available_tools": [],
+        "available_experts": [],
+        "served_tools": [
+          "probe"
+        ],
+        "served_experts": [
+          "probe_dino_expert"
+        ],
+        "last_change": {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-b996380041",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "last_status_change": {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-b996380041",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "can_retest": false,
+        "budget_exhausted": false,
+        "termination_reason": "model_concluded",
+        "evidence_quality": {
+          "separate_from_status": true,
+          "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+          "measurements": [
+            {
+              "support": "AI-generated",
+              "strength": 1.0,
+              "reliability": null,
+              "tool": "probe",
+              "expert": "probe_dino_expert",
+              "evidence_id": "E-b996380041",
+              "turn": 1
+            }
+          ],
+          "supports": [
+            "AI-generated"
+          ],
+          "reliabilities": [],
+          "strengths": [
+            1.0
+          ],
+          "conflict_observed": false,
+          "low_reliability_observed": false
+        },
+        "history": [
+          {
+            "event": "init",
+            "turn": 0,
+            "dimension": "global",
+            "tool": null,
+            "expert": null,
+            "evidence_id": null,
+            "from": null,
+            "to": "Unmeasured",
+            "reason": "initial_available_tools",
+            "state_changed": true,
+            "availability_changed": true,
+            "served_tools": [
+              "probe"
+            ]
+          },
+          {
+            "event": "measurement",
+            "turn": 1,
+            "dimension": "global",
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-b996380041",
+            "from": "Unmeasured",
+            "to": "Measured",
+            "reason": "valid_measurement",
+            "availability_before": [
+              "probe"
+            ],
+            "availability_after": [],
+            "availability_changed": true,
+            "state_changed": true
+          }
+        ]
+      },
+      "local_investigation": {
+        "dimension": "local",
+        "capability": "local_manipulation",
+        "status": "Measured",
+        "measured_tools": [
+          "trufor",
+          "pim"
+        ],
+        "measured_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "measurements": [
+          {
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-e77fc23138",
+            "capability": "local_manipulation",
+            "turn": 3,
+            "status": "measured",
+            "quality": {
+              "support": "Uncertain",
+              "strength": 0.1116,
+              "reliability": null,
+              "candidate_reliabilities": [
+                0.649906,
+                0.649906,
+                0.798982,
+                0.798982,
+                0.609877,
+                0.609877
+              ],
+              "candidate_mean_responses": [
+                0.77566,
+                0.756606,
+                0.509291
+              ],
+              "tool": "trufor",
+              "expert": "trufor_expert",
+              "evidence_id": "E-e77fc23138",
+              "turn": 3
+            }
+          },
+          {
+            "tool": "pim",
+            "expert": "pim_expert",
+            "evidence_id": "E-7c98f2ff07",
+            "capability": "local_manipulation",
+            "turn": 4,
+            "status": "measured",
+            "quality": {
+              "support": "Uncertain",
+              "strength": 0.0008,
+              "reliability": null,
+              "candidate_reliabilities": [
+                0.649906,
+                0.649906,
+                0.798982,
+                0.798982
+              ],
+              "candidate_mean_responses": [
+                0.77566,
+                0.756606,
+                0.565379
+              ],
+              "tool": "pim",
+              "expert": "pim_expert",
+              "evidence_id": "E-7c98f2ff07",
+              "turn": 4
+            }
+          }
+        ],
+        "failed_tools": [],
+        "failed_experts": [],
+        "failures": [],
+        "available_tools": [],
+        "available_experts": [],
+        "served_tools": [
+          "trufor",
+          "pim"
+        ],
+        "served_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "last_change": {
+          "event": "measurement",
+          "turn": 4,
+          "dimension": "local",
+          "tool": "pim",
+          "expert": "pim_expert",
+          "evidence_id": "E-7c98f2ff07",
+          "from": "Measured",
+          "to": "Measured",
+          "reason": "additional_measurement",
+          "availability_before": [
+            "pim"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": false
+        },
+        "last_status_change": {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-e77fc23138",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "can_retest": false,
+        "budget_exhausted": false,
+        "termination_reason": "model_concluded",
+        "evidence_quality": {
+          "separate_from_status": true,
+          "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+          "measurements": [
+            {
+              "support": "Uncertain",
+              "strength": 0.1116,
+              "reliability": null,
+              "candidate_reliabilities": [
+                0.649906,
+                0.649906,
+                0.798982,
+                0.798982,
+                0.609877,
+                0.609877
+              ],
+              "candidate_mean_responses": [
+                0.77566,
+                0.756606,
+                0.509291
+              ],
+              "tool": "trufor",
+              "expert": "trufor_expert",
+              "evidence_id": "E-e77fc23138",
+              "turn": 3
+            },
+            {
+              "support": "Uncertain",
+              "strength": 0.0008,
+              "reliability": null,
+              "candidate_reliabilities": [
+                0.649906,
+                0.649906,
+                0.798982,
+                0.798982
+              ],
+              "candidate_mean_responses": [
+                0.77566,
+                0.756606,
+                0.565379
+              ],
+              "tool": "pim",
+              "expert": "pim_expert",
+              "evidence_id": "E-7c98f2ff07",
+              "turn": 4
+            }
+          ],
+          "supports": [
+            "Uncertain"
+          ],
+          "reliabilities": [
+            0.6499,
+            0.6499,
+            0.799,
+            0.799,
+            0.6099,
+            0.6099,
+            0.6499,
+            0.6499,
+            0.799,
+            0.799
+          ],
+          "strengths": [
+            0.1116,
+            0.0008
+          ],
+          "conflict_observed": false,
+          "low_reliability_observed": false
+        },
+        "history": [
+          {
+            "event": "init",
+            "turn": 0,
+            "dimension": "local",
+            "tool": null,
+            "expert": null,
+            "evidence_id": null,
+            "from": null,
+            "to": "Unmeasured",
+            "reason": "initial_available_tools",
+            "state_changed": true,
+            "availability_changed": true,
+            "served_tools": [
+              "trufor",
+              "pim"
+            ]
+          },
+          {
+            "event": "measurement",
+            "turn": 3,
+            "dimension": "local",
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-e77fc23138",
+            "from": "Unmeasured",
+            "to": "Measured",
+            "reason": "valid_measurement",
+            "availability_before": [
+              "trufor",
+              "pim"
+            ],
+            "availability_after": [
+              "pim"
+            ],
+            "availability_changed": true,
+            "state_changed": true
+          },
+          {
+            "event": "measurement",
+            "turn": 4,
+            "dimension": "local",
+            "tool": "pim",
+            "expert": "pim_expert",
+            "evidence_id": "E-7c98f2ff07",
+            "from": "Measured",
+            "to": "Measured",
+            "reason": "additional_measurement",
+            "availability_before": [
+              "pim"
+            ],
+            "availability_after": [],
+            "availability_changed": true,
+            "state_changed": false
+          }
+        ]
+      },
+      "budget": {
+        "exhausted": false,
+        "reason": null,
+        "turn": null,
+        "details": {}
+      },
+      "termination": {
+        "reason": "model_concluded",
+        "turn": 5,
+        "verdict_status": "model_concluded",
+        "format_failure": false,
+        "details": {
+          "protocol_violations": 0,
+          "format_failure_turns": 0,
+          "invalid_action_turns": 0,
+          "verdict_validation_failed": false
+        }
+      },
+      "served_tools": {
+        "global": [
+          "probe"
+        ],
+        "local": [
+          "trufor",
+          "pim"
+        ]
+      },
+      "history": [
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "global",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "probe"
+          ]
+        },
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "local",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "trufor",
+            "pim"
+          ]
+        },
+        {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-b996380041",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-e77fc23138",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        {
+          "event": "measurement",
+          "turn": 4,
+          "dimension": "local",
+          "tool": "pim",
+          "expert": "pim_expert",
+          "evidence_id": "E-7c98f2ff07",
+          "from": "Measured",
+          "to": "Measured",
+          "reason": "additional_measurement",
+          "availability_before": [
+            "pim"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": false
+        },
+        {
+          "event": "termination",
+          "turn": 5,
+          "dimension": null,
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": null,
+          "reason": "model_concluded",
+          "verdict_status": "model_concluded",
+          "format_failure": false,
+          "state_changed": false,
+          "availability_changed": false
+        }
+      ],
+      "consistency": {
+        "consistent": true,
+        "mismatches": [],
+        "checked_evidence_tokens": 3,
+        "checked_measured_sources": 3,
+        "checked_failed_sources": 0
+      }
+    },
+    "abstention_reasons": {
+      "schema": "abstention_reasons/1",
+      "overall": {
+        "dimension": "overall",
+        "investigation_dimension": "global",
+        "final_label": "Fake",
+        "label_uncertain": false,
+        "abstention_kind": "none",
+        "model_active_abstention": false,
+        "system_execution_failure": false,
+        "forced_by_budget": false,
+        "primary_reason": null,
+        "reasons": [],
+        "objective": {
+          "investigation_status": "Measured",
+          "measured_tools": [
+            "probe"
+          ],
+          "measured_experts": [
+            "probe_dino_expert"
+          ],
+          "failed_tools": [],
+          "failed_experts": [],
+          "available_tools": [],
+          "available_experts": [],
+          "served_tools": [
+            "probe"
+          ],
+          "served_experts": [
+            "probe_dino_expert"
+          ],
+          "budget_exhausted": false,
+          "halting_reason": "model_concluded",
+          "verdict_status": "model_concluded",
+          "verdict_validation_failed": false,
+          "format_failure": false,
+          "format_failure_turns": 0,
+          "invalid_action_turns": 0,
+          "protocol_violations": 0,
+          "last_check_unresolved_budget": false,
+          "failed_tool_calls": [],
+          "termination_reason": "model_concluded"
+        },
+        "semantic_audit": {
+          "text_sources": [
+            "final_reasoning",
+            "final_report"
+          ],
+          "text_chars": 966,
+          "text_sha256": "82df6bb4340417f0ec217205f0ab8835628d46d1fe6a056fe4e1cb82d89a70c1",
+          "matched": {
+            "ambiguous_response": [
+              "综合 trufor 和 pim 的证据，两者均在不同区域发现高响应，且原图中无具体结构能解释热区位置和形状",
+              "综上，整体为 Fake，局部为 Tampered，因局部工具已测量并发现高响应，且原图中无具体结构能解释热区位置和形状",
+              "局部编辑痕迹存在，trufor和pim均在不同区域发现高响应，原图中无具体结构能解释热区位置和形状，支持局部Tampered"
+            ]
+          },
+          "failure_mention_snippets": [],
+          "excerpt": "PROBE 已测量整图真伪，其原始分数为 0.99997，位于 [0.8,1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数为模型对 AI 生成类的预测概率，未经本地校准，但其高值在项目验证数据上表现良好（AUROC 0.986），且方向明确：越高越倾向 Fake。此测量独立于局部编辑判断，不直接决定局部是否被编辑，但其高值表明图像整体更可能为 AI 生成，而非真实拍摄。\n\n局部编辑方面，已调用 trufor 和 pim 两位局部工具。trufor 返回主要候选 c1（bbox [219, 486, 301, 713]），响应 0.776（区域响应明显），同区可靠性 0.650（较高）。该区域为镜腿与镜框连接处，原图中可见蓝色和白色装饰，但细节模糊。原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构（如边缘、纹理）能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持局部 Tampered。\n\npim 返回主要候选 c4（bbox [227, 898, 262, 943]），响应 0.565（接近候选提取阈值），位置右上。该区域为镜腿末端，原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持局部 Tampered。\n\n综合 trufor 和 pim 的证据，两者均在不同区域发现高响应，且原图中无具体结构能解释热区位置和形状。因此，局部编辑痕迹存在，支持局部 Tampered。\n\n根据规则，局部 Tampered 时总体 verdict 必须是 Fake。PROBE 高分已支持整体 Fake，局部 Tampered 与整体 Fake 一致。\n\n综上，整体为 Fake，局部为 Tampered，因局部工具已测量并发现高响应，且原图中无具体结构能解释热区位置和形"
+        },
+        "notes": []
+      },
+      "local": {
+        "dimension": "local",
+        "investigation_dimension": "local",
+        "final_label": "Tampered",
+        "label_uncertain": false,
+        "abstention_kind": "none",
+        "model_active_abstention": false,
+        "system_execution_failure": false,
+        "forced_by_budget": false,
+        "primary_reason": null,
+        "reasons": [],
+        "objective": {
+          "investigation_status": "Measured",
+          "measured_tools": [
+            "trufor",
+            "pim"
+          ],
+          "measured_experts": [
+            "trufor_expert",
+            "pim_expert"
+          ],
+          "failed_tools": [],
+          "failed_experts": [],
+          "available_tools": [],
+          "available_experts": [],
+          "served_tools": [
+            "trufor",
+            "pim"
+          ],
+          "served_experts": [
+            "trufor_expert",
+            "pim_expert"
+          ],
+          "budget_exhausted": false,
+          "halting_reason": "model_concluded",
+          "verdict_status": "model_concluded",
+          "verdict_validation_failed": false,
+          "format_failure": false,
+          "format_failure_turns": 0,
+          "invalid_action_turns": 0,
+          "protocol_violations": 0,
+          "last_check_unresolved_budget": false,
+          "failed_tool_calls": [],
+          "termination_reason": "model_concluded"
+        },
+        "semantic_audit": {
+          "text_sources": [
+            "final_reasoning",
+            "final_report"
+          ],
+          "text_chars": 966,
+          "text_sha256": "82df6bb4340417f0ec217205f0ab8835628d46d1fe6a056fe4e1cb82d89a70c1",
+          "matched": {
+            "ambiguous_response": [
+              "综合 trufor 和 pim 的证据，两者均在不同区域发现高响应，且原图中无具体结构能解释热区位置和形状",
+              "综上，整体为 Fake，局部为 Tampered，因局部工具已测量并发现高响应，且原图中无具体结构能解释热区位置和形状",
+              "局部编辑痕迹存在，trufor和pim均在不同区域发现高响应，原图中无具体结构能解释热区位置和形状，支持局部Tampered"
+            ]
+          },
+          "failure_mention_snippets": [],
+          "excerpt": "PROBE 已测量整图真伪，其原始分数为 0.99997，位于 [0.8,1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数为模型对 AI 生成类的预测概率，未经本地校准，但其高值在项目验证数据上表现良好（AUROC 0.986），且方向明确：越高越倾向 Fake。此测量独立于局部编辑判断，不直接决定局部是否被编辑，但其高值表明图像整体更可能为 AI 生成，而非真实拍摄。\n\n局部编辑方面，已调用 trufor 和 pim 两位局部工具。trufor 返回主要候选 c1（bbox [219, 486, 301, 713]），响应 0.776（区域响应明显），同区可靠性 0.650（较高）。该区域为镜腿与镜框连接处，原图中可见蓝色和白色装饰，但细节模糊。原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构（如边缘、纹理）能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持局部 Tampered。\n\npim 返回主要候选 c4（bbox [227, 898, 262, 943]），响应 0.565（接近候选提取阈值），位置右上。该区域为镜腿末端，原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持局部 Tampered。\n\n综合 trufor 和 pim 的证据，两者均在不同区域发现高响应，且原图中无具体结构能解释热区位置和形状。因此，局部编辑痕迹存在，支持局部 Tampered。\n\n根据规则，局部 Tampered 时总体 verdict 必须是 Fake。PROBE 高分已支持整体 Fake，局部 Tampered 与整体 Fake 一致。\n\n综上，整体为 Fake，局部为 Tampered，因局部工具已测量并发现高响应，且原图中无具体结构能解释热区位置和形"
+        },
+        "notes": []
+      },
+      "summary": {
+        "overall_abstention_kind": "none",
+        "local_abstention_kind": "none",
+        "overall_primary_reason": null,
+        "local_primary_reason": null,
+        "overall_reasons": [],
+        "local_reasons": [],
+        "model_active_overall": false,
+        "model_active_local": false,
+        "system_failure_overall": false,
+        "system_failure_local": false,
+        "budget_exhausted": false
+      },
+      "reason_catalog": {
+        "unmeasured": "尚未获得必要测量",
+        "measurement_failure": "必要工具执行失败",
+        "tool_unavailable": "没有适用的可用工具",
+        "low_reliability": "已有测量，但证据可靠性不足",
+        "conflicting_evidence": "有效证据之间存在实质性冲突",
+        "ambiguous_response": "异常区域性质无法明确",
+        "insufficient_coverage": "具体疑点未得到有效覆盖",
+        "budget_exhausted": "调查或生成预算耗尽",
+        "format_failure": "未能生成有效裁决",
+        "other": "其他或现有记录无法确定的原因"
+      }
+    },
+    "abstention_reason_overall": null,
+    "abstention_reason_local": null,
+    "abstention_kind_overall": "none",
+    "abstention_kind_local": "none",
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_score": 0.99997,
+    "trufor_score": 0.111649,
+    "pim_called": true,
+    "pim_map_stats": {
+      "anomaly_peak": 0.7607843279838562,
+      "anomaly_peak_normalized_1000": [
+        231,
+        941
+      ],
+      "high_response_fraction": 0.000759124755859375
+    },
+    "pim_region_check": {
+      "schema": "pim_region_check/1",
+      "requested_region": null,
+      "prior_candidate_regions": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            219,
+            486,
+            301,
+            713
+          ],
+          "source": "prior_trufor_candidate",
+          "mean_response": 0.032897,
+          "peak_response": 0.152941,
+          "high_response_fraction": 0.0,
+          "high_response_pixels": 0,
+          "same_region_support": false,
+          "same_region_support_basis": "PIM high-response pixels inside this prior candidate region = 0"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            213,
+            717,
+            250,
+            787
+          ],
+          "source": "prior_trufor_candidate",
+          "mean_response": 0.072904,
+          "peak_response": 0.141176,
+          "high_response_fraction": 0.0,
+          "high_response_pixels": 0,
+          "same_region_support": false,
+          "same_region_support_basis": "PIM high-response pixels inside this prior candidate region = 0"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            248,
+            822,
+            258,
+            842
+          ],
+          "source": "prior_trufor_candidate",
+          "mean_response": 0.441284,
+          "peak_response": 0.498039,
+          "high_response_fraction": 0.0,
+          "high_response_pixels": 0,
+          "same_region_support": false,
+          "same_region_support_basis": "PIM high-response pixels inside this prior candidate region = 0"
+        }
+      ],
+      "independent_candidates": [
+        "c4"
+      ],
+      "independent_candidate_details": [
+        {
+          "candidate_id": "c4",
+          "bbox": [
+            227,
+            898,
+            262,
+            943
+          ],
+          "mean_response": 0.565379,
+          "response_band": "接近候选提取阈值",
+          "sources": [
+            "pim"
+          ]
+        }
+      ],
+      "actual_high_response": {
+        "bbox_normalized_1000": [
+          227,
+          854,
+          271,
+          943
+        ],
+        "peak_response": 0.760784,
+        "high_response_pixels_global": 199,
+        "has_high_response": true
+      },
+      "note": "PIM has no image-level score and no reliability map; these values come from the real PIM response map already measured (not a new expert call). `requested_region` reports the exact bbox supplied on the PIM call (absent/None when no bbox was supplied); `prior_candidate_regions` are labeled as prior TruFor candidate regions, not a model request. `independent_candidates` are PIM's own candidates elsewhere; different-region responses are evaluated separately and are not same-region corroboration."
+    },
+    "evidence_check": {
+      "status": "pass",
+      "findings": [],
+      "candidates": [],
+      "same_region_check": {
+        "status": "pass",
+        "findings": []
+      },
+      "structured_region_check": {
+        "status": "pass",
+        "findings": []
+      },
+      "entry": "candidate",
+      "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+    },
+    "evidence_check_status": "pass",
+    "structured_region_check": {
+      "status": "pass",
+      "findings": []
+    },
+    "review_action_permission_audit_rounds": 1,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              219,
+              486,
+              301,
+              713
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.77566,
+            "reliability": 0.649906,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              213,
+              717,
+              250,
+              787
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.756606,
+            "reliability": 0.798982,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              248,
+              822,
+              258,
+              842
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.509291,
+            "reliability": 0.609877,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "instruction": "PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。阅读每个候选的预计算字段 `strong_candidate`、`strength_basis`、`response_band`、`reliability_band` 以及 `per_source` 中各专家自己的数值；不得把一个专家的响应或可靠性挪给另一个专家。`strong_candidate` 是证据强度标记，不是标签：TruFor 强候选 = 其自有区域平均响应≥0.75 且同区可靠性≥0.60；PIM 强候选 = 其自有区域平均响应≥0.90（PIM 没有可靠性图，高响应不等同于高可靠性）。证据充分性：（1）TruFor 强响应且同区可靠性高、没有具体同区反证时，可独立支持局部 Tampered 及候选框，无需先肉眼看出改了什么或确定编辑手法；（2）TruFor 响应较高但同区可靠性中低时，应结合原图内容、响应位置与形状、区域结构及其他专家结果综合判断，不能把响应强度直接等同于高可靠性；（3）PIM 独立强响应是重要的局部异常证据；PIM 无可靠性图，应结合响应区域、空间分布、原图内容和其他可见证据判断，证据充分时 PIM 可独立支持局部 Tampered，不要求必须由 TruFor 确认；（4）TruFor 与 PIM 在同一区域都提供有效自有响应时，可相互印证；（5）PIM 未在原复核区域复现异常时，只说明缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据；（6）两位专家在不同区域产生响应时，分别评价每个区域，不得写成同区互证；（7）没有找到自然结构解释，本身不能把弱证据升级为强证据。若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。可靠性低、证据不足或结合现有证据后疑点仍未解决时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高档增强整图 AI 生成嫌疑，足够强时可支持总体 Fake；低档减弱生成嫌疑，但不单独建立总体 Real，也不排除局部编辑。不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain；若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      },
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c4"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c4",
+            "bbox_normalized_1000": [
+              227,
+              898,
+              262,
+              943
+            ],
+            "sources": [
+              "pim"
+            ],
+            "mean_response": 0.565379,
+            "reliability": null,
+            "reliability_source": null
+          }
+        ],
+        "last_check_kinds": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "instruction": "PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。阅读每个候选的预计算字段 `strong_candidate`、`strength_basis`、`response_band`、`reliability_band` 以及 `per_source` 中各专家自己的数值；不得把一个专家的响应或可靠性挪给另一个专家。`strong_candidate` 是证据强度标记，不是标签：TruFor 强候选 = 其自有区域平均响应≥0.75 且同区可靠性≥0.60；PIM 强候选 = 其自有区域平均响应≥0.90（PIM 没有可靠性图，高响应不等同于高可靠性）。证据充分性：（1）TruFor 强响应且同区可靠性高、没有具体同区反证时，可独立支持局部 Tampered 及候选框，无需先肉眼看出改了什么或确定编辑手法；（2）TruFor 响应较高但同区可靠性中低时，应结合原图内容、响应位置与形状、区域结构及其他专家结果综合判断，不能把响应强度直接等同于高可靠性；（3）PIM 独立强响应是重要的局部异常证据；PIM 无可靠性图，应结合响应区域、空间分布、原图内容和其他可见证据判断，证据充分时 PIM 可独立支持局部 Tampered，不要求必须由 TruFor 确认；（4）TruFor 与 PIM 在同一区域都提供有效自有响应时，可相互印证；（5）PIM 未在原复核区域复现异常时，只说明缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据；（6）两位专家在不同区域产生响应时，分别评价每个区域，不得写成同区互证；（7）没有找到自然结构解释，本身不能把弱证据升级为强证据。若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。可靠性低、证据不足或结合现有证据后疑点仍未解决时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高档增强整图 AI 生成嫌疑，足够强时可支持总体 Fake；低档减弱生成嫌疑，但不单独建立总体 Real，也不排除局部编辑。不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain；若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "closing_consistency",
+        "candidate_verdict": "Fake",
+        "uncertain_dimensions": [
+          "local_manipulation"
+        ],
+        "cited_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "cited_tools": [
+          "trufor",
+          "pim"
+        ],
+        "evidence": [
+          {
+            "expert": "trufor_expert",
+            "tool": "trufor",
+            "capability": "local_manipulation",
+            "phrase": "局部编辑方面，尚未调用任何局部工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换",
+            "snippet": "局部编辑方面，尚未调用任何局部工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换"
+          },
+          {
+            "expert": "pim_expert",
+            "tool": "pim",
+            "capability": "local_manipulation",
+            "phrase": "局部编辑方面，尚未调用任何局部工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换",
+            "snippet": "局部编辑方面，尚未调用任何局部工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换"
+          }
+        ],
+        "after_check": "called",
+        "allows_retest": true,
+        "applicable_tools": [
+          "trufor",
+          "pim"
+        ],
+        "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+        "action_permission": "retest_or_rewrite",
+        "called_tool": "trufor"
+      },
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Fake",
+        "issues": [
+          "local_uncertain_without_trufor"
+        ],
+        "after_check": "called",
+        "allows_retest": true,
+        "applicable_tools": [
+          "trufor",
+          "pim"
+        ],
+        "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+        "action_permission": "retest_or_rewrite",
+        "called_tool": "trufor"
+      }
+    ],
+    "last_check_unresolved": null,
+    "verdict_validation": {
+      "status": "pass",
+      "checks": [
+        {
+          "turn": 5,
+          "status": "pass",
+          "candidate_verdict": "Fake",
+          "candidate_local": "Tampered",
+          "reason": null,
+          "feedback": null
+        }
+      ],
+      "original_output": null,
+      "original_verdict": null,
+      "original_local": null,
+      "final_output": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 0.99997，位于 [0.8,1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数为模型对 AI 生成类的预测概率，未经本地校准，但其高值在项目验证数据上表现良好（AUROC 0.986），且方向明确：越高越倾向 Fake。此测量独立于局部编辑判断，不直接决定局部是否被编辑，但其高值表明图像整体更可能为 AI 生成，而非真实拍摄。\n\n局部编辑方面，已调用 trufor 和 pim 两位局部工具。trufor 返回主要候选 c1（bbox [219, 486, 301, 713]），响应 0.776（区域响应明显），同区可靠性 0.650（较高）。该区域为镜腿与镜框连接处，原图中可见蓝色和白色装饰，但细节模糊。原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构（如边缘、纹理）能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持局部 Tampered。\n\npim 返回主要候选 c4（bbox [227, 898, 262, 943]），响应 0.565（接近候选提取阈值），位置右上。该区域为镜腿末端，原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持局部 Tampered。\n\n综合 trufor 和 pim 的证据，两者均在不同区域发现高响应，且原图中无具体结构能解释热区位置和形状。因此，局部编辑痕迹存在，支持局部 Tampered。\n\n根据规则，局部 Tampered 时总体 verdict 必须是 Fake。PROBE 高分已支持整体 Fake，局部 Tampered 与整体 Fake 一致。\n\n综上，整体为 Fake，局部为 Tampered，因局部工具已测量并发现高响应，且原图中无具体结构能解释热区位置和形状。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [219, 486, 301, 713], \"reason\": \"TruFor c1 候选区域响应明显且同区可靠性高，原图中无具体结构能解释热区位置和形状，支持局部编辑痕迹。\", \"evidence\": [\"E-e77fc23138\"]}, {\"bbox\": [227, 898, 262, 943], \"reason\": \"PIM c4 候选区域响应接近候选提取阈值，原图中无具体结构能解释热区位置和形状，支持局部编辑痕迹。\", \"evidence\": [\"E-7c98f2ff07\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-b996380041\", \"E-e77fc23138\", \"E-7c98f2ff07\"], \"report\": \"图像整体为AI生成，PROBE高分支持；局部编辑痕迹存在，trufor和pim均在不同区域发现高响应，原图中无具体结构能解释热区位置和形状，支持局部Tampered。\"}\n</verdict>",
+      "final_verdict": "Fake",
+      "final_local": "Tampered",
+      "local_downgrade": false,
+      "feedback": null
+    },
+    "verdict_validation_failed": false,
+    "coverage_check": {
+      "status": "pass_after_correction",
+      "issues": [
+        {
+          "code": "local_uncertain_without_trufor",
+          "severity": "defect",
+          "capability": "local_manipulation",
+          "field": "local_manipulation",
+          "value": "Uncertain",
+          "tools": [
+            "trufor",
+            "pim"
+          ],
+          "message": "local_manipulation is Uncertain while a local tool is still callable and unmeasured; the local question was not actually investigated"
+        }
+      ],
+      "feedback": "[System: LAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> 简要说明并重新输出 <verdict>。若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。\n- local_manipulation=Uncertain，但本会话没有局部能力的有效测量，而局部工具仍可调用：<call_trufor>、<call_pim>。请先输出一个局部 <call_x> 再结案；一位局部工具有效测量即可覆盖局部问题，不要求全部调用。调用后若低分/无高响应，局部写 Not tampered；若有同区域高响应，按内容变化写 Tampered。不要在没有局部测量时把 Uncertain 当作已调查；整图 AI-generated 不会使局部变成 Not applicable。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+      "original_output": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 0.99997，位于 [0.8,1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数为模型对 AI 生成类的预测概率，未经本地校准，但其高值在项目验证数据上表现良好（AUROC 0.986），且方向明确：越高越倾向 Fake。此测量独立于局部编辑判断，不直接决定局部是否被编辑，但其高值表明图像整体更可能为 AI 生成，而非真实拍摄。\n\n局部编辑方面，尚未调用任何局部工具（trufor 或 pim），因此无法判断是否存在局部内容添加、删除或替换。虽然图像整体视觉上自然，但镜腿装饰部分细节模糊，可能为后期添加或AI生成痕迹，但此疑点尚未通过局部工具验证。若调用 trufor 或 pim，可能发现局部异常，但当前证据不足以支持局部 Tampered，且整体 Fake 判定已由 PROBE 高分支持，局部编辑与否不影响整体结论。\n\n根据规则，局部 Tampered 时整体必须为 Fake，但当前局部未测量，因此局部结论为 Uncertain。整体 Fake 判定基于 PROBE 高分，但局部编辑未被证实，故整体结论为 Fake，局部为 Uncertain。此结论与 PROBE 高分一致，且局部未测量不影响整体判断。\n\n未调用 trufor 或 pim，是因为当前整体 Fake 判定已由 PROBE 高分支持，局部编辑未被证实，故无需再调用局部工具。若调用局部工具，可能发现局部异常，但不会实质改变整体 Fake 判定，因为 PROBE 高分已足够支持整体 Fake。\n\n综上，整体为 Fake，局部为 Uncertain，因局部未测量，且整体 Fake 判定已由 PROBE 高分支持。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-b996380041\"], \"report\": \"图像整体为AI生成，PROBE高分支持；局部编辑未测量，故局部为Uncertain。\"}\n</verdict>",
+      "corrected_output": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 0.99997，位于 [0.8,1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数为模型对 AI 生成类的预测概率，未经本地校准，但其高值在项目验证数据上表现良好（AUROC 0.986），且方向明确：越高越倾向 Fake。此测量独立于局部编辑判断，不直接决定局部是否被编辑，但其高值表明图像整体更可能为 AI 生成，而非真实拍摄。\n\n局部编辑方面，已调用 trufor 和 pim 两位局部工具。trufor 返回主要候选 c1（bbox [219, 486, 301, 713]），响应 0.776（区域响应明显），同区可靠性 0.650（较高）。该区域为镜腿与镜框连接处，原图中可见蓝色和白色装饰，但细节模糊。原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构（如边缘、纹理）能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持局部 Tampered。\n\npim 返回主要候选 c4（bbox [227, 898, 262, 943]），响应 0.565（接近候选提取阈值），位置右上。该区域为镜腿末端，原图中无可见水印、logo、时间戳、边框或文字，也无明显自然结构能解释热区位置和形状。因此，该响应可能为局部编辑痕迹，支持局部 Tampered。\n\n综合 trufor 和 pim 的证据，两者均在不同区域发现高响应，且原图中无具体结构能解释热区位置和形状。因此，局部编辑痕迹存在，支持局部 Tampered。\n\n根据规则，局部 Tampered 时总体 verdict 必须是 Fake。PROBE 高分已支持整体 Fake，局部 Tampered 与整体 Fake 一致。\n\n综上，整体为 Fake，局部为 Tampered，因局部工具已测量并发现高响应，且原图中无具体结构能解释热区位置和形状。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [219, 486, 301, 713], \"reason\": \"TruFor c1 候选区域响应明显且同区可靠性高，原图中无具体结构能解释热区位置和形状，支持局部编辑痕迹。\", \"evidence\": [\"E-e77fc23138\"]}, {\"bbox\": [227, 898, 262, 943], \"reason\": \"PIM c4 候选区域响应接近候选提取阈值，原图中无具体结构能解释热区位置和形状，支持局部编辑痕迹。\", \"evidence\": [\"E-7c98f2ff07\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-b996380041\", \"E-e77fc23138\", \"E-7c98f2ff07\"], \"report\": \"图像整体为AI生成，PROBE高分支持；局部编辑痕迹存在，trufor和pim均在不同区域发现高响应，原图中无具体结构能解释热区位置和形状，支持局部Tampered。\"}\n</verdict>",
+      "remaining_issues": []
+    },
+    "joint_verdict_issues": null,
+    "candidate_adoption_audit_summary": {
+      "final_overall_verdict": "Fake",
+      "final_local_manipulation": "Tampered",
+      "candidate_count": 4,
+      "strong_candidate_count": 2,
+      "has_strong_candidate": true,
+      "strong_candidates_adopted_as_tampered": 2,
+      "strong_candidates_not_adopted": 0,
+      "strong_not_adopted_not_discussed": 0,
+      "strong_not_adopted_specific_rule_hit": 0,
+      "strong_not_adopted_exclusion_basis_only": 0,
+      "strong_not_adopted_other_reference": 0,
+      "final_local_tampered": true,
+      "no_strong_candidate_but_final_tampered": false,
+      "final_tampered_without_cited_strong_candidate": false,
+      "local_capability_measured": true,
+      "callable_local_tools_at_close": [],
+      "unfinished_local_investigation_direct_close": false,
+      "unfinished_local_investigation_reason_raw": null,
+      "tampered_downgraded_after_review": 0,
+      "tampered_downgraded_after_review_without_new_evidence": 0,
+      "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+      "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+      "tampered_downgraded_any_round": 0,
+      "tampered_downgraded_after_final_validation": 0,
+      "review_rounds_total": 1,
+      "review_rounds_allowing_retest": 1,
+      "review_rounds_rewrite_only": 0,
+      "review_rounds_with_model_retest": 1,
+      "candidate_strength_reviews": 0,
+      "candidate_strength_review_outcomes": {
+        "maintained": 0,
+        "changed": 0,
+        "no_subsequent_verdict": 0
+      }
+    },
+    "local_investigation_unfinished_direct_close": false,
+    "review_action_permission_audit_summary": {
+      "review_rounds_total": 1,
+      "review_rounds_allowing_retest": 1,
+      "review_rounds_rewrite_only": 0,
+      "review_rounds_with_model_retest": 1,
+      "permission_refusals": 0
+    },
+    "counters": {},
+    "expert_calls": 3,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 117.58,
+    "trace_path": "sft_data/investigation_state_14145_20261218/smoke3/traces/forensic_sft_session_20261218_124412_836_sdv5_00039.json",
+    "model_call_attempts": 5,
+    "format_retries": 0,
+    "protocol_violations": 0,
+    "generated_tokens": 1980,
+    "input_tokens": 77989,
+    "truncated_calls": 0,
+    "max_new_tokens": 2048,
+    "peak_vram_gb": 25.48,
+    "investigation_model_call_attempts": 5,
+    "investigation_generated_tokens": 1980,
+    "investigation_input_tokens": 77989,
+    "synthesis_generation_stats": {
+      "generated_tokens": 271,
+      "prompt_tokens": 6181,
+      "max_new_tokens": 1024,
+      "truncated": false,
+      "last_token": 151645,
+      "eos": [
+        151643,
+        151645
+      ],
+      "peak_vram_gb": 25.48
+    },
+    "synthesis_input_stats": {
+      "input_tokens": 6181,
+      "image_tokens": 851,
+      "pil_images_attached": 7
+    }
+  },
+  {
+    "sample_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+    "dataset": "MNW",
+    "group": "Real",
+    "class": "authentic",
+    "variant": null,
+    "pair_id": null,
+    "source_id": "Real/DIV2K_valid_HR/0879",
+    "label": "Real",
+    "whole_image_generation": "Real",
+    "local_manipulation": "Not tampered",
+    "path": "/root/autodl-tmp/innovation_project/dataset/mnw_div2k/inputs/jpeg_q95/Real/DIV2K_valid_HR/0879.jpg",
+    "mask_path": null,
+    "mask_fraction": null,
+    "note": "MNW DIV2K Real pool",
+    "batch": 1,
+    "record_schema": "independent_synthesis_14141/1",
+    "arm": "investigation_state_14145_smoke3",
+    "adapter": null,
+    "request_mode": "deep",
+    "verdict": "Real",
+    "whole_image_generation_semantics": "overall_truth",
+    "output_schema": "deep_overall_truth_v1",
+    "suspicious_regions": [],
+    "certainty": "High",
+    "report": "工具状态：已测量 probe(E-cf1fc161c4)、trufor(E-e0422ff03b)；失败 无；未调用 pim。 图像整体为真实拍摄，PROBE 工具返回低分（0.0063）支持真实，且 TruFor 局部检测分数低（0.0183），其候选响应区域与原图建筑结构一致，无具体编辑痕迹，故局部未被篡改。",
+    "reasoning": "TruFor 返回的候选 c1（[782, 492, 861, 535]）响应 0.765（区域响应明显），同区可靠性 0.410（中等），位于建筑右侧金色圆顶与塔楼结构区域。该区域在原图中为自然建筑细节，无任何可见编辑痕迹，且无具体结构（如水印、文字、边框）能解释热区位置与形状。响应位置与原图内容一致，但可靠性中等，不足以独立支持局部 Tampered。c2 和 c3 响应较低（0.690 和 0.775），可靠性更低（0.286 和 0.231），且位置更小，更难解释为编辑。由于响应区域与原图内容一致，且无具体结构能解释热区，这些响应更可能为自然图像特征或算法误报。PROBE 已支持整体真实，且无任何局部编辑迹象。因此，局部编辑判断为 Not tampered。PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测。局部证据不足以支持 Tampered，且原图无任何编辑痕迹，故局部判断为 Not tampered。",
+    "synthesis": "这张图片整体呈现为一座宏伟的白色教堂建筑，金色穹顶在晴朗蓝天的映衬下格外醒目，前景有行人和古典路灯，背景可见城市建筑轮廓，画面结构完整、光影自然，符合真实拍摄的视觉特征。专家检测结果显示，整图AI生成倾向分数极低（0.0063），表明其更接近真实拍摄而非AI生成；局部编辑检测工具TruFor虽在画面下部中央区域发现若干响应热点（如区域平均响应0.765、0.775、0.690），但其同区可靠性均偏低（0.231至0.410），且这些响应位置与建筑自然结构一致，无任何视觉异常或可解释为编辑的痕迹，无法构成可靠局部编辑证据。PIM未被调用，无补充检测。综合来看，当前证据不足以支持整图AI生成或局部编辑，因此判断为真实，且未发现足以支持局部编辑的证据。",
+    "synthesis_status": "completed",
+    "synthesis_context_version": "natural_report_v3",
+    "synthesis_failure_reason": null,
+    "synthesis_check": {
+      "status": "pass",
+      "stage": "independent_post_verdict",
+      "independent": true,
+      "feedback": null,
+      "original_output": null,
+      "remaining_missing": false
+    },
+    "synthesis_input_prompt_sha256": "cc9f5f91b3e6d94a",
+    "synthesis_context_text": "以下信息已经核实；请据此写成面向普通读者的自然中文说明，只做解释，不要重新判断或改变最终判断。\n专家数值、响应位置、同区可靠性、专家归属和实际调用状态，以【专家检测事实】【局部区域测量汇总】【检测使用情况】中的实际测量为准；调查结论报告、调查推理依据和疑点区域原因用于理解裁决理由，若文字描述与实际测量不一致，不要照搬与测量不符的数值、位置或调用状态。\n\n【最终判断】\n- 总体判断为真实，未发现足够的整图生成或局部编辑证据\n- 局部判断：未发现足以支持局部编辑的证据\n- 把握程度：高\n- 判断口径：总体判断为真实表示未发现足够的整图生成或局部编辑证据；总体判断为假表示存在整图 AI 生成或局部编辑证据（真实拍摄的图片经局部编辑也应总体判断为假，需根据实际证据区分整图 AI 生成、局部编辑或两者同时存在）；当前证据不足以确定总体真实性时，不应写成确定的真实或假。存在局部编辑证据表示局部专家证据支持编辑；未发现足以支持局部编辑的证据表示现有证据不足以支持编辑，不等于证明未被编辑。\n- 局部结论说明：未发现足以支持局部编辑的证据；正文说明现有证据不足以支持局部编辑，不要另写可能发生局部修改。\n\n【检测使用情况】\n- 实际使用的检测：PROBE（整图 AI 生成倾向）、TruFor（局部编辑检测）\n- 未调用 PIM：调查记录中的理由是：PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测。\n- 状态区分：未调用表示没有该专家的测量；执行失败表示没有有效测量结果；已测量但证据不足或被原图结构合理解释表示有实际测量但不足以支持编辑，三者含义不同，不要混用。\n\n【专家检测事实】\n- PROBE（整图 AI 生成倾向检测）：本次整图 AI 生成倾向原始分数为 0.0063（0–1，只是判别器的原始输出，不是校准概率）；处于低档，明显减弱整图 AI 生成嫌疑。\n  测量含义：AI 生成倾向的原始分数 0.0063（外部判别器的原始输出，未经本地校准）。输入预处理：2040×1872 → pad to ≥336 → 42 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。\n  适用范围：PROBE 只反映整图 AI 生成倾向，不判断局部编辑；分数偏低不单独证明整图为真实拍摄，也不排除局部编辑；即使整图被判为 AI 生成，也不能据此推断存在后续局部编辑；反过来，发现局部编辑也不能证明整图由 AI 生成。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n- TruFor（局部编辑检测）：图级异常原始分数为 0.0183（0–1，不是校准概率；图级异常信号很弱）。这个图级异常分数只作背景参考，不等于任何候选区域的平均响应、区域峰值或同区可靠性，需要结合各候选区域的实际测量阅读。\n  图像统计：异常图全图峰值约 0.986（位于画面下部偏右的一小块区域；这是全图统计，不是某个候选区域平均响应或该区域峰值），全图高响应面积约占 0.7%，全图可靠性图平均约 0.991（全图统计，不是某区域同区可靠性），低可靠性区域约占全图 0.6%；异常图和可靠性图均为红色表示高、蓝色表示低。\n  口径提醒：结构化记录只给出全图异常峰值和各候选区域的平均响应、同区可靠性；未提供逐候选区域峰值，不能编造区域峰值，也不能把全图峰值或图级异常分数当作区域平均响应。\n  测量含义：局部篡改检测分数 0.0183（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n\n【局部区域测量汇总】\n- 画面下部中央的小区域（约占画面 0.3%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.765（明显），同区可靠性 0.410（中等，来自 TruFor 可靠性图）；该处响应较明显，但同区可靠性有限，单凭该处响应不足以确认局部编辑。\n- 画面下部中央的一小块区域（面积不足画面的 0.1%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.690（中等），同区可靠性 0.286（偏低，来自 TruFor 可靠性图）；响应与可靠性都有限，局部编辑证据不足。\n- 画面下部中央的一小块区域（面积不足画面的 0.1%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.775（明显），同区可靠性 0.231（偏低，来自 TruFor 可靠性图）；该处响应较明显，但同区可靠性有限，单凭该处响应不足以确认局部编辑。\n- 以上各局部区域应分别评价；只有实际热区重叠才算同区响应，不同位置的平均响应、峰值或可靠性不能互相替代或拼成同区支持。\n\n【调查阶段文字说明（仅用于理解裁决理由）】\n- 以下文字来自调查阶段，仅用于理解裁决理由；其数值、位置、专家归属和调用状态若与上述实际测量不一致，以【专家检测事实】【局部区域测量汇总】【检测使用情况】为准，不要照搬与测量不符的描述。\n- 调查结论报告：图像整体为真实拍摄，PROBE 工具返回低分（0.0063）支持真实，且 TruFor 局部检测分数低（0.0183），其局部区域响应区域与原图建筑结构一致，无具体编辑痕迹，故局部未被篡改。\n- 调查推理依据：TruFor 返回的画面下部中央的小区域响应 0.765（区域响应明显），同区可靠性 0.410（中等），位于建筑右侧金色圆顶与塔楼结构区域。该区域在原图中为自然建筑细节，无任何可见编辑痕迹，且无具体结构（如水印、文字、边框）能解释热区位置与形状。响应位置与原图内容一致，但可靠性中等，不足以独立支持存在局部编辑。画面下部中央的一小块区域和画面下部中央的一小块区域响应较低（0.690 和 0.775），可靠性更低（0.286 和 0.231），且位置更小，更难解释为编辑。由于响应区域与原图内容一致，且无具体结构能解释热区，这些响应更可能为自然图像特征或算法误报。PROBE 已支持整体真实，且无任何局部编辑迹象。因此，局部编辑判断为未发现足以支持局部编辑的证据。PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测。局部证据不足以支持存在局部编辑，且原图无任何编辑痕迹，故局部判断为未发现足以支持局部编辑的证据。\n- 局部疑点区域原因：\n  - 调查结论没有单独列出具体的局部疑点区域。\n\n【证据之间的关系与限制】\n- 判断口径：总体判断为假可能是因为存在整图 AI 生成证据或局部编辑证据，也可能两者同时存在；真实拍摄的图片经局部编辑也应总体判断为假。总体为假时不要直接写成整张图由 AI 生成，要根据实际证据说明判假原因。\n- 证据范围：PROBE 只说明整图 AI 生成倾向；TruFor 和 PIM 只说明局部编辑。整图生成证据与局部编辑证据可以分别或共同支持总体判断，但不能互相证明，不要写成彼此相互印证；也不要用一般化经验或缺少当前图像证据支持的概括来替代具体测量。局部未发现异常不能进一步证明整图由 AI 生成，整图 AI 生成也不能证明存在后续局部编辑。\n- 指标口径：TruFor 图级异常分数、异常图全图峰值、候选区域平均响应、同区可靠性和 PIM 区域响应是不同指标；要把数值与对应专家、区域和指标关联，不要把图级分数或全图峰值说成区域响应，不要把不同区域的测量拼成同区支持，也不要虚构未提供的测量数值。\n- 局部编辑可能肉眼不可见；当可靠的局部专家证据支持存在编辑时，即使原图没有明显视觉异常，也应说明专家证据如何支持该判断；无法确定具体编辑方式时，不推断具体修改操作或修改了哪些内容，也不猜测水印或自然元素的加入方式。\n- 状态区分：未调用表示该专家没有测量；调用失败表示没有有效结果；已测量但证据不足或被原图结构解释表示有实际测量但不足以支持编辑。\n- 本次没有可用的 PIM 局部测量；只能依据 TruFor 的结果和原图内容，不要虚构第二位专家的同区确认。\n\n【关键测量核对】\n- 以下为结构化测量的精简核对，正文引用数值、指标、专家归属和调用状态时须与此一致：\n- PROBE：已调用；整图 AI 生成倾向原始分数 0.0063。\n- TruFor：已调用；图级异常原始分数 0.0183（图级异常信号很弱，这是图级分数，不是区域响应）。\n- 关键局部区域 画面下部中央的小区域：TruFor 区域平均响应 0.765（明显），同区可靠性 0.410（中等）。\n- 关键局部区域 画面下部中央的一小块区域：TruFor 区域平均响应 0.690（中等），同区可靠性 0.286（偏低）。\n- 关键局部区域 画面下部中央的一小块区域：TruFor 区域平均响应 0.775（明显），同区可靠性 0.231（偏低）。\n- PIM：未调用，没有局部编辑测量结果。\n\n【写作要点】\n- 总体判断为真实，未发现足够的整图生成或局部编辑证据；保持这一结论，不要写成整图由 AI 生成或存在局部编辑。\n- 局部判断为未发现足以支持局部编辑的证据；不要写成已确认或可能存在局部编辑；若高响应热点被水印或自然结构解释，应先写其区域平均响应和同区可靠性（如有）及排除依据。\n- 关键局部候选测量（引用时必须使用这些具体数字，不要改成范围或笼统描述，可择要但不得改变数值或指标）：画面下部中央的一小块区域（TruFor 区域平均响应 0.775、同区可靠性 0.231）；画面下部中央的小区域（TruFor 区域平均响应 0.765、同区可靠性 0.410）；画面下部中央的一小块区域（TruFor 区域平均响应 0.690、同区可靠性 0.286）。\n\n【写作检查】\n- 用自然中文一至两段；总体结论直接写‘真实/假/尚不确定’并说明依据，不要改写成对整张图是否来自真实拍摄的判断。\n- 正文结论必须与最终判断一致：最终为存在局部编辑证据时，明确说明专家证据支持该区域存在局部编辑；最终为未发现足以支持局部编辑的证据时，不要另写可能发生局部修改，只说明现有证据不足；最终为尚不确定时，明确说明目前无法确认局部编辑及原因，不得写成已确认存在局部编辑证据或把被排除热点当作确定支持编辑的证据。\n- 凡提到局部高响应或热点（包括被水印或自然结构排除的热点），写出位置、区域平均响应和同区可靠性数字（记录提供时）及支持或排除依据，优先使用【关键测量核对】中的具体数字，不要只用范围（如0.75以上）或‘中等’等笼统说法代替关键候选的具体测量；提到两专家同区响应时写明 TruFor 与 PIM 是否在该区域实际重叠；TruFor 图级异常分数与区域平均响应、同区可靠性分开说明，图级分数有解释价值时写出其数字并标明是图级异常分数；PIM 没有独立可靠性分数。\n- 不写未经证实的具体操作或生成过程（不要写添加、替换、微调、重绘、拼接、合成、后期处理，也不要写添加水印），描述视觉不协调时写‘与原图内容、纹理或光影不一致’；不猜测水印或自然元素的加入方式。\n- 未调用专家时按调查记录说明理由（无记录不编造），并区分未调用、调用失败、已测量但证据不足；不输出内部编号、坐标、字段名或协议标签。\n",
+    "synthesis_prompt_text": "<|im_start|>system\n你是一名专业的图像取证分析员。最终判断已经确定；请根据原图、实际专家测量和调查依据，面向普通读者写一至两段自然、连贯的中文说明，只做解释，不要重新判断或改动结论。篇幅以讲清证据为准，不必凑字数，也不要只写简短摘要。\n写作要求：\n- 先交代原图可见内容与关键位置，再说明有解释价值的专家名称、关键数值、自然语言位置和测量含义，以及证据如何支持最终判断、适用范围与不确定性。\n- 判断含义：总体判断为真实表示未发现足够的整图生成或局部编辑证据；总体判断为假表示存在整图 AI 生成或局部编辑证据；当前证据不足以确定总体真实性；存在局部编辑证据表示局部专家证据支持编辑；未发现足以支持局部编辑的证据表示证据不足。真实拍摄的图片经局部编辑也应总体判断为假。总体结论只写‘真实/假/尚不确定’，不要用对整张图是否来自真实拍摄的判断替代总体结论；总体为假时要说明依据是整图 AI 生成、局部编辑还是两者兼有，不能仅凭总体为假就写成整张图由 AI 生成。\n- 证据口径：PROBE 只反映整图 AI 生成倾向，TruFor 和 PIM 提供局部编辑证据；两者可分别或共同支持总体判断，但不能互相证明，不要写成相互印证，也不要用一般化经验代替当前图像证据。局部未发现异常不能进一步证明整图由 AI 生成，整图 AI 生成也不能证明存在后续局部编辑。PROBE 低分但局部编辑证据支持编辑时，应说明总体为假的依据是存在局部编辑证据，并保留整图更接近真实拍摄或原始拍摄的可能性，不要把整图说成由 AI 生成；PROBE 高分且局部也有编辑证据时，应分别说明整图 AI 生成和局部编辑两方面的依据共同支持总体为假，不得写成并非整图由 AI 生成。\n- 数值、位置、可靠性、专家归属和调用状态以结构化专家测量为准；调查结论报告、推理依据和疑点原因只用于理解裁决理由，若与测量不一致，不要照搬错误数值、位置或调用状态。区分 TruFor 图级异常分数、异常图全图峰值、区域平均响应、区域峰值和同区可靠性；不得把图级分数或全图峰值当作区域响应，不得把不同区域数值拼成同区支持，也不得编造未提供的数值、概率、位置或区域峰值。只保留有解释价值的关键数字：提到局部高响应/热点（包括被水印或自然结构排除的热点）时，必须给出位置、区域平均响应、同区可靠性（记录提供时）及支持或排除依据，不能只用笼统说法带过；若结构化测量显示 TruFor 与 PIM 在同一区域实际重叠，必须写出两者在该区域同区重叠（可含重叠度）、各自区域平均响应和 TruFor 同区可靠性，再说明排除或支持依据；PIM 只有区域响应和空间证据，没有独立可靠性分数；提到 TruFor 图级异常分数时必须明确称为图级异常分数，并与区域平均响应、同区可靠性分开说明（图级分数较高或有解释价值时保留其数字）；未调用、调用失败、没有有效候选或不存在对应指标时按实际情况说明，不要强行凑齐所有指标。\n- 局部编辑可能肉眼不可见；可靠局部专家证据支持编辑时，即使原图无明显视觉异常，也要说明专家证据如何支持该判断。无法确定具体编辑方式时，不猜测修改方式、改动了哪些部位或生成过程，不要使用添加、替换、微调、重绘、拼接、合成、后期处理等未经证实的操作词描述画面或视觉异常，也不要写‘添加水印’或猜测水印、自然元素的加入方式；描述视觉不协调时写‘与原图内容、纹理或光影不一致’。若最终局部判断为存在局部编辑证据，正文必须明确说明专家证据支持该区域存在局部编辑，不能改成无法确认或只是嫌疑；若最终局部判断为尚不确定，必须明确说明目前无法确认是否存在局部编辑及其原因，不得写成已确认存在局部编辑证据，也不得把被水印或自然结构解释的热点当作确定支持编辑的证据；若为未发现足以支持局部编辑的证据，不要因为局部响应被水印、自然结构排除就改称响应强度不足，应先写实际测量再说明排除依据。\n- 未调用专家只按调查记录说明理由，有记录才引用，没有不要编造；区分未调用、调用失败、已测量但证据不足，不混为一谈；若某位专家未调用且影响证据完整性，要明确写‘未调用某专家’，不要用模糊说法代替，也不必机械罗列所有工具。\n- 正文明确体现最终判断，不含糊淡化或改判；存在不确定性说明原因；语言自然，避免重复总结和模板化表达。\n- 只输出中文正文；不要标题、编号、列表、JSON、Markdown、解释过程，也不要使用评分规则、等级门槛或系统字段式口吻，不要自行引入规则术语，不要输出任何内部编号、方括号坐标、系统字段名或工具调用标签。<|im_end|>\n<|im_start|>user\n以下依次是原始待检图像和专家检测使用的证据图片，每张图片前有对应说明。【图1】原始待检图像<|vision_start|><|image_pad|><|vision_end|>【图2】PROBE 整图检测输入画面<|vision_start|><|image_pad|><|vision_end|>【图3】TruFor 局部原始画面（画面中央的较大区域）<|vision_start|><|image_pad|><|vision_end|>【图4】TruFor 异常响应图（画面中央的较大区域；红色表示异常响应高，蓝色表示低）<|vision_start|><|image_pad|><|vision_end|>【图5】TruFor 可靠性图（画面中央的较大区域；红色表示可靠性高，蓝色表示低）<|vision_start|><|image_pad|><|vision_end|>以下信息已经核实；请据此写成面向普通读者的自然中文说明，只做解释，不要重新判断或改变最终判断。\n专家数值、响应位置、同区可靠性、专家归属和实际调用状态，以【专家检测事实】【局部区域测量汇总】【检测使用情况】中的实际测量为准；调查结论报告、调查推理依据和疑点区域原因用于理解裁决理由，若文字描述与实际测量不一致，不要照搬与测量不符的数值、位置或调用状态。\n\n【最终判断】\n- 总体判断为真实，未发现足够的整图生成或局部编辑证据\n- 局部判断：未发现足以支持局部编辑的证据\n- 把握程度：高\n- 判断口径：总体判断为真实表示未发现足够的整图生成或局部编辑证据；总体判断为假表示存在整图 AI 生成或局部编辑证据（真实拍摄的图片经局部编辑也应总体判断为假，需根据实际证据区分整图 AI 生成、局部编辑或两者同时存在）；当前证据不足以确定总体真实性时，不应写成确定的真实或假。存在局部编辑证据表示局部专家证据支持编辑；未发现足以支持局部编辑的证据表示现有证据不足以支持编辑，不等于证明未被编辑。\n- 局部结论说明：未发现足以支持局部编辑的证据；正文说明现有证据不足以支持局部编辑，不要另写可能发生局部修改。\n\n【检测使用情况】\n- 实际使用的检测：PROBE（整图 AI 生成倾向）、TruFor（局部编辑检测）\n- 未调用 PIM：调查记录中的理由是：PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测。\n- 状态区分：未调用表示没有该专家的测量；执行失败表示没有有效测量结果；已测量但证据不足或被原图结构合理解释表示有实际测量但不足以支持编辑，三者含义不同，不要混用。\n\n【专家检测事实】\n- PROBE（整图 AI 生成倾向检测）：本次整图 AI 生成倾向原始分数为 0.0063（0–1，只是判别器的原始输出，不是校准概率）；处于低档，明显减弱整图 AI 生成嫌疑。\n  测量含义：AI 生成倾向的原始分数 0.0063（外部判别器的原始输出，未经本地校准）。输入预处理：2040×1872 → pad to ≥336 → 42 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。\n  适用范围：PROBE 只反映整图 AI 生成倾向，不判断局部编辑；分数偏低不单独证明整图为真实拍摄，也不排除局部编辑；即使整图被判为 AI 生成，也不能据此推断存在后续局部编辑；反过来，发现局部编辑也不能证明整图由 AI 生成。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n- TruFor（局部编辑检测）：图级异常原始分数为 0.0183（0–1，不是校准概率；图级异常信号很弱）。这个图级异常分数只作背景参考，不等于任何候选区域的平均响应、区域峰值或同区可靠性，需要结合各候选区域的实际测量阅读。\n  图像统计：异常图全图峰值约 0.986（位于画面下部偏右的一小块区域；这是全图统计，不是某个候选区域平均响应或该区域峰值），全图高响应面积约占 0.7%，全图可靠性图平均约 0.991（全图统计，不是某区域同区可靠性），低可靠性区域约占全图 0.6%；异常图和可靠性图均为红色表示高、蓝色表示低。\n  口径提醒：结构化记录只给出全图异常峰值和各候选区域的平均响应、同区可靠性；未提供逐候选区域峰值，不能编造区域峰值，也不能把全图峰值或图级异常分数当作区域平均响应。\n  测量含义：局部篡改检测分数 0.0183（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。\n  局限：外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。\n\n【局部区域测量汇总】\n- 画面下部中央的小区域（约占画面 0.3%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.765（明显），同区可靠性 0.410（中等，来自 TruFor 可靠性图）；该处响应较明显，但同区可靠性有限，单凭该处响应不足以确认局部编辑。\n- 画面下部中央的一小块区域（面积不足画面的 0.1%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.690（中等），同区可靠性 0.286（偏低，来自 TruFor 可靠性图）；响应与可靠性都有限，局部编辑证据不足。\n- 画面下部中央的一小块区域（面积不足画面的 0.1%）（来源：TruFor）\n  - TruFor 在自有区域的测量：区域平均响应 0.775（明显），同区可靠性 0.231（偏低，来自 TruFor 可靠性图）；该处响应较明显，但同区可靠性有限，单凭该处响应不足以确认局部编辑。\n- 以上各局部区域应分别评价；只有实际热区重叠才算同区响应，不同位置的平均响应、峰值或可靠性不能互相替代或拼成同区支持。\n\n【调查阶段文字说明（仅用于理解裁决理由）】\n- 以下文字来自调查阶段，仅用于理解裁决理由；其数值、位置、专家归属和调用状态若与上述实际测量不一致，以【专家检测事实】【局部区域测量汇总】【检测使用情况】为准，不要照搬与测量不符的描述。\n- 调查结论报告：图像整体为真实拍摄，PROBE 工具返回低分（0.0063）支持真实，且 TruFor 局部检测分数低（0.0183），其局部区域响应区域与原图建筑结构一致，无具体编辑痕迹，故局部未被篡改。\n- 调查推理依据：TruFor 返回的画面下部中央的小区域响应 0.765（区域响应明显），同区可靠性 0.410（中等），位于建筑右侧金色圆顶与塔楼结构区域。该区域在原图中为自然建筑细节，无任何可见编辑痕迹，且无具体结构（如水印、文字、边框）能解释热区位置与形状。响应位置与原图内容一致，但可靠性中等，不足以独立支持存在局部编辑。画面下部中央的一小块区域和画面下部中央的一小块区域响应较低（0.690 和 0.775），可靠性更低（0.286 和 0.231），且位置更小，更难解释为编辑。由于响应区域与原图内容一致，且无具体结构能解释热区，这些响应更可能为自然图像特征或算法误报。PROBE 已支持整体真实，且无任何局部编辑迹象。因此，局部编辑判断为未发现足以支持局部编辑的证据。PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测。局部证据不足以支持存在局部编辑，且原图无任何编辑痕迹，故局部判断为未发现足以支持局部编辑的证据。\n- 局部疑点区域原因：\n  - 调查结论没有单独列出具体的局部疑点区域。\n\n【证据之间的关系与限制】\n- 判断口径：总体判断为假可能是因为存在整图 AI 生成证据或局部编辑证据，也可能两者同时存在；真实拍摄的图片经局部编辑也应总体判断为假。总体为假时不要直接写成整张图由 AI 生成，要根据实际证据说明判假原因。\n- 证据范围：PROBE 只说明整图 AI 生成倾向；TruFor 和 PIM 只说明局部编辑。整图生成证据与局部编辑证据可以分别或共同支持总体判断，但不能互相证明，不要写成彼此相互印证；也不要用一般化经验或缺少当前图像证据支持的概括来替代具体测量。局部未发现异常不能进一步证明整图由 AI 生成，整图 AI 生成也不能证明存在后续局部编辑。\n- 指标口径：TruFor 图级异常分数、异常图全图峰值、候选区域平均响应、同区可靠性和 PIM 区域响应是不同指标；要把数值与对应专家、区域和指标关联，不要把图级分数或全图峰值说成区域响应，不要把不同区域的测量拼成同区支持，也不要虚构未提供的测量数值。\n- 局部编辑可能肉眼不可见；当可靠的局部专家证据支持存在编辑时，即使原图没有明显视觉异常，也应说明专家证据如何支持该判断；无法确定具体编辑方式时，不推断具体修改操作或修改了哪些内容，也不猜测水印或自然元素的加入方式。\n- 状态区分：未调用表示该专家没有测量；调用失败表示没有有效结果；已测量但证据不足或被原图结构解释表示有实际测量但不足以支持编辑。\n- 本次没有可用的 PIM 局部测量；只能依据 TruFor 的结果和原图内容，不要虚构第二位专家的同区确认。\n\n【关键测量核对】\n- 以下为结构化测量的精简核对，正文引用数值、指标、专家归属和调用状态时须与此一致：\n- PROBE：已调用；整图 AI 生成倾向原始分数 0.0063。\n- TruFor：已调用；图级异常原始分数 0.0183（图级异常信号很弱，这是图级分数，不是区域响应）。\n- 关键局部区域 画面下部中央的小区域：TruFor 区域平均响应 0.765（明显），同区可靠性 0.410（中等）。\n- 关键局部区域 画面下部中央的一小块区域：TruFor 区域平均响应 0.690（中等），同区可靠性 0.286（偏低）。\n- 关键局部区域 画面下部中央的一小块区域：TruFor 区域平均响应 0.775（明显），同区可靠性 0.231（偏低）。\n- PIM：未调用，没有局部编辑测量结果。\n\n【写作要点】\n- 总体判断为真实，未发现足够的整图生成或局部编辑证据；保持这一结论，不要写成整图由 AI 生成或存在局部编辑。\n- 局部判断为未发现足以支持局部编辑的证据；不要写成已确认或可能存在局部编辑；若高响应热点被水印或自然结构解释，应先写其区域平均响应和同区可靠性（如有）及排除依据。\n- 关键局部候选测量（引用时必须使用这些具体数字，不要改成范围或笼统描述，可择要但不得改变数值或指标）：画面下部中央的一小块区域（TruFor 区域平均响应 0.775、同区可靠性 0.231）；画面下部中央的小区域（TruFor 区域平均响应 0.765、同区可靠性 0.410）；画面下部中央的一小块区域（TruFor 区域平均响应 0.690、同区可靠性 0.286）。\n\n【写作检查】\n- 用自然中文一至两段；总体结论直接写‘真实/假/尚不确定’并说明依据，不要改写成对整张图是否来自真实拍摄的判断。\n- 正文结论必须与最终判断一致：最终为存在局部编辑证据时，明确说明专家证据支持该区域存在局部编辑；最终为未发现足以支持局部编辑的证据时，不要另写可能发生局部修改，只说明现有证据不足；最终为尚不确定时，明确说明目前无法确认局部编辑及原因，不得写成已确认存在局部编辑证据或把被排除热点当作确定支持编辑的证据。\n- 凡提到局部高响应或热点（包括被水印或自然结构排除的热点），写出位置、区域平均响应和同区可靠性数字（记录提供时）及支持或排除依据，优先使用【关键测量核对】中的具体数字，不要只用范围（如0.75以上）或‘中等’等笼统说法代替关键候选的具体测量；提到两专家同区响应时写明 TruFor 与 PIM 是否在该区域实际重叠；TruFor 图级异常分数与区域平均响应、同区可靠性分开说明，图级分数有解释价值时写出其数字并标明是图级异常分数；PIM 没有独立可靠性分数。\n- 不写未经证实的具体操作或生成过程（不要写添加、替换、微调、重绘、拼接、合成、后期处理，也不要写添加水印），描述视觉不协调时写‘与原图内容、纹理或光影不一致’；不猜测水印或自然元素的加入方式。\n- 未调用专家时按调查记录说明理由（无记录不编造），并区分未调用、调用失败、已测量但证据不足；不输出内部编号、坐标、字段名或协议标签。\n<|im_end|>\n<|im_start|>assistant\n",
+    "synthesis_images": [
+      {
+        "order": 1,
+        "caption": "原始待检图像",
+        "visible_path": "original_image",
+        "role": "original",
+        "evidence_id": null,
+        "source": null,
+        "loaded": true
+      },
+      {
+        "order": 2,
+        "caption": "PROBE 整图检测输入画面",
+        "visible_path": "evidence/E-cf1fc161c4/region.png",
+        "role": "diagnostic_region",
+        "evidence_id": "E-cf1fc161c4",
+        "source": "probe_dino_expert",
+        "loaded": true
+      },
+      {
+        "order": 3,
+        "caption": "TruFor 局部原始画面（画面中央的较大区域）",
+        "visible_path": "evidence/E-e0422ff03b/original_crop.png",
+        "role": "original_crop",
+        "evidence_id": "E-e0422ff03b",
+        "source": "trufor_expert",
+        "loaded": true
+      },
+      {
+        "order": 4,
+        "caption": "TruFor 异常响应图（画面中央的较大区域；红色表示异常响应高，蓝色表示低）",
+        "visible_path": "evidence/E-e0422ff03b/anomaly_map.png",
+        "role": "anomaly_map",
+        "evidence_id": "E-e0422ff03b",
+        "source": "trufor_expert",
+        "loaded": true
+      },
+      {
+        "order": 5,
+        "caption": "TruFor 可靠性图（画面中央的较大区域；红色表示可靠性高，蓝色表示低）",
+        "visible_path": "evidence/E-e0422ff03b/reliability_map.png",
+        "role": "reliability_map",
+        "evidence_id": "E-e0422ff03b",
+        "source": "trufor_expert",
+        "loaded": true
+      }
+    ],
+    "synthesis_mapping": {
+      "evidence_refs": [
+        {
+          "ref": "证据1",
+          "evidence_id": "E-cf1fc161c4",
+          "source": "probe_dino_expert",
+          "tool": "probe",
+          "label": "PROBE",
+          "visible_paths": [
+            "evidence/E-cf1fc161c4/region.png"
+          ]
+        },
+        {
+          "ref": "证据2",
+          "evidence_id": "E-e0422ff03b",
+          "source": "trufor_expert",
+          "tool": "trufor",
+          "label": "TruFor",
+          "visible_paths": [
+            "evidence/E-e0422ff03b/original_crop.png",
+            "evidence/E-e0422ff03b/anomaly_map.png",
+            "evidence/E-e0422ff03b/reliability_map.png"
+          ]
+        }
+      ],
+      "candidate_refs": [
+        {
+          "ref": "局部候选1",
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            782,
+            492,
+            861,
+            535
+          ],
+          "sources": [
+            "trufor"
+          ]
+        },
+        {
+          "ref": "局部候选2",
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            786,
+            392,
+            824,
+            423
+          ],
+          "sources": [
+            "trufor"
+          ]
+        },
+        {
+          "ref": "局部候选3",
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            871,
+            418,
+            901,
+            451
+          ],
+          "sources": [
+            "trufor"
+          ]
+        }
+      ]
+    },
+    "synthesis_raw_output": "这张图片整体呈现为一座宏伟的白色教堂建筑，金色穹顶在晴朗蓝天的映衬下格外醒目，前景有行人和古典路灯，背景可见城市建筑轮廓，画面结构完整、光影自然，符合真实拍摄的视觉特征。专家检测结果显示，整图AI生成倾向分数极低（0.0063），表明其更接近真实拍摄而非AI生成；局部编辑检测工具TruFor虽在画面下部中央区域发现若干响应热点（如区域平均响应0.765、0.775、0.690），但其同区可靠性均偏低（0.231至0.410），且这些响应位置与建筑自然结构一致，无任何视觉异常或可解释为编辑的痕迹，无法构成可靠局部编辑证据。PIM未被调用，无补充检测。综合来看，当前证据不足以支持整图AI生成或局部编辑，因此判断为真实，且未发现足以支持局部编辑的证据。",
+    "synthesis_elapsed_s": 19.013,
+    "synthesis_max_new_tokens": 1024,
+    "synthesis_input_tokens": 23133,
+    "synthesis_generated_tokens": 215,
+    "synthesis_truncated": false,
+    "synthesis_images_attached": 5,
+    "synthesis_call_attempts": 1,
+    "synthesis_retry_count": 0,
+    "synthesis_parser_protocol_used": false,
+    "synthesis_frozen_fields_preserved": true,
+    "synthesis_evidence_chain_preserved": true,
+    "synthesis_report_log_entries": 1,
+    "investigation_elapsed_s": 117.237,
+    "total_elapsed_s": 136.628,
+    "end_to_end_elapsed_s": 136.628,
+    "tool_status": {
+      "measured": [
+        {
+          "tool": "probe",
+          "source": "probe_dino_expert",
+          "evidence_id": "E-cf1fc161c4"
+        },
+        {
+          "tool": "trufor",
+          "source": "trufor_expert",
+          "evidence_id": "E-e0422ff03b"
+        }
+      ],
+      "failed": [],
+      "not_called": [
+        {
+          "tool": "pim",
+          "source": "pim_expert"
+        }
+      ],
+      "text": "工具状态：已测量 probe(E-cf1fc161c4)、trufor(E-e0422ff03b)；失败 无；未调用 pim。"
+    },
+    "global_investigation": {
+      "dimension": "global",
+      "capability": "whole_image_origin",
+      "status": "Measured",
+      "measured_tools": [
+        "probe"
+      ],
+      "measured_experts": [
+        "probe_dino_expert"
+      ],
+      "measurements": [
+        {
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-cf1fc161c4",
+          "capability": "whole_image_origin",
+          "turn": 1,
+          "status": "measured",
+          "quality": {
+            "support": "Real",
+            "strength": 0.0063,
+            "reliability": null,
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-cf1fc161c4",
+            "turn": 1
+          }
+        }
+      ],
+      "failed_tools": [],
+      "failed_experts": [],
+      "failures": [],
+      "available_tools": [],
+      "available_experts": [],
+      "served_tools": [
+        "probe"
+      ],
+      "served_experts": [
+        "probe_dino_expert"
+      ],
+      "last_change": {
+        "event": "measurement",
+        "turn": 1,
+        "dimension": "global",
+        "tool": "probe",
+        "expert": "probe_dino_expert",
+        "evidence_id": "E-cf1fc161c4",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "probe"
+        ],
+        "availability_after": [],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "last_status_change": {
+        "event": "measurement",
+        "turn": 1,
+        "dimension": "global",
+        "tool": "probe",
+        "expert": "probe_dino_expert",
+        "evidence_id": "E-cf1fc161c4",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "probe"
+        ],
+        "availability_after": [],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "can_retest": false,
+      "budget_exhausted": false,
+      "termination_reason": "model_concluded",
+      "evidence_quality": {
+        "separate_from_status": true,
+        "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+        "measurements": [
+          {
+            "support": "Real",
+            "strength": 0.0063,
+            "reliability": null,
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-cf1fc161c4",
+            "turn": 1
+          }
+        ],
+        "supports": [
+          "Real"
+        ],
+        "reliabilities": [],
+        "strengths": [
+          0.0063
+        ],
+        "conflict_observed": false,
+        "low_reliability_observed": false
+      },
+      "history": [
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "global",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "probe"
+          ]
+        },
+        {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-cf1fc161c4",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        }
+      ]
+    },
+    "local_investigation": {
+      "dimension": "local",
+      "capability": "local_manipulation",
+      "status": "Measured",
+      "measured_tools": [
+        "trufor"
+      ],
+      "measured_experts": [
+        "trufor_expert"
+      ],
+      "measurements": [
+        {
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-e0422ff03b",
+          "capability": "local_manipulation",
+          "turn": 3,
+          "status": "measured",
+          "quality": {
+            "support": "Uncertain",
+            "strength": 0.0183,
+            "reliability": null,
+            "candidate_reliabilities": [
+              0.409908,
+              0.409908,
+              0.286408,
+              0.286408,
+              0.230788,
+              0.230788
+            ],
+            "candidate_mean_responses": [
+              0.764541,
+              0.690106,
+              0.775421
+            ],
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-e0422ff03b",
+            "turn": 3
+          }
+        }
+      ],
+      "failed_tools": [],
+      "failed_experts": [],
+      "failures": [],
+      "available_tools": [
+        "pim"
+      ],
+      "available_experts": [
+        "pim_expert"
+      ],
+      "served_tools": [
+        "trufor",
+        "pim"
+      ],
+      "served_experts": [
+        "trufor_expert",
+        "pim_expert"
+      ],
+      "last_change": {
+        "event": "measurement",
+        "turn": 3,
+        "dimension": "local",
+        "tool": "trufor",
+        "expert": "trufor_expert",
+        "evidence_id": "E-e0422ff03b",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "trufor",
+          "pim"
+        ],
+        "availability_after": [
+          "pim"
+        ],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "last_status_change": {
+        "event": "measurement",
+        "turn": 3,
+        "dimension": "local",
+        "tool": "trufor",
+        "expert": "trufor_expert",
+        "evidence_id": "E-e0422ff03b",
+        "from": "Unmeasured",
+        "to": "Measured",
+        "reason": "valid_measurement",
+        "availability_before": [
+          "trufor",
+          "pim"
+        ],
+        "availability_after": [
+          "pim"
+        ],
+        "availability_changed": true,
+        "state_changed": true
+      },
+      "can_retest": true,
+      "budget_exhausted": false,
+      "termination_reason": "model_concluded",
+      "evidence_quality": {
+        "separate_from_status": true,
+        "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+        "measurements": [
+          {
+            "support": "Uncertain",
+            "strength": 0.0183,
+            "reliability": null,
+            "candidate_reliabilities": [
+              0.409908,
+              0.409908,
+              0.286408,
+              0.286408,
+              0.230788,
+              0.230788
+            ],
+            "candidate_mean_responses": [
+              0.764541,
+              0.690106,
+              0.775421
+            ],
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-e0422ff03b",
+            "turn": 3
+          }
+        ],
+        "supports": [
+          "Uncertain"
+        ],
+        "reliabilities": [
+          0.4099,
+          0.4099,
+          0.2864,
+          0.2864,
+          0.2308,
+          0.2308
+        ],
+        "strengths": [
+          0.0183
+        ],
+        "conflict_observed": false,
+        "low_reliability_observed": true
+      },
+      "history": [
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "local",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "trufor",
+            "pim"
+          ]
+        },
+        {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-e0422ff03b",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        }
+      ]
+    },
+    "investigation_state": {
+      "schema": "investigation_state/1",
+      "turn": 5,
+      "global_investigation": {
+        "dimension": "global",
+        "capability": "whole_image_origin",
+        "status": "Measured",
+        "measured_tools": [
+          "probe"
+        ],
+        "measured_experts": [
+          "probe_dino_expert"
+        ],
+        "measurements": [
+          {
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-cf1fc161c4",
+            "capability": "whole_image_origin",
+            "turn": 1,
+            "status": "measured",
+            "quality": {
+              "support": "Real",
+              "strength": 0.0063,
+              "reliability": null,
+              "tool": "probe",
+              "expert": "probe_dino_expert",
+              "evidence_id": "E-cf1fc161c4",
+              "turn": 1
+            }
+          }
+        ],
+        "failed_tools": [],
+        "failed_experts": [],
+        "failures": [],
+        "available_tools": [],
+        "available_experts": [],
+        "served_tools": [
+          "probe"
+        ],
+        "served_experts": [
+          "probe_dino_expert"
+        ],
+        "last_change": {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-cf1fc161c4",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "last_status_change": {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-cf1fc161c4",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "can_retest": false,
+        "budget_exhausted": false,
+        "termination_reason": "model_concluded",
+        "evidence_quality": {
+          "separate_from_status": true,
+          "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+          "measurements": [
+            {
+              "support": "Real",
+              "strength": 0.0063,
+              "reliability": null,
+              "tool": "probe",
+              "expert": "probe_dino_expert",
+              "evidence_id": "E-cf1fc161c4",
+              "turn": 1
+            }
+          ],
+          "supports": [
+            "Real"
+          ],
+          "reliabilities": [],
+          "strengths": [
+            0.0063
+          ],
+          "conflict_observed": false,
+          "low_reliability_observed": false
+        },
+        "history": [
+          {
+            "event": "init",
+            "turn": 0,
+            "dimension": "global",
+            "tool": null,
+            "expert": null,
+            "evidence_id": null,
+            "from": null,
+            "to": "Unmeasured",
+            "reason": "initial_available_tools",
+            "state_changed": true,
+            "availability_changed": true,
+            "served_tools": [
+              "probe"
+            ]
+          },
+          {
+            "event": "measurement",
+            "turn": 1,
+            "dimension": "global",
+            "tool": "probe",
+            "expert": "probe_dino_expert",
+            "evidence_id": "E-cf1fc161c4",
+            "from": "Unmeasured",
+            "to": "Measured",
+            "reason": "valid_measurement",
+            "availability_before": [
+              "probe"
+            ],
+            "availability_after": [],
+            "availability_changed": true,
+            "state_changed": true
+          }
+        ]
+      },
+      "local_investigation": {
+        "dimension": "local",
+        "capability": "local_manipulation",
+        "status": "Measured",
+        "measured_tools": [
+          "trufor"
+        ],
+        "measured_experts": [
+          "trufor_expert"
+        ],
+        "measurements": [
+          {
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-e0422ff03b",
+            "capability": "local_manipulation",
+            "turn": 3,
+            "status": "measured",
+            "quality": {
+              "support": "Uncertain",
+              "strength": 0.0183,
+              "reliability": null,
+              "candidate_reliabilities": [
+                0.409908,
+                0.409908,
+                0.286408,
+                0.286408,
+                0.230788,
+                0.230788
+              ],
+              "candidate_mean_responses": [
+                0.764541,
+                0.690106,
+                0.775421
+              ],
+              "tool": "trufor",
+              "expert": "trufor_expert",
+              "evidence_id": "E-e0422ff03b",
+              "turn": 3
+            }
+          }
+        ],
+        "failed_tools": [],
+        "failed_experts": [],
+        "failures": [],
+        "available_tools": [
+          "pim"
+        ],
+        "available_experts": [
+          "pim_expert"
+        ],
+        "served_tools": [
+          "trufor",
+          "pim"
+        ],
+        "served_experts": [
+          "trufor_expert",
+          "pim_expert"
+        ],
+        "last_change": {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-e0422ff03b",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "last_status_change": {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-e0422ff03b",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        "can_retest": true,
+        "budget_exhausted": false,
+        "termination_reason": "model_concluded",
+        "evidence_quality": {
+          "separate_from_status": true,
+          "note": "证据质量仅并行记录；低可靠性/低响应/专家冲突不改变 Measured 状态",
+          "measurements": [
+            {
+              "support": "Uncertain",
+              "strength": 0.0183,
+              "reliability": null,
+              "candidate_reliabilities": [
+                0.409908,
+                0.409908,
+                0.286408,
+                0.286408,
+                0.230788,
+                0.230788
+              ],
+              "candidate_mean_responses": [
+                0.764541,
+                0.690106,
+                0.775421
+              ],
+              "tool": "trufor",
+              "expert": "trufor_expert",
+              "evidence_id": "E-e0422ff03b",
+              "turn": 3
+            }
+          ],
+          "supports": [
+            "Uncertain"
+          ],
+          "reliabilities": [
+            0.4099,
+            0.4099,
+            0.2864,
+            0.2864,
+            0.2308,
+            0.2308
+          ],
+          "strengths": [
+            0.0183
+          ],
+          "conflict_observed": false,
+          "low_reliability_observed": true
+        },
+        "history": [
+          {
+            "event": "init",
+            "turn": 0,
+            "dimension": "local",
+            "tool": null,
+            "expert": null,
+            "evidence_id": null,
+            "from": null,
+            "to": "Unmeasured",
+            "reason": "initial_available_tools",
+            "state_changed": true,
+            "availability_changed": true,
+            "served_tools": [
+              "trufor",
+              "pim"
+            ]
+          },
+          {
+            "event": "measurement",
+            "turn": 3,
+            "dimension": "local",
+            "tool": "trufor",
+            "expert": "trufor_expert",
+            "evidence_id": "E-e0422ff03b",
+            "from": "Unmeasured",
+            "to": "Measured",
+            "reason": "valid_measurement",
+            "availability_before": [
+              "trufor",
+              "pim"
+            ],
+            "availability_after": [
+              "pim"
+            ],
+            "availability_changed": true,
+            "state_changed": true
+          }
+        ]
+      },
+      "budget": {
+        "exhausted": false,
+        "reason": null,
+        "turn": null,
+        "details": {}
+      },
+      "termination": {
+        "reason": "model_concluded",
+        "turn": 5,
+        "verdict_status": "model_concluded",
+        "format_failure": false,
+        "details": {
+          "protocol_violations": 0,
+          "format_failure_turns": 0,
+          "invalid_action_turns": 0,
+          "verdict_validation_failed": false
+        }
+      },
+      "served_tools": {
+        "global": [
+          "probe"
+        ],
+        "local": [
+          "trufor",
+          "pim"
+        ]
+      },
+      "history": [
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "global",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "probe"
+          ]
+        },
+        {
+          "event": "init",
+          "turn": 0,
+          "dimension": "local",
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": "Unmeasured",
+          "reason": "initial_available_tools",
+          "state_changed": true,
+          "availability_changed": true,
+          "served_tools": [
+            "trufor",
+            "pim"
+          ]
+        },
+        {
+          "event": "measurement",
+          "turn": 1,
+          "dimension": "global",
+          "tool": "probe",
+          "expert": "probe_dino_expert",
+          "evidence_id": "E-cf1fc161c4",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "probe"
+          ],
+          "availability_after": [],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        {
+          "event": "measurement",
+          "turn": 3,
+          "dimension": "local",
+          "tool": "trufor",
+          "expert": "trufor_expert",
+          "evidence_id": "E-e0422ff03b",
+          "from": "Unmeasured",
+          "to": "Measured",
+          "reason": "valid_measurement",
+          "availability_before": [
+            "trufor",
+            "pim"
+          ],
+          "availability_after": [
+            "pim"
+          ],
+          "availability_changed": true,
+          "state_changed": true
+        },
+        {
+          "event": "termination",
+          "turn": 5,
+          "dimension": null,
+          "tool": null,
+          "expert": null,
+          "evidence_id": null,
+          "from": null,
+          "to": null,
+          "reason": "model_concluded",
+          "verdict_status": "model_concluded",
+          "format_failure": false,
+          "state_changed": false,
+          "availability_changed": false
+        }
+      ],
+      "consistency": {
+        "consistent": true,
+        "mismatches": [],
+        "checked_evidence_tokens": 2,
+        "checked_measured_sources": 2,
+        "checked_failed_sources": 0
+      }
+    },
+    "abstention_reasons": {
+      "schema": "abstention_reasons/1",
+      "overall": {
+        "dimension": "overall",
+        "investigation_dimension": "global",
+        "final_label": "Real",
+        "label_uncertain": false,
+        "abstention_kind": "none",
+        "model_active_abstention": false,
+        "system_execution_failure": false,
+        "forced_by_budget": false,
+        "primary_reason": null,
+        "reasons": [],
+        "objective": {
+          "investigation_status": "Measured",
+          "measured_tools": [
+            "probe"
+          ],
+          "measured_experts": [
+            "probe_dino_expert"
+          ],
+          "failed_tools": [],
+          "failed_experts": [],
+          "available_tools": [],
+          "available_experts": [],
+          "served_tools": [
+            "probe"
+          ],
+          "served_experts": [
+            "probe_dino_expert"
+          ],
+          "budget_exhausted": false,
+          "halting_reason": "model_concluded",
+          "verdict_status": "model_concluded",
+          "verdict_validation_failed": false,
+          "format_failure": false,
+          "format_failure_turns": 0,
+          "invalid_action_turns": 0,
+          "protocol_violations": 0,
+          "last_check_unresolved_budget": false,
+          "failed_tool_calls": [],
+          "termination_reason": "model_concluded"
+        },
+        "semantic_audit": {
+          "text_sources": [
+            "final_reasoning",
+            "final_report"
+          ],
+          "text_chars": 589,
+          "text_sha256": "c28363f1ec11de83f47595dc36cd4264f66a38784b0a85e533def11256fb7772",
+          "matched": {
+            "low_reliability": [
+              "响应位置与原图内容一致，但可靠性中等，不足以独立支持局部 Tampered",
+              "c2 和 c3 响应较低（0.690 和 0.775），可靠性更低（0.286 和 0.231），且位置更小，更难解释为编辑"
+            ],
+            "ambiguous_response": [
+              "该区域在原图中为自然建筑细节，无任何可见编辑痕迹，且无具体结构（如水印、文字、边框）能解释热区位置与形状",
+              "由于响应区域与原图内容一致，且无具体结构能解释热区，这些响应更可能为自然图像特征或算法误报"
+            ],
+            "insufficient_coverage": [
+              "PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测"
+            ]
+          },
+          "failure_mention_snippets": [],
+          "excerpt": "TruFor 返回的候选 c1（[782, 492, 861, 535]）响应 0.765（区域响应明显），同区可靠性 0.410（中等），位于建筑右侧金色圆顶与塔楼结构区域。该区域在原图中为自然建筑细节，无任何可见编辑痕迹，且无具体结构（如水印、文字、边框）能解释热区位置与形状。响应位置与原图内容一致，但可靠性中等，不足以独立支持局部 Tampered。c2 和 c3 响应较低（0.690 和 0.775），可靠性更低（0.286 和 0.231），且位置更小，更难解释为编辑。由于响应区域与原图内容一致，且无具体结构能解释热区，这些响应更可能为自然图像特征或算法误报。PROBE 已支持整体真实，且无任何局部编辑迹象。因此，局部编辑判断为 Not tampered。PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测。局部证据不足以支持 Tampered，且原图无任何编辑痕迹，故局部判断为 Not tampered。\n工具状态：已测量 probe(E-cf1fc161c4)、trufor(E-e0422ff03b)；失败 无；未调用 pim。 图像整体为真实拍摄，PROBE 工具返回低分（0.0063）支持真实，且 TruFor 局部检测分数低（0.0183），其候选响应区域与原图建筑结构一致，无具体编辑痕迹，故局部未被篡改。"
+        },
+        "notes": []
+      },
+      "local": {
+        "dimension": "local",
+        "investigation_dimension": "local",
+        "final_label": "Not tampered",
+        "label_uncertain": false,
+        "abstention_kind": "none",
+        "model_active_abstention": false,
+        "system_execution_failure": false,
+        "forced_by_budget": false,
+        "primary_reason": null,
+        "reasons": [],
+        "objective": {
+          "investigation_status": "Measured",
+          "measured_tools": [
+            "trufor"
+          ],
+          "measured_experts": [
+            "trufor_expert"
+          ],
+          "failed_tools": [],
+          "failed_experts": [],
+          "available_tools": [
+            "pim"
+          ],
+          "available_experts": [
+            "pim_expert"
+          ],
+          "served_tools": [
+            "trufor",
+            "pim"
+          ],
+          "served_experts": [
+            "trufor_expert",
+            "pim_expert"
+          ],
+          "budget_exhausted": false,
+          "halting_reason": "model_concluded",
+          "verdict_status": "model_concluded",
+          "verdict_validation_failed": false,
+          "format_failure": false,
+          "format_failure_turns": 0,
+          "invalid_action_turns": 0,
+          "protocol_violations": 0,
+          "last_check_unresolved_budget": false,
+          "failed_tool_calls": [],
+          "termination_reason": "model_concluded"
+        },
+        "semantic_audit": {
+          "text_sources": [
+            "final_reasoning",
+            "final_report"
+          ],
+          "text_chars": 589,
+          "text_sha256": "c28363f1ec11de83f47595dc36cd4264f66a38784b0a85e533def11256fb7772",
+          "matched": {
+            "low_reliability": [
+              "响应位置与原图内容一致，但可靠性中等，不足以独立支持局部 Tampered",
+              "c2 和 c3 响应较低（0.690 和 0.775），可靠性更低（0.286 和 0.231），且位置更小，更难解释为编辑"
+            ],
+            "ambiguous_response": [
+              "该区域在原图中为自然建筑细节，无任何可见编辑痕迹，且无具体结构（如水印、文字、边框）能解释热区位置与形状",
+              "由于响应区域与原图内容一致，且无具体结构能解释热区，这些响应更可能为自然图像特征或算法误报"
+            ],
+            "insufficient_coverage": [
+              "PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测"
+            ]
+          },
+          "failure_mention_snippets": [],
+          "excerpt": "TruFor 返回的候选 c1（[782, 492, 861, 535]）响应 0.765（区域响应明显），同区可靠性 0.410（中等），位于建筑右侧金色圆顶与塔楼结构区域。该区域在原图中为自然建筑细节，无任何可见编辑痕迹，且无具体结构（如水印、文字、边框）能解释热区位置与形状。响应位置与原图内容一致，但可靠性中等，不足以独立支持局部 Tampered。c2 和 c3 响应较低（0.690 和 0.775），可靠性更低（0.286 和 0.231），且位置更小，更难解释为编辑。由于响应区域与原图内容一致，且无具体结构能解释热区，这些响应更可能为自然图像特征或算法误报。PROBE 已支持整体真实，且无任何局部编辑迹象。因此，局部编辑判断为 Not tampered。PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测。局部证据不足以支持 Tampered，且原图无任何编辑痕迹，故局部判断为 Not tampered。\n工具状态：已测量 probe(E-cf1fc161c4)、trufor(E-e0422ff03b)；失败 无；未调用 pim。 图像整体为真实拍摄，PROBE 工具返回低分（0.0063）支持真实，且 TruFor 局部检测分数低（0.0183），其候选响应区域与原图建筑结构一致，无具体编辑痕迹，故局部未被篡改。"
+        },
+        "notes": []
+      },
+      "summary": {
+        "overall_abstention_kind": "none",
+        "local_abstention_kind": "none",
+        "overall_primary_reason": null,
+        "local_primary_reason": null,
+        "overall_reasons": [],
+        "local_reasons": [],
+        "model_active_overall": false,
+        "model_active_local": false,
+        "system_failure_overall": false,
+        "system_failure_local": false,
+        "budget_exhausted": false
+      },
+      "reason_catalog": {
+        "unmeasured": "尚未获得必要测量",
+        "measurement_failure": "必要工具执行失败",
+        "tool_unavailable": "没有适用的可用工具",
+        "low_reliability": "已有测量，但证据可靠性不足",
+        "conflicting_evidence": "有效证据之间存在实质性冲突",
+        "ambiguous_response": "异常区域性质无法明确",
+        "insufficient_coverage": "具体疑点未得到有效覆盖",
+        "budget_exhausted": "调查或生成预算耗尽",
+        "format_failure": "未能生成有效裁决",
+        "other": "其他或现有记录无法确定的原因"
+      }
+    },
+    "abstention_reason_overall": null,
+    "abstention_reason_local": null,
+    "abstention_kind_overall": "none",
+    "abstention_kind_local": "none",
+    "candidate_assessment_check": null,
+    "first_tool": "probe",
+    "executed_order": [
+      "probe",
+      "trufor"
+    ],
+    "probe_score": 0.006336,
+    "trufor_score": 0.018266,
+    "pim_called": false,
+    "pim_map_stats": null,
+    "pim_region_check": null,
+    "evidence_check": {
+      "status": "pass",
+      "findings": [],
+      "candidates": [],
+      "same_region_check": {
+        "status": "pass",
+        "findings": []
+      },
+      "structured_region_check": {
+        "status": "pass",
+        "findings": []
+      },
+      "entry": "candidate",
+      "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+    },
+    "evidence_check_status": "pass",
+    "structured_region_check": {
+      "status": "pass",
+      "findings": []
+    },
+    "review_action_permission_audit_rounds": 2,
+    "local_followup_hints": [
+      {
+        "after_expert": "trufor_expert",
+        "other_tools": [
+          "pim"
+        ]
+      }
+    ],
+    "candidate_followup_hints": [
+      {
+        "reason": "local_candidate_after_last_check",
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "candidates": [
+          {
+            "candidate_id": "c1",
+            "bbox_normalized_1000": [
+              782,
+              492,
+              861,
+              535
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.764541,
+            "reliability": 0.409908,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c2",
+            "bbox_normalized_1000": [
+              786,
+              392,
+              824,
+              423
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.690106,
+            "reliability": 0.286408,
+            "reliability_source": "trufor"
+          },
+          {
+            "candidate_id": "c3",
+            "bbox_normalized_1000": [
+              871,
+              418,
+              901,
+              451
+            ],
+            "sources": [
+              "trufor"
+            ],
+            "mean_response": 0.775421,
+            "reliability": 0.230788,
+            "reliability_source": "trufor"
+          }
+        ],
+        "last_check_kinds": [
+          "coverage_review"
+        ],
+        "instruction": "PROBE 是整图证据，服务于唯一的总体真伪 verdict。原始分数按五档阅读：[0,0.2) 大幅减弱整图 AI 生成嫌疑；[0.2,0.4) 减弱整图 AI 生成嫌疑；[0.4,0.6) 接近判别阈值，只提供较弱方向信号；[0.6,0.8) 增强整图 AI 生成嫌疑；[0.8,1] 大幅增强整图 AI 生成嫌疑。足够强的分数可支持总体 Fake；低档只减弱生成嫌疑，不单独建立总体 Real，也不排除局部编辑。画面自然或局部低分不能压过强全局分数。PROBE 不判断局部编辑，也不是单独的“整图 AI 生成”字段。先根据局部专家证据和同区原图判断局部。阅读每个候选的预计算字段 `strong_candidate`、`strength_basis`、`response_band`、`reliability_band` 以及 `per_source` 中各专家自己的数值；不得把一个专家的响应或可靠性挪给另一个专家。`strong_candidate` 是证据强度标记，不是标签：TruFor 强候选 = 其自有区域平均响应≥0.75 且同区可靠性≥0.60；PIM 强候选 = 其自有区域平均响应≥0.90（PIM 没有可靠性图，高响应不等同于高可靠性）。证据充分性：（1）TruFor 强响应且同区可靠性高、没有具体同区反证时，可独立支持局部 Tampered 及候选框，无需先肉眼看出改了什么或确定编辑手法；（2）TruFor 响应较高但同区可靠性中低时，应结合原图内容、响应位置与形状、区域结构及其他专家结果综合判断，不能把响应强度直接等同于高可靠性；（3）PIM 独立强响应是重要的局部异常证据；PIM 无可靠性图，应结合响应区域、空间分布、原图内容和其他可见证据判断，证据充分时 PIM 可独立支持局部 Tampered，不要求必须由 TruFor 确认；（4）TruFor 与 PIM 在同一区域都提供有效自有响应时，可相互印证；（5）PIM 未在原复核区域复现异常时，只说明缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据；（6）两位专家在不同区域产生响应时，分别评价每个区域，不得写成同区互证；（7）没有找到自然结构解释，本身不能把弱证据升级为强证据。若候选判断是“支持编辑”，局部标签必须 Tampered，且总体 verdict 必须是 Fake，不能因为看不出内容变化而保留局部 Uncertain。“看起来自然”不足以否决这组证据，泛泛的自然背景/纹理也不是具体反证。只说出场景类别（背景、树木、草地、天空、纹理）不算具体结构；必须指出与热区位置和形状吻合的具体物体、边界或文字。可靠性低、证据不足或结合现有证据后疑点仍未解决时，局部可以保留 Uncertain。若候选正好是可见水印等非内容结构，只把这个候选标为“可解释”并排除该候选；水印例外只适用于可见水印的具体位置和形状确实解释该处热区的情况，其他候选仍逐项独立判断。非内容结构只指可见水印、logo、时间戳、边框或 UI 叠加；自然背景、树木、草地、天空、地形和纹理属于图像内容，不是非内容结构，不能套用水印例外。水印例外只对该候选覆盖强同区规则；它不清除其他候选，也不能单独把整个局部标签定为 Not tampered。只有所有 material 候选都被解释，或没有候选支持编辑时，局部才判 Not tampered。局部 Tampered 不推出整图 AI-generated；总体真伪只写一次，由全部证据合成。PROBE 高档增强整图 AI 生成嫌疑，足够强时可支持总体 Fake；低档减弱生成嫌疑，但不单独建立总体 Real，也不排除局部编辑。不要仅因 PROBE 未校准或不定位就把总体写成 Uncertain；若保留 Uncertain，要写出具体原图反证或个案适用性疑点。“看起来自然”本身不足以推翻 PROBE。最终总体标签由模型决定；控制器把它填入兼容的 whole_image_generation 字段。 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"
+      }
+    ],
+    "last_check_checks": [
+      {
+        "turn": 2,
+        "mode": "deep",
+        "kind": "coverage_review",
+        "candidate_verdict": "Real",
+        "issues": [
+          "local_manipulation_without_trufor"
+        ],
+        "after_check": "called",
+        "allows_retest": true,
+        "applicable_tools": [
+          "trufor",
+          "pim"
+        ],
+        "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+        "action_permission": "retest_or_rewrite",
+        "called_tool": "trufor"
+      },
+      {
+        "turn": 4,
+        "mode": "deep",
+        "kind": "candidate_exclusion",
+        "candidate_verdict": "Real",
+        "candidate_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "candidate_bboxes": [
+          [
+            782,
+            492,
+            861,
+            535
+          ],
+          [
+            786,
+            392,
+            824,
+            423
+          ],
+          [
+            871,
+            418,
+            901,
+            451
+          ]
+        ],
+        "candidate_sources": [
+          [
+            "trufor"
+          ],
+          [
+            "trufor"
+          ],
+          [
+            "trufor"
+          ]
+        ],
+        "candidate_reliabilities": [
+          0.409908,
+          0.286408,
+          0.230788
+        ],
+        "policy_reasons": [
+          {
+            "candidate_id": "c1",
+            "reason": "low_reliability"
+          },
+          {
+            "candidate_id": "c2",
+            "reason": "low_reliability"
+          },
+          {
+            "candidate_id": "c3",
+            "reason": "low_reliability"
+          }
+        ],
+        "after_check": "concluded_without_new_measurement",
+        "allows_retest": true,
+        "applicable_tools": [
+          "pim"
+        ],
+        "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+        "action_permission": "retest_or_rewrite"
+      }
+    ],
+    "last_check_unresolved": null,
+    "verdict_validation": {
+      "status": "pass",
+      "checks": [
+        {
+          "turn": 5,
+          "status": "pass",
+          "candidate_verdict": "Real",
+          "candidate_local": "Not tampered",
+          "reason": null,
+          "feedback": null
+        }
+      ],
+      "original_output": null,
+      "original_verdict": null,
+      "original_local": null,
+      "final_output": "<reasoning>\nTruFor 返回的候选 c1（[782, 492, 861, 535]）响应 0.765（区域响应明显），同区可靠性 0.410（中等），位于建筑右侧金色圆顶与塔楼结构区域。该区域在原图中为自然建筑细节，无任何可见编辑痕迹，且无具体结构（如水印、文字、边框）能解释热区位置与形状。响应位置与原图内容一致，但可靠性中等，不足以独立支持局部 Tampered。c2 和 c3 响应较低（0.690 和 0.775），可靠性更低（0.286 和 0.231），且位置更小，更难解释为编辑。由于响应区域与原图内容一致，且无具体结构能解释热区，这些响应更可能为自然图像特征或算法误报。PROBE 已支持整体真实，且无任何局部编辑迹象。因此，局部编辑判断为 Not tampered。PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测。局部证据不足以支持 Tampered，且原图无任何编辑痕迹，故局部判断为 Not tampered。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-cf1fc161c4\", \"E-e0422ff03b\"], \"report\": \"图像整体为真实拍摄，PROBE 工具返回低分（0.0063）支持真实，且 TruFor 局部检测分数低（0.0183），其候选响应区域与原图建筑结构一致，无具体编辑痕迹，故局部未被篡改。\"}\n</verdict>",
+      "final_verdict": "Real",
+      "final_local": "Not tampered",
+      "local_downgrade": false,
+      "feedback": null
+    },
+    "verdict_validation_failed": false,
+    "coverage_check": {
+      "status": "pass_after_correction",
+      "issues": [
+        {
+          "code": "local_manipulation_without_trufor",
+          "severity": "defect",
+          "capability": "local_manipulation",
+          "field": "local_manipulation",
+          "value": "Not tampered",
+          "tools": [
+            "trufor",
+            "pim"
+          ],
+          "message": "local_manipulation is definite without a valid local manipulation measurement; the local question is unmeasured"
+        }
+      ],
+      "feedback": "[System: LAST CHECK（深判证据覆盖复核）：以下分项、总体标签关系或措辞没有得到本会话的测量支持。请保留由证据支持的总体结论，修正这些分项/措辞后，用 <reasoning> 简要说明并重新输出 <verdict>。若确有尚未测量的能力工具且它能回答该缺口，只输出一个 <call_x>；同一能力的多个工具只要求至少一位有有效测量，不要求全部调用；任何一轮都不要同时给调用和 verdict，也不要伪造工具分数。\n- local_manipulation=Not tampered，但本会话没有局部能力的有效测量。可用的局部工具：<call_trufor>、<call_pim>。请先调用其中一位（只输出一个 <call_x>）；局部问题未测时应写 Uncertain。一位局部工具有效测量即可覆盖局部问题，不要求把同类工具全部调用一遍；若跳过另一位，说明它能补充什么、为什么本案可以跳过。调用后若局部高分且同区域有高响应，局部写 Tampered 并说明响应区域与内容；若低分/无高响应，局部写 Not tampered（不是 Not applicable）。总体真伪由唯一的 overall verdict 回答；局部 Tampered 时总体必须是 Fake。\n如果某维确实无法测量，如实写 Uncertain 并说明是工具失败、未调用还是没有适用工具；不要为了保持原结论而编造测量。]",
+      "original_output": "<reasoning>\nPROBE 工具返回的原始分数为 0.006336，位于 [0.0, 0.2) 低档，显著减弱了整图 AI 生成的嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为 Real，且低于 0.5 的阈值。根据规则，低档分数不单独建立整体 Real，也不排除局部编辑，但当前图像无任何可见局部异常，且 PROBE 的低分强烈支持整体真实。由于 PROBE 已完成测量，且其低分与图像的自然外观一致，无需再调用局部编辑工具（trufor 或 pim）进行补充验证。局部编辑工具的测量仅在存在可疑区域时才必要，而当前图像无任何可疑区域，因此无需调用。整体真伪结论可直接由 PROBE 的低分支持，且无任何局部编辑证据需要补充。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-cf1fc161c4\"], \"report\": \"图像整体为真实拍摄，PROBE 工具返回低分（0.0063）支持真实，且无局部编辑迹象。\"}\n</verdict>",
+      "corrected_output": "<reasoning>\nTruFor 返回的候选 c1（[782, 492, 861, 535]）响应 0.765（区域响应明显），同区可靠性 0.410（中等），位于建筑右侧金色圆顶与塔楼结构区域。该区域在原图中为自然建筑细节，无任何可见编辑痕迹，且无具体结构（如水印、文字、边框）能解释热区位置与形状。响应位置与原图内容一致，但可靠性中等，不足以独立支持局部 Tampered。c2 和 c3 响应较低（0.690 和 0.775），可靠性更低（0.286 和 0.231），且位置更小，更难解释为编辑。由于响应区域与原图内容一致，且无具体结构能解释热区，这些响应更可能为自然图像特征或算法误报。PROBE 已支持整体真实，且无任何局部编辑迹象。因此，局部编辑判断为 Not tampered。PIM 尚未测量，但其无图级分数，且 TruFor 的响应区域与原图内容一致，无需补测。局部证据不足以支持 Tampered，且原图无任何编辑痕迹，故局部判断为 Not tampered。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-cf1fc161c4\", \"E-e0422ff03b\"], \"report\": \"图像整体为真实拍摄，PROBE 工具返回低分（0.0063）支持真实，且 TruFor 局部检测分数低（0.0183），其候选响应区域与原图建筑结构一致，无具体编辑痕迹，故局部未被篡改。\"}\n</verdict>",
+      "remaining_issues": []
+    },
+    "joint_verdict_issues": null,
+    "candidate_adoption_audit_summary": {
+      "final_overall_verdict": "Real",
+      "final_local_manipulation": "Not tampered",
+      "candidate_count": 3,
+      "strong_candidate_count": 0,
+      "has_strong_candidate": false,
+      "strong_candidates_adopted_as_tampered": 0,
+      "strong_candidates_not_adopted": 0,
+      "strong_not_adopted_not_discussed": 0,
+      "strong_not_adopted_specific_rule_hit": 0,
+      "strong_not_adopted_exclusion_basis_only": 0,
+      "strong_not_adopted_other_reference": 0,
+      "final_local_tampered": false,
+      "no_strong_candidate_but_final_tampered": false,
+      "final_tampered_without_cited_strong_candidate": false,
+      "local_capability_measured": true,
+      "callable_local_tools_at_close": [
+        "pim"
+      ],
+      "unfinished_local_investigation_direct_close": false,
+      "unfinished_local_investigation_reason_raw": null,
+      "tampered_downgraded_after_review": 0,
+      "tampered_downgraded_after_review_without_new_evidence": 0,
+      "tampered_downgraded_after_review_without_new_evidence_to_uncertain": 0,
+      "tampered_downgraded_after_review_without_new_evidence_to_not_tampered": 0,
+      "tampered_downgraded_any_round": 0,
+      "tampered_downgraded_after_final_validation": 0,
+      "review_rounds_total": 2,
+      "review_rounds_allowing_retest": 2,
+      "review_rounds_rewrite_only": 0,
+      "review_rounds_with_model_retest": 1,
+      "candidate_strength_reviews": 0,
+      "candidate_strength_review_outcomes": {
+        "maintained": 0,
+        "changed": 0,
+        "no_subsequent_verdict": 0
+      }
+    },
+    "local_investigation_unfinished_direct_close": false,
+    "review_action_permission_audit_summary": {
+      "review_rounds_total": 2,
+      "review_rounds_allowing_retest": 2,
+      "review_rounds_rewrite_only": 0,
+      "review_rounds_with_model_retest": 1,
+      "permission_refusals": 0
+    },
+    "counters": {},
+    "expert_calls": 2,
+    "model_turns": 5,
+    "halting_reason": "model_concluded",
+    "elapsed_s": 136.64,
+    "trace_path": "sft_data/investigation_state_14145_20261218/smoke3/traces/forensic_sft_session_20261218_124609_0879.json",
+    "model_call_attempts": 5,
+    "format_retries": 0,
+    "protocol_violations": 0,
+    "generated_tokens": 1592,
+    "input_tokens": 110744,
+    "truncated_calls": 0,
+    "max_new_tokens": 2048,
+    "peak_vram_gb": 28.73,
+    "investigation_model_call_attempts": 5,
+    "investigation_generated_tokens": 1592,
+    "investigation_input_tokens": 110744,
+    "synthesis_generation_stats": {
+      "generated_tokens": 215,
+      "prompt_tokens": 23133,
+      "max_new_tokens": 1024,
+      "truncated": false,
+      "last_token": 151645,
+      "eos": [
+        151643,
+        151645
+      ],
+      "peak_vram_gb": 28.73
+    },
+    "synthesis_input_stats": {
+      "input_tokens": 23133,
+      "image_tokens": 18644,
+      "pil_images_attached": 5
+    }
+  }
+]

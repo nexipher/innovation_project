@@ -117,6 +117,9 @@ def main() -> int:
         build_forensic_prompt,
     )
     from state_machine.synthesis_report import SYNTHESIS_CONTEXT_VERSION
+    from state_machine.investigation_state import (
+        extract_investigation_record_fields,
+    )
     from main import build_pipeline
     from utils.logger import SessionLogger
 
@@ -177,6 +180,14 @@ def main() -> int:
             synthesis_gen = synthesis_record.get("generation_stats") or {}
             synthesis_input_stats = synthesis_record.get("input_stats") or {}
             synthesis_calls_log = meta.get("independent_synthesis_calls") or []
+            investigation_fields = extract_investigation_record_fields({
+                "investigation_state": (
+                    meta.get("investigation_state")
+                    or result.get("investigation_state")),
+                "abstention_reasons": (
+                    meta.get("abstention_reasons")
+                    or result.get("abstention_reasons")),
+            })
             record = {
                 **sample,
                 "record_schema": "independent_synthesis_14141/1",
@@ -231,6 +242,7 @@ def main() -> int:
                 "end_to_end_elapsed_s": stage_timing.get(
                     "end_to_end_elapsed_s"),
                 "tool_status": verdict.get("tool_status"),
+                **investigation_fields,
                 "candidate_assessment_check": verdict.get(
                     "candidate_assessment_check"),
                 "first_tool": order[0] if order else None,

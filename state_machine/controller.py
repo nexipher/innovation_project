@@ -71,6 +71,8 @@ from state_machine.synthesis_report import (
 from state_machine.halting import HaltingChecker
 from state_machine.halting_v2 import HaltingPolicyV2
 from state_machine.halting_v3 import MODEL_CONFIDENCE_FALLBACK, HaltingPolicyV3
+from state_machine.investigation_state import InvestigationTracker
+from state_machine.abstention_reasons import classify_abstention_reasons
 
 
 def _model_confidence(value) -> float:
@@ -2843,6 +2845,12 @@ class ForensicStateMachine:
         pending_local_explanation: Optional[dict] = None
         local_explanation_checks: List[dict] = []
 
+        # §14.145 independent investigation state (capability-registry driven;
+        # internal maintenance and audit only -- it never changes prompts,
+        # labels, tool permissions, budgets or controller flow).
+        investigation_tracker = InvestigationTracker(
+            self._capabilities, self._expert_by_call)
+
         # Outer safety net: the halting budget fires first; the +1 allows the
         # forced-conclusion turn that budget halting triggers.
         while model_turn_count < MAX_MODEL_TURNS + 1:
@@ -3207,6 +3215,13 @@ class ForensicStateMachine:
                             "model_delivered": "slim",
                         })
                         self._logger.add_evidence(evidence_chain[-1])
+                        investigation_tracker.record_failure(
+                            self._tool_id(source_name),
+                            failure_kind=failure_kind,
+                            reason=f"{type(exc).__name__}: {exc}",
+                            expert=source_name,
+                            turn=model_turn_count,
+                        )
                         notice = (
                             f"[System: 工具 `{self._tool_id(source_name)}` 执行失败"
                             f"（{type(exc).__name__}）。"
@@ -3633,6 +3648,13 @@ class ForensicStateMachine:
                     # Record (always — the chain is the audit source of truth)
                     evidence_chain.append(evidence_token)
                     self._logger.add_evidence(evidence_token)
+                    investigation_tracker.record_measurement(
+                        self._tool_id(expert_result.source),
+                        evidence_id=evidence_id,
+                        expert=expert_result.source,
+                        token=evidence_token,
+                        turn=model_turn_count,
+                    )
                     last_evidence_source = expert_result.source
 
                     # Surface to the model according to the injection mode
@@ -5392,6 +5414,73 @@ class ForensicStateMachine:
                     bool(stats.get("truncated")) for stats in inv_gen),
             }
 
+        # §14.145 final investigation-state snapshot and independent
+        # abstention-reason audit.  These are recorded separately from
+        # final_verdict labels and never affect prompts/labels/flow.
+        fv_for_state = final_verdict or {}
+        validation_for_state = fv_for_state.get("verdict_validation") or {}
+        validation_budget = any(
+            isinstance(chk, dict) and chk.get("reason") == "budget_exhausted"
+            for chk in (validation_for_state.get("checks") or []))
+        last_check_budget = any(
+            isinstance(item, dict) and item.get("reason") == "budget_exhausted"
+            for item in (fv_for_state.get("last_check_unresolved") or []))
+        budget_exhausted_final = bool(
+            halting_reason == HaltingChecker.BUDGET_EXHAUSTED
+            or validation_budget or last_check_budget)
+        format_failure_final = bool(
+            fv_for_state.get("verdict_status") == "no_parseable_conclusion"
+            or fv_for_state.get("verdict_validation_failed")
+            or halting_reason in ("format_failure", "loop_protection"))
+        investigation_tracker.record_termination(
+            halting_reason or None,
+            turn=model_turn_count,
+            verdict_status=fv_for_state.get("verdict_status"),
+            format_failure=format_failure_final,
+            budget_exhausted=budget_exhausted_final,
+            details={
+                "protocol_violations": protocol_violations,
+                "format_failure_turns": format_failure_turns,
+                "invalid_action_turns": invalid_action_turns,
+                "verdict_validation_failed": bool(
+                    fv_for_state.get("verdict_validation_failed")),
+            },
+        )
+        investigation_snapshot = investigation_tracker.snapshot(
+            budget_exhausted=budget_exhausted_final,
+            termination_reason=halting_reason or None,
+            turn=model_turn_count,
+            evidence_chain=evidence_chain,
+            measured_sources=measured_sources,
+            failed_sources=failed_sources,
+        )
+        state_reasoning = Parser.parse_reasoning(final_output or "") or ""
+        state_report = (fv_for_state.get("report") or "")
+        if not state_report:
+            parsed_for_state = Parser.parse_verdict(final_output or "") or {}
+            state_report = parsed_for_state.get("report") or ""
+        abstention_audit = classify_abstention_reasons(
+            overall_label=fv_for_state.get("verdict"),
+            local_label=fv_for_state.get("local_manipulation"),
+            investigation_state=investigation_snapshot,
+            verdict_status=fv_for_state.get("verdict_status"),
+            verdict_validation_failed=bool(
+                fv_for_state.get("verdict_validation_failed")),
+            halting_reason=halting_reason or None,
+            budget_exhausted=budget_exhausted_final,
+            format_failure=format_failure_final,
+            model_reasoning=state_reasoning,
+            model_report=state_report,
+            objective_context={
+                "format_failure_turns": format_failure_turns,
+                "invalid_action_turns": invalid_action_turns,
+                "protocol_violations": protocol_violations,
+                "termination_reason": halting_reason or None,
+            },
+            last_check_unresolved=fv_for_state.get("last_check_unresolved") or [],
+            failed_tool_calls=list(failed_tool_calls),
+        )
+
         # 6. Finalise SFT data with observable counters
         v3_signals = None
         if HALTING_POLICY == "v3":
@@ -5456,6 +5545,12 @@ class ForensicStateMachine:
             investigation_stage=investigation_stage,
         )
         counters["request_mode"] = self._request_mode
+        counters["investigation_state"] = investigation_snapshot
+        counters["global_investigation"] = investigation_snapshot.get(
+            "global_investigation")
+        counters["local_investigation"] = investigation_snapshot.get(
+            "local_investigation")
+        counters["abstention_reasons"] = abstention_audit
         if audit_payload is not None:
             counters["candidate_adoption_audit"] = audit_payload
             counters["review_action_permission_audit"] = final_verdict.get(
@@ -5485,6 +5580,12 @@ class ForensicStateMachine:
             "evidence_chain": evidence_chain,
             "conversation": conversation,
             "sft_data_path": sft_path,
+            "investigation_state": investigation_snapshot,
+            "global_investigation": investigation_snapshot.get(
+                "global_investigation"),
+            "local_investigation": investigation_snapshot.get(
+                "local_investigation"),
+            "abstention_reasons": abstention_audit,
             **({"independent_synthesis": final_verdict.get("independent_synthesis")}
                if (final_verdict or {}).get("independent_synthesis") else {}),
             **({"stage_timing": final_verdict.get("stage_timing")}

@@ -29,6 +29,9 @@ from scripts.eval200_14142_common import (  # noqa: E402
     MODEL_NAME, MODEL_REVISION, env_info, install_timing, load_probe_cache,
     load_samples, now_iso, setup_runtime_env,
 )
+from state_machine.investigation_state import (  # noqa: E402
+    extract_investigation_record_fields,
+)
 
 
 def _release() -> None:
@@ -190,6 +193,14 @@ def _record_from_run(sample: dict, args, fsm, result: dict, trace_path: Path,
         float(item.get("elapsed_s") or 0) for item in sample_timings
         if item.get("cached")), 3)
     first_forced = [entry.get("call") for entry in forced_calls]
+    investigation_fields = extract_investigation_record_fields({
+        "investigation_state": (
+            meta.get("investigation_state")
+            or result.get("investigation_state")),
+        "abstention_reasons": (
+            meta.get("abstention_reasons")
+            or result.get("abstention_reasons")),
+    })
     record = {
         **sample,
         "record_schema": record_schema,
@@ -244,6 +255,7 @@ def _record_from_run(sample: dict, args, fsm, result: dict, trace_path: Path,
         "end_to_end_elapsed_s": stage_timing.get("end_to_end_elapsed_s"),
         "stage_timing": stage_timing,
         "tool_status": verdict.get("tool_status"),
+        **investigation_fields,
         "candidate_assessment_check": verdict.get(
             "candidate_assessment_check"),
         "first_tool": order[0] if order else None,
