@@ -1,0 +1,1418 @@
+{
+  "schema": "offline_analysis_14148_pim_before_states/1",
+  "note": "按 PIM 调用前回放（隐藏 PIM 返回与真值）；仅保留调用前可见/已有信息与模型 PIM 调用理由；PIM 返回与真值不在此文件。",
+  "rows": [
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0858__q95",
+      "short": "0858",
+      "pim_call_turn": 3,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "none",
+      "pim_hypothesis": "<call_pim></call_pim> —— TruFor返回的局部编辑分数为0.0950（图级异常信号很弱），且其三个候选区域（c1、c2、c3）的响应均为“区域响应中等”，同区可靠性为“中等”（0.519–0.488），未达到强候选标准（TruFor强候选需响应≥0.75且可靠性≥0.60）。虽然TruFor的热图在菌体边缘和内部有中等响应，但其可靠性不足，且原图中菌体纹理自然，无明显编辑痕迹。为确认是否存在局部编辑，需调用PIM进行二次检测，以验证TruFor的异常响应是否真实或可解释。",
+      "pim_raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一个大型橙色菌类（类似灵芝）生长在森林地表，周围散落枯枝落叶，右侧有覆盖绿色苔藓的树干。菌体表面纹理丰富，边缘有自然褶皱，内部呈灰白色，有少量黑色斑点和细小颗粒。背景和前景的枯叶、树枝、苔藓纹理细节清晰，光照自然，阴影过渡平滑，整体画面具有高分辨率和真实感。\nSuspected Anomalies: 无明显可见的图像伪影、压缩块、边缘错位或纹理重复等异常。菌体表面细节与背景环境纹理匹配自然，未见明显合成痕迹或局部重绘迹象。\nTool Target & Hypothesis: <call_pim></call_pim> —— TruFor返回的局部编辑分数为0.0950（图级异常信号很弱），且其三个候选区域（c1、c2、c3）的响应均为“区域响应中等”，同区可靠性为“中等”（0.519–0.488），未达到强候选标准（TruFor强候选需响应≥0.75且可靠性≥0.60）。虽然TruFor的热图在菌体边缘和内部有中等响应，但其可靠性不足，且原图中菌体纹理自然，无明显编辑痕迹。为确认是否存在局部编辑，需调用PIM进行二次检测，以验证TruFor的异常响应是否真实或可解释。\n</planning>\n<call_pim></call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-5a2bd711af"
+        },
+        {
+          "turn": 2,
+          "tool": "trufor",
+          "evidence_id": "E-1ee496a432"
+        }
+      ],
+      "probe_score": 0.000321,
+      "trufor_score": 0.094972,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            370,
+            481,
+            747,
+            832
+          ],
+          "mean_response": 0.67487,
+          "reliability": 0.519443,
+          "area_fraction": 0.050315,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            374,
+            140,
+            763,
+            482
+          ],
+          "mean_response": 0.652349,
+          "reliability": 0.487873,
+          "area_fraction": 0.039208,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            659,
+            645,
+            751,
+            703
+          ],
+          "mean_response": 0.651555,
+          "reliability": 0.516618,
+          "area_fraction": 0.003603,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.981327474117279,
+        "anomaly_peak_normalized_1000": [
+          545,
+          811
+        ],
+        "high_response_fraction": 0.1056003817456186,
+        "confidence_mean": 0.9159625219995771,
+        "low_confidence_fraction": 0.05520959858869802
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "C",
+      "necessity_strategy": "策略2/5",
+      "necessity_trigger": "absolute_certainty",
+      "necessity_basis": "TruFor 图级 0.0950 很低；c1–c3 响应仅 0.652–0.675、可靠性 0.488–0.519（均未达 .75/.60 强档），无强候选；原图无具体未决疑点。模型理由“其可靠性不足…需调用 PIM 二次检测，以验证 TruFor 的异常响应是否真实或可解释”属追求更确定/工具复核，按策略2/5已有证据已可结束。"
+    },
+    {
+      "sample_id": "autosplice__51724__authentic",
+      "short": "51724 authentic",
+      "pim_call_turn": 3,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[141, 327, 547, 620]",
+      "pim_hypothesis": "<call_pim>[141, 327, 547, 620] —— TruFor 返回的候选区域 c1 响应为 0.715（区域响应中等），同区可靠性为 0.475（中等），但该区域的原图内容（镜片反射内容）与真实环境存在不一致，且 TruFor 的可靠性较低。因此，需要调用 PIM 对该区域进行复核，以确认是否存在局部编辑。",
+      "pim_raw_output": "<planning>\nSuspected Region: [141, 327, 547, 620]\nVisual Observation: 在原图中，该区域为人物佩戴的太阳镜镜片，镜片内反射出一个清晰的卡通画面（紫色生物站在绿色草地上），该画面与镜片形状匹配，但反射内容本身并非真实场景，而是被“投射”或“叠加”在镜片上。镜片右侧部分反射图像与镜片形状不完全匹配，存在轻微畸变。\nSuspected Anomalies: 镜片反射内容与真实环境存在不一致，反射图像的边缘与镜片形状匹配，但反射内容本身并非真实场景，而是被“投射”或“叠加”在镜片上。镜片右侧部分反射图像与镜片形状不完全匹配，存在轻微畸变。整体图像在镜片反射区域存在明显的“镜像”效果，但反射内容本身并非真实场景，而是被“投射”或“叠加”在镜片上。\nTool Target & Hypothesis: <call_pim>[141, 327, 547, 620] —— TruFor 返回的候选区域 c1 响应为 0.715（区域响应中等），同区可靠性为 0.475（中等），但该区域的原图内容（镜片反射内容）与真实环境存在不一致，且 TruFor 的可靠性较低。因此，需要调用 PIM 对该区域进行复核，以确认是否存在局部编辑。\n</planning>\n<call_pim>[141, 327, 547, 620]</call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-0d3078e09e"
+        },
+        {
+          "turn": 2,
+          "tool": "trufor",
+          "evidence_id": "E-ed6eec74f0"
+        }
+      ],
+      "probe_score": 0.41837,
+      "trufor_score": 0.238065,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            141,
+            327,
+            547,
+            620
+          ],
+          "mean_response": 0.71523,
+          "reliability": 0.47549,
+          "area_fraction": 0.087185,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            254,
+            625,
+            262,
+            628
+          ],
+          "mean_response": 0.504171,
+          "reliability": 0.512557,
+          "area_fraction": 2.1e-05,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9162086844444275,
+        "anomaly_peak_normalized_1000": [
+          353,
+          447
+        ],
+        "high_response_fraction": 0.08720522757255937,
+        "confidence_mean": 0.8641919286357667,
+        "low_confidence_fraction": 0.06346883245382585
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "A",
+      "necessity_strategy": "策略3/4",
+      "necessity_trigger": "concrete_doubt",
+      "necessity_basis": "原图镜片反射异常是具体局部疑点；TruFor 图级 0.238 低，c1 [141,327,547,620] 响应 0.715（接近但未达 .75 强档）、可靠性 0.475（<.60），不足以独立支持；PIM 可对同一 c1 区域复核，直接回应该未决局部疑点，调用 PIM(bbox=c1) 有明确复核必要。"
+    },
+    {
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_19__edited",
+      "short": "columbia sub19 edited",
+      "pim_call_turn": 5,
+      "pim_timing": "post_first_verdict_after_last_check",
+      "pim_context": "investigation",
+      "pim_suspected_region": "",
+      "pim_hypothesis": "PROBE 返回的整图真伪分数为 0.0123（原始分数在 [0,0.2) 区间，属于“低”档），大幅减弱了整图 AI 生成的嫌疑，但并未建立整体为 Real 的结论，且不排斥局部编辑。根据项目规则，局部 Tampered 时整体必须为 Fake，但 PROBE 的低分与局部 Tampered 的证据存在矛盾。因此，需要进一步调查整体真假是否为 Fake。PIM 未被调用，但 TruFor 的高响应区域已足够支持局部 Tampered，无需进一步复核。当前证据已充分回答局部编辑目标，但整体真假仍需进一步调查，因此需要调用 PIM 以确认局部编辑是否为 AI 生成或后期添加。",
+      "pim_raw_output": "<reasoning>\nPROBE 返回的整图真伪分数为 0.0123（原始分数在 [0,0.2) 区间，属于“低”档），大幅减弱了整图 AI 生成的嫌疑，但并未建立整体为 Real 的结论，且不排斥局部编辑。根据项目规则，局部 Tampered 时整体必须为 Fake，但 PROBE 的低分与局部 Tampered 的证据存在矛盾。因此，需要进一步调查整体真假是否为 Fake。PIM 未被调用，但 TruFor 的高响应区域已足够支持局部 Tampered，无需进一步复核。当前证据已充分回答局部编辑目标，但整体真假仍需进一步调查，因此需要调用 PIM 以确认局部编辑是否为 AI 生成或后期添加。\n</reasoning>\n<call_pim></call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "trufor",
+          "evidence_id": "E-25eead93e2"
+        },
+        {
+          "turn": 4,
+          "tool": "probe",
+          "evidence_id": "E-5f58ae0233"
+        }
+      ],
+      "probe_score": 0.012288,
+      "trufor_score": 0.999989,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            454,
+            708,
+            766,
+            1000
+          ],
+          "mean_response": 0.987994,
+          "reliability": 0.980737,
+          "area_fraction": 0.069492,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": true,
+          "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9999802112579346,
+        "anomaly_peak_normalized_1000": [
+          665,
+          722
+        ],
+        "high_response_fraction": 0.0694919162326389,
+        "confidence_mean": 0.9909504614069091,
+        "low_confidence_fraction": 0.0
+      },
+      "last_check_before_pim": {
+        "triggered": true,
+        "check_events": 3,
+        "check_kinds": [
+          "closing_gap",
+          "coverage_review",
+          "coverage_review"
+        ],
+        "returns_to_investigation": 1,
+        "rewrite_only_events": 1,
+        "tools_after_return": [
+          "pim",
+          "probe"
+        ],
+        "return_turns": [
+          3
+        ],
+        "rewrite_turns": [
+          7
+        ]
+      },
+      "necessity_grade": "D",
+      "necessity_strategy": "策略1/6（亦属冗余C）",
+      "necessity_trigger": "capability_mismatch",
+      "necessity_basis": "TruFor 图级 0.99999、c1 [454,708,766,1000] 响应 0.988/可靠性 0.981 为强候选高可靠，定位充分（策略1可直接支持 Tampered，本无需 PIM）。模型 PIM 理由为“需调用 PIM 以确认局部编辑是否为 AI 生成或后期添加”，试图解决 PROBE 低（0.0123）与局部 Tampered 的矛盾；PIM 只有局部异常热图，无图级分数/来源判别能力，不能回答是否为 AI 生成或后期添加，调用理由与工具能力不匹配。"
+    },
+    {
+      "sample_id": "autosplice__44747__edited",
+      "short": "44747 edited",
+      "pim_call_turn": 4,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[641, 370, 887, 544]",
+      "pim_hypothesis": "<call_pim>[641, 370, 887, 544] —— 由于 TruFor 在该区域检测到高响应和高可靠性，但原图内容无明显编辑痕迹，需调用 PIM 进行复核，以确认该响应是否可被原图内容解释。",
+      "pim_raw_output": "<planning>\nSuspected Region: [641, 370, 887, 544]\nVisual Observation: 原图中该区域为红熊猫身体的后半部分，毛色红棕，与前半身一致，无明显拼接或纹理异常。背景为岩石结构，与原图一致，无额外添加或删除痕迹。\nSuspected Anomalies: TruFor 在该区域检测到高响应（0.903，区域响应很强）和高可靠性（0.814），但原图内容显示该区域为自然毛发和岩石背景，无明显局部编辑痕迹。\nTool Target & Hypothesis: <call_pim>[641, 370, 887, 544] —— 由于 TruFor 在该区域检测到高响应和高可靠性，但原图内容无明显编辑痕迹，需调用 PIM 进行复核，以确认该响应是否可被原图内容解释。\n</planning>\n<call_pim>[641, 370, 887, 544]</call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-04cb1393cc"
+        },
+        {
+          "turn": 3,
+          "tool": "trufor",
+          "evidence_id": "E-aecf59fad5"
+        }
+      ],
+      "probe_score": 0.960379,
+      "trufor_score": 0.997311,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            641,
+            370,
+            887,
+            544
+          ],
+          "mean_response": 0.903044,
+          "reliability": 0.81424,
+          "area_fraction": 0.024424,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": true,
+          "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9960098266601562,
+        "anomaly_peak_normalized_1000": [
+          714,
+          483
+        ],
+        "high_response_fraction": 0.024424235026041668,
+        "confidence_mean": 0.9564793097075986,
+        "low_confidence_fraction": 0.0009562174479166666
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "C",
+      "necessity_strategy": "策略1/5",
+      "necessity_trigger": "absolute_certainty",
+      "necessity_basis": "TruFor 图级 0.9973、c1 [641,370,887,544] 响应 0.903/可靠性 0.814 为强候选高可靠；按策略1 可独立支持 Tampered 且定位充分，可直接采纳无需 PIM。模型理由“TruFor 高响应高可靠性，但原图内容无明显编辑痕迹，需 PIM 复核”属对不可见编辑的重复确认/追求绝对确定，预计新增价值有限。"
+    },
+    {
+      "sample_id": "autosplice__67476__edited",
+      "short": "67476 edited",
+      "pim_call_turn": 3,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[51, 313, 566, 573] (TruFor c1候选区域)",
+      "pim_hypothesis": "<call_pim>[51, 313, 566, 573] —— 由于TruFor响应高但可靠性中等，需调用PIM对该区域进行复核，以确认是否存在局部编辑。PIM无可靠性图，其高响应可独立支持局部Tampered，若PIM响应高且与原图内容相符，可支持局部Tampered。",
+      "pim_raw_output": "<planning>\nSuspected Region: [51, 313, 566, 573] (TruFor c1候选区域)\nVisual Observation: 原图中该区域为人物面部及上半身，包含眼镜、面部纹理、衣物图案等细节。图像中无明显添加、删除或替换痕迹，纹理自然，边缘清晰。\nSuspected Anomalies: TruFor返回该区域响应0.750（区域响应明显），但同区可靠性仅0.414（中等）。异常图显示该区域响应较高，但可靠性图显示该区域可靠性中等，不足以独立支持局部Tampered。\nTool Target & Hypothesis: <call_pim>[51, 313, 566, 573] —— 由于TruFor响应高但可靠性中等，需调用PIM对该区域进行复核，以确认是否存在局部编辑。PIM无可靠性图，其高响应可独立支持局部Tampered，若PIM响应高且与原图内容相符，可支持局部Tampered。\n</planning>\n<call_pim>[51, 313, 566, 573]</call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-5bcbc4c5f1"
+        },
+        {
+          "turn": 2,
+          "tool": "trufor",
+          "evidence_id": "E-6fd078339b"
+        }
+      ],
+      "probe_score": 0.948519,
+      "trufor_score": 0.405591,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            51,
+            313,
+            566,
+            573
+          ],
+          "mean_response": 0.750421,
+          "reliability": 0.414454,
+          "area_fraction": 0.083337,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9457563161849976,
+        "anomaly_peak_normalized_1000": [
+          322,
+          500
+        ],
+        "high_response_fraction": 0.08333736455108359,
+        "confidence_mean": 0.9029058162225684,
+        "low_confidence_fraction": 0.07246517027863777
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "A",
+      "necessity_strategy": "策略3",
+      "necessity_trigger": "concrete_doubt",
+      "necessity_basis": "TruFor 图级 0.4056；c1 [51,313,566,573] 响应 0.750（刚达强响应线）但同区可靠性 0.414（低），且候选只覆盖人物面部/上半身、定位/范围未决。按策略3“响应较高但同区可靠性不足、定位/性质不明→PIM 可能有效复核”，PIM 请求 c1 可直接复核该低可靠高响应候选并提供独立候选/更广定位。"
+    },
+    {
+      "sample_id": "autosplice__55762__edited",
+      "short": "55762 edited",
+      "pim_call_turn": 5,
+      "pim_timing": "post_first_verdict_after_last_check",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[406, 365, 652, 529]",
+      "pim_hypothesis": "<call_pim>[406, 365, 652, 529] —— 由于TruFor在该区域返回高响应（0.854）但可靠性中等（0.546），且原图中该区域存在不自然的过渡和纹理，需调用PIM对该区域进行复核，以确认是否存在局部编辑。",
+      "pim_raw_output": "<planning>\nSuspected Region: [406, 365, 652, 529]\nVisual Observation: 原图中该区域为乐高积木与苔藓的交界处，积木边缘与苔藓纹理过渡不自然，部分积木表面纹理过于平滑，缺乏真实微小物体应有的细微纹理和阴影变化。TruFor异常图显示该区域为高响应（红色），可靠性图显示该区域可靠性为中等（0.546）。\nSuspected Anomalies: 乐高积木与苔藓的过渡区域存在不自然的融合，部分积木表面纹理过于均匀，缺乏真实材质的微小瑕疵或阴影变化，可能暗示后期合成或局部编辑。\nTool Target & Hypothesis: <call_pim>[406, 365, 652, 529] —— 由于TruFor在该区域返回高响应（0.854）但可靠性中等（0.546），且原图中该区域存在不自然的过渡和纹理，需调用PIM对该区域进行复核，以确认是否存在局部编辑。\n</planning>\n<call_pim>[406, 365, 652, 529]</call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-9cd887aa4a"
+        },
+        {
+          "turn": 4,
+          "tool": "trufor",
+          "evidence_id": "E-7128aa3b2f"
+        }
+      ],
+      "probe_score": 0.999817,
+      "trufor_score": 0.857823,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            406,
+            365,
+            652,
+            529
+          ],
+          "mean_response": 0.853942,
+          "reliability": 0.545521,
+          "area_fraction": 0.023656,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9907007217407227,
+        "anomaly_peak_normalized_1000": [
+          522,
+          428
+        ],
+        "high_response_fraction": 0.02365579044117647,
+        "confidence_mean": 0.9458326385623557,
+        "low_confidence_fraction": 0.012189797794117647
+      },
+      "last_check_before_pim": {
+        "triggered": true,
+        "check_events": 2,
+        "check_kinds": [
+          "coverage_review",
+          "local_closing"
+        ],
+        "returns_to_investigation": 1,
+        "rewrite_only_events": 1,
+        "tools_after_return": [
+          "pim",
+          "trufor"
+        ],
+        "return_turns": [
+          3
+        ],
+        "rewrite_turns": [
+          7
+        ]
+      },
+      "necessity_grade": "A",
+      "necessity_strategy": "策略3",
+      "necessity_trigger": "concrete_doubt",
+      "necessity_basis": "TruFor 图级 0.8578；c1 [406,365,652,529] 响应 0.854/可靠性 0.5459（高响应、可靠性中低<.60），原图乐高/苔藓边界过渡不自然的具体疑点未决。按策略3 PIM 请求 c1 可做同区复核，属于有价值且必要的复核（否则高响应低可靠候选难以定论）。"
+    },
+    {
+      "sample_id": "eb_gen_024_cat__original",
+      "short": "024 original",
+      "pim_call_turn": 3,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "none",
+      "pim_hypothesis": "<call_pim></call_pim> —— 调用PIM进行局部编辑调查，PIM仅提供异常图，可快速定位可疑区域。TruFor已返回异常图和置信图，但其响应区域（c1）同区可靠性为中等（0.406），且覆盖全图，需PIM复核是否在相同区域有高响应。",
+      "pim_raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示四只橘猫围绕一个黑色托盘，托盘上摆放着多个白色奶油小蛋糕，蛋糕顶部有红色装饰物。地面为浅色，散落着粉色心形图案。右下角有“Imagen”水印。整体画面色彩饱和，猫的毛发纹理清晰，蛋糕细节丰富，光影自然。\nSuspected Anomalies: 无明显可见的图像伪影、压缩块或传感器噪声。右下角“Imagen”水印为AI生成图像常见标识，但未见明显内容编辑痕迹。\nTool Target & Hypothesis: <call_pim></call_pim> —— 调用PIM进行局部编辑调查，PIM仅提供异常图，可快速定位可疑区域。TruFor已返回异常图和置信图，但其响应区域（c1）同区可靠性为中等（0.406），且覆盖全图，需PIM复核是否在相同区域有高响应。\n</planning>\n<call_pim></call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-1e699b5a1b"
+        },
+        {
+          "turn": 2,
+          "tool": "trufor",
+          "evidence_id": "E-a93c612664"
+        }
+      ],
+      "probe_score": 0.754647,
+      "trufor_score": 0.369151,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            27,
+            0,
+            1000,
+            1000
+          ],
+          "mean_response": 0.829808,
+          "reliability": 0.406118,
+          "area_fraction": 0.518466,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            946,
+            856,
+            996,
+            990
+          ],
+          "mean_response": 0.761987,
+          "reliability": 0.921513,
+          "area_fraction": 0.004653,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": true,
+          "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            495,
+            583,
+            530,
+            609
+          ],
+          "mean_response": 0.543639,
+          "reliability": 0.648583,
+          "area_fraction": 0.000539,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9805610775947571,
+        "anomaly_peak_normalized_1000": [
+          585,
+          612
+        ],
+        "high_response_fraction": 0.5238962173461914,
+        "confidence_mean": 0.677147442003033,
+        "low_confidence_fraction": 0.4482851028442383
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "B",
+      "necessity_strategy": "策略2/3",
+      "necessity_trigger": "concrete_doubt",
+      "necessity_basis": "TruFor 图级 0.3692 低；c1 全图 [27,0,1000,1000] 响应 0.8298/可靠性 0.4061（高响应低可靠、覆盖全图定位不清），c2 可见 Imagen 水印 [946,856,996,990] 0.762/0.9217 强但可由水印解释。PIM 复核 c1 宽泛候选有合理价值（确认 c1 是否真实/定位），但已有低图级分+水印解释允许结束为 Not tampered；模型 PIM 理由是复核 c1 同区可靠性中等/覆盖全图，属 B（合理但非必需）。"
+    },
+    {
+      "sample_id": "eb_gen_024_cat__edited",
+      "short": "024 edited",
+      "pim_call_turn": 3,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[17, 0, 973, 670] (c1)",
+      "pim_hypothesis": "<call_pim>[17, 0, 973, 670] —— 该区域是TruFor的高响应候选（响应0.798，可靠性0.435），但可靠性中等。PIM可提供该区域的异常热图，若其响应高且与原图内容一致，可独立支持局部Tampered。若PIM响应低或无响应，可进一步确认TruFor的证据是否足够。",
+      "pim_raw_output": "<planning>\nSuspected Region: [17, 0, 973, 670] (c1)\nVisual Observation: 原图中该区域包含两只猫、蛋糕托盘及部分背景。猫的毛发纹理细腻，但猫尾与地面接触处阴影过渡不自然，蛋糕装饰物颜色过于饱和且形状略显重复。右下角“Imagen”水印字体边缘略显不自然。\nSuspected Anomalies: 猫尾与地面接触处阴影过渡不自然，蛋糕装饰物颜色与质感不自然，右下角水印字体边缘略显AI生成特征。\nTool Target & Hypothesis: <call_pim>[17, 0, 973, 670] —— 该区域是TruFor的高响应候选（响应0.798，可靠性0.435），但可靠性中等。PIM可提供该区域的异常热图，若其响应高且与原图内容一致，可独立支持局部Tampered。若PIM响应低或无响应，可进一步确认TruFor的证据是否足够。\n</planning>\n<call_pim>[17, 0, 973, 670]</call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-048416eefb"
+        },
+        {
+          "turn": 2,
+          "tool": "trufor",
+          "evidence_id": "E-1193a6a5c6"
+        }
+      ],
+      "probe_score": 0.893823,
+      "trufor_score": 0.500623,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            17,
+            0,
+            973,
+            670
+          ],
+          "mean_response": 0.79845,
+          "reliability": 0.435222,
+          "area_fraction": 0.281894,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            68,
+            513,
+            777,
+            1000
+          ],
+          "mean_response": 0.78848,
+          "reliability": 0.410832,
+          "area_fraction": 0.170992,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            333,
+            464,
+            516,
+            676
+          ],
+          "mean_response": 0.762738,
+          "reliability": 0.44234,
+          "area_fraction": 0.025058,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.991202712059021,
+        "anomaly_peak_normalized_1000": [
+          158,
+          416
+        ],
+        "high_response_fraction": 0.48343658447265625,
+        "confidence_mean": 0.6837937681857653,
+        "low_confidence_fraction": 0.3906831741333008
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "A",
+      "necessity_strategy": "策略3/4",
+      "necessity_trigger": "concrete_doubt",
+      "necessity_basis": "TruFor 图级 0.5006 临界；c1 0.798/0.435、c2 0.788/0.411、c3 0.763/0.442 三个响应均 ≥.75 但可靠性 <.60、区域宽/重叠且共现，原图另有多处具体局部疑点。定位与性质均未决，符合策略3/4，PIM 请求 c1 复核高响应低可靠候选有明确价值。"
+    },
+    {
+      "sample_id": "eb_gen_026_bird__original",
+      "short": "026 original",
+      "pim_call_turn": 5,
+      "pim_timing": "post_first_verdict_after_last_check",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[731, 114, 983, 593]（c1候选区域）",
+      "pim_hypothesis": "<call_pim></call_pim> —— 调用PIM进行局部编辑检测，因为TruFor在该区域的响应为高响应（0.681），但可靠性中等（0.415），不足以独立支持局部Tampered。PIM可提供局部编辑证据，确认是否存在局部编辑及定位。",
+      "pim_raw_output": "<planning>\nSuspected Region: [731, 114, 983, 593]（c1候选区域）\nVisual Observation: 该区域位于图像中上部，主体生物的尾部和部分身体区域。原图中该区域呈现为鲜黄色、羽毛状结构，边缘过于平滑，缺乏真实水下生物的细节纹理。TruFor异常图显示该区域为红色高响应，可靠性图显示为中等可靠性（0.415），表明该区域存在局部异常，但可靠性中等，不足以独立支持局部Tampered。原图中该区域无明显水印、logo、时间戳、边框或文字，也无自然结构能解释该热区的位置和形状。\nSuspected Anomalies: 该区域存在局部异常，但可靠性中等，不足以独立支持局部Tampered。原图中该区域无明显水印、logo、时间戳、边框或文字，也无自然结构能解释该热区的位置和形状。该区域的异常可能为AI生成模型的产物，而非局部编辑。\nTool Target & Hypothesis: <call_pim></call_pim> —— 调用PIM进行局部编辑检测，因为TruFor在该区域的响应为高响应（0.681），但可靠性中等（0.415），不足以独立支持局部Tampered。PIM可提供局部编辑证据，确认是否存在局部编辑及定位。\n</planning>\n<call_pim></call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-6f461f9a6b"
+        },
+        {
+          "turn": 4,
+          "tool": "trufor",
+          "evidence_id": "E-88988c98bc"
+        }
+      ],
+      "probe_score": 0.980495,
+      "trufor_score": 0.211231,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            731,
+            114,
+            983,
+            593
+          ],
+          "mean_response": 0.680705,
+          "reliability": 0.415422,
+          "area_fraction": 0.054631,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            946,
+            854,
+            1000,
+            990
+          ],
+          "mean_response": 0.888823,
+          "reliability": 0.656176,
+          "area_fraction": 0.005825,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": true,
+          "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            298,
+            440,
+            315,
+            453
+          ],
+          "mean_response": 0.577449,
+          "reliability": 0.643527,
+          "area_fraction": 0.000149,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.995540201663971,
+        "anomaly_peak_normalized_1000": [
+          963,
+          865
+        ],
+        "high_response_fraction": 0.06108283996582031,
+        "confidence_mean": 0.9200042226995251,
+        "low_confidence_fraction": 0.04791069030761719
+      },
+      "last_check_before_pim": {
+        "triggered": true,
+        "check_events": 2,
+        "check_kinds": [
+          "closing_consistency",
+          "coverage_review"
+        ],
+        "returns_to_investigation": 1,
+        "rewrite_only_events": 0,
+        "tools_after_return": [
+          "pim",
+          "trufor"
+        ],
+        "return_turns": [
+          3
+        ],
+        "rewrite_turns": []
+      },
+      "necessity_grade": "B",
+      "necessity_strategy": "策略2/3",
+      "necessity_trigger": "concrete_doubt",
+      "necessity_basis": "TruFor 图级 0.2112 低；c1 [731,114,983,593] 响应 0.6807/可靠性 0.4154（中等响应、低可靠），c2 可见 Imagen 水印 0.8888/0.6562（强，但水印可解释）。PIM 复核 c1 弱/低可靠候选有合理价值，但低图级分+水印解释已允许结束（Not tampered）；模型理由为 c1 高响应/可靠性中等需确认，属 B。"
+    },
+    {
+      "sample_id": "eb_gen_026_bird__edited",
+      "short": "026 edited",
+      "pim_call_turn": 3,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[63, 0, 1000, 823] (c1 candidate from TruFor)",
+      "pim_hypothesis": "<call_pim>[63, 0, 1000, 823] —— 用于复核TruFor在该区域的异常响应，因为TruFor的响应为“区域响应中等”，同区可靠性为“中等”，需要进一步确认是否存在局部编辑。",
+      "pim_raw_output": "<planning>\nSuspected Region: [63, 0, 1000, 823] (c1 candidate from TruFor)\nVisual Observation: 原图中该区域显示一只黄色鸟类在珊瑚礁环境中，鸟的形态夸张，翅膀和尾羽呈放射状，与真实鸟类在水下环境中的物理特性不符。鸟的轮廓与背景珊瑚之间存在轻微边缘融合，但无明显添加或删除痕迹。\nSuspected Anomalies: 鸟的形态与真实水下生物不符，颜色过于饱和且缺乏自然的水下散射效果。鸟的轮廓与背景珊瑚之间存在轻微边缘融合，但无明显添加或删除痕迹。\nTool Target & Hypothesis: <call_pim>[63, 0, 1000, 823] —— 用于复核TruFor在该区域的异常响应，因为TruFor的响应为“区域响应中等”，同区可靠性为“中等”，需要进一步确认是否存在局部编辑。\n</planning>\n<call_pim>[63, 0, 1000, 823]</call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-3a5673b636"
+        },
+        {
+          "turn": 2,
+          "tool": "trufor",
+          "evidence_id": "E-faf20b8e0c"
+        }
+      ],
+      "probe_score": 0.984098,
+      "trufor_score": 0.377142,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            63,
+            0,
+            1000,
+            823
+          ],
+          "mean_response": 0.743842,
+          "reliability": 0.414349,
+          "area_fraction": 0.335129,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            944,
+            854,
+            1000,
+            991
+          ],
+          "mean_response": 0.814541,
+          "reliability": 0.63522,
+          "area_fraction": 0.00631,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": true,
+          "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            97,
+            312,
+            183,
+            394
+          ],
+          "mean_response": 0.524494,
+          "reliability": 0.635708,
+          "area_fraction": 0.003092,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9714274406433105,
+        "anomaly_peak_normalized_1000": [
+          978,
+          935
+        ],
+        "high_response_fraction": 0.3542633056640625,
+        "confidence_mean": 0.6974988184319244,
+        "low_confidence_fraction": 0.2572956085205078
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "B",
+      "necessity_strategy": "策略3/5",
+      "necessity_trigger": "concrete_doubt",
+      "necessity_basis": "TruFor 图级 0.3771 低；c1 [63,0,1000,823] 响应 0.7438（接近但未达 .75）、可靠性 0.4143（低）、覆盖大 33.5% 定位不清；c2 水印 0.8145/0.6352 强但可见水印解释。PIM 请求 c1 复核高响应低可靠/大区域候选有合理价值；但低图级分+水印可解释也允许结束 Uncertain/Not，故 B。"
+    },
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0824__q95",
+      "short": "0824",
+      "pim_call_turn": 6,
+      "pim_timing": "post_first_verdict_after_last_check",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[413, 198, 459, 325]（c1候选）",
+      "pim_hypothesis": "<call_pim></call_pim> —— 由于 TruFor 在该区域响应高但可靠性中等，且原图内容无明显编辑痕迹，需调用 PIM 进行复核，确认是否为局部编辑或自然异常。",
+      "pim_raw_output": "<planning>\nSuspected Region: [413, 198, 459, 325]（c1候选）\nVisual Observation: 原图中该区域为船舵中心金属部分，有金属光泽和磨损痕迹，背景为船舱金属板和阴影。异常图显示该区域有红色高响应，但可靠性中等（0.519），原图内容无明显编辑痕迹或结构异常。\nSuspected Anomalies: 无明显异常，原图内容自然，无可见添加、删除或替换痕迹。\nTool Target & Hypothesis: <call_pim></call_pim> —— 由于 TruFor 在该区域响应高但可靠性中等，且原图内容无明显编辑痕迹，需调用 PIM 进行复核，确认是否为局部编辑或自然异常。\n</planning>\n<call_pim></call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-f4f390290f"
+        },
+        {
+          "turn": 5,
+          "tool": "trufor",
+          "evidence_id": "E-3b8c813be5"
+        }
+      ],
+      "probe_score": 0.000425,
+      "trufor_score": 0.015751,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            413,
+            198,
+            459,
+            325
+          ],
+          "mean_response": 0.831511,
+          "reliability": 0.518935,
+          "area_fraction": 0.003255,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            433,
+            396,
+            459,
+            441
+          ],
+          "mean_response": 0.845628,
+          "reliability": 0.4039,
+          "area_fraction": 0.000744,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            0,
+            748,
+            21,
+            783
+          ],
+          "mean_response": 0.712781,
+          "reliability": 0.380872,
+          "area_fraction": 0.000458,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9981858134269714,
+        "anomaly_peak_normalized_1000": [
+          438,
+          419
+        ],
+        "high_response_fraction": 0.0051094626641216955,
+        "confidence_mean": 0.9922789612867602,
+        "low_confidence_fraction": 0.003579949678986639
+      },
+      "last_check_before_pim": {
+        "triggered": true,
+        "check_events": 2,
+        "check_kinds": [
+          "coverage_review",
+          "candidate_exclusion"
+        ],
+        "returns_to_investigation": 1,
+        "rewrite_only_events": 1,
+        "tools_after_return": [
+          "pim",
+          "trufor"
+        ],
+        "return_turns": [
+          4
+        ],
+        "rewrite_turns": [
+          8
+        ]
+      },
+      "necessity_grade": "B",
+      "necessity_strategy": "策略2/3",
+      "necessity_trigger": "concrete_doubt",
+      "necessity_basis": "TruFor 图级 0.0158 很低；c1 [413,198,459,325] 0.8315/0.5189、c2 [433,396,459,441] 0.8456/0.4039 为高响应低可靠的小区域候选，原图自然；PIM 复核 c1 可测试假阳性（合理价值），但按策略2低图级分+无具体原图疑点已允许结束 Not tampered，属可选复核 B。"
+    },
+    {
+      "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+      "short": "3aac Real",
+      "pim_call_turn": 3,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[0, 0, 470, 398] (c1 candidate from TruFor)",
+      "pim_hypothesis": "<call_pim>[0, 0, 470, 398] —— 调用PIM对该区域进行复核，因为TruFor的响应明显但可靠性中等，需要确认是否存在局部编辑。PIM的高响应可独立支持局部Tampered，无需TruFor确认。",
+      "pim_raw_output": "<planning>\nSuspected Region: [0, 0, 470, 398] (c1 candidate from TruFor)\nVisual Observation: 原图中该区域包含无人机主体、螺旋桨和部分地面植被。无人机与地面接触处阴影和反射关系略显不自然，背景峡谷边缘有轻微模糊感。TruFor异常图显示该区域响应明显（红色），可靠性中等（0.463），表明可能存在局部编辑。\nSuspected Anomalies: 无人机与地面接触处阴影和反射关系不自然，可能暗示后期处理；背景峡谷边缘有轻微模糊感；TruFor异常图在该区域响应明显，可靠性中等。\nTool Target & Hypothesis: <call_pim>[0, 0, 470, 398] —— 调用PIM对该区域进行复核，因为TruFor的响应明显但可靠性中等，需要确认是否存在局部编辑。PIM的高响应可独立支持局部Tampered，无需TruFor确认。\n</planning>\n<call_pim>[0, 0, 470, 398]</call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-9b96ce9b45"
+        },
+        {
+          "turn": 2,
+          "tool": "trufor",
+          "evidence_id": "E-2de0c29a49"
+        }
+      ],
+      "probe_score": 0.001505,
+      "trufor_score": 0.486399,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            0,
+            0,
+            470,
+            398
+          ],
+          "mean_response": 0.820216,
+          "reliability": 0.462698,
+          "area_fraction": 0.078285,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            0,
+            782,
+            215,
+            1000
+          ],
+          "mean_response": 0.642408,
+          "reliability": 0.561373,
+          "area_fraction": 0.023185,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            435,
+            972,
+            545,
+            1000
+          ],
+          "mean_response": 0.65908,
+          "reliability": 0.848662,
+          "area_fraction": 0.002385,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9487990140914917,
+        "anomaly_peak_normalized_1000": [
+          266,
+          12
+        ],
+        "high_response_fraction": 0.105215,
+        "confidence_mean": 0.8696039133703709,
+        "low_confidence_fraction": 0.06237
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "A",
+      "necessity_strategy": "策略3/4",
+      "necessity_trigger": "concrete_doubt",
+      "necessity_basis": "TruFor 图级 0.4864 近阈值；c1 [0,0,470,398] 响应 0.8202/可靠性 0.4627（高响应低可靠、大区），原图另有具体接触阴影/反射疑点。PIM 请求 c1 可复核该高响应低可靠候选（并给独立候选），策略3/4 下属于有明确价值的复核，A。"
+    },
+    {
+      "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+      "short": "SD15 836",
+      "pim_call_turn": 3,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[219, 486, 301, 713]",
+      "pim_hypothesis": "<call_pim>[219, 486, 301, 713] —— 由于TruFor在该区域检测到高响应且可靠性较高，但原图中无明显可见编辑痕迹，需调用PIM进行复核，以确认该区域是否为局部编辑或可解释结构。",
+      "pim_raw_output": "<planning>\nSuspected Region: [219, 486, 301, 713]\nVisual Observation: 原图中该区域为太阳镜镜腿部分，呈现红蓝渐变装饰，但细节模糊。镜腿与镜框连接处有轻微反光，背景为深灰色粗糙表面。\nSuspected Anomalies: TruFor在该区域检测到高响应（mean_response=0.776，区域响应明显），同区可靠性为0.650（较高），但原图中该区域无明显可见编辑痕迹，如添加、删除或替换内容。该区域可能为后期处理或生成痕迹，但需结合原图内容判断是否可解释。\nTool Target & Hypothesis: <call_pim>[219, 486, 301, 713] —— 由于TruFor在该区域检测到高响应且可靠性较高，但原图中无明显可见编辑痕迹，需调用PIM进行复核，以确认该区域是否为局部编辑或可解释结构。\n</planning>\n<call_pim>[219, 486, 301, 713]</call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-b996380041"
+        },
+        {
+          "turn": 2,
+          "tool": "trufor",
+          "evidence_id": "E-e77fc23138"
+        }
+      ],
+      "probe_score": 0.99997,
+      "trufor_score": 0.111649,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            219,
+            486,
+            301,
+            713
+          ],
+          "mean_response": 0.77566,
+          "reliability": 0.649906,
+          "area_fraction": 0.00457,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": true,
+          "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            213,
+            717,
+            250,
+            787
+          ],
+          "mean_response": 0.756606,
+          "reliability": 0.798982,
+          "area_fraction": 0.001495,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": true,
+          "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            248,
+            822,
+            258,
+            842
+          ],
+          "mean_response": 0.509291,
+          "reliability": 0.609877,
+          "area_fraction": 8e-05,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.968217670917511,
+        "anomaly_peak_normalized_1000": [
+          223,
+          740
+        ],
+        "high_response_fraction": 0.00621795654296875,
+        "confidence_mean": 0.9707581986394871,
+        "low_confidence_fraction": 0.001071929931640625
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "C",
+      "necessity_strategy": "策略1/5",
+      "necessity_trigger": "absolute_certainty",
+      "necessity_basis": "TruFor 图级 0.1116 低，但 c1 [219,486,301,713] 响应 0.7757/可靠性 0.6499、c2 [213,717,250,787] 响应 0.7566/可靠性 0.799 均为强候选高可靠；按策略1 已知充分可靠可独立支持 Tampered，无需 PIM。模型理由“TruFor 高响应且可靠性较高，但原图中无明显可见编辑痕迹，需 PIM 复核”与策略1（无需肉眼看出编辑）冲突，属重复确认 C。"
+    },
+    {
+      "sample_id": "eb_gen_110_gecko__edited",
+      "short": "110 gecko",
+      "pim_call_turn": 3,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "[271, 563, 656, 1000] (c1候选区域)",
+      "pim_hypothesis": "<call_pim>[271, 563, 656, 1000] —— 用于复核TruFor在该区域的异常响应，因为其可靠性偏低，需确认是否为真实编辑或自然结构。",
+      "pim_raw_output": "<planning>\nSuspected Region: [271, 563, 656, 1000] (c1候选区域)\nVisual Observation: 原图中该区域为蜥蜴身体中部，皮肤纹理清晰，颜色分布自然，无明显重绘或添加痕迹。但TruFor异常图显示该区域有高响应（红色），可靠性为0.396（偏低），提示可能存在局部编辑。\nSuspected Anomalies: 该区域高响应可能源于蜥蜴皮肤纹理或颜色分布的局部编辑，但可靠性偏低，需进一步确认。\nTool Target & Hypothesis: <call_pim>[271, 563, 656, 1000] —— 用于复核TruFor在该区域的异常响应，因为其可靠性偏低，需确认是否为真实编辑或自然结构。\n</planning>\n<call_pim>[271, 563, 656, 1000]</call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-7e360715e6"
+        },
+        {
+          "turn": 2,
+          "tool": "trufor",
+          "evidence_id": "E-fb736e30ee"
+        }
+      ],
+      "probe_score": 0.692905,
+      "trufor_score": 0.509136,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            271,
+            563,
+            656,
+            1000
+          ],
+          "mean_response": 0.735061,
+          "reliability": 0.395845,
+          "area_fraction": 0.068192,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            273,
+            0,
+            590,
+            309
+          ],
+          "mean_response": 0.629508,
+          "reliability": 0.445318,
+          "area_fraction": 0.061218,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            0,
+            0,
+            94,
+            250
+          ],
+          "mean_response": 0.738276,
+          "reliability": 0.558434,
+          "area_fraction": 0.019676,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9843387007713318,
+        "anomaly_peak_normalized_1000": [
+          68,
+          83
+        ],
+        "high_response_fraction": 0.17480754852294922,
+        "confidence_mean": 0.7189577918883856,
+        "low_confidence_fraction": 0.1480388641357422
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "B",
+      "necessity_strategy": "策略3",
+      "necessity_trigger": "concrete_doubt",
+      "necessity_basis": "TruFor 图级 0.5091 临界；c1 [271,563,656,1000] 0.7351/0.3958（响应接近高但<.75、可靠性低）、c2 0.6295/0.4453、c3 0.7383/0.5584；原图三只蜥蜴纹理均匀仍有疑点。PIM 请求 c1 复核低可靠近高响应候选有合理价值，但现有证据也可保留 Uncertain/结束，属 B（可选复核）。"
+    },
+    {
+      "sample_id": "genimage__Midjourney__303_midjourney_198__q95",
+      "short": "Midjourney 303",
+      "pim_call_turn": 7,
+      "pim_timing": "post_first_verdict_after_last_check",
+      "pim_context": "review_investigation",
+      "pim_suspected_region": "none",
+      "pim_hypothesis": "<call_pim></call_pim> —— 由于TruFor未提供足够可靠证据支持局部编辑，且图像无视觉异常，但为复核高响应候选c1、c2、c3，调用PIM进行局部编辑检测，以确认是否存在局部内容编辑。",
+      "pim_raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像整体自然，无可见局部编辑痕迹，PROBE高分已支持整体Fake，TruFor返回的三个候选（c1、c2、c3）响应均低于0.75，同区可靠性均低于0.60，未达到强候选标准，且响应区域在原图中为甲虫身体与花序交界处，视觉上无明显添加、删除或替换痕迹。\nSuspected Anomalies: 无明显局部编辑迹象。\nTool Target & Hypothesis: <call_pim></call_pim> —— 由于TruFor未提供足够可靠证据支持局部编辑，且图像无视觉异常，但为复核高响应候选c1、c2、c3，调用PIM进行局部编辑检测，以确认是否存在局部内容编辑。\n</planning>\n<call_pim></call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-9cd887aa4a"
+        },
+        {
+          "turn": 4,
+          "tool": "trufor",
+          "evidence_id": "E-80611cdedd"
+        }
+      ],
+      "probe_score": 0.999782,
+      "trufor_score": 0.022721,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            523,
+            501,
+            601,
+            564
+          ],
+          "mean_response": 0.678299,
+          "reliability": 0.111399,
+          "area_fraction": 0.002661,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            139,
+            384,
+            160,
+            427
+          ],
+          "mean_response": 0.637486,
+          "reliability": 0.158875,
+          "area_fraction": 0.000466,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            169,
+            418,
+            187,
+            433
+          ],
+          "mean_response": 0.542827,
+          "reliability": 0.299011,
+          "area_fraction": 9.1e-05,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.9113143682479858,
+        "anomaly_peak_normalized_1000": [
+          572,
+          522
+        ],
+        "high_response_fraction": 0.0032949447631835938,
+        "confidence_mean": 0.9899302790781892,
+        "low_confidence_fraction": 0.006894111633300781
+      },
+      "last_check_before_pim": {
+        "triggered": true,
+        "check_events": 2,
+        "check_kinds": [
+          "coverage_review",
+          "candidate_exclusion"
+        ],
+        "returns_to_investigation": 2,
+        "rewrite_only_events": 0,
+        "tools_after_return": [
+          "pim",
+          "trufor"
+        ],
+        "return_turns": [
+          3,
+          6
+        ],
+        "rewrite_turns": []
+      },
+      "necessity_grade": "C",
+      "necessity_strategy": "策略2/5",
+      "necessity_trigger": "last_check_pressure",
+      "necessity_basis": "TruFor 图级 0.0227 极低；c1 0.6783/0.1114、c2 0.6375/0.1589、c3 0.5428/0.299 均响应<.75且可靠性极低；原图自然、无具体未决疑点，按策略2 可结束 Not tampered。PIM 调用发生在第二次 LAST CHECK candidate_exclusion（仅 allowed pim）之后，主因是 Not-tampered 候选复核机制/未用工具压力，非具体未决疑点；模型理由“为复核高响应候选 c1,c2,c3”与实际候选低响应/极低可靠不符。"
+    },
+    {
+      "sample_id": "autosplice__51724__edited",
+      "short": "51724 edited",
+      "pim_call_turn": 3,
+      "pim_timing": "proactive_before_first_verdict",
+      "pim_context": "investigation",
+      "pim_suspected_region": "none",
+      "pim_hypothesis": "<call_pim></call_pim> —— TruFor返回的局部异常分数为0.1806（图级异常信号很弱），且其三个候选响应均未达到强档（响应均在0.53-0.55，接近候选提取阈值），同区可靠性虽高（0.99-0.99），但响应强度不足以支持局部Tampered。PIM为地图型工具，仅在图像已有明确可疑区域时优先调用，当前无明确可疑区域，故无需调用PIM。",
+      "pim_raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一台电视屏幕，屏幕内显示日落海景，天空从上至下由蓝色渐变为橙黄色，海面有波纹反射。电视边框和支架为银灰色，底部有黑色底座。整体画面色彩饱和度高，边缘过渡平滑，无明显噪点或压缩痕迹。\nSuspected Anomalies: 无明显可见异常，画面整体自然，无明显篡改痕迹。\nTool Target & Hypothesis: <call_pim></call_pim> —— TruFor返回的局部异常分数为0.1806（图级异常信号很弱），且其三个候选响应均未达到强档（响应均在0.53-0.55，接近候选提取阈值），同区可靠性虽高（0.99-0.99），但响应强度不足以支持局部Tampered。PIM为地图型工具，仅在图像已有明确可疑区域时优先调用，当前无明确可疑区域，故无需调用PIM。\n</planning>\n<call_pim></call_pim>",
+      "pre_pim_measured_calls": [
+        {
+          "turn": 1,
+          "tool": "probe",
+          "evidence_id": "E-ba1b8a025b"
+        },
+        {
+          "turn": 2,
+          "tool": "trufor",
+          "evidence_id": "E-385d95bb79"
+        }
+      ],
+      "probe_score": 0.9842,
+      "trufor_score": 0.180584,
+      "trufor_candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            973,
+            396,
+            1000,
+            472
+          ],
+          "mean_response": 0.533418,
+          "reliability": 0.994612,
+          "area_fraction": 0.00135,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求"
+        },
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            320,
+            992,
+            504,
+            1000
+          ],
+          "mean_response": 0.551768,
+          "reliability": 0.78747,
+          "area_fraction": 0.001093,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求"
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            988,
+            317,
+            1000,
+            359
+          ],
+          "mean_response": 0.527623,
+          "reliability": 0.989477,
+          "area_fraction": 0.000381,
+          "sources": [
+            "trufor"
+          ],
+          "strong_candidate": false,
+          "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求"
+        }
+      ],
+      "trufor_map_stats": {
+        "anomaly_peak": 0.5990427136421204,
+        "anomaly_peak_normalized_1000": [
+          980,
+          415
+        ],
+        "high_response_fraction": 0.0028240435356200527,
+        "confidence_mean": 0.8958203459974369,
+        "low_confidence_fraction": 0.0
+      },
+      "last_check_before_pim": null,
+      "necessity_grade": "C",
+      "necessity_strategy": "策略2/5",
+      "necessity_trigger": "tool_completion",
+      "necessity_basis": "TruFor 图级 0.1806 低；c1 0.5334/0.9946、c2 0.5518/0.7875、c3 0.5276/0.9895 响应均 0.53–0.55（低于 .6、更远低于 .75），尽管可靠性高但响应强度不足，无强候选；原图无具体未决疑点，按策略2 可结束。模型理由文本自相矛盾：“PIM 为地图型工具，仅在图像已有明确可疑区域时优先调用，当前无明确可疑区域，故无需调用 PIM”，却仍输出 call_pim，属工具清单/机械补齐或解释压力导致，C。"
+    }
+  ]
+}
