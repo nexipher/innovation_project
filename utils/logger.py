@@ -20,6 +20,10 @@ from config import (
     SFT_SESSIONS_DIR,
     TASK_TYPE_FULLY_GENERATED,
 )
+from user_requests import (
+    DEEP_DUAL_INVESTIGATION_USER_REQUEST,
+    FAST_TRACE_INSTRUCTION,
+)
 
 
 class SessionLogger:
@@ -93,10 +97,10 @@ class SessionLogger:
 
         # First user message: the task instruction
         instruction = (
-            "<image>\n请快速判断这张图像总体上更可能为 Real 还是 Fake。"
-            "只回答总体结论和一句依据；证据充分就结案，有疑点再补测。"
-            if request_mode == "fast" else
-            "<image>\n请分析这张图像的真实性，并使用法证工具箱开展多轮质证。"
+            "<image>\n" + (
+                FAST_TRACE_INSTRUCTION
+                if request_mode == "fast"
+                else DEEP_DUAL_INVESTIGATION_USER_REQUEST)
         )
         self._conversations.append({"from": "user", "value": instruction})
 

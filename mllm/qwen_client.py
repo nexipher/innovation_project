@@ -55,8 +55,12 @@ class QwenVLClient(BaseMLLMClient):
     """
 
     def __init__(self, max_retries: int = 2, system_prompt: str = None,
-                 adapter_path: str = None):
+                 adapter_path: str = None, request_mode: str = "fast"):
+        if request_mode not in ("fast", "deep"):
+            raise ValueError(
+                f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
         self._max_retries = max_retries
+        self._request_mode = request_mode
         self._processor = None
         self._model = None
         self._loaded = False
@@ -159,6 +163,17 @@ class QwenVLClient(BaseMLLMClient):
     @system_prompt.setter
     def system_prompt(self, value) -> None:
         self._system_prompt = value
+
+    @property
+    def request_mode(self) -> str:
+        return self._request_mode
+
+    @request_mode.setter
+    def request_mode(self, value: str) -> None:
+        if value not in ("fast", "deep"):
+            raise ValueError(
+                f"request_mode must be 'fast' or 'deep', got {value!r}")
+        self._request_mode = value
 
     def generate(
         self,
@@ -299,8 +314,11 @@ class QwenVLClient(BaseMLLMClient):
     ) -> List[dict]:
         """Delegate to the shared, CPU-testable message builder (G1)."""
         if self._system_prompt:
-            return build_messages(image_path, history, system_prompt=self._system_prompt)
-        return build_messages(image_path, history)
+            return build_messages(
+                image_path, history, system_prompt=self._system_prompt,
+                request_mode=self._request_mode)
+        return build_messages(
+            image_path, history, request_mode=self._request_mode)
 
     def _inference(self, messages: List[dict]) -> str:
         """Run a single forward pass and decode the output."""

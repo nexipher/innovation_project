@@ -46,6 +46,12 @@ from PIL import Image
 from config import PROJECT_ROOT
 from experts.capabilities import CapabilityRegistry, ToolBinding, load_registry
 from mllm.legacy_fast_policy import restore_fast_prompt
+from user_requests import (
+    DEEP_DUAL_INVESTIGATION_USER_REQUEST,
+    FAST_USER_REQUEST,
+    LEGACY_FORENSIC_USER_REQUEST,
+    user_request_for_mode,
+)
 
 # Per-tool prompt fragments: the action the model may emit, and what that tool
 # was measured to do on the format-balanced calibration set (G2-b).
@@ -879,32 +885,61 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
 # at runtime without touching that default string.
 
 INVESTIGATION_PHASE_HEADER = (
-    "INVESTIGATION PHASE (current phase): You are gathering evidence before any "
-    "formal verdict exists. Your ONLY legal actions in this phase are one expert "
-    "<call_x> (bbox optional) or one <finish_investigation>...</finish_investigation>. "
-    "Do NOT output <verdict>, certainty, or final overall/local labels in this phase; "
-    "a formal verdict is requested only after finish_investigation. You may call "
-    "different experts consecutively in separate turns without submitting a verdict "
-    "first. The controller supplies an objective investigation state after evidence "
-    "returns: status/measured/remaining only report whether valid measurements were "
-    "obtained; Measured means a valid measurement exists, not that the evidence is "
-    "sufficient or supports any label. Consider whole-image origin and local "
-    "manipulation separately: an established overall Fake does not by itself make the "
-    "local question sufficiently investigated, and an established local Tampered "
-    "finding does not make the whole-image question irrelevant if an available global "
-    "expert could add meaningful information. For an unmeasured dimension with an "
-    "applicable remaining tool, decide whether it could materially change your "
-    "judgment; if you decide not to call it, explain why in finish_investigation. For "
-    "a measured dimension, you may still call another applicable expert when "
-    "reliability, response coverage or conflicting evidence leaves a concrete doubt. "
-    "There is no fixed call order, minimum number of experts, or mandatory expert. "
-    "End the investigation when you judge it sufficient (or no useful call remains) "
-    "by outputting <finish_investigation> with a concise explanation of what is "
-    "covered, what uncertainty remains, which unused tools you skip and why, and why "
-    "no further measurement is needed. finish_investigation is not a verdict and "
+    "INVESTIGATION PHASE (current phase): You are conducting a deep digital image "
+    "forensics investigation requested by the user with TWO independent investigation "
+    "targets: (1) Overall truth — does the image contain AI generation, local tampering "
+    "or other fraud (overall judgment)? (2) Local content editing — does the image "
+    "contain local content editing such as adding, deleting, replacing or repainting? "
+    "If so, locate suspicious regions and state the basis (local judgment/localization). "
+    "Both targets require independent investigation. Even when overall Fake is already "
+    "confirmed, you must still investigate whether local editing exists. An AI-generated "
+    "whole image may also contain later local editing. A high PROBE score can support "
+    "overall Fake but cannot replace local investigation. Reliable local tampering "
+    "evidence can support both local Tampered and overall Fake. Independence of the two "
+    "targets does NOT mean a fixed number of expert calls or that every expert must be "
+    "called: if the evidence already answers both targets and remaining experts cannot "
+    "materially improve either judgment, localization or evidence interpretation, you "
+    "may finish. Your ONLY legal actions in this phase are one expert <call_x> (bbox "
+    "optional) or one <finish_investigation>...</finish_investigation>. Do NOT output "
+    "<verdict>, certainty, or final overall/local labels in this phase; a formal verdict "
+    "is requested only after finish_investigation. You may call different experts "
+    "consecutively in separate turns without submitting a verdict first. The controller "
+    "supplies an objective investigation state after evidence returns: "
+    "status/measured/remaining only report whether valid measurements were obtained; "
+    "Measured means a valid measurement exists, not that the evidence is sufficient or "
+    "supports any label. After EVERY returned expert measurement, assess BOTH targets: "
+    "(a) Does the overall truth target already have sufficient evidence? (b) Has the "
+    "local content editing target been effectively investigated, or does a specific "
+    "region still need confirmation/localization? (c) Could the remaining tools "
+    "materially change either target's judgment, improve localization, or resolve "
+    "conflicting evidence? (d) Should you continue investigating or end the "
+    "investigation? Unmeasured target: if overall Fake is already supported by PROBE, "
+    "the local question is still a user-requested independent target and a local expert "
+    "may answer it. An unchanged overall conclusion, a natural-looking original image, "
+    "or no visible anomaly are NOT by themselves sufficient reasons to skip local "
+    "investigation: local editing may be invisible to the naked eye. If a local expert "
+    "has already supplied reliable tampering evidence that supports overall Fake, local "
+    "Tampered and its localization, and further experts cannot materially improve the "
+    "requested judgments, you may finish directly without calling other tools. Measured "
+    "target: Measured only means a valid measurement exists. Decide whether another "
+    "measurement is warranted from evidence strength, same-region reliability, spatial "
+    "coverage, image content and remaining doubts. If TruFor already gives sufficient "
+    "reliable local evidence, you may adopt it directly; do not call PIM merely to "
+    "complete the tool list. If a TruFor candidate region has concrete doubts (low "
+    "reliability, insufficient coverage, unclear localization), you may call PIM. If a "
+    "first PIM call is insufficient, you may call TruFor. If valid local measurements "
+    "find no anomaly worth further investigation, you may end the local investigation. "
+    "If experts materially disagree and could change a judgment, decide from the "
+    "evidence whether to continue. End the investigation only when you judge both "
+    "targets sufficiently investigated (or no useful call remains), by outputting "
+    "<finish_investigation> with a concise explanation of: what supports or limits the "
+    "overall truth target; what supports or limits the local editing target (including "
+    "localization); and why remaining tools cannot materially improve either judgment, "
+    "localization, or evidence interpretation. finish_investigation is not a verdict and "
     "does not trigger LAST CHECK; the controller then switches to the formal verdict "
     "phase.\n\n"
 )
+
 
 FORMAL_VERDICT_PHASE_HEADER = (
     "FORMAL VERDICT PHASE (current phase): the investigation phase is closed and all "
@@ -918,24 +953,29 @@ FORMAL_VERDICT_PHASE_HEADER = (
 )
 
 _INVESTIGATION_STRUCTURE_B = (
-    "Structure B — When you judge the investigation is sufficient (or no further useful call remains):\n"
+    "Structure B — When you judge BOTH investigation targets are sufficiently investigated (or no further useful call remains):\n"
     "<reasoning>\n"
     "[Cross-reference the expert findings with your visual observations. When the evidence\n"
     " points in different directions, name the conflicting experts, their readings and the\n"
     " limits those readings carry. Describe visible artefacts as what you see (blockiness, blur);\n"
     " do not assert their cause, and take image dimensions from the input metadata rather\n"
     " than from appearance. State how many experts returned a valid measurement and whether\n"
-    " you compared them across experts. State what questions are covered and which remain\n"
-    " unresolved, and whether any unused applicable expert could materially change the\n"
-    " judgment; explain why continuing is unnecessary. Do not output final labels or a\n"
-    " formal verdict JSON in this phase.]\n"
+    " you compared them across experts. State separately how far the evidence answers\n"
+    " (1) overall truth and (2) local content editing/localization: what supports or limits\n"
+    " each target, what uncertainty remains, and whether any remaining tool could materially\n"
+    " change either target's judgment, improve localization, or resolve conflicting evidence;\n"
+    " explain why continuing is unnecessary. Do not output final labels or a formal verdict\n"
+    " JSON in this phase.]\n"
     "</reasoning>\n"
     "<finish_investigation>\n"
-    "[concise explanation: what questions the evidence covers; what uncertainties remain;\n"
-    " which unused tools you choose not to call and why they cannot materially improve the\n"
-    " judgment; why no further measurement is needed.]\n"
+    "[concise explanation: what supports or limits the overall truth question; what supports\n"
+    " or limits the local content editing question and suspicious-region localization; which\n"
+    " remaining tools you choose not to call and why they cannot materially improve either\n"
+    " target's judgment, localization, or evidence interpretation; why no further measurement\n"
+    " is needed.]\n"
     "</finish_investigation>\n\n"
 )
+
 
 _FORMAL_STRUCTURE_A_PLACEHOLDER = (
     "Tool-call structure disabled in this phase: all expert measurements are already "
@@ -943,15 +983,18 @@ _FORMAL_STRUCTURE_A_PLACEHOLDER = (
 )
 
 _INVESTIGATION_RULE_1 = (
-    "1. INVESTIGATION: Before ending the investigation, check which questions already "
-    "have a valid measurement, which are unresolved, and which served tools have not "
-    "been tried. If an unresolved question is material and a served tool is applicable, "
-    "callable and the budget allows, call it. Use as many measurements as the "
-    "unresolved questions require, but never repeat a measurement. You may finish with "
-    "a single tool only when you explain in finish_investigation why a second "
-    "measurement would not materially change the judgment. Do not output final labels "
-    "or <verdict> in this phase.\n"
+    "1. INVESTIGATION: Evaluate the TWO independent targets separately after each evidence\n"
+    "   return. Overall truth: is the evidence sufficient or what limitation remains? Local\n"
+    "   content editing: has it been effectively investigated, or is a specific region still\n"
+    "   unresolved or needing localization? Then check whether an unused served tool is\n"
+    "   currently callable and could materially change either target's judgment, improve\n"
+    "   localization, or resolve conflicting evidence. If so and the budget allows, call it;\n"
+    "   otherwise you may finish. You may finish with a single tool when you explain in\n"
+    "   finish_investigation why the existing evidence is sufficient for both targets and why\n"
+    "   remaining tools would not materially change either target's judgment, localization,\n"
+    "   or evidence interpretation. Do not output final labels or <verdict> in this phase.\n"
 )
+
 
 _FORMAL_RULE_1 = (
     "1. FORMAL VERDICT: all investigation is closed. Review which questions already "
@@ -974,17 +1017,27 @@ _FORMAL_RULE_3 = (
 )
 
 _INVESTIGATION_RULE_5 = (
-    "5. You decide when the investigation is sufficient to finish. `Measured` means a "
-    "valid measurement exists, not that the evidence is sufficient or supports any "
-    "label. If an unresolved material question could be answered by a served, "
-    "applicable, currently callable tool and the budget allows, investigate before "
-    "finishing; if you decide not to call an available tool for an unmeasured or "
-    "doubtful dimension, briefly explain why it would not materially change your "
-    "judgment. Do not write final Uncertain/Real/Fake or Not tampered/Tampered labels "
-    "during the investigation phase; those labels belong only to the formal verdict "
-    "stage after finish_investigation. Missing measurements must not be turned into "
-    "final labels, and visible artefacts are observations, not conclusions.\n"
+    "5. You decide when BOTH investigation targets are sufficiently investigated; there is\n"
+    "   no minimum number of expert calls and the controller does not require measuring both\n"
+    "   dimensions or calling PIM. `Measured` means only that a valid measurement exists, not\n"
+    "   that evidence is sufficient or supports any label. For an unmeasured target, an\n"
+    "   unchanged overall conclusion, natural appearance or absence of visible anomaly alone\n"
+    "   does not justify skipping local investigation; if a served, applicable, currently\n"
+    "   callable tool could materially answer that target, call it unless existing evidence\n"
+    "   already reliably answers it. For a measured target, review based on evidence strength,\n"
+    "   same-region reliability, coverage, image content and remaining doubts: adopt sufficient\n"
+    "   reliable TruFor evidence directly without calling PIM merely to fill a tool; call PIM\n"
+    "   when a TruFor candidate has concrete doubts (low reliability, insufficient coverage,\n"
+    "   unclear localization); after an insufficient first PIM call you may call TruFor; if\n"
+    "   valid local evidence shows no anomaly worth further investigation you may end the\n"
+    "   local investigation. When you finish without using a remaining tool, explain why it\n"
+    "   cannot materially improve either target's judgment, localization or evidence\n"
+    "   interpretation. Do not write final Uncertain/Real/Fake or Not tampered/Tampered\n"
+    "   labels during the investigation phase; those labels belong only to the formal verdict\n"
+    "   stage after finish_investigation. Missing measurements must not be turned into final\n"
+    "   labels, and visible artefacts are observations, not conclusions.\n"
 )
+
 
 _FORMAL_RULE_5_REPLACEMENT = (
     "5. In this formal verdict phase, the investigation is closed and you decide the "
@@ -994,19 +1047,24 @@ _FORMAL_RULE_5_REPLACEMENT = (
 )
 
 _INVESTIGATION_FINISH_GUIDANCE = (
-    "\nINVESTIGATION PHASE EXPLANATION: in `<finish_investigation>` state what "
-    "questions the obtained evidence covers, what uncertainties remain, which unused "
-    "served tools you choose not to call and why they cannot materially improve the "
-    "judgment, and why no further measurement is needed. A finish is not a verdict: do "
-    "not output final labels or a <verdict> JSON in this phase.\n"
+    "\nINVESTIGATION PHASE EXPLANATION: in `<finish_investigation>` explain separately "
+    "(1) what supports or limits the overall truth question and (2) what supports or "
+    "limits the local content editing question (including localization if applicable), "
+    "then why remaining tools cannot materially improve either target's judgment, "
+    "localization, or evidence interpretation and why no further measurement is needed. "
+    "A finish is not a verdict: do not output final labels or a <verdict> JSON in this "
+    "phase.\n"
 )
 
+
 _INVESTIGATION_RULE_11 = (
-    "\n11. INVESTIGATION PHASE: the finish_investigation explanation must state the "
-    "covered questions, remaining uncertainties, skipped unused tools and why no "
-    "further measurement is needed. The `<verdict>` schema belongs to the formal "
-    "verdict phase only; do not output it in the investigation phase.\n"
+    "\n11. INVESTIGATION PHASE: the finish_investigation explanation must cover the "
+    "overall truth target and local content editing target separately (what supports "
+    "or limits each), and why remaining tools cannot materially improve either target's "
+    "judgment, localization, or evidence interpretation. The `<verdict>` schema belongs "
+    "to the formal verdict phase only; do not output it in the investigation phase.\n"
 )
+
 
 
 def _replace_once(text: str, old: str, new: str) -> str:
@@ -1104,7 +1162,7 @@ def _build_investigation_prompt(base: str) -> str:
     text = _replace_block(
         text,
         "Structure B — When you have enough evidence to conclude:",
-        end_marker, _INVESTIGATION_STRUCTURE_B + end_marker)
+        end_marker, _INVESTIGATION_STRUCTURE_B)
     text = _replace_block(
         text,
         "1. Before you conclude, check which questions already have a valid measurement,",
@@ -1126,36 +1184,50 @@ def _build_investigation_prompt(base: str) -> str:
         "tool is needed; you may also call several different experts consecutively, in "
         "separate turns, before ending the investigation."))
     text = _replace_optional(text, _BEFORE_VERDICT_SENTENCE, (
-        "Before ending the investigation, check which question has a valid measurement, "
-        "which is unresolved, and whether an unused served tool could materially change "
-        "the answer. If it could and the budget allows, call it. If you finish with one "
-        "tool, explain in finish_investigation why the other measurement would not "
-        "materially change the judgment. Do not simply leave an available expert "
-        "unused without explaining why; if an expert failed, treat that gap separately. "
-        "Do not output final verdict labels in this phase."))
+        "Before ending the investigation, evaluate BOTH independent targets separately: "
+        "(1) overall truth — does the evidence suffice or what limitation remains; "
+        "(2) local content editing — has it been effectively investigated, or does a "
+        "specific region still need confirmation/localization? Check whether an unused "
+        "served tool could materially change either target's judgment, improve "
+        "localization, or resolve conflicting evidence. If it could and the budget "
+        "allows, call it; otherwise finish. You may finish with one tool only when "
+        "finish_investigation explains why the existing evidence answers both targets "
+        "and why remaining tools would not materially change either target's judgment, "
+        "localization, or evidence interpretation. An unchanged overall conclusion, a "
+        "natural-looking original image, or no visible anomaly alone does not justify "
+        "skipping local investigation. Do not simply leave an available expert unused "
+        "without explaining why; if an expert failed, treat that gap separately. Do not "
+        "output final verdict labels in this phase."))
     text = _replace_optional(text, _MULTI_LOCAL_SENTENCE, (
-        "Use one or both local tools as the remaining doubts require. One valid local "
-        "measurement is a local evidence base, not automatic closure; whether you can "
-        "finish depends on whether a specific suspicion still materially affects the "
-        "local judgment. When you finish without calling a served local tool, say in "
-        "finish_investigation what it could add and why it would not materially change "
-        "the judgment. Do not call every local tool merely to fill a list, and never "
-        "treat one local tool's score as another's."))
+        "Use one or both local tools as the remaining doubts for the local content "
+        "editing target require. One valid local measurement is a local evidence base, "
+        "not automatic closure; whether you can finish depends on whether a specific "
+        "suspicion still materially affects the local target judgment or localization. "
+        "If TruFor already gives sufficient reliable local evidence, you may adopt it "
+        "directly and need not call PIM merely to complete the tool list; if a TruFor "
+        "candidate region has concrete doubts (low reliability, insufficient coverage, "
+        "unclear localization), you may call PIM. When you finish without calling a "
+        "served local tool, say in finish_investigation what it could add and why it "
+        "would not materially change the local target judgment, localization, or "
+        "evidence interpretation. Do not call every local tool merely to fill a list, "
+        "and never treat one local tool's score as another's."))
     text = _replace_optional(text, _PIM_UNTRIED_SENTENCE, (
         "Before you finish the investigation while PIM is still untried, decide once "
-        "whether PIM's map could resolve the specific uncovered or unreliable content "
-        "region: if it could and the budget allows, call PIM (one call); if it cannot, "
-        "explain why in finish_investigation. Do not leave an unused PIM unexplained or "
-        "write that PIM is needed without calling it."))
+        "whether PIM's map could resolve a specific uncovered or unreliable content "
+        "region for the local content editing target: if it could and the budget "
+        "allows, call PIM (one call); if it cannot, or if reliable local evidence "
+        "already answers the local target, explain why in finish_investigation. Do not "
+        "call PIM merely to fill a tool, and do not leave an unused relevant tool "
+        "unexplained or write that PIM is needed without calling it."))
     if _RECHECK_PIM_SENTENCE in text:
         text = text.replace(_RECHECK_PIM_SENTENCE, (
             "If the evidence is still insufficient and a recheck could change the local "
-            "judgment, decide whether to call PIM or explain in finish_investigation "
-            "why not."))
+            "target judgment or localization, decide whether to call PIM or explain in "
+            "finish_investigation why not."))
     if _RECHECK_PIM_SENTENCE_2 in text:
         text = text.replace(_RECHECK_PIM_SENTENCE_2, (
-            "If a recheck could change the local judgment, decide whether to call PIM "
-            "or explain in finish_investigation why not."))
+            "If a recheck could change the local target judgment or localization, "
+            "decide whether to call PIM or explain in finish_investigation why not."))
     return text
 
 
@@ -1264,11 +1336,14 @@ PHASE_SWITCH_FORMAL_TEMPLATE = (
 )
 
 LAST_CHECK_RETURN_TEMPLATE = (
-    "[System: LAST CHECK 复核允许补测，已返回调查阶段。请根据复核意见自主选择："
-    "调用一个当前仍被允许且尚未测量的专家（只输出一个 <call_x>，bbox 可选），"
-    "或输出 <finish_investigation> 说明现有证据为何已经足够、为何无需补测。"
-    "本轮不要输出 <verdict>。若补测，控制器会更新调查状态；之后由你决定继续调用、"
-    "再次 finish_investigation，或进入正式裁决。\n"
+    "[System: LAST CHECK 复核允许补测，已返回调查阶段。请根据复核意见处理尚未解决的"
+    "调查缺口，并重新评估两个独立调查目标：1) 总体真实性是否已有充分证据；"
+    "2) 局部内容编辑是否已得到有效调查，是否需要确认/定位具体区域。"
+    "本轮只允许：调用一个当前仍被允许且可用的专家（只输出一个 <call_x>，bbox 可选），"
+    "或输出 <finish_investigation> 说明两个调查目标现有证据为何已经足够、为何无需补测。"
+    "本轮不要输出 <verdict>。若补测，控制器会更新调查状态；补测后请重新评估两个目标，"
+    "由你自主决定继续调用、再次 finish_investigation，或进入正式裁决；若现有证据已能"
+    "回答两个目标，无需机械调用全部剩余专家。\n"
     "{state_block}\n"
     "复核返回原因：{return_reason}]"
 )
@@ -1296,6 +1371,11 @@ def build_deep_separated_phase_prompts(allowed_tools: Optional[Iterable[str]] = 
         "phase_switch_formal_template": PHASE_SWITCH_FORMAL_TEMPLATE,
         "last_check_return_template": LAST_CHECK_RETURN_TEMPLATE,
         "verdict_schema_line": FORMAL_VERDICT_SCHEMA_LINE,
+        "deep_user_request_before": LEGACY_FORENSIC_USER_REQUEST,
+        "deep_user_request_after": DEEP_DUAL_INVESTIGATION_USER_REQUEST,
+        "fast_user_request": FAST_USER_REQUEST,
+        "finish_investigation_structure": _INVESTIGATION_STRUCTURE_B,
+        "finish_investigation_guidance": _INVESTIGATION_FINISH_GUIDANCE,
     }
 
 FORENSIC_SYSTEM_PROMPT = build_forensic_prompt()
@@ -1421,7 +1501,8 @@ def _load_image(path: str) -> Optional[Image.Image]:
 
 
 def build_messages(image_path: str, history: List[Dict[str, str]],
-                   system_prompt: str = FORENSIC_SYSTEM_PROMPT) -> List[dict]:
+                   system_prompt: str = FORENSIC_SYSTEM_PROMPT,
+                   request_mode: str = "fast") -> List[dict]:
     """
     Convert internal conversation history into Qwen2.5-VL chat messages.
 
@@ -1431,6 +1512,8 @@ def build_messages(image_path: str, history: List[Dict[str, str]],
                  User turns may carry optional "image_paths" (region crops).
         system_prompt: System prompt variant (forensic default or the no-tool
                  baseline prompt used by the G2-d comparison).
+        request_mode: "fast" keeps the historical first-turn request;
+                 "deep" uses the §14.147 dual-target investigation request.
 
     Returns:
         List of Qwen-style message dicts (role/content blocks).
@@ -1478,8 +1561,7 @@ def build_messages(image_path: str, history: List[Dict[str, str]],
         if image is not None:
             content_blocks.append({"type": "image", "image": image})
         content_blocks.append({"type": "text", "text": (
-            "请分析这张图像的真实性，并使用法证工具箱开展多轮质证。"
-            "首先输出 <planning> 标签，然后根据需要调用本会话提供的工具。"
+            user_request_for_mode(request_mode)
         )})
         messages.append({"role": "user", "content": content_blocks})
 

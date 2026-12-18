@@ -1955,6 +1955,425 @@ def _local_closing_retest_note(entry: dict) -> str:
         + "最终结论仍由你决定。]")
 
 
+_PHASE_REVIEW_NORMAL_HEADER = (
+    "[System: LAST CHECK（返回调查阶段）：以下复核问题尚未解决。当前只允许一个动作："
+    "调用一个当前仍被允许且可用的专家（只输出一个 <call_x>，bbox 可选），"
+    "或输出 <finish_investigation> 分别说明总体真实性与局部编辑两个调查目标"
+    "为何已获足够证据/为何无需补测。本轮不要输出 <verdict>。补测后请重新评估"
+    "两个独立调查目标，由你自主决定继续调用或再次输出 <finish_investigation>；"
+    "若现有证据已能回答两个目标，无需机械调用全部剩余专家。\n"
+)
+
+_PHASE_REVIEW_REWRITE_HEADER = (
+    "[System: LAST CHECK（正式裁决纯重写）：当前留在正式裁决阶段，只要求依据"
+    "已有证据重新提交一个合法 <verdict>。请修正以下复核问题；不得编造未执行的"
+    "测量。\n"
+)
+
+_PHASE_REVIEW_KIND_LABELS = {
+    "closing_consistency": "结案一致性复核",
+    "local_closing": "局部结案复核",
+    "closing_gap": "结案补测复核",
+    "coverage_review": "证据覆盖复核",
+    "candidate_exclusion": "Not tampered 候选复核",
+}
+
+
+def _phase_strip_note_wrapper(text: str) -> str:
+    text = (text or "").strip()
+    if text.startswith("[System:"):
+        text = text[len("[System:"):].strip()
+    if text.endswith("]"):
+        text = text[:-1].strip()
+    return text
+
+
+def _phase_sanitize_review_text(text: str, action_mode: str) -> str:
+    """Fallback cleanup for unseen review kinds: keep findings, fix actions."""
+    body = _phase_strip_note_wrapper(text)
+    if action_mode == "investigation":
+        import re as _re
+        body = _re.sub(
+            r"(?:请|并)?[^。；\n]*(?:重新输出|重新提交|提交)\s*<verdict>[^。；\n]*[。；]?",
+            "", body)
+        body = _re.sub(r"(?:本轮)?不要输出\s*<verdict>[。；]?", "", body)
+        body = body.replace(
+            "若需要补测，只输出一个 <call_x>；",
+            "若需补测，只输出一个当前允许的 <call_x>；若无需补测，输出 "
+            "<finish_investigation> 说明理由；")
+        body = body.replace("请按最新工具状态重写结案文本",
+                            "请按最新工具状态重新评估两个调查目标")
+        body = body.replace("请直接结案", "若无需补测，请输出 <finish_investigation>")
+        return body.strip()
+    import re as _re
+    body = _re.sub(r"<call_[^>]*>", "", body)
+    body = _re.sub(
+        r"(?:若需要补测|如需补测|若确有尚未测量的能力工具[^。]*?|请先调用[^。]*?|"
+        r"请调用[^。]*?)[^。；\n]*[。；]?", "", body)
+    body = _re.sub(r"(?:本轮)?不要输出工具调用[。；]?", "", body)
+    body = body.replace("重写结案文本", "重新提交合法 <verdict>")
+    return body.strip()
+
+
+def _phased_coverage_findings(issue_details, action_mode: str,
+                              can_retest: bool = True) -> list:
+    findings = []
+    for issue in issue_details or []:
+        issue = issue if isinstance(issue, dict) else {}
+        code = str(issue.get("code") or "")
+        value = issue.get("value")
+        phrase = str(issue.get("phrase") or "")
+        tools = issue.get("tools") or []
+        tool_text = "、".join(f"`{t}`" for t in tools) if tools else ""
+        normal = True if action_mode == "investigation" else False
+        if code == "overall_not_fake_with_local_tampered":
+            if normal:
+                tail = ("请结合已有证据重新评估总体与局部的关系，或判断是否需要"
+                        "补测。" if can_retest else
+                        "请结合已有证据重新评估总体与局部关系并在结束调查理由中"
+                        "说明；当前复核权限不允许为该问题补测。")
+                body = ("- 正式裁决拟将局部判为 Tampered，但总体 verdict 不是 Fake；"
+                        "项目规则要求局部确认 Tampered 时总体必须为 Fake。" + tail)
+            else:
+                body = ("- 局部拟判 Tampered 但总体 verdict 不是 Fake；请仅依据已有"
+                        "证据重新提交合法 <verdict>：把总体改为 Fake，或说明该局部 "
+                        "Tampered 不成立并相应降级局部。")
+        elif code == "overall_real_with_whole_fake_evidence":
+            if normal:
+                tail = ("请核对整图证据与总体关系，必要时补测或说明个案反证。"
+                        if can_retest else
+                        "请核对整图证据与总体关系，并在结束调查理由中说明个案"
+                        "反证；当前复核权限不允许为该问题补测。")
+                body = ("- 拟判总体 Real，但整图工具的有效测量指向 Fake（如 PROBE "
+                        "落在增强/大幅增强档）；PROBE 强档可支持总体 Fake，低档不"
+                        "单独建立 Real 也不排除局部编辑。" + tail)
+            else:
+                body = ("- 总体 verdict=Real，但整图工具的有效测量指向 Fake（如 "
+                        "PROBE 增强/大幅增强档）；请仅依据已有证据重新提交合法 "
+                        "<verdict>：重新权衡总体并改为 Fake 或 Uncertain，或说明"
+                        "该分数在本案不适用的具体反证。")
+        elif code == "overall_fake_without_support":
+            if normal:
+                if can_retest:
+                    body = ("- 拟判总体 Fake，但局部不是 Tampered 且没有整图工具的"
+                            "有效测量指向 Fake；请判断是否能用当前允许的整图专家"
+                            "补测支持总体 Fake 的证据；若结束调查，请在 "
+                            "<finish_investigation> 说明总体目标的缺口，不要把"
+                            "局部自然解释或未测整图来源当作 Fake 依据。")
+                else:
+                    body = ("- 拟判总体 Fake，但局部不是 Tampered 且没有整图工具的"
+                            "有效测量指向 Fake；当前复核权限不允许为该问题补测。"
+                            "若结束调查，请在 <finish_investigation> 说明总体目标"
+                            "的缺口，不要把局部自然解释或未测整图来源当作 Fake "
+                            "依据。")
+            else:
+                body = ("- 总体 verdict=Fake，但局部不是 Tampered 且没有整图工具的"
+                        "有效测量指向 Fake；请仅依据已有证据重新提交合法 <verdict>："
+                        "改判 Uncertain 并说明缺口，或明确说明已有支持 Fake 的依据；"
+                        "不要编造测量。")
+        elif code == "whole_image_without_probe":
+            if normal:
+                if can_retest:
+                    body = ("- 本会话尚无整图来源能力的有效测量；局部工具高分不能"
+                            "改写成整图生成结论，整图来源与局部编辑相互独立。若要"
+                            "调查这个分项，可补测当前允许的整图专家；若结束调查，"
+                            "请在 <finish_investigation> 说明整图来源证据的限制。")
+                else:
+                    body = ("- 本会话尚无整图来源能力的有效测量；当前复核权限不"
+                            "允许为该问题补测整图工具。局部工具高分不能改写成整图"
+                            "生成结论，整图来源与局部编辑相互独立；请在 "
+                            "<finish_investigation> 说明整图来源证据的限制。")
+            else:
+                body = ("- whole_image_generation=" + str(value) + "，但本会话没有"
+                        "整图来源能力的有效测量；请仅依据已有证据重新提交合法 "
+                        "<verdict>：整图生成分项如实写 Uncertain，不要编造整图测量，"
+                        "也不要把局部工具高分写成整图生成结论；局部仍按局部证据写 "
+                        "Tampered、Not tampered 或 Uncertain。")
+        elif code == "local_manipulation_without_trufor":
+            if normal:
+                if can_retest:
+                    action = ("可补测当前允许的局部专家之一（一位有效局部测量即可，"
+                              "不要求全部）；")
+                else:
+                    action = "当前复核权限不允许为该问题补测局部专家；"
+                body = ("- local_manipulation=" + str(value) + "，但本会话没有局部"
+                        "编辑能力的有效测量。局部编辑是独立调查目标；即使总体 Fake "
+                        "已成立，也不能仅凭总体结论、原图自然或肉眼无异常跳过局部"
+                        "调查（局部编辑可能肉眼不可见）。" + action + "若结束调查，"
+                        "请在 <finish_investigation> 分别说明总体与局部目标已获支持"
+                        "或受限于未测/不可用。")
+            else:
+                body = ("- local_manipulation=" + str(value) + "，但本会话没有局部"
+                        "编辑能力的有效测量；请仅依据已有证据重新提交合法 <verdict>："
+                        "局部只能如实写 Uncertain 并说明是缺乏局部测量/不可再补测，"
+                        "不能写成已调查或 Not tampered，也不要使用“未测量”等非法 "
+                        "local_manipulation 值。")
+        elif code == "local_uncertain_without_trufor":
+            if normal:
+                if can_retest:
+                    action = ("请判断是否需要当前允许的局部专家补测（一位有效局部"
+                              "测量即可覆盖局部问题，不要求全部），以免仅因总体已 "
+                              "Fake 或肉眼无异常就跳过局部目标；")
+                else:
+                    action = ("当前复核权限不允许为该问题补测局部专家；请不要仅因"
+                              "总体已 Fake 或肉眼无异常就跳过局部目标；")
+                body = ("- 局部编辑问题尚无有效测量；" + action + "若结束调查，请在 "
+                        "<finish_investigation> 说明局部目标的证据限制。")
+            else:
+                body = ("- local_manipulation=Uncertain，但本会话没有局部编辑能力的"
+                        "有效测量；请仅依据已有证据重新提交合法 <verdict>：局部可"
+                        "保留合法值 Uncertain，并在文字中明确说明缺乏局部测量/未获得"
+                        "有效局部证据，不得编造测量或把 Uncertain 写成已完成调查。")
+        elif code == "local_not_applicable_removed":
+            if normal:
+                body = ("- local_manipulation=Not applicable 不是合法输出；整图生成与"
+                        "局部编辑是两个独立问题，生成图也可能有后续局部编辑。请按"
+                        "局部能力证据分别回答局部目标，后续正式裁决只使用 "
+                        "Tampered、Not tampered 或 Uncertain。")
+            else:
+                body = ("- local_manipulation=Not applicable 不是合法输出；请仅依据"
+                        "已有证据重新提交合法 <verdict>：只使用 Tampered、Not "
+                        "tampered 或 Uncertain，并按局部证据说明；整图生成与局部"
+                        "编辑独立。")
+        elif code == "cross_task_mutual_validation":
+            if normal:
+                body = ("- “" + phrase + "”把整图来源能力与局部能力写成相互验证/"
+                        "相互支持；两者测量不同问题，只能分别说明各自贡献（若同句"
+                        "已否定该说法可保留）。请在结束调查或后续正式裁决时改述。")
+            else:
+                body = ("- “" + phrase + "”把整图来源能力与局部能力写成相互验证/"
+                        "相互支持；请仅依据已有证据重新提交合法 <verdict>，使 "
+                        "reasoning/报告分别说明两者贡献而不写成相互验证。")
+        elif code == "edit_process_claim":
+            if normal:
+                body = ("- “" + phrase + "”从异常图断言了具体编辑过程；异常图只是"
+                        "响应候选，不是编辑历史。请在结束调查或后续正式裁决时改为"
+                        "描述响应位置、强度及其局限。")
+            else:
+                body = ("- “" + phrase + "”从异常图断言了具体编辑过程；请仅依据"
+                        "已有证据重新提交合法 <verdict>，在 reasoning/报告中改为"
+                        "描述响应位置、强度及其局限。")
+        elif code == "overall_real_with_fake_dimension":
+            if normal:
+                body = ("- 拟判总体 Real，但整图生成分项为 AI-generated 或局部分项"
+                        "为 Tampered；Real 要求本次检查没有足以支持目标局部篡改的"
+                        "证据。请核对总体与分项的标签关系，必要时补测或修正依据。")
+            else:
+                body = ("- 总体 verdict=Real，但整图生成分项为 AI-generated 或"
+                        "局部分项为 Tampered；请仅依据已有证据重新提交合法 "
+                        "<verdict>，使总体与分项一致或明确说明证据冲突。")
+        elif code == "overall_fake_without_fake_dimension":
+            if normal:
+                body = ("- 拟判总体 Fake，但两个分项都没有支持整图生成或局部篡改；"
+                        "Fake 需要至少一个分项有证据支持。请核对分项与已有证据，"
+                        "必要时补测，否则后续正式裁决应把总体改为 Uncertain 并"
+                        "说明未决问题。")
+            else:
+                body = ("- 总体 verdict=Fake，但两个分项都没有支持整图生成或局部"
+                        "篡改；请仅依据已有证据重新提交合法 <verdict>：修正分项"
+                        "或把总体改为 Uncertain 并说明未决问题。")
+        elif code == "overall_uncertain_with_fake_dimension":
+            if normal:
+                body = ("- 存在确定 Fake 分项（整图生成 AI-generated 或局部 "
+                        "Tampered）时总体必须是 Fake；请核对总体与分项一致性，"
+                        "或说明该分项证据为何应降为 Uncertain。")
+            else:
+                body = ("- 存在确定 Fake 分项（整图生成 AI-generated 或局部 "
+                        "Tampered）时总体必须是 Fake；请仅依据已有证据重新提交"
+                        "合法 <verdict>，使总体与分项一致，或先将不可靠分项改为 "
+                        "Uncertain 并说明未决矛盾。")
+        elif code == "overall_real_with_unmeasured_whole":
+            if normal:
+                if can_retest:
+                    action = "请判断是否补测当前允许的整图专家；"
+                else:
+                    action = "当前复核权限不允许为该问题补测整图工具；"
+                body = ("- 拟判总体 Real，但整图来源能力尚未测量；局部“未发现篡改”"
+                        "只排除了一个方向，不能单独证明整图真实。" + action +
+                        "若结束调查，请在 <finish_investigation> 或后续正式裁决说明"
+                        "已有的正向真实证据及其边界。")
+            else:
+                body = ("- 总体 verdict=Real，但整图来源能力没有有效测量；请仅依据"
+                        "已有证据重新提交合法 <verdict>：改为 Uncertain 并说明缺口，"
+                        "或明确说明已有正向真实证据及其边界，不能把局部未发现篡改"
+                        "单独当作整图真实证明。")
+        elif code == "local_tampered_candidate_only":
+            if normal:
+                if can_retest:
+                    action = "请判断是否需要局部补测或重新评估局部目标；"
+                else:
+                    action = "当前复核权限不允许为该问题补测；请重新评估局部目标；"
+                body = ("- “" + phrase + "”把局部证据当作“仅候选/非证明”，但局部"
+                        "拟判 Tampered；Tampered 需要能说明被支持的内容变化和同"
+                        "区域响应。" + action + "后续正式裁决若只有候选应写 "
+                        "Uncertain。")
+            else:
+                body = ("- “" + phrase + "”把局部证据当作“仅候选/非证明”，但局部"
+                        "写了 Tampered；请仅依据已有证据重新提交合法 <verdict>："
+                        "若只有候选，把局部改为 Uncertain 并检查总体关系；若能说明"
+                        "内容变化与同区响应，说明依据。")
+        else:
+            fallback = issue.get("message") or issue.get("note") or ""
+            body = _phase_sanitize_review_text(str(fallback), action_mode)
+            if body and not body.startswith("-"):
+                body = "- " + body
+        if body:
+            findings.append(body)
+    return findings
+
+
+def _phased_review_finding(entry: dict, action_mode: str,
+                           allowed_tools=None) -> str:
+    """Build one action-consistent review body for the active phase mode."""
+    kind = str(entry.get("kind") or "")
+    check = entry.get("check") if isinstance(entry.get("check"), dict) else {}
+    normal = action_mode == "investigation"
+    allowed_set = set(allowed_tools or [])
+    entry_allows = bool(entry.get("allows_retest"))
+    entry_allowed = [
+        tool for tool in (entry.get("applicable_tools") or [])
+        if not allowed_set or tool in allowed_set]
+    label = _PHASE_REVIEW_KIND_LABELS.get(kind, "复核")
+    if kind == "closing_consistency":
+        tools = check.get("cited_tools") or entry.get("cited_tools") or []
+        labels = "、".join(f"`{name}`" for name in tools) or "相关专家工具"
+        if normal:
+            if entry_allows and (entry_allowed or not allowed_set):
+                call_phrase = ("若该测量可能实质改变总体真实性或局部编辑判断/定位，"
+                               "输出一个当前允许的对应 <call_x>；")
+            else:
+                call_phrase = ("当前复核权限不允许为该分项补测；")
+            body = (f"结案文本把 {labels} 说成当前未定分项的缺口或能影响该分项的"
+                    f"证据，但尚未调用它。请分别评估两个独立调查目标：{call_phrase}"
+                    "若无需补测，请输出 <finish_investigation> 说明现有证据为何"
+                    "足以回答两个目标，以及该测量为何不会改变相关判断。")
+        else:
+            body = (f"结案文本把 {labels} 说成当前未定分项的缺口或能影响该分项的"
+                    "证据，但正式裁决阶段不能补测。请仅依据已有证据重新提交合法 "
+                    "<verdict>，明确说明为什么现有证据足以带着这个不确定性结案，"
+                    "以及该测量为何不会改变结论；不得把未测写成已测。")
+        return f"{label}：{body}"
+    if kind == "local_closing":
+        sentences = "".join(entry.get("local_sentences") or [])
+        avail = [
+            tool for tool in (entry.get("available_tools") or [])
+            if not allowed_set or tool in allowed_set]
+        avail_text = "、".join(f"`{tool}`" for tool in avail)
+        avail_note = f"（当前仍可调用：{avail_text}）" if avail_text else ""
+        if normal:
+            if entry_allows and avail:
+                action_phrase = (
+                    "若需要补测，请从当前仍被允许且可用的局部专家中选择一个"
+                    f"{avail_note}，只输出一个对应的 <call_x>；")
+            else:
+                action_phrase = "当前复核权限不允许为该分项补测局部专家；"
+            return (f"{label}：{sentences} 请按最新工具状态处理上述问题："
+                    f"{action_phrase}若无需补测，"
+                    "请输出 <finish_investigation>，并在其中明确回答已投递的主要"
+                    "局部候选：采纳则说明后续将保留局部 bbox 和局部 evidence_id，"
+                    "并说明候选的 strong_candidate/strength_basis 与除该候选外"
+                    "仍有哪些有效证据支持局部编辑；不采纳则说明原图中哪个具体"
+                    "结构能解释该候选，或说明局部证据不足/应排除的依据。若直接"
+                    "结束调查而不使用仍可用的局部专家，请结合当前图像、已有证据"
+                    "和该工具能力说明为什么它无法实质解决剩余疑点或不会改变局部"
+                    "编辑判断/定位；总体已明确不能单独作为跳过局部调查的理由。"
+                    "不得把已测工具写成未调用。")
+        return (f"{label}：{sentences} 当前为正式裁决纯重写轮，不能补测。请仅依据"
+                "已有证据重新提交合法 <verdict>，按最新工具状态修正结案文本，"
+                "并明确回答已投递的主要局部候选：采纳则保留局部 bbox 和局部 "
+                "evidence_id，并说明候选的 strong_candidate/strength_basis 与除"
+                "该候选外仍有哪些有效证据足以支持 Tampered；不采纳则说明原图中"
+                "哪个具体结构能解释该候选，或将局部改为 Uncertain（证据不足/"
+                "疑点未解）或 Not tampered（已排除）。不得把已测工具写成未调用，"
+                "也不得编造未执行的测量。最终结论仍由你决定。")
+    if kind == "closing_gap":
+        tools = check.get("cited_tools") or entry.get("cited_tools") or []
+        labels = "、".join(f"`{name}`" for name in tools) or "相关工具"
+        if normal:
+            if entry_allows and (entry_allowed or not allowed_set):
+                call_phrase = ("请判断该测量是否能补足总体真实性或局部编辑目标"
+                               "的缺口：若能，输出一个当前允许的对应 <call_x>；")
+            else:
+                call_phrase = ("当前复核权限不允许为该分项补测；")
+            return (f"{label}：你的结案以“{labels} 尚未调用/未测量”作为 Uncertain "
+                    f"的主要原因。{call_phrase}若认为不适用或不会实质改变任一"
+                    "分项，请在 <finish_investigation> 明确说明理由。")
+        return (f"{label}：你的结案以“{labels} 尚未调用/未测量”作为 Uncertain "
+                "的主要原因，但当前不能补测。请仅依据已有证据重新提交合法 "
+                "<verdict>，说明该测量为何不适用或不会实质改变结论，或为何现有"
+                "证据足以结案；不得编造测量。")
+    if kind == "coverage_review":
+        details = entry.get("issue_details")
+        if details:
+            findings = _phased_coverage_findings(
+                details, action_mode,
+                can_retest=bool(entry_allows and (
+                    entry_allowed or not allowed_set)))
+            if findings:
+                return f"{label}：\n" + "\n".join(findings)
+        if normal:
+            fallback = _phase_sanitize_review_text(
+                entry.get("note") or "", action_mode)
+        else:
+            fallback = _phase_sanitize_review_text(
+                entry.get("final_note") or entry.get("note") or "", action_mode)
+        return f"{label}：{fallback}"
+    if kind == "candidate_exclusion":
+        parts = entry.get("candidate_parts")
+        if not parts:
+            ids = check.get("candidate_ids") or entry.get("candidate_ids") or []
+            bboxes = check.get("candidate_bboxes") or []
+            sources = check.get("candidate_sources") or []
+            reliabilities = check.get("candidate_reliabilities") or []
+            parts = []
+            for i, cid in enumerate(ids):
+                bbox = bboxes[i] if i < len(bboxes) else "未知"
+                src = sources[i] if i < len(sources) else "未知"
+                rel = reliabilities[i] if i < len(reliabilities) else None
+                parts.append(
+                    f"{cid}（bbox {bbox}，来源 {src or '未知'}，可靠性 "
+                    f"{rel if rel is not None else '不可用'}）")
+        detail = "；".join(parts)
+        if normal:
+            if entry_allows and (entry_allowed or not allowed_set):
+                call_phrase = ("请判断是否需要补测：如需，输出一个当前允许的"
+                               "局部 <call_x>；")
+            else:
+                call_phrase = "当前复核权限不允许为该分项补测局部专家；"
+            return (f"{label}：你准备判定局部无编辑，但以下高响应候选没有得到"
+                    f"同区域的排除依据：{detail}。" + CANDIDATE_EVIDENCE_POLICY_CN
+                    + " " + call_phrase + "如无需补测，请输出 "
+                    "<finish_investigation> 并在其中逐项具体说明这些候选为何不"
+                    "影响局部编辑判断，或原图中哪个具体结构能解释该热区。")
+        return (f"{label}：你准备判定局部无编辑，但以下高响应候选没有得到同区域"
+                f"的排除依据：{detail}。" + CANDIDATE_EVIDENCE_POLICY_CN
+                + " 当前为正式裁决纯重写轮，不能补测。请仅依据已有证据重新提交"
+                "合法 <verdict>，逐项具体说明这些候选为何不影响局部结论或哪个"
+                "具体结构能解释该热区；不得编造未执行的测量。")
+    source = (entry.get("note") if normal
+              else entry.get("final_note") or entry.get("note"))
+    return (f"{label}："
+            + _phase_sanitize_review_text(source or "", action_mode))
+
+
+def _phased_review_feedback(entries, permission: dict) -> str:
+    """Unified LAST CHECK feedback for phased mode.
+
+    The returned text carries one action header that matches the permission:
+    call-or-finish when returned to investigation, verdict-only when staying in
+    formal verdict.  Multiple entries share that single action contract.
+    """
+    mode = ("investigation"
+            if permission.get("protocol_mode") == "normal" else "verdict")
+    header = (_PHASE_REVIEW_NORMAL_HEADER if mode == "investigation"
+              else _PHASE_REVIEW_REWRITE_HEADER)
+    allowed_tools = list(permission.get("allowed_tools") or [])
+    findings = [
+        _phased_review_finding(entry, mode, allowed_tools=allowed_tools)
+        for entry in entries if isinstance(entry, dict)]
+    return header + "\n".join(findings) + "\n]"
+
+
 _AUDIT_GENERIC_VISUAL_TERMS = re.compile(
     r"(整体自然|画面自然|看起来自然|视觉上自然|未见明显异常|无明显异常|"
     r"没有明显异常|无明显编辑痕迹|未见明显编辑痕迹|缺乏明显接缝|"
@@ -3084,6 +3503,16 @@ class ForensicStateMachine:
                     prompts["last_check_return_template"]),
                 "verdict_schema_line": self._phase_prompt_record(
                     prompts["verdict_schema_line"]),
+                "deep_user_request_before": self._phase_prompt_record(
+                    prompts.get("deep_user_request_before", "")),
+                "deep_user_request_after": self._phase_prompt_record(
+                    prompts.get("deep_user_request_after", "")),
+                "fast_user_request": self._phase_prompt_record(
+                    prompts.get("fast_user_request", "")),
+                "finish_investigation_structure": self._phase_prompt_record(
+                    prompts.get("finish_investigation_structure", "")),
+                "finish_investigation_guidance": self._phase_prompt_record(
+                    prompts.get("finish_investigation_guidance", "")),
             },
         }
         self._phase_runtime = rt
@@ -5387,6 +5816,7 @@ class ForensicStateMachine:
                         "kind": "coverage_review",
                         "issues": [issue.get("code")
                                    for issue in coverage_issues_new],
+                        "issue_details": copy.deepcopy(coverage_issues_new),
                         "candidate_ids": [],
                         "substantive": bool(coverage_substantive),
                         "applicable_tools": coverage_applicable,
@@ -5467,6 +5897,7 @@ class ForensicStateMachine:
                             "kind": "candidate_exclusion",
                             "issues": [],
                             "candidate_ids": list(gap["candidate_ids"]),
+                            "candidate_parts": list(parts),
                             "substantive": True,
                             "applicable_tools": list(callable_local_tool_ids_now),
                             "note": note,
@@ -5478,12 +5909,24 @@ class ForensicStateMachine:
                         review_entries,
                         budget_remaining=budget_remaining_now,
                         final_validation_pending=verdict_validation_pending)
-                    if permission.get("protocol_mode") == "normal":
+                    if self._phase_active():
+                        feedback_note = _phased_review_feedback(
+                            review_entries, permission)
+                    elif permission.get("protocol_mode") == "normal":
                         notes_for_feedback = [
                             (_local_closing_retest_note(entry)
                              if entry.get("kind") == "local_closing"
                              else entry.get("note") or "")
                             for entry in review_entries]
+                        if len(notes_for_feedback) == 1:
+                            feedback_note = notes_for_feedback[0]
+                        else:
+                            findings = "\n".join(
+                                item.removeprefix("[System: ").removesuffix("]")
+                                for item in notes_for_feedback if item)
+                            feedback_note = (
+                                "[System: LAST CHECK（同一份结案的复核意见）\n"
+                                f"{findings}]")
                     else:
                         notes_for_feedback = [
                             (entry.get("note")
@@ -5495,15 +5938,15 @@ class ForensicStateMachine:
                             for entry in review_entries:
                                 if entry.get("kind") == "coverage_review":
                                     coverage_feedback = entry.get("final_note")
-                    if len(notes_for_feedback) == 1:
-                        feedback_note = notes_for_feedback[0]
-                    else:
-                        findings = "\n".join(
-                            item.removeprefix("[System: ").removesuffix("]")
-                            for item in notes_for_feedback if item)
-                        feedback_note = (
-                            "[System: LAST CHECK（同一份结案的复核意见）\n"
-                            f"{findings}]")
+                        if len(notes_for_feedback) == 1:
+                            feedback_note = notes_for_feedback[0]
+                        else:
+                            findings = "\n".join(
+                                item.removeprefix("[System: ").removesuffix("]")
+                                for item in notes_for_feedback if item)
+                            feedback_note = (
+                                "[System: LAST CHECK（同一份结案的复核意见）\n"
+                                f"{findings}]")
                     review_round_id = len(review_protocol_rounds)
                     source_round = (
                         current_audit_verdict_round
@@ -5525,6 +5968,12 @@ class ForensicStateMachine:
                             for entry in review_entries],
                         "review_types": [entry.get("kind")
                                          for entry in review_entries],
+                        "feedback_action_mode": (
+                            "call_or_finish"
+                            if self._phase_active()
+                            and permission.get("protocol_mode") == "normal"
+                            else ("rewrite_verdict_only"
+                                  if self._phase_active() else "legacy")),
                         "permission": dict(permission),
                         "feedback_text": feedback_note,
                         "model_attempts": [],

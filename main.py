@@ -222,7 +222,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                                  max_new_tokens=(2048 if request_mode == "deep"
                                                  else 1024),
                                  local_files_only=local_files_only,
-                                 adapter_path=adapter_path)
+                                 adapter_path=adapter_path,
+                                 request_mode=request_mode)
             revision = getattr(mllm, "revision", None)
             print(f"Using {mllm.name}" + (f" @ {revision[:8]}" if revision else "") + " (GPU)")
             if callable(getattr(mllm, "identity", None)):
@@ -236,7 +237,8 @@ def build_pipeline(mllm_type: str = "mock", mode: str = MOCK_MLLM_MODE,
                     "该模型仅供**历史复算**；g8 主线请用 `--mllm qwen`（Qwen3-VL）。")
             print("Using Qwen2.5-VL-7B-Instruct (GPU, 仅历史复算)")
             mllm = QwenVLClient(system_prompt=system_prompt,
-                                adapter_path=adapter_path)
+                                adapter_path=adapter_path,
+                                request_mode=request_mode)
     else:
         mllm = MockMLLMClient(mode=mode)
 
