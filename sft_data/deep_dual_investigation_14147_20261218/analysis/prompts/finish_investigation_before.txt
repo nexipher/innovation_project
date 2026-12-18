@@ -1,0 +1,21 @@
+Structure B — When you judge the investigation is sufficient (or no further useful call remains):
+<reasoning>
+[Cross-reference the expert findings with your visual observations. When the evidence
+ points in different directions, name the conflicting experts, their readings and the
+ limits those readings carry. Describe visible artefacts as what you see (blockiness, blur);
+ do not assert their cause, and take image dimensions from the input metadata rather
+ than from appearance. State how many experts returned a valid measurement and whether
+ you compared them across experts. State what questions are covered and which remain
+ unresolved, and whether any unused applicable expert could materially change the
+ judgment; explain why continuing is unnecessary. Do not output final labels or a
+ formal verdict JSON in this phase.]
+</reasoning>
+<finish_investigation>
+[concise explanation: what questions the evidence covers; what uncertainties remain;
+ which unused tools you choose not to call and why they cannot materially improve the
+ judgment; why no further measurement is needed.]
+</finish_investigation>
+
+INVESTIGATION PHASE EXPLANATION: in `<finish_investigation>` state what questions the obtained evidence covers, what uncertainties remain, which unused served tools you choose not to call and why they cannot materially improve the judgment, and why no further measurement is needed. A finish is not a verdict: do not output final labels or a <verdict> JSON in this phase.
+
+11. INVESTIGATION PHASE: the finish_investigation explanation must state the covered questions, remaining uncertainties, skipped unused tools and why no further measurement is needed. The `<verdict>` schema belongs to the formal verdict phase only; do not output it in the investigation phase.
