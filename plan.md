@@ -11997,3 +11997,103 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 5. **交付物**：`scripts/analyze_deep_abstention_14143.py`（离线可重跑）；`sft_data/deep_abstention_diagnosis_14143_20261217/{diagnosis_report.md,per_image_comparison.md,per_image_comparison.csv,per_image_comparison.json,summary.json,README.md}`；逐图保留首裁/终裁 MLLM 原文、6 段式标签轨迹、控制器 LAST CHECK/提示反馈原文、复核审计；更新 `plan.md` §14.143、`KNOWN_ISSUES.md` §V、`EXPERIMENT_REVIEW.md` §16、`claude_operation_log.md`。
 6. **建议优先级（仅建议，未实施）**：P0 规则/上下文一致性（统一“低分/无高响应→Not tampered”与“候选未解决→可 Uncertain”优先级；去除/约束 G 独有证据内嵌 hint 的 Uncertain 偏置；明确一位局部工具已测覆盖局部问题，另一位未测不阻止 Not tampered；修正 local_closing 漏检“局部工具未测量”）；P1 SFT（强候选采纳一致性 #15/#31/#33；未编辑非强候选落 Not tampered；工具状态与复核遵循；PIM 强响应假阳性校准，勿简单强制 PIM→Tampered）；P2 小样本回归验证（须控制固定/自主上下文差异与非自主 hint/PIM 可见性差异）。不优先继续加长调查/增加调用。
 7. **验证与状态**：脚本离线运行 n=33、逐图证据/摘要/文本分类验证通过；未改运行时/未重跑模型；分支 `codex/deep-abstention-diagnosis` 提交并推送，停在诊断阶段等待确认。
+
+## 深判后续实施路线图（基于 §14.143 弃权诊断，2026-12-18 更新）
+
+下面十项按依赖顺序排列，作为 §14.143 诊断之后至大规模评测的后续实施计划。**本轮只实施第 1 项（§14.144 深层局部裁决语义统一及原 60 图对照），其余九项仅写入计划，等待审核后逐项推进。** 数据使用约束始终生效：**原 60 图继续作为开发回归集；原 200 图及后续独立千图评测集均不参与 SFT。** 依赖关系：1→2/3（2 与 3 可在 1 的语义基线之上协同设计，3 依赖 2 的状态定义）→4→5→6→7→8→9→10；第 4 项前不合并 main。
+
+### 第 1 项：统一局部裁决语义，消除规则冲突与不必要的局部弃权（本轮已实施）
+- **设计目标**：针对 §14.143 诊断中 33/33 局部 Uncertain（32/33 在仅调用 PROBE、零局部测量后即提交 Uncertain；未编辑图把“未发现支持 Tampered 的证据”抬高为“必须证明未编辑/解释全部热点”；强候选被“画面自然/无可见痕迹”否定）的根因，统一 Tampered、Not tampered、Uncertain 的定义与优先级，保留候选区域绑定、专家归属、响应/可靠性分档、同区引用、PIM 自主复核及总体/局部一致性，消除提示词与反馈中的冲突语义。
+- **实施内容**（已在本轮 §14.144 完成）：统一语义写入 `state_machine/candidate_policy.py`、`mllm/message_builder.py` 深判提示与规则、`state_machine/evidence_tokenizer.py` 深判证据/状态措辞、`state_machine/controller.py` 与 `utils/coverage.py` 的 LAST CHECK/候选/局部结案反馈；明确 Tampered 的证据充分条件、Not tampered 的“有效测量完成且无实质性未解疑点”条件、Uncertain 的三类情形（尚未测量/无法测量/已测量但存疑）；去除“低可靠/弱响应→可 Uncertain”“候选未逐一解释→Uncertain”等冲突提示；仅改提示/反馈措辞，不新增控制器规则、不改阈值、不强制专家调用、不改标签与推理配置；快判提示与独立 synthesis 提示保持字节不变。
+- **验收标准**：代码/测试通过（快判提示哈希 `7d4bfa117fab7a84`、独立 synthesis 提示哈希 `aad42ae1eeb5f3dd` 不变；全量测试通过）；原 60 图深判在相同模型/权重/缓存/预算/开关下完成 60/60、0 运行失败，提示词与配置可追溯；相对 §14.141 正式深判 Base 报告总体/局部准确率、弃权、真伪误报、IoU、自主调用、LAST CHECK/PIM、轮次/成本及逐图标签迁移，判断“减少弃权是否真正提升局部准确率且是否付出漏检/误报/调用增加代价”。是否保留改动、是否进入第 2 项由审核决定。
+- **关联实验**：§14.143 诊断（33 张根因）、§14.141 完整 60 图正式 Base（基线 53/60 总体、局部 T 12/18、局部 FP 3/42、局部弃权 10/60）、§14.142 正式 200 图七组基线（G 自主深判局部弃权 14/60 编辑 + 37/140 未编辑、总体弃权 25/200）、§14.138/§14.139 历史 deep 基线；本轮产物见 §14.144。
+
+### 第 2 项：独立调查状态与结构化弃权原因
+- **设计目标**：将“调查进行到什么程度”与“最终真伪/局部标签”解耦，避免把未测量或测量受限直接等同于最终 Uncertain，也避免模型在证据尚未取得时被迫给出标签；使弃权可审计、可统计、可定位工程与证据问题。
+- **实施内容**：引入独立调查状态字段，至少区分 `Unmeasured`（尚未测量）、`Measured`（已有效测量）、`Unavailable`（无法有效测量）；调查状态与最终裁决分开记录并保留每轮变更轨迹（哪个专家、哪个问题、何时测量、是否有效、覆盖了哪些区域/问题）。细分弃权原因枚举/记录：测量缺失、工具失败、可靠性不足、证据冲突、异常性质不明确、覆盖不足、预算耗尽等；保留现有 verdict/local/certainty/证据链与冻结字段兼容；补调查状态一致性校验、记录 schema、离线统计与测试；不改变当前第 1 项语义阈值与调用策略（除状态记录/校验所需）。
+- **验收标准**：所有样本可区分“未测/已测/不可测”，每个最终 Uncertain/局部 Uncertain 至少绑定一项明确主因与证据来源；未测量类不再与已测量但存疑类混同；调查状态与最终裁决不会相互覆盖；现有 60 图记录可回放/兼容读取；新增/更新测试及全量测试通过，原 60 图小规模回归无工程失败与协议退化。
+- **关联实验**：§14.143 诊断（A1–A3 主因与“未测量/无法测量/已测量但存疑”分类）、§14.142 200 图（D/E/F/G 的决策形态与证据采纳统计，作为状态/原因枚举基线）、§14.144 第 1 项语义基线。
+
+### 第 3 项：调查阶段与正式裁决阶段分离
+- **设计目标**：减少模型在仅调用 PROBE、局部尚未测量时过早提交 verdict，以及过度依赖 LAST CHECK 被动补测的情况；让模型先完成“观察原图→自主选专家→分析证据→更新调查状态→判断调查是否充分”的调查阶段，再提交正式 verdict，之后按现有机制 LAST CHECK、冻结裁决、独立生成 synthesis；同时保留模型自主选择专家和决定复核的能力。
+- **实施内容**：在深判中拆分阶段状态/协议（可复现实验开关控制，便于对照）：调查轮仅负责看原图、自主选择工具、读取返回证据、更新独立调查状态与未决问题；模型显式决定调查是否充分后再进入正式裁决轮，提交 verdict/local 等；正式裁决后保留 LAST CHECK、证据/一致性校验、裁决冻结与独立 synthesis；不引入强制专家调用、不破坏 PIM 自主复核与模型复核决定权；保留 FIRST LOOK/LAST CHECK/candidate_exclusion 等既有开关的兼容性与统计数据隔离；为阶段切换、状态更新、早提交防护、预算耗尽/无法测量路径补测试与 trace 记录。
+- **验收标准**：在代表子集冒烟通过后，原 60 图对照显示首裁时局部测量覆盖/调查充分性提升、因“尚未测量”导致的局部 Uncertain 降低，同时总体/局部准确率、真伪误报、漏检不出现系统性退化；LAST CHECK 被动补测次数/比例可量化下降或至少不增加无效补测；模型自主首调/追调/PIM 复核路径与成本（调用数、轮次、耗时）完整统计；工程失败/截断/预算耗尽可控且可分类；协议/证据冻结/独立 synthesis 保持不退化。若结果权衡不成立则不得保留。
+- **关联实验**：§14.143 诊断（32/33 首裁在零局部测量后 Uncertain；覆盖复核 33/33 推动补调）、§14.141 60 图 LAST CHECK/PIM/调查统计（57 样本/105 次 LAST CHECK、8 次 PIM）、§14.142 200 图 G 自主深判统计（LAST CHECK 194 样本/343 检查、控制器反馈追调 215、自主补测 2、PIM 24）、§14.136–§14.139 复核权限与 PIM 证据投递修复；落地依赖第 2 项调查状态。
+
+### 第 4 项：汇总前三阶段结果、保留有效改动并确定新版 Base 合入 main
+- **设计目标**：以原 60 图为主开发回归证据，对第 1–3 项逐项消融和组合结果做统一审核，只保留能通过准确率/弃权/校准/成本/稳定性验收的改动，形成可冻结的新版 Base，停止分支发散并合并 main。
+- **实施内容**：建立三阶段统一对照表（§14.141 正式 Base/§14.144 第 1 项/第 2 项/第 3 项及必要组合），核对模型、权重、缓存、采样、预算、开关、提示词哈希与统计口径一致；逐图复盘得/失、FP/FN、弃权原因迁移、调用与耗时；补齐测试、回归脚本、配置说明与运行文档；确定最终开关默认值与正式 Base 配置；仅将验收通过的改动合入 main，保留实验分支与完整提交历史，记录未采纳方案及原因。
+- **验收标准**：新版 Base 在原 60 图上相对 §14.141 基线达到事先约定的非退化门槛（总体/局部正确、真伪 FP、局部 FP、弃权与代价均有明确书面判定，不存在用弃权下降换取准确率显著下降而未解释的情况）；新增状态/阶段机制有稳定测试与失败路径覆盖；快判与独立 synthesis 契约不被意外改变；文档、配置、测试、产物来源可追溯；经用户审核后合并 main，不将原 200 图或千图集纳入任何 SFT 数据准备。
+- **关联实验**：§14.144 第 1 项原 60 图对照、第 2/3 项原 60 图回归与消融、§14.141 正式 Base 60 图、§14.142 正式 200 图基线（作为冻结后正式评测口径与回归参考，前 60 图可作开发回归但与 200 图独立管理）。
+
+### 第 5 项：基于稳定管线准备 SFT 数据与审核工作台
+- **设计目标**：在冻结版 Base 管线上，把 §14.143/§14.142 暴露的核心能力缺口转换为高质量、可审计的监督决策轮，覆盖“何时采纳强证据、何时不采纳弱/冲突响应、如何主动调查与复核、如何正确结案/解释证据”。
+- **实施内容**：复用既有 SFT 材料与审核流程（§14.91–§14.104、§14.126 等）但按新版状态/裁决协议重建/修订完整决策轮轨迹（含观察、自主选专家、证据返回后更新状态、正式裁决、复核/冻结及证据解释），覆盖：强专家证据采纳（高响应+高可靠同区及 PIM 独立证据）、弱响应与证据冲突区分、水印/文字/自然边缘/纹理等非目标异常识别、主动选择专家与 PIM 复核、新证据返回后更新判断、正确结案（Tampered/Not tampered/Uncertain 与调查状态区分）、证据解释与引用；样本来源严格排除原 200 图和后续千图评测集，原 60 图只作开发回归，训练数据按来源去重/分组隔离；制作本地审核工作台（逐样本原图、证据图、状态/裁决轮、标签真值、自动检查/问题筛选、导出与版本记录）；明确数据版本、schema、训练/验证划分与质检规则。
+- **验收标准**：SFT 数据 schema 与冻结版 Base 决策轮一致，强制覆盖上述全部能力清单且每类有可核查正例/反例；审计工作台可逐条审核并标记通过/驳回/问题，质量报告给出样本数、类别分布、失败样本与修订记录；无原 200 图/千图泄漏、无重复/标签错误/协议泄漏；自动检查与人工抽审通过；训练脚本/mask/截断配置可与基线复现。
+- **关联实验**：§14.91–§14.104、§14.126 的既有 SFT 候选与审核平台经验；§14.143 诊断（强候选采纳、未编辑非强候选、工具状态/复核遵循、PIM 假阳性校准）；§14.142 200 图（漏判/误报/采纳分布与瓶颈）；第 1–4 项冻结后的新版 Base 为唯一轨迹生成管线。
+
+### 第 6 项：LoRA 微调与 Base/SFT 对照实验
+- **设计目标**：验证监督完整决策轮能否提升模型的证据判断与自主调查能力，同时控制过拟合小回归集的风险，明确 SFT 相对 Base 的收益边界。
+- **实施内容**：在冻结版 Base 上按既有 Qwen3-VL LoRA 训练基础设施开展 LoRA 微调；监督完整决策轮（调查状态更新、专家选择、证据分析、正式 verdict、复核与结案解释），而非只监督最终标签；设置必要对照（Base、SFT，按需要验证步数/checkpoint 选择与独立验证；训练配置固定记录）；使用原 60 图作为开发回归对照，分项比较判断能力（总体/局部/弃权/FP/FN/IoU/校准）与自主调查能力（首调/追调/PIM 复核、阶段判断、工具覆盖、轮次/成本、协议稳定性、证据解释）；同时检查训练集与开发集隔离及过拟合迹象。
+- **验收标准**：LoRA 训练可复现、无数据泄漏；原 60 图上 SFT 相对 Base 在关键判断指标和自主调查指标上的改善/退化均量化，强证据采纳与未编辑假响应过滤有可解释变化，不出现靠退化为保守弃权/更多调用换分；协议失败、冻结字段与独立 synthesis 检查通过；记录显存/耗时/吞吐；若收益不成立或只在训练样本上成立，明确结论并调整数据/方案后重测。
+- **关联实验**：§14.107/§14.104–§14.106 LoRA 训练与 12 图/60 图对照经验；§14.141 原 60 图 Base 基线；第 5 项 SFT 数据；§14.144 第 1 项语义基线及第 2/3/4 项冻结版 Base。
+
+### 第 7 项：原 200 图完整七组回归
+- **设计目标**：确认新版 Base/SFT 与各单专家、固定调用、自主快判/深判在同一锁定 200 图评测集上的完整横向表现，检验是否在更大而独立的回归集上保持改进且不破坏各对照臂可比性。
+- **实施内容**：严格复用 §14.142 锁定的原 200 张图片、顺序、真值、掩码、四批划分与同一环境/专家权重/缓存、匿名证据路径和 v2.1 统计口径（含无效裁决单列、BA 全真值分母、定位主分母）；重新运行或按新版固定配置刷新适用的七组：A 单 PROBE、B 单 TruFor、C 单 PIM、D 固定双专家、E 固定三专家、F 自主快判、G 自主深判；保留单专家/固定组的既有语义与新版深判组配置说明，保存逐图记录、轨迹、prompts、run_config、per-image/summary/report/cases 与差异归因；重点比较总体/局部/定位/IoU/弃权/协议失败/自主调用/LAST CHECK/PIM/成本/显存。
+- **验收标准**：200/200 完整完成、失败/协议失败按口径准确单列；七组配置与提示词哈希、模型/权重/缓存可追溯；与 §14.142 v2.1 基线逐图对比给出挽回/丢失/FP/FN/弃权/采纳变化及配对检验；新版相对基线在总体、局部、定位、成本等关键指标达到审核门槛，无系统性退化；原 200 图全过程仅用于评测、未进入 SFT；交付完整报告与可复现脚本。
+- **关联实验**：§14.142 原 200 图 A–G 七组完整对照与 v2/v2.1 统计修正（基线 200 图）、§14.112 历史 200 图与旧配置对照、第 4 项新版 Base、第 6 项 SFT 结果。
+
+### 第 8 项：固定正式系统基线与推理效率优化
+- **设计目标**：在准确率/行为稳定后，把正式系统作为可部署基线固定下来，降低推理时延与显存占用、提升吞吐和结果一致性，为千图评测及更大规模运行做准备。
+- **实施内容**：冻结模型/权重/提示/工具版本与解码/批处理/缓存策略，建立正式系统基线配置与版本指纹；性能剖析分阶段统计模型加载、调查轮、专家（PROBE/TruFor/PIM）调用/缓存命中、LAST CHECK、独立 synthesis 的延迟/吞吐/显存峰值/CPU 内存；在保证结果一致性的前提下评估安全优化（如缓存复用、专家批处理/顺序调度、输入长度/图像处理优化、并发与资源配额、避免重复调用与无效重试），对任何可能改变采样/顺序的优化做一致性对照；建立监控指标、重复运行一致性测试和资源隔离/失败恢复；记录吞吐（图/小时）、P50/P95 延迟、峰值显存/内存与失败率。
+- **验收标准**：同一输入与配置下重复运行的结果一致性（标签/关键字段/冻结与证据链）达到明确标准，优化前后对照证明不降低准确率/协议稳定性；吞吐和显存/时延改善量化（报告基线值与优化值、适用条件与代价）；单图/批量运行脚本、健康检查、日志与恢复流程可复现；无内存泄漏、OOM 或缓存污染；形成正式系统配置与性能基线文档。
+- **关联实验**：§14.142 200 图各臂耗时/显存/token 统计、§14.141 60 图成本（调查/独立 synthesis 分阶段）、§14.144 及后续 60 图成本对照；第 4 项冻结版 Base 与第 7 项 200 图作为正确性回归参照。
+
+### 第 9 项：约 1000 张跨数据集评测图像与外部对照模型准备
+- **设计目标**：构建独立、多样、可追溯的大规模评测集与外部可解释鉴伪 MLLM 对照，为纵向版本比较和横向系统比较提供无训练泄漏的评估基础。
+- **实施内容**：规划并收集约 1000 张跨数据集图像，覆盖四类：真实图、整图生成、真实图局部编辑、生成图局部编辑；扩展自然场景、人脸、物体、文档等内容类别，明确每类/数据集/来源/许可/真值与掩码/采集时间/去重与近重复检查；制定固定采样清单、数据划分、匿名证据路径与评测协议，确保与训练集（及原 200 图/千图之间）严格隔离、不进入 SFT；调研并选取其他可解释图像鉴伪 MLLM 系统作为外部对照，确认其权重/接口/许可证/可复现配置与适配格式，准备对照运行脚本、统一输入输出口径和成本记录；先做小批试点验证接口与指标可计算。
+- **验收标准**：千图清单、来源、真实性/掩码真值、类别统计、去重报告与数据卡完整；四类与各类别数量满足预设下限，图像可读取且与 SFT 无交集；外部对照模型至少选定可运行方案并完成许可证/环境/推理适配与试点；评测协议、匿名化证据路径、评分脚本与统计口径冻结；千图评测集不参与任何训练。
+- **关联实验**：§14.112/§14.142 五数据集与 200 图采集/锁定/真值/匿名证据流程；§14.141/§14.143 可解释证据包与报告规范；§14.142 单专家/Agent 对照设计作为外部横向对照基线。
+
+### 第 10 项：千图纵向与横向评测
+- **设计目标**：在独立千图集上综合评价系统的准确率、定位能力、泛化能力、自主工具调用、可解释性与推理成本，比较系统自身纵向演进与外部可解释鉴伪 MLLM 横向对照，给出正式结论与后续迭代优先级。
+- **实施内容**：按冻结协议在约 1000 张评测集上运行正式系统基线与外部对照模型（必要时含 Base/SFT 或关键版本纵向对照），保留逐图记录、轨迹、prompt/config、真值评分、失败与弃权/协议失败明细；按四类图像、内容类别、数据集/来源、编辑类型与难度分面统计；指标包括总体正确率/BA/FP/FN/弃权及原因、局部 Tampered/FP/漏检/局部弃权、定位命中与 bbox/pixel IoU、泛化差距（跨数据集/类别/未见来源）、自主工具调用（首调/追调/复核/覆盖/不必要调用）、可解释性（证据引用一致性、解释准确性/自然性/内部泄漏/审核通过率）、推理成本（调用、token、时延、吞吐、显存）；进行版本间与外部对照的配对/分层比较、置信区间/显著性与错误归因，更新正式 Base/系统配置建议与问题清单。
+- **验收标准**：千图 1000/1000（或预先定义的有效分母）完整运行，缺失/失败/协议失败/弃权单列且可复算；纵向与横向对照均在同一评测协议/输入/真值下可复现，指标含分子分母与置信区间；输出综合报告、分面表、逐图表、错例/成功案例、可解释性审核与成本表；结论明确回答新版相对旧版及相对外部系统各维度优劣与下一步优先级；评测数据与产物完整归档、不回流 SFT。
+- **关联实验**：第 4 项冻结版 Base、第 6 项 SFT 对照、第 7 项原 200 图七组回归、第 8 项正式系统效率基线、第 9 项千图与外部对照准备；统计口径沿用 §14.142 v2.1 修正原则（弃权/失败保留分母、BA 全真值分母、定位全编辑主分母）。
+
+### 本轮边界与状态
+- 仅实施第 1 项：已完成 §14.144 深判局部裁决语义统一及原 60 图对照，详见下节；第 2–10 项仅写入本计划，不实施。
+- 原 60 图继续作为开发回归集；原 200 图与后续千图集不参与 SFT。
+- 本轮不合并 main，不实施独立调查状态、调查/裁决阶段分离、SFT 或 200 图复测；等待用户审核后再决定下一步。
+
+## §14.144 深判局部裁决语义统一实验（2026-12-18，诊断分支 `codex/deep-abstention-diagnosis`，未合 main）
+
+1. **分支、目标与边界**：在 `codex/deep-abstention-diagnosis`（main 基线 `5b32d5cd`、§14.143 诊断 `5108e474`）上，依据 §14.143 结论实施路线图第 1 项：统一深判局部裁决语义，消除“证据不足可 Uncertain / 弱响应可 Uncertain / 候选未逐一解释不可 Not tampered”与强候选/Not tampered 定义冲突，降低不必要局部弃权；使用原 60 图与当前正式深判 Base（§14.141、当前 main 对应结果）同条件对照。只改提示词与反馈措辞；不改控制器触发规则、专家阈值、调用策略、标签集合、推理配置、快判提示与独立 synthesis 提示；不实施第 2–10 项、不合并 main、不做 SFT/200 图/千图。
+2. **语义统一实现（提交 `9ad45aca`）**：
+   - `state_machine/candidate_policy.py`：新增规范 `LOCAL_DECISION_SEMANTICS_EN`（3,241 chars）/`CN`（949 chars），统一 Tampered（有效局部证据足以支持目标内容编辑；TruFor 强响应 `mean_response≥0.75 且同区可靠性≥0.60` 且无具体同区反证可独立支持，不要求肉眼可见接缝/编辑方式，自然外观/无可见异常/低 PROBE 不否定可靠证据；保留 PIM 独立证据与双专家同区印证）、Not tampered（有效局部测量完成且证据不足、无可能改变结论的实质性未解疑点；有效低分无显著异常、零散/弱响应无其他支持且无具体编辑疑点、显著响应由原图实际非目标结构按位置/形状/范围匹配解释；不要求绝对证明或解释每个弱响应）、Uncertain（尚未测量/无法测量/已测量但存在具体未解疑点；弱响应本身不自动弃权；不能仅因无法完全排除、尚有可用专家或检测器不能证明真实性而弃权；新证据返回后按全部有效证据重评）。重写 `CANDIDATE_EVIDENCE_POLICY_EN/CN`，删除“低可靠/证据不足可保留 Uncertain”“所有 material 候选均须解释才 Not tampered”等冲突说法，保留候选机制/强度阈值/分档/同区引用/PIM 说明。
+   - `mllm/message_builder.py`：重写深判 `JOINT_GUIDANCE`、`DEEP_LOCAL_EXPLANATION_GUIDANCE/RULE`、`DEEP_CANDIDATE_DECISION_GUIDANCE/RULE`，新增深判专用 `DEEP_RULE_5`（快判共享 `PROMPT_TAIL_RULES` 不变），更新 `JOINT_RULE_10` 结案条件。深判提示 44,569 chars/`8270f418371e3fea` → 48,828 chars/`8a31770d4c122ea0`（3 工具；默认深判 24,882/`4069a9415175b52c`，2 工具 45,067/`6df41da9df28729c`）；快判仍 27,754/`7d4bfa117fab7a84`；独立 synthesis 提示仍 1,865/`aad42ae1eeb5f3dd`。
+   - `state_machine/evidence_tokenizer.py`：更新深判局部 `value_direction`/`reading`/`candidate_regions_note` 措辞（低分/弱响应→Not tampered 语义、强响应解释与 Uncertain 具体疑点、新证据重评）；快判分支保留原措辞；`artifact_meaning` 快慢共用未改。
+   - `state_machine/controller.py`、`utils/coverage.py`：更新候选复核提示、local_followup_hint、local_closing/local_uncertain、candidate_exclusion、deep_local_evidence_note、state_note 与 coverage 局部反馈措辞；触发条件/阈值/标签校验/冻结/LAST CHECK 逻辑未改。
+   - 测试：更新提示词哈希与契约测试，新增 `tests/test_local_semantics_144.py`（快判不变、深判统一必含/旧冲突短语缺失、深/快局部证据措辞差异、中文候选政策机制保留）；全量 `pytest -q` **1936 passed, 6 skipped, 2 warnings in 96.51s**（提交时验证）。
+3. **对照基线与运行配置**：
+   - 基线复用 §14.141 原 60 图正式深判结果（`sft_data/deep_review_independent_synthesis_14141_20261215/full60`，运行时 `f64db0a7`）；核验 main 合并提交 `5b32d5cd` 与 `f64db0a7` 在 `main.py`、`state_machine/`、`mllm/`、`utils/`、`experts/`、`config.py`、`scripts/run_independent_synthesis_14141.py` 上 `git diff --stat` 为空，复用既有结果未重跑基线。
+   - 新版：同原 60 图 `samples_60.json`、基线 60 缓存、Qwen3-VL-8B-Instruct Base revision `0c351dd0`、BF16/greedy/non-thinking、无 LoRA、tools=probe,trufor,pim、FIRST LOOK=false、fast_first_look=false、fast_real_guard=false、LAST CHECK=true、candidate_exclusion=true、调查 max_new_tokens=2048、独立 synthesis `natural_report_v3` max_new_tokens=1024、匿名证据路径。
+   - 实际执行：batch1 2026-12-18 09:53:17–11:01:20 CST（30/30，failed=0），batch2 11:01:27–12:07:57 CST（30/30，failed=0），两批自动顺序完成；60/60 记录、0 failures、0 protocol violations、0 verdict_validation_failed、0 evidence_check failed（59 pass +1 pass_after_correction，同基线）、halting_reason 全 model_concluded；实际 batch1/2 deep 提示 sha16 均为 `8a31770d4c122ea0`，synthesis 提示 sha16 均为 `aad42ae1eeb5f3dd`。
+   - 环境如实记录：新版 `NVIDIA vGPU-32GB, 32760 MiB`；基线 run_meta 为 `NVIDIA GeForce RTX 4080 SUPER, 32760 MiB`；Python/platform 5.4.0-153 vs 5.4.0-155、torch 2.5.1+cu124、CUDA 12.4、transformers 5.14.0 相同。GPU 标签差异影响耗时对比解释，调用/轮次/LAST CHECK 为更直接负载指标。
+4. **原 60 图对照结果（分母 60；弃权/失败计入准确率分母，另单列）**：
+   - **总体（指标 1）**：正确 53→49/60（准确率 .8833→.8167，−.0666）；Balanced Accuracy .868→.7917（TPR .9444→.9167，TNR .7917→.6667）；真实图 FP 2→2/24；真实图判对 19→16；真实图弃权 3→6；Fake 检出 34→33/36；Fake 主动漏检 1→2；Fake 弃权 1→1；总体弃权 4→7；总体有效错误 3→4；覆盖率 .9333→.8833，确定答案准确率 .9464→.9245。
+   - **局部/定位（指标 2–4）**：编辑图 Tampered 12→8/18；编辑图主动漏检（Not tampered）5→9；编辑图弃权 1→1；未编辑图 Not tampered 正确 30→39/42；局部 FP 3→2；未编辑图弃权 9→1；局部弃权合计 10→2；局部正确（全 60）42→47（+.0833）；局部 TPR .6667→.4444，局部 TNR .7143→.9286，局部 BA .6905→.6865（−.0040）；both 40→40/60；mask-bbox IoU .4578→.3266（−.1312），mask-pixel IoU .4079→.2748（−.1331）；最终 Tampered 子集 IoU .6867/.6118→.7349/.6183（TP 子集缩小至 8 张，非全集口径）。
+   - **五数据集**：AutoSplice 总正确 9→8（局部 T 3→2、漏检 3→4、局部弃权 2→1、未编辑正确 4→5、both 6→5、IoU .2717/.2452→.1407/.1083、调用 24→25、PIM 1→1、轮次 55→61、耗时 1171.8→1708.4s）；Columbia 12→10（局部 T 6→5、漏检 0→1、未编辑正确 4→6、局部弃权 2→0、both 10→10、IoU .8752/.7516→.8155/.6912、调用 22→23、PIM 2→1、轮次 51→56、耗时 987→1327.9s）；EditBench 11→11（局部 T 3→1、漏检 2→4、局部 FP 1→0、局部弃权 2→1、未编辑正确 4→6、both 6→6、IoU .2266/.2269→.0236/.0249、调用 26→24、PIM 2→0、轮次 62→61、耗时 1794.7→1693.1s）；GenImage 10→9（真图 FP 0→1、Fake 5→6、局部 T 0→0、局部 FP 1→2、局部弃权 4→0、未编辑正确 7→10、both 7→8、调用 27→25、PIM 3→1、轮次 61→62、耗时 1433.7→1462s）；MNW 11→11（真图 FP 1→0、局部 FP 1→0、未编辑正确 11→12、局部弃权 0→0、both 11→11、调用 24→25、PIM 0→1、轮次 63→64、耗时 1633.5→1862s）。
+   - **自主调用/PIM（指标 5）**：实际专家调用 123→122（均值 2.05→2.033；模型工具调用请求 123，含1次重复 trufor 跳过）；首调分布 probe/trufor 55/5→58/2；单/双/三专家 4/49/7→2/54/4；实际 LAST CHECK 后补测 60→59（trufor 55/pim 5→trufor 57/pim 2）；自主追调（首裁前无前次裁决）0→1（trufor）；自主补测（已有前次裁决后）实际 3→2（pim 2；请求 3 含 1 次重复 trufor 跳过）；PIM 调用样本/次数 8→4，均非首调、均为其他工具后复核（LAST CHECK 后 5→2，自主补测 3→2）；PIM 独立候选样本 4→4、指定区域复核 1→0、同区支持 0→0；PIM 前后局部改变 1→2、总体改变 0→1；PIM 样本最终局部正确 1/8→2/4、总体正确 6/8→2/4；LAST CHECK 样本 57→59、消息 105→115、检查记录 134→155（after_check=called 86→94；kinds coverage 57→61、candidate_exclusion 36→50、closing_consistency 16→20、closing_gap 12→18、local_closing 13→6）。
+   - **轮次/格式/时间（指标 6）**：模型轮次 292→304（均值 4.867→5.067）；model_call_attempts 301→313；格式重试 9→9，截断 9→9；协议违规 0→0、verdict_validation_failed 0→0、evidence_check failed 0→0、halting 非 model_concluded 0→0、运行失败 0→0；调查耗时 6392.15→7355.49s、独立 synthesis 624.54→692.36s、端到端 7020.64→8053.41s（+1032.77s，+14.7%；均值 117.01→134.22s、中位 107.58→121.38s、P95 215.41→222.63s）；调查 generated/input 123,111/4,869,473→132,864/5,538,840；synthesis generated/input 13,236/528,456→13,206/526,728；峰值显存 run_meta 30.17/26.79GB（新版两批）。
+5. **逐图变化、弃权与代价判断**：
+   - 局部迁移（基线→新版）：编辑 18 张：Tampered→Tampered 7、Tampered→Not tampered 4、Tampered→Uncertain 1、Not tampered→Not tampered 4、Not tampered→Tampered 1、Uncertain→Not tampered 1；未编辑 42 张：Not tampered→Not tampered 29、Uncertain→Not tampered 7、Tampered→Not tampered 3、Uncertain→Tampered 2、Not tampered→Uncertain 1。
+   - 关键转化：Uncertain→Not tampered 判对 7（ADM 161、3aac、67476 authentic、51724 authentic、columbia canonxt19/11 authentic、024 cat original）；Uncertain→Tampered 判对 0；Uncertain→Not tampered 判错（漏检）1（026 bird edited）；Uncertain→Tampered 判错（未编辑局部 FP）2（Glide、eb70b946）；原正确 Tampered 退化 5（41587 edited、67476 edited、columbia canonxt15 edited、081 ostrich edited → Not tampered；024 cat edited → Uncertain）；原正确 Not tampered→局部 FP 0；原正确 Not tampered→Uncertain 1（44747 authentic）；原漏检编辑图→Tampered 判对 1（55762 edited）；原局部 FP 修复 3（SD15 836、0857、081 ostrich original 均→Not tampered）；新增局部 FP 2（Glide、eb70b946 由 Uncertain→Tampered）。
+   - 弃权减少判断：局部弃权 10→2（减少 8），但原 10 张局部 Uncertain 全部转确定：7 正确（均未编辑→Not tampered）、3 错误（1 漏检+2 局部 FP）；同时新增 2 张由原非 Uncertain 转为 Uncertain（44747 authentic、024 cat edited）。局部正确（全 60）净增 +5（新增判对 11、丢失判对 6），但编辑图 TPR 12/18→8/18（−.2222）、漏检 5→9（+4）、局部 BA 未升（.6905→.6865）、IoU 降 .1312/.1331、总体正确 53→49、总体 BA −.0763、总体弃权 4→7（+3）、both 40→40。**结论：减少弃权主要把未编辑弱证据 Uncertain 落为 Not tampered 提高 specificity，以 Tampered 召回/定位/总体准确率下降为代价；不能判定为减少弃权真正提升了整体局部裁决能力，不构成合入依据。** 成本：实际专家调用反而 −1、PIM −4（无额外工具调用），但轮次 +12、LAST CHECK/检查次数 +10/+21、端到端 +14.7%（含 GPU 标签差异 caveat）；两批用时 batch1 09:53:17–11:01:20、batch2 11:01:27–12:07:57 CST。
+   - 首裁/局部测量后首裁/终裁：基线首裁前未测局部 55/60、首裁局部 Uncertain 39 / Not tampered 16 / Tampered 5、首裁局部正确 18；新版 57/60、Uncertain 48 / Not tampered 7 / Tampered 5、首裁局部正确 10（新版更倾向在局部未测时 Uncertain，但整体首裁正确更低）。局部测量后首裁局部正确 42→48，局部标签≠终裁 0→1（Glide 局部测量后 Uncertain/Not tampered→经 PIM 后 Fake/Tampered）；局部测量后首裁总体≠终裁 0→3（Glide、columbia canonxt11 edited、columbia canon18 edited）。终裁局部正确 42→47（首裁/局部测量后首裁变化的逐图记录见 `per_image_comparison.json/md`）。
+   - 总体标签迁移/副作用：Real 真值：Real→Real 15、Real→Uncertain 3、Real→Fake 1、Uncertain→Real 1、Fake→Uncertain 1、Uncertain→Uncertain 2、Fake→Fake 1；Fake 真值：Fake→Fake 32、Uncertain→Fake 1、Fake→Real 2、Real→Uncertain 1。总体新增错/退化 6：de2be2cc（Real→Uncertain）、62b0de4a（Real→Uncertain）、columbia canon18 authentic（Real→Uncertain）、eb70b946（Real→Fake，强候选接受导致局部 FP+总体 FP）、41587 edited（Fake→Real）、columbia canonxt15 edited（Fake→Real）；总体新增正确 2：Glide（Uncertain→Fake，局部 FP）、3aac（Uncertain→Real，局部 Not tampered 正确）。真实图 FP 仍 2（eb70b946 新增、67476 authentic 保留），真实图判对 −3，总体弃权 +3。
+   - 强候选存在但终裁非 Tampered：新版 9 张 vs 基线 6 张。新版分类：自然外观/无痕否定强候选 2（SD15 836 真值 Fake/Not tampered，旧局部 FP→新 Not tampered 正确但理由仍以“自然结构/无可见内容编辑”否定强候选；41587 edited 真值 Fake/Tampered，旧局部 T/Fake→新 Not tampered/Real，严重漏检且总体错误，推理明确承认强候选后以低 PROBE/光照反射压缩等自然现象推翻）；结构/水印解释强候选 5（081 ostrich original/edited—Parti ImagenSR 水印，edited 由旧正确 Tampered→Not tampered 漏检；026 bird original—Imagen 水印，Not tampered 正确；016 original—Imagen 水印，局部 Not tampered 正确但总体由旧 Real→Uncertain；SD15 836—镜框自然结构/水印类）；强候选未被讨论/引用 3（e283—旧 Not tampered 正确，新忽略强 c1；026 bird edited—旧 Uncertain→新 Not tampered 漏检，忽略强 c2；024 cat original—旧 Uncertain→新 Not tampered 正确，忽略强 c2）。此外 026 bird original 推理错误声称“三个候选均未达强候选”（实际 c2 0.889/0.656 为强候选），026 bird edited 由旧 Uncertain 退化为漏检。弱/非强响应仍局部弃权：新版 2 张（44747 authentic—旧 Not tampered 正确→新 Uncertain，调用 probe>trufor>pim；024 cat edited—旧 Tampered 正确→新 Uncertain，TruFor 单候选 0.798/0.442），基线 7 张。
+6. **工程/synthesis 稳定性**：独立 synthesis 60/60 completed、冻结字段/证据链保持 60/60、defect 0→0、warning 0→2（de2be2cc `unmeasured_expert_as_measured`：PIM 未测表述；columbia canon18 authentic `repetitive_phrasing`）；语义检查命中 0→2（081 edited、026 original 出现“AI生成图像常”泛化）；jargon 样本 7→6（均为“阈值”措辞，无内部 ID/协议泄漏）；平均中文字符 257.5→258.4（184–373→189–441）。格式重试/截断 9/9 不变，协议/validation/evidence_check 失败 0/0/0，运行失败 0；重复 trufor 请求跳过 1 次（Midjourney_v7：请求 probe>trufor>pim>trufor，实际 probe>trufor>pim）。
+7. **结论、建议与状态**：第 1 项语义统一的工程链路/提示词/配置与测试通过，但原 60 图实证显示：减少局部弃权（10→2）使局部正确数 +5（42→47），主要来自未编辑 Uncertain→Not tampered 判对 7 张；与此同时编辑图 Tampered 检出 12→8、漏检 5→9、局部 BA 略降（.6905→.6865）、IoU 明显下降（−.1312/−.1331）、总体正确 53→49、总体 BA −.0763、总体弃权 4→7；强候选被自然视觉/无痕否定/未讨论/误称非强仍发生（41587 edited、081 edited、026 edited、026 original 等），总体低 PROBE 下 Real→Uncertain 副作用增加，PIM 调用 8→4 且最终总体正确 6/8→2/4，synthesis 新增 2 warning/2 语义命中。**因此不建议按当前形态合并 main；本轮完成语义统一及原 60 图对照后停止，不实施第 2–10 项（独立调查状态/阶段分离/SFT/200 图/千图），保留 `codex/deep-abstention-diagnosis` 分支等待用户审核。** 后续建议优先修正/审核强候选采纳与总体一致性、非强候选阈值边界（避免把编辑图非强候选一律 Not tampered 导致漏检）与总体 Uncertain 副作用，再决定是否进入第 2/3 项或 SFT。
+8. **交付物与验证**：新增离线分析脚本 `scripts/analyze_local_semantics_14144.py`；产物 `sft_data/deep_local_semantics_14144_20261218/{README.md,run_config.json,prompt_deep_before.txt,prompt_deep_after.txt,prompt_deep.diff,run_60.log(本地忽略、保留磁盘),batch1/,batch2/,analysis/{report.md,summary.json,per_image.csv,per_image_comparison.json,per_image_comparison.md,runtime_correspondence.json,first_verdict_comparison.json}}`；运行记录 60/60、失败 0；分析器复现基线 §14.141 指标完全一致，输出 report/summary/逐图对照；`py_compile` 通过；文档更新 `plan.md` 路线图与 §14.144、`KNOWN_ISSUES.md` §W、`EXPERIMENT_REVIEW.md` §17、`claude_operation_log.md`。本轮未改运行时（代码提交 `9ad45aca` 后运行，运行后仅新增分析脚本与文档/产物），未合并 main，等待审核。
