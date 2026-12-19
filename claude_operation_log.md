@@ -2958,3 +2958,28 @@
 * **成本/稳定性/失败**：完整60 dual vs main：专家调用174 vs123、轮次410 vs292、input tokens 8,621,115 vs4,869,473、generated 209,578 vs123,111、调查均值197.2 vs106.5s、端到端均值209.2 vs117.0s（P95310.8 vs215.4s）、synthesis11.88 vs10.41s；格式重试19（旧16 4+新44 15）vs9、截断19 vs9、协议违规0、预算耗尽0；**verdict校验失败3/60 vs0**（均`Uncertain/Tampered`组合：columbia sub19 edited、Glide 00035、016 original；synthesis skipped_invalid_verdict 3，完成57/60 vs60/60）；冻结字段/证据链保持60/60、状态一致60/60。新44两批：batch1总体18/22、局部11/22、PIM19/22、三专家19/22、1校验失败；batch2总体17/22、局部14/22、PIM19/22、三专家19/22、1校验失败。
 * **交付/提交/状态**：脚本 `scripts/run_dual_rest44_14149.py`、`scripts/analyze_deep_dual_14149.py`、`scripts/analyze_deep_dual_14149_report.py`；产物 `sft_data/deep_dual_investigation_14149_20261219/`（README、samples_44/batch1/batch2/batch_manifest、runs/batch1+batch2 的records/traces/prompts/run.logs/run_meta/failures/prompt_comparison、records_44.json、run_meta.json、combined_60/、analysis/{report.md,summary.json,per_image_60_comparison.csv/json,cases.md/json,rows_dual.json,rows_main.json,run_provenance.json}）；提交 `a0e1bdad`（调度/清单）、`43351688`（分析脚本）、`8cad6aef`（运行结果/产物）及文档提交；更新 plan §14.149、KNOWN_ISSUES §AB、EXPERIMENT_REVIEW §22、本日志；推送当前分支，main保持`5b32d5cd`未合并；完成后停止等待审核，不扩量/不训练/不合并main。
 * **置信度或遗留待办（TODO）**：①等待用户审核 §14.149 完整60汇总；②核心遗留：双目标+阶段分离相对 main 无实际判断收益且总体/局部/定位/成本退化，机械三位/PIM90%仍普遍（剩余44三专家86.4%），简单样本不能自主停止，新增3例`Uncertain/Tampered`非法组合校验失败与synthesis跳过；③所有逐图 records/traces/对照/案例/环境已保存，44/44无运行失败；④本轮严格停在补44+60汇总，未改运行时策略/控制器/提示词、未训练、未合并main。
+
+
+### 2026-12-19 14:39:07 CST - §14.150 首调专家选择与停止调查策略优化实验（16图A/B/C）
+
+* **当前操作动作**：修改调查阶段用户请求/提示/状态投递/控制器反馈与测试，运行 pilot3→自动 rest13 16图，生成 A/B/C 分析与报告，提交代码/脚本/结果并更新文档。
+* **对应计划锚点**：`plan.md` §14.150（设计计划与实施结果）。
+* **核心变更说明**：
+  1. `user_requests.py` 更新双目标深判请求（无固定调查顺序、工具列出顺序不代表优先级、按原图具体局部疑点首调 TruFor/PIM 否则可 PROBE、三位保留自主首调权限）。
+  2. `mllm/message_builder.py` 重写调查 header/Structure A/B/规则1/3/5/11/finish指引，统一四 planning 字段并移除 probe 固定示例；调查版精简重复 DEEP TASK 段；LAST CHECK 返回模板精简；基础深判/正式裁决 hash 不变；`state_machine/investigation_state.py` 状态区分 Measured/available_for_review 与 Unmeasured/available，保留权限/预算/未用记录；`state_machine/controller.py` 精简 LAST CHECK/状态/证据返回解释义务但保留触发/权限/去重逻辑；未改专家阈值/缓存、候选/标签校验、强证据采纳等下一阶段范围。
+  3. 新增 `tests/test_deep_dual_investigation_14150.py` 并更新历史提示/状态断言；全量 pytest 1976 passed/6 skipped；提交 `25577cf9`。
+  4. 新增调度脚本 `scripts/run_dual_14150.py`（pilot3 自动校验→rest13）与分析脚本 `scripts/analyze_deep_dual_14150.py`、`_report.py`；提交 `69e3cbce`；运行16/16完成0 failures（pilot3 13:45:00–13:54:16，rest13 13:54:16–14:34:22 CST；GPU vGPU-32GB/峰值显存29.11GB/缓存与参数沿用）；结果提交 `70b02908`。
+  5. 指标：A/B/C 总体14/13/14，真图FP0/1/0，局部正确8/8/6，Tampered4/4/2，未编辑FP1/1/2，both8/7/6，IoU .3256/.3097/.1288（bbox）/.2768/.2512/.1014（pixel）；首调probe/trufor/pim 14/2/0、15/1/0、11/2/3；明确局部4张局部首调1/4→3/4；具体异常Region=none 8→0；最终单/双/三专家A1/11/4、B0/0/16、C1/4/11；PIM 5/16/14；必要性D1→0、C5→4、A5→5；严格文字-动作矛盾2→0、planning mismatch0→1；C 首裁前两维已测11→3、主动补测22→9、LAST CHECK返回6/5样本→12/9样本、后补测10→17，局部质量退化需下一阶段处理。
+* **涉及/修改的文件清单**：
+  - `user_requests.py` (Modified)
+  - `mllm/message_builder.py` (Modified)
+  - `state_machine/investigation_state.py` (Modified)
+  - `state_machine/controller.py` (Modified)
+  - `tests/test_deep_dual_investigation_14147.py`、`tests/test_deep_phased_investigation_14146.py` (Modified)
+  - `tests/test_deep_dual_investigation_14150.py` (Created)
+  - `scripts/run_dual_14150.py`、`scripts/analyze_deep_dual_14150.py`、`scripts/analyze_deep_dual_14150_report.py` (Created)
+  - `sft_data/deep_dual_investigation_14150_20261219/**` (Created results)
+  - `plan.md`、`KNOWN_ISSUES.md`、`EXPERIMENT_REVIEW.md`、`claude_operation_log.md` (Modified)
+* **执行结果与验证状态**：全量 pytest 1976 passed/6 skipped；pilot3 3/3、rest13 13/13、16/16完成0 failures，16/16 prompt/请求hash通过、0协议违规/预算耗尽/校验失败、synthesis16/16、状态一致16/16；分析报告/逐图/案例/提示对照已生成并提交；代码/脚本/结果已本地提交（`25577cf9`/`69e3cbce`/`70b02908`）。
+* **置信度或遗留待办（TODO）**：首调选择与字段/动作一致性改善；但停止方面早finish多被LAST CHECK拉回、主动补测减少/被动补测增加；局部正确/Tampered/IoU退化（涉及强证据采纳/PROBE-局部关系/PIM返回解释下一阶段范围）；PIM B类未减、总PIM仍87.5%。按用户要求完成16图后停止等待审核，暂不扩44、不合并main、不SFT/200；当前分支推送待执行/远端网络可能不稳定。
+---
