@@ -3032,5 +3032,5 @@
   - `scripts/analyze_offline_error_14153.py`、`scripts/analyze_offline_error_14153_report.py`（Created，提交`b6b55edc`）
   - `sft_data/offline_analysis_14153_20261219/**`（report.md、summary.json、fp8_*/positive_pairs/stop60/label_conflict/strong_before_pim/audit/issue_matrix/sft_plan/README，结果提交`e7952310`）
   - `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`（Modified 文档提交）
-* **执行结果与验证状态**：分析产物完整（8 FP逐图卡+正反例+11项强前的PIM案例+60行逐图停止表+sub13完整25条消息时间线+12项问题矩阵+SFT计划）；脚本可复现运行且py_compile通过；未改运行时/未跑模型/未SFT/200图/未合main。代码提交`b6b55edc`、结果`e7952310`；文档随本提交；分支`codex/deep-investigation-state`；待推送当前分支（推送后按惯例补记）。
+* **执行结果与验证状态**：分析产物完整（8 FP逐图卡+正反例+11项强前的PIM案例+60行逐图停止表+sub13完整25条消息时间线+12项问题矩阵+SFT计划）；脚本可复现运行且py_compile通过；未改运行时/未跑模型/未SFT/200图/未合main。代码提交`b6b55edc`、结果`e7952310`；文档随本提交；分支`codex/deep-investigation-state`；已于 2026-12-19 19:53:46 CST 推送 `origin/codex/deep-investigation-state`（`b03421ae..caf4c187`，git push 成功；默认 GnuTLS/直连偶发超时，改用 `git -c http.version=HTTP/1.1` 成功）。
 * **置信度或遗留待办（TODO）**：①等待用户审核§14.153分析报告并决定下一轮工程修复/最小提示/SFT数据准备；②优先P0：I-02标签冲突预算/纠正轮、I-01/I-06停止与覆盖闭环、I-03 grounding bbox核验；③P1：I-04水印、I-05非强/PIM-only约束、I-07低PROBE规则；④SFT只在修复稳定后开展，原60/200不入训练；⑤本轮严格完成分析后停止。
