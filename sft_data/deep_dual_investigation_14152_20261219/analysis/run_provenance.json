@@ -1,0 +1,424 @@
+{
+  "arms": {
+    "A": {
+      "trace_user_request_sha16_counts": {
+        "0b467349a8676bec": 60
+      },
+      "trace_system_prompt_sha16_counts": {
+        "8270f418371e3fea": 60
+      },
+      "missing_trace_samples": []
+    },
+    "B": {
+      "trace_user_request_sha16_counts": {
+        "88c5a93948f0fa6f": 60
+      },
+      "trace_system_prompt_sha16_counts": {
+        "2ceea5e43b445c2e": 60
+      },
+      "missing_trace_samples": []
+    },
+    "C": {
+      "expected_prompt_artifacts": {
+        "before_deep_prompt": "eb2ffa1a5ff4169e",
+        "investigation_system_prompt": "59b81f8413427d85",
+        "formal_verdict_system_prompt": "e8a1db02d24f8b73",
+        "phase_switch_formal_template": "a6eaafc2484b7648",
+        "last_check_return_template": "c6eb36c8f4bd0971",
+        "verdict_schema_line": "57f93864bcf8f928",
+        "deep_user_request_before": "0b467349a8676bec",
+        "deep_user_request_after": "1beb437b0d5975e9",
+        "fast_user_request": "0b467349a8676bec",
+        "finish_investigation_structure": "00db8f18bbbb2d28",
+        "finish_investigation_guidance": "d21cecb7eff9080a"
+      },
+      "artifact_mismatches": [],
+      "n_artifact_mismatches": 0,
+      "n_old16_reused": 16,
+      "n_rest44_new": 44,
+      "trace_user_request_sha16_counts": {
+        "1beb437b0d5975e9": 60
+      },
+      "trace_system_prompt_sha16_counts": {
+        "e8a1db02d24f8b73": 60
+      },
+      "missing_trace_samples": []
+    }
+  },
+  "batches": {
+    "B_batch1": {
+      "dir": "sft_data/deep_dual_investigation_14149_20261219/runs/batch1",
+      "prompt_hashes": {
+        "before_deep_prompt": [
+          "8270f418371e3fea",
+          44569,
+          9526
+        ],
+        "investigation_system_prompt": [
+          "141d23d8da350928",
+          51127,
+          10617
+        ],
+        "formal_verdict_system_prompt": [
+          "2ceea5e43b445c2e",
+          44174,
+          9359
+        ],
+        "phase_switch_formal_template": [
+          "a6eaafc2484b7648",
+          590,
+          212
+        ],
+        "last_check_return_template": [
+          "a04bceeb22bd0362",
+          371,
+          196
+        ],
+        "verdict_schema_line": [
+          "57f93864bcf8f928",
+          369,
+          111
+        ]
+      },
+      "prompt_mismatches": []
+    },
+    "B_batch2": {
+      "dir": "sft_data/deep_dual_investigation_14149_20261219/runs/batch2",
+      "prompt_hashes": {
+        "before_deep_prompt": [
+          "8270f418371e3fea",
+          44569,
+          9526
+        ],
+        "investigation_system_prompt": [
+          "141d23d8da350928",
+          51127,
+          10617
+        ],
+        "formal_verdict_system_prompt": [
+          "2ceea5e43b445c2e",
+          44174,
+          9359
+        ],
+        "phase_switch_formal_template": [
+          "a6eaafc2484b7648",
+          590,
+          212
+        ],
+        "last_check_return_template": [
+          "a04bceeb22bd0362",
+          371,
+          196
+        ],
+        "verdict_schema_line": [
+          "57f93864bcf8f928",
+          369,
+          111
+        ]
+      },
+      "prompt_mismatches": []
+    },
+    "C_batch1": {
+      "dir": "sft_data/deep_dual_investigation_14152_20261219/runs/batch1",
+      "prompt_hashes": {
+        "before_deep_prompt": [
+          "eb2ffa1a5ff4169e",
+          49876,
+          10482
+        ],
+        "investigation_system_prompt": [
+          "59b81f8413427d85",
+          50050,
+          10461
+        ],
+        "formal_verdict_system_prompt": [
+          "e8a1db02d24f8b73",
+          50585,
+          10508
+        ],
+        "phase_switch_formal_template": [
+          "a6eaafc2484b7648",
+          590,
+          212
+        ],
+        "last_check_return_template": [
+          "c6eb36c8f4bd0971",
+          292,
+          153
+        ],
+        "verdict_schema_line": [
+          "57f93864bcf8f928",
+          369,
+          111
+        ]
+      },
+      "prompt_mismatches": [],
+      "run_meta": {
+        "started_at": "2026-12-19T16:48:12",
+        "finished_at": "2026-12-19T17:55:54",
+        "n": 22,
+        "failed": 0,
+        "arm": "deep_dual_14152_rest44",
+        "model": "Qwen3-VL-8B-Instruct",
+        "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+        "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+        "separated_phases": true,
+        "last_check": true,
+        "candidate_exclusion": true,
+        "turn_budget": {
+          "original": 6,
+          "adjusted": 9,
+          "delta": 3,
+          "reason": "为新增 finish_investigation 动作、正式裁决提交及 LAST CHECK 返回调查/复核预留模型轮次；单次生成预算 (2048) 与专家调用预算 (5) 不变"
+        },
+        "max_new_tokens": 2048,
+        "decoding": "greedy",
+        "inference_mode": "non-thinking",
+        "dtype": "bfloat16",
+        "environment": {
+          "python": "3.12.3",
+          "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+          "git_commit": "366dbbf49ea950383105ddf7db9272345c62dbf8",
+          "git_branch": "codex/deep-investigation-state",
+          "git_status_short": "?? scripts/analyze_deep_dual_14152.py\n?? scripts/analyze_deep_dual_14152_report.py\n?? sft_data/deep_dual_investigation_14152_20261219/",
+          "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 14143 MiB, 18216 MiB",
+          "torch": "2.5.1+cu124",
+          "cuda": "12.4",
+          "cuda_available": true,
+          "cuda_device_count": 1,
+          "cudnn": 90100,
+          "transformers": "5.14.0",
+          "pillow": "11.0.0",
+          "opencv": "4.10.0"
+        }
+      },
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "n_records": 22,
+        "n_failures": 0,
+        "trace_count": 22,
+        "started_at": "2026-12-19T16:48:06",
+        "finished_at": "2026-12-19T17:55:55",
+        "elapsed_s": 4069.4,
+        "returncode": 0
+      },
+      "environment_before": {
+        "time": "2026-12-19T16:48:06",
+        "python": "3.12.3",
+        "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+        "git_commit": "366dbbf49ea950383105ddf7db9272345c62dbf8",
+        "git_branch": "codex/deep-investigation-state",
+        "git_status_short": "?? sft_data/deep_dual_investigation_14152_20261219/",
+        "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 32356 MiB, 4 MiB",
+        "cgroup_memory_limit": "96636764160",
+        "cgroup_memory_usage": "4142215168",
+        "disk_free": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md0        140G  125G   16G  89% /root/autodl-tmp",
+        "torch": "2.5.1+cu124",
+        "cuda": "12.4",
+        "cuda_available": true,
+        "cuda_device_count": 1,
+        "gpu_name": "NVIDIA vGPU-32GB",
+        "transformers": "5.14.0",
+        "pillow": "11.0.0",
+        "opencv": "4.10.0"
+      },
+      "environment_after": {
+        "time": "2026-12-19T17:55:55",
+        "python": "3.12.3",
+        "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+        "git_commit": "366dbbf49ea950383105ddf7db9272345c62dbf8",
+        "git_branch": "codex/deep-investigation-state",
+        "git_status_short": "?? scripts/analyze_deep_dual_14152.py\n?? scripts/analyze_deep_dual_14152_report.py\n?? sft_data/deep_dual_investigation_14152_20261219/",
+        "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 32356 MiB, 4 MiB",
+        "cgroup_memory_limit": "96636764160",
+        "cgroup_memory_usage": "4329693184",
+        "disk_free": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md0        140G  125G   16G  89% /root/autodl-tmp",
+        "torch": "2.5.1+cu124",
+        "cuda": "12.4",
+        "cuda_available": true,
+        "cuda_device_count": 1,
+        "gpu_name": "NVIDIA vGPU-32GB",
+        "transformers": "5.14.0",
+        "pillow": "11.0.0",
+        "opencv": "4.10.0"
+      }
+    },
+    "C_batch2": {
+      "dir": "sft_data/deep_dual_investigation_14152_20261219/runs/batch2",
+      "prompt_hashes": {
+        "before_deep_prompt": [
+          "eb2ffa1a5ff4169e",
+          49876,
+          10482
+        ],
+        "investigation_system_prompt": [
+          "59b81f8413427d85",
+          50050,
+          10461
+        ],
+        "formal_verdict_system_prompt": [
+          "e8a1db02d24f8b73",
+          50585,
+          10508
+        ],
+        "phase_switch_formal_template": [
+          "a6eaafc2484b7648",
+          590,
+          212
+        ],
+        "last_check_return_template": [
+          "c6eb36c8f4bd0971",
+          292,
+          153
+        ],
+        "verdict_schema_line": [
+          "57f93864bcf8f928",
+          369,
+          111
+        ]
+      },
+      "prompt_mismatches": [],
+      "run_meta": {
+        "started_at": "2026-12-19T17:56:01",
+        "finished_at": "2026-12-19T19:05:07",
+        "n": 22,
+        "failed": 0,
+        "arm": "deep_dual_14152_rest44",
+        "model": "Qwen3-VL-8B-Instruct",
+        "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+        "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+        "separated_phases": true,
+        "last_check": true,
+        "candidate_exclusion": true,
+        "turn_budget": {
+          "original": 6,
+          "adjusted": 9,
+          "delta": 3,
+          "reason": "为新增 finish_investigation 动作、正式裁决提交及 LAST CHECK 返回调查/复核预留模型轮次；单次生成预算 (2048) 与专家调用预算 (5) 不变"
+        },
+        "max_new_tokens": 2048,
+        "decoding": "greedy",
+        "inference_mode": "non-thinking",
+        "dtype": "bfloat16",
+        "environment": {
+          "python": "3.12.3",
+          "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+          "git_commit": "366dbbf49ea950383105ddf7db9272345c62dbf8",
+          "git_branch": "codex/deep-investigation-state",
+          "git_status_short": "?? scripts/analyze_deep_dual_14152.py\n?? scripts/analyze_deep_dual_14152_report.py\n?? sft_data/deep_dual_investigation_14152_20261219/",
+          "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 14143 MiB, 18216 MiB",
+          "torch": "2.5.1+cu124",
+          "cuda": "12.4",
+          "cuda_available": true,
+          "cuda_device_count": 1,
+          "cudnn": 90100,
+          "transformers": "5.14.0",
+          "pillow": "11.0.0",
+          "opencv": "4.10.0"
+        }
+      },
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "n_records": 22,
+        "n_failures": 0,
+        "trace_count": 22,
+        "started_at": "2026-12-19T17:55:56",
+        "finished_at": "2026-12-19T19:05:08",
+        "elapsed_s": 4152.57,
+        "returncode": 0
+      },
+      "environment_before": {
+        "time": "2026-12-19T17:55:55",
+        "python": "3.12.3",
+        "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+        "git_commit": "366dbbf49ea950383105ddf7db9272345c62dbf8",
+        "git_branch": "codex/deep-investigation-state",
+        "git_status_short": "?? scripts/analyze_deep_dual_14152.py\n?? scripts/analyze_deep_dual_14152_report.py\n?? sft_data/deep_dual_investigation_14152_20261219/",
+        "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 32356 MiB, 4 MiB",
+        "cgroup_memory_limit": "96636764160",
+        "cgroup_memory_usage": "4378935296",
+        "disk_free": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md0        140G  125G   16G  89% /root/autodl-tmp",
+        "torch": "2.5.1+cu124",
+        "cuda": "12.4",
+        "cuda_available": true,
+        "cuda_device_count": 1,
+        "gpu_name": "NVIDIA vGPU-32GB",
+        "transformers": "5.14.0",
+        "pillow": "11.0.0",
+        "opencv": "4.10.0"
+      },
+      "environment_after": {
+        "time": "2026-12-19T19:05:08",
+        "python": "3.12.3",
+        "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+        "git_commit": "366dbbf49ea950383105ddf7db9272345c62dbf8",
+        "git_branch": "codex/deep-investigation-state",
+        "git_status_short": "?? scripts/analyze_deep_dual_14152.py\n?? scripts/analyze_deep_dual_14152_report.py\n?? sft_data/deep_dual_investigation_14152_20261219/",
+        "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 32356 MiB, 4 MiB",
+        "cgroup_memory_limit": "96636764160",
+        "cgroup_memory_usage": "4615929856",
+        "disk_free": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md0        140G  125G   16G  89% /root/autodl-tmp",
+        "torch": "2.5.1+cu124",
+        "cuda": "12.4",
+        "cuda_available": true,
+        "cuda_device_count": 1,
+        "gpu_name": "NVIDIA vGPU-32GB",
+        "transformers": "5.14.0",
+        "pillow": "11.0.0",
+        "opencv": "4.10.0"
+      }
+    }
+  },
+  "warnings": [],
+  "wrapper_run_meta": {
+    "schema": "deep_dual_14152_rest44_run/1",
+    "started_at": "2026-12-19T16:48:06",
+    "finished_at": "2026-12-19T19:05:09",
+    "status": "completed",
+    "updated_at": "2026-12-19T19:05:08",
+    "n_records_44": 44,
+    "failures_total": 0,
+    "environment_start": {
+      "time": "2026-12-19T16:48:03",
+      "python": "3.12.3",
+      "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+      "git_commit": "366dbbf49ea950383105ddf7db9272345c62dbf8",
+      "git_branch": "codex/deep-investigation-state",
+      "git_status_short": "?? sft_data/deep_dual_investigation_14152_20261219/",
+      "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 32358 MiB, 1 MiB",
+      "cgroup_memory_limit": "96636764160",
+      "cgroup_memory_usage": "3872034816",
+      "disk_free": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md0        140G  125G   16G  89% /root/autodl-tmp",
+      "torch": "2.5.1+cu124",
+      "cuda": "12.4",
+      "cuda_available": true,
+      "cuda_device_count": 1,
+      "gpu_name": "NVIDIA vGPU-32GB",
+      "transformers": "5.14.0",
+      "pillow": "11.0.0",
+      "opencv": "4.10.0"
+    },
+    "environment_end": {
+      "time": "2026-12-19T19:05:09",
+      "python": "3.12.3",
+      "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+      "git_commit": "366dbbf49ea950383105ddf7db9272345c62dbf8",
+      "git_branch": "codex/deep-investigation-state",
+      "git_status_short": "?? scripts/analyze_deep_dual_14152.py\n?? scripts/analyze_deep_dual_14152_report.py\n?? sft_data/deep_dual_investigation_14152_20261219/",
+      "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 32356 MiB, 4 MiB",
+      "cgroup_memory_limit": "96636764160",
+      "cgroup_memory_usage": "4719104000",
+      "disk_free": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md0        140G  125G   16G  89% /root/autodl-tmp",
+      "torch": "2.5.1+cu124",
+      "cuda": "12.4",
+      "cuda_available": true,
+      "cuda_device_count": 1,
+      "gpu_name": "NVIDIA vGPU-32GB",
+      "transformers": "5.14.0",
+      "pillow": "11.0.0",
+      "opencv": "4.10.0"
+    }
+  }
+}
