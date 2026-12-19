@@ -3014,5 +3014,5 @@
   - `scripts/run_dual_rest44_14152.py`（已在计划提交 `366dbbf4` Created）、`scripts/analyze_deep_dual_14152.py`、`scripts/analyze_deep_dual_14152_report.py`、`scripts/make_readme_14152.py`、`scripts/text_action_audit_14151.py`、`tests/test_action_audit_14151.py`（Modified/Created `a2e5316e`）
   - `sft_data/deep_dual_investigation_14152_20261219/**`（新44原始records/traces/配置、完整60合并、analysis/README，结果提交 `050973de`）
   - `plan.md`、`KNOWN_ISSUES.md`、`EXPERIMENT_REVIEW.md`、`claude_operation_log.md`（Modified 本提交）
-* **执行结果与验证状态**：两批44/44、0 failures、tokens/hash校验通过；分析覆盖60/60 A/B/C；全量 pytest 1991 passed/6 skipped；代码提交 `366dbbf4`/`a2e5316e`，结果 `050973de`，文档随本提交；分支 `codex/deep-investigation-state`，main 未合并；待推送当前分支（推送后补记）。
+* **执行结果与验证状态**：两批44/44、0 failures、tokens/hash校验通过；分析覆盖60/60 A/B/C；全量 pytest 1991 passed/6 skipped；代码提交 `366dbbf4`/`a2e5316e`，结果 `050973de`，文档随本提交；分支 `codex/deep-investigation-state`，main 未合并；已于 2026-12-19 19:16:39 CST 推送 `origin/codex/deep-investigation-state`（`dac41618..50fc73c9`，remote ls-remote=50fc73c9cf5f25ec7fb22faefc0271d72842aab8）。
 * **置信度或遗留待办（TODO）**：①等待用户审核完整60结果；②遗留：未编辑局部FP升高/水印与自然结构误报、首裁前局部未测却finish/提前finish、低PROBE+局部Tampered校验失败（sub13 edited）、B sub04文本-标签不一致、PIM峰值/图级误引、PIM定位改善未采纳、正式/复核单独耗时未记录、A历史字段不可比；③本轮严格完成评测/分析并停止，未改运行时、未SFT、未200图复测、未合main。
