@@ -2999,5 +2999,5 @@
   - `tests/test_action_audit_14151.py`、`tests/test_deep_evidence_adoption_14151.py`（Created），旧提示/hash/证据测试更新
   - `sft_data/deep_dual_investigation_14151_20261219/**` (Created results)
   - `plan.md`、`KNOWN_ISSUES.md`、`EXPERIMENT_REVIEW.md`、`claude_operation_log.md` (Modified)
-* **执行结果与验证状态**：全量 pytest 1991 passed/6 skipped；pilot3 3/3、rest13 13/13、16/16完成0 failures；代码提交 `f1eaebd1`/`22f6b633`/`8f980689`/`5482abac`/`f873c539`，结果提交 `0c8d37be`，文档随本提交；分支 `codex/deep-investigation-state`，main 未合并。推送操作见提交后执行记录。
+* **执行结果与验证状态**：全量 pytest 1991 passed/6 skipped；pilot3 3/3、rest13 13/13、16/16完成0 failures；代码提交 `f1eaebd1`/`22f6b633`/`8f980689`/`5482abac`/`f873c539`，结果提交 `0c8d37be`，文档随本提交；分支 `codex/deep-investigation-state`，main 未合并。已推送 `origin/codex/deep-investigation-state`（`b9e9c1d7..d1c021b4`）。
 * **置信度或遗留待办（TODO）**：①等待用户审核 §14.151；②核心遗留：总体/局部正确回退（0824/024original/Midjourney）、未编辑局部FP（026original/SD15）、水印实际结构检查与图级/峰值误写、局部未测finish、PIM定位改善未采纳；③审计离线启发式已人工核对关键案例和口径差异，不进入控制器；④本轮严格完成16图停止，未扩44/未合并main/未SFT或200复测。
