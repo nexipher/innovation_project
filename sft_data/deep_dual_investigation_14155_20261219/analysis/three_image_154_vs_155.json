@@ -1,0 +1,111 @@
+{
+  "columbia__canong3_kodakdcs330_sub_13__edited": {
+    "154": {
+      "verdict": "Fake",
+      "local": "Tampered",
+      "turns": 5,
+      "experts": 2,
+      "order": [
+        "trufor",
+        "pim"
+      ],
+      "validation_status": "pass_after_correction",
+      "synthesis_status": "completed",
+      "first_tool": "trufor",
+      "last_check_returns": 0,
+      "post_lc_retests": 0,
+      "spatial_review_codes": [],
+      "first_finish_reason_excerpt": "Overall Truth: 无有效测量，无法判断整体真伪。\nLocal Content Editing: 有效证据：TruFor 与 PIM 均在 [0, 330, 873, 996] 区域检测到强局部异常（TruFor 响应 0.946，可靠性 0.924；PIM 响应 0.927），且两工具热区重叠（IoU 0.878），无具体同区反证。具体疑点：植物与背景接触处缺乏自然阴影过渡，边缘不自然，疑似局部重绘或替换。结束理由：局部编辑证据已通过双重专家确认，且无具体同区反证，无需继续调查。"
+    },
+    "155": {
+      "verdict": "Fake",
+      "local": "Tampered",
+      "turns": 4,
+      "experts": 2,
+      "order": [
+        "trufor",
+        "pim"
+      ],
+      "validation_status": "pass",
+      "synthesis_status": "completed",
+      "first_tool": "trufor",
+      "last_check_returns": 0,
+      "post_lc_retests": 0,
+      "spatial_review_codes": [],
+      "first_finish_reason_excerpt": "Overall target: 未测量。当前无 PROBE 测量，无法判断整体真假。但局部编辑证据已充分，且局部编辑可支持整体 Fake。\nLocal target: 已测量且有充分证据。TruFor 与 PIM 在同区（[0, 330, 873, 996]）均返回强响应，且无具体同区反证，可独立支持局部 Tampered 与总体 Fake。视觉疑点与专家证据高度一致，无需继续调用 PROBE 或 PIM。"
+    }
+  },
+  "columbia__canong3_kodakdcs330_sub_18__edited": {
+    "154": {
+      "verdict": "Fake",
+      "local": "Tampered",
+      "turns": 5,
+      "experts": 2,
+      "order": [
+        "trufor",
+        "pim"
+      ],
+      "validation_status": "pass_after_correction",
+      "synthesis_status": "completed",
+      "first_tool": "trufor",
+      "last_check_returns": 0,
+      "post_lc_retests": 0,
+      "spatial_review_codes": [],
+      "first_finish_reason_excerpt": "总体真假：无有效测量。\n局部内容编辑：TruFor 与 PIM 均检测到 [637, 120, 1000, 1000] 区域存在局部编辑，与原图中绿植与书页拼接处的视觉异常（纹理重复、边缘模糊、阴影缺失）吻合，且 PIM 的复核进一步支持该区域存在编辑。无具体未解决疑点，调查可结束。"
+    },
+    "155": {
+      "verdict": "Fake",
+      "local": "Tampered",
+      "turns": 4,
+      "experts": 2,
+      "order": [
+        "trufor",
+        "pim"
+      ],
+      "validation_status": "pass",
+      "synthesis_status": "completed",
+      "first_tool": "trufor",
+      "last_check_returns": 0,
+      "post_lc_retests": 0,
+      "spatial_review_codes": [],
+      "first_finish_reason_excerpt": "(a) Overall target — the overall truth question: The valid evidence is the strong local manipulation score from TruFor (0.9978) and the strong same-region response from PIM (0.861) in the overlapping region. The evidence is measured with sufficient evidence.\n\n(b) Local target — the local content editing question, including localization: The valid evidence is the strong local manipulation score fro"
+    }
+  },
+  "eb_gen_016_letter_style_real__edited": {
+    "154": {
+      "verdict": "Fake",
+      "local": "Tampered",
+      "turns": 5,
+      "experts": 2,
+      "order": [
+        "trufor",
+        "pim"
+      ],
+      "validation_status": "pass_after_correction",
+      "synthesis_status": "completed",
+      "first_tool": "trufor",
+      "last_check_returns": 0,
+      "post_lc_retests": 0,
+      "spatial_review_codes": [],
+      "first_finish_reason_excerpt": "整体真假：无 PROBE 测量，无法判断整图是否为 AI 生成。\n\n局部编辑：TruFor 与 PIM 均在 [360, 455, 578, 672] 区域检测到高响应，且该区域覆盖向日葵与字母“ra”交界处，原图中该区域存在视觉异常（花瓣边缘平滑、阴影过渡不自然），符合局部编辑特征。PIM 的高响应（peak 0.949）进一步支持该区域为编辑热点。虽然同区可靠性中等，但结合原图内容与专家响应，该区域存在局部编辑嫌疑。\n\n无具体未解决疑点，且已调用所有可用局部专家，可结束调查。"
+    },
+    "155": {
+      "verdict": "Uncertain",
+      "local": "Uncertain",
+      "turns": 8,
+      "experts": 3,
+      "order": [
+        "trufor",
+        "pim",
+        "probe"
+      ],
+      "validation_status": "pass",
+      "synthesis_status": "completed",
+      "first_tool": "trufor",
+      "last_check_returns": 1,
+      "post_lc_retests": 1,
+      "spatial_review_codes": [],
+      "first_finish_reason_excerpt": "Overall target: 无有效测量，工具不可用或失败。PROBE 未调用，无法提供整体真伪证据。\nLocal target: 已测量但证据有歧义。TruFor 和 PIM 均检测到高响应区域，但同区可靠性中等（TruFor 0.507/0.432），且 PIM 未在请求区域（c1）复现异常（mean 0.000241，peak 0.011765，高响应占比 0.0）。c2 候选（[360, 455, 578, 672]）覆盖字母“ra”和花朵区域，TruFor 响应 0.786，PIM 响应 0.810，mask IoU 0.884，可作为同区响应。原图中无可见水印、logo 或自然边缘结构能解释这些高响应区域。视觉观察显示字母和花朵与砖墙融合异常，缺乏真实阴影或接触痕迹，花朵纹理过于均匀，边缘平滑，与砖墙的自然磨损和污渍不协调。这些异常与专家高响应区域一致，但可靠性中等，且无具体"
+    }
+  }
+}
