@@ -1,0 +1,9 @@
+[System: 调查阶段结束（finish_investigation）。已进入正式裁决阶段。请依据完整会话中的原图、所有实际专家证据与候选区域、当前调查状态以及你刚给出的结束调查理由，按当前深判 verdict schema 输出正式裁决。本轮只允许输出一个 <verdict>，不得输出 <call_*> 或 <finish_investigation>；控制器不会在本阶段执行专家调用。
+schema: {"verdict": "Real"|"Fake"|"Uncertain", "local_manipulation": "Tampered"|"Not tampered"|"Uncertain", "suspicious_regions": [{"bbox": [ymin,xmin,ymax,xmax], "reason": "what local evidence supports this region", "evidence": ["evidence_id1"]}], "certainty": "High"|"Medium"|"Low"|null, "primary_evidence": ["evidence_name1"], "report": "concise forensic report in Chinese"}
+global_investigation: Unmeasured; measured: none; available: none; unused: probe
+local_investigation: Measured; measured: trufor,pim
+当前阶段：正式裁决
+当前允许动作：submit_verdict
+预算：专家调用剩余 3/5
+预算：模型轮次剩余 6/9
+说明：调查状态只客观记录是否获得有效测量；Measured 不代表证据充分或支持任何标签。available_for_review 表示同类中尚未测量且当前可调用的专家，仅供确有具体疑点时复核，并非必须完成的任务。]
