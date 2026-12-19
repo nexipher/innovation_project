@@ -239,6 +239,14 @@ def _continue_needed_mentions(text: str) -> List[dict]:
             if _NEG_CONTINUE_BEFORE.search(before) or re.search(
                     r"(?:无需|不需要|不必|不用|没有必要|无须)\s*$", before):
                 continue
+            # Direct negation immediately governing the matched phrase
+            # (e.g. "无具体未解决疑点需要进一步调查") overrides an earlier
+            # contrast word elsewhere in the 20-char window.
+            direct_before = t[max(0, m.start() - 8):m.start()]
+            if re.search(
+                    r"(?:无|没有|未见|未发现|不存在|并无|无需|不需要)\s*$",
+                    direct_before):
+                continue
             seg = m.group(0)
             # Conditional/only-if rules such as "有具体疑点才需补测" are not
             # decisions to continue; negated absence like "无具体疑点需进一步

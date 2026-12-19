@@ -181,6 +181,15 @@ def test_negated_or_conditional_continue_phrases_are_not_flagged():
         "<finish_investigation>调查可结束。</finish_investigation>",
     )])
     assert no_doubt["counts"]["continue_needed_but_finished"] == 0
+    # Real §14.152 C sub11 edited wording: "无具体未解决疑点需要进一步调查"
+    # must not fire even though an earlier "但" exists in the context window.
+    no_doubt2 = audit.audit_raw_turns([_turn(
+        2, "finish_investigation", None,
+        "<reasoning>当前调查目标已充分：局部编辑已通过 TruFor 有效测量并采纳，整体真伪虽无 PROBE 测量，"
+        "但局部编辑已足够支持整体 Fake。无具体未解决疑点需要进一步调查，因此可结束调查。</reasoning>"
+        "<finish_investigation>调查可结束。</finish_investigation>",
+    )])
+    assert no_doubt2["counts"]["continue_needed_but_finished"] == 0
 
 
 def test_measured_tool_reported_uncalled_only_when_measured_and_not_negated_claim():
