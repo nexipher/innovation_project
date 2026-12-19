@@ -1,0 +1,259 @@
+{
+  "schema": "deep_dual_14149_rest44_run/1",
+  "started_at": "2026-12-19T10:14:00",
+  "environment_start": {
+    "time": "2026-12-19T10:13:57",
+    "python": "3.12.3",
+    "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+    "git_commit": "a0e1bdada5a16eec48cf66ecc1ec4c508ae938c3",
+    "git_branch": "codex/deep-investigation-state",
+    "git_status_short": "M sft_data/deep_dual_investigation_14149_20261219/batch_manifest.json",
+    "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 32358 MiB, 1 MiB",
+    "cgroup_memory_limit": "96636764160",
+    "cgroup_memory_usage": "1775132672",
+    "disk_free": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md0        140G  124G   17G  88% /root/autodl-tmp",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "gpu_name": "NVIDIA vGPU-32GB",
+    "transformers": "5.14.0",
+    "pillow": "11.0.0",
+    "opencv": "4.10.0"
+  },
+  "batches": {
+    "batch1": {
+      "ok": true,
+      "errors": [],
+      "n_records": 22,
+      "n_failures": 0,
+      "sample_ids": [
+        "genimage__ADM__161_adm_85__q95",
+        "genimage__SD14__977_sdv4_00143__q95",
+        "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+        "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+        "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+        "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95",
+        "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95",
+        "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+        "autosplice__41587__authentic",
+        "autosplice__67476__authentic",
+        "autosplice__63067__edited",
+        "autosplice__55762__authentic",
+        "columbia__canonxt_kodakdcs330_sub_11__authentic",
+        "columbia__canonxt_kodakdcs330_sub_11__edited",
+        "columbia__canong3_kodakdcs330_sub_13__authentic",
+        "columbia__canong3_kodakdcs330_sub_13__edited",
+        "columbia__canong3_canonxt_sub_15__authentic",
+        "columbia__canong3_canonxt_sub_15__edited",
+        "eb_gen_081_ostrich__original",
+        "eb_gen_081_ostrich__edited",
+        "eb_gen_016_letter_style_real__original",
+        "eb_gen_016_letter_style_real__edited"
+      ],
+      "prompt_hashes": {
+        "before_deep_prompt": [
+          "8270f418371e3fea",
+          44569,
+          9526
+        ],
+        "investigation_system_prompt": [
+          "141d23d8da350928",
+          51127,
+          10617
+        ],
+        "formal_verdict_system_prompt": [
+          "2ceea5e43b445c2e",
+          44174,
+          9359
+        ],
+        "phase_switch_formal_template": [
+          "a6eaafc2484b7648",
+          590,
+          212
+        ],
+        "last_check_return_template": [
+          "a04bceeb22bd0362",
+          371,
+          196
+        ],
+        "verdict_schema_line": [
+          "57f93864bcf8f928",
+          369,
+          111
+        ]
+      },
+      "prompt_mismatch": [],
+      "run_meta_summary": {
+        "started_at": "2026-12-19T10:14:06",
+        "finished_at": "2026-12-19T11:26:21",
+        "arm": "deep_dual_14147_rest44",
+        "model": "Qwen3-VL-8B-Instruct",
+        "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+        "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+        "separated_phases": true,
+        "last_check": true,
+        "candidate_exclusion": true,
+        "turn_budget": {
+          "original": 6,
+          "adjusted": 9,
+          "delta": 3,
+          "reason": "为新增 finish_investigation 动作、正式裁决提交及 LAST CHECK 返回调查/复核预留模型轮次；单次生成预算 (2048) 与专家调用预算 (5) 不变"
+        },
+        "max_new_tokens": 2048,
+        "decoding": "greedy",
+        "inference_mode": "non-thinking",
+        "dtype": "bfloat16"
+      },
+      "run_meta_environment": {
+        "python": "3.12.3",
+        "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+        "git_commit": "a0e1bdada5a16eec48cf66ecc1ec4c508ae938c3",
+        "git_branch": "codex/deep-investigation-state",
+        "git_status_short": "M sft_data/deep_dual_investigation_14149_20261219/batch_manifest.json\n?? scripts/analyze_deep_dual_14149.py\n?? scripts/analyze_deep_dual_14149_report.py\n?? sft_data/deep_dual_investigation_14149_20261219/run_meta.json",
+        "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 14143 MiB, 18216 MiB",
+        "torch": "2.5.1+cu124",
+        "cuda": "12.4",
+        "cuda_available": true,
+        "cuda_device_count": 1,
+        "cudnn": 90100,
+        "transformers": "5.14.0",
+        "pillow": "11.0.0",
+        "opencv": "4.10.0"
+      },
+      "returncode": 0,
+      "started_at": "2026-12-19T10:14:00",
+      "finished_at": "2026-12-19T11:26:22",
+      "elapsed_s": 4342.23
+    },
+    "batch2": {
+      "ok": true,
+      "errors": [],
+      "n_records": 22,
+      "n_failures": 0,
+      "sample_ids": [
+        "genimage__Wukong__425_wukong_image188__q95",
+        "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+        "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95",
+        "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+        "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+        "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95",
+        "mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95",
+        "mnw__Real__DIV2K_valid_HR__0879__q95",
+        "mnw__Real__DIV2K_valid_HR__0814__q95",
+        "mnw__Real__DIV2K_valid_HR__0857__q95",
+        "mnw__Real__DIV2K_valid_HR__0808__q95",
+        "autosplice__44747__authentic",
+        "autosplice__41587__edited",
+        "autosplice__63067__authentic",
+        "columbia__canonxt_kodakdcs330_sub_19__authentic",
+        "columbia__canong3_kodakdcs330_sub_18__authentic",
+        "columbia__canong3_kodakdcs330_sub_18__edited",
+        "columbia__canong3_kodakdcs330_sub_04__authentic",
+        "columbia__canong3_kodakdcs330_sub_04__edited",
+        "eb_gen_045_letter_style_outdoor__original",
+        "eb_gen_045_letter_style_outdoor__edited",
+        "eb_gen_110_gecko__original"
+      ],
+      "prompt_hashes": {
+        "before_deep_prompt": [
+          "8270f418371e3fea",
+          44569,
+          9526
+        ],
+        "investigation_system_prompt": [
+          "141d23d8da350928",
+          51127,
+          10617
+        ],
+        "formal_verdict_system_prompt": [
+          "2ceea5e43b445c2e",
+          44174,
+          9359
+        ],
+        "phase_switch_formal_template": [
+          "a6eaafc2484b7648",
+          590,
+          212
+        ],
+        "last_check_return_template": [
+          "a04bceeb22bd0362",
+          371,
+          196
+        ],
+        "verdict_schema_line": [
+          "57f93864bcf8f928",
+          369,
+          111
+        ]
+      },
+      "prompt_mismatch": [],
+      "run_meta_summary": {
+        "started_at": "2026-12-19T11:26:28",
+        "finished_at": "2026-12-19T12:47:12",
+        "arm": "deep_dual_14147_rest44",
+        "model": "Qwen3-VL-8B-Instruct",
+        "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+        "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+        "separated_phases": true,
+        "last_check": true,
+        "candidate_exclusion": true,
+        "turn_budget": {
+          "original": 6,
+          "adjusted": 9,
+          "delta": 3,
+          "reason": "为新增 finish_investigation 动作、正式裁决提交及 LAST CHECK 返回调查/复核预留模型轮次；单次生成预算 (2048) 与专家调用预算 (5) 不变"
+        },
+        "max_new_tokens": 2048,
+        "decoding": "greedy",
+        "inference_mode": "non-thinking",
+        "dtype": "bfloat16"
+      },
+      "run_meta_environment": {
+        "python": "3.12.3",
+        "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+        "git_commit": "a0e1bdada5a16eec48cf66ecc1ec4c508ae938c3",
+        "git_branch": "codex/deep-investigation-state",
+        "git_status_short": "M sft_data/deep_dual_investigation_14149_20261219/batch_manifest.json\n?? scripts/analyze_deep_dual_14149.py\n?? scripts/analyze_deep_dual_14149_report.py\n?? sft_data/deep_dual_investigation_14149_20261219/run_meta.json",
+        "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 14143 MiB, 18216 MiB",
+        "torch": "2.5.1+cu124",
+        "cuda": "12.4",
+        "cuda_available": true,
+        "cuda_device_count": 1,
+        "cudnn": 90100,
+        "transformers": "5.14.0",
+        "pillow": "11.0.0",
+        "opencv": "4.10.0"
+      },
+      "returncode": 0,
+      "started_at": "2026-12-19T11:26:22",
+      "finished_at": "2026-12-19T12:47:13",
+      "elapsed_s": 4850.71
+    }
+  },
+  "status": "completed",
+  "updated_at": "2026-12-19T12:47:13",
+  "finished_at": "2026-12-19T12:47:14",
+  "environment_end": {
+    "time": "2026-12-19T12:47:14",
+    "python": "3.12.3",
+    "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+    "git_commit": "a0e1bdada5a16eec48cf66ecc1ec4c508ae938c3",
+    "git_branch": "codex/deep-investigation-state",
+    "git_status_short": "M sft_data/deep_dual_investigation_14149_20261219/batch_manifest.json\n?? scripts/analyze_deep_dual_14149.py\n?? scripts/analyze_deep_dual_14149_report.py\n?? sft_data/deep_dual_investigation_14149_20261219/records_44.json\n?? sft_data/deep_dual_investigation_14149_20261219/run_meta.json",
+    "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 32356 MiB, 4 MiB",
+    "cgroup_memory_limit": "96636764160",
+    "cgroup_memory_usage": "3241594880",
+    "disk_free": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md0        140G  124G   17G  89% /root/autodl-tmp",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "gpu_name": "NVIDIA vGPU-32GB",
+    "transformers": "5.14.0",
+    "pillow": "11.0.0",
+    "opencv": "4.10.0"
+  },
+  "n_records_44": 44,
+  "failures_total": 0
+}
