@@ -290,26 +290,34 @@ def test_investigation_prompt_has_two_independent_targets_and_finish_criteria():
     inv = prompts["investigation_system_prompt"]
     formal = prompts["formal_verdict_system_prompt"]
     assert hashlib.sha256(formal.encode()).hexdigest()[:16] == "2ceea5e43b445c2e"
+    assert len(inv) < 51127
     for phrase in (
             "TWO independent investigation targets",
             "Overall truth",
             "Local content editing",
             "adding, deleting, replacing or repainting",
             "Even when overall Fake is already confirmed",
-            "An AI-generated whole image may also contain later local editing",
+            "an AI-generated whole image may also contain later local editing",
             "high PROBE score can support overall Fake but cannot replace local investigation",
             "Reliable local tampering evidence can support both local Tampered and overall Fake",
-            "does NOT mean a fixed number of expert calls",
+            "The two targets have NO fixed investigation order",
+            "registry/list order does not imply priority",
+            "no fixed call order, minimum call count or quota",
+            "FIRST CALL",
+            "TruFor for general local anomaly/anomaly-map/reliability analysis",
+            "PIM for a specific region suspected of",
+            "may start with PROBE",
+            "five-step decision",
             "After EVERY returned expert measurement, assess BOTH targets",
-            "a natural-looking original image, or no visible anomaly are NOT by themselves sufficient reasons to skip local investigation",
+            "A natural-looking original image or no visible anomaly is NOT by itself sufficient",
             "local editing may be invisible to the naked eye",
-            "If TruFor already gives sufficient reliable local evidence",
-            "do not call PIM merely to complete the tool list",
-            "If a TruFor candidate region has concrete doubts",
-            "If a first PIM call is insufficient, you may call TruFor",
-            "no minimum number of expert calls",
-            "must cover the overall truth target and local content editing target separately",
-            "would not materially change either target's judgment, localization, or evidence interpretation"):
+            "Typical cases where ending is justified",
+            "Typical cases where continuing is worthwhile",
+            "Low reliability alone does not automatically trigger a retest",
+            "PIM provides local evidence and localization only",
+            "PIM→TruFor review path remains",
+            "do not argue item by item that every uncalled expert could add nothing",
+            "must cover the overall truth target and local content editing target separately"):
         assert phrase in inv, phrase
     assert "why a second measurement would not materially change the judgment" not in inv
     assert "would not materially change the judgment" not in inv

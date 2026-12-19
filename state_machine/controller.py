@@ -1958,10 +1958,10 @@ def _local_closing_retest_note(entry: dict) -> str:
 _PHASE_REVIEW_NORMAL_HEADER = (
     "[System: LAST CHECK（返回调查阶段）：以下复核问题尚未解决。当前只允许一个动作："
     "调用一个当前仍被允许且可用的专家（只输出一个 <call_x>，bbox 可选），"
-    "或输出 <finish_investigation> 分别说明总体真实性与局部编辑两个调查目标"
-    "为何已获足够证据/为何无需补测。本轮不要输出 <verdict>。补测后请重新评估"
-    "两个独立调查目标，由你自主决定继续调用或再次输出 <finish_investigation>；"
-    "若现有证据已能回答两个目标，无需机械调用全部剩余专家。\n"
+    "或输出 <finish_investigation> 简要说明两个调查目标（总体真实性与局部编辑）"
+    "的现有有效证据、是否仍有具体疑点及结束理由。本轮不要输出 <verdict>。"
+    "补测后请重新评估两个目标，由你自主决定继续调用或再次输出 "
+    "<finish_investigation>。\n"
 )
 
 _PHASE_REVIEW_REWRITE_HEADER = (
@@ -2077,7 +2077,8 @@ def _phased_coverage_findings(issue_details, action_mode: str,
                     body = ("- 本会话尚无整图来源能力的有效测量；局部工具高分不能"
                             "改写成整图生成结论，整图来源与局部编辑相互独立。若要"
                             "调查这个分项，可补测当前允许的整图专家；若结束调查，"
-                            "请在 <finish_investigation> 说明整图来源证据的限制。")
+                            "请在 <finish_investigation> 简要说明整图来源证据的限制"
+                            "及具体结束理由。")
                 else:
                     body = ("- 本会话尚无整图来源能力的有效测量；当前复核权限不"
                             "允许为该问题补测整图工具。局部工具高分不能改写成整图"
@@ -2092,16 +2093,16 @@ def _phased_coverage_findings(issue_details, action_mode: str,
         elif code == "local_manipulation_without_trufor":
             if normal:
                 if can_retest:
-                    action = ("可补测当前允许的局部专家之一（一位有效局部测量即可，"
-                              "不要求全部）；")
+                    action = ("可补测当前允许的一位局部专家（一位有效局部测量即可，"
+                              "不要求全部），也可在确有具体原因无需补测时结束调查；")
                 else:
                     action = "当前复核权限不允许为该问题补测局部专家；"
-                body = ("- local_manipulation=" + str(value) + "，但本会话没有局部"
+                body = ("- local_manipulation=" + str(value) + "，但本会话尚无局部"
                         "编辑能力的有效测量。局部编辑是独立调查目标；即使总体 Fake "
                         "已成立，也不能仅凭总体结论、原图自然或肉眼无异常跳过局部"
                         "调查（局部编辑可能肉眼不可见）。" + action + "若结束调查，"
-                        "请在 <finish_investigation> 分别说明总体与局部目标已获支持"
-                        "或受限于未测/不可用。")
+                        "请在 <finish_investigation> 简要说明局部目标为何仍未测、"
+                        "现有证据如何受限及具体结束理由。")
             else:
                 body = ("- local_manipulation=" + str(value) + "，但本会话没有局部"
                         "编辑能力的有效测量；请仅依据已有证据重新提交合法 <verdict>："
@@ -2111,14 +2112,13 @@ def _phased_coverage_findings(issue_details, action_mode: str,
         elif code == "local_uncertain_without_trufor":
             if normal:
                 if can_retest:
-                    action = ("请判断是否需要当前允许的局部专家补测（一位有效局部"
-                              "测量即可覆盖局部问题，不要求全部），以免仅因总体已 "
-                              "Fake 或肉眼无异常就跳过局部目标；")
+                    action = ("请判断是否需要当前允许的一位局部专家补测（不要求"
+                              "全部），或在有具体原因时说明为何无需补测；")
                 else:
                     action = ("当前复核权限不允许为该问题补测局部专家；请不要仅因"
                               "总体已 Fake 或肉眼无异常就跳过局部目标；")
                 body = ("- 局部编辑问题尚无有效测量；" + action + "若结束调查，请在 "
-                        "<finish_investigation> 说明局部目标的证据限制。")
+                        "<finish_investigation> 简要说明局部目标仍未测的原因及证据限制。")
             else:
                 body = ("- local_manipulation=Uncertain，但本会话没有局部编辑能力的"
                         "有效测量；请仅依据已有证据重新提交合法 <verdict>：局部可"
@@ -2190,8 +2190,8 @@ def _phased_coverage_findings(issue_details, action_mode: str,
                     action = "当前复核权限不允许为该问题补测整图工具；"
                 body = ("- 拟判总体 Real，但整图来源能力尚未测量；局部“未发现篡改”"
                         "只排除了一个方向，不能单独证明整图真实。" + action +
-                        "若结束调查，请在 <finish_investigation> 或后续正式裁决说明"
-                        "已有的正向真实证据及其边界。")
+                        "若结束调查，请在 <finish_investigation> 简要说明已有的正向"
+                        "真实证据、边界及无需补测的具体原因。")
             else:
                 body = ("- 总体 verdict=Real，但整图来源能力没有有效测量；请仅依据"
                         "已有证据重新提交合法 <verdict>：改为 Uncertain 并说明缺口，"
@@ -2245,8 +2245,8 @@ def _phased_review_finding(entry: dict, action_mode: str,
                 call_phrase = ("当前复核权限不允许为该分项补测；")
             body = (f"结案文本把 {labels} 说成当前未定分项的缺口或能影响该分项的"
                     f"证据，但尚未调用它。请分别评估两个独立调查目标：{call_phrase}"
-                    "若无需补测，请输出 <finish_investigation> 说明现有证据为何"
-                    "足以回答两个目标，以及该测量为何不会改变相关判断。")
+                    "若无需补测，请输出 <finish_investigation> 简要说明现有证据"
+                    "如何回答相关目标，以及无需补测的具体原因。")
         else:
             body = (f"结案文本把 {labels} 说成当前未定分项的缺口或能影响该分项的"
                     "证据，但正式裁决阶段不能补测。请仅依据已有证据重新提交合法 "
@@ -2269,15 +2269,13 @@ def _phased_review_finding(entry: dict, action_mode: str,
                 action_phrase = "当前复核权限不允许为该分项补测局部专家；"
             return (f"{label}：{sentences} 请按最新工具状态处理上述问题："
                     f"{action_phrase}若无需补测，"
-                    "请输出 <finish_investigation>，并在其中明确回答已投递的主要"
-                    "局部候选：采纳则说明后续将保留局部 bbox 和局部 evidence_id，"
-                    "并说明候选的 strong_candidate/strength_basis 与除该候选外"
-                    "仍有哪些有效证据支持局部编辑；不采纳则说明原图中哪个具体"
-                    "结构能解释该候选，或说明局部证据不足/应排除的依据。若直接"
-                    "结束调查而不使用仍可用的局部专家，请结合当前图像、已有证据"
-                    "和该工具能力说明为什么它无法实质解决剩余疑点或不会改变局部"
-                    "编辑判断/定位；总体已明确不能单独作为跳过局部调查的理由。"
-                    "不得把已测工具写成未调用。")
+                    "请输出 <finish_investigation>，并简要回答已投递的主要"
+                    "局部候选：采纳则保留局部 bbox 和局部 evidence_id，并说明"
+                    "候选的 strong_candidate/strength_basis 与支持局部编辑的有效"
+                    "证据；不采纳则说明原图中哪个具体结构能解释该候选，或说明"
+                    "证据不足/应排除的依据。若直接结束调查，简要说明剩余具体疑点"
+                    "为何不需要继续补测；总体已明确不能单独作为跳过局部调查的"
+                    "理由。不得把已测工具写成未调用。")
         return (f"{label}：{sentences} 当前为正式裁决纯重写轮，不能补测。请仅依据"
                 "已有证据重新提交合法 <verdict>，按最新工具状态修正结案文本，"
                 "并明确回答已投递的主要局部候选：采纳则保留局部 bbox 和局部 "
@@ -3415,7 +3413,8 @@ class ForensicStateMachine:
         block, _actions, _ctx = self._phase_state_block(
             phase=phase, review_pending=review_pending)
         note = ("[System: 调查状态（客观记录；Measured 仅表示已获得有效测量，"
-                "不代表证据充分或支持任何标签）\n" + block + "]")
+                "不代表证据充分或支持标签；available_for_review 仅供参考，"
+                "并非必须调用的任务）\n" + block + "]")
         self._phase_add_prompt_message(kind, note)
         self._logger.add_system_message(note)
         if conversation is not None:
@@ -7660,10 +7659,11 @@ class ForensicStateMachine:
             "及其他可见证据判断，不能以“无图级分数”为由跳过，也不能因 PIM 未在"
             "请求区域复现就自动否定 TruFor 的独立证据。"
             + (
-                f"当前仍是调查阶段：请结合上述证据决定是否继续调用剩余专家，"
-                f"或在 <finish_investigation> 中说明调查已充分/无需继续的理由；"
-                f"不要在本阶段输出 <verdict> 或最终标签。进入正式裁决后需明确回答"
-                f"主要自有候选 {top.get('candidate_id') or '该候选'}。"
+                f"当前仍是调查阶段：请按五步判断是否存在具体且值得继续调查的问题；"
+                f"有则调用针对该问题的专家，没有则在 <finish_investigation> 中简要"
+                f"说明两个目标的有效证据、具体疑点与结束理由；不要在本阶段输出 "
+                f"<verdict> 或最终标签。进入正式裁决后需明确回答主要自有候选 "
+                f"{top.get('candidate_id') or '该候选'}。"
                 if phase == "investigation" else
                 f"本轮必须在 verdict 中明确回答主要自有候选 "
                 f"{top.get('candidate_id') or '该候选'}：采纳则 "

@@ -244,9 +244,8 @@ def test_tracker_execution_context_syncs_phase_permissions_and_budget():
     assert loc["immediately_callable_tools"] == []
     assert loc["can_retest"] is False
     block = t.prompt_state_block(phase="verdict", allowed_actions=["submit_verdict"])
-    assert "local_investigation: Unmeasured" in block
-    assert "remaining: none" in block
-    assert "unused: trufor,pim" in block
+    assert "local_investigation: Unmeasured; measured: none; available: none; unused: trufor,pim" in block
+    assert "remaining:" not in block
     assert "当前阶段：正式裁决" in block
     assert "不代表证据充分" in block
     # Investigate again (e.g. LAST CHECK returned to investigation).

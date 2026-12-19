@@ -841,15 +841,14 @@ class InvestigationTracker:
         for dimension in ("global", "local"):
             d = snap[f"{dimension}_investigation"]
             parts = [f"{dimension}_investigation: {d['status']}"]
-            if d["measured_tools"]:
-                parts.append("measured=" + ",".join(d["measured_tools"]))
+            parts.append("measured=" + (",".join(d["measured_tools"]) or "none"))
+            callable_tools = list(d.get("available_tools") or [])
+            if d["status"] == STATUS_MEASURED:
+                if callable_tools:
+                    parts.append("available_for_review=" + ",".join(callable_tools))
             else:
-                parts.append("measured=none")
-            if d["available_tools"]:
-                parts.append("available=" + ",".join(d["available_tools"]))
-            else:
-                parts.append("available=none")
-            if set(d.get("unused_tools") or []) != set(d["available_tools"]):
+                parts.append("available=" + (",".join(callable_tools) or "none"))
+            if set(d.get("unused_tools") or []) != set(callable_tools):
                 parts.append("unused=" + (",".join(d["unused_tools"]) or "none"))
             if d["failed_tools"]:
                 parts.append("failed=" + ",".join(d["failed_tools"]))
@@ -876,14 +875,29 @@ class InvestigationTracker:
         lines: List[str] = []
         for dimension in ("global", "local"):
             d = snap[f"{dimension}_investigation"]
-            lines.append(f"{dimension}_investigation: {d['status']}")
-            lines.append("measured: " + (",".join(d["measured_tools"]) or "none"))
-            lines.append("remaining: " + (",".join(d["available_tools"]) or "none"))
-            if set(d.get("unused_tools") or []) != set(d["available_tools"]):
-                lines.append("unused: " + (",".join(d["unused_tools"]) or "none"))
+            callable_tools = list(d.get("available_tools") or [])
+            segments = [
+                f"{dimension}_investigation: {d['status']}",
+                "measured: " + (",".join(d["measured_tools"]) or "none"),
+            ]
+            if d["status"] == STATUS_MEASURED:
+                # Once a capability has a valid measurement, remaining experts
+                # of the same capability are optional review resources, not
+                # unfinished tasks.
+                if callable_tools:
+                    segments.append(
+                        "available_for_review: " + ",".join(callable_tools))
+            else:
+                segments.append(
+                    "available: " + (",".join(callable_tools) or "none"))
+            if set(d.get("unused_tools") or []) != set(callable_tools):
+                # Keep the authoritative never-tried record visible when some
+                # tools are not callable in the current phase/permission.
+                segments.append(
+                    "unused: " + (",".join(d["unused_tools"]) or "none"))
             if d["failed_tools"]:
-                lines.append("failed: " + ",".join(d["failed_tools"]))
-            lines.append("")
+                segments.append("failed: " + ",".join(d["failed_tools"]))
+            lines.append("; ".join(segments))
         if phase:
             lines.append("当前阶段：" + phase_labels.get(phase, phase))
         if allowed_actions:
@@ -902,7 +916,9 @@ class InvestigationTracker:
                     f"预算：模型轮次剩余 {turn_rem if turn_rem is not None else '?'}"
                     f"/{turn_lim if turn_lim is not None else '?'}")
         lines.append("说明：调查状态只客观记录是否获得有效测量；"
-                     "Measured 不代表证据充分或支持任何标签。")
+                     "Measured 不代表证据充分或支持任何标签。"
+                     "available_for_review 表示同类中尚未测量且当前可调用的专家，"
+                     "仅供确有具体疑点时复核，并非必须完成的任务。")
         return "\n".join(lines)
 
     def audit_trail(self) -> List[dict]:
