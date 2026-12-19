@@ -41,6 +41,7 @@ from state_machine.evidence_rectifier import EvidenceRectifier
 from state_machine.candidate_regions import build_candidates
 from state_machine.candidate_policy import (
     CANDIDATE_EVIDENCE_POLICY_CN,
+    CANDIDATE_EVIDENCE_POLICY_CN_DEEP,
     candidate_strength_assessment,
 )
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
@@ -891,7 +892,10 @@ def _candidate_followup_hint(candidates: List[dict],
         "candidates": changed,
         "last_check_kinds": [check.get("kind") for check in checks
                              if isinstance(check, dict) and check.get("kind")],
-        "instruction": _CANDIDATE_FOLLOWUP_INSTRUCTION,
+        "instruction": (
+            CANDIDATE_EVIDENCE_POLICY_CN
+            + " 这些是复核后局部专家返回的新增或更新候选；候选只是证据引用，"
+              "不是标签。证据不足时可继续调用可用工具或保留 Uncertain。"),
     }
 
 
@@ -2339,12 +2343,12 @@ def _phased_review_finding(entry: dict, action_mode: str,
             else:
                 call_phrase = "当前复核权限不允许为该分项补测局部专家；"
             return (f"{label}：你准备判定局部无编辑，但以下高响应候选没有得到"
-                    f"同区域的排除依据：{detail}。" + CANDIDATE_EVIDENCE_POLICY_CN
+                    f"同区域的排除依据：{detail}。" + CANDIDATE_EVIDENCE_POLICY_CN_DEEP
                     + " " + call_phrase + "如无需补测，请输出 "
                     "<finish_investigation> 并在其中逐项具体说明这些候选为何不"
                     "影响局部编辑判断，或原图中哪个具体结构能解释该热区。")
         return (f"{label}：你准备判定局部无编辑，但以下高响应候选没有得到同区域"
-                f"的排除依据：{detail}。" + CANDIDATE_EVIDENCE_POLICY_CN
+                f"的排除依据：{detail}。" + CANDIDATE_EVIDENCE_POLICY_CN_DEEP
                 + " 当前为正式裁决纯重写轮，不能补测。请仅依据已有证据重新提交"
                 "合法 <verdict>，逐项具体说明这些候选为何不影响局部结论或哪个"
                 "具体结构能解释该热区；不得编造未执行的测量。")
@@ -4915,6 +4919,13 @@ class ForensicStateMachine:
                                         last_check_checks)
                                     if self._candidate_exclusion else None)
                                 if hint:
+                                    if self._request_mode == "deep":
+                                        hint["instruction"] = (
+                                            CANDIDATE_EVIDENCE_POLICY_CN_DEEP
+                                            + " 这些是复核后局部专家返回的新增"
+                                              "或更新候选；候选只是证据引用，"
+                                              "不是标签。证据不足时可继续调用"
+                                              "可用工具或保留 Uncertain。")
                                     evidence_token["candidate_followup_hint"] = hint
                                     candidate_followup_hints.append(hint)
                                 by_id = {
@@ -5876,7 +5887,7 @@ class ForensicStateMachine:
                             "你准备判定局部无编辑，但以下高响应候选没有得到同"
                             "区域的排除依据："
                             + "；".join(parts)
-                            + "。" + CANDIDATE_EVIDENCE_POLICY_CN
+                            + "。" + CANDIDATE_EVIDENCE_POLICY_CN_DEEP
                             + " 若需要补测，只输出一个 <call_x>；若仍要 Not "
                             "tampered，请具体说明这些候选为何不影响局部结论。"
                             "最终结论仍由你决定。]"
@@ -5886,7 +5897,7 @@ class ForensicStateMachine:
                             "你准备判定局部无编辑，但以下高响应候选没有得到同"
                             "区域的排除依据："
                             + "；".join(parts)
-                            + "。" + CANDIDATE_EVIDENCE_POLICY_CN
+                            + "。" + CANDIDATE_EVIDENCE_POLICY_CN_DEEP
                             + " 当前没有适用的可调用局部工具或预算不足，本轮"
                             "不要输出工具调用；请逐项具体说明这些候选为何不影响"
                             "局部结论或哪个具体结构能解释该热区。最终结论仍由你决定。]"
@@ -7441,8 +7452,10 @@ class ForensicStateMachine:
                 status_line = (
                     " PIM 未在该区域提供佐证（若本次未指定请求框，表示 PIM "
                     "未形成自有高响应候选，具体请求框/此前候选区域响应见 "
-                    "pim_region_check；不能据此直接否定 TruFor 的独立证据）。"
-                    "已有 TruFor 证据仍按其区域响应和同区可靠性判断。")
+                    "pim_region_check；PIM 未确认仅表示缺少第二位专家的同区"
+                    "支持，不能据此直接否定或降级 TruFor 的可靠独立证据）。"
+                    "已有 TruFor 证据仍按其区域响应和同区可靠性判断；强响应"
+                    "且高可靠性、无具体同区反证时可直接支持局部 Tampered。")
             elif tool_id == "trufor":
                 status_line = (
                     " TruFor 未在该区域提供佐证。已有 PIM 证据仍按其区域"
@@ -7606,7 +7619,11 @@ class ForensicStateMachine:
                     "PIM 在其他位置发现的独立候选：" + "、".join(str(x) for x in independent)
                     + "；它们与请求区域/此前候选不同区，必须分别评价，不能写成"
                     "同区共同支持。请明确回答两点：PIM 是否支持原来的局部疑点，"
-                    "以及 PIM 是否在其他位置发现了独立异常。")
+                    "以及 PIM 是否在其他位置发现了独立异常。若该独立候选响应"
+                    "有效、覆盖 TruFor 未覆盖区域或提供更合理的候选范围，可据此"
+                    "更新最终 bbox/候选选择，不要求始终沿用 TruFor 主候选或第一位"
+                    "专家的主候选；若 PIM 未在请求区域复现，也不直接否定 TruFor "
+                    "的可靠独立证据。")
             else:
                 parts.append("PIM 没有在其他位置形成独立候选。")
             actual = pim_check.get("actual_high_response") or {}
@@ -7618,58 +7635,23 @@ class ForensicStateMachine:
                     f"peak={actual.get('peak_response')}。")
 
         parts.append(
-            "分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合"
-            "原图和具体反证作出，不能把分档当作标签。"
-            "候选已带有预计算字段 strong_candidate 与 strength_basis，不要自行"
-            "编造阈值。强候选只是证据强度标记，不直接决定标签：TruFor 自有"
-            "区域强异常且同区可靠性高时，没有具体同区反证，一位专家即可支持局部 "
-            "Tampered、总体 Fake；TruFor 响应高但同区可靠性中低时，应结合原图、"
-            "响应位置/形状、区域结构及其他专家结果综合判断。PIM 无独立可靠性图，"
-            "高响应不等同于高可靠性；PIM 强响应（自有区域响应≥0.90）是重要局部"
-            "异常证据，结合响应区域、空间分布、原图内容及其他可见证据，可独立"
-            "支持 Tampered，不要求必须双专家确认。TruFor 与 PIM 在同一区域"
-            "都提供有效自有响应时，可相互印证；不同区域的响应必须分别评价，"
-            "不得写成同区互证或同区共同增强。PIM 未在原请求区域复现异常，只表示"
-            "缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据。"
-            "非强候选仍可结合其他有效证据支持 Tampered，但须说明具体依据；"
-            "没有找到自然结构解释本身不能把弱证据升级为强证据。TruFor 图级"
-            "分数偏低时，仍要检查具体候选的响应位置、同区可靠性和原图内容。"
-            "两位专家的热区重叠只说明响应指向同一区域，还要看该区域是内容编辑、"
-            "水印还是已有结构；排除时说明原图中哪个结构能解释热区的位置和形状。"
-            "对影响裁决的候选，写清原图是什么区域、专家测到了什么、为什么采纳"
-            "或排除。具体内容区域有充分专家证据时，即使肉眼看不出修改过程，"
-            "也可以判局部 Tampered；无需编造可见痕迹或编辑手法。不能把"
-            "“生成过程/生成纹理/画面自然”当作解释热区的具体同区结构；"
-            "强自有候选（TruFor，区域响应明显/很强且同区可靠性较高/高）若"
-            "无法指出原图中的具体物体、边界、文字或水印，应支持局部 Tampered。"
-            "若确有"
-            "可见水印、logo、时间戳、边框、文字或已有物体边界能解释热区"
-            "的位置和形状，仍可按该结构排除。总体 verdict 是唯一的"
-            "整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 "
-            "Fake，不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不"
-            "排除局部篡改。PROBE 足以支持总体 Fake 时，局部编辑仍要独立"
-            "判断；若仍有具体疑点且另一位局部专家可能改变局部结论，由你"
-            "决定是否补测。结案理由引用最新工具状态，明确区分「已测但证据"
-            "有限」和「未调用」。若要排除强响应，请说明原图中哪个具体结构"
-            "能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测"
-            "或判 Uncertain。"
-            "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；"
-            "局部 Tampered 必须由局部工具的自有候选和对应区域的原图内容证据支持。"
-            "PIM 没有图级分数不等于没有局部证据；其热图仍须按实际响应区域的内容"
-            "及其他可见证据判断，不能以“无图级分数”为由跳过，也不能因 PIM 未在"
-            "请求区域复现就自动否定 TruFor 的独立证据。"
+            CANDIDATE_EVIDENCE_POLICY_CN_DEEP
+            + " 候选的回答依据必须引用 candidate_id 与 per_source 各专家自己的数值，"
+              "不得混淆专家归属，也不得把图级分数、区域响应、可靠性或区域外峰值"
+              "互相替代。"
             + (
-                f"当前仍是调查阶段：请按五步判断是否存在具体且值得继续调查的问题；"
-                f"有则调用针对该问题的专家，没有则在 <finish_investigation> 中简要"
-                f"说明两个目标的有效证据、具体疑点与结束理由；不要在本阶段输出 "
-                f"<verdict> 或最终标签。进入正式裁决后需明确回答主要自有候选 "
-                f"{top.get('candidate_id') or '该候选'}。"
+                f"当前仍是调查阶段：请按五步判断是否存在具体且值得继续调查的"
+                f"问题；有则调用针对该问题的专家，没有则在 <finish_investigation> "
+                f"中简要说明两个目标的有效证据、具体疑点与结束理由；不要在本阶段"
+                f"输出 <verdict> 或最终标签。进入正式裁决后需明确回答主要自有"
+                f"候选 {top.get('candidate_id') or '该候选'}。"
                 if phase == "investigation" else
                 f"本轮必须在 verdict 中明确回答主要自有候选 "
                 f"{top.get('candidate_id') or '该候选'}：采纳则 "
-                "local_manipulation=Tampered；排除则写出原图中能解释其位置和"
-                "形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明"
-                "缺少什么。不得只写“局部无证据支持”。"))
+                "local_manipulation=Tampered；排除则写出原图中实际存在、位置/"
+                "形状/范围能解释该热区的具体结构；若不能采纳也不能排除，判 "
+                "Uncertain 并说明缺少什么。不得只写“局部无证据支持”，不得虚构"
+                "视觉痕迹，也不得把已测量工具写成未调用。"))
         note = "[System: 深判局部证据提示：" + image_line + "".join(parts) + "]"
         return {
             "note": note,

@@ -253,4 +253,9 @@ def test_fast_and_deep_keep_their_own_candidate_contracts():
     assert "own_evidence" not in fast["candidate_regions"][0]
     assert deep["candidate_regions"][0]["own_evidence"] is True
     assert fast["score"]["value"] == deep["score"]["value"] == 0.73
-    assert fast["artifact_meaning"] == deep["artifact_meaning"]
+    # §14.151 adds a deep-only interpretation reminder after the shared
+    # artifact meaning; fast mode wording stays unchanged.
+    assert deep["artifact_meaning"].startswith(fast["artifact_meaning"])
+    assert "Deep interpretation:" not in fast["artifact_meaning"]
+    assert "natural appearance/no seam is not counter-evidence" in deep["artifact_meaning"]
+    assert "PIM non-confirmation does not negate reliable TruFor evidence" in deep["artifact_meaning"]

@@ -173,8 +173,8 @@ def _run(tmp_path, responses, *, experts=None, last_check=False,
 def test_phase_prompts_derived_without_changing_frozen_base():
     base = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep", first_look=False)
-    assert len(base) == 44569
-    assert hashlib.sha256(base.encode()).hexdigest()[:16] == "8270f418371e3fea"
+    assert len(base) == 49876
+    assert hashlib.sha256(base.encode()).hexdigest()[:16] == "eb2ffa1a5ff4169e"
     prompts = build_deep_separated_phase_prompts(
         ("probe", "trufor", "pim"), first_look=False)
     inv = prompts["investigation_system_prompt"]

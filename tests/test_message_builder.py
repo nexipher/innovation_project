@@ -325,8 +325,10 @@ class TestToolPolicies:
         95883ce232283543.  The 2026-12-07 PROBE five-band wording revision
         moved it to 95344298668892b8.  The 2026-12-10 deep-role revision
         added the opening forensic-analyst role and moved it to
-        bf82ef6bee42a49f.  Anything that moves it again has to say so in a
-        commit.
+        bf82ef6bee42a49f.  The 2026-12-19 §14.151 evidence-adoption revision
+        rewrote the deep-only local evidence adoption/fusion guidance and moved
+        the default (no-tool) prompt to 5fed712b641af84f; fast mode's prompt is
+        unchanged.  Anything that moves it again has to say so in a commit.
         """
         import hashlib
 
@@ -335,7 +337,7 @@ class TestToolPolicies:
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(None)
         assert FORENSIC_SYSTEM_PROMPT == build_forensic_prompt(list(TOOL_ORDER))
         assert hashlib.sha256(FORENSIC_SYSTEM_PROMPT.encode()).hexdigest()[:16] == \
-            "bf82ef6bee42a49f"
+            "5fed712b641af84f"
 
     def test_probe_leads_the_tool_list(self):
         from mllm.message_builder import TOOL_ORDER

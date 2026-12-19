@@ -100,16 +100,16 @@ def test_deep_local_hint_uses_actual_candidates(tmp_path):
     note = notes[0]
     assert "主要候选" in note and "c1" in note
     assert "bbox" in note and "同区可靠性" in note
-    assert "一位专家即可支持局部 Tampered、总体 Fake" in note
-    assert "低档只减弱生成嫌疑，也不排除局部篡改" in note
-    assert "具体结构能解释热区" in note
-    assert "TruFor 图级分数偏低" in note
-    assert "PROBE 足以支持总体 Fake 时" in note
-    assert "结案理由引用最新工具状态" in note
-    assert "生成纹理/画面自然" in note
-    assert "强自有候选" in note
-    assert "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered" in note
-    assert "PIM 没有图级分数不等于没有局部证据" in note
+    assert "即使看不见编辑痕迹或无法重建原始内容，也可独立支持局部 Tampered 与总体 Fake" in note
+    assert "PROBE 低分只减弱整图 AI 生成嫌疑，与真实拍摄后局部编辑完全兼容" in note
+    assert "位置、形状、覆盖范围能解释热区的结构" in note
+    assert "TruFor 图级低分也不能否决 PIM 有效独立证据" in note
+    assert "PROBE 高分支持总体 Fake 但不直接证明局部编辑" in note
+    assert "不得把已测量工具写成未调用" in note
+    assert "画面自然/没有明显接缝/物体看起来合理/无法描述修改过程" in note
+    assert "PIM 可发现独立候选或更完整定位" in note
+    assert "不能因某候选是水印忽视其他独立内容候选" in note
+    assert "PIM 未在原请求区域复现异常只表示缺少额外同区支持，不能直接否定 TruFor 的可靠独立证据" in note
     assert "本轮必须在 verdict 中明确回答主要自有候选" in note
     assert result["final_verdict"]["verdict"] == "Fake"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
@@ -201,7 +201,7 @@ def test_review_candidate_matching_main_is_not_repeated(
     note = next(text for text in user_texts if "深判局部证据提示" in text)
     assert "本次为复核后返回，主要候选同上" in note
     assert "复核后新增/更新候选" not in note
-    assert note.count("bbox") == 1
+    assert note.count("主要候选（本专家自有）") == 1
     hints = result["final_verdict"]["deep_local_evidence_hints"]
     assert hints[0]["followup_candidate_ids"] == [hints[0]["candidate_id"]]
 

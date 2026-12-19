@@ -283,13 +283,13 @@ def test_build_pipeline_passes_request_mode_to_qwen_client(monkeypatch):
 def test_investigation_prompt_has_two_independent_targets_and_finish_criteria():
     base = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep", first_look=False)
-    assert len(base) == 44569
-    assert hashlib.sha256(base.encode()).hexdigest()[:16] == "8270f418371e3fea"
+    assert len(base) == 49876
+    assert hashlib.sha256(base.encode()).hexdigest()[:16] == "eb2ffa1a5ff4169e"
     prompts = build_deep_separated_phase_prompts(
         ("probe", "trufor", "pim"), first_look=False)
     inv = prompts["investigation_system_prompt"]
     formal = prompts["formal_verdict_system_prompt"]
-    assert hashlib.sha256(formal.encode()).hexdigest()[:16] == "2ceea5e43b445c2e"
+    assert hashlib.sha256(formal.encode()).hexdigest()[:16] == "e8a1db02d24f8b73"
     assert len(inv) < 51127
     for phrase in (
             "TWO independent investigation targets",

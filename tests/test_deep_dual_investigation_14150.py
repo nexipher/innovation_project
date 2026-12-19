@@ -51,13 +51,13 @@ def test_14150_user_request_prompt_first_call_stop_and_finish_contract():
 
     base = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep", first_look=False)
-    assert len(base) == 44569
-    assert hashlib.sha256(base.encode()).hexdigest()[:16] == "8270f418371e3fea"
+    assert len(base) == 49876
+    assert hashlib.sha256(base.encode()).hexdigest()[:16] == "eb2ffa1a5ff4169e"
     prompts = build_deep_separated_phase_prompts(
         ("probe", "trufor", "pim"), first_look=False)
     inv = prompts["investigation_system_prompt"]
     formal = prompts["formal_verdict_system_prompt"]
-    assert hashlib.sha256(formal.encode()).hexdigest()[:16] == "2ceea5e43b445c2e"
+    assert hashlib.sha256(formal.encode()).hexdigest()[:16] == "e8a1db02d24f8b73"
     assert len(inv) < 51127
     assert prompts["deep_user_request_after"] == request
     for phrase in (
@@ -111,7 +111,7 @@ def test_14150_user_request_prompt_first_call_stop_and_finish_contract():
     assert "which remaining tools you choose not to call" not in inv
     # Formal-verdict evidence policy text remains available unchanged in the
     # formal prompt and is not deleted from the shared builder constants.
-    assert len(formal) == 44174
+    assert len(formal) == 50585
     assert "Structure A —" in base
     assert "<call_EXPERT_NAME>" not in formal
     assert DEEP_PIM_GUIDANCE

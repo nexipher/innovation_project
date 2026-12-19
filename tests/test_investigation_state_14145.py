@@ -385,8 +385,8 @@ def test_controller_records_state_separately_and_prompts_unchanged(tmp_path):
         ("probe", "trufor", "pim"), request_mode="deep", first_look=False)
     fast_prompt = build_forensic_prompt(
         ("probe", "trufor", "pim"), request_mode="fast", first_look=False)
-    assert len(deep_prompt) == 44569
-    assert hashlib.sha256(deep_prompt.encode()).hexdigest()[:16] == "8270f418371e3fea"
+    assert len(deep_prompt) == 49876
+    assert hashlib.sha256(deep_prompt.encode()).hexdigest()[:16] == "eb2ffa1a5ff4169e"
     assert len(fast_prompt) == 27754
     assert hashlib.sha256(fast_prompt.encode()).hexdigest()[:16] == "7d4bfa117fab7a84"
     assert len(INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT) == 1865

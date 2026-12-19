@@ -35,6 +35,11 @@ _SPEC = importlib.util.spec_from_file_location(
 old = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(old)  # type: ignore[union-attr]
 base = old.base
+_AUDIT_SPEC = importlib.util.spec_from_file_location(
+    "text_action_audit_14151",
+    ROOT / "scripts" / "text_action_audit_14151.py")
+_AUDIT = importlib.util.module_from_spec(_AUDIT_SPEC)
+_AUDIT_SPEC.loader.exec_module(_AUDIT)  # type: ignore[union-attr]
 
 A_BASELINE = ROOT / "sft_data/deep_phased_investigation_14146_20261218/baseline_16.json"
 B_DIR = ROOT / "sft_data/deep_dual_investigation_14147_20261218"
@@ -259,109 +264,38 @@ def _tool_hits(text: str) -> List[str]:
 
 
 def _negated_tool_mentions(text: str) -> List[dict]:
-    out = []
-    t = text or ""
-    for tool in TOOLS:
-        alt = _TOOL_ALT[tool]
-        pats = [
-            re.compile(
-                rf"(?:无需|不需要|不必|不用|没有必要|无须)(?:再|额外|继续|重复)?"
-                rf"[^，。\n；;]{{0,8}}(?:调用|使用|补测|复核|执行|查看)?"
-                rf"[^，。\n；;]{{0,12}}{alt}"),
-            re.compile(
-                rf"{alt}[^，。\n；;]{{0,12}}(?:无需|不需要|不必|不用|没有必要|无须)"
-                rf"(?:再|额外)?[^，。\n；;]{{0,6}}(?:调用|使用|补测|复核|执行)?"),
-            re.compile(
-                rf"(?i)\b(?:no\s+need|not\s+necessary|unnecessary|do\s+not\s+need)"
-                rf"\s+to\s+(?:call|use|retest|run|consult)[^.\n;]{{0,12}}{alt}"),
-            re.compile(
-                rf"(?i)\bdo\s+not\s+(?:call|use|retest|run|consult)[^.\n;]{{0,12}}{alt}"),
-        ]
-        for pat in pats:
-            for m in pat.finditer(t):
-                out.append({"tool": tool, "match": m.group(0),
-                            "excerpt": t[max(0, m.start() - 50):m.end() + 50]})
-    # de-duplicate by (tool, span-ish text)
-    seen = set()
-    uniq = []
-    for x in out:
-        k = (x["tool"], x["match"])
-        if k not in seen:
-            seen.add(k)
-            uniq.append(x)
-    return uniq
+    """Compatibility wrapper -> §14.151 unified offline audit."""
+    return _AUDIT.negated_no_need_mentions(text)
 
 
 def _affirmative_need_call(text: str) -> List[dict]:
-    out = []
-    t = text or ""
-    for tool in TOOLS:
-        alt = _TOOL_ALT[tool]
-        pats = [
-            re.compile(
-                rf"(?<!不)(?<!无)(?:需要|仍需|应该|应当|必须|下一步|接下来|"
-                rf"计划|打算|将要?|决定)(?:再|继续|额外)?[^，。\n；;]{{0,8}}"
-                rf"(?:调用|补测|复核|使用|查看)[^，。\n；;]{{0,12}}{alt}"),
-            re.compile(
-                rf"{alt}[^，。\n；;]{{0,12}}(?<!不)(?:仍需|需要|应当|应该|必须)"
-                rf"(?:再|继续|额外)?[^，。\n；;]{{0,6}}(?:调用|补测|复核|使用)?"),
-        ]
-        for pat in pats:
-            for m in pat.finditer(t):
-                ctx_before = t[max(0, m.start() - 12):m.start()]
-                if re.search(r"(无需|不需要|不必|不用|无需再|没有必要|无法|不能|不打算|并不)", ctx_before):
-                    continue
-                out.append({"tool": tool, "match": m.group(0),
-                            "excerpt": t[max(0, m.start() - 50):m.end() + 50]})
-    seen, uniq = set(), []
-    for x in out:
-        k = (x["tool"], x["match"])
-        if k not in seen:
-            seen.add(k)
-            uniq.append(x)
-    return uniq
+    """Compatibility wrapper -> §14.151 continue/retest need detection."""
+    return _AUDIT.continue_needed_mentions(text)
 
 
 def audit_text_action(raw_turns: List[dict]) -> dict:
-    events, planning_mismatch = [], []
-    for t in raw_turns:
-        raw = t.get("raw_output") or ""
-        action = t.get("action_type")
-        tool = t.get("tool")
-        if action == "expert_call" and tool in TOOLS:
-            neg = [x for x in _negated_tool_mentions(raw) if x["tool"] == tool]
-            for x in neg:
-                events.append({
-                    "turn": t.get("turn"), "action_type": action,
-                    "tool": tool, "category": "negated_called_tool",
-                    "match": x["match"], "excerpt": x["excerpt"],
-                })
-            fields = parse_planning_fields(raw)
-            hyp = fields.get("Tool Target & Hypothesis", "")
-            hyp_tools = _tool_hits(hyp)
-            if hyp_tools and tool not in hyp_tools:
-                planning_mismatch.append({
-                    "turn": t.get("turn"), "action_type": action,
-                    "tool": tool, "category": "planning_names_other_tool",
-                    "mentioned_tools": hyp_tools,
-                    "hypothesis": hyp[:500],
-                })
-        elif action in ("finish_investigation", "finish") or t.get("finish"):
-            aff = _affirmative_need_call(raw)
-            for x in aff:
-                events.append({
-                    "turn": t.get("turn"), "action_type": action,
-                    "tool": x["tool"], "category": "finish_but_text_says_call_needed",
-                    "match": x["match"], "excerpt": x["excerpt"],
-                })
+    """Unified §14.151 five-category audit, split into strict vs planning."""
+    res = _AUDIT.audit_raw_turns(raw_turns)
+    strict_cats = {
+        "negated_called_tool", "continue_needed_but_finished",
+        "sufficient_but_called_without_new_need",
+        "measured_tool_reported_uncalled",
+    }
+    strict = [e for e in res["events"] if e.get("category") in strict_cats]
+    planning = [e for e in res["events"]
+                if e.get("category") == "planning_tool_mismatch"]
     return {
-        "strict_contradictions": events,
-        "strict_contradiction_count": len(events),
+        "strict_contradictions": strict,
+        "strict_contradiction_count": len(strict),
         "strict_contradiction_samples_turns": sorted({
-            (e.get("turn"), e.get("category"), e.get("tool")) for e in events},
+            (e.get("turn"), e.get("category"), e.get("action_tool"))
+            for e in strict},
             key=lambda x: (x[0] if x[0] is not None else -1, str(x[1]))),
-        "planning_mismatches": planning_mismatch,
-        "planning_mismatch_count": len(planning_mismatch),
+        "planning_mismatches": planning,
+        "planning_mismatch_count": len(planning),
+        "events": res["events"],
+        "counts": res["counts"],
+        "audit_schema": "text_action_audit_14151/1",
     }
 
 

@@ -640,6 +640,24 @@ class EvidenceTokenizer:
                         "that question.")
                 ).strip(),
             }
+            if request_mode == "deep":
+                visible["reading"] += (
+                    " Deep reading: keep the image-level score, candidate region "
+                    "response, same-region reliability and any outside-region peak "
+                    "separate; never multiply them or transfer one to another. A "
+                    "strong own-region response with high same-region reliability "
+                    "and no concrete same-region counter-evidence can independently "
+                    "support local editing/Tampered even when the edit leaves no "
+                    "visible trace or the edit method cannot be named. Natural "
+                    "appearance, no visible seam, plausible content or inability to "
+                    "describe the change is not a concrete same-region counter-"
+                    "example; only an actually visible structure whose location, "
+                    "shape and extent match the hotspot can exclude that candidate. "
+                    "PIM non-confirmation in the requested region means only no "
+                    "second-expert same-region support and does not directly negate "
+                    "reliable TruFor evidence; a valid independent PIM candidate or "
+                    "more complete localization may update the final bbox/candidate "
+                    "choice.")
             visible["map_coordinates"] = {
                 "space": "original_image",
                 "bbox_format": "[ymin, xmin, ymax, xmax]",
@@ -778,6 +796,19 @@ class EvidenceTokenizer:
                     "same-region candidate keeps its ID while a new region gets "
                     "a new ID.")
                 if request_mode == "deep":
+                    note = note.replace(
+                        "If you accept a candidate, cite its `candidate_id` in "
+                        "your reasoning and use its bbox in `suspicious_regions` "
+                        "only when the original content supports it.",
+                        "If local evidence supports adopting a candidate, cite its "
+                        "`candidate_id` in your reasoning and use its bbox in "
+                        "`suspicious_regions`; no visible edit trace is required. "
+                        "Exclude a candidate only when an actually visible "
+                        "structure in the original matches the hotspot's location, "
+                        "shape and extent. When PIM finds an independent candidate "
+                        "or a more complete localization, update the final bbox/"
+                        "candidate choice from the evidence rather than always "
+                        "keeping the first expert's main candidate.")
                     note += (
                         " Deep mode also marks `own_evidence` (this token's "
                         "expert owns the candidate) and `other_expert_only` "
@@ -800,7 +831,16 @@ class EvidenceTokenizer:
                         "strong candidate does not by itself decide the label. "
                         "Response and reliability are never multiplied into one "
                         "score. PIM has no image-level score and no reliability "
-                        "map.")
+                        "map. A strong reliable same-region candidate with no "
+                        "concrete same-region counter-evidence can support "
+                        "Tampered even if no visible edit trace is seen; natural "
+                        "appearance or no visible seam is not counter-evidence. "
+                        "PIM non-confirmation in the requested region does not "
+                        "negate reliable TruFor evidence; valid same-region "
+                        "responses from both experts can support Tampered without "
+                        "requiring both to reach their highest band. Distinguish "
+                        "PIM's requested-region response, outside high response "
+                        "and whole-map peak.")
                     own = [c for c in visible["candidate_regions"]
                            if c.get("own_evidence")]
                     other = [c for c in visible["candidate_regions"]
@@ -842,6 +882,17 @@ class EvidenceTokenizer:
                 }
             artifacts = token.get("visual_artifacts")
             if artifacts:
+                deep_artifact_note = (
+                    " Deep interpretation: the image-level score, region response, "
+                    "same-region reliability and outside-region peaks are separate; "
+                    "strong reliable same-region evidence with no concrete "
+                    "same-region counter-evidence can support Tampered without a "
+                    "visible edit trace; natural appearance/no seam is not "
+                    "counter-evidence; only an actual visible structure matching "
+                    "location/shape/extent can explain/exclude a hotspot; PIM "
+                    "non-confirmation does not negate reliable TruFor evidence, "
+                    "and a valid independent PIM candidate/better localization may "
+                    "update the final bbox/candidate.")
                 visible["visual_artifacts"] = cls._visible_artifacts_with_map(
                     token, artifacts)
                 has_confidence = any(
@@ -931,6 +982,8 @@ class EvidenceTokenizer:
                         "layout values are not bboxes. The map is not a "
                         "whole-image generation score."
                     )
+                if request_mode == "deep":
+                    visible["artifact_meaning"] += deep_artifact_note
             summary = token.get("region_summary")
             if isinstance(summary, dict):
                 # Region-level summary computed from the delivered maps for
