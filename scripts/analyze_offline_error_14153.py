@@ -12,6 +12,7 @@ import glob
 import importlib.util
 import json
 import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
@@ -62,6 +63,71 @@ def write_csv(path: Path, rows: List[dict], fields: Optional[List[str]] = None):
                 flat[k] = json.dumps(v, ensure_ascii=False) if isinstance(
                     v, (dict, list)) else v
             w.writerow(flat)
+
+
+def write_fp8_per_image_csv(fp_cards: Dict[str, dict],
+                            order: Optional[List[str]] = None) -> List[dict]:
+    """Export every FP card to CSV (one row per sample).
+
+    §14.154 fix: the original literal used an outer-loop `sid` without a
+    comprehension, so only the last FP sample was written.  This helper keeps
+    the CSV in lockstep with `fp8_analysis.json`.
+    """
+    ids = list(order or fp_cards.keys())
+    rows = []
+    for sid in ids:
+        card = fp_cards[sid]
+        rows.append({
+            "sample_id": sid,
+            "dataset": card["dataset"],
+            "group": card["group"],
+            "label": card["label"],
+            "local_truth": card["local_truth"],
+            "image_path": card["image_path"],
+            "first_tool": card["first_tool"],
+            "order": card["order"],
+            "expert_calls": card["expert_calls"],
+            "model_turns": card["model_turns"],
+            "final_verdict": card["final_verdict"],
+            "final_local": card["final_local"],
+            "final_bbox": card["final_bbox"],
+            "adoption_turn": card["adoption_turn"],
+            "A_verdict_local": f"{card['arms']['A']['verdict']}/{card['arms']['A']['local']}",
+            "B_verdict_local": f"{card['arms']['B']['verdict']}/{card['arms']['B']['local']}",
+            "C_verdict_local": f"{card['arms']['C']['verdict']}/{card['arms']['C']['local']}",
+            "A_order": card["arms"]["A"]["order"],
+            "B_order": card["arms"]["B"]["order"],
+            "C_order": card["arms"]["C"]["order"],
+            "response_source": card["curated"]["response_source"],
+            "model_issue": card["curated"]["model_issue"],
+            "ab_summary": card["curated"]["ab_summary"],
+            "positive_pair_ids": [
+                item["sample_id"]
+                for item in card["curated"]["positive_pairs"]],
+            "mitigation": card["curated"]["mitigation"],
+        })
+    write_csv(OUT / "fp8_per_image.csv", rows)
+    return rows
+
+
+def regenerate_fp8_csv_only() -> int:
+    fp_cards = load_json(OUT / "fp8_analysis.json")
+    order = None
+    summary_path = ANALYSIS / "summary.json"
+    if summary_path.exists():
+        order = load_json(summary_path).get("fp8_ids")
+    rows = write_fp8_per_image_csv(fp_cards, order=order)
+    # Validate one-to-one consistency with the existing JSON cards.
+    by_id = {row["sample_id"]: row for row in rows}
+    assert set(by_id) == set(fp_cards), (set(by_id) ^ set(fp_cards))
+    for sid, card in fp_cards.items():
+        row = by_id[sid]
+        assert row["final_verdict"] == card["final_verdict"]
+        assert row["final_local"] == card["final_local"]
+        assert row["C_verdict_local"] == (
+            f"{card['arms']['C']['verdict']}/{card['arms']['C']['local']}")
+    print(f"regenerated fp8_per_image.csv with {len(rows)} rows")
+    return len(rows)
 
 
 def load_all():
@@ -1403,35 +1469,7 @@ def main():
                 "reasoning_excerpt": (t.get("reasoning") or "")[:600],
             })
     write_json(OUT / "fp8_analysis.json", fp_cards)
-    write_csv(OUT / "fp8_per_image.csv", [
-        {
-            "sample_id": sid,
-            "dataset": fp_cards[sid]["dataset"],
-            "group": fp_cards[sid]["group"],
-            "label": fp_cards[sid]["label"],
-            "local_truth": fp_cards[sid]["local_truth"],
-            "image_path": fp_cards[sid]["image_path"],
-            "first_tool": fp_cards[sid]["first_tool"],
-            "order": fp_cards[sid]["order"],
-            "expert_calls": fp_cards[sid]["expert_calls"],
-            "model_turns": fp_cards[sid]["model_turns"],
-            "final_verdict": fp_cards[sid]["final_verdict"],
-            "final_local": fp_cards[sid]["final_local"],
-            "final_bbox": fp_cards[sid]["final_bbox"],
-            "adoption_turn": fp_cards[sid]["adoption_turn"],
-            "A_verdict_local": f"{fp_cards[sid]['arms']['A']['verdict']}/{fp_cards[sid]['arms']['A']['local']}",
-            "B_verdict_local": f"{fp_cards[sid]['arms']['B']['verdict']}/{fp_cards[sid]['arms']['B']['local']}",
-            "C_verdict_local": f"{fp_cards[sid]['arms']['C']['verdict']}/{fp_cards[sid]['arms']['C']['local']}",
-            "A_order": fp_cards[sid]["arms"]["A"]["order"],
-            "B_order": fp_cards[sid]["arms"]["B"]["order"],
-            "C_order": fp_cards[sid]["arms"]["C"]["order"],
-            "response_source": fp_cards[sid]["curated"]["response_source"],
-            "model_issue": fp_cards[sid]["curated"]["model_issue"],
-            "ab_summary": fp_cards[sid]["curated"]["ab_summary"],
-            "positive_pair_ids": [p["sample_id"] for p in fp_cards[sid]["curated"]["positive_pairs"]],
-            "mitigation": fp_cards[sid]["curated"]["mitigation"],
-        }
-    ])
+    write_fp8_per_image_csv(fp_cards, order=fp_ids)
     write_csv(OUT / "fp8_candidates.csv", cand_rows)
     write_csv(OUT / "fp8_timeline_turns.csv", turn_rows)
     # positive pairs
@@ -1627,4 +1665,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--fp8-csv-only" in sys.argv[1:]:
+        regenerate_fp8_csv_only()
+    else:
+        main()

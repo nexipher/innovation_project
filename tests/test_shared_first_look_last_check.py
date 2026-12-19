@@ -226,12 +226,28 @@ def test_fast_last_check_still_does_not_enable_the_real_guard_when_off(tmp_path)
     assert result["final_verdict"].get("last_check_checks") is None
 
 
-def test_deep_last_check_off_skips_closing_gap(tmp_path):
-    result = _run(tmp_path, [CALL_TRUFOR, DEEP_UNCERTAIN_CITE_PROBE],
-                  last_check=False)
+def test_deep_last_check_off_skips_closing_gap_but_validation_runs(tmp_path):
+    fixed = (
+        '<reasoning>保留已有局部 Tampered，总体依据规则改为 Fake。</reasoning>\n'
+        '<verdict>{"verdict": "Fake", "whole_image_generation": "Uncertain", '
+        '"local_manipulation": "Tampered", "suspicious_regions": [], '
+        '"certainty": "Medium", "primary_evidence": ["trufor_expert"], '
+        '"synthesis": "局部 Tampered 成立，总体为 Fake。", '
+        '"report": "保留已测局部 Tampered 并修正总体为 Fake。"}</verdict>')
+    result = _run(tmp_path, [
+        CALL_TRUFOR, DEEP_UNCERTAIN_CITE_PROBE, fixed], last_check=False)
+    # No ordinary LAST CHECK / closing-gap note is emitted when the switch
+    # is off, but the independent final-label validation still ran.
     assert _notes(result) == []
     assert result["expert_call_count"] == 1
-    assert result["final_verdict"]["verdict"] == "Uncertain"
+    assert result["final_verdict"]["verdict"] == "Fake"
+    assert result["final_verdict"]["local_manipulation"] == "Tampered"
+    validation = result["final_verdict"]["verdict_validation"]
+    assert validation["status"] == "pass_after_correction"
+    feedback = [turn["value"] for turn in result["conversation"]
+                if turn["from"] == "user"
+                and "最终裁决一致性校验" in turn["value"]]
+    assert len(feedback) == 1
     metadata = json.loads(
         open(result["sft_data_path"], encoding="utf-8").read())["metadata"]
     assert metadata["preclose_checks"] == []

@@ -377,6 +377,9 @@ def main() -> int:
                 "verdict_validation": verdict.get("verdict_validation"),
                 "verdict_validation_failed": verdict.get(
                     "verdict_validation_failed"),
+                "turn_accounting": verdict.get("turn_accounting"),
+                "phase_extra_final_validation_turns": turn_counts.get(
+                    "extra_final_validation_turns"),
                 "coverage_check": verdict.get("coverage_check"),
                 "joint_verdict_issues": verdict.get("joint_verdict_issues"),
                 "candidate_adoption_audit_summary": audit.get("summary") or {},

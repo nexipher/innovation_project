@@ -93,62 +93,112 @@ def _state(tmp_path, responses):
     return fsm, str(path)
 
 
-def _coverage_notes(result):
+def _validation_notes(result):
     return [turn["value"] for turn in result["conversation"]
             if turn["from"] == "user"
-            and "LAST CHECK（深判证据覆盖复核）" in turn["value"]]
+            and "最终裁决一致性校验" in turn["value"]]
 
 
-def test_new_evidence_allows_the_same_conflict_to_be_reviewed_again(tmp_path):
+def test_same_conflict_is_revalidated_when_last_check_dedup_is_exhausted(
+        tmp_path):
+    fixed = (
+        '<reasoning>保留已有局部 Tampered，总体改为 Fake。</reasoning>\n'
+        '<verdict>{"verdict": "Fake", "local_manipulation": "Tampered", '
+        '"suspicious_regions": [], "certainty": "Medium", '
+        '"primary_evidence": ["trufor_expert"], '
+        '"synthesis": "局部 Tampered 决定总体 Fake。", '
+        '"report": "按一致性规则修正总体为 Fake。"}</verdict>')
     fsm, path = _state(tmp_path, [
         CALL_TRUFOR,
         _conflict_verdict("Real"),
-        CALL_PROBE,
         _conflict_verdict("Real"),
-        _conflict_verdict("Real"),
+        fixed,
     ])
     result = fsm.run(path, "Fake")
-    notes = _coverage_notes(result)
-    # First verdict + same conflict after a new measurement.
+    notes = _validation_notes(result)
+    # Two conflicting verdicts while budget remains -> two consistency
+    # feedbacks; ordinary LAST CHECK dedup cannot suppress the second one.
     assert len(notes) == 2
-    checks = [check for check in result["final_verdict"]["last_check_checks"]
-              if check.get("kind") == "coverage_review"]
-    assert len(checks) == 2
-    # The repeated third verdict is not fed back again; the unresolved
-    # conflict is recorded rather than silently rewriting the label.
-    assert result["final_verdict"]["verdict"] == "Real"
+    for note in notes:
+        assert "PROBE 低分仅减弱整图 AI 生成嫌疑" in note
+        assert "控制器不修改你的标签" in note
+    coverage_checks = [check for check in result["final_verdict"].get(
+        "last_check_checks", []) if check.get("kind") == "coverage_review"]
+    assert len(coverage_checks) == 1
+    assert coverage_checks[0]["merged_into_final_validation"] is True
+    validation = result["final_verdict"]["verdict_validation"]
+    assert validation["status"] == "pass_after_correction"
+    assert validation["extra_final_only"]["used"] is False
+    assert result["final_verdict"]["verdict"] == "Fake"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
-    unresolved = result["final_verdict"]["last_check_unresolved"]
-    assert unresolved and unresolved[0]["code"] == "overall_not_fake_with_local_tampered"
-    # §14.127 adds an independent final-label gate: the conflict is now
-    # rewritten until the turn budget, so the unresolved reason is
-    # budget_exhausted rather than LAST CHECK's same-evidence dedup marker.
-    assert unresolved[0]["reason"] == "budget_exhausted"
-    assert result["final_verdict"]["verdict_validation_failed"] is True
+    assert result["final_verdict"]["verdict_validation_failed"] is False
 
 
-def test_budget_exhausted_records_the_conflict_without_feedback(tmp_path, monkeypatch):
+def test_budget_exhausted_schedules_one_extra_final_only_correction(
+        tmp_path, monkeypatch):
     import state_machine.controller as controller_module
     monkeypatch.setattr(controller_module, "MAX_MODEL_TURNS", 2)
-    fsm, path = _state(tmp_path, [CALL_TRUFOR, _conflict_verdict("Uncertain")])
+    fixed = (
+        '<reasoning>保留已有局部 Tampered，依据规则总体应为 Fake。</reasoning>\n'
+        '<verdict>{"verdict": "Fake", "local_manipulation": "Tampered", '
+        '"suspicious_regions": [], "certainty": "Medium", '
+        '"primary_evidence": ["trufor_expert"], '
+        '"synthesis": "局部 Tampered 成立，总体为 Fake。", '
+        '"report": "保留已测局部 Tampered。"}</verdict>')
+    fsm, path = _state(tmp_path, [
+        CALL_TRUFOR,
+        _conflict_verdict("Uncertain"),
+        fixed,
+    ])
     result = fsm.run(path, "Fake")
-    assert _coverage_notes(result) == []
-    unresolved = result["final_verdict"]["last_check_unresolved"]
-    assert unresolved and unresolved[0]["code"] == "overall_not_fake_with_local_tampered"
-    assert unresolved[0]["reason"] == "budget_exhausted"
-    assert result["final_verdict"]["verdict"] == "Uncertain"
+    notes = _validation_notes(result)
+    assert len(notes) == 1
+    assert "唯一一次额外的 final-only" in notes[0]
+    validation = result["final_verdict"]["verdict_validation"]
+    assert validation["status"] == "pass_after_correction"
+    assert validation["extra_final_only"]["used"] is True
+    assert validation["extra_final_only"]["trigger_reason"] == (
+        "normal_turn_budget_exhausted_label_conflict")
+    assert result["model_turn_count"] == 3
+    assert result["expert_call_count"] == 1
+    assert result["final_verdict"]["verdict"] == "Fake"
+    assert result["final_verdict"]["local_manipulation"] == "Tampered"
+    assert result["final_verdict"]["turn_accounting"] == {
+        "normal_model_turns": 2,
+        "extra_final_validation_turns": 1,
+        "total_model_turns": 3,
+        "normal_turn_budget": 2,
+        "expert_call_count": 1,
+        "trigger_reason": "formal_verdict_label_conflict",
+        "extra_trigger_reason": (
+            "normal_turn_budget_exhausted_label_conflict"),
+        "verdict_validation_status": "pass_after_correction",
+    }
 
 
-def test_wording_change_does_not_reset_the_same_issue(tmp_path):
+def test_wording_change_does_not_reset_ordinary_last_check_dedup(tmp_path):
     fsm, path = _state(tmp_path, [
         CALL_TRUFOR,
         _conflict_verdict("Real"),
         _conflict_verdict("Real").replace(
             "局部存在编辑证据，但总体没有写成 Fake。",
             "同一处编辑证据仍然成立，只是这次换了说法。"),
-        _conflict_verdict("Uncertain"),
+        '<reasoning>保留局部 Tampered，总体改为 Fake。</reasoning>\n'
+        '<verdict>{"verdict": "Fake", "local_manipulation": "Tampered", '
+        '"suspicious_regions": [], "certainty": "Medium", '
+        '"primary_evidence": ["trufor_expert"], '
+        '"synthesis": "局部 Tampered 决定总体 Fake。", '
+        '"report": "按一致性规则修正总体为 Fake。"}</verdict>',
     ])
     result = fsm.run(path, "Fake")
-    # One issue under the same evidence; the wording and Real→Uncertain
-    # change do not create a second substantive feedback.
-    assert len(_coverage_notes(result)) == 1
+    notes = _validation_notes(result)
+    # Both formal conflicts receive the merged consistency feedback, but the
+    # other closing issues (LAST CHECK dedup by same evidence) are only
+    # attached to the first one.
+    assert len(notes) == 2
+    assert "同一份结案同时存在的其他结案问题" in notes[0]
+    assert "同一份结案同时存在的其他结案问题" not in notes[1]
+    assert result["final_verdict"]["verdict"] == "Fake"
+    assert result["final_verdict"]["local_manipulation"] == "Tampered"
+    assert result["final_verdict"]["verdict_validation"]["status"] == (
+        "pass_after_correction")
