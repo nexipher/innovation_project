@@ -1,0 +1,339 @@
+{
+ "issues": [
+  {
+   "issue_id": "I-01",
+   "category": "A",
+   "secondary_categories": [
+    "B"
+   ],
+   "problem": "finish_investigation 可绕过目标覆盖/证据状态检查直接进入正式裁决，LAST CHECK 仅事后补救；且 coverage issue 去重后允许同一未解决问题被接受",
+   "cases": [
+    "genimage__Midjourney__303_midjourney_198__q95（probe-only finish 两次，LAST CHECK 后不补测，local_uncertain_without_trufor 仍 synthesis completed/final local Uncertain）",
+    "34/60 首调 PROBE 后仅 1 次调用即 finish（其中 33/34 被 LAST CHECK 拉回补测）",
+    "2/60 首调 TruFor 后仅 1 次调用即 finish（columbia sub11/sub04 edited，均为强 TruFor 0.99+ 正确 Tampered，属合理提前结束）"
+   ],
+   "code_refs": [
+    "state_machine/controller.py:4040-4090（finish_investigation 无条件切换 verdict）",
+    "state_machine/controller.py:5773-5785（coverage issue_key 去重）",
+    "state_machine/controller.py:6517-6525（last_check_unresolved 但仅记录）",
+    "state_machine/controller.py:7814-7824（仅 verdict_validation_failed 等 skip）",
+    "utils/coverage.py:188-262（overall schema coverage 未检查 Uncertain+未测整体；local uncertain 重复可绕过）"
+   ],
+   "reason": "提示虽说局部独立调查，但控制器允许 finish 在所有目标未测/仍有 Uncertain 时直接进入 verdict；LAST CHECK issue 以 evidence_key 去重，模型重复同一 finish 后不再发送反馈，导致 Midjourney303 的未测量局部最终被接受且 synthesis 正常完成。",
+   "suggestion": "A：在进入正式裁决前增加客观可验证的 finish 门控/记录（不要求改标签，只要求未测目标写明确理由或补测）；LAST CHECK 的未解决 issue 不应因重复输出而静默接受，至少标记 invalid/需强制补测或记录失败；更严禁在 coverage_check.status=failed 且未解决时静默 synthesis completed。",
+   "priority": "P0"
+  },
+  {
+   "issue_id": "I-02",
+   "category": "A",
+   "secondary_categories": [
+    "B",
+    "C"
+   ],
+   "problem": "最终标签冲突一致性门在 turn_budget 边界耗尽，LAST CHECK coverage rewrite 与最终 validation feedback 重复消耗裁决轮次，无预留纠正轮/安全降级",
+   "cases": [
+    "columbia__canong3_kodakdcs330_sub_13__edited（4 次 formal verdict，turn9 budget_exhausted，validation_failed=true，synthesis skipped_invalid_verdict）",
+    "B 同类失败 3 例：columbia sub19 edited、Glide、eb016 original（均 Uncertain/Tampered + budget_exhausted）"
+   ],
+   "code_refs": [
+    "state_machine/controller.py:6415-6465（final validation gate，仅在 model_turn_count<turn_budget 时重写，否则 failed budget_exhausted）",
+    "state_machine/controller.py:5773-5785 / 5930-5970（LAST CHECK coverage review 可在最终 validation 前消耗 rewrite 轮）",
+    "state_machine/controller.py:7814-7824（verdict_validation_failed -> synthesis skipped_invalid_verdict）"
+   ],
+   "reason": "sub13 先因 coverage_review 触发纯重写（turn4）与 closing_gap 返回补测（turn5-7：probe），再用两轮 formal verdict（turn8/9）；turn9 才触发 final validation，已无模型轮次，直接记 budget_exhausted。一致性检查本身检测正确，但执行顺序/预算未给硬约束纠正留额度。",
+   "suggestion": "A：为最终一致性校验预留专用纠正轮（或在进入 LAST CHECK 前优先结算 hard consistency gate）；若预算耗尽仍冲突，应定义明确安全降级/无效裁决处理（例如降级为 Uncertain/Uncertain 或标记需人工复核，而不是保留非法组合并跳过 synthesis）；避免同一标签冲突被 coverage_review 与 final validation 重复计费。",
+   "priority": "P0"
+  },
+  {
+   "issue_id": "I-03",
+   "category": "A",
+   "secondary_categories": [
+    "C"
+   ],
+   "problem": "候选区域 grounding 只要求 suspicious_regions 引用局部 evidence_id；evidence_id 回退匹配不校验 bbox 重叠/高响应，非强候选可用视觉叙述通过 LAST CHECK 重写",
+   "cases": [
+    "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95（最终 bbox [580,130,900,550] 与 PIM 高响应 c1 [141,634,628,892] 及 TruFor c4/c5 均不重叠，请求区域 PIM 为零响应，但仍以 evidence_id 回填通过）",
+    "state_machine/controller.py:391-405（_cited_local_candidates evidence_id 回退匹配全部候选）",
+    "columbia sub13 edited 之外多个非强候选/弱同区在 LAST CHECK 后维持 Tampered（62b、dfe5、016 original）"
+   ],
+   "code_refs": [
+    "state_machine/controller.py:391-405（_cited_local_candidates）",
+    "state_machine/controller.py:710-744（tampered_without_local_region / tampered_without_strong_candidate）",
+    "state_machine/controller.py:5586-5610（非强候选只发 rewrite_only 提示，不强制改变）"
+   ],
+   "reason": "9e37 最终区域 [580,130,900,550] 对 PIM 实际高响应/请求区域与 TruFor 候选的最大 IoU 为 0 或极低，但最终 region 同时引用 E-f39d（PIM）/E-2a76（TruFor），evidence_id 回退把所有同证据候选都视作 cited，tampered_without_local_region 通过；local_closing 仅提示 tampered_without_strong_candidate，模型用视觉叙述重写即被接受。",
+   "suggestion": "A：grounding 检查应同时验证最终 bbox 与 cited candidate/实际高响应区域的位置重叠或 PIM requested/high response 一致性，不应仅凭 evidence_id 集合匹配所有候选；非强候选且最终 bbox 无任何同区高响应时，应拒绝/要求降级（或标为人工复核），而不是只改写文字即可通过。",
+   "priority": "P0"
+  },
+  {
+   "issue_id": "I-04",
+   "category": "A",
+   "secondary_categories": [
+    "B"
+   ],
+   "problem": "缺少可见水印/非内容结构与候选 bbox 的客观核验；水印强候选可被采纳，且模型可文本否认可见水印",
+   "cases": [
+    "eb_gen_081_ostrich__original（c1 强 TruFor 0.873/0.805 + PIM 0.902 正落在右下角 Parti ImagenSR 水印；模型 planning 已提到水印但仍采纳）",
+    "eb_gen_026_bird__original（c2 TruFor 0.889/0.656 + PIM 0.818 落在右下角 Imagen 水印；最终文本称无水印）",
+    "eb_gen_016_letter_style_real__original（c1 0.896/0.655 落在 Imagen 水印；模型把水印当编辑）"
+   ],
+   "code_refs": [
+    "state_machine/candidate_policy.py:135-157（水印排除仅靠自然语言提示，无客观检测）",
+    "state_machine/controller.py:650-744（_local_closing_gap 不检查实际结构/水印）",
+    "mllm/message_builder.py:1532-1550（synthesis 提醒不得把水印当编辑，但生成时未受约束）"
+   ],
+   "reason": "控制器/提示词目前全靠 MLLM 自己识别水印并写排除依据；模型在 081 初始观察已识别水印，仍因强 TruFor+同区规则采纳；在 026/016 直接漏识/误把水印当后期添加。没有任何客观步骤验证候选是否落在水印/logo 区域。",
+   "suggestion": "A/B：工程侧可接入离线水印/文字检测或记录模型自述的水印位置并在候选核验阶段强制比对；提示侧加入显式“若候选与可见水印/logo/时间戳重叠，必须排除该候选，生成器水印不是局部编辑；不得只凭无可见水印这句话否认实际水印”；把 EditBench original 水印案例加入 few-shot/说明。",
+   "priority": "P1"
+  },
+  {
+   "issue_id": "I-05",
+   "category": "B",
+   "secondary_categories": [
+    "C"
+   ],
+   "problem": "深判 CN_DEEP 证据融合文本允许非强同区‘有效响应可相互加强（不要求最高分档）’且 PIM 独立强响应可独立支持 Tampered，缺少‘非强不能仅凭无反证升级’约束；与 legacy CN 的谨慎规则不一致",
+   "cases": [
+    "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95（TruFor 0.840/0.474 + PIM 0.853，IoU 0.722，非强双专家升级为 Tampered；A/B 正确 Not tampered）",
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95（PIM 独立强 0.925 在自拍前景手臂，TruFor 无同区支持，升级 Tampered；A/B 正确 Not tampered）",
+    "mnw__Fake__ByteDance_Seedream_v4...dfe536...（PIM 0.955 + TruFor 0.719/0.337，IoU 0.412 合并升级，B 已 FP/A 避免）",
+    "正例 tradeoff：eb_gen_081_ostrich__edited（非强同区 c1 .746/.474 + PIM .804，真实编辑）、eb016_edited（.786/.432 + .810，真实花朵插入）与 63067_edited（PIM-only 强 .941，真实头盔编辑）"
+   ],
+   "code_refs": [
+    "state_machine/candidate_policy.py:131-157（CANDIDATE_EVIDENCE_POLICY_CN_DEEP，尤其 144-149 行 PIM 独立强/同区有效互证不要求最高分档）",
+    "state_machine/candidate_policy.py:101-124（legacy CN 有‘没有找到自然结构解释不能把弱证据升级为强证据’，CN_DEEP 未保留该句）",
+    "state_machine/evidence_tokenizer.py:819-838（candidate note 同样允许 non-strong + valid evidence；strong candidate 只是标记）",
+    "mllm/message_builder.py:490-560（DEEP_PIM_GUIDANCE 允许强 PIM 独立支持）"
+   ],
+   "reason": "CN_DEEP 为了改善 §14.151 的采纳，显式削弱了强档门槛（同区有效可加强、不要求最高分档；PIM 强独立支持）但没有同时加入‘双非强/无具体内容正证不得升级’的防线；模型在 62b/dfe5/Firefly 正好利用这些句子过度采纳。若简单改成‘非强一律拒绝’，会损失 eb081/eb016 edited 等真实编辑正例（见 tradeoff），说明需要条件化/语义化而非再堆一条绝对阈值。",
+   "suggestion": "B（小幅）：在 CN_DEEP 精确补回反例约束——非强双专家或 PIM-only 强候选仅凭‘没有同区反证’不足以升级；必须同时满足至少一项强档或提供具体可见内容编辑正证（不是泛自然/无痕迹）。不要重复 §14.144/§14.150 整体改写全部提示词的做法；保留已有效的强同区/水印排除片段，只针对该冲突句做最小修改并做 16 图回归。",
+   "priority": "P1"
+  },
+  {
+   "issue_id": "I-06",
+   "category": "B",
+   "secondary_categories": [
+    "C"
+   ],
+   "problem": "停止/双目标提示内部冲突：‘两个问题均需独立调查’ vs ‘no requirement to measure both dimensions or call PIM’，且 finish 允许目标未测仅说明理由",
+   "cases": [
+    "genimage__Midjourney__303_midjourney_198__q95（probe 后两次 finish，local Unmeasured，最终 local Uncertain）",
+    "mnw__Real__DIV2K_valid_HR__0824__q95（local trufor+pim 两次后直接 finish，probe 从未调用；最终 Uncertain/Uncertain）",
+    "genimage__Real__9e373e39...（无 probe，local 误判 Tampered）；genimage__Real__3aac7d1b...（无 probe，final Uncertain/Uncertain）",
+    "34/60 首调 PROBE 后仅 1 次调用即 finish；24/60 首裁前无局部测量却给明确局部标签；19 条 continue_needed_but_finished 审计"
+   ],
+   "code_refs": [
+    "mllm/message_builder.py:1057-1077（_INVESTIGATION_STRUCTURE_B 允许无有效测量仍停止 + _INVESTIGATION_RULE_1 ‘no requirement to measure both dimensions or call PIM’）",
+    "mllm/message_builder.py:467-480 / 1026-1034（首调局部/双目标用户请求）",
+    "utils/coverage.py:218-262（只检查 Real+未测整图/local definite 或 uncertain+未测局部；不检查 Uncertain 总体+未测整图）",
+    "mllm/message_builder.py:736-750（RULES 说若 unresolved question material 且 tool 可用应调用，但允许 single-tool conclusion）"
+   ],
+   "reason": "用户请求要求两个目标独立调查，但调查阶段规则明确无最低调用数与无测量两维义务；finish 结构允许目标未测带理由停止；覆盖检查又漏掉 overall=Uncertain 且未测整图的情况，造成 0824/3aac 等 local-only 停止无人拦截，以及 34 次 probe-only premature finish 尝试。Midjourney 的重复 finish 还因 issue 去重被接受。",
+   "suggestion": "B：统一停止语义——保留‘强局部证据充分时可不调 PIM/PROBE’的合理提前结束（如 2 例单 TruFor edited 0.99），但将‘至少一个目标完全未测且可调用’与‘已知强证据足够’区分；明确局部未测不能写成 Not tampered/未调查，且 finish 理由必须逐项说明每个未测目标；去掉或限定 no requirement to measure both dimensions。工程侧对 Uncertain 且整图未测同样触发 coverage 提示。",
+   "priority": "P0"
+  },
+  {
+   "issue_id": "I-07",
+   "category": "C",
+   "secondary_categories": [
+    "B"
+   ],
+   "problem": "模型对极低 PROBE 与局部 Tampered→Fake 规则的指令遵循失败：反复以 PROBE 低分否决总体 Fake，导致标签冲突/预算耗尽",
+   "cases": [
+    "columbia__canong3_kodakdcs330_sub_13__edited（PROBE 6.3e-05，TruFor 0.946/0.924 + PIM 0.927 同区 IoU 0.878；4 次 formal verdict Uncertain/Tampered，引用规则后仍写‘无法改为 Fake’，validation_failed budget_exhausted）",
+    "B 3 例同型失败（sub19 edited、Glide、eb016 original）；C eb016 original B失败C仍FP"
+   ],
+   "code_refs": [
+    "state_machine/candidate_policy.py:85-88（when local Tampered, overall MUST Fake）",
+    "mllm/message_builder.py:765-782（明确 MUST Fake / do not write overall Uncertain while local Tampered）",
+    "mllm/message_builder.py:1520-1525（PROBE 低分但局部编辑支持时，总体为假依据是局部编辑）",
+    "state_machine/controller.py:638-648（_final_validation_feedback 再次明确规则）"
+   ],
+   "reason": "提示词与反馈至少 5 处明确规则，模型仍把 PROBE 低分当总体 Fake 的否决项，并忽略‘局部 Tampered 足以支持 Fake、PROBE 低分与局部编辑兼容’。这是模型自身规则理解/组合推理与指令遵循缺陷（C），不是信息不足；但长提示中重复规则、局部/总体措辞可能稀释关键硬约束（B 次要）。",
+   "suggestion": "C：SFT 需要专门正反例监督这个推理链（低 PROBE+强局部 Tampered→最终 Fake；仅当局部 Tampered 证据被具体反证降级时才改 Uncertain/Not tampered），监督输出为 formal verdict 前的 reasoning+JSON 及 validation 纠正轮。B：在正式裁决 schema/系统提示末尾放简短硬规则提醒（不要继续加长全文），并确保反馈直接引用该条。A：见 I-02 预留纠正轮/安全降级。",
+   "priority": "P0"
+  },
+  {
+   "issue_id": "I-08",
+   "category": "C",
+   "secondary_categories": [
+    "B"
+   ],
+   "problem": "模型跨区证据混用/坐标错配与视觉幻觉：在专家未支持区域以视觉叙述采纳 Tampered；把区外高响应说成与请求区域内容相关",
+   "cases": [
+    "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95（请求 bbox 标为黄椅实际覆盖白椅；PIM 高响应在黄椅/区外；TruFor 非强；仍凭‘黄椅悬浮’视觉判 Tampered，最终区域无任何工具高响应）",
+    "eb_gen_026_bird__original（PIM 请求中央鸟形，未确认；最终用水印 c2 强候选但文本称无水印）",
+    "mnw__Fake__Adobe_Firefly...（忽略手臂自然内容，PIM-only 独立强当编辑）"
+   ],
+   "code_refs": [
+    "state_machine/candidate_policy.py:148-152（不同区分别评价、禁止区域外峰值当请求区证据）",
+    "mllm/message_builder.py:490-520（PIM 证据说明）",
+    "state_machine/evidence_tokenizer.py:873-874（pim_region_check 已投递 requested/actual/independent，模型仍有上述误用）"
+   ],
+   "reason": "证据投递已给 model pim_region_check（请求区均值≈0.0019/0高响应）、TruFor 非强候选与原图 crop/heatmap，但模型在视觉叙述与工具证据冲突时选择视觉‘悬浮椅子’推断，并错配坐标。说明是模型空间 grounding/证据整合能力不足，而非投递缺失（B 仅文本强调可更明确）。",
+   "suggestion": "C：SFT 正反例应监督每轮局部证据解释：准确引用 bbox、区分请求区域/区外独立候选/峰值，当两工具均不在最终区域高响应时禁止 Tampered；训练空间坐标一致性与‘工具非支持→Uncertain/Not tampered’行为。",
+   "priority": "P1"
+  },
+  {
+   "issue_id": "I-09",
+   "category": "C",
+   "secondary_categories": [
+    "B",
+    "D"
+   ],
+   "problem": "模型对强 TruFor 证据的选择性采纳/校准不一致：同为强候选，SD15/水印接受、eb70/e283 真实图以‘画面自然’拒绝且不调 PIM；对非强同区按情境选择性升级",
+   "cases": [
+    "genimage__SD15__836...（强 TruFor 0.776/0.650 接受→FP）vs genimage__Real__eb70b946...（0.773/0.858 拒绝→正确 Not tampered，无 PIM）、genimage__Real__e283...（0.780/0.857 拒绝→正确）",
+    "eb70/e283 最终文本以企鹅/岩石自然、无可见痕迹否决强响应，与提示‘画面自然不是具体同区反证’相悖但反而避开 FP",
+    "mnw__Real__DIV2K_valid_HR__0808（TruFor 0.833/0.363 低可靠，拒绝且 LAST CHECK 建议 PIM 后仍不调）"
+   ],
+   "code_refs": [
+    "state_machine/candidate_policy.py:141-146（强 TruFor 响应+高可靠性且无具体反证可独立支持；画面自然/无痕迹不是反证）",
+    "state_machine/controller.py:5500-5550（LAST CHECK local_closing 仅在已测局部且某些 issue 时触发）",
+    "mllm/message_builder.py:530-560（仅可见结构可解释热区）"
+   ],
+   "reason": "规则要求强可靠 TruFor 在无具体可见结构反证时支持 Tampered，但模型对 eb70/e283 用‘自然外观/无可见痕迹’当作反证（违反提示）而得到正确结果；对 SD15/水印则严格遵守强档规则却产生 FP。说明模型并未真正执行统一证据标准，而是依赖主观自然感，导致规则不可预期。",
+   "suggestion": "C：SFT 需要用成对反例/正例训练‘强候选但位于正常生成/自然对象’与‘强候选位于真实编辑’的区分；如果保留强档可独立规则，应训练模型在无具体可见结构反证时保持一致，或引入 PIM 复核边界强候选。B：可考虑在提示中补充‘自然/无可见痕迹既不是反证也不是支持；不能选择性用自然性否决强候选’，但已有类似句，避免重复堆叠。",
+   "priority": "P2"
+  },
+  {
+   "issue_id": "I-10",
+   "category": "C",
+   "secondary_categories": [
+    "B"
+   ],
+   "problem": "已有充分证据仍进行价值有限的补测：11 例在强 TruFor 候选已出现后仍调用 PIM，其中多例 PIM 仅同区确认/未改变结论或未解决真实缺口",
+   "cases": [
+    "11 例强 TruFor 后调 PIM：44747 edited、41587 edited、sub19 edited、sub18 edited、sub13 edited、eb081 original/edited、eb026 original/edited、eb016 original、024 original（详见 summary strong_before_pim）",
+    "41587 edited/sub19 edited 强 TruFor 0.877/0.777、0.988/0.981 已足够仍调 PIM；sub13 强 TruFor+PIM 后仍缺 PROBE；eb081 original 强 TruFor 后调 PIM 只强化错误"
+   ],
+   "code_refs": [
+    "mllm/message_builder.py:736-750（RULES 允许单工具结论；未强制 PIM）",
+    "state_machine/candidate_policy.py:143-146（强 TruFor 可独立支持，无需先肉眼可见）",
+    "mllm/message_builder.py:490-520（PIM 引导强调独立候选/同区确认但未要求必要时才调）"
+   ],
+   "reason": "提示已明确不要求全部调用、强 TruFor 可独立支持，但模型仍出于‘确认完整性’调用 PIM；这部分属于 C（自主成本价值判断不足），不是控制器强制。",
+   "suggestion": "C（SFT 可选）：以强 TruFor 已足够且 PIM 仅同区重复为例，训练在强候选充分时直接 finish 的停止行为；保留真实需要 PIM 的案例（如 TruFor 非强/可靠性低、水印需要独立候选、PIM 定位改善 67476）作正例。",
+   "priority": "P3"
+  },
+  {
+   "issue_id": "I-11",
+   "category": "D",
+   "secondary_categories": [
+    "C"
+   ],
+   "problem": "专家能力/数据局限：水印、生成人脸/前景身体、自然显著物体、真实照片结构在 TruFor/PIM 上产生高响应；EditBench original 自带生成水印但局部真值为 Not tampered",
+   "cases": [
+    "水印：eb081/026/016 original（TruFor .873/.889/.896，PIM 同区或合并 .818-.902）",
+    "生成前景/人脸：Firefly 手臂 PIM .925、dfe5 人脸 PIM .955、SD15 镜框 TruFor .776/.650",
+    "自然主体：62b 鲸鲨 TruFor .840/.474+PIM .853（IoU .722）、9e37 黄椅 PIM .817、0808/0858 真实照片 TruFor 弱高响应"
+   ],
+   "code_refs": [
+    "state_machine/candidate_policy.py:100-105（强档固定阈值）",
+    "states/experts not modified by §14.153（experts/trufor.py, experts/pim.py）",
+    "state_machine/candidate_regions.py:39-46（候选 bbox/掩码定义）"
+   ],
+   "reason": "这些高响应并非模型数值误读，而是检测器对水印/生成伪影/显著物体的固有响应或数据标签边界（EditBench original 生成水印属于原图而非局部编辑）。仅靠提示/SFT不能消除检测器本身的误报分布，至少需要接受 abstain/人工复核或改进专家校准/水印抑制。",
+   "suggestion": "D：保留为专家局限/数据边界：在评测中区分 edit-bench watermark 与真实编辑；对水印区域可考虑专家后处理/掩膜（需另开受控实验，本轮不改专家）；SFT 只能教模型结合图像内容拒绝这些高响应，不可把专家输出当标签。不要重复尝试通过提示阈值/强制三专家解决专家误报（§14.144/14.147/14.150 已证伪）。",
+   "priority": "P2"
+  },
+  {
+   "issue_id": "I-12",
+   "category": "A",
+   "secondary_categories": [],
+   "problem": "记录/可观测性缺口：正式裁决/复核单独耗时未记录；评价需依赖外部离线脚本才能发现标签冲突/停止矛盾",
+   "cases": [
+    "A/B/C 60图均无 formal_verdict_elapsed_s/review_elapsed_s 字段（§14.152 报告已注）；C full60 19 条文字-动作矛盾与 sub13 4次 formal verdict 仅在 trace/records 离线重建"
+   ],
+   "code_refs": [
+    "state_machine/controller.py:3500-3600（phase 统计字段未含分阶段 elapsed）",
+    "§14.152 analysis/run_provenance.json 与 report.md §4.1（字段可用性）"
+   ],
+   "reason": "控制器只记录 investigation_elapsed_s/synthesis_elapsed_s/total；last_check/formal verdict 的轮次/时间未单独落盘，导致线上质量/成本审计需要事后解析 trace；本轮无法给出正式裁决/复核分阶段耗时。",
+   "suggestion": "A（低成本工程修复）：记录每个 phase/context 的 elapsed_s、turn 数、validation/retry 次数；将 last_check_unresolved/verdict_validation_failed 作为明确观测指标输出；不影响模型行为。",
+   "priority": "P2"
+  }
+ ],
+ "prior_attempts": [
+  [
+   "§14.144 深判局部裁决语义统一",
+   "减少局部弃权但局部 Tampered 检出 12→8/18、IoU 下降、总体 53→49，证明仅重写语义/强候选措辞会使模型整体更保守或更激进，不能解决专家误报/采纳校准。"
+  ],
+  [
+   "§14.146 调查-裁决阶段分离",
+   "总体 14→13、成本上升、LAST CHECK 补测反增；阶段协议本身不能阻止首位专家后过早 finish。"
+  ],
+  [
+   "§14.147 双调查目标与结束策略",
+   "全60复测 §14.149 显示机械三专家仍 90%、标签冲突3例；强制/细化 finish 文本未减少成本或提升判断。"
+  ],
+  [
+   "§14.148 PIM 必要性离线分析",
+   "指出机械 PIM 比例高、理由常非具体；但仅离线建议未改变运行时。"
+  ],
+  [
+   "§14.150 首调/停止优化",
+   "局部首调倾向提升、部分停止/审计改善，但局部检出/FP/IoU/both 明显退化，LAST CHECK 被动补测上升；说明只调提示/首调不能兼顾召回与精确。"
+  ],
+  [
+   "§14.151 局部证据采纳与融合+审计修复",
+   "强 TruFor/双专家采纳率、IoU 提升，但全60 C 未编辑局部FP 8/42（A3/B6）、新增水印/自然/PIM-only FP，且仍有 validation failure/提前 finish；进一步加长提示可能稀释硬约束。"
+  ],
+  [
+   "§14.152 完整60评测",
+   "确认 C 相比 B 总体/局部/both/IoU/采纳提升但相对 A 总体/局部仍退化；8 FP、1 validation failure、19 审计矛盾、24/60 首裁前无局部测量却给明确局部。"
+  ]
+ ],
+ "sft_plan": [
+  {
+   "sft_id": "S-01",
+   "target_issue": "I-07 低 PROBE 与局部 Tampered→Fake 标签冲突",
+   "positive_examples": "低/中 PROBE（含 <0.2）+ 强同区局部 Tampered（TruFor≥0.75且可靠性≥0.60 或双专家同区/局部编辑证据充分）→ reasoning 明确 PROBE 低分只削弱整图生成嫌疑、不否决局部编辑；verdict=Fake, local=Tampered；suspicious_regions 保留真实候选 bbox/evidence_id。可用其他生成/编辑任务的独立证据构造，不把原60/200纳入训练。",
+   "negative_examples": "模型把低 PROBE 当总体 Fake 否决，固定输出 Uncertain/Tampered、重复同样理由拒绝修正；或把低 PROBE+弱局部证据错升为 Tampered。配对正例还包括局部 Tampered 被具体同区反证排除时应降级局部与总体，而不是机械套 Fake。",
+   "supervise_turns": "局部证据返回后的 planning/reasoning；首次 finish_investigation；正式 verdict 的 reasoning+JSON；validation 纠正轮（当最终反馈指出 local_tampered_overall_not_fake 时，下一轮输出必须合法）。",
+   "desired_behavior": "把局部 Tampered 与总体 Fake 的逻辑蕴含当硬约束，同时完整识别 PROBE 低分与真实拍摄后局部编辑兼容；若不同意局部 Tampered 必须以具体同区反证降级局部，而不是用低 PROBE 否决。",
+   "do_not_learn": "不要学习在每轮机械添加规则复述或冗长套话；只监督关键推理与正确标签。",
+   "priority": "P0"
+  },
+  {
+   "sft_id": "S-02",
+   "target_issue": "I-05/I-08/I-09/I-11 局部证据采纳、跨区融合与专家误报校准",
+   "positive_examples": "（a）真实编辑且专家同区强候选：双强同区（44747/sub19/41587 类）、单 TruFor 强（sub04/sub11 类）、PIM-only 强真实替换（63067 类但需内容证据）、非强同区真实花朵插入（eb016_edited 类，需可见内容正证）；（b）弱/非强证据正确转 Uncertain/Not tampered（62b/dfe5/Firefly/eb70/e283 类）；（c）水印/非目标结构强候选正确排除但保留其他独立内容候选（eb081/eb026 edited 类）。",
+   "negative_examples": "（a）强候选落在可见水印/logo/时间戳区域却采纳 Tampered（081/026/016 original 类）；（b）PIM-only 强响应落在生成图正常前景手臂/人脸/自然主体（Firefly/dfe5/62b 类）；（c）请求区域 mean≈0/高响应为0，却用区外峰值/PIM 独立候选替代请求区域并声称同区（9e37 类）；（d）两非强候选仅凭‘无反证’升级 Tampered（62b 类）；（e）把 PIM peak/高响应占比当成 PIM 强档（016 original 类）。",
+   "supervise_turns": "每次 TruFor/PIM 返回后的第一轮 planning 或 reasoning（证据解释）；finish_investigation 的停止理由；正式 verdict 的 suspicious_regions/bbox 与 reasoning；LAST CHECK 反馈后的重写轮。",
+   "desired_behavior": "准确读取 own-region 响应/可靠性/strong_candidate/per_source/overlap/pim_region_check；区分请求区域、区外独立候选与全图峰值；最终 bbox 必须对应实际被采纳的同区证据；强同区/真实内容证据可采纳，非强、无同区、自然生成伪影、水印/结构可解释、先验（普通手臂/人脸/鲸鲨身体）应拒绝或 abstain；不因‘画面自然/无痕迹’否决强专家证据，也不因‘无反证’升级弱证据。",
+   "do_not_learn": "不要把专家输出机械映射为标签；不要学习未经验证的编辑过程/水印添加等措辞；不要用测试集样本及其近重复图。",
+   "priority": "P1"
+  },
+  {
+   "sft_id": "S-03",
+   "target_issue": "I-01/I-06 停止条件、双目标覆盖与主动补测",
+   "positive_examples": "（a）合理提前结束：强 TruFor（sub04/sub11 类）或明确整图+局部证据充分时直接 finish 并说明两个目标状态；（b）应先补测再 finish：仅 PROBE 测完 local 未测且可调用时 call TruFor/PIM，而非先 finish；仅 local 证据且 overall 未知 (0824 类) 可调用 PROBE 或明确说明为何不需要；TruFor 非强/可靠性低且局部疑点未解时主动选 PIM；TruFor 已强且充分时不机械调 PIM。",
+   "negative_examples": "（a）首调 PROBE 后无局部测量就 finish（Midjourney303 类）或重复相同 finish 忽略 LAST CHECK；（b）局部 TruFor+PIM 不一致仍无 PROBE 直接 finish（0824/3aac 类）；（c）强 TruFor 已足够仍为补全调 PIM（11 例强 TruFor 后 PIM 类）；（d）文字称‘局部尚未测量/仍需确认’却输出 finish_investigation 或 verdict（19 条审计事件）。",
+   "supervise_turns": "finish_investigation 动作输出及其 reason；首个专家返回后下一步动作（call vs finish）；LAST CHECK 返回调查后的下一轮动作；不应监督隐藏思维链，只监督公开 planning/reasoning 与动作标签。",
+   "desired_behavior": "以‘仍有具体未解决疑点且剩余专家能提供新信息’为继续条件；finish reason 逐项说明整体/局部状态与未测原因；需要局部测量且可调用时主动调用；强证据充分时停止，不为工具完整而补测；动作与文本一致。",
+   "do_not_learn": "不要学习把所有专家都调用才算完成，也不要学习在无具体疑点时因 LAST CHECK 压力机械补测。",
+   "priority": "P0"
+  },
+  {
+   "sft_id": "S-04",
+   "target_issue": "I-08 空间坐标/引用一致性与跨区证据",
+   "positive_examples": "模型把视觉 Suspected Region 坐标与候选 bbox 对齐（强同区 44747/sub19、单强 sub04/sub11）；PIM 区外独立候选被单独评价且最终 bbox 采用实际高响应区域（Firefly 类若为真实编辑时应指向正确区域）；watermark 等可见结构正确排除。",
+   "negative_examples": "9e37：Suspected Region 标成黄椅却用白椅 bbox、PIM 高响应在区外却当作内容相关支持、最终 bbox 无高响应；eb026 original：把水印区域 c2 说成无水印；024 edited：把 TruFor 图级0.5006当局部响应（§14.152 misref案例）",
+   "supervise_turns": "首轮 planning 的 Suspected Region；TruFor/PIM 返回后的证据解释；最终 verdict 的 suspicious_regions（bbox/evidence_id）与 reasoning。",
+   "desired_behavior": "保持视觉区域、专家 bbox 与最终 suspicious_regions 一致；禁止用 evidence_id 回填或区外候选支撑最终区域；引用数值严格对应 own-region 均值/可靠性/peaks。",
+   "do_not_learn": "不要学习仅在文本中修正坐标而不改动作/最终 bbox 的敷衍重写。",
+   "priority": "P1"
+  },
+  {
+   "sft_id": "S-05",
+   "target_issue": "I-11 专家局限不应强行交给 SFT 学习",
+   "positive_examples": "模型对已知专家易误报区域（水印/生成人脸/手臂/自然大物体）保持 Uncertain 或要求更强独立证据的正例；对真实编辑保持 Tampered 的正例。",
+   "negative_examples": "引用专家高响应但无内容证据直接下结论的正/负例配对。",
+   "supervise_turns": "证据解释与最终 verdict；不监督专家原始分数生成（不是 SFT 目标）。",
+   "desired_behavior": "学会基于多证据与内容合理性校准采纳，而不是修正检测器本身；专家高响应不是标签。",
+   "do_not_learn": "不要尝试通过 SFT 改专家模型输出或记忆测试图的水印位置。",
+   "priority": "P2"
+  }
+ ]
+}

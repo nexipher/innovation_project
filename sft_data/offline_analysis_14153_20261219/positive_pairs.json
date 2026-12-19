@@ -1,0 +1,2830 @@
+{
+ "autosplice__44747__edited": {
+  "sample_id": "autosplice__44747__edited",
+  "dataset": "AutoSplice",
+  "group": "subtle",
+  "label": "Fake",
+  "local_truth": "Tampered",
+  "final_verdict": "Fake",
+  "final_local": "Tampered",
+  "order": [
+   "probe",
+   "trufor",
+   "pim"
+  ],
+  "final_bbox": [
+   641,
+   370,
+   887,
+   544
+  ],
+  "final_regions": [
+   {
+    "bbox": [
+     641,
+     370,
+     887,
+     544
+    ],
+    "scope": "local_candidate",
+    "reason": "TruFor 和 PIM 均返回强响应候选，且区域高度重叠，支持局部 Tampered",
+    "evidence": [
+     "E-aecf59fad5",
+     "E-abb78762e8"
+    ]
+   }
+  ],
+  "best_candidate": {
+   "candidate_id": "c1",
+   "bbox": [
+    641,
+    370,
+    887,
+    547
+   ],
+   "sources": [
+    "pim",
+    "trufor"
+   ],
+   "evidence_ids": [
+    "E-abb78762e8",
+    "E-aecf59fad5"
+   ],
+   "trufor_response": 0.903044,
+   "trufor_reliability": 0.81424,
+   "pim_response": 0.918163,
+   "mean_response": 0.918163,
+   "reliability": 0.814885,
+   "is_strong": true,
+   "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "trufor_strong": true,
+   "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+   "pim_strong": true,
+   "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "dual_same_region": true,
+   "overlap_bbox": [
+    641,
+    375,
+    883,
+    544
+   ],
+   "overlap_iou": 0.897541,
+   "overlap_trufor_reliability": 0.814775,
+   "merge_iou": null,
+   "area_fraction": 0.024821,
+   "cited_in_final": true,
+   "cited_region_bboxes": [
+    [
+     641,
+     370,
+     887,
+     544
+    ]
+   ],
+   "adopted_as_tampered": true,
+   "outcome_class": "strong_adopted_tampered",
+   "discussion_segments": [
+    "TruFor 返回图级异常分数 0.9973（图级异常信号很强），主要候选 c1（bbox [641, 370, 887, 544]）响应 0.903（区域响应很强），同区可靠性 0.814（高），满足强候选标准（响应≥0.75 且可靠性≥0.60）",
+    "PIM 返回主要候选 c1（bbox [641, 375, 883, 547]）响应 0.918（区域响应很强），与 TruFor 候选区域高度重叠（mask IoU 0.897），可作为同区响应"
+   ],
+   "per_source": {},
+   "iou_with_final_bbox": 0.9830508474576272
+  },
+  "strong_candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     641,
+     370,
+     887,
+     547
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-abb78762e8",
+     "E-aecf59fad5"
+    ],
+    "trufor_response": 0.903044,
+    "trufor_reliability": 0.81424,
+    "pim_response": 0.918163,
+    "mean_response": 0.918163,
+    "reliability": 0.814885,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": true,
+    "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     641,
+     375,
+     883,
+     544
+    ],
+    "overlap_iou": 0.897541,
+    "overlap_trufor_reliability": 0.814775,
+    "merge_iou": null,
+    "area_fraction": 0.024821,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      641,
+      370,
+      887,
+      544
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "TruFor 返回图级异常分数 0.9973（图级异常信号很强），主要候选 c1（bbox [641, 370, 887, 544]）响应 0.903（区域响应很强），同区可靠性 0.814（高），满足强候选标准（响应≥0.75 且可靠性≥0.60）",
+     "PIM 返回主要候选 c1（bbox [641, 375, 883, 547]）响应 0.918（区域响应很强），与 TruFor 候选区域高度重叠（mask IoU 0.897），可作为同区响应"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.9830508474576272
+   }
+  ],
+  "dual_candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     641,
+     370,
+     887,
+     547
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-abb78762e8",
+     "E-aecf59fad5"
+    ],
+    "trufor_response": 0.903044,
+    "trufor_reliability": 0.81424,
+    "pim_response": 0.918163,
+    "mean_response": 0.918163,
+    "reliability": 0.814885,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": true,
+    "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     641,
+     375,
+     883,
+     544
+    ],
+    "overlap_iou": 0.897541,
+    "overlap_trufor_reliability": 0.814775,
+    "merge_iou": null,
+    "area_fraction": 0.024821,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      641,
+      370,
+      887,
+      544
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "TruFor 返回图级异常分数 0.9973（图级异常信号很强），主要候选 c1（bbox [641, 370, 887, 544]）响应 0.903（区域响应很强），同区可靠性 0.814（高），满足强候选标准（响应≥0.75 且可靠性≥0.60）",
+     "PIM 返回主要候选 c1（bbox [641, 375, 883, 547]）响应 0.918（区域响应很强），与 TruFor 候选区域高度重叠（mask IoU 0.897），可作为同区响应"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.9830508474576272
+   }
+  ],
+  "candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     641,
+     370,
+     887,
+     547
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-abb78762e8",
+     "E-aecf59fad5"
+    ],
+    "trufor_response": 0.903044,
+    "trufor_reliability": 0.81424,
+    "pim_response": 0.918163,
+    "mean_response": 0.918163,
+    "reliability": 0.814885,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": true,
+    "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     641,
+     375,
+     883,
+     544
+    ],
+    "overlap_iou": 0.897541,
+    "overlap_trufor_reliability": 0.814775,
+    "merge_iou": null,
+    "area_fraction": 0.024821,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      641,
+      370,
+      887,
+      544
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "TruFor 返回图级异常分数 0.9973（图级异常信号很强），主要候选 c1（bbox [641, 370, 887, 544]）响应 0.903（区域响应很强），同区可靠性 0.814（高），满足强候选标准（响应≥0.75 且可靠性≥0.60）",
+     "PIM 返回主要候选 c1（bbox [641, 375, 883, 547]）响应 0.918（区域响应很强），与 TruFor 候选区域高度重叠（mask IoU 0.897），可作为同区响应"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.9830508474576272
+   }
+  ],
+  "reasoning_excerpt": "PROBE 返回高分（0.9604，[0.8,1.0] 高分段）支持整体为 Fake，证据充分。\nTruFor 返回图级异常分数 0.9973（图级异常信号很强），主要候选 c1（bbox [641, 370, 887, 544]）响应 0.903（区域响应很强），同区可靠性 0.814（高），满足强候选标准（响应≥0.75 且可靠性≥0.60）。\nPIM 返回主要候选 c1（bbox [641, 375, 883, 547]）响应 0.918（区域响应很强），与 TruFor 候选区域高度重叠（mask IoU 0.897），可作为同区响应。\n两位专家的响应均指向同一区域，且均为强响应，无具体同区反证（无可见结构匹配该区域位置、形状和范围）。\n局部编辑调查已获得充分证据：TruFor 和 PIM 均返回强响应候选，且区域高度重叠，支持局部 Tampered。\n整体真相目标：PROBE 高分支持整体为 Fake，证据充分。\n局部内容编辑目标：TruFor 和 PIM 均返回强响应候选，且区域高度重叠，支持局部 Tampered。\n无任何未测量专家可提供进一步证据，且无具体调查需求。\n调查可结束。",
+  "artifacts": {
+   "original_image": "/root/autodl-tmp/innovation_project/dataset/AutoSplice_q95/Forged_JPEG100/44747_1.jpg",
+   "probe": {
+    "evidence_id": "E-04cb1393cc",
+    "paths": [
+     "traces/evidence/session_20261219_151016_44747_1/region_E-04cb1393cc.png"
+    ]
+   },
+   "trufor": {
+    "evidence_id": "E-aecf59fad5",
+    "paths": [
+     "traces/evidence/session_20261219_151016_44747_1/model_original_crop_E-aecf59fad5.png",
+     "traces/evidence/session_20261219_151016_44747_1/anomaly_map_E-aecf59fad5.png",
+     "traces/evidence/session_20261219_151016_44747_1/confidence_map_E-aecf59fad5.png"
+    ]
+   },
+   "pim": {
+    "evidence_id": "E-abb78762e8",
+    "paths": [
+     "traces/evidence/session_20261219_151016_44747_1/model_original_crop_E-abb78762e8.png",
+     "traces/evidence/session_20261219_151016_44747_1/anomaly_map_E-abb78762e8.png"
+    ]
+   }
+  }
+ },
+ "autosplice__41587__edited": {
+  "sample_id": "autosplice__41587__edited",
+  "dataset": "AutoSplice",
+  "group": "subtle",
+  "label": "Fake",
+  "local_truth": "Tampered",
+  "final_verdict": "Fake",
+  "final_local": "Tampered",
+  "order": [
+   "probe",
+   "trufor",
+   "pim"
+  ],
+  "final_bbox": [
+   742,
+   0,
+   1000,
+   193
+  ],
+  "final_regions": [
+   {
+    "bbox": [
+     742,
+     0,
+     1000,
+     193
+    ],
+    "scope": "local_candidate",
+    "reason": "TruFor 强候选 c1（响应 0.877，同区可靠性 0.777），PIM 同区响应（响应 0.849，mask IoU 0.622），两者响应区域重叠，且无具体同区反证（原图中无水印、文字、反射或自然边缘结构能解释该热区）；根据规则，强 TruFor 响应+高同区可靠性且无具体同区反证时，即使无可见编辑痕迹，也可独立支持局部 Tampered 与总体 Fake。",
+    "evidence": [
+     "E-e27a347568",
+     "E-3ef1208199"
+    ]
+   }
+  ],
+  "best_candidate": {
+   "candidate_id": "c1",
+   "bbox": [
+    680,
+    0,
+    1000,
+    193
+   ],
+   "sources": [
+    "pim",
+    "trufor"
+   ],
+   "evidence_ids": [
+    "E-3ef1208199",
+    "E-e27a347568"
+   ],
+   "trufor_response": 0.876776,
+   "trufor_reliability": 0.776509,
+   "pim_response": 0.84917,
+   "mean_response": 0.876776,
+   "reliability": 0.789783,
+   "is_strong": true,
+   "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "trufor_strong": true,
+   "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+   "pim_strong": false,
+   "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "dual_same_region": true,
+   "overlap_bbox": [
+    742,
+    26,
+    1000,
+    191
+   ],
+   "overlap_iou": 0.621847,
+   "overlap_trufor_reliability": 0.785082,
+   "merge_iou": null,
+   "area_fraction": 0.050378,
+   "cited_in_final": true,
+   "cited_region_bboxes": [
+    [
+     742,
+     0,
+     1000,
+     193
+    ]
+   ],
+   "adopted_as_tampered": true,
+   "outcome_class": "strong_adopted_tampered",
+   "discussion_segments": [
+    "局部编辑：TruFor 返回强候选 c1（响应 0.877，同区可靠性 0.777），PIM 返回同区响应（响应 0.849，mask IoU 0.622），两者响应区域重叠，且无具体同区反证（原图中无水印、文字、反射或自然边缘结构能解释该热区）",
+    "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [742, 0, 1000, 193], \"reason\": \"TruFor 强候选 c1（响应 0.877，同区可靠性 0.777），PIM 同区响应（响应 0.849，mask IoU 0.622），两者响应区域重叠，且无具体同区反证（原图中无水印、文字、反射或自然边缘结构能解释该热区）",
+    "\", \"evidence\": [\"E-e27a347568\", \"E-3ef1208199\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\", \"pim\"], \"report\": \"图像整体为真实拍摄，但局部编辑证据充分：TruFor 和 PIM 均检测到强响应区域 c1，且无具体同区反证，支持局部 Tampered"
+   ],
+   "per_source": {},
+   "iou_with_final_bbox": 0.80625
+  },
+  "strong_candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     680,
+     0,
+     1000,
+     193
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-3ef1208199",
+     "E-e27a347568"
+    ],
+    "trufor_response": 0.876776,
+    "trufor_reliability": 0.776509,
+    "pim_response": 0.84917,
+    "mean_response": 0.876776,
+    "reliability": 0.789783,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     742,
+     26,
+     1000,
+     191
+    ],
+    "overlap_iou": 0.621847,
+    "overlap_trufor_reliability": 0.785082,
+    "merge_iou": null,
+    "area_fraction": 0.050378,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      742,
+      0,
+      1000,
+      193
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "局部编辑：TruFor 返回强候选 c1（响应 0.877，同区可靠性 0.777），PIM 返回同区响应（响应 0.849，mask IoU 0.622），两者响应区域重叠，且无具体同区反证（原图中无水印、文字、反射或自然边缘结构能解释该热区）",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [742, 0, 1000, 193], \"reason\": \"TruFor 强候选 c1（响应 0.877，同区可靠性 0.777），PIM 同区响应（响应 0.849，mask IoU 0.622），两者响应区域重叠，且无具体同区反证（原图中无水印、文字、反射或自然边缘结构能解释该热区）",
+     "\", \"evidence\": [\"E-e27a347568\", \"E-3ef1208199\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\", \"pim\"], \"report\": \"图像整体为真实拍摄，但局部编辑证据充分：TruFor 和 PIM 均检测到强响应区域 c1，且无具体同区反证，支持局部 Tampered"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.80625
+   }
+  ],
+  "dual_candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     680,
+     0,
+     1000,
+     193
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-3ef1208199",
+     "E-e27a347568"
+    ],
+    "trufor_response": 0.876776,
+    "trufor_reliability": 0.776509,
+    "pim_response": 0.84917,
+    "mean_response": 0.876776,
+    "reliability": 0.789783,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     742,
+     26,
+     1000,
+     191
+    ],
+    "overlap_iou": 0.621847,
+    "overlap_trufor_reliability": 0.785082,
+    "merge_iou": null,
+    "area_fraction": 0.050378,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      742,
+      0,
+      1000,
+      193
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "局部编辑：TruFor 返回强候选 c1（响应 0.877，同区可靠性 0.777），PIM 返回同区响应（响应 0.849，mask IoU 0.622），两者响应区域重叠，且无具体同区反证（原图中无水印、文字、反射或自然边缘结构能解释该热区）",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [742, 0, 1000, 193], \"reason\": \"TruFor 强候选 c1（响应 0.877，同区可靠性 0.777），PIM 同区响应（响应 0.849，mask IoU 0.622），两者响应区域重叠，且无具体同区反证（原图中无水印、文字、反射或自然边缘结构能解释该热区）",
+     "\", \"evidence\": [\"E-e27a347568\", \"E-3ef1208199\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\", \"pim\"], \"report\": \"图像整体为真实拍摄，但局部编辑证据充分：TruFor 和 PIM 均检测到强响应区域 c1，且无具体同区反证，支持局部 Tampered"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.80625
+   }
+  ],
+  "candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     680,
+     0,
+     1000,
+     193
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-3ef1208199",
+     "E-e27a347568"
+    ],
+    "trufor_response": 0.876776,
+    "trufor_reliability": 0.776509,
+    "pim_response": 0.84917,
+    "mean_response": 0.876776,
+    "reliability": 0.789783,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     742,
+     26,
+     1000,
+     191
+    ],
+    "overlap_iou": 0.621847,
+    "overlap_trufor_reliability": 0.785082,
+    "merge_iou": null,
+    "area_fraction": 0.050378,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      742,
+      0,
+      1000,
+      193
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "局部编辑：TruFor 返回强候选 c1（响应 0.877，同区可靠性 0.777），PIM 返回同区响应（响应 0.849，mask IoU 0.622），两者响应区域重叠，且无具体同区反证（原图中无水印、文字、反射或自然边缘结构能解释该热区）",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [742, 0, 1000, 193], \"reason\": \"TruFor 强候选 c1（响应 0.877，同区可靠性 0.777），PIM 同区响应（响应 0.849，mask IoU 0.622），两者响应区域重叠，且无具体同区反证（原图中无水印、文字、反射或自然边缘结构能解释该热区）",
+     "\", \"evidence\": [\"E-e27a347568\", \"E-3ef1208199\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\", \"pim\"], \"report\": \"图像整体为真实拍摄，但局部编辑证据充分：TruFor 和 PIM 均检测到强响应区域 c1，且无具体同区反证，支持局部 Tampered"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.80625
+   }
+  ],
+  "reasoning_excerpt": "整体真伪：PROBE 返回原始分数 0.0027（低分段），方向为 Real，显著削弱整图 AI 生成嫌疑，支持整体为真实拍摄。局部编辑：TruFor 返回强候选 c1（响应 0.877，同区可靠性 0.777），PIM 返回同区响应（响应 0.849，mask IoU 0.622），两者响应区域重叠，且无具体同区反证（原图中无水印、文字、反射或自然边缘结构能解释该热区）。根据规则，强 TruFor 响应+高同区可靠性且无具体同区反证时，即使无可见编辑痕迹，也可独立支持局部 Tampered 与总体 Fake。当前无视觉疑点，且 PIM 已复核，证据充分。\n\n整体真伪目标已由 PROBE 有效测量并支持 Real；局部编辑目标已由 TruFor 和 PIM 有效测量并支持 Tampered，且无具体同区反证。当前无任何未解决的疑点，且无其他专家可补充局部证据，故可结束调查。",
+  "artifacts": {
+   "original_image": "/root/autodl-tmp/innovation_project/dataset/AutoSplice_q95/Forged_JPEG100/41587_0.jpg",
+   "probe": {
+    "evidence_id": "E-996f63a05e",
+    "paths": [
+     "traces/evidence/session_20261219_184041_41587_0/region_E-996f63a05e.png"
+    ]
+   },
+   "trufor": {
+    "evidence_id": "E-e27a347568",
+    "paths": [
+     "traces/evidence/session_20261219_184041_41587_0/model_original_crop_E-e27a347568.png",
+     "traces/evidence/session_20261219_184041_41587_0/anomaly_map_E-e27a347568.png",
+     "traces/evidence/session_20261219_184041_41587_0/confidence_map_E-e27a347568.png"
+    ]
+   },
+   "pim": {
+    "evidence_id": "E-3ef1208199",
+    "paths": [
+     "traces/evidence/session_20261219_184041_41587_0/model_original_crop_E-3ef1208199.png",
+     "traces/evidence/session_20261219_184041_41587_0/anomaly_map_E-3ef1208199.png"
+    ]
+   }
+  }
+ },
+ "autosplice__63067__edited": {
+  "sample_id": "autosplice__63067__edited",
+  "dataset": "AutoSplice",
+  "group": "mid",
+  "label": "Fake",
+  "local_truth": "Tampered",
+  "final_verdict": "Fake",
+  "final_local": "Tampered",
+  "order": [
+   "probe",
+   "trufor",
+   "pim"
+  ],
+  "final_bbox": [
+   197,
+   47,
+   951,
+   934
+  ],
+  "final_regions": [
+   {
+    "bbox": [
+     197,
+     47,
+     951,
+     934
+    ],
+    "scope": "local_candidate",
+    "reason": "PIM 返回主要候选 c4（响应 0.941，区域响应很强），覆盖图像中部大部分区域，可独立支持局部 Tampered，即使无可见编辑痕迹。",
+    "evidence": [
+     "E-0400bcf857"
+    ]
+   }
+  ],
+  "best_candidate": {
+   "candidate_id": "c4",
+   "bbox": [
+    197,
+    47,
+    951,
+    934
+   ],
+   "sources": [
+    "pim"
+   ],
+   "evidence_ids": [
+    "E-0400bcf857"
+   ],
+   "trufor_response": null,
+   "trufor_reliability": null,
+   "pim_response": 0.940861,
+   "mean_response": 0.940861,
+   "reliability": null,
+   "is_strong": true,
+   "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "trufor_strong": null,
+   "trufor_basis": null,
+   "pim_strong": true,
+   "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "dual_same_region": false,
+   "overlap_bbox": null,
+   "overlap_iou": null,
+   "overlap_trufor_reliability": null,
+   "merge_iou": null,
+   "area_fraction": 0.450315,
+   "cited_in_final": true,
+   "cited_region_bboxes": [
+    [
+     197,
+     47,
+     951,
+     934
+    ]
+   ],
+   "adopted_as_tampered": true,
+   "outcome_class": "strong_adopted_tampered",
+   "discussion_segments": [
+    "PIM 返回主要候选 c4 响应 0.941（区域响应很强），bbox [197, 47, 951, 934]，占全图 45.0%，位置中部",
+    "PIM 未在 TruFor 候选区域复现高响应，但其独立候选 c4 覆盖了 TruFor 未覆盖区域，且响应强度高，可作为更完整定位的依据",
+    "PIM 的 c4 候选覆盖了图像中部大部分区域，响应强度高，可独立支持局部 Tampered，即使无可见编辑痕迹",
+    "PIM 的 c4 候选可更新最终 bbox/candidate 选择",
+    "当前局部编辑证据已充分：PIM 的 c4 候选响应强，覆盖范围广，可独立支持局部 Tampered，且其位置与 TruFor 候选不同区，不冲突",
+    "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [197, 47, 951, 934], \"reason\": \"PIM 返回主要候选 c4（响应 0.941，区域响应很强），覆盖图像中部大部分区域，可独立支持局部 Tampered，即使无可见编辑痕迹"
+   ],
+   "per_source": {},
+   "iou_with_final_bbox": 1.0
+  },
+  "strong_candidates": [
+   {
+    "candidate_id": "c4",
+    "bbox": [
+     197,
+     47,
+     951,
+     934
+    ],
+    "sources": [
+     "pim"
+    ],
+    "evidence_ids": [
+     "E-0400bcf857"
+    ],
+    "trufor_response": null,
+    "trufor_reliability": null,
+    "pim_response": 0.940861,
+    "mean_response": 0.940861,
+    "reliability": null,
+    "is_strong": true,
+    "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": null,
+    "trufor_basis": null,
+    "pim_strong": true,
+    "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.450315,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      197,
+      47,
+      951,
+      934
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "PIM 返回主要候选 c4 响应 0.941（区域响应很强），bbox [197, 47, 951, 934]，占全图 45.0%，位置中部",
+     "PIM 未在 TruFor 候选区域复现高响应，但其独立候选 c4 覆盖了 TruFor 未覆盖区域，且响应强度高，可作为更完整定位的依据",
+     "PIM 的 c4 候选覆盖了图像中部大部分区域，响应强度高，可独立支持局部 Tampered，即使无可见编辑痕迹",
+     "PIM 的 c4 候选可更新最终 bbox/candidate 选择",
+     "当前局部编辑证据已充分：PIM 的 c4 候选响应强，覆盖范围广，可独立支持局部 Tampered，且其位置与 TruFor 候选不同区，不冲突",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [197, 47, 951, 934], \"reason\": \"PIM 返回主要候选 c4（响应 0.941，区域响应很强），覆盖图像中部大部分区域，可独立支持局部 Tampered，即使无可见编辑痕迹"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 1.0
+   }
+  ],
+  "dual_candidates": [],
+  "candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     382,
+     184,
+     499,
+     461
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-d1151586ed"
+    ],
+    "trufor_response": 0.604854,
+    "trufor_reliability": 0.551213,
+    "pim_response": null,
+    "mean_response": 0.604854,
+    "reliability": 0.551213,
+    "is_strong": false,
+    "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.014722,
+    "cited_in_final": false,
+    "cited_region_bboxes": [
+     [
+      197,
+      47,
+      951,
+      934
+     ]
+    ],
+    "adopted_as_tampered": false,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [
+     "局部调查已测量：TruFor 返回图级异常分数 0.2783（图级异常信号偏弱），主要候选 c1 响应 0.605（区域响应中等），同区可靠性 0.551（中等），bbox [382, 184, 499, 461]，占全图 1.5%",
+     "TruFor 的 c1 候选响应中等，可靠性中等，不足以独立支持 Tampered"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.048458577926369394
+   },
+   {
+    "candidate_id": "c2",
+    "bbox": [
+     509,
+     535,
+     616,
+     672
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-d1151586ed"
+    ],
+    "trufor_response": 0.660765,
+    "trufor_reliability": 0.330951,
+    "pim_response": null,
+    "mean_response": 0.660765,
+    "reliability": 0.330951,
+    "is_strong": false,
+    "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.007143,
+    "cited_in_final": false,
+    "cited_region_bboxes": [
+     [
+      197,
+      47,
+      951,
+      934
+     ]
+    ],
+    "adopted_as_tampered": false,
+    "outcome_class": "non_strong_tampered_uncited",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.021918426789553795
+   },
+   {
+    "candidate_id": "c3",
+    "bbox": [
+     987,
+     539,
+     1000,
+     1000
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-d1151586ed"
+    ],
+    "trufor_response": 0.610254,
+    "trufor_reliability": 0.883111,
+    "pim_response": null,
+    "mean_response": 0.610254,
+    "reliability": 0.883111,
+    "is_strong": false,
+    "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.004545,
+    "cited_in_final": false,
+    "cited_region_bboxes": [
+     [
+      197,
+      47,
+      951,
+      934
+     ]
+    ],
+    "adopted_as_tampered": false,
+    "outcome_class": "non_strong_tampered_uncited",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   },
+   {
+    "candidate_id": "c4",
+    "bbox": [
+     197,
+     47,
+     951,
+     934
+    ],
+    "sources": [
+     "pim"
+    ],
+    "evidence_ids": [
+     "E-0400bcf857"
+    ],
+    "trufor_response": null,
+    "trufor_reliability": null,
+    "pim_response": 0.940861,
+    "mean_response": 0.940861,
+    "reliability": null,
+    "is_strong": true,
+    "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": null,
+    "trufor_basis": null,
+    "pim_strong": true,
+    "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.450315,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      197,
+      47,
+      951,
+      934
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "PIM 返回主要候选 c4 响应 0.941（区域响应很强），bbox [197, 47, 951, 934]，占全图 45.0%，位置中部",
+     "PIM 未在 TruFor 候选区域复现高响应，但其独立候选 c4 覆盖了 TruFor 未覆盖区域，且响应强度高，可作为更完整定位的依据",
+     "PIM 的 c4 候选覆盖了图像中部大部分区域，响应强度高，可独立支持局部 Tampered，即使无可见编辑痕迹",
+     "PIM 的 c4 候选可更新最终 bbox/candidate 选择",
+     "当前局部编辑证据已充分：PIM 的 c4 候选响应强，覆盖范围广，可独立支持局部 Tampered，且其位置与 TruFor 候选不同区，不冲突",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [197, 47, 951, 934], \"reason\": \"PIM 返回主要候选 c4（响应 0.941，区域响应很强），覆盖图像中部大部分区域，可独立支持局部 Tampered，即使无可见编辑痕迹"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 1.0
+   }
+  ],
+  "reasoning_excerpt": "PROBE 已测量并返回原始分数 0.9419，位于 [0.8,1.0] 高分段，显著高于 0.5 阈值，方向为“AI 生成”，支持整体 Fake 判定。该分数为整图真伪评估，不涉及局部编辑，且其高分不排斥局部编辑的存在。\n\n局部调查已测量：TruFor 返回图级异常分数 0.2783（图级异常信号偏弱），主要候选 c1 响应 0.605（区域响应中等），同区可靠性 0.551（中等），bbox [382, 184, 499, 461]，占全图 1.5%。PIM 返回主要候选 c4 响应 0.941（区域响应很强），bbox [197, 47, 951, 934]，占全图 45.0%，位置中部。PIM 未在 TruFor 候选区域复现高响应，但其独立候选 c4 覆盖了 TruFor 未覆盖区域，且响应强度高，可作为更完整定位的依据。\n\n根据调查规则，局部编辑需独立判断。PIM 的 c4 候选覆盖了图像中部大部分区域，响应强度高，可独立支持局部 Tampered，即使无可见编辑痕迹。TruFor 的 c1 候选响应中等，可靠性中等，不足以独立支持 Tampered。PIM 的 c4 候选可更新最终 bbox/candidate 选择。\n\n当前局部编辑证据已充分：PIM 的 c4 候选响应强，覆盖范围广，可独立支持局部 Tampered，且其位置与 TruFor 候选不同区，不冲突。局部调查可结束。",
+  "artifacts": {
+   "original_image": "/root/autodl-tmp/innovation_project/dataset/AutoSplice_q95/Forged_JPEG100/63067_0.jpg",
+   "probe": {
+    "evidence_id": "E-b7d4a53f99",
+    "paths": [
+     "traces/evidence/session_20261219_171817_63067_0/region_E-b7d4a53f99.png"
+    ]
+   },
+   "trufor": {
+    "evidence_id": "E-d1151586ed",
+    "paths": [
+     "traces/evidence/session_20261219_171817_63067_0/model_original_crop_E-d1151586ed.png",
+     "traces/evidence/session_20261219_171817_63067_0/anomaly_map_E-d1151586ed.png",
+     "traces/evidence/session_20261219_171817_63067_0/confidence_map_E-d1151586ed.png"
+    ]
+   },
+   "pim": {
+    "evidence_id": "E-0400bcf857",
+    "paths": [
+     "traces/evidence/session_20261219_171817_63067_0/model_original_crop_E-0400bcf857.png",
+     "traces/evidence/session_20261219_171817_63067_0/anomaly_map_E-0400bcf857.png"
+    ]
+   }
+  }
+ },
+ "columbia__canonxt_kodakdcs330_sub_19__edited": {
+  "sample_id": "columbia__canonxt_kodakdcs330_sub_19__edited",
+  "dataset": "Columbia",
+  "group": "subtle",
+  "label": "Fake",
+  "local_truth": "Tampered",
+  "final_verdict": "Fake",
+  "final_local": "Tampered",
+  "order": [
+   "trufor",
+   "pim"
+  ],
+  "final_bbox": [
+   454,
+   708,
+   766,
+   1000
+  ],
+  "final_regions": [
+   {
+    "bbox": [
+     454,
+     708,
+     766,
+     1000
+    ],
+    "scope": "local_candidate",
+    "reason": "TruFor 在该区域检测到强候选异常（响应 0.988，可靠性 0.981），PIM 在相邻区域 [454, 711, 766, 1000] 检测到强候选异常（响应 0.964），两者热区高度重叠（IoU 0.973），支持局部编辑",
+    "evidence": [
+     "E-25eead93e2"
+    ]
+   }
+  ],
+  "best_candidate": {
+   "candidate_id": "c1",
+   "bbox": [
+    454,
+    708,
+    766,
+    1000
+   ],
+   "sources": [
+    "pim",
+    "trufor"
+   ],
+   "evidence_ids": [
+    "E-25eead93e2",
+    "E-7b08a7147b"
+   ],
+   "trufor_response": 0.987994,
+   "trufor_reliability": 0.980737,
+   "pim_response": 0.963823,
+   "mean_response": 0.987994,
+   "reliability": 0.980586,
+   "is_strong": true,
+   "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "trufor_strong": true,
+   "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+   "pim_strong": true,
+   "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "dual_same_region": true,
+   "overlap_bbox": [
+    455,
+    711,
+    766,
+    1000
+   ],
+   "overlap_iou": 0.973415,
+   "overlap_trufor_reliability": 0.980815,
+   "merge_iou": null,
+   "area_fraction": 0.070449,
+   "cited_in_final": true,
+   "cited_region_bboxes": [
+    [
+     454,
+     708,
+     766,
+     1000
+    ]
+   ],
+   "adopted_as_tampered": true,
+   "outcome_class": "strong_adopted_tampered",
+   "discussion_segments": [
+    "TruFor 在 [454, 708, 766, 1000] 检测到强候选异常（响应 0.988，可靠性 0.981），PIM 在 [454, 711, 766, 1000] 检测到强候选异常（响应 0.964），两者热区高度重叠（IoU 0.973），可视为同区响应",
+    "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [454, 708, 766, 1000], \"reason\": \"TruFor 在该区域检测到强候选异常（响应 0.988，可靠性 0.981），PIM 在相邻区域 [454, 711, 766, 1000] 检测到强候选异常（响应 0.964），两者热区高度重叠（IoU 0.973），支持局部编辑\", \"evidence\": [\"E-25eead93e2\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"report\": \"图像右下角区域存在局部编辑痕迹，TruFor 检测到强候选异常，PIM 在相邻区域检测到强候选异常，两者热区高度重叠，支持局部 Tampered，整体为 Fake"
+   ],
+   "per_source": {},
+   "iou_with_final_bbox": 1.0
+  },
+  "strong_candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     454,
+     708,
+     766,
+     1000
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-25eead93e2",
+     "E-7b08a7147b"
+    ],
+    "trufor_response": 0.987994,
+    "trufor_reliability": 0.980737,
+    "pim_response": 0.963823,
+    "mean_response": 0.987994,
+    "reliability": 0.980586,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": true,
+    "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     455,
+     711,
+     766,
+     1000
+    ],
+    "overlap_iou": 0.973415,
+    "overlap_trufor_reliability": 0.980815,
+    "merge_iou": null,
+    "area_fraction": 0.070449,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      454,
+      708,
+      766,
+      1000
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "TruFor 在 [454, 708, 766, 1000] 检测到强候选异常（响应 0.988，可靠性 0.981），PIM 在 [454, 711, 766, 1000] 检测到强候选异常（响应 0.964），两者热区高度重叠（IoU 0.973），可视为同区响应",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [454, 708, 766, 1000], \"reason\": \"TruFor 在该区域检测到强候选异常（响应 0.988，可靠性 0.981），PIM 在相邻区域 [454, 711, 766, 1000] 检测到强候选异常（响应 0.964），两者热区高度重叠（IoU 0.973），支持局部编辑\", \"evidence\": [\"E-25eead93e2\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"report\": \"图像右下角区域存在局部编辑痕迹，TruFor 检测到强候选异常，PIM 在相邻区域检测到强候选异常，两者热区高度重叠，支持局部 Tampered，整体为 Fake"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 1.0
+   }
+  ],
+  "dual_candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     454,
+     708,
+     766,
+     1000
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-25eead93e2",
+     "E-7b08a7147b"
+    ],
+    "trufor_response": 0.987994,
+    "trufor_reliability": 0.980737,
+    "pim_response": 0.963823,
+    "mean_response": 0.987994,
+    "reliability": 0.980586,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": true,
+    "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     455,
+     711,
+     766,
+     1000
+    ],
+    "overlap_iou": 0.973415,
+    "overlap_trufor_reliability": 0.980815,
+    "merge_iou": null,
+    "area_fraction": 0.070449,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      454,
+      708,
+      766,
+      1000
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "TruFor 在 [454, 708, 766, 1000] 检测到强候选异常（响应 0.988，可靠性 0.981），PIM 在 [454, 711, 766, 1000] 检测到强候选异常（响应 0.964），两者热区高度重叠（IoU 0.973），可视为同区响应",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [454, 708, 766, 1000], \"reason\": \"TruFor 在该区域检测到强候选异常（响应 0.988，可靠性 0.981），PIM 在相邻区域 [454, 711, 766, 1000] 检测到强候选异常（响应 0.964），两者热区高度重叠（IoU 0.973），支持局部编辑\", \"evidence\": [\"E-25eead93e2\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"report\": \"图像右下角区域存在局部编辑痕迹，TruFor 检测到强候选异常，PIM 在相邻区域检测到强候选异常，两者热区高度重叠，支持局部 Tampered，整体为 Fake"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 1.0
+   }
+  ],
+  "candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     454,
+     708,
+     766,
+     1000
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-25eead93e2",
+     "E-7b08a7147b"
+    ],
+    "trufor_response": 0.987994,
+    "trufor_reliability": 0.980737,
+    "pim_response": 0.963823,
+    "mean_response": 0.987994,
+    "reliability": 0.980586,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": true,
+    "pim_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     455,
+     711,
+     766,
+     1000
+    ],
+    "overlap_iou": 0.973415,
+    "overlap_trufor_reliability": 0.980815,
+    "merge_iou": null,
+    "area_fraction": 0.070449,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      454,
+      708,
+      766,
+      1000
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "TruFor 在 [454, 708, 766, 1000] 检测到强候选异常（响应 0.988，可靠性 0.981），PIM 在 [454, 711, 766, 1000] 检测到强候选异常（响应 0.964），两者热区高度重叠（IoU 0.973），可视为同区响应",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [454, 708, 766, 1000], \"reason\": \"TruFor 在该区域检测到强候选异常（响应 0.988，可靠性 0.981），PIM 在相邻区域 [454, 711, 766, 1000] 检测到强候选异常（响应 0.964），两者热区高度重叠（IoU 0.973），支持局部编辑\", \"evidence\": [\"E-25eead93e2\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"report\": \"图像右下角区域存在局部编辑痕迹，TruFor 检测到强候选异常，PIM 在相邻区域检测到强候选异常，两者热区高度重叠，支持局部 Tampered，整体为 Fake"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 1.0
+   }
+  ],
+  "reasoning_excerpt": "TruFor 在 [454, 708, 766, 1000] 检测到强候选异常（响应 0.988，可靠性 0.981），PIM 在 [454, 711, 766, 1000] 检测到强候选异常（响应 0.964），两者热区高度重叠（IoU 0.973），可视为同区响应。原图中该区域存在与主体植物叶片纹理和边缘不一致的绿色叶片，虽无明显编辑痕迹，但强专家证据足以支持局部 Tampered。整体真相未测量，但局部编辑证据已充分，无需再调用 PROBE。根据规则，当 local_manipulation=Tampered 时，overall verdict 必须为 Fake。",
+  "artifacts": {
+   "original_image": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/columbia_q95/canonxt_kodakdcs330_sub_19__spliced.jpg",
+   "trufor": {
+    "evidence_id": "E-25eead93e2",
+    "paths": [
+     "traces/evidence/session_20261219_150827_canonxt_kodakdcs330_sub_19__spliced/model_original_crop_E-25eead93e2.png",
+     "traces/evidence/session_20261219_150827_canonxt_kodakdcs330_sub_19__spliced/anomaly_map_E-25eead93e2.png",
+     "traces/evidence/session_20261219_150827_canonxt_kodakdcs330_sub_19__spliced/confidence_map_E-25eead93e2.png"
+    ]
+   },
+   "pim": {
+    "evidence_id": "E-7b08a7147b",
+    "paths": [
+     "traces/evidence/session_20261219_150827_canonxt_kodakdcs330_sub_19__spliced/model_original_crop_E-7b08a7147b.png",
+     "traces/evidence/session_20261219_150827_canonxt_kodakdcs330_sub_19__spliced/anomaly_map_E-7b08a7147b.png"
+    ]
+   }
+  }
+ },
+ "columbia__canonxt_kodakdcs330_sub_11__edited": {
+  "sample_id": "columbia__canonxt_kodakdcs330_sub_11__edited",
+  "dataset": "Columbia",
+  "group": "subtle",
+  "label": "Fake",
+  "local_truth": "Tampered",
+  "final_verdict": "Fake",
+  "final_local": "Tampered",
+  "order": [
+   "trufor"
+  ],
+  "final_bbox": [
+   264,
+   692,
+   630,
+   973
+  ],
+  "final_regions": [
+   {
+    "bbox": [
+     264,
+     692,
+     630,
+     973
+    ],
+    "scope": "local_candidate",
+    "reason": "TruFor 返回强局部异常候选，响应 0.993，可靠性 0.988，与原始图像中橡皮鸭玩具的视觉异常（边缘融合异常、阴影不连贯、轮廓漂浮感、背带颜色不匹配、阴影方向不一致）高度吻合，支持局部编辑",
+    "evidence": [
+     "E-25eead93e2"
+    ]
+   }
+  ],
+  "best_candidate": {
+   "candidate_id": "c1",
+   "bbox": [
+    264,
+    692,
+    630,
+    973
+   ],
+   "sources": [
+    "trufor"
+   ],
+   "evidence_ids": [
+    "E-25eead93e2"
+   ],
+   "trufor_response": 0.99327,
+   "trufor_reliability": 0.9882,
+   "pim_response": null,
+   "mean_response": 0.99327,
+   "reliability": 0.9882,
+   "is_strong": true,
+   "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+   "trufor_strong": true,
+   "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+   "pim_strong": null,
+   "pim_basis": null,
+   "dual_same_region": false,
+   "overlap_bbox": null,
+   "overlap_iou": null,
+   "overlap_trufor_reliability": null,
+   "merge_iou": null,
+   "area_fraction": 0.072685,
+   "cited_in_final": true,
+   "cited_region_bboxes": [
+    [
+     264,
+     692,
+     630,
+     973
+    ]
+   ],
+   "adopted_as_tampered": true,
+   "outcome_class": "strong_adopted_tampered",
+   "discussion_segments": [
+    "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [264, 692, 630, 973], \"reason\": \"TruFor 返回强局部异常候选，响应 0.993，可靠性 0.988，与原始图像中橡皮鸭玩具的视觉异常（边缘融合异常、阴影不连贯、轮廓漂浮感、背带颜色不匹配、阴影方向不一致）高度吻合，支持局部编辑\", \"evidence\": [\"E-25eead93e2\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"TruFor 局部篡改检测\"], \"report\": \"图像局部存在编辑痕迹，橡皮鸭玩具区域异常明显，TruFor 检测分数 0.999988，候选 c1 响应 0.993，可靠性 0.988，支持局部 Tampered，整体为 Fake"
+   ],
+   "per_source": {},
+   "iou_with_final_bbox": 1.0
+  },
+  "strong_candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     264,
+     692,
+     630,
+     973
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-25eead93e2"
+    ],
+    "trufor_response": 0.99327,
+    "trufor_reliability": 0.9882,
+    "pim_response": null,
+    "mean_response": 0.99327,
+    "reliability": 0.9882,
+    "is_strong": true,
+    "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.072685,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      264,
+      692,
+      630,
+      973
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [264, 692, 630, 973], \"reason\": \"TruFor 返回强局部异常候选，响应 0.993，可靠性 0.988，与原始图像中橡皮鸭玩具的视觉异常（边缘融合异常、阴影不连贯、轮廓漂浮感、背带颜色不匹配、阴影方向不一致）高度吻合，支持局部编辑\", \"evidence\": [\"E-25eead93e2\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"TruFor 局部篡改检测\"], \"report\": \"图像局部存在编辑痕迹，橡皮鸭玩具区域异常明显，TruFor 检测分数 0.999988，候选 c1 响应 0.993，可靠性 0.988，支持局部 Tampered，整体为 Fake"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 1.0
+   }
+  ],
+  "dual_candidates": [],
+  "candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     264,
+     692,
+     630,
+     973
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-25eead93e2"
+    ],
+    "trufor_response": 0.99327,
+    "trufor_reliability": 0.9882,
+    "pim_response": null,
+    "mean_response": 0.99327,
+    "reliability": 0.9882,
+    "is_strong": true,
+    "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.072685,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      264,
+      692,
+      630,
+      973
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [264, 692, 630, 973], \"reason\": \"TruFor 返回强局部异常候选，响应 0.993，可靠性 0.988，与原始图像中橡皮鸭玩具的视觉异常（边缘融合异常、阴影不连贯、轮廓漂浮感、背带颜色不匹配、阴影方向不一致）高度吻合，支持局部编辑\", \"evidence\": [\"E-25eead93e2\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"TruFor 局部篡改检测\"], \"report\": \"图像局部存在编辑痕迹，橡皮鸭玩具区域异常明显，TruFor 检测分数 0.999988，候选 c1 响应 0.993，可靠性 0.988，支持局部 Tampered，整体为 Fake"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 1.0
+   }
+  ],
+  "reasoning_excerpt": "",
+  "artifacts": {
+   "original_image": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/columbia_q95/canonxt_kodakdcs330_sub_11__spliced.jpg",
+   "trufor": {
+    "evidence_id": "E-25eead93e2",
+    "paths": [
+     "traces/evidence/session_20261219_172755_canonxt_kodakdcs330_sub_11__spliced/model_original_crop_E-25eead93e2.png",
+     "traces/evidence/session_20261219_172755_canonxt_kodakdcs330_sub_11__spliced/anomaly_map_E-25eead93e2.png",
+     "traces/evidence/session_20261219_172755_canonxt_kodakdcs330_sub_11__spliced/confidence_map_E-25eead93e2.png"
+    ]
+   }
+  }
+ },
+ "columbia__canong3_kodakdcs330_sub_04__edited": {
+  "sample_id": "columbia__canong3_kodakdcs330_sub_04__edited",
+  "dataset": "Columbia",
+  "group": "mid",
+  "label": "Fake",
+  "local_truth": "Tampered",
+  "final_verdict": "Fake",
+  "final_local": "Tampered",
+  "order": [
+   "trufor"
+  ],
+  "final_bbox": [
+   0,
+   0,
+   620,
+   535
+  ],
+  "final_regions": [
+   {
+    "bbox": [
+     0,
+     0,
+     620,
+     535
+    ],
+    "scope": "local_candidate",
+    "reason": "TruFor 强候选 c1 区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部编辑；视觉观察中孔洞内景物与背景墙壁的融合异常、透视不一致、阴影不自然、边缘“硬边”和“断裂”感，与 TruFor 高响应区域高度吻合",
+    "evidence": [
+     "E-d6224b9431"
+    ]
+   }
+  ],
+  "best_candidate": {
+   "candidate_id": "c1",
+   "bbox": [
+    0,
+    0,
+    620,
+    535
+   ],
+   "sources": [
+    "trufor"
+   ],
+   "evidence_ids": [
+    "E-d6224b9431"
+   ],
+   "trufor_response": 0.989166,
+   "trufor_reliability": 0.92267,
+   "pim_response": null,
+   "mean_response": 0.989166,
+   "reliability": 0.92267,
+   "is_strong": true,
+   "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+   "trufor_strong": true,
+   "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+   "pim_strong": null,
+   "pim_basis": null,
+   "dual_same_region": false,
+   "overlap_bbox": null,
+   "overlap_iou": null,
+   "overlap_trufor_reliability": null,
+   "merge_iou": null,
+   "area_fraction": 0.289244,
+   "cited_in_final": true,
+   "cited_region_bboxes": [
+    [
+     0,
+     0,
+     620,
+     535
+    ]
+   ],
+   "adopted_as_tampered": true,
+   "outcome_class": "strong_adopted_tampered",
+   "discussion_segments": [
+    "局部证据：TruFor 返回强候选 c1 [0, 0, 620, 535]，区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部 Tampered",
+    "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 0, 620, 535], \"reason\": \"TruFor 强候选 c1 区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部编辑",
+    "视觉观察中孔洞内景物与背景墙壁的融合异常、透视不一致、阴影不自然、边缘“硬边”和“断裂”感，与 TruFor 高响应区域高度吻合\", \"evidence\": [\"E-d6224b9431\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"report\": \"图像孔洞区域存在显著局部编辑嫌疑，TruFor 强候选 c1 [0, 0, 620, 535] 区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部 Tampered"
+   ],
+   "per_source": {},
+   "iou_with_final_bbox": 1.0
+  },
+  "strong_candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     0,
+     0,
+     620,
+     535
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-d6224b9431"
+    ],
+    "trufor_response": 0.989166,
+    "trufor_reliability": 0.92267,
+    "pim_response": null,
+    "mean_response": 0.989166,
+    "reliability": 0.92267,
+    "is_strong": true,
+    "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.289244,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      0,
+      0,
+      620,
+      535
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "局部证据：TruFor 返回强候选 c1 [0, 0, 620, 535]，区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部 Tampered",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 0, 620, 535], \"reason\": \"TruFor 强候选 c1 区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部编辑",
+     "视觉观察中孔洞内景物与背景墙壁的融合异常、透视不一致、阴影不自然、边缘“硬边”和“断裂”感，与 TruFor 高响应区域高度吻合\", \"evidence\": [\"E-d6224b9431\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"report\": \"图像孔洞区域存在显著局部编辑嫌疑，TruFor 强候选 c1 [0, 0, 620, 535] 区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部 Tampered"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 1.0
+   }
+  ],
+  "dual_candidates": [],
+  "candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     0,
+     0,
+     620,
+     535
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-d6224b9431"
+    ],
+    "trufor_response": 0.989166,
+    "trufor_reliability": 0.92267,
+    "pim_response": null,
+    "mean_response": 0.989166,
+    "reliability": 0.92267,
+    "is_strong": true,
+    "strength_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.289244,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      0,
+      0,
+      620,
+      535
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "局部证据：TruFor 返回强候选 c1 [0, 0, 620, 535]，区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部 Tampered",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 0, 620, 535], \"reason\": \"TruFor 强候选 c1 区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部编辑",
+     "视觉观察中孔洞内景物与背景墙壁的融合异常、透视不一致、阴影不自然、边缘“硬边”和“断裂”感，与 TruFor 高响应区域高度吻合\", \"evidence\": [\"E-d6224b9431\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"report\": \"图像孔洞区域存在显著局部编辑嫌疑，TruFor 强候选 c1 [0, 0, 620, 535] 区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部 Tampered"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 1.0
+   },
+   {
+    "candidate_id": "c2",
+    "bbox": [
+     419,
+     556,
+     456,
+     571
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-d6224b9431"
+    ],
+    "trufor_response": 0.536353,
+    "trufor_reliability": 0.936718,
+    "pim_response": null,
+    "mean_response": 0.536353,
+    "reliability": 0.936718,
+    "is_strong": false,
+    "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.000281,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      0,
+      0,
+      620,
+      535
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   }
+  ],
+  "reasoning_excerpt": "全局证据：PROBE 未调用，无直接证据支持整体 AI 生成，但局部编辑证据已足够支持总体 Fake。局部证据：TruFor 返回强候选 c1 [0, 0, 620, 535]，区域响应 0.989，同区可靠性 0.923，无具体同区反证，支持局部 Tampered。视觉观察中孔洞内景物与背景墙壁的融合异常、透视不一致、阴影不自然、边缘“硬边”和“断裂”感，与 TruFor 高响应区域高度吻合，进一步支持局部编辑嫌疑。现有证据已足够支持局部 Tampered 和总体 Fake，无需再调用 PIM 或其他专家。结论：局部 Tampered 与总体 Fake，证据充分，确定性高。",
+  "artifacts": {
+   "original_image": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/columbia_q95/canong3_kodakdcs330_sub_04__spliced.jpg",
+   "trufor": {
+    "evidence_id": "E-d6224b9431",
+    "paths": [
+     "traces/evidence/session_20261219_185451_canong3_kodakdcs330_sub_04__spliced/model_original_crop_E-d6224b9431.png",
+     "traces/evidence/session_20261219_185451_canong3_kodakdcs330_sub_04__spliced/anomaly_map_E-d6224b9431.png",
+     "traces/evidence/session_20261219_185451_canong3_kodakdcs330_sub_04__spliced/confidence_map_E-d6224b9431.png"
+    ]
+   }
+  }
+ },
+ "eb_gen_081_ostrich__edited": {
+  "sample_id": "eb_gen_081_ostrich__edited",
+  "dataset": "EditBench",
+  "group": "subtle",
+  "label": "Fake",
+  "local_truth": "Tampered",
+  "final_verdict": "Fake",
+  "final_local": "Tampered",
+  "order": [
+   "trufor",
+   "pim"
+  ],
+  "final_bbox": [
+   429,
+   344,
+   646,
+   615
+  ],
+  "final_regions": [
+   {
+    "bbox": [
+     429,
+     344,
+     646,
+     615
+    ],
+    "scope": "local_candidate",
+    "reason": "TruFor 与 PIM 在该区域均返回高响应（TruFor 响应 0.746，PIM 响应 0.804），且响应区域高度重叠（IoU=0.626），支持局部内容编辑；视觉疑点包括鸵鸟羽毛与背景融合异常、脚部阴影不连贯、犬类动物形态与阴影重复或缺失，与高响应区域高度重合。",
+    "evidence": [
+     "E-a5496300f3",
+     "E-2b8d6bd446"
+    ]
+   }
+  ],
+  "best_candidate": {
+   "candidate_id": "c1",
+   "bbox": [
+    408,
+    298,
+    670,
+    640
+   ],
+   "sources": [
+    "pim",
+    "trufor"
+   ],
+   "evidence_ids": [
+    "E-2b8d6bd446",
+    "E-a5496300f3"
+   ],
+   "trufor_response": 0.745776,
+   "trufor_reliability": 0.474241,
+   "pim_response": 0.803869,
+   "mean_response": 0.803869,
+   "reliability": 0.51442,
+   "is_strong": false,
+   "strength_basis": "trufor: 区域响应未达到强档要求，同区可靠性未达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "trufor_strong": false,
+   "trufor_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+   "pim_strong": false,
+   "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "dual_same_region": true,
+   "overlap_bbox": [
+    442,
+    345,
+    646,
+    615
+   ],
+   "overlap_iou": 0.626171,
+   "overlap_trufor_reliability": 0.472846,
+   "merge_iou": null,
+   "area_fraction": 0.05418,
+   "cited_in_final": true,
+   "cited_region_bboxes": [
+    [
+     429,
+     344,
+     646,
+     615
+    ]
+   ],
+   "adopted_as_tampered": true,
+   "outcome_class": "non_strong_tampered_cited",
+   "discussion_segments": [],
+   "per_source": {},
+   "iou_with_final_bbox": 0.6562988259452703
+  },
+  "strong_candidates": [
+   {
+    "candidate_id": "c2",
+    "bbox": [
+     914,
+     864,
+     993,
+     988
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-2b8d6bd446",
+     "E-a5496300f3"
+    ],
+    "trufor_response": 0.871076,
+    "trufor_reliability": 0.767604,
+    "pim_response": 0.890939,
+    "mean_response": 0.890939,
+    "reliability": 0.769866,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     915,
+     867,
+     986,
+     985
+    ],
+    "overlap_iou": 0.846463,
+    "overlap_trufor_reliability": 0.771635,
+    "merge_iou": null,
+    "area_fraction": 0.009007,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      429,
+      344,
+      646,
+      615
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   }
+  ],
+  "dual_candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     408,
+     298,
+     670,
+     640
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-2b8d6bd446",
+     "E-a5496300f3"
+    ],
+    "trufor_response": 0.745776,
+    "trufor_reliability": 0.474241,
+    "pim_response": 0.803869,
+    "mean_response": 0.803869,
+    "reliability": 0.51442,
+    "is_strong": false,
+    "strength_basis": "trufor: 区域响应未达到强档要求，同区可靠性未达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     442,
+     345,
+     646,
+     615
+    ],
+    "overlap_iou": 0.626171,
+    "overlap_trufor_reliability": 0.472846,
+    "merge_iou": null,
+    "area_fraction": 0.05418,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      429,
+      344,
+      646,
+      615
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.6562988259452703
+   },
+   {
+    "candidate_id": "c2",
+    "bbox": [
+     914,
+     864,
+     993,
+     988
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-2b8d6bd446",
+     "E-a5496300f3"
+    ],
+    "trufor_response": 0.871076,
+    "trufor_reliability": 0.767604,
+    "pim_response": 0.890939,
+    "mean_response": 0.890939,
+    "reliability": 0.769866,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     915,
+     867,
+     986,
+     985
+    ],
+    "overlap_iou": 0.846463,
+    "overlap_trufor_reliability": 0.771635,
+    "merge_iou": null,
+    "area_fraction": 0.009007,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      429,
+      344,
+      646,
+      615
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   }
+  ],
+  "candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     408,
+     298,
+     670,
+     640
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-2b8d6bd446",
+     "E-a5496300f3"
+    ],
+    "trufor_response": 0.745776,
+    "trufor_reliability": 0.474241,
+    "pim_response": 0.803869,
+    "mean_response": 0.803869,
+    "reliability": 0.51442,
+    "is_strong": false,
+    "strength_basis": "trufor: 区域响应未达到强档要求，同区可靠性未达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     442,
+     345,
+     646,
+     615
+    ],
+    "overlap_iou": 0.626171,
+    "overlap_trufor_reliability": 0.472846,
+    "merge_iou": null,
+    "area_fraction": 0.05418,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      429,
+      344,
+      646,
+      615
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.6562988259452703
+   },
+   {
+    "candidate_id": "c2",
+    "bbox": [
+     914,
+     864,
+     993,
+     988
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-2b8d6bd446",
+     "E-a5496300f3"
+    ],
+    "trufor_response": 0.871076,
+    "trufor_reliability": 0.767604,
+    "pim_response": 0.890939,
+    "mean_response": 0.890939,
+    "reliability": 0.769866,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     915,
+     867,
+     986,
+     985
+    ],
+    "overlap_iou": 0.846463,
+    "overlap_trufor_reliability": 0.771635,
+    "merge_iou": null,
+    "area_fraction": 0.009007,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      429,
+      344,
+      646,
+      615
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   },
+   {
+    "candidate_id": "c3",
+    "bbox": [
+     789,
+     902,
+     848,
+     955
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-a5496300f3"
+    ],
+    "trufor_response": 0.643433,
+    "trufor_reliability": 0.233551,
+    "pim_response": null,
+    "mean_response": 0.643433,
+    "reliability": 0.233551,
+    "is_strong": false,
+    "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.0013,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      429,
+      344,
+      646,
+      615
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   },
+   {
+    "candidate_id": "c4",
+    "bbox": [
+     154,
+     423,
+     243,
+     521
+    ],
+    "sources": [
+     "pim"
+    ],
+    "evidence_ids": [
+     "E-2b8d6bd446"
+    ],
+    "trufor_response": null,
+    "trufor_reliability": null,
+    "pim_response": 0.566782,
+    "mean_response": 0.566782,
+    "reliability": null,
+    "is_strong": false,
+    "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": null,
+    "trufor_basis": null,
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.003611,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      429,
+      344,
+      646,
+      615
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   }
+  ],
+  "reasoning_excerpt": "TruFor 与 PIM 均在鸵鸟主体区域 [429, 344, 646, 615] 返回高响应（TruFor 响应 0.746，PIM 响应 0.804），且响应区域高度重叠（IoU=0.626），支持局部内容编辑。视觉疑点包括鸵鸟羽毛与背景融合异常、脚部阴影不连贯、犬类动物形态与阴影重复或缺失，与高响应区域高度重合。虽然 TruFor 的 strong_candidate 为 false（响应 0.746 < 0.75，可靠性 0.474 < 0.60），PIM 的 strong_candidate 也为 false（响应 0.804 < 0.90），但现有证据已足够支持局部编辑判断。",
+  "artifacts": {
+   "original_image": "/root/autodl-tmp/innovation_project/sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_081_ostrich__edited.jpg",
+   "trufor": {
+    "evidence_id": "E-a5496300f3",
+    "paths": [
+     "traces/evidence/session_20261219_174435_eb_gen_081_ostrich__edited/model_original_crop_E-a5496300f3.png",
+     "traces/evidence/session_20261219_174435_eb_gen_081_ostrich__edited/anomaly_map_E-a5496300f3.png",
+     "traces/evidence/session_20261219_174435_eb_gen_081_ostrich__edited/confidence_map_E-a5496300f3.png"
+    ]
+   },
+   "pim": {
+    "evidence_id": "E-2b8d6bd446",
+    "paths": [
+     "traces/evidence/session_20261219_174435_eb_gen_081_ostrich__edited/model_original_crop_E-2b8d6bd446.png",
+     "traces/evidence/session_20261219_174435_eb_gen_081_ostrich__edited/anomaly_map_E-2b8d6bd446.png"
+    ]
+   }
+  }
+ },
+ "eb_gen_026_bird__edited": {
+  "sample_id": "eb_gen_026_bird__edited",
+  "dataset": "EditBench",
+  "group": "mid",
+  "label": "Fake",
+  "local_truth": "Tampered",
+  "final_verdict": "Fake",
+  "final_local": "Tampered",
+  "order": [
+   "trufor",
+   "pim"
+  ],
+  "final_bbox": [
+   63,
+   0,
+   1000,
+   823
+  ],
+  "final_regions": [
+   {
+    "bbox": [
+     63,
+     0,
+     1000,
+     823
+    ],
+    "scope": "local_candidate",
+    "reason": "鸟形生物区域在原图中形态异常，颜色过于鲜艳且边缘锐利，与背景珊瑚纹理不协调，符合局部编辑特征；TruFor在该区域检测到中等响应（0.744）和中等可靠性（0.414），PIM在该区域未检测到高响应，但该区域在原图中为水印，符合具体同区反证，因此可以排除该区域为局部编辑。",
+    "evidence": [
+     "E-faf20b8e0c"
+    ]
+   }
+  ],
+  "best_candidate": {
+   "candidate_id": "c1",
+   "bbox": [
+    63,
+    0,
+    1000,
+    823
+   ],
+   "sources": [
+    "trufor"
+   ],
+   "evidence_ids": [
+    "E-faf20b8e0c"
+   ],
+   "trufor_response": 0.743842,
+   "trufor_reliability": 0.414349,
+   "pim_response": null,
+   "mean_response": 0.743842,
+   "reliability": 0.414349,
+   "is_strong": false,
+   "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+   "trufor_strong": false,
+   "trufor_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+   "pim_strong": null,
+   "pim_basis": null,
+   "dual_same_region": false,
+   "overlap_bbox": null,
+   "overlap_iou": null,
+   "overlap_trufor_reliability": null,
+   "merge_iou": null,
+   "area_fraction": 0.335129,
+   "cited_in_final": true,
+   "cited_region_bboxes": [
+    [
+     63,
+     0,
+     1000,
+     823
+    ]
+   ],
+   "adopted_as_tampered": true,
+   "outcome_class": "non_strong_tampered_cited",
+   "discussion_segments": [
+    "TruFor在鸟形生物区域（[63, 0, 1000, 823]）检测到中等响应（0.744）和中等可靠性（0.414），但未达强档",
+    "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [63, 0, 1000, 823], \"reason\": \"鸟形生物区域在原图中形态异常，颜色过于鲜艳且边缘锐利，与背景珊瑚纹理不协调，符合局部编辑特征"
+   ],
+   "per_source": {},
+   "iou_with_final_bbox": 1.0
+  },
+  "strong_candidates": [
+   {
+    "candidate_id": "c2",
+    "bbox": [
+     944,
+     854,
+     1000,
+     991
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-917cc47296",
+     "E-faf20b8e0c"
+    ],
+    "trufor_response": 0.814541,
+    "trufor_reliability": 0.63522,
+    "pim_response": 0.806355,
+    "mean_response": 0.814541,
+    "reliability": 0.63492,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     946,
+     856,
+     992,
+     991
+    ],
+    "overlap_iou": 0.826015,
+    "overlap_trufor_reliability": 0.623027,
+    "merge_iou": null,
+    "area_fraction": 0.006342,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      63,
+      0,
+      1000,
+      823
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "PIM在右下角“Imagen”水印区域（[946, 856, 992, 991]）检测到高响应（0.9725），该区域与TruFor的c2候选（[944, 854, 1000, 991]）高度重合（IoU 0.826），且TruFor在该区域响应明显（0.815）且同区可靠性较高（0.635）"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   }
+  ],
+  "dual_candidates": [
+   {
+    "candidate_id": "c2",
+    "bbox": [
+     944,
+     854,
+     1000,
+     991
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-917cc47296",
+     "E-faf20b8e0c"
+    ],
+    "trufor_response": 0.814541,
+    "trufor_reliability": 0.63522,
+    "pim_response": 0.806355,
+    "mean_response": 0.814541,
+    "reliability": 0.63492,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     946,
+     856,
+     992,
+     991
+    ],
+    "overlap_iou": 0.826015,
+    "overlap_trufor_reliability": 0.623027,
+    "merge_iou": null,
+    "area_fraction": 0.006342,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      63,
+      0,
+      1000,
+      823
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "PIM在右下角“Imagen”水印区域（[946, 856, 992, 991]）检测到高响应（0.9725），该区域与TruFor的c2候选（[944, 854, 1000, 991]）高度重合（IoU 0.826），且TruFor在该区域响应明显（0.815）且同区可靠性较高（0.635）"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   }
+  ],
+  "candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     63,
+     0,
+     1000,
+     823
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-faf20b8e0c"
+    ],
+    "trufor_response": 0.743842,
+    "trufor_reliability": 0.414349,
+    "pim_response": null,
+    "mean_response": 0.743842,
+    "reliability": 0.414349,
+    "is_strong": false,
+    "strength_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应未达到强档要求，同区可靠性未达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.335129,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      63,
+      0,
+      1000,
+      823
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [
+     "TruFor在鸟形生物区域（[63, 0, 1000, 823]）检测到中等响应（0.744）和中等可靠性（0.414），但未达强档",
+     "{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [63, 0, 1000, 823], \"reason\": \"鸟形生物区域在原图中形态异常，颜色过于鲜艳且边缘锐利，与背景珊瑚纹理不协调，符合局部编辑特征"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 1.0
+   },
+   {
+    "candidate_id": "c2",
+    "bbox": [
+     944,
+     854,
+     1000,
+     991
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-917cc47296",
+     "E-faf20b8e0c"
+    ],
+    "trufor_response": 0.814541,
+    "trufor_reliability": 0.63522,
+    "pim_response": 0.806355,
+    "mean_response": 0.814541,
+    "reliability": 0.63492,
+    "is_strong": true,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": true,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     946,
+     856,
+     992,
+     991
+    ],
+    "overlap_iou": 0.826015,
+    "overlap_trufor_reliability": 0.623027,
+    "merge_iou": null,
+    "area_fraction": 0.006342,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      63,
+      0,
+      1000,
+      823
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "strong_adopted_tampered",
+    "discussion_segments": [
+     "PIM在右下角“Imagen”水印区域（[946, 856, 992, 991]）检测到高响应（0.9725），该区域与TruFor的c2候选（[944, 854, 1000, 991]）高度重合（IoU 0.826），且TruFor在该区域响应明显（0.815）且同区可靠性较高（0.635）"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   },
+   {
+    "candidate_id": "c3",
+    "bbox": [
+     97,
+     312,
+     183,
+     394
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-faf20b8e0c"
+    ],
+    "trufor_response": 0.524494,
+    "trufor_reliability": 0.635708,
+    "pim_response": null,
+    "mean_response": 0.524494,
+    "reliability": 0.635708,
+    "is_strong": false,
+    "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.003092,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      63,
+      0,
+      1000,
+      823
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.009144771905891323
+   }
+  ],
+  "reasoning_excerpt": "TruFor在鸟形生物区域（[63, 0, 1000, 823]）检测到中等响应（0.744）和中等可靠性（0.414），但未达强档。PIM在右下角“Imagen”水印区域（[946, 856, 992, 991]）检测到高响应（0.9725），该区域与TruFor的c2候选（[944, 854, 1000, 991]）高度重合（IoU 0.826），且TruFor在该区域响应明显（0.815）且同区可靠性较高（0.635）。该区域在原图中为水印，符合具体同区反证，因此可以排除该区域为局部编辑。鸟形生物区域在原图中形态异常，颜色过于鲜艳且边缘锐利，与背景珊瑚纹理不协调，符合局部编辑特征。由于PIM和TruFor在“Imagen”水印区域均检测到高响应，且该区域在原图中为水印，符合具体同区反证，因此可以结束调查。",
+  "artifacts": {
+   "original_image": "/root/autodl-tmp/innovation_project/sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_026_bird__edited.jpg",
+   "trufor": {
+    "evidence_id": "E-faf20b8e0c",
+    "paths": [
+     "traces/evidence/session_20261219_152820_eb_gen_026_bird__edited/model_original_crop_E-faf20b8e0c.png",
+     "traces/evidence/session_20261219_152820_eb_gen_026_bird__edited/anomaly_map_E-faf20b8e0c.png",
+     "traces/evidence/session_20261219_152820_eb_gen_026_bird__edited/confidence_map_E-faf20b8e0c.png"
+    ]
+   },
+   "pim": {
+    "evidence_id": "E-917cc47296",
+    "paths": [
+     "traces/evidence/session_20261219_152820_eb_gen_026_bird__edited/model_original_crop_E-917cc47296.png",
+     "traces/evidence/session_20261219_152820_eb_gen_026_bird__edited/anomaly_map_E-917cc47296.png"
+    ]
+   }
+  }
+ },
+ "eb_gen_016_letter_style_real__edited": {
+  "sample_id": "eb_gen_016_letter_style_real__edited",
+  "dataset": "EditBench",
+  "group": "mid",
+  "label": "Fake",
+  "local_truth": "Tampered",
+  "final_verdict": "Fake",
+  "final_local": "Tampered",
+  "order": [
+   "trufor",
+   "pim"
+  ],
+  "final_bbox": [
+   360,
+   455,
+   578,
+   672
+  ],
+  "final_regions": [
+   {
+    "bbox": [
+     360,
+     455,
+     578,
+     672
+    ],
+    "scope": "local_candidate",
+    "reason": "TruFor 与 PIM 均在该区域检测到高响应，且该区域覆盖向日葵与字母“ra”交界处，原图中该区域存在视觉异常（花瓣边缘过于平滑、阴影过渡不自然），符合局部编辑特征。PIM 的高响应（peak 0.949）进一步支持该区域为编辑热点。",
+    "evidence": [
+     "E-17b515705d",
+     "E-95ec7edf49"
+    ]
+   }
+  ],
+  "best_candidate": {
+   "candidate_id": "c2",
+   "bbox": [
+    360,
+    455,
+    588,
+    674
+   ],
+   "sources": [
+    "pim",
+    "trufor"
+   ],
+   "evidence_ids": [
+    "E-17b515705d",
+    "E-95ec7edf49"
+   ],
+   "trufor_response": 0.785617,
+   "trufor_reliability": 0.431907,
+   "pim_response": 0.809722,
+   "mean_response": 0.809722,
+   "reliability": 0.440501,
+   "is_strong": false,
+   "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性未达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "trufor_strong": false,
+   "trufor_basis": "区域响应达到强档要求，同区可靠性未达到强档要求",
+   "pim_strong": false,
+   "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+   "dual_same_region": true,
+   "overlap_bbox": [
+    361,
+    477,
+    578,
+    672
+   ],
+   "overlap_iou": 0.883829,
+   "overlap_trufor_reliability": 0.429825,
+   "merge_iou": null,
+   "area_fraction": 0.0347,
+   "cited_in_final": true,
+   "cited_region_bboxes": [
+    [
+     360,
+     455,
+     578,
+     672
+    ]
+   ],
+   "adopted_as_tampered": true,
+   "outcome_class": "non_strong_tampered_cited",
+   "discussion_segments": [
+    "局部 Tampered 的候选 c2（[360, 455, 578, 672]）的 strong_candidate 为 false，因为 TruFor 的同区可靠性未达 0.60，PIM 无可靠性图"
+   ],
+   "per_source": {},
+   "iou_with_final_bbox": 0.9474084755267164
+  },
+  "strong_candidates": [],
+  "dual_candidates": [
+   {
+    "candidate_id": "c2",
+    "bbox": [
+     360,
+     455,
+     588,
+     674
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-17b515705d",
+     "E-95ec7edf49"
+    ],
+    "trufor_response": 0.785617,
+    "trufor_reliability": 0.431907,
+    "pim_response": 0.809722,
+    "mean_response": 0.809722,
+    "reliability": 0.440501,
+    "is_strong": false,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性未达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性未达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     361,
+     477,
+     578,
+     672
+    ],
+    "overlap_iou": 0.883829,
+    "overlap_trufor_reliability": 0.429825,
+    "merge_iou": null,
+    "area_fraction": 0.0347,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      360,
+      455,
+      578,
+      672
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [
+     "局部 Tampered 的候选 c2（[360, 455, 578, 672]）的 strong_candidate 为 false，因为 TruFor 的同区可靠性未达 0.60，PIM 无可靠性图"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.9474084755267164
+   }
+  ],
+  "candidates": [
+   {
+    "candidate_id": "c1",
+    "bbox": [
+     332,
+     719,
+     562,
+     1000
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-17b515705d"
+    ],
+    "trufor_response": 0.764921,
+    "trufor_reliability": 0.506903,
+    "pim_response": null,
+    "mean_response": 0.764921,
+    "reliability": 0.506903,
+    "is_strong": false,
+    "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性未达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.04317,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      360,
+      455,
+      578,
+      672
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   },
+   {
+    "candidate_id": "c2",
+    "bbox": [
+     360,
+     455,
+     588,
+     674
+    ],
+    "sources": [
+     "pim",
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-17b515705d",
+     "E-95ec7edf49"
+    ],
+    "trufor_response": 0.785617,
+    "trufor_reliability": 0.431907,
+    "pim_response": 0.809722,
+    "mean_response": 0.809722,
+    "reliability": 0.440501,
+    "is_strong": false,
+    "strength_basis": "trufor: 区域响应达到强档要求，同区可靠性未达到强档要求；pim: PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性未达到强档要求",
+    "pim_strong": false,
+    "pim_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+    "dual_same_region": true,
+    "overlap_bbox": [
+     361,
+     477,
+     578,
+     672
+    ],
+    "overlap_iou": 0.883829,
+    "overlap_trufor_reliability": 0.429825,
+    "merge_iou": null,
+    "area_fraction": 0.0347,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      360,
+      455,
+      578,
+      672
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [
+     "局部 Tampered 的候选 c2（[360, 455, 578, 672]）的 strong_candidate 为 false，因为 TruFor 的同区可靠性未达 0.60，PIM 无可靠性图"
+    ],
+    "per_source": {},
+    "iou_with_final_bbox": 0.9474084755267164
+   },
+   {
+    "candidate_id": "c3",
+    "bbox": [
+     373,
+     0,
+     561,
+     218
+    ],
+    "sources": [
+     "trufor"
+    ],
+    "evidence_ids": [
+     "E-17b515705d"
+    ],
+    "trufor_response": 0.752913,
+    "trufor_reliability": 0.471747,
+    "pim_response": null,
+    "mean_response": 0.752913,
+    "reliability": 0.471747,
+    "is_strong": false,
+    "strength_basis": "区域响应达到强档要求，同区可靠性未达到强档要求",
+    "trufor_strong": false,
+    "trufor_basis": "区域响应达到强档要求，同区可靠性未达到强档要求",
+    "pim_strong": null,
+    "pim_basis": null,
+    "dual_same_region": false,
+    "overlap_bbox": null,
+    "overlap_iou": null,
+    "overlap_trufor_reliability": null,
+    "merge_iou": null,
+    "area_fraction": 0.029657,
+    "cited_in_final": true,
+    "cited_region_bboxes": [
+     [
+      360,
+      455,
+      578,
+      672
+     ]
+    ],
+    "adopted_as_tampered": true,
+    "outcome_class": "non_strong_tampered_cited",
+    "discussion_segments": [],
+    "per_source": {},
+    "iou_with_final_bbox": 0.0
+   }
+  ],
+  "reasoning_excerpt": "局部编辑证据：TruFor 与 PIM 均在 [360, 455, 578, 672] 区域检测到高响应，且该区域覆盖向日葵与字母“ra”交界处，原图中该区域存在视觉异常（花瓣边缘过于平滑、阴影过渡不自然），符合局部编辑特征。PIM 的高响应（peak 0.949）进一步支持该区域为编辑热点。虽然 TruFor 的同区可靠性为 0.432（中等），PIM 无可靠性图，但结合原图内容与专家响应，该区域存在局部编辑嫌疑。\n\n根据项目规则，确认局部 Tampered 时，总体 verdict 必须为 Fake。因此，尽管整体真假无法确定，但局部编辑证据充分，总体必须改为 Fake。\n\n局部 Tampered 的候选 c2（[360, 455, 578, 672]）的 strong_candidate 为 false，因为 TruFor 的同区可靠性未达 0.60，PIM 无可靠性图。但除该候选外，还有 TruFor 的响应 0.786、PIM 的响应 0.810 以及原图中该区域的视觉异常（花瓣边缘过于平滑、阴影过渡不自然）足以支持局部编辑。\n\n根据证据，局部编辑存在，因此总体判断为 Fake。",
+  "artifacts": {
+   "original_image": "/root/autodl-tmp/innovation_project/sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_016_letter_style_real__edited.jpg",
+   "trufor": {
+    "evidence_id": "E-17b515705d",
+    "paths": [
+     "traces/evidence/session_20261219_175216_eb_gen_016_letter_style_real__edited/model_original_crop_E-17b515705d.png",
+     "traces/evidence/session_20261219_175216_eb_gen_016_letter_style_real__edited/anomaly_map_E-17b515705d.png",
+     "traces/evidence/session_20261219_175216_eb_gen_016_letter_style_real__edited/confidence_map_E-17b515705d.png"
+    ]
+   },
+   "pim": {
+    "evidence_id": "E-95ec7edf49",
+    "paths": [
+     "traces/evidence/session_20261219_175216_eb_gen_016_letter_style_real__edited/model_original_crop_E-95ec7edf49.png",
+     "traces/evidence/session_20261219_175216_eb_gen_016_letter_style_real__edited/anomaly_map_E-95ec7edf49.png"
+    ]
+   }
+  }
+ }
+}
