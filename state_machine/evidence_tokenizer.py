@@ -840,7 +840,19 @@ class EvidenceTokenizer:
                         "responses from both experts can support Tampered without "
                         "requiring both to reach their highest band. Distinguish "
                         "PIM's requested-region response, outside high response "
-                        "and whole-map peak.")
+                        "and whole-map peak. Keep three region roles distinct: "
+                        "requested_region = the bbox you supplied to an expert call; "
+                        "detected_candidate = a candidate_regions entry where the "
+                        "expert actually found high response; final_suspicious_region "
+                        "= the bbox in verdict suspicious_regions. Different-region "
+                        "high responses cannot be added as same-region strong "
+                        "evidence; one expert's sufficient evidence can stand alone; "
+                        "if a visual anomaly is not supported by the corresponding "
+                        "tool measurement, do not claim it is expert-confirmed. A "
+                        "semantic expansion to the full edited object is allowed when "
+                        "the expert hotspot covers only part of that object and the "
+                        "spatial/content relation is explained; no fixed IoU match is "
+                        "required.")
                     own = [c for c in visible["candidate_regions"]
                            if c.get("own_evidence")]
                     other = [c for c in visible["candidate_regions"]
@@ -1067,6 +1079,52 @@ class EvidenceTokenizer:
                     "same original-image coordinates, not a new expert call; "
                     "compare its anomaly response and reliability with PIM's "
                     "map and the original content.")
+            if request_mode == "deep":
+                requested_bbox = token.get("region_normalized_1000")
+                summary_for_roles = visible.get("region_summary")
+                if (isinstance(summary_for_roles, dict)
+                        and summary_for_roles.get(
+                            "requested_region_normalized_1000") is not None):
+                    requested_bbox = summary_for_roles.get(
+                        "requested_region_normalized_1000")
+                pim_for_roles = visible.get("pim_region_check")
+                if (isinstance(pim_for_roles, dict)
+                        and isinstance(pim_for_roles.get("requested_region"),
+                                       dict)):
+                    requested_bbox = pim_for_roles["requested_region"].get(
+                        "bbox")
+                detected = [
+                    {
+                        "candidate_id": item.get("candidate_id"),
+                        "bbox_normalized_1000": item.get(
+                            "bbox_normalized_1000"),
+                        "sources": list(item.get("sources") or []),
+                        "own_evidence": bool(item.get("own_evidence")),
+                        "other_expert_only": bool(
+                            item.get("other_expert_only")),
+                    }
+                    for item in (visible.get("candidate_regions") or [])
+                    if isinstance(item, dict)]
+                visible["region_roles"] = {
+                    "requested_region": {
+                        "bbox_normalized_1000": requested_bbox,
+                        "source": ("model_call_bbox"
+                                   if requested_bbox is not None else None),
+                        "note": ("The bbox you supplied on this expert call. "
+                                 "Absent/None when you supplied no bbox; it is "
+                                 "not a detected candidate."),
+                    },
+                    "detected_candidates": detected,
+                    "final_suspicious_region": {
+                        "note": ("Chosen by you in verdict suspicious_regions. "
+                                 "Each local judgment must cite expert evidence "
+                                 "corresponding to that region; a final region "
+                                 "may expand from a detected candidate to the "
+                                 "full edited object only with an explanation "
+                                 "of the spatial/content relation. A low-response "
+                                 "requested region is not expert confirmation."),
+                    },
+                }
             return visible
 
         record = None

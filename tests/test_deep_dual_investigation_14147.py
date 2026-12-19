@@ -233,9 +233,11 @@ def test_deep_request_enters_qwen_client_input_and_controller_trace(
     assert arts["deep_user_request_after"]["sha16"] == hashlib.sha256(
         DEEP_DUAL_INVESTIGATION_USER_REQUEST.encode("utf-8")).hexdigest()[:16]
     assert "finish_investigation_structure" in arts
-    assert "overall truth question" in arts[
+    assert "overall truth" in arts[
         "finish_investigation_structure"]["text"]
     assert "local content editing question" in arts[
+        "finish_investigation_structure"]["text"]
+    assert "measured but ambiguous" in arts[
         "finish_investigation_structure"]["text"]
     assert trace["metadata"]["phase_protocol"]["prompt_artifacts"][
         "deep_user_request_after"]["text"] == DEEP_DUAL_INVESTIGATION_USER_REQUEST
@@ -290,7 +292,7 @@ def test_investigation_prompt_has_two_independent_targets_and_finish_criteria():
     inv = prompts["investigation_system_prompt"]
     formal = prompts["formal_verdict_system_prompt"]
     assert hashlib.sha256(formal.encode()).hexdigest()[:16] == "e8a1db02d24f8b73"
-    assert len(inv) < 51127
+    assert len(inv) < 57000
     for phrase in (
             "TWO independent investigation targets",
             "Overall truth",
@@ -303,6 +305,12 @@ def test_investigation_prompt_has_two_independent_targets_and_finish_criteria():
             "The two targets have NO fixed investigation order",
             "registry/list order does not imply priority",
             "no fixed call order, minimum call count or quota",
+            "EVIDENCE PRINCIPLES",
+            "same evidence can support both targets",
+            "measured with sufficient evidence",
+            "measured but evidence ambiguous",
+            "tool unavailable or failed",
+            "no local editing found",
             "FIRST CALL",
             "TruFor for general local anomaly/anomaly-map/reliability analysis",
             "PIM for a specific region suspected of",

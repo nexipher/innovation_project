@@ -62,8 +62,8 @@ def test_14151_prompt_hashes_and_fast_prompt_unchanged():
         ("probe", "trufor", "pim"), first_look=False)
     inv = prompts["investigation_system_prompt"]
     formal = prompts["formal_verdict_system_prompt"]
-    assert len(inv) == 50050 and len(inv) < 51127
-    assert hashlib.sha256(inv.encode()).hexdigest()[:16] == "59b81f8413427d85"
+    assert len(inv) == 55988 and len(inv) < 57000
+    assert hashlib.sha256(inv.encode()).hexdigest()[:16] == "f97df71b6efa5d2d"
     assert len(formal) == 50585
     assert hashlib.sha256(formal.encode()).hexdigest()[:16] == "e8a1db02d24f8b73"
     assert len(FORENSIC_SYSTEM_PROMPT) == 24491

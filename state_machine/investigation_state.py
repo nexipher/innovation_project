@@ -916,9 +916,15 @@ class InvestigationTracker:
                     f"预算：模型轮次剩余 {turn_rem if turn_rem is not None else '?'}"
                     f"/{turn_lim if turn_lim is not None else '?'}")
         lines.append("说明：调查状态只客观记录是否获得有效测量；"
-                     "Measured 不代表证据充分或支持任何标签。"
-                     "available_for_review 表示同类中尚未测量且当前可调用的专家，"
-                     "仅供确有具体疑点时复核，并非必须完成的任务。")
+                     "Measured 不代表证据充分或支持任何标签。请分别考虑两个调查目标"
+                     "（总体真实性；局部内容编辑及定位），并对每个目标区分：已测量"
+                     "且有充分证据 / 已测量但证据仍有歧义 / 尚未测量 / 工具不可用或"
+                     "测量失败。available_for_review 表示同类中尚未测量且当前可调用"
+                     "的专家，仅供确有具体疑点时自主复核，并非必须完成的任务，也不"
+                     "构成强制调用配额。结束调查时请在 finish_investigation 中分别"
+                     "说明两目标证据及仍未测/未决目标为何剩余工具无法提供足以改变"
+                     "判断或定位的新信息；不得把尚未调查局部写成未发现局部编辑，"
+                     "总体 Fake 已成立也不是忽略局部目标的唯一依据。")
         return "\n".join(lines)
 
     def audit_trail(self) -> List[dict]:

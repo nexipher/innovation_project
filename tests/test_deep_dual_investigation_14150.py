@@ -58,7 +58,7 @@ def test_14150_user_request_prompt_first_call_stop_and_finish_contract():
     inv = prompts["investigation_system_prompt"]
     formal = prompts["formal_verdict_system_prompt"]
     assert hashlib.sha256(formal.encode()).hexdigest()[:16] == "e8a1db02d24f8b73"
-    assert len(inv) < 51127
+    assert len(inv) < 57000
     assert prompts["deep_user_request_after"] == request
     for phrase in (
             "TWO independent investigation targets",
@@ -119,10 +119,12 @@ def test_14150_user_request_prompt_first_call_stop_and_finish_contract():
     assert DEEP_CANDIDATE_DECISION_GUIDANCE
     # LAST CHECK return is more concise while keeping the action contract.
     lc = prompts["last_check_return_template"]
-    assert len(lc) < 371
+    assert len(lc) < 520
     assert "<call_x>" in lc and "<finish_investigation>" in lc
     assert "本轮只允许" in lc and "本轮不要输出 <verdict>" in lc
     assert "两个独立调查目标" in lc
+    assert "已测量且有充分证据" in lc
+    assert "不得将尚未调查局部写成未发现局部编辑" in lc
 
 
 def test_14150_state_block_marks_remaining_local_tool_for_review():

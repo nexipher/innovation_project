@@ -611,15 +611,37 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
             })
             if len(details["prior_candidate_regions"]) >= 3:
                 break
+    details["region_roles"] = {
+        "requested_region": (
+            "the exact bbox supplied on this PIM call; absent/None when no bbox "
+            "was supplied. It is the region you asked PIM to inspect, not a "
+            "detected candidate."),
+        "detected_candidates": (
+            "regions where PIM actually found high response: `requested_region` "
+            "if it matched a delivered candidate, `prior_candidate_regions` "
+            "(labeled prior TruFor regions), `independent_candidates` and "
+            "`actual_high_response`. These are the expert's real response "
+            "locations."),
+        "final_suspicious_region": (
+            "the bbox you choose in verdict suspicious_regions; it must cite "
+            "an actual detected/measured region for that area or explain a "
+            "semantic expansion anchored on a detected candidate, and cannot "
+            "silently treat a low-response requested region as an expert "
+            "high-response confirmation."),
+    }
     details["note"] = (
         "PIM has no image-level score and no reliability map; these values come "
         "from the real PIM response map already measured (not a new expert "
-        "call). `requested_region` reports the exact bbox supplied on the PIM "
-        "call (absent/None when no bbox was supplied); `prior_candidate_regions` "
-        "are labeled as prior TruFor candidate regions, not a model request. "
-        "`independent_candidates` are PIM's own candidates elsewhere; "
-        "different-region responses are evaluated separately and are not "
-        "same-region corroboration.")
+        "call). Keep requested region, detected candidate and final suspicious "
+        "region distinct. `requested_region` reports the exact bbox supplied on "
+        "the PIM call (absent/None when no bbox was supplied); "
+        "`prior_candidate_regions` are labeled as prior TruFor candidate "
+        "regions, not a model request. `independent_candidates` are PIM's own "
+        "candidates elsewhere; different-region responses are evaluated "
+        "separately and are not same-region corroboration. If the requested "
+        "region response is low while a candidate elsewhere is high, state "
+        "which region each result belongs to; you may shift focus to the "
+        "detected candidate but should say why.")
     return details
 
 
@@ -1839,6 +1861,323 @@ def _region_text_negates_same_region(text: str,
     return ""
 
 
+_SPATIAL_EXPANSION_TERMS = re.compile(
+    r"(完整|整体|扩展|扩大|包围|包含|涵盖|周围|周边|边缘|接触|遮挡|光照|"
+    r"阴影|过渡|同一(?:个)?对象|同一编辑|same object|whole object|full object|"
+    r"expand|expansion|extension|contain|surround|contact|boundary|edge|shadow|"
+    r"lighting|object)", re.I)
+
+
+def _bbox_norm_area(bbox) -> float:
+    if not _valid_bbox(bbox):
+        return 0.0
+    y0, x0, y1, x1 = [max(0.0, min(1000.0, float(v))) for v in bbox]
+    return max(0.0, y1 - y0) * max(0.0, x1 - x0)
+
+
+def _bbox_relation(region_bbox, candidate_bbox) -> dict:
+    if not (_valid_bbox(region_bbox) and _valid_bbox(candidate_bbox)):
+        return {
+            "intersects": False, "intersection_area": 0.0, "iou": 0.0,
+            "region_area": _bbox_norm_area(region_bbox),
+            "candidate_area": _bbox_norm_area(candidate_bbox),
+            "candidate_inside_fraction": 0.0,
+            "region_inside_fraction": 0.0,
+        }
+    ry0, rx0, ry1, rx1 = [float(v) for v in region_bbox]
+    cy0, cx0, cy1, cx1 = [float(v) for v in candidate_bbox]
+    inter_y = max(0.0, min(ry1, cy1) - max(ry0, cy0))
+    inter_x = max(0.0, min(rx1, cx1) - max(rx0, cx0))
+    inter = inter_y * inter_x
+    r_area = _bbox_norm_area(region_bbox)
+    c_area = _bbox_norm_area(candidate_bbox)
+    union = r_area + c_area - inter
+    return {
+        "intersects": inter > 0,
+        "intersection_area": round(inter, 4),
+        "iou": round(inter / union, 4) if union > 0 else 0.0,
+        "region_area": round(r_area, 4),
+        "candidate_area": round(c_area, 4),
+        "candidate_inside_fraction": (
+            round(inter / c_area, 4) if c_area > 0 else 0.0),
+        "region_inside_fraction": (
+            round(inter / r_area, 4) if r_area > 0 else 0.0),
+    }
+
+
+def _semantic_expansion_anchors(region_bbox, snapshots: List[dict]) -> List[dict]:
+    """Delivered candidates that a larger final region can plausibly expand.
+
+    No fixed IoU threshold is used: a candidate that is mostly contained
+    inside the final region (at least half of the candidate area) and whose
+    response lies inside a final region not smaller than the candidate is an
+    anchor for a semantic expansion to the full edited object/context.
+    """
+    anchors: List[dict] = []
+    for snapshot in snapshots or []:
+        if not isinstance(snapshot, dict):
+            continue
+        if not _candidate_is_local(snapshot):
+            continue
+        rel = _bbox_relation(region_bbox, snapshot.get("bbox_normalized_1000"))
+        if (rel["intersects"]
+                and rel["candidate_inside_fraction"] >= 0.5
+                and rel["region_area"] >= rel["candidate_area"] * 0.9):
+            anchors.append({
+                "candidate": snapshot,
+                "relation": rel,
+            })
+    anchors.sort(key=lambda item: (
+        -item["relation"]["candidate_inside_fraction"],
+        -item["relation"]["iou"],
+        str((item["candidate"] or {}).get("candidate_id") or "")))
+    return anchors
+
+
+def _semantic_expansion_explained(region: dict, output: str,
+                                  anchors: List[dict]) -> bool:
+    if not anchors:
+        return False
+    reason = str((region or {}).get("reason") or "")
+    text = reason + "\n" + str(output or "")
+    return bool(_SPATIAL_EXPANSION_TERMS.search(text))
+
+
+def _anchor_owns_evidence(candidate: dict, local_key: str,
+                          evidence_id: str) -> bool:
+    per_source = candidate.get("per_source") or {}
+    entry = per_source.get(local_key)
+    if isinstance(entry, dict):
+        return str(entry.get("evidence_id") or "") == str(evidence_id)
+    # Fallback for direct unit-test candidate lists without per_source entries.
+    sources = candidate.get("sources") or []
+    token_eid = candidate.get("_token_evidence_id") or candidate.get(
+        "evidence_id")
+    return (local_key in sources and str(token_eid or "") == str(evidence_id))
+
+
+def _evidence_candidate_entries(evidence_id: str,
+                                snapshots: List[dict]) -> List[dict]:
+    """Where a cited local evidence_id actually detected its candidates."""
+    entries: List[dict] = []
+    seen = set()
+    for snapshot in snapshots or []:
+        if not isinstance(snapshot, dict):
+            continue
+        per_source = snapshot.get("per_source") or {}
+        matched_any = False
+        for expert, data in per_source.items():
+            if not isinstance(data, dict):
+                continue
+            if str(data.get("evidence_id") or "") != str(evidence_id):
+                continue
+            matched_any = True
+            bbox = data.get("bbox_normalized_1000") or snapshot.get(
+                "bbox_normalized_1000")
+            key = (snapshot.get("candidate_id"), expert, tuple(bbox or []))
+            if key in seen:
+                continue
+            seen.add(key)
+            entries.append({
+                "candidate_id": snapshot.get("candidate_id"),
+                "expert": expert,
+                "evidence_id": evidence_id,
+                "bbox_normalized_1000": bbox,
+                "mean_response": data.get("mean_response"),
+                "reliability": data.get("reliability"),
+                "sources": list(snapshot.get("sources") or []),
+            })
+        if not matched_any:
+            token_eid = snapshot.get("_token_evidence_id") or snapshot.get(
+                "evidence_id")
+            if str(token_eid or "") == str(evidence_id):
+                sources = list(snapshot.get("sources") or [])
+                expert = next((item for item in sources
+                               if item in ("trufor", "pim")), "unknown")
+                bbox = snapshot.get("bbox_normalized_1000")
+                key = (snapshot.get("candidate_id"), expert, tuple(bbox or []))
+                if key not in seen:
+                    seen.add(key)
+                    entries.append({
+                        "candidate_id": snapshot.get("candidate_id"),
+                        "expert": expert,
+                        "evidence_id": evidence_id,
+                        "bbox_normalized_1000": bbox,
+                        "mean_response": snapshot.get("mean_response"),
+                        "reliability": snapshot.get("reliability"),
+                        "sources": sources,
+                    })
+    return entries
+
+
+def _requested_region_measurements(evidence_chain: List[dict],
+                                   region_bbox) -> List[dict]:
+    """Measured response facts for the model's requested region, if it
+    overlaps the final suspicious region or matches its requested bbox."""
+    facts: List[dict] = []
+    seen = set()
+    for token in evidence_chain or []:
+        if not isinstance(token, dict):
+            continue
+        tool = _token_local_expert(token)
+        if tool is None:
+            continue
+        evidence_id = token.get("evidence_id")
+        pim_check = token.get("pim_region_check")
+        if isinstance(pim_check, dict):
+            req = pim_check.get("requested_region")
+            if isinstance(req, dict):
+                req_bbox = req.get("bbox")
+                rel = _bbox_relation(region_bbox, req_bbox)
+                if _valid_bbox(req_bbox) and (
+                        rel["iou"] >= 0.5
+                        or (rel["intersection_area"] > 0
+                            and rel["region_inside_fraction"] >= 0.5)):
+                    key = ("pim_requested", evidence_id, tuple(req_bbox))
+                    if key not in seen:
+                        seen.add(key)
+                        high_pixels = req.get("high_response_pixels")
+                        high_fraction = req.get("high_response_fraction")
+                        mean = req.get("mean_response")
+                        low = (
+                            (isinstance(high_pixels, (int, float))
+                             and float(high_pixels) <= 0)
+                            or (isinstance(high_fraction, (int, float))
+                                and float(high_fraction) <= 0)
+                            or (isinstance(mean, (int, float))
+                                and float(mean) < 0.5))
+                        facts.append({
+                            "tool": "pim",
+                            "evidence_id": evidence_id,
+                            "role": "requested_region",
+                            "bbox_normalized_1000": req_bbox,
+                            "mean_response": mean,
+                            "peak_response": req.get("peak_response"),
+                            "high_response_fraction": high_fraction,
+                            "high_response_pixels": high_pixels,
+                            "same_region_support": req.get(
+                                "same_region_support"),
+                            "low_response": bool(low),
+                        })
+        summary = token.get("region_summary")
+        if isinstance(summary, dict):
+            req_bbox = summary.get("requested_region_normalized_1000")
+            rel = _bbox_relation(region_bbox, req_bbox)
+            if _valid_bbox(req_bbox) and (
+                    rel["iou"] >= 0.5
+                    or (rel["intersection_area"] > 0
+                        and rel["region_inside_fraction"] >= 0.5)):
+                mean = summary.get(
+                    "pim_mean",
+                    summary.get("anomaly_mean"))
+                peak = summary.get(
+                    "pim_peak", summary.get("anomaly_peak"))
+                high_fraction = summary.get(
+                    "pim_high_fraction",
+                    summary.get("anomaly_high_fraction"))
+                high_pixels = summary.get("high_response_pixels")
+                key = ("region_summary", tool, evidence_id, tuple(req_bbox))
+                if key not in seen:
+                    seen.add(key)
+                    low = bool(
+                        summary.get("has_significant_high_response") is False
+                        or (isinstance(high_pixels, (int, float))
+                            and float(high_pixels) <= 0)
+                        or (isinstance(high_fraction, (int, float))
+                            and float(high_fraction) <= 0)
+                        or (isinstance(mean, (int, float))
+                            and float(mean) < 0.5))
+                    facts.append({
+                        "tool": tool,
+                        "evidence_id": evidence_id,
+                        "role": "requested_region",
+                        "bbox_normalized_1000": req_bbox,
+                        "mean_response": mean,
+                        "peak_response": peak,
+                        "high_response_fraction": high_fraction,
+                        "high_response_pixels": high_pixels,
+                        "confidence_mean": summary.get(
+                            "confidence_mean"),
+                        "same_region_support": summary.get(
+                            "high_response_confidence_mean") is not None,
+                        "low_response": low,
+                    })
+        # Even without a region summary, the call's requested bbox is known
+        # from the token; record it so the feedback names it explicitly.
+        token_req = token.get("region_normalized_1000")
+        rel = _bbox_relation(region_bbox, token_req)
+        if _valid_bbox(token_req) and (
+                rel["iou"] >= 0.5
+                or (rel["intersection_area"] > 0
+                    and rel["region_inside_fraction"] >= 0.5)):
+            if not any(item.get("tool") == tool for item in facts):
+                facts.append({
+                    "tool": tool,
+                    "evidence_id": evidence_id,
+                    "role": "requested_region_token_bbox",
+                    "bbox_normalized_1000": token_req,
+                    "mean_response": None,
+                    "peak_response": None,
+                    "high_response_fraction": None,
+                    "high_response_pixels": None,
+                    "same_region_support": None,
+                    "low_response": None,
+                })
+    return facts
+
+
+def _spatial_facts_text(region_bbox, cited_ids, snapshots,
+                        evidence_chain) -> str:
+    parts: List[str] = []
+    requested = _requested_region_measurements(evidence_chain, region_bbox)
+    for fact in requested:
+        tool = _REGION_EXPERT_LABELS.get(fact.get("tool"),
+                                          str(fact.get("tool")).upper())
+        pieces = [f"{tool} 请求区域 {fact.get('bbox_normalized_1000')}"]
+        if fact.get("mean_response") is not None:
+            pieces.append(f"mean={fact.get('mean_response')}")
+        if fact.get("peak_response") is not None:
+            pieces.append(f"peak={fact.get('peak_response')}")
+        if fact.get("high_response_fraction") is not None:
+            pieces.append(
+                f"high_fraction={fact.get('high_response_fraction')}")
+        if fact.get("high_response_pixels") is not None:
+            pieces.append(
+                f"high_pixels={fact.get('high_response_pixels')}")
+        if fact.get("same_region_support") is not None:
+            pieces.append(
+                f"same_region_support={str(bool(fact.get('same_region_support'))).lower()}")
+        if fact.get("low_response"):
+            pieces.append("实测为低响应/无高响应像素")
+        parts.append(" ".join(pieces))
+    for evidence_id in cited_ids or []:
+        owners = _evidence_candidate_entries(evidence_id, snapshots)
+        if owners:
+            for item in owners[:4]:
+                tool = _REGION_EXPERT_LABELS.get(
+                    str(item.get("expert")),
+                    str(item.get("expert")).upper())
+                text = (f"引用 {tool} {evidence_id} 的实际检测候选 "
+                        f"{item.get('candidate_id')} bbox "
+                        f"{item.get('bbox_normalized_1000')}")
+                if item.get("mean_response") is not None:
+                    text += f" mean={item.get('mean_response')}"
+                if item.get("reliability") is not None:
+                    text += f" reliability={item.get('reliability')}"
+                parts.append(text)
+        else:
+            owner_list = [
+                f"{item.get('candidate_id')} "
+                f"{item.get('bbox_normalized_1000')}"
+                for item in snapshots or []
+                if isinstance(item.get("per_source"), dict)
+                and item.get("per_source")]
+            parts.append(
+                f"引用 {evidence_id} 未在候选 per_source 中匹配；实际候选："
+                f"{'; '.join(owner_list[:4]) or '无'}")
+    return "；".join(dict.fromkeys(part for part in parts if part))
+
+
 def _structured_region_citation_findings(
         output: str, final_verdict: dict,
         candidates: Optional[List[dict]] = None,
@@ -1874,8 +2213,9 @@ def _structured_region_citation_findings(
             wrong_id: Optional[str] = None,
             actual_source: Optional[str] = None,
             actual_candidates: Optional[List[str]] = None,
-            text_window: str = "", reason: str = ""):
-        findings.append({
+            text_window: str = "", reason: str = "",
+            extra: Optional[dict] = None):
+        finding = {
             "kind": "structured_region_citation",
             "code": code,
             "severity": "defect",
@@ -1889,7 +2229,10 @@ def _structured_region_citation_findings(
             "text_window": text_window[:300],
             "sentence": (reason or text_window or why)[:300],
             "why": why,
-        })
+        }
+        if extra:
+            finding.update(extra)
+        findings.append(finding)
 
     for region_index, region in enumerate(regions):
         if not isinstance(region, dict):
@@ -1908,6 +2251,12 @@ def _structured_region_citation_findings(
         reason = str(region.get("reason") or "")
         candidate, match_error, cid_matches = _match_region_candidate(
             region, snapshots)
+        expansion_anchors = []
+        expansion_explained = False
+        if candidate is None and match_error is None and cited_ids:
+            expansion_anchors = _semantic_expansion_anchors(bbox, snapshots)
+            expansion_explained = _semantic_expansion_explained(
+                region, text, expansion_anchors)
         if match_error == "candidate_id_not_found":
             known = [item.get("candidate_id") for item in snapshots
                      if item.get("candidate_id")]
@@ -1925,6 +2274,7 @@ def _structured_region_citation_findings(
                 actual_candidates=actual, reason=reason)
 
         matched_local: Dict[str, str] = {}
+        matched_expansion_anchors: Dict[str, dict] = {}
         structural_error = False
         cited_local_ids: List[str] = []
         for evidence_id in cited_ids:
@@ -1970,13 +2320,115 @@ def _structured_region_citation_findings(
                               for item in snapshots
                               if isinstance((item.get("per_source") or {}).get(local_key),
                                             dict)]
+                if expansion_anchors:
+                    anchor_match = next(
+                        (item for item in expansion_anchors
+                         if _anchor_owns_evidence(
+                             item["candidate"], local_key, evidence_id)),
+                        None)
+                    if expansion_explained and anchor_match is not None:
+                        matched_local[local_key] = evidence_id
+                        matched_expansion_anchors[local_key] = anchor_match[
+                            "candidate"]
+                        continue
+                    if not expansion_explained:
+                        anchor_text = "；".join(
+                            f"{item['candidate'].get('candidate_id')} "
+                            f"{item['candidate'].get('bbox_normalized_1000')} "
+                            f"(候选被最终区域覆盖比例 "
+                            f"{item['relation']['candidate_inside_fraction']})"
+                            for item in expansion_anchors[:4])
+                        facts = _spatial_facts_text(
+                            bbox, cited_ids, snapshots, evidence_chain)
+                        add(region_index, "bbox_candidate_mismatch",
+                            f"region bbox {bbox} 大于/偏离已投递候选（{anchor_text}），"
+                            f"但 reason/reasoning 未说明专家响应与最终区域的"
+                            f"空间和内容关联；允许合理的完整对象语义扩展（不要求"
+                            f"固定 IoU），但需解释包含/边缘/接触/对象关系；否则"
+                            f"请改用实际候选区域。{facts}",
+                            candidate=None, bbox=bbox, cited_ids=cited_ids,
+                            wrong_id=evidence_id, actual_source=local_key,
+                            actual_candidates=owner_list, reason=reason,
+                            extra={
+                                "spatial_relation": "semantic_expansion_unexplained",
+                                "semantic_expansion_anchors": [
+                                    {"candidate_id": item["candidate"].get(
+                                        "candidate_id"),
+                                     "bbox": item["candidate"].get(
+                                         "bbox_normalized_1000"),
+                                     "candidate_inside_fraction": item[
+                                         "relation"]["candidate_inside_fraction"]}
+                                    for item in expansion_anchors],
+                            })
+                        structural_error = True
+                        break
+                    anchor_list = "；".join(
+                        f"{item['candidate'].get('candidate_id')} "
+                        f"{item['candidate'].get('bbox_normalized_1000')} "
+                        f"per_source={list((item['candidate'].get('per_source') or {}).keys())}"
+                        for item in expansion_anchors[:4])
+                    add(region_index, "evidence_candidate_mismatch",
+                        f"region bbox {bbox} 的语义扩展锚点候选为 {anchor_list}，"
+                        f"但 {_REGION_EXPERT_LABELS[local_key]} {evidence_id} "
+                        f"不属于这些候选的 per_source 证据；{actual}",
+                        candidate=None, bbox=bbox, cited_ids=cited_ids,
+                        wrong_id=evidence_id, actual_source=local_key,
+                        actual_candidates=owner_list, reason=reason,
+                        extra={
+                            "spatial_relation": "semantic_expansion_anchor_mismatch",
+                            "semantic_expansion_anchors": [
+                                item["candidate"].get("candidate_id")
+                                for item in expansion_anchors],
+                        })
+                    structural_error = True
+                    break
+                facts = _spatial_facts_text(
+                    bbox, cited_ids, snapshots, evidence_chain)
+                requested_facts = _requested_region_measurements(
+                    evidence_chain, bbox)
+                cited_locations = []
+                for cid in cited_ids:
+                    for owner in _evidence_candidate_entries(cid, snapshots):
+                        cited_locations.append(owner)
+                cited_bboxes = [
+                    item.get("bbox_normalized_1000")
+                    for item in cited_locations
+                    if _valid_bbox(item.get("bbox_normalized_1000"))]
+                separated = bool(cited_bboxes) and all(
+                    not _bbox_relation(bbox, cb)["intersects"]
+                    for cb in cited_bboxes)
+                low_requested = any(
+                    bool(item.get("low_response"))
+                    for item in requested_facts)
+                relation_text = (
+                    "最终编辑区域与所引用专家候选明显分离"
+                    if separated else
+                    "最终编辑区域未匹配引用候选")
+                if low_requested:
+                    relation_text += "，且请求区域实测为低响应/无高响应像素"
+                relation_text += (
+                    "；视觉观察不等于专家确认，不能把他区高响应登记为该区域"
+                    "正向支持。若为合理完整对象语义扩展，请确保最终区域包含/"
+                    "覆盖实际响应候选并在 reason 中说明空间与内容关联（不要求"
+                    "固定 IoU）；否则请改用实际响应区域、明确区分视觉观察与"
+                    "工具证据、补测或重新裁决。")
                 add(region_index, "bbox_candidate_mismatch",
                     f"region bbox {bbox} 未匹配任何已投递候选（bbox IoU<0.5），"
                     f"却引用 {_REGION_EXPERT_LABELS[local_key]} {evidence_id}；"
-                    f"{actual}；实际候选位置：{'; '.join(owner_list[:4]) or '无'}",
+                    f"{actual}；实际候选位置：{'; '.join(owner_list[:4]) or '无'}；"
+                    f"{facts}。{relation_text}",
                     candidate=None, bbox=bbox, cited_ids=cited_ids,
                     wrong_id=evidence_id, actual_source=local_key,
-                    actual_candidates=owner_list, reason=reason)
+                    actual_candidates=owner_list, reason=reason,
+                    extra={
+                        "spatial_relation": (
+                            "disjoint_from_cited_candidates" if separated
+                            else "no_candidate_match"),
+                        "low_response_in_claimed_region": low_requested,
+                        "requested_region_measurements": requested_facts,
+                        "cited_candidate_locations": cited_locations,
+                        "semantic_expansion_anchors": [],
+                    })
                 structural_error = True
                 break
             per_source = candidate.get("per_source") or {}
@@ -2015,6 +2467,51 @@ def _structured_region_citation_findings(
                 continue
             matched_local[local_key] = evidence_id
 
+        if (candidate is None and not structural_error
+                and expansion_anchors and expansion_explained
+                and matched_local):
+            cited_experts = set(matched_local)
+            if {"trufor", "pim"}.issubset(cited_experts):
+                trufor_anchor = matched_expansion_anchors.get("trufor") or {}
+                pim_anchor = matched_expansion_anchors.get("pim") or {}
+                same_anchor = bool(
+                    trufor_anchor.get("candidate_id")
+                    and trufor_anchor.get("candidate_id") == pim_anchor.get(
+                        "candidate_id"))
+                overlap_pixels = None
+                if same_anchor:
+                    overlap = trufor_anchor.get("overlap") or {}
+                    overlap_pixels = (
+                        overlap.get("high_response_pixels")
+                        if isinstance(overlap, dict) else None)
+                if not (isinstance(overlap_pixels, (int, float))
+                        and overlap_pixels > 0):
+                    tb = trufor_anchor.get("bbox_normalized_1000")
+                    pb = pim_anchor.get("bbox_normalized_1000")
+                    add(region_index,
+                        "different_region_cited_as_same_region_support",
+                        f"region bbox {bbox} 经语义扩展引用了 TruFor "
+                        f"{matched_local.get('trufor')} 与 PIM "
+                        f"{matched_local.get('pim')} 作为同一区域的专家证据，"
+                        f"但实际检测候选分别为 TruFor "
+                        f"{trufor_anchor.get('candidate_id')} {tb} 与 PIM "
+                        f"{pim_anchor.get('candidate_id')} {pb}，二者没有实际"
+                        f"同区热区交集（overlap 为空/0）；不同区域高响应不能"
+                        f"直接叠加为同一区域强证据。请分别列出各自区域与"
+                        f"evidence_id，或仅引用实际支持该位置的单一专家证据；"
+                        f"若两者确实支持同一完整对象的同一编辑事件，请说明各自"
+                        f"响应位置与编辑对象的内容/空间关联。",
+                        candidate=None, bbox=bbox, cited_ids=cited_ids,
+                        actual_source="trufor+pim", reason=reason,
+                        extra={
+                            "spatial_relation": (
+                                "different_region_experts_in_expansion"),
+                            "trufor_candidate": trufor_anchor.get(
+                                "candidate_id"),
+                            "trufor_bbox": tb,
+                            "pim_candidate": pim_anchor.get("candidate_id"),
+                            "pim_bbox": pb,
+                        })
         if candidate is not None and not structural_error:
             cited_experts = set(matched_local)
             if {"trufor", "pim"}.issubset(cited_experts):
@@ -2084,16 +2581,38 @@ def _structured_region_correction(findings: List[dict]) -> str:
             prefix += f"（候选 {finding.get('candidate_id')}）"
         lines.append(f"- {prefix}：{finding.get('why')}")
     lines.append(
-        "请逐一核对 suspicious_regions：每个区域的 bbox/candidate_id/evidence "
-        "必须与已投递候选及其 per_source 证据归属一致；只有实际热区交集才能把 "
-        "TruFor 和 PIM 同时列为同一区域的正向支持；两位专家分别发现不同异常区域时，"
-        "请分别列出各自区域和各自 evidence_id；可以在文字中解释另一位专家的分歧、"
-        "未复现或独立发现，但不得把他区证据列入当前区域 evidence 作为正向支持；"
-        "单专家证据仍可独立支持局部 Tampered，不要求双专家确认。请保持原始证据"
-        "归属，不要编造 evidence_id 或候选 bbox。本轮不要调用工具；请重新输出完整 "
+        "请逐一核对 suspicious_regions：区分 requested region（调用请求框）、"
+        "detected candidate（专家实际检测高响应候选）与 final suspicious region"
+        "（最终可疑区域）；每个区域的 bbox/candidate_id/evidence 必须与已投递"
+        "候选及其 per_source 证据归属一致。只有实际热区交集、或确实支持同一"
+        "内容/同一编辑事件的空间关联，才能把 TruFor 和 PIM 列为同一区域的正向"
+        "支持；不同区域高响应不能直接叠加为同一区域强证据；两位专家分别发现不同"
+        "异常区域时，请分别列出各自区域和各自 evidence_id；可以在文字中解释另一位"
+        "专家的分歧、未复现或独立发现，但不得把他区证据列入当前区域 evidence 作为"
+        "正向支持；单专家充分证据仍可独立支持局部 Tampered，不要求双专家确认。"
+        "若某区域实测为低响应而引用候选在别处，视觉观察不等于专家确认，请改用实际"
+        "响应区域或明确区分视觉与工具证据；若专家热区只覆盖较大编辑对象的边缘/接触"
+        "面/局部纹理，允许结合完整对象、边界、遮挡、光照、阴影和接触关系做合理语义"
+        "扩展并在 reason/reasoning 中说明专家响应与最终区域的空间/内容关联，最终框"
+        "不要求与候选框一致，也不以固定 IoU 直接否决合理扩展。请保持原始证据归属，"
+        "不要编造 evidence_id 或候选 bbox。本轮不要调用工具；请重新输出完整 "
         "<reasoning> 和 <verdict>（最终标签与区域由你决定）。")
     return "\n".join(lines)
 
+
+_SPATIAL_REVIEW_GUIDANCE_CN = (
+    "请自行核对：区分 requested region（调用请求框）、detected candidate"
+    "（专家实际检测高响应候选）与 final suspicious region（最终定位）。"
+    "每个局部判断只能引用与该区域实际对应的专家证据；不同区域高响应不能直接"
+    "叠加为同一区域强证据；两位专家只有在空间上支持同一内容/同一编辑事件时才"
+    "可作为相互印证；单专家充分证据可独立支持。若请求区域响应低而专家在其他"
+    "位置高响应，请分别说明两区域及是否转移调查重点。若你观察到视觉异常但对应"
+    "区域专家实测不支持，请明确区分视觉观察与工具证据，不能宣称专家确认。若专家"
+    "热区只覆盖较大编辑对象的边缘/接触面/局部纹理，允许结合完整对象、边界、遮挡、"
+    "光照、阴影和接触关系做合理语义扩展，并在 reason/reasoning 中说明专家响应与"
+    "最终区域的空间/内容关联（最终框不要求与候选框一致，也不以固定 IoU 直接否决"
+    "合理扩展）。控制器不修改你的标签或定位框。"
+)
 
 _REVIEW_SUBSTANTIVE_COVERAGE_CODES = frozenset({
     "whole_image_without_probe",
@@ -2231,6 +2750,7 @@ _PHASE_REVIEW_KIND_LABELS = {
     "closing_gap": "结案补测复核",
     "coverage_review": "证据覆盖复核",
     "candidate_exclusion": "Not tampered 候选复核",
+    "spatial_citation": "空间引用一致性复核",
 }
 
 
@@ -2603,6 +3123,23 @@ def _phased_review_finding(entry: dict, action_mode: str,
                 + " 当前为正式裁决纯重写轮，不能补测。请仅依据已有证据重新提交"
                 "合法 <verdict>，逐项具体说明这些候选为何不影响局部结论或哪个"
                 "具体结构能解释该热区；不得编造未执行的测量。")
+    if kind == "spatial_citation":
+        finding_lines = list(entry.get("finding_lines") or [])
+        detail = "\n".join(f"- {line}" for line in finding_lines) or "- 见复核说明"
+        if normal:
+            if entry_allows and (entry_allowed or not allowed_set):
+                action = ("若某个具体空间疑点仍需补测，请从当前允许的局部专家中"
+                          "选择一个并只输出一个 <call_x>；")
+            else:
+                action = "当前复核权限不允许为该分项补测；"
+            return (f"{label}：\n{detail}\n" + _SPATIAL_REVIEW_GUIDANCE_CN
+                    + " " + action + "若无需补测，请输出 <finish_investigation> "
+                    "按两目标要求简要说明修正后的引用/解释及结束理由，随后进入"
+                    "正式裁决。")
+        return (f"{label}：\n{detail}\n" + _SPATIAL_REVIEW_GUIDANCE_CN
+                + " 当前为正式裁决纯重写轮，不能补测。请仅依据已有证据重新提交"
+                "合法 <verdict>：自行修正引用、重新解释（含合理语义扩展的空间/"
+                "内容关联）或重新裁决。")
     source = (entry.get("note") if normal
               else entry.get("final_note") or entry.get("note"))
     return (f"{label}："
@@ -3668,8 +4205,10 @@ class ForensicStateMachine:
         block, _actions, _ctx = self._phase_state_block(
             phase=phase, review_pending=review_pending)
         note = ("[System: 调查状态（客观记录；Measured 仅表示已获得有效测量，"
-                "不代表证据充分或支持标签；available_for_review 仅供参考，"
-                "并非必须调用的任务）\n" + block + "]")
+                "不代表证据充分或支持标签；请分别考虑总体与局部两个目标并区分"
+                "已测量有充分证据/已测量但证据有歧义/尚未测量/工具不可用或失败；"
+                "available_for_review 仅供参考，并非必须调用的任务，也不构成强制"
+                "配额；结束调查须分别说明两目标证据与未决原因）\n" + block + "]")
         self._phase_add_prompt_message(kind, note)
         self._logger.add_system_message(note)
         if conversation is not None:
@@ -5398,7 +5937,10 @@ class ForensicStateMachine:
                             "看到具体疑点（物体、接缝、背景或文字），而该工具在"
                             "该处可靠性低、覆盖不足或定位不清，可以调用另一位局部"
                             "专家复核：" + "、".join(f"`{name}`" for name in other_tools)
-                            + "。疑点是否值得补测由你判断；若现有证据已足够，可继续。]"
+                            + "。疑点是否值得补测由你判断；若现有证据已足够，可继续。"
+                            "结束调查前请分别评估总体目标与局部目标，区分已测量有充分"
+                            "证据/已测量但证据有歧义/尚未测量/工具不可用或失败；"
+                            "若局部尚未测量，不得写成未发现局部编辑。]"
                         )
                         local_followup_hints.append({
                             "after_expert": last_evidence_source,
@@ -6177,6 +6719,106 @@ class ForensicStateMachine:
                             "candidate_parts": list(parts),
                             "substantive": True,
                             "applicable_tools": list(callable_local_tool_ids_now),
+                            "note": note,
+                            "final_note": final_note,
+                            "check": check,
+                        })
+                # §14.155 spatial evidence citation consistency review.
+                # Reuses the existing structured_region_check / candidate
+                # ownership checks inside LAST CHECK and its evidence-state
+                # dedup set; it never edits labels or localization boxes.
+                if (HALTING_POLICY == "v3" and accepted
+                        and self._last_check
+                        and self._request_mode == "deep"
+                        and model_turn_count < turn_budget
+                        and expert_call_count < MAX_EXPERT_CALLS):
+                    spatial_candidates = _latest_candidate_regions(evidence_chain)
+                    spatial_findings = list(
+                        _structured_region_citation_findings(
+                            raw_output, candidate_verdict or {},
+                            spatial_candidates, evidence_chain))
+                    spatial_findings.extend(
+                        _same_region_citation_findings(
+                            raw_output, spatial_candidates))
+                    new_spatial = []
+                    for finding in spatial_findings:
+                        if not isinstance(finding, dict):
+                            continue
+                        code = str(finding.get("code") or finding.get("kind")
+                                   or "spatial_conflict")
+                        issue_key = _last_check_issue_key(
+                            "spatial_citation", code, evidence_key,
+                            (finding.get("region_index"),
+                             tuple(finding.get("bbox") or []),
+                             str(finding.get("candidate_id") or ""),
+                             tuple(finding.get("cited_evidence_ids") or []),
+                             str(finding.get("wrong_evidence_id") or "")))
+                        if issue_key in last_check_seen_issues:
+                            continue
+                        new_spatial.append((issue_key, finding))
+                    if new_spatial:
+                        for issue_key, _finding in new_spatial:
+                            last_check_seen_issues.add(issue_key)
+                        compact_findings = []
+                        finding_lines = []
+                        for _issue_key, finding in new_spatial:
+                            compact_findings.append(copy.deepcopy(finding))
+                            prefix = (
+                                f"region[{finding.get('region_index')}]"
+                                if finding.get("region_index") is not None
+                                else "region")
+                            if finding.get("bbox") is not None:
+                                prefix += f" bbox {finding.get('bbox')}"
+                            if finding.get("candidate_id"):
+                                prefix += f"（候选 {finding.get('candidate_id')}）"
+                            why = str(finding.get("why") or
+                                      finding.get("sentence") or "")
+                            finding_lines.append(f"{prefix}：{why}")
+                        codes = sorted({
+                            str(finding.get("code") or finding.get("kind")
+                                or "spatial_conflict")
+                            for _key, finding in new_spatial})
+                        check = {
+                            "turn": model_turn_count,
+                            "mode": "deep",
+                            "kind": "spatial_citation",
+                            "candidate_verdict": (
+                                candidate_verdict or {}).get("verdict"),
+                            "codes": codes,
+                            "findings": compact_findings,
+                            "after_check": "awaiting",
+                        }
+                        last_check_checks.append(check)
+                        findings_text = "\n".join(
+                            f"- {line}" for line in finding_lines)
+                        note = (
+                            "[System: LAST CHECK（深判空间引用一致性复核）："
+                            "你的 suspicious_regions/结论与已投递候选或请求区域的"
+                            "实测事实不一致：\n" + findings_text + "\n"
+                            + _SPATIAL_REVIEW_GUIDANCE_CN
+                            + " 请根据证据自行修正引用、重新解释、补测（若当前"
+                            "允许）或重新裁决。]")
+                        final_note = (
+                            "[System: LAST CHECK（深判空间引用一致性复核）："
+                            "你的 suspicious_regions/结论与已投递候选或请求区域的"
+                            "实测事实不一致：\n" + findings_text + "\n"
+                            + _SPATIAL_REVIEW_GUIDANCE_CN
+                            + " 当前没有适用的可调用局部工具或预算不足，本轮不要"
+                            "输出工具调用；请仅依据已有证据重新提交合法 <verdict>"
+                            "（修正引用/重新解释/重新裁决）。]")
+                        review_notes.append(note)
+                        review_entries.append({
+                            "kind": "spatial_citation",
+                            "issues": codes,
+                            "findings": compact_findings,
+                            "finding_lines": finding_lines,
+                            "candidate_ids": sorted({
+                                str(finding.get("candidate_id"))
+                                for _key, finding in new_spatial
+                                if finding.get("candidate_id")}),
+                            "substantive": True,
+                            "applicable_tools": list(
+                                callable_local_tool_ids_now),
                             "note": note,
                             "final_note": final_note,
                             "check": check,
@@ -8458,6 +9100,24 @@ class ForensicStateMachine:
                     f"bbox={actual.get('bbox_normalized_1000')}，"
                     f"peak={actual.get('peak_response')}。")
 
+        parts.append(
+            "空间引用与融合规则（三类区域必须分开）：requested region = 你调用专家时"
+            "给出的请求 bbox；detected candidate = 专家实际检测到高响应的候选"
+            "（candidate_id/bbox/per_source）；final suspicious region = 你最终在 "
+            "verdict suspicious_regions 输出的 bbox。若请求区域响应低而专家在其他位置"
+            "发现高响应，请分别说明两区域；可转向专家新发现区域但需说明转移理由。"
+            "每个局部判断只引用与该区域实际对应的专家证据；多位专家只有空间上支持"
+            "同一内容或同一编辑事件时才可作为相互印证；不同区域高响应不能直接叠加为"
+            "同区域强证据；单专家充分证据可独立成立；若你看到视觉异常但对应区域专家"
+            "实测不支持，请区分视觉观察与工具证据，不能声称该区域获得专家确认。允许"
+            "结合完整对象、周边环境、边界、遮挡、光照、阴影和接触关系将最终定位合理"
+            "扩展至完整编辑对象（专家热区可能只覆盖其边缘/接触面/局部纹理）；最终框"
+            "不要求与候选框完全一致，不以固定 IoU 否决合理扩展，但需在 reason/reasoning "
+            "中说明专家响应与最终区域的空间和内容关联。若最终区域与引用候选明显分离"
+            "且没有具体关联解释，控制器会要求修正引用、重新解释、补测或重新裁决；"
+            "控制器不修改你的标签或定位框。结束调查前请按两目标分别说明证据及"
+            "已测量有充分证据/已测量但证据有歧义/尚未测量/工具不可用或失败状态；"
+            "未调查局部不得写成未发现局部编辑。")
         parts.append(
             CANDIDATE_EVIDENCE_POLICY_CN_DEEP
             + " 候选的回答依据必须引用 candidate_id 与 per_source 各专家自己的数值，"
