@@ -383,9 +383,11 @@ def render_all(data: dict) -> dict:
              "B = §14.147 双目标历史结果；C = §14.150 首调/停止历史结果；"
              "D = §14.151 局部专家证据采纳与融合新运行（pilot3+rest13）。\n")
     env = combined_meta.get("environment_rest13") or {}
+    senv = combined_meta.get("scheduler_environment_rest13") or {}
     L.append(f"- 环境：GPU `{_cell(env.get('gpu'))}`；torch `{env.get('torch')}`，"
              f"CUDA `{env.get('cuda')}`，transformers `{env.get('transformers')}`；"
-             f"cgroup limit `{_cell(env.get('cgroup_memory_limit'))}`；"
+             f"cgroup limit `{_cell(senv.get('cgroup_memory_limit') or env.get('cgroup_memory_limit'))}`；"
+             f"cgroup usage `{_cell(senv.get('cgroup_memory_usage') or env.get('cgroup_memory_usage'))}`；"
              f"model=Qwen3-VL-8B-Instruct @ `{combined_meta.get('model_revision')}`，"
              f"BF16/greedy/non-thinking，JPEG-q95，专家缓存，max_new_tokens=2048，"
              f"轮次预算9（6+3），专家预算5，LAST CHECK=true，"

@@ -2277,6 +2277,12 @@ def main() -> int:
         json.dumps(cases, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # Combined run_meta.
+    status_payload = (load_json(D_DIR / "run_status.json")
+                      if (D_DIR / "run_status.json").exists() else {})
+    status_env = {
+        k: (v.get("environment_before") or {})
+        for k, v in (status_payload.get("results") or {}).items()
+        if isinstance(v, dict)}
     combined_meta = {
         "schema": "deep_dual_investigation_14151_combined/1",
         "arm": "deep_dual_14151",
@@ -2308,6 +2314,8 @@ def main() -> int:
                                if run_metas else {}),
         "environment_rest13": (run_metas[-1]["meta"].get("environment")
                                if run_metas else {}),
+        "scheduler_environment_pilot3": status_env.get("pilot3") or {},
+        "scheduler_environment_rest13": status_env.get("rest13") or {},
         "baseline_reference": {
             "A": "sft_data/deep_phased_investigation_14146_20261218/baseline_16.json (§14.141 main)",
             "B": "sft_data/deep_dual_investigation_14147_20261218/records.json (§14.147 dual-target)",
