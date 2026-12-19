@@ -3068,3 +3068,10 @@
   - `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`（Modified 本提交）
 * **执行结果与验证状态**：代表32+剩余28=60/60、0 failures、prompt/artifact hash 0 mismatch、validation_failed0、synthesis60/60、无预算耗尽/强制结案；全量 pytest 2012 passed/6 skipped；文档与代码/结果待提交推送，推送结果见后续补记。
 * **置信度或遗留待办（TODO）**：①等待用户复核完整60对照与报告；②D协议/文本/空间入口/validation改善但准确率/定位明显回退、弃权大增、强证据采纳下降、LC依赖未降、格式重试/截断/协议违规上升；③I-13 LC后旧finish理由重复（63067/Firefly）、I-14工程异常、I-04/I-05/I-07/I-08/I-09/I-10/I-11/I-12仍保留（见§AH）；④严格未改快判/专家阈值、未SFT/200图/合main，完成60图后停止等待下一次决定。
+
+### 2026-12-20 01:02:00 CST - §14.155 分支推送记录
+
+* **当前操作动作**：将 §14.155 代码/提示修复（`1d62e3d8`）、分析/门禁脚本（`840511a1`）、代表32+剩余28完整60原始运行数据与报告（`9fffbfec`）、plan/KNOWN_ISSUES/操作日志（`d5d65882`）提交推送到 `origin/codex/deep-investigation-state`。
+* **提交与推送**：本地提交 `1d62e3d8`（统一调查结束语义与空间引用核对代码/测试/runner）、`840511a1`（analyze/report/gate 脚本）、`9fffbfec`（sft_data/deep_dual_investigation_14155_20261219/** 结果与原始 runs）、`d5d65882`（文档）；`git -c http.version=HTTP/1.1 push origin codex/deep-investigation-state` 返回成功（`553f02c4..d5d65882`）；`ls-remote` 偶发 DNS 解析失败，重试第3次成功验证远端 `d5d658821aeba214e91f19c5c394ffa6f7e3931c`（refs/heads/codex/deep-investigation-state）。
+* **状态**：§14.155 代表32+完整60对照、报告、问题清单与文档交付完成；已停止等待用户复核，未修改快判/专家模型/阈值/缓存，未SFT/200图复测/合并 main。
+
