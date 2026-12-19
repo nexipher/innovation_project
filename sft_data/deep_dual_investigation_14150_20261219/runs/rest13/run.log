@@ -1,0 +1,55 @@
+# started_at 2026-12-19T13:54:16
+# cmd /root/miniconda3/bin/python /root/autodl-tmp/innovation_project/scripts/run_deep_phased_14146.py --samples /root/autodl-tmp/innovation_project/sft_data/deep_dual_investigation_14150_20261219/samples_16.json --out /root/autodl-tmp/innovation_project/sft_data/deep_dual_investigation_14150_20261219/runs/rest13 --cache-dir /root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache --arm deep_dual_14150 --start 3 --limit 13
+# env_before {"time": "2026-12-19T13:54:16", "python": "3.12.3", "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35", "git_commit": "25577cf96a371581388075e67c55dcc7d588e1af", "git_branch": "codex/deep-investigation-state", "git_status_short": "?? scripts/analyze_deep_dual_14150.py\n?? scripts/analyze_deep_dual_14150_report.py\n?? scripts/run_dual_14150.py\n?? sft_data/deep_dual_investigation_14150_20261219/", "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 32356 MiB, 4 MiB", "cgroup_memory_limit": "96636764160", "cgroup_memory_usage": "3559268352", "disk_free": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md0        140G  124G   17G  89% /root/autodl-tmp", "torch": "2.5.1+cu124", "cuda": "12.4", "cuda_available": true, "cuda_device_count": 1, "gpu_name": "NVIDIA vGPU-32GB", "transformers": "5.14.0", "pillow": "11.0.0", "opencv": "4.10.0"}
+专家设备：trufor_expert=cuda
+专家设备：pim_expert=cuda
+Using Qwen3-VL-8B-Instruct @ 0c351dd0 (GPU)
+  model identity: {'name': 'Qwen3-VL-8B-Instruct', 'checkpoint': 'Qwen/Qwen3-VL-8B-Instruct', 'revision': '0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', 'licence': 'apache-2.0', 'dtype': 'bfloat16', 'inference_mode': 'non-thinking', 'thinking_supported_by_template': None, 'generation': {'temperature': 0.0, 'do_sample': False, 'max_new_tokens': 2048}}
+工具策略：['probe', 'trufor', 'pim']｜请求模式：deep
+[Qwen3VLClient] Loading Qwen/Qwen3-VL-8B-Instruct@0c351dd0 (bfloat16, mode=non-thinking)...
+
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s]
+Loading weights:   1%|          | 6/750 [00:00<00:12, 57.39it/s]
+Loading weights:   4%|▎         | 27/750 [00:00<00:05, 140.12it/s]
+Loading weights:   6%|▋         | 48/750 [00:00<00:04, 169.51it/s]
+Loading weights:   9%|▊         | 65/750 [00:00<00:04, 169.21it/s]
+Loading weights:  11%|█         | 83/750 [00:00<00:03, 170.51it/s]
+Loading weights:  14%|█▍        | 104/750 [00:00<00:03, 180.27it/s]
+Loading weights:  17%|█▋        | 126/750 [00:00<00:03, 188.06it/s]
+Loading weights:  20%|█▉        | 148/750 [00:00<00:03, 194.19it/s]
+Loading weights:  23%|██▎       | 170/750 [00:00<00:02, 196.14it/s]
+Loading weights:  26%|██▌       | 192/750 [00:01<00:02, 201.48it/s]
+Loading weights:  29%|██▊       | 215/750 [00:01<00:02, 201.12it/s]
+Loading weights:  32%|███▏      | 237/750 [00:01<00:02, 203.19it/s]
+Loading weights:  34%|███▍      | 258/750 [00:01<00:02, 203.61it/s]
+Loading weights:  37%|███▋      | 280/750 [00:01<00:02, 200.98it/s]
+Loading weights:  40%|████      | 301/750 [00:01<00:02, 202.62it/s]
+Loading weights:  43%|████▎     | 323/750 [00:01<00:02, 201.03it/s]
+Loading weights:  46%|████▌     | 345/750 [00:01<00:02, 199.41it/s]
+Loading weights:  49%|████▊     | 365/750 [00:01<00:01, 199.40it/s]
+Loading weights:  51%|█████▏    | 385/750 [00:02<00:01, 193.04it/s]
+Loading weights:  61%|██████    | 459/750 [00:02<00:00, 348.45it/s]
+Loading weights:  86%|████████▋ | 647/750 [00:02<00:00, 789.90it/s]
+Loading weights: 100%|██████████| 750/750 [00:02<00:00, 323.80it/s]
+[Qwen3VLClient] Loaded in 7.2s｜峰值显存 17.53 GB｜thinking 模板支持：False
+
+Loading weights:   0%|          | 0/440 [00:00<?, ?it/s]
+Loading weights:  97%|█████████▋| 425/440 [00:00<00:00, 4210.57it/s]
+Loading weights: 100%|██████████| 440/440 [00:00<00:00, 4317.43it/s]
+[4/16] autosplice__44747__edited Fake/Uncertain calls=['probe', 'trufor', 'pim'] finish=1 inv_turns=4 ver_turns=1 review=0 syn=completed 160.2s
+[5/16] autosplice__67476__edited Fake/Uncertain calls=['probe', 'trufor', 'pim'] finish=2 inv_turns=5 ver_turns=3 review=2 syn=completed 202.7s
+[6/16] autosplice__55762__edited Fake/Tampered calls=['trufor', 'pim'] finish=1 inv_turns=3 ver_turns=5 review=3 syn=completed 192.1s
+[7/16] eb_gen_024_cat__original Fake/Not tampered calls=['probe', 'trufor', 'pim'] finish=2 inv_turns=5 ver_turns=3 review=2 syn=completed 239.9s
+[8/16] eb_gen_024_cat__edited Fake/Not tampered calls=['pim', 'trufor', 'probe'] finish=1 inv_turns=4 ver_turns=2 review=1 syn=completed 136.8s
+[9/16] eb_gen_026_bird__original Fake/Tampered calls=['pim', 'trufor'] finish=1 inv_turns=4 ver_turns=2 review=1 syn=completed 268.6s
+[10/16] eb_gen_026_bird__edited Fake/Uncertain calls=['probe', 'trufor', 'pim'] finish=1 inv_turns=4 ver_turns=2 review=1 syn=completed 223.3s
+[11/16] mnw__Real__DIV2K_valid_HR__0824__q95 Real/Not tampered calls=['probe', 'trufor', 'pim'] finish=2 inv_turns=5 ver_turns=2 review=1 syn=completed 189.1s
+[12/16] genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95 Uncertain/Uncertain calls=['probe', 'trufor', 'pim'] finish=2 inv_turns=5 ver_turns=3 review=1 syn=completed 140.8s
+[13/16] genimage__SD15__836_sdv5_00039__q95 Fake/Tampered calls=['probe', 'trufor', 'pim'] finish=2 inv_turns=5 ver_turns=2 review=1 syn=completed 155.3s
+[14/16] eb_gen_110_gecko__edited Fake/Not tampered calls=['probe', 'trufor', 'pim'] finish=2 inv_turns=5 ver_turns=3 review=2 syn=completed 171.9s
+[15/16] genimage__Midjourney__303_midjourney_198__q95 Fake/Not tampered calls=['probe', 'trufor', 'pim'] finish=3 inv_turns=6 ver_turns=3 review=2 syn=completed 212.9s
+[16/16] autosplice__51724__edited Fake/Uncertain calls=['probe', 'trufor', 'pim'] finish=2 inv_turns=5 ver_turns=2 review=1 syn=completed 99.8s
+done: /root/autodl-tmp/innovation_project/sft_data/deep_dual_investigation_14150_20261219/runs/rest13 (13 records, 0 failures)
+
+# finished_at 2026-12-19T14:34:22 returncode 0 elapsed_s 2406.44
+# env_after {"time": "2026-12-19T14:34:22", "python": "3.12.3", "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35", "git_commit": "25577cf96a371581388075e67c55dcc7d588e1af", "git_branch": "codex/deep-investigation-state", "git_status_short": "?? scripts/analyze_deep_dual_14150.py\n?? scripts/analyze_deep_dual_14150_report.py\n?? scripts/run_dual_14150.py\n?? sft_data/deep_dual_investigation_14150_20261219/", "gpu": "NVIDIA vGPU-32GB, 32760 MiB, 32356 MiB, 4 MiB", "cgroup_memory_limit": "96636764160", "cgroup_memory_usage": "3673059328", "disk_free": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md0        140G  124G   17G  89% /root/autodl-tmp", "torch": "2.5.1+cu124", "cuda": "12.4", "cuda_available": true, "cuda_device_count": 1, "gpu_name": "NVIDIA vGPU-32GB", "transformers": "5.14.0", "pillow": "11.0.0", "opencv": "4.10.0"}

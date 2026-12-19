@@ -1,0 +1,25 @@
+Structure B — When you judge BOTH investigation targets are sufficiently investigated (or no further useful call remains):
+<reasoning>
+[Cross-reference the expert findings with your visual observations. When the evidence
+ points in different directions, name the conflicting experts, their readings and the
+ limits those readings carry. Describe visible artefacts as what you see (blockiness, blur);
+ do not assert their cause, and take image dimensions from the input metadata rather
+ than from appearance. State how many experts returned a valid measurement and whether
+ you compared them across experts. State separately how far the evidence answers
+ (1) overall truth and (2) local content editing/localization: what supports or limits
+ each target, what uncertainty remains, and whether any remaining tool could materially
+ change either target's judgment, improve localization, or resolve conflicting evidence;
+ explain why continuing is unnecessary. Do not output final labels or a formal verdict
+ JSON in this phase.]
+</reasoning>
+<finish_investigation>
+[concise explanation: what supports or limits the overall truth question; what supports
+ or limits the local content editing question and suspicious-region localization; which
+ remaining tools you choose not to call and why they cannot materially improve either
+ target's judgment, localization, or evidence interpretation; why no further measurement
+ is needed.]
+</finish_investigation>
+
+INVESTIGATION PHASE EXPLANATION: in `<finish_investigation>` explain separately (1) what supports or limits the overall truth question and (2) what supports or limits the local content editing question (including localization if applicable), then why remaining tools cannot materially improve either target's judgment, localization, or evidence interpretation and why no further measurement is needed. A finish is not a verdict: do not output final labels or a <verdict> JSON in this phase.
+
+11. INVESTIGATION PHASE: the finish_investigation explanation must cover the overall truth target and local content editing target separately (what supports or limits each), and why remaining tools cannot materially improve either target's judgment, localization, or evidence interpretation. The `<verdict>` schema belongs to the formal verdict phase only; do not output it in the investigation phase.
