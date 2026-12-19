@@ -119,16 +119,26 @@ _NATURAL_RE = re.compile(
     r"未见明显.{0,10}(?:异常|编辑痕迹)|无明显.{0,10}(?:异常|编辑痕迹)|"
     r"没有明显.{0,10}(?:异常|编辑痕迹)|无明显.{0,12}(?:添加|删除|替换|编辑|篡改)"
     r"(?:的)?痕迹|无可见.{0,10}(?:编辑|痕迹|异常)|缺乏明显接缝|未见明显接缝|"
-    r"没有明显接缝|无明显可见|无可见编辑|自然阴影|自然边缘|"
+    r"没有明显接缝|无明显可见|无可见编辑|"
     r"无法(?:确定|描述|看出|辨认)|看不出|难以(?:看出|判断)|"
     r"没有足够(?:的)?视觉(?:证据|痕迹)|looks?\s+natural|no\s+obvious|"
     r"no\s+visible|natural\s+texture|no\s+visible\s+(?:edit|trace|seam))", re.I)
 _CONCRETE_EXCLUSION_RE = re.compile(
     r"(?:水印|watermark|logo|时间戳|timestamp|边框|border|文字|text|倒影|反射|"
     r"reflection|自然阴影|自然边缘|物体边缘|object\s+edge|轮廓|outline)"
-    r".{0,24}(?:解释|导致|位于|属于|对应|排除|可解释|覆盖|重合|恰为|正好|吻合|"
-    r"exactly|located|matches?|explains?|caused?)"
-    r"|(?:位于|属于|为该|为|是|处于|恰为|正好是).{0,20}"
+    r"[^。；;\n]{0,60}(?:解释|导致|位于|属于|对应|排除|可解释|覆盖|重合|恰为|"
+    r"正好|吻合|exactly|located|matches?|explains?|caused?)"
+    r"|(?:水印|watermark|logo|文字|text)[^。；;\n]{0,30}"
+    r"(?:是|作为|属于|为)[^。；;\n]{0,24}(?:标识|标志|工具|生成器|AI\s*生成|"
+    r"而非|不是|并非|not)[^。；;\n]{0,24}(?:编辑|证据|edit|evidence)?"
+    r"|(?:水印|watermark|logo|文字|text)[^。；;\n]{0,30}"
+    r"(?:不是|并非|而非|not)[^。；;\n]{0,16}(?:局部)?(?:编辑)?(?:的证据|证据|"
+    r"局部编辑|edit|evidence)"
+    r"|(?:位于|属于|为该|是|处于|恰为|正好是)"
+    r"[^，。；;！？!?\n]{0,12}"
+    r"(?:水印|watermark|logo|时间戳|timestamp|文字|text|倒影|反射|边框)"
+    r"|(?:shows?|contains?|displays?|has|存在|可见|显示|呈现|出现)"
+    r"[^，。；;！？!?\n]{0,24}"
     r"(?:水印|watermark|logo|时间戳|timestamp|文字|text|倒影|反射|边框)", re.I)
 _NEG_EXCLUSION_PREFIX_RE = re.compile(
     r"(?:无|没有|未见|未发现|不存在|缺乏|无法|不能|并非|不是|排除|"
@@ -242,6 +252,62 @@ def _clean_output_text(raw: str, rec: Optional[dict] = None) -> str:
     return text or "\n".join(parts)
 
 
+def _final_regions_from_record(rec: dict) -> List[dict]:
+    regs = rec.get("suspicious_regions")
+    if isinstance(regs, list):
+        return [r for r in regs if isinstance(r, dict)]
+    fv = rec.get("final_verdict")
+    if isinstance(fv, dict) and isinstance(fv.get("suspicious_regions"), list):
+        return [r for r in fv["suspicious_regions"] if isinstance(r, dict)]
+    return []
+
+
+def _candidate_cited_by_final_bbox(c: dict, final_regions: List[dict]) -> bool:
+    cid = c.get("candidate_id")
+    cbbox = c.get("bbox_normalized_1000")
+    for reg in final_regions or []:
+        if not isinstance(reg, dict):
+            continue
+        if cid not in (None, "") and str(reg.get("candidate_id")) == str(cid):
+            return True
+        rb = reg.get("bbox")
+        if isinstance(cbbox, list) and isinstance(rb, list) and len(cbbox) == 4 \
+                and len(rb) == 4:
+            try:
+                if float(base.bbox_iou(rb, cbbox)) >= 0.5:
+                    return True
+            except Exception:
+                pass
+    return False
+
+
+def _candidate_excluded_by_structure(c: dict, clean_text: str) -> bool:
+    """True when final text explicitly explains/excludes this candidate with
+    a visible structure (e.g. Imagen watermark), not merely mentions it."""
+    text = clean_text or ""
+    seg_text = " ".join(
+        x for x in (c.get("discussion_segments_raw") or [])
+        if isinstance(x, str))
+    joined = (text + " " + seg_text).strip()
+    if not _has_positive_concrete_exclusion(joined):
+        return False
+    cid = c.get("candidate_id")
+    if cid and re.search(rf"(?<![A-Za-z0-9]){re.escape(str(cid))}(?![A-Za-z0-9])",
+                         joined):
+        return True
+    # Or the candidate bbox itself is quoted near an exclusion statement.
+    bbox = c.get("bbox_normalized_1000")
+    if isinstance(bbox, list) and len(bbox) == 4:
+        pat = (r"\[\s*" + r"\s*,\s*".join(str(int(v)) for v in bbox) +
+               r"\s*\]")
+        if re.search(pat, joined):
+            return True
+    # Or the candidate's discussion segment itself contains the exclusion.
+    if seg_text and _has_positive_concrete_exclusion(seg_text):
+        return True
+    return False
+
+
 def _classify_strong_rejection(c: dict, final_text: str) -> str:
     """Offline classification of why a strong TruFor candidate was not adopted.
 
@@ -251,14 +317,21 @@ def _classify_strong_rejection(c: dict, final_text: str) -> str:
       natural_or_no_visible_trace_only
       other_or_unclear
     """
-    if c.get("adopted_as_tampered") or str(
-            c.get("final_local_manipulation")) == "Tampered":
+    if c.get("adopted_refined_15151") or (
+            c.get("adopted_refined_15151") is None and c.get("adopted_as_tampered")):
         return "adopted"
     seg_text = " ".join(x for x in (c.get("discussion_segments_raw") or [])
                         if isinstance(x, str))
+    if not seg_text and not c.get("referenced_in_final_text"):
+        return "other_or_unclear"
     text = (seg_text + " " + (final_text or "")).strip()
+    neg_concrete = re.search(
+        r"(无|没有|未见|未发现|不存在|缺乏|不能|无法|并未)"
+        r"[^。；;\n]{0,16}(?:具体)?(?:可见)?"
+        r"(?:结构|水印|logo|文字|自然边缘|自然阴影|反射|解释)", text, re.I)
     if _has_positive_concrete_exclusion(text) or (
             c.get("existing_specific_exclusion_rule_hit")
+            and not neg_concrete
             and not _NATURAL_RE.search(seg_text or final_text or "")):
         return "concrete_same_region_counterevidence"
     if _NATURAL_RE.search(seg_text) or _NATURAL_RE.search(final_text or "") or \
@@ -403,7 +476,8 @@ def _pim_candidate_events(rec: dict, trace: dict, row: dict, sample: dict,
         improved = bool(
             pim_gt_iou is not None and tf_gt_iou is not None and
             pim_gt_iou > tf_gt_iou + 0.05)
-        adopted = bool(ac.get("adopted_as_tampered"))
+        adopted = bool(ac.get("adopted_refined_15151",
+                              ac.get("adopted_as_tampered")))
         events.append({
             "sample_id": rec.get("sample_id"),
             "candidate_id": cid,
@@ -422,6 +496,10 @@ def _pim_candidate_events(rec: dict, trace: dict, row: dict, sample: dict,
             "final_overall_verdict": ac.get("final_overall_verdict"),
             "final_local_manipulation": ac.get("final_local_manipulation"),
             "adopted_as_tampered": adopted,
+            "controller_audit_adopted_as_tampered": ac.get(
+                "adopted_as_tampered"),
+            "excluded_by_visible_structure": ac.get(
+                "excluded_by_visible_structure_15151"),
             "cited_in_final_suspicious_regions": ac.get(
                 "cited_in_final_suspicious_regions"),
             "referenced_in_final_text": ac.get("referenced_in_final_text"),
@@ -455,25 +533,34 @@ def _misreference_checks(rec: dict, trace: dict, row: dict,
                     continue
                 neg = re.search(
                     r"(未|没有|无|不能|不支持|不构成|缺少|缺乏|并非|"
-                    r"not|no|cannot|without)[^。；;\n]{0,20}"
+                    r"not|no|cannot|without)[^。；;\n]{0,24}"
                     r"(支持|佐证|确认|印证|同区|重叠|重合|响应高|高响应|强响应|"
                     r"peak|confirm|overlap)", sent, re.I)
                 positive = re.search(
                     r"(?<!不)(?<!未)(?<!没)(?:峰值|peak|高响应|响应高|强响应|"
                     r"支持|佐证|确认|一致|印证|high|support|confirm)", sent, re.I)
-                # Require an explicit claim tying the positive PIM point to the
-                # requested/current region, a same-region claim or a candidate.
+                # High-confidence misreference only: the sentence explicitly
+                # attributes positive PIM support to the requested region (or
+                # requested candidate) even though structured pim_region_check
+                # says that region has no same-region support / low mean.
+                req_tokens = ["请求区域", "requested", "该请求", "请求框",
+                              "requested region"]
+                req_cid = req.get("candidate_id")
+                mentions_req = any(tok in sent.lower() for tok in req_tokens) or (
+                    req_cid and re.search(rf"\b{re.escape(str(req_cid))}\b",
+                                          sent))
                 claim = re.search(
-                    r"(请求区域|requested|该请求|同区|当前区域|该区域|候选|candidate|"
-                    r"\bc\d\b).{0,32}(?:支持|佐证|确认|印证|高响应|峰值|peak|"
-                    r"响应高|强响应|一致|support|confirm)"
-                    r"|(?:支持|佐证|确认|印证|support|confirm).{0,24}"
-                    r"(请求区域|requested|该区域|同区|候选|candidate)", sent, re.I)
+                    r"(请求区域|requested|该请求|请求框).{0,32}"
+                    r"(支持|佐证|确认|印证|高响应|峰值|peak|响应高|强响应|"
+                    r"support|confirm|high)"
+                    r"|(?:支持|佐证|确认|印证|高响应|峰值|peak|support|confirm)"
+                    r".{0,24}(请求区域|requested|该请求|请求框)", sent, re.I)
                 qualified = re.search(
-                    r"(区域外|请求区域|requested|平均响应.{0,8}(?:低|0\.)|"
-                    r"未确认|没有.{0,6}同区|不支持|独立候选|outside|low\b|"
-                    r"不能|未在|不重叠|无重叠|不重合|未重合|不影响)", sent, re.I)
-                if positive and claim and not neg and not qualified:
+                    r"(区域外|独立候选|平均响应.{0,8}(?:低|0\.)|未确认|"
+                    r"没有.{0,6}同区|不支持|outside|low\b|不能|未在|"
+                    r"不重叠|无重叠|不重合|未重合|不影响|不能将|不作为|"
+                    r"不列为)", sent, re.I)
+                if positive and mentions_req and claim and not neg and not qualified:
                     suspects.append({
                         "kind": "pim_requested_low_but_cited_positive",
                         "sentence": sent[:500],
@@ -516,6 +603,75 @@ def _misreference_checks(rec: dict, trace: dict, row: dict,
                     "raw_image_score": raw_score,
                     "max_candidate_mean_response": max_mean,
                 })
+            # Unlabeled use of the raw image-level score as a local/region
+            # response (e.g. "TruFor 返回 0.5006（接近阈值）" while its
+            # candidate region responses are 0.76-0.80).
+            sent_labeled = re.search(
+                r"(?:图级|整图|global|image[- ]level)", sent, re.I)
+            nums = [float(x) for x in re.findall(
+                r"(?<![\d.])(0\.\d+)(?![\d])", sent)]
+            tf_positions = [m.start() for m in re.finditer(
+                r"trufor", sent, re.I)]
+            num_positions = [(m.start(), float(m.group(1))) for m in re.finditer(
+                r"(?<![\d.])(0\.\d+)(?![\d])", sent)]
+            cites_raw = any(
+                abs(n - float(raw_score)) < 0.003 and
+                any(abs(pos - npos) <= 30 for pos in tf_positions)
+                for npos, n in num_positions)
+            cites_cmean = any(
+                abs(n - float(m)) < 0.003 for n in nums for m in means)
+            if not sent_labeled and cites_raw and not cites_cmean and \
+                    abs(float(raw_score) - max_mean) > 0.05 and \
+                    re.search(r"(响应|候选|接近阈值|局部|region|candidate|response)",
+                              sent, re.I):
+                suspects.append({
+                    "kind": "trufor_image_level_cited_as_region_response",
+                    "sentence": sent[:500],
+                    "raw_image_score": raw_score,
+                    "candidate_mean_responses": means,
+                })
+    # PIM map peak cited as a candidate/region mean response (without labeling
+    # it as peak), or requested/outside peak transferred to a region response.
+    pim_tokens = [t for t in chain if (t.get("call_id") == "pim" or
+                                      t.get("source") == "pim_expert")]
+    for tok in pim_tokens:
+        prc = tok.get("pim_region_check") or rec.get("pim_region_check") or {}
+        req = prc.get("requested_region") or {}
+        act = prc.get("actual_high_response") or {}
+        peaks = [x for x in (req.get("peak_response"),
+                             act.get("peak_response"))
+                 if isinstance(x, (int, float))]
+        pim_means = []
+        for c in tok.get("candidate_regions") or []:
+            ps = (c.get("per_source") or {}).get("pim") or {}
+            if isinstance(ps.get("mean_response"), (int, float)):
+                pim_means.append(ps.get("mean_response"))
+            elif "pim" in (c.get("sources") or []) and isinstance(
+                    c.get("mean_response"), (int, float)):
+                pim_means.append(c.get("mean_response"))
+        if not peaks:
+            continue
+        for sent in _segments(final_text):
+            if "pim" not in sent.lower():
+                continue
+            if re.search(r"(峰值|peak)", sent, re.I):
+                continue
+            nums = [float(x) for x in re.findall(
+                r"(?<![\d.])(0\.\d+)(?![\d])", sent)]
+            if not pim_means:
+                continue
+            cites_peak = any(abs(n - float(p)) < 0.002 for n in nums
+                             for p in peaks)
+            cites_pmean = any(abs(n - float(m)) < 0.002 for n in nums
+                              for m in pim_means)
+            if cites_peak and not cites_pmean and re.search(
+                    r"(区域响应|响应|高响应|response)", sent, re.I):
+                suspects.append({
+                    "kind": "pim_peak_cited_as_region_response",
+                    "sentence": sent[:500],
+                    "pim_peak_values": peaks,
+                    "pim_candidate_mean_responses": pim_means,
+                })
     # Different-region expert responses described as same-region mutual support.
     dual_cands = [c for c in audit_cands
                   if c.get("two_local_experts_same_region_support")]
@@ -523,8 +679,8 @@ def _misreference_checks(rec: dict, trace: dict, row: dict,
         # Look for sentences that merge PIM and TruFor same-region support when
         # no merged dual same-region candidate exists.
         rel_re = re.compile(
-            r"(同区(?:响应|互证|支持|印证|重叠|佐证)|重叠|重合|相互印证|"
-            r"相互支持|互相印证|互相支持|mask\s*iou|same[- ]region|overlap|"
+            r"(同区(?:响应|互证|支持|印证|佐证)|相互印证|相互支持|互相印证|"
+            r"互相支持|可作为同区|same[- ]region\s+(?:support|response)|"
             r"mutual\s+support)", re.I)
         for sent in _segments(final_text):
             if not ("pim" in sent.lower() and "trufor" in sent.lower()):
@@ -616,15 +772,25 @@ def augment_adoption_15151(rec: dict, row: dict, arm: str,
     adopt = meta.get("candidate_adoption_audit") or {}
     cands = [c for c in (adopt.get("candidates") or []) if isinstance(c, dict)]
     audit_cands = list(cands)
+    final_regions = _final_regions_from_record(rec)
+    final_local = str(row.get("local_manipulation") or rec.get(
+        "local_manipulation") or "")
+    for c in audit_cands:
+        cited_bbox = _candidate_cited_by_final_bbox(c, final_regions)
+        excluded = _candidate_excluded_by_structure(c, final_text)
+        c["cited_by_final_bbox_15151"] = cited_bbox
+        c["excluded_by_visible_structure_15151"] = excluded
+        c["adopted_refined_15151"] = bool(
+            final_local == "Tampered" and cited_bbox and not excluded)
     strong_tf = [
         c for c in audit_cands
         if ((c.get("per_source_strength") or {}).get("trufor") or {}).get(
             "strong_candidate")
     ]
-    strong_tf_adopted = [c for c in strong_tf if c.get("adopted_as_tampered")]
+    strong_tf_adopted = [c for c in strong_tf if c.get("adopted_refined_15151")]
     strong_tf_not_adopted = [
         c for c in strong_tf
-        if not c.get("adopted_as_tampered")
+        if not c.get("adopted_refined_15151")
     ]
     for c in strong_tf_not_adopted:
         c["rejection_class"] = _classify_strong_rejection(c, final_text)
@@ -659,7 +825,7 @@ def augment_adoption_15151(rec: dict, row: dict, arm: str,
         "dual_same_region_candidates_15151": dual,
         "dual_same_region_count_15151": len(dual),
         "dual_same_region_adopted_count_15151": sum(
-            bool(c.get("adopted_as_tampered")) for c in dual),
+            bool(c.get("adopted_refined_15151")) for c in dual),
         "pim_candidate_events_15151": pim_events,
         "pim_new_candidate_count_15151": len(pim_events),
         "pim_new_candidate_adopted_count_15151": sum(
@@ -1602,8 +1768,13 @@ def main() -> int:
                          "trufor_response": c.get("trufor_region_response"),
                          "trufor_reliability": c.get("trufor_region_reliability"),
                          "pim_response": c.get("pim_region_response"),
-                         "adopted_as_tampered": c.get("adopted_as_tampered"),
+                         "adopted_as_tampered": c.get("adopted_refined_15151"),
+                         "controller_audit_adopted": c.get("adopted_as_tampered"),
+                         "excluded_by_visible_structure": c.get(
+                             "excluded_by_visible_structure_15151"),
                          "cited": c.get("cited_in_final_suspicious_regions"),
+                         "cited_by_final_bbox": c.get(
+                             "cited_by_final_bbox_15151"),
                          "outcome_class": c.get("outcome_class"),
                          "rejection_class": c.get("rejection_class")}
                         for c in (r.get("strong_trufor_candidates_15151") or [])],
@@ -1622,6 +1793,11 @@ def main() -> int:
                     "rejection_class": c.get("rejection_class"),
                     "specific_exclusion_rule_hit": c.get(
                         "existing_specific_exclusion_rule_hit"),
+                    "excluded_by_visible_structure": c.get(
+                        "excluded_by_visible_structure_15151"),
+                    "controller_audit_adopted": c.get("adopted_as_tampered"),
+                    "cited_by_final_bbox": c.get(
+                        "cited_by_final_bbox_15151"),
                     "generic_visual_terms": c.get(
                         "generic_visual_terms_found_heuristic"),
                     "specific_structure_terms": c.get(
@@ -1638,7 +1814,10 @@ def main() -> int:
                     "trufor_reliability": c.get("trufor_region_reliability"),
                     "pim_response": c.get("pim_region_response"),
                     "overlap": c.get("overlap"),
-                    "adopted_as_tampered": c.get("adopted_as_tampered"),
+                    "adopted_as_tampered": c.get("adopted_refined_15151"),
+                    "controller_audit_adopted": c.get("adopted_as_tampered"),
+                    "excluded_by_visible_structure": c.get(
+                        "excluded_by_visible_structure_15151"),
                     "final_local": c.get("final_local_manipulation"),
                     "outcome_class": c.get("outcome_class"),
                 })
@@ -1755,7 +1934,13 @@ def main() -> int:
                     "final_overall_verdict": c.get("final_overall_verdict"),
                     "final_local_manipulation": c.get(
                         "final_local_manipulation"),
-                    "adopted_as_tampered": c.get("adopted_as_tampered"),
+                    "adopted_as_tampered": c.get("adopted_refined_15151"),
+                    "controller_audit_adopted_as_tampered": c.get(
+                        "adopted_as_tampered"),
+                    "cited_by_final_bbox": c.get(
+                        "cited_by_final_bbox_15151"),
+                    "excluded_by_visible_structure": c.get(
+                        "excluded_by_visible_structure_15151"),
                     "cited_in_final_suspicious_regions": c.get(
                         "cited_in_final_suspicious_regions"),
                     "referenced_in_final_text": c.get(

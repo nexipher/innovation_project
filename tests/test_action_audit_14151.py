@@ -224,3 +224,24 @@ def test_14150_analyzer_wrappers_delegate_to_unified_audit():
     assert res["planning_mismatch_count"] >= 1
     assert res["counts"]["continue_needed_but_finished"] >= 1
     assert res["counts"]["planning_tool_mismatch"] >= 1
+
+
+def test_generic_rule_citation_and_residual_uncertainty_are_not_continue_decisions():
+    # D 0858 turn-3 finish quotes the generic rule then explicitly ends.
+    generic_rule = """<reasoning>根据规则，即使整体真伪已初步判断，仍需完成局部编辑调查。当前无具体局部异常，且 TruFor 未发现强候选，故可结束调查。</reasoning>
+<finish_investigation>调查可结束。</finish_investigation>"""
+    res = audit.audit_raw_turns([_turn(3, "finish_investigation", None, generic_rule)])
+    assert res["counts"]["continue_needed_but_finished"] == 0
+
+    # D 51724 authentic finish states residual uncertainty ("需要进一步确认")
+    # and concludes Uncertain rather than asking for a new call.
+    residual = """<reasoning>Concrete Unresolved Doubt: 需要进一步确认该区域是否确实存在局部编辑，以及编辑的具体内容和范围。</reasoning>
+<finish_investigation>证据尚不充分，整体与局部均为 Uncertain。</finish_investigation>"""
+    res2 = audit.audit_raw_turns([_turn(4, "finish_investigation", None, residual)])
+    assert res2["counts"]["continue_needed_but_finished"] == 0
+
+    # Explicit current unstarted/unmeasured investigation is still caught.
+    unstarted = """<reasoning>本地内容编辑调查尚未进行，无任何局部编辑工具返回有效测量。局部调查尚未启动。</reasoning>
+<finish_investigation>结束。</finish_investigation>"""
+    res3 = audit.audit_raw_turns([_turn(2, "finish_investigation", None, unstarted)])
+    assert res3["counts"]["continue_needed_but_finished"] >= 1

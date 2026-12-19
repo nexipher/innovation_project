@@ -511,8 +511,10 @@ def render_all(data: dict) -> dict:
     L.append("## 3. 新增重点：TruFor/PIM 局部证据采纳与融合（B/C/D）\n")
     L.append("判定口径：`strong_candidate`/阈值沿用既有定义（TruFor 自有区域响应≥0.75 且同区可靠性≥0.60；"
              "PIM 自有区域响应≥0.90，无可靠性图），不新增阈值。候选采纳=最终 `local_manipulation=Tampered` "
-             "且该候选被最终 `suspicious_regions` 引用/重叠（控制器只读审计 `adopted_as_tampered`）；"
-             "`rejection_class` 为离线语义分类（明确同区反证 / 仅自然外观或看不出编辑 / 其他），"
+             "且候选 bbox/ID 与最终 `suspicious_regions` 实际匹配（bbox IoU≥0.5），并排除最终文本明确用"
+             "可见原图结构（如水印）解释/排除的候选；不采用控制器只读审计的 shared-evidence_id 回退"
+             "（一次 TruFor 返回多个候选时会高估采纳；对照值保留在候选表 `controller_audit_adopted_as_tampered`）。"
+             "`rejection_class` 为离线语义分类（明确同区反证 / 仅自然外观或看不出编辑 / 其他或未讨论），"
              "原始片段保留在 `adoption_cases.json` 供复核。PIM 新/重定位候选=仅PIM 候选、PIM 首次引入、"
              "或 PIM 与 TruFor 同候选但 bbox IoU<0.85 或面积比<0.8/>1.25；"
              "`localization_improved` 指编辑图该候选 bbox 与真值 mask 的像素 IoU 比对应 TruFor 自有 bbox 高>0.05。\n\n")
@@ -531,7 +533,7 @@ def render_all(data: dict) -> dict:
         ("pim_new_candidate_not_adopted", "PIM 新/重定位候选未采纳数"),
         ("pim_localization_improved", "PIM 定位优于 TruFor 事件数"),
         ("pim_nonconfirmation_downgrade_suspects", "PIM 未确认降级疑点样本数"),
-        ("misreference_suspect_samples", "不同区域/分数误引用疑点样本数"),
+        ("misreference_suspect_samples", "不同区域/图级/峰值误引用疑点样本数"),
         ("misreference_suspect_events", "误引用疑点句子数"),
         ("low_probe_conflict_wording_samples", "低 PROBE 冲突措辞样本数"),
         ("low_probe_local_tampered_conflict_samples", "低 PROBE 与局部 Tampered 被写为冲突样本数"),
@@ -570,8 +572,9 @@ def render_all(data: dict) -> dict:
             cs = "; ".join(
                 f"{c.get('candidate_id')}@{c.get('bbox')}({fnum(c.get('trufor_response'),3)}/"
                 f"{fnum(c.get('trufor_reliability'),3)}/{fnum(c.get('pim_response'),3)}/"
-                f"{c.get('adopted_as_tampered')}/{c.get('outcome_class')}/"
-                f"{c.get('rejection_class')})" for c in row.get("candidates") or [])
+                f"{c.get('adopted_as_tampered')}/"
+                f"{'adopted' if c.get('adopted_as_tampered') else c.get('rejection_class')})"
+                for c in row.get("candidates") or [])
             L.append(f"| `{row['sample_id']}` | {row['edited_label']} | "
                      f"{row.get('local_truth')} | {row.get('final_verdict')}/"
                      f"{row.get('final_local')} | {_cell(cs, 420)} |\n")
@@ -585,7 +588,7 @@ def render_all(data: dict) -> dict:
                  f"可靠性={fnum(x.get('trufor_reliability'),3)} "
                  f"PIM响应={fnum(x.get('pim_response'),3)} → "
                  f"`{x.get('final_local')}`，分类=`{x.get('rejection_class')}`，"
-                 f"outcome=`{x.get('outcome_class')}`；片段："
+                 f"可见结构排除=`{x.get('excluded_by_visible_structure')}`；片段："
                  f"{_cell(' || '.join(x.get('discussion_segments') or []), 520)}\n")
 
     L.append("\n### 双专家有效同区响应采纳（D）\n")
@@ -734,6 +737,14 @@ def render_all(data: dict) -> dict:
              "以及以能力描述为背景的合理继续/结束区分。新口径把同一轮同一类别合并为 1 个事件，"
              "并区分“可以调用/仍有工具可用”等能力描述与明确决策、条件/否定/转折表达。"
              "因此新口径下 B/C 事件数高于 §14.150 旧报告数值；历史 `analysis` 文件保留未覆盖。\n")
+    L.append(f"- 同一批 B/C 记录的新旧口径对照：旧报告 B strict=2（`columbia sub19`、`51724 edited`）、"
+             f"C strict=0、B planning=0、C planning=1（`0824`）；新统一口径同一批记录 "
+             f"B strict={text_action_summary['B']['strict_total']}、"
+             f"C strict={text_action_summary['C']['strict_total']}、"
+             f"B planning={text_action_summary['B']['planning_total']}、"
+             f"C planning={text_action_summary['C']['planning_total']}；"
+             f"新增检出主要来自 finish 称“调查未完成/尚未测量/需继续”却结束、"
+             f"finish/verdict 称已测 PIM 未调用等旧脚本漏检类别。\n")
     for arm in ("B", "C", "D"):
         au = unified_audit[arm]
         if not au["total_events"]:
@@ -1065,6 +1076,125 @@ def render_all(data: dict) -> dict:
         f"{unified_audit['C']['total_events']}），"
         f"D={unified_audit['D']['counts']}（总 "
         f"{unified_audit['D']['total_events']}）。\n")
+    L.append("\n### 8.2 C→D 逐图裁决与正确性变化\n")
+    changed_cd = []
+    for item in per_image:
+        c, d = item["C"], item["D"]
+        if (c["verdict"], c["local_manipulation"]) != (
+                d["verdict"], d["local_manipulation"]) or \
+                c["overall_correct"] != d["overall_correct"] or \
+                c["local_correct"] != d["local_correct"]:
+            changed_cd.append(item)
+    if not changed_cd:
+        L.append("- C→D 无裁决/正确性变化样本。\n")
+    for item in changed_cd:
+        c, d = item["C"], item["D"]
+        L.append(
+            f"- `{item['sample_id']}`（GT {item['label']}/{item['local_truth']}）："
+            f"`{c['verdict']}/{c['local_manipulation']}`"
+            f"[总✓={c['overall_correct']},局✓={c['local_correct']}] → "
+            f"`{d['verdict']}/{d['local_manipulation']}`"
+            f"[总✓={d['overall_correct']},局✓={d['local_correct']}]；"
+            f"顺序 `{'→'.join(c.get('executed_order') or []) or '—'}` → "
+            f"`{'→'.join(d.get('executed_order') or []) or '—'}`；"
+            f"D 采纳摘要：强TruFor {d.get('strong_trufor_adopted_count_15151')}/"
+            f"{d.get('strong_trufor_not_adopted_count_15151')}，"
+            f"否决类={d.get('strong_trufor_rejection_classes_15151')}，"
+            f"双专家同区 {d.get('dual_same_region_adopted_count_15151')}/"
+            f"{d.get('dual_same_region_count_15151')}，PIM事件 "
+            f"{d.get('pim_new_candidate_count_15151')}"
+            f"(采纳{d.get('pim_new_candidate_adopted_count_15151')},"
+            f"定位改善{d.get('pim_localization_improved_count_15151')})。\n")
+    L.append("\n### 8.3 重点案例与采纳/审计专题摘要（D）\n")
+    for sid in FOCUS_IDS:
+        if sid not in by_d:
+            continue
+        d = by_d[sid]
+        c = by_c[sid]
+        rej = d.get("strong_trufor_rejection_classes_15151") or {}
+        L.append(
+            f"- `{sid}`：C `{c.get('verdict')}/{c.get('local_manipulation')}` → "
+            f"D `{d.get('verdict')}/{d.get('local_manipulation')}`"
+            f"（总✓ {c.get('overall_correct')}→{d.get('overall_correct')}，"
+            f"局✓ {c.get('local_correct')}→{d.get('local_correct')}）；"
+            f"D 调用 `{'→'.join(d.get('executed_order') or []) or '—'}`；"
+            f"强 TruFor 采纳/未采纳 {d.get('strong_trufor_adopted_count_15151')}/"
+            f"{d.get('strong_trufor_not_adopted_count_15151')}"
+            f"（否决类 {rej or '—'}）；"
+            f"PIM 新候选 {d.get('pim_new_candidate_count_15151')}"
+            f"(采纳{d.get('pim_new_candidate_adopted_count_15151')},"
+            f"定位改善{d.get('pim_localization_improved_count_15151')})；"
+            f"PIM未确认降级疑点 "
+            f"{bool(d.get('pim_nonconfirmation_downgrade_suspect_15151'))}；"
+            f"误引用疑点 {d.get('misreference_suspect_count_15151')}；"
+            f"低PROBE冲突措辞 {bool(d.get('low_probe_conflict_wording_15151'))}；"
+            f"D 审计 strict/planning "
+            f"{d.get('text_action_strict_contradictions')}/"
+            f"{d.get('text_action_planning_mismatches')}。\n")
+    L.append("\n### 8.4 总体评价、典型改善/退化与建议\n")
+    L.append(
+        "- **局部证据采纳与融合明显改善。** 按 bbox/候选ID 实际采纳口径，强 TruFor 候选采纳 "
+        f"B {adoption_metrics['B']['strong_trufor_candidates_adopted']}/"
+        f"{adoption_metrics['B']['strong_trufor_candidates_total']}、"
+        f"C {adoption_metrics['C']['strong_trufor_candidates_adopted']}/"
+        f"{adoption_metrics['C']['strong_trufor_candidates_total']} → "
+        f"D {adoption_metrics['D']['strong_trufor_candidates_adopted']}/"
+        f"{adoption_metrics['D']['strong_trufor_candidates_total']}；"
+        f"强 TruFor 因仅自然外观/无可见痕迹被否决 B "
+        f"{adoption_metrics['B']['strong_trufor_rejection_class_counts'].get('natural_or_no_visible_trace_only',0)}、"
+        f"C {adoption_metrics['C']['strong_trufor_rejection_class_counts'].get('natural_or_no_visible_trace_only',0)} → "
+        f"D {adoption_metrics['D']['strong_trufor_rejection_class_counts'].get('natural_or_no_visible_trace_only',0)}；"
+        f"双专家有效同区候选采纳 B {adoption_metrics['B']['dual_same_region_adopted']}/"
+        f"{adoption_metrics['B']['dual_same_region_candidates']}、"
+        f"C {adoption_metrics['C']['dual_same_region_adopted']}/"
+        f"{adoption_metrics['C']['dual_same_region_candidates']} → "
+        f"D {adoption_metrics['D']['dual_same_region_adopted']}/"
+        f"{adoption_metrics['D']['dual_same_region_candidates']}。"
+        "典型：`44747` 由 Fake/Uncertain→Fake/Tampered（TruFor c1 0.903/0.814 与 PIM c1 0.918 同区，"
+        "不再因肉眼无可见编辑痕迹否决）；`026 edited` 由 Fake/Uncertain→Fake/Tampered，"
+        "正确用右下角“Imagen”水印作为具体同区反证排除强候选 c2，同时保留鸟形区域的局部编辑判断；"
+        "局部 Tampered 检出 2/8→4/8，mask-bbox/pixel IoU .1288/.1014→.3005/.2410（恢复至接近 B 的 .3097/.2512）。\n")
+    L.append(
+        "- **但存在明确退化/遗留问题，整体质量未超 B/C 基线。** 总体判对 14→13（0824 由 Real/Not tampered "
+        "变为 Uncertain/Uncertain：首调从 PROBE 改为 TruFor，未测整体且局部证据冲突，并出现一次重复 PIM 请求被跳过）；"
+        "局部正确 6→5（收益 44747/026 edited，损失 024 original/0824/Midjourney 303）。"
+        "`024 original` 由 Fake/Not tampered→Fake/Uncertain：强 TruFor c2（0.762/0.922）与 PIM 0.687 同区，"
+        "但模型称“无具体可见结构解释”而未识别真实 Imagen 水印，也未按强候选规则采纳；"
+        "`Midjourney 303` 仅调用 PROBE、两次 finish 均未测局部（新审计 2 条 continue-needed）而变 Uncertain。"
+        "未编辑局部 FP 仍 2/8：`026 original` 与 `SD15` 仍误报 Tampered，其中 `026 original` 把实际水印区域强候选"
+        "（TruFor 0.889/0.656 + PIM 0.818）采纳为编辑，说明“实际结构匹配”仍不稳定；"
+        "`SD15` 则由强 TruFor 候选（0.776/0.650）按新规则直接采纳造成 FP（C 已有 FP，D 未改善）。\n")
+    L.append(
+        "- **PIM 更准确定位仍未采纳；误差/误引用仍可见。** `67476` 的 PIM c2 扩展 bbox "
+        "[43,127,930,889] 相对 TruFor c1 [51,313,566,573] GT mask 像素 IoU .592 vs .247（bbox 亦明显更好），"
+        "但 PIM 响应 .850<.90、TruFor 可靠性 .414<.60，最终仍 Fake/Uncertain，定位改善未转化为局部 Tampered。"
+        "严格离线分数/峰值审计在 D 发现 3 样本 3 句疑点：`024 edited` 把 TruFor 图级原始分 0.5006 当作局部响应"
+        "（候选区域响应实为 .799/.788/.763）；`026 edited` 与 `55762` 将 PIM 峰值 .9725/.722 当作区域平均响应"
+        "（候选 mean 实为 .806/.589）；C 也有 2 例（110 gecko、51724 edited）。"
+        "PIM 未同区确认导致强 TruFor 降级 D 为 0（B1/C1）；低 PROBE 与局部 Tampered 冲突措辞 D 0（B1/C0），"
+        "但 D 中 3aac 等低 PROBE 样本本身未进入局部 Tampered，0 计数不代表该方向已被充分验证。\n")
+    L.append(
+        "- **文字-动作审计新口径与工程稳定性。** 严格矛盾（①②③⑤）B 7 / C 8 / D 5；planning 不一致 B0/C1"
+        "（0824 planning 写 PROBE 实调 TruFor）/D0。D 的 5 条严格事件均为“局部调查尚未测量/未测量”后 finish"
+        "（44747、67476、SD15、Midjourney×2），无“明确无需调用却调用”“称已测未调用”“证据充分仍无新需求调用”；"
+        "旧 §14.150 报告口径仅 B2/C0，新口径重算同一批记录 B7/C8，补出旧脚本漏检的 continue-needed 与未调用声明。"
+        "工程侧 D 16/16 完成、0 failures、0 校验失败/标签冲突、synthesis 16/16、格式重试/截断 0/0，"
+        f"专家调用 C {c_cost['expert_calls_total']}→D {d_cost['expert_calls_total']}、轮次 "
+        f"{c_cost['model_turns_total']}→{d_cost['model_turns_total']}、输入/输出 token "
+        f"{c_cost['input_tokens_total']:,}/{c_cost['generated_tokens_total']:,} → "
+        f"{d_cost['input_tokens_total']:,}/{d_cost['generated_tokens_total']:,}、端到端均值/P95 "
+        f"{c_cost['end_to_end_elapsed_s_mean']}/{c_cost['end_to_end_elapsed_s_p95']} → "
+        f"{d_cost['end_to_end_elapsed_s_mean']}/{d_cost['end_to_end_elapsed_s_p95']} s；"
+        "保留收益：明确局部疑点4张局部首调 3/4→4/4，首裁前≥2专家 6→11，主动补测 9→16，"
+        "LAST CHECK 返回 12→6，单/双/三专家 1/4/11→1/6/9，PIM 调用 14→14；"
+        "清晰局部疑点局部首调改善的代价是 0824 等非清晰样本也更容易首调 TruFor/PIM。\n")
+    L.append(
+        "- **结论与建议：** D 在“强/双专家局部证据采纳、自然外观不再否决强证据、正式裁决证据关系、"
+        "停止/成本与审计口径”上有可验证改善，但 16 图总体/局部正确率下降、未编辑局部 FP 未降、"
+        "水印识别与图级/峰值引用仍不稳定、PIM 更准确扩展定位仍未采纳；本轮完成后停止等待审核，"
+        "不建议据此直接扩剩余44或合并 main。下一轮若继续，应聚焦具体可见结构（尤其水印/logo）的验证与排除一致性、"
+        "禁止把图级分数/峰值写成区域响应、以及局部未测 finish 的覆盖/停止修正，再考虑扩量；本轮未改首调/停止/"
+        "权限/预算/阈值/专家/提取/快判/synthesis，也未新增控制器拦截或自动改判。\n")
     L.append("- 边界：本轮只改收到局部专家证据后的深判解读/正式裁决证据关系提示、"
              "证据包 deep-only 说明与离线审计脚本；未改 §14.150 首调/停止/状态/权限/LAST CHECK/"
              "预算、专家模型/阈值/候选提取、控制器拦截或标签校验、快判、独立 synthesis。"

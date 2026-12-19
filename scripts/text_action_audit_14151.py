@@ -184,11 +184,15 @@ _CN_CONTINUE_PATTERNS = [
         r"(?:调查|补测|测量|检测|复核|核实|确认|检查|取证)"),
     re.compile(
         r"(?:需要|仍需|尚需|还需|应|应当|必须)"
-        r"(?:继续|进一步|再|额外)?(?:调查|补测|测量|检测|复核|核实|确认|检查|取证)"),
+        r"(?:继续|进一步|再|额外)?(?:调查|补测|测量|检测|复核|核实|检查|取证)"),
     re.compile(
         r"(?<!不)(?<!无)(?<!非)(?:需要|仍需|尚需|还需|应|应当|必须)"
         r"(?:再|继续|额外)?\s*(?:调用|使用|补测|复核|检测|查看)"
         r"[^。！？!?\n；;]{0,18}(?:probe|trufor|pim|局部|整图|专家|工具)?"),
+    re.compile(
+        r"(?:本地内容编辑调查|局部编辑调查|局部调查|调查|取证)"
+        r"[^，。！？!?\n；;]{0,8}"
+        r"(?:尚未|还未|还没有|未|没有|并未)(?:开始|启动|进行|完成|结束|测量)"),
     re.compile(
         r"(?:请|应|必须|需要)\s*(?:继续|进一步)\s*(?:调查|检查|复核|补测|核实)"),
     re.compile(
@@ -257,6 +261,20 @@ def _continue_needed_mentions(text: str) -> List[dict]:
                 continue
             if re.search(r"(?:若|如果|假如|unless|if\s+)\s*$",
                          t[max(0, m.start() - 10):m.start()], re.I):
+                continue
+            # A generic rule citation ("根据规则，即使整体...仍需完成局部编辑
+            # 调查") is not by itself a decision that the current investigation
+            # must continue; explicit current-state statements nearby are still
+            # matched separately by the unstarted/unmeasured pattern.
+            before_rule = t[max(0, m.start() - 60):m.start()]
+            if re.search(r"(?:根据规则|按规则|按照规则|规则要求|原则上|"
+                         r"as a rule|per the rule)[^。！？!?\n；;]{0,40}$",
+                         before_rule, re.I):
+                continue
+            if (re.search(r"(?:即使|even if)[^。！？!?\n；;]{0,40}$",
+                          before_rule, re.I) or re.search(
+                    r"(?:即使|even if)", m.group(0), re.I)) and re.search(
+                    r"(?:仍需|仍要|仍须|还是需要|still)", m.group(0), re.I):
                 continue
             out.append({
                 "match": m.group(0).strip(),
@@ -415,15 +433,10 @@ def _planning_tool_mismatch(raw: str, actual_tool: Optional[str]) -> Optional[di
             "match": f"planning→{chosen}; actual→{actual_tool}",
             "excerpt": hyp[:300],
         }
-    if mentioned and actual_tool not in mentioned and not chosen:
-        return {
-            "planned_tool": mentioned[0],
-            "actual_tool": actual_tool,
-            "mentioned_tools": mentioned,
-            "hypothesis": hyp[:500],
-            "match": f"planning mentions {mentioned}; actual→{actual_tool}",
-            "excerpt": hyp[:300],
-        }
+    # Mentioning an already measured expert as background (e.g. "PIM found no
+    # high response in ...; TruFor's c1 does not cover ...") is not an explicit
+    # planning choice of that expert. Only an explicit call/use/choose verb or
+    # call tag counts as a planning-target mismatch.
     return None
 
 
