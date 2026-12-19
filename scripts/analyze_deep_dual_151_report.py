@@ -554,6 +554,10 @@ def render_all(data: dict) -> dict:
             delta_s = _fmt_delta(_delta(
                 adoption_metrics["C"].get(key), adoption_metrics["D"].get(key)))
         L.append(f"| {label} | {vals[0]} | {vals[1]} | {vals[2]} | {delta_s} |\n")
+    L.append(f"\n- 注：同一样本可能同时有强候选被采纳与未采纳（如 `SD15` 的 c1 采纳、c2 未采纳），"
+             f"因此样本级采纳/未采纳计数可重叠；候选级 D={adoption_metrics['D']['strong_trufor_candidates_total']}"
+             f"（采纳 {adoption_metrics['D']['strong_trufor_candidates_adopted']} + 未采纳 "
+             f"{adoption_metrics['D']['strong_trufor_candidates_not_adopted']}）。\n")
     L.append("\n### 强 TruFor 候选未采纳原因分类（B/C/D）\n")
     L.append("| 分类 | B | C | D |\n|---|---:|---:|---:|\n")
     for cls in ("concrete_same_region_counterevidence",
