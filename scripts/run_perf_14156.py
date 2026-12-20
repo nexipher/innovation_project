@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from mllm.perf_profile import GpuSampler, PerfCollector, perf_env_info  # noqa: E402
+from mllm.runtime_profiles import PROFILES, apply_profile_to_namespace, get_profile  # noqa: E402
 
 BASELINE_CACHE = Path(
     "/root/autodl-tmp/innovation_project_baseline60/sft_data/"
@@ -393,12 +394,15 @@ def run_optimized(args, samples, out: Path, collector: PerfCollector):
     return records, failures, backend_summary
 
 
-def main() -> int:
+def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("--samples", type=Path,
                         default=ROOT / "sft_data/inference_acceleration_14156_20261220/samples_12.json")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--mode", choices=("fast", "deep"), required=True)
+    parser.add_argument("--mode", choices=("fast", "deep"), default=None,
+                        help="required unless a profile providing mode is used")
+    parser.add_argument("--profile", choices=tuple(PROFILES), default=None,
+                        help="named runtime profile (default: none = existing serial defaults)")
     parser.add_argument("--runtime", choices=("baseline", "shared_batch"),
                         default="baseline")
     parser.add_argument("--concurrency", type=int, default=1)
@@ -422,7 +426,37 @@ def main() -> int:
                         help="bypass PROBE/TruFor/PIM caches and run real online experts")
     parser.add_argument("--arm", default="")
     parser.add_argument("--max-samples", type=int, default=0)
-    args = parser.parse_args()
+    return parser
+
+
+def resolve_profile_args(parser: argparse.ArgumentParser, args) -> argparse.Namespace:
+    explicit_mode = args.mode
+    if args.profile:
+        try:
+            profile = get_profile(args.profile)
+        except ValueError as exc:
+            parser.error(str(exc))
+        if explicit_mode and profile.get("mode") and explicit_mode != profile["mode"]:
+            parser.error(
+                f"--mode {explicit_mode} conflicts with --profile {args.profile} "
+                f"(mode={profile['mode']})")
+        apply_profile_to_namespace(args, args.profile)
+    elif explicit_mode is None:
+        parser.error("the following arguments are required: --mode")
+    if args.mode is None:
+        parser.error(
+            f"--profile {args.profile} does not define --mode; pass --mode explicitly")
+    return args
+
+
+def parse_args(argv=None) -> argparse.Namespace:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+    return resolve_profile_args(parser, args)
+
+
+def main() -> int:
+    args = parse_args()
     if os.environ.get("FORENSIC_ALLOW_GPU") != "1":
         raise SystemExit("set FORENSIC_ALLOW_GPU=1")
     _setup_env(args.cache_dir.resolve())
@@ -443,6 +477,7 @@ def main() -> int:
         "schema": "inference_accel_run_14156/1",
         "runtime": args.runtime,
         "mode": args.mode,
+        "profile": getattr(args, "profile", None),
         "concurrency": int(args.concurrency),
         "max_batch": int(args.max_batch or args.concurrency),
         "batch_window_ms": float(args.batch_window_ms),

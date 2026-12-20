@@ -12056,3 +12056,63 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 9. **B 批量调度/排队/缩批**：49个batch执行事件，batch size分布 `{1:6,2:6,3:3,4:13,5:12,6:9}`，平均3.939请求/batch，padding比例均值0.1245、padding tokens均值/最大5975.5/19307；queue_wait合计1167.057s、均值6.0469s、P50 0.3817s/P95 21.7387s/最大38.075s；selection_reasons `{batch_fit:43, single_pending:6}`；显存限制导致的缩批/候选失败/单回退/错误均为0（memory_limit延迟0、attempt_rejections空、single_fallbacks0、backend_errors0、OOM0）；7次subset<pending缩批全部来自相似长度聚簇（length_spread延迟10次，非显存不足）。显存估算49批均值14.372GB vs 实测增量均值11.237GB（均值误差-3.134GB即高估，平均绝对误差3.134GB，最大绝对误差4.385GB）。preprocess cache hits/misses=44/149。
 10. **结论与后续配置**：B总体准确率未下降且略升（51→53、BA .8264→.875、FP4→3、假图漏检2→2、无correct→error；1改对+3解除弃权 vs 2转为弃权），但逐图行为非完全一致（6/60总体改判、22/60路径/轮次变化），不能视为与A逐图等价；B存1例假图弃权（eb016 original）与2例转为弃权。性能上B在保持输出token基本不变（-1.7%）下取得1.444x墙钟/吞吐提升，峰值显存36.2GB（<48GB）、0失败0 OOM，单会话延迟因排队/批量收集增至约4x。建议：后续新200/1000图快判若以吞吐为目标可采用B固定并发6配置（同一配置整组复用、保存逐图对照并注意行为漂移）；若要求与正式main串行逐图严格可比/可复现则使用A原始串行；深判继续原始串行。按本轮速度线性估算（估算非实测）：200图 A 67.7min/B 46.9min（去加载66.8/45.9min）；1000图 A 338.5min/B 234.4min（去加载333.8/229.6min）。
 11. **错误、交付与验证**：无运行失败/OOM/预算耗尽，仅1次截断（两侧各1）及格式重试各14；未发生需回退报告的错误。交付目录 `sft_data/inference_acceleration_14158_20261220/`（`run_config.json`、`samples_60.json`、`samples_batch1/2.json`、`expert_cache/`、`A_serial/batch1/2/`、`B_c6/batch1/2/`、`logs/`、`analysis/{summary.json,report.md,per_image.csv/json,changed_cases.json,changed_cases/,causal_review.md,changed_behavior_samples.json,phase_*_stats.*}`、`README.md`）。新增脚本 `scripts/prepare_experts_14158.py`、`scripts/run_14158_batches.py`、`scripts/analyze_accel_14158.py`、`scripts/analyze_accel_14158_report.py` 与 CPU 测试 `tests/test_analyze_accel_14158.py`（6 passed）；专项测试 `tests/test_analyze_accel_14158.py` 6 passed；全量 `pytest -q` **1947 passed, 6 skipped, 2 warnings in 67.52s**（退出码0）。提交并推送当前分支后停止等待确认是否合并 main。
+
+## §14.159 推理加速合入 main 与正式运行配置（设计计划，2026-12-20，分支 `codex/inference-acceleration` → `main`）
+
+1. **目标与边界**：将 `codex/inference-acceleration` 分支完整合入最新 `main`，正式保留 §14.156–§14.158 的推理加速实现、脚本、测试与实验成果；保持快判/深判鉴伪策略、提示词、专家池、阈值、控制器、功能开关与独立 synthesis 流程不变；未改深判策略、未做历史深判策略迁移、未启动新200图评测或SFT。
+2. **正式运行配置**：
+   - 默认运行/单图交互：`runtime=baseline`、`release-mode=per_sample`（原有不传加速参数命令默认串行不变）。
+   - 快判批量评测：`runtime=shared_batch`、`concurrency=6`、`max_batch=6`、`memory_profile=auto`、`length_similarity_ratio=2.0`、`batch_window_ms=500`、`memory_safe=true`、`image_cache=true`、`preprocess_cache=true`、`release_mode=none`。
+   - 深判：保持现有正式 main 原始串行运行方式；保留已有 shared_batch 并发实验能力，暂不作为正式评测配置。
+3. **命名配置/启动入口**：新增轻量 `mllm/runtime_profiles.py` 定义 `default_serial` 与 `fast_batch_c6` 命名配置及校验/应用 helper；在 `scripts/run_perf_14156.py` 增加可选 `--profile {default_serial,fast_batch_c6}`（不传时保持原默认串行行为与既有参数完全兼容；profile 与冲突 mode 报错；run_meta 记录 profile）；新增 `scripts/run_fast_batch_c6.py` 命名启动入口（接收 samples/out 及缓存参数，固定 `fast_batch_c6` profile，支持 `--dry-run` 便于复核；后续200/1000图可直接复用）。补充 CPU 单元测试 `tests/test_runtime_profiles_14159.py` 验证默认串行、快判并发6 profile参数、冲突校验与启动命令构造。
+4. **文档与问题清单**：更新 `plan.md` §14.159（正式配置、启动示例、§14.158 60图结果：串行51/60、并发6 53/60、1218.7→843.8s/1.444x、177.2→256.0图/h、真图FP4→3、弃权3→2、6/60最终标签变化、22/60调用路径或轮次变化）；更新 `KNOWN_ISSUES.md` 新增本节问题（批处理数值差异不完全等价、并发吞吐提升但单会话延迟增加、深判并发收益有限且局部检出/定位/误报退化后续单独优化、PIM缓存命中标志记录不完整、后续Prefix Cache/连续批处理/vLLM研究），保留原有完整清单；更新 `claude_operation_log.md`。
+5. **验证与合并**：验证默认串行配置与快判并发6入口/参数正确，运行相关回归测试与全量 pytest；复用已有60图实验结果不重跑模型；在分支提交并推送；获取最新 origin/main，切回主工作目录 main，`--no-ff` 合并 `codex/inference-acceleration`，提交/推送 `origin/main` 并校验远端一致；保留原实验分支；完成后停止。
+
+### §14.159 实施与结果（2026-12-20，正式合入 `main`）
+
+1. **正式运行配置（合入后生效）**：
+   - **默认运行及单图交互（保持原默认）**：`runtime=baseline`、`release-mode=per_sample`。`python main.py --image ... --mllm qwen` 单图入口与 `scripts/run_perf_14156.py` 不传 `--profile`/加速参数时均保持原串行行为；默认配置同时定义在 `mllm/runtime_profiles.py::DEFAULT_SERIAL_PROFILE`。
+   - **快判批量评测**：`runtime=shared_batch`、`concurrency=6`、`max_batch=6`、`memory_profile=auto`、`length_similarity_ratio=2.0`、`batch_window_ms=500`、`memory_safe=true`、`image_cache=true`、`preprocess_cache=true`、`release_mode=none`，定义在 `mllm/runtime_profiles.py::FAST_BATCH_C6_PROFILE`（命名 `fast_batch_c6`）。
+   - **深判**：正式评测继续使用原始串行 `runtime=baseline`、`release-mode=per_sample`（即默认配置）；`shared_batch` 并发能力保留为实验 CLI 选项，暂不作为正式深判评测配置，不改变深判策略/提示词/专家阈值/控制器/功能开关/独立 synthesis。
+2. **命名配置与启动入口实现**：
+   - 新增 `mllm/runtime_profiles.py`：`PROFILES` 提供 `default_serial` 与 `fast_batch_c6`，`get_profile` 返回隔离副本，`apply_profile_to_namespace` 应用到 runner 参数；可选 `--profile` 参数不会改变无参数默认串行行为。
+   - `scripts/run_perf_14156.py`：拆分 `build_arg_parser/resolve_profile_args/parse_args`，新增可选 `--profile {default_serial,fast_batch_c6}`；`--profile fast_batch_c6` 固定上述快判配置并设置 `mode=fast`；`--mode` 与 profile 冲突时报错；不传 profile 时 `--mode` 仍为必需且默认 `runtime=baseline`、`release-mode=per_sample`；`run_meta.json` 新增 `profile` 字段（默认 null）便于审计。
+   - 新增 `scripts/run_fast_batch_c6.py`：快判批量评测命名启动入口，固定使用 `fast_batch_c6` profile；支持 `--samples/--out/--probe-cache/--cache-dir/--arm/--max-samples/--real-experts/--expert-reserve-gb/--dry-run`（dry-run 打印实际命令不启动 GPU）；后续200/1000图只需提供对应 samples 清单、输出目录及完整专家缓存路径。
+   - 测试：新增 `tests/test_runtime_profiles_14159.py` 6项CPU测试（无 profile 默认串行、fast_batch_c6 字段精确匹配、default_serial 与 profile/mode 冲突、包装入口命令构造/透传、dry-run、未知 profile 拒绝）。
+3. **启动示例**：
+   - 默认串行（不传加速参数，等价原命令）：
+     ```bash
+     FORENSIC_ALLOW_GPU=1 python scripts/run_perf_14156.py \
+       --samples <manifest.json> --out <out_dir> --mode fast
+     # 显式默认配置：
+     FORENSIC_ALLOW_GPU=1 python scripts/run_perf_14156.py \
+       --samples <manifest.json> --out <out_dir> --mode fast \
+       --runtime baseline --release-mode per_sample
+     ```
+   - 快判并发6（命名 profile，直接调用 runner）：
+     ```bash
+     FORENSIC_ALLOW_GPU=1 python scripts/run_perf_14156.py \
+       --profile fast_batch_c6 --samples <manifest.json> --out <out_dir> \
+       --probe-cache <complete_probe_cache.json> --cache-dir <baseline_expert_cache>
+     ```
+   - 快判并发6（命名启动入口）：
+     ```bash
+     FORENSIC_ALLOW_GPU=1 python scripts/run_fast_batch_c6.py \
+       --samples <manifest.json> --out <out_dir> \
+       --probe-cache <complete_probe_cache.json> --cache-dir <baseline_expert_cache>
+     # 检查命令不加载模型：python scripts/run_fast_batch_c6.py ... --dry-run
+     ```
+   - 深判默认串行：
+     ```bash
+     FORENSIC_ALLOW_GPU=1 python scripts/run_perf_14156.py \
+       --samples <manifest.json> --out <out_dir> --mode deep \
+       --runtime baseline --release-mode per_sample
+     ```
+4. **§14.158 60图对照结果（正式配置依据，复用已有实验不重跑）**：
+   - 原始串行 A 正确 **51/60**（Accuracy .8500、BA .8264、Precision .8947、Recall .9444、F1 .9189），并发6 B 正确 **53/60**（.8833、BA .8750、Precision .9167、Recall .9167、F1 .9167）。
+   - 总墙钟 **1218.7s → 843.8s**，加速 **1.444×**；吞吐 **177.2 → 256.0 图/h**（平均单图摊销 20.31→14.06s；去加载稳态 1201.7→826.7s/1.454×）。
+   - 真图误报 **4→3**，总体弃权 **3→2**（假图漏检2→2、错误6→5；4个改善=1改对+3解除弃权 vs 2个转为弃权）。
+   - 最终标签变化 **6/60**（改对1、改错0、转为弃权2、解除弃权3），调用路径或轮次变化 **22/60**（专家顺序12、专家次数11、模型轮次19、首工具1）；行为非逐图等价，故保留默认串行并明确快判并发6仅作批量评测配置。
+   - 性能侧：B/A decode吞吐1.586×、输出token比0.983、单会话延迟均值3.986×（P50 4.419×）、峰值显存24.08→36.19GB、0失败/0 OOM/0显存缩批；详见 `sft_data/inference_acceleration_14158_20261220/analysis/report.md`。
+5. **已验证工程能力随分支合入**：共享模型权重与独立会话状态；动态组批、输入长度匹配、动态显存估算与安全缩批；图像读取与视觉预处理缓存；专家状态隔离、共享锁/等待计时与线程安全处理；性能统计、逐批选择/显存日志、逐图 records/traces、评测及分析/报告脚本；§14.156–§14.158 实验记录与对照结果全部保留。
+6. **文档与验证**：新增 `mllm/runtime_profiles.py`、`scripts/run_fast_batch_c6.py`、`tests/test_runtime_profiles_14159.py`；修改 `scripts/run_perf_14156.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。验证：`python scripts/run_fast_batch_c6.py ... --dry-run` 输出命令含 `--profile fast_batch_c6` 且不加载 GPU；专项测试20 passed（`test_runtime_profiles_14159.py` 6 + 原 runtime/analyzer 14）；全量 `pytest -q` **1953 passed, 6 skipped, 2 warnings in 72.70s**（退出码0）。分支提交推送、合并 `main` 与远端推送验证记录见 `claude_operation_log.md` §14.159。

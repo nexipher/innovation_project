@@ -2945,3 +2945,17 @@
 * **置信度或遗留待办（TODO）**：①等待用户确认是否合并 main；②B逐图行为6/60改判、22/60路径/轮次变化，2个样本由正确转弃权，不能声称逐图等价；③B单会话延迟约4x、峰值显存36.2GB，交互式/延迟敏感场景宜用A；④PIM缓存命中不写cached标志（观测时间毫秒级），后续可修日志语义但本轮按要求未改加速实现；⑤未做深判并发、新200/1000图正式评测、vLLM适配、SFT或合main。
 
 * **推送验证补记（2026-12-20 17:49:55 CST）**：本地提交 `f52180dc0268db84a0aaa4471c0b358f2bb04b6c` 已推送 `origin/codex/inference-acceleration`（首次连接超时，重试成功）；`git ls-remote origin refs/heads/codex/inference-acceleration` 返回同一 commit；未合并 main，未启动新200图/深判并发/vLLM/SFT。
+
+### 2026-12-20 19:26:05 CST - §14.159 推理加速合入 main 与正式运行配置（分支 codex/inference-acceleration → main）
+
+* **当前操作动作**：在 `codex/inference-acceleration` 新增命名运行配置与快判并发6启动入口，保留默认串行；补充 CPU 测试并运行全量回归；更新 plan/KNOWN_ISSUES/操作日志；分支提交推送后合并最新 main（`--no-ff`），推送 origin/main 并切回 main 工作目录；保留原实验分支；不重跑60图模型评测，不改鉴伪策略/提示词/专家阈值/控制器/功能开关/深判策略，不启动深判加速、新200图或SFT。
+* **对应计划锚点**：`plan.md` §14.159（设计计划+实施与结果）；`KNOWN_ISSUES.md` §Y（Y-1..Y-5，保留 A–X 原清单）；实验依据 `sft_data/inference_acceleration_14158_20261220/analysis/report.md`。
+* **核心变更说明**：
+  1. 新增 `mllm/runtime_profiles.py`：`default_serial`（runtime baseline/release per_sample 等默认串行）与 `fast_batch_c6`（runtime shared_batch、concurrency6、max_batch6、memory_profile auto、length_similarity_ratio2.0、batch_window_ms500、memory_safe、image_cache、preprocess_cache、release_mode none、mode fast）命名配置，提供 `get_profile/apply_profile_to_namespace/list_profiles`。
+  2. 修改 `scripts/run_perf_14156.py`：新增可选 `--profile {default_serial,fast_batch_c6}`；不传 profile 保持原默认 `runtime baseline/release-mode per_sample` 和原参数行为（`--mode` 在无 profile 时仍必需）；profile 与显式 `--mode deep` 冲突报错；run_meta 新增 `profile` 字段；`--profile fast_batch_c6` 无需再手工传10个加速参数。
+  3. 新增 `scripts/run_fast_batch_c6.py`：快判并发6命名启动入口，固定 profile，支持 `--samples/--out/--probe-cache/--cache-dir/--arm/--max-samples/--real-experts/--expert-reserve-gb/--dry-run`；dry-run 已实测输出 `--profile fast_batch_c6` 命令且不加载GPU。
+  4. 新增 `tests/test_runtime_profiles_14159.py` 6项CPU测试：无profile默认串行、fast_batch_c6字段精确、default_serial与冲突mode、包装入口命令构造/透传、dry-run、未知profile拒绝。
+  5. 文档：`plan.md` §14.159 记录正式配置、启动示例、§14.158 60图结果（原始串行51/60、并发6 53/60；总耗时1218.7→843.8s/1.444×；吞吐177.2→256.0图/h；真图误报4→3、弃权3→2；最终标签变化6/60、调用路径或轮次变化22/60）；`KNOWN_ISSUES.md` §Y 新增5项遗留问题并保留A–X全部历史清单。
+* **涉及/修改的文件清单**：`mllm/runtime_profiles.py`（新建）、`scripts/run_fast_batch_c6.py`（新建）、`tests/test_runtime_profiles_14159.py`（新建）、`scripts/run_perf_14156.py`（修改）、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：`python scripts/run_fast_batch_c6.py --samples sft_data/inference_acceleration_14158_20261220/samples_60.json --out /tmp/fast_c6_dryrun --probe-cache sft_data/inference_acceleration_14158_20261220/expert_cache/probe_cache.json --dry-run` 输出正确命令且无GPU加载；相关专项 `pytest -q tests/test_runtime_profiles_14159.py tests/test_inference_runtime_14156.py tests/test_analyze_accel_14158.py` **20 passed**；全量 `pytest -q` **1953 passed, 6 skipped, 2 warnings in 72.70s**（退出码0）；复用 §14.158 已有60图实验结果，未重跑模型。
+* **置信度或遗留待办（TODO）**：①合并 main/推送 origin/main 与最终远端校验见后续补记；②Y-1/Y-2 批处理行为不完全等价与单会话延迟增加需在后续200/1000图评测中保留逐图对照并统一整组配置；③Y-3 深判并发正式暂不启用，Y-4 PIM缓存标志后续修日志口径，Y-5 后续研究 Prefix Cache/连续批处理/vLLM；④本轮完成后停止，不启动深判加速、历史深判策略迁移、新200图或SFT。
