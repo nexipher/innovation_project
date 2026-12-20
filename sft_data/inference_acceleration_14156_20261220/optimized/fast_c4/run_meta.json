@@ -1,0 +1,362 @@
+{
+  "schema": "inference_accel_run_14156/1",
+  "runtime": "shared_batch",
+  "mode": "fast",
+  "concurrency": 4,
+  "max_batch": 4,
+  "batch_window_ms": 500.0,
+  "memory_safe": true,
+  "image_cache": true,
+  "release_mode": "none",
+  "real_experts": false,
+  "arm": "opt_fast_c4",
+  "started_at": "2026-12-20T11:01:47",
+  "samples": [
+    "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+    "genimage__SD15__836_sdv5_00039__q95",
+    "mnw__Real__DIV2K_valid_HR__0824__q95",
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+    "autosplice__51724__authentic",
+    "autosplice__44747__edited",
+    "columbia__canonxt_kodakdcs330_sub_19__authentic",
+    "columbia__canonxt_kodakdcs330_sub_11__edited",
+    "eb_gen_045_letter_style_outdoor__original",
+    "eb_gen_026_bird__original",
+    "eb_gen_026_bird__edited",
+    "eb_gen_016_letter_style_real__edited"
+  ],
+  "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14156_20261220/expert_measurements/probe_cache.json",
+  "env_before": {
+    "time": "2026-12-20 11:01:47 CST",
+    "python": "3.12.3",
+    "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cuda_available": true,
+    "cudnn": 90100,
+    "gpu_nvidia_smi": "NVIDIA vGPU-32GB, 32760 MiB, 32356 MiB, 4 MiB, 8.9",
+    "gpu_props": {
+      "name": "NVIDIA vGPU-32GB",
+      "total_memory_mb": 32358.1,
+      "major": 8,
+      "minor": 9,
+      "multi_processor_count": 80,
+      "l2_cache_size": 67108864
+    },
+    "pynvml": true,
+    "transformers": "5.14.0",
+    "PIL": "11.0.0",
+    "cv2": "4.10.0",
+    "flash_attn": null,
+    "vllm": null,
+    "cgroup_memory_limit": "96636764160",
+    "git_commit": "5b32d5cd76126f44dfcf2bfecc264ad9d03e0350",
+    "git_branch": "codex/inference-acceleration"
+  },
+  "finished_at": "2026-12-20T11:06:00",
+  "wall_elapsed_s": 253.12,
+  "gpu_summary": {
+    "n": 1005,
+    "interval_s": 0.25,
+    "gpu_util_mean": 89.71,
+    "gpu_util_p50": 96,
+    "gpu_util_p95": 100,
+    "gpu_util_max": 100,
+    "mem_used_mb_mean": 28155.6,
+    "mem_used_mb_max": 28863.9,
+    "mem_total_mb": 32760.0
+  },
+  "n_records": 12,
+  "n_failures": 0,
+  "runtime_meta": {
+    "backend_stats": {
+      "requests_total": 35,
+      "batch_executions": 14,
+      "batch_size_counts": {
+        "4": 4,
+        "3": 4,
+        "1": 5,
+        "2": 1
+      },
+      "memory_reduced_batches": 6,
+      "single_fallbacks": 0,
+      "errors": 0,
+      "queue_wait_s_sum": 226.119254,
+      "batch_size_sum": 35,
+      "generate_s_sum": 240.2347858697176,
+      "generated_tokens_sum": 6728,
+      "batch_size_mean": 2.5,
+      "decode_throughput_tokens_per_s": 28.006,
+      "batches_sample": [
+        {
+          "batch_size": 4,
+          "max_input_tokens": 10138,
+          "limit": 1024,
+          "sessions": [
+            "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+            "genimage__SD15__836_sdv5_00039__q95",
+            "mnw__Real__DIV2K_valid_HR__0824__q95",
+            "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95"
+          ],
+          "generate_s": 23.863,
+          "h2d_s": 0.0271,
+          "peak_vram_gb": 28.811,
+          "generated_tokens": [
+            178,
+            156,
+            162,
+            245
+          ]
+        },
+        {
+          "batch_size": 3,
+          "max_input_tokens": 9796,
+          "limit": 1024,
+          "sessions": [
+            "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+            "genimage__SD15__836_sdv5_00039__q95",
+            "mnw__Real__DIV2K_valid_HR__0824__q95"
+          ],
+          "generate_s": 19.946,
+          "h2d_s": 0.0165,
+          "peak_vram_gb": 25.545,
+          "generated_tokens": [
+            264,
+            184,
+            189
+          ]
+        },
+        {
+          "batch_size": 3,
+          "max_input_tokens": 10170,
+          "limit": 1024,
+          "sessions": [
+            "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+            "genimage__SD15__836_sdv5_00039__q95",
+            "mnw__Real__DIV2K_valid_HR__0824__q95"
+          ],
+          "generate_s": 16.579,
+          "h2d_s": 0.0118,
+          "peak_vram_gb": 25.853,
+          "generated_tokens": [
+            12,
+            193,
+            172
+          ]
+        },
+        {
+          "batch_size": 1,
+          "max_input_tokens": 11220,
+          "limit": 1024,
+          "sessions": [
+            "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95"
+          ],
+          "generate_s": 11.198,
+          "h2d_s": 0.0141,
+          "peak_vram_gb": 20.7,
+          "generated_tokens": [
+            196
+          ]
+        },
+        {
+          "batch_size": 3,
+          "max_input_tokens": 7822,
+          "limit": 1024,
+          "sessions": [
+            "autosplice__51724__authentic",
+            "autosplice__44747__edited",
+            "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95"
+          ],
+          "generate_s": 19.167,
+          "h2d_s": 0.0034,
+          "peak_vram_gb": 23.728,
+          "generated_tokens": [
+            282,
+            144,
+            213
+          ]
+        },
+        {
+          "batch_size": 1,
+          "max_input_tokens": 20115,
+          "limit": 1024,
+          "sessions": [
+            "mnw__Real__DIV2K_valid_HR__0824__q95"
+          ],
+          "generate_s": 15.703,
+          "h2d_s": 0.0149,
+          "peak_vram_gb": 23.339,
+          "generated_tokens": [
+            236
+          ]
+        },
+        {
+          "batch_size": 3,
+          "max_input_tokens": 12043,
+          "limit": 1024,
+          "sessions": [
+            "autosplice__44747__edited",
+            "autosplice__51724__authentic",
+            "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95"
+          ],
+          "generate_s": 21.443,
+          "h2d_s": 0.0046,
+          "peak_vram_gb": 27.252,
+          "generated_tokens": [
+            49,
+            233,
+            261
+          ]
+        },
+        {
+          "batch_size": 1,
+          "max_input_tokens": 21622,
+          "limit": 1024,
+          "sessions": [
+            "mnw__Real__DIV2K_valid_HR__0824__q95"
+          ],
+          "generate_s": 12.685,
+          "h2d_s": 0.034,
+          "peak_vram_gb": 23.723,
+          "generated_tokens": [
+            148
+          ]
+        },
+        {
+          "batch_size": 4,
+          "max_input_tokens": 7237,
+          "limit": 1024,
+          "sessions": [
+            "columbia__canonxt_kodakdcs330_sub_19__authentic",
+            "columbia__canonxt_kodakdcs330_sub_11__edited",
+            "eb_gen_045_letter_style_outdoor__original",
+            "autosplice__44747__edited"
+          ],
+          "generate_s": 18.272,
+          "h2d_s": 0.0103,
+          "peak_vram_gb": 25.333,
+          "generated_tokens": [
+            161,
+            225,
+            171,
+            172
+          ]
+        },
+        {
+          "batch_size": 4,
+          "max_input_tokens": 9363,
+          "limit": 1024,
+          "sessions": [
+            "eb_gen_026_bird__original",
+            "columbia__canonxt_kodakdcs330_sub_19__authentic",
+            "eb_gen_045_letter_style_outdoor__original",
+            "columbia__canonxt_kodakdcs330_sub_11__edited"
+          ],
+          "generate_s": 21.82,
+          "h2d_s": 0.0112,
+          "peak_vram_gb": 27.677,
+          "generated_tokens": [
+            203,
+            146,
+            245,
+            213
+          ]
+        },
+        {
+          "batch_size": 4,
+          "max_input_tokens": 8298,
+          "limit": 1024,
+          "sessions": [
+            "eb_gen_026_bird__edited",
+            "eb_gen_016_letter_style_real__edited",
+            "eb_gen_026_bird__original",
+            "columbia__canonxt_kodakdcs330_sub_19__authentic"
+          ],
+          "generate_s": 19.605,
+          "h2d_s": 0.0139,
+          "peak_vram_gb": 26.561,
+          "generated_tokens": [
+            199,
+            226,
+            188,
+            193
+          ]
+        },
+        {
+          "batch_size": 2,
+          "max_input_tokens": 8199,
+          "limit": 1024,
+          "sessions": [
+            "eb_gen_026_bird__edited",
+            "eb_gen_016_letter_style_real__edited"
+          ],
+          "generate_s": 14.406,
+          "h2d_s": 0.0081,
+          "peak_vram_gb": 22.004,
+          "generated_tokens": [
+            227,
+            194
+          ]
+        },
+        {
+          "batch_size": 1,
+          "max_input_tokens": 15401,
+          "limit": 1024,
+          "sessions": [
+            "columbia__canonxt_kodakdcs330_sub_19__authentic"
+          ],
+          "generate_s": 13.77,
+          "h2d_s": 0.0087,
+          "peak_vram_gb": 21.79,
+          "generated_tokens": [
+            245
+          ]
+        },
+        {
+          "batch_size": 1,
+          "max_input_tokens": 14789,
+          "limit": 1024,
+          "sessions": [
+            "eb_gen_016_letter_style_real__edited"
+          ],
+          "generate_s": 11.779,
+          "h2d_s": 0.0076,
+          "peak_vram_gb": 21.605,
+          "generated_tokens": [
+            203
+          ]
+        }
+      ],
+      "batches_total_n": 14
+    }
+  },
+  "env_after": {
+    "time": "2026-12-20 11:06:00 CST",
+    "python": "3.12.3",
+    "platform": "Linux-5.4.0-153-generic-x86_64-with-glibc2.35",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cuda_available": true,
+    "cudnn": 90100,
+    "gpu_nvidia_smi": "NVIDIA vGPU-32GB, 32760 MiB, 3897 MiB, 28462 MiB, 8.9",
+    "gpu_props": {
+      "name": "NVIDIA vGPU-32GB",
+      "total_memory_mb": 32358.1,
+      "major": 8,
+      "minor": 9,
+      "multi_processor_count": 80,
+      "l2_cache_size": 67108864
+    },
+    "pynvml": true,
+    "transformers": "5.14.0",
+    "PIL": "11.0.0",
+    "cv2": "4.10.0",
+    "flash_attn": null,
+    "vllm": null,
+    "cgroup_memory_limit": "96636764160",
+    "git_commit": "5b32d5cd76126f44dfcf2bfecc264ad9d03e0350",
+    "git_branch": "codex/inference-acceleration"
+  },
+  "gpu_samples_file": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14156_20261220/optimized/fast_c4/gpu_samples.jsonl"
+}

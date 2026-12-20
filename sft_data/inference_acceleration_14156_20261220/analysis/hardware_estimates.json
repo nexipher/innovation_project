@@ -1,0 +1,153 @@
+{
+  "schema": "inference_accel_estimates_14156/1",
+  "historical_baseline_per_image": {
+    "experts_all_three_s_per_image": 8.8,
+    "fast_s_per_image": 30.7,
+    "deep_s_per_image": 110.4,
+    "fixed_dual_s_per_image": 57.8,
+    "fixed_triple_s_per_image": 91.8,
+    "note": "§14.142 200-image stage totals / 50 per batch (same 32GB GPU class, serial baseline)"
+  },
+  "current_measured_baseline_per_image": {
+    "fast_s": 34.5487,
+    "deep_s": 139.123,
+    "fixed_dual_scaled_s": 72.84,
+    "fixed_triple_scaled_s": 115.68,
+    "experts_warm_marginal_s": 8.529,
+    "deep_current_over_historical": 1.26,
+    "note": "fast/deep from current 12-image baseline; dual/triple scaled by current/historical deep ratio; experts warm marginal from fresh measurements excluding first model-load call."
+  },
+  "best_measured": {
+    "fast": {
+      "run": "opt_fast_c4",
+      "speedup_wall_total": 1.677,
+      "speedup_steady_wall_excl_load": 1.698,
+      "speedup_adjusted_sessions": 0.46,
+      "images_per_hour_speedup": 1.677,
+      "peak_call_vram_gb": 28.811,
+      "gpu_decode_tokens_per_s_speedup": 1.625
+    },
+    "deep": {
+      "run": "opt_deep_c4",
+      "speedup_wall_total": 1.182,
+      "speedup_steady_wall_excl_load": 1.183,
+      "speedup_adjusted_sessions": 0.327,
+      "images_per_hour_speedup": 1.182,
+      "peak_call_vram_gb": 27.509,
+      "gpu_decode_tokens_per_s_speedup": 1.094
+    }
+  },
+  "best_measured_any_vram": {
+    "fast": {
+      "run": "opt_fast_c4",
+      "speedup_wall_total": 1.677,
+      "peak_call_vram_gb": 28.811
+    },
+    "deep": {
+      "run": "opt_deep_c2",
+      "speedup_wall_total": 1.253,
+      "peak_call_vram_gb": 33.024
+    }
+  },
+  "measured_scaling": {
+    "opt_deep_c1": {
+      "mode": "deep",
+      "concurrency": 1,
+      "real_experts": false,
+      "wall_s": 1678.921,
+      "per_image_mean_s": 139.2787,
+      "images_per_hour": 25.731,
+      "peak_vram_gb": 27.509,
+      "gpu_util_mean": 90.4,
+      "batch_size_counts": {
+        "1": 75
+      }
+    },
+    "opt_deep_c2": {
+      "mode": "deep",
+      "concurrency": 2,
+      "real_experts": false,
+      "wall_s": 1341.235,
+      "per_image_mean_s": 215.3941,
+      "images_per_hour": 32.209,
+      "peak_vram_gb": 33.024,
+      "gpu_util_mean": 92.43,
+      "batch_size_counts": {
+        "2": 23,
+        "1": 22
+      }
+    },
+    "opt_deep_c4": {
+      "mode": "deep",
+      "concurrency": 4,
+      "real_experts": false,
+      "wall_s": 1422.314,
+      "per_image_mean_s": 425.2657,
+      "images_per_hour": 30.373,
+      "peak_vram_gb": 27.509,
+      "gpu_util_mean": 92.69,
+      "batch_size_counts": {
+        "2": 11,
+        "1": 48
+      }
+    },
+    "opt_fast_c1": {
+      "mode": "fast",
+      "concurrency": 1,
+      "real_experts": false,
+      "wall_s": 415.096,
+      "per_image_mean_s": 33.968,
+      "images_per_hour": 104.072,
+      "peak_vram_gb": 23.713,
+      "gpu_util_mean": 80.57,
+      "batch_size_counts": {
+        "1": 37
+      }
+    },
+    "opt_fast_c2": {
+      "mode": "fast",
+      "concurrency": 2,
+      "real_experts": false,
+      "wall_s": 295.121,
+      "per_image_mean_s": 44.9754,
+      "images_per_hour": 146.381,
+      "peak_vram_gb": 29.293,
+      "gpu_util_mean": 82.22,
+      "batch_size_counts": {
+        "2": 14,
+        "1": 6
+      }
+    },
+    "opt_fast_c4": {
+      "mode": "fast",
+      "concurrency": 4,
+      "real_experts": false,
+      "wall_s": 253.12,
+      "per_image_mean_s": 75.1417,
+      "images_per_hour": 170.67,
+      "peak_vram_gb": 28.811,
+      "gpu_util_mean": 89.71,
+      "batch_size_counts": {
+        "4": 4,
+        "3": 4,
+        "1": 5,
+        "2": 1
+      }
+    },
+    "opt_fast_c4_real_experts": {
+      "mode": "fast",
+      "concurrency": 4,
+      "real_experts": true,
+      "wall_s": 307.509,
+      "per_image_mean_s": 90.3263,
+      "images_per_hour": 140.484,
+      "peak_vram_gb": 28.811,
+      "gpu_util_mean": 80.33,
+      "batch_size_counts": {
+        "4": 1,
+        "3": 8,
+        "1": 9
+      }
+    }
+  }
+}
