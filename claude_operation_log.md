@@ -3010,3 +3010,5 @@
 * **执行结果与验证状态**：六批30/30、0失败；专项12 passed；全量1965 passed,6 skipped,2 warnings in71.97s；报告/逐图/差异案例/README/run_config齐全。
 * **置信度或遗留待办（TODO）**：①分支提交与推送验证见后续补记；②按用户要求停在60图三组对照等待复核，不切回main改文档、不合并main、不开展真实在线专家60图/新200图/策略优化/SFT；③vLLM数值非确定性与规则应用漂移/报告引用缺陷需后续研究，先解决AA-2/3/5/6再谈正式切换；④200/1000估算未实测；⑤当前vLLM尚未达到正式深判批量评测后端质量门槛。
 
+* **推送验证补记（2026-12-21 01:43:15 CST）**：§14.161 提交 `81fe1e766182892f74fee2fff299e7cdb1457749` 已推送并校验 `origin/codex/deep-inference-acceleration` 同一 commit；`origin/main` 保持 `da93ce5e7416b7c93cb0b525431eadd08a2e5c17`（本轮未切换/未修改/未合并 main）；工作区仅剩无关未跟踪 `dataset/benchmark200_v2_preview.zip`；按用户要求停止在60图三组对照，等待复核。
+
