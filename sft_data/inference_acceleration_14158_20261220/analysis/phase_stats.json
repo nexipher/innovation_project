@@ -1,0 +1,529 @@
+{
+  "schema": "inference_accel_phase_stats_all_14158/1",
+  "phases": {
+    "A1": {
+      "generated_at": "2026-12-20T17:13:01",
+      "n_records": 30,
+      "n_failures": 0,
+      "overall": {
+        "n": 30,
+        "correct": 24,
+        "accuracy_with_abstain_denominator": 0.8,
+        "error": 4,
+        "abstain": 2,
+        "abstain_rate": 0.0667,
+        "abstain_sample_ids": [
+          "mnw__Real__DIV2K_valid_HR__0879__q95",
+          "autosplice__51724__authentic"
+        ],
+        "outcome_counts": {
+          "correct": 24,
+          "error": 4,
+          "active_abstain": 2
+        },
+        "real_n": 12,
+        "real_correct": 6,
+        "real_false_positive": 4,
+        "fake_n": 18,
+        "fake_detected": 18,
+        "fake_missed_to_real": 0,
+        "fake_abstain": 0,
+        "prf_inputs": {
+          "TP": 18,
+          "FP": 4,
+          "FN": 0,
+          "TN": 6,
+          "precision_denominator": 22,
+          "recall_denominator": 18,
+          "tnr_denominator": 12,
+          "definition": "TP=Fake真值预测Fake；FP=Real真值预测Fake；Recall=TP/全部Fake真值；TNR=Real预测Real/全部Real真值；弃权/失败留分母；Precision分母为有效预测正例TP+FP"
+        },
+        "precision": 0.8182,
+        "recall": 1.0,
+        "f1": 0.9,
+        "balanced_accuracy": 0.75,
+        "balanced_accuracy_tpr": 1.0,
+        "balanced_accuracy_tnr": 0.5,
+        "determined_accuracy": 0.8571
+      },
+      "calls": {
+        "n": 30,
+        "tool_calls": {
+          "probe": 27,
+          "trufor": 9,
+          "pim": 5
+        },
+        "tool_calls_other": {},
+        "total_expert_calls": 41,
+        "mean_expert_calls_per_sample": 1.3667,
+        "first_tool_counts": {
+          "probe": 27,
+          "trufor": 1,
+          "pim": 2
+        },
+        "first_tool_counts_all": {
+          "probe": 27,
+          "pim": 2,
+          "trufor": 1
+        },
+        "single_expert_call_n": 22,
+        "single_expert_call_rate": 0.7333,
+        "single_distinct_expert_n": 22,
+        "single_distinct_expert_rate": 0.7333,
+        "call_count_distribution": {
+          "1": 22,
+          "2": 5,
+          "3": 3
+        },
+        "order_patterns": {
+          "probe": 19,
+          "probe -> trufor": 5,
+          "probe -> trufor -> pim": 3,
+          "pim": 2,
+          "trufor": 1
+        },
+        "model_turns_total": 80,
+        "model_turns_mean": 2.6667,
+        "model_turns_p50": 2.0,
+        "model_turns_p95": 4.55,
+        "model_turns_distribution": {
+          "2": 20,
+          "3": 2,
+          "4": 6,
+          "5": 2
+        },
+        "model_call_attempts_total": 89,
+        "format_retries_total": 9,
+        "format_retry_samples_n": 9,
+        "truncated_calls_total": 0,
+        "truncated_samples_n": 0,
+        "protocol_violations_total": 0,
+        "budget_exhausted_n": 0,
+        "halting_reason_counts": {
+          "model_concluded": 30
+        },
+        "inference_failures_n": 0,
+        "failure_details": [],
+        "expert_timing_entries": 41,
+        "expert_timing_cached_n": 36,
+        "expert_timing_fresh_n": 5,
+        "expert_timing_s_sum": 0.2295
+      },
+      "performance": {
+        "wall_elapsed_s": 519.505,
+        "images_per_hour_total_wall": 207.89,
+        "amortized_wall_s_per_image": 17.317,
+        "session_elapsed_mean_s": 16.8286,
+        "session_elapsed_p50_s": 13.598,
+        "session_elapsed_p95_s": 29.829,
+        "total_input_tokens": 762835,
+        "total_generated_tokens": 15433,
+        "gpu_decode_tokens_per_s": 35.992,
+        "gpu_util_mean": 90.86,
+        "peak_call_vram_gb": 22.121,
+        "n_batch_events": 0,
+        "batch_size_counts": {},
+        "queue_wait_s_sum": 0.0,
+        "memory_reduced_batches": 0,
+        "selection_rejections": {},
+        "attempt_rejections": {}
+      }
+    },
+    "A2": {
+      "generated_at": "2026-12-20T17:24:46",
+      "n_records": 30,
+      "n_failures": 0,
+      "overall": {
+        "n": 30,
+        "correct": 27,
+        "accuracy_with_abstain_denominator": 0.9,
+        "error": 2,
+        "abstain": 1,
+        "abstain_rate": 0.0333,
+        "abstain_sample_ids": [
+          "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95"
+        ],
+        "outcome_counts": {
+          "correct": 27,
+          "active_abstain": 1,
+          "error": 2
+        },
+        "real_n": 12,
+        "real_correct": 11,
+        "real_false_positive": 0,
+        "fake_n": 18,
+        "fake_detected": 16,
+        "fake_missed_to_real": 2,
+        "fake_abstain": 0,
+        "prf_inputs": {
+          "TP": 16,
+          "FP": 0,
+          "FN": 2,
+          "TN": 11,
+          "precision_denominator": 16,
+          "recall_denominator": 18,
+          "tnr_denominator": 12,
+          "definition": "TP=Fake真值预测Fake；FP=Real真值预测Fake；Recall=TP/全部Fake真值；TNR=Real预测Real/全部Real真值；弃权/失败留分母；Precision分母为有效预测正例TP+FP"
+        },
+        "precision": 1.0,
+        "recall": 0.8889,
+        "f1": 0.9412,
+        "balanced_accuracy": 0.9028,
+        "balanced_accuracy_tpr": 0.8889,
+        "balanced_accuracy_tnr": 0.9167,
+        "determined_accuracy": 0.931
+      },
+      "calls": {
+        "n": 30,
+        "tool_calls": {
+          "probe": 28,
+          "trufor": 17,
+          "pim": 7
+        },
+        "tool_calls_other": {},
+        "total_expert_calls": 52,
+        "mean_expert_calls_per_sample": 1.7333,
+        "first_tool_counts": {
+          "probe": 28,
+          "trufor": 1,
+          "pim": 1
+        },
+        "first_tool_counts_all": {
+          "probe": 28,
+          "trufor": 1,
+          "pim": 1
+        },
+        "single_expert_call_n": 14,
+        "single_expert_call_rate": 0.4667,
+        "single_distinct_expert_n": 14,
+        "single_distinct_expert_rate": 0.4667,
+        "call_count_distribution": {
+          "1": 14,
+          "2": 10,
+          "3": 6
+        },
+        "order_patterns": {
+          "probe": 12,
+          "probe -> trufor": 10,
+          "probe -> trufor -> pim": 6,
+          "trufor": 1,
+          "pim": 1
+        },
+        "model_turns_total": 100,
+        "model_turns_mean": 3.3333,
+        "model_turns_p50": 3.5,
+        "model_turns_p95": 5.0,
+        "model_turns_distribution": {
+          "2": 12,
+          "3": 3,
+          "4": 9,
+          "5": 5,
+          "6": 1
+        },
+        "model_call_attempts_total": 105,
+        "format_retries_total": 5,
+        "format_retry_samples_n": 4,
+        "truncated_calls_total": 1,
+        "truncated_samples_n": 1,
+        "protocol_violations_total": 0,
+        "budget_exhausted_n": 0,
+        "halting_reason_counts": {
+          "model_concluded": 30
+        },
+        "inference_failures_n": 0,
+        "failure_details": [],
+        "expert_timing_entries": 52,
+        "expert_timing_cached_n": 45,
+        "expert_timing_fresh_n": 7,
+        "expert_timing_s_sum": 0.5217
+      },
+      "performance": {
+        "wall_elapsed_s": 699.226,
+        "images_per_hour_total_wall": 154.456,
+        "amortized_wall_s_per_image": 23.308,
+        "session_elapsed_mean_s": 22.7925,
+        "session_elapsed_p50_s": 21.836,
+        "session_elapsed_p95_s": 37.42,
+        "total_input_tokens": 963676,
+        "total_generated_tokens": 20872,
+        "gpu_decode_tokens_per_s": 35.821,
+        "gpu_util_mean": 91.52,
+        "peak_call_vram_gb": 24.075,
+        "n_batch_events": 0,
+        "batch_size_counts": {},
+        "queue_wait_s_sum": 0.0,
+        "memory_reduced_batches": 0,
+        "selection_rejections": {},
+        "attempt_rejections": {}
+      }
+    },
+    "B1": {
+      "generated_at": "2026-12-20T17:31:13",
+      "n_records": 30,
+      "n_failures": 0,
+      "overall": {
+        "n": 30,
+        "correct": 27,
+        "accuracy_with_abstain_denominator": 0.9,
+        "error": 3,
+        "abstain": 0,
+        "abstain_rate": 0.0,
+        "abstain_sample_ids": [],
+        "outcome_counts": {
+          "correct": 27,
+          "error": 3
+        },
+        "real_n": 12,
+        "real_correct": 9,
+        "real_false_positive": 3,
+        "fake_n": 18,
+        "fake_detected": 18,
+        "fake_missed_to_real": 0,
+        "fake_abstain": 0,
+        "prf_inputs": {
+          "TP": 18,
+          "FP": 3,
+          "FN": 0,
+          "TN": 9,
+          "precision_denominator": 21,
+          "recall_denominator": 18,
+          "tnr_denominator": 12,
+          "definition": "TP=Fake真值预测Fake；FP=Real真值预测Fake；Recall=TP/全部Fake真值；TNR=Real预测Real/全部Real真值；弃权/失败留分母；Precision分母为有效预测正例TP+FP"
+        },
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231,
+        "balanced_accuracy": 0.875,
+        "balanced_accuracy_tpr": 1.0,
+        "balanced_accuracy_tnr": 0.75,
+        "determined_accuracy": 0.9
+      },
+      "calls": {
+        "n": 30,
+        "tool_calls": {
+          "probe": 27,
+          "trufor": 10,
+          "pim": 4
+        },
+        "tool_calls_other": {},
+        "total_expert_calls": 41,
+        "mean_expert_calls_per_sample": 1.3667,
+        "first_tool_counts": {
+          "probe": 27,
+          "trufor": 1,
+          "pim": 2
+        },
+        "first_tool_counts_all": {
+          "probe": 27,
+          "pim": 2,
+          "trufor": 1
+        },
+        "single_expert_call_n": 21,
+        "single_expert_call_rate": 0.7,
+        "single_distinct_expert_n": 21,
+        "single_distinct_expert_rate": 0.7,
+        "call_count_distribution": {
+          "1": 21,
+          "2": 7,
+          "3": 2
+        },
+        "order_patterns": {
+          "probe": 18,
+          "probe -> trufor": 7,
+          "pim": 2,
+          "probe -> trufor -> pim": 2,
+          "trufor": 1
+        },
+        "model_turns_total": 84,
+        "model_turns_mean": 2.8,
+        "model_turns_p50": 2.0,
+        "model_turns_p95": 4.55,
+        "model_turns_distribution": {
+          "2": 17,
+          "3": 4,
+          "4": 7,
+          "5": 2
+        },
+        "model_call_attempts_total": 92,
+        "format_retries_total": 8,
+        "format_retry_samples_n": 8,
+        "truncated_calls_total": 0,
+        "truncated_samples_n": 0,
+        "protocol_violations_total": 0,
+        "budget_exhausted_n": 0,
+        "halting_reason_counts": {
+          "model_concluded": 30
+        },
+        "inference_failures_n": 0,
+        "failure_details": [],
+        "expert_timing_entries": 41,
+        "expert_timing_cached_n": 37,
+        "expert_timing_fresh_n": 4,
+        "expert_timing_s_sum": 0.7915
+      },
+      "performance": {
+        "wall_elapsed_s": 381.673,
+        "images_per_hour_total_wall": 282.965,
+        "amortized_wall_s_per_image": 12.722,
+        "session_elapsed_mean_s": 71.1832,
+        "session_elapsed_p50_s": 58.795,
+        "session_elapsed_p95_s": 140.907,
+        "total_input_tokens": 807526,
+        "total_generated_tokens": 16331,
+        "gpu_decode_tokens_per_s": 58.929,
+        "gpu_util_mean": 93.63,
+        "peak_call_vram_gb": 36.186,
+        "n_batch_events": 23,
+        "batch_size_counts": {
+          "1": 3,
+          "2": 2,
+          "3": 1,
+          "4": 7,
+          "5": 6,
+          "6": 4
+        },
+        "queue_wait_s_sum": 530.8794,
+        "memory_reduced_batches": 3,
+        "selection_rejections": {
+          "length_spread": 4
+        },
+        "attempt_rejections": {}
+      }
+    },
+    "B2": {
+      "generated_at": "2026-12-20T17:39:01",
+      "n_records": 30,
+      "n_failures": 0,
+      "overall": {
+        "n": 30,
+        "correct": 26,
+        "accuracy_with_abstain_denominator": 0.8667,
+        "error": 2,
+        "abstain": 2,
+        "abstain_rate": 0.0667,
+        "abstain_sample_ids": [
+          "columbia__canonxt_kodakdcs330_sub_11__authentic",
+          "eb_gen_016_letter_style_real__original"
+        ],
+        "outcome_counts": {
+          "correct": 26,
+          "error": 2,
+          "active_abstain": 2
+        },
+        "real_n": 12,
+        "real_correct": 11,
+        "real_false_positive": 0,
+        "fake_n": 18,
+        "fake_detected": 15,
+        "fake_missed_to_real": 2,
+        "fake_abstain": 1,
+        "prf_inputs": {
+          "TP": 15,
+          "FP": 0,
+          "FN": 3,
+          "TN": 11,
+          "precision_denominator": 15,
+          "recall_denominator": 18,
+          "tnr_denominator": 12,
+          "definition": "TP=Fake真值预测Fake；FP=Real真值预测Fake；Recall=TP/全部Fake真值；TNR=Real预测Real/全部Real真值；弃权/失败留分母；Precision分母为有效预测正例TP+FP"
+        },
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "balanced_accuracy": 0.875,
+        "balanced_accuracy_tpr": 0.8333,
+        "balanced_accuracy_tnr": 0.9167,
+        "determined_accuracy": 0.9286
+      },
+      "calls": {
+        "n": 30,
+        "tool_calls": {
+          "probe": 28,
+          "trufor": 15,
+          "pim": 5
+        },
+        "tool_calls_other": {},
+        "total_expert_calls": 48,
+        "mean_expert_calls_per_sample": 1.6,
+        "first_tool_counts": {
+          "probe": 28,
+          "trufor": 0,
+          "pim": 2
+        },
+        "first_tool_counts_all": {
+          "probe": 28,
+          "pim": 2
+        },
+        "single_expert_call_n": 15,
+        "single_expert_call_rate": 0.5,
+        "single_distinct_expert_n": 15,
+        "single_distinct_expert_rate": 0.5,
+        "call_count_distribution": {
+          "1": 15,
+          "2": 12,
+          "3": 3
+        },
+        "order_patterns": {
+          "probe": 13,
+          "probe -> trufor": 12,
+          "probe -> trufor -> pim": 3,
+          "pim": 2
+        },
+        "model_turns_total": 95,
+        "model_turns_mean": 3.1667,
+        "model_turns_p50": 3.0,
+        "model_turns_p95": 5.0,
+        "model_turns_distribution": {
+          "2": 12,
+          "3": 4,
+          "4": 11,
+          "5": 3
+        },
+        "model_call_attempts_total": 101,
+        "format_retries_total": 6,
+        "format_retry_samples_n": 6,
+        "truncated_calls_total": 1,
+        "truncated_samples_n": 1,
+        "protocol_violations_total": 0,
+        "budget_exhausted_n": 0,
+        "halting_reason_counts": {
+          "model_concluded": 30
+        },
+        "inference_failures_n": 0,
+        "failure_details": [],
+        "expert_timing_entries": 48,
+        "expert_timing_cached_n": 43,
+        "expert_timing_fresh_n": 5,
+        "expert_timing_s_sum": 1.0766
+      },
+      "performance": {
+        "wall_elapsed_s": 462.158,
+        "images_per_hour_total_wall": 233.686,
+        "amortized_wall_s_per_image": 15.405,
+        "session_elapsed_mean_s": 86.7368,
+        "session_elapsed_p50_s": 79.797,
+        "session_elapsed_p95_s": 175.874,
+        "total_input_tokens": 906418,
+        "total_generated_tokens": 19348,
+        "gpu_decode_tokens_per_s": 55.346,
+        "gpu_util_mean": 93.99,
+        "peak_call_vram_gb": 35.837,
+        "n_batch_events": 26,
+        "batch_size_counts": {
+          "1": 3,
+          "2": 4,
+          "3": 2,
+          "4": 6,
+          "5": 6,
+          "6": 5
+        },
+        "queue_wait_s_sum": 636.1777,
+        "memory_reduced_batches": 4,
+        "selection_rejections": {
+          "length_spread": 6
+        },
+        "attempt_rejections": {}
+      }
+    }
+  }
+}
