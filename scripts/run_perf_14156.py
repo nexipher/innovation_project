@@ -181,7 +181,11 @@ def run_baseline(args, samples, out: Path, collector: PerfCollector):
     from mllm.perf_profile import ProfiledQwen3VLClient
 
     orig_cls = q3.Qwen3VLClient
-    q3.Qwen3VLClient = ProfiledQwen3VLClient
+    if getattr(args, "prefix_cache", False):
+        from mllm.prefix_cache import PrefixCachedProfiledQwen3VLClient
+        q3.Qwen3VLClient = PrefixCachedProfiledQwen3VLClient
+    else:
+        q3.Qwen3VLClient = ProfiledQwen3VLClient
     try:
         if args.mode == "fast":
             fsm = build_pipeline(
@@ -412,6 +416,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
                         default=True)
     parser.add_argument("--image-cache", action="store_true")
     parser.add_argument("--preprocess-cache", action="store_true")
+    parser.add_argument("--prefix-cache", action="store_true",
+                        help="§14.160 experimental session prefix/KV cache for baseline Transformers runtime")
     parser.add_argument("--memory-profile", choices=("auto", "legacy32", "dynamic48"),
                         default="auto")
     parser.add_argument("--length-similarity-ratio", type=float, default=2.0)
@@ -446,6 +452,8 @@ def resolve_profile_args(parser: argparse.ArgumentParser, args) -> argparse.Name
     if args.mode is None:
         parser.error(
             f"--profile {args.profile} does not define --mode; pass --mode explicitly")
+    if getattr(args, "prefix_cache", False) and args.runtime != "baseline":
+        parser.error("--prefix-cache currently supports --runtime baseline only")
     return args
 
 
@@ -484,6 +492,7 @@ def main() -> int:
         "memory_safe": bool(args.memory_safe),
         "image_cache": bool(args.image_cache),
         "preprocess_cache": bool(getattr(args, "preprocess_cache", False)),
+        "prefix_cache": bool(getattr(args, "prefix_cache", False)),
         "memory_profile": str(getattr(args, "memory_profile", "auto")),
         "length_similarity_ratio": float(getattr(args, "length_similarity_ratio", 2.0)),
         "expert_reserve_gb": float(getattr(args, "expert_reserve_gb", 0.0)),
