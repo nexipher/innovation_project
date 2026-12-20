@@ -1,0 +1,673 @@
+{
+  "schema": "inference_accel_expert_cache_prepare_14158/1",
+  "started_at": "2026-12-20T17:01:56",
+  "samples": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14158_20261220/samples_60.json",
+  "samples_n": 60,
+  "samples_sha256": "654ceec0924cfcc56c216aaa8baaf9d72f573bf11b79d0e691ce8ac73bbe0d81",
+  "baseline_cache": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "env": {
+    "time": "2026-12-20 17:01:56 CST",
+    "python": "3.12.3",
+    "platform": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cuda_available": true,
+    "cudnn": 90100,
+    "gpu_nvidia_smi": "NVIDIA GeForce RTX 4090, 49140 MiB, 48507 MiB, 4 MiB, 8.9",
+    "gpu_props": {
+      "name": "NVIDIA GeForce RTX 4090",
+      "total_memory_mb": 48510.1,
+      "major": 8,
+      "minor": 9,
+      "multi_processor_count": 128,
+      "l2_cache_size": 75497472
+    },
+    "pynvml": true,
+    "transformers": "5.14.0",
+    "PIL": "11.0.0",
+    "cv2": "4.10.0",
+    "flash_attn": null,
+    "vllm": null,
+    "cgroup_memory_limit": "77309411328",
+    "git_commit": "7244d93ae05452dbb7b472e8eef1622b03bb1222",
+    "git_branch": "codex/inference-acceleration"
+  },
+  "trufor_cache_checked_n": 60,
+  "pim_cache_checked_n": 60,
+  "trufor_missing": [],
+  "pim_missing": [],
+  "trufor_filled": [],
+  "pim_filled": [],
+  "trufor_cache_hits_n": 60,
+  "pim_cache_hits_n": 60,
+  "cache_keys": {
+    "genimage__Midjourney__303_midjourney_198__q95": {
+      "trufor": "a64e95d68ace4b1539e5ade3",
+      "pim": "b1278089e18b39d150687d51"
+    },
+    "genimage__Wukong__425_wukong_image188__q95": {
+      "trufor": "716d0b9ffef1bdf3abd00d64",
+      "pim": "ffef98a3d09650261d8a4be7"
+    },
+    "genimage__SD15__836_sdv5_00039__q95": {
+      "trufor": "5fc5cf2f82e5e73c8851b402",
+      "pim": "cc4c47aa286e09ccb01395d4"
+    },
+    "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95": {
+      "trufor": "02e0c0e7540e35595edada75",
+      "pim": "7cf20cb5ed3c40430b1e5669"
+    },
+    "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95": {
+      "trufor": "67719ed4491b61aad9fd46b3",
+      "pim": "99cc02d74290a1a11ca31dfd"
+    },
+    "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95": {
+      "trufor": "c3fc3fdc4ec65a6b51c8b099",
+      "pim": "e4906bb75ec74a853cbf17be"
+    },
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95": {
+      "trufor": "961f00a12072fb3ce3cbf4f0",
+      "pim": "3b38e72fd5388ce1e63f0df0"
+    },
+    "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95": {
+      "trufor": "694bf718ead3b44866810856",
+      "pim": "9caee4937ebd2bb8163b7243"
+    },
+    "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95": {
+      "trufor": "59b9b1ccd95bf98c6ba031f1",
+      "pim": "ba46d0eedd0616e022c2bf80"
+    },
+    "mnw__Real__DIV2K_valid_HR__0879__q95": {
+      "trufor": "20cfcc2b35cda8c8c90d8510",
+      "pim": "6618e2c3dde4f3c5f1d01910"
+    },
+    "mnw__Real__DIV2K_valid_HR__0814__q95": {
+      "trufor": "6b558d7cc0412e2b272b869d",
+      "pim": "3edce828a245e3ac92d99605"
+    },
+    "mnw__Real__DIV2K_valid_HR__0857__q95": {
+      "trufor": "3ac5b2f0b62d74519b0ac288",
+      "pim": "bbbd5d7ca90c7ef4fba6ebec"
+    },
+    "autosplice__44747__authentic": {
+      "trufor": "5a5c67ea92423505197a439f",
+      "pim": "4affaf3f94ab1b6a13663192"
+    },
+    "autosplice__44747__edited": {
+      "trufor": "153b2758017fda5443636679",
+      "pim": "b2a668f316b77905e654b8c8"
+    },
+    "autosplice__67476__authentic": {
+      "trufor": "674dc8787ee846a53541e4fd",
+      "pim": "668af3e282b093c35197a226"
+    },
+    "autosplice__67476__edited": {
+      "trufor": "2f65b6a2b8d2d4d4559df42b",
+      "pim": "e6896cc30e11e8f8f53794f9"
+    },
+    "autosplice__51724__authentic": {
+      "trufor": "05bfba1c08436da0dfdda93f",
+      "pim": "bc7bdb409697965fad9bb4a1"
+    },
+    "autosplice__51724__edited": {
+      "trufor": "7e780c592c59ecbf53c964a8",
+      "pim": "71fdea893038494ea85de66a"
+    },
+    "columbia__canonxt_kodakdcs330_sub_19__authentic": {
+      "trufor": "de327b13c65928bceb20c34d",
+      "pim": "48189e0bd7e6aeb6c458362e"
+    },
+    "columbia__canonxt_kodakdcs330_sub_19__edited": {
+      "trufor": "14b2800a50b5f5d819bd41ab",
+      "pim": "f04d571e470c72708b4291bf"
+    },
+    "columbia__canong3_kodakdcs330_sub_18__authentic": {
+      "trufor": "5313653ebabdf31aa9d8b8d5",
+      "pim": "1794e8e7994c9bc3f7a78dae"
+    },
+    "columbia__canong3_kodakdcs330_sub_18__edited": {
+      "trufor": "56aef796bdf0ee19210eb2c6",
+      "pim": "91766e2f42c9fbce8d9e0e6f"
+    },
+    "columbia__canong3_kodakdcs330_sub_13__authentic": {
+      "trufor": "74147278dd33756058a2aeb7",
+      "pim": "c10f7ddebbbb34918eb57fed"
+    },
+    "columbia__canong3_kodakdcs330_sub_13__edited": {
+      "trufor": "0a0548386d2c507920cd7814",
+      "pim": "975e55982ae6d5b573b2b14e"
+    },
+    "eb_gen_045_letter_style_outdoor__original": {
+      "trufor": "fb177c33652d0f50d8e36c44",
+      "pim": "44d80ebf92ee694106f03d35"
+    },
+    "eb_gen_045_letter_style_outdoor__edited": {
+      "trufor": "b8df953fdbc7feafb6c1f75d",
+      "pim": "354667037b82280eb5051582"
+    },
+    "eb_gen_026_bird__original": {
+      "trufor": "0318c1dca350474e9e48c19b",
+      "pim": "3bb503205adb112d385b30a7"
+    },
+    "eb_gen_026_bird__edited": {
+      "trufor": "94d42af475afbdae0cea14e0",
+      "pim": "e2420d7cb5fb315085684b61"
+    },
+    "eb_gen_024_cat__original": {
+      "trufor": "1554314ebd678b942f221f93",
+      "pim": "bdafbd3f361f0c1e5aa645c2"
+    },
+    "eb_gen_024_cat__edited": {
+      "trufor": "782ed63099aec0875959cba5",
+      "pim": "113aabfe3d19f74d0ac8706e"
+    },
+    "genimage__ADM__161_adm_85__q95": {
+      "trufor": "989a5accda76ff118092f7ad",
+      "pim": "003a7a2d3df35bfedc44ca67"
+    },
+    "genimage__SD14__977_sdv4_00143__q95": {
+      "trufor": "c77f65dca7b9d78e0f34533d",
+      "pim": "bb93f26511034d5a3b9df3db"
+    },
+    "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95": {
+      "trufor": "9067db95cfa4f7f0835ca37a",
+      "pim": "6c9e99bbad7f427142d91b04"
+    },
+    "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95": {
+      "trufor": "06f96735c18434dd641a3d87",
+      "pim": "fea65b9f48978f358b93c149"
+    },
+    "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95": {
+      "trufor": "a41d9fac6888008a0b5160e2",
+      "pim": "bf6bdb927800edc25b85908a"
+    },
+    "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95": {
+      "trufor": "925f190345a7b93cbc28effb",
+      "pim": "d55467259132ba085ade0789"
+    },
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95": {
+      "trufor": "d1289859191088426d1cbda3",
+      "pim": "1b1f3d8d6238bce1fc0cdbde"
+    },
+    "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95": {
+      "trufor": "ff544842243410f4de153fcb",
+      "pim": "1dc685e947cd45ed3fa82865"
+    },
+    "mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95": {
+      "trufor": "3edee9528f030351128332b0",
+      "pim": "2906e4911e41cc4b16445878"
+    },
+    "mnw__Real__DIV2K_valid_HR__0858__q95": {
+      "trufor": "066bdce41a5870097f2d51e6",
+      "pim": "c4a2666dca24d379ae40f0c4"
+    },
+    "mnw__Real__DIV2K_valid_HR__0824__q95": {
+      "trufor": "e65755a958419a155d972cbd",
+      "pim": "bf37d6ce2625167ff60ee570"
+    },
+    "mnw__Real__DIV2K_valid_HR__0808__q95": {
+      "trufor": "d191163f4e368a19dd5fb6c8",
+      "pim": "895e1eb8245ca2ec02ef70c8"
+    },
+    "autosplice__41587__authentic": {
+      "trufor": "6d22e2898102bf61e00973ca",
+      "pim": "fa838d35e87fc2213143adf3"
+    },
+    "autosplice__41587__edited": {
+      "trufor": "aae22c298311886152f9322a",
+      "pim": "7a2f965f162b63e916b52ae2"
+    },
+    "autosplice__63067__authentic": {
+      "trufor": "86c8b7214623eb85fcd77990",
+      "pim": "f01a962c649d5fc862a80e51"
+    },
+    "autosplice__63067__edited": {
+      "trufor": "08f76f43e3bda5c4a055418f",
+      "pim": "49f67bbfbc43eec0a067b3ed"
+    },
+    "autosplice__55762__authentic": {
+      "trufor": "13ba7c43a322457063defa58",
+      "pim": "e7cd7bdf08001efddf8aa101"
+    },
+    "autosplice__55762__edited": {
+      "trufor": "07f9d7b92c141955f08b29bf",
+      "pim": "2d8e921f8005256ffae34009"
+    },
+    "columbia__canonxt_kodakdcs330_sub_11__authentic": {
+      "trufor": "f4e90fb301900737eb0121bf",
+      "pim": "96ec14667c6d911e1ec1a8ec"
+    },
+    "columbia__canonxt_kodakdcs330_sub_11__edited": {
+      "trufor": "b884729b8a49243ec9e36a4e",
+      "pim": "900e489233d1cb027a0908ee"
+    },
+    "columbia__canong3_kodakdcs330_sub_04__authentic": {
+      "trufor": "939465b4bb0b656d553aa2a2",
+      "pim": "2f66531a3d4cfccd4666db46"
+    },
+    "columbia__canong3_kodakdcs330_sub_04__edited": {
+      "trufor": "72d13f0b77e6214606e48cd6",
+      "pim": "cd9e0224fa6715d2df39f397"
+    },
+    "columbia__canong3_canonxt_sub_15__authentic": {
+      "trufor": "755106bd8999984903e070ca",
+      "pim": "7fc464acec29f7752720294a"
+    },
+    "columbia__canong3_canonxt_sub_15__edited": {
+      "trufor": "62f94cf3069c98ea67aeea96",
+      "pim": "ae88b96fe14d9cd04ff1ae8b"
+    },
+    "eb_gen_081_ostrich__original": {
+      "trufor": "d62e87ac050822b6e000c772",
+      "pim": "028f0392e66909ffdb88588e"
+    },
+    "eb_gen_081_ostrich__edited": {
+      "trufor": "aaa78d9fc98d18916694e048",
+      "pim": "e29e72a1e3be75fb8462a1bc"
+    },
+    "eb_gen_016_letter_style_real__original": {
+      "trufor": "4e01d38d147266f98502d84b",
+      "pim": "c37ebfd57f62fd344c2cba36"
+    },
+    "eb_gen_016_letter_style_real__edited": {
+      "trufor": "8cd25087630483b8ac5f0929",
+      "pim": "4b7e92601be7a5b8d7edf75b"
+    },
+    "eb_gen_110_gecko__original": {
+      "trufor": "e8bb580bc479583fd24d91da",
+      "pim": "95bcb063968b027bfe583a50"
+    },
+    "eb_gen_110_gecko__edited": {
+      "trufor": "5a9eea09f6772365a807edb1",
+      "pim": "fec8f28cf998d4d8ce1edc57"
+    }
+  },
+  "probe_timing_summary": {
+    "first_call_with_load_s": 34.204,
+    "total_s": 34.1992,
+    "warm_mean_excl_first_s": 0.157,
+    "peak_vram_gb": 2.925
+  },
+  "probe_gpu_samples": {
+    "n": 137,
+    "interval_s": 0.25,
+    "gpu_util_mean": 23.99,
+    "gpu_util_p50": 0,
+    "gpu_util_p95": 100,
+    "gpu_util_max": 100,
+    "mem_used_mb_mean": 1569.2,
+    "mem_used_mb_max": 4083.1,
+    "mem_total_mb": 49140.0
+  },
+  "probe_timings": {
+    "genimage__Midjourney__303_midjourney_198__q95": {
+      "elapsed_s": 24.9354,
+      "score": 0.999782383441925,
+      "support": "Uncertain",
+      "first_sample_loaded_model": true
+    },
+    "genimage__Wukong__425_wukong_image188__q95": {
+      "elapsed_s": 0.0746,
+      "score": 0.9999583959579468,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "genimage__SD15__836_sdv5_00039__q95": {
+      "elapsed_s": 0.0526,
+      "score": 0.9999699592590332,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95": {
+      "elapsed_s": 0.0528,
+      "score": 0.00533475773409009,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95": {
+      "elapsed_s": 0.072,
+      "score": 0.05717870220541954,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95": {
+      "elapsed_s": 0.0728,
+      "score": 0.001954292645677924,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95": {
+      "elapsed_s": 0.5055,
+      "score": 0.8899889588356018,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95": {
+      "elapsed_s": 0.5918,
+      "score": 0.9950191974639893,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95": {
+      "elapsed_s": 0.1837,
+      "score": 0.9978231191635132,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Real__DIV2K_valid_HR__0879__q95": {
+      "elapsed_s": 0.5274,
+      "score": 0.006335744634270668,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Real__DIV2K_valid_HR__0814__q95": {
+      "elapsed_s": 0.4338,
+      "score": 0.0049892812967300415,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Real__DIV2K_valid_HR__0857__q95": {
+      "elapsed_s": 0.4277,
+      "score": 0.5684191584587097,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__44747__authentic": {
+      "elapsed_s": 0.0307,
+      "score": 0.5213869214057922,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__44747__edited": {
+      "elapsed_s": 0.0288,
+      "score": 0.9603793025016785,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__67476__authentic": {
+      "elapsed_s": 0.0204,
+      "score": 0.8436753153800964,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__67476__edited": {
+      "elapsed_s": 0.0169,
+      "score": 0.9485192894935608,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__51724__authentic": {
+      "elapsed_s": 0.028,
+      "score": 0.4183694124221802,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__51724__edited": {
+      "elapsed_s": 0.0282,
+      "score": 0.9842005372047424,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canonxt_kodakdcs330_sub_19__authentic": {
+      "elapsed_s": 0.1453,
+      "score": 0.005883488804101944,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canonxt_kodakdcs330_sub_19__edited": {
+      "elapsed_s": 0.1421,
+      "score": 0.012288174591958523,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canong3_kodakdcs330_sub_18__authentic": {
+      "elapsed_s": 0.0719,
+      "score": 0.00017362242215313017,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canong3_kodakdcs330_sub_18__edited": {
+      "elapsed_s": 0.072,
+      "score": 4.686443935497664e-05,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canong3_kodakdcs330_sub_13__authentic": {
+      "elapsed_s": 0.0717,
+      "score": 0.000504550407640636,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canong3_kodakdcs330_sub_13__edited": {
+      "elapsed_s": 0.0717,
+      "score": 6.327908340608701e-05,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_045_letter_style_outdoor__original": {
+      "elapsed_s": 0.1938,
+      "score": 0.9352566599845886,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_045_letter_style_outdoor__edited": {
+      "elapsed_s": 0.1906,
+      "score": 0.9267710447311401,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_026_bird__original": {
+      "elapsed_s": 0.191,
+      "score": 0.9804953932762146,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_026_bird__edited": {
+      "elapsed_s": 0.1905,
+      "score": 0.984098494052887,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_024_cat__original": {
+      "elapsed_s": 0.19,
+      "score": 0.7546465396881104,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_024_cat__edited": {
+      "elapsed_s": 0.1934,
+      "score": 0.8938227891921997,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "genimage__ADM__161_adm_85__q95": {
+      "elapsed_s": 0.0179,
+      "score": 0.9734916687011719,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "genimage__SD14__977_sdv4_00143__q95": {
+      "elapsed_s": 0.0522,
+      "score": 0.9999278783798218,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95": {
+      "elapsed_s": 0.0176,
+      "score": 0.5132325291633606,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95": {
+      "elapsed_s": 0.0291,
+      "score": 0.0002081395359709859,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95": {
+      "elapsed_s": 0.0512,
+      "score": 0.0015047215856611729,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95": {
+      "elapsed_s": 0.0294,
+      "score": 0.4218904972076416,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95": {
+      "elapsed_s": 0.6892,
+      "score": 0.7106226682662964,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95": {
+      "elapsed_s": 0.188,
+      "score": 0.9998383522033691,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95": {
+      "elapsed_s": 0.1448,
+      "score": 0.9959912896156311,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Real__DIV2K_valid_HR__0858__q95": {
+      "elapsed_s": 0.4257,
+      "score": 0.00032146781450137496,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Real__DIV2K_valid_HR__0824__q95": {
+      "elapsed_s": 0.4249,
+      "score": 0.00042508129263296723,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "mnw__Real__DIV2K_valid_HR__0808__q95": {
+      "elapsed_s": 0.4247,
+      "score": 0.0008039070526137948,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__41587__authentic": {
+      "elapsed_s": 0.03,
+      "score": 0.0018427076283842325,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__41587__edited": {
+      "elapsed_s": 0.029,
+      "score": 0.002675488591194153,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__63067__authentic": {
+      "elapsed_s": 0.0289,
+      "score": 0.006959796883165836,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__63067__edited": {
+      "elapsed_s": 0.0287,
+      "score": 0.9419152736663818,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__55762__authentic": {
+      "elapsed_s": 0.0286,
+      "score": 0.001551035325974226,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "autosplice__55762__edited": {
+      "elapsed_s": 0.0287,
+      "score": 0.9998170733451843,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canonxt_kodakdcs330_sub_11__authentic": {
+      "elapsed_s": 0.1439,
+      "score": 0.05513051524758339,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canonxt_kodakdcs330_sub_11__edited": {
+      "elapsed_s": 0.1426,
+      "score": 0.00079592369729653,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canong3_kodakdcs330_sub_04__authentic": {
+      "elapsed_s": 0.0718,
+      "score": 0.00043343022116459906,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canong3_kodakdcs330_sub_04__edited": {
+      "elapsed_s": 0.0722,
+      "score": 0.00021038559498265386,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canong3_canonxt_sub_15__authentic": {
+      "elapsed_s": 0.0722,
+      "score": 0.00040577605250291526,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "columbia__canong3_canonxt_sub_15__edited": {
+      "elapsed_s": 0.0721,
+      "score": 0.0007807620568200946,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_081_ostrich__original": {
+      "elapsed_s": 0.1931,
+      "score": 0.6483477354049683,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_081_ostrich__edited": {
+      "elapsed_s": 0.192,
+      "score": 0.6450462937355042,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_016_letter_style_real__original": {
+      "elapsed_s": 0.1896,
+      "score": 0.3350240886211395,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_016_letter_style_real__edited": {
+      "elapsed_s": 0.1922,
+      "score": 0.25033238530158997,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_110_gecko__original": {
+      "elapsed_s": 0.1903,
+      "score": 0.967870831489563,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    },
+    "eb_gen_110_gecko__edited": {
+      "elapsed_s": 0.1915,
+      "score": 0.6929050087928772,
+      "support": "Uncertain",
+      "first_sample_loaded_model": false
+    }
+  },
+  "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14158_20261220/expert_cache/probe_cache.json",
+  "probe_cache_n": 60,
+  "probe_cache_sha256": "b539b2a223e695a6544ef27013e72c78dc061a9b22b81f10aed3315133b65da9",
+  "probe_overlap_with_14157": {
+    "n_overlap": 12,
+    "max_abs_score_diff": 0.0,
+    "mean_abs_score_diff": 0.0
+  },
+  "finished_at": "2026-12-20T17:02:32"
+}

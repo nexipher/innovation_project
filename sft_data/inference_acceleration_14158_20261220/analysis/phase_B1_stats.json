@@ -1,0 +1,1795 @@
+{
+  "schema": "inference_accel_phase_stats_14158/1",
+  "phase": "B1",
+  "generated_at": "2026-12-20T17:31:13",
+  "runtime": "shared_batch",
+  "concurrency": 6,
+  "n_records": 30,
+  "n_failures": 0,
+  "overall": {
+    "n": 30,
+    "correct": 27,
+    "accuracy_with_abstain_denominator": 0.9,
+    "error": 3,
+    "abstain": 0,
+    "abstain_rate": 0.0,
+    "abstain_sample_ids": [],
+    "outcome_counts": {
+      "correct": 27,
+      "error": 3
+    },
+    "real_n": 12,
+    "real_correct": 9,
+    "real_false_positive": 3,
+    "fake_n": 18,
+    "fake_detected": 18,
+    "fake_missed_to_real": 0,
+    "fake_abstain": 0,
+    "prf_inputs": {
+      "TP": 18,
+      "FP": 3,
+      "FN": 0,
+      "TN": 9,
+      "precision_denominator": 21,
+      "recall_denominator": 18,
+      "tnr_denominator": 12,
+      "definition": "TP=Fake真值预测Fake；FP=Real真值预测Fake；Recall=TP/全部Fake真值；TNR=Real预测Real/全部Real真值；弃权/失败留分母；Precision分母为有效预测正例TP+FP"
+    },
+    "precision": 0.8571,
+    "recall": 1.0,
+    "f1": 0.9231,
+    "balanced_accuracy": 0.875,
+    "balanced_accuracy_tpr": 1.0,
+    "balanced_accuracy_tnr": 0.75,
+    "determined_accuracy": 0.9
+  },
+  "calls": {
+    "n": 30,
+    "tool_calls": {
+      "probe": 27,
+      "trufor": 10,
+      "pim": 4
+    },
+    "tool_calls_other": {},
+    "total_expert_calls": 41,
+    "mean_expert_calls_per_sample": 1.3667,
+    "first_tool_counts": {
+      "probe": 27,
+      "trufor": 1,
+      "pim": 2
+    },
+    "first_tool_counts_all": {
+      "probe": 27,
+      "pim": 2,
+      "trufor": 1
+    },
+    "single_expert_call_n": 21,
+    "single_expert_call_rate": 0.7,
+    "single_distinct_expert_n": 21,
+    "single_distinct_expert_rate": 0.7,
+    "call_count_distribution": {
+      "1": 21,
+      "2": 7,
+      "3": 2
+    },
+    "order_patterns": {
+      "probe": 18,
+      "probe -> trufor": 7,
+      "pim": 2,
+      "probe -> trufor -> pim": 2,
+      "trufor": 1
+    },
+    "model_turns_total": 84,
+    "model_turns_mean": 2.8,
+    "model_turns_p50": 2.0,
+    "model_turns_p95": 4.55,
+    "model_turns_distribution": {
+      "2": 17,
+      "3": 4,
+      "4": 7,
+      "5": 2
+    },
+    "model_call_attempts_total": 92,
+    "format_retries_total": 8,
+    "format_retry_samples_n": 8,
+    "truncated_calls_total": 0,
+    "truncated_samples_n": 0,
+    "protocol_violations_total": 0,
+    "budget_exhausted_n": 0,
+    "halting_reason_counts": {
+      "model_concluded": 30
+    },
+    "inference_failures_n": 0,
+    "failure_details": [],
+    "expert_timing_entries": 41,
+    "expert_timing_cached_n": 37,
+    "expert_timing_fresh_n": 4,
+    "expert_timing_s_sum": 0.7915
+  },
+  "performance": {
+    "n_records": 30,
+    "n_expected": 30,
+    "n_failures": 0,
+    "failure_details": [],
+    "wall_elapsed_s": 381.673,
+    "model_load_s_total": 8.51,
+    "steady_wall_excl_load_s": 373.163,
+    "images_per_hour_total_wall": 282.965,
+    "images_per_hour_steady_wall": 289.418,
+    "amortized_wall_s_per_image": 12.722,
+    "session_total_s_sum": 2135.496,
+    "session_elapsed_mean_s": 71.1832,
+    "session_elapsed_p50_s": 58.795,
+    "session_elapsed_p95_s": 140.907,
+    "session_elapsed_max_s": 142.803,
+    "session_elapsed_raw_mean_s": 71.1832,
+    "session_elapsed_raw_p50_s": 58.795,
+    "session_elapsed_raw_p95_s": 140.907,
+    "session_latency_note": "baseline first session per batch minus one-time model_load_s; optimized sessions already exclude model load",
+    "total_input_tokens": 807526,
+    "total_generated_tokens": 16331,
+    "total_input_tokens_records": 807526,
+    "total_generated_tokens_records": 16331,
+    "token_sum_matches_records": true,
+    "mean_input_tokens_per_call": 8777.457,
+    "mean_generated_tokens_per_call": 177.511,
+    "max_generated_tokens_per_call": 305,
+    "gpu_generate_s_sum": 362.9185,
+    "gpu_ttft_s_sum": 85.789,
+    "gpu_decode_window_s": 277.1295,
+    "gpu_decode_tokens_per_s": 58.929,
+    "gpu_prefill_tokens_per_s_approx": 9412.9,
+    "gpu_vision_encoder_s_sum": 10.6338,
+    "gpu_h2d_s_sum": 0.8329,
+    "gpu_decode_text_s_sum": 0.0206,
+    "ttft_mean_s": 4.0838,
+    "ttft_p50_s": 4.2333,
+    "ttft_p95_s": 5.9661,
+    "processor_s_sum": 22.8878,
+    "message_build_s_sum": 2.1861,
+    "gpu_util_mean": 93.63,
+    "gpu_util_n": 1522,
+    "gpu_mem_used_mb_max": 36779.1,
+    "peak_call_vram_gb": 36.186,
+    "peak_global_vram_gb": 36.186,
+    "gpu_summary_per_batch": [
+      {
+        "n": 1522,
+        "interval_s": 0.25,
+        "gpu_util_mean": 93.63,
+        "gpu_util_p50": 98,
+        "gpu_util_p95": 100,
+        "gpu_util_max": 100,
+        "mem_used_mb_mean": 33475.9,
+        "mem_used_mb_max": 36779.1,
+        "mem_total_mb": 49140.0
+      }
+    ],
+    "n_model_calls_perf": 92,
+    "n_batch_events": 23,
+    "queue_wait_s_sum": 530.8794,
+    "queue_wait_s_mean": 5.7704,
+    "queue_wait_s_p50": 0.3343,
+    "queue_wait_s_p95": 21.4133,
+    "queue_wait_s_max": 37.7573,
+    "batch_size_counts": {
+      "1": 3,
+      "2": 2,
+      "3": 1,
+      "4": 7,
+      "5": 6,
+      "6": 4
+    },
+    "batch_size_mean_per_batch_event": 4.0,
+    "padding_tokens_mean": 6744.17,
+    "padding_tokens_max": 19307,
+    "padding_ratio_mean": 0.1357,
+    "selection_decisions": 23,
+    "selection_reasons": {
+      "batch_fit": 20,
+      "single_pending": 3
+    },
+    "selection_rejections": {
+      "length_spread": 4
+    },
+    "attempt_rejections": {},
+    "memory_reduced_batches": 3,
+    "single_fallbacks": 0,
+    "backend_errors": 0,
+    "preprocess_cache_hits": 21,
+    "preprocess_cache_misses": 71,
+    "memory_estimate_accuracy": {
+      "n_batches": 23,
+      "mean_estimate_gb": 14.668,
+      "mean_measured_incremental_gb": 11.507,
+      "mean_error_gb": -3.161,
+      "mean_abs_error_gb": 3.161,
+      "max_abs_error_gb": 4.385
+    },
+    "expert_by_tool": {
+      "probe": {
+        "n": 27,
+        "elapsed_sum_s": 0.0004,
+        "walk_wait_sum_s": 0.0,
+        "cached_n": 27
+      },
+      "trufor": {
+        "n": 10,
+        "elapsed_sum_s": 0.6492,
+        "walk_wait_sum_s": 0.4737,
+        "cached_n": 10
+      },
+      "pim": {
+        "n": 4,
+        "elapsed_sum_s": 0.1419,
+        "walk_wait_sum_s": 0.0334,
+        "cached_n": 0
+      }
+    },
+    "expert_timing_s_sum": 0.7915,
+    "expert_wait_s_sum": 0.5071,
+    "expert_cached_n": 37,
+    "expert_timing_n": 41,
+    "batch_details": [
+      {
+        "batch_id": 1,
+        "batch_size": 6,
+        "input_tokens": [
+          6362,
+          6362,
+          6442,
+          6490,
+          6490,
+          7130
+        ],
+        "min_input_tokens": 6362,
+        "max_input_tokens": 7130,
+        "padding_tokens": 3504,
+        "padding_ratio": 0.0819,
+        "limit": 1024,
+        "sessions": [
+          "genimage__Wukong__425_wukong_image188__q95",
+          "genimage__SD15__836_sdv5_00039__q95",
+          "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+          "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+          "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+          "genimage__Midjourney__303_midjourney_198__q95"
+        ],
+        "memory_estimate_gb": 14.892,
+        "measured_incremental_gb": 11.4,
+        "estimate_error_gb": -3.492,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            6362,
+            6362,
+            6442,
+            6490,
+            6490,
+            7130
+          ],
+          "max_input_tokens": 7130,
+          "padding_tokens": 3504,
+          "estimate_gb": 14.892,
+          "required_with_safety_gb": 15.637,
+          "budget_gb": 30.77,
+          "available_gb": 32.918,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 7.214,
+            "kv_padding": 0.517,
+            "prefill_activation": 5.989,
+            "padding_activation": 0.491,
+            "vision_encoder": 1.026,
+            "decode_activation": 0.394,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.534,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.331207,
+          0.082045,
+          0.26375,
+          0.405092,
+          0.002101,
+          0.14845
+        ],
+        "generate_s": 13.1442,
+        "ttft_s": 5.966103,
+        "generated_tokens": [
+          147,
+          156,
+          157,
+          145,
+          148,
+          155
+        ]
+      },
+      {
+        "batch_id": 2,
+        "batch_size": 6,
+        "input_tokens": [
+          7343,
+          7350,
+          7433,
+          7472,
+          7475,
+          8119
+        ],
+        "min_input_tokens": 7343,
+        "max_input_tokens": 8119,
+        "padding_tokens": 3522,
+        "padding_ratio": 0.0723,
+        "limit": 1024,
+        "sessions": [
+          "genimage__Wukong__425_wukong_image188__q95",
+          "genimage__SD15__836_sdv5_00039__q95",
+          "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+          "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+          "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+          "genimage__Midjourney__303_midjourney_198__q95"
+        ],
+        "memory_estimate_gb": 16.598,
+        "measured_incremental_gb": 12.992,
+        "estimate_error_gb": -3.606,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            7343,
+            7350,
+            7433,
+            7472,
+            7475,
+            8119
+          ],
+          "max_input_tokens": 8119,
+          "padding_tokens": 3522,
+          "estimate_gb": 16.598,
+          "required_with_safety_gb": 17.428,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 8.089,
+            "kv_padding": 0.519,
+            "prefill_activation": 6.82,
+            "padding_activation": 0.493,
+            "vision_encoder": 1.026,
+            "decode_activation": 0.394,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.246114,
+          0.411462,
+          0.093347,
+          0.334435,
+          0.170396,
+          0.00098
+        ],
+        "generate_s": 16.8324,
+        "ttft_s": 3.785781,
+        "generated_tokens": [
+          52,
+          181,
+          218,
+          175,
+          205,
+          50
+        ]
+      },
+      {
+        "batch_id": 3,
+        "batch_size": 5,
+        "input_tokens": [
+          7403,
+          7832,
+          7836,
+          7865,
+          8179
+        ],
+        "min_input_tokens": 7403,
+        "max_input_tokens": 8179,
+        "padding_tokens": 1780,
+        "padding_ratio": 0.0435,
+        "limit": 1024,
+        "sessions": [
+          "genimage__Wukong__425_wukong_image188__q95",
+          "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+          "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+          "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+          "genimage__Midjourney__303_midjourney_198__q95"
+        ],
+        "memory_estimate_gb": 14.088,
+        "measured_incremental_gb": 10.922,
+        "estimate_error_gb": -3.166,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            7403,
+            7832,
+            7836,
+            7865,
+            8179
+          ],
+          "max_input_tokens": 8179,
+          "padding_tokens": 1780,
+          "estimate_gb": 14.088,
+          "required_with_safety_gb": 14.792,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 6.785,
+            "kv_padding": 0.262,
+            "prefill_activation": 5.725,
+            "padding_activation": 0.249,
+            "vision_encoder": 0.936,
+            "decode_activation": 0.373,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.119858,
+          0.226724,
+          0.31959,
+          0.421709,
+          0.501723
+        ],
+        "generate_s": 13.396,
+        "ttft_s": 3.205521,
+        "generated_tokens": [
+          162,
+          136,
+          137,
+          154,
+          181
+        ]
+      },
+      {
+        "batch_id": 4,
+        "batch_size": 3,
+        "input_tokens": [
+          7162,
+          10138,
+          10202
+        ],
+        "min_input_tokens": 7162,
+        "max_input_tokens": 10202,
+        "padding_tokens": 3104,
+        "padding_ratio": 0.1014,
+        "limit": 1024,
+        "sessions": [
+          "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+          "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95",
+          "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95"
+        ],
+        "memory_estimate_gb": 11.684,
+        "measured_incremental_gb": 8.789,
+        "estimate_error_gb": -2.895,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            7162,
+            10138,
+            10202
+          ],
+          "max_input_tokens": 10202,
+          "padding_tokens": 3104,
+          "estimate_gb": 11.684,
+          "required_with_safety_gb": 12.269,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 4.966,
+            "kv_padding": 0.458,
+            "prefill_activation": 4.285,
+            "padding_activation": 0.435,
+            "vision_encoder": 1.834,
+            "decode_activation": 0.331,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.31741,
+          13.836946,
+          0.069901
+        ],
+        "generate_s": 12.3587,
+        "ttft_s": 3.143941,
+        "generated_tokens": [
+          159,
+          197,
+          169
+        ]
+      },
+      {
+        "batch_id": 5,
+        "batch_size": 4,
+        "input_tokens": [
+          8151,
+          11046,
+          11692,
+          12992
+        ],
+        "min_input_tokens": 8151,
+        "max_input_tokens": 12992,
+        "padding_tokens": 8087,
+        "padding_ratio": 0.1556,
+        "limit": 1024,
+        "sessions": [
+          "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+          "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+          "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+          "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95"
+        ],
+        "memory_estimate_gb": 17.803,
+        "measured_incremental_gb": 14.225,
+        "estimate_error_gb": -3.578,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            8151,
+            11046,
+            11692,
+            12992
+          ],
+          "max_input_tokens": 12992,
+          "padding_tokens": 8087,
+          "estimate_gb": 17.803,
+          "required_with_safety_gb": 18.693,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 8.267,
+            "kv_padding": 1.192,
+            "prefill_activation": 7.276,
+            "padding_activation": 1.132,
+            "vision_encoder": 1.64,
+            "decode_activation": 0.352,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.341571,
+          12.004911,
+          11.872167,
+          11.691445
+        ],
+        "generate_s": 18.8987,
+        "ttft_s": 4.248455,
+        "generated_tokens": [
+          50,
+          225,
+          242,
+          243
+        ]
+      },
+      {
+        "batch_id": 6,
+        "batch_size": 4,
+        "input_tokens": [
+          8211,
+          8794,
+          11172,
+          11208
+        ],
+        "min_input_tokens": 8211,
+        "max_input_tokens": 11208,
+        "padding_tokens": 5447,
+        "padding_ratio": 0.1215,
+        "limit": 1024,
+        "sessions": [
+          "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+          "mnw__Real__DIV2K_valid_HR__0814__q95",
+          "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95",
+          "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95"
+        ],
+        "memory_estimate_gb": 16.394,
+        "measured_incremental_gb": 12.801,
+        "estimate_error_gb": -3.593,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            8211,
+            8794,
+            11172,
+            11208
+          ],
+          "max_input_tokens": 11208,
+          "padding_tokens": 5447,
+          "estimate_gb": 16.394,
+          "required_with_safety_gb": 17.214,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 7.215,
+            "kv_padding": 0.803,
+            "prefill_activation": 6.276,
+            "padding_activation": 0.763,
+            "vision_encoder": 2.282,
+            "decode_activation": 0.352,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.347089,
+          0.129557,
+          19.200387,
+          19.428024
+        ],
+        "generate_s": 16.2265,
+        "ttft_s": 4.584025,
+        "generated_tokens": [
+          165,
+          164,
+          203,
+          45
+        ]
+      },
+      {
+        "batch_id": 7,
+        "batch_size": 5,
+        "input_tokens": [
+          6202,
+          8922,
+          9818,
+          11268,
+          11707
+        ],
+        "min_input_tokens": 6202,
+        "max_input_tokens": 11707,
+        "padding_tokens": 10618,
+        "padding_ratio": 0.1814,
+        "limit": 1024,
+        "sessions": [
+          "autosplice__44747__authentic",
+          "mnw__Real__DIV2K_valid_HR__0857__q95",
+          "mnw__Real__DIV2K_valid_HR__0879__q95",
+          "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95",
+          "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95"
+        ],
+        "memory_estimate_gb": 20.982,
+        "measured_incremental_gb": 16.687,
+        "estimate_error_gb": -4.295,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            6202,
+            8922,
+            9818,
+            11268,
+            11707
+          ],
+          "max_input_tokens": 11707,
+          "padding_tokens": 10618,
+          "estimate_gb": 20.982,
+          "required_with_safety_gb": 22.032,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 9.386,
+            "kv_padding": 1.566,
+            "prefill_activation": 8.195,
+            "padding_activation": 1.487,
+            "vision_encoder": 2.76,
+            "decode_activation": 0.373,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.069904,
+          16.528116,
+          16.733421,
+          0.264442,
+          0.070053
+        ],
+        "generate_s": 19.478,
+        "ttft_s": 5.953392,
+        "generated_tokens": [
+          194,
+          200,
+          154,
+          177,
+          172
+        ]
+      },
+      {
+        "batch_id": 8,
+        "batch_size": 5,
+        "input_tokens": [
+          6186,
+          6202,
+          7234,
+          9798,
+          9954
+        ],
+        "min_input_tokens": 6186,
+        "max_input_tokens": 9954,
+        "padding_tokens": 10396,
+        "padding_ratio": 0.2089,
+        "limit": 1024,
+        "sessions": [
+          "autosplice__67476__authentic",
+          "autosplice__44747__edited",
+          "autosplice__44747__authentic",
+          "mnw__Real__DIV2K_valid_HR__0814__q95",
+          "mnw__Real__DIV2K_valid_HR__0857__q95"
+        ],
+        "memory_estimate_gb": 17.139,
+        "measured_incremental_gb": 13.595,
+        "estimate_error_gb": -3.544,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            6186,
+            6202,
+            7234,
+            9798,
+            9954
+          ],
+          "max_input_tokens": 9954,
+          "padding_tokens": 10396,
+          "estimate_gb": 17.139,
+          "required_with_safety_gb": 17.996,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 8.094,
+            "kv_padding": 1.533,
+            "prefill_activation": 6.968,
+            "padding_activation": 1.455,
+            "vision_encoder": 1.436,
+            "decode_activation": 0.373,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.459799,
+          0.31057,
+          0.381389,
+          19.911169,
+          0.076635
+        ],
+        "generate_s": 17.9641,
+        "ttft_s": 4.398082,
+        "generated_tokens": [
+          142,
+          150,
+          217,
+          231,
+          194
+        ]
+      },
+      {
+        "batch_id": 9,
+        "batch_size": 5,
+        "input_tokens": [
+          7159,
+          7183,
+          7784,
+          10214,
+          10809
+        ],
+        "min_input_tokens": 7159,
+        "max_input_tokens": 10809,
+        "padding_tokens": 10896,
+        "padding_ratio": 0.2016,
+        "limit": 1024,
+        "sessions": [
+          "autosplice__67476__authentic",
+          "autosplice__44747__edited",
+          "autosplice__44747__authentic",
+          "mnw__Real__DIV2K_valid_HR__0814__q95",
+          "mnw__Real__DIV2K_valid_HR__0879__q95"
+        ],
+        "memory_estimate_gb": 18.5,
+        "measured_incremental_gb": 14.839,
+        "estimate_error_gb": -3.661,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            7159,
+            7183,
+            7784,
+            10214,
+            10809
+          ],
+          "max_input_tokens": 10809,
+          "padding_tokens": 10896,
+          "estimate_gb": 18.5,
+          "required_with_safety_gb": 19.425,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 8.724,
+            "kv_padding": 1.607,
+            "prefill_activation": 7.566,
+            "padding_activation": 1.525,
+            "vision_encoder": 1.568,
+            "decode_activation": 0.373,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.125643,
+          0.045641,
+          0.22852,
+          0.301405,
+          18.065411
+        ],
+        "generate_s": 19.4017,
+        "ttft_s": 4.641859,
+        "generated_tokens": [
+          240,
+          196,
+          168,
+          12,
+          193
+        ]
+      },
+      {
+        "batch_id": 10,
+        "batch_size": 4,
+        "input_tokens": [
+          6186,
+          6202,
+          10274,
+          11187
+        ],
+        "min_input_tokens": 6186,
+        "max_input_tokens": 11187,
+        "padding_tokens": 10899,
+        "padding_ratio": 0.2436,
+        "limit": 1024,
+        "sessions": [
+          "autosplice__67476__edited",
+          "autosplice__51724__authentic",
+          "mnw__Real__DIV2K_valid_HR__0814__q95",
+          "mnw__Real__DIV2K_valid_HR__0879__q95"
+        ],
+        "memory_estimate_gb": 15.589,
+        "measured_incremental_gb": 12.382,
+        "estimate_error_gb": -3.207,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            6186,
+            6202,
+            10274,
+            11187
+          ],
+          "max_input_tokens": 11187,
+          "padding_tokens": 10899,
+          "estimate_gb": 15.589,
+          "required_with_safety_gb": 16.369,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 7.202,
+            "kv_padding": 1.607,
+            "prefill_activation": 6.265,
+            "padding_activation": 1.526,
+            "vision_encoder": 1.502,
+            "decode_activation": 0.352,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          19.897671,
+          0.060999,
+          0.302993,
+          0.105391
+        ],
+        "generate_s": 18.6678,
+        "ttft_s": 3.902288,
+        "generated_tokens": [
+          162,
+          277,
+          185,
+          154
+        ]
+      },
+      {
+        "batch_id": 11,
+        "batch_size": 4,
+        "input_tokens": [
+          6202,
+          6970,
+          7179,
+          7320
+        ],
+        "min_input_tokens": 6202,
+        "max_input_tokens": 7320,
+        "padding_tokens": 1609,
+        "padding_ratio": 0.055,
+        "limit": 1024,
+        "sessions": [
+          "autosplice__51724__edited",
+          "columbia__canonxt_kodakdcs330_sub_19__authentic",
+          "autosplice__67476__edited",
+          "autosplice__51724__authentic"
+        ],
+        "memory_estimate_gb": 10.341,
+        "measured_incremental_gb": 7.752,
+        "estimate_error_gb": -2.589,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            6202,
+            6970,
+            7179,
+            7320
+          ],
+          "max_input_tokens": 7320,
+          "padding_tokens": 1609,
+          "estimate_gb": 10.341,
+          "required_with_safety_gb": 10.858,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 4.921,
+            "kv_padding": 0.237,
+            "prefill_activation": 4.099,
+            "padding_activation": 0.225,
+            "vision_encoder": 0.699,
+            "decode_activation": 0.352,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          19.208777,
+          19.098995,
+          0.381743,
+          0.267889
+        ],
+        "generate_s": 13.3516,
+        "ttft_s": 2.211237,
+        "generated_tokens": [
+          191,
+          161,
+          200,
+          249
+        ]
+      },
+      {
+        "batch_id": 12,
+        "batch_size": 4,
+        "input_tokens": [
+          7227,
+          7714,
+          7754,
+          7967
+        ],
+        "min_input_tokens": 7227,
+        "max_input_tokens": 7967,
+        "padding_tokens": 1206,
+        "padding_ratio": 0.0378,
+        "limit": 1024,
+        "sessions": [
+          "autosplice__51724__edited",
+          "autosplice__67476__edited",
+          "autosplice__51724__authentic",
+          "columbia__canonxt_kodakdcs330_sub_19__authentic"
+        ],
+        "memory_estimate_gb": 11.085,
+        "measured_incremental_gb": 8.45,
+        "estimate_error_gb": -2.635,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            7227,
+            7714,
+            7754,
+            7967
+          ],
+          "max_input_tokens": 7967,
+          "padding_tokens": 1206,
+          "estimate_gb": 11.085,
+          "required_with_safety_gb": 11.639,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 5.303,
+            "kv_padding": 0.178,
+            "prefill_activation": 4.462,
+            "padding_activation": 0.169,
+            "vision_encoder": 0.699,
+            "decode_activation": 0.352,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [
+          {
+            "session_id": "mnw__Real__DIV2K_valid_HR__0814__q95",
+            "input_tokens": 16472,
+            "cluster_index": 1,
+            "reason": "length_spread"
+          },
+          {
+            "session_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+            "input_tokens": 25976,
+            "cluster_index": 1,
+            "reason": "length_spread"
+          }
+        ],
+        "queue_wait_s": [
+          0.095906,
+          0.264713,
+          0.16797,
+          0.000934
+        ],
+        "generate_s": 12.4106,
+        "ttft_s": 2.417464,
+        "generated_tokens": [
+          168,
+          208,
+          12,
+          151
+        ]
+      },
+      {
+        "batch_id": 13,
+        "batch_size": 2,
+        "input_tokens": [
+          16472,
+          25976
+        ],
+        "min_input_tokens": 16472,
+        "max_input_tokens": 25976,
+        "padding_tokens": 9504,
+        "padding_ratio": 0.1829,
+        "limit": 1024,
+        "sessions": [
+          "mnw__Real__DIV2K_valid_HR__0814__q95",
+          "mnw__Real__DIV2K_valid_HR__0879__q95"
+        ],
+        "memory_estimate_gb": 19.546,
+        "measured_incremental_gb": 16.088,
+        "estimate_error_gb": -3.458,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            16472,
+            25976
+          ],
+          "max_input_tokens": 25976,
+          "padding_tokens": 9504,
+          "estimate_gb": 19.546,
+          "required_with_safety_gb": 20.523,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 7.963,
+            "kv_padding": 1.401,
+            "prefill_activation": 7.273,
+            "padding_activation": 1.331,
+            "vision_encoder": 3.731,
+            "decode_activation": 0.31,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          23.719137,
+          22.889872
+        ],
+        "generate_s": 21.3145,
+        "ttft_s": 6.19394,
+        "generated_tokens": [
+          211,
+          249
+        ]
+      },
+      {
+        "batch_id": 14,
+        "batch_size": 6,
+        "input_tokens": [
+          6538,
+          6538,
+          6970,
+          7729,
+          7814,
+          8303
+        ],
+        "min_input_tokens": 6538,
+        "max_input_tokens": 8303,
+        "padding_tokens": 5926,
+        "padding_ratio": 0.119,
+        "limit": 1024,
+        "sessions": [
+          "columbia__canong3_kodakdcs330_sub_18__authentic",
+          "columbia__canong3_kodakdcs330_sub_18__edited",
+          "columbia__canonxt_kodakdcs330_sub_19__edited",
+          "autosplice__51724__edited",
+          "autosplice__51724__authentic",
+          "columbia__canonxt_kodakdcs330_sub_19__authentic"
+        ],
+        "memory_estimate_gb": 16.936,
+        "measured_incremental_gb": 13.302,
+        "estimate_error_gb": -3.634,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            6538,
+            6538,
+            6970,
+            7729,
+            7814,
+            8303
+          ],
+          "max_input_tokens": 8303,
+          "padding_tokens": 5926,
+          "estimate_gb": 16.936,
+          "required_with_safety_gb": 17.783,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 8.252,
+            "kv_padding": 0.874,
+            "prefill_activation": 6.975,
+            "padding_activation": 0.83,
+            "vision_encoder": 1.047,
+            "decode_activation": 0.394,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.114322,
+          0.025628,
+          21.277891,
+          21.372256,
+          21.596741,
+          21.463398
+        ],
+        "generate_s": 20.4812,
+        "ttft_s": 3.863897,
+        "generated_tokens": [
+          152,
+          217,
+          202,
+          163,
+          290,
+          192
+        ]
+      },
+      {
+        "batch_id": 15,
+        "batch_size": 4,
+        "input_tokens": [
+          6538,
+          7527,
+          9102,
+          10361
+        ],
+        "min_input_tokens": 6538,
+        "max_input_tokens": 10361,
+        "padding_tokens": 7916,
+        "padding_ratio": 0.191,
+        "limit": 1024,
+        "sessions": [
+          "columbia__canong3_kodakdcs330_sub_13__authentic",
+          "columbia__canong3_kodakdcs330_sub_18__authentic",
+          "columbia__canonxt_kodakdcs330_sub_19__edited",
+          "columbia__canong3_kodakdcs330_sub_18__edited"
+        ],
+        "memory_estimate_gb": 14.138,
+        "measured_incremental_gb": 11.162,
+        "estimate_error_gb": -2.976,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            6538,
+            7527,
+            9102,
+            10361
+          ],
+          "max_input_tokens": 10361,
+          "padding_tokens": 7916,
+          "estimate_gb": 14.138,
+          "required_with_safety_gb": 14.844,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 6.715,
+            "kv_padding": 1.167,
+            "prefill_activation": 5.802,
+            "padding_activation": 1.108,
+            "vision_encoder": 0.999,
+            "decode_activation": 0.352,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.501212,
+          0.384229,
+          0.232187,
+          0.089929
+        ],
+        "generate_s": 16.0765,
+        "ttft_s": 3.195085,
+        "generated_tokens": [
+          189,
+          155,
+          246,
+          221
+        ]
+      },
+      {
+        "batch_id": 16,
+        "batch_size": 5,
+        "input_tokens": [
+          6538,
+          7130,
+          7561,
+          7867,
+          11230
+        ],
+        "min_input_tokens": 6538,
+        "max_input_tokens": 11230,
+        "padding_tokens": 15824,
+        "padding_ratio": 0.2818,
+        "limit": 1024,
+        "sessions": [
+          "columbia__canong3_kodakdcs330_sub_13__edited",
+          "eb_gen_045_letter_style_outdoor__original",
+          "columbia__canong3_kodakdcs330_sub_13__authentic",
+          "columbia__canong3_kodakdcs330_sub_18__authentic",
+          "autosplice__51724__authentic"
+        ],
+        "memory_estimate_gb": 18.669,
+        "measured_incremental_gb": 15.12,
+        "estimate_error_gb": -3.549,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            6538,
+            7130,
+            7561,
+            7867,
+            11230
+          ],
+          "max_input_tokens": 11230,
+          "padding_tokens": 15824,
+          "estimate_gb": 18.669,
+          "required_with_safety_gb": 19.603,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 9.035,
+            "kv_padding": 2.333,
+            "prefill_activation": 7.861,
+            "padding_activation": 2.215,
+            "vision_encoder": 1.132,
+            "decode_activation": 0.373,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [
+          {
+            "session_id": "columbia__canonxt_kodakdcs330_sub_19__authentic",
+            "input_tokens": 15405,
+            "cluster_index": 1,
+            "reason": "length_spread"
+          }
+        ],
+        "queue_wait_s": [
+          0.176686,
+          0.07735,
+          0.002161,
+          0.266323,
+          16.228795
+        ],
+        "generate_s": 22.3982,
+        "ttft_s": 4.233318,
+        "generated_tokens": [
+          153,
+          187,
+          199,
+          136,
+          305
+        ]
+      },
+      {
+        "batch_id": 17,
+        "batch_size": 1,
+        "input_tokens": [
+          15405
+        ],
+        "min_input_tokens": 15405,
+        "max_input_tokens": 15405,
+        "padding_tokens": 0,
+        "padding_ratio": 0.0,
+        "limit": 1024,
+        "sessions": [
+          "columbia__canonxt_kodakdcs330_sub_19__authentic"
+        ],
+        "memory_estimate_gb": 6.314,
+        "measured_incremental_gb": 4.248,
+        "estimate_error_gb": -2.066,
+        "fit_detail": null,
+        "selection_reason": "single_pending",
+        "deferred": [],
+        "queue_wait_s": [
+          37.757271
+        ],
+        "generate_s": 10.9265,
+        "ttft_s": 2.454901,
+        "generated_tokens": [
+          304
+        ]
+      },
+      {
+        "batch_id": 18,
+        "batch_size": 6,
+        "input_tokens": [
+          7130,
+          7130,
+          7945,
+          8151,
+          11193,
+          11397
+        ],
+        "min_input_tokens": 7130,
+        "max_input_tokens": 11397,
+        "padding_tokens": 15436,
+        "padding_ratio": 0.2257,
+        "limit": 1024,
+        "sessions": [
+          "eb_gen_045_letter_style_outdoor__edited",
+          "eb_gen_026_bird__original",
+          "columbia__canong3_kodakdcs330_sub_13__authentic",
+          "eb_gen_045_letter_style_outdoor__original",
+          "columbia__canong3_kodakdcs330_sub_13__edited",
+          "columbia__canong3_kodakdcs330_sub_18__authentic"
+        ],
+        "memory_estimate_gb": 23.028,
+        "measured_incremental_gb": 18.643,
+        "estimate_error_gb": -4.385,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            7130,
+            7130,
+            7945,
+            8151,
+            11193,
+            11397
+          ],
+          "max_input_tokens": 11397,
+          "padding_tokens": 15436,
+          "estimate_gb": 23.028,
+          "required_with_safety_gb": 24.179,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 10.989,
+            "kv_padding": 2.276,
+            "prefill_activation": 9.573,
+            "padding_activation": 2.161,
+            "vision_encoder": 1.803,
+            "decode_activation": 0.394,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          10.840952,
+          0.015019,
+          10.977717,
+          10.733206,
+          9.97213,
+          10.130798
+        ],
+        "generate_s": 21.5529,
+        "ttft_s": 5.473998,
+        "generated_tokens": [
+          160,
+          216,
+          119,
+          195,
+          223,
+          193
+        ]
+      },
+      {
+        "batch_id": 19,
+        "batch_size": 4,
+        "input_tokens": [
+          7130,
+          7130,
+          8130,
+          8186
+        ],
+        "min_input_tokens": 7130,
+        "max_input_tokens": 8186,
+        "padding_tokens": 2168,
+        "padding_ratio": 0.0662,
+        "limit": 1024,
+        "sessions": [
+          "eb_gen_026_bird__edited",
+          "eb_gen_024_cat__original",
+          "eb_gen_045_letter_style_outdoor__edited",
+          "eb_gen_026_bird__original"
+        ],
+        "memory_estimate_gb": 11.773,
+        "measured_incremental_gb": 8.908,
+        "estimate_error_gb": -2.865,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            7130,
+            7130,
+            8130,
+            8186
+          ],
+          "max_input_tokens": 8186,
+          "padding_tokens": 2168,
+          "estimate_gb": 11.773,
+          "required_with_safety_gb": 12.362,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 5.432,
+            "kv_padding": 0.32,
+            "prefill_activation": 4.584,
+            "padding_activation": 0.304,
+            "vision_encoder": 1.136,
+            "decode_activation": 0.352,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [
+          {
+            "session_id": "columbia__canong3_kodakdcs330_sub_18__authentic",
+            "input_tokens": 14498,
+            "cluster_index": 1,
+            "reason": "length_spread"
+          }
+        ],
+        "queue_wait_s": [
+          0.507755,
+          0.417836,
+          0.23728,
+          0.334123
+        ],
+        "generate_s": 12.5699,
+        "ttft_s": 2.699806,
+        "generated_tokens": [
+          191,
+          190,
+          203,
+          53
+        ]
+      },
+      {
+        "batch_id": 20,
+        "batch_size": 1,
+        "input_tokens": [
+          14498
+        ],
+        "min_input_tokens": 14498,
+        "max_input_tokens": 14498,
+        "padding_tokens": 0,
+        "padding_ratio": 0.0,
+        "limit": 1024,
+        "sessions": [
+          "columbia__canong3_kodakdcs330_sub_18__authentic"
+        ],
+        "memory_estimate_gb": 5.682,
+        "measured_incremental_gb": 3.776,
+        "estimate_error_gb": -1.906,
+        "fit_detail": null,
+        "selection_reason": "single_pending",
+        "deferred": [],
+        "queue_wait_s": [
+          12.678779
+        ],
+        "generate_s": 7.5075,
+        "ttft_s": 1.091265,
+        "generated_tokens": [
+          200
+        ]
+      },
+      {
+        "batch_id": 21,
+        "batch_size": 5,
+        "input_tokens": [
+          7130,
+          8160,
+          8161,
+          8246,
+          12751
+        ],
+        "min_input_tokens": 7130,
+        "max_input_tokens": 12751,
+        "padding_tokens": 19307,
+        "padding_ratio": 0.3028,
+        "limit": 1024,
+        "sessions": [
+          "eb_gen_024_cat__edited",
+          "eb_gen_024_cat__original",
+          "eb_gen_026_bird__edited",
+          "eb_gen_026_bird__original",
+          "columbia__canong3_kodakdcs330_sub_13__authentic"
+        ],
+        "memory_estimate_gb": 21.318,
+        "measured_incremental_gb": 17.473,
+        "estimate_error_gb": -3.845,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            7130,
+            8160,
+            8161,
+            8246,
+            12751
+          ],
+          "max_input_tokens": 12751,
+          "padding_tokens": 19307,
+          "estimate_gb": 21.318,
+          "required_with_safety_gb": 22.384,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 10.156,
+            "kv_padding": 2.847,
+            "prefill_activation": 8.926,
+            "padding_activation": 2.703,
+            "vision_encoder": 1.595,
+            "decode_activation": 0.373,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          7.293581,
+          7.118937,
+          7.197912,
+          7.393576,
+          19.914431
+        ],
+        "generate_s": 19.4352,
+        "ttft_s": 4.992252,
+        "generated_tokens": [
+          186,
+          193,
+          209,
+          185,
+          202
+        ]
+      },
+      {
+        "batch_id": 22,
+        "batch_size": 2,
+        "input_tokens": [
+          8153,
+          16120
+        ],
+        "min_input_tokens": 8153,
+        "max_input_tokens": 16120,
+        "padding_tokens": 7967,
+        "padding_ratio": 0.2471,
+        "limit": 1024,
+        "sessions": [
+          "eb_gen_024_cat__edited",
+          "columbia__canong3_kodakdcs330_sub_13__authentic"
+        ],
+        "memory_estimate_gb": 11.26,
+        "measured_incremental_gb": 8.94,
+        "estimate_error_gb": -2.32,
+        "fit_detail": {
+          "mode": "dynamic48",
+          "fits": true,
+          "reason": null,
+          "input_tokens": [
+            8153,
+            16120
+          ],
+          "max_input_tokens": 16120,
+          "padding_tokens": 7967,
+          "estimate_gb": 11.26,
+          "required_with_safety_gb": 11.823,
+          "budget_gb": 30.676,
+          "available_gb": 32.823,
+          "reserve_gb": 2.147,
+          "safety_factor": 1.05,
+          "components_gb": {
+            "kv_cache": 5.056,
+            "kv_padding": 1.175,
+            "prefill_activation": 4.514,
+            "padding_activation": 1.115,
+            "vision_encoder": 1.112,
+            "decode_activation": 0.31,
+            "fixed_overhead": 0.268
+          },
+          "allocated_gb": 17.543,
+          "gpu_total_gb": 50.866
+        },
+        "selection_reason": "batch_fit",
+        "deferred": [],
+        "queue_wait_s": [
+          0.190908,
+          0.004151
+        ],
+        "generate_s": 12.4097,
+        "ttft_s": 2.51395,
+        "generated_tokens": [
+          50,
+          213
+        ]
+      },
+      {
+        "batch_id": 23,
+        "batch_size": 1,
+        "input_tokens": [
+          8213
+        ],
+        "min_input_tokens": 8213,
+        "max_input_tokens": 8213,
+        "padding_tokens": 0,
+        "padding_ratio": 0.0,
+        "limit": 1024,
+        "sessions": [
+          "eb_gen_024_cat__edited"
+        ],
+        "memory_estimate_gb": 3.595,
+        "measured_incremental_gb": 2.167,
+        "estimate_error_gb": -1.428,
+        "fit_detail": null,
+        "selection_reason": "single_pending",
+        "deferred": [],
+        "queue_wait_s": [
+          0.000395
+        ],
+        "generate_s": 6.1161,
+        "ttft_s": 0.618465,
+        "generated_tokens": [
+          200
+        ]
+      }
+    ]
+  }
+}

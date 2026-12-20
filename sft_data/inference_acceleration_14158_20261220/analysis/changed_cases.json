@@ -1,0 +1,1477 @@
+[
+  {
+    "sample_id": "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+    "dataset": "GenImage",
+    "four_category": "real_unedited",
+    "truth_label": "Real",
+    "a_verdict": "Fake",
+    "b_verdict": "Real",
+    "change_class": "error_to_correct",
+    "requested_group": "corrected",
+    "a_order": [
+      "probe",
+      "trufor"
+    ],
+    "b_order": [
+      "probe",
+      "trufor"
+    ],
+    "a_model_turns": 4,
+    "b_model_turns": 4,
+    "a_report": "工具状态：已测量 probe(E-5368ab4691)、trufor(E-539a0fbe4c)；失败 无；未调用 pim。 局部编辑检测高响应（0.634）且可靠性高，支持局部篡改；整图AI生成概率低但不足以否定局部编辑。",
+    "b_report": "工具状态：已测量 probe(E-5368ab4691)、trufor(E-539a0fbe4c)；失败 无；未调用 pim。 整图AI生成判别分数极低（0.057），局部TruFor热区为自然背景，无具体编辑证据，支持真实拍摄。",
+    "a_reasoning": null,
+    "b_reasoning": null,
+    "a_first_tool": "probe",
+    "b_first_tool": "probe",
+    "call_diff": {
+      "n_model_calls_a": 5,
+      "n_model_calls_b": 4,
+      "first_any_diff_call_index": 1,
+      "first_raw_diff": {
+        "call_index": 1,
+        "a_present": true,
+        "b_present": true,
+        "a_turn": 2,
+        "b_turn": 2,
+        "a_attempt": 0,
+        "b_attempt": 0,
+        "a_protocol_mode": "normal",
+        "b_protocol_mode": "normal",
+        "a_valid": true,
+        "b_valid": true,
+        "a_format_error": null,
+        "b_format_error": null,
+        "prompt_sha_equal": true,
+        "a_prompt_sha256": "d634620f75c699d6",
+        "b_prompt_sha256": "d634620f75c699d6",
+        "a_prompt_chars": 30557,
+        "b_prompt_chars": 30557,
+        "first_char_offset": 171,
+        "a_raw_chars": 350,
+        "b_raw_chars": 370,
+        "a_generated_tokens": 189,
+        "b_generated_tokens": 205,
+        "a_input_tokens": 7475,
+        "b_input_tokens": 7475,
+        "a_truncated": false,
+        "b_truncated": false,
+        "a_snippet": " Real，表明该图像更倾向于真实拍摄。该分数是模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的表现良好（AUROC 0.986），可作为参考。图像中无明显局部编辑迹象，且无任何工具测量局部编辑，因此无法排除局部编辑的可能性，但当前证据不足以支持局部编辑的存在。整图 AI 生成证据不足，且无局部编辑证据，因此无法支持 Fake 结论。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成概率低（0.057），无局部编辑证据，倾向真实拍摄。\"}\n</verdict>",
+        "b_snippet": " Real，表明该图像更倾向于真实拍摄。该分数是模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的表现良好（AUROC 0.986），可作为参考。图像中无明显局部编辑迹象，且无任何视觉异常（如纹理不自然、边缘模糊、压缩块等），符合真实相机拍摄的特征。当前无任何局部工具测量，但 probe 的低分已足够支持整体为 Real 的结论，无需再调用 trufor 或 pim。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成判别分数极低（0.057），且无局部编辑迹象，支持真实拍摄。\"}\n</verdict>"
+      },
+      "preceding_prompt_shas_equal_through_diff": true,
+      "calls": [
+        {
+          "call_index": 0,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": true,
+          "prompt_sha_equal": true,
+          "a_chars": 323,
+          "b_chars": 323,
+          "a_tokens": 148,
+          "b_tokens": 148
+        },
+        {
+          "call_index": 1,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 2,
+          "b_turn": 2,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": true,
+          "a_chars": 350,
+          "b_chars": 370,
+          "a_tokens": 189,
+          "b_tokens": 205
+        },
+        {
+          "call_index": 2,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 3,
+          "b_turn": 3,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": false,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 27,
+          "b_chars": 319,
+          "a_tokens": 12,
+          "b_tokens": 154
+        },
+        {
+          "call_index": 3,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 3,
+          "b_turn": 4,
+          "a_attempt": 1,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 356,
+          "b_chars": 391,
+          "a_tokens": 174,
+          "b_tokens": 243
+        },
+        {
+          "call_index": 4,
+          "a_present": true,
+          "b_present": false,
+          "a_turn": 4,
+          "b_turn": null,
+          "a_attempt": 0,
+          "b_attempt": null,
+          "a_valid": true,
+          "b_valid": null,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 383,
+          "b_chars": 0,
+          "a_tokens": 240,
+          "b_tokens": null
+        }
+      ]
+    },
+    "evidence_diff": {
+      "common_tools": [
+        "probe",
+        "trufor"
+      ],
+      "only_a": [],
+      "only_b": [],
+      "compared_evidence_tokens": 2,
+      "mismatches": [],
+      "consistent": true
+    },
+    "conversation_diff": {
+      "n_messages_a": 12,
+      "n_messages_b": 12,
+      "first_diff": {
+        "message_index": 4,
+        "a_from": "gpt",
+        "b_from": "gpt",
+        "a_chars": 350,
+        "b_chars": 370,
+        "first_char_offset": 171,
+        "a_snippet": " Real，表明该图像更倾向于真实拍摄。该分数是模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的表现良好（AUROC 0.986），可作为参考。图像中无明显局部编辑迹象，且无任何工具测量局部编辑，因此无法排除局部编辑的可能性，但当前证据不足以支持局部编辑的存在。整图 AI 生成证据不足，且无局部编辑证据，因此无法支持 Fake 结论。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成概率低（0.057），无局部编辑证据，倾向真实拍摄。\"}\n</verdict>",
+        "b_snippet": " Real，表明该图像更倾向于真实拍摄。该分数是模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的表现良好（AUROC 0.986），可作为参考。图像中无明显局部编辑迹象，且无任何视觉异常（如纹理不自然、边缘模糊、压缩块等），符合真实相机拍摄的特征。当前无任何局部工具测量，但 probe 的低分已足够支持整体为 Real 的结论，无需再调用 trufor 或 pim。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成判别分数极低（0.057），且无局部编辑迹象，支持真实拍摄。\"}\n</verdict>"
+      }
+    },
+    "evidence_a": {
+      "probe": [
+        {
+          "evidence_id": "E-5368ab4691",
+          "raw_metric": 0.057179,
+          "support": "Real",
+          "strength": 0.0572,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.0572（外部判别器的原始输出，未经本地校准）。输入预处理：500×753 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ],
+      "trufor": [
+        {
+          "evidence_id": "E-539a0fbe4c",
+          "raw_metric": 0.634047,
+          "support": "Uncertain",
+          "strength": 0.634,
+          "source": "trufor_expert",
+          "phenomenon": "局部篡改检测分数 0.6340（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。"
+        }
+      ]
+    },
+    "evidence_b": {
+      "probe": [
+        {
+          "evidence_id": "E-5368ab4691",
+          "raw_metric": 0.057179,
+          "support": "Real",
+          "strength": 0.0572,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.0572（外部判别器的原始输出，未经本地校准）。输入预处理：500×753 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ],
+      "trufor": [
+        {
+          "evidence_id": "E-539a0fbe4c",
+          "raw_metric": 0.634047,
+          "support": "Uncertain",
+          "strength": 0.634,
+          "source": "trufor_expert",
+          "phenomenon": "局部篡改检测分数 0.6340（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。"
+        }
+      ]
+    },
+    "sample": {
+      "sample_id": "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+      "dataset": "GenImage",
+      "group": "Real",
+      "class": "authentic",
+      "variant": null,
+      "pair_id": null,
+      "source_id": "Real/eb70b946-fed2-48de-a2ec-8baa87e92ac8",
+      "label": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/Real_q95/eb70b946-fed2-48de-a2ec-8baa87e92ac8.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "note": "GenImage shared Real q95 test pool",
+      "batch": 1
+    }
+  },
+  {
+    "sample_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+    "dataset": "MNW",
+    "four_category": "real_unedited",
+    "truth_label": "Real",
+    "a_verdict": "Uncertain",
+    "b_verdict": "Real",
+    "change_class": "abstain_to_correct",
+    "requested_group": "from_abstain",
+    "a_order": [
+      "probe"
+    ],
+    "b_order": [
+      "probe",
+      "trufor"
+    ],
+    "a_model_turns": 2,
+    "b_model_turns": 4,
+    "a_report": "工具状态：已测量 probe(E-cf1fc161c4)；失败 无；未调用 trufor、pim。 整图来源工具显示为真实拍摄，但局部编辑未测，无法排除局部篡改可能。",
+    "b_report": "工具状态：已测量 probe(E-cf1fc161c4)、trufor(E-e0422ff03b)；失败 无；未调用 pim。 整图AI生成检测分数极低（0.006），局部编辑检测无强响应且无反证，支持真实拍摄。",
+    "a_reasoning": null,
+    "b_reasoning": null,
+    "a_first_tool": "probe",
+    "b_first_tool": "probe",
+    "call_diff": {
+      "n_model_calls_a": 2,
+      "n_model_calls_b": 4,
+      "first_any_diff_call_index": 0,
+      "first_raw_diff": {
+        "call_index": 0,
+        "a_present": true,
+        "b_present": true,
+        "a_turn": 1,
+        "b_turn": 1,
+        "a_attempt": 0,
+        "b_attempt": 0,
+        "a_protocol_mode": "normal",
+        "b_protocol_mode": "normal",
+        "a_valid": true,
+        "b_valid": true,
+        "a_format_error": null,
+        "b_format_error": null,
+        "prompt_sha_equal": true,
+        "a_prompt_sha256": "cc58b2d17b04537c",
+        "b_prompt_sha256": "cc58b2d17b04537c",
+        "a_prompt_chars": 27940,
+        "b_prompt_chars": 27940,
+        "first_char_offset": 66,
+        "a_raw_chars": 338,
+        "b_raw_chars": 336,
+        "a_generated_tokens": 155,
+        "b_generated_tokens": 154,
+        "a_input_tokens": 9818,
+        "b_input_tokens": 9818,
+        "a_truncated": false,
+        "b_truncated": false,
+        "a_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一座宏伟的白色建筑，顶部有金色圆顶，背景是晴朗的蓝天。建筑细节丰富，包括拱形窗户、雕塑和装饰性元素。前景有行人和路灯，远处可见城市建筑。整体画面色彩鲜艳，光线均匀，没有明显的压缩痕迹或传感器噪声。\nSuspected Anomalies: 无明显异常，图像细节清晰，边缘锐利，色彩自然。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用 pro",
+        "b_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一座宏伟的白色教堂，顶部有金色圆顶，在晴朗的蓝天背景下。教堂前方有行人和古典风格的路灯，远处可见城市建筑。整体画面色彩饱和，细节清晰，光影自然。\nSuspected Anomalies: 无明显异常，画面结构完整，边缘清晰，无可见的拼接痕迹或生成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局AI生成检测工具判断整图是否为AI生成"
+      },
+      "preceding_prompt_shas_equal_through_diff": true,
+      "calls": [
+        {
+          "call_index": 0,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": true,
+          "a_chars": 338,
+          "b_chars": 336,
+          "a_tokens": 155,
+          "b_tokens": 154
+        },
+        {
+          "call_index": 1,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 2,
+          "b_turn": 2,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 381,
+          "b_chars": 342,
+          "a_tokens": 206,
+          "b_tokens": 193
+        },
+        {
+          "call_index": 2,
+          "a_present": false,
+          "b_present": true,
+          "a_turn": null,
+          "b_turn": 3,
+          "a_attempt": null,
+          "b_attempt": 0,
+          "a_valid": null,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 0,
+          "b_chars": 327,
+          "a_tokens": null,
+          "b_tokens": 154
+        },
+        {
+          "call_index": 3,
+          "a_present": false,
+          "b_present": true,
+          "a_turn": null,
+          "b_turn": 4,
+          "a_attempt": null,
+          "b_attempt": 0,
+          "a_valid": null,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 0,
+          "b_chars": 385,
+          "a_tokens": null,
+          "b_tokens": 249
+        }
+      ]
+    },
+    "evidence_diff": {
+      "common_tools": [
+        "probe"
+      ],
+      "only_a": [],
+      "only_b": [
+        "trufor"
+      ],
+      "compared_evidence_tokens": 1,
+      "mismatches": [],
+      "consistent": true
+    },
+    "conversation_diff": {
+      "n_messages_a": 5,
+      "n_messages_b": 12,
+      "first_diff": {
+        "message_index": 1,
+        "a_from": "gpt",
+        "b_from": "gpt",
+        "a_chars": 338,
+        "b_chars": 336,
+        "first_char_offset": 66,
+        "a_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一座宏伟的白色建筑，顶部有金色圆顶，背景是晴朗的蓝天。建筑细节丰富，包括拱形窗户、雕塑和装饰性元素。前景有行人和路灯，远处可见城市建筑。整体画面色彩鲜艳，光线均匀，没有明显的压缩痕迹或传感器噪声。\nSuspected Anomalies: 无明显异常，图像细节清晰，边缘锐利，色彩自然。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用 probe 工具判断整张图像是否为 AI 生成，因为这是最直接的全局判断。\n</planning>\n<ca",
+        "b_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一座宏伟的白色教堂，顶部有金色圆顶，在晴朗的蓝天背景下。教堂前方有行人和古典风格的路灯，远处可见城市建筑。整体画面色彩饱和，细节清晰，光影自然。\nSuspected Anomalies: 无明显异常，画面结构完整，边缘清晰，无可见的拼接痕迹或生成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局AI生成检测工具判断整图是否为AI生成，因为图像整体结构完整，无明显局部编辑痕迹，但需确认其整体来源。\n</planning>\n<call"
+      }
+    },
+    "evidence_a": {
+      "probe": [
+        {
+          "evidence_id": "E-cf1fc161c4",
+          "raw_metric": 0.006336,
+          "support": "Real",
+          "strength": 0.0063,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.0063（外部判别器的原始输出，未经本地校准）。输入预处理：2040×1872 → pad to ≥336 → 42 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ]
+    },
+    "evidence_b": {
+      "probe": [
+        {
+          "evidence_id": "E-cf1fc161c4",
+          "raw_metric": 0.006336,
+          "support": "Real",
+          "strength": 0.0063,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.0063（外部判别器的原始输出，未经本地校准）。输入预处理：2040×1872 → pad to ≥336 → 42 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ],
+      "trufor": [
+        {
+          "evidence_id": "E-e0422ff03b",
+          "raw_metric": 0.018266,
+          "support": "Uncertain",
+          "strength": 0.0183,
+          "source": "trufor_expert",
+          "phenomenon": "局部篡改检测分数 0.0183（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。"
+        }
+      ]
+    },
+    "sample": {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+      "dataset": "MNW",
+      "group": "Real",
+      "class": "authentic",
+      "variant": null,
+      "pair_id": null,
+      "source_id": "Real/DIV2K_valid_HR/0879",
+      "label": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/mnw_div2k/inputs/jpeg_q95/Real/DIV2K_valid_HR/0879.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "note": "MNW DIV2K Real pool",
+      "batch": 1
+    }
+  },
+  {
+    "sample_id": "autosplice__51724__authentic",
+    "dataset": "AutoSplice",
+    "four_category": "real_unedited",
+    "truth_label": "Real",
+    "a_verdict": "Uncertain",
+    "b_verdict": "Real",
+    "change_class": "abstain_to_correct",
+    "requested_group": "from_abstain",
+    "a_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "b_order": [
+      "probe",
+      "trufor"
+    ],
+    "a_model_turns": 4,
+    "b_model_turns": 4,
+    "a_report": "工具状态：已测量 probe(E-0d3078e09e)、trufor(E-ed6eec74f0)、pim(E-b97166161a)；失败 无；未调用 无。 整图来源工具倾向真实，但局部编辑证据不足且无法排除，现有证据不足以支持总体结论。",
+    "b_report": "工具状态：已测量 probe(E-0d3078e09e)、trufor(E-ed6eec74f0)；失败 无；未调用 pim。 整图来源工具判定为真实拍摄，局部编辑工具在镜片反射区域检测到异常响应，但未达诊断阈值，且无具体反证解释该响应，支持局部编辑，但整图来源工具未检测到生成痕迹，总体结论为真实拍摄。",
+    "a_reasoning": null,
+    "b_reasoning": null,
+    "a_first_tool": "probe",
+    "b_first_tool": "probe",
+    "call_diff": {
+      "n_model_calls_a": 4,
+      "n_model_calls_b": 5,
+      "first_any_diff_call_index": 1,
+      "first_raw_diff": {
+        "call_index": 1,
+        "a_present": true,
+        "b_present": true,
+        "a_turn": 2,
+        "b_turn": 2,
+        "a_attempt": 0,
+        "b_attempt": 0,
+        "a_protocol_mode": "normal",
+        "b_protocol_mode": "normal",
+        "a_valid": true,
+        "b_valid": true,
+        "a_format_error": null,
+        "b_format_error": null,
+        "prompt_sha_equal": true,
+        "a_prompt_sha256": "b1a687bc57fb2595",
+        "b_prompt_sha256": "b1a687bc57fb2595",
+        "a_prompt_chars": 30752,
+        "b_prompt_chars": 30752,
+        "first_char_offset": 56,
+        "a_raw_chars": 342,
+        "b_raw_chars": 460,
+        "a_generated_tokens": 185,
+        "b_generated_tokens": 249,
+        "a_input_tokens": 7320,
+        "b_input_tokens": 7320,
+        "a_truncated": false,
+        "b_truncated": false,
+        "a_snippet": "<reasoning>\nprobe 工具返回的 aigi_discriminator_score 为 0.418369，低于其阈值 0.5，方向为 Real，表明该工具倾向于认为图像为真实拍摄。然而，该工具的输出是未经校准的模型预测概率，且其性能基于历史验证数据，不能保证对当前图像的绝对准确性。图像中镜片反射的卡通图像与真实环境在光学上存在明显不匹配，这可能暗示局部编辑或合成，但 probe 无法检测局部内容。当前证据仅支持整图为真实，但无法排除局部编辑的可能性。由于 probe 已测量且其结果为 Real",
+        "b_snippet": "<reasoning>\nprobe 工具返回的 aigi_discriminator_score 为 0.4184，低于其阈值 0.5，方向为 Real，表明该工具倾向于认为图像为真实拍摄。然而，图像中镜片反射的卡通图像与真实环境在光学上存在明显不匹配（反射图像边缘锐利、色彩饱和，与真实环境的自然过渡不符），这在视觉上构成可疑点，但 probe 作为整图来源判断工具，未检测到局部编辑或生成痕迹。由于 probe 的测量结果为 Real，且未发现局部编辑的直接证据，当前证据不足以支持 Fake 结论。同时，局"
+      },
+      "preceding_prompt_shas_equal_through_diff": true,
+      "calls": [
+        {
+          "call_index": 0,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": true,
+          "prompt_sha_equal": true,
+          "a_chars": 512,
+          "b_chars": 512,
+          "a_tokens": 277,
+          "b_tokens": 277
+        },
+        {
+          "call_index": 1,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 2,
+          "b_turn": 2,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": true,
+          "a_chars": 342,
+          "b_chars": 460,
+          "a_tokens": 185,
+          "b_tokens": 249
+        },
+        {
+          "call_index": 2,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 3,
+          "b_turn": 3,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": false,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 313,
+          "b_chars": 27,
+          "a_tokens": 201,
+          "b_tokens": 12
+        },
+        {
+          "call_index": 3,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 4,
+          "b_turn": 3,
+          "a_attempt": 0,
+          "b_attempt": 1,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 414,
+          "b_chars": 499,
+          "a_tokens": 225,
+          "b_tokens": 290
+        },
+        {
+          "call_index": 4,
+          "a_present": false,
+          "b_present": true,
+          "a_turn": null,
+          "b_turn": 4,
+          "a_attempt": null,
+          "b_attempt": 0,
+          "a_valid": null,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 0,
+          "b_chars": 493,
+          "a_tokens": null,
+          "b_tokens": 305
+        }
+      ]
+    },
+    "evidence_diff": {
+      "common_tools": [
+        "probe",
+        "trufor"
+      ],
+      "only_a": [
+        "pim"
+      ],
+      "only_b": [],
+      "compared_evidence_tokens": 2,
+      "mismatches": [],
+      "consistent": true
+    },
+    "conversation_diff": {
+      "n_messages_a": 14,
+      "n_messages_b": 12,
+      "first_diff": {
+        "message_index": 4,
+        "a_from": "gpt",
+        "b_from": "gpt",
+        "a_chars": 342,
+        "b_chars": 460,
+        "first_char_offset": 56,
+        "a_snippet": "<reasoning>\nprobe 工具返回的 aigi_discriminator_score 为 0.418369，低于其阈值 0.5，方向为 Real，表明该工具倾向于认为图像为真实拍摄。然而，该工具的输出是未经校准的模型预测概率，且其性能基于历史验证数据，不能保证对当前图像的绝对准确性。图像中镜片反射的卡通图像与真实环境在光学上存在明显不匹配，这可能暗示局部编辑或合成，但 probe 无法检测局部内容。当前证据仅支持整图为真实，但无法排除局部编辑的可能性。由于 probe 已测量且其结果为 Real，但局部编辑问题尚未测量，且局部编辑可能改变总体结论，因此需要进一步调用局部工具进行验证。\n</re",
+        "b_snippet": "<reasoning>\nprobe 工具返回的 aigi_discriminator_score 为 0.4184，低于其阈值 0.5，方向为 Real，表明该工具倾向于认为图像为真实拍摄。然而，图像中镜片反射的卡通图像与真实环境在光学上存在明显不匹配（反射图像边缘锐利、色彩饱和，与真实环境的自然过渡不符），这在视觉上构成可疑点，但 probe 作为整图来源判断工具，未检测到局部编辑或生成痕迹。由于 probe 的测量结果为 Real，且未发现局部编辑的直接证据，当前证据不足以支持 Fake 结论。同时，局部编辑工具（trufor、pim）尚未测量，若调用它们可能发现镜片反射区域的异常，但当前证据不足以支"
+      }
+    },
+    "evidence_a": {
+      "probe": [
+        {
+          "evidence_id": "E-0d3078e09e",
+          "raw_metric": 0.418369,
+          "support": "Real",
+          "strength": 0.4184,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.4184（外部判别器的原始输出，未经本地校准）。输入预处理：379×336 → pad to ≥336 → 2 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ],
+      "trufor": [
+        {
+          "evidence_id": "E-ed6eec74f0",
+          "raw_metric": 0.238065,
+          "support": "Uncertain",
+          "strength": 0.2381,
+          "source": "trufor_expert",
+          "phenomenon": "局部篡改检测分数 0.2381（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。"
+        }
+      ],
+      "pim": [
+        {
+          "evidence_id": "E-b97166161a",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0,
+          "source": "pim_expert",
+          "phenomenon": "PIM 局部异常热图：高响应面积 0.0000，峰值 0.3255；该工具没有图级分数。"
+        }
+      ]
+    },
+    "evidence_b": {
+      "probe": [
+        {
+          "evidence_id": "E-0d3078e09e",
+          "raw_metric": 0.418369,
+          "support": "Real",
+          "strength": 0.4184,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.4184（外部判别器的原始输出，未经本地校准）。输入预处理：379×336 → pad to ≥336 → 2 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ],
+      "trufor": [
+        {
+          "evidence_id": "E-ed6eec74f0",
+          "raw_metric": 0.238065,
+          "support": "Uncertain",
+          "strength": 0.2381,
+          "source": "trufor_expert",
+          "phenomenon": "局部篡改检测分数 0.2381（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。"
+        }
+      ]
+    },
+    "sample": {
+      "sample_id": "autosplice__51724__authentic",
+      "dataset": "AutoSplice",
+      "group": "obvious",
+      "class": "authentic",
+      "variant": "authentic",
+      "pair_id": "autosplice__51724",
+      "source_id": "51724",
+      "label": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/AutoSplice_q95/Authentic/51724.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "note": "same-source authentic for the AutoSplice pair",
+      "batch": 1
+    }
+  },
+  {
+    "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+    "dataset": "GenImage",
+    "four_category": "real_unedited",
+    "truth_label": "Real",
+    "a_verdict": "Uncertain",
+    "b_verdict": "Real",
+    "change_class": "abstain_to_correct",
+    "requested_group": "from_abstain",
+    "a_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "b_order": [
+      "probe",
+      "trufor"
+    ],
+    "a_model_turns": 5,
+    "b_model_turns": 4,
+    "a_report": "工具状态：已测量 probe(E-9b96ce9b45)、trufor(E-2de0c29a49)、pim(E-7a7663bcdf)；失败 无；未调用 无。 整图AI生成检测得分极低（0.0015），倾向真实，但局部工具在特定区域显示异常响应，无足够证据支持局部编辑，无法排除后期处理可能。",
+    "b_report": "工具状态：已测量 probe(E-9b96ce9b45)、trufor(E-2de0c29a49)；失败 无；未调用 pim。 整图AI生成判别器得分极低（0.0015），局部TruFor热区响应高但可靠性不足，无具体反证支持编辑，支持真实拍摄。",
+    "a_reasoning": null,
+    "b_reasoning": null,
+    "a_first_tool": "probe",
+    "b_first_tool": "probe",
+    "call_diff": {
+      "n_model_calls_a": 7,
+      "n_model_calls_b": 4,
+      "first_any_diff_call_index": 0,
+      "first_raw_diff": {
+        "call_index": 0,
+        "a_present": true,
+        "b_present": true,
+        "a_turn": 1,
+        "b_turn": 1,
+        "a_attempt": 0,
+        "b_attempt": 0,
+        "a_protocol_mode": "normal",
+        "b_protocol_mode": "normal",
+        "a_valid": true,
+        "b_valid": true,
+        "a_format_error": null,
+        "b_format_error": null,
+        "prompt_sha_equal": true,
+        "a_prompt_sha256": "cc58b2d17b04537c",
+        "b_prompt_sha256": "cc58b2d17b04537c",
+        "a_prompt_chars": 27940,
+        "b_prompt_chars": 27940,
+        "first_char_offset": 66,
+        "a_raw_chars": 382,
+        "b_raw_chars": 358,
+        "a_generated_tokens": 182,
+        "b_generated_tokens": 171,
+        "a_input_tokens": 6298,
+        "b_input_tokens": 6298,
+        "a_truncated": false,
+        "b_truncated": false,
+        "a_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落天空。无人机细节清晰，螺旋桨和机身结构完整，周围植被和岩石纹理自然，光影过渡柔和，整体画面具有高分辨率和专业摄影质感。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为编辑痕迹。无人机与自然环境的融合度高，但其位置和姿态略显“完美”，可能暗示合成或后期处理。\nTool Target & Hypothesis: <call_pr",
+        "b_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机落在泥土小径上，背景是峡谷和日落天空。无人机细节清晰，周围植被和树根自然，远处山体有雾气笼罩，整体光线柔和，色彩饱和度较高，边缘过渡自然。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为编辑痕迹。无人机与自然环境的融合度高，但整体画面的光影和色彩表现略显理想化，可能为后期处理或AI生成。\nTool Target & Hypothesis: <call_probe></c"
+      },
+      "preceding_prompt_shas_equal_through_diff": true,
+      "calls": [
+        {
+          "call_index": 0,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": true,
+          "a_chars": 382,
+          "b_chars": 358,
+          "a_tokens": 182,
+          "b_tokens": 171
+        },
+        {
+          "call_index": 1,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 2,
+          "b_turn": 2,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": false,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 1721,
+          "b_chars": 373,
+          "a_tokens": 1024,
+          "b_tokens": 207
+        },
+        {
+          "call_index": 2,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 2,
+          "b_turn": 3,
+          "a_attempt": 1,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 453,
+          "b_chars": 336,
+          "a_tokens": 242,
+          "b_tokens": 154
+        },
+        {
+          "call_index": 3,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 3,
+          "b_turn": 4,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": false,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 27,
+          "b_chars": 488,
+          "a_tokens": 12,
+          "b_tokens": 273
+        },
+        {
+          "call_index": 4,
+          "a_present": true,
+          "b_present": false,
+          "a_turn": 3,
+          "b_turn": null,
+          "a_attempt": 1,
+          "b_attempt": null,
+          "a_valid": true,
+          "b_valid": null,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 408,
+          "b_chars": 0,
+          "a_tokens": 208,
+          "b_tokens": null
+        },
+        {
+          "call_index": 5,
+          "a_present": true,
+          "b_present": false,
+          "a_turn": 4,
+          "b_turn": null,
+          "a_attempt": 0,
+          "b_attempt": null,
+          "a_valid": true,
+          "b_valid": null,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 417,
+          "b_chars": 0,
+          "a_tokens": 230,
+          "b_tokens": null
+        },
+        {
+          "call_index": 6,
+          "a_present": true,
+          "b_present": false,
+          "a_turn": 5,
+          "b_turn": null,
+          "a_attempt": 0,
+          "b_attempt": null,
+          "a_valid": true,
+          "b_valid": null,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 492,
+          "b_chars": 0,
+          "a_tokens": 291,
+          "b_tokens": null
+        }
+      ]
+    },
+    "evidence_diff": {
+      "common_tools": [
+        "probe",
+        "trufor"
+      ],
+      "only_a": [
+        "pim"
+      ],
+      "only_b": [],
+      "compared_evidence_tokens": 2,
+      "mismatches": [],
+      "consistent": true
+    },
+    "conversation_diff": {
+      "n_messages_a": 16,
+      "n_messages_b": 12,
+      "first_diff": {
+        "message_index": 1,
+        "a_from": "gpt",
+        "b_from": "gpt",
+        "a_chars": 382,
+        "b_chars": 358,
+        "first_char_offset": 66,
+        "a_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落天空。无人机细节清晰，螺旋桨和机身结构完整，周围植被和岩石纹理自然，光影过渡柔和，整体画面具有高分辨率和专业摄影质感。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为编辑痕迹。无人机与自然环境的融合度高，但其位置和姿态略显“完美”，可能暗示合成或后期处理。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局AI生成检测工具判断整图是否为AI生成，因为图",
+        "b_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机落在泥土小径上，背景是峡谷和日落天空。无人机细节清晰，周围植被和树根自然，远处山体有雾气笼罩，整体光线柔和，色彩饱和度较高，边缘过渡自然。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为编辑痕迹。无人机与自然环境的融合度高，但整体画面的光影和色彩表现略显理想化，可能为后期处理或AI生成。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整张图像是否为AI生成，因为其整体视觉风格高度理想化，可能暗示生"
+      }
+    },
+    "evidence_a": {
+      "probe": [
+        {
+          "evidence_id": "E-9b96ce9b45",
+          "raw_metric": 0.001505,
+          "support": "Real",
+          "strength": 0.0015,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.0015（外部判别器的原始输出，未经本地校准）。输入预处理：500×400 → pad to ≥336 → 4 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ],
+      "trufor": [
+        {
+          "evidence_id": "E-2de0c29a49",
+          "raw_metric": 0.486399,
+          "support": "Uncertain",
+          "strength": 0.4864,
+          "source": "trufor_expert",
+          "phenomenon": "局部篡改检测分数 0.4864（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。"
+        }
+      ],
+      "pim": [
+        {
+          "evidence_id": "E-7a7663bcdf",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0038,
+          "source": "pim_expert",
+          "phenomenon": "PIM 局部异常热图：高响应面积 0.0038，峰值 0.6431；该工具没有图级分数。"
+        }
+      ]
+    },
+    "evidence_b": {
+      "probe": [
+        {
+          "evidence_id": "E-9b96ce9b45",
+          "raw_metric": 0.001505,
+          "support": "Real",
+          "strength": 0.0015,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.0015（外部判别器的原始输出，未经本地校准）。输入预处理：500×400 → pad to ≥336 → 4 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ],
+      "trufor": [
+        {
+          "evidence_id": "E-2de0c29a49",
+          "raw_metric": 0.486399,
+          "support": "Uncertain",
+          "strength": 0.4864,
+          "source": "trufor_expert",
+          "phenomenon": "局部篡改检测分数 0.4864（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。"
+        }
+      ]
+    },
+    "sample": {
+      "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+      "dataset": "GenImage",
+      "group": "Real",
+      "class": "authentic",
+      "variant": null,
+      "pair_id": null,
+      "source_id": "Real/3aac7d1b-aa49-41c3-8c33-67d66e147f12",
+      "label": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/Real_q95/3aac7d1b-aa49-41c3-8c33-67d66e147f12.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "note": "GenImage shared Real q95 test pool",
+      "batch": 2
+    }
+  },
+  {
+    "sample_id": "columbia__canonxt_kodakdcs330_sub_11__authentic",
+    "dataset": "Columbia",
+    "four_category": "real_unedited",
+    "truth_label": "Real",
+    "a_verdict": "Real",
+    "b_verdict": "Uncertain",
+    "change_class": "correct_to_abstain",
+    "requested_group": "to_abstain",
+    "a_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "b_order": [
+      "probe"
+    ],
+    "a_model_turns": 5,
+    "b_model_turns": 2,
+    "a_report": "工具状态：已测量 probe(E-3bf412f632)、trufor(E-3edf7bc8cf)、pim(E-48a18f286f)；失败 无；未调用 无。 整图AI生成概率低（0.055），局部工具未发现编辑证据，支持真实拍摄。",
+    "b_report": "工具状态：已测量 probe(E-3bf412f632)；失败 无；未调用 trufor、pim。 整图AI生成倾向低（probe=0.055），但无局部编辑测量，无法排除局部篡改可能。",
+    "a_reasoning": null,
+    "b_reasoning": null,
+    "a_first_tool": "probe",
+    "b_first_tool": "probe",
+    "call_diff": {
+      "n_model_calls_a": 5,
+      "n_model_calls_b": 2,
+      "first_any_diff_call_index": 0,
+      "first_raw_diff": {
+        "call_index": 0,
+        "a_present": true,
+        "b_present": true,
+        "a_turn": 1,
+        "b_turn": 1,
+        "a_attempt": 0,
+        "b_attempt": 0,
+        "a_protocol_mode": "normal",
+        "b_protocol_mode": "normal",
+        "a_valid": true,
+        "b_valid": true,
+        "a_format_error": null,
+        "b_format_error": null,
+        "prompt_sha_equal": true,
+        "a_prompt_sha256": "cc58b2d17b04537c",
+        "b_prompt_sha256": "cc58b2d17b04537c",
+        "a_prompt_chars": 27940,
+        "b_prompt_chars": 27940,
+        "first_char_offset": 263,
+        "a_raw_chars": 337,
+        "b_raw_chars": 337,
+        "a_generated_tokens": 153,
+        "b_generated_tokens": 153,
+        "a_input_tokens": 6970,
+        "b_input_tokens": 6970,
+        "a_truncated": false,
+        "b_truncated": false,
+        "a_snippet": "常，图像局部内容自然，无可见的添加、删除或替换痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体内容简单且无明显局部编辑痕迹，优先使用全局AI生成判断工具probe，以评估整图是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+        "b_snippet": "常，图像局部内容自然，无可见的添加、删除或替换痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体内容简单且无明显局部编辑迹象，优先使用全局AI生成判断工具probe，以评估整图是否为AI生成。\n</planning>\n<call_probe></call_probe>"
+      },
+      "preceding_prompt_shas_equal_through_diff": true,
+      "calls": [
+        {
+          "call_index": 0,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": true,
+          "a_chars": 337,
+          "b_chars": 337,
+          "a_tokens": 153,
+          "b_tokens": 153
+        },
+        {
+          "call_index": 1,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 2,
+          "b_turn": 2,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 395,
+          "b_chars": 449,
+          "a_tokens": 217,
+          "b_tokens": 247
+        },
+        {
+          "call_index": 2,
+          "a_present": true,
+          "b_present": false,
+          "a_turn": 3,
+          "b_turn": null,
+          "a_attempt": 0,
+          "b_attempt": null,
+          "a_valid": true,
+          "b_valid": null,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 358,
+          "b_chars": 0,
+          "a_tokens": 173,
+          "b_tokens": null
+        },
+        {
+          "call_index": 3,
+          "a_present": true,
+          "b_present": false,
+          "a_turn": 4,
+          "b_turn": null,
+          "a_attempt": 0,
+          "b_attempt": null,
+          "a_valid": true,
+          "b_valid": null,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 382,
+          "b_chars": 0,
+          "a_tokens": 210,
+          "b_tokens": null
+        },
+        {
+          "call_index": 4,
+          "a_present": true,
+          "b_present": false,
+          "a_turn": 5,
+          "b_turn": null,
+          "a_attempt": 0,
+          "b_attempt": null,
+          "a_valid": true,
+          "b_valid": null,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 478,
+          "b_chars": 0,
+          "a_tokens": 260,
+          "b_tokens": null
+        }
+      ]
+    },
+    "evidence_diff": {
+      "common_tools": [
+        "probe"
+      ],
+      "only_a": [
+        "pim",
+        "trufor"
+      ],
+      "only_b": [],
+      "compared_evidence_tokens": 1,
+      "mismatches": [],
+      "consistent": true
+    },
+    "conversation_diff": {
+      "n_messages_a": 16,
+      "n_messages_b": 5,
+      "first_diff": {
+        "message_index": 1,
+        "a_from": "gpt",
+        "b_from": "gpt",
+        "a_chars": 337,
+        "b_chars": 337,
+        "first_char_offset": 263,
+        "a_snippet": "常，图像局部内容自然，无可见的添加、删除或替换痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体内容简单且无明显局部编辑痕迹，优先使用全局AI生成判断工具probe，以评估整图是否为AI生成。\n</planning>\n<call_probe></call_probe>",
+        "b_snippet": "常，图像局部内容自然，无可见的添加、删除或替换痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 由于图像整体内容简单且无明显局部编辑迹象，优先使用全局AI生成判断工具probe，以评估整图是否为AI生成。\n</planning>\n<call_probe></call_probe>"
+      }
+    },
+    "evidence_a": {
+      "probe": [
+        {
+          "evidence_id": "E-3bf412f632",
+          "raw_metric": 0.055131,
+          "support": "Real",
+          "strength": 0.0551,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.0551（外部判别器的原始输出，未经本地校准）。输入预处理：768×1152 → pad to ≥336 → 12 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ],
+      "trufor": [
+        {
+          "evidence_id": "E-3edf7bc8cf",
+          "raw_metric": 0.086211,
+          "support": "Uncertain",
+          "strength": 0.0862,
+          "source": "trufor_expert",
+          "phenomenon": "局部篡改检测分数 0.0862（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。"
+        }
+      ],
+      "pim": [
+        {
+          "evidence_id": "E-48a18f286f",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0702,
+          "source": "pim_expert",
+          "phenomenon": "PIM 局部异常热图：高响应面积 0.0702，峰值 0.8980；该工具没有图级分数。"
+        }
+      ]
+    },
+    "evidence_b": {
+      "probe": [
+        {
+          "evidence_id": "E-3bf412f632",
+          "raw_metric": 0.055131,
+          "support": "Real",
+          "strength": 0.0551,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.0551（外部判别器的原始输出，未经本地校准）。输入预处理：768×1152 → pad to ≥336 → 12 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ]
+    },
+    "sample": {
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_11__authentic",
+      "dataset": "Columbia",
+      "group": "subtle",
+      "class": "authentic",
+      "variant": "authentic",
+      "pair_id": "columbia__canonxt_kodakdcs330_sub_11",
+      "source_id": "canonxt_14_sub_03",
+      "label": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "../innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/columbia_q95/canonxt_14_sub_03__authentic.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "note": "balanced authentic contrast; no official same-source pairing",
+      "batch": 2,
+      "path_source": "sft_data/five_dataset_baseline60_20261206/columbia_q95/canonxt_14_sub_03__authentic.jpg"
+    }
+  },
+  {
+    "sample_id": "eb_gen_016_letter_style_real__original",
+    "dataset": "EditBench",
+    "four_category": "whole_image_generated",
+    "truth_label": "Fake",
+    "a_verdict": "Fake",
+    "b_verdict": "Uncertain",
+    "change_class": "correct_to_abstain",
+    "requested_group": "to_abstain",
+    "a_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "b_order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "a_model_turns": 5,
+    "b_model_turns": 4,
+    "a_report": "工具状态：已测量 probe(E-f78671064e)、trufor(E-fd5c372ea4)、pim(E-7730d40adf)；失败 无；未调用 无。 局部编辑证据（水印区域）支持图像为AI生成，整图PROBE低分不削弱此结论。",
+    "b_report": "工具状态：已测量 probe(E-f78671064e)、trufor(E-fd5c372ea4)、pim(E-7730d40adf)；失败 无；未调用 无。 图像右下角水印区域存在局部异常响应，但未达强编辑阈值且无具体反证，结合整图低AI生成分，证据不足支持总体Fake。",
+    "a_reasoning": null,
+    "b_reasoning": null,
+    "a_first_tool": "probe",
+    "b_first_tool": "probe",
+    "call_diff": {
+      "n_model_calls_a": 5,
+      "n_model_calls_b": 4,
+      "first_any_diff_call_index": 0,
+      "first_raw_diff": {
+        "call_index": 0,
+        "a_present": true,
+        "b_present": true,
+        "a_turn": 1,
+        "b_turn": 1,
+        "a_attempt": 0,
+        "b_attempt": 0,
+        "a_protocol_mode": "normal",
+        "b_protocol_mode": "normal",
+        "a_valid": true,
+        "b_valid": true,
+        "a_format_error": null,
+        "b_format_error": null,
+        "prompt_sha_equal": true,
+        "a_prompt_sha256": "cc58b2d17b04537c",
+        "b_prompt_sha256": "cc58b2d17b04537c",
+        "a_prompt_chars": 27940,
+        "b_prompt_chars": 27940,
+        "first_char_offset": 58,
+        "a_raw_chars": 386,
+        "b_raw_chars": 383,
+        "a_generated_tokens": 186,
+        "b_generated_tokens": 185,
+        "a_input_tokens": 7130,
+        "b_input_tokens": 7130,
+        "a_truncated": false,
+        "b_truncated": false,
+        "a_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示红砖墙，砖块排列整齐，表面有自然磨损和污渍。墙面上嵌有白色立体字母，拼出“MONKEY BANANAS”字样，字母边缘有轻微阴影，与砖墙材质和光照一致。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显压缩块、传感器噪声或边缘伪影。字母“MONKEY BANANAS”与砖墙纹理融合自然，但“Imagen”水印位置和样式略显人工，可能为AI生成痕迹。\nTool Targ",
+        "b_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一面红砖墙，砖块排列整齐，表面有自然磨损和污渍。墙面上嵌有白色立体字母，拼出“MONKEY BANANAS”字样，字母边缘有轻微阴影，与砖墙材质和光照一致。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显压缩块、传感器噪声或边缘伪影。字母“MONKEY BANANAS”在砖墙中嵌入，其材质和光照与背景一致，但“Imagen”水印可能暗示AI生成。\nTool Targ"
+      },
+      "preceding_prompt_shas_equal_through_diff": true,
+      "calls": [
+        {
+          "call_index": 0,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": true,
+          "a_chars": 386,
+          "b_chars": 383,
+          "a_tokens": 186,
+          "b_tokens": 185
+        },
+        {
+          "call_index": 1,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 2,
+          "b_turn": 2,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 431,
+          "b_chars": 333,
+          "a_tokens": 232,
+          "b_tokens": 185
+        },
+        {
+          "call_index": 2,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 3,
+          "b_turn": 3,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 329,
+          "b_chars": 336,
+          "a_tokens": 153,
+          "b_tokens": 215
+        },
+        {
+          "call_index": 3,
+          "a_present": true,
+          "b_present": true,
+          "a_turn": 4,
+          "b_turn": 4,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_valid": true,
+          "b_valid": true,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 377,
+          "b_chars": 382,
+          "a_tokens": 208,
+          "b_tokens": 227
+        },
+        {
+          "call_index": 4,
+          "a_present": true,
+          "b_present": false,
+          "a_turn": 5,
+          "b_turn": null,
+          "a_attempt": 0,
+          "b_attempt": null,
+          "a_valid": true,
+          "b_valid": null,
+          "raw_equal": false,
+          "prompt_sha_equal": false,
+          "a_chars": 394,
+          "b_chars": 0,
+          "a_tokens": 252,
+          "b_tokens": null
+        }
+      ]
+    },
+    "evidence_diff": {
+      "common_tools": [
+        "pim",
+        "probe",
+        "trufor"
+      ],
+      "only_a": [],
+      "only_b": [],
+      "compared_evidence_tokens": 3,
+      "mismatches": [],
+      "consistent": true
+    },
+    "conversation_diff": {
+      "n_messages_a": 16,
+      "n_messages_b": 14,
+      "first_diff": {
+        "message_index": 1,
+        "a_from": "gpt",
+        "b_from": "gpt",
+        "a_chars": 386,
+        "b_chars": 383,
+        "first_char_offset": 58,
+        "a_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示红砖墙，砖块排列整齐，表面有自然磨损和污渍。墙面上嵌有白色立体字母，拼出“MONKEY BANANAS”字样，字母边缘有轻微阴影，与砖墙材质和光照一致。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显压缩块、传感器噪声或边缘伪影。字母“MONKEY BANANAS”与砖墙纹理融合自然，但“Imagen”水印位置和样式略显人工，可能为AI生成痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断",
+        "b_snippet": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一面红砖墙，砖块排列整齐，表面有自然磨损和污渍。墙面上嵌有白色立体字母，拼出“MONKEY BANANAS”字样，字母边缘有轻微阴影，与砖墙材质和光照一致。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显压缩块、传感器噪声或边缘伪影。字母“MONKEY BANANAS”在砖墙中嵌入，其材质和光照与背景一致，但“Imagen”水印可能暗示AI生成。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断"
+      }
+    },
+    "evidence_a": {
+      "probe": [
+        {
+          "evidence_id": "E-f78671064e",
+          "raw_metric": 0.335024,
+          "support": "Real",
+          "strength": 0.335,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.3350（外部判别器的原始输出，未经本地校准）。输入预处理：1024×1024 → pad to ≥336 → 16 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ],
+      "trufor": [
+        {
+          "evidence_id": "E-fd5c372ea4",
+          "raw_metric": 0.382195,
+          "support": "Uncertain",
+          "strength": 0.3822,
+          "source": "trufor_expert",
+          "phenomenon": "局部篡改检测分数 0.3822（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。"
+        }
+      ],
+      "pim": [
+        {
+          "evidence_id": "E-7730d40adf",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0569,
+          "source": "pim_expert",
+          "phenomenon": "PIM 局部异常热图：高响应面积 0.0569，峰值 0.9725；该工具没有图级分数。"
+        }
+      ]
+    },
+    "evidence_b": {
+      "probe": [
+        {
+          "evidence_id": "E-f78671064e",
+          "raw_metric": 0.335024,
+          "support": "Real",
+          "strength": 0.335,
+          "source": "probe_dino_expert",
+          "phenomenon": "AI 生成类预测概率 0.3350（外部判别器的原始输出，未经本地校准）。输入预处理：1024×1024 → pad to ≥336 → 16 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。"
+        }
+      ],
+      "trufor": [
+        {
+          "evidence_id": "E-fd5c372ea4",
+          "raw_metric": 0.382195,
+          "support": "Uncertain",
+          "strength": 0.3822,
+          "source": "trufor_expert",
+          "phenomenon": "局部篡改检测分数 0.3822（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。"
+        }
+      ],
+      "pim": [
+        {
+          "evidence_id": "E-7730d40adf",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0569,
+          "source": "pim_expert",
+          "phenomenon": "PIM 局部异常热图：高响应面积 0.0569，峰值 0.9725；该工具没有图级分数。"
+        }
+      ]
+    },
+    "sample": {
+      "sample_id": "eb_gen_016_letter_style_real__original",
+      "dataset": "EditBench",
+      "group": "mid",
+      "class": "generated_base",
+      "variant": "original",
+      "pair_id": "eb_gen_016_letter_style_real",
+      "source_id": "eb_gen_016_letter_style_real",
+      "label": "Fake",
+      "whole_image_generation": "AI-generated",
+      "local_manipulation": "Not tampered",
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_016_letter_style_real__original.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "note": "generated base; overall Fake, local comparison is Not tampered",
+      "batch": 2
+    }
+  }
+]
