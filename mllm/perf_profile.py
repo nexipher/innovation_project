@@ -64,7 +64,9 @@ def perf_env_info(extra: Optional[dict] = None) -> dict:
         "cv2": None,
         "flash_attn": None,
         "vllm": None,
-        "cgroup_memory_limit": cmd(["cat", "/sys/fs/cgroup/memory/memory.limit_in_bytes"]),
+        "cgroup_memory_limit": (
+            cmd(["cat", "/sys/fs/cgroup/memory/memory.limit_in_bytes"])
+            or cmd(["cat", "/sys/fs/cgroup/memory.max"])),
         "git_commit": cmd(["git", "rev-parse", "HEAD"]),
         "git_branch": cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"]),
     }

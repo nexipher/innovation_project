@@ -134,3 +134,103 @@ def test_unpadded_attention_matches_masked_reference():
         assert torch.allclose(got, ref, atol=1e-5, rtol=1e-5)
     finally:
         _restore_unpadded_attention()
+
+
+def _dynamic_backend(max_batch=4, fits_fn=None):
+    backend = object.__new__(SharedBackend)
+    backend.memory_safe = True
+    backend.max_batch = max_batch
+    backend.memory_profile = "dynamic48"
+    backend.length_similarity_ratio = 2.0
+    backend._kv_bytes_per_token = 1000
+    backend._prefill_act_bytes_per_batch_token = 10
+    backend._vision_base_bytes = 0
+    backend._vision_pixel_factor = 2
+    backend._vision_per_image_bytes = 5
+    backend._decode_act_base_bytes = 7
+    backend._decode_act_per_row_bytes = 3
+    backend._fixed_overhead_bytes = 11
+    backend._stats_lock = threading.Lock()
+    backend._stats = {"selection_rejections": {}, "selection_decisions": 0}
+    backend._last_fit_detail = {}
+    if fits_fn is not None:
+        backend._batch_fits = fits_fn
+    return backend
+
+
+def _pending_req(sid, length, limit=10):
+    p = SimpleNamespace(input_tokens=length,
+                        meta={"session_id": sid, "max_new_tokens": limit},
+                        images_count=1, image_tokens=0, pixel_bytes=0)
+    return _PendingRequest(p)
+
+
+def test_dynamic48_prefers_similar_lengths_and_records_rejections():
+    backend = _dynamic_backend()
+
+    def fit(subset):
+        ok = len(subset) <= 2
+        backend._last_fit_detail = {"fits": ok, "reason": None if ok else "memory_limit"}
+        return ok
+
+    backend._batch_fits = fit
+    group = [_pending_req("a", 100), _pending_req("b", 105),
+             _pending_req("c", 300), _pending_req("d", 305)]
+    subset, info = backend._select_batch_ex(group)
+    assert [r.prepared.meta["session_id"] for r in subset] == ["a", "b"]
+    assert info["chosen_batch_size"] == 2
+    assert {d["session_id"]: d["reason"] for d in info["deferred"]} == {
+        "c": "length_spread", "d": "length_spread"}
+    backend._record_selection_decision(info)
+    assert backend._stats["selection_rejections"]["length_spread"] == 2
+
+
+def test_dynamic48_memory_estimator_includes_padding_and_components():
+    backend = _dynamic_backend()
+    subset = [_pending_req("a", 100), _pending_req("b", 50)]
+    est = backend._estimate_batch_memory(subset)
+    assert est["batch_size"] == 2
+    assert est["padding_tokens"] == 50
+    assert est["kv_tokens_including_padding"] == 2 * (100 + 10)
+    assert est["kv_cache_gb"] == round(220000 / 1e9, 3)
+    assert est["kv_padding_gb"] == round(50000 / 1e9, 3)
+    assert est["prefill_activation_gb"] == round(2000 / 1e9, 3)
+    assert est["padding_activation_gb"] == round(500 / 1e9, 3)
+    assert est["vision_encoder_gb"] == round(10 / 1e9, 3)
+    assert est["decode_activation_gb"] == round(13 / 1e9, 3)
+    assert est["incremental_bytes"] == 220000 + 2000 + 10 + 13 + 11
+
+
+def test_preprocess_cache_combines_singleton_outputs_exactly():
+    import torch
+
+    class Img:
+        def __init__(self, tag):
+            self.tag = tag
+
+    class Proc:
+        def _process_images(self, images, **kwargs):
+            vals = torch.tensor([[float(getattr(im, "tag", 0))] for im in images])
+            grid = torch.tensor([[1, 1, len(images)]])
+            return {"pixel_values": vals, "image_grid_thw": grid}, [
+                f"<image_{getattr(im, 'tag', 0)}>" for im in images]
+
+    backend = object.__new__(SharedBackend)
+    backend.processor = Proc()
+    backend._orig_process_images = None
+    backend._image_key_by_id = {}
+    backend._stats_lock = threading.Lock()
+    backend._stats = {"preprocess_cache_hits": 0, "preprocess_cache_misses": 0}
+    im1, im2 = Img(1), Img(2)
+    backend._image_key_by_id[id(im1)] = ("a.jpg", 1, 10)
+    backend._image_key_by_id[id(im2)] = ("b.jpg", 2, 20)
+    backend._install_preprocess_cache()
+    out1, repl1 = backend.processor._process_images([im1, im2], foo=1)
+    assert out1["pixel_values"].tolist() == [[1.0], [2.0]]
+    assert out1["image_grid_thw"].tolist() == [[1, 1, 1], [1, 1, 1]]
+    assert repl1 == ["<image_1>", "<image_2>"]
+    out2, repl2 = backend.processor._process_images([im1, im2], foo=1)
+    assert torch.equal(out1["pixel_values"], out2["pixel_values"])
+    assert repl2 == repl1
+    assert backend._stats["preprocess_cache_misses"] == 1
+    assert backend._stats["preprocess_cache_hits"] == 1

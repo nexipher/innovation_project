@@ -1,0 +1,96 @@
+{
+  "schema": "inference_accel_estimates_14157/1",
+  "historical_baseline_per_image": {
+    "experts_all_three_s_per_image": 8.8,
+    "fast_s_per_image": 30.7,
+    "deep_s_per_image": 110.4,
+    "fixed_dual_s_per_image": 57.8,
+    "fixed_triple_s_per_image": 91.8
+  },
+  "current_48gb_measured_baseline_per_image": {
+    "fast_s": 23.2673,
+    "deep_s": 75.297,
+    "fixed_dual_scaled_s": 39.421798913043474,
+    "fixed_triple_scaled_s": 62.61109239130434,
+    "experts_all_three_s_per_image": 6.22,
+    "experts_source": "48GB fresh 测量（排除首次含加载调用）",
+    "pure_mllm_fast_first_call_s": 5.7006,
+    "pure_mllm_deep_first_call_s": 7.3562,
+    "deep_current_over_historical": 0.6820380434782608
+  },
+  "best_measured_48gb": {
+    "fast": {
+      "run": "optimized_fast_c6",
+      "speedup_wall": 1.753,
+      "peak_call_vram_gb": 36.774
+    },
+    "deep": {
+      "run": "optimized_deep_c4",
+      "speedup_wall": 1.106,
+      "peak_call_vram_gb": 39.223
+    }
+  },
+  "estimates_minutes": {
+    "200": {
+      "fast": [
+        77.55766666666666,
+        44.24282182924511
+      ],
+      "deep": [
+        250.98999999999998,
+        226.93490054249546
+      ],
+      "fixed_dual": [
+        131.4059963768116,
+        118.8119316246036
+      ],
+      "fixed_triple": [
+        208.7036413043478,
+        188.70130316848807
+      ],
+      "seven_groups": [
+        689.3906376811593,
+        599.4242904981655
+      ],
+      "pure_mllm_fast": [
+        19.002,
+        10.83970336565887
+      ],
+      "pure_mllm_deep": [
+        24.520666666666667,
+        22.170584689572028
+      ]
+    },
+    "1000": {
+      "fast": [
+        387.7883333333333,
+        221.21410914622552
+      ],
+      "deep": [
+        1254.95,
+        1134.6745027124773
+      ],
+      "fixed_dual": [
+        657.0299818840579,
+        594.0596581230179
+      ],
+      "fixed_triple": [
+        1043.5182065217389,
+        943.5065158424402
+      ],
+      "seven_groups": [
+        3446.9531884057965,
+        2997.121452490828
+      ],
+      "pure_mllm_fast": [
+        95.00999999999999,
+        54.19851682829435
+      ],
+      "pure_mllm_deep": [
+        122.60333333333334,
+        110.85292344786015
+      ]
+    }
+  },
+  "notes": "估算：fast/deep基线为48GB 12图串行实测；fixed_dual/fixed_triple按§14.142历史值×48GB/历史深判基线比缩放；experts为48GB fresh测量（若存在）或§14.142历史8.8s/图；pure MLLM按本轮首个调查调用均值并除以整体墙钟加速估算，未单独运行；七组(A–G)=三专家+快判+深判+固定双+固定三。"
+}

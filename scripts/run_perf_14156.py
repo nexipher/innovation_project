@@ -290,7 +290,11 @@ def run_optimized(args, samples, out: Path, collector: PerfCollector):
         image_cache=bool(args.image_cache),
         collector=collector,
         concurrency=int(args.concurrency),
-        unpadded_attention=not bool(getattr(args, "no_unpadded_attention", False)))
+        unpadded_attention=not bool(getattr(args, "no_unpadded_attention", False)),
+        memory_profile=str(getattr(args, "memory_profile", "auto")),
+        length_similarity_ratio=float(getattr(args, "length_similarity_ratio", 2.0)),
+        expert_reserve_gb=float(getattr(args, "expert_reserve_gb", 0.0)),
+        preprocess_cache=bool(getattr(args, "preprocess_cache", False)))
     raw_experts = seed_fsm._experts
     if getattr(args, "real_experts", False):
         probe_cache = {}
@@ -304,56 +308,60 @@ def run_optimized(args, samples, out: Path, collector: PerfCollector):
 
     def run_one(index: int, sample: dict):
         sid = sample["sample_id"]
-        from utils.logger import SessionLogger
-        logger = SessionLogger(sft_dir=str(out / "traces"))
-        session_timings = []
-        experts = wrap_raw_experts(
-            raw_experts, locks, sid, session_timings,
-            probe_cache=probe_cache, locks_map=locks)
-        fsm, client = build_optimized_session(
-            args.mode, backend, experts, logger,
-            system_prompt=seed_fsm._mllm._system_prompt,
-            session_id=sid)
-        collector.log({"schema": "perf_session_14156/1", "event": "session_start",
-                       "session_id": sid, "t": time.perf_counter(),
-                       "mode": args.mode, "runtime": args.runtime,
-                       "concurrency": int(args.concurrency)})
-        t0 = time.perf_counter()
+        backend.session_enter()
         try:
-            result = fsm.run(str(_sample_path(sample)), ground_truth=sample["label"])
-            elapsed = round(time.perf_counter() - t0, 3)
-            trace_path = Path(result["sft_data_path"]).resolve()
-            trace = json.loads(trace_path.read_text(encoding="utf-8"))
-            rec = _record_from_run(
-                sample, args, result, trace_path, trace, elapsed,
-                [dict(x) for x in session_timings],
-                runtime_meta={
-                    "model_load_s": backend.model_load_s,
-                    "batch_stats": backend.stats(),
-                })
-            collector.log({"schema": "perf_session_14156/1", "event": "session_end",
+            from utils.logger import SessionLogger
+            logger = SessionLogger(sft_dir=str(out / "traces"))
+            session_timings = []
+            experts = wrap_raw_experts(
+                raw_experts, locks, sid, session_timings,
+                probe_cache=probe_cache, locks_map=locks)
+            fsm, client = build_optimized_session(
+                args.mode, backend, experts, logger,
+                system_prompt=seed_fsm._mllm._system_prompt,
+                session_id=sid)
+            collector.log({"schema": "perf_session_14156/1", "event": "session_start",
                            "session_id": sid, "t": time.perf_counter(),
-                           "elapsed_s": elapsed, "status": "done",
-                           "verdict": rec.get("verdict"),
-                           "local": rec.get("local_manipulation"),
-                           "order": rec.get("executed_order"),
-                           "expert_calls": rec.get("expert_calls"),
-                           "model_turns": rec.get("model_turns"),
-                           "synthesis_status": rec.get("synthesis_status")})
-            if args.release_mode == "per_sample":
-                _release()
-            return index, rec, None
-        except Exception as exc:  # noqa: BLE001
-            failure = {"sample_id": sid, "error": f"{type(exc).__name__}: {exc}",
-                       "elapsed_s": round(time.perf_counter() - t0, 3),
-                       "timestamp": datetime.now().isoformat(timespec="seconds")}
-            collector.log({"schema": "perf_session_14156/1", "event": "session_end",
-                           "session_id": sid, "t": time.perf_counter(),
-                           "elapsed_s": failure["elapsed_s"], "status": "failed",
-                           "error": failure["error"]})
-            if args.release_mode == "per_sample":
-                _release()
-            return index, None, failure
+                           "mode": args.mode, "runtime": args.runtime,
+                           "concurrency": int(args.concurrency)})
+            t0 = time.perf_counter()
+            try:
+                result = fsm.run(str(_sample_path(sample)), ground_truth=sample["label"])
+                elapsed = round(time.perf_counter() - t0, 3)
+                trace_path = Path(result["sft_data_path"]).resolve()
+                trace = json.loads(trace_path.read_text(encoding="utf-8"))
+                rec = _record_from_run(
+                    sample, args, result, trace_path, trace, elapsed,
+                    [dict(x) for x in session_timings],
+                    runtime_meta={
+                        "model_load_s": backend.model_load_s,
+                        "batch_stats": backend.stats(),
+                    })
+                collector.log({"schema": "perf_session_14156/1", "event": "session_end",
+                               "session_id": sid, "t": time.perf_counter(),
+                               "elapsed_s": elapsed, "status": "done",
+                               "verdict": rec.get("verdict"),
+                               "local": rec.get("local_manipulation"),
+                               "order": rec.get("executed_order"),
+                               "expert_calls": rec.get("expert_calls"),
+                               "model_turns": rec.get("model_turns"),
+                               "synthesis_status": rec.get("synthesis_status")})
+                if args.release_mode == "per_sample":
+                    _release()
+                return index, rec, None
+            except Exception as exc:  # noqa: BLE001
+                failure = {"sample_id": sid, "error": f"{type(exc).__name__}: {exc}",
+                           "elapsed_s": round(time.perf_counter() - t0, 3),
+                           "timestamp": datetime.now().isoformat(timespec="seconds")}
+                collector.log({"schema": "perf_session_14156/1", "event": "session_end",
+                               "session_id": sid, "t": time.perf_counter(),
+                               "elapsed_s": failure["elapsed_s"], "status": "failed",
+                               "error": failure["error"]})
+                if args.release_mode == "per_sample":
+                    _release()
+                return index, None, failure
+        finally:
+            backend.session_exit()
 
     try:
         with ThreadPoolExecutor(max_workers=int(args.concurrency)) as pool:
@@ -399,6 +407,11 @@ def main() -> int:
     parser.add_argument("--memory-safe", action=argparse.BooleanOptionalAction,
                         default=True)
     parser.add_argument("--image-cache", action="store_true")
+    parser.add_argument("--preprocess-cache", action="store_true")
+    parser.add_argument("--memory-profile", choices=("auto", "legacy32", "dynamic48"),
+                        default="auto")
+    parser.add_argument("--length-similarity-ratio", type=float, default=2.0)
+    parser.add_argument("--expert-reserve-gb", type=float, default=0.0)
     parser.add_argument("--no-unpadded-attention", action="store_true")
     parser.add_argument("--cache-dir", type=Path, default=BASELINE_CACHE)
     parser.add_argument("--probe-cache", type=Path,
@@ -435,6 +448,10 @@ def main() -> int:
         "batch_window_ms": float(args.batch_window_ms),
         "memory_safe": bool(args.memory_safe),
         "image_cache": bool(args.image_cache),
+        "preprocess_cache": bool(getattr(args, "preprocess_cache", False)),
+        "memory_profile": str(getattr(args, "memory_profile", "auto")),
+        "length_similarity_ratio": float(getattr(args, "length_similarity_ratio", 2.0)),
+        "expert_reserve_gb": float(getattr(args, "expert_reserve_gb", 0.0)),
         "release_mode": args.release_mode,
         "real_experts": bool(getattr(args, "real_experts", False)),
         "arm": args.arm,
