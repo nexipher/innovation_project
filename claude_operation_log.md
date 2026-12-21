@@ -3102,3 +3102,6 @@
 
 
 * **推送尝试记录（2026-12-21 21:14:35）**：§14.165 提交 `dad7f8b8e49995478d5381a50e7ee7ae9ee57a4c` 已在本地 `codex/deep-inference-acceleration` 分支完成；两次 `git push origin codex/deep-inference-acceleration` 均因本机网络访问 GitHub 失败（第一次 `GnuTLS recv error (-110): The TLS connection was non-properly terminated.`；重试 `Failed to connect to github.com port 443 after 129469 ms: Connection timed out`）。当前本地 `origin/codex/deep-inference-acceleration` 仍指向基线 `d52e725cf024985da683865b71436c08601ba33b`，本地 `origin/main` 仍 `da93ce5e7416b7c93cb0b525431eadd08a2e5c17`（未修改/未合并main）；按用户“网络或资源访问问题先汇报、不要自己做”的要求未做额外网络/代理处理，待网络恢复后重试推送并复核。工作区仅剩无关未跟踪 `dataset/benchmark200_v2_preview.zip`。
+
+
+* **推送验证补记（2026-12-21 21:20:04）**：重试 `git push origin codex/deep-inference-acceleration` 成功，远端分支已更新至 `d9104a2e616e968bb801c31066af12db3db45e85`（含实验提交 `dad7f8b8` 与推送记录提交 `d9104a2e`）；`git ls-remote origin main` 校验 `refs/heads/main` 仍为 `da93ce5e7416b7c93cb0b525431eadd08a2e5c17`（未合并/未修改 main）。工作区仅剩无关未跟踪 `dataset/benchmark200_v2_preview.zip`；等待用户复核，不合并 main、不切换正式默认、不启动200图/策略迁移/SFT。
