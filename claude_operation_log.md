@@ -3057,3 +3057,6 @@
 * **涉及/修改文件清单**：修改 `utils/evidence_ledger.py`、`utils/parser.py`、`state_machine/controller.py`、`mllm/qwen_client.py`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；新增 `utils/format_quality.py`、`tests/test_engineering_fixes_14163.py`、`scripts/validate_14163_offline.py`、`scripts/run_14163_validation.py`、`scripts/analyze_validation_14163.py`；实验目录 `sft_data/inference_acceleration_14163_20261221/`（offline/、A_serial、B_vllm_c4_pc_on、analysis/、logs/、expert_cache/、README/run_config/validation_manifest）。
 * **执行结果与验证状态**：离线回归全部完成（16/16会话、30/30FP消除、反例7/7）；真实A/B各12/12、0失败；源码/报告/逐样本CSV/JSON/日志齐全；专项19 passed、定向244 passed、全量1989 passed/6 skipped/2 warnings/74.47s。
 * **置信度或遗留待办（TODO）**：①提交并推送 `codex/deep-inference-acceleration`，校验 origin/main 不变；②等待用户复核，不合并main；③后续仅记录不实施：vLLM Batch Invariance/确定性、原200图扩大对照、§14.145–§14.155有效深判策略整合、新200图独立泛化、SFT与消融；④模型自身语义证据判断问题（水印/强候选/方位/独立synthesis内容、B新Wukong真实区域引用错误、Glide无效标签组合、67476预算耗尽）与后端稳定性问题保留在KNOWN_ISSUES §AC，不被工程修复掩盖。
+
+
+* **推送验证补记（2026-12-21 12:50:07）**：§14.163 提交 `06a6696c508d288b0309bca9dfa40106c1fb27f1` 已推送并校验 `origin/codex/deep-inference-acceleration` 同一 commit；`origin/main` 保持 `da93ce5e7416b7c93cb0b525431eadd08a2e5c17`（本轮未切换/未修改/未合并 main）；工作区仅剩无关未跟踪 `dataset/benchmark200_v2_preview.zip`；按用户要求完成后停止等待复核，不合并 main。
