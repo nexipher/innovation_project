@@ -1101,3 +1101,53 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 3. 整合 §14.145–§14.155 有效深判策略；
 4. 新200图独立泛化评测；
 5. SFT 及后续消融实验。
+
+## AD. §14.164 Batch Invariance 验证与 §14.163 遗留修复后的完整问题清单（2026-12-21，实验分支 `codex/deep-inference-acceleration`，未合 main）
+
+> 保留上文 A–AC 全部历史问题清单与编号；以下按原编号更新 §14.164 后的最新状态，并明确区分 **工程缺陷**、**推理后端稳定性问题**、**模型自身证据判断问题**、**评测治理/待复核问题**。本轮只修复 §14.163 两个指定遗留工程问题（CSV 历史键名、Parser 重复定义）并完成官方 vLLM 0.35.0 Batch Invariance 固定请求验证与 12 图 C/D 重复对照；未修改鉴伪策略/专家权限/证据采纳标准/模型权重/提示词/采样参数/预算（仍调查2048、synthesis1024）、未扩60/200、未SFT、未合 main。
+
+### AD.1 状态总表（按原编号 + 新发现项）
+
+| 原编号 | 问题 | 类别 | 本轮状态 | 最新依据与残余 |
+|---|---|---|---|---|
+| AB-1 | vLLM c4 不可复现自身结果（并发批次/调度/数值路径；Prefix Cache 非根因） | **推理后端稳定性问题** | **部分解决（实验性工程验证；候选待复核）** | vLLM 0.35.0 + RTX4090 官方 `VLLM_BATCH_INVARIANT=1`、FLASH_ATTN（FA2）实测生效：固定请求 BI on 150/150 对 token 全同（off 27/150），12 图 D1–D4（含 D4 逆序）12/12 四轮全部标签/路径/轮次/bbox/原始文本/生成 token 完全一致；C（BI off）仍 0/12 文本全同、标签一致 10/12；未切换正式默认，下一轮 60 图复核 |
+| AB-2 | 确定性后端偏移与 §14.161 退化性质、定位弱点 | **推理后端稳定性问题** | **仍待处理（部分解释）** | D 稳定但固定输出相对 A：verdict 同 11/12、local 同 8/12、joint 同 8/12、order 10/12、bbox 10/12；D local 正确 6/12、bbox IoU 0.1423/hit0.4 低于 A 8/12、0.2743/0.6；12 张样本量小，需 60 图复核 |
+| AB-3 | 截断/重复退化循环（2048 预算下重复段落/周期句） | **工程缺陷+模型生成** | **部分解决（保持）** | §14.163 检测/定向纠正保持；C1–C3 trunc/retry 1–2、D1–D4 均 2/2（退化重复由定向纠正恢复，protocol violations 0，无结构修复内容改动）；模型退化重复倾向仍在，真截断无结构修复恢复，预算/采样未改、未升 4096 |
+| AB-4 | 格式/协议/校验工程缺陷：unclosed 误报多动作、normal裸verdict客户端/控制器不一致、缺闭合完整裁决被拒、重复定义 `validate_tag_structure`、历史 CSV 键名不一致 | **工程缺陷** | **已解决（保持并补齐遗留项）** | 删除 `utils/parser.py` 旧重复定义，保留 `diagnose_format` 实现；`analyze_validation_14163.py` 历史键映射修复、CSV 12行历史列非空；C/D protocol_violations=0、无 unclosed 误报；D Glide 的 vvf 为模型 Uncertain/Tampered 非法组合非 parser 缺陷 |
+| AB-5 | evidence_check 检查器误报：角色绑定、条件假设、阈值比较、同区引用、逗号子句主语丢失 | **工程缺陷** | **部分解决（原指定 FP 保持修复；新发现残余 FP）** | §14.163 修复保持：D1–D4 evidence pass 12/12，C2/C3 pass12/12；**新残余 AD-1**：C1 eb016 报告逗号子句 “且图级异常分数 0.7992”“另有两个响应高于 0.75 的候选” 失去 TruFor 主语触发 `misattributed_value`；模型反馈后纠正 pass_after_correction；为保持对照代码一致本轮未改检查器，待后续修复 |
+| AB-6 | 证据虚构/跨会话污染排除与语义漏检（水印强候选误用、强候选忽略、文本方位矛盾、独立 synthesis 内容） | **模型自身证据判断问题**（工程隔离保持） | **仍待处理** | 未新增语义检查；D 固定输出中 Glide 等模型判断/组合问题仍在；正式评测仍需人工复核 |
+| AB-7 | 首次分歧近边界 token 机制（top1-top2 logprob gap≤0.5nat） | **推理后端稳定性问题** | **部分解决（批不变性路径已消除；偏移机制解释仍保留）** | BI off 固定请求首次分歧 token 位置 min/median/max=1/85/313，配对一致 27/150；BI on 分歧 0；运行时探针确认 SM89 Triton persistent matmul 固定 K 顺序使 linear M1/batch37 逐位相等；固定后端间偏移仍属 AB-2 |
+| AB-8 | 正式评测候选建议（vLLM c4 不作为正式权威；正式仍 A） | **评测治理/待复核** | **部分更新（新增 BI 候选；仍不合 main）** | 正式评测仍用 A Transformers 串行、不合并 main；D（vLLM0.35 BI on）作为下一轮 60 图回归实验候选；需复核准确率/定位/性能/残余 FP；不直接替代 A |
+| AA-1 | 60图性能/显存/评测限制与不具合并条件 | **评测治理/后端** | **仍待处理** | 阶段1 固定请求 BI on 相对 off 单请求墙钟 2.52×/c4 1.89×；12 图 C 总墙钟均值 298.8s，D1–D3 均值 700.7s（BI 开销2.35×总墙钟/2.62×batch，decode2.42×，TTFT0.99×）；D 相对 A 仍 1.32×/batch1.40×（D4 1.50×/1.62×）；60/200 对照仍待后续 |
+| AA-2 | B/C 总体/局部判断能力退化（60图） | **推理后端稳定性问题** | **仍待处理** | 本轮 12 图 D 固定总体10/12、local6/12、both6/12；C 单次 overall11/11/10、local9/8/9；12 图不能替代 60 图结论，60 图 A vs D 待下一轮 |
+| AA-3 | 强专家响应被忽略/规则漂移（41587/026_bird等） | **模型自身证据判断问题** | **仍待处理** | D1–D4 稳定固定输出：41587 Real/Uncertain（A 为 Fake/Tampered），026_bird Fake/Tampered；稳定性提高不自动修复规则漂移 |
+| AA-4 | 空间定位全18编辑图指标下降 | **模型+后端** | **仍待处理** | D 12 子集 bbox IoU 0.1423/hit0.4（C 三轮 .2743/.1423/.1423，hit .6/.4/.4；A .2743/.6）；需 60/200 与策略评估 |
+| AA-5 | 专家调用/LAST CHECK/重试截断/synthesis 质量受后端影响 | **推理后端稳定性+工程** | **部分解决** | BI on 后 D1–D4 专家路径/PIM 3/12、模型轮次、重试/截断(2/2)、synthesis 状态、证据检查状态均 12/12 一致；C 仍路径11/12、轮次6/12、bbox10/12；Glide vvf/synthesis skip 为固定模型组合问题（AD-4） |
+| AA-6 | 报告引用/规则一致性缺陷（B虚构PIM陈述、C阈值/字段误归、水印规则误用等） | **工程缺陷+模型判断** | **部分解决** | §14.163 指定 FP 修复保持；新 AD-1 检查器 FP；水印/强候选/方位/synthesis 语义等模型判断问题仍待处理 |
+| AA-7/AA-8 | 60图性能/显存/评测限制、报告评估与不具合并条件 | **评测治理/后端** | **仍待处理（等待复核）** | 本轮仅固定请求+12图代表验证；未扩 60/200，不合并 main；等待用户复核后按后续 5 项推进 |
+| AD-1 | 新残余证据检查器误报：逗号子句失去专家主语导致 `misattributed_value`（C1 eb016 “0.7992/0.75”） | **工程缺陷** | **待处理（本轮记录，未改检查器）** | 为保持与 §14.163 A/B/C/D 代码一致未修改；原句数值实际属 TruFor raw_metric/候选值比较，纠正后 pass_after_correction；D 未触发但需后续修复 `CLAUSE_SPLIT` 主语继承/比较阈值处理并加回归 |
+| AD-2 | BI on 性能代价：decode/总墙钟 2.3–2.6× 损失；Qwen3-VL-8B 4096 形状未命中 Ada tuned matmul 表使用默认 Triton persistent 配置 | **推理后端稳定性/性能工程** | **仍待处理（性能优化项）** | 阶段1 TTFT 基本持平但 gen time single3.14×/c4 1.91×；12 图 D 总墙钟2.35×/batch2.62× vs C；后续评估 tuned 配置/内核优化，不降低可复现性 |
+| AD-3 | BI 固定输出与 A/B/C 后端间差异（同一输入固定输出不一致） | **推理后端稳定性/行为差异** | **待复核（需60图评估）** | D vs A verdict11/12、local8/12、joint8/12、order10/12、bbox10/12；D vs B verdict9/12/local8/12/joint7/12；不要求跨后端逐字相同，但需评估对准确率/定位影响 |
+| AD-4 | D 固定输出 Glide `Uncertain/Tampered` 非法组合触发 verdict_validation_failed、synthesis skipped_invalid_verdict（1/12） | **模型自身证据判断问题** | **仍待处理** | D1–D4 每轮固定 vvf=1、synthesis完成11/12、skipped_invalid_verdict 1；非格式/BI 缺陷（同输入稳定复现）；A/B 历史上也出现同类模型组合问题，需策略/模型后续处理 |
+| AD-5 | 新环境 FlashInfer cubin 警告（缺 flashinfer-cubin/nvcc/ninja），FLASH_ATTN 与 greedy 不受影响 | **环境依赖（已记录，不阻塞）** | **已确认/记录** | 显式 `--attention-backend FLASH_ATTN` 运行 BI 成功；top-p/top-k sampler 回退不影响 temperature=0 greedy；后续如需 FlashInfer 特性再补依赖 |
+
+### AD.2 本轮已完成/已解决项（按类别）
+
+- **工程缺陷**：①§14.163 遗留 CSV 历史键名映射与重新生成（12 行历史列全部非空、复用已有结果不重推）；②删除 Parser 重复 `validate_tag_structure`，仅保留 `diagnose_format` 统一契约；③新增 `tests/test_engineering_fixes_14164.py` 4 项回归；④固定请求结构修复/重复检测/§14.163 修复在 C/D 中保持有效（protocol violations 0，D 重复退化 2/2 定向纠正恢复）。
+- **后端稳定性（实验性工程验证）**：vLLM 0.35.0 在 RTX4090 SM89 官方 `VLLM_BATCH_INVARIANT=1` 实际生效（探针 + EngineCore env + FLASH_ATTN FA2/63层日志 + 固定请求/Agent 实测）；固定请求 BI on 150/150 对一致、10/10 请求全条件一致；12 图 Agent D1–D4（含 D4 逆序）12/12 全部标签/路径/轮次/bbox/原始文本/生成 token 100% 一致；Prefix Cache（命中约77.5%）与连续批处理 c4 保留；相对 A 串行仍保留 1.32×总墙钟/1.40×batch（D4 1.50×/1.62×）。
+- **模型自身证据判断（已记录未改策略）**：D evidence 12/12 pass 稳定；Glide 固定 vvf1/synthesis skip；41587/局部定位/强候选等模型行为保持并稳定复现；不新增结案检查类型。
+
+### AD.3 仍待处理/待复核问题（按类别）
+
+- **工程缺陷**：AD-1 检查器 `misattributed_value` 残余 FP（逗号子句主语丢失；C1 eb016 pass_after_correction；需后续修复并加回归）；AB-3 模型退化重复倾向仍在（工程定向纠正已恢复）。
+- **推理后端稳定性/性能**：AD-2 BI on decode/总墙钟约2.3–2.6×损失（Ada tuned 表未覆盖 Qwen3-VL-8B 4096 形状，默认 persistent matmul 配置）；AB-2/AD-3 D 固定输出与 A/B/C 差异、local/bbox 低于 A（12 图局部正确6/12 vs A8/12，bbox .1423 vs .2743），需下一轮 60 图复核 AB-1/AB-2/AA-2/AA-4；AB-8 正式默认仍 A 串行，D 仅实验候选。
+- **模型自身证据判断**：AB-6/AA-3/AA-6 水印/自然结构强候选规则、强候选忽略、文本方位/bbox/候选一致性、独立 synthesis 语义检查缺失；AD-4 Glide `Uncertain/Tampered` 非法组合 vvf/synthesis skip（D 四轮固定）；Wukong 等真实未支持局部引用；需后续策略/人工复核。
+- **评测治理/待复核**：本轮仅 12 图代表样本 + 固定请求；未扩 60/200，不合并 main；等待用户复核；正式评测仍保留 A Transformers 串行，不将 D 单次结果直接作为正式权威结论（虽然 D 自身 100% 可复现）。
+
+### AD.4 后续安排（本轮仅记录，不实施）
+
+1. vLLM Batch Invariance / 确定性推理正式化：下一轮 60 图 A 串行 vs D（BI on）回归，复核准确率/定位/证据/耗时；评估 tuned matmul/性能优化与固定输出偏移。
+2. 原 200 图扩大对照（工程修复与 BI 候选稳定后开展 A/B/D 对照，单次波动单独分析）。
+3. 整合 §14.145–§14.155 有效深判策略（筛选、回归、消融，保持现有调查/结案协议）。
+4. 新 200 图独立泛化评测（独立于开发/调参集，评估工程修复、BI 候选与后续策略泛化）。
+5. SFT 及后续消融实验（工程基线、确定性后端与评测口径稳定后开展）。

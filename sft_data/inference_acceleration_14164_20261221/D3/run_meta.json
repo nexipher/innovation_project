@@ -1,0 +1,274 @@
+{
+  "schema": "inference_accel_vllm_run_14160/1",
+  "runtime": "vllm_http",
+  "backend": "vllm_http",
+  "mode": "deep",
+  "concurrency": 4,
+  "arm": "14164_D3",
+  "started_at": "2026-12-21T15:24:43",
+  "samples": [
+    "genimage__Midjourney__303_midjourney_198__q95",
+    "genimage__Wukong__425_wukong_image188__q95",
+    "autosplice__67476__edited",
+    "autosplice__51724__edited",
+    "columbia__canonxt_kodakdcs330_sub_19__authentic",
+    "eb_gen_026_bird__edited",
+    "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+    "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+    "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+    "mnw__Real__DIV2K_valid_HR__0858__q95",
+    "autosplice__41587__edited",
+    "eb_gen_016_letter_style_real__edited"
+  ],
+  "server_url": "http://127.0.0.1:36467",
+  "server_cmd": null,
+  "seed": 0,
+  "log_submit_events": true,
+  "server_startup_s": 0.0,
+  "server_log_info": {},
+  "vllm_version": "0.13.0",
+  "served_model_name": "qwen3-vl-8b",
+  "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+  "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "resolved_model_path": "Qwen/Qwen3-VL-8B-Instruct",
+  "enable_prefix_caching": true,
+  "max_model_len": 65536,
+  "gpu_memory_utilization": 0.78,
+  "max_num_seqs": 4,
+  "max_num_batched_tokens": 8192,
+  "limit_images": 16,
+  "mm_processor_cache_gb": 4.0,
+  "kv_cache_dtype": "auto",
+  "enforce_eager": false,
+  "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14164_20261221/expert_cache/probe_cache.json",
+  "real_experts": false,
+  "env_before": {
+    "time": "2026-12-21 15:24:43 CST",
+    "python": "3.12.3",
+    "platform": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cuda_available": true,
+    "cudnn": 90100,
+    "gpu_nvidia_smi": "NVIDIA GeForce RTX 4090, 49140 MiB, 12501 MiB, 36010 MiB, 8.9",
+    "gpu_props": {
+      "name": "NVIDIA GeForce RTX 4090",
+      "total_memory_mb": 48510.1,
+      "major": 8,
+      "minor": 9,
+      "multi_processor_count": 128,
+      "l2_cache_size": 75497472
+    },
+    "pynvml": true,
+    "transformers": "5.14.0",
+    "PIL": "11.0.0",
+    "cv2": "4.10.0",
+    "flash_attn": null,
+    "vllm": null,
+    "cgroup_memory_limit": "77309411328",
+    "git_commit": "340f077f7f656182df1f8531c00d2fb5beb8911f",
+    "git_branch": "codex/deep-inference-acceleration"
+  },
+  "server_metrics_before": {
+    "available": true,
+    "metrics": {
+      "vllm:num_requests_running": 0.0,
+      "vllm:num_requests_waiting": 0.0,
+      "vllm:num_requests_waiting_by_reason": 0.0,
+      "vllm:kv_cache_usage_perc": 0.0,
+      "vllm:prefix_cache_queries_total": 0.0,
+      "vllm:prefix_cache_hits_total": 0.0,
+      "vllm:external_prefix_cache_queries_total": 0.0,
+      "vllm:external_prefix_cache_hits_total": 0.0,
+      "vllm:mm_cache_queries_total": 0.0,
+      "vllm:mm_cache_hits_total": 0.0,
+      "vllm:num_preemptions_total": 0.0,
+      "vllm:prompt_tokens_total": 0.0,
+      "vllm:generation_tokens_total": 0.0,
+      "vllm:request_success_total": 0.0,
+      "vllm:time_to_first_token_seconds_count": 0.0,
+      "vllm:time_to_first_token_seconds_sum": 0.0,
+      "vllm:request_time_per_output_token_seconds_count": 0.0,
+      "vllm:request_time_per_output_token_seconds_sum": 0.0,
+      "vllm:e2e_request_latency_seconds_count": 0.0,
+      "vllm:e2e_request_latency_seconds_sum": 0.0,
+      "vllm:request_queue_time_seconds_count": 0.0,
+      "vllm:request_queue_time_seconds_sum": 0.0,
+      "vllm:request_prefill_time_seconds_count": 0.0,
+      "vllm:request_prefill_time_seconds_sum": 0.0,
+      "vllm:request_decode_time_seconds_count": 0.0,
+      "vllm:request_decode_time_seconds_sum": 0.0,
+      "vllm:request_num_preemptions_count": 0.0,
+      "vllm:request_num_preemptions_sum": 0.0
+    }
+  },
+  "finished_at": "2026-12-21T15:35:28",
+  "wall_elapsed_s": 644.143,
+  "gpu_summary": {
+    "n": 5078,
+    "interval_s": 0.25,
+    "gpu_util_mean": 98.72,
+    "gpu_util_p50": 100,
+    "gpu_util_p95": 100,
+    "gpu_util_max": 100,
+    "mem_used_mb_mean": 38258.4,
+    "mem_used_mb_max": 38679.1,
+    "mem_total_mb": 49140.0
+  },
+  "n_records": 12,
+  "n_failures": 0,
+  "wall_total_including_server_startup_s": 644.143,
+  "server_metrics_after": {
+    "available": true,
+    "metrics": {
+      "vllm:num_requests_running": 0.0,
+      "vllm:num_requests_waiting": 0.0,
+      "vllm:num_requests_waiting_by_reason": 0.0,
+      "vllm:kv_cache_usage_perc": 0.0,
+      "vllm:prefix_cache_queries_total": 1079098.0,
+      "vllm:prefix_cache_hits_total": 838656.0,
+      "vllm:external_prefix_cache_queries_total": 0.0,
+      "vllm:external_prefix_cache_hits_total": 0.0,
+      "vllm:mm_cache_queries_total": 216.0,
+      "vllm:mm_cache_hits_total": 162.0,
+      "vllm:num_preemptions_total": 0.0,
+      "vllm:prompt_tokens_total": 1079098.0,
+      "vllm:generation_tokens_total": 31401.0,
+      "vllm:request_success_total": 75.0,
+      "vllm:time_to_first_token_seconds_count": 75.0,
+      "vllm:time_to_first_token_seconds_sum": 52.395190715789795,
+      "vllm:request_time_per_output_token_seconds_count": 75.0,
+      "vllm:request_time_per_output_token_seconds_sum": 4.65931983561661,
+      "vllm:e2e_request_latency_seconds_count": 75.0,
+      "vllm:e2e_request_latency_seconds_sum": 2015.9833245277405,
+      "vllm:request_queue_time_seconds_count": 75.0,
+      "vllm:request_queue_time_seconds_sum": 0.001116432249546051,
+      "vllm:request_prefill_time_seconds_count": 75.0,
+      "vllm:request_prefill_time_seconds_sum": 41.59812872670591,
+      "vllm:request_decode_time_seconds_count": 75.0,
+      "vllm:request_decode_time_seconds_sum": 1963.607523886487,
+      "vllm:request_num_preemptions_count": 75.0,
+      "vllm:request_num_preemptions_sum": 0.0
+    }
+  },
+  "server_metrics_wall": {
+    "n": 1248,
+    "vllm:external_prefix_cache_hits_total": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "last": 0.0
+    },
+    "vllm:external_prefix_cache_queries_total": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "last": 0.0
+    },
+    "vllm:kv_cache_usage_perc": {
+      "min": 0.0,
+      "max": 0.48749386954389407,
+      "mean": 0.2606,
+      "last": 0.0755272192251103
+    },
+    "vllm:mm_cache_hits_total": {
+      "min": 0.0,
+      "max": 162.0,
+      "mean": 95.2516,
+      "last": 162.0
+    },
+    "vllm:mm_cache_queries_total": {
+      "min": 0.0,
+      "max": 216.0,
+      "mean": 130.8397,
+      "last": 216.0
+    },
+    "vllm:num_preemptions_total": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "last": 0.0
+    },
+    "vllm:num_requests_running": {
+      "min": 0.0,
+      "max": 4.0,
+      "mean": 3.101,
+      "last": 1.0
+    },
+    "vllm:num_requests_waiting": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "last": 0.0
+    },
+    "vllm:num_requests_waiting_by_reason": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "last": 0.0
+    },
+    "vllm:prefix_cache_hits_total": {
+      "min": 0.0,
+      "max": 838656.0,
+      "mean": 532722.9744,
+      "last": 838656.0
+    },
+    "vllm:prefix_cache_queries_total": {
+      "min": 0.0,
+      "max": 1079098.0,
+      "mean": 674630.5032,
+      "last": 1079098.0
+    },
+    "vllm:request_num_preemptions_bucket": {
+      "min": 0.0,
+      "max": 592.0,
+      "mean": 356.6218,
+      "last": 592.0
+    },
+    "vllm:request_num_preemptions_count": {
+      "min": 0.0,
+      "max": 74.0,
+      "mean": 44.5777,
+      "last": 74.0
+    },
+    "vllm:request_num_preemptions_sum": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "last": 0.0
+    }
+  },
+  "runtime_meta": {
+    "build_pipeline_s": 0.002,
+    "processor_load_s": 3.42
+  },
+  "env_after": {
+    "time": "2026-12-21 15:35:28 CST",
+    "python": "3.12.3",
+    "platform": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cuda_available": true,
+    "cudnn": 90100,
+    "gpu_nvidia_smi": "NVIDIA GeForce RTX 4090, 49140 MiB, 10461 MiB, 38050 MiB, 8.9",
+    "gpu_props": {
+      "name": "NVIDIA GeForce RTX 4090",
+      "total_memory_mb": 48510.1,
+      "major": 8,
+      "minor": 9,
+      "multi_processor_count": 128,
+      "l2_cache_size": 75497472
+    },
+    "pynvml": true,
+    "transformers": "5.14.0",
+    "PIL": "11.0.0",
+    "cv2": "4.10.0",
+    "flash_attn": null,
+    "vllm": null,
+    "cgroup_memory_limit": "77309411328",
+    "git_commit": "340f077f7f656182df1f8531c00d2fb5beb8911f",
+    "git_branch": "codex/deep-inference-acceleration"
+  },
+  "gpu_samples_file": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14164_20261221/D3/gpu_samples.jsonl"
+}

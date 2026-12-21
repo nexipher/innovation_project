@@ -25,6 +25,13 @@ EXP_163 = ROOT / "sft_data/inference_acceleration_14163_20261221"
 EXP_162 = ROOT / "sft_data/inference_acceleration_14162_20261221"
 EXP_161 = ROOT / "sft_data/inference_acceleration_14161_20261220"
 OUT = EXP_163 / "analysis"
+HISTORICAL_RUN_KEYS = {
+    "A0": "A0_14161",
+    "B0": "B0_14161",
+    "B1": "B1_14162",
+    "B2": "B2_14162",
+    "B3": "B3_14162",
+}
 
 
 def load_json(path, default=None):
@@ -428,10 +435,10 @@ def main() -> int:
                 "category": row["category"],
                 "truth_overall": row["truth_overall"],
                 "truth_local": row["truth_local"],
-                **{f"{rid}_verdict": o.get(rid, {}).get("verdict")
-                   for rid in ("A0", "B0", "B1", "B2", "B3")},
-                **{f"{rid}_local": o.get(rid, {}).get("local_manipulation")
-                   for rid in ("A0", "B0", "B1", "B2", "B3")},
+                **{f"{col}_verdict": o.get(HISTORICAL_RUN_KEYS[col], {}).get("verdict")
+                   for col in ("A0", "B0", "B1", "B2", "B3")},
+                **{f"{col}_local": o.get(HISTORICAL_RUN_KEYS[col], {}).get("local_manipulation")
+                   for col in ("A0", "B0", "B1", "B2", "B3")},
                 "new_A_verdict": na.get("verdict"),
                 "new_A_local": na.get("local_manipulation"),
                 "new_B_verdict": nb.get("verdict"),

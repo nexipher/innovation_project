@@ -436,54 +436,6 @@ class Parser:
         calls, _verdicts, unclosed, _stripped = cls._scan_top_level(text)
         return not unclosed and bool(calls)
 
-    @classmethod
-    def validate_tag_structure(cls, text: str, protocol_mode: str = "normal"
-                               ) -> Tuple[bool, str]:
-        """
-        Validate that the output contains the minimum required tag structure.
-
-        ``protocol_mode='normal'`` is the ordinary decision turn: it requires
-        planning/reasoning and exactly one top-level call or verdict.
-        ``protocol_mode='final'`` is a closing/verdict-rewrite turn: it requires
-        one verdict, permits a short reasoning block, and also accepts a
-        structurally complete bare verdict.  It never permits a tool call.
-
-        Returns:
-            (is_valid, error_message). is_valid=False means the output
-            is malformed and should trigger a format-correction feedback loop.
-        """
-        has_planning = cls.parse_planning(text) is not None
-        has_reasoning = cls.parse_reasoning(text) is not None
-        action = cls.protocol_action(text)
-
-        if action["violation"] == "unclosed_output":
-            return False, "存在未闭合的 <planning>/<reasoning>/<verdict>，请补全后重新输出。"
-        if action["violation"] == "multiple_verdicts":
-            return False, "同一轮出现多个顶层 <verdict>，每轮只能输出一个结论。"
-        if action["violation"] == "multiple_calls":
-            return False, "同一轮出现多个顶层 <call_*>，每轮只能调用一个专家。"
-        if action["violation"] == "call_and_verdict":
-            return False, "同一轮不能同时输出 <call_*> 和 <verdict>，请只输出一个动作。"
-
-        if protocol_mode == "final":
-            if action["calls"]:
-                return False, ("结案/重写裁决轮只接受 <verdict>，"
-                               "不接受 <call_*> 或专家调用。")
-            if not action["verdict"]:
-                return False, ("结案/重写裁决轮缺少 <verdict>；"
-                               "请输出简短的 <reasoning> 和完整 <verdict>，"
-                               "也接受结构完整的裸 <verdict>。")
-            return True, ""
-
-        if protocol_mode != "normal":
-            return False, f"未知输出协议模式：{protocol_mode}"
-        # Must have at least a planning block (first turn) OR reasoning (later turns)
-        if not has_planning and not has_reasoning:
-            return False, "缺少 <planning> 或 <reasoning> 标签，请按 SOP 格式输出。"
-        if not action["calls"] and not action["verdict"]:
-            return False, "缺少 <verdict> 或 <call_*> 标签，请输出判定结论或调用法证专家。"
-        return True, ""
-
     # ------------------------------------------------------------------
     # §14.163: format diagnosis, structural repair, retry taxonomy
     # ------------------------------------------------------------------

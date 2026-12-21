@@ -1,6 +1,6 @@
 # §14.163 真实推理验证对照报告（12 张代表样本）
 
-- generated_at: 2026-12-21T12:46:38
+- generated_at: 2026-12-21T13:43:05
 - runs_present: {'A0_14161': 12, 'B0_14161': 12, 'B1_14162': 12, 'B2_14162': 12, 'B3_14162': 12, 'A_14163': 12, 'B_14163': 12}
 
 ## 1. 分轮汇总指标
@@ -72,6 +72,6 @@
 
 ## 6. 墙钟与缓存指标
 
-- progress: {'B_vllm_c4_pc_on': {'stage': 'B_vllm_c4_pc_on', 'started_at': '2026-12-21T12:39:33', 'status': 'completed', 'manifest': '/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14163_20261221/validation_manifest.json', 'samples_n': 12, 'returncode': 0, 'wall_s': 297.876, 'batch_elapsed_s': 297.876, 'cold_start_s': 46.127, 'service_wall_s': 344.003, 'total_wall_s': 344.1, 'finished_at': '2026-12-21T12:45:18', 'n_records': 12, 'n_failures': 0, 'ok': True}}
+- progress: {'A_serial': {'stage': 'A_serial', 'started_at': '2026-12-21T12:23:21', 'status': 'completed', 'manifest': '/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14163_20261221/validation_manifest.json', 'samples_n': 12, 'returncode': 0, 'wall_s': 921.75, 'batch_elapsed_s': 915.875, 'finished_at': '2026-12-21T12:38:42', 'n_records': 12, 'n_failures': 0, 'ok': True}, 'B_vllm_c4_pc_on': {'stage': 'B_vllm_c4_pc_on', 'started_at': '2026-12-21T12:39:33', 'status': 'completed', 'manifest': '/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14163_20261221/validation_manifest.json', 'samples_n': 12, 'returncode': 0, 'wall_s': 297.876, 'batch_elapsed_s': 297.876, 'cold_start_s': 46.127, 'service_wall_s': 344.003, 'total_wall_s': 344.1, 'finished_at': '2026-12-21T12:45:18', 'n_records': 12, 'n_failures': 0, 'ok': True}}
 - B group_meta: {'started_at': '2026-12-21T12:39:33', 'finished_at': '2026-12-21T12:45:18', 'cold_start_s': 46.127, 'service_wall_s': 344.003, 'total_wall_s': 344.1, 'seed': 0, 'concurrency': 4, 'enable_prefix_caching': True, 'max_new_tokens_investigation': 2048, 'max_new_tokens_synthesis': 1024}
 - Prefix Cache hit ratio (server counters): 0.7837 (816224/1041519)
