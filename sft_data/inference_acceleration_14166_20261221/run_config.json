@@ -177,6 +177,117 @@
   ],
   "analysis_script": "scripts/analyze_14166_200.py (to be generated after runs)",
   "execution": {
-    "status": "pending"
+    "status": "completed",
+    "started_at": "2026-12-21T21:49:39",
+    "finished_at": "2026-12-22T05:27:31",
+    "groups": {
+      "A": {
+        "started_at": "2026-12-21T21:49:43",
+        "finished_at": "2026-12-22T02:13:39",
+        "status": "completed",
+        "records_n": 200,
+        "failures_n": 0,
+        "total_wall_s": 15836.123,
+        "batch_wall_s": 15832.631,
+        "cold_start_s": null,
+        "model_load_s": 8.81,
+        "pipeline_build_s": 0.004,
+        "gpu_summary": {
+          "n": 62917,
+          "interval_s": 0.25,
+          "gpu_util_mean": 93.11,
+          "gpu_util_p50": 96,
+          "gpu_util_p95": 100,
+          "gpu_util_max": 100,
+          "mem_used_mb_mean": 22705.8,
+          "mem_used_mb_max": 29317.1,
+          "mem_total_mb": 49140.0
+        },
+        "batch_wall_s_by_batch": [
+          4160.358,
+          3773.955,
+          3726.417,
+          4171.901
+        ],
+        "commit_at_group_completion": "9ffe9547"
+      },
+      "C": {
+        "started_at": "2026-12-22T02:13:51",
+        "finished_at": "2026-12-22T03:16:46",
+        "status": "completed",
+        "records_n": 200,
+        "failures_n": 0,
+        "total_wall_s": 3772.975,
+        "batch_wall_s": 3733.781,
+        "cold_start_s": 37.06,
+        "model_load_s": null,
+        "pipeline_build_s": null,
+        "gpu_summary": {
+          "n": 15018,
+          "interval_s": 0.25,
+          "gpu_util_mean": 97.89,
+          "gpu_util_p50": 100,
+          "gpu_util_p95": 100,
+          "gpu_util_max": 100,
+          "mem_used_mb_mean": 39475.6,
+          "mem_used_mb_max": 40277.1,
+          "mem_total_mb": 49140.0
+        },
+        "batch_wall_s_by_batch": [
+          917.849,
+          974.186,
+          915.832,
+          920.532
+        ],
+        "commit_at_group_completion": "9a13d393"
+      },
+      "D": {
+        "started_at": "2026-12-22T03:17:34",
+        "finished_at": "2026-12-22T05:25:52",
+        "status": "completed",
+        "records_n": 200,
+        "failures_n": 0,
+        "total_wall_s": 7695.762,
+        "batch_wall_s": 7642.629,
+        "cold_start_s": 50.077,
+        "model_load_s": null,
+        "pipeline_build_s": null,
+        "gpu_summary": {
+          "n": 30571,
+          "interval_s": 0.25,
+          "gpu_util_mean": 98.78,
+          "gpu_util_p50": 100,
+          "gpu_util_p95": 100,
+          "gpu_util_max": 100,
+          "mem_used_mb_mean": 39521.4,
+          "mem_used_mb_max": 40187.1,
+          "mem_total_mb": 49140.0
+        },
+        "batch_wall_s_by_batch": [
+          1939.968,
+          1873.795,
+          1771.425,
+          2050.557
+        ],
+        "commit_at_group_completion": "372f24c7"
+      }
+    },
+    "sessions_completed": 600,
+    "failures_n": 0,
+    "orchestrator_state_status": "completed",
+    "notes": [
+      "A group orchestrator git commit initially failed because logs/ is gitignored; A results committed manually as 9ffe9547 with explicit .gitignore negation for this experiment logs and script run_14166_all.py patched to git add -f.",
+      "C group push succeeded at 2026-12-22T03:17:30 CST (4a0d211f..9a13d393), covering A and C commits.",
+      "D group push at 05:27:31 CST failed with GnuTLS network error; local commit 372f24c7 retained; final docs commit and push retried before delivery.",
+      "Evidence checker version fixed at bb01f818 throughout all 600 sessions (no in-run modifications). A/C/D evidence_check non-pass sessions 6/6/4 (failed 4/4/3, pass_after_correction 2/2/1); mostly residual threshold-wording/field heuristic false positives, recorded in KNOWN_ISSUES."
+    ],
+    "analysis": {
+      "script": "scripts/analyze_14166_200.py",
+      "generated_at": "2026-12-22T05:31:38",
+      "report": "analysis/EXPERIMENT_REPORT.md",
+      "paired_tests": "analysis/paired_stats.json",
+      "case_attribution": "analysis/case_attribution_stats.json",
+      "per_image": "analysis/per_image.csv/json"
+    }
   }
 }

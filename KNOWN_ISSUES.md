@@ -1213,3 +1213,33 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 3. 评估BI decode内核/配置优化（保持batch invariance与可复现性），目标缩小1.76×与3.81×之间的性能差距。
 4. 策略/模型侧后续单独讨论：未测局部结案（AE-1）、强证据未采纳（AE-4）、Glide vvf/语义检查；暂不改鉴伪策略。
 5. 仍保留：§14.145–§14.155有效策略整合、新200图独立泛化、SFT及消融后续路线，待用户复核后决定；不自动执行、不合main、不切默认。
+
+## AF. §14.166 AD-1修复后原200图 A/C/D 深判完整对照问题清单（2026-12-22，实验分支 `codex/deep-inference-acceleration`，未合 main）
+
+> 本轮完成 §14.166：AD-1 修复（commit `bb01f818`）→ 原 §14.142 固定200图 A/C/D 各200次完整深判（共600会话，0推理失败/0服务异常/0OOM）→ H1(§14.112)/H2(§14.142)/A/C/D五组与历史七组扩展分析。历史问题清单（A–AE）完整保留于上；本节仅追加本轮状态与新增问题，不删改历史项。实验目录 `sft_data/inference_acceleration_14166_20261221/`，报告 `analysis/EXPERIMENT_REPORT.md`。
+
+### AF.1 本轮已完成/已解决项
+
+- **AD-1修复（历史案例）**：`utils/evidence_ledger.py` 修复逗号/顿号子句专家主语更新、候选列表保护、括号解释性候选不缩窄范围、合法强档阈值比较（含未达/未及/不满足等）识别；新增 `tests/test_engineering_fixes_14166.py` 5项（含真实虚构/错误专家/错误候选/非法阈值反例）；`validate_14163_offline.py` 30/30 FP消除、0 unresolved；全量 `pytest -q` 1998 passed, 6 skipped, 2 warnings（72.61s）。§14.164 C1 eb016、§14.165 C1 MNW0814/SD15 等历史 trace 误报消除。
+- **历史200图核对**：确认 H1(§14.112) 与 H2(§14.142) 实际使用同一锁定 `samples_200.json`（200/200 sample_id/顺序/真值一致；`base200_20261130_autonomous`为无关旧dev集）。H1/H2 原始 raw 统计保留，不重跑历史模型；H1无独立 natural_report_v3 synthesis/强候选审计字段（N/A），1条local=None按Uncertain弃权统一口径。
+- **输入/缓存恢复**：main缺失的40 MNW+40 Columbia图和20 Columbia masks已从 git `fc30a6d8` 原样恢复（100文件，39MB）；PROBE缓存200/200与H2 probe_score精确一致；TruFor/PIM共享缓存200/200 key命中（权重/recipe校验见 `expert_cache/verification.json`）；A/C/D共享同一测量，仅模型推理/专家选择/裁决各自独立。
+- **完整运行**：A(Transformers串行c1/per_sample/无Prefix Cache)/C(vLLM0.35 c4 BI off)/D(vLLM0.35 c4 BI on) 均200/200、0失败；A总墙钟15836.123s（批15832.631s/模型加载8.81s），C 3772.975s（冷37.06s/批3733.781s/4.197×总加速），D 7695.762s（冷50.077s/批7642.629s/2.058×总加速）。报告/进度/逐图/配对/行为/性能/案例已生成。
+- **运维修复**：orchestrator 在A组首次 `git add -A` 因 `.gitignore` 的 `logs/` 失败（已存 staged 文件但未commit）；人工补丁 `.gitignore` 仅反忽略本轮实验 logs、`scripts/run_14166_all.py` 改 `git add -A -f`，手动提交A `9ffe9547`；C提交`9a13d393`连同A一起推送成功；D提交`372f24c7`因GnuTLS网络失败保留本地，最终文档提交时再次重试推送。未影响600会话运行。
+
+### AF.2 新发现问题（按类别）
+
+- **工程缺陷/检查器边界（AF-1，新，未在运行中修复）**：600会话证据检查非pass 16例（A6/C6/D4；failed A4/C4/D3，pass_after_correction A2/C2/D1；finding kinds含unsupported_rule_threshold、fabricated_value、misattributed_value、structured_region_citation、fabricated_expert_result；label_report_conflict finding=0，verdict_validation_failed=0，budget_exhausted=0）。多数为AD-1同类但不同措辞/字段口径的检查器误报：`该区域响应接近阈值（0.580）`、`平均响应均未达到强档（0.75）`、`局部TruFor分数低于阈值（0.4109）`、`未达到强同区可靠性（0.60）`、`PROBE工具返回极低AI生成概率（0.0001）`等；个别structured_region_citation为引用区域无结构化对齐。多数未改变最终标签但触发控制器纠错/失败重试。为保持A/C/D同一检查器版本未运行中修改；后续如要求零残余误报需单独补边界豁免并回归。
+- **推理后端/性能（AF-2）**：①C(BI off)总加速4.20×/批4.24×且Prefix命中~76.45%，GPU均值97.89%、峰值显存40277MB、KV max63.6%、并发4/4、队列均值3.1ms、0抢占，但历史§14.162/§14.164/§14.165与本轮均确认不可复现（C1/C2 60图总体标签49/60、raw/token0/60；旧0.13三轮37.5%；固定请求BI off token27/150=18%；本轮C相对A/D有26例A=D≠C且与D共享21例C=D≠A），不能作正式权威。②D(BI on)2.06×，历史复现性100%（§14.164 12图4轮/§14.165 D2逆序12/12）但本轮A→D存在确定性固定输出偏移（27总体标签/74局部标签/26 bbox改变；113/115变化样本首调prompt一致call0即分歧），200图总体-1pp(p=.824,CI[-5.5,+3.5]pp)/局部-1.5pp(p=.804,CI[-9.5,+6.5]pp)不显著但CI含潜在下降，定位bbox .360→.332/hit .50→.45略低；本轮未对D200图重复验证自身重复。③D decode吞吐显著低于C（15.63 vs35.26 tok/s；BI数值固定代价），总墙钟约C 2.04×；峰值显存C/D约40.2GB高于A29.3GB，KV max D67.9%。④1000图缓存口径估算A21.98h/C5.20h/D10.63h；按实际测过专家子集加在线专家冷测量粗估A24.32h/C7.53h/D12.97h（§14.142专家冷测量200图1750.1s=2.43h/1000图，粗估非并发/硬件差异）。
+- **模型自身证据判断（AF-3 强证据否决，核心）**：真编辑60中强候选存在A30/C32/D31/H2 31，强候选未采纳A6/C9/D8/H2 7（H1无审计字段）；TruFor高响应高可靠子集n=57真编辑31仅检出A24(77.4%)/D23/C21/H222；TruFor&PIM同区双专家高响应n=109真编辑50仅检出A33/D28/C28/H231。报告以“原图内容自然/无具体结构解释/水印非内容/无明显可见编辑”否决强证据（案例 autosplice__71618__edited、eb_gen_111_sawfish__edited、eb_gen_018_letter_style_real__edited、eb_gen_043_letter_style_painting__edited、columbia__nikond70_canonxt_sub_07__edited等），部分水印/自然解释可能符合既有规则，但整体显著压低真编辑召回。
+- **模型自身证据判断（AF-4 局部弃权/准确率）**：A/C/D局部正确130/128/127(.650/.640/.635)，编辑Tampered35/29/30(/60,Recall.583/.483/.500)，未编辑FP10/13/8(/140)，编辑弃权6/15/12，未编辑局部弃权35/28/35(/140=25%/20%/25%)；历史固定双D_fixed_dual局部正确150、local acc .75、未编辑弃权12/140，故当前Agent局部准确率低于固定双主要因未编辑过度Uncertain与编辑召回不足，不是测量未覆盖（局部覆盖A/C/D 200/200=100%）。
+- **模型自身证据判断（AF-5 定位）**：全部编辑60，A/C/D bbox IoU .360/.3355/.3320、mask IoU .3233/.2996/.2908、hit .500/.433/.450，低于H2 .3833/.3446/.5167；真Tampered定位bbox .6035/.6941/.6640、hit .8286/.8966/.9000；Uncertain保留检测框几乎不保留（有框n/Uncertain编辑n：A1/6、C0/15、D0/12；未编辑Uncertain保留框样本A3、C0、D0）；generated_base_edited local acc A.35/C.25/D.35、bbox .1138/.1338/.1704、hit .15/.15/.25，为定位最弱类别；real_base_edited bbox .483/.436/.413、hit .675/.575/.55。
+- **模型自身证据判断（AF-6 PIM复核收益有限）**：PIM仅在TruFor后第三位调用（A22/C17/D18/H2 24/H1 134样本，均100% after_trufor），调用子集为困难/模糊样本，整体正确率A 54.5%/C47.1%/D72.2%/H2 37.5%；H2 pre/post仅2例局部改变（均为Real/Not tampered真实未编辑最终由Uncertain/其他→Not tampered，0例verdict改变）；A/C/D未导出pre/post字段，无法精确归因净挽回/误报，但调用子集未显示系统性漏检挽回。额外PIM调用未改善强候选采纳（强未采纳A6/C9/D8）。
+- **模型自身证据判断（AF-7 难例与总体）**：A/C/D总体正确162/156/160，Real FP8/10/7(/80=10%/12.5%/8.75%)，Fake→Real14/17/18(/120=11.7%/14.2%/15%)，总体弃权16/17/15；EditBench overall23/24/26(/40=.575/.60/.65)、local19/16/16(.475/.40/.40)；AutoSplice overall30/29/26(.75/.725/.65)、local21/19/24(.525/.475/.60)；generated_base_edited overall12/12/14(/20=.60/.60/.70)、local7/5/7(.35/.25/.35)；纯生成overall49/49/50(/60=.817/.817/.833)、local34/39/35。独立synthesis完成A/C/D均200/200（100%），但内容语义一致性/证据引用一致性未自动判定（H1无独立synthesis N/A）。
+- **评测治理/可比性（AF-8）**：①H1/H2旧硬件/旧Base/旧prompt（H1无独立synthesis）与当前A/C/D不可完全归因工程/后端；H2→A总体+6pp(p=.029)显著、H1→A+3pp(p=.286)不显著、局部/联合/空间均不显著。②200图样本量下配对CI较宽（总体±3.5-5.5pp、局部±6.5-9.5pp），不显著≠等价；C单次、D单次本轮均不能替代重复性验证。③历史七组 A_probe/B_trufor/C_pim 任务能力不同（单专家无总体或local）、B_trufor local为图级分数阈值口径非Agent裁决，字段N/A；历史耗时RTX4080 SUPER/fresh cache与当前RTX4090/共享缓存分开。④H1/H2 per-image旧导出缺强候选审计/重复退化字段（N/A）；H1 1条local=None已统一记Uncertain；缓存TruFor/PIM与H2 per_image数值有微小量化差（TruFor≤3.2e-4/PIM≤3.1e-5），A/C/D共享完全相同缓存。⑤未跟踪的`dataset/benchmark200_v2_preview.zip`未使用未改动；未合并main、未切换正式默认、未迁入§14.145–§14.155、未做新200图/SFT。
+
+### AF.3 建议（待用户复核，不自动执行）
+
+- 正式科研评测默认保持 **A**；若接受D相对A固定输出偏移（且声明为不同后端变体），D（强制BI on、2.06×加速、历史可复现）可作为可复现vLLM候选；C仅限日常开发探索/筛选，不作正式权威。
+- §14.163工程修复+AD-1：建议带已知残余检查器措辞误报说明合并main，或先补修阈值措辞边界使证据检查零残余后再合；vLLM后端若要合main，仅以可选、默认关闭、强制BI on形式，不替换A正式默认。
+- 策略优化优先：局部强证据采纳/融合（避免肉眼/自然外观/水印轻率否决）＞未编辑局部弃权校准（对齐固定双低弃权但要区分真实不确定）＞定位/bbox与Uncertain保留框＞PIM复核门控/价值＞generated_base_edited/EditBench/AutoSplice难例；并修复残余检查器FP与synthesis语义核查。
+- 后续需按用户复核决定：是否扩更多样本/重复D全量验证等价边界、是否接受D作为正式加速后端、是否开展§14.145–§14.155策略迁移/新200图独立泛化/SFT；本轮均未做。
