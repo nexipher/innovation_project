@@ -115,7 +115,7 @@ def commit_push_group(exp: Path, group: str, push_timeout_s: float = 240.0):
             "scripts/run_14166_vllm_group.py",
             "scripts/progress_14166.py",
         ]
-    r = subprocess.run(["git", "add", "-A", *paths], cwd=str(ROOT),
+    r = subprocess.run(["git", "add", "-A", "-f", *paths], cwd=str(ROOT),
                        capture_output=True, text=True)
     if r.returncode != 0:
         log({"group": group, "stage": "git_add", "ok": False,
