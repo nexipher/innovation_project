@@ -1,0 +1,182 @@
+{
+  "schema": "inference_accel_166_config/1",
+  "purpose": "§14.166 先修复AD-1证据检查器误报，再使用§14.142原200图开展A/C/D三组深判完整对照，结合H1(§14.112)与H2(§14.142)及历史七组横向分析，确定后续正式深判推理后端",
+  "created_at": "2026-12-21T21:49:17",
+  "branch": "codex/deep-inference-acceleration",
+  "base_commit": "4a0d211f8eac5c6212659c4e23a633d19df0a447",
+  "ad1_fix_commit": "bb01f818",
+  "boundary": "仅修复AD-1检查器逗号子句主语/专家归属/数值字段绑定；其他鉴伪策略/控制器规则/提示词/权重/预算不变；使用原§14.142 200图，不使用benchmark200_v2_preview.zip；不合并main、不切换正式默认、不开展新200图/策略迁移/SFT。",
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "dtype": "bfloat16",
+    "sampling": "greedy temperature=0 top_p=1",
+    "inference_mode": "non-thinking",
+    "max_new_tokens": {
+      "investigation": 2048,
+      "synthesis": 1024
+    }
+  },
+  "environment": {
+    "formal_env_A": "Python3.12.3 torch2.5.1+cu124 transformers5.14.0",
+    "vllm_env_C_D": "/root/autodl-tmp/vllm_env_14164 (vLLM 0.35.0, torch2.14.0+cu130, transformers5.25.1)",
+    "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+    "gpu": "RTX 4090 48GB SM89, driver595.71.05 CUDA13.2",
+    "vllm_env_reference": "sft_data/inference_acceleration_14165_20261221/environment_report_14165.json"
+  },
+  "samples": {
+    "source": "sft_data/base200_full_comparison_14142_20261216/samples_200.json (byte-identical copy)",
+    "manifest": "samples_200.json",
+    "sha256": "1801031be2e1adbec25791d515ab97c206bcb782e7aed012ee197b34eb25c284",
+    "n": 200,
+    "datasets": {
+      "GenImage": 40,
+      "MNW": 40,
+      "AutoSplice": 40,
+      "Columbia": 40,
+      "EditBench": 40
+    },
+    "overall_truth": {
+      "Real": 80,
+      "Fake": 120
+    },
+    "categories": {
+      "pure_generated": 60,
+      "real_base_edited": 40,
+      "generated_base_edited": 20,
+      "unedited_total": 140,
+      "local_tampered": 60
+    },
+    "batches": [
+      {
+        "batch": 1,
+        "file": "samples_batch1.json",
+        "sha256": "1387cc5298b3d117028d0203c99674a9a5a63471ff42619e1250786818f25ae2",
+        "range": "1-50",
+        "first": "genimage__ADM__332_adm_153__q95",
+        "last": "eb_gen_098_bird__edited"
+      },
+      {
+        "batch": 2,
+        "file": "samples_batch2.json",
+        "sha256": "fa625aadc1a03e9ae9cc7907e6d3fe5b2882d572f02b6e3ad2a1b52724cbeb5e",
+        "range": "51-100",
+        "first": "genimage__ADM__474_adm_91__q95",
+        "last": "eb_gen_099_monkey__edited"
+      },
+      {
+        "batch": 3,
+        "file": "samples_batch3.json",
+        "sha256": "164719bfc426eaa7a95c146bc0f1d86fed61730ab2ea25896ff095193b0128ec",
+        "range": "101-150",
+        "first": "genimage__ADM__624_adm_7__q95",
+        "last": "eb_gen_111_sawfish__edited"
+      },
+      {
+        "batch": 4,
+        "file": "samples_batch4.json",
+        "sha256": "010a4a151d960f66afb3dbbb481177ab021094083c590faeb3d7a7601fd1f88d",
+        "range": "151-200",
+        "first": "genimage__BigGAN__276_biggan_00035__q95",
+        "last": "eb_gen_117_letter_style_outdoor__edited"
+      }
+    ],
+    "inputs_note": "main worktree missing 40 MNW+40 Columbia images and 20 columbia masks; restored byte-identically from git commit fc30a6d8 (historical §14.142 raw data commit) into sft_data/five_dataset_200_20261208/inputs/; 200 images and 60 masks verified present."
+  },
+  "expert_cache": {
+    "probe_cache": "expert_cache/probe_cache.json",
+    "probe_cache_sha256": "9ad7f029c3cc438b67514e6ece3280a5179edc0e17e6d5738b455d474ef80bb8",
+    "probe_cache_source": "§14.142 batch1-4 experts/probe_cache.json from git commit fc30a6d8 merged in manifest order; 200/200 present; raw_metric equals H2 per_image probe_score 200/200",
+    "trufor_pim_cache_dir": "sft_data/five_dataset_200_20261208/cache",
+    "verification": "expert_cache/verification.json",
+    "policy": "A/C/D share identical shared expert measurements (probe cache + trufor_raw/pim_raw); experts only read when model actively calls; each group independent model inference/selection/verdict/synthesis."
+  },
+  "groups": {
+    "A": {
+      "runtime": "baseline",
+      "concurrency": 1,
+      "release_mode": "per_sample",
+      "prefix_cache": false,
+      "batches": "4 batches in one process, model loaded once, batch1-4 50 each"
+    },
+    "C": {
+      "runtime": "vllm_http",
+      "vllm_version": "0.35.0",
+      "VLLM_BATCH_INVARIANT": "0",
+      "concurrency": 4,
+      "enable_prefix_caching": true,
+      "attention_backend": "FLASH_ATTN",
+      "fresh_server_per_group": true,
+      "batches": "four consecutive 50-image batches on one fresh server"
+    },
+    "D": {
+      "runtime": "vllm_http",
+      "vllm_version": "0.35.0",
+      "VLLM_BATCH_INVARIANT": "1",
+      "concurrency": 4,
+      "enable_prefix_caching": true,
+      "attention_backend": "FLASH_ATTN",
+      "fresh_server_per_group": true,
+      "batches": "four consecutive 50-image batches on one fresh server"
+    }
+  },
+  "shared_vllm_config": {
+    "gpu_memory_utilization": 0.78,
+    "max_model_len": 65536,
+    "max_num_batched_tokens": 8192,
+    "max_num_seqs": 4,
+    "limit_images": 16,
+    "mm_processor_cache_gb": 4.0,
+    "seed": 0,
+    "attention_backend": "FLASH_ATTN",
+    "enable_prefix_caching": true
+  },
+  "schedule": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+  ],
+  "expected_sessions": 600,
+  "history": {
+    "H1": {
+      "name": "§14.112 历史自主深判",
+      "source": "sft_data/base200_full_comparison_14142_20261216/reference_14112/{per_image.json,summary.json}",
+      "manifest": "same locked samples_200.json (sample_id/order/truth identical 200/200)",
+      "config_note": "old base 176b0368, RTX4090, deep prompt 40758 chars/1024 tokens, no independent natural_report_v3 synthesis; reused without rerun"
+    },
+    "H2": {
+      "name": "§14.142 正式main自主深判 G_auto_deep",
+      "source": "sft_data/base200_full_comparison_14142_20261216/{per_image.json,summary.json}",
+      "config_note": "main 5d8e603a, deep prompt 44569 chars/2048 + independent synthesis1024, v2.1_corrected_ba scoring; reused without rerun"
+    },
+    "seven_groups_14142": [
+      "A_probe",
+      "B_trufor",
+      "C_pim",
+      "D_fixed_dual",
+      "E_fixed_triple",
+      "F_fast",
+      "G_auto_deep"
+    ]
+  },
+  "runner": "scripts/run_14166_all.py (orchestrates baseline_group/vllm_group, progress after each batch, sample-level resume, group commit/push with push-failure tolerance)",
+  "progress_files": [
+    "progress.md",
+    "progress.json",
+    "stage_stats.csv",
+    "stage_stats.json"
+  ],
+  "analysis_script": "scripts/analyze_14166_200.py (to be generated after runs)",
+  "execution": {
+    "status": "pending"
+  }
+}
