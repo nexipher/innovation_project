@@ -3035,3 +3035,6 @@
 * **涉及/修改的文件清单**：新增 `scripts/run_14162_repeats.py`、`scripts/run_14162_factor.py`、`scripts/analyze_stability_14162.py`、`scripts/analyze_factor_14162.py`、`scripts/audit_truncation_14162.py`、`scripts/audit_evidence_14162.py`、`scripts/replay_14162_common.py`、`scripts/replay_truncation_budget_14162.py`、`scripts/replay_divergence_14162.py`、`tests/test_analyze_accel_14162.py`；修改 `mllm/vllm_client.py`（默认关闭的提交事件日志/t_submit）、`scripts/run_vllm_14160.py`（`--seed`默认0、`--log-submit-events`、run_meta记录）、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；实验目录 `sft_data/inference_acceleration_14162_20261221/`（251MB，B1–B3+factor+analysis+回放outputs）。
 * **执行结果与验证状态**：B1–B3 40/40×3、factor 9轮5/5均0失败；所有回放完成（2048/4096回放原始输出和固定前缀logprob JSON/MD齐全）；专项9 passed；全量1970 passed,6 skipped,2 warnings in73.65s；报告/子报告/逐图CSV/JSON/证据审计代码定位/README/run_config齐全。
 * **置信度或遗留待办（TODO）**：①分支提交与推送验证见后续补记；②按用户要求完成诊断后停止等待复核，不合并main，不开展策略修改/SFT/真实在线专家60/新200图；③后续修复建议见KNOWN_ISSUES §AB与report§6.3/§7。
+
+
+* **推送验证补记（2026-12-21 11:23:03 CST）**：§14.162 提交 `ba951aac88088cca169710f5740155441d9121e8` 已推送并校验 `origin/codex/deep-inference-acceleration` 同一 commit；`origin/main` 保持 `da93ce5e7416b7c93cb0b525431eadd08a2e5c17`（本轮未切换/未修改/未合并 main）；工作区仅剩无关未跟踪 `dataset/benchmark200_v2_preview.zip`；按用户要求诊断完成后停止等待复核，不合并 main。
