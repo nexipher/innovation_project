@@ -39,6 +39,15 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 SENTENCE_SPLIT = re.compile(r"[。；;\n]")
 CLAUSE_SPLIT = re.compile(r"[，,、]")
+# §14.166 AD-1: a comma-like separator between candidate ids ("c1、c2、c3")
+# lists candidates, it does not start a new claim clause.  Splitting there lost
+# the earlier candidate ids and bound later values to only the last candidate.
+_CLAUSE_SPLIT_SAFE = re.compile(r"[，,]|、(?!\s*c\d)", re.I)
+
+
+def _split_clauses(text: str) -> List[str]:
+    return [part.strip() for part in _CLAUSE_SPLIT_SAFE.split(text or "")
+            if part.strip()]
 # A leading-digit guard keeps ids (E-1a2b), versions (v2) and identifiers out.
 # Scientific notation ("6.3e-05") is one value, not 6.3 followed by a stray id.
 NUMBER = re.compile(
@@ -384,6 +393,14 @@ def _compared_standard_cue(sub: str, match) -> bool:
         r"达到|满足|符合|接近)[^，。；,;]{0,10}$", prefix))
 
 
+# §14.166 AD-1: "响应未达 0.75 或可靠性未达 0.60" is a comparison against the
+# strong-candidate rule thresholds, not a measurement claim.  Include the
+# negated failure phrasings beside the plain greater/less comparators.
+_COMPARATOR_BEFORE_RE = (
+    r"(?:不低于|不超过|大于|小于|高于|低于|至少|至多|超过|"
+    r"未达(?:到)?|未及|达不到|不足|不符合|不满足)\s*$")
+
+
 def _rule_threshold_context_at(clause: str, match,
                                sentence_rule_context: bool = False) -> bool:
     """Whether a number is introduced as a rule threshold / comparator bound.
@@ -419,7 +436,7 @@ def _rule_threshold_context_at(clause: str, match,
         return True
     # Chinese comparator / suffix requires explicit rule context in sentence.
     if clause_rule:
-        if re.search(r"(?:不低于|不超过|大于|小于|高于|低于|至少|至多|超过)\s*$", before):
+        if re.search(_COMPARATOR_BEFORE_RE, before):
             return True
         if RULE_COMPARATOR_AFTER.search(after):
             return True
@@ -446,6 +463,7 @@ def _number_is_rule_threshold(clause: str, match,
     return _rule_threshold_context_at(
         clause, match, sentence_rule_context=sentence_rule_context) and bool(
         re.search(r"(?:≥|>=|＞=|>|≤|<=|＜=|＜|<|不低于|不超过|高于|低于|超过|"
+                  r"未达(?:到)?|未及|达不到|不足|不符合|不满足|"
                   r"阈值|门槛|标准|强档|强候选|以上|以下)", clause))
 
 
@@ -459,12 +477,19 @@ def _is_legal_threshold_comparison(clause: str, match,
     A non-legal bound such as "低于 0.53" is handled as an approximate
     measurement comparison by the normal number check.
     """
-    if not sentence_rule_context:
+    # §14.166 AD-1: a sentence may state a threshold comparison without
+    # repeating the words "strong candidate"/"threshold" in that same sentence
+    # ("另有两个响应高于 0.75 的候选").  A clause that explicitly mentions
+    # 候选/阈值/门槛/标准/规则 supplies the rule context in its own right;
+    # invented/non-legal bounds still fall through to the measurement check.
+    rule_context = bool(sentence_rule_context) or bool(re.search(
+        r"(?:候选|阈值|门槛|标准|强档|强候选|规则|threshold|cutoff)", clause, re.I))
+    if not rule_context:
         return False
     before = clause[max(0, match.start() - 16):match.start()]
     after = clause[match.end():match.end() + 12]
     comparison = bool(
-        re.search(r"(?:不低于|不超过|大于|小于|高于|低于|至少|至多|超过)\s*$", before)
+        re.search(_COMPARATOR_BEFORE_RE, before)
         or RULE_COMPARATOR_AFTER.search(after))
     if not comparison:
         return False
@@ -991,7 +1016,7 @@ class Ledger:
         cleaned = _clean_sentence(sentence)
         sentence_rule_context = bool(RULE_THRESHOLD_CONTEXT.search(sentence))
         findings: List[dict] = []
-        for clause in [c.strip() for c in CLAUSE_SPLIT.split(cleaned) if c.strip()]:
+        for clause in _split_clauses(cleaned):
             allowed = _allowed_rule_thresholds(clause)
             for match in NUMBER.finditer(clause):
                 if not _rule_threshold_context_at(
@@ -1016,7 +1041,7 @@ class Ledger:
         """Findings in one sentence, and the experts whose values it cites."""
         cleaned = _clean_sentence(sentence)
         sentence_rule_context = bool(RULE_THRESHOLD_CONTEXT.search(sentence))
-        clauses = [clause.strip() for clause in CLAUSE_SPLIT.split(cleaned) if clause.strip()]
+        clauses = _split_clauses(cleaned)
         findings: List[dict] = []
         subjects: List[str] = []
         cited: List[str] = []
@@ -1024,21 +1049,33 @@ class Ledger:
         sentence_cands = re.findall(r"(?<![A-Za-z0-9])c(\d+)(?![A-Za-z0-9])", cleaned, re.I)
         last_cands: List[str] = []
         for clause in clauses:
-            # 顺序有意义：**先判断这是不是一句"断言"**。一句视觉描述
-            # （"未发现压缩块、噪点或边缘异常"）不该把它提到的词当成主语，
-            # 更不该把下一个断言（"该专家的高分表明…"）归到那个主语头上——
-            # b2 里就因此把模型的一句观察判成了"声称 jpeg 专家的结果"。
             clause_cands = re.findall(
                 r"(?<![A-Za-z0-9])c(\d+)(?![A-Za-z0-9])", clause, re.I)
             if clause_cands:
-                last_cands = ["c" + item for item in clause_cands]
+                # §14.166 AD-1: a candidate id that only appears inside an
+                # unclosed explanatory parenthesis ("…低于 0.3（c1 为 0.111")
+                # describes the preceding candidate list; it must not narrow
+                # the comparison clause's candidate scope to c1 alone.
+                unmatched_parenthesis = (
+                    clause.count("（") + clause.count("(")
+                    > clause.count("）") + clause.count(")"))
+                if not (unmatched_parenthesis and last_cands):
+                    last_cands = ["c" + item for item in clause_cands]
             candidate_ids = last_cands or (
                 ["c" + sentence_cands[0]] if len(set(sentence_cands)) == 1 else [])
-            if not _is_claim(clause):
-                continue
+            # §14.166 AD-1: an explicit expert mention updates the clause
+            # subject even when the mention itself is not a result claim
+            # ("但局部编辑证据明确（TruFor 响应 0.765，…，且图级异常分数
+            # 0.7992）"; "局部工具 trufor 已测量，其返回的候选…").  Visual
+            # artefact words (压缩/噪声/频域) remain blocked by _named_sources,
+            # so b2's non-claim visual observation still cannot set a subject.
             named = _named_sources(clause, aliases, self.blocked_words)
             if named:
                 subjects = named
+            # 顺序有意义：非断言子句仍不检查数值/不报未测专家；只有显式点名
+            # 专家时才更新后续子句的主语归属。
+            if not _is_claim(clause):
+                continue
             if not subjects:
                 continue
             for source in subjects:

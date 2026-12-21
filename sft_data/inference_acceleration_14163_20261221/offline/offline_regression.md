@@ -1,6 +1,6 @@
 # §14.163 离线回归验证（修改前后逐条结果）
 
-- generated_at: 2026-12-21T12:46:45
+- generated_at: 2026-12-21T21:34:59
 - source runs: A0_14161_serial, B0_14161_vllm_c4_pc_on, C0_14161_vllm_c6_pc_on, B1, B2, B3, T1, T2, T3, V1P1, V1P2, V1P3, V4N1, V4N2, V4N3
 
 ## 1. 汇总统计
