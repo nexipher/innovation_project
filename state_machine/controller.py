@@ -1087,6 +1087,20 @@ _SUPPORTS_TAMPERED = re.compile(
     r"(?:Tampered|局部编辑|局部篡改).{0,20}支持|"
     r"判为\s*Tampered|local_manipulation\s*=\s*Tampered)", re.I)
 _EVIDENCE_ID = re.compile(r"E-[0-9a-fA-F]{6,}")
+# §14.163: absence / conditional statements about an unmeasured expert are not
+# affirmative same-region joint-support claims.  The old checker fired when
+# only TruFor was measured and the text explicitly said PIM was not measured
+# and hypothesised what a future PIM response could show.
+_UNMEASURED_HYPOTHETICAL = re.compile(
+    r"(?:(?:pim|trufor)[^。；;\n]{0,16}?(?:尚未|未|没有|无)\s*"
+    r"(?:测量|调用|执行|获得|可用|数据|结果|返回)"
+    r"|(?:尚未|未|没有|无)\s*(?:调用|测量|执行|获得|可用)?\s*(?:pim|trufor)"
+    r"|当前(?:没有|无)[^。；;\n]{0,12}(?:pim|trufor)?[^。；;\n]{0,12}"
+    r"(?:测量|数据|结果|证据|响应)"
+    r"|(?:若|如果|假如|倘若|假设)[^。；;\n]{0,80}?"
+    r"(?:pim|trufor)[^。；;\n]{0,60}?(?:重叠|同区|一致|共同|支持|响应|返回)"
+    r"|(?:若|如果|假如|倘若|假设)[^。；;\n]{0,40}?"
+    r"(?:重叠|同区共同|一致支持|共同支持))", re.I)
 
 
 def _candidate_reference_segments(text: str, candidate: dict) -> List[str]:
@@ -1316,6 +1330,8 @@ def _same_region_claim_text(text: str, candidate: dict,
     for window in _candidate_scoped_windows(
             text, candidate, all_candidates):
         if _NEGATED_SAME_REGION.search(window):
+            continue
+        if _UNMEASURED_HYPOTHETICAL.search(window):
             continue
         if not (_SAME_REGION_CLAIM.search(window)
                 and _SUPPORTS_TAMPERED.search(window)):
@@ -2798,6 +2814,10 @@ class ForensicStateMachine:
         status_rewrite_pending = False
         verdict_validation_corrected = False
         verdict_validation_failed = False
+        # §14.163: controller-side format taxonomy + fallback structural
+        # repairs (recording original output, repair type and parsed action).
+        format_diagnoses: List[dict] = []
+        controller_format_repairs: List[dict] = []
         # §14.136 unified deep review permission + read-only audit.
         review_permission_pending: Optional[dict] = None
         review_protocol_rounds: List[dict] = []
@@ -2864,6 +2884,73 @@ class ForensicStateMachine:
                 image_path, conversation, protocol_mode=turn_protocol_mode)
             status_rewrite_pending = False
             model_turn_count += 1
+            raw_from_model = raw_output
+
+            # §14.163: deterministic structural repair fallback (real Qwen/
+            # vLLM clients already repair inside generate(); this covers
+            # scripted/other clients and records original+repair+parse).
+            controller_repair = None
+            if raw_output:
+                rep = Parser.repair_structural_output(
+                    raw_output, protocol_mode=turn_protocol_mode,
+                    known_tools=self._known_parser_tools)
+                if rep and rep.get("repaired_text") != raw_output:
+                    controller_repair = rep
+                    controller_format_repairs.append({
+                        "turn": model_turn_count,
+                        "protocol_mode": turn_protocol_mode,
+                        "original_output": raw_output,
+                        "repaired_output": rep["repaired_text"],
+                        "repair_type": rep["repair_type"],
+                        "repairs": rep.get("repairs"),
+                        "inserted_tags": rep.get("inserted_tags"),
+                        "parsed_action": rep.get("parsed_action"),
+                    })
+                    raw_output = rep["repaired_text"]
+            # Gather last client generation stats for truncation diagnosis.
+            last_gen_stats = {}
+            try:
+                _call_log_fn = getattr(self._mllm, "call_log", None)
+                if callable(_call_log_fn):
+                    _entries = _call_log_fn()
+                    if _entries:
+                        last_gen_stats = dict(
+                            _entries[-1].get("generation_stats") or {})
+            except Exception:  # noqa: BLE001
+                last_gen_stats = {}
+            format_diag = Parser.diagnose_format(
+                raw_output, protocol_mode=turn_protocol_mode,
+                known_tools=self._known_parser_tools,
+                generation_stats=last_gen_stats)
+            client_last_attempt_valid = getattr(
+                self._mllm, "_last_attempt_valid", None)
+            # Legacy scripted/alternate clients do not run the client-side
+            # format contract (no _last_attempt_valid attribute).  Preserve
+            # their historical acceptance of a parseable normal-mode bare
+            # verdict while still applying hard structural errors; real Qwen/
+            # vLLM clients expose the attribute and get exact client/Parser/
+            # controller agreement (the §14.163 requirement).
+            legacy_lenient_normal = bool(
+                client_last_attempt_valid is None
+                and format_diag.get("code") == "missing_required_block"
+                and turn_protocol_mode == "normal")
+            format_diag_record = {
+                "turn": model_turn_count,
+                "protocol_mode": turn_protocol_mode,
+                "code": format_diag.get("code"),
+                "flags": format_diag.get("flags"),
+                "valid": format_diag.get("valid"),
+                "message": format_diag.get("message"),
+                "unclosed_tag": format_diag.get("unclosed_tag"),
+                "truncated": format_diag.get("truncated"),
+                "client_last_attempt_valid": client_last_attempt_valid,
+                "legacy_lenient_normal": legacy_lenient_normal,
+                "contract_enforced": not legacy_lenient_normal,
+                "controller_repair": bool(controller_repair),
+            }
+            format_diagnoses.append(format_diag_record)
+            format_invalid = bool(
+                not bool(format_diag.get("valid")) and not legacy_lenient_normal)
 
             # Log the assistant turn
             self._logger.add_conversation_turn("gpt", raw_output)
@@ -2872,7 +2959,31 @@ class ForensicStateMachine:
 
             # 4b. A verdict tag is a *candidate*: v2 weighs it against the
             # posterior, v1 halts on it immediately (kept for replay).
-            candidate_verdict = Parser.parse_verdict(raw_output)
+            # §14.163: controller applies the SAME contract as Parser/client:
+            # a format-invalid output (unclosed/truncated/repetition/missing
+            # required block/invalid JSON) cannot be adopted as an action or
+            # verdict; only genuine multi-action conflicts go to the protocol
+            # refusal branch below.
+            prelim_action = Parser.protocol_action(
+                raw_output, self._known_parser_tools)
+            # Existing final-permission/final-validation protocol requires the
+            # controller to *see* a prohibited tool call, refuse it, record
+            # tool_call_refused/permission_refusals, and send the exact note.
+            # The call is never executed or adopted; the client still rejects
+            # it under the same final contract.
+            final_call_refusal = bool(
+                format_invalid
+                and format_diag.get("code") == "missing_required_block"
+                and turn_protocol_mode == "final"
+                and prelim_action.get("calls")
+                and not prelim_action.get("verdict")
+                and not prelim_action.get("violation"))
+            suppress_for_format = bool(
+                format_invalid
+                and format_diag.get("code") != "multiple_actions"
+                and not final_call_refusal)
+            candidate_verdict = (None if suppress_for_format
+                                 else Parser.parse_verdict(raw_output))
             if candidate_verdict and "verdict" in candidate_verdict and HALTING_POLICY == "v1":
                 # §4.17 R4: even the v1 shortcut is annotated by the ledger.
                 # v1 is frozen for replay, so the check does not correct here
@@ -2913,7 +3024,8 @@ class ForensicStateMachine:
             # tools at once, is answered with a protocol correction and
             # **nothing is executed**: the executor never picks a half for
             # the model, and the trace records that the turn was refused.
-            action = Parser.protocol_action(raw_output, self._known_parser_tools)
+            action = ({"calls": [], "verdict": False, "violation": None}
+                      if suppress_for_format else prelim_action)
             # Fixed fast-mode Real review response.  The review asks for one
             # action: a legal local call, or a verdict (including a reaffirmed
             # Real).  Anything else is "no legal action": adopt the Real that
@@ -2934,7 +3046,7 @@ class ForensicStateMachine:
                             "model_reaffirmed_real" if label == "Real"
                             else f"model_concluded_{str(label).lower()}")
                 else:
-                    if action["violation"]:
+                    if action["violation"] and action["violation"] != "unclosed_output":
                         protocol_violations += 1
                     pending["check"]["review_action"] = (
                         "multiple_actions" if action["violation"]
@@ -2946,13 +3058,25 @@ class ForensicStateMachine:
                     candidate_verdict = pending["candidate_verdict"]
                     action = {"calls": [], "verdict": True, "violation": None}
             if action["violation"]:
-                protocol_violations += 1
-                protocol = (
-                    "[System: 协议要求每轮只有一个动作 —— 要么一次工具调用"
-                    "（一个 <call_x> 标签），要么一次结案（一个 <verdict> 标签）。"
-                    "本轮同时出现了多个动作，因此都未执行。"
-                    "请重新输出：只保留你要做的那个动作。]"
-                )
+                if action["violation"] == "unclosed_output":
+                    # §14.163: unclosed tags are a format error, NOT a
+                    # multi-action conflict; do not increment protocol_violations.
+                    unclosed_msg = format_diag.get("message") if not format_diag.get(
+                        "valid") else Parser.diagnose_format(
+                            raw_output, protocol_mode=turn_protocol_mode,
+                            known_tools=self._known_parser_tools)["message"]
+                    protocol = (
+                        "[System: 输出格式错误 — " + str(unclosed_msg) +
+                        " 本轮未执行任何动作；请补齐所有闭合标签后重新输出唯一动作。]"
+                    )
+                else:
+                    protocol_violations += 1
+                    protocol = (
+                        "[System: 协议要求每轮只有一个动作 —— 要么一次工具调用"
+                        "（一个 <call_x> 标签），要么一次结案（一个 <verdict> 标签）。"
+                        "本轮同时出现了多个动作，因此都未执行。"
+                        "请重新输出：只保留你要做的那个动作。]"
+                    )
                 self._logger.add_system_message(protocol)
                 conversation.append({"from": "user", "value": protocol})
                 calls, candidate_verdict = [], None
@@ -3090,6 +3214,11 @@ class ForensicStateMachine:
                 pending["audited_output"] = raw_output[-3000:]
                 local_explanation_checks.append(pending)
                 pending_local_explanation = None
+
+            if final_call_refusal:
+                # Only retained above for the final refusal audit/note; never
+                # execute an illegal final-mode tool call.
+                calls = []
 
             turn_calls_executed = True
             turn_signature_parts: list = []
@@ -3816,7 +3945,11 @@ class ForensicStateMachine:
                 # unparseable <verdict> is not an action, and silently
                 # continuing would let the model repeat it.
                 if not candidate_verdict:
-                    valid, msg = Parser.validate_tag_structure(raw_output)
+                    if format_invalid and format_diag.get("code") != "multiple_actions":
+                        valid, msg = False, format_diag.get("message")
+                    else:
+                        valid, msg = Parser.validate_tag_structure(
+                            raw_output, protocol_mode=turn_protocol_mode)
                     if not valid or self._request_mode == "fast":
                         correction = self._format_correction(
                             raw_output,
@@ -5456,6 +5589,8 @@ class ForensicStateMachine:
             investigation_stage=investigation_stage,
         )
         counters["request_mode"] = self._request_mode
+        counters["format_diagnoses"] = format_diagnoses
+        counters["controller_format_repairs"] = controller_format_repairs
         if audit_payload is not None:
             counters["candidate_adoption_audit"] = audit_payload
             counters["review_action_permission_audit"] = final_verdict.get(
@@ -6069,14 +6204,23 @@ class ForensicStateMachine:
         a message telling it to do what it had already done.  When the tags
         are buried, the correction quotes the exact line to move.
         """
+        repetition = ("检测到重复" in message
+                      or "长度上限" in message
+                      or "重复已有说明" in message)
         buried = Parser.prose_only_calls(text, known_tools)
-        if buried:
+        if buried and not repetition:
             tags = "  ".join(f"<call_{name}></call_{name}>" for name in buried)
             return (
                 "[System: 输出位置错误 —— 你在 <planning>（或 <reasoning>）内写了调用标签，"
                 "块内的标签只是文字引用，**不会被执行**。请把调用单独放在 </planning> 之后：\n"
                 f"  {tags}\n"
                 "一轮只能有一个动作：一次这样的调用，或一个 <verdict> 结案。]"
+            )
+        if repetition:
+            return (
+                f"[System: 输出格式错误 — {message} "
+                "请立即停止重复说明，基于已有专家证据输出一个简洁、完整、"
+                "所有标签闭合的合法动作或裁决；不要重复调用已执行专家。]"
             )
         return (
             f"[System: 输出格式错误 — {message} "

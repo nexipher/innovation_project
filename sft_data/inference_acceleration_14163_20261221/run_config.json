@@ -1,0 +1,415 @@
+{
+  "schema": "inference_accel_163_config/1",
+  "purpose": "§14.163 engineering fixes (evidence checker FP, format taxonomy/repair/retry, same-region hypothesis) + offline regression + 12-image real validation A serial vs B vLLM c4+Prefix Cache",
+  "branch": "codex/deep-inference-acceleration",
+  "base_commit": "8bca1660eb5d073235e2c3f4b44045ad0f3b2318",
+  "created_at": "2026-12-21T12:15:48",
+  "boundary": "Engineering fixes only; anti-forgery strategy, expert permissions, evidence adoption standards, model weights and generation parameters unchanged; investigation 2048 / synthesis 1024; no global 4096; no main merge.",
+  "offline_regression": {
+    "script": "scripts/validate_14163_offline.py",
+    "outputs": "offline/{offline_regression.json,offline_regression.md}",
+    "sources": [
+      "sft_data/inference_acceleration_14162_20261221/analysis/evidence/evidence_audit.json",
+      "sft_data/inference_acceleration_14162_20261221/analysis/truncation/truncation_audit.json",
+      "§14.161/§14.162 saved records and traces"
+    ]
+  },
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "dtype": "bfloat16",
+    "inference_mode": "non-thinking",
+    "sampling": "greedy temperature=0; no sampling/repetition penalty change",
+    "max_new_tokens": {
+      "investigation": 2048,
+      "synthesis": 1024
+    }
+  },
+  "expert_cache": {
+    "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+    "probe_cache": "sft_data/inference_acceleration_14163_20261221/expert_cache/probe_cache.json",
+    "probe_cache_sha256": "b539b2a223e695a6544ef27013e72c78dc061a9b22b81f10aed3315133b65da9",
+    "same_as_14162": true
+  },
+  "validation_manifest": {
+    "path": "validation_manifest.json",
+    "n": 12,
+    "source": "sft_data/inference_acceleration_14162_20261221/diagnostic_manifest.json",
+    "samples": [
+      "genimage__Midjourney__303_midjourney_198__q95",
+      "genimage__Wukong__425_wukong_image188__q95",
+      "autosplice__67476__edited",
+      "autosplice__51724__edited",
+      "columbia__canonxt_kodakdcs330_sub_19__authentic",
+      "eb_gen_026_bird__edited",
+      "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+      "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+      "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+      "mnw__Real__DIV2K_valid_HR__0858__q95",
+      "autosplice__41587__edited",
+      "eb_gen_016_letter_style_real__edited"
+    ]
+  },
+  "stages": {
+    "A_serial": {
+      "runner": "scripts/run_14163_validation.py --stage A",
+      "runtime": "baseline Transformers serial",
+      "mode": "deep",
+      "concurrency": 1,
+      "release_mode": "per_sample",
+      "out": "A_serial"
+    },
+    "B_vllm_c4_pc_on": {
+      "runner": "scripts/run_14163_validation.py --stage B",
+      "runtime": "vllm_http",
+      "mode": "deep",
+      "fresh_server": true,
+      "concurrency": 4,
+      "enable_prefix_caching": true,
+      "seed": 0,
+      "gpu_memory_utilization": 0.78,
+      "max_model_len": 65536,
+      "max_num_seqs": 4,
+      "max_num_batched_tokens": 8192,
+      "mm_processor_cache_gb": 4.0,
+      "limit_images": 16,
+      "out": "B_vllm_c4_pc_on"
+    }
+  },
+  "comparison": {
+    "script": "scripts/analyze_validation_14163.py",
+    "references": [
+      "§14.161 A0 Transformers serial",
+      "§14.161 B0 vLLM c4",
+      "§14.162 B1/B2/B3 fresh-server repeats"
+    ],
+    "outputs": "analysis/{validation_comparison.json,validation_per_sample.csv,validation_comparison.md}"
+  },
+  "execution": {
+    "status": "completed_engineering_fixes_and_representative_validation",
+    "completed_at": "2026-12-21T12:48:15",
+    "offline_regression": {
+      "evidence": {
+        "nonpass_sessions": 16,
+        "old_runtime_findings_rows": 30,
+        "eliminated_false_positive_rows": 30,
+        "unresolved_false_positive_rows": 0,
+        "sessions_eliminated": 16,
+        "sessions_unresolved": 0,
+        "ledger_candidate_findings_after": 0,
+        "named_same_region_eliminated": 2
+      },
+      "format": {
+        "format_items_total": 14,
+        "format_code_counts_after": {
+          "repetition_degenerate": 8,
+          "missing_required_block": 4,
+          "unclosed_output": 2
+        },
+        "repair_type_counts": {
+          "insert_closing_reasoning_before_verdict": 2
+        },
+        "directly_recoverable_complete_verdicts": 2,
+        "directly_recoverable_samples": [
+          "B2:eb_gen_016_letter_style_real__edited",
+          "B3:eb_gen_016_letter_style_real__edited"
+        ],
+        "repairs_content_preserved": 2,
+        "repairs_decision_content_changed": 0,
+        "items_still_needing_model_retry": 12,
+        "issue_samples_still_needing_model_retry": 3
+      },
+      "truncation": {
+        "issue_items_total": 66,
+        "truncated_limit_items": 56,
+        "format_only_items": 10,
+        "truncated_items_degenerate_detected": 56,
+        "truncated_items_targeted_correction": 56,
+        "truncated_items_directly_recovered": 2,
+        "truncated_items_still_need_retry": 64,
+        "truncated_generated_max_new_tokens": {
+          "2048/2048": 56,
+          "8/2048": 3,
+          "89/2048": 1,
+          "145/2048": 3,
+          "515/2048": 2,
+          "12/2048": 1
+        },
+        "valid_saved_calls_scanned": 1682,
+        "valid_saved_calls_false_flagged": 0,
+        "valid_saved_calls_false_flagged_examples": [],
+        "diagnosis_code_counts_after": {
+          "repetition_degenerate": 56,
+          "missing_required_block": 8,
+          "unclosed_output": 2
+        },
+        "repetition_detected_items": 56
+      },
+      "counterexamples_passed": 7,
+      "counterexamples_total": 7
+    },
+    "validation": {
+      "A_serial": {
+        "records_n": 12,
+        "accuracy": {
+          "overall_correct": 11,
+          "overall_correct_rate": 0.9167,
+          "overall_abstain": 1,
+          "overall_invalid": 0,
+          "local_correct": 8,
+          "local_correct_rate": 0.6667,
+          "local_abstain": 2,
+          "local_invalid": 0,
+          "both_correct": 8,
+          "edited_n": 5,
+          "local_detection_tp": 3,
+          "local_detection_fn": 1,
+          "unedited_n": 7,
+          "local_false_positive_fp": 1,
+          "local_tn": 5,
+          "iou_bbox_mean_zero_imputed": 0.2743,
+          "iou_mask_mean_zero_imputed": 0.255,
+          "iou_bbox_hit_rate": 0.6
+        },
+        "evidence": {
+          "status_counts": {
+            "pass": 12
+          },
+          "nonpass_sessions": 0,
+          "runtime_findings_rows": 0
+        },
+        "format": {
+          "format_retries_sum": 1,
+          "truncated_calls_sum": 1,
+          "protocol_violations_sum": 0,
+          "model_call_attempts_sum": 61,
+          "model_turns_sum": 60,
+          "samples_with_format_retry": 1,
+          "samples_with_truncation": 1,
+          "budget_exhausted_n": 0,
+          "verdict_validation_failed_n": 1,
+          "synthesis_status_counts": {
+            "completed": 11,
+            "skipped_invalid_verdict": 1
+          },
+          "synthesis_truncated_n": 0,
+          "halting_reason_counts": {
+            "model_concluded": 12
+          },
+          "format_diagnoses_controller": {
+            "valid": 60
+          },
+          "format_diagnoses_client": {
+            "valid": 60,
+            "repetition_degenerate": 1
+          },
+          "repairs_n": 0,
+          "repair_content_changed_n": 0,
+          "investigation_max_new_tokens_counts": {
+            "2048": 61
+          },
+          "synthesis_max_new_tokens_counts": {
+            "1024": 12
+          }
+        },
+        "timing": {
+          "elapsed_sum_s": 911.436,
+          "elapsed_mean_s": 75.953,
+          "elapsed_median_s": 75.388,
+          "investigation_sum_s": 834.187,
+          "synthesis_sum_s": 76.488,
+          "elapsed_per_sample": {
+            "genimage__Midjourney__303_midjourney_198__q95": 76.187,
+            "genimage__Wukong__425_wukong_image188__q95": 50.716,
+            "autosplice__67476__edited": 51.131,
+            "autosplice__51724__edited": 108.484,
+            "columbia__canonxt_kodakdcs330_sub_19__authentic": 74.589,
+            "eb_gen_026_bird__edited": 77.384,
+            "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95": 113.808,
+            "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95": 79.496,
+            "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95": 65.785,
+            "mnw__Real__DIV2K_valid_HR__0858__q95": 91.48,
+            "autosplice__41587__edited": 48.204,
+            "eb_gen_016_letter_style_real__edited": 74.172
+          }
+        },
+        "expert_calls": {
+          "call_count_sum": 25,
+          "call_count_mean": 2.083,
+          "order_counts": {
+            "probe→trufor": 11,
+            "probe→trufor→pim": 1
+          }
+        },
+        "wall_s": 921.75
+      },
+      "B_vllm_c4_pc_on": {
+        "records_n": 12,
+        "accuracy": {
+          "overall_correct": 10,
+          "overall_correct_rate": 0.8333,
+          "overall_abstain": 1,
+          "overall_invalid": 0,
+          "local_correct": 8,
+          "local_correct_rate": 0.6667,
+          "local_abstain": 3,
+          "local_invalid": 0,
+          "both_correct": 7,
+          "edited_n": 5,
+          "local_detection_tp": 3,
+          "local_detection_fn": 0,
+          "unedited_n": 7,
+          "local_false_positive_fp": 1,
+          "local_tn": 5,
+          "iou_bbox_mean_zero_imputed": 0.2682,
+          "iou_mask_mean_zero_imputed": 0.2403,
+          "iou_bbox_hit_rate": 0.6
+        },
+        "evidence": {
+          "status_counts": {
+            "pass": 11,
+            "failed": 1
+          },
+          "nonpass_sessions": 1,
+          "runtime_findings_rows": 3
+        },
+        "format": {
+          "format_retries_sum": 3,
+          "truncated_calls_sum": 3,
+          "protocol_violations_sum": 0,
+          "model_call_attempts_sum": 63,
+          "model_turns_sum": 60,
+          "samples_with_format_retry": 3,
+          "samples_with_truncation": 3,
+          "budget_exhausted_n": 1,
+          "verdict_validation_failed_n": 0,
+          "synthesis_status_counts": {
+            "completed": 12
+          },
+          "synthesis_truncated_n": 0,
+          "halting_reason_counts": {
+            "model_concluded": 11,
+            "budget_exhausted": 1
+          },
+          "format_diagnoses_controller": {
+            "valid": 58
+          },
+          "format_diagnoses_client": {
+            "valid": 60,
+            "repetition_degenerate": 3
+          },
+          "repairs_n": 0,
+          "repair_content_changed_n": 0,
+          "investigation_max_new_tokens_counts": {
+            "2048": 63
+          },
+          "synthesis_max_new_tokens_counts": {
+            "1024": 12
+          }
+        },
+        "timing": {
+          "elapsed_sum_s": 949.961,
+          "elapsed_mean_s": 79.163,
+          "elapsed_median_s": 74.601,
+          "investigation_sum_s": 863.822,
+          "synthesis_sum_s": 84.99,
+          "elapsed_per_sample": {
+            "genimage__Midjourney__303_midjourney_198__q95": 76.334,
+            "genimage__Wukong__425_wukong_image188__q95": 96.768,
+            "autosplice__67476__edited": 91.686,
+            "autosplice__51724__edited": 140.697,
+            "columbia__canonxt_kodakdcs330_sub_19__authentic": 60.233,
+            "eb_gen_026_bird__edited": 38.956,
+            "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95": 44.552,
+            "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95": 110.263,
+            "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95": 52.894,
+            "mnw__Real__DIV2K_valid_HR__0858__q95": 72.867,
+            "autosplice__41587__edited": 62.611,
+            "eb_gen_016_letter_style_real__edited": 102.1
+          }
+        },
+        "expert_calls": {
+          "call_count_sum": 25,
+          "call_count_mean": 2.083,
+          "order_counts": {
+            "probe→trufor": 9,
+            "probe→trufor→pim": 2,
+            "probe": 1
+          }
+        },
+        "cold_start_s": 46.127,
+        "batch_wall_s": 297.876,
+        "service_plus_cold_wall_s": 344.1,
+        "prefix_cache_hit_ratio": 0.7837
+      },
+      "a_vs_b_consistency": {
+        "both_present": 12,
+        "verdict_equal": 10,
+        "local_equal": 8,
+        "joint_equal": 8,
+        "order_equal": 8,
+        "bbox_equal": 9
+      },
+      "new_vs_old": {
+        "A_14163": {
+          "A0_14161": {
+            "n": 12,
+            "verdict_equal": 12,
+            "local_equal": 11,
+            "joint_equal": 11,
+            "order_equal": 12,
+            "bbox_equal": 12,
+            "elapsed_mean_old_s": 76.521,
+            "elapsed_mean_new_s": 75.953
+          }
+        },
+        "B_14163": {
+          "B0_14161": {
+            "n": 12,
+            "verdict_equal": 9,
+            "local_equal": 5,
+            "joint_equal": 5,
+            "order_equal": 9,
+            "bbox_equal": 8,
+            "elapsed_mean_old_s": 95.19,
+            "elapsed_mean_new_s": 79.163
+          },
+          "B1_14162": {
+            "n": 12,
+            "verdict_equal": 8,
+            "local_equal": 8,
+            "joint_equal": 7,
+            "order_equal": 9,
+            "bbox_equal": 9,
+            "elapsed_mean_old_s": 92.341,
+            "elapsed_mean_new_s": 79.163
+          },
+          "B2_14162": {
+            "n": 12,
+            "verdict_equal": 9,
+            "local_equal": 7,
+            "joint_equal": 6,
+            "order_equal": 6,
+            "bbox_equal": 9,
+            "elapsed_mean_old_s": 104.843,
+            "elapsed_mean_new_s": 79.163
+          },
+          "B3_14162": {
+            "n": 12,
+            "verdict_equal": 9,
+            "local_equal": 7,
+            "joint_equal": 6,
+            "order_equal": 8,
+            "bbox_equal": 9,
+            "elapsed_mean_old_s": 74.202,
+            "elapsed_mean_new_s": 79.163
+          }
+        }
+      }
+    },
+    "tests": {
+      "targeted": "244 passed (pre-final subset); final new test file 19 passed",
+      "full": "1989 passed, 6 skipped, 2 warnings in 74.47s (exit 0)"
+    }
+  }
+}

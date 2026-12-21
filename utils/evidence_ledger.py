@@ -32,6 +32,7 @@ Three boundaries matter as much as the checks:
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
@@ -78,7 +79,15 @@ CALL_TAG = re.compile(r"</?call_\w+>", re.I)
 # A list marker is followed by a space or a tag — never by a digit, which is
 # what separates "1. 的测量结果" from the value "0.0750" (reading that as a
 # marker turned every "0.XXXX" at a clause start into "XXXX").
-ENUMERATOR = re.compile(r"(^|[\s（(])(\d+)\s*[.）)]\s*(?=\s|<)|(^|[\s（(])(\d+)、\s*")
+# §14.163: also recognise list markers after a colon (：/ :), full-width
+# parentheses and ASCII ) when not part of a decimal/measurement.  In
+# particular "1）PROBE..." / "2）trufor..." used to leave the leading digit as
+# a bare number and flag it as a fabricated / misattributed measurement.
+ENUMERATOR = re.compile(
+    r"(?P<prefix>^|[\s（(:：])(?P<num>\d+)\s*(?:"
+    r"\.\s*(?=\s|<|$)|"
+    r"[）)]\s*(?=\s|<|[^\d])|"
+    r"、\s*)")
 # "校准概率为 3.09" states a value without any of the verbs above; a bare
 # copula only counts as a claim when a number follows it, so "因为…" and
 # "认为…" are not read as measurements.
@@ -112,7 +121,18 @@ NON_EXECUTION_PATTERN = re.compile(
     # "无 PIM 返回" / "无 TruFor 测量": the expert name sits between the
     # negation and the act.  This is an absence statement, not a result claim.
     r"(?:[A-Za-z][A-Za-z0-9 _-]{0,24}\s*)?"
-    r"(测量|调用|执行|得到|获得|取得|产生|返回|读取|给出)")
+    r"(测量|调用|执行|得到|获得|取得|产生|返回|读取|给出|结果)")
+# §14.163: a conditional / hypothetical sentence is a plan or counterfactual,
+# not a claim that an expert already returned a result.  Example from §14.162:
+# "若 pim 返回的证据与 trufor 一致" must not be flagged as fabricated.
+CONDITIONAL_HYPOTHESIS = re.compile(
+    r"(?:若|如果|假如|倘若|假设|假定|一旦|设若)[^。；;\n]{0,80}?"
+    r"(?:返回|给出|显示|测得|得到|提供|输出|出现|存在|响应|证据|结果)")
+# Additional absence / plan wording that only expresses "not measured yet".
+NON_EXECUTION_EXTRA = (
+    "尚未测量", "未测量", "尚未调用", "未调用", "尚未执行", "未执行",
+    "当前没有", "当前无", "尚无", "还没有", "未有",
+)
 # A finding's severity: a defect triggers the one correction and can fail the
 # session; a candidate is recorded for a person and never blocks on its own.
 DEFECT = "defect"
@@ -189,6 +209,7 @@ MENTION_REAL = ("真实", "自然", "real")
 MENTION_FAKE = ("伪造", "ai生成", "合成", "生成图像", "生成图", "生成痕迹",
                 "人工生成", "fake")
 NEGATED_ASSERTION = ("并不", "不直接", "不指向", "未指向", "不应", "不能", "难以",
+                     "非真实", "不真实", "并非真实", "不是真实", "非伪造", "非AI", "非 AI",
                      "无法", "不足", "没有足够", "未提供", "不明确", "不确定",
                      "并没有", "尚不能", "很难", "未发现", "不足以",
                      "而不是", "并非", "不是", "没有", "无",
@@ -196,7 +217,11 @@ NEGATED_ASSERTION = ("并不", "不直接", "不指向", "未指向", "不应", 
                      # **否定**句被读成"断言 Fake"，于是和 Real 方向判成冲突。
                      # `未` 单独太宽（"未发现异常"已在上表），这里收具体形态。
                      "未被", "未能", "未识别", "未判定", "未构成", "不构成",
-                     "不属于", "不表明", "不支持")
+                     "不属于", "不表明", "不支持",
+                     # §14.163: "未达到支持 Fake 的阈值"/"未支持 Fake" are
+                     # negated inferences, not direction assertions.
+                     "未支持", "未达到", "未表明", "未证实", "未证明",
+                     "不证明", "无法证明")
 # Detector names contain "AI 生成" without asserting a generation claim.
 DETECTOR_PHRASE = re.compile(
     r"(?:ai\s*生成|aigi|agi)?\s*(?:探测器|检测器|鉴别器|判别器|鉴定器|分级器)")
@@ -238,9 +263,24 @@ def _decimals(literal: str) -> int:
 
 
 def _matches(claim: float, known: float, decimals: int, cap: float) -> bool:
-    """A claim matches when it is a correct rounding of the known value."""
+    """A claim matches a correct rounding or reasonable decimal truncation.
+
+    §14.163: displayed precision determines the tolerance.  A claim may be a
+    correct rounding of the known value (half-ULP) OR a straightforward
+    truncation to the displayed decimals (for >=2 decimals only, so a coarse
+    ``0.9`` does not pass for ``0.9838`` or a fabricated certainty ``1.0``).
+    Percentages are converted before comparison and gain two decimal digits.
+    """
     tolerance = min(0.5 * 10 ** (-decimals), cap)
-    return abs(claim - known) <= tolerance
+    if abs(claim - known) <= tolerance:
+        return True
+    if decimals >= 2:
+        scale = 10 ** decimals
+        truncated = math.trunc(known * scale) / scale
+        trunc_tolerance = min(10 ** (-decimals), cap)
+        if abs(claim - truncated) <= trunc_tolerance + 1e-12:
+            return True
+    return False
 
 
 def _number_value(match, *, divide_percent: bool = True) -> Tuple[float, int]:
@@ -300,23 +340,91 @@ def _clean_sentence(sentence: str) -> str:
     cleaned = COORDINATE_BLOCK.sub(" ", sentence or "")
     cleaned = DIMENSION.sub(" ", CALL_TAG.sub(" ", cleaned))
     cleaned = _strip_score_intervals(cleaned)
-    return ENUMERATOR.sub(r"\1", cleaned)
+    return ENUMERATOR.sub(lambda m: m.group("prefix"), cleaned)
 
 
-def _rule_threshold_context_at(clause: str, match) -> bool:
-    """Whether a number is introduced as a rule threshold / comparator bound."""
-    before = clause[max(0, match.start() - 24):match.start()]
-    after = clause[match.end():match.end() + 12]
-    if RULE_COMPARATOR_BEFORE.search(before):
+# §14.163: "响应未达强候选标准（0.533418）" places the *measured value*
+# after the compared standard.  A failure/comparison verb immediately before
+# "标准/强候选/强档" means the parenthetical number is the measurement being
+# compared, not a threshold declaration.  Explicit "阈值/门槛" citations stay
+# thresholds.
+_COMPARED_STANDARD_PREFIX = re.compile(
+    r"(?:未达(?:到)?|未及|达不到|不足|低于|高于|超过|不符合|不满足|"
+    r"达到|满足|符合|接近)\s*(?:该|其)?\s*$")
+_RULE_THRESHOLD_WORD_BEFORE = re.compile(
+    r"(?P<word>判定阈值|诊断阈值|阈值|门槛|标准|强档|强候选|规则要求|要求|"
+    r"threshold|cutoff)(?:要求|标准|阈值|门槛)?\s*"
+    r"(?:为|是|=|[:：])?\s*[（(]?\s*$", re.I)
+
+
+def _explicit_threshold_citation_before(before: str) -> bool:
+    match = _RULE_THRESHOLD_WORD_BEFORE.search(before or "")
+    if not match:
+        return False
+    word = match.group("word") or ""
+    if re.search(r"阈值|门槛|threshold|cutoff", word, re.I):
         return True
-    if RULE_COMPARATOR_AFTER.search(after):
+    prefix = (before or "")[:match.start()]
+    if _COMPARED_STANDARD_PREFIX.search(prefix):
+        return False
+    return True
+
+
+def _compared_standard_cue(sub: str, match) -> bool:
+    matched = match.group(0) or ""
+    if re.search(r"阈值|门槛|threshold|cutoff", matched, re.I):
+        return False
+    prefix = (sub or "")[:match.start()]
+    if _COMPARED_STANDARD_PREFIX.search(prefix):
         return True
-    # Explicit "threshold = X" wording.
-    if re.search(r"(?:阈值|门槛|标准|强档|强候选|规则|要求)(?:要求|标准|阈值|门槛)?\s*(?:为|是|=|[:：])\s*$", before):
+    # Also cover "未达强候选标准" where "标准" itself is the second cue and
+    # the comparator sits a few characters before it.
+    return bool(re.search(
+        r"(?:未达(?:到)?|未及|达不到|不足|低于|高于|超过|不符合|不满足|"
+        r"达到|满足|符合|接近)[^，。；,;]{0,10}$", prefix))
+
+
+def _rule_threshold_context_at(clause: str, match,
+                               sentence_rule_context: bool = False) -> bool:
+    """Whether a number is introduced as a rule threshold / comparator bound.
+
+    §14.163: a plain comparison of a measured value ("响应均低于0.53",
+    "可靠性均在0.787以上") is not a rule threshold declaration.  Chinese
+    comparison words only trigger when the sentence/clause explicitly talks
+    about rules/thresholds/strong candidates.  Symbolic comparators (>=, >,
+    <, <=) directly next to a number are rule-style bounds (they still only
+    flag when the value is not a legal delivered threshold).  A threshold
+    word directly preceding the number ("诊断阈值（0.5）") is recognised as the
+    delivered threshold field, not a score.
+    """
+    before = clause[max(0, match.start() - 32):match.start()]
+    after = clause[match.end():match.end() + 16]
+    # Chinese comparison words ("低于/高于/以上...") are treated as rule
+    # thresholds only when THIS clause talks about rules/thresholds.  Using
+    # sentence-wide rule words made a measurement comparison in a sibling
+    # clause ("同区可靠性均低于 0.3") look like a threshold declaration when
+    # the same sentence also quoted a legal strong-candidate rule.
+    clause_rule = bool(RULE_THRESHOLD_CONTEXT.search(clause))
+    # Explicit "阈值（0.5）" / "阈值 0.5" / "阈值=0.5" directly before number.
+    # "未达强候选标准（0.533418）" is a compared measurement, not a threshold.
+    if _explicit_threshold_citation_before(before):
         return True
-    if RULE_THRESHOLD_CONTEXT.search(clause) and re.search(
-            r"(?:≥|>=|＞=|>|≤|<=|＜=|＜|<)\s*$", before):
+    # Explicit rule word assignment immediately before number.
+    if re.search(
+            r"(?:阈值|门槛|标准|强档|强候选|规则|要求)(?:要求|标准|阈值|门槛)?"
+            r"\s*(?:为|是|=|[:：])\s*$", before):
         return True
+    # Symbolic comparison directly adjacent to a number is a rule-style bound.
+    if re.search(r"(?:≥|>=|＞=|>|≤|<=|＜=|＜|<)\s*$", before):
+        return True
+    # Chinese comparator / suffix requires explicit rule context in sentence.
+    if clause_rule:
+        if re.search(r"(?:不低于|不超过|大于|小于|高于|低于|至少|至多|超过)\s*$", before):
+            return True
+        if RULE_COMPARATOR_AFTER.search(after):
+            return True
+        if re.search(r"(?:≥|>=|＞=|>|≤|<=|＜=|＜|<)\s*$", before):
+            return True
     return False
 
 
@@ -333,10 +441,35 @@ def _matches_rule_threshold(value: float, allowed: Sequence[float]) -> bool:
     return any(abs(value - float(edge)) <= 1e-6 for edge in allowed)
 
 
-def _number_is_rule_threshold(clause: str, match) -> bool:
-    return _rule_threshold_context_at(clause, match) and bool(
+def _number_is_rule_threshold(clause: str, match,
+                              sentence_rule_context: bool = False) -> bool:
+    return _rule_threshold_context_at(
+        clause, match, sentence_rule_context=sentence_rule_context) and bool(
         re.search(r"(?:≥|>=|＞=|>|≤|<=|＜=|＜|<|不低于|不超过|高于|低于|超过|"
                   r"阈值|门槛|标准|强档|强候选|以上|以下)", clause))
+
+
+def _is_legal_threshold_comparison(clause: str, match,
+                                   sentence_rule_context: bool) -> bool:
+    """A measured-value comparison against a legal delivered rule threshold.
+
+    Example: "响应均低于 0.75，同区可靠性均低于 0.6 … 未达到强候选标准".
+    0.75/0.6 are legal strong-candidate thresholds quoted in a comparison;
+    they are neither invented rule thresholds nor fabricated measurements.
+    A non-legal bound such as "低于 0.53" is handled as an approximate
+    measurement comparison by the normal number check.
+    """
+    if not sentence_rule_context:
+        return False
+    before = clause[max(0, match.start() - 16):match.start()]
+    after = clause[match.end():match.end() + 12]
+    comparison = bool(
+        re.search(r"(?:不低于|不超过|大于|小于|高于|低于|至少|至多|超过)\s*$", before)
+        or RULE_COMPARATOR_AFTER.search(after))
+    if not comparison:
+        return False
+    value, _ = _number_value(match, divide_percent=True)
+    return _matches_rule_threshold(value, _allowed_rule_thresholds(clause))
 
 
 @dataclass
@@ -699,6 +832,55 @@ class Ledger:
             (record.direction, record.direction_gap,
              record.direction_basis) = _token_direction(token)
             measured[source] = record
+        # §14.163: overlap/mask-IoU values live on a merged candidate that
+        # contains both experts' per_source regions.  They are shared
+        # cross-expert geometry, so attributing them to either measured
+        # source in the merged candidate is faithful.  Copy overlap fields to
+        # the other measured per_source experts after all tokens are parsed.
+        for token in evidence_chain or []:
+            token = ledger_view(token)
+            token_source = token.get("source")
+            if not token_source:
+                continue
+            for candidate in (token.get("candidate_regions") or []):
+                if not isinstance(candidate, dict):
+                    continue
+                overlap = candidate.get("overlap")
+                if not isinstance(overlap, dict) or not overlap:
+                    continue
+                per_source = candidate.get("per_source") or {}
+                if len(per_source) < 2:
+                    continue
+                cid = str(candidate.get("candidate_id") or "candidate")
+                prefix = f"candidate_regions.{cid}.overlap"
+                overlap_values = {}
+                for key in ("area_fraction", "high_response_pixels", "mask_iou",
+                            "overlap_fraction_of_trufor", "overlap_fraction_of_pim",
+                            "trufor_reliability_mean"):
+                    value = overlap.get(key)
+                    if isinstance(value, (int, float)):
+                        overlap_values[f"{prefix}.{key}"] = float(value)
+                for key, value in zip(("ymin", "xmin", "ymax", "xmax"),
+                                      overlap.get("bbox_normalized_1000") or []):
+                    if isinstance(value, (int, float)):
+                        overlap_values[f"{prefix}.bbox.{key}"] = float(value)
+                # per_source keys are call IDs ("trufor"/"pim"), while
+                # measured keys are source names ("trufor_expert"/...).
+                key_to_source = {}
+                for src in measured:
+                    key_to_source[str(src).lower()] = src
+                    cid = (tool_names or {}).get(src)
+                    if cid:
+                        key_to_source[str(cid).lower()] = src
+                    key_to_source[str(src).split("_")[0].lower()] = src
+                for raw_key in per_source:
+                    source_name = key_to_source.get(str(raw_key).lower())
+                    target = measured.get(source_name) if source_name else None
+                    if target is None or source_name == token_source:
+                        continue
+                    for name, value in overlap_values.items():
+                        target.fields[name] = value
+                        target.delivered[name] = value
         system_values: List[float] = []
         for text in system_texts or ():
             system_values.extend(_numbers(text))
@@ -807,11 +989,13 @@ class Ledger:
         as a percentage/area value elsewhere in the evidence.
         """
         cleaned = _clean_sentence(sentence)
+        sentence_rule_context = bool(RULE_THRESHOLD_CONTEXT.search(sentence))
         findings: List[dict] = []
         for clause in [c.strip() for c in CLAUSE_SPLIT.split(cleaned) if c.strip()]:
             allowed = _allowed_rule_thresholds(clause)
             for match in NUMBER.finditer(clause):
-                if not _rule_threshold_context_at(clause, match):
+                if not _rule_threshold_context_at(
+                        clause, match, sentence_rule_context=sentence_rule_context):
                     continue
                 literal = match.group("num")
                 value, _ = _number_value(match, divide_percent=True)
@@ -831,6 +1015,7 @@ class Ledger:
     def _sentence_findings(self, sentence: str, aliases=None) -> Tuple[List[dict], List[str]]:
         """Findings in one sentence, and the experts whose values it cites."""
         cleaned = _clean_sentence(sentence)
+        sentence_rule_context = bool(RULE_THRESHOLD_CONTEXT.search(sentence))
         clauses = [clause.strip() for clause in CLAUSE_SPLIT.split(cleaned) if clause.strip()]
         findings: List[dict] = []
         subjects: List[str] = []
@@ -871,7 +1056,8 @@ class Ledger:
             ran_subjects = [source for source in subjects if self.ran(source)]
             if ran_subjects:
                 clause_findings, clause_cited = self._numbers_in(
-                    clause, ran_subjects, aliases, candidate_ids=candidate_ids)
+                    clause, ran_subjects, aliases, candidate_ids=candidate_ids,
+                    sentence_rule_context=sentence_rule_context)
                 findings.extend(clause_findings)
                 cited.extend(clause_cited)
         # A skipped expert is unrun *and* was asked twice; when the clause
@@ -962,7 +1148,8 @@ class Ledger:
     # -- number checking -------------------------------------------------
 
     def _numbers_in(self, clause: str, subjects: Sequence[str],
-                    aliases=None, candidate_ids: Optional[Sequence[str]] = None
+                    aliases=None, candidate_ids: Optional[Sequence[str]] = None,
+                    sentence_rule_context: bool = False
                     ) -> Tuple[List[dict], List[str]]:
         cues = _cues(clause)
         system_cue = any(kind == "system" for _, kind in cues)
@@ -973,7 +1160,15 @@ class Ledger:
         for match in NUMBER.finditer(clause):
             # Rule thresholds/comparators are handled by the sentence-level
             # rule-threshold check, not as measured values.
-            if _number_is_rule_threshold(clause, match):
+            if _number_is_rule_threshold(
+                    clause, match, sentence_rule_context=sentence_rule_context):
+                continue
+            if _is_legal_threshold_comparison(
+                    clause, match, sentence_rule_context):
+                continue
+            # Counts of objects/candidates ("3 个自有候选") are not a
+            # measurement and must not be checked against expert fields.
+            if _number_is_quantifier(clause, match):
                 continue
             cue = _cue_covering(cues, match.start())
             if cue == "self":
@@ -1020,7 +1215,7 @@ class Ledger:
         # belong to the expert, not to whichever candidate happened to be
         # mentioned earlier in the same sentence.  Do not bind them to a
         # candidate ID.
-        effective_cand_ids = [] if role == "score" else cand_ids
+        effective_cand_ids = [] if role in ("score", "threshold") else cand_ids
 
         def _claim_field_allowed(field_name: str) -> bool:
             if role and not _field_matches_role(field_name, role):
@@ -1254,44 +1449,148 @@ def _named_sources(clause: str, aliases=None,
                                                 blocked_words))]
 
 
+# §14.163: a measured quantity can be stated through a standard comparison
+# ("响应未达强候选标准（0.533418）").  This is a claim about the measured
+# value, not a threshold declaration; the numeric evidence check must run.
+_COMPARED_MEASUREMENT = re.compile(
+    r"(?:响应|可靠性|分数|得分|指标|水平|数值|值)[^。；;，,]{0,18}?"
+    r"(?:未达(?:到)?|未及|达不到|不足|低于|高于|超过|不符合|不满足|"
+    r"达到|满足|符合|接近)[^。；;，,]{0,18}?(?:[（(]\s*|为|是|=)?\s*\d")
+
+
 def _is_claim(clause: str) -> bool:
     """A statement about a measurement — including a *negative* one."""
     lowered = clause.lower()
     if (not any(verb in lowered for verb in RESULT_VERBS)
-            and not ASSIGNMENT.search(clause) and not CUE_VALUE.search(lowered)):
+            and not ASSIGNMENT.search(clause) and not CUE_VALUE.search(lowered)
+            and not _COMPARED_MEASUREMENT.search(clause)):
+        return False
+    # A conditional/hypothetical clause ("若 pim 返回……", "如果……") is a plan,
+    # not a claim about an actual measured result.
+    if CONDITIONAL_HYPOTHESIS.search(clause):
         return False
     if any(marker in lowered for marker in NON_EXECUTION_MARKERS):
         return False
+    if any(marker in lowered for marker in NON_EXECUTION_EXTRA):
+        # Only absence/plan wording; keep a concrete past assertion with a
+        # value (e.g. "PIM 返回了高响应区域 [..]") checkable.
+        if not re.search(r"(?:已|已经|实际|确定|确实)(?:返回|给出|显示|测得|得到)", lowered):
+            return False
     return not NON_EXECUTION_PATTERN.search(lowered)
 
 
+# §14.163: phrase-level role patterns.  Role inference looks at the local
+# coordinated sub-clause and prefers the cue directly before the number.
 _ROLE_PATTERNS = {
-    "area": re.compile(r"(占全图|面积|占比|比例|百分比|area_percent|area_fraction|"
-                       r"高响应面积|高响应占比|high_response_fraction)", re.I),
-    "overlap": re.compile(r"(重叠|交集|iou|overlap|mask_iou)", re.I),
-    "reliability": re.compile(r"(可靠性|reliability|同区可靠|置信度|confidence)", re.I),
+    "threshold": re.compile(
+        r"(判定阈值|诊断阈值|阈值|门槛|标准|强档|强候选|规则要求|要求|"
+        r"threshold|cutoff)", re.I),
+    "area": re.compile(
+        r"(约占画面|占全图|占画面|面积占比|面积|占比|比例|百分比|"
+        r"area_percent|area_fraction|高响应面积|高响应占比|"
+        r"high_response_fraction)", re.I),
+    "overlap": re.compile(r"(重叠|交集|iou|overlap|mask_iou|merge_iou)", re.I),
+    "reliability": re.compile(
+        r"(同区可靠性|可靠性|reliability|同区可靠|置信度|confidence)", re.I),
     "pixels": re.compile(r"(像素|pixels|\bpx\b)", re.I),
-    "response": re.compile(r"(响应|response|峰值|peak|均值|mean)", re.I),
-    "score": re.compile(r"(分数|score|raw_metric|图级|检测分数|异常分数)", re.I),
+    "response": re.compile(
+        r"(区域平均响应|区域响应|平均响应|异常响应|响应强度|响应值|"
+        r"响应|response|峰值|peak|均值|mean)", re.I),
+    "score": re.compile(
+        r"(局部异常分数|局部篡改检测分数|异常分数|检测分数|原始分数|"
+        r"原始度量|分数|得分|分值|高分|低分|raw_metric|图级|score|读数)", re.I),
 }
+_SUB_CLAUSE_BOUNDARY = re.compile(r"(?:且|并且|同时|而|但是|但|以及|；|;)")
+
+
+def _number_subclause(clause: str, match) -> Tuple[str, int, int]:
+    """Return (subclause, number_start, number_end) relative to subclause.
+
+    Coordinated descriptions such as "响应中等（0.52555）且可靠性中等
+    （0.448697）" bind each number to its own coordinated clause instead of
+    letting the nearest keyword from the other half steal the role.
+    """
+    text = clause or ""
+    start = 0
+    end = len(text)
+    for boundary in _SUB_CLAUSE_BOUNDARY.finditer(text):
+        if boundary.end() <= match.start():
+            start = boundary.end()
+        elif boundary.start() >= match.end():
+            end = boundary.start()
+            break
+    sub = text[start:end]
+    return sub, match.start() - start, match.end() - start
 
 
 def _number_field_role(clause: str, match) -> Optional[str]:
-    """Infer the field category the number is bound to in this clause."""
-    # Prefer a cue nearest to the number, then fixed priority for ties.
-    best = None
+    """Infer the field category the number is bound to in its sub-clause.
+
+    §14.163 fixes the nearest-keyword-over-whole-clause heuristic:
+      * split coordinated sub-clauses (且/并且/同时/而/但);
+      * treat an explicit immediately preceding threshold word as "threshold";
+      * use percent + area wording ("约占画面12%") as "area" even when
+        "高响应" appears before it;
+      * prefer the nearest cue BEFORE the number; use a trailing cue only when
+        no preceding cue exists in the sub-clause (so "0.0950 且响应区域"
+        and "0.0315 且无高响应候选" cannot steal the role).
+    """
+    sub, n_start, n_end = _number_subclause(clause, match)
+    if not sub:
+        return None
+    before = sub[:n_start]
+    after = sub[n_end:]
+    # 1) Explicit threshold citation/assignment directly before number.
+    if _explicit_threshold_citation_before(before):
+        return "threshold"
+    # 2) Percent with area wording anywhere in the sub-clause is an area
+    # fraction (e.g. "高响应区域约占画面12%").
+    if match.group("pct") and _ROLE_PATTERNS["area"].search(sub):
+        return "area"
+    # 3) Collect nearest preceding and trailing cues in this sub-clause.
+    best_pre = None
+    best_post = None
     for order, (role, pattern) in enumerate(_ROLE_PATTERNS.items()):
-        for m in pattern.finditer(clause or ""):
-            distance = min(abs(match.start() - m.end()),
-                           abs(m.start() - match.end()))
-            key = (distance, order)
-            if best is None or key < best[0]:
-                best = (key, role)
-    return best[1] if best else None
+        for m in pattern.finditer(sub):
+            if m.end() <= n_start:
+                if role == "threshold" and _compared_standard_cue(sub, m):
+                    continue
+                distance = n_start - m.end()
+                key = (distance, order)
+                if best_pre is None or key < best_pre[0]:
+                    best_pre = (key, role)
+            elif m.start() >= n_end:
+                distance = m.start() - n_end
+                key = (distance, order)
+                if best_post is None or key < best_post[0]:
+                    best_post = (key, role)
+    if best_pre is not None:
+        return best_pre[1]
+    if best_post is not None and best_post[0][0] <= 16:
+        return best_post[1]
+    return None
+
+
+def _number_is_quantifier(clause: str, match) -> bool:
+    """Whether a bare integer counts objects rather than measuring a field.
+
+    "trufor 返回 3 个自有候选" is a count, not a fabricated measurement.
+    Decimals, scientific notation and percentages are never treated as
+    counts.
+    """
+    literal = match.group("num") or ""
+    if "." in literal or match.group("exp") or match.group("pct"):
+        return False
+    after = (clause or "")[match.end():match.end() + 12]
+    return bool(re.match(
+        r"\s*(?:个|项|张|次|组|处|条|块|种|位|名|轮|步|份|类|层|段)",
+        after))
 
 
 def _field_matches_role(field_name: str, role: str) -> bool:
     name = field_name.lower()
+    if role == "threshold":
+        return name == "threshold" or name.endswith(".threshold")
     if role == "area":
         return any(token in name for token in (
             "area_fraction", "area_percent", "high_response_fraction",
@@ -1306,9 +1605,12 @@ def _field_matches_role(field_name: str, role: str) -> bool:
     if role == "pixels":
         return "pixels" in name or name.endswith(".px")
     if role == "response":
+        # A global whole-image anomaly score may be described loosely as the
+        # tool's overall "response" when no candidate ID is cited; candidate-
+        # scoped claims are still restricted by _claim_field_allowed().
         return any(token in name for token in (
             "mean_response", "anomaly_mean", "pim_mean", "anomaly_peak",
-            "pim_peak", "peak_response"))
+            "pim_peak", "peak_response", "raw_metric", "strength"))
     if role == "score":
         return any(token in name for token in (
             "raw_metric", "strength", "score", "anomaly_peak"))
