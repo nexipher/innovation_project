@@ -1,0 +1,2614 @@
+{
+  "schema": "inference_accel_162_volatile_ranking/1",
+  "note": "score prioritizes B1-B3 label/order/bbox/PIM/turn/engineering volatility; B0 historical disagreement adds weight; ties keep manifest order.",
+  "ranking": [
+    {
+      "rank": 1,
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+      "dataset": "MNW",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B总体标签变化",
+      "volatility_score": 57,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "verdict",
+        "local",
+        "order",
+        "bbox",
+        "turns",
+        "pim",
+        "evidence_check"
+      ],
+      "engineering_events": [
+        "B1:evidence_check=pass_after_correction"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Uncertain",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 7,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[407, 459, 556, 529]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[407, 459, 556, 529]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 2,
+      "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+      "dataset": "Columbia",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 57,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "verdict",
+        "local",
+        "order",
+        "bbox",
+        "turns",
+        "pim",
+        "format_retries",
+        "truncated_calls"
+      ],
+      "engineering_events": [
+        "B2:truncated_calls=1",
+        "B2:format_retries=1"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[0, 0, 528, 375]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B3": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 3,
+      "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+      "dataset": "GenImage",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化|专家调用路径变化影响结论|B生成截断|B格式重试",
+      "volatility_score": 51,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "verdict",
+        "local",
+        "order",
+        "pim",
+        "format_retries",
+        "truncated_calls"
+      ],
+      "engineering_events": [
+        "B1:truncated_calls=3",
+        "B1:format_retries=3",
+        "B2:truncated_calls=6",
+        "B2:format_retries=7",
+        "B2:protocol_violations=2"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[[0, 0, 470, 398]]",
+          "turns": 6,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B1": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 3,
+          "trunc": 3
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 7,
+          "trunc": 6
+        },
+        "B3": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 4,
+      "sample_id": "eb_gen_016_letter_style_real__edited",
+      "dataset": "EditBench",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "C最终标签冲突",
+      "volatility_score": 48,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "verdict",
+        "order",
+        "bbox",
+        "turns",
+        "pim",
+        "format_retries",
+        "truncated_calls"
+      ],
+      "engineering_events": [
+        "B2:truncated_calls=1",
+        "B2:format_retries=2",
+        "B2:verdict_validation_failed",
+        "B2:synthesis=skipped_invalid_verdict",
+        "B3:truncated_calls=1",
+        "B3:format_retries=2",
+        "B3:verdict_validation_failed",
+        "B3:synthesis=skipped_invalid_verdict"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[332, 719, 562, 1000]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[332, 719, 562, 1000]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[332, 719, 562, 1000]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Uncertain",
+          "local": "Tampered",
+          "order": "probe,trufor,pim",
+          "bboxes": "[[361, 477, 578, 672]]",
+          "turns": 6,
+          "retries": 2,
+          "trunc": 1
+        },
+        "B3": {
+          "verdict": "Uncertain",
+          "local": "Tampered",
+          "order": "probe,trufor,pim",
+          "bboxes": "[[361, 477, 578, 672]]",
+          "turns": 6,
+          "retries": 2,
+          "trunc": 1
+        }
+      }
+    },
+    {
+      "rank": 5,
+      "sample_id": "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+      "dataset": "MNW",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化|专家调用路径变化影响结论",
+      "volatility_score": 34,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "order",
+        "bbox",
+        "turns",
+        "pim"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[583, 497, 926, 690]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 6,
+      "sample_id": "autosplice__41587__edited",
+      "dataset": "AutoSplice",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "A/B总体标签变化|A/B局部标签变化",
+      "volatility_score": 34,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "verdict",
+        "local",
+        "bbox",
+        "turns"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[742, 0, 1000, 193]]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[742, 0, 1000, 193]]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[742, 0, 1000, 193]]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 7,
+      "sample_id": "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+      "dataset": "GenImage",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化|专家调用路径变化影响结论|A最终标签冲突",
+      "volatility_score": 33,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "order",
+        "turns",
+        "pim",
+        "evidence_check"
+      ],
+      "engineering_events": [
+        "B3:evidence_check=failed"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Uncertain",
+          "local": "Tampered",
+          "order": "probe,trufor,pim",
+          "bboxes": "[[203, 59, 820, 1000]]",
+          "turns": 7,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Uncertain",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 8,
+      "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+      "dataset": "GenImage",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 32,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "order",
+        "bbox",
+        "turns",
+        "pim"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[219, 486, 301, 713]]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor,pim",
+          "bboxes": "[[219, 486, 301, 713]]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 9,
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0824__q95",
+      "dataset": "MNW",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 32,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "verdict",
+        "local",
+        "evidence_check"
+      ],
+      "engineering_events": [
+        "B1:evidence_check=failed"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 10,
+      "sample_id": "columbia__canong3_kodakdcs330_sub_18__authentic",
+      "dataset": "Columbia",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B总体标签变化|A/B局部标签变化",
+      "volatility_score": 31,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "turns",
+        "format_retries",
+        "truncated_calls"
+      ],
+      "engineering_events": [
+        "B2:truncated_calls=1",
+        "B2:format_retries=1"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B3": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 11,
+      "sample_id": "autosplice__44747__authentic",
+      "dataset": "AutoSplice",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 30,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "verdict",
+        "local",
+        "turns"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Uncertain",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Uncertain",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 12,
+      "sample_id": "eb_gen_026_bird__edited",
+      "dataset": "EditBench",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 27,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "bbox",
+        "turns",
+        "evidence_check"
+      ],
+      "engineering_events": [
+        "B1:evidence_check=failed"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[63, 0, 1000, 823]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[63, 0, 1000, 823]]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[63, 0, 1000, 823]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 13,
+      "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95",
+      "dataset": "MNW",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 25,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "turns",
+        "format_retries",
+        "truncated_calls"
+      ],
+      "engineering_events": [
+        "B1:truncated_calls=1",
+        "B1:format_retries=1"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 14,
+      "sample_id": "autosplice__44747__edited",
+      "dataset": "AutoSplice",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "三组判断一致正确稳定性参照",
+      "volatility_score": 25,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [
+        "order",
+        "turns",
+        "pim",
+        "format_retries",
+        "truncated_calls",
+        "evidence_check"
+      ],
+      "engineering_events": [
+        "B1:truncated_calls=1",
+        "B1:format_retries=1",
+        "B3:evidence_check=failed"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[641, 370, 887, 544]]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[641, 370, 887, 544]]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[641, 370, 887, 544]]",
+          "turns": 4,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[641, 370, 887, 544]]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor,pim",
+          "bboxes": "[[641, 370, 887, 544]]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 15,
+      "sample_id": "autosplice__67476__edited",
+      "dataset": "AutoSplice",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "A/B局部标签变化|专家调用路径变化影响结论|B生成截断|B格式重试",
+      "volatility_score": 23,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "order",
+        "turns",
+        "pim"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 16,
+      "sample_id": "autosplice__51724__edited",
+      "dataset": "AutoSplice",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "B生成截断|B格式重试|B证据检查失败",
+      "volatility_score": 22,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "format_retries",
+        "truncated_calls"
+      ],
+      "engineering_events": [
+        "B1:truncated_calls=1",
+        "B1:format_retries=1"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 17,
+      "sample_id": "genimage__SD14__977_sdv4_00143__q95",
+      "dataset": "GenImage",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化|专家调用路径变化影响结论|B生成截断|B格式重试",
+      "volatility_score": 22,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "turns",
+        "format_retries",
+        "truncated_calls"
+      ],
+      "engineering_events": [
+        "B2:truncated_calls=1",
+        "B2:format_retries=1"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 18,
+      "sample_id": "autosplice__55762__edited",
+      "dataset": "AutoSplice",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 22,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "bbox",
+        "turns"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[406, 365, 652, 529]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[406, 365, 652, 529]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 19,
+      "sample_id": "columbia__canong3_kodakdcs330_sub_04__authentic",
+      "dataset": "Columbia",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 22,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "verdict",
+        "local"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 20,
+      "sample_id": "eb_gen_081_ostrich__edited",
+      "dataset": "EditBench",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 21,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "bbox",
+        "format_retries",
+        "truncated_calls"
+      ],
+      "engineering_events": [
+        "B2:truncated_calls=1",
+        "B2:format_retries=1"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[429, 344, 646, 615]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[429, 344, 646, 615]]",
+          "turns": 5,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 21,
+      "sample_id": "eb_gen_024_cat__original",
+      "dataset": "EditBench",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 19,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "bbox"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[27, 0, 1000, 1000]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 22,
+      "sample_id": "autosplice__67476__authentic",
+      "dataset": "AutoSplice",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "B生成截断|B格式重试",
+      "volatility_score": 18,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "turns"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 23,
+      "sample_id": "eb_gen_016_letter_style_real__original",
+      "dataset": "EditBench",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B总体标签变化",
+      "volatility_score": 16,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "stable_wrong_same_as_A",
+      "volatility_dimensions": [
+        "turns",
+        "format_retries",
+        "truncated_calls"
+      ],
+      "engineering_events": [
+        "B2:truncated_calls=1",
+        "B2:format_retries=1"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B0": {
+          "verdict": "Uncertain",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B3": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 24,
+      "sample_id": "genimage__Wukong__425_wukong_image188__q95",
+      "dataset": "GenImage",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "B证据检查失败",
+      "volatility_score": 15,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 25,
+      "sample_id": "eb_gen_045_letter_style_outdoor__original",
+      "dataset": "EditBench",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "三组判断一致正确稳定性参照",
+      "volatility_score": 13,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local",
+        "turns"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 26,
+      "sample_id": "eb_gen_045_letter_style_outdoor__edited",
+      "dataset": "EditBench",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "A/B局部标签变化|B生成截断|B格式重试",
+      "volatility_score": 11,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "stable_fixed_deviation_from_A",
+      "volatility_dimensions": [
+        "bbox",
+        "format_retries",
+        "truncated_calls"
+      ],
+      "engineering_events": [
+        "B2:truncated_calls=1",
+        "B2:format_retries=1"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[[0, 0, 1000, 1000]]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 27,
+      "sample_id": "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95",
+      "dataset": "MNW",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 10,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 28,
+      "sample_id": "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+      "dataset": "MNW",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 10,
+      "stability_class": "volatile_between_runs",
+      "label_outcome_class": "volatile_labels",
+      "volatility_dimensions": [
+        "local"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 29,
+      "sample_id": "genimage__Midjourney__303_midjourney_198__q95",
+      "dataset": "GenImage",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "三组判断一致正确稳定性参照",
+      "volatility_score": 8,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [
+        "turns",
+        "evidence_check"
+      ],
+      "engineering_events": [
+        "B2:evidence_check=pass_after_correction"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 30,
+      "sample_id": "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+      "dataset": "GenImage",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B总体标签变化|A/B局部标签变化",
+      "volatility_score": 8,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [
+        "turns",
+        "evidence_check"
+      ],
+      "engineering_events": [
+        "B3:evidence_check=failed"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[964, 0, 1000, 1000]]",
+          "turns": 4,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 31,
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_19__authentic",
+      "dataset": "Columbia",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "C证据检查失败(证据复核补充)",
+      "volatility_score": 8,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [
+        "turns",
+        "evidence_check"
+      ],
+      "engineering_events": [
+        "B1:evidence_check=failed"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 32,
+      "sample_id": "columbia__canong3_kodakdcs330_sub_13__edited",
+      "dataset": "Columbia",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "B生成截断|B格式重试",
+      "volatility_score": 5,
+      "stability_class": "engineering_anomaly",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [
+        "format_retries"
+      ],
+      "engineering_events": [
+        "B3:format_retries=1"
+      ],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[0, 321, 873, 996]]",
+          "turns": 4,
+          "retries": 2,
+          "trunc": 2
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[0, 321, 873, 996]]",
+          "turns": 4,
+          "retries": 1,
+          "trunc": 1
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[0, 321, 873, 996]]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[0, 321, 873, 996]]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[0, 321, 873, 996]]",
+          "turns": 4,
+          "retries": 1,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 33,
+      "sample_id": "genimage__ADM__161_adm_85__q95",
+      "dataset": "GenImage",
+      "label": "Fake",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "C证据检查失败(证据复核补充)",
+      "volatility_score": 5,
+      "stability_class": "stable_fixed_deviation_from_A",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 34,
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0808__q95",
+      "dataset": "MNW",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B局部标签变化",
+      "volatility_score": 5,
+      "stability_class": "stable_correct",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Uncertain",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 35,
+      "sample_id": "columbia__canonxt_kodakdcs330_sub_19__edited",
+      "dataset": "Columbia",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "三组判断一致正确稳定性参照",
+      "volatility_score": 3,
+      "stability_class": "stable_correct",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [
+        "turns"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "trufor",
+          "bboxes": "[[454, 708, 766, 1000]]",
+          "turns": 3,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "trufor",
+          "bboxes": "[[454, 708, 766, 1000]]",
+          "turns": 3,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "trufor",
+          "bboxes": "[[454, 708, 766, 1000]]",
+          "turns": 2,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "trufor",
+          "bboxes": "[[454, 708, 766, 1000]]",
+          "turns": 3,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "trufor",
+          "bboxes": "[[454, 708, 766, 1000]]",
+          "turns": 2,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 36,
+      "sample_id": "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+      "dataset": "GenImage",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "B证据检查纠正后通过",
+      "volatility_score": 3,
+      "stability_class": "stable_correct",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [
+        "turns"
+      ],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 37,
+      "sample_id": "autosplice__51724__authentic",
+      "dataset": "AutoSplice",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "A/B总体标签变化|B生成截断|B格式重试",
+      "volatility_score": 2,
+      "stability_class": "stable_fixed_deviation_from_A",
+      "label_outcome_class": "stable_fixed_deviation_from_A",
+      "volatility_dimensions": [],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Uncertain",
+          "order": "trufor,pim,probe",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 1,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "trufor,pim,probe",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 2,
+          "trunc": 1
+        },
+        "B1": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Uncertain",
+          "local": "Uncertain",
+          "order": "probe,trufor,pim",
+          "bboxes": "[]",
+          "turns": 6,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 38,
+      "sample_id": "eb_gen_024_cat__edited",
+      "dataset": "EditBench",
+      "label": "Fake",
+      "local_truth": "Tampered",
+      "diagnostic_reasons": "三组判断一致正确稳定性参照",
+      "volatility_score": 0,
+      "stability_class": "stable_correct",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[17, 0, 973, 670]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[17, 0, 973, 670]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[17, 0, 973, 670]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[17, 0, 973, 670]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Fake",
+          "local": "Tampered",
+          "order": "probe,trufor",
+          "bboxes": "[[17, 0, 973, 670]]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 39,
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0858__q95",
+      "dataset": "MNW",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "C证据检查失败(证据复核补充)|三组判断一致正确稳定性参照",
+      "volatility_score": 0,
+      "stability_class": "stable_correct",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 5,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    },
+    {
+      "rank": 40,
+      "sample_id": "autosplice__41587__authentic",
+      "dataset": "AutoSplice",
+      "label": "Real",
+      "local_truth": "Not tampered",
+      "diagnostic_reasons": "三组判断一致正确稳定性参照",
+      "volatility_score": 0,
+      "stability_class": "stable_correct",
+      "label_outcome_class": "stable_correct",
+      "volatility_dimensions": [],
+      "engineering_events": [],
+      "B_values": {
+        "A0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B0": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B1": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B2": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        },
+        "B3": {
+          "verdict": "Real",
+          "local": "Not tampered",
+          "order": "probe,trufor",
+          "bboxes": "[]",
+          "turns": 4,
+          "retries": 0,
+          "trunc": 0
+        }
+      }
+    }
+  ]
+}

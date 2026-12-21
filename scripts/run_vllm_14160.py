@@ -263,6 +263,7 @@ def start_vllm_server(args, out: Path):
         "--mm-processor-cache-gb", str(args.mm_processor_cache_gb),
         "--enable-prompt-tokens-details",
         "--generation-config", "vllm",
+        "--seed", str(int(getattr(args, "seed", 0) or 0)),
         "--enable-prefix-caching" if args.enable_prefix_caching else "--no-enable-prefix-caching",
         "--disable-log-requests",
     ]
@@ -362,7 +363,8 @@ def run_sessions(args, samples, out: Path, collector: PerfCollector, server_url:
                 processor_lock=processor_lock,
                 perf_collector=collector,
                 perf_session_id=sid,
-                request_extra={"top_k": -1} if getattr(args, "vllm_top_k_minus1", False) else None)
+                request_extra={"top_k": -1} if getattr(args, "vllm_top_k_minus1", False) else None,
+                log_submit_events=bool(getattr(args, "log_submit_events", False)))
             fsm = ForensicStateMachine(
                 client, experts, logger, request_mode="deep",
                 capability_registry=load_registry(),
@@ -473,6 +475,10 @@ def main(argv=None) -> int:
     parser.add_argument("--cuda-visible-devices", default="0")
     parser.add_argument("--server-extra-args", nargs=argparse.REMAINDER, default=[])
     parser.add_argument("--vllm-top-k-minus1", action="store_true")
+    parser.add_argument("--seed", type=int, default=0,
+                        help="§14.162 server random seed (also recorded in run_meta)")
+    parser.add_argument("--log-submit-events", action="store_true",
+                        help="§14.162 log client request submission events/order")
     parser.add_argument("--cache-dir", type=Path, default=BASELINE_CACHE)
     parser.add_argument("--probe-cache", type=Path,
                         default=ROOT / "sft_data/inference_acceleration_14156_20261220/expert_measurements/probe_cache.json")
@@ -527,6 +533,8 @@ def main(argv=None) -> int:
             "samples": [s["sample_id"] for s in samples],
             "server_url": base_url,
             "server_cmd": server_cmd,
+            "seed": int(getattr(args, "seed", 0) or 0),
+            "log_submit_events": bool(getattr(args, "log_submit_events", False)),
             "server_startup_s": server_startup_s,
             "server_log_info": parse_server_log_info(server_log),
             "vllm_version": vllm_version,

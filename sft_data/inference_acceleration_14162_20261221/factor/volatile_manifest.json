@@ -1,0 +1,496 @@
+{
+  "schema": "inference_accel_162_volatile_manifest/1",
+  "created_at": "2026-12-21T10:06:00",
+  "source_manifest": "sft_data/inference_acceleration_14162_20261221/diagnostic_manifest.json",
+  "selection_note": "Top volatile samples from B1-B3 stability ranking (volatility_score): 0857=57, columbia_sub15_edited=57, 3aac=51, eb016_edited=48; autosplice41587_edited selected at tie score=34 (rank6) over Imagen4 (rank5) because verdict+local flip and it is a user-designated focus case.",
+  "samples_n": 5,
+  "samples": [
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+      "dataset": "MNW",
+      "group": "Real",
+      "class": "authentic",
+      "variant": null,
+      "pair_id": null,
+      "source_id": "Real/DIV2K_valid_HR/0857",
+      "label": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/mnw_div2k/inputs/jpeg_q95/Real/DIV2K_valid_HR/0857.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "note": "MNW DIV2K Real pool",
+      "batch": 1,
+      "diagnostic_reasons": [
+        "A/B总体标签变化"
+      ],
+      "original_14161": {
+        "A": {
+          "verdict": "Uncertain",
+          "local_manipulation": "Not tampered",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 6,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [],
+          "elapsed_s": 114.346,
+          "input_tokens": 137839,
+          "generated_tokens": 2212,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/A_serial/batch1/traces/forensic_sft_session_20261220_235437_0857.json"
+        },
+        "B": {
+          "verdict": "Real",
+          "local_manipulation": "Not tampered",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 5,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [],
+          "elapsed_s": 96.196,
+          "input_tokens": 104898,
+          "generated_tokens": 1948,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/B_vllm_c4/batch1/traces/forensic_sft_session_20261221_005745_0857.json"
+        },
+        "C": {
+          "verdict": "Uncertain",
+          "local_manipulation": "Not tampered",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 6,
+          "format_retries": 1,
+          "truncated_calls": 1,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [],
+          "elapsed_s": 179.585,
+          "input_tokens": 150018,
+          "generated_tokens": 3870,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/C_vllm_c6/batch1/traces/forensic_sft_session_20261221_011826_0857.json"
+        }
+      }
+    },
+    {
+      "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+      "dataset": "Columbia",
+      "group": "obvious",
+      "class": "edited",
+      "variant": "edited",
+      "pair_id": "columbia__canong3_canonxt_sub_15",
+      "source_id": "canong3_canonxt_sub_15",
+      "label": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "../innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/columbia_q95/canong3_canonxt_sub_15__spliced.jpg",
+      "mask_path": "../innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/columbia_masks/canong3_canonxt_sub_15__camera2.png",
+      "mask_fraction": 0.547079,
+      "note": "Columbia Uncompressed spliced; q95 generated locally",
+      "batch": 2,
+      "path_source": "sft_data/five_dataset_baseline60_20261206/columbia_q95/canong3_canonxt_sub_15__spliced.jpg",
+      "mask_path_source": "sft_data/five_dataset_baseline60_20261206/columbia_masks/canong3_canonxt_sub_15__camera2.png",
+      "diagnostic_reasons": [
+        "A/B局部标签变化"
+      ],
+      "original_14161": {
+        "A": {
+          "verdict": "Real",
+          "local_manipulation": "Not tampered",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 5,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [],
+          "elapsed_s": 59.241,
+          "input_tokens": 75297,
+          "generated_tokens": 1387,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/A_serial/batch2/traces/forensic_sft_session_20261221_004504_canong3_canonxt_sub_15__spliced.json"
+        },
+        "B": {
+          "verdict": "Real",
+          "local_manipulation": "Uncertain",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 4,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [],
+          "elapsed_s": 72.117,
+          "input_tokens": 54711,
+          "generated_tokens": 1979,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/B_vllm_c4/batch2/traces/forensic_sft_session_20261221_011202_canong3_canonxt_sub_15__spliced.json"
+        },
+        "C": {
+          "verdict": "Uncertain",
+          "local_manipulation": "Uncertain",
+          "executed_order": [
+            "probe",
+            "trufor",
+            "pim"
+          ],
+          "model_turns": 6,
+          "format_retries": 2,
+          "truncated_calls": 2,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [],
+          "elapsed_s": 218.728,
+          "input_tokens": 127654,
+          "generated_tokens": 6480,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/C_vllm_c6/batch2/traces/forensic_sft_session_20261221_012952_canong3_canonxt_sub_15__spliced.json"
+        }
+      }
+    },
+    {
+      "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+      "dataset": "GenImage",
+      "group": "Real",
+      "class": "authentic",
+      "variant": null,
+      "pair_id": null,
+      "source_id": "Real/3aac7d1b-aa49-41c3-8c33-67d66e147f12",
+      "label": "Real",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Not tampered",
+      "path": "dataset/Real_q95/3aac7d1b-aa49-41c3-8c33-67d66e147f12.jpg",
+      "mask_path": null,
+      "mask_fraction": null,
+      "note": "GenImage shared Real q95 test pool",
+      "batch": 2,
+      "diagnostic_reasons": [
+        "A/B局部标签变化",
+        "专家调用路径变化影响结论",
+        "B生成截断",
+        "B格式重试"
+      ],
+      "original_14161": {
+        "A": {
+          "verdict": "Real",
+          "local_manipulation": "Not tampered",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 6,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [],
+          "elapsed_s": 80.078,
+          "input_tokens": 94887,
+          "generated_tokens": 2057,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/A_serial/batch2/traces/forensic_sft_session_20261221_002500_3aac7d1b-aa49-41c3-8c33-67d66e147f12.json"
+        },
+        "B": {
+          "verdict": "Real",
+          "local_manipulation": "Uncertain",
+          "executed_order": [
+            "probe",
+            "trufor",
+            "pim"
+          ],
+          "model_turns": 6,
+          "format_retries": 1,
+          "truncated_calls": 1,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [
+            {
+              "bbox": [
+                0,
+                0,
+                470,
+                398
+              ],
+              "scope": "local_candidate",
+              "reason": "TruFor 在该区域检测到高响应（0.820），同区可靠性为中等（0.463），且该区域在原图中包含无人机主体及其周围植被和地面，无人机的阴影与地面接触关系不自然，且无人机的材质与周围环境的光照不完全匹配，这与 TruFor 的高响应一致，因此可能存在局部编辑。",
+              "evidence": [
+                "E-2de0c29a49"
+              ]
+            }
+          ],
+          "elapsed_s": 183.551,
+          "input_tokens": 112757,
+          "generated_tokens": 5222,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/B_vllm_c4/batch2/traces/forensic_sft_session_20261221_010616_3aac7d1b-aa49-41c3-8c33-67d66e147f12.json"
+        },
+        "C": {
+          "verdict": "Fake",
+          "local_manipulation": "Tampered",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 5,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [
+            {
+              "bbox": [
+                0,
+                0,
+                470,
+                398
+              ],
+              "scope": "local_candidate",
+              "reason": "TruFor 候选 c1 区域响应明显（0.820），同区可靠性中等（0.463），与原图中无人机阴影和边缘涂抹感的视觉异常高度重合，且无具体同区反证，支持局部 Tampered。",
+              "evidence": [
+                "E-2de0c29a49"
+              ]
+            }
+          ],
+          "elapsed_s": 82.487,
+          "input_tokens": 72421,
+          "generated_tokens": 2061,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/C_vllm_c6/batch2/traces/forensic_sft_session_20261221_012434_3aac7d1b-aa49-41c3-8c33-67d66e147f12.json"
+        }
+      }
+    },
+    {
+      "sample_id": "autosplice__41587__edited",
+      "dataset": "AutoSplice",
+      "group": "subtle",
+      "class": "edited",
+      "variant": "edited",
+      "pair_id": "autosplice__41587",
+      "source_id": "41587",
+      "label": "Fake",
+      "whole_image_generation": "Real",
+      "local_manipulation": "Tampered",
+      "path": "dataset/AutoSplice_q95/Forged_JPEG100/41587_0.jpg",
+      "mask_path": "dataset/AutoSplice/Mask/41587_mask.png",
+      "mask_fraction": 0.033911,
+      "note": "AutoSplice official test base; forged JPEG100 q95",
+      "batch": 2,
+      "diagnostic_reasons": [
+        "A/B总体标签变化",
+        "A/B局部标签变化"
+      ],
+      "original_14161": {
+        "A": {
+          "verdict": "Fake",
+          "local_manipulation": "Tampered",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 4,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [
+            {
+              "bbox": [
+                742,
+                0,
+                1000,
+                193
+              ],
+              "scope": "local_candidate",
+              "reason": "TruFor 强响应候选 c1，响应 0.877，可靠性 0.777，原图内容为黄色出租车车顶及车身，无自然结构解释，支持局部编辑。",
+              "evidence": [
+                "E-e27a347568"
+              ]
+            }
+          ],
+          "elapsed_s": 48.483,
+          "input_tokens": 49441,
+          "generated_tokens": 1280,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/A_serial/batch2/traces/forensic_sft_session_20261221_003554_41587_0.json"
+        },
+        "B": {
+          "verdict": "Real",
+          "local_manipulation": "Uncertain",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 5,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [],
+          "elapsed_s": 66.256,
+          "input_tokens": 67686,
+          "generated_tokens": 1782,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/B_vllm_c4/batch2/traces/forensic_sft_session_20261221_010947_41587_0.json"
+        },
+        "C": {
+          "verdict": "Real",
+          "local_manipulation": "Uncertain",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 4,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [],
+          "elapsed_s": 52.585,
+          "input_tokens": 49278,
+          "generated_tokens": 1072,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/C_vllm_c6/batch2/traces/forensic_sft_session_20261221_012745_41587_0.json"
+        }
+      }
+    },
+    {
+      "sample_id": "eb_gen_016_letter_style_real__edited",
+      "dataset": "EditBench",
+      "group": "mid",
+      "class": "edited",
+      "variant": "edited",
+      "pair_id": "eb_gen_016_letter_style_real",
+      "source_id": "eb_gen_016_letter_style_real",
+      "label": "Fake",
+      "whole_image_generation": "AI-generated",
+      "local_manipulation": "Tampered",
+      "path": "sft_data/editbench_generated_20261130/inputs_jpeg_q95/eb_gen_016_letter_style_real__edited.jpg",
+      "mask_path": "sft_data/editbench_generated_20261130/masks/eb_gen_016_letter_style_real__mask.png",
+      "mask_fraction": 0.432364,
+      "note": "generated-base edit; overall Fake, local comparison is Tampered",
+      "batch": 2,
+      "diagnostic_reasons": [
+        "C最终标签冲突"
+      ],
+      "original_14161": {
+        "A": {
+          "verdict": "Fake",
+          "local_manipulation": "Tampered",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 5,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [
+            {
+              "bbox": [
+                332,
+                719,
+                562,
+                1000
+              ],
+              "scope": "local_candidate",
+              "reason": "TruFor 异常响应明显（0.765），同区可靠性中等（0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，且无具体自然结构能解释其位置和形状",
+              "evidence": [
+                "E-17b515705d"
+              ]
+            }
+          ],
+          "elapsed_s": 74.245,
+          "input_tokens": 80873,
+          "generated_tokens": 1759,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/A_serial/batch2/traces/forensic_sft_session_20261221_005051_eb_gen_016_letter_style_real__edited.json"
+        },
+        "B": {
+          "verdict": "Fake",
+          "local_manipulation": "Tampered",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 5,
+          "format_retries": 0,
+          "truncated_calls": 0,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": false,
+          "synthesis_status": "completed",
+          "suspicious_regions": [
+            {
+              "bbox": [
+                332,
+                719,
+                562,
+                1000
+              ],
+              "scope": "local_candidate",
+              "reason": "TruFor 响应明显（0.765），同区可靠性中等（0.507），原图中向日葵颜色过于鲜艳、边缘不自然，与砖墙纹理不协调，支持局部编辑。",
+              "evidence": [
+                "E-17b515705d"
+              ]
+            }
+          ],
+          "elapsed_s": 67.324,
+          "input_tokens": 80858,
+          "generated_tokens": 1645,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/B_vllm_c4/batch2/traces/forensic_sft_session_20261221_011315_eb_gen_016_letter_style_real__edited.json"
+        },
+        "C": {
+          "verdict": "Uncertain",
+          "local_manipulation": "Tampered",
+          "executed_order": [
+            "probe",
+            "trufor"
+          ],
+          "model_turns": 6,
+          "format_retries": 2,
+          "truncated_calls": 2,
+          "evidence_check_status": "pass",
+          "verdict_validation_failed": true,
+          "synthesis_status": "skipped_invalid_verdict",
+          "suspicious_regions": [
+            {
+              "bbox": [
+                332,
+                719,
+                562,
+                1000
+              ],
+              "scope": "local_candidate",
+              "reason": "TruFor 异常图显示该区域响应高，且原图中该区域为向日葵和字母，与砖墙纹理不自然融合，支持局部编辑。",
+              "evidence": [
+                "E-17b515705d"
+              ]
+            }
+          ],
+          "elapsed_s": 196.927,
+          "input_tokens": 128129,
+          "generated_tokens": 6170,
+          "trace_path": "sft_data/inference_acceleration_14161_20261220/C_vllm_c6/batch2/traces/forensic_sft_session_20261221_013024_eb_gen_016_letter_style_real__edited.json"
+        }
+      }
+    }
+  ]
+}

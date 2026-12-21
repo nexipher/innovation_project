@@ -1,0 +1,1884 @@
+{
+  "schema": "inference_accel_162_divergence_vllm/1",
+  "generated_at": "2026-12-21T11:17:09",
+  "cold_start_s": 41.122,
+  "server_url": "http://127.0.0.1:44883",
+  "server_cmd": [
+    "/root/autodl-tmp/vllm_env_14160/bin/vllm",
+    "serve",
+    "/root/autodl-tmp/models/Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "--served-model-name",
+    "qwen3-vl-8b",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "44883",
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "65536",
+    "--gpu-memory-utilization",
+    "0.78",
+    "--max-num-seqs",
+    "4",
+    "--max-num-batched-tokens",
+    "8192",
+    "--limit-mm-per-prompt",
+    "{\"image\": 16}",
+    "--mm-processor-cache-gb",
+    "4.0",
+    "--enable-prompt-tokens-details",
+    "--generation-config",
+    "vllm",
+    "--seed",
+    "0",
+    "--enable-prefix-caching",
+    "--disable-log-requests"
+  ],
+  "server_log_info": {
+    "kv_cache_memory_gib": 17.94,
+    "kv_cache_tokens": 130624,
+    "max_concurrency_reported_tokens": 65536,
+    "max_concurrency_reported_x": 1.99,
+    "attention_backend": "FLASH_ATTN",
+    "resolved_architecture": "Qwen3VLForConditionalGeneration",
+    "model_loading_gib": 16.7808,
+    "model_loading_s": 3.270639
+  },
+  "cases": {
+    "autosplice41587_edited": {
+      "backend": "vllm",
+      "cold_start_s": 41.122,
+      "prompt_tokens_local": 9691,
+      "fixed_prefix_tokens_local": 9757,
+      "prompt_only": {
+        "top": [
+          {
+            "token": "token_id:27",
+            "token_id": 27,
+            "logprob": 0.0,
+            "text": "<"
+          },
+          {
+            "token": "token_id:7926",
+            "token_id": 7926,
+            "logprob": -18.375,
+            "text": "<p"
+          },
+          {
+            "token": "token_id:10120",
+            "token_id": 10120,
+            "logprob": -21.5,
+            "text": "<pre"
+          },
+          {
+            "token": "token_id:73594",
+            "token_id": 73594,
+            "logprob": -21.875,
+            "text": "```"
+          },
+          {
+            "token": "token_id:9969",
+            "token_id": 9969,
+            "logprob": -22.25,
+            "text": "<h"
+          },
+          {
+            "token": "token_id:13708",
+            "token_id": 13708,
+            "logprob": -22.625,
+            "text": "<th"
+          },
+          {
+            "token": "token_id:4159",
+            "token_id": 4159,
+            "logprob": -22.75,
+            "text": "<int"
+          },
+          {
+            "token": "token_id:11608",
+            "token_id": 11608,
+            "logprob": -22.75,
+            "text": "<form"
+          },
+          {
+            "token": "token_id:2626",
+            "token_id": 2626,
+            "logprob": -23.125,
+            "text": "<div"
+          },
+          {
+            "token": "token_id:366",
+            "token_id": 366,
+            "logprob": -23.5,
+            "text": " <"
+          },
+          {
+            "token": "token_id:9880",
+            "token_id": 9880,
+            "logprob": -23.875,
+            "text": "<span"
+          },
+          {
+            "token": "token_id:4947",
+            "token_id": 4947,
+            "logprob": -23.875,
+            "text": "<string"
+          },
+          {
+            "token": "token_id:13680",
+            "token_id": 13680,
+            "logprob": -24.25,
+            "text": "<link"
+          },
+          {
+            "token": "token_id:19646",
+            "token_id": 19646,
+            "logprob": -24.375,
+            "text": "<ul"
+          },
+          {
+            "token": "token_id:13748",
+            "token_id": 13748,
+            "logprob": -24.625,
+            "text": "<m"
+          },
+          {
+            "token": "token_id:50279",
+            "token_id": 50279,
+            "logprob": -24.625,
+            "text": "<ll"
+          },
+          {
+            "token": "token_id:1316",
+            "token_id": 1316,
+            "logprob": -24.75,
+            "text": "<?"
+          },
+          {
+            "token": "token_id:7734",
+            "token_id": 7734,
+            "logprob": -24.875,
+            "text": "<script"
+          },
+          {
+            "token": "token_id:11275",
+            "token_id": 11275,
+            "logprob": -25.0,
+            "text": "<tr"
+          },
+          {
+            "token": "token_id:6365",
+            "token_id": 6365,
+            "logprob": -25.0,
+            "text": "<!--"
+          }
+        ],
+        "top1": {
+          "token": "token_id:27",
+          "token_id": 27,
+          "logprob": 0.0,
+          "text": "<"
+        },
+        "top2": {
+          "token": "token_id:7926",
+          "token_id": 7926,
+          "logprob": -18.375,
+          "text": "<p"
+        },
+        "top1_top2_logprob_gap": 18.375,
+        "top1_top2_prob_gap": 1.0,
+        "top1_prob": 1.0,
+        "near_boundary_gap_lt_0.5nat": false,
+        "token_a": {
+          "present": false,
+          "rank": null,
+          "logprob": null,
+          "prob": null
+        },
+        "token_b": {
+          "present": false,
+          "rank": null,
+          "logprob": null,
+          "prob": null
+        },
+        "token_a_minus_b_logprob_margin": null,
+        "top1_is_token_a": false,
+        "top1_is_token_b": false,
+        "server_prompt_tokens": 9691,
+        "chosen": {
+          "token": "token_id:27",
+          "token_id": 27,
+          "logprob": 0.0,
+          "bytes": [
+            60
+          ],
+          "text": "<"
+        },
+        "greedy32": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄色出租车、",
+        "greedy32_vs_raw_a": {
+          "match_prefix_chars": 85,
+          "startswith_suffix": false,
+          "suffix_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄",
+          "generated_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄"
+        },
+        "greedy32_vs_raw_b": {
+          "match_prefix_chars": 85,
+          "startswith_suffix": false,
+          "suffix_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄",
+          "generated_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄"
+        }
+      },
+      "fixed_prefix": {
+        "top": [
+          {
+            "token": "token_id:42192",
+            "token_id": 42192,
+            "logprob": -0.9430617094039917,
+            "text": "无"
+          },
+          {
+            "token": "token_id:38342",
+            "token_id": 38342,
+            "logprob": -1.1930617094039917,
+            "text": "未"
+          },
+          {
+            "token": "token_id:77288",
+            "token_id": 77288,
+            "logprob": -2.0680618286132812,
+            "text": "但"
+          },
+          {
+            "token": "token_id:80443",
+            "token_id": 80443,
+            "logprob": -2.3180618286132812,
+            "text": "没有"
+          },
+          {
+            "token": "token_id:106655",
+            "token_id": 106655,
+            "logprob": -3.5680618286132812,
+            "text": "边缘"
+          },
+          {
+            "token": "token_id:100629",
+            "token_id": 100629,
+            "logprob": -3.6930618286132812,
+            "text": "具有"
+          },
+          {
+            "token": "token_id:107433",
+            "token_id": 107433,
+            "logprob": -4.443061828613281,
+            "text": "呈现出"
+          },
+          {
+            "token": "token_id:118526",
+            "token_id": 118526,
+            "logprob": -5.443061828613281,
+            "text": "纹理"
+          },
+          {
+            "token": "token_id:104401",
+            "token_id": 104401,
+            "logprob": -5.568061828613281,
+            "text": "呈现"
+          },
+          {
+            "token": "token_id:101137",
+            "token_id": 101137,
+            "logprob": -5.818061828613281,
+            "text": "符合"
+          },
+          {
+            "token": "token_id:104250",
+            "token_id": 104250,
+            "logprob": -6.693061828613281,
+            "text": "缺乏"
+          },
+          {
+            "token": "token_id:47606",
+            "token_id": 47606,
+            "logprob": -6.818061828613281,
+            "text": "存在"
+          },
+          {
+            "token": "token_id:118066",
+            "token_id": 118066,
+            "logprob": -7.318061828613281,
+            "text": "透视"
+          },
+          {
+            "token": "token_id:18830",
+            "token_id": 18830,
+            "logprob": -7.693061828613281,
+            "text": "有"
+          },
+          {
+            "token": "token_id:107553",
+            "token_id": 107553,
+            "logprob": -7.943061828613281,
+            "text": "图像"
+          },
+          {
+            "token": "token_id:101994",
+            "token_id": 101994,
+            "logprob": -8.193061828613281,
+            "text": "似乎"
+          },
+          {
+            "token": "token_id:102094",
+            "token_id": 102094,
+            "logprob": -8.318061828613281,
+            "text": "具备"
+          },
+          {
+            "token": "token_id:77835",
+            "token_id": 77835,
+            "logprob": -8.693061828613281,
+            "text": "构"
+          },
+          {
+            "token": "token_id:114956",
+            "token_id": 114956,
+            "logprob": -8.818061828613281,
+            "text": "显示出"
+          },
+          {
+            "token": "token_id:99659",
+            "token_id": 99659,
+            "logprob": -8.943061828613281,
+            "text": "部分"
+          }
+        ],
+        "top1": {
+          "token": "token_id:42192",
+          "token_id": 42192,
+          "logprob": -0.9430617094039917,
+          "text": "无"
+        },
+        "top2": {
+          "token": "token_id:38342",
+          "token_id": 38342,
+          "logprob": -1.1930617094039917,
+          "text": "未"
+        },
+        "top1_top2_logprob_gap": 0.25,
+        "top1_top2_prob_gap": 0.086142,
+        "top1_prob": 0.389434,
+        "near_boundary_gap_lt_0.5nat": true,
+        "token_a": {
+          "present": true,
+          "rank": 2,
+          "logprob": -1.1930617094039917,
+          "prob": 0.30329125140237667
+        },
+        "token_b": {
+          "present": true,
+          "rank": 1,
+          "logprob": -0.9430617094039917,
+          "prob": 0.38943367545968327
+        },
+        "token_a_minus_b_logprob_margin": -0.25,
+        "top1_is_token_a": false,
+        "top1_is_token_b": true,
+        "server_prompt_tokens": 9757,
+        "chosen": {
+          "token": "token_id:42192",
+          "token_id": 42192,
+          "logprob": -0.9430617094039917,
+          "bytes": [
+            230,
+            151,
+            160
+          ],
+          "text": "无"
+        },
+        "expected_prompt_tokens_plus_prefix": 9757,
+        "greedy32": "未见明显图像处理痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的街景，未发现明显的",
+        "greedy32_vs_raw_a": {
+          "match_prefix_chars": 62,
+          "startswith_suffix": false,
+          "suffix_prefix": "未见明显图像处理痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的街景，未发现明显的合成痕迹或局部编辑迹象。\nTool ",
+          "generated_prefix": "未见明显图像处理痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的街景，未发现明显的"
+        },
+        "greedy32_vs_raw_b": {
+          "match_prefix_chars": 0,
+          "startswith_suffix": false,
+          "suffix_prefix": "无明显压缩伪影或异常纹理。\nSuspected Anomalies: 未发现明显的人工编辑痕迹，如添加、删除或替换内容。图像整体呈现自然的街景，无明显生成式AI",
+          "generated_prefix": "未见明显图像处理痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的街景，未发现明显的"
+        }
+      }
+    },
+    "eb026_bird_edited": {
+      "backend": "vllm",
+      "cold_start_s": 41.122,
+      "prompt_tokens_local": 10603,
+      "fixed_prefix_tokens_local": 10665,
+      "prompt_only": {
+        "top": [
+          {
+            "token": "token_id:27",
+            "token_id": 27,
+            "logprob": 0.0,
+            "text": "<"
+          },
+          {
+            "token": "token_id:7926",
+            "token_id": 7926,
+            "logprob": -19.0,
+            "text": "<p"
+          },
+          {
+            "token": "token_id:10120",
+            "token_id": 10120,
+            "logprob": -21.25,
+            "text": "<pre"
+          },
+          {
+            "token": "token_id:73594",
+            "token_id": 73594,
+            "logprob": -21.5,
+            "text": "```"
+          },
+          {
+            "token": "token_id:9969",
+            "token_id": 9969,
+            "logprob": -22.375,
+            "text": "<h"
+          },
+          {
+            "token": "token_id:13708",
+            "token_id": 13708,
+            "logprob": -22.625,
+            "text": "<th"
+          },
+          {
+            "token": "token_id:11608",
+            "token_id": 11608,
+            "logprob": -23.0,
+            "text": "<form"
+          },
+          {
+            "token": "token_id:2626",
+            "token_id": 2626,
+            "logprob": -23.25,
+            "text": "<div"
+          },
+          {
+            "token": "token_id:366",
+            "token_id": 366,
+            "logprob": -23.375,
+            "text": " <"
+          },
+          {
+            "token": "token_id:4159",
+            "token_id": 4159,
+            "logprob": -23.5,
+            "text": "<int"
+          },
+          {
+            "token": "token_id:13680",
+            "token_id": 13680,
+            "logprob": -24.0,
+            "text": "<link"
+          },
+          {
+            "token": "token_id:4947",
+            "token_id": 4947,
+            "logprob": -24.25,
+            "text": "<string"
+          },
+          {
+            "token": "token_id:19646",
+            "token_id": 19646,
+            "logprob": -24.375,
+            "text": "<ul"
+          },
+          {
+            "token": "token_id:9880",
+            "token_id": 9880,
+            "logprob": -24.5,
+            "text": "<span"
+          },
+          {
+            "token": "token_id:7734",
+            "token_id": 7734,
+            "logprob": -24.625,
+            "text": "<script"
+          },
+          {
+            "token": "token_id:11275",
+            "token_id": 11275,
+            "logprob": -24.875,
+            "text": "<tr"
+          },
+          {
+            "token": "token_id:34997",
+            "token_id": 34997,
+            "logprob": -25.25,
+            "text": "<style"
+          },
+          {
+            "token": "token_id:6365",
+            "token_id": 6365,
+            "logprob": -25.375,
+            "text": "<!--"
+          },
+          {
+            "token": "token_id:50279",
+            "token_id": 50279,
+            "logprob": -25.375,
+            "text": "<ll"
+          },
+          {
+            "token": "token_id:100166",
+            "token_id": 100166,
+            "logprob": -25.375,
+            "text": "结构"
+          }
+        ],
+        "top1": {
+          "token": "token_id:27",
+          "token_id": 27,
+          "logprob": 0.0,
+          "text": "<"
+        },
+        "top2": {
+          "token": "token_id:7926",
+          "token_id": 7926,
+          "logprob": -19.0,
+          "text": "<p"
+        },
+        "top1_top2_logprob_gap": 19.0,
+        "top1_top2_prob_gap": 1.0,
+        "top1_prob": 1.0,
+        "near_boundary_gap_lt_0.5nat": false,
+        "token_a": {
+          "present": false,
+          "rank": null,
+          "logprob": null,
+          "prob": null
+        },
+        "token_b": {
+          "present": false,
+          "rank": null,
+          "logprob": null,
+          "prob": null
+        },
+        "token_a_minus_b_logprob_margin": null,
+        "top1_is_token_a": false,
+        "top1_is_token_b": false,
+        "server_prompt_tokens": 10603,
+        "chosen": {
+          "token": "token_id:27",
+          "token_id": 27,
+          "logprob": 0.0,
+          "bytes": [
+            60
+          ],
+          "text": "<"
+        },
+        "greedy32": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只鲜艳的黄色鸟类在珊瑚礁中飞行，背景是蓝色的",
+        "greedy32_vs_raw_a": {
+          "match_prefix_chars": 82,
+          "startswith_suffix": false,
+          "suffix_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只鲜艳的黄色鸟类在珊瑚礁中飞行，背景是蓝",
+          "generated_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只鲜艳的黄色鸟类在珊瑚礁中飞行，背景是蓝"
+        },
+        "greedy32_vs_raw_b": {
+          "match_prefix_chars": 82,
+          "startswith_suffix": false,
+          "suffix_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只鲜艳的黄色鸟类在珊瑚礁中飞行，背景是蓝",
+          "generated_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一只鲜艳的黄色鸟类在珊瑚礁中飞行，背景是蓝"
+        }
+      },
+      "fixed_prefix": {
+        "top": [
+          {
+            "token": "token_id:57191",
+            "token_id": 57191,
+            "logprob": -0.8904027342796326,
+            "text": "或"
+          },
+          {
+            "token": "token_id:18493",
+            "token_id": 18493,
+            "logprob": -1.1404027938842773,
+            "text": "在"
+          },
+          {
+            "token": "token_id:116383",
+            "token_id": 116383,
+            "logprob": -1.7654027938842773,
+            "text": "不符"
+          },
+          {
+            "token": "token_id:33108",
+            "token_id": 33108,
+            "logprob": -3.1404027938842773,
+            "text": "和"
+          },
+          {
+            "token": "token_id:9370",
+            "token_id": 9370,
+            "logprob": -3.3904027938842773,
+            "text": "的"
+          },
+          {
+            "token": "token_id:16530",
+            "token_id": 16530,
+            "logprob": -5.015402793884277,
+            "text": "不"
+          },
+          {
+            "token": "token_id:47606",
+            "token_id": 47606,
+            "logprob": -5.765402793884277,
+            "text": "存在"
+          },
+          {
+            "token": "token_id:100684",
+            "token_id": 100684,
+            "logprob": -6.140402793884277,
+            "text": "并不"
+          },
+          {
+            "token": "token_id:9909",
+            "token_id": 9909,
+            "logprob": -6.140402793884277,
+            "text": "（"
+          },
+          {
+            "token": "token_id:107132",
+            "token_id": 107132,
+            "logprob": -6.390402793884277,
+            "text": "不符合"
+          },
+          {
+            "token": "token_id:81217",
+            "token_id": 81217,
+            "logprob": -6.515402793884277,
+            "text": "及"
+          },
+          {
+            "token": "token_id:104363",
+            "token_id": 104363,
+            "logprob": -6.640402793884277,
+            "text": "特征"
+          },
+          {
+            "token": "token_id:99604",
+            "token_id": 99604,
+            "logprob": -7.515402793884277,
+            "text": "不同"
+          },
+          {
+            "token": "token_id:18830",
+            "token_id": 18830,
+            "logprob": -7.640402793884277,
+            "text": "有"
+          },
+          {
+            "token": "token_id:102582",
+            "token_id": 102582,
+            "logprob": -7.890402793884277,
+            "text": "飞行"
+          },
+          {
+            "token": "token_id:102342",
+            "token_id": 102342,
+            "logprob": -8.140402793884277,
+            "text": "不太"
+          },
+          {
+            "token": "token_id:112743",
+            "token_id": 112743,
+            "logprob": -8.515402793884277,
+            "text": "略有"
+          },
+          {
+            "token": "token_id:118338",
+            "token_id": 118338,
+            "logprob": -8.890402793884277,
+            "text": "相符"
+          },
+          {
+            "token": "token_id:115742",
+            "token_id": 115742,
+            "logprob": -8.890402793884277,
+            "text": "有所不同"
+          },
+          {
+            "token": "token_id:14",
+            "token_id": 14,
+            "logprob": -9.015402793884277,
+            "text": "/"
+          }
+        ],
+        "top1": {
+          "token": "token_id:57191",
+          "token_id": 57191,
+          "logprob": -0.8904027342796326,
+          "text": "或"
+        },
+        "top2": {
+          "token": "token_id:18493",
+          "token_id": 18493,
+          "logprob": -1.1404027938842773,
+          "text": "在"
+        },
+        "top1_top2_logprob_gap": 0.25,
+        "top1_top2_prob_gap": 0.0908,
+        "top1_prob": 0.41049,
+        "near_boundary_gap_lt_0.5nat": true,
+        "token_a": {
+          "present": true,
+          "rank": 2,
+          "logprob": -1.1404027938842773,
+          "prob": 0.3196902266109426
+        },
+        "token_b": {
+          "present": true,
+          "rank": 1,
+          "logprob": -0.8904027342796326,
+          "prob": 0.41049040090224787
+        },
+        "token_a_minus_b_logprob_margin": -0.25,
+        "top1_is_token_a": false,
+        "top1_is_token_b": true,
+        "server_prompt_tokens": 10665,
+        "chosen": {
+          "token": "token_id:57191",
+          "token_id": 57191,
+          "logprob": -0.8904027342796326,
+          "bytes": [
+            230,
+            136,
+            150
+          ],
+          "text": "或"
+        },
+        "expected_prompt_tokens_plus_prefix": 10665,
+        "greedy32": "或鱼类的形态不符，更像是一种合成或AI生成的生物。图像右下角有“Imagen”水印，暗示其可能由AI",
+        "greedy32_vs_raw_a": {
+          "match_prefix_chars": 0,
+          "startswith_suffix": false,
+          "suffix_prefix": "在水下环境中的表现不符，且鸟的轮廓边缘有轻微的模糊和不自然的过渡。图像右下角有“Imagen”水印，表明可能由AI生成。\nSuspected Anomalies",
+          "generated_prefix": "或鱼类的形态不符，更像是一种合成或AI生成的生物。图像右下角有“Imagen”水印，暗示其可能由AI"
+        },
+        "greedy32_vs_raw_b": {
+          "match_prefix_chars": 50,
+          "startswith_suffix": false,
+          "suffix_prefix": "或鱼类的形态不符，更像是一种合成或AI生成的生物。图像右下角有“Imagen”水印，暗示其可能由AI生成。整体画面色彩饱和度高，光影效果均匀，缺乏真实水下摄影中",
+          "generated_prefix": "或鱼类的形态不符，更像是一种合成或AI生成的生物。图像右下角有“Imagen”水印，暗示其可能由AI"
+        }
+      }
+    },
+    "eb081_ostrich_edited": {
+      "backend": "vllm",
+      "cold_start_s": 41.122,
+      "prompt_tokens_local": 10603,
+      "fixed_prefix_tokens_local": 10715,
+      "prompt_only": {
+        "top": [
+          {
+            "token": "token_id:27",
+            "token_id": 27,
+            "logprob": 0.0,
+            "text": "<"
+          },
+          {
+            "token": "token_id:7926",
+            "token_id": 7926,
+            "logprob": -19.625,
+            "text": "<p"
+          },
+          {
+            "token": "token_id:73594",
+            "token_id": 73594,
+            "logprob": -21.25,
+            "text": "```"
+          },
+          {
+            "token": "token_id:10120",
+            "token_id": 10120,
+            "logprob": -21.625,
+            "text": "<pre"
+          },
+          {
+            "token": "token_id:13708",
+            "token_id": 13708,
+            "logprob": -22.875,
+            "text": "<th"
+          },
+          {
+            "token": "token_id:9969",
+            "token_id": 9969,
+            "logprob": -22.875,
+            "text": "<h"
+          },
+          {
+            "token": "token_id:4159",
+            "token_id": 4159,
+            "logprob": -23.25,
+            "text": "<int"
+          },
+          {
+            "token": "token_id:11608",
+            "token_id": 11608,
+            "logprob": -23.375,
+            "text": "<form"
+          },
+          {
+            "token": "token_id:366",
+            "token_id": 366,
+            "logprob": -23.625,
+            "text": " <"
+          },
+          {
+            "token": "token_id:2626",
+            "token_id": 2626,
+            "logprob": -23.625,
+            "text": "<div"
+          },
+          {
+            "token": "token_id:4947",
+            "token_id": 4947,
+            "logprob": -24.125,
+            "text": "<string"
+          },
+          {
+            "token": "token_id:13680",
+            "token_id": 13680,
+            "logprob": -24.5,
+            "text": "<link"
+          },
+          {
+            "token": "token_id:9880",
+            "token_id": 9880,
+            "logprob": -24.5,
+            "text": "<span"
+          },
+          {
+            "token": "token_id:19646",
+            "token_id": 19646,
+            "logprob": -24.625,
+            "text": "<ul"
+          },
+          {
+            "token": "token_id:7734",
+            "token_id": 7734,
+            "logprob": -24.875,
+            "text": "<script"
+          },
+          {
+            "token": "token_id:50279",
+            "token_id": 50279,
+            "logprob": -25.25,
+            "text": "<ll"
+          },
+          {
+            "token": "token_id:34997",
+            "token_id": 34997,
+            "logprob": -25.375,
+            "text": "<style"
+          },
+          {
+            "token": "token_id:11275",
+            "token_id": 11275,
+            "logprob": -25.625,
+            "text": "<tr"
+          },
+          {
+            "token": "token_id:6365",
+            "token_id": 6365,
+            "logprob": -25.75,
+            "text": "<!--"
+          },
+          {
+            "token": "token_id:1316",
+            "token_id": 1316,
+            "logprob": -25.75,
+            "text": "<?"
+          }
+        ],
+        "top1": {
+          "token": "token_id:27",
+          "token_id": 27,
+          "logprob": 0.0,
+          "text": "<"
+        },
+        "top2": {
+          "token": "token_id:7926",
+          "token_id": 7926,
+          "logprob": -19.625,
+          "text": "<p"
+        },
+        "top1_top2_logprob_gap": 19.625,
+        "top1_top2_prob_gap": 1.0,
+        "top1_prob": 1.0,
+        "near_boundary_gap_lt_0.5nat": false,
+        "token_a": {
+          "present": false,
+          "rank": null,
+          "logprob": null,
+          "prob": null
+        },
+        "token_b": {
+          "present": false,
+          "rank": null,
+          "logprob": null,
+          "prob": null
+        },
+        "token_a_minus_b_logprob_margin": null,
+        "top1_is_token_a": false,
+        "top1_is_token_b": false,
+        "server_prompt_tokens": 10603,
+        "chosen": {
+          "token": "token_id:27",
+          "token_id": 27,
+          "logprob": 0.0,
+          "bytes": [
+            60
+          ],
+          "text": "<"
+        },
+        "greedy32": "<planning>\nSuspected Region: none\nVisual Observation: 画面呈现一幅风格化的油画，主体是一个巨大的鸵鸟站在类似美式足球场",
+        "greedy32_vs_raw_a": {
+          "match_prefix_chars": 86,
+          "startswith_suffix": false,
+          "suffix_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 画面呈现一幅风格化的油画，主体是一个巨大的鸵鸟站在类",
+          "generated_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 画面呈现一幅风格化的油画，主体是一个巨大的鸵鸟站在类"
+        },
+        "greedy32_vs_raw_b": {
+          "match_prefix_chars": 86,
+          "startswith_suffix": false,
+          "suffix_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 画面呈现一幅风格化的油画，主体是一个巨大的鸵鸟站在类",
+          "generated_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 画面呈现一幅风格化的油画，主体是一个巨大的鸵鸟站在类"
+        }
+      },
+      "fixed_prefix": {
+        "top": [
+          {
+            "token": "token_id:114826",
+            "token_id": 114826,
+            "logprob": -1.0542317628860474,
+            "text": "草坪"
+          },
+          {
+            "token": "token_id:102096",
+            "token_id": 102096,
+            "logprob": -1.5542317628860474,
+            "text": "足球"
+          },
+          {
+            "token": "token_id:105911",
+            "token_id": 105911,
+            "logprob": -1.9292317628860474,
+            "text": "小型"
+          },
+          {
+            "token": "token_id:102193",
+            "token_id": 102193,
+            "logprob": -2.304231643676758,
+            "text": "背景"
+          },
+          {
+            "token": "token_id:105329",
+            "token_id": 105329,
+            "logprob": -2.804231643676758,
+            "text": "犬"
+          },
+          {
+            "token": "token_id:101213",
+            "token_id": 101213,
+            "logprob": -3.179231643676758,
+            "text": "多个"
+          },
+          {
+            "token": "token_id:100737",
+            "token_id": 100737,
+            "logprob": -4.054231643676758,
+            "text": "狗"
+          },
+          {
+            "token": "token_id:101239",
+            "token_id": 101239,
+            "logprob": -4.054231643676758,
+            "text": "动物"
+          },
+          {
+            "token": "token_id:115441",
+            "token_id": 115441,
+            "logprob": -4.429231643676758,
+            "text": "小狗"
+          },
+          {
+            "token": "token_id:102385",
+            "token_id": 102385,
+            "logprob": -4.929231643676758,
+            "text": "周围"
+          },
+          {
+            "token": "token_id:108992",
+            "token_id": 108992,
+            "logprob": -5.179231643676758,
+            "text": "球场"
+          },
+          {
+            "token": "token_id:30709",
+            "token_id": 30709,
+            "logprob": -5.554231643676758,
+            "text": "小"
+          },
+          {
+            "token": "token_id:102122",
+            "token_id": 102122,
+            "logprob": -5.679231643676758,
+            "text": "场景"
+          },
+          {
+            "token": "token_id:82224",
+            "token_id": 82224,
+            "logprob": -5.679231643676758,
+            "text": "场"
+          },
+          {
+            "token": "token_id:104722",
+            "token_id": 104722,
+            "logprob": -5.679231643676758,
+            "text": "地面"
+          },
+          {
+            "token": "token_id:114654",
+            "token_id": 114654,
+            "logprob": -5.804231643676758,
+            "text": "草地"
+          },
+          {
+            "token": "token_id:42140",
+            "token_id": 42140,
+            "logprob": -5.804231643676758,
+            "text": "多"
+          },
+          {
+            "token": "token_id:102653",
+            "token_id": 102653,
+            "logprob": -5.804231643676758,
+            "text": "前景"
+          },
+          {
+            "token": "token_id:41146",
+            "token_id": 41146,
+            "logprob": -6.429231643676758,
+            "text": "其"
+          },
+          {
+            "token": "token_id:105844",
+            "token_id": 105844,
+            "logprob": -6.679231643676758,
+            "text": "场地"
+          }
+        ],
+        "top1": {
+          "token": "token_id:114826",
+          "token_id": 114826,
+          "logprob": -1.0542317628860474,
+          "text": "草坪"
+        },
+        "top2": {
+          "token": "token_id:102096",
+          "token_id": 102096,
+          "logprob": -1.5542317628860474,
+          "text": "足球"
+        },
+        "top1_top2_logprob_gap": 0.5,
+        "top1_top2_prob_gap": 0.137108,
+        "top1_prob": 0.34846,
+        "near_boundary_gap_lt_0.5nat": false,
+        "token_a": {
+          "present": true,
+          "rank": 2,
+          "logprob": -1.5542317628860474,
+          "prob": 0.21135168849949829
+        },
+        "token_b": {
+          "present": true,
+          "rank": 1,
+          "logprob": -1.0542317628860474,
+          "prob": 0.34846002442751045
+        },
+        "token_a_minus_b_logprob_margin": -0.5,
+        "top1_is_token_a": false,
+        "top1_is_token_b": true,
+        "server_prompt_tokens": 10715,
+        "chosen": {
+          "token": "token_id:114826",
+          "token_id": 114826,
+          "logprob": -1.0542317628860474,
+          "bytes": [
+            232,
+            141,
+            137,
+            229,
+            157,
+            170
+          ],
+          "text": "草坪"
+        },
+        "expected_prompt_tokens_plus_prefix": 10715,
+        "greedy32": "草坪上的犬类动物形态和比例不自然，部分动物的肢体和轮廓呈现不连贯或被“拼贴”感；背景中的足球",
+        "greedy32_vs_raw_a": {
+          "match_prefix_chars": 0,
+          "startswith_suffix": false,
+          "suffix_prefix": "足球场线条和门柱与自然环境融合度低；小型犬类动物分布密集且姿态重复，疑似AI生成或合成痕迹；右下角水印为现代AI生成工具标识。\nTool Target & Hy",
+          "generated_prefix": "草坪上的犬类动物形态和比例不自然，部分动物的肢体和轮廓呈现不连贯或被“拼贴”感；背景中的足球"
+        },
+        "greedy32_vs_raw_b": {
+          "match_prefix_chars": 46,
+          "startswith_suffix": false,
+          "suffix_prefix": "草坪上的犬类动物形态和比例不自然，部分动物的肢体和轮廓呈现不连贯或被“拼贴”感；背景中的足球门柱与鸵鸟的体型比例严重失衡；右下角水印“Parti ImagenS",
+          "generated_prefix": "草坪上的犬类动物形态和比例不自然，部分动物的肢体和轮廓呈现不连贯或被“拼贴”感；背景中的足球"
+        }
+      }
+    },
+    "autosplice55762_edited": {
+      "backend": "vllm",
+      "cold_start_s": 41.122,
+      "prompt_tokens_local": 9667,
+      "fixed_prefix_tokens_local": 9833,
+      "prompt_only": {
+        "top": [
+          {
+            "token": "token_id:27",
+            "token_id": 27,
+            "logprob": 0.0,
+            "text": "<"
+          },
+          {
+            "token": "token_id:7926",
+            "token_id": 7926,
+            "logprob": -18.625,
+            "text": "<p"
+          },
+          {
+            "token": "token_id:73594",
+            "token_id": 73594,
+            "logprob": -21.25,
+            "text": "```"
+          },
+          {
+            "token": "token_id:10120",
+            "token_id": 10120,
+            "logprob": -21.375,
+            "text": "<pre"
+          },
+          {
+            "token": "token_id:9969",
+            "token_id": 9969,
+            "logprob": -22.25,
+            "text": "<h"
+          },
+          {
+            "token": "token_id:13708",
+            "token_id": 13708,
+            "logprob": -22.5,
+            "text": "<th"
+          },
+          {
+            "token": "token_id:11608",
+            "token_id": 11608,
+            "logprob": -22.625,
+            "text": "<form"
+          },
+          {
+            "token": "token_id:4159",
+            "token_id": 4159,
+            "logprob": -22.875,
+            "text": "<int"
+          },
+          {
+            "token": "token_id:2626",
+            "token_id": 2626,
+            "logprob": -23.125,
+            "text": "<div"
+          },
+          {
+            "token": "token_id:366",
+            "token_id": 366,
+            "logprob": -23.5,
+            "text": " <"
+          },
+          {
+            "token": "token_id:9880",
+            "token_id": 9880,
+            "logprob": -23.75,
+            "text": "<span"
+          },
+          {
+            "token": "token_id:4947",
+            "token_id": 4947,
+            "logprob": -23.875,
+            "text": "<string"
+          },
+          {
+            "token": "token_id:13680",
+            "token_id": 13680,
+            "logprob": -24.25,
+            "text": "<link"
+          },
+          {
+            "token": "token_id:50279",
+            "token_id": 50279,
+            "logprob": -24.25,
+            "text": "<ll"
+          },
+          {
+            "token": "token_id:19646",
+            "token_id": 19646,
+            "logprob": -24.25,
+            "text": "<ul"
+          },
+          {
+            "token": "token_id:13748",
+            "token_id": 13748,
+            "logprob": -24.5,
+            "text": "<m"
+          },
+          {
+            "token": "token_id:1316",
+            "token_id": 1316,
+            "logprob": -24.625,
+            "text": "<?"
+          },
+          {
+            "token": "token_id:7734",
+            "token_id": 7734,
+            "logprob": -24.75,
+            "text": "<script"
+          },
+          {
+            "token": "token_id:6365",
+            "token_id": 6365,
+            "logprob": -25.0,
+            "text": "<!--"
+          },
+          {
+            "token": "token_id:11275",
+            "token_id": 11275,
+            "logprob": -25.375,
+            "text": "<tr"
+          }
+        ],
+        "top1": {
+          "token": "token_id:27",
+          "token_id": 27,
+          "logprob": 0.0,
+          "text": "<"
+        },
+        "top2": {
+          "token": "token_id:7926",
+          "token_id": 7926,
+          "logprob": -18.625,
+          "text": "<p"
+        },
+        "top1_top2_logprob_gap": 18.625,
+        "top1_top2_prob_gap": 1.0,
+        "top1_prob": 1.0,
+        "near_boundary_gap_lt_0.5nat": false,
+        "token_a": {
+          "present": false,
+          "rank": null,
+          "logprob": null,
+          "prob": null
+        },
+        "token_b": {
+          "present": false,
+          "rank": null,
+          "logprob": null,
+          "prob": null
+        },
+        "token_a_minus_b_logprob_margin": null,
+        "top1_is_token_a": false,
+        "top1_is_token_b": false,
+        "server_prompt_tokens": 9667,
+        "chosen": {
+          "token": "token_id:27",
+          "token_id": 27,
+          "logprob": 0.0,
+          "bytes": [
+            60
+          ],
+          "text": "<"
+        },
+        "greedy32": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景为模糊的绿色苔藓状地面，中景是几块彩色乐",
+        "greedy32_vs_raw_a": {
+          "match_prefix_chars": 78,
+          "startswith_suffix": false,
+          "suffix_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景为模糊的绿色苔藓状地面，中景是几块彩色乐高积",
+          "generated_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景为模糊的绿色苔藓状地面，中景是几块彩色乐"
+        },
+        "greedy32_vs_raw_b": {
+          "match_prefix_chars": 78,
+          "startswith_suffix": false,
+          "suffix_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景为模糊的绿色苔藓状地面，中景是几块彩色乐高积",
+          "generated_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景为模糊的绿色苔藓状地面，中景是几块彩色乐"
+        }
+      },
+      "fixed_prefix": {
+        "top": [
+          {
+            "token": "token_id:102122",
+            "token_id": 102122,
+            "logprob": -1.2721343040466309,
+            "text": "场景"
+          },
+          {
+            "token": "token_id:102462",
+            "token_id": 102462,
+            "logprob": -1.2721343040466309,
+            "text": "物理"
+          },
+          {
+            "token": "token_id:77835",
+            "token_id": 77835,
+            "logprob": -1.5221343040466309,
+            "text": "构"
+          },
+          {
+            "token": "token_id:102650",
+            "token_id": 102650,
+            "logprob": -2.647134304046631,
+            "text": "画面"
+          },
+          {
+            "token": "token_id:107553",
+            "token_id": 107553,
+            "logprob": -2.772134304046631,
+            "text": "图像"
+          },
+          {
+            "token": "token_id:51827",
+            "token_id": 51827,
+            "logprob": -4.397134304046631,
+            "text": "布"
+          },
+          {
+            "token": "token_id:115691",
+            "token_id": 115691,
+            "logprob": -4.772134304046631,
+            "text": "光照"
+          },
+          {
+            "token": "token_id:104421",
+            "token_id": 104421,
+            "logprob": -4.772134304046631,
+            "text": "拍摄"
+          },
+          {
+            "token": "token_id:106149",
+            "token_id": 106149,
+            "logprob": -5.147134304046631,
+            "text": "材质"
+          },
+          {
+            "token": "token_id:109626",
+            "token_id": 109626,
+            "logprob": -5.147134304046631,
+            "text": "同一个"
+          },
+          {
+            "token": "token_id:104916",
+            "token_id": 104916,
+            "logprob": -5.522134304046631,
+            "text": "视觉"
+          },
+          {
+            "token": "token_id:102006",
+            "token_id": 102006,
+            "logprob": -5.772134304046631,
+            "text": "布局"
+          },
+          {
+            "token": "token_id:101054",
+            "token_id": 101054,
+            "logprob": -5.772134304046631,
+            "text": "空间"
+          },
+          {
+            "token": "token_id:101385",
+            "token_id": 101385,
+            "logprob": -5.897134304046631,
+            "text": "摄影"
+          },
+          {
+            "token": "token_id:102184",
+            "token_id": 102184,
+            "logprob": -5.897134304046631,
+            "text": "照片"
+          },
+          {
+            "token": "token_id:100267",
+            "token_id": 100267,
+            "logprob": -6.022134304046631,
+            "text": "真实"
+          },
+          {
+            "token": "token_id:40916",
+            "token_id": 40916,
+            "logprob": -6.147134304046631,
+            "text": "同"
+          },
+          {
+            "token": "token_id:100278",
+            "token_id": 100278,
+            "logprob": -6.147134304046631,
+            "text": "拼"
+          },
+          {
+            "token": "token_id:112161",
+            "token_id": 112161,
+            "logprob": -6.272134304046631,
+            "text": "现实中"
+          },
+          {
+            "token": "token_id:85254",
+            "token_id": 85254,
+            "logprob": -6.272134304046631,
+            "text": "景"
+          }
+        ],
+        "top1": {
+          "token": "token_id:102122",
+          "token_id": 102122,
+          "logprob": -1.2721343040466309,
+          "text": "场景"
+        },
+        "top2": {
+          "token": "token_id:102462",
+          "token_id": 102462,
+          "logprob": -1.2721343040466309,
+          "text": "物理"
+        },
+        "top1_top2_logprob_gap": 0.0,
+        "top1_top2_prob_gap": 0.0,
+        "top1_prob": 0.280233,
+        "near_boundary_gap_lt_0.5nat": true,
+        "token_a": {
+          "present": true,
+          "rank": 2,
+          "logprob": -1.2721343040466309,
+          "prob": 0.2802328808864353
+        },
+        "token_b": {
+          "present": true,
+          "rank": 1,
+          "logprob": -1.2721343040466309,
+          "prob": 0.2802328808864353
+        },
+        "token_a_minus_b_logprob_margin": 0.0,
+        "top1_is_token_a": false,
+        "top1_is_token_b": true,
+        "server_prompt_tokens": 9833,
+        "chosen": {
+          "token": "token_id:102122",
+          "token_id": 102122,
+          "logprob": -1.2721343040466309,
+          "bytes": [
+            229,
+            156,
+            186,
+            230,
+            153,
+            175
+          ],
+          "text": "场景"
+        },
+        "expected_prompt_tokens_plus_prefix": 9833,
+        "greedy32": "物理上可共存于微缩场景中。图像整体呈现“微缩摄影”风格，可能为人工布景。\nTool Target & Hypo",
+        "greedy32_vs_raw_a": {
+          "match_prefix_chars": 6,
+          "startswith_suffix": false,
+          "suffix_prefix": "物理上可共存（如微缩景观）。图像整体呈现“微缩摄影”风格，可能为后期合成或真实拍摄。\nTool Target & Hypothesis: <call_probe",
+          "generated_prefix": "物理上可共存于微缩场景中。图像整体呈现“微缩摄影”风格，可能为人工布景。\nTool Target & Hypo"
+        },
+        "greedy32_vs_raw_b": {
+          "match_prefix_chars": 0,
+          "startswith_suffix": false,
+          "suffix_prefix": "场景中并置，未见明显拼接或合成痕迹。图像整体呈现微距拍摄的景深效果，但背景过于纯净，可能为后期处理或合成。\nTool Target & Hypothesis: ",
+          "generated_prefix": "物理上可共存于微缩场景中。图像整体呈现“微缩摄影”风格，可能为人工布景。\nTool Target & Hypo"
+        }
+      }
+    },
+    "autosplice67476_edited": {
+      "backend": "vllm",
+      "cold_start_s": 41.122,
+      "prompt_tokens_local": 9659,
+      "fixed_prefix_tokens_local": 9772,
+      "prompt_only": {
+        "top": [
+          {
+            "token": "token_id:27",
+            "token_id": 27,
+            "logprob": 0.0,
+            "text": "<"
+          },
+          {
+            "token": "token_id:7926",
+            "token_id": 7926,
+            "logprob": -18.875,
+            "text": "<p"
+          },
+          {
+            "token": "token_id:73594",
+            "token_id": 73594,
+            "logprob": -21.5,
+            "text": "```"
+          },
+          {
+            "token": "token_id:10120",
+            "token_id": 10120,
+            "logprob": -21.75,
+            "text": "<pre"
+          },
+          {
+            "token": "token_id:9969",
+            "token_id": 9969,
+            "logprob": -22.75,
+            "text": "<h"
+          },
+          {
+            "token": "token_id:13708",
+            "token_id": 13708,
+            "logprob": -22.875,
+            "text": "<th"
+          },
+          {
+            "token": "token_id:11608",
+            "token_id": 11608,
+            "logprob": -23.25,
+            "text": "<form"
+          },
+          {
+            "token": "token_id:4159",
+            "token_id": 4159,
+            "logprob": -23.25,
+            "text": "<int"
+          },
+          {
+            "token": "token_id:2626",
+            "token_id": 2626,
+            "logprob": -23.5,
+            "text": "<div"
+          },
+          {
+            "token": "token_id:366",
+            "token_id": 366,
+            "logprob": -24.0,
+            "text": " <"
+          },
+          {
+            "token": "token_id:9880",
+            "token_id": 9880,
+            "logprob": -24.25,
+            "text": "<span"
+          },
+          {
+            "token": "token_id:4947",
+            "token_id": 4947,
+            "logprob": -24.25,
+            "text": "<string"
+          },
+          {
+            "token": "token_id:13680",
+            "token_id": 13680,
+            "logprob": -24.75,
+            "text": "<link"
+          },
+          {
+            "token": "token_id:50279",
+            "token_id": 50279,
+            "logprob": -24.75,
+            "text": "<ll"
+          },
+          {
+            "token": "token_id:19646",
+            "token_id": 19646,
+            "logprob": -24.875,
+            "text": "<ul"
+          },
+          {
+            "token": "token_id:7734",
+            "token_id": 7734,
+            "logprob": -25.25,
+            "text": "<script"
+          },
+          {
+            "token": "token_id:13748",
+            "token_id": 13748,
+            "logprob": -25.25,
+            "text": "<m"
+          },
+          {
+            "token": "token_id:6365",
+            "token_id": 6365,
+            "logprob": -25.375,
+            "text": "<!--"
+          },
+          {
+            "token": "token_id:1316",
+            "token_id": 1316,
+            "logprob": -25.375,
+            "text": "<?"
+          },
+          {
+            "token": "token_id:11275",
+            "token_id": 11275,
+            "logprob": -25.75,
+            "text": "<tr"
+          }
+        ],
+        "top1": {
+          "token": "token_id:27",
+          "token_id": 27,
+          "logprob": 0.0,
+          "text": "<"
+        },
+        "top2": {
+          "token": "token_id:7926",
+          "token_id": 7926,
+          "logprob": -18.875,
+          "text": "<p"
+        },
+        "top1_top2_logprob_gap": 18.875,
+        "top1_top2_prob_gap": 1.0,
+        "top1_prob": 1.0,
+        "near_boundary_gap_lt_0.5nat": false,
+        "token_a": {
+          "present": false,
+          "rank": null,
+          "logprob": null,
+          "prob": null
+        },
+        "token_b": {
+          "present": false,
+          "rank": null,
+          "logprob": null,
+          "prob": null
+        },
+        "token_a_minus_b_logprob_margin": null,
+        "top1_is_token_a": false,
+        "top1_is_token_b": false,
+        "server_prompt_tokens": 9659,
+        "chosen": {
+          "token": "token_id:27",
+          "token_id": 27,
+          "logprob": 0.0,
+          "bytes": [
+            60
+          ],
+          "text": "<"
+        },
+        "greedy32": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一位戴眼镜的女性站在讲台后，面前有麦克风，右手",
+        "greedy32_vs_raw_a": {
+          "match_prefix_chars": 81,
+          "startswith_suffix": false,
+          "suffix_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一位戴眼镜的女性站在讲台后，面前有麦克风，右",
+          "generated_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一位戴眼镜的女性站在讲台后，面前有麦克风，右"
+        },
+        "greedy32_vs_raw_b": {
+          "match_prefix_chars": 81,
+          "startswith_suffix": false,
+          "suffix_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一位戴眼镜的女性站在讲台后，面前有麦克风，右",
+          "generated_prefix": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一位戴眼镜的女性站在讲台后，面前有麦克风，右"
+        }
+      },
+      "fixed_prefix": {
+        "top": [
+          {
+            "token": "token_id:57019",
+            "token_id": 57019,
+            "logprob": -0.9455805420875549,
+            "text": "编辑"
+          },
+          {
+            "token": "token_id:106304",
+            "token_id": 106304,
+            "logprob": -1.0705804824829102,
+            "text": "局部"
+          },
+          {
+            "token": "token_id:100278",
+            "token_id": 100278,
+            "logprob": -2.44558048248291,
+            "text": "拼"
+          },
+          {
+            "token": "token_id:70633",
+            "token_id": 70633,
+            "logprob": -2.94558048248291,
+            "text": "异常"
+          },
+          {
+            "token": "token_id:114879",
+            "token_id": 114879,
+            "logprob": -3.32058048248291,
+            "text": "涂抹"
+          },
+          {
+            "token": "token_id:119506",
+            "token_id": 119506,
+            "logprob": -3.57058048248291,
+            "text": "篡"
+          },
+          {
+            "token": "token_id:29258",
+            "token_id": 29258,
+            "logprob": -4.32058048248291,
+            "text": "重"
+          },
+          {
+            "token": "token_id:16530",
+            "token_id": 16530,
+            "logprob": -4.44558048248291,
+            "text": "不"
+          },
+          {
+            "token": "token_id:104694",
+            "token_id": 104694,
+            "logprob": -4.82058048248291,
+            "text": "后期"
+          },
+          {
+            "token": "token_id:105444",
+            "token_id": 105444,
+            "logprob": -5.07058048248291,
+            "text": "重复"
+          },
+          {
+            "token": "token_id:42855",
+            "token_id": 42855,
+            "logprob": -5.69558048248291,
+            "text": "添加"
+          },
+          {
+            "token": "token_id:113952",
+            "token_id": 113952,
+            "logprob": -5.94558048248291,
+            "text": "替换"
+          },
+          {
+            "token": "token_id:43815",
+            "token_id": 43815,
+            "logprob": -5.94558048248291,
+            "text": "内容"
+          },
+          {
+            "token": "token_id:100687",
+            "token_id": 100687,
+            "logprob": -6.32058048248291,
+            "text": "明显"
+          },
+          {
+            "token": "token_id:106726",
+            "token_id": 106726,
+            "logprob": -6.44558048248291,
+            "text": "合成"
+          },
+          {
+            "token": "token_id:101065",
+            "token_id": 101065,
+            "logprob": -6.44558048248291,
+            "text": "区域"
+          },
+          {
+            "token": "token_id:25177",
+            "token_id": 25177,
+            "logprob": -6.69558048248291,
+            "text": "修改"
+          },
+          {
+            "token": "token_id:103247",
+            "token_id": 103247,
+            "logprob": -6.82058048248291,
+            "text": "人为"
+          },
+          {
+            "token": "token_id:105831",
+            "token_id": 105831,
+            "logprob": -6.94558048248291,
+            "text": "过度"
+          },
+          {
+            "token": "token_id:100286",
+            "token_id": 100286,
+            "logprob": -7.32058048248291,
+            "text": "涂"
+          }
+        ],
+        "top1": {
+          "token": "token_id:57019",
+          "token_id": 57019,
+          "logprob": -0.9455805420875549,
+          "text": "编辑"
+        },
+        "top2": {
+          "token": "token_id:106304",
+          "token_id": 106304,
+          "logprob": -1.0705804824829102,
+          "text": "局部"
+        },
+        "top1_top2_logprob_gap": 0.125,
+        "top1_top2_prob_gap": 0.045645,
+        "top1_prob": 0.388454,
+        "near_boundary_gap_lt_0.5nat": true,
+        "token_a": {
+          "present": true,
+          "rank": 2,
+          "logprob": -1.0705804824829102,
+          "prob": 0.3428094647617358
+        },
+        "token_b": {
+          "present": true,
+          "rank": 1,
+          "logprob": -0.9455805420875549,
+          "prob": 0.3884539915377648
+        },
+        "token_a_minus_b_logprob_margin": -0.125,
+        "top1_is_token_a": false,
+        "top1_is_token_b": true,
+        "server_prompt_tokens": 9772,
+        "chosen": {
+          "token": "token_id:57019",
+          "token_id": 57019,
+          "logprob": -0.9455805420875549,
+          "bytes": [
+            231,
+            188,
+            150,
+            232,
+            190,
+            145
+          ],
+          "text": "编辑"
+        },
+        "expected_prompt_tokens_plus_prefix": 9772,
+        "greedy32": "局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局真伪检测工具 probe",
+        "greedy32_vs_raw_a": {
+          "match_prefix_chars": 81,
+          "startswith_suffix": false,
+          "suffix_prefix": "局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局真伪检测工具 prob",
+          "generated_prefix": "局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局真伪检测工具 prob"
+        },
+        "greedy32_vs_raw_b": {
+          "match_prefix_chars": 0,
+          "startswith_suffix": false,
+          "suffix_prefix": "编辑痕迹。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局真伪检测工具 probe ",
+          "generated_prefix": "局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局真伪检测工具 prob"
+        }
+      }
+    }
+  }
+}

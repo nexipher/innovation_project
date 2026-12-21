@@ -1,0 +1,1244 @@
+{
+  "backend_T_vs_V1P": {
+    "config_a": "T_serial",
+    "config_b": "V1P_c1_pc_on",
+    "samples_n": 5,
+    "label_same_n": 2,
+    "label_same_rate": 0.4,
+    "order_same_n": 4,
+    "bbox_same_n": 3,
+    "raw_all_equal_n": 0,
+    "first_diff_call_hist": {
+      "0": 5
+    },
+    "prompt_sha_equal_counts": {
+      "True": 5
+    },
+    "per_sample": [
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+        "present": true,
+        "a_label": "Uncertain/Not tampered",
+        "b_label": "Fake/Tampered",
+        "label_same": false,
+        "order_same": true,
+        "bbox_same": false,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [
+          [
+            407,
+            459,
+            556,
+            529
+          ]
+        ],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 6,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 384,
+          "b_raw_len": 407,
+          "first_diff_char": 88,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有清晰的红色刺状结构，中心部分有类似“牙齿”的尖锐结构。整体画面具有柔和的景深效果，背景模糊，主体清晰。纹理细腻，边缘锐利，光照均匀，无明显压缩痕迹或传感器噪声。\nSuspected Anomalies: 无明显可见的编辑痕迹或异常，整体结构自然，边缘和纹理连续，无明显拼接或重绘迹象。\nTool Target & Hypothesis: <ca",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有红色刺状结构，中心部分有类似花苞的结构。整体画面具有柔和的景深效果，背景模糊，色彩饱和度较高，呈现出明显的后期调色痕迹。叶片纹理清晰，边缘锐利，但中心花苞区域存在轻微的模糊和不自然的过渡。\nSuspected Anomalies: 中心花苞区域的纹理和边缘过渡略显不自然，可能为后期合成或AI生成痕迹；整体画面的色彩和景深效果过于理想化，可能经",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+        "present": true,
+        "a_label": "Real/Not tampered",
+        "b_label": "Real/Uncertain",
+        "label_same": false,
+        "order_same": false,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 6,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 383,
+          "b_raw_len": 553,
+          "first_diff_char": 61,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像为左右分屏，左侧是书架上摆放的蓝色、黑色和红色文件夹，右侧是贴有“Speech Lab”标签的门。整体画面清晰，但左侧文件夹边缘和右侧门框存在轻微模糊，可能为景深效果或轻微失焦。门上的标签文字清晰可辨，无明显拼写或结构异常。图像未见明显AI生成痕迹或局部编辑迹象。\nSuspected Anomalies: 无明显异常，图像结构自然，无可见的合成痕迹或不连贯区域。\nTool Target & Hypothe",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像为左右分屏构图，左侧为书架上摆放的蓝色、黑色、红色文件夹，右侧为一扇深灰色门，门上贴有一张写有“Speech Lab”字样的白色纸条。整体画面存在明显的左右分屏拼接痕迹，右侧门框边缘与左侧书架边缘在视觉上不连续，且右侧门上纸条的光照与左侧书架区域的光照不一致，存在轻微的色差和阴影过渡不自然。图像整体清晰度中等，无明显压缩块或传感器噪声，但拼接处存在轻微的边缘错位和亮度不连续。\nSuspected Anom",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+        "present": true,
+        "a_label": "Real/Not tampered",
+        "b_label": "Real/Not tampered",
+        "label_same": true,
+        "order_same": true,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 6,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 436,
+          "b_raw_len": 526,
+          "first_diff_char": 159,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和背景中存在轻微的雾气或薄云，增强了景深感。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为添加的痕迹。无人机的结构和背景环境看起来自然，但整体画面的光影和色彩处理过于理想",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和纹理看起来自然，但无人机的金属质感和阴影投射略显不自然，可能暗示后期处理或合成。\nSuspected Anomalies: 无人机的阴影和反射在地面和周围物体上显得过于均匀和理想化，缺乏真实环境中的复杂",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "autosplice__41587__edited",
+        "present": true,
+        "a_label": "Fake/Tampered",
+        "b_label": "Real/Not tampered",
+        "label_same": false,
+        "order_same": true,
+        "bbox_same": false,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [
+          [
+            742,
+            0,
+            1000,
+            193
+          ]
+        ],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 4,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 356,
+          "b_raw_len": 363,
+          "first_diff_char": 270,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄色出租车、私家车和大型货车。道路两侧有建筑物和行人，远处可见交通信号灯。整体画面色彩饱和，光线均匀，车辆和背景细节清晰，未见明显图像处理痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的街景，未发现明显的合成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄色出租车、私家车和大型货车。道路两侧有建筑物和行人，远处可见交通信号灯。整体画面色彩饱和，光线均匀，车辆和背景细节清晰，未见明显图像处理痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的街景，未发现明显的合成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "eb_gen_016_letter_style_real__edited",
+        "present": true,
+        "a_label": "Fake/Tampered",
+        "b_label": "Fake/Tampered",
+        "label_same": true,
+        "order_same": true,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [
+          [
+            332,
+            719,
+            562,
+            1000
+          ]
+        ],
+        "b_bboxes": [
+          [
+            332,
+            719,
+            562,
+            1000
+          ]
+        ],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 7,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 372,
+          "b_raw_len": 401,
+          "first_diff_char": 194,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳且边缘略显不自然，字母与砖墙的结合处有轻微不协调感，可能为后期添加。\nTool Target & Hypothesis: <call",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳、边缘过于平滑，与砖墙的粗糙质感形成对比，可能为后期添加。字母“ann”和“ra”形状规整，与砖墙的自然纹理不完全匹配，可能为合成。",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      }
+    ]
+  },
+  "prefix_c4_on_vs_off": {
+    "config_a": "B_c4_pc_on",
+    "config_b": "V4N_c4_pc_off",
+    "samples_n": 5,
+    "label_same_n": 2,
+    "label_same_rate": 0.4,
+    "order_same_n": 4,
+    "bbox_same_n": 3,
+    "raw_all_equal_n": 0,
+    "first_diff_call_hist": {
+      "0": 4,
+      "1": 1
+    },
+    "prompt_sha_equal_counts": {
+      "True": 5
+    },
+    "per_sample": [
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+        "present": true,
+        "a_label": "Uncertain/Uncertain",
+        "b_label": "Uncertain/Uncertain",
+        "label_same": true,
+        "order_same": true,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "b_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 7,
+          "b_model_calls_n": 6,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 501,
+          "b_raw_len": 432,
+          "first_diff_char": 168,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有清晰的红色刺状结构，中心部分有类似花苞的结构。整体画面具有柔和的景深效果，背景模糊，色彩饱和度较高，呈现出明显的后期调色痕迹。叶片表面纹理细腻，边缘刺的排列规律且对称，但中心花苞区域的细节略显模糊，可能为后期处理或镜头虚化所致。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为添加的水印/文字。图像整体质感高度统",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有清晰的红色刺状结构，中心部分有类似花苞的结构。整体画面具有柔和的景深效果，背景模糊，色彩饱和度较高，呈现出明显的后期调色痕迹。叶片表面纹理细腻，边缘刺的排列规律，但中心花苞区域的细节略显不自然，边缘有轻微的模糊和过度锐化感。\nSuspected Anomalies: 中心花苞区域的边缘细节略显不自然，可能存在局部编辑或AI生成痕迹；整体画面的",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+        "present": true,
+        "a_label": "Fake/Tampered",
+        "b_label": "Real/Not tampered",
+        "label_same": false,
+        "order_same": true,
+        "bbox_same": false,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [
+          [
+            0,
+            0,
+            528,
+            375
+          ]
+        ],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 4,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 443,
+          "b_raw_len": 485,
+          "first_diff_char": 160,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像为左右分屏构图，左侧为书架上摆放的蓝色、黑色、红色文件夹，右侧为一扇深灰色门，门上贴有一张写有“Speech Lab”字样的白色纸条。整体画面存在明显的拼接痕迹，左侧书架与右侧门框的过渡处有不自然的边缘和光影断裂，门框与墙壁的接缝处也存在轻微错位。图像整体清晰度不一，左侧较模糊，右侧较清晰，但两部分的景深和光照不一致，疑似后期合成。\nSuspected Anomalies: 画面左右两部分的景深、光照、透",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像为左右分屏构图，左侧为书架上摆放的蓝色、黑色、红色文件夹，右侧为一扇深灰色门，门上贴有一张写有“Speech Lab”字样的白色纸条。整体画面存在明显的拼接痕迹，左侧书架与右侧门框的过渡处有不自然的边缘和光影不连续，门框与墙壁的接缝处也存在轻微错位。图像整体清晰度中等，但局部（如门框边缘）存在轻微模糊或压缩痕迹。\nSuspected Anomalies: 画面左右两部分在构图、光照、景深和边缘过渡上存在不",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+        "present": true,
+        "a_label": "Uncertain/Uncertain",
+        "b_label": "Real/Uncertain",
+        "label_same": false,
+        "order_same": false,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 9,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 444,
+          "b_raw_len": 480,
+          "first_diff_char": 159,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和背景中存在轻微的雾气或薄云，增强了景深感。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为添加的痕迹。无人机的结构和周围环境看起来自然，但整体画面的光影和色彩处理过于理想",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和纹理看起来自然，但无人机与环境的结合略显不自然，例如无人机的阴影与地面的接触关系不够明确，且无人机的材质与周围环境的光照不完全匹配。\nSuspected Anomalies: 无人机的阴影和与地面的接触",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "autosplice__41587__edited",
+        "present": true,
+        "a_label": "Real/Not tampered",
+        "b_label": "Fake/Tampered",
+        "label_same": false,
+        "order_same": true,
+        "bbox_same": false,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [
+          [
+            742,
+            0,
+            1000,
+            193
+          ]
+        ],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 4,
+          "first_diff_call_index": 1,
+          "a_turn": 2,
+          "b_turn": 2,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 905,
+          "b_raw_len": 751,
+          "first_diff_char": 255,
+          "a_raw_head": "<reasoning>\nPROBE 工具返回的原始分数为 0.002675，位于 [0.0, 0.2) 低档，显著减弱了整图 AI 生成的嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为“越高越假”，因此低值支持真实。PROBE 仅评估整图真伪，不涉及局部编辑，且其低分不排斥局部编辑的可能性。图像视觉上无明显人工编辑痕迹，如添加、删除或替换内容，符合真实街景特征。\n\n由于 PROBE 已提供整图真伪判断，且其低分支持 Real，局部编辑问题尚未测量。根据规则，局部编辑判断需",
+          "b_raw_head": "<reasoning>\nPROBE 工具返回的原始分数为 0.002675，位于 [0.0, 0.2) 低档，显著减弱了整图 AI 生成的嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为“越高越假”，因此低值支持真实。PROBE 仅评估整图真伪，不涉及局部编辑，且其低分不排斥局部编辑的可能性。图像视觉上无明显人工编辑痕迹，如添加、删除或替换内容，符合真实街景特征。\n\n由于 PROBE 已提供整图真伪判断，且其低分支持 Real，局部编辑问题尚未测量。根据规则，局部问题需由 ",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "output_divergence_at_call_1",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "eb_gen_016_letter_style_real__edited",
+        "present": true,
+        "a_label": "Fake/Tampered",
+        "b_label": "Fake/Tampered",
+        "label_same": true,
+        "order_same": true,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [
+          [
+            332,
+            719,
+            562,
+            1000
+          ]
+        ],
+        "b_bboxes": [
+          [
+            332,
+            719,
+            562,
+            1000
+          ]
+        ],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 362,
+          "b_raw_len": 389,
+          "first_diff_char": 194,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳且边缘略显不自然，字母与砖墙的结合处有轻微不协调感，可能为后期添加。\nTool Target & Hypothesis: <call",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳、边缘过于平滑，与砖墙的粗糙质感略有不协调；字母“ra”右侧的字母“a”形状不完整，边缘有轻微变形。\nTool Target & H",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      }
+    ]
+  },
+  "concurrency_c1_vs_c4_on": {
+    "config_a": "V1P_c1_pc_on",
+    "config_b": "B_c4_pc_on",
+    "samples_n": 5,
+    "label_same_n": 2,
+    "label_same_rate": 0.4,
+    "order_same_n": 2,
+    "bbox_same_n": 3,
+    "raw_all_equal_n": 0,
+    "first_diff_call_hist": {
+      "0": 5
+    },
+    "prompt_sha_equal_counts": {
+      "True": 5
+    },
+    "per_sample": [
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+        "present": true,
+        "a_label": "Fake/Tampered",
+        "b_label": "Uncertain/Uncertain",
+        "label_same": false,
+        "order_same": false,
+        "bbox_same": false,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "a_bboxes": [
+          [
+            407,
+            459,
+            556,
+            529
+          ]
+        ],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 7,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 407,
+          "b_raw_len": 501,
+          "first_diff_char": 88,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有红色刺状结构，中心部分有类似花苞的结构。整体画面具有柔和的景深效果，背景模糊，色彩饱和度较高，呈现出明显的后期调色痕迹。叶片纹理清晰，边缘锐利，但中心花苞区域存在轻微的模糊和不自然的过渡。\nSuspected Anomalies: 中心花苞区域的纹理和边缘过渡略显不自然，可能为后期合成或AI生成痕迹；整体画面的色彩和景深效果过于理想化，可能经",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有清晰的红色刺状结构，中心部分有类似花苞的结构。整体画面具有柔和的景深效果，背景模糊，色彩饱和度较高，呈现出明显的后期调色痕迹。叶片表面纹理细腻，边缘刺的排列规律且对称，但中心花苞区域的细节略显模糊，可能为后期处理或镜头虚化所致。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为添加的水印/文字。图像整体质感高度统",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+        "present": true,
+        "a_label": "Real/Uncertain",
+        "b_label": "Fake/Tampered",
+        "label_same": false,
+        "order_same": false,
+        "bbox_same": false,
+        "a_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [
+          [
+            0,
+            0,
+            528,
+            375
+          ]
+        ],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 6,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 553,
+          "b_raw_len": 443,
+          "first_diff_char": 132,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像为左右分屏构图，左侧为书架上摆放的蓝色、黑色、红色文件夹，右侧为一扇深灰色门，门上贴有一张写有“Speech Lab”字样的白色纸条。整体画面存在明显的左右分屏拼接痕迹，右侧门框边缘与左侧书架边缘在视觉上不连续，且右侧门上纸条的光照与左侧书架区域的光照不一致，存在轻微的色差和阴影过渡不自然。图像整体清晰度中等，无明显压缩块或传感器噪声，但拼接处存在轻微的边缘错位和亮度不连续。\nSuspected Anom",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像为左右分屏构图，左侧为书架上摆放的蓝色、黑色、红色文件夹，右侧为一扇深灰色门，门上贴有一张写有“Speech Lab”字样的白色纸条。整体画面存在明显的拼接痕迹，左侧书架与右侧门框的过渡处有不自然的边缘和光影断裂，门框与墙壁的接缝处也存在轻微错位。图像整体清晰度不一，左侧较模糊，右侧较清晰，但两部分的景深和光照不一致，疑似后期合成。\nSuspected Anomalies: 画面左右两部分的景深、光照、透",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+        "present": true,
+        "a_label": "Real/Not tampered",
+        "b_label": "Uncertain/Uncertain",
+        "label_same": false,
+        "order_same": false,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 9,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 526,
+          "b_raw_len": 444,
+          "first_diff_char": 159,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和纹理看起来自然，但无人机的金属质感和阴影投射略显不自然，可能暗示后期处理或合成。\nSuspected Anomalies: 无人机的阴影和反射在地面和周围物体上显得过于均匀和理想化，缺乏真实环境中的复杂",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和背景中存在轻微的雾气或薄云，增强了景深感。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为添加的痕迹。无人机的结构和周围环境看起来自然，但整体画面的光影和色彩处理过于理想",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "autosplice__41587__edited",
+        "present": true,
+        "a_label": "Real/Not tampered",
+        "b_label": "Real/Not tampered",
+        "label_same": true,
+        "order_same": true,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 363,
+          "b_raw_len": 366,
+          "first_diff_char": 140,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄色出租车、私家车和大型货车。道路两侧有建筑物和行人，远处可见交通信号灯。整体画面色彩饱和，光线均匀，车辆和背景细节清晰，未见明显图像处理痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的街景，未发现明显的合成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄色出租车、私家车和大型货车。道路两侧有建筑物和行人，远处可见交通信号灯。整体画面色彩饱和，光线均匀，车辆和背景细节清晰，无明显压缩伪影或异常纹理。\nSuspected Anomalies: 未发现明显的人工编辑痕迹，如添加、删除或替换内容。图像整体呈现自然的街景，无明显生成式AI的特征。\nTool Target & Hypothesis: <call_pro",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "eb_gen_016_letter_style_real__edited",
+        "present": true,
+        "a_label": "Fake/Tampered",
+        "b_label": "Fake/Tampered",
+        "label_same": true,
+        "order_same": true,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [
+          [
+            332,
+            719,
+            562,
+            1000
+          ]
+        ],
+        "b_bboxes": [
+          [
+            332,
+            719,
+            562,
+            1000
+          ]
+        ],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 7,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 401,
+          "b_raw_len": 362,
+          "first_diff_char": 194,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳、边缘过于平滑，与砖墙的粗糙质感形成对比，可能为后期添加。字母“ann”和“ra”形状规整，与砖墙的自然纹理不完全匹配，可能为合成。",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳且边缘略显不自然，字母与砖墙的结合处有轻微不协调感，可能为后期添加。\nTool Target & Hypothesis: <call",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      }
+    ]
+  },
+  "both_backend_and_concurrency": {
+    "config_a": "V1P_c1_pc_on",
+    "config_b": "V4N_c4_pc_off",
+    "samples_n": 5,
+    "label_same_n": 1,
+    "label_same_rate": 0.2,
+    "order_same_n": 3,
+    "bbox_same_n": 3,
+    "raw_all_equal_n": 0,
+    "first_diff_call_hist": {
+      "0": 5
+    },
+    "prompt_sha_equal_counts": {
+      "True": 5
+    },
+    "per_sample": [
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+        "present": true,
+        "a_label": "Fake/Tampered",
+        "b_label": "Uncertain/Uncertain",
+        "label_same": false,
+        "order_same": false,
+        "bbox_same": false,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "a_bboxes": [
+          [
+            407,
+            459,
+            556,
+            529
+          ]
+        ],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 6,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 407,
+          "b_raw_len": 432,
+          "first_diff_char": 88,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有红色刺状结构，中心部分有类似花苞的结构。整体画面具有柔和的景深效果，背景模糊，色彩饱和度较高，呈现出明显的后期调色痕迹。叶片纹理清晰，边缘锐利，但中心花苞区域存在轻微的模糊和不自然的过渡。\nSuspected Anomalies: 中心花苞区域的纹理和边缘过渡略显不自然，可能为后期合成或AI生成痕迹；整体画面的色彩和景深效果过于理想化，可能经",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有清晰的红色刺状结构，中心部分有类似花苞的结构。整体画面具有柔和的景深效果，背景模糊，色彩饱和度较高，呈现出明显的后期调色痕迹。叶片表面纹理细腻，边缘刺的排列规律，但中心花苞区域的细节略显不自然，边缘有轻微的模糊和过度锐化感。\nSuspected Anomalies: 中心花苞区域的边缘细节略显不自然，可能存在局部编辑或AI生成痕迹；整体画面的",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+        "present": true,
+        "a_label": "Real/Uncertain",
+        "b_label": "Real/Not tampered",
+        "label_same": false,
+        "order_same": false,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 6,
+          "b_model_calls_n": 4,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 553,
+          "b_raw_len": 485,
+          "first_diff_char": 132,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像为左右分屏构图，左侧为书架上摆放的蓝色、黑色、红色文件夹，右侧为一扇深灰色门，门上贴有一张写有“Speech Lab”字样的白色纸条。整体画面存在明显的左右分屏拼接痕迹，右侧门框边缘与左侧书架边缘在视觉上不连续，且右侧门上纸条的光照与左侧书架区域的光照不一致，存在轻微的色差和阴影过渡不自然。图像整体清晰度中等，无明显压缩块或传感器噪声，但拼接处存在轻微的边缘错位和亮度不连续。\nSuspected Anom",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像为左右分屏构图，左侧为书架上摆放的蓝色、黑色、红色文件夹，右侧为一扇深灰色门，门上贴有一张写有“Speech Lab”字样的白色纸条。整体画面存在明显的拼接痕迹，左侧书架与右侧门框的过渡处有不自然的边缘和光影不连续，门框与墙壁的接缝处也存在轻微错位。图像整体清晰度中等，但局部（如门框边缘）存在轻微模糊或压缩痕迹。\nSuspected Anomalies: 画面左右两部分在构图、光照、景深和边缘过渡上存在不",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+        "present": true,
+        "a_label": "Real/Not tampered",
+        "b_label": "Real/Uncertain",
+        "label_same": false,
+        "order_same": true,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 526,
+          "b_raw_len": 480,
+          "first_diff_char": 171,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和纹理看起来自然，但无人机的金属质感和阴影投射略显不自然，可能暗示后期处理或合成。\nSuspected Anomalies: 无人机的阴影和反射在地面和周围物体上显得过于均匀和理想化，缺乏真实环境中的复杂",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和纹理看起来自然，但无人机与环境的结合略显不自然，例如无人机的阴影与地面的接触关系不够明确，且无人机的材质与周围环境的光照不完全匹配。\nSuspected Anomalies: 无人机的阴影和与地面的接触",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "autosplice__41587__edited",
+        "present": true,
+        "a_label": "Real/Not tampered",
+        "b_label": "Fake/Tampered",
+        "label_same": false,
+        "order_same": true,
+        "bbox_same": false,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [
+          [
+            742,
+            0,
+            1000,
+            193
+          ]
+        ],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 4,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 363,
+          "b_raw_len": 366,
+          "first_diff_char": 140,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄色出租车、私家车和大型货车。道路两侧有建筑物和行人，远处可见交通信号灯。整体画面色彩饱和，光线均匀，车辆和背景细节清晰，未见明显图像处理痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的街景，未发现明显的合成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄色出租车、私家车和大型货车。道路两侧有建筑物和行人，远处可见交通信号灯。整体画面色彩饱和，光线均匀，车辆和背景细节清晰，无明显压缩伪影或异常纹理。\nSuspected Anomalies: 未发现明显的人工编辑痕迹，如添加、删除或替换内容。图像整体呈现自然的街景，无明显生成式AI的特征。\nTool Target & Hypothesis: <call_pro",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "eb_gen_016_letter_style_real__edited",
+        "present": true,
+        "a_label": "Fake/Tampered",
+        "b_label": "Fake/Tampered",
+        "label_same": true,
+        "order_same": true,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [
+          [
+            332,
+            719,
+            562,
+            1000
+          ]
+        ],
+        "b_bboxes": [
+          [
+            332,
+            719,
+            562,
+            1000
+          ]
+        ],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 7,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 401,
+          "b_raw_len": 389,
+          "first_diff_char": 210,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳、边缘过于平滑，与砖墙的粗糙质感形成对比，可能为后期添加。字母“ann”和“ra”形状规整，与砖墙的自然纹理不完全匹配，可能为合成。",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳、边缘过于平滑，与砖墙的粗糙质感略有不协调；字母“ra”右侧的字母“a”形状不完整，边缘有轻微变形。\nTool Target & H",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      }
+    ]
+  },
+  "backend_T_vs_B_c4": {
+    "config_a": "T_serial",
+    "config_b": "B_c4_pc_on",
+    "samples_n": 5,
+    "label_same_n": 1,
+    "label_same_rate": 0.2,
+    "order_same_n": 3,
+    "bbox_same_n": 3,
+    "raw_all_equal_n": 0,
+    "first_diff_call_hist": {
+      "0": 5
+    },
+    "prompt_sha_equal_counts": {
+      "True": 5
+    },
+    "per_sample": [
+      {
+        "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+        "present": true,
+        "a_label": "Uncertain/Not tampered",
+        "b_label": "Uncertain/Uncertain",
+        "label_same": false,
+        "order_same": false,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 6,
+          "b_model_calls_n": 7,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 384,
+          "b_raw_len": 501,
+          "first_diff_char": 105,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有清晰的红色刺状结构，中心部分有类似“牙齿”的尖锐结构。整体画面具有柔和的景深效果，背景模糊，主体清晰。纹理细腻，边缘锐利，光照均匀，无明显压缩痕迹或传感器噪声。\nSuspected Anomalies: 无明显可见的编辑痕迹或异常，整体结构自然，边缘和纹理连续，无明显拼接或重绘迹象。\nTool Target & Hypothesis: <ca",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一株多肉植物（类似龙舌兰）的中心特写，叶片呈蓝绿色，边缘有清晰的红色刺状结构，中心部分有类似花苞的结构。整体画面具有柔和的景深效果，背景模糊，色彩饱和度较高，呈现出明显的后期调色痕迹。叶片表面纹理细腻，边缘刺的排列规律且对称，但中心花苞区域的细节略显模糊，可能为后期处理或镜头虚化所致。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为添加的水印/文字。图像整体质感高度统",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+        "present": true,
+        "a_label": "Real/Not tampered",
+        "b_label": "Fake/Tampered",
+        "label_same": false,
+        "order_same": true,
+        "bbox_same": false,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [
+          [
+            0,
+            0,
+            528,
+            375
+          ]
+        ],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 383,
+          "b_raw_len": 443,
+          "first_diff_char": 61,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像为左右分屏，左侧是书架上摆放的蓝色、黑色和红色文件夹，右侧是贴有“Speech Lab”标签的门。整体画面清晰，但左侧文件夹边缘和右侧门框存在轻微模糊，可能为景深效果或轻微失焦。门上的标签文字清晰可辨，无明显拼写或结构异常。图像未见明显AI生成痕迹或局部编辑迹象。\nSuspected Anomalies: 无明显异常，图像结构自然，无可见的合成痕迹或不连贯区域。\nTool Target & Hypothe",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像为左右分屏构图，左侧为书架上摆放的蓝色、黑色、红色文件夹，右侧为一扇深灰色门，门上贴有一张写有“Speech Lab”字样的白色纸条。整体画面存在明显的拼接痕迹，左侧书架与右侧门框的过渡处有不自然的边缘和光影断裂，门框与墙壁的接缝处也存在轻微错位。图像整体清晰度不一，左侧较模糊，右侧较清晰，但两部分的景深和光照不一致，疑似后期合成。\nSuspected Anomalies: 画面左右两部分的景深、光照、透",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+        "present": true,
+        "a_label": "Real/Not tampered",
+        "b_label": "Uncertain/Uncertain",
+        "label_same": false,
+        "order_same": false,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor",
+          "pim"
+        ],
+        "a_bboxes": [],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 6,
+          "b_model_calls_n": 9,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 436,
+          "b_raw_len": 444,
+          "first_diff_char": 233,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和背景中存在轻微的雾气或薄云，增强了景深感。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为添加的痕迹。无人机的结构和背景环境看起来自然，但整体画面的光影和色彩处理过于理想",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和背景中存在轻微的雾气或薄云，增强了景深感。\nSuspected Anomalies: 无明显可见的压缩块、传感器噪声或人为添加的痕迹。无人机的结构和周围环境看起来自然，但整体画面的光影和色彩处理过于理想",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "autosplice__41587__edited",
+        "present": true,
+        "a_label": "Fake/Tampered",
+        "b_label": "Real/Not tampered",
+        "label_same": false,
+        "order_same": true,
+        "bbox_same": false,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [
+          [
+            742,
+            0,
+            1000,
+            193
+          ]
+        ],
+        "b_bboxes": [],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 4,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 356,
+          "b_raw_len": 366,
+          "first_diff_char": 140,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄色出租车、私家车和大型货车。道路两侧有建筑物和行人，远处可见交通信号灯。整体画面色彩饱和，光线均匀，车辆和背景细节清晰，未见明显图像处理痕迹或异常纹理。\nSuspected Anomalies: 无明显异常，图像整体呈现自然的街景，未发现明显的合成痕迹或局部编辑迹象。\nTool Target & Hypothesis: <call_probe></call_",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的车辆，包括黄色出租车、私家车和大型货车。道路两侧有建筑物和行人，远处可见交通信号灯。整体画面色彩饱和，光线均匀，车辆和背景细节清晰，无明显压缩伪影或异常纹理。\nSuspected Anomalies: 未发现明显的人工编辑痕迹，如添加、删除或替换内容。图像整体呈现自然的街景，无明显生成式AI的特征。\nTool Target & Hypothesis: <call_pro",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      },
+      {
+        "sample_id": "eb_gen_016_letter_style_real__edited",
+        "present": true,
+        "a_label": "Fake/Tampered",
+        "b_label": "Fake/Tampered",
+        "label_same": true,
+        "order_same": true,
+        "bbox_same": true,
+        "a_order": [
+          "probe",
+          "trufor"
+        ],
+        "b_order": [
+          "probe",
+          "trufor"
+        ],
+        "a_bboxes": [
+          [
+            332,
+            719,
+            562,
+            1000
+          ]
+        ],
+        "b_bboxes": [
+          [
+            332,
+            719,
+            562,
+            1000
+          ]
+        ],
+        "raw_all_equal": false,
+        "first_diff": {
+          "a_model_calls_n": 5,
+          "b_model_calls_n": 5,
+          "first_diff_call_index": 0,
+          "a_turn": 1,
+          "b_turn": 1,
+          "a_attempt": 0,
+          "b_attempt": 0,
+          "a_raw_len": 372,
+          "b_raw_len": 362,
+          "first_diff_char": 284,
+          "a_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳且边缘略显不自然，字母与砖墙的结合处有轻微不协调感，可能为后期添加。\nTool Target & Hypothesis: <call",
+          "b_raw_head": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳且边缘略显不自然，字母与砖墙的结合处有轻微不协调感，可能为后期添加。\nTool Target & Hypothesis: <call",
+          "prompt_sha_equal": true,
+          "input_stats_equal": true,
+          "all_raw_equal": false,
+          "classification": "first_model_call_output_divergence_with_equal_first_prompt",
+          "a_valid": true,
+          "b_valid": true
+        }
+      }
+    ]
+  }
+}

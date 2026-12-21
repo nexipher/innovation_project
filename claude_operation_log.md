@@ -3012,3 +3012,26 @@
 
 * **推送验证补记（2026-12-21 01:43:15 CST）**：§14.161 提交 `81fe1e766182892f74fee2fff299e7cdb1457749` 已推送并校验 `origin/codex/deep-inference-acceleration` 同一 commit；`origin/main` 保持 `da93ce5e7416b7c93cb0b525431eadd08a2e5c17`（本轮未切换/未修改/未合并 main）；工作区仅剩无关未跟踪 `dataset/benchmark200_v2_preview.zip`；按用户要求停止在60图三组对照，等待复核。
 
+
+
+### 2026-12-21 11:21:41 CST - §14.162 vLLM并发4稳定性、生成截断与证据引用诊断（分支 codex/deep-inference-acceleration，基于 5a318912，未合 main）
+
+* **当前操作动作**：在既有 `codex/deep-inference-acceleration`（§14.161 5a318912）上仅开展诊断：固定40图清单；沿§14.161 B配置全新服务重复B1/B2/B3；5张波动子样本四配置因子重复；固定输入截断预算2048 vs 4096回放；5例首调分歧固定前缀token logprob回放；截断/格式与证据引用全量审计。不修改鉴伪策略/权重0c351dd0/提示/专家阈值/控制器结案逻辑/默认2048/1024；不合并main；不做真实在线专家60/新200/SFT；完成后停止等待复核。
+* **对应计划锚点**：`plan.md` §14.162（设计+实施结果）；`KNOWN_ISSUES.md` §AB（AB-1..AB-8，保留A–AA历史清单）；实验目录 `sft_data/inference_acceleration_14162_20261221/`（README、run_config、diagnostic_manifest/reasons/B0_reference、B1–B3、factor 9轮、analysis/{stability,factor,truncation,evidence,replays,report.md,review_notes.md}、logs、expert_cache）。
+* **执行命令（主要）**：
+  - B重复：`FORENSIC_ALLOW_GPU=1 python scripts/run_14162_repeats.py --exp sft_data/inference_acceleration_14162_20261221`（B1/B2/B3各fresh vLLM c4+Prefix Cache开 seed0/order固定诊断40图，log-submit-events）
+  - 离线审计：`python scripts/analyze_stability_14162.py`；`python scripts/audit_truncation_14162.py`；`python scripts/audit_evidence_14162.py`
+  - 因子：`FORENSIC_ALLOW_GPU=1 python scripts/run_14162_factor.py --exp sft_data/inference_acceleration_14162_20261221`（T/V1P/V4N各3轮5图）；`python scripts/analyze_factor_14162.py`
+  - 回放：`python scripts/replay_truncation_budget_14162.py --mode transformers|vllm|merge`；`python scripts/replay_divergence_14162.py --mode plan|transformers|vllm|merge`
+  - 测试：`pytest -q tests/test_analyze_accel_14162.py tests/test_analyze_accel_14161.py` **9 passed**；全量 `pytest -q` **1970 passed, 6 skipped, 2 warnings in 73.65s**（退出码0）。
+* **核心结果**：
+  1. **B1–B3运行完整性与重复性**：三轮全部40/40、0失败/0OOM/抢占；冷启动43.136/41.080/41.118s，服务878.796/1008.644/833.304s，总922.029/1049.806/874.507s；请求245/251/240，100%配对，峰值活跃4/4，Prefix命中76.16/77.01/76.23%（首调均87.89%），KV峰65.6/64.8/69.7%。三轮任意两轮原始输出40/40全不同（首处分歧call0 29–30/40）；verdict一致80%、local一致40%、联合标签一致37.5%、顺序77.5%、bbox72.5%；总体正确32/33/30、局部23/28/21、编辑TP7/8/7、未编辑FP0/1/4、截断6/13/1、重试6/15/3；evidence_check failed 3/0/3（全部检查器FP）、synthesis完成40/39/39。
+  2. **§14.161退化性质**：诊断40 A0 33/24、B0 32/20、B1–B3均值31.67/24.0（局部与A持平、B2高4、range7/40）；§14.161 B总体-1/局部-4主要是运行波动，不能断言持续退化；但确定性V1P(c1)与T原始输出5/5不同、标签仅2/5同、正确6/6 vs9/12，且B1–B3定位IoU .346/.369/.371均低于A0 .413、hit .462–.538低于.615，存在真实后端固定偏移与定位弱点。
+  3. **因子重复**：T与V1P各3轮原始输出5/5全同（确定性）；B/V4N全同0/5（c4非确定，关Cache仍波动）。后端：T vs V1P raw0/5同标签2/5同首分歧call0 5/5，V1P token+55.5%（15,267 vs9,815）；并发：V1P稳定 vs B不稳定；前缀：B(on)vsV4N(off)标签同2/5/顺序4/5/bbox3/5；V4N总231–283s/5图 vs V1P407s/T393s。调度为主因，后端固定数值差异真实，Cache非根因。
+  4. **截断/格式与回放**：全60 A/B/C截断5/8/12+重试6/9/13、B1–B3截断6/13/1+重试6/15/3；全为调查2048预算post_tool/LAST_CHECK的重复退化循环+未闭合标签；固定输入2048回放5/5逐字节复现原失败输出；4096仍4/5截断且与2048前缀完全相同继续循环（耗时/token约2×），仅B51724edited在966 tokens stop有效verdict；B2 3aac重试耗尽unclosed_output被当多动作协议违规、裸verdict被client拒3次后controller采纳；B2/B3 eb016edited缺`</reasoning>`完整verdict被拒重采样→Uncertain/Tampered无效组合→budget_exhausted validation failed/synthesis skip。不支持全局增预算。
+  5. **首次分歧回放**：5例共同前缀62–166 tokens；固定前缀top1-top2 logprob gap T 0/0.5/0/0/0.25 nat（3/5并列），V 0.25/0.25/0.5/0/0.125（1/5并列），均≤0.5 nat；A-B margin vLLM 4/5向B偏移或并列；首token'<'两后端一致；分歧源于近边界token的数值路径微小差异放大。
+  6. **证据审计**：300记录30行finding/16非pass会话，除C0 ADM“低响应(0.4134)”措辞歧义（数字/专家正确）外均检查器FP/过严；明确代码位置：`utils/evidence_ledger.py:_number_field_role` L1279–1300、`_is_claim/NON_EXECUTION_MARKERS` L99–112/L1257、`_rule_threshold_context_at` L306–319、`ENUMERATOR` L81、`_matches` L240–244；`state_machine/controller.py:_same_region_citation_findings` L1330–1410、协议违规L2948–2957、`synthesis_check` L5338–5350。无真实虚构专家结果/跨专家数值错配/错误E-id或bbox引用/未投递字段/并发交叉污染（foreign path0、missing cited0、order mismatch0、image path mismatch0、artifact全存在、首调输入哈希与同工具证据40/40一致）；独立synthesis无运行时内容检查，离线仅同类FP；人工语义错误（C ostrich水印强响应、B/C41587忽略强候选、A41587方位矛盾）仍存。
+  7. **七问结论**：①vLLM c4不能稳定复现自身（联合标签37.5%、raw40/40不同）；②§14.161准确率下降主要为运行波动，不能断言持续退化；但确定性后端偏移/定位弱点真实；③并发调度主因、后端固定偏差、Cache非根因；④不应全局增预算，先修格式/重试/协议/重复处理；⑤明确检查器/协议代码缺陷，无真实证据虚构/污染；⑥P0修检查器+格式协议重试，P1评测治理维持A正式，P2语义检查/性能；⑦不建议vLLM c4保留为正式权威批量评测候选，正式仍用A串行，c4仅可非权威初筛+多轮重复+人工复核。
+* **涉及/修改的文件清单**：新增 `scripts/run_14162_repeats.py`、`scripts/run_14162_factor.py`、`scripts/analyze_stability_14162.py`、`scripts/analyze_factor_14162.py`、`scripts/audit_truncation_14162.py`、`scripts/audit_evidence_14162.py`、`scripts/replay_14162_common.py`、`scripts/replay_truncation_budget_14162.py`、`scripts/replay_divergence_14162.py`、`tests/test_analyze_accel_14162.py`；修改 `mllm/vllm_client.py`（默认关闭的提交事件日志/t_submit）、`scripts/run_vllm_14160.py`（`--seed`默认0、`--log-submit-events`、run_meta记录）、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`；实验目录 `sft_data/inference_acceleration_14162_20261221/`（251MB，B1–B3+factor+analysis+回放outputs）。
+* **执行结果与验证状态**：B1–B3 40/40×3、factor 9轮5/5均0失败；所有回放完成（2048/4096回放原始输出和固定前缀logprob JSON/MD齐全）；专项9 passed；全量1970 passed,6 skipped,2 warnings in73.65s；报告/子报告/逐图CSV/JSON/证据审计代码定位/README/run_config齐全。
+* **置信度或遗留待办（TODO）**：①分支提交与推送验证见后续补记；②按用户要求完成诊断后停止等待复核，不合并main，不开展策略修改/SFT/真实在线专家60/新200图；③后续修复建议见KNOWN_ISSUES §AB与report§6.3/§7。

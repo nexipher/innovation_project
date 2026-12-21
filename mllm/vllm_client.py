@@ -53,7 +53,8 @@ class VLLMHttpQwen3VLClient(Qwen3VLClient):
                  processor_lock=None,
                  perf_collector=None,
                  perf_session_id: str = "",
-                 request_extra: Optional[dict] = None):
+                 request_extra: Optional[dict] = None,
+                 log_submit_events: bool = False):
         super().__init__(
             model_id=MODEL_ID, revision=MODEL_REVISION,
             inference_mode="non-thinking", dtype="bfloat16",
@@ -66,6 +67,7 @@ class VLLMHttpQwen3VLClient(Qwen3VLClient):
         self._vllm_processor_shared = processor
         self._vllm_processor_lock = processor_lock
         self._vllm_request_extra = dict(request_extra or {})
+        self._vllm_log_submit_events = bool(log_submit_events)
         self.perf_collector = perf_collector
         self.perf_session_id = perf_session_id
         self._perf_kind = "investigation"
@@ -228,7 +230,28 @@ class VLLMHttpQwen3VLClient(Qwen3VLClient):
         }
         payload.update(self._vllm_request_extra)
         url = urljoin(self._vllm_server_url, "v1/chat/completions")
+        if self._perf_kind == "investigation":
+            attempt = sum(1 for e in self._call_log
+                          if e.get("turn") == self._call_index)
+        else:
+            attempt = 0
         t_req0 = time.perf_counter()
+        if self._vllm_log_submit_events and self.perf_collector is not None:
+            self.perf_collector.log({
+                "schema": "perf_vllm_submit_14162/1",
+                "event": "request_submit",
+                "session_id": self.perf_session_id,
+                "kind": kind,
+                "protocol_mode": protocol_mode,
+                "call_index": self._call_index,
+                "attempt": attempt,
+                "t_submit": t_req0,
+                "input_tokens": full_input_tokens,
+                "image_tokens": image_tokens,
+                "images_attached": len(images),
+                "max_tokens": limit,
+                "thread": threading.get_ident(),
+            })
         first_token_t = None
         chunks = []
         usage = {}
@@ -280,11 +303,6 @@ class VLLMHttpQwen3VLClient(Qwen3VLClient):
         generated_tokens = int(server_completion_tokens
                                if server_completion_tokens is not None
                                else len(chunks))
-        if self._perf_kind == "investigation":
-            attempt = sum(1 for e in self._call_log
-                          if e.get("turn") == self._call_index)
-        else:
-            attempt = 0
         truncated = bool(finish_reason == "length" or (
             finish_reason is None and generated_tokens >= limit))
         self.last_generation_stats = {
@@ -319,6 +337,7 @@ class VLLMHttpQwen3VLClient(Qwen3VLClient):
             "attempt": attempt,
             "start_t": started,
             "end_t": t_req1,
+            "t_submit": t_req0,
             "elapsed_total_s": round(t_req1 - started, 4),
             "message_build_s": round(t0 - started, 6),
             "chat_template_s": round(t_template - t0, 6),
