@@ -1,0 +1,70 @@
+{
+  "schema": "inference_accel_164_environment/1",
+  "generated_at": "2026-12-21T14:29:54",
+  "host": {
+    "platform": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+    "python_system": "3.12.3",
+    "gpu": "NVIDIA GeForce RTX 4090, 49140 MiB, 11071 MiB, 8.9, 595.71.05",
+    "driver_cuda_version": "CUDA Version: 13.2",
+    "cgroup_memory_max": "77309411328"
+  },
+  "disk": {
+    "df_root": "overlay          30G   20G   11G  64% /",
+    "df_autodl_tmp": "/dev/md0        140G  124G   17G  89% /root/autodl-tmp",
+    "du_project": "66G\t/root/autodl-tmp/innovation_project",
+    "du_existing_vllm_env_14160": "11G\t/root/autodl-tmp/vllm_env_14160",
+    "du_new_vllm_env_14164": "9.4G\t/root/autodl-tmp/vllm_env_14164",
+    "du_wheel_cache_14164": "4.2G\t/root/autodl-tmp/vllm_wheels_14164",
+    "wheel_cache_files": 217
+  },
+  "new_env": {
+    "path": "/root/autodl-tmp/vllm_env_14164",
+    "python": "Python 3.12.3",
+    "vllm": "0.35.0",
+    "torch": "2.14.0+cu130",
+    "torch_cuda": "13.0",
+    "transformers": "5.25.1",
+    "tokenizers": "0.23.3",
+    "flashinfer_python": "0.7.6.post1",
+    "triton": "3.8.0",
+    "cuda_available": true,
+    "gpu_props": {
+      "name": "NVIDIA GeForce RTX 4090",
+      "major": 8,
+      "minor": 9,
+      "total_memory_gib": 47.37
+    },
+    "install_log": "environment/install.log",
+    "install_method": "offline install from resolved wheel cache /root/autodl-tmp/vllm_wheels_14164 (4.2G, 217 files); pip no-index; no changes to formal Transformers env or vllm_env_14160",
+    "flashinfer_warning": "FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc/ninja unavailable; server explicitly uses FLASH_ATTN backend and greedy sampling (top-p/top-k sampler fallback does not affect greedy); recorded in vLLM server log."
+  },
+  "preserved_environments": {
+    "formal_transformers_python": "2.5.1+cu124 5.14.0",
+    "vllm_0.13_env": "/root/autodl-tmp/vllm_env_14160 (11G, untouched)"
+  },
+  "model": {
+    "id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "snapshot_path": "/root/autodl-tmp/models/Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "snapshot_realpath": "/root/autodl-tmp/models/Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "cache_symlink_equivalent": true,
+    "file_sha256": {
+      "config.json": "5cd452860dc1e9c29dd71cc3cef7f39b338b7a40793f7a260655c2d3568f3661",
+      "model.safetensors.index.json": "520b2e05079402e9468a8701d03d1154d14b2599593afb6effa7fb60c1bff070",
+      "model-00001-of-00004.safetensors": "d5d0aef0eb170fc7453a296c43c0849a56f510555d3588e4fd662bb35490aefa",
+      "model-00002-of-00004.safetensors": "8be88fb5501e4d5719a6d4cc212e6a13480330e74f3e8c77daa1a68f199106b5",
+      "model-00003-of-00004.safetensors": "83de00eafe6e0d57ccd009dbcf71c9974d74df2f016c27afb7e95aafd16b2192",
+      "model-00004-of-00004.safetensors": "0a88b98e9f96270973f567e6a2c103ede6ccdf915ca3075e21c755604d0377a5"
+    }
+  },
+  "runtime_probe_files": {
+    "off": "environment/bi_runtime_probe_off.json",
+    "on": "environment/bi_runtime_probe_on.json"
+  },
+  "research_doc": "environment/batch_invariance_research.md",
+  "caveats": [
+    "vLLM 0.35.0 official docs tested Qwen3-VL 2B/4B single image and video; latest docs (main, Dec 17 2026) lists Qwen3-VL-8B-Instruct single image and video; multi-image/multi-turn agent not officially listed -> empirically validated here.",
+    "Official docs state NVIDIA compute capability >=8.0 for v0.35.0/latest; v0.13.0 docs required >=9.0.",
+    "Prefix Cache with BI remains enabled for FLASH_ATTN; attention layer disables prefix caching only for FLASHINFER/TRITON_MLA under BI. Empirically checked cold/hot."
+  ]
+}

@@ -1,0 +1,229 @@
+{
+ "schema": "inference_accel_165_config/1",
+ "purpose": "§14.165 新版 vLLM 深判60图三组对照：A Transformers原始串行、C(vLLM0.35 c4 BI off C1/C2)、D(vLLM0.35 c4 BI on D1 60图 + D2 12图逆序复验)，评价速度、鉴伪能力、可复现性，确定正式深判批量评测候选配置",
+ "branch": "codex/deep-inference-acceleration",
+ "base_commit": "d52e725cf024985da683865b71436c08601ba33b",
+ "created_at": "2026-12-21T18:09:01",
+ "boundary": "沿用§14.164运行环境（vllm_env_14164 v0.35.0）与§14.163工程修复；保持鉴伪策略/原权重/提示词/专家/阈值/缓存/预算（调查2048、synthesis1024）不变；暂不处理AD-1、不迁入§14.145–§14.155、不做200图/SFT/不合main。",
+ "model": {
+  "id": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "snapshot": "/root/autodl-tmp/models/Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "inference_mode": "non-thinking",
+  "sampling": "greedy temperature=0 top_p=1",
+  "max_new_tokens": {
+   "investigation": 2048,
+   "synthesis": 1024
+  }
+ },
+ "environment": {
+  "formal_env": "Python 3.12.3 torch 2.5.1+cu124 transformers 5.14.0",
+  "vllm_env": "/root/autodl-tmp/vllm_env_14164",
+  "vllm": "0.35.0",
+  "vllm_torch": "2.14.0+cu130",
+  "vllm_transformers": "5.25.1",
+  "gpu": "RTX 4090 48GB (compute capability 8.9)",
+  "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+  "vllm_py": "/root/autodl-tmp/vllm_env_14164/bin/python",
+  "reference_env_report": "sft_data/inference_acceleration_14164_20261221/environment/environment_report.json"
+ },
+ "samples": {
+  "source": "sft_data/inference_acceleration_14161_20261220/samples_60.json (reused byte-identical copy)",
+  "manifest": "samples_60.json",
+  "sha256": "654ceec0924cfcc56c216aaa8baaf9d72f573bf11b79d0e691ce8ac73bbe0d81",
+  "batch1": "samples_batch1.json",
+  "batch1_sha256": "6fb7bf683057b8a301f4d6e05aa127057c02f216b2415c426af52b629cd0c30e",
+  "batch2": "samples_batch2.json",
+  "batch2_sha256": "7cc34b30d917a0278cd0c903081c708a5a24c9633925961c1987c9d125dd73ad",
+  "n": 60,
+  "datasets": {
+   "GenImage": 12,
+   "MNW": 12,
+   "AutoSplice": 12,
+   "Columbia": 12,
+   "EditBench": 12
+  },
+  "overall_truth": {
+   "Real": 24,
+   "Fake": 36
+  },
+  "local_truth": {
+   "Not tampered": 42,
+   "Tampered": 18
+  },
+  "d2_manifest": "d2_manifest.json",
+  "d2_sha256": "a4f90ef96e7100bb5c31c8dcd72b6609987eb13a15429a9e57230da7602721bd",
+  "d2_forward_reference": "d2_forward_reference.json",
+  "d2_forward_sha256": "27479765934ac9a995eb3a0a7aff9de2cd608847f8a0237f946dc56a6bfaba37",
+  "d2_n": 12,
+  "d2_note": "D2 fixed 12 representative samples (reused §14.163 list; all in samples_60) submitted in reversed order; covers priority 41587/67476/51724/62b0/Glide, 5 datasets, 4 truth categories, long-context/multi-expert/retry/evidence-conflict/normal cases"
+ },
+ "expert_cache": {
+  "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "probe_cache": "sft_data/inference_acceleration_14165_20261221/expert_cache/probe_cache.json",
+  "probe_cache_sha256": "b539b2a223e695a6544ef27013e72c78dc061a9b22b81f10aed3315133b65da9",
+  "same_as_14161_14164": true
+ },
+ "groups": {
+  "A_serial": {
+   "runtime": "baseline",
+   "concurrency": 1,
+   "release_mode": "per_sample",
+   "batches": [
+    "batch1(30)",
+    "batch2(30)"
+   ]
+  },
+  "C1": {
+   "runtime": "vllm_http",
+   "vllm_version": "0.35.0",
+   "VLLM_BATCH_INVARIANT": "0",
+   "concurrency": 4,
+   "enable_prefix_caching": true,
+   "attention_backend": "FLASH_ATTN",
+   "fresh_server": true,
+   "batches": [
+    "batch1(30)",
+    "batch2(30)"
+   ],
+   "continuous_server_across_batches": true
+  },
+  "C2": {
+   "runtime": "vllm_http",
+   "vllm_version": "0.35.0",
+   "VLLM_BATCH_INVARIANT": "0",
+   "concurrency": 4,
+   "enable_prefix_caching": true,
+   "attention_backend": "FLASH_ATTN",
+   "fresh_server": true,
+   "batches": [
+    "batch1(30)",
+    "batch2(30)"
+   ],
+   "continuous_server_across_batches": true
+  },
+  "D1": {
+   "runtime": "vllm_http",
+   "vllm_version": "0.35.0",
+   "VLLM_BATCH_INVARIANT": "1",
+   "concurrency": 4,
+   "enable_prefix_caching": true,
+   "attention_backend": "FLASH_ATTN",
+   "fresh_server": true,
+   "batches": [
+    "batch1(30)",
+    "batch2(30)"
+   ],
+   "continuous_server_across_batches": true
+  },
+  "D2": {
+   "runtime": "vllm_http",
+   "vllm_version": "0.35.0",
+   "VLLM_BATCH_INVARIANT": "1",
+   "concurrency": 4,
+   "enable_prefix_caching": true,
+   "attention_backend": "FLASH_ATTN",
+   "fresh_server": true,
+   "batches": [
+    "batch1(12 reversed D2 manifest)"
+   ],
+   "order": "reversed relative to D1/forward list"
+  }
+ },
+ "shared_vllm_config": {
+  "gpu_memory_utilization": 0.78,
+  "max_model_len": 65536,
+  "max_num_seqs": 4,
+  "max_num_batched_tokens": 8192,
+  "limit_images": 16,
+  "mm_processor_cache_gb": 4.0,
+  "seed": 0,
+  "enable_prefix_caching": true,
+  "attention_backend": "FLASH_ATTN",
+  "dtype": "bfloat16",
+  "generation_config": "vllm",
+  "enable_prompt_tokens_details": true,
+  "dev_mode": false,
+  "enable_per_request_metrics": false,
+  "request_timeout_s": 1200,
+  "log_submit_events": true
+ },
+ "schedule": [
+  "A_serial.batch1",
+  "A_serial.batch2",
+  "C1.batch1",
+  "C1.batch2",
+  "C2.batch1",
+  "C2.batch2",
+  "D1.batch1",
+  "D1.batch2",
+  "D2.batch1"
+ ],
+ "expected_sessions": 252,
+ "runner": "scripts/run_14165_60.py",
+ "progress_file": "logs/run_progress_14165.json",
+ "analysis_script": "scripts/analyze_14165_60.py",
+ "execution": {
+  "status": "completed",
+  "started_at": "2026-12-21T18:09:12",
+  "finished_at": "2026-12-21T20:55:34",
+  "completed_rounds": [
+   "A_serial",
+   "C1",
+   "C2",
+   "D1",
+   "D2"
+  ],
+  "sessions_expected": 252,
+  "sessions_completed": 252,
+  "inference_failures": 0,
+  "service_or_cache_errors": 0,
+  "round_results": {
+   "A_serial": {
+    "records": 60,
+    "failures": 0,
+    "total_wall_s": 4473.09,
+    "batch_wall_s": 4472.964,
+    "cold_start_s": null,
+    "model_load_s_per_batch": [
+     9.165,
+     9.165
+    ]
+   },
+   "C1": {
+    "records": 60,
+    "failures": 0,
+    "total_wall_s": 1149.319,
+    "batch_wall_s": 1111.067,
+    "cold_start_s": 38.071
+   },
+   "C2": {
+    "records": 60,
+    "failures": 0,
+    "total_wall_s": 1201.165,
+    "batch_wall_s": 1163.92,
+    "cold_start_s": 37.062
+   },
+   "D1": {
+    "records": 60,
+    "failures": 0,
+    "total_wall_s": 2540.906,
+    "batch_wall_s": 2492.729,
+    "cold_start_s": 48.063
+   },
+   "D2": {
+    "records": 12,
+    "failures": 0,
+    "total_wall_s": 614.153,
+    "batch_wall_s": 563.948,
+    "cold_start_s": 50.061,
+    "order": "reversed fixed 12"
+   }
+  },
+  "analysis_script": "scripts/analyze_14165_60.py",
+  "analysis_outputs": "analysis/",
+  "metadata_repair_log": "logs/metadata_repair_14165.json",
+  "note": "执行过程无OOM/推理失败/服务或缓存异常；group_meta/progress records_n repair provenance in metadata_repair log; console [ROUND DONE] lines retain records=0 due fixed finalize path bug."
+ }
+}

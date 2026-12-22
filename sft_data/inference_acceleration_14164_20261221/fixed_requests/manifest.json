@@ -1,0 +1,615 @@
+{
+  "schema": "inference_accel_164_fixed_requests/1",
+  "generated_at": "2026-12-21T14:11:29",
+  "source_exp": "sft_data/inference_acceleration_14162_20261221",
+  "source_factor_run": "factor/V1P1",
+  "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "dtype": "bfloat16",
+  "sampling": "greedy temperature=0 top_p=1",
+  "budget": {
+    "investigation": 2048,
+    "synthesis": 1024
+  },
+  "requests_n": 10,
+  "category_counts": {
+    "original_only_first_turn": 2,
+    "trufor_multimage_evidence": 2,
+    "pim_multiexpert_evidence": 1,
+    "last_check_verdict": 3,
+    "independent_synthesis": 2
+  },
+  "unique_images_n": 22,
+  "unique_images": [
+    {
+      "pixel_sha256": "130194b0609c6bcc50505b8cd89d67f5f097f0ea27dd3d4d093904edffb6c0b3",
+      "sha16": "130194b0609c6bcc",
+      "path": "fixed_requests/images/130194b0609c6bcc.png",
+      "width": 297,
+      "height": 170,
+      "bytes_png": 26644,
+      "rgb_sha256": "0c6d5a8526faff45c77dcbfa620d0b463733eaa5d940c3123282f08beb317e2b"
+    },
+    {
+      "pixel_sha256": "152ca8f952eac16bd1b716f3d656f36de20c7d726c82ccd2ac40a9f8b960ffc6",
+      "sha16": "152ca8f952eac16b",
+      "path": "fixed_requests/images/152ca8f952eac16b.png",
+      "width": 2205,
+      "height": 1516,
+      "bytes_png": 3827205,
+      "rgb_sha256": "fd5a60cc7565c1a2f143a2febf724e5f325d2563a4931429224e9c4c53a2b5ed"
+    },
+    {
+      "pixel_sha256": "172b6bb4e20c1e02c3e1d0a78b4e476f67394d62516155d1572283c83d237e1d",
+      "sha16": "172b6bb4e20c1e02",
+      "path": "fixed_requests/images/172b6bb4e20c1e02.png",
+      "width": 500,
+      "height": 400,
+      "bytes_png": 310627,
+      "rgb_sha256": "c568a95df315e0a8183ce82bf61cc93c818f4dcab26f189948516b2acad0b832"
+    },
+    {
+      "pixel_sha256": "318f5c30ffb4d2b8a7a5d62507f863dbbd909774bbfb4b853b4f5f6d2216c1ef",
+      "sha16": "318f5c30ffb4d2b8",
+      "path": "fixed_requests/images/318f5c30ffb4d2b8.png",
+      "width": 705,
+      "height": 329,
+      "bytes_png": 88502,
+      "rgb_sha256": "f4817de2a09c2962fcb8b317dfd92687be22e58f0b50c1171d8568c20031abf3"
+    },
+    {
+      "pixel_sha256": "33ce1218f91f7ec16b43991a06be871ffce812b81a37e5268e3734c06bbb6a61",
+      "sha16": "33ce1218f91f7ec1",
+      "path": "fixed_requests/images/33ce1218f91f7ec1.png",
+      "width": 455,
+      "height": 256,
+      "bytes_png": 225227,
+      "rgb_sha256": "b09d2051b6bd60efca9efed34e920276aa55ab4e04d38aa0b0eb4be82261f31f"
+    },
+    {
+      "pixel_sha256": "3eba26d5f54ff035198c2d0c93294f4e446ee841d6b65ef1e1c0672da27a8022",
+      "sha16": "3eba26d5f54ff035",
+      "path": "fixed_requests/images/3eba26d5f54ff035.png",
+      "width": 265,
+      "height": 494,
+      "bytes_png": 39504,
+      "rgb_sha256": "82bf77b17767f498a20f0984dec2654c7e11f8a923415508e6fd9f1b43d7f814"
+    },
+    {
+      "pixel_sha256": "4c925306860db5081f16e25838e7d02c81798e176563823ad4c8e5c5caf90a61",
+      "sha16": "4c925306860db508",
+      "path": "fixed_requests/images/4c925306860db508.png",
+      "width": 1229,
+      "height": 818,
+      "bytes_png": 420643,
+      "rgb_sha256": "fe3812d2865d437373ed56e7acbdd2505ebbe146355321f465e86320ae5c0958"
+    },
+    {
+      "pixel_sha256": "6689d4bce4983c7bd9881ef57b2e4515a6bacbae28e4b626fa993dc20b968ef0",
+      "sha16": "6689d4bce4983c7b",
+      "path": "fixed_requests/images/6689d4bce4983c7b.png",
+      "width": 1229,
+      "height": 818,
+      "bytes_png": 1193994,
+      "rgb_sha256": "007627f0f6c44a122280570bb7fbec917fda2b6378bf6b7bbfeb56c00c371994"
+    },
+    {
+      "pixel_sha256": "69707b6d8fc8825fe909443a99a1bb7c8f12f27e94ccb89afe2bf22f462d86dd",
+      "sha16": "69707b6d8fc8825f",
+      "path": "fixed_requests/images/69707b6d8fc8825f.png",
+      "width": 962,
+      "height": 668,
+      "bytes_png": 256698,
+      "rgb_sha256": "6e8a1a3ea14b7ac98097b89aa2637fb121c5ec67dc5d73e44dcb98b6e107a306"
+    },
+    {
+      "pixel_sha256": "7aea38f261ad12e6c7a004e6efe933ab6e147ed581bda52f8a9c538dd6fb5459",
+      "sha16": "7aea38f261ad12e6",
+      "path": "fixed_requests/images/7aea38f261ad12e6.png",
+      "width": 962,
+      "height": 668,
+      "bytes_png": 261854,
+      "rgb_sha256": "5de0e9f2b7fd87ceb3cd69620d63f315a7cd05320cf69f08678a3112dadd650d"
+    },
+    {
+      "pixel_sha256": "8908c5130249a8a025dcac73c0d60e7d3174d37281eb3bed666a18557e404f78",
+      "sha16": "8908c5130249a8a0",
+      "path": "fixed_requests/images/8908c5130249a8a0.png",
+      "width": 297,
+      "height": 170,
+      "bytes_png": 20093,
+      "rgb_sha256": "f3914a28c1f9c3272ba2df39fe0db1f1c891e08e28928521c1c7fff1c675d073"
+    },
+    {
+      "pixel_sha256": "99b58a09f6614e7ae9559a06e14a0b642a09a1c39a4bf40cbeef69ba99d6792d",
+      "sha16": "99b58a09f6614e7a",
+      "path": "fixed_requests/images/99b58a09f6614e7a.png",
+      "width": 705,
+      "height": 329,
+      "bytes_png": 82958,
+      "rgb_sha256": "f2efda12f3a931a2af34943b3007e419c7d689155f902bf4c8cbc77ebe32b6ad"
+    },
+    {
+      "pixel_sha256": "c200b62d0c72db5a1e0936322d7d1f0a63668f1322576184b01189152156f45b",
+      "sha16": "c200b62d0c72db5a",
+      "path": "fixed_requests/images/c200b62d0c72db5a.png",
+      "width": 1229,
+      "height": 818,
+      "bytes_png": 349784,
+      "rgb_sha256": "b2174b382783b188a368dbcaac53fa079a3023e2ed1aaf6b054594a4f21ef444"
+    },
+    {
+      "pixel_sha256": "c87cee5f8f2337c701fb16a6067f4b67ee94416c0d787565008de3dbc0d54c12",
+      "sha16": "c87cee5f8f2337c7",
+      "path": "fixed_requests/images/c87cee5f8f2337c7.png",
+      "width": 962,
+      "height": 668,
+      "bytes_png": 425587,
+      "rgb_sha256": "adba4023ce4162b34e6cefe90c8b4752fde3a5e88361e29bdc04f72bdc4f572f"
+    },
+    {
+      "pixel_sha256": "d41ba78992d89bb29e036abe5dfb0c00822a537923be7b38ef14db10d088c172",
+      "sha16": "d41ba78992d89bb2",
+      "path": "fixed_requests/images/d41ba78992d89bb2.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes_png": 1717110,
+      "rgb_sha256": "66de29e58daa7e7b9d140e98395564bc78b2f45106a53233ebe53639e07eacb8"
+    },
+    {
+      "pixel_sha256": "d56a520e0cb06f0fc98cc3e09812964c734bd6eba50cb0604dc99a8138573655",
+      "sha16": "d56a520e0cb06f0f",
+      "path": "fixed_requests/images/d56a520e0cb06f0f.png",
+      "width": 2205,
+      "height": 1516,
+      "bytes_png": 333141,
+      "rgb_sha256": "0ee54ecf44b5080a266ccca40625e5c3bf254867134d1cf9dc97be4b6b904e72"
+    },
+    {
+      "pixel_sha256": "d82eb05a4f24ae56a14e7b264af2fc31cf5eb8a5259e2e51e83a28cd0261cfb4",
+      "sha16": "d82eb05a4f24ae56",
+      "path": "fixed_requests/images/d82eb05a4f24ae56.png",
+      "width": 297,
+      "height": 170,
+      "bytes_png": 21339,
+      "rgb_sha256": "e63168ae624a4557ee951194d5e247db8b5bb85fbcad792323ff31eb4d38919d"
+    },
+    {
+      "pixel_sha256": "e3768a8a856d5db6e6b85938b7b8d59c13a99ef82c8b8b182ab328c5e318e798",
+      "sha16": "e3768a8a856d5db6",
+      "path": "fixed_requests/images/e3768a8a856d5db6.png",
+      "width": 265,
+      "height": 494,
+      "bytes_png": 29249,
+      "rgb_sha256": "8a72ddca4b9f8d22f5372e421942732892d24d3e411707b6b62c029d81c4a80b"
+    },
+    {
+      "pixel_sha256": "e5a054a3add232032f691ad9099999e566be061a97f0277e55bf2170f6415d34",
+      "sha16": "e5a054a3add23203",
+      "path": "fixed_requests/images/e5a054a3add23203.png",
+      "width": 2040,
+      "height": 1416,
+      "bytes_png": 3868710,
+      "rgb_sha256": "262d08470c986553823378cd12b3b5f966dd4f3c383fdb68bbf828bfc3e6350e"
+    },
+    {
+      "pixel_sha256": "e86b901681580021397c40c7603383b1c713411f36f653ce39cf5394b78a0345",
+      "sha16": "e86b901681580021",
+      "path": "fixed_requests/images/e86b901681580021.png",
+      "width": 705,
+      "height": 329,
+      "bytes_png": 202182,
+      "rgb_sha256": "60e0d89926475bf6f9f3e9dd2746dfb79983a8f8679c810d0ab640df2408da48"
+    },
+    {
+      "pixel_sha256": "e8e971fff2e3c746fe554fcb3e934f32eec9fb0be6f61f7e481137e4a5270451",
+      "sha16": "e8e971fff2e3c746",
+      "path": "fixed_requests/images/e8e971fff2e3c746.png",
+      "width": 757,
+      "height": 568,
+      "bytes_png": 396006,
+      "rgb_sha256": "f530e2291959a8a4a10446d919dd35f265c05a5753b0b97d74bcf9c6c0753d1b"
+    },
+    {
+      "pixel_sha256": "ed76411ecbaded1a6c72d92c7d455c8f8b2cb61f49e68d238708eb3abce31c7d",
+      "sha16": "ed76411ecbaded1a",
+      "path": "fixed_requests/images/ed76411ecbaded1a.png",
+      "width": 2205,
+      "height": 1516,
+      "bytes_png": 291050,
+      "rgb_sha256": "78490f2c9b3672b6bd9e4edb33942d1f83295a4a790a9a1149e36a9ec0b9c593"
+    }
+  ],
+  "requests": [
+    {
+      "request_id": "orig_mnw0857",
+      "category": "original_only_first_turn",
+      "note": "only original image + initial instruction; shortest factor request",
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+      "source_trace": "sft_data/inference_acceleration_14162_20261221/factor/V1P1/traces/forensic_sft_session_20261221_102703_0857.json",
+      "source_kind": "model_call",
+      "turn": 1,
+      "attempt": 0,
+      "protocol_mode": "normal",
+      "max_new_tokens": 2048,
+      "prompt_sha16": "87887c2d8c19b218",
+      "expected_prompt_sha16": "87887c2d8c19b218",
+      "prompt_sha_match": true,
+      "prompt_token_ids_sha16": "ee9f53bcf29504bf",
+      "local_input_stats": {
+        "input_tokens": 12395,
+        "image_tokens": 2816,
+        "pil_images_attached": 1
+      },
+      "local_processor_hashes": {
+        "prompt_sha16": "87887c2d8c19b218",
+        "input_ids_sha16": "ee9f53bcf29504bf",
+        "pixel_values_sha16": "2e12b0a177b2880b",
+        "image_grid_thw_sha16": "2bf041a7268e9b46",
+        "mm_token_type_ids_sha16": "eec29095d3a7d5ec"
+      },
+      "images_attached": 1,
+      "image_sha16s": [
+        "e5a054a3add23203"
+      ],
+      "request_file": "fixed_requests/orig_mnw0857.json",
+      "request_payload_bytes": 5203528,
+      "stored_reference_raw_output_sha16": "3791fbdd6f2dd7c8",
+      "stored_reference_raw_output_len": 407
+    },
+    {
+      "request_id": "orig_autosplice41587",
+      "category": "original_only_first_turn",
+      "note": "only original image; factor sample 2",
+      "sample_id": "autosplice__41587__edited",
+      "source_trace": "sft_data/inference_acceleration_14162_20261221/factor/V1P1/traces/forensic_sft_session_20261221_103016_41587_0.json",
+      "source_kind": "model_call",
+      "turn": 1,
+      "attempt": 0,
+      "protocol_mode": "normal",
+      "max_new_tokens": 2048,
+      "prompt_sha16": "87887c2d8c19b218",
+      "expected_prompt_sha16": "87887c2d8c19b218",
+      "prompt_sha_match": true,
+      "prompt_token_ids_sha16": "1f728e6839b52d81",
+      "local_input_stats": {
+        "input_tokens": 9691,
+        "image_tokens": 112,
+        "pil_images_attached": 1
+      },
+      "local_processor_hashes": {
+        "prompt_sha16": "87887c2d8c19b218",
+        "input_ids_sha16": "1f728e6839b52d81",
+        "pixel_values_sha16": "bcd682f5e8250ce0",
+        "image_grid_thw_sha16": "697510cb394e2af5",
+        "mm_token_type_ids_sha16": "92b7baa2374bdcd6"
+      },
+      "images_attached": 1,
+      "image_sha16s": [
+        "33ce1218f91f7ec1"
+      ],
+      "request_file": "fixed_requests/orig_autosplice41587.json",
+      "request_payload_bytes": 345552,
+      "stored_reference_raw_output_sha16": "c11504ceb53917db",
+      "stored_reference_raw_output_len": 363
+    },
+    {
+      "request_id": "trufor_autosplice41587",
+      "category": "trufor_multimage_evidence",
+      "note": "after Probe+TruFor; original + diagnostic region + TruFor 3 maps (4 images)",
+      "sample_id": "autosplice__41587__edited",
+      "source_trace": "sft_data/inference_acceleration_14162_20261221/factor/V1P1/traces/forensic_sft_session_20261221_103016_41587_0.json",
+      "source_kind": "model_call",
+      "turn": 4,
+      "attempt": 0,
+      "protocol_mode": "normal",
+      "max_new_tokens": 2048,
+      "prompt_sha16": "17d3579f05cc07a9",
+      "expected_prompt_sha16": "17d3579f05cc07a9",
+      "prompt_sha_match": true,
+      "prompt_token_ids_sha16": "4969688af2b34491",
+      "local_input_stats": {
+        "input_tokens": 17206,
+        "image_tokens": 343,
+        "pil_images_attached": 4
+      },
+      "local_processor_hashes": {
+        "prompt_sha16": "17d3579f05cc07a9",
+        "input_ids_sha16": "4969688af2b34491",
+        "pixel_values_sha16": "dc4c3883ef3cfde8",
+        "image_grid_thw_sha16": "ea39183c2dad6126",
+        "mm_token_type_ids_sha16": "cdfefeaeb37cd249"
+      },
+      "images_attached": 4,
+      "image_sha16s": [
+        "33ce1218f91f7ec1",
+        "130194b0609c6bcc",
+        "d82eb05a4f24ae56",
+        "8908c5130249a8a0"
+      ],
+      "request_file": "fixed_requests/trufor_autosplice41587.json",
+      "request_payload_bytes": 456485,
+      "stored_reference_raw_output_sha16": "cf5c9d3886e64921",
+      "stored_reference_raw_output_len": 747
+    },
+    {
+      "request_id": "trufor_mnw0857",
+      "category": "trufor_multimage_evidence",
+      "note": "after Probe+TruFor; 4 images; long context (>30k tokens)",
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+      "source_trace": "sft_data/inference_acceleration_14162_20261221/factor/V1P1/traces/forensic_sft_session_20261221_102703_0857.json",
+      "source_kind": "model_call",
+      "turn": 4,
+      "attempt": 0,
+      "protocol_mode": "normal",
+      "max_new_tokens": 2048,
+      "prompt_sha16": "cc7223d0adf189c4",
+      "expected_prompt_sha16": "cc7223d0adf189c4",
+      "prompt_sha_match": true,
+      "prompt_token_ids_sha16": "11078940253d6978",
+      "local_input_stats": {
+        "input_tokens": 30996,
+        "image_tokens": 12545,
+        "pil_images_attached": 4
+      },
+      "local_processor_hashes": {
+        "prompt_sha16": "cc7223d0adf189c4",
+        "input_ids_sha16": "11078940253d6978",
+        "pixel_values_sha16": "e36bb8b39b29860c",
+        "image_grid_thw_sha16": "3053054cd525584d",
+        "mm_token_type_ids_sha16": "90c4545f33d6ac8f"
+      },
+      "images_attached": 4,
+      "image_sha16s": [
+        "e5a054a3add23203",
+        "152ca8f952eac16b",
+        "d56a520e0cb06f0f",
+        "ed76411ecbaded1a"
+      ],
+      "request_file": "fixed_requests/trufor_mnw0857.json",
+      "request_payload_bytes": 11162555,
+      "stored_reference_raw_output_sha16": "ec4430ae6b985d8a",
+      "stored_reference_raw_output_len": 1054
+    },
+    {
+      "request_id": "pim_columbia_sub15",
+      "category": "pim_multiexpert_evidence",
+      "note": "after Probe+TruFor+PIM evidence; 6 images, multi-expert evidence",
+      "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+      "source_trace": "sft_data/inference_acceleration_14162_20261221/factor/V1P1/traces/forensic_sft_session_20261221_102815_canong3_canonxt_sub_15__spliced.json",
+      "source_kind": "model_call",
+      "turn": 6,
+      "attempt": 0,
+      "protocol_mode": "normal",
+      "max_new_tokens": 2048,
+      "prompt_sha16": "52b99c4ce6518457",
+      "expected_prompt_sha16": "52b99c4ce6518457",
+      "prompt_sha_match": true,
+      "prompt_token_ids_sha16": "a07c383301056fd8",
+      "local_input_stats": {
+        "input_tokens": 29059,
+        "image_tokens": 2562,
+        "pil_images_attached": 6
+      },
+      "local_processor_hashes": {
+        "prompt_sha16": "52b99c4ce6518457",
+        "input_ids_sha16": "a07c383301056fd8",
+        "pixel_values_sha16": "09bf176d04c45eb6",
+        "image_grid_thw_sha16": "9803a2c5334ec5da",
+        "mm_token_type_ids_sha16": "7b6e01d53480f16f"
+      },
+      "images_attached": 6,
+      "image_sha16s": [
+        "e8e971fff2e3c746",
+        "c87cee5f8f2337c7",
+        "7aea38f261ad12e6",
+        "69707b6d8fc8825f",
+        "3eba26d5f54ff035",
+        "e3768a8a856d5db6"
+      ],
+      "request_file": "fixed_requests/pim_columbia_sub15.json",
+      "request_payload_bytes": 1968449,
+      "stored_reference_raw_output_sha16": "0e12269c9a47e1fd",
+      "stored_reference_raw_output_len": 1317
+    },
+    {
+      "request_id": "lastcheck_autosplice41587",
+      "category": "last_check_verdict",
+      "note": "LAST CHECK Not-tampered candidate review preceding this verdict turn",
+      "sample_id": "autosplice__41587__edited",
+      "source_trace": "sft_data/inference_acceleration_14162_20261221/factor/V1P1/traces/forensic_sft_session_20261221_103016_41587_0.json",
+      "source_kind": "model_call",
+      "turn": 5,
+      "attempt": 0,
+      "protocol_mode": "normal",
+      "max_new_tokens": 2048,
+      "prompt_sha16": "da71fc000d574b69",
+      "expected_prompt_sha16": "da71fc000d574b69",
+      "prompt_sha_match": true,
+      "prompt_token_ids_sha16": "639642998ff61df9",
+      "local_input_stats": {
+        "input_tokens": 18762,
+        "image_tokens": 343,
+        "pil_images_attached": 4
+      },
+      "local_processor_hashes": {
+        "prompt_sha16": "da71fc000d574b69",
+        "input_ids_sha16": "639642998ff61df9",
+        "pixel_values_sha16": "dc4c3883ef3cfde8",
+        "image_grid_thw_sha16": "ea39183c2dad6126",
+        "mm_token_type_ids_sha16": "afb9b7b8aa91309f"
+      },
+      "images_attached": 4,
+      "image_sha16s": [
+        "33ce1218f91f7ec1",
+        "130194b0609c6bcc",
+        "d82eb05a4f24ae56",
+        "8908c5130249a8a0"
+      ],
+      "request_file": "fixed_requests/lastcheck_autosplice41587.json",
+      "request_payload_bytes": 459226,
+      "stored_reference_raw_output_sha16": "99155647c31048d8",
+      "stored_reference_raw_output_len": 682
+    },
+    {
+      "request_id": "lastcheck_3aac",
+      "category": "last_check_verdict",
+      "note": "LAST CHECK Not-tampered candidate review preceding this verdict turn",
+      "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+      "source_trace": "sft_data/inference_acceleration_14162_20261221/factor/V1P1/traces/forensic_sft_session_20261221_102926_3aac7d1b-aa49-41c3-8c33-67d66e147f12.json",
+      "source_kind": "model_call",
+      "turn": 5,
+      "attempt": 0,
+      "protocol_mode": "normal",
+      "max_new_tokens": 2048,
+      "prompt_sha16": "a4ff62ad9857c461",
+      "expected_prompt_sha16": "a4ff62ad9857c461",
+      "prompt_sha_match": true,
+      "prompt_token_ids_sha16": "49427806bb5cd14b",
+      "local_input_stats": {
+        "input_tokens": 20910,
+        "image_tokens": 852,
+        "pil_images_attached": 4
+      },
+      "local_processor_hashes": {
+        "prompt_sha16": "a4ff62ad9857c461",
+        "input_ids_sha16": "49427806bb5cd14b",
+        "pixel_values_sha16": "141273638209667f",
+        "image_grid_thw_sha16": "efcc9291b9ea3de5",
+        "mm_token_type_ids_sha16": "571f7751bfc421cc"
+      },
+      "images_attached": 4,
+      "image_sha16s": [
+        "172b6bb4e20c1e02",
+        "e86b901681580021",
+        "99b58a09f6614e7a",
+        "318f5c30ffb4d2b8"
+      ],
+      "request_file": "fixed_requests/lastcheck_3aac.json",
+      "request_payload_bytes": 984300,
+      "stored_reference_raw_output_sha16": "99a2f5ac5dd4c680",
+      "stored_reference_raw_output_len": 1145
+    },
+    {
+      "request_id": "lastcheck_eb016",
+      "category": "last_check_verdict",
+      "note": "LAST CHECK local closing review preceding this verdict turn",
+      "sample_id": "eb_gen_016_letter_style_real__edited",
+      "source_trace": "sft_data/inference_acceleration_14162_20261221/factor/V1P1/traces/forensic_sft_session_20261221_103052_eb_gen_016_letter_style_real__edited.json",
+      "source_kind": "model_call",
+      "turn": 5,
+      "attempt": 0,
+      "protocol_mode": "normal",
+      "max_new_tokens": 2048,
+      "prompt_sha16": "332e2aed4208b20b",
+      "expected_prompt_sha16": "332e2aed4208b20b",
+      "prompt_sha_match": true,
+      "prompt_token_ids_sha16": "72319417f9421211",
+      "local_input_stats": {
+        "input_tokens": 23080,
+        "image_tokens": 3988,
+        "pil_images_attached": 4
+      },
+      "local_processor_hashes": {
+        "prompt_sha16": "332e2aed4208b20b",
+        "input_ids_sha16": "72319417f9421211",
+        "pixel_values_sha16": "7e4932040236ae69",
+        "image_grid_thw_sha16": "7166eecb1a64de99",
+        "mm_token_type_ids_sha16": "0489d78c141e1d18"
+      },
+      "images_attached": 4,
+      "image_sha16s": [
+        "d41ba78992d89bb2",
+        "6689d4bce4983c7b",
+        "c200b62d0c72db5a",
+        "4c925306860db508"
+      ],
+      "request_file": "fixed_requests/lastcheck_eb016.json",
+      "request_payload_bytes": 4978940,
+      "stored_reference_raw_output_sha16": "790cf8317debc1fc",
+      "stored_reference_raw_output_len": 806
+    },
+    {
+      "request_id": "synthesis_mnw0857",
+      "category": "independent_synthesis",
+      "note": "standalone post-verdict synthesis; 5 images; budget 1024",
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+      "source_trace": "sft_data/inference_acceleration_14162_20261221/factor/V1P1/traces/forensic_sft_session_20261221_102703_0857.json",
+      "source_kind": "independent_synthesis",
+      "turn": null,
+      "attempt": null,
+      "protocol_mode": null,
+      "max_new_tokens": 1024,
+      "prompt_sha16": "e5efb52efe99f4f3",
+      "expected_prompt_sha16": "e5efb52efe99f4f3",
+      "prompt_sha_match": true,
+      "prompt_token_ids_sha16": "4026bd82858de625",
+      "local_input_stats": {
+        "input_tokens": 19904,
+        "image_tokens": 15361,
+        "pil_images_attached": 5
+      },
+      "local_processor_hashes": {
+        "prompt_sha16": "e5efb52efe99f4f3",
+        "input_ids_sha16": "4026bd82858de625",
+        "pixel_values_sha16": "e35d328f5d446a08",
+        "image_grid_thw_sha16": "b36a4a902176f5a1",
+        "mm_token_type_ids_sha16": "9243c8bd01c3943c"
+      },
+      "images_attached": 5,
+      "image_sha16s": [
+        "e5a054a3add23203",
+        "e5a054a3add23203",
+        "152ca8f952eac16b",
+        "d56a520e0cb06f0f",
+        "ed76411ecbaded1a"
+      ],
+      "request_file": "fixed_requests/synthesis_mnw0857.json",
+      "request_payload_bytes": 16259565,
+      "stored_reference_raw_output_sha16": "aeb95fbabb0f9eb9",
+      "stored_reference_raw_output_len": 346
+    },
+    {
+      "request_id": "synthesis_columbia_sub15",
+      "category": "independent_synthesis",
+      "note": "standalone post-verdict synthesis; 7 images; budget 1024",
+      "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+      "source_trace": "sft_data/inference_acceleration_14162_20261221/factor/V1P1/traces/forensic_sft_session_20261221_102815_canong3_canonxt_sub_15__spliced.json",
+      "source_kind": "independent_synthesis",
+      "turn": null,
+      "attempt": null,
+      "protocol_mode": null,
+      "max_new_tokens": 1024,
+      "prompt_sha16": "a02e7ddd47aef9a8",
+      "expected_prompt_sha16": "a02e7ddd47aef9a8",
+      "prompt_sha_match": true,
+      "prompt_token_ids_sha16": "93b64f700ba042ce",
+      "local_input_stats": {
+        "input_tokens": 8374,
+        "image_tokens": 2994,
+        "pil_images_attached": 7
+      },
+      "local_processor_hashes": {
+        "prompt_sha16": "a02e7ddd47aef9a8",
+        "input_ids_sha16": "93b64f700ba042ce",
+        "pixel_values_sha16": "2d68b3fba5f05483",
+        "image_grid_thw_sha16": "7f0404b98c1f3831",
+        "mm_token_type_ids_sha16": "18fedb4a2c0c72b2"
+      },
+      "images_attached": 7,
+      "image_sha16s": [
+        "e8e971fff2e3c746",
+        "e8e971fff2e3c746",
+        "c87cee5f8f2337c7",
+        "7aea38f261ad12e6",
+        "69707b6d8fc8825f",
+        "3eba26d5f54ff035",
+        "e3768a8a856d5db6"
+      ],
+      "request_file": "fixed_requests/synthesis_columbia_sub15.json",
+      "request_payload_bytes": 2415792,
+      "stored_reference_raw_output_sha16": "4e5d38ee7c337d96",
+      "stored_reference_raw_output_len": 432
+    }
+  ]
+}

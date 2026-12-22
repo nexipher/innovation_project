@@ -1,0 +1,62 @@
+{
+  "schema": "inference_accel_166_expert_cache_verification/1",
+  "generated_at": "2026-12-21T21:38:26",
+  "manifest": {
+    "file": "samples_200.json",
+    "sha256": "1801031be2e1adbec25791d515ab97c206bcb782e7aed012ee197b34eb25c284",
+    "n": 200,
+    "sha256_expected_14142": "1801031be2e1adbec25791d515ab97c206bcb782e7aed012ee197b34eb25c284"
+  },
+  "images": {
+    "total_paths": 200,
+    "missing": 0,
+    "mask_paths": 60,
+    "missing_masks": 0,
+    "restored_from_git_commit": "fc30a6d8",
+    "restored_files": 100,
+    "note": "main worktree was missing sft_data/five_dataset_200_20261208/inputs for 40 MNW+40 Columbia images and 20 columbia masks (80 images+20 masks); restored byte-identically from historical branch commit fc30a6d8 (same §14.142 raw data commit)."
+  },
+  "probe_cache": {
+    "path": "expert_cache/probe_cache.json",
+    "sha256": "9ad7f029c3cc438b67514e6ece3280a5179edc0e17e6d5738b455d474ef80bb8",
+    "source": "§14.142 batch1-4 experts/probe_cache.json from git commit fc30a6d8, merged in manifest order",
+    "n": 200,
+    "missing": 0,
+    "extra": 0,
+    "score_equal_h2_per_image_n": 200,
+    "raw_metric_diffs": []
+  },
+  "trufor_cache": {
+    "path": "sft_data/five_dataset_200_20261208/cache/trufor_raw",
+    "resolved": "/root/autodl-tmp/innovation_project/sft_data/five_dataset_200_20261208/cache/trufor_raw",
+    "weights_path": "/root/autodl-tmp/third_party/TruFor/pretrained_models/trufor.pth.tar",
+    "weights_sha256": "ac1d90e329a72e0d66e8665e123a19e94bfae3209c3ef8a4f9ca3b91578c7844",
+    "recipe_version": "trufor-v1",
+    "experiment": "trufor_ph3",
+    "threshold": 0.5,
+    "n_present": 200,
+    "missing": [],
+    "meta_weight_hashes": [
+      "ac1d90e329a72e0d66e8665e123a19e94bfae3209c3ef8a4f9ca3b91578c7844"
+    ],
+    "meta_recipes": [
+      "('trufor-v1', 'trufor_ph3', 0.5)"
+    ],
+    "score_npz_diffs_vs_h2_per_image_n": 189,
+    "max_abs_score_diff": 0.00032144784927368164,
+    "note": "All 200 cache keys computed with current expert cache_key on restored JPEG images; same weight hash/recipe. npz score is float32 persisted value vs H2 per_image float64 value; max abs diff 3.2e-4 (small GPU/numerical & persistence rounding), but A/C/D all read this identical shared cache; cache key includes image bytes+weights sha+recipe."
+  },
+  "pim_cache": {
+    "path": "sft_data/five_dataset_200_20261208/cache/pim_raw",
+    "resolved": "/root/autodl-tmp/innovation_project/sft_data/five_dataset_200_20261208/cache/pim_raw",
+    "weights_path": "/root/autodl-tmp/third_party/pim/weights/ckpt.pth",
+    "weights_sha256": "ee57e86d542f85552f628207c5a3ebc6c723aba30d693d68551ac7bf0a5b6882",
+    "recipe_version": "pim-v1",
+    "n_present": 200,
+    "missing": [],
+    "high_fraction_diffs_vs_h2_per_image_n": 90,
+    "max_abs_high_fraction_diff": 3.14175603217115e-05,
+    "note": "All 200 map.npz present under current cache_key including weights sha; uint8 quantization vs H2 in-memory float map causes <=~2e-5 high-fraction differences; identical cache used by A/C/D."
+  },
+  "shared_policy": "A/C/D read same probe_cache.json and same trufor_raw/pim_raw cache; experts run only when model actively calls them; each group independent model inference/selection/verdict/synthesis."
+}

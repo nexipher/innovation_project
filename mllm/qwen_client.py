@@ -77,6 +77,14 @@ class QwenVLClient(BaseMLLMClient):
         # G4-g: optional LoRA adapter, so the four-arm comparison can measure a
         # fine-tuned model with the same harness that measured the base one.
         self._adapter_path = adapter_path
+        # §14.163: last client-side format diagnosis/repair state (the
+        # controller uses these for format-contract alignment without
+        # re-running inference or accepting a client-rejected output).
+        self._last_attempt_valid: Optional[bool] = None
+        self._last_diagnosis: Optional[dict] = None
+        self._last_repair: Optional[dict] = None
+        self._last_effective_output: Optional[str] = None
+        self._last_raw_output: Optional[str] = None
 
     # ------------------------------------------------------------------
     # Lazy loading (model is heavy — load once, reuse across sessions)
@@ -186,37 +194,99 @@ class QwenVLClient(BaseMLLMClient):
 
         # Generate with retry loop for format correction
         correction = None
+        raw_output = ""
+        effective_output = ""
+        self._last_attempt_valid = False
+        self._last_diagnosis = None
+        self._last_repair = None
         for attempt in range(self._max_retries + 1):
             raw_output = self._inference(messages)
+            gen_stats = dict(getattr(self, "last_generation_stats", None) or {})
 
-            # Validate format
-            valid, error_msg = Parser.validate_tag_structure(
+            # §14.163: deterministic structural repair for a complete unique
+            # action/verdict that only lacks closing tag(s).  Original output
+            # is preserved in raw_output; repaired text is separate.
+            repair = Parser.repair_structural_output(
                 raw_output, protocol_mode=protocol_mode)
-            self._call_log.append({
+            effective_output = repair["repaired_text"] if repair else raw_output
+            repair_log = None
+            if repair:
+                repair_log = {k: v for k, v in repair.items()
+                              if k != "repaired_text"}
+                repair_log["repaired_output"] = repair["repaired_text"]
+
+            diagnosis = Parser.diagnose_format(
+                effective_output, protocol_mode=protocol_mode,
+                generation_stats=gen_stats)
+            valid = bool(diagnosis["valid"])
+            error_msg = "" if valid else diagnosis["message"]
+            parsed_verdict = None
+            if valid:
+                try:
+                    parsed_verdict = Parser.parse_verdict(effective_output)
+                except Exception:  # noqa: BLE001
+                    parsed_verdict = None
+            entry = {
                 "turn": turn,
                 "attempt": attempt,
-                "valid": bool(valid),
+                "valid": valid,
                 "format_error": None if valid else error_msg,
+                "format_error_code": diagnosis.get("code"),
+                "format_diagnosis": {
+                    k: v for k, v in diagnosis.items()
+                    if k not in ("repetition",)
+                },
+                "repetition_detected": bool(
+                    (diagnosis.get("repetition") or {}).get("degenerate")),
                 "protocol_mode": protocol_mode,
+                # `raw_output` is ALWAYS the model's unmodified output.
                 "raw_output": raw_output,
+                "effective_output": effective_output,
+                "repaired_output": (repair_log.get("repaired_output")
+                                    if repair_log else None),
+                "repair_type": (repair_log.get("repair_type")
+                                if repair_log else None),
+                "repair": repair_log,
+                "parsed_verdict": parsed_verdict if valid else None,
                 # **这次调用真正发出去的东西**：完整提示文本 + 图像数 + 统计。
                 "prompt_text": self.last_prompt_text,
                 "prompt_sha256": _sha256(self.last_prompt_text),
                 "images_attached": self.last_prompt_image_count,
                 "input_stats": dict(self.last_input_stats or {}),
-                "generation_stats": dict(
-                    getattr(self, "last_generation_stats", None) or {}),
+                "generation_stats": gen_stats,
                 "messages_len": len(messages),
                 # 上一次尝试被拒后注入的纠正（第一次尝试为 None）
                 "correction_from_previous_attempt": correction,
-            })
+            }
+            self._call_log.append(entry)
+            self._last_attempt_valid = valid
+            self._last_diagnosis = diagnosis
+            self._last_repair = repair_log
+            self._last_effective_output = effective_output
+            self._last_raw_output = raw_output
             if valid:
-                return raw_output
+                return effective_output
 
-            # Format error — inject correction and retry
+            # Format error — inject targeted correction and retry
             if attempt < self._max_retries:
                 self._retry_count += 1
-                if protocol_mode == "final":
+                diag_code = diagnosis.get("code")
+                if diag_code in ("repetition_degenerate",
+                                 "truncated_generation"):
+                    targeted = (
+                        "请立即停止重复已有说明，不要再次复述；基于已经获得的"
+                        "专家证据直接输出一个简洁、完整、所有标签闭合的合法动作"
+                        "或裁决。已经执行的专家结果和执行状态已保留，不要重复"
+                        "调用已执行专家。")
+                    if protocol_mode == "final":
+                        targeted += (
+                            " 本轮是结案/仅重写裁决轮：只允许输出简短的 "
+                            "<reasoning> 和完整的 <verdict>；也接受结构完整、"
+                            "可解析的裸 <verdict>。不要输出 <call_*>，"
+                            "不要调用任何专家。")
+                    correction = (
+                        f"[System: 输出格式错误 — {error_msg} {targeted}]")
+                elif protocol_mode == "final":
                     correction = (
                         f"[System: 输出格式错误 — {error_msg} "
                         "本轮是结案/仅重写裁决轮：只允许输出简短的 "
@@ -236,8 +306,10 @@ class QwenVLClient(BaseMLLMClient):
                     "content": [{"type": "text", "text": correction}],
                 })
 
-        # All retries exhausted — return last output anyway
-        return raw_output
+        # All retries exhausted — return last output anyway (controller sees
+        # _last_attempt_valid=False and must apply the same contract rather
+        # than adopting a client-rejected output).
+        return effective_output
 
     # ------------------------------------------------------------------
     # 会话级记录（阶段 4.6）
@@ -268,6 +340,11 @@ class QwenVLClient(BaseMLLMClient):
         self._call_log = []
         self._call_index = 0
         self._report_log = []
+        self._last_attempt_valid = None
+        self._last_diagnosis = None
+        self._last_repair = None
+        self._last_effective_output = None
+        self._last_raw_output = None
 
     @property
     def name(self) -> str:

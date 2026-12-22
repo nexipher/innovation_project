@@ -1,0 +1,37 @@
+$ /root/miniconda3/bin/python /root/autodl-tmp/innovation_project/scripts/run_vllm_14160.py --samples /root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14161_20261220/samples_batch1.json --out /root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14161_20261220/B_vllm_c4/batch1 --mode deep --runtime vllm_http --concurrency 4 --arm 14161_B1_B_vllm_c4 --server-url http://127.0.0.1:51631 --model-id Qwen/Qwen3-VL-8B-Instruct --model-revision 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b --served-model-name qwen3-vl-8b --max-model-len 65536 --gpu-memory-utilization 0.78 --max-num-seqs 4 --max-num-batched-tokens 8192 --limit-images 16 --mm-processor-cache-gb 4.0 --enable-prefix-caching --cache-dir /root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache --probe-cache /root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14161_20261220/expert_cache/probe_cache.json
+专家设备：trufor_expert=cuda
+专家设备：pim_expert=cuda
+Using Qwen3-VL-8B-Instruct @ 0c351dd0 (GPU)
+  model identity: {'name': 'Qwen3-VL-8B-Instruct', 'checkpoint': 'Qwen/Qwen3-VL-8B-Instruct', 'revision': '0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', 'licence': 'apache-2.0', 'dtype': 'bfloat16', 'inference_mode': 'non-thinking', 'thinking_supported_by_template': None, 'generation': {'temperature': 0.0, 'do_sample': False, 'max_new_tokens': 2048}}
+工具策略：['probe', 'trufor', 'pim']｜请求模式：deep
+[3/30] genimage__SD15__836_sdv5_00039__q95 Fake/Tampered calls=['probe', 'trufor'] turns=4 elapsed=48.307s
+[4/30] genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=53.579s
+[1/30] genimage__Midjourney__303_midjourney_198__q95 Fake/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=56.728s
+[2/30] genimage__Wukong__425_wukong_image188__q95 Fake/Uncertain calls=['probe', 'trufor'] turns=6 elapsed=80.101s
+[6/30] genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=53.1s
+[5/30] genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95 Real/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=81.748s
+[7/30] mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95 Fake/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=74.877s
+[8/30] mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95 Fake/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=72.326s
+[9/30] mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95 Fake/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=95.173s
+[11/30] mnw__Real__DIV2K_valid_HR__0814__q95 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=79.387s
+[10/30] mnw__Real__DIV2K_valid_HR__0879__q95 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=97.427s
+[12/30] mnw__Real__DIV2K_valid_HR__0857__q95 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=96.196s
+[14/30] autosplice__44747__edited Fake/Tampered calls=['probe', 'trufor'] turns=4 elapsed=58.543s
+[13/30] autosplice__44747__authentic Uncertain/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=79.572s
+[15/30] autosplice__67476__authentic Fake/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=96.575s
+[16/30] autosplice__67476__edited Fake/Uncertain calls=['probe', 'trufor', 'pim'] turns=6 elapsed=121.42s
+[19/30] columbia__canonxt_kodakdcs330_sub_19__authentic Real/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=72.084s
+[17/30] autosplice__51724__authentic Uncertain/Uncertain calls=['trufor', 'pim', 'probe'] turns=6 elapsed=134.31s
+[20/30] columbia__canonxt_kodakdcs330_sub_19__edited Fake/Tampered calls=['trufor'] turns=3 elapsed=54.96s
+[18/30] autosplice__51724__edited Fake/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=153.461s
+[21/30] columbia__canong3_kodakdcs330_sub_18__authentic Uncertain/Uncertain calls=['probe', 'trufor'] turns=5 elapsed=46.33s
+[22/30] columbia__canong3_kodakdcs330_sub_18__edited Fake/Tampered calls=['trufor'] turns=2 elapsed=38.792s
+[23/30] columbia__canong3_kodakdcs330_sub_13__authentic Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=61.795s
+[25/30] eb_gen_045_letter_style_outdoor__original Fake/Not tampered calls=['probe', 'trufor'] turns=4 elapsed=50.064s
+[26/30] eb_gen_045_letter_style_outdoor__edited Fake/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=103.779s
+[24/30] columbia__canong3_kodakdcs330_sub_13__edited Fake/Tampered calls=['probe', 'trufor'] turns=4 elapsed=114.709s
+[27/30] eb_gen_026_bird__original Fake/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=65.16s
+[28/30] eb_gen_026_bird__edited Fake/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=73.677s
+[29/30] eb_gen_024_cat__original Fake/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=63.07s
+[30/30] eb_gen_024_cat__edited Fake/Tampered calls=['probe', 'trufor'] turns=5 elapsed=60.269s
+done: /root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14161_20261220/B_vllm_c4/batch1 records=30 failures=0 wall=613.711s

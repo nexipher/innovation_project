@@ -1,0 +1,28 @@
+专家设备：trufor_expert=cuda
+专家设备：pim_expert=cuda
+Using Qwen3-VL-8B-Instruct @ 0c351dd0 (GPU)
+  model identity: {'name': 'Qwen3-VL-8B-Instruct', 'checkpoint': 'Qwen/Qwen3-VL-8B-Instruct', 'revision': '0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', 'licence': 'apache-2.0', 'dtype': 'bfloat16', 'inference_mode': 'non-thinking', 'thinking_supported_by_template': None, 'generation': {'temperature': 0.0, 'do_sample': False, 'max_new_tokens': 2048}}
+工具策略：['probe', 'trufor', 'pim']｜请求模式：deep
+Loading weights:   0%|          | 0/440 [00:00<?, ?it/s]Loading weights: 100%|██████████| 440/440 [00:00<00:00, 10202.86it/s]
+/root/autodl-tmp/third_party/pim/venv/lib/python3.12/site-packages/mmcv/__init__.py:20: UserWarning: On January 1, 2023, MMCV will release v2.0.0, in which it will remove components related to the training process and add a data transformation module. In addition, it will rename the package names mmcv to mmcv-lite and mmcv-full to mmcv. See https://github.com/open-mmlab/mmcv/blob/master/docs/en/compatibility.md for more details.
+  warnings.warn(
+/root/miniconda3/lib/python3.12/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+[3/12] mnw__Real__DIV2K_valid_HR__0824__q95 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=129.152s
+/root/miniconda3/lib/python3.12/site-packages/torch/functional.py:534: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at ../aten/src/ATen/native/TensorShape.cpp:3595.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+device:  cuda:0
+[2/12] genimage__SD15__836_sdv5_00039__q95 Fake/Tampered calls=['probe', 'trufor'] turns=5 elapsed=129.494s
+[1/12] genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=130.178s
+/root/autodl-tmp/third_party/pim/repo/mmseg/models/feature_local_enhance/feature_local_pim.py:25: UserWarning: The torch.cuda.*DtypeTensor constructors are no longer recommended. It's best to use methods such as torch.tensor(data, dtype=*, device='cuda') to create tensors. (Triggered internally at ../torch/csrc/tensor/python_tensor.cpp:78.)
+  buffer = torch.cuda.FloatTensor(shape[0], shape[1], 5 * 5).fill_(0)
+[4/12] mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95 Fake/Uncertain calls=['probe', 'trufor', 'pim'] turns=6 elapsed=187.966s
+[6/12] autosplice__44747__edited Fake/Tampered calls=['probe', 'trufor'] turns=4 elapsed=72.011s
+[5/12] autosplice__51724__authentic Fake/Tampered calls=['trufor'] turns=4 elapsed=81.176s
+[7/12] columbia__canonxt_kodakdcs330_sub_19__authentic Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=80.845s
+[8/12] columbia__canonxt_kodakdcs330_sub_11__edited Fake/Tampered calls=['trufor'] turns=2 elapsed=35.371s
+[9/12] eb_gen_045_letter_style_outdoor__original Fake/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=79.557s
+[10/12] eb_gen_026_bird__original Fake/Not tampered calls=['probe', 'trufor'] turns=4 elapsed=91.991s
+[11/12] eb_gen_026_bird__edited Fake/Tampered calls=['probe', 'trufor'] turns=5 elapsed=105.454s
+[12/12] eb_gen_016_letter_style_real__edited Fake/Tampered calls=['probe', 'trufor'] turns=5 elapsed=95.429s
+done: /root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14160_20261220/D_vllm_c4_pc_on_real_experts records=12 failures=0 wall=322.439s

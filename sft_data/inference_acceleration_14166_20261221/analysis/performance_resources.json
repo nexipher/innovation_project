@@ -1,0 +1,555 @@
+{
+ "current": {
+  "A": {
+   "group": "A",
+   "total_wall_s": 15836.123,
+   "cold_start_s": null,
+   "model_load_s": 8.81,
+   "pipeline_build_s": 0.004,
+   "batch_wall_s": 15832.631,
+   "images_per_hour_total_wall": 45.47,
+   "images_per_hour_batch_wall": 45.48,
+   "amortized_total_wall_s_per_image": 79.181,
+   "amortized_batch_wall_s_per_image": 79.163,
+   "session_latency_raw_mean_s": 78.728,
+   "session_latency_raw_p50_s": 77.029,
+   "session_latency_raw_p95_s": 130.243,
+   "session_latency_raw_max_s": 162.577,
+   "session_latency_adjusted_mean_s": 78.684,
+   "session_latency_adjusted_p50_s": 76.775,
+   "session_latency_adjusted_p95_s": 130.243,
+   "session_latency_adjusted_max_s": 162.577,
+   "perf_calls_n": 1193,
+   "investigation_calls_n": 993,
+   "synthesis_calls_n": 200,
+   "total_input_tokens": 17422522,
+   "total_output_tokens": 438748,
+   "mean_input_tokens_per_call": 14604.0,
+   "mean_output_tokens_per_call": 367.8,
+   "ttft_mean_s": 1.2265,
+   "ttft_p50_s": 0.909,
+   "ttft_p95_s": 2.5987,
+   "decode_tokens_per_s_mean_call": 32.725,
+   "decode_tokens_per_s_median_call": 33.505,
+   "aggregate_decode_tokens_per_s_request_time": 31.679,
+   "aggregate_prefill_tokens_per_s_client_approx": 11906.91,
+   "prefix_cache": null,
+   "server_aggregate": null,
+   "scheduler": null,
+   "kv_cache": null,
+   "gpu_summary": {
+    "n": 62917,
+    "interval_s": 0.25,
+    "gpu_util_mean": 93.11,
+    "gpu_util_p50": 96,
+    "gpu_util_p95": 100,
+    "gpu_util_max": 100,
+    "mem_used_mb_mean": 22705.8,
+    "mem_used_mb_max": 29317.1,
+    "mem_total_mb": 49140.0
+   },
+   "gpu_util_mean": 93.11,
+   "gpu_util_max": 100,
+   "gpu_mem_used_mb_max": 29317.1,
+   "synthesis_elapsed_total_s": 1434.43,
+   "synthesis_elapsed_mean_s": 7.172,
+   "investigation_elapsed_total_s": 14106.155,
+   "long_tail_top5": [
+    {
+     "sample_id": "eb_gen_068_letter_style_indoor__original",
+     "elapsed_s": 162.577,
+     "verdict": "Fake",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor",
+      "pim"
+     ]
+    },
+    {
+     "sample_id": "autosplice__42821__authentic",
+     "elapsed_s": 158.347,
+     "verdict": "Real",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor",
+      "pim"
+     ]
+    },
+    {
+     "sample_id": "eb_gen_117_letter_style_outdoor__edited",
+     "elapsed_s": 158.27,
+     "verdict": "Fake",
+     "local": "Tampered",
+     "order": [
+      "probe",
+      "trufor",
+      "pim"
+     ]
+    },
+    {
+     "sample_id": "eb_gen_095_letter_style_outdoor__edited",
+     "elapsed_s": 150.965,
+     "verdict": "Fake",
+     "local": "Tampered",
+     "order": [
+      "probe",
+      "trufor",
+      "pim"
+     ]
+    },
+    {
+     "sample_id": "eb_gen_073_dog__edited",
+     "elapsed_s": 150.796,
+     "verdict": "Uncertain",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor",
+      "pim"
+     ]
+    }
+   ],
+   "estimate_1000_cached_s": 79127.9,
+   "estimate_1000_cached_hours": 21.98,
+   "estimate_1000_totalwall_linear_hours": 21.995
+  },
+  "C": {
+   "group": "C",
+   "total_wall_s": 3772.975,
+   "cold_start_s": 37.06,
+   "model_load_s": null,
+   "pipeline_build_s": null,
+   "batch_wall_s": 3733.781,
+   "images_per_hour_total_wall": 190.83,
+   "images_per_hour_batch_wall": 192.83,
+   "amortized_total_wall_s_per_image": 18.865,
+   "amortized_batch_wall_s_per_image": 18.669,
+   "session_latency_raw_mean_s": 71.574,
+   "session_latency_raw_p50_s": 67.531,
+   "session_latency_raw_p95_s": 123.543,
+   "session_latency_raw_max_s": 155.142,
+   "session_latency_adjusted_mean_s": 71.574,
+   "session_latency_adjusted_p50_s": 67.531,
+   "session_latency_adjusted_p95_s": 123.543,
+   "session_latency_adjusted_max_s": 155.142,
+   "perf_calls_n": 1202,
+   "investigation_calls_n": 1002,
+   "synthesis_calls_n": 200,
+   "total_input_tokens": 17562394,
+   "total_output_tokens": 445258,
+   "mean_input_tokens_per_call": 14611.0,
+   "mean_output_tokens_per_call": 370.4,
+   "ttft_mean_s": 0.8324,
+   "ttft_p50_s": 0.466,
+   "ttft_p95_s": 2.3564,
+   "decode_tokens_per_s_mean_call": 36.601,
+   "decode_tokens_per_s_median_call": 36.79,
+   "aggregate_decode_tokens_per_s_request_time": 35.261,
+   "aggregate_prefill_tokens_per_s_client_approx": 17552.63,
+   "prefix_cache": {
+    "server_hit_ratio": 0.7645,
+    "client_hit_ratio": 0.7645,
+    "queries_tokens": 17562394.0,
+    "hit_tokens": 13425664.0,
+    "client_cached_tokens": 13425664,
+    "mm_cache_queries": 3265.0,
+    "mm_cache_hits": 2431.0,
+    "preemptions_delta": 0.0
+   },
+   "server_aggregate": {
+    "prompt_tokens_total": 17562394.0,
+    "generation_tokens_total": 445258.0,
+    "request_success_total": 1202.0,
+    "prefill_time_sum_s": 757.235,
+    "decode_time_sum_s": 12627.45,
+    "queue_time_sum_s": 3.7393,
+    "ttft_sum_s": 972.894,
+    "e2e_latency_sum_s": 13599.881,
+    "prefill_tokens_per_s": 23192.78,
+    "decode_tokens_per_s": 35.26,
+    "queue_time_mean_s": 0.0031,
+    "ttft_mean_s_server": 0.8094,
+    "e2e_latency_mean_s_server": 11.3144,
+    "generation_tokens_per_wall_s": 118.01,
+    "generation_tokens_per_batch_wall_s": 119.25
+   },
+   "scheduler": {
+    "available": true,
+    "requests_with_interval_n": 1202,
+    "max_concurrent_requests": 4,
+    "max_concurrent_sessions": 4,
+    "time_weighted_mean_requests": 3.6592,
+    "active_span_s": 3724.336,
+    "submit_events_n": 1202
+   },
+   "kv_cache": {
+    "samples_n": 7148,
+    "kv_cache_usage_perc_mean": 0.3024,
+    "kv_cache_usage_perc_max": 0.6356,
+    "num_requests_running_mean": 3.5964,
+    "num_requests_running_max": 4.0,
+    "num_requests_waiting_mean": 0.0021,
+    "num_requests_waiting_max": 1.0
+   },
+   "gpu_summary": {
+    "n": 15018,
+    "interval_s": 0.25,
+    "gpu_util_mean": 97.89,
+    "gpu_util_p50": 100,
+    "gpu_util_p95": 100,
+    "gpu_util_max": 100,
+    "mem_used_mb_mean": 39475.6,
+    "mem_used_mb_max": 40277.1,
+    "mem_total_mb": 49140.0
+   },
+   "gpu_util_mean": 97.89,
+   "gpu_util_max": 100,
+   "gpu_mem_used_mb_max": 40277.1,
+   "synthesis_elapsed_total_s": 1568.863,
+   "synthesis_elapsed_mean_s": 7.844,
+   "investigation_elapsed_total_s": 12491.7406,
+   "long_tail_top5": [
+    {
+     "sample_id": "mnw__ByteDance_Seedream_v4__ByteDance_Seedream_v4_4929d3fe02d842e0928e30014__q95",
+     "elapsed_s": 155.142,
+     "verdict": "Fake",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor"
+     ]
+    },
+    {
+     "sample_id": "eb_gen_099_monkey__original",
+     "elapsed_s": 144.071,
+     "verdict": "Real",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor"
+     ]
+    },
+    {
+     "sample_id": "mnw__DIV2K_valid_HR__0829__q95",
+     "elapsed_s": 142.438,
+     "verdict": "Real",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor"
+     ]
+    },
+    {
+     "sample_id": "eb_gen_068_letter_style_indoor__original",
+     "elapsed_s": 139.913,
+     "verdict": "Fake",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor"
+     ]
+    },
+    {
+     "sample_id": "eb_gen_104_llama__original",
+     "elapsed_s": 138.397,
+     "verdict": "Fake",
+     "local": "Tampered",
+     "order": [
+      "probe",
+      "trufor",
+      "pim"
+     ]
+    }
+   ],
+   "estimate_1000_cached_s": 18706.0,
+   "estimate_1000_cached_hours": 5.196,
+   "estimate_1000_totalwall_linear_hours": 5.24
+  },
+  "D": {
+   "group": "D",
+   "total_wall_s": 7695.762,
+   "cold_start_s": 50.077,
+   "model_load_s": null,
+   "pipeline_build_s": null,
+   "batch_wall_s": 7642.629,
+   "images_per_hour_total_wall": 93.56,
+   "images_per_hour_batch_wall": 94.21,
+   "amortized_total_wall_s_per_image": 38.479,
+   "amortized_batch_wall_s_per_image": 38.213,
+   "session_latency_raw_mean_s": 147.27,
+   "session_latency_raw_p50_s": 136.351,
+   "session_latency_raw_p95_s": 251.341,
+   "session_latency_raw_max_s": 361.744,
+   "session_latency_adjusted_mean_s": 147.27,
+   "session_latency_adjusted_p50_s": 136.351,
+   "session_latency_adjusted_p95_s": 251.341,
+   "session_latency_adjusted_max_s": 361.744,
+   "perf_calls_n": 1194,
+   "investigation_calls_n": 994,
+   "synthesis_calls_n": 200,
+   "total_input_tokens": 17366752,
+   "total_output_tokens": 434523,
+   "mean_input_tokens_per_call": 14545.0,
+   "mean_output_tokens_per_call": 363.9,
+   "ttft_mean_s": 0.8349,
+   "ttft_p50_s": 0.5089,
+   "ttft_p95_s": 2.262,
+   "decode_tokens_per_s_mean_call": 16.026,
+   "decode_tokens_per_s_median_call": 16.022,
+   "aggregate_decode_tokens_per_s_request_time": 15.633,
+   "aggregate_prefill_tokens_per_s_client_approx": 17420.79,
+   "prefix_cache": {
+    "server_hit_ratio": 0.762,
+    "client_hit_ratio": 0.762,
+    "queries_tokens": 17366752.0,
+    "hit_tokens": 13234304.0,
+    "client_cached_tokens": 13234304,
+    "mm_cache_queries": 3243.0,
+    "mm_cache_hits": 2407.0,
+    "preemptions_delta": 0.0
+   },
+   "server_aggregate": {
+    "prompt_tokens_total": 17366752.0,
+    "generation_tokens_total": 434523.0,
+    "request_success_total": 1194.0,
+    "prefill_time_sum_s": 762.614,
+    "decode_time_sum_s": 27795.101,
+    "queue_time_sum_s": 0.1198,
+    "ttft_sum_s": 968.976,
+    "e2e_latency_sum_s": 28763.821,
+    "prefill_tokens_per_s": 22772.66,
+    "decode_tokens_per_s": 15.63,
+    "queue_time_mean_s": 0.0001,
+    "ttft_mean_s_server": 0.8115,
+    "e2e_latency_mean_s_server": 24.0903,
+    "generation_tokens_per_wall_s": 56.46,
+    "generation_tokens_per_batch_wall_s": 56.86
+   },
+   "scheduler": {
+    "available": true,
+    "requests_with_interval_n": 1194,
+    "max_concurrent_requests": 4,
+    "max_concurrent_sessions": 4,
+    "time_weighted_mean_requests": 3.772,
+    "active_span_s": 7632.979,
+    "submit_events_n": 1194
+   },
+   "kv_cache": {
+    "samples_n": 14700,
+    "kv_cache_usage_perc_mean": 0.3089,
+    "kv_cache_usage_perc_max": 0.6788,
+    "num_requests_running_mean": 3.7399,
+    "num_requests_running_max": 4.0,
+    "num_requests_waiting_mean": 0.0003,
+    "num_requests_waiting_max": 1.0
+   },
+   "gpu_summary": {
+    "n": 30571,
+    "interval_s": 0.25,
+    "gpu_util_mean": 98.78,
+    "gpu_util_p50": 100,
+    "gpu_util_p95": 100,
+    "gpu_util_max": 100,
+    "mem_used_mb_mean": 39521.4,
+    "mem_used_mb_max": 40187.1,
+    "mem_total_mb": 49140.0
+   },
+   "gpu_util_mean": 98.78,
+   "gpu_util_max": 100,
+   "gpu_mem_used_mb_max": 40187.1,
+   "synthesis_elapsed_total_s": 3158.193,
+   "synthesis_elapsed_mean_s": 15.791,
+   "investigation_elapsed_total_s": 26055.0589,
+   "long_tail_top5": [
+    {
+     "sample_id": "mnw__ByteDance_Seedream_v4__ByteDance_Seedream_v4_1f7c1fdf6f1e4471b921ea5f0__q95",
+     "elapsed_s": 361.744,
+     "verdict": "Fake",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor"
+     ]
+    },
+    {
+     "sample_id": "mnw__Midjourney_v7__Midjourney_v7_a7e34b5b131144b6bd02ae7ea__q95",
+     "elapsed_s": 305.03,
+     "verdict": "Fake",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor",
+      "pim"
+     ]
+    },
+    {
+     "sample_id": "genimage__SD15__146_sdv5_00020__q95",
+     "elapsed_s": 295.514,
+     "verdict": "Fake",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor"
+     ]
+    },
+    {
+     "sample_id": "eb_gen_099_monkey__original",
+     "elapsed_s": 277.582,
+     "verdict": "Real",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor"
+     ]
+    },
+    {
+     "sample_id": "mnw__Google_Imagen4__Google_Imagen4_9867fd2bf7c6407ab1ff6172c__q95",
+     "elapsed_s": 272.833,
+     "verdict": "Fake",
+     "local": "Not tampered",
+     "order": [
+      "probe",
+      "trufor"
+     ]
+    }
+   ],
+   "estimate_1000_cached_s": 38263.2,
+   "estimate_1000_cached_hours": 10.629,
+   "estimate_1000_totalwall_linear_hours": 10.689
+  }
+ },
+ "historical": {
+  "F_fast": {
+   "agent_full_cached_s_total": 6135.56,
+   "agent_full_cached_s_mean": 30.6778,
+   "synthesis_s_total": null,
+   "single_expert_inference_s_total": null,
+   "expert_inference_s_total": 3.811,
+   "estimated_no_cache_end_to_end_s_total": 7085.464,
+   "note": "§14.142 historical on RTX4080 SUPER 32GB with fresh cache; not directly comparable to current RTX4090 run."
+  },
+  "G_auto_deep": {
+   "agent_full_cached_s_total": 22075.91,
+   "agent_full_cached_s_mean": 110.3795,
+   "synthesis_s_total": 2106.533,
+   "single_expert_inference_s_total": null,
+   "expert_inference_s_total": 7.46,
+   "estimated_no_cache_end_to_end_s_total": 23761.698,
+   "note": "§14.142 historical on RTX4080 SUPER 32GB with fresh cache; not directly comparable to current RTX4090 run."
+  },
+  "D_fixed_dual": {
+   "agent_full_cached_s_total": 11557.1,
+   "agent_full_cached_s_mean": 57.7855,
+   "synthesis_s_total": 1964.168,
+   "single_expert_inference_s_total": null,
+   "expert_inference_s_total": 6.761,
+   "estimated_no_cache_end_to_end_s_total": 13233.865,
+   "note": "§14.142 historical on RTX4080 SUPER 32GB with fresh cache; not directly comparable to current RTX4090 run."
+  },
+  "E_fixed_triple": {
+   "agent_full_cached_s_total": 18357.89,
+   "agent_full_cached_s_mean": 91.7895,
+   "synthesis_s_total": 2235.864,
+   "single_expert_inference_s_total": null,
+   "expert_inference_s_total": 8.425,
+   "estimated_no_cache_end_to_end_s_total": 20101.782,
+   "note": "§14.142 historical on RTX4080 SUPER 32GB with fresh cache; not directly comparable to current RTX4090 run."
+  },
+  "A_probe": {
+   "agent_full_cached_s_total": null,
+   "agent_full_cached_s_mean": null,
+   "synthesis_s_total": null,
+   "single_expert_inference_s_total": 157.838,
+   "expert_inference_s_total": 157.838,
+   "estimated_no_cache_end_to_end_s_total": 157.838,
+   "note": "§14.142 historical on RTX4080 SUPER 32GB with fresh cache; not directly comparable to current RTX4090 run."
+  },
+  "B_trufor": {
+   "agent_full_cached_s_total": null,
+   "agent_full_cached_s_mean": null,
+   "synthesis_s_total": null,
+   "single_expert_inference_s_total": 1525.688,
+   "expert_inference_s_total": 1525.688,
+   "estimated_no_cache_end_to_end_s_total": 1525.688,
+   "note": "§14.142 historical on RTX4080 SUPER 32GB with fresh cache; not directly comparable to current RTX4090 run."
+  },
+  "C_pim": {
+   "agent_full_cached_s_total": null,
+   "agent_full_cached_s_mean": null,
+   "synthesis_s_total": null,
+   "single_expert_inference_s_total": 66.583,
+   "expert_inference_s_total": 66.583,
+   "estimated_no_cache_end_to_end_s_total": 66.583,
+   "note": "§14.142 historical on RTX4080 SUPER 32GB with fresh cache; not directly comparable to current RTX4090 run."
+  },
+  "H1_auto_deep_14112": {
+   "elapsed_s_total": 16045.8,
+   "elapsed_s_mean": 80.23,
+   "calls_total": 532,
+   "expert_inference_s_total": 7.3,
+   "note": "§14.112 historical RTX4090, old Base 176b0368/prompt/1024, final_verdict synthesis, no independent synthesis."
+  }
+ },
+ "fresh_expert_stage_14142": {
+  "n_images": 200,
+  "probe_elapsed_s_total": 157.838,
+  "trufor_elapsed_s_total": 1525.688,
+  "pim_elapsed_s_total": 66.583,
+  "total_s": 1750.109,
+  "per_image_s": 8.751,
+  "note": "来源 §14.142 per_image expert 冷测量耗时（200图 PROBE/TruFor/PIM 各一次）；本轮A/C/D共用缓存，agent内expert_inference为缓存读取。"
+ },
+ "online_expert_estimate_by_group": {
+  "A": {
+   "measured_samples_by_tool_in_group": {
+    "probe": 189,
+    "trufor": 200,
+    "pim": 22
+   },
+   "historical_cold_mean_s_per_tool": {
+    "probe": 0.789,
+    "trufor": 7.628,
+    "pim": 0.333
+   },
+   "online_expert_extra_200_s": 1682.0,
+   "online_expert_extra_per_image_s": 8.41,
+   "estimate_1000_cached_plus_online_expert_hours": 24.316,
+   "note": "按本组实际测过的专家子集（每图每工具至多一次）× §14.142 冷测量均值估算；不含专家并发/缓存复用/硬件差异，仅作新图在线部署量级参考。"
+  },
+  "C": {
+   "measured_samples_by_tool_in_group": {
+    "probe": 193,
+    "trufor": 200,
+    "pim": 17
+   },
+   "historical_cold_mean_s_per_tool": {
+    "probe": 0.789,
+    "trufor": 7.628,
+    "pim": 0.333
+   },
+   "online_expert_extra_200_s": 1683.5,
+   "online_expert_extra_per_image_s": 8.418,
+   "estimate_1000_cached_plus_online_expert_hours": 7.534,
+   "note": "按本组实际测过的专家子集（每图每工具至多一次）× §14.142 冷测量均值估算；不含专家并发/缓存复用/硬件差异，仅作新图在线部署量级参考。"
+  },
+  "D": {
+   "measured_samples_by_tool_in_group": {
+    "probe": 194,
+    "trufor": 200,
+    "pim": 18
+   },
+   "historical_cold_mean_s_per_tool": {
+    "probe": 0.789,
+    "trufor": 7.628,
+    "pim": 0.333
+   },
+   "online_expert_extra_200_s": 1684.7,
+   "online_expert_extra_per_image_s": 8.423,
+   "estimate_1000_cached_plus_online_expert_hours": 12.969,
+   "note": "按本组实际测过的专家子集（每图每工具至多一次）× §14.142 冷测量均值估算；不含专家并发/缓存复用/硬件差异，仅作新图在线部署量级参考。"
+  }
+ },
+ "estimates_note": "1000图缓存测量口径=启动开销+1000×每图稳态(总墙钟/批墙钟实测)；真实在线专家口径另加新图专家冷测量耗时（参见fresh_expert_stage_14142，200图全三专家冷测量~29.2min，1000图线性~2.43h；按各组实际调用的专家子集见online_expert_estimate_by_group）。"
+}

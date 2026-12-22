@@ -1,0 +1,208 @@
+{
+  "schema": "inference_accel_164_bi_runtime_probe/1",
+  "mode": "off",
+  "python": "3.12.3",
+  "vllm_version": "0.35.0",
+  "torch_version": "2.14.0+cu130",
+  "torch_cuda": "13.0",
+  "transformers_version": "5.25.1",
+  "cuda_available": true,
+  "device_capability": [
+    8,
+    9
+  ],
+  "env_before": {
+    "VLLM_BATCH_INVARIANT": "0",
+    "VLLM_USE_AOT_COMPILE": null,
+    "VLLM_USE_BREAKABLE_CUDAGRAPH": null
+  },
+  "envs_flag_before": false,
+  "batch_invariant_mode_before": false,
+  "envs_flag_after": false,
+  "batch_invariant_mode_after": false,
+  "env_after": {
+    "VLLM_BATCH_INVARIANT": "0",
+    "VLLM_ALLREDUCE_USE_SYMM_MEM": null,
+    "CUBLAS_WORKSPACE_CONFIG": null,
+    "VLLM_USE_AOT_COMPILE": null,
+    "NCCL_LAUNCH_MODE": null,
+    "NCCL_PROTO": null,
+    "NCCL_ALGO": null,
+    "NCCL_NTHREADS": null,
+    "NCCL_SOCKET_NTHREADS": null
+  },
+  "torch_flags": {
+    "allow_bf16_reduced_precision_reduction": true,
+    "allow_fp16_reduced_precision_reduction": true,
+    "matmul_fp32_precision": "none",
+    "cudnn_conv_fp32_precision": "tf32"
+  },
+  "tuned_matmul_arch_family": "ada",
+  "tuned_matmul_configs_for_device_keys": [
+    [
+      2048,
+      2048
+    ],
+    [
+      2048,
+      6144
+    ],
+    [
+      4096,
+      2048
+    ],
+    [
+      12288,
+      2048
+    ],
+    [
+      151936,
+      2048
+    ]
+  ],
+  "matmul_configs": {
+    "qwen3vl8b_qkv_6144x4096_M1": {
+      "shape_MNK": [
+        1,
+        6144,
+        4096
+      ],
+      "config": {
+        "BLOCK_SIZE_M": 64,
+        "BLOCK_SIZE_N": 64,
+        "BLOCK_SIZE_K": 32,
+        "GROUP_SIZE_M": 8,
+        "num_warps": 4,
+        "num_stages": 2
+      },
+      "is_default": true
+    },
+    "qwen3vl8b_qkv_6144x4096_M217": {
+      "shape_MNK": [
+        217,
+        6144,
+        4096
+      ],
+      "config": {
+        "BLOCK_SIZE_M": 64,
+        "BLOCK_SIZE_N": 64,
+        "BLOCK_SIZE_K": 32,
+        "GROUP_SIZE_M": 8,
+        "num_warps": 4,
+        "num_stages": 2
+      },
+      "is_default": true
+    },
+    "qwen3vl8b_o_4096x4096_M1": {
+      "shape_MNK": [
+        1,
+        4096,
+        4096
+      ],
+      "config": {
+        "BLOCK_SIZE_M": 64,
+        "BLOCK_SIZE_N": 64,
+        "BLOCK_SIZE_K": 32,
+        "GROUP_SIZE_M": 8,
+        "num_warps": 4,
+        "num_stages": 2
+      },
+      "is_default": true
+    },
+    "qwen3vl8b_gateup_24576x4096_M1": {
+      "shape_MNK": [
+        1,
+        24576,
+        4096
+      ],
+      "config": {
+        "BLOCK_SIZE_M": 64,
+        "BLOCK_SIZE_N": 64,
+        "BLOCK_SIZE_K": 32,
+        "GROUP_SIZE_M": 8,
+        "num_warps": 4,
+        "num_stages": 2
+      },
+      "is_default": true
+    },
+    "qwen3vl8b_down_4096x12288_M1": {
+      "shape_MNK": [
+        1,
+        4096,
+        12288
+      ],
+      "config": {
+        "BLOCK_SIZE_M": 64,
+        "BLOCK_SIZE_N": 64,
+        "BLOCK_SIZE_K": 32,
+        "GROUP_SIZE_M": 8,
+        "num_warps": 4,
+        "num_stages": 2
+      },
+      "is_default": true
+    },
+    "qwen3vl8b_lmhead_151936x4096_M1": {
+      "shape_MNK": [
+        1,
+        151936,
+        4096
+      ],
+      "config": {
+        "BLOCK_SIZE_M": 64,
+        "BLOCK_SIZE_N": 64,
+        "BLOCK_SIZE_K": 32,
+        "GROUP_SIZE_M": 8,
+        "num_warps": 4,
+        "num_stages": 2
+      },
+      "is_default": true
+    },
+    "qwen3_1p7b_tuned_4096x2048_M1": {
+      "shape_MNK": [
+        1,
+        4096,
+        2048
+      ],
+      "config": {
+        "BLOCK_SIZE_M": 16,
+        "BLOCK_SIZE_N": 256,
+        "BLOCK_SIZE_K": 64,
+        "GROUP_SIZE_M": 8,
+        "num_warps": 8,
+        "num_stages": 3
+      },
+      "is_default": false
+    },
+    "qwen3_1p7b_tuned_151936x2048_M1": {
+      "shape_MNK": [
+        1,
+        151936,
+        2048
+      ],
+      "config": {
+        "BLOCK_SIZE_M": 16,
+        "BLOCK_SIZE_N": 32,
+        "BLOCK_SIZE_K": 64,
+        "GROUP_SIZE_M": 8,
+        "num_warps": 8,
+        "num_stages": 5
+      },
+      "is_default": false
+    }
+  },
+  "kernel_probe": {
+    "shape_M_N_K": [
+      1,
+      6144,
+      4096
+    ],
+    "linear_M1_vs_batch37_row0_equal": false,
+    "linear_M1_vs_batch4_row2_equal": false,
+    "linear_max_abs_diff_batch37": 0.00390625,
+    "linear_max_abs_diff_batch4": 0.015625,
+    "linear_repeat_equal": true,
+    "rmsnorm_M1_vs_batch37_equal": true,
+    "rmsnorm_M1_vs_batch4_equal": true,
+    "rmsnorm_max_abs_diff_batch37": 0.0
+  }
+}

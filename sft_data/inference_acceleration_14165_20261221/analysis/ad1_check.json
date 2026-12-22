@@ -1,0 +1,82 @@
+{
+  "misattributed_value_findings_total": 3,
+  "ad1_exact_signature_findings": [],
+  "ad1_exact_signature_n": 0,
+  "same_class_unique_samples": [
+    {
+      "group": "C1",
+      "sample_id": "genimage__SD15__836_sdv5_00039__q95"
+    },
+    {
+      "group": "C1",
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0814__q95"
+    }
+  ],
+  "same_class_unique_sample_n": 2,
+  "eb016_edited_evidence_status_by_group": {
+    "A": {
+      "verdict": "Fake",
+      "local": "Tampered",
+      "evidence_check_status": "pass"
+    },
+    "C1": {
+      "verdict": "Fake",
+      "local": "Tampered",
+      "evidence_check_status": "pass"
+    },
+    "C2": {
+      "verdict": "Real",
+      "local": "Not tampered",
+      "evidence_check_status": "pass"
+    },
+    "D1": {
+      "verdict": "Fake",
+      "local": "Tampered",
+      "evidence_check_status": "pass"
+    },
+    "D2": {
+      "verdict": "Fake",
+      "local": "Tampered",
+      "evidence_check_status": "pass"
+    }
+  },
+  "findings": [
+    {
+      "group": "C1",
+      "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+      "stage": "initial",
+      "source": "trufor_expert",
+      "field": "candidate_regions.c1.mean_response",
+      "value": 0.776,
+      "sentence": "其返回的候选 c1（bbox  ）为强响应（区域响应 0.776",
+      "why": "0.776 是 trufor_expert 的 candidate_regions.c1.mean_response，不属于句子提到的专家",
+      "evidence_check_status": "pass_after_correction",
+      "ad1_exact_signature": false
+    },
+    {
+      "group": "C1",
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0814__q95",
+      "stage": "initial",
+      "source": "trufor_expert",
+      "field": "candidate_regions.c1.mean_response",
+      "value": 0.75,
+      "sentence": "c3）均未达到强候选标准（响应未达 0.75 或可靠性未达 0.60）",
+      "why": "0.75 属于 trufor_expert 的 candidate_regions.c1.mean_response，不属于句子所指的候选 c3",
+      "evidence_check_status": "failed",
+      "ad1_exact_signature": false
+    },
+    {
+      "group": "C1",
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0814__q95",
+      "stage": "after_correction",
+      "source": "trufor_expert",
+      "field": "candidate_regions.c1.mean_response",
+      "value": 0.75,
+      "sentence": "c3）均未达强候选标准（响应未达 0.75 或可靠性未达 0.60）",
+      "why": "0.75 属于 trufor_expert 的 candidate_regions.c1.mean_response，不属于句子所指的候选 c3",
+      "evidence_check_status": "failed",
+      "ad1_exact_signature": false
+    }
+  ],
+  "note": "AD-1 from §14.164 was the eb016 report comma-clause misattributed_value FP (sentences '且图级异常分数 0.7992' / '另有两个响应高于 0.75 的候选）'). ad1_exact_signature requires those eb016 patterns; §14.165 has no exact-signature recurrence, but the same misattributed_value checker FP class recurred in C1 (SD15 pass_after_correction; mnw 0814 initial+after_correction failed). Other findings kinds (misattributed_field/fabricated_value/structured_region_citation) are reported separately and are not AD-1 exact-signature matches."
+}
