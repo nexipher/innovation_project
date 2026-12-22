@@ -160,6 +160,13 @@ def _record_from_run(sample: dict, args, result: dict, trace_path: Path,
         "last_check_checks": verdict.get("last_check_checks") or [],
         "last_check_unresolved": verdict.get("last_check_unresolved"),
         "candidate_adoption_audit_summary": (verdict.get("candidate_adoption_audit") or {}).get("summary") or {},
+        "investigation_state": verdict.get("investigation_state"),
+        "investigation_targets": verdict.get("investigation_targets"),
+        "investigation_events": verdict.get("investigation_events"),
+        "first_verdict_attempt": verdict.get("first_verdict_attempt"),
+        "abstention_reasons": verdict.get("abstention_reasons"),
+        "spatial_evidence_audit": verdict.get("spatial_evidence_audit"),
+        "evidence_audit": verdict.get("evidence_audit"),
     }
 
 
