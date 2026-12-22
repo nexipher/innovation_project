@@ -3447,3 +3447,5 @@
 * **涉及/修改文件清单**：`scripts/run_stage3_14169.py`（Created）；`sft_data/final_validation_budget_14169_20261222/stage3_60/{samples_batch1.json,samples_batch2.json,D0,D1,analysis,logs,progress_scheduler.log}`、`REPORT.md`（Created）；`plan.md`（追加第三阶段/总验收）、`KNOWN_ISSUES.md`（追加§AH）、`claude_operation_log.md`。未修改运行时代码（本轮仅实验/文档；代码修复已在前序提交a096c377）。
 * **验证状态**：第三阶段通过；专项73 passed/全量2017 passed+6 skipped；660已有记录离线回放0错误触发；阶段1/2/3真实运行均无 failures；问题回答1–7与合并建议见 `REPORT.md §6`；建议合并main（待用户复核，不自行合并）。
 * **置信度或遗留待办（TODO）**：等待用户复核；若确认合并，仅合本分支§14.169代码/测试/报告，不合历史策略分支；监控AH-1局部事实校准与AH-4额外轮成本。
+
+* **推送验证补记（2026-12-22 12:36:11 CST）**：分支 `codex/deep-final-validation-budget` 各阶段提交已推送并在远端同步：代码/测试 `a096c377`、阶段1 `3cec360b`、阶段2 `66d3ed13`、阶段3 `5b212963`、最终报告 `2b0f0115`（期间一次 stage3 push 因 TLS/SSL timeout 失败，重试成功：`66d3ed13..2b0f0115`；`git ls-remote origin refs/heads/codex/deep-final-validation-budget` 与本地 HEAD 一致）。仅在任务分支提交/推送，未合并 main；未改动 `dataset/benchmark200_v2_preview.zip`。
