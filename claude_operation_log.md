@@ -3449,3 +3449,11 @@
 * **置信度或遗留待办（TODO）**：等待用户复核；若确认合并，仅合本分支§14.169代码/测试/报告，不合历史策略分支；监控AH-1局部事实校准与AH-4额外轮成本。
 
 * **推送验证补记（2026-12-22 12:36:11 CST）**：分支 `codex/deep-final-validation-budget` 各阶段提交已推送并在远端同步：代码/测试 `a096c377`、阶段1 `3cec360b`、阶段2 `66d3ed13`、阶段3 `5b212963`、最终报告 `2b0f0115`（期间一次 stage3 push 因 TLS/SSL timeout 失败，重试成功：`66d3ed13..2b0f0115`；`git ls-remote origin refs/heads/codex/deep-final-validation-budget` 与本地 HEAD 一致）。仅在任务分支提交/推送，未合并 main；未改动 `dataset/benchmark200_v2_preview.zip`。
+
+
+### 2026-12-22 13:04:15 - §14.169 合入 main（main，完成）
+* **当前操作动作**：从最新 `origin/main @ 0fcaa3d6` 创建 `--no-ff` 合并提交 `6f293dee`，合并 `codex/deep-final-validation-budget @ 97428706`；保留原实验分支不删除；更新 `plan.md`、`KNOWN_ISSUES.md §AH.4`、本日志；未重新开展模型评测（复用 §14.169 验证）。
+* **核心变更/保留内容**：带入最终标签一致性优先校验/同轮反馈合并、普通预算耗尽后的单次额外 final-only 修正、`local_downgrade_audit`/`turn_accounting`/纠错调用记录、测试、三阶段结果与报告文档；保留 Glide 总体修正成功但局部仍误报问题（真值Fake/Not tampered，D1 Fake/Tampered，局部仍错）供后续证据采纳优化/SFT。
+* **涉及/修改文件清单**：合并带入 §14.169 全部代码/测试/结果/文档；本轮更新 `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
+* **验证状态**：合并后关键测试文件 42 passed；全量 `pytest -q` **2017 passed, 6 skipped, 2 warnings in 84.98s**；未改运行时代码（除合并带入）、未重跑评测；`dataset/benchmark200_v2_preview.zip` 保持未跟踪未改动。
+* **置信度或遗留待办（TODO）**：推送 main 并校验远端同步（后续补记）；随后从最新 main 新开 `codex/deep-investigation-audit` 开展 §14.170。

@@ -1289,3 +1289,8 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 
 ### AH.3 合并建议
 - 建议合并进 main（待用户复核）：修复为隔离工程改动，真实冲突案例有明确收益（1/1挽回），正常合法路径零回归（阶段2 16/16逐字节一致、阶段3 59/60一致、660离线0误触发），无局部无依据降级；完整测试通过；仅保留额外final-only在真实冲突时的27.979s成本。若确认合并，请仅合入本分支 §14.169 代码/测试/报告，不合历史 `codex/deep-investigation-state` 策略分支。
+
+
+### AH.4 §14.169 合入 main 记录（2026-12-22）
+- `codex/deep-final-validation-budget @ 97428706` 已合并到 main（merge commit `6f293dee`），分支保留；复用 §14.169 验证，合并后复核相关测试 42 passed、全量 2017 passed/6 skipped/2 warnings/84.98s（无新评测）。
+- 保留问题：Glide 冲突样本（真值 Fake/Not tampered）修复后总体 Fake 正确、局部仍 Tampered 误报；逻辑一致性门禁不代表局部事实校准，留待后续证据采纳优化/SFT。
