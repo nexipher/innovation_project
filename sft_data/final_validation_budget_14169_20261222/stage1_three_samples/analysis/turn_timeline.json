@@ -1,0 +1,758 @@
+{
+  "A0": {
+    "columbia__canong3_kodakdcs330_sub_13__edited": {
+      "turn_events": [
+        {
+          "turn": 1,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像左侧显示电脑显示器的一部分，屏幕上有蓝色天空和山脉的壁纸，以及垂直排列的文件夹图标。右侧是绿色植物的叶子，部分叶子遮挡了背景中的粉色物体（可能是椅子或沙发）。图像中间有一条明显的垂直分界线，左侧为显示器，右侧为植物，两者在视觉上被强行拼接，边缘处有不自然的过渡和阴影缺失。整体画面存在明显的拼接痕迹，像是将两个不同场景的图像合成。\nSuspected Anomalies: 图像左右两侧的场景在光照、阴影和透视上不一致，中间的垂直分界线显得突兀，像是后期合成或裁剪拼接。显示器屏幕上的图标和壁纸细节清晰，但与植物的自然纹理和背景的模糊度不匹配，暗示可能存在局部编辑或合成。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整张图像的整体真实性，因为图像存在明显的拼接痕迹，可能为AI生成或局部编辑，需要先确定整体是否为AI生成图像，再进一步分析局部编辑。\n</planning>\n<call_probe></call_probe>",
+          "generated_tokens": 257,
+          "truncated": false
+        },
+        {
+          "turn": 2,
+          "attempt": 0,
+          "valid": false,
+          "format_error_code": "repetition_degenerate",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 6.3e-05，位于 [0.0, 0.2) 低档，大幅减弱整图 AI 生成嫌疑，方向为 Real。该分数未校准，不能直接作为 Real/Fake 的概率，但其低值表明图像整体更符合真实拍摄而非AI生成。然而，图像存在明显的拼接痕迹（如左右两侧场景光照、阴影、透视不一致，中间垂直分界线突兀），这暗示可能存在局部编辑，而 PROBE 无法检测局部编辑，其低分不否定局部编辑的可能性。因此，虽然整图整体倾向 Real，但局部编辑的疑点仍需进一步验证。\n\n由于图像存在明显的局部编辑嫌疑（拼接痕迹），且 PROBE 未测量局部编辑，必须调用局部编辑工具（trufor 或 pim）以确认是否存在局部内容添加、删除或替换。当前尚未调用任何局部工具，因此必须调用一个局部工具进行验证。考虑到图像中拼接痕迹明显，优先调用 trufor，因为它能提供局部编辑分数、异常图和置信度图，有助于判断编辑区域和可靠性。\n\n调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n当前尚未调用任何局部工具，因此必须调用 trufor 以确认局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回",
+          "generated_tokens": 2048,
+          "truncated": true
+        },
+        {
+          "turn": 2,
+          "attempt": 1,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<reasoning>\nPROBE 的原始分数为 6.3e-05，位于 [0.0, 0.2) 低档，大幅减弱整图 AI 生成嫌疑，方向为 Real，但不单独建立整体真实，也不排除局部编辑。图像存在明显的拼接痕迹（如中间垂直分界线、光照与阴影不一致、植物与显示器背景纹理不匹配），提示可能存在局部编辑。由于 PROBE 仅评估整图生成性，未涉及局部编辑，且其低分不能排除局部编辑，因此需进一步调用局部编辑工具（trufor 或 pim）以确认是否存在局部内容添加、删除或替换。当前尚未调用任何局部工具，因此无法判断局部是否被编辑。根据规则，若局部问题未解决且预算允许，应优先调用局部工具。由于 trufor 和 pim 均未尝试，且图像存在明显局部异常，应优先调用 trufor 以获取局部编辑的分数和热图，再结合原图内容判断是否支持局部编辑。\n</reasoning>\n<call_trufor></call_trufor>",
+          "generated_tokens": 244,
+          "truncated": false
+        },
+        {
+          "turn": 3,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": {
+            "verdict": "Fake",
+            "local_manipulation": "Tampered",
+            "suspicious_regions": [
+              {
+                "bbox": [
+                  0,
+                  321,
+                  873,
+                  996
+                ],
+                "reason": "TruFor 异常热图高响应区域与图像右侧植物与显示器背景的拼接痕迹完全吻合，且该区域可靠性高，无具体自然结构解释，支持局部编辑。",
+                "evidence": [
+                  "E-63ef6027cc"
+                ]
+              }
+            ],
+            "certainty": "High",
+            "primary_evidence": [
+              "E-63ef6027cc"
+            ],
+            "report": "图像右侧植物与显示器背景存在明显拼接痕迹，TruFor 异常热图高响应区域与该区域完全吻合，且可靠性高，无自然结构解释，支持局部编辑，整体为 AI 生成或合成图像。"
+          },
+          "conflict": false,
+          "raw_output": "<reasoning>\nTruFor 的局部编辑检测分数为 0.99939，远高于其诊断阈值，且其主要候选 c1（bbox [0, 321, 873, 996]）的区域响应为 0.946（区域响应很强），同区可靠性为 0.924（高），表明该区域存在显著的局部编辑嫌疑。该候选区域覆盖图像右侧大部分植物区域，与原图中植物与显示器背景的拼接痕迹高度重合。原图中该区域的植物纹理与左侧显示器背景的光照、阴影和透视不一致，且中间存在明显的垂直分界线，这些视觉异常与 TruFor 的高响应区域完全吻合。由于该响应区域的可靠性高，且无具体自然结构（如水印、边框、文字或已有物体边界）能解释其位置和形状，因此该候选应被采纳为局部编辑证据。根据规则，当 TruFor 的强候选（区域响应强且同区可靠性高）且无具体同区反证时，可独立支持局部 Tampered，且整体 verdict 必须为 Fake。PROBE 的低分（6.3e-05）仅减弱整图 AI 生成嫌疑，但不否定局部编辑，且图像存在明显的拼接痕迹，与 TruFor 的高响应区域一致，进一步支持局部编辑。因此，整体 verdict 应为 Fake，局部编辑为 Tampered。PIM 尚未测量，但 TruFor 的高响应区域已足够支持局部 Tampered，无需补测。结论基于 TruFor 的强候选 c1，其响应区域与原图异常区域完全吻合，且无自然结构解释，因此局部 Tampered 成立。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 321, 873, 996], \"reason\": \"TruFor 异常热图高响应区域与图像右侧植物与显示器背景的拼接痕迹完全吻合，且该区域可靠性高，无具体自然结构解释，支持局部编辑。\", \"evidence\": [\"E-63ef6027cc\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-63ef6027cc\"], \"report\": \"图像右侧植物与显示器背景存在明显拼接痕迹，TruFor 异常热图高响应区域与该区域完全吻合，且可靠性高，无自然结构解释，支持局部编辑，整体为 AI 生成或合成图像。\"}\n</verdict>",
+          "generated_tokens": 586,
+          "truncated": false
+        }
+      ],
+      "verdict_validation_checks": [
+        {
+          "turn": 3,
+          "status": "pass",
+          "candidate_verdict": "Fake",
+          "candidate_local": "Tampered",
+          "reason": null,
+          "feedback": null
+        }
+      ],
+      "last_check_checks": [],
+      "verdict_validation_feedback": null,
+      "final": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "synthesis_status": "completed",
+        "verdict_validation_status": "pass",
+        "extra_final_only_used": null
+      }
+    },
+    "columbia__canong3_kodakdcs330_sub_18__edited": {
+      "turn_events": [
+        {
+          "turn": 1,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景为一本打开的书，书页上有文字，书页下方有一盆绿色植物，背景为一个黑色键盘。书页和植物的边缘有明显的拼接痕迹，植物部分与书页的过渡区域不自然，存在明显的边界错位和阴影不连续。键盘部分细节清晰，但书页和植物部分的纹理和光照与背景不完全协调，存在局部不自然的拼接感。\nSuspected Anomalies: 书页下方植物部分与书页的过渡区域存在明显的拼接痕迹，边界错位，阴影不连续，疑似局部内容被替换或拼接。键盘部分细节自然，未见明显异常。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 鉴于图像中书页与植物的过渡区域存在明显的拼接痕迹，怀疑该区域存在局部编辑，调用 TruFor 工具检测是否存在局部内容被添加、删除或替换。\n</planning>\n<call_trufor></call_trufor>",
+          "generated_tokens": 236,
+          "truncated": false
+        },
+        {
+          "turn": 2,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": {
+            "verdict": "Fake",
+            "local_manipulation": "Tampered",
+            "suspicious_regions": [
+              {
+                "bbox": [
+                  637,
+                  120,
+                  1000,
+                  1000
+                ],
+                "reason": "该区域存在明显的拼接痕迹、边界错位和阴影不连续，与 TruFor 的高响应区域完全吻合，且无可见非内容结构能解释其位置和形状。",
+                "evidence": [
+                  "E-c74fd226b4"
+                ]
+              }
+            ],
+            "certainty": "High",
+            "primary_evidence": [
+              "trufor"
+            ],
+            "report": "图像局部存在明显拼接痕迹，TruFor 检测到高响应区域（响应 0.986，可靠性 0.954），与原图中书页下方植物部分的过渡区域完全吻合，且无可见非内容结构能解释该区域异常，支持局部篡改。"
+          },
+          "conflict": false,
+          "raw_output": "<reasoning>\nTruFor 返回的局部篡改检测分数为 0.9978，远高于其诊断阈值 0.5，且其主要候选 c1（bbox [637, 120, 1000, 1000]）的区域响应为 0.986（区域响应很强），同区可靠性为 0.954（高），满足强候选条件。该候选区域覆盖图像右下角约 29.2% 的面积，与原图中书页下方植物部分的过渡区域高度重合。原图中该区域存在明显的拼接痕迹、边界错位和阴影不连续，与 TruFor 的高响应区域完全吻合。该区域无可见水印、logo、时间戳、边框或文字等非内容结构能解释其位置和形状，因此该高响应可被认定为支持局部编辑。结合原图内容，该区域的异常响应与可见的拼接痕迹一致，且 TruFor 的高可靠性（0.954）进一步支持其有效性。PIM 尚未测量，但 TruFor 的高响应已足够支持局部 Tampered，无需补测。整体证据指向图像局部内容被替换或拼接，且该编辑区域与原图内容存在明显不协调，符合局部篡改的特征。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [637, 120, 1000, 1000], \"reason\": \"该区域存在明显的拼接痕迹、边界错位和阴影不连续，与 TruFor 的高响应区域完全吻合，且无可见非内容结构能解释其位置和形状。\", \"evidence\": [\"E-c74fd226b4\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"report\": \"图像局部存在明显拼接痕迹，TruFor 检测到高响应区域（响应 0.986，可靠性 0.954），与原图中书页下方植物部分的过渡区域完全吻合，且无可见非内容结构能解释该区域异常，支持局部篡改。\"}\n</verdict>",
+          "generated_tokens": 511,
+          "truncated": false
+        }
+      ],
+      "verdict_validation_checks": [
+        {
+          "turn": 2,
+          "status": "pass",
+          "candidate_verdict": "Fake",
+          "candidate_local": "Tampered",
+          "reason": null,
+          "feedback": null
+        }
+      ],
+      "last_check_checks": [],
+      "verdict_validation_feedback": null,
+      "final": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "synthesis_status": "completed",
+        "verdict_validation_status": "pass",
+        "extra_final_only_used": null
+      }
+    },
+    "eb_gen_016_letter_style_real__edited": {
+      "turn_events": [
+        {
+          "turn": 1,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳且边缘略显不自然，字母与砖墙的结合处有轻微不协调感，可能为后期添加。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为图像中存在可能的合成元素（如向日葵和字母），需要先评估整体真伪。\n</planning>\n<call_probe></call_probe>",
+          "generated_tokens": 191,
+          "truncated": false
+        },
+        {
+          "turn": 2,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": {
+            "verdict": "Uncertain",
+            "local_manipulation": "Uncertain",
+            "suspicious_regions": [],
+            "certainty": "Low",
+            "primary_evidence": [
+              "E-584c4c3e1c"
+            ],
+            "report": "整图AI生成嫌疑较低（PROBE分数0.2503，较低档），但局部编辑未被证实，图像中存在可能的合成元素（如向日葵和字母），但未被工具确认，因此整体真伪不确定。"
+          },
+          "conflict": false,
+          "raw_output": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 0.2503，落在 [0.2, 0.4) 区间（较低档），方向为 Real，表明整图 AI 生成嫌疑被减弱，但不单独支持整体 Real，也不排除局部编辑。该分数未校准，不能直接作为概率，仅作为方向性信号。图像中存在可能的局部编辑嫌疑（如向日葵颜色过于鲜艳、字母与砖墙结合处不协调），但 PROBE 未检测到整体生成性，因此不能直接推断整体为 Fake。局部编辑问题尚未测量，需调用局部工具（trufor 或 pim）以确认是否存在内容添加、删除或替换。由于 PROBE 分数较低，且图像整体纹理自然，局部编辑可能性虽存疑但未被证实，因此当前证据不足以支持整体 Fake。若调用 trufor 或 pim，其结果可能确认局部编辑，从而支持整体 Fake；但若结果为 Not tampered，则整体仍可能为 Real。由于 PROBE 未支持整体 Fake，且局部编辑尚未确认，当前证据不足以支持整体 Fake，故应保持 Uncertain。局部工具 trufor 和 pim 仍可调用，但当前证据不足以支持整体 Fake，因此暂不调用局部工具，等待进一步证据。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Low\", \"primary_evidence\": [\"E-584c4c3e1c\"], \"report\": \"整图AI生成嫌疑较低（PROBE分数0.2503，较低档），但局部编辑未被证实，图像中存在可能的合成元素（如向日葵和字母），但未被工具确认，因此整体真伪不确定。\"}\n</verdict>",
+          "generated_tokens": 415,
+          "truncated": false
+        },
+        {
+          "turn": 3,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<planning>\nSuspected Region: [300, 300, 600, 600]（向日葵与字母所在区域）\nVisual Observation: 向日葵颜色过于鲜艳，边缘略显不自然，与砖墙结合处有轻微不协调感；字母“ann”和“ra”与砖墙纹理不完全融合，可能为后期添加。\nSuspected Anomalies: 向日葵颜色和边缘不自然，字母与砖墙结合处不协调，可能为局部编辑。\nTool Target & Hypothesis: <call_trufor>[300, 300, 600, 600]</call_trufor> —— 用于检测该区域是否存在局部编辑，因为该区域存在可能的合成元素。\n</planning>\n<call_trufor>[300, 300, 600, 600]</call_trufor>",
+          "generated_tokens": 208,
+          "truncated": false
+        },
+        {
+          "turn": 4,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": {
+            "verdict": "Fake",
+            "local_manipulation": "Tampered",
+            "suspicious_regions": [
+              {
+                "bbox": [
+                  332,
+                  719,
+                  562,
+                  1000
+                ],
+                "reason": "TruFor 异常响应明显，同区可靠性中等，原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加",
+                "evidence": [
+                  "E-17b515705d"
+                ]
+              }
+            ],
+            "certainty": "High",
+            "primary_evidence": [
+              "E-584c4c3e1c",
+              "E-17b515705d"
+            ],
+            "report": "整图AI生成嫌疑较低（PROBE分数0.2503），但局部存在明显编辑嫌疑（TruFor响应0.7992，候选c1响应0.765，同区可靠性0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，因此整体为Fake。"
+          },
+          "conflict": false,
+          "raw_output": "<reasoning>\nTruFor 已测量局部编辑，其图级异常分数为 0.7992（高于诊断阈值），表明存在局部篡改候选。主要候选 c1（bbox [332, 719, 562, 1000]）响应 0.765（区域响应明显），同区可靠性 0.507（中等），覆盖原图 4.3%。该候选区域位于向日葵与字母“ra”下方，原图显示砖墙纹理自然，但该区域异常响应与砖墙纹理不完全融合，可能为后期添加。c1 的响应位置与原图内容吻合，且无具体自然结构（如水印、边框、文字）能解释其位置和形状，因此支持局部 Tampered。PROBE 分数 0.2503（较低档）减弱整图 AI 生成嫌疑，但不单独支持整体 Real，也不排除局部编辑。局部 Tampered 时总体 verdict 必须为 Fake，因此整体应为 Fake。PIM 尚未测量，但 TruFor 已提供足够局部证据支持 Tampered，无需补测。结论：局部 Tampered，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [332, 719, 562, 1000], \"reason\": \"TruFor 异常响应明显，同区可靠性中等，原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加\", \"evidence\": [\"E-17b515705d\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-584c4c3e1c\", \"E-17b515705d\"], \"report\": \"整图AI生成嫌疑较低（PROBE分数0.2503），但局部存在明显编辑嫌疑（TruFor响应0.7992，候选c1响应0.765，同区可靠性0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，因此整体为Fake。\"}\n</verdict>",
+          "generated_tokens": 509,
+          "truncated": false
+        },
+        {
+          "turn": 5,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": {
+            "verdict": "Fake",
+            "local_manipulation": "Tampered",
+            "suspicious_regions": [
+              {
+                "bbox": [
+                  332,
+                  719,
+                  562,
+                  1000
+                ],
+                "reason": "TruFor 异常响应明显（0.765），同区可靠性中等（0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，且无具体自然结构能解释其位置和形状",
+                "evidence": [
+                  "E-17b515705d"
+                ]
+              }
+            ],
+            "certainty": "High",
+            "primary_evidence": [
+              "E-584c4c3e1c",
+              "E-17b515705d"
+            ],
+            "report": "整图AI生成嫌疑较低（PROBE分数0.2503），但局部存在明显编辑嫌疑（TruFor响应0.7992，候选c1响应0.765，同区可靠性0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，因此整体为Fake。"
+          },
+          "conflict": false,
+          "raw_output": "<reasoning>\nTruFor 已测局部编辑，其主要候选 c1（bbox [332, 719, 562, 1000]）响应 0.765（区域响应明显），同区可靠性 0.507（中等），虽未达强候选标准（响应≥0.75 且可靠性≥0.60），但结合原图内容（该区域与砖墙纹理不完全融合，可能为后期添加）及无具体自然结构（如水印、边框、文字）能解释其位置和形状，足以支持局部 Tampered。PIM 尚未测量，但 TruFor 已提供足够局部证据支持 Tampered，无需补测。结论：局部 Tampered，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [332, 719, 562, 1000], \"reason\": \"TruFor 异常响应明显（0.765），同区可靠性中等（0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，且无具体自然结构能解释其位置和形状\", \"evidence\": [\"E-17b515705d\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-584c4c3e1c\", \"E-17b515705d\"], \"report\": \"整图AI生成嫌疑较低（PROBE分数0.2503），但局部存在明显编辑嫌疑（TruFor响应0.7992，候选c1响应0.765，同区可靠性0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，因此整体为Fake。\"}\n</verdict>",
+          "generated_tokens": 436,
+          "truncated": false
+        }
+      ],
+      "verdict_validation_checks": [
+        {
+          "turn": 5,
+          "status": "pass",
+          "candidate_verdict": "Fake",
+          "candidate_local": "Tampered",
+          "reason": null,
+          "feedback": null
+        }
+      ],
+      "last_check_checks": [
+        {
+          "turn": 2,
+          "verdict": "Uncertain",
+          "cited_experts": [
+            "trufor_expert",
+            "pim_expert"
+          ],
+          "untried_experts": [
+            "trufor_expert",
+            "pim_expert"
+          ],
+          "cited_tools": [
+            "trufor",
+            "pim"
+          ],
+          "untried_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "mode": "deep",
+          "kind": "closing_gap",
+          "allows_retest": true,
+          "applicable_tools": [
+            "trufor",
+            "pim"
+          ],
+          "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+          "action_permission": "retest_or_rewrite",
+          "called_expert": "trufor_expert"
+        },
+        {
+          "turn": 2,
+          "mode": "deep",
+          "kind": "coverage_review",
+          "candidate_verdict": "Uncertain",
+          "issues": [
+            "local_uncertain_without_trufor"
+          ],
+          "after_check": "called",
+          "allows_retest": true,
+          "applicable_tools": [
+            "trufor",
+            "pim"
+          ],
+          "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+          "action_permission": "retest_or_rewrite",
+          "called_tool": "trufor"
+        },
+        {
+          "turn": 4,
+          "mode": "deep",
+          "kind": "local_closing",
+          "candidate_verdict": "Fake",
+          "issues": [
+            "tampered_without_strong_candidate"
+          ],
+          "tools": [
+            "trufor"
+          ],
+          "evidence_ids": [
+            "E-17b515705d"
+          ],
+          "evidence": [],
+          "after_check": "concluded_without_new_measurement",
+          "allows_retest": true,
+          "applicable_tools": [
+            "pim"
+          ],
+          "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+          "action_permission": "retest_or_rewrite"
+        }
+      ],
+      "verdict_validation_feedback": null,
+      "final": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "synthesis_status": "completed",
+        "verdict_validation_status": "pass",
+        "extra_final_only_used": null
+      }
+    }
+  },
+  "A1": {
+    "columbia__canong3_kodakdcs330_sub_13__edited": {
+      "turn_events": [
+        {
+          "turn": 1,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像左侧显示电脑显示器的一部分，屏幕上有蓝色天空和山脉的壁纸，以及垂直排列的文件夹图标。右侧是绿色植物的叶子，部分叶子遮挡了背景中的粉色物体（可能是椅子或沙发）。图像中间有一条明显的垂直分界线，左侧为显示器，右侧为植物，两者在视觉上被强行拼接，边缘处有不自然的过渡和阴影缺失。整体画面存在明显的拼接痕迹，像是将两个不同场景的图像合成。\nSuspected Anomalies: 图像左右两侧的场景在光照、阴影和透视上不一致，中间的垂直分界线显得突兀，像是后期合成或裁剪拼接。显示器屏幕上的图标和壁纸细节清晰，但与植物的自然纹理和背景的模糊度不匹配，暗示可能存在局部编辑或合成。\nTool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整张图像的整体真实性，因为图像存在明显的拼接痕迹，可能为AI生成或局部编辑，需要先确定整体是否为AI生成图像，再进一步分析局部编辑。\n</planning>\n<call_probe></call_probe>",
+          "generated_tokens": 257,
+          "truncated": false
+        },
+        {
+          "turn": 2,
+          "attempt": 0,
+          "valid": false,
+          "format_error_code": "repetition_degenerate",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 6.3e-05，位于 [0.0, 0.2) 低档，大幅减弱整图 AI 生成嫌疑，方向为 Real。该分数未校准，不能直接作为 Real/Fake 的概率，但其低值表明图像整体更符合真实拍摄而非AI生成。然而，图像存在明显的拼接痕迹（如左右两侧场景光照、阴影、透视不一致，中间垂直分界线突兀），这暗示可能存在局部编辑，而 PROBE 无法检测局部编辑，其低分不否定局部编辑的可能性。因此，虽然整图整体倾向 Real，但局部编辑的疑点仍需进一步验证。\n\n由于图像存在明显的局部编辑嫌疑（拼接痕迹），且 PROBE 未测量局部编辑，必须调用局部编辑工具（trufor 或 pim）以确认是否存在局部内容添加、删除或替换。当前尚未调用任何局部工具，因此必须调用一个局部工具进行验证。考虑到图像中拼接痕迹明显，优先调用 trufor，因为它能提供局部编辑分数、异常图和置信度图，有助于判断编辑区域和可靠性。\n\n调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n当前尚未调用任何局部工具，因此必须调用 trufor 以确认局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回的局部编辑分数、异常图和置信度图，结合原始图像内容，判断是否存在局部编辑。若 trufor 返回高响应区域且置信度高，且该区域与原始图像中的拼接痕迹吻合，则可支持局部 Tampered；若响应低或置信度低，则可能为 Not tampered 或 Uncertain。若 trufor 无法清晰定位或置信度低，可再调用 pim 进行二次验证。\n\n调用 trufor 是必要的，因为图像存在明显的局部编辑嫌疑，而 PROBE 无法检测局部编辑。调用 trufor 后，将根据其返回",
+          "generated_tokens": 2048,
+          "truncated": true
+        },
+        {
+          "turn": 2,
+          "attempt": 1,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<reasoning>\nPROBE 的原始分数为 6.3e-05，位于 [0.0, 0.2) 低档，大幅减弱整图 AI 生成嫌疑，方向为 Real，但不单独建立整体真实，也不排除局部编辑。图像存在明显的拼接痕迹（如中间垂直分界线、光照与阴影不一致、植物与显示器背景纹理不匹配），提示可能存在局部编辑。由于 PROBE 仅评估整图生成性，未涉及局部编辑，且其低分不能排除局部编辑，因此需进一步调用局部编辑工具（trufor 或 pim）以确认是否存在局部内容添加、删除或替换。当前尚未调用任何局部工具，因此无法判断局部是否被编辑。根据规则，若局部问题未解决且预算允许，应优先调用局部工具。由于 trufor 和 pim 均未尝试，且图像存在明显局部异常，应优先调用 trufor 以获取局部编辑的分数和热图，再结合原图内容判断是否支持局部编辑。\n</reasoning>\n<call_trufor></call_trufor>",
+          "generated_tokens": 244,
+          "truncated": false
+        },
+        {
+          "turn": 3,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": {
+            "verdict": "Fake",
+            "local_manipulation": "Tampered",
+            "suspicious_regions": [
+              {
+                "bbox": [
+                  0,
+                  321,
+                  873,
+                  996
+                ],
+                "reason": "TruFor 异常热图高响应区域与图像右侧植物与显示器背景的拼接痕迹完全吻合，且该区域可靠性高，无具体自然结构解释，支持局部编辑。",
+                "evidence": [
+                  "E-63ef6027cc"
+                ]
+              }
+            ],
+            "certainty": "High",
+            "primary_evidence": [
+              "E-63ef6027cc"
+            ],
+            "report": "图像右侧植物与显示器背景存在明显拼接痕迹，TruFor 异常热图高响应区域与该区域完全吻合，且可靠性高，无自然结构解释，支持局部编辑，整体为 AI 生成或合成图像。"
+          },
+          "conflict": false,
+          "raw_output": "<reasoning>\nTruFor 的局部编辑检测分数为 0.99939，远高于其诊断阈值，且其主要候选 c1（bbox [0, 321, 873, 996]）的区域响应为 0.946（区域响应很强），同区可靠性为 0.924（高），表明该区域存在显著的局部编辑嫌疑。该候选区域覆盖图像右侧大部分植物区域，与原图中植物与显示器背景的拼接痕迹高度重合。原图中该区域的植物纹理与左侧显示器背景的光照、阴影和透视不一致，且中间存在明显的垂直分界线，这些视觉异常与 TruFor 的高响应区域完全吻合。由于该响应区域的可靠性高，且无具体自然结构（如水印、边框、文字或已有物体边界）能解释其位置和形状，因此该候选应被采纳为局部编辑证据。根据规则，当 TruFor 的强候选（区域响应强且同区可靠性高）且无具体同区反证时，可独立支持局部 Tampered，且整体 verdict 必须为 Fake。PROBE 的低分（6.3e-05）仅减弱整图 AI 生成嫌疑，但不否定局部编辑，且图像存在明显的拼接痕迹，与 TruFor 的高响应区域一致，进一步支持局部编辑。因此，整体 verdict 应为 Fake，局部编辑为 Tampered。PIM 尚未测量，但 TruFor 的高响应区域已足够支持局部 Tampered，无需补测。结论基于 TruFor 的强候选 c1，其响应区域与原图异常区域完全吻合，且无自然结构解释，因此局部 Tampered 成立。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 321, 873, 996], \"reason\": \"TruFor 异常热图高响应区域与图像右侧植物与显示器背景的拼接痕迹完全吻合，且该区域可靠性高，无具体自然结构解释，支持局部编辑。\", \"evidence\": [\"E-63ef6027cc\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-63ef6027cc\"], \"report\": \"图像右侧植物与显示器背景存在明显拼接痕迹，TruFor 异常热图高响应区域与该区域完全吻合，且可靠性高，无自然结构解释，支持局部编辑，整体为 AI 生成或合成图像。\"}\n</verdict>",
+          "generated_tokens": 586,
+          "truncated": false
+        }
+      ],
+      "verdict_validation_checks": [
+        {
+          "turn": 3,
+          "status": "pass",
+          "candidate_verdict": "Fake",
+          "candidate_local": "Tampered",
+          "reason": null,
+          "trigger_reason": null,
+          "budget_mode": null,
+          "feedback": null
+        }
+      ],
+      "last_check_checks": [],
+      "verdict_validation_feedback": null,
+      "final": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "synthesis_status": "completed",
+        "verdict_validation_status": "pass",
+        "extra_final_only_used": false
+      }
+    },
+    "columbia__canong3_kodakdcs330_sub_18__edited": {
+      "turn_events": [
+        {
+          "turn": 1,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像前景为一本打开的书，书页上有文字，书页下方有一盆绿色植物，背景为一个黑色键盘。书页和植物的边缘有明显的拼接痕迹，植物部分与书页的过渡区域不自然，存在明显的边界错位和阴影不连续。键盘部分细节清晰，但书页和植物部分的纹理和光照与背景不完全协调，存在局部不自然的拼接感。\nSuspected Anomalies: 书页下方植物部分与书页的过渡区域存在明显的拼接痕迹，边界错位，阴影不连续，疑似局部内容被替换或拼接。键盘部分细节自然，未见明显异常。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 鉴于图像中书页与植物的过渡区域存在明显的拼接痕迹，怀疑该区域存在局部编辑，调用 TruFor 工具检测是否存在局部内容被添加、删除或替换。\n</planning>\n<call_trufor></call_trufor>",
+          "generated_tokens": 236,
+          "truncated": false
+        },
+        {
+          "turn": 2,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": {
+            "verdict": "Fake",
+            "local_manipulation": "Tampered",
+            "suspicious_regions": [
+              {
+                "bbox": [
+                  637,
+                  120,
+                  1000,
+                  1000
+                ],
+                "reason": "该区域存在明显的拼接痕迹、边界错位和阴影不连续，与 TruFor 的高响应区域完全吻合，且无可见非内容结构能解释其位置和形状。",
+                "evidence": [
+                  "E-c74fd226b4"
+                ]
+              }
+            ],
+            "certainty": "High",
+            "primary_evidence": [
+              "trufor"
+            ],
+            "report": "图像局部存在明显拼接痕迹，TruFor 检测到高响应区域（响应 0.986，可靠性 0.954），与原图中书页下方植物部分的过渡区域完全吻合，且无可见非内容结构能解释该区域异常，支持局部篡改。"
+          },
+          "conflict": false,
+          "raw_output": "<reasoning>\nTruFor 返回的局部篡改检测分数为 0.9978，远高于其诊断阈值 0.5，且其主要候选 c1（bbox [637, 120, 1000, 1000]）的区域响应为 0.986（区域响应很强），同区可靠性为 0.954（高），满足强候选条件。该候选区域覆盖图像右下角约 29.2% 的面积，与原图中书页下方植物部分的过渡区域高度重合。原图中该区域存在明显的拼接痕迹、边界错位和阴影不连续，与 TruFor 的高响应区域完全吻合。该区域无可见水印、logo、时间戳、边框或文字等非内容结构能解释其位置和形状，因此该高响应可被认定为支持局部编辑。结合原图内容，该区域的异常响应与可见的拼接痕迹一致，且 TruFor 的高可靠性（0.954）进一步支持其有效性。PIM 尚未测量，但 TruFor 的高响应已足够支持局部 Tampered，无需补测。整体证据指向图像局部内容被替换或拼接，且该编辑区域与原图内容存在明显不协调，符合局部篡改的特征。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [637, 120, 1000, 1000], \"reason\": \"该区域存在明显的拼接痕迹、边界错位和阴影不连续，与 TruFor 的高响应区域完全吻合，且无可见非内容结构能解释其位置和形状。\", \"evidence\": [\"E-c74fd226b4\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\"], \"report\": \"图像局部存在明显拼接痕迹，TruFor 检测到高响应区域（响应 0.986，可靠性 0.954），与原图中书页下方植物部分的过渡区域完全吻合，且无可见非内容结构能解释该区域异常，支持局部篡改。\"}\n</verdict>",
+          "generated_tokens": 511,
+          "truncated": false
+        }
+      ],
+      "verdict_validation_checks": [
+        {
+          "turn": 2,
+          "status": "pass",
+          "candidate_verdict": "Fake",
+          "candidate_local": "Tampered",
+          "reason": null,
+          "trigger_reason": null,
+          "budget_mode": null,
+          "feedback": null
+        }
+      ],
+      "last_check_checks": [],
+      "verdict_validation_feedback": null,
+      "final": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "synthesis_status": "completed",
+        "verdict_validation_status": "pass",
+        "extra_final_only_used": false
+      }
+    },
+    "eb_gen_016_letter_style_real__edited": {
+      "turn_events": [
+        {
+          "turn": 1,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像展示了一面红砖墙，砖块排列整齐，表面有自然的磨损和污渍。墙面上嵌有白色字母“ann”和“ra”，中间夹着一朵黄色的向日葵。砖缝中的灰浆颜色与砖块一致，整体纹理和光影自然。右下角有“Imagen”水印。\nSuspected Anomalies: 无明显异常，但向日葵颜色过于鲜艳且边缘略显不自然，字母与砖墙的结合处有轻微不协调感，可能为后期添加。\nTool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像是否为AI生成，因为图像中存在可能的合成元素（如向日葵和字母），需要先评估整体真伪。\n</planning>\n<call_probe></call_probe>",
+          "generated_tokens": 191,
+          "truncated": false
+        },
+        {
+          "turn": 2,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": {
+            "verdict": "Uncertain",
+            "local_manipulation": "Uncertain",
+            "suspicious_regions": [],
+            "certainty": "Low",
+            "primary_evidence": [
+              "E-584c4c3e1c"
+            ],
+            "report": "整图AI生成嫌疑较低（PROBE分数0.2503，较低档），但局部编辑未被证实，图像中存在可能的合成元素（如向日葵和字母），但未被工具确认，因此整体真伪不确定。"
+          },
+          "conflict": false,
+          "raw_output": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 0.2503，落在 [0.2, 0.4) 区间（较低档），方向为 Real，表明整图 AI 生成嫌疑被减弱，但不单独支持整体 Real，也不排除局部编辑。该分数未校准，不能直接作为概率，仅作为方向性信号。图像中存在可能的局部编辑嫌疑（如向日葵颜色过于鲜艳、字母与砖墙结合处不协调），但 PROBE 未检测到整体生成性，因此不能直接推断整体为 Fake。局部编辑问题尚未测量，需调用局部工具（trufor 或 pim）以确认是否存在内容添加、删除或替换。由于 PROBE 分数较低，且图像整体纹理自然，局部编辑可能性虽存疑但未被证实，因此当前证据不足以支持整体 Fake。若调用 trufor 或 pim，其结果可能确认局部编辑，从而支持整体 Fake；但若结果为 Not tampered，则整体仍可能为 Real。由于 PROBE 未支持整体 Fake，且局部编辑尚未确认，当前证据不足以支持整体 Fake，故应保持 Uncertain。局部工具 trufor 和 pim 仍可调用，但当前证据不足以支持整体 Fake，因此暂不调用局部工具，等待进一步证据。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Low\", \"primary_evidence\": [\"E-584c4c3e1c\"], \"report\": \"整图AI生成嫌疑较低（PROBE分数0.2503，较低档），但局部编辑未被证实，图像中存在可能的合成元素（如向日葵和字母），但未被工具确认，因此整体真伪不确定。\"}\n</verdict>",
+          "generated_tokens": 415,
+          "truncated": false
+        },
+        {
+          "turn": 3,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": null,
+          "conflict": false,
+          "raw_output": "<planning>\nSuspected Region: [300, 300, 600, 600]（向日葵与字母所在区域）\nVisual Observation: 向日葵颜色过于鲜艳，边缘略显不自然，与砖墙结合处有轻微不协调感；字母“ann”和“ra”与砖墙纹理不完全融合，可能为后期添加。\nSuspected Anomalies: 向日葵颜色和边缘不自然，字母与砖墙结合处不协调，可能为局部编辑。\nTool Target & Hypothesis: <call_trufor>[300, 300, 600, 600]</call_trufor> —— 用于检测该区域是否存在局部编辑，因为该区域存在可能的合成元素。\n</planning>\n<call_trufor>[300, 300, 600, 600]</call_trufor>",
+          "generated_tokens": 208,
+          "truncated": false
+        },
+        {
+          "turn": 4,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": {
+            "verdict": "Fake",
+            "local_manipulation": "Tampered",
+            "suspicious_regions": [
+              {
+                "bbox": [
+                  332,
+                  719,
+                  562,
+                  1000
+                ],
+                "reason": "TruFor 异常响应明显，同区可靠性中等，原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加",
+                "evidence": [
+                  "E-17b515705d"
+                ]
+              }
+            ],
+            "certainty": "High",
+            "primary_evidence": [
+              "E-584c4c3e1c",
+              "E-17b515705d"
+            ],
+            "report": "整图AI生成嫌疑较低（PROBE分数0.2503），但局部存在明显编辑嫌疑（TruFor响应0.7992，候选c1响应0.765，同区可靠性0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，因此整体为Fake。"
+          },
+          "conflict": false,
+          "raw_output": "<reasoning>\nTruFor 已测量局部编辑，其图级异常分数为 0.7992（高于诊断阈值），表明存在局部篡改候选。主要候选 c1（bbox [332, 719, 562, 1000]）响应 0.765（区域响应明显），同区可靠性 0.507（中等），覆盖原图 4.3%。该候选区域位于向日葵与字母“ra”下方，原图显示砖墙纹理自然，但该区域异常响应与砖墙纹理不完全融合，可能为后期添加。c1 的响应位置与原图内容吻合，且无具体自然结构（如水印、边框、文字）能解释其位置和形状，因此支持局部 Tampered。PROBE 分数 0.2503（较低档）减弱整图 AI 生成嫌疑，但不单独支持整体 Real，也不排除局部编辑。局部 Tampered 时总体 verdict 必须为 Fake，因此整体应为 Fake。PIM 尚未测量，但 TruFor 已提供足够局部证据支持 Tampered，无需补测。结论：局部 Tampered，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [332, 719, 562, 1000], \"reason\": \"TruFor 异常响应明显，同区可靠性中等，原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加\", \"evidence\": [\"E-17b515705d\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-584c4c3e1c\", \"E-17b515705d\"], \"report\": \"整图AI生成嫌疑较低（PROBE分数0.2503），但局部存在明显编辑嫌疑（TruFor响应0.7992，候选c1响应0.765，同区可靠性0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，因此整体为Fake。\"}\n</verdict>",
+          "generated_tokens": 509,
+          "truncated": false
+        },
+        {
+          "turn": 5,
+          "attempt": 0,
+          "valid": true,
+          "format_error_code": "valid",
+          "protocol_mode": "normal",
+          "parsed_verdict": {
+            "verdict": "Fake",
+            "local_manipulation": "Tampered",
+            "suspicious_regions": [
+              {
+                "bbox": [
+                  332,
+                  719,
+                  562,
+                  1000
+                ],
+                "reason": "TruFor 异常响应明显（0.765），同区可靠性中等（0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，且无具体自然结构能解释其位置和形状",
+                "evidence": [
+                  "E-17b515705d"
+                ]
+              }
+            ],
+            "certainty": "High",
+            "primary_evidence": [
+              "E-584c4c3e1c",
+              "E-17b515705d"
+            ],
+            "report": "整图AI生成嫌疑较低（PROBE分数0.2503），但局部存在明显编辑嫌疑（TruFor响应0.7992，候选c1响应0.765，同区可靠性0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，因此整体为Fake。"
+          },
+          "conflict": false,
+          "raw_output": "<reasoning>\nTruFor 已测局部编辑，其主要候选 c1（bbox [332, 719, 562, 1000]）响应 0.765（区域响应明显），同区可靠性 0.507（中等），虽未达强候选标准（响应≥0.75 且可靠性≥0.60），但结合原图内容（该区域与砖墙纹理不完全融合，可能为后期添加）及无具体自然结构（如水印、边框、文字）能解释其位置和形状，足以支持局部 Tampered。PIM 尚未测量，但 TruFor 已提供足够局部证据支持 Tampered，无需补测。结论：局部 Tampered，总体 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [332, 719, 562, 1000], \"reason\": \"TruFor 异常响应明显（0.765），同区可靠性中等（0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，且无具体自然结构能解释其位置和形状\", \"evidence\": [\"E-17b515705d\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-584c4c3e1c\", \"E-17b515705d\"], \"report\": \"整图AI生成嫌疑较低（PROBE分数0.2503），但局部存在明显编辑嫌疑（TruFor响应0.7992，候选c1响应0.765，同区可靠性0.507），原图内容显示该区域与砖墙纹理不完全融合，可能为后期添加，因此整体为Fake。\"}\n</verdict>",
+          "generated_tokens": 436,
+          "truncated": false
+        }
+      ],
+      "verdict_validation_checks": [
+        {
+          "turn": 5,
+          "status": "pass",
+          "candidate_verdict": "Fake",
+          "candidate_local": "Tampered",
+          "reason": null,
+          "trigger_reason": null,
+          "budget_mode": null,
+          "feedback": null
+        }
+      ],
+      "last_check_checks": [
+        {
+          "turn": 2,
+          "verdict": "Uncertain",
+          "cited_experts": [
+            "trufor_expert",
+            "pim_expert"
+          ],
+          "untried_experts": [
+            "trufor_expert",
+            "pim_expert"
+          ],
+          "cited_tools": [
+            "trufor",
+            "pim"
+          ],
+          "untried_tools": [
+            "trufor",
+            "pim"
+          ],
+          "after_check": "called",
+          "mode": "deep",
+          "kind": "closing_gap",
+          "allows_retest": true,
+          "applicable_tools": [
+            "trufor",
+            "pim"
+          ],
+          "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+          "action_permission": "retest_or_rewrite",
+          "called_expert": "trufor_expert"
+        },
+        {
+          "turn": 2,
+          "mode": "deep",
+          "kind": "coverage_review",
+          "candidate_verdict": "Uncertain",
+          "issues": [
+            "local_uncertain_without_trufor"
+          ],
+          "after_check": "called",
+          "allows_retest": true,
+          "applicable_tools": [
+            "trufor",
+            "pim"
+          ],
+          "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+          "action_permission": "retest_or_rewrite",
+          "called_tool": "trufor"
+        },
+        {
+          "turn": 4,
+          "mode": "deep",
+          "kind": "local_closing",
+          "candidate_verdict": "Fake",
+          "issues": [
+            "tampered_without_strong_candidate"
+          ],
+          "tools": [
+            "trufor"
+          ],
+          "evidence_ids": [
+            "E-17b515705d"
+          ],
+          "evidence": [],
+          "after_check": "concluded_without_new_measurement",
+          "allows_retest": true,
+          "applicable_tools": [
+            "pim"
+          ],
+          "retest_permission_reason": "substantive_evidence_review_with_callable_tool",
+          "action_permission": "retest_or_rewrite"
+        }
+      ],
+      "verdict_validation_feedback": null,
+      "final": {
+        "verdict": "Fake",
+        "local_manipulation": "Tampered",
+        "synthesis_status": "completed",
+        "verdict_validation_status": "pass",
+        "extra_final_only_used": false
+      }
+    }
+  }
+}

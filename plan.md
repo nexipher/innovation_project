@@ -12309,3 +12309,11 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
    - 第二阶段：第一阶段通过后自动继续原 16 代表样本 A0 vs A1 A 串行，比较总体/局部判对、检出、误报、弃权、both-correct、IoU、调用、轮次、格式重试、标签冲突、校验失败、额外修正与 synthesis 完成率，逐图分析变化样本。
    - 第三阶段：16 图通过后自动继续原 60 图正式 D 配置（vLLM 0.35、c4、Prefix Cache 开、Batch Invariance 开、正式 D profile）D0 vs D1，两批各30，保存 records/traces/进度日志/阶段统计；补充总墙钟、吞吐、P50/P95 延迟、峰值显存、额外修正耗时；A0/A1 与 D0/D1 分别组内配对。
 5. **交付**：分阶段提交并推送当前分支；更新 `plan.md §14.169`、`KNOWN_ISSUES.md`、`claude_operation_log.md`，保存逐图对照、典型案例、完整实验报告；完成后回答迁移是否成功、冲突/预算是否解决、是否无依据降级、正常样本影响、额外轮触发/挽回次数、串并行情况、是否建议合入 main；遇运行错误/系统退化/修复失败先报告。
+
+
+### §14.169 第一阶段结果：3 张历史冲突样本 A0/A1（2026-12-22，完成，通过）
+
+- **真实推理（非离线）**：正式 A 串行 `deep_serial_a`，A0=main `0fcaa3d6` 轻量 worktree、A1=修复分支；同 `samples_3.json`（sub13/sub18/eb016 edited，来自正式 60 manifest）、同 probe_cache（`sft_data/inference_acceleration_14165_20261221/expert_cache/probe_cache.json` sha `b539b2a2…`）/baseline60 TruFor+PIM缓存、同模型 BF16 greedy。A0 墙钟 215.449s、A1 211.951s；峰值显存均 24.135GB。
+- **真实结果**：A0/A1 均 3/3 `Fake/Tampered`、both-correct 3/3、编辑检出 3/3、总体/局部弃权0、校验失败0、局部降级0、额外修正0、synthesis 3/3 completed；调用总数均5、均调用1.667、均轮次3.333、格式重试/截断均1/1（sub13 turn2 一次 repetition_degenerate 重试，两臂一致）。当前 main 真实推理未复现历史旧冲突；A1 正常合法路径零额外轮次/零额外调用，新增审计字段 `turn_accounting`/`extra_final_only` 存在（extra used=false）。
+- **历史原始输出离线回放（非真实推理）**：`scripts/replay_historical_validation_14169.py` 用 §14.152 旧冲突输出（sub13/eb016）连续5次（turn2–6）再喂 §14.154 修正输出（turn7），sub18 用正常合法裁决；mock专家+scripted client，不加载模型权重。A0 main 回放：sub13 经旧 LAST CHECK/证据检查/旧门禁7轮偶然转 Fake/Tampered（1条旧校验反馈、无优先/审计/extra），eb016 6轮 `budget_exhausted` 失败、synthesis跳过（未达新要求）。A1 fixed 回放：sub13/eb016 自 turn2 起优先四点合并校验反馈（各4条）、`pass_after_correction`、保留局部 Tampered、`local_downgrade_audit=null`、无非法工具执行；回放中第6冲突轮后历史输出 fabricated evidence 触发证据检查重写，extra_final_only used=false（额外 final-only 由新增单测覆盖末轮/强制结案路径）；scripted client 无 synthesis 接口，回放不用于评价 synthesis。
+- **阶段判定**：合法、无局部无依据降级、无重复反馈/非法调用、真实推理 synthesis 全部正常；符合要求，自动进入第二阶段原16图 A0/A1 串行。产物 `sft_data/final_validation_budget_14169_20261222/stage1_three_samples/{A0,A1,replay_main_A0.json,replay_fixed_A1.json,analysis/{comparison.json,turn_timeline.json,report.md},historical_conflict_replay_inputs.json}`。
