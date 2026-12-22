@@ -1378,3 +1378,29 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - 小样本（46主指标，各数据集8-20张，CORD4无GT）；CAT无官方图级分数/阈值，0.5/0.75/0.9为诊断阈值，不将peak当分类概率；定位按bbox IoU≥0.1口径、像素指标按原图H×W；无重复seed/方差估计。
 - 官方Google Drive在本实例不可达，权重由用户上传到 `/root/autodl-tmp/third_party/CAT-Net/output/splicing_dataset/CAT_full/CAT_full_v2.pth.tar`（SHA-256 f82aaafd…865989，epoch196）；未使用其他来源权重；raw float npy/workbench zip 本地保存不入 Git。
 - 本轮停止于独立对照；未接入Agent、未改策略权重、未SFT、未合并main；等待复核及后续 AIForge-Doc v2 / FFHQ-FM 专项。
+
+
+## AM. §14.173 统一标准输入、新30六组与完整80对照（2026-12-23，分支 `codex/deep-investigation-audit`，未合 main）
+
+> 统一最大长边2048/最大像素2,359,296/JPEG-q95后，新30图全部六组成功（无OOM）；原50结果复用不重推理；主指标80并集76张（R25/G5/T41/E5；Real25/Fake51；局部Tampered46/Not30），CORD4仅观察。本轮未接新专家、未改策略/提示词/阈值/权重、未SFT、未跑260/2000、未合main。
+
+### AM.1 主要实测结果
+- **OOM与预处理**：旧未标准化14/30超限，B TruFor batch1 4/15缺失npz报OOM；统一标准输入后实际最大长边1904/最大像素2,359,158，预验证4张 TruFor（12.26s、峰值7618MB）与CAT（9.51s、加载1.58s、0.49-2.56s/图、峰值27138MB）4/4通过；A→B→C→F→D→E全部30/30、0fail、0OOM；D新30峰值41499MB、E新30峰值49091MB（接近48GB卡上限）。14张超限图重建 (AIForge4+GAN10)，16张字节一致复用；PROBE缩放前后均值|Δ| .0618/最大 .3158，13降1升，ACA .6269/Fake→.3110/Real跨阈值（少判对1张）；未缩放16张分数完全一致。
+- **总体80（主指标76）**：A Acc46.1%/BA.598/Fake召回19.6%；D 56.6%/.666/37.2%（弃权4、Real正确24/25）；E 51.3%/.617/31.4%（弃权7、Real正确23/25）；Real FP均0，D/E均低于always_fake 67.1%。新30 A/D/E Acc53.3/56.7/53.3%，Fake召回6.7/20.0/13.3%；原50 41.3/56.5/50.0%，召回25.0/44.4/38.9%。
+- **局部80（编辑46/未编辑30）**：B决策TP21/FP5、P.808/R.457/F1.583/Acc.605；E local TP9/FP0、编辑弃权12、未编辑弃权3、R.196/F1.327/Acc.474（新30 E local仅TP1/15、编辑弃权4、错误10；原50 TP8/31、弃权8）。专家定位阈值0.5：TruFor hit30/46、macro像素F1 .404、bbox IoU .346、未编辑any-high30/30（面积5.9%）；PIM hit30/46、F1 .297、bbox .307、未编辑30/30（12.0%）；CAT hit11/46、F1 .211、bbox .461、未编辑any-high12/30（0.49%，非零误报）。阈值0.5/0.75/0.9 hit：TruFor30/28/23、PIM30/23/15、CAT11/10/11。
+- **分域**：document（20）总A/D/E 30/35/30%，B local F1 .476、E local TP0/14；DocTamper 8张所有人脸外专家/Agent几乎全灭（A/D/E 0/8；B TP1/8；hit TruFor3/PIM4/CAT1；E TP0、弃权2）；AIForge 12张局部B TP4/FP2、TruFor hit4/6但E TP0（编辑弃权2，xfund两对全败，wildreceipt/sroie有强TruFor响应但D/E不采纳，sroie两张真实图TruFor误报Tampered）。face（26）总38.5/61.5/53.8%，B local F1 .759、E local TP5/17/弃权5；OpenForensics B8/8、TruFor像素F1 .898但E仅4/8；FFHQ-GAN（10，全重缩放）A5/10、D/E 6/10、B TP2/5、E TP1/5（弃权2），TruFor3/5/PIM4/5/CAT0/5；FFHQ-Diffusion（8，未缩放）A5/8（仅9d6得Fake）、D/E仍4/8、B TP1/FP1、E TP0/4（未编辑弃权1），TruFor2/4/PIM4/4/CAT0/4。natural_image_edit（30）总63.3/66.7/63.3%；FakeFlickr E TP2/弃权5；COVERAGE E TP2/弃权1；R/G/T/E类总体Acc：R25 A/D/E 100/96/92、G5 40/40/40、T41 9.8/31.7/24.4、E5 80/80/80。
+- **CAT互补**：35/46现有并集→36/46（仅+1，原50 OF f8a7288a50d142989b93；新30并集12→12无新增），三者均失败10/46；CAT权重915.5MB、峰值26-27GB、单图0.887-1.690s，不适合默认第四专家。
+- **Agent行为/瓶颈**：D首调probe80/执行trufor68+pim16/调用164/自主17/retest0/格式重试24；E首调probe80/执行trufor80+pim5/调用165/LAST CHECK补测82/自主3/格式重试8/synthesis80/80；D/E 75/76首verdict早于局部测量。编辑46中专家hit35但E local TP9（27/35命中未转化）；`E_delivered_expert_hit_not_adopted=18`；强证据14张采纳6/未采纳8；未调用PIM的编辑 E 29/43、D 27/39 离线可命中；`expert_issue:high_response_but_localization_wrong=11`、`no_expert_detection=0`。D+E总体Uncertain11（全主动；D4/E7；reasonable3/worth8），E局部Uncertain15（编辑12/未编辑3；reasonable3/worth10/strong未采纳2）；FP0但局部过度保守明显。
+
+### AM.2 残留问题清单（编号AM-1..AM-8）
+- **AM-1（高，MLLM采纳/时序/路由）**：E 75/76先给首verdict后靠LAST CHECK补测；PIM只5/80调用但未调用编辑29/43可命中；强证据14仅采纳6；E投递命中未采纳18；27/35专家命中未转local TP。优先窄控制器/提示与离线回放修复（本轮不改）。
+- **AM-2（高，文档专家能力）**：document总A/D/E 30/35/30%、E local TP0/14；DocTamper几乎全灭，AIForge仅TruFor局部4/6且xfund2对全败；文档专用专家/OCR版式校验必需，优先级最高。
+- **AM-3（高，FFHQ GAN/Diffusion与人脸采纳）**：OpenForensics专家强但E只用4/8；GAN/Diffusion A几乎全Real、B局部2/5与1/4、E1/5与0/4，PIM/Diffusion 4/4 hit但Agent未调用。人脸专用专家值得在FFHQ-FM继续验证，且需注意GAN全组缩放预处理影响。
+- **AM-4（中，过度弃权/低召回）**：局部Uncertain15（12编辑、3未编辑）全主动，其中worth_further_investigation10、strong_evidence_not_adopted2；full80 D/E准确率56.6/51.3低于always_fake67.1，precision1.0/FN高；需在保持FP0下校准弃权与强证据门槛。
+- **AM-5（中，专家定位误差）**：`high_response_but_localization_wrong=11`，三者全漏10/46；DocTamper/FFHQ/部分xfund为主；像素/bbox定位精度CAT高于TruFor bbox但召回低，不能以高响应面积替代定位。
+- **AM-6（中，预处理影响评估受限）**：14张resized全来自GAN10+AIForge xfund4，无同源未缩放对照，分层性能混杂域差异；重编码改变DCT/量化表，CAT resized hit0/7 vs未缩放1/8；PROBE对缩放敏感，ACA跨阈值。后续260/2000需保留resized标记/原图映射并做同源验证。
+- **AM-7（中，CAT-Net接入性价比）**：全80 hit11/46、仅+1增量、成本高（权重915.5MB/峰值26-27GB/单图0.887-1.690s）且未编辑any-high12/30；仅场景门控复核，不默认接入Agent。
+- **AM-8（低，交付/复现边界）**：原50未重编码而新30按新规范，跨队列混用需注明；workbench/标准数据zip/raw npy/cache按gitignore本地云端保留；E峰值49.1GB接近48GB上限，更大批量并发需先做显存/4张预验证，遇OOM先报告不降分辨率。
+
+### AM.3 后续（仅记录/不实施）
+- 先修MLLM采纳/首verdict时机/PIM价值门控（离线回放验证），再做文档专用专家/OCR与FFHQ-FM人脸专用验证；CAT场景门控复核；再以统一输入模块扩展260/2000图（预验证+断点续跑+OOM即停）；SFT待控制器与跨域数据稳定后再考虑；不合main。
