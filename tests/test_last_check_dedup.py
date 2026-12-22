@@ -99,7 +99,7 @@ def _coverage_notes(result):
             and "LAST CHECK（深判证据覆盖复核）" in turn["value"]]
 
 
-def test_new_evidence_allows_the_same_conflict_to_be_reviewed_again(tmp_path):
+def test_conflict_priority_is_independent_of_coverage_dedup(tmp_path):
     fsm, path = _state(tmp_path, [
         CALL_TRUFOR,
         _conflict_verdict("Real"),
@@ -108,21 +108,30 @@ def test_new_evidence_allows_the_same_conflict_to_be_reviewed_again(tmp_path):
         _conflict_verdict("Real"),
     ])
     result = fsm.run(path, "Fake")
-    notes = _coverage_notes(result)
-    # First verdict + same conflict after a new measurement.
-    assert len(notes) == 2
+    # §14.169: label conflicts now take priority over ordinary LAST CHECK.
+    # The correction turn accepts only a rewritten verdict, so the scripted
+    # CALL_PROBE is refused; the repeated conflict still receives feedback
+    # independent of LAST CHECK's same-evidence dedup, and the extra
+    # final-only turn is used once when the normal budget is exhausted.
+    validation_notes = [
+        turn["value"] for turn in result["conversation"]
+        if turn["from"] == "user"
+        and "最终裁决一致性校验" in turn["value"]]
+    assert len(validation_notes) >= 3
+    validation = result["final_verdict"]["verdict_validation"]
+    assert any(c.get("status") == "tool_call_refused"
+               for c in validation["checks"])
+    assert validation["extra_final_only"]["used"] is True
     checks = [check for check in result["final_verdict"]["last_check_checks"]
               if check.get("kind") == "coverage_review"]
-    assert len(checks) == 2
-    # The repeated third verdict is not fed back again; the unresolved
-    # conflict is recorded rather than silently rewriting the label.
+    assert len(checks) == 1
+    assert all(check.get("merged_into_final_validation") for check in checks)
+    # The repeated conflicting verdict is not silently rewritten; failure
+    # and the unresolved conflict stay visible.
     assert result["final_verdict"]["verdict"] == "Real"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
     unresolved = result["final_verdict"]["last_check_unresolved"]
     assert unresolved and unresolved[0]["code"] == "overall_not_fake_with_local_tampered"
-    # §14.127 adds an independent final-label gate: the conflict is now
-    # rewritten until the turn budget, so the unresolved reason is
-    # budget_exhausted rather than LAST CHECK's same-evidence dedup marker.
     assert unresolved[0]["reason"] == "budget_exhausted"
     assert result["final_verdict"]["verdict_validation_failed"] is True
 

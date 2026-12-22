@@ -12292,3 +12292,20 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 6. **迁移决策 A–E**：A保留 main A/C/D profiles、AD-1、§14.163/14.164、独立 synthesis、基础校验；B优先迁移 §14.154（首优）、§14.145只读tracker/abstention审计、§14.155拆分后纯事实空间引用校验（默认只读/重写、不改标签/不返回）；C单独验证 §14.151窄化证据融合、§14.150/151最小首调/Suspected Region提示、§14.148/150 PIM价值门控（及低优先双目标最小措辞）；D后续SFT解决水印/自然结构反证、强度阈值与可靠性、同区/独立/请求区区分、PIM价值与停止校准；E放弃默认三阶段9轮运行时、强制三工具/绝对确定PIM、§14.155整套结束语义+降级/返回触发、旧parser/client覆盖main。
 7. **后续实施路线（仅记录，待确认后执行）**：新分支从最新 main 创建；第一轮纯工程（§14.154→§14.145只读→拆分SR，16图A/B+60回归，要求质量/FP/弃权/调用/轮次无回归）；第二轮策略单因素（首调最小提示→证据融合窄规则→PIM价值门控，各自16图杀停再60图）；第三轮新建与原60/200不重叠的新200跨域集、冻结SFT Base、在隔离高质量轨迹上SFT并按16→60→新200→1000图吞吐验收；坚持先工程后策略、控制器规则有界、保留模型自主性。
 8. **交付与验证**：新增 `DEEP_STRATEGY_REVIEW.md`（§0–§9：结论、重算口径、演进、9模块差异、指标表、案例归因、Q1–Q8、A–E决策表、路线），更新本 plan §14.168 与 `claude_operation_log.md`。本轮未改运行时代码/提示词/配置，未跑新评测/训练，未触碰未跟踪 zip；文档提交与推送验证见 `claude_operation_log.md` 补记。
+
+
+## §14.169 单独迁移 §14.154 最终标签一致性与预算分配修复（设计计划，2026-12-22，分支 `codex/deep-final-validation-budget`，基于 origin/main `0fcaa3d6`，不合并 main）
+
+1. **目标与边界**：提高深判最终结案可靠性，减少 `local_manipulation=Tampered` 与总体非 Fake 标签冲突导致的重复复核、普通预算耗尽、校验失败和独立 synthesis 跳过；保持现有鉴伪策略、专家阈值、模型自主决策与调用权限不变。基于当前 main `state_machine/controller.py` 现有 `verdict_validation` 做差量迁移，参考历史分支 `codex/deep-investigation-state @ 8c09384f` §14.154（核心提交 `622ed0e5`）与 `DEEP_STRATEGY_REVIEW.md`。本轮不迁独立调查状态、阶段分离、空间证据扩展、首调策略和局部证据融合，不调专家阈值，不做 SFT/新200图，不合并 main。
+2. **代码修改设计**：
+   - **最终标签一致性优先**：每次接收正式 verdict（普通裁决、末轮裁决及强制结案路径）检查“局部 Tampered ⇒ 总体 Fake；总体 Fake 可配任意局部标签”；检查独立于 LAST CHECK 开关与证据状态去重；在 LAST CHECK/覆盖复核投递之前优先处理；若无剩余普通预算则延后到额外 final-only 轮。
+   - **合并结案反馈**：冲突时优先构造最终标签一致性反馈（说明冲突字段、逻辑关系、四点规则：总体 Fake 允许局部编辑单独成立；PROBE 低分不否定局部；真实底图+局部 Tampered 仍总体 Fake；有充分证据应保留局部并修总体，不能仅为一致无依据降级），将同轮其他必要结案复核反馈（coverage/local_closing/候选排除/closing_gap 等，排除重复标签冲突条目）与 certainty 反馈合并一次投递，标记复核项 `merged_into_final_validation`，避免重复消耗轮次。
+   - **最终修正预算**：普通预算有余量用现有轮次修正；普通轮次耗尽（含末轮冲突、强制结案 closing_turn 冲突）后，若最终 verdict 仍有标签冲突，允许额外一次 final-only 修正：只输出正式裁决，禁止工具调用/不重开调查/不增加普通上限；额外轮仍失败（持续冲突/无可解析 verdict/非法标签/请求工具/缺 report）时保留模型原始输出及修正输出，明确 `verdict_validation_failed` 与 failure_reason，控制器不静默改标签。
+   - **审计字段**：参考 §14.154 增加 `local_downgrade_audit`（修正前后局部标签、reasoning/report、局部证据快照、是否无依据降级分类）、`turn_accounting`（普通轮次/强制结案轮次/额外最终修正轮次/实际总轮次/预算/触发原因/校验状态）、`verdict_validation.corrected_calls_requested/executed` 与 `extra_final_only`（before/after/output/feedback/calls_requested/executed/status/failure_reason）；审计只记录，不影响裁决。
+   - **保留 main 能力**：不改 AD-1 `utils/evidence_ledger.py`、§14.163/14.164 格式解析修复、证据引用校验、独立 `natural_report_v3` synthesis、A/C/D 推理配置和快跑路径。
+3. **工程验证**：新增适配 main 的 `tests/test_final_validation_budget_14169.py`，覆盖正常合法裁决直接通过/不耗额外轮、剩余预算冲突合并反馈、末轮冲突一次额外 final-only、强制结案冲突、额外修正仍冲突/格式错误/请求工具、LAST CHECK 关闭或去重后仍校验、局部无依据降级与合理重判审计；并复用已有记录离线回放确认合法裁决不额外触发修正。运行相关及全量 pytest。
+4. **三阶段验证计划**：
+   - 第一阶段：原 3 张冲突样本（`columbia__canong3_kodakdcs330_sub_13__edited`、`columbia__canong3_kodakdcs330_sub_18__edited`、`eb_gen_016_letter_style_real__edited`）A 串行 main A0 vs 修复 A1，同模型/输入/专家缓存/解码；逐轮展示原始裁决、冲突、LAST CHECK 反馈、修正动作、预算、最终标签与 synthesis；若 main 不复现历史冲突则用历史原始输出回放并区分真实推理/离线回放。
+   - 第二阶段：第一阶段通过后自动继续原 16 代表样本 A0 vs A1 A 串行，比较总体/局部判对、检出、误报、弃权、both-correct、IoU、调用、轮次、格式重试、标签冲突、校验失败、额外修正与 synthesis 完成率，逐图分析变化样本。
+   - 第三阶段：16 图通过后自动继续原 60 图正式 D 配置（vLLM 0.35、c4、Prefix Cache 开、Batch Invariance 开、正式 D profile）D0 vs D1，两批各30，保存 records/traces/进度日志/阶段统计；补充总墙钟、吞吐、P50/P95 延迟、峰值显存、额外修正耗时；A0/A1 与 D0/D1 分别组内配对。
+5. **交付**：分阶段提交并推送当前分支；更新 `plan.md §14.169`、`KNOWN_ISSUES.md`、`claude_operation_log.md`，保存逐图对照、典型案例、完整实验报告；完成后回答迁移是否成功、冲突/预算是否解决、是否无依据降级、正常样本影响、额外轮触发/挽回次数、串并行情况、是否建议合入 main；遇运行错误/系统退化/修复失败先报告。

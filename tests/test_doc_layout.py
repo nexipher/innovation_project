@@ -18,7 +18,7 @@ import pytest
 from config import PROJECT_ROOT
 
 ROOT_DOCS = {"README.md", "plan.md", "claude_operation_log.md", "KNOWN_ISSUES.md",
-             "EXPERIMENT_REVIEW.md"}
+             "EXPERIMENT_REVIEW.md", "DEEP_STRATEGY_REVIEW.md"}
 LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 SKIP_DIRS = {".git", "archive", "__pycache__", "dataset", "traces", "logs",
              "calibration", "sft_data", "experts", "mllm", "state_machine",
@@ -47,7 +47,7 @@ class TestTheRootKeepsFourDocuments:
                    and os.path.isfile(os.path.join(PROJECT_ROOT, name))}
         assert present == ROOT_DOCS, (
             f"根目录多出/缺少文档：{sorted(present ^ ROOT_DOCS)}；"
-            "根目录只保留四份日常文档与 EXPERIMENT_REVIEW.md，"
+            "根目录只保留四份日常文档、EXPERIMENT_REVIEW.md 与 DEEP_STRATEGY_REVIEW.md，"
             "其余文档按用途放 docs/design、docs/development 或 docs/archive")
 
     def test_the_design_and_development_documents_are_where_they_moved_to(self):
