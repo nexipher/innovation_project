@@ -1301,7 +1301,7 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 
 ### AI.1 本轮已验证
 - 两目标状态（overall_truth/local_editing）按真实对话顺序恢复，4可观测状态 + `evidence_sufficiency=unknown` 分离；10原因码+5上层类别+细分亚原因；空间角色/候选归属/请求区测量/bbox关系/语义扩展/强候选未采纳/双非强/疑似区域错位均为 `audit_only`。
-- 回放一致性 0 差异，audit_notes=0，conversation 无审计字段，PIM reliability 无伪造；离线成本 ~7ms/图，审计体积约 +140KB/图（+41%原 record，D1+A 合计 36.6MB，未来建议紧凑存储）。
+- 回放一致性 0 差异，audit_notes=0，conversation 无审计字段，PIM reliability 无伪造；离线成本 ~7ms/图，审计体积约 +140KB/图（+41%原 record，D1+A 合计 36.6MB，未来建议紧凑存储）；专项8 passed、全量 pytest 2025 passed/6 skipped（基线2017+新增8）。
 - 核心规模：D1/A 总体正确 49/60、162/200，局部 37/60、130/200；首调 TruFor 的 15/260 全部从未测 PROBE 即结案（D1 1 FP，历史 9e37 双错）；局部弃权 17/60、41/200 全为模型主动且已测量，剩余 PIM 可用 13/17、28/41；未编辑局部弃权 12/42、35/140；过度保守疑似 10/17、31/41；实际 PIM 调用仅 7/60、22/200（共享缓存双专家齐备却非实际调用）；未调用真编辑缓存命中 63/70（仅潜在）；当前空间 finding 41（疑点36/fact3/explained2，无 clear_fact_error），历史补充10 finding 验证混引能力。
 
 ### AI.2 保留问题清单（按影响样本/效果/成本，完整见 REPORT §8）

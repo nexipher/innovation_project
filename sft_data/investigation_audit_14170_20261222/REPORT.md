@@ -275,5 +275,5 @@
   - `python scripts/analyze_investigation_audit_14170.py`
   - `python scripts/validate_investigation_audit_14170.py`
   - `python -m pytest -q tests/test_investigation_audit_14170.py`
-- 测试：专项 8 passed；全量 `pytest -q` 见 `claude_operation_log.md` 最终提交记录（2025 passed, 6 skipped；无失败/无新增未跟踪产物）。
+- 测试：专项 `pytest -q tests/test_investigation_audit_14170.py` **8 passed**；全量 `pytest -q` **2025 passed, 6 skipped, 2 warnings in 83.95s**（退出码 0；基线 2017 + 新增 8；实验目录实现快照中的测试以 `.py.snapshot` 保存避免重复收集）。
 - 源码与结果提交/推送在分支 `codex/deep-investigation-audit`；未合并 main；未修改 fast/deep 策略；未启用阶段分离；未新增模型反馈/评测/SFT/新200图。
