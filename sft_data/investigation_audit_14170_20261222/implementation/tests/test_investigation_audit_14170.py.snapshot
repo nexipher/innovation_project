@@ -416,3 +416,226 @@ def test_offline_audit_marks_missing_information_without_back_inference():
     assert aud["investigation_state"]["unmatched_evidence_tokens"] == ["E-x"]
     assert aud["abstention_reasons"]["local"]["primary_reason"] in (
         "unmeasured", "other")
+
+
+def test_feedback_kind_uses_message_source_and_structured_records():
+    from state_machine.investigation_audit import (
+        ACTIONABLE_FEEDBACK_KINDS, _feedback_kind,
+    )
+    normal_state = (
+        "[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-x）\n"
+        "结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决..."
+        "局部问题只能由局部能力工具的测量回答。]"
+    )
+    k = _feedback_kind(normal_state)
+    assert k == "investigation_state_note"
+    assert k not in ACTIONABLE_FEEDBACK_KINDS
+    assert _feedback_kind(
+        "[System: 局部证据复核提示：当前局部工具已返回对齐的原图/异常图...]"
+    ) == "evidence_interpretation_hint"
+    assert _feedback_kind(
+        "[System: 深判局部证据提示：本次 `trufor` ...]"
+    ) == "evidence_interpretation_hint"
+    merged = (
+        "[System: LAST CHECK（同一份结案的复核意见）\n"
+        "LAST CHECK（深判结案一致性复核）：...证据覆盖检查..."
+    )
+    assert _feedback_kind(merged) == "last_check_merged"
+    assert _feedback_kind(
+        "[System: LAST CHECK（深判证据覆盖复核）：...]"
+    ) == "last_check_coverage"
+    assert _feedback_kind(
+        "[System: LAST CHECK（深判局部结案复核）：...]"
+    ) == "last_check_local_closing"
+    assert _feedback_kind(
+        "[System: LAST CHECK（深判未知复核）：...]",
+        metadata={"last_check_checks": [
+            {"turn": 3, "kind": "candidate_exclusion"}]}, turn=3
+    ) == "last_check_candidate_exclusion"
+    assert _feedback_kind(
+        "[System: 结案前检查：你的结案以“trufor 尚未调用/未测量”作为主要"
+        "原因，但该工具仍在本次会话中可用...]"
+    ) == "closing_gap_feedback"
+    assert _feedback_kind(
+        "[System: 最终裁决一致性校验（优先）：当前正式裁决写 ..."
+    ) == "validation_feedback"
+    assert _feedback_kind(
+        "[System: 输出格式错误 — 未闭合标签"
+    ) == "format_correction_feedback"
+    assert _feedback_kind(
+        "[System: 工具 `trufor` 执行失败（timeout）"
+    ) == "tool_failure_feedback"
+    assert _feedback_kind(
+        "[System: 本次会话不提供 pim。可用工具：probe。]"
+    ) == "unavailable_tool_feedback"
+    assert _feedback_kind(
+        "[System: 工具 `probe` 已在本会话对整图测量过，重复调用被跳过]"
+    ) == "duplicate_call_feedback"
+
+
+def _audit_trace(conversation, evidence_chain, final_verdict=None,
+                 extra_metadata=None):
+    metadata = {
+        "tool_bindings": {
+            "probe": {"expert": "probe_dino_expert",
+                      "capability": "whole_image_origin"},
+            "trufor": {"expert": "trufor_expert",
+                       "capability": "local_manipulation"},
+            "pim": {"expert": "pim_expert",
+                    "capability": "local_manipulation"},
+        },
+        "available_tools": ["probe", "pim", "trufor"],
+        "halting_reason": "model_concluded",
+        "model_turn_count": sum(1 for m in conversation if m.get("from") == "gpt"),
+        "expert_call_count": sum(
+            1 for t in evidence_chain if t.get("status") != "failed"),
+        "failed_tool_calls": [],
+    }
+    if extra_metadata:
+        metadata.update(extra_metadata)
+    trace = {
+        "conversations": conversation,
+        "evidence_chain": evidence_chain,
+        "metadata": metadata,
+        "final_verdict": final_verdict or {
+            "verdict": "Fake", "local_manipulation": "Tampered",
+            "verdict_status": "model_concluded", "report": ""},
+    }
+    return audit_from_trace(trace)
+
+
+def _tok(tool):
+    source = {"probe": "probe_dino_expert", "trufor": "trufor_expert",
+              "pim": "pim_expert"}[tool]
+    cap = ("whole_image_origin" if tool == "probe"
+           else "local_manipulation")
+    return {"evidence_id": f"E-{tool}", "source": source, "call_id": tool,
+            "capability": cap, "status": "measured",
+            "raw_metric": 0.9 if tool != "trufor" else 0.95,
+            "candidate_regions": []}
+
+
+def test_call_attribution_is_unified_for_trufor_and_pim():
+    conv = [
+        {"from": "user", "value": "<image> 请分析"},
+        {"from": "gpt", "value": "<planning>先看整体</planning><call_probe></call_probe>"},
+        {"from": "user", "value": json.dumps(_tok("probe"))},
+        {"from": "user", "value": (
+            "[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-probe）\n"
+            "结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决...]")},
+        {"from": "gpt", "value": (
+            "<planning>检查局部</planning><reasoning>局部仍缺测量</reasoning>"
+            "<call_trufor></call_trufor>")},
+        {"from": "user", "value": json.dumps(_tok("trufor"))},
+        {"from": "user", "value": (
+            "[System: 本会话状态 —— 已执行的专家/工具：\n  - trufor（E-trufor）\n"
+            "结案前检查：先看哪些问题已有有效测量、哪些仍未解决。]")},
+        {"from": "user", "value": (
+            "[System: 局部证据复核提示：如果你在同一区域看到具体疑点，"
+            "可以调用另一位局部专家复核：`pim`。]")},
+        {"from": "user", "value": (
+            "[System: 深判局部证据提示：本次 `trufor` 返回主要候选 c1。]")},
+        {"from": "gpt", "value": (
+            "<planning>需要第二局部意见</planning>"
+            "<call_pim></call_pim>")},
+        {"from": "user", "value": json.dumps(_tok("pim"))},
+        {"from": "user", "value": (
+            "[System: 本会话状态 —— 已执行的专家/工具：\n  - pim（E-pim）\n"
+            "结案前检查：先看哪些问题已有有效测量、哪些仍未解决。]")},
+        {"from": "gpt", "value": (
+            "<reasoning>证据充分</reasoning><verdict>"
+            + json.dumps({"verdict": "Fake", "local_manipulation": "Tampered",
+                          "suspicious_regions": [], "report": "ok"})
+            + "</verdict>")},
+    ]
+    audit = _audit_trace(conv, [_tok("probe"), _tok("trufor"), _tok("pim")])
+    reqs = [e for e in audit["investigation_events"]
+            if e["kind"] == "expert_request"]
+    assert [e["trigger"] for e in reqs] == [
+        "first_call", "proactive_investigation", "proactive_investigation"]
+    assert reqs[2]["pim_call_role"] == "proactive_review"
+    assert all(e["request_status"] == "executed" for e in reqs)
+    fb_kinds = [e["feedback_kind"] for e in audit["investigation_events"]
+                if e["kind"] == "feedback"]
+    assert "closing_gap_feedback" not in fb_kinds
+    assert fb_kinds.count("investigation_state_note") == 3
+    assert fb_kinds.count("evidence_interpretation_hint") == 2
+
+
+def test_call_attribution_last_check_post_verdict_and_correction():
+    verdict = ("<reasoning>暂定</reasoning><verdict>"
+               + json.dumps({"verdict": "Uncertain",
+                             "local_manipulation": "Uncertain",
+                             "suspicious_regions": [], "report": "uncertain"})
+               + "</verdict>")
+    # --- LAST CHECK triggered retest + post-verdict autonomous call ---
+    conv = [
+        {"from": "user", "value": "<image>"},
+        {"from": "gpt", "value": "<planning>整体</planning><call_probe></call_probe>"},
+        {"from": "user", "value": json.dumps(_tok("probe"))},
+        {"from": "gpt", "value": verdict},
+        {"from": "user", "value": (
+            "[System: LAST CHECK（深判证据覆盖复核）：局部未测量，请先输出"
+            "一个局部 <call_x> 再结案。]")},
+        {"from": "gpt", "value": "<planning>补测</planning><call_trufor></call_trufor>"},
+        {"from": "user", "value": json.dumps(_tok("trufor"))},
+        {"from": "user", "value": (
+            "[System: 本会话状态 —— 已执行的专家/工具：\n  - trufor（E-trufor）\n"
+            "结案前检查：先看哪些问题已有有效测量、哪些仍未解决。]")},
+        {"from": "gpt", "value": "<planning>自主复核</planning><call_pim></call_pim>"},
+        {"from": "user", "value": json.dumps(_tok("pim"))},
+    ]
+    audit = _audit_trace(conv, [_tok("probe"), _tok("trufor"), _tok("pim")])
+    reqs = [e for e in audit["investigation_events"]
+            if e["kind"] == "expert_request"]
+    assert [e["trigger"] for e in reqs] == [
+        "first_call", "last_check_retest", "post_verdict_autonomous"]
+    assert reqs[2]["pim_call_role"] == "post_verdict_review"
+    assert reqs[1]["executed"] and reqs[2]["executed"]
+
+    # --- correction retest (output format feedback) ---
+    conv_corr = [
+        {"from": "user", "value": "<image>"},
+        {"from": "gpt", "value": "<planning>整体</planning><call_probe></call_probe>"},
+        {"from": "user", "value": json.dumps(_tok("probe"))},
+        {"from": "gpt", "value": verdict},
+        {"from": "user", "value": "[System: 输出格式错误 — 缺少闭合标签"},
+        {"from": "gpt", "value": "<planning>补测</planning><call_trufor></call_trufor>"},
+        {"from": "user", "value": json.dumps(_tok("trufor"))},
+    ]
+    audit_corr = _audit_trace(conv_corr, [_tok("probe"), _tok("trufor")])
+    corr_reqs = [e for e in audit_corr["investigation_events"]
+                 if e["kind"] == "expert_request"]
+    assert corr_reqs[1]["trigger"] == "correction_retest"
+    assert corr_reqs[1]["call_attribution"] == "correction_triggered"
+
+
+def test_request_outcome_distinguishes_executed_duplicate_unavailable_unexecuted():
+    conv = [
+        {"from": "user", "value": "<image>"},
+        # illustrative tags inside planning/reasoning are not requests
+        {"from": "gpt", "value": (
+            "<planning>示例 <call_pim></call_pim></planning>"
+            "<reasoning>示意 <call_probe></call_probe></reasoning>"
+            "<call_trufor></call_trufor>")},
+        {"from": "user", "value": json.dumps(_tok("trufor"))},
+        {"from": "gpt", "value": "<planning>重复</planning><call_trufor></call_trufor>"},
+        {"from": "gpt", "value": "<planning>不提供</planning><call_extra_tool></call_extra_tool>"},
+        {"from": "gpt", "value": "<planning>未执行</planning><call_pim></call_pim>"},
+    ]
+    audit = _audit_trace(
+        conv, [_tok("trufor")],
+        extra_metadata={"available_tools": ["probe", "pim", "trufor", "extra_tool"]})
+    events = audit["investigation_events"]
+    reqs = [e for e in events if e["kind"] == "expert_request"]
+    assert len(reqs) == 2  # only trufor and pim; illustrative/notserved not requests
+    assert [e["tool"] for e in reqs] == ["trufor", "pim"]
+    assert reqs[0]["request_status"] == "executed"
+    assert reqs[1]["request_status"] == "unexecuted"
+    assert any(e["kind"] == "duplicate_call_skipped" for e in events)
+    assert any(e["kind"] == "unavailable_tool_request" for e in events)
+    ts = audit["investigation_state"]["timeline_summary"]
+    assert ts["request_status_counts"]["executed"] == 1
+    assert ts["request_status_counts"]["unexecuted"] == 1
+    assert ts["duplicate_calls_skipped"] == 1
+    assert ts["unavailable_tool_requests"] == 1

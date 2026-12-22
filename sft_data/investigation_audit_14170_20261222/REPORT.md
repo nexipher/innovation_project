@@ -15,7 +15,7 @@
 | `state_machine/investigation_state.py` | 只读跟踪两目标（overall_truth / local_editing）：4 个可观测状态（unmeasured / measured / measurement_failure / tool_unavailable，另加 status_detail 细分）、`evidence_sufficiency="unknown"` 与测量状态分开、已调用专家/剩余可用专家、候选区域快照、事件/轮次/终止；保留历史 `InvestigationTracker` 接口，但不参与控制器决策。 |
 | `state_machine/abstention_reasons.py` | 继承 10 个原因码，新增 5 个上层类别与 12 个细分子类/亚原因；区分总体/局部；记录客观证据旁证、原始模型文本、系统执行异常发生 vs 导致弃权、主/次原因；仅从执行状态+模型显式文本/空间事实归类，不从分数推断动机；无文本线索时记 unknown/other。 |
 | `state_machine/spatial_evidence_audit.py` | `audit_only` 空间证据事实审计：MLLM 疑似区域、TruFor/PIM 自有候选（归属/候选ID/bbox/响应/可靠性/证据ID；PIM reliability 恒为 null）、请求区测量、最终 suspicious_regions；IoU/交叠比例/面积/包含/分离关系；语义扩展锚点；强候选未采纳、双非强同区采纳、请求区低响应 vs 独立高响应、请求区混合响应、疑似区域错位、低响应声称区等 finding；复用主分支 `_structured_region_citation_findings`/`_same_region_citation_findings` 并统一为 audit status（clear_fact_error / suspected_issue / reasonable_explanation / neutral_fact）。 |
-| `state_machine/investigation_audit.py` | 按真实对话/事件顺序从 conversations + model_calls + evidence_chain + final_verdict 回放：模型轮次、格式重试、首次真实 verdict 请求（当前主分支无 `finish_investigation`，以此作为第一次结案尝试）、专家请求（first_call / proactive / passive / post_feedback；PIM first_call / proactive_review / passive_review / post_verdict_review / requested_bbox）、每次专家返回前后快照、LAST CHECK/校验/格式/证据检查/工具失败反馈、终止；生成 `investigation_state`、`investigation_targets`、`investigation_events`、`first_verdict_attempt`、`abstention_reasons`、`spatial_evidence_audit`、`evidence_audit`。 |
+| `state_machine/investigation_audit.py` | 按真实对话/事件顺序从 conversations + model_calls + evidence_chain + final_verdict 回放：模型轮次、格式重试、首次真实 verdict 请求（当前主分支无 `finish_investigation`，以此作为第一次结案尝试）、专家请求统一归因（first_call / proactive_investigation / post_verdict_autonomous / last_check_retest / correction_retest / unknown_attribution；PIM 对应 first_call / proactive_review / post_verdict_review / passive_review / unknown，另含 requested_bbox）、请求状态（requested/executed/failed/unexecuted/duplicate_skipped/unavailable）、每次专家返回前后快照、反馈分类（investigation_state_note / evidence_interpretation_hint / LAST CHECK 各子类 / validation_feedback / format_correction_feedback / tool_failure_feedback / unavailable_tool_feedback / duplicate_call_feedback / 真实 closing_gap_feedback）、终止；生成 `investigation_state`、`investigation_targets`、`investigation_events`、`first_verdict_attempt`、`abstention_reasons`、`spatial_evidence_audit`、`evidence_audit`。 |
 | `state_machine/controller.py` | 仅在独立 synthesis 完成后、`finalize_sft` 前调用只读审计，外层 try/except；字段写入 trace `counters`/`metadata` 与 `run()` 返回结果（与 `final_verdict` 并列，**不写入 `final_verdict`**），不写入 conversation/prompt、不参与 action/min budget/closing。 |
 | `scripts/run_perf_14156.py` | 将审计字段复制进未来 records（`investigation_state/targets/events/first_verdict_attempt/abstention_reasons/spatial_evidence_audit/evidence_audit`）。 |
 | `tests/test_investigation_audit_14170.py` | 8 项专项测试：两目标/四状态/unknown 充分性、只读 snapshot/默认服务工具、上层类别/子原因/unknown、系统执行发生 vs 导致、空间角色/关系/语义扩展/采纳 finding、请求区低响应/独立高响应/双非强、运行时审计只读且 trace 回放一致、缺失信息不回溯推断。 |
@@ -68,9 +68,15 @@
 | 指标 | D1 60 | A 200 | 补充历史8 |
 |---|---|---|---|
 | 专家请求总次数 | 123 | 411 | 23 |
-| first_call / proactive / passive / post_feedback | 60 / 0 / 63 / 0 | 200 / 0 / 211 / 0 | 8 / 12 / 3 / 0 |
-| 其中 LAST CHECK 触发 | 60（48.8% 请求） | 198（48.2%） | 3 |
-| feedback：LAST CHECK / 校验 / 格式 / closing_gap / 工具失败 / 证据检查 | 97 / 1 / 0 / 123 / 0 / 2 | 344 / 0 / 0 / 411 / 0 / 6 | 11 / 2 / 0 / 0 / 0 / 3 |
+| first_call | 60 | 200 | 8 |
+| 模型自主追加（首次 verdict 前 / 之后无反馈） | 1 / 2（合计 3） | 4 / 9（合计 13） | 9 / 3（合计 12） |
+| LAST CHECK 后补测（last_check_retest） | 60（48.8% 请求） | 198（48.2%） | 3 |
+| 证据校验/格式/工具等纠错后补测（correction_retest） | 0 | 0 | 0 |
+| 无法确定来源（unknown_attribution） | 0 | 0 | 0 |
+| 请求执行结果（executed / failed / unexecuted） | 123 / 0 / 0 | 411 / 0 / 0 | 23 / 0 / 0 |
+| 重复跳过 / 不可用工具请求 | 0 / 0 | 1 / 0 | 1 / 0 |
+| feedback：LAST CHECK / 标签一致性 / 格式 / 真实 closing_gap / 工具失败 / 证据检查 | 97 / 1 / 4 / 0 / 0 / 2 | 344 / 0 / 9 / 0 / 0 / 6 | 11 / 2 / 2 / 0 / 0 / 3 |
+| 信息性提示：常规调查状态 / 证据解释提示 / 其他 | 123 / 127 / 3 | 411 / 422 / 6 | 0 / 24 / 37 |
 | 格式重试记录（均最终恢复，无格式失败弃权） | 8 图（8 次） | 22 图（22 次） | 0 |
 | 最终仍未完成且有剩余工具 | 0 | 0 | 0 |
 | 首裁→最终总体改变 / 其中正确化增益 | 3 / 3 | 25 / 21 | 1 / 0 |
@@ -78,12 +84,38 @@
 | 首裁→最终总体转移 | Fake→Fake30、Real→Real21、Uncertain→Uncertain6、Uncertain→Fake2、Real→Fake1 | Fake→Fake86、Real→Real73、Uncertain→Uncertain16、Uncertain→Fake10、Uncertain→Real7、Real→Fake8 | Fake→Fake5、Uncertain→Uncertain2、Uncertain→Fake1 |
 | 首裁→最终局部转移 | Uncertain→Not16、Uncertain→Uncertain16、Uncertain→Tampered8、Not→Not13、Tampered→Tampered5、Tampered→Not1、Not→Uncertain1 | Uncertain→Not68、Uncertain→Uncertain37、Not→Not45、Uncertain→Tampered25、Tampered→Tampered17、Not→Tampered3、Tampered→Uncertain1、Tampered→Not1、Not→Uncertain3 | Uncertain→Uncertain4、Tampered→Tampered3、Tampered→Uncertain1 |
 | 两个目标均已测后仍追加的专家调用 | 7（全部为 PIM 二次复测） | 22（全部为 PIM；1 主动、21 被动） | 4 |
-| duplicate_call_skipped | 0 | 0 | 0 |
+| duplicate_call_skipped | 0 | 1（eb_gen_043_letter_style_painting__edited 的重复 probe 请求） | 1 |
 | 超过两目标已测后的其他过调查 | 0 | 0 | 0 |
 
 - **提前结案**：首裁尝试几乎普遍早于局部测量（55/60、186/200），且 15/60、56/200 在局部未测时给出了明确局部标签（Not tampered/Tampered），随后由 LAST CHECK/证据覆盖反馈纠正。当前 main 的反馈机制把绝大多数拉回正确测量路径（最终局部已测 100%），但仍有 15/260 因 first_tool=TruFor 绕过 PROBE。
-- **过度调查**：无重复调用、无两目标已测后继续测其他能力；7/22 次“两目标已测后追加”全部是 PIM 第二局部专家复测（其中历史/当前有 1 次 proactive，其余 passive），属于第二意见而非重复工具，不应简单计为浪费；但其收益有限（见 §6）。
+- **过度调查**：仅 1 次重复请求被跳过（A 200，eb_gen_043_letter_style_painting__edited），无两目标已测后继续测其他能力；7/22 次“两目标已测后追加”全部是 PIM 第二局部专家复测（按修正后归因：D1 passive_review 5 + post_verdict_review 2；A passive_review 12 + proactive_review 1 + post_verdict_review 9），属于第二意见而非重复工具，不应简单计为浪费；但其收益有限（见 §6）。
 - **改变与增益**：首裁→最终局部改变明显（D1 26/60、A 101/200），多数由 Uncertain→Not tampered / Uncertain→Tampered 的正确化带来（D1 +21、A +74 正确化）；总体 D1 仅 3 次改变均正确化（均为 Uncertain/Real→Fake），A 25 次改变中 21 次正确化。注意“增益”按真值判定，不表示推理过程必然更优。
+
+### 3.3 §14.171 审计归因修复（只读口径；不改变模型/工具/裁决行为）
+
+- **修复问题**：`controller.py` 常规状态提示 `[System: 本会话状态 —— 已执行的专家/工具：... 结案前检查：先看哪些问题已有有效测量...]` 中的“结案前检查”被旧 `_feedback_kind` 误判为 `closing_gap_feedback`，导致每次常规工具返回后的状态提示都成为 pending 被动反馈，下一次专家请求被误记为 `passive_review`。同时 PIM 角色的 `proactive_review` 可能来自独立旧逻辑，与普通专家 trigger 口径不一致。
+- **修复方式**：先按消息来源前缀/结构化模板区分常规工具返回、证据解释提示（局部证据复核提示/深判/快判局部证据提示/复核后候选核对提示）、常规调查状态（本会话状态）、LAST CHECK 正式复核各子类、标签一致性校验、格式纠错、工具失败/不可用/重复反馈、真实 closing_gap（`你的结案以…尚未调用/未测量`）；LAST CHECK 子类优先按模板标题，缺失时回退 `metadata.last_check_checks` 结构化记录；仅为真实 actionable 反馈设置 pending。普通专家请求与 PIM 调用共用 `_call_trigger`：`first_call` / `proactive_investigation`（首次 verdict 前无真实反馈）/ `post_verdict_autonomous`（首次 verdict 后无真实反馈）/ `last_check_retest` / `correction_retest` / `unknown_attribution`；PIM 角色由同一 trigger 映射。请求事件新增 `request_status`（requested→executed/failed/unexecuted；另记 duplicate_skipped/unavailable），解析器仅在顶层动作解析失败时回退且剥离 planning/reasoning/verdict 块，避免把说明性 `<call_x>` 当实际调用。
+- **修复前后统计变化（D1 60 / A 200）**：
+
+| 指标 | D1 修复前 → 修复后 | A 修复前 → 修复后 |
+|---|---|---|
+| 普通专家 trigger：first / proactive(pre) / last_check_retest / post_verdict_autonomous / correction / unknown | 60/0/60/0/0/0（旧 passive 63）→ 60/1/60/2/0/0 | 200/0/198/0/0/0（旧 passive 211）→ 200/4/198/9/0/0 |
+| 反馈：closing_gap_feedback | 123 → **0**（真实 closing_gap 0 条；原 123 条均为常规调查状态误判） | 411 → **0**（真实 closing_gap 0 条；原 411 条均为常规调查状态误判） |
+| 反馈：常规调查状态 / 证据解释提示 | 0 / 0 → **123 / 127** | 0 / 0 → **411 / 422** |
+| 反馈：LAST CHECK 总数（含 merged/coverage/local_closing/candidate_exclusion/closing_consistency/closing_gap/spatial） | 97（不变） | 344（不变） |
+| PIM 角色（实际调用） | passive_review 7 → **passive_review 5 + post_verdict_review 2** | passive_review 21 + proactive_review 1 → **passive_review 12 + proactive_review 1 + post_verdict_review 9** |
+| 请求执行状态 executed / failed / unexecuted | 123 / 0 / 0（不变） | 411 / 0 / 0（不变） |
+
+- **重点样本逐图核对（真实事件顺序）**：
+
+| 样本 | 修复前 | 修复后 | 真实事件顺序说明 |
+|---|---|---|---|
+| AutoSplice `69949` edited（A） | trufor trigger=passive_review；turn1/2 正常状态被记为 closing_gap_feedback | trufor trigger=**proactive_investigation**；反馈为 investigation_state_note + 2×evidence_interpretation_hint | turn1 probe→常规状态；turn2 模型在首次正式 verdict 前自主追加 trufor（无真实复核反馈）→证据→常规状态+2 提示→turn3 首次 verdict Fake/Tampered→turn3 后 LAST CHECK coverage；请求状态 executed |
+| EditBench `073_dog` original（A） | trufor trigger=passive_review；PIM trigger=passive_review 但 pim_call_role=proactive_review（自相矛盾）；3 条状态误记 closing_gap | trufor/PIM trigger=**proactive_investigation**（PIM role=**proactive_review**）；状态为 3×investigation_state_note + 3×evidence_interpretation_hint；LAST CHECK candidate_exclusion；结论字段检查 format_correction_feedback | turn1 probe→状态；turn2 自主 trufor→状态+提示；turn3 自主 PIM（首次 verdict 前）→状态+提示；turn4 首次 verdict Uncertain/Not tampered→LAST CHECK 候选排除→turn5 重写→turn6 certainty 字段修正；3/3 请求 executed |
+| EditBench `117_letter` original（A） | trufor trigger=passive_review；turn1/2 状态误记 closing_gap | trufor trigger=**proactive_investigation**；状态为 investigation_state_note + 2×evidence_interpretation_hint；LAST CHECK local_closing 在首次 verdict 之后 | turn1 probe→状态；turn2 自主 trufor→状态+2 提示→turn3 首次 verdict Fake/Tampered→LAST CHECK local_closing→turn4 重写；2/2 executed |
+| EditBench `016_letter` edited（D1） | trufor trigger=passive_review；turn1/2 状态误记 closing_gap | trufor trigger=**proactive_investigation**；状态为 investigation_state_note + 2×evidence_interpretation_hint；LAST CHECK local_closing 在首次 verdict 之后 | turn1 probe→状态；turn2 自主 trufor→状态+2 提示→turn3 首次 verdict Fake/Tampered→LAST CHECK local_closing→turn4 重写；2/2 executed |
+
+- **口径统一**：旧报告“主动补测为 0”与“PIM 存在主动复核”的矛盾已消除：主动归因现在包含首次 verdict 前自主追加与首次 verdict 后无真实反馈的自主追加（D1 合计 3、A 合计 13；其中 PIM 分别 2/9 次 post_verdict/被动 5/12 等），普通专家与 PIM 使用同一 trigger 映射；仅真实 LAST CHECK/纠错反馈触发被动归因。
 
 ## 4. 六.2 弃权原因、细分与合理性
 
@@ -149,7 +181,7 @@
 - **共享缓存 vs 实际调用（必须区分）**：
   - 共享缓存中 D1 60/60、A 200/200 均同时存在 TruFor 与 PIM 预计算结果（`shared_cache_both_experts_measured` 100%）；这仅代表离线缓存齐备，**不等于 Agent 实际调用/获得双专家证据**。
   - Agent 实际调用：D1 PIM 7/60、TruFor 60/60、实际双专家 7/60；A PIM 22/200、TruFor 200/200、实际双专家 22/200。
-  - PIM 调用角色：D1 全部 7 次 passive_review；A 21 passive_review、1 proactive_review；请求 bbox 记录 D1 1/7、A 2/22（其余请求 region 未显式给 bbox）。无 first_call PIM。补充历史 §14.155 焦点 8 图全部调用 PIM（proactive_review 5、post_verdict_review 3；显式 requested_bbox 4/8），仅用于验证审计字段可恢复历史事件（含“先 PIM 审查后首次正式 verdict”的阶段分离旧流程），不代表当前 main 行为。
+  - PIM 调用角色（§14.171 修复后统一归因）：D1 passive_review 5、post_verdict_review 2（无 proactive/first_call）；A passive_review 12、proactive_review 1、post_verdict_review 9（无 first_call）；请求 bbox 记录 D1 1/7、A 2/22（其余请求 region 未显式给 bbox）。补充历史 §14.155 焦点 8 图全部调用 PIM（proactive_review 5、post_verdict_review 3；显式 requested_bbox 4/8），仅用于验证审计字段可恢复历史事件（含“先 PIM 审查后首次正式 verdict”的阶段分离旧流程），不代表当前 main 行为。
 - **实际调用分类（D1 7 + A 22 = 29 次；仅作相关性分类，无充分反事实，不归因因果）**：
 
 | 分类 | D1 | A | 说明 |

@@ -1313,3 +1313,14 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 
 ### AI.3 后续（仅记录/不实施）
 按 REPORT §9 排序：首调/全局测量门禁 → 可见调查状态/结案依据（prompt 先行、再 SFT）→ PIM定向自主复核（带反事实）→ 空间引用可见事实 → SFT难例/专家校准。模型可见状态设计（白名单紧凑状态块、默认关闭、A/B评测、不注入真值/原始审计JSON）见 REPORT §10；本轮未实现。
+
+## AJ. §14.171 数据准备与 §14.170 审计归因修复（2026-12-22，分支 `codex/deep-investigation-audit`，未合 main）
+
+### AJ.1 数据集准备与库存（当前持有子集，不代表官方全量）
+- SHA256SUMS 5 zip 全部通过；pilot50.zip SHA256 符合；解压后 `/root/autodl-tmp` 可用约26G（88%），新增数据/上传zip/校验文件/pilot50 已加入 `.gitignore`（不跟踪）。
+- 新增库存：FakeFlickr 1000独立source/3000基础图/6000编辑图/23 TAR/3000掩码/6000配对；DocTamper LMDB Testing30000+SCD18000+FCD2000=50000图-掩码对；OpenForensics Val 7308图/15345人脸标注（Fake10563,Real4782; 7299图含Fake,9仅Real）；CORD Parquet100图无掩码无真值（仅观察）；COVERAGE 100对TIFF(200图)+300掩码+4 MAT；pilot50 50图(46计分+4 CORD观察)31掩码, 2×25批。完整清单见 `sft_data/pilot50_cross_domain_14171_20261222/DATASET_INVENTORY.md`。
+- 未抽取正式新200图；原始数据保留原格式/压缩包不删不改。
+
+### AJ.2 审计归因修复
+- 修复常规状态提示含“结案前检查”被误判 `closing_gap_feedback` 导致普通专家被动归因；修复 PIM role 与普通 trigger 口径不一致；区分常规状态/证据解释提示/LAST CHECK/标签一致性/格式/工具失败/不可用/重复/真实 closing_gap；请求区分 executed/failed/unexecuted/duplicate_skipped/unavailable；忽略 planning/reasoning 内说明性 call 标签。
+- D1/A 重新统计：first/pre-autonomous/last_check/post-autonomous/correction/unknown D1 60/1/60/2/0/0、A 200/4/198/9/0/0；closing_gap误判123/411→0；PIM roles D1 passive5/post_verdict2，A passive12/proactive1/post_verdict9；旧报告“主动补测0”矛盾消除。专项12 passed；未改模型行为/策略/阈值。

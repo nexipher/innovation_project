@@ -399,6 +399,11 @@ def build_image_row(audit: dict, record: dict, sample: dict, audit_set: str,
     triggers = collections.Counter(str(e.get("trigger") or "unknown") for e in requests)
     feedback_kinds = collections.Counter(str(e.get("feedback_kind") or "unknown")
                                          for e in ev)
+    tl = ((audit.get("investigation_state") or {}).get("timeline_summary") or {})
+    request_trigger_counts = collections.Counter({
+        str(k): int(v) for k, v in (tl.get("request_trigger_counts") or {}).items()})
+    request_status_counts = collections.Counter({
+        str(k): int(v) for k, v in (tl.get("request_status_counts") or {}).items()})
     fva = audit.get("first_verdict_attempt") or {}
     fva_local_status = ((fva.get("local_investigation") or {}).get("status")
                         if fva else None)
@@ -532,11 +537,30 @@ def build_image_row(audit: dict, record: dict, sample: dict, audit_set: str,
                 and remaining_final.get("local"))),
         "requests_first_call_n": triggers.get("first_call", 0),
         "requests_proactive_n": triggers.get("proactive_investigation", 0),
-        "requests_passive_review_n": triggers.get("passive_review", 0),
-        "requests_post_feedback_n": triggers.get("post_feedback", 0),
-        "requests_last_check_triggered_n": sum(
-            1 for e in requests if any(str(k).startswith("last_check")
-                                       for k in (e.get("trigger_feedback_kinds") or []))),
+        "requests_proactive_pre_verdict_n": triggers.get(
+            "proactive_investigation", 0),
+        "requests_post_verdict_autonomous_n": triggers.get(
+            "post_verdict_autonomous", 0),
+        "requests_autonomous_total_n": (
+            triggers.get("proactive_investigation", 0)
+            + triggers.get("post_verdict_autonomous", 0)),
+        "requests_passive_review_n": (
+            triggers.get("last_check_retest", 0)
+            + triggers.get("correction_retest", 0)),
+        "requests_last_check_retest_n": triggers.get("last_check_retest", 0),
+        "requests_correction_retest_n": triggers.get("correction_retest", 0),
+        "requests_unknown_attribution_n": triggers.get("unknown_attribution", 0),
+        "requests_post_feedback_n": triggers.get("unknown_attribution", 0),
+        "requests_last_check_triggered_n": triggers.get("last_check_retest", 0),
+        "requests_executed_n": request_status_counts.get("executed", 0),
+        "requests_failed_n": request_status_counts.get("failed", 0),
+        "requests_unexecuted_n": request_status_counts.get("unexecuted", 0),
+        "unavailable_tool_requests_n": sum(
+            1 for e in events if e.get("kind") == "unavailable_tool_request"),
+        "request_trigger_counts_json": json.dumps(
+            dict(request_trigger_counts), ensure_ascii=False),
+        "request_status_counts_json": json.dumps(
+            dict(request_status_counts), ensure_ascii=False),
         "measurements_n": len(measurements),
         "failures_n": len(failures),
         "duplicate_calls_skipped_n": redundant_calls,
@@ -555,6 +579,25 @@ def build_image_row(audit: dict, record: dict, sample: dict, audit_set: str,
         "feedback_closing_gap_n": feedback_kinds.get("closing_gap_feedback", 0),
         "feedback_tool_failure_n": feedback_kinds.get("tool_failure_feedback", 0),
         "feedback_evidence_check_n": feedback_kinds.get("evidence_check_feedback", 0),
+        "feedback_investigation_state_n": feedback_kinds.get(
+            "investigation_state_note", 0),
+        "feedback_evidence_interpretation_n": feedback_kinds.get(
+            "evidence_interpretation_hint", 0),
+        "feedback_unavailable_tool_n": feedback_kinds.get(
+            "unavailable_tool_feedback", 0),
+        "feedback_duplicate_call_n": feedback_kinds.get(
+            "duplicate_call_feedback", 0),
+        "feedback_fast_real_review_n": feedback_kinds.get(
+            "fast_real_review_feedback", 0),
+        "feedback_other_n": sum(
+            v for k, v in feedback_kinds.items()
+            if k not in (
+                "validation_feedback", "format_correction_feedback",
+                "closing_gap_feedback", "tool_failure_feedback",
+                "evidence_check_feedback", "investigation_state_note",
+                "evidence_interpretation_hint", "unavailable_tool_feedback",
+                "duplicate_call_feedback", "fast_real_review_feedback")
+            and not k.startswith("last_check")),
         "feedback_kinds_json": json.dumps(dict(feedback_kinds), ensure_ascii=False),
         "overall_changed_first_to_final": overall_changed,
         "local_changed_first_to_final": local_changed,
@@ -949,6 +992,10 @@ def build_pim_row(audit: dict, record: dict, sample: dict, row_base: dict,
                     reason = "final local Not tampered after PIM measurement (correlational)"
     pim_role = pim_requests[-1].get("pim_call_role") if pim_requests else None
     pim_trigger = pim_requests[-1].get("trigger") if pim_requests else None
+    pim_request_status = (pim_requests[-1].get("request_status")
+                          if pim_requests else None)
+    pim_call_attribution = (pim_requests[-1].get("call_attribution")
+                            if pim_requests else None)
     req_bbox = None
     for r in pim_requests:
         if r.get("requested_bbox"):
@@ -967,6 +1014,8 @@ def build_pim_row(audit: dict, record: dict, sample: dict, row_base: dict,
         "pim_measurement_events": len(pim_measurements),
         "pim_call_role": pim_role,
         "pim_trigger": pim_trigger,
+        "pim_call_attribution": pim_call_attribution,
+        "pim_request_status": pim_request_status,
         "pim_requested_bbox": json.dumps(req_bbox, ensure_ascii=False) if req_bbox else None,
         "pim_evidence_id": (token or {}).get("evidence_id") if token else None,
         "pim_evidence_delivered": bool(token),
@@ -1025,8 +1074,29 @@ def summarize(rows: list[dict], abstention_flat: list[dict],
         r["final_unfinished_with_tools_remaining"] for r in rows)
     summary["requests_last_check_triggered"] = sum(
         r["requests_last_check_triggered_n"] for r in rows)
-    summary["requests_passive_review"] = sum(r["requests_passive_review_n"] for r in rows)
+    summary["requests_last_check_retest"] = sum(
+        r["requests_last_check_retest_n"] for r in rows)
+    summary["requests_passive_review"] = sum(
+        r["requests_passive_review_n"] for r in rows)
     summary["requests_proactive"] = sum(r["requests_proactive_n"] for r in rows)
+    summary["requests_proactive_pre_verdict"] = sum(
+        r["requests_proactive_pre_verdict_n"] for r in rows)
+    summary["requests_post_verdict_autonomous"] = sum(
+        r["requests_post_verdict_autonomous_n"] for r in rows)
+    summary["requests_autonomous_total"] = sum(
+        r["requests_autonomous_total_n"] for r in rows)
+    summary["requests_correction_retest"] = sum(
+        r["requests_correction_retest_n"] for r in rows)
+    summary["requests_unknown_attribution"] = sum(
+        r["requests_unknown_attribution_n"] for r in rows)
+    summary["requests_executed"] = sum(r["requests_executed_n"] for r in rows)
+    summary["requests_failed"] = sum(r["requests_failed_n"] for r in rows)
+    summary["requests_unexecuted"] = sum(
+        r["requests_unexecuted_n"] for r in rows)
+    summary["unavailable_tool_requests"] = sum(
+        r["unavailable_tool_requests_n"] for r in rows)
+    summary["duplicate_calls_skipped_events"] = sum(
+        r["duplicate_calls_skipped_n"] for r in rows)
     summary["requests_first_call"] = sum(r["requests_first_call_n"] for r in rows)
     summary["overall_changed_first_to_final"] = sum(
         r["overall_changed_first_to_final"] for r in rows)
@@ -1137,7 +1207,9 @@ def summarize(rows: list[dict], abstention_flat: list[dict],
         r["dataset"] for r in rows))
     summary["requests_total"] = sum(
         r["requests_first_call_n"] + r["requests_proactive_n"]
-        + r["requests_passive_review_n"] + r["requests_post_feedback_n"]
+        + r["requests_passive_review_n"]
+        + r["requests_post_verdict_autonomous_n"]
+        + r["requests_unknown_attribution_n"]
         for r in rows)
     summary["feedback_last_check_total"] = sum(
         r["feedback_last_check_n"] for r in rows)
@@ -1150,6 +1222,18 @@ def summarize(rows: list[dict], abstention_flat: list[dict],
         r["feedback_tool_failure_n"] for r in rows)
     summary["feedback_evidence_check_total"] = sum(
         r["feedback_evidence_check_n"] for r in rows)
+    summary["feedback_investigation_state_total"] = sum(
+        r["feedback_investigation_state_n"] for r in rows)
+    summary["feedback_evidence_interpretation_total"] = sum(
+        r["feedback_evidence_interpretation_n"] for r in rows)
+    summary["feedback_unavailable_tool_total"] = sum(
+        r["feedback_unavailable_tool_n"] for r in rows)
+    summary["feedback_duplicate_call_total"] = sum(
+        r["feedback_duplicate_call_n"] for r in rows)
+    summary["feedback_fast_real_review_total"] = sum(
+        r["feedback_fast_real_review_n"] for r in rows)
+    summary["feedback_other_total"] = sum(
+        r["feedback_other_n"] for r in rows)
     summary["first_verdict_global_measured_n"] = sum(
         1 for r in rows if r["first_verdict_present"]
         and r["first_verdict_global_status"] == "Measured")

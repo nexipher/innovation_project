@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+from collections import Counter
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from state_machine.abstention_reasons import classify_abstention_reasons
@@ -72,15 +73,21 @@ def _call_list_from_output(text: str, known_tools: Set[str]) -> List[Tuple[str, 
         if calls:
             for name in calls:
                 out.append((str(name), None))
-            return out
+        # A parsed top-level action is authoritative: a violation/unclosed
+        # output executes nothing and must not fall through to a regex scan.
+        return out
     except Exception:  # noqa: BLE001
         pass
-    # Fallback regex for simple traces/tests.
+    # Fallback for minimal traces/tests only: strip planning/reasoning/verdict
+    # bodies so illustrative tool tags there are not mistaken for real calls.
+    cleaned = re.sub(
+        r"<(planning|reasoning|verdict|report)\b[^>]*>.*?</\1>",
+        "", text or "", flags=re.I | re.S)
     out = []
-    for match in re.finditer(r"<call_([a-zA-Z0-9_]+)(?:\s*\[[^\]]*\])?>(.*?)</call_\1>", text or "", re.I):
+    for match in re.finditer(r"<call_([a-zA-Z0-9_]+)(?:\s*\[[^\]]*\])?>(.*?)</call_\1>",
+                             cleaned, re.I):
         out.append((match.group(1).lower(), match.group(2).strip() or None))
     return out
-
 
 def _normalize_tools_bindings(metadata: dict) -> Tuple[Dict[str, str], Dict[str, str], Set[str]]:
     bindings = metadata.get("tool_bindings") or {}
@@ -237,41 +244,172 @@ def _evidence_audit(evidence_tokens: Sequence[dict], final_verdict: dict) -> dic
     }
 
 
-def _feedback_kind(text: str) -> str:
+_LAST_CHECK_STRUCTURED_MAP = {
+    "coverage_review": "last_check_coverage",
+    "local_closing": "last_check_local_closing",
+    "candidate_exclusion": "last_check_candidate_exclusion",
+    "closing_consistency": "last_check_closing_consistency",
+    "closing_gap": "last_check_closing_gap",
+    "spatial_citation": "last_check_spatial_citation",
+    "merged": "last_check_merged",
+}
+INFORMATIONAL_FEEDBACK_KINDS = {
+    "investigation_state_note",
+    "evidence_interpretation_hint",
+    "policy_advisory_note",
+    "rewrite_format_note",
+    "termination_or_budget_note",
+    "other_system_note",
+}
+REVIEW_FEEDBACK_KINDS = {
+    "last_check_coverage", "last_check_local_closing",
+    "last_check_candidate_exclusion", "last_check_closing_consistency",
+    "last_check_closing_gap", "last_check_spatial_citation",
+    "last_check_merged", "last_check_other", "closing_gap_feedback",
+    "fast_real_review_feedback",
+}
+CORRECTION_FEEDBACK_KINDS = {
+    "validation_feedback", "evidence_check_feedback",
+    "format_correction_feedback", "tool_failure_feedback",
+    "unavailable_tool_feedback", "duplicate_call_feedback",
+    "duplicate_evidence_feedback", "policy_correction_feedback",
+}
+ACTIONABLE_FEEDBACK_KINDS = REVIEW_FEEDBACK_KINDS | CORRECTION_FEEDBACK_KINDS
+
+
+def _structured_last_check_kind(metadata: Optional[dict],
+                                turn: Optional[int]) -> Optional[str]:
+    if not isinstance(metadata, dict):
+        return None
+    checks = metadata.get("last_check_checks")
+    if not isinstance(checks, list):
+        return None
+    for item in reversed(checks):
+        if not isinstance(item, dict):
+            continue
+        if turn is not None and item.get("turn") not in (None, turn):
+            continue
+        mapped = _LAST_CHECK_STRUCTURED_MAP.get(str(item.get("kind") or ""))
+        if mapped:
+            return mapped
+    return None
+
+
+def _feedback_kind(text: str, metadata: Optional[dict] = None,
+                   turn: Optional[int] = None) -> str:
     value = str(text or "")
-    if "最终裁决一致性校验" in value:
+    stripped = value.lstrip()
+    head = stripped[:160]
+    if stripped.startswith("[System:"):
+        body = stripped[len("[System:"):].strip()
+    else:
+        body = stripped
+    body_head = body[:140]
+    # 1) Normal state / evidence-interpretation notes are not review triggers.
+    if body.startswith("本会话状态 —— 已执行的专家/工具"):
+        return "investigation_state_note"
+    if any(k in body_head for k in (
+            "局部证据复核提示", "深判局部证据提示", "快判局部证据提示",
+            "复核后候选核对提示")):
+        return "evidence_interpretation_hint"
+    if body.startswith("快判 Real 复核"):
+        return "fast_real_review_feedback"
+    # 2) Label-consistency validation is distinct from generic format repair.
+    if "最终裁决一致性校验" in body_head:
         return "validation_feedback"
-    if "LAST CHECK" in value:
-        if "局部结案复核" in value:
-            return "last_check_local_closing"
-        if "证据覆盖复核" in value:
-            return "last_check_coverage"
-        if "结案一致性复核" in value:
-            return "last_check_closing_consistency"
-        if "结案补测复核" in value:
-            return "last_check_closing_gap"
-        if "Not tampered 候选复核" in value:
-            return "last_check_candidate_exclusion"
-        if "空间引用" in value:
-            return "last_check_spatial_citation"
-        if "同一份结案的复核意见" in value:
+    # 3) Formal LAST CHECK review (including merged multi-review notes).
+    if "LAST CHECK" in body_head:
+        m = re.search(r"LAST CHECK（([^）]+)）", body)
+        label = m.group(1) if m else ""
+        if "同一份结案" in label or "合并" in label:
             return "last_check_merged"
-        return "last_check_other"
-    if "输出格式错误" in value or "协议要求每轮只有一个动作" in value:
-        return "format_correction_feedback"
-    if ("你的结论引用了" in value or "证据覆盖检查" in value
-            or "结构化候选/证据引用" in value or "同区证据引用" in value
-            or "最终裁决证据检查" in value):
-        return "evidence_check_feedback"
-    if "工具 `" in value and "执行失败" in value:
-        return "tool_failure_feedback"
-    if "结案前检查" in value:
+        if "局部结案" in label:
+            return "last_check_local_closing"
+        if "证据覆盖" in label:
+            return "last_check_coverage"
+        if "结案一致性" in label:
+            return "last_check_closing_consistency"
+        if "结案补测" in label:
+            return "last_check_closing_gap"
+        if "Not tampered" in label or "候选复核" in label:
+            return "last_check_candidate_exclusion"
+        if "空间引用" in label:
+            return "last_check_spatial_citation"
+        structured = _structured_last_check_kind(metadata, turn)
+        return structured or "last_check_other"
+    # 4) Real closing-gap review when LAST CHECK is disabled: the controller
+    # title is "结案前检查：你的结案以…尚未调用/未测量…".  The normal state
+    # note also contains "结案前检查：先看…" and was already classified above.
+    if ("你的结案以" in body and ("尚未调用/未测量" in body
+                                 or "未调用/未测量" in body)):
         return "closing_gap_feedback"
-    if any(k in value for k in ("局部证据复核提示", "深判局部证据提示", "本会话状态",
-                                "复核后候选核对提示", "快判 Real 复核")):
-        return "evidence_or_state_note"
+    if body_head.startswith("证据覆盖检查"):
+        return "evidence_check_feedback"
+    if ("你的结论引用了" in body_head or "结构化候选/证据引用" in body_head
+            or "同区证据引用" in body_head
+            or "最终裁决证据检查" in body_head):
+        return "evidence_check_feedback"
+    # 5) Output/protocol/format corrections.
+    if any(k in body for k in (
+            "输出格式错误", "输出位置错误", "协议要求每轮只有一个动作",
+            "<verdict> 中的 verdict 必须是", "本轮复核只允许重写裁决",
+            "最终裁决一致性校验轮只接受", "结论字段检查",
+            "certainty 与总体标签不一致")):
+        return "format_correction_feedback"
+    if body.startswith("结案输出格式：本轮只重写裁决"):
+        return "rewrite_format_note"
+    # 6) Tool execution outcomes.
+    if "工具 `" in body and "执行失败" in body:
+        return "tool_failure_feedback"
+    if "本次会话不提供" in body:
+        return "unavailable_tool_feedback"
+    if "已在本会话对整图测量过" in body:
+        return "duplicate_call_feedback"
+    if "本次调用返回的证据与已有的" in body:
+        return "duplicate_evidence_feedback"
+    # 7) Policy / termination notes.
+    if "你的结论与当前校准后验不一致" in body:
+        return "policy_correction_feedback"
+    if "策略的参考估计" in body:
+        return "policy_advisory_note"
+    if any(k in body_head for k in (
+            "取证资源（Budget）已耗尽", "法证证据出现强冲突",
+            "取证预算已耗尽", "会话因", "连续多轮", "你已连续")):
+        return "termination_or_budget_note"
     return "other_system_note"
 
+
+def _call_trigger(*, total_executed_calls: int, first_verdict_seen: bool,
+                  trigger_feedback: Sequence[str]) -> str:
+    if total_executed_calls == 0:
+        return "first_call"
+    if trigger_feedback:
+        kinds = set(str(k) for k in trigger_feedback)
+        if kinds & REVIEW_FEEDBACK_KINDS:
+            return "last_check_retest"
+        if kinds & CORRECTION_FEEDBACK_KINDS:
+            return "correction_retest"
+        return "unknown_attribution"
+    if not first_verdict_seen:
+        return "proactive_investigation"
+    return "post_verdict_autonomous"
+
+
+def _pim_role(tool: str, *, trigger: str,
+              first_verdict_seen: bool) -> Optional[str]:
+    if str(tool or "").lower() != "pim":
+        return None
+    if trigger == "first_call":
+        return "first_call"
+    if trigger == "proactive_investigation":
+        return "proactive_review"
+    if trigger == "post_verdict_autonomous":
+        return "post_verdict_review"
+    if trigger in ("last_check_retest", "correction_retest"):
+        return "passive_review"
+    if trigger == "unknown_attribution":
+        return "unknown"
+    return "post_verdict_review" if first_verdict_seen else "proactive_review"
 
 def _model_call_attempts(model_calls: Sequence[dict]) -> Tuple[List[dict], List[dict]]:
     valid = []
@@ -343,26 +481,6 @@ def _call_id_for(tool: str, served: Dict[str, str], source_to_call: Dict[str, st
     return name
 
 
-def _pim_role(tool: str, *, previous_pim_calls: int,
-              previous_local_calls: int, total_calls_so_far: int,
-              first_verdict_seen: bool, last_feedback_kind: Optional[str],
-              pending_feedback_for_next_turn: Optional[str]) -> Optional[str]:
-    if str(tool or "").lower() != "pim":
-        return None
-    trigger = pending_feedback_for_next_turn or last_feedback_kind
-    if total_calls_so_far == 0:
-        return "first_call"
-    if not first_verdict_seen:
-        return "proactive_review"
-    if trigger and (trigger.startswith("last_check")
-                    or trigger.startswith("validation")
-                    or trigger.startswith("evidence_check")
-                    or trigger.startswith("format")
-                    or trigger.startswith("closing_gap")):
-        return "passive_review"
-    return "post_verdict_review"
-
-
 def build_investigation_audit(
     *,
     conversation: Sequence[dict],
@@ -418,12 +536,29 @@ def build_investigation_audit(
         events.append(event)
         return event
 
+    def match_request_outcome(*, source: str, call_id: str, status: str,
+                              execution_seq: int, execution_turn: Any):
+        for rec in reversed(pending_requests):
+            if rec.get("matched"):
+                continue
+            if rec.get("source") == source or rec.get("tool") == call_id:
+                rec["matched"] = True
+                ev = rec["event"]
+                ev["request_status"] = status
+                ev["executed"] = bool(status == "executed")
+                ev["execution_outcome"] = status
+                ev["execution_event_seq"] = execution_seq
+                ev["execution_turn"] = execution_turn
+                return rec
+        return None
+
     valid_calls, invalid_calls = _model_call_attempts(model_calls)
     next_valid_idx = 0
     invalid_emitted: Set[int] = set()
     first_verdict_seen = False
     first_verdict_attempt = None
     pending_calls: List[dict] = []
+    pending_requests: List[dict] = []
     pending_feedback_for_turn: List[str] = []
     last_feedback_kind: Optional[str] = None
     total_executed_calls = 0
@@ -539,6 +674,7 @@ def build_investigation_audit(
                     add_event("unavailable_tool_request", current_turn,
                               tool=tool, requested_bbox=bbox,
                               state_before=state_before,
+                              request_status="unavailable", executed=False,
                               note="requested tool is not served in this session")
                     continue
                 if source in observed_measured_sources:
@@ -546,23 +682,16 @@ def build_investigation_audit(
                               tool=tool, source=source,
                               requested_bbox=bbox,
                               prior_evidence_id=observed_measured_sources.get(source),
-                              state_before=state_before)
+                              state_before=state_before,
+                              request_status="duplicate_skipped", executed=False)
                     continue
-                pim_role = _pim_role(
-                    call_id,
-                    previous_pim_calls=pim_calls_so_far,
-                    previous_local_calls=local_calls_so_far,
-                    total_calls_so_far=total_executed_calls,
+                trigger = _call_trigger(
+                    total_executed_calls=total_executed_calls,
                     first_verdict_seen=first_verdict_seen,
-                    last_feedback_kind=last_feedback_kind,
-                    pending_feedback_for_next_turn=(
-                        trigger_feedback[-1] if trigger_feedback else None))
-                # first_verdict_seen was just set if this output itself was a
-                # verdict; a call and verdict cannot coexist in one legal turn.
-                if parsed["action"] == "call":
-                    # If this is the first model output with a verdict already
-                    # seen earlier, keep true.
-                    pass
+                    trigger_feedback=trigger_feedback)
+                pim_role = _pim_role(
+                    call_id, trigger=trigger,
+                    first_verdict_seen=first_verdict_seen)
                 request = {
                     "tool": call_id,
                     "source": source,
@@ -572,21 +701,28 @@ def build_investigation_audit(
                     "reason_excerpt": _short_excerpt(
                         parsed["reasoning"], 500),
                     "trigger_feedback_kinds": trigger_feedback,
-                    "trigger": (
-                        "first_call" if total_executed_calls == 0 else
-                        "passive_review" if trigger_feedback and any(
-                            str(x).startswith(("last_check", "validation",
-                                               "evidence_check", "format",
-                                               "closing_gap"))
-                            for x in trigger_feedback) else
-                        "proactive_investigation" if total_executed_calls > 0 and not trigger_feedback else
-                        "post_feedback"),
+                    "trigger": trigger,
+                    "call_attribution": (
+                        "first_call" if trigger == "first_call" else
+                        "model_autonomous" if trigger in (
+                            "proactive_investigation",
+                            "post_verdict_autonomous") else
+                        "review_triggered" if trigger == "last_check_retest" else
+                        "correction_triggered" if trigger == "correction_retest" else
+                        "unknown"),
                     "pim_call_role": pim_role,
+                    "request_status": "requested",
+                    "executed": False,
                     "state_before": state_before,
                 }
                 pending_calls.append(request)
-                add_event("expert_request", current_turn,
-                          **copy.deepcopy(request))
+                req_event = add_event("expert_request", current_turn,
+                                      **copy.deepcopy(request))
+                pending_requests.append({
+                    "event": req_event, "tool": call_id, "source": source,
+                    "trigger": trigger, "pim_call_role": pim_role,
+                    "matched": False,
+                })
             # reset feedback context after using it
             if trigger_feedback:
                 last_feedback_kind = None
@@ -630,11 +766,16 @@ def build_investigation_audit(
                                   note=f"tracker_failure_error:{exc}")
                     total_executed_calls += 1
                     after = _minimal_snapshot(tracker, current_turn)
-                    add_event("expert_failure", current_turn,
-                              tool=call_id, source=source, evidence_id=evidence_id,
-                              failure_kind=token.get("failure_kind"),
-                              reason=token.get("reason"),
-                              state_before=before, state_after=after)
+                    fail_event = add_event(
+                        "expert_failure", current_turn,
+                        tool=call_id, source=source, evidence_id=evidence_id,
+                        failure_kind=token.get("failure_kind"),
+                        reason=token.get("reason"),
+                        state_before=before, state_after=after)
+                    match_request_outcome(
+                        source=source, call_id=call_id, status="failed",
+                        execution_seq=fail_event["seq"],
+                        execution_turn=current_turn)
                 else:
                     observed_measured_sources[source] = evidence_id
                     before = _minimal_snapshot(tracker, current_turn)
@@ -684,6 +825,9 @@ def build_investigation_audit(
                     }
                     event = add_event("expert_measurement", current_turn,
                                       **event_payload)
+                    matched_request = match_request_outcome(
+                        source=source, call_id=call_id, status="executed",
+                        execution_seq=event["seq"], execution_turn=current_turn)
                     if call_id == "pim":
                         pim_calls.append({
                             "evidence_id": evidence_id,
@@ -694,12 +838,24 @@ def build_investigation_audit(
                             "candidate_bboxes": event_payload["candidate_bboxes"],
                             "candidate_strong_flags": event_payload["candidate_strong_flags"],
                             "raw_metric": token.get("raw_metric"),
+                            "trigger": (matched_request or {}).get("trigger"),
+                            "pim_call_role": (matched_request or {}).get("pim_call_role"),
+                            "request_event_seq": (
+                                (matched_request or {}).get("event", {}).get("seq")),
                         })
                 continue
             # System feedback / informational note.
             if text.lstrip().startswith("[System:"):
-                kind = _feedback_kind(text)
+                kind = _feedback_kind(text, metadata=metadata,
+                                      turn=current_turn)
+                actionable = kind in ACTIONABLE_FEEDBACK_KINDS
+                feedback_role = (
+                    "review" if kind in REVIEW_FEEDBACK_KINDS else
+                    "correction" if kind in CORRECTION_FEEDBACK_KINDS else
+                    "informational")
                 add_event("feedback", current_turn, feedback_kind=kind,
+                          actionable_feedback=actionable,
+                          feedback_role=feedback_role,
                           text_excerpt=_short_excerpt(text, 900),
                           state_after=_minimal_snapshot(tracker, current_turn))
                 if kind == "tool_failure_feedback":
@@ -727,21 +883,36 @@ def build_investigation_audit(
                                       note=f"tracker_failure_error:{exc}")
                         total_executed_calls += 1
                         after = _minimal_snapshot(tracker, current_turn)
-                        add_event("expert_failure", current_turn,
-                                  tool=call_id, source=source,
-                                  evidence_id=fid,
-                                  failure_kind=failed_token.get("failure_kind"),
-                                  reason=failed_token.get("reason"),
-                                  source_note="failed token reconstructed from failure feedback note",
-                                  state_before=before, state_after=after)
-                if kind not in ("evidence_or_state_note", "other_system_note"):
+                        fail_event = add_event(
+                            "expert_failure", current_turn,
+                            tool=call_id, source=source,
+                            evidence_id=fid,
+                            failure_kind=failed_token.get("failure_kind"),
+                            reason=failed_token.get("reason"),
+                            source_note="failed token reconstructed from failure feedback note",
+                            state_before=before, state_after=after)
+                        match_request_outcome(
+                            source=source, call_id=call_id, status="failed",
+                            execution_seq=fail_event["seq"],
+                            execution_turn=current_turn)
+                if actionable:
                     pending_feedback_for_turn.append(kind)
                     last_feedback_kind = kind
                     if first_verdict_seen:
                         feedback_after_first_verdict.append({
                             "turn": current_turn, "kind": kind,
+                            "feedback_role": feedback_role,
                             "excerpt": _short_excerpt(text, 500)})
                 continue
+
+    # Any accepted model request that never produced an execution/failure
+    # outcome is recorded as unexecuted (never silently promoted).
+    for rec in pending_requests:
+        if not rec.get("matched"):
+            ev = rec["event"]
+            ev["request_status"] = "unexecuted"
+            ev["executed"] = False
+            ev["execution_outcome"] = "unexecuted"
 
     # Emit any remaining invalid attempts (e.g. no later valid gpt message).
     emit_invalid_until(None)
@@ -882,10 +1053,19 @@ def build_investigation_audit(
         ev for ev in events if ev["kind"] == "expert_request"
         and (first_verdict_attempt is None
              or ev.get("turn") <= first_verdict_attempt.get("turn"))]
+    request_events = [ev for ev in events if ev["kind"] == "expert_request"]
+    request_trigger_counts = Counter(
+        str(ev.get("trigger") or "unknown") for ev in request_events)
+    request_status_counts = Counter(
+        str(ev.get("request_status") or "unknown") for ev in request_events)
+    call_attribution_counts = Counter(
+        str(ev.get("call_attribution") or "unknown") for ev in request_events)
+    feedback_kind_counts = Counter(
+        str(ev.get("feedback_kind") or "unknown")
+        for ev in events if ev["kind"] == "feedback")
     last_check_triggered = [
-        ev for ev in events if ev["kind"] == "expert_request"
-        and any(str(k).startswith("last_check")
-                for k in (ev.get("trigger_feedback_kinds") or []))]
+        ev for ev in request_events
+        if ev.get("trigger") == "last_check_retest"]
     autonomous_extra = [
         ev for ev in events if ev["kind"] in (
             "expert_measurement", "expert_failure")
@@ -904,9 +1084,31 @@ def build_investigation_audit(
         "expert_requests": event_kinds.get("expert_request", 0),
         "expert_measurements": event_kinds.get("expert_measurement", 0),
         "expert_failures": event_kinds.get("expert_failure", 0),
+        "expert_requests_executed": request_status_counts.get("executed", 0),
+        "expert_requests_failed": request_status_counts.get("failed", 0),
+        "expert_requests_unexecuted": request_status_counts.get("unexecuted", 0),
+        "unavailable_tool_requests": event_kinds.get("unavailable_tool_request", 0),
+        "duplicate_calls_skipped": event_kinds.get("duplicate_call_skipped", 0),
+        "request_trigger_counts": dict(request_trigger_counts),
+        "request_status_counts": dict(request_status_counts),
+        "call_attribution_counts": dict(call_attribution_counts),
+        "requests_proactive_pre_verdict": request_trigger_counts.get(
+            "proactive_investigation", 0),
+        "requests_post_verdict_autonomous": request_trigger_counts.get(
+            "post_verdict_autonomous", 0),
+        "requests_autonomous_total": (
+            request_trigger_counts.get("proactive_investigation", 0)
+            + request_trigger_counts.get("post_verdict_autonomous", 0)),
+        "requests_last_check_retest": request_trigger_counts.get(
+            "last_check_retest", 0),
+        "requests_correction_retest": request_trigger_counts.get(
+            "correction_retest", 0),
+        "requests_unknown_attribution": request_trigger_counts.get(
+            "unknown_attribution", 0),
         "last_check_triggered_requests": len(last_check_triggered),
         "requests_before_first_verdict": len(requests_before_first_verdict),
         "post_first_call_executed_events": len(autonomous_extra),
+        "feedback_kind_counts": dict(feedback_kind_counts),
         "feedback_event_kinds": event_kinds,
         "pim_call_roles": [p.get("pim_call_role") for p in pim_calls],
         "pim_calls_n": len(pim_calls),
