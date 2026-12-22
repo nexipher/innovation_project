@@ -12251,3 +12251,32 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **专家/采纳/过程**：调用A/C/D=411/410/412（均2.055/2.050/2.060；H2 417/2.085、H1 532/2.660）；首调PROBE/TruFor A189/11、C193/7、D194/6，PIM全部第三位after_trufor（A22/C17/D18，H2 24，H1 134）。LAST CHECK触发A193/C191/D195，补测A186/C190/D192；格式重试/截断/重复/结构修复A22/22/22/0、C22/22/22/0、D18/18/18/0；证据非pass A6/C6/D4（failed4/4/3，pass_after2/2/1；finding kinds以unsupported_rule_threshold/fabricated_value/misattributed_value等阈值措辞/字段误报为主，残余问题记AF-1）；vvf=0、budget耗尽=0；独立synthesis完成A/C/D=200/200。强候选未采纳真编辑H2/A/C/D=7/6/9/8；TruFor高响应高可靠子集n57真编辑31检出A24/D23/C21/H2=22；双专家同区n109真编辑50检出A33/D28/C28/H2=31；PIM调用子集正确率低且H2 pre/post仅2局部改变/0 verdict改变。
 - **历史七组扩展**：单专家A_probe overall147、B_trufor local163(TP39/FP16，图级阈值口径非Agent裁决)、C_pim N/A；固定双D_fixed_dual overall161/local150(calls400均2)、固定三E_fixed_triple overall153/localTP43/FP38(calls600均3)、快判F_fast overall160；自主深判A/C/D相对PROBE总体提升(+15/+9/+13)，但局部准确率低于TruFor阈值规则/固定双（未编辑弃权35 vs12），相对固定三节省约31%调用且FP远低(10/13/8 vs38)但编辑召回较低(35/29/30 vs43)，vs快判总体增益有限（A+2、D持平、C/H1/H2低）而增加局部/定位/证据链/独立synthesis/拒答。
 - **交付与建议**：`sft_data/inference_acceleration_14166_20261221/` 已保存 README、原始清单/4批、`AD1_FIX.md`、`AD1_OFFLINE_REGRESSION.{md,json}`、A/C/D完整records/traces/perf/GPU、progress/stage_stats、`analysis/EXPERIMENT_REPORT.md`（9问回答）、`five_group_comparison.*`、`seven_group_extended.*`、`per_image.*`、`paired_stats.*`、`paired_changes_by_sample.csv`、`case_attribution_stats.json`、`behavior_adoption.*`、`performance_resources.*`、`cases.md`、`analysis_summary.json`；`run_config.json` execution completed。结论：正式科研评测首选A；若接受固定输出偏移D可作唯一可复现vLLM候选（2.06×），C仅日常开发探索（4.20×不可复现）；§14.163+AD-1建议带残余说明合并main（本轮未合，不切正式默认），vLLM仅可作可选默认关闭实验后端；后续优先强证据采纳/融合、未编辑局部弃权校准、定位、PIM门控与难例数据集。未做：合并main、切正式默认、新200图、§14.145–§14.155迁移、SFT。
+
+## §14.167 推理加速与 AD-1 修复合入 main 及正式推理运行配置（2026-12-22，main，完成）
+
+1. **合并范围与 Git 状态**：基于当前实验分支 `codex/deep-inference-acceleration` 最新提交 `a27f8a11`（包含 §14.160–§14.166 实验代码/记录、推理加速实现、AD-1 修复 `bb01f818` 及测试）与当时最新 `main` `da93ce5e`，在 main 上以 `--no-ff` 合并生成合并提交 **`e1ce50c5`**（`merge(plan-14.167): merge deep inference acceleration and AD-1 fixes into main`），无 PR。唯一冲突为 `claude_operation_log.md`：保留 main 侧 §14.143–§14.155 与 §14.160 回填补记，并完整保留分支侧 §14.160–§14.166 详细记录。保留原实验分支 `codex/deep-inference-acceleration`（本地/远端均未删除）。
+2. **正式推理运行配置**：新增/整理命名配置与统一启动入口（commit `e12c9366` + 文档）：
+   - `mllm/runtime_profiles.py`：保留 `default_serial`、`fast_batch_c6` 原参数不变；新增 `DEEP_PROFILES`/`resolve_deep_profile_name` 及 `deep_serial_a`（A）、`deep_vllm_c`（C）、`deep_vllm_d`（D）。A=`mode=deep, runtime=baseline, release_mode=per_sample, concurrency=1, prefix_cache=False`；C/D=`runtime=vllm_http, concurrency=4, vllm_version=0.35.0, vllm_bin=/root/autodl-tmp/vllm_env_14164/bin/vllm, enable_prefix_caching=True, attention_backend=FLASH_ATTN, max_model_len=65536, gpu_memory_utilization=0.78, max_num_seqs=4, max_num_batched_tokens=8192, limit_images=16, mm_processor_cache_gb=4.0, seed=0`，C `batch_invariant=False`（`VLLM_BATCH_INVARIANT=0`），D `batch_invariant=True`（`=1`）。
+   - `scripts/run_perf_14156.py`：`--profile` 仅允许 Transformers 侧 `default_serial`/`fast_batch_c6`/`deep_serial_a`；不传 profile 默认仍为原串行 `runtime=baseline/release_mode=per_sample/concurrency=1`，`--mode` 仍必需；`fast_batch_c6`（shared_batch/concurrency6）保持原配置。
+   - `scripts/run_vllm_14160.py`：新增显式 `--batch-invariant`/`--no-batch-invariant`（设置服务进程 `VLLM_BATCH_INVARIANT=1/0` 并记录 run_meta/server log）与 `--attention-backend`（正式配置用 `FLASH_ATTN`）；保留原默认行为与旧实验脚本兼容。
+   - 新增 `scripts/run_deep_profile.py`：正式深判 A/C/D 统一启动入口，支持 `--profile {A,C,D,deep_serial_a,deep_vllm_c,deep_vllm_d}`、`--samples/--out/--probe-cache/--cache-dir/--arm/--max-samples/--real-experts/--expert-reserve-gb/--dry-run` 等；仅导入标准库与纯配置，不导入 vLLM，未安装 vLLM 的环境仍可使用 A（`main.py` 默认入口/`deep_serial_a`）。新增 `docs/development/FORMAL_RUNTIME_CONFIG_14167.md` 并在根 `README.md` 记录正式命令；`tests/test_runtime_profiles_14167.py` 与更新后的 `tests/test_runtime_profiles_14159.py` 共13项通过。
+   - 三种配置与快判共享既有鉴伪策略、专家工具池、提示词、控制器、证据校验（含 AD-1）和独立 synthesis；未改提示词/调查流程/裁决逻辑；不迁入 §14.145–§14.155 策略改动。
+3. **实际启动命令（正式）**：
+   - 单图交互 A（默认，不变）：`FORENSIC_ALLOW_GPU=1 python main.py --image <image_path> --mllm qwen`
+   - 批处理 A：`FORENSIC_ALLOW_GPU=1 python scripts/run_deep_profile.py --profile A --samples <samples.json> --out <out_dir> --probe-cache <probe_cache.json> --cache-dir <baseline_cache_dir>`（等价 `scripts/run_perf_14156.py --profile deep_serial_a ...`；不传 profile 仍为原串行默认）
+   - C：`FORENSIC_ALLOW_GPU=1 python scripts/run_deep_profile.py --profile C --samples <samples.json> --out <out_dir> --probe-cache <probe_cache.json> --cache-dir <baseline_cache_dir>`（等价显式 `scripts/run_vllm_14160.py --mode deep --runtime vllm_http --concurrency 4 --vllm-bin /root/autodl-tmp/vllm_env_14164/bin/vllm ... --no-batch-invariant --attention-backend FLASH_ATTN --enable-prefix-caching ...`，详见正式配置文档）
+   - D：同 C 将 `--profile C` 改为 `--profile D` / `--no-batch-invariant` 改为 `--batch-invariant`
+   - 快判批量（保持现有）：`FORENSIC_ALLOW_GPU=1 python scripts/run_fast_batch_c6.py --samples <samples.json> --out <out_dir> --probe-cache <probe_cache.json> --cache-dir <baseline_cache_dir>`（`fast_batch_c6`：`shared_batch/concurrency=6` 不变；快判默认原始串行命令不变）
+4. **§14.166 正式对照结果记录（原200图复用，不重新评测）**：
+   - A：总体 162/200，局部检出 35/60，局部误报 10/140（基线1.00×）。
+   - C：总体 156/200，局部检出 29/60，局部误报 13/140，吞吐加速 4.20×。
+   - D：总体 160/200，局部检出 30/60，局部误报 8/140，吞吐加速 2.06×。
+   完整证据见 `sft_data/inference_acceleration_14166_20261221/analysis/EXPERIMENT_REPORT.md` 等。
+5. **AD-1 状态**：标记为 **已修复**（commit `bb01f818`，随分支合入 main `e1ce50c5`）：连续候选 ID、阈值比较与实测值区分、括号内候选作用域、跨分句专家归属；新增 `tests/test_engineering_fixes_14166.py` 与 §14.163 离线回归 30/30；合入后相关测试通过（见验证）。
+6. **保留的已知问题**：
+   1. 不同推理后端存在逐图裁决差异：A 与 D 有 27 张总体标签、74 张局部标签发生变化；BI 改善重复推理稳定性，但不保证与 Transformers 输出一致。
+   2. 加速配置下局部检出有所下降（C 29/60、D 30/60 vs A 35/60）。
+   3. 深判首调仍高度集中于 PROBE，PIM 主动调用率较低，局部强证据采纳仍有改善空间。
+   - 另按 §14.166 保留检查器阈值措辞类边界残余观察项（`KNOWN_ISSUES.md §AF-1`，非本轮改动）。
+7. **后续计划（仅记录，不执行）**：复盘 §14.145–§14.155 深判策略实验 → 优化自主调查与局部证据融合 → 新 200 图跨领域评测 → 冻结 SFT Base → 开展 SFT 和千图横向评测。
+8. **验收与边界**：合并前/后运行相关回归测试与完整测试；默认串行入口 `python main.py --help` 正常、A/C/D/快判启动入口 `--dry-run` 输出正确；复用 §14.166 结果未重跑任何批量评测。验证：专项 **116 passed**（profiles/AD-1/evidence/vLLM client/prefix cache），全量 `pytest -q` **2005 passed, 6 skipped, 2 warnings in 81.36s**（退出码0）；`py_compile` 通过。未合并 main 之外分支/未迁入 §14.145–§14.155、未调整提示词/调查流程/裁决逻辑、未开展新评测/SFT；`dataset/benchmark200_v2_preview.zip` 保持未跟踪未改动。完成后推送 main 并汇报合并提交/远端同步/测试结果/启动命令。
