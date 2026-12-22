@@ -1,0 +1,134 @@
+diff --git a/scripts/run_perf_14156.py b/scripts/run_perf_14156.py
+index 6923ef0e..c0d3b564 100644
+--- a/scripts/run_perf_14156.py
++++ b/scripts/run_perf_14156.py
+@@ -160,6 +160,13 @@ def _record_from_run(sample: dict, args, result: dict, trace_path: Path,
+         "last_check_checks": verdict.get("last_check_checks") or [],
+         "last_check_unresolved": verdict.get("last_check_unresolved"),
+         "candidate_adoption_audit_summary": (verdict.get("candidate_adoption_audit") or {}).get("summary") or {},
++        "investigation_state": verdict.get("investigation_state"),
++        "investigation_targets": verdict.get("investigation_targets"),
++        "investigation_events": verdict.get("investigation_events"),
++        "first_verdict_attempt": verdict.get("first_verdict_attempt"),
++        "abstention_reasons": verdict.get("abstention_reasons"),
++        "spatial_evidence_audit": verdict.get("spatial_evidence_audit"),
++        "evidence_audit": verdict.get("evidence_audit"),
+     }
+ 
+ 
+diff --git a/state_machine/controller.py b/state_machine/controller.py
+index 7b79db43..88d9a452 100644
+--- a/state_machine/controller.py
++++ b/state_machine/controller.py
+@@ -6396,6 +6396,78 @@ class ForensicStateMachine:
+                     bool(stats.get("truncated")) for stats in inv_gen),
+             }
+ 
++        # §14.170 read-only investigation-state, abstention-reason and spatial
++        # evidence audit.  Built only after the verdict and independent
++        # synthesis are final; never fed to prompts, tools or decisions.
++        investigation_audit = None
++        try:
++            from state_machine.investigation_audit import (
++                build_session_investigation_audit,
++            )
++            _audit_model_log = self._model_log()
++            _audit_metadata = {
++                "tool_bindings": {
++                    call_id: {
++                        "expert": source_name,
++                        "capability": self._capability_key(source_name),
++                    }
++                    for call_id, source_name in sorted(self._expert_by_call.items())
++                },
++                "available_tools": sorted(self._expert_by_call),
++                "available_experts": list(self._experts),
++                "request_mode": self._request_mode,
++                "halting_reason": halting_reason,
++                "model_turn_count": model_turn_count,
++                "expert_call_count": expert_call_count,
++                "protocol_violations": protocol_violations,
++                "format_failure_turns": format_failure_turns,
++                "invalid_action_turns": invalid_action_turns,
++                "failed_tool_calls": list(failed_tool_calls),
++                "last_check_unresolved": (final_verdict or {}).get(
++                    "last_check_unresolved") or [],
++                "verdict_validation_failed": bool(
++                    (final_verdict or {}).get("verdict_validation_failed")),
++            }
++            investigation_audit = build_session_investigation_audit(
++                conversation=conversation,
++                evidence_chain=evidence_chain,
++                model_calls=_audit_model_log.get("model_calls") or [],
++                final_verdict=final_verdict,
++                final_output=final_output,
++                capabilities=self._capabilities,
++                served_tools=dict(self._expert_by_call),
++                model_turn_count=model_turn_count,
++                expert_call_count=expert_call_count,
++                halting_reason=halting_reason,
++                request_mode=self._request_mode,
++                protocol_violations=protocol_violations,
++                format_failure_turns=format_failure_turns,
++                invalid_action_turns=invalid_action_turns,
++                failed_tool_calls=list(failed_tool_calls),
++                metadata=_audit_metadata,
++            )
++            if isinstance(final_verdict, dict):
++                for _audit_key in (
++                        "investigation_state", "investigation_targets",
++                        "investigation_events", "first_verdict_attempt",
++                        "abstention_reasons", "spatial_evidence_audit",
++                        "evidence_audit"):
++                    if _audit_key in investigation_audit:
++                        final_verdict[_audit_key] = copy.deepcopy(
++                            investigation_audit.get(_audit_key))
++                final_verdict["investigation_audit_schema"] = (
++                    investigation_audit.get("schema"))
++        except Exception as exc:  # noqa: BLE001
++            # Audit must never fail or alter a session.
++            investigation_audit = {
++                "schema": "investigation_audit/1",
++                "mode": "audit_only",
++                "error": f"{type(exc).__name__}: {exc}",
++            }
++            if isinstance(final_verdict, dict):
++                final_verdict["investigation_audit_error"] = (
++                    investigation_audit["error"])
++
+         # 6. Finalise SFT data with observable counters
+         v3_signals = None
+         if HALTING_POLICY == "v3":
+@@ -6466,6 +6538,17 @@ class ForensicStateMachine:
+             counters["candidate_adoption_audit"] = audit_payload
+             counters["review_action_permission_audit"] = final_verdict.get(
+                 "review_action_permission_audit")
++        if investigation_audit is not None:
++            counters["investigation_audit_schema"] = investigation_audit.get(
++                "schema")
++            for _audit_key in (
++                    "investigation_state", "investigation_targets",
++                    "investigation_events", "first_verdict_attempt",
++                    "abstention_reasons", "spatial_evidence_audit",
++                    "evidence_audit", "error"):
++                if _audit_key in investigation_audit:
++                    counters[_audit_key] = copy.deepcopy(
++                        investigation_audit.get(_audit_key))
+         self._logger.finalize_sft(
+             final_verdict, model_turn_count, halting_reason, counters=counters,
+             # 模型侧的原始记录：每次调用的提示原文与统计、被格式校验拒掉的尝试、
+@@ -6491,6 +6574,14 @@ class ForensicStateMachine:
+             "evidence_chain": evidence_chain,
+             "conversation": conversation,
+             "sft_data_path": sft_path,
++            **({ _audit_key: copy.deepcopy(investigation_audit.get(_audit_key))
++                 for _audit_key in (
++                     "investigation_state", "investigation_targets",
++                     "investigation_events", "first_verdict_attempt",
++                     "abstention_reasons", "spatial_evidence_audit",
++                     "evidence_audit")
++                 if investigation_audit is not None
++                 and _audit_key in investigation_audit}),
+             **({"independent_synthesis": final_verdict.get("independent_synthesis")}
+                if (final_verdict or {}).get("independent_synthesis") else {}),
+             **({"stage_timing": final_verdict.get("stage_timing")}
