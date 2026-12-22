@@ -3511,3 +3511,5 @@
 * **涉及/修改文件清单**：`scripts/analyze_pilot50_14171.py`、`scripts/render_pilot50_report_14171.py`（Created）、`scripts/build_pilot50_workbench_14171.py`、`sft_data/pilot50_cross_domain_14171_20261222/analysis/`、`REPORT.md`、`workbench/`、`pilot50_workbench_14171.zip`（云端忽略）、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`、`sft_data/investigation_audit_14170_20261222/implementation/`及重生成审计输出。
 * **验证状态**：分析与报告/工作台构建成功、工作台资产0缺失；`pytest -q tests/test_pilot50_14171.py tests/test_investigation_audit_14170.py` 16 passed；阶段5提交 `1864482f` 后全量 `pytest -q` **2033 passed, 6 skipped, 2 warnings in 67.97s**（退出码0）；不合并main、不改策略/权重/专家/控制器裁决。
 * **置信度或遗留待办（TODO）**：阶段5最终提交并推送 `codex/deep-investigation-audit`（云端zip路径已定），等待用户复核；不启动后续轮次。
+
+* **阶段5推送验证补记（2026-12-22 19:33 CST）**：`git push origin codex/deep-investigation-audit` 成功（`09bb990e..98675a0f`），`git ls-remote` 回读远端 HEAD = `98675a0f4b369b048152279d53098f17e18cfcba`，与本地一致。分支提交链：`5fbcf1ad`（任务1数据+审计修复）→`63380205`（A/B/C）→`9baea02b`（D）→`09bb990e`（E）→`1864482f`（最终分析/报告/工作台脚本/§14.170快照刷新）→`98675a0f`（测试结果与云端zip路径）。未合并 main，原始数据/受限图片/含原图工作台zip/压缩包均留云端未入Git，等待用户复核。
