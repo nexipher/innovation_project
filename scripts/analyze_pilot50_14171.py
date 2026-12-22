@@ -34,6 +34,7 @@ EXP = ROOT / "sft_data/pilot50_cross_domain_14171_20261222"
 TRUTH_PATH = EXP / "manifests/truth_50.json"
 INPUTS_PATH = EXP / "manifests/inputs_anon.json"
 PILOT_IMG_ROOT = ROOT / "dataset/pilot50"
+IMAGE_REL_ROOT = Path("dataset/pilot50")
 _inputs_by_global: dict = {}
 
 
@@ -273,9 +274,9 @@ def build_per_image(truth_list, inputs_by, groups, audits):
         # context without truth for audit eval
         row = {
             "sample_id": sid,
-            "image_path": str(Path("dataset/pilot50") / inputs_by[sid]["image"]),
+            "image_path": str(IMAGE_REL_ROOT / inputs_by[sid]["image"]),
             "path": str(PILOT_IMG_ROOT / inputs_by[sid]["image"]),
-            "mask_path": (str(Path("dataset/pilot50") / t["mask"])
+            "mask_path": (str(IMAGE_REL_ROOT / t["mask"])
                           if t.get("mask") else None),
             "dataset": t["dataset"],
             "source_id": t["source_id"],
@@ -1156,7 +1157,7 @@ def special_coverage(rows, groups, audits, det):
             for name in ("copy", "paste", "forged"):
                 masks[name] = _load_tif_mask(base / f"{src}{name}.tif", w, h)
             # Compute response distribution for B/C maps on copy/paste/forged/outside
-            image = cv2.imread(str(ROOT / "dataset/pilot50" / _inputs_by_global[sid]["image"]))
+            image = cv2.imread(str(PILOT_IMG_ROOT / _inputs_by_global[sid]["image"]))
             for method, rec_path in (
                     ("B", (groups["B"].get(sid, {}).get("trufor") or {}).get("map_cache_path")),
                     ("C", (groups["C"].get(sid, {}).get("pim") or {}).get("map_cache_path"))):
@@ -1962,7 +1963,7 @@ def main() -> int:
         out_rows.append(merged)
     _write_csv(out_dir / "per_image.csv", out_rows)
     summary = {
-        "schema": "pilot50_analysis_14171/1",
+        "schema": args.schema,
         "primary_n": sum(1 for r in rows if r.get("score_primary")),
         "cord_observation_n": sum(1 for r in rows if not r.get("score_primary")),
         "truth_counts": {

@@ -60,37 +60,39 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", choices=("D", "E"), required=True)
     ap.add_argument("--batches", default="batch1,batch2")
+    ap.add_argument("--exp-dir", type=Path, default=EXP)
     args = ap.parse_args()
+    exp = args.exp_dir.resolve()
     group_name = "D_fast" if args.group == "D" else "E_deep"
-    group_dir = EXP / group_name
+    group_dir = exp / group_name
     group_dir.mkdir(parents=True, exist_ok=True)
     progress_path = group_dir / "progress.jsonl"
     env = dict(os.environ)
     env["FORENSIC_ALLOW_GPU"] = "1"
     overall_t0 = time.perf_counter()
     for batch in [b.strip() for b in args.batches.split(",") if b.strip()]:
-        samples = EXP / "manifests" / f"samples_{batch}.json"
+        samples = exp / "manifests" / f"samples_{batch}.json"
         n_expected = len(json.loads(samples.read_text(encoding="utf-8"))["samples"])
         out = group_dir / batch
         out.mkdir(parents=True, exist_ok=True)
         if _batch_done(out, n_expected):
             print(f"[{args.group} {batch}] already done; skip", flush=True)
             continue
-        log_path = EXP / f"{group_name}_{batch}.log"
+        log_path = exp / f"{group_name}_{batch}.log"
         if args.group == "D":
             cmd = [
                 sys.executable, str(ROOT / "scripts/run_fast_batch_c6.py"),
                 "--samples", str(samples), "--out", str(out),
-                "--probe-cache", str(EXP / "expert_measurements/probe_cache.json"),
-                "--cache-dir", str(EXP / "cache"),
+                "--probe-cache", str(exp / "expert_measurements/probe_cache.json"),
+                "--cache-dir", str(exp / "cache"),
             ]
         else:
             cmd = [
                 sys.executable, str(ROOT / "scripts/run_deep_profile.py"),
                 "--profile", "D",
                 "--samples", str(samples), "--out", str(out),
-                "--probe-cache", str(EXP / "expert_measurements/probe_cache.json"),
-                "--cache-dir", str(EXP / "cache"),
+                "--probe-cache", str(exp / "expert_measurements/probe_cache.json"),
+                "--cache-dir", str(exp / "cache"),
             ]
         started_at = datetime.now().isoformat(timespec="seconds")
         t0 = time.perf_counter()

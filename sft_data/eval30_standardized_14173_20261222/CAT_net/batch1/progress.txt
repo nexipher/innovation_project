@@ -1,0 +1,83 @@
+# 2026-12-22T23:20:55 command: /root/miniconda3/bin/python /root/autodl-tmp/innovation_project/scripts/run_pilot50_catnet_14172.py --samples /root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/manifests/samples_batch1.json --out /root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/CAT_net/batch1 --image-root /root/autodl-tmp/innovation_project/dataset/eval30/images --schema eval30_catnet_run_14173/1
+/root/autodl-tmp/innovation_project/scripts/run_pilot50_catnet_14172.py:126: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  ckpt = torch.load(str(weights), map_location="cpu")
+/root/autodl-tmp/third_party/CAT-Net/Splicing/data/AbstractDataset.py:163: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at ../torch/csrc/utils/tensor_new.cpp:278.)
+  t_DCT_coef = torch.tensor(DCT_coef, dtype=torch.float)  # final (but used below)
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 1/11] bce101d0b203d10c67f1 peak=0.2338 high=0.0000 pre=0.204s inf=1.945s total=2.207s
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 2/11] 21c4c985d98c2851e44f peak=0.3078 high=0.0000 pre=0.079s inf=0.464s total=0.559s
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 3/11] 18fcfac2160b17ed493b peak=0.1206 high=0.0000 pre=0.317s inf=1.876s total=2.258s
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 4/11] 8fa83521e324c35ba147 peak=0.9622 high=0.0442 pre=0.135s inf=2.204s total=2.393s
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 5/11] d65c4d2827e6735fec67 peak=0.0950 high=0.0000 pre=0.059s inf=0.433s total=0.506s
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 6/11] b0b0e12a9c309b4da2cd peak=0.0471 high=0.0000 pre=0.171s inf=1.811s total=2.020s
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 7/11] 8f4d24a2978eca6e9c6c peak=0.6710 high=0.0006 pre=0.190s inf=2.146s total=2.378s
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 8/11] 779d011aa66b4a08b65e peak=0.5410 high=0.0002 pre=0.063s inf=0.612s total=0.693s
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 9/11] a91357475026afe0e455 peak=0.1206 high=0.0000 pre=0.319s inf=0.225s total=0.608s
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 10/11] e84a05f71de3d35bdc8e peak=0.6344 high=0.0020 pre=0.072s inf=0.030s total=0.120s
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:543: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x1 = F.upsample(x[1], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:544: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x2 = F.upsample(x[2], size=(x0_h, x0_w), mode='bilinear')
+/root/autodl-tmp/third_party/CAT-Net/lib/models/network_CAT.py:545: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  x3 = F.upsample(x[3], size=(x0_h, x0_w), mode='bilinear')
+[CAT-Net 11/11] 9b01b82a9ae23a2dae71 peak=0.3377 high=0.0000 pre=0.178s inf=1.852s total=2.067s
+done CAT-Net: 15/15 failures=0

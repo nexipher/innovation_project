@@ -370,6 +370,8 @@ def main() -> int:
     ap.add_argument("--probe-cache", type=Path, default=None)
     ap.add_argument("--force", action="store_true",
                     help="ignore existing records.jsonl and re-run this batch")
+    ap.add_argument("--schema", default="pilot50_expert_run_14171/1",
+                    help="run_meta schema label for this evaluation run")
     args = ap.parse_args()
     cache = setup_runtime_env(args.cache_dir)
     payload = _read_json(args.samples)
@@ -422,7 +424,7 @@ def main() -> int:
     _write_json(out / "records.json", all_records)
     _write_json(out / "failures.json", failures)
     _write_json(out / "run_meta.json", {
-        "schema": "pilot50_expert_run_14171/1",
+        "schema": args.schema,
         "group": args.group,
         "samples": str(args.samples),
         "n_requested": len(samples),

@@ -30,6 +30,8 @@ from eval200_14142_common import bbox_iou, mask_data  # noqa: E402
 PILOT_EXP = ROOT / "sft_data/pilot50_cross_domain_14171_20261222"
 EXP = ROOT / "sft_data/catnet_pilot50_14172_20261222"
 TRUTH_PATH = PILOT_EXP / "manifests/truth_50.json"
+DATASET_ROOT = ROOT / "dataset/pilot50"
+BASE_ANALYSIS_DIR = PILOT_EXP / "analysis"
 THRESHOLDS = (0.5, 0.75, 0.9)
 HIGH = 0.5
 METHOD_KEYS = ("TruFor", "PIM", "CAT-Net")
@@ -109,7 +111,7 @@ def _load_mask_for(truth: dict, h: int, w: int):
     rel = truth.get("mask")
     if not rel:
         return None
-    path = ROOT / "dataset/pilot50" / rel
+    path = DATASET_ROOT / rel
     if not path.exists():
         return None
     with Image.open(path) as im:
@@ -213,7 +215,7 @@ def _load_maps(truth_by, b_recs, c_recs, cat_recs):
         b_rec = (b_recs.get(sid) or {}).get("trufor") or {}
         c_rec = (c_recs.get(sid) or {}).get("pim") or {}
         cat_rec = (cat_recs.get(sid) or {}).get("catnet") or {}
-        image_path = ROOT / "dataset/pilot50" / "images" / f"{sid}.jpg"
+        image_path = DATASET_ROOT / "images" / f"{sid}.jpg"
         img = cv2.imread(str(image_path))
         if img is None:
             raise RuntimeError(f"image unreadable: {image_path}")
@@ -556,9 +558,10 @@ def _complementarity(rows, maps_by_sid):
     }
     # Read §14.171 Agent actual (E deep) and single-expert context, no re-run.
     try:
-        old = _read_json(PILOT_EXP / "analysis/summary.json")
+        old_summary_path = BASE_ANALYSIS_DIR / "summary.json"
+        old = _read_json(old_summary_path)
         out["agent_actual_context"] = {
-            "source": str((PILOT_EXP / "analysis/summary.json").relative_to(ROOT)),
+            "source": str(old_summary_path.relative_to(ROOT)) if old_summary_path.is_relative_to(ROOT) else str(old_summary_path),
             "E_deep_localization_all_edited": old["localization"]["E_deep"]["all_edited"],
             "E_deep_local_metrics": old["local"]["E_deep"],
             "B_trufor_local_metrics": old["local"]["B_trufor"],
@@ -610,7 +613,7 @@ def _cost(rows):
         "weights_size_mb": round(weights.stat().st_size / 1e6, 2) if weights.exists() else None,
     }
     # Existing TruFor/PIM costs from §14.171 records/meta (no re-run).
-    old_cost = _read_json(PILOT_EXP / "analysis/cost_metrics.json")
+    old_cost = _read_json(BASE_ANALYSIS_DIR / "cost_metrics.json")
     def old_entry(name, weight_path):
         x = old_cost.get(name) or {}
         wp = Path(weight_path)
@@ -837,10 +840,34 @@ def _special_analysis(rows, maps_by_sid):
 
 
 def main() -> int:
+    global PILOT_EXP, EXP, TRUTH_PATH, DATASET_ROOT, BASE_ANALYSIS_DIR
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=EXP / "analysis")
+    ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--base-exp", type=Path, default=None,
+                    help="experiment dir containing B/C records and base analysis summary")
+    ap.add_argument("--cat-exp", type=Path, default=None,
+                    help="experiment dir containing CAT_net/batch*/records.json")
+    ap.add_argument("--truth-path", type=Path, default=None)
+    ap.add_argument("--image-root", type=Path, default=None,
+                    help="dataset dir containing images/<sid>.jpg and masks/")
+    ap.add_argument("--base-analysis-dir", type=Path, default=None,
+                    help="directory containing base analyzer summary.json and cost_metrics.json")
     args = ap.parse_args()
-    out_dir = args.out
+    if args.base_exp is not None:
+        PILOT_EXP = args.base_exp.resolve()
+    if args.cat_exp is not None:
+        EXP = args.cat_exp.resolve()
+    if args.truth_path is not None:
+        TRUTH_PATH = args.truth_path.resolve()
+    else:
+        TRUTH_PATH = PILOT_EXP / "manifests/truth_50.json"
+    if args.image_root is not None:
+        DATASET_ROOT = args.image_root.resolve()
+    if args.base_analysis_dir is not None:
+        BASE_ANALYSIS_DIR = args.base_analysis_dir.resolve()
+    else:
+        BASE_ANALYSIS_DIR = PILOT_EXP / "analysis"
+    out_dir = args.out if args.out is not None else EXP / "analysis"
     out_dir.mkdir(parents=True, exist_ok=True)
     b_recs = _load_group_records("B_trufor")
     c_recs = _load_group_records("C_pim")

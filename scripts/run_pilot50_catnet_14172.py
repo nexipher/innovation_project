@@ -149,15 +149,20 @@ def _load_official_model(repo: Path, cfg_path: Path, weights: Path, device: str)
     return model, ckpt
 
 
-def _load_ordered_dataset(repo: Path, samples: list[dict]):
+def _load_ordered_dataset(repo: Path, samples: list[dict], image_root: Path | None = None):
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
     from Splicing.data.dataset_arbitrary import arbitrary
     # Official arbitrary dataset class; replace glob list with manifest order.
+    if image_root is not None:
+        glob_pattern = str(image_root / "*.jpg")
+    elif samples:
+        glob_pattern = str((ROOT / samples[0]["path"]).parent / "*.jpg")
+    else:
+        glob_pattern = str(ROOT / "dataset/pilot50/images/*.jpg")
     ds = arbitrary(crop_size=None, grid_crop=True,
                    blocks=("RGB", "DCTvol", "qtable"), DCT_channels=1,
-                   tamp_list=str(ROOT / "dataset/pilot50/images/*.jpg"),
-                   read_from_jpeg=True)
+                   tamp_list=glob_pattern, read_from_jpeg=True)
     ds.tamp_list = [str(ROOT / s["path"]) for s in samples]
     return ds
 
@@ -227,7 +232,7 @@ def run_batch(args) -> int:
             "epoch": ckpt.get("epoch") if isinstance(ckpt, dict) else None,
             "checkpoint_keys": list(ckpt.keys()) if isinstance(ckpt, dict) else None,
         }
-        ds = _load_ordered_dataset(repo, samples)
+        ds = _load_ordered_dataset(repo, samples, args.image_root)
         # map sample_id -> index in ds.tamp_list
         idx_by_sid = {s["sample_id"]: i for i, s in enumerate(samples)}
         progress_path = out / "progress.jsonl"
@@ -401,7 +406,7 @@ def run_batch(args) -> int:
     _write_json(out / "failures.json", failures)
     gpu_summary = gpu_finish() if gpu_finish else None
     run_meta = {
-        "schema": "pilot50_catnet_run_14172/1",
+        "schema": args.schema,
         "group": "F_catnet",
         "samples": str(args.samples),
         "n_requested": len(samples),
@@ -451,6 +456,8 @@ def main() -> int:
     ap.add_argument("--device", default=None)
     ap.add_argument("--cache-dir", type=Path, default=None)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--image-root", type=Path, default=None)
+    ap.add_argument("--schema", default="pilot50_catnet_run_14172/1")
     ap.add_argument("--no-gpu-monitor", action="store_true")
     args = ap.parse_args()
     args.gpu_monitor = not args.no_gpu_monitor
