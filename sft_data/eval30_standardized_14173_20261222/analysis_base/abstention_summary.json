@@ -1,0 +1,195 @@
+{
+  "overall": {
+    "total_abstain": 3,
+    "active_abstain": 3,
+    "system_failure": 0,
+    "primary_reason_counts": {
+      "other": 3
+    },
+    "subreason_counts": {
+      "unknown": 3
+    },
+    "upper_category_counts": {
+      "unknown": 3
+    },
+    "assessment_counts": {
+      "reasonable_abstention": 2,
+      "worth_further_investigation": 1
+    },
+    "cases": [
+      {
+        "group": "D_fast",
+        "sample_id": "9b01b82a9ae23a2dae71",
+        "dataset": "FFHQ-FM-Diffusion",
+        "truth_local": "Not tampered",
+        "truth_overall": "Real",
+        "local": null,
+        "verdict": "Uncertain",
+        "primary_reason": "other",
+        "upper_category": "unknown",
+        "subreasons": [
+          "unknown"
+        ],
+        "assessment": "reasonable_abstention",
+        "conflation": true,
+        "conservative": false,
+        "raw_excerpt": "probe 工具返回的 aigi_discriminator_score 为 0.3230，低于其阈值 0.5，方向为 Real，表明该图像更倾向于真实拍摄。该分数是模型对 AI 生成类的预测概率，未经本项目校准，但其在本项目验证集上的表现良好（AUROC 0.986），可作为参考。图像整体视觉上无明显 AI 生成痕迹或局部编辑迹象，且无任何局部测量工具（trufor/pim）已执行，因此无法确认是否存在局部内容添加、删除或替换。由于整图 AI 生成证据不足（低分），且无局部编辑证据支持 Fake，当前证据不足以支持总体 Fake，但亦无明确证据支持总体 Real。根据规则，当仅存在低整图生成分数且局部未测时，若局部测量可能改变结论，则应调用局部工具；但本例中，整图低分仅支持 Real 趋势，而局部未测无法排除编辑，因此需谨慎判断。由于无局部编辑证据支持 Fake，且整图生成分数低，当前证"
+      },
+      {
+        "group": "E_deep",
+        "sample_id": "b0b0e12a9c309b4da2cd",
+        "dataset": "FFHQ-FM-Diffusion",
+        "truth_local": "Not tampered",
+        "truth_overall": "Real",
+        "local": "Uncertain",
+        "verdict": "Uncertain",
+        "primary_reason": "other",
+        "upper_category": "unknown",
+        "subreasons": [
+          "unknown"
+        ],
+        "assessment": "reasonable_abstention",
+        "conflation": true,
+        "conservative": false,
+        "raw_excerpt": "整体结论为 Uncertain，因此 certainty 必须为 null。PROBE 低值支持整图 Real，但局部 TruFor 响应区域无可见结构解释，故整体结论为 Uncertain。\n工具状态：已测量 probe(E-12f5a9e0d3)、trufor(E-14d9348e0e)；失败 无；未调用 pim。 图像整体呈现自然拍摄特征，PROBE 低值支持真实，但局部 TruFor 响应区域无可见结构解释，故整体结论为 Uncertain。"
+      },
+      {
+        "group": "E_deep",
+        "sample_id": "1a4ee05b9cc22fbf8fff",
+        "dataset": "FFHQ-FM-GAN",
+        "truth_local": "Tampered",
+        "truth_overall": "Fake",
+        "local": "Uncertain",
+        "verdict": "Uncertain",
+        "primary_reason": "other",
+        "upper_category": "unknown",
+        "subreasons": [
+          "unknown"
+        ],
+        "assessment": "worth_further_investigation",
+        "conflation": true,
+        "conservative": false,
+        "raw_excerpt": "PROBE 已测量整图真伪，其原始分数为 0.00137，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱整图 AI 生成嫌疑。局部编辑方面，trufor 和 pim 均已测量。trufor 的主要候选 c1（bbox [361, 256, 969, 522]）响应 0.736（区域响应中等），同区可靠性 0.353（偏低），未达到强候选标准。pim 的主要候选 c1（bbox [517, 259, 981, 534]）响应 0.811（区域响应明显），但 PIM 无独立可靠性图，且其响应区域与 trufor 的 c1 有重叠（mask IoU 0.638），但未达到强候选标准。原图中该区域为四位女性的面部和上半身，无明显可见的局部编辑痕迹，且热区响应与原图内容无明显冲突。因此，局部编辑证据不足，无法支持 Tampered，但也不能排除局部编辑，故局部结论为 Uncertain"
+      }
+    ]
+  },
+  "local": {
+    "total_abstain": 5,
+    "active_abstain": 5,
+    "system_failure": 0,
+    "primary_reason_counts": {
+      "low_reliability": 3,
+      "other": 2
+    },
+    "subreason_counts": {
+      "high_response_low_reliability": 2,
+      "measured_but_ambiguous_nature": 3,
+      "unknown": 2,
+      "low_response_observed": 1
+    },
+    "upper_category_counts": {
+      "insufficient_evidence": 3,
+      "unknown": 2
+    },
+    "assessment_counts": {
+      "worth_further_investigation": 4,
+      "reasonable_abstention": 1
+    },
+    "cases": [
+      {
+        "group": "E_deep",
+        "sample_id": "46335ce8308880218dd4",
+        "dataset": "FFHQ-FM-GAN",
+        "truth_local": "Tampered",
+        "truth_overall": "Fake",
+        "local": "Uncertain",
+        "verdict": "Real",
+        "primary_reason": "low_reliability",
+        "upper_category": "insufficient_evidence",
+        "subreasons": [
+          "high_response_low_reliability",
+          "measured_but_ambiguous_nature"
+        ],
+        "assessment": "worth_further_investigation",
+        "conflation": false,
+        "conservative": false,
+        "raw_excerpt": "TruFor 返回的局部篡改检测分数为 0.5048，接近其诊断阈值，且其主要候选 c1（bbox [0, 64, 1000, 1000]）的区域响应明显（0.769），同区可靠性为中等（0.448）。该候选覆盖全图 42.9%，且在原图中可见内容（如人物面部、毕业帽、服装等）均无明显编辑痕迹或结构异常，无法解释该高响应。其他候选 c2、c3 响应较低，可靠性较高，但同样未见具体结构支持。由于该高响应区域无具体原图结构可解释，且可靠性中等，不足以支持局部 Tampered。PROBE 分数较低支持整体 Real，且无其他局部工具测量，因此局部编辑状态仍存疑。调用 pim 可能提供补充证据，但当前证据不足以支持局部 Tampered，且整体 verdict 为 Real，局部编辑状态应为 Uncertain。\n工具状态：已测量 probe(E-bcfb54270b)、trufor(E-da1"
+      },
+      {
+        "group": "E_deep",
+        "sample_id": "b0b0e12a9c309b4da2cd",
+        "dataset": "FFHQ-FM-Diffusion",
+        "truth_local": "Not tampered",
+        "truth_overall": "Real",
+        "local": "Uncertain",
+        "verdict": "Uncertain",
+        "primary_reason": "other",
+        "upper_category": "unknown",
+        "subreasons": [
+          "unknown"
+        ],
+        "assessment": "reasonable_abstention",
+        "conflation": true,
+        "conservative": true,
+        "raw_excerpt": "整体结论为 Uncertain，因此 certainty 必须为 null。PROBE 低值支持整图 Real，但局部 TruFor 响应区域无可见结构解释，故整体结论为 Uncertain。\n工具状态：已测量 probe(E-12f5a9e0d3)、trufor(E-14d9348e0e)；失败 无；未调用 pim。 图像整体呈现自然拍摄特征，PROBE 低值支持真实，但局部 TruFor 响应区域无可见结构解释，故整体结论为 Uncertain。"
+      },
+      {
+        "group": "E_deep",
+        "sample_id": "1a4ee05b9cc22fbf8fff",
+        "dataset": "FFHQ-FM-GAN",
+        "truth_local": "Tampered",
+        "truth_overall": "Fake",
+        "local": "Uncertain",
+        "verdict": "Uncertain",
+        "primary_reason": "other",
+        "upper_category": "unknown",
+        "subreasons": [
+          "unknown"
+        ],
+        "assessment": "worth_further_investigation",
+        "conflation": true,
+        "conservative": false,
+        "raw_excerpt": "PROBE 已测量整图真伪，其原始分数为 0.00137，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱整图 AI 生成嫌疑。局部编辑方面，trufor 和 pim 均已测量。trufor 的主要候选 c1（bbox [361, 256, 969, 522]）响应 0.736（区域响应中等），同区可靠性 0.353（偏低），未达到强候选标准。pim 的主要候选 c1（bbox [517, 259, 981, 534]）响应 0.811（区域响应明显），但 PIM 无独立可靠性图，且其响应区域与 trufor 的 c1 有重叠（mask IoU 0.638），但未达到强候选标准。原图中该区域为四位女性的面部和上半身，无明显可见的局部编辑痕迹，且热区响应与原图内容无明显冲突。因此，局部编辑证据不足，无法支持 Tampered，但也不能排除局部编辑，故局部结论为 Uncertain"
+      },
+      {
+        "group": "E_deep",
+        "sample_id": "779d011aa66b4a08b65e",
+        "dataset": "AIForge-Doc-v2",
+        "truth_local": "Tampered",
+        "truth_overall": "Fake",
+        "local": "Uncertain",
+        "verdict": "Real",
+        "primary_reason": "low_reliability",
+        "upper_category": "insufficient_evidence",
+        "subreasons": [
+          "high_response_low_reliability",
+          "measured_but_ambiguous_nature"
+        ],
+        "assessment": "worth_further_investigation",
+        "conflation": true,
+        "conservative": false,
+        "raw_excerpt": "TruFor（E-b42d86ab11）已测量，返回局部篡改检测分数 0.7530，高于诊断阈值，表明存在局部编辑候选。主要候选 c1 的响应值为 0.852（区域响应明显），同区可靠性为 0.554（中等），位于 [851, 422, 903, 740] 区域。该区域在原图中对应收据底部的“Store Policy”文字部分，内容为“No Refunds Store Credit Only...”等条款。该区域在原图中文字清晰、结构完整，无可见的编辑痕迹或不一致边缘。然而，TruFor 的高响应可能源于文字排版、印刷纹理或背景噪声，而非内容篡改。由于该区域无具体结构（如水印、logo、时间戳、边框或文字）能解释热区的位置和形状，且可靠性中等，不能排除局部编辑的可能性，但也不能确认存在编辑。因此，局部状态为 Uncertain。\n\n整图真伪方面，PROBE 分数为 0.3932，位于 [0"
+      },
+      {
+        "group": "E_deep",
+        "sample_id": "93dbae41f4867c44aeab",
+        "dataset": "AIForge-Doc-v2",
+        "truth_local": "Tampered",
+        "truth_overall": "Fake",
+        "local": "Uncertain",
+        "verdict": "Real",
+        "primary_reason": "low_reliability",
+        "upper_category": "insufficient_evidence",
+        "subreasons": [
+          "measured_but_ambiguous_nature",
+          "low_response_observed"
+        ],
+        "assessment": "worth_further_investigation",
+        "conflation": true,
+        "conservative": false,
+        "raw_excerpt": "TruFor 返回的局部篡改检测分数为 0.0623，远低于其诊断阈值，且其三个自有候选（c1、c2、c3）的平均响应均在 0.63–0.70 区间（区域响应中等），同区可靠性均在 0.39–0.49（中等偏低），未达到强候选标准（TruFor 强候选需响应≥0.75 且可靠性≥0.60）。候选区域（如 c1 的 [331, 503, 339, 590]）在原图中为表格字段的空白或勾选框区域，无可见内容篡改痕迹，且响应热区与表格结构（如文字、边框、勾选框）无明显重合或可解释性。因此，这些响应无法支持局部 Tampered，且无具体结构可解释热区，故局部编辑判断为 Uncertain。PROBE 低分支持整体为 Real，与局部 Uncertain 一致。PIM 尚未测量，但其无图级分数不等于无局部证据；若调用 PIM，其响应区域需结合原图内容判断，但当前无足够理由补测。现有证据足以支持整体"
+      }
+    ]
+  },
+  "cases": []
+}

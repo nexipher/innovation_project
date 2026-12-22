@@ -1896,10 +1896,31 @@ def _pim_evidence_rows(rows, groups, audits, det):
 
 
 def main() -> int:
+    global EXP, TRUTH_PATH, INPUTS_PATH, PILOT_IMG_ROOT, IMAGE_REL_ROOT
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=EXP / "analysis")
+    ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--exp-dir", type=Path, default=None)
+    ap.add_argument("--truth-path", type=Path, default=None)
+    ap.add_argument("--inputs-path", type=Path, default=None)
+    ap.add_argument("--image-root", type=Path, default=None)
+    ap.add_argument("--image-rel-root", type=Path, default=None)
+    ap.add_argument("--schema", default="pilot50_analysis_14171/1")
     args = ap.parse_args()
-    out_dir = args.out
+    if args.exp_dir is not None:
+        EXP = args.exp_dir.resolve()
+    if args.truth_path is not None:
+        TRUTH_PATH = args.truth_path.resolve()
+    else:
+        TRUTH_PATH = EXP / "manifests/truth_50.json"
+    if args.inputs_path is not None:
+        INPUTS_PATH = args.inputs_path.resolve()
+    else:
+        INPUTS_PATH = EXP / "manifests/inputs_anon.json"
+    if args.image_root is not None:
+        PILOT_IMG_ROOT = args.image_root.resolve()
+    if args.image_rel_root is not None:
+        IMAGE_REL_ROOT = args.image_rel_root
+    out_dir = args.out if args.out is not None else EXP / "analysis"
     out_dir.mkdir(parents=True, exist_ok=True)
     truth_list = _read_json(TRUTH_PATH)
     truth_by = {t["sample_id"]: t for t in truth_list}

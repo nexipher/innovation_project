@@ -1,0 +1,902 @@
+{
+  "bce101d0b203d10c67f1": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0014（外部判别器的原始输出，未经本地校准）。输入预处理：1024×1365 → pad to ≥336 → 20 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0014492941554635763,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0014492941554635763,
+    "metadata": {
+      "preprocess": "1024×1365 → pad to ≥336 → 20 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 20,
+      "mean_logit": -6.535228,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "21c4c985d98c2851e44f": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0025（外部判别器的原始输出，未经本地校准）。输入预处理：949×627 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.002460230840370059,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.002460230840370059,
+    "metadata": {
+      "preprocess": "949×627 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 6,
+      "mean_logit": -6.005037,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "8fa83521e324c35ba147": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0063（外部判别器的原始输出，未经本地校准）。输入预处理：591×1779 → pad to ≥336 → 12 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.00625971145927906,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.00625971145927906,
+    "metadata": {
+      "preprocess": "591×1779 → pad to ≥336 → 12 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 12,
+      "mean_logit": -5.067342,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "d65c4d2827e6735fec67": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0164（外部判别器的原始输出，未经本地校准）。输入预处理：564×846 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.01636068895459175,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.01636068895459175,
+    "metadata": {
+      "preprocess": "564×846 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 6,
+      "mean_logit": -4.096378,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "b0b0e12a9c309b4da2cd": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0001（外部判别器的原始输出，未经本地校准）。输入预处理：1024×1327 → pad to ≥336 → 16 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0001331033417955041,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0001331033417955041,
+    "metadata": {
+      "preprocess": "1024×1327 → pad to ≥336 → 16 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 16,
+      "mean_logit": -8.924252,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "8f4d24a2978eca6e9c6c": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0010（外部判别器的原始输出，未经本地校准）。输入预处理：1365×1024 → pad to ≥336 → 20 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0009606347302906215,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0009606347302906215,
+    "metadata": {
+      "preprocess": "1365×1024 → pad to ≥336 → 20 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 20,
+      "mean_logit": -6.946955,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "779d011aa66b4a08b65e": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.3932（外部判别器的原始输出，未经本地校准）。输入预处理：600×864 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.39317551255226135,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.39317551255226135,
+    "metadata": {
+      "preprocess": "600×864 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 6,
+      "mean_logit": -0.433984,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "e84a05f71de3d35bdc8e": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.3606（外部判别器的原始输出，未经本地校准）。输入预处理：600×864 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.3605557382106781,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.3605557382106781,
+    "metadata": {
+      "preprocess": "600×864 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 6,
+      "mean_logit": -0.572953,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "9b01b82a9ae23a2dae71": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.3230（外部判别器的原始输出，未经本地校准）。输入预处理：1024×1434 → pad to ≥336 → 20 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.3230029046535492,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.3230029046535492,
+    "metadata": {
+      "preprocess": "1024×1434 → pad to ≥336 → 20 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 20,
+      "mean_logit": -0.740006,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "035e251a8a022218f77b": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0007（外部判别器的原始输出，未经本地校准）。输入预处理：985×788 → pad to ≥336 → 9 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0006658178172074258,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0006658178172074258,
+    "metadata": {
+      "preprocess": "985×788 → pad to ≥336 → 9 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 9,
+      "mean_logit": -7.313828,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "7a272a2256dbb7023fdc": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0861（外部判别器的原始输出，未经本地校准）。输入预处理：750×1000 → pad to ≥336 → 9 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0861358568072319,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0861358568072319,
+    "metadata": {
+      "preprocess": "750×1000 → pad to ≥336 → 9 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 9,
+      "mean_logit": -2.361756,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "9d623479d6c5992b473a": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.9132（外部判别器的原始输出，未经本地校准）。输入预处理：743×495 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.9132283926010132,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.9132283926010132,
+    "metadata": {
+      "preprocess": "743×495 → pad to ≥336 → 6 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 6,
+      "mean_logit": 2.353706,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "d63c8cc7cb09a772fc2c": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0055（外部判别器的原始输出，未经本地校准）。输入预处理：591×1779 → pad to ≥336 → 12 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0054620481096208096,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0054620481096208096,
+    "metadata": {
+      "preprocess": "591×1779 → pad to ≥336 → 12 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 12,
+      "mean_logit": -5.204454,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "ba1554363982663d0959": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0138（外部判别器的原始输出，未经本地校准）。输入预处理：698×1448 → pad to ≥336 → 15 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.013813494704663754,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.013813494704663754,
+    "metadata": {
+      "preprocess": "698×1448 → pad to ≥336 → 15 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 15,
+      "mean_logit": -4.268199,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "3c8f31eb3b9336ae10e0": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0145（外部判别器的原始输出，未经本地校准）。输入预处理：698×1448 → pad to ≥336 → 15 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.014527903869748116,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.014527903869748116,
+    "metadata": {
+      "preprocess": "698×1448 → pad to ≥336 → 15 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 15,
+      "mean_logit": -4.21705,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "bb29d2110f918ca9a06d": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0724（外部判别器的原始输出，未经本地校准）。输入预处理：750×1000 → pad to ≥336 → 9 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.07237432152032852,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.07237432152032852,
+    "metadata": {
+      "preprocess": "750×1000 → pad to ≥336 → 9 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 9,
+      "mean_logit": -2.550777,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "c5f20f1171d3afa380fa": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0001（外部判别器的原始输出，未经本地校准）。输入预处理：1881×1254 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0001236824900843203,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0001236824900843203,
+    "metadata": {
+      "preprocess": "1881×1254 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -8.997669,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "18fcfac2160b17ed493b": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0496（外部判别器的原始输出，未经本地校准）。输入预处理：1291×1827 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.04960421845316887,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.04960421845316887,
+    "metadata": {
+      "preprocess": "1291×1827 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -2.952803,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "46335ce8308880218dd4": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.3110（外部判别器的原始输出，未经本地校准）。输入预处理：1649×1430 → pad to ≥336 → 25 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.311038613319397,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.311038613319397,
+    "metadata": {
+      "preprocess": "1649×1430 → pad to ≥336 → 25 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 25,
+      "mean_logit": -0.795268,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "1a4ee05b9cc22fbf8fff": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0014（外部判别器的原始输出，未经本地校准）。输入预处理：1881×1254 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0013701864518225193,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0013701864518225193,
+    "metadata": {
+      "preprocess": "1881×1254 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -6.591437,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "9e3ab58244bd73a87b74": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0015（外部判别器的原始输出，未经本地校准）。输入预处理：1717×1374 → pad to ≥336 → 30 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0014788256958127022,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0014788256958127022,
+    "metadata": {
+      "preprocess": "1717×1374 → pad to ≥336 → 30 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 30,
+      "mean_logit": -6.515027,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "a91357475026afe0e455": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0496（外部判别器的原始输出，未经本地校准）。输入预处理：1291×1827 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.049594830721616745,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.049594830721616745,
+    "metadata": {
+      "preprocess": "1291×1827 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -2.953002,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "e080ddef06c0fe14d121": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0205（外部判别器的原始输出，未经本地校准）。输入预处理：1291×1827 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.020542563870549202,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.020542563870549202,
+    "metadata": {
+      "preprocess": "1291×1827 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -3.8645,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "6fcecabaa185200b3473": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0011（外部判别器的原始输出，未经本地校准）。输入预处理：1252×1884 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0010923523223027587,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0010923523223027587,
+    "metadata": {
+      "preprocess": "1252×1884 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -6.818329,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "784c2b3d6420bf6a386a": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0553（外部判别器的原始输出，未经本地校准）。输入预处理：1441×1637 → pad to ≥336 → 25 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.05525987222790718,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.05525987222790718,
+    "metadata": {
+      "preprocess": "1441×1637 → pad to ≥336 → 25 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 25,
+      "mean_logit": -2.838863,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "5756d305c231a1ebd53b": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0418（外部判别器的原始输出，未经本地校准）。输入预处理：1320×1787 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.041758548468351364,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.041758548468351364,
+    "metadata": {
+      "preprocess": "1320×1787 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -3.133196,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "d168df28f01ea874bfac": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0071（外部判别器的原始输出，未经本地校准）。输入预处理：1882×1253 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0070850541815161705,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0070850541815161705,
+    "metadata": {
+      "preprocess": "1882×1253 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -4.942657,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "aee3ab1c4f96ea266021": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0021（外部判别器的原始输出，未经本地校准）。输入预处理：1904×1239 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0021359946113079786,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0021359946113079786,
+    "metadata": {
+      "preprocess": "1904×1239 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -6.146685,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "26d2a7d1e34b48afe9fc": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0033（外部判别器的原始输出，未经本地校准）。输入预处理：1254×1881 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.0033254544250667095,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.0033254544250667095,
+    "metadata": {
+      "preprocess": "1254×1881 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -5.702818,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  },
+  "93dbae41f4867c44aeab": {
+    "evidence_name": "aigi_discriminator_score",
+    "region": "full_image",
+    "phenomenon": "AI 生成类预测概率 0.0206（外部判别器的原始输出，未经本地校准）。输入预处理：1291×1827 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "reasoning": "该分数是外部判别器对整幅图像的预测输出（PROBE-DINOv2 判别器（DINOv2-L 主干 + 线性头）），用于与本地校准集比较，衡量的是与训练分布的接近程度；它不是任何物理量的测量，也不能用来解释模型为何这样判断。",
+    "strength": 0.02058354578912258,
+    "source": "probe_dino_expert",
+    "support": "Uncertain",
+    "interpretation_text": "该分数的概率映射已在本项目的拟合组上建立：方向与概率以 token 的 `calibrated_likelihood` 字段为准（并见 `calibration` 的拟合来源）。若该字段缺失，则本分数不携带方向。",
+    "raw_metric": 0.02058354578912258,
+    "metadata": {
+      "preprocess": "1291×1827 → pad to ≥336 → 24 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid",
+      "weights_sha256": "c8caa9bad54c029e4d22e1909c4673e46a239d8419a986e0ab461d423a450156",
+      "weights_source": "ModelScope shuinishaojiu/PROBE-AIGI-Detection · DINOv2_best_model_step_34999.pth（ICML 2026, arXiv 2605.24906）",
+      "licence": "许可待确认：上游仓库无 LICENSE 文件；本项目不附带、不再分发其代码与权重，论文引用仅为学术归属，不构成使用授权",
+      "calibration_status": "mapped",
+      "tiles": 24,
+      "mean_logit": -3.862465,
+      "crop_size": 336,
+      "backbone": "facebook/dinov2-with-registers-large",
+      "load_report": {
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "counter_explanation": "外部判别器的分数随分辨率、重编码与训练分布漂移而变化；同分布之外的图像（未见生成器、强后处理）可能得到误导性分数，因此只有在本地校准集上按格式/内容分层验证过的条件下才可作为证据。",
+    "condition_metadata": {},
+    "reliability": 0.0,
+    "reliability_note": ""
+  }
+}
