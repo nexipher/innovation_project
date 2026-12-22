@@ -3457,3 +3457,7 @@
 * **涉及/修改文件清单**：合并带入 §14.169 全部代码/测试/结果/文档；本轮更新 `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
 * **验证状态**：合并后关键测试文件 42 passed；全量 `pytest -q` **2017 passed, 6 skipped, 2 warnings in 84.98s**；未改运行时代码（除合并带入）、未重跑评测；`dataset/benchmark200_v2_preview.zip` 保持未跟踪未改动。
 * **置信度或遗留待办（TODO）**：推送 main 并校验远端同步（后续补记）；随后从最新 main 新开 `codex/deep-investigation-audit` 开展 §14.170。
+
+
+### 2026-12-22 13:05:56 - §14.169 合并推送验证补记（main）
+* **推送验证**：首次 `git push origin main` 遇 GnuTLS recv error (-110) TLS 连接中断，重试成功 `0fcaa3d6..b4615119 main -> main`；本地 HEAD 与 `origin/main` 均为 `b461511911688b8fef186e5fbc6827bda86d3ab5`（含合并提交 `6f293dee` 与文档提交 `b4615119`）。原实验分支 `codex/deep-final-validation-budget @ 97428706` 保留本地/远端；`dataset/benchmark200_v2_preview.zip` 未跟踪未触碰。
