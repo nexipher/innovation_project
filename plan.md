@@ -12395,3 +12395,9 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **CORD**：4/4可见隐私模糊打码（099/082被B/E判Tampered，033 E Uncertain识别模糊，013 E Real识别模糊）；B 3/4强Tampered、PIM4/4 peak≈.996高响应；D4/4 Real从不提隐私；E仅2/4提及隐私但仍不稳定；无真值不计主指标，需隐私遮挡类别/策略。
 - **错误归因（八类）**：B决策层漏检17/31；高响应定位错8/31（FF3/DT4/OF1）；E未调用PIM潜在命中21/30编辑图、D18/24与未调用TruFor6；E实际投递强候选10图采纳6未采纳4，已投递命中8图未空间采纳8（TruFor候选投递125/hit21/adopted8）；双同区1/1采纳无融合错；空间finding全为strong_candidate_not_adopted（E15/D23，无虚构区域）；E46/46首verdict早于局部测量、D45/46；合理弃权/无效补测/系统失败：总体Uncertain8(D3/E5)主动8系统0，局部Uncertain10(E)主动10系统0，评估overall worth7/reasonable1，local worth6/reasonable2/strong_evidence_not_adopted2；E局部conservative2。相对单专家：E总体vsA挽回5、引入0；D总体vsA挽回7、引入0；E局部vsB挽回3、引入2。
 - **七问回答**：Q1瓶颈分任务：可修复主瓶颈是MLLM强证据采纳/时机（OF专家8/8但E4/8；46/46首verdict早于局部测量），专家能力缺口在DocTamper、FLUX纯生成、非刚性复制移动。Q2胜任：PROBE真图10/10+SD3.5纯生成但T组局部弱/FLUX偏置；TruFor OF人脸8/8+COVERAGE刚性变换强响应，PIM定位候选21/31但无可靠性、未编辑高响应15/15。Q3提示/证据组织优先修OF强候选被自然外观覆盖；调查策略前移局部首测+LAST CHECK/PIM价值门控；SFT后续解决采纳/弃权/报告具体引用，不本轮开展；DocTamper等需专家能力。Q4新专家有选择引入：人脸非首选（现有专家检测定位强，缺采纳/逐脸）；文档与复制移动值得；可加隐私打码识别/规则。Q5优先顺序：文档/小文字 > 复制移动 > 人脸（条件性）> 隐私打码规则/可选专家。Q6不宜直接正式新200：Acc/Recall低于always-Fake基线、DocTamper全灭、OF E4/8、CORD隐私误判；先修采纳/时机/弃权/隐私并在开发难例验证。Q7下一轮优先：局部证据采纳#1 > 合理弃权校准#2 > 调查时机/PIM价值门控#3 > 专家能力#4 > SFT#5；历史§14.151/152/155/168显示过宽融合会放大水印/纹理FP且提升局部弃权，应采用窄而可审计规则。
+
+
+### §14.171-6 阶段5验证与提交
+- 阶段5提交 `1864482f`（`feat(plan-14.171): analyze pilot50 five-group results and build review workbench`）；提交前专项 `tests/test_pilot50_14171.py` + `tests/test_investigation_audit_14170.py` 16 passed；提交后全量 `pytest -q` **2033 passed, 6 skipped, 2 warnings in 67.97s**（退出码0）。
+- 工作台 zip 云端路径：`/root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/pilot50_workbench_14171.zip`（约58.4MB，376 files；原图/掩码/热图/候选框/工作台 index.html + REPORT.md + per_image.csv）；workbench目录与zip按 `.gitignore` 保留云端不入 Git。原始新增数据集、上传zip、SHA256SUMS、cache raw npz 均未纳入 Git。
+- 本轮未合并 main，未修改鉴伪策略/提示词/专家阈值/模型权重/控制器裁决逻辑，未接入新专家、未 SFT、未使用正式新 200 图；等待用户复核。
