@@ -1,0 +1,147 @@
+{
+  "schema": "inference_accel_164_server_meta/1",
+  "started_at": "2026-12-22T11:36:55",
+  "ready_at": "2026-12-22T11:37:53",
+  "cold_start_s": 58.074,
+  "port": 54041,
+  "base_url": "http://127.0.0.1:54041",
+  "bi_enabled_requested": true,
+  "dev_mode": false,
+  "attention_backend_requested": "FLASH_ATTN",
+  "cmd": [
+    "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+    "serve",
+    "/root/autodl-tmp/models/Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "--served-model-name",
+    "qwen3-vl-8b",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "54041",
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "65536",
+    "--gpu-memory-utilization",
+    "0.78",
+    "--max-num-seqs",
+    "4",
+    "--max-num-batched-tokens",
+    "8192",
+    "--limit-mm-per-prompt",
+    "{\"image\": 16}",
+    "--mm-processor-cache-gb",
+    "4.0",
+    "--enable-prompt-tokens-details",
+    "--generation-config",
+    "vllm",
+    "--seed",
+    "0",
+    "--disable-log-requests",
+    "--enable-prefix-caching",
+    "--attention-backend",
+    "FLASH_ATTN"
+  ],
+  "log_path": "/root/autodl-tmp/innovation_project/sft_data/final_validation_budget_14169_20261222/stage3_60/D1/vllm_server.log",
+  "env_selected": {
+    "VLLM_BATCH_INVARIANT": "1",
+    "VLLM_SERVER_DEV_MODE": null,
+    "CUDA_VISIBLE_DEVICES": "0",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1"
+  },
+  "process_tree": [
+    {
+      "pid": 482606,
+      "cmd": [
+        "/root/autodl-tmp/vllm_env_14164/bin/python",
+        "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+        "serve",
+        "/root/autodl-tmp/models/Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+        "--served-model-name",
+        "qwen3-vl-8b",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "54041",
+        "--dtype",
+        "bfloat16",
+        "--max-model-len",
+        "65536",
+        "--gpu-memory-utilization",
+        "0.78",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "8192",
+        "--limit-mm-per-prompt",
+        "{\"image\": 16}",
+        "--mm-processor-cache-gb",
+        "4.0",
+        "--enable-prompt-tokens-details",
+        "--generation-config",
+        "vllm",
+        "--seed",
+        "0",
+        "--disable-log-requests",
+        "--enable-prefix-caching",
+        "--attention-backend",
+        "FLASH_ATTN"
+      ],
+      "env_selected": {
+        "VLLM_BATCH_INVARIANT": "1",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "CUDA_VISIBLE_DEVICES": "0"
+      }
+    },
+    {
+      "pid": 482678,
+      "cmd": [
+        "/root/autodl-tmp/vllm_env_14164/bin/python",
+        "-c",
+        "from multiprocessing.resource_tracker import main;main(43)"
+      ],
+      "env_selected": {
+        "VLLM_BATCH_INVARIANT": "1",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "CUDA_VISIBLE_DEVICES": "0"
+      }
+    },
+    {
+      "pid": 482679,
+      "cmd": [
+        "VLLM::EngineCore"
+      ],
+      "env_selected": {
+        "VLLM_BATCH_INVARIANT": "1",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "CUDA_VISIBLE_DEVICES": "0"
+      }
+    }
+  ],
+  "log_info": {
+    "attention_backend": "FLASH_ATTN",
+    "attention_backend_layers": "visual.blocks.[0-26].attn.attn, language_model.model.layers.[0-35].self_attn.attn",
+    "attention_backend_cli": "FLASH_ATTN",
+    "resolved_architecture": "Qwen3VLForConditionalGeneration",
+    "kv_cache_memory_gib": 17.99,
+    "kv_cache_tokens": 130560,
+    "flash_attn_version": 2,
+    "model_loading_gib": 16.63,
+    "model_loading_s": 10.97991,
+    "breakable_cudagraph": "breakable_cudagraph': False, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8], 'max_prefill_cudagraph_capture_tokens': 8, 'decode_cudagraph_capture_request_sizes': [1, 2, 4], 'max_decode_cudagraph_capture_requests': 4, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora'",
+    "chunked_prefill": "Chunked prefill is enabled with max_num_batched_tokens=8192.",
+    "mentions_batch_invariant_env": true,
+    "batch_invariant_log_lines": [
+      "# VLLM_BATCH_INVARIANT=1 VLLM_SERVER_DEV_MODE=0",
+      "(EngineCore pid=482679) WARNING 12-22 11:37:47 [sampling_params.py:644] Random sampling without an explicit seed may not be batch invariant. Set seed in SamplingParams or use temperature=0."
+    ],
+    "attention_lines": [
+      "(EngineCore pid=482679) INFO 12-22 11:37:17 [flash_attn.py:1201] Using FlashAttention version 2"
+    ],
+    "startup_complete": true
+  }
+}

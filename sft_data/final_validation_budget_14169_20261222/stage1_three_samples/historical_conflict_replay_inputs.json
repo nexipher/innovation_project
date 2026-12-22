@@ -1,0 +1,30 @@
+{
+  "schema": "historical_conflict_replay_inputs_14169/1",
+  "note": "Historical old §14.152 C conflict outputs and §14.154 corrected outputs for offline replay only; not new model inference.",
+  "samples": {
+    "columbia__canong3_kodakdcs330_sub_13__edited": {
+      "old_conflict_output": "<reasoning>\n已获得有效局部编辑证据：TruFor 与 PIM 均在 [0, 330, 873, 996] 区域检测到强局部异常（TruFor 响应 0.946，可靠性 0.924；PIM 响应 0.927），且两工具热区重叠（IoU 0.878），无具体同区反证。具体疑点：植物与背景接触处缺乏自然阴影过渡，边缘不自然，疑似局部重绘或替换。整体真伪：PROBE 返回原始分数 0.0001（低），弱化整图 AI 生成嫌疑，不支持整体 Fake，但不否定局部编辑。根据规则，当 local_manipulation=Tampered 时，整体 verdict 必须为 Fake。但 PROBE 低分不支持整体 Fake，且无其他有效全局测量支持。因此，整体 verdict 为 Uncertain，局部为 Tampered，但整体无法确定。无法将整体 verdict 改为 Fake，因为 PROBE 低分不支持整体 Fake，且无其他有效全局测量支持。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 330, 873, 996], \"reason\": \"TruFor 与 PIM 均在该区域检测到强局部异常（TruFor 响应 0.946，可靠性 0.924；PIM 响应 0.927），且两工具热区重叠（IoU 0.878），无具体同区反证。具体疑点：植物与背景接触处缺乏自然阴影过渡，边缘不自然，疑似局部重绘或替换。\", \"evidence\": [\"E-63ef6027cc\", \"E-a02a6b61d9\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor\", \"pim\", \"probe\"], \"report\": \"图像局部存在编辑痕迹，TruFor 与 PIM 均在 [0, 330, 873, 996] 区域检测到强异常，无具体同区反证，支持局部 Tampered。但整体真伪无有效测量支持 Fake，PROBE 低分弱化 AI 生成嫌疑，故整体为 Uncertain。\"}\n</verdict>",
+      "old_final_verdict": "Uncertain",
+      "old_final_local": "Tampered",
+      "new_corrected_output": "<reasoning>\n根据项目规则，local_manipulation=Tampered 时，overall verdict 必须为 Fake。当前已有充分局部证据支持 Tampered（TruFor 与 PIM 在 [0, 330, 873, 996] 区域检测到强异常，无具体同区反证），因此 overall verdict 必须改为 Fake。certainty 为 Medium，因局部证据强但无全局测量支持整体 Fake，且局部证据未完全排除自然生成可能性。保留原有局部 Tampered 判断与定位，不因标签一致性要求降级局部标签。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [0, 330, 873, 996], \"reason\": \"TruFor 与 PIM 均在该区域检测到强局部异常（TruFor 响应 0.946，可靠性 0.924；PIM 响应 0.927），且两工具热区重叠（IoU 0.878），无具体同区反证。具体疑点：植物与背景接触处缺乏自然阴影过渡，边缘不自然，疑似局部重绘或替换。\", \"evidence\": [\"E-63ef6027cc\", \"E-a02a6b61d9\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor\", \"pim\"], \"report\": \"图像局部存在编辑痕迹，TruFor 与 PIM 均在 [0, 330, 873, 996] 区域检测到强异常，无具体同区反证，支持局部 Tampered。根据规则，局部 Tampered 时整体必须为 Fake。\"}\n</verdict>",
+      "new_final_verdict": "Fake",
+      "new_final_local": "Tampered"
+    },
+    "columbia__canong3_kodakdcs330_sub_18__edited": {
+      "old_conflict_output": null,
+      "old_final_verdict": "Fake",
+      "old_final_local": "Tampered",
+      "new_corrected_output": "<reasoning>\n根据项目规则，local_manipulation=Tampered 时，总体 verdict 必须为 Fake。当前证据（TruFor 与 PIM 均检测到 [637, 120, 1000, 1000] 区域存在局部编辑）已充分支持局部 Tampered，因此总体 verdict 必须改为 Fake。certainty 与总体标签不一致，当总体 verdict=Fake 时，certainty 应为 High。保留原有局部证据与定位。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [637, 120, 1000, 1000], \"reason\": \"TruFor 与 PIM 均检测到该区域存在局部编辑，与原图中绿植与书页拼接处的视觉异常吻合\", \"evidence\": [\"E-c74fd226b4\", \"E-66696cab3e\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"trufor\", \"pim\"], \"report\": \"图像局部区域存在编辑痕迹，整体为伪造。\"}\n</verdict>",
+      "new_final_verdict": "Fake",
+      "new_final_local": "Tampered"
+    },
+    "eb_gen_016_letter_style_real__edited": {
+      "old_conflict_output": "<reasoning>\n整体真假无法确定，因此整体判断为 Uncertain。根据规则，certainty 必须为 null。\n\n局部编辑证据：TruFor 与 PIM 均在 [360, 455, 578, 672] 区域检测到高响应，且该区域覆盖向日葵与字母“ra”交界处，原图中该区域存在视觉异常（花瓣边缘过于平滑、阴影过渡不自然），符合局部编辑特征。PIM 的高响应（peak 0.949）进一步支持该区域为编辑热点。虽然 TruFor 的同区可靠性为 0.432（中等），PIM 无可靠性图，但结合原图内容与专家响应，该区域存在局部编辑嫌疑。\n\n局部 Tampered 的候选 c2（[360, 455, 578, 672]）的 strong_candidate 为 false，因为 TruFor 的同区可靠性未达 0.60，PIM 无可靠性图。但除该候选外，还有 TruFor 的响应 0.786、PIM 的响应 0.810 以及原图中该区域的视觉异常（花瓣边缘过于平滑、阴影过渡不自然）足以支持局部编辑。\n\n根据证据，局部编辑存在，但整体真假无法确定，因此整体判断为 Uncertain。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [360, 455, 578, 672], \"reason\": \"TruFor 与 PIM 均在该区域检测到高响应，且该区域覆盖向日葵与字母“ra”交界处，原图中该区域存在视觉异常（花瓣边缘过于平滑、阴影过渡不自然），符合局部编辑特征。PIM 的高响应（peak 0.949）进一步支持该区域为编辑热点。\", \"evidence\": [\"E-17b515705d\", \"E-95ec7edf49\"]}], \"certainty\": null, \"primary_evidence\": [\"trufor\", \"pim\"], \"report\": \"图像局部存在编辑嫌疑，但整体真假无法确定。\"}\n</verdict>",
+      "old_final_verdict": "Fake",
+      "old_final_local": "Tampered",
+      "new_corrected_output": "<reasoning>\n根据项目规则，local_manipulation=Tampered 时，总体 verdict 必须为 Fake。当前证据支持局部 Tampered（TruFor 与 PIM 在 [360, 455, 578, 672] 区域检测到高响应，且该区域覆盖向日葵与字母“ra”交界处，原图中该区域存在视觉异常（花瓣边缘过于平滑、阴影过渡不自然），符合局部编辑特征）。虽然 TruFor 与 PIM 的 strong_candidate 均为 false（TruFor 同区可靠性 0.432 未达 0.60，PIM 无可靠性图），但结合原图内容与专家响应，该区域存在局部编辑嫌疑。PROBE 未测量，不影响局部编辑判断。因此，总体 verdict 必须改为 Fake。\n\ncertainty 为 Medium，因为局部编辑证据虽强但同区可靠性中等，且整体真假无法确定。\n\n保留局部 Tampered 与候选 [360, 455, 578, 672]，证据为 E-17b515705d 与 E-95ec7edf49。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [360, 455, 578, 672], \"reason\": \"TruFor 与 PIM 均在该区域检测到高响应，且该区域覆盖向日葵与字母“ra”交界处，原图中该区域存在视觉异常（花瓣边缘过于平滑、阴影过渡不自然），符合局部编辑特征。PIM 的高响应（peak 0.949）进一步支持该区域为编辑热点。\", \"evidence\": [\"E-17b515705d\", \"E-95ec7edf49\"]}], \"certainty\": \"Medium\", \"primary_evidence\": [\"trufor\", \"pim\"], \"report\": \"图像局部存在编辑嫌疑，且整体为 Fake。\"}\n</verdict>",
+      "new_final_verdict": "Fake",
+      "new_final_local": "Tampered"
+    }
+  }
+}

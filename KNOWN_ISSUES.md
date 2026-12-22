@@ -1265,3 +1265,27 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 ### AG.3 后续计划（仅记录，不执行）
 
 复盘 §14.145–§14.155 深判策略实验；优化自主调查与局部证据融合；新 200 图跨领域评测；冻结 SFT Base；开展 SFT 和千图横向评测。
+
+
+## AH. §14.169 最终标签一致性与预算分配修复（2026-12-22，分支 `codex/deep-final-validation-budget`，未合 main）
+
+> 本轮单独迁移 §14.154 最终标签一致性/预算修复，保留 main AD-1、§14.163/14.164 格式修复、证据引用检查、独立 synthesis 与 A/C/D 配置；未迁移独立调查状态/阶段分离/空间证据/首调/局部证据融合，未调专家阈值/提示词/权重/解码，未 SFT/新200图/合 main。
+
+### AH.1 本轮已解决/已验证问题
+- **标签冲突优先与反馈合并**：正式 verdict 的 `local_manipulation=Tampered ⇒ 总体verdict=Fake` 校验独立于 LAST CHECK 开关与证据状态去重，在 LAST CHECK/覆盖复核投递前优先处理；同轮其他结案反馈合并一次投递（避免重复消耗轮次）；普通预算余量内修正轮拒绝工具调用。
+- **预算耗尽/强制结案额外 final-only**：普通轮次耗尽或强制结案冲突时，提供唯一一次 final-only 修正（只接受正式 verdict、禁工具、不重开调查、不增普通上限）；失败保留原/修正输出并记录 `verdict_validation_failed`/failure_reason；控制器不改标签。
+- **审计**：`local_downgrade_audit`、`turn_accounting`（普通/强制结案/额外最终修正/总轮次）、`corrected_calls_requested/executed`、`extra_final_only` before/after 已写入记录，且只作记录。
+- **验证**：`tests/test_final_validation_budget_14169.py` 11项 + 相关73项 + 全量 `pytest -q` 2017 passed/6 skipped；已有 §14.141 full60 + §14.166 A/C/D 200共660记录离线回放 0冲突/0误触发/全部pass/0额外轮。阶段1真实 A0/A1 3/3正常合法无冲突；阶段2原16 A0/A1 质量/行为完全一致、16/16 raw/synthesis逐字节一致；阶段3 D0/D1 60图正式D配置（vLLM0.35 c4 PrefixCache开 BI开）D1 相对 D0：校验失败1→0、synthesis59→60、总体正确48→49、总体弃权7→6，唯一真实冲突样本 Glide 使用额外final-only 1次并成功挽回，局部降级0，其余59/60 raw/synthesis一致。
+
+### AH.2 残留问题与边界（编号 AH-1..AH-5）
+| 编号 | 问题 | 类别 | 状态/依据 | 后续 |
+|---|---|---|---|---|
+| AH-1 | 逻辑一致性修复不等于局部事实正确：D1 Glide（真值Fake/Not tampered）由 Uncertain/Tampered→Fake/Tampered，总体判对但局部仍误报；局部证据校准仍依赖模型解读/SFT | 模型自身证据判断 + 一致性门禁边界 | 本轮 D60 唯一变化案例；局部无降级/保留原局部标签 | 后续策略/SFT 按 §14.168 路径处理；一致性门禁不替代证据判断 |
+| AH-2 | 真实冲突频率低，额外final-only真实机会有限：阶段1/2真实0冲突，阶段3 D0 1/60（D1 1次额外轮）；更多路径靠单测与历史旧输出回放 | 评测覆盖边界 | 阶段1/2/3记录；单测覆盖末轮/强制结案/额外轮失败/工具拒绝/降级审计 | 后续更大批量/难例继续监控触发率、失败率、时间成本 |
+| AH-3 | 历史旧输出离线回放为 scripted/mock 非真实推理；回放中历史输出含 fabricated evidence 在turn6后触发证据检查重写，故 extra_final_only 在回放未实际触发；回放 synthesis 因 client 接口不可用失败 | 离线验证边界 | `stage1_three_samples/replay_*`；真实阶段3额外轮已触发1次 | 将离线回放仅用于 validation 路径验证，不外推 synthesis/真实模型行为 |
+| AH-4 | 额外 final-only 时间成本：真实触发1次27.979s（约D1组墙钟1.10%）；无冲突的正常样本无额外成本 | 性能/成本 | 阶段3 `analysis/summary.json`；D0/D1墙钟差+10.397s，吞吐/延迟基本一致 | 可接受；后续若冲突率高需监控成本 |
+| AH-5 | 局部降级审计为离线启发式分类（`downgrade_merely_to_clear_conflict`/`reasonable_rejudgment`/`unclear`），不阻止模型有理由重判；本轮实际0降级 | 审计/模型校准边界 | 单测覆盖错误降级与合理重判；真实运行无降级 | 保持审计只记录；不要用规则强行禁止模型合理重判 |
+| AH-6 | 根目录文档布局测试原不允许 §14.168 已交付 `DEEP_STRATEGY_REVIEW.md`；本轮将其加入 `tests/test_doc_layout.py` 允许列表以恢复全量pytest绿灯 | 工程维护 | full pytest 2017 passed/6 skipped | 记录维护变更，无运行时影响 |
+
+### AH.3 合并建议
+- 建议合并进 main（待用户复核）：修复为隔离工程改动，真实冲突案例有明确收益（1/1挽回），正常合法路径零回归（阶段2 16/16逐字节一致、阶段3 59/60一致、660离线0误触发），无局部无依据降级；完整测试通过；仅保留额外final-only在真实冲突时的27.979s成本。若确认合并，请仅合入本分支 §14.169 代码/测试/报告，不合历史 `codex/deep-investigation-state` 策略分支。

@@ -12292,3 +12292,45 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 6. **迁移决策 A–E**：A保留 main A/C/D profiles、AD-1、§14.163/14.164、独立 synthesis、基础校验；B优先迁移 §14.154（首优）、§14.145只读tracker/abstention审计、§14.155拆分后纯事实空间引用校验（默认只读/重写、不改标签/不返回）；C单独验证 §14.151窄化证据融合、§14.150/151最小首调/Suspected Region提示、§14.148/150 PIM价值门控（及低优先双目标最小措辞）；D后续SFT解决水印/自然结构反证、强度阈值与可靠性、同区/独立/请求区区分、PIM价值与停止校准；E放弃默认三阶段9轮运行时、强制三工具/绝对确定PIM、§14.155整套结束语义+降级/返回触发、旧parser/client覆盖main。
 7. **后续实施路线（仅记录，待确认后执行）**：新分支从最新 main 创建；第一轮纯工程（§14.154→§14.145只读→拆分SR，16图A/B+60回归，要求质量/FP/弃权/调用/轮次无回归）；第二轮策略单因素（首调最小提示→证据融合窄规则→PIM价值门控，各自16图杀停再60图）；第三轮新建与原60/200不重叠的新200跨域集、冻结SFT Base、在隔离高质量轨迹上SFT并按16→60→新200→1000图吞吐验收；坚持先工程后策略、控制器规则有界、保留模型自主性。
 8. **交付与验证**：新增 `DEEP_STRATEGY_REVIEW.md`（§0–§9：结论、重算口径、演进、9模块差异、指标表、案例归因、Q1–Q8、A–E决策表、路线），更新本 plan §14.168 与 `claude_operation_log.md`。本轮未改运行时代码/提示词/配置，未跑新评测/训练，未触碰未跟踪 zip；文档提交与推送验证见 `claude_operation_log.md` 补记。
+
+
+## §14.169 单独迁移 §14.154 最终标签一致性与预算分配修复（设计计划，2026-12-22，分支 `codex/deep-final-validation-budget`，基于 origin/main `0fcaa3d6`，不合并 main）
+
+1. **目标与边界**：提高深判最终结案可靠性，减少 `local_manipulation=Tampered` 与总体非 Fake 标签冲突导致的重复复核、普通预算耗尽、校验失败和独立 synthesis 跳过；保持现有鉴伪策略、专家阈值、模型自主决策与调用权限不变。基于当前 main `state_machine/controller.py` 现有 `verdict_validation` 做差量迁移，参考历史分支 `codex/deep-investigation-state @ 8c09384f` §14.154（核心提交 `622ed0e5`）与 `DEEP_STRATEGY_REVIEW.md`。本轮不迁独立调查状态、阶段分离、空间证据扩展、首调策略和局部证据融合，不调专家阈值，不做 SFT/新200图，不合并 main。
+2. **代码修改设计**：
+   - **最终标签一致性优先**：每次接收正式 verdict（普通裁决、末轮裁决及强制结案路径）检查“局部 Tampered ⇒ 总体 Fake；总体 Fake 可配任意局部标签”；检查独立于 LAST CHECK 开关与证据状态去重；在 LAST CHECK/覆盖复核投递之前优先处理；若无剩余普通预算则延后到额外 final-only 轮。
+   - **合并结案反馈**：冲突时优先构造最终标签一致性反馈（说明冲突字段、逻辑关系、四点规则：总体 Fake 允许局部编辑单独成立；PROBE 低分不否定局部；真实底图+局部 Tampered 仍总体 Fake；有充分证据应保留局部并修总体，不能仅为一致无依据降级），将同轮其他必要结案复核反馈（coverage/local_closing/候选排除/closing_gap 等，排除重复标签冲突条目）与 certainty 反馈合并一次投递，标记复核项 `merged_into_final_validation`，避免重复消耗轮次。
+   - **最终修正预算**：普通预算有余量用现有轮次修正；普通轮次耗尽（含末轮冲突、强制结案 closing_turn 冲突）后，若最终 verdict 仍有标签冲突，允许额外一次 final-only 修正：只输出正式裁决，禁止工具调用/不重开调查/不增加普通上限；额外轮仍失败（持续冲突/无可解析 verdict/非法标签/请求工具/缺 report）时保留模型原始输出及修正输出，明确 `verdict_validation_failed` 与 failure_reason，控制器不静默改标签。
+   - **审计字段**：参考 §14.154 增加 `local_downgrade_audit`（修正前后局部标签、reasoning/report、局部证据快照、是否无依据降级分类）、`turn_accounting`（普通轮次/强制结案轮次/额外最终修正轮次/实际总轮次/预算/触发原因/校验状态）、`verdict_validation.corrected_calls_requested/executed` 与 `extra_final_only`（before/after/output/feedback/calls_requested/executed/status/failure_reason）；审计只记录，不影响裁决。
+   - **保留 main 能力**：不改 AD-1 `utils/evidence_ledger.py`、§14.163/14.164 格式解析修复、证据引用校验、独立 `natural_report_v3` synthesis、A/C/D 推理配置和快跑路径。
+3. **工程验证**：新增适配 main 的 `tests/test_final_validation_budget_14169.py`，覆盖正常合法裁决直接通过/不耗额外轮、剩余预算冲突合并反馈、末轮冲突一次额外 final-only、强制结案冲突、额外修正仍冲突/格式错误/请求工具、LAST CHECK 关闭或去重后仍校验、局部无依据降级与合理重判审计；并复用已有记录离线回放确认合法裁决不额外触发修正。运行相关及全量 pytest。
+4. **三阶段验证计划**：
+   - 第一阶段：原 3 张冲突样本（`columbia__canong3_kodakdcs330_sub_13__edited`、`columbia__canong3_kodakdcs330_sub_18__edited`、`eb_gen_016_letter_style_real__edited`）A 串行 main A0 vs 修复 A1，同模型/输入/专家缓存/解码；逐轮展示原始裁决、冲突、LAST CHECK 反馈、修正动作、预算、最终标签与 synthesis；若 main 不复现历史冲突则用历史原始输出回放并区分真实推理/离线回放。
+   - 第二阶段：第一阶段通过后自动继续原 16 代表样本 A0 vs A1 A 串行，比较总体/局部判对、检出、误报、弃权、both-correct、IoU、调用、轮次、格式重试、标签冲突、校验失败、额外修正与 synthesis 完成率，逐图分析变化样本。
+   - 第三阶段：16 图通过后自动继续原 60 图正式 D 配置（vLLM 0.35、c4、Prefix Cache 开、Batch Invariance 开、正式 D profile）D0 vs D1，两批各30，保存 records/traces/进度日志/阶段统计；补充总墙钟、吞吐、P50/P95 延迟、峰值显存、额外修正耗时；A0/A1 与 D0/D1 分别组内配对。
+5. **交付**：分阶段提交并推送当前分支；更新 `plan.md §14.169`、`KNOWN_ISSUES.md`、`claude_operation_log.md`，保存逐图对照、典型案例、完整实验报告；完成后回答迁移是否成功、冲突/预算是否解决、是否无依据降级、正常样本影响、额外轮触发/挽回次数、串并行情况、是否建议合入 main；遇运行错误/系统退化/修复失败先报告。
+
+
+### §14.169 第一阶段结果：3 张历史冲突样本 A0/A1（2026-12-22，完成，通过）
+
+- **真实推理（非离线）**：正式 A 串行 `deep_serial_a`，A0=main `0fcaa3d6` 轻量 worktree、A1=修复分支；同 `samples_3.json`（sub13/sub18/eb016 edited，来自正式 60 manifest）、同 probe_cache（`sft_data/inference_acceleration_14165_20261221/expert_cache/probe_cache.json` sha `b539b2a2…`）/baseline60 TruFor+PIM缓存、同模型 BF16 greedy。A0 墙钟 215.449s、A1 211.951s；峰值显存均 24.135GB。
+- **真实结果**：A0/A1 均 3/3 `Fake/Tampered`、both-correct 3/3、编辑检出 3/3、总体/局部弃权0、校验失败0、局部降级0、额外修正0、synthesis 3/3 completed；调用总数均5、均调用1.667、均轮次3.333、格式重试/截断均1/1（sub13 turn2 一次 repetition_degenerate 重试，两臂一致）。当前 main 真实推理未复现历史旧冲突；A1 正常合法路径零额外轮次/零额外调用，新增审计字段 `turn_accounting`/`extra_final_only` 存在（extra used=false）。
+- **历史原始输出离线回放（非真实推理）**：`scripts/replay_historical_validation_14169.py` 用 §14.152 旧冲突输出（sub13/eb016）连续5次（turn2–6）再喂 §14.154 修正输出（turn7），sub18 用正常合法裁决；mock专家+scripted client，不加载模型权重。A0 main 回放：sub13 经旧 LAST CHECK/证据检查/旧门禁7轮偶然转 Fake/Tampered（1条旧校验反馈、无优先/审计/extra），eb016 6轮 `budget_exhausted` 失败、synthesis跳过（未达新要求）。A1 fixed 回放：sub13/eb016 自 turn2 起优先四点合并校验反馈（各4条）、`pass_after_correction`、保留局部 Tampered、`local_downgrade_audit=null`、无非法工具执行；回放中第6冲突轮后历史输出 fabricated evidence 触发证据检查重写，extra_final_only used=false（额外 final-only 由新增单测覆盖末轮/强制结案路径）；scripted client 无 synthesis 接口，回放不用于评价 synthesis。
+- **阶段判定**：合法、无局部无依据降级、无重复反馈/非法调用、真实推理 synthesis 全部正常；符合要求，自动进入第二阶段原16图 A0/A1 串行。产物 `sft_data/final_validation_budget_14169_20261222/stage1_three_samples/{A0,A1,replay_main_A0.json,replay_fixed_A1.json,analysis/{comparison.json,turn_timeline.json,report.md},historical_conflict_replay_inputs.json}`。
+
+
+### §14.169 第二阶段结果：原 16 代表样本 A0/A1 串行对照（2026-12-22，完成，通过）
+
+- **配置**：A0=main `0fcaa3d6` 轻量 worktree，A1=修复分支；`samples_16.json`（§14.146–§14.151 原16清单），正式 A 串行 `deep_serial_a`，同模型/解码/专家缓存/probe_cache。A0 墙钟 1183.758s、A1 1184.753s；峰值显存均 26637.1MB（26.04GB）；failures 均0。
+- **质量**：A0/A1 完全一致：总体 14/16（.875）、总体弃权2、Real FP 0；局部 8/16（.500）、编辑检出4/8、编辑弃权3、未编辑FP 0/8、未编辑弃权4、局部弃权7、局部F1 .6667、both-correct8/16；bbox IoU .3764、mask IoU .3096、hit4；配对总体 both_correct14、only_A0 0、only_A1 0、both_incorrect2（局部 both_correct8/both_incorrect8；both 8/8），McNemar p=1.0（总体/局部/both 均无变化）。
+- **行为/工程**：A0/A1 完全一致：首调 PROBE14/TruFor2；调用路径 probe/trufor 14、trufor/pim/probe 1、trufor 1；单/双/三工具1/14/1；专家调用总数32（均2.0）；平均轮次4.812（P50 5、P95 7）；格式重试2、截断1；verdict_validation 全部 pass、校验失败0、标签冲突纠正0、额外final-only0、局部降级0；独立 synthesis 16/16 completed（100%）。**变化样本0**：正常合法裁决路径未受影响，无新增轮次/调用/重试/降级。
+- **阶段判定**：16图验证通过；A1正常合法样本完全不受影响，零标签冲突/校验失败/额外轮；自动进入第三阶段原60图正式D配置 D0/D1。产物 `sft_data/final_validation_budget_14169_20261222/stage2_16/{A0,A1,traces,analysis/{summary.json,per_image.csv,per_image.json,changed_cases.json,report.md,cases.md}}`。
+
+
+### §14.169 第三阶段结果与总验收：原60图正式D配置 D0/D1（2026-12-22，完成，通过）
+
+- **配置/覆盖**：正式 `samples_60.json` sha `654cee…` 拆两批30（batch1 sha `8132ae53…`、batch2 sha `8923e017…`，顺序不变）；vLLM 0.35 `/root/autodl-tmp/vllm_env_14164` c4、FLASH_ATTN、Prefix Cache开、`VLLM_BATCH_INVARIANT=1`、max_model_len65536/gpu_util.78/max_num_seqs4/max_num_batched_tokens8192/limit_images16/mm_cache4.0/seed0；D0=main `0fcaa3d6` 轻量 worktree，D1=修复分支；每组 fresh server 连续30+30，同probe_cache/baseline60缓存/模型/解码。D0 冷启动50.073s、总墙钟2539.667s（batch1 1237.594s/batch2 1250.447s），D1 冷启动58.074s、总墙钟2550.064s（batch1 1235.824s/batch2 1254.847s）；各60/60记录、0 failures、60 traces；每批 records/traces/run.log/progress/stage_stats/perf/GPU samples 保存完整。
+- **质量/行为**：D0→D1：总体48→49（.800→.8167，+1）、总体弃权7→6、Real FP 2/24不变、Fake检出30→31；局部37→37、编辑检出10/18、编辑弃权5、未编辑FP3/42、未编辑弃权12/42、局部弃权17、局部F1 .6452、both33/60、bbox/mask IoU .3906/.3376、hit9 均不变；首调PROBE/TruFor/PIM 56/4/0、单/双/三4/49/7、调用总数123（均2.05）、平均轮次4.783（P50 5/P95 6）、格式重试/截断8/8 均不变。verdict_validation D0 pass59+failed1→D1 pass59+pass_after_correction1；校验失败1→0；额外final-only使用0→1且resolved1；局部降级0；synthesis 59→60（完成率98.33%→100%）。配对总体both_correct48、only_D0 0、only_D1 1、both_incorrect11（McNemar p=1.0）；局部/both无变化。原始输出核对：59/60样本 `model_calls.raw_output` 与 `synthesis_output_text` 两臂完全一致。
+- **唯一变化案例**：`genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95`（真值Fake/Not tampered）。D0/D1前5轮相同（probe→trufor→pim；turn6 输出 Uncertain/Tampered，PIM c1 bbox [203,59,820,1000] mean0.8376）。D0 普通6轮耗尽后旧门禁在turn7记录 failed reason=budget_exhausted、最终 Uncertain/Tampered、vvf=true、synthesis skipped_invalid_verdict；D1 记录 pending_extra_final_only，合并同轮 local_closing 等反馈并执行唯一一次 final-only turn7（无工具、耗时27.979s），模型输出 Fake/Tampered，pass_after_correction、失败false、synthesis completed；turn_accounting normal6/forced0/extra1/total7，corrected_calls_requested=[]/executed=false，local_downgrade=false、无 local_downgrade_audit。总体因局部逻辑一致修为正确；局部仍 Tampered（真值Not tampered）→逻辑一致性非局部事实校准。
+- **性能/资源**：D0/D1 吞吐 .02363/.02353 sessions/s（1.418/1.412/min）；会话延迟 mean/P50/P95 154.274/146.966/276.809 vs 154.139/146.334/276.959s；模型调用延迟P50/P95 21.6283/56.3520 vs 21.6428/56.2564s；TTFT P50/P95 .4526/2.2139 vs .4451/2.2256s；峰值显存均38.394GB；GPU利用率mean97.48/97.08%、P95100%；final-protocol调用各10次总耗时386.578/373.279s；额外final-only仅1次27.979s（约D1墙钟1.10%）；组墙钟D1-D0 +10.397s。
+- **总验收结论**：§14.154 修复已独立迁移至 main 当前 `verdict_validation` 管线；专项11项、相关73项、全量2017 passed/6 skipped；660条已有记录离线回放0冲突0额外轮；真实运行158会话（A0/A1阶段1 6+阶段2 32、D0/D1阶段3 120）0 failures；序列正常样本零影响（16/16与59/60 raw/synth一致）；额外final-only真实触发1次、挽回1次失败；无局部无依据降级/非法调用；建议合并进正式main（待用户复核）。产物 `sft_data/final_validation_budget_14169_20261222/{REPORT.md,stage3_60/{D0,D1,analysis,...},engineering/offline_replay.json}`。
