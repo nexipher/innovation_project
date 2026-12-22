@@ -271,6 +271,8 @@ def start_vllm_server(args, out: Path):
         cmd.append("--enforce-eager")
     if args.kv_cache_dtype and args.kv_cache_dtype != "auto":
         cmd += ["--kv-cache-dtype", args.kv_cache_dtype]
+    if getattr(args, "attention_backend", None):
+        cmd += ["--attention-backend", str(args.attention_backend)]
     if args.server_extra_args:
         cmd += list(args.server_extra_args)
     env = os.environ.copy()
@@ -279,7 +281,12 @@ def start_vllm_server(args, out: Path):
     env.setdefault("VLLM_NO_USAGE_STATS", "1")
     env.setdefault("PYTHONUNBUFFERED", "1")
     env["CUDA_VISIBLE_DEVICES"] = str(args.cuda_visible_devices)
+    if getattr(args, "batch_invariant", None) is not None:
+        env["VLLM_BATCH_INVARIANT"] = "1" if args.batch_invariant else "0"
+        env.pop("VLLM_USE_AOT_COMPILE", None)
     log_f = log_path.open("w", encoding="utf-8")
+    log_f.write(f"# VLLM_BATCH_INVARIANT={env.get('VLLM_BATCH_INVARIANT', '<inherited>')}\n")
+    log_f.flush()
     proc = subprocess.Popen(cmd, cwd=str(ROOT), env=env,
                             stdout=log_f, stderr=subprocess.STDOUT,
                             preexec_fn=os.setsid)
@@ -470,6 +477,11 @@ def main(argv=None) -> int:
                         default=True)
     parser.add_argument("--enforce-eager", action="store_true")
     parser.add_argument("--kv-cache-dtype", default="auto")
+    parser.add_argument("--batch-invariant", action=argparse.BooleanOptionalAction,
+                        default=None,
+                        help="set VLLM_BATCH_INVARIANT=1 (--batch-invariant) or 0 (--no-batch-invariant) for a server started by this runner; default None inherits environment")
+    parser.add_argument("--attention-backend", default=None,
+                        help="optional vLLM attention backend (formal profiles use FLASH_ATTN)")
     parser.add_argument("--startup-timeout-s", type=float, default=600.0)
     parser.add_argument("--request-timeout-s", type=float, default=1200.0)
     parser.add_argument("--cuda-visible-devices", default="0")
@@ -543,6 +555,8 @@ def main(argv=None) -> int:
             "model_revision": args.model_revision,
             "resolved_model_path": getattr(args, "resolved_model_path", None),
             "enable_prefix_caching": bool(args.enable_prefix_caching),
+            "batch_invariant": getattr(args, "batch_invariant", None),
+            "attention_backend": getattr(args, "attention_backend", None),
             "max_model_len": args.max_model_len,
             "gpu_memory_utilization": args.gpu_memory_utilization,
             "max_num_seqs": args.max_num_seqs or args.concurrency,

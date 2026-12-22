@@ -1018,3 +1018,21 @@ pytest tests/test_pipeline.py -v        # 单文件
 外部评测图像已下载到本机项目的 `dataset/mnw_div2k/`：MNW四个生成器各250张 + DIV2K Validation HR 100张，共1100张，原始图像约1.149GB。下载时已核验哈希和图像完整性；当前仅保留图片，先前生成的清单、目录说明及ZIP包已不在目录内，不能视为现存可复核材料。图片不入Git，不混入SFT或已有数据划分，测试抽样尚未执行；未确认上传AutoDL。重新获取入口为 `scripts/download_mnw_div2k.py`（运行会联网并重新生成清单/下载包，不是纯本地验证）。MNW仅供评测、不可训练或商用，DIV2K限学术研究；均不适用本项目MIT许可证。
 
 本项目为 MIT。**外部专家的代码与权重不在本许可证范围内、也不随本仓库分发**：PROBE-DINOv2 的上游许可未确认（仓库无 LICENSE），TruFor 限信息性与非营利用途 —— 二者的使用受其各自页面条款约束，见 §3.4b。
+
+---
+
+## §14.167 正式推理运行配置（2026-12-22，main）
+
+§14.160–§14.167 推理加速与 AD-1 证据校验修复已合并入 `main`。深判正式配置：
+- **A（默认/正式质量基线/单图交互）**：Transformers 原始串行，并发 1，`release_mode=per_sample`，不启用实验性 Prefix Cache；`python main.py --image <path> --mllm qwen` 默认入口不变；profile `deep_serial_a`。
+- **C（快速开发/批量实验）**：vLLM 0.35 隔离环境，并发 4，`FLASH_ATTN`，Prefix Cache 开启，`VLLM_BATCH_INVARIANT=0`；profile `deep_vllm_c`。
+- **D（大规模批量评测优先配置）**：同 C 但 `VLLM_BATCH_INVARIANT=1`；profile `deep_vllm_d`。
+- 快判保持现有配置：默认原始串行；批量评测 `fast_batch_c6`（并发 6）。
+启动示例（A/C/D 统一入口，`--profile` 可写 `A/C/D` 或完整 profile 名；`--dry-run` 不加载 GPU）：
+```bash
+FORENSIC_ALLOW_GPU=1 python scripts/run_deep_profile.py --profile A --samples <samples.json> --out <out_dir> --probe-cache <probe_cache.json> --cache-dir <baseline_cache_dir>
+FORENSIC_ALLOW_GPU=1 python scripts/run_deep_profile.py --profile C --samples <samples.json> --out <out_dir> --probe-cache <probe_cache.json> --cache-dir <baseline_cache_dir>
+FORENSIC_ALLOW_GPU=1 python scripts/run_deep_profile.py --profile D --samples <samples.json> --out <out_dir> --probe-cache <probe_cache.json> --cache-dir <baseline_cache_dir>
+FORENSIC_ALLOW_GPU=1 python scripts/run_fast_batch_c6.py --samples <samples.json> --out <out_dir> --probe-cache <probe_cache.json> --cache-dir <baseline_cache_dir>
+```
+完整参数、显式 `run_vllm_14160.py` 命令、§14.166 结果与已知问题见 `docs/development/FORMAL_RUNTIME_CONFIG_14167.md`。

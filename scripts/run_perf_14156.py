@@ -26,7 +26,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from mllm.perf_profile import GpuSampler, PerfCollector, perf_env_info  # noqa: E402
-from mllm.runtime_profiles import PROFILES, apply_profile_to_namespace, get_profile  # noqa: E402
+from mllm.runtime_profiles import (  # noqa: E402
+    PROFILES, RUNNER_PROFILES, apply_profile_to_namespace, get_profile,
+)
 
 BASELINE_CACHE = Path(
     "/root/autodl-tmp/innovation_project_baseline60/sft_data/"
@@ -405,8 +407,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--mode", choices=("fast", "deep"), default=None,
                         help="required unless a profile providing mode is used")
-    parser.add_argument("--profile", choices=tuple(PROFILES), default=None,
-                        help="named runtime profile (default: none = existing serial defaults)")
+    parser.add_argument("--profile", choices=tuple(RUNNER_PROFILES), default=None,
+                        help="named runtime profile (default: none = existing serial defaults); vLLM deep profiles use scripts/run_deep_profile.py")
     parser.add_argument("--runtime", choices=("baseline", "shared_batch"),
                         default="baseline")
     parser.add_argument("--concurrency", type=int, default=1)

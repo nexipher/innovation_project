@@ -101,7 +101,10 @@ def test_fast_batch_c6_wrapper_dry_run_prints_command(capsys):
 def test_apply_profile_unknown_raises():
     with pytest.raises(ValueError):
         get_profile("nonexistent")
-    assert list_profiles() == ("default_serial", "fast_batch_c6")
+    assert list_profiles() == (
+        "default_serial", "fast_batch_c6",
+        "deep_serial_a", "deep_vllm_c", "deep_vllm_d",
+    )
     class NS:
         pass
     ns = NS()
