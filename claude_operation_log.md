@@ -3431,3 +3431,11 @@
 * **涉及/修改文件清单**：`plan.md`（追加§14.169第一阶段结果）、`claude_operation_log.md`；`scripts/replay_historical_validation_14169.py`（Created）；`sft_data/final_validation_budget_14169_20261222/samples_3.json`/`samples_16.json`/`samples_3_historical_14154.json`/`samples_60.json`、`stage1_three_samples/{A0,A1,traces,replay_main_A0.json,replay_fixed_A1.json,historical_conflict_replay_inputs.json,analysis/{comparison.json,turn_timeline.json,report.md}}`（Created）。未改运行时代码。
 * **验证状态**：A0/A1 记录3/3、failures0、无运行错误；第一阶段判定通过，满足合法/无无依据降级/无重复反馈或非法调用/独立synthesis完成（真实推理）；继续第二阶段A0/A1原16图串行对照。
 * **置信度或遗留待办（TODO）**：第二阶段原16图A0/A1（可复用与第一阶段配置一致的3张样本）、第三阶段原60图D0/D1（vLLM0.35 c4 Prefix Cache开 BI开，两批各30，含性能/显存/额外修正耗时）待执行；最终更新 KNOWN_ISSUES/报告并回答7问。
+
+
+### 2026-12-22 10:54:03 - §14.169 第二阶段：原16图 A0/A1 串行对照（分支 codex/deep-final-validation-budget）
+* **当前操作动作**：在轻量 main worktree 与修复分支分别按正式 A 串行运行原16图清单 `samples_16.json`（同 probe_cache/baseline60缓存/模型/解码）；使用 `scripts/analyze_final_validation_14169.py` 生成统一口径（model `regions_iou`）配对指标、逐图CSV/JSON与变化案例。
+* **执行结果**：A0/A1 均 16/16 完成、failures0；墙钟 A0 1183.758s、A1 1184.753s；峰值显存均26.04GB。质量完全一致：总体14/16（.875，弃权2、Real FP0），局部8/16（.500，编辑检出4、编辑弃权3、未编辑FP0、未编辑弃权4、局部弃权7、局部F1 .6667），both8/16，bbox/mask IoU .3764/.3096、hit4；配对无任何变化（McNemar p=1.0）。行为完全一致：首调 P14/T2，单/双/三1/14/1，总调用32（均2.0），平均轮次4.812，格式重试2/截断1；校验全部 pass、校验失败0、标签冲突0、额外 final-only0、局部降级0、synthesis 16/16 completed。变化样本0（正常合法裁决未受影响）。
+* **涉及/修改文件清单**：`scripts/analyze_final_validation_14169.py`（Created）；`plan.md`、`claude_operation_log.md`；`sft_data/final_validation_budget_14169_20261222/stage2_16/{A0,A1,traces,analysis/{summary.json,per_image.csv,per_image.json,changed_cases.json,report.md,cases.md}}`（Created）。
+* **验证状态**：第二阶段通过（无退化、无新增冲突/轮次/调用/降级）；自动进入第三阶段原60图正式D配置 D0=main vs D1=修复（vLLM0.35 c4 Prefix Cache开 Batch Invariance开，一批30+二批30共用每组fresh server；保存records/traces/进度/阶段统计/性能资源/额外修正耗时）。
+* **置信度或遗留待办（TODO）**：第三阶段 D0/D1 以及最终 KNOWN_ISSUES/总报告/7问回答待完成。

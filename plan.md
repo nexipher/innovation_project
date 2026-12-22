@@ -12317,3 +12317,11 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **真实结果**：A0/A1 均 3/3 `Fake/Tampered`、both-correct 3/3、编辑检出 3/3、总体/局部弃权0、校验失败0、局部降级0、额外修正0、synthesis 3/3 completed；调用总数均5、均调用1.667、均轮次3.333、格式重试/截断均1/1（sub13 turn2 一次 repetition_degenerate 重试，两臂一致）。当前 main 真实推理未复现历史旧冲突；A1 正常合法路径零额外轮次/零额外调用，新增审计字段 `turn_accounting`/`extra_final_only` 存在（extra used=false）。
 - **历史原始输出离线回放（非真实推理）**：`scripts/replay_historical_validation_14169.py` 用 §14.152 旧冲突输出（sub13/eb016）连续5次（turn2–6）再喂 §14.154 修正输出（turn7），sub18 用正常合法裁决；mock专家+scripted client，不加载模型权重。A0 main 回放：sub13 经旧 LAST CHECK/证据检查/旧门禁7轮偶然转 Fake/Tampered（1条旧校验反馈、无优先/审计/extra），eb016 6轮 `budget_exhausted` 失败、synthesis跳过（未达新要求）。A1 fixed 回放：sub13/eb016 自 turn2 起优先四点合并校验反馈（各4条）、`pass_after_correction`、保留局部 Tampered、`local_downgrade_audit=null`、无非法工具执行；回放中第6冲突轮后历史输出 fabricated evidence 触发证据检查重写，extra_final_only used=false（额外 final-only 由新增单测覆盖末轮/强制结案路径）；scripted client 无 synthesis 接口，回放不用于评价 synthesis。
 - **阶段判定**：合法、无局部无依据降级、无重复反馈/非法调用、真实推理 synthesis 全部正常；符合要求，自动进入第二阶段原16图 A0/A1 串行。产物 `sft_data/final_validation_budget_14169_20261222/stage1_three_samples/{A0,A1,replay_main_A0.json,replay_fixed_A1.json,analysis/{comparison.json,turn_timeline.json,report.md},historical_conflict_replay_inputs.json}`。
+
+
+### §14.169 第二阶段结果：原 16 代表样本 A0/A1 串行对照（2026-12-22，完成，通过）
+
+- **配置**：A0=main `0fcaa3d6` 轻量 worktree，A1=修复分支；`samples_16.json`（§14.146–§14.151 原16清单），正式 A 串行 `deep_serial_a`，同模型/解码/专家缓存/probe_cache。A0 墙钟 1183.758s、A1 1184.753s；峰值显存均 26637.1MB（26.04GB）；failures 均0。
+- **质量**：A0/A1 完全一致：总体 14/16（.875）、总体弃权2、Real FP 0；局部 8/16（.500）、编辑检出4/8、编辑弃权3、未编辑FP0/140?（此16为0/8）、未编辑弃权4、局部弃权7、局部F1 .6667、both-correct8/16；bbox IoU .3764、mask IoU .3096、hit4；配对 both_correct 14、only_A0 0、only_A1 0、both_incorrect2，McNemar p=1.0（总体/局部/both 均无变化）。
+- **行为/工程**：A0/A1 完全一致：首调 PROBE14/TruFor2；调用路径 probe/trufor 14、trufor/pim/probe 1、trufor 1；单/双/三工具1/14/1；专家调用总数32（均2.0）；平均轮次4.812（P50 5、P95 7）；格式重试2、截断1；verdict_validation 全部 pass、校验失败0、标签冲突纠正0、额外final-only0、局部降级0；独立 synthesis 16/16 completed（100%）。**变化样本0**：正常合法裁决路径未受影响，无新增轮次/调用/重试/降级。
+- **阶段判定**：16图验证通过；A1正常合法样本完全不受影响，零标签冲突/校验失败/额外轮；自动进入第三阶段原60图正式D配置 D0/D1。产物 `sft_data/final_validation_budget_14169_20261222/stage2_16/{A0,A1,traces,analysis/{summary.json,per_image.csv,per_image.json,changed_cases.json,report.md,cases.md}}`。
