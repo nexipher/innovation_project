@@ -98,7 +98,10 @@ def _draw_boxes(image_path: Path, boxes: list[dict], out_path: Path,
         cv2.putText(img, label, (p0[0], max(14, p0[1] - 4)),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, col, 1, cv2.LINE_AA)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(out_path), img)
+    if out_path.suffix.lower() in (".jpg", ".jpeg"):
+        cv2.imwrite(str(out_path), img, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    else:
+        cv2.imwrite(str(out_path), img)
     return True
 
 
@@ -291,29 +294,31 @@ def main() -> int:
                     entry["images"][key] = f"assets/{sub}/{dst.name}"
         # candidate/agent boxes
         if _draw_boxes(image_path, entry["B"]["candidates"],
-                       assets / "candidates" / f"{sid}__B.png"):
-            entry["images"]["B_candidates"] = f"assets/candidates/{sid}__B.png"
+                       assets / "candidates" / f"{sid}__B.jpg"):
+            entry["images"]["B_candidates"] = f"assets/candidates/{sid}__B.jpg"
         if _draw_boxes(image_path, entry["C"]["candidates"],
-                       assets / "candidates" / f"{sid}__C.png"):
-            entry["images"]["C_candidates"] = f"assets/candidates/{sid}__C.png"
+                       assets / "candidates" / f"{sid}__C.jpg"):
+            entry["images"]["C_candidates"] = f"assets/candidates/{sid}__C.jpg"
         for group_key, name, regs in (("D", "D", rec_d.get("suspicious_regions") or []),
                                       ("E", "E", rec_e.get("suspicious_regions") or [])):
             if regs:
                 items = [{"bbox": r.get("bbox"), "candidate_id": f"r{i+1}"}
                          for i, r in enumerate(regs) if isinstance(r, dict)]
                 if _draw_boxes(image_path, items,
-                               assets / "regions" / f"{sid}__{name}.png"):
+                               assets / "regions" / f"{sid}__{name}.jpg"):
                     entry["images"][f"{name}_regions"] = (
-                        f"assets/regions/{sid}__{name}.png")
+                        f"assets/regions/{sid}__{name}.jpg")
         data.append(entry)
     (wb / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    html = _HTML_TEMPLATE.replace("__DATA__", json.dumps(data, ensure_ascii=False))
-    html = html.replace("__SUMMARY__", json.dumps({
+    def _script_json(obj):
+        return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+    html = _HTML_TEMPLATE.replace("__DATA__", _script_json(data))
+    html = html.replace("__SUMMARY__", _script_json({
         "overall": summary.get("overall"),
         "local": summary.get("local"),
         "cost": summary.get("cost"),
         "truth_counts": summary.get("truth_counts"),
-    }, ensure_ascii=False))
+    }))
     (wb / "index.html").write_text(html, encoding="utf-8")
     if (EXP / "REPORT.md").exists():
         shutil.copy2(EXP / "REPORT.md", wb / "REPORT.md")
@@ -530,8 +535,13 @@ function render(){
           <details class="sub"><summary>深判 report / reasoning / synthesis</summary><div class="kv"><b>report</b></div><pre>${esc(e.report||'')}</pre><div class="kv"><b>reasoning</b></div><pre>${esc(e.reasoning||'')}</pre><div class="kv"><b>synthesis</b></div><pre>${esc(e.synthesis||'')}</pre></details>
           <details class="sub"><summary>深判工具调用路径</summary>${eventsTable(e.events)}</details>
         </div>
+        <div class="panel"><h3>D快判：弃权原因 / 证据采纳 / 空间引用审计</h3>
+          <details class="sub"><summary>evidence_audit</summary><pre>${esc(JSON.stringify(f.evidence_audit||{},null,2))}</pre></details>
+          <div class="kv"><b>abstention</b></div>${auditText(f.abstention)}
+          <details class="sub"><summary>空间审计 finding</summary>${spatialText(f.spatial)}</details>
+        </div>
         <div class="panel"><h3>E深判：弃权原因 / 证据采纳 / 空间引用审计</h3>
-          <div class="kv"><b>evidence_audit</b>: <span class="small">${esc(JSON.stringify(e.evidence_audit||{}).slice(0,700))}</span></div>
+          <details class="sub" open><summary>evidence_audit</summary><pre>${esc(JSON.stringify(e.evidence_audit||{},null,2))}</pre></details>
           <div class="kv"><b>abstention</b></div>${auditText(e.abstention)}
           <details class="sub" open><summary>空间审计 finding</summary>${spatialText(e.spatial)}</details>
         </div>

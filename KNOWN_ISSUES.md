@@ -1324,3 +1324,34 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 ### AJ.2 审计归因修复
 - 修复常规状态提示含“结案前检查”被误判 `closing_gap_feedback` 导致普通专家被动归因；修复 PIM role 与普通 trigger 口径不一致；区分常规状态/证据解释提示/LAST CHECK/标签一致性/格式/工具失败/不可用/重复/真实 closing_gap；请求区分 executed/failed/unexecuted/duplicate_skipped/unavailable；忽略 planning/reasoning 内说明性 call 标签。
 - D1/A 重新统计：first/pre-autonomous/last_check/post-autonomous/correction/unknown D1 60/1/60/2/0/0、A 200/4/198/9/0/0；closing_gap误判123/411→0；PIM roles D1 passive5/post_verdict2，A passive12/proactive1/post_verdict9；旧报告“主动补测0”矛盾消除。专项12 passed；未改模型行为/策略/阈值。
+
+## AK. §14.171 pilot50 跨域五组泛化摸底（2026-12-22，分支 `codex/deep-investigation-audit`，未合 main）
+
+> 本轮保持鉴伪策略/提示词/专家阈值/模型权重/控制器逻辑不变；50图匿名推理（46计分+4 CORD观察），A/B/C/D/E顺序完成，0运行失败；主指标分母46、编辑图分母31，样本量小，结论仅作方向性。
+
+### AK.1 主要实测结果
+- **总体（46）**：A Acc .413/BA .625/Fake R .250；D Acc .565/BA .722/Fake R .444；E Acc .500/BA .644/Fake R .389；三组 Real FP 0/10（E 1弃权）、Fake F1 .400/.615/.560；始终判Fake基线 Acc .783（三组均低于基线），D快判综合最佳且比E快2.10×、显存36.4 vs 49.1GB。
+- **局部（46）**：B Acc .587/P .875/R .452/F1 .596（编辑检出14/31、未编辑FP2/15）；E Acc .457/P1.0/R .258/F1 .410（编辑检出8/31、未编辑FP0/15、弃权10）；E局部精确但漏检/弃权多。
+- **定位（31编辑）**：B/C hit21/31(.677)，E hit8/31(.258)（非空8张IoU/.覆盖 .666/.811）；mask_kind text B3/C4/E0，face_region B7/C7/E4，forged B4/C4/E2，request B7/C6/E2。PIM未编辑高响应0.5/0.9阈值=15/15、8/15，不可独立裁决。
+- **专项**：FF G flux_1_dev PROBE 0/3 vs sd3.5 2/2；COVERAGE刚性缩放/平移专家强响应被E采纳，旋转/自由/复合失败或弃权；OpenForensics B8/8检出、E仅4/8（强证据被自然外观覆盖）；DocTamper B1/8、E/D0/8；CORD 4/4隐私打码引发B 3/4强Tampered、PIM4/4≈.996，E仅2/4提及隐私且仍把099/082判Tampered。
+- **错误/证据采纳**：E实际投递强候选10图采纳6未采纳4；已投递命中8图未空间采纳8；E首verdict早于局部测量46/46（D45/46），LAST CHECK补测52次（50 TruFor+2 PIM）；E未调用PIM潜在命中21/30编辑图、D18/24；总体Uncertain8/局部10均主动、系统失败0；局部worth6/reasonable2/strong_evidence_not_adopted2；E总体vsA挽回5/引入0，D挽回7/引入0，E局部vsB挽回3/引入2。
+
+### AK.2 问题清单 A–E 与优先级
+| 编号 | 类别 | 问题 | 证据/分母 | 优先级 | 后续（仅建议，不本轮实施） |
+|---|---|---|---|---|---|
+| AK-A1 | 工程/调查时机 | 首 verdict 早于局部测量，依赖 LAST CHECK 补测 | E46/46、D45/46；E补测52次、轮次4.82、成本2.1× | 高 | 首 verdict 前最少局部测量时机约束或更早补测；保留模型自主权 |
+| AK-A2 | 工程/证据投递 | 强候选空间采纳不足/已投递命中未落地 | 强候选10图采纳6未4；命中8图未空间采纳；空间finding E15/D23 | 高 | 窄化强候选冲突解释/采纳检验，审计回放对照，避免宽规则放大FP |
+| AK-A3 | 工程/PIM | PIM潜在覆盖高但误响应高；补测命中低 | E潜在21/30、D18/24；D调用14命中2、E调用2命中0；C未编辑0.5阈值15/15 | 中高 | PIM价值门控/定向触发，避免无条件调用 |
+| AK-B1 | 提示/证据组织 | MLLM以“自然外观”覆盖TruFor强证据 | OpenForensics E4/8；6fb强候选.918/.844仍判Real | 高 | 强化强候选优先级与具体结构反证要求（prompt/证据组织优先） |
+| AK-B2 | 提示/合理性 | 局部Uncertain过度保守/原因集中 | 局部Uncertain10；worth6、strong未采纳2、conservative2 | 高 | 弃权校准，区分真不足与强证据未采纳 |
+| AK-C1 | 模型/SFT | 跨域证据采纳、报告具体引用、隐私打码识别不一致 | OF4失败；DocTamper E提文字但0/8；CORD E仅2/4提隐私 | 中（SFT后续） | 先修控制器/提示并扩大跨域轨迹，不本轮SFT |
+| AK-D1 | 专家能力 | DocTamper小文字/数字编辑不可用 | B1/8、C hit4/8、E/D0/8 | 高 | 文档/小文字专家或高分辨率裁剪+OCR/版式一致性 |
+| AK-D2 | 专家能力 | 复制移动非刚性/复合变换响应弱或偏移 | COVERAGE T5 E2/5；89/17/87失败或弃权 | 中高 | 复制源-目标匹配/多尺度 copy-move 专家 |
+| AK-D3 | 专家能力 | PROBE生成器偏置/真实底图编辑失效 | G flux0/3；T组 A3/26 | 中 | 跨生成器校准/不单独用PROBE决定总体Real |
+| AK-D4 | 专家能力 | 人脸专门专家边际收益低于采纳修复 | OF B8/8定位7/8，E失败多为不采纳 | 中低（条件性） | 仅在逐脸判定需求时加人脸检测/对齐/区域提示 |
+| AK-E1 | 策略/类别边界 | 隐私打码/遮挡被判篡改 | CORD 4/4可见打码；B3/4强Tampered、PIM4/4高响应；E099/082 Tampered | 中 | 增加隐私遮挡类别/规则，报告显式解释，不计主指标 |
+
+### AK.3 限制与待复核
+- pilot50为新增数据集剩余池独立抽取的小样本，非官方全量；各数据集n=8–20，单图变化可致数个百分点波动；未做重复运行方差估计。
+- 掩码语义不同（request/face_region/forged/text），定位按既有bbox-mask IoU口径；OpenForensics fake/real人脸高响应由标注bbox近似；E vLLM峰值49.1GB接近48GB卡上限，正式更大批量需重评显存/并发。
+- 本轮未接入新专家、未SFT、未使用正式新200、未合并main；依据七问结论：下一轮优先局部证据采纳 > 合理弃权 > 调查时机/PIM门控 > 专家能力（文档>复制移动>人脸）> SFT。等待用户复核。

@@ -549,6 +549,8 @@ def build_image_row(audit: dict, record: dict, sample: dict, audit_set: str,
             + triggers.get("correction_retest", 0)),
         "requests_last_check_retest_n": triggers.get("last_check_retest", 0),
         "requests_correction_retest_n": triggers.get("correction_retest", 0),
+        "requests_fast_real_review_retest_n": triggers.get(
+            "fast_real_review_retest", 0),
         "requests_unknown_attribution_n": triggers.get("unknown_attribution", 0),
         "requests_post_feedback_n": triggers.get("unknown_attribution", 0),
         "requests_last_check_triggered_n": triggers.get("last_check_retest", 0),
@@ -1089,6 +1091,8 @@ def summarize(rows: list[dict], abstention_flat: list[dict],
         r["requests_correction_retest_n"] for r in rows)
     summary["requests_unknown_attribution"] = sum(
         r["requests_unknown_attribution_n"] for r in rows)
+    summary["requests_fast_real_review_retest"] = sum(
+        r["requests_fast_real_review_retest_n"] for r in rows)
     summary["requests_executed"] = sum(r["requests_executed_n"] for r in rows)
     summary["requests_failed"] = sum(r["requests_failed_n"] for r in rows)
     summary["requests_unexecuted"] = sum(

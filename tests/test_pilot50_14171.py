@@ -77,3 +77,26 @@ def test_pilot50_analysis_helpers():
     mask[2][0:5, 0:5] = True
     # bbox covers half of image width (x 0..500 = pixels 0..5), mask 5x5 fully covered
     assert A._bbox_mask_coverage([0, 0, 1000, 500], mask) == 1.0
+
+
+def test_pilot50_analysis_outputs_and_report_structure():
+    summary = _read(EXP / "analysis/summary.json")
+    assert summary["primary_n"] == 46
+    assert summary["cord_observation_n"] == 4
+    assert summary["overall"]["A_probe"]["n"] == 46
+    assert summary["overall"]["D_fast"]["n"] == 46
+    assert summary["overall"]["E_deep"]["n"] == 46
+    assert summary["local"]["B_trufor"]["n"] == 46
+    assert summary["local"]["E_deep"]["n"] == 46
+    ea = summary["error_attribution"]
+    assert "delivered_candidates" in ea and "pim_summary" in ea
+    assert ea["pim_summary"]["E_deep"]["called_n"] == 2
+    assert "E_delivered_strong_not_adopted" in ea["counts"]
+    report = (EXP / "REPORT.md").read_text(encoding="utf-8")
+    for sec in ("## 2. 六.1", "## 3. 六.2", "## 4. 六.3",
+                "## 5. 六.4", "## 6. 七", "## 7. 八",
+                "### Q1.", "### Q2.", "### Q3.", "### Q4.",
+                "### Q5.", "### Q6.", "### Q7.",
+                "## 9. 主要问题清单", "## 10. 交付物与验证"):
+        assert sec in report
+    # Workbench + raw-image zip are cloud-only artifacts (ignored by git); do not require them in tests.

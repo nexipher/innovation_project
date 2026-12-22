@@ -23,7 +23,7 @@ Canonical files live in the repository working tree on branch
 - `tests/test_investigation_audit_14170.py` — targeted unit tests.
 
 Copies in `implementation/` are a frozen snapshot of the implementation at
-the analysis commit; the canonical modules remain in `state_machine/`.
+the analysis commit and refreshed for the §14.171 attribution fix (feedback kinds, unified trigger, request status); the canonical modules remain in `state_machine/`.
 The snapshot test is stored with a `.py.snapshot` suffix so pytest only
 collects the canonical `tests/test_investigation_audit_14170.py` once.
 `controller_and_record_integration.patch` records the integration diff.

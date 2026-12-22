@@ -3479,3 +3479,35 @@
 * **涉及/修改文件清单**：`state_machine/investigation_audit.py`、`scripts/analyze_investigation_audit_14170.py`、`tests/test_investigation_audit_14170.py`、`.gitignore`；`sft_data/investigation_audit_14170_20261222/` 重新生成记录/CSV/summary/REPORT；新增 `sft_data/pilot50_cross_domain_14171_20261222/DATASET_INVENTORY.md`、`dataset_inventory.csv`；`plan.md`（§14.171-1/2）、`KNOWN_ISSUES.md`（§AJ）、`claude_operation_log.md`。原始 dataset 新增目录/pilot50 未纳入 Git。
 * **验证状态**：`pytest -q tests/test_investigation_audit_14170.py` 12 passed；离线 validation_checks 全0差异；全量 `pytest -q` **2029 passed, 6 skipped, 2 warnings in 69.66s**（退出码0；基线2025+新增4）。任务1完成即提交推送，随后继续 pilot50 A/B/C/D/E。
 * **置信度或遗留待办（TODO）**：pilot50 五组运行（A→B→C→D→E）与综合报告/HTML工作台待执行；不合并 main。
+
+
+### 2026-12-22 18:35:00 - §14.171 阶段2：pilot50 单专家组 A/B/C 运行（分支 codex/deep-investigation-audit）
+* **当前操作动作**：按 A 单 PROBE → B 单 TruFor → C 单 PIM 顺序各跑 2×25 批，使用 `scripts/run_pilot50_experts_14171.py`；建立本轮专用共享缓存 `expert_measurements/probe_cache.json`、`cache/trufor_raw`(50 npz)、`cache/pim_raw`(50 npz)；每批保存 records/run_meta/summary/maps/progress/batch_done/gpu峰值；推理不读取 truth/mask。
+* **执行结果**：A/B/C 各 50/50、0 fail；A 墙钟 51.403s（batch1 30.488s 含加载25.969s；batch2 20.915s 含加载15.993s），P50/P95 0.145/0.255s，峰值 2674MB；B 批量前向 13.413+15.059s（总31.15s），P50/P95 0.570/0.602s，峰值7466MB，异常/可靠性图50+50；C 7.596+7.891s（总15.503s），P50/P95 0.118/0.257s，峰值1682MB，响应图50、PIM无图级分数仅阈值诊断0.5/0.75/0.9。阶段2提交 `63380205` 并推送。
+* **涉及/修改文件清单**：`scripts/run_pilot50_experts_14171.py`、`sft_data/pilot50_cross_domain_14171_20261222/manifests/*`、`A_probe/`、`B_trufor/`、`C_pim/`、`expert_measurements/`（Created/Generated）；`tests/test_pilot50_14171.py` 等；未跟踪数据/缓存按 gitignore 保留云端。
+* **验证状态**：阶段2 completed；A/B/C 均 50/50；共享缓存已建立；随后顺序进入 D 快判。
+* **置信度或遗留待办（TODO）**：D/E 待运行；最终分析/报告/工作台待完成。
+
+
+### 2026-12-22 18:55:00 - §14.171 阶段3：pilot50 Agent 快判 D 运行（fast_batch_c6）
+* **当前操作动作**：用 `scripts/run_pilot50_agent_group_14171.py` 调度正式 `scripts/run_fast_batch_c6.py`，两批各25、batch级断点续跑，传 `--probe-cache expert_measurements/probe_cache.json --cache-dir cache`；保存 records/traces/run_meta/gpu_samples/perf_calls/progress.jsonl/progress.txt/batch_done；仅实际请求专家后投递。
+* **执行结果**：D 50/50、0 fail；wrapper总墙钟999.884s（服务990.33s：batch1 479.062s+batch2 511.268s），单图20.0s、180.02图/h、P50/P95单会话110.707/168.102s、峰值显存36359.1MB、GPU均值利用率93.85%；首调probe50；调用分布1/2/3=10/26/14，工具执行probe50/trufor40/pim14，共104次(2.08/图)，PIM调用14；trigger first50/fast_real_review_retest39/post_verdict_autonomous14/proactive1（自主追加15）；格式重试16、校验失败0；fast模式local_manifestation=None/synthesis无（既有schema）。阶段3提交 `9baea02b` 并推送。
+* **涉及/修改文件清单**：`scripts/run_pilot50_agent_group_14171.py`、`D_fast/`（两批records/traces/run_meta/gpu_samples/perf_calls/progress/batch_done）、`scripts/analyze_pilot50_14171.py` 初版（Created/Generated）。
+* **验证状态**：阶段3 completed；50/50、0 fail；继续 E 深判。
+* **置信度或遗留待办（TODO）**：E 深判、最终分析与工作台待完成。
+
+
+### 2026-12-22 19:20:00 - §14.171 阶段4：pilot50 Agent 深判 E 运行（deep_vllm_d）
+* **当前操作动作**：用 `scripts/run_pilot50_agent_group_14171.py` 调度正式 `scripts/run_deep_profile.py --profile D`（vLLM0.35.0 HTTP c4、PrefixCache on、Batch Invariance on、FLASH_ATTN、Qwen3-VL-8B-Instruct revision 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b、BF16/greedy/non-thinking、max_model_len65536等），两批各25，批级续跑，复用共享缓存；保留 LAST CHECK/独立 synthesis/§14.169校验/§14.170只读审计。
+* **执行结果**：E 50/50、0 fail、0 OOM；wrapper总墙钟2094.792s（服务1998.587s+启动85.123s；batch1 1128.794s/batch2 965.998s），单图41.90s、85.93图/h、P50/P95单会话135.726/242.676s、峰值显存49091.1MB（近48GB上限）、GPU均值利用率97.94%；首调probe50，工具执行probe50/trufor50/pim2，共102次(2.04/图)，PIM调用2；trigger first50/last_check_retest52（50 TruFor+2 PIM），自主追加0；格式重试7、校验失败0、synthesis 50/50、模型轮次均值4.82；首verdict后总体标签改变9/50、局部改变25/50。阶段4提交 `09bb990e` 并推送。
+* **涉及/修改文件清单**：`E_deep/`（records/traces/run_meta/gpu_samples/progress/batch_done）、`scripts/analyze_pilot50_14171.py`/相关分析代码（Modified/Created）。
+* **验证状态**：阶段4 completed；A–E 五组全部 50/50 完成；未遇 OOM/运行/适配错误。
+* **置信度或遗留待办（TODO）**：最终统一评测分析、HTML工作台、REPORT/plan/KNOWN_ISSUES/数据库存更新、全量测试和阶段5提交推送待完成。
+
+
+### 2026-12-22 19:30:30 - §14.171 最终综合分析、报告与审核工作台（阶段5）
+* **当前操作动作**：扩展 `scripts/analyze_pilot50_14171.py`（统一 per_image/metrics/local/localization/cost/special/error_attribution/abstention/PIM evidence/audit JSONL；区分共享缓存全部候选与实际投递 token 候选、PIM潜在命中、空间审计、错误八类；修正弃权case预测字段、成本字段/模型轮次/标签变化统计）；运行生成 `analysis/` 全部输出；更新 `scripts/render_pilot50_report_14171.py` 生成完整 `REPORT.md`（配置/数据构成/总体/局部/定位/成本/五数据集专项/错误归因/七问/问题清单与优先级/限制/交付）；更新 `scripts/build_pilot50_workbench_14171.py`（D/E 双审计面板、JSON `</`转义、候选框JPG压缩），构建紧凑 HTML 工作台 `workbench/index.html` 及打包 `pilot50_workbench_14171.zip`（约56MB，含50样本全部面板与资产，云端保留不入Git）；刷新 §14.170 implementation 快照并重生成 D1/A/supplement 输出（fast_real_review_retest 字段，validation_checks 仍0差异）；追加 plan §14.171-3~5、KNOWN_ISSUES §AK、本日志；更新计划/问题清单/下一轮优先级。
+* **执行结果**：主指标46：总体 A/D/E Acc .413/.565/.500、BA .625/.722/.644、Fake R .250/.444/.389，D最优且成本低；局部 B/E Acc .587/.457、F1 .596/.410；定位 B/C hit21/31、E hit8/31；专项/错误归因/七问见 REPORT §6–§8；重大结论：强证据采纳与首verdict时机为主可修复瓶颈，DocTamper/FLUX/非刚性复制移动为专家能力缺口；未直接上正式新200。工作台 `sft_data/pilot50_cross_domain_14171_20261222/workbench/index.html`，zip `.../pilot50_workbench_14171.zip`；analysis输出约 per_image.csv/audit_*.jsonl/spatial_citation_audit.csv/pim_evidence.csv/special_*.json/summary.json 等。
+* **涉及/修改文件清单**：`scripts/analyze_pilot50_14171.py`、`scripts/render_pilot50_report_14171.py`（Created）、`scripts/build_pilot50_workbench_14171.py`、`sft_data/pilot50_cross_domain_14171_20261222/analysis/`、`REPORT.md`、`workbench/`、`pilot50_workbench_14171.zip`（云端忽略）、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`、`sft_data/investigation_audit_14170_20261222/implementation/`及重生成审计输出。
+* **验证状态**：分析与报告/工作台构建成功、工作台资产0缺失；专项与全量 pytest 待最终阶段5提交后验证并补记；不合并main、不改策略/权重/专家/控制器裁决。
+* **置信度或遗留待办（TODO）**：阶段5最终提交并推送 `codex/deep-investigation-audit`（云端zip路径已定），等待用户复核；不启动后续轮次。

@@ -385,8 +385,11 @@ def _call_trigger(*, total_executed_calls: int, first_verdict_seen: bool,
         return "first_call"
     if trigger_feedback:
         kinds = set(str(k) for k in trigger_feedback)
-        if kinds & REVIEW_FEEDBACK_KINDS:
+        if any(k.startswith("last_check") or k == "closing_gap_feedback"
+               for k in kinds):
             return "last_check_retest"
+        if "fast_real_review_feedback" in kinds:
+            return "fast_real_review_retest"
         if kinds & CORRECTION_FEEDBACK_KINDS:
             return "correction_retest"
         return "unknown_attribution"
@@ -405,7 +408,8 @@ def _pim_role(tool: str, *, trigger: str,
         return "proactive_review"
     if trigger == "post_verdict_autonomous":
         return "post_verdict_review"
-    if trigger in ("last_check_retest", "correction_retest"):
+    if trigger in ("last_check_retest", "fast_real_review_retest",
+                   "correction_retest"):
         return "passive_review"
     if trigger == "unknown_attribution":
         return "unknown"
@@ -1103,6 +1107,8 @@ def build_investigation_audit(
             "last_check_retest", 0),
         "requests_correction_retest": request_trigger_counts.get(
             "correction_retest", 0),
+        "requests_fast_real_review_retest": request_trigger_counts.get(
+            "fast_real_review_retest", 0),
         "requests_unknown_attribution": request_trigger_counts.get(
             "unknown_attribution", 0),
         "last_check_triggered_requests": len(last_check_triggered),

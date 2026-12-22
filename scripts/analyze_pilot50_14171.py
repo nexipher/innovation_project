@@ -837,10 +837,15 @@ def cost_metrics(rows, groups, audits):
         out[name] = {
             "n": len(recs),
             "total_wall_s": elapsed_s,
+            "per_image_wall_s": round(elapsed_s / len(recs), 3) if recs else None,
             "per_image_mean_wall_s": round(elapsed_s / len(recs), 3) if recs else None,
             "per_image_sum_elapsed_s": round(sum(per_img), 3) if per_img else None,
             "per_image_p50_s": round(_percentile(per_img, 0.5), 4) if per_img else None,
             "per_image_p95_s": round(_percentile(per_img, 0.95), 4) if per_img else None,
+            "elapsed_p50_s": round(_percentile(per_img, 0.5), 4) if per_img else None,
+            "elapsed_p95_s": round(_percentile(per_img, 0.95), 4) if per_img else None,
+            "throughput_images_per_hour": round(3600 * len(recs) / elapsed_s, 2)
+            if elapsed_s else None,
             "peak_vram_mb": max([p for p in peaks if p is not None], default=None),
             "batches": [
                 {"batch": m.get("batch"), "elapsed_s": m.get("elapsed_s"),
@@ -855,7 +860,36 @@ def cost_metrics(rows, groups, audits):
     for group, name in (("D_fast", "D_fast"), ("E_deep", "E_deep")):
         metas = _batch_run_meta(group)
         recs = groups["D" if group == "D_fast" else "E"]
-        wall_total = round(sum(float(m.get("wall_elapsed_s") or 0) for m in metas), 3)
+        # Prefer the wrapper's end-to-end batch elapsed (includes vLLM server
+        # startup for E); run_meta wall_total_including_server_startup_s is
+        # the fallback and service-only wall_elapsed_s is reported separately.
+        wrapper_batch_elapsed = {}
+        prog = EXP / group / "progress.jsonl"
+        if prog.exists():
+            for line in prog.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    try:
+                        x = json.loads(line)
+                        if x.get("batch") and x.get("elapsed_s") is not None:
+                            wrapper_batch_elapsed[x["batch"]] = float(x["elapsed_s"])
+                    except Exception:  # noqa: BLE001
+                        pass
+        wall_parts = []
+        service_parts = []
+        startup_parts = []
+        for m in metas:
+            b = m.get("batch")
+            if b in wrapper_batch_elapsed:
+                wall_parts.append(wrapper_batch_elapsed[b])
+            else:
+                wall_parts.append(float(m.get("wall_total_including_server_startup_s")
+                                       or m.get("wall_elapsed_s") or 0))
+            service_parts.append(float(m.get("wall_elapsed_s") or 0))
+            if isinstance(m.get("server_startup_s"), (int, float)):
+                startup_parts.append(float(m["server_startup_s"]))
+        wall_total = round(sum(wall_parts), 3)
+        service_wall_total = round(sum(service_parts), 3)
+        server_startup_total = round(sum(startup_parts), 3) if startup_parts else None
         elapsed_vals = [float(r.get("elapsed_s") or 0) for r in recs.values()]
         n = len(recs)
         first_tool = collections.Counter(str(r.get("first_tool")) for r in recs.values())
@@ -870,6 +904,11 @@ def cost_metrics(rows, groups, audits):
         synth_status = collections.Counter()
         synth_done = 0
         trigger_counts = collections.Counter()
+        status_counts = collections.Counter()
+        model_turns = []
+        first_verdict_n = 0
+        changed_verdict_n = 0
+        changed_local_n = 0
         lc_retests = 0
         autonomous = 0
         failed_req = 0
@@ -889,6 +928,19 @@ def cost_metrics(rows, groups, audits):
             synth_done += int(rec.get("synthesis_status") == "completed")
             tl = ((a.get("investigation_state") or {}).get("timeline_summary") or {})
             trigger_counts.update(tl.get("request_trigger_counts") or {})
+            status_counts.update(tl.get("request_status_counts") or {})
+            if isinstance(rec.get("model_turns"), (int, float)):
+                model_turns.append(float(rec["model_turns"]))
+            elif isinstance(rec.get("model_turn_count"), (int, float)):
+                model_turns.append(float(rec["model_turn_count"]))
+            fva = a.get("first_verdict_attempt")
+            if fva:
+                first_verdict_n += 1
+                if fva.get("verdict") and rec.get("verdict") != fva.get("verdict"):
+                    changed_verdict_n += 1
+                if (fva.get("local_manipulation") and
+                        rec.get("local_manipulation") != fva.get("local_manipulation")):
+                    changed_local_n += 1
             lc_retests += int(tl.get("requests_last_check_retest") or 0)
             autonomous += int(tl.get("requests_autonomous_total") or 0)
             failed_req += int(tl.get("expert_requests_failed") or 0)
@@ -926,12 +978,20 @@ def cost_metrics(rows, groups, audits):
         out[name] = {
             "n": n,
             "total_wall_s": wall_total,
+            "service_wall_s": service_wall_total,
+            "server_startup_s": server_startup_total,
             "per_image_wall_s": round(wall_total / n, 3) if n else None,
             "throughput_images_per_hour": round(3600 * n / wall_total, 2)
             if wall_total else None,
             "elapsed_p50_s": round(_percentile(elapsed_vals, 0.5), 3) if elapsed_vals else None,
             "elapsed_p95_s": round(_percentile(elapsed_vals, 0.95), 3) if elapsed_vals else None,
             "elapsed_mean_s": round(statistics.mean(elapsed_vals), 3) if elapsed_vals else None,
+            "model_turns_mean": round(statistics.mean(model_turns), 2) if model_turns else None,
+            "model_turns_p50": round(_percentile(model_turns, 0.5), 2) if model_turns else None,
+            "model_turns_p95": round(_percentile(model_turns, 0.95), 2) if model_turns else None,
+            "first_verdict_present_n": first_verdict_n,
+            "verdict_changed_after_first_n": changed_verdict_n,
+            "local_changed_after_first_n": changed_local_n,
             "peak_vram_mb": max_gpu_mb if max_gpu_mb is not None else (
                 max(gpu_peaks) if gpu_peaks else None),
             "gpu_mem_mean_mb": round(statistics.mean(gpu_mem_means), 1)
@@ -950,6 +1010,7 @@ def cost_metrics(rows, groups, audits):
             "synthesis_completed_n": synth_done,
             "synthesis_status_counts": dict(synth_status),
             "request_trigger_counts": dict(trigger_counts),
+            "request_status_counts": dict(status_counts),
             "last_check_retest_n": lc_retests,
             "autonomous_addition_n": autonomous,
             "expert_requests_failed_n": failed_req,
@@ -1434,6 +1495,10 @@ def error_attribution(rows, groups, audits, det, groups_traces):
                 "conflation": bool(r.get(f"{ag}_local_conflation")),
                 "conservative": bool(r.get(f"{ag}_local_conservative")),
             }
+            item[f"{ag}_local_assessment"] = r.get(f"{ag}_local_assessment")
+            item[f"{ag}_local_conflation"] = bool(r.get(f"{ag}_local_conflation"))
+            item[f"{ag}_local_conservative"] = bool(
+                r.get(f"{ag}_local_conservative"))
             if item[f"{ag}_local_visual_conflict"]:
                 counts[f"{ag}_local_visual_conflict"] += 1
             if bool(r.get(f"{ag}_local_conservative")):
@@ -1513,6 +1578,150 @@ def error_attribution(rows, groups, audits, det, groups_traces):
                     delivered_strong[f"{name}_candidates_hit_mask"] += 1
                     if rec.get("local_manipulation") == "Tampered":
                         delivered_strong[f"{name}_candidate_hit_adopted_local_Tampered"] += 1
+    # Delivered-vs-candidate adoption (distinguish what was actually shown to
+    # the Agent from shared-cache measurements that were never requested).
+    def _bbox_overlap(a, b):
+        try:
+            return (min(a[2], b[2]) > max(a[0], b[0]) and
+                    min(a[3], b[3]) > max(a[1], b[1]))
+        except Exception:  # noqa: BLE001
+            return False
+
+    def _regions_overlap_regions(regs, bbox):
+        if not bbox:
+            return False
+        for rg in regs or []:
+            rb = rg.get("bbox") if isinstance(rg, dict) else None
+            if rb and _bbox_overlap(rb, bbox):
+                return True
+        return False
+
+    delivered_candidates = collections.Counter()
+    delivered_details = {}
+    for r in primary:
+        sid = r["sample_id"]
+        mask = det.get(sid, {}).get("mask")
+        e_rec = groups.get("E", {}).get(sid) or {}
+        em = e_rec.get("local_manipulation")
+        e_regs = e_rec.get("suspicious_regions") or []
+        e_audit = audits.get("E", {}).get(sid) or {}
+        d_rec = groups.get("D", {}).get(sid) or {}
+        d_fake = d_rec.get("verdict") == "Fake"
+        e_any_hit = False
+        e_any_hit_adopted = False
+        e_trufor_hit = False
+        e_pim_hit = False
+        # Actual delivered candidates are those present in the visible evidence
+        # tokens captured by the read-only audit (the model sees a subset of
+        # all cached expert candidates).
+        for group_label, audit in (("E", e_audit), ("D", audits.get("D", {}).get(sid) or {})):
+            ea = audit.get("evidence_audit") or {}
+            seen = set()
+            for cnd in ea.get("candidates") or []:
+                bbox = cnd.get("bbox_normalized_1000")
+                sources = tuple(sorted(cnd.get("sources") or []))
+                key = (tuple(bbox) if bbox else None, sources)
+                if key in seen:
+                    continue
+                seen.add(key)
+                src_set = set(sources)
+                hit = bool(_candidate_hit_mask([cnd], mask))
+                strong = bool(cnd.get("strong_candidate"))
+                if group_label == "E":
+                    adopted = bool(em == "Tampered" and _regions_overlap_regions(e_regs, bbox))
+                    verdict_ok = None
+                else:
+                    adopted = bool(d_fake and bbox)
+                    verdict_ok = d_fake
+                for src in ("trufor", "pim"):
+                    if src not in src_set:
+                        continue
+                    ex = "B" if src == "trufor" else "C"
+                    delivered_candidates[f"{group_label}_{ex}_candidates_delivered"] += 1
+                    if hit:
+                        delivered_candidates[f"{group_label}_{ex}_candidate_hit"] += 1
+                        if group_label == "E":
+                            e_any_hit = True
+                            if adopted:
+                                e_any_hit_adopted = True
+                            if src == "trufor":
+                                e_trufor_hit = True
+                            else:
+                                e_pim_hit = True
+                            delivered_candidates[
+                                f"E_{ex}_candidate_hit_adopted" if adopted
+                                else f"E_{ex}_candidate_hit_not_adopted"] += 1
+                        else:
+                            delivered_candidates[
+                                f"D_{ex}_candidate_hit_overall_Fake" if adopted
+                                else f"D_{ex}_candidate_hit_not_overall_Fake"] += 1
+                    if strong:
+                        delivered_candidates[f"{group_label}_strong_{ex}_candidates_delivered"] += 1
+                        if group_label == "E":
+                            delivered_candidates[
+                                f"E_strong_{ex}_hit_adopted" if (hit and adopted)
+                                else f"E_strong_{ex}_hit_not_adopted" if hit
+                                else f"E_strong_{ex}_present_not_hit"] += 1
+                        else:
+                            delivered_candidates[
+                                f"D_strong_{ex}_hit_overall_Fake" if (hit and adopted)
+                                else f"D_strong_{ex}_hit_not_overall_Fake" if hit
+                                else f"D_strong_{ex}_present_not_hit"] += 1
+        if e_any_hit and not e_any_hit_adopted:
+            counts["E_delivered_expert_hit_not_adopted"] += 1
+        if e_trufor_hit:
+            counts["E_delivered_trufor_hit_images"] += 1
+        if e_pim_hit:
+            counts["E_delivered_pim_hit_images"] += 1
+        # Delivered strong adoption summary
+        ea = e_audit.get("evidence_audit") or {}
+        if ea.get("strong_trufor_candidate_present") or ea.get("strong_pim_candidate_present"):
+            adopted_any = False
+            if em == "Tampered":
+                for cnd in ea.get("candidates") or []:
+                    if not cnd.get("strong_candidate"):
+                        continue
+                    bbox = cnd.get("bbox_normalized_1000")
+                    if _regions_overlap_regions(e_regs, bbox):
+                        adopted_any = True
+                        break
+            counts["E_delivered_strong_trufor_or_pim_present"] += 1
+            if adopted_any:
+                counts["E_delivered_strong_adopted"] += 1
+            else:
+                counts["E_delivered_strong_not_adopted"] += 1
+        if ea.get("dual_same_region_present"):
+            counts["E_dual_same_region_present"] += 1
+            if em == "Tampered":
+                counts["E_dual_same_region_adopted_local_Tampered"] += 1
+    delivered_candidates.update(delivered_details)
+    # PIM actual vs uncalled potential
+    pim_summary = {}
+    for prefix in ("D_fast", "E_deep"):
+        sub = [x for x in _pim_evidence_rows(
+            [r for r in rows if r.get("score_primary")], groups, audits, det)
+            if x["group"] == prefix]
+        edited = [x for x in sub if x["truth_local"] == "Tampered"]
+        called = [x for x in sub if x["pim_called"]]
+        called_ed = [x for x in edited if x["pim_called"]]
+        uncalled_ed = [x for x in edited if not x["pim_called"]]
+        pim_summary[prefix] = {
+            "n": len(sub), "called_n": len(called),
+            "delivered_n": sum(1 for x in called if x.get("pim_delivered")),
+            "delivered_hit_mask_n": sum(1 for x in called if x.get("pim_evidence_hit_mask")),
+            "called_edited_n": len(called_ed),
+            "called_edited_hit_mask_n": sum(1 for x in called_ed if x.get("pim_evidence_hit_mask")),
+            "uncalled_edited_n": len(uncalled_ed),
+            "uncalled_edited_potential_hit_n": sum(
+                1 for x in uncalled_ed if x.get("pim_uncalled_map_hit_mask")),
+            "uncalled_edited_potential_hit_rate": _rate(
+                sum(1 for x in uncalled_ed if x.get("pim_uncalled_map_hit_mask")),
+                len(uncalled_ed)),
+            "trigger_counts": dict(collections.Counter(
+                x.get("pim_trigger") for x in called if x.get("pim_trigger"))),
+            "role_counts": dict(collections.Counter(
+                x.get("pim_call_role") for x in called if x.get("pim_call_role"))),
+        }
     # spatial findings from E/D audits
     spatial_counts = collections.Counter()
     spatial_rows = []
@@ -1533,6 +1742,8 @@ def error_attribution(rows, groups, audits, det, groups_traces):
     return {"per_image": per_image, "counts": dict(counts),
             "delivered_strong": dict(delivered_strong),
             "delivered_adoption": dict(delivered_adoption),
+            "delivered_candidates": dict(delivered_candidates),
+            "pim_summary": pim_summary,
             "spatial_counts": dict(spatial_counts),
             "spatial_rows": spatial_rows}
 
@@ -1576,8 +1787,8 @@ def abstention_summary(rows, audits):
                     "group": prefix, "sample_id": r["sample_id"],
                     "dataset": r["dataset"], "truth_local": r.get("local"),
                     "truth_overall": r.get("label"),
-                    "local": r.get("local") if dim == "local" else label,
-                    "verdict": label,
+                    "local": r.get(f"{prefix}_local"),
+                    "verdict": r.get(f"{prefix}_verdict"),
                     "primary_reason": pr,
                     "upper_category": ab.get("upper_category"),
                     "subreasons": [x.get("code") for x in ab.get("subreasons") or []],
@@ -1773,6 +1984,8 @@ def main() -> int:
             "counts": errors["counts"],
             "delivered_strong": errors.get("delivered_strong"),
             "delivered_adoption": errors.get("delivered_adoption"),
+            "delivered_candidates": errors.get("delivered_candidates"),
+            "pim_summary": errors.get("pim_summary"),
             "spatial_counts": errors["spatial_counts"],
             "per_image": errors["per_image"],
         },
@@ -1819,7 +2032,7 @@ def main() -> int:
         "local": {k: {kk: v.get(kk) for kk in
                       ("n", "correct", "active_abstain", "error",
                        "accuracy", "precision", "recall", "f1")}
-                  for k, v in local.items()},
+                  for k, v in local.items() if isinstance(v, dict) and k != "by_mask_kind"},
     }, ensure_ascii=False, indent=2))
     return 0
 
