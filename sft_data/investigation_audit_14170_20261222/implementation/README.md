@@ -17,7 +17,8 @@ Canonical files live in the repository working tree on branch
   state and abstention/spatial audit; offline `audit_from_trace`.
 - `state_machine/controller.py` — integration after independent synthesis and
   before finalize_sft, wrapped in try/except; writes audit fields only into
-  final_verdict/counters/result dict; never into prompts or decisions.
+  trace counters/metadata and the returned result dict beside final_verdict
+  (final_verdict itself is not modified); never into prompts or decisions.
 - `scripts/run_perf_14156.py` — copies audit fields into future records.
 - `tests/test_investigation_audit_14170.py` — targeted unit tests.
 

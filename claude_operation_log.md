@@ -3461,3 +3461,11 @@
 
 ### 2026-12-22 13:05:56 - §14.169 合并推送验证补记（main）
 * **推送验证**：首次 `git push origin main` 遇 GnuTLS recv error (-110) TLS 连接中断，重试成功 `0fcaa3d6..b4615119 main -> main`；本地 HEAD 与 `origin/main` 均为 `b461511911688b8fef186e5fbc6827bda86d3ab5`（含合并提交 `6f293dee` 与文档提交 `b4615119`）。原实验分支 `codex/deep-final-validation-budget @ 97428706` 保留本地/远端；`dataset/benchmark200_v2_preview.zip` 未跟踪未触碰。
+
+
+### 2026-12-22 13:25:27 - §14.170 独立调查状态只读迁移、Uncertain原因细分与空间证据事实审计（分支 codex/deep-investigation-audit，离线只读验证）
+* **当前操作动作**：从最新 main `f5d62418` 新建分支 `codex/deep-investigation-audit`；复用/适配历史 §14.145/§14.155 调查状态、弃权原因与空间审计到当前 main 控制器（AD-1/§14.169/独立 synthesis 后只读挂载到 trace counters/metadata 与 result、不写入 final_verdict，try/except，不进入 prompt/决策）；实现四模块、controller/run_perf 集成、8项专项测试；离线分析已有 D1 60、A 200 与 §14.155 历史8焦点样本（无 GPU/无新评测），生成实验目录 `sft_data/investigation_audit_14170_20261222/`（逐图 audit JSONL、6类 CSV、实现快照、validation/provenance、case_study.md、REPORT.md）。
+* **执行结果**：回放一致性 0 差异、audit_notes 0、conversation 无审计字段、PIM reliability 无伪造、evidence_sufficiency 恒 unknown；离线 7.0ms/图，审计体积 +139.7/141.1KB/图（+40.8%/+40.9%原 record）。D1/A 总体正确49/60、162/200，局部37/60、130/200；15/260 全部 first_tool=trufor 从未测 PROBE 结案（D1 1 FP，历史9e37双错）；局部弃权17/60、41/200，过度保守10/17、31/41，存在性混淆13/17、33/41；强候选未采纳finding32（watermark15/natural6/other6/generative3/vague2），局部FP13；实际PIM调用7/60、22/200（缓存双专家齐备但非实际调用），29调用中unresolved20/repeated7/found_true1/newFP1；未调用真编辑缓存命中63/70（仅潜在）；空间当前41 finding、历史补充10 finding验证混引（026 original/67476 edited/9e37/Glide等）。
+* **涉及/修改文件清单**：`state_machine/investigation_state.py`、`state_machine/abstention_reasons.py`、`state_machine/spatial_evidence_audit.py`、`state_machine/investigation_audit.py`、`state_machine/controller.py`（只读集成）、`scripts/run_perf_14156.py`、`scripts/analyze_investigation_audit_14170.py`、`scripts/validate_investigation_audit_14170.py`、`tests/test_investigation_audit_14170.py`（Created/Modified）；`sft_data/investigation_audit_14170_20261222/`（Created）；`plan.md`（§14.170）、`KNOWN_ISSUES.md`（§AI）、`claude_operation_log.md`。未改 `dataset/benchmark200_v2_preview.zip`。
+* **验证状态**：专项 `pytest -q tests/test_investigation_audit_14170.py` 8 passed；离线 validation_checks 全 0 差异；全量 pytest 待在实验产物提交后复跑确认（首次全量 2025 passed/6 skipped，唯一 error 为未跟踪实验目录触发 conftest 防污染检查，提交后复跑）。
+* **置信度或遗留待办（TODO）**：不合并 main；不实现模型可见状态（仅 REPORT §10 设计）；按 REPORT §9 下一轮优先级评审；提交/推送分支并核对远端。

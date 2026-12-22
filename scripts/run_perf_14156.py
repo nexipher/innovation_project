@@ -91,6 +91,9 @@ def _record_from_run(sample: dict, args, result: dict, trace_path: Path,
         if tool == "pim":
             pim_token = token
     meta = trace.get("metadata") or {}
+    # §14.170 audit fields live beside the verdict (trace counters/metadata or
+    # returned result), never inside final_verdict itself.
+    audit_source = meta if meta.get("investigation_state") is not None else result
     model_calls = meta.get("model_calls") or []
     gen_stats = [call.get("generation_stats") or {} for call in model_calls]
     input_stats = [call.get("input_stats") or {} for call in model_calls]
@@ -160,13 +163,13 @@ def _record_from_run(sample: dict, args, result: dict, trace_path: Path,
         "last_check_checks": verdict.get("last_check_checks") or [],
         "last_check_unresolved": verdict.get("last_check_unresolved"),
         "candidate_adoption_audit_summary": (verdict.get("candidate_adoption_audit") or {}).get("summary") or {},
-        "investigation_state": verdict.get("investigation_state"),
-        "investigation_targets": verdict.get("investigation_targets"),
-        "investigation_events": verdict.get("investigation_events"),
-        "first_verdict_attempt": verdict.get("first_verdict_attempt"),
-        "abstention_reasons": verdict.get("abstention_reasons"),
-        "spatial_evidence_audit": verdict.get("spatial_evidence_audit"),
-        "evidence_audit": verdict.get("evidence_audit"),
+        "investigation_state": audit_source.get("investigation_state"),
+        "investigation_targets": audit_source.get("investigation_targets"),
+        "investigation_events": audit_source.get("investigation_events"),
+        "first_verdict_attempt": audit_source.get("first_verdict_attempt"),
+        "abstention_reasons": audit_source.get("abstention_reasons"),
+        "spatial_evidence_audit": audit_source.get("spatial_evidence_audit"),
+        "evidence_audit": audit_source.get("evidence_audit"),
     }
 
 

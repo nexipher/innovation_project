@@ -6446,27 +6446,14 @@ class ForensicStateMachine:
                 failed_tool_calls=list(failed_tool_calls),
                 metadata=_audit_metadata,
             )
-            if isinstance(final_verdict, dict):
-                for _audit_key in (
-                        "investigation_state", "investigation_targets",
-                        "investigation_events", "first_verdict_attempt",
-                        "abstention_reasons", "spatial_evidence_audit",
-                        "evidence_audit"):
-                    if _audit_key in investigation_audit:
-                        final_verdict[_audit_key] = copy.deepcopy(
-                            investigation_audit.get(_audit_key))
-                final_verdict["investigation_audit_schema"] = (
-                    investigation_audit.get("schema"))
         except Exception as exc:  # noqa: BLE001
-            # Audit must never fail or alter a session.
+            # Audit must never fail or alter a session.  Audit fields are kept
+            # beside final_verdict (counters/result), never inside it.
             investigation_audit = {
                 "schema": "investigation_audit/1",
                 "mode": "audit_only",
                 "error": f"{type(exc).__name__}: {exc}",
             }
-            if isinstance(final_verdict, dict):
-                final_verdict["investigation_audit_error"] = (
-                    investigation_audit["error"])
 
         # 6. Finalise SFT data with observable counters
         v3_signals = None

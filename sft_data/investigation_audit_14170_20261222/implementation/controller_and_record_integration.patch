@@ -1,26 +1,36 @@
 diff --git a/scripts/run_perf_14156.py b/scripts/run_perf_14156.py
-index 6923ef0e..c0d3b564 100644
+index 6923ef0e..cf84c421 100644
 --- a/scripts/run_perf_14156.py
 +++ b/scripts/run_perf_14156.py
-@@ -160,6 +160,13 @@ def _record_from_run(sample: dict, args, result: dict, trace_path: Path,
+@@ -91,6 +91,9 @@ def _record_from_run(sample: dict, args, result: dict, trace_path: Path,
+         if tool == "pim":
+             pim_token = token
+     meta = trace.get("metadata") or {}
++    # §14.170 audit fields live beside the verdict (trace counters/metadata or
++    # returned result), never inside final_verdict itself.
++    audit_source = meta if meta.get("investigation_state") is not None else result
+     model_calls = meta.get("model_calls") or []
+     gen_stats = [call.get("generation_stats") or {} for call in model_calls]
+     input_stats = [call.get("input_stats") or {} for call in model_calls]
+@@ -160,6 +163,13 @@ def _record_from_run(sample: dict, args, result: dict, trace_path: Path,
          "last_check_checks": verdict.get("last_check_checks") or [],
          "last_check_unresolved": verdict.get("last_check_unresolved"),
          "candidate_adoption_audit_summary": (verdict.get("candidate_adoption_audit") or {}).get("summary") or {},
-+        "investigation_state": verdict.get("investigation_state"),
-+        "investigation_targets": verdict.get("investigation_targets"),
-+        "investigation_events": verdict.get("investigation_events"),
-+        "first_verdict_attempt": verdict.get("first_verdict_attempt"),
-+        "abstention_reasons": verdict.get("abstention_reasons"),
-+        "spatial_evidence_audit": verdict.get("spatial_evidence_audit"),
-+        "evidence_audit": verdict.get("evidence_audit"),
++        "investigation_state": audit_source.get("investigation_state"),
++        "investigation_targets": audit_source.get("investigation_targets"),
++        "investigation_events": audit_source.get("investigation_events"),
++        "first_verdict_attempt": audit_source.get("first_verdict_attempt"),
++        "abstention_reasons": audit_source.get("abstention_reasons"),
++        "spatial_evidence_audit": audit_source.get("spatial_evidence_audit"),
++        "evidence_audit": audit_source.get("evidence_audit"),
      }
  
  
 diff --git a/state_machine/controller.py b/state_machine/controller.py
-index 7b79db43..88d9a452 100644
+index 7b79db43..51aee481 100644
 --- a/state_machine/controller.py
 +++ b/state_machine/controller.py
-@@ -6396,6 +6396,78 @@ class ForensicStateMachine:
+@@ -6396,6 +6396,65 @@ class ForensicStateMachine:
                      bool(stats.get("truncated")) for stats in inv_gen),
              }
  
@@ -74,32 +84,19 @@ index 7b79db43..88d9a452 100644
 +                failed_tool_calls=list(failed_tool_calls),
 +                metadata=_audit_metadata,
 +            )
-+            if isinstance(final_verdict, dict):
-+                for _audit_key in (
-+                        "investigation_state", "investigation_targets",
-+                        "investigation_events", "first_verdict_attempt",
-+                        "abstention_reasons", "spatial_evidence_audit",
-+                        "evidence_audit"):
-+                    if _audit_key in investigation_audit:
-+                        final_verdict[_audit_key] = copy.deepcopy(
-+                            investigation_audit.get(_audit_key))
-+                final_verdict["investigation_audit_schema"] = (
-+                    investigation_audit.get("schema"))
 +        except Exception as exc:  # noqa: BLE001
-+            # Audit must never fail or alter a session.
++            # Audit must never fail or alter a session.  Audit fields are kept
++            # beside final_verdict (counters/result), never inside it.
 +            investigation_audit = {
 +                "schema": "investigation_audit/1",
 +                "mode": "audit_only",
 +                "error": f"{type(exc).__name__}: {exc}",
 +            }
-+            if isinstance(final_verdict, dict):
-+                final_verdict["investigation_audit_error"] = (
-+                    investigation_audit["error"])
 +
          # 6. Finalise SFT data with observable counters
          v3_signals = None
          if HALTING_POLICY == "v3":
-@@ -6466,6 +6538,17 @@ class ForensicStateMachine:
+@@ -6466,6 +6525,17 @@ class ForensicStateMachine:
              counters["candidate_adoption_audit"] = audit_payload
              counters["review_action_permission_audit"] = final_verdict.get(
                  "review_action_permission_audit")
@@ -117,7 +114,7 @@ index 7b79db43..88d9a452 100644
          self._logger.finalize_sft(
              final_verdict, model_turn_count, halting_reason, counters=counters,
              # 模型侧的原始记录：每次调用的提示原文与统计、被格式校验拒掉的尝试、
-@@ -6491,6 +6574,14 @@ class ForensicStateMachine:
+@@ -6491,6 +6561,14 @@ class ForensicStateMachine:
              "evidence_chain": evidence_chain,
              "conversation": conversation,
              "sft_data_path": sft_path,

@@ -366,12 +366,15 @@ def test_runtime_audit_is_read_only_and_trace_replay_matches(tmp_path):
     assert fv["verdict"] == "Fake" and fv["local_manipulation"] == "Tampered"
     assert result["expert_call_count"] == 1
     assert result["model_turn_count"] == 2
-    assert fv.get("investigation_state") is not None
-    assert fv.get("abstention_reasons") is not None
-    assert fv.get("spatial_evidence_audit") is not None
-    assert fv.get("investigation_events")
-    assert fv["investigation_state"]["local_investigation"]["status"] == "Measured"
-    assert fv["abstention_reasons"]["local"]["abstention_kind"] == "none"
+    # Audit fields remain independent of final_verdict.
+    assert "investigation_state" not in fv
+    assert "abstention_reasons" not in fv
+    assert result.get("investigation_state") is not None
+    assert result.get("abstention_reasons") is not None
+    assert result.get("spatial_evidence_audit") is not None
+    assert result.get("investigation_events")
+    assert result["investigation_state"]["local_investigation"]["status"] == "Measured"
+    assert result["abstention_reasons"]["local"]["abstention_kind"] == "none"
     # audit fields are not injected into model conversation
     convo_text = json.dumps(result["conversation"], ensure_ascii=False)
     for needle in ("investigation_state", "abstention_reasons",
@@ -384,7 +387,7 @@ def test_runtime_audit_is_read_only_and_trace_replay_matches(tmp_path):
     replayed = audit_from_trace(trace)
     assert replayed["investigation_state"]["local_investigation"]["status"] == "Measured"
     assert replayed["abstention_reasons"]["summary"]["local_abstention_kind"] == "none"
-    assert len(replayed["investigation_events"]) == len(fv["investigation_events"])
+    assert len(replayed["investigation_events"]) == len(result["investigation_events"])
     assert replayed["investigation_state"]["first_verdict_attempt"]["verdict"] == "Fake"
 
 

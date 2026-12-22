@@ -16,7 +16,7 @@
 | `state_machine/abstention_reasons.py` | 继承 10 个原因码，新增 5 个上层类别与 12 个细分子类/亚原因；区分总体/局部；记录客观证据旁证、原始模型文本、系统执行异常发生 vs 导致弃权、主/次原因；仅从执行状态+模型显式文本/空间事实归类，不从分数推断动机；无文本线索时记 unknown/other。 |
 | `state_machine/spatial_evidence_audit.py` | `audit_only` 空间证据事实审计：MLLM 疑似区域、TruFor/PIM 自有候选（归属/候选ID/bbox/响应/可靠性/证据ID；PIM reliability 恒为 null）、请求区测量、最终 suspicious_regions；IoU/交叠比例/面积/包含/分离关系；语义扩展锚点；强候选未采纳、双非强同区采纳、请求区低响应 vs 独立高响应、请求区混合响应、疑似区域错位、低响应声称区等 finding；复用主分支 `_structured_region_citation_findings`/`_same_region_citation_findings` 并统一为 audit status（clear_fact_error / suspected_issue / reasonable_explanation / neutral_fact）。 |
 | `state_machine/investigation_audit.py` | 按真实对话/事件顺序从 conversations + model_calls + evidence_chain + final_verdict 回放：模型轮次、格式重试、首次真实 verdict 请求（当前主分支无 `finish_investigation`，以此作为第一次结案尝试）、专家请求（first_call / proactive / passive / post_feedback；PIM first_call / proactive_review / passive_review / post_verdict_review / requested_bbox）、每次专家返回前后快照、LAST CHECK/校验/格式/证据检查/工具失败反馈、终止；生成 `investigation_state`、`investigation_targets`、`investigation_events`、`first_verdict_attempt`、`abstention_reasons`、`spatial_evidence_audit`、`evidence_audit`。 |
-| `state_machine/controller.py` | 仅在独立 synthesis 完成后、`finalize_sft` 前调用审计，外层 try/except；字段写入 `final_verdict`、trace `counters` 与返回结果；不写入 conversation/prompt、不参与 action/min budget/closing。 |
+| `state_machine/controller.py` | 仅在独立 synthesis 完成后、`finalize_sft` 前调用只读审计，外层 try/except；字段写入 trace `counters`/`metadata` 与 `run()` 返回结果（与 `final_verdict` 并列，**不写入 `final_verdict`**），不写入 conversation/prompt、不参与 action/min budget/closing。 |
 | `scripts/run_perf_14156.py` | 将审计字段复制进未来 records（`investigation_state/targets/events/first_verdict_attempt/abstention_reasons/spatial_evidence_audit/evidence_audit`）。 |
 | `tests/test_investigation_audit_14170.py` | 8 项专项测试：两目标/四状态/unknown 充分性、只读 snapshot/默认服务工具、上层类别/子原因/unknown、系统执行发生 vs 导致、空间角色/关系/语义扩展/采纳 finding、请求区低响应/独立高响应/双非强、运行时审计只读且 trace 回放一致、缺失信息不回溯推断。 |
 | `scripts/analyze_investigation_audit_14170.py` / `validate_investigation_audit_14170.py` | 离线批量分析与一致性校验（不改源 records）。 |
@@ -149,7 +149,7 @@
 - **共享缓存 vs 实际调用（必须区分）**：
   - 共享缓存中 D1 60/60、A 200/200 均同时存在 TruFor 与 PIM 预计算结果（`shared_cache_both_experts_measured` 100%）；这仅代表离线缓存齐备，**不等于 Agent 实际调用/获得双专家证据**。
   - Agent 实际调用：D1 PIM 7/60、TruFor 60/60、实际双专家 7/60；A PIM 22/200、TruFor 200/200、实际双专家 22/200。
-  - PIM 调用角色：D1 全部 7 次 passive_review；A 21 passive_review、1 proactive_review；请求 bbox 记录 D1 1/7、A 2/22（其余请求 region 未显式给 bbox）。无 first_call PIM。
+  - PIM 调用角色：D1 全部 7 次 passive_review；A 21 passive_review、1 proactive_review；请求 bbox 记录 D1 1/7、A 2/22（其余请求 region 未显式给 bbox）。无 first_call PIM。补充历史 §14.155 焦点 8 图全部调用 PIM（proactive_review 5、post_verdict_review 3；显式 requested_bbox 4/8），仅用于验证审计字段可恢复历史事件（含“先 PIM 审查后首次正式 verdict”的阶段分离旧流程），不代表当前 main 行为。
 - **实际调用分类（D1 7 + A 22 = 29 次；仅作相关性分类，无充分反事实，不归因因果）**：
 
 | 分类 | D1 | A | 说明 |
