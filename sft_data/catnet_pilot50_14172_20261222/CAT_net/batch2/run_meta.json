@@ -1,0 +1,59 @@
+{
+  "schema": "pilot50_catnet_run_14172/1",
+  "group": "F_catnet",
+  "samples": "sft_data/pilot50_cross_domain_14171_20261222/manifests/samples_batch2.json",
+  "n_requested": 25,
+  "n_records": 25,
+  "n_resumed": 0,
+  "n_failed": 0,
+  "started_at": "2026-12-22T21:40:51",
+  "finished_at": "2026-12-22T21:41:13",
+  "elapsed_s": 22.362,
+  "gpu_summary": {
+    "samples_n": 73,
+    "peak_used_mb": 26682,
+    "min_used_mb": 4,
+    "last_used_mb": 17492
+  },
+  "timings": {
+    "model_load_s": 1.386,
+    "batch_elapsed_s": 22.358,
+    "epoch": 196,
+    "checkpoint_keys": [
+      "epoch",
+      "best_p_mIoU",
+      "state_dict",
+      "optimizer"
+    ]
+  },
+  "device": "cuda",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+    "git_commit": "a1296299cd38577466856a13b1364f9b7104ccc6",
+    "git_branch": "codex/deep-investigation-audit",
+    "gpu": "NVIDIA GeForce RTX 4090, 49140 MiB, 47521 MiB, 990 MiB",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "cudnn": 90100,
+    "transformers": "5.14.0",
+    "pillow": "11.0.0",
+    "opencv": "4.10.0"
+  },
+  "git_commit": "a1296299cd38577466856a13b1364f9b7104ccc6",
+  "git_branch": "codex/deep-investigation-audit",
+  "catnet": {
+    "repo": "/root/autodl-tmp/third_party/CAT-Net",
+    "repo_commit": "5eb85900b0e72423c95a8d41bc835b86c8671f8a",
+    "weights_path": "/root/autodl-tmp/third_party/CAT-Net/output/splicing_dataset/CAT_full/CAT_full_v2.pth.tar",
+    "weights_size_bytes": 915503873,
+    "weights_sha256": "f82aaafdd1142775231feedcea0bb7027f7370561d9e8d107465454001865989",
+    "config_path": "/root/autodl-tmp/third_party/CAT-Net/experiments/CAT_full.yaml",
+    "preprocessing": "official Splicing.data.dataset_arbitrary arbitrary + AbstractDataset._create_tensor; RGB [-1,1] + DCTvol 21ch + qtable 1ch from actual JPEG DCT/quant tables via jpegio; grid_crop=True, read_from_jpeg=True",
+    "output_resolution": "native model logits/softmax; aligned map = bilinear upsample logits to padded input grid then softmax class1, cropped to original H,W",
+    "threshold_primary": 0.5,
+    "official_infer_reference": "tools/infer.py / experiments/CAT_full.yaml / output/splicing_dataset/CAT_full/CAT_full_v2.pth.tar"
+  }
+}

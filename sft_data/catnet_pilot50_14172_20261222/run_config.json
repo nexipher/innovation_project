@@ -1,0 +1,55 @@
+{
+  "schema": "catnet_pilot50_run_config_14172/1",
+  "experiment": "§14.172 CAT-Net independent pilot50 comparison",
+  "branch": "codex/deep-investigation-audit",
+  "role": "offline independent local expert comparison; not integrated into Agent",
+  "official_repo": "/root/autodl-tmp/third_party/CAT-Net",
+  "official_repo_commit": "5eb85900b0e72423c95a8d41bc835b86c8671f8a",
+  "official_config": "/root/autodl-tmp/third_party/CAT-Net/experiments/CAT_full.yaml",
+  "weights": {
+    "path": "/root/autodl-tmp/third_party/CAT-Net/output/splicing_dataset/CAT_full/CAT_full_v2.pth.tar",
+    "size_bytes": 915503873,
+    "sha256": "f82aaafdd1142775231feedcea0bb7027f7370561d9e8d107465454001865989",
+    "checkpoint_epoch": 196,
+    "provenance": "user-uploaded official CAT_full_v2.pth.tar after official Google Drive unreachable on instance"
+  },
+  "preprocessing": "official Splicing.data.dataset_arbitrary arbitrary + AbstractDataset._create_tensor; RGB [-1,1] + DCTvol 21ch + qtable 1ch from actual JPEG DCT/quant tables via jpegio; grid_crop=True, read_from_jpeg=True",
+  "output_alignment": "native model logits/softmax; aligned map = bilinear upsample logits to padded input grid then softmax class1, cropped to original H,W",
+  "thresholds": [
+    0.5,
+    0.75,
+    0.9
+  ],
+  "primary_threshold": 0.5,
+  "image_score_policy": "CAT-Net has no official image-level score; pixel peak is NOT used as image-level tampering probability (same stance as PIM)",
+  "inputs": {
+    "manifest_50": "sft_data/pilot50_cross_domain_14171_20261222/manifests/samples_50.json",
+    "manifest_50_sha256": "c118a40a10ec0380adb4cd1e6de8d08b36fcb7432bce74a83032b341fac9052e",
+    "manifest_batch1": "sft_data/pilot50_cross_domain_14171_20261222/manifests/samples_batch1.json",
+    "manifest_batch2": "sft_data/pilot50_cross_domain_14171_20261222/manifests/samples_batch2.json",
+    "truth_50": "sft_data/pilot50_cross_domain_14171_20261222/manifests/truth_50.json",
+    "truth_50_sha256": "452157ff52b4fffa1e5a8803f94486db049ad30aba01a053839cb2952f8c0f15",
+    "image_root": "dataset/pilot50/images (original JPEG-q95, no re-encoding)"
+  },
+  "existing_experts_reused": {
+    "TruFor": "sft_data/pilot50_cross_domain_14171_20261222/B_trufor/batch{1,2}/records.json + cache/trufor_raw (no re-run)",
+    "PIM": "sft_data/pilot50_cross_domain_14171_20261222/C_pim/batch{1,2}/records.json + cache/pim_raw (no re-run)"
+  },
+  "batches": [
+    {
+      "batch": 1,
+      "n": 25,
+      "manifest": "sft_data/pilot50_cross_domain_14171_20261222/manifests/samples_batch1.json"
+    },
+    {
+      "batch": 2,
+      "n": 25,
+      "manifest": "sft_data/pilot50_cross_domain_14171_20261222/manifests/samples_batch2.json"
+    }
+  ],
+  "device": "RTX 4090 48GB; torch 2.5.1+cu124; Python 3.12.3; jpegio; torch_dct",
+  "runner_script": "scripts/run_pilot50_catnet_14172.py",
+  "analysis_script": "scripts/analyze_catnet_pilot50_14172.py",
+  "report_script": "scripts/render_catnet_pilot50_report_14172.py",
+  "workbench_script": "scripts/build_catnet_pilot50_workbench_14172.py"
+}

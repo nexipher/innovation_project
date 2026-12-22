@@ -1355,3 +1355,26 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - pilot50为新增数据集剩余池独立抽取的小样本，非官方全量；各数据集n=8–20，单图变化可致数个百分点波动；未做重复运行方差估计。
 - 掩码语义不同（request/face_region/forged/text），定位按既有bbox-mask IoU口径；OpenForensics fake/real人脸高响应由标注bbox近似；E vLLM峰值49.1GB接近48GB卡上限，正式更大批量需重评显存/并发。
 - 本轮未接入新专家、未SFT、未使用正式新200、未合并main；依据七问结论：下一轮优先局部证据采纳 > 合理弃权 > 调查时机/PIM门控 > 专家能力（文档>复制移动>人脸）> SFT。等待用户复核。
+
+## AL. §14.172 CAT-Net 独立部署与 Pilot50 对照（2026-12-22，分支 `codex/deep-investigation-audit`，未合 main）
+
+> CAT-Net（官方 IJCV `CAT_full_v2.pth.tar`，RGB+DCT 双流/真实 JPEG DCT+qtable，不重编码）作为独立第三位局部专家在 §14.171 Pilot50 上离线对照 TruFor/PIM；不接入 Agent、不改现有专家/策略/权重、不 SFT、不合 main。主指标46张（编辑31/未编辑15），CORD4仅观察。
+
+### AL.1 主要结果
+- **总体（阈值0.5）**：编辑 hit TruFor 21/31(67.7%)、PIM 21/31(67.7%)、CAT 10/31(32.3%)；macro像素IoU/F1：TruFor .339/.399、PIM .217/.284、CAT .224/.242；micro F1：.504/.414/.310；bbox IoU：.377/.350/.637；未编辑any-high：TruFor 15/15、PIM 15/15、CAT 5/15（高响应面积4.0%/6.8%/0.4%，峰值均值.900/.873/.341）。CAT阈值0.5/0.75/0.9 hit 10/9/9，未编辑any-high 5/3/1。
+- **分数据集**：CAT vs TruFor/PIM编辑hit：COVERAGE 3/5 vs 4/5/4/5；DocTamper 1/8 vs 3/8/4/8；FakeFlickr 0/10 vs 7/10/6/10；OpenForensics 6/8 vs 7/8/7/8。CAT像素F1：COVERAGE .549（>TruFor .523/PIM .370）、OF .582（>PIM .573<TruFor .898）、FakeFlickr0、DocTamper .014。
+- **互补性（编辑31，bbox IoU≥0.1）**：现有TruFor∪PIM hit 23/31=74.2%，加入CAT 24/31=77.4%（仅+1张/+3.2pp，OpenForensics 49e74a2806为TruFor/PIM均漏检而CAT命中，像素IoU .926/F1 .961；OF 7→8/8，其余无新增）。现有至少一位命中而CAT漏检14张（其中TruFor+PIM均命中而CAT漏10张）；三者均命中9；三者均失败7（FakeFlickr3+DocTamper Testing4）。命中组合 BC-10/B--2/-C-2/--K1。
+- **未编辑误响应**：图像级CAT独有any-high 0/15（因TruFor/PIM已全部15/15高响应）；像素级CAT在5张未编辑图有现有并集外新增高响应像素（FakeFlickr R 1558753996/2313598755、G 516360813，COVERAGE R 24/91），平均新增FP面积.37%，最大COVERAGE R24 4.67%（峰值.925）；0.75/0.9时新增3/1张、最大4.15%/0.42%。CAT不是零误报。
+- **专项**：FakeFlickr request 0/10，CAT不响应生成式局部编辑，不能区分G vs E/T；COVERAGE CAT对45/30/87像素IoU/F1 .800/.889、.858/.923、.871/.931，forged响应占比.827-.871，但旋转89/自由17无响应，原图24/91有误响应；OpenForensics 6/8，49e独有命中，漏3df/ff59，6fb bbox近全图、b84e像素IoU .012；DocTamper仅SCD_618命中（已B/P也命中）无新增，其余7无响应；CORD 4/4在0.5有高响应（.5%-4.1%面积，峰值.698-1.0），0.9仅099/082强保留，候选位置对应顶部/底部打码区，不能区分隐私打码与篡改。
+- **成本**：CAT权重915.5MB/总墙钟44.4s/单图摊销.887s/推理均值.718s/P50.524s/P95 1.959s/吞吐4056.7图/h；官方CUDNN.BENCHMARK=true下nvidia-smi峰值26706MB、torch峰值alloc 27350MB/reserved27898MB；TruFor 281.5MB/31.1s/.623s/7.5GB；PIM 667.5MB/15.5s/.310s/1.7GB（复用于§14.171缓存）。
+- **Agent对照**：§14.171 E深判局部TP8/31、FP0/15、弃权10、定位hit8/31(25.8%)；B TruFor定位hit21/31、决策TP14/FP2；D无局部。CAT仅提升离线上限1张；不接入则不产生Agent收益。
+
+### AL.2 问题与结论（明确回答）
+1. **是否值得作为第四位专家接入？** 暂不宜作为通用第四专家接入 Agent：召回10/31低于TruFor/PIM 21/31，仅+1增量命中，FakeFlickr0/10、DocTamper1/8，且权重/显存/耗时更高、无图级分数；接入机会成本高。
+2. **通用还是特定场景复核？** 适合特定场景的高精度复核/补充候选（传统JPEG压缩痕迹/部分复制移动目标区、部分人脸局部边界），不适合通用局部专家；需场景门控+阈值+原图误响应检查，勿作为默认调用。
+3. **文档和人脸是否仍需专用专家？** 文档：明确需要（CAT1/8且无新恢复；小文字/数字仍需专用文档专家/OCR版式校验）。人脸：CAT可补（49e独有、若干高像素IoU），但漏2/8且不如TruFor（7/8,F1 .898），专用人脸专家值得在后续FFHQ-FM GAN/Diffusion数据继续验证，优先级文档>人脸。
+
+### AL.3 限制/边界
+- 小样本（46主指标，各数据集8-20张，CORD4无GT）；CAT无官方图级分数/阈值，0.5/0.75/0.9为诊断阈值，不将peak当分类概率；定位按bbox IoU≥0.1口径、像素指标按原图H×W；无重复seed/方差估计。
+- 官方Google Drive在本实例不可达，权重由用户上传到 `/root/autodl-tmp/third_party/CAT-Net/output/splicing_dataset/CAT_full/CAT_full_v2.pth.tar`（SHA-256 f82aaafd…865989，epoch196）；未使用其他来源权重；raw float npy/workbench zip 本地保存不入 Git。
+- 本轮停止于独立对照；未接入Agent、未改策略权重、未SFT、未合并main；等待复核及后续 AIForge-Doc v2 / FFHQ-FM 专项。

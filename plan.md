@@ -12401,3 +12401,37 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - 阶段5提交 `1864482f`（`feat(plan-14.171): analyze pilot50 five-group results and build review workbench`）；提交前专项 `tests/test_pilot50_14171.py` + `tests/test_investigation_audit_14170.py` 16 passed；提交后全量 `pytest -q` **2033 passed, 6 skipped, 2 warnings in 67.97s**（退出码0）。
 - 工作台 zip 云端路径：`/root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/pilot50_workbench_14171.zip`（约58.4MB，376 files；原图/掩码/热图/候选框/工作台 index.html + REPORT.md + per_image.csv）；workbench目录与zip按 `.gitignore` 保留云端不入 Git。原始新增数据集、上传zip、SHA256SUMS、cache raw npz 均未纳入 Git。
 - 本轮未合并 main，未修改鉴伪策略/提示词/专家阈值/模型权重/控制器裁决逻辑，未接入新专家、未 SFT、未使用正式新 200 图；等待用户复核。
+
+## §14.172 CAT-Net 独立部署与 Pilot50 局部专家对照（任务1，2026-12-22，分支 `codex/deep-investigation-audit`，未合并 main）
+
+### §14.172-1 部署与权重
+- **官方代码**：克隆 `https://github.com/mjkwon2021/CAT-Net` 到 `/root/autodl-tmp/third_party/CAT-Net/`，HEAD `5eb85900b0e72423c95a8d41bc835b86c8671f8a`；使用 `experiments/CAT_full.yaml`、`tools/infer.py` 的 Full CAT-Net 推理口径。
+- **依赖/兼容**：复用现有 Python3.12/torch2.5.1+cu124；安装 `jpegio`、`torch_dct`、`gdown`；官方 `AbstractDataset._create_tensor` 可在新环境直接读取 Pilot50 原始 JPEG 真实 DCT 系数与量化表；仅做推理兼容适配（不改模型结构/权重/RGB+DCTvol+qtable 预处理/不重编码，不调用训练 DataLoader）。单图随机模型前向验证通过：输入 24×1024×1536，输出 1×2×256×384，约0.26s、1.6GB（未开 CUDNN.BENCHMARK时）。
+- **权重**：官方 Google Drive 在本实例连接被拒，先按用户要求报告链接/文件名/上传位置，用户随后上传官方 `CAT_full_v2.pth.tar` 至 `/root/autodl-tmp/third_party/CAT-Net/output/splicing_dataset/CAT_full/CAT_full_v2.pth.tar`；大小 915,503,873 bytes，SHA-256 `f82aaafdd1142775231feedcea0bb7027f7370561d9e8d107465454001865989`，checkpoint epoch=196；未使用其他来源权重（早期第三方镜像临时文件已删除）。
+- **预处理/输出**：官方 `arbitrary`（`blocks=('RGB','DCTvol','qtable')`, `DCT_channels=1`, `grid_crop=True`, `read_from_jpeg=True`）；native softmax class1 为原始浮点响应（1/4分辨率）；对齐响应按官方 validate 口径将 logits 双线性上采样至 padded 输入网格后 softmax 并裁回原图 H×W；保存 raw/aligned float32 npy（本地、gitignore）、热图 PNG、0.5 掩码 PNG、候选 bbox/面积占比/区域响应统计/耗时/显存。
+
+### §14.172-2 Pilot50 运行结果
+- **运行**：`scripts/run_pilot50_catnet_14172.py` 按 §14.171 `manifests/samples_batch{1,2}.json` 顺序两批各25张，50/50、0 fail、0 OOM；推理不读 truth/mask。batch1 22.009s、batch2 22.362s（总44.371s；模型加载各约1.4s）；每图预处理均值0.084s、推理均值0.718s/P50 0.524s/P95 1.959s、单图摊销0.887s、吞吐4056.7图/h；峰值显存官方 `CUDNN.BENCHMARK=true` 下 nvidia-smi peak 26706MB、torch逐图 peak alloc 27350.4MB/reserved 27898.4MB；权重915.5MB。原始测量/配置在 `sft_data/catnet_pilot50_14172_20261222/{run_config.json,CAT_net/,CAT_net_batch*.log}`。
+- **总体横向（46主指标，主阈值0.5）**：
+  - TruFor：编辑hit 21/31(67.7%)、像素macro IoU/F1 .339/.399（micro .337/.504）、bbox IoU .377、编辑漏检10/31、未编辑any-high 15/15（高响应面积4.0%）。
+  - PIM：编辑hit 21/31(67.7%)、macro IoU/F1 .217/.284（micro .261/.414）、bbox IoU .350、未编辑any-high 15/15（面积6.8%）。
+  - CAT-Net：编辑hit 10/31(32.3%)、macro IoU/F1 .224/.242（micro .183/.310）、bbox IoU .637、编辑漏检21/31（无高响应19/31）、未编辑any-high 5/15（面积0.4%、峰值均值.341）；all46 micro IoU/F1 .183/.309。CAT 无官方图级分数，不将像素峰值当图级概率。
+  - 阈值0.5/0.75/0.9：TruFor hit 21/18/15、PIM 21/16/11、CAT 10/9/9；CAT未编辑any-high 5/3/1；CAT macro像素F1 .242/.229/.175。
+- **分数据集（阈值0.5）**：CAT-Net / TruFor / PIM 编辑hit：COVERAGE 3/5 vs 4/5 vs 4/5；DocTamper 1/8 vs 3/8 vs 4/8；FakeFlickr 0/10 vs 7/10 vs 6/10；OpenForensics 6/8 vs 7/8 vs 7/8。CAT像素macro IoU/F1：COVERAGE .506/.549、DocTamper .007/.014、FakeFlickr .000/.000、OpenForensics .544/.582。按mask_kind CAT hit：forged 3/5、face_region 6/8、text 1/8、request 0/10。
+- **成本**：CAT 权重915.5MB/总墙钟44.4s/单图摊销.887s/峰值显存约26.7GB；TruFor 281.5MB/31.1s/.623s/7.5GB；PIM 667.5MB/15.5s/.310s/1.7GB（TruFor/PIM复用§14.171缓存，重量见cost_metrics.json）。
+
+### §14.172-3 专家互补性与逐图专项
+- **定位覆盖上限（编辑31，bbox IoU≥0.1；专家离线能力，非Agent实际）**：TruFor hit21、PIM hit21、现有并集23/31=74.2%；加CAT后24/31=77.4%（仅+1张/+3.2pp，OpenForensics 7→8/8=100%，其余数据集无新增）。
+- **分类/ID**：TruFor、PIM均漏检且CAT命中：1张 `f8a7288a50d142989b93`（OpenForensics 49e74a2806，像素IoU .926/F1 .961）；现有至少一位命中而CAT漏检：14张（其中TruFor+PIM均命中而CAT漏10张）；三者均命中9张；三者均失败7张（FakeFlickr 3 + DocTamper Testing 4）；命中组合 BC-10、B--2、-C-2、--K1。
+- **CAT独有误报/新增误响应**：未编辑15张图像级any-high：TruFor 15、PIM 15、现有并集15、CAT 5、CAT独有0（因现有并集已全高响应）；但CAT在5张未编辑图有落在现有并集外的额外高响应像素（FakeFlickr R 1558753996/2313598755、FakeFlickr G 516360813、COVERAGE R 24/91），平均新增FP面积.37%，最大COVERAGE R24 4.67%面积（峰值.925）；阈值0.75/0.9时新增图3/1、最大4.15%/0.42%。不能称CAT零误报。
+- **Agent实际 vs 专家能力**：§14.171 E深判局部TP8/31、FP0/15、局部弃权10、定位hit8/31(25.8%)；D快判无局部输出；B单TruFor定位hit21/31、局部决策TP14/FP2。CAT加入仅提高离线能力上限1张，不会自动转化为Agent收益（本轮不接Agent）。
+- **FakeFlickr**：CAT对request编辑基本无响应：T 0/5、E 0/5 hit（10张编辑仅2张极微小高响应未命中）；R/G峰值均值.355/.335、高响应面积.08%/.003%；不能区分G vs E/T。
+- **COVERAGE**：CAT命中缩放45/平移30/复合87，像素IoU/F1 .800/.889、.858/.923、.871/.931，forged高响应占比.827/.858/.871（copy 0，outside .13-.17）；旋转89/自由变形17完全无高响应（miss）；R原图CAT在R24(4.67%,peak.925)与R91(.87%,peak.685)有高响应，阈值.9仅R24仍有.42%。
+- **OpenForensics**：CAT hit6/8（ff255 .938/.968、cb567 .717/.835、6fb .942/.970但bbox近全图、dfc .819/.901、b84e bbox hit但像素IoU .012、49e独有 .926/.961）；漏3df/ff59（峰值.115/.491）；整体强于PIM像素精度但低于TruFor。
+- **DocTamper**：CAT仅SCD_000006618命中（像素IoU .060/F1 .113，bbox粗[549,90,936,793]，高响应11.5%，且TruFor/PIM亦命中），其余7张无高响应；未补回任何B/P漏检，文档小文字专家仍明确需要。
+- **CORD**：CAT 4/4在0.5有高响应（峰值.993/.756/.698/1.000，面积.85%/.53%/3.0%/4.1%），0.9阈值仅099(.65%)与082(2.62%)保留；082 top候选位于顶部y137-185与底部y934-984，099 c1位于底部y882-933，033 c1位于上半y155-337，与隐私打码位置大体对应；CAT同样不能区分隐私遮挡与篡改，不计主指标。
+- **明确回答**：1) CAT-Net 暂不宜作为通用第四位专家接入 Agent（hit10/31低于TruFor/PIM 21/31；仅+1增量命中；FakeFlickr0/10、DocTamper1/8；权重/显存/单图耗时均更高且无图级分数）；2) 更适合特定场景高精度复核/补充候选专家（COVERAGE forged与部分OF人脸像素精度/候选复核），需场景门控和阈值控制；3) 文档专用专家明确仍需引入；人脸CAT可补但漏2/8且不如TruFor，专用人脸专家建议在后续FFHQ-FM GAN/Diffusion数据继续验证（优先级文档>人脸）。
+
+### §14.172-4 交付与验证
+- 交付目录 `sft_data/catnet_pilot50_14172_20261222/`：`run_config.json`、`CAT_net/batch{1,2}/{records.json,records.jsonl,run_meta.json,progress.*,batch_done.json,maps/}`、`analysis/{per_image.csv,metrics.json,metrics_thresholds.csv,metrics_by_dataset.csv,metrics_by_method.csv,complementarity.json,cost_metrics.json,cord_observation.*,special_analysis.json}`、`REPORT.md`；审核工作台 `workbench/index.html` + 打包 `catnet_pilot50_workbench_14172.zip`（约65.25MB，520 files，含原图/GT掩码/叠加/TruFor异常+可靠性/PIM响应/CAT热图+0.5掩码/候选框/三方法定位指标；gitignore本地保留）。raw float npy在 `CAT_net/*/maps/*.npy`（本地保存，gitignore）。
+- 测试：新增 `tests/test_catnet_pilot50_14172.py` 3项（records/匿名顺序/no image-level score；metrics/complementarity/cost；per_image/manifest reference），专项+全量 pytest 结果见操作日志/最终提交；本轮未修改 Agent/TruFor/PIM 策略权重，未 SFT，未使用正式新200，未合并 main；等待复核。
