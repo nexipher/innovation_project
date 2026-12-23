@@ -890,6 +890,34 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
 6. **实施顺序与可同时做**：Phase 0 回归/接口 → Phase 1 P-01/P-14/P-11 → P-02/P-03/P-04/P-07 → P-06/P-08 → Phase 2 P-05/P-16/P-17/P-18/P-19/P-09/P-10 → Phase 3 P-20/P-21/P-12/P-13/P-15 → Phase 4 P-24 坐标→Unmeasured 落地→P-22/P-23/P-25 采纳/SFT。可并行：A 会话/上下文与 trace（P-01/P-14/P-11），B 事实校验/账本 façade（P-02/P-03/P-04/P-07），C 纯几何/SpaceFacts/坐标离线（P-09/P-13/P-24 预研），D 规则清单/prompt snapshot/回归 fixtures；不要并行改 controller 主循环或同时起模型实验。详见 §12。
 7. **三个前置关系**：见 §12.3：XY/YX 前需 P-01/P-07/P-14/P-18/P-16–17 基线冻结；Unmeasured 分离前需 P-05/P-16/P-19/P-01/P-14/P-18/P-02/P-03；证据采纳优化前需 P-01/P-14/P-07/P-02/P-03/P-04/P-06/P-08/P-10/P-18/P-09/P-16/P-17 + P-24 坐标基线。核心一句：先把“模型看到正确上下文、状态单一权威、客观校验常开、反馈合并、原始输出不失真”做对，再做坐标、Unmeasured 语义整理、证据采纳与 SFT。
 
+---
+
+## 14. §14.185 修复注记：P-01 / P-14 实际处理情况与剩余问题
+
+> 分支 `codex/fix-original-image-context`（从 `origin/main` `7a353523` 新建，不继承 §14.180–§14.183 实验性提示/运行时）；代码/测试提交 `546b18d2`；完整实验报告见 `sft_data/original_image_context_14185_20261223/REPORT_14185.md`。
+
+### 14.1 P-01（已处理）
+
+- **实际修复**：
+  1. 新增 `mllm/initial_context.py` 唯一初始用户消息入口：`build_initial_user_message(request_mode)` 返回 `<image>\n<task>`；深判任务逐字采用 A0 首轮真实收到的 63 字符任务（`DEEP_INITIAL_TASK`），快判任务采用现有 58 字符快判句（`FAST_INITIAL_TASK`）；系统提示 `build_forensic_prompt` 未改（deep 44,569 chars/sha16 `8270f418371e3fea`，fast 27,754 `7d4bfa117fab7a84`）。
+  2. `controller.run()` 以该消息初始化 `conversation=[initial_user_message]` 并贯穿整个会话；`utils/logger.init_sft_session` 使用同一构造器/消息，`finalize_sft(conversation=conversation)` 把 controller 会话作为 trace `conversations` 唯一来源。
+  3. `mllm/message_builder.build_messages_with_audit` 只在第一条 user 消息附带原图（每轮仅一次，不附到 assistant/后续证据轮）；专家 `image_paths` 按原顺序与 4 张上限继续投递；`build_messages` 保留兼容返回；原图/附件加载失败显式进入 `load_failures`；匿名可见路径机制不变；`with_image_marker()` 只标记首个 user，不再标记 assistant/first-only history。
+  4. `request_mode` 经 `main.py`、`QwenVLClient/Qwen3VLClient/VLLMHttpQwen3VLClient/SessionQwen3VLClient` 传递；默认快判/深判任务与系统提示一致。
+- **验证**：新增 `tests/test_original_image_context_14185.py` 16 项覆盖首轮唯一原图/任务、PROBE 后续轮、TruFor 角色归属、TruFor+PIM 顺序、LAST CHECK/格式纠错/强制结案/extra final-only、快/深任务、logger/controller/模型输入一致、串行/vLLM/SharedBackend 结构、并发隔离、无路径/标签泄露、原图加载失败、历史 A0/A2 风格前后对照与独立 synthesis 原图；全量 pytest **2108 passed, 6 skipped, 2 warnings**；历史 A2_16/A2_60 重放验证 16/16、60/60 恢复初始任务+唯一原图。**A0/A1 16 图同环境对照**：A1 72/72 attempt 初始任务+原图、0 重复/0 加载失败、153 附件 evidence_id/角色归属正确、0 跨会话/渲染/记录一致性违规；16/16 首轮 prompt 及输出与 A0 逐字相同；总体正确率 A0/A1 均 13/16（81.25%），但**局部正确 7→6/16、TP 4→2、Recall 0.50→0.25、F1 0.571→0.333、新增 0824 Real→Fake/Tampered FP**；按用户门禁（局部明显退化）停止，**未运行 remaining44/完整60**，详见 `REPORT_14185.md` §5–§7。
+- **保留未动**：PROBE/TruFor/PIM、阈值/权重、候选/空间/视觉包、FIRST LOOK/LAST CHECK 默认、标签一致性、证据引用校验、预算、独立 synthesis、串行/vLLM 配置、鉴伪策略。
+
+### 14.2 P-14（已处理/部分设计边界）
+
+- **实际修复**：controller 所有持久轮次（初始 user、assistant、证据/状态/LAST CHECK 反馈、格式纠正、强制结案、extra final-only）进入同一 `conversation` 并完整写入 trace；每个真实模型调用/attempt 的 `model_calls[].context_audit`（`build_context_audit`）记录 model_turn/attempt/protocol_mode/request_mode、initial_task_present/matches_mode、original_image{loaded,count,message_index,history_turn,error}、original_occurrences、expert_attachments[{role,source,call_id,evidence_id,evidence_turn,model_turn,message_index,history_turn,visible_path}]、expert_attachment_count、images_total/image_roles/image_order、message_roles/messages_len、prompt_sha256/chars、input_tokens/image_tokens/pil_images_attached、temporary_feedback 列表；`model_log.context_audit_summary` 汇总检查；`prompt_text` 保留每次 attempt 实际发送模板（含临时格式纠正）；trace/records 字段保持兼容；历史 trace 未回写。
+- **边界/剩余**：client 内部临时格式纠正（最多 2 次）仍只存在于当次 `generate` 的 `messages` 与 `model_calls[].context_audit.temporary_feedback`/`prompt_text` 中，**不回写** controller 持久 conversation/logger conversations（保持模型真实重试语义；可由 model_calls 完整还原）；独立 synthesis 仍使用自身冻结的独立构造（已验证原图第一张存在，未改逻辑）；`context_audit` 仅记录安全元数据/匿名可见路径，不复制原图数据。
+
+### 14.3 仍未处理（§14.184 其他问题，明确不在本轮范围）
+
+- **P-02/P-03/P-04/P-07**：stale “已测写成未测”结构化校验（9e37）、客观校验常开、evidence_check 纠正失败回滚、report 静默改写/前缀仍留；本轮只修上下文，未改规则/反馈/输出改写。
+- **P-05/P-16/P-17/P-18/P-19/P-20/P-21**：InvestigationTracker 运行期接入、统一状态/ValidationPipeline/FeedbackPlanner、PromptBuilder 重构、SpaceFacts/ToolOutcome、FinalizationSnapshot、自主权 contract 均留待后续。
+- **P-08/P-09/P-10/P-12/P-13/P-15**：提示词冲突/重复、PIM compact 语义、旧 halting/legacy、审计私有依赖与自然语言 regex 未改。
+- **P-22–P-25**：模型证据采纳/视觉判断/弃权/PIM 服务与 XY/YX 坐标问题仅由本轮 A0/A1 16 图对照观察：总体持平但局部 TP/F1/IoU 明显下降（55762、026 edited TP→Uncertain；0824 Real→Fake/Tampered 新 FP；51724 authentic FP→Uncertain；024/026 original 由 Uncertain→Not tampered 正确），不以规则替代模型判断；详见 `REPORT_14185.md` §5–§7；remaining44/完整60 未运行（门禁停止），非本轮其他审计问题未处理。
+
 
 
 

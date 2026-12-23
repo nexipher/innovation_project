@@ -1554,3 +1554,26 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 1. 用户复核后按本轮要求完成 §14.178 + §14.179 合并 main、推送 origin/main 与一致性核对；保留当前实验分支与历史记录。
 2. 后续优先处理 AS-6/AS-9/AS-7；AS-8 非阈值残留另案评估，不混入规则阈值语义修复。
 3. 不启动 GPU 评测、不开展主动调查/PIM 复核/证据采纳优化/SFT。
+
+## AT. §14.185 多轮原始图像与初始任务上下文修复（P-01/P-14）及 16 图 A0/A1 门禁停止（2026-12-23，分支 `codex/fix-original-image-context`，未合并 main）
+
+> 本节更新完整问题清单：**P-01/P-14 的多轮原始图像/初始任务丢失与双会话日志不一致已工程修复并通过 16 图输入完整性验证**；**按用户门禁，A1 16 图出现局部检测退化信号（局部 TP/Recall/F1/IoU 明显下降、0824 新增 Real→Fake/Tampered FP），已停止在第一阶段，未运行 remaining44/完整60、未合并 main**；模型证据采纳/反证/弃权、控制器状态/校验/提示等问题仍在，需后续独立处理。
+
+### AT.1 已解决工程问题
+- **AT-1（原 P-01，已解决）**：`mllm/initial_context.py` 为唯一初始 user 构造入口（`<image>\n`+mode 任务；deep 63 字符逐字采用 A0 首轮任务，fast 58 字符现有任务；系统提示 deep 44,569/`8270f418371e3fea`、fast 27,754/`7d4bfa117fab7a84` 未改）；controller `conversation=[initial_user_message]` 持久保留；`message_builder.build_messages_with_audit` 只在第一条 user 附原图一次、不附 assistant/后续证据轮，专家 `image_paths` 保序≤4 张，加载失败入 `load_failures`；`with_image_marker` 只标记首个 user；`request_mode` 贯穿 serial/Qwen3/vLLM/SharedBackend。16 项新测试 + 全量 pytest **2108 passed, 6 skipped, 2 warnings**；历史 A2_16/A2_60 重放恢复 16/16、60/60 初始任务+唯一原图，附 71/282 保持。
+- **AT-2（原 P-14，已解决/边界保留）**：trace `conversations` 以 controller 会话为唯一来源（`finalize_sft(conversation=...)`）；`model_calls[].context_audit` 逐 attempt 记录 model_turn/attempt/protocol_mode/request_mode、initial_task、original_image/loaded/count/occurrences、expert_attachments(role/source/call_id/evidence_id/evidence_turn/model_turn/message_index/history_turn/visible_path)、expert_attachment_count、images_total/images_in_messages、image_roles/image_order、load_failures、message_roles/messages_len、prompt_sha256/chars、input/visual tokens、temporary_feedback；`context_audit_summary` 汇总；client 内部格式纠正保留在当次 prompt_text + temporary_feedback（不在 controller conversation 重复），可还原；独立 synthesis 未改（原图第一张已验证）。A1 16 图 72/72 attempt、16 traces、153 附件：0 违规（`validation_integrity_A1_16.json`、`validation_prompt_render_A1_16.json`）；16/16 首轮 prompt/输出与 A0 逐字相同，所有差异起于 call2。
+
+### AT.2 16 图 A0/A1 结果与停止门禁
+- **AT-3（未通过第一段第4条门禁；局部退化信号）**：同环境（main `7a353523` vs `546b18d2`；vLLM 0.35、Qwen3-VL-8B@`0c351dd0`、并发4、Prefix Cache on、Batch Invariant on、FLASH_ATTN、同 caches/probe_cache、独立 sessions/目录、无历史 MLLM 复用）A0/A1 各 16/16、0 failures、0 runtime OOM/新增错误。总体正确率均 13/16（81.25%），总体 abstain 2、Real FP 1（A0: 51724 authentic；A1: 0824），但 **local 7/16→6/16、TP4→2、FP2→2、FN4→6、Uncertain7→8、Precision .667→.50、Recall .50→.25、F1 .571→.333、IoU bbox .301→.225/mask .241→.172、loc_hit3→2**；edited 8 图 TP recall 4/8→2/8。变化：55762 edited、026 edited 正确 Tampered→Uncertain（局部 TP 丢失）；3aac Real 正确 Not→Uncertain；0824 Real Uncertain→Fake/Tampered（新增严重 FP）；51724 authentic Real Fake/Tampered→Uncertain（FP 降为弃权，仍非正确）；024 cat/026 bird original Uncertain→正确 Not tampered（局部收益 2）。strong candidates7：adopted5→4、not_adopted2→3；PIM samples3→4、double-local3→4；attempts77→72、turns73→71；format_retries4→1、truncated4→1。**因局部检测明显退化，未自动运行 remaining44/完整60，未合并 main**；16 图全部记录/trace/分析/报告保留在 `sft_data/original_image_context_14185_20261223/`。
+- **AT-4（成本/显存前缀）**：investigation visual tokens 141,316→189,006（+33.75%；后续 +37.25%；首轮完全相同），总 input 1,202,415→1,191,509（−0.91%），generated 35,557→29,591（−16.78%）；elapsed 合计 −9.44%，wall 716.659→707.899s（−1.22%）；Prefix Cache 命中率 81.21%→81.77%（all 74.19→74.66%）；GPU memory max 均 49,092.1MB，mean +114MB（+0.3%）；无额外原图副本（evidence +4 文件来自新增 1 次 PIM 包）。额外原图视觉 prefix 增加 TTFT（+9.6%）但轮次减少抵消总量。
+
+### AT.3 仍待处理完整问题清单
+- **AT-5（高：局部证据采纳/视觉判断/弃权，沿用 AS-6/AP-3/AN 系列；本轮新增 0824/55762/026 edited/3aac 观察）**：A1 原图每轮可见后，0824 将中低可靠非强 TruFor 候选误采纳并因 label consistency 变 Fake/Tampered；55762、026 edited 正确 Tampered 变 Uncertain；3aac Not tampered 变 Uncertain；51724 authentic 仍非正确 Real；024/026 original 的水印强候选正确排除但 A0 仅 Uncertain、A1 才 Not tampered。证据采纳/弃权校准与视觉误判仍是主瓶颈，不能由上下文修复解决，也不应以控制器硬规则替代。
+- **AT-6（中：控制器状态/校验/反馈约束仍有贡献，沿用 P-02/P-03/P-04/P-07/P-08/P-10/P-16–P-20）**：0824 call3 局部 Tampered/总体 Uncertain 被 label consistency 改写为总体 Fake；columbia call2 “后期合成”触发 LAST CHECK 覆盖重写增加 final-only 轮（同 verdict）；026 edited PIM/TruFor c2 水印区 overlap 参与导致 Uncertain；统一状态/客观验证/反馈合并、提示词冲突/重复精简、InvestigationTracker 运行期/Unmeasured 语义等仍未做。
+- **AT-7（中：partial/weak/containment/水印与 report/synthesis 省略残留，沿用 AS-7/AP-4/AP-5）**：026 edited 水印区强候选 c2、024/026 original 水印区 c2 在采纳审计/最终文本的处理不一致；synthesis 关键关系复述与引用检查残留（AS-8 17轮/20条非阈值引用）未变；本轮未改提示词/synthesis/校验。
+- **AT-8（范围/挂起）**：remaining44/完整60、完整80/260/2000、DTD/CAT-Net、SFT/新数据集、策略/阈值/权重调整、P-24 XY/YX 与 P-25 服务均未开展；`dataset/benchmark200_v2_preview.zip` 保持未跟踪未修改；原始历史 trace/records 未回写；当前分支仅提交并通过本地/远端分支 push 交付，等待用户复核；不合并 main。
+
+### AT.4 后续待处理（仅记录）
+1. 用户复核 16 图结果与局部退化信号：决定 (a) 接受局部折中并继续 remaining44/60（需同门禁重新评估）、(b) 先排查/校准 55762、026 edited、3aac、0824、51724 authentic 的采纳/弃权/水印/视觉/LAST CHECK 行为，或 (c) 暂不合入。
+2. 优先在统一 investigation state/客观验证（P-05/P-16/P-17/P-18/P-19/P-20）下解决证据采纳/反证/弃权与控制器状态/反馈冲突；不得将上下文修复等同检测提升或静默改标签。
+3. 保持当前 PROBE/TruFor/PIM/阈值/预算/独立 synthesis 策略不变，待门禁通过后再扩展大规模评测或后续 SFT。
