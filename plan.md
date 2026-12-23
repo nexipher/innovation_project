@@ -12672,4 +12672,5 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 ### §14.179-4 合并与范围
 1. **范围**：仅修改 `utils/evidence_ledger.py` 数值引用校验、相关测试、回放脚本/报告/文档；未改鉴伪策略、模型提示词、专家阈值、空间证据投递、工具调用、最终裁决、synthesis；未启动 GPU；`dataset/benchmark200_v2_preview.zip` 保持未跟踪未修改；原始历史 trace/records 保留未改。
 2. **残余**：沿用 `KNOWN_ISSUES.md §AS`（AR-6~AR-11 对应项）：模型采纳/反证/弃权、partial/weak/containment synthesis 省略、17 轮/20 条非阈值引用校验残留、主动调查/PIM 路由/调查裁决分离、文档域/小图能力等仍挂起。
-3. **提交/合并**：代码/测试/回放脚本与产物提交 `c1bd1f7b`；文档/报告随后提交并推送当前分支；验证通过后按要求将 §14.178 + §14.179 一起直接合并最新 main，推送 origin/main 并核对一致（无需 PR；保留实验分支与历史记录）。
+3. **提交/合并**：代码/测试/回放脚本与产物提交 `c1bd1f7b`；文档/报告提交 `730042bd` 并推送当前分支 `codex/evidence-threshold-citation`（远端回读 `730042bd`）；验证通过后按要求将 `codex/evidence-threshold-citation`（含 §14.178 + §14.179）以 `--no-ff` 合并最新 main `fbe94e9a`，生成合并提交 `8e69e49747bb401c17c29bd6581bc2fa634d7ddf`（`merge(plan-14.179): merge §14.178–§14.179 threshold citation fixes into main`）；`git push origin main` 成功（`fbe94e9a..8e69e497`），`git ls-remote origin refs/heads/main` 回读 `8e69e497...` 与当时本地一致；随后 main 上文档验证记录提交并再次推送（最终本地/远端 main 以操作日志记录与远端回读为准，一致）；保留当前实验分支 `codex/evidence-threshold-citation` 在 `730042bd` 及历史实验记录；`dataset/benchmark200_v2_preview.zip` 保持未跟踪未修改。
+4. **验证结论**：全量 2091 passed / 6 skipped / 2 warnings（80.21s）；定向 263 passed；A0/A1/A2 394 会话/1111 轮回放通过，A1→A2 历史 0 变化（回归由复现/单测证明），1002/AD-1 修复保持，行为均有真实证据依据；未启动 GPU，未开展其他策略优化。
