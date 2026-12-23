@@ -1,0 +1,50 @@
+{
+  "schema": "real_compare_config_14190/1",
+  "experiment_dir": "sft_data/prompt_unification_14190_20261224",
+  "versions": {
+    "A0": {
+      "code_commit": "fbe1c65ba26f208be31cffab584a06a8a3d3bb09",
+      "description": "正式 main §14.187",
+      "records_dir": "sft_data/validation_pipeline_14189_20261223/real_compare/A0_16"
+    },
+    "A1": {
+      "code_commit": "d1d347cfcc99514495bb35673085f6345621a57d",
+      "complete_commit": "c71881e2ebedc39173093d65c4e53123d2cd8bd0",
+      "description": "§14.188+§14.189 runner runtime",
+      "records_dir": "sft_data/validation_pipeline_14189_20261223/real_compare/A1_16"
+    },
+    "A2": {
+      "code_commit": "573f2f18e0f36c956c24a7c1dc4326a3456e6e14",
+      "description": "§14.190 整理版本（本轮）",
+      "records_dir": "sft_data/prompt_unification_14190_20261224/real_compare/A2_16"
+    }
+  },
+  "manifest_16": {
+    "path": "sft_data/original_image_context_14185_20261223/manifests/samples_16_original.json",
+    "sha256": "f7ffbe95f3b05e69a15713dcf272e7f3e4e4f0e3e1016d81e6dcb4ebcab64409"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "vllm_version": "0.35.0",
+    "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+    "dtype": "bfloat16",
+    "concurrency": 4,
+    "enable_prefix_caching": true,
+    "batch_invariant": true,
+    "attention_backend": "FLASH_ATTN",
+    "seed": 0,
+    "max_model_len": 65536,
+    "gpu_memory_utilization": 0.78,
+    "max_num_seqs": 4,
+    "max_num_batched_tokens": 8192,
+    "limit_images": 16,
+    "mm_processor_cache_gb": 4.0,
+    "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+    "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14165_20261221/expert_cache/probe_cache.json"
+  },
+  "notes": [
+    "A2 first diagnostic run accidentally used /root/autodl-tmp/vllm_env_14160 (vLLM 0.13.0); archived outside repo at /root/autodl-tmp/prompt_unification_14190_A2_16_wrong_vllm_diag and excluded. Corrected A2 rerun used vllm_env_14164/bin/vllm v0.35.0; verified in run_meta/server log.",
+    "A0/A1 records reused from §14.189 with identical fixed config; A2 rerun same manifest/model/expert cache/generation budget."
+  ]
+}
