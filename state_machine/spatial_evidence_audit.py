@@ -13,6 +13,7 @@ import re
 from typing import Any, Dict, List, Optional, Sequence
 
 from state_machine.candidate_policy import candidate_strength_assessment
+from state_machine.spatial_relations import relation_refs_by_candidate
 
 SCHEMA = "spatial_evidence_audit/1"
 _REGION_EXPERT_LABELS = {"trufor": "TruFor", "pim": "PIM"}
@@ -96,9 +97,16 @@ def _candidate_is_local(candidate: dict) -> bool:
 def _candidate_snapshots(evidence_chain: Sequence[dict]) -> List[dict]:
     by_key: Dict[tuple, dict] = {}
     order: List[tuple] = []
+    all_token_refs: Dict[str, List[dict]] = {}
     for token_index, token in enumerate(evidence_chain or []):
         if not isinstance(token, dict):
             continue
+        token_relations = token.get("candidate_spatial_relations")
+        if isinstance(token_relations, list) and token_relations:
+            for cid, refs in relation_refs_by_candidate(
+                    token_relations).items():
+                all_token_refs.setdefault(str(cid), []).extend(
+                    copy.deepcopy(refs))
         candidates = token.get("candidate_regions")
         if not isinstance(candidates, list):
             continue
@@ -117,7 +125,13 @@ def _candidate_snapshots(evidence_chain: Sequence[dict]) -> List[dict]:
             snapshot["_token_evidence_id"] = token.get("evidence_id")
             snapshot["_token_status"] = token.get("status", "measured")
             by_key[key] = snapshot
-    return [by_key[key] for key in order]
+    snapshots = [by_key[key] for key in order]
+    for snapshot in snapshots:
+        cid = snapshot.get("candidate_id")
+        refs = all_token_refs.get(str(cid)) if cid else None
+        if refs:
+            snapshot["spatial_relations"] = copy.deepcopy(refs)
+    return snapshots
 
 
 def _match_region_candidate(region: dict, snapshots: List[dict]):
@@ -349,6 +363,8 @@ def _candidate_audit_entry(candidate: dict) -> dict:
             str(v.get("evidence_id")) for v in per_source_out.values()
             if v.get("evidence_id")}),
         "token_evidence_id": candidate.get("_token_evidence_id"),
+        "spatial_relations": copy.deepcopy(
+            candidate.get("spatial_relations") or []),
     }
 
 
@@ -414,6 +430,9 @@ def audit_spatial_evidence(
             if isinstance(pim_req, dict) else None,
             "pim_independent_candidates": list(
                 pim_check.get("independent_candidates") or [])
+            if isinstance(pim_check, dict) else [],
+            "pim_independent_candidate_details": copy.deepcopy(
+                pim_check.get("independent_candidate_details") or [])
             if isinstance(pim_check, dict) else [],
             "pim_actual_high_response": copy.deepcopy(
                 pim_check.get("actual_high_response"))
@@ -498,6 +517,31 @@ def audit_spatial_evidence(
                 "relation": rel,
                 "recorded_overlap": entry.get("overlap"),
             })
+    # §14.175 actual-mask cross-expert spatial relations (independent of the
+    # merge rule, preserving many-to-one/one-to-many).  Latest relation for a
+    # relation_id wins when a later expert return updates the same session.
+    actual_relations: Dict[str, dict] = {}
+    for token in chain:
+        if not isinstance(token, dict):
+            continue
+        for rel in token.get("candidate_spatial_relations") or []:
+            if not isinstance(rel, dict):
+                continue
+            key = str(rel.get("relation_id") or json.dumps(
+                [rel.get("trufor_candidate_id"), rel.get("pim_candidate_id")],
+                ensure_ascii=False))
+            actual_relations[key] = copy.deepcopy(rel)
+    for rel in actual_relations.values():
+        relations.append({
+            "kind": "trufor_vs_pim_actual_mask_relation",
+            "trufor_candidate_id": rel.get("trufor_candidate_id"),
+            "pim_candidate_id": rel.get("pim_candidate_id"),
+            "spatial_relation": rel.get("spatial_relation"),
+            "mask_iou": rel.get("mask_iou"),
+            "trufor_covered_by_pim": rel.get("trufor_covered_by_pim"),
+            "pim_covered_by_trufor": rel.get("pim_covered_by_trufor"),
+            "relation": copy.deepcopy(rel),
+        })
     for req in requested_regions:
         rb = req.get("bbox_normalized_1000")
         pim_req = req.get("pim_requested_region") or {}
@@ -645,7 +689,39 @@ def audit_spatial_evidence(
             and (not isinstance(high_frac, (int, float)) or high_frac < 0.1))
         low = no_high or low_mean_low_area
         independent = req.get("pim_independent_candidates") or []
+        indep_details = req.get("pim_independent_candidate_details") or []
+        related_indep = []
+        for item in indep_details:
+            if not isinstance(item, dict):
+                continue
+            rel = str(item.get("spatial_relation") or "")
+            if item.get("mask_relation_available") and rel and rel != "disjoint":
+                related_indep.append({
+                    "candidate_id": item.get("candidate_id"),
+                    "spatial_relation": rel,
+                    "containment": item.get("containment"),
+                    "mask_iou": item.get("mask_iou"),
+                    "trufor_covered_by_pim": item.get("trufor_covered_by_pim"),
+                    "pim_covered_by_trufor": item.get("pim_covered_by_trufor"),
+                    "merged_by_existing_rule": item.get(
+                        "merged_by_existing_rule"),
+                })
+        relation_payload = ({"pim_independent_spatial_relations": related_indep}
+                            if related_indep else {})
         if low and independent:
+            if related_indep:
+                why = (
+                    "PIM 请求区域平均响应偏低且高响应像素占比<10%（或无高响应"
+                    "像素）；legacy independent 列表另有 PIM 自有候选，但其中"
+                    "部分/全部与请求区域对应候选存在实际响应掩码空间关系"
+                    "（见 pim_independent_spatial_relations），不能写成位于"
+                    "其他区域或无空间关联，必须按 spatial_relation 区分请求"
+                    "区域测量与空间包含/重合的补充证据")
+            else:
+                why = (
+                    "PIM 请求区域平均响应偏低且高响应像素占比<10%（或无高响应"
+                    "像素），但在其他区域有独立候选；请求区域支持与独立候选"
+                    "支持必须区分")
             add_finding(
                 "requested_region_low_independent_high", "fact",
                 "neutral_fact",
@@ -653,9 +729,20 @@ def audit_spatial_evidence(
                 requested_region=pim_req,
                 pim_independent_candidates=independent,
                 actual_high_response=req.get("pim_actual_high_response"),
-                why=("PIM 请求区域平均响应偏低且高响应像素占比<10%（或无高响应像素），"
-                     "但在其他区域有独立候选；请求区域支持与独立候选支持必须区分"))
+                **relation_payload,
+                why=why)
         elif independent:
+            if related_indep:
+                why = (
+                    "PIM 请求区域本身有部分高响应（高响应像素占比≥10%或均值"
+                    "不低），同时 legacy independent 列表另有 PIM 自有候选；"
+                    "其中部分/全部与请求区域对应候选存在实际响应掩码空间关系"
+                    "（见 pim_independent_spatial_relations），必须按 "
+                    "spatial_relation 引用，不能写成不同区无关联或已合并")
+            else:
+                why = (
+                    "PIM 请求区域本身有部分高响应（高响应像素占比≥10%或均值"
+                    "不低），同时另有独立候选；请求区域测量与独立候选必须分别引用")
             add_finding(
                 "requested_region_mixed_independent_candidates", "fact",
                 "neutral_fact",
@@ -663,8 +750,8 @@ def audit_spatial_evidence(
                 requested_region=pim_req,
                 pim_independent_candidates=independent,
                 actual_high_response=req.get("pim_actual_high_response"),
-                why=("PIM 请求区域本身有部分高响应（高响应像素占比≥10%或均值不低），"
-                     "同时另有独立候选；请求区域测量与独立候选必须分别引用"))
+                **relation_payload,
+                why=why)
     # For PIM tokens without pim_region_check but requested bbox present and
     # candidate outside requested region, record requested vs candidate fact.
     for req in requested_regions:
@@ -751,6 +838,10 @@ def audit_spatial_evidence(
     for item in findings:
         summary_codes[str(item.get("code"))] = summary_codes.get(
             str(item.get("code")), 0) + 1
+    relation_type_counts: Dict[str, int] = {}
+    for rel in actual_relations.values():
+        rtype = str(rel.get("spatial_relation") or "unknown")
+        relation_type_counts[rtype] = relation_type_counts.get(rtype, 0) + 1
     status_counts: Dict[str, int] = {}
     for item in findings:
         status_counts[str(item.get("audit_status"))] = status_counts.get(
@@ -799,5 +890,7 @@ def audit_spatial_evidence(
                     "same_region_support_missing",
                     "text_structured_same_region_conflict",
                     "same_region_citation")),
+            "actual_mask_spatial_relation_counts": relation_type_counts,
+            "actual_mask_spatial_relation_n": len(actual_relations),
         },
     }

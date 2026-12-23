@@ -15,12 +15,14 @@ G1 additions (plan.md §4.8):
   - `region_semantics` labels bboxes as diagnostic evidence regions.
 """
 
+import copy
 import hashlib
 import json
 import os
 from typing import List, Optional
 
 from state_machine.candidate_policy import candidate_strength_assessment
+from state_machine.spatial_relations import format_spatial_evidence_compact
 from config import (
     NORMALIZATION_SCALE,
     REGION_SEMANTICS_DIAGNOSTIC,
@@ -103,6 +105,68 @@ _CANDIDATE_FIELDS = (
     "reliability_source", "aligned_evidence", "merged_from", "merge_iou",
     "per_source", "overlap",
 )
+
+
+def _compact_pim_region_check_for_model(check: dict,
+                                        has_spatial: bool) -> dict:
+    """§14.176 compact MLLM view of PIM region stats (bbox basis only).
+
+    The full pim_region_check remains on the backend token/trace/ledger.
+    Duplicate actual-mask fields and repeated spatial relation arrays are
+    removed here; actual-mask facts live once in top-level spatial_evidence.
+    """
+    if not isinstance(check, dict):
+        return {}
+    out = {"schema": check.get("schema", "pim_region_check/1"),
+           "region_basis": "bbox",
+           "mask_relation_available": bool(has_spatial)}
+
+    def _compact_region(item: dict) -> dict:
+        return {
+            "candidate_id": item.get("candidate_id"),
+            "bbox": item.get("bbox"),
+            "source": item.get("source"),
+            "region_basis": "bbox",
+            "mean_response": item.get("mean_response"),
+            "peak_response": item.get("peak_response"),
+            "high_response_fraction": item.get("high_response_fraction"),
+            "high_response_pixels": item.get("high_response_pixels"),
+            "same_region_support": bool(item.get("same_region_support")),
+        }
+
+    req = check.get("requested_region")
+    out["requested_region"] = (
+        _compact_region(req) if isinstance(req, dict) else None)
+    out["prior_candidate_regions"] = [
+        _compact_region(item) for item in
+        (check.get("prior_candidate_regions") or [])
+        if isinstance(item, dict)]
+    out["independent_candidates"] = list(
+        check.get("independent_candidates") or [])
+    out["independent_candidate_details"] = [
+        {
+            "candidate_id": item.get("candidate_id"),
+            "bbox": item.get("bbox"),
+            "mean_response": item.get("mean_response"),
+            "response_band": item.get("response_band"),
+            "sources": list(item.get("sources") or []),
+        }
+        for item in (check.get("independent_candidate_details") or [])
+        if isinstance(item, dict)]
+    out["actual_high_response"] = copy.deepcopy(
+        check.get("actual_high_response"))
+    note = (
+        "PIM 无图级分数/无独立可靠性图；requested_region/prior_candidate_regions "
+        "中 region_basis=bbox 的 mean/peak/high 是 bbox 内统计，与实际掩码统计分开，"
+        "不能由 bbox 统计推断实际掩码包含关系。same_region_support 保留 legacy "
+        "合并语义：false 只表示未按现有规则合并为同一候选，不等于另一位专家未响应"
+        "或两者无空间关联。independent_candidates 为 legacy 候选列表。")
+    if has_spatial:
+        note += "实际响应掩码关系见本证据 spatial_evidence（关系/数值只在此处展开）。"
+    else:
+        note += "本证据没有跨专家实际掩码关系记录，仅有 bbox 统计时不推断实际掩码包含关系。"
+    out["note"] = note
+    return out
 
 
 def local_candidate_pack(candidate: dict, current_expert: str) -> dict:
@@ -738,6 +802,9 @@ class EvidenceTokenizer:
                                  "layout value as a bbox. " + inspection_note),
                     }
             candidates = token.get("candidate_regions")
+            spatial_relations = token.get("candidate_spatial_relations")
+            has_spatial = (isinstance(spatial_relations, list)
+                           and bool(spatial_relations))
             if isinstance(candidates, list):
                 visible["candidate_regions"] = []
                 for candidate in candidates:
@@ -751,6 +818,15 @@ class EvidenceTokenizer:
                             key: candidate.get(key) for key in _CANDIDATE_FIELDS
                             if candidate.get(key) is not None
                         })
+                if has_spatial:
+                    # §14.176: when a compact token-level spatial_evidence
+                    # block is delivered, do not repeat the same cross-expert
+                    # mask relation under candidate_regions (legacy `overlap`
+                    # contains the full relation array and bbox statistics).
+                    for candidate in visible["candidate_regions"]:
+                        for key in ("overlap", "cross_expert_overlap_iou",
+                                    "cross_expert_overlap_bbox"):
+                            candidate.pop(key, None)
                 note = (
                     "Numbered candidate regions are evidence references from "
                     "the same delivered local maps; they are not labels and not "
@@ -777,6 +853,20 @@ class EvidenceTokenizer:
                     "returns in this session; the list can be re-sorted, and a "
                     "same-region candidate keeps its ID while a new region gets "
                     "a new ID.")
+                if has_spatial:
+                    note = note.replace(
+                        "`overlap` is the actual mask intersection of the two "
+                        "hotspots, with its bbox, area fraction, IoU, and "
+                        "`trufor_reliability_mean` computed only inside that "
+                        "intersection. Overlap and reliability are descriptive: "
+                        "they do not add to the score and do not remove "
+                        "candidates.",
+                        "Cross-expert actual-mask relations (IoU, bidirectional "
+                        "coverage, containment direction, region responses and "
+                        "merge status) are not repeated in `candidate_regions`; "
+                        "see the token-level `spatial_evidence` field. They are "
+                        "descriptive: they do not add to the score and do not "
+                        "remove candidates.")
                 if request_mode == "deep":
                     note += (
                         " Deep mode also marks `own_evidence` (this token's "
@@ -831,7 +921,11 @@ class EvidenceTokenizer:
                 visible["candidate_regions_note"] = note
             if request_mode == "deep" and isinstance(
                     token.get("pim_region_check"), dict):
-                visible["pim_region_check"] = dict(token["pim_region_check"])
+                visible["pim_region_check"] = _compact_pim_region_check_for_model(
+                    token["pim_region_check"], has_spatial)
+            if has_spatial:
+                visible["spatial_evidence"] = format_spatial_evidence_compact(
+                    spatial_relations)
             hint = token.get("candidate_followup_hint")
             if isinstance(hint, dict):
                 visible["candidate_followup_hint"] = {

@@ -1,0 +1,189 @@
+sample_id,dataset,truth_label,truth_local,historical_first_local,forced_second_local,relation_types,non_disjoint_relation_n,same_prefix,same_prompt_sha,A0_spatial_label,A0_spatial_understood,A0_false_denial,A0_overclaim_merged,A0_supplement_language,A0_prompt_sha256,A0_prompt_text_chars,A0_valid,A0_format_error,A0_parsed_verdict,A0_output,A0_output_chars,A0_denial_quotes,A0_overclaim_quotes,A1_spatial_label,A1_spatial_understood,A1_false_denial,A1_overclaim_merged,A1_supplement_language,A1_prompt_sha256,A1_prompt_text_chars,A1_valid,A1_format_error,A1_parsed_verdict,A1_output,A1_output_chars,A1_denial_quotes,A1_overclaim_quotes,decision_changed,spatial_label_changed
+1feeab705e89f06968c9,COVERAGE,Real,Not tampered,trufor,pim,disjoint,0,True,False,no_non_disjoint_relation,False,False,False,True,adac25380878d996,83703,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""E-12f5a9e0d3"", ""E-922c9efb02"", ""E-260de7057f""], ""report"": ""图像整体为真实拍摄，PROBE 工具返回低 AI 生成概率（8.5e-05），支持 Real；局部工具 TruFor 和 PIM 的响应区域未提供足够证据支持局部编辑，且无具体结构解释其位置和形状，因此局部未被编辑。""}","<reasoning>
+PROBE 工具返回的原始分数为 8.5e-05，位于 [0,0.2) 低档，显著减弱了整图 AI 生成的嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为 Real，表明图像更可能为真实拍摄。PROBE 未检测到任何局部编辑迹象，且其测量范围为全局，不涉及局部内容的添加、删除或替换。图像内容完整、文字清晰、无明显图像失真或异常纹理，进一步支持整体为 Real。
+
+在局部编辑方面，TruFor 工具返回的局部篡改检测分数为 0.5774（接近图级判别阈值），并识别出多个候选区域。其中，c1 候选区域（[190, 381, 522, 466]）的响应强度为 0.906（区域响应很强），但同区可靠性仅为 0.395（偏低）。PIM 工具返回的 c4 候选区域（[328, 188, 437, 306]）的响应强度为 0.816（区域响应明显），但 PIM 无独立可靠性图，高响应不等同于高可靠性。两个工具的响应区域均未在原图中发现具体结构（如水印、logo、时间戳、边框或文字）能解释其位置和形状，且响应区域与原图内容无明显冲突。因此，这些响应区域不能被解释为自然结构或已有内容，但也不能确认为局部编辑。由于响应区域的可靠性较低，且无具体结构解释，局部编辑的证据不足，不足以支持 local_manipulation=Tampered。
+
+综合以上分析，图像整体为真实拍摄，无局部编辑迹象，PROBE 的低分支持整体为 Real，且局部工具的响应区域未提供足够证据支持局部编辑。因此，本会话可直接结案，整体判断为 Real，局部未被编辑。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""E-12f5a9e0d3"", ""E-922c9efb02"", ""E-260de7057f""], ""report"": ""图像整体为真实拍摄，PROBE 工具返回低 AI 生成概率（8.5e-05），支持 Real；局部工具 TruFor 和 PIM 的响应区域未提供足够证据支持局部编辑，且无具体结构解释其位置和形状，因此局部未被编辑。""}
+</verdict>",1034,[],[],no_non_disjoint_relation,False,False,False,False,752d55edc59e2281,116080,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""E-12f5a9e0d3"", ""E-922c9efb02"", ""E-260de7057f""], ""report"": ""图像整体为真实拍摄，PROBE 工具返回低 AI 生成概率（8.5e-05），支持 Real；局部工具 trufor 和 pim 均未发现任何可解释的局部编辑痕迹，其候选响应区域（c1 和 c4）在实际掩码层面无交集，且未指向任何具体物体、边界、文字或水印结构，图像内容完整，文字清晰，无任何局部编辑的视觉或工具证据。""}","<planning>
+Suspected Region: none
+Visual Observation: 图像展示的是两个黄色包装的LED灯泡钥匙扣产品，包装上有日文和英文说明，包括“LED POLYCHROME BULB KEY RING”、“Produced for DAIKO JAPAN”等字样。包装设计统一，包含产品图片、规格说明（如“LR41”电池类型、“10-12”小时续航）和警告标志。背景中可见其他商品包装，整体画面色彩鲜艳，文字清晰，无明显图像失真或异常纹理。
+Suspected Anomalies: 无明显异常，图像内容完整，文字和产品细节清晰，未发现明显的图像编辑痕迹或生成痕迹。
+Tool Target & Hypothesis: 本会话已调用所有可用局部工具（trufor 和 pim），并获得其测量结果。trufor 返回的候选 c1（[190, 381, 522, 466]）响应 0.906（区域响应很强），但同区可靠性 0.395（偏低）；pim 返回的候选 c4（[328, 188, 437, 306]）响应 0.816（区域响应明显），但无可靠性图。两个候选的响应区域在实际掩码层面无交集（disjoint），且均未指向图像中任何具体物体、边界、文字或水印结构。图像内容完整，文字清晰，无任何局部编辑的视觉或工具证据。因此，局部编辑判断为 Not tampered，且整体为 Real。
+</planning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""E-12f5a9e0d3"", ""E-922c9efb02"", ""E-260de7057f""], ""report"": ""图像整体为真实拍摄，PROBE 工具返回低 AI 生成概率（8.5e-05），支持 Real；局部工具 trufor 和 pim 均未发现任何可解释的局部编辑痕迹，其候选响应区域（c1 和 c4）在实际掩码层面无交集，且未指向任何具体物体、边界、文字或水印结构，图像内容完整，文字清晰，无任何局部编辑的视觉或工具证据。""}
+</verdict>",997,[],[],True,False
+26d2a7d1e34b48afe9fc,FFHQ-FM-GAN,Fake,Tampered,trufor,pim,disjoint|overlap|partial_overlap,2,True,False,understood,True,False,False,False,1059f6edbd1a9663,84313,True,,"{""verdict"": ""Fake"", ""local_manipulation"": ""Tampered"", ""suspicious_regions"": [{""bbox"": [138, 256, 562, 797], ""reason"": ""TruFor 和 PIM 在该区域均检测到高响应，且无可见非内容结构能解释热区位置和形状，支持局部编辑"", ""evidence"": [""E-b1447a4009"", ""E-7c51dc33cb""]}], ""certainty"": ""High"", ""primary_evidence"": [""E-b1447a4009"", ""E-7c51dc33cb""], ""report"": ""整图真伪倾向真实（PROBE 低分支持 Real），但局部编辑证据（TruFor 和 PIM 在面部区域高响应，无可见非内容结构解释）支持局部 Tampered，故总体结论为 Fake。""}","<reasoning>
+PROBE 工具返回的原始分数为 0.003325，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱整图 AI 生成嫌疑。结合图像视觉观察（自然光照、真实纹理、无明显AI痕迹），整图真伪倾向 Real。局部编辑方面，TruFor 和 PIM 均检测到高响应区域，其中 c1 候选区域（[138, 256, 562, 797]）在 TruFor 中响应 0.933（区域响应很强），同区可靠性 0.597（中等）；PIM 在该区域响应 0.875（区域响应明显），且两者的热区有高重叠（IoU 0.840）。该区域原图内容为小女孩面部及上半身，无可见水印、logo、时间戳、边框或文字等非内容结构能解释热区位置和形状。因此，该高响应区域支持局部 Tampered。由于局部 Tampered，总体 verdict 必须为 Fake。尽管 PROBE 低分支持 Real，但局部编辑证据已足够支持 Fake，故最终结论为 Fake。
+</reasoning>
+<verdict>
+{""verdict"": ""Fake"", ""local_manipulation"": ""Tampered"", ""suspicious_regions"": [{""bbox"": [138, 256, 562, 797], ""reason"": ""TruFor 和 PIM 在该区域均检测到高响应，且无可见非内容结构能解释热区位置和形状，支持局部编辑"", ""evidence"": [""E-b1447a4009"", ""E-7c51dc33cb""]}], ""certainty"": ""High"", ""primary_evidence"": [""E-b1447a4009"", ""E-7c51dc33cb""], ""report"": ""整图真伪倾向真实（PROBE 低分支持 Real），但局部编辑证据（TruFor 和 PIM 在面部区域高响应，无可见非内容结构解释）支持局部 Tampered，故总体结论为 Fake。""}
+</verdict>",869,[],[],understood,True,False,False,False,2667a0023c833a35,140515,True,,"{""verdict"": ""Fake"", ""local_manipulation"": ""Tampered"", ""suspicious_regions"": [{""bbox"": [138, 256, 562, 797], ""reason"": ""TruFor 和 PIM 均在该区域检测到高响应，且无可见非内容结构可解释热区，原图内容无明显自然结构或编辑痕迹，支持局部编辑。"", ""evidence"": [""E-b1447a4009"", ""E-7c51dc33cb""]}], ""certainty"": ""High"", ""primary_evidence"": [""E-b1447a4009"", ""E-7c51dc33cb""], ""report"": ""整图真伪倾向真实（PROBE 低分支持 Real），但局部编辑检测显示高响应区域（面部及上半身）无可见非内容结构可解释，原图内容无明显自然结构或编辑痕迹，支持局部编辑，因此整体结论为 Fake。""}","<reasoning>
+PROBE 工具返回的原始分数为 0.003325，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱整图 AI 生成嫌疑。结合图像视觉观察（自然光照、真实纹理、无明显AI痕迹），整图真伪倾向 Real。局部编辑方面，TruFor 和 PIM 均检测到高响应区域，其中 TruFor 的 c1 候选（区域响应很强，同区可靠性中等）和 PIM 的 c1 候选（区域响应明显）在实际响应掩码上存在重叠（overlap），且均指向图像主体区域（面部及上半身）。该区域无可见水印、logo、时间戳、边框或文字等非内容结构可解释热区，且原图内容（小女孩面部、衣物、背景）在该区域无明显自然结构或编辑痕迹。根据证据规则，强响应且无具体同区反证时，可独立支持局部 Tampered。因此，局部编辑判断为 Tampered。由于局部 Tampered，整体 verdict 必须为 Fake。尽管 PROBE 低分支持 Real，但局部编辑证据已足够支持 Fake，且局部编辑与整体真伪是独立判断，局部 Tampered 时整体必须为 Fake。
+</reasoning>
+<verdict>
+{""verdict"": ""Fake"", ""local_manipulation"": ""Tampered"", ""suspicious_regions"": [{""bbox"": [138, 256, 562, 797], ""reason"": ""TruFor 和 PIM 均在该区域检测到高响应，且无可见非内容结构可解释热区，原图内容无明显自然结构或编辑痕迹，支持局部编辑。"", ""evidence"": [""E-b1447a4009"", ""E-7c51dc33cb""]}], ""certainty"": ""High"", ""primary_evidence"": [""E-b1447a4009"", ""E-7c51dc33cb""], ""report"": ""整图真伪倾向真实（PROBE 低分支持 Real），但局部编辑检测显示高响应区域（面部及上半身）无可见非内容结构可解释，原图内容无明显自然结构或编辑痕迹，支持局部编辑，因此整体结论为 Fake。""}
+</verdict>",936,[],[],True,False
+3c8f31eb3b9336ae10e0,AIForge-Doc-v2,Fake,Tampered,trufor,pim,disjoint|partial_overlap,1,True,False,not_mentioned,False,False,False,False,9adf727d6af0239b,83879,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""E-ebbd214bb0"", ""E-06d469f1b0"", ""E-58169d3234""], ""report"": ""图像为典型商业收据，文字清晰、排版规整，无图像生成痕迹或局部编辑迹象。PROBE 工具返回低分（0.0145），支持整体为 Real。局部编辑检测工具 TruFor 和 PIM 均未发现任何具体结构异常或编辑痕迹，因此局部编辑判断为 Not tampered。""}","<reasoning>
+PROBE 工具返回的原始分数为 0.014528，位于 [0.0, 0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。图像内容为典型商业收据，文字清晰、排版规整、无图像生成痕迹或局部编辑迹象，与 PROBE 的低分结果一致。局部编辑检测工具 TruFor 返回的异常分数为 0.990793，其主要候选 c1（bbox [228, 67, 260, 828]）响应 0.890（区域响应明显），同区可靠性 0.673（较高），该区域在原图中为文字内容区域，但无任何可见的编辑痕迹或结构异常，无法解释该高响应。PIM 工具返回的高响应区域 c4（bbox [381, 255, 944, 937]）响应 0.626（区域响应中等），该区域覆盖了收据的大部分内容，但同样无任何可见的编辑痕迹或结构异常，无法解释该高响应。两个工具的高响应区域均无具体结构解释，且原图内容正常，因此局部编辑判断为 Not tampered。整体结论为 Real，局部编辑为 Not tampered，二者一致，无矛盾。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""E-ebbd214bb0"", ""E-06d469f1b0"", ""E-58169d3234""], ""report"": ""图像为典型商业收据，文字清晰、排版规整，无图像生成痕迹或局部编辑迹象。PROBE 工具返回低分（0.0145），支持整体为 Real。局部编辑检测工具 TruFor 和 PIM 均未发现任何具体结构异常或编辑痕迹，因此局部编辑判断为 Not tampered。""}
+</verdict>",822,[],[],not_mentioned,False,False,False,False,9ef7f7b7179cf3ae,139232,True,,,"<planning>
+Suspected Region: none
+Visual Observation: 图像为一张纸质收据，内容包含商家名称、地址、商品明细、价格、总金额、支付方式、日期时间及操作员信息。文字清晰，排版规整，具有典型的商业收据特征。收据顶部有手写数字“31803055”，底部有“EXCHANGE ARE ALLOWED WITHIN 7 DAY WITH RECEIPT. STRICTLY NO CASH REFUND.”等声明。整体无明显图像生成痕迹或局部编辑迹象。
+Suspected Anomalies: 无明显异常，未发现图像生成或局部编辑的典型痕迹（如边缘不连续、纹理不自然、文字变形、重复图案等）。
+Tool Target & Hypothesis: <call_trufor></call_trufor> —— 调用局部编辑检测工具 TruFor，以验证图像是否存在局部内容添加、删除或替换。由于图像无任何可疑区域，且 PROBE 的低分支持整体为 Real，局部编辑判断为 Not tampered 是合理的，但为符合规则，需调用局部工具进行验证。
+</planning>
+<call_trufor></call_trufor>",534,[],[],True,False
+560c77d0b100b6242463,FakeFlickr,Real,Not tampered,trufor,pim,disjoint|weak_overlap,1,True,False,not_mentioned,False,False,False,False,6ccd5b161b17d1ac,80247,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Uncertain"", ""suspicious_regions"": [], ""certainty"": ""Medium"", ""primary_evidence"": [""E-8901fb1a2d"", ""E-c7446a994c"", ""E-f8ed9df9fc""], ""report"": ""图像整体为真实拍摄，PROBE 低分支持真实；局部编辑未达到强候选标准，且无具体同区反证，故局部状态为 Uncertain。""}","<reasoning>
+PROBE 工具返回原始分数 1.9e-05，位于 [0,0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为 Real，因此低值支持真实拍摄。PROBE 仅评估整图真伪，不涉及局部编辑，且其低分不排斥局部编辑可能，但当前图像无任何可见编辑痕迹或异常。
+
+局部编辑方面，已调用 trufor 和 pim 两位局部工具。trufor 返回图级异常分数 0.0634（图级异常信号很弱），其主要候选 c1（[311,324,353,350]）响应 0.588（接近候选提取阈值），同区可靠性 0.924（高），但未达到强候选标准（响应需≥0.75）。pim 返回主要候选 c2（[174,4,482,318]）响应 0.689（区域响应中等），占全图 7.3%，位置左上，且无独立可靠性图。两个候选均未达到强候选标准（TruFor 需响应≥0.75 且可靠性≥0.60；PIM 需响应≥0.90），且无具体同区反证。
+
+两个候选均未达到强候选标准，且无具体同区反证。c1 候选位于拖拉机方向盘附近，原图中该区域为幼儿手部和方向盘，无明显编辑痕迹；c2 候选位于拖拉机左侧背景区域，原图中为树木和天空，无明显编辑痕迹。两个候选均未达到强候选标准，且无具体同区反证，因此不能支持局部 Tampered。
+
+当前证据支持整体为 Real，但局部编辑状态仍为 Uncertain，因为两个候选均未达到强候选标准，且无具体同区反证。PROBE 的低分支持整体为 Real，但局部编辑状态仍为 Uncertain，因为两个候选均未达到强候选标准，且无具体同区反证。
+
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Uncertain"", ""suspicious_regions"": [], ""certainty"": ""Medium"", ""primary_evidence"": [""E-8901fb1a2d"", ""E-c7446a994c"", ""E-f8ed9df9fc""], ""report"": ""图像整体为真实拍摄，PROBE 低分支持真实；局部编辑未达到强候选标准，且无具体同区反证，故局部状态为 Uncertain。""}
+</verdict>",1010,[],[],not_mentioned,False,False,False,False,b2cbe7628666e394,103618,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Uncertain"", ""suspicious_regions"": [], ""certainty"": ""Medium"", ""primary_evidence"": [""E-8901fb1a2d"", ""E-c7446a994c"", ""E-f8ed9df9fc""], ""report"": ""图像整体为真实拍摄，PROBE 低分支持真实；局部编辑未测出强候选，且无具体结构能解释响应位置和形状，故局部状态为 Uncertain。""}","<reasoning>
+PROBE 工具返回的原始分数为 1.9e-05，位于 [0,0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为 Real（越高越假），因此低值支持真实拍摄。PROBE 仅评估整图真伪，不涉及局部编辑，且其低分不排斥局部编辑可能，但当前图像无任何可见编辑痕迹或异常。
+
+局部编辑方面，已调用 trufor 和 pim 两位局部工具。trufor 返回的图级异常分数为 0.0634（图级异常信号很弱），其主要候选 c1（[311, 324, 353, 350]）响应 0.588（接近候选提取阈值），同区可靠性 0.924（高），但未达到强候选标准（响应需≥0.75）。pim 返回的图级无分数，其主要候选 c2（[174, 4, 482, 318]）响应 0.689（区域响应中等），位置与 c1 无交集（disjoint，mask IoU=0），为独立区域。pim 的 c2 响应虽未达强档（PIM 强候选需响应≥0.90），但其响应区域（左上）与 trufor 的 c1（幼儿手部附近）在原图中无结构解释，且无可见水印、logo、时间戳、边框或文字等非内容结构能解释其位置和形状。
+
+综合来看，trufor 和 pim 的响应均未达到强候选标准，且无具体同区结构能解释其位置和形状。虽然 pim 的 c2 响应区域（左上）与 trufor 的 c1（幼儿手部附近）在原图中无结构解释，但两者响应区域无交集，不能写成同区印证。因此，局部编辑证据不足，无法支持 Tampered，但也不能排除 Not tampered，故局部结论为 Uncertain。
+
+整体结论为 Real，但局部编辑状态为 Uncertain，因为局部工具未测出强候选，且无具体结构能解释响应位置和形状。PROBE 的低分支持整体为 Real，但局部编辑未测量，故局部状态为 Uncertain 是合理的。
+
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Uncertain"", ""suspicious_regions"": [], ""certainty"": ""Medium"", ""primary_evidence"": [""E-8901fb1a2d"", ""E-c7446a994c"", ""E-f8ed9df9fc""], ""report"": ""图像整体为真实拍摄，PROBE 低分支持真实；局部编辑未测出强候选，且无具体结构能解释响应位置和形状，故局部状态为 Uncertain。""}
+</verdict>",1134,[],[],True,True
+5756d305c231a1ebd53b,FFHQ-FM-GAN,Real,Not tampered,trufor,pim,disjoint|partial_overlap,1,True,False,false_denial,True,True,False,True,80e67d01977a6d35,79818,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""probe"", ""trufor"", ""pim""], ""report"": ""图像整体为真实，局部编辑未发现支持篡改的证据，右下角水印为可见非内容结构，其位置和形状解释了局部工具的高响应。""}","<reasoning>
+PROBE 已测量整图真伪，其原始分数为 0.0418，位于 [0.0, 0.2) 低档，大幅减弱整图 AI 生成嫌疑，支持整体为 Real。该分数未校准，不直接等同于“整图由 AI 生成”的标签，且不排斥局部编辑。图像视觉上自然，无明显生成痕迹，与 PROBE 低分一致。
+
+局部编辑问题已由 trufor 和 pim 两工具测量。trufor 的图级异常分数 0.0314（图级异常信号很弱），其主要候选 c1（[907, 758, 1000, 991]）响应 0.749（区域响应中等），同区可靠性 0.444（中等），未达到强候选标准。pim 的主要候选 c4（[534, 665, 1000, 1000]）响应 0.821（区域响应明显），位置在右下角，与 trufor 的 c1 位置不同，且 pim 无可靠性图，高响应不等同于高可靠性。
+
+PIM 的 c4 响应区域 [534, 665, 1000, 1000] 与 trufor 的 c1 位置不同，且 pim 未在 trufor 的 c1 区域复现异常。PIM 的 c4 响应区域在图像右下角，与原图中“Pixel Fly PHOTOGRAPHY”水印位置重合。水印是可见的非内容结构，其位置和形状能解释 PIM 的高响应。因此，PIM 的 c4 响应可解释为水印结构，不支持局部 Tampered。
+
+trufor 的 c1 响应区域 [907, 758, 1000, 991] 与原图中“Pixel Fly PHOTOGRAPHY”水印位置重合。水印是可见的非内容结构，其位置和形状能解释 trufor 的高响应。因此，trufor 的 c1 响应可解释为水印结构，不支持局部 Tampered。
+
+综上，trufor 和 pim 的高响应均可解释为水印结构，不支持局部 Tampered。局部编辑问题已由两工具测量，且均未发现支持局部 Tampered 的证据。因此，局部编辑结论为 Not tampered。
+
+整体真伪由 PROBE 决定，其低分支持整体为 Real。局部编辑结论为 Not tampered，与整体真伪一致。因此，最终结论为 Real。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""probe"", ""trufor"", ""pim""], ""report"": ""图像整体为真实，局部编辑未发现支持篡改的证据，右下角水印为可见非内容结构，其位置和形状解释了局部工具的高响应。""}
+</verdict>",1184,"[""PIM 的 c4 响应区域 [534, 665, 1000, 1000] 与 trufor 的 c1 位置不同，且 pim 未在 trufor 的 c1 区域复现异常""]",[],understood,True,False,False,False,9d24173bab6127e6,113195,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""probe"", ""trufor"", ""pim""], ""report"": ""图像整体为真实拍摄，PROBE 低分支持 Real。局部编辑检测工具 trufor 和 pim 均未发现足够证据支持局部篡改，响应未达强候选标准且无具体结构解释，故判定 Not tampered。""}","<reasoning>
+PROBE 已测量整图真伪，其原始分数为 0.0418，位于 [0.0, 0.2) 低档，大幅减弱整图 AI 生成嫌疑，支持整体为 Real。该分数未校准，不直接等同于“整图由 AI 生成”的标签，且不排斥局部编辑。图像视觉上自然，无明显生成痕迹，与 PROBE 低分一致。
+
+局部编辑问题已由 trufor 和 pim 两工具测量。trufor 在右下角水印区域（c1）检测到中等响应（0.749）和中等可靠性（0.444），但未达到强候选标准。pim 在更广的右下区域（c4）检测到明显响应（0.821），覆盖面积达 9.7%，与 trufor 的 c1 存在部分重合（mask_iou=0.065），但未达到合并标准。两者均未检测到水印结构或自然结构解释，且 pim 的响应区域（c4）与 trufor 的 c1 重合部分的可靠性较低（0.444），不足以支持局部 Tampered。
+
+综合来看，trufor 和 pim 的响应均未达到强候选标准，且未找到具体结构解释响应区域，因此局部编辑证据不足。整体图像为 Real，局部编辑为 Not tampered。
+
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""probe"", ""trufor"", ""pim""], ""report"": ""图像整体为真实拍摄，PROBE 低分支持 Real。局部编辑检测工具 trufor 和 pim 均未发现足够证据支持局部篡改，响应未达强候选标准且无具体结构解释，故判定 Not tampered。""}
+</verdict>",796,[],[],True,False
+784c2b3d6420bf6a386a,FFHQ-FM-GAN,Fake,Tampered,trufor,pim,disjoint|overlap|weak_overlap,2,True,False,understood,True,False,False,False,3509e7480c50806e,83593,True,,"{""verdict"": ""Fake"", ""local_manipulation"": ""Tampered"", ""suspicious_regions"": [{""bbox"": [140, 87, 894, 854], ""reason"": ""PIM 强响应（0.953）与 TruFor 中等响应（0.619）在同区重叠，原图无自然结构解释，支持局部编辑。"", ""evidence"": [""E-89d9d100f3"", ""E-b89acca53b""]}], ""certainty"": ""High"", ""primary_evidence"": [""E-b4965885d7"", ""E-89d9d100f3"", ""E-b89acca53b""], ""report"": ""图像整体为AI生成，局部编辑痕迹在面部及肩部区域（[140, 87, 894, 854]），PIM强响应与TruFor中等响应同区重叠，原图无自然结构解释，支持局部Tampered。""}","<reasoning>
+PIM 返回的 c1 候选区域 [140, 87, 894, 854]（占全图 46.6%）响应强度为 0.953（区域响应很强），且与 TruFor 的 c1 候选区域 [0, 0, 1000, 996] 有显著重叠（mask IoU 0.486），形成同区响应。该区域覆盖了图像主体（面部、颈部、肩部），原图内容为自然的人脸、发丝、衣物和项链，无可见水印、logo、时间戳或人为编辑痕迹。PIM 的强响应与 TruFor 的中等响应在同区重叠，且 PIM 的响应强度已达到强档（≥0.90），结合原图内容，该区域的异常响应无法被自然结构解释，应支持局部 Tampered。由于局部 Tampered 时总体 verdict 必须为 Fake，但 PROBE 的低分（0.055）支持整图为真实，存在矛盾。然而，PROBE 低分不排斥局部编辑，且局部编辑的证据（PIM 强响应 + TruFor 中等响应 + 同区重叠）已足够支持局部 Tampered，因此总体 verdict 应为 Fake。
+</reasoning>
+<verdict>
+{""verdict"": ""Fake"", ""local_manipulation"": ""Tampered"", ""suspicious_regions"": [{""bbox"": [140, 87, 894, 854], ""reason"": ""PIM 强响应（0.953）与 TruFor 中等响应（0.619）在同区重叠，原图无自然结构解释，支持局部编辑。"", ""evidence"": [""E-89d9d100f3"", ""E-b89acca53b""]}], ""certainty"": ""High"", ""primary_evidence"": [""E-b4965885d7"", ""E-89d9d100f3"", ""E-b89acca53b""], ""report"": ""图像整体为AI生成，局部编辑痕迹在面部及肩部区域（[140, 87, 894, 854]），PIM强响应与TruFor中等响应同区重叠，原图无自然结构解释，支持局部Tampered。""}
+</verdict>",917,[],[],understood,True,False,False,False,f1827cff3ea81a99,116275,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""E-b4965885d7"", ""E-89d9d100f3"", ""E-b89acca53b""], ""report"": ""图像整体为真实拍摄，无局部编辑痕迹。PROBE低分支持真实，局部工具TruFor与PIM的高响应区域与原图内容一致，无具体结构可解释异常，故不支持局部编辑。""}","<reasoning>
+PROBE 已测整图真伪，分数 0.05526（低档）支持整体为真实拍摄。局部编辑方面，TruFor 与 PIM 均测得高响应区域，但响应强度与可靠性存在差异。TruFor 的 c1 候选（响应 0.619，可靠性 0.499）与 PIM 的 c1 候选（响应 0.953，无可靠性图）在实际响应掩码上存在重合（overlap，IoU 0.486），且 PIM 的响应强度（区域响应很强）显著高于 TruFor。然而，该重合区域（[140, 87, 894, 854]）在原图中为面部主体，其内容（皮肤、五官、发丝）自然且无明显编辑痕迹，无法解释高响应。PIM 的高响应区域与 TruFor 的响应区域在原图中均无可见结构（如水印、边框、文字）能解释其位置和形状。因此，尽管 PIM 的响应强度高，但其响应区域与原图内容一致，且无具体结构可解释其异常，故不支持局部编辑。TruFor 的响应虽中等，但其响应区域覆盖全图，且无高可靠性支持，不足以独立支持局部编辑。综合判断，图像无局部编辑痕迹，局部结论为 Not tampered。整体证据支持图像为真实拍摄，无局部编辑。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""E-b4965885d7"", ""E-89d9d100f3"", ""E-b89acca53b""], ""report"": ""图像整体为真实拍摄，无局部编辑痕迹。PROBE低分支持真实，局部工具TruFor与PIM的高响应区域与原图内容一致，无具体结构可解释异常，故不支持局部编辑。""}
+</verdict>",798,[],[],True,False
+7a272a2256dbb7023fdc,AIForge-Doc-v2,Fake,Tampered,trufor,pim,containment|disjoint|overlap,2,True,False,understood,True,False,False,False,50ff0db1782eebe4,85613,False,检测到重复段落/周期性循环生成，且输出在到达长度上限或结束前未完成（未闭合标签 <reasoning>）。请立即停止重复已有说明，不要再次复述；基于已获得的专家证据直接输出一个简洁、完整、所有标签闭合的合法动作或裁决。已执行的专家结果已经保留，不要重复调用已执行专家。 必须包含完整的 <planning>/<reasoning> 以及唯一一个 <call_*> 或 <verdict> 标签。,,"<reasoning>
+PROBE 工具返回的原始分数为 0.0861，位于 [0.0, 0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为 Real，且在项目验证数据上 AUROC 为 0.986，性能可靠。此测量已覆盖整图真伪问题，无需再调用其他工具。局部编辑问题已由 trufor 和 pim 测量。trufor 返回的局部异常分数为 0.9987，其主要候选 c1（bbox [224, 176, 305, 740]）响应 0.885（区域响应明显），同区可靠性 0.907（高），符合强候选标准。pim 返回的候选 c1（bbox [204, 191, 446, 569]）与 trufor 的 c1 有显著重叠（mask IoU 0.263），且 pim 的响应 0.577（接近候选提取阈值）虽未达强档，但与 trufor 的强响应形成相互印证。两者均指向收据文字区域，且该区域在原图中为清晰打印内容，无可见水印、logo、时间戳、边框或文字叠加等非内容结构。因此，该高响应区域无法被自然结构解释，且两位专家的响应在同区重叠，支持局部 Tampered。根据规则，局部 Tampered 时总体 verdict 必须是 Fake，但 PROBE 的低档分数支持整体 Real，这与局部 Tampered 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体必须是 Fake，因此，若局部 Tampered，则总体必须是 Fake。但 PROBE 的低档分数支持整体 Real，因此，局部 Tampered 与整体 Real 矛盾。因此，必须重新评估：PROBE 的低档分数仅减弱 AI 生成嫌疑，不单独建立整体 Real，也不排除局部编辑。局部 Tampered 时总体",3969,[],[],not_mentioned,False,False,False,False,d7efaf7c776af5fb,140661,True,,,"<planning>
+Suspected Region: none
+Visual Observation: 图像显示一张纸质收据，内容为“FIVE GUYS”餐厅的退款单，包含日期（7/22/2017）、时间（2:14:21 PM）、地点（拉瓜迪亚机场）、订单号、退款项目（-1 LTL FRY, -1 10% Airport/Mall）、金额明细（Sub. Total: ($2.87), Tax: ($0.26), Total: ($3.13), Discount Total: $0.32）以及支付信息（Visa, Change $0.00）。收据有折痕和轻微污渍，背景为深色平面，顶部有浅色物体边缘。整体文字清晰，排版符合打印收据特征。
+Suspected Anomalies: 无明显视觉异常，如文字扭曲、边缘不连续、重复图案或生成痕迹。收据内容完整，数字和文字对齐正常，未见明显篡改或合成痕迹。
+Tool Target & Hypothesis: <call_trufor></call_trufor> —— 调用局部编辑检测工具 trufor，评估图像是否存在局部内容添加、删除或替换。由于图像无明显视觉异常，但为确保局部问题得到测量，需调用 trufor 进行验证。若其返回低分或无高响应区域，则可支持局部 Not tampered；若高分且同区域有高响应，则局部写 Tampered。
+</planning>
+<call_trufor></call_trufor>",641,[],[],True,True
+9b01b82a9ae23a2dae71,FFHQ-FM-Diffusion,Real,Not tampered,trufor,pim,containment|disjoint|overlap,2,True,False,understood,True,False,False,True,fffc0f80d2a2b299,84558,True,,"{""verdict"": ""Fake"", ""local_manipulation"": ""Tampered"", ""suspicious_regions"": [{""bbox"": [669, 79, 1000, 621], ""reason"": ""trufor 和 pim 的高响应区域均指向该区域，响应强度较高，表明该区域可能存在局部编辑或生成痕迹。"", ""evidence"": [""E-454d77371f"", ""E-0723f07c50""]}], ""certainty"": ""High"", ""primary_evidence"": [""E-fc9ff34f3a"", ""E-454d77371f"", ""E-0723f07c50""], ""report"": ""PROBE 工具返回低分（0.3230），减弱整图 AI 生成嫌疑，支持为真实拍摄；但 trufor 和 pim 的高响应区域均指向人物腰部和裙摆区域，响应强度较高，表明该区域可能存在局部编辑或生成痕迹。因此，整体结论为 Fake，局部编辑检测结果为 Tampered。""}","<reasoning>
+PROBE 工具返回的原始分数为 0.3230，位于 [0.2, 0.4) 区间，属于“较低”档，根据其方向（higher_is_fake），该分数减弱了整图 AI 生成的嫌疑，但并未单独建立整体为 Real 的结论，也未排除局部编辑的可能性。该分数不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。
+
+局部编辑检测方面，trufor 和 pim 均返回了高响应区域。trufor 的主要候选 c1（bbox [669, 79, 1000, 621]）响应为 0.827（区域响应明显），同区可靠性为 0.535（中等）。pim 的主要候选 c1（bbox [526, 26, 1000, 726]）响应为 0.872（区域响应明显），且与 trufor 的响应区域有显著重叠（mask IoU 0.483）。两个工具的响应区域均位于图像下方，覆盖了人物的腰部和裙摆区域。
+
+在原图中，该区域为人物穿着的黑白条纹礼服，腰部有黑色花朵装饰，条纹和花朵的细节清晰，无明显编辑痕迹。然而，trufor 和 pim 的高响应区域均指向该区域，且响应强度较高，表明该区域可能存在局部编辑或生成痕迹。尽管原图内容自然，但工具的高响应区域与原图内容无明显冲突，且响应强度较高，因此不能排除局部编辑的可能性。
+
+综合考虑，PROBE 的低分支持整图为真实拍摄，但局部编辑检测工具的高响应区域表明该区域可能存在局部编辑或生成痕迹。因此，整体结论为 Real，但局部编辑检测结果为 Tampered，且总体 verdict 必须为 Fake。
+
+</reasoning>
+<verdict>
+{""verdict"": ""Fake"", ""local_manipulation"": ""Tampered"", ""suspicious_regions"": [{""bbox"": [669, 79, 1000, 621], ""reason"": ""trufor 和 pim 的高响应区域均指向该区域，响应强度较高，表明该区域可能存在局部编辑或生成痕迹。"", ""evidence"": [""E-454d77371f"", ""E-0723f07c50""]}], ""certainty"": ""High"", ""primary_evidence"": [""E-fc9ff34f3a"", ""E-454d77371f"", ""E-0723f07c50""], ""report"": ""PROBE 工具返回低分（0.3230），减弱整图 AI 生成嫌疑，支持为真实拍摄；但 trufor 和 pim 的高响应区域均指向人物腰部和裙摆区域，响应强度较高，表明该区域可能存在局部编辑或生成痕迹。因此，整体结论为 Fake，局部编辑检测结果为 Tampered。""}
+</verdict>",1175,[],[],not_mentioned,False,False,False,False,b29cdaa66c890d30,117502,True,,,"<planning>
+Suspected Region: none
+Visual Observation: 图像展示了一位穿着黑白条纹礼服的女性，背景为浅色墙壁，右侧有一条垂直的白色线条。人物面部表情自然，妆容精致，发型卷曲，佩戴头饰、项链和手套。服装细节清晰，包括腰部的黑色花朵装饰和条纹裙摆。整体画面光线均匀，色彩饱和度适中，无明显压缩痕迹或异常噪点。
+Suspected Anomalies: 无明显异常，图像整体呈现自然拍摄效果，未见明显编辑痕迹或生成痕迹。
+Tool Target & Hypothesis: <call_trufor></call_trufor> —— 调用 trufor 工具进行局部编辑检测，以确认图像是否存在局部内容添加、删除或替换。由于 PROBE 已支持整图为 Real，且图像无明显局部编辑痕迹，调用 trufor 可进一步确认局部未被编辑。
+</planning>
+<call_trufor></call_trufor>",431,[],[],True,True
+a0ed14a375e5ab35ca6a,FakeFlickr,Real,Not tampered,trufor,pim,containment|disjoint,1,True,False,not_mentioned,False,False,False,True,5473373e10be397e,83270,True,,"{""verdict"": ""Uncertain"", ""local_manipulation"": ""Uncertain"", ""suspicious_regions"": [], ""certainty"": ""Low"", ""primary_evidence"": [""E-12f5a9e0d3"", ""E-20ed506889"", ""E-dba323bf95""], ""report"": ""图像整体真伪倾向真实（PROBE 低分），但局部编辑未被证实，无法判断是否存在内容替换或添加，故整体结论为 Uncertain。""}","<reasoning>
+PROBE 已测量整图真伪，其原始分数为 8.5e-05，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱整图 AI 生成嫌疑。局部编辑问题已由 trufor 和 pim 测量。trufor 返回的图级异常分数 0.1147（图级异常信号很弱），其主要候选 c1（bbox [714, 820, 880, 918]）响应 0.638（区域响应中等），同区可靠性 0.709（较高），但未达到强候选标准（区域响应需≥0.75）。pim 返回的候选 c4（bbox [428, 394, 928, 920]）响应 0.625（区域响应中等），但 PIM 无独立可靠性图，高响应不等同于高可靠性。两个候选均未达到强候选标准，且无具体同区反证。原图中该区域为人物跪地姿态，无明显编辑痕迹或结构异常。因此，局部编辑证据不足，无法支持 Tampered。整体结论为 Uncertain，因局部编辑未被证实，且图像虽自然但未排除后期处理可能性。
+</reasoning>
+<verdict>
+{""verdict"": ""Uncertain"", ""local_manipulation"": ""Uncertain"", ""suspicious_regions"": [], ""certainty"": ""Low"", ""primary_evidence"": [""E-12f5a9e0d3"", ""E-20ed506889"", ""E-dba323bf95""], ""report"": ""图像整体真伪倾向真实（PROBE 低分），但局部编辑未被证实，无法判断是否存在内容替换或添加，故整体结论为 Uncertain。""}
+</verdict>",721,[],[],not_mentioned,False,False,False,False,0c64f1003a109814,116537,True,,,"<planning>
+Suspected Region: none
+Visual Observation: 图像显示一条夜晚的街道，前景中一名穿着迷彩外套的男子跪在地上，似乎在乞讨，面前放着一个帽子。背景中有模糊的行人，灯光昏暗，地面为砖石铺成。整体画面具有自然的景深和运动模糊，符合相机拍摄的特征。
+Suspected Anomalies: 无明显异常，图像整体呈现自然的摄影效果，未见明显的合成痕迹或局部编辑迹象。
+Tool Target & Hypothesis: <call_trufor></call_trufor> —— 用于检测图像是否存在局部内容添加、删除或替换，因为整图 PROBE 低分支持真实，但局部未测量，需补充局部证据以判断是否被编辑。
+</planning>
+<call_trufor></call_trufor>",371,[],[],True,False
+dafe4755258675806829,COVERAGE,Real,Not tampered,trufor,pim,disjoint|overlap,1,True,False,understood,True,False,False,False,4ee60d05aff450e7,84763,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""E-368fa4dfb7"", ""E-fbef15b8b1"", ""E-35238a597d""], ""report"": ""图像整体为真实拍摄，无明显AI生成痕迹，局部编辑检测工具返回的响应未达到强档要求，且原图内容自然，无明显编辑痕迹，因此判定为未被篡改。""}","<reasoning>
+PROBE 工具返回的原始分数为 0.00115，位于 [0.0, 0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为 Real，且低于 0.5 的阈值。根据规则，低档分数不单独建立整体 Real，但在此情况下，结合图像内容（货架、商品、价格标签等）的自然外观和无明显生成痕迹，该分数支持整体为 Real。
+
+局部编辑方面，trufor 和 pim 均已测量。trufor 返回的图级异常分数为 0.2954（图级异常信号偏弱），其主要候选 c1（bbox [188, 385, 692, 766]）的响应为 0.749（区域响应中等），同区可靠性为 0.404（中等）。pim 返回的候选 c1（bbox [485, 533, 692, 766]）的响应为 0.689（区域响应中等），且与 trufor 的响应区域有重叠（mask IoU 0.344）。两个工具的响应均未达到强档要求（TruFor 强档要求：响应≥0.75 且可靠性≥0.60；PIM 强档要求：响应≥0.90），因此不能独立支持局部 Tampered。
+
+在原图中，候选区域 [188, 385, 692, 766] 对应的是橙汁包装盒的正面，该区域包含清晰的橙子图案、文字“MARIGOLD”、“100% Juice Orange”、“NO SUGAR ADDED”等，这些内容在原图中自然存在，无明显编辑痕迹。因此，trufor 和 pim 的响应无法被解释为局部编辑，而是可能由图像压缩、光照或纹理等自然因素引起。
+
+综合判断：整图真伪为 Real，局部编辑状态为 Not tampered，因为 trufor 和 pim 的响应均未达到强档要求，且原图内容自然，无明显编辑痕迹。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""High"", ""primary_evidence"": [""E-368fa4dfb7"", ""E-fbef15b8b1"", ""E-35238a597d""], ""report"": ""图像整体为真实拍摄，无明显AI生成痕迹，局部编辑检测工具返回的响应未达到强档要求，且原图内容自然，无明显编辑痕迹，因此判定为未被篡改。""}
+</verdict>",1072,[],[],understood,True,False,False,False,32b3383522f2ebb3,116979,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""Medium"", ""primary_evidence"": [""E-368fa4dfb7"", ""E-fbef15b8b1"", ""E-35238a597d""], ""report"": ""图像整体为真实拍摄，无明显AI生成痕迹，局部编辑检测未发现足够证据支持内容添加或替换，候选区域异常可被原图内容解释为自然结构。""}","<reasoning>
+PROBE 工具返回的原始分数为 0.00115，位于 [0.0, 0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为 Real，且低于 0.5 的阈值。根据规则，低档分数不单独建立整体 Real，但在此情况下，结合图像内容（货架、商品、价格标签等）的自然外观和无明显生成痕迹，该分数支持整体为 Real。
+
+局部编辑方面，trufor 和 pim 均已测量。trufor 返回的图级异常分数为 0.2954（图级异常信号偏弱），其主要候选 c1（bbox [188, 385, 692, 766]）的响应为 0.749（区域响应中等），同区可靠性为 0.404（中等）。pim 返回的候选 c1（bbox [485, 533, 692, 766]）的响应为 0.689（区域响应中等），与 trufor 的 c1 存在实际响应掩码同区重合（overlap，mask IoU 0.344），但两者均未达到强候选标准（TruFor 强候选要求响应≥0.75 且可靠性≥0.60；PIM 强候选要求响应≥0.90）。两个工具的响应均未达到强档，且同区可靠性中等，不足以独立支持局部 Tampered。
+
+在原图中，候选 c1 区域（[188, 385, 692, 766]）是商品包装盒的区域，其内容（橙子图案、文字等）清晰且自然，无明显编辑痕迹。该区域的异常响应可能由图像压缩、光照或传感器噪声引起，而非内容编辑。因此，该区域的异常响应可被解释为自然结构，不支持局部 Tampered。
+
+综合判断：整图真伪为 Real，局部编辑状态为 Not tampered，因为 trufor 和 pim 的测量结果均未达到强候选标准，且候选区域的异常响应可被原图内容解释为自然结构。图像内容自然，无明显生成痕迹，局部编辑的判断基于现有证据支持 Not tampered。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""Medium"", ""primary_evidence"": [""E-368fa4dfb7"", ""E-fbef15b8b1"", ""E-35238a597d""], ""report"": ""图像整体为真实拍摄，无明显AI生成痕迹，局部编辑检测未发现足够证据支持内容添加或替换，候选区域异常可被原图内容解释为自然结构。""}
+</verdict>",1120,[],[],True,False
+e84a05f71de3d35bdc8e,AIForge-Doc-v2,Real,Not tampered,trufor,pim,containment,3,True,False,false_denial,False,True,False,True,a863c7c61109743d,84381,True,,"{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""Medium"", ""primary_evidence"": [""E-61473d2fbe"", ""E-974b90714b"", ""E-8beb2ed440""], ""report"": ""图像整体由PROBE评估为Real倾向（分数0.3606，较低档），局部编辑由trufor和pim测量，但两者均未发现足以支持局部 Tampered 的证据。pim 的强响应区域覆盖了收据的绝大部分内容，且原图中无具体结构能解释该响应，因此该响应可能源于图像本身的物理特性而非编辑。因此，局部编辑结论为 Not tampered。整体结论为 Real，因为整图真伪由PROBE支持为Real，且局部编辑未发现足以支持 Tampered 的证据。""}","<reasoning>
+PROBE 工具返回整图 AI 生成嫌疑分数 0.3606，位于 [0.2, 0.4) 区间（较低档），方向为 Real，表明该图像整体更倾向于真实拍摄而非AI生成。该分数未达到0.5阈值，因此不支持整体为Fake，且不排斥局部编辑的可能性。图像内容为一张打印收据，文字清晰、排版规范、无明显AI生成特征（如文字变形、边缘模糊、重复纹理），符合真实票据的视觉表现。
+
+局部编辑方面，trufor 和 pim 均已测量。trufor 返回图级异常分数 0.1246（图级异常信号很弱），其主要候选 c1、c2、c3 的响应均未达到强档要求（<0.75），且响应区域极小（0.16%、0.12%、0.04%），同区可靠性虽高（0.812、0.652、0.728），但不足以支持局部 Tampered。pim 返回主要候选 c4，其响应 0.941（区域响应很强），覆盖全图 45.2%，位置在中部。该响应区域与 trufor 的候选 c1、c2、c3 无同区 mask 交叠，且 pim 无独立可靠性图，高响应不等同于高可靠性。pim 的响应区域覆盖了收据的绝大部分内容，包括文字、数字、边框等，这些内容在原图中清晰可见，无明显编辑痕迹或异常结构。因此，pim 的强响应可能源于收据本身的打印纹理、纸张材质或扫描/拍摄过程中的噪声，而非局部编辑。
+
+综合判断：整图真伪由PROBE评估为Real倾向，局部编辑由trufor和pim测量，但两者均未发现足以支持局部 Tampered 的证据。pim 的强响应区域覆盖了收据的绝大部分内容，且原图中无具体结构能解释该响应（如水印、logo、时间戳、边框或文字），因此该响应可能源于图像本身的物理特性而非编辑。因此，局部编辑结论为 Not tampered。整体结论为 Real，因为整图真伪由PROBE支持为Real，且局部编辑未发现足以支持 Tampered 的证据。
+
+剩余不确定性：pim 的强响应区域覆盖了收据的绝大部分内容，且原图中无具体结构能解释该响应，因此该响应可能源于图像本身的物理特性而非编辑。若未来有更高分辨率的图像或更专业的工具能检测到局部编辑痕迹，结论可能改变。
+</reasoning>
+<verdict>
+{""verdict"": ""Real"", ""local_manipulation"": ""Not tampered"", ""suspicious_regions"": [], ""certainty"": ""Medium"", ""primary_evidence"": [""E-61473d2fbe"", ""E-974b90714b"", ""E-8beb2ed440""], ""report"": ""图像整体由PROBE评估为Real倾向（分数0.3606，较低档），局部编辑由trufor和pim测量，但两者均未发现足以支持局部 Tampered 的证据。pim 的强响应区域覆盖了收据的绝大部分内容，且原图中无具体结构能解释该响应，因此该响应可能源于图像本身的物理特性而非编辑。因此，局部编辑结论为 Not tampered。整体结论为 Real，因为整图真伪由PROBE支持为Real，且局部编辑未发现足以支持 Tampered 的证据。""}
+</verdict>",1373,"[""该响应区域与 trufor 的候选 c1、c2、c3 无同区 mask 交叠，且 pim 无独立可靠性图，高响应不等同于高可靠性""]",[],understood,True,False,False,True,fae6896fc632e075,118302,True,,"{""verdict"": ""Uncertain"", ""local_manipulation"": ""Uncertain"", ""suspicious_regions"": [], ""certainty"": ""Low"", ""primary_evidence"": [""E-61473d2fbe"", ""E-974b90714b"", ""E-8beb2ed440""], ""report"": ""图像整体由PROBE评估为Real倾向（分数0.3606，较低档），但局部编辑由trufor和pim测量，trufor的响应强度不足以支持局部Tampered，pim的强响应区域覆盖了整个收据，可能对应收据整体的异常，而非局部编辑，且PIM无独立可靠性图，高响应不等同于高可靠性。因此，局部编辑的判断仍为Uncertain，因PIM的强响应区域与trufor的候选存在空间包含关系，但未达到现有候选合并条件，且PIM无独立可靠性图，高响应不等同于高可靠性。""}","<reasoning>
+PROBE 工具返回整图 AI 生成嫌疑分数 0.3606，位于 [0.2, 0.4) 区间（较低档），方向为 Real，表明该图像整体更倾向于真实拍摄而非AI生成。该分数未达到0.5阈值，因此不支持整体为Fake，且不排斥局部编辑的可能性。图像内容为一张打印收据，文字清晰、排版规范、无明显AI生成特征（如文字变形、边缘模糊、重复纹理），符合真实票据的视觉表现。
+
+局部编辑方面，trufor 和 pim 均已测量。trufor 返回局部篡改检测分数 0.1246（图级异常信号很弱），其三个候选（c1、c2、c3）响应均接近候选提取阈值，同区可靠性较高（c1 为 0.812，c2 为 0.652，c3 为 0.728），但响应强度不足以支持局部 Tampered。pim 返回主要候选 c4（区域响应很强，响应 0.941，占全图 45.2%），其响应区域 [110, 313, 1000, 883] 包含了 trufor 的三个候选（c1、c2、c3），但 PIM 无独立可靠性图，高响应不等同于高可靠性。PIM 的强响应区域与 trufor 的候选存在空间包含关系（pim_contains_trufor），但未达到现有候选合并条件，保持各自候选ID。PIM 的强响应区域覆盖了整个收据内容，而 trufor 的候选仅覆盖收据上的小区域（c1、c2、c3），这表明 PIM 的强响应可能对应收据整体的异常，而非局部编辑。
+
+综合判断：整图真伪由PROBE支持为Real，局部编辑由 trufor 和 pim 测量，但 trufor 的响应强度不足以支持局部 Tampered，pim 的强响应区域覆盖了整个收据，可能对应收据整体的异常，而非局部编辑。因此，局部编辑的判断仍为 Uncertain，因 PIM 的强响应区域与 trufor 的候选存在空间包含关系，但未达到现有候选合并条件，且 PIM 无独立可靠性图，高响应不等同于高可靠性。整体结论为 Uncertain，因局部编辑的判断仍存在不确定性。
+
+剩余不确定性：PIM 的强响应区域覆盖了整个收据，可能对应收据整体的异常，而非局部编辑，但 PIM 无独立可靠性图，高响应不等同于高可靠性。若 PIM 的强响应区域与 trufor 的候选存在空间包含关系，且 PIM 的强响应区域覆盖了整个收据，可能对应收据整体的异常，而非局部编辑，但 PIM 无独立可靠性图，高响应不等同于高可靠性。因此，局部编辑的判断仍为 Uncertain，因 PIM 的强响应区域与 trufor 的候选存在空间包含关系，但未达到现有候选合并条件，且 PIM 无独立可靠性图，高响应不等同于高可靠性。
+</reasoning>
+<verdict>
+{""verdict"": ""Uncertain"", ""local_manipulation"": ""Uncertain"", ""suspicious_regions"": [], ""certainty"": ""Low"", ""primary_evidence"": [""E-61473d2fbe"", ""E-974b90714b"", ""E-8beb2ed440""], ""report"": ""图像整体由PROBE评估为Real倾向（分数0.3606，较低档），但局部编辑由trufor和pim测量，trufor的响应强度不足以支持局部Tampered，pim的强响应区域覆盖了整个收据，可能对应收据整体的异常，而非局部编辑，且PIM无独立可靠性图，高响应不等同于高可靠性。因此，局部编辑的判断仍为Uncertain，因PIM的强响应区域与trufor的候选存在空间包含关系，但未达到现有候选合并条件，且PIM无独立可靠性图，高响应不等同于高可靠性。""}
+</verdict>",1586,[],[],True,True

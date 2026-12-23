@@ -1,0 +1,130 @@
+{
+  "n": 16,
+  "arms": {
+    "A0": "A0_deep_vllm_d",
+    "A1": "A1_deep_vllm_d"
+  },
+  "A0": {
+    "overall": {
+      "abstain": 3,
+      "correct": 9,
+      "wrong": 4
+    },
+    "local": {
+      "abstain": 2,
+      "correct": 10,
+      "false_negative": 4
+    },
+    "adoption": {
+      "abstain": 2,
+      "not_tampered": 13,
+      "trufor_only": 1
+    },
+    "spatial_understanding": {
+      "no_non_disjoint_relation": 1,
+      "understood": 2,
+      "not_both_local": 11,
+      "not_mentioned": 1,
+      "false_denial": 1
+    },
+    "synthesis_spatial_understanding": {
+      "no_non_disjoint_relation": 1,
+      "understood": 2,
+      "not_both_local": 11,
+      "not_mentioned": 1,
+      "false_denial": 1
+    }
+  },
+  "A1": {
+    "overall": {
+      "abstain": 3,
+      "correct": 9,
+      "wrong": 4
+    },
+    "local": {
+      "abstain": 2,
+      "correct": 10,
+      "false_negative": 4
+    },
+    "adoption": {
+      "abstain": 2,
+      "not_tampered": 13,
+      "trufor_only": 1
+    },
+    "spatial_understanding": {
+      "no_non_disjoint_relation": 1,
+      "understood": 3,
+      "not_both_local": 11,
+      "false_denial": 1
+    },
+    "synthesis_spatial_understanding": {
+      "no_non_disjoint_relation": 1,
+      "understood": 2,
+      "not_both_local": 11,
+      "false_denial": 1,
+      "not_mentioned": 1
+    }
+  },
+  "both_arms_dual_local_n": 5,
+  "call_sequence_changed_n": 0,
+  "prompt_leakage_to_model_n": {
+    "A0": 2,
+    "A1": 0
+  },
+  "old_false_denial_phrase_on_non_disjoint_n": {
+    "A0": 2,
+    "A1": 0
+  },
+  "old_independent_elsewhere_conflict_n": {
+    "A0": 1,
+    "A1": 0
+  },
+  "prompt_containment_note_n": {
+    "A0": 0,
+    "A1": 1
+  },
+  "localization_edited_mean": {
+    "A0_iou_bbox": 0.1328,
+    "A1_iou_bbox": 0.1328,
+    "A0_iou_mask": 0.1185,
+    "A1_iou_mask": 0.1185
+  },
+  "cost_mean": {
+    "A0": {
+      "expert_calls": 2.3125,
+      "model_turns": 5.25,
+      "elapsed_s": 154.5934
+    },
+    "A1": {
+      "expert_calls": 2.3125,
+      "model_turns": 5.25,
+      "elapsed_s": 187.5826
+    }
+  },
+  "local_outcome_transitions": {
+    "abstain->abstain": 2,
+    "correct->correct": 10,
+    "false_negative->false_negative": 4
+  },
+  "overall_outcome_transitions": {
+    "abstain->abstain": 3,
+    "correct->correct": 9,
+    "wrong->wrong": 4
+  },
+  "spatial_understanding_transitions": {
+    "no_non_disjoint_relation->no_non_disjoint_relation": 1,
+    "understood->understood": 2,
+    "not_both_local->not_both_local": 11,
+    "not_mentioned->false_denial": 1,
+    "false_denial->understood": 1
+  },
+  "adoption_transitions": {
+    "abstain->abstain": 2,
+    "not_tampered->not_tampered": 13,
+    "trufor_only->trufor_only": 1
+  },
+  "validation_or_evidence_check_issue_n": {
+    "A0": 1,
+    "A1": 1
+  }
+}

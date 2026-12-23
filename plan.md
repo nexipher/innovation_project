@@ -12509,3 +12509,96 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - 工程修复新增 `tests/test_eval_batch_records_14174.py` 4项；专项回归 12 passed；全量 `pytest -q` **2048 passed, 6 skipped, 2 warnings in 81.39s**（退出码0）。
 - 分支提交并推送 `codex/deep-investigation-audit`（`6c3f9f8d`）后，以无 PR 方式合并到 latest `main`（合并前 `origin/main`=`f5d62418`，merge commit `043409ae`，parents `f5d62418` + `6c3f9f8d`；无冲突）；合并后在 `main` 重新运行全量 `pytest -q` = **2048 passed, 6 skipped, 2 warnings in 79.78s**（退出码0）。云端主目录 `/root/autodl-tmp/innovation_project` 已切换到 `main` 并同步至远端（推送验证见操作日志补记）；保留原实验分支与实验数据；不重新运行模型评测，已有离线记录/回放复用；原始数据、权重、大压缩包、raw float npy、workbench 二进制不入 Git。
 - 云端标准数据/工作台路径：`dataset/eval30_standardized/`、`dataset/eval80_standardized/`；`sft_data/eval30_standardized_14173_20261222/{REPORT.md,analysis80/,workbench80/index.html,eval30_standardized_14173.zip,eval80_standardized_14173.zip,eval80_workbench_14173.zip}`；`sft_data/pilot50_cross_domain_14171_20261222/`、`sft_data/catnet_pilot50_14172_20261222/` 保留。
+
+## §14.175 TruFor/PIM 跨专家空间包含关系计算、证据投递与真实深判对照（2026-12-23，分支 `codex/spatial-evidence-coverage`，基于 `origin/main` `78aa8c01`，未合 main）
+
+### §14.175-1 范围与不变约束
+- **目标**：修复 TruFor 与 PIM 跨专家空间包含关系计算及证据投递语义，解决“小区域被大区域包含但原 mask IoU<0.20 未合并→旧提示写成未记录同区交叠/不能同区共同支持→模型误称未复现异常”。仅修改空间事实计算、表达及相关引用/审计/synthesis 一致性。
+- **保持不变**：候选生成、`MERGE_IOU=0.20` 原一对一合并规则、候选排序/数量限制、稳定候选 ID；鉴伪策略、三专家池、专家阈值、首调/PIM复核策略、LAST CHECK 其他逻辑、调查阶段、模型权重与推理配置；不接新专家、不 SFT、不开展完整80/260/2000图评测；未合并 main。
+- **分支与提交**：从最新 `origin/main` `78aa8c01` 新开 `codex/spatial-evidence-coverage`。代码提交 `1f2be5a2`（空间关系计算/表达/同步/脚本/12测试）→`09078e9c`（将新提示尾句限定到已有跨专家上下文的 token，保持单专家首返提示与 main 逐字一致）；数据/分析/文档后续提交并推送当前分支。
+
+### §14.175-2 实现能力
+1. **独立实际掩码空间关系**（新增 `state_machine/spatial_relations.py`，`candidate_regions.py` 增 `build_candidates_with_spatial`，原 `build_candidates` 行为不变）：在原始响应组件可访问时、原合并/排序/截断后，基于标准化坐标系 TruFor/PIM 原始响应掩码（map≥0.5 组件）计算所有已投递候选（含历史候选，如 21781 c3）跨专家配对：`mask_iou`、`trufor_covered_by_pim`、`pim_covered_by_trufor`、面积/面积占比、`pim_in_trufor_mask`/`trufor_in_pim_mask`（mean/peak/high_response_fraction/response pixels/TruFor reliability），以及 `bbox_response_stats`（单独 bbox 统计）。统一 `mask_basis="actual_response_mask"`；bbox 统计 `region_basis="bbox"` 并明确不能由 bbox 推断包含；缺实际掩码标记 `mask_relation_available=false`/`bbox_region_statistics_only`。保留多对一/一对多关系。
+2. **集中阈值/分类**：`SPATIAL_RELATION_THRESHOLDS={"overlap_mask_iou":0.20,"containment_coverage":0.80,"partial_overlap_coverage":0.20}`；按优先级 `disjoint`（无交集）→`overlap`（IoU≥0.20，沿用合并阈值但合并仍由原规则）→`containment`（IoU<0.20且≥一方向覆盖≥0.80，标注 `pim_contains_trufor`/`trufor_contains_pim`）→`partial_overlap`（未达上二者但≥一方向覆盖≥0.20）→`weak_overlap`（少量交集双向覆盖<0.20）。阈值仅描述不决定标签。
+3. **证据投递语义**（`controller.py`）：`_pim_region_check` 保留 legacy `same_region_support` 与 bbox 数值，明确 `same_region_support=false` 仅表示未按原规则合并为同一候选，不等于无响应/无空间关联；请求区/此前候选/`independent_candidates` 增补实际掩码关系字段与 `independent_candidate_details`，包含/重合的 PIM 自有候选不得写成其他位置/不同区，只有 disjoint 标为独立热点，缺掩码只报 bbox。深/快局部提示使用实际计算值，聚合同一当前候选的多个关系并保留各 peer 候选 ID/关键数值；说明包含关系只是补充证据、不等同已合并/同一编辑事实确认、大范围可能完整对象或背景/弥散/低特异性，两种调用顺序均适用。首返单专家提示保持 main 逐字一致，避免影响 PIM 复核路径。
+4. **模块同步**：`evidence_tokenizer.py` 模型可见顶层 `candidate_spatial_relations`/basis/thresholds/note，候选 compact refs 与 `pim_region_check` 新字段；`utils/evidence_ledger.py` 将覆盖率/实际掩码响应/可靠性/bbox 统计登记到正确专家/候选路径并支持引用；`spatial_evidence_audit.py`、`investigation_audit.py`、`investigation_state.py` 同步只读关系/独立候选关系/审计状态；`synthesis_report.py` 按实际掩码关系自然复述并区分包含/已合并，不再把 legacy false 或独立列表说成未复现/无关。同区引用校验允许真实 `overlap`/`containment` 且 evidence ID/候选归属一致的双专家支持，仍拒绝 disjoint/partial/weak/无关系的虚假同区共同支持声明；未新增独立结案检查、强制补测或标签规则。
+
+### §14.175-3 第一阶段离线回放（`offline_replay/`）
+- 复用 §14.173/§14.171/§14.169/§14.141 缓存与历史 trace，不运行模型/专家。80/80 样本 `step1_vs_legacy`、`step2_vs_legacy`、`reverse_vs_legacy` 等价 true；80/80 历史 step1 候选一致、5/5 历史双专家 step2 候选一致；历史 trace 覆盖80/80。共353对关系：disjoint 244、containment 41、partial_overlap 20、weak_overlap 11、overlap 37；按样本（可多类型）disjoint 69、containment 28、partial_overlap 16、weak_overlap 10、overlap 26。候选数量/排序/稳定 ID/原合并结果均不变；分离/弥散不被描述为同区印证。
+- 16代表案例（6必选+5历史双专家+5关系/真值对照）：16/16 legacy等价、候选顺序一致；覆盖多对一包含、已合并/部分/弱/分离、真实未编辑、自然高响应、历史单专家与反序。21781 实测：c1/c2/c3 vs c4 均 containment/pim_contains_trufor；mask IoU 0.040226/0.031732/0.017772；TruFor被PIM覆盖100%；TruFor实际掩码内 PIM mean 0.884316/0.905513/0.829430、peak 0.929412/0.921569/0.874510、high100%、TruFor可靠性均值 0.679388/0.666646/0.620480；bbox内 PIM mean 0.881112/0.903047/0.832412/high100%；c4实际掩码面积80297px≈16.8%、bbox面积≈24.8%，三组关系均保留；旧提示“无同区mask交叠/其他位置独立候选c4”被新包含关系与 `merged_by_existing_rule=false` 文案替代。产物：`all80_spatial_scan.csv`、`all80_spatial_summary.json`、`ffhq21781_before_after.json`、`ffhq21781_relations.csv`、`selected_cases_summary.csv`、`cases/*.json`、`heatmaps/*.jpg`（16张，21781含历史c3关系标注）。
+
+### §14.175-4 第二阶段真实深判对照（A0=main §14.174 vs A1=§14.175）
+- **设计**：16代表样本（标准化80图，同一绝对路径manifest、同一 shared cache/probe_cache、同一 Qwen3-VL-8B-Instruct revision `0c351dd0…`、`deep_vllm_d`：vLLM0.35 HTTP/并发4/FLASH_ATTN/PrefixCache on/BatchInvariance on/max_model_len65536/gpu_util.78/max_num_seqs4/max_num_batched_tokens8192/limit_images16/mm_cache4.0/seed0/BF16 greedy non-thinking；工具池probe/trufor/pim、last_check=True、candidate_exclusion=True，模型自主调用结案）。A0 worktree `innovation_project_a0_14175` @`78aa8c01`；A1 当前工作区 @`09078e9c`。A0 16/16、0fail、墙钟684.902s；A1 16/16、0fail、墙钟799.191s。
+- **调用/提示一致性**：16/16 调用序列完全相同；5/5 双局部样本（21781、41624、1dcc、bb29、1002）首个不同 prompt 仅在 PIM 返回后的决策轮，之前 prompt hash 全同；11/11 单局部样本两臂整个 prompt hash 轨迹一致（首专家提示逐字一致）。两组均首调 probe；无双专家以外的策略变化。
+- **检测/成本（自主运行）**：A0=A1 完全相同：总体 correct9/wrong4/abstain3；局部 correct10/false_negative4/abstain2/false_positive0；编辑7张 TP1/漏检4（21781、9442、b1fe、5753）/弃权2（41624、1002）；9张真实全部正确 Not tampered；定位编辑均值 bbox IoU .1328/mask IoU .1185（仅39674有预测区域 .9296/.8294）；采纳 abstain2/not_tampered13/trufor_only1；expert_calls均值2.3125、model_turns均值5.25；耗时均值154.59s vs187.58s（排队/服务端差异，调用轮次相同）。无新增overclaim/候选混淆/同区引用拒绝；两组 evidence_check issue 各1（1002旧有，非新同区引用错误）。
+- **模型空间理解/表达**：A0 非 disjoint 双专家中理解2（41624/1dcc）、未提及1（bb29 partial）、虚假否认1（21781 containment）；A1 理解3（41624/1dcc/21781）、partial误述1（bb29把c5 partial_overlap写成“无实际掩码交集（disjoint或partial_overlap）”，事实投影正确属模型误读）。A1 21781 决策轮明确承认“pim 的 c4 与 trufor 的 c1/c2/c3 存在空间包含关系”，旧提示错误措辞/独立候选冲突为0；synthesis A0 21781 写“与TruFor检测区域无重叠”（虚假否认），A1 不再写无重叠但省略关系；A1 41624 准确引用实际掩码 overlap 0.638/同区可靠性均值0.400/按规则合并c1，仍 Uncertain；1dcc 两组均理解 overlap；bb29 新 partial 混述未改变正确 Real/Not tampered。A1无新增真实同区引用拒绝。
+- **冻结前缀辅助回放（单独报告，不混入自主指标）**：11张单局部样本全部做冻结历史前缀+强制第二专家(PIM)调用；第二专家返回消息由各arm生产controller用真实缓存生成（7图附件均存在，`pil_images_attached=7`），同一vLLM深判配置生成下一决策轮。A1 0例虚假否认 vs A0 2例（5756 partial被说成未复现/无交叠；e84a containment被说成无同区mask交叠）；e84a A1明确复述pim_contains_trufor/未合并，5756 A1明确partial_overlap(mask_iou0.065)与disjoint c2/c3；但结果混合：A1 4例(3c8f/7a27/9b01/a0ed)在单轮选择重复<call_trufor>无verdict，A0 7a27退化重复无verdict；A1 784c verdict由Fake/Tampered变Real/Not tampered（事实理解但采纳反向），26d2变Fake/Tampered（相对A0 Uncertain更贴真值），e84a变Uncertain；560c A1仍省略weak_overlap；因此冻结单轮仅证明事实复述改善与模型采纳仍不稳，不作为检测改善依据。
+
+### §14.175-5 最终6问结论
+1. **21781空间证据表达错误**：已解决（实际掩码containment、100%覆盖、区域响应/可靠性、bbox/mask分离、旧错误措辞消除、tokenizer/ledger/引用/审计/synthesis同步；A1自主模型明确承认空间包含不再称无交叠/未复现；最终检测仍漏检属采纳问题）。
+2. **实际掩码包含 vs bbox统计**：实际掩码基于map≥0.5组件，21781三对mask IoU .040/.032/.018<.20、TruFor被PIM覆盖100%、PIM在实际掩码内mean .884/.906/.829/high100%/可靠性均值.679/.667/.620；bbox内mean .881/.903/.832，c4实际掩码面积16.8% vs bbox24.8%；两者分开登记，bbox统计不推断包含、缺掩码只报bbox。
+3. **模型能否理解大小区域关系**：部分/不稳定；自主A1对21781 containment及41624/1dcc overlap能准确复述，但bb29 partial误写成无交集、21781 synthesis省略关系、560c/5756弱/部分常被忽略；冻结回放e84a/5756复述改善但出现重复调用和采纳反向。需后续提示使用/采纳优化或SFT。
+4. **局部检出/误报/弃权是否改善**：自主无变化（总体9对/4错/3弃权；局部10对/4漏检/2弃权/0误报；定位不变；21781等4编辑仍漏检，41624/1002仍弃权），冻结辅助结果混合不计入；本轮仅修复空间事实与投递，不改善检测性能。
+5. **是否建议合并main**：建议用户复核后合并；仅空间证据计算/表达/引用/审计/synthesis一致性，工程测试/离线80等价/自主对照无回归且21781工程表达错误已修；不宣称检测性能提升，残余模型行为另列；当前未合并main。
+6. **留待后续**：调查裁决分离/时序与PIM路由（11/16未调PIM；AN-4/AN-5）；证据采纳优化（21781承认包含仍Not tampered、b1fe/5753/9442强证据被自然解释否决、41624/1002弃权、39674非强采纳不一致；AN-2/AN-3）；提示/校准或SFT（partial/weak误读或忽略、synthesis省略已提供关系、冻结单轮重复调用/退化重复/裁决漂移）；AN-7状态文字一致性、AN-8缩放/显存等沿用KNOWN。
+
+### §14.175-6 测试、交付与验证
+- 新增 `tests/test_spatial_evidence_coverage_14175.py` 12项（分类阈值、实际掩码vs bbox、多对一/历史c3、原合并等价、PIM区check bbox/mask/缺mask、tokenizer/ledger/引用接受containment拒绝disjoint、独立候选legacy语义、首返提示兼容、containment note、反向PIM→TruFor、space/investigation审计、synthesis自然化、单专家首返尾句兼容）。
+- 全量 `pytest -q` = **2060 passed, 6 skipped, 2 warnings in 80.84s**（exit0）。
+- 交付：`state_machine/spatial_relations.py`及8模块修改；`scripts/{replay_spatial_relations_14175,prepare_spatial_real_compare_14175,analyze_spatial_real_compare_14175,capture_forced_second_messages_14175,replay_frozen_second_turn_14175}.py`；`tests/test_spatial_evidence_coverage_14175.py`；`sft_data/spatial_evidence_coverage_14175_20261223/{offline_replay,real_compare,REPORT.md}`（真实records/traces、逐图CSV、证据包/21781完整对话、热图、冻结回放）；原始数据/权重/raw float npy/大压缩包不入Git。
+
+## §14.176 跨专家空间证据紧凑表达与 synthesis 作用域收敛（2026-12-23，分支 `codex/spatial-evidence-coverage`，基于 §14.175，未合 main）
+
+### §14.176-1 范围与不变约束
+- **目标**：解决 §14.175 A1 在16图深层对照中暴露的投递膨胀（累计输入 token A1 1,590,361、墙钟799.191s；5张双专家样本合计输入+147k、1002末轮59,606接近65,536、21781末轮 `spatial_relation`54次/`merged_by_existing_rule`27次）及 synthesis 在11张仅单专家样本上多注入通用提示（每图+40 tokens、报告全变）问题。
+- **保持不变**：§14.175 实际掩码计算、双向覆盖率、区域统计、五种分类与阈值；原 `MERGE_IOU=0.20` 合并规则、候选数量/排序/稳定ID/归属；专家权重/阈值/强候选、首调/PIM复核/证据采纳策略；LAST CHECK/最终标签校验/调查流程/工具预算；快判/模型权重/推理配置。本轮只优化表达和投递范围，不新增控制器规则，未合 main、未扩展完整80图、未开展 SFT/其他鉴伪策略调整。
+- **代码提交**：`ceb7c4dc`（compact spatial_evidence、作用域收敛、首轮分析与测试）→`b087d10f`（发现41624/1dcc 模型可见 candidate_regions 仍嵌 legacy overlap 完整关系，按 has_spatial 去除 overlap/派生字段并更新候选 note）→`6b08f932`（双专家 synthesis 抑制候选摘要旧 overlap 措辞，避免重复 IoU/覆盖率）。最终 A2 使用 `6b08f932` 完整重跑，旧首轮产物不采用。
+
+### §14.176-2 实现能力
+1. **后台完整 vs MLLM 紧凑表达**：`state_machine/spatial_relations.py::format_spatial_evidence_compact` 生成唯一模型可见 `spatial_evidence`（`basis=actual_response_mask`、唯一 `legend` 五类定义/合并规则/未合并≠无交集/交集≠同一编辑事实确认/bbox 独立说明、每个非 disjoint 一条紧凑句含候选ID/专家归属/关系与包含方向/实际mask IoU/双向覆盖率/双方实际mask内 mean/peak/high 与 TruFor 可靠性/合并状态、disjoint 按候选ID归组）；后端 `evidence_token` 完整 `candidate_spatial_relations`、`pim_region_check`、候选 refs 原样保留供 ledger/trace/audit。
+2. **模型可见去重**：`evidence_tokenizer.py` 模型可见 `candidate_regions` 去掉 `spatial_relations`，并在 `has_spatial` 时去掉 legacy `overlap` 完整对象与 `cross_expert_overlap_iou/bbox`（后端保留），候选 note 指向 `spatial_evidence`；`pim_region_check` 紧凑为 bbox 口径 requested/prior 统计+候选元信息，移除 `candidate_spatial_relations`/阈值/嵌套 `actual_mask_response`/`bbox_response_stats`/`spatial_relations`；旧长 note 删除。5双专家 PIM 可见 JSON 46k–69k→14.8k–15.5k chars。
+3. **提示/反馈指针化**：`controller.py` 深/快局部提示及 PIM check note 只保留短指针与必要语义提醒，不再重复任何关系数值；无跨专家关系时保持原单专家提示逐字一致。`utils/evidence_ledger.py::Ledger.summary` 排除 `candidate_regions.*`/`pim_region_check.*`/`candidate_spatial_relations.*` 字段值，仅保留核心指标+候选ID列表+空间关系组数/候选对+指向已投递 token 的 `candidate_regions`/`spatial_evidence`/`pim_region_check` 的指针；数值登记与引用校验不变。
+4. **synthesis 作用域**：`state_machine/synthesis_report.py` 无跨专家空间关系（仅TruFor/仅PIM）时完整恢复 §14.174 main 的通用句、写作检查、PIM复核自然文案及返回字段（不新增 `spatial_relation_count`），与 A0/main 逐字一致；存在实际跨专家关系时仅输出一块 compact `spatial_evidence`（legend一次+关系句+disjoint归组），PIM复核/独立候选只留 bbox/legacy 指针，并抑制候选自然摘要中的旧 `两专家热区…重叠程度…` 句避免重复；保留独立 synthesis、不重判标签。
+
+### §14.176-3 离线回放与真实深判验证
+- **离线回放（复用§14.175 80图）**：`scripts/verify_spatial_offline_14176.py` 结果 `real_compare/analysis_14176/offline_calculation_check.json`：80/80候选数量/顺序/稳定ID/合并计数/关系计数/反序与§14.175完全一致，16案例62条完整关系字段一致，`mismatch_count=0`。
+- **真实深判（同manifest/顺序/shared cache/probe_cache/Qwen3-VL-8B-Instruct `0c351dd0…`/deep_vllm_d：vLLM0.35 HTTP、c4、PrefixCache on、BatchInvariance on、FLASH_ATTN、65536/0.78/4/8192/16/4.0/seed0/BF16 greedy non-thinking）**：A0=§14.174 main@`78aa8c01`复用、A1=§14.175@`09078e9c`复用、A2=本轮@`6b08f932`新跑；三组16/16 records、0 failures，墙钟 A0 684.902 / A1 799.191 / A2 705.733s。
+- **汇总指标（A0/A1/A2）**：累计输入 1,443,007 / 1,590,361 / 1,443,267（A2 较A1 −147,094，−9.25%；较A0 +260，+0.02%）；末轮输入 411,487 / 501,507 / 410,790；生成 31,136 / 31,857 / 31,927；synthesis 输入 149,890 / 156,352 / 152,313（较A1 −4,039，−2.58%；较A0 +2,423，+1.62%）；模型轮次84/84/84；专家调用37/37/37；A2最大末轮37,432（41624，A1最大59,606 1002）。
+- **单/双专家分解**：11/11 单专家样本 A0=A2 逐项全等（prompt hashes/raw outputs/verdict/local/synthesis prompt SHA/synthesis文本/report/input/synthesis input 9项checks全11/11；A1 synthesis每图+40共+440，A2恢复95,924=A0）；5/5 双专家累计输入 A0 606,191/A1 753,545/A2 606,451（较A1−19.52%）、synthesis 53,966/59,988/56,389；PIM可见JSON合计 75,173/275,892/76,253（A2较A1−72.36%）、PIM note 11,872/19,799/10,634（−46.29%）、last prompt 452,493/685,027/447,078（−34.74%）；5双专家最后 prompt `spatial_relation`/`merged_by_existing_rule`/`mask_iou` 计数全部归零（21781 A1 54/27/37，1002 A1 393/42/73，bb29 A1 77/42/59）。
+- **一致性与质量**：三组工具路径16/16相同（5双 probe|trufor|pim、11单 probe|trufor）；逐图 verdict/local 完全相同：总体 correct9/wrong4/abstain3（编辑26d2正确；FN4=21781/3c8f/784c/7a27；弃权3含41624/1002/1dcc）、局部 correct10/FN4/abstain2/FP0、采纳 not_tampered13/abstain2/trufor_only1、定位均值 .1328/.1185；格式失败0/截断0/校验失败0；空间审计 findings 仅3c8f/7a27与三组一致；1002 `evidence_check_status` A0/A1 failed（旧反馈仍保留虚构0.75阈值句）→A2 pass_after_correction（最终 Uncertain/Uncertain 不变）。
+- **21781/1002/bb29 模型可见事实与报告**：产物 `analysis_14176/prompts/<sid>/<arm>_{pim_decision_prompt,last_prompt,pim_evidence_turns,final_report.md,final_report.json}`。21781 A2 第5轮推理明确“PIM 响应区域与 TruFor c1/c2/c3 存在实际掩码包含关系（如 c1 ⊂ c4），包含不能等同同一编辑事实/未合并”；LAST CHECK 重写轮未复述包含，synthesis 省略（not_mentioned），最终仍 Real/Not tampered（漏检）；A0 旧虚假否认消失。1dcc A2 推理/ synthesis 均准确复述 overlap 0.745；41624 两轮均复述 overlap 0.638；1002 正确识别 disjoint；bb29 A2 不再出现 A1 的“c4/c5 无实际掩码交集（disjoint 或 partial_overlap）”误述（partial_overlap 误述检测 A0 false/A1 true/A2 false），仅提 c4–c1 真实 disjoint，仍未提 c5–c2 partial（not_mentioned）。
+- **空间理解统计**：模型（非 disjoint 双专家4张）A0 understood2/false_denial1/not_mentioned1；A1 understood3/false_denial1；A2 understood3（21781/41624/1dcc）/not_mentioned1（bb29），无虚假否认。synthesis A0 understood2/false_denial1/not_mentioned1；A1 understood2/not_mentioned2；A2 understood2（41624/1dcc）/not_mentioned2（21781/bb29），无虚假否认。
+- **交付**：`REPORT_14176.md`；`real_compare/A2_deep_vllm_d/{records.json,records.jsonl,traces/,run_meta.json,...}`；`analysis_14176/{summary_14176.json,per_image_compare_14176.csv,dual_expert_details_14176.csv,single_expert_equality_14176.csv,key_prompt_metrics_14176.csv,detail_14176.json,offline_calculation_check.json,prompts/}`；`scripts/{verify_spatial_offline_14176.py,analyze_spatial_compare_14176.py}`；`tests/test_spatial_evidence_compact_14176.py`（10项）。全量 `pytest -q` = **2070 passed, 6 skipped, 2 warnings**（exit0；最终代码 `6b08f932` 后验证）；`dataset/benchmark200_v2_preview.zip` 未动/未提交。
+
+### §14.176-4 结论与合并建议
+1. **精简效果**：相对 §14.175 A1，A2 累计输入 −9.25%、末轮 −18.09%、synthesis −2.58%、墙钟 −11.69%、双专家 PIM 可见 JSON −72.36%、最后 prompt −34.74%，重复字段计数归零；但相对 §14.174 A0，总输入基本持平（+0.02%，A2新增 compact 空间事实）、synthesis +1.62%、墙钟 +3.04%（服务调度/21781重写变化），不能宣称相对A0全面降本；11单专家 prompt/输出/synthesis 与A0逐字一致；synthesis 作用域 bug 已修复。
+2. **事实表达/采纳/检测分开**：工程事实表达已正确（21781/41624/1dcc understood；bb29不再误述partial；A2无虚假否认）；模型采纳不变（21781仍漏检，41624/1002仍弃权）；最终检测三组逐图完全一致，无性能变化、无回归。
+3. **剩余问题（KNOWN_ISSUES AP）**：高强/包含证据采纳与弃权校准仍为主瓶颈；21781 最终重写丢失包含关系且 synthesis 省略；bb29 省略 c5 partial_overlap；synthesis 对重要关系仍可能省略；1002 状态变化不等同检测收益；11/16未调用PIM；完整80/260/2000/SFT/DTD未开展。
+4. **合并建议**：建议用户复核后将 §14.175 与 §14.176 一起合并 main（空间计算/表达/引用/审计/紧凑投递/synthesis作用域工程修复完整、离线和真实回归通过、无检测回归），但当前按要求未合并，仅推送分支。
+
+## §14.177 主候选与全部候选空间关系表述作用域修复及代表样本验证（2026-12-23，分支 `codex/spatial-evidence-coverage`，验证后合并 main）
+
+### §14.177-1 范围与不变约束
+- **问题**：§14.176 A2 的 `controller.py::_spatial_relation_note_hint` 在深判 `_deep_local_evidence_note`/快判 `_fast_local_evidence_note` 中以主候选过滤后的 `top_relations` 生成提示，却使用“本组跨专家实际掩码无交集/本次存在…”等未限定候选的全局措辞；bb29 PIM 主候选 c4 与 TruFor c1/c2/c3 disjoint、次候选 c5 与 c2 partial_overlap 时，提示出现“本组无交集”，与同一轮 `spatial_evidence` 的 partial 事实冲突。
+- **保持不变**：实际掩码关系计算、五类阈值、IoU 合并/候选排序/稳定ID/归属、专家阈值、强候选、首调/PIM复核/证据采纳、LAST CHECK/最终标签校验/调查流程/预算、快判/模型/推理配置、§14.176 紧凑 `spatial_evidence` 数据结构；不新增控制器规则，未开展大规模/策略/SFT。
+- **代码提交**：`27a7fd48`（controller 作用域修复+8项回归测试）；文档/验证数据/报告随后提交；验证后合并 main。
+
+### §14.177-2 实现
+- 新增 `_spatial_relation_pair_phrase()`（仅专家/候选ID/包含方向，无指标数值）；重写 `_spatial_relation_note_hint(relations, *, current_expert=None, main_candidate_id=None)`：
+  1. 有主候选上下文时按当前专家侧候选ID筛选主候选关系，显式限定“主候选专家+候选ID+对方专家/候选ID”；
+  2. 同时遍历完整 `token_relations`，对主候选之外的相交关系（如 bb29 PIM c5–TruFor c2 partial_overlap）简短列出候选对及关系类型；
+  3. 仅当完整关系列表全部为 disjoint 才输出“本次全部跨专家候选对均为实际掩码无交集”；混合情况下只限定主候选及明确 peer 的 disjoint（如“PIM 主候选 c4 与 TruFor 各候选（c1/c2/c3）均无实际掩码交集”）；
+  4. 详细覆盖率/响应/可靠性/合并状态仅指向 `spatial_evidence`，不重复数值；保留 overlap/containment/partial/weak 语义提醒。
+- 调用同步：深判/快判均传入完整 `token_relations`+`current_expert`+`main_candidate_id`；深判 else 分支改为依据 `relation_sentence` 避免有完整关系时误报缺关系；移除无用 top_relations 变量。反向 PIM→TruFor 按 `trufor_candidate_id` 过滤主候选关系。
+- 同步检查：`Ledger.summary`/状态提示无全局无交集冲突；独立 synthesis 上下文继续使用 compact `spatial_evidence` 逐条 relations+disjoint 归组，无“全部无交集”措辞（新增测试覆盖），无需改 `synthesis_report.py`/`evidence_tokenizer.py`/`evidence_ledger.py`。
+
+### §14.177-3 回归与代表样本真实对照
+- **测试**：新增 `tests/test_spatial_relation_scope_14177.py` 8项（bb29混合作用域、仅全disjoint、21781三peer containment、overlap+disjoint peers、deep/fast bb29 note、PIM→TruFor反序+混合关系、synthesis/ledger作用域）；全量 `pytest -q` = **2078 passed, 6 skipped, 2 warnings in 79.55s**（exit0，@27a7fd48）；80图离线回放 mismatch_count=0。
+- **真实对照配置**：复用§14.176实际证据/配置，6张代表样本（21781、41624、784c单局部、1dcc、1002、bb29；同顺序manifest `manifests/samples_6_14177.json`、同shared cache/probe_cache、同Qwen3-VL-8B-Instruct `0c351dd0…`、同deep_vllm_d：vLLM0.35 HTTP/c4/PrefixCache on/BatchInvariance on/FLASH_ATTN/65536/0.78/4/8192/16/4.0/seed0/BF16 greedy non-thinking）。A2=§14.176 `6b08f932`复用；A3=@27a7fd48新跑：6/6 records、0 failures，13:12:48–13:19:29 CST，墙钟347.588s。
+- **逐图对照（A2→A3）**：6/6调用序列相同、verdict/local相同、实际模型可见证据JSON完全一致、完整空间关系/候选digest一致；输入token合计 703,482→673,790（−29,692，−4.22%；其中21781轮次6→5、−29,848；41624/1dcc各+62、1002+189、bb29−157、784c0）；生成 13,378→12,232（−8.57%）；synthesis输入 73,648→73,743（+95，+0.13%）；elapsed 1,134.062→1,079.127s（−4.84%）；模型轮次36→35、专家调用17→17。
+- **验收点**：bb29 A2旧全局句“本组跨专家实际掩码无交集”在A3消失，A3输出“PIM 主候选 c4 与 TruFor 各候选（c1/c2/c3）均无实际掩码交集；另有 PIM c5 与 TruFor c2 存在部分交叠（partial_overlap）…未合并不等于无交集…”；A3中间轮明确提c5–c2 partial，最终推理/synthesis省略但无矛盾表述，仍Real/Not tampered。21781 A3提示明确“PIM 主候选 c4 与 TruFor 各候选（c1/c2/c3）存在实际响应掩码空间包含关系（containment）”，evidence JSON/3条关系完整；最终Reasoning保留三者containment（轮次6→5），synthesis仍省略、最终仍Real/Not tampered（采纳不作为本轮验收）。41624/1dcc提示主候选overlap+其TruFor c2/c3或c1/c3 disjoint，synthesis继续准确复述overlap（0.638/0.745）。1002全部6对disjoint，A3明确“本次全部跨专家候选对均为实际掩码无交集”；最终Uncertain/Uncertain，但A3 evidence_check failed（修正后模型仍写虚构0.90阈值；A2为pass_after_correction，属模型残留，非作用域提示错误）。784c单局部专家 hints/prompt/synthesis/report/输入/输出/轮次全部与A2逐字相同。反向PIM→TruFor与混合关系由合成单测验证；证据摘要/状态/synthesis上下文无相同作用域冲突。
+- **产物**：`real_compare/A3_scope_14177/`、`analysis_14177/{summary_14177.json,per_image_compare_14177.csv,detail_14177.json,prompts/}`、`scripts/analyze_spatial_scope_compare_14177.py`、`REPORT_14177.md`。
+
+### §14.177-4 残余问题与合并
+1. **残余（记录，不本轮处理）**：模型最终采纳仍不稳（21781识别containment仍Real/Not tampered；41624/1002弃权）；bb29/21781 synthesis仍省略重要关系；1002 A3 evidence_check因模型虚构0.90阈值failed；主动调查/PIM路由/证据采纳/合理弃权/最终报告遗漏仍按 KNOWN_ISSUES AP/AQ 挂起；不做SFT/策略调整/大规模评测。
+2. **合并**：按要求验证通过后将 §14.175、§14.176、§14.177 一起直接合并到最新 main，推送 origin/main，无需 PR；保留实验分支与实验记录；合并后核对本地/远端 main 一致。

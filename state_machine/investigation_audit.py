@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from state_machine.abstention_reasons import classify_abstention_reasons
 from state_machine.candidate_policy import candidate_strength_assessment
+from state_machine.spatial_relations import relation_refs_by_candidate
 from state_machine.investigation_state import (
     InvestigationTracker,
     default_served_tools,
@@ -130,7 +131,17 @@ def _evidence_audit(evidence_tokens: Sequence[dict], final_verdict: dict) -> dic
     pim = [t for t in local_tokens if str(t.get("call_id") or "").lower() == "pim" or "pim" in str(t.get("source") or "")]
     probe = [t for t in global_tokens if str(t.get("call_id") or "").lower() == "probe" or "probe" in str(t.get("source") or "")]
     all_candidates = []
+    spatial_relations_map = {}
+    relation_order = []
     for token in local_tokens:
+        for rel in token.get("candidate_spatial_relations") or []:
+            if not isinstance(rel, dict):
+                continue
+            key = str(rel.get("relation_id") or (
+                f"{rel.get('trufor_candidate_id')}-{rel.get('pim_candidate_id')}"))
+            if key not in spatial_relations_map:
+                relation_order.append(key)
+            spatial_relations_map[key] = copy.deepcopy(rel)
         for cand in token.get("candidate_regions") or []:
             if isinstance(cand, dict):
                 all_candidates.append((token, cand))
@@ -180,6 +191,8 @@ def _evidence_audit(evidence_tokens: Sequence[dict], final_verdict: dict) -> dic
             "strong_candidate": bool(strength.get("strong_candidate")),
             "strength_basis": strength.get("strength_basis"),
             "per_source": per,
+            "spatial_relations": copy.deepcopy(
+                cand.get("spatial_relations") or []),
         })
     for token in local_tokens:
         raw = token.get("raw_metric")
@@ -216,6 +229,16 @@ def _evidence_audit(evidence_tokens: Sequence[dict], final_verdict: dict) -> dic
     local_conflict = (1 in signs and -1 in signs)
     ids = [t.get("evidence_id") for t in (local_tokens + global_tokens)
            if t.get("evidence_id")]
+    actual_relations = [spatial_relations_map[k] for k in relation_order]
+    relation_counts = Counter(
+        str(rel.get("spatial_relation") or "unknown")
+        for rel in actual_relations)
+    refs_by_candidate = relation_refs_by_candidate(actual_relations)
+    for item in per_candidate:
+        cid = item.get("candidate_id")
+        if cid and str(cid) in refs_by_candidate:
+            item["spatial_relations"] = copy.deepcopy(
+                refs_by_candidate[str(cid)])
     return {
         "schema": "investigation_evidence_facts/1",
         "evidence_source": "visible_delivered_evidence_tokens",
@@ -236,6 +259,9 @@ def _evidence_audit(evidence_tokens: Sequence[dict], final_verdict: dict) -> dic
         "trufor_candidate_min_reliability": min(trufor_rels) if trufor_rels else None,
         "candidate_count": len(all_candidates),
         "candidates": per_candidate,
+        "spatial_relation_counts": dict(relation_counts),
+        "spatial_relation_present": bool(actual_relations),
+        "cross_expert_spatial_relations": copy.deepcopy(actual_relations),
         "evidence_ids": ids,
         "notes": [
             "PIM has no independent reliability map; reliability is never invented for PIM.",
@@ -819,10 +845,29 @@ def build_investigation_audit(
                         "candidate_ids": [c.get("candidate_id") for c in cands if isinstance(c, dict)],
                         "candidate_bboxes": [c.get("bbox_normalized_1000") for c in cands if isinstance(c, dict)],
                         "requested_region": token.get("region_normalized_1000"),
+                        "candidate_spatial_relation_types": [
+                            rel.get("spatial_relation")
+                            for rel in token.get("candidate_spatial_relations") or []
+                            if isinstance(rel, dict)]
+                        if isinstance(token.get("candidate_spatial_relations"), list)
+                        else None,
                         "pim_region_check_summary": (
                             {
                                 "requested_region": (token.get("pim_region_check") or {}).get("requested_region"),
                                 "independent_candidates": (token.get("pim_region_check") or {}).get("independent_candidates"),
+                                "independent_candidate_spatial_relations": [
+                                    {
+                                        "candidate_id": d.get("candidate_id"),
+                                        "spatial_relation": d.get("spatial_relation"),
+                                        "containment": d.get("containment"),
+                                        "mask_iou": d.get("mask_iou"),
+                                        "trufor_covered_by_pim": d.get("trufor_covered_by_pim"),
+                                        "pim_covered_by_trufor": d.get("pim_covered_by_trufor"),
+                                        "merged_by_existing_rule": d.get("merged_by_existing_rule"),
+                                    }
+                                    for d in ((token.get("pim_region_check") or {}).get(
+                                        "independent_candidate_details") or [])
+                                    if isinstance(d, dict)],
                                 "actual_high_response": (token.get("pim_region_check") or {}).get("actual_high_response"),
                             } if isinstance(token.get("pim_region_check"), dict) else None),
                         "state_before": before, "state_after": after,
@@ -841,6 +886,8 @@ def build_investigation_audit(
                             "candidate_ids": event_payload["candidate_ids"],
                             "candidate_bboxes": event_payload["candidate_bboxes"],
                             "candidate_strong_flags": event_payload["candidate_strong_flags"],
+                            "candidate_spatial_relations": copy.deepcopy(
+                                token.get("candidate_spatial_relations") or []),
                             "raw_metric": token.get("raw_metric"),
                             "trigger": (matched_request or {}).get("trigger"),
                             "pim_call_role": (matched_request or {}).get("pim_call_role"),

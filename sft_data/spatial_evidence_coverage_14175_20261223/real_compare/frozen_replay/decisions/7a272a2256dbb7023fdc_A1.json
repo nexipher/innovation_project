@@ -1,0 +1,33 @@
+{
+  "sample_id": "7a272a2256dbb7023fdc",
+  "arm": "A1",
+  "spatial_relation_types": [
+    "containment",
+    "disjoint",
+    "overlap"
+  ],
+  "historical_prefix_sha256": "a45a7d5663fe1a6b86ce93402934d8ad855d799a40135916e690d98051dab45c",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "09078e9c37f2475a50a18319307c5a0ba047e887",
+  "output": "<planning>\nSuspected Region: none\nVisual Observation: 图像显示一张纸质收据，内容为“FIVE GUYS”餐厅的退款单，包含日期（7/22/2017）、时间（2:14:21 PM）、地点（拉瓜迪亚机场）、订单号、退款项目（-1 LTL FRY, -1 10% Airport/Mall）、金额明细（Sub. Total: ($2.87), Tax: ($0.26), Total: ($3.13), Discount Total: $0.32）以及支付信息（Visa, Change $0.00）。收据有折痕和轻微污渍，背景为深色平面，顶部有浅色物体边缘。整体文字清晰，排版符合打印收据特征。\nSuspected Anomalies: 无明显视觉异常，如文字扭曲、边缘不连续、重复图案或生成痕迹。收据内容完整，数字和文字对齐正常，未见明显篡改或合成痕迹。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 调用局部编辑检测工具 trufor，评估图像是否存在局部内容添加、删除或替换。由于图像无明显视觉异常，但为确保局部问题得到测量，需调用 trufor 进行验证。若其返回低分或无高响应区域，则可支持局部 Not tampered；若高分且同区域有高响应，则局部写 Tampered。\n</planning>\n<call_trufor></call_trufor>",
+  "spatial_label": "not_mentioned",
+  "spatial_understood": false,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": false,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "d7efaf7c776af5fb",
+  "prompt_text_chars": 140661,
+  "input_stats": {
+    "input_tokens": 49893,
+    "image_tokens": 2670,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": null,
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "49595d30c341ca367bf17a2de0b35ac465df3144daa61d0a3b902d6bcb580883"
+}

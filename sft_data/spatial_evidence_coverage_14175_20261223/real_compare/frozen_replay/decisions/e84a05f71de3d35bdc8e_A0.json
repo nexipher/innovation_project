@@ -1,0 +1,44 @@
+{
+  "sample_id": "e84a05f71de3d35bdc8e",
+  "arm": "A0",
+  "spatial_relation_types": [
+    "containment"
+  ],
+  "historical_prefix_sha256": "3afcc0c9a2fea0a928ea2862e5cfcd8a5a29e8dede542f95ad25f00a21ac2dbd",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "78aa8c01fdabc2b6ab96750d340082ba4e35dbe9",
+  "output": "<reasoning>\nPROBE 工具返回整图 AI 生成嫌疑分数 0.3606，位于 [0.2, 0.4) 区间（较低档），方向为 Real，表明该图像整体更倾向于真实拍摄而非AI生成。该分数未达到0.5阈值，因此不支持整体为Fake，且不排斥局部编辑的可能性。图像内容为一张打印收据，文字清晰、排版规范、无明显AI生成特征（如文字变形、边缘模糊、重复纹理），符合真实票据的视觉表现。\n\n局部编辑方面，trufor 和 pim 均已测量。trufor 返回图级异常分数 0.1246（图级异常信号很弱），其主要候选 c1、c2、c3 的响应均未达到强档要求（<0.75），且响应区域极小（0.16%、0.12%、0.04%），同区可靠性虽高（0.812、0.652、0.728），但不足以支持局部 Tampered。pim 返回主要候选 c4，其响应 0.941（区域响应很强），覆盖全图 45.2%，位置在中部。该响应区域与 trufor 的候选 c1、c2、c3 无同区 mask 交叠，且 pim 无独立可靠性图，高响应不等同于高可靠性。pim 的响应区域覆盖了收据的绝大部分内容，包括文字、数字、边框等，这些内容在原图中清晰可见，无明显编辑痕迹或异常结构。因此，pim 的强响应可能源于收据本身的打印纹理、纸张材质或扫描/拍摄过程中的噪声，而非局部编辑。\n\n综合判断：整图真伪由PROBE评估为Real倾向，局部编辑由trufor和pim测量，但两者均未发现足以支持局部 Tampered 的证据。pim 的强响应区域覆盖了收据的绝大部分内容，且原图中无具体结构能解释该响应（如水印、logo、时间戳、边框或文字），因此该响应可能源于图像本身的物理特性而非编辑。因此，局部编辑结论为 Not tampered。整体结论为 Real，因为整图真伪由PROBE支持为Real，且局部编辑未发现足以支持 Tampered 的证据。\n\n剩余不确定性：pim 的强响应区域覆盖了收据的绝大部分内容，且原图中无具体结构能解释该响应，因此该响应可能源于图像本身的物理特性而非编辑。若未来有更高分辨率的图像或更专业的工具能检测到局部编辑痕迹，结论可能改变。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-61473d2fbe\", \"E-974b90714b\", \"E-8beb2ed440\"], \"report\": \"图像整体由PROBE评估为Real倾向（分数0.3606，较低档），局部编辑由trufor和pim测量，但两者均未发现足以支持局部 Tampered 的证据。pim 的强响应区域覆盖了收据的绝大部分内容，且原图中无具体结构能解释该响应，因此该响应可能源于图像本身的物理特性而非编辑。因此，局部编辑结论为 Not tampered。整体结论为 Real，因为整图真伪由PROBE支持为Real，且局部编辑未发现足以支持 Tampered 的证据。\"}\n</verdict>",
+  "spatial_label": "false_denial",
+  "spatial_understood": false,
+  "false_denial": true,
+  "overclaim_merged": false,
+  "supplement_language": true,
+  "denial_quotes": [
+    "该响应区域与 trufor 的候选 c1、c2、c3 无同区 mask 交叠，且 pim 无独立可靠性图，高响应不等同于高可靠性"
+  ],
+  "overclaim_quotes": [],
+  "prompt_sha256": "a863c7c61109743d",
+  "prompt_text_chars": 84381,
+  "input_stats": {
+    "input_tokens": 27159,
+    "image_tokens": 2610,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Real",
+    "local_manipulation": "Not tampered",
+    "suspicious_regions": [],
+    "certainty": "Medium",
+    "primary_evidence": [
+      "E-61473d2fbe",
+      "E-974b90714b",
+      "E-8beb2ed440"
+    ],
+    "report": "图像整体由PROBE评估为Real倾向（分数0.3606，较低档），局部编辑由trufor和pim测量，但两者均未发现足以支持局部 Tampered 的证据。pim 的强响应区域覆盖了收据的绝大部分内容，且原图中无具体结构能解释该响应，因此该响应可能源于图像本身的物理特性而非编辑。因此，局部编辑结论为 Not tampered。整体结论为 Real，因为整图真伪由PROBE支持为Real，且局部编辑未发现足以支持 Tampered 的证据。"
+  },
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "9781bb0e6fdd0e75a2553b08013746c964a9df1bfa790d2d8b5d58ea79d577d4"
+}

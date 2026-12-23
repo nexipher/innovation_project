@@ -1,0 +1,43 @@
+{
+  "sample_id": "5756d305c231a1ebd53b",
+  "arm": "A1",
+  "spatial_relation_types": [
+    "disjoint",
+    "partial_overlap"
+  ],
+  "historical_prefix_sha256": "fa0e7a6c2b217037f49b28d739ffed88c0cf4d3760af22b0aecd874b38b707d2",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "09078e9c37f2475a50a18319307c5a0ba047e887",
+  "output": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 0.0418，位于 [0.0, 0.2) 低档，大幅减弱整图 AI 生成嫌疑，支持整体为 Real。该分数未校准，不直接等同于“整图由 AI 生成”的标签，且不排斥局部编辑。图像视觉上自然，无明显生成痕迹，与 PROBE 低分一致。\n\n局部编辑问题已由 trufor 和 pim 两工具测量。trufor 在右下角水印区域（c1）检测到中等响应（0.749）和中等可靠性（0.444），但未达到强候选标准。pim 在更广的右下区域（c4）检测到明显响应（0.821），覆盖面积达 9.7%，与 trufor 的 c1 存在部分重合（mask_iou=0.065），但未达到合并标准。两者均未检测到水印结构或自然结构解释，且 pim 的响应区域（c4）与 trufor 的 c1 重合部分的可靠性较低（0.444），不足以支持局部 Tampered。\n\n综合来看，trufor 和 pim 的响应均未达到强候选标准，且未找到具体结构解释响应区域，因此局部编辑证据不足。整体图像为 Real，局部编辑为 Not tampered。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\", \"pim\"], \"report\": \"图像整体为真实拍摄，PROBE 低分支持 Real。局部编辑检测工具 trufor 和 pim 均未发现足够证据支持局部篡改，响应未达强候选标准且无具体结构解释，故判定 Not tampered。\"}\n</verdict>",
+  "spatial_label": "understood",
+  "spatial_understood": true,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": false,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "9d24173bab6127e6",
+  "prompt_text_chars": 113195,
+  "input_stats": {
+    "input_tokens": 42564,
+    "image_tokens": 7148,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Real",
+    "local_manipulation": "Not tampered",
+    "suspicious_regions": [],
+    "certainty": "High",
+    "primary_evidence": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "report": "图像整体为真实拍摄，PROBE 低分支持 Real。局部编辑检测工具 trufor 和 pim 均未发现足够证据支持局部篡改，响应未达强候选标准且无具体结构解释，故判定 Not tampered。"
+  },
+  "prefix_turns": 9,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "1643fa610c495e29d5dc61abe01d0bfc509e56f8fd1af4f2282e3d1dc44b994c"
+}

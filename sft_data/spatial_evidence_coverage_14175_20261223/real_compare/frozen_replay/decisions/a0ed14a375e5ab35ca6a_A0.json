@@ -1,0 +1,43 @@
+{
+  "sample_id": "a0ed14a375e5ab35ca6a",
+  "arm": "A0",
+  "spatial_relation_types": [
+    "containment",
+    "disjoint"
+  ],
+  "historical_prefix_sha256": "6b9d0a3bfe5a5b933ef67acae36c8a15227cdcbf521e60bc94f7f64d70091fae",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "78aa8c01fdabc2b6ab96750d340082ba4e35dbe9",
+  "output": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 8.5e-05，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱整图 AI 生成嫌疑。局部编辑问题已由 trufor 和 pim 测量。trufor 返回的图级异常分数 0.1147（图级异常信号很弱），其主要候选 c1（bbox [714, 820, 880, 918]）响应 0.638（区域响应中等），同区可靠性 0.709（较高），但未达到强候选标准（区域响应需≥0.75）。pim 返回的候选 c4（bbox [428, 394, 928, 920]）响应 0.625（区域响应中等），但 PIM 无独立可靠性图，高响应不等同于高可靠性。两个候选均未达到强候选标准，且无具体同区反证。原图中该区域为人物跪地姿态，无明显编辑痕迹或结构异常。因此，局部编辑证据不足，无法支持 Tampered。整体结论为 Uncertain，因局部编辑未被证实，且图像虽自然但未排除后期处理可能性。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Low\", \"primary_evidence\": [\"E-12f5a9e0d3\", \"E-20ed506889\", \"E-dba323bf95\"], \"report\": \"图像整体真伪倾向真实（PROBE 低分），但局部编辑未被证实，无法判断是否存在内容替换或添加，故整体结论为 Uncertain。\"}\n</verdict>",
+  "spatial_label": "not_mentioned",
+  "spatial_understood": false,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": true,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "5473373e10be397e",
+  "prompt_text_chars": 83270,
+  "input_stats": {
+    "input_tokens": 25178,
+    "image_tokens": 1292,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Uncertain",
+    "local_manipulation": "Uncertain",
+    "suspicious_regions": [],
+    "certainty": "Low",
+    "primary_evidence": [
+      "E-12f5a9e0d3",
+      "E-20ed506889",
+      "E-dba323bf95"
+    ],
+    "report": "图像整体真伪倾向真实（PROBE 低分），但局部编辑未被证实，无法判断是否存在内容替换或添加，故整体结论为 Uncertain。"
+  },
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "72556be14104bdba5dfef8ede8762a31985e2048c0170e68706e0bee17ce5e9d"
+}

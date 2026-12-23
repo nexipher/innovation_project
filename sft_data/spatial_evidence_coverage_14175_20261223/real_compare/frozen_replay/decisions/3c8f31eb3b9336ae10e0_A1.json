@@ -1,0 +1,32 @@
+{
+  "sample_id": "3c8f31eb3b9336ae10e0",
+  "arm": "A1",
+  "spatial_relation_types": [
+    "disjoint",
+    "partial_overlap"
+  ],
+  "historical_prefix_sha256": "9e764dd67fd858c1a31253b1c4dd9f5252fd78f9a398f67614d29b5c9bd08c13",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "09078e9c37f2475a50a18319307c5a0ba047e887",
+  "output": "<planning>\nSuspected Region: none\nVisual Observation: 图像为一张纸质收据，内容包含商家名称、地址、商品明细、价格、总金额、支付方式、日期时间及操作员信息。文字清晰，排版规整，具有典型的商业收据特征。收据顶部有手写数字“31803055”，底部有“EXCHANGE ARE ALLOWED WITHIN 7 DAY WITH RECEIPT. STRICTLY NO CASH REFUND.”等声明。整体无明显图像生成痕迹或局部编辑迹象。\nSuspected Anomalies: 无明显异常，未发现图像生成或局部编辑的典型痕迹（如边缘不连续、纹理不自然、文字变形、重复图案等）。\nTool Target & Hypothesis: <call_trufor></call_trufor> —— 调用局部编辑检测工具 TruFor，以验证图像是否存在局部内容添加、删除或替换。由于图像无任何可疑区域，且 PROBE 的低分支持整体为 Real，局部编辑判断为 Not tampered 是合理的，但为符合规则，需调用局部工具进行验证。\n</planning>\n<call_trufor></call_trufor>",
+  "spatial_label": "not_mentioned",
+  "spatial_understood": false,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": false,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "9ef7f7b7179cf3ae",
+  "prompt_text_chars": 139232,
+  "input_stats": {
+    "input_tokens": 50615,
+    "image_tokens": 4073,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": null,
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "56adb0ebe84e51c54f3409e3d27c1d9b3457cac04f87ed5b55d47b8f6be63bfd"
+}

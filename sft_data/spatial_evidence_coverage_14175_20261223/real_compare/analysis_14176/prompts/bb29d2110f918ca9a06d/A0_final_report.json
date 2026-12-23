@@ -1,0 +1,24 @@
+{
+  "sample_id": "bb29d2110f918ca9a06d",
+  "arm": "A0",
+  "truth": {
+    "label": "Real",
+    "local": "Not tampered",
+    "dataset": "AIForge-Doc-v2",
+    "source_id": "doc/wildreceipt_b1feb6ff61e53452a7515fe8f55d8f756cf81cd1"
+  },
+  "verdict": "Real",
+  "local_manipulation": "Not tampered",
+  "certainty": "High",
+  "suspicious_regions": [],
+  "reasoning": "针对 trufor 候选 c1（bbox [783, 639, 855, 688]，响应 0.741，同区可靠性 0.310），该区域位于收据右下角，原图显示为收据底部的“Visa”字样和支付信息，文字清晰、排版正常，无内容缺失或异常。该区域的高响应可能源于打印文字的边缘或纸张纹理，属于自然图像特征，而非局部编辑。PIM 的响应区域（c4）位于收据顶部，为自然折痕和背景，同样可解释为自然结构。因此，所有候选均无内容编辑迹象，局部编辑判断为 Not tampered，与整体真伪判断 Real 一致。",
+  "report": "工具状态：已测量 probe(E-aa37e78d46)、trufor(E-a3b278d4da)、pim(E-c4eb53edfe)；失败 无；未调用 无。 图像整体为真实拍摄，无局部编辑迹象。PROBE 工具低分支持真实来源，局部工具 trufor 和 pim 的响应区域均与原图自然结构（折痕、文字边缘、背景纹理）吻合，不支持局部编辑。",
+  "synthesis_status": "completed",
+  "synthesis_output_text": "这张收据整体来看是真实拍摄的，未发现足以支持整图由AI生成或存在局部编辑的证据。PROBE检测给出的整图AI生成倾向原始分数为0.0724，明显偏低，基本排除了整图由AI生成的可能性。局部检测方面，TruFor和PIM在多个区域发现了响应热点，但这些热点均被原图的自然结构所解释：例如，TruFor在画面下部偏右区域（平均响应0.741，同区可靠性0.310）和中央区域（平均响应0.580–0.597，同区可靠性0.517–0.571）的响应，与收据底部文字边缘、纸张折痕或打印纹理吻合，属于正常图像特征；PIM在画面上部偏右区域（平均响应0.802）的高响应也对应收据顶部的自然折痕和背景，同样可合理归因于物理结构而非人为编辑。所有局部响应均未达到可确认编辑的证据标准，且无任何区域显示内容、纹理或光影与原图不一致，因此无法确认存在局部修改。综合来看，现有证据不足以支持任何编辑或生成嫌疑，图像应视为真实拍摄。",
+  "evidence_check_status": "pass",
+  "verdict_validation_failed": false,
+  "input_tokens": 113353,
+  "synthesis_input_tokens": 8851,
+  "total_elapsed_s": 156.78,
+  "last_turn_input_tokens": 30284
+}
