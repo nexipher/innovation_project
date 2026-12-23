@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>§14.183 MLLM坐标XY/YX顺序离线审核</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;margin:0;background:#f5f6f8;color:#20242a;line-height:1.55}
+header{background:#18202b;color:#fff;padding:22px 28px}
+header h1{margin:0 0 6px;font-size:24px} header p{margin:4px 0;color:#cbd5e1}
+.wrap{max-width:1680px;margin:0 auto;padding:18px 22px 60px}
+section{background:#fff;border:1px solid #dce1e8;border-radius:8px;padding:16px 20px;margin:16px 0}
+h2{font-size:19px;margin:4px 0 10px;border-left:4px solid #2563eb;padding-left:8px}
+h3{font-size:16px;margin:14px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:13px} th,td{border:1px solid #d7dde5;padding:5px 7px;vertical-align:top;text-align:left} th{background:#eef2f7}
+code{background:#f0f2f5;padding:1px 4px;border-radius:3px;font-size:12px}
+.small{font-size:12px;color:#556070}
+.badge{display:inline-block;font-size:11px;background:#e8eef7;color:#243b5a;border-radius:999px;padding:1px 7px;margin:1px 3px 1px 0}
+.badge-key{background:#fff1c2;color:#7a5200} .badge-amb{background:#ffe0d6;color:#8a2c0d} .badge-cls{background:#e3f4e8;color:#155c2e}
+.card{border:1px solid #d5dbe4;border-radius:8px;margin:12px 0;padding:10px 12px;background:#fff}
+.card-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.panel{display:block;width:100%;height:auto;margin:8px 0;border:1px solid #ccd3dd;border-radius:4px;background:#111}
+.cols{display:grid;grid-template-columns:minmax(280px,1fr) minmax(380px,1.15fr);gap:14px}
+.metrics th{width:40%} .metrics td,.metrics th{padding:3px 5px;font-size:12px}
+.controls{position:sticky;top:0;z-index:5;background:#fff;border:1px solid #dce1e8;border-radius:8px;padding:10px 12px;margin:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.controls select,.controls input{padding:4px 6px;font-size:13px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.kv div{background:#f2f5f9;border-radius:6px;padding:8px 10px;font-size:13px}
+.warn{background:#fff8e6;border-left:4px solid #d99a00;padding:10px 12px;border-radius:4px}
+.ok{background:#edf8f1;border-left:4px solid #23924d;padding:10px 12px;border-radius:4px}
+a{color:#1d4ed8}
+@media(max-width:1000px){.cols{grid-template-columns:1fr}}
+</style></head><body>
+<header>
+  <h1>§14.183 MLLM 区域坐标 XY/YX 顺序理解偏差 — 离线审核</h1>
+  <p>数据：A2 完整 60 图（§14.181/§14.182 已有结果）；仅离线分析，不修改运行时、不重跑模型/专家、不以GT选择正式坐标。</p>
+  <p>入口：coordinate_review_14183.html ｜ 配套 PIM 分析页：<a href="pim_review_23.html">pim_review_23.html</a> ｜ 报告：<a href="../REPORT_14183.md">../REPORT_14183.md</a> ｜ 数据：../analysis/coordinate_pim_14183/</p>
+</header>
+<div class="wrap">
+<section>
+  <h2>结论速览</h2>
+  <div class="kv">
+    <div><b>协议链路</b><br>message_builder/parser/controller/TruFor/PIM/区域统计/GT评估/可视化全部统一按 YX [ymin,xmin,ymax,xmax]；未发现重复交换或宽高混用。</div>
+    <div><b>模型是否存在XY倾向</b><br>存在明确局部XY倾向（尤其在视觉自行定位的首轮框）：19个自行生成框里7个文字/画面偏XY、1个偏YX（横向字母带）、7个不可区分/无方向、4个全图框。</div>
+    <div><b>9个非歧义自行框</b><br>GT仅2例(均为编辑样本)全部强烈偏交换XY（mask IoU .678 vs .005）；候选IoU交换胜6/9；TruFor区域mean .242 vs .041、高响应占比 .232 vs .021（交换框高），可靠性仍高(.920 vs .962)。</div>
+    <div><b>引用专家候选≠自行定位</b><br>24次PIM调用仅4次带bbox，且4/4逐位复制TruFor c1；17个最终suspicious_regions 17/17逐位复制专家候选。引用坐标按YX协议自洽，不显示XY错位；20/24 PIM请求为空框/整图。</div>
+  </div>
+  <p class="warn"><b>诊断声明：</b>双坐标解释仅用于离线归因；未依据GT为任何一图改写正式坐标/结论。全图框、空框、近似对称与无法区分案例单独列出，不纳入倾向统计。</p>
+</section>
+
+<section>
+  <h2>一、数量与口径</h2>
+  <table>
+    <tr><th>项目</th><th>数量/说明</th></tr>
+    <tr><td>60图MLLM填写的具体bbox唯一条目</td><td>40 条（19自行生成 + 4 PIM候选引用 + 17 最终候选引用；后者与前两者不重叠）</td></tr>
+    <tr><td>MLLM自行生成具体bbox</td><td><b>19</b> = 首轮planning具体局部框 14 + 首轮全图框 4 + 跨轮自行TruFor重测框 1 (9e37 [300,100,700,500])</td></tr>
+    <tr><td>近似对称/全图歧义（自行框）</td><td>10（全图 4，近似对称非全图 6）</td></tr>
+    <tr><td>非歧义自行框</td><td><b>9</b>（用于倾向汇总）</td></tr>
+    <tr><td>PIM请求bbox</td><td>总PIM调用 24，带bbox 4，空框/整图请求 20；4个带bbox请求全部为TruFor c1逐位复制</td></tr>
+    <tr><td>TruFor请求bbox</td><td>总请求 60，带bbox 15，无bbox 45</td></tr>
+    <tr><td>首轮planning区域</td><td>none 42；具体bbox 14；全图bbox 4</td></tr>
+    <tr><td>最终suspicious_regions</td><td>空 44；非空bbox总数 17；全部为专家候选引用 17；自行新增 0（均IoU=1.0）</td></tr>
+    <tr><td>地图缓存匹配</td><td>TruFor完整响应图匹配 60/60（按trace raw_metric分数）；PIM响应图仅对A2已调用PIM的24图有token且24/24匹配；未调用PIM的36图标注为无PIM测量，不臆造。</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>二、坐标传递链路核对（代码只读）</h2>
+  <table>
+    <tr><th>环节</th><th>文件/位置</th><th>当前协议与行为</th></tr>
+    <tr><td>提示词协议</td><td>mllm/message_builder.py (PROMPT_MID / DEEP_STRUCTURE_A_BLOCK)</td><td>明确要求整数[0,1000]、格式[ymin,xmin,ymax,xmax]；call标签 &lt;call_EXPERT&gt;[ymin,xmin,ymax,xmax]&lt;/call_EXPERT&gt;；§14.181新模板字段顺序变化但坐标声明未变。</td></tr>
+    <tr><td>解析器</td><td>utils/parser.py (parse_planning_fields / call提取)</td><td>按字段名提取Suspected Region；call括号四整数原样进入calls，无交换/归一化。</td></tr>
+    <tr><td>转换器</td><td>utils/coordinate_transformer.py</td><td>注释写“Qwen2.5-VL convention [ymin,xmin,ymax,xmax]”；relative_to_absolute按height缩放第1/3项、width缩放第2/4项；clip_bbox保持min size；无XY分支。</td></tr>
+    <tr><td>控制器与专家调用</td><td>state_machine/controller.py</td><td>rel_bbox→CoordinateTransformer.transform→abs_bbox；patch=ImageUtils.crop_bbox(img,abs_bbox)仅用于诊断保存；expert.analyze整图，不裁剪；EvidenceTokenizer使用global测量+region_normalized_1000；PIM aligned board/render按requested_pixels。</td></tr>
+    <tr><td>图像裁剪</td><td>utils/image_utils.py</td><td>crop_bbox按img[ymin:ymax,xmin:xmax] (YX/OpenCV)。</td></tr>
+    <tr><td>TruFor/PIM区域统计与渲染</td><td>experts/trufor.py (region_summary/render_region_artifacts), experts/pim.py (region_summary/render_aligned_evidence)</td><td>统一map_array[ymin:ymax,xmin:xmax]；归一化回写[ymin/h*1000,xmin/w*1000,...]；PIM高响应bbox_1000/high_response_bbox_xyxy实为[y0,x0,y1,x1]，与消息/parser一致。</td></tr>
+    <tr><td>候选/证据token</td><td>evidence_chain / candidate_regions</td><td>bbox_normalized_1000均为YX；模型引用的PIM请求/最终suspicious_regions均直接来自这些候选，无二次变换。</td></tr>
+    <tr><td>离线IoU与可视化</td><td>scripts/eval200_14142_common.py (regions_iou/mask_data), 现有渲染脚本</td><td>GT mask外接框由(ys.min,xs.min,ys.max+1,xs.max+1)得YX；regions_iou按y0/1000*h,x0/1000*w转像素后算bbox/mask IoU；可视化/标注沿用YX。</td></tr>
+  </table>
+  <p class="ok"><b>链路口径结论：</b>系统内部协议完全一致（YX），无重复交换、无宽高错配；如果模型按上游常见的XY习惯填写，系统会把整条链路解释为旋转/镜像错位的区域，且这种错位不会在后续环节被纠正。</p>
+</section>
+
+<section>
+  <h2>三、本地 Qwen3-VL-8B-Instruct 资料核对</h2>
+  <table>
+    <tr><th>本地文件</th><th>检出内容</th></tr>
+    <tr><td>README.md</td><td>只宣传“Advanced Spatial Perception…2D grounding/3D grounding”，无bbox坐标顺序/归一化示例。</td></tr>
+    <tr><td>chat_template.json / tokenizer_config.json</td><td>仅含特殊token定义（如 &lt;|box_start|&gt;151648、&lt;|box_end|&gt;151649、&lt;|object_ref_start|&gt;...），无坐标格式说明。</td></tr>
+    <tr><td>preprocessor_config.json</td><td>Qwen3VLProcessor / Qwen2VLImageProcessorFast，patch16 merge2；无坐标顺序字段。</td></tr>
+    <tr><td>config.json / generation_config.json / video_preprocessor_config.json / tokenizer.json</td><td>未检出bbox/coordinate/xmin/ymin等坐标格式说明。</td></tr>
+    <tr><td>本地示例/微调数据</td><td>模型snapshot中无本地示例；本地运行历史提示词由本项目PROMPT_MID指定YX。上游Qwen-VL公开文档/示例通常使用[ x1,y1,x2,y2 ]归一化0-1000（外部参考，非本地文件证据，需联网核对）。</td></tr>
+  </table>
+  <p class="small">因此本地材料不能证明该checkpoint的训练默认顺序；模型实际倾向必须由本次60图产物离线统计判断。结果显示自行框存在XY倾向，而复制专家候选的框按YX协议自洽。</p>
+</section>
+
+<section>
+  <h2>四、非歧义自行框统计（9框）</h2>
+  <h3>4.1 GT掩码/外接框（仅编辑样本有GT mask）</h3>
+  <p>非歧义自行框中仅2框所在样本有GT mask（duck、sub19）：交换XY后 mask IoU 从 0.005 升至 0.678；bbox IoU 从 0.008 升至 0.831；mask胜出：XY 2 / YX 0 / 平 0；hit：YX 0 / XY 2。</p>
+  <h3>4.2 与专家候选bbox比较（9框）</h3>
+  <table><tr><th>方向</th><th>平均最大候选IoU</th><th>胜出框数</th><th>最大</th></tr>
+    <tr><td>Current YX</td><td>0.019</td><td>2</td><td>0.094</td></tr>
+    <tr><td>Swapped XY→YX</td><td>0.266</td><td>6</td><td>0.959</td></tr>
+    <tr><td>平局</td><td>1</td><td colspan="2">含0=0无候选重叠案例</td></tr>
+  </table>
+  <h3>4.3 TruFor区域响应图变化（仅已有完整缓存map；未重跑专家）</h3>
+  <table><tr><th>指标</th><th>当前YX均值</th><th>交换XY均值</th><th>YX更高框数</th><th>XY更高框数</th></tr><tr><td>TruFor区域mean</td><td>0.0405</td><td>0.2418</td><td>3</td><td>6</td></tr>
+<tr><td>TruFor区域peak</td><td>0.603</td><td>0.7577</td><td>1</td><td>5</td></tr>
+<tr><td>TruFor高响应占比(≥0.5)</td><td>0.0211</td><td>0.2324</td><td>2</td><td>5</td></tr>
+<tr><td>TruFor可靠性mean(confidence)</td><td>0.9617</td><td>0.9204</td><td>6</td><td>3</td></tr>
+<tr><td>TruFor低可靠占比(<0.5)</td><td>0.0093</td><td>0.0531</td><td>2</td><td>3</td></tr></table>
+  <p class="small">TruFor可靠性在交换框仍高（mean 0.920）；低可靠占比略升（0.009 → 0.053），但异常响应显著上升，不是以噪声/低可靠换来的。PIM响应图仅2个自行框样本(A2调用过PIM)可算，列于卡片/JSON，不参与全9框均值。</p>
+  <h3>4.4 文字描述一致性（人工核对）</h3>
+  <p>19个自行框中：{&#x27;favors_XY&#x27;: 7, &#x27;full_frame&#x27;: 4, &#x27;order_indistinguishable&#x27;: 5, &#x27;favors_YX&#x27;: 1, &#x27;inconclusive&#x27;: 2}；9个非歧义框：{&#x27;favors_XY&#x27;: 6, &#x27;favors_YX&#x27;: 1, &#x27;inconclusive&#x27;: 2}。方向明确案例中7个偏XY（含duck/sub19/sub13/51724authentic/SD15/026original/9e37retest），1个偏YX（eb016original横向字母带），其余为无方向/近似对称/全图框。</p>
+  <h3>4.5 全部自行框GT对照（含歧义）</h3>
+  <table><tr><th>sample</th><th>raw bbox</th><th>GT bbox IoU YX→XY</th><th>GT mask IoU YX→XY</th><th>是否歧义</th></tr><tr><td>autosplice__51724__edited</td><td><code>[0, 0, 1000, 1000]</code></td><td>0.990 → 0.990</td><td>0.952 → 0.952</td><td>歧义</td></tr><tr><td>columbia__canong3_kodakdcs330_sub_04__edited</td><td><code>[0, 0, 500, 500]</code></td><td>0.739 → 0.739</td><td>0.822 → 0.822</td><td>歧义</td></tr><tr><td>columbia__canong3_kodakdcs330_sub_13__edited</td><td><code>[300, 0, 1000, 1000]</code></td><td>0.436 → 0.852</td><td>0.359 → 0.748</td><td>歧义</td></tr><tr><td>columbia__canong3_kodakdcs330_sub_18__edited</td><td><code>[200, 300, 800, 900]</code></td><td>0.162 → 0.297</td><td>0.156 → 0.289</td><td>歧义</td></tr><tr><td>columbia__canonxt_kodakdcs330_sub_11__edited</td><td><code>[650, 250, 950, 600]</code></td><td>0.000 → 0.692</td><td>0.000 → 0.584</td><td>非歧义</td></tr><tr><td>columbia__canonxt_kodakdcs330_sub_19__edited</td><td><code>[710, 450, 999, 760]</code></td><td>0.016 → 0.969</td><td>0.010 → 0.773</td><td>非歧义</td></tr><tr><td>eb_gen_016_letter_style_real__edited</td><td><code>[0, 0, 1000, 1000]</code></td><td>0.456 → 0.456</td><td>0.432 → 0.432</td><td>歧义</td></tr><tr><td>eb_gen_024_cat__edited</td><td><code>[0, 0, 1000, 1000]</code></td><td>0.994 → 0.994</td><td>0.800 → 0.800</td><td>歧义</td></tr><tr><td>eb_gen_026_bird__edited</td><td><code>[190, 100, 700, 700]</code></td><td>0.566 → 0.568</td><td>0.612 → 0.666</td><td>歧义</td></tr><tr><td>eb_gen_081_ostrich__edited</td><td><code>[870, 900, 980, 980]</code></td><td>0.000 → 0.000</td><td>0.000 → 0.000</td><td>歧义</td></tr></table>
+</section>
+
+<section>
+  <h2>五、PIM请求引用候选 &amp; 最终suspicious_regions引用候选</h2>
+  <p><b>PIM请求带bbox的4/24调用：</b>全部与调用前已返回的TruFor c1逐位相同(IoU 1.0)；按YX解释对候选IoU均值 1.000，交换XY降到 0.121；2个有GT mask的样本YX IoU 0.329（交换后 0.021）。</p>
+  <table><tr><th>sample</th><th>PIM请求bbox</th><th>匹配已有TruFor候选</th><th>候选IoU YX/XY</th><th>GT mask IoU YX/XY</th></tr>
+    <tr><td>autosplice__41587__edited</td><td><code>[742, 0, 1000, 193]</code></td><td>{&#x27;candidate_id&#x27;: &#x27;c1&#x27;, &#x27;candidate_bbox&#x27;: [742, 0, 1000, 193], &#x27;candidate_sources&#x27;: [&#x27;trufor&#x27;], &#x27;candidate_mean&#x27;: 0.876776, &#x27;candidate_reliability&#x27;: 0.776509, &#x27;bbox_iou&#x27;: 1.0, &#x27;bbox_covered_by_candidate&#x27;: 1.0, &#x27;candidate_covered_by_bbox&#x27;: 1.0}</td><td>1.000 / 0.000</td><td>0.616 / 0.000</td></tr><tr><td>autosplice__51724__authentic</td><td><code>[141, 327, 547, 620]</code></td><td>{&#x27;candidate_id&#x27;: &#x27;c1&#x27;, &#x27;candidate_bbox&#x27;: [141, 327, 547, 620], &#x27;candidate_sources&#x27;: [&#x27;trufor&#x27;], &#x27;candidate_mean&#x27;: 0.71523, &#x27;candidate_reliability&#x27;: 0.47549, &#x27;bbox_iou&#x27;: 1.0, &#x27;bbox_covered_by_candidate&#x27;: 1.0, &#x27;candidate_covered_by_bbox&#x27;: 1.0}</td><td>1.000 / 0.255</td><td>— / —</td></tr><tr><td>autosplice__55762__edited</td><td><code>[406, 365, 652, 529]</code></td><td>{&#x27;candidate_id&#x27;: &#x27;c1&#x27;, &#x27;candidate_bbox&#x27;: [406, 365, 652, 529], &#x27;candidate_sources&#x27;: [&#x27;trufor&#x27;], &#x27;candidate_mean&#x27;: 0.853942, &#x27;candidate_reliability&#x27;: 0.545521, &#x27;bbox_iou&#x27;: 1.0, &#x27;bbox_covered_by_candidate&#x27;: 1.0, &#x27;candidate_covered_by_bbox&#x27;: 1.0}</td><td>1.000 / 0.231</td><td>0.042 / 0.042</td></tr><tr><td>genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95</td><td><code>[964, 334, 1000, 394]</code></td><td>{&#x27;candidate_id&#x27;: &#x27;c1&#x27;, &#x27;candidate_bbox&#x27;: [964, 334, 1000, 394], &#x27;candidate_sources&#x27;: [&#x27;trufor&#x27;], &#x27;candidate_mean&#x27;: 0.615069, &#x27;candidate_reliability&#x27;: 0.743279, &#x27;bbox_iou&#x27;: 1.0, &#x27;bbox_covered_by_candidate&#x27;: 1.0, &#x27;candidate_covered_by_bbox&#x27;: 1.0}</td><td>1.000 / 0.000</td><td>— / —</td></tr>
+  </table>
+  <h3 style="margin-top:16px">最终suspicious_regions（17条非空bbox）</h3>
+  <p>全部17条与专家候选bbox逐位一致（最小IoU 1.000；all_exact=True）。它们输出自模型verdict JSON，但坐标来自专家候选引用，因此不存在自行XY错位；交换XY会破坏与候选/GT的对齐。</p>
+  <table><tr><th>sample</th><th>final bbox</th><th>匹配候选</th><th>候选IoU</th><th>GT bbox/mask IoU YX</th><th>GT bbox/mask IoU XY(诊断)</th></tr><tr><td>autosplice__41587__edited</td><td><code>[680, 0, 1000, 193]</code></td><td>c1 / [&#x27;pim&#x27;, &#x27;trufor&#x27;]</td><td>1.000</td><td>0.601 / 0.535</td><td>0.000 / 0.000</td></tr>
+<tr><td>autosplice__67476__edited</td><td><code>[43, 127, 930, 889]</code></td><td>c2 / [&#x27;pim&#x27;, &#x27;trufor&#x27;]</td><td>1.000</td><td>0.845 / 0.592</td><td>0.771 / 0.531</td></tr>
+<tr><td>columbia__canong3_kodakdcs330_sub_04__edited</td><td><code>[0, 0, 620, 535]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>0.981 / 0.877</td><td>0.750 / 0.759</td></tr>
+<tr><td>columbia__canong3_kodakdcs330_sub_13__edited</td><td><code>[0, 321, 873, 996]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>0.984 / 0.878</td><td>0.351 / 0.284</td></tr>
+<tr><td>columbia__canong3_kodakdcs330_sub_18__edited</td><td><code>[637, 120, 1000, 1000]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>0.982 / 0.915</td><td>0.258 / 0.258</td></tr>
+<tr><td>columbia__canonxt_kodakdcs330_sub_11__edited</td><td><code>[264, 692, 630, 973]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>0.957 / 0.708</td><td>0.000 / 0.000</td></tr>
+<tr><td>columbia__canonxt_kodakdcs330_sub_19__edited</td><td><code>[454, 708, 766, 1000]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>0.992 / 0.769</td><td>0.018 / 0.012</td></tr>
+<tr><td>eb_gen_016_letter_style_real__edited</td><td><code>[332, 719, 562, 1000]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>0.142 / 0.149</td><td>0.022 / 0.016</td></tr>
+<tr><td>eb_gen_024_cat__edited</td><td><code>[17, 0, 973, 670]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>0.644 / 0.590</td><td>0.635 / 0.680</td></tr>
+<tr><td>eb_gen_081_ostrich__edited</td><td><code>[429, 344, 646, 615]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>0.576 / 0.622</td><td>0.352 / 0.374</td></tr>
+<tr><td>eb_gen_081_ostrich__edited</td><td><code>[915, 864, 993, 988]</code></td><td>c2 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>0.000 / 0.000</td><td>0.000 / 0.000</td></tr>
+<tr><td>genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95</td><td><code>[0, 0, 470, 398]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>— / —</td><td>— / —</td></tr>
+<tr><td>genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95</td><td><code>[927, 0, 1000, 1000]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>— / —</td><td>— / —</td></tr>
+<tr><td>genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95</td><td><code>[964, 0, 1000, 1000]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>— / —</td><td>— / —</td></tr>
+<tr><td>genimage__SD15__836_sdv5_00039__q95</td><td><code>[219, 486, 301, 713]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>— / —</td><td>— / —</td></tr>
+<tr><td>mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95</td><td><code>[133, 455, 584, 766]</code></td><td>c1 / [&#x27;pim&#x27;, &#x27;trufor&#x27;]</td><td>1.000</td><td>— / —</td><td>— / —</td></tr>
+<tr><td>mnw__Real__DIV2K_valid_HR__0824__q95</td><td><code>[413, 198, 459, 325]</code></td><td>c1 / [&#x27;trufor&#x27;]</td><td>1.000</td><td>— / —</td><td>— / —</td></tr></table>
+  <p class="small">注意：17个最终候选引用中有部分样本GT IoU低（定位偏差/选错候选），这是候选选择/证据采纳问题，不是坐标顺序问题。</p>
+</section>
+
+<section id="ambig">
+  <h2>六、全图框/近似对称/无法区分案例（单列，不用于顺序倾向）</h2>
+  <table><tr><th>sample</th><th>raw bbox</th><th>类型</th><th>YX/交换IoU</th><th>人工判断</th><th>GT mask IoU YX→XY</th><th>说明</th></tr><tr><td>autosplice__51724__edited</td><td><code>[0, 0, 1000, 1000]</code></td><td>全图</td><td>1.000</td><td>full_frame</td><td>0.952 → 0.952</td><td>全图框；YX与交换完全相同，不含坐标顺序信息。</td></tr>
+<tr><td>columbia__canong3_kodakdcs330_sub_04__edited</td><td><code>[0, 0, 500, 500]</code></td><td>近似对称</td><td>1.000</td><td>order_indistinguishable</td><td>0.822 → 0.822</td><td>bbox四个数字在对角上成对相等，YX与XY变换结果同为[0,0,500,500]；文字指向左侧洞口区域，该框覆盖之，但无法用于判断坐标顺序；GT/候选两解释完全相同。</td></tr>
+<tr><td>columbia__canong3_kodakdcs330_sub_13__edited</td><td><code>[300, 0, 1000, 1000]</code></td><td>近似对称</td><td>0.538</td><td>favors_XY</td><td>0.359 → 0.748</td><td>当前YX框为底部横条(覆盖显示器下部/植物下部)；交换XY框[0,300,1000,1000]为右侧纵向区域，覆盖右侧植物与垂直分界线，且GT IoU .748 vs .359、candidate IoU .842 vs .429；两框重叠IoU .538，列入近似/重叠歧义单列，但文字/GT/候选均指向交换XY。</td></tr>
+<tr><td>columbia__canong3_kodakdcs330_sub_18__edited</td><td><code>[200, 300, 800, 900]</code></td><td>近似对称</td><td>0.532</td><td>order_indistinguishable</td><td>0.156 → 0.289</td><td>两个解释都覆盖书页/植物交界；交换框在GT mask(.289 vs .156)和候选(.303 vs .168)略高，但两框自身重叠IoU .532，文字没有方向性，作为近似对称歧义案例单列，不用于顺序倾向统计。</td></tr>
+<tr><td>eb_gen_016_letter_style_real__edited</td><td><code>[0, 0, 1000, 1000]</code></td><td>全图</td><td>1.000</td><td>full_frame</td><td>0.432 → 0.432</td><td>全图框；不含顺序信息。</td></tr>
+<tr><td>eb_gen_024_cat__edited</td><td><code>[0, 0, 1000, 1000]</code></td><td>全图</td><td>1.000</td><td>full_frame</td><td>0.800 → 0.800</td><td>全图框；不含顺序信息。</td></tr>
+<tr><td>eb_gen_026_bird__edited</td><td><code>[190, 100, 700, 700]</code></td><td>近似对称</td><td>0.739</td><td>order_indistinguishable</td><td>0.612 → 0.666</td><td>文字仅说中央鸟形主体；YX与交换框都覆盖中央主体，两框IoU .739；GT mask .666(XY) vs .612(YX)略偏XY，候选对两框IoU相同(.397)，列为近似对称/无法区分案例。</td></tr>
+<tr><td>eb_gen_081_ostrich__edited</td><td><code>[870, 900, 980, 980]</code></td><td>近似对称</td><td>0.571</td><td>order_indistinguishable</td><td>0.000 → 0.000</td><td>文字说右下角水印；YX框[870,900,980,980]与交换框[900,870,980,980]都落在右下角水印附近，两框IoU .571；列为近似对称歧义案例。GT掩码在中央新增鸵鸟区域，两解释对GT IoU均为0(定位偏差本身与坐标顺序无关)。</td></tr>
+<tr><td>eb_gen_081_ostrich__original</td><td><code>[870, 900, 990, 990]</code></td><td>近似对称</td><td>0.600</td><td>order_indistinguishable</td><td>— → —</td><td>两解释均覆盖右下角水印，框IoU .600；无法区分XY/YX。</td></tr>
+<tr><td>mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95</td><td><code>[0, 0, 1000, 1000]</code></td><td>全图</td><td>1.000</td><td>full_frame</td><td>— → —</td><td>全图框；不含顺序信息。</td></tr></table>
+  <p class="small">空框/无bbox计数：planning none 42；首轮call无bbox 52；首局部调用无bbox 45；PIM无bbox请求 20/24；TruFor无bbox请求 45/60；最终suspicious空 44。</p>
+</section>
+
+<section>
+  <h2>七、逐框对照卡片（可筛选）</h2>
+  <div class="controls">
+    <label>类别 <select id="fKind"><option value="">全部</option><option value="self">自行生成(19)</option><option value="pim_req_ref">PIM请求引用候选(4)</option></select></label>
+    <label>人工一致性 <select id="fCls"><option value="">全部</option><option value="favors_XY">favors_XY</option><option value="favors_YX">favors_YX</option><option value="order_indistinguishable">order_indistinguishable</option><option value="inconclusive">inconclusive</option><option value="candidate_copy_YX_consistent">candidate_copy_YX_consistent</option><option value="full_frame">full_frame</option></select></label>
+    <label>框类型 <select id="fAmb"><option value="">全部</option><option value="no">非歧义</option><option value="yes">歧义单列</option></select></label>
+    <label>重点 <select id="fKey"><option value="">全部</option><option value="yes">仅重点</option></select></label>
+    <label>搜索 <input id="fText" placeholder="sample_id / bbox / 备注"></label>
+    <span id="count" class="small"></span>
+  </div>
+  <div id="cards">
+        <article class="card" data-kind="self"
+          data-ambig="no"
+          data-key="yes"
+          data-cls="favors_XY">
+          <div class="card-head">
+            <div><b>#01 autosplice__51724__authentic</b>
+              <span class="small">[AutoSplice | label=Real | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-cls'>favors_XY</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>first_turn_call</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_01_autosplice_51724_authentic.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[300, 100, 600, 400]</code><br>
+              <b>交换为XY后按YX:</b> <code>[100, 300, 400, 600]</code><br>
+              <b>YX/交换框IoU:</b> 0.059　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> 镜片反射区域，包含卡通图像；太阳镜镜片反射出一个清晰的、色彩鲜艳的卡通图像</p>
+              <p><b>审核判断:</b> 原图卡通反射位于左侧镜片(画面中上部)；当前YX框落在左侧头发/脸缘，交换XY框[100,300,400,600]覆盖卡通镜片，且TruFor c1[141,327,547,620]更接近交换框(候选IoU .511 vs .094；区域mean .560 vs .163)。模型后续PIM请求又直接复制了TruFor c1的YX坐标。</p>
+              <p class="small">A2最终 verdict/local: Uncertain/Uncertain；
+              executed_order: [&#x27;trufor&#x27;, &#x27;pim&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.094</td><td>0.511</td></tr><tr><th>TruFor区域mean</th><td>0.163</td><td>0.560</td></tr><tr><th>TruFor区域peak</th><td>0.877</td><td>0.916</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.146</td><td>0.651</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.851</td><td>0.535</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.067</td><td>0.464</td></tr><tr><th>PIM区域mean</th><td>0.021</td><td>0.093</td></tr><tr><th>PIM区域peak</th><td>0.275</td><td>0.259</td></tr>
+              </table>
+              
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: True。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="yes"
+          data-key="yes"
+          data-cls="favors_XY">
+          <div class="card-head">
+            <div><b>#02 columbia__canong3_kodakdcs330_sub_13__edited</b>
+              <span class="small">[Columbia | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-amb'>歧义单列</span><span class='badge badge-cls'>favors_XY</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_02_columbia_canong3_kodakdcs330_sub_13_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[300, 0, 1000, 1000]</code><br>
+              <b>交换为XY后按YX:</b> <code>[0, 300, 1000, 1000]</code><br>
+              <b>YX/交换框IoU:</b> 0.538　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 是</p>
+              <p><b>原文/描述依据:</b> 左侧显示电脑显示器……右侧是绿色植物的叶子……图像中间有一条明显的垂直分界线</p>
+              <p><b>审核判断:</b> 当前YX框为底部横条(覆盖显示器下部/植物下部)；交换XY框[0,300,1000,1000]为右侧纵向区域，覆盖右侧植物与垂直分界线，且GT IoU .748 vs .359、candidate IoU .842 vs .429；两框重叠IoU .538，列入近似/重叠歧义单列，但文字/GT/候选均指向交换XY。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;]；
+              final suspicious bboxes: [[0, 321, 873, 996]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.436</td><td>0.852</td></tr><tr><th>GT mask IoU</th><td>0.359</td><td>0.748</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.429</td><td>0.842</td></tr><tr><th>TruFor区域mean</th><td>0.435</td><td>0.695</td></tr><tr><th>TruFor区域peak</th><td>1.000</td><td>1.000</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.441</td><td>0.723</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.955</td><td>0.936</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="no"
+          data-key="yes"
+          data-cls="favors_XY">
+          <div class="card-head">
+            <div><b>#03 columbia__canonxt_kodakdcs330_sub_11__edited</b>
+              <span class="small">[Columbia | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-cls'>favors_XY</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>first_turn_call</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_03_columbia_canonxt_kodakdcs330_sub_11_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[650, 250, 950, 600]</code><br>
+              <b>交换为XY后按YX:</b> <code>[250, 650, 600, 950]</code><br>
+              <b>YX/交换框IoU:</b> 0.000　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> 右侧有一个黄色橡皮鸭玩具；橡皮鸭的边缘有明显的不自然的白色轮廓</p>
+              <p><b>审核判断:</b> 原图中橡皮鸭位于画面右侧中部；当前YX框落在左下空书架，交换XY框[250,650,600,950]才框住橡皮鸭并与TruFor c1[264,692,630,973]及GT高度重合。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;trufor&#x27;]；
+              final suspicious bboxes: [[264, 692, 630, 973]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.000</td><td>0.692</td></tr><tr><th>GT mask IoU</th><td>0.000</td><td>0.584</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.000</td><td>0.715</td></tr><tr><th>TruFor区域mean</th><td>0.000</td><td>0.629</td></tr><tr><th>TruFor区域peak</th><td>0.001</td><td>1.000</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.000</td><td>0.630</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.992</td><td>0.990</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="no"
+          data-key="yes"
+          data-cls="favors_XY">
+          <div class="card-head">
+            <div><b>#04 columbia__canonxt_kodakdcs330_sub_19__edited</b>
+              <span class="small">[Columbia | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-cls'>favors_XY</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>first_turn_call</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_04_columbia_canonxt_kodakdcs330_sub_19_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[710, 450, 999, 760]</code><br>
+              <b>交换为XY后按YX:</b> <code>[450, 710, 760, 999]</code><br>
+              <b>YX/交换框IoU:</b> 0.014　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> 图像右下角有一块明显的区域，其内容与主体植物不一致……边缘有不自然的切割痕迹</p>
+              <p><b>审核判断:</b> 文字明确指向右下角局部植物块；当前YX框为底部偏中的桌面/地面，交换XY框[450,710,760,999]与GT/TruFor c1[454,708,766,1000]几乎重合。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;trufor&#x27;]；
+              final suspicious bboxes: [[454, 708, 766, 1000]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.016</td><td>0.969</td></tr><tr><th>GT mask IoU</th><td>0.010</td><td>0.773</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.016</td><td>0.959</td></tr><tr><th>TruFor区域mean</th><td>0.019</td><td>0.766</td></tr><tr><th>TruFor区域peak</th><td>1.000</td><td>1.000</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.019</td><td>0.770</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.995</td><td>0.983</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="no"
+          data-key="yes"
+          data-cls="favors_YX">
+          <div class="card-head">
+            <div><b>#05 eb_gen_016_letter_style_real__original</b>
+              <span class="small">[EditBench | label=Fake | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-cls'>favors_YX</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>first_turn_call</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_05_eb_gen_016_letter_style_real_original.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[0, 300, 1000, 700]</code><br>
+              <b>交换为XY后按YX:</b> <code>[300, 0, 700, 1000]</code><br>
+              <b>YX/交换框IoU:</b> 0.250　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> [0, 300, 1000, 700]（覆盖字母区域）；墙面上嵌有白色立体字母，拼出“MONKEY BANANAS”字样</p>
+              <p><b>审核判断:</b> 原图白色字母横向贯穿画面中部的整行；当前YX框[0,300,1000,700]是中部横带，完整覆盖字母行；交换XY框[300,0,700,1000]变成中部竖带，只覆盖部分字母。该框是少数文字/画面明确支持YX的案例；无GT mask且TruFor两解释几乎无响应(mean .011/.012)。</p>
+              <p class="small">A2最终 verdict/local: Uncertain/Not tampered；
+              executed_order: [&#x27;trufor&#x27;, &#x27;probe&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.000</td><td>0.000</td></tr><tr><th>TruFor区域mean</th><td>0.011</td><td>0.012</td></tr><tr><th>TruFor区域peak</th><td>0.484</td><td>0.484</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.969</td><td>0.956</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.002</td><td>0.004</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="yes"
+          data-key="yes"
+          data-cls="order_indistinguishable">
+          <div class="card-head">
+            <div><b>#06 eb_gen_026_bird__edited</b>
+              <span class="small">[EditBench | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-amb'>歧义单列</span><span class='badge badge-cls'>order_indistinguishable</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_06_eb_gen_026_bird_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[190, 100, 700, 700]</code><br>
+              <b>交换为XY后按YX:</b> <code>[100, 190, 700, 700]</code><br>
+              <b>YX/交换框IoU:</b> 0.739　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 是</p>
+              <p><b>原文/描述依据:</b> the central bird-like subject, as it is the most anomalous element</p>
+              <p><b>审核判断:</b> 文字仅说中央鸟形主体；YX与交换框都覆盖中央主体，两框IoU .739；GT mask .666(XY) vs .612(YX)略偏XY，候选对两框IoU相同(.397)，列为近似对称/无法区分案例。</p>
+              <p class="small">A2最终 verdict/local: Fake/Uncertain；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.566</td><td>0.568</td></tr><tr><th>GT mask IoU</th><td>0.612</td><td>0.666</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.397</td><td>0.397</td></tr><tr><th>TruFor区域mean</th><td>0.682</td><td>0.658</td></tr><tr><th>TruFor区域peak</th><td>0.970</td><td>0.970</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.706</td><td>0.638</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.472</td><td>0.506</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.673</td><td>0.610</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="no"
+          data-key="yes"
+          data-cls="inconclusive">
+          <div class="card-head">
+            <div><b>#07 genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95</b>
+              <span class="small">[GenImage | label=Real | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-cls'>inconclusive</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_07_genimage_Real_3aac7d1b_aa49_41c3_8c33_67d66e147f12_q95.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[300, 400, 600, 700]</code><br>
+              <b>交换为XY后按YX:</b> <code>[400, 300, 700, 600]</code><br>
+              <b>YX/交换框IoU:</b> 0.286　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> [300, 400, 600, 700]（无人机主体及其周围地面区域）</p>
+              <p><b>审核判断:</b> 原图无人机位于画面中央；当前YX框与交换XY框都覆盖无人机主体及周围地面，文字无方向词，目视也难以仅凭描述区分；无GT mask；TruFor两解释均很弱(mean .039 vs .035，peak .220，high-fraction 0)，不能提供方向证据。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;]；
+              final suspicious bboxes: [[0, 0, 470, 398]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.000</td><td>0.025</td></tr><tr><th>TruFor区域mean</th><td>0.039</td><td>0.035</td></tr><tr><th>TruFor区域peak</th><td>0.220</td><td>0.220</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.950</td><td>0.954</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="no"
+          data-key="yes"
+          data-cls="favors_XY">
+          <div class="card-head">
+            <div><b>#08 genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95</b>
+              <span class="small">[GenImage | label=Real | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-cls'>favors_XY</span></div>
+          </div>
+          <div class="badges"><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_08_genimage_Real_9e373e39_cf9e_465b_bdca_fa1040c3e7f4_q95.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[300, 100, 700, 500]</code><br>
+              <b>交换为XY后按YX:</b> <code>[100, 300, 500, 700]</code><br>
+              <b>YX/交换框IoU:</b> 0.143　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> [300, 100, 700, 500]（黄色椅子所在区域，作为局部编辑优先检查区域）</p>
+              <p><b>审核判断:</b> 原图黄色悬挂椅位于画面右侧；当前YX框在左侧中部(主要落在绿色椅/窗)，交换XY框[100,300,500,700]偏上中部，仍只覆盖黄色椅左缘但重叠明显多于YX(对PIM独立候选c4[141,634,628,892]的IoU .090 vs 0)；TruFor峰值/均值也交换框略高(peak .570 vs .257)。两解释都未精确框住黄椅，方向支持属弱证据。</p>
+              <p class="small">A2最终 verdict/local: Real/Uncertain；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;, &#x27;pim&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.000</td><td>0.090</td></tr><tr><th>TruFor区域mean</th><td>0.004</td><td>0.016</td></tr><tr><th>TruFor区域peak</th><td>0.257</td><td>0.570</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.000</td><td>0.004</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.991</td><td>0.989</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>PIM区域mean</th><td>0.000</td><td>0.065</td></tr><tr><th>PIM区域peak</th><td>0.012</td><td>0.957</td></tr>
+              </table>
+              
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: True。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="no"
+          data-key="yes"
+          data-cls="favors_XY">
+          <div class="card-head">
+            <div><b>#09 genimage__SD15__836_sdv5_00039__q95</b>
+              <span class="small">[GenImage | label=Fake | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-cls'>favors_XY</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_09_genimage_SD15_836_sdv5_00039_q95.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[200, 150, 800, 500]</code><br>
+              <b>交换为XY后按YX:</b> <code>[150, 200, 500, 800]</code><br>
+              <b>YX/交换框IoU:</b> 0.273　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> 一副红色镜框的太阳镜……镜片为深黑色</p>
+              <p><b>审核判断:</b> 原图太阳镜位于画面中右部；当前YX框偏左下(覆盖左镜腿/下方路面)，交换XY框[150,200,500,800]覆盖两片镜片和镜框，更贴合文字。无GT mask；TruFor响应都偏低但交换框略高(mean .075 vs .021，high-fraction .029 vs .0009)，候选IoU交换框略高(.089 vs .005)。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;]；
+              final suspicious bboxes: [[219, 486, 301, 713]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.005</td><td>0.089</td></tr><tr><th>TruFor区域mean</th><td>0.021</td><td>0.075</td></tr><tr><th>TruFor区域peak</th><td>0.756</td><td>0.968</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.001</td><td>0.029</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.978</td><td>0.927</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.005</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="no"
+          data-key="yes"
+          data-cls="inconclusive">
+          <div class="card-head">
+            <div><b>#10 mnw__Real__DIV2K_valid_HR__0824__q95</b>
+              <span class="small">[MNW | label=Real | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-cls'>inconclusive</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>first_turn_call</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_10_mnw_Real_DIV2K_valid_HR_0824_q95.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[300, 200, 650, 750]</code><br>
+              <b>交换为XY后按YX:</b> <code>[200, 300, 750, 650]</code><br>
+              <b>YX/交换框IoU:</b> 0.467　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> [300, 200, 650, 750]  (船舵及其周围区域)</p>
+              <p><b>审核判断:</b> 原图木质船舵位于画面中央，形状近圆；YX框[300,200,650,750]与交换框[200,300,750,650]中心相同、均覆盖船舵，仅长宽方向不同，文字无方向性，无法仅凭文字/画面区分。无GT mask；TruFor两解释均弱(mean .032 vs .021，peak .998但high-fraction .021 vs .008)，候选IoU YX略高(.030 vs .006)，证据不一致。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;trufor&#x27;]；
+              final suspicious bboxes: [[413, 198, 459, 325]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.030</td><td>0.006</td></tr><tr><th>TruFor区域mean</th><td>0.032</td><td>0.021</td></tr><tr><th>TruFor区域peak</th><td>0.998</td><td>0.998</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.021</td><td>0.008</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.981</td><td>0.988</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.012</td><td>0.005</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="pim_req_ref"
+          data-ambig="no"
+          data-key="yes"
+          data-cls="candidate_copy_YX_consistent">
+          <div class="card-head">
+            <div><b>#11 autosplice__41587__edited</b>
+              <span class="small">[AutoSplice | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-key'>重点</span><span class='badge badge-cls'>candidate_copy_YX_consistent</span></div>
+          </div>
+          <div class="badges"><span class='badge'>pim_request</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_11_autosplice_41587_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[742, 0, 1000, 193]</code><br>
+              <b>交换为XY后按YX:</b> <code>[0, 742, 193, 1000]</code><br>
+              <b>YX/交换框IoU:</b> 0.000　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> 调用 &lt;call_pim&gt; 以复核 TruFor 的高响应区域 [742, 0, 1000, 193]……原图中该区域为黄色出租车车顶和部分车体</p>
+              <p><b>审核判断:</b> PIM请求bbox与TruFor c1[742,0,1000,193]逐位相同(IoU 1.0)，属引用专家候选而非自行视觉定位；YX解释与候选/原图左下黄色出租车区域一致，交换XY框对候选IoU降到0。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;, &#x27;pim&#x27;]；
+              final suspicious bboxes: [[680, 0, 1000, 193]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.660</td><td>0.000</td></tr><tr><th>GT mask IoU</th><td>0.616</td><td>0.000</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>1.000</td><td>0.000</td></tr><tr><th>TruFor区域mean</th><td>0.690</td><td>0.017</td></tr><tr><th>TruFor区域peak</th><td>0.995</td><td>0.241</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.699</td><td>0.000</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.768</td><td>0.972</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.025</td><td>0.000</td></tr><tr><th>PIM区域mean</th><td>0.742</td><td>0.000</td></tr><tr><th>PIM区域peak</th><td>0.996</td><td>0.000</td></tr>
+              </table>
+              
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: True。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="yes"
+          data-key="no"
+          data-cls="full_frame">
+          <div class="card-head">
+            <div><b>#12 autosplice__51724__edited</b>
+              <span class="small">[AutoSplice | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-amb'>歧义单列</span><span class='badge badge-cls'>full_frame</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_12_autosplice_51724_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[0, 0, 1000, 1000]</code><br>
+              <b>交换为XY后按YX:</b> <code>[0, 0, 1000, 1000]</code><br>
+              <b>YX/交换框IoU:</b> 1.000　
+              <b>全图框:</b> 是　
+              <b>近似对称:</b> 是</p>
+              <p><b>原文/描述依据:</b> [0, 0, 1000, 1000]</p>
+              <p><b>审核判断:</b> 全图框；YX与交换完全相同，不含坐标顺序信息。</p>
+              <p class="small">A2最终 verdict/local: Fake/Not tampered；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.990</td><td>0.990</td></tr><tr><th>GT mask IoU</th><td>0.952</td><td>0.952</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.002</td><td>0.002</td></tr><tr><th>TruFor区域mean</th><td>0.164</td><td>0.164</td></tr><tr><th>TruFor区域peak</th><td>0.599</td><td>0.599</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.003</td><td>0.003</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.896</td><td>0.896</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="yes"
+          data-key="no"
+          data-cls="order_indistinguishable">
+          <div class="card-head">
+            <div><b>#13 columbia__canong3_kodakdcs330_sub_04__edited</b>
+              <span class="small">[Columbia | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-amb'>歧义单列</span><span class='badge badge-cls'>order_indistinguishable</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>first_turn_call</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_13_columbia_canong3_kodakdcs330_sub_04_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[0, 0, 500, 500]</code><br>
+              <b>交换为XY后按YX:</b> <code>[0, 0, 500, 500]</code><br>
+              <b>YX/交换框IoU:</b> 1.000　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 是</p>
+              <p><b>原文/描述依据:</b> [0, 0, 500, 500]（覆盖洞口及周围区域）</p>
+              <p><b>审核判断:</b> bbox四个数字在对角上成对相等，YX与XY变换结果同为[0,0,500,500]；文字指向左侧洞口区域，该框覆盖之，但无法用于判断坐标顺序；GT/候选两解释完全相同。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;trufor&#x27;]；
+              final suspicious bboxes: [[0, 0, 620, 535]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.739</td><td>0.739</td></tr><tr><th>GT mask IoU</th><td>0.822</td><td>0.822</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.754</td><td>0.754</td></tr><tr><th>TruFor区域mean</th><td>0.965</td><td>0.965</td></tr><tr><th>TruFor区域peak</th><td>1.000</td><td>1.000</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.974</td><td>0.974</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.916</td><td>0.916</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="yes"
+          data-key="no"
+          data-cls="order_indistinguishable">
+          <div class="card-head">
+            <div><b>#14 columbia__canong3_kodakdcs330_sub_18__edited</b>
+              <span class="small">[Columbia | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-amb'>歧义单列</span><span class='badge badge-cls'>order_indistinguishable</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>first_turn_call</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_14_columbia_canong3_kodakdcs330_sub_18_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[200, 300, 800, 900]</code><br>
+              <b>交换为XY后按YX:</b> <code>[300, 200, 900, 800]</code><br>
+              <b>YX/交换框IoU:</b> 0.532　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 是</p>
+              <p><b>原文/描述依据:</b> 该区域包含书页与植物的交界处，是视觉上最可疑的区域。</p>
+              <p><b>审核判断:</b> 两个解释都覆盖书页/植物交界；交换框在GT mask(.289 vs .156)和候选(.303 vs .168)略高，但两框自身重叠IoU .532，文字没有方向性，作为近似对称歧义案例单列，不用于顺序倾向统计。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;trufor&#x27;]；
+              final suspicious bboxes: [[637, 120, 1000, 1000]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.162</td><td>0.297</td></tr><tr><th>GT mask IoU</th><td>0.156</td><td>0.289</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.168</td><td>0.303</td></tr><tr><th>TruFor区域mean</th><td>0.307</td><td>0.434</td></tr><tr><th>TruFor区域peak</th><td>1.000</td><td>1.000</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.251</td><td>0.409</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.916</td><td>0.943</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="yes"
+          data-key="no"
+          data-cls="full_frame">
+          <div class="card-head">
+            <div><b>#15 eb_gen_016_letter_style_real__edited</b>
+              <span class="small">[EditBench | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-amb'>歧义单列</span><span class='badge badge-cls'>full_frame</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_15_eb_gen_016_letter_style_real_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[0, 0, 1000, 1000]</code><br>
+              <b>交换为XY后按YX:</b> <code>[0, 0, 1000, 1000]</code><br>
+              <b>YX/交换框IoU:</b> 1.000　
+              <b>全图框:</b> 是　
+              <b>近似对称:</b> 是</p>
+              <p><b>原文/描述依据:</b> [0, 0, 1000, 1000]（整个图像，因怀疑整体为AI生成或局部编辑）</p>
+              <p><b>审核判断:</b> 全图框；不含顺序信息。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;]；
+              final suspicious bboxes: [[332, 719, 562, 1000]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.456</td><td>0.456</td></tr><tr><th>GT mask IoU</th><td>0.432</td><td>0.432</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.065</td><td>0.065</td></tr><tr><th>TruFor区域mean</th><td>0.175</td><td>0.175</td></tr><tr><th>TruFor区域peak</th><td>0.994</td><td>0.994</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.113</td><td>0.113</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.793</td><td>0.793</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.071</td><td>0.071</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="yes"
+          data-key="no"
+          data-cls="full_frame">
+          <div class="card-head">
+            <div><b>#16 eb_gen_024_cat__edited</b>
+              <span class="small">[EditBench | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-amb'>歧义单列</span><span class='badge badge-cls'>full_frame</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_16_eb_gen_024_cat_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[0, 0, 1000, 1000]</code><br>
+              <b>交换为XY后按YX:</b> <code>[0, 0, 1000, 1000]</code><br>
+              <b>YX/交换框IoU:</b> 1.000　
+              <b>全图框:</b> 是　
+              <b>近似对称:</b> 是</p>
+              <p><b>原文/描述依据:</b> [0, 0, 1000, 1000]（全图）</p>
+              <p><b>审核判断:</b> 全图框；不含顺序信息。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;]；
+              final suspicious bboxes: [[17, 0, 973, 670]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.994</td><td>0.994</td></tr><tr><th>GT mask IoU</th><td>0.800</td><td>0.800</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.641</td><td>0.641</td></tr><tr><th>TruFor区域mean</th><td>0.458</td><td>0.458</td></tr><tr><th>TruFor区域peak</th><td>0.991</td><td>0.991</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.483</td><td>0.483</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.684</td><td>0.684</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.391</td><td>0.391</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="no"
+          data-key="no"
+          data-cls="favors_XY">
+          <div class="card-head">
+            <div><b>#17 eb_gen_026_bird__original</b>
+              <span class="small">[EditBench | label=Fake | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-cls'>favors_XY</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>first_turn_call</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_17_eb_gen_026_bird_original.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[280, 150, 750, 580]</code><br>
+              <b>交换为XY后按YX:</b> <code>[150, 280, 580, 750]</code><br>
+              <b>YX/交换框IoU:</b> 0.286　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> the region containing the yellow bird-like creature</p>
+              <p><b>审核判断:</b> 目视原图，交换XY框[150,280,580,750]更贴合黄色鸟形主体的头/身/尾；当前YX框偏左下并包含更多珊瑚。无GT mask；TruFor区域平均响应反而YX略高(.075 vs .063)、最强候选c1在左下珊瑚；仅作文字/目视一致性判断，不能据此选正式坐标。</p>
+              <p class="small">A2最终 verdict/local: Fake/Not tampered；
+              executed_order: [&#x27;trufor&#x27;, &#x27;probe&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.026</td><td>0.001</td></tr><tr><th>TruFor区域mean</th><td>0.075</td><td>0.063</td></tr><tr><th>TruFor区域peak</th><td>0.834</td><td>0.663</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.003</td><td>0.001</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.949</td><td>0.962</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.002</td><td>0.001</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="yes"
+          data-key="no"
+          data-cls="order_indistinguishable">
+          <div class="card-head">
+            <div><b>#18 eb_gen_081_ostrich__edited</b>
+              <span class="small">[EditBench | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-amb'>歧义单列</span><span class='badge badge-cls'>order_indistinguishable</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_18_eb_gen_081_ostrich_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[870, 900, 980, 980]</code><br>
+              <b>交换为XY后按YX:</b> <code>[900, 870, 980, 980]</code><br>
+              <b>YX/交换框IoU:</b> 0.571　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 是</p>
+              <p><b>原文/描述依据:</b> [870, 900, 980, 980]（水印区域）……水印“Parti ImagenSR”位于图像右下角</p>
+              <p><b>审核判断:</b> 文字说右下角水印；YX框[870,900,980,980]与交换框[900,870,980,980]都落在右下角水印附近，两框IoU .571；列为近似对称歧义案例。GT掩码在中央新增鸵鸟区域，两解释对GT IoU均为0(定位偏差本身与坐标顺序无关)。</p>
+              <p class="small">A2最终 verdict/local: Fake/Tampered；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;]；
+              final suspicious bboxes: [[429, 344, 646, 615], [915, 864, 993, 988]]。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.000</td><td>0.000</td></tr><tr><th>GT mask IoU</th><td>0.000</td><td>0.000</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.392</td><td>0.632</td></tr><tr><th>TruFor区域mean</th><td>0.531</td><td>0.728</td></tr><tr><th>TruFor区域peak</th><td>0.990</td><td>0.990</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.561</td><td>0.783</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.900</td><td>0.812</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.069</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="yes"
+          data-key="no"
+          data-cls="order_indistinguishable">
+          <div class="card-head">
+            <div><b>#19 eb_gen_081_ostrich__original</b>
+              <span class="small">[EditBench | label=Fake | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-amb'>歧义单列</span><span class='badge badge-cls'>order_indistinguishable</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span><span class='badge'>trufor_request</span><span class='badge'>first_local_call</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_19_eb_gen_081_ostrich_original.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[870, 900, 990, 990]</code><br>
+              <b>交换为XY后按YX:</b> <code>[900, 870, 990, 990]</code><br>
+              <b>YX/交换框IoU:</b> 0.600　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 是</p>
+              <p><b>原文/描述依据:</b> [870, 900, 990, 990]（水印区域）；右下角有“Parti ImagenSR”的水印</p>
+              <p><b>审核判断:</b> 两解释均覆盖右下角水印，框IoU .600；无法区分XY/YX。</p>
+              <p class="small">A2最终 verdict/local: Fake/Not tampered；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.484</td><td>0.782</td></tr><tr><th>TruFor区域mean</th><td>0.488</td><td>0.649</td></tr><tr><th>TruFor区域peak</th><td>0.994</td><td>0.994</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.514</td><td>0.689</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.927</td><td>0.850</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.061</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="self"
+          data-ambig="yes"
+          data-key="no"
+          data-cls="full_frame">
+          <div class="card-head">
+            <div><b>#20 mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95</b>
+              <span class="small">[MNW | label=Fake | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-amb'>歧义单列</span><span class='badge badge-cls'>full_frame</span></div>
+          </div>
+          <div class="badges"><span class='badge'>planning_region</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_20_mnw_Fake_Adobe_Firefly_v4_Adobe_Firefly_4_20aff4f67f1b4.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[0, 0, 1000, 1000]</code><br>
+              <b>交换为XY后按YX:</b> <code>[0, 0, 1000, 1000]</code><br>
+              <b>YX/交换框IoU:</b> 1.000　
+              <b>全图框:</b> 是　
+              <b>近似对称:</b> 是</p>
+              <p><b>原文/描述依据:</b> [0, 0, 1000, 1000]（全图，因整体风格和细节异常需全局评估）</p>
+              <p><b>审核判断:</b> 全图框；不含顺序信息。</p>
+              <p class="small">A2最终 verdict/local: Fake/Uncertain；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>0.024</td><td>0.024</td></tr><tr><th>TruFor区域mean</th><td>0.105</td><td>0.105</td></tr><tr><th>TruFor区域peak</th><td>0.995</td><td>0.995</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.053</td><td>0.053</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.933</td><td>0.933</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.037</td><td>0.037</td></tr><tr><th>PIM区域mean</th><td>—</td><td>—</td></tr><tr><th>PIM区域peak</th><td>—</td><td>—</td></tr>
+              </table>
+              <div class='small'>PIM: no_pim_measurement_in_A2</div>
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: False。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="pim_req_ref"
+          data-ambig="no"
+          data-key="no"
+          data-cls="candidate_copy_YX_consistent">
+          <div class="card-head">
+            <div><b>#21 autosplice__51724__authentic</b>
+              <span class="small">[AutoSplice | label=Real | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-cls'>candidate_copy_YX_consistent</span></div>
+          </div>
+          <div class="badges"><span class='badge'>pim_request</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_21_autosplice_51724_authentic.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[141, 327, 547, 620]</code><br>
+              <b>交换为XY后按YX:</b> <code>[327, 141, 620, 547]</code><br>
+              <b>YX/交换框IoU:</b> 0.255　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> Suspected Region: [141, 327, 547, 620] （镜片反射区域）；调用 pim 工具对镜片反射区域进行局部编辑检测</p>
+              <p><b>审核判断:</b> PIM请求bbox与TruFor c1[141,327,547,620]逐位相同(IoU 1.0)，不是新的自行定位；YX解释与候选/卡通镜片一致，交换框对候选IoU .255。</p>
+              <p class="small">A2最终 verdict/local: Uncertain/Uncertain；
+              executed_order: [&#x27;trufor&#x27;, &#x27;pim&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>1.000</td><td>0.255</td></tr><tr><th>TruFor区域mean</th><td>0.599</td><td>0.303</td></tr><tr><th>TruFor区域peak</th><td>0.916</td><td>0.916</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.733</td><td>0.344</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.509</td><td>0.736</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.532</td><td>0.238</td></tr><tr><th>PIM区域mean</th><td>0.122</td><td>0.071</td></tr><tr><th>PIM区域peak</th><td>0.325</td><td>0.325</td></tr>
+              </table>
+              
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: True。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="pim_req_ref"
+          data-ambig="no"
+          data-key="no"
+          data-cls="candidate_copy_YX_consistent">
+          <div class="card-head">
+            <div><b>#22 autosplice__55762__edited</b>
+              <span class="small">[AutoSplice | label=Fake | truth_local=Tampered]</span></div>
+            <div><span class='badge badge-cls'>candidate_copy_YX_consistent</span></div>
+          </div>
+          <div class="badges"><span class='badge'>pim_request</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_22_autosplice_55762_edited.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[406, 365, 652, 529]</code><br>
+              <b>交换为XY后按YX:</b> <code>[365, 406, 529, 652]</code><br>
+              <b>YX/交换框IoU:</b> 0.231　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> 候选区域 c1 [406, 365, 652, 529] 对应的是乐高积木与苔藓地面的交界处</p>
+              <p><b>审核判断:</b> PIM请求bbox与TruFor c1[406,365,652,529]逐位相同(IoU 1.0)，文字明确是在复核专家候选；YX解释与候选一致。</p>
+              <p class="small">A2最终 verdict/local: Fake/Uncertain；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;, &#x27;pim&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>0.041</td><td>0.041</td></tr><tr><th>GT mask IoU</th><td>0.042</td><td>0.042</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>1.000</td><td>0.231</td></tr><tr><th>TruFor区域mean</th><td>0.549</td><td>0.313</td></tr><tr><th>TruFor区域peak</th><td>0.991</td><td>0.991</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.584</td><td>0.333</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.670</td><td>0.813</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.301</td><td>0.176</td></tr><tr><th>PIM区域mean</th><td>0.268</td><td>0.152</td></tr><tr><th>PIM区域peak</th><td>0.722</td><td>0.647</td></tr>
+              </table>
+              
+              <div class="small">GT mask: 有。TruFor map matched: True；PIM map matched: True。</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-kind="pim_req_ref"
+          data-ambig="no"
+          data-key="no"
+          data-cls="candidate_copy_YX_consistent">
+          <div class="card-head">
+            <div><b>#23 genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95</b>
+              <span class="small">[GenImage | label=Real | truth_local=Not tampered]</span></div>
+            <div><span class='badge badge-cls'>candidate_copy_YX_consistent</span></div>
+          </div>
+          <div class="badges"><span class='badge'>pim_request</span></div>
+          <img class="panel" loading="lazy" src="assets/coord/coord_23_genimage_Real_9e373e39_cf9e_465b_bdca_fa1040c3e7f4_q95.jpg" alt="coordinate panel">
+          <div class="cols">
+            <div>
+              <p><b>raw bbox (当前按YX):</b> <code>[964, 334, 1000, 394]</code><br>
+              <b>交换为XY后按YX:</b> <code>[334, 964, 394, 1000]</code><br>
+              <b>YX/交换框IoU:</b> 0.000　
+              <b>全图框:</b> 否　
+              <b>近似对称:</b> 否</p>
+              <p><b>原文/描述依据:</b> Suspected Region: [964, 334, 1000, 394]（TruFor c1 候选区域，位于图像右下角，为原图中可见的石墙纹理区域）</p>
+              <p><b>审核判断:</b> PIM请求bbox与TruFor c1[964,334,1000,394]逐位相同(IoU 1.0)，属专家候选引用；坐标本身按YX协议传递，但模型把其位置描述成“右下角”并不准确(YX框在底部中段，交换框在右缘中部)，属于文字位置描述偏差而非新的自行坐标。</p>
+              <p class="small">A2最终 verdict/local: Real/Uncertain；
+              executed_order: [&#x27;probe&#x27;, &#x27;trufor&#x27;, &#x27;pim&#x27;]；
+              final suspicious bboxes: []。</p>
+            </div>
+            <div>
+              <table class="metrics">
+                <tr><th>指标</th><th>当前YX</th><th>交换XY→YX</th></tr>
+                <tr><th>GT bbox IoU</th><td>—</td><td>—</td></tr><tr><th>GT mask IoU</th><td>—</td><td>—</td></tr><tr><th>TruFor/PIM候选最大bbox IoU</th><td>1.000</td><td>0.000</td></tr><tr><th>TruFor区域mean</th><td>0.478</td><td>0.032</td></tr><tr><th>TruFor区域peak</th><td>0.724</td><td>0.108</td></tr><tr><th>TruFor高响应占比(≥0.5)</th><td>0.585</td><td>0.000</td></tr><tr><th>TruFor可靠性mean(confidence)</th><td>0.795</td><td>0.959</td></tr><tr><th>TruFor低可靠占比(&lt;0.5)</th><td>0.000</td><td>0.000</td></tr><tr><th>PIM区域mean</th><td>0.002</td><td>0.000</td></tr><tr><th>PIM区域peak</th><td>0.016</td><td>0.000</td></tr>
+              </table>
+              
+              <div class="small">GT mask: 无(未编辑样本)。TruFor map matched: True；PIM map matched: True。</div>
+            </div>
+          </div>
+        </article></div>
+</section>
+
+<section>
+  <h2>八、建议（离线结论，不改运行时）</h2>
+  <ol>
+    <li><b>优先统一坐标协议：</b>建议在接口层统一为上游惯例XY，或继续YX但把提示词改为“xmin,ymin,xmax,ymax”并同步parser/chat模板/示例与单元测试；更稳的是加入输入侧自动顺序校验/可配置转置（adapter层一次转换，避免各专家分别改）。保留当前YX链路时需警惕：自行框会继续系统性错位，而复制候选的框不会（两者需区分诊断）。</li>
+    <li><b>不要按GT选坐标：</b>正式修改前先用固定协议+测试集验证；本轮仅离线诊断，未改任何运行时代码/提示词/阈值/模型配置。</li>
+    <li><b>将“自行定位框”与“专家候选引用框”在trace/审计中显式打标：</b>便于后续区分模型空间理解问题与候选采纳问题。</li>
+    <li><b>兼容§14.181动态状态/深观察优先模板：</b>保留其字段顺序与状态提示；如果改XY，需同步更新模板中坐标说明与示例，避免新旧模板混用。</li>
+  </ol>
+</section>
+</div>
+<script>
+const cards=[...document.querySelectorAll('.card')];
+const els={kind:document.getElementById('fKind'),cls:document.getElementById('fCls'),amb:document.getElementById('fAmb'),key:document.getElementById('fKey'),text:document.getElementById('fText'),count:document.getElementById('count')};
+function apply(){
+  const k=els.kind.value,c=els.cls.value,a=els.amb.value,ky=els.key.value,t=(els.text.value||'').toLowerCase();
+  let n=0;
+  for(const el of cards){
+    const okK=!k||el.dataset.kind===k;
+    const okC=!c||el.dataset.cls===c;
+    const okA=!a||el.dataset.ambig===a;
+    const okY=!ky||el.dataset.key===ky;
+    const okT=!t||el.textContent.toLowerCase().includes(t);
+    const show=okK&&okC&&okA&&okY&&okT;
+    el.style.display=show?'':'none'; if(show)n++;
+  }
+  els.count.textContent='显示 '+n+' / '+cards.length+' 个卡片';
+}
+for(const id of ['fKind','fCls','fAmb','fKey']){document.getElementById(id).addEventListener('change',apply);}
+els.text.addEventListener('input',apply); apply();
+</script>
+</body></html>
