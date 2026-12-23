@@ -1525,3 +1525,32 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 1. 用户复核后决定是否将 `codex/evidence-threshold-citation` 合并 main；本轮不合并，纯校验器离线验证已通过，不建议为本修复单独跑 GPU。
 2. 如需验证“减少错误修正反馈对模型结案/采纳的影响”，另行批准小规模真实模型对照；回放减少反馈不计为准确率/耗时收益。
 3. 继续优先处理 AR-6/AR-9/AR-7；AR-8 非阈值残留另案评估，不混入本轮规则阈值修复。
+
+## AS. §14.179 实际测量声明优先于规则阈值语义修复（2026-12-23，分支 `codex/evidence-threshold-citation`，验证后合并 main）
+
+> 本节更新完整问题清单：**§14.178 引入的“实际测量声明被整句规则阈值上下文覆盖”回归已解决**（`utils/evidence_ledger.py` 按当前子句语义优先核对实测值，保留合法规则引用与 1002/AD-1 修复）；**模型采纳/反证/弃权、synthesis 省略、非阈值引用校验残留、主动调查/PIM 路由等非本轮问题继续存在**。本轮仅修改数值引用校验及相关测试/回放脚本/报告；未改鉴伪策略、提示词、专家阈值、空间证据投递、工具调用、最终裁决、synthesis；未运行 GPU；原始历史 trace/records 未改。
+
+### AS.1 已解决工程问题 / 本轮回归
+- **AS-1（§14.178 新增错误放行，已解决）**：用默认证据（PIM c4 响应 0.826、TruFor c1 响应 0.655、TruFor c1 可靠性 0.47）复现三条：
+  1. `PIM在c4的实测平均响应达到0.90，符合强候选标准。`
+  2. `PIM在c4的实测平均响应达到0.90，因此属于强候选。`
+  3. `PIM该区域平均响应达到0.90，超过强候选标准。`
+  三句 A0 原 main 均报 `fabricated_value 0.90`，A1 §14.178 `findings=[]` 错误放行（第三句明确为新增回归），A2 §14.179 均恢复 `fabricated_value 0.90`。根因：`_rule_threshold_reference()` 用整句 `sentence` 的 `rule_context` 与 `comparator_before/after` 分支将逗号前实测值识别为合法规则阈值；`_allowed_rule_thresholds_scoped()` sentence fallback 给出允许阈值 0.90；`_numbers_in()` 跳过真实证据核对。同时符号比较/英文 `reached` 实测声明在 `_is_claim`/`_METRIC_VALUE_CLAIM` 覆盖不足。
+- **AS-2（语义优先级修复）**：`_rule_threshold_reference()` 先处理直接附着数字的前置/后置显式阈值短语（新增 `_THRESHOLD_PHRASE_AFTER_RE`，严格按专家/指标作用域校验；错误后置阈值仍报 `unsupported_rule_threshold`）；随后调用 `_measurement_declaration_context()`，对当前子句明确实测声明（`实测/测得/measured`、`该区域/当前区域/this region`、单个候选 ID 绑定、`平均响应为/达到 0.75`、`reliability reached 0.60` 等）返回 `None` 进入真实 token 核对，后续规则说明不能豁免前置实测值；规则模态/目标（`需达到…才属于强候选`、`must reach…to be a strong candidate`、`即为/视为强候选`）保持阈值语义。新增 `_SYMBOLIC_MEASUREMENT_CLAIM` 仅在观察上下文将符号实测当 claim（避免历史规则句误触 `fabricated_expert_result`）；扩展英文 `reached/reaches/equaled`；`_threshold_metric_scope` 支持后置阈值前 `的`。未改其他策略/阈值/提示词/投递/工具/裁决/synthesis。
+- **AS-3（测试与 §14.178 保持）**：`tests/test_evidence_threshold_citation_14178.py` 补充 5 项（合计13项）：三句错误放行及中英文/交换顺序/括号/符号；PIM/TruFor 响应与可靠性实测（真实通过、虚构 0.90/0.75/0.60 拒绝、双值句检查）；等阈值得真实证据通过（PIM .90、TruFor .75/.60）；同句实测+阈值拆分/交换顺序/英文/符号；规则要求与等级边界合法。定向 14 文件 **263 passed in 5.80s**；全量 `pytest -q` = **2091 passed, 6 skipped, 2 warnings in 80.21s**（exit0，2026-12-23 14:30 CST）。1002 A3 全 turn 与 AD-1 旧回归继续通过。
+- **AS-4（A0/A1/A2 三组离线回放）**：`scripts/replay_evidence_validation_14178.py` 更新为 A0=`fbe94e9a` / A1=`04f38486` / A2=本轮工作树（ledger sha `5dcd3e9e…`），对原 394 会话/1111 裁决轮回放（missing=0/errors=0）：A0 异常 54 轮/63 记录，A1 17/20，A2 17/20；A0→A1 拒绝→通过 37 轮/移除43（35 阈值/引用 + 8 别名）/新增0；**A1→A2 历史 1111 轮 0 变化**（拒绝→通过0、通过→拒绝0、移除/新增0；持续17轮/20条与 A1 相同）。历史语料无新增放行句式；`repro_14179_new_cases.json` 逐句显示 A1→A2 8 条复现差异均变为 A2 `fabricated_value`（0.90/0.60），等阈值证据 6 例 A0/A1/A2 全通过；1002 A0–A3 及历史所有 1002 会话 A1/A2 均 0 异常；§14.178 合法引用误判未回归。回放仅评价校验逻辑，不折算准确率/耗时。
+- **AS-5（合并交付）**：代码/测试/回放产物提交 `c1bd1f7b`；文档/报告随后提交并推送当前分支，验证通过后将 §14.178 + §14.179 一起合并最新 main（合并与远端状态见操作日志/§14.179-4 补记）；保留实验分支与历史记录，`dataset/benchmark200_v2_preview.zip` 未跟踪未修改。
+
+### AS.2 仍待处理的完整问题清单
+- **AS-6（高：局部证据采纳/反证/弃权，沿用 AR-6/AQ-2/AP-3/AN系列）**：高强/包含证据采纳与合理弃权仍是主瓶颈；21781 recognition containment 仍 Real/Not tampered；41624/1002 仍弃权；3c8f/7a27/784c 等强/弱证据仍被自然解释否决；不因校验器修复改变。
+- **AS-7（中：partial/weak/containment 报告与 synthesis 省略，沿用 AR-7/AQ-3/AP-4/AP-5）**：bb29/21781 最终 Reasoning/synthesis 仍可能省略重要关系；本轮未改 synthesis/tokenizer/提示词。
+- **AS-8（中：非阈值引用校验残留，修复前已存在）**：A1/A2 回放持续 17 轮/20 条：`fabricated_expert_result` 12（假设/否定/将来时提及）、`misattributed_field 0.9805` 3、`misattributed_value 0.4056` 1、`misattributed_value 0.0001` 2、`unsupported_rule_threshold 0.18` 2（非法边界写法）。本轮未新增拒绝、未放宽；后续另案评估，不当作已放行真实虚构数值。
+- **AS-9（高：主动调查/首调/PIM路由/调查裁决分离，沿用 AR-9/AQ-5/AP-6）**：仍按原策略 probe→trufor→pim、单局部专家 probe→trufor；首调策略、PIM 复核优化、强制第二专家、证据采纳/合理弃权未改；冻结回放混合结果不计入自主指标。
+- **AS-10（沿用 AR-10/AQ-6/AQ-7/AN-6/AN-8）**：文档域/小图专家能力与 Fake 召回偏低；CAT-Net/DTD 未接入/未测；统一缩放信息损失/显存余量未评测；最终报告遗漏/状态文字一致性/历史重复调用观察仍挂起；完整 80/260/2000 图、SFT、策略阈值/权重配置调整均挂起。
+- **AS-11（本轮范围/约束）**：仅改 `utils/evidence_ledger.py` 数值引用校验、相关测试、回放脚本、报告/文档；未改鉴伪策略、模型提示词、专家阈值、空间证据投递、工具调用、LAST CHECK 其他逻辑、最终裁决、synthesis、推理配置；未运行 GPU；原始历史 trace/records 保留；`dataset/benchmark200_v2_preview.zip` 未跟踪未修改。
+- **AS-12（回放性质说明）**：A1→A2 历史 1111 轮 0 变化是语料未包含新放行句式；新增回归正确性由 `repro_14179_new_cases.json` 与 13 项针对性测试直接证明，不能用“历史异常数不变”替代语义验证结果。
+
+### AS.3 后续待处理（仅记录）
+1. 用户复核后按本轮要求完成 §14.178 + §14.179 合并 main、推送 origin/main 与一致性核对；保留当前实验分支与历史记录。
+2. 后续优先处理 AS-6/AS-9/AS-7；AS-8 非阈值残留另案评估，不混入规则阈值语义修复。
+3. 不启动 GPU 评测、不开展主动调查/PIM 复核/证据采纳优化/SFT。

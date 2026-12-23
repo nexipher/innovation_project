@@ -12637,3 +12637,39 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 1. **§14.177 更正**：`REPORT_14177.md`、`plan.md §14.177`、`KNOWN_ISSUES.md §AQ` 及操作日志中“1002 A3 模型虚构 0.90 阈值”更正为“旧校验器误判合法规则阈值 0.90/0.75（原 A3 记录保留；A2 原 pass_after_correction；A0/A1/A3 原 failed 保留）”；原始 A3 trace/records 未改。KNOWN 新增 §AR 完整问题清单（AR-1~AR-5 已解决/更正，AR-6~AR-11 残余与范围）。
 2. **五问结论**：①1002 是校验器误判，非模型虚构；②AD-1 只覆盖紧邻数字比较词/显式阈值，未覆盖括号+规则词间隔、全局 union 无作用域及无主语/英文/符号变体；③历史回放类似错误退回 37 轮/43 finding（35 阈值/引用相关 + 8 通用别名误归因，20 会话），新增拒绝0；④仍能拦截真实虚构测量0.90/0.75、无主语0.90、0.999 及错误专家/指标阈值（测试/AD-1回归）；⑤纯校验器修复离线证据充分，**建议用户复核后可直接合并 main，不必单独跑 GPU 模型复测**；本轮按要求暂不合并、不跑 GPU、不开展其他策略优化。
 3. **提交/推送**：代码/测试/回放脚本与产物提交 `fae2b100`；文档/报告随后提交；仅推送当前分支 `codex/evidence-threshold-citation`，不合并 main；`dataset/benchmark200_v2_preview.zip` 保持未跟踪未修改。
+
+## §14.179 实际测量声明优先于规则阈值语义修复与 A0/A1/A2 三组离线回放（2026-12-23，分支 `codex/evidence-threshold-citation`，验证后合并 main）
+
+### §14.179-1 复现与根因
+- **分支/基线**：在 §14.178 当前分支 `04f38486` 上继续；本轮代码/测试/回放脚本与产物提交 `c1bd1f7b`，文档/报告随后提交；验证通过后按要求将 §14.178 + §14.179 一起合并最新 main。
+- **复现配置**：复用 §14.178 测试 `_ledger`，PIM c4 平均响应 0.826、TruFor c1 平均响应 0.655、TruFor c1 同区可靠性 0.47。
+- **新增回归**：三条实际测量句在 A1（§14.178）均被错误放行（`findings=[]`），但含义明确声明当前区域响应为0.90，与真实证据0.826不符：
+  1. `PIM在c4的实测平均响应达到0.90，符合强候选标准。`
+  2. `PIM在c4的实测平均响应达到0.90，因此属于强候选。`
+  3. `PIM该区域平均响应达到0.90，超过强候选标准。`（原 main A0 可正确拦截 `fabricated_value 0.90`，§14.178 错误放行，属新增回归）
+  三句 A0/A1/A2 结果：A0 `fabricated_value 0.90` / A1 `[]` / A2 `fabricated_value 0.90`（`repro_14179_new_cases.json`）。
+- **根因**：`_rule_threshold_reference()` 用整句 `sentence` 计算 `rule_context`/`strong_context`，且 `elif rule_context and (comparator_before or comparator_after): intent = value in known_compared; strict_scope=False` 将逗号前当前候选/区域实测句（含 `实测`/`c4`/`该区域`/`达到`）在整句后置 `强候选标准` 影响下识别为合法规则阈值比较；`_allowed_rule_thresholds_scoped()` 的 sentence fallback 给出允许的 PIM 响应阈值 0.90，`_numbers_in()` 跳过实测核对。同时 `_is_claim()`/`_METRIC_VALUE_CLAIM` 对符号比较与英文 `reached` 等实测表达覆盖不足。
+
+### §14.179-2 修复实现（仅 `utils/evidence_ledger.py`）
+- **优先级调整**：`_rule_threshold_reference()` 先处理直接附着数字的显式阈值短语（含新增后置阈值短语 `_THRESHOLD_PHRASE_AFTER_RE`，严格按专家/指标作用域校验），随后在执行旧 `rule_context + comparator` 分支前调用新增 `_measurement_declaration_context()`：当前子句有实测声明（`实测/测得/measured/actual measured`、`该区域/当前区域/this region`、单个候选 ID 绑定、`平均响应为/达到`、`reliability reached` 等）时返回 `None`，数字进入真实 token 字段核对；后续规则说明不能豁免前置实测值。规则模态/目标（`需达到…才属于`、`must reach…to be a strong candidate`、`即为/视为强候选`）仍识别为规则阈值。
+- **符号/英文覆盖**：新增 `_SYMBOLIC_MEASUREMENT_CLAIM`（仅在存在实测/当前区域/候选等观察上下文时将 `响应≥0.90` 等当测量声明，避免把规则定义 `自有区域响应≥0.75` 误判未测专家结果）；扩展 `_METRIC_VALUE_CLAIM`/`_ENGLISH_CLAIM` 支持 `reached/reaches/equaled/...`；`_threshold_metric_scope()` 支持后置阈值短语前的 `的`（如 `0.60 的同区可靠性强候选标准`）。
+- **回归保护**：保留 §14.178 的 1002 原始回答与 AD-1 修复；规则要求/等级边界保持合法引用（如 `PIM自有区域平均响应需达到0.90才属于强候选`、`TruFor强候选要求区域平均响应≥0.75且同区可靠性≥0.60`、历史 `明显水平（mean_response ≥ 0.75）` 与 PIM 规则句）。未改专家阈值、提示词、投递、工具、LAST CHECK、最终裁决、synthesis、推理配置。
+
+### §14.179-3 测试与三组离线回放
+- **测试**：在 `tests/test_evidence_threshold_citation_14178.py` 补充 5 个测试函数（合计13项）：新增三句错误放行及中英文/交换顺序/括号/符号变体；PIM/TruFor 响应与可靠性实测声明（真实通过/虚构拒绝/双值检查）；实测值恰好等于合法阈值且证据真实存在通过；同句实测+规则阈值相同/不同/顺序拆分；规则要求与等级边界保持合法。定向 14 文件 **263 passed in 5.80s**；全量 `pytest -q` = **2091 passed, 6 skipped, 2 warnings in 80.21s**（exit0，2026-12-23 14:30 CST）。
+- **三组回放配置**：`scripts/replay_evidence_validation_14178.py` 更新为 A0/A1/A2 三组；A0=`fbe94e9a`（ledger sha `7672eee2…`），A1=`04f38486`（sha `707d0a9a…`），A2=本轮工作树（sha `5dcd3e9e…`）；同 §14.178 的 **394 会话/1111 裁决轮**（first 384/intermediate 333/final 371/correction 13/first_final 10），missing_evidence=0/errors=0；产物目录 `sft_data/evidence_threshold_citation_14179_20261223/`。
+- **三组统计**：
+  | 数据集组 | 会话/裁决轮 | A0 异常轮/记录 | A1 异常轮/记录 | A2 异常轮/记录 | A0→A1 拒绝转通过/通过转拒绝/移除/新增 | A1→A2 拒绝转通过/通过转拒绝/移除/新增 |
+  |---|---:|---:|---:|---:|---:|---:|
+  | §14.175–177（A0/A1/A2/A3） | 54/158 | 11/12 | 0/0 | 0/0 | 11/0/12/0 | 0/0/0/0 |
+  | §14.173 80图 | 80/230 | 10/12 | 4/6 | 4/6 | 6/0/6/0 | 0/0/0/0 |
+  | §14.173 60图 D1 | 60/164 | 11/15 | 6/6 | 6/6 | 5/0/9/0 | 0/0/0/0 |
+  | 原200图 A | 200/559 | 22/24 | 7/8 | 7/8 | 15/0/16/0 | 0/0/0/0 |
+  | **合计** | **394/1111** | **54/63** | **17/20** | **17/20** | **37/0/43/0** | **0/0/0/0** |
+- **对照结论**：A0→A1 复核 §14.178 的 37 轮/43 条修复（35 阈值/引用 + 8 通用别名）保持；**A1→A2 历史 1111 轮 0 变化**（无拒绝→通过、无通过→拒绝、无移除/新增；持续 17 轮/20 条非阈值残留与 A1 相同），历史语料未含新增放行句式，新增回归由 `repro_14179_new_cases.json` 逐句展示（A1 8 条差异均变为 A2 `fabricated_value`，值 0.90/0.60，真实证据 0.826/0.655/0.47；等阈值证据 6 例 A0/A1/A2 全通过）。1002 A0–A3 与历史所有 1002 会话 A1/A2 均 0 异常；§14.178 合法引用误判未回归；复现新增拒绝均有真实证据反证；未机械保持 17/20 数量。回放仅评价校验逻辑，不折算准确率/耗时。
+- **产物**：`sft_data/evidence_threshold_citation_14179_20261223/{REPORT_14179.md,replay_summary.json,per_round_compare.csv,changed_cases_A0_to_A1.jsonl,changed_cases_A1_to_A2.jsonl,changed_cases_A0_to_A2.jsonl,changed_findings_A0_to_A1.csv,changed_findings_A1_to_A2.csv,changed_findings_A0_to_A2.csv,remaining_defects_A2.jsonl,repro_14179_new_cases.json}`。
+
+### §14.179-4 合并与范围
+1. **范围**：仅修改 `utils/evidence_ledger.py` 数值引用校验、相关测试、回放脚本/报告/文档；未改鉴伪策略、模型提示词、专家阈值、空间证据投递、工具调用、最终裁决、synthesis；未启动 GPU；`dataset/benchmark200_v2_preview.zip` 保持未跟踪未修改；原始历史 trace/records 保留未改。
+2. **残余**：沿用 `KNOWN_ISSUES.md §AS`（AR-6~AR-11 对应项）：模型采纳/反证/弃权、partial/weak/containment synthesis 省略、17 轮/20 条非阈值引用校验残留、主动调查/PIM 路由/调查裁决分离、文档域/小图能力等仍挂起。
+3. **提交/合并**：代码/测试/回放脚本与产物提交 `c1bd1f7b`；文档/报告随后提交并推送当前分支；验证通过后按要求将 §14.178 + §14.179 一起直接合并最新 main，推送 origin/main 并核对一致（无需 PR；保留实验分支与历史记录）。
