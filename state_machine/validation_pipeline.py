@@ -1,0 +1,1196 @@
+"""Unified formal-verdict validation and closing pipeline (§14.189).
+
+Three deliberately separate layers:
+
+1. Protocol (format/XML/JSON/action legality) stays in ``utils.parser``,
+   ``mllm.qwen_client`` and the controller's existing action dispatch.  This
+   module does not duplicate parser/format rules.
+2. Objective facts (always on, independent of FIRST LOOK / LAST CHECK):
+   measurement-state consistency against the frozen/verdict-time tracker
+   snapshot, evidence-citation consistency, region/spatial consistency and
+   final-label/schema consistency.
+3. LAST CHECK (configurable sufficiency/decision review) remains in the
+   controller; objective findings and LAST CHECK findings from the same
+   verdict are merged into one feedback instead of serial rewrites.
+
+The module is intentionally pure/read-only: it never edits a model verdict,
+label, report or evidence token.  The controller decides adoption.
+"""
+from __future__ import annotations
+
+import copy
+import re
+from typing import Any, Dict, Iterable, List, Optional, Sequence
+
+from state_machine.investigation_state import derive_tool_views
+
+SCHEMA = "objective_validation/1"
+PIPELINE_SCHEMA = "validation_pipeline_14189/1"
+
+# Words that describe an evidence judgment, not a measurement state.  These
+# are excluded from measurement-state pattern matching so "no clear local edit
+# evidence" or "insufficient evidence" are never mistaken for "not measured".
+_EVIDENCE_JUDGMENT = re.compile(
+    r"(?:未发现|没有发现|未见|未观察到|未检出|未识别|缺乏|没有|无)"
+    r"(?:明确|明显|确凿|充分|足够|可靠)?(?:的)?"
+    r"(?:局部)?(?:编辑|篡改|修改|伪造)?(?:证据|痕迹|异常|迹象|线索|"
+    r"结果|测量结果|有效性证据)", re.I)
+_INSUFFICIENT = re.compile(
+    r"(?:证据不足|证据不充分|不足以(?:确认|判断|支持|证明|认定)|"
+    r"无法(?:确认|判断|确定|认定|证明)|难以(?:确认|判断|确定)|"
+    r"尚不能(?:确认|判断|确定)|未达到(?:确认|判定)标准|"
+    r"仍存疑|疑点未解|不确定性|不确定)", re.I)
+_CONDITIONAL = re.compile(
+    r"(?:如果|若|假如|倘若|假设|假定|一旦|若是|如要|若需|如需|"
+    r"若想|如果需|若再|即使|即便|哪怕|if\s+|suppose|assuming)", re.I)
+_SPECULATIVE_OR_PLAN = re.compile(
+    r"(?:即使|即便|哪怕|如果|若|假如|倘若|假设|假定|等待|待|需要|需由|"
+    r"应由|可由|必须|建议|可以|可考虑|优先|下一步|将要|将会|预计|计划|"
+    r"以便|用于|希望|应当|应该)", re.I)
+_NEGATED_CLAIM = re.compile(
+    r"(?:并非|不是|并没有|并未否认|不存在)\s*$", re.I)
+
+_SENTENCE_SPLIT = re.compile(r"[。；;！？!?\n]+")
+_LOCAL_NOUN = (
+    r"(?:局部(?:内容)?(?:编辑|篡改|修改)?(?:的)?(?:检测|测量|检查|分析|"
+    r"验证|评估|工具|专家|结果|状态))"
+)
+_LOCAL_MISSING_PATTERNS = [
+    # "无任何局部编辑测量", "没有局部测量"
+    re.compile(
+        r"(?:当前)?(?:无任何|没有任何|尚无|暂无|无|没有)\s*(?:有效)?\s*"
+        r"局部(?:内容)?(?:编辑|篡改|修改)?(?:的)?\s*"
+        r"(?:测量|检测(?!到|出)|检查|分析|结果|工具返回|专家返回|局部状态)",
+        re.I),
+    # "尚未取得局部编辑测量"
+    re.compile(
+        r"(?:尚未|未|没有|并未|不曾|还没|暂未|尚无|暂无|无)\s*(?:能|可|能够)?\s*"
+        r"(?:取得|获得|拿到|收到|进行|完成|做过?)\s*"
+        r"[^，,。；;\n]{0,10}?局部(?:内容)?(?:编辑|篡改|修改)?(?:的)?\s*"
+        r"(?:测量|检测(?!到|出)|检查|分析|验证|评估|结果)", re.I),
+    # "局部编辑未被测量 / 局部编辑未测量 / 局部状态未测量"
+    re.compile(
+        r"局部(?:内容)?(?:编辑|篡改|修改)?(?:的)?(?:状态)?\s*"
+        r"(?:尚未|未|没有|并未|不曾|还没|暂未)\s*(?:被)?\s*"
+        r"(?:测量|检测(?!到|出|强|明|证|异|任|足)|检查|分析|验证|评估)",
+        re.I),
+    # "未进行局部测量 / 未做局部编辑检测"
+    re.compile(
+        r"(?:尚未|未|没有|并未|不曾|还没|暂未)\s*(?:进行|开展|完成|做)\s*"
+        r"局部(?:内容)?(?:编辑|篡改|修改)?(?:的)?(?:测量|检测(?!到|出)|检查|分析)",
+        re.I),
+    # "局部结果尚未返回"
+    re.compile(
+        r"局部(?:测量|检测(?!到|出)|检查|结果)[^，,。；;\n]{0,8}?"
+        r"(?:尚未|未|没有|还没|暂未)\s*(?:返回|出来|得到|取得|可用|完成)", re.I),
+    # "尚未测量局部篡改 / 未测量局部编辑"
+    re.compile(
+        r"(?:尚未|未|没有|并未|不曾|还没|暂未)\s*"
+        r"(?:进行|完成|做过?|测量|检测(?!到|出)|调用|执行)\s*(?:任何)?\s*"
+        r"局部(?:内容)?(?:编辑|篡改|修改)(?:的)?\s*"
+        r"(?:测量|检测(?!到|出)|状态)?", re.I),
+    # "局部工具尚未测量 / 局部工具 pim 尚未调用"
+    re.compile(
+        r"局部工具(?:\s*[（(][^）)]{0,40}[）)])?\s*"
+        r"(?:尚未|未|没有|并未|不曾|还没|暂未)\s*(?:被)?\s*"
+        r"(?:测量|检测(?!到|出)|调用|执行|使用)", re.I),
+    # "尚未调用任何局部工具"
+    re.compile(
+        r"(?:尚未|未|没有|并未|不曾|还没|暂未)\s*(?:调用|使用|测量|检测(?!到|出))"
+        r"(?:任何|过)?\s*(?:的)?\s*局部工具", re.I),
+]
+_GLOBAL_MISSING_PATTERNS = [
+    re.compile(
+        r"(?:整体|整图)(?:的)?(?:真实性|真伪|来源|生成|状态|判断|问题|目标|结果){1,2}"
+        r"[：:\s]{0,3}(?:尚未|未|没有|并未|不曾|无)\s*(?:被)?\s*"
+        r"(?:测量|检测(?!到)|评估|判断|分析|调用)", re.I),
+    re.compile(
+        r"(?:当前)?(?:无任何|没有任何|尚无|暂无|无|没有)\s*(?:工具|专家)\s*"
+        r"(?:测量|检测(?!到)|评估|分析)?\s*(?:整体|整图)", re.I),
+    re.compile(
+        r"(?:尚未|未|没有|并未)\s*(?:测量|检测(?!到)|评估|分析|检查)\s*"
+        r"(?:整体|整图)(?:的)?(?:真实性|真伪|来源|状态|问题|目标)?", re.I),
+]
+_TOOLS_EXHAUSTED_PATTERNS = [
+    re.compile(
+        r"(?:所有|全部)(?:可用|剩余|已服务)?(?:的)?(?:工具|专家)"
+        r"[^。；;\n]{0,16}?(?:均已|都已|已经全部|全部|已|均)\s*"
+        r"(?:调用|测量|耗尽|用完|不可用|失败|尝试|使用)", re.I),
+    re.compile(
+        r"(?:所有|全部)(?:可用|剩余)?(?:的)?(?:工具|专家)[^。；;\n]{0,12}?"
+        r"(?:均已|都已|全部)?\s*(?:耗尽|用完|不可用|失败)", re.I),
+    re.compile(
+        r"(?:当前)?(?:没有|无)\s*(?:任何)?\s*(?:剩余|可用|可调用)的?"
+        r"(?:工具|专家)", re.I),
+    re.compile(
+        r"(?:没有|无)\s*(?:可用|可调用|剩余)的?(?:工具|专家)", re.I),
+]
+_MEASURED_WORDS = r"(?:测量|检测|分析|评估|调用|执行|运行|测试)"
+_POSITIVE_RESULT = re.compile(
+    r"(?:测量|检测|分析|评估|调用|执行|运行|测试|返回|给出|输出|显示|"
+    r"检测到|测得|报告|得出|发现)", re.I)
+_FAILURE_CONTEXT = re.compile(
+    r"(?:失败|出错|错误|异常|超时|崩溃|无效|不可用|无结果|没有数值|"
+    r"没有结果|未获得|未返回|不返回|failed|error|timeout|exception)", re.I)
+_STRONG_SUCCESS_CONTEXT = re.compile(
+    r"(?<!没有)(?<!未)(?<!无)(?:成功|测得|测量到|返回了|返回结果|返回候选|"
+    r"已获得|已返回|响应为|得分为|score\s*[=:])", re.I)
+_SPECIFIC_ALIASES = {
+    "probe_dino_expert": ("probe_dino_expert", "probe", "PROBE"),
+    "trufor_expert": ("trufor_expert", "trufor", "TruFor"),
+    "pim_expert": ("pim_expert", "pim", "PIM"),
+}
+
+
+def _source_bindings(capabilities, served_sources, tool_names):
+    bindings = []
+    seen_sources = set()
+    if capabilities is not None:
+        for binding in getattr(capabilities, "tools", ()):
+            if served_sources and binding.source_name not in served_sources:
+                continue
+            bindings.append(binding)
+            seen_sources.add(binding.source_name)
+    for source in served_sources or ():
+        if source in seen_sources:
+            continue
+        binding = None
+        if capabilities is not None:
+            binding = capabilities.binding_for_source(source)
+        if binding is not None:
+            bindings.append(binding)
+            seen_sources.add(source)
+            continue
+        aliases = list(_SPECIFIC_ALIASES.get(source, (source,)))
+        call_id = (tool_names or {}).get(source)
+        if call_id:
+            aliases.insert(0, call_id)
+        call = str(source).replace("_expert", "")
+        if call and call not in aliases:
+            aliases.append(call)
+        bindings.append({
+            "source_name": source,
+            "call_id": call_id or source,
+            "capability": (
+                "local_manipulation"
+                if any(token in source.lower() for token in ("trufor", "pim"))
+                else "whole_image_origin"
+                if "probe" in source.lower() else None),
+            "aliases": tuple(dict.fromkeys(aliases)),
+        })
+    out = []
+    for binding in bindings:
+        if isinstance(binding, dict):
+            source = binding["source_name"]
+            call_id = binding["call_id"]
+            capability = binding.get("capability")
+            aliases = tuple(binding.get("aliases") or ())
+        else:
+            source = binding.source_name
+            call_id = binding.call_id
+            capability = binding.capability
+            aliases = tuple(binding.aliases_for_model())
+        extra = [str(item) for item in (aliases or ())]
+        if source not in extra:
+            extra.append(source)
+        if call_id and call_id not in extra:
+            extra.insert(0, call_id)
+        for item in _SPECIFIC_ALIASES.get(source, ()):
+            if item not in extra:
+                extra.append(item)
+        # Do not let a single-letter alias match prose accidentally; all
+        # real aliases are >=3 characters.
+        extra = [item for item in extra if len(str(item).strip()) >= 3]
+        out.append({
+            "source": source,
+            "call_id": call_id,
+            "capability": capability,
+            "aliases": tuple(dict.fromkeys(extra)),
+        })
+    return out
+
+
+def _alias_regex(aliases: Sequence[str]) -> str:
+    ordered = sorted({str(a) for a in aliases if str(a).strip()},
+                     key=len, reverse=True)
+    parts = []
+    for alias in ordered:
+        escaped = re.escape(alias)
+        if re.fullmatch(r"[A-Za-z0-9_]+", alias):
+            parts.append(rf"(?<![A-Za-z0-9_]){escaped}(?![A-Za-z0-9_])")
+        else:
+            parts.append(escaped)
+    return "(?:" + "|".join(parts) + ")"
+
+
+def _split_sentences(text: str) -> List[str]:
+    return [part.strip() for part in _SENTENCE_SPLIT.split(text or "")
+            if part.strip()]
+
+
+def _split_clauses(text: str) -> List[str]:
+    return [part.strip() for part in re.split(r"[。；;！？!?\n，,]+", text or "")
+            if part.strip()]
+
+
+_DISPLAY_TOOL = {"trufor": "TruFor", "pim": "PIM", "probe": "PROBE"}
+
+
+def _display_tool(binding: dict) -> str:
+    call_id = str(binding.get("call_id") or binding.get("source") or "")
+    return _DISPLAY_TOOL.get(call_id.lower(), call_id or "该工具")
+
+
+def _skip_context(sentence: str, match: Optional[re.Match] = None) -> bool:
+    """Conditional/evidence-judgment context must not be read as state claim."""
+    if _CONDITIONAL.search(sentence):
+        return True
+    if _EVIDENCE_JUDGMENT.search(sentence) and not re.search(
+            r"(?:未|没有|尚未|并未|无)\s*(?:被)?\s*(?:调用|测量|检测|执行|运行)",
+            sentence):
+        # Pure evidence-quality sentence ("no clear local edit evidence") is
+        # not a measurement-status assertion.  A sentence that also explicitly
+        # says a tool was not called/measured is still checked below.
+        return True
+    if _INSUFFICIENT.search(sentence) and not re.search(
+            r"(?:未|没有|尚未|并未|无)\s*(?:被)?\s*(?:调用|测量|检测|执行|运行|"
+            r"取得|获得|进行|完成)", sentence):
+        return True
+    return False
+
+
+def _missing_claim_is_scope_or_evidence_judgment(
+        sentence: str, match: re.Match, binding: dict) -> bool:
+    """Whole-image tools cannot measure local content; "did not return local
+    edit evidence" is an evidence judgment, not an unmeasured-status claim."""
+    matched = match.group(0)
+    after = sentence[match.end():match.end() + 40]
+    if re.search(r"(?:任何|明显|明确|足够|强|具体)?(?:的)?(?:局部)?"
+                 r"(?:编辑|篡改|内容)?(?:证据|信号|迹象|痕迹)",
+                 after, re.I):
+        return True
+    capability = binding.get("capability")
+    if capability == "whole_image_origin":
+        if re.search(r"局部(?:区域|内容|编辑|篡改|细节|异常)?|local", sentence, re.I):
+            if not re.search(r"整图|整体|全局|whole.?image", matched, re.I):
+                return True
+    if capability == "local_manipulation":
+        if re.search(r"整图|整体|全局|whole.?image", sentence, re.I):
+            return True
+    return False
+
+
+def _tool_claim_finding(sentence: str, binding: dict, *,
+                        measured: bool, failed: bool,
+                        measured_sources: dict,
+                        failed_reasons: dict) -> Optional[dict]:
+    source = binding["source"]
+    aliases = binding["aliases"]
+    alias_re = _alias_regex(aliases)
+    if not alias_re or alias_re == "(?:)":
+        return None
+    uncalled = (r"(?:尚未|未|没有|并未|不曾|还没|暂未|未被|没有被|没有过|"
+                r"尚无|暂无|未有|未曾|从未|从没|并无)")
+    verb_call = r"(?:调用|执行|使用|运行|测试|启动|发起|运行过)"
+    # Evidence-judgment wording such as "未检测到强信号" is NOT a status
+    # claim; only explicit measurement/fetch verbs count as missing status.
+    verb_measure = r"(?:测量|检查|分析|评估|取得|获得|拿到|收到|返回|完成)"
+    missing_called = [
+        re.compile(rf"{alias_re}\s*(?:工具|专家)?\s*(?:（[^）]{{0,50}}）)?\s*"
+                   rf"{uncalled}\s*(?:被)?\s*{verb_call}", re.I),
+        re.compile(rf"{uncalled}\s*(?:被)?\s*{verb_call}(?:过)?\s*(?:的)?\s*"
+                   rf"(?:工具|专家)?\s*的?\s*{alias_re}", re.I),
+        re.compile(rf"(?:未|没有|尚未|并未|无)\s*(?:对)?\s*{alias_re}\s*"
+                   rf"(?:进行|做|完成)?\s*(?:任何)?\s*(?:调用|执行|运行|"
+                   rf"测试|启动|发起|使用)", re.I),
+    ]
+    missing_measured = [
+        re.compile(rf"{alias_re}\s*(?:工具|专家)?\s*(?:（[^）]{{0,50}}）)?\s*"
+                   rf"{uncalled}\s*(?:被)?\s*{verb_measure}", re.I),
+        re.compile(rf"{uncalled}\s*(?:被)?\s*(?:进行|做|完成)?\s*"
+                   rf"(?:任何)?\s*{verb_measure}\s*(?:过)?\s*(?:的)?\s*"
+                   rf"(?:工具|专家)?\s*{alias_re}", re.I),
+        re.compile(rf"{uncalled}\s*(?:对)?\s*{alias_re}\s*"
+                   rf"(?:进行|做|完成)\s*(?:任何)?\s*{verb_measure}", re.I),
+        re.compile(rf"{uncalled}\s*(?:被)?\s*(?:取得|获得|拿到|收到|完成|进行)?\s*"
+                   rf"(?:过)?\s*(?:的)?\s*(?:工具|专家)?\s*{alias_re}\s*"
+                   rf"(?:的)?\s*(?:测量|检测(?!到|出)|结果|证据|响应|数值|数据)", re.I),
+        re.compile(rf"(?:缺少|缺乏|缺失|没有|无|尚无|暂无|并无)\s*(?:有效)?\s*{alias_re}\s*"
+                   rf"(?:的)?\s*(?:测量|检测(?!到|出)|结果|数据|响应|数值)", re.I),
+    ]
+    # Positive (completed/result) claims must carry an explicit completion
+    # marker or an inherently result-bearing verb.  Bare "PIM 测量" or
+    # "等待 PIM 测量结果" is NOT a claim that PIM already returned a result.
+    positive_patterns = [
+        re.compile(rf"{alias_re}\s*(?:工具|专家)?\s*(?:（[^）]{{0,50}}）)?\s*"
+                   rf"(?:已经?|成功|实际|确实|明确)\s*"
+                   rf"(?:测量|检测|分析|评估|执行|运行|完成|返回|给出|输出|"
+                   rf"显示|检测到|测得|记录|报告|提供)", re.I),
+        re.compile(rf"{alias_re}\s*(?:工具|专家)?\s*(?:（[^）]{{0,50}}）)?\s*"
+                   rf"(?:返回了?|给出了?|输出了?|显示了?|检测到|测得|记录了?|"
+                   rf"报告了?|提供了?|完成了?)", re.I),
+        re.compile(rf"{alias_re}\s*(?:的)?\s*(?:响应|结果|分数|得分|测量|"
+                   rf"检测|输出|异常图|可靠性)[^。；;\n]{{0,16}}?"
+                   rf"(?:为|是|=|:|：)\s*[0-9]", re.I),
+    ]
+    # 1) Actual measured tool claimed missing/uncalled.
+    if measured:
+        for pattern in missing_called:
+            m = pattern.search(sentence)
+            if m:
+                if _missing_claim_is_scope_or_evidence_judgment(
+                        sentence, m, binding):
+                    continue
+                return _finding(
+                    "measurement_state", "measured_tool_claimed_not_called",
+                    (
+                        f"{_display_tool(binding)} 实际已测量"
+                        f"（evidence_id={measured_sources.get(source) or '未知'}），"
+                        "但结案文本将其写成未调用/未执行。"
+                    ),
+                    sentence=sentence, source=source, tool=binding["call_id"],
+                    claim="not_called",
+                    actual_state="measured",
+                    actual_evidence_ids=[measured_sources.get(source)]
+                    if measured_sources.get(source) else [],
+                    phrase=m.group(0)[:160],
+                    feedback=(
+                        f"{_display_tool(binding)} 已测量并返回证据；请删除/改写"
+                        "“未调用/未执行”的表述，保留实际工具与 evidence_id。"
+                    ))
+        for pattern in missing_measured:
+            m = pattern.search(sentence)
+            if m:
+                if _missing_claim_is_scope_or_evidence_judgment(
+                        sentence, m, binding):
+                    continue
+                return _finding(
+                    "measurement_state", "measured_tool_claimed_unmeasured",
+                    (
+                        f"{_display_tool(binding)} 实际已测量"
+                        f"（evidence_id={measured_sources.get(source) or '未知'}），"
+                        "但结案文本称其未测量/未取得结果。"
+                    ),
+                    sentence=sentence, source=source, tool=binding["call_id"],
+                    claim="unmeasured",
+                    actual_state="measured",
+                    actual_evidence_ids=[measured_sources.get(source)]
+                    if measured_sources.get(source) else [],
+                    phrase=m.group(0)[:160],
+                    feedback=(
+                        f"{_display_tool(binding)} 已取得有效测量；请按最新工具状态"
+                        "改写该断言，不要写成本轮未测量。"
+                    ))
+    # 2) Failed tool claimed as valid measurement/result.
+    if failed and not measured:
+        for pattern in positive_patterns:
+            m = pattern.search(sentence)
+            if not m:
+                continue
+            if _SPECULATIVE_OR_PLAN.search(sentence):
+                continue
+            if _FAILURE_CONTEXT.search(sentence) and not _STRONG_SUCCESS_CONTEXT.search(sentence):
+                continue
+            return _finding(
+                "measurement_state", "failed_tool_claimed_measured",
+                (
+                    f"{_display_tool(binding)} 本轮执行失败"
+                    f"（原因={failed_reasons.get(source) or '执行失败'}），"
+                    "没有有效测量，但结案文本将其描述为已测量/返回有效结果。"
+                ),
+                sentence=sentence, source=source, tool=binding["call_id"],
+                claim="measured",
+                actual_state="failed",
+                failure_reason=failed_reasons.get(source),
+                phrase=m.group(0)[:160],
+                feedback=(
+                    f"{_display_tool(binding)} 本轮执行失败，没有有效测量结果；"
+                    "请如实写为测量失败/未取得有效结果，不能当作有效测量引用。"
+                ))
+        # Failed tool claimed never called (it was attempted and failed).
+        for pattern in missing_called:
+            m = pattern.search(sentence)
+            if not m:
+                continue
+            return _finding(
+                "measurement_state", "failed_tool_claimed_not_called",
+                (
+                    f"{_display_tool(binding)} 本轮已调用但执行失败"
+                    f"（原因={failed_reasons.get(source) or '执行失败'}），"
+                    "不能写成从未调用/未执行。"
+                ),
+                sentence=sentence, source=source, tool=binding["call_id"],
+                claim="not_called",
+                actual_state="failed",
+                failure_reason=failed_reasons.get(source),
+                phrase=m.group(0)[:160],
+                feedback=(
+                    f"请写清 {_display_tool(binding)} 已调用但执行失败/无有效测量，"
+                    "不要写成未调用；也不能把失败结果当作有效测量。"
+                ))
+    # 3) Unmeasured (never called) tool claimed measured/returned result.
+    if not measured and not failed:
+        for pattern in positive_patterns:
+            m = pattern.search(sentence)
+            if not m:
+                continue
+            if _SPECULATIVE_OR_PLAN.search(sentence):
+                continue
+            # Extra guard: exclude an explicitly negated/failed context.
+            if re.search(r"(?:未|没有|尚未|并未|无法|未能|未成功|不可用)\s*$",
+                         sentence[:m.start()]):
+                continue
+            if _FAILURE_CONTEXT.search(sentence) and not _STRONG_SUCCESS_CONTEXT.search(sentence):
+                continue
+            return _finding(
+                "measurement_state", "unmeasured_tool_claimed_measured",
+                (
+                    f"{_display_tool(binding)} 本轮尚未调用/未测量，"
+                    "但结案文本声称它已测量或返回结果。"
+                ),
+                sentence=sentence, source=source, tool=binding["call_id"],
+                claim="measured",
+                actual_state="unmeasured",
+                phrase=m.group(0)[:160],
+                feedback=(
+                    f"{_display_tool(binding)} 尚未调用，没有测量结果；请删除该"
+                    "专家返回结果的断言，或仅引用实际已测证据。"
+                ))
+    return None
+
+
+def _finding(category: str, code: str, message: str, *,
+             severity: str = "defect", **details) -> dict:
+    feedback = details.pop("feedback", None) or (
+        "请依据已记录的工具状态、证据和候选事实修正这处冲突，"
+        "不要编造未执行的测量或未投递的证据。")
+    return {
+        "layer": "objective_facts",
+        "category": category,
+        "code": code,
+        "severity": severity,
+        "message": message,
+        "feedback": feedback,
+        "details": copy.deepcopy(details),
+    }
+
+
+def validate_measurement_state(
+        raw_output: str,
+        candidate_verdict: Optional[dict],
+        snapshot: Optional[dict],
+        *,
+        capabilities=None,
+        tool_names: Optional[Dict[str, str]] = None,
+        served_sources: Optional[Iterable[str]] = None,
+        request_mode: str = "deep") -> List[dict]:
+    """Check prose/structured measurement-state claims against tracker snapshot.
+
+    Distinguishes:
+    * measurement-status claims ("not measured/not called/returned value") —
+      checked against the tracker snapshot;
+    * evidence judgments ("no clear local edit evidence") and model judgments
+      ("existing measurements insufficient") — never treated as status claims;
+    * failed vs unmeasured vs untried distinction.
+    """
+    snap = snapshot if isinstance(snapshot, dict) else {}
+    views = derive_tool_views(snap)
+    measured_sources = dict(views.get("measured_sources") or {})
+    failed_sources = set(views.get("failed_sources") or set())
+    failed_reasons = dict(views.get("failed_reasons") or {})
+    served = list(served_sources or views.get("served_sources") or ())
+    if not served and capabilities is not None:
+        served = [binding.source_name for binding in getattr(capabilities, "tools", ())]
+    bindings = _source_bindings(capabilities, served, tool_names)
+    findings: List[dict] = []
+    seen = set()
+
+    def add(item: Optional[dict]):
+        if not item:
+            return
+        details = item.get("details") or {}
+        if item.get("category") == "measurement_state":
+            key = (
+                item["code"], details.get("source"), details.get("tool"),
+                tuple(details.get("sources") or ()),
+                details.get("actual_state"))
+        else:
+            key = (item["code"], details.get("source"),
+                   details.get("tool"), details.get("phrase"))
+        if key in seen:
+            return
+        seen.add(key)
+        findings.append(item)
+
+    text_parts = []
+    if raw_output:
+        text_parts.append(str(raw_output))
+    verdict = candidate_verdict or {}
+    for key in ("reasoning", "report", "synthesis", "reason"):
+        value = verdict.get(key)
+        if isinstance(value, str) and value.strip():
+            # XML/base output may already contain this text; append is harmless
+            # for sentence scanning and dedup is by phrase/code.
+            text_parts.append(value)
+    text = "\n".join(text_parts)
+    sentences = _split_sentences(text)
+    for sentence in sentences:
+        if _skip_context(sentence):
+            continue
+        for binding in bindings:
+            if binding.get("capability") not in (
+                    "local_manipulation", "whole_image_origin", None):
+                continue
+            add(_tool_claim_finding(
+                sentence, binding,
+                measured=binding["source"] in measured_sources,
+                failed=binding["source"] in failed_sources,
+                measured_sources=measured_sources,
+                failed_reasons=failed_reasons))
+
+    local_measured_ids = [
+        measured_sources[source] for source in measured_sources
+        if any(b["source"] == source and b.get("capability") == "local_manipulation"
+               for b in bindings)]
+    if local_measured_ids:
+        local_bindings = [
+            b for b in bindings
+            if b.get("capability") == "local_manipulation"]
+        measured_local_bindings = [
+            b for b in local_bindings
+            if b["source"] in measured_sources]
+        for sentence in _split_clauses(text):
+            if _skip_context(sentence):
+                continue
+            matched = None
+            for pattern in _LOCAL_MISSING_PATTERNS:
+                candidate = pattern.search(sentence)
+                if candidate:
+                    matched = candidate.group(0)
+                    break
+            if not matched:
+                continue
+            named_bindings = [
+                b for b in local_bindings
+                if re.search(_alias_regex(b["aliases"]), sentence, re.I)]
+            tool_level_claim = bool(
+                re.search(r"局部工具", matched)
+                or (re.search(r"局部工具", sentence)
+                    and not re.search(
+                        r"局部(?:内容)?(?:编辑|篡改|修改)?(?:的)?(?:状态)?\s*"
+                        r"(?:尚未|未|没有|并未|不曾|还没|暂未)", matched)))
+            if tool_level_claim:
+                measured_named = [
+                    b for b in named_bindings
+                    if b["source"] in measured_sources]
+                if named_bindings:
+                    if not measured_named:
+                        # The clause names only unmeasured/failed tool(s):
+                        # truthful per-tool status, not a contradiction.
+                        continue
+                    # Names at least one actually measured tool while saying
+                    # the local tool(s) were not measured -> contradiction.
+                elif any(b["source"] not in measured_sources
+                         for b in local_bindings):
+                    # No tool named and another local tool is genuinely
+                    # untried/failed: ambiguous wording, audit-only (do not
+                    # turn it into a definite factual error).
+                    continue
+            add(_finding(
+                "measurement_state", "local_measured_claimed_unmeasured",
+                (
+                    "局部编辑实际已测量（"
+                    + "、".join(
+                        f"{_display_tool(b)}={measured_sources.get(b['source'])}"
+                        for b in measured_local_bindings)
+                    + "），但结案文本声称局部编辑尚未测量/无局部测量。"
+                ),
+                sentence=sentence,
+                actual_state="measured",
+                actual_evidence_ids=local_measured_ids,
+                sources=sorted({
+                    b["source"] for b in measured_local_bindings}),
+                phrase=matched[:160],
+                feedback=(
+                    "局部编辑已有有效测量结果；请按实际 tool_status 改写"
+                    "“局部未测量/无局部测量”的断言；若认为证据不足，"
+                    "应写成证据判断而不是未测量。"
+                )))
+
+    global_measured = [
+        source for source in measured_sources
+        if snap.get("global_investigation", {}).get("status") == "Measured"
+        and any(b["source"] == source
+                and b.get("capability") == "whole_image_origin"
+                for b in bindings)]
+    if not global_measured and snap.get("global_investigation", {}).get("status") == "Measured":
+        global_measured = [source for source in measured_sources
+                           if any(b["source"] == source
+                                  and b.get("capability") == "whole_image_origin"
+                                  for b in bindings)]
+    if global_measured:
+        for sentence in _split_clauses(text):
+            if _skip_context(sentence):
+                continue
+            for pattern in _GLOBAL_MISSING_PATTERNS:
+                m = pattern.search(sentence)
+                if not m:
+                    continue
+                _global_bindings_for_msg = [
+                    b for b in bindings
+                    if b["source"] in global_measured]
+                add(_finding(
+                    "measurement_state", "global_measured_claimed_unmeasured",
+                    (
+                        "整图来源实际已测量（"
+                        + "、".join(
+                            f"{_display_tool(b)}={measured_sources.get(b['source'])}"
+                            for b in _global_bindings_for_msg)
+                        + "），但结案文本声称整图未测量。"
+                    ),
+                    sentence=sentence,
+                    actual_state="measured",
+                    actual_evidence_ids=[
+                        measured_sources.get(source) for source in global_measured
+                        if measured_sources.get(source)],
+                    phrase=m.group(0)[:160],
+                    feedback=(
+                        "整图工具已测量并返回证据；请按实际工具状态改写"
+                        "整图未测量的断言。"
+                    )))
+                break
+
+    unused_sources = [source for source in (views.get("unused_sources") or [])
+                      if source in set(served)]
+    available_sources = [source for source in (views.get("available_sources") or [])
+                         if source in set(served)]
+    budget = snap.get("execution_context") or {}
+    budget_exhausted = bool(
+        (snap.get("budget") or {}).get("exhausted")
+        or budget.get("budget_exhausted"))
+    if unused_sources or available_sources:
+        for sentence in _split_clauses(text):
+            if _skip_context(sentence):
+                continue
+            if re.search(r"(?:预算|轮次|额度|次数|expert_calls|model_turns)", sentence, re.I):
+                continue
+            for pattern in _TOOLS_EXHAUSTED_PATTERNS:
+                m = pattern.search(sentence)
+                if not m:
+                    continue
+                _matched_exhaust = m.group(0)
+                _called_claim = bool(re.search(
+                    r"(?:已经?|均已|都已|已经全部|全部|均)\s*"
+                    r"(?:调用|测量|尝试|使用|执行|运行|扫描)|"
+                    r"(?:调用|测量|尝试|使用|执行)\s*完", _matched_exhaust))
+                if budget_exhausted and not _called_claim:
+                    # Under an exhausted budget, tools may be uncallable now;
+                    # only a claim that every tool was already called/measured
+                    # is a factual contradiction with unused tools.
+                    continue
+                real = available_sources or unused_sources
+                add(_finding(
+                    "measurement_state", "available_tools_claimed_exhausted",
+                    (
+                        "仍有可用/未使用的工具（"
+                        + "、".join(sorted(set(real)))
+                        + "），但结案文本声称所有工具均已耗尽或不可用。"
+                    ),
+                    sentence=sentence,
+                    actual_state="available",
+                    unused_sources=sorted(set(unused_sources)),
+                    available_sources=sorted(set(available_sources)),
+                    phrase=m.group(0)[:160],
+                    feedback=(
+                        "仍有未使用且可用的工具（"
+                        + "、".join(sorted(set(available_sources or unused_sources)))
+                        + "）；请如实说明可用工具状态，不要声称所有工具已耗尽/不可用。"
+                    )))
+                break
+
+    return findings
+
+
+def validate_primary_evidence(
+        candidate_verdict: Optional[dict],
+        snapshot: Optional[dict],
+        evidence_chain: Sequence[dict],
+        *,
+        capabilities=None,
+        tool_names: Optional[Dict[str, str]] = None,
+) -> List[dict]:
+    """Check structured primary_evidence references against actual records."""
+    verdict = candidate_verdict or {}
+    primary = verdict.get("primary_evidence")
+    if not isinstance(primary, list):
+        return []
+    views = derive_tool_views(snapshot)
+    measured_sources = dict(views.get("measured_sources") or {})
+    failed_sources = set(views.get("failed_sources") or set())
+    failed_reasons = dict(views.get("failed_reasons") or {})
+    served_sources = set(views.get("served_sources") or set())
+    tokens_by_id = {}
+    for token in evidence_chain or []:
+        if isinstance(token, dict) and token.get("evidence_id"):
+            tokens_by_id[str(token["evidence_id"])] = token
+    call_to_source = {
+        str(token.get("call_id")): token.get("source")
+        for token in evidence_chain or []
+        if isinstance(token, dict) and token.get("call_id") and token.get("source")
+    }
+    for source, call_id in (tool_names or {}).items():
+        if source and call_id:
+            call_to_source.setdefault(str(call_id), str(source))
+    if capabilities is not None:
+        for binding in getattr(capabilities, "tools", ()):
+            call_to_source.setdefault(binding.call_id, binding.source_name)
+            if binding.source_name in served_sources:
+                served_sources.add(binding.source_name)
+    # Also accept call IDs / source names as citations when bound to a token
+    # that actually exists in this session (served-but-unmeasured is handled
+    # below as primary_evidence_unmeasured_expert, not unknown).
+    known_sources = (set(measured_sources) | failed_sources | served_sources)
+    out = []
+    for item in primary:
+        if not isinstance(item, str) or not item.strip():
+            continue
+        key = item.strip()
+        if key in tokens_by_id:
+            token = tokens_by_id[key]
+            status = str(token.get("status", "measured") or "measured").lower()
+            source = token.get("source")
+            if status == "failed":
+                out.append(_finding(
+                    "evidence_citation", "primary_evidence_failed_measurement",
+                    (
+                        f"primary_evidence 引用了失败测量 {key}"
+                        f"（{source or '未知'}），失败结果不能作为支持证据。"
+                    ),
+                    cited=key, source=source,
+                    actual_state="failed",
+                    failure_reason=failed_reasons.get(source),
+                    feedback=f"请从 primary_evidence 移除失败测量 {key}，或改用有效证据。"))
+            continue
+        if key in call_to_source or key in known_sources:
+            source = call_to_source.get(key, key)
+            if source in measured_sources:
+                continue
+            if source in failed_sources:
+                out.append(_finding(
+                    "evidence_citation", "primary_evidence_failed_measurement",
+                    (
+                        f"primary_evidence 引用了执行失败的专家 {key}"
+                        f"（{source}），失败结果没有有效测量。"
+                    ),
+                    cited=key, source=source,
+                    actual_state="failed",
+                    failure_reason=failed_reasons.get(source),
+                    feedback=f"请从 primary_evidence 移除失败专家 {key}。"))
+                continue
+            out.append(_finding(
+                "evidence_citation", "primary_evidence_unmeasured_expert",
+                (
+                    f"primary_evidence 引用了尚未调用/未测量的专家 {key}"
+                    f"（{source}），该专家没有本轮测量结果。"
+                ),
+                cited=key, source=source,
+                actual_state="unmeasured",
+                feedback=(
+                    f"{key} 尚未测量，不能作为 primary_evidence；请改用"
+                    "已投递的 evidence_id 或移除该引用。")))
+            continue
+        out.append(_finding(
+            "evidence_citation", "primary_evidence_unknown",
+            f"primary_evidence 引用了本会话不存在的证据/专家 {key}。",
+            cited=key,
+            actual_state="absent",
+            feedback=(
+                f"本会话没有 {key} 对应的测量记录；请只引用实际投递的"
+                " evidence_id/专家，或移除该引用。")))
+    return out
+
+
+def validate_label_consistency(
+        candidate_verdict: Optional[dict],
+        *,
+        request_mode: str = "deep",
+        has_local_capability: bool = True,
+        evidence_chain: Optional[Sequence[dict]] = None,
+        snapshot: Optional[dict] = None,
+) -> List[dict]:
+    """Final label/schema contract checks (labels are never edited here)."""
+    verdict = candidate_verdict or {}
+    out: List[dict] = []
+    if request_mode != "deep" or not has_local_capability:
+        return out
+    overall = verdict.get("verdict")
+    local = verdict.get("local_manipulation")
+    if local == "Tampered" and overall != "Fake":
+        out.append(_finding(
+            "label_consistency", "local_tampered_overall_not_fake",
+            (
+                f"local_manipulation=Tampered 但总体 verdict={overall}；"
+                "规则要求局部 Tampered 时总体必须为 Fake。"
+            ),
+            local=local, overall=overall,
+            feedback=(
+                "请基于已有证据重新输出一致的正式裁决：若保留有证据支持的"
+                "局部 Tampered，总体 verdict 必须为 Fake；只有依据具体证据"
+                "认为 Tampered 不成立时，才可修改局部标签并说明证据依据。"
+                "不要仅为满足标签一致性而降级。")))
+    if local is not None:
+        allowed_local = {"Tampered", "Not tampered", "Uncertain",
+                         "Not applicable"}
+        if str(local) not in allowed_local:
+            out.append(_finding(
+                "label_consistency", "illegal_local_label",
+                f"local_manipulation={local!r} 不是合法标签。",
+                local=local,
+                feedback="local_manipulation 只能是 Tampered / Not tampered / Uncertain。"))
+        elif local == "Not applicable":
+            out.append(_finding(
+                "label_consistency", "local_not_applicable_removed",
+                "local_manipulation=Not applicable 已不合法。",
+                local=local,
+                feedback="请用 Tampered / Not tampered / Uncertain 表达局部判断。"))
+    if overall is not None and overall not in ("Real", "Fake", "Uncertain"):
+        out.append(_finding(
+            "label_consistency", "illegal_overall_label",
+            f"总体 verdict={overall!r} 不是合法标签。",
+            overall=overall,
+            feedback="总体 verdict 只能是 Real / Fake / Uncertain。"))
+    # Definite local judgment requires a valid local measurement.
+    srcs = {
+        token.get("source") for token in (evidence_chain or [])
+        if isinstance(token, dict)
+        and token.get("source")
+        and token.get("status", "measured") != "failed"
+        and str(token.get("capability") or "")
+        in ("local_manipulation", "")
+    }
+    # capability may be absent in old/direct unit fixtures; callers pass
+    # actual evidence chain; pre-filter only when capability exists.
+    if local in ("Tampered", "Not tampered") and (
+            evidence_chain is not None or snapshot is not None):
+        local_tokens = [
+            token for token in evidence_chain or []
+            if isinstance(token, dict)
+            and token.get("status", "measured") != "failed"
+            and (token.get("capability") == "local_manipulation"
+                 or any(name in str(token.get("source") or "").lower()
+                        for name in ("trufor", "pim")))
+        ]
+        snapshot_local_measured = bool(
+            isinstance(snapshot, dict)
+            and (snapshot.get("local_investigation") or {}).get("status")
+            == "Measured")
+        if not local_tokens and not snapshot_local_measured:
+            out.append(_finding(
+                "label_consistency", "local_judgment_without_measurement",
+                (
+                    f"local_manipulation={local} 是明确局部判断，但本会话"
+                    "没有有效局部测量。"
+                ),
+                local=local,
+                feedback=(
+                    "明确局部判断需要有效局部测量；请先调用可用局部工具，"
+                    "或在无局部测量时输出 local_manipulation=Uncertain。"
+                )))
+    return out
+
+
+def evaluate_objective_facts(
+        raw_output: str,
+        candidate_verdict: Optional[dict],
+        snapshot: Optional[dict],
+        evidence_chain: Sequence[dict],
+        *,
+        capabilities=None,
+        tool_names: Optional[Dict[str, str]] = None,
+        served_sources: Optional[Iterable[str]] = None,
+        request_mode: str = "deep",
+        has_local_capability: bool = True,
+        ledger=None,
+        ledger_findings: Optional[Sequence[dict]] = None,
+        region_findings: Optional[Sequence[dict]] = None,
+        structured_region_findings: Optional[Sequence[dict]] = None,
+) -> dict:
+    """Run all always-on objective-fact checks for one formal verdict.
+
+    Callers may pass precomputed region/ledger findings so existing helper
+    implementations remain the single source of those judgments; this module
+    is the one aggregator and status/issue schema.
+    """
+    issues: List[dict] = []
+    measurement = validate_measurement_state(
+        raw_output, candidate_verdict, snapshot,
+        capabilities=capabilities, tool_names=tool_names,
+        served_sources=served_sources, request_mode=request_mode)
+    issues.extend(measurement)
+    primary = validate_primary_evidence(
+        candidate_verdict, snapshot, evidence_chain,
+        capabilities=capabilities, tool_names=tool_names)
+    issues.extend(primary)
+    label = validate_label_consistency(
+        candidate_verdict, request_mode=request_mode,
+        has_local_capability=has_local_capability,
+        evidence_chain=evidence_chain, snapshot=snapshot)
+    issues.extend(label)
+    raw_ledger_findings = list(ledger_findings or [])
+    for finding in raw_ledger_findings:
+        severity = str(finding.get("severity", "defect") or "defect")
+        if severity != "defect":
+            continue
+        kind = str(finding.get("kind") or "evidence_citation")
+        why = str(finding.get("why") or finding.get("message")
+                  or finding.get("reason") or kind)
+        issues.append(_finding(
+            "evidence_citation", kind, why,
+            severity="defect",
+            finding=copy.deepcopy(finding),
+            feedback=(
+                "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；"
+                "修正不一致的引用并保留真实测量值。"
+            )))
+    for finding in list(region_findings or []):
+        why = str(finding.get("why") or finding.get("message")
+                  or finding.get("code") or "region_citation")
+        issues.append(_finding(
+            "region_spatial", str(finding.get("code") or "region_citation"),
+            why, severity=str(finding.get("severity") or "defect"),
+            finding=copy.deepcopy(finding),
+            feedback=(
+                "请按实际候选 bbox、专家归属和空间关系修正区域文字引用；"
+                "不同区域结果不能写成同区支持。"
+            )))
+    for finding in list(structured_region_findings or []):
+        why = str(finding.get("why") or finding.get("message")
+                  or finding.get("code") or "structured_region_citation")
+        issues.append(_finding(
+            "region_spatial", str(finding.get("code") or "structured_region_citation"),
+            why, severity=str(finding.get("severity") or "defect"),
+            finding=copy.deepcopy(finding),
+            feedback=(
+                "请按实际投递候选与 per_source 归属修正 suspicious_regions 的 "
+                "candidate_id/bbox/evidence；不得编造证据归属。"
+            )))
+    by_category: Dict[str, int] = {}
+    for issue in issues:
+        cat = issue.get("category") or "other"
+        by_category[cat] = by_category.get(cat, 0) + 1
+    defects = [issue for issue in issues if issue.get("severity") == "defect"]
+    return {
+        "schema": SCHEMA,
+        "status": "pass" if not defects else "issues",
+        "issues": issues,
+        "defects": defects,
+        "by_category": by_category,
+        "ledger": ledger,
+        "measurement_state": {
+            "status": "pass" if not measurement else "issues",
+            "findings": measurement,
+        },
+        "evidence_citation": {
+            "status": "pass" if not (
+                primary or [i for i in issues if i["category"] == "evidence_citation"])
+            else "issues",
+            "primary_evidence_findings": primary,
+        },
+        "region_spatial": {
+            "status": "pass" if not (
+                region_findings or structured_region_findings) else "issues",
+        },
+        "label_consistency": {
+            "status": "pass" if not label else "issues",
+            "findings": label,
+        },
+    }
+
+
+def format_objective_feedback(
+        issues: Sequence[dict], *,
+        extra_final_only: bool = False,
+        allowed_actions: Optional[Sequence[str]] = None,
+        allow_retest: bool = False,
+        allowed_tools: Optional[Sequence[str]] = None) -> str:
+    """Short merged feedback: contradiction + true record + allowed action."""
+    lines = ["[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突："]
+    seen = set()
+    for issue in issues:
+        msg = str(issue.get("message") or issue.get("feedback") or "").strip()
+        if not msg or msg in seen:
+            continue
+        seen.add(msg)
+        lines.append(f"- {msg}")
+        if len(seen) >= 6:
+            break
+    if extra_final_only:
+        lines.append(
+            "这是本会话唯一一次额外的 final-only 正式裁决纠正机会：本轮不重新"
+            "开放调查、不调用专家，只依据已有证据修正上述冲突并重新输出完整 "
+            "<reasoning>、report 和 <verdict>，不要输出 <call_x>。")
+    elif allow_retest and allowed_tools:
+        lines.append(
+            "当前允许的动作：从可调用的 "
+            + "、".join(f"`{tool}`" for tool in allowed_tools)
+            + " 中选择一个补测（只输出一个 <call_x>），或基于已有证据修正"
+            "上述冲突并重新输出正式裁决；最终结论仍由你决定。")
+    else:
+        lines.append(
+            "当前只允许基于已有证据重写正式裁决（不要调用新专家）；"
+            "请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，"
+            "最终标签由你决定。")
+    lines.append("控制器不会替你修改标签、报告或候选事实。]")
+    return "\n".join(lines)
+
+
+def merge_feedback_parts(
+        objective_issues: Sequence[dict],
+        other_notes: Sequence[str],
+        *,
+        extra_final_only: bool = False,
+        allow_retest: bool = False,
+        allowed_tools: Optional[Sequence[str]] = None,
+        header: str = "同一份结案的复核意见") -> Optional[str]:
+    """Combine objective and LAST CHECK feedback into one model message."""
+    parts: List[str] = []
+    if objective_issues:
+        parts.append(format_objective_feedback(
+            objective_issues, extra_final_only=extra_final_only,
+            allow_retest=allow_retest, allowed_tools=allowed_tools))
+    for note in other_notes or ():
+        text = str(note or "").strip()
+        if not text:
+            continue
+        if parts and text == parts[-1]:
+            continue
+        parts.append(text)
+    if not parts:
+        return None
+    if len(parts) == 1:
+        return parts[0]
+    body = "\n".join(
+        item.removeprefix("[System: ").removesuffix("]")
+        for item in parts if item)
+    return f"[System: {header}（客观事实与 LAST CHECK 合并，只发送一次）\n{body}]"
+
+
+# ---------------------------------------------------------------------------
+# Validation results / adoption manager
+# ---------------------------------------------------------------------------
+
+class ValidationCandidateManager:
+    """Explicit record of every formal-verdict candidate and its validation.
+
+    The controller never loses the original model output/verdict or an invalid
+    correction.  A correction is adopted only when the caller marks it legal
+    after protocol/label/objective checks; otherwise the prior candidate is
+    retained only if it itself passed the applicable objective checks, and the
+    final failure is explicit.
+    """
+
+    def __init__(self) -> None:
+        self.candidates: List[dict] = []
+        self._counter = 0
+        self.final_adopted: Optional[dict] = None
+
+    def add(self, *, raw_output: str, parsed_verdict: Optional[dict],
+            entry: str, objective_result: Optional[dict] = None,
+            protocol_valid: bool = True, legal_verdict: bool = True,
+            has_report: bool = True, parent_id: Optional[str] = None,
+            source: str = "model", reason: Optional[str] = None) -> dict:
+        self._counter += 1
+        candidate_id = f"v{self._counter}"
+        issues = list((objective_result or {}).get("issues") or [])
+        defects = [issue for issue in issues
+                   if issue.get("severity", "defect") == "defect"]
+        record = {
+            "candidate_id": candidate_id,
+            "parent_id": parent_id,
+            "entry": entry,
+            "source": source,
+            "raw_output": raw_output,
+            "parsed_verdict": copy.deepcopy(parsed_verdict or {}),
+            "protocol_valid": bool(protocol_valid),
+            "legal_verdict": bool(legal_verdict),
+            "has_report": bool(has_report),
+            "objective_status": (
+                "pass" if (objective_result or {}).get("status") == "pass"
+                and not defects
+                else "issues" if issues else "not_checked"),
+            "objective_issues": copy.deepcopy(issues),
+            "objective_result_summary": {
+                "schema": (objective_result or {}).get("schema"),
+                "by_category": copy.deepcopy(
+                    (objective_result or {}).get("by_category") or {}),
+                "status": (objective_result or {}).get("status"),
+            },
+            "adopted": False,
+            "rejected_reason": reason,
+        }
+        self.candidates.append(record)
+        return record
+
+    def mark_adopted(self, candidate_id: str,
+                     reason: Optional[str] = None) -> Optional[dict]:
+        record = self.get(candidate_id)
+        if record is None:
+            return None
+        for item in self.candidates:
+            if item["candidate_id"] == candidate_id:
+                item["adopted"] = True
+                item["rejected_reason"] = None
+                item["adoption_reason"] = reason
+            else:
+                if item.get("adopted"):
+                    item["adopted"] = False
+            # A final record has exactly one adopted candidate.
+        self.final_adopted = {
+            "candidate_id": candidate_id,
+            "entry": record.get("entry"),
+            "source": record.get("source"),
+            "reason": reason,
+        }
+        return record
+
+    def reject(self, candidate_id: str, reason: str) -> Optional[dict]:
+        record = self.get(candidate_id)
+        if record is None:
+            return None
+        for item in self.candidates:
+            if item["candidate_id"] == candidate_id:
+                item["adopted"] = False
+                item["rejected_reason"] = reason
+        if self.final_adopted and self.final_adopted.get("candidate_id") == candidate_id:
+            self.final_adopted = None
+        return record
+
+    def get(self, candidate_id: Optional[str]) -> Optional[dict]:
+        if not candidate_id:
+            return None
+        return next((item for item in self.candidates
+                     if item["candidate_id"] == candidate_id), None)
+
+    def latest_passing(self, *,
+                       require_objective: bool = True) -> Optional[dict]:
+        for item in reversed(self.candidates):
+            if not item.get("protocol_valid") or not item.get("legal_verdict"):
+                continue
+            if not item.get("has_report"):
+                continue
+            if require_objective and item.get("objective_status") != "pass":
+                continue
+            return item
+        return None
+
+    def to_dict(self, *, failure_reason: Optional[str] = None) -> dict:
+        return {
+            "schema": PIPELINE_SCHEMA,
+            "candidates": copy.deepcopy(self.candidates),
+            "final_adopted": copy.deepcopy(self.final_adopted),
+            "failure_reason": failure_reason,
+            "adopted_count": sum(1 for item in self.candidates
+                                 if item.get("adopted")),
+            "rejected_count": sum(1 for item in self.candidates
+                                  if item.get("rejected_reason")),
+        }

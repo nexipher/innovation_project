@@ -255,12 +255,17 @@ def test_extra_final_correction_still_conflicting_fails_and_skips_synthesis(
     assert 'local_manipulation": "Tampered' in validation["original_output"]
     assert 'local_manipulation": "Tampered' in extra["corrected_output"]
     assert '"verdict": "Real"' in extra["corrected_output"]
+    assert extra["corrected_verdict"]["verdict"] == "Real"
+    assert extra["adopted"] is False
     assert extra["before"]["verdict"] == "Uncertain"
-    assert extra["after"]["verdict"] == "Real"
-    assert validation["final_verdict"] == "Real"
+    # §14.189: a conflicting correction is not adopted; the final adopted
+    # verdict remains the prior model output and the failure stays explicit.
+    assert extra["after"]["verdict"] == "Uncertain"
+    assert validation["final_verdict"] == "Uncertain"
     assert validation["final_local"] == "Tampered"
-    assert final["verdict"] == "Real"
+    assert final["verdict"] == "Uncertain"
     assert final["local_manipulation"] == "Tampered"
+    assert final["validation_pipeline"]["objective_facts"]["status"] == "failed"
     assert final["turn_accounting"]["normal_model_turns"] == 2
     assert final["turn_accounting"]["extra_final_validation_turns"] == 1
     statuses = [c["status"] for c in validation["checks"]]

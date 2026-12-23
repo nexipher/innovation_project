@@ -686,9 +686,12 @@ def _measurement_declaration_context(clause: str, sentence: str,
     before = clause[:match.start()]
     after = clause[match.end():]
     # Modal/rule target directly around this number wins even if the clause
-    # also mentions a candidate/region ("…需达到0.90才属于强候选").
+    # also mentions a candidate/region ("…需达到0.90才属于强候选", or a
+    # parenthetical rule comparison "未达到强候选标准（响应<0.75").
     if (_RULE_MODAL_NEAR_NUMBER_RE.search(before)
-            or _RULE_TARGET_AFTER_NUMBER_RE.search(after)):
+            or _RULE_TARGET_AFTER_NUMBER_RE.search(after)
+            or (bool(_RULE_THRESHOLD_SCOPE_RE.search(before))
+                and bool(_SYMBOLIC_COMPARATOR_BEFORE.search(before)))):
         return False
     explicit = bool(_EXPLICIT_MEASUREMENT_RE.search(clause))
     if explicit:
@@ -2243,7 +2246,10 @@ _ROLE_PATTERNS = {
         r"high_response_fraction)", re.I),
     "overlap": re.compile(r"(重叠|交集|iou|overlap|mask_iou|merge_iou)", re.I),
     "reliability": re.compile(
-        r"(同区可靠性|可靠性|reliability|同区可靠|置信度|confidence)", re.I),
+        r"(同区可靠性|可靠性|reliability|同区可靠|"
+        r"置信度(?!\s*(?:的)?\s*(?:AI\s*生成|生成|伪造|fake)?\s*概率)|"
+        r"confidence(?!\s*(?:of\s+)?(?:ai\s+generation|generation|fake)?\s*"
+        r"probabilit))", re.I),
     "pixels": re.compile(r"(像素|pixels|\bpx\b)", re.I),
     "response": re.compile(
         r"(区域平均响应|区域响应|平均响应|异常响应|响应强度|响应值|"

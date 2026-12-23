@@ -84,6 +84,14 @@ from state_machine.synthesis_report import (
     SYNTHESIS_SCHEMA,
     prepare_independent_synthesis,
 )
+from state_machine.validation_pipeline import (
+    PIPELINE_SCHEMA,
+    ValidationCandidateManager,
+    evaluate_objective_facts,
+    format_objective_feedback,
+    merge_feedback_parts,
+    validate_label_consistency,
+)
 from state_machine.halting import HaltingChecker
 from state_machine.halting_v2 import HaltingPolicyV2
 from state_machine.halting_v3 import MODEL_CONFIDENCE_FALLBACK, HaltingPolicyV3
@@ -1092,6 +1100,76 @@ def _final_validation_feedback(overall: str, local: str, *,
     return text
 
 
+def _objective_issues_for_review(objective_result: Optional[dict],
+                                 review_entries: List[dict]) -> List[dict]:
+    """Objective-fact defects not already represented by a LAST CHECK entry.
+
+    The dedicated final-label conflict flow owns
+    ``local_tampered_overall_not_fake`` with its four-point feedback.  The
+    legacy ``local_closing`` entry owns measured-tool stale wording; when both
+    read the same conflict we keep the legacy entry's wording and avoid
+    duplicating the same feedback in one merged message.  The objective
+    validation record still contains every finding.
+    """
+    result = objective_result if isinstance(objective_result, dict) else {}
+    issues = [
+        issue for issue in (result.get("defects") or [])
+        if isinstance(issue, dict)
+        and issue.get("code") != "local_tampered_overall_not_fake"
+    ]
+    if not issues:
+        return []
+    local_entries = [
+        entry for entry in review_entries or []
+        if isinstance(entry, dict) and entry.get("kind") == "local_closing"
+        and "measured_tool_reported_missing" in (entry.get("issues") or [])]
+    if not local_entries:
+        return issues
+    covered_labels = set()
+    for entry in local_entries:
+        check = entry.get("check") if isinstance(entry.get("check"), dict) else {}
+        for item in check.get("tools") or []:
+            covered_labels.add(str(item).strip().lower())
+    if not covered_labels:
+        return issues
+    filtered = []
+    for issue in issues:
+        if issue.get("category") != "measurement_state":
+            filtered.append(issue)
+            continue
+        details = issue.get("details") or {}
+        source = str(details.get("source") or "").lower()
+        tool = str(details.get("tool") or "").lower()
+        sources = [str(item).lower() for item in (details.get("sources") or [])]
+        aliases = {source, tool, source.replace("_expert", ""),
+                   tool.replace("_expert", "")}
+        aliases.update(item.replace("_expert", "") for item in sources)
+        aliases.update(sources)
+        aliases.discard("")
+        if issue.get("code") in (
+                "measured_tool_claimed_not_called",
+                "measured_tool_claimed_unmeasured",
+                "local_measured_claimed_unmeasured") and (
+                aliases & covered_labels):
+            continue
+        filtered.append(issue)
+    return filtered
+
+
+def _objective_extra_correction_issues(objective_result: Optional[dict]) -> List[dict]:
+    """Objective defects converted into concise correction feedback entries."""
+    result = objective_result if isinstance(objective_result, dict) else {}
+    out = []
+    for issue in result.get("defects") or []:
+        if not isinstance(issue, dict):
+            continue
+        if issue.get("code") == "local_tampered_overall_not_fake":
+            # Label conflict has its own priority four-point feedback.
+            continue
+        out.append(issue)
+    return out
+
+
 def _validation_other_review_entries(entries, registry=None) -> List[dict]:
     """Review entries for merger with the label-conflict feedback.
 
@@ -1737,7 +1815,9 @@ _NEGATED_SAME_REGION = re.compile(
     r"(不在同一|并非同区|不是同一|不同区域|不同热区|不重叠|无交集|无实际交集|"
     r"无重叠|没有重叠|无.{0,12}重叠|没有.{0,12}重叠|"
     r"无.{0,12}交集|没有.{0,12}交集|各自热区|分别位于|"
-    r"无同区|没有同区|未.{0,8}同区|不.{0,8}同区|"
+    r"无同区|没有同区|"
+    r"未(?:在|于|形成|构成|出现|存在|见|观察到|复现|达到).{0,8}同区|"
+    r"不(?:在|是|构成|形成|存在|属于|达到).{0,8}同区|"
     r"无.{0,12}(?:同区交叠|同区重叠|同区支持|交叠|相互印证|互相印证)|"
     r"没有.{0,12}(?:同区交叠|同区重叠|同区支持|交叠|相互印证|互相印证)|"
     r"不足以.{0,16}(?:支持|成立|Tampered|编辑|篡改|印证)|"
@@ -3814,6 +3894,15 @@ class ForensicStateMachine:
                 failed_sources=failed_sources,
             )
         ]
+        # §14.189: always-on objective-fact validation + candidate/adoption
+        # results.  Independent of LAST CHECK and its dedup set.
+        validation_candidates = ValidationCandidateManager()
+        objective_validation_checks: List[dict] = []
+        last_objective_result: Optional[dict] = None
+        last_validation_candidate_id: Optional[str] = None
+        verdict_objective_failed = False
+        verdict_objective_failure_reason: Optional[str] = None
+        objective_extra_trigger_reason: Optional[str] = None
         # Closing-gap corrections; each substantive issue is fed back once per evidence state.
         preclose_checks: List[dict] = []
         # Fixed fast-mode Real review: a low whole-image score cannot answer
@@ -5430,6 +5519,17 @@ class ForensicStateMachine:
                 # action and the reason agree; the model still chooses.
                 review_notes = []
                 review_entries = []
+                # §14.189: per-candidate objective evaluation state (reset on
+                # every formal verdict candidate so corrections never inherit
+                # stale validation bindings).
+                ledger_at_verdict = None
+                ledger_findings_at_verdict: List[dict] = []
+                region_candidates_at_verdict: List[dict] = []
+                region_findings_at_verdict: List[dict] = []
+                structured_region_findings_at_verdict: List[dict] = []
+                objective_result_at_verdict: Optional[dict] = None
+                objective_candidate_record: Optional[dict] = None
+                objective_snapshot_at_verdict: Optional[dict] = None
                 evidence_key = _last_check_evidence_key(evidence_chain)
                 # §14.188: every closing check below reads this same tracker
                 # snapshot/derived view; trigger/dedupe/permission/budget rules
@@ -5453,6 +5553,86 @@ class ForensicStateMachine:
                 budget_remaining_now = (
                     model_turn_count < MAX_MODEL_TURNS
                     and expert_call_count < MAX_EXPERT_CALLS)
+                # §14.189 objective-fact layer: always on for every formal
+                # verdict (normal, after LAST CHECK retest/rereview, after
+                # evidence correction, and fast/forced/extra paths below).
+                # It is independent of FIRST LOOK / LAST CHECK and of the
+                # LAST CHECK feedback dedup set.
+                objective_snapshot_at_verdict = investigation_tracker.snapshot(
+                    turn=model_turn_count,
+                    evidence_chain=evidence_chain,
+                    measured_sources=measured_sources,
+                    failed_sources=failed_sources,
+                    include_history=False)
+                if HALTING_POLICY == "v3" and accepted and candidate_verdict:
+                    verdict_parsed_now = (
+                        candidate_verdict or Parser.parse_verdict(raw_output)
+                        or {})
+                    ledger_at_verdict = EvidenceLedger.from_session(
+                        evidence_chain, skipped_sources=skipped_sources,
+                        served=list(self._experts),
+                        system_texts=self._system_texts(conversation),
+                        tool_names=self._call_by_source,
+                        strict_local_aliases=(self._request_mode == "fast"),
+                    )
+                    ledger_findings_at_verdict = ledger_at_verdict.findings(
+                        raw_output)
+                    region_candidates_at_verdict = _latest_candidate_regions(
+                        evidence_chain)
+                    region_findings_at_verdict = (
+                        _same_region_citation_findings(
+                            raw_output, region_candidates_at_verdict))
+                    structured_region_findings_at_verdict = (
+                        _structured_region_citation_findings(
+                            raw_output, verdict_parsed_now,
+                            region_candidates_at_verdict, evidence_chain))
+                    objective_result_at_verdict = evaluate_objective_facts(
+                        raw_output, verdict_parsed_now,
+                        objective_snapshot_at_verdict, evidence_chain,
+                        capabilities=self._capabilities,
+                        tool_names=self._call_by_source,
+                        served_sources=list(self._experts),
+                        request_mode=self._request_mode,
+                        has_local_capability=self._has_local_capability(),
+                        ledger=ledger_at_verdict,
+                        ledger_findings=ledger_findings_at_verdict,
+                        region_findings=region_findings_at_verdict,
+                        structured_region_findings=(
+                            structured_region_findings_at_verdict))
+                    objective_candidate_record = validation_candidates.add(
+                        raw_output=raw_output,
+                        parsed_verdict=verdict_parsed_now,
+                        entry=("fast_formal_verdict"
+                               if self._request_mode == "fast"
+                               else "deep_formal_verdict"),
+                        objective_result=objective_result_at_verdict,
+                        protocol_valid=not format_invalid,
+                        legal_verdict=(
+                            verdict_parsed_now.get("verdict")
+                            in HaltingPolicyV3.LEGAL_LABELS),
+                        has_report=bool(verdict_parsed_now.get("report")),
+                        source="model",
+                        reason=None)
+                    last_objective_result = objective_result_at_verdict
+                    last_validation_candidate_id = (
+                        objective_candidate_record["candidate_id"])
+                    objective_validation_checks.append({
+                        "turn": model_turn_count,
+                        "candidate_id": objective_candidate_record[
+                            "candidate_id"],
+                        "entry": objective_candidate_record["entry"],
+                        "verdict": verdict_parsed_now.get("verdict"),
+                        "local_manipulation": verdict_parsed_now.get(
+                            "local_manipulation"),
+                        "status": objective_result_at_verdict["status"],
+                        "by_category": copy.deepcopy(
+                            objective_result_at_verdict["by_category"]),
+                        "issues": copy.deepcopy(
+                            objective_result_at_verdict["defects"]),
+                        "evidence_key": list(evidence_key),
+                        "last_check_enabled": bool(self._last_check),
+                    })
+                    objective_candidate_record["check_turn"] = model_turn_count
                 # Deep LAST CHECK consistency review.  A verdict may be legal
                 # while its own text says an untried, still-callable local tool
                 # is needed for an Uncertain dimension.  The model still
@@ -5537,7 +5717,7 @@ class ForensicStateMachine:
                         and self._last_check
                         and self._request_mode == "deep"
                         and measured_local_sources
-                        and model_turn_count <= MAX_MODEL_TURNS):
+                        and budget_remaining_now):
                     local_gap = _local_closing_gap(
                         raw_output, candidate_verdict, measured_local_sources,
                         measured_sources, self._call_by_source,
@@ -5788,7 +5968,7 @@ class ForensicStateMachine:
                         and self._request_mode == "deep"
                         and self._last_check
                         and new_coverage
-                        and model_turn_count < MAX_MODEL_TURNS):
+                        and budget_remaining_now):
                     coverage_check_sent = True
                     if coverage_original_output is None:
                         coverage_original_output = raw_output
@@ -5979,6 +6159,21 @@ class ForensicStateMachine:
                             other_feedback = (
                                 "[System: 同一份结案的其他复核意见\n"
                                 f"{other_findings}]")
+                    objective_conflict_issues = _objective_issues_for_review(
+                        objective_result_at_verdict, review_entries)
+                    if objective_conflict_issues:
+                        objective_note = format_objective_feedback(
+                            objective_conflict_issues,
+                            extra_final_only=False, allow_retest=False)
+                        objective_body = _strip_system_feedback_wrapper(
+                            objective_note)
+                        if other_feedback:
+                            other_feedback = (
+                                other_feedback.rstrip() + "\n" + objective_body)
+                        else:
+                            other_feedback = objective_note
+                        if "objective_facts" not in merged_types:
+                            merged_types.append("objective_facts")
                     cert_now = certainty_issues(
                         candidate_verdict or {}, validation_overall_now)[1]
                     cert_note_clean = None
@@ -6055,6 +6250,26 @@ class ForensicStateMachine:
                         review_entries,
                         budget_remaining=budget_remaining_now,
                         final_validation_pending=verdict_validation_pending)
+                    permission["budget_context"] = {
+                        "model_turns_remaining": max(
+                            0, int(MAX_MODEL_TURNS) - int(model_turn_count)),
+                        "expert_calls_remaining": max(
+                            0, int(MAX_EXPERT_CALLS) - int(expert_call_count)),
+                        "model_turn_count": int(model_turn_count),
+                        "expert_call_count": int(expert_call_count),
+                        "model_turn_budget": int(MAX_MODEL_TURNS),
+                        "expert_call_budget": int(MAX_EXPERT_CALLS),
+                        "callable_sources": list(callable_sources_now),
+                        "callable_tools": list(callable_tool_ids_now),
+                        "retest_possible": bool(
+                            callable_sources_now and budget_remaining_now),
+                    }
+                    permission["objective_facts_only"] = bool(
+                        objective_result_at_verdict
+                        and _objective_issues_for_review(
+                            objective_result_at_verdict, review_entries)
+                        and not any(entry.get("substantive")
+                                    for entry in review_entries))
                     if permission.get("protocol_mode") == "normal":
                         notes_for_feedback = [
                             (_local_closing_retest_note(entry)
@@ -6072,6 +6287,41 @@ class ForensicStateMachine:
                             for entry in review_entries:
                                 if entry.get("kind") == "coverage_review":
                                     coverage_feedback = entry.get("final_note")
+                    objective_review_issues = _objective_issues_for_review(
+                        objective_result_at_verdict, review_entries)
+                    if objective_review_issues:
+                        objective_review_note = format_objective_feedback(
+                            objective_review_issues,
+                            extra_final_only=False,
+                            allow_retest=bool(permission.get("retest_allowed")),
+                            allowed_tools=list(
+                                permission.get("allowed_tools") or []))
+                        objective_review_body = _strip_system_feedback_wrapper(
+                            objective_review_note)
+                        notes_for_feedback = [
+                            *notes_for_feedback,
+                            objective_review_body]
+                    certainty_merged_review = []
+                    if (HALTING_POLICY == "v3" and accepted
+                            and self._request_mode == "deep"
+                            and not certainty_check_sent
+                            and isinstance(candidate_verdict, dict)):
+                        _cert_merge_issues = certainty_issues(
+                            candidate_verdict,
+                            candidate_verdict.get("verdict"))[1]
+                        if _cert_merge_issues:
+                            certainty_merged_review = list(_cert_merge_issues)
+                            _cert_merge_note = certainty_note(
+                                certainty_merged_review)
+                            notes_for_feedback = [
+                                *notes_for_feedback,
+                                _strip_system_feedback_wrapper(
+                                    _cert_merge_note)]
+                            certainty_check_sent = True
+                            certainty_original_output = raw_output
+                            certainty_original_issues = list(
+                                certainty_merged_review)
+                            certainty_feedback = _cert_merge_note
                     if len(notes_for_feedback) == 1:
                         feedback_note = notes_for_feedback[0]
                     else:
@@ -6081,6 +6331,11 @@ class ForensicStateMachine:
                         feedback_note = (
                             "[System: LAST CHECK（同一份结案的复核意见）\n"
                             f"{findings}]")
+                    if objective_review_issues:
+                        permission["objective_issues"] = [
+                            issue.get("code")
+                            for issue in objective_review_issues]
+                        permission["objective_feedback_merged"] = True
                     review_round_id = len(review_protocol_rounds)
                     source_round = (
                         current_audit_verdict_round
@@ -6103,6 +6358,11 @@ class ForensicStateMachine:
                         "review_types": [entry.get("kind")
                                          for entry in review_entries],
                         "permission": dict(permission),
+                        "objective_issues": [
+                            issue.get("code")
+                            for issue in (objective_review_issues
+                                          if "objective_review_issues" in locals()
+                                          else [])],
                         "feedback_text": feedback_note,
                         "model_attempts": [],
                         "model_action": None,
@@ -6157,6 +6417,20 @@ class ForensicStateMachine:
                     previous_action = None
                     continue
                 if review_notes:
+                    objective_note_list = [
+                        _objective_issues_for_review(
+                            objective_result_at_verdict, review_entries)
+                    ][0]
+                    if objective_note_list:
+                        objective_embedded = format_objective_feedback(
+                            objective_note_list, extra_final_only=False,
+                            allow_retest=(self._request_mode == "fast"),
+                            allowed_tools=(callable_tool_ids_now
+                                           if self._request_mode == "fast"
+                                           else []))
+                        review_notes = [
+                            *review_notes,
+                            _strip_system_feedback_wrapper(objective_embedded)]
                     note = review_notes[0]
                     if len(review_notes) > 1:
                         findings = "\n".join(
@@ -6189,24 +6463,24 @@ class ForensicStateMachine:
                     certainty_original_output = raw_output
                     certainty_original_issues = list(certainty_now)
                     certainty_feedback = certainty_note(certainty_now)
+                    objective_certainty_issues = _objective_issues_for_review(
+                        objective_result_at_verdict, review_entries)
+                    if objective_certainty_issues:
+                        certainty_feedback = (
+                            certainty_feedback.rstrip() + "\n"
+                            + format_objective_feedback(
+                                objective_certainty_issues,
+                                extra_final_only=False, allow_retest=False))
                     self._logger.add_system_message(certainty_feedback)
                     conversation.append({"from": "user", "value": certainty_feedback})
                     previous_action = None
                     continue
-                # §4.17 R3/R4: the ledger is the only authority on what was
-                # measured, and **every** conclusion this pipeline adopts goes
-                # through it — the accepted-candidate shortcut used to skip the
-                # check entirely, so a fabrication inside an accepted candidate
-                # would have been rendered into training data unexamined.  One
-                # correction is allowed; the original and the correction are
-                # both recorded, never silently dropped.
-                ledger = EvidenceLedger.from_session(
-                    evidence_chain, skipped_sources=skipped_sources,
-                    served=list(self._experts),
-                    system_texts=self._system_texts(conversation),
-                    tool_names=self._call_by_source,
-                    strict_local_aliases=(self._request_mode == "fast"),
-                )
+                # §4.17 R3/R4 + §14.189: every adopted formal verdict goes
+                # through objective facts validation.  The ledger/region/
+                # measurement checks share one code path for normal, closing,
+                # forced and extra final-only verdicts; a correction output is
+                # adopted only after it passes protocol/label/objective checks.
+                newly_adopted_candidate: Optional[dict] = None
                 if accepted and (candidate_verdict or {}).get("report"):
                     final_output = raw_output
                     adopted_from = "candidate"
@@ -6214,7 +6488,13 @@ class ForensicStateMachine:
                     adopted_calls_executed = turn_calls_executed
                 else:
                     note = self._conclusion_note(
-                        decision, ledger, turns_without_new_evidence)
+                        decision, ledger_at_verdict or EvidenceLedger.from_session(
+                            evidence_chain, skipped_sources=skipped_sources,
+                            served=list(self._experts),
+                            system_texts=self._system_texts(conversation),
+                            tool_names=self._call_by_source,
+                            strict_local_aliases=(self._request_mode == "fast"),
+                        ), turns_without_new_evidence)
                     self._update_tracker_context(
                         investigation_tracker, turn=model_turn_count,
                         phase="formal_verdict", tools_allowed=False,
@@ -6232,7 +6512,8 @@ class ForensicStateMachine:
                     # A closing turn's calls are never executed (the controller
                     # does not run the measurement engine from this entry), so
                     # any call written here is recorded as unexecuted.
-                    adopted_calls = [name for name, _ in Parser.executable_calls(final_output, self._known_parser_tools)]
+                    adopted_calls = [name for name, _ in Parser.executable_calls(
+                        final_output, self._known_parser_tools)]
                     adopted_calls_executed = False
                     self._record_unexecuted_requests(
                         investigation_tracker,
@@ -6250,7 +6531,102 @@ class ForensicStateMachine:
                             failed_sources=failed_sources,
                             extra={"forced_conclusion_turns":
                                    forced_conclusion_turns}))
-                ledger_findings = ledger.findings(final_output)
+
+                reuse_verdict_checks = bool(
+                    accepted
+                    and ledger_at_verdict is not None
+                    and objective_result_at_verdict is not None
+                    and final_output == raw_output)
+                if reuse_verdict_checks:
+                    ledger = ledger_at_verdict
+                    ledger_findings = ledger_findings_at_verdict
+                    region_candidates = region_candidates_at_verdict
+                    region_findings = region_findings_at_verdict
+                    structured_region_findings = (
+                        structured_region_findings_at_verdict)
+                    initial_verdict_for_regions = (
+                        candidate_verdict or Parser.parse_verdict(final_output)
+                        or {})
+                    objective_result_current = objective_result_at_verdict
+                    current_candidate_record = objective_candidate_record
+                else:
+                    ledger = EvidenceLedger.from_session(
+                        evidence_chain, skipped_sources=skipped_sources,
+                        served=list(self._experts),
+                        system_texts=self._system_texts(conversation),
+                        tool_names=self._call_by_source,
+                        strict_local_aliases=(self._request_mode == "fast"),
+                    )
+                    ledger_findings = ledger.findings(final_output)
+                    region_candidates = _latest_candidate_regions(evidence_chain)
+                    region_findings = _same_region_citation_findings(
+                        final_output, region_candidates)
+                    initial_verdict_for_regions = (
+                        Parser.parse_verdict(final_output) or {})
+                    structured_region_findings = (
+                        _structured_region_citation_findings(
+                            final_output, initial_verdict_for_regions,
+                            region_candidates, evidence_chain))
+                    objective_result_current = None
+                    current_candidate_record = None
+                    if HALTING_POLICY == "v3":
+                        objective_result_current = evaluate_objective_facts(
+                            final_output, initial_verdict_for_regions,
+                            objective_snapshot_at_verdict
+                            or investigation_tracker.snapshot(
+                                turn=model_turn_count,
+                                evidence_chain=evidence_chain,
+                                measured_sources=measured_sources,
+                                failed_sources=failed_sources,
+                                include_history=False),
+                            evidence_chain,
+                            capabilities=self._capabilities,
+                            tool_names=self._call_by_source,
+                            served_sources=list(self._experts),
+                            request_mode=self._request_mode,
+                            has_local_capability=self._has_local_capability(),
+                            ledger=ledger,
+                            ledger_findings=ledger_findings,
+                            region_findings=region_findings,
+                            structured_region_findings=(
+                                structured_region_findings))
+                        current_candidate_record = validation_candidates.add(
+                            raw_output=final_output,
+                            parsed_verdict=initial_verdict_for_regions,
+                            entry=adopted_from,
+                            objective_result=objective_result_current,
+                            protocol_valid=True,
+                            legal_verdict=(
+                                initial_verdict_for_regions.get("verdict")
+                                in HaltingPolicyV3.LEGAL_LABELS),
+                            has_report=bool(
+                                initial_verdict_for_regions.get("report")),
+                            source=("model_closing_turn"
+                                    if adopted_from == "closing_turn"
+                                    else "model"),
+                            reason=None)
+                        objective_validation_checks.append({
+                            "turn": model_turn_count,
+                            "candidate_id": current_candidate_record[
+                                "candidate_id"],
+                            "entry": current_candidate_record["entry"],
+                            "verdict": initial_verdict_for_regions.get(
+                                "verdict"),
+                            "local_manipulation": (
+                                initial_verdict_for_regions.get(
+                                    "local_manipulation")),
+                            "status": objective_result_current["status"],
+                            "by_category": copy.deepcopy(
+                                objective_result_current["by_category"]),
+                            "issues": copy.deepcopy(
+                                objective_result_current["defects"]),
+                            "evidence_key": list(evidence_key),
+                            "last_check_enabled": bool(self._last_check),
+                        })
+                        last_objective_result = objective_result_current
+                        last_validation_candidate_id = (
+                            current_candidate_record["candidate_id"])
+
                 # §4.17 R5: only *defects* are corrected automatically.  A
                 # candidate finding (a direction read out of a near-chance
                 # value, a number that only exists in an expert's prose) is a
@@ -6262,17 +6638,22 @@ class ForensicStateMachine:
                 ledger_candidates = [
                     f for f in ledger_findings
                     if f.get("severity", "defect") != "defect"]
-                region_candidates = _latest_candidate_regions(evidence_chain)
-                region_findings = _same_region_citation_findings(
-                    final_output, region_candidates)
-                initial_verdict_for_regions = (
-                    Parser.parse_verdict(final_output) or {})
-                structured_region_findings = (
-                    _structured_region_citation_findings(
-                        final_output, initial_verdict_for_regions,
-                        region_candidates, evidence_chain))
-                defects = (ledger_defects + region_findings
-                           + structured_region_findings)
+                # Additional always-on objective issues not produced by the
+                # legacy ledger/region records (measurement state, primary
+                # evidence, label contract).
+                objective_extra_issues: List[dict] = []
+                if objective_result_current is not None:
+                    for issue in _objective_extra_correction_issues(
+                            objective_result_current):
+                        details = issue.get("details") or {}
+                        if details.get("finding") is not None:
+                            # Already represented by the exact legacy ledger/
+                            # region finding + correction message below.
+                            continue
+                        objective_extra_issues.append(issue)
+                legacy_defects = (ledger_defects + region_findings
+                                  + structured_region_findings)
+                defects = legacy_defects + objective_extra_issues
                 evidence_check = {
                     "status": "pass",
                     "findings": [],
@@ -6286,10 +6667,82 @@ class ForensicStateMachine:
                                    else "finding"),
                         "findings": structured_region_findings,
                     },
+                    "objective_findings": copy.deepcopy(objective_extra_issues),
                     "entry": adopted_from,
                     "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式",
                 }
-                if defects:
+                if (defects and HALTING_POLICY == "v3"
+                        and model_turn_count >= MAX_MODEL_TURNS):
+                    # Budget boundary: do not spend an unaccounted inline
+                    # correction turn.  Record the objective failure and let
+                    # the single §14.169 extra final-only correction (deep
+                    # local) handle it once; fast/non-local paths record an
+                    # explicit validation failure without extra turns.
+                    defect_codes = [str(i.get("code") or "objective_issue")
+                                    for i in objective_extra_issues]
+                    if not defect_codes:
+                        defect_codes = [
+                            str(f.get("kind") or f.get("code") or "evidence_check")
+                            for f in (ledger_defects + region_findings
+                                      + structured_region_findings)]
+                    verdict_objective_failed = True
+                    verdict_objective_failure_reason = (
+                        defect_codes[0] if defect_codes
+                        else "objective_validation_failed")
+                    if current_candidate_record is not None:
+                        validation_candidates.reject(
+                            current_candidate_record["candidate_id"],
+                            "objective_validation_failed_budget_exhausted")
+                    evidence_check = {
+                        **evidence_check,
+                        "status": "failed",
+                        "correction_incomplete": (
+                            "budget_exhausted_pending_extra_final_only"
+                            if (self._request_mode == "deep"
+                                and self._has_local_capability())
+                            else "budget_exhausted_objective_validation"),
+                        "findings": defects,
+                        "after_correction": copy.deepcopy(defects),
+                        "objective_after_correction": copy.deepcopy(
+                            objective_extra_issues),
+                        "original_closing": final_output[-4000:],
+                        "original_verdict": initial_verdict_for_regions,
+                        "original_output": final_output,
+                        "adopted": False,
+                        "pending_extra_final_only": bool(
+                            self._request_mode == "deep"
+                            and self._has_local_capability()),
+                    }
+                    if (self._request_mode == "deep"
+                            and self._has_local_capability()):
+                        if verdict_validation_trigger_reason is None:
+                            verdict_validation_trigger_reason = (
+                                "formal_verdict_objective_validation")
+                        if verdict_validation_extra_trigger_reason is None:
+                            verdict_validation_extra_trigger_reason = (
+                                "forced_conclusion_objective_validation"
+                                if forced_conclusion_turns > 0
+                                else "normal_turn_budget_exhausted_"
+                                     "objective_validation")
+                        verdict_validation_checks.append({
+                            "turn": model_turn_count,
+                            "status": "pending_extra_final_only",
+                            "extra_final_only": True,
+                            "candidate_verdict": (
+                                initial_verdict_for_regions.get("verdict")
+                                or model_candidate.get("verdict")
+                                if isinstance(model_candidate, dict) else None),
+                            "candidate_local": (
+                                initial_verdict_for_regions.get(
+                                    "local_manipulation")),
+                            "reason": "budget_exhausted",
+                            "trigger_reason": (
+                                verdict_validation_extra_trigger_reason),
+                            "failure_reason": (
+                                verdict_objective_failure_reason),
+                            "feedback": None,
+                        })
+                elif defects:
                     correction_parts = []
                     if ledger_defects:
                         correction_parts.append(
@@ -6303,6 +6756,10 @@ class ForensicStateMachine:
                         correction_parts.append(
                             _structured_region_correction(
                                 structured_region_findings))
+                    if objective_extra_issues:
+                        correction_parts.append(format_objective_feedback(
+                            objective_extra_issues, extra_final_only=False,
+                            allow_retest=False))
                     correction = "\n".join(correction_parts)
                     self._update_tracker_context(
                         investigation_tracker, turn=model_turn_count,
@@ -6341,26 +6798,122 @@ class ForensicStateMachine:
                             failed_sources=failed_sources,
                             extra={"corrected_calls_requested": [
                                 name for name, _bbox in corrected_calls]}))
+                    # Re-run the whole objective-fact layer on the correction
+                    # output against the same latest evidence snapshot.  A
+                    # format/label/citation/measurement failure rejects the
+                    # correction instead of overwriting a valid prior verdict.
+                    corrected_objective_result = None
+                    if HALTING_POLICY == "v3":
+                        corrected_objective_result = evaluate_objective_facts(
+                            corrected, corrected_verdict,
+                            objective_snapshot_at_verdict
+                            or investigation_tracker.snapshot(
+                                turn=model_turn_count,
+                                evidence_chain=evidence_chain,
+                                measured_sources=measured_sources,
+                                failed_sources=failed_sources,
+                                include_history=False),
+                            evidence_chain,
+                            capabilities=self._capabilities,
+                            tool_names=self._call_by_source,
+                            served_sources=list(self._experts),
+                            request_mode=self._request_mode,
+                            has_local_capability=self._has_local_capability(),
+                            ledger=ledger,
+                            ledger_findings=remaining,
+                            region_findings=remaining_region,
+                            structured_region_findings=remaining_structured)
+                    corrected_label = corrected_verdict.get("verdict")
+                    corrected_protocol = Parser.diagnose_format(
+                        corrected, protocol_mode="final",
+                        known_tools=self._known_parser_tools)
+                    corrected_protocol_valid = bool(
+                        corrected_protocol.get("valid"))
+                    corrected_legal = bool(
+                        corrected_label in HaltingPolicyV3.LEGAL_LABELS
+                        if HALTING_POLICY == "v3"
+                        else corrected_label)
+                    corrected_has_report = bool(
+                        corrected_verdict.get("report"))
+                    remaining_objective = (
+                        list(corrected_objective_result.get("defects") or [])
+                        if corrected_objective_result is not None else [])
+                    remaining_objective_extra = [
+                        issue for issue in remaining_objective
+                        if (issue.get("details") or {}).get("finding") is None]
                     correction_incomplete = None
-                    if not corrected_verdict.get("verdict"):
+                    if not corrected_label:
                         correction_incomplete = (
                             "tool_call_only" if corrected_calls
                             else "no_parseable_verdict")
+                    elif HALTING_POLICY == "v3" and not corrected_legal:
+                        correction_incomplete = "illegal_verdict_label"
+                    elif HALTING_POLICY == "v3" and not corrected_protocol_valid:
+                        correction_incomplete = "protocol_format_failed"
+                    elif HALTING_POLICY == "v3" and not corrected_has_report:
+                        correction_incomplete = "missing_report"
+                    elif HALTING_POLICY == "v3" and remaining_objective_extra:
+                        correction_incomplete = "objective_validation_failed"
                     elif (remaining_defects or remaining_region
-                            or remaining_structured):
+                            or remaining_structured or remaining_objective):
                         correction_incomplete = "evidence_reference_failed"
+                    correction_valid = bool(
+                        correction_incomplete is None
+                        and corrected_label
+                        and (HALTING_POLICY != "v3"
+                             or (corrected_legal and corrected_protocol_valid
+                                 and corrected_has_report
+                                 and not remaining_objective)))
+                    corrected_record = None
+                    if HALTING_POLICY == "v3" and current_candidate_record is not None:
+                        corrected_record = validation_candidates.add(
+                            raw_output=corrected,
+                            parsed_verdict=corrected_verdict,
+                            entry="evidence_correction",
+                            objective_result=corrected_objective_result,
+                            protocol_valid=bool(
+                                corrected_protocol_valid
+                                and not corrected_calls),
+                            legal_verdict=bool(corrected_label and corrected_legal),
+                            has_report=corrected_has_report,
+                            source="model_correction",
+                            parent_id=current_candidate_record.get(
+                                "candidate_id"),
+                            reason=(None if correction_valid
+                                    else correction_incomplete))
+                        if not correction_valid:
+                            validation_candidates.reject(
+                                corrected_record["candidate_id"],
+                                correction_incomplete or "correction_failed")
+                    if not correction_valid and HALTING_POLICY == "v3":
+                        # Prior verdict did not pass objective validation (it
+                        # triggered this correction), so it cannot be silently
+                        # marked legal either.  Keep the model's labels/output
+                        # for audit, and mark validation failure explicitly.
+                        if current_candidate_record is not None:
+                            validation_candidates.reject(
+                                current_candidate_record["candidate_id"],
+                                "objective_validation_failed")
+                        verdict_objective_failed = True
+                        verdict_objective_failure_reason = (
+                            correction_incomplete or "correction_failed")
+                        if corrected_record is not None:
+                            verdict_objective_failure_reason = (
+                                f"correction_{verdict_objective_failure_reason}")
+                    objective_after = remaining_objective or (
+                        (corrected_objective_result or {}).get("issues") or [])
                     evidence_check = {
                         "status": ("pass_after_correction"
-                                   if (corrected_verdict.get("verdict")
-                                       and not remaining_defects
-                                       and not remaining_region
-                                       and not remaining_structured)
-                                   else "failed"),
+                                   if correction_valid else "failed"),
                         **({"correction_incomplete": correction_incomplete}
                            if correction_incomplete else {}),
                         "findings": defects,
-                        "after_correction": (remaining_defects + remaining_region
-                                             + remaining_structured),
+                        "after_correction": (
+                            (remaining_defects + remaining_region
+                             + remaining_structured)
+                            if (remaining_defects or remaining_region
+                                or remaining_structured)
+                            else remaining_objective),
                         "candidates": ledger_candidates + [
                             f for f in remaining
                             if f.get("severity", "defect") != "defect"],
@@ -6377,19 +6930,96 @@ class ForensicStateMachine:
                             "findings": structured_region_findings,
                             "after_correction": remaining_structured,
                         },
+                        "objective_findings": copy.deepcopy(
+                            objective_extra_issues),
+                        "objective_after_correction": copy.deepcopy(
+                            objective_after),
                         "correction_note": correction,
                         "original_closing": final_output[-4000:],
                         "original_verdict": initial_verdict_for_regions,
+                        "corrected_output": corrected,
+                        "corrected_verdict": copy.deepcopy(corrected_verdict),
+                        "adopted": bool(correction_valid),
+                        "adoption_reason": (
+                            "correction_passed_validation"
+                            if correction_valid
+                            else correction_incomplete),
                         "entry": adopted_from,
                         "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式",
                     }
-                    final_output = corrected
-                    # Calls written into a correction turn are never executed:
-                    # a training sample must not show a call as part of the
-                    # answer that produced a verdict.
-                    adopted_from = "correction"
-                    adopted_calls = [name for name, _ in Parser.executable_calls(final_output, self._known_parser_tools)]
-                    adopted_calls_executed = False
+                    if correction_valid:
+                        final_output = corrected
+                        # Calls written into a correction turn are never
+                        # executed: a training sample must not show a call as
+                        # part of the answer that produced a verdict.
+                        adopted_from = "correction"
+                        adopted_calls = [name for name, _ in corrected_calls]
+                        adopted_calls_executed = False
+                        newly_adopted_candidate = corrected_record
+                        if corrected_record is not None:
+                            validation_candidates.mark_adopted(
+                                corrected_record["candidate_id"],
+                                "correction_passed_validation")
+                        if current_candidate_record is not None:
+                            validation_candidates.reject(
+                                current_candidate_record["candidate_id"],
+                                "objective_validation_failed")
+                        if corrected_objective_result is not None:
+                            last_objective_result = corrected_objective_result
+                            last_validation_candidate_id = (
+                                corrected_record["candidate_id"]
+                                if corrected_record is not None else
+                                last_validation_candidate_id)
+                            objective_validation_checks.append({
+                                "turn": model_turn_count,
+                                "candidate_id": (
+                                    corrected_record["candidate_id"]
+                                    if corrected_record is not None else None),
+                                "entry": "evidence_correction",
+                                "verdict": corrected_label,
+                                "local_manipulation": corrected_verdict.get(
+                                    "local_manipulation"),
+                                "status": corrected_objective_result["status"],
+                                "by_category": copy.deepcopy(
+                                    corrected_objective_result["by_category"]),
+                                "issues": copy.deepcopy(
+                                    corrected_objective_result["defects"]),
+                                "evidence_key": list(evidence_key),
+                                "last_check_enabled": bool(self._last_check),
+                                "adopted": True,
+                            })
+                    elif corrected_objective_result is not None:
+                        last_objective_result = corrected_objective_result
+                        objective_validation_checks.append({
+                            "turn": model_turn_count,
+                            "candidate_id": (
+                                corrected_record["candidate_id"]
+                                if corrected_record is not None else None),
+                            "entry": "evidence_correction",
+                            "verdict": corrected_label,
+                            "local_manipulation": corrected_verdict.get(
+                                "local_manipulation"),
+                            "status": corrected_objective_result["status"],
+                            "by_category": copy.deepcopy(
+                                corrected_objective_result["by_category"]),
+                            "issues": copy.deepcopy(
+                                corrected_objective_result["defects"]),
+                            "evidence_key": list(evidence_key),
+                            "last_check_enabled": bool(self._last_check),
+                            "adopted": False,
+                            "rejection_reason": correction_incomplete,
+                        })
+                elif current_candidate_record is not None and HALTING_POLICY == "v3":
+                    if (objective_result_current is not None
+                            and objective_result_current.get("defects")):
+                        validation_candidates.reject(
+                            current_candidate_record["candidate_id"],
+                            "objective_validation_issues")
+                    else:
+                        validation_candidates.mark_adopted(
+                            current_candidate_record["candidate_id"],
+                            "formal_verdict_passed_objective_validation")
+                        newly_adopted_candidate = current_candidate_record
                 model_candidate = Parser.parse_verdict(final_output) or {}
                 conclusion = {
                     "source": adopted_from,
@@ -6675,15 +7305,32 @@ class ForensicStateMachine:
                     tracker_snapshot=frozen_tool_snapshot)
                 measured_tools = [item["tool"] for item in
                                   tool_status["measured"]]
-                report_text = model_candidate.get("report") or (
-                    "取证后仍未形成可判定方向，按疑罪从无输出 Uncertain。"
-                    if verdict_status == "no_parseable_conclusion"
-                    else "基于校准后验与已获取证据的判定。")
-                report_text, report_fixes = _normalize_measured_tool_status(
-                    report_text, measured_tools)
-                report_text = (
-                    f"{tool_status['text']} {report_text}"
-                    if report_text else tool_status["text"])
+                # §14.189: the model's report is preserved verbatim.  The
+                # controller never prepends a system status line, never
+                # normalizes the model's wording and never fabricates a
+                # model-like fallback conclusion.  Tool status/actual
+                # execution facts live in the separate structured
+                # `tool_status`/`report_check` fields.
+                raw_report = model_candidate.get("report")
+                report_text = (raw_report if isinstance(raw_report, str)
+                               else "")
+                report_missing = not bool(report_text.strip())
+                report_fixes = []
+                report_check = {
+                    "status": "missing" if report_missing else "present",
+                    "source": ("model" if not report_missing else "missing"),
+                    "verbatim_preserved": True,
+                    "normalization_applied": False,
+                    "auto_prefix_applied": False,
+                    "fallback_generated": False,
+                    "tool_status_separate": True,
+                    **({"failure_reason": "missing_report"}
+                       if report_missing else {}),
+                }
+                if (report_missing and HALTING_POLICY == "v3"
+                        and not verdict_objective_failed):
+                    verdict_objective_failed = True
+                    verdict_objective_failure_reason = "missing_report"
                 candidate_assessment = _candidate_assessment_audit(
                     final_output, _latest_candidate_regions(evidence_chain))
                 validation_payload = None
@@ -6698,7 +7345,8 @@ class ForensicStateMachine:
                         and self._request_mode == "deep"
                         and self._has_local_capability()):
                     validation_status = (
-                        "failed" if verdict_validation_failed
+                        "failed" if (verdict_validation_failed
+                                     or verdict_objective_failed)
                         else "pass_after_correction"
                         if verdict_validation_corrected else "pass")
                     downgrade_audit = (
@@ -6731,6 +7379,9 @@ class ForensicStateMachine:
                            if downgrade_audit is not None else {}),
                         "feedback": verdict_validation_feedback,
                         "trigger_reason": verdict_validation_trigger_reason,
+                        **({"objective_failure_reason":
+                            verdict_objective_failure_reason}
+                           if verdict_objective_failed else {}),
                         "corrected_calls_requested": list(
                             verdict_validation_corrected_calls_requested),
                         "corrected_calls_executed": bool(
@@ -6751,6 +7402,44 @@ class ForensicStateMachine:
                             extra_trigger_reason=(
                                 verdict_validation_extra_trigger_reason),
                             validation_status=validation_status),
+                    }
+                pipeline_payload = None
+                if HALTING_POLICY == "v3":
+                    latest_obj = last_objective_result or {}
+                    pipeline_payload = {
+                        "schema": PIPELINE_SCHEMA,
+                        "objective_facts": {
+                            "status": (
+                                "failed" if verdict_objective_failed
+                                else "issues" if latest_obj.get("defects")
+                                else "pass"),
+                            "always_on": True,
+                            "independent_of_last_check": True,
+                            "last_check_enabled": bool(self._last_check),
+                            "latest": {
+                                "status": latest_obj.get("status"),
+                                "by_category": copy.deepcopy(
+                                    latest_obj.get("by_category") or {}),
+                                "issues": copy.deepcopy(
+                                    latest_obj.get("defects") or []),
+                            },
+                            "checks": copy.deepcopy(
+                                objective_validation_checks),
+                            "failure_reason": (
+                                verdict_objective_failure_reason
+                                if verdict_objective_failed else None),
+                        },
+                        "candidates": validation_candidates.to_dict(
+                            failure_reason=(
+                                verdict_objective_failure_reason
+                                if verdict_objective_failed else None)),
+                        "report": copy.deepcopy(report_check),
+                        "layers": {
+                            "protocol": "parser/client format contract (always on)",
+                            "objective_facts": "always on",
+                            "last_check": (
+                                "configurable sufficiency/decision review"),
+                        },
                     }
                 final_verdict = {
                     "verdict": final_label,
@@ -6777,15 +7466,15 @@ class ForensicStateMachine:
                     **({"candidate_followup_hints": candidate_followup_hints}
                        if candidate_followup_hints else {}),
                     "tool_status": tool_status,
-                    **({"tool_status_corrections": report_fixes}
-                       if report_fixes else {}),
+                    "report_check": report_check,
                     **({"candidate_assessment_check": candidate_assessment}
                        if candidate_assessment["assessments"] else {}),
                     "report": report_text,
                     **joint_fields,
                     **({"verdict_validation": validation_payload,
                         "verdict_validation_failed": bool(
-                            verdict_validation_failed),
+                            verdict_validation_failed
+                            or verdict_objective_failed),
                         "turn_accounting": _build_turn_accounting(
                             model_turn_count, MAX_MODEL_TURNS,
                             expert_call_count,
@@ -6809,6 +7498,8 @@ class ForensicStateMachine:
                     "policy_reasons": list(decision.all_reasons),
                     "model_candidate": model_candidate.get("verdict"),
                     "evidence_check": evidence_check,
+                    **({"validation_pipeline": pipeline_payload}
+                       if pipeline_payload is not None else {}),
                     **({"coverage_check": coverage_check} if coverage_check else {}),
                     **({"last_check_unresolved": last_check_unresolved}
                        if last_check_unresolved else {}),
@@ -6877,15 +7568,20 @@ class ForensicStateMachine:
                             extra={"halting_reason": reason,
                                    "forced_conclusion_turns":
                                    forced_conclusion_turns}))
-                    final_verdict = Parser.parse_verdict(final_output) or {
-                        "verdict": "Uncertain",
-                        **({"certainty": None,
-                            "verdict_schema": CERTAINTY_VERDICT_SCHEMA}
-                           if HALTING_POLICY == "v3" and self._request_mode == "deep"
-                           else {"confidence": 0.5}
-                           if HALTING_POLICY != "v3" else {}),
-                        "report": "取证资源耗尽，无法做出确定结论。",
-                    }
+                    _forced_parsed = Parser.parse_verdict(final_output)
+                    if _forced_parsed:
+                        final_verdict = _forced_parsed
+                    else:
+                        final_verdict = {
+                            "verdict": "Uncertain",
+                            "verdict_status": "no_parseable_conclusion",
+                            **({"certainty": None,
+                                "verdict_schema": CERTAINTY_VERDICT_SCHEMA}
+                               if HALTING_POLICY == "v3" and self._request_mode == "deep"
+                               else {"confidence": 0.5}
+                               if HALTING_POLICY != "v3" else {}),
+                            "report": "",
+                        }
                     final_verdict["request_mode"] = self._request_mode
                     final_verdict = self._attach_joint_fields(final_verdict, evidence_chain)
 
@@ -6925,15 +7621,20 @@ class ForensicStateMachine:
                             extra={"halting_reason": reason,
                                    "forced_conclusion_turns":
                                    forced_conclusion_turns}))
-                    final_verdict = Parser.parse_verdict(final_output) or {
-                        "verdict": "Uncertain",
-                        **({"certainty": None,
-                            "verdict_schema": CERTAINTY_VERDICT_SCHEMA}
-                           if HALTING_POLICY == "v3" and self._request_mode == "deep"
-                           else {"confidence": 0.45}
-                           if HALTING_POLICY != "v3" else {}),
-                        "report": "证据冲突，疑罪从无。",
-                    }
+                    _forced_parsed = Parser.parse_verdict(final_output)
+                    if _forced_parsed:
+                        final_verdict = _forced_parsed
+                    else:
+                        final_verdict = {
+                            "verdict": "Uncertain",
+                            "verdict_status": "no_parseable_conclusion",
+                            **({"certainty": None,
+                                "verdict_schema": CERTAINTY_VERDICT_SCHEMA}
+                               if HALTING_POLICY == "v3" and self._request_mode == "deep"
+                               else {"confidence": 0.45}
+                               if HALTING_POLICY != "v3" else {}),
+                            "report": "",
+                        }
                     final_verdict["request_mode"] = self._request_mode
                     final_verdict = self._attach_joint_fields(final_verdict, evidence_chain)
 
@@ -6952,8 +7653,179 @@ class ForensicStateMachine:
                    else {"confidence": 0.5}
                    if HALTING_POLICY != "v3" else {}),
                 "request_mode": self._request_mode,
-                "report": "分析过程异常终止，无法做出确定结论。",
+                "report": "",
             }
+
+        # §14.189: forced budget/conflict conclusions and the emergency
+        # no-parse fallback also go through the same always-on objective-fact
+        # layer (measurement state, citations, regions, label contract).
+        fallback_objective_result = None
+        fallback_candidate_record = None
+        if (HALTING_POLICY == "v3"
+                and isinstance(final_verdict, dict)
+                and "evidence_check" not in final_verdict):
+            fallback_ledger = EvidenceLedger.from_session(
+                evidence_chain, skipped_sources=skipped_sources,
+                served=list(self._experts),
+                system_texts=self._system_texts(conversation),
+                tool_names=self._call_by_source,
+                strict_local_aliases=(self._request_mode == "fast"),
+            )
+            fallback_ledger_findings = fallback_ledger.findings(final_output)
+            fallback_region_candidates = _latest_candidate_regions(evidence_chain)
+            fallback_region_findings = _same_region_citation_findings(
+                final_output, fallback_region_candidates)
+            fallback_parsed_for_check = (
+                Parser.parse_verdict(final_output) or dict(final_verdict))
+            fallback_structured_findings = (
+                _structured_region_citation_findings(
+                    final_output, fallback_parsed_for_check,
+                    fallback_region_candidates, evidence_chain))
+            fallback_snapshot = investigation_tracker.snapshot(
+                turn=model_turn_count,
+                evidence_chain=evidence_chain,
+                measured_sources=measured_sources,
+                failed_sources=failed_sources,
+                include_history=False)
+            fallback_objective_result = evaluate_objective_facts(
+                final_output, fallback_parsed_for_check,
+                fallback_snapshot, evidence_chain,
+                capabilities=self._capabilities,
+                tool_names=self._call_by_source,
+                served_sources=list(self._experts),
+                request_mode=self._request_mode,
+                has_local_capability=self._has_local_capability(),
+                ledger=fallback_ledger,
+                ledger_findings=fallback_ledger_findings,
+                region_findings=fallback_region_findings,
+                structured_region_findings=fallback_structured_findings)
+            raw_report_forced = final_verdict.get("report")
+            report_text_forced = (
+                raw_report_forced if isinstance(raw_report_forced, str)
+                else "")
+            report_missing_forced = not bool(report_text_forced.strip())
+            final_verdict["report"] = report_text_forced
+            final_verdict["report_check"] = {
+                "status": ("missing" if report_missing_forced else "present"),
+                "source": ("missing" if report_missing_forced else "model"),
+                "verbatim_preserved": True,
+                "normalization_applied": False,
+                "auto_prefix_applied": False,
+                "fallback_generated": False,
+                "tool_status_separate": True,
+                **({"failure_reason": "missing_report"}
+                   if report_missing_forced else {}),
+            }
+            forced_tool_status = self._tool_status(
+                evidence_chain, measured_sources, failed_sources,
+                tracker_snapshot=fallback_snapshot)
+            final_verdict["tool_status"] = forced_tool_status
+            forced_defects = list(fallback_objective_result.get("defects") or [])
+            final_verdict["evidence_check"] = {
+                "status": "pass" if not forced_defects else "failed",
+                "findings": [
+                    finding for finding in fallback_ledger_findings
+                    if finding.get("severity", "defect") == "defect"],
+                "after_correction": copy.deepcopy(forced_defects),
+                "candidates": fallback_ledger_findings,
+                "same_region_check": {
+                    "status": ("pass" if not fallback_region_findings
+                               else "finding"),
+                    "findings": fallback_region_findings,
+                },
+                "structured_region_check": {
+                    "status": ("pass" if not fallback_structured_findings
+                               else "finding"),
+                    "findings": fallback_structured_findings,
+                },
+                "objective_findings": copy.deepcopy(forced_defects),
+                "entry": "forced_or_emergency_fallback",
+                "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式",
+            }
+            fallback_candidate_record = validation_candidates.add(
+                raw_output=final_output,
+                parsed_verdict=fallback_parsed_for_check,
+                entry=("forced_conclusion"
+                       if forced_conclusion_turns > 0 else "emergency_fallback"),
+                objective_result=fallback_objective_result,
+                protocol_valid=bool(final_verdict.get("verdict")),
+                legal_verdict=bool(
+                    final_verdict.get("verdict")
+                    in HaltingPolicyV3.LEGAL_LABELS),
+                has_report=not report_missing_forced,
+                source="model",
+                reason=None)
+            objective_validation_checks.append({
+                "turn": model_turn_count,
+                "candidate_id": fallback_candidate_record["candidate_id"],
+                "entry": fallback_candidate_record["entry"],
+                "verdict": final_verdict.get("verdict"),
+                "local_manipulation": final_verdict.get(
+                    "local_manipulation"),
+                "status": fallback_objective_result["status"],
+                "by_category": copy.deepcopy(
+                    fallback_objective_result["by_category"]),
+                "issues": copy.deepcopy(forced_defects),
+                "evidence_key": list(_last_check_evidence_key(evidence_chain)),
+                "last_check_enabled": bool(self._last_check),
+                "adopted": False,
+            })
+            last_objective_result = fallback_objective_result
+            last_validation_candidate_id = fallback_candidate_record[
+                "candidate_id"]
+            if forced_defects or report_missing_forced:
+                validation_candidates.reject(
+                    fallback_candidate_record["candidate_id"],
+                    ("missing_report" if report_missing_forced
+                     else str((forced_defects[0] or {}).get("code")
+                              or "objective_validation_failed")))
+                verdict_objective_failed = True
+                label_codes = {
+                    issue.get("code") for issue in forced_defects}
+                if "local_tampered_overall_not_fake" in label_codes:
+                    verdict_objective_failure_reason = (
+                        "local_tampered_overall_not_fake")
+                elif report_missing_forced:
+                    verdict_objective_failure_reason = "missing_report"
+                else:
+                    verdict_objective_failure_reason = (
+                        str((forced_defects[0] or {}).get("code")
+                            or "objective_validation_failed"))
+            else:
+                validation_candidates.mark_adopted(
+                    fallback_candidate_record["candidate_id"],
+                    "formal_verdict_passed_objective_validation")
+            pipeline_forced = {
+                "schema": PIPELINE_SCHEMA,
+                "objective_facts": {
+                    "status": ("failed" if verdict_objective_failed
+                               else "pass"),
+                    "always_on": True,
+                    "independent_of_last_check": True,
+                    "last_check_enabled": bool(self._last_check),
+                    "latest": {
+                        "status": fallback_objective_result.get("status"),
+                        "by_category": copy.deepcopy(
+                            fallback_objective_result.get("by_category") or {}),
+                        "issues": copy.deepcopy(forced_defects),
+                    },
+                    "checks": copy.deepcopy(objective_validation_checks),
+                    "failure_reason": (
+                        verdict_objective_failure_reason
+                        if verdict_objective_failed else None),
+                },
+                "candidates": validation_candidates.to_dict(
+                    failure_reason=(
+                        verdict_objective_failure_reason
+                        if verdict_objective_failed else None)),
+                "report": copy.deepcopy(final_verdict["report_check"]),
+                "layers": {
+                    "protocol": "parser/client format contract (always on)",
+                    "objective_facts": "always on",
+                    "last_check": "configurable sufficiency/decision review",
+                },
+            }
+            final_verdict["validation_pipeline"] = pipeline_forced
 
         # A budget/conflict fallback can bypass the normal adoption block.
         # Apply the same hard consistency audit there and record it, without
@@ -6967,24 +7839,38 @@ class ForensicStateMachine:
             fallback_conflict = bool(
                 str(fallback_local or "").strip().lower() == "tampered"
                 and final_verdict.get("verdict") != "Fake")
+            fallback_objective_failed = bool(
+                verdict_objective_failed
+                or final_verdict.get("verdict_status")
+                == "no_parseable_conclusion")
             if verdict_validation_trigger_reason is None and fallback_conflict:
                 verdict_validation_trigger_reason = (
                     "formal_verdict_label_conflict")
-            if fallback_conflict and verdict_validation_extra_trigger_reason is None:
-                verdict_validation_extra_trigger_reason = (
-                    "forced_conclusion_label_conflict"
-                    if (forced_conclusion_turns > 0
-                        or (final_verdict.get("conclusion") or {}).get(
-                            "source") == "closing_turn")
-                    else "normal_turn_budget_exhausted_label_conflict")
-            if fallback_conflict:
+            if verdict_validation_extra_trigger_reason is None and (
+                    fallback_conflict or fallback_objective_failed):
+                if fallback_conflict:
+                    verdict_validation_extra_trigger_reason = (
+                        "forced_conclusion_label_conflict"
+                        if (forced_conclusion_turns > 0
+                            or (final_verdict.get("conclusion") or {}).get(
+                                "source") == "closing_turn")
+                        else "normal_turn_budget_exhausted_label_conflict")
+                else:
+                    verdict_validation_extra_trigger_reason = (
+                        "forced_conclusion_objective_validation"
+                        if forced_conclusion_turns > 0
+                        else "objective_validation_failed")
+            if fallback_conflict or fallback_objective_failed:
                 checks = [{
                     "turn": model_turn_count,
                     "status": "pending_extra_final_only",
                     "extra_final_only": True,
                     "candidate_verdict": final_verdict.get("verdict"),
                     "candidate_local": fallback_local,
-                    "reason": "budget_exhausted",
+                    "reason": ("budget_exhausted"
+                               if fallback_conflict
+                               else (verdict_objective_failure_reason
+                                     or "objective_validation_failed")),
                     "trigger_reason": verdict_validation_extra_trigger_reason,
                     "feedback": None,
                 }]
@@ -6998,7 +7884,9 @@ class ForensicStateMachine:
                     "feedback": None,
                 }]
             verdict_validation_checks.extend(checks)
-            fallback_status = "failed" if fallback_conflict else "pass"
+            fallback_status = (
+                "failed" if (fallback_conflict or fallback_objective_failed)
+                else "pass")
             final_verdict["verdict_validation"] = {
                 "status": fallback_status,
                 "checks": list(verdict_validation_checks),
@@ -7033,7 +7921,8 @@ class ForensicStateMachine:
                     extra_trigger_reason=verdict_validation_extra_trigger_reason,
                     validation_status=fallback_status),
             }
-            final_verdict["verdict_validation_failed"] = fallback_conflict
+            final_verdict["verdict_validation_failed"] = bool(
+                fallback_conflict or fallback_objective_failed)
             final_verdict["turn_accounting"] = _build_turn_accounting(
                 model_turn_count, MAX_MODEL_TURNS,
                 expert_call_count, verdict_validation_extra_turn_count,
@@ -7047,12 +7936,21 @@ class ForensicStateMachine:
         # exhausted (or a forced conclusion ended with a conflict).  It never
         # reopens investigation, never calls an expert and never repeats
         # ordinary LAST CHECK; controller labels are never edited here.
+        _extra_budget_boundary = bool(
+            model_turn_count >= MAX_MODEL_TURNS
+            or expert_call_count >= MAX_EXPERT_CALLS
+            or forced_conclusion_turns > 0
+            or verdict_validation_trigger_reason == "formal_verdict_label_conflict"
+            or (isinstance(final_verdict, dict)
+                and final_verdict.get("verdict_status")
+                == "no_parseable_conclusion"))
         if (HALTING_POLICY == "v3"
                 and self._request_mode == "deep"
                 and self._has_local_capability()
                 and isinstance(final_verdict, dict)
                 and final_verdict.get("verdict_validation_failed")
-                and verdict_validation_extra_turn_count == 0):
+                and verdict_validation_extra_turn_count == 0
+                and _extra_budget_boundary):
             payload_before = final_verdict.get("verdict_validation") or {}
             before_output = final_output or payload_before.get(
                 "final_output") or ""
@@ -7065,22 +7963,60 @@ class ForensicStateMachine:
                     payload_before.get("original_verdict") or before_verdict)
                 verdict_validation_original_local = (
                     payload_before.get("original_local") or before_local)
+            _extra_label_conflict = bool(
+                str(before_local or "").strip().lower() == "tampered"
+                and before_verdict != "Fake")
             if verdict_validation_trigger_reason is None:
                 verdict_validation_trigger_reason = (
                     payload_before.get("trigger_reason")
-                    or "formal_verdict_label_conflict")
+                    or ("formal_verdict_label_conflict"
+                        if _extra_label_conflict
+                        else "formal_verdict_objective_validation"))
             if verdict_validation_extra_trigger_reason is None:
-                verdict_validation_extra_trigger_reason = (
-                    "forced_conclusion_label_conflict"
-                    if (forced_conclusion_turns > 0
-                        or (final_verdict.get("conclusion") or {}).get(
-                            "source") == "closing_turn"
-                        or halting_reason == HaltingChecker.BUDGET_EXHAUSTED)
-                    else "normal_turn_budget_exhausted_label_conflict")
-            feedback = _final_validation_feedback(
-                str(before_verdict), str(before_local),
-                extra_final_only=True,
-                other_feedback=verdict_validation_merged_other_feedback)
+                if _extra_label_conflict:
+                    verdict_validation_extra_trigger_reason = (
+                        "forced_conclusion_label_conflict"
+                        if (forced_conclusion_turns > 0
+                            or (final_verdict.get("conclusion") or {}).get(
+                                "source") == "closing_turn"
+                            or halting_reason == HaltingChecker.BUDGET_EXHAUSTED)
+                        else "normal_turn_budget_exhausted_label_conflict")
+                else:
+                    verdict_validation_extra_trigger_reason = (
+                        "forced_conclusion_objective_validation"
+                        if forced_conclusion_turns > 0
+                        else "objective_validation_budget_exhausted")
+            if _extra_label_conflict:
+                feedback = _final_validation_feedback(
+                    str(before_verdict), str(before_local),
+                    extra_final_only=True,
+                    other_feedback=verdict_validation_merged_other_feedback)
+            else:
+                _extra_objective_issues = [
+                    issue for issue in
+                    ((last_objective_result or {}).get("defects") or [])
+                    if isinstance(issue, dict)]
+                if not _extra_objective_issues:
+                    _failure_code = str(
+                        verdict_objective_failure_reason
+                        or "objective_validation_failed")
+                    if _failure_code == "missing_report":
+                        _failure_msg = (
+                            "正式裁决缺少有效的 report 文本；请基于已有证据"
+                            "重新输出完整 <verdict> 并填写 report。")
+                    else:
+                        _failure_msg = (
+                            "正式裁决未通过客观事实校验："
+                            + _failure_code
+                            + "；请核对工具状态、证据引用、候选事实与报告完整性。")
+                    _extra_objective_issues = [{
+                        "category": "report",
+                        "code": _failure_code,
+                        "message": _failure_msg,
+                        "feedback": "请基于已有证据修正上述冲突并重新输出完整正式裁决。",
+                    }]
+                feedback = format_objective_feedback(
+                    _extra_objective_issues, extra_final_only=True)
             verdict_validation_feedback = feedback
             self._update_tracker_context(
                 investigation_tracker, turn=model_turn_count,
@@ -7133,10 +8069,49 @@ class ForensicStateMachine:
                 corrected_local_value
                 if corrected_local_value is not None else before_local)
             corrected_legal = corrected_label in HaltingPolicyV3.LEGAL_LABELS
+            corrected_protocol = Parser.diagnose_format(
+                corrected_output, protocol_mode="final",
+                known_tools=self._known_parser_tools)
+            corrected_protocol_valid = bool(corrected_protocol.get("valid"))
             corrected_has_report = bool(corrected_candidate.get("report"))
             corrected_conflict = bool(
                 str(effective_after_local or "").strip().lower() == "tampered"
                 and corrected_label != "Fake")
+            extra_snapshot = investigation_tracker.snapshot(
+                turn=model_turn_count,
+                evidence_chain=evidence_chain,
+                measured_sources=measured_sources,
+                failed_sources=failed_sources,
+                include_history=False)
+            extra_ledger = EvidenceLedger.from_session(
+                evidence_chain, skipped_sources=skipped_sources,
+                served=list(self._experts),
+                system_texts=self._system_texts(conversation),
+                tool_names=self._call_by_source,
+                strict_local_aliases=(self._request_mode == "fast"),
+            )
+            extra_ledger_findings = extra_ledger.findings(corrected_output)
+            extra_region_candidates = _latest_candidate_regions(evidence_chain)
+            extra_region_findings = _same_region_citation_findings(
+                corrected_output, extra_region_candidates)
+            extra_structured_findings = (
+                _structured_region_citation_findings(
+                    corrected_output, corrected_candidate,
+                    extra_region_candidates, evidence_chain))
+            correct_objective_after_extra = evaluate_objective_facts(
+                corrected_output, corrected_candidate, extra_snapshot,
+                evidence_chain,
+                capabilities=self._capabilities,
+                tool_names=self._call_by_source,
+                served_sources=list(self._experts),
+                request_mode=self._request_mode,
+                has_local_capability=self._has_local_capability(),
+                ledger=extra_ledger,
+                ledger_findings=extra_ledger_findings,
+                region_findings=extra_region_findings,
+                structured_region_findings=extra_structured_findings)
+            extra_objective_defects = list(
+                correct_objective_after_extra.get("defects") or [])
             if not corrected_label:
                 failure_reason = "extra_final_correction_no_parseable_verdict"
             elif not corrected_legal:
@@ -7147,12 +8122,69 @@ class ForensicStateMachine:
                 failure_reason = "extra_final_correction_missing_report"
             elif corrected_conflict:
                 failure_reason = "conflict_persisted_after_extra_final_correction"
+            elif not corrected_protocol_valid:
+                failure_reason = (
+                    "extra_final_correction_protocol_format_failed")
+            elif extra_objective_defects:
+                failure_reason = (
+                    "extra_final_correction_objective_validation_failed")
             else:
                 failure_reason = None
             resolved = failure_reason is None
-            adopt_corrected = bool(
-                corrected_legal and corrected_has_report and not corrected_calls
-                and (resolved or corrected_conflict))
+            adopt_corrected = bool(resolved)
+            extra_candidate_record = validation_candidates.add(
+                raw_output=corrected_output,
+                parsed_verdict=corrected_candidate,
+                entry="extra_final_only",
+                objective_result=correct_objective_after_extra,
+                protocol_valid=bool(
+                    corrected_protocol_valid and not corrected_calls),
+                legal_verdict=bool(corrected_legal),
+                has_report=corrected_has_report,
+                source="model_extra_final_only",
+                reason=(None if resolved else failure_reason))
+            if resolved:
+                validation_candidates.mark_adopted(
+                    extra_candidate_record["candidate_id"],
+                    "extra_final_only_passed_validation")
+            else:
+                validation_candidates.reject(
+                    extra_candidate_record["candidate_id"],
+                    failure_reason or "extra_final_only_failed")
+            last_objective_result = correct_objective_after_extra
+            last_validation_candidate_id = extra_candidate_record[
+                "candidate_id"]
+            objective_validation_checks.append({
+                "turn": model_turn_count,
+                "candidate_id": extra_candidate_record["candidate_id"],
+                "entry": "extra_final_only",
+                "verdict": corrected_label,
+                "local_manipulation": effective_after_local,
+                "status": correct_objective_after_extra["status"],
+                "by_category": copy.deepcopy(
+                    correct_objective_after_extra["by_category"]),
+                "issues": copy.deepcopy(extra_objective_defects),
+                "evidence_key": list(_last_check_evidence_key(evidence_chain)),
+                "last_check_enabled": bool(self._last_check),
+                "adopted": bool(resolved),
+                **({"rejection_reason": failure_reason}
+                   if failure_reason else {}),
+            })
+            if not resolved:
+                verdict_objective_failed = (
+                    failure_reason
+                    == "extra_final_correction_objective_validation_failed"
+                    or failure_reason
+                    in ("extra_final_correction_missing_report",
+                        "extra_final_correction_no_parseable_verdict",
+                        "extra_final_correction_illegal_verdict_label",
+                        "extra_final_correction_tool_call_not_allowed",
+                        "extra_final_correction_protocol_format_failed"))
+                if verdict_objective_failed:
+                    verdict_objective_failure_reason = failure_reason
+            else:
+                verdict_objective_failed = False
+                verdict_objective_failure_reason = None
             if adopt_corrected:
                 final_output = corrected_output
                 model_candidate = corrected_candidate
@@ -7184,15 +8216,23 @@ class ForensicStateMachine:
                         include_history=False))
                 measured_tools_now = [
                     item["tool"] for item in tool_status_now["measured"]]
-                corrected_report = corrected_candidate.get("report") or ""
-                report_norm, report_fixes_now = (
-                    _normalize_measured_tool_status(
-                        corrected_report, measured_tools_now))
-                final_verdict["report"] = (
-                    f"{tool_status_now['text']} {report_norm}"
-                    if report_norm else tool_status_now["text"])
-                if report_fixes_now:
-                    final_verdict["tool_status_corrections"] = report_fixes_now
+                corrected_report_raw = corrected_candidate.get("report")
+                corrected_report = (
+                    corrected_report_raw
+                    if isinstance(corrected_report_raw, str) else "")
+                final_verdict["report"] = corrected_report
+                final_verdict["report_check"] = {
+                    "status": ("present" if corrected_report.strip()
+                               else "missing"),
+                    "source": ("model" if corrected_report.strip()
+                               else "missing"),
+                    "verbatim_preserved": True,
+                    "normalization_applied": False,
+                    "auto_prefix_applied": False,
+                    "fallback_generated": False,
+                    "tool_status_separate": True,
+                }
+                final_verdict["tool_status"] = tool_status_now
                 final_verdict["conclusion"] = {
                     "source": ("extra_final_validation_correction"
                                if resolved else
@@ -7330,11 +8370,17 @@ class ForensicStateMachine:
                 "after": {
                     "verdict": final_labels_after,
                     "local_manipulation": final_local_after,
-                    "output": corrected_output,
+                    "output": (corrected_output if resolved
+                               else before_output),
                 },
                 "corrected_output": corrected_output,
+                "corrected_verdict": copy.deepcopy(corrected_candidate),
                 "corrected_calls_requested": list(corrected_call_names),
                 "corrected_calls_executed": False,
+                "adopted": bool(adopt_corrected),
+                "adoption_reason": (
+                    "extra_final_only_passed_validation"
+                    if adopt_corrected else (failure_reason or "rejected")),
                 "status": "resolved" if resolved else "failed",
                 "failure_reason": failure_reason,
                 "feedback": feedback,
@@ -7377,6 +8423,106 @@ class ForensicStateMachine:
                 trigger_reason=verdict_validation_trigger_reason,
                 extra_trigger_reason=verdict_validation_extra_trigger_reason,
                 validation_status=validation_status_final)
+        # §14.189: final unified validation payload reflects the last
+        # candidate (including a rejected extra final-only correction) and
+        # keeps every candidate/raw output/adoption reason explicit.
+        if (HALTING_POLICY == "v3" and isinstance(final_verdict, dict)):
+            latest_obj = last_objective_result or {}
+            _pv = final_verdict.get("verdict_validation") or {}
+            pipeline_failed = bool(
+                final_verdict.get("verdict_validation_failed")
+                or verdict_objective_failed)
+            pipeline_failure_reason = (
+                final_verdict.get("verdict_validation_failure_reason")
+                or _pv.get("failure_reason")
+                or _pv.get("objective_failure_reason")
+                or verdict_objective_failure_reason)
+            # Explicitly annotate every non-adopted candidate's reason.
+            for _cand in validation_candidates.candidates:
+                if (_cand.get("adopted") or _cand.get("rejected_reason")):
+                    continue
+                _cand["rejected_reason"] = (
+                    "objective_validation_issues"
+                    if _cand.get("objective_status") != "pass"
+                    else "superseded_by_later_candidate")
+            report_check_final = final_verdict.get("report_check")
+            if not isinstance(report_check_final, dict):
+                _raw_report_final = final_verdict.get("report")
+                _text_report_final = (
+                    _raw_report_final
+                    if isinstance(_raw_report_final, str) else "")
+                report_check_final = {
+                    "status": ("present" if _text_report_final.strip()
+                               else "missing"),
+                    "source": ("model" if _text_report_final.strip()
+                               else "missing"),
+                    "verbatim_preserved": True,
+                    "normalization_applied": False,
+                    "auto_prefix_applied": False,
+                    "fallback_generated": False,
+                    "tool_status_separate": True,
+                }
+                if not _text_report_final.strip():
+                    report_check_final["failure_reason"] = "missing_report"
+                final_verdict["report_check"] = report_check_final
+            pipeline_final = {
+                "schema": PIPELINE_SCHEMA,
+                "objective_facts": {
+                    "status": (
+                        "failed" if pipeline_failed
+                        else "issues" if latest_obj.get("defects")
+                        else "pass"),
+                    "always_on": True,
+                    "independent_of_last_check": True,
+                    "last_check_enabled": bool(self._last_check),
+                    "latest": {
+                        "status": latest_obj.get("status"),
+                        "by_category": copy.deepcopy(
+                            latest_obj.get("by_category") or {}),
+                        "issues": copy.deepcopy(
+                            latest_obj.get("defects") or []),
+                    },
+                    "checks": copy.deepcopy(objective_validation_checks),
+                    "failure_reason": (
+                        pipeline_failure_reason if pipeline_failed else None),
+                },
+                "candidates": validation_candidates.to_dict(
+                    failure_reason=(
+                        pipeline_failure_reason if pipeline_failed else None)),
+                "final_adopted": copy.deepcopy(
+                    validation_candidates.final_adopted),
+                "report": copy.deepcopy(report_check_final),
+                "layers": {
+                    "protocol": "parser/client format contract (always on)",
+                    "objective_facts": "always on",
+                    "last_check": (
+                        "configurable sufficiency/decision review"),
+                },
+            }
+            final_verdict["validation_pipeline"] = pipeline_final
+            if verdict_validation_extra_turn_count > 0:
+                _existing_ev = final_verdict.get("evidence_check") or {}
+                _extra_ok = bool(
+                    (final_verdict.get("conclusion") or {}).get("source")
+                    == "extra_final_validation_correction")
+                _extra_obj_after = (
+                    list(locals().get("extra_objective_defects") or [])
+                    if not _extra_ok else [])
+                final_verdict["evidence_check"] = {
+                    **_existing_ev,
+                    "status": ("pass_after_correction" if _extra_ok
+                               else "failed"),
+                    "after_correction": copy.deepcopy(_extra_obj_after),
+                    "objective_after_correction": copy.deepcopy(_extra_obj_after),
+                    "adopted": bool(_extra_ok),
+                    "adoption_reason": (
+                        "extra_final_only_passed_validation" if _extra_ok
+                        else (_pv.get("failure_reason")
+                              or pipeline_failure_reason
+                              or "extra_final_only_failed")),
+                    "entry": "extra_final_only",
+                }
+
         # §14.169 accounting is present on every deep local session so the
         # evaluation can separate ordinary, forced-conclusion and the one
         # extra final-only correction turn.
