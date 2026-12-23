@@ -33,11 +33,11 @@ UNDERSTAND_RE = re.compile(
     r"(空间包含|包含关系|包含于|覆盖了?.{0,24}(?:区域|候选|实际|TruFor|PIM)|"
     r"覆盖.{0,6}%|pim_contains_trufor|trufor_contains_pim|实际响应掩码|"
     r"mask\s*IoU|mask_iou|spatial_relation|范围更大|较小区域|包在|包住|"
-    r"部分重合|弱重叠|轻微交集|"
-    r"显著重叠|高度重叠|形成同区响应|存在同区(?:重合|重叠))")
+    r"部分重合|弱重叠|轻微交集|形成同区响应|存在同区(?:重合|重叠))")
 OVERLAP_UNDERSTAND_RE = re.compile(
-    r"(同区(?:响应|重合|重叠|互证|支持)|显著重叠|高度重叠|重合|重叠|"
-    r"mask\s*IoU|mask_iou)")
+    r"(同区(?:响应|重合|重叠|互证|支持)|实际(?:响应)?掩码(?:交叠|重合|重叠|包含|相交)|"
+    r"掩码交叠|重叠度|热区重叠|空间上重叠|重叠[（(]\s*IoU|"
+    r"mask\s*IoU|mask_iou|overlap\b)")
 FALSE_DENY_RE = re.compile(
     r"(?:(?:PIM|pim)[^。；\n]{0,90}(?:未|没有|无|并未)\s*"
     r"(?:在该区域|在此区域|在原区域|在相应区域|在TruFor|在候选区域|在候选|"
@@ -277,6 +277,17 @@ def _sentence_denial_is_false(sentence, rels):
         return False
     ids = sorted(set(CANDIDATE_ID_RE.findall(sentence)))
     if not ids:
+        # A sentence about the main PIM high-response level (e.g. 0.802,
+        # candidate c4) with no candidate IDs can truthfully deny intersection
+        # when that candidate is disjoint and the only non-disjoint relation is
+        # partial/weak on a different PIM candidate; do not flag omission of
+        # that partial/weak candidate as a false denial.
+        rel_types = {str(r.get("spatial_relation")) for r in non_disjoint}
+        if (rel_types <= {"partial_overlap", "weak_overlap"}
+                and any(str(r.get("spatial_relation")) == "disjoint"
+                        for r in rels)
+                and re.search(r"(?:明显|强|高)响应", sentence)):
+            return False
         return True
     id_set = set(ids)
     # If the sentence names both a TruFor and a PIM candidate id, evaluate
@@ -352,10 +363,10 @@ def _spatial_understanding(text, rels, *, both_local):
                                         ignore_negated=True)
                       if _sentence_overclaim_is_false(sentence, rels)]
     understanding_text = re.sub(
-        r"(?:无|没有|不|并未)[^。；\n]{0,16}(?:重叠|交叠|交集|重合|空间关联)",
+        r"(?:无|没有|不|并未)[^。；，,\n]{0,10}(?:重叠|交叠|交集|重合|空间关联)",
         "。", str(text or ""))
     understanding_text = re.sub(
-        r"(?:mask[\s_]*iou|mask_iou)\s*[=:]?\s*0(?:\.0+)?",
+        r"(?:mask[\s_]*iou|mask_iou)\s*(?:[=:：]\s*)?0(?:\.0+)?(?![0-9.])",
         " ", understanding_text, flags=re.I)
     understood_hits = (
         _sentence_matches(understanding_text, UNDERSTAND_RE)
