@@ -1554,3 +1554,38 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 1. 用户复核后按本轮要求完成 §14.178 + §14.179 合并 main、推送 origin/main 与一致性核对；保留当前实验分支与历史记录。
 2. 后续优先处理 AS-6/AS-9/AS-7；AS-8 非阈值残留另案评估，不混入规则阈值语义修复。
 3. 不启动 GPU 评测、不开展主动调查/PIM 复核/证据采纳优化/SFT。
+
+## AT. §14.180 深判主动调查、首调专家选择与 PIM 自主复核迁移及 16→60 图同环境对照（2026-12-23，分支 `codex/deep-active-investigation`，未合 main）
+
+> 本节更新完整问题清单：按用户要求**仅记录不修改** §14.179 的三个 PIM 0.826→0.90 虚构测量边界放行问题（AT-1，低优先级）；完成 §14.180 最小提示/请求层迁移与 A0/A1 同环境 16→60 图对照（AT-2~AT-5），但 60 图总体准确率/真图 FP/局部 F1/TP/FP 均退化，首调局部优先与 LAST CHECK 依赖未稳健改善，PIM 复核更频繁但未带来净收益；按已完成结果**本轮不合并 main**，保留分支和实验产物供后续局部证据采纳/合理弃权校准。未开展 SFT、新 260/2000 图评测；fast/FIRST LOOK、专家阈值、局部采纳标准、标签定义、LAST CHECK 触发、权重/推理预算、`utils/evidence_ledger.py` 均未改。
+
+### AT.1 §14.179 引用校验边界问题（仅记录、低优先级、不修改）
+- **问题**：在 PIM 实际 c4 平均响应 0.826（TruFor c1 响应 0.655、可靠性 0.47）证据下，以下三条明确声明当前区域平均响应达到 0.90 的句子仍全部 `findings=[]`（错误放行），已用当前 `tests/test_evidence_threshold_citation_14178.py::_ledger` 复现并保存 `sft_data/deep_active_investigation_14180_20261223/analysis/boundary_14179_false_pass.json`：
+  1. `PIM该区域平均响应达到0.90，因此可视为强候选。`
+  2. `PIM该区域平均响应达到0.90，强候选阈值为0.90。`
+  3. `PIM强候选阈值为0.90，当前区域平均响应达到0.90。`
+- **初步原因**：`utils/evidence_ledger.py` 的 `_RULE_DEFINITION_SENTENCE_RE` 仍可能以整句规则阈值语义覆盖未显式写“实测/测得/measured”的区域测量声明，使后置/前置“强候选阈值 0.90”为整句提供规则上下文。
+- **处理**：按用户要求本轮只记录不修改，列为低优先级边界问题；不改变已验证的 §14.178/§14.179 修复、1002/AD-1 回放结果与 13 项测试；后续如修复需单独补充“达到0.90即区域观察声明”的语义判定与回归测试，避免误伤合法规则定义。
+
+### AT.2 本轮实现与验证结论（已解决/已确认工程项）
+- **最小迁移（commit `90b12818`）**：新增 `user_requests.py` 双目标 deep 首轮请求并传入真实模型与 trace（fast/legacy 保持）；`message_builder.py` 精简替换首调/每次返回三问/主动继续与自主停止/第二位局部前说明具体疑点/返回后空间关系+候选归属+实际掩码覆盖率+区域响应/PIM 价值门控提示；`controller.py` deep `_state_note`/`check_text` 只增补调查决策说明，未改 LAST CHECK 触发/反馈/退回；`request_mode` 由 `qwen_client.py`/`qwen3_client.py`/`vllm_client.py`/`inference_runtime.py`/`main.py`/`scripts/run_vllm_14160.py` 传递。
+- **测试与哈希**：`tests/test_deep_active_investigation_14180.py` 5 项新增通过；全量 `pytest -q` = **2096 passed, 6 skipped, 2 warnings in 81.38s**（`90b12818` 后）；deep prompt 49014 chars sha16 `09ca5ff4457e9877`；fast prompt 27754 chars sha16 `7d4bfa117fab7a84` 严格不变（`test_legacy_fast_policy.py`）；实际保存 `analysis/prompts/{A0,A1}_system_prompt.txt`、`_user_request.txt`、`_tool_return_hints.json`。
+- **实验完整性**：A0=main `7a353523`（detached worktree），A1=`90b12818`，D 组同 vLLM/缓存/样本顺序；16 图 A0/A1 各 16/16、0 failures；remaining44 A0/A1 各 44/44、0 failures；全 60 图 0 failures、60/60 synthesis completed、0 verdict_validation_failed、0 protocol violations。A1 有 1 例 budget_exhausted forced conclusion（`eb_gen_081_ostrich__original`，turn 7，总体由 Uncertain→Fake 判对、局部保持 Not tampered）；A0 forced_conclusion=0。A0_remaining44 首次起跑因 detached worktree 缺少未跟踪大图数据而失败，已生成仅解析相对路径到主工作区的 `samples_remaining44_abs.json`（样本/顺序/内容不变，sha256 `edb4e81b…`）并清理后重跑；正式结果均基于该 manifest。
+- **16 图（gate）**：A0 13/16 总体、7/16 局部、真图FP 1、局部FP 2、局部弃权7；A1 14/16 总体、9/16 局部、真图FP 0、局部FP 1、局部弃权5，格式重试4→1；当时无格式/FP/弃权显著退化，按用户要求直接补齐 remaining44。
+- **60 图（最终主结论）**：A0 49/60 总体、真图FP 2/24、局部37/60、TP10/18、局部FP3/42、局部弃权18、F1 .6452、IoU .3906/.3376 hit9；A1 46/60 总体、真图FP4/24、局部37/60、TP9/18、局部FP4/42、局部弃权14、F1 .5806、IoU .4184/.3589 hit9。分段：16 图 A1 改善（13/7→14/9），但 remaining44 A1 明显退化（总体36→32、真图FP1→4、局部30→28、TP6→5、局部FP1→3、F1 .7059→.5556），说明 16 图改善不稳健。
+
+### AT.3 仍待处理的完整问题清单
+- **AT-2（高：局部证据采纳/合理弃权校准，沿用 AS-6/AS-9）**：A1 60 图新增退化主因为模型对同一专家证据的采纳/弃权波动，而非专家测量变化：3 例真图→Fake/Tampered 新误报（`62b0de4a` TruFor 0.840/0.474 直接判 Tampered；`9e373e39` PIM 0.817<0.90 被写成“强响应”支持 Tampered；`eb70b946` TruFor 0.773/0.858 强候选被 A1 判 Tampered 而 A0 以自然模糊解释判 Not）；局部新增退化含 3 例 TP 丢失（`44747_edited` 强 TruFor 0.903/0.814 下未调 PIM 后模型自相矛盾否决；`55762_edited` TruFor 0.854/0.546 转 Uncertain；`016_letter_style_real_edited` TruFor 0.765/0.507 转 Not tampered/Real，A0 曾有首裁前主动 TruFor 收益）；7 例正确 Not tampered→Uncertain（`44747_authentic`、`sub18_authentic`、`045_outdoor_original`、`e283dbf2`、`SD14_977`、`Firefly_20aff4`、`Seedream_dfe536`）；另有 2 例修掉局部 FP 但转弃权（`51724_authentic`、`Glide`）与 12 例弃权→判对（多为局部 Uncertain/Not tampered 转对，非新增检出）。局部采纳标准/阈值未改，本轮未做水印/自然结构/非强 PIM 的校准修复；下一阶段优先处理。
+- **AT-3（高：主动调查/首调/LAST CHECK 依赖，未达目标）**：60 图首调局部专家 4→6/60（6.7%→10%），解析明确具体异常时局部首调 4/24→6/17（16.7%→35.3%）、具体异常却 Region:none 24→17、文本-动作 mismatch 0→0，但 clear_local_4 2/4→1/4、仍 54/60 首调 PROBE；首裁前主动补测 1→0、首裁均值调用 1.017→1.000、首裁前已测局部 5→6；post-first-verdict 自主调用 2→5、autonomous_retest 3→5，但 LAST CHECK 检查 121→123、反馈 96→97、退回后补测 60→60（55 样本不变），首裁带具体疑点提前结案 20→13 未转为准确率；另有 1 例 forced conclusion。首调/主动提示未稳定减少 PASSIVE 依赖。
+- **AT-4（中：PIM 复核针对性/停止门控收益有限）**：PIM 7→10 次、首裁后自主 PIM 2→5、阴性证据 4→9、新候选 6/10→9/17、同区支持仍 1、最终引用 2、局部结论变化 3→5、强 TruFor 后停止 15/16 两臂一致、PIM 无依据降级 0；但调用前具体疑点 6/7（85.7%）→8/10（80.0%）未提高，PIM 新 FP 两臂各 1（A0 `Glide` 0.8376；A1 `9e373e39` 0.817 非强响应造成真图/局部新误报），A1 有 2 次重复 PIM 调用被控制器跳过（duplicate_calls_skipped 0→2）。PIM 复核更有意愿但净收益不明显，需与非强 PIM 采纳边界一起校准。
+- **AT-5（中：小样本波动/停止边界）**：16 图子集 A1 总体/局部/F1 均改善，但 remaining44 反转并拖累 60 图；A1 16 图从 14/16 首调 PROBE 变为 15/16，clear_local_4 2/4→1/4；A1 出现 1 例 `budget_exhausted` forced conclusion（`081_ostrich_original`），提醒提示/停止策略在预算边界仍需审计，但本轮未改预算/LAST CHECK 触发。
+- **AT-6（沿用 AS-10/AR-10/AQ-6/AN-8 的基线限制）**：专家能力/定位限制仍在（局部 TP 10/18→9/18、IoU hit 9/60、bbox/mask mean .39/.34、文档域/小字/生成纹理/难例定位低），因两臂复用同一专家缓存，A0/A1 差异不能归因专家能力；CAT-Net/DTD 未接入/未测，统一缩放/显存余量等未评测，完整 80/260/2000 未开展。
+- **AT-7（沿用 AS-7/AS-8/AR-7 等未改项）**：partial/weak/containment 报告与 synthesis 省略未改；非阈值引用校验 17 轮/20 条残留（`fabricated_expert_result` 12、`misattributed_field 0.9805` 3、`misattributed_value 0.4056` 1、`0.0001` 2、`unsupported_rule_threshold 0.18` 2）未改；历史记录/重复调用观察仍留后续。
+- **AT-8（低：§14.179 边界放行，AT-1 已记录）**：三条 PIM 0.826→0.90 虚报句仍 `findings=[]`，本轮只记录不修改；不得把本节的“未修改”误读为已验证通过。
+- **AT-9（范围/约束）**：本轮仅改调查提示/请求模式传递/相关测试+实验+文档；未改 `utils/evidence_ledger.py`、阈值、采纳标准、标签定义、LAST CHECK 触发、weights/预算、synthesis/匿名路径/加速、fast/FIRST LOOK；未合并 main；`dataset/benchmark200_v2_preview.zip` 未跟踪未修改；原始历史数据保留。
+
+### AT.4 后续待处理（仅记录，不在本轮执行）
+1. 按用户要求保留分支、报告、prompts/records/traces/分析产物；本轮**不合并 main**（60 图同环境未达合并标准，且用户要求本轮暂不合并）。
+2. 下一阶段优先处理 AT-2/AT-4：局部强/非强证据采纳、自然结构/水印反证、PIM <0.90 非强响应的采纳边界与合理弃权校准；先做离线/代表样本校准，再单因素 16→60 验证，避免一次打包首调+停止+采纳提示。
+3. AT-1 低优先级引用校验边界、AT-7 非阈值引用残留另案处理；AT-6 专家能力/新数据集/SFT 挂起，不本轮开展。
+
