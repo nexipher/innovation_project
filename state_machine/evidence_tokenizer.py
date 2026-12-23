@@ -802,6 +802,9 @@ class EvidenceTokenizer:
                                  "layout value as a bbox. " + inspection_note),
                     }
             candidates = token.get("candidate_regions")
+            spatial_relations = token.get("candidate_spatial_relations")
+            has_spatial = (isinstance(spatial_relations, list)
+                           and bool(spatial_relations))
             if isinstance(candidates, list):
                 visible["candidate_regions"] = []
                 for candidate in candidates:
@@ -815,6 +818,15 @@ class EvidenceTokenizer:
                             key: candidate.get(key) for key in _CANDIDATE_FIELDS
                             if candidate.get(key) is not None
                         })
+                if has_spatial:
+                    # §14.176: when a compact token-level spatial_evidence
+                    # block is delivered, do not repeat the same cross-expert
+                    # mask relation under candidate_regions (legacy `overlap`
+                    # contains the full relation array and bbox statistics).
+                    for candidate in visible["candidate_regions"]:
+                        for key in ("overlap", "cross_expert_overlap_iou",
+                                    "cross_expert_overlap_bbox"):
+                            candidate.pop(key, None)
                 note = (
                     "Numbered candidate regions are evidence references from "
                     "the same delivered local maps; they are not labels and not "
@@ -841,6 +853,20 @@ class EvidenceTokenizer:
                     "returns in this session; the list can be re-sorted, and a "
                     "same-region candidate keeps its ID while a new region gets "
                     "a new ID.")
+                if has_spatial:
+                    note = note.replace(
+                        "`overlap` is the actual mask intersection of the two "
+                        "hotspots, with its bbox, area fraction, IoU, and "
+                        "`trufor_reliability_mean` computed only inside that "
+                        "intersection. Overlap and reliability are descriptive: "
+                        "they do not add to the score and do not remove "
+                        "candidates.",
+                        "Cross-expert actual-mask relations (IoU, bidirectional "
+                        "coverage, containment direction, region responses and "
+                        "merge status) are not repeated in `candidate_regions`; "
+                        "see the token-level `spatial_evidence` field. They are "
+                        "descriptive: they do not add to the score and do not "
+                        "remove candidates.")
                 if request_mode == "deep":
                     note += (
                         " Deep mode also marks `own_evidence` (this token's "
@@ -893,9 +919,6 @@ class EvidenceTokenizer:
                         "note": status_note,
                     }
                 visible["candidate_regions_note"] = note
-            spatial_relations = token.get("candidate_spatial_relations")
-            has_spatial = (isinstance(spatial_relations, list)
-                           and bool(spatial_relations))
             if request_mode == "deep" and isinstance(
                     token.get("pim_region_check"), dict):
                 visible["pim_region_check"] = _compact_pim_region_check_for_model(

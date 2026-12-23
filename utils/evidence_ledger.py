@@ -1086,7 +1086,7 @@ class Ledger:
             if candidate_ids:
                 detail_bits.append(
                     "候选 " + "/".join(candidate_ids[:6])
-                    + " 的详细统计见 candidate_regions")
+                    + " 的详细统计见已投递 token 的 candidate_regions")
             spatial_pairs = []
             for name in record.fields:
                 if name.startswith("candidate_spatial_relations."):
@@ -1099,10 +1099,11 @@ class Ledger:
                 detail_bits.append(
                     f"跨专家空间关系 {len(spatial_pairs)} 组（"
                     + ", ".join(spatial_pairs[:8])
-                    + "）见 candidate_spatial_relations")
+                    + "）见已投递 token 的 spatial_evidence"
+                    "（紧凑关系/数值只在此处展开）")
             if any(name.startswith("pim_region_check.")
                    for name in record.fields):
-                detail_bits.append("PIM区域统计见 pim_region_check")
+                detail_bits.append("PIM区域统计见已投递 token 的 pim_region_check")
             likelihood = record.probability_fields()
             tail = f"；校准概率 {len(likelihood)} 项（数值见该工具的 token）" if likelihood else ""
             detail = ("；" + "；".join(detail_bits)) if detail_bits else ""

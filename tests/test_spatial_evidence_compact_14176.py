@@ -1,6 +1,7 @@
 """§14.176 compact spatial evidence delivery and synthesis-scope tests."""
 from __future__ import annotations
 
+import copy
 import json
 
 import numpy as np
@@ -158,6 +159,25 @@ def test_tokenizer_keeps_backend_full_but_model_visible_spatial_is_compact():
     # relation facts appear once in compact form; no full backend dict in view
     assert raw.count("TruFor c1 ⊂ PIM c4") == 1
     assert "pim_region_check" not in visible
+    # §14.176: a merged candidate's legacy `overlap` relation and derived
+    # overlap summary are removed from the model view when spatial_evidence
+    # is present (they stay on the backend token).
+    pim_overlap = dict(pim)
+    pim_overlap["candidate_regions"] = [dict(c) for c in pim["candidate_regions"]]
+    pim_overlap["candidate_regions"][0]["overlap"] = copy.deepcopy(rels[0])
+    pim_overlap["candidate_regions"][0]["cross_expert_overlap_iou"] = 0.005
+    pim_overlap["candidate_regions"][0]["cross_expert_overlap_bbox"] = [1, 2, 3, 4]
+    visible_overlap = EvidenceTokenizer.model_visible(
+        pim_overlap, request_mode="deep")
+    visible_overlap_raw = json.dumps(visible_overlap, ensure_ascii=False)
+    first_candidate = visible_overlap["candidate_regions"][0]
+    assert "overlap" not in first_candidate
+    assert "cross_expert_overlap_iou" not in first_candidate
+    assert "cross_expert_overlap_bbox" not in first_candidate
+    assert "merged_by_existing_rule" not in visible_overlap_raw
+    assert "`overlap` is the actual mask intersection" not in \
+        visible_overlap["candidate_regions_note"]
+    assert "spatial_evidence" in visible_overlap["candidate_regions_note"]
     # Compact pim_region_check keeps bbox stats but drops spatial duplicates.
     pim_with_check = dict(pim)
     pim_with_check["pim_region_check"] = {
@@ -334,6 +354,8 @@ def test_ledger_summary_does_not_redeliver_spatial_arrays():
     summary = ledger.summary()
     assert "candidate_regions.c1.rank_score=" not in summary
     assert "candidate_spatial_relations.c1.c4.mask_iou=" not in summary
+    assert "已投递 token 的 spatial_evidence" in summary
+    assert "已投递 token 的 candidate_regions" in summary
     assert "pim_region_check.prior_candidate_regions" not in summary
     assert "候选" in summary and "跨专家空间关系" in summary
     assert "raw_metric=" in summary

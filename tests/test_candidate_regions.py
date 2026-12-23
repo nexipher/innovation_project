@@ -107,7 +107,12 @@ def test_controller_delivers_candidates_to_the_visible_local_evidence(tmp_path):
     assert "trufor" in visible["candidate_regions"][0]["per_source"]
     assert "pim" in visible["candidate_regions"][0]["per_source"]
     assert visible["candidate_regions"][0]["per_source"]["pim"]["reliability"] is None
-    assert visible["candidate_regions"][0]["overlap"]["bbox_normalized_1000"]
+    # §14.176: backend keeps the full overlap dict; the model view carries the
+    # compact token-level spatial_evidence instead of repeating overlap here.
+    assert pim["candidate_regions"][0]["overlap"]["bbox_normalized_1000"]
+    assert "overlap" not in visible["candidate_regions"][0]
+    assert visible["spatial_evidence"]["relations"]
+    assert "spatial_evidence" in visible["candidate_regions_note"]
 
 
 def test_candidate_numbers_are_registered_as_delivered_evidence():
