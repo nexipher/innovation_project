@@ -46,6 +46,12 @@ from PIL import Image
 from config import PROJECT_ROOT
 from experts.capabilities import CapabilityRegistry, ToolBinding, load_registry
 from mllm.legacy_fast_policy import restore_fast_prompt
+from user_requests import (
+    DEEP_DUAL_INVESTIGATION_USER_REQUEST,
+    FAST_USER_REQUEST,
+    LEGACY_FORENSIC_USER_REQUEST,
+    user_request_for_mode,
+)
 
 # Per-tool prompt fragments: the action the model may emit, and what that tool
 # was measured to do on the format-balanced calibration set (G2-b).
@@ -253,23 +259,46 @@ JOINT_GUIDANCE = (
     "not a localized finding. A bright map region is a candidate, not proof. "
     "Whole-image evidence and local evidence answer different questions: explain "
     "their separate contributions; do NOT average them and do NOT treat the "
-    "coincidence as mutual verification. Call order is yours: if your initial "
-    "observation gives a concrete local suspicion, you may call a local tool first, "
-    "then decide whether a whole-image tool is needed for the overall question. "
-    "Before a verdict, check which question has a valid measurement, which is "
-    "unresolved, and whether an untried served tool could change the answer. If it "
-    "could, and the budget allows, call it. If you conclude with one tool, explain "
-    "why the other measurement would not materially change the final conclusion. "
-    "Do not cite 'X was not called' as the reason for Uncertain while X is still "
-    "callable; if X failed, treat that gap separately. MULTIPLE LOCAL TOOLS: when "
-    "more than one local tool is served, each has its own call ID, call status and "
+    "coincidence as mutual verification. Call order is yours. ACTIVE INVESTIGATION: "
+    "the examination has two independent targets — (1) overall authenticity/fraud, "
+    "and (2) local content editing and its location/evidence. Assess sufficiency "
+    "for the two targets separately. FIRST CALL: inspect the original image first "
+    "and choose the first tool from your actual observation. If you see a concrete "
+    "local anomaly (such as a face, text/number, object boundary, occlusion, "
+    "perspective/lighting/contact inconsistency, or suspected replacement/splice), "
+    "state the specific anomaly and region in Suspected Anomalies and Suspected "
+    "Region, and prefer a local expert: TruFor for general local anomaly detection "
+    "or anomaly-map + same-region reliability analysis; PIM when a specific region "
+    "is suspected of generative filling, repainting, removal or replacement "
+    "(TruFor and PIM may both be called first). If no locatable concrete local "
+    "suspicion exists, or the main doubt is whole-image generation origin, you may "
+    "call PROBE first. Keep visual observation, Suspected Region and the actual "
+    "call consistent: when you describe a specific local anomaly, Suspected Region "
+    "must not be `none`; do not invent a visual suspicion merely to call a local "
+    "expert; local edits may be hard to see, so no obvious visual anomaly does not "
+    "exclude local editing. AFTER EVERY MEASUREMENT, assess both targets: what is "
+    "already resolved; what concrete unresolved doubt could still affect the "
+    "verdict or localization; which remaining served expert could add valuable new "
+    "evidence for that doubt. If such a doubt exists, a remaining expert is "
+    "applicable and the budget allows, continue investigating before submitting a "
+    "verdict rather than submitting an insufficient verdict and waiting for LAST "
+    "CHECK; if no such doubt remains, stop autonomously — there is no minimum call "
+    "count and no requirement to call every expert or seek absolute certainty. "
+    "When you skip a served tool that could otherwise answer a concrete doubt, "
+    "explain why it would not materially change the answer; when the evidence is "
+    "sufficient, a concise reason is enough. Do not cite 'X was not called' as the "
+    "reason for Uncertain while X is still callable; if X failed, treat that gap "
+    "separately. MULTIPLE LOCAL TOOLS: each has its own call ID, call status and "
     "evidence attribution. You may measure with one and skip the other. One valid "
     "local measurement is a local evidence base, not automatic closure; whether "
     "you can close depends on whether a specific suspicion still materially "
-    "affects the local judgment. When you skip a served local tool, say what it "
-    "could add and why it would not materially change the local answer. Do not "
-    "call every local tool merely to fill a list, and never treat one local tool's "
-    "score as another's. Local tool artifacts: when a served local tool returns "
+    "affects the local judgment. Before calling a second local expert, state "
+    "briefly in planning/reasoning the specific doubt or region it should resolve; "
+    "after it returns, judge whether the doubt is resolved using the delivered "
+    "spatial relations, candidate ownership, actual mask coverage and region "
+    "responses. Do not call every local tool merely to fill a list, keep the "
+    "model's authority to stop without seeking absolute certainty, and never "
+    "treat one local tool's score as another's. Local tool artifacts: when a served local tool returns "
     "maps, the original crop, anomaly map and confidence map show the SAME content "
     "region at the same content size; titles and colour legends are outside the "
     "content. In the anomaly map blue is low and red is high response; in the "
@@ -441,15 +470,19 @@ DEEP_REPORT_GUIDANCE = (
     "\nDEEP MODE REPORT BASIS: in addition to the overall verdict and the local "
     "conclusion, the final `<reasoning>` and `report` must connect the key visual "
     "observations and the tool measurements, explain how they support the overall "
-    "verdict, and name the remaining uncertainty. For every served tool that was "
-    "not called, state in `<reasoning>` or `report` what it could have added and "
-    "why this case could proceed without it. Do not turn the report into a second "
-    "list of scores; explain the reasoning.\n")
+    "verdict, and name the remaining uncertainty. For a served tool that was "
+    "not called, state in `<reasoning>` or `report` what material evidence it "
+    "could have added only when it could answer a concrete unresolved doubt; "
+    "when the evidence is sufficient, a concise reason is enough and you need "
+    "not argue item by item that every uncalled expert could add nothing. Do not "
+    "turn the report into a second list of scores; explain the reasoning.\n")
 DEEP_REPORT_RULE = (
     "\n11. DEEP MODE: the final `<reasoning>` and `report` must state the key "
     "observations, how the evidence supports the overall verdict, the remaining "
-    "uncertainty, and why any served-but-unused tool could be skipped. The "
-    "`<verdict>` contains only the fields in the schema above.\n")
+    "uncertainty, and a concise reason why any served-but-unused tool that could "
+    "answer a concrete doubt does not change the answer (no item-by-item "
+    "argument is needed when the evidence is sufficient). The `<verdict>` "
+    "contains only the fields in the schema above.\n")
 DEEP_PIM_GUIDANCE = (
     "\nPIM EVIDENCE (deep mode): PIM is a map-only local tool. After PIM returns, "
     "state explicitly (a) which part of the image its high-response falls on and the "
@@ -472,18 +505,43 @@ DEEP_PIM_GUIDANCE = (
     "rejecting it. A response on a natural edge, watermark, background or compression "
     "boundary may be explainable only by the specific structure matching that hotspot; "
     "not finding such an explanation does not upgrade weak evidence into strong "
-    "evidence. Before you conclude with local_manipulation=Uncertain while PIM is "
-    "still untried, decide once: if PIM's map could resolve the specific uncovered or "
-    "unreliable content region, call PIM (one call); if it cannot, say why. Do not "
-    "write that PIM is needed and then submit a verdict without calling it. If you "
-    "use PIM's response as a suspicious region, put the actual response location in "
-    "`suspicious_regions`, not the requested crop by default; if the response is "
-    "outside the requested region, say so.\n")
+    "evidence. PIM / SECOND LOCAL EXPERT DECISION: you decide whether the second "
+    "local expert is worth calling. After TruFor returns, consider PIM when: "
+    "(a) the original image has a concrete suspicious region that TruFor does not "
+    "cover or localizes unclearly; (b) TruFor has a high response in a suspicious "
+    "region but same-region reliability is insufficient and an independent map "
+    "is needed; (c) the region may involve generative filling, repainting, "
+    "removal or replacement and current evidence cannot confirm it; or (d) expert "
+    "results conflict with your specific visual observation and further "
+    "localization could change the local judgment. If TruFor already gives a high "
+    "response, adequate same-region reliability and clear localization sufficient "
+    "for the local judgment, you may finish the local investigation directly — do "
+    "not call PIM merely to complete the tool list. If PIM returns first and its "
+    "response is diffuse or unclear, localization or trust is insufficient, or a "
+    "general local anomaly check with reliability information is still needed, "
+    "you may call TruFor for review. Before calling the second local expert, "
+    "state briefly in planning/reasoning the specific doubt or region it should "
+    "resolve; after it returns, use the delivered spatial relations, candidate "
+    "ownership, actual mask coverage and region responses to judge whether that "
+    "doubt is resolved. You remain free to stop when no concrete doubt remains; "
+    "no absolute certainty and no requirement to call all experts. If you "
+    "conclude with local_manipulation=Uncertain without calling a still-available "
+    "local expert, state why its map would not resolve the specific uncovered or "
+    "unreliable content region; do not write that a local expert is needed and "
+    "then submit a verdict without calling it. If you use PIM's response as a "
+    "suspicious region, put the actual response location in `suspicious_regions`, "
+    "not the requested crop by default; if the response is outside the requested "
+    "region, say so.\n")
 DEEP_PIM_RULE = (
     "\n12. PIM EVIDENCE: after PIM, name the high-response location, compare it with "
     "the original suspicion and the TruFor map/confidence result, and say whether "
-    "the response supports or conflicts with the local conclusion. PIM has no "
-    "image-level score; its map location and the original content are the evidence.\n")
+    "the response supports or conflicts with the local conclusion. Before calling "
+    "the second local expert, state the concrete doubt it should resolve; after it "
+    "returns, use spatial relations, candidate ownership, actual mask coverage and "
+    "region responses to judge whether that doubt is resolved. Do not call it "
+    "merely to complete a tool list; stopping without absolute certainty is allowed. "
+    "PIM has no image-level score; its map location and the original content are "
+    "the evidence.\n")
 DEEP_LOCAL_EXPLANATION_GUIDANCE = (
     "\nLOCAL EVIDENCE EXPLANATION (deep mode): after EVERY TruFor or PIM return, "
     "the next response must first explain that evidence in one or two natural "
@@ -500,8 +558,13 @@ DEEP_LOCAL_EXPLANATION_GUIDANCE = (
     "content hotspot exists, inspect that region separately using the original "
     "image and its reliability.  A response that matches a concrete content "
     "anomaly in the original may support Tampered without naming the edit "
-    "method.  If the evidence is still insufficient and a recheck could change "
-    "the local conclusion, decide whether to call PIM.  The overall verdict is "
+    "method. Before calling the second local expert, state briefly in "
+    "planning/reasoning the specific doubt or region it should resolve; after it "
+    "returns, use the delivered spatial relations, candidate ownership, actual "
+    "mask coverage and region responses to judge whether the doubt is resolved. "
+    "If the evidence is still insufficient and a recheck could change the local "
+    "conclusion, decide whether to call the other local expert; stop when no "
+    "concrete doubt remains. The overall verdict is "
     "the single whole-image truth judgment; local naturalness does not settle it. "
     "A sufficiently strong upper-band PROBE score strengthens whole-image "
     "AI-generation suspicion and can support overall Fake; lower bands weaken "
@@ -516,9 +579,13 @@ DEEP_LOCAL_EXPLANATION_RULE = (
     "are required.  A watermark/natural-edge/compression explanation is scoped "
     "to its named hotspot and must not dismiss a different independent content "
     "hotspot.  A concrete content anomaly can support Tampered without naming "
-    "an edit method.  If a recheck could change the local conclusion, decide "
-    "whether to call PIM.  Overall truth stays on whole-image evidence; do not "
-    "write a separate whole_image_generation field.\n")
+    "an edit method. Before calling a second local expert, state the specific "
+    "doubt or region it should resolve; after it returns, judge whether it is "
+    "resolved using spatial relations, candidate ownership, actual mask coverage "
+    "and region responses. If a recheck could change the local conclusion, "
+    "decide whether to call the other local expert; stop when no concrete doubt "
+    "remains.  Overall truth stays on whole-image evidence; do not write a "
+    "separate whole_image_generation field.\n")
 DEEP_CANDIDATE_DECISION_GUIDANCE = (
     "\n" + CANDIDATE_EVIDENCE_POLICY_EN + "\n"
     "CANDIDATE EVIDENCE DECISION (deep mode): before selecting "
@@ -993,7 +1060,8 @@ def _load_image(path: str) -> Optional[Image.Image]:
 
 
 def build_messages(image_path: str, history: List[Dict[str, str]],
-                   system_prompt: str = FORENSIC_SYSTEM_PROMPT) -> List[dict]:
+                   system_prompt: str = FORENSIC_SYSTEM_PROMPT,
+                   request_mode: str = "fast") -> List[dict]:
     """
     Convert internal conversation history into Qwen2.5-VL chat messages.
 
@@ -1003,6 +1071,8 @@ def build_messages(image_path: str, history: List[Dict[str, str]],
                  User turns may carry optional "image_paths" (region crops).
         system_prompt: System prompt variant (forensic default or the no-tool
                  baseline prompt used by the G2-d comparison).
+        request_mode: "fast" keeps the historical first-turn request;
+                 "deep" uses the dual-target active-investigation request.
 
     Returns:
         List of Qwen-style message dicts (role/content blocks).
@@ -1050,8 +1120,7 @@ def build_messages(image_path: str, history: List[Dict[str, str]],
         if image is not None:
             content_blocks.append({"type": "image", "image": image})
         content_blocks.append({"type": "text", "text": (
-            "请分析这张图像的真实性，并使用法证工具箱开展多轮质证。"
-            "首先输出 <planning> 标签，然后根据需要调用本会话提供的工具。"
+            user_request_for_mode(request_mode)
         )})
         messages.append({"role": "user", "content": content_blocks})
 

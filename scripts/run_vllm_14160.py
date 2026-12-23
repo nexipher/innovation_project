@@ -371,7 +371,8 @@ def run_sessions(args, samples, out: Path, collector: PerfCollector, server_url:
                 perf_collector=collector,
                 perf_session_id=sid,
                 request_extra={"top_k": -1} if getattr(args, "vllm_top_k_minus1", False) else None,
-                log_submit_events=bool(getattr(args, "log_submit_events", False)))
+                log_submit_events=bool(getattr(args, "log_submit_events", False)),
+                request_mode="deep")
             fsm = ForensicStateMachine(
                 client, experts, logger, request_mode="deep",
                 capability_registry=load_registry(),
