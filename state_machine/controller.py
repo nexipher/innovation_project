@@ -7740,6 +7740,38 @@ class ForensicStateMachine:
                     f"bbox={actual.get('bbox_normalized_1000')}，"
                     f"peak={actual.get('peak_response')}。")
 
+        other_local_available = []
+        if tool_id in ("trufor", "pim"):
+            local_sources = []
+            try:
+                local_sources = list(
+                    self._capabilities.sources_for("local_manipulation"))
+            except (AttributeError, TypeError):
+                local_sources = []
+            if not local_sources:
+                local_sources = list(getattr(self, "_experts", {}) or {})
+            if not local_sources:
+                local_sources = list(getattr(self, "_call_by_source", {}) or {})
+            experts = getattr(self, "_experts", None)
+            for other_source in local_sources:
+                if other_source == source:
+                    continue
+                if experts is not None and other_source not in experts:
+                    continue
+                if any(tok.get("source") == other_source
+                       for tok in evidence_chain):
+                    continue
+                other_local_available.append(self._tool_id(other_source))
+        if other_local_available:
+            other_local_clause = (
+                "若仍有具体疑点且另一位局部专家可能改变局部结论，由你"
+                "决定是否补测")
+            other_local_tail = "若仍有具体疑点，由你决定补测或判 Uncertain。"
+        else:
+            other_local_clause = (
+                "当前没有其他可调用的局部专家，请结合已有证据判断")
+            other_local_tail = (
+                "若仍有具体疑点，由你结合已有证据判 Uncertain 并说明原因。")
         if has_cross_expert_context:
             _pc_spatial_tail = (
                 "跨专家实际掩码关系以本证据 spatial_evidence 为唯一口径"
@@ -7779,11 +7811,9 @@ class ForensicStateMachine:
             "整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 "
             "Fake，不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不"
             "排除局部篡改。PROBE 足以支持总体 Fake 时，局部编辑仍要独立"
-            "判断；若仍有具体疑点且另一位局部专家可能改变局部结论，由你"
-            "决定是否补测。结案理由引用最新工具状态，明确区分「已测但证据"
-            "有限」和「未调用」。若要排除强响应，请说明原图中哪个具体结构"
-            "能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测"
-            "或判 Uncertain。"
+            "判断；" + other_local_clause + "。结案理由引用最新工具状态，"
+            "明确区分「已测但证据有限」和「未调用」。若要排除强响应，请说明"
+            "原图中哪个具体结构能解释热区的位置、形状和范围；" + other_local_tail +
             "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；"
             "局部 Tampered 必须由局部工具的自有候选和对应区域的原图内容证据支持。"
             "PIM 没有图级分数不等于没有局部证据；其热图仍须按实际响应区域的内容"
