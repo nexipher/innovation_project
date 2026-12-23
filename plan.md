@@ -12507,5 +12507,5 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 
 ### §14.174-6 测试、合并与交付
 - 工程修复新增 `tests/test_eval_batch_records_14174.py` 4项；专项回归 12 passed；全量 `pytest -q` **2048 passed, 6 skipped, 2 warnings in 81.39s**（退出码0）。
-- 分支提交并推送 `codex/deep-investigation-audit` 后合并至 latest `main`（merge commit 与远端状态见操作日志补记）；云端主目录 `/root/autodl-tmp/innovation_project` 同步到 `main` 且保留原实验分支/实验数据；不重新运行模型评测，已有离线记录/回放复用；原始数据、权重、大压缩包、raw float npy、workbench 二进制不入 Git。
+- 分支提交并推送 `codex/deep-investigation-audit`（`6c3f9f8d`）后，以无 PR 方式合并到 latest `main`（合并前 `origin/main`=`f5d62418`，merge commit `043409ae`，parents `f5d62418` + `6c3f9f8d`；无冲突）；合并后在 `main` 重新运行全量 `pytest -q` = **2048 passed, 6 skipped, 2 warnings in 79.78s**（退出码0）。云端主目录 `/root/autodl-tmp/innovation_project` 已切换到 `main` 并同步至远端（推送验证见操作日志补记）；保留原实验分支与实验数据；不重新运行模型评测，已有离线记录/回放复用；原始数据、权重、大压缩包、raw float npy、workbench 二进制不入 Git。
 - 云端标准数据/工作台路径：`dataset/eval30_standardized/`、`dataset/eval80_standardized/`；`sft_data/eval30_standardized_14173_20261222/{REPORT.md,analysis80/,workbench80/index.html,eval30_standardized_14173.zip,eval80_standardized_14173.zip,eval80_workbench_14173.zip}`；`sft_data/pilot50_cross_domain_14171_20261222/`、`sft_data/catnet_pilot50_14172_20261222/` 保留。
