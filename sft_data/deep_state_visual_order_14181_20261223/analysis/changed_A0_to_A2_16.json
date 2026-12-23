@@ -1,0 +1,1654 @@
+[
+  {
+    "sample_id": "autosplice__44747__edited",
+    "dataset": "AutoSplice",
+    "label": "Fake",
+    "truth_local": "Tampered",
+    "diffs": {
+      "local_pred": [
+        "Tampered",
+        "Not tampered"
+      ],
+      "post_verdict_autonomous_calls": [
+        1,
+        0
+      ],
+      "autonomous_retest_calls": [
+        1,
+        0
+      ],
+      "pim_called": [
+        true,
+        false
+      ],
+      "pim_call_count": [
+        1,
+        0
+      ],
+      "pim_proactive_calls": [
+        1,
+        0
+      ],
+      "pim_after_strong_trufor": [
+        true,
+        false
+      ],
+      "pim_pre_call_concrete_doubt": [
+        true,
+        false
+      ],
+      "pim_same_region_support_count": [
+        1,
+        0
+      ],
+      "pim_local_changed": [
+        true,
+        false
+      ],
+      "expert_calls": [
+        3,
+        2
+      ],
+      "format_retries": [
+        1,
+        0
+      ],
+      "truncated_calls": [
+        1,
+        0
+      ],
+      "input_tokens": [
+        91845,
+        68929
+      ],
+      "generated_tokens": [
+        4016,
+        1536
+      ],
+      "elapsed_s": [
+        273.508,
+        117.284
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": true,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "probe",
+      "expert_calls": 3,
+      "pim_call_count": 1,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.805320197044335,
+      "iou_mask": 0.6073496659242762
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Not tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.0,
+      "iou_mask": 0.0
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像显示一只红熊猫在类似动物园或保护区的岩石环境中。红熊猫毛色红棕，腹部和四肢为黑色，正站在浅水池边缘。背景为粗糙的石墙和一些木制结构，上方有悬挂的灯具。光照为自然日光，阴影方向一致，整体画面清晰，无明显压缩伪影或传感器噪声。 Suspected Anomalies: 无明显异常。图像内容自然，未见明显添加、删除或替换的痕迹。红熊猫的毛发纹理、水池的反光、石墙的纹理和阴影过渡均符合自然场景。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先使用 probe 工具对整图进行整体真伪判断，以获取全局 AI 生成倾向的原始分数，作为后续局部分析的基准。该工具不提供局部编辑定位，但其分数可帮助判断是否需要进一步调用局部工具。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像显示一只红熊猫在类似动物园或保护区的岩石环境中。红熊猫位于前景，正从一个浅水池边缘走下。背景是粗糙的石墙和一些木制结构，上方有悬挂的灯具。光照来自上方，投下清晰的阴影，整体场景看起来自然。 Suspected Anomalies: 无明显可见的异常，如不自然的边缘、不一致的阴影或纹理。红熊猫的毛发、岩石纹理和水池表面看起来连贯。未发现明显的后期编辑痕迹。 Suspected Region: none Tool Target & Hypothesis: 首先调用 <call_probe> 以评估整张图像的整体真实性，因为没有明显的局部异常，需要先判断是否为AI生成或整体真实。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-04cb1393cc)、trufor(E-aecf59fad5)、pim(E-abb78762e8)；失败 无；未调用 无。 图像整体倾向 AI 生成（PROBE 分数 0.9604，高档），支持整体 Fake；局部编辑由 trufor 和 pim 的强响应候选 c1 支持，响应区域为红熊猫身体后半部分，原图内容自然，无明显添加、删除或替换痕迹，但无具体结构能解释该热区的位置和形状，因此应视为局部编辑的候选。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-04cb1393cc)、trufor(E-aecf59fad5)；失败 无；未调用 pim。 整图由AI生成嫌疑高（PROBE分数0.9604，高档），支持整体Fake；局部TruFor在红熊猫后半身区域（c1）返回强响应（0.903）和高可靠性（0.814），但原图内容连贯，无具体结构能解释该热区，故局部判Not tampered。"
+  },
+  {
+    "sample_id": "autosplice__51724__authentic",
+    "dataset": "AutoSplice",
+    "label": "Real",
+    "truth_local": "Not tampered",
+    "diffs": {
+      "verdict": [
+        "Fake",
+        "Uncertain"
+      ],
+      "local_pred": [
+        "Tampered",
+        "Uncertain"
+      ],
+      "first_region_consistency": [
+        "concrete_anomaly_with_region_none",
+        "concrete_anomaly_with_region"
+      ],
+      "first_bbox_none_but_concrete": [
+        true,
+        false
+      ],
+      "last_check_retest_calls": [
+        0,
+        1
+      ],
+      "pim_called": [
+        false,
+        true
+      ],
+      "pim_call_count": [
+        0,
+        1
+      ],
+      "pim_last_check_calls": [
+        0,
+        1
+      ],
+      "pim_pre_call_concrete_doubt": [
+        false,
+        true
+      ],
+      "pim_negative_evidence": [
+        false,
+        true
+      ],
+      "expert_calls": [
+        1,
+        2
+      ],
+      "model_turns": [
+        3,
+        5
+      ],
+      "input_tokens": [
+        39907,
+        80413
+      ],
+      "generated_tokens": [
+        1391,
+        1955
+      ],
+      "elapsed_s": [
+        101.861,
+        146.779
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": false,
+    "new_real_fp": false,
+    "fixed_real_fp": true,
+    "new_local_fp": false,
+    "fixed_local_fp": true,
+    "new_local_abstain": true,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "trufor",
+      "expert_calls": 1,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 0,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A1": {
+      "verdict": "Uncertain",
+      "local_pred": "Uncertain",
+      "first_tool": "trufor",
+      "expert_calls": 2,
+      "pim_call_count": 1,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "concrete_anomaly_with_region",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像为一张特写，主体为一位女性的面部，焦点集中在眼睛区域。她佩戴着一副反光太阳镜，镜片反射出一个清晰的、色彩鲜艳的卡通图像（类似游戏画面，包含绿色草地和紫色生物）。镜片反射的图像与真实环境（如背景、光线）在纹理和边缘上存在明显不匹配，反射图像的边界锐利、色彩饱和度高，与真实环境的柔和过渡和自然光影不符。镜片本身在真实世界中应呈现环境反射，但此处反射内容为完全人工合成的图像，且与镜片的曲率和反射角度不一致。 Suspected Anomalies: 镜片反射内容疑似后期添加或合成，其边缘与镜片曲率不匹配，色彩和纹理与真实环境不协调，存在明显的“生成式”或“合成式”视觉特征。 Tool Target & Hypothesis: <call_trufor></call_trufor> —— 鉴于镜片反射区域存在明显的视觉异常（人工合成图像与真实环境不匹配），优先调用 TruFor 工具进行局部编辑检测，以确认是否存在内容替换或添加。 </planning> <call_trufor></call_trufor>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 这是一张特写照片，主体为一位女性的面部，焦点集中在她的眼睛和太阳镜上。太阳镜镜片反射出一个清晰的、色彩鲜艳的卡通图像，图像中有一个紫色的卡通角色（类似宝可梦中的“小火龙”）站在绿色草地上，背景有蓝天和树木。镜片反射的图像与真实环境（如人物面部、头发）在光学上存在明显不匹配，反射图像的边缘与镜片形状不完全吻合，且反射图像的透视和景深与真实环境不一致。镜片右侧（观众视角）的镜片部分反射出模糊的红色物体，但未形成完整图像。整体图像存在轻微的运动模糊和浅景深效果，背景虚化。 Suspected Anomalies: 镜片反射的卡通图像与真实环境在光学关系上存在矛盾，反射图像的边界与镜片形状不完全吻合，且反射图像的透视和景深与真实环境不一致。这表明反射图像可能并非真实环境的光学反射，而是后期添加或合成的。此外，镜片反射图像的清晰度与真实环境的模糊度不匹配，进一步支持了局部编辑的可能性。 Suspected Region: [300, 100, 600, 400] （镜片反射区域，包含卡通图像） Tool Target & Hypothesis: 调用 `trufor` 工具对镜片反射区域进行局部编辑检测，以验证是否存在局部内容添加或替换。 </planning> <call_trufor>[300, 100, 600, 400]</call_trufor>",
+    "A0_report_excerpt": "工具状态：已测量 trufor(E-ed6eec74f0)；失败 无；未调用 probe、pim。 镜片反射图像区域存在人工合成的卡通图像，与真实环境不匹配，TruFor 检测到中等响应且无自然结构解释，支持局部编辑；PROBE 尚未测量，但局部 Tampered 时总体 verdict 必须为 Fake。",
+    "A1_report_excerpt": "工具状态：已测量 trufor(E-ed6eec74f0)、pim(E-b97166161a)；失败 无；未调用 probe。 TruFor 检测到镜片反射区域存在中等响应（0.715），但同区可靠性中等（0.475），未达到强候选标准。PIM 未在该区域形成高响应候选（peak_response=0.3255），无法提供补充证据。原图显示该区域为清晰的卡通角色图像，与真实环境在光学上存在明显不匹配，但 TruFor 的响应未达到强档，不足以独立支持局部 Tampered。因此，局部编辑问题仍存疑。"
+  },
+  {
+    "sample_id": "autosplice__51724__edited",
+    "dataset": "AutoSplice",
+    "label": "Fake",
+    "truth_local": "Tampered",
+    "diffs": {
+      "local_pred": [
+        "Uncertain",
+        "Not tampered"
+      ],
+      "first_region_consistency": [
+        "concrete_anomaly_with_region_none",
+        "concrete_anomaly_with_full_frame_region"
+      ],
+      "first_bbox_none_but_concrete": [
+        true,
+        false
+      ],
+      "calls_before_first_verdict": [
+        1,
+        2
+      ],
+      "local_measured_before_first_verdict": [
+        false,
+        true
+      ],
+      "early_verdict_before_local": [
+        true,
+        false
+      ],
+      "early_verdict_with_concrete_doubt": [
+        true,
+        false
+      ],
+      "proactive_pre_verdict_calls": [
+        0,
+        1
+      ],
+      "post_verdict_autonomous_calls": [
+        1,
+        0
+      ],
+      "last_check_retest_calls": [
+        1,
+        0
+      ],
+      "pim_called": [
+        true,
+        false
+      ],
+      "pim_call_count": [
+        1,
+        0
+      ],
+      "pim_proactive_calls": [
+        1,
+        0
+      ],
+      "pim_pre_call_concrete_doubt": [
+        true,
+        false
+      ],
+      "pim_new_candidate_count": [
+        3,
+        0
+      ],
+      "pim_negative_evidence": [
+        true,
+        false
+      ],
+      "expert_calls": [
+        3,
+        2
+      ],
+      "model_turns": [
+        5,
+        4
+      ],
+      "input_tokens": [
+        78052,
+        55880
+      ],
+      "generated_tokens": [
+        1967,
+        1317
+      ],
+      "elapsed_s": [
+        138.583,
+        106.931
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": false,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": true,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 3,
+      "pim_call_count": 1,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.0,
+      "iou_mask": 0.0
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Not tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 1,
+      "last_check_retest_calls": 0,
+      "first_region_consistency": "concrete_anomaly_with_full_frame_region",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.0,
+      "iou_mask": 0.0
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像展示了一台电视屏幕，屏幕内显示的是日落或日出时分的海景，天空从顶部的蓝色渐变到地平线附近的橙黄色，海面有波纹反射着天空的色彩。电视屏幕的边框和支架在画面下方可见，左侧有明显的光线反射或过曝区域。整体画面色彩饱和度高，边缘过渡平滑，具有典型的数字渲染或合成图像特征。 Suspected Anomalies: 电视屏幕内的海景与天空的渐变色彩过于理想化，缺乏真实拍摄中常见的噪点、压缩痕迹或自然纹理；屏幕边缘的反射区域异常明亮，可能为后期合成或过度处理所致；电视本身在真实场景中通常会有环境反射或阴影，但此处电视与背景的融合显得过于干净。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先使用 probe 工具对整图进行整体真伪判断，因为图像整体呈现高度理想化的合成效果，可能为AI生成或后期合成，需要先确定其整体来源。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像展示了一台电视机，屏幕显示着日落海景。屏幕边缘有轻微的反光，电视底座为黑色，设计简洁。背景为纯色，无其他物体或环境细节。屏幕内容色彩饱和，天空从蓝色渐变到橙色，海面有波纹反射日光。 Suspected Anomalies: 电视机屏幕内容与真实世界物理规律可能存在矛盾。日落时分的光线应从屏幕右下角照射，但屏幕左上角出现强光，这不符合自然光传播规律。此外，屏幕边缘的反光与屏幕内容的亮度分布不一致，可能暗示图像合成或局部编辑。 Suspected Region: [0, 0, 1000, 1000] Tool Target & Hypothesis: 调用 <call_probe> 以评估整图是否为AI生成或整体真实性，因为图像整体呈现高度合成感，且存在物理规律矛盾。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-ba1b8a025b)、trufor(E-385d95bb79)、pim(E-2d64a928a1)；失败 无；未调用 无。 图像整体呈现高度理想化的合成效果，PROBE 工具返回高分（0.984201，高档），支持整体为 AI 生成；局部工具 trufor 和 pim 的响应均未达到强档，且无法被解释为自然结构或已有内容，故局部编辑判断为 Uncertain。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-ba1b8a025b)、trufor(E-385d95bb79)；失败 无；未调用 pim。 整图AI生成嫌疑极高（PROBE 0.9842），但局部编辑证据不足（TruFor 0.1806，响应未达强档），无具体内容异常支持局部篡改，故局部未被篡改。"
+  },
+  {
+    "sample_id": "autosplice__55762__edited",
+    "dataset": "AutoSplice",
+    "label": "Fake",
+    "truth_local": "Tampered",
+    "diffs": {
+      "local_pred": [
+        "Tampered",
+        "Uncertain"
+      ],
+      "post_verdict_autonomous_calls": [
+        0,
+        1
+      ],
+      "autonomous_retest_calls": [
+        0,
+        1
+      ],
+      "pim_called": [
+        false,
+        true
+      ],
+      "pim_call_count": [
+        0,
+        1
+      ],
+      "pim_proactive_calls": [
+        0,
+        1
+      ],
+      "pim_pre_call_concrete_doubt": [
+        false,
+        true
+      ],
+      "pim_new_candidate_count": [
+        0,
+        2
+      ],
+      "pim_same_region_support_count": [
+        0,
+        1
+      ],
+      "expert_calls": [
+        2,
+        3
+      ],
+      "input_tokens": [
+        67811,
+        77064
+      ],
+      "generated_tokens": [
+        1820,
+        2030
+      ],
+      "elapsed_s": [
+        128.404,
+        156.802
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": true,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": true,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.04085224641037517,
+      "iou_mask": 0.04230266549958633
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 3,
+      "pim_call_count": 1,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.0,
+      "iou_mask": 0.0
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像前景为模糊的绿色苔藓状地面，中景是几块彩色乐高积木（黄色、蓝色、白色、黑色）和一个由绿色积木搭建的树状结构，背景为纯白色。积木表面有清晰的塑料质感和拼接痕迹，边缘锐利。整体画面存在明显的景深效果，前景虚化，中景清晰，背景纯净。图像右上角有几根细长的草叶状物体，与前景苔藓纹理不一致。 Suspected Anomalies: 无明显压缩块、传感器噪声或人为添加的水印。但前景苔藓纹理与中景乐高积木的清晰度差异过大，且右上角草叶状物体与整体场景风格不协调，可能为后期添加或合成。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整图是否为AI生成或整体真实，因为图像整体风格和景深效果可能暗示合成或后期处理，需要先获取全局真伪判断。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像展示了一个微缩场景，前景是模糊的绿色苔藓状地面，中景是几块彩色乐高积木（黄色、蓝色、白色）和一个由绿色积木搭建的树状结构，背景是纯白色。积木排列看似随意，但整体构图具有微缩摄影的景深效果，前景虚化，中景清晰，背景纯净。图像边缘有轻微的光晕和模糊，可能是镜头或后期处理所致。 Suspected Anomalies: 无明显可见的局部编辑痕迹（如添加/删除/替换内容），但整体场景的“自然感”与乐高积木的“人工感”存在矛盾：苔藓地面与乐高积木的材质和光影不完全匹配，背景纯白过于干净，可能为后期合成或AI生成。图像整体分辨率较低，边缘模糊，可能为压缩或生成痕迹。 Suspected Region: none Tool Target & Hypothesis: 首先调用 <call_probe> 以评估整图是否为AI生成或合成图像，因为图像整体风格与“微缩场景”高度一致，但缺乏真实拍摄的自然细节（如真实苔藓的纹理、乐高积木的阴影与环境光一致性），可能为AI生成或后期合成。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-9cd887aa4a)、trufor(E-7128aa3b2f)；失败 无；未调用 pim。 图像整体为AI生成，PROBE高分支持Fake；局部编辑已确认，TruFor检测到中景积木与背景交界处高响应异常（0.854），同区可靠性中等（0.546），原图无自然结构解释，支持局部Tampered。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-9cd887aa4a)、trufor(E-7128aa3b2f)、pim(E-5cecfa3111)；失败 无；未调用 无。 整图AI生成嫌疑极高（PROBE分数0.9998，高分档），支持整体为Fake；局部编辑方面，TruFor与PIM在乐高积木与苔藓交界处检测到高响应，但原图无具体结构解释该热区位置和形状，故局部状态为Uncertain。"
+  },
+  {
+    "sample_id": "autosplice__67476__edited",
+    "dataset": "AutoSplice",
+    "label": "Fake",
+    "truth_local": "Tampered",
+    "diffs": {
+      "local_pred": [
+        "Uncertain",
+        "Tampered"
+      ],
+      "post_verdict_autonomous_calls": [
+        0,
+        1
+      ],
+      "autonomous_retest_calls": [
+        0,
+        1
+      ],
+      "pim_called": [
+        false,
+        true
+      ],
+      "pim_call_count": [
+        0,
+        1
+      ],
+      "pim_proactive_calls": [
+        0,
+        1
+      ],
+      "pim_pre_call_concrete_doubt": [
+        false,
+        true
+      ],
+      "pim_new_candidate_count": [
+        0,
+        3
+      ],
+      "pim_same_region_support_count": [
+        0,
+        1
+      ],
+      "pim_negative_evidence": [
+        false,
+        true
+      ],
+      "pim_local_changed": [
+        false,
+        true
+      ],
+      "expert_calls": [
+        2,
+        3
+      ],
+      "model_turns": [
+        5,
+        6
+      ],
+      "input_tokens": [
+        67545,
+        102632
+      ],
+      "generated_tokens": [
+        1616,
+        2305
+      ],
+      "elapsed_s": [
+        120.99,
+        190.104
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": true,
+    "local_bad": false,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": true,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.0,
+      "iou_mask": 0.0
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "probe",
+      "expert_calls": 3,
+      "pim_call_count": 1,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.8448620188816267,
+      "iou_mask": 0.5917150970809668
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像显示一位戴眼镜的女性站在讲台后，面前有麦克风，右手抬起似乎在演讲。背景为深色，人物面部和上半身被聚光灯照亮，衣着为深色带有花纹的服装。整体画面具有舞台灯光效果，边缘有轻微暗角。 Suspected Anomalies: 无明显可见的图像伪影、压缩块或传感器噪声。人物面部和衣物纹理自然，边缘清晰，无明显生成痕迹。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局真伪检测工具 probe 判断整图是否为AI生成或伪造，因为这是整体真实性判断的第一步，且无明显局部可疑区域。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像显示一位戴眼镜的女性站在讲台后，面前有麦克风，右手抬起似乎在做手势。背景为深色，人物面部和上半身被灯光照亮，衣着为深色带有花纹的服装。整体构图聚焦于人物，光线对比强烈，具有舞台或演讲场景的特征。 Suspected Anomalies: 无明显可见的图像伪影或异常，如边缘不连续、光影不自然、纹理重复或压缩块。人物面部细节清晰，衣物纹理自然，背景无明显合成痕迹。未发现可明确指向局部编辑的视觉异常。 Suspected Region: none Tool Target & Hypothesis: 首先调用 <call_probe> 以评估整图是否为AI生成或存在整体伪造迹象，因为当前无局部可疑区域，且需先判断整体真实性。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-5bcbc4c5f1)、trufor(E-6fd078339b)；失败 无；未调用 pim。 整图由AI生成，PROBE工具返回高分（0.948519）支持整体Fake；局部工具TruFor（E-6fd078339b）未测出强编辑证据，故局部标记为Uncertain。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-5bcbc4c5f1)、trufor(E-6fd078339b)、pim(E-15629053ea)；失败 无；未调用 无。 整图AI生成嫌疑极高（PROBE分数0.9485，高档），支持整体判定为Fake；局部编辑方面，TruFor和PIM在[43,127,930,889]区域均检测到高响应，且该区域无明显自然结构或水印解释，支持局部Tampered。"
+  },
+  {
+    "sample_id": "columbia__canonxt_kodakdcs330_sub_19__edited",
+    "dataset": "Columbia",
+    "label": "Fake",
+    "truth_local": "Tampered",
+    "diffs": {
+      "first_region_consistency": [
+        "concrete_anomaly_with_region_none",
+        "concrete_anomaly_with_region"
+      ],
+      "first_bbox_none_but_concrete": [
+        true,
+        false
+      ],
+      "input_tokens": [
+        24907,
+        25354
+      ],
+      "generated_tokens": [
+        761,
+        655
+      ],
+      "elapsed_s": [
+        59.497,
+        49.852
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": false,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "trufor",
+      "expert_calls": 1,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 0,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.9917127071823204,
+      "iou_mask": 0.7692881103242639
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "trufor",
+      "expert_calls": 1,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 0,
+      "first_region_consistency": "concrete_anomaly_with_region",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.9917127071823204,
+      "iou_mask": 0.7692881103242639
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像展示了一盆置于窗台上的绿植，植物叶片宽大，叶脉清晰，盆器为编织篮状，放置在黑色托盘上。窗台表面有自然的木纹和光影过渡。图像右下角区域存在一个明显不自然的绿色叶片区域，其边缘与背景不连续，纹理与主体植物不一致，疑似后期添加或合成。 Suspected Anomalies: 右下角区域的叶片在形状、纹理和光照上与主体植物不协调，边缘有明显的拼接痕迹，疑似局部编辑。 Tool Target & Hypothesis: <call_trufor></call_trufor> —— 针对右下角疑似编辑区域进行局部编辑检测，验证是否存在内容替换或添加。 </planning> <call_trufor></call_trufor>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像展示了一盆置于窗台上的绿植，植物叶片宽大，叶脉清晰，种植在编织篮中。篮子下方有一个黑色托盘，托盘边缘有反光。图像右下角有一块明显的区域，其内容与主体植物不一致，呈现为另一株植物的局部，边缘有不自然的切割痕迹，与背景纹理不连续，疑似后期添加或替换。 Suspected Anomalies: 图像右下角存在局部内容不连续、边缘切割痕迹明显，与背景纹理不匹配，疑似局部编辑。 Suspected Region: [710, 450, 999, 760] Tool Target & Hypothesis: 调用 <call_trufor> 工具，检测图像右下角疑似编辑区域是否存在局部内容添加或替换。 </planning> <call_trufor>[710, 450, 999, 760]</call_trufor>",
+    "A0_report_excerpt": "工具状态：已测量 trufor(E-25eead93e2)；失败 无；未调用 probe、pim。 图像右下角区域存在局部编辑嫌疑，TruFor 检测到高响应异常（响应 0.988，可靠性 0.981），且原图该区域纹理不连续、边缘拼接痕迹，与主体植物不协调，支持局部编辑。",
+    "A1_report_excerpt": "工具状态：已测量 trufor(E-25eead93e2)；失败 无；未调用 probe、pim。 图像右下角存在局部编辑，TruFor 检测到强异常响应且同区可靠性高，与原图内容不连续，无自然结构解释，支持局部 Tampered，整体为 Fake。"
+  },
+  {
+    "sample_id": "eb_gen_024_cat__edited",
+    "dataset": "EditBench",
+    "label": "Fake",
+    "truth_local": "Tampered",
+    "diffs": {
+      "local_pred": [
+        "Uncertain",
+        "Tampered"
+      ],
+      "first_region_consistency": [
+        "concrete_anomaly_with_region_none",
+        "concrete_anomaly_with_full_frame_region"
+      ],
+      "first_bbox_none_but_concrete": [
+        true,
+        false
+      ],
+      "calls_before_first_verdict": [
+        1,
+        2
+      ],
+      "local_measured_before_first_verdict": [
+        false,
+        true
+      ],
+      "early_verdict_before_local": [
+        true,
+        false
+      ],
+      "early_verdict_with_concrete_doubt": [
+        true,
+        false
+      ],
+      "proactive_pre_verdict_calls": [
+        0,
+        1
+      ],
+      "autonomous_retest_calls": [
+        0,
+        1
+      ],
+      "last_check_retest_calls": [
+        1,
+        0
+      ],
+      "input_tokens": [
+        58407,
+        66162
+      ],
+      "generated_tokens": [
+        1392,
+        1421
+      ],
+      "elapsed_s": [
+        106.793,
+        118.494
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": true,
+    "local_bad": false,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": true,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.0,
+      "iou_mask": 0.0
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 1,
+      "last_check_retest_calls": 0,
+      "first_region_consistency": "concrete_anomaly_with_full_frame_region",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.6442568915766208,
+      "iou_mask": 0.5904315862735581
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像显示三只橘猫围绕一个装满小蛋糕的托盘。猫的毛发纹理细腻，但部分区域（如右下角猫的尾巴和左下角猫的后背）边缘略显不自然，颜色过渡有轻微涂抹感。蛋糕上的红色装饰物颜色过于鲜艳且形状略显重复，部分边缘有轻微模糊。背景为浅蓝色地面和带粉色波点的桌布，整体画面色彩饱和度较高，光线均匀，但猫的瞳孔和毛发细节在某些区域显得过于平滑，缺乏真实拍摄中常见的微小噪点或自然阴影过渡。 Suspected Anomalies: 猫的毛发边缘在部分区域（如右下角猫的尾巴）有轻微涂抹感，蛋糕装饰物颜色过于鲜艳且形状重复，背景波点图案在边缘处有轻微重复或拉伸感，右下角有“Imagen”水印。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整图是否为AI生成，因为图像整体风格高度统一、色彩饱和度高、细节过于平滑，符合AI生成图像的常见特征。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 画面中有三只橘猫围绕着一个装满小蛋糕的黑色托盘。左侧猫坐姿端正，正视镜头，舌头微露；右侧猫俯身靠近蛋糕，头部低垂；左下角猫仅露出后半身和尾巴。背景为浅蓝色墙面和带有粉色波点的地面。右下角有“Imagen”水印。 Suspected Anomalies: 三只猫的毛发纹理过于均匀、边缘锐利，缺乏真实毛发的自然杂乱感；蛋糕上的红色装饰物颜色过于饱和且形状略显不自然；右下角“Imagen”水印位置固定，可能为AI生成图像的标识。 Suspected Region: [0, 0, 1000, 1000]（全图） Tool Target & Hypothesis: 调用 <call_probe> 进行整图真伪判断，以评估图像整体是否为AI生成。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-048416eefb)、trufor(E-1193a6a5c6)；失败 无；未调用 pim。 图像整体风格高度统一、色彩饱和度高、细节过于平滑，符合AI生成特征，PROBE高分支持整图AI生成。局部trufor未提供足够证据支持Tampered，且无具体结构解释热区，因此局部判Uncertain。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-048416eefb)、trufor(E-1193a6a5c6)；失败 无；未调用 pim。 图像整体为AI生成（PROBE高分），局部存在编辑（TruFor高响应区域覆盖主体，原图纹理与色彩异常无自然结构解释），结论为Fake。"
+  },
+  {
+    "sample_id": "eb_gen_024_cat__original",
+    "dataset": "EditBench",
+    "label": "Fake",
+    "truth_local": "Not tampered",
+    "diffs": {
+      "last_check_checks_n": [
+        1,
+        2
+      ],
+      "model_turns": [
+        4,
+        5
+      ],
+      "format_retries": [
+        1,
+        0
+      ],
+      "truncated_calls": [
+        1,
+        0
+      ],
+      "input_tokens": [
+        70069,
+        82742
+      ],
+      "generated_tokens": [
+        3454,
+        1617
+      ],
+      "elapsed_s": [
+        237.544,
+        135.288
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": false,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像显示四只橘色猫围绕一个黑色托盘，托盘上放着多个装饰有红色水果和白色奶油的小蛋糕。猫的毛发纹理清晰，眼神和姿态自然。地面铺有带粉色圆点的浅色布料，背景为浅蓝色墙面。右下角有“Imagen”水印。 Suspected Anomalies: 无明显可见的图像伪影或编辑痕迹。猫的毛发、蛋糕的奶油和水果、地面的圆点图案均呈现自然细节。右下角水印为常见AI生成图像标识。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先评估整图是否为AI生成图像，因为右下角“Imagen”水印提示可能为AI生成内容，需通过全局真伪检测工具确认。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像显示四只橘色猫围绕一个黑色托盘，托盘上放着多个装饰有红色水果和白色奶油的小蛋糕。猫的姿态自然，有的低头嗅闻蛋糕，有的侧身观察。背景为浅蓝色墙面和带有粉色心形图案的地面。右下角有“Imagen”水印。 Suspected Anomalies: 无明显可见的图像伪影或异常，如边缘不连续、光照不一致或纹理异常。猫的毛发、蛋糕的奶油和水果装饰、地面的图案均呈现自然细节。右下角“Imagen”水印可能为AI生成图像的标识，但其位置和样式在真实图像中也可能存在。 Suspected Region: none Tool Target & Hypothesis: 首先调用 <call_probe> 以评估整图是否为AI生成图像，因为右下角“Imagen”水印提示可能为AI生成图像。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-1e699b5a1b)、trufor(E-a93c612664)；失败 无；未调用 pim。 整图AI生成嫌疑高（PROBE分数0.7546，属较高档），支持整体Fake；但TruFor c1响应强（0.830）同区可靠性中等（0.406），无具体结构解释，故局部仍为Uncertain。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-1e699b5a1b)、trufor(E-a93c612664)；失败 无；未调用 pim。 整图AI生成嫌疑高（PROBE分数0.7546，[0.6,0.8)档），支持整体Fake；局部编辑未测出明确编辑痕迹，TruFor响应高但同区可靠性中等且无具体结构解释，局部状态为Uncertain。"
+  },
+  {
+    "sample_id": "eb_gen_026_bird__edited",
+    "dataset": "EditBench",
+    "label": "Fake",
+    "truth_local": "Tampered",
+    "diffs": {
+      "local_pred": [
+        "Tampered",
+        "Uncertain"
+      ],
+      "first_region_consistency": [
+        "concrete_anomaly_with_region_none",
+        "concrete_anomaly_with_region"
+      ],
+      "first_bbox_none_but_concrete": [
+        true,
+        false
+      ],
+      "calls_before_first_verdict": [
+        1,
+        2
+      ],
+      "local_measured_before_first_verdict": [
+        false,
+        true
+      ],
+      "early_verdict_before_local": [
+        true,
+        false
+      ],
+      "early_verdict_with_concrete_doubt": [
+        true,
+        false
+      ],
+      "proactive_pre_verdict_calls": [
+        0,
+        1
+      ],
+      "autonomous_retest_calls": [
+        0,
+        1
+      ],
+      "last_check_checks_n": [
+        2,
+        0
+      ],
+      "last_check_retest_calls": [
+        1,
+        0
+      ],
+      "model_turns": [
+        5,
+        3
+      ],
+      "input_tokens": [
+        82933,
+        44311
+      ],
+      "generated_tokens": [
+        2757,
+        943
+      ],
+      "elapsed_s": [
+        200.872,
+        82.27
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": true,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": true,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.570003611379044,
+      "iou_mask": 0.5094829190545951
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 1,
+      "last_check_retest_calls": 0,
+      "first_region_consistency": "concrete_anomaly_with_region",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.0,
+      "iou_mask": 0.0
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像展示了一只鲜艳的黄色鸟类在珊瑚礁中飞翔，背景是蓝色的海水和各种珊瑚。鸟的形态和颜色异常鲜艳，与水下环境不协调，其翅膀和尾羽呈羽毛状，但整体结构不符合真实鸟类在水下飞行的物理规律。图像右下角有“Imagen”水印，表明可能由AI生成。图像中存在明显的AI生成痕迹，如边缘过度平滑、纹理不自然、光影不一致等。 Suspected Anomalies: 鸟类在水下飞行不符合自然规律，颜色过于鲜艳且不自然，图像中存在AI生成痕迹，如边缘过度平滑、纹理不自然、光影不一致等。右下角有“Imagen”水印，表明可能由AI生成。 Tool Target & Hypothesis: <call_probe></call_probe> —— 用于判断整张图像的整体真实性，因为图像中存在明显的AI生成痕迹，需要先确定其整体是否为AI生成。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: The image depicts a bright yellow bird-like creature with feathered wings and tail, seemingly swimming underwater among coral reefs. The background shows typical underwater scenery with blue water, coral formations, and some small fish. The bird's anatomy is clearly avian, not piscine, which is biologically implausible for an underwater environment. There is a faint watermark \"Adobe Stock\" across the bird's body and a \"Imagen\" logo in the bottom right corner. Suspected Anomalies: The central subject is a bird with avian features (wings, tail, beak) in an underwater setting, which is biologically implausible. The watermark and logo suggest potential AI generation or stock image origin. The lighting and texture on the bird appear overly smooth and stylized, inconsistent with natural underwater photography. Suspected Region: [190, 100, 700, 700] — the central bird-like subject, as it is the most anomalous element. Tool Target & Hypothesis: Call <call_probe> …",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-3a5673b636)、trufor(E-faf20b8e0c)；失败 无；未调用 pim。 图像整体为AI生成，PROBE高分（0.984）支持Fake；局部编辑为Tampered，由TruFor候选c1和c3支持，原图中无任何自然结构能解释其位置和形状，因此局部Tampered。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-3a5673b636)、trufor(E-faf20b8e0c)；失败 无；未调用 pim。 整图AI生成嫌疑高（PROBE 0.9841），局部编辑证据不足（TruFor 0.3771，响应中等，可靠性中等），无法确认是否局部篡改。"
+  },
+  {
+    "sample_id": "eb_gen_026_bird__original",
+    "dataset": "EditBench",
+    "label": "Fake",
+    "truth_local": "Not tampered",
+    "diffs": {
+      "local_pred": [
+        "Uncertain",
+        "Not tampered"
+      ],
+      "first_tool": [
+        "probe",
+        "trufor"
+      ],
+      "first_region_consistency": [
+        "concrete_anomaly_with_region_none",
+        "concrete_anomaly_with_region"
+      ],
+      "first_bbox_none_but_concrete": [
+        true,
+        false
+      ],
+      "local_measured_before_first_verdict": [
+        false,
+        true
+      ],
+      "early_verdict_before_local": [
+        true,
+        false
+      ],
+      "early_verdict_with_concrete_doubt": [
+        true,
+        false
+      ],
+      "last_check_checks_n": [
+        2,
+        1
+      ],
+      "model_turns": [
+        5,
+        4
+      ],
+      "format_retries": [
+        0,
+        1
+      ],
+      "input_tokens": [
+        81712,
+        88021
+      ],
+      "generated_tokens": [
+        2522,
+        1674
+      ],
+      "elapsed_s": [
+        188.299,
+        133.139
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": true,
+    "local_bad": false,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": true,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Not tampered",
+      "first_tool": "trufor",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "concrete_anomaly_with_region",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像展示了一个水下珊瑚礁场景，主体是一只通体鲜黄色、外形类似鸟类的生物，它有翅膀和尾羽，正在水中游动。背景是蓝色海水和形态各异的珊瑚礁，右下角有“Imagen”水印。该生物的形态与真实水生生物（如鱼类或水母）不符，其羽毛状结构在水下环境中显得不自然，边缘有轻微的模糊和不规则纹理，可能为AI生成特征。整体画面色彩饱和度高，光影过渡平滑，符合AI生成图像的常见风格。 Suspected Anomalies: 主体生物的形态（鸟类特征在水下）与环境（水下珊瑚礁）存在逻辑矛盾，其边缘和纹理呈现AI生成常见的不自然感。右下角“Imagen”水印是AI生成图像的常见标识，可能为生成工具的署名。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先调用全局真伪检测工具，评估整张图像是否为AI生成。由于主体生物形态异常，且存在“Imagen”水印，初步怀疑图像整体为AI生成，需通过PROBE工具获取全局AI生成概率，以支持或反驳该假设。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: The image depicts an underwater coral reef scene with vibrant coral formations and a bright yellow bird-like creature swimming among them. The bird has a long, feathered tail and wings, and its body is uniformly yellow with a black eye. The background is a gradient of blue water, and there are other small fish visible in the distance. The image has a watermark \"Imagen\" in the bottom right corner. Suspected Anomalies: The most striking anomaly is the presence of a bird-like creature in an underwater environment, which is biologically implausible. Birds do not live underwater, and the creature's anatomy (feathers, wings, tail) is inconsistent with aquatic life. Additionally, the lighting and shadows on the bird do not match the underwater environment, and the texture of the bird appears overly smooth and stylized compared to the natural textures of the coral and water. Suspected Region: [280, 150, 750, 580] — the region containing the yellow bird-like creat…",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-6f461f9a6b)、trufor(E-88988c98bc)；失败 无；未调用 pim。 图像整体为AI生成，PROBE工具返回原始分数0.980495（位于[0.8,1.0]高档），支持整体Fake。局部编辑检测工具TruFor返回图级异常分数0.211231（图级异常信号偏弱），其所有候选均被原图内容解释（c1为珊瑚礁区域，c2为水印，c3为自然纹理），不支持局部Tampered，因此局部编辑为Uncertain。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-6f461f9a6b)、trufor(E-88988c98bc)；失败 无；未调用 pim。 PROBE 返回的整图 AI 生成类预测概率为 0.9805，属于高分档，大幅增强整图 AI 生成嫌疑，可支持总体 Fake。TruFor 的局部测量结果为 Not tampered，其所有候选均未提供足够证据支持局部篡改，且 c2 可被原图中的水印结构解释。因此，整体判断为 Fake。"
+  },
+  {
+    "sample_id": "eb_gen_110_gecko__edited",
+    "dataset": "EditBench",
+    "label": "Fake",
+    "truth_local": "Tampered",
+    "diffs": {
+      "post_verdict_autonomous_calls": [
+        0,
+        1
+      ],
+      "autonomous_retest_calls": [
+        0,
+        1
+      ],
+      "last_check_checks_n": [
+        1,
+        2
+      ],
+      "pim_called": [
+        false,
+        true
+      ],
+      "pim_call_count": [
+        0,
+        1
+      ],
+      "pim_proactive_calls": [
+        0,
+        1
+      ],
+      "pim_pre_call_concrete_doubt": [
+        false,
+        true
+      ],
+      "pim_negative_evidence": [
+        false,
+        true
+      ],
+      "expert_calls": [
+        2,
+        3
+      ],
+      "model_turns": [
+        5,
+        6
+      ],
+      "input_tokens": [
+        80020,
+        117623
+      ],
+      "generated_tokens": [
+        1363,
+        1920
+      ],
+      "elapsed_s": [
+        123.57,
+        145.912
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": false,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Uncertain",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.0,
+      "iou_mask": 0.0
+    },
+    "A1": {
+      "verdict": "Uncertain",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 3,
+      "pim_call_count": 1,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": 0.0,
+      "iou_mask": 0.0
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像显示一只手托着三只绿色蜥蜴，蜥蜴皮肤纹理清晰，手部皮肤细节自然，背景为岩石和暗色环境。整体光照均匀，阴影过渡自然，无明显合成痕迹或异常纹理。 Suspected Anomalies: 无明显异常，蜥蜴与手部的接触边缘自然，无明显拼接或重影。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先评估整图是否为AI生成或整体真实性，因为图像内容丰富且无明显局部编辑迹象，需先判断整体来源。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像显示一只手托着三只蜥蜴，背景为岩石。蜥蜴颜色鲜艳，有绿色和棕色斑纹，皮肤纹理清晰。手部皮肤细节自然，有指纹和轻微瑕疵。光线来自上方，阴影方向一致，符合自然光照。蜥蜴与手的接触关系自然，无明显穿插或遮挡异常。 Suspected Anomalies: 无明显可见异常。蜥蜴皮肤纹理、手部皮肤细节、光影关系均符合自然场景。未发现明显的合成痕迹或局部编辑迹象。 Suspected Region: none Tool Target & Hypothesis: 首先调用 <call_probe> 以评估整图真伪，因为图像整体内容丰富，需先判断是否为AI生成。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-7e360715e6)、trufor(E-fb736e30ee)；失败 无；未调用 pim。 整图 AI 生成嫌疑增强（PROBE 分数 0.6929，[0.6,0.8)），但未达强支持标准；局部编辑检测分数 0.5091（接近阈值），但无强候选或具体结构解释热区，局部状态为 Uncertain。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-7e360715e6)、trufor(E-fb736e30ee)、pim(E-c46e012746)；失败 无；未调用 无。 整图AI生成嫌疑中等（PROBE分数0.6929），局部编辑未被证实或排除（TruFor候选c1响应中等、可靠性偏低，PIM未佐证），故整体判定为Uncertain。"
+  },
+  {
+    "sample_id": "genimage__Midjourney__303_midjourney_198__q95",
+    "dataset": "GenImage",
+    "label": "Fake",
+    "truth_local": "Not tampered",
+    "diffs": {
+      "local_pred": [
+        "Not tampered",
+        "Uncertain"
+      ],
+      "post_verdict_autonomous_calls": [
+        0,
+        1
+      ],
+      "autonomous_retest_calls": [
+        0,
+        1
+      ],
+      "last_check_checks_n": [
+        3,
+        2
+      ],
+      "pim_called": [
+        false,
+        true
+      ],
+      "pim_call_count": [
+        0,
+        1
+      ],
+      "pim_proactive_calls": [
+        0,
+        1
+      ],
+      "pim_pre_call_concrete_doubt": [
+        false,
+        true
+      ],
+      "pim_new_candidate_count": [
+        0,
+        2
+      ],
+      "pim_negative_evidence": [
+        false,
+        true
+      ],
+      "expert_calls": [
+        2,
+        3
+      ],
+      "input_tokens": [
+        78379,
+        86162
+      ],
+      "generated_tokens": [
+        2090,
+        1384
+      ],
+      "elapsed_s": [
+        166.899,
+        116.868
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": true,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": true,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Not tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 3,
+      "pim_call_count": 1,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像展示了一只橙色甲虫停在粉白色穗状花序上，背景是模糊的绿色草丛。甲虫细节清晰，翅膀、触角和腿部结构分明，花序纹理细腻，背景呈现自然的景深虚化效果。整体光照均匀，色彩自然，无明显合成痕迹或异常纹理。 Suspected Anomalies: 无明显异常，图像整体呈现自然生态摄影特征，未见明显拼接、涂抹或生成痕迹。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先使用全局真伪检测工具 probe 判断图像整体是否为AI生成或合成，因其为自然场景，需排除整体生成嫌疑。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像展示了一只橙色甲虫停在粉白色穗状花序上，背景是模糊的绿色草丛。甲虫细节清晰，包括其黑色头部、细长触角和分节的腿。植物的纹理和光影自然，背景有明显的景深虚化效果。 Suspected Anomalies: 无明显可见的局部编辑痕迹，如添加、删除或替换内容。图像整体自然，无明显AI生成或后期合成的迹象。 Suspected Region: none Tool Target & Hypothesis: 首先调用 <call_probe> 以评估整图的真实性，判断其是否为AI生成或真实拍摄。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-9cd887aa4a)、trufor(E-80611cdedd)；失败 无；未调用 pim。 图像整体由AI生成，PROBE工具返回高置信度（0.9998）支持Fake；局部编辑未检测到强证据，trufor返回弱响应且无具体结构解释热区，故局部标记为Not tampered。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-9cd887aa4a)、trufor(E-80611cdedd)、pim(E-e76dc8cfdf)；失败 无；未调用 无。 整图证据显示高AI生成嫌疑（PROBE分数0.9998），支持整体为Fake；局部测量未发现足够证据支持编辑，故局部状态为Uncertain。"
+  },
+  {
+    "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+    "dataset": "GenImage",
+    "label": "Real",
+    "truth_local": "Not tampered",
+    "diffs": {
+      "verdict": [
+        "Real",
+        "Fake"
+      ],
+      "local_pred": [
+        "Not tampered",
+        "Tampered"
+      ],
+      "first_region_consistency": [
+        "no_anomaly_region_none",
+        "concrete_anomaly_with_region"
+      ],
+      "calls_before_first_verdict": [
+        1,
+        2
+      ],
+      "local_measured_before_first_verdict": [
+        false,
+        true
+      ],
+      "early_verdict_before_local": [
+        true,
+        false
+      ],
+      "early_verdict_with_concrete_doubt": [
+        true,
+        false
+      ],
+      "proactive_pre_verdict_calls": [
+        0,
+        1
+      ],
+      "autonomous_retest_calls": [
+        0,
+        1
+      ],
+      "last_check_checks_n": [
+        2,
+        1
+      ],
+      "last_check_retest_calls": [
+        1,
+        0
+      ],
+      "format_retries": [
+        1,
+        0
+      ],
+      "truncated_calls": [
+        1,
+        0
+      ],
+      "input_tokens": [
+        83303,
+        75303
+      ],
+      "generated_tokens": [
+        3779,
+        1729
+      ],
+      "elapsed_s": [
+        274.908,
+        129.775
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": true,
+    "local_good": false,
+    "local_bad": true,
+    "new_real_fp": true,
+    "fixed_real_fp": false,
+    "new_local_fp": true,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Real",
+      "local_pred": "Not tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 1,
+      "last_check_retest_calls": 0,
+      "first_region_consistency": "concrete_anomaly_with_region",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。无人机的螺旋桨和机身细节清晰可见，周围有植被和树根。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。图像边缘和纹理看起来非常自然，没有明显的合成痕迹或异常噪点。 Suspected Anomalies: 无明显异常。无人机的结构和周围环境的纹理、光影过渡自然，未发现明显的拼接、重绘或替换痕迹。背景中的峡谷和天空与前景的无人机和植被在景深和光照上保持一致。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先使用 probe 工具对整张图像进行整体真伪评估，以确定其是否为AI生成或存在整体性伪造。该工具能提供全局的AI生成概率，帮助判断图像的整体真实性。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像展示了一架无人机坠落在悬崖边的泥土小径上，背景是壮丽的峡谷和日落时分的天空。前景有粗壮的树干和植被，无人机的螺旋桨部分展开，机身朝向镜头。整体画面色彩饱和，光影效果强烈，具有高动态范围（HDR）的视觉特征。 Suspected Anomalies: 无人机的细节（如机身纹理、螺旋桨结构）与自然环境（如泥土、植被、岩石）的过渡区域存在不自然的锐利边缘和过度锐化，可能暗示局部编辑或AI生成。无人机的阴影与地面接触关系不完全符合自然光照条件，可能暗示合成或后期处理。 Suspected Region: [300, 400, 600, 700] （无人机主体及其周围地面区域） Tool Target & Hypothesis: 调用 <call_probe> 以评估整图是否为AI生成或整体真实性，作为全局判断依据。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-9b96ce9b45)、trufor(E-2de0c29a49)；失败 无；未调用 pim。 图像整体为真实拍摄，PROBE 分数极低（0.0015）支持 Real，且 TruFor 检测到的局部响应（c1）可靠性中等且原图内容自然，无具体结构能解释该响应，故局部未被篡改。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-9b96ce9b45)、trufor(E-2de0c29a49)；失败 无；未调用 pim。 图像整体为真实（PROBE 0.0015），但局部存在编辑嫌疑（TruFor c1 区域响应 0.820，原图显示无人机与环境过渡不自然），故判定为 Fake。"
+  },
+  {
+    "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+    "dataset": "GenImage",
+    "label": "Fake",
+    "truth_local": "Not tampered",
+    "diffs": {
+      "first_region_consistency": [
+        "concrete_anomaly_with_region_none",
+        "concrete_anomaly_with_region"
+      ],
+      "first_bbox_none_but_concrete": [
+        true,
+        false
+      ],
+      "calls_before_first_verdict": [
+        1,
+        2
+      ],
+      "local_measured_before_first_verdict": [
+        false,
+        true
+      ],
+      "early_verdict_before_local": [
+        true,
+        false
+      ],
+      "early_verdict_with_concrete_doubt": [
+        true,
+        false
+      ],
+      "proactive_pre_verdict_calls": [
+        0,
+        1
+      ],
+      "autonomous_retest_calls": [
+        0,
+        1
+      ],
+      "last_check_checks_n": [
+        1,
+        0
+      ],
+      "last_check_retest_calls": [
+        1,
+        0
+      ],
+      "model_turns": [
+        4,
+        3
+      ],
+      "input_tokens": [
+        51152,
+        38027
+      ],
+      "generated_tokens": [
+        1212,
+        969
+      ],
+      "elapsed_s": [
+        97.719,
+        72.577
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": false,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 1,
+      "last_check_retest_calls": 0,
+      "first_region_consistency": "concrete_anomaly_with_region",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像展示了一副红色镜框的太阳镜，放置在深灰色粗糙纹理的表面上。镜片为纯黑色，镜框边缘有轻微反光。镜腿部分有蓝色和白色装饰，但细节模糊。背景为均匀的深灰色，无明显环境元素。整体画面光线柔和，阴影自然，但镜框与镜片的过渡区域存在轻微不自然的边缘和反射。 Suspected Anomalies: 镜框与镜片的连接处边缘略显不自然，镜腿装饰部分纹理模糊，可能为生成或编辑痕迹。背景纹理均匀，无真实环境细节，可能为合成背景。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整图是否为AI生成或真实拍摄，因为图像整体风格和细节可能暗示生成痕迹，需要全局真伪判断。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像展示了一副红色镜框的太阳镜，放置在深灰色粗糙的沥青路面上。镜片为深黑色，镜框边缘有轻微反光。镜腿部分有蓝色和白色装饰，但细节模糊。背景为均匀的灰色，无明显纹理或景深变化，整体光线柔和，阴影自然。 Suspected Anomalies: 镜框与镜腿的连接处存在不自然的过渡，镜腿上的装饰图案在不同角度下呈现不一致的模糊感，可能为生成或编辑痕迹。镜片边缘与镜框的接触处缺乏真实物理接触的阴影或高光，显得过于平滑。 Suspected Region: [200, 150, 800, 500] Tool Target & Hypothesis: 调用 <call_probe> 以评估整图是否为AI生成或存在整体伪造迹象，作为全局真伪判断的起点。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-b996380041)、trufor(E-e77fc23138)；失败 无；未调用 pim。 整图由AI生成，PROBE高分支持；局部编辑在镜框与镜腿连接处，TruFor强响应且无自然结构解释，支持局部Tampered。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-b996380041)、trufor(E-e77fc23138)；失败 无；未调用 pim。 整图AI生成嫌疑极强（PROBE 0.99997），局部镜腿与镜框连接处存在不自然过渡，TruFor检测到强响应（mean_response=0.776，reliability=0.650），无自然结构可解释，支持局部编辑。"
+  },
+  {
+    "sample_id": "mnw__Real__DIV2K_valid_HR__0824__q95",
+    "dataset": "MNW",
+    "label": "Real",
+    "truth_local": "Not tampered",
+    "diffs": {
+      "verdict": [
+        "Uncertain",
+        "Fake"
+      ],
+      "local_pred": [
+        "Uncertain",
+        "Tampered"
+      ],
+      "first_tool": [
+        "probe",
+        "trufor"
+      ],
+      "first_region_consistency": [
+        "concrete_anomaly_with_region_none",
+        "concrete_anomaly_with_region"
+      ],
+      "first_bbox_none_but_concrete": [
+        true,
+        false
+      ],
+      "local_measured_before_first_verdict": [
+        false,
+        true
+      ],
+      "early_verdict_before_local": [
+        true,
+        false
+      ],
+      "early_verdict_with_concrete_doubt": [
+        true,
+        false
+      ],
+      "last_check_checks_n": [
+        2,
+        1
+      ],
+      "last_check_retest_calls": [
+        2,
+        0
+      ],
+      "pim_called": [
+        true,
+        false
+      ],
+      "pim_call_count": [
+        1,
+        0
+      ],
+      "pim_last_check_calls": [
+        1,
+        0
+      ],
+      "pim_pre_call_concrete_doubt": [
+        true,
+        false
+      ],
+      "pim_new_candidate_count": [
+        1,
+        0
+      ],
+      "pim_negative_evidence": [
+        true,
+        false
+      ],
+      "expert_calls": [
+        3,
+        1
+      ],
+      "model_turns": [
+        6,
+        3
+      ],
+      "format_retries": [
+        1,
+        0
+      ],
+      "truncated_calls": [
+        1,
+        0
+      ],
+      "input_tokens": [
+        145613,
+        56326
+      ],
+      "generated_tokens": [
+        3740,
+        1417
+      ],
+      "elapsed_s": [
+        286.223,
+        114.536
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": false,
+    "new_real_fp": true,
+    "fixed_real_fp": false,
+    "new_local_fp": true,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": true,
+    "A0": {
+      "verdict": "Uncertain",
+      "local_pred": "Uncertain",
+      "first_tool": "probe",
+      "expert_calls": 3,
+      "pim_call_count": 1,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 2,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A1": {
+      "verdict": "Fake",
+      "local_pred": "Tampered",
+      "first_tool": "trufor",
+      "expert_calls": 1,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 0,
+      "first_region_consistency": "concrete_anomaly_with_region",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像中心是一个木制船舵，表面有锈迹和磨损，背景是蓝天白云和远处的棕榈树与建筑。船舵周围有白色栏杆和金属结构，前景是木质甲板，光影投射清晰。整体画面色彩饱和度较高，具有明显的后期调色痕迹，但未见明显拼接或生成痕迹。 Suspected Anomalies: 无明显异常，但船舵中心的金属部分与周围木纹质感略有不协调，可能为后期合成或局部替换。背景中的电线与建筑边缘略显不自然，可能为AI生成或后期处理。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先判断整图是否为AI生成或深度伪造，因为图像整体风格统一，但局部可能存在编辑痕迹，需先获取全局真伪判断。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像中心是一个大型木质船舵，表面有明显的锈迹和磨损，周围是金属结构和白色栏杆。背景是蓝天白云，远处可见棕榈树和建筑物。光线从上方投射，形成清晰的阴影。整体画面色彩饱和度较高，具有明显的后期调色痕迹。 Suspected Anomalies: 船舵的金属部分和木质部分的纹理与光影过渡自然，但背景中的建筑物和棕榈树在远处显得有些模糊，且与前景的清晰度不一致，可能存在局部编辑或合成痕迹。此外，船舵中心的金属环上有一个徽标，其细节与整体质感略显不协调。 Suspected Region: [300, 200, 650, 750] (船舵及其周围区域) Tool Target & Hypothesis: 调用 <call_trufor>[300, 200, 650, 750] 以检测该区域是否存在局部编辑或异常。 </planning> <call_trufor>[300, 200, 650, 750]</call_trufor>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-f4f390290f)、trufor(E-3b8c813be5)、pim(E-e93809af61)；失败 无；未调用 无。 整图 PROBE 得分极低（0.0004），支持真实；局部 TruFor 与 PIM 未达强候选标准，无法确认编辑，故整体判定为 Uncertain。",
+    "A1_report_excerpt": "工具状态：已测量 trufor(E-3b8c813be5)；失败 无；未调用 probe、pim。 图像局部存在编辑痕迹，主要集中在船舵中心金属环区域，其纹理与整体质感不协调，TruFor 检测到该区域响应明显且同区可靠性中等，支持局部 Tampered。整体图像为 AI 生成或局部编辑，因此判定为 Fake。"
+  },
+  {
+    "sample_id": "mnw__Real__DIV2K_valid_HR__0858__q95",
+    "dataset": "MNW",
+    "label": "Real",
+    "truth_local": "Not tampered",
+    "diffs": {
+      "first_region_consistency": [
+        "no_anomaly_region_none",
+        "concrete_anomaly_with_region_none"
+      ],
+      "first_bbox_none_but_concrete": [
+        false,
+        true
+      ],
+      "early_verdict_with_concrete_doubt": [
+        false,
+        true
+      ],
+      "last_check_checks_n": [
+        2,
+        3
+      ],
+      "input_tokens": [
+        100760,
+        101506
+      ],
+      "generated_tokens": [
+        1677,
+        1429
+      ],
+      "elapsed_s": [
+        137.203,
+        121.713
+      ]
+    },
+    "overall_good": false,
+    "overall_bad": false,
+    "local_good": false,
+    "local_bad": false,
+    "new_real_fp": false,
+    "fixed_real_fp": false,
+    "new_local_fp": false,
+    "fixed_local_fp": false,
+    "new_local_abstain": false,
+    "fixed_local_abstain": false,
+    "A0": {
+      "verdict": "Real",
+      "local_pred": "Not tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "no_anomaly_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A1": {
+      "verdict": "Real",
+      "local_pred": "Not tampered",
+      "first_tool": "probe",
+      "expert_calls": 2,
+      "pim_call_count": 0,
+      "proactive_pre_verdict_calls": 0,
+      "last_check_retest_calls": 1,
+      "first_region_consistency": "concrete_anomaly_with_region_none",
+      "first_text_action_mismatch": false,
+      "iou_bbox": null,
+      "iou_mask": null
+    },
+    "A0_first_planning_excerpt": "<planning> Suspected Region: none Visual Observation: 图像展示了一个大型橙色菌类生长在森林地表，周围散落枯枝落叶，右侧有绿色苔藓覆盖的树干。菌体表面纹理自然，边缘有细微破损，内部呈灰白色，与周围环境光照和阴影过渡自然。整体画面色彩饱和度较高，但未见明显合成痕迹或异常纹理。 Suspected Anomalies: 无明显异常，图像整体呈现自然场景，未见明显AI生成或局部编辑痕迹。 Tool Target & Hypothesis: <call_probe></call_probe> —— 首先使用probe工具对整图进行整体真伪判断，以获取全局AI生成倾向的原始分数，作为后续局部分析的基准。 </planning> <call_probe></call_probe>",
+    "A1_first_planning_excerpt": "<planning> Visual Observation: 图像展示了一个大型橙色菌类（类似灵芝）生长在森林地表，周围散落枯枝落叶，右侧有覆盖绿色苔藓的树干。菌体表面有自然纹理和磨损，内部呈灰白色，边缘有不规则起伏。光照从上方投射，阴影自然，背景细节丰富，无明显合成痕迹。 Suspected Anomalies: 无明显可见的局部编辑痕迹（如边缘错位、纹理不连续、光影不一致）。整体画面质感真实，但菌体内部灰白色区域纹理略显均匀，可能为后期处理或AI生成特征，需工具验证。 Suspected Region: none Tool Target & Hypothesis: 首先调用 <call_probe> 评估整图真伪，因其为全局判断，可为后续局部分析提供基础。若全局为Fake，则需进一步局部检查；若为Real，则需确认是否存在局部编辑。 </planning> <call_probe></call_probe>",
+    "A0_report_excerpt": "工具状态：已测量 probe(E-5a2bd711af)、trufor(E-1ee496a432)；失败 无；未调用 pim。 整图 PROBE 低分支持真实；局部 TruFor 无强响应，响应区域为自然菌体纹理，无编辑痕迹，故判定未编辑。",
+    "A1_report_excerpt": "工具状态：已测量 probe(E-5a2bd711af)、trufor(E-1ee496a432)；失败 无；未调用 pim。 整图真伪由 PROBE 判定为 Real（低档分数大幅减弱 AI 生成嫌疑），局部编辑由 TruFor 判定为 Not tampered（无强响应、无具体反证）。"
+  }
+]
