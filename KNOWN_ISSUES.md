@@ -1554,3 +1554,27 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 1. 用户复核后按本轮要求完成 §14.178 + §14.179 合并 main、推送 origin/main 与一致性核对；保留当前实验分支与历史记录。
 2. 后续优先处理 AS-6/AS-9/AS-7；AS-8 非阈值残留另案评估，不混入规则阈值语义修复。
 3. 不启动 GPU 评测、不开展主动调查/PIM 复核/证据采纳优化/SFT。
+
+## AT. §14.181 深判局部状态提示冲突修复与视觉观察优先规划顺序（2026-12-23，分支 `codex/deep-state-visual-order`，16 图 gate 暂停，未合 main）
+
+> 本节更新完整问题清单：本轮**解决了 §14.180 暴露的深判局部状态提示与实际证据链冲突**（A2 34/34 状态提示一致，旧“已有一份局部证据”0 次；A0 33/33、A1 35/35 冲突）以及**首轮 planning 未先观察后填区域**的问题（有效 bbox 0→9/16，具体异常却 Region:none 9→2，无异常虚构 region 0）；但 16 图 gate 出现**局部检测质量明显退化**（总体判对13→12、真图FP1→2、局部判对7→5、TP4→3、局部FP2→3、F1 .5714→.4286），按用户要求暂停 remaining44/完整60，未合并 main。active investigation、LAST CHECK 依赖、PIM、运行成本在16图均明显改善，但不足以抵消局部质量退化。未开展调查与裁决分离、专家证据采纳策略调整、SFT、新260/2000。
+
+### AT.1 已解决/已确认工程项
+- **AT-1（动态 local_note，已解决）**：`state_machine/controller.py::_state_note` 按 `cap_registry/groups/measured_sources/failed_sources/remaining/evidence_chain` 动态生成 deep local_note：无有效局部测量/一位已测且另一位可用/全部已测/部分失败/全部失败/预算耗尽或阶段禁止调用分别投递当前适用说明；失败不计有效测量、明确不是阴性证据；`check_text` 与 `尚可调用` 行在禁止调用时同步改为不可调用表述。旧静态“已有一份局部证据/另一位局部工具/若局部工具尚未尝试且预算允许，先补测/第二个测量”在 deep 状态提示中不再出现；fast 分支保持原样。
+- **AT-2（其他拼接说明一致性，已确认）**：`_deep_local_evidence_note` 中“另一位局部专家…补测”改为仅 `other_local_available` 时为真，否则提示没有其他可调用局部专家并按已有证据判 Uncertain；`local_followup_hint` 原本仅在另一局部工具未测/未失败时触发，保留；未改 LAST CHECK 触发/反馈/退回、标签、采纳标准、空间证据、synthesis。
+- **AT-3（规划顺序与解析兼容，已解决）**：`mllm/message_builder.py` 深判独占 `DEEP_STRUCTURE_A_BLOCK`（Visual Observation→Suspected Anomalies→Suspected Region→Tool Target & Hypothesis），首轮仅凭原图观察与后续区分、完整物体可框选、不得为调局部专家虚构区域、两位局部专家均可首调/无定位疑点可用整图专家；快判旧块与 hash `7d4bfa117fab7a84` 不变；deep hash A0 `8270f418371e3fea`→A2 `ba276e6075883936`。`utils/parser.py` 新增按字段名解析 `parse_planning_fields()`，兼容旧/新顺序；call tag bbox 仍解析并进入 evidence_chain 的 `region_normalized_1000`（脚本化端到端测试覆盖）；实际用户请求模板未改（A2 仍 35 chars 旧请求）。
+- **AT-4（测试与运行完整性）**：`tests/test_deep_state_visual_order_14181.py` 9 项覆盖仅 PROBE/仅 TruFor/仅 PIM/两者/failed/all-failed/served子集/预算禁止/新旧 planning 解析/bbox 证据链/快判不变；全量 `pytest -q` = **2100 passed, 6 skipped, 2 warnings in 84.35s**。A2_16：16/16、failures=0、wall 522.906s、fmt_retries=1、truncated=0、verdict_validation_failed=0、protocol_violations=0、forced_conclusion=0。
+
+### AT.2 仍待处理的完整问题清单
+- **AT-5（高：局部检测质量退化导致 16 图 gate 暂停）**：同环境 A0→A2 16 图：总体判对 13→12，真图 FP 1→2（3aac、0824 新增真图+局部 FP），总体弃权 2→2；局部判对 7→5，TP 4→3，局部 FP 2→3，局部弃权 7→6，F1 .5714→.4286；最终 IoU .3010/.2411→.3101/.2439（hit 3→3）。代表退化：`genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95` A0 Real/Not→A2 Fake/Tampered（新 planning 描述无人机异常并填 bbox 但仍先 PROBE，后续 TruFor c1 0.820 被过度采纳覆盖 PROBE 0.0015 低档 Real）；`mnw__Real__0824` A0 Uncertain/Uncertain、A1 Real/Not→A2 Fake/Tampered（首轮 bbox 首调 TruFor，c1 0.832/可靠性0.519中等被采纳 Tampered）；`44747_edited` 强 TruFor 0.903/0.814 未调 PIM 仍被模型以自然外观否决 Tampered→Not；`026_bird_edited` Tampered→Uncertain；`55762_edited` Tampered→Uncertain；`Midjourney` Not→Uncertain。两项改动同时实施，无法独立归因；行为改善与局部误报/漏报并存。
+- **AT-6（中：首轮视觉定位质量与传递仍有限）**：A2 有效 bbox 9/16（非 full 7、full-frame 2），具体异常却 none 9→2，无异常虚构 region 0；但仅 4/16 的 call tag 携带 bbox（4 same、5 only_region、7 none），2 例 full-frame 非具体定位；首轮 bbox 定位 hit 3/8 且 2 个来自 full-frame，`sub_19_edited` 首轮 bbox IoU 仅 .016/mask .010（最终专家候选 .992/.769）；说明“开始填写”不等于“定位合理/实际传递到工具”（call没有 bbox 时现有机制按整图诊断，不改现有机制）。
+- **AT-7（中：仍有 7 例首裁仅 PROBE 且提前结案）**：A2 仅 PROBE 后首裁 14→7（均提交局部 Uncertain、0 例 Not tampered）；首裁前主动补测 0→5，首裁前局部测量 2→9/16，自主复测合计 2→9，但仍有 7/16 先于局部测量提交首裁（带具体疑点提前结案2），LAST CHECK 检查26→22、反馈22→17、退回补测15→9仍未归零；是否需调查/裁决分离需在质量退化查清后单因素评估，本轮不迁三阶段。
+- **AT-8（中：PIM/成本变化与副作用）**：A2 PIM 调用3→5、自主复核2→4、调用前具体问题5/5、同区支持1→2、阴性证据2→4、强 TruFor 后停止5→6（6/6），无 PIM 新 FP/降级；成本 turns4.5625→4.375、输入token−2.99%、输出−31.66%、elapsed−26.66%、wall−26.97%、格式重试4→1、截断4→0。但 PIM/成本改善与局部退化并存，不能作为合并依据。
+- **AT-9（待用户决定：remaining44/60 未运行）**：按 gate 指令暂停，A2_remaining44 未运行，未生成完整60图三组对照/分组分析/历史参考对比；A0/A1 §14.180 结果与 reference 副本保留在 `reference_14180/` 与 pending 分支记录。是否在 16 图局部质量退化情况下继续完成剩余44需用户决定；本轮不合并 main。
+- **AT-10（沿用 AS-6/AS-7/AS-8/AS-9/AS-10 的未改项）**：局部高强/包含证据采纳、合理弃权/反证、非强 TruFor/PIM (<0.90) 采纳边界仍是主瓶颈；partial/weak/containment synthesis 省略、非阈值引用校验残留 17 轮/20 条（`fabricated_expert_result` 12、`misattributed_field 0.9805` 3、`misattributed_value` 0.4056 1/0.0001 2、`unsupported_rule_threshold 0.18` 2）、文档域/小图专家能力、CAT-Net/DTD、统一缩放/显存余量等未改；未开展 SFT/新260/2000。
+- **AT-11（范围/约束）**：仅改 `state_machine/controller.py`、`mllm/message_builder.py`、`utils/parser.py`、相关测试/分析脚本/实验产物/文档；未改 `utils/evidence_ledger.py`、阈值、局部采纳标准、标签、LAST CHECK 触发、权重/预算、synthesis/匿名路径/加速、fast/FIRST LOOK、用户请求模板；未合并 main；`dataset/benchmark200_v2_preview.zip` 未跟踪未修改；原始历史数据保留。
+
+### AT.3 后续待处理（仅记录）
+1. 由用户决定：接受 16 图局部退化并继续跑 remaining44/60，还是先针对 AT-5/AT-6 调整规划/局部采纳提示/校准后再验证；本轮代码与 16 图产物已保存，暂停扩展。
+2. 若要继续，优先区分规划顺序与状态提示的独立贡献（分别开关/单因素），并重点修正中等可靠性 TruFor/非强 PIM 被模型过度采纳 Tampered 与强 TruFor 被自然外观否决的问题；不直接引入三阶段调查/裁决分离。
+3. AT-1/AT-2 状态提示修复工程正确，可保留；AT-9 60 图对照、AT-10 既有残留均未在本轮展开；不合并 main、不开展 SFT/260/2000。
