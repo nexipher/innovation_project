@@ -304,8 +304,10 @@ def test_fast_state_note_only_suggests_followup_that_can_change_the_verdict():
     deep = ForensicStateMachine._state_note(
         [], ["probe_dino_expert", "trufor_expert"],
         {"probe_dino_expert": "E-probe"}, request_mode="deep")
-    assert "若局部工具尚未尝试且预算允许，先补测" in deep
-    assert "若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测" in deep
+    assert "当前尚未取得局部编辑测量" in deep
+    assert "选择合适的局部专家继续调查" in deep
+    assert "已有一份局部证据" not in deep
+    assert "若局部工具尚未尝试且预算允许，先补测" not in deep
 
 
 def test_state_note_separates_failed_from_never_tried():

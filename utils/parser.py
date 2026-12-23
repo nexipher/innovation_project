@@ -126,6 +126,63 @@ class Parser:
         m = cls._RE_PLANNING.search(text)
         return m.group(1).strip() if m else None
 
+    # §14.181: planning fields are extracted by label, never by a fixed
+    # position, so both the legacy order (Region first) and the deep order
+    # (Visual Observation -> Suspected Anomalies -> Suspected Region) parse.
+    _RE_PLANNING_FIELD = re.compile(
+        r"(Visual\s+Observation|视觉观察|Suspected\s+Anomalies|疑似异常|"
+        r"Suspected\s+Region|可疑区域|"
+        r"Tool\s+Target\s*(?:&|and|与)\s*Hypothesis|"
+        r"工具目标\s*(?:与|&|和)?\s*假设|工具目标)\s*[:：]\s*",
+        re.IGNORECASE,
+    )
+    _PLANNING_FIELD_CANON = {
+        "visual observation": "Visual Observation",
+        "视觉观察": "Visual Observation",
+        "suspected anomalies": "Suspected Anomalies",
+        "疑似异常": "Suspected Anomalies",
+        "suspected region": "Suspected Region",
+        "可疑区域": "Suspected Region",
+        "tool target & hypothesis": "Tool Target & Hypothesis",
+        "tool target and hypothesis": "Tool Target & Hypothesis",
+        "tool target 与 hypothesis": "Tool Target & Hypothesis",
+        "工具目标假设": "Tool Target & Hypothesis",
+        "工具目标与假设": "Tool Target & Hypothesis",
+        "工具目标&假设": "Tool Target & Hypothesis",
+        "工具目标和假设": "Tool Target & Hypothesis",
+        "工具目标": "Tool Target & Hypothesis",
+    }
+
+    @classmethod
+    def parse_planning_fields(cls, text: str) -> Dict[str, str]:
+        """Extract planning fields by label (order-independent)."""
+        raw = str(text or "")
+        planning = cls.parse_planning(raw)
+        if planning is not None:
+            raw = planning
+        matches = list(cls._RE_PLANNING_FIELD.finditer(raw))
+        fields: Dict[str, str] = {}
+        for index, match in enumerate(matches):
+            key_raw = re.sub(r"\s+", " ", match.group(1)).strip().lower()
+            key = cls._PLANNING_FIELD_CANON.get(key_raw)
+            if key is None:
+                if "visual" in key_raw or "视觉" in key_raw:
+                    key = "Visual Observation"
+                elif "anomal" in key_raw or "异常" in key_raw:
+                    key = "Suspected Anomalies"
+                elif "region" in key_raw or "区域" in key_raw:
+                    key = "Suspected Region"
+                else:
+                    key = "Tool Target & Hypothesis"
+            end = (matches[index + 1].start()
+                   if index + 1 < len(matches) else len(raw))
+            value = raw[match.end():end]
+            value = re.split(
+                r"</planning>|</reasoning>|<call_|</call_|<\|",
+                value, maxsplit=1)[0]
+            fields.setdefault(key, value.strip())
+        return fields
+
     @classmethod
     def parse_reasoning(cls, text: str) -> Optional[str]:
         """Extract the content of the <reasoning> tag, or None."""

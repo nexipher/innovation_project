@@ -190,6 +190,59 @@ PROMPT_MID = (" Do NOT use <call_call_freq>, <call_call_noise>, <call_call_probe
     " quality, tool applicability and unresolved questions; not P(Real/Fake): RULES 9)\n"
     "</verdict>\n\n")
 
+# §14.181: deep-mode Structure A puts visual observation and anomaly analysis
+# before Suspected Region so the autoregressive model forms the observation
+# first and then decides whether a region is needed.  Fast mode keeps the
+# original order and exact prompt hash.
+LEGACY_STRUCTURE_A_BLOCK = (
+    "Structure A — When you need forensic evidence:\n"
+    "<planning>\n"
+    "Suspected Region: [ymin, xmin, ymax, xmax] or none\n"
+    "Visual Observation: [describe the scene and the main subject objectively — what is in the\n"
+    "  picture, its texture, edges, lighting and colour; this is description, not a verdict]\n"
+    "Suspected Anomalies: [what, if anything, looks off; if nothing stands out, say so plainly.\n"
+    "  Never invent noise, compression blocks or sensor artifacts you cannot see — the experts\n"
+    "  measure those; the generic sentence alone is not a description]\n"
+    "Tool Target & Hypothesis: [the tool's CALL ID only, e.g. probe — and why;\n"
+    "  a <call_x> tag here is read as a second request and the whole turn is refused]\n"
+    "</planning>\n"
+    "<call_EXPERT_NAME>[ymin, xmin, ymax, xmax]</call_EXPERT_NAME>\n"
+    "(the bbox may be left out entirely: <call_EXPERT_NAME></call_EXPERT_NAME>)\n"
+    "The call tag appears EXACTLY ONCE, AFTER </planning>. Never write a <call_x> tag\n"
+    "inside the planning block, and never two tags in one response.\n\n"
+)
+
+DEEP_STRUCTURE_A_BLOCK = (
+    "Structure A — When you need forensic evidence:\n"
+    "<planning>\n"
+    "Visual Observation: [describe the original image objectively — the main content, objects\n"
+    "  and people, spatial relations, background, and visibly relevant details. On the FIRST\n"
+    "  call turn, use only the original image and do not cite expert measurements yet; on\n"
+    "  later turns, distinguish the original image from already-delivered evidence]\n"
+    "Suspected Anomalies: [based on the Visual Observation above, state whether there is a\n"
+    "  concrete visible anomaly — object boundary, occlusion/contact relation, proportion,\n"
+    "  perspective, lighting/shadow, face, text, or local content continuity; if nothing stands out, say so plainly;\n"
+    "  Never invent noise, compression blocks or sensor artifacts you cannot see — the experts\n"
+    "  measure those; never invent forensic artifacts the eye cannot see]\n"
+    "Suspected Region: [ymin, xmin, ymax, xmax] or none\n"
+    "  [fill the normalized bbox corresponding to the local suspicion described above, using\n"
+    "  [ymin, xmin, ymax, xmax] in 0–1000. If the anomaly involves a whole object, box that\n"
+    "  object and the necessary boundary extent. If multiple suspicions exist, give the one\n"
+    "  most worth investigating now. When you have described a concrete, locatable anomaly,\n"
+    "  fill the corresponding region; if there is no locatable suspicion, write none. Do not\n"
+    "  invent a region merely to call a local expert]\n"
+    "Tool Target & Hypothesis: [choose the most valuable tool from the observations, suspicions\n"
+    "  and current investigation goal, and briefly say what you want it to verify; use the\n"
+    "  tool's CALL ID only, e.g. probe — a <call_x> tag here is read as a second request and\n"
+    "  the whole turn is refused. Either local expert may be called first; with no locatable\n"
+    "  local suspicion, a whole-image expert is also allowed]\n"
+    "</planning>\n"
+    "<call_EXPERT_NAME>[ymin, xmin, ymax, xmax]</call_EXPERT_NAME>\n"
+    "(the bbox may be left out entirely: <call_EXPERT_NAME></call_EXPERT_NAME>)\n"
+    "The call tag appears EXACTLY ONCE, AFTER </planning>. Never write a <call_x> tag\n"
+    "inside the planning block, and never two tags in one response.\n\n"
+)
+
 # Legacy example line kept separate so the joint mode can replace exactly this
 # schema without rewriting the rest of the protocol.
 LEGACY_VERDICT_JSON = (
@@ -834,6 +887,7 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
         rules += FAST_ACTION_RULE
     elif request_mode == "deep":
         rules = _deep_tail_rules()
+        mid = mid.replace(LEGACY_STRUCTURE_A_BLOCK, DEEP_STRUCTURE_A_BLOCK)
         mid = mid.replace(
             "Before giving the verdict, check that the overall\n"
             " label, whole_image_generation, local_manipulation and report are mutually consistent.",

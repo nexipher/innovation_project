@@ -4212,7 +4212,10 @@ class ForensicStateMachine:
                             evidence_chain, list(self._experts), measured_sources,
                             tool_names=self._call_by_source,
                             registry=self._capabilities,
-                            request_mode=self._request_mode)
+                            request_mode=self._request_mode,
+                            calls_allowed=(
+                                model_turn_count < MAX_MODEL_TURNS
+                                and expert_call_count < MAX_EXPERT_CALLS))
                         self._logger.add_system_message(state_note)
                         conversation.append({"from": "user", "value": state_note})
                         continue
@@ -4714,7 +4717,10 @@ class ForensicStateMachine:
                             evidence_chain, list(self._experts), measured_sources,
                             tool_names=self._call_by_source,
                             registry=self._capabilities,
-                            request_mode=self._request_mode)
+                            request_mode=self._request_mode,
+                            calls_allowed=(
+                                model_turn_count < MAX_MODEL_TURNS
+                                and expert_call_count < MAX_EXPERT_CALLS))
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
                         hint = evidence_token.get("candidate_followup_hint")
@@ -8158,7 +8164,8 @@ class ForensicStateMachine:
     def _state_note(evidence_chain: List[dict], served, measured_sources: Dict[str, str],
                     tool_names: Optional[Dict[str, str]] = None,
                     registry: Optional[CapabilityRegistry] = None,
-                    request_mode: str = "deep") -> str:
+                    request_mode: str = "deep",
+                    calls_allowed: bool = True) -> str:
         """
         What the session has, said plainly, after every measurement (§4.17).
 
@@ -8240,18 +8247,139 @@ class ForensicStateMachine:
                     "\n局部未测只影响局部分项；快判只回答总体。整图 AI-generated "
                     "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
             else:
-                local_note = (
-                    "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
-                    "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
+                # §14.181: dynamic local measurement state.  The old static
+                # "已有一份局部证据" text appeared even right after PROBE
+                # when TruFor/PIM were still unmeasured.  Derive the note from
+                # the actual tool status instead of the static capability list.
+                local_sources = list(groups.get("local_manipulation") or [])
+                local_measured = [
+                    source for source in local_sources
+                    if source in measured_sources]
+                local_failed = [
+                    source for source in local_sources
+                    if source in failed_sources]
+                local_remaining = [
+                    source for source in local_sources
+                    if source not in measured_sources
+                    and source not in failed_sources]
+
+                def _local_names(sources: List[str]) -> str:
+                    return "、".join(tool_id(source) for source in sources)
+
+                def _local_review_capability(sources: List[str]) -> str:
+                    parts: List[str] = []
+                    for source in sources:
+                        name = tool_id(source)
+                        low = name.lower()
+                        if low == "pim":
+                            parts.append(
+                                "PIM 可对疑似生成式填补、重绘、移除或替换区域"
+                                "进行补充定位与复核。")
+                        elif low == "trufor":
+                            parts.append(
+                                "TruFor 可补充通用局部异常检测及同一区域可靠性分析。")
+                        else:
+                            parts.append(f"{name} 可补充独立的局部测量。")
+                    return "".join(dict.fromkeys(parts))
+
+                measured_names = _local_names(local_measured)
+                failed_names = _local_names(local_failed)
+                remaining_names = _local_names(local_remaining)
+                common_rules = (
+                    "局部输出只能是 Tampered、Not tampered 或 Uncertain；"
                     "局部 Tampered 时总体 verdict 必须是 Fake。"
                     "总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI "
                     "生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 "
                     "Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生"
                     "单独的整图生成分项。"
-                    "已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；"
-                    "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
-                    "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"
-                    "若已失败，说明缺失测量，并检查其他工具能否回答部分问题。")
+                )
+                if not local_measured:
+                    base = "当前尚未取得局部编辑测量。"
+                    if local_failed:
+                        base += (
+                            f"局部工具 {failed_names} 执行失败，这是缺失的测量，"
+                            "不能当作阴性证据。")
+                    if not calls_allowed:
+                        state_text = (
+                            base +
+                            "当前预算耗尽或阶段不允许继续调用工具；整图证据可以"
+                            "支持总体真假判断，但不能确认或排除局部编辑。未取得"
+                            "有效局部测量时，局部分项只能保持 Uncertain；请只根据"
+                            "已有证据结案并说明该测量缺失及其限制，不要建议调用"
+                            "不可用工具。")
+                    elif local_remaining:
+                        if local_failed:
+                            state_text = (
+                                base + f"仍可调用局部专家：{remaining_names}。"
+                                "整图证据可以支持总体真假判断，但不能确认或排除"
+                                "局部编辑。部分局部编辑在视觉上可能没有明显痕迹。"
+                                "请根据尚未解决的局部问题，选择合适的局部专家继续"
+                                "调查。若决定直接结案，应说明为什么现有可用工具无法"
+                                "实质改善判断；未取得有效局部测量时，局部分项只能"
+                                "保持 Uncertain。")
+                        else:
+                            state_text = (
+                                "当前尚未取得局部编辑测量。整图证据可以支持总体"
+                                "真假判断，但不能确认或排除局部编辑。部分局部编辑"
+                                "在视觉上可能没有明显痕迹。请根据尚未解决的局部"
+                                "问题，选择合适的局部专家继续调查。若决定直接结案，"
+                                "应说明为什么现有可用工具无法实质改善判断；未取得"
+                                "有效局部测量时，局部分项只能保持 Uncertain。")
+                    else:
+                        state_text = (
+                            base +
+                            "当前没有其他可调用的局部工具；整图证据可以支持"
+                            "总体真假判断，但不能确认或排除局部编辑。未取得有效"
+                            "局部测量时，局部分项只能保持 Uncertain；请说明局部"
+                            "测量缺失及其限制，不能把失败当作阴性证据。")
+                else:
+                    base = f"当前已取得{measured_names}的局部测量。"
+                    if local_failed:
+                        base += (
+                            f"局部工具 {failed_names} 执行失败，这是缺失的测量，"
+                            "不能当作阴性证据。")
+                    all_measured = not local_failed and not local_remaining
+                    if all_measured:
+                        if calls_allowed:
+                            state_text = (
+                                base +
+                                "当前可用的局部专家均已完成测量。请结合已有响应、"
+                                "可靠性、候选位置和跨专家空间关系综合判断局部编辑"
+                                "问题。若证据仍不足，可以保留 Uncertain 并说明"
+                                "具体原因。")
+                        else:
+                            state_text = (
+                                base +
+                                "当前可用的局部专家均已完成测量；当前预算耗尽或"
+                                "阶段不允许继续调用工具，请结合已有响应、可靠性、"
+                                "候选位置和跨专家空间关系综合判断局部编辑问题。"
+                                "若证据仍不足，可以保留 Uncertain 并说明具体原因。")
+                    elif not calls_allowed:
+                        remaining_sentence = (
+                            f"尚未调用的局部专家：{remaining_names}。"
+                            if local_remaining else "")
+                        state_text = (
+                            base + remaining_sentence +
+                            "当前预算耗尽或阶段不允许继续调用工具，请只根据已有"
+                            "局部测量（及已知失败/缺失）综合判断局部编辑问题；"
+                            "若证据仍不足，可以保留 Uncertain 并说明具体原因，"
+                            "不要建议调用不可用工具。")
+                    elif local_remaining:
+                        state_text = (
+                            base +
+                            "请结合原图、候选区域及已有证据判断局部问题是否"
+                            "已经解决。如果仍存在可能影响判断或定位的具体疑点，"
+                            f"考虑使用{remaining_names}复核；已有证据充分时"
+                            "可以直接结案。"
+                            + _local_review_capability(local_remaining))
+                    else:
+                        state_text = (
+                            base +
+                            "当前没有其他可调用的局部工具；请结合已有响应、"
+                            "可靠性、候选位置和跨专家空间关系综合判断局部编辑"
+                            "问题。若证据仍不足，可以保留 Uncertain 并说明"
+                            "具体原因。")
+                local_note = "\n" + common_rules + "\n" + state_text
         closing_note = ""
         if request_mode == "fast":
             check_text = (
@@ -8267,15 +8395,29 @@ class ForensicStateMachine:
                 "没有能解决疑点的可用补测时，输出 <verdict> Uncertain，"
                 "report 写一句原因。")
         else:
-            check_text = (
-                "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
-                "若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；"
-                "若只用一个工具结案，说明为什么第二个测量不会实质改变结论；"
-                "若无法继续调查，说明是工具失败、无适用工具还是预算限制。")
+            if not calls_allowed:
+                check_text = (
+                    "\n结案前检查：当前预算耗尽或阶段不允许继续调用工具；请只根据"
+                    "已有测量与缺失说明结案依据和剩余不确定性，不要建议调用不可用"
+                    "工具。")
+            elif remaining:
+                check_text = (
+                    "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
+                    "是否补测或结案由你根据当前证据和剩余工具决定，结案时说明"
+                    "已解决与未解决项及其依据。")
+            else:
+                check_text = (
+                    "\n结案前检查：当前没有剩余可调用工具；请基于已有测量与"
+                    "已知缺失说明结案依据，不要建议调用不可用工具。")
+        if request_mode == "deep" and not calls_allowed:
+            availability_line = (
+                f"\n尚未尝试（当前预算耗尽或阶段不允许调用）：{remaining_text}。")
+        else:
+            availability_line = (
+                f"\n尚可调用（尚未尝试）：{remaining_text}。")
         return (
             "[System: 本会话状态 —— 已执行的专家/工具：\n" + "\n".join(lines) +
-            status_block +
-            f"\n尚可调用（尚未尝试）：{remaining_text}。"
+            status_block + availability_line +
             f"已尝试但失败：{failed_text}。"
             "每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，"
             "系统会跳过执行并白费一轮。"
