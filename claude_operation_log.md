@@ -3676,3 +3676,17 @@
 * **执行结果与验证状态**：新增 23 tests passed；全量 pytest 2131 passed, 6 skipped, 2 warnings in 86.57s（rc0）；历史离线回放 556 唯一会话（+focus 7），0 错误；old/new measured/failed/attribution 556/556 一致，多专家证据保留 489/489，tool_status 0 不匹配，+17 duplicate 事件且无重复计测量；旧注记 394/1115 条矛盾被新状态分支消除；历史 stale 模型声明 4+1 条待 §14.189 客观校验。未合并 main。
 * **置信度或遗留待办（TODO）**：P-02/P-03/P-04/P-07 模型自然语言事实声明校验/纠正回滚/报告静默改写仍待；P-05/P-16/P-17/P-19/P-20/P-21 部分解决（兼容变量/ledger/tokenizer/candidate/fallback/完整 FinalizationSnapshot/ValidationPipeline 未迁移）；P-08/P-10/P-18 提示词与 P-22–P-25、快判真实回归未做；不将离线状态修复等同检测收益；等待用户 review 后再决定合入。
 ---
+
+### 2026-12-23 23:11:36 - §14.188 提交、测试与远端分支核对
+
+* **当前操作动作**：提交 §14.188 运行时/回放/测试/产物与文档，显式推送当前分支到 origin，并核对远端分支/main 基线；未合并/未推送 main。
+* **核心变更说明**：
+  1. 运行时代码/测试/回放/产物提交：`7cabd4cb`（`feat(plan-14.188): wire unified investigation state into runtime`；controller/investigation_state/investigation_audit/abstention_reasons/synthesis_report/coverage + replay script + 23 tests + REPORT_14188/summary/per_session/focus artifacts）。
+  2. 文档提交：`e0063e99`（`docs(plan-14.188): record unified investigation state wiring and replay`；plan/CONTROLLER_AUDIT/KNOWN_ISSUES/LOG + pytest_full_14188.log）。
+  3. 推送：`git push -u origin codex/unified-investigation-state` 成功；远端 `refs/heads/codex/unified-investigation-state` = `e0063e99`；`refs/heads/main` 保持 `fbe1c65b`（未动 main）；当前分支 upstream 已设为 `origin/codex/unified-investigation-state`。
+  4. 测试/回放核对：新增 `tests/test_unified_investigation_state_14188.py` 23 passed；全量 `pytest -q` 2131 passed, 6 skipped, 2 warnings in 86.57s；离线回放 556 唯一历史会话 + focus 7，0错误；历史产物未修改；`dataset/benchmark200_v2_preview.zip` 保持未跟踪未修改。
+* **涉及/修改的文件清单**：
+  - 见提交 `7cabd4cb`/`e0063e99`：`state_machine/investigation_state.py`、`controller.py`、`investigation_audit.py`、`abstention_reasons.py`、`synthesis_report.py`、`utils/coverage.py`、`scripts/replay_unified_investigation_state_14188.py`、`tests/test_unified_investigation_state_14188.py`、`sft_data/unified_investigation_state_14188_20261223/`、`plan.md`、`CONTROLLER_AUDIT.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：本地 `HEAD=e0063e99`，远端分支同名一致；origin/main 未变化；工作区仅剩既有未跟踪 `dataset/benchmark200_v2_preview.zip`；等待用户 review，不合并 main。
+* **置信度或遗留待办（TODO）**：§14.188 状态源层已交付；P-02/P-03/P-04/P-07 模型输出事实校验/纠正回滚/报告改写、P-05/P-16/P-17/P-19/P-20/P-21 残留、P-08/P-10/P-18 提示词、P-22–P-25 与快判真实回归留待后续（建议 §14.189）；无 GPU/SFT/策略改动。
+---
