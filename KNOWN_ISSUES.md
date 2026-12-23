@@ -1630,3 +1630,33 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 3. **调用侧**：禁止planning自述无需补测仍调PIM（63067/Imagen4）；要求具体未决疑点；鼓励针对候选带bbox复核；保留明确边界候选的自主PIM复核。
 4. **坐标**：在adapter层统一XY或保持YX改提示/示例/测试，保留专家引用候选YX直传与candidate_reference标记；不得用GT在线选方向。
 5. **分层**：工程→提示→采纳→SFT；先离线重放60图既有trace，再经用户确认后小规模运行时验证；不合并main、不直接开展SFT/重跑专家。
+
+
+## AW. §14.184 控制器/提示词/证据投递/调查状态/结案检查全面代码审计（2026-12-23，分支 `codex/deep-state-visual-order`，纯文档，未改运行时/未合并 main）
+
+> 完整审计见仓库根 `CONTROLLER_AUDIT.md`（13节；P-01–P-25、E-01–E-06；代码/历史/A0/A1/A2轨迹证据）；本节为问题索引与优先级摘要，供用户审核后决定实施方案。本轮未改运行时/提示词/测试/配置、未跑新评测/训练、未改历史trace/records、未合并main。
+
+### AW.1 确认的工程缺陷/死逻辑（A/B 类，P-01–P-15）
+- **P-01（A/S1/P0）首轮后原图与初始任务丢失、fast 首轮收到 deep 默认任务**：`controller.py:3594` conversation=[]，首轮 `message_builder.build_messages:1049-1112` 空 history 临时加硬编码 deep 默认任务+原图；之后 controller 只追加 gpt 输出，历史无初始 user/原图（仅 artifact 图）；logger `utils/logger.py:94-101` 另存 fast 初始句。A2 60 条 trace 第1+轮无任务/无原图，历史 fast trace `model_calls[0].prompt_text` 也是 deep 默认任务；logger conversations 与实际 prompt 不一致。
+- **P-02（A/S1/P0）stale 已测/未测量声明未校验（9e37 漏检）**：`_local_closing_gap`（`:1298-1395`）、`_local_tool_reported_missing`（`:341-359`）、`_LOCAL_MISSING_GENERIC`（`:1570-1576`）不匹配“当前无任何局部编辑测量/尚未取得局部编辑测量”（实测 []）；9e37 A2 last_check=True/turn5≤6、已测 probe/trufor/pim；LAST CHECK 开关、dedup、预算均非原因；报告被 `_normalize_measured_tool_status`/tool_status 前缀包装而 reasoning 未改；`verdict_validation=pass`、无 extra final-only。仅扩 regex 非根本修复。**P-03** 同理：客观事实检查被拆入 LC/mode 门控（fast 无 local_closing/coverage/候选排除；EvidenceLedger 不查 stale）。
+- **P-04（A/S1/P1）evidence_check 纠正失败覆盖合法终稿**：`controller.py:5800-5925` corrected 无条件替换 final_output，解析失败易变 Uncertain/no_parseable_conclusion，原合法候选仅留 evidence_check 审计。**P-07**：report 静默正则替换/前缀/硬编码 fallback，raw report 与 reasoning 不一致。
+- **P-05/P-16（A/C/S1/P1）状态权威分散、tracker 仅审计**：`InvestigationTracker`（`investigation_state.py:189-1060`）运行期从未实例化/更新，仅 `investigation_audit.py` 事后回放；`prompt_state_block` 未调用；`_state_note`/`_tool_status`/EvidenceLedger/coverage/synthesis 多处独立重算 measured/failed；`Unmeasured/Measured/Unavailable` 仅 audit，最终 `Uncertain`/`no_parseable_conclusion` 独立。
+- **P-06（A/S1/P1）门控/预算/去重/反馈不对称**：coverage 只查 turn<MAX（无 expert calls 门控）；local_closing `<=MAX`、其余 `<MAX`；label conflict 独立清 entries，certainty/ledger/extra-final 多路径；同 verdict 多 issue 仅部分合并；dedup key 是 `(kind,code,evidence_key,detail)`，同根因换 kind/detail 不合并，新证据全量重置；correction 不重跑 LC/coverage。
+- **P-08（A/S1/P0）提示词冲突**：deep local/PIM 政策允许同区“相互印证”，但 TAIL_RULES 禁“交叉验证/相互验证/共同支持/相互支持”、coverage `MUTUAL_STRONG` 标 `cross_task_mutual_validation`、synthesis prompt 禁“相互印证”；state note“可直接结案”vs coverage `local_uncertain_without_trufor` 退回；单专家足够vs另一位提醒/结案一致性；强证据无需可见痕迹vs可见/自然反证要求；PIM无可靠性vs强响应独立支持；Unmeasured/Failed/Not-called/Insufficient/Uncertain 混用（详见 §4.3 PC-01–PC-10）。
+- **P-09（A/S2/P1）PIM compact/legacy 空间语义**：`_compact_pim_region_check_for_model` 保留 legacy `independent_candidates`/same_region_support，actual-mask relation 另存；controller/spatial_relations/candidate_regions/synthesis/spatial_audit 各写几何/关系摘要；21781/bb29 等误读风险。
+- **P-10/P-11/P-12/P-13/P-14/P-15（B）**：提示词重复（deep system 45,669 字符 sha16 `ba276e6075883936`；fast 27,754 `7d4bfa117fab7a84`；deep+FIRST_LOOK 46,524 `d9e99a496390811e`；A2 平均 prompt 58,742.7 字符/次，max91,074；evidence_json 138/1,207,836、state_note138/119,753、deep_local_note84/144,922）；死常量/默认（TOOL_ACTIONS、config.SYSTEM_PROMPT 未用、FORENSIC_SYSTEM_PROMPT 6工具旧默认、PROMPT_MID 旧块、空 TOOL_READ_NOTES、TOOL_ORDER）；旧 halting v1/v2/HaltingChecker/MODEL_CONFIDENCE_FALLBACK；audit 模块反向 import controller 私有函数；logger/controller/client 日志双源；大量自然语言 regex 累积。
+
+### AW.2 架构重构建议（C 类，P-16–P-21）
+- 统一 9 项职责：Investigation State（运行期唯一事实/事件）、Evidence Ledger（raw/append-only）、Tool Executor（outcome: success_signal/success_no_signal/failed/unavailable/duplicate/budget_denied）、Prompt Builder（mode/PolicySpec 单源，初始任务与原图强制正确）、Verdict Validation（客观事实常开：状态/未测/ID/数值/阈值/归属/bbox/标签/预算）、LAST CHECK（主观充分性配置策略）、Halting（纯函数）、Synthesis（只读 FinalizationSnapshot）、Audit（单一 TraceEvent 只读）。
+- 客观事实校验独立于 LAST CHECK 开关；主观充分性留可配置；同一 verdict 问题合并为一份 FeedbackPlan；按 `root_cause+state/evidence/verdict revision` 去重重评，新证据重评，objective 不被历史 dedup 关闭；保留模型最终标签自主权，不静默改 label/report/token prose；用 schema/结构化事实替代自然语言 regex；fast/deep 共享底层工程、独立 PolicyProfile/PromptSpec；分阶段迁移不强制大重写（详见 CONTROLLER_AUDIT §10–§12）。
+
+### AW.3 D 类模型能力/证据采纳与历史复现
+- **P-22–P-25（D/S1-S2）**：44747 强 TruFor(.903/.814,onGT .805) 被自然解释否决；55762 TruFor .854/.546+PIM 同区仍 Uncertain；3aac/0824 视觉错误框+中低可靠 TruFor 误报；0808 PIM 阴性/弃权；PIM 23图有效阳性2/阴性4/空间复核3/冗余5/干扰8/合理不确定1，返回后使用正确7/部分4/错误不足12；§14.183 自行 bbox 偏 XY7/偏 YX1/不可区分5/inconclusive2/全图4，交换后 9 框 GT hit0→2（duck/sub19）。不能靠控制器硬规则替代，需工程/提示稳定并冻结坐标基线后做单因素实验+SFT。
+- **历史已修但复现**：§14.113–115 stale 结论→9e37 新句式；§14.154/169 标签一致性/预算→多路径/extra final 校验不全；§14.155 空间事实→21781/bb29/PIM 误读仍在；§14.145 tracker 被误当运行时；§14.178/179 阈值/实测声明有效（1002 0 回归）但不覆盖 stale 状态；§14.146 三阶段已放弃；§14.181 动态状态/规划顺序工程有效（A2 state冲突0/138）但 60 图质量退化；详见 `DEEP_STRATEGY_REVIEW.md` 与 CONTROLLER_AUDIT §9.3。
+
+### AW.4 优先级/前置依赖（待用户审核后再实施）
+1. **Phase 0/1（P0）**：特征化回归与 9e37/1002/44747/duck fixtures；P-01/P-14/P-11 会话上下文与日志单源；P-02/P-03 状态声明客观校验常开；P-07 停止静默改自然语言；P-04 纠正采纳保护；P-06/P-08 门控/去重/核心提示冲突最小修复。
+2. **Phase 2**：P-05/P-16 统一 InvestigationState + EvidenceLedger + ToolExecutor outcome；P-17 统一 ValidationPipeline/FeedbackPlanner；P-18 PromptBuilder 单源/压缩；P-09 SpaceFacts；P-19/P-10/P-13。
+3. **Phase 3**：P-20 FinalizationSnapshot/Synthesis/Audit 统一；P-21 autonomy/mutation 契约；P-12/P-15 legacy 隔离/剩余 regex 清理。
+4. **Phase 4**：先 P-24 XY/YX 坐标基线（其前需 P-01/P-07/P-14/P-18/P-16–17 冻结基线），再 Unmeasured/Uncertain 语义落地（需 P-05/P-16/P-19/P-01/P-14/P-18），最后 P-22/P-23/P-25 证据采纳/PIM/弃权优化与 SFT（需上述工程/提示/坐标先完成）。可并行：A 会话/上下文与trace、B 事实校验/账本 façade、C 纯几何/SpaceFacts/坐标离线预研、D 规则清单/prompt快照/fixtures；不可并行改 controller 主循环或同时起模型实验。
+- **状态**：审计文档/计划/KNOWN/日志提交并推送当前分支，未改运行时、未合main；等待用户审核 `CONTROLLER_AUDIT.md` 后再决定实施。
