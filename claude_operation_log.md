@@ -3651,3 +3651,28 @@
 * **正式深判 Base 与60图参考**：正式深判 Base = main merge `0cc939c1`（运行时上下文修复来源`546b18d2`；Qwen3-VL-8B@0c351dd0、vLLM0.35.0/BF16/并发4/Prefix Cache on/Batch Invariance on/FLASH_ATTN/max_model_len65536/gpu .78/max_seqs4/max_batched8192/limit_images16/mm cache4/seed0/同缓存与预算/独立synthesis）。§14.186 A0→A1：overall判对49/60→50/60、local37/60→38/60、both33/60→36/60、局部TP10/18→9/18、局部FP3/42→2/42、局部弃权18→18、F1 .6452→.6207、bbox IoU .3906→.3765、mask IoU .3376→.3271、loc_hit9→9；首裁前局部测量5→19、首裁前主动补测1→15、仅PROBE首裁55→41、LAST CHECK退回后补测60→47、格式重试8→2；调查视觉token+49.36%、总输入token+3.48%、生成token−9.84%；墙钟2582.708→2402.214s、吞吐83.63→89.92图/h；原图与初始任务保留281/281、重复与加载失败0。合并依据：原图/初始任务丢失工程缺陷已解决、实际输入与日志一致、主动调查改善、整体检测稳定、吞吐提高；局部召回/证据采纳/PIM复核仍有优化空间。明确深判已真实评测、快判仅工程测试未完整真实回归、不外推。
 * **涉及/修改文件清单**：合并带入 §14.185/§14.186 全部文件（`mllm/initial_context.py`、`mllm/message_builder.py`、`state_machine/controller.py`、`utils/logger.py`、`mllm/qwen_client.py`、`mllm/qwen3_client.py`、`mllm/vllm_client.py`、`mllm/inference_runtime.py`、`main.py`、`scripts/run_vllm_14160.py`、`tests/test_original_image_context_14185.py`、`tests/test_doc_layout.py`、`CONTROLLER_AUDIT.md`、`scripts/analyze_original_image_context_14185.py`、`scripts/analyze_14186.py`、`scripts/run_remaining44_14186.py`、`scripts/workbench_14186.py`、`sft_data/original_image_context_14185_20261223/` 全部报告/records/traces/logs/analysis/workbench）；本轮新增文档修改 `plan.md`、`KNOWN_ISSUES.md`、`CONTROLLER_AUDIT.md`、`claude_operation_log.md`。未改 `dataset/benchmark200_v2_preview.zip`（保持未跟踪未修改）；未合并/删除实验分支。
 * **验证状态/遗留**：合并提交 `0cc939c1` 已生成；全量 pytest 2108 passed/6 skipped/2 warnings（§14.185提交验证）；§14.186完整60图上下文完整性281/281、0违规、0 failures/OOM。后续 main 文档提交并 push，`git ls-remote origin refs/heads/main` 回读确认与本地 main 一致（最终文档提交哈希与远端哈希见汇报）；后续按`plan.md §14.187`路线由用户指令另行开展，本轮停止，不启动新模型评测/状态迁移/控制器重构/SFT。
+
+### 2026-12-23 23:10:47 - §14.188 统一调查态运行期接入与历史离线回放
+
+* **当前操作动作**：将既有 InvestigationTracker 正式接入 controller 运行期，统一测量状态与最终裁决语义；补充状态注记/工具状态/coverage/LAST CHECK/synthesis/audit 的一致读取与冻结快照；新增历史离线回放与测试；未运行 GPU/MLLM/专家评测、未做 SFT、未改策略/阈值/提示词/裁决 schema、未合并 main。
+* **核心变更说明**：
+  1. `state_machine/investigation_state.py`：新增 `record_duplicate_skipped`/`record_request_not_executed`、事件 seq、`measurement_availability`/blocking/unavailable reason、termination closure_kind/forced/extra_final_only、`derive_tool_views`/`trim_snapshot_for_trace`，扩展 `replay`。
+  2. `state_machine/controller.py`：每会话创建运行期 tracker；成功/失败/重复跳过/请求未执行/预算/正常强制/extra final-only 事件接线；`measured_sources`/`failed_sources` 由 tracker snapshot 派生同步；`_state_note`/`_tool_status`/LAST CHECK/closing/coverage/独立 synthesis 读统一/冻结 snapshot；每轮+最终快照与 runtime 元数据写入 trace metadata；保留原提示原则/触发/去重/权限/预算/裁决 schema 与模型自主权。
+  3. `state_machine/abstention_reasons.py`：复用原 reason 码，增加 cause_kind/cause_group 审计归因（active abstention/incomplete investigation/system failure、7类因果组），不改标签。
+  4. `state_machine/investigation_audit.py`/`utils/coverage.py`/`state_machine/synthesis_report.py`：runtime 冻结快照合并与离线共享转移、coverage 可选 tool_state、synthesis 消费冻结状态；历史 trace/records 未回写。
+  5. 新增 `scripts/replay_unified_investigation_state_14188.py` 与离线产物 `sft_data/unified_investigation_state_14188_20261223/`（REPORT_14188.md、summary.json、per_session.*、set_summary.csv、focus_cases.json、pytest_full_14188.log）。
+  6. 新增 `tests/test_unified_investigation_state_14188.py`（23项）覆盖状态转移/顺序/失败/重复/重测/预算/LAST CHECK/强制与 extra final-only/快深与并发隔离/一致性与 abstention 归因。
+* **涉及/修改的文件清单**：
+  - `state_machine/investigation_state.py`（Modified）
+  - `state_machine/controller.py`（Modified）
+  - `state_machine/investigation_audit.py`（Modified）
+  - `state_machine/abstention_reasons.py`（Modified）
+  - `state_machine/synthesis_report.py`（Modified）
+  - `utils/coverage.py`（Modified）
+  - `scripts/replay_unified_investigation_state_14188.py`（Created）
+  - `tests/test_unified_investigation_state_14188.py`（Created）
+  - `sft_data/unified_investigation_state_14188_20261223/`（Created，含 REPORT_14188.md 及离线回放/测试日志）
+  - `REPORT`/`plan.md`/`CONTROLLER_AUDIT.md`/`KNOWN_ISSUES.md`/`claude_operation_log.md`（Modified）
+* **执行结果与验证状态**：新增 23 tests passed；全量 pytest 2131 passed, 6 skipped, 2 warnings in 86.57s（rc0）；历史离线回放 556 唯一会话（+focus 7），0 错误；old/new measured/failed/attribution 556/556 一致，多专家证据保留 489/489，tool_status 0 不匹配，+17 duplicate 事件且无重复计测量；旧注记 394/1115 条矛盾被新状态分支消除；历史 stale 模型声明 4+1 条待 §14.189 客观校验。未合并 main。
+* **置信度或遗留待办（TODO）**：P-02/P-03/P-04/P-07 模型自然语言事实声明校验/纠正回滚/报告静默改写仍待；P-05/P-16/P-17/P-19/P-20/P-21 部分解决（兼容变量/ledger/tokenizer/candidate/fallback/完整 FinalizationSnapshot/ValidationPipeline 未迁移）；P-08/P-10/P-18 提示词与 P-22–P-25、快判真实回归未做；不将离线状态修复等同检测收益；等待用户 review 后再决定合入。
+---
