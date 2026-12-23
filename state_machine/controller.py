@@ -725,39 +725,250 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
     return details
 
 
-def _spatial_relation_note_hint(relations: List[dict]) -> str:
-    """§14.176 short non-numeric pointer to the canonical spatial_evidence.
+def _spatial_relation_pair_phrase(rel: dict) -> str:
+    """Human-readable pair identity without repeating metric values."""
+    tcid = str(rel.get("trufor_candidate_id") or "?")
+    pcid = str(rel.get("pim_candidate_id") or "?")
+    rtype = str(rel.get("spatial_relation") or "")
+    containment = str(rel.get("containment") or "")
+    if rtype == "containment":
+        if containment == "pim_contains_trufor":
+            return f"TruFor {tcid} ⊂ PIM {pcid}"
+        if containment == "trufor_contains_pim":
+            return f"PIM {pcid} ⊂ TruFor {tcid}"
+        return f"TruFor {tcid} 与 PIM {pcid}"
+    return f"PIM {pcid} 与 TruFor {tcid}"
 
-    Full compact facts/values live once in the model-visible token field
-    `spatial_evidence`; the note only directs attention and preserves the
-    existing interpretation reminders without repeating numbers.
+
+def _spatial_relation_note_hint(
+    relations: List[dict],
+    *,
+    current_expert: Optional[str] = None,
+    main_candidate_id: Optional[str] = None,
+) -> str:
+    """§14.177 short non-numeric pointer to the canonical spatial_evidence.
+
+    Wording must be scoped to the actual candidate(s): a main-candidate
+    description names the expert/candidate IDs and its own relation; a
+    token-wide statement is emitted only from the complete relation list and
+    only all pairs are disjoint may be called "all disjoint".  Full compact
+    facts/values live once in the model-visible `spatial_evidence` field.
     """
-    rels = [rel for rel in (relations or []) if isinstance(rel, dict)]
-    if not rels:
+    full = [rel for rel in (relations or []) if isinstance(rel, dict)]
+    if not full:
         return ""
-    types = {str(rel.get("spatial_relation") or "") for rel in rels}
-    hints: List[str] = []
-    if "overlap" in types:
-        hints.append(
-            "两位专家的自有热区实际相交（实际掩码 mask IoU/覆盖率/区域响应/"
-            "合并状态见本证据 spatial_evidence），可作为同区响应；"
-            "空间重合不自动决定标签。")
-    if "containment" in types:
-        hints.append(
-            "本次存在实际响应掩码空间包含关系（方向、覆盖率、双向掩码响应/"
-            "可靠性与是否合并见本证据 spatial_evidence）；包含关系可作为补充"
-            "证据，但不能写成已合并为同一候选或相同编辑事实确认，大范围也可能"
-            "来自完整对象或背景/弥散/低特异性。")
-    if types & {"partial_overlap", "weak_overlap"}:
-        hints.append(
-            "本次存在实际响应掩码部分/弱重合（详见本证据 spatial_evidence；"
-            "未合并不等于无交集，存在交集也不直接等于确认同一编辑事实）。")
-    if not hints and "disjoint" in types:
-        hints.append(
-            "本组跨专家实际掩码无交集（disjoint，详见本证据 spatial_evidence），"
-            "不能写成同区印证。")
-    return " ".join(hints)
+    expert = str(current_expert or "").strip().lower()
+    main_id = (str(main_candidate_id)
+               if main_candidate_id is not None else None)
 
+    def rtype(rel: dict) -> str:
+        return str(rel.get("spatial_relation") or "")
+
+    def peer_ids(rels: List[dict]) -> List[str]:
+        ids: List[str] = []
+        for rel in rels:
+            if expert == "pim":
+                peer = rel.get("trufor_candidate_id")
+            elif expert == "trufor":
+                peer = rel.get("pim_candidate_id")
+            else:
+                peer = (rel.get("pim_candidate_id")
+                        or rel.get("trufor_candidate_id"))
+            if peer is None:
+                continue
+            text = str(peer)
+            if text not in ids:
+                ids.append(text)
+        return ids
+
+    main_rels: List[dict] = []
+    if expert in ("trufor", "pim") and main_id:
+        if expert == "trufor":
+            main_rels = [rel for rel in full
+                         if str(rel.get("trufor_candidate_id")) == main_id]
+        else:
+            main_rels = [rel for rel in full
+                         if str(rel.get("pim_candidate_id")) == main_id]
+    main_set = {id(rel) for rel in main_rels}
+    other_rels = [rel for rel in full if id(rel) not in main_set]
+    main_intersecting = [rel for rel in main_rels
+                         if rtype(rel) != "disjoint"]
+    main_disjoint = [rel for rel in main_rels
+                     if rtype(rel) == "disjoint"]
+    other_intersecting = [rel for rel in other_rels
+                          if rtype(rel) != "disjoint"]
+    other_disjoint = [rel for rel in other_rels
+                      if rtype(rel) == "disjoint"]
+
+    display = {"pim": "PIM", "trufor": "TruFor"}.get(expert, "")
+    other_display = ({"pim": "TruFor", "trufor": "PIM"}.get(expert, ""))
+
+    def scoped_subject(rels: List[dict]) -> str:
+        ids = peer_ids(rels)
+        if not ids:
+            return f"{display} 主候选 {main_id}"
+        joined = "/".join(ids)
+        if len(ids) > 1:
+            return (f"{display} 主候选 {main_id} 与 {other_display} "
+                    f"各候选（{joined}）")
+        return f"{display} 主候选 {main_id} 与 {other_display} {joined}"
+
+    def other_intersection_sentences(rels: List[dict]) -> List[str]:
+        out: List[str] = []
+        groups = {
+            "overlap": [r for r in rels if rtype(r) == "overlap"],
+            "containment": [r for r in rels if rtype(r) == "containment"],
+            "partial_overlap": [r for r in rels
+                                if rtype(r) == "partial_overlap"],
+            "weak_overlap": [r for r in rels
+                             if rtype(r) == "weak_overlap"],
+        }
+        pairs = lambda items: "；".join(
+            _spatial_relation_pair_phrase(rel) for rel in items)
+        if groups["overlap"]:
+            out.append(
+                f"另有 {pairs(groups['overlap'])} 存在实际掩码交叠"
+                "（overlap，具体数值见本证据 spatial_evidence）")
+        if groups["containment"]:
+            out.append(
+                f"另有 {pairs(groups['containment'])} 存在实际响应掩码空间"
+                "包含关系（containment，方向/覆盖率/双向响应见本证据 "
+                "spatial_evidence）")
+        if groups["partial_overlap"]:
+            out.append(
+                f"另有 {pairs(groups['partial_overlap'])} 存在部分交叠"
+                "（partial_overlap），具体覆盖率及区域响应见本证据 "
+                "spatial_evidence")
+        if groups["weak_overlap"]:
+            out.append(
+                f"另有 {pairs(groups['weak_overlap'])} 存在弱重合"
+                "（weak_overlap），具体覆盖率及区域响应见本证据 "
+                "spatial_evidence")
+        return out
+
+    def attach(subject: str, predicate: str) -> str:
+        sep = "" if subject.endswith(("）", ")")) else " "
+        return subject + sep + predicate
+
+    def main_intersection_sentences() -> List[str]:
+        out: List[str] = []
+        subject_by_type = {}
+        for rel_type in ("overlap", "containment", "partial_overlap",
+                         "weak_overlap"):
+            scoped = [rel for rel in main_intersecting
+                      if rtype(rel) == rel_type]
+            if scoped:
+                subject_by_type[rel_type] = scoped_subject(scoped)
+        if "overlap" in subject_by_type:
+            out.append(
+                attach(subject_by_type["overlap"],
+                       "存在实际掩码交叠（overlap）：")
+                + "两位专家的自有热区实际相交（实际掩码 mask IoU/覆盖率/"
+                "区域响应/合并状态见本证据 spatial_evidence），可作为同区响应；"
+                "空间重合不自动决定标签。")
+        if "containment" in subject_by_type:
+            out.append(
+                attach(subject_by_type["containment"],
+                       "存在实际响应掩码空间包含关系（containment；方向、"
+                       "覆盖率、双向掩码响应/可靠性与是否合并见本证据 "
+                       "spatial_evidence）；包含关系可作为补充证据，但不能写成"
+                       "已合并为同一候选或相同编辑事实确认，大范围也可能来自"
+                       "完整对象或背景/弥散/低特异性。"))
+        if "partial_overlap" in subject_by_type:
+            out.append(
+                attach(subject_by_type["partial_overlap"],
+                       "存在部分交叠（partial_overlap；详见本证据 "
+                       "spatial_evidence；未合并不等于无交集，存在交集也不"
+                       "直接等于确认同一编辑事实）。"))
+        if "weak_overlap" in subject_by_type:
+            out.append(
+                attach(subject_by_type["weak_overlap"],
+                       "存在弱重合（weak_overlap；详见本证据 spatial_evidence；"
+                       "未合并不等于无交集，存在交集也不直接等于确认同一"
+                       "编辑事实）。"))
+        return out
+
+    parts: List[str] = []
+    if expert in ("trufor", "pim") and main_id and main_rels:
+        all_intersecting = main_intersecting + other_intersecting
+        if not all_intersecting:
+            all_disjoint = all(rtype(rel) == "disjoint" for rel in full)
+            main_clause = attach(scoped_subject(main_rels),
+                                 "均无实际掩码交集")
+            if all_disjoint:
+                parts.append(
+                    "本次全部跨专家候选对均为实际掩码无交集（disjoint，详见"
+                    "本证据 spatial_evidence）；" + main_clause
+                    + "，不能写成同区印证。")
+            else:
+                parts.append(main_clause)
+        else:
+            parts.extend(main_intersection_sentences())
+            if main_disjoint:
+                if main_intersecting:
+                    parts.append(
+                        attach(scoped_subject(main_disjoint),
+                               "无实际掩码交集（disjoint，详见本证据 "
+                               "spatial_evidence）"))
+                else:
+                    parts.append(
+                        attach(scoped_subject(main_disjoint),
+                               "均无实际掩码交集"))
+            if other_intersecting:
+                parts.extend(other_intersection_sentences(other_intersecting))
+                types_present = {rtype(rel) for rel in
+                                 main_intersecting + other_intersecting}
+                if types_present & {"partial_overlap", "weak_overlap"}:
+                    parts.append(
+                        "未合并不等于无交集，存在交集也不直接等于确认同一"
+                        "编辑事实。")
+            if other_disjoint and not main_disjoint and not other_intersecting:
+                parts.append("其余候选对关系见本证据 spatial_evidence。")
+        return " ".join(part if part.endswith(("。", "；")) else part + "。"
+                        for part in parts)
+    # No main-candidate scope: describe the complete relation list, explicitly
+    # naming the intersecting pairs and types; never call a mixed list all
+    # disjoint.
+    intersecting = [rel for rel in full if rtype(rel) != "disjoint"]
+    disjoint = [rel for rel in full if rtype(rel) == "disjoint"]
+    if not intersecting:
+        return (
+            "本次全部跨专家候选对均为实际掩码无交集（disjoint，详见本证据 "
+            "spatial_evidence），不能写成同区印证。")
+    for rel_type in ("overlap", "containment", "partial_overlap",
+                     "weak_overlap"):
+        scoped = [rel for rel in intersecting if rtype(rel) == rel_type]
+        if not scoped:
+            continue
+        pairs = "；".join(_spatial_relation_pair_phrase(rel)
+                          for rel in scoped)
+        if rel_type == "overlap":
+            parts.append(
+                f"存在实际掩码交叠（overlap）：{pairs}；两位专家的自有热区"
+                "实际相交（实际掩码 mask IoU/覆盖率/区域响应/合并状态见本证据 "
+                "spatial_evidence），可作为同区响应；空间重合不自动决定标签。")
+        elif rel_type == "containment":
+            parts.append(
+                f"存在实际响应掩码空间包含关系（containment）：{pairs}；"
+                "方向、覆盖率、双向掩码响应/可靠性与是否合并见本证据 "
+                "spatial_evidence；包含关系可作为补充证据，但不能写成已合并"
+                "为同一候选或相同编辑事实确认，大范围也可能来自完整对象或"
+                "背景/弥散/低特异性。")
+        elif rel_type == "partial_overlap":
+            parts.append(
+                f"存在实际响应掩码部分/弱重合（partial_overlap）：{pairs}；"
+                "详见本证据 spatial_evidence；未合并不等于无交集，存在交集"
+                "也不直接等于确认同一编辑事实。")
+        else:
+            parts.append(
+                f"存在实际响应掩码部分/弱重合（weak_overlap）：{pairs}；"
+                "详见本证据 spatial_evidence；未合并不等于无交集，存在交集"
+                "也不直接等于确认同一编辑事实。")
+    if disjoint:
+        parts.append(
+            "其余候选对为实际掩码无交集（disjoint，见本证据 spatial_evidence）。")
+    return " ".join(part if part.endswith(("。", "；")) else part + "。"
+                    for part in parts)
 
 def _pim_item_mask_relation_text(item: dict) -> str:
     """Compact model-facing mask-relation fact for a pim_region_check entry."""
@@ -7152,10 +7363,14 @@ class ForensicStateMachine:
         top_id = top.get("candidate_id")
         token_relations = [
             rel for rel in (token.get("candidate_spatial_relations") or [])
-            if isinstance(rel, dict)
-            and (str(rel.get("trufor_candidate_id")) == str(top_id)
-                 or str(rel.get("pim_candidate_id")) == str(top_id))]
-        relation_sentence = _spatial_relation_note_hint(token_relations)
+            if isinstance(rel, dict)]
+        top_relations = [
+            rel for rel in token_relations
+            if str(rel.get("trufor_candidate_id")) == str(top_id)
+            or str(rel.get("pim_candidate_id")) == str(top_id)]
+        relation_sentence = _spatial_relation_note_hint(
+            token_relations, current_expert=self._tool_id(source),
+            main_candidate_id=top_id)
         relation_text = (" " + relation_sentence) if relation_sentence else ""
         note = (
             "[System: 快判局部证据提示：本次 `"
@@ -7183,8 +7398,7 @@ class ForensicStateMachine:
             "reliability": reliability,
             "area_fraction": area,
             "other_candidates": max(0, len(candidates) - 1),
-            "spatial_relations": copy.deepcopy(top_relations)
-            if (top_relations := token_relations) else [],
+            "spatial_relations": copy.deepcopy(top_relations),
         }
 
     def _deep_local_evidence_note(self, evidence_chain: List[dict],
@@ -7341,12 +7555,9 @@ class ForensicStateMachine:
             if isinstance(rel, dict)]
         has_cross_expert_context = bool(token_relations or cross_experts)
         top_id = top.get("candidate_id")
-        top_relations = [
-            rel for rel in token_relations
-            if str(rel.get("trufor_candidate_id")) == str(top_id)
-            or str(rel.get("pim_candidate_id")) == str(top_id)]
         relation_sentence = _spatial_relation_note_hint(
-            top_relations or token_relations)
+            token_relations, current_expert=tool_id,
+            main_candidate_id=top_id)
         if cross_experts:
             for expert in cross_experts:
                 parts.append(fmt(top, expert) + "。")
@@ -7396,7 +7607,7 @@ class ForensicStateMachine:
                     other_own.append((other_tool, item))
             has_cross_expert_context = (
                 has_cross_expert_context or bool(other_own))
-            if top_relations:
+            if relation_sentence:
                 if other_own:
                     by_tool = {}
                     for other_tool, item in other_own:
