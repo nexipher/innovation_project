@@ -489,6 +489,24 @@ def _valid_bbox(bbox) -> bool:
     return (0 <= y0 < y1 <= 1000 and 0 <= x0 < x1 <= 1000)
 
 
+def _region_relation(initial, target) -> tuple:
+    """Return (relation, iou) between an initial visual bbox and a later bbox."""
+    initial_valid = _valid_bbox(initial)
+    target_valid = _valid_bbox(target)
+    if initial_valid and target_valid:
+        iou = round(_bbox_iou(initial, target), 4)
+        if iou >= 0.99:
+            return "same", iou
+        if iou > 0:
+            return "overlap", iou
+        return "different", iou
+    if initial_valid:
+        return "only_initial", None
+    if target_valid:
+        return "only_target", None
+    return "none", None
+
+
 def _state_note_audit(trace: dict) -> dict:
     """Check each delivered state note against the actual local tool state."""
     meta = trace.get("metadata") or {}
@@ -603,6 +621,164 @@ def _state_note_audit(trace: dict) -> dict:
     }
 
 
+def _evidence_categories(trace: dict, sample: dict) -> dict:
+    """Sample-level visible local evidence categories for §14.182 adoption stats."""
+    chain = trace.get("evidence_chain") or []
+    local_tokens = [
+        tok for tok in chain
+        if str(tok.get("capability") or "") == "local_manipulation"
+        and str(tok.get("status") or "measured") != "failed"]
+    trufor_tokens = [t for t in local_tokens
+                     if t.get("source") == "trufor_expert"]
+    pim_tokens = [t for t in local_tokens if t.get("source") == "pim_expert"]
+
+    def own(cand: dict, expert: str):
+        per = cand.get("per_source") or {}
+        data = per.get(expert)
+        if isinstance(data, dict):
+            return data
+        sources = [str(x).lower() for x in (cand.get("sources") or [])]
+        if expert in sources and (expert != "pim"
+                                  or cand.get("reliability") is None):
+            return cand
+        return None
+
+    def cand_bbox(cand: dict, data: dict):
+        bbox = (data.get("bbox_normalized_1000")
+                or cand.get("bbox_normalized_1000"))
+        return [int(v) for v in bbox] if _valid_bbox(bbox) else None
+
+    trufor_entries = []
+    pim_entries = []
+    for tok in trufor_tokens:
+        for cand in tok.get("candidate_regions") or []:
+            data = own(cand, "trufor")
+            if not isinstance(data, dict):
+                continue
+            mean = data.get("mean_response")
+            rel = data.get("reliability")
+            if not isinstance(mean, (int, float)):
+                continue
+            trufor_entries.append({
+                "bbox": cand_bbox(cand, data),
+                "mean": float(mean),
+                "rel": float(rel) if isinstance(rel, (int, float)) else None,
+            })
+    for tok in pim_tokens:
+        for cand in tok.get("candidate_regions") or []:
+            data = own(cand, "pim")
+            if not isinstance(data, dict):
+                continue
+            mean = data.get("mean_response")
+            if not isinstance(mean, (int, float)):
+                continue
+            pim_entries.append({
+                "bbox": cand_bbox(cand, data),
+                "mean": float(mean),
+                "rel": None,
+            })
+    trufor_strong = [
+        e for e in trufor_entries
+        if e["mean"] >= 0.75 and e["rel"] is not None and e["rel"] >= 0.60]
+    trufor_high_midlow = [
+        e for e in trufor_entries
+        if e["mean"] >= 0.75
+        and (e["rel"] is None or e["rel"] < 0.60)]
+    pim_strong = [e for e in pim_entries if e["mean"] >= 0.90]
+    relations = []
+    for tok in local_tokens:
+        for rel in tok.get("candidate_spatial_relations") or []:
+            if isinstance(rel, dict):
+                relations.append(rel)
+        for cand in tok.get("candidate_regions") or []:
+            for rel in cand.get("spatial_relations") or []:
+                if isinstance(rel, dict):
+                    relations.append(rel)
+    dual_overlap = False
+    dual_relation_types = set()
+    dual_bboxes = []
+    for rel in relations:
+        rtype = " ".join(str(rel.get(k) or "") for k in (
+            "spatial_relation", "relation_type", "containment")).lower()
+        if not rtype or "disjoint" in rtype:
+            continue
+        if ("overlap" in rtype or "contain" in rtype
+                or "包含" in rtype or "交叠" in rtype or "重叠" in rtype):
+            dual_overlap = True
+            dual_relation_types.add(rtype.strip())
+            for key in ("trufor_bbox_normalized_1000",
+                        "pim_bbox_normalized_1000"):
+                bbox = rel.get(key)
+                if _valid_bbox(bbox):
+                    dual_bboxes.append([int(v) for v in bbox])
+    both_no_clear = bool(
+        trufor_tokens and pim_tokens
+        and not any(e["mean"] >= 0.75 for e in trufor_entries)
+        and not any(e["mean"] >= 0.75 for e in pim_entries))
+
+    mask = None
+    if str(sample.get("local_manipulation") or "") == "Tampered":
+        mask = mask_data(sample)
+
+    def gt_stats(entries):
+        if mask is None:
+            return None, None
+        bboxes = [e["bbox"] for e in entries if e.get("bbox")]
+        if not bboxes:
+            return False, 0.0
+        best_iou = 0.0
+        hit = False
+        for bbox in bboxes:
+            res = regions_iou([{"bbox": bbox}], mask)
+            if res.get("iou_bbox") is not None:
+                best_iou = max(best_iou, float(res.get("iou_bbox") or 0.0))
+            hit = hit or bool(res.get("hit"))
+        return hit, round(best_iou, 4)
+
+    def dual_gt():
+        if mask is None:
+            return None
+        if not dual_bboxes:
+            return None
+        hit = False
+        for bbox in dual_bboxes:
+            res = regions_iou([{"bbox": bbox}], mask)
+            hit = hit or bool(res.get("hit"))
+        return hit
+
+    ts_hit, ts_iou = gt_stats(trufor_strong)
+    th_hit, th_iou = gt_stats(trufor_high_midlow)
+    ps_hit, ps_iou = gt_stats(pim_strong)
+    dg_hit = dual_gt()
+    return {
+        "evidence_trufor_strong_high_rel": bool(trufor_strong),
+        "evidence_trufor_strong_high_rel_ongt": ts_hit,
+        "evidence_trufor_strong_gt_iou": ts_iou,
+        "evidence_trufor_high_midlow_rel": bool(trufor_high_midlow),
+        "evidence_trufor_high_midlow_rel_ongt": th_hit,
+        "evidence_trufor_high_midlow_gt_iou": th_iou,
+        "evidence_pim_strong": bool(pim_strong),
+        "evidence_pim_strong_ongt": ps_hit,
+        "evidence_pim_strong_gt_iou": ps_iou,
+        "evidence_dual_overlap_or_containment": bool(dual_overlap),
+        "evidence_dual_overlap_or_containment_ongt": dg_hit,
+        "evidence_dual_relation_types": "|".join(
+            sorted(dual_relation_types)),
+        "evidence_dual_both_no_clear_response": both_no_clear,
+        "evidence_trufor_max_mean": (
+            round(max((e["mean"] for e in trufor_entries), default=0.0), 4)
+            if trufor_entries else None),
+        "evidence_trufor_max_rel": (
+            round(max((e["rel"] for e in trufor_entries
+                       if e["rel"] is not None), default=0.0), 4)
+            if any(e["rel"] is not None for e in trufor_entries) else None),
+        "evidence_pim_max_mean": (
+            round(max((e["mean"] for e in pim_entries), default=0.0), 4)
+            if pim_entries else None),
+        "evidence_local_tokens_n": len(local_tokens),
+    }
+
+
 def build_row(arm: str, sample: dict, record: dict, trace: dict) -> dict:
     sid = str(sample.get("sample_id"))
     truth_label = str(sample.get("label") or "").strip()
@@ -663,6 +839,12 @@ def build_row(arm: str, sample: dict, record: dict, trace: dict) -> dict:
         first_call_region_relation = "none"
     first_region_without_anomaly = consistency == "no_anomaly_with_region"
     first_visual_text = str(fields.get("Visual Observation") or "").strip()
+    first_anomalies_text = str(fields.get("Suspected Anomalies") or "").strip()
+    first_suspected_region_text = str(fields.get("Suspected Region") or "").strip()
+    first_region_specific_local_bbox = (
+        consistency == "concrete_anomaly_with_region")
+    first_region_full_frame_concrete = (
+        consistency == "concrete_anomaly_with_full_frame_region")
 
     # --- event-derived active investigation behavior ---
     events = _record_events(record, trace)
@@ -734,7 +916,86 @@ def build_row(arm: str, sample: dict, record: dict, trace: dict) -> dict:
         only_probe_before_fv and fv_local_norm == "Uncertain")
     call_tools_sequence = ">".join(
         str(ev.get("tool")) for ev in exec_reqs if ev.get("tool"))
+    local_reqs = [ev for ev in exec_reqs
+                  if str(ev.get("tool")).lower() in ("trufor", "pim")]
+    first_local_req = local_reqs[0] if local_reqs else None
+    first_local_tool = (
+        str(first_local_req.get("tool")).lower() if first_local_req else "")
+    first_local_bbox = (
+        first_local_req.get("requested_bbox") if first_local_req else None)
+    if not _valid_bbox(first_local_bbox):
+        first_local_bbox = None
+    first_local_has_bbox = bool(first_local_bbox)
+    first_local_trigger = (
+        str(first_local_req.get("trigger") or "") if first_local_req else "")
+    first_local_turn = (
+        first_local_req.get("turn") if first_local_req else None)
+    first_local_region_relation, first_local_region_iou = _region_relation(
+        region_bbox, first_local_bbox)
+    local_call_bboxes = []
+    for ev in local_reqs:
+        bbox = ev.get("requested_bbox")
+        if _valid_bbox(bbox):
+            local_call_bboxes.append([int(v) for v in bbox])
+    local_any_bbox = bool(local_call_bboxes)
+    local_initial_same_any = any(
+        _region_relation(region_bbox, b)[0] in ("same", "overlap")
+        for b in local_call_bboxes)
+    local_initial_same_any = bool(
+        first_region_valid_bbox and local_initial_same_any)
+    local_lost_initial = bool(
+        first_region_valid_bbox and local_reqs and not local_any_bbox)
+    final_regions = record.get("suspicious_regions") or []
+    final_bboxes = []
+    for item in final_regions:
+        bbox = item.get("bbox") if isinstance(item, dict) else None
+        if _valid_bbox(bbox):
+            final_bboxes.append([int(v) for v in bbox])
+    final_initial_rel, final_initial_iou = ("none", None)
+    best_final_iou = -1.0
+    for bbox in final_bboxes:
+        rel, iou = _region_relation(region_bbox, bbox)
+        if rel != "none":
+            if iou is not None and iou > best_final_iou:
+                best_final_iou = iou
+                final_initial_rel, final_initial_iou = rel, iou
+            elif final_initial_rel == "none":
+                final_initial_rel = rel
+    if first_local_bbox and final_bboxes:
+        final_local_rel, final_local_iou = ("different", 0.0)
+        best = -1.0
+        for bbox in final_bboxes:
+            rel, iou = _region_relation(first_local_bbox, bbox)
+            if iou is not None and iou > best:
+                best, final_local_rel, final_local_iou = iou, rel, iou
+    else:
+        final_local_rel, final_local_iou = (
+            "only_initial" if first_local_bbox else
+            ("only_target" if final_bboxes else "none"), None)
+    local_tokens = [
+        tok for tok in (trace.get("evidence_chain") or [])
+        if str(tok.get("capability") or "") == "local_manipulation"
+        and str(tok.get("status") or "measured") != "failed"]
+    token_regions = [
+        tok.get("region_normalized_1000") for tok in local_tokens]
+    token_valid_regions = [r for r in token_regions if _valid_bbox(r)]
+    requested_token_region_match = bool(
+        first_local_bbox and token_valid_regions
+        and _bbox_iou(first_local_bbox, token_valid_regions[0]) >= 0.99)
+    scope_all_global = bool(
+        local_tokens and all(
+            str(tok.get("measurement_scope") or "") == "global"
+            for tok in local_tokens))
+    returned_bboxes = []
+    for tok in local_tokens:
+        for cand in tok.get("candidate_regions") or []:
+            bbox = cand.get("bbox_normalized_1000")
+            if _valid_bbox(bbox):
+                bbox = [int(v) for v in bbox]
+                if bbox not in returned_bboxes:
+                    returned_bboxes.append(bbox)
     state_audit = _state_note_audit(trace)
+    evidence = _evidence_categories(trace, sample)
 
     # --- PIM review metrics ---
     pim_reqs = [ev for ev in req_events if str(ev.get("tool")).lower() == "pim"]
@@ -826,6 +1087,12 @@ def build_row(arm: str, sample: dict, record: dict, trace: dict) -> dict:
         "first_region_without_anomaly": first_region_without_anomaly,
         "first_visual_present": bool(first_visual_text),
         "first_visual_chars": len(first_visual_text),
+        "first_anomalies_present": bool(first_anomalies_text),
+        "first_anomalies_kind": anomalies.get("kind"),
+        "first_suspected_region_text": _clean_text(
+            first_suspected_region_text, 200),
+        "first_region_specific_local_bbox": first_region_specific_local_bbox,
+        "first_region_full_frame_concrete": first_region_full_frame_concrete,
         "first_call_bbox": first_call_bbox,
         "first_call_has_bbox": first_call_has_bbox,
         "first_call_region_relation": first_call_region_relation,
@@ -837,6 +1104,27 @@ def build_row(arm: str, sample: dict, record: dict, trace: dict) -> dict:
         "first_call_iou_bbox": first_call_iou.get("iou_bbox"),
         "first_call_iou_mask": first_call_iou.get("iou_mask"),
         "first_call_hit": bool(first_call_iou.get("hit")),
+        "first_local_tool": first_local_tool,
+        "first_local_trigger": first_local_trigger,
+        "first_local_turn": first_local_turn,
+        "first_local_bbox": first_local_bbox,
+        "first_local_has_bbox": first_local_has_bbox,
+        "first_local_region_relation": first_local_region_relation,
+        "first_local_region_iou": first_local_region_iou,
+        "local_call_count": len(local_reqs),
+        "local_call_bboxes": json.dumps(local_call_bboxes),
+        "local_any_bbox": local_any_bbox,
+        "local_initial_same_any": local_initial_same_any,
+        "local_lost_initial": local_lost_initial,
+        "token_regions": json.dumps(token_valid_regions),
+        "requested_token_region_match": requested_token_region_match,
+        "measurement_scope_all_global": scope_all_global,
+        "returned_candidate_bboxes": json.dumps(returned_bboxes),
+        "final_suspicious_bboxes": json.dumps(final_bboxes),
+        "final_vs_initial_relation": final_initial_rel,
+        "final_vs_initial_iou": final_initial_iou,
+        "final_vs_first_local_relation": final_local_rel,
+        "final_vs_first_local_iou": final_local_iou,
         "first_hypothesis_tools": "|".join(hyp_tools),
         "first_actual_call": "|".join(first_tools),
         "first_text_action_mismatch": first_text_action_mismatch,
@@ -909,6 +1197,7 @@ def build_row(arm: str, sample: dict, record: dict, trace: dict) -> dict:
         "pim_local_changed": pim_local_changed,
         "pim_new_fp": pim_new_fp,
         "pim_downgrade": pim_downgrade,
+        **evidence,
         "expert_calls": record.get("expert_calls"),
         "expert_requests_n": len(exec_reqs),
         "model_turns": record.get("model_turns"),
@@ -939,6 +1228,72 @@ def build_row(arm: str, sample: dict, record: dict, trace: dict) -> dict:
         "reasoning_excerpt": _clean_text(record.get("reasoning"), 800),
     }
     return row
+
+
+def _label_stats(rows: List[dict]) -> dict:
+    n = len(rows)
+    return {
+        "n": n,
+        "truth_tampered_n": sum(x["truth_local"] == "Tampered" for x in rows),
+        "truth_not_tampered_n": sum(
+            x["truth_local"] == "Not tampered" for x in rows),
+        "pred_tampered_n": sum(x["local_pred"] == "Tampered" for x in rows),
+        "pred_not_tampered_n": sum(
+            x["local_pred"] == "Not tampered" for x in rows),
+        "pred_uncertain_n": sum(
+            x["local_pred"] not in ("Tampered", "Not tampered")
+            for x in rows),
+        "correct_adopt_n": sum(
+            x["truth_local"] == "Tampered"
+            and x["local_pred"] == "Tampered" for x in rows),
+        "erroneous_adopt_n": sum(
+            x["truth_local"] == "Not tampered"
+            and x["local_pred"] == "Tampered" for x in rows),
+        "correct_reject_n": sum(
+            x["truth_local"] == "Not tampered"
+            and x["local_pred"] == "Not tampered" for x in rows),
+        "false_reject_n": sum(
+            x["truth_local"] == "Tampered"
+            and x["local_pred"] == "Not tampered" for x in rows),
+        "abstain_edited_n": sum(
+            x["truth_local"] == "Tampered"
+            and x["local_pred"] not in ("Tampered", "Not tampered")
+            for x in rows),
+        "abstain_unedited_n": sum(
+            x["truth_local"] == "Not tampered"
+            and x["local_pred"] not in ("Tampered", "Not tampered")
+            for x in rows),
+    }
+
+
+def _summarize_evidence_adoption(rows: List[dict]) -> dict:
+    categories = [
+        ("trufor_strong_high_rel",
+         "evidence_trufor_strong_high_rel",
+         "evidence_trufor_strong_high_rel_ongt"),
+        ("trufor_high_midlow_rel",
+         "evidence_trufor_high_midlow_rel",
+         "evidence_trufor_high_midlow_rel_ongt"),
+        ("pim_strong", "evidence_pim_strong", "evidence_pim_strong_ongt"),
+        ("dual_overlap_or_containment",
+         "evidence_dual_overlap_or_containment",
+         "evidence_dual_overlap_or_containment_ongt"),
+        ("dual_both_no_clear_response",
+         "evidence_dual_both_no_clear_response", None),
+    ]
+    out = {}
+    for name, flag, ongt in categories:
+        selected = [x for x in rows if x.get(flag)]
+        item = _label_stats(selected)
+        if ongt:
+            item["ongt_true"] = _label_stats(
+                [x for x in selected if x.get(ongt) is True])
+            item["ongt_false"] = _label_stats(
+                [x for x in selected if x.get(ongt) is False])
+            item["ongt_unavailable_n"] = sum(
+                1 for x in selected if x.get(ongt) is None)
+        out[name] = item
+    return out
 
 
 def summarize(rows: List[dict], samples: List[dict], arm: str) -> dict:
@@ -983,6 +1338,17 @@ def summarize(rows: List[dict], samples: List[dict], arm: str) -> dict:
                                if x["truth_local"] == "Tampered"),
         "iou_hit_n": sum(x["iou_hit"] for x in r
                          if x["truth_local"] == "Tampered"),
+        "local_precision": _rate(
+            sum(x["local_tp"] for x in r),
+            sum(x["local_tp"] for x in r) + sum(x["local_fp"] for x in r)),
+        "local_recall": _rate(
+            sum(x["local_tp"] for x in r),
+            sum(x["local_tp"] for x in r) + sum(x["local_fn"] for x in r)),
+        "fake_truth_n": sum(1 for x in r if x["label"] == "Fake"),
+        "fake_miss_n": sum(
+            1 for x in r if x["label"] == "Fake" and x["verdict"] != "Fake"),
+        "fake_wrong_real_n": sum(
+            1 for x in r if x["label"] == "Fake" and x["verdict"] == "Real"),
     }
     first_tools = Counter(x["first_tool"] for x in r)
     clear_rows = [x for x in r if x["clear_local_4"]]
@@ -1074,14 +1440,35 @@ def summarize(rows: List[dict], samples: List[dict], arm: str) -> dict:
     })
     masked_rows = [x for x in r
                    if x["truth_local"] == "Tampered" and x["has_mask"]]
+    masked_excl_full = [
+        x for x in masked_rows
+        if not (x["first_region_kind"] == "bbox"
+                and x.get("first_region_bbox")
+                and x.get("first_region_non_full_bbox") is False
+                and x.get("first_region_valid_bbox") is True)]
+    masked_nonfull = [x for x in masked_rows
+                      if x["first_region_non_full_bbox"]]
     first_visual = {
         "visual_observation_present_n": sum(
             x["first_visual_present"] for x in r),
+        "anomalies_present_n": sum(
+            x["first_anomalies_present"] for x in r),
+        "anomalies_kind_counts": dict(Counter(
+            str(x.get("first_anomalies_kind") or "missing") for x in r)),
+        "region_kind_counts": dict(Counter(
+            str(x.get("first_region_kind") or "missing") for x in r)),
         "valid_bbox_n": sum(x["first_region_valid_bbox"] for x in r),
         "non_full_valid_bbox_n": sum(
             x["first_region_non_full_bbox"] for x in r),
+        "full_frame_bbox_n": sum(
+            1 for x in r if x["first_region_valid_bbox"]
+            and not x["first_region_non_full_bbox"]),
         "none_n": sum(x["first_region_kind"] == "none" for x in r),
         "missing_n": sum(x["first_region_kind"] == "missing" for x in r),
+        "specific_local_bbox_n": sum(
+            x["first_region_specific_local_bbox"] for x in r),
+        "full_frame_concrete_n": sum(
+            x["first_region_full_frame_concrete"] for x in r),
         "concrete_anomaly_region_none_n": sum(
             x["first_bbox_none_but_concrete"] for x in r),
         "region_without_anomaly_n": sum(
@@ -1095,6 +1482,20 @@ def summarize(rows: List[dict], samples: List[dict], arm: str) -> dict:
         "first_region_iou_mask_mean": _mean(
             x["first_region_iou_mask"] for x in masked_rows),
         "first_region_hit_n": sum(x["first_region_hit"] for x in masked_rows),
+        "first_region_excl_full_n": len(masked_excl_full),
+        "first_region_excl_full_iou_bbox_mean": _mean(
+            x["first_region_iou_bbox"] for x in masked_excl_full),
+        "first_region_excl_full_iou_mask_mean": _mean(
+            x["first_region_iou_mask"] for x in masked_excl_full),
+        "first_region_excl_full_hit_n": sum(
+            x["first_region_hit"] for x in masked_excl_full),
+        "first_region_nonfull_n": len(masked_nonfull),
+        "first_region_nonfull_iou_bbox_mean": _mean(
+            x["first_region_iou_bbox"] for x in masked_nonfull),
+        "first_region_nonfull_iou_mask_mean": _mean(
+            x["first_region_iou_mask"] for x in masked_nonfull),
+        "first_region_nonfull_hit_n": sum(
+            x["first_region_hit"] for x in masked_nonfull),
         "first_call_iou_bbox_mean": _mean(
             x["first_call_iou_bbox"] for x in masked_rows),
         "first_call_iou_mask_mean": _mean(
@@ -1120,6 +1521,54 @@ def summarize(rows: List[dict], samples: List[dict], arm: str) -> dict:
         "state_note_probe_only_conflict_total": sum(
             x["state_note_probe_only_conflict_total"] for x in r),
     }
+    specific_rows = [
+        x for x in r
+        if x["first_region_non_full_bbox"]
+        and not (x["first_region_kind"] == "bbox"
+                 and not x["first_region_non_full_bbox"])]
+    cross_round = {
+        "first_local_bbox_n": sum(x["first_local_has_bbox"] for x in r),
+        "first_local_region_relation_counts": dict(Counter(
+            x["first_local_region_relation"] for x in r)),
+        "first_local_trigger_counts": dict(Counter(
+            str(x.get("first_local_trigger") or "") for x in r)),
+        "first_call_has_bbox_n": sum(x["first_call_has_bbox"] for x in r),
+        "first_call_probe_local_bbox_n": sum(
+            1 for x in r if x["first_tool"] == "probe"
+            and x["first_local_has_bbox"]),
+        "first_call_local_bbox_n": sum(
+            1 for x in r if x["first_tool"] in ("trufor", "pim")
+            and x["first_local_has_bbox"]),
+        "local_any_bbox_n": sum(x["local_any_bbox"] for x in r),
+        "local_initial_same_any_n": sum(
+            x["local_initial_same_any"] for x in r),
+        "local_lost_initial_n": sum(
+            x["local_lost_initial"] for x in r),
+        "requested_token_region_match_n": sum(
+            x["requested_token_region_match"] for x in r),
+        "measurement_scope_all_global_n": sum(
+            x["measurement_scope_all_global"] for x in r),
+        "final_suspicious_region_present_n": sum(
+            1 for x in r if json.loads(x["final_suspicious_bboxes"] or "[]")),
+        "final_vs_initial_relation_counts": dict(Counter(
+            x["final_vs_initial_relation"] for x in r)),
+        "final_vs_first_local_relation_counts": dict(Counter(
+            x["final_vs_first_local_relation"] for x in r)),
+        "initial_specific_bbox_n": len(specific_rows),
+        "initial_specific_first_local_bbox_n": sum(
+            1 for x in specific_rows if x["first_local_has_bbox"]),
+        "initial_specific_local_first_bbox_n": sum(
+            1 for x in specific_rows if x["first_tool"] in ("trufor", "pim")
+            and x["first_local_has_bbox"]),
+        "initial_specific_probe_then_local_bbox_n": sum(
+            1 for x in specific_rows if x["first_tool"] == "probe"
+            and x["first_local_has_bbox"]),
+        "initial_specific_local_same_n": sum(
+            1 for x in specific_rows if x["local_initial_same_any"]),
+        "initial_specific_local_lost_n": sum(
+            1 for x in specific_rows if x["local_lost_initial"]),
+    }
+    evidence_adoption = _summarize_evidence_adoption(r)
     pim = {
         "pim_called_samples_n": sum(1 for x in r if x["pim_called"]),
         "pim_call_total": sum(x["pim_call_count"] for x in r),
@@ -1212,9 +1661,14 @@ def summarize(rows: List[dict], samples: List[dict], arm: str) -> dict:
             str(x["halting_reason"]) for x in r)),
         "verdict_status_counts": dict(Counter(
             str(x["verdict_status"]) for x in r)),
+        "budget_exhausted_samples_n": sum(
+            1 for x in r if str(x.get("halting_reason") or "") ==
+            "budget_exhausted"),
     }
     return {"arm": arm, "n": len(r), "quality": quality,
-            "first_visual": first_visual, "state_note_consistency": state_consistency,
+            "first_visual": first_visual, "cross_round": cross_round,
+            "state_note_consistency": state_consistency,
+            "evidence_adoption": evidence_adoption,
             "behavior": behavior, "pim": pim, "cost": cost}
 
 
@@ -1223,18 +1677,75 @@ def _group_stats(rows: List[dict]) -> dict:
     return {
         "n": n,
         "overall_correct_n": sum(x["overall_correct"] for x in rows),
+        "overall_correct_rate": _rate(
+            sum(x["overall_correct"] for x in rows), n),
         "overall_abstain_n": sum(x["overall_abstain"] for x in rows),
         "real_fp_n": sum(x["real_fp"] for x in rows),
         "local_correct_n": sum(x["local_correct"] for x in rows),
+        "local_correct_rate": _rate(
+            sum(x["local_correct"] for x in rows), n),
         "local_tp_n": sum(x["local_tp"] for x in rows),
         "local_fp_n": sum(x["local_fp"] for x in rows),
+        "local_fn_n": sum(x["local_fn"] for x in rows),
         "local_abstain_n": sum(x["local_abstain"] for x in rows),
         "first_local_n": sum(x["first_call_local_priority"] for x in rows),
-        "first_region_valid_bbox_n": sum(
-            x["first_region_valid_bbox"] for x in rows),
+        "first_local_rate": _rate(
+            sum(x["first_call_local_priority"] for x in rows), n),
+        "proactive_pre_verdict_calls_total": sum(
+            x["proactive_pre_verdict_calls"] for x in rows),
+        "proactive_pre_verdict_samples_n": sum(
+            1 for x in rows if x["proactive_pre_verdict_calls"] > 0),
+        "proactive_pre_verdict_rate": _rate(
+            sum(1 for x in rows if x["proactive_pre_verdict_calls"] > 0), n),
+        "local_measured_before_first_verdict_n": sum(
+            x["local_measured_before_first_verdict"] for x in rows),
+        "local_measured_before_first_verdict_rate": _rate(
+            sum(x["local_measured_before_first_verdict"] for x in rows), n),
+        "post_verdict_autonomous_samples_n": sum(
+            1 for x in rows if x["post_verdict_autonomous_calls"] > 0),
+        "last_check_checks_total": sum(
+            x["last_check_checks_n"] for x in rows),
+        "last_check_retest_calls_total": sum(
+            x["last_check_retest_calls"] for x in rows),
+        "last_check_retest_samples_n": sum(
+            1 for x in rows if x["last_check_retest_samples"]),
+        "last_check_retest_sample_rate": _rate(
+            sum(1 for x in rows if x["last_check_retest_samples"]), n),
         "state_note_inconsistent_total": sum(
             x["state_note_inconsistent_count"] for x in rows),
     }
+
+
+def _first_region_category(row: dict) -> str:
+    if row.get("first_region_non_full_bbox"):
+        return "specific_local_bbox"
+    if (row.get("first_region_valid_bbox")
+            and not row.get("first_region_non_full_bbox")):
+        return "full_frame_bbox"
+    kind = row.get("first_region_kind")
+    if kind == "none":
+        return "none"
+    if kind == "missing":
+        return "missing"
+    return "other_text"
+
+
+def _path_class(left: str, right: str) -> str:
+    left_seq = [x for x in str(left or "").split(">") if x]
+    right_seq = [x for x in str(right or "").split(">") if x]
+    if left_seq == right_seq:
+        return "same_order"
+    left_c = Counter(left_seq)
+    right_c = Counter(right_seq)
+    if left_c == right_c:
+        return "same_set_diff_order"
+    if (all(right_c[k] >= left_c[k] for k in right_c)
+            and sum(right_c.values()) > sum(left_c.values())):
+        return "added_calls"
+    if (all(left_c[k] >= right_c[k] for k in left_c)
+            and sum(left_c.values()) > sum(right_c.values())):
+        return "reduced_calls"
+    return "mixed_change"
 
 
 def build_group_analysis(rows_by_arm: Dict[str, List[dict]],
@@ -1260,6 +1771,7 @@ def build_group_analysis(rows_by_arm: Dict[str, List[dict]],
                     if sid not in s16_ids and sid in by[arm]]),
             }
     out["first_region_filled"] = {}
+    out["first_region_category"] = {}
     out["local_before_first_verdict"] = {}
     for arm in ARMS:
         avail = [by[arm][sid] for sid in sids if sid in by[arm]]
@@ -1269,6 +1781,14 @@ def build_group_analysis(rows_by_arm: Dict[str, List[dict]],
             "not_filled": _group_stats(
                 [x for x in avail if not x["first_region_valid_bbox"]]),
         }
+        out["first_region_category"][arm] = {}
+        for category in ("specific_local_bbox", "full_frame_bbox",
+                         "none", "missing", "other_text"):
+            members = [x for x in avail
+                       if _first_region_category(x) == category]
+            if members:
+                out["first_region_category"][arm][category] = _group_stats(
+                    members)
         out["local_before_first_verdict"][arm] = {
             "measured_before_first_verdict": _group_stats(
                 [x for x in avail
@@ -1278,36 +1798,41 @@ def build_group_analysis(rows_by_arm: Dict[str, List[dict]],
                  if not x["local_measured_before_first_verdict"]]),
         }
     if all(arm in by for arm in ("A0", "A2")):
-        same_ids = [
-            sid for sid in sids
-            if sid in by["A0"] and sid in by["A2"]
-            and by["A0"][sid]["call_tools_sequence"]
-            == by["A2"][sid]["call_tools_sequence"]]
-        changed_ids = [
-            sid for sid in sids
-            if sid in by["A0"] and sid in by["A2"]
-            and by["A0"][sid]["call_tools_sequence"]
-            != by["A2"][sid]["call_tools_sequence"]]
-        out["tool_path_A0_vs_A2"] = {
-            "same": {
-                arm: _group_stats([by[arm][sid] for sid in same_ids
-                                   if sid in by[arm]])
-                for arm in ARMS},
-            "changed": {
-                arm: _group_stats([by[arm][sid] for sid in changed_ids
-                                   if sid in by[arm]])
-                for arm in ARMS},
+        path_groups = {
+            "same_order": [], "same_set_diff_order": [],
+            "added_calls": [], "reduced_calls": [], "mixed_change": [],
         }
+        for sid in sids:
+            if sid not in by["A0"] or sid not in by["A2"]:
+                continue
+            cls = _path_class(
+                by["A0"][sid]["call_tools_sequence"],
+                by["A2"][sid]["call_tools_sequence"])
+            path_groups[cls].append(sid)
+        out["tool_path_A0_vs_A2"] = {
+            cls: {
+                arm: _group_stats([by[arm][sid] for sid in ids
+                                   if sid in by[arm]])
+                for arm in ARMS
+            }
+            for cls, ids in path_groups.items()
+        }
+        out["tool_path_A0_vs_A2_samples"] = path_groups
     return out
-
 
 def change_rows(rows_a0: List[dict], rows_a1: List[dict]) -> List[dict]:
     a0 = {x["sample_id"]: x for x in rows_a0}
     a1 = {x["sample_id"]: x for x in rows_a1}
     out = []
     keys = [
-        "verdict", "local_pred", "first_tool", "first_region_consistency",
+        "verdict", "local_pred", "first_tool", "call_tools_sequence",
+        "first_region_consistency", "first_region_bbox",
+        "first_region_valid_bbox", "first_region_non_full_bbox",
         "first_bbox_none_but_concrete", "first_text_action_mismatch",
+        "first_local_tool", "first_local_bbox", "first_local_has_bbox",
+        "first_local_region_relation", "local_any_bbox",
+        "local_initial_same_any", "local_lost_initial",
+        "final_vs_initial_relation",
         "calls_before_first_verdict", "local_measured_before_first_verdict",
         "early_verdict_before_local", "early_verdict_with_concrete_doubt",
         "proactive_pre_verdict_calls", "post_verdict_autonomous_calls",
@@ -1315,10 +1840,14 @@ def change_rows(rows_a0: List[dict], rows_a1: List[dict]) -> List[dict]:
         "last_check_retest_calls", "correction_retest_calls",
         "pim_called", "pim_call_count", "pim_first", "pim_proactive_calls",
         "pim_last_check_calls", "pim_after_strong_trufor",
-        "pim_proactive_calls", "pim_pre_call_concrete_doubt",
+        "pim_pre_call_concrete_doubt",
         "pim_new_candidate_count", "pim_same_region_support_count",
         "pim_negative_evidence", "pim_local_changed", "pim_new_fp",
-        "pim_downgrade", "expert_calls", "model_turns", "format_retries",
+        "pim_downgrade", "state_note_inconsistent_count",
+        "evidence_trufor_strong_high_rel", "evidence_trufor_high_midlow_rel",
+        "evidence_pim_strong", "evidence_dual_overlap_or_containment",
+        "evidence_dual_both_no_clear_response",
+        "expert_calls", "model_turns", "format_retries",
         "truncated_calls", "verdict_validation_failed", "synthesis_status",
         "input_tokens", "generated_tokens", "elapsed_s",
     ]
@@ -1354,20 +1883,22 @@ def change_rows(rows_a0: List[dict], rows_a1: List[dict]) -> List[dict]:
                 (not x0["local_abstain"]) and x1["local_abstain"]),
             "fixed_local_abstain": (
                 x0["local_abstain"] and (not x1["local_abstain"])),
-            "A0": {k: x0.get(k) for k in (
-                "verdict", "local_pred", "first_tool", "expert_calls",
-                "pim_call_count", "proactive_pre_verdict_calls",
+            "left": {k: x0.get(k) for k in (
+                "verdict", "local_pred", "first_tool", "call_tools_sequence",
+                "expert_calls", "pim_call_count", "proactive_pre_verdict_calls",
                 "last_check_retest_calls", "first_region_consistency",
+                "first_region_bbox", "first_local_bbox",
                 "first_text_action_mismatch", "iou_bbox", "iou_mask")},
-            "A1": {k: x1.get(k) for k in (
-                "verdict", "local_pred", "first_tool", "expert_calls",
-                "pim_call_count", "proactive_pre_verdict_calls",
+            "right": {k: x1.get(k) for k in (
+                "verdict", "local_pred", "first_tool", "call_tools_sequence",
+                "expert_calls", "pim_call_count", "proactive_pre_verdict_calls",
                 "last_check_retest_calls", "first_region_consistency",
+                "first_region_bbox", "first_local_bbox",
                 "first_text_action_mismatch", "iou_bbox", "iou_mask")},
-            "A0_first_planning_excerpt": x0.get("first_planning_excerpt"),
-            "A1_first_planning_excerpt": x1.get("first_planning_excerpt"),
-            "A0_report_excerpt": x0.get("report_excerpt"),
-            "A1_report_excerpt": x1.get("report_excerpt"),
+            "left_first_planning_excerpt": x0.get("first_planning_excerpt"),
+            "right_first_planning_excerpt": x1.get("first_planning_excerpt"),
+            "left_report_excerpt": x0.get("report_excerpt"),
+            "right_report_excerpt": x1.get("report_excerpt"),
         })
     return out
 
@@ -1665,6 +2196,25 @@ def main() -> int:
         group_analysis = build_group_analysis(rows_by_arm, samples, mode)
         _write_json(out / f"group_analysis_{mode}.json", group_analysis)
         summary["group_analysis"] = group_analysis
+        # Per-dataset summary (quality + cost; 16/remaining44/60 in segments)
+        dataset_names = sorted({str(s.get("dataset")) for s in samples})
+        summary["datasets"] = {}
+        for arm in ARMS:
+            summary["datasets"][arm] = {}
+            for ds_name in dataset_names:
+                ds_samples = [
+                    s for s in samples if str(s.get("dataset")) == ds_name]
+                ds_ids = {str(s["sample_id"]) for s in ds_samples}
+                ds_rows = [
+                    x for x in rows_by_arm[arm]
+                    if x["sample_id"] in ds_ids]
+                if ds_rows:
+                    ds_full = summarize(ds_rows, ds_samples, arm)
+                    summary["datasets"][arm][ds_name] = {
+                        "n": ds_full["n"],
+                        "quality": ds_full["quality"],
+                        "cost": ds_full["cost"],
+                    }
         # PIM call details
         pim_rows = []
         for arm in ARMS:
@@ -1701,6 +2251,10 @@ def main() -> int:
                 "first_visual": summary["arms"].get(arm, {}).get("first_visual"),
                 "state_note_consistency": summary["arms"].get(arm, {}).get(
                     "state_note_consistency"),
+                "cross_round": summary["arms"].get(arm, {}).get(
+                    "cross_round"),
+                "evidence_adoption": summary["arms"].get(arm, {}).get(
+                    "evidence_adoption"),
             } for arm in ARMS},
             "changes": summary["changes"],
         }, ensure_ascii=False, indent=2))

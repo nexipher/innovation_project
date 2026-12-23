@@ -18,7 +18,15 @@ from utils.parser import Parser  # noqa: E402
 SAMPLES = [
     "autosplice__44747__edited",
     "autosplice__67476__edited",
+    "autosplice__55762__edited",
     "autosplice__51724__authentic",
+    "eb_gen_026_bird__edited",
+    "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+    "mnw__Real__DIV2K_valid_HR__0824__q95",
+    "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+    "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+    "autosplice__41587__edited",
+    "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95",
     "columbia__canonxt_kodakdcs330_sub_11__edited",  # yellow rubber duck
     "columbia__canonxt_kodakdcs330_sub_19__edited",
 ]
@@ -108,6 +116,45 @@ def build_examples(exp: Path, ref: Path) -> dict:
                 notes, lambda n: "trufor" in n["measured_before"]
                 and "pim" in n["measured_before"])
             fv = rec.get("first_verdict_attempt")
+            evidence_summary = []
+            for tok in trace.get("evidence_chain") or []:
+                cands = []
+                for cand in tok.get("candidate_regions") or []:
+                    per = {}
+                    for expert, data in (cand.get("per_source") or {}).items():
+                        if isinstance(data, dict):
+                            per[expert] = {
+                                "mean_response": data.get("mean_response"),
+                                "reliability": data.get("reliability"),
+                                "bbox": data.get("bbox_normalized_1000")
+                                or cand.get("bbox_normalized_1000"),
+                            }
+                    cands.append({
+                        "candidate_id": cand.get("candidate_id"),
+                        "bbox": cand.get("bbox_normalized_1000"),
+                        "sources": cand.get("sources"),
+                        "per_source": per,
+                    })
+                relations = []
+                for rel in tok.get("candidate_spatial_relations") or []:
+                    if isinstance(rel, dict):
+                        relations.append({
+                            "spatial_relation": rel.get("spatial_relation"),
+                            "relation_type": rel.get("relation_type"),
+                            "containment": rel.get("containment"),
+                            "mask_iou": rel.get("mask_iou"),
+                            "trufor_candidate_id": rel.get("trufor_candidate_id"),
+                            "pim_candidate_id": rel.get("pim_candidate_id"),
+                        })
+                evidence_summary.append({
+                    "source": tok.get("source"),
+                    "status": tok.get("status", "measured"),
+                    "raw_metric": tok.get("raw_metric"),
+                    "region_normalized_1000": tok.get("region_normalized_1000"),
+                    "measurement_scope": tok.get("measurement_scope"),
+                    "candidates": cands,
+                    "candidate_spatial_relations": relations,
+                })
             arm_out[sid] = {
                 "present": True,
                 "trace_path": rec.get("trace_path"),
@@ -125,6 +172,9 @@ def build_examples(exp: Path, ref: Path) -> dict:
                 "pim_state_note": after_pim,
                 "both_local_state_note": after_both,
                 "first_verdict_attempt": fv if isinstance(fv, dict) else None,
+                "evidence_summary": evidence_summary,
+                "report": rec.get("report"),
+                "reasoning": rec.get("reasoning"),
                 "final_verdict": {
                     "verdict": rec.get("verdict"),
                     "local_manipulation": rec.get("local_manipulation"),
