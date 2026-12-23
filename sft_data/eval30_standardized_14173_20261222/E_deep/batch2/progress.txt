@@ -1,0 +1,22 @@
+# 2026-12-22T23:45:11 command: /root/miniconda3/bin/python /root/autodl-tmp/innovation_project/scripts/run_deep_profile.py --profile D --samples /root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/manifests/samples_batch2.json --out /root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/E_deep/batch2 --probe-cache /root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/expert_measurements/probe_cache.json --cache-dir /root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache
+专家设备：trufor_expert=cuda
+专家设备：pim_expert=cuda
+Using Qwen3-VL-8B-Instruct @ 0c351dd0 (GPU)
+  model identity: {'name': 'Qwen3-VL-8B-Instruct', 'checkpoint': 'Qwen/Qwen3-VL-8B-Instruct', 'revision': '0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', 'licence': 'apache-2.0', 'dtype': 'bfloat16', 'inference_mode': 'non-thinking', 'thinking_supported_by_template': None, 'generation': {'temperature': 0.0, 'do_sample': False, 'max_new_tokens': 2048}}
+工具策略：['probe', 'trufor', 'pim']｜请求模式：deep
+[1/15] 035e251a8a022218f77b Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=116.555s
+[2/15] 7a272a2256dbb7023fdc Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=131.365s
+[4/15] 9d623479d6c5992b473a Fake/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=135.244s
+[3/15] e080ddef06c0fe14d121 Real/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=144.16s
+[7/15] 784c2b3d6420bf6a386a Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=120.644s
+[5/15] d63c8cc7cb09a772fc2c Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=151.512s
+[6/15] 6fcecabaa185200b3473 Real/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=168.967s
+[8/15] ba1554363982663d0959 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=159.805s
+[11/15] d168df28f01ea874bfac Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=115.424s
+[12/15] aee3ab1c4f96ea266021 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=126.035s
+[10/15] 5756d305c231a1ebd53b Real/Not tampered calls=['probe', 'trufor'] turns=4 elapsed=170.991s
+[9/15] 3c8f31eb3b9336ae10e0 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=189.63s
+[15/15] 93dbae41f4867c44aeab Real/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=107.937s
+[13/15] 26d2a7d1e34b48afe9fc Fake/Tampered calls=['probe', 'trufor'] turns=5 elapsed=142.978s
+[14/15] bb29d2110f918ca9a06d Real/Not tampered calls=['probe', 'trufor', 'pim'] turns=6 elapsed=151.351s
+done: /root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/E_deep/batch2 records=15 failures=0 wall=584.988s

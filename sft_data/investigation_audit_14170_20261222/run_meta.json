@@ -1,0 +1,961 @@
+{
+  "schema": "investigation_audit_14170_offline/1",
+  "status": "complete",
+  "sets": {
+    "D1_60": {
+      "n": 60,
+      "summary": {
+        "set": "D1_60",
+        "n": 60,
+        "overall_outcome": {
+          "correct": 49,
+          "abstain": 6,
+          "error": 5
+        },
+        "overall_outcome_rates": {
+          "correct": 0.8167,
+          "abstain": 0.1,
+          "error": 0.0833
+        },
+        "local_outcome": {
+          "correct": 37,
+          "abstain": 17,
+          "error": 6
+        },
+        "local_outcome_rates": {
+          "correct": 0.6167,
+          "abstain": 0.2833,
+          "error": 0.1
+        },
+        "first_tool": {
+          "probe": 56,
+          "trufor": 4
+        },
+        "halting_reason": {
+          "model_concluded": 60
+        },
+        "global_status_detail": {
+          "measured": 56,
+          "unmeasured": 4
+        },
+        "local_status_detail": {
+          "measured": 60
+        },
+        "first_verdict_attempts": 60,
+        "first_verdict_premature_with_tools_remaining": 59,
+        "final_unfinished_with_tools_remaining": 0,
+        "requests_last_check_triggered": 60,
+        "requests_last_check_retest": 60,
+        "requests_passive_review": 60,
+        "requests_proactive": 1,
+        "requests_proactive_pre_verdict": 1,
+        "requests_post_verdict_autonomous": 2,
+        "requests_autonomous_total": 3,
+        "requests_correction_retest": 0,
+        "requests_unknown_attribution": 0,
+        "requests_fast_real_review_retest": 0,
+        "requests_executed": 123,
+        "requests_failed": 0,
+        "requests_unexecuted": 0,
+        "unavailable_tool_requests": 0,
+        "duplicate_calls_skipped_events": 0,
+        "requests_first_call": 60,
+        "overall_changed_first_to_final": 3,
+        "local_changed_first_to_final": 26,
+        "overall_gain_first_to_final": 3,
+        "local_gain_first_to_final": 21,
+        "over_investigation_proxy": 7,
+        "calls_after_both_dimensions_measured_total": 7,
+        "calls_when_local_already_measured_total": 7,
+        "first_verdict_unmeasured_but_definite_n": 15,
+        "first_verdict_before_local_measurement_n": 55,
+        "system_execution_occurred_n": 1,
+        "system_execution_caused_abstention_n": 0,
+        "overall_abstain_n": 6,
+        "local_abstain_n": 17,
+        "overall_active_abstain_n": 6,
+        "local_active_abstain_n": 17,
+        "overall_assessment": {
+          "not_abstained": 54,
+          "reasonable_abstention": 4,
+          "worth_further_investigation": 2
+        },
+        "local_assessment": {
+          "not_abstained": 43,
+          "reasonable_abstention": 10,
+          "worth_further_investigation": 4,
+          "strong_evidence_not_adopted": 3
+        },
+        "overall_conflation_suspected_n": 5,
+        "local_conflation_suspected_n": 13,
+        "overall_conservative_suspected_n": 0,
+        "local_conservative_suspected_n": 10,
+        "actual_trufor_called_n": 60,
+        "actual_pim_called_n": 7,
+        "actual_dual_local_experts_called_n": 7,
+        "shared_cache_both_experts_measured_n": 60,
+        "strong_local_candidate_present_n": 16,
+        "strong_candidate_adopted_n": 7,
+        "strong_candidate_not_adopted_n": 10,
+        "strong_trufor_present_n": 16,
+        "strong_trufor_adopted_n": 7,
+        "strong_pim_present_n": 1,
+        "strong_pim_adopted_n": 1,
+        "dual_same_region_present_n": 1,
+        "dual_same_region_adopted_n": 1,
+        "expert_hit_true_mask_n": 15,
+        "expert_hit_model_not_adopted_n": 6,
+        "local_fp_n": 3,
+        "local_fp_source_categories": {
+          "watermark+natural_structure+low_reliability": 2,
+          "natural_structure": 1
+        },
+        "local_fp_source_primary": {
+          "generative_texture": 2,
+          "natural_structure": 1
+        },
+        "exclusion_rationale_categories": {
+          "natural_structure+low_reliability": 1,
+          "natural_structure": 1,
+          "watermark+natural_structure+low_reliability": 2,
+          "low_reliability": 2,
+          "watermark+natural_structure": 1,
+          "watermark": 2,
+          "watermark+low_reliability": 1
+        },
+        "exclusion_rationale_primary": {
+          "generative_texture": 2,
+          "natural_structure": 2,
+          "watermark": 4,
+          "other_non_target": 1,
+          "unexplained_or_vague_exclusion": 1
+        },
+        "local_tp_n": 10,
+        "local_fn_n": 3,
+        "local_tn_n": 27,
+        "overall_tp_n": 31,
+        "overall_fp_n": 2,
+        "overall_fn_n": 3,
+        "overall_tn_n": 18,
+        "truth_label_counts": {
+          "Fake": 36,
+          "Real": 24
+        },
+        "truth_local_counts": {
+          "Not tampered": 42,
+          "Tampered": 18
+        },
+        "edited_n": 18,
+        "dataset_counts": {
+          "GenImage": 12,
+          "MNW": 12,
+          "AutoSplice": 12,
+          "Columbia": 12,
+          "EditBench": 12
+        },
+        "requests_total": 123,
+        "feedback_last_check_total": 97,
+        "feedback_validation_total": 1,
+        "feedback_format_total": 4,
+        "feedback_closing_gap_total": 0,
+        "feedback_tool_failure_total": 0,
+        "feedback_evidence_check_total": 2,
+        "feedback_investigation_state_total": 123,
+        "feedback_evidence_interpretation_total": 127,
+        "feedback_unavailable_tool_total": 0,
+        "feedback_duplicate_call_total": 0,
+        "feedback_fast_real_review_total": 0,
+        "feedback_other_total": 3,
+        "first_verdict_global_measured_n": 56,
+        "first_verdict_local_measured_n": 5,
+        "first_verdict_local_uncertain_n": 40,
+        "overall_first_final_transitions": {
+          "Fake->Fake": 30,
+          "Real->Real": 21,
+          "Uncertain->Uncertain": 6,
+          "Real->Fake": 1,
+          "Uncertain->Fake": 2
+        },
+        "local_first_final_transitions": {
+          "Uncertain->Not tampered": 16,
+          "Uncertain->Uncertain": 16,
+          "Uncertain->Tampered": 8,
+          "Not tampered->Not tampered": 13,
+          "Tampered->Not tampered": 1,
+          "Tampered->Tampered": 5,
+          "Not tampered->Uncertain": 1
+        },
+        "first_verdict_global_unmeasured_n": 4,
+        "abstention_reasonableness_local": {
+          "reasonable_abstention": 10,
+          "worth_further_investigation": 4,
+          "strong_evidence_not_adopted": 3
+        },
+        "abstention_reasonableness_overall": {
+          "reasonable_abstention": 4,
+          "worth_further_investigation": 2
+        },
+        "spatial_finding_codes": {
+          "strong_candidate_not_adopted": 10,
+          "requested_region_low_independent_high": 1,
+          "suspected_region_mismatch": 1
+        },
+        "spatial_audit_status": {
+          "suspected_issue": 11,
+          "neutral_fact": 1
+        },
+        "spatial_n_findings": 12,
+        "spatial_images_with_findings": 12,
+        "pim_contribution_categories": {
+          "not_called": 53,
+          "still_unresolved": 5,
+          "found_true_edit_region": 1,
+          "introduced_new_fp": 1
+        },
+        "pim_called_n": 7,
+        "pim_uncalled_cache_potential": {
+          "cache_high_response_no_mask": 33,
+          "cache_true_edit_hit": 15,
+          "no_high_response": 4,
+          "cache_high_response_not_on_true_edit": 1
+        },
+        "pim_called_cache_potential": {
+          "cache_high_response_no_mask": 5,
+          "cache_true_edit_hit": 2
+        },
+        "pim_called_roles": {
+          "passive_review": 5,
+          "post_verdict_review": 2
+        },
+        "pim_requested_bbox_n": 1,
+        "audit_notes_n": 0,
+        "record_size_bytes_total": 20566319,
+        "audit_size_bytes_total": 8466929,
+        "record_size_bytes_mean": 342772.0,
+        "audit_size_bytes_mean": 141115.5,
+        "audit_size_ratio_mean": 0.4117,
+        "offline_audit_s_total": 0.345,
+        "offline_audit_s_mean": 0.005745,
+        "source": "sft_data/final_validation_budget_14169_20261222/stage3_60/D1/batch*/records.json",
+        "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache"
+      }
+    },
+    "A_200": {
+      "n": 200,
+      "summary": {
+        "set": "A_200",
+        "n": 200,
+        "overall_outcome": {
+          "correct": 162,
+          "abstain": 16,
+          "error": 22
+        },
+        "overall_outcome_rates": {
+          "correct": 0.81,
+          "abstain": 0.08,
+          "error": 0.11
+        },
+        "local_outcome": {
+          "correct": 130,
+          "abstain": 41,
+          "error": 29
+        },
+        "local_outcome_rates": {
+          "correct": 0.65,
+          "abstain": 0.205,
+          "error": 0.145
+        },
+        "first_tool": {
+          "probe": 189,
+          "trufor": 11
+        },
+        "halting_reason": {
+          "model_concluded": 200
+        },
+        "global_status_detail": {
+          "measured": 189,
+          "unmeasured": 11
+        },
+        "local_status_detail": {
+          "measured": 200
+        },
+        "first_verdict_attempts": 200,
+        "first_verdict_premature_with_tools_remaining": 197,
+        "final_unfinished_with_tools_remaining": 0,
+        "requests_last_check_triggered": 198,
+        "requests_last_check_retest": 198,
+        "requests_passive_review": 198,
+        "requests_proactive": 4,
+        "requests_proactive_pre_verdict": 4,
+        "requests_post_verdict_autonomous": 9,
+        "requests_autonomous_total": 13,
+        "requests_correction_retest": 0,
+        "requests_unknown_attribution": 0,
+        "requests_fast_real_review_retest": 0,
+        "requests_executed": 411,
+        "requests_failed": 0,
+        "requests_unexecuted": 0,
+        "unavailable_tool_requests": 0,
+        "duplicate_calls_skipped_events": 1,
+        "requests_first_call": 200,
+        "overall_changed_first_to_final": 25,
+        "local_changed_first_to_final": 101,
+        "overall_gain_first_to_final": 21,
+        "local_gain_first_to_final": 74,
+        "over_investigation_proxy": 22,
+        "calls_after_both_dimensions_measured_total": 22,
+        "calls_when_local_already_measured_total": 22,
+        "first_verdict_unmeasured_but_definite_n": 56,
+        "first_verdict_before_local_measurement_n": 186,
+        "system_execution_occurred_n": 1,
+        "system_execution_caused_abstention_n": 0,
+        "overall_abstain_n": 16,
+        "local_abstain_n": 41,
+        "overall_active_abstain_n": 16,
+        "local_active_abstain_n": 41,
+        "overall_assessment": {
+          "not_abstained": 184,
+          "reasonable_abstention": 6,
+          "worth_further_investigation": 10
+        },
+        "local_assessment": {
+          "not_abstained": 159,
+          "reasonable_abstention": 31,
+          "worth_further_investigation": 4,
+          "strong_evidence_not_adopted": 6
+        },
+        "overall_conflation_suspected_n": 15,
+        "local_conflation_suspected_n": 33,
+        "overall_conservative_suspected_n": 0,
+        "local_conservative_suspected_n": 31,
+        "actual_trufor_called_n": 200,
+        "actual_pim_called_n": 22,
+        "actual_dual_local_experts_called_n": 22,
+        "shared_cache_both_experts_measured_n": 200,
+        "strong_local_candidate_present_n": 48,
+        "strong_candidate_adopted_n": 31,
+        "strong_candidate_not_adopted_n": 22,
+        "strong_trufor_present_n": 45,
+        "strong_trufor_adopted_n": 31,
+        "strong_pim_present_n": 5,
+        "strong_pim_adopted_n": 0,
+        "dual_same_region_present_n": 8,
+        "dual_same_region_adopted_n": 1,
+        "expert_hit_true_mask_n": 50,
+        "expert_hit_model_not_adopted_n": 21,
+        "local_fp_n": 10,
+        "local_fp_source_categories": {
+          "watermark+natural_structure+low_reliability": 5,
+          "watermark+low_reliability": 4,
+          "natural_structure+low_reliability": 1
+        },
+        "local_fp_source_primary": {
+          "generative_texture": 7,
+          "watermark": 1,
+          "natural_structure": 2
+        },
+        "exclusion_rationale_categories": {
+          "watermark+natural_structure+low_reliability": 3,
+          "natural_structure+low_reliability": 1,
+          "watermark+low_reliability": 5,
+          "other_non_target": 2,
+          "low_reliability": 1,
+          "watermark": 6
+        },
+        "exclusion_rationale_primary": {
+          "natural_structure": 3,
+          "other_non_target": 5,
+          "watermark": 9,
+          "generative_texture": 1
+        },
+        "local_tp_n": 35,
+        "local_fn_n": 19,
+        "local_tn_n": 95,
+        "overall_tp_n": 96,
+        "overall_fp_n": 8,
+        "overall_fn_n": 14,
+        "overall_tn_n": 66,
+        "truth_label_counts": {
+          "Fake": 120,
+          "Real": 80
+        },
+        "truth_local_counts": {
+          "Not tampered": 140,
+          "Tampered": 60
+        },
+        "edited_n": 60,
+        "dataset_counts": {
+          "GenImage": 40,
+          "MNW": 40,
+          "AutoSplice": 40,
+          "Columbia": 40,
+          "EditBench": 40
+        },
+        "requests_total": 411,
+        "feedback_last_check_total": 344,
+        "feedback_validation_total": 0,
+        "feedback_format_total": 9,
+        "feedback_closing_gap_total": 0,
+        "feedback_tool_failure_total": 0,
+        "feedback_evidence_check_total": 6,
+        "feedback_investigation_state_total": 411,
+        "feedback_evidence_interpretation_total": 422,
+        "feedback_unavailable_tool_total": 0,
+        "feedback_duplicate_call_total": 1,
+        "feedback_fast_real_review_total": 0,
+        "feedback_other_total": 6,
+        "first_verdict_global_measured_n": 189,
+        "first_verdict_local_measured_n": 14,
+        "first_verdict_local_uncertain_n": 130,
+        "overall_first_final_transitions": {
+          "Fake->Fake": 86,
+          "Real->Real": 73,
+          "Uncertain->Uncertain": 16,
+          "Uncertain->Real": 7,
+          "Real->Fake": 8,
+          "Uncertain->Fake": 10
+        },
+        "local_first_final_transitions": {
+          "Uncertain->Not tampered": 68,
+          "Tampered->Uncertain": 1,
+          "Uncertain->Uncertain": 37,
+          "Not tampered->Not tampered": 45,
+          "Uncertain->Tampered": 25,
+          "Tampered->Tampered": 17,
+          "Not tampered->Tampered": 3,
+          "Tampered->Not tampered": 1,
+          "Not tampered->Uncertain": 3
+        },
+        "first_verdict_global_unmeasured_n": 11,
+        "abstention_reasonableness_local": {
+          "reasonable_abstention": 31,
+          "worth_further_investigation": 4,
+          "strong_evidence_not_adopted": 6
+        },
+        "abstention_reasonableness_overall": {
+          "reasonable_abstention": 6,
+          "worth_further_investigation": 10
+        },
+        "spatial_finding_codes": {
+          "semantic_expansion_explained": 2,
+          "strong_candidate_not_adopted": 22,
+          "suspected_region_mismatch": 2,
+          "requested_region_mixed_independent_candidates": 1,
+          "requested_region_low_independent_high": 1,
+          "dual_non_strong_same_region_adopted": 1
+        },
+        "spatial_audit_status": {
+          "reasonable_explanation": 2,
+          "suspected_issue": 25,
+          "neutral_fact": 2
+        },
+        "spatial_n_findings": 29,
+        "spatial_images_with_findings": 23,
+        "pim_contribution_categories": {
+          "not_called": 178,
+          "still_unresolved": 15,
+          "repeated_existing_evidence": 7
+        },
+        "pim_called_n": 22,
+        "pim_uncalled_cache_potential": {
+          "cache_high_response_no_mask": 108,
+          "no_high_response": 17,
+          "cache_true_edit_hit": 48,
+          "cache_high_response_not_on_true_edit": 5
+        },
+        "pim_called_cache_potential": {
+          "cache_high_response_no_mask": 13,
+          "cache_true_edit_hit": 4,
+          "no_high_response": 3,
+          "cache_high_response_not_on_true_edit": 2
+        },
+        "pim_called_roles": {
+          "post_verdict_review": 9,
+          "passive_review": 12,
+          "proactive_review": 1
+        },
+        "pim_requested_bbox_n": 2,
+        "audit_notes_n": 0,
+        "record_size_bytes_total": 68956869,
+        "audit_size_bytes_total": 28508153,
+        "record_size_bytes_mean": 344784.3,
+        "audit_size_bytes_mean": 142540.8,
+        "audit_size_ratio_mean": 0.4134,
+        "offline_audit_s_total": 1.19,
+        "offline_audit_s_mean": 0.005952,
+        "source": "sft_data/inference_acceleration_14166_20261221/A/batch*/records.json",
+        "cache_dir": "/root/autodl-tmp/innovation_project/sft_data/five_dataset_200_20261208/cache"
+      }
+    },
+    "supplement_14155": {
+      "n": 8,
+      "summary": {
+        "set": "supplement_14155",
+        "n": 8,
+        "overall_outcome": {
+          "correct": 4,
+          "abstain": 2,
+          "error": 2
+        },
+        "overall_outcome_rates": {
+          "correct": 0.5,
+          "abstain": 0.25,
+          "error": 0.25
+        },
+        "local_outcome": {
+          "abstain": 5,
+          "error": 2,
+          "correct": 1
+        },
+        "local_outcome_rates": {
+          "abstain": 0.625,
+          "error": 0.25,
+          "correct": 0.125
+        },
+        "first_tool": {
+          "probe": 4,
+          "trufor": 4
+        },
+        "halting_reason": {
+          "model_concluded": 8
+        },
+        "global_status_detail": {
+          "measured": 7,
+          "unmeasured": 1
+        },
+        "local_status_detail": {
+          "measured": 8
+        },
+        "first_verdict_attempts": 8,
+        "first_verdict_premature_with_tools_remaining": 4,
+        "final_unfinished_with_tools_remaining": 0,
+        "requests_last_check_triggered": 3,
+        "requests_last_check_retest": 3,
+        "requests_passive_review": 3,
+        "requests_proactive": 9,
+        "requests_proactive_pre_verdict": 9,
+        "requests_post_verdict_autonomous": 3,
+        "requests_autonomous_total": 12,
+        "requests_correction_retest": 0,
+        "requests_unknown_attribution": 0,
+        "requests_fast_real_review_retest": 0,
+        "requests_executed": 23,
+        "requests_failed": 0,
+        "requests_unexecuted": 0,
+        "unavailable_tool_requests": 0,
+        "duplicate_calls_skipped_events": 1,
+        "requests_first_call": 8,
+        "overall_changed_first_to_final": 1,
+        "local_changed_first_to_final": 1,
+        "overall_gain_first_to_final": 0,
+        "local_gain_first_to_final": 0,
+        "over_investigation_proxy": 4,
+        "calls_after_both_dimensions_measured_total": 4,
+        "calls_when_local_already_measured_total": 11,
+        "first_verdict_unmeasured_but_definite_n": 0,
+        "first_verdict_before_local_measurement_n": 3,
+        "system_execution_occurred_n": 0,
+        "system_execution_caused_abstention_n": 0,
+        "overall_abstain_n": 2,
+        "local_abstain_n": 5,
+        "overall_active_abstain_n": 2,
+        "local_active_abstain_n": 5,
+        "overall_assessment": {
+          "not_abstained": 6,
+          "worth_further_investigation": 1,
+          "reasonable_abstention": 1
+        },
+        "local_assessment": {
+          "strong_evidence_not_adopted": 2,
+          "reasonable_abstention": 3,
+          "not_abstained": 3
+        },
+        "overall_conflation_suspected_n": 1,
+        "local_conflation_suspected_n": 2,
+        "overall_conservative_suspected_n": 0,
+        "local_conservative_suspected_n": 3,
+        "actual_trufor_called_n": 8,
+        "actual_pim_called_n": 8,
+        "actual_dual_local_experts_called_n": 8,
+        "shared_cache_both_experts_measured_n": 8,
+        "strong_local_candidate_present_n": 3,
+        "strong_candidate_adopted_n": 1,
+        "strong_candidate_not_adopted_n": 3,
+        "strong_trufor_present_n": 3,
+        "strong_trufor_adopted_n": 1,
+        "strong_pim_present_n": 0,
+        "strong_pim_adopted_n": 0,
+        "dual_same_region_present_n": 4,
+        "dual_same_region_adopted_n": 2,
+        "expert_hit_true_mask_n": 2,
+        "expert_hit_model_not_adopted_n": 1,
+        "local_fp_n": 2,
+        "local_fp_source_categories": {
+          "natural_structure+low_reliability": 1,
+          "low_reliability": 1
+        },
+        "local_fp_source_primary": {
+          "natural_structure": 1,
+          "generative_texture": 1
+        },
+        "exclusion_rationale_categories": {
+          "other_non_target": 2,
+          "low_reliability": 1
+        },
+        "exclusion_rationale_primary": {
+          "generative_texture": 1,
+          "natural_structure": 1,
+          "other_non_target": 1
+        },
+        "local_tp_n": 1,
+        "local_fn_n": 0,
+        "local_tn_n": 0,
+        "overall_tp_n": 4,
+        "overall_fp_n": 2,
+        "overall_fn_n": 0,
+        "overall_tn_n": 0,
+        "truth_label_counts": {
+          "Fake": 5,
+          "Real": 3
+        },
+        "truth_local_counts": {
+          "Not tampered": 6,
+          "Tampered": 2
+        },
+        "edited_n": 2,
+        "dataset_counts": {
+          "GenImage": 4,
+          "AutoSplice": 2,
+          "EditBench": 2
+        },
+        "requests_total": 23,
+        "feedback_last_check_total": 11,
+        "feedback_validation_total": 2,
+        "feedback_format_total": 2,
+        "feedback_closing_gap_total": 0,
+        "feedback_tool_failure_total": 0,
+        "feedback_evidence_check_total": 3,
+        "feedback_investigation_state_total": 0,
+        "feedback_evidence_interpretation_total": 24,
+        "feedback_unavailable_tool_total": 0,
+        "feedback_duplicate_call_total": 1,
+        "feedback_fast_real_review_total": 0,
+        "feedback_other_total": 37,
+        "first_verdict_global_measured_n": 7,
+        "first_verdict_local_measured_n": 5,
+        "first_verdict_local_uncertain_n": 4,
+        "overall_first_final_transitions": {
+          "Fake->Fake": 5,
+          "Uncertain->Uncertain": 2,
+          "Uncertain->Fake": 1
+        },
+        "local_first_final_transitions": {
+          "Uncertain->Uncertain": 4,
+          "Tampered->Tampered": 3,
+          "Tampered->Uncertain": 1
+        },
+        "first_verdict_global_unmeasured_n": 1,
+        "abstention_reasonableness_local": {
+          "strong_evidence_not_adopted": 2,
+          "reasonable_abstention": 3
+        },
+        "abstention_reasonableness_overall": {
+          "worth_further_investigation": 1,
+          "reasonable_abstention": 1
+        },
+        "spatial_finding_codes": {
+          "strong_candidate_not_adopted": 3,
+          "suspected_region_mismatch": 1,
+          "requested_region_low_independent_high": 2,
+          "requested_region_mixed_independent_candidates": 1,
+          "dual_non_strong_same_region_adopted": 1,
+          "semantic_expansion_explained": 1,
+          "low_response_in_claimed_region": 1
+        },
+        "spatial_audit_status": {
+          "suspected_issue": 6,
+          "neutral_fact": 3,
+          "reasonable_explanation": 1
+        },
+        "spatial_n_findings": 10,
+        "spatial_images_with_findings": 5,
+        "pim_contribution_categories": {
+          "still_unresolved": 5,
+          "undetermined": 2,
+          "found_true_edit_region": 1
+        },
+        "pim_called_n": 8,
+        "pim_uncalled_cache_potential": {},
+        "pim_called_cache_potential": {
+          "cache_high_response_no_mask": 6,
+          "cache_true_edit_hit": 1,
+          "cache_high_response_not_on_true_edit": 1
+        },
+        "pim_called_roles": {
+          "post_verdict_review": 3,
+          "proactive_review": 5
+        },
+        "pim_requested_bbox_n": 4,
+        "audit_notes_n": 0,
+        "record_size_bytes_total": 3941279,
+        "audit_size_bytes_total": 1553626,
+        "record_size_bytes_mean": 492659.9,
+        "audit_size_bytes_mean": 194203.2,
+        "audit_size_ratio_mean": 0.3942,
+        "offline_audit_s_total": 0.116,
+        "offline_audit_s_mean": 0.014501,
+        "source": "git 8c09384f:sft_data/deep_dual_investigation_14155_20261219/combined_60/records_60.json"
+      }
+    }
+  },
+  "combined": {
+    "set": "D1_60+A_200",
+    "n": 260,
+    "overall_outcome": {
+      "correct": 211,
+      "abstain": 22,
+      "error": 27
+    },
+    "overall_outcome_rates": {
+      "correct": 0.8115,
+      "abstain": 0.0846,
+      "error": 0.1038
+    },
+    "local_outcome": {
+      "correct": 167,
+      "abstain": 58,
+      "error": 35
+    },
+    "local_outcome_rates": {
+      "correct": 0.6423,
+      "abstain": 0.2231,
+      "error": 0.1346
+    },
+    "first_tool": {
+      "probe": 245,
+      "trufor": 15
+    },
+    "halting_reason": {
+      "model_concluded": 260
+    },
+    "global_status_detail": {
+      "measured": 245,
+      "unmeasured": 15
+    },
+    "local_status_detail": {
+      "measured": 260
+    },
+    "first_verdict_attempts": 260,
+    "first_verdict_premature_with_tools_remaining": 256,
+    "final_unfinished_with_tools_remaining": 0,
+    "requests_last_check_triggered": 258,
+    "requests_last_check_retest": 258,
+    "requests_passive_review": 258,
+    "requests_proactive": 5,
+    "requests_proactive_pre_verdict": 5,
+    "requests_post_verdict_autonomous": 11,
+    "requests_autonomous_total": 16,
+    "requests_correction_retest": 0,
+    "requests_unknown_attribution": 0,
+    "requests_fast_real_review_retest": 0,
+    "requests_executed": 534,
+    "requests_failed": 0,
+    "requests_unexecuted": 0,
+    "unavailable_tool_requests": 0,
+    "duplicate_calls_skipped_events": 1,
+    "requests_first_call": 260,
+    "overall_changed_first_to_final": 28,
+    "local_changed_first_to_final": 127,
+    "overall_gain_first_to_final": 24,
+    "local_gain_first_to_final": 95,
+    "over_investigation_proxy": 29,
+    "calls_after_both_dimensions_measured_total": 29,
+    "calls_when_local_already_measured_total": 29,
+    "first_verdict_unmeasured_but_definite_n": 71,
+    "first_verdict_before_local_measurement_n": 241,
+    "system_execution_occurred_n": 2,
+    "system_execution_caused_abstention_n": 0,
+    "overall_abstain_n": 22,
+    "local_abstain_n": 58,
+    "overall_active_abstain_n": 22,
+    "local_active_abstain_n": 58,
+    "overall_assessment": {
+      "not_abstained": 238,
+      "reasonable_abstention": 10,
+      "worth_further_investigation": 12
+    },
+    "local_assessment": {
+      "not_abstained": 202,
+      "reasonable_abstention": 41,
+      "worth_further_investigation": 8,
+      "strong_evidence_not_adopted": 9
+    },
+    "overall_conflation_suspected_n": 20,
+    "local_conflation_suspected_n": 46,
+    "overall_conservative_suspected_n": 0,
+    "local_conservative_suspected_n": 41,
+    "actual_trufor_called_n": 260,
+    "actual_pim_called_n": 29,
+    "actual_dual_local_experts_called_n": 29,
+    "shared_cache_both_experts_measured_n": 260,
+    "strong_local_candidate_present_n": 64,
+    "strong_candidate_adopted_n": 38,
+    "strong_candidate_not_adopted_n": 32,
+    "strong_trufor_present_n": 61,
+    "strong_trufor_adopted_n": 38,
+    "strong_pim_present_n": 6,
+    "strong_pim_adopted_n": 1,
+    "dual_same_region_present_n": 9,
+    "dual_same_region_adopted_n": 2,
+    "expert_hit_true_mask_n": 65,
+    "expert_hit_model_not_adopted_n": 27,
+    "local_fp_n": 13,
+    "local_fp_source_categories": {
+      "watermark+natural_structure+low_reliability": 7,
+      "natural_structure": 1,
+      "watermark+low_reliability": 4,
+      "natural_structure+low_reliability": 1
+    },
+    "local_fp_source_primary": {
+      "generative_texture": 9,
+      "natural_structure": 3,
+      "watermark": 1
+    },
+    "exclusion_rationale_categories": {
+      "natural_structure+low_reliability": 2,
+      "natural_structure": 1,
+      "watermark+natural_structure+low_reliability": 5,
+      "low_reliability": 3,
+      "watermark+natural_structure": 1,
+      "watermark": 8,
+      "watermark+low_reliability": 6,
+      "other_non_target": 2
+    },
+    "exclusion_rationale_primary": {
+      "generative_texture": 3,
+      "natural_structure": 5,
+      "watermark": 13,
+      "other_non_target": 6,
+      "unexplained_or_vague_exclusion": 1
+    },
+    "local_tp_n": 45,
+    "local_fn_n": 22,
+    "local_tn_n": 122,
+    "overall_tp_n": 127,
+    "overall_fp_n": 10,
+    "overall_fn_n": 17,
+    "overall_tn_n": 84,
+    "truth_label_counts": {
+      "Fake": 156,
+      "Real": 104
+    },
+    "truth_local_counts": {
+      "Not tampered": 182,
+      "Tampered": 78
+    },
+    "edited_n": 78,
+    "dataset_counts": {
+      "GenImage": 52,
+      "MNW": 52,
+      "AutoSplice": 52,
+      "Columbia": 52,
+      "EditBench": 52
+    },
+    "requests_total": 534,
+    "feedback_last_check_total": 441,
+    "feedback_validation_total": 1,
+    "feedback_format_total": 13,
+    "feedback_closing_gap_total": 0,
+    "feedback_tool_failure_total": 0,
+    "feedback_evidence_check_total": 8,
+    "feedback_investigation_state_total": 534,
+    "feedback_evidence_interpretation_total": 549,
+    "feedback_unavailable_tool_total": 0,
+    "feedback_duplicate_call_total": 1,
+    "feedback_fast_real_review_total": 0,
+    "feedback_other_total": 9,
+    "first_verdict_global_measured_n": 245,
+    "first_verdict_local_measured_n": 19,
+    "first_verdict_local_uncertain_n": 170,
+    "overall_first_final_transitions": {
+      "Fake->Fake": 116,
+      "Real->Real": 94,
+      "Uncertain->Uncertain": 22,
+      "Real->Fake": 9,
+      "Uncertain->Fake": 12,
+      "Uncertain->Real": 7
+    },
+    "local_first_final_transitions": {
+      "Uncertain->Not tampered": 84,
+      "Uncertain->Uncertain": 53,
+      "Uncertain->Tampered": 33,
+      "Not tampered->Not tampered": 58,
+      "Tampered->Not tampered": 2,
+      "Tampered->Tampered": 22,
+      "Not tampered->Uncertain": 4,
+      "Tampered->Uncertain": 1,
+      "Not tampered->Tampered": 3
+    },
+    "first_verdict_global_unmeasured_n": 15,
+    "abstention_reasonableness_local": {
+      "reasonable_abstention": 41,
+      "worth_further_investigation": 8,
+      "strong_evidence_not_adopted": 9
+    },
+    "abstention_reasonableness_overall": {
+      "reasonable_abstention": 10,
+      "worth_further_investigation": 12
+    },
+    "spatial_finding_codes": {
+      "strong_candidate_not_adopted": 32,
+      "requested_region_low_independent_high": 2,
+      "suspected_region_mismatch": 3,
+      "semantic_expansion_explained": 2,
+      "requested_region_mixed_independent_candidates": 1,
+      "dual_non_strong_same_region_adopted": 1
+    },
+    "spatial_audit_status": {
+      "suspected_issue": 36,
+      "neutral_fact": 3,
+      "reasonable_explanation": 2
+    },
+    "spatial_n_findings": 41,
+    "spatial_images_with_findings": 35,
+    "pim_contribution_categories": {
+      "not_called": 231,
+      "still_unresolved": 20,
+      "found_true_edit_region": 1,
+      "introduced_new_fp": 1,
+      "repeated_existing_evidence": 7
+    },
+    "pim_called_n": 29,
+    "pim_uncalled_cache_potential": {
+      "cache_high_response_no_mask": 141,
+      "cache_true_edit_hit": 63,
+      "no_high_response": 21,
+      "cache_high_response_not_on_true_edit": 6
+    },
+    "pim_called_cache_potential": {
+      "cache_high_response_no_mask": 18,
+      "cache_true_edit_hit": 6,
+      "no_high_response": 3,
+      "cache_high_response_not_on_true_edit": 2
+    },
+    "pim_called_roles": {
+      "passive_review": 17,
+      "post_verdict_review": 11,
+      "proactive_review": 1
+    },
+    "pim_requested_bbox_n": 3,
+    "audit_notes_n": 0,
+    "record_size_bytes_total": 89523188,
+    "audit_size_bytes_total": 36975082,
+    "record_size_bytes_mean": 344320.0,
+    "audit_size_bytes_mean": 142211.9,
+    "audit_size_ratio_mean": 0.413,
+    "offline_audit_s_total": 1.535,
+    "offline_audit_s_mean": 0.005904
+  },
+  "historical_origin": "git 8c09384f:sft_data/deep_dual_investigation_14155_20261219/combined_60/records_60.json",
+  "pim_weights_sha256": "ee57e86d542f85552f628207c5a3ebc6c723aba30d693d68551ac7bf0a5b6882"
+}

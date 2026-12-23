@@ -1,0 +1,71 @@
+# 2026-12-22T18:36:31 command: /root/miniconda3/bin/python /root/autodl-tmp/innovation_project/scripts/run_fast_batch_c6.py --samples /root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/manifests/samples_batch2.json --out /root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/D_fast/batch2 --probe-cache /root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/expert_measurements/probe_cache.json --cache-dir /root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/cache
+专家设备：trufor_expert=cuda
+专家设备：pim_expert=cuda
+Using Qwen3-VL-8B-Instruct @ 0c351dd0 (GPU)
+  model identity: {'name': 'Qwen3-VL-8B-Instruct', 'checkpoint': 'Qwen/Qwen3-VL-8B-Instruct', 'revision': '0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', 'licence': 'apache-2.0', 'dtype': 'bfloat16', 'inference_mode': 'non-thinking', 'thinking_supported_by_template': None, 'generation': {'temperature': 0.0, 'do_sample': False, 'max_new_tokens': 1024}}
+工具策略：['probe', 'trufor', 'pim']｜请求模式：fast
+[Qwen3VLClient] Loading Qwen/Qwen3-VL-8B-Instruct@0c351dd0 (bfloat16, mode=non-thinking)...
+
+Loading weights:   0%|          | 0/750 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/750 [00:00<01:58,  6.34it/s]
+Loading weights:   0%|          | 2/750 [00:00<01:58,  6.32it/s]
+Loading weights:   2%|▏         | 16/750 [00:00<00:14, 51.19it/s]
+Loading weights:   4%|▎         | 28/750 [00:00<00:10, 71.65it/s]
+Loading weights:   5%|▌         | 39/750 [00:00<00:08, 83.27it/s]
+Loading weights:   8%|▊         | 57/750 [00:00<00:06, 112.51it/s]
+Loading weights:   9%|▉         | 70/750 [00:00<00:06, 111.01it/s]
+Loading weights:  11%|█         | 82/750 [00:00<00:06, 105.05it/s]
+Loading weights:  12%|█▏        | 93/750 [00:01<00:06, 106.27it/s]
+Loading weights:  14%|█▍        | 105/750 [00:01<00:06, 105.28it/s]
+Loading weights:  16%|█▌        | 120/750 [00:01<00:05, 112.47it/s]
+Loading weights:  18%|█▊        | 136/750 [00:01<00:05, 120.03it/s]
+Loading weights:  20%|█▉        | 149/750 [00:01<00:05, 111.89it/s]
+Loading weights:  21%|██▏       | 161/750 [00:01<00:05, 113.39it/s]
+Loading weights:  24%|██▎       | 177/750 [00:01<00:04, 125.71it/s]
+Loading weights:  25%|██▌       | 191/750 [00:01<00:04, 126.20it/s]
+Loading weights:  27%|██▋       | 204/750 [00:02<00:04, 112.17it/s]
+Loading weights:  29%|██▉       | 216/750 [00:02<00:04, 114.18it/s]
+Loading weights:  30%|███       | 228/750 [00:02<00:04, 115.66it/s]
+Loading weights:  32%|███▏      | 241/750 [00:02<00:04, 118.15it/s]
+Loading weights:  34%|███▍      | 258/750 [00:02<00:03, 125.96it/s]
+Loading weights:  36%|███▌      | 271/750 [00:02<00:03, 122.91it/s]
+Loading weights:  38%|███▊      | 285/750 [00:02<00:03, 126.56it/s]
+Loading weights:  40%|████      | 301/750 [00:02<00:03, 130.05it/s]
+Loading weights:  42%|████▏     | 315/750 [00:02<00:03, 115.70it/s]
+Loading weights:  44%|████▍     | 329/750 [00:03<00:03, 119.99it/s]
+Loading weights:  46%|████▌     | 342/750 [00:03<00:03, 118.08it/s]
+Loading weights:  47%|████▋     | 354/750 [00:03<00:03, 116.63it/s]
+Loading weights:  49%|████▉     | 367/750 [00:03<00:03, 117.35it/s]
+Loading weights:  51%|█████     | 379/750 [00:03<00:03, 112.02it/s]
+Loading weights:  52%|█████▏    | 391/750 [00:03<00:03, 113.17it/s]
+Loading weights:  69%|██████▊   | 515/750 [00:03<00:00, 425.27it/s]
+Loading weights:  88%|████████▊ | 659/750 [00:03<00:00, 710.63it/s]
+Loading weights:  99%|█████████▉| 743/750 [00:03<00:00, 743.52it/s]
+Loading weights: 100%|██████████| 750/750 [00:03<00:00, 191.48it/s]
+[Qwen3VLClient] Loaded in 8.6s｜峰值显存 17.53 GB｜thinking 模板支持：False
+[1/25] 1002b0012ba52394e29a Uncertain/None calls=['probe'] turns=2 elapsed=76.493s
+[6/25] 4cbee47a39f11ffe90c9 Fake/None calls=['probe'] turns=2 elapsed=91.896s
+[5/25] c82379f6d02bbe1e8471 Real/None calls=['probe', 'trufor'] turns=4 elapsed=120.749s
+[8/25] 11875088637fdf1f488b Fake/None calls=['probe'] turns=2 elapsed=28.867s
+[2/25] f71fdad79074fe38c525 Fake/None calls=['probe', 'trufor'] turns=4 elapsed=129.719s
+[3/25] c3af008e4d83967d724b Fake/None calls=['probe', 'trufor'] turns=4 elapsed=157.534s
+[4/25] 3ec3e624d6466fdbb052 Real/None calls=['probe', 'trufor'] turns=4 elapsed=157.542s
+[11/25] 9160511fbf1d8b879e2e Fake/None calls=['probe', 'trufor'] turns=4 elapsed=105.603s
+[9/25] b045ba65a07af2c85940 Fake/None calls=['probe', 'trufor'] turns=4 elapsed=114.591s
+[10/25] dafe4755258675806829 Real/None calls=['probe', 'trufor'] turns=4 elapsed=114.604s
+[7/25] 1dcc59f630a123e8cc3a Real/None calls=['probe', 'trufor'] turns=5 elapsed=170.437s
+[12/25] a0ed14a375e5ab35ca6a Real/None calls=['probe', 'trufor', 'pim'] turns=5 elapsed=118.239s
+[16/25] 70706d647efa67fa45d8 Fake/None calls=['probe'] turns=2 elapsed=58.478s
+[13/25] 3f79aa1d2cc7ed010c26 Real/None calls=['probe', 'trufor', 'pim'] turns=5 elapsed=147.631s
+[20/25] 932c46ed28c751e3cfcb Fake/None calls=['probe'] turns=2 elapsed=40.161s
+[18/25] cf8089733cded955a642 Real/None calls=['probe', 'trufor'] turns=4 elapsed=113.143s
+[15/25] 2c17a92a54bfd5adbe2b Uncertain/None calls=['probe', 'trufor', 'pim'] turns=5 elapsed=176.715s
+[17/25] b705aa632ad2f04c3d70 Real/None calls=['probe', 'trufor'] turns=4 elapsed=165.249s
+[14/25] de90d02a19f54e8973cd Real/None calls=['probe', 'trufor'] turns=5 elapsed=176.837s
+[19/25] a72379f4e2e7f79ce0bb Real/None calls=['probe', 'trufor', 'pim'] turns=5 elapsed=141.421s
+[22/25] 81500121f77e9da1c737 Fake/None calls=['probe'] turns=2 elapsed=65.146s
+[21/25] fa1c3daa14eb8bf03d22 Real/None calls=['probe', 'trufor'] turns=4 elapsed=108.758s
+[25/25] f1cb0849858f1f0b17c2 Real/None calls=['probe', 'trufor', 'pim'] turns=5 elapsed=90.017s
+[24/25] 29c72fd862efb275688f Real/None calls=['probe', 'trufor', 'pim'] turns=5 elapsed=90.091s
+[23/25] 1feeab705e89f06968c9 Real/None calls=['probe', 'trufor', 'pim'] turns=5 elapsed=90.179s
+done: /root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/D_fast/batch2 records=25 failures=0 wall=511.268s

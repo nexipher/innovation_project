@@ -1,0 +1,127 @@
+{
+  "schema": "eval30_standardized_run_config_14173/1",
+  "experiment": "§14.173 standardized eval30 six-group evaluation + merged80 analysis",
+  "branch": "codex/deep-investigation-audit",
+  "standard_input": {
+    "module": "utils/standard_eval_input.py",
+    "max_long_side": 2048,
+    "max_pixels": 2359296,
+    "scale_formula": "min(1, 2048/max(W,H), sqrt(2359296/(W*H)))",
+    "resize_algorithm": "LANCZOS",
+    "jpeg_quality": 95,
+    "jpeg_subsampling": 2,
+    "mask_resize": "NEAREST",
+    "no_upscale": true,
+    "sample_id_rule": "sha256(standardized_jpeg_bytes)[:20]"
+  },
+  "datasets": {
+    "original_eval30": "dataset/eval30/ (preserved unchanged)",
+    "standardized_eval30": "dataset/eval30_standardized/ (30 images/masks; 14 resized, 16 byte-identical)",
+    "standardized_eval80": "dataset/eval80_standardized/ (pilot50 50 unchanged + eval30 standardized 30)",
+    "original_pilot50": "dataset/pilot50/ (preserved unchanged)",
+    "source_archives": [
+      "dataset/AIForge/AIForge-Doc-v2.0.2.zip",
+      "dataset/FFHQ-FM/test_jpg.zip",
+      "dataset/FFHQ-FM/test_jpg_dm.zip",
+      "dataset/FFHQ-FM/Test_jpg_v0.csv",
+      "dataset/FFHQ-FM/Test_jpg_dm_v0.csv"
+    ]
+  },
+  "mapping": {
+    "standardization_map": "sft_data/eval30_standardized_14173_20261222/manifests/standardization_map.json",
+    "standardization_manifest": "sft_data/eval30_standardized_14173_20261222/manifests/standardization_manifest.json",
+    "n_resized": 14,
+    "n_unchanged": 16,
+    "old_to_new": {
+      "bce101d0b203d10c67f1": "bce101d0b203d10c67f1",
+      "21c4c985d98c2851e44f": "21c4c985d98c2851e44f",
+      "0807d738da1ef524d098": "c5f20f1171d3afa380fa",
+      "a43fdb61d60f33b5fe9f": "18fcfac2160b17ed493b",
+      "8fa83521e324c35ba147": "8fa83521e324c35ba147",
+      "aca5867711c1dec32640": "46335ce8308880218dd4",
+      "d65c4d2827e6735fec67": "d65c4d2827e6735fec67",
+      "b0b0e12a9c309b4da2cd": "b0b0e12a9c309b4da2cd",
+      "8f4d24a2978eca6e9c6c": "8f4d24a2978eca6e9c6c",
+      "e362d5d8d331a83013e3": "1a4ee05b9cc22fbf8fff",
+      "f67a1fc2ee27715f9f9e": "9e3ab58244bd73a87b74",
+      "779d011aa66b4a08b65e": "779d011aa66b4a08b65e",
+      "a73698a76310ecbdbf9c": "a91357475026afe0e455",
+      "e84a05f71de3d35bdc8e": "e84a05f71de3d35bdc8e",
+      "9b01b82a9ae23a2dae71": "9b01b82a9ae23a2dae71",
+      "035e251a8a022218f77b": "035e251a8a022218f77b",
+      "7a272a2256dbb7023fdc": "7a272a2256dbb7023fdc",
+      "6deb96b199114f169385": "e080ddef06c0fe14d121",
+      "9d623479d6c5992b473a": "9d623479d6c5992b473a",
+      "d63c8cc7cb09a772fc2c": "d63c8cc7cb09a772fc2c",
+      "6b5f716f0f8469e5b9a8": "6fcecabaa185200b3473",
+      "06c381c972dc8ad6b199": "784c2b3d6420bf6a386a",
+      "ba1554363982663d0959": "ba1554363982663d0959",
+      "3c8f31eb3b9336ae10e0": "3c8f31eb3b9336ae10e0",
+      "4ddad265038c40e53e1a": "5756d305c231a1ebd53b",
+      "0820429bb41b77ca91d4": "d168df28f01ea874bfac",
+      "a5c194ff51080bf0c0c5": "aee3ab1c4f96ea266021",
+      "a0ff29a41d3dca78d2d9": "26d2a7d1e34b48afe9fc",
+      "bb29d2110f918ca9a06d": "bb29d2110f918ca9a06d",
+      "95fa4e4facc825f7c7f7": "93dbae41f4867c44aeab"
+    }
+  },
+  "manifests": {
+    "samples_30": "sft_data/eval30_standardized_14173_20261222/manifests/samples_30.json",
+    "samples_batch1": "sft_data/eval30_standardized_14173_20261222/manifests/samples_batch1.json",
+    "samples_batch2": "sft_data/eval30_standardized_14173_20261222/manifests/samples_batch2.json",
+    "samples_preflight4": "sft_data/eval30_standardized_14173_20261222/manifests/samples_preflight4.json",
+    "truth_30": "sft_data/eval30_standardized_14173_20261222/manifests/truth_30.json",
+    "truth_30_sha256": "2810ab8393c497b2d87baa87d1bf83e745c8d67d8cc128e40b5c44655501eac8"
+  },
+  "execution_order": [
+    "A_PROBE",
+    "B_TruFor",
+    "C_PIM",
+    "F_CATNet",
+    "D_fast_batch_c6",
+    "E_deep_vllm_d"
+  ],
+  "batches": {
+    "batch1_n": 15,
+    "batch2_n": 15,
+    "order_preserved": true
+  },
+  "expert_settings": {
+    "A": "existing PROBE-DINOv2 threshold0.5",
+    "B": "existing TruFor official test.py; model/threshold unchanged",
+    "C": "existing PIM internal512x512; no image-level score",
+    "F": "official CAT-Net CAT_full_v2.pth.tar IJCV; RGB+DCTvol+qtable actual JPEG DCT; no Agent tool pool",
+    "D": "fast_batch_c6 shared_batch c6 (same §14.171 actual config)",
+    "E": "deep_vllm_d: vLLM0.35 c4 PrefixCache on Batch Invariance on FLASH_ATTN Qwen3-VL-8B-Instruct revision 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b BF16 greedy non-thinking"
+  },
+  "cache": {
+    "new_expert_cache": "sft_data/eval30_standardized_14173_20261222/cache/ (30 TruFor + 30 PIM npz; probe_cache 30)",
+    "reuse_scope": "Agent D/E reuse only new30 A/B/C cache; old50 results loaded offline from §14.171/§14.172; no re-run",
+    "catnet_agent_tool": false
+  },
+  "prevalidation": {
+    "original_ids": [
+      "f67a1fc2ee27715f9f9e",
+      "e362d5d8d331a83013e3",
+      "0807d738da1ef524d098",
+      "aca5867711c1dec32640"
+    ],
+    "new_ids": [
+      "9e3ab58244bd73a87b74",
+      "1a4ee05b9cc22fbf8fff",
+      "c5f20f1171d3afa380fa",
+      "46335ce8308880218dd4"
+    ],
+    "snapshot_dir": "sft_data/eval30_standardized_14173_20261222/preflight/"
+  },
+  "old_results_reused": {
+    "pilot50": "sft_data/pilot50_cross_domain_14171_20261222/",
+    "catnet_pilot50": "sft_data/catnet_pilot50_14172_20261222/",
+    "unstandardized_eval30_partial": "sft_data/eval30_cross_domain_14173_20261222/ (preserved; A30 old, B batch1 OOM error)"
+  },
+  "packages": {
+    "eval30_standardized_zip": "sft_data/eval30_standardized_14173_20261222/eval30_standardized_14173.zip",
+    "eval80_standardized_zip": "sft_data/eval30_standardized_14173_20261222/eval80_standardized_14173.zip",
+    "workbench_zip": "sft_data/eval30_standardized_14173_20261222/eval80_workbench_14173.zip"
+  }
+}

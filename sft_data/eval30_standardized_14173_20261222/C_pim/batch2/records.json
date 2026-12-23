@@ -1,0 +1,4013 @@
+[
+  {
+    "group": "C_pim",
+    "sample_id": "035e251a8a022218f77b",
+    "batch": 2,
+    "order": 16,
+    "path": "dataset/eval30_standardized/images/035e251a8a022218f77b.jpg",
+    "image_sha256": "372fe5b4397cd9634dcd527a7844a38703f12e31046777d94a17260eaf8c6e7e",
+    "image_size": [
+      788,
+      985
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.9843137264251709,
+        "anomaly_mean": 0.06332141906023026,
+        "high_response_fraction": 0.04250946945296194,
+        "anomaly_peak_normalized_1000": [
+          379,
+          511
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          27,
+          312,
+          445,
+          743
+        ],
+        "region_normalized_1000": [
+          34,
+          317,
+          565,
+          754
+        ],
+        "pim_high_fraction": 0.1831447951242798,
+        "pim_peak": 0.9843137264251709,
+        "pim_mean": 0.18004566734360697,
+        "pim_high_response_fraction_global": 0.04250946945296194,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 32995,
+        "pim_high_response_bbox_normalized_1000": [
+          58,
+          336,
+          541,
+          735
+        ],
+        "pim_high_response_bbox_pixels": [
+          46,
+          331,
+          426,
+          724
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.04250946945296194,
+          "high_pixels": 32995,
+          "peak": 0.9843137264251709
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.018574299775825195,
+          "high_pixels": 14417,
+          "peak": 0.9843137264251709
+        },
+        "0.9": {
+          "has_high": true,
+          "high_fraction": 0.011907031874049834,
+          "high_pixels": 9242,
+          "peak": 0.9843137264251709
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            367,
+            457,
+            541,
+            587
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.884298,
+          "area_fraction": 0.017626,
+          "high_response_pixels": 13681,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.117402,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.884298,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-df76211b52",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            58,
+            336,
+            202,
+            735
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.621164,
+          "area_fraction": 0.024883,
+          "high_response_pixels": 19314,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.097985,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.621164,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-df76211b52",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/df76211b52e5376702392c37/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/035e251a8a022218f77b__pim_response.png",
+      "cache_key": "df76211b52e5376702392c37",
+      "elapsed_s": 4.3365,
+      "timings_delta": [
+        {
+          "key": "df76211b52e5376702392c37",
+          "elapsed_s": 4.332
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "7a272a2256dbb7023fdc",
+    "batch": 2,
+    "order": 17,
+    "path": "dataset/eval30_standardized/images/7a272a2256dbb7023fdc.jpg",
+    "image_sha256": "ba8a74be3dd1749e77f9b6beafc767fe2db9bf510662e76b9ff79082594155a2",
+    "image_size": [
+      1000,
+      750
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.9490196108818054,
+        "anomaly_mean": 0.11767026782035828,
+        "high_response_fraction": 0.09394533333333334,
+        "anomaly_peak_normalized_1000": [
+          43,
+          724
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          11,
+          122,
+          467,
+          750
+        ],
+        "region_normalized_1000": [
+          11,
+          163,
+          467,
+          1000
+        ],
+        "pim_high_fraction": 0.24604355235221811,
+        "pim_peak": 0.9490196108818054,
+        "pim_mean": 0.2614878167274011,
+        "pim_high_response_fraction_global": 0.09394533333333334,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 70459,
+        "pim_high_response_bbox_normalized_1000": [
+          32,
+          191,
+          446,
+          1000
+        ],
+        "pim_high_response_bbox_pixels": [
+          32,
+          143,
+          446,
+          750
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.09394533333333334,
+          "high_pixels": 70459,
+          "peak": 0.9490196108818054
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.028117333333333334,
+          "high_pixels": 21088,
+          "peak": 0.9490196108818054
+        },
+        "0.9": {
+          "has_high": true,
+          "high_fraction": 0.006406666666666666,
+          "high_pixels": 4805,
+          "peak": 0.9490196108818054
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            32,
+            369,
+            132,
+            1000
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.795076,
+          "area_fraction": 0.03796,
+          "high_response_pixels": 28470,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.154907,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.795076,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-145026b6c5",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            204,
+            191,
+            446,
+            569
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.577432,
+          "area_fraction": 0.055985,
+          "high_response_pixels": 41989,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.136627,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.577432,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-145026b6c5",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/145026b6c5a8aa888edeeb47/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/7a272a2256dbb7023fdc__pim_response.png",
+      "cache_key": "145026b6c5a8aa888edeeb47",
+      "elapsed_s": 0.1239,
+      "timings_delta": [
+        {
+          "key": "145026b6c5a8aa888edeeb47",
+          "elapsed_s": 0.118
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "e080ddef06c0fe14d121",
+    "batch": 2,
+    "order": 18,
+    "path": "dataset/eval30_standardized/images/e080ddef06c0fe14d121.jpg",
+    "image_sha256": "d47e91c08c8082ae162504cb780c56fc3f5e048a28987395facb1d3c75fb1a2a",
+    "image_size": [
+      1827,
+      1291
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.8823529481887817,
+        "anomaly_mean": 0.1608911007642746,
+        "high_response_fraction": 0.031408975531414696,
+        "anomaly_peak_normalized_1000": [
+          934,
+          793
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          634,
+          91,
+          1778,
+          1246
+        ],
+        "region_normalized_1000": [
+          347,
+          70,
+          973,
+          965
+        ],
+        "pim_high_fraction": 0.05606741743105379,
+        "pim_peak": 0.8823529481887817,
+        "pim_mean": 0.23168058910539419,
+        "pim_high_response_fraction_global": 0.031408975531414696,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 74083,
+        "pim_high_response_bbox_normalized_1000": [
+          375,
+          111,
+          945,
+          925
+        ],
+        "pim_high_response_bbox_pixels": [
+          686,
+          143,
+          1726,
+          1194
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.031408975531414696,
+          "high_pixels": 74083,
+          "peak": 0.8823529481887817
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.0028121935491256253,
+          "high_pixels": 6633,
+          "peak": 0.8823529481887817
+        },
+        "0.9": {
+          "has_high": false,
+          "high_fraction": 0.0,
+          "high_pixels": 0,
+          "peak": 0.8823529481887817
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            760,
+            657,
+            945,
+            925
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.634377,
+          "area_fraction": 0.022288,
+          "high_response_pixels": 52569,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.094707,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.634377,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-af8177642a",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            390,
+            192,
+            472,
+            342
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.522925,
+          "area_fraction": 0.006477,
+          "high_response_pixels": 15277,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.042085,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.522925,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-af8177642a",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            631,
+            791,
+            679,
+            845
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.513946,
+          "area_fraction": 0.001875,
+          "high_response_pixels": 4422,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.022253,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.513946,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-af8177642a",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            929,
+            186,
+            939,
+            271
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.535546,
+          "area_fraction": 0.000416,
+          "high_response_pixels": 982,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.010927,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.535546,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-af8177642a",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            900,
+            112,
+            918,
+            125
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.552541,
+          "area_fraction": 0.00015,
+          "high_response_pixels": 353,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.00676,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.552541,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-af8177642a",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/af8177642ab497dde597eea5/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/e080ddef06c0fe14d121__pim_response.png",
+      "cache_key": "af8177642ab497dde597eea5",
+      "elapsed_s": 0.2834,
+      "timings_delta": [
+        {
+          "key": "af8177642ab497dde597eea5",
+          "elapsed_s": 0.264
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "9d623479d6c5992b473a",
+    "batch": 2,
+    "order": 19,
+    "path": "dataset/eval30_standardized/images/9d623479d6c5992b473a.jpg",
+    "image_sha256": "aa48209946c458ee5e1eb329714b3222f6e7c0988f15a4641763edfe8acda520",
+    "image_size": [
+      495,
+      743
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.9960784316062927,
+        "anomaly_mean": 0.18916748464107513,
+        "high_response_fraction": 0.18404502630612993,
+        "anomaly_peak_normalized_1000": [
+          117,
+          918
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          0,
+          11,
+          405,
+          743
+        ],
+        "region_normalized_1000": [
+          0,
+          15,
+          818,
+          1000
+        ],
+        "pim_high_fraction": 0.22832422586520948,
+        "pim_peak": 0.9960784316062927,
+        "pim_mean": 0.2257425245013336,
+        "pim_high_response_fraction_global": 0.18404502630612993,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 67689,
+        "pim_high_response_bbox_normalized_1000": [
+          0,
+          40,
+          780,
+          1000
+        ],
+        "pim_high_response_bbox_pixels": [
+          0,
+          30,
+          386,
+          743
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.18404502630612993,
+          "high_pixels": 67689,
+          "peak": 0.9960784316062927
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.07486982884021914,
+          "high_pixels": 27536,
+          "peak": 0.9960784316062927
+        },
+        "0.9": {
+          "has_high": true,
+          "high_fraction": 0.06017918077137458,
+          "high_pixels": 22133,
+          "peak": 0.9960784316062927
+        }
+      },
+      "strong_candidate": true,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            0,
+            721,
+            491,
+            1000
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.906257,
+          "area_fraction": 0.086659,
+          "high_response_pixels": 31872,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.266784,
+          "strong_candidate": true,
+          "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.906257,
+              "reliability": null,
+              "strong_candidate": true,
+              "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-d908e8b599",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            168,
+            46,
+            780,
+            380
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.582119,
+          "area_fraction": 0.095181,
+          "high_response_pixels": 35006,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.179592,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.582119,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-d908e8b599",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            659,
+            432,
+            727,
+            466
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.568501,
+          "area_fraction": 0.001267,
+          "high_response_pixels": 466,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.020236,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.568501,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-d908e8b599",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            709,
+            40,
+            745,
+            61
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.571202,
+          "area_fraction": 0.000443,
+          "high_response_pixels": 163,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.012025,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.571202,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-d908e8b599",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            554,
+            409,
+            574,
+            420
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.540015,
+          "area_fraction": 0.000147,
+          "high_response_pixels": 54,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.006543,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.540015,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-d908e8b599",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/d908e8b599ce8473fee40467/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/9d623479d6c5992b473a__pim_response.png",
+      "cache_key": "d908e8b599ce8473fee40467",
+      "elapsed_s": 0.0897,
+      "timings_delta": [
+        {
+          "key": "d908e8b599ce8473fee40467",
+          "elapsed_s": 0.086
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "d63c8cc7cb09a772fc2c",
+    "batch": 2,
+    "order": 20,
+    "path": "dataset/eval30_standardized/images/d63c8cc7cb09a772fc2c.jpg",
+    "image_sha256": "12bbf4a43e8305893540538e53082cdf38b8130e7b090431cfba3adf9d04d0da",
+    "image_size": [
+      1779,
+      591
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.7686274647712708,
+        "anomaly_mean": 0.09428577125072479,
+        "high_response_fraction": 0.04378683817312146,
+        "anomaly_peak_normalized_1000": [
+          691,
+          824
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          338,
+          63,
+          1573,
+          543
+        ],
+        "region_normalized_1000": [
+          190,
+          107,
+          884,
+          919
+        ],
+        "pim_high_fraction": 0.07766025641025641,
+        "pim_peak": 0.7686274647712708,
+        "pim_mean": 0.14311620242198975,
+        "pim_high_response_fraction_global": 0.04378683817312146,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 46037,
+        "pim_high_response_bbox_normalized_1000": [
+          202,
+          144,
+          872,
+          882
+        ],
+        "pim_high_response_bbox_pixels": [
+          360,
+          85,
+          1551,
+          521
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.04378683817312146,
+          "high_pixels": 46037,
+          "peak": 0.7686274647712708
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.0005659180379478956,
+          "high_pixels": 595,
+          "peak": 0.7686274647712708
+        },
+        "0.9": {
+          "has_high": false,
+          "high_fraction": 0.0,
+          "high_pixels": 0,
+          "peak": 0.7686274647712708
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            647,
+            481,
+            872,
+            882
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.586733,
+          "area_fraction": 0.033378,
+          "high_response_pixels": 35093,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.107194,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.586733,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-5c041422da",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            213,
+            144,
+            282,
+            247
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.550909,
+          "area_fraction": 0.004239,
+          "high_response_pixels": 4457,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.035869,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.550909,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-5c041422da",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            202,
+            271,
+            273,
+            333
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.520825,
+          "area_fraction": 0.002893,
+          "high_response_pixels": 3042,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.028015,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.520825,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-5c041422da",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            216,
+            328,
+            279,
+            398
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.51908,
+          "area_fraction": 0.002394,
+          "high_response_pixels": 2517,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.025398,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.51908,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-5c041422da",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            286,
+            306,
+            302,
+            384
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.554796,
+          "area_fraction": 0.000883,
+          "high_response_pixels": 928,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.016483,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.554796,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-5c041422da",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/5c041422da18898c78ff1296/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/d63c8cc7cb09a772fc2c__pim_response.png",
+      "cache_key": "5c041422da18898c78ff1296",
+      "elapsed_s": 0.1659,
+      "timings_delta": [
+        {
+          "key": "5c041422da18898c78ff1296",
+          "elapsed_s": 0.158
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "6fcecabaa185200b3473",
+    "batch": 2,
+    "order": 21,
+    "path": "dataset/eval30_standardized/images/6fcecabaa185200b3473.jpg",
+    "image_sha256": "f335861920da956b9fc336e83bf66db915994e4d9f0cdfa535065e09a314b5cd",
+    "image_size": [
+      1884,
+      1252
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.9333333373069763,
+        "anomaly_mean": 0.2694483995437622,
+        "high_response_fraction": 0.3005886971503768,
+        "anomaly_peak_normalized_1000": [
+          676,
+          856
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          0,
+          0,
+          1884,
+          1252
+        ],
+        "region_normalized_1000": [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        "pim_high_fraction": 0.3005886971503768,
+        "pim_peak": 0.9333333373069763,
+        "pim_mean": 0.2694484078827329,
+        "pim_high_response_fraction_global": 0.3005886971503768,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 709019,
+        "pim_high_response_bbox_normalized_1000": [
+          27,
+          10,
+          1000,
+          1000
+        ],
+        "pim_high_response_bbox_pixels": [
+          50,
+          13,
+          1884,
+          1252
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.3005886971503768,
+          "high_pixels": 709019,
+          "peak": 0.9333333373069763
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.021865227949505843,
+          "high_pixels": 51575,
+          "peak": 0.9333333373069763
+        },
+        "0.9": {
+          "has_high": true,
+          "high_fraction": 0.0020815951378007503,
+          "high_pixels": 4910,
+          "peak": 0.9333333373069763
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            29,
+            422,
+            600,
+            1000
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.603013,
+          "area_fraction": 0.223403,
+          "high_response_pixels": 526955,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.285017,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.603013,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-4a8ab66188",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            616,
+            641,
+            963,
+            1000
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.671785,
+          "area_fraction": 0.053889,
+          "high_response_pixels": 127111,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.155948,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.671785,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-4a8ab66188",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            863,
+            10,
+            993,
+            288
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.607707,
+          "area_fraction": 0.018628,
+          "high_response_pixels": 43938,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.082941,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.607707,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-4a8ab66188",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            866,
+            311,
+            902,
+            395
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.686646,
+          "area_fraction": 0.002232,
+          "high_response_pixels": 5265,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.032441,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.686646,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-4a8ab66188",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            973,
+            784,
+            1000,
+            846
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.520683,
+          "area_fraction": 0.001365,
+          "high_response_pixels": 3220,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.019238,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.520683,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-4a8ab66188",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/4a8ab661888e0b875fad51a1/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/6fcecabaa185200b3473__pim_response.png",
+      "cache_key": "4a8ab661888e0b875fad51a1",
+      "elapsed_s": 0.2931,
+      "timings_delta": [
+        {
+          "key": "4a8ab661888e0b875fad51a1",
+          "elapsed_s": 0.268
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "784c2b3d6420bf6a386a",
+    "batch": 2,
+    "order": 22,
+    "path": "dataset/eval30_standardized/images/784c2b3d6420bf6a386a.jpg",
+    "image_sha256": "94100809c16553086454d27d0fee67ca6adad1ce6f84fe695fa7473aa178da85",
+    "image_size": [
+      1637,
+      1441
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.9960784316062927,
+        "anomaly_mean": 0.46733835339546204,
+        "high_response_fraction": 0.4674013540959686,
+        "anomaly_peak_normalized_1000": [
+          165,
+          448
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          172,
+          68,
+          1637,
+          1327
+        ],
+        "region_normalized_1000": [
+          105,
+          47,
+          1000,
+          921
+        ],
+        "pim_high_fraction": 0.5977770970514006,
+        "pim_peak": 0.9960784316062927,
+        "pim_mean": 0.5973160495769829,
+        "pim_high_response_fraction_global": 0.4674013540959686,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 1102561,
+        "pim_high_response_bbox_normalized_1000": [
+          140,
+          87,
+          984,
+          881
+        ],
+        "pim_high_response_bbox_pixels": [
+          229,
+          125,
+          1611,
+          1270
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.4674013540959686,
+          "high_pixels": 1102561,
+          "peak": 0.9960784316062927
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.43640492649804974,
+          "high_pixels": 1029443,
+          "peak": 0.9960784316062927
+        },
+        "0.9": {
+          "has_high": true,
+          "high_fraction": 0.40833653748733,
+          "high_pixels": 963232,
+          "peak": 0.9960784316062927
+        }
+      },
+      "strong_candidate": true,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            140,
+            87,
+            894,
+            854
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.953156,
+          "area_fraction": 0.466062,
+          "high_response_pixels": 1099402,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.650708,
+          "strong_candidate": true,
+          "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.953156,
+              "reliability": null,
+              "strong_candidate": true,
+              "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-8ef67a7f86",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            737,
+            856,
+            787,
+            881
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.5924,
+          "area_fraction": 0.000635,
+          "high_response_pixels": 1498,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.014928,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.5924,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-8ef67a7f86",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            266,
+            769,
+            286,
+            817
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.605922,
+          "area_fraction": 0.000525,
+          "high_response_pixels": 1239,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.013887,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.605922,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-8ef67a7f86",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            965,
+            814,
+            984,
+            826
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.557231,
+          "area_fraction": 0.000153,
+          "high_response_pixels": 362,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.006903,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.557231,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-8ef67a7f86",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            386,
+            833,
+            390,
+            841
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.523013,
+          "area_fraction": 1.6e-05,
+          "high_response_pixels": 38,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.002099,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.523013,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-8ef67a7f86",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/8ef67a7f865196e9b2588a8c/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/784c2b3d6420bf6a386a__pim_response.png",
+      "cache_key": "8ef67a7f865196e9b2588a8c",
+      "elapsed_s": 0.2651,
+      "timings_delta": [
+        {
+          "key": "8ef67a7f865196e9b2588a8c",
+          "elapsed_s": 0.241
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "ba1554363982663d0959",
+    "batch": 2,
+    "order": 23,
+    "path": "dataset/eval30_standardized/images/ba1554363982663d0959.jpg",
+    "image_sha256": "f0fe134edaf5c3b84ebb4745e1acc40f977677dd1fd5cf7c2d2d356ce6d23f6c",
+    "image_size": [
+      1448,
+      698
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.8313725590705872,
+        "anomaly_mean": 0.277673602104187,
+        "high_response_fraction": 0.22227378144342952,
+        "anomaly_peak_normalized_1000": [
+          777,
+          723
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          234,
+          146,
+          1390,
+          678
+        ],
+        "region_normalized_1000": [
+          162,
+          209,
+          960,
+          971
+        ],
+        "pim_high_fraction": 0.3652941826885553,
+        "pim_peak": 0.8313725590705872,
+        "pim_mean": 0.3963183885330109,
+        "pim_high_response_fraction_global": 0.22227378144342952,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 224653,
+        "pim_high_response_bbox_normalized_1000": [
+          178,
+          244,
+          943,
+          937
+        ],
+        "pim_high_response_bbox_pixels": [
+          258,
+          170,
+          1366,
+          654
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.22227378144342952,
+          "high_pixels": 224653,
+          "peak": 0.8313725590705872
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.010841947790846776,
+          "high_pixels": 10958,
+          "peak": 0.8313725590705872
+        },
+        "0.9": {
+          "has_high": false,
+          "high_fraction": 0.0,
+          "high_pixels": 0,
+          "peak": 0.8313725590705872
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            381,
+            256,
+            943,
+            937
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.615336,
+          "area_fraction": 0.214777,
+          "high_response_pixels": 217076,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.285172,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.615336,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-f828b8ebf6",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            203,
+            458,
+            285,
+            639
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.513412,
+          "area_fraction": 0.005203,
+          "high_response_pixels": 5259,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.037034,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.513412,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-f828b8ebf6",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            178,
+            348,
+            226,
+            413
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.515854,
+          "area_fraction": 0.001945,
+          "high_response_pixels": 1966,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.022751,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.515854,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-f828b8ebf6",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            367,
+            623,
+            376,
+            669
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.509804,
+          "area_fraction": 0.000249,
+          "high_response_pixels": 252,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.00805,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.509804,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-f828b8ebf6",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            806,
+            244,
+            811,
+            262
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.51269,
+          "area_fraction": 5.2e-05,
+          "high_response_pixels": 53,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.003713,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.51269,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-f828b8ebf6",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/f828b8ebf66a6f3e6c7af08c/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/ba1554363982663d0959__pim_response.png",
+      "cache_key": "f828b8ebf66a6f3e6c7af08c",
+      "elapsed_s": 0.1578,
+      "timings_delta": [
+        {
+          "key": "f828b8ebf66a6f3e6c7af08c",
+          "elapsed_s": 0.149
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "3c8f31eb3b9336ae10e0",
+    "batch": 2,
+    "order": 24,
+    "path": "dataset/eval30_standardized/images/3c8f31eb3b9336ae10e0.jpg",
+    "image_sha256": "63b56617531423f4748f0fe003b43810a85a31abe4da407ae378978c9cc356b2",
+    "image_size": [
+      1448,
+      698
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.8392156958580017,
+        "anomaly_mean": 0.28620684146881104,
+        "high_response_fraction": 0.23313749624024444,
+        "anomaly_peak_normalized_1000": [
+          777,
+          723
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          259,
+          145,
+          1391,
+          678
+        ],
+        "region_normalized_1000": [
+          179,
+          208,
+          961,
+          971
+        ],
+        "pim_high_fraction": 0.39053726158354274,
+        "pim_peak": 0.8392156958580017,
+        "pim_mean": 0.41169924727072665,
+        "pim_high_response_fraction_global": 0.23313749624024444,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 235633,
+        "pim_high_response_bbox_normalized_1000": [
+          195,
+          242,
+          944,
+          937
+        ],
+        "pim_high_response_bbox_pixels": [
+          283,
+          169,
+          1367,
+          654
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.23313749624024444,
+          "high_pixels": 235633,
+          "peak": 0.8392156958580017
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.01738491190299039,
+          "high_pixels": 17571,
+          "peak": 0.8392156958580017
+        },
+        "0.9": {
+          "has_high": false,
+          "high_fraction": 0.0,
+          "high_pixels": 0,
+          "peak": 0.8392156958580017
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            381,
+            255,
+            944,
+            937
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.625524,
+          "area_fraction": 0.227512,
+          "high_response_pixels": 229947,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.298363,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.625524,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-ce11284dfa",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            209,
+            499,
+            279,
+            639
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.512464,
+          "area_fraction": 0.003524,
+          "high_response_pixels": 3562,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.030423,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.512464,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-ce11284dfa",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            735,
+            248,
+            758,
+            289
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.509357,
+          "area_fraction": 0.000738,
+          "high_response_pixels": 746,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.013838,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.509357,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-ce11284dfa",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            220,
+            447,
+            244,
+            480
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.506812,
+          "area_fraction": 0.000442,
+          "high_response_pixels": 447,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.010658,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.506812,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-ce11284dfa",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            195,
+            377,
+            220,
+            405
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.506346,
+          "area_fraction": 0.000419,
+          "high_response_pixels": 423,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.010359,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.506346,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-ce11284dfa",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/ce11284dfa621a1dfc2dd05a/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/3c8f31eb3b9336ae10e0__pim_response.png",
+      "cache_key": "ce11284dfa621a1dfc2dd05a",
+      "elapsed_s": 0.1637,
+      "timings_delta": [
+        {
+          "key": "ce11284dfa621a1dfc2dd05a",
+          "elapsed_s": 0.155
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "5756d305c231a1ebd53b",
+    "batch": 2,
+    "order": 25,
+    "path": "dataset/eval30_standardized/images/5756d305c231a1ebd53b.jpg",
+    "image_sha256": "7266f478bb767bc53d3e3cffcfb99463ba3b41b7e95b3cc18f39da7f914dc522",
+    "image_size": [
+      1787,
+      1320
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.9764705896377563,
+        "anomaly_mean": 0.0940757766366005,
+        "high_response_fraction": 0.09733894626172186,
+        "anomaly_peak_normalized_1000": [
+          688,
+          934
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          933,
+          856,
+          1787,
+          1320
+        ],
+        "region_normalized_1000": [
+          522,
+          648,
+          1000,
+          1000
+        ],
+        "pim_high_fraction": 0.5794410684002261,
+        "pim_peak": 0.9764705896377563,
+        "pim_mean": 0.5453594445885224,
+        "pim_high_response_fraction_global": 0.09733894626172186,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 229607,
+        "pim_high_response_bbox_normalized_1000": [
+          534,
+          665,
+          1000,
+          1000
+        ],
+        "pim_high_response_bbox_pixels": [
+          955,
+          878,
+          1787,
+          1320
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.09733894626172186,
+          "high_pixels": 229607,
+          "peak": 0.9764705896377563
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.06800969968289498,
+          "high_pixels": 160424,
+          "peak": 0.9764705896377563
+        },
+        "0.9": {
+          "has_high": true,
+          "high_fraction": 0.040505078767529804,
+          "high_pixels": 95545,
+          "peak": 0.9764705896377563
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            534,
+            665,
+            1000,
+            1000
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.821255,
+          "area_fraction": 0.097339,
+          "high_response_pixels": 229607,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.256225,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.821255,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-b5d5617938",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/b5d5617938d2ca10b9622635/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/5756d305c231a1ebd53b__pim_response.png",
+      "cache_key": "b5d5617938d2ca10b9622635",
+      "elapsed_s": 0.2422,
+      "timings_delta": [
+        {
+          "key": "b5d5617938d2ca10b9622635",
+          "elapsed_s": 0.22
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "d168df28f01ea874bfac",
+    "batch": 2,
+    "order": 26,
+    "path": "dataset/eval30_standardized/images/d168df28f01ea874bfac.jpg",
+    "image_sha256": "72334a6c119b1a675f74ccbe5725c2ab68e429860db097f30d4e4242987911ad",
+    "image_size": [
+      1253,
+      1882
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.9882352948188782,
+        "anomaly_mean": 0.1560158133506775,
+        "high_response_fraction": 0.13798509507044943,
+        "anomaly_peak_normalized_1000": [
+          128,
+          543
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          67,
+          253,
+          1253,
+          1251
+        ],
+        "region_normalized_1000": [
+          53,
+          134,
+          1000,
+          665
+        ],
+        "pim_high_fraction": 0.2749081637135992,
+        "pim_peak": 0.9882352948188782,
+        "pim_mean": 0.30031478533877287,
+        "pim_high_response_fraction_global": 0.13798509507044943,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 325389,
+        "pim_high_response_bbox_normalized_1000": [
+          89,
+          158,
+          1000,
+          641
+        ],
+        "pim_high_response_bbox_pixels": [
+          112,
+          298,
+          1253,
+          1206
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.13798509507044943,
+          "high_pixels": 325389,
+          "peak": 0.9882352948188782
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.11513197232062815,
+          "high_pixels": 271498,
+          "peak": 0.9882352948188782
+        },
+        "0.9": {
+          "has_high": true,
+          "high_fraction": 0.08215097792927155,
+          "high_pixels": 193724,
+          "peak": 0.9882352948188782
+        }
+      },
+      "strong_candidate": true,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            89,
+            353,
+            681,
+            601
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.903899,
+          "area_fraction": 0.112737,
+          "high_response_pixels": 265850,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.303496,
+          "strong_candidate": true,
+          "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.903899,
+              "reliability": null,
+              "strong_candidate": true,
+              "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-615cc9dd2c",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            828,
+            308,
+            1000,
+            507
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.694374,
+          "area_fraction": 0.023737,
+          "high_response_pixels": 55976,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.106982,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.694374,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-615cc9dd2c",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            952,
+            581,
+            980,
+            608
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.538128,
+          "area_fraction": 0.000636,
+          "high_response_pixels": 1500,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.013572,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.538128,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-615cc9dd2c",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            957,
+            617,
+            984,
+            641
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.552608,
+          "area_fraction": 0.000505,
+          "high_response_pixels": 1190,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.012414,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.552608,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-615cc9dd2c",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            765,
+            216,
+            803,
+            227
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.533425,
+          "area_fraction": 0.000254,
+          "high_response_pixels": 600,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.008509,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.533425,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-615cc9dd2c",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/615cc9dd2c04bb8920704e06/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/d168df28f01ea874bfac__pim_response.png",
+      "cache_key": "615cc9dd2c04bb8920704e06",
+      "elapsed_s": 0.2485,
+      "timings_delta": [
+        {
+          "key": "615cc9dd2c04bb8920704e06",
+          "elapsed_s": 0.229
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "aee3ab1c4f96ea266021",
+    "batch": 2,
+    "order": 27,
+    "path": "dataset/eval30_standardized/images/aee3ab1c4f96ea266021.jpg",
+    "image_sha256": "e908d46f089f7deb4a840a3ef6d60f56ac36234b45bbbf6ad7bc2e8da99e375e",
+    "image_size": [
+      1239,
+      1904
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.9960784316062927,
+        "anomaly_mean": 0.15548674762248993,
+        "high_response_fraction": 0.1633568681709972,
+        "anomaly_peak_normalized_1000": [
+          728,
+          792
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          0,
+          466,
+          1239,
+          1904
+        ],
+        "region_normalized_1000": [
+          0,
+          245,
+          1000,
+          1000
+        ],
+        "pim_high_fraction": 0.2162944902625721,
+        "pim_peak": 0.9960784316062927,
+        "pim_mean": 0.2053642667887517,
+        "pim_high_response_fraction_global": 0.1633568681709972,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 385368,
+        "pim_high_response_bbox_normalized_1000": [
+          40,
+          276,
+          1000,
+          1000
+        ],
+        "pim_high_response_bbox_pixels": [
+          49,
+          526,
+          1239,
+          1904
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.1633568681709972,
+          "high_pixels": 385368,
+          "peak": 0.9960784316062927
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.10343162688804336,
+          "high_pixels": 244001,
+          "peak": 0.9960784316062927
+        },
+        "0.9": {
+          "has_high": true,
+          "high_fraction": 0.054647282641870305,
+          "high_pixels": 128916,
+          "peak": 0.9960784316062927
+        }
+      },
+      "strong_candidate": true,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            40,
+            276,
+            505,
+            803
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.747984,
+          "area_fraction": 0.099131,
+          "high_response_pixels": 233855,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.235503,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.747984,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-6fefc3ed75",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            615,
+            716,
+            1000,
+            1000
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.901141,
+          "area_fraction": 0.059905,
+          "high_response_pixels": 141319,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.220559,
+          "strong_candidate": true,
+          "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.901141,
+              "reliability": null,
+              "strong_candidate": true,
+              "strength_basis": "PIM 区域响应达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-6fefc3ed75",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            443,
+            726,
+            578,
+            778
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.640715,
+          "area_fraction": 0.004019,
+          "high_response_pixels": 9482,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.040621,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.640715,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-6fefc3ed75",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            291,
+            362,
+            320,
+            389
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.562693,
+          "area_fraction": 0.000269,
+          "high_response_pixels": 635,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.009232,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.562693,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-6fefc3ed75",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            477,
+            705,
+            488,
+            709
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.513726,
+          "area_fraction": 2.2e-05,
+          "high_response_pixels": 53,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.002435,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.513726,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-6fefc3ed75",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/6fefc3ed7525cc34b2f095ce/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/aee3ab1c4f96ea266021__pim_response.png",
+      "cache_key": "6fefc3ed7525cc34b2f095ce",
+      "elapsed_s": 0.26,
+      "timings_delta": [
+        {
+          "key": "6fefc3ed7525cc34b2f095ce",
+          "elapsed_s": 0.241
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "26d2a7d1e34b48afe9fc",
+    "batch": 2,
+    "order": 28,
+    "path": "dataset/eval30_standardized/images/26d2a7d1e34b48afe9fc.jpg",
+    "image_sha256": "ddbbcc4bbc779fa065c7724f29fbba642bc2d9a79bde2c722d81a4cfca873e2c",
+    "image_size": [
+      1881,
+      1254
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.9921568632125854,
+        "anomaly_mean": 0.21380417048931122,
+        "high_response_fraction": 0.21623902925841984,
+        "anomaly_peak_normalized_1000": [
+          313,
+          395
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          97,
+          292,
+          1881,
+          1038
+        ],
+        "region_normalized_1000": [
+          52,
+          233,
+          1000,
+          828
+        ],
+        "pim_high_fraction": 0.38325403647555273,
+        "pim_peak": 0.9921568632125854,
+        "pim_mean": 0.37490267181906717,
+        "pim_high_response_fraction_global": 0.21623902925841984,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 510059,
+        "pim_high_response_bbox_normalized_1000": [
+          70,
+          260,
+          1000,
+          801
+        ],
+        "pim_high_response_bbox_pixels": [
+          131,
+          326,
+          1881,
+          1004
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.21623902925841984,
+          "high_pixels": 510059,
+          "peak": 0.9921568632125854
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.16216093614733756,
+          "high_pixels": 382501,
+          "peak": 0.9921568632125854
+        },
+        "0.9": {
+          "has_high": true,
+          "high_fraction": 0.08379734557019876,
+          "high_pixels": 197659,
+          "peak": 0.9921568632125854
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            115,
+            260,
+            536,
+            801
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.874981,
+          "area_fraction": 0.177876,
+          "high_response_pixels": 419570,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.369027,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.874981,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-27c30e8c80",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            774,
+            486,
+            1000,
+            702
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.653594,
+          "area_fraction": 0.035416,
+          "high_response_pixels": 83539,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.123001,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.653594,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-27c30e8c80",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            791,
+            311,
+            834,
+            398
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.628488,
+          "area_fraction": 0.002516,
+          "high_response_pixels": 5935,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.031526,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.628488,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-27c30e8c80",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            70,
+            615,
+            77,
+            695
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.535108,
+          "area_fraction": 0.000259,
+          "high_response_pixels": 612,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.008619,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.535108,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-27c30e8c80",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            72,
+            587,
+            82,
+            612
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.540416,
+          "area_fraction": 0.000151,
+          "high_response_pixels": 356,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.006639,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.540416,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-27c30e8c80",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/27c30e8c802513f8014c6202/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/26d2a7d1e34b48afe9fc__pim_response.png",
+      "cache_key": "27c30e8c802513f8014c6202",
+      "elapsed_s": 0.263,
+      "timings_delta": [
+        {
+          "key": "27c30e8c802513f8014c6202",
+          "elapsed_s": 0.243
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "bb29d2110f918ca9a06d",
+    "batch": 2,
+    "order": 29,
+    "path": "dataset/eval30_standardized/images/bb29d2110f918ca9a06d.jpg",
+    "image_sha256": "7556e01ea90b5c4ba199ddb9e8032827dbb2125ea0d308af998cad447b70446c",
+    "image_size": [
+      1000,
+      750
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.9490196108818054,
+        "anomaly_mean": 0.1120581328868866,
+        "high_response_fraction": 0.08883733333333334,
+        "anomaly_peak_normalized_1000": [
+          43,
+          724
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          12,
+          113,
+          462,
+          750
+        ],
+        "region_normalized_1000": [
+          12,
+          151,
+          462,
+          1000
+        ],
+        "pim_high_fraction": 0.23243676957962672,
+        "pim_peak": 0.9490196108818054,
+        "pim_mean": 0.24812777002457384,
+        "pim_high_response_fraction_global": 0.08883733333333334,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 66628,
+        "pim_high_response_bbox_normalized_1000": [
+          32,
+          177,
+          442,
+          1000
+        ],
+        "pim_high_response_bbox_pixels": [
+          32,
+          133,
+          442,
+          750
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.08883733333333334,
+          "high_pixels": 66628,
+          "peak": 0.9490196108818054
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.028598666666666668,
+          "high_pixels": 21449,
+          "peak": 0.9490196108818054
+        },
+        "0.9": {
+          "has_high": true,
+          "high_fraction": 0.008465333333333333,
+          "high_pixels": 6349,
+          "peak": 0.9490196108818054
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            32,
+            371,
+            132,
+            1000
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.801858,
+          "area_fraction": 0.038679,
+          "high_response_pixels": 29009,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.157701,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.801858,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-4de249d0b0",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            230,
+            177,
+            439,
+            541
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.594727,
+          "area_fraction": 0.050132,
+          "high_response_pixels": 37599,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.13316,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.594727,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-4de249d0b0",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            417,
+            551,
+            419,
+            559
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.501961,
+          "area_fraction": 1.3e-05,
+          "high_response_pixels": 10,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.001833,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.501961,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-4de249d0b0",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            437,
+            500,
+            442,
+            505
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.501961,
+          "area_fraction": 1.3e-05,
+          "high_response_pixels": 10,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.001833,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.501961,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-4de249d0b0",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/4de249d0b0f19afc85e680ef/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/bb29d2110f918ca9a06d__pim_response.png",
+      "cache_key": "4de249d0b0f19afc85e680ef",
+      "elapsed_s": 0.1252,
+      "timings_delta": [
+        {
+          "key": "4de249d0b0f19afc85e680ef",
+          "elapsed_s": 0.119
+        }
+      ]
+    }
+  },
+  {
+    "group": "C_pim",
+    "sample_id": "93dbae41f4867c44aeab",
+    "batch": 2,
+    "order": 30,
+    "path": "dataset/eval30_standardized/images/93dbae41f4867c44aeab.jpg",
+    "image_sha256": "49e8730bbd7fd4cd1176500a791c34f5c24500ebfbdf4874fcf6db1619d9c567",
+    "image_size": [
+      1827,
+      1291
+    ],
+    "pim": {
+      "has_image_level_score": false,
+      "raw_metric": null,
+      "threshold": 0.5,
+      "has_high_response": true,
+      "stats": {
+        "anomaly_peak": 0.8823529481887817,
+        "anomaly_mean": 0.16195853054523468,
+        "high_response_fraction": 0.03184312089464471,
+        "anomaly_peak_normalized_1000": [
+          934,
+          793
+        ]
+      },
+      "region_summary": {
+        "summary_kind": "pim_region",
+        "region_source": "expert_high_response",
+        "selection_source": "anomaly_region",
+        "requested_region_normalized_1000": null,
+        "region_pixels": [
+          630,
+          91,
+          1778,
+          1246
+        ],
+        "region_normalized_1000": [
+          345,
+          70,
+          973,
+          965
+        ],
+        "pim_high_fraction": 0.05664434288127668,
+        "pim_peak": 0.8823529481887817,
+        "pim_mean": 0.23309954875100297,
+        "pim_high_response_fraction_global": 0.03184312089464471,
+        "high_response_threshold": 0.5,
+        "has_significant_high_response": true,
+        "high_response_pixels": 75107,
+        "pim_high_response_bbox_normalized_1000": [
+          373,
+          111,
+          945,
+          925
+        ],
+        "pim_high_response_bbox_pixels": [
+          682,
+          143,
+          1726,
+          1194
+        ],
+        "pim_high_response_source": "anomaly_region",
+        "pim_high_inside_requested_fraction": 1.0,
+        "pim_high_response_overlaps_requested": true,
+        "note": "PIM has no image-level score or confidence map. No model bbox was supplied: the selected region is PIM's own high-response region (or the peak-context fallback when there is no high response). `pim_high_response_bbox_normalized_1000` is where the PIM map actually responds and may lie outside that requested bbox. The response is a candidate, not proof; judge it against the original content."
+      },
+      "threshold_diagnostics": {
+        "0.5": {
+          "has_high": true,
+          "high_fraction": 0.03184312089464471,
+          "high_pixels": 75107,
+          "peak": 0.8823529481887817
+        },
+        "0.75": {
+          "has_high": true,
+          "high_fraction": 0.0028232167712388873,
+          "high_pixels": 6659,
+          "peak": 0.8823529481887817
+        },
+        "0.9": {
+          "has_high": false,
+          "high_fraction": 0.0,
+          "high_pixels": 0,
+          "peak": 0.8823529481887817
+        }
+      },
+      "strong_candidate": false,
+      "candidates": [
+        {
+          "candidate_id": "c1",
+          "bbox_normalized_1000": [
+            759,
+            657,
+            945,
+            925
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.634348,
+          "area_fraction": 0.022361,
+          "high_response_pixels": 52743,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.094859,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.634348,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-84cec9ebb8",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c2",
+          "bbox_normalized_1000": [
+            390,
+            191,
+            473,
+            342
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.524192,
+          "area_fraction": 0.006665,
+          "high_response_pixels": 15721,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.042795,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.524192,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-84cec9ebb8",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c3",
+          "bbox_normalized_1000": [
+            630,
+            791,
+            680,
+            847
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.514398,
+          "area_fraction": 0.001979,
+          "high_response_pixels": 4668,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.022884,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.514398,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-84cec9ebb8",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c4",
+          "bbox_normalized_1000": [
+            929,
+            186,
+            939,
+            271
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.535641,
+          "area_fraction": 0.000419,
+          "high_response_pixels": 989,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.010968,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.535641,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-84cec9ebb8",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "candidate_id": "c5",
+          "bbox_normalized_1000": [
+            900,
+            112,
+            918,
+            125
+          ],
+          "bbox_pixels": null,
+          "sources": [
+            "pim"
+          ],
+          "mean_response": 0.552523,
+          "area_fraction": 0.000151,
+          "high_response_pixels": 356,
+          "reliability": null,
+          "reliability_source": null,
+          "rank_score": 0.006788,
+          "strong_candidate": false,
+          "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "strong_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+          "per_source": {
+            "pim": {
+              "source": "pim",
+              "mean_response": 0.552523,
+              "reliability": null,
+              "strong_candidate": false,
+              "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+            }
+          },
+          "aligned_evidence": [
+            {
+              "expert": "pim",
+              "evidence_id": "E-pim-84cec9ebb8",
+              "panels": "PIM anomaly map"
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "map_cache_path": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache/pim_raw/84cec9ebb82a917dbb0a604f/map.npz",
+      "response_map_png": "sft_data/eval30_standardized_14173_20261222/C_pim/batch2/maps/93dbae41f4867c44aeab__pim_response.png",
+      "cache_key": "84cec9ebb82a917dbb0a604f",
+      "elapsed_s": 0.2784,
+      "timings_delta": [
+        {
+          "key": "84cec9ebb82a917dbb0a604f",
+          "elapsed_s": 0.26
+        }
+      ]
+    }
+  }
+]

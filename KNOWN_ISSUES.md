@@ -1294,3 +1294,139 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 ### AH.4 §14.169 合入 main 记录（2026-12-22）
 - `codex/deep-final-validation-budget @ 97428706` 已合并到 main（merge commit `6f293dee`），分支保留；复用 §14.169 验证，合并后复核相关测试 42 passed、全量 2017 passed/6 skipped/2 warnings/84.98s（无新评测）。
 - 保留问题：Glide 冲突样本（真值 Fake/Not tampered）修复后总体 Fake 正确、局部仍 Tampered 误报；逻辑一致性门禁不代表局部事实校准，留待后续证据采纳优化/SFT。
+
+## AI. §14.170 独立调查状态只读迁移、Uncertain 原因细分与空间证据事实审计（2026-12-22，分支 `codex/deep-investigation-audit`，未合 main）
+
+> 本轮只读审计，未改模型/工具/裁决，审计字段不进入 prompt/控制器决策；基于 D1 60 + A 200 + §14.155 历史8焦点样本离线验证；未 GPU/新评测/SFT。
+
+### AI.1 本轮已验证
+- 两目标状态（overall_truth/local_editing）按真实对话顺序恢复，4可观测状态 + `evidence_sufficiency=unknown` 分离；10原因码+5上层类别+细分亚原因；空间角色/候选归属/请求区测量/bbox关系/语义扩展/强候选未采纳/双非强/疑似区域错位均为 `audit_only`。
+- 回放一致性 0 差异，audit_notes=0，conversation 无审计字段，PIM reliability 无伪造；离线成本 ~7ms/图，审计体积约 +140KB/图（+41%原 record，D1+A 合计 36.6MB，未来建议紧凑存储）；专项8 passed、全量 pytest 2025 passed/6 skipped（基线2017+新增8）。
+- 核心规模：D1/A 总体正确 49/60、162/200，局部 37/60、130/200；首调 TruFor 的 15/260 全部从未测 PROBE 即结案（D1 1 FP，历史 9e37 双错）；局部弃权 17/60、41/200 全为模型主动且已测量，剩余 PIM 可用 13/17、28/41；未编辑局部弃权 12/42、35/140；过度保守疑似 10/17、31/41；实际 PIM 调用仅 7/60、22/200（共享缓存双专家齐备却非实际调用）；未调用真编辑缓存命中 63/70（仅潜在）；当前空间 finding 41（疑点36/fact3/explained2，无 clear_fact_error），历史补充10 finding 验证混引能力。
+
+### AI.2 保留问题清单（按影响样本/效果/成本，完整见 REPORT §8）
+- **A 确定性工程**：A1 first_tool=TruFor 跳过 PROBE 导致 15/260 全局未测结案（高效果/低成本，优先）；A2 审计字段体积重复 +140KB/图；A3 41/58局部弃权仍留 PIM 可用未调用；A4 格式重试30图最终全恢复；A5 系统执行异常发生2图但导致弃权0（保持审计只记录）。
+- **B Prompt/证据投递**：B1 局部弃权过度保守/存在性混淆（58弃权、41保守、47未编辑；高影响）；B2 PIM 定向复核（29实际调用 unresolved20/repeated7/found1/newFP1；未调用真编辑缓存命中63/70；需反事实与门槛）；B3 强候选未采纳32（watermark15/natural6/other6/generative3/vague2；仅2命中真值mask；11真编辑未采纳）；B4 空间引用混用（请求区≠独立候选、双非强同区、疑似区错位；当前41 finding、历史026/67476/9e37）；B5 总体PROBE中档/视觉冲突总体弃权22。
+- **C SFT**：C1 局部无证据仍Uncertain/拒绝结案校准；C2 强证据采纳/排除不稳定（局部FP13、强未采纳32）；C3 PIM高响应误用（Glide FP、PIM强候选0/5采纳A）。
+- **D 专家能力**：D1 TruFor生成纹理/水印/自然热区FP（局部FP13）；D2 真编辑定位命中83.3%但最终定位仅50%；D3 PROBE中档/整体FP。
+- **E 合理不确定性（保留）**：E1 真歧义局部（高响应中等可靠性/自然边界）保留Uncertain；E2 总体PROBE中间档/冲突保留Uncertain，不可一刀切压成确定标签。
+
+### AI.3 后续（仅记录/不实施）
+按 REPORT §9 排序：首调/全局测量门禁 → 可见调查状态/结案依据（prompt 先行、再 SFT）→ PIM定向自主复核（带反事实）→ 空间引用可见事实 → SFT难例/专家校准。模型可见状态设计（白名单紧凑状态块、默认关闭、A/B评测、不注入真值/原始审计JSON）见 REPORT §10；本轮未实现。
+
+## AJ. §14.171 数据准备与 §14.170 审计归因修复（2026-12-22，分支 `codex/deep-investigation-audit`，未合 main）
+
+### AJ.1 数据集准备与库存（当前持有子集，不代表官方全量）
+- SHA256SUMS 5 zip 全部通过；pilot50.zip SHA256 符合；解压后 `/root/autodl-tmp` 可用约26G（88%），新增数据/上传zip/校验文件/pilot50 已加入 `.gitignore`（不跟踪）。
+- 新增库存：FakeFlickr 1000独立source/3000基础图/6000编辑图/23 TAR/3000掩码/6000配对；DocTamper LMDB Testing30000+SCD18000+FCD2000=50000图-掩码对；OpenForensics Val 7308图/15345人脸标注（Fake10563,Real4782; 7299图含Fake,9仅Real）；CORD Parquet100图无掩码无真值（仅观察）；COVERAGE 100对TIFF(200图)+300掩码+4 MAT；pilot50 50图(46计分+4 CORD观察)31掩码, 2×25批。完整清单见 `sft_data/pilot50_cross_domain_14171_20261222/DATASET_INVENTORY.md`。
+- 未抽取正式新200图；原始数据保留原格式/压缩包不删不改。
+
+### AJ.2 审计归因修复
+- 修复常规状态提示含“结案前检查”被误判 `closing_gap_feedback` 导致普通专家被动归因；修复 PIM role 与普通 trigger 口径不一致；区分常规状态/证据解释提示/LAST CHECK/标签一致性/格式/工具失败/不可用/重复/真实 closing_gap；请求区分 executed/failed/unexecuted/duplicate_skipped/unavailable；忽略 planning/reasoning 内说明性 call 标签。
+- D1/A 重新统计：first/pre-autonomous/last_check/post-autonomous/correction/unknown D1 60/1/60/2/0/0、A 200/4/198/9/0/0；closing_gap误判123/411→0；PIM roles D1 passive5/post_verdict2，A passive12/proactive1/post_verdict9；旧报告“主动补测0”矛盾消除。专项12 passed；未改模型行为/策略/阈值。
+
+## AK. §14.171 pilot50 跨域五组泛化摸底（2026-12-22，分支 `codex/deep-investigation-audit`，未合 main）
+
+> 本轮保持鉴伪策略/提示词/专家阈值/模型权重/控制器逻辑不变；50图匿名推理（46计分+4 CORD观察），A/B/C/D/E顺序完成，0运行失败；主指标分母46、编辑图分母31，样本量小，结论仅作方向性。
+
+### AK.1 主要实测结果
+- **总体（46）**：A Acc .413/BA .625/Fake R .250；D Acc .565/BA .722/Fake R .444；E Acc .500/BA .644/Fake R .389；三组 Real FP 0/10（E 1弃权）、Fake F1 .400/.615/.560；始终判Fake基线 Acc .783（三组均低于基线），D快判综合最佳且比E快2.10×、显存36.4 vs 49.1GB。
+- **局部（46）**：B Acc .587/P .875/R .452/F1 .596（编辑检出14/31、未编辑FP2/15）；E Acc .457/P1.0/R .258/F1 .410（编辑检出8/31、未编辑FP0/15、弃权10）；E局部精确但漏检/弃权多。
+- **定位（31编辑）**：B/C hit21/31(.677)，E hit8/31(.258)（非空8张IoU/.覆盖 .666/.811）；mask_kind text B3/C4/E0，face_region B7/C7/E4，forged B4/C4/E2，request B7/C6/E2。PIM未编辑高响应0.5/0.9阈值=15/15、8/15，不可独立裁决。
+- **专项**：FF G flux_1_dev PROBE 0/3 vs sd3.5 2/2；COVERAGE刚性缩放/平移专家强响应被E采纳，旋转/自由/复合失败或弃权；OpenForensics B8/8检出、E仅4/8（强证据被自然外观覆盖）；DocTamper B1/8、E/D0/8；CORD 4/4隐私打码引发B 3/4强Tampered、PIM4/4≈.996，E仅2/4提及隐私且仍把099/082判Tampered。
+- **错误/证据采纳**：E实际投递强候选10图采纳6未采纳4；已投递命中8图未空间采纳8；E首verdict早于局部测量46/46（D45/46），LAST CHECK补测52次（50 TruFor+2 PIM）；E未调用PIM潜在命中21/30编辑图、D18/24；总体Uncertain8/局部10均主动、系统失败0；局部worth6/reasonable2/strong_evidence_not_adopted2；E总体vsA挽回5/引入0，D挽回7/引入0，E局部vsB挽回3/引入2。
+
+### AK.2 问题清单 A–E 与优先级
+| 编号 | 类别 | 问题 | 证据/分母 | 优先级 | 后续（仅建议，不本轮实施） |
+|---|---|---|---|---|---|
+| AK-A1 | 工程/调查时机 | 首 verdict 早于局部测量，依赖 LAST CHECK 补测 | E46/46、D45/46；E补测52次、轮次4.82、成本2.1× | 高 | 首 verdict 前最少局部测量时机约束或更早补测；保留模型自主权 |
+| AK-A2 | 工程/证据投递 | 强候选空间采纳不足/已投递命中未落地 | 强候选10图采纳6未4；命中8图未空间采纳；空间finding E15/D23 | 高 | 窄化强候选冲突解释/采纳检验，审计回放对照，避免宽规则放大FP |
+| AK-A3 | 工程/PIM | PIM潜在覆盖高但误响应高；补测命中低 | E潜在21/30、D18/24；D调用14命中2、E调用2命中0；C未编辑0.5阈值15/15 | 中高 | PIM价值门控/定向触发，避免无条件调用 |
+| AK-B1 | 提示/证据组织 | MLLM以“自然外观”覆盖TruFor强证据 | OpenForensics E4/8；6fb强候选.918/.844仍判Real | 高 | 强化强候选优先级与具体结构反证要求（prompt/证据组织优先） |
+| AK-B2 | 提示/合理性 | 局部Uncertain过度保守/原因集中 | 局部Uncertain10；worth6、strong未采纳2、conservative2 | 高 | 弃权校准，区分真不足与强证据未采纳 |
+| AK-C1 | 模型/SFT | 跨域证据采纳、报告具体引用、隐私打码识别不一致 | OF4失败；DocTamper E提文字但0/8；CORD E仅2/4提隐私 | 中（SFT后续） | 先修控制器/提示并扩大跨域轨迹，不本轮SFT |
+| AK-D1 | 专家能力 | DocTamper小文字/数字编辑不可用 | B1/8、C hit4/8、E/D0/8 | 高 | 文档/小文字专家或高分辨率裁剪+OCR/版式一致性 |
+| AK-D2 | 专家能力 | 复制移动非刚性/复合变换响应弱或偏移 | COVERAGE T5 E2/5；89/17/87失败或弃权 | 中高 | 复制源-目标匹配/多尺度 copy-move 专家 |
+| AK-D3 | 专家能力 | PROBE生成器偏置/真实底图编辑失效 | G flux0/3；T组 A3/26 | 中 | 跨生成器校准/不单独用PROBE决定总体Real |
+| AK-D4 | 专家能力 | 人脸专门专家边际收益低于采纳修复 | OF B8/8定位7/8，E失败多为不采纳 | 中低（条件性） | 仅在逐脸判定需求时加人脸检测/对齐/区域提示 |
+| AK-E1 | 策略/类别边界 | 隐私打码/遮挡被判篡改 | CORD 4/4可见打码；B3/4强Tampered、PIM4/4高响应；E099/082 Tampered | 中 | 增加隐私遮挡类别/规则，报告显式解释，不计主指标 |
+
+### AK.3 限制与待复核
+- pilot50为新增数据集剩余池独立抽取的小样本，非官方全量；各数据集n=8–20，单图变化可致数个百分点波动；未做重复运行方差估计。
+- 掩码语义不同（request/face_region/forged/text），定位按既有bbox-mask IoU口径；OpenForensics fake/real人脸高响应由标注bbox近似；E vLLM峰值49.1GB接近48GB卡上限，正式更大批量需重评显存/并发。
+- 本轮未接入新专家、未SFT、未使用正式新200、未合并main；依据七问结论：下一轮优先局部证据采纳 > 合理弃权 > 调查时机/PIM门控 > 专家能力（文档>复制移动>人脸）> SFT。等待用户复核。
+
+## AL. §14.172 CAT-Net 独立部署与 Pilot50 对照（2026-12-22，分支 `codex/deep-investigation-audit`，未合 main）
+
+> CAT-Net（官方 IJCV `CAT_full_v2.pth.tar`，RGB+DCT 双流/真实 JPEG DCT+qtable，不重编码）作为独立第三位局部专家在 §14.171 Pilot50 上离线对照 TruFor/PIM；不接入 Agent、不改现有专家/策略/权重、不 SFT、不合 main。主指标46张（编辑31/未编辑15），CORD4仅观察。
+
+### AL.1 主要结果
+- **总体（阈值0.5）**：编辑 hit TruFor 21/31(67.7%)、PIM 21/31(67.7%)、CAT 10/31(32.3%)；macro像素IoU/F1：TruFor .339/.399、PIM .217/.284、CAT .224/.242；micro F1：.504/.414/.310；bbox IoU：.377/.350/.637；未编辑any-high：TruFor 15/15、PIM 15/15、CAT 5/15（高响应面积4.0%/6.8%/0.4%，峰值均值.900/.873/.341）。CAT阈值0.5/0.75/0.9 hit 10/9/9，未编辑any-high 5/3/1。
+- **分数据集**：CAT vs TruFor/PIM编辑hit：COVERAGE 3/5 vs 4/5/4/5；DocTamper 1/8 vs 3/8/4/8；FakeFlickr 0/10 vs 7/10/6/10；OpenForensics 6/8 vs 7/8/7/8。CAT像素F1：COVERAGE .549（>TruFor .523/PIM .370）、OF .582（>PIM .573<TruFor .898）、FakeFlickr0、DocTamper .014。
+- **互补性（编辑31，bbox IoU≥0.1）**：现有TruFor∪PIM hit 23/31=74.2%，加入CAT 24/31=77.4%（仅+1张/+3.2pp，OpenForensics 49e74a2806为TruFor/PIM均漏检而CAT命中，像素IoU .926/F1 .961；OF 7→8/8，其余无新增）。现有至少一位命中而CAT漏检14张（其中TruFor+PIM均命中而CAT漏10张）；三者均命中9；三者均失败7（FakeFlickr3+DocTamper Testing4）。命中组合 BC-10/B--2/-C-2/--K1。
+- **未编辑误响应**：图像级CAT独有any-high 0/15（因TruFor/PIM已全部15/15高响应）；像素级CAT在5张未编辑图有现有并集外新增高响应像素（FakeFlickr R 1558753996/2313598755、G 516360813，COVERAGE R 24/91），平均新增FP面积.37%，最大COVERAGE R24 4.67%（峰值.925）；0.75/0.9时新增3/1张、最大4.15%/0.42%。CAT不是零误报。
+- **专项**：FakeFlickr request 0/10，CAT不响应生成式局部编辑，不能区分G vs E/T；COVERAGE CAT对45/30/87像素IoU/F1 .800/.889、.858/.923、.871/.931，forged响应占比.827-.871，但旋转89/自由17无响应，原图24/91有误响应；OpenForensics 6/8，49e独有命中，漏3df/ff59，6fb bbox近全图、b84e像素IoU .012；DocTamper仅SCD_618命中（已B/P也命中）无新增，其余7无响应；CORD 4/4在0.5有高响应（.5%-4.1%面积，峰值.698-1.0），0.9仅099/082强保留，候选位置对应顶部/底部打码区，不能区分隐私打码与篡改。
+- **成本**：CAT权重915.5MB/总墙钟44.4s/单图摊销.887s/推理均值.718s/P50.524s/P95 1.959s/吞吐4056.7图/h；官方CUDNN.BENCHMARK=true下nvidia-smi峰值26706MB、torch峰值alloc 27350MB/reserved27898MB；TruFor 281.5MB/31.1s/.623s/7.5GB；PIM 667.5MB/15.5s/.310s/1.7GB（复用于§14.171缓存）。
+- **Agent对照**：§14.171 E深判局部TP8/31、FP0/15、弃权10、定位hit8/31(25.8%)；B TruFor定位hit21/31、决策TP14/FP2；D无局部。CAT仅提升离线上限1张；不接入则不产生Agent收益。
+
+### AL.2 问题与结论（明确回答）
+1. **是否值得作为第四位专家接入？** 暂不宜作为通用第四专家接入 Agent：召回10/31低于TruFor/PIM 21/31，仅+1增量命中，FakeFlickr0/10、DocTamper1/8，且权重/显存/耗时更高、无图级分数；接入机会成本高。
+2. **通用还是特定场景复核？** 适合特定场景的高精度复核/补充候选（传统JPEG压缩痕迹/部分复制移动目标区、部分人脸局部边界），不适合通用局部专家；需场景门控+阈值+原图误响应检查，勿作为默认调用。
+3. **文档和人脸是否仍需专用专家？** 文档：明确需要（CAT1/8且无新恢复；小文字/数字仍需专用文档专家/OCR版式校验）。人脸：CAT可补（49e独有、若干高像素IoU），但漏2/8且不如TruFor（7/8,F1 .898），专用人脸专家值得在后续FFHQ-FM GAN/Diffusion数据继续验证，优先级文档>人脸。
+
+### AL.3 限制/边界
+- 小样本（46主指标，各数据集8-20张，CORD4无GT）；CAT无官方图级分数/阈值，0.5/0.75/0.9为诊断阈值，不将peak当分类概率；定位按bbox IoU≥0.1口径、像素指标按原图H×W；无重复seed/方差估计。
+- 官方Google Drive在本实例不可达，权重由用户上传到 `/root/autodl-tmp/third_party/CAT-Net/output/splicing_dataset/CAT_full/CAT_full_v2.pth.tar`（SHA-256 f82aaafd…865989，epoch196）；未使用其他来源权重；raw float npy/workbench zip 本地保存不入 Git。
+- 本轮停止于独立对照；未接入Agent、未改策略权重、未SFT、未合并main；等待复核及后续 AIForge-Doc v2 / FFHQ-FM 专项。
+
+
+## AM. §14.173 统一标准输入、新30六组与完整80对照（2026-12-23，分支 `codex/deep-investigation-audit`，未合 main）
+
+> 统一最大长边2048/最大像素2,359,296/JPEG-q95后，新30图全部六组成功（无OOM）；原50结果复用不重推理；主指标80并集76张（R25/G5/T41/E5；Real25/Fake51；局部Tampered46/Not30），CORD4仅观察。本轮未接新专家、未改策略/提示词/阈值/权重、未SFT、未跑260/2000、未合main。
+
+### AM.1 主要实测结果
+- **OOM与预处理**：旧未标准化14/30超限，B TruFor batch1 4/15缺失npz报OOM；统一标准输入后实际最大长边1904/最大像素2,359,158，预验证4张 TruFor（12.26s、峰值7618MB）与CAT（9.51s、加载1.58s、0.49-2.56s/图、峰值27138MB）4/4通过；A→B→C→F→D→E全部30/30、0fail、0OOM；D新30峰值41499MB、E新30峰值49091MB（接近48GB卡上限）。14张超限图重建 (AIForge4+GAN10)，16张字节一致复用；PROBE缩放前后均值|Δ| .0618/最大 .3158，13降1升，ACA .6269/Fake→.3110/Real跨阈值（少判对1张）；未缩放16张分数完全一致。
+- **总体80（主指标76）**：A Acc46.1%/BA.598/Fake召回19.6%；D 56.6%/.666/37.2%（弃权4、Real正确24/25）；E 51.3%/.617/31.4%（弃权7、Real正确23/25）；Real FP均0，D/E均低于always_fake 67.1%。新30 A/D/E Acc53.3/56.7/53.3%，Fake召回6.7/20.0/13.3%；原50 41.3/56.5/50.0%，召回25.0/44.4/38.9%。
+- **局部80（编辑46/未编辑30）**：B决策TP21/FP5、P.808/R.457/F1.583/Acc.605；E local TP9/FP0、编辑弃权12、未编辑弃权3、R.196/F1.327/Acc.474（新30 E local仅TP1/15、编辑弃权4、错误10；原50 TP8/31、弃权8）。专家定位阈值0.5：TruFor hit30/46、macro像素F1 .404、bbox IoU .346、未编辑any-high30/30（面积5.9%）；PIM hit30/46、F1 .297、bbox .307、未编辑30/30（12.0%）；CAT hit11/46、F1 .211、bbox .461、未编辑any-high12/30（0.49%，非零误报）。阈值0.5/0.75/0.9 hit：TruFor30/28/23、PIM30/23/15、CAT11/10/11。
+- **分域**：document（20）总A/D/E 30/35/30%，B local F1 .476、E local TP0/14；DocTamper 8张所有人脸外专家/Agent几乎全灭（A/D/E 0/8；B TP1/8；hit TruFor3/PIM4/CAT1；E TP0、弃权2）；AIForge 12张局部B TP4/FP2、TruFor hit4/6但E TP0（编辑弃权2，xfund两对全败，wildreceipt/sroie有强TruFor响应但D/E不采纳，sroie两张真实图TruFor误报Tampered）。face（26）总38.5/61.5/53.8%，B local F1 .759、E local TP5/17/弃权5；OpenForensics B8/8、TruFor像素F1 .898但E仅4/8；FFHQ-GAN（10，全重缩放）A5/10、D/E 6/10、B TP2/5、E TP1/5（弃权2），TruFor3/5/PIM4/5/CAT0/5；FFHQ-Diffusion（8，未缩放）A5/8（仅9d6得Fake）、D/E仍4/8、B TP1/FP1、E TP0/4（未编辑弃权1），TruFor2/4/PIM4/4/CAT0/4。natural_image_edit（30）总63.3/66.7/63.3%；FakeFlickr E TP2/弃权5；COVERAGE E TP2/弃权1；R/G/T/E类总体Acc：R25 A/D/E 100/96/92、G5 40/40/40、T41 9.8/31.7/24.4、E5 80/80/80。
+- **CAT互补**：35/46现有并集→36/46（仅+1，原50 OF f8a7288a50d142989b93；新30并集12→12无新增），三者均失败10/46；CAT权重915.5MB、峰值26-27GB、单图0.887-1.690s，不适合默认第四专家。
+- **Agent行为/瓶颈**：D首调probe80/执行trufor68+pim16/调用164/自主17/retest0/格式重试24；E首调probe80/执行trufor80+pim5/调用165/LAST CHECK补测82/自主3/格式重试8/synthesis80/80；D/E 75/76首verdict早于局部测量。编辑46中专家hit35但E local TP9（27/35命中未转化）；`E_delivered_expert_hit_not_adopted=18`；强证据14张采纳6/未采纳8；未调用PIM的编辑 E 29/43、D 27/39 离线可命中；`expert_issue:high_response_but_localization_wrong=11`、`no_expert_detection=0`。D+E总体Uncertain11（全主动；D4/E7；reasonable3/worth8），E局部Uncertain15（编辑12/未编辑3；reasonable3/worth10/strong未采纳2）；FP0但局部过度保守明显。
+
+### AM.2 残留问题清单（编号AM-1..AM-8）
+- **AM-1（高，MLLM采纳/时序/路由）**：E 75/76先给首verdict后靠LAST CHECK补测；PIM只5/80调用但未调用编辑29/43可命中；强证据14仅采纳6；E投递命中未采纳18；27/35专家命中未转local TP。优先窄控制器/提示与离线回放修复（本轮不改）。
+- **AM-2（高，文档专家能力）**：document总A/D/E 30/35/30%、E local TP0/14；DocTamper几乎全灭，AIForge仅TruFor局部4/6且xfund2对全败；文档专用专家/OCR版式校验必需，优先级最高。
+- **AM-3（高，FFHQ GAN/Diffusion与人脸采纳）**：OpenForensics专家强但E只用4/8；GAN/Diffusion A几乎全Real、B局部2/5与1/4、E1/5与0/4，PIM/Diffusion 4/4 hit但Agent未调用。人脸专用专家值得在FFHQ-FM继续验证，且需注意GAN全组缩放预处理影响。
+- **AM-4（中，过度弃权/低召回）**：局部Uncertain15（12编辑、3未编辑）全主动，其中worth_further_investigation10、strong_evidence_not_adopted2；full80 D/E准确率56.6/51.3低于always_fake67.1，precision1.0/FN高；需在保持FP0下校准弃权与强证据门槛。
+- **AM-5（中，专家定位误差）**：`high_response_but_localization_wrong=11`，三者全漏10/46；DocTamper/FFHQ/部分xfund为主；像素/bbox定位精度CAT高于TruFor bbox但召回低，不能以高响应面积替代定位。
+- **AM-6（中，预处理影响评估受限）**：14张resized全来自GAN10+AIForge xfund4，无同源未缩放对照，分层性能混杂域差异；重编码改变DCT/量化表，CAT resized hit0/7 vs未缩放1/8；PROBE对缩放敏感，ACA跨阈值。后续260/2000需保留resized标记/原图映射并做同源验证。
+- **AM-7（中，CAT-Net接入性价比）**：全80 hit11/46、仅+1增量、成本高（权重915.5MB/峰值26-27GB/单图0.887-1.690s）且未编辑any-high12/30；仅场景门控复核，不默认接入Agent。
+- **AM-8（低，交付/复现边界）**：原50未重编码而新30按新规范，跨队列混用需注明；workbench/标准数据zip/raw npy/cache按gitignore本地云端保留；E峰值49.1GB接近48GB上限，更大批量并发需先做显存/4张预验证，遇OOM先报告不降分辨率。
+
+### AM.3 后续（仅记录/不实施）
+- 先修MLLM采纳/首verdict时机/PIM价值门控（离线回放验证），再做文档专用专家/OCR与FFHQ-FM人脸专用验证；CAT场景门控复核；再以统一输入模块扩展260/2000图（预验证+断点续跑+OOM即停）；SFT待控制器与跨域数据稳定后再考虑；不合main。
+
+
+## AN. §14.174 §14.170–§14.173 合并 main 与正式工程基线（2026-12-23，分支 `codex/deep-investigation-audit` → `main`）
+
+> 本节结合 §14.170–§14.173 实测与逐图案例更新完整问题清单，并合并 AI–AM 中重复条目：旧 AM-1 拆分并入 AN-2/AN-3/AN-4/AN-5，AM-2/AM-3/AM-7 合并入 AN-6，AM-4 并入 AN-3，AM-5 并入 AN-1/AN-6，AM-6/AM-8 合并入 AN-8；历史编号与原始实验记录保留在本文档与 `plan.md` 中。本轮只登记问题，不开展策略修复、DTD、260/2000 或 SFT。
+
+### AN.1 已解决的工程问题（本轮及合并基线）
+- **超大图评测 OOM（§14.173）**：旧未标准化 eval30 的 14/30 超限图导致 TruFor batch1 4/15缺失npz（`TruForCUDAOutOfMemory`）；已通过 `utils/standard_eval_input.py` 统一标准输入（最大长边2048/最大像素2,359,296/仅缩小/LANCZOS/JPEG-q95 subsampling2/掩码最近邻）在数据准备阶段解决；新30六组 30/30、0fail、0OOM，4张 TruFor/CAT 预验证通过并复用；原始数据与旧结果保留。规范已写入 plan §14.174-2/§14.173，可用于后续260/2000。
+- **只读独立调查状态与审计能力（§14.170）**：`state_machine/investigation_state.py`、`investigation_audit.py`、`abstention_reasons.py`、`spatial_evidence_audit.py` 已纳入正式工程基线；独立调查状态/目标/事件/工具测量状态、Uncertain 原因细分、强候选采纳/未采纳、PIM 实际/潜在价值、空间引用/候选归属/请求区域/跨专家一致性审计均在 final verdict 与独立 synthesis 之后生成，不进入 prompt、不改变动作/工具/结案/标签；§14.171 审计归因修复一并保留。控制器异常兜底只记录审计错误，不影响会话。
+- **跨数据集评测工程化（§14.171）与 CAT-Net 独立评测（§14.172）**：匿名 manifest/离线 truth/掩码类型、PROBE/TruFor/PIM、Agent 快判/深判、缓存复用、分批/断点/进度、统计/报告/工作台脚本已参数化并纳入；CAT-Net 推理适配/响应图/定位/互补性/工作台代码与结论保留，未注册进 Agent 工具池，外部仓库/权重隔离，缺 CAT-Net 时正常系统入口不受影响。
+- **批量记录口径与复用来源（§14.174）**：修复 `run_pilot50_experts_14171.py` 在存在预验证/续跑记录时截断 `records.jsonl` 的问题（此前 B batch1 `records.json` 15条但 `records.jsonl` 仅11条，4条预验证复用丢失）；新增 `utils/eval_batch_records.py` 统一 `records.json`/`records.jsonl`/manifest 顺序，复用记录保留 `record_reused` + `reuse_source`（`preflight/trufor_4`、`preflight/catnet_4`、`unstandardized_A_probe_14173`），`run_meta.json`/`batch_done.json`/`progress.txt` 统一 `n_new_inferred`/`n_reused`/`reused_sample_ids`；`scripts/run_perf_14156.py`（D/E Agent runner）同步在批次结束按 manifest 顺序写出一致 JSON/JSONL。历史 A/B/C/CAT 各批已回填（B batch1 与 CAT batch1 均15=11+4，A batch1/batch2 15=6+9/8+7，C 15=15+0），eval30/pilot50 的 D/E JSONL 已按 JSON/manifest 顺序对齐；专项与全量测试通过。
+- **云端/ Git 边界（工程整理）**：原始数据集、模型权重、大型压缩包、raw float 响应 npy、workbench 目录/zip 通过 `.gitignore` 留云端不入 Git；实验报告、统计 CSV/JSON、records/traces、配置与脚本路径保留在 Git。尚无合并冲突或策略性改动。
+
+### AN.2 当前仍存在的问题（合并去重，按证据与影响记录）
+- **AN-1（高：跨专家空间包含关系表达不足）**：FFHQ 21781（`d65c4d2827e6735fec67`，FFHQ-FM-Diffusion）中 TruFor 三个原候选 c1 `[353,404,415,566]`、c2 `[264,495,330,624]`、c3 `[266,358,307,461]` 分别检测眼睛/嘴部等小区域，PIM 自有候选 c4 `[95,261,609,743]` 检测更大人脸区域。PIM 在 TruFor 三个原候选框内的平均响应分别为 **0.881、0.903、0.832**（高响应占比均100%，峰值0.929/0.922/0.882），但当前候选合并依赖 mask IoU≥0.20，未合并时 `same_region_support=false`、`dual_same_region_present=false`、spatial_relations=[]；模型最终判 Real/Not tampered，并将“未合并/未记录同区mask交叠”理解为此前区域没有复现异常（工具提示仅能写“不能写成同区共同支持”）。后续需保留现有 IoU 同时增加双向掩码覆盖率，区分同区重合、包含支持、部分支持、独立响应，分别投递实际测量事实与候选合并状态，避免把包含关系丢失为“无支持”。
+- **AN-2（高：以未经证实的视觉解释否决强专家证据）**：WildReceipt b1fe 编辑 `7a272a2256dbb7023fdc`（AIForge-Doc-v2，`wildreceipt_b1feb…`）TruFor 图级 **0.9987**、区域响应 **0.885313**、同区可靠性 **0.906508**、像素 IoU **0.781**（像素F1 .877；B 判 Tampered 且候选命中）；SROIE 5753 编辑 `3c8f31eb3b9336ae10e0`（source `sroie_X51005757353(1)`）TruFor 图级 **0.9908**、区域响应 **0.88996**、同区可靠性 **0.673329**、像素 IoU **0.782**（像素F1 .878）。两张均触发 `candidate_exclusion`，模型仍分别以“打印收据的正常文字/印刷纹理/纸张折痕/印刷工艺或自然纹理”“正常商业收据文字、无任何具体结构能解释高响应”等**未经证实的视觉解释**排除强候选，最终 Deep 均判 Real/Not tampered（D 快判亦均 Real），缺少可验证的同区域反证；WildReceipt b1fe 的 B/C 离线其他专家命中亦未调用/未采纳（PIM hit 像素IoU .175；CAT hit 像素IoU .885可见但未接入 Agent）。这是当前最强的“证据采纳/反证门槛”失效案例。
+- **AN-3（高：相似证据裁决/采纳/弃权标准不一致）**：FFHQ 39674 编辑 `26d2a7d1e34b48afe9fc`（FFHQ-FM-GAN surprised）区域响应 **0.933009**、可靠性 **0.59745**，低于现有强候选可靠性阈值（strong_candidate=false），但模型依据明确异常及缺乏具体反证正确判 Fake/Tampered（审计 `no_strong_candidate_but_final_tampered=true`、`final_tampered_without_cited_strong_candidate=true`）；对比 AN-2 两张收据（可靠性 .907/.673、强候选 true）反被“正常印刷/纹理”否决，说明模型证据采纳标准不稳定。合并旧 AM-4：全80 E 总体 Acc 51.3%（Fake召回31.4%、弃权7/76）低于 always_fake 67.1%，E 局部 TP9/FP0/编辑弃权12、F1 .327/Recall .196，局部 Uncertain 15 全在 E（编辑12、未编辑3；reasonable3/worth_further_investigation10/strong_evidence_not_adopted2），呈现“高精度但过度保守/弃权与强证据误否决并存”；需校准高可靠性采纳、合理反证与弃权判断，不能简单放宽或收紧单一阈值。
+- **AN-4（高：调查过早结束、过度依赖 LAST CHECK）**：新增15张编辑图全部先首调 PROBE，随后尝试结案，再经控制器 LAST CHECK 补调 TruFor（15/15 的 TruFor 均由 LAST CHECK 推动，非模型自主首调/主动补调）；新增15张编辑中仅1张模型主动调用 PIM（FFHQ 21781 `d65c4d2827e6735fec67`，post_verdict_autonomous），另1张经复核调用 PIM（FFHQ 41624 `1a4ee05b9cc22fbf8fff`，last_check_retest）。全80 E 75/76 在首次局部测量前已产生首 verdict，E 共 82 次 LAST CHECK retest 请求（D 75/76、触发 fast_real_review_retest 67次），说明调查时序依赖控制器补救、自主调查不足；后续优先复用 §14.145–§14.155 已验证的调查阶段/时序设计，区分模型自主与控制器推动补测。
+- **AN-5（高：PIM 复核机会遗漏）**：FFHQ 9442 `784c2b3d6420bf6a386a`（FFHQ-FM-GAN old）离线 PIM 像素 IoU **0.8494**/F1 .9186 且存在命中真值的强候选，但 E 实际只调用 TruFor（probe|trufor），未调用 PIM；FFHQ 40313 `21c4c985d98c2851e44f`（FFHQ-FM-Diffusion）PIM 离线命中像素 IoU **0.6203**/F1 .7656、TruFor 未命中，E 未调用 PIM；FFHQ 24564 `c5f20f1171d3afa380fa`（FFHQ-FM-GAN）PIM 离线命中像素 IoU **0.5121**/F1 .6773、TruFor 未命中，E 未调用 PIM。全80编辑46中 E 未调用 PIM 的编辑43张潜在命中29张（67.4%），D 未调用 PIM 的编辑39张潜在命中27张（69.2%）；E 实际调用 PIM 仅5/80（编辑3张、投递命中2），D 调用16/80（编辑7、命中2）。需区分离线潜在覆盖价值与实际调用收益并做价值门控/路由，不能因潜在命中率高无条件调用（PIM 未编辑 any-high 30/30、面积12.0%）。
+- **AN-6（高：专家自身能力不足，文档域最突出）**：两张 XFUND 微小文字编辑 `18fcfac2160b17ed493b`（xfund_00720；TruFor .066/PIM peak .867无命中/CAT peak .121无高响应）与 `93dbae41f4867c44aeab`（xfund_00011；TruFor .062/PIM .882无命中/CAT .172无高响应），两位专家与 CAT-Net 均未有效定位，B 判 Not tampered，E 判 Real/Not tampered 或局部 Uncertain；两张均由 2480×3508 缩放为1291×1827，需同时评估统一缩放对微小编辑痕迹的影响。全80 DocTamper 8/8 总体 A/D/E 均0/8（B仅TP1/8；TruFor hit3/8、PIM4/8、CAT1/8，E局部TP0/8），AIForge 12张仅 TruFor 局部4/6、E局部TP0/6、xfund两对全失败；后续考虑引入独立 DTD 文档专用专家（先独立测试，不默认进三专家池），并验证缩放影响。另合并 AM-2/3/7：FFHQ-FM-GAN/Diffusion 人脸弱（A5/10、5/8；B局部2/5、1/4；E局部1/5、0/4；CAT hit0），CAT-Net 全80 hit11/46、仅+1/46增量、未编辑any-high12/30且权重/显存/耗时高，不默认接入 Agent；OpenForensics 专家较强（B 8/8、TruFor像素F1 .898）但 E 仅4/8，采纳仍是瓶颈。
+- **AN-7（中：工具状态/结案文字与内部证据解释偶尔不一致）**：WildReceipt 9823 编辑 `779d011aa66b4a08b65e` 已实际调用 TruFor（图级0.753，B判Tampered且候选命中；E 执行 probe|trufor），但最终报告/推理中部分文字仍写“局部编辑方面，目前尚未调用任何局部工具（trufor 或 pim），因此无法判断……”，而结构化审计已记录 `local_capability_measured=true`、`trufor_measured=true`、evidence_check_status=pass；最终报告虽修正，内部 reasoning/证据解释仍自相矛盾。需在后续提示/状态一致性检查中核对“已调用工具/已测量状态/结案文字”一致性，避免模型忽略或错述已交付工具结果。
+- **AN-8（中：统一缩放取证信息损失与显存风险）**：14张重缩放样本中13张 PROBE 分数下降，平均绝对变化 **0.0618**（中位数.0176、最大.3158，ACA .6269/Fake→.3110/Real，旧/新决策正确17→16），1张跨0.5阈值；未缩放16张分数完全一致（true）。14张全部来自 FFHQ-FM-GAN（10张）与 AIForge xfund（4张），与未缩放组存在域/内容混杂，不能作纯因果估计；缩放+q95重编码会改变 JPEG DCT/量化表与重采样边缘，CAT-Net 在 resized hit0/7 vs 未缩放1/8，TruFor/PIM局部响应对应下降（3/7、4/7 vs 6/8、5/8）。后续大规模评测需保留“是否缩放/原始与评测分辨率/哈希/映射”标记并持续关注压缩痕迹。显存方面新30 D 峰值41499MB、E 峰值 **49091MB**（约48GB卡的49140MiB上限，余量很小）；后续260/2000图需预验证/并发与显存监控，若出现OOM先报告具体样本/输入尺寸/峰值显存/已完成进度，不自行继续降分辨率或改阈值。
+
+### AN.3 后续研究方向与实施顺序
+- **先修工程/表达**：① 修复跨专家空间证据包含关系与投递语义（AN-1）；② 结合 §14.145–§14.155 与 `DEEP_STRATEGY_REVIEW.md` 迁移已验证的调查状态、调查/裁决分离、首调选择与主动复核策略（AN-4/AN-5）；③ 改善高可靠性局部证据采纳、合理反证与弃权判断（AN-2/AN-3）；④ 独立测试 DTD 文档专用专家（AN-6，可与②③并行）；⑤ 完整260图横向回归，冻结正式 Base；⑥ 准备并开展2000图跨数据集及外部模型横向评测（AN-8 监控显存/压缩影响）。
+- **SFT**：保留为后续优化方向，依据正式 Base 表现决定开展时间；不在本轮计划内实施。AN-1 空间修复、AN-2/3 采纳/弃权、AN-4 策略迁移、AN-5 PIM 路由、AN-6 DTD、AN-7 状态文字一致性均只登记，待用户后续安排。
