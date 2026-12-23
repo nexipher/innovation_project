@@ -1,6 +1,8 @@
 """§14.175 cross-expert spatial relation computation, delivery and audit tests."""
 from __future__ import annotations
 
+import json
+
 import numpy as np
 
 from state_machine.candidate_regions import (
@@ -279,9 +281,13 @@ def test_evidence_tokenizer_ledger_and_citation_accept_containment():
                                  "high_response_pixels_global": 8100},
     }
     visible = EvidenceTokenizer.model_visible(pim, request_mode="deep")
-    assert len(visible["candidate_spatial_relations"]) == 3
-    assert visible["candidate_spatial_relations"][0]["spatial_relation"] == "containment"
-    assert visible["candidate_regions"][0]["spatial_relations"]
+    assert "candidate_spatial_relations" not in visible
+    assert len(visible["spatial_evidence"]["relations"]) == 3
+    assert "containment/pim_contains_trufor" in visible["spatial_evidence"]["relations"][0]
+    assert "100.0%" in visible["spatial_evidence"]["relations"][0]
+    assert visible["candidate_regions"]
+    assert all("spatial_relations" not in c for c in visible["candidate_regions"])
+    assert "legend" in visible["spatial_evidence"]
     ledger = Ledger.from_session(
         [tru, pim], served=["trufor_expert", "pim_expert"],
         tool_names={"trufor_expert": "trufor", "pim_expert": "pim"})
@@ -353,10 +359,14 @@ def test_deep_note_reports_containment_without_false_no_reproduction():
     text = note["note"]
     assert "空间包含关系" in text
     assert "c1" in text and "c2" in text and "c3" in text
-    assert "pim_contains_trufor" in text
-    assert "merged_by_existing_rule=false" in text
+    assert "spatial_evidence" in text
     assert "不能写成已合并为同一候选" in text
     assert "当前候选没有记录到与该候选的同区 mask 交叠" not in text
+    visible = EvidenceTokenizer.model_visible(pim, request_mode="deep")
+    compact_text = json.dumps(visible["spatial_evidence"], ensure_ascii=False)
+    assert "pim_contains_trufor" in compact_text
+    assert "两候选未合并" in compact_text
+    assert "100.0%" in compact_text
 
 
 def test_spatial_and_investigation_audit_include_actual_mask_relations():
@@ -398,11 +408,13 @@ def test_synthesis_naturalizes_spatial_relation_and_removes_false_denial():
         }],
         "independent_candidates": [], "independent_candidate_details": [],
     }
-    lines = S._format_pim_check_natural(check, {"c1": "中部"}, {})
+    lines = S._format_pim_check_natural(
+        check, {"c1": "中部"}, {}, spatial_relations_present=True)
     joined = "\n".join(lines)
-    assert "空间包含" in joined and "100.0%" in joined
+    assert "bbox 响应统计" in joined
+    assert "legacy same_region_support=false" in joined
     assert "没有形成可确认的同区响应" not in joined
-    assert "legacy 同区支持=false" in joined
+    assert "后文空间关系汇总" in joined
 
 
 def test_reverse_order_pim_first_then_trufor_produces_valid_relation_and_note():
@@ -485,14 +497,17 @@ def test_independent_candidate_legacy_list_carries_actual_containment_semantics(
     note = ForensicStateMachine._deep_local_evidence_note(
         fsm, [tru, pim_token], "pim_expert")["note"]
     assert "legacy independent_candidates 列表口径" in note
-    assert "不能写成位于其他位置/不同区" in note
+    assert "spatial_evidence" in note
     assert "PIM 在其他位置发现的独立候选：c4" not in note
+    visible = EvidenceTokenizer.model_visible(pim_token, request_mode="deep")
+    assert any("containment/pim_contains_trufor" in item
+               for item in visible["spatial_evidence"]["relations"])
     lines = S._format_pim_check_natural(
-        check, {"c1": "中上部", "c4": "中部"}, {})
+        check, {"c1": "中上部", "c4": "中部"}, {},
+        spatial_relations_present=True)
     joined = "\n".join(lines)
     assert "在其他位置发现独立热点" not in joined
-    assert "空间包含" in joined
-    assert "不能写成已合并或同一编辑事实确认" in joined
+    assert "实际掩码关系见后文空间关系汇总" in joined
 
 
 def test_single_first_local_note_keeps_original_pre_fix_tail():

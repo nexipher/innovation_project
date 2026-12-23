@@ -1064,14 +1064,50 @@ class Ledger:
             return self.tool_names.get(source) or source
 
         parts = []
+        detailed_prefixes = ("candidate_regions.", "pim_region_check.",
+                             "candidate_spatial_relations.")
         for source in sorted(self.measured):
             record = self.measured[source]
+            # §14.176: keep the correction/status summary compact. Detailed
+            # candidate/PIM/spatial arrays stay in the delivered tokens and
+            # complete backend records; do not re-deliver every field here.
+            core_fields = {
+                name: value for name, value in record.metric_fields().items()
+                if not name.startswith(detailed_prefixes)}
             metrics = ", ".join(f"{name}={value:g}"
-                                for name, value in sorted(record.metric_fields().items()))
+                                for name, value in sorted(core_fields.items()))
+            detail_bits = []
+            candidate_ids = []
+            for name in record.fields:
+                if name.startswith("candidate_regions."):
+                    bits = name.split(".")
+                    if len(bits) > 2 and bits[1] not in candidate_ids:
+                        candidate_ids.append(bits[1])
+            if candidate_ids:
+                detail_bits.append(
+                    "候选 " + "/".join(candidate_ids[:6])
+                    + " 的详细统计见 candidate_regions")
+            spatial_pairs = []
+            for name in record.fields:
+                if name.startswith("candidate_spatial_relations."):
+                    bits = name.split(".")
+                    if len(bits) > 3:
+                        pair = f"{bits[1]}-{bits[2]}"
+                        if pair not in spatial_pairs:
+                            spatial_pairs.append(pair)
+            if spatial_pairs:
+                detail_bits.append(
+                    f"跨专家空间关系 {len(spatial_pairs)} 组（"
+                    + ", ".join(spatial_pairs[:8])
+                    + "）见 candidate_spatial_relations")
+            if any(name.startswith("pim_region_check.")
+                   for name in record.fields):
+                detail_bits.append("PIM区域统计见 pim_region_check")
             likelihood = record.probability_fields()
             tail = f"；校准概率 {len(likelihood)} 项（数值见该工具的 token）" if likelihood else ""
+            detail = ("；" + "；".join(detail_bits)) if detail_bits else ""
             parts.append(f"{record.tool or tool_name(source)}"
-                         f"（{record.evidence_id or '无 id'}；{metrics}{tail}）")
+                         f"（{record.evidence_id or '无 id'}；{metrics}{detail}{tail}）")
         ran = "；".join(parts) or "（无）"
         unrun = ", ".join(tool_name(source)
                           for source in sorted(set(self.served) - set(self.measured))) or "（无）"

@@ -29,7 +29,9 @@ from state_machine.evidence_tokenizer import (
     trufor_score_band,
 )
 from utils.parser import Parser
-from state_machine.spatial_relations import relation_delivery_text
+from state_machine.spatial_relations import (
+    format_spatial_evidence_compact, relation_delivery_text,
+)
 
 SYNTHESIS_SCHEMA = "independent_synthesis/1"
 SYNTHESIS_CONTEXT_VERSION = "natural_report_v3"
@@ -656,7 +658,8 @@ def _format_candidate_natural(cand: dict, idx: int,
 
 def _format_pim_check_natural(check: dict,
                               candidate_locations: Dict[str, str],
-                              bbox_locations: Dict[tuple, str]) -> List[str]:
+                              bbox_locations: Dict[tuple, str],
+                              spatial_relations_present: bool = False) -> List[str]:
     if not isinstance(check, dict) or not check:
         return []
     lines: List[str] = []
@@ -669,21 +672,72 @@ def _format_pim_check_natural(check: dict,
         return _natural_location(bbox)
 
     req = check.get("requested_region")
+    if not spatial_relations_present:
+        # §14.176: without actual cross-expert spatial relation records,
+        # keep the A0/main text exactly.
+        if isinstance(req, dict):
+            loc = _loc_for(req)
+            line = (
+                f"- PIM 复核区域的响应统计（{loc}）：平均响应 "
+                f"{_fmt(req.get('mean_response'), 3)}，峰值 {_fmt(req.get('peak_response'), 3)}，"
+                f"高响应占比约 {float(req.get('high_response_fraction') or 0) * 100:.1f}%")
+            if req.get("same_region_support"):
+                line += "；该区域与 TruFor 的对应局部区域存在实际同区响应。"
+            else:
+                line += ("；该区域没有形成可确认的同区支持"
+                         "（仅表示缺少第二位专家的同区响应，不直接否定 TruFor 的独立证据）。")
+            lines.append(line)
+        else:
+            lines.append("- PIM 本次没有指定复核区域。")
+        for prior in check.get("prior_candidate_regions") or []:
+            if not isinstance(prior, dict):
+                continue
+            loc = _loc_for(prior)
+            if prior.get("same_region_support"):
+                support = "与已投递的 TruFor 局部区域存在同区响应"
+            else:
+                support = "没有形成可确认的同区响应"
+            lines.append(
+                f"- PIM 在先前 TruFor 局部区域（{loc}）的响应：平均响应 "
+                f"{_fmt(prior.get('mean_response'), 3)}，峰值 "
+                f"{_fmt(prior.get('peak_response'), 3)}，{support}。")
+        indep = check.get("independent_candidate_details") or []
+        if indep:
+            for item in indep:
+                if not isinstance(item, dict):
+                    continue
+                loc = _loc_for(item)
+                band = _natural_band(item.get("response_band") or local_response_band(
+                    item.get("mean_response")))
+                lines.append(
+                    f"- PIM 在其他位置发现独立热点（{loc}）：平均响应 "
+                    f"{_fmt(item.get('mean_response'), 3)}（{band or '不可用'}）；"
+                    "它不在复核区域内，应作为另一处独立响应评价，不能当作同区相互支持。")
+        elif check.get("independent_candidates") is not None:
+            lines.append("- PIM 没有在其他位置发现独立热点。")
+        actual = check.get("actual_high_response") or {}
+        if isinstance(actual, dict) and actual.get("has_high_response"):
+            bbox = actual.get("bbox_normalized_1000")
+            loc = bbox_locations.get(_bbox_tuple(bbox),
+                                     _natural_location(bbox))
+            lines.append(
+                f"- PIM 全图高响应主要分布在{loc}一带，峰值约 "
+                f"{_fmt(actual.get('peak_response'), 3)}。")
+        return lines
+
+    # Dual-local path with actual cross-expert spatial relations: keep only
+    # compact bbox statistics and legacy merge flags; actual-mask facts are
+    # printed once in the compact spatial relations block.
     if isinstance(req, dict):
         loc = _loc_for(req)
         line = (
-            f"- PIM 复核区域的响应统计（{loc}）：平均响应 "
-            f"{_fmt(req.get('mean_response'), 3)}，峰值 {_fmt(req.get('peak_response'), 3)}，"
-            f"高响应占比约 {float(req.get('high_response_fraction') or 0) * 100:.1f}%")
-        if req.get("same_region_support"):
-            line += "；该区域与 TruFor 的对应局部区域存在实际同区重合且已合并为同一局部区域。"
-        elif req.get("mask_relation_available"):
-            line += ("；legacy 同区支持=false 仅表示未合并为同一局部区域，"
-                     + _compact_mask_relation_item_sentence(req, loc))
-        else:
-            line += ("；仅有 bbox 区域响应统计，缺少实际候选掩码空间关系；"
-                     "legacy 同区支持=false 不表示另一位专家未在该区域响应，"
-                     "不推断实际掩码包含关系。")
+            f"- PIM 复核区域的 bbox 响应统计（{loc}）：平均响应 "
+            f"{_fmt(req.get('mean_response'), 3)}，峰值 "
+            f"{_fmt(req.get('peak_response'), 3)}，高响应占比约 "
+            f"{float(req.get('high_response_fraction') or 0) * 100:.1f}%；"
+            f"legacy same_region_support="
+            f"{str(bool(req.get('same_region_support'))).lower()}"
+            "（仅合并状态；实际掩码关系见后文空间关系汇总）。")
         lines.append(line)
     else:
         lines.append("- PIM 本次没有指定复核区域。")
@@ -691,21 +745,12 @@ def _format_pim_check_natural(check: dict,
         if not isinstance(prior, dict):
             continue
         loc = _loc_for(prior)
-        if prior.get("same_region_support"):
-            support = "与已投递的 TruFor 局部区域同区重合且已合并为同一局部区域"
-            tail = ""
-        elif prior.get("mask_relation_available"):
-            support = ("以下为 bbox 内响应统计（legacy 同区支持=false 仅表示未合并为"
-                       "同一局部区域，不表示另一位专家未在该区域响应）")
-            tail = "；" + _compact_mask_relation_item_sentence(prior, loc)
-        else:
-            support = ("仅 bbox 区域响应统计，缺少实际候选掩码空间关系，"
-                       "不推断实际掩码包含关系")
-            tail = ""
         lines.append(
-            f"- PIM 在先前 TruFor 局部区域（{loc}）的响应：平均响应 "
-            f"{_fmt(prior.get('mean_response'), 3)}，峰值 "
-            f"{_fmt(prior.get('peak_response'), 3)}，{support}{tail}。")
+            f"- PIM 在先前 TruFor 局部区域（{loc}）的 bbox 响应统计："
+            f"平均响应 {_fmt(prior.get('mean_response'), 3)}，峰值 "
+            f"{_fmt(prior.get('peak_response'), 3)}；legacy same_region_support="
+            f"{str(bool(prior.get('same_region_support'))).lower()}"
+            "（实际掩码关系见后文空间关系汇总）。")
     indep = check.get("independent_candidate_details") or []
     if indep:
         for item in indep:
@@ -714,27 +759,10 @@ def _format_pim_check_natural(check: dict,
             loc = _loc_for(item)
             band = _natural_band(item.get("response_band") or local_response_band(
                 item.get("mean_response")))
-            rel = str(item.get("spatial_relation") or "")
-            if item.get("mask_relation_available") and rel and rel != "disjoint":
-                lines.append(
-                    f"- PIM 自有候选（{loc}，legacy independent 列表口径，未按原"
-                    f"合并规则并入同一候选）：平均响应 "
-                    f"{_fmt(item.get('mean_response'), 3)}（{band or '不可用'}）；"
-                    + _compact_mask_relation_item_sentence(item, loc)
-                    + " 该候选不能写成在其他位置/不同区的无关联独立热点，"
-                      "也不能写成已合并或同一编辑事实确认。")
-            elif rel == "disjoint":
-                lines.append(
-                    f"- PIM 在其他位置发现的实际掩码分离（disjoint）独立热点"
-                    f"（{loc}）：平均响应 {_fmt(item.get('mean_response'), 3)}"
-                    f"（{band or '不可用'}）；它不在复核区域内且实际掩码无交集，"
-                    "应作为另一处独立响应评价，不能当作同区相互支持。")
-            else:
-                lines.append(
-                    f"- PIM 自有候选（{loc}）：平均响应 "
-                    f"{_fmt(item.get('mean_response'), 3)}（{band or '不可用'}）；"
-                    "仅有 bbox 区域统计，缺少实际掩码空间关系，不推断实际掩码"
-                    "包含关系，也不能仅凭 bbox 写成同区已合并或不同区无关联。")
+            lines.append(
+                f"- PIM 自有候选（{loc}，legacy independent 列表口径）：平均响应 "
+                f"{_fmt(item.get('mean_response'), 3)}（{band or '不可用'}）；"
+                "实际掩码关系见后文空间关系汇总。")
     elif check.get("independent_candidates") is not None:
         lines.append("- PIM 没有在其他位置发现独立热点（legacy 列表口径）。")
     actual = check.get("actual_high_response") or {}
@@ -1261,7 +1289,8 @@ def prepare_independent_synthesis(final_verdict: dict,
             check = token.get("pim_region_check")
             if isinstance(check, dict) and check:
                 lines.extend(_format_pim_check_natural(
-                    check, candidate_locations, bbox_locations))
+                    check, candidate_locations, bbox_locations,
+                    spatial_relations_present=bool(spatial_relations)))
 
     lines.append("")
     lines.append("【局部区域测量汇总】")
@@ -1269,17 +1298,24 @@ def prepare_independent_synthesis(final_verdict: dict,
         for idx, (key, cand) in enumerate(candidates.items(), 1):
             lines.extend(_format_candidate_natural(
                 cand, idx, candidate_locations))
-        lines.append("- 以上各局部区域应分别评价；只有实际响应掩码同区重合或明确空间"
-                     "包含/部分重合关系时才能说明空间关联，且包含关系不等于已合并为同一"
-                     "局部区域；不同位置的平均响应、峰值或可靠性不能互相替代或拼成同区支持。")
+        if spatial_relations:
+            lines.append("- 以上各局部区域应分别评价；只有实际响应掩码同区重合或明确空间"
+                         "包含/部分重合关系时才能说明空间关联，且包含关系不等于已合并为同一"
+                         "局部区域；不同位置的平均响应、峰值或可靠性不能互相替代或拼成同区支持。")
+        else:
+            lines.append("- 以上各局部区域应分别评价；只有实际热区重叠才算同区响应，"
+                         "不同位置的平均响应、峰值或可靠性不能互相替代或拼成同区支持。")
     else:
         lines.append("- 没有返回可列出的局部异常区域。")
     if spatial_relations:
-        lines.append("- 跨专家实际响应掩码空间关系（独立于候选合并；bbox 内统计与"
-                     "实际掩码内统计分别计算，不能混同）：")
-        for rel in spatial_relations:
-            lines.append("  - " + _relation_natural_sentence(
-                rel, candidate_locations))
+        compact_spatial = format_spatial_evidence_compact(spatial_relations)
+        lines.append("- 跨专家实际响应掩码空间关系（独立于候选合并；bbox 统计见 "
+                     "pim_region_check 且 region_basis=bbox，与实际掩码统计分开）：")
+        lines.append("  - 口径：" + compact_spatial.get("legend", ""))
+        for item in compact_spatial.get("relations") or []:
+            lines.append("  - " + item)
+        if compact_spatial.get("disjoint"):
+            lines.append("  - " + compact_spatial["disjoint"])
 
     # Append rationale only after structured facts/candidate measurements.
     lines.extend(rationale_lines)
@@ -1313,11 +1349,8 @@ def prepare_independent_synthesis(final_verdict: dict,
         "已测量但证据不足或被原图结构解释表示有实际测量但不足以支持编辑。")
     if spatial_relations:
         lines.append(
-            "- 空间关系口径：实际响应掩码的 overlap（同区重合）、containment（包含）、"
-            "partial_overlap（部分重合）、weak_overlap（轻微交集）与 disjoint（空间分离）"
-            "是描述性事实，不直接决定标签；包含/部分重合只能作为补充线索，不能写成已"
-            "合并为同一局部区域或相同编辑事实的完全确认；bbox 内响应统计不能推断实际"
-            "掩码包含关系；legacy 同区支持=false 不等于另一位专家没有响应。")
+            "- 空间关系为描述性事实，不直接决定标签；legacy 同区支持=false "
+            "不等于另一位专家没有响应。")
     pim_check = None
     for token in reversed(measured_tokens):
         if token.get("call_id") == "pim" or token.get("source") == "pim_expert":
@@ -1325,26 +1358,17 @@ def prepare_independent_synthesis(final_verdict: dict,
             if isinstance(check, dict) and check:
                 pim_check = check
                 break
-    if isinstance(pim_check, dict):
+    if isinstance(pim_check, dict) and not spatial_relations:
         req = pim_check.get("requested_region")
         if isinstance(req, dict):
             if req.get("same_region_support"):
                 lines.append(
-                    "- PIM 在复核区域与 TruFor 的对应局部区域有实际同区重合且已合并为"
-                    "同一局部区域；仍需结合该处原图内容和可靠性判断其意义。")
-            elif req.get("mask_relation_available"):
-                lines.append(
-                    "- PIM 在该区域的 legacy 同区支持=false 仅表示未合并为同一局部区域；"
-                    "实际响应掩码空间关系为 "
-                    f"{req.get('spatial_relation')}（PIM 覆盖 TruFor 实际区域约 "
-                    f"{float(req.get('trufor_covered_by_pim') or 0) * 100:.1f}%）；"
-                    "只能按实际空间关系描述，不能写成 PIM 未在该区域响应，也不能"
-                    "把空间包含直接写成同一编辑事实的完全确认。")
+                    "- PIM 在复核区域与 TruFor 的对应局部区域有同区响应；"
+                    "仍需结合该处原图内容和可靠性判断其意义。")
             else:
                 lines.append(
-                    "- PIM 在复核区域只有 bbox 内统计，缺少实际候选掩码空间关系；"
-                    "legacy 同区支持=false 仅表示缺少按现有合并规则的同区支持，"
-                    "不能直接否定 TruFor 的独立证据，也不能推断实际掩码包含关系。")
+                    "- PIM 没有在复核区域复现同区异常；这只表示缺少第二位专家的"
+                    "同区支持，不能直接否定 TruFor 的独立证据。")
         if pim_check.get("independent_candidate_details"):
             lines.append(
                 "- PIM 还在其他位置发现独立热点；这些位置与复核区域不同，应分别评价，"
@@ -1607,13 +1631,17 @@ def prepare_independent_synthesis(final_verdict: dict,
         "可能发生局部修改，只说明现有证据不足；最终为尚不确定时，明确说明目前无法"
         "确认局部编辑及原因，不得写成已确认存在局部编辑证据或把被排除热点当作确定"
         "支持编辑的证据。")
+    spatial_check_clause = (
+        "提到两专家同区/包含/部分重合关系时按实际响应掩码的空间关系复述覆盖"
+        "比例与区域响应，区分空间包含和已合并为同一局部区域；"
+        if spatial_relations else
+        "提到两专家同区响应时写明 TruFor 与 PIM 是否在该区域实际重叠；")
     lines.append(
         "- 凡提到局部高响应或热点（包括被水印或自然结构排除的热点），写出位置、"
         "区域平均响应和同区可靠性数字（记录提供时）及支持或排除依据，优先使用"
         "【关键测量核对】中的具体数字，不要只用范围（如0.75以上）或‘中等’等"
-        "笼统说法代替关键候选的具体测量；提到两专家同区/包含/部分重合关系时按"
-        "实际响应掩码的空间关系复述覆盖比例与区域响应，区分空间包含和已合并为同一"
-        "局部区域；TruFor 图级异常分数与区域平均响应、同区可靠性分开"
+        "笼统说法代替关键候选的具体测量；" + spatial_check_clause +
+        "TruFor 图级异常分数与区域平均响应、同区可靠性分开"
         "说明，图级分数有解释价值时写出其数字并标明是图级异常分数；PIM 没有独立"
         "可靠性分数。")
     lines.append(
@@ -1664,6 +1692,7 @@ def prepare_independent_synthesis(final_verdict: dict,
         "mapping": mapping,
         "frozen_fields": frozen_fields,
         "candidate_count": len(candidates),
-        "spatial_relation_count": len(spatial_relations),
+        **({"spatial_relation_count": len(spatial_relations)}
+           if spatial_relations else {}),
         "served_count": len(served_by_source),
     }

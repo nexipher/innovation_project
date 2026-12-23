@@ -725,6 +725,40 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
     return details
 
 
+def _spatial_relation_note_hint(relations: List[dict]) -> str:
+    """§14.176 short non-numeric pointer to the canonical spatial_evidence.
+
+    Full compact facts/values live once in the model-visible token field
+    `spatial_evidence`; the note only directs attention and preserves the
+    existing interpretation reminders without repeating numbers.
+    """
+    rels = [rel for rel in (relations or []) if isinstance(rel, dict)]
+    if not rels:
+        return ""
+    types = {str(rel.get("spatial_relation") or "") for rel in rels}
+    hints: List[str] = []
+    if "overlap" in types:
+        hints.append(
+            "两位专家的自有热区实际相交（实际掩码 mask IoU/覆盖率/区域响应/"
+            "合并状态见本证据 spatial_evidence），可作为同区响应；"
+            "空间重合不自动决定标签。")
+    if "containment" in types:
+        hints.append(
+            "本次存在实际响应掩码空间包含关系（方向、覆盖率、双向掩码响应/"
+            "可靠性与是否合并见本证据 spatial_evidence）；包含关系可作为补充"
+            "证据，但不能写成已合并为同一候选或相同编辑事实确认，大范围也可能"
+            "来自完整对象或背景/弥散/低特异性。")
+    if types & {"partial_overlap", "weak_overlap"}:
+        hints.append(
+            "本次存在实际响应掩码部分/弱重合（详见本证据 spatial_evidence；"
+            "未合并不等于无交集，存在交集也不直接等于确认同一编辑事实）。")
+    if not hints and "disjoint" in types:
+        hints.append(
+            "本组跨专家实际掩码无交集（disjoint，详见本证据 spatial_evidence），"
+            "不能写成同区印证。")
+    return " ".join(hints)
+
+
 def _pim_item_mask_relation_text(item: dict) -> str:
     """Compact model-facing mask-relation fact for a pim_region_check entry."""
     if not isinstance(item, dict) or not item.get("mask_relation_available"):
@@ -7121,8 +7155,7 @@ class ForensicStateMachine:
             if isinstance(rel, dict)
             and (str(rel.get("trufor_candidate_id")) == str(top_id)
                  or str(rel.get("pim_candidate_id")) == str(top_id))]
-        relation_sentence = format_spatial_relations_for_model(
-            token_relations, current_candidate_id=top_id, include_bbox=False)
+        relation_sentence = _spatial_relation_note_hint(token_relations)
         relation_text = (" " + relation_sentence) if relation_sentence else ""
         note = (
             "[System: 快判局部证据提示：本次 `"
@@ -7312,9 +7345,8 @@ class ForensicStateMachine:
             rel for rel in token_relations
             if str(rel.get("trufor_candidate_id")) == str(top_id)
             or str(rel.get("pim_candidate_id")) == str(top_id)]
-        relation_sentence = format_spatial_relations_for_model(
-            top_relations, current_candidate_id=top_id,
-            include_bbox=(tool_id == "pim"))
+        relation_sentence = _spatial_relation_note_hint(
+            top_relations or token_relations)
         if cross_experts:
             for expert in cross_experts:
                 parts.append(fmt(top, expert) + "。")
@@ -7431,162 +7463,60 @@ class ForensicStateMachine:
         if isinstance(pim_check, dict):
             req = pim_check.get("requested_region")
             if isinstance(req, dict):
+                req_cid = req.get("candidate_id")
                 req_text = (
                     "PIM 请求区域"
-                    + (f"（对应候选 {req.get('candidate_id')}）"
-                       if req.get("candidate_id") else "（未匹配已投递候选）")
-                    + f" bbox {req.get('bbox')} 内实际响应（bbox区域统计口径）：mean "
-                    f"{req.get('mean_response')}、peak {req.get('peak_response')}、"
-                    f"高响应占比 {req.get('high_response_fraction')}"
-                    f"（{req.get('high_response_pixels')} px）；"
-                    f"same_region_support={str(bool(req.get('same_region_support'))).lower()}"
-                    f"（{req.get('same_region_support_basis')}）。")
-                mask_rel_text = _pim_item_mask_relation_text(req)
-                if mask_rel_text:
-                    req_text += mask_rel_text
-                elif not req.get("mask_relation_available"):
-                    req_text += ("本次仅有 bbox 区域响应统计，缺少实际候选掩码空间关系；"
-                                 "不能由 bbox 统计推断实际掩码包含关系。")
+                    + (f"（对应候选 {req_cid}）" if req_cid
+                       else "（未匹配已投递候选）")
+                    + f"：legacy same_region_support="
+                    f"{str(bool(req.get('same_region_support'))).lower()}"
+                    "（false 仅表示未按现有规则合并为同一候选，不等于无响应/"
+                    "无空间交集）；bbox 统计见 pim_region_check（region_basis=bbox），"
+                    + ("实际掩码关系见本证据 spatial_evidence。"
+                       if token_relations else
+                       "缺少跨专家实际掩码关系，不推断掩码包含关系。"))
                 parts.append(req_text)
             else:
                 priors = pim_check.get("prior_candidate_regions") or []
                 if priors:
-                    prior_parts = []
-                    for item in priors:
-                        one = (
-                            f"{item.get('candidate_id')} bbox {item.get('bbox')} "
-                            f"内（bbox区域统计口径，source={item.get('source')}，"
-                            f"legacy same_region_support="
-                            f"{str(bool(item.get('same_region_support'))).lower()}）："
-                            f"mean {item.get('mean_response')} / peak "
-                            f"{item.get('peak_response')} / 高响应占比 "
-                            f"{item.get('high_response_fraction')}")
-                        mask_txt = _pim_item_mask_relation_text(item)
-                        if mask_txt:
-                            one += "；" + mask_txt
-                        elif not item.get("mask_relation_available"):
-                            one += ("；仅有 bbox 区域响应统计，缺少实际候选掩码空间关系，"
-                                    "不推断实际掩码包含关系")
-                        prior_parts.append(one)
                     parts.append(
                         "本次 PIM 调用未指定请求区域，不虚构 requested_region；"
-                        "以下为 PIM 在此前已投递的 TruFor 候选 bbox/实际掩码区域的响应，"
-                        "来源标记为 prior_trufor_candidate，不是模型本次请求框："
-                        + "；".join(prior_parts) + "。")
+                        "此前候选的 bbox 统计见 pim_region_check（region_basis=bbox），"
+                        + ("实际掩码关系见本证据 spatial_evidence。"
+                           if token_relations else
+                           "缺少跨专家实际掩码关系，不推断掩码包含关系。"))
                 else:
                     parts.append(
                         "本次 PIM 调用未指定请求区域，且此前没有已投递局部候选；"
                         "requested_region 为空，不虚构请求区域。")
             independent = pim_check.get("independent_candidates") or []
-            independent_details = pim_check.get(
-                "independent_candidate_details") or []
-            details_by_cid = {
-                str(d.get("candidate_id")): d
-                for d in independent_details if isinstance(d, dict)
-                and d.get("candidate_id") is not None
-            }
-
-            def _indep_relation_entries(detail):
-                rel = str(detail.get("spatial_relation") or "")
-                if not rel or rel == "disjoint":
-                    return [], {}
-                peers = []
-                counts = {}
-                for ref in detail.get("spatial_relations") or []:
-                    if not isinstance(ref, dict):
-                        continue
-                    ref_rel = str(ref.get("spatial_relation") or "")
-                    if not ref_rel or ref_rel == "disjoint":
-                        continue
-                    peer = ref.get("peer_candidate_id")
-                    if peer and str(peer) not in peers:
-                        peers.append(str(peer))
-                    counts[ref_rel] = counts.get(ref_rel, 0) + 1
-                return peers, counts
-
-            related_entries = []
-            disjoint_entries = []
-            unresolved_entries = []
-            for cid in independent:
-                detail = details_by_cid.get(str(cid))
-                if not isinstance(detail, dict):
-                    unresolved_entries.append(str(cid))
-                    continue
-                rel = str(detail.get("spatial_relation") or "")
-                if rel and rel != "disjoint":
-                    related_entries.append((str(cid), detail))
-                elif rel == "disjoint":
-                    disjoint_entries.append((str(cid), detail))
-                elif detail.get("mask_relation_available") is False:
-                    unresolved_entries.append(str(cid))
+            if token_relations:
+                if independent:
+                    parts.append(
+                        "PIM 自有候选（legacy independent_candidates 列表口径，"
+                        "不表示都与已有候选无交集）："
+                        + "、".join(str(x) for x in independent)
+                        + "；其与 TruFor 的实际掩码关系见本证据 spatial_evidence。"
+                        "请明确回答：PIM 是否支持原来的局部疑点，以及是否在真正"
+                        "不同位置发现了独立异常。")
                 else:
-                    unresolved_entries.append(str(cid))
-            if related_entries:
-                rel_parts = []
-                for cid, detail in related_entries:
-                    peers, counts = _indep_relation_entries(detail)
-                    primary = str(detail.get("spatial_relation") or "unknown")
-                    containment = detail.get("containment")
-                    rel_code = primary + (
-                        f"/{containment}" if containment else "")
-                    peer_txt = ("涉及此前候选 " + "、".join(peers)
-                                if peers else "")
-                    if len(counts) > 1:
-                        peer_txt += ("；关系类型计数 "
-                                     + "、".join(f"{k}={v}" for k, v in
-                                                 sorted(counts.items())))
-                    rel_parts.append(
-                        f"{cid}（spatial_relation={rel_code}"
-                        + (f"，{peer_txt}" if peer_txt else "")
-                        + "；mask_iou、双向覆盖率及对方区域响应见上方实际掩码"
-                          "关系或 structured spatial_relations）")
-                indep_text = (
-                    "PIM 自有候选（legacy independent_candidates 列表口径："
-                    "未按原有一对一规则合并为同一候选）："
-                    + "；".join(rel_parts)
-                    + "。这些候选与此前/请求区域存在实际响应掩码空间关系，"
-                      "不能写成位于其他位置/不同区或与已有候选无空间关联；"
-                      "它们仍保持独立候选ID，空间包含/重合只作为补充证据，"
-                      "不等同于已合并或同一编辑事实确认。")
-                if disjoint_entries:
-                    indep_text += (
-                        " 与其无实际掩码交集的独立候选："
-                        + "、".join(cid for cid, _ in disjoint_entries)
-                        + "（真正不同区，需分别评价，不能写成同区共同支持）。")
-                if unresolved_entries:
-                    indep_text += (
-                        " 仅有 bbox 统计、无法确认实际掩码关系的独立候选："
-                        + "、".join(unresolved_entries)
-                        + "（不推断实际掩码包含关系）。")
-                indep_text += (
-                    " 请明确回答：PIM 响应是否支持原来的局部疑点"
-                    "（按实际空间关系说明），以及是否在真正不同位置发现了"
-                    "独立异常。")
-                parts.append(indep_text)
-            elif disjoint_entries:
-                parts.append(
-                    "PIM 在其他位置发现的独立候选："
-                    + "、".join(cid for cid, _ in disjoint_entries)
-                    + "；实际响应掩码与请求区域/此前候选无交集（disjoint），"
-                      "必须分别评价，不能写成同区共同支持。"
-                    + (" 仅 bbox 统计、无法确认实际掩码关系的独立候选："
-                       + "、".join(unresolved_entries)
-                       + "（不推断实际掩码包含关系）。"
-                       if unresolved_entries else "")
-                    + " 请明确回答两点：PIM 是否支持原来的局部疑点，"
-                      "以及 PIM 是否在其他位置发现了独立异常。")
-            elif independent:
-                parts.append(
-                    "PIM 在其他位置发现的独立候选："
-                    + "、".join(str(x) for x in independent)
-                    + "；仅有 bbox 区域统计或无实际掩码空间关系，"
-                      "不推断实际掩码包含关系，需分别评价，不能写成同区共同支持。"
-                      "请明确回答两点：PIM 是否支持原来的局部疑点，"
-                      "以及 PIM 是否在其他位置发现了独立异常。")
+                    parts.append("PIM 没有在其他位置形成独立候选。")
             else:
-                parts.append("PIM 没有在其他位置形成独立候选。")
+                # No cross-expert actual-mask relation record: retain the
+                # legacy independent-candidate semantics without inventing
+                # any relation.
+                details = pim_check.get("independent_candidate_details") or []
+                if independent:
+                    parts.append(
+                        "PIM 自有候选（legacy independent_candidates 列表）："
+                        + "、".join(str(x) for x in independent)
+                        + ("；仅有 bbox 统计，缺少跨专家实际掩码关系，"
+                           "不推断实际掩码包含关系。" if details else
+                           "；本证据没有跨专家实际掩码关系记录。"))
+                else:
+                    parts.append("PIM 没有在其他位置形成独立候选。")
             actual = pim_check.get("actual_high_response") or {}
-            if actual:
+            if actual and not token_relations:
                 parts.append(
                     "PIM 全图实际高响应：has_high_response="
                     f"{str(bool(actual.get('has_high_response'))).lower()}，"
@@ -7595,10 +7525,9 @@ class ForensicStateMachine:
 
         if has_cross_expert_context:
             _pc_spatial_tail = (
-                "PIM 未在原请求区域复现异常或未形成合并同区支持，只表示缺少"
-                "第二位专家按现有合并规则的同区支持，不能据此直接否定 TruFor "
-                "的独立证据；若实际响应掩码存在空间包含/部分重合，必须按 "
-                "spatial_relation 事实描述，不能写成“PIM 未在该区域响应”。")
+                "跨专家实际掩码关系以本证据 spatial_evidence 为唯一口径"
+                "（未合并不代表无交集；存在交集不直接等于确认同一编辑事实）；"
+                "不要写成 PIM 未在该区域响应，除非关系为 disjoint。")
         else:
             _pc_spatial_tail = (
                 "PIM 未在原请求区域复现异常，只表示缺少第二位专家的同区支持，"

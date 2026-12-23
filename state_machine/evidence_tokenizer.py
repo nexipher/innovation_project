@@ -22,6 +22,7 @@ import os
 from typing import List, Optional
 
 from state_machine.candidate_policy import candidate_strength_assessment
+from state_machine.spatial_relations import format_spatial_evidence_compact
 from config import (
     NORMALIZATION_SCALE,
     REGION_SEMANTICS_DIAGNOSTIC,
@@ -102,8 +103,70 @@ _CANDIDATE_FIELDS = (
     "candidate_id", "bbox_normalized_1000", "sources", "rank_score",
     "mean_response", "area_fraction", "high_response_pixels", "reliability",
     "reliability_source", "aligned_evidence", "merged_from", "merge_iou",
-    "per_source", "overlap", "spatial_relations",
+    "per_source", "overlap",
 )
+
+
+def _compact_pim_region_check_for_model(check: dict,
+                                        has_spatial: bool) -> dict:
+    """§14.176 compact MLLM view of PIM region stats (bbox basis only).
+
+    The full pim_region_check remains on the backend token/trace/ledger.
+    Duplicate actual-mask fields and repeated spatial relation arrays are
+    removed here; actual-mask facts live once in top-level spatial_evidence.
+    """
+    if not isinstance(check, dict):
+        return {}
+    out = {"schema": check.get("schema", "pim_region_check/1"),
+           "region_basis": "bbox",
+           "mask_relation_available": bool(has_spatial)}
+
+    def _compact_region(item: dict) -> dict:
+        return {
+            "candidate_id": item.get("candidate_id"),
+            "bbox": item.get("bbox"),
+            "source": item.get("source"),
+            "region_basis": "bbox",
+            "mean_response": item.get("mean_response"),
+            "peak_response": item.get("peak_response"),
+            "high_response_fraction": item.get("high_response_fraction"),
+            "high_response_pixels": item.get("high_response_pixels"),
+            "same_region_support": bool(item.get("same_region_support")),
+        }
+
+    req = check.get("requested_region")
+    out["requested_region"] = (
+        _compact_region(req) if isinstance(req, dict) else None)
+    out["prior_candidate_regions"] = [
+        _compact_region(item) for item in
+        (check.get("prior_candidate_regions") or [])
+        if isinstance(item, dict)]
+    out["independent_candidates"] = list(
+        check.get("independent_candidates") or [])
+    out["independent_candidate_details"] = [
+        {
+            "candidate_id": item.get("candidate_id"),
+            "bbox": item.get("bbox"),
+            "mean_response": item.get("mean_response"),
+            "response_band": item.get("response_band"),
+            "sources": list(item.get("sources") or []),
+        }
+        for item in (check.get("independent_candidate_details") or [])
+        if isinstance(item, dict)]
+    out["actual_high_response"] = copy.deepcopy(
+        check.get("actual_high_response"))
+    note = (
+        "PIM 无图级分数/无独立可靠性图；requested_region/prior_candidate_regions "
+        "中 region_basis=bbox 的 mean/peak/high 是 bbox 内统计，与实际掩码统计分开，"
+        "不能由 bbox 统计推断实际掩码包含关系。same_region_support 保留 legacy "
+        "合并语义：false 只表示未按现有规则合并为同一候选，不等于另一位专家未响应"
+        "或两者无空间关联。independent_candidates 为 legacy 候选列表。")
+    if has_spatial:
+        note += "实际响应掩码关系见本证据 spatial_evidence（关系/数值只在此处展开）。"
+    else:
+        note += "本证据没有跨专家实际掩码关系记录，仅有 bbox 统计时不推断实际掩码包含关系。"
+    out["note"] = note
+    return out
 
 
 def local_candidate_pack(candidate: dict, current_expert: str) -> dict:
@@ -829,54 +892,17 @@ class EvidenceTokenizer:
                         "status": status,
                         "note": status_note,
                     }
-                if any(isinstance(c, dict) and c.get("spatial_relations")
-                       for c in visible.get("candidate_regions") or []):
-                    note += (
-                        " Each candidate may also carry compact `spatial_relations` "
-                        "references; the full cross-expert facts are in "
-                        "`candidate_spatial_relations` (actual response-mask mask_iou, "
-                        "bidirectional coverage, merged_by_existing_rule and "
-                        "response/reliability statistics in the other candidate's "
-                        "actual mask). Spatial containment/overlap is descriptive "
-                        "and is not the same as candidate merging.")
                 visible["candidate_regions_note"] = note
+            spatial_relations = token.get("candidate_spatial_relations")
+            has_spatial = (isinstance(spatial_relations, list)
+                           and bool(spatial_relations))
             if request_mode == "deep" and isinstance(
                     token.get("pim_region_check"), dict):
-                visible["pim_region_check"] = dict(token["pim_region_check"])
-            spatial_relations = token.get("candidate_spatial_relations")
-            if isinstance(spatial_relations, list) and spatial_relations:
-                visible["candidate_spatial_relations"] = copy.deepcopy(
+                visible["pim_region_check"] = _compact_pim_region_check_for_model(
+                    token["pim_region_check"], has_spatial)
+            if has_spatial:
+                visible["spatial_evidence"] = format_spatial_evidence_compact(
                     spatial_relations)
-                if token.get("candidate_spatial_relation_basis"):
-                    visible["candidate_spatial_relation_basis"] = token.get(
-                        "candidate_spatial_relation_basis")
-                if token.get("candidate_spatial_relation_thresholds"):
-                    visible["candidate_spatial_relation_thresholds"] = copy.deepcopy(
-                        token.get("candidate_spatial_relation_thresholds"))
-                visible["candidate_spatial_relations_note"] = (
-                    "These are descriptive facts computed independently from "
-                    "the actual response masks of TruFor/PIM candidates (not "
-                    "a new measurement and not a label). `spatial_relation` is "
-                    "one of overlap (mask_iou>=0.20), containment (mask_iou<0.20 "
-                    "and one-direction coverage>=0.80), partial_overlap "
-                    "(coverage>=0.20 without the above), weak_overlap (small "
-                    "intersection with both coverages<0.20), or disjoint (no "
-                    "intersection). mask_iou, trufor_covered_by_pim, "
-                    "pim_covered_by_trufor, area fractions, pim_in_trufor_mask "
-                    "and trufor_in_pim_mask (mean/peak/high_response_fraction "
-                    "and TruFor reliability where available) describe the "
-                    "actual masks. `merged_by_existing_rule` distinguishes an "
-                    "overlap that was merged into one candidate from separate "
-                    "candidates with spatial overlap/containment; containment "
-                    "is supplementary evidence, not proof that two experts "
-                    "confirm the same edit fact. bbox_response_stats are "
-                    "computed inside bboxes and are separate from actual-mask "
-                    "statistics; bbox-only statistics never infer actual-mask "
-                    "containment. Existing `same_region_support` keeps its "
-                    "legacy meaning (merged same candidate with mask overlap); "
-                    "false does not mean the other expert had no response or "
-                    "no spatial association. Thresholds are descriptive only "
-                    "and never decide Tampered/Not tampered/Uncertain.")
             hint = token.get("candidate_followup_hint")
             if isinstance(hint, dict):
                 visible["candidate_followup_hint"] = {

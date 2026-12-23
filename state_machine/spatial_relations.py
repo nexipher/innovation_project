@@ -612,6 +612,145 @@ def _aggregate_relation_group(rels: List[Dict[str, Any]],
     return " ".join(relation_delivery_text(r, include_bbox=False) for r in rels)
 
 
+SPATIAL_EVIDENCE_LEGEND = (
+    "actual_response_mask（实际响应掩码）：containment=一方实际掩码大部分或"
+    "全部位于另一方内部；overlap=实际掩码交叠达到现有IoU标准；"
+    "partial_overlap=存在部分实际掩码交集；weak_overlap=存在少量实际掩码交集；"
+    "disjoint=实际掩码无交集。合并状态按现有IoU规则判定；未合并不代表无交集；"
+    "存在交集也不直接等于确认同一编辑事实。pim_region_check 中 region_basis=bbox "
+    "的响应统计为矩形框"
+    "内统计，与实际掩码统计分开，不能由 bbox 统计推断实际掩码包含关系。")
+
+
+def _compact_num(value: Any, digits: int = 3) -> str:
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return f"{float(value):.{digits}f}"
+    return "不可用"
+
+
+def _compact_pct(value: Any, digits: int = 1) -> str:
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return f"{float(value) * 100:.{digits}f}%"
+    return "不可用"
+
+
+def _compact_mask_response_phrase(rel: Dict[str, Any], tcid: str,
+                                  pcid: str) -> str:
+    p = rel.get("pim_in_trufor_mask") or {}
+    t = rel.get("trufor_in_pim_mask") or {}
+    pieces: List[str] = []
+    if isinstance(p, dict) and p:
+        piece = (
+            f"PIM在TruFor {tcid}实际掩码内 mean/peak/high="
+            f"{_compact_num(p.get('mean_response'))}/"
+            f"{_compact_num(p.get('peak_response'))}/"
+            f"{_compact_pct(p.get('high_response_fraction'))}")
+        if isinstance(p.get("trufor_reliability_mean"), (int, float)):
+            piece += f"（TruFor可靠性{_compact_num(p.get('trufor_reliability_mean'))}）"
+        pieces.append(piece)
+    if isinstance(t, dict) and t:
+        piece = (
+            f"TruFor在PIM {pcid}实际掩码内 mean/peak/high="
+            f"{_compact_num(t.get('mean_response'))}/"
+            f"{_compact_num(t.get('peak_response'))}/"
+            f"{_compact_pct(t.get('high_response_fraction'))}")
+        if isinstance(t.get("reliability_mean"), (int, float)):
+            piece += f"（可靠性均值{_compact_num(t.get('reliability_mean'))}）"
+        pieces.append(piece)
+    return "；".join(pieces)
+
+
+def _compact_relation_sentence(rel: Dict[str, Any]) -> str:
+    if not isinstance(rel, dict):
+        return ""
+    tcid = str(rel.get("trufor_candidate_id") or "?")
+    pcid = str(rel.get("pim_candidate_id") or "?")
+    rtype = str(rel.get("spatial_relation") or "unknown")
+    containment = rel.get("containment")
+    if rtype == "containment":
+        if containment == "trufor_contains_pim":
+            head = f"PIM {pcid} ⊂ TruFor {tcid}"
+        else:
+            head = f"TruFor {tcid} ⊂ PIM {pcid}"
+        code = "containment" + (f"/{containment}" if containment else "")
+    elif rtype == "overlap":
+        head = f"TruFor {tcid} ∩ PIM {pcid}"
+        code = "overlap，达到现有IoU标准的交叠"
+    elif rtype == "partial_overlap":
+        head = f"TruFor {tcid} ⋂ PIM {pcid}"
+        code = "partial_overlap，存在部分实际掩码交集"
+    elif rtype == "weak_overlap":
+        head = f"TruFor {tcid} ⋂ PIM {pcid}"
+        code = "weak_overlap，存在少量实际掩码交集"
+    else:
+        return ""
+    cov_t = _compact_pct(rel.get("trufor_covered_by_pim"))
+    cov_p = _compact_pct(rel.get("pim_covered_by_trufor"))
+    iou = _compact_num(rel.get("mask_iou"))
+    if rel.get("merged_by_existing_rule"):
+        merged = (f"已按现有IoU规则合并为同一候选 "
+                  f"{rel.get('merged_candidate_id') or tcid}")
+    else:
+        merged = "两候选未合并"
+    response = _compact_mask_response_phrase(rel, tcid, pcid)
+    sentence = (
+        f"{head}（{code}）：实际掩码IoU {iou}；"
+        f"TruFor {tcid}被PIM {pcid}覆盖 {cov_t}，"
+        f"PIM {pcid}被TruFor {tcid}覆盖 {cov_p}；"
+        f"{response}；{merged}。")
+    return sentence
+
+
+def format_spatial_evidence_compact(relations: Iterable[Dict[str, Any]]
+                                    ) -> Dict[str, Any]:
+    """§14.176 canonical compact model-facing spatial evidence.
+
+    The complete per-relation facts stay in the backend token/ledger/trace;
+    this object is the single compact representation shown to the MLLM.
+    Non-disjoint relations keep their required IDs/codes/coverage/response/
+    merge facts; disjoint pairs are grouped by candidate IDs.
+    """
+    rels = [rel for rel in (relations or []) if isinstance(rel, dict)]
+    if not rels:
+        return {}
+    priority = {"containment": 0, "overlap": 1, "partial_overlap": 2,
+                "weak_overlap": 3}
+    meaningful = [rel for rel in rels
+                  if str(rel.get("spatial_relation")) in priority]
+    meaningful.sort(key=lambda rel: (
+        priority.get(str(rel.get("spatial_relation")), 9),
+        str(rel.get("trufor_candidate_id")),
+        str(rel.get("pim_candidate_id"))))
+    lines = [_compact_relation_sentence(rel) for rel in meaningful]
+    lines = [line for line in lines if line]
+    disjoint = [rel for rel in rels
+                if str(rel.get("spatial_relation")) == "disjoint"]
+    disjoint_text = ""
+    if disjoint:
+        groups: Dict[str, List[str]] = {}
+        order: List[str] = []
+        for rel in disjoint:
+            pcid = str(rel.get("pim_candidate_id") or "?")
+            tcid = str(rel.get("trufor_candidate_id") or "?")
+            if pcid not in groups:
+                groups[pcid] = []
+                order.append(pcid)
+            if tcid not in groups[pcid]:
+                groups[pcid].append(tcid)
+        grouped = "；".join(
+            f"TruFor {'/'.join(groups[pcid])} – PIM {pcid}"
+            for pcid in order)
+        disjoint_text = f"实际掩码无交集（disjoint）：{grouped}。"
+    out: Dict[str, Any] = {
+        "basis": "actual_response_mask",
+        "legend": SPATIAL_EVIDENCE_LEGEND,
+        "relations": lines,
+    }
+    if disjoint_text:
+        out["disjoint"] = disjoint_text
+    return out
+
+
 def format_spatial_relations_for_model(relations: Iterable[Dict[str, Any]],
                                        *,
                                        current_candidate_id: Optional[str] = None,
