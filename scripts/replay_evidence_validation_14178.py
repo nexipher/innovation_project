@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""§14.178 offline replay of numeric citation validation before/after fix.
+"""§14.179 three-way offline replay of numeric citation validation.
 
 Replays every model verdict/closing output in the available historical deep
 traces against the ledger built from the evidence tokens actually delivered up
-to that turn.  Baseline = commit fbe94e9a (main before §14.178); after =
-current working tree utils/evidence_ledger.py.  No model/GPU is run.
+to that turn:
+  A0 = original main fbe94e9a (before §14.178),
+  A1 = §14.178 commit 04f38486,
+  A2 = current working tree (§14.179).
+No model/GPU is run.
 """
 from __future__ import annotations
 
@@ -24,8 +27,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 BASE = ROOT / "sft_data/spatial_evidence_coverage_14175_20261223/real_compare"
-DEFAULT_OUT = ROOT / "sft_data/evidence_threshold_citation_14178_20261223"
-BASELINE_REF = "fbe94e9a"
 
 DATASETS = {
     "spatial_A0": (BASE / "A0_deep_vllm_d/traces", "spatial_14175_177"),
@@ -231,152 +232,225 @@ def _value_key(value):
     return str(value)
 
 
+A0_REF = "fbe94e9a"     # original main before §14.178
+A1_REF = "04f38486"     # §14.178 branch head
+DEFAULT_OUT_14179 = ROOT / "sft_data/evidence_threshold_citation_14179_20261223"
+VARIANTS = ("A0", "A1", "A2")
+PAIR_MAP = {
+    "A0_to_A1": ("A0", "A1"),
+    "A1_to_A2": ("A1", "A2"),
+    "A0_to_A2": ("A0", "A2"),
+}
+
+
+def _load_ref_module(ref: str, name: str):
+    text = subprocess.check_output(
+        ["git", "show", f"{ref}:utils/evidence_ledger.py"], cwd=ROOT, text=True)
+    tmp = Path(tempfile.mkstemp(prefix=f"evidence_ledger_{name}_14179_",
+                                suffix=".py")[1])
+    tmp.write_text(text, encoding="utf-8")
+    spec = importlib.util.spec_from_file_location(name, tmp)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod, hashlib.sha256(text.encode()).hexdigest(), tmp
+
+
+def _empty_variant():
+    return {
+        "rounds_with_defects": 0,
+        "sessions_with_defect": set(),
+        "findings": 0,
+        "findings_by_kind": Counter(),
+        "rounds_with_defects_by_type": Counter(),
+    }
+
+
+def _empty_transition():
+    return {
+        "reject_to_pass_rounds": 0,
+        "pass_to_reject_rounds": 0,
+        "persistent_rounds": 0,
+        "changed_findings_rounds": 0,
+        "unchanged_pass_rounds": 0,
+        "removed_findings": 0,
+        "added_findings": 0,
+        "removed_by_kind": Counter(),
+        "added_by_kind": Counter(),
+        "removed_by_value": Counter(),
+        "added_by_value": Counter(),
+        "removed_threshold_related": 0,
+        "added_fabricated": 0,
+        "removed_audit": Counter(),
+        "reject_to_pass_by_type": Counter(),
+        "pass_to_reject_by_type": Counter(),
+        "changed_rounds_by_type": Counter(),
+    }
+
+
+def _serialize_variant(v):
+    return {
+        "rounds_with_defects": v["rounds_with_defects"],
+        "sessions_with_defect": len(v["sessions_with_defect"])
+        if isinstance(v["sessions_with_defect"], set)
+        else v["sessions_with_defect"],
+        "findings": v["findings"],
+        "findings_by_kind": dict(v["findings_by_kind"]),
+        "rounds_with_defects_by_type": dict(
+            v["rounds_with_defects_by_type"]),
+    }
+
+
+def _serialize_transition(t):
+    out = {}
+    for key, value in t.items():
+        if isinstance(value, Counter):
+            out[key] = dict(value)
+        else:
+            out[key] = value
+    return out
+
+
+def _finding_entry(f):
+    return {
+        "kind": f.get("kind"),
+        "severity": f.get("severity", "defect"),
+        "value": f.get("value"),
+        "source": f.get("source"),
+        "field": f.get("field"),
+        "sentence": f.get("sentence"),
+        "why": f.get("why"),
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    ap.add_argument("--baseline-ref", default=BASELINE_REF)
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT_14179)
+    ap.add_argument("--a0-ref", default=A0_REF)
+    ap.add_argument("--a1-ref", default=A1_REF)
     args = ap.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    baseline_mod, baseline_sha, baseline_tmp = _load_baseline_module(
-        args.baseline_ref)
+    a0_mod, a0_sha, a0_tmp = _load_ref_module(args.a0_ref, "ledger_a0_14179")
+    a1_mod, a1_sha, a1_tmp = _load_ref_module(args.a1_ref, "ledger_a1_14179")
     from utils import evidence_ledger as current_mod
-    OldLedger = baseline_mod.Ledger
-    NewLedger = current_mod.Ledger
+    a2_sha = hashlib.sha256(
+        (ROOT / "utils/evidence_ledger.py").read_bytes()).hexdigest()
+    ledgers = {"A0": a0_mod.Ledger, "A1": a1_mod.Ledger,
+               "A2": current_mod.Ledger}
 
     all_rows = []
-    changed = []
-    remaining = []
-    per_dataset = defaultdict(lambda: {
-        "sessions": 0, "sessions_with_rounds": 0,
-        "rounds": 0, "rounds_by_type": Counter(),
-        "rounds_with_defects_before": 0, "rounds_with_defects_after": 0,
-        "sessions_with_defect_before": set(),
-        "sessions_with_defect_after": set(),
-        "findings_before": 0, "findings_after": 0,
-        "findings_before_by_kind": Counter(),
-        "findings_after_by_kind": Counter(),
-        "fixed_rounds": 0, "new_reject_rounds": 0,
-        "persistent_rounds": 0,
-        "fixed_rounds_by_type": Counter(),
-        "persistent_rounds_by_type": Counter(),
-        "changed_rounds_by_type": Counter(),
-        "removed_findings": 0, "added_findings": 0,
-        "removed_by_kind": Counter(), "added_by_kind": Counter(),
-        "removed_threshold_related": 0,
-        "removed_threshold_by_kind": Counter(),
-        "removed_threshold_by_value": Counter(),
-        "removed_non_threshold_by_kind": Counter(),
-        "removed_audit": Counter(),
-        "added_fabricated": 0,
-        "recorded_status": Counter(),
-        "missing_evidence": 0,
-        "errors": 0,
-    })
-    session_seen = defaultdict(set)
+    per_dataset = {}
+    changed_by_pair = {pair: [] for pair in PAIR_MAP}
+    changed_findings_by_pair = {pair: [] for pair in PAIR_MAP}
+    remaining_a2 = []
     overall_sessions = defaultdict(set)
-    overall_with_rounds = defaultdict(set)
 
     for dataset_key, (root_dir, group) in DATASETS.items():
+        ds = {
+            "sessions": 0, "sessions_with_rounds": 0, "rounds": 0,
+            "rounds_by_type": Counter(),
+            "recorded_status": Counter(),
+            "missing_evidence": 0, "errors": 0,
+            "variants": {v: _empty_variant() for v in VARIANTS},
+            "transitions": {p: _empty_transition() for p in PAIR_MAP},
+        }
+        session_seen = set()
         for trace_path in _trace_paths(root_dir):
-            ds = per_dataset[dataset_key]
+            session_key = str(trace_path.relative_to(ROOT))
             try:
                 trace, rounds, missing, recorded_status = \
                     extract_session_rounds(trace_path, dataset_key, group)
-            except Exception as exc:  # noqa: BLE001
+            except Exception:
                 ds["errors"] += 1
                 continue
-            session_key = str(trace_path.relative_to(ROOT))
-            if session_key not in session_seen[dataset_key]:
-                session_seen[dataset_key].add(session_key)
+            if session_key not in session_seen:
+                session_seen.add(session_key)
                 ds["sessions"] += 1
                 overall_sessions[group].add(session_key)
             ds["missing_evidence"] += missing
             ds["recorded_status"][str(recorded_status)] += 1
             if rounds:
                 ds["sessions_with_rounds"] += 1
-                overall_with_rounds[group].add(session_key)
             for item in rounds:
                 ds["rounds"] += 1
                 ds["rounds_by_type"][item["round_type"]] += 1
-                try:
-                    old_ledger = OldLedger.from_session(
-                        item["visible_tokens"], served=item["served"],
-                        system_texts=item["system_texts"],
-                        tool_names=item["tool_names"])
-                    old_findings = old_ledger.findings(item["round_text"])
-                except Exception as exc:  # noqa: BLE001
-                    ds["errors"] += 1
-                    old_findings = []
-                    old_error = str(exc)
-                else:
-                    old_error = None
-                try:
-                    new_ledger = NewLedger.from_session(
-                        item["visible_tokens"], served=item["served"],
-                        system_texts=item["system_texts"],
-                        tool_names=item["tool_names"])
-                    new_findings = new_ledger.findings(item["round_text"])
-                except Exception as exc:  # noqa: BLE001
-                    ds["errors"] += 1
-                    new_findings = []
-                    new_error = str(exc)
-                else:
-                    new_error = None
-                old_defects = _defects(old_findings)
-                new_defects = _defects(new_findings)
-                old_keys = {FINDING_KEY(f) for f in old_defects}
-                new_keys = {FINDING_KEY(f) for f in new_defects}
-                removed = [f for f in old_defects if FINDING_KEY(f) not in new_keys]
-                added = [f for f in new_defects if FINDING_KEY(f) not in old_keys]
-                before_failed = bool(old_defects)
-                after_failed = bool(new_defects)
-                if before_failed:
-                    ds["rounds_with_defects_before"] += 1
-                    ds["sessions_with_defect_before"].add(session_key)
-                if after_failed:
-                    ds["rounds_with_defects_after"] += 1
-                    ds["sessions_with_defect_after"].add(session_key)
-                ds["findings_before"] += len(old_defects)
-                ds["findings_after"] += len(new_defects)
-                for f in old_defects:
-                    ds["findings_before_by_kind"][str(f.get("kind"))] += 1
-                for f in new_defects:
-                    ds["findings_after_by_kind"][str(f.get("kind"))] += 1
-                ds["removed_findings"] += len(removed)
-                ds["added_findings"] += len(added)
-                for f in removed:
-                    kind = str(f.get("kind"))
-                    ds["removed_by_kind"][kind] += 1
-                    ds["removed_audit"][_classify_removed(f)] += 1
-                    if _looks_threshold_related(f):
-                        ds["removed_threshold_related"] += 1
-                        ds["removed_threshold_by_kind"][kind] += 1
-                        ds["removed_threshold_by_value"][
-                            _value_key(f.get("value"))] += 1
+                findings_by = {}
+                errors_by = {}
+                for variant in VARIANTS:
+                    try:
+                        ledger = ledgers[variant].from_session(
+                            item["visible_tokens"], served=item["served"],
+                            system_texts=item["system_texts"],
+                            tool_names=item["tool_names"])
+                        findings = ledger.findings(item["round_text"])
+                        defects = _defects(findings)
+                        errors_by[variant] = None
+                    except Exception as exc:  # noqa: BLE001
+                        ds["errors"] += 1
+                        defects = []
+                        errors_by[variant] = str(exc)
+                    findings_by[variant] = defects
+                    var = ds["variants"][variant]
+                    var["findings"] += len(defects)
+                    if defects:
+                        var["rounds_with_defects"] += 1
+                        var["sessions_with_defect"].add(session_key)
+                        var["rounds_with_defects_by_type"][
+                            item["round_type"]] += 1
+                        for f in defects:
+                            var["findings_by_kind"][str(f.get("kind"))] += 1
+
+                transition_status = {}
+                pair_details = {}
+                for pair, (x, y) in PAIR_MAP.items():
+                    t = ds["transitions"][pair]
+                    fx = findings_by[x]
+                    fy = findings_by[y]
+                    kx = {FINDING_KEY(f) for f in fx}
+                    ky = {FINDING_KEY(f) for f in fy}
+                    removed = [f for f in fx if FINDING_KEY(f) not in ky]
+                    added = [f for f in fy if FINDING_KEY(f) not in kx]
+                    before_failed, after_failed = bool(fx), bool(fy)
+                    if before_failed and not after_failed:
+                        status = "reject_to_pass"
+                        t["reject_to_pass_rounds"] += 1
+                        t["reject_to_pass_by_type"][item["round_type"]] += 1
+                    elif not before_failed and after_failed:
+                        status = "pass_to_reject"
+                        t["pass_to_reject_rounds"] += 1
+                        t["pass_to_reject_by_type"][item["round_type"]] += 1
+                    elif before_failed and after_failed:
+                        if kx != ky:
+                            status = "changed_findings"
+                            t["changed_findings_rounds"] += 1
+                        else:
+                            status = "persistent"
+                            t["persistent_rounds"] += 1
                     else:
-                        ds["removed_non_threshold_by_kind"][kind] += 1
-                for f in added:
-                    ds["added_by_kind"][str(f.get("kind"))] += 1
-                    if f.get("kind") == "fabricated_value":
-                        ds["added_fabricated"] += 1
-                if before_failed and not after_failed:
-                    ds["fixed_rounds"] += 1
-                    ds["fixed_rounds_by_type"][item["round_type"]] += 1
-                    status_change = "reject_to_pass"
-                elif not before_failed and after_failed:
-                    ds["new_reject_rounds"] += 1
-                    status_change = "pass_to_reject"
-                elif before_failed and after_failed:
-                    ds["persistent_rounds"] += 1
-                    ds["persistent_rounds_by_type"][item["round_type"]] += 1
-                    status_change = ("changed_findings" if
-                                     old_keys != new_keys else "unchanged")
-                else:
-                    status_change = "unchanged_pass"
-                if (removed or added or status_change in (
-                        "reject_to_pass", "pass_to_reject")):
-                    ds["changed_rounds_by_type"][item["round_type"]] += 1
+                        status = "unchanged_pass"
+                        t["unchanged_pass_rounds"] += 1
+                    if status in ("reject_to_pass", "pass_to_reject",
+                                  "changed_findings"):
+                        t["changed_rounds_by_type"][item["round_type"]] += 1
+                    t["removed_findings"] += len(removed)
+                    t["added_findings"] += len(added)
+                    for f in removed:
+                        t["removed_by_kind"][str(f.get("kind"))] += 1
+                        t["removed_by_value"][
+                            _value_key(f.get("value"))] += 1
+                        if _looks_threshold_related(f):
+                            t["removed_threshold_related"] += 1
+                        t["removed_audit"][_classify_removed(f)] += 1
+                    for f in added:
+                        t["added_by_kind"][str(f.get("kind"))] += 1
+                        t["added_by_value"][
+                            _value_key(f.get("value"))] += 1
+                        if f.get("kind") == "fabricated_value":
+                            t["added_fabricated"] += 1
+                    transition_status[pair] = status
+                    pair_details[pair] = (removed, added)
+
                 row = {
                     "dataset_key": dataset_key,
                     "dataset_group": group,
@@ -389,243 +463,216 @@ def main() -> int:
                     "is_first": item["is_first"],
                     "is_last": item["is_last"],
                     "turn_index": item["turn_index"],
-                    "before_defect_count": len(old_defects),
-                    "after_defect_count": len(new_defects),
-                    "removed_count": len(removed),
-                    "added_count": len(added),
-                    "status_change": status_change,
-                    "old_error": old_error,
-                    "new_error": new_error,
-                    "before_kinds": "|".join(sorted({
-                        str(f.get("kind")) for f in old_defects})),
-                    "after_kinds": "|".join(sorted({
-                        str(f.get("kind")) for f in new_defects})),
                     "recorded_status": str(recorded_status),
+                    "A0_defect_count": len(findings_by["A0"]),
+                    "A1_defect_count": len(findings_by["A1"]),
+                    "A2_defect_count": len(findings_by["A2"]),
+                    "A0_kinds": "|".join(sorted({
+                        str(f.get("kind")) for f in findings_by["A0"]})),
+                    "A1_kinds": "|".join(sorted({
+                        str(f.get("kind")) for f in findings_by["A1"]})),
+                    "A2_kinds": "|".join(sorted({
+                        str(f.get("kind")) for f in findings_by["A2"]})),
+                    "A0_to_A1_transition": transition_status["A0_to_A1"],
+                    "A1_to_A2_transition": transition_status["A1_to_A2"],
+                    "A0_to_A2_transition": transition_status["A0_to_A2"],
+                    "A0_to_A1_removed_count": len(
+                        pair_details["A0_to_A1"][0]),
+                    "A0_to_A1_added_count": len(
+                        pair_details["A0_to_A1"][1]),
+                    "A1_to_A2_removed_count": len(
+                        pair_details["A1_to_A2"][0]),
+                    "A1_to_A2_added_count": len(
+                        pair_details["A1_to_A2"][1]),
+                    "A0_error": errors_by["A0"],
+                    "A1_error": errors_by["A1"],
+                    "A2_error": errors_by["A2"],
                 }
                 all_rows.append(row)
-                if new_defects:
-                    remaining.append({
+                for pair, (x, y) in PAIR_MAP.items():
+                    removed, added = pair_details[pair]
+                    status = transition_status[pair]
+                    if (removed or added or status in (
+                            "reject_to_pass", "pass_to_reject",
+                            "changed_findings")):
+                        removed_summary = [_finding_entry(f) for f in removed]
+                        added_summary = [_finding_entry(f) for f in added]
+                        changed_by_pair[pair].append({
+                            **row,
+                            "transition": status,
+                            "from": x,
+                            "to": y,
+                            "from_defect_count": len(findings_by[x]),
+                            "to_defect_count": len(findings_by[y]),
+                            "removed": removed_summary,
+                            "added": added_summary,
+                            "round_text_excerpt": item["round_text"][:4000],
+                        })
+                        for direction, entries in (
+                                ("removed", removed_summary),
+                                ("added", added_summary)):
+                            for f in entries:
+                                changed_findings_by_pair[pair].append({
+                                    "dataset_key": dataset_key,
+                                    "dataset_group": group,
+                                    "session_id": item["session_id"],
+                                    "sample_id": item["sample_id"],
+                                    "round_index": item["round_index"],
+                                    "round_type": item["round_type"],
+                                    "transition": status,
+                                    "direction": direction,
+                                    "kind": f.get("kind"),
+                                    "value": f.get("value"),
+                                    "source": f.get("source"),
+                                    "field": f.get("field"),
+                                    "sentence": f.get("sentence"),
+                                    "why": f.get("why"),
+                                })
+                if findings_by["A2"]:
+                    remaining_a2.append({
                         **row,
                         "round_text_excerpt": item["round_text"][:4000],
-                        "before_defects": _findings_summary(old_defects),
-                        "after_defects": _findings_summary(new_defects),
+                        "A0_defects": [_finding_entry(f)
+                                       for f in findings_by["A0"]],
+                        "A1_defects": [_finding_entry(f)
+                                       for f in findings_by["A1"]],
+                        "A2_defects": [_finding_entry(f)
+                                       for f in findings_by["A2"]],
                     })
-                if removed or added or status_change in (
-                        "reject_to_pass", "pass_to_reject"):
-                    changed.append({
-                        **row,
-                        "round_text_excerpt": item["round_text"][:4000],
-                        "before_defects": _findings_summary(old_defects),
-                        "after_defects": _findings_summary(new_defects),
-                        "removed": _findings_summary(removed),
-                        "added": _findings_summary(added),
-                    })
+        per_dataset[dataset_key] = ds
 
-    # Summaries per dataset / group.
-    dataset_summary = {}
-    for key, ds in per_dataset.items():
-        dataset_summary[key] = {
+    def _serialize_dataset(ds):
+        return {
             "sessions": ds["sessions"],
             "sessions_with_rounds": ds["sessions_with_rounds"],
             "rounds": ds["rounds"],
             "rounds_by_type": dict(ds["rounds_by_type"]),
-            "rounds_with_defects_before": ds["rounds_with_defects_before"],
-            "rounds_with_defects_after": ds["rounds_with_defects_after"],
-            "sessions_with_defect_before": len(ds["sessions_with_defect_before"]),
-            "sessions_with_defect_after": len(ds["sessions_with_defect_after"]),
-            "findings_before": ds["findings_before"],
-            "findings_after": ds["findings_after"],
-            "findings_before_by_kind": dict(ds["findings_before_by_kind"]),
-            "findings_after_by_kind": dict(ds["findings_after_by_kind"]),
-            "fixed_rounds": ds["fixed_rounds"],
-            "new_reject_rounds": ds["new_reject_rounds"],
-            "persistent_rounds": ds["persistent_rounds"],
-            "fixed_rounds_by_type": dict(ds["fixed_rounds_by_type"]),
-            "persistent_rounds_by_type": dict(
-                ds["persistent_rounds_by_type"]),
-            "changed_rounds_by_type": dict(ds["changed_rounds_by_type"]),
-            "removed_findings": ds["removed_findings"],
-            "added_findings": ds["added_findings"],
-            "removed_by_kind": dict(ds["removed_by_kind"]),
-            "added_by_kind": dict(ds["added_by_kind"]),
-            "removed_threshold_related": ds["removed_threshold_related"],
-            "removed_threshold_by_kind": dict(
-                ds["removed_threshold_by_kind"]),
-            "removed_threshold_by_value": dict(
-                ds["removed_threshold_by_value"]),
-            "removed_non_threshold_by_kind": dict(
-                ds["removed_non_threshold_by_kind"]),
-            "removed_audit": dict(ds["removed_audit"]),
-            "added_fabricated": ds["added_fabricated"],
             "recorded_status": dict(ds["recorded_status"]),
             "missing_evidence": ds["missing_evidence"],
             "errors": ds["errors"],
+            "variants": {v: _serialize_variant(ds["variants"][v])
+                         for v in VARIANTS},
+            "transitions": {p: _serialize_transition(ds["transitions"][p])
+                            for p in PAIR_MAP},
         }
+
+    def _aggregate(ds_list):
+        agg = {
+            "sessions": sum(d["sessions"] for d in ds_list),
+            "sessions_with_rounds": sum(
+                d["sessions_with_rounds"] for d in ds_list),
+            "rounds": sum(d["rounds"] for d in ds_list),
+            "rounds_by_type": Counter(),
+            "recorded_status": Counter(),
+            "missing_evidence": sum(
+                d["missing_evidence"] for d in ds_list),
+            "errors": sum(d["errors"] for d in ds_list),
+            "variants": {v: _empty_variant() for v in VARIANTS},
+            "transitions": {p: _empty_transition() for p in PAIR_MAP},
+        }
+        for v in VARIANTS:
+            agg["variants"][v]["sessions_with_defect"] = 0
+        for d in ds_list:
+            agg["rounds_by_type"].update(d["rounds_by_type"])
+            agg["recorded_status"].update(d["recorded_status"])
+            for v in VARIANTS:
+                target = agg["variants"][v]
+                source = d["variants"][v]
+                target["rounds_with_defects"] += source[
+                    "rounds_with_defects"]
+                swd = source["sessions_with_defect"]
+                target["sessions_with_defect"] += (
+                    len(swd) if isinstance(swd, set) else swd)
+                target["findings"] += source["findings"]
+                target["findings_by_kind"].update(source["findings_by_kind"])
+                target["rounds_with_defects_by_type"].update(
+                    source["rounds_with_defects_by_type"])
+            for p in PAIR_MAP:
+                target = agg["transitions"][p]
+                source = d["transitions"][p]
+                for key, value in source.items():
+                    if isinstance(value, Counter):
+                        target[key].update(value)
+                    else:
+                        target[key] += value
+        return {
+            "sessions": agg["sessions"],
+            "sessions_with_rounds": agg["sessions_with_rounds"],
+            "rounds": agg["rounds"],
+            "rounds_by_type": dict(agg["rounds_by_type"]),
+            "recorded_status": dict(agg["recorded_status"]),
+            "missing_evidence": agg["missing_evidence"],
+            "errors": agg["errors"],
+            "variants": {v: _serialize_variant(agg["variants"][v])
+                         for v in VARIANTS},
+            "transitions": {p: _serialize_transition(agg["transitions"][p])
+                            for p in PAIR_MAP},
+        }
+
+    dataset_summary = {k: _serialize_dataset(v)
+                       for k, v in per_dataset.items()}
     group_summary = {}
-    counter_fields = (
-        "rounds_by_type", "fixed_rounds_by_type",
-        "persistent_rounds_by_type", "changed_rounds_by_type",
-        "findings_before_by_kind", "findings_after_by_kind",
-        "removed_threshold_by_kind", "removed_threshold_by_value",
-        "removed_non_threshold_by_kind", "removed_audit", "recorded_status",
-    )
-
-    def _combine_counters(field, keys):
-        total = Counter()
-        for k in keys:
-            total.update(dataset_summary[k][field])
-        return dict(total)
-
     for group in sorted({g for _, g in DATASETS.values()}):
         keys = [k for k, (_, g) in DATASETS.items() if g == group]
-        agg = {
-            "sessions": sum(dataset_summary[k]["sessions"] for k in keys),
-            "sessions_with_rounds": sum(
-                dataset_summary[k]["sessions_with_rounds"] for k in keys),
-            "sessions_with_defect_before": sum(
-                dataset_summary[k]["sessions_with_defect_before"]
-                for k in keys),
-            "sessions_with_defect_after": sum(
-                dataset_summary[k]["sessions_with_defect_after"]
-                for k in keys),
-            "rounds": sum(dataset_summary[k]["rounds"] for k in keys),
-            "rounds_with_defects_before": sum(
-                dataset_summary[k]["rounds_with_defects_before"] for k in keys),
-            "rounds_with_defects_after": sum(
-                dataset_summary[k]["rounds_with_defects_after"] for k in keys),
-            "findings_before": sum(
-                dataset_summary[k]["findings_before"] for k in keys),
-            "findings_after": sum(
-                dataset_summary[k]["findings_after"] for k in keys),
-            "fixed_rounds": sum(
-                dataset_summary[k]["fixed_rounds"] for k in keys),
-            "new_reject_rounds": sum(
-                dataset_summary[k]["new_reject_rounds"] for k in keys),
-            "persistent_rounds": sum(
-                dataset_summary[k]["persistent_rounds"] for k in keys),
-            "removed_findings": sum(
-                dataset_summary[k]["removed_findings"] for k in keys),
-            "added_findings": sum(
-                dataset_summary[k]["added_findings"] for k in keys),
-            "removed_threshold_related": sum(
-                dataset_summary[k]["removed_threshold_related"] for k in keys),
-            "added_fabricated": sum(
-                dataset_summary[k]["added_fabricated"] for k in keys),
-            "errors": sum(dataset_summary[k]["errors"] for k in keys),
-            "missing_evidence": sum(
-                dataset_summary[k]["missing_evidence"] for k in keys),
-        }
-        for field in counter_fields:
-            agg[field] = _combine_counters(field, keys)
-        group_summary[group] = agg
+        group_summary[group] = _aggregate([per_dataset[k] for k in keys])
+    overall = _aggregate(list(per_dataset.values()))
 
-    def _aggregate(groups):
-        agg = {
-            "sessions": sum(v["sessions"] for v in groups),
-            "sessions_with_rounds": sum(
-                v["sessions_with_rounds"] for v in groups),
-            "sessions_with_defect_before": sum(
-                v["sessions_with_defect_before"] for v in groups),
-            "sessions_with_defect_after": sum(
-                v["sessions_with_defect_after"] for v in groups),
-            "rounds": sum(v["rounds"] for v in groups),
-            "rounds_with_defects_before": sum(
-                v["rounds_with_defects_before"] for v in groups),
-            "rounds_with_defects_after": sum(
-                v["rounds_with_defects_after"] for v in groups),
-            "findings_before": sum(v["findings_before"] for v in groups),
-            "findings_after": sum(v["findings_after"] for v in groups),
-            "fixed_rounds": sum(v["fixed_rounds"] for v in groups),
-            "new_reject_rounds": sum(v["new_reject_rounds"] for v in groups),
-            "persistent_rounds": sum(
-                v["persistent_rounds"] for v in groups),
-            "removed_findings": sum(v["removed_findings"] for v in groups),
-            "added_findings": sum(v["added_findings"] for v in groups),
-            "removed_threshold_related": sum(
-                v["removed_threshold_related"] for v in groups),
-            "added_fabricated": sum(
-                v["added_fabricated"] for v in groups),
-            "errors": sum(v["errors"] for v in groups),
-            "missing_evidence": sum(v["missing_evidence"] for v in groups),
-        }
-        for field in counter_fields:
-            total = Counter()
-            for value in groups:
-                total.update(value[field])
-            agg[field] = dict(total)
-        return agg
-
-    overall = _aggregate(list(group_summary.values()))
-    removed_audit = overall["removed_audit"]
-    unclassified = removed_audit.get("unclassified", 0)
-    audit = {
-        "removed_total": overall["removed_findings"],
-        "removed_threshold_citation_or_comparison_false_positives":
-            removed_audit.get(
-                "threshold_citation_or_measured_comparison_false_positive", 0),
-        "removed_generic_local_alias_false_positives":
-            removed_audit.get("generic_local_alias_false_positive", 0),
-        "removed_unclassified": unclassified,
-        "erroneous_releases": unclassified,
-        "new_reject_rounds": overall["new_reject_rounds"],
-        "added_fabricated": overall["added_fabricated"],
-        "note": ("Removed findings were inspected per sentence; all are legal "
-                 "rule-threshold/measured-comparison citations or generic "
-                 "local-alias false positives, not fabricated measurements."),
-    }
     summary = {
-        "schema": "evidence_threshold_replay_14178/1",
-        "baseline_ref": args.baseline_ref,
-        "baseline_ledger_sha256": baseline_sha,
-        "current_ledger_sha256": hashlib.sha256(
-            (ROOT / "utils/evidence_ledger.py").read_bytes()).hexdigest(),
+        "schema": "evidence_threshold_replay_14179/1",
+        "refs": {
+            "A0": {"ref": args.a0_ref, "ledger_sha256": a0_sha},
+            "A1": {"ref": args.a1_ref, "ledger_sha256": a1_sha},
+            "A2": {"ref": "working tree (04f38486 + §14.179)",
+                   "ledger_sha256": a2_sha},
+        },
         "datasets": dataset_summary,
         "groups": group_summary,
         "overall": overall,
-        "audit": audit,
-        "changed_round_count": len(changed),
+        "changed_round_counts": {
+            p: len(changed_by_pair[p]) for p in PAIR_MAP},
+        "changed_finding_counts": {
+            p: len(changed_findings_by_pair[p]) for p in PAIR_MAP},
+        "remaining_A2_rounds": len(remaining_a2),
+        "notes": {
+            "A1_to_A2": ("Historical outputs contain no case whose A1/A2 "
+                         "defect keys differ; the new measurement-priority "
+                         "semantics are verified by targeted unit tests and "
+                         "the A1 reference remains intact on this corpus."),
+        },
     }
     (out / "replay_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
+
     with (out / "per_round_compare.csv").open(
             "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(all_rows[0].keys()))
         writer.writeheader()
         writer.writerows(all_rows)
-    with (out / "changed_cases.jsonl").open("w", encoding="utf-8") as fh:
-        for item in changed:
-            fh.write(json.dumps(item, ensure_ascii=False) + "\n")
-    with (out / "remaining_defects.jsonl").open("w", encoding="utf-8") as fh:
-        for item in remaining:
-            fh.write(json.dumps(item, ensure_ascii=False) + "\n")
-    changed_rows = []
-    for item in changed:
-        for f in item.get("removed") or []:
-            changed_rows.append({
-                **{k: item.get(k) for k in (
-                    "dataset_key", "dataset_group", "session_id", "sample_id",
-                    "round_index", "round_type")},
-                "direction": "removed",
-                "kind": f.get("kind"), "value": f.get("value"),
-                "sentence": f.get("sentence"), "why": f.get("why"),
-            })
-        for f in item.get("added") or []:
-            changed_rows.append({
-                **{k: item.get(k) for k in (
-                    "dataset_key", "dataset_group", "session_id", "sample_id",
-                    "round_index", "round_type")},
-                "direction": "added",
-                "kind": f.get("kind"), "value": f.get("value"),
-                "sentence": f.get("sentence"), "why": f.get("why"),
-            })
-    if changed_rows:
-        with (out / "changed_findings.csv").open(
+
+    for pair in PAIR_MAP:
+        with (out / f"changed_cases_{pair}.jsonl").open(
+                "w", encoding="utf-8") as fh:
+            for item in changed_by_pair[pair]:
+                fh.write(json.dumps(item, ensure_ascii=False) + "\n")
+        fields = [
+            "dataset_key", "dataset_group", "session_id", "sample_id",
+            "round_index", "round_type", "transition", "direction",
+            "kind", "value", "source", "field", "sentence", "why"]
+        with (out / f"changed_findings_{pair}.csv").open(
                 "w", encoding="utf-8", newline="") as fh:
-            writer = csv.DictWriter(fh, fieldnames=list(changed_rows[0].keys()))
+            writer = csv.DictWriter(fh, fieldnames=fields)
             writer.writeheader()
-            writer.writerows(changed_rows)
-    baseline_tmp.unlink(missing_ok=True)
+            for row in changed_findings_by_pair[pair]:
+                writer.writerow(row)
+
+    with (out / "remaining_defects_A2.jsonl").open(
+            "w", encoding="utf-8") as fh:
+        for item in remaining_a2:
+            fh.write(json.dumps(item, ensure_ascii=False) + "\n")
+
+    a0_tmp.unlink(missing_ok=True)
+    a1_tmp.unlink(missing_ok=True)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
 

@@ -232,3 +232,165 @@ def test_ad1_regressions_and_invented_thresholds_remain_intact():
                for f in illegal_bound)
     assert not any(f.get("value") in (0.75, 0.6) and f["severity"] == "defect"
                    for f in illegal_bound)
+
+
+# --- §14.179: actual measurements must not be exempted by rule wording ---
+
+def _defect_pairs(findings):
+    return {(f["kind"], f.get("value")) for f in findings
+            if f.get("severity", "defect") == "defect"}
+
+
+def test_measured_response_reaching_threshold_is_not_exempted_by_rule_clause():
+    ledger = _ledger(pim_mean=0.826, tru_mean=0.655, tru_rel=0.47)
+    cases = [
+        "PIM在c4的实测平均响应达到0.90，符合强候选标准。",
+        "PIM在c4的实测平均响应达到0.90，因此属于强候选。",
+        "PIM该区域平均响应达到0.90，超过强候选标准。",
+        "符合强候选标准，PIM在c4的实测平均响应达到0.90。",
+        "超过强候选标准，PIM该区域平均响应达到0.90。",
+        "PIM平均响应达到0.90，符合强候选标准。",
+        "PIM在c4的实测响应达到0.90，符合0.90的强候选标准。",
+        "PIM在c4的实测平均响应达到0.90（符合强候选标准）。",
+        "PIM measured mean response in c4 reached 0.90, meeting the "
+        "strong-candidate standard.",
+        "PIM c4 mean response reached 0.90, exceeding the strong-candidate "
+        "threshold.",
+        "Meeting the strong-candidate standard, PIM measured mean response "
+        "in c4 reached 0.90.",
+        "PIM's measured mean response in c4 reached 0.90, meeting the "
+        "strong-candidate threshold.",
+    ]
+    for sentence in cases:
+        findings = ledger.findings(sentence)
+        assert _defect_pairs(findings) == {("fabricated_value", 0.9)}, (
+            sentence, findings)
+
+
+def test_measured_response_and_reliability_declarations_checked():
+    ledger = _ledger(pim_mean=0.826, tru_mean=0.655, tru_rel=0.47)
+    valid = [
+        "PIM在c4的实测平均响应为0.826。",
+        "TruFor在c1的实测平均响应为0.655。",
+        "TruFor在c1的同区可靠性为0.47。",
+        "TruFor在c1测得区域响应0.655、可靠性0.47。",
+        "PIM measured mean response in c4 is 0.826.",
+        "TruFor measured response in c1 is 0.655 and reliability 0.47.",
+        "TruFor measured reliability in c1 was 0.47.",
+    ]
+    for sentence in valid:
+        assert ledger.findings(sentence) == [], sentence
+    invalid = [
+        ("PIM在c4的实测平均响应为0.90。", 0.9),
+        ("PIM在c4的实测平均响应为0.75。", 0.75),
+        ("PIM在c4的实测同区可靠性为0.60。", 0.6),
+        ("PIM c4 mean response reached 0.90.", 0.9),
+        ("PIM measured mean response in c4 reached 0.90.", 0.9),
+        ("PIM在c4的实测响应≥0.90。", 0.9),
+        ("TruFor在c1的实测平均响应为0.75。", 0.75),
+        ("TruFor在c1的实测区域响应为0.75。", 0.75),
+        ("TruFor在c1的同区可靠性为0.60。", 0.6),
+        ("TruFor在c1的实测同区可靠性达到0.60。", 0.6),
+        ("TruFor在c1的同区可靠性≥0.60。", 0.6),
+        ("TruFor measured average response in c1 reached 0.75, meeting "
+         "the strong-candidate standard.", 0.75),
+        ("TruFor measured reliability in c1 is 0.60, exceeding the "
+         "strong-candidate threshold.", 0.6),
+    ]
+    for sentence, value in invalid:
+        findings = ledger.findings(sentence)
+        assert any(f["kind"] == "fabricated_value" and f.get("value") == value
+                   for f in findings), (sentence, findings)
+    # Both values in a dual measurement sentence are checked.
+    for sentence in (
+            "TruFor测得区域响应0.75、可靠性0.60。",
+            "TruFor measured response in c1 is 0.75 and reliability 0.60."):
+        findings = ledger.findings(sentence)
+        assert {0.75, 0.6} <= {
+            f.get("value") for f in findings
+            if f["kind"] == "fabricated_value"}, (sentence, findings)
+
+
+def test_measured_values_equal_to_legal_thresholds_pass_when_supported():
+    ledger = _ledger(pim_mean=0.90, tru_mean=0.75, tru_rel=0.60)
+    valid = [
+        "PIM在c4的实测平均响应达到0.90，符合强候选标准。",
+        "PIM在c4的实测平均响应达到0.90，因此属于强候选。",
+        "PIM该区域平均响应达到0.90，超过强候选标准。",
+        "PIM在c4的实测响应达到0.90，符合0.90的强候选标准。",
+        "PIM在c4的实测平均响应为0.90。",
+        "PIM在c4的实测响应≥0.90。",
+        "PIM measured mean response in c4 reached 0.90, meeting the "
+        "strong-candidate standard.",
+        "PIM measured mean response in c4 is 0.90, exceeding the "
+        "strong-candidate threshold.",
+        "TruFor在c1的实测平均响应为0.75，同区可靠性为0.60。",
+        "TruFor测得区域响应0.75、可靠性0.60。",
+        "TruFor在c1的实测响应达到0.75，符合0.75的强候选标准。",
+        "TruFor在c1的同区可靠性≥0.60。",
+        "TruFor measured response in c1 is 0.75 and reliability 0.60.",
+    ]
+    for sentence in valid:
+        assert ledger.findings(sentence) == [], sentence
+
+
+def test_same_sentence_measurement_and_threshold_split_and_order():
+    ledger = _ledger(pim_mean=0.826, tru_mean=0.655, tru_rel=0.47)
+    valid = [
+        "PIM在c4的实测响应为0.826，低于强候选阈值0.90。",
+        "低于强候选阈值0.90，PIM在c4的实测响应为0.826。",
+        "PIM在c4的实测响应为0.826，低于强候选标准（0.90）。",
+        "PIM measured response in c4 is 0.826, below the "
+        "strong-candidate threshold 0.90.",
+        "Below the strong-candidate threshold 0.90, PIM measured response "
+        "in c4 is 0.826.",
+    ]
+    for sentence in valid:
+        assert ledger.findings(sentence) == [], sentence
+    cases = [
+        ("PIM在c4的实测响应为0.999，高于强候选阈值0.90。",
+         {("fabricated_value", 0.999)}),
+        ("高于强候选阈值0.90，PIM在c4的实测响应为0.999。",
+         {("fabricated_value", 0.999)}),
+        ("PIM measured response in c4 is 0.999, above the strong-candidate "
+         "threshold 0.90.", {("fabricated_value", 0.999)}),
+        ("PIM在c4的实测响应为0.826，低于强候选阈值0.75。",
+         {("unsupported_rule_threshold", 0.75)}),
+        ("低于强候选阈值0.75，PIM在c4的实测响应为0.826。",
+         {("unsupported_rule_threshold", 0.75)}),
+        ("PIM measured response in c4 is 0.826, below the strong-candidate "
+         "threshold 0.75.", {("unsupported_rule_threshold", 0.75)}),
+        ("Below the strong-candidate threshold 0.75, PIM measured response "
+         "in c4 is 0.826.", {("unsupported_rule_threshold", 0.75)}),
+        ("PIM在c4的实测响应达到0.90，符合0.90的强候选标准。",
+         {("fabricated_value", 0.9)}),
+        ("符合0.90的强候选标准，PIM在c4的实测响应达到0.90。",
+         {("fabricated_value", 0.9)}),
+        ("PIM measured response in c4 reached 0.90, meeting the 0.90 "
+         "strong-candidate threshold.", {("fabricated_value", 0.9)}),
+        ("PIM在c4的实测响应达到0.75，符合0.75的强候选标准。",
+         {("unsupported_rule_threshold", 0.75),
+          ("fabricated_value", 0.75)}),
+    ]
+    for sentence, expected in cases:
+        findings = ledger.findings(sentence)
+        assert _defect_pairs(findings) == expected, (sentence, findings)
+
+
+def test_rule_requirements_and_level_bounds_remain_legal_citations():
+    ledger = _ledger(pim_mean=0.826, tru_mean=0.655, tru_rel=0.47)
+    valid = [
+        "PIM响应未达到强候选标准（0.90）。",
+        "PIM自有区域平均响应需达到0.90才属于强候选。",
+        "PIM该区域平均响应需达到0.90才属于强候选。",
+        "TruFor强候选要求区域平均响应≥0.75且同区可靠性≥0.60。",
+        "PIM响应达到0.90即为强候选。",
+        "PIM response must reach 0.90 to be a strong candidate.",
+        "PIM response reaches 0.90 to be a strong candidate.",
+        "其三个自有候选（c1、c2、c3）的响应在区域层面达到“明显”水平"
+        "（mean_response ≥ 0.75）。",
+        "局部 Tampered 需要强同区响应（TruFor 自有区域响应≥0.75 且同区"
+        "可靠性≥0.60）或 PIM 强响应（自有区域响应≥0.90）。",
+    ]
+    for sentence in valid:
+        assert ledger.findings(sentence) == [], sentence

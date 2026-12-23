@@ -616,6 +616,114 @@ _COMPARATOR_NEAR_AFTER = re.compile(
     r"^\s*[）)]?\s*(?:或以上|及以上|以上|或以下|及以下|以下|即强|即可|才|"
     r"便可|可视为|视为|or\s+(?:more|higher|above|greater)|and\s+above|"
     r"to\s+be\s+(?:a\s+)?strong(?:\s+candidate)?)", re.I)
+# §14.179: a threshold phrase directly *after* a number ("0.90 的强候选标准",
+# "0.90 is the strong-candidate threshold") is a rule citation too.  Unlike
+# "0.90，符合强候选标准" (comma separates an actual measurement from a later
+# rule explanation), this postfix form binds the number itself to the rule.
+_THRESHOLD_PHRASE_AFTER_RE = re.compile(
+    r"^\s*(?:(?:的|为|是|作为|即|is|are|was|were|the|a|an|of|=|:|：)\s*)*"
+    r"(?:强候选(?:阈值|标准|要求)?|强档(?:阈值|标准|要求)?|判定阈值|诊断阈值|"
+    r"阈值|门槛|标准|规则要求|要求|"
+    r"strong[- ]candidate\s+(?:threshold|standard|requirement|criteria)|"
+    r"candidate\s+(?:threshold|standard|requirement|criteria)|"
+    r"strong\s+(?:threshold|standard|requirement)|"
+    r"threshold|cutoff|standard|requirement|criteria)", re.I)
+# §14.179: an explicit actual-measurement declaration outranks a rule
+# explanation that appears later in the same sentence.  These patterns are
+# intentionally narrower than "响应"/"可靠性": a rule sentence may mention a
+# metric without claiming that this image/candidate measured a value.
+_EXPLICIT_MEASUREMENT_RE = re.compile(
+    r"(实测|测得|实际测量|实际检测|测出|测量得到|检测得到|"
+    r"actual(?:ly)?\s+measured|as\s+measured|measured\s+(?:value|response|"
+    r"reliability|mean|score)|observed\s+(?:value|response|reliability|mean|score))",
+    re.I)
+_CURRENT_REGION_RE = re.compile(
+    r"(该区域|当前区域|此区域|本区域|这一区域|这个区域|该候选区域|"
+    r"当前候选区域|current\s+region|this\s+region|the\s+region|"
+    r"in\s+this\s+region)", re.I)
+# A modal/rule-definition cue turns "response must reach 0.90" or
+# "响应需达到 0.90 才属于强候选" into a rule statement, not a measurement.
+_RULE_MODAL_NEAR_NUMBER_RE = re.compile(
+    r"(?:需(?:要)?|必须|应当|应该|(?<![响反])应(?:当|该)?(?:达到|满足)?|"
+    r"要求(?:达到|满足)?|must|should|need(?:s)?\s+to|required\s+to)"
+    r"\s*(?:达到|满足|超过|不低于|至少|be|reach|meet|exceed|at\s+least)?\s*$",
+    re.I)
+_RULE_TARGET_AFTER_NUMBER_RE = re.compile(
+    r"^\s*[）)]?\s*(?:才属于|才可|才能|即可|即为|即属于|即强|方可|"
+    r"可视为|视为|判定为|判为|认定为|才算|"
+    r"to\s+be\s+(?:a\s+)?strong(?:\s+candidate)?|"
+    r"qualif(?:y|ies)\s+as\s+(?:a\s+)?strong)", re.I)
+_RULE_DEFINITION_SENTENCE_RE = re.compile(
+    r"(?:需(?:要)?\s*(?:达到|满足)|必须\s*(?:达到|满足)?|应当\s*(?:达到|满足)?|"
+    r"应该\s*(?:达到|满足)?|才属于|才可|才能|即可|即为强候选|即属于|即强候选|"
+    r"方可|可视为|视为强候选|判定为强候选|认定为强候选|标准为|阈值为|"
+    r"\bmust\b|\bshould\b|\bneed(?:s)?\s+to\b|\brequired\s+to\b|"
+    r"to\s+be\s+(?:a\s+)?strong(?:\s+candidate)?|"
+    r"qualif(?:y|ies)\s+as\s+(?:a\s+)?strong|"
+    r"(?:threshold|standard)\s+(?:is|of)\b)", re.I)
+_METRIC_ASSERTION_BEFORE_RE = re.compile(
+    r"(?:平均响应|区域平均响应|区域响应|响应|同区可靠性|可靠性|分数|得分|"
+    r"mean_response|mean\s+response|average\s+response|region\s+response|"
+    r"response|reliability|score|result|reading)"
+    r"\s*(?:约为|约|为|是|达到|达|等于|测量为|测得为|实测为|"
+    r"=|:|：|is|are|was|were|equals?|equaled|reaches?|reached|"
+    r"measures?|measured|at)\s*(?:about\s+|approximately\s+|约|≈\s*)?$",
+    re.I)
+_CANDIDATE_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9])c(\d+)(?![A-Za-z0-9])", re.I)
+
+
+def _measurement_declaration_context(clause: str, sentence: str,
+                                     match) -> bool:
+    """Whether this number declares an actual measurement in this clause.
+
+    §14.179: a rule explanation in a *later* comma clause must not exempt an
+    earlier/current actual measurement from evidence checking.  Candidate IDs,
+    current-region wording, explicit 实测/测得/measured wording and metric
+    value assertions are measurement context; a rule modal/target attached to
+    the number (or a sentence-level rule definition) keeps it a rule citation.
+    """
+    before = clause[:match.start()]
+    after = clause[match.end():]
+    # Modal/rule target directly around this number wins even if the clause
+    # also mentions a candidate/region ("…需达到0.90才属于强候选").
+    if (_RULE_MODAL_NEAR_NUMBER_RE.search(before)
+            or _RULE_TARGET_AFTER_NUMBER_RE.search(after)):
+        return False
+    explicit = bool(_EXPLICIT_MEASUREMENT_RE.search(clause))
+    if explicit:
+        return True
+    # Do not let a sentence-level rule definition ("…，才属于强候选" /
+    # "…must reach…to be a strong candidate") be overridden by a bare region
+    # or candidate mention.
+    if _RULE_DEFINITION_SENTENCE_RE.search(sentence or ""):
+        return False
+    if _CURRENT_REGION_RE.search(clause):
+        return True
+    # Candidate ID bound to this number.  A rule phrase between the candidate
+    # id and the number (e.g. "（c1、c2、c3）均未达到强候选标准（响应未达
+    # 0.75）") belongs to a comparison against the rule, not a measurement.
+    # Also require a single candidate id (or explicit measurement/region cues
+    # above): a candidate-list summary with a symbolic level bound
+    # ("三个候选…明显水平（mean_response ≥ 0.75）") is a rule/level comparison.
+    cand_ids = {m.group(1).lower()
+                for m in _CANDIDATE_TOKEN_RE.finditer(clause)}
+    cand_hits = list(_CANDIDATE_TOKEN_RE.finditer(before))
+    if cand_hits and len(cand_ids) == 1:
+        last = cand_hits[-1]
+        between = before[last.end():]
+        if (not _RULE_THRESHOLD_SCOPE_RE.search(between)
+                and not re.search(
+                    r"(未达(?:到)?|未及|达不到|不足|低于|高于|超过)\s*$",
+                    between)
+                and bool(re.search(
+                    r"(响应|可靠性|分数|得分|均值|平均|实测|测得|实际|为|是|"
+                    r"达到|到达|reached|reaches|is|was|equals?|mean|response|"
+                    r"reliability|score)", between, re.I))):
+            return True
+    if _METRIC_ASSERTION_BEFORE_RE.search(before):
+        return True
+    return False
 
 
 def _threshold_expert_scope(clause: str, match, sentence: str = "") -> Optional[str]:
@@ -667,7 +775,7 @@ def _threshold_metric_scope(clause: str, match, sentence: str = "") -> Optional[
                     best = (hit.end(), name)
         return best[1] if best else None
 
-    suffix = clause[match.end():match.end() + 24].lstrip(" ）)")
+    suffix = clause[match.end():match.end() + 24].lstrip(" ）)的")
     for name, pattern in (("reliability", _RELIABILITY_METRIC_RE),
                           ("response", _RESPONSE_METRIC_RE)):
         if pattern.match(suffix):
@@ -740,6 +848,7 @@ def _rule_threshold_reference(clause: str, sentence: str, match) -> Optional[dic
     before = clause[:match.start()]
     after = clause[match.end():]
     explicit, compared_prefix = _threshold_word_before(before)
+    postfix_threshold = bool(_THRESHOLD_PHRASE_AFTER_RE.search(after))
     symbolic = bool(_SYMBOLIC_COMPARATOR_BEFORE.search(before))
     comparator_before = bool(_COMPARATOR_NEAR_BEFORE.search(before))
     comparator_after = bool(_COMPARATOR_NEAR_AFTER.search(after))
@@ -757,6 +866,16 @@ def _rule_threshold_reference(clause: str, sentence: str, match) -> Optional[dic
     if explicit:
         intent = (value in known_compared) if compared_prefix else True
         strict_scope = True
+    elif postfix_threshold:
+        # "0.90 的强候选标准" / "0.90 is the strong-candidate threshold"
+        # binds this number to the rule; enforce expert/metric scope.
+        intent = True
+        strict_scope = True
+    elif _measurement_declaration_context(clause, sentence or clause, match):
+        # §14.179: actual-measurement declarations are checked against the
+        # delivered evidence; a later threshold/rule explanation cannot exempt
+        # the measured value just because its digits equal a legal threshold.
+        return None
     elif symbolic:
         # A symbolic bound is a rule threshold when it equals a known delivered
         # threshold or the sentence talks about rules/thresholds; otherwise it
@@ -2058,12 +2177,24 @@ _METRIC_VALUE_CLAIM = re.compile(
     r"(?:区域平均响应|区域响应|平均响应|自有区域响应|异常响应|响应强度|响应值|"
     r"响应|同区可靠性|可靠性|reliability|response|score|result|measurement|"
     r"reading|分数|得分|指标)"
-    r"\s*(?:(?:为|是|约|≈|=|:|：|is|are|was|were)\s*)?(?:约|≈|about\s+|"
-    r"approximately\s+|around\s+)?\s*\d", re.I)
+    r"\s*(?:(?:为|是|约|≈|=|:|：|is|are|was|were|reached|reaches?|"
+    r"equals?|equaled|measured|measures?|stood\s+at|stands\s+at)\s*)?"
+    r"(?:约|≈|about\s+|approximately\s+|around\s+)?\s*\d", re.I)
+# A symbolic measurement comparison only becomes a claim when the clause also
+# identifies an actual observation context (tested/measured/candidate/current
+# region).  A symbol in a rule definition ("自有区域响应≥0.75") stays a rule
+# citation and must not make an unmeasured expert look like a fabricated claim.
+_SYMBOLIC_MEASUREMENT_CLAIM = re.compile(
+    r"(?:实测|测得|实际测量|measured|该区域|当前区域|此区域|本区域|"
+    r"current\s+region|this\s+region|(?<![A-Za-z0-9])c\d+(?![A-Za-z0-9]))"
+    r".{0,80}?(?:响应|可靠性|response|reliability|mean_response|score|"
+    r"分数|得分)[^，,。；;]{0,16}?(?:≥|>=|＞=|>|≤|<=|＜=|＜|<)\s*\d",
+    re.I)
 _ENGLISH_CLAIM = re.compile(
     r"\b(?:measured|measures?|reported|reports?|returned|returns?|"
     r"shows?|showed|indicates?|indicated|yields?|yielded|gives?|gave|"
-    r"equals?|results?\s+(?:is|are|was|were|shows?|of)|"
+    r"reached|reaches?|equals?|equaled|stood\s+at|stands\s+at|"
+    r"results?\s+(?:is|are|was|were|shows?|of)|"
     r"detection\s+result)\b", re.I)
 _ENGLISH_ASSIGNMENT = re.compile(
     r"\b(?:is|are|was|were|equals?)\s+(?:about\s+|approximately\s+|"
@@ -2081,6 +2212,7 @@ def _is_claim(clause: str) -> bool:
             and not ASSIGNMENT.search(clause) and not CUE_VALUE.search(lowered)
             and not _COMPARED_MEASUREMENT.search(clause)
             and not _METRIC_VALUE_CLAIM.search(clause)
+            and not _SYMBOLIC_MEASUREMENT_CLAIM.search(clause)
             and not _ENGLISH_CLAIM.search(clause)
             and not _ENGLISH_ASSIGNMENT.search(clause)):
         return False
