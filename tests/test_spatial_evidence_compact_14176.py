@@ -320,6 +320,26 @@ def test_dual_synthesis_uses_one_compact_spatial_block():
     assert "pim_region_check 中 region_basis=bbox" in ctx
     assert "空间包含/部分重合关系时" in ctx
     assert "在其他位置发现独立热点" not in ctx
+    # A candidate-level legacy `overlap` summary must not duplicate the
+    # compact cross-expert spatial block in synthesis context.
+    tru_merged = dict(tru)
+    pim_merged = dict(pim)
+    cand0 = dict(pim["candidate_regions"][0])
+    cand0["overlap"] = {
+        "bbox_normalized_1000": [20, 20, 26, 26],
+        "high_response_pixels": 36, "overlap_fraction_of_trufor": 1.0,
+        "mask_iou": 0.005, "spatial_relation": "overlap",
+        "merged_by_existing_rule": True,
+    }
+    pim_merged["candidate_regions"] = [cand0]
+    res_dup = prepare_independent_synthesis(
+        verdict, "<reasoning>证据有限。</reasoning>", [tru_merged, pim_merged],
+        image_path, served, measured_sources={
+            "trufor_expert": "E-t", "pim_expert": "E-p"})
+    ctx_dup = res_dup["context_text"]
+    assert "两专家热区在" not in ctx_dup
+    assert "重叠部分约相当于 TruFor 响应区域" not in ctx_dup
+    assert ctx_dup.count("TruFor c1 ⊂ PIM c4") == 1
 
 
 def test_ledger_summary_does_not_redeliver_spatial_arrays():

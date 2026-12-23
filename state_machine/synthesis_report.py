@@ -604,7 +604,8 @@ def _candidate_strength_phrase(source_name: str, data: dict,
 
 
 def _format_candidate_natural(cand: dict, idx: int,
-                              candidate_locations: Dict[str, str]) -> List[str]:
+                              candidate_locations: Dict[str, str],
+                              include_overlap_relation: bool = True) -> List[str]:
     sources = [str(item) for item in (cand.get("sources") or [])]
     bbox = cand.get("bbox_normalized_1000")
     loc = _location_area(bbox, cand.get("area_fraction"))
@@ -637,22 +638,23 @@ def _format_candidate_natural(cand: dict, idx: int,
             lines.append(
                 f"  - {expert} 测量：平均响应 {_fmt(mean, 3)}"
                 f"（{band or '不可用'}）。")
-    overlap = cand.get("overlap")
-    if isinstance(overlap, dict) and overlap:
-        pixels = overlap.get("high_response_pixels")
-        overlap_box = overlap.get("bbox_normalized_1000")
-        ov_loc = _natural_location(overlap_box) if overlap_box else loc
-        if isinstance(pixels, (int, float)) and pixels > 0:
-            fraction = overlap.get("overlap_fraction_of_trufor")
-            extra = (f"，重叠部分约相当于 TruFor 响应区域的 {float(fraction) * 100:.1f}%"
-                     if isinstance(fraction, (int, float)) else "")
-            iou = overlap.get("mask_iou")
-            iou_txt = (f"，重叠程度约 {_fmt(iou, 3)}"
-                       if isinstance(iou, (int, float)) else "")
-            lines.append(
-                f"  - 两专家热区在{ov_loc}实际重叠{extra}{iou_txt}，属于同区响应。")
-    elif len(sources) > 1:
-        lines.append("  - 该处两专家热区没有记录到实际重叠，不能写成同区相互支持。")
+    if include_overlap_relation:
+        overlap = cand.get("overlap")
+        if isinstance(overlap, dict) and overlap:
+            pixels = overlap.get("high_response_pixels")
+            overlap_box = overlap.get("bbox_normalized_1000")
+            ov_loc = _natural_location(overlap_box) if overlap_box else loc
+            if isinstance(pixels, (int, float)) and pixels > 0:
+                fraction = overlap.get("overlap_fraction_of_trufor")
+                extra = (f"，重叠部分约相当于 TruFor 响应区域的 {float(fraction) * 100:.1f}%"
+                         if isinstance(fraction, (int, float)) else "")
+                iou = overlap.get("mask_iou")
+                iou_txt = (f"，重叠程度约 {_fmt(iou, 3)}"
+                           if isinstance(iou, (int, float)) else "")
+                lines.append(
+                    f"  - 两专家热区在{ov_loc}实际重叠{extra}{iou_txt}，属于同区响应。")
+        elif len(sources) > 1:
+            lines.append("  - 该处两专家热区没有记录到实际重叠，不能写成同区相互支持。")
     return lines
 
 
@@ -1297,7 +1299,8 @@ def prepare_independent_synthesis(final_verdict: dict,
     if candidates:
         for idx, (key, cand) in enumerate(candidates.items(), 1):
             lines.extend(_format_candidate_natural(
-                cand, idx, candidate_locations))
+                cand, idx, candidate_locations,
+                include_overlap_relation=not bool(spatial_relations)))
         if spatial_relations:
             lines.append("- 以上各局部区域应分别评价；只有实际响应掩码同区重合或明确空间"
                          "包含/部分重合关系时才能说明空间关联，且包含关系不等于已合并为同一"
