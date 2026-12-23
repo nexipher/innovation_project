@@ -1,0 +1,44 @@
+{
+  "sample_id": "784c2b3d6420bf6a386a",
+  "arm": "A1",
+  "spatial_relation_types": [
+    "disjoint",
+    "overlap",
+    "weak_overlap"
+  ],
+  "historical_prefix_sha256": "834bdf62051b08904f05406d30c15dbb2dbf8224f43f36273dae9d0a10f5f039",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "09078e9c37f2475a50a18319307c5a0ba047e887",
+  "output": "<reasoning>\nPROBE 已测整图真伪，分数 0.05526（低档）支持整体为真实拍摄。局部编辑方面，TruFor 与 PIM 均测得高响应区域，但响应强度与可靠性存在差异。TruFor 的 c1 候选（响应 0.619，可靠性 0.499）与 PIM 的 c1 候选（响应 0.953，无可靠性图）在实际响应掩码上存在重合（overlap，IoU 0.486），且 PIM 的响应强度（区域响应很强）显著高于 TruFor。然而，该重合区域（[140, 87, 894, 854]）在原图中为面部主体，其内容（皮肤、五官、发丝）自然且无明显编辑痕迹，无法解释高响应。PIM 的高响应区域与 TruFor 的响应区域在原图中均无可见结构（如水印、边框、文字）能解释其位置和形状。因此，尽管 PIM 的响应强度高，但其响应区域与原图内容一致，且无具体结构可解释其异常，故不支持局部编辑。TruFor 的响应虽中等，但其响应区域覆盖全图，且无高可靠性支持，不足以独立支持局部编辑。综合判断，图像无局部编辑痕迹，局部结论为 Not tampered。整体证据支持图像为真实拍摄，无局部编辑。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-b4965885d7\", \"E-89d9d100f3\", \"E-b89acca53b\"], \"report\": \"图像整体为真实拍摄，无局部编辑痕迹。PROBE低分支持真实，局部工具TruFor与PIM的高响应区域与原图内容一致，无具体结构可解释异常，故不支持局部编辑。\"}\n</verdict>",
+  "spatial_label": "understood",
+  "spatial_understood": true,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": false,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "f1827cff3ea81a99",
+  "prompt_text_chars": 116275,
+  "input_stats": {
+    "input_tokens": 54798,
+    "image_tokens": 17360,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Real",
+    "local_manipulation": "Not tampered",
+    "suspicious_regions": [],
+    "certainty": "High",
+    "primary_evidence": [
+      "E-b4965885d7",
+      "E-89d9d100f3",
+      "E-b89acca53b"
+    ],
+    "report": "图像整体为真实拍摄，无局部编辑痕迹。PROBE低分支持真实，局部工具TruFor与PIM的高响应区域与原图内容一致，无具体结构可解释异常，故不支持局部编辑。"
+  },
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "40e4e08010e52f85a0b12b7d225260bce94a3a5cae7be5a7aef1697d6f9bc818"
+}

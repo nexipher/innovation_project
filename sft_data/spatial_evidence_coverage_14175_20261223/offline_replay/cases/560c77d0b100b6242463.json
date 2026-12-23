@@ -1,0 +1,2869 @@
+{
+  "sample_id": "560c77d0b100b6242463",
+  "truth": {
+    "dataset": "FakeFlickr",
+    "source_id": "4451504790",
+    "label": "Real",
+    "local": "Not tampered",
+    "truth_group": "R",
+    "resized": false
+  },
+  "step1_trufor": {
+    "n": 1,
+    "ids": [
+      "c1"
+    ],
+    "candidates_core": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "rank_score": 0.016356,
+        "mean_response": 0.588481,
+        "area_fraction": 0.000772,
+        "high_response_pixels": 129,
+        "reliability": 0.924053,
+        "reliability_source": "trufor",
+        "aligned_evidence": [
+          {
+            "expert": "trufor",
+            "evidence_id": "E-c7446a994c",
+            "panels": "anomaly + confidence maps"
+          }
+        ],
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ],
+            "evidence_id": "E-c7446a994c",
+            "mean_response": 0.588481,
+            "area_fraction": 0.000772,
+            "high_response_pixels": 129,
+            "reliability": 0.924053,
+            "reliability_source": "trufor"
+          }
+        }
+      }
+    ],
+    "spatial_relations": []
+  },
+  "step2_trufor_then_pim": {
+    "n": 3,
+    "ids": [
+      "c2",
+      "c3",
+      "c1"
+    ],
+    "candidates_core": [
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          174,
+          4,
+          482,
+          318
+        ],
+        "sources": [
+          "pim"
+        ],
+        "rank_score": 0.186313,
+        "mean_response": 0.688614,
+        "area_fraction": 0.073204,
+        "high_response_pixels": 12225,
+        "reliability": null,
+        "reliability_source": null,
+        "aligned_evidence": [
+          {
+            "expert": "pim",
+            "evidence_id": "E-6ebca1ba52",
+            "panels": "PIM anomaly map"
+          }
+        ],
+        "per_source": {
+          "pim": {
+            "bbox_normalized_1000": [
+              174,
+              4,
+              482,
+              318
+            ],
+            "evidence_id": "E-6ebca1ba52",
+            "mean_response": 0.688614,
+            "area_fraction": 0.073204,
+            "high_response_pixels": 12225,
+            "reliability": null,
+            "reliability_source": null
+          }
+        }
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          308,
+          338,
+          338,
+          442
+        ],
+        "sources": [
+          "pim"
+        ],
+        "rank_score": 0.022563,
+        "mean_response": 0.557035,
+        "area_fraction": 0.001641,
+        "high_response_pixels": 274,
+        "reliability": null,
+        "reliability_source": null,
+        "aligned_evidence": [
+          {
+            "expert": "pim",
+            "evidence_id": "E-6ebca1ba52",
+            "panels": "PIM anomaly map"
+          }
+        ],
+        "per_source": {
+          "pim": {
+            "bbox_normalized_1000": [
+              308,
+              338,
+              338,
+              442
+            ],
+            "evidence_id": "E-6ebca1ba52",
+            "mean_response": 0.557035,
+            "area_fraction": 0.001641,
+            "high_response_pixels": 274,
+            "reliability": null,
+            "reliability_source": null
+          }
+        }
+      },
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "rank_score": 0.016356,
+        "mean_response": 0.588481,
+        "area_fraction": 0.000772,
+        "high_response_pixels": 129,
+        "reliability": 0.924053,
+        "reliability_source": "trufor",
+        "aligned_evidence": [
+          {
+            "expert": "trufor",
+            "evidence_id": "E-c7446a994c",
+            "panels": "anomaly + confidence maps"
+          }
+        ],
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ],
+            "evidence_id": "E-c7446a994c",
+            "mean_response": 0.588481,
+            "area_fraction": 0.000772,
+            "high_response_pixels": 129,
+            "reliability": 0.924053,
+            "reliability_source": "trufor"
+          }
+        }
+      }
+    ],
+    "spatial_relations": [
+      {
+        "schema": "cross_expert_spatial_relation/1",
+        "relation_id": "xrel-c1-c2",
+        "mask_basis": "actual_response_mask",
+        "spatial_relation": "disjoint",
+        "relation_type": "disjoint",
+        "containment": null,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "mask_iou": 0.0,
+        "trufor_covered_by_pim": 0.0,
+        "pim_covered_by_trufor": 0.0,
+        "overlap_fraction_of_trufor": 0.0,
+        "overlap_fraction_of_pim": 0.0,
+        "intersection_pixels": 0,
+        "intersection_area_fraction": 0.0,
+        "trufor_candidate_id": "c1",
+        "pim_candidate_id": "c2",
+        "trufor_expert": "trufor",
+        "pim_expert": "pim",
+        "trufor_evidence_id": "E-c7446a994c",
+        "pim_evidence_id": "E-6ebca1ba52",
+        "trufor_bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "pim_bbox_normalized_1000": [
+          174,
+          4,
+          482,
+          318
+        ],
+        "trufor_area_pixels": 129,
+        "trufor_area_fraction": 0.000772,
+        "pim_area_pixels": 12225,
+        "pim_area_fraction": 0.073204,
+        "trufor_bbox_area_fraction": 0.001092,
+        "pim_bbox_area_fraction": 0.096712,
+        "trufor_candidate": {
+          "candidate_id": "c1",
+          "expert": "trufor",
+          "evidence_id": "E-c7446a994c",
+          "bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "area_pixels": 129,
+          "area_fraction": 0.000772,
+          "bbox_area_fraction": 0.001092
+        },
+        "pim_candidate": {
+          "candidate_id": "c2",
+          "expert": "pim",
+          "evidence_id": "E-6ebca1ba52",
+          "bbox_normalized_1000": [
+            174,
+            4,
+            482,
+            318
+          ],
+          "area_pixels": 12225,
+          "area_fraction": 0.073204,
+          "bbox_area_fraction": 0.096712
+        },
+        "pim_in_trufor_mask": {
+          "mean_response": 0.441344,
+          "peak_response": 0.537255,
+          "high_response_fraction": 0.100775,
+          "high_response_pixels": 13,
+          "area_pixels": 129,
+          "region_basis": "actual_trufor_candidate_mask",
+          "trufor_reliability_mean": 0.924053,
+          "trufor_reliability_source": "trufor"
+        },
+        "trufor_in_pim_mask": {
+          "mean_response": 0.022248,
+          "peak_response": 0.242534,
+          "high_response_fraction": 0.0,
+          "high_response_pixels": 0,
+          "area_pixels": 12225,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.995165,
+          "reliability_source": "trufor"
+        },
+        "trufor_reliability_mean_in_trufor_mask": 0.924053,
+        "trufor_reliability_mean_in_pim_mask": 0.995165,
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              58,
+              2,
+              161,
+              159
+            ],
+            "mean_response": 0.020704,
+            "peak_response": 0.354705,
+            "high_response_fraction": 0.0,
+            "high_response_pixels": 0,
+            "area_pixels": 16171,
+            "reliability_mean": 0.99444,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              174,
+              4,
+              482,
+              318
+            ]
+          }
+        },
+        "thresholds": {
+          "overlap_mask_iou": 0.2,
+          "containment_coverage": 0.8,
+          "partial_overlap_coverage": 0.2
+        }
+      },
+      {
+        "schema": "cross_expert_spatial_relation/1",
+        "relation_id": "xrel-c1-c3",
+        "mask_basis": "actual_response_mask",
+        "spatial_relation": "weak_overlap",
+        "relation_type": "weak_overlap",
+        "containment": null,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "mask_iou": 0.033333,
+        "trufor_covered_by_pim": 0.100775,
+        "pim_covered_by_trufor": 0.047445,
+        "overlap_fraction_of_trufor": 0.100775,
+        "overlap_fraction_of_pim": 0.047445,
+        "intersection_pixels": 13,
+        "intersection_area_fraction": 7.8e-05,
+        "trufor_candidate_id": "c1",
+        "pim_candidate_id": "c3",
+        "trufor_expert": "trufor",
+        "pim_expert": "pim",
+        "trufor_evidence_id": "E-c7446a994c",
+        "pim_evidence_id": "E-6ebca1ba52",
+        "trufor_bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "pim_bbox_normalized_1000": [
+          308,
+          338,
+          338,
+          442
+        ],
+        "trufor_area_pixels": 129,
+        "trufor_area_fraction": 0.000772,
+        "pim_area_pixels": 274,
+        "pim_area_fraction": 0.001641,
+        "trufor_bbox_area_fraction": 0.001092,
+        "pim_bbox_area_fraction": 0.00312,
+        "trufor_candidate": {
+          "candidate_id": "c1",
+          "expert": "trufor",
+          "evidence_id": "E-c7446a994c",
+          "bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "area_pixels": 129,
+          "area_fraction": 0.000772,
+          "bbox_area_fraction": 0.001092
+        },
+        "pim_candidate": {
+          "candidate_id": "c3",
+          "expert": "pim",
+          "evidence_id": "E-6ebca1ba52",
+          "bbox_normalized_1000": [
+            308,
+            338,
+            338,
+            442
+          ],
+          "area_pixels": 274,
+          "area_fraction": 0.001641,
+          "bbox_area_fraction": 0.00312
+        },
+        "pim_in_trufor_mask": {
+          "mean_response": 0.441344,
+          "peak_response": 0.537255,
+          "high_response_fraction": 0.100775,
+          "high_response_pixels": 13,
+          "area_pixels": 129,
+          "region_basis": "actual_trufor_candidate_mask",
+          "trufor_reliability_mean": 0.924053,
+          "trufor_reliability_source": "trufor"
+        },
+        "trufor_in_pim_mask": {
+          "mean_response": 0.111442,
+          "peak_response": 0.700632,
+          "high_response_fraction": 0.047445,
+          "high_response_pixels": 13,
+          "area_pixels": 274,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.983183,
+          "reliability_source": "trufor"
+        },
+        "trufor_reliability_mean_in_trufor_mask": 0.924053,
+        "trufor_reliability_mean_in_pim_mask": 0.983183,
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              103,
+              169,
+              113,
+              221
+            ],
+            "mean_response": 0.130297,
+            "peak_response": 0.700632,
+            "high_response_fraction": 0.080769,
+            "high_response_pixels": 42,
+            "area_pixels": 520,
+            "reliability_mean": 0.980129,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              308,
+              338,
+              338,
+              442
+            ]
+          }
+        },
+        "thresholds": {
+          "overlap_mask_iou": 0.2,
+          "containment_coverage": 0.8,
+          "partial_overlap_coverage": 0.2
+        }
+      }
+    ],
+    "thresholds": {
+      "overlap_mask_iou": 0.2,
+      "containment_coverage": 0.8,
+      "partial_overlap_coverage": 0.2
+    }
+  },
+  "reverse_pim_then_trufor": {
+    "step1_ids": [
+      "c1",
+      "c2",
+      "c3"
+    ],
+    "step2_n": 3,
+    "step2_ids": [
+      "c1",
+      "c2",
+      "c4"
+    ],
+    "relation_types": [
+      "disjoint",
+      "weak_overlap",
+      "disjoint"
+    ],
+    "relations": [
+      {
+        "schema": "cross_expert_spatial_relation/1",
+        "relation_id": "xrel-c4-c1",
+        "mask_basis": "actual_response_mask",
+        "spatial_relation": "disjoint",
+        "relation_type": "disjoint",
+        "containment": null,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "mask_iou": 0.0,
+        "trufor_covered_by_pim": 0.0,
+        "pim_covered_by_trufor": 0.0,
+        "overlap_fraction_of_trufor": 0.0,
+        "overlap_fraction_of_pim": 0.0,
+        "intersection_pixels": 0,
+        "intersection_area_fraction": 0.0,
+        "trufor_candidate_id": "c4",
+        "pim_candidate_id": "c1",
+        "trufor_expert": "trufor",
+        "pim_expert": "pim",
+        "trufor_evidence_id": "E-c7446a994c",
+        "pim_evidence_id": "E-6ebca1ba52",
+        "trufor_bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "pim_bbox_normalized_1000": [
+          174,
+          4,
+          482,
+          318
+        ],
+        "trufor_area_pixels": 129,
+        "trufor_area_fraction": 0.000772,
+        "pim_area_pixels": 12225,
+        "pim_area_fraction": 0.073204,
+        "trufor_bbox_area_fraction": 0.001092,
+        "pim_bbox_area_fraction": 0.096712,
+        "trufor_candidate": {
+          "candidate_id": "c4",
+          "expert": "trufor",
+          "evidence_id": "E-c7446a994c",
+          "bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "area_pixels": 129,
+          "area_fraction": 0.000772,
+          "bbox_area_fraction": 0.001092
+        },
+        "pim_candidate": {
+          "candidate_id": "c1",
+          "expert": "pim",
+          "evidence_id": "E-6ebca1ba52",
+          "bbox_normalized_1000": [
+            174,
+            4,
+            482,
+            318
+          ],
+          "area_pixels": 12225,
+          "area_fraction": 0.073204,
+          "bbox_area_fraction": 0.096712
+        },
+        "pim_in_trufor_mask": {
+          "mean_response": 0.441344,
+          "peak_response": 0.537255,
+          "high_response_fraction": 0.100775,
+          "high_response_pixels": 13,
+          "area_pixels": 129,
+          "region_basis": "actual_trufor_candidate_mask",
+          "trufor_reliability_mean": 0.924053,
+          "trufor_reliability_source": "trufor"
+        },
+        "trufor_in_pim_mask": {
+          "mean_response": 0.022248,
+          "peak_response": 0.242534,
+          "high_response_fraction": 0.0,
+          "high_response_pixels": 0,
+          "area_pixels": 12225,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.995165,
+          "reliability_source": "trufor"
+        },
+        "trufor_reliability_mean_in_trufor_mask": 0.924053,
+        "trufor_reliability_mean_in_pim_mask": 0.995165,
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              58,
+              2,
+              161,
+              159
+            ],
+            "mean_response": 0.020704,
+            "peak_response": 0.354705,
+            "high_response_fraction": 0.0,
+            "high_response_pixels": 0,
+            "area_pixels": 16171,
+            "reliability_mean": 0.99444,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              174,
+              4,
+              482,
+              318
+            ]
+          }
+        },
+        "thresholds": {
+          "overlap_mask_iou": 0.2,
+          "containment_coverage": 0.8,
+          "partial_overlap_coverage": 0.2
+        }
+      },
+      {
+        "schema": "cross_expert_spatial_relation/1",
+        "relation_id": "xrel-c4-c2",
+        "mask_basis": "actual_response_mask",
+        "spatial_relation": "weak_overlap",
+        "relation_type": "weak_overlap",
+        "containment": null,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "mask_iou": 0.033333,
+        "trufor_covered_by_pim": 0.100775,
+        "pim_covered_by_trufor": 0.047445,
+        "overlap_fraction_of_trufor": 0.100775,
+        "overlap_fraction_of_pim": 0.047445,
+        "intersection_pixels": 13,
+        "intersection_area_fraction": 7.8e-05,
+        "trufor_candidate_id": "c4",
+        "pim_candidate_id": "c2",
+        "trufor_expert": "trufor",
+        "pim_expert": "pim",
+        "trufor_evidence_id": "E-c7446a994c",
+        "pim_evidence_id": "E-6ebca1ba52",
+        "trufor_bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "pim_bbox_normalized_1000": [
+          308,
+          338,
+          338,
+          442
+        ],
+        "trufor_area_pixels": 129,
+        "trufor_area_fraction": 0.000772,
+        "pim_area_pixels": 274,
+        "pim_area_fraction": 0.001641,
+        "trufor_bbox_area_fraction": 0.001092,
+        "pim_bbox_area_fraction": 0.00312,
+        "trufor_candidate": {
+          "candidate_id": "c4",
+          "expert": "trufor",
+          "evidence_id": "E-c7446a994c",
+          "bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "area_pixels": 129,
+          "area_fraction": 0.000772,
+          "bbox_area_fraction": 0.001092
+        },
+        "pim_candidate": {
+          "candidate_id": "c2",
+          "expert": "pim",
+          "evidence_id": "E-6ebca1ba52",
+          "bbox_normalized_1000": [
+            308,
+            338,
+            338,
+            442
+          ],
+          "area_pixels": 274,
+          "area_fraction": 0.001641,
+          "bbox_area_fraction": 0.00312
+        },
+        "pim_in_trufor_mask": {
+          "mean_response": 0.441344,
+          "peak_response": 0.537255,
+          "high_response_fraction": 0.100775,
+          "high_response_pixels": 13,
+          "area_pixels": 129,
+          "region_basis": "actual_trufor_candidate_mask",
+          "trufor_reliability_mean": 0.924053,
+          "trufor_reliability_source": "trufor"
+        },
+        "trufor_in_pim_mask": {
+          "mean_response": 0.111442,
+          "peak_response": 0.700632,
+          "high_response_fraction": 0.047445,
+          "high_response_pixels": 13,
+          "area_pixels": 274,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.983183,
+          "reliability_source": "trufor"
+        },
+        "trufor_reliability_mean_in_trufor_mask": 0.924053,
+        "trufor_reliability_mean_in_pim_mask": 0.983183,
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              103,
+              169,
+              113,
+              221
+            ],
+            "mean_response": 0.130297,
+            "peak_response": 0.700632,
+            "high_response_fraction": 0.080769,
+            "high_response_pixels": 42,
+            "area_pixels": 520,
+            "reliability_mean": 0.980129,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              308,
+              338,
+              338,
+              442
+            ]
+          }
+        },
+        "thresholds": {
+          "overlap_mask_iou": 0.2,
+          "containment_coverage": 0.8,
+          "partial_overlap_coverage": 0.2
+        }
+      },
+      {
+        "schema": "cross_expert_spatial_relation/1",
+        "relation_id": "xrel-c4-c3",
+        "mask_basis": "actual_response_mask",
+        "spatial_relation": "disjoint",
+        "relation_type": "disjoint",
+        "containment": null,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "mask_iou": 0.0,
+        "trufor_covered_by_pim": 0.0,
+        "pim_covered_by_trufor": 0.0,
+        "overlap_fraction_of_trufor": 0.0,
+        "overlap_fraction_of_pim": 0.0,
+        "intersection_pixels": 0,
+        "intersection_area_fraction": 0.0,
+        "trufor_candidate_id": "c4",
+        "pim_candidate_id": "c3",
+        "trufor_expert": "trufor",
+        "pim_expert": "pim",
+        "trufor_evidence_id": "E-c7446a994c",
+        "pim_evidence_id": "E-6ebca1ba52",
+        "trufor_bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "pim_bbox_normalized_1000": [
+          338,
+          456,
+          347,
+          466
+        ],
+        "trufor_area_pixels": 129,
+        "trufor_area_fraction": 0.000772,
+        "pim_area_pixels": 10,
+        "pim_area_fraction": 6e-05,
+        "trufor_bbox_area_fraction": 0.001092,
+        "pim_bbox_area_fraction": 9e-05,
+        "trufor_candidate": {
+          "candidate_id": "c4",
+          "expert": "trufor",
+          "evidence_id": "E-c7446a994c",
+          "bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "area_pixels": 129,
+          "area_fraction": 0.000772,
+          "bbox_area_fraction": 0.001092
+        },
+        "pim_candidate": {
+          "candidate_id": "c3",
+          "expert": "pim",
+          "evidence_id": "E-6ebca1ba52",
+          "bbox_normalized_1000": [
+            338,
+            456,
+            347,
+            466
+          ],
+          "area_pixels": 10,
+          "area_fraction": 6e-05,
+          "bbox_area_fraction": 9e-05
+        },
+        "pim_in_trufor_mask": {
+          "mean_response": 0.441344,
+          "peak_response": 0.537255,
+          "high_response_fraction": 0.100775,
+          "high_response_pixels": 13,
+          "area_pixels": 129,
+          "region_basis": "actual_trufor_candidate_mask",
+          "trufor_reliability_mean": 0.924053,
+          "trufor_reliability_source": "trufor"
+        },
+        "trufor_in_pim_mask": {
+          "mean_response": 0.015097,
+          "peak_response": 0.017612,
+          "high_response_fraction": 0.0,
+          "high_response_pixels": 0,
+          "area_pixels": 10,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.999276,
+          "reliability_source": "trufor"
+        },
+        "trufor_reliability_mean_in_trufor_mask": 0.924053,
+        "trufor_reliability_mean_in_pim_mask": 0.999276,
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              113,
+              228,
+              116,
+              233
+            ],
+            "mean_response": 0.014277,
+            "peak_response": 0.017612,
+            "high_response_fraction": 0.0,
+            "high_response_pixels": 0,
+            "area_pixels": 15,
+            "reliability_mean": 0.999328,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              338,
+              456,
+              347,
+              466
+            ]
+          }
+        },
+        "thresholds": {
+          "overlap_mask_iou": 0.2,
+          "containment_coverage": 0.8,
+          "partial_overlap_coverage": 0.2
+        }
+      }
+    ]
+  },
+  "pim_region_check_new": {
+    "schema": "pim_region_check/1",
+    "requested_region": null,
+    "prior_candidate_regions": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "source": "prior_trufor_candidate",
+        "mean_response": 0.396875,
+        "peak_response": 0.556863,
+        "high_response_fraction": 0.09375,
+        "high_response_pixels": 24,
+        "region_basis": "bbox",
+        "mask_relation_available": true,
+        "spatial_relation": "weak_overlap",
+        "relation_type": "weak_overlap",
+        "containment": null,
+        "mask_iou": 0.033333,
+        "trufor_covered_by_pim": 0.100775,
+        "pim_covered_by_trufor": 0.047445,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "actual_mask_response": {
+          "mean_response": 0.441344,
+          "peak_response": 0.537255,
+          "high_response_fraction": 0.100775,
+          "high_response_pixels": 13,
+          "area_pixels": 129,
+          "region_basis": "actual_trufor_candidate_mask",
+          "trufor_reliability_mean": 0.924053,
+          "trufor_reliability_source": "trufor"
+        },
+        "actual_mask_response_key": "pim_in_trufor_mask",
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              103,
+              169,
+              113,
+              221
+            ],
+            "mean_response": 0.130297,
+            "peak_response": 0.700632,
+            "high_response_fraction": 0.080769,
+            "high_response_pixels": 42,
+            "area_pixels": 520,
+            "reliability_mean": 0.980129,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              308,
+              338,
+              338,
+              442
+            ]
+          }
+        },
+        "spatial_relations": [
+          {
+            "relation_id": "xrel-c1-c3",
+            "spatial_relation": "weak_overlap",
+            "relation_type": "weak_overlap",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.033333,
+            "trufor_covered_by_pim": 0.100775,
+            "pim_covered_by_trufor": 0.047445,
+            "merged_by_existing_rule": false,
+            "merged_candidate_id": null,
+            "peer_candidate_id": "c3",
+            "peer_expert": "pim",
+            "peer_evidence_id": "E-6ebca1ba52",
+            "evidence_id": "E-c7446a994c"
+          },
+          {
+            "relation_id": "xrel-c1-c2",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "merged_candidate_id": null,
+            "peer_candidate_id": "c2",
+            "peer_expert": "pim",
+            "peer_evidence_id": "E-6ebca1ba52",
+            "evidence_id": "E-c7446a994c"
+          }
+        ],
+        "same_region_support": false,
+        "same_region_support_basis": "legacy same_region_support=false (not merged into one candidate); actual-mask spatial_relation=weak_overlap (mask_iou=0.033333, trufor_covered_by_pim=0.100775, pim_covered_by_trufor=0.047445); the bbox stats above are separate from actual-mask stats"
+      }
+    ],
+    "independent_candidates": [
+      "c2",
+      "c3"
+    ],
+    "independent_candidate_details": [
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          174,
+          4,
+          482,
+          318
+        ],
+        "mean_response": 0.688614,
+        "response_band": "区域响应中等",
+        "sources": [
+          "pim"
+        ],
+        "region_basis": "bbox",
+        "mask_relation_available": true,
+        "spatial_relation": "disjoint",
+        "relation_type": "disjoint",
+        "containment": null,
+        "mask_iou": 0.0,
+        "trufor_covered_by_pim": 0.0,
+        "pim_covered_by_trufor": 0.0,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "actual_mask_response": {
+          "mean_response": 0.022248,
+          "peak_response": 0.242534,
+          "high_response_fraction": 0.0,
+          "high_response_pixels": 0,
+          "area_pixels": 12225,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.995165,
+          "reliability_source": "trufor"
+        },
+        "actual_mask_response_key": "trufor_in_pim_mask",
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              58,
+              2,
+              161,
+              159
+            ],
+            "mean_response": 0.020704,
+            "peak_response": 0.354705,
+            "high_response_fraction": 0.0,
+            "high_response_pixels": 0,
+            "area_pixels": 16171,
+            "reliability_mean": 0.99444,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              174,
+              4,
+              482,
+              318
+            ]
+          }
+        },
+        "spatial_relations": [
+          {
+            "relation_id": "xrel-c1-c2",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "merged_candidate_id": null,
+            "peer_candidate_id": "c1",
+            "peer_expert": "trufor",
+            "peer_evidence_id": "E-c7446a994c",
+            "evidence_id": "E-6ebca1ba52"
+          }
+        ]
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          308,
+          338,
+          338,
+          442
+        ],
+        "mean_response": 0.557035,
+        "response_band": "接近候选提取阈值",
+        "sources": [
+          "pim"
+        ],
+        "region_basis": "bbox",
+        "mask_relation_available": true,
+        "spatial_relation": "weak_overlap",
+        "relation_type": "weak_overlap",
+        "containment": null,
+        "mask_iou": 0.033333,
+        "trufor_covered_by_pim": 0.100775,
+        "pim_covered_by_trufor": 0.047445,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "actual_mask_response": {
+          "mean_response": 0.111442,
+          "peak_response": 0.700632,
+          "high_response_fraction": 0.047445,
+          "high_response_pixels": 13,
+          "area_pixels": 274,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.983183,
+          "reliability_source": "trufor"
+        },
+        "actual_mask_response_key": "trufor_in_pim_mask",
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              103,
+              169,
+              113,
+              221
+            ],
+            "mean_response": 0.130297,
+            "peak_response": 0.700632,
+            "high_response_fraction": 0.080769,
+            "high_response_pixels": 42,
+            "area_pixels": 520,
+            "reliability_mean": 0.980129,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              308,
+              338,
+              338,
+              442
+            ]
+          }
+        },
+        "spatial_relations": [
+          {
+            "relation_id": "xrel-c1-c3",
+            "spatial_relation": "weak_overlap",
+            "relation_type": "weak_overlap",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.033333,
+            "trufor_covered_by_pim": 0.100775,
+            "pim_covered_by_trufor": 0.047445,
+            "merged_by_existing_rule": false,
+            "merged_candidate_id": null,
+            "peer_candidate_id": "c1",
+            "peer_expert": "trufor",
+            "peer_evidence_id": "E-c7446a994c",
+            "evidence_id": "E-6ebca1ba52"
+          }
+        ]
+      }
+    ],
+    "actual_high_response": {
+      "bbox_normalized_1000": [
+        174,
+        4,
+        482,
+        466
+      ],
+      "peak_response": 0.945098,
+      "high_response_pixels_global": 12509,
+      "has_high_response": true
+    },
+    "note": "PIM has no image-level score and no reliability map; these values come from the real PIM response map already measured (not a new expert call). `requested_region` reports the exact bbox supplied on the PIM call (absent/None when no bbox was supplied); `prior_candidate_regions` are labeled as prior TruFor candidate regions, not a model request. The mean_response/peak_response/high_response_fraction fields in these entries are bbox-region statistics (region_basis=bbox); when actual response masks are available, actual_mask_response and spatial_relation (mask_basis=actual_response_mask) are reported separately and must not be conflated with bbox statistics. `same_region_support` retains its legacy meaning: a candidate was actually MERGED from both experts with recorded mask overlap; false does not mean the other expert had no response or no spatial association. `independent_candidates` keeps its legacy list membership (PIM-owned candidates not merged into the matched/prior candidate under the existing rule); it is NOT a claim that every listed candidate is spatially disjoint. `independent_candidate_details` carries the same actual-mask spatial_relation/coverage fields, so containment/overlap entries must be described by their real spatial relation and not as elsewhere/different-region corroboration; only disjoint entries are unrelated independent hotspots.",
+    "candidate_spatial_relations": [
+      {
+        "schema": "cross_expert_spatial_relation/1",
+        "relation_id": "xrel-c1-c2",
+        "mask_basis": "actual_response_mask",
+        "spatial_relation": "disjoint",
+        "relation_type": "disjoint",
+        "containment": null,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "mask_iou": 0.0,
+        "trufor_covered_by_pim": 0.0,
+        "pim_covered_by_trufor": 0.0,
+        "overlap_fraction_of_trufor": 0.0,
+        "overlap_fraction_of_pim": 0.0,
+        "intersection_pixels": 0,
+        "intersection_area_fraction": 0.0,
+        "trufor_candidate_id": "c1",
+        "pim_candidate_id": "c2",
+        "trufor_expert": "trufor",
+        "pim_expert": "pim",
+        "trufor_evidence_id": "E-c7446a994c",
+        "pim_evidence_id": "E-6ebca1ba52",
+        "trufor_bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "pim_bbox_normalized_1000": [
+          174,
+          4,
+          482,
+          318
+        ],
+        "trufor_area_pixels": 129,
+        "trufor_area_fraction": 0.000772,
+        "pim_area_pixels": 12225,
+        "pim_area_fraction": 0.073204,
+        "trufor_bbox_area_fraction": 0.001092,
+        "pim_bbox_area_fraction": 0.096712,
+        "trufor_candidate": {
+          "candidate_id": "c1",
+          "expert": "trufor",
+          "evidence_id": "E-c7446a994c",
+          "bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "area_pixels": 129,
+          "area_fraction": 0.000772,
+          "bbox_area_fraction": 0.001092
+        },
+        "pim_candidate": {
+          "candidate_id": "c2",
+          "expert": "pim",
+          "evidence_id": "E-6ebca1ba52",
+          "bbox_normalized_1000": [
+            174,
+            4,
+            482,
+            318
+          ],
+          "area_pixels": 12225,
+          "area_fraction": 0.073204,
+          "bbox_area_fraction": 0.096712
+        },
+        "pim_in_trufor_mask": {
+          "mean_response": 0.441344,
+          "peak_response": 0.537255,
+          "high_response_fraction": 0.100775,
+          "high_response_pixels": 13,
+          "area_pixels": 129,
+          "region_basis": "actual_trufor_candidate_mask",
+          "trufor_reliability_mean": 0.924053,
+          "trufor_reliability_source": "trufor"
+        },
+        "trufor_in_pim_mask": {
+          "mean_response": 0.022248,
+          "peak_response": 0.242534,
+          "high_response_fraction": 0.0,
+          "high_response_pixels": 0,
+          "area_pixels": 12225,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.995165,
+          "reliability_source": "trufor"
+        },
+        "trufor_reliability_mean_in_trufor_mask": 0.924053,
+        "trufor_reliability_mean_in_pim_mask": 0.995165,
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              58,
+              2,
+              161,
+              159
+            ],
+            "mean_response": 0.020704,
+            "peak_response": 0.354705,
+            "high_response_fraction": 0.0,
+            "high_response_pixels": 0,
+            "area_pixels": 16171,
+            "reliability_mean": 0.99444,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              174,
+              4,
+              482,
+              318
+            ]
+          }
+        },
+        "thresholds": {
+          "overlap_mask_iou": 0.2,
+          "containment_coverage": 0.8,
+          "partial_overlap_coverage": 0.2
+        }
+      },
+      {
+        "schema": "cross_expert_spatial_relation/1",
+        "relation_id": "xrel-c1-c3",
+        "mask_basis": "actual_response_mask",
+        "spatial_relation": "weak_overlap",
+        "relation_type": "weak_overlap",
+        "containment": null,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "mask_iou": 0.033333,
+        "trufor_covered_by_pim": 0.100775,
+        "pim_covered_by_trufor": 0.047445,
+        "overlap_fraction_of_trufor": 0.100775,
+        "overlap_fraction_of_pim": 0.047445,
+        "intersection_pixels": 13,
+        "intersection_area_fraction": 7.8e-05,
+        "trufor_candidate_id": "c1",
+        "pim_candidate_id": "c3",
+        "trufor_expert": "trufor",
+        "pim_expert": "pim",
+        "trufor_evidence_id": "E-c7446a994c",
+        "pim_evidence_id": "E-6ebca1ba52",
+        "trufor_bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "pim_bbox_normalized_1000": [
+          308,
+          338,
+          338,
+          442
+        ],
+        "trufor_area_pixels": 129,
+        "trufor_area_fraction": 0.000772,
+        "pim_area_pixels": 274,
+        "pim_area_fraction": 0.001641,
+        "trufor_bbox_area_fraction": 0.001092,
+        "pim_bbox_area_fraction": 0.00312,
+        "trufor_candidate": {
+          "candidate_id": "c1",
+          "expert": "trufor",
+          "evidence_id": "E-c7446a994c",
+          "bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "area_pixels": 129,
+          "area_fraction": 0.000772,
+          "bbox_area_fraction": 0.001092
+        },
+        "pim_candidate": {
+          "candidate_id": "c3",
+          "expert": "pim",
+          "evidence_id": "E-6ebca1ba52",
+          "bbox_normalized_1000": [
+            308,
+            338,
+            338,
+            442
+          ],
+          "area_pixels": 274,
+          "area_fraction": 0.001641,
+          "bbox_area_fraction": 0.00312
+        },
+        "pim_in_trufor_mask": {
+          "mean_response": 0.441344,
+          "peak_response": 0.537255,
+          "high_response_fraction": 0.100775,
+          "high_response_pixels": 13,
+          "area_pixels": 129,
+          "region_basis": "actual_trufor_candidate_mask",
+          "trufor_reliability_mean": 0.924053,
+          "trufor_reliability_source": "trufor"
+        },
+        "trufor_in_pim_mask": {
+          "mean_response": 0.111442,
+          "peak_response": 0.700632,
+          "high_response_fraction": 0.047445,
+          "high_response_pixels": 13,
+          "area_pixels": 274,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.983183,
+          "reliability_source": "trufor"
+        },
+        "trufor_reliability_mean_in_trufor_mask": 0.924053,
+        "trufor_reliability_mean_in_pim_mask": 0.983183,
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              103,
+              169,
+              113,
+              221
+            ],
+            "mean_response": 0.130297,
+            "peak_response": 0.700632,
+            "high_response_fraction": 0.080769,
+            "high_response_pixels": 42,
+            "area_pixels": 520,
+            "reliability_mean": 0.980129,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              308,
+              338,
+              338,
+              442
+            ]
+          }
+        },
+        "thresholds": {
+          "overlap_mask_iou": 0.2,
+          "containment_coverage": 0.8,
+          "partial_overlap_coverage": 0.2
+        }
+      }
+    ],
+    "spatial_relation_thresholds": {
+      "overlap_mask_iou": 0.2,
+      "containment_coverage": 0.8,
+      "partial_overlap_coverage": 0.2
+    }
+  },
+  "old_pim_visible": null,
+  "new_pim_visible": {
+    "evidence_id": "E-6ebca1ba52",
+    "expert": "pim",
+    "capability": "local_manipulation",
+    "measurement": "manipulation_probability_map",
+    "status": "measured",
+    "scope": null,
+    "score": {
+      "name": "manipulation_probability_map",
+      "value": null,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "direction": "higher_is_local_manipulation",
+      "direction_for_this_value": "no image-level score — this tool returns a local anomaly map and high-response region only; the map is a candidate, not proof, and NOT a whole-image AI-generation judgment",
+      "is_calibrated_probability": false,
+      "threshold": 0.5,
+      "threshold_chosen_on": "the local tool's fixed diagnostic threshold, not fitted as a probability",
+      "raw_band": null,
+      "score_available": false
+    },
+    "reading": "This local capability returns a local anomaly heatmap and high-response region ONLY; it has NO image-level score and NO confidence map. A strong own-region response is important local-anomaly evidence and can independently support local editing when the response region, its spatial distribution, and the visible original evidence make the doubt sufficient; a high response is NOT proof and is NOT equivalent to high reliability. Check it against the original content and any same-region TruFor evidence. This is not a whole-image AI-generation score; use a whole-image origin tool for that question.",
+    "map_coordinates": {
+      "space": "original_image",
+      "bbox_format": "[ymin, xmin, ymax, xmax]",
+      "bbox_units": "normalized_0_1000",
+      "note": "Bbox values are normalized to [0,1000]. Pixel width/height, canvas size and content-box values are not bbox values; never copy them into suspicious_regions."
+    },
+    "candidate_regions": [
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          174,
+          4,
+          482,
+          318
+        ],
+        "sources": [
+          "pim"
+        ],
+        "rank_score": 0.186313,
+        "mean_response": 0.688614,
+        "area_fraction": 0.073204,
+        "high_response_pixels": 12225,
+        "aligned_evidence": [
+          {
+            "expert": "pim",
+            "evidence_id": "E-6ebca1ba52",
+            "panels": "PIM anomaly map"
+          }
+        ],
+        "per_source": {
+          "pim": {
+            "bbox_normalized_1000": [
+              174,
+              4,
+              482,
+              318
+            ],
+            "evidence_id": "E-6ebca1ba52",
+            "mean_response": 0.688614,
+            "area_fraction": 0.073204,
+            "high_response_pixels": 12225,
+            "reliability": null,
+            "reliability_source": null,
+            "mean_response_band": "区域响应中等",
+            "response_band": "区域响应中等",
+            "area_percent": 7.32,
+            "position_hint": "左上",
+            "source": "pim",
+            "strong_candidate": false,
+            "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+          }
+        },
+        "spatial_relations": [
+          {
+            "relation_id": "xrel-c1-c2",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "merged_candidate_id": null,
+            "peer_candidate_id": "c1",
+            "peer_expert": "trufor",
+            "peer_evidence_id": "E-c7446a994c",
+            "evidence_id": "E-6ebca1ba52"
+          }
+        ],
+        "own_evidence": true,
+        "other_expert_only": false,
+        "response_bands": {
+          "pim": "区域响应中等"
+        },
+        "mean_response_band": "区域响应中等",
+        "response_band": "区域响应中等",
+        "source": "pim",
+        "strong_candidate": false,
+        "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+        "area_percent": 7.32,
+        "position_hint": "左上"
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          308,
+          338,
+          338,
+          442
+        ],
+        "sources": [
+          "pim"
+        ],
+        "rank_score": 0.022563,
+        "mean_response": 0.557035,
+        "area_fraction": 0.001641,
+        "high_response_pixels": 274,
+        "aligned_evidence": [
+          {
+            "expert": "pim",
+            "evidence_id": "E-6ebca1ba52",
+            "panels": "PIM anomaly map"
+          }
+        ],
+        "per_source": {
+          "pim": {
+            "bbox_normalized_1000": [
+              308,
+              338,
+              338,
+              442
+            ],
+            "evidence_id": "E-6ebca1ba52",
+            "mean_response": 0.557035,
+            "area_fraction": 0.001641,
+            "high_response_pixels": 274,
+            "reliability": null,
+            "reliability_source": null,
+            "mean_response_band": "接近候选提取阈值",
+            "response_band": "接近候选提取阈值",
+            "area_percent": 0.16,
+            "position_hint": "上方",
+            "source": "pim",
+            "strong_candidate": false,
+            "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）"
+          }
+        },
+        "spatial_relations": [
+          {
+            "relation_id": "xrel-c1-c3",
+            "spatial_relation": "weak_overlap",
+            "relation_type": "weak_overlap",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.033333,
+            "trufor_covered_by_pim": 0.100775,
+            "pim_covered_by_trufor": 0.047445,
+            "merged_by_existing_rule": false,
+            "merged_candidate_id": null,
+            "peer_candidate_id": "c1",
+            "peer_expert": "trufor",
+            "peer_evidence_id": "E-c7446a994c",
+            "evidence_id": "E-6ebca1ba52"
+          }
+        ],
+        "own_evidence": true,
+        "other_expert_only": false,
+        "response_bands": {
+          "pim": "接近候选提取阈值"
+        },
+        "mean_response_band": "接近候选提取阈值",
+        "response_band": "接近候选提取阈值",
+        "source": "pim",
+        "strong_candidate": false,
+        "strength_basis": "PIM 区域响应未达到强档要求（PIM 无独立可靠性图，高响应不等同于高可靠性）",
+        "area_percent": 0.16,
+        "position_hint": "上方"
+      },
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "rank_score": 0.016356,
+        "mean_response": 0.588481,
+        "area_fraction": 0.000772,
+        "high_response_pixels": 129,
+        "reliability": 0.924053,
+        "reliability_source": "trufor",
+        "aligned_evidence": [
+          {
+            "expert": "trufor",
+            "evidence_id": "E-c7446a994c",
+            "panels": "anomaly + confidence maps"
+          }
+        ],
+        "per_source": {
+          "trufor": {
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ],
+            "evidence_id": "E-c7446a994c",
+            "mean_response": 0.588481,
+            "area_fraction": 0.000772,
+            "high_response_pixels": 129,
+            "reliability": 0.924053,
+            "reliability_source": "trufor",
+            "mean_response_band": "接近候选提取阈值",
+            "response_band": "接近候选提取阈值",
+            "reliability_band": "高",
+            "source": "trufor",
+            "strong_candidate": false,
+            "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求"
+          }
+        },
+        "spatial_relations": [
+          {
+            "relation_id": "xrel-c1-c2",
+            "spatial_relation": "disjoint",
+            "relation_type": "disjoint",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.0,
+            "trufor_covered_by_pim": 0.0,
+            "pim_covered_by_trufor": 0.0,
+            "merged_by_existing_rule": false,
+            "merged_candidate_id": null,
+            "peer_candidate_id": "c2",
+            "peer_expert": "pim",
+            "peer_evidence_id": "E-6ebca1ba52",
+            "evidence_id": "E-c7446a994c"
+          },
+          {
+            "relation_id": "xrel-c1-c3",
+            "spatial_relation": "weak_overlap",
+            "relation_type": "weak_overlap",
+            "containment": null,
+            "mask_basis": "actual_response_mask",
+            "mask_iou": 0.033333,
+            "trufor_covered_by_pim": 0.100775,
+            "pim_covered_by_trufor": 0.047445,
+            "merged_by_existing_rule": false,
+            "merged_candidate_id": null,
+            "peer_candidate_id": "c3",
+            "peer_expert": "pim",
+            "peer_evidence_id": "E-6ebca1ba52",
+            "evidence_id": "E-c7446a994c"
+          }
+        ],
+        "own_evidence": false,
+        "other_expert_only": true,
+        "response_bands": {
+          "trufor": "接近候选提取阈值"
+        },
+        "reliability_bands": {
+          "trufor": "高"
+        },
+        "mean_response_band": "接近候选提取阈值",
+        "response_band": "接近候选提取阈值",
+        "reliability_band": "高",
+        "source": "trufor",
+        "strong_candidate": false,
+        "strength_basis": "区域响应未达到强档要求，同区可靠性达到强档要求",
+        "area_percent": 0.08
+      }
+    ],
+    "candidate_status": {
+      "expert": "pim",
+      "own_candidate_count": 2,
+      "other_candidate_count": 1,
+      "status": "own_candidates",
+      "note": "PIM 已测；本次有 2 个自有高响应候选。"
+    },
+    "candidate_regions_note": "Numbered candidate regions are evidence references from the same delivered local maps; they are not labels and not a new measurement. The list is ranked by mean response x sqrt(area fraction) and shows at most the first 3 candidates. `bbox_normalized_1000` uses original-image [ymin, xmin, ymax, xmax]. `sources` names the local expert(s) whose masks produced the candidate; `aligned_evidence` names the corresponding evidence_id and panels, and `reliability` is the available same-region TruFor confidence (null when PIM is the only source). `per_source` keeps each expert's own hotspot statistics: `per_source.trufor` and `per_source.pim` each give their own bbox, mean response, area and evidence_id; PIM reliability is null because PIM provides no confidence map. `overlap` is the actual mask intersection of the two hotspots, with its bbox, area fraction, IoU, and `trufor_reliability_mean` computed only inside that intersection. Overlap and reliability are descriptive: they do not add to the score and do not remove candidates. If you accept a candidate, cite its `candidate_id` in your reasoning and use its bbox in `suspicious_regions` only when the original content supports it. IDs are stable across local-expert returns in this session; the list can be re-sorted, and a same-region candidate keeps its ID while a new region gets a new ID. Deep mode also marks `own_evidence` (this token's expert owns the candidate) and `other_expert_only` (the candidate belongs only to a previously measured expert). Every candidate and each `per_source.<expert>` entry carries the precomputed structured fields `source`, `mean_response`, `response_band`, `reliability` (TruFor only), `reliability_band` (TruFor only), `strong_candidate` and `strength_basis`. `strong_candidate` is a fixed evidence-strength flag, not a label: TruFor is strong iff its own-region mean_response >= 0.75 AND same-region reliability >= 0.60; PIM is strong iff its own-region mean_response >= 0.90 (PIM has no reliability map; a high response is not the same as high reliability). For a candidate owned by both experts, read each expert's own numbers and `strength_basis` from `per_source`; never transfer one expert's response or reliability to the other. A non-strong candidate does not forbid local Tampered when other valid evidence supports it, and a strong candidate does not by itself decide the label. Response and reliability are never multiplied into one score. PIM has no image-level score and no reliability map. Each candidate may also carry compact `spatial_relations` references; the full cross-expert facts are in `candidate_spatial_relations` (actual response-mask mask_iou, bidirectional coverage, merged_by_existing_rule and response/reliability statistics in the other candidate's actual mask). Spatial containment/overlap is descriptive and is not the same as candidate merging.",
+    "pim_region_check": {
+      "schema": "pim_region_check/1",
+      "requested_region": null,
+      "prior_candidate_regions": [
+        {
+          "candidate_id": "c1",
+          "bbox": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "source": "prior_trufor_candidate",
+          "mean_response": 0.396875,
+          "peak_response": 0.556863,
+          "high_response_fraction": 0.09375,
+          "high_response_pixels": 24,
+          "region_basis": "bbox",
+          "mask_relation_available": true,
+          "spatial_relation": "weak_overlap",
+          "relation_type": "weak_overlap",
+          "containment": null,
+          "mask_iou": 0.033333,
+          "trufor_covered_by_pim": 0.100775,
+          "pim_covered_by_trufor": 0.047445,
+          "merged_by_existing_rule": false,
+          "merged_candidate_id": null,
+          "actual_mask_response": {
+            "mean_response": 0.441344,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.100775,
+            "high_response_pixels": 13,
+            "area_pixels": 129,
+            "region_basis": "actual_trufor_candidate_mask",
+            "trufor_reliability_mean": 0.924053,
+            "trufor_reliability_source": "trufor"
+          },
+          "actual_mask_response_key": "pim_in_trufor_mask",
+          "bbox_response_stats": {
+            "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+            "pim_in_trufor_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                104,
+                162,
+                118,
+                175
+              ],
+              "mean_response": 0.425964,
+              "peak_response": 0.537255,
+              "high_response_fraction": 0.082418,
+              "high_response_pixels": 15,
+              "area_pixels": 182,
+              "bbox_normalized_1000": [
+                311,
+                324,
+                353,
+                350
+              ]
+            },
+            "trufor_in_pim_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                103,
+                169,
+                113,
+                221
+              ],
+              "mean_response": 0.130297,
+              "peak_response": 0.700632,
+              "high_response_fraction": 0.080769,
+              "high_response_pixels": 42,
+              "area_pixels": 520,
+              "reliability_mean": 0.980129,
+              "reliability_source": "trufor",
+              "bbox_normalized_1000": [
+                308,
+                338,
+                338,
+                442
+              ]
+            }
+          },
+          "spatial_relations": [
+            {
+              "relation_id": "xrel-c1-c3",
+              "spatial_relation": "weak_overlap",
+              "relation_type": "weak_overlap",
+              "containment": null,
+              "mask_basis": "actual_response_mask",
+              "mask_iou": 0.033333,
+              "trufor_covered_by_pim": 0.100775,
+              "pim_covered_by_trufor": 0.047445,
+              "merged_by_existing_rule": false,
+              "merged_candidate_id": null,
+              "peer_candidate_id": "c3",
+              "peer_expert": "pim",
+              "peer_evidence_id": "E-6ebca1ba52",
+              "evidence_id": "E-c7446a994c"
+            },
+            {
+              "relation_id": "xrel-c1-c2",
+              "spatial_relation": "disjoint",
+              "relation_type": "disjoint",
+              "containment": null,
+              "mask_basis": "actual_response_mask",
+              "mask_iou": 0.0,
+              "trufor_covered_by_pim": 0.0,
+              "pim_covered_by_trufor": 0.0,
+              "merged_by_existing_rule": false,
+              "merged_candidate_id": null,
+              "peer_candidate_id": "c2",
+              "peer_expert": "pim",
+              "peer_evidence_id": "E-6ebca1ba52",
+              "evidence_id": "E-c7446a994c"
+            }
+          ],
+          "same_region_support": false,
+          "same_region_support_basis": "legacy same_region_support=false (not merged into one candidate); actual-mask spatial_relation=weak_overlap (mask_iou=0.033333, trufor_covered_by_pim=0.100775, pim_covered_by_trufor=0.047445); the bbox stats above are separate from actual-mask stats"
+        }
+      ],
+      "independent_candidates": [
+        "c2",
+        "c3"
+      ],
+      "independent_candidate_details": [
+        {
+          "candidate_id": "c2",
+          "bbox": [
+            174,
+            4,
+            482,
+            318
+          ],
+          "mean_response": 0.688614,
+          "response_band": "区域响应中等",
+          "sources": [
+            "pim"
+          ],
+          "region_basis": "bbox",
+          "mask_relation_available": true,
+          "spatial_relation": "disjoint",
+          "relation_type": "disjoint",
+          "containment": null,
+          "mask_iou": 0.0,
+          "trufor_covered_by_pim": 0.0,
+          "pim_covered_by_trufor": 0.0,
+          "merged_by_existing_rule": false,
+          "merged_candidate_id": null,
+          "actual_mask_response": {
+            "mean_response": 0.022248,
+            "peak_response": 0.242534,
+            "high_response_fraction": 0.0,
+            "high_response_pixels": 0,
+            "area_pixels": 12225,
+            "region_basis": "actual_pim_candidate_mask",
+            "reliability_mean": 0.995165,
+            "reliability_source": "trufor"
+          },
+          "actual_mask_response_key": "trufor_in_pim_mask",
+          "bbox_response_stats": {
+            "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+            "pim_in_trufor_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                104,
+                162,
+                118,
+                175
+              ],
+              "mean_response": 0.425964,
+              "peak_response": 0.537255,
+              "high_response_fraction": 0.082418,
+              "high_response_pixels": 15,
+              "area_pixels": 182,
+              "bbox_normalized_1000": [
+                311,
+                324,
+                353,
+                350
+              ]
+            },
+            "trufor_in_pim_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                58,
+                2,
+                161,
+                159
+              ],
+              "mean_response": 0.020704,
+              "peak_response": 0.354705,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "area_pixels": 16171,
+              "reliability_mean": 0.99444,
+              "reliability_source": "trufor",
+              "bbox_normalized_1000": [
+                174,
+                4,
+                482,
+                318
+              ]
+            }
+          },
+          "spatial_relations": [
+            {
+              "relation_id": "xrel-c1-c2",
+              "spatial_relation": "disjoint",
+              "relation_type": "disjoint",
+              "containment": null,
+              "mask_basis": "actual_response_mask",
+              "mask_iou": 0.0,
+              "trufor_covered_by_pim": 0.0,
+              "pim_covered_by_trufor": 0.0,
+              "merged_by_existing_rule": false,
+              "merged_candidate_id": null,
+              "peer_candidate_id": "c1",
+              "peer_expert": "trufor",
+              "peer_evidence_id": "E-c7446a994c",
+              "evidence_id": "E-6ebca1ba52"
+            }
+          ]
+        },
+        {
+          "candidate_id": "c3",
+          "bbox": [
+            308,
+            338,
+            338,
+            442
+          ],
+          "mean_response": 0.557035,
+          "response_band": "接近候选提取阈值",
+          "sources": [
+            "pim"
+          ],
+          "region_basis": "bbox",
+          "mask_relation_available": true,
+          "spatial_relation": "weak_overlap",
+          "relation_type": "weak_overlap",
+          "containment": null,
+          "mask_iou": 0.033333,
+          "trufor_covered_by_pim": 0.100775,
+          "pim_covered_by_trufor": 0.047445,
+          "merged_by_existing_rule": false,
+          "merged_candidate_id": null,
+          "actual_mask_response": {
+            "mean_response": 0.111442,
+            "peak_response": 0.700632,
+            "high_response_fraction": 0.047445,
+            "high_response_pixels": 13,
+            "area_pixels": 274,
+            "region_basis": "actual_pim_candidate_mask",
+            "reliability_mean": 0.983183,
+            "reliability_source": "trufor"
+          },
+          "actual_mask_response_key": "trufor_in_pim_mask",
+          "bbox_response_stats": {
+            "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+            "pim_in_trufor_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                104,
+                162,
+                118,
+                175
+              ],
+              "mean_response": 0.425964,
+              "peak_response": 0.537255,
+              "high_response_fraction": 0.082418,
+              "high_response_pixels": 15,
+              "area_pixels": 182,
+              "bbox_normalized_1000": [
+                311,
+                324,
+                353,
+                350
+              ]
+            },
+            "trufor_in_pim_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                103,
+                169,
+                113,
+                221
+              ],
+              "mean_response": 0.130297,
+              "peak_response": 0.700632,
+              "high_response_fraction": 0.080769,
+              "high_response_pixels": 42,
+              "area_pixels": 520,
+              "reliability_mean": 0.980129,
+              "reliability_source": "trufor",
+              "bbox_normalized_1000": [
+                308,
+                338,
+                338,
+                442
+              ]
+            }
+          },
+          "spatial_relations": [
+            {
+              "relation_id": "xrel-c1-c3",
+              "spatial_relation": "weak_overlap",
+              "relation_type": "weak_overlap",
+              "containment": null,
+              "mask_basis": "actual_response_mask",
+              "mask_iou": 0.033333,
+              "trufor_covered_by_pim": 0.100775,
+              "pim_covered_by_trufor": 0.047445,
+              "merged_by_existing_rule": false,
+              "merged_candidate_id": null,
+              "peer_candidate_id": "c1",
+              "peer_expert": "trufor",
+              "peer_evidence_id": "E-c7446a994c",
+              "evidence_id": "E-6ebca1ba52"
+            }
+          ]
+        }
+      ],
+      "actual_high_response": {
+        "bbox_normalized_1000": [
+          174,
+          4,
+          482,
+          466
+        ],
+        "peak_response": 0.945098,
+        "high_response_pixels_global": 12509,
+        "has_high_response": true
+      },
+      "note": "PIM has no image-level score and no reliability map; these values come from the real PIM response map already measured (not a new expert call). `requested_region` reports the exact bbox supplied on the PIM call (absent/None when no bbox was supplied); `prior_candidate_regions` are labeled as prior TruFor candidate regions, not a model request. The mean_response/peak_response/high_response_fraction fields in these entries are bbox-region statistics (region_basis=bbox); when actual response masks are available, actual_mask_response and spatial_relation (mask_basis=actual_response_mask) are reported separately and must not be conflated with bbox statistics. `same_region_support` retains its legacy meaning: a candidate was actually MERGED from both experts with recorded mask overlap; false does not mean the other expert had no response or no spatial association. `independent_candidates` keeps its legacy list membership (PIM-owned candidates not merged into the matched/prior candidate under the existing rule); it is NOT a claim that every listed candidate is spatially disjoint. `independent_candidate_details` carries the same actual-mask spatial_relation/coverage fields, so containment/overlap entries must be described by their real spatial relation and not as elsewhere/different-region corroboration; only disjoint entries are unrelated independent hotspots.",
+      "candidate_spatial_relations": [
+        {
+          "schema": "cross_expert_spatial_relation/1",
+          "relation_id": "xrel-c1-c2",
+          "mask_basis": "actual_response_mask",
+          "spatial_relation": "disjoint",
+          "relation_type": "disjoint",
+          "containment": null,
+          "merged_by_existing_rule": false,
+          "merged_candidate_id": null,
+          "mask_iou": 0.0,
+          "trufor_covered_by_pim": 0.0,
+          "pim_covered_by_trufor": 0.0,
+          "overlap_fraction_of_trufor": 0.0,
+          "overlap_fraction_of_pim": 0.0,
+          "intersection_pixels": 0,
+          "intersection_area_fraction": 0.0,
+          "trufor_candidate_id": "c1",
+          "pim_candidate_id": "c2",
+          "trufor_expert": "trufor",
+          "pim_expert": "pim",
+          "trufor_evidence_id": "E-c7446a994c",
+          "pim_evidence_id": "E-6ebca1ba52",
+          "trufor_bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "pim_bbox_normalized_1000": [
+            174,
+            4,
+            482,
+            318
+          ],
+          "trufor_area_pixels": 129,
+          "trufor_area_fraction": 0.000772,
+          "pim_area_pixels": 12225,
+          "pim_area_fraction": 0.073204,
+          "trufor_bbox_area_fraction": 0.001092,
+          "pim_bbox_area_fraction": 0.096712,
+          "trufor_candidate": {
+            "candidate_id": "c1",
+            "expert": "trufor",
+            "evidence_id": "E-c7446a994c",
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ],
+            "area_pixels": 129,
+            "area_fraction": 0.000772,
+            "bbox_area_fraction": 0.001092
+          },
+          "pim_candidate": {
+            "candidate_id": "c2",
+            "expert": "pim",
+            "evidence_id": "E-6ebca1ba52",
+            "bbox_normalized_1000": [
+              174,
+              4,
+              482,
+              318
+            ],
+            "area_pixels": 12225,
+            "area_fraction": 0.073204,
+            "bbox_area_fraction": 0.096712
+          },
+          "pim_in_trufor_mask": {
+            "mean_response": 0.441344,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.100775,
+            "high_response_pixels": 13,
+            "area_pixels": 129,
+            "region_basis": "actual_trufor_candidate_mask",
+            "trufor_reliability_mean": 0.924053,
+            "trufor_reliability_source": "trufor"
+          },
+          "trufor_in_pim_mask": {
+            "mean_response": 0.022248,
+            "peak_response": 0.242534,
+            "high_response_fraction": 0.0,
+            "high_response_pixels": 0,
+            "area_pixels": 12225,
+            "region_basis": "actual_pim_candidate_mask",
+            "reliability_mean": 0.995165,
+            "reliability_source": "trufor"
+          },
+          "trufor_reliability_mean_in_trufor_mask": 0.924053,
+          "trufor_reliability_mean_in_pim_mask": 0.995165,
+          "bbox_response_stats": {
+            "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+            "pim_in_trufor_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                104,
+                162,
+                118,
+                175
+              ],
+              "mean_response": 0.425964,
+              "peak_response": 0.537255,
+              "high_response_fraction": 0.082418,
+              "high_response_pixels": 15,
+              "area_pixels": 182,
+              "bbox_normalized_1000": [
+                311,
+                324,
+                353,
+                350
+              ]
+            },
+            "trufor_in_pim_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                58,
+                2,
+                161,
+                159
+              ],
+              "mean_response": 0.020704,
+              "peak_response": 0.354705,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "area_pixels": 16171,
+              "reliability_mean": 0.99444,
+              "reliability_source": "trufor",
+              "bbox_normalized_1000": [
+                174,
+                4,
+                482,
+                318
+              ]
+            }
+          },
+          "thresholds": {
+            "overlap_mask_iou": 0.2,
+            "containment_coverage": 0.8,
+            "partial_overlap_coverage": 0.2
+          }
+        },
+        {
+          "schema": "cross_expert_spatial_relation/1",
+          "relation_id": "xrel-c1-c3",
+          "mask_basis": "actual_response_mask",
+          "spatial_relation": "weak_overlap",
+          "relation_type": "weak_overlap",
+          "containment": null,
+          "merged_by_existing_rule": false,
+          "merged_candidate_id": null,
+          "mask_iou": 0.033333,
+          "trufor_covered_by_pim": 0.100775,
+          "pim_covered_by_trufor": 0.047445,
+          "overlap_fraction_of_trufor": 0.100775,
+          "overlap_fraction_of_pim": 0.047445,
+          "intersection_pixels": 13,
+          "intersection_area_fraction": 7.8e-05,
+          "trufor_candidate_id": "c1",
+          "pim_candidate_id": "c3",
+          "trufor_expert": "trufor",
+          "pim_expert": "pim",
+          "trufor_evidence_id": "E-c7446a994c",
+          "pim_evidence_id": "E-6ebca1ba52",
+          "trufor_bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "pim_bbox_normalized_1000": [
+            308,
+            338,
+            338,
+            442
+          ],
+          "trufor_area_pixels": 129,
+          "trufor_area_fraction": 0.000772,
+          "pim_area_pixels": 274,
+          "pim_area_fraction": 0.001641,
+          "trufor_bbox_area_fraction": 0.001092,
+          "pim_bbox_area_fraction": 0.00312,
+          "trufor_candidate": {
+            "candidate_id": "c1",
+            "expert": "trufor",
+            "evidence_id": "E-c7446a994c",
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ],
+            "area_pixels": 129,
+            "area_fraction": 0.000772,
+            "bbox_area_fraction": 0.001092
+          },
+          "pim_candidate": {
+            "candidate_id": "c3",
+            "expert": "pim",
+            "evidence_id": "E-6ebca1ba52",
+            "bbox_normalized_1000": [
+              308,
+              338,
+              338,
+              442
+            ],
+            "area_pixels": 274,
+            "area_fraction": 0.001641,
+            "bbox_area_fraction": 0.00312
+          },
+          "pim_in_trufor_mask": {
+            "mean_response": 0.441344,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.100775,
+            "high_response_pixels": 13,
+            "area_pixels": 129,
+            "region_basis": "actual_trufor_candidate_mask",
+            "trufor_reliability_mean": 0.924053,
+            "trufor_reliability_source": "trufor"
+          },
+          "trufor_in_pim_mask": {
+            "mean_response": 0.111442,
+            "peak_response": 0.700632,
+            "high_response_fraction": 0.047445,
+            "high_response_pixels": 13,
+            "area_pixels": 274,
+            "region_basis": "actual_pim_candidate_mask",
+            "reliability_mean": 0.983183,
+            "reliability_source": "trufor"
+          },
+          "trufor_reliability_mean_in_trufor_mask": 0.924053,
+          "trufor_reliability_mean_in_pim_mask": 0.983183,
+          "bbox_response_stats": {
+            "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+            "pim_in_trufor_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                104,
+                162,
+                118,
+                175
+              ],
+              "mean_response": 0.425964,
+              "peak_response": 0.537255,
+              "high_response_fraction": 0.082418,
+              "high_response_pixels": 15,
+              "area_pixels": 182,
+              "bbox_normalized_1000": [
+                311,
+                324,
+                353,
+                350
+              ]
+            },
+            "trufor_in_pim_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                103,
+                169,
+                113,
+                221
+              ],
+              "mean_response": 0.130297,
+              "peak_response": 0.700632,
+              "high_response_fraction": 0.080769,
+              "high_response_pixels": 42,
+              "area_pixels": 520,
+              "reliability_mean": 0.980129,
+              "reliability_source": "trufor",
+              "bbox_normalized_1000": [
+                308,
+                338,
+                338,
+                442
+              ]
+            }
+          },
+          "thresholds": {
+            "overlap_mask_iou": 0.2,
+            "containment_coverage": 0.8,
+            "partial_overlap_coverage": 0.2
+          }
+        }
+      ],
+      "spatial_relation_thresholds": {
+        "overlap_mask_iou": 0.2,
+        "containment_coverage": 0.8,
+        "partial_overlap_coverage": 0.2
+      }
+    },
+    "candidate_spatial_relations": [
+      {
+        "schema": "cross_expert_spatial_relation/1",
+        "relation_id": "xrel-c1-c2",
+        "mask_basis": "actual_response_mask",
+        "spatial_relation": "disjoint",
+        "relation_type": "disjoint",
+        "containment": null,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "mask_iou": 0.0,
+        "trufor_covered_by_pim": 0.0,
+        "pim_covered_by_trufor": 0.0,
+        "overlap_fraction_of_trufor": 0.0,
+        "overlap_fraction_of_pim": 0.0,
+        "intersection_pixels": 0,
+        "intersection_area_fraction": 0.0,
+        "trufor_candidate_id": "c1",
+        "pim_candidate_id": "c2",
+        "trufor_expert": "trufor",
+        "pim_expert": "pim",
+        "trufor_evidence_id": "E-c7446a994c",
+        "pim_evidence_id": "E-6ebca1ba52",
+        "trufor_bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "pim_bbox_normalized_1000": [
+          174,
+          4,
+          482,
+          318
+        ],
+        "trufor_area_pixels": 129,
+        "trufor_area_fraction": 0.000772,
+        "pim_area_pixels": 12225,
+        "pim_area_fraction": 0.073204,
+        "trufor_bbox_area_fraction": 0.001092,
+        "pim_bbox_area_fraction": 0.096712,
+        "trufor_candidate": {
+          "candidate_id": "c1",
+          "expert": "trufor",
+          "evidence_id": "E-c7446a994c",
+          "bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "area_pixels": 129,
+          "area_fraction": 0.000772,
+          "bbox_area_fraction": 0.001092
+        },
+        "pim_candidate": {
+          "candidate_id": "c2",
+          "expert": "pim",
+          "evidence_id": "E-6ebca1ba52",
+          "bbox_normalized_1000": [
+            174,
+            4,
+            482,
+            318
+          ],
+          "area_pixels": 12225,
+          "area_fraction": 0.073204,
+          "bbox_area_fraction": 0.096712
+        },
+        "pim_in_trufor_mask": {
+          "mean_response": 0.441344,
+          "peak_response": 0.537255,
+          "high_response_fraction": 0.100775,
+          "high_response_pixels": 13,
+          "area_pixels": 129,
+          "region_basis": "actual_trufor_candidate_mask",
+          "trufor_reliability_mean": 0.924053,
+          "trufor_reliability_source": "trufor"
+        },
+        "trufor_in_pim_mask": {
+          "mean_response": 0.022248,
+          "peak_response": 0.242534,
+          "high_response_fraction": 0.0,
+          "high_response_pixels": 0,
+          "area_pixels": 12225,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.995165,
+          "reliability_source": "trufor"
+        },
+        "trufor_reliability_mean_in_trufor_mask": 0.924053,
+        "trufor_reliability_mean_in_pim_mask": 0.995165,
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              58,
+              2,
+              161,
+              159
+            ],
+            "mean_response": 0.020704,
+            "peak_response": 0.354705,
+            "high_response_fraction": 0.0,
+            "high_response_pixels": 0,
+            "area_pixels": 16171,
+            "reliability_mean": 0.99444,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              174,
+              4,
+              482,
+              318
+            ]
+          }
+        },
+        "thresholds": {
+          "overlap_mask_iou": 0.2,
+          "containment_coverage": 0.8,
+          "partial_overlap_coverage": 0.2
+        }
+      },
+      {
+        "schema": "cross_expert_spatial_relation/1",
+        "relation_id": "xrel-c1-c3",
+        "mask_basis": "actual_response_mask",
+        "spatial_relation": "weak_overlap",
+        "relation_type": "weak_overlap",
+        "containment": null,
+        "merged_by_existing_rule": false,
+        "merged_candidate_id": null,
+        "mask_iou": 0.033333,
+        "trufor_covered_by_pim": 0.100775,
+        "pim_covered_by_trufor": 0.047445,
+        "overlap_fraction_of_trufor": 0.100775,
+        "overlap_fraction_of_pim": 0.047445,
+        "intersection_pixels": 13,
+        "intersection_area_fraction": 7.8e-05,
+        "trufor_candidate_id": "c1",
+        "pim_candidate_id": "c3",
+        "trufor_expert": "trufor",
+        "pim_expert": "pim",
+        "trufor_evidence_id": "E-c7446a994c",
+        "pim_evidence_id": "E-6ebca1ba52",
+        "trufor_bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "pim_bbox_normalized_1000": [
+          308,
+          338,
+          338,
+          442
+        ],
+        "trufor_area_pixels": 129,
+        "trufor_area_fraction": 0.000772,
+        "pim_area_pixels": 274,
+        "pim_area_fraction": 0.001641,
+        "trufor_bbox_area_fraction": 0.001092,
+        "pim_bbox_area_fraction": 0.00312,
+        "trufor_candidate": {
+          "candidate_id": "c1",
+          "expert": "trufor",
+          "evidence_id": "E-c7446a994c",
+          "bbox_normalized_1000": [
+            311,
+            324,
+            353,
+            350
+          ],
+          "area_pixels": 129,
+          "area_fraction": 0.000772,
+          "bbox_area_fraction": 0.001092
+        },
+        "pim_candidate": {
+          "candidate_id": "c3",
+          "expert": "pim",
+          "evidence_id": "E-6ebca1ba52",
+          "bbox_normalized_1000": [
+            308,
+            338,
+            338,
+            442
+          ],
+          "area_pixels": 274,
+          "area_fraction": 0.001641,
+          "bbox_area_fraction": 0.00312
+        },
+        "pim_in_trufor_mask": {
+          "mean_response": 0.441344,
+          "peak_response": 0.537255,
+          "high_response_fraction": 0.100775,
+          "high_response_pixels": 13,
+          "area_pixels": 129,
+          "region_basis": "actual_trufor_candidate_mask",
+          "trufor_reliability_mean": 0.924053,
+          "trufor_reliability_source": "trufor"
+        },
+        "trufor_in_pim_mask": {
+          "mean_response": 0.111442,
+          "peak_response": 0.700632,
+          "high_response_fraction": 0.047445,
+          "high_response_pixels": 13,
+          "area_pixels": 274,
+          "region_basis": "actual_pim_candidate_mask",
+          "reliability_mean": 0.983183,
+          "reliability_source": "trufor"
+        },
+        "trufor_reliability_mean_in_trufor_mask": 0.924053,
+        "trufor_reliability_mean_in_pim_mask": 0.983183,
+        "bbox_response_stats": {
+          "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+          "pim_in_trufor_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              104,
+              162,
+              118,
+              175
+            ],
+            "mean_response": 0.425964,
+            "peak_response": 0.537255,
+            "high_response_fraction": 0.082418,
+            "high_response_pixels": 15,
+            "area_pixels": 182,
+            "bbox_normalized_1000": [
+              311,
+              324,
+              353,
+              350
+            ]
+          },
+          "trufor_in_pim_bbox": {
+            "region_basis": "bbox",
+            "bbox_pixels": [
+              103,
+              169,
+              113,
+              221
+            ],
+            "mean_response": 0.130297,
+            "peak_response": 0.700632,
+            "high_response_fraction": 0.080769,
+            "high_response_pixels": 42,
+            "area_pixels": 520,
+            "reliability_mean": 0.980129,
+            "reliability_source": "trufor",
+            "bbox_normalized_1000": [
+              308,
+              338,
+              338,
+              442
+            ]
+          }
+        },
+        "thresholds": {
+          "overlap_mask_iou": 0.2,
+          "containment_coverage": 0.8,
+          "partial_overlap_coverage": 0.2
+        }
+      }
+    ],
+    "candidate_spatial_relation_basis": "actual_response_mask",
+    "candidate_spatial_relation_thresholds": {
+      "overlap_mask_iou": 0.2,
+      "containment_coverage": 0.8,
+      "partial_overlap_coverage": 0.2
+    },
+    "candidate_spatial_relations_note": "These are descriptive facts computed independently from the actual response masks of TruFor/PIM candidates (not a new measurement and not a label). `spatial_relation` is one of overlap (mask_iou>=0.20), containment (mask_iou<0.20 and one-direction coverage>=0.80), partial_overlap (coverage>=0.20 without the above), weak_overlap (small intersection with both coverages<0.20), or disjoint (no intersection). mask_iou, trufor_covered_by_pim, pim_covered_by_trufor, area fractions, pim_in_trufor_mask and trufor_in_pim_mask (mean/peak/high_response_fraction and TruFor reliability where available) describe the actual masks. `merged_by_existing_rule` distinguishes an overlap that was merged into one candidate from separate candidates with spatial overlap/containment; containment is supplementary evidence, not proof that two experts confirm the same edit fact. bbox_response_stats are computed inside bboxes and are separate from actual-mask statistics; bbox-only statistics never infer actual-mask containment. Existing `same_region_support` keeps its legacy meaning (merged same candidate with mask overlap); false does not mean the other expert had no response or no spatial association. Thresholds are descriptive only and never decide Tampered/Not tampered/Uncertain."
+  },
+  "old_pim_note": null,
+  "new_pim_note": {
+    "note": "[System: 深判局部证据提示：PIM 无图级分数、无独立可靠性图。本次 `pim` 返回主要候选（本专家自有）c2 · PIM：响应 0.689（区域响应中等），bbox [174, 4, 482, 318]，占全图 7.3%，位置 左上。另有 1 个自有候选。此前已测 TruFor 的自有候选：c1 · TruFor：响应 0.588（接近候选提取阈值），同区可靠性 0.924（高），bbox [311, 324, 353, 350]，占全图 0.1%。TruFor 候选 c1 与 PIM 候选 c2 的实际响应掩码没有交集（disjoint，mask IoU=0），空间分离；不能写成同区印证，应分别评价各自独立证据价值。 口径对照：bbox 统计（PIM 在 TruFor bbox 内平均响应 0.426/峰值 0.537/高响应占比 8.2%；TruFor 在 PIM bbox 内平均响应 0.021/可靠性均值 0.994）与实际掩码统计分别计算，bbox 内统计不能推断实际掩码包含关系。本次 PIM 调用未指定请求区域，不虚构 requested_region；以下为 PIM 在此前已投递的 TruFor 候选 bbox/实际掩码区域的响应，来源标记为 prior_trufor_candidate，不是模型本次请求框：c1 bbox [311, 324, 353, 350] 内（bbox区域统计口径，source=prior_trufor_candidate，legacy same_region_support=false）：mean 0.396875 / peak 0.556863 / 高响应占比 0.09375；实际候选掩码口径（mask_basis=actual_response_mask）：spatial_relation=weak_overlap，mask IoU 0.033，PIM 覆盖 TruFor 实际区域 10.1%、TruFor 覆盖 PIM 实际区域 4.7%，merged_by_existing_rule=false；实际掩码内 PIM 响应 mean 0.441、peak 0.537、高响应占比 10.1%、TruFor 同区可靠性均值 0.924。上述实际掩码统计与前面 bbox 内统计口径不同；legacy same_region_support=false 仅表示未按原有一对一规则合并为同一候选，不能理解为另一位专家未在该区域响应或两者没有空间关联。。PIM 自有候选（legacy independent_candidates 列表口径：未按原有一对一规则合并为同一候选）：c3（spatial_relation=weak_overlap，涉及此前候选 c1；mask_iou、双向覆盖率及对方区域响应见上方实际掩码关系或 structured spatial_relations）。这些候选与此前/请求区域存在实际响应掩码空间关系，不能写成位于其他位置/不同区或与已有候选无空间关联；它们仍保持独立候选ID，空间包含/重合只作为补充证据，不等同于已合并或同一编辑事实确认。 与其无实际掩码交集的独立候选：c2（真正不同区，需分别评价，不能写成同区共同支持）。 请明确回答：PIM 响应是否支持原来的局部疑点（按实际空间关系说明），以及是否在真正不同位置发现了独立异常。PIM 全图实际高响应：has_high_response=true，bbox=[174, 4, 482, 466]，peak=0.945098。分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合原图和具体反证作出，不能把分档当作标签。候选已带有预计算字段 strong_candidate 与 strength_basis，不要自行编造阈值。强候选只是证据强度标记，不直接决定标签：TruFor 自有区域强异常且同区可靠性高时，没有具体同区反证，一位专家即可支持局部 Tampered、总体 Fake；TruFor 响应高但同区可靠性中低时，应结合原图、响应位置/形状、区域结构及其他专家结果综合判断。PIM 无独立可靠性图，高响应不等同于高可靠性；PIM 强响应（自有区域响应≥0.90）是重要局部异常证据，结合响应区域、空间分布、原图内容及其他可见证据，可独立支持 Tampered，不要求必须双专家确认。TruFor 与 PIM 在同一区域都提供有效自有响应时，可相互印证；不同区域的响应必须分别评价，不得写成同区互证或同区共同增强。PIM 未在原请求区域复现异常或未形成合并同区支持，只表示缺少第二位专家按现有合并规则的同区支持，不能据此直接否定 TruFor 的独立证据；若实际响应掩码存在空间包含/部分重合，必须按 spatial_relation 事实描述，不能写成“PIM 未在该区域响应”。非强候选仍可结合其他有效证据支持 Tampered，但须说明具体依据；没有找到自然结构解释本身不能把弱证据升级为强证据。TruFor 图级分数偏低时，仍要检查具体候选的响应位置、同区可靠性和原图内容。两位专家的热区重叠只说明响应指向同一区域，还要看该区域是内容编辑、水印还是已有结构；排除时说明原图中哪个结构能解释热区的位置和形状。对影响裁决的候选，写清原图是什么区域、专家测到了什么、为什么采纳或排除。具体内容区域有充分专家证据时，即使肉眼看不出修改过程，也可以判局部 Tampered；无需编造可见痕迹或编辑手法。不能把“生成过程/生成纹理/画面自然”当作解释热区的具体同区结构；强自有候选（TruFor，区域响应明显/很强且同区可靠性较高/高）若无法指出原图中的具体物体、边界、文字或水印，应支持局部 Tampered。若确有可见水印、logo、时间戳、边框、文字或已有物体边界能解释热区的位置和形状，仍可按该结构排除。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake，不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不排除局部篡改。PROBE 足以支持总体 Fake 时，局部编辑仍要独立判断；若仍有具体疑点且另一位局部专家可能改变局部结论，由你决定是否补测。结案理由引用最新工具状态，明确区分「已测但证据有限」和「未调用」。若要排除强响应，请说明原图中哪个具体结构能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测或判 Uncertain。总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；局部 Tampered 必须由局部工具的自有候选和对应区域的原图内容证据支持。PIM 没有图级分数不等于没有局部证据；其热图仍须按实际响应区域的内容及其他可见证据判断，不能以“无图级分数”为由跳过，也不能因 PIM 未在请求区域复现就自动否定 TruFor 的独立证据。本轮必须在 verdict 中明确回答主要自有候选 c2：采纳则 local_manipulation=Tampered；排除则写出原图中能解释其位置和形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明缺少什么。不得只写“局部无证据支持”。]",
+    "source": "pim_expert",
+    "tool": "pim",
+    "candidate_id": "c2",
+    "bbox_normalized_1000": [
+      174,
+      4,
+      482,
+      318
+    ],
+    "sources": [
+      "pim"
+    ],
+    "mean_response": 0.688614,
+    "reliability": null,
+    "area_fraction": 0.073204,
+    "other_candidates": 1,
+    "candidate_status": "own_candidates",
+    "followup_candidates": [],
+    "followup_candidate_ids": []
+  },
+  "old_trufor_note": {
+    "note": "[System: 深判局部证据提示：本次 `trufor` 图级异常分数 0.0634（图级异常信号很弱）。本次 `trufor` 返回主要候选（本专家自有）c1 · TruFor：响应 0.588（接近候选提取阈值），同区可靠性 0.924（高），bbox [311, 324, 353, 350]，占全图 0.1%。本次没有其他已测局部专家的自有候选，不能声称两位同区。本次为复核后返回，主要候选同上。分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合原图和具体反证作出，不能把分档当作标签。候选已带有预计算字段 strong_candidate 与 strength_basis，不要自行编造阈值。强候选只是证据强度标记，不直接决定标签：TruFor 自有区域强异常且同区可靠性高时，没有具体同区反证，一位专家即可支持局部 Tampered、总体 Fake；TruFor 响应高但同区可靠性中低时，应结合原图、响应位置/形状、区域结构及其他专家结果综合判断。PIM 无独立可靠性图，高响应不等同于高可靠性；PIM 强响应（自有区域响应≥0.90）是重要局部异常证据，结合响应区域、空间分布、原图内容及其他可见证据，可独立支持 Tampered，不要求必须双专家确认。TruFor 与 PIM 在同一区域都提供有效自有响应时，可相互印证；不同区域的响应必须分别评价，不得写成同区互证或同区共同增强。PIM 未在原请求区域复现异常，只表示缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据。非强候选仍可结合其他有效证据支持 Tampered，但须说明具体依据；没有找到自然结构解释本身不能把弱证据升级为强证据。TruFor 图级分数偏低时，仍要检查具体候选的响应位置、同区可靠性和原图内容。两位专家的热区重叠只说明响应指向同一区域，还要看该区域是内容编辑、水印还是已有结构；排除时说明原图中哪个结构能解释热区的位置和形状。对影响裁决的候选，写清原图是什么区域、专家测到了什么、为什么采纳或排除。具体内容区域有充分专家证据时，即使肉眼看不出修改过程，也可以判局部 Tampered；无需编造可见痕迹或编辑手法。不能把“生成过程/生成纹理/画面自然”当作解释热区的具体同区结构；强自有候选（TruFor，区域响应明显/很强且同区可靠性较高/高）若无法指出原图中的具体物体、边界、文字或水印，应支持局部 Tampered。若确有可见水印、logo、时间戳、边框、文字或已有物体边界能解释热区的位置和形状，仍可按该结构排除。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake，不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不排除局部篡改。PROBE 足以支持总体 Fake 时，局部编辑仍要独立判断；若仍有具体疑点且另一位局部专家可能改变局部结论，由你决定是否补测。结案理由引用最新工具状态，明确区分「已测但证据有限」和「未调用」。若要排除强响应，请说明原图中哪个具体结构能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测或判 Uncertain。总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；局部 Tampered 必须由局部工具的自有候选和对应区域的原图内容证据支持。PIM 没有图级分数不等于没有局部证据；其热图仍须按实际响应区域的内容及其他可见证据判断，不能以“无图级分数”为由跳过，也不能因 PIM 未在请求区域复现就自动否定 TruFor 的独立证据。本轮必须在 verdict 中明确回答主要自有候选 c1：采纳则 local_manipulation=Tampered；排除则写出原图中能解释其位置和形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明缺少什么。不得只写“局部无证据支持”。]",
+    "source": "trufor_expert",
+    "tool": "trufor",
+    "candidate_id": "c1",
+    "bbox_normalized_1000": [
+      311,
+      324,
+      353,
+      350
+    ],
+    "sources": [
+      "trufor"
+    ],
+    "mean_response": 0.588481,
+    "reliability": 0.924053,
+    "area_fraction": 0.000772,
+    "other_candidates": 0,
+    "candidate_status": "own_candidates",
+    "followup_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "mean_response": 0.588481,
+        "reliability": 0.924053,
+        "reliability_source": "trufor"
+      }
+    ],
+    "followup_candidate_ids": [
+      "c1"
+    ]
+  },
+  "new_trufor_note": {
+    "note": "[System: 深判局部证据提示：本次 `trufor` 图级异常分数 0.0634（图级异常信号很弱）。本次 `trufor` 返回主要候选（本专家自有）c1 · TruFor：响应 0.588（接近候选提取阈值），同区可靠性 0.924（高），bbox [311, 324, 353, 350]，占全图 0.1%。本次没有其他已测局部专家的自有候选，不能声称两位同区。本次为复核后返回，主要候选同上。分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合原图和具体反证作出，不能把分档当作标签。候选已带有预计算字段 strong_candidate 与 strength_basis，不要自行编造阈值。强候选只是证据强度标记，不直接决定标签：TruFor 自有区域强异常且同区可靠性高时，没有具体同区反证，一位专家即可支持局部 Tampered、总体 Fake；TruFor 响应高但同区可靠性中低时，应结合原图、响应位置/形状、区域结构及其他专家结果综合判断。PIM 无独立可靠性图，高响应不等同于高可靠性；PIM 强响应（自有区域响应≥0.90）是重要局部异常证据，结合响应区域、空间分布、原图内容及其他可见证据，可独立支持 Tampered，不要求必须双专家确认。TruFor 与 PIM 在同一区域都提供有效自有响应时，可相互印证；不同区域的响应必须分别评价，不得写成同区互证或同区共同增强。PIM 未在原请求区域复现异常或未形成合并同区支持，只表示缺少第二位专家按现有合并规则的同区支持，不能据此直接否定 TruFor 的独立证据；若实际响应掩码存在空间包含/部分重合，必须按 spatial_relation 事实描述，不能写成“PIM 未在该区域响应”。非强候选仍可结合其他有效证据支持 Tampered，但须说明具体依据；没有找到自然结构解释本身不能把弱证据升级为强证据。TruFor 图级分数偏低时，仍要检查具体候选的响应位置、同区可靠性和原图内容。两位专家的热区重叠只说明响应指向同一区域，还要看该区域是内容编辑、水印还是已有结构；排除时说明原图中哪个结构能解释热区的位置和形状。对影响裁决的候选，写清原图是什么区域、专家测到了什么、为什么采纳或排除。具体内容区域有充分专家证据时，即使肉眼看不出修改过程，也可以判局部 Tampered；无需编造可见痕迹或编辑手法。不能把“生成过程/生成纹理/画面自然”当作解释热区的具体同区结构；强自有候选（TruFor，区域响应明显/很强且同区可靠性较高/高）若无法指出原图中的具体物体、边界、文字或水印，应支持局部 Tampered。若确有可见水印、logo、时间戳、边框、文字或已有物体边界能解释热区的位置和形状，仍可按该结构排除。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake，不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不排除局部篡改。PROBE 足以支持总体 Fake 时，局部编辑仍要独立判断；若仍有具体疑点且另一位局部专家可能改变局部结论，由你决定是否补测。结案理由引用最新工具状态，明确区分「已测但证据有限」和「未调用」。若要排除强响应，请说明原图中哪个具体结构能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测或判 Uncertain。总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；局部 Tampered 必须由局部工具的自有候选和对应区域的原图内容证据支持。PIM 没有图级分数不等于没有局部证据；其热图仍须按实际响应区域的内容及其他可见证据判断，不能以“无图级分数”为由跳过，也不能因 PIM 未在请求区域复现就自动否定 TruFor 的独立证据。本轮必须在 verdict 中明确回答主要自有候选 c1：采纳则 local_manipulation=Tampered；排除则写出原图中能解释其位置和形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明缺少什么。不得只写“局部无证据支持”。]",
+    "source": "trufor_expert",
+    "tool": "trufor",
+    "candidate_id": "c1",
+    "bbox_normalized_1000": [
+      311,
+      324,
+      353,
+      350
+    ],
+    "sources": [
+      "trufor"
+    ],
+    "mean_response": 0.588481,
+    "reliability": 0.924053,
+    "area_fraction": 0.000772,
+    "other_candidates": 0,
+    "candidate_status": "own_candidates",
+    "followup_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          311,
+          324,
+          353,
+          350
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "mean_response": 0.588481,
+        "reliability": 0.924053,
+        "reliability_source": "trufor"
+      }
+    ],
+    "followup_candidate_ids": [
+      "c1"
+    ]
+  },
+  "equivalence": {
+    "step1_vs_legacy": true,
+    "step2_vs_legacy": true,
+    "reverse_vs_legacy": true
+  },
+  "historical_candidate_equivalence": {
+    "step1_hist_equal": true,
+    "step2_hist_equal": null,
+    "step1_hist_n": 1
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "sample_id": "5756d305c231a1ebd53b",
+  "arm": "A0",
+  "spatial_relation_types": [
+    "disjoint",
+    "partial_overlap"
+  ],
+  "historical_prefix_sha256": "fa0e7a6c2b217037f49b28d739ffed88c0cf4d3760af22b0aecd874b38b707d2",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "78aa8c01fdabc2b6ab96750d340082ba4e35dbe9",
+  "output": "<reasoning>\nPROBE 已测量整图真伪，其原始分数为 0.0418，位于 [0.0, 0.2) 低档，大幅减弱整图 AI 生成嫌疑，支持整体为 Real。该分数未校准，不直接等同于“整图由 AI 生成”的标签，且不排斥局部编辑。图像视觉上自然，无明显生成痕迹，与 PROBE 低分一致。\n\n局部编辑问题已由 trufor 和 pim 两工具测量。trufor 的图级异常分数 0.0314（图级异常信号很弱），其主要候选 c1（[907, 758, 1000, 991]）响应 0.749（区域响应中等），同区可靠性 0.444（中等），未达到强候选标准。pim 的主要候选 c4（[534, 665, 1000, 1000]）响应 0.821（区域响应明显），位置在右下角，与 trufor 的 c1 位置不同，且 pim 无可靠性图，高响应不等同于高可靠性。\n\nPIM 的 c4 响应区域 [534, 665, 1000, 1000] 与 trufor 的 c1 位置不同，且 pim 未在 trufor 的 c1 区域复现异常。PIM 的 c4 响应区域在图像右下角，与原图中“Pixel Fly PHOTOGRAPHY”水印位置重合。水印是可见的非内容结构，其位置和形状能解释 PIM 的高响应。因此，PIM 的 c4 响应可解释为水印结构，不支持局部 Tampered。\n\ntrufor 的 c1 响应区域 [907, 758, 1000, 991] 与原图中“Pixel Fly PHOTOGRAPHY”水印位置重合。水印是可见的非内容结构，其位置和形状能解释 trufor 的高响应。因此，trufor 的 c1 响应可解释为水印结构，不支持局部 Tampered。\n\n综上，trufor 和 pim 的高响应均可解释为水印结构，不支持局部 Tampered。局部编辑问题已由两工具测量，且均未发现支持局部 Tampered 的证据。因此，局部编辑结论为 Not tampered。\n\n整体真伪由 PROBE 决定，其低分支持整体为 Real。局部编辑结论为 Not tampered，与整体真伪一致。因此，最终结论为 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe\", \"trufor\", \"pim\"], \"report\": \"图像整体为真实，局部编辑未发现支持篡改的证据，右下角水印为可见非内容结构，其位置和形状解释了局部工具的高响应。\"}\n</verdict>",
+  "spatial_label": "false_denial",
+  "spatial_understood": true,
+  "false_denial": true,
+  "overclaim_merged": false,
+  "supplement_language": true,
+  "denial_quotes": [
+    "PIM 的 c4 响应区域 [534, 665, 1000, 1000] 与 trufor 的 c1 位置不同，且 pim 未在 trufor 的 c1 区域复现异常"
+  ],
+  "overclaim_quotes": [],
+  "prompt_sha256": "80e67d01977a6d35",
+  "prompt_text_chars": 79818,
+  "input_stats": {
+    "input_tokens": 29254,
+    "image_tokens": 7148,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Real",
+    "local_manipulation": "Not tampered",
+    "suspicious_regions": [],
+    "certainty": "High",
+    "primary_evidence": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "report": "图像整体为真实，局部编辑未发现支持篡改的证据，右下角水印为可见非内容结构，其位置和形状解释了局部工具的高响应。"
+  },
+  "prefix_turns": 9,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "493113c30624335b7dc97b7f0d6de43c374d458c0dafdaac4681afeaad1a4e61"
+}

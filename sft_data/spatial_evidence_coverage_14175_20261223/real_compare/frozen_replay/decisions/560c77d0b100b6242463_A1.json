@@ -1,0 +1,43 @@
+{
+  "sample_id": "560c77d0b100b6242463",
+  "arm": "A1",
+  "spatial_relation_types": [
+    "disjoint",
+    "weak_overlap"
+  ],
+  "historical_prefix_sha256": "8986206700b90e334b8b6f471772e75e7bf9e19a55bef10104f4491a63611cf3",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "09078e9c37f2475a50a18319307c5a0ba047e887",
+  "output": "<reasoning>\nPROBE 工具返回的原始分数为 1.9e-05，位于 [0,0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为 Real（越高越假），因此低值支持真实拍摄。PROBE 仅评估整图真伪，不涉及局部编辑，且其低分不排斥局部编辑可能，但当前图像无任何可见编辑痕迹或异常。\n\n局部编辑方面，已调用 trufor 和 pim 两位局部工具。trufor 返回的图级异常分数为 0.0634（图级异常信号很弱），其主要候选 c1（[311, 324, 353, 350]）响应 0.588（接近候选提取阈值），同区可靠性 0.924（高），但未达到强候选标准（响应需≥0.75）。pim 返回的图级无分数，其主要候选 c2（[174, 4, 482, 318]）响应 0.689（区域响应中等），位置与 c1 无交集（disjoint，mask IoU=0），为独立区域。pim 的 c2 响应虽未达强档（PIM 强候选需响应≥0.90），但其响应区域（左上）与 trufor 的 c1（幼儿手部附近）在原图中无结构解释，且无可见水印、logo、时间戳、边框或文字等非内容结构能解释其位置和形状。\n\n综合来看，trufor 和 pim 的响应均未达到强候选标准，且无具体同区结构能解释其位置和形状。虽然 pim 的 c2 响应区域（左上）与 trufor 的 c1（幼儿手部附近）在原图中无结构解释，但两者响应区域无交集，不能写成同区印证。因此，局部编辑证据不足，无法支持 Tampered，但也不能排除 Not tampered，故局部结论为 Uncertain。\n\n整体结论为 Real，但局部编辑状态为 Uncertain，因为局部工具未测出强候选，且无具体结构能解释响应位置和形状。PROBE 的低分支持整体为 Real，但局部编辑未测量，故局部状态为 Uncertain 是合理的。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-8901fb1a2d\", \"E-c7446a994c\", \"E-f8ed9df9fc\"], \"report\": \"图像整体为真实拍摄，PROBE 低分支持真实；局部编辑未测出强候选，且无具体结构能解释响应位置和形状，故局部状态为 Uncertain。\"}\n</verdict>",
+  "spatial_label": "not_mentioned",
+  "spatial_understood": false,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": false,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "b2cbe7628666e394",
+  "prompt_text_chars": 103618,
+  "input_stats": {
+    "input_tokens": 32511,
+    "image_tokens": 804,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Real",
+    "local_manipulation": "Uncertain",
+    "suspicious_regions": [],
+    "certainty": "Medium",
+    "primary_evidence": [
+      "E-8901fb1a2d",
+      "E-c7446a994c",
+      "E-f8ed9df9fc"
+    ],
+    "report": "图像整体为真实拍摄，PROBE 低分支持真实；局部编辑未测出强候选，且无具体结构能解释响应位置和形状，故局部状态为 Uncertain。"
+  },
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "54b51349ce5862d288ebf3629c08f66f361aa034f38cbc6ccd09c79386395141"
+}

@@ -1,0 +1,58 @@
+{
+  "sample_id": "784c2b3d6420bf6a386a",
+  "arm": "A0",
+  "spatial_relation_types": [
+    "disjoint",
+    "overlap",
+    "weak_overlap"
+  ],
+  "historical_prefix_sha256": "834bdf62051b08904f05406d30c15dbb2dbf8224f43f36273dae9d0a10f5f039",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "78aa8c01fdabc2b6ab96750d340082ba4e35dbe9",
+  "output": "<reasoning>\nPIM 返回的 c1 候选区域 [140, 87, 894, 854]（占全图 46.6%）响应强度为 0.953（区域响应很强），且与 TruFor 的 c1 候选区域 [0, 0, 1000, 996] 有显著重叠（mask IoU 0.486），形成同区响应。该区域覆盖了图像主体（面部、颈部、肩部），原图内容为自然的人脸、发丝、衣物和项链，无可见水印、logo、时间戳或人为编辑痕迹。PIM 的强响应与 TruFor 的中等响应在同区重叠，且 PIM 的响应强度已达到强档（≥0.90），结合原图内容，该区域的异常响应无法被自然结构解释，应支持局部 Tampered。由于局部 Tampered 时总体 verdict 必须为 Fake，但 PROBE 的低分（0.055）支持整图为真实，存在矛盾。然而，PROBE 低分不排斥局部编辑，且局部编辑的证据（PIM 强响应 + TruFor 中等响应 + 同区重叠）已足够支持局部 Tampered，因此总体 verdict 应为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [140, 87, 894, 854], \"reason\": \"PIM 强响应（0.953）与 TruFor 中等响应（0.619）在同区重叠，原图无自然结构解释，支持局部编辑。\", \"evidence\": [\"E-89d9d100f3\", \"E-b89acca53b\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-b4965885d7\", \"E-89d9d100f3\", \"E-b89acca53b\"], \"report\": \"图像整体为AI生成，局部编辑痕迹在面部及肩部区域（[140, 87, 894, 854]），PIM强响应与TruFor中等响应同区重叠，原图无自然结构解释，支持局部Tampered。\"}\n</verdict>",
+  "spatial_label": "understood",
+  "spatial_understood": true,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": false,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "3509e7480c50806e",
+  "prompt_text_chars": 83593,
+  "input_stats": {
+    "input_tokens": 41615,
+    "image_tokens": 17360,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Fake",
+    "local_manipulation": "Tampered",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          140,
+          87,
+          894,
+          854
+        ],
+        "reason": "PIM 强响应（0.953）与 TruFor 中等响应（0.619）在同区重叠，原图无自然结构解释，支持局部编辑。",
+        "evidence": [
+          "E-89d9d100f3",
+          "E-b89acca53b"
+        ]
+      }
+    ],
+    "certainty": "High",
+    "primary_evidence": [
+      "E-b4965885d7",
+      "E-89d9d100f3",
+      "E-b89acca53b"
+    ],
+    "report": "图像整体为AI生成，局部编辑痕迹在面部及肩部区域（[140, 87, 894, 854]），PIM强响应与TruFor中等响应同区重叠，原图无自然结构解释，支持局部Tampered。"
+  },
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "904ce5b595712af03375eed99d0469f8fe759a078979d038689975093419fe39"
+}

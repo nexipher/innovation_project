@@ -1,0 +1,57 @@
+{
+  "sample_id": "26d2a7d1e34b48afe9fc",
+  "arm": "A1",
+  "spatial_relation_types": [
+    "disjoint",
+    "overlap",
+    "partial_overlap"
+  ],
+  "historical_prefix_sha256": "1c9e3e053c660a18084581326b91e45cfc4d11dbd57dfd90727d1c406d3208e8",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "09078e9c37f2475a50a18319307c5a0ba047e887",
+  "output": "<reasoning>\nPROBE 工具返回的原始分数为 0.003325，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱整图 AI 生成嫌疑。结合图像视觉观察（自然光照、真实纹理、无明显AI痕迹），整图真伪倾向 Real。局部编辑方面，TruFor 和 PIM 均检测到高响应区域，其中 TruFor 的 c1 候选（区域响应很强，同区可靠性中等）和 PIM 的 c1 候选（区域响应明显）在实际响应掩码上存在重叠（overlap），且均指向图像主体区域（面部及上半身）。该区域无可见水印、logo、时间戳、边框或文字等非内容结构可解释热区，且原图内容（小女孩面部、衣物、背景）在该区域无明显自然结构或编辑痕迹。根据证据规则，强响应且无具体同区反证时，可独立支持局部 Tampered。因此，局部编辑判断为 Tampered。由于局部 Tampered，整体 verdict 必须为 Fake。尽管 PROBE 低分支持 Real，但局部编辑证据已足够支持 Fake，且局部编辑与整体真伪是独立判断，局部 Tampered 时整体必须为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"local_manipulation\": \"Tampered\", \"suspicious_regions\": [{\"bbox\": [138, 256, 562, 797], \"reason\": \"TruFor 和 PIM 均在该区域检测到高响应，且无可见非内容结构可解释热区，原图内容无明显自然结构或编辑痕迹，支持局部编辑。\", \"evidence\": [\"E-b1447a4009\", \"E-7c51dc33cb\"]}], \"certainty\": \"High\", \"primary_evidence\": [\"E-b1447a4009\", \"E-7c51dc33cb\"], \"report\": \"整图真伪倾向真实（PROBE 低分支持 Real），但局部编辑检测显示高响应区域（面部及上半身）无可见非内容结构可解释，原图内容无明显自然结构或编辑痕迹，支持局部编辑，因此整体结论为 Fake。\"}\n</verdict>",
+  "spatial_label": "understood",
+  "spatial_understood": true,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": false,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "2667a0023c833a35",
+  "prompt_text_chars": 140515,
+  "input_stats": {
+    "input_tokens": 63272,
+    "image_tokens": 15870,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Fake",
+    "local_manipulation": "Tampered",
+    "suspicious_regions": [
+      {
+        "bbox": [
+          138,
+          256,
+          562,
+          797
+        ],
+        "reason": "TruFor 和 PIM 均在该区域检测到高响应，且无可见非内容结构可解释热区，原图内容无明显自然结构或编辑痕迹，支持局部编辑。",
+        "evidence": [
+          "E-b1447a4009",
+          "E-7c51dc33cb"
+        ]
+      }
+    ],
+    "certainty": "High",
+    "primary_evidence": [
+      "E-b1447a4009",
+      "E-7c51dc33cb"
+    ],
+    "report": "整图真伪倾向真实（PROBE 低分支持 Real），但局部编辑检测显示高响应区域（面部及上半身）无可见非内容结构可解释，原图内容无明显自然结构或编辑痕迹，支持局部编辑，因此整体结论为 Fake。"
+  },
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "84882bf13effee6b02941a57a2fe9d1935a4032b9082529f1f8236741b1b7b30"
+}

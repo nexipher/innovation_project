@@ -1,0 +1,42 @@
+{
+  "sample_id": "e84a05f71de3d35bdc8e",
+  "arm": "A1",
+  "spatial_relation_types": [
+    "containment"
+  ],
+  "historical_prefix_sha256": "3afcc0c9a2fea0a928ea2862e5cfcd8a5a29e8dede542f95ad25f00a21ac2dbd",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "09078e9c37f2475a50a18319307c5a0ba047e887",
+  "output": "<reasoning>\nPROBE 工具返回整图 AI 生成嫌疑分数 0.3606，位于 [0.2, 0.4) 区间（较低档），方向为 Real，表明该图像整体更倾向于真实拍摄而非AI生成。该分数未达到0.5阈值，因此不支持整体为Fake，且不排斥局部编辑的可能性。图像内容为一张打印收据，文字清晰、排版规范、无明显AI生成特征（如文字变形、边缘模糊、重复纹理），符合真实票据的视觉表现。\n\n局部编辑方面，trufor 和 pim 均已测量。trufor 返回局部篡改检测分数 0.1246（图级异常信号很弱），其三个候选（c1、c2、c3）响应均接近候选提取阈值，同区可靠性较高（c1 为 0.812，c2 为 0.652，c3 为 0.728），但响应强度不足以支持局部 Tampered。pim 返回主要候选 c4（区域响应很强，响应 0.941，占全图 45.2%），其响应区域 [110, 313, 1000, 883] 包含了 trufor 的三个候选（c1、c2、c3），但 PIM 无独立可靠性图，高响应不等同于高可靠性。PIM 的强响应区域与 trufor 的候选存在空间包含关系（pim_contains_trufor），但未达到现有候选合并条件，保持各自候选ID。PIM 的强响应区域覆盖了整个收据内容，而 trufor 的候选仅覆盖收据上的小区域（c1、c2、c3），这表明 PIM 的强响应可能对应收据整体的异常，而非局部编辑。\n\n综合判断：整图真伪由PROBE支持为Real，局部编辑由 trufor 和 pim 测量，但 trufor 的响应强度不足以支持局部 Tampered，pim 的强响应区域覆盖了整个收据，可能对应收据整体的异常，而非局部编辑。因此，局部编辑的判断仍为 Uncertain，因 PIM 的强响应区域与 trufor 的候选存在空间包含关系，但未达到现有候选合并条件，且 PIM 无独立可靠性图，高响应不等同于高可靠性。整体结论为 Uncertain，因局部编辑的判断仍存在不确定性。\n\n剩余不确定性：PIM 的强响应区域覆盖了整个收据，可能对应收据整体的异常，而非局部编辑，但 PIM 无独立可靠性图，高响应不等同于高可靠性。若 PIM 的强响应区域与 trufor 的候选存在空间包含关系，且 PIM 的强响应区域覆盖了整个收据，可能对应收据整体的异常，而非局部编辑，但 PIM 无独立可靠性图，高响应不等同于高可靠性。因此，局部编辑的判断仍为 Uncertain，因 PIM 的强响应区域与 trufor 的候选存在空间包含关系，但未达到现有候选合并条件，且 PIM 无独立可靠性图，高响应不等同于高可靠性。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Low\", \"primary_evidence\": [\"E-61473d2fbe\", \"E-974b90714b\", \"E-8beb2ed440\"], \"report\": \"图像整体由PROBE评估为Real倾向（分数0.3606，较低档），但局部编辑由trufor和pim测量，trufor的响应强度不足以支持局部Tampered，pim的强响应区域覆盖了整个收据，可能对应收据整体的异常，而非局部编辑，且PIM无独立可靠性图，高响应不等同于高可靠性。因此，局部编辑的判断仍为Uncertain，因PIM的强响应区域与trufor的候选存在空间包含关系，但未达到现有候选合并条件，且PIM无独立可靠性图，高响应不等同于高可靠性。\"}\n</verdict>",
+  "spatial_label": "understood",
+  "spatial_understood": true,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": true,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "fae6896fc632e075",
+  "prompt_text_chars": 118302,
+  "input_stats": {
+    "input_tokens": 40766,
+    "image_tokens": 2610,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Uncertain",
+    "local_manipulation": "Uncertain",
+    "suspicious_regions": [],
+    "certainty": "Low",
+    "primary_evidence": [
+      "E-61473d2fbe",
+      "E-974b90714b",
+      "E-8beb2ed440"
+    ],
+    "report": "图像整体由PROBE评估为Real倾向（分数0.3606，较低档），但局部编辑由trufor和pim测量，trufor的响应强度不足以支持局部Tampered，pim的强响应区域覆盖了整个收据，可能对应收据整体的异常，而非局部编辑，且PIM无独立可靠性图，高响应不等同于高可靠性。因此，局部编辑的判断仍为Uncertain，因PIM的强响应区域与trufor的候选存在空间包含关系，但未达到现有候选合并条件，且PIM无独立可靠性图，高响应不等同于高可靠性。"
+  },
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "33dc566f63a6eb5f563e5424006f0b3c1eba06db10a92906976a35efe06bb0bb"
+}

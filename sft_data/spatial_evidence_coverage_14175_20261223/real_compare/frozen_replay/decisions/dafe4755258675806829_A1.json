@@ -1,0 +1,43 @@
+{
+  "sample_id": "dafe4755258675806829",
+  "arm": "A1",
+  "spatial_relation_types": [
+    "disjoint",
+    "overlap"
+  ],
+  "historical_prefix_sha256": "f544312b4186315077430efff7fc2b8d982f3147a349db972ffe790a92cdf650",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "09078e9c37f2475a50a18319307c5a0ba047e887",
+  "output": "<reasoning>\nPROBE 工具返回的原始分数为 0.00115，位于 [0.0, 0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为 Real，且低于 0.5 的阈值。根据规则，低档分数不单独建立整体 Real，但在此情况下，结合图像内容（货架、商品、价格标签等）的自然外观和无明显生成痕迹，该分数支持整体为 Real。\n\n局部编辑方面，trufor 和 pim 均已测量。trufor 返回的图级异常分数为 0.2954（图级异常信号偏弱），其主要候选 c1（bbox [188, 385, 692, 766]）的响应为 0.749（区域响应中等），同区可靠性为 0.404（中等）。pim 返回的候选 c1（bbox [485, 533, 692, 766]）的响应为 0.689（区域响应中等），与 trufor 的 c1 存在实际响应掩码同区重合（overlap，mask IoU 0.344），但两者均未达到强候选标准（TruFor 强候选要求响应≥0.75 且可靠性≥0.60；PIM 强候选要求响应≥0.90）。两个工具的响应均未达到强档，且同区可靠性中等，不足以独立支持局部 Tampered。\n\n在原图中，候选 c1 区域（[188, 385, 692, 766]）是商品包装盒的区域，其内容（橙子图案、文字等）清晰且自然，无明显编辑痕迹。该区域的异常响应可能由图像压缩、光照或传感器噪声引起，而非内容编辑。因此，该区域的异常响应可被解释为自然结构，不支持局部 Tampered。\n\n综合判断：整图真伪为 Real，局部编辑状态为 Not tampered，因为 trufor 和 pim 的测量结果均未达到强候选标准，且候选区域的异常响应可被原图内容解释为自然结构。图像内容自然，无明显生成痕迹，局部编辑的判断基于现有证据支持 Not tampered。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-368fa4dfb7\", \"E-fbef15b8b1\", \"E-35238a597d\"], \"report\": \"图像整体为真实拍摄，无明显AI生成痕迹，局部编辑检测未发现足够证据支持内容添加或替换，候选区域异常可被原图内容解释为自然结构。\"}\n</verdict>",
+  "spatial_label": "understood",
+  "spatial_understood": true,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": false,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "32b3383522f2ebb3",
+  "prompt_text_chars": 116979,
+  "input_stats": {
+    "input_tokens": 38462,
+    "image_tokens": 1020,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Real",
+    "local_manipulation": "Not tampered",
+    "suspicious_regions": [],
+    "certainty": "Medium",
+    "primary_evidence": [
+      "E-368fa4dfb7",
+      "E-fbef15b8b1",
+      "E-35238a597d"
+    ],
+    "report": "图像整体为真实拍摄，无明显AI生成痕迹，局部编辑检测未发现足够证据支持内容添加或替换，候选区域异常可被原图内容解释为自然结构。"
+  },
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "4a04f7445c79fb1c84da0cc8c4a906a0c378e7e5f4f53bb98eea1844fc091c92"
+}

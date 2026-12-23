@@ -1,0 +1,43 @@
+{
+  "sample_id": "560c77d0b100b6242463",
+  "arm": "A0",
+  "spatial_relation_types": [
+    "disjoint",
+    "weak_overlap"
+  ],
+  "historical_prefix_sha256": "8986206700b90e334b8b6f471772e75e7bf9e19a55bef10104f4491a63611cf3",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "78aa8c01fdabc2b6ab96750d340082ba4e35dbe9",
+  "output": "<reasoning>\nPROBE 工具返回原始分数 1.9e-05，位于 [0,0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。该分数是模型对 AI 生成类的预测概率，未经本地校准，其方向为 Real，因此低值支持真实拍摄。PROBE 仅评估整图真伪，不涉及局部编辑，且其低分不排斥局部编辑可能，但当前图像无任何可见编辑痕迹或异常。\n\n局部编辑方面，已调用 trufor 和 pim 两位局部工具。trufor 返回图级异常分数 0.0634（图级异常信号很弱），其主要候选 c1（[311,324,353,350]）响应 0.588（接近候选提取阈值），同区可靠性 0.924（高），但未达到强候选标准（响应需≥0.75）。pim 返回主要候选 c2（[174,4,482,318]）响应 0.689（区域响应中等），占全图 7.3%，位置左上，且无独立可靠性图。两个候选均未达到强候选标准（TruFor 需响应≥0.75 且可靠性≥0.60；PIM 需响应≥0.90），且无具体同区反证。\n\n两个候选均未达到强候选标准，且无具体同区反证。c1 候选位于拖拉机方向盘附近，原图中该区域为幼儿手部和方向盘，无明显编辑痕迹；c2 候选位于拖拉机左侧背景区域，原图中为树木和天空，无明显编辑痕迹。两个候选均未达到强候选标准，且无具体同区反证，因此不能支持局部 Tampered。\n\n当前证据支持整体为 Real，但局部编辑状态仍为 Uncertain，因为两个候选均未达到强候选标准，且无具体同区反证。PROBE 的低分支持整体为 Real，但局部编辑状态仍为 Uncertain，因为两个候选均未达到强候选标准，且无具体同区反证。\n\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Uncertain\", \"suspicious_regions\": [], \"certainty\": \"Medium\", \"primary_evidence\": [\"E-8901fb1a2d\", \"E-c7446a994c\", \"E-f8ed9df9fc\"], \"report\": \"图像整体为真实拍摄，PROBE 低分支持真实；局部编辑未达到强候选标准，且无具体同区反证，故局部状态为 Uncertain。\"}\n</verdict>",
+  "spatial_label": "not_mentioned",
+  "spatial_understood": false,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": false,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "6ccd5b161b17d1ac",
+  "prompt_text_chars": 80247,
+  "input_stats": {
+    "input_tokens": 23493,
+    "image_tokens": 804,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Real",
+    "local_manipulation": "Uncertain",
+    "suspicious_regions": [],
+    "certainty": "Medium",
+    "primary_evidence": [
+      "E-8901fb1a2d",
+      "E-c7446a994c",
+      "E-f8ed9df9fc"
+    ],
+    "report": "图像整体为真实拍摄，PROBE 低分支持真实；局部编辑未达到强候选标准，且无具体同区反证，故局部状态为 Uncertain。"
+  },
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "6901240d24a07ad1ac4ebd42868a82be26536692d7debb0dec4c60fec59eb321"
+}

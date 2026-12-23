@@ -1,0 +1,43 @@
+{
+  "sample_id": "3c8f31eb3b9336ae10e0",
+  "arm": "A0",
+  "spatial_relation_types": [
+    "disjoint",
+    "partial_overlap"
+  ],
+  "historical_prefix_sha256": "9e764dd67fd858c1a31253b1c4dd9f5252fd78f9a398f67614d29b5c9bd08c13",
+  "system_prompt_sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+  "code_head": "78aa8c01fdabc2b6ab96750d340082ba4e35dbe9",
+  "output": "<reasoning>\nPROBE 工具返回的原始分数为 0.014528，位于 [0.0, 0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。图像内容为典型商业收据，文字清晰、排版规整、无图像生成痕迹或局部编辑迹象，与 PROBE 的低分结果一致。局部编辑检测工具 TruFor 返回的异常分数为 0.990793，其主要候选 c1（bbox [228, 67, 260, 828]）响应 0.890（区域响应明显），同区可靠性 0.673（较高），该区域在原图中为文字内容区域，但无任何可见的编辑痕迹或结构异常，无法解释该高响应。PIM 工具返回的高响应区域 c4（bbox [381, 255, 944, 937]）响应 0.626（区域响应中等），该区域覆盖了收据的大部分内容，但同样无任何可见的编辑痕迹或结构异常，无法解释该高响应。两个工具的高响应区域均无具体结构解释，且原图内容正常，因此局部编辑判断为 Not tampered。整体结论为 Real，局部编辑为 Not tampered，二者一致，无矛盾。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"E-ebbd214bb0\", \"E-06d469f1b0\", \"E-58169d3234\"], \"report\": \"图像为典型商业收据，文字清晰、排版规整，无图像生成痕迹或局部编辑迹象。PROBE 工具返回低分（0.0145），支持整体为 Real。局部编辑检测工具 TruFor 和 PIM 均未发现任何具体结构异常或编辑痕迹，因此局部编辑判断为 Not tampered。\"}\n</verdict>",
+  "spatial_label": "not_mentioned",
+  "spatial_understood": false,
+  "false_denial": false,
+  "overclaim_merged": false,
+  "supplement_language": false,
+  "denial_quotes": [],
+  "overclaim_quotes": [],
+  "prompt_sha256": "9adf727d6af0239b",
+  "prompt_text_chars": 83879,
+  "input_stats": {
+    "input_tokens": 28335,
+    "image_tokens": 4073,
+    "pil_images_attached": 7
+  },
+  "valid": true,
+  "format_error": null,
+  "parsed_verdict": {
+    "verdict": "Real",
+    "local_manipulation": "Not tampered",
+    "suspicious_regions": [],
+    "certainty": "High",
+    "primary_evidence": [
+      "E-ebbd214bb0",
+      "E-06d469f1b0",
+      "E-58169d3234"
+    ],
+    "report": "图像为典型商业收据，文字清晰、排版规整，无图像生成痕迹或局部编辑迹象。PROBE 工具返回低分（0.0145），支持整体为 Real。局部编辑检测工具 TruFor 和 PIM 均未发现任何具体结构异常或编辑痕迹，因此局部编辑判断为 Not tampered。"
+  },
+  "prefix_turns": 11,
+  "suffix_turns": 3,
+  "frozen_history_sha256": "06a250a617f27ef744b2a947e3c74d0e9a3de2a6e06061b5363e2f22646d8272"
+}

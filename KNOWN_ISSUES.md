@@ -1430,3 +1430,28 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 ### AN.3 后续研究方向与实施顺序
 - **先修工程/表达**：① 修复跨专家空间证据包含关系与投递语义（AN-1）；② 结合 §14.145–§14.155 与 `DEEP_STRATEGY_REVIEW.md` 迁移已验证的调查状态、调查/裁决分离、首调选择与主动复核策略（AN-4/AN-5）；③ 改善高可靠性局部证据采纳、合理反证与弃权判断（AN-2/AN-3）；④ 独立测试 DTD 文档专用专家（AN-6，可与②③并行）；⑤ 完整260图横向回归，冻结正式 Base；⑥ 准备并开展2000图跨数据集及外部模型横向评测（AN-8 监控显存/压缩影响）。
 - **SFT**：保留为后续优化方向，依据正式 Base 表现决定开展时间；不在本轮计划内实施。AN-1 空间修复、AN-2/3 采纳/弃权、AN-4 策略迁移、AN-5 PIM 路由、AN-6 DTD、AN-7 状态文字一致性均只登记，待用户后续安排。
+
+## AO. §14.175 跨专家空间包含关系计算与证据投递修复（2026-12-23，分支 `codex/spatial-evidence-coverage`，未合 main）
+
+> 本节更新完整问题清单：**AN-1 的空间计算/投递工程部分已解决**（实际掩码关系、双向覆盖、bbox/mask 分离、投递语义、引用/审计/synthesis 同步）；仍存在的模型采纳/局部漏检/弃权/工具路径问题沿用 AN-2..AN-8 编号并补充本轮实测。自主真实对照仅16代表图，未开展完整80/260/2000评测、未接新专家、未改策略/阈值/权重/配置、未SFT。
+
+### AO.1 已解决的工程问题
+- **AO-1（原 AN-1 工程部分，已解决）**：新增 `state_machine/spatial_relations.py` 与 `build_candidates_with_spatial`，在保留原候选生成/`MERGE_IOU=0.20` 原一对一合并/排序/稳定ID前提下，基于原始响应掩码计算所有已投递候选（含历史c3）跨专家关系：mask IoU、双向覆盖率、面积/占比、彼此实际掩码内 mean/peak/high_response_fraction 与 TruFor 可靠性、bbox 统计分离；阈值集中 `overlap_mask_iou=.20/containment_coverage=.80/partial_overlap_coverage=.20`；分类 overlap/containment(带方向)/partial_overlap/weak_overlap/disjoint；缺实际掩码只标 bbox 不推断包含；保留多对一/一对多。FFHQ 21781 c1/c2/c3 vs PIM c4 实测均 containment/pim_contains_trufor，mask IoU .040226/.031732/.017772，TruFor被PIM覆盖100%，PIM在TruFor实际掩码内mean .884316/.905513/.829430、high100%、可靠性均值 .679388/.666646/.620480；bbox内mean .881112/.903047/.832412；c4实际掩码面积16.8% vs bbox24.8%。旧“无同区mask交叠/独立候选c4在其他位置”错误投递已替换为包含关系+覆盖率+`merged_by_existing_rule=false`+不能等同已合并/相同编辑事实确认+大范围背景/弥散风险说明。
+- **投递/兼容/同步工程修复（已解决）**：保留 legacy `same_region_support` 并明确 false=未按原规则合并、不等于无响应/无空间关联；`requested_region`/`prior_candidate_regions`/`independent_candidates` 增补 `region_basis`、`mask_relation_available`、结构化关系/双向覆盖/实际掩码响应/`bbox_response_stats`，独立候选列表保留兼容但包含/重合不再写成其他区域/无关，仅 disjoint 标独立热点；深/快提示使用实际计算值并聚合多对一，同时适用于TruFor→PIM/PIM→TruFor；首专家单返提示与 main 逐字一致（`has_cross_expert_context`限定），不改变 PIM 复核路径。`evidence_tokenizer`/`utils/evidence_ledger`/`spatial_evidence_audit`/`investigation_audit`/`investigation_state`/`synthesis_report` 同步字段与语义；同区引用检查允许真实 overlap/containment 且 evidence/候选匹配，仍拒绝 disjoint/partial/weak/无关系虚假同区共同支持；未新增结案检查/强制补测/标签规则。
+- **离线验证（已验证）**：80/80 step1/step2/反序与旧逻辑等价，80/80历史step1、5/5历史双专家step2候选一致；353对关系（disjoint244/containment41/partial20/weak11/overlap37）；16代表案例等价与热图/21781前后证据保存。
+- **真实自主对照工程验证（已验证）**：A0 main@78aa8c01 vs A1@09078e9c、16样本同输入/同模型/同共享缓存/同 `deep_vllm_d` 配置；两组16/16记录0失败；调用序列16/16相同；11单局部样本全prompt hash轨迹一致；5双局部样本仅PIM返回后prompt不同；无新增引用/候选归属错误。全量 `pytest -q` 2060 passed/6 skipped/2 warnings；专项12 passed；离线/真实/热图/CSV/报告保存 `sft_data/spatial_evidence_coverage_14175_20261223/`。
+
+### AO.2 当前仍存在的模型行为问题（沿用 AN-2..AN-8 脉络，附本轮证据）
+- **AO-2（高：承认空间包含但仍不采纳/漏检；原 AN-2/AN-3）**：21781 A1 已明确承认“PIM c4 与 TruFor c1/c2/c3 存在空间包含关系”，却仍以“无强候选/与原图面部自然结构一致”最终判 Real/Not tampered；A0/A1 自主局部结果完全相同（correct10、false_negative4[21781/9442/b1fe/5753]、abstain2[41624/1002]、FP0；总体9对/4错/3弃权；定位均值 bbox/mask IoU .1328/.1185）。b1fe/5753/9442 强 TruFor 仍被自然/印刷解释否决、41624/1002 双专家仍弃权，说明**证据采纳/反证门槛与弃权校准**是主瓶颈（AN-2/AN-3），非空间计算错误。
+- **AO-3（中高：模型对 partial_overlap/weak_overlap 的误读或省略）**：WildReceipt真实 `bb29…` 实际关系为 c4–c1/c2/c3 disjoint、c5–c2 partial_overlap；A1 提示正确给出 c5 partial_overlap（mask IoU .018667、TruFor c2 被 PIM c5 覆盖 50.4231%、PIM c5 被 TruFor c2 覆盖 1.9016%，未合并；见 `spatial_relation_facts.csv`），模型 planning/推理却写“与 pim 的候选 c4、c5 无实际掩码交集（disjoint 或 partial_overlap）”，synthesis 只描述主候选 c4 disjoint而省略 c5 partial；未改变最终正确 Real/Not tampered，但属模型类别混淆。冻结回放中 560c A1仍忽略 weak_overlap c3、5756 A0写“未在c1区域复现异常”等，说明部分/弱关系的模型使用不稳定，留待提示表达/证据采纳或后续SFT。
+- **AO-4（中：synthesis 省略已提供的空间关系）**：21781 A1 synthesis 不再写“无重叠”，但未复述已提示的 containment（not_mentioned）；41624/1dcc synthesis 能复述 overlap；bb29 synthesis 省略 c5 partial。synthesis 事实准确性提升但复述完整性仍依赖模型。
+- **AO-5（高：调查时序/PIM调用机会未改；原 AN-4/AN-5）**：自主16中11张仅调用TruFor（含9442/39674/b1fe/5753），本批无PIM首调；PIM复核/补测路由未变，仍由原策略决定。冻结辅助回放11单局部样本证实强制第二专家返回后事实表达可改变但结果混合：A1 0虚假否认 vs A0 2（e84a containment误称无同区交叠、5756 partial误称未复现）；A1对e84a/5756明确复述空间包含/部分重合；但A1四例(3c8f/7a27/9b01/a0ed)单轮选择重复调用TruFor无verdict、A0 7a27退化重复无verdict；A1 784c verdict由Fake/Tampered变Real/Not tampered、26d2由Uncertain变Fake/Tampered、e84a变Uncertain，说明单轮冻结回放混合，**不计入自主指标**；调查/裁决分离与 PIM 路由仍需独立工作。
+- **AO-6（中：冻结/重复动作与格式稳定性观察；原 AN-7 邻近）**：完整控制器能跳过重复测量（如A1 21781 PIM后尝试重复TruFor被跳过继续结案），但单轮冻结回放暴露重复调用/ degenerative repetition（A0 7a27）；A0/A1 自主运行仍有1例1002 evidence_check_status=failed（旧有local coverage检查记录，两组相同、非新增同区引用错误）。本轮无新增过当采纳/local FP，`verdict_validation_failed` 0/16。
+- **AO-7（沿用 AN-6/AN-8 未在本轮解决）**：文档域/小图专家能力不足（b1fe/5753/9442/39674 仍依赖强TruFor，AIForge/DocTamper 弱）、统一缩放信息损失与显存余量（AN-8；本轮未评测大集）、CAT-Net不接入、DTD未测等均按 AN-6/AN-8 继续挂起。
+
+### AO.3 后续待处理（仅记录，本轮未实施）
+1. **合并决定**：本轮修复工程上建议在用户复核后合入 main（仅空间证据计算/表达/引用/审计/synthesis 一致性；不宣称检测提升）；按用户要求暂未合并，先推送分支。
+2. **证据采纳优化（优先）**：高强证据采纳/反证门槛、大范围弥散/背景/低特异性区分、partial/weak/containment 等价证据使用规则、局部弃权校准（针对21781/b1fe/5753/9442/41624/1002；AN-2/AN-3）。
+3. **调查/裁决分离与 PIM 路由**：结合 §14.145–§14.155/DEEP_STRATEGY_REVIEW，解决11/16未给PIM机会、首判/LAST CHECK时序、强证据早结案（AN-4/AN-5）。
+4. **提示/校准与后续SFT**：如规则/提示优化仍不能稳定复述 containment/partial/weak 并正确采纳，再整理冻结回放/自主失败案例进入后续SFT数据；本轮不开展SFT。
+5. **不改动范围**：完整80/260/2000图评测、DTD文档专家、CAT-Net接入、策略阈值权重配置改动、其他AN遗留问题均待后续安排。
