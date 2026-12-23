@@ -12712,3 +12712,37 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **成本**：investigation input 4,629,284→4,790,606(+161,322/+3.48%)；visual 569,632→850,800(+281,168/+49.36%)；generated119,921→108,116(−11,805/−9.84%)；synthesis input +936(+0.18%)/gen −62(−0.47%)；首轮tokens全等（首轮input631,667/image56,927；原图tokens 64–4096 均值948.78/中位432）；直接原图预测新增visual 224,510（实际visual delta281,168，残差56,658来自路径/证据图/重试）；总input delta=visual+281,168+文本−119,846。elapsed总9,209.241→8,875.173s(−3.63%，mean153.49→147.92、median147.26→130.46、P90 221.10→206.98)；wall2,582.708→2,402.214s(−6.99%)；吞吐83.63→89.92/h(+7.52%)；TTFT mean .9566→1.0368(+8.38%)/P90+15.29%；Prefix Cache investigation81.81→82.97%/all74.74→75.99%；GPU mem max49092.1MB不变/mean−12.8MB，util97.17→96.95。同order+turns17样本：input+4.12%/visual+43.11%/generated−9.59%/elapsed mean−4.74%；同order+turns+attempts13样本：input+7.32%/visual+42.55%/generated+7.58%/elapsed mean122.97→134.47s(+9.35%)。综合：直接原图前缀成本真实存在但被更少轮次/重试/生成token抵消，系统总吞吐上升。
 - **产物**：`sft_data/original_image_context_14185_20261223/` 新增 `REPORT_14186.md`、`A0_remaining44/`、`A1_remaining44/`（batch1/batch2 + 顶层merged）、`remaining44_run_14186.log`、`progress_14186.json/.md`、`workbench_14186.html`+`workbench_assets_14186/`（35案例/169缩略图/约3.5MB）、`analysis/` 全套增强分析（full60_summary/per_image/breakdown/context integrity/candidate_adoption_full60/candidate_explanation_review_60/localization_adoption/dual_local_fusion/pim_changes/active_investigation/cost/label_changes_60_attribution 等）；脚本 `scripts/run_remaining44_14186.py`、`scripts/analyze_14186.py`、`scripts/workbench_14186.py`；文档更新 `plan.md §14.186`、`KNOWN_ISSUES.md §AU`、`claude_operation_log.md`。
 - **结论/建议**：完整60图确认 §14.185 上下文修复稳定正确、无系统性质量退化（overall/local正确数+1、both+3、FP−1、吞吐+7.5%、主动调查增加/LAST CHECK依赖下降），**建议用户复核后将 §14.185 工程修复合并 main**（本轮不合并）；local TP−1/F1−.02/IoU−.01、AutoSplice局部下降、0824新Real FP、41587强证据自然解释否决、63067 stale未测陈述、PIM无净收益等留给后续统一 investigation state/客观验证、PIM/候选融合、提示词整理与SFT。分阶段提交并 push 当前分支，等待用户复核。
+
+### §14.187 正式合并 §14.185 原图上下文修复与 §14.186 完整60图评测结果到 main（2026-12-23，基线登记）
+
+- **合并记录（只做合并/文档/基线登记，不做后续重构与策略优化）**：
+  - 合并前正式 main：`7a353523`；实验分支 `codex/fix-original-image-context` 最新提交 `9c6743c5`（运行时修复提交 `546b18d2`）；确认远端 main/branch 后直接使用 `git merge --no-ff`（未创建 PR），合并提交 **`0cc939c1`**（父提交 `7a353523` + `9c6743c5`，message `merge(plan-14.187): preserve original image and initial task across multi-turn inference`）。
+  - 保留合并后的工程修复、自动化测试（`tests/test_original_image_context_14185.py` 16项及 `test_doc_layout`）、`CONTROLLER_AUDIT.md`、评测脚本（`analyze_original_image_context_14185.py`/`analyze_14186.py`/`run_remaining44_14186.py`/`workbench_14186.py`）、实验报告（`REPORT_14185.md`/`REPORT_14186.md`）、逐图结果/records/traces/logs（`A0_16/A1_16/A0_remaining44/A1_remaining44`及`analysis/`）与审核工作台（`workbench_14186.html`+`workbench_assets_14186/`）；保留实验分支 `codex/fix-original-image-context` 及历史提交不动。
+  - 合并后文档/基线登记提交位于 main 上并推送 origin/main；本地 main 与 origin/main 一致性以最终 `git rev-parse main`/`git ls-remote origin refs/heads/main` 回读为准（记录见 `claude_operation_log.md` 与最终汇报）。
+- **正式纳入基线的工程能力（沿用 §14.185 已验证运行时代码，未额外调整提示词/专家阈值/工具调用/LAST CHECK/模型预算/推理参数）**：
+  1. **统一初始用户消息构造入口**：`mllm/initial_context.py` 区分快判/深判初始任务（deep 63字符逐字采用A0首轮任务；fast 58字符现有快判任务；系统提示保持 deep 44,569/sha16 `8270f418371e3fea`、fast 27,754/`7d4bfa117fab7a84`）。
+  2. **原图与初始任务全程保留**：controller conversation 从首轮初始 user 持久保留；多轮调查中原始待检图像与初始任务在整个会话保留，fast/deep 任务与系统提示一致。
+  3. **原图唯一一份、专家附件按证据轮次组织**：每次模型输入的第一条 user 仅附一份原图；assistant 永不附图；后续证据 user 轮按实际 `image_paths` 保序≤4张及角色/evidence_id/evidence_turn 投递；加载失败入 `load_failures`；匿名可见路径机制不变。
+  4. **全路径统一构造**：普通推理、client 内部格式纠错重试、controller格式纠正、LAST CHECK反馈、证据/状态纠正、强制结案及extra final-only共用同一持久会话/消息构造机制。
+  5. **会话/日志/实际输入统一**：`finalize_sft(conversation=...)` 令 trace conversations 与 controller 会话同源；logger 初始消息同源；`model_calls[].context_audit` 逐 attempt记录任务/原图位置与count/专家附件角色与来源/图片顺序/roles/prompt hash/chars/input/image tokens/临时feedback，`context_audit_summary` 汇总；A1 full60完整性/渲染校验0违规、trace `model_calls` 与 records60/60一致。
+  6. **保留 context_audit/context_audit_summary**：支持逐轮核对原图、专家附件、输入/视觉token与初始任务信息；安全元数据/匿名路径，不复制原图、不泄露真实路径/标签。
+  7. **保留现有匿名路径、独立 synthesis、串行及 vLLM 并发推理能力**：不改变 PROBE/TruFor/PIM、权重/阈值、候选/空间/视觉证据包、FIRST LOOK/LAST CHECK默认、标签一致性/证据校验、预算、独立synthesis、串行/vLLM配置。
+- **正式深判 Base 版本与 §14.186 A1 60图参考结果登记**：
+  - **正式深判 Base**：main 合并提交 `0cc939c1`（运行时上下文修复代码来源 `546b18d2`）；模型 Qwen3-VL-8B-Instruct revision `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b`；vLLM 0.35.0/BF16/并发4/Prefix Cache on/Batch Invariance on/FLASH_ATTN/max_model_len65536/gpu_memory_utilization0.78/max_num_seqs4/max_num_batched_tokens8192/limit_images16/mm_processor_cache_gb4.0/seed0；同JPEG-q95输入/专家缓存/probe_cache/生成预算/控制器/独立synthesis；配置沿用 §14.185/§14.186，未新增运行时改动。
+  - **§14.186 A0→A1 完整60图主指标（A1登记为正式深判Base 60图参考）**：
+    - 总体判对：**49/60 → 50/60**（81.67%→83.33%）；局部判对：**37/60 → 38/60**（61.67%→63.33%）；总体与局部同时判对：**33/60 → 36/60**。
+    - 局部 TP：**10/18 → 9/18**；局部 FP：**3/42 → 2/42**；局部弃权（Uncertain）：**18 → 18**；局部 F1：**0.6452 → 0.6207**；bbox IoU：**0.3906 → 0.3765**；mask IoU：**0.3376 → 0.3271**；实际定位命中（loc_hit）：**9 → 9**。
+    - 首次裁决前完成局部测量样本：**5 → 19**；首次裁决前主动补测（calls，全部TruFor）：**1 → 15**；仅PROBE后提交首次裁决样本：**55 → 41**；LAST CHECK退回后补测次数：**60 → 47**；格式重试：**8 → 2**。
+    - 调查视觉 token：**+49.36%**（569,632→850,800）；调查总输入 token：**+3.48%**（4,629,284→4,790,606）；调查生成 token：**−9.84%**（119,921→108,116）；60图墙钟耗时：**2582.708s → 2402.214s**；吞吐量：**83.63 → 89.92 图/h**。
+    - 原图与初始任务保留：**281/281**（A1 full60 attempts，221/221 follow-up保留；重复及加载失败均为 **0**；60/60首轮prompt/输出与A0逐字一致、首轮input/visual tokens全等、首次差异均call2；A0 233/233 follow-up丢失作对照）。
+  - **合并依据**：原图与初始任务丢失的工程缺陷已经解决，实际模型输入与日志一致，主动调查能力改善，整体检测性能保持稳定（full60总体/局部判对均+1、both+3、局部FP−1），推理吞吐量有所提高（+7.52%）；局部召回（TP 10→9、F1 .6452→.6207、IoU小幅下降、AutoSplice局部 .583→.333）以及证据采纳（strong onGT 6/7、midlow onGT 1/5、41587强证据自然解释否决、0824新FP）和PIM复核（无净收益、水印/多区域干扰）仍有优化空间。
+  - **深判/快判边界**：以上A0/A1完整60图仅针对**深判（deep）**；快判虽复用同一消息构造路径并有工程测试覆盖（快判任务58字符、唯一原图、串行/vLLM结构等），**尚未开展快判完整真实运行回归**，不将深判收益或指标直接外推快判；后续正式综合评测补充快判对照。
+  - **依据/报告/工作台链接**：`sft_data/original_image_context_14185_20261223/REPORT_14185.md`（§14.185 修复/工程测试/16图）、`sft_data/original_image_context_14185_20261223/REPORT_14186.md`（§14.186 完整60图指标/采纳/主动调查/成本/27例归因）、`sft_data/original_image_context_14185_20261223/workbench_14186.html`（35案例/169资产审核工作台）及 `analysis/full60_summary.json`、`analysis/label_changes_60_attribution.json` 等；`CONTROLLER_AUDIT.md §15`、`KNOWN_ISSUES.md §AV`。
+- **后续路线（登记但本轮不实施；后续工程整理优先复用已有历史轨迹做离线验证，相关改动集中完成后再开展模型对照）**：
+  1. 统一调查状态，正式接入 InvestigationTracker，区分 Unmeasured、Measured、Unavailable 与最终裁决。
+  2. 统一客观事实校验、纠正结果采纳、预算管理及 LAST CHECK 职责。
+  3. 整理系统提示、专家返回提示和状态提示，消除重复及语义冲突。
+  4. 优化局部专家证据采纳、合理弃权、多区域融合和 PIM 自主复核。
+  5. 综合回归并冻结正式 SFT Base。
+  6. 开展 SFT 数据准备、审核和训练。
+  7. 开展新 260 图及后续千图级综合评测。

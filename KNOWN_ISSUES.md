@@ -1600,3 +1600,34 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 1. **合并建议**：建议用户复核后将 §14.185 工程修复合并 main（full60上下文/运行/质量/吞吐/主动调查证据完整，16图退化未持续；本轮未合并）；PIM/采纳/状态/提示问题另案。
 2. 优先在统一 investigation state/客观验证（P-05/P-16–P-21）下处理：stale“未测”结构化校验（63067）、PIM路由/双局部融合（明确同区/不同区候选、避免水印/offGT外溢与真图强候选误报）、证据采纳/反证/弃权校准（41587/0824/55762/026 edited/67476/024 edited）、提示词冲突/重复精简（P-08/P-10/PC-07）、LAST CHECK/反馈合并与额外轮次控制。
 3. 模型视觉/对象/采纳稳定性（0824热区对象误述、水印/反光/压缩自然解释与真实编辑区分）适合后续SFT/校准数据与严格独立hold-out；不得以控制器硬规则标签替代模型判断，不将上下文修复等同检测提升；扩展80/260/2000/CAT-Net/DTD等另行规划。
+
+## AV. §14.187 正式合并与基线登记（2026-12-23，已合并 main）
+
+> 本节更新完整问题清单：**P-01/P-14 已解决并随 §14.185 工程修复正式合并 main（合并提交 `0cc939c1`，运行时提交 `546b18d2`）**；**§14.186 A1 登记为当前正式深判 Base 的60图参考结果**；原有编号/历史记录保留，未解决事项沿用既有编号不重复登记，仅新增快判真实运行回归待验证项（AV-8）。本轮只完成合并、文档/基线登记，不开展调查状态迁移、控制器重构、策略优化、快判/新数据集/SFT评测。
+
+### AV.1 已解决（正式合并纳入 main）
+- **P-01（多轮推理中原始图像和初始用户任务丢失，已解决）**：运行时提交 `546b18d2`（`mllm/initial_context.py` 唯一初始 user 构造入口 deep63/fast58字符任务；controller 持久 conversation 从首轮含初始 user；`build_messages_with_audit` 只第一 user 附原图一次、专家附件按证据轮次保序≤4、失败入 load_failures；快/深任务与系统提示保持，`with_image_marker` 只标记首个user）；全量测试 **2108 passed, 6 skipped, 2 warnings**；历史 A2_16/A2_60 重建16/16、60/60；§14.186 完整60图 A1 **281/281 attempt** 保留初始任务+唯一原图（221/221 follow-up、0重复/0加载失败/601附件归属0违规），60/60首轮prompt/输出与A0逐字一致、首轮tokens全等；正式合并 main 提交 **`0cc939c1`**（合并 `7a353523` + `9c6743c5`）。
+- **P-14（controller conversation、logger 与实际模型输入不一致，已解决/边界保留）**：`finalize_sft(conversation=...)` 统一 trace conversations 与 controller；`model_calls[].context_audit` 逐attempt记录任务/原图位置计数/专家附件角色归属/图片顺序/roles/prompt hash/tokens/temporary_feedback；`context_audit_summary` 汇总；A1 full60 `validation_integrity_A1_60`/`validation_prompt_render_A1_60` 0违规、trace `model_calls` 与records60/60一致；边界：client内部临时格式重试保存在当次prompt_text+temporary_feedback（可还原，不反写controller conversation），独立synthesis维持自身冻结构造，安全元数据/匿名路径不复制原图。正式合并 main `0cc939c1`。
+- **正式基线登记**：§14.186 A1 作为当前正式深判 Base 的60图参考结果（overall50/60、local38/60、both36/60；详细A0→A1指标见 `plan.md §14.187`、`sft_data/original_image_context_14185_20261223/REPORT_14186.md`）。快判仅工程测试覆盖，**尚未开展完整真实运行回归，不将深判收益外推快判**。
+
+### AV.2 仍未解决（沿用既有编号，不重复登记；结合§14.184审计与§14.186 full60实测）
+1. **调查状态与最终裁决语义混用**（沿用 P-05/P-16/P-17/P-18/P-19/P-20/P-21、AT-5/AU-7/AU-9）：InvestigationTracker 尚未成为运行期统一状态来源；Unmeasured、Measured、Unavailable 与最终 Uncertain 职责未完全分离；§14.186 实测 A1 仍有 **41/60** 样本仅调用 PROBE 后提交首次裁决（A0 55/60；首裁前局部测量5→19但尚未覆盖多数）。
+2. **已测量却声称未测量**（沿用 P-02/P-03/AU-9）：63067 edited A1 report 仍写“局部编辑未被测量”但 TruFor 已测（c1-c3）且 evidence_check pass；现有检查依赖自然语言匹配，部分事实校验受 LAST CHECK 开关/去重影响；完整修复需统一结构化状态断言与常开校验，而非仅扩正则。
+3. **客观事实校验与结案流程分散**（沿用 P-02/P-03/P-04/P-07/P-16–P-21、AU-9）：测量事实、证据引用、候选归属、标签一致性、纠正结果采纳、预算与 LAST CHECK 职责及执行顺序未统一；保留历史审计中“纠正失败覆盖原裁决、报告文字静默替换/前缀改写”的风险记录（P-04/P-07）；0824 local Tampered→overall Fake label consistency强制、081解释-动作不一致、LAST CHECK额外final-only轮仍存在。
+4. **提示词重复与语义冲突**（沿用 P-08/P-09/P-10/P-11/P-18/PC-07、AT-7/AU-9）：局部专家同区可相互印证 与 跨任务互证限制作用域冲突、局部调查要求与自主停止条件冲突、专家规则/候选标准/状态提示重复投递；状态/事实表述与系统提示未单一来源；提示词整理/精简尚未做。
+5. **局部证据采纳不稳定**（沿用 P-22/P-23/P-25、AP-3/AQ-2/AS-6/AT-5/AU-7）：§14.186 严格候选级审计 full60：命中真实编辑区域的强候选采纳率 **6/7（85.71%）**；高响应、中低可靠性（TruFor resp≥.75 & rel<.60）且命中真实编辑区域候选仅采纳 **1/5（20%）**；18张局部编辑图中 **9** 张定位正确、**6** 张专家已定位但模型未采纳、**3** 张专家未正确定位（55762 95.8%全图mask低特异 caveat）；41587 强 onGT 证据仍被自然视觉解释否决（A1 Not tampered）；0824 中等可靠性候选结合错误视觉解释（左侧窗栏框误说成船舵金属/木纹）产生新增 Real FP；AutoSplice 局部准确率 .583→.333 需后续关注；水印/自然解释收益在 whole_image_generated local 10→14/18 但不均匀，real_unedited local 17→15/24。
+6. **PIM 自主复核和多区域证据融合**（沿用 P-22/P-25、AT-4/AQ-5/AU-8）：§14.186 首次裁决前新增主动补测 **15/15 均为 TruFor**，未出现主动 PIM 复核（PIM调用A0 7/A1 8均LAST CHECK/autonomous触发）；PIM 在 full60 未体现明确净检测收益（同会话first→final A0/A1净correct均0；A1-only PIM samples local−4/overall0）；026 edited 等仍存在水印区域与实际编辑区域互相干扰（PIM/TruFor c2水印overlap分散onGT c1，A1 Uncertain vs A0 Tampered）；eb70b946/columbia18 真图新PIM强候选扰动；后续需PIM路由/同区与不同区融合、抑制水印/offGT外溢。
+7. **历史遗留与重复实现**（沿用 P-08/P-09/P-10/P-12/P-13/P-15/P-21/PC-07、AT-7/AU-10）：保留 `CONTROLLER_AUDIT.md` 中尚未处理的旧提示模板/常量、旧 halting/legacy 路径、重复状态维护（controller `_state_note`/`_tool_status` 与 coverage/evidence_ledger/synthesis_report/abstention 重算）、运行期与离线审计逻辑重复、审计私有依赖与自然语言 regex、P-24 XY/YX、P-25 PIM服务/数据结构等；历史引用校验残留（17轮/20条非阈值）未变。
+8. **快判回归待验证（新登记 AV-8）**：§14.185 上下文修复涉及快判与深判共用消息构造（`mllm/initial_context.py`、`message_builder.py`、client request_mode），已有工程测试覆盖（快判58字符任务、首轮唯一原图、串行/vLLM结构等）但§14.186仅完成深判完整60图；**尚未对快判开展完整真实运行回归**，后续正式综合评测时补充快判对照，不能以深判 full60 结果推断快判性能。
+
+### AV.3 后续路线（仅登记，暂不实施）
+按以下顺序推进，本轮停止于合并/文档/基线登记：
+1. 统一调查状态，正式接入 InvestigationTracker，区分 Unmeasured、Measured、Unavailable 与最终裁决。
+2. 统一客观事实校验、纠正结果采纳、预算管理及 LAST CHECK 职责。
+3. 整理系统提示、专家返回提示和状态提示，消除重复及语义冲突。
+4. 优化局部专家证据采纳、合理弃权、多区域融合和 PIM 自主复核。
+5. 综合回归并冻结正式 SFT Base。
+6. 开展 SFT 数据准备、审核和训练。
+7. 开展新 260 图及后续千图级综合评测。
+
+后续工程整理优先复用已有历史轨迹做离线验证；相关改动集中完成后再开展模型对照；不将上下文修复等同检测提升，不以控制器硬规则标签替代模型判断。
