@@ -948,3 +948,37 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
   - **P-09/P-12/P-13/P-15**：空间/legacy halting/审计反向依赖/残余 regex 未改。
   - **P-22–P-25、AV-8**：模型证据采纳/视觉/弃权/PIM融合/XY-YX/SFT、快判真实运行回归均未开展；离线状态一致性不作检测收益。
 - **验证**：新增 `tests/test_unified_investigation_state_14188.py` 23 passed；全量 `pytest -q` **2131 passed, 6 skipped, 2 warnings in 86.57s**；历史回放实际 556 唯一会话（+focus 7），0 回放错误；old/new measured/failed/attribution 均 556/556 一致，多专家证据保留 489/489，tool_status 0 不匹配，tracker +17 duplicate 事件且无重复计测量。分支上游当前指向 `origin/main`，推送须显式 `git push -u origin codex/unified-investigation-state`，不得推送/合并 main。
+
+---
+
+## 17. §14.189 统一客观事实验证与结案流程状态更新（2026-12-23/24，分支 `codex/unified-investigation-state`，未合并 main）
+
+- **范围/产物**：基于 §14.188 运行期 `InvestigationTracker`，本轮集中处理 **P-02/P-03/P-04/P-06/P-07** 以及 **P-17/P-20/P-21** 中与结案直接相关的部分；不改变取证策略/证据采纳规则/阈值/提示词/权重/裁决 schema/独立 synthesis 只读职责，不做 SFT，不合并 main。代码/测试提交 `d1d347cf`（`feat(plan-14.189): unify objective validation and closing flow`）；实验/报告目录 `sft_data/validation_pipeline_14189_20261223/`（`REPORT_14189.md`、`summary.json`、回放/真实 A0/A1 对照产物）；历史 trace/records 未回写。真实 16 图对照细节见 `REPORT_14189.md §8` 与 `real_compare_summary.json`。
+
+### 17.1 逐问题状态（沿用原 P 编号）
+
+| 编号 | 状态 | 本轮实际处理 | 剩余边界/未做 |
+|---|---|---|---|
+| **P-02** | **已解决（本轮核心）** | 新增 `state_machine/validation_pipeline.py:validate_measurement_state`；按 verdict-time tracker snapshot 的 measured/failed/served/unused/available 检查：已测工具被写成未测/未调用、失败工具被写成有效测量/未调用、未调用工具被写成已返回结果、已有局部测量却称完全无测量、整图已测却称未测、仍有工具却称全部耗尽/不可用；覆盖历史 63067_A1、9e37_A2 stale 及变体（无任何局部编辑测量/尚未取得局部编辑测量/局部编辑未被测量/尚无测量结果/动词前置等）；区分证据判断（未发现明确证据/不足以确认/未检测到强信号）、能力范围句（PROBE 不测局部）、计划/条件/假设句、仅点名真实未测工具；自然语言歧义仅审计。全部正式裁决（normal、LAST CHECK 后、证据/客观纠正后、forced、extra final-only、emergency）都执行，独立于 LAST CHECK 开关/去重。 | 不追求枚举所有中文表述；不把可解释的合理措辞/证据判断判为错误；观察层仍保留旧 `_local_closing_gap` 兼容 entry（下一阶段清理 regex 平行实现，见 P-17）。 |
+| **P-03** | **已解决（校验层级）/部分（旧规则拆分）** | 建立三层职责：协议层保留既有 Parser/client 契约；客观事实层常开（measurement_state + evidence_citation/ledger+primary + region_spatial + label_consistency + report 矛盾）；LAST CHECK 保留可配置的主观充分性复核。`evaluate_objective_facts` 是唯一聚合入口；每份正式结论写 `validation_pipeline.objective_facts.checks` 与按候选 `ValidationCandidateManager`；LAST CHECK off 时 objective 仍工作；客观 issue 不进入 `last_check_seen_issues` 去重集合。 | `coverage_issues` 仍含标签/覆盖规则并在 LAST CHECK 中呈现，虽然标签冲突已去重合并、明确局部判断无测量另由 objective 补查，但覆盖规则尚未拆为独立客观/主观 profile（P-17）。区域/ledger 检查仍复用 controller 既有函数，未抽成纯模块（P-13 未做）。 |
+| **P-04** | **已解决** | 新增 `ValidationCandidateManager`（`validation_pipeline.py:1070`）：逐候选保留 raw_output/parsed_verdict/protocol_valid/legal_verdict/has_report/objective_status/issues/adopted/rejected_reason；`final_adopted` 显式。normal inline 纠正、label/证据纠正、extra final-only 修正输出必须先通过 final 协议诊断、合法标签、非空 report、最新 snapshot 全部客观校验才 adopted，否则不覆盖原 final_output/label/report；原结论自身有必须修改客观错误时不标记合法（保留模型原始标签作记录，`validation_failed`/`failure_reason` 显式）；两版 raw 均保存；预算边界不再发未记账 inline correction，转唯一 extra final-only；混合 call+verdict/纯工具调用/缺失 verdict/格式失败/客观残留均拒绝并记录原因；`latest_passing` 供有合法前序候选时回退。 | 极端组合（如非客观触发路径下的旧开放纠正）保持 legacy 语义；完整 FinalizationSnapshot 生命周期尚未单独抽象（P-20 部分）。 |
+| **P-06** | **部分解决（核心预算/反馈统一）** | 统一 `budget_remaining_now = model_turns < MAX && expert_calls < MAX`；修复 `local_closing` 旧 `<= MAX_MODEL_TURNS`、`coverage_review` 补 expert budget 检查；`_review_permission_decision` 增加 `budget_context`（剩余 model turns/expert calls/callable sources+tools/retest_possible）与 objective 合并记录；仅客观错误→rewrite-only，有调查问题且预算/协议允许→保留自主补测；objective 短反馈只列实际允许动作；预算边界客观失败转单次 extra final-only，不增加额外轮次/专家预算/无限纠正；同裁决 label conflict/LAST CHECK/objective/certainty/证据纠正按路径合并为一次反馈，避免串行多轮重写。 | 既有 inline 证据纠正仍为一次机会（在预算内且计入 model turn），非 §14.169 之外的额外轮次；client 内部格式重试仍只存在 model_calls/context_audit，不占 controller turn（延续 §14.185 设计）；正常 label conflict 走的 rewrite-only 只门控 model turns（不需要专家预算），与补测权限分开；证据/客观纠正未改成无限循环。 |
+| **P-07** | **已解决** | 运行期删除 `_normalize_measured_tool_status` 正则改写、report `工具状态：` 前缀拼接、缺失 report 的硬编码模型口吻兜底（normal/强制/冲突/emergency/extra final-only 全部）；模型 report 逐字保留，`report_check` 结构化记录 present/missing、source、verbatim_preserved、normalization/auto_prefix/fallback=false、tool_status_separate；工具实际状态独立 `tool_status`；report 与工具状态/证据矛盾走统一客观反馈由模型自纠；最终仍缺 report 显式 failure_reason=missing_report（extra 修正失败分别记录），不生成假叙事；独立 synthesis 继续只读冻结裁决/证据/原图。 | `_normalize_measured_tool_status` helper 仅因旧直接单测保留（运行期无调用，标注废弃）；历史旧 trace 的已改写 report 未回写（只读历史）。 |
+| **P-17** | **部分解决** | 抽出的 `ValidationPipeline`/`evaluate_objective_facts` 与 `ValidationCandidateManager` 承担统一客观聚合/反馈条目/候选采纳；多路径反馈合并与去重（label 优先、LAST CHECK+objective、certainty、review_notes、extra final-only）；状态读 §14.188 同一 snapshot。 | 控制器仍有旧函数兼容入口/legacy 窄 regex（`_local_closing_gap` 等）、`coverage_issues` 双角色、`_normalize_*` 废弃 helper；未做完整 ReviewPlan/FeedbackPlanner 单一框架/代码清理。 |
+| **P-20** | **部分解决** | 结案生命周期校验单明确记录 `validation_pipeline`（objective checks/candidates/final_adopted/failure_reason）、`report_check`、`verdict_validation`（含 extra final-only/失败原因）、冻结 tracker snapshot/termination；强制/冲突/emergency/extra 同客观层；纠正失败显式且不伪造合法 verdict。 | 完整 `FinalizationSnapshot` 独立对象/生命周期类型与自主权 mutation contract 仍未重构；现有 schema 保持兼容。 |
+| **P-21** | **部分解决** | 报告静默改写/前缀已取消，原始 model output/report/候选在 candidate 管理器与 trace 中保存；`tool_status` 与 report 分离；缺 report 显式失败；冻结字段仍保护 synthesis 不改写。 | EvidenceTokenizer/Rectifier/候选空间投影与旧 evidence_chain 读取路径未重构为统一 projection；未修改 SFT/训练数据 schema。 |
+
+### 17.2 状态保持/未处理的完整问题清单（不重复登记，沿用编号）
+
+- **P-01/P-14/P-05/P-16**：按 §14.187/§14.188 保持已解决/部分解决；本轮未改上下文/日志/状态源行为，仅消费 tracker snapshot。
+- **P-08/P-10/P-11/P-18**：提示词内部相反/重复规则、PromptBuilder 单一来源、旧默认/死常量清理未做。
+- **P-09/P-12/P-13/P-15**：PIM compact/legacy 空间语义、legacy halting v1/v2/confidence fallback、审计反向依赖与残余 regex 未做；区域/ledger 仍未抽独立纯模块。
+- **P-19**：ToolExecutor outcome 枚举/统一执行器未重构（tracker 事件已有兼容覆盖）。
+- **P-22–P-25 / AV-8**：局部证据采纳策略、视觉误判、合理弃权、多区域融合、PIM 路由/融合、坐标 XY/YX、SFT 与新数据集、快判完整真实回归未改/未开展；真实 16 图对照仅评估 §14.189 工程改动影响，不将其等同于采纳策略提升。
+- **剩余重复/冲突/死逻辑（Q6 如实列出）**：① `_local_closing_gap` 窄 regex 与 `validation_pipeline` 新测量规则在 LAST CHECK 开启时并存（反馈去重合并、old entry 兼容保留，待迁移）；② `coverage_issues` 同时有客观标签/局部判断与主观覆盖职责（标签冲突在合并路径去重，objective 另常开复查）；③ `_normalize_measured_tool_status` 为废弃 helper 仍在仓库（无运行调用）；④ legacy `coverage_check`/`certainty_check`/`verdict_validation`/`evidence_check` 多套兼容字段与 `validation_pipeline` 并存（用于旧 trace/测试兼容，新权威为 `validation_pipeline`）；⑤ inline 证据/客观纠正仍为单次机会而非按剩余 normal turns 持续循环（故意不增加轮次；预算边界由 extra final-only 兜底）；⑥ client 内部格式重试仍记在 model_calls/context_audit 而不占 controller model turn（§14.185 边界）。
+
+### 17.3 本轮验证记录（补充）
+
+- **测试**：`tests/test_validation_pipeline_14189.py` 26 passed；相关旧套件按新契约修订；全量 `pytest -q` **2157 passed, 6 skipped, 2 warnings in 92.18s**（日志 `sft_data/validation_pipeline_14189_20261223/pytest_full_14189.log`）。
+- **历史回放**：core 556 会话/1382 轮：通过全客观校验1190轮(86.11%)、新检出2会话/2轮均真实矛盾；extended 1340会话/3042轮：通过2499轮(82.15%)、新检出6会话/8轮全部真实矛盾/0合理措辞误报/0不确定；57纠正案例0标签差分；无回放错误。
+- **真实16图（A0 main fbe1c65b vs A1 d1d347cf，同配置）**：16/16无失败；A0/A1 overall 13/16持平，local 正确6→9/TP2→6/FP2→3/FN6→2/F1 .333→.706/定位命中2→4/bbox IoU .225→.416；墙钟707.995→587.163s（−17.07%），generated−12.54%，expert calls34→32、turns71→66；A1运行期 objective issues=0、纠正/验证失败0、report静默改写16→0、synthesis16/16一致；损失含51724 authentic新Real FP与eb024/026 original Not→Uncertain。A1首次试跑两误报已修复+回归并重跑；16图同时含§14.188状态差异，不单独归因§14.189、不作采纳策略收益证明；停止在16图，不扩60/不合并main。
