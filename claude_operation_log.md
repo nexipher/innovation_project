@@ -3725,3 +3725,14 @@
   - 既有未跟踪 `dataset/benchmark200_v2_preview.zip` 保持不动；未合并 main。
 * **执行结果与验证状态**：`573f2f18` 已推送当前分支（远端分支同步；main 仍 fbe1c65b）；全量 pytest **2161 passed, 6 skipped, 2 warnings in 86.23s**（`pytest_full_14190.log`）；历史回放 core556/1382+extended1340/3042 pipeline objective 逐轮一致（3042轮diff=0；543轮/450会话客观问题、2499轮/890会话通过、57纠正0标签差分）；A2 16图0运行失败，但门禁多项失败：overall11<12、local3<8、TP3<5、FP4>3、loc_hit2<3、validation_failed1/synthesis skipped1、local Uncertain2→7、generated+32.55%、max elapsed+77.8%；A2 退化样本 44747/67476/026 edited strong候选拒绝或Not tampered、024/026 original水印误报Tampered、3aac Real→Fake/Tampered新FP、51724 authentic仍FP、0824消FP但弃权；024 original legacy EvidenceLedger misattributed_value（PROBE 0.7546 合理标注却误判属候选c1）+真实 region/evidence mismatch 合并导致 extra final-only 修正失败 validation_failed/synthesis skipped。按12.24要求停止在16图，§14.191（60）/§14.192（200）未执行。
 * **置信度或遗留待办（TODO）**：A2 提示压缩导致局部证据采纳/弃权/结案不稳，A1（d1d347cf）仍是更优候选运行基线；后续需先定位提示压缩退化原因、修复 EvidenceLedger misattributed_value 误报与 validation failure/synthesis skip 路径、减少 LAST CHECK 重复/轮次及兼容字段/旧 helper 清理（AX-10/11、AY-9/11）；模型采纳/视觉误报/水印自然结构/合理弃权/PIM/多区域/XY-YX/SFT/新260 仍留待后续；不合并 main、不进入 SFT，等待用户审核。
+
+### 2026-12-24 01:34:46 CST - §14.190 结果/文档提交与远端核对
+
+* **当前操作动作**：提交 §14.190 报告/16图结果/分析脚本/工作台/文档，显式推送当前分支并回读远端引用；未合并/推送 main。
+* **核心变更说明**：
+  1. 功能提交 `573f2f18`（feat(plan-14.190): unify validation cleanup and prompt semantics）已在上一阶段推送；本次结果/文档提交 **`8ac2c249`**（docs(plan-14.190): record cleanup, 16-image validation and stop decision）。
+  2. 提交包含：`REPORT_14190.md`、16图 `summary_16.json`/`per_image_16.json/.csv`/`cases_16.json`/`gate_16.json`/`degradation_cases_16.json`/`validation_failures_16.json`/`candidate_adoption_16.json`/`message_stats_16.json`/`prompt_compare_before_after.json`/`workbench_14190_16.html`+资产、`real_compare/A2_16`、`real_compare_config.json`/`real_compare_summary.json`、`manifests/`、`pytest_full_14190.log`、分析脚本、`docs/development/12.24.md`、`plan.md`/`KNOWN_ISSUES.md`/`CONTROLLER_AUDIT.md`/`claude_operation_log.md`。
+  3. 远端核对：`git push -u origin codex/unified-investigation-state` 成功；远端 `refs/heads/codex/unified-investigation-state = 8ac2c249701b789637cfdf5c599d03437ecb8783`；`refs/heads/main = fbe1c65ba26f208be31cffab584a06a8a3d3bb09` 未变；工作区仅保留既有未跟踪 `dataset/benchmark200_v2_preview.zip`。
+* **涉及/修改的文件清单**：见提交 `8ac2c249`；代码提交见 `573f2f18`。
+* **执行结果与验证状态**：全量 pytest 2161 passed/6 skipped/2 warnings（86.23s，日志已提交）；A2 16图有效运行 vLLM0.35.0、16/16、0 failures，但门禁失败（总体11/16、局部3/16、TP3/8、FP4/8、loc_hit2/8、validation_failed1/synthesis skipped1、成本/调查退化）；按 12.24 停止在16图，§14.191/192 未执行；未合并 main。等待用户 review。
+* **置信度或遗留待办（TODO）**：A2 提示压缩退化原因、EvidenceLedger misattributed_value 误报、validation failure→synthesis skipped 路径、LAST CHECK 重复/轮次与兼容字段清理、模型采纳/视觉/合理弃权/PIM/多区域/XY-YX、新数据与 SFT 留待后续；A1 当前为更优候选基线；不合并 main。
