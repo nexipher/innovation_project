@@ -1,0 +1,256 @@
+{
+  "schema": "evidence_threshold_1002_repro_14178/1",
+  "source_trace": "sft_data/spatial_evidence_coverage_14175_20261223/real_compare/A3_scope_14177/traces/forensic_sft_session_20261223_131549_1002b0012ba52394e29a.json",
+  "source_trace_sha256": "1fd66e39a6566cda247cb463054fe9612ee8e177ef6c1e9058b8ca5ddf8d1bd3",
+  "baseline_ref": "fbe94e9a",
+  "baseline_ledger_sha256": "7672eee276a6cb0b1845a881b5dd5464bdc82f9ca64e52601365882c9ef7c17c",
+  "current_ledger_sha256": "707d0a9af7c64b69c175abeacd2e6b85693f88af38e820a022255f40b2519e8d",
+  "actual_rules": {
+    "PIM_STRONG_MEAN_RESPONSE": 0.9,
+    "TRUFOR_STRONG_MEAN_RESPONSE": 0.75,
+    "TRUFOR_STRONG_RELIABILITY": 0.6
+  },
+  "recorded_evidence_check": {
+    "status": "failed",
+    "findings": [
+      {
+        "kind": "fabricated_value",
+        "severity": "defect",
+        "why": "句子给出的数值在本会话的任何 token 中都不存在",
+        "value": 0.75,
+        "sentence": "且所有候选（c1、c2、c3）响应均低于强候选阈值（0.75）"
+      },
+      {
+        "kind": "fabricated_value",
+        "severity": "defect",
+        "why": "句子给出的数值在本会话的任何 token 中都不存在",
+        "value": 0.9,
+        "sentence": "且 PIM 响应未达到强候选标准（0.90）"
+      }
+    ],
+    "after_correction": [
+      {
+        "kind": "fabricated_value",
+        "severity": "defect",
+        "why": "句子给出的数值在本会话的任何 token 中都不存在",
+        "value": 0.9,
+        "sentence": "且 PIM 响应未达到强候选标准（0.90）"
+      }
+    ],
+    "correction_incomplete": "evidence_reference_failed",
+    "correction_note": "[System: 你的结论引用了本会话不存在的证据：fabricated_value。已执行的专家/工具：pim（E-1160a3dd57；condition_metadata.region_area_ratio=1, strength=0.0311；候选 c4/c5/c1 的详细统计见已投递 token 的 candidate_regions；跨专家空间关系 6 组（c1-c4, c1-c5, c2-c4, c2-c5, c3-c4, c3-c5）见已投递 token 的 spatial_evidence（紧凑关系/数值只在此处展开）；PIM区域统计见已投递 token 的 pim_region_check）；probe（E-b142e3a0d6；condition_metadata.region_area_ratio=1, raw_metric=0.251086, strength=0.2511）；trufor（E-f70f982524；condition_metadata.region_area_ratio=1, raw_metric=0.102926, strength=0.1029；候选 c1/c2/c3 的详细统计见已投递 token 的 candidate_regions；跨专家空间关系 6 组（c1-c4, c1-c5, c2-c4, c2-c5, c3-c4, c3-c5）见已投递 token 的 spatial_evidence（紧凑关系/数值只在此处展开））；本会话未执行的专家/工具：（无）。“且所有候选（c1、c2、c3）响应均低于强候选阈值（0.75）…”（句子给出的数值在本会话的任何 token 中都不存在）；“且 PIM 响应未达到强候选标准（0.90）…”（句子给出的数值在本会话的任何 token 中都不存在）。请只使用上面“已执行”的专家返回过的数值重写结论；如果这些测量不足以判定，就如实说明还缺什么测量，不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值，不要自行编造不存在的强档规则或阈值。]"
+  },
+  "turns": [
+    {
+      "turn_index": 1,
+      "old_findings": [],
+      "new_findings": []
+    },
+    {
+      "turn_index": 4,
+      "old_findings": [],
+      "new_findings": []
+    },
+    {
+      "turn_index": 6,
+      "old_findings": [],
+      "new_findings": []
+    },
+    {
+      "turn_index": 11,
+      "old_findings": [
+        {
+          "kind": "fabricated_value",
+          "value": 0.75,
+          "sentence": "且所有候选（c1、c2、c3）响应均低于强候选阈值（0.75）",
+          "why": "句子给出的数值在本会话的任何 token 中都不存在"
+        }
+      ],
+      "new_findings": []
+    },
+    {
+      "turn_index": 13,
+      "old_findings": [],
+      "new_findings": []
+    },
+    {
+      "turn_index": 17,
+      "old_findings": [
+        {
+          "kind": "fabricated_value",
+          "value": 0.75,
+          "sentence": "且所有候选（c1、c2、c3）响应均低于强候选阈值（0.75）",
+          "why": "句子给出的数值在本会话的任何 token 中都不存在"
+        },
+        {
+          "kind": "fabricated_value",
+          "value": 0.9,
+          "sentence": "且 PIM 响应未达到强候选标准（0.90）",
+          "why": "句子给出的数值在本会话的任何 token 中都不存在"
+        }
+      ],
+      "new_findings": []
+    },
+    {
+      "turn_index": 20,
+      "old_findings": [
+        {
+          "kind": "fabricated_value",
+          "value": 0.9,
+          "sentence": "且 PIM 响应未达到强候选标准（0.90）",
+          "why": "句子给出的数值在本会话的任何 token 中都不存在"
+        }
+      ],
+      "new_findings": []
+    }
+  ],
+  "sentence_checks": [
+    {
+      "sentence": "局部工具 trufor 已测量，其图级异常分数 0.1029（图级异常信号很弱），且所有候选（c1、c2、c3）响应均低于强候选阈值（0.75）",
+      "old_findings": [
+        {
+          "kind": "fabricated_value",
+          "value": 0.75,
+          "sentence": "且所有候选（c1、c2、c3）响应均低于强候选阈值（0.75）",
+          "why": "句子给出的数值在本会话的任何 token 中都不存在"
+        }
+      ],
+      "new_findings": [],
+      "old_numeric_conditions": [
+        {
+          "literal": "0.1029",
+          "value": 0.1029,
+          "old_explicit_threshold_citation_before": false,
+          "old_rule_threshold_context_at": false,
+          "old_is_legal_threshold_comparison": false,
+          "old_number_field_role": "score",
+          "old_allowed_rule_thresholds": [
+            0.5,
+            0.6,
+            0.75,
+            0.9
+          ]
+        },
+        {
+          "literal": "0.75",
+          "value": 0.75,
+          "old_explicit_threshold_citation_before": false,
+          "old_rule_threshold_context_at": false,
+          "old_is_legal_threshold_comparison": false,
+          "old_number_field_role": "threshold",
+          "old_allowed_rule_thresholds": [
+            0.5,
+            0.6,
+            0.75,
+            0.9
+          ]
+        }
+      ]
+    },
+    {
+      "sentence": "原图中该区域为“天蓝”文字附近，无具体结构能解释其位置和形状，且 PIM 响应未达到强候选标准（0.90）",
+      "old_findings": [
+        {
+          "kind": "fabricated_value",
+          "value": 0.9,
+          "sentence": "且 PIM 响应未达到强候选标准（0.90）",
+          "why": "句子给出的数值在本会话的任何 token 中都不存在"
+        }
+      ],
+      "new_findings": [],
+      "old_numeric_conditions": [
+        {
+          "literal": "0.90",
+          "value": 0.9,
+          "old_explicit_threshold_citation_before": false,
+          "old_rule_threshold_context_at": false,
+          "old_is_legal_threshold_comparison": false,
+          "old_number_field_role": "response",
+          "old_allowed_rule_thresholds": [
+            0.5,
+            0.6,
+            0.75,
+            0.9
+          ]
+        }
+      ]
+    },
+    {
+      "sentence": "TruFor 区域响应未达到强候选阈值（0.75）",
+      "old_findings": [
+        {
+          "kind": "fabricated_value",
+          "value": 0.75,
+          "sentence": "TruFor 区域响应未达到强候选阈值（0.75）",
+          "why": "句子给出的数值在本会话的任何 token 中都不存在"
+        }
+      ],
+      "new_findings": [],
+      "old_numeric_conditions": [
+        {
+          "literal": "0.75",
+          "value": 0.75,
+          "old_explicit_threshold_citation_before": false,
+          "old_rule_threshold_context_at": false,
+          "old_is_legal_threshold_comparison": false,
+          "old_number_field_role": "threshold",
+          "old_allowed_rule_thresholds": [
+            0.5,
+            0.6,
+            0.75,
+            0.9
+          ]
+        }
+      ]
+    },
+    {
+      "sentence": "TruFor 同区可靠性未达到强候选要求（0.60）",
+      "old_findings": [
+        {
+          "kind": "fabricated_value",
+          "value": 0.6,
+          "sentence": "TruFor 同区可靠性未达到强候选要求（0.60）",
+          "why": "句子给出的数值在本会话的任何 token 中都不存在"
+        }
+      ],
+      "new_findings": [],
+      "old_numeric_conditions": [
+        {
+          "literal": "0.60",
+          "value": 0.6,
+          "old_explicit_threshold_citation_before": false,
+          "old_rule_threshold_context_at": false,
+          "old_is_legal_threshold_comparison": false,
+          "old_number_field_role": "reliability",
+          "old_allowed_rule_thresholds": [
+            0.5,
+            0.6,
+            0.75,
+            0.9
+          ]
+        }
+      ]
+    },
+    {
+      "sentence": "同区可靠性未达到强候选要求（0.60）",
+      "old_findings": [],
+      "new_findings": [],
+      "old_numeric_conditions": [
+        {
+          "literal": "0.60",
+          "value": 0.6,
+          "old_explicit_threshold_citation_before": false,
+          "old_rule_threshold_context_at": false,
+          "old_is_legal_threshold_comparison": false,
+          "old_number_field_role": "reliability",
+          "old_allowed_rule_thresholds": [
+            0.5,
+            0.6,
+            0.75,
+            0.9
+          ]
+        }
+      ]
+    }
+  ]
+}
