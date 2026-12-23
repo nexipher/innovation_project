@@ -603,6 +603,10 @@ def ledger_view(token: dict) -> dict:
             if isinstance(item, dict)]
     if isinstance(token.get("pim_region_check"), dict):
         view["pim_region_check"] = dict(token["pim_region_check"])
+    if isinstance(token.get("candidate_spatial_relations"), list):
+        view["candidate_spatial_relations"] = [
+            dict(item) for item in token["candidate_spatial_relations"]
+            if isinstance(item, dict)]
     return {key: item for key, item in view.items() if item is not None}
 
 
@@ -807,6 +811,100 @@ class Ledger:
                             name = f"{prefix}.bbox.{key}"
                             record.fields[name] = float(value)
                             record.delivered[name] = float(value)
+            # §14.175 cross-expert spatial relation facts (actual response
+            # masks).  Register geometry on both expert records and the
+            # cross-expert response/reliability statistics on the record of
+            # the expert who actually measured them, under paths containing
+            # both candidate IDs so candidate-scoped citations resolve.
+            spatial_relations = token.get("candidate_spatial_relations") or []
+            if isinstance(spatial_relations, list) and spatial_relations:
+                other_source = ("pim_expert" if source == "trufor_expert"
+                                else "trufor_expert" if source == "pim_expert"
+                                else None)
+                other_record = measured.get(other_source) if other_source else None
+                current_is_pim = source == "pim_expert"
+                current_is_trufor = source == "trufor_expert"
+
+                def _add_num(target_record, path, value):
+                    if (target_record is None
+                            or not isinstance(value, (int, float))
+                            or isinstance(value, bool)):
+                        return
+                    target_record.fields[path] = float(value)
+                    target_record.delivered[path] = float(value)
+
+                def _target_for(expert):
+                    if expert == "pim":
+                        return record if current_is_pim else measured.get("pim_expert")
+                    if expert == "trufor":
+                        return record if current_is_trufor else measured.get("trufor_expert")
+                    return None
+
+                for rel in spatial_relations:
+                    if not isinstance(rel, dict):
+                        continue
+                    tcid = str(rel.get("trufor_candidate_id") or "candidate")
+                    pcid = str(rel.get("pim_candidate_id") or "candidate")
+                    base = f"candidate_spatial_relations.{tcid}.{pcid}"
+                    geometry_keys = (
+                        "mask_iou", "trufor_covered_by_pim",
+                        "pim_covered_by_trufor", "overlap_fraction_of_trufor",
+                        "overlap_fraction_of_pim", "intersection_pixels",
+                        "intersection_area_fraction", "trufor_area_pixels",
+                        "trufor_area_fraction", "pim_area_pixels",
+                        "pim_area_fraction", "trufor_bbox_area_fraction",
+                        "pim_bbox_area_fraction",
+                        "trufor_reliability_mean_in_trufor_mask",
+                        "trufor_reliability_mean_in_pim_mask")
+                    for key in geometry_keys:
+                        value = rel.get(key)
+                        _add_num(record, f"{base}.{key}", value)
+                        _add_num(other_record, f"{base}.{key}", value)
+                    pim_sub = rel.get("pim_in_trufor_mask")
+                    if isinstance(pim_sub, dict):
+                        target = _target_for("pim")
+                        for key in ("mean_response", "peak_response",
+                                    "high_response_fraction",
+                                    "high_response_pixels", "area_pixels",
+                                    "trufor_reliability_mean"):
+                            _add_num(target, f"{base}.pim_in_trufor_mask.{key}",
+                                     pim_sub.get(key))
+                        if current_is_pim and target is not record:
+                            for key in ("mean_response", "peak_response",
+                                        "high_response_fraction",
+                                        "high_response_pixels"):
+                                _add_num(record, f"{base}.pim_in_trufor_mask.{key}",
+                                         pim_sub.get(key))
+                    trufor_sub = rel.get("trufor_in_pim_mask")
+                    if isinstance(trufor_sub, dict):
+                        target = _target_for("trufor")
+                        for key in ("mean_response", "peak_response",
+                                    "high_response_fraction",
+                                    "high_response_pixels", "area_pixels",
+                                    "reliability_mean"):
+                            _add_num(target, f"{base}.trufor_in_pim_mask.{key}",
+                                     trufor_sub.get(key))
+                        if current_is_trufor and target is not record:
+                            for key in ("mean_response", "peak_response",
+                                        "high_response_fraction",
+                                        "high_response_pixels"):
+                                _add_num(record, f"{base}.trufor_in_pim_mask.{key}",
+                                         trufor_sub.get(key))
+                    bbox = rel.get("bbox_response_stats")
+                    if isinstance(bbox, dict):
+                        for side, expert in (("pim_in_trufor_bbox", "pim"),
+                                             ("trufor_in_pim_bbox", "trufor")):
+                            sub = bbox.get(side)
+                            if not isinstance(sub, dict):
+                                continue
+                            target = _target_for(expert)
+                            for key in ("mean_response", "peak_response",
+                                        "high_response_fraction",
+                                        "high_response_pixels", "area_pixels",
+                                        "reliability_mean"):
+                                _add_num(target,
+                                         f"{base}.bbox_response_stats.{side}.{key}",
+                                         sub.get(key))
             pim_check = token.get("pim_region_check")
             if isinstance(pim_check, dict):
                 def _add_check_num(name, value):
@@ -823,6 +921,21 @@ class Ledger:
                         if req_cid:
                             _add_check_num(
                                 f"requested_region.{req_cid}.{key}", req.get(key))
+                    for key in ("mask_iou", "trufor_covered_by_pim",
+                                "pim_covered_by_trufor"):
+                        _add_check_num(f"requested_region.{key}", req.get(key))
+                        if req_cid:
+                            _add_check_num(
+                                f"requested_region.{req_cid}.{key}", req.get(key))
+                    sub = req.get("actual_mask_response")
+                    if isinstance(sub, dict):
+                        for key in ("mean_response", "peak_response",
+                                    "high_response_fraction",
+                                    "high_response_pixels",
+                                    "trufor_reliability_mean"):
+                            _add_check_num(
+                                f"requested_region.actual_mask_response.{key}",
+                                sub.get(key))
                 for item in pim_check.get("prior_candidate_regions") or []:
                     if not isinstance(item, dict):
                         continue
@@ -831,6 +944,19 @@ class Ledger:
                                 "high_response_fraction", "high_response_pixels"):
                         _add_check_num(f"prior_candidate_regions.{cid}.{key}",
                                        item.get(key))
+                    for key in ("mask_iou", "trufor_covered_by_pim",
+                                "pim_covered_by_trufor"):
+                        _add_check_num(f"prior_candidate_regions.{cid}.{key}",
+                                       item.get(key))
+                    sub = item.get("actual_mask_response")
+                    if isinstance(sub, dict):
+                        for key in ("mean_response", "peak_response",
+                                    "high_response_fraction",
+                                    "high_response_pixels",
+                                    "trufor_reliability_mean"):
+                            _add_check_num(
+                                f"prior_candidate_regions.{cid}.actual_mask_response.{key}",
+                                sub.get(key))
                 for item in pim_check.get("independent_candidate_details") or []:
                     if not isinstance(item, dict):
                         continue
@@ -1632,10 +1758,12 @@ def _field_matches_role(field_name: str, role: str) -> bool:
         return any(token in name for token in (
             "area_fraction", "area_percent", "high_response_fraction",
             "anomaly_high_fraction", "pim_high_fraction",
-            "overlap_fraction", "truth_fraction"))
+            "overlap_fraction", "truth_fraction", "covered_by_pim",
+            "covered_by_trufor", "covered_by_"))
     if role == "overlap":
         return any(token in name for token in (
-            "mask_iou", "overlap", "iou"))
+            "mask_iou", "overlap", "iou", "covered_by_pim",
+            "covered_by_trufor", "covered_by_"))
     if role == "reliability":
         return any(token in name for token in (
             "reliability", "confidence_mean", "confidence_low"))

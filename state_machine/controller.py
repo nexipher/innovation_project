@@ -38,7 +38,13 @@ from utils.parser import Parser
 from utils.reliability import ReliabilityTable
 from utils.logger import SessionLogger, log_operation
 from state_machine.evidence_rectifier import EvidenceRectifier
-from state_machine.candidate_regions import build_candidates
+from state_machine.candidate_regions import (
+    build_candidates, build_candidates_with_spatial,
+)
+from state_machine.spatial_relations import (
+    compact_relation_ref, format_spatial_relations_for_model,
+    relation_delivery_text, relation_refs_by_candidate,
+)
 from state_machine.candidate_policy import (
     CANDIDATE_EVIDENCE_POLICY_CN,
     candidate_strength_assessment,
@@ -409,7 +415,8 @@ def _candidate_is_strong(candidate: dict) -> bool:
 
 
 def _pim_region_check(expert, requested_pixels, requested_norm,
-                      prior_candidates, candidates, height, width) -> Optional[dict]:
+                      prior_candidates, candidates, height, width,
+                      spatial_relations=None) -> Optional[dict]:
     """§14.138 PIM requested-region response delivery (read-only view).
 
     Computes the PIM map statistics inside the exact bbox the model supplied
@@ -471,7 +478,70 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
             if isinstance(iou, (int, float)):
                 return True, f"same-region merged candidate (mask IoU={round(float(iou), 4)})"
             return True, "same-region merged candidate"
-        return False, "no same-region TruFor/PIM mask overlap for this candidate"
+        return False, ("legacy same_region_support=false: no merged TruFor/PIM "
+                       "candidate under the existing one-to-one merge rule; "
+                       "this does NOT mean there is no spatial relation — see "
+                       "spatial_relation/coverage fields")
+
+    relations = [dict(rel) for rel in (spatial_relations or [])
+                 if isinstance(rel, dict)]
+
+    def _relation_priority(rel):
+        order = {"overlap": 0, "containment": 1, "partial_overlap": 2,
+                 "weak_overlap": 3, "disjoint": 4}
+        return (order.get(str(rel.get("spatial_relation")), 9),
+                -float(rel.get("mask_iou") or 0.0),
+                -max(float(rel.get("trufor_covered_by_pim") or 0.0),
+                     float(rel.get("pim_covered_by_trufor") or 0.0)),
+                str(rel.get("relation_id") or ""))
+
+    def _relation_fields(candidate_id):
+        if not candidate_id:
+            return {
+                "region_basis": "bbox",
+                "mask_relation_available": False,
+                "spatial_relation": None,
+                "mask_relation_status": "bbox_region_statistics_only",
+            }
+        related = [rel for rel in relations
+                   if str(rel.get("trufor_candidate_id")) == str(candidate_id)
+                   or str(rel.get("pim_candidate_id")) == str(candidate_id)]
+        if not related:
+            return {
+                "region_basis": "bbox",
+                "mask_relation_available": False,
+                "spatial_relation": None,
+                "mask_relation_status": "bbox_region_statistics_only",
+            }
+        related.sort(key=_relation_priority)
+        primary = related[0]
+        mask_stats = None
+        mask_owner = None
+        if str(candidate_id) == str(primary.get("trufor_candidate_id")):
+            mask_stats = primary.get("pim_in_trufor_mask")
+            mask_owner = "pim_in_trufor_mask"
+        elif str(candidate_id) == str(primary.get("pim_candidate_id")):
+            mask_stats = primary.get("trufor_in_pim_mask")
+            mask_owner = "trufor_in_pim_mask"
+        refs = relation_refs_by_candidate(related).get(str(candidate_id), [])
+        return {
+            "region_basis": "bbox",
+            "mask_relation_available": True,
+            "spatial_relation": primary.get("spatial_relation"),
+            "relation_type": primary.get("relation_type"),
+            "containment": primary.get("containment"),
+            "mask_iou": primary.get("mask_iou"),
+            "trufor_covered_by_pim": primary.get("trufor_covered_by_pim"),
+            "pim_covered_by_trufor": primary.get("pim_covered_by_trufor"),
+            "merged_by_existing_rule": primary.get(
+                "merged_by_existing_rule"),
+            "merged_candidate_id": primary.get("merged_candidate_id"),
+            "actual_mask_response": copy.deepcopy(mask_stats),
+            "actual_mask_response_key": mask_owner,
+            "bbox_response_stats": copy.deepcopy(
+                primary.get("bbox_response_stats")),
+            "spatial_relations": copy.deepcopy(refs),
+        }
 
     details = {
         "schema": "pim_region_check/1",
@@ -513,11 +583,22 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
         elif not same_support and not response_present:
             basis = ("PIM high-response pixels inside the requested bbox = 0; "
                      "no same-region support for this requested region")
+        matched_cid = matched.get("candidate_id") if matched else None
+        rel_fields = _relation_fields(matched_cid)
+        if not same_support and rel_fields.get("mask_relation_available"):
+            basis = (
+                "legacy same_region_support=false (not merged into one candidate); "
+                f"actual-mask spatial_relation={rel_fields.get('spatial_relation')} "
+                f"(mask_iou={rel_fields.get('mask_iou')}, "
+                f"trufor_covered_by_pim={rel_fields.get('trufor_covered_by_pim')}, "
+                f"pim_covered_by_trufor={rel_fields.get('pim_covered_by_trufor')}); "
+                "bbox stats above are separate from actual-mask stats")
         details["requested_region"] = {
-            "candidate_id": matched.get("candidate_id") if matched else None,
+            "candidate_id": matched_cid,
             "bbox": bbox,
             "source": "model_bbox",
             **_stats(summary),
+            **rel_fields,
             "same_region_support": bool(same_support),
             "same_region_support_basis": basis,
         }
@@ -551,6 +632,7 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
         except Exception:  # noqa: BLE001
             band = None
         details["independent_candidates"].append(cid)
+        indep_rel_fields = _relation_fields(cid)
         details["independent_candidate_details"].append({
             "candidate_id": cid,
             "bbox": cb,
@@ -558,6 +640,7 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
             if isinstance(mean, (int, float)) else None,
             "response_band": band,
             "sources": list(item.get("sources") or []),
+            **indep_rel_fields,
         })
     # No model-requested bbox was supplied: do not invent a requested region.
     # If PIM follows prior delivered candidates, report PIM's response inside
@@ -589,17 +672,29 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
                             and item.get("candidate_id") == cid), prior)
             same_support, basis = _same_region_support(current)
             stats = _stats(summary)
-            if not same_support and stats["high_response_pixels"] > 0:
-                basis = ("PIM responds inside this prior candidate region, but "
-                         "no same-region merged candidate overlap is recorded")
+            rel_fields = _relation_fields(cid)
+            if not same_support and rel_fields.get("mask_relation_available"):
+                basis = (
+                    "legacy same_region_support=false (not merged into one candidate); "
+                    f"actual-mask spatial_relation={rel_fields.get('spatial_relation')} "
+                    f"(mask_iou={rel_fields.get('mask_iou')}, "
+                    f"trufor_covered_by_pim={rel_fields.get('trufor_covered_by_pim')}, "
+                    f"pim_covered_by_trufor={rel_fields.get('pim_covered_by_trufor')}); "
+                    "the bbox stats above are separate from actual-mask stats")
+            elif not same_support and stats["high_response_pixels"] > 0:
+                basis = ("PIM responds inside this prior candidate bbox, but "
+                         "no merged same-region candidate overlap is recorded "
+                         "(legacy same_region_support=false; see spatial_relation)")
             elif not same_support and stats["high_response_pixels"] == 0:
                 basis = ("PIM high-response pixels inside this prior candidate "
-                         "region = 0")
+                         "bbox = 0 (legacy same_region_support=false; "
+                         "see spatial_relation)")
             details["prior_candidate_regions"].append({
                 "candidate_id": cid,
                 "bbox": bbox,
                 "source": "prior_trufor_candidate",
-                **stats,
+                **_stats(summary),
+                **rel_fields,
                 "same_region_support": bool(same_support),
                 "same_region_support_basis": basis,
             })
@@ -611,10 +706,70 @@ def _pim_region_check(expert, requested_pixels, requested_norm,
         "call). `requested_region` reports the exact bbox supplied on the PIM "
         "call (absent/None when no bbox was supplied); `prior_candidate_regions` "
         "are labeled as prior TruFor candidate regions, not a model request. "
-        "`independent_candidates` are PIM's own candidates elsewhere; "
-        "different-region responses are evaluated separately and are not "
-        "same-region corroboration.")
+        "The mean_response/peak_response/high_response_fraction fields in these "
+        "entries are bbox-region statistics (region_basis=bbox); when actual "
+        "response masks are available, actual_mask_response and spatial_relation "
+        "(mask_basis=actual_response_mask) are reported separately and must not "
+        "be conflated with bbox statistics. `same_region_support` retains its "
+        "legacy meaning: a candidate was actually MERGED from both experts with "
+        "recorded mask overlap; false does not mean the other expert had no "
+        "response or no spatial association. `independent_candidates` keeps "
+        "its legacy list membership (PIM-owned candidates not merged into the "
+        "matched/prior candidate under the existing rule); it is NOT a claim "
+        "that every listed candidate is spatially disjoint. "
+        "`independent_candidate_details` carries the same actual-mask "
+        "spatial_relation/coverage fields, so containment/overlap entries must "
+        "be described by their real spatial relation and not as elsewhere/"
+        "different-region corroboration; only disjoint entries are unrelated "
+        "independent hotspots.")
     return details
+
+
+def _pim_item_mask_relation_text(item: dict) -> str:
+    """Compact model-facing mask-relation fact for a pim_region_check entry."""
+    if not isinstance(item, dict) or not item.get("mask_relation_available"):
+        return ""
+    stats = item.get("actual_mask_response") or {}
+    key = item.get("actual_mask_response_key")
+    rtype = item.get("spatial_relation")
+    containment = item.get("containment")
+    cov_t = item.get("trufor_covered_by_pim")
+    cov_p = item.get("pim_covered_by_trufor")
+
+    def _pct(value):
+        return (f"{float(value) * 100:.1f}%"
+                if isinstance(value, (int, float)) and not isinstance(value, bool)
+                else "不可用")
+
+    def _num(value, digits=3):
+        return (f"{float(value):.{digits}f}"
+                if isinstance(value, (int, float)) and not isinstance(value, bool)
+                else "不可用")
+
+    relation = str(rtype or "unknown")
+    if containment:
+        relation += f"/{containment}"
+    if key == "trufor_in_pim_mask":
+        response = (
+            f"实际掩码内 TruFor 响应 mean {_num(stats.get('mean_response'))}、"
+            f"peak {_num(stats.get('peak_response'))}、高响应占比 "
+            f"{_pct(stats.get('high_response_fraction'))}、TruFor 可靠性均值 "
+            f"{_num(stats.get('reliability_mean'))}")
+    else:
+        response = (
+            f"实际掩码内 PIM 响应 mean {_num(stats.get('mean_response'))}、"
+            f"peak {_num(stats.get('peak_response'))}、高响应占比 "
+            f"{_pct(stats.get('high_response_fraction'))}、TruFor 同区可靠性均值 "
+            f"{_num(stats.get('trufor_reliability_mean'))}")
+    return (
+        f"实际候选掩码口径（mask_basis=actual_response_mask）："
+        f"spatial_relation={relation}，mask IoU {_num(item.get('mask_iou'))}，"
+        f"PIM 覆盖 TruFor 实际区域 {_pct(cov_t)}、TruFor 覆盖 PIM 实际区域 "
+        f"{_pct(cov_p)}，merged_by_existing_rule="
+        f"{str(bool(item.get('merged_by_existing_rule'))).lower()}；{response}。"
+        "上述实际掩码统计与前面 bbox 内统计口径不同；legacy "
+        "same_region_support=false 仅表示未按原有一对一规则合并为同一候选，"
+        "不能理解为另一位专家未在该区域响应或两者没有空间关联。")
 
 
 def _local_tampered_overall_conflict(candidate: Optional[dict]) -> bool:
@@ -1597,8 +1752,101 @@ def _same_region_claim_text(text: str, candidate: dict,
     return ""
 
 
+_ALLOWED_SPATIAL_SUPPORT = frozenset({"overlap", "containment"})
+
+
+def _spatial_relation_refs_for_candidate(candidate: dict, other_expert: str,
+                                         all_candidates=None) -> List[dict]:
+    """Compact relation refs between this candidate and the other expert.
+
+    Looks at the candidate's own refs first, then peer candidates' refs that
+    point back to this candidate (for callers that pass only one side or a
+    candidate snapshot without its own relation refs).
+    """
+    if not isinstance(candidate, dict):
+        return []
+    own_cid = str(candidate.get("candidate_id") or "")
+    out: List[dict] = []
+    for ref in candidate.get("spatial_relations") or []:
+        if (isinstance(ref, dict)
+                and str(ref.get("peer_expert") or "") == other_expert):
+            out.append(dict(ref))
+    if out or not own_cid:
+        return out
+    for other in all_candidates or []:
+        if not isinstance(other, dict):
+            continue
+        other_cid = str(other.get("candidate_id") or "")
+        if other_cid == own_cid:
+            continue
+        for ref in other.get("spatial_relations") or []:
+            if not isinstance(ref, dict):
+                continue
+            if str(ref.get("peer_candidate_id") or "") != own_cid:
+                continue
+            if str(ref.get("peer_expert") or "") == other_expert:
+                # The peer ref is already labelled as the other expert; it
+                # may be symmetric, keep it.
+                out.append(dict(ref))
+                continue
+            # other owns the peer side; normalize the back-reference so the
+            # missing expert's evidence id is peer_evidence_id.
+            norm = dict(ref)
+            norm["peer_candidate_id"] = other_cid
+            norm["peer_expert"] = other_expert
+            norm["peer_evidence_id"] = ref.get("evidence_id")
+            norm["evidence_id"] = ref.get("peer_evidence_id")
+            out.append(norm)
+    return out
+
+
+def _pick_allowed_spatial_support(candidate: dict, other_expert: str,
+                                  all_candidates=None,
+                                  cited_ids=None) -> Optional[dict]:
+    refs = [ref for ref in _spatial_relation_refs_for_candidate(
+                candidate, other_expert, all_candidates)
+            if ref.get("spatial_relation") in _ALLOWED_SPATIAL_SUPPORT]
+    if not refs:
+        return None
+    order = {"overlap": 0, "containment": 1}
+    refs.sort(key=lambda r: (order.get(r.get("spatial_relation"), 9),
+                             -float(r.get("mask_iou") or 0.0),
+                             str(r.get("relation_id") or "")))
+    cited = {str(x) for x in (cited_ids or [])}
+    if cited:
+        matched = [r for r in refs
+                   if r.get("peer_evidence_id")
+                   and str(r.get("peer_evidence_id")) in cited]
+        if matched:
+            return matched[0]
+    return refs[0]
+
+
+def _relation_ref_summary(ref: Optional[dict]) -> str:
+    if not isinstance(ref, dict):
+        return ""
+    rtype = ref.get("spatial_relation")
+    iou = ref.get("mask_iou")
+    cov_t = ref.get("trufor_covered_by_pim")
+    cov_p = ref.get("pim_covered_by_trufor")
+    bits = []
+    if rtype:
+        bits.append(f"实际响应掩码空间关系 {rtype}")
+    if isinstance(iou, (int, float)):
+        bits.append(f"mask_iou={round(float(iou), 4)}")
+    if isinstance(cov_t, (int, float)):
+        bits.append(f"PIM覆盖TruFor实际区域={round(float(cov_t), 4)}")
+    if isinstance(cov_p, (int, float)):
+        bits.append(f"TruFor覆盖PIM实际区域={round(float(cov_p), 4)}")
+    if ref.get("merged_by_existing_rule") is not None:
+        bits.append(f"merged_by_existing_rule={str(bool(ref.get('merged_by_existing_rule'))).lower()}")
+    return "（" + "，".join(bits) + "）" if bits else ""
+
+
 def _same_region_citation_findings(output: str,
-                                   candidates: List[dict]) -> List[dict]:
+                                   candidates: List[dict],
+                                   evidence_chain: Optional[List[dict]] = None
+                                   ) -> List[dict]:
     """Check only an explicit same-region joint-support claim.
 
     A single expert may support a local label on its own; that is not flagged.
@@ -1628,20 +1876,52 @@ def _same_region_citation_findings(output: str,
         cid = candidate.get("candidate_id")
         bbox = candidate.get("bbox_normalized_1000")
         why = ""
+        relation_ref = None
         if not trufor:
-            why = (f"{cid} {bbox} 只有 PIM 来源；缺少 TruFor 的同区证据，"
-                   f"不能写成两位专家同区共同支持。")
+            relation_ref = _pick_allowed_spatial_support(
+                candidate, "trufor", candidates, claim_cited)
+            if relation_ref:
+                expected_id = relation_ref.get("peer_evidence_id")
+                if claim_cited and expected_id and str(expected_id) not in claim_cited:
+                    why = (f"{cid} {bbox} 只有 PIM 来源，但与 TruFor 实际响应掩码"
+                           f"存在空间关系 {relation_ref.get('spatial_relation')} "
+                           f"（TruFor 证据应为 {expected_id}）；结论引用的 "
+                           f"{sorted(claim_cited)} 与该关系不一致。")
+                else:
+                    continue
+            else:
+                fallback = next((r for r in _spatial_relation_refs_for_candidate(
+                    candidate, "trufor", candidates) if isinstance(r, dict)), None)
+                why = (f"{cid} {bbox} 只有 PIM 来源；缺少 TruFor 的同区/包含支持证据，"
+                       f"不能写成两位专家同区共同支持。"
+                       + (f"实际响应掩码关系={fallback.get('spatial_relation')}，"
+                          f"不构成同区重合/包含支持。" if fallback else ""))
         elif not pim:
+            relation_ref = _pick_allowed_spatial_support(
+                candidate, "pim", candidates, claim_cited)
+            if relation_ref:
+                expected_id = relation_ref.get("peer_evidence_id")
+                if claim_cited and expected_id and str(expected_id) not in claim_cited:
+                    why = (f"{cid} {bbox} 只有 TruFor 来源，但与 PIM 实际响应掩码"
+                           f"存在空间关系 {relation_ref.get('spatial_relation')} "
+                           f"（PIM 证据应为 {expected_id}）；结论引用的 "
+                           f"{sorted(claim_cited)} 与该关系不一致。")
+                else:
+                    continue
             extra = ""
             if pim_candidate and pim_other:
                 extra = (f"PIM 的实际热区在 {pim_candidate.get('candidate_id')} "
                          f"{pim_other.get('bbox_normalized_1000')}"
                          f"（{pim_other.get('evidence_id') or '无证据 ID'}），")
+            fallback = next((r for r in _spatial_relation_refs_for_candidate(
+                candidate, "pim", candidates) if isinstance(r, dict)), None)
             why = (f"{cid} {bbox} 只有 TruFor 来源"
                    f"（{trufor.get('evidence_id') or '无证据 ID'}）；"
                    f"{extra}当前候选证据未确认 {cid} 与 PIM 热区有足够的"
-                   f"热区重叠（overlap 为空/0）。"
-                   f"两位都已调用或 PIM 在请求框内有响应，不能代替热区交集。")
+                   f"热区重叠（overlap 为空/0，且无允许的实际掩码同区重合/包含支持）。"
+                   f"两位都已调用或 PIM 在请求框内有响应，不能代替实际同区/包含支持。"
+                   + (f"实际响应掩码关系={fallback.get('spatial_relation')}，"
+                      f"不构成允许的相互支持。" if fallback else ""))
         elif not overlap.get("high_response_pixels"):
             why = (f"{cid} {bbox} 同时有 TruFor "
                    f"{trufor.get('bbox_normalized_1000')}"
@@ -1676,6 +1956,7 @@ def _same_region_citation_findings(output: str,
             "pim_bbox": (pim or pim_other).get("bbox_normalized_1000"),
             "pim_evidence_id": (pim or pim_other).get("evidence_id"),
             "overlap": overlap or None,
+            **({"spatial_relation": relation_ref} if relation_ref else {}),
         })
     return findings
 
@@ -1718,9 +1999,16 @@ def _candidate_snapshots(evidence_chain: List[dict]) -> List[dict]:
     """Latest delivered snapshot for each candidate ID (plus its token origin)."""
     by_key: Dict[tuple, dict] = {}
     order: List[tuple] = []
+    all_token_refs: Dict[str, List[dict]] = {}
     for token_index, token in enumerate(evidence_chain or []):
         if not isinstance(token, dict):
             continue
+        token_relations = token.get("candidate_spatial_relations")
+        if isinstance(token_relations, list) and token_relations:
+            for cid, refs in relation_refs_by_candidate(
+                    token_relations).items():
+                all_token_refs.setdefault(str(cid), []).extend(
+                    copy.deepcopy(refs))
         candidates = token.get("candidate_regions")
         if not isinstance(candidates, list):
             continue
@@ -1732,14 +2020,24 @@ def _candidate_snapshots(evidence_chain: List[dict]) -> List[dict]:
                    ("bbox", tuple(candidate.get("bbox_normalized_1000") or [])))
             if key not in by_key:
                 order.append(key)
-            snapshot = dict(candidate)
+            snapshot = copy.deepcopy(candidate)
             snapshot["_token_index"] = token_index
             snapshot["_token_source"] = token.get("source")
             snapshot["_token_call_id"] = token.get("call_id")
             snapshot["_token_evidence_id"] = token.get("evidence_id")
             snapshot["_token_status"] = token.get("status", "measured")
             by_key[key] = snapshot
-    return [by_key[key] for key in order]
+    snapshots = [by_key[key] for key in order]
+    # Propagate latest token-level relation refs to every delivered snapshot,
+    # including earlier candidates not repeated in the latest top-N token.
+    for snapshot in snapshots:
+        cid = snapshot.get("candidate_id")
+        if not cid:
+            continue
+        refs = all_token_refs.get(str(cid))
+        if refs:
+            snapshot["spatial_relations"] = copy.deepcopy(refs)
+    return snapshots
 
 
 def _valid_bbox(bbox) -> bool:
@@ -1935,6 +2233,7 @@ def _structured_region_citation_findings(
                 actual_candidates=actual, reason=reason)
 
         matched_local: Dict[str, str] = {}
+        matched_relations: Dict[str, dict] = {}
         structural_error = False
         cited_local_ids: List[str] = []
         for evidence_id in cited_ids:
@@ -1992,6 +2291,29 @@ def _structured_region_citation_findings(
             per_source = candidate.get("per_source") or {}
             entry = per_source.get(local_key)
             if not isinstance(entry, dict):
+                support_ref = _pick_allowed_spatial_support(
+                    candidate, local_key, snapshots, [evidence_id])
+                if support_ref:
+                    expected_peer = support_ref.get("peer_evidence_id")
+                    if expected_peer and str(expected_peer) != evidence_id:
+                        actual = _actual_owner_description(local_key, token,
+                                                           snapshots, candidate)
+                        add(region_index, "evidence_candidate_mismatch",
+                            f"region bbox {bbox} 匹配候选 "
+                            f"{candidate.get('candidate_id')}；其与 "
+                            f"{_REGION_EXPERT_LABELS[local_key]} 的实际响应掩码"
+                            f"关系为 {support_ref.get('spatial_relation')} "
+                            f"{_relation_ref_summary(support_ref)}，对应 "
+                            f"{_REGION_EXPERT_LABELS[local_key]} 证据应为 "
+                            f"{expected_peer}，不是 {evidence_id}。{actual}",
+                            candidate=candidate, bbox=bbox, cited_ids=cited_ids,
+                            wrong_id=evidence_id, actual_source=local_key,
+                            actual_candidates=[str(expected_peer)], reason=reason)
+                        structural_error = True
+                        continue
+                    matched_local[local_key] = evidence_id
+                    matched_relations[local_key] = support_ref
+                    continue
                 actual = _actual_owner_description(local_key, token,
                                                    snapshots, candidate)
                 owner_list = [f"{item.get('candidate_id')} "
@@ -1999,12 +2321,17 @@ def _structured_region_citation_findings(
                               for item in snapshots
                               if isinstance((item.get("per_source") or {}).get(local_key),
                                             dict)]
+                fallback_ref = next((r for r in _spatial_relation_refs_for_candidate(
+                    candidate, local_key, snapshots) if isinstance(r, dict)), None)
                 add(region_index, "evidence_candidate_mismatch",
                     f"region bbox {bbox} 匹配候选 "
                     f"{candidate.get('candidate_id')}，但该候选 per_source 只有 "
                     f"{list(per_source)}，没有 {_REGION_EXPERT_LABELS[local_key]} "
                     f"来源；不能把 {_REGION_EXPERT_LABELS[local_key]} {evidence_id} "
-                    f"登记为该区域的正向支持证据。{actual}",
+                    f"登记为该区域的正向支持证据。{actual}"
+                    + (f" 实际响应掩码关系={fallback_ref.get('spatial_relation')}"
+                       f"{_relation_ref_summary(fallback_ref)}，不属于允许的"
+                       "同区重合/包含支持。" if fallback_ref else ""),
                     candidate=candidate, bbox=bbox, cited_ids=cited_ids,
                     wrong_id=evidence_id, actual_source=local_key,
                     actual_candidates=owner_list, reason=reason)
@@ -2029,21 +2356,36 @@ def _structured_region_citation_findings(
             cited_experts = set(matched_local)
             if {"trufor", "pim"}.issubset(cited_experts):
                 # The region cites both local experts as positive support for
-                # one candidate: require actual same-region overlap.
+                # one candidate: require actual same-region overlap or a
+                # verified spatial overlap/containment relation independent
+                # of the merge rule.
                 overlap = candidate.get("overlap") or {}
                 overlap_pixels = overlap.get("high_response_pixels") if isinstance(
                     overlap, dict) else None
-                if not isinstance(overlap_pixels, (int, float)) or overlap_pixels <= 0:
+                relation_support = any(
+                    isinstance(ref, dict)
+                    and ref.get("spatial_relation") in _ALLOWED_SPATIAL_SUPPORT
+                    for ref in matched_relations.values())
+                if (not isinstance(overlap_pixels, (int, float))
+                        or overlap_pixels <= 0) and not relation_support:
+                    related = []
+                    for local_key in ("trufor", "pim"):
+                        related.extend(_spatial_relation_refs_for_candidate(
+                            candidate, local_key, snapshots))
+                    hint = "；".join(
+                        f"{r.get('spatial_relation')}{_relation_ref_summary(r)}"
+                        for r in related[:3]) or "无实际掩码空间关系"
                     add(region_index, "same_region_support_missing",
                         f"region bbox {bbox} 匹配候选 "
                         f"{candidate.get('candidate_id')}，同时引用 TruFor "
                         f"{matched_local.get('trufor')} 与 PIM "
                         f"{matched_local.get('pim')} 作为该区域支持，但该候选"
-                        f"没有实际同区热区重叠（overlap 为空/0）；不同区域结果"
+                        f"没有实际同区热区重叠（overlap 为空/0），也没有已验证的"
+                        f"实际掩码同区重合/包含关系（{hint}）；不同区域结果"
                         "不能登记为当前区域同区支持",
                         candidate=candidate, bbox=bbox, cited_ids=cited_ids,
                         actual_source="trufor+pim", reason=reason)
-                else:
+                elif not relation_support:
                     # Both per_source entries exist, but the model's own text
                     # may explicitly deny that PIM overlaps this region while
                     # still registering the PIM token id as positive support.
@@ -3954,8 +4296,9 @@ class ForensicStateMachine:
                     # masks or ground truth.  If only one local expert has
                     # returned, its candidates are delivered normally.
                     prior_candidate_snapshot = [
-                        dict(item) for item in candidate_history
+                        copy.deepcopy(item) for item in candidate_history
                         if isinstance(item, dict)]
+                    spatial_relations_for_token = []
                     if expert_result.source in ("trufor_expert", "pim_expert"):
                         local_maps = {}
                         for source_name in ("trufor_expert", "pim_expert"):
@@ -3978,12 +4321,28 @@ class ForensicStateMachine:
                                 local_maps[source_name] = maps
                         if local_maps:
                             try:
-                                candidates = build_candidates(
+                                spatial_bundle = build_candidates_with_spatial(
                                     local_maps, h, w,
                                     source_labels=self._call_by_source,
                                     evidence_ids=measured_sources,
                                     previous=candidate_history)
+                                candidates = spatial_bundle.get(
+                                    "candidates") or []
+                                spatial_relations_for_token = (
+                                    spatial_bundle.get("spatial_relations") or [])
                                 evidence_token["candidate_regions"] = candidates
+                                if spatial_relations_for_token:
+                                    evidence_token["candidate_spatial_relations"] = (
+                                        copy.deepcopy(spatial_relations_for_token))
+                                    evidence_token["candidate_spatial_relation_basis"] = (
+                                        spatial_bundle.get(
+                                            "spatial_relation_basis")
+                                        or "actual_response_mask")
+                                    evidence_token["candidate_spatial_relation_thresholds"] = (
+                                        copy.deepcopy(
+                                            spatial_bundle.get(
+                                                "spatial_relation_thresholds")
+                                            or {}))
                                 hint = (
                                     _candidate_followup_hint(
                                         candidates, candidate_history,
@@ -3999,6 +4358,18 @@ class ForensicStateMachine:
                                 for item in candidates:
                                     if item.get("candidate_id"):
                                         by_id[item["candidate_id"]] = item
+                                # Also refresh relations on earlier delivered
+                                # candidates that are not in this top-N (for
+                                # example TruFor c3 when PIM c4 tops the list),
+                                # so same-session candidate state is updated.
+                                refs = relation_refs_by_candidate(
+                                    spatial_relations_for_token)
+                                for cid, refs_list in refs.items():
+                                    if cid in by_id:
+                                        entry = dict(by_id[cid])
+                                        entry["spatial_relations"] = copy.deepcopy(
+                                            refs_list)
+                                        by_id[cid] = entry
                                 candidate_history = list(by_id.values())
                             except Exception:  # noqa: BLE001
                                 # Candidate discovery is an aid; never fail a
@@ -4012,8 +4383,18 @@ class ForensicStateMachine:
                                 expert, requested_pixels, requested_norm,
                                 prior_candidate_snapshot,
                                 evidence_token.get("candidate_regions") or [],
-                                h, w)
+                                h, w,
+                                spatial_relations=spatial_relations_for_token)
                             if pim_check:
+                                if spatial_relations_for_token:
+                                    pim_check["candidate_spatial_relations"] = (
+                                        copy.deepcopy(
+                                            spatial_relations_for_token))
+                                    pim_check["spatial_relation_thresholds"] = (
+                                        copy.deepcopy(
+                                            (evidence_token.get(
+                                                "candidate_spatial_relation_thresholds")
+                                             or {})))
                                 evidence_token["pim_region_check"] = pim_check
                         except Exception:  # noqa: BLE001
                             # Region-view aid must never fail a valid measurement.
@@ -6734,10 +7115,20 @@ class ForensicStateMachine:
             f"高响应面积 {area_text}）")
         if len(candidates) > 1:
             candidate_text += f"；另有 {len(candidates) - 1} 个较小候选"
+        top_id = top.get("candidate_id")
+        token_relations = [
+            rel for rel in (token.get("candidate_spatial_relations") or [])
+            if isinstance(rel, dict)
+            and (str(rel.get("trufor_candidate_id")) == str(top_id)
+                 or str(rel.get("pim_candidate_id")) == str(top_id))]
+        relation_sentence = format_spatial_relations_for_model(
+            token_relations, current_candidate_id=top_id, include_bbox=False)
+        relation_text = (" " + relation_sentence) if relation_sentence else ""
         note = (
             "[System: 快判局部证据提示：本次 `"
             + self._tool_id(source)
-            + "` 返回主要候选 " + candidate_text + "。请结合原图说明该热区"
+            + "` 返回主要候选 " + candidate_text + "。" + relation_text
+            + " 请结合原图说明该热区"
             "对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个"
             "动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有"
             "能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部"
@@ -6759,6 +7150,8 @@ class ForensicStateMachine:
             "reliability": reliability,
             "area_fraction": area,
             "other_candidates": max(0, len(candidates) - 1),
+            "spatial_relations": copy.deepcopy(top_relations)
+            if (top_relations := token_relations) else [],
         }
 
     def _deep_local_evidence_note(self, evidence_chain: List[dict],
@@ -6910,10 +7303,23 @@ class ForensicStateMachine:
         cross_experts = [
             expert for expert in per_source if expert != tool_id]
         overlap_iou = top.get("cross_expert_overlap_iou")
+        token_relations = [
+            rel for rel in (token.get("candidate_spatial_relations") or [])
+            if isinstance(rel, dict)]
+        top_id = top.get("candidate_id")
+        top_relations = [
+            rel for rel in token_relations
+            if str(rel.get("trufor_candidate_id")) == str(top_id)
+            or str(rel.get("pim_candidate_id")) == str(top_id)]
+        relation_sentence = format_spatial_relations_for_model(
+            top_relations, current_candidate_id=top_id,
+            include_bbox=(tool_id == "pim"))
         if cross_experts:
             for expert in cross_experts:
                 parts.append(fmt(top, expert) + "。")
-            if isinstance(overlap_iou, (int, float)) and overlap_iou > 0:
+            if relation_sentence:
+                parts.append(relation_sentence)
+            elif isinstance(overlap_iou, (int, float)) and overlap_iou > 0:
                 overlap_bbox = top.get("cross_expert_overlap_bbox")
                 parts.append(
                     "两位专家的自有热区实际相交，mask IoU "
@@ -6922,12 +7328,16 @@ class ForensicStateMachine:
                     + "；可作为同区响应。")
             else:
                 parts.append(
-                    "当前候选没有记录到与上述专家的同区 mask 交叠，不能"
-                    "写成同区共同支持。")
+                    "当前候选未合并为同一候选（legacy same_region_support=false），"
+                    "且缺少可确认的实际响应掩码空间关系；bbox 区域统计不等同于实际"
+                    "掩码包含关系，不能据此写成同区共同支持。")
         else:
-            # The current token may only carry its own candidate; look for
-            # another measured local expert's own candidate in the chain.
+            # Look for ALL previously measured other local experts' own
+            # candidates in the chain (not just the first one) so a PIM big
+            # candidate covering multiple TruFor small candidates keeps all
+            # relations; keep each candidate ID and necessary values.
             other_own = []
+            seen_other = set()
             for other_token in evidence_chain:
                 if other_token is token:
                     continue
@@ -6942,10 +7352,30 @@ class ForensicStateMachine:
                 for item in other_visible.get("candidate_regions") or []:
                     if not isinstance(item, dict):
                         continue
-                    if other_tool in (item.get("sources") or []):
-                        other_own.append((other_tool, item))
-                        break
-            if other_own:
+                    if other_tool not in (item.get("sources") or []):
+                        continue
+                    cid = item.get("candidate_id")
+                    key = (other_tool, cid)
+                    if cid and key in seen_other:
+                        continue
+                    if cid:
+                        seen_other.add(key)
+                    other_own.append((other_tool, item))
+            if top_relations:
+                if other_own:
+                    by_tool = {}
+                    for other_tool, item in other_own:
+                        by_tool.setdefault(other_tool, []).append(item)
+                    for other_tool, items in by_tool.items():
+                        # Keep the main prior candidates concise; the full
+                        # coverage/response facts follow in the relation text.
+                        listed = "；".join(
+                            fmt(item, other_tool) for item in items[:3])
+                        parts.append(
+                            f"此前已测 {display_for(other_tool)} 的自有候选："
+                            + listed + "。")
+                parts.append(relation_sentence)
+            elif other_own:
                 other_tool, other_item = other_own[0]
                 parts.append(
                     f"此前已测 {display_for(other_tool)} 的自有候选："
@@ -6956,8 +7386,11 @@ class ForensicStateMachine:
                         f"{float(overlap_iou):.3f}；可作为同区响应。")
                 else:
                     parts.append(
-                        "当前候选没有记录到与该候选的同区 mask 交叠，不能"
-                        "写成同区共同支持。")
+                        "当前候选未合并为同一候选（legacy "
+                        "same_region_support=false），且缺少可确认的实际响应掩码"
+                        "空间关系；bbox 区域统计不等同于实际掩码包含关系，不能"
+                        "据此写成同区共同支持，也不能理解为另一位专家未在该区域"
+                        "响应。")
             else:
                 parts.append(
                     "本次没有其他已测局部专家的自有候选，不能声称两位同区。")
@@ -6995,42 +7428,158 @@ class ForensicStateMachine:
         if isinstance(pim_check, dict):
             req = pim_check.get("requested_region")
             if isinstance(req, dict):
-                parts.append(
+                req_text = (
                     "PIM 请求区域"
                     + (f"（对应候选 {req.get('candidate_id')}）"
                        if req.get("candidate_id") else "（未匹配已投递候选）")
-                    + f" bbox {req.get('bbox')} 内实际响应：mean "
+                    + f" bbox {req.get('bbox')} 内实际响应（bbox区域统计口径）：mean "
                     f"{req.get('mean_response')}、peak {req.get('peak_response')}、"
                     f"高响应占比 {req.get('high_response_fraction')}"
                     f"（{req.get('high_response_pixels')} px）；"
                     f"same_region_support={str(bool(req.get('same_region_support'))).lower()}"
                     f"（{req.get('same_region_support_basis')}）。")
+                mask_rel_text = _pim_item_mask_relation_text(req)
+                if mask_rel_text:
+                    req_text += mask_rel_text
+                elif not req.get("mask_relation_available"):
+                    req_text += ("本次仅有 bbox 区域响应统计，缺少实际候选掩码空间关系；"
+                                 "不能由 bbox 统计推断实际掩码包含关系。")
+                parts.append(req_text)
             else:
                 priors = pim_check.get("prior_candidate_regions") or []
                 if priors:
-                    prior_text = "；".join(
-                        f"{item.get('candidate_id')} bbox {item.get('bbox')} "
-                        f"mean {item.get('mean_response')} / peak "
-                        f"{item.get('peak_response')} / 高响应占比 "
-                        f"{item.get('high_response_fraction')}（source="
-                        f"{item.get('source')}，same_region_support="
-                        f"{str(bool(item.get('same_region_support'))).lower()}）"
-                        for item in priors)
+                    prior_parts = []
+                    for item in priors:
+                        one = (
+                            f"{item.get('candidate_id')} bbox {item.get('bbox')} "
+                            f"内（bbox区域统计口径，source={item.get('source')}，"
+                            f"legacy same_region_support="
+                            f"{str(bool(item.get('same_region_support'))).lower()}）："
+                            f"mean {item.get('mean_response')} / peak "
+                            f"{item.get('peak_response')} / 高响应占比 "
+                            f"{item.get('high_response_fraction')}")
+                        mask_txt = _pim_item_mask_relation_text(item)
+                        if mask_txt:
+                            one += "；" + mask_txt
+                        elif not item.get("mask_relation_available"):
+                            one += ("；仅有 bbox 区域响应统计，缺少实际候选掩码空间关系，"
+                                    "不推断实际掩码包含关系")
+                        prior_parts.append(one)
                     parts.append(
                         "本次 PIM 调用未指定请求区域，不虚构 requested_region；"
-                        "以下 PIM 响应位于此前已投递的 TruFor 候选区域，来源标记为 "
-                        "prior_trufor_candidate，不是模型本次请求框：" + prior_text + "。")
+                        "以下为 PIM 在此前已投递的 TruFor 候选 bbox/实际掩码区域的响应，"
+                        "来源标记为 prior_trufor_candidate，不是模型本次请求框："
+                        + "；".join(prior_parts) + "。")
                 else:
                     parts.append(
                         "本次 PIM 调用未指定请求区域，且此前没有已投递局部候选；"
                         "requested_region 为空，不虚构请求区域。")
             independent = pim_check.get("independent_candidates") or []
-            if independent:
+            independent_details = pim_check.get(
+                "independent_candidate_details") or []
+            details_by_cid = {
+                str(d.get("candidate_id")): d
+                for d in independent_details if isinstance(d, dict)
+                and d.get("candidate_id") is not None
+            }
+
+            def _indep_relation_entries(detail):
+                rel = str(detail.get("spatial_relation") or "")
+                if not rel or rel == "disjoint":
+                    return [], {}
+                peers = []
+                counts = {}
+                for ref in detail.get("spatial_relations") or []:
+                    if not isinstance(ref, dict):
+                        continue
+                    ref_rel = str(ref.get("spatial_relation") or "")
+                    if not ref_rel or ref_rel == "disjoint":
+                        continue
+                    peer = ref.get("peer_candidate_id")
+                    if peer and str(peer) not in peers:
+                        peers.append(str(peer))
+                    counts[ref_rel] = counts.get(ref_rel, 0) + 1
+                return peers, counts
+
+            related_entries = []
+            disjoint_entries = []
+            unresolved_entries = []
+            for cid in independent:
+                detail = details_by_cid.get(str(cid))
+                if not isinstance(detail, dict):
+                    unresolved_entries.append(str(cid))
+                    continue
+                rel = str(detail.get("spatial_relation") or "")
+                if rel and rel != "disjoint":
+                    related_entries.append((str(cid), detail))
+                elif rel == "disjoint":
+                    disjoint_entries.append((str(cid), detail))
+                elif detail.get("mask_relation_available") is False:
+                    unresolved_entries.append(str(cid))
+                else:
+                    unresolved_entries.append(str(cid))
+            if related_entries:
+                rel_parts = []
+                for cid, detail in related_entries:
+                    peers, counts = _indep_relation_entries(detail)
+                    primary = str(detail.get("spatial_relation") or "unknown")
+                    containment = detail.get("containment")
+                    rel_code = primary + (
+                        f"/{containment}" if containment else "")
+                    peer_txt = ("涉及此前候选 " + "、".join(peers)
+                                if peers else "")
+                    if len(counts) > 1:
+                        peer_txt += ("；关系类型计数 "
+                                     + "、".join(f"{k}={v}" for k, v in
+                                                 sorted(counts.items())))
+                    rel_parts.append(
+                        f"{cid}（spatial_relation={rel_code}"
+                        + (f"，{peer_txt}" if peer_txt else "")
+                        + "；mask_iou、双向覆盖率及对方区域响应见上方实际掩码"
+                          "关系或 structured spatial_relations）")
+                indep_text = (
+                    "PIM 自有候选（legacy independent_candidates 列表口径："
+                    "未按原有一对一规则合并为同一候选）："
+                    + "；".join(rel_parts)
+                    + "。这些候选与此前/请求区域存在实际响应掩码空间关系，"
+                      "不能写成位于其他位置/不同区或与已有候选无空间关联；"
+                      "它们仍保持独立候选ID，空间包含/重合只作为补充证据，"
+                      "不等同于已合并或同一编辑事实确认。")
+                if disjoint_entries:
+                    indep_text += (
+                        " 与其无实际掩码交集的独立候选："
+                        + "、".join(cid for cid, _ in disjoint_entries)
+                        + "（真正不同区，需分别评价，不能写成同区共同支持）。")
+                if unresolved_entries:
+                    indep_text += (
+                        " 仅有 bbox 统计、无法确认实际掩码关系的独立候选："
+                        + "、".join(unresolved_entries)
+                        + "（不推断实际掩码包含关系）。")
+                indep_text += (
+                    " 请明确回答：PIM 响应是否支持原来的局部疑点"
+                    "（按实际空间关系说明），以及是否在真正不同位置发现了"
+                    "独立异常。")
+                parts.append(indep_text)
+            elif disjoint_entries:
                 parts.append(
-                    "PIM 在其他位置发现的独立候选：" + "、".join(str(x) for x in independent)
-                    + "；它们与请求区域/此前候选不同区，必须分别评价，不能写成"
-                    "同区共同支持。请明确回答两点：PIM 是否支持原来的局部疑点，"
-                    "以及 PIM 是否在其他位置发现了独立异常。")
+                    "PIM 在其他位置发现的独立候选："
+                    + "、".join(cid for cid, _ in disjoint_entries)
+                    + "；实际响应掩码与请求区域/此前候选无交集（disjoint），"
+                      "必须分别评价，不能写成同区共同支持。"
+                    + (" 仅 bbox 统计、无法确认实际掩码关系的独立候选："
+                       + "、".join(unresolved_entries)
+                       + "（不推断实际掩码包含关系）。"
+                       if unresolved_entries else "")
+                    + " 请明确回答两点：PIM 是否支持原来的局部疑点，"
+                      "以及 PIM 是否在其他位置发现了独立异常。")
+            elif independent:
+                parts.append(
+                    "PIM 在其他位置发现的独立候选："
+                    + "、".join(str(x) for x in independent)
+                    + "；仅有 bbox 区域统计或无实际掩码空间关系，"
+                      "不推断实际掩码包含关系，需分别评价，不能写成同区共同支持。"
+                      "请明确回答两点：PIM 是否支持原来的局部疑点，"
+                      "以及 PIM 是否在其他位置发现了独立异常。")
             else:
                 parts.append("PIM 没有在其他位置形成独立候选。")
             actual = pim_check.get("actual_high_response") or {}
@@ -7053,8 +7602,10 @@ class ForensicStateMachine:
             "异常证据，结合响应区域、空间分布、原图内容及其他可见证据，可独立"
             "支持 Tampered，不要求必须双专家确认。TruFor 与 PIM 在同一区域"
             "都提供有效自有响应时，可相互印证；不同区域的响应必须分别评价，"
-            "不得写成同区互证或同区共同增强。PIM 未在原请求区域复现异常，只表示"
-            "缺少第二位专家的同区支持，不能据此直接否定 TruFor 的独立证据。"
+            "不得写成同区互证或同区共同增强。PIM 未在原请求区域复现异常或未形成"
+            "合并同区支持，只表示缺少第二位专家按现有合并规则的同区支持，不能据此"
+            "直接否定 TruFor 的独立证据；若实际响应掩码存在空间包含/部分重合，"
+            "必须按 spatial_relation 事实描述，不能写成“PIM 未在该区域响应”。"
             "非强候选仍可结合其他有效证据支持 Tampered，但须说明具体依据；"
             "没有找到自然结构解释本身不能把弱证据升级为强证据。TruFor 图级"
             "分数偏低时，仍要检查具体候选的响应位置、同区可靠性和原图内容。"

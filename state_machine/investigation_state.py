@@ -144,6 +144,8 @@ def _extract_quality(token: Optional[dict]) -> dict:
                 "reliability": cand.get("reliability"),
                 "per_source": copy.deepcopy(per_source) if isinstance(per_source, dict) else {},
                 "overlap": copy.deepcopy(cand.get("overlap")) if isinstance(cand.get("overlap"), dict) else None,
+                "spatial_relations": copy.deepcopy(
+                    cand.get("spatial_relations") or []),
             })
         if rels:
             out["candidate_reliabilities"] = rels
@@ -151,11 +153,28 @@ def _extract_quality(token: Optional[dict]) -> dict:
             out["candidate_mean_responses"] = resps
         if candidate_snapshot:
             out["candidate_regions"] = candidate_snapshot
+    token_relations = token.get("candidate_spatial_relations")
+    if isinstance(token_relations, list) and token_relations:
+        out["candidate_spatial_relations"] = copy.deepcopy(token_relations)
     pim_check = token.get("pim_region_check")
     if isinstance(pim_check, dict):
         out["pim_region_check"] = {
             "requested_region": copy.deepcopy(pim_check.get("requested_region")),
             "independent_candidates": list(pim_check.get("independent_candidates") or []),
+            "independent_candidate_spatial_relations": [
+                {
+                    "candidate_id": d.get("candidate_id"),
+                    "spatial_relation": d.get("spatial_relation"),
+                    "containment": d.get("containment"),
+                    "mask_iou": d.get("mask_iou"),
+                    "trufor_covered_by_pim": d.get("trufor_covered_by_pim"),
+                    "pim_covered_by_trufor": d.get("pim_covered_by_trufor"),
+                    "merged_by_existing_rule": d.get(
+                        "merged_by_existing_rule"),
+                }
+                for d in (pim_check.get("independent_candidate_details") or [])
+                if isinstance(d, dict)
+            ],
             "actual_high_response": copy.deepcopy(pim_check.get("actual_high_response")),
         }
     return out
@@ -699,9 +718,14 @@ class InvestigationTracker:
         else:
             status_detail = "unmeasured"
         latest_candidates: List[dict] = []
+        latest_spatial_relations: List[dict] = []
         for q in reversed(dim["quality_measurements"]):
-            if q.get("candidate_regions"):
+            if not latest_spatial_relations and q.get("candidate_spatial_relations"):
+                latest_spatial_relations = copy.deepcopy(
+                    q["candidate_spatial_relations"])
+            if q.get("candidate_regions") and not latest_candidates:
                 latest_candidates = copy.deepcopy(q["candidate_regions"])
+            if latest_candidates and latest_spatial_relations:
                 break
         out = {
             "dimension": dimension,
@@ -731,6 +755,7 @@ class InvestigationTracker:
                 str(item.get("candidate_id")): list(item.get("sources") or [])
                 for item in latest_candidates
                 if isinstance(item, dict) and item.get("candidate_id")},
+            "spatial_relations": latest_spatial_relations,
             "failed_tools": list(dim["failed_tools"]),
             "failed_experts": [self._served[t].source_name
                                for t in dim["failed_tools"]

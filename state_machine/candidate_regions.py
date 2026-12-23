@@ -14,11 +14,18 @@ never change the rank score and never remove a candidate.
 
 from __future__ import annotations
 
+import copy
 import math
+import re
 from typing import Dict, List, Optional
 
 import cv2
 import numpy as np
+
+from state_machine.spatial_relations import (
+    SPATIAL_RELATION_THRESHOLDS, compute_spatial_relation,
+    relation_refs_by_candidate,
+)
 
 HIGH = 0.5
 MERGE_IOU = 0.20
@@ -79,6 +86,7 @@ def _components(source_name: str, source_label: str, evidence_id: Optional[str],
             "_source_name": source_name,
             "_source_label": source_label,
             "_evidence_id": evidence_id,
+            "_raw_index": int(index),
             "bbox_pixels": [y, x, y + h, x + w],
             "bbox_normalized_1000": _norm_bbox([y, x, y + h, x + w],
                                                source_h, source_w),
@@ -170,6 +178,7 @@ def _merge(left: dict, right: dict, iou: float,
         }
     return {
         "_mask": mask,
+        "_raw_components": [left, right],
         "_source_name": left["_source_name"],
         "_source_label": left["_source_label"],
         "_evidence_id": left["_evidence_id"],
@@ -243,7 +252,6 @@ def assign_stable_ids(candidates: List[dict],
             continue
         used_prior.add(p_index)
         assigned[n_index] = prior[p_index]["candidate_id"]
-    import re
     max_number = 0
     for old in prior:
         match = re.fullmatch(r"c(\d+)", str(old.get("candidate_id", "")))
@@ -288,16 +296,76 @@ def _public(candidate: dict) -> dict:
     return item
 
 
-def build_candidates(maps: Dict[str, dict],
-                     source_h: int, source_w: int,
-                     source_labels: Optional[Dict[str, str]] = None,
-                     evidence_ids: Optional[Dict[str, str]] = None,
-                     max_candidates: int = 3,
-                     previous: Optional[List[dict]] = None) -> List[dict]:
-    """Return the top numbered candidates from the delivered local maps."""
+def _raw_components(item: dict) -> List[dict]:
+    raw = item.get("_raw_components")
+    if isinstance(raw, list) and raw:
+        return list(raw)
+    return [item]
+
+
+def _previous_candidate_entries(previous: Optional[List[dict]]) -> List[dict]:
+    """Expert-specific bbox entries of previously delivered candidates."""
+    entries: List[dict] = []
+    for cand in previous or []:
+        if not isinstance(cand, dict) or not cand.get("candidate_id"):
+            continue
+        cid = str(cand.get("candidate_id"))
+        per_source = cand.get("per_source") if isinstance(
+            cand.get("per_source"), dict) else {}
+        added = False
+        for expert, data in per_source.items():
+            if not isinstance(data, dict):
+                continue
+            bbox = data.get("bbox_normalized_1000") or cand.get(
+                "bbox_normalized_1000")
+            if isinstance(bbox, list) and len(bbox) == 4:
+                entries.append({
+                    "candidate_id": cid,
+                    "expert": str(expert),
+                    "bbox_normalized_1000": bbox,
+                    "evidence_id": data.get("evidence_id"),
+                })
+                added = True
+        if not added:
+            bbox = cand.get("bbox_normalized_1000")
+            if isinstance(bbox, list) and len(bbox) == 4:
+                for source in cand.get("sources") or []:
+                    entries.append({
+                        "candidate_id": cid,
+                        "expert": str(source),
+                        "bbox_normalized_1000": bbox,
+                        "evidence_id": None,
+                    })
+    return entries
+
+
+def _cid_sort_key(candidate_id: str, fallback: int = 0):
+    match = re.fullmatch(r"c(\d+)", str(candidate_id or ""))
+    if match:
+        return (0, int(match.group(1)), str(candidate_id))
+    return (1, str(candidate_id), int(fallback))
+
+
+def build_candidates_with_spatial(
+        maps: Dict[str, dict],
+        source_h: int, source_w: int,
+        source_labels: Optional[Dict[str, str]] = None,
+        evidence_ids: Optional[Dict[str, str]] = None,
+        max_candidates: int = 3,
+        previous: Optional[List[dict]] = None,
+        thresholds: Optional[Dict[str, float]] = None) -> dict:
+    """Build the unchanged numbered candidates plus cross-expert relations.
+
+    Candidate construction/merge/ranking/limit/stable-ID logic is byte-for-byte
+    the existing rule.  Spatial relations are computed separately from the raw
+    component masks before the top-N limit, and mapped onto the stable
+    candidate IDs (including previously delivered candidates that are not in
+    the current top-N) so many-to-one/one-to-many relations are not dropped.
+    """
     labels = source_labels or {}
     evidence = evidence_ids or {}
     by_source: Dict[str, List[dict]] = {}
+    map_by_source: Dict[str, np.ndarray] = {}
     conf_by_source: Dict[str, Optional[np.ndarray]] = {}
     for source_name, payload in (maps or {}).items():
         if not isinstance(payload, dict):
@@ -310,16 +378,24 @@ def build_candidates(maps: Dict[str, dict],
         by_source[source_name] = _components(
             source_name, label, evidence.get(source_name),
             map_array, conf_array, source_h, source_w)
+        map_by_source[source_name] = map_array
         conf_by_source[source_name] = conf_array
 
     if not by_source:
-        return []
+        return {
+            "candidates": [],
+            "spatial_relations": [],
+            "spatial_relation_thresholds": dict(SPATIAL_RELATION_THRESHOLDS),
+            "spatial_relation_basis": "actual_response_mask",
+            "raw_component_counts": {},
+        }
 
     trufor = by_source.get("trufor_expert") or []
     pim = by_source.get("pim_expert") or []
     merged: List[dict] = []
     used_trufor = set()
     used_pim = set()
+    merge_pairs = set()
     pairs = []
     for i, left in enumerate(trufor):
         for j, right in enumerate(pim):
@@ -332,6 +408,7 @@ def build_candidates(maps: Dict[str, dict],
             continue
         used_trufor.add(i)
         used_pim.add(j)
+        merge_pairs.add((id(trufor[i]), id(pim[j])))
         merged.append(_merge(trufor[i], pim[j], iou, conf_by_source,
                              source_h, source_w))
     merged.extend(left for i, left in enumerate(trufor)
@@ -340,5 +417,164 @@ def build_candidates(maps: Dict[str, dict],
                   if j not in used_pim)
     merged.sort(key=lambda item: (-item["rank_score"],
                                   -item["area_fraction"]))
-    return assign_stable_ids(
-        [_public(item) for item in merged[:max_candidates]], previous)
+    selected_internal = merged[:max_candidates]
+    public = assign_stable_ids(
+        [_public(item) for item in selected_internal], previous)
+
+    # Map raw components to the stable candidate IDs of this call (including
+    # merged candidates) and, for components not in the current top-N, to the
+    # prior delivered candidate with the same expert bbox.
+    raw_refs: Dict[int, dict] = {}
+    merged_pair_to_candidate: Dict[tuple, str] = {}
+    for internal, cand in zip(selected_internal, public):
+        cid = cand["candidate_id"]
+        raws = _raw_components(internal)
+        if len(raws) == 2 and internal.get("merged_from"):
+            merged_pair_to_candidate[tuple(sorted((id(raws[0]), id(raws[1]))))] = cid
+        for raw in raws:
+            raw_refs[id(raw)] = {
+                "candidate_id": cid,
+                "expert": raw.get("_source_label") or internal.get("_source_label"),
+                "evidence_id": raw.get("_evidence_id"),
+                "from_current_top": True,
+            }
+
+    prior_entries = _previous_candidate_entries(previous)
+    for source_name, components in by_source.items():
+        expert = labels.get(source_name, source_name)
+        expert_priors = [entry for entry in prior_entries
+                         if entry.get("expert") == expert]
+        if not expert_priors:
+            continue
+        candidates_for_match = []
+        for raw in components:
+            if id(raw) in raw_refs:
+                continue
+            for pidx, entry in enumerate(expert_priors):
+                iou = _normalized_bbox_iou(
+                    raw.get("bbox_normalized_1000"),
+                    entry.get("bbox_normalized_1000"))
+                if iou >= 0.5:
+                    candidates_for_match.append(
+                        (iou, pidx, raw.get("_raw_index", 0), id(raw), raw, entry))
+        candidates_for_match.sort(key=lambda row: (-row[0], row[1], row[2]))
+        used_prior = set()
+        used_raw = set()
+        for _iou, pidx, _ridx, rid, raw, entry in candidates_for_match:
+            if pidx in used_prior or rid in used_raw:
+                continue
+            used_prior.add(pidx)
+            used_raw.add(rid)
+            raw_refs[rid] = {
+                "candidate_id": entry["candidate_id"],
+                "expert": expert,
+                "evidence_id": raw.get("_evidence_id") or entry.get("evidence_id"),
+                "from_current_top": False,
+                "prior_matched": True,
+            }
+
+    relation_thresholds = dict(SPATIAL_RELATION_THRESHOLDS)
+    if thresholds:
+        relation_thresholds.update(thresholds)
+    trufor_map = map_by_source.get("trufor_expert")
+    trufor_conf = conf_by_source.get("trufor_expert")
+    pim_map = map_by_source.get("pim_expert")
+    relations: List[dict] = []
+    seen_rel = set()
+    for tr in trufor:
+        ref_t = raw_refs.get(id(tr))
+        if not ref_t:
+            continue
+        for pr in pim:
+            ref_p = raw_refs.get(id(pr))
+            if not ref_p:
+                continue
+            tcid = str(ref_t["candidate_id"])
+            pcid = str(ref_p["candidate_id"])
+            # A single merged candidate has one relation; separate raw
+            # component pairs with distinct candidate IDs are all preserved
+            # (many-to-one and one-to-many).
+            if tcid == pcid and (tcid, pcid) in seen_rel:
+                continue
+            if (tcid, pcid) in seen_rel:
+                continue
+            seen_rel.add((tcid, pcid))
+            pair_key = tuple(sorted((id(tr), id(pr))))
+            merged_cid = merged_pair_to_candidate.get(pair_key)
+            rel = compute_spatial_relation(
+                trufor_mask=tr["_mask"], pim_mask=pr["_mask"],
+                trufor_map=trufor_map, trufor_conf=trufor_conf,
+                pim_map=pim_map, height=source_h, width=source_w,
+                trufor_candidate_id=tcid, pim_candidate_id=pcid,
+                trufor_bbox_normalized_1000=tr.get("bbox_normalized_1000"),
+                pim_bbox_normalized_1000=pr.get("bbox_normalized_1000"),
+                trufor_bbox_pixels=tr.get("bbox_pixels"),
+                pim_bbox_pixels=pr.get("bbox_pixels"),
+                trufor_evidence_id=ref_t.get("evidence_id"),
+                pim_evidence_id=ref_p.get("evidence_id"),
+                merged_by_existing_rule=bool(merged_cid),
+                merged_candidate_id=merged_cid,
+                thresholds=relation_thresholds,
+            )
+            relations.append(rel)
+    relations.sort(key=lambda rel: (
+        _cid_sort_key(rel.get("trufor_candidate_id")),
+        _cid_sort_key(rel.get("pim_candidate_id")),
+        str(rel.get("relation_id"))))
+
+    # Enrich a merged candidate's existing overlap with the independently
+    # computed relation facts and response stats (additive only).
+    for rel in relations:
+        mc_id = rel.get("merged_candidate_id")
+        if not mc_id:
+            continue
+        for cand in public:
+            if str(cand.get("candidate_id")) != str(mc_id):
+                continue
+            overlap = dict(cand.get("overlap") or {})
+            overlap.update({
+                "spatial_relation": rel["spatial_relation"],
+                "relation_type": rel["relation_type"],
+                "mask_basis": rel["mask_basis"],
+                "mask_iou": rel["mask_iou"],
+                "trufor_covered_by_pim": rel["trufor_covered_by_pim"],
+                "pim_covered_by_trufor": rel["pim_covered_by_trufor"],
+                "overlap_fraction_of_trufor": rel["overlap_fraction_of_trufor"],
+                "overlap_fraction_of_pim": rel["overlap_fraction_of_pim"],
+                "intersection_pixels": rel["intersection_pixels"],
+                "intersection_area_fraction": rel["intersection_area_fraction"],
+                "pim_in_trufor_mask": copy.deepcopy(rel["pim_in_trufor_mask"]),
+                "trufor_in_pim_mask": copy.deepcopy(rel["trufor_in_pim_mask"]),
+                "bbox_response_stats": copy.deepcopy(rel["bbox_response_stats"]),
+                "merged_by_existing_rule": True,
+            })
+            cand["overlap"] = overlap
+
+    refs_by_candidate = relation_refs_by_candidate(relations)
+    for cand in public:
+        refs = refs_by_candidate.get(str(cand.get("candidate_id")))
+        if refs:
+            cand["spatial_relations"] = copy.deepcopy(refs)
+
+    return {
+        "candidates": public,
+        "spatial_relations": relations,
+        "spatial_relation_thresholds": relation_thresholds,
+        "spatial_relation_basis": "actual_response_mask",
+        "raw_component_counts": {
+            labels.get(source_name, source_name): len(components)
+            for source_name, components in by_source.items()},
+    }
+
+
+def build_candidates(maps: Dict[str, dict],
+                     source_h: int, source_w: int,
+                     source_labels: Optional[Dict[str, str]] = None,
+                     evidence_ids: Optional[Dict[str, str]] = None,
+                     max_candidates: int = 3,
+                     previous: Optional[List[dict]] = None) -> List[dict]:
+    """Return the top numbered candidates from the delivered local maps."""
+    return build_candidates_with_spatial(
+        maps, source_h, source_w, source_labels=source_labels,
+        evidence_ids=evidence_ids, max_candidates=max_candidates,
+        previous=previous)["candidates"]

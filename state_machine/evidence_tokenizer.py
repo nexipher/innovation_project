@@ -15,6 +15,7 @@ G1 additions (plan.md §4.8):
   - `region_semantics` labels bboxes as diagnostic evidence regions.
 """
 
+import copy
 import hashlib
 import json
 import os
@@ -101,7 +102,7 @@ _CANDIDATE_FIELDS = (
     "candidate_id", "bbox_normalized_1000", "sources", "rank_score",
     "mean_response", "area_fraction", "high_response_pixels", "reliability",
     "reliability_source", "aligned_evidence", "merged_from", "merge_iou",
-    "per_source", "overlap",
+    "per_source", "overlap", "spatial_relations",
 )
 
 
@@ -828,10 +829,54 @@ class EvidenceTokenizer:
                         "status": status,
                         "note": status_note,
                     }
+                if any(isinstance(c, dict) and c.get("spatial_relations")
+                       for c in visible.get("candidate_regions") or []):
+                    note += (
+                        " Each candidate may also carry compact `spatial_relations` "
+                        "references; the full cross-expert facts are in "
+                        "`candidate_spatial_relations` (actual response-mask mask_iou, "
+                        "bidirectional coverage, merged_by_existing_rule and "
+                        "response/reliability statistics in the other candidate's "
+                        "actual mask). Spatial containment/overlap is descriptive "
+                        "and is not the same as candidate merging.")
                 visible["candidate_regions_note"] = note
             if request_mode == "deep" and isinstance(
                     token.get("pim_region_check"), dict):
                 visible["pim_region_check"] = dict(token["pim_region_check"])
+            spatial_relations = token.get("candidate_spatial_relations")
+            if isinstance(spatial_relations, list) and spatial_relations:
+                visible["candidate_spatial_relations"] = copy.deepcopy(
+                    spatial_relations)
+                if token.get("candidate_spatial_relation_basis"):
+                    visible["candidate_spatial_relation_basis"] = token.get(
+                        "candidate_spatial_relation_basis")
+                if token.get("candidate_spatial_relation_thresholds"):
+                    visible["candidate_spatial_relation_thresholds"] = copy.deepcopy(
+                        token.get("candidate_spatial_relation_thresholds"))
+                visible["candidate_spatial_relations_note"] = (
+                    "These are descriptive facts computed independently from "
+                    "the actual response masks of TruFor/PIM candidates (not "
+                    "a new measurement and not a label). `spatial_relation` is "
+                    "one of overlap (mask_iou>=0.20), containment (mask_iou<0.20 "
+                    "and one-direction coverage>=0.80), partial_overlap "
+                    "(coverage>=0.20 without the above), weak_overlap (small "
+                    "intersection with both coverages<0.20), or disjoint (no "
+                    "intersection). mask_iou, trufor_covered_by_pim, "
+                    "pim_covered_by_trufor, area fractions, pim_in_trufor_mask "
+                    "and trufor_in_pim_mask (mean/peak/high_response_fraction "
+                    "and TruFor reliability where available) describe the "
+                    "actual masks. `merged_by_existing_rule` distinguishes an "
+                    "overlap that was merged into one candidate from separate "
+                    "candidates with spatial overlap/containment; containment "
+                    "is supplementary evidence, not proof that two experts "
+                    "confirm the same edit fact. bbox_response_stats are "
+                    "computed inside bboxes and are separate from actual-mask "
+                    "statistics; bbox-only statistics never infer actual-mask "
+                    "containment. Existing `same_region_support` keeps its "
+                    "legacy meaning (merged same candidate with mask overlap); "
+                    "false does not mean the other expert had no response or "
+                    "no spatial association. Thresholds are descriptive only "
+                    "and never decide Tampered/Not tampered/Uncertain.")
             hint = token.get("candidate_followup_hint")
             if isinstance(hint, dict):
                 visible["candidate_followup_hint"] = {
