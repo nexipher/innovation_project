@@ -54,13 +54,15 @@ class VLLMHttpQwen3VLClient(Qwen3VLClient):
                  perf_collector=None,
                  perf_session_id: str = "",
                  request_extra: Optional[dict] = None,
-                 log_submit_events: bool = False):
+                 log_submit_events: bool = False,
+                 request_mode: str = "deep"):
         super().__init__(
             model_id=MODEL_ID, revision=MODEL_REVISION,
             inference_mode="non-thinking", dtype="bfloat16",
             max_retries=max_retries, system_prompt=system_prompt,
             temperature=temperature, do_sample=do_sample,
-            max_new_tokens=max_new_tokens, local_files_only=True)
+            max_new_tokens=max_new_tokens, local_files_only=True,
+            request_mode=request_mode)
         self._vllm_server_url = server_url.rstrip("/") + "/"
         self._vllm_model_name = model_name
         self._vllm_timeout_s = float(timeout_s)

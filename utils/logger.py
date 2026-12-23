@@ -13,6 +13,8 @@ import os
 from datetime import datetime
 from typing import Optional
 
+from mllm.initial_context import build_initial_user_message
+
 from config import (
     EVIDENCE_SCOPE_GLOBAL,
     OPERATION_LOG_PATH,
@@ -42,6 +44,7 @@ class SessionLogger:
         self._ground_truth: Optional[str] = None
         self._image_size: tuple = (0, 0)
         self._conversations: list = []
+        self._saved_conversations: Optional[list] = None
         self._evidence_chain: list = []
         self._final_verdict: Optional[dict] = None
         self._total_steps: int = 0
@@ -62,6 +65,7 @@ class SessionLogger:
         image_size: tuple = (0, 0),
         mock_mode: str = "",
         request_mode: str = "deep",
+        initial_user_message: Optional[dict] = None,
     ) -> str:
         """
         Initialise a new SFT session. Returns the session ID.
@@ -71,6 +75,10 @@ class SessionLogger:
             ground_truth: 'Real' or 'Fake' (from dataset directory structure).
             image_size: (height, width) of the image.
             mock_mode: Which MockMLLM mode was used.
+            request_mode: 'fast' or 'deep'.
+            initial_user_message: Optional unified initial turn from the same
+                builder used by the controller; when omitted it is generated
+                here from the shared mode-specific source.
         """
         self._start_time = datetime.now()
         timestamp = self._start_time.strftime("%Y%m%d_%H%M%S")
@@ -86,19 +94,16 @@ class SessionLogger:
         self._request_mode = request_mode
 
         self._conversations = []
+        self._saved_conversations = None
         self._evidence_chain = []
         self._final_verdict = None
         self._total_steps = 0
         self._halting_reason = ""
 
-        # First user message: the task instruction
-        instruction = (
-            "<image>\n请快速判断这张图像总体上更可能为 Real 还是 Fake。"
-            "只回答总体结论和一句依据；证据充分就结案，有疑点再补测。"
-            if request_mode == "fast" else
-            "<image>\n请分析这张图像的真实性，并使用法证工具箱开展多轮质证。"
-        )
-        self._conversations.append({"from": "user", "value": instruction})
+        # First user message: the single shared mode-specific initial turn.
+        if initial_user_message is None:
+            initial_user_message = build_initial_user_message(request_mode)
+        self._conversations.append(dict(initial_user_message))
 
         return self._session_id
 
@@ -107,17 +112,22 @@ class SessionLogger:
     # ------------------------------------------------------------------
 
     def add_conversation_turn(self, from_: str, value: str,
-                              image_paths: Optional[list] = None) -> None:
+                              image_paths: Optional[list] = None,
+                              image_meta: Optional[list] = None) -> None:
         """
         Append a conversation turn (from='user' or 'gpt').
 
         Args:
             image_paths: Optional list of evidence-artifact paths (diagnostic
                          region crops) attached to this turn (G1 §4.8).
+            image_meta: Optional metadata aligned with image_paths (role,
+                         source, evidence_id, visible_path, etc.).
         """
         turn = {"from": from_, "value": value}
         if image_paths:
             turn["image_paths"] = list(image_paths)
+        if image_meta:
+            turn["image_meta"] = [dict(item) for item in image_meta]
         self._conversations.append(turn)
 
     def add_evidence(self, evidence: dict) -> None:
@@ -139,6 +149,7 @@ class SessionLogger:
         halting_reason: str,
         counters: Optional[dict] = None,
         model_log: Optional[dict] = None,
+        conversation: Optional[list] = None,
     ) -> None:
         """
         Mark the session as complete with the final verdict.
@@ -151,12 +162,20 @@ class SessionLogger:
             counters: Observable counters (model_turn_count, expert_call_count,
                       unique_evidence_count, suppressed_duplicate_count,
                       weighted_cost) from G1 §4.8.
+            conversation: Optional controller-owned conversation history; when
+                      supplied, it is the single source saved to the trace so
+                      controller history and logger conversations cannot drift.
         """
         self._final_verdict = verdict
         self._total_steps = total_steps
         self._halting_reason = halting_reason
         self._counters = counters or {}
         self._model_log = model_log or {}
+        if conversation is not None:
+            self._saved_conversations = conversation
+            self._conversations = conversation
+        else:
+            self._saved_conversations = None
 
     def save_sft(self) -> str:
         """
@@ -176,13 +195,16 @@ class SessionLogger:
         elif "Real" in self._image_path:
             source_model = "Real"
 
+        saved_conversation = (
+            self._saved_conversations if self._saved_conversations is not None
+            else self._conversations)
         sft_record = {
             "id": self._session_id,
             "image_path": self._image_path,
             "ground_truth": self._ground_truth,
             "source_model": source_model,
             "final_verdict": self._final_verdict,
-            "conversations": self._conversations,
+            "conversations": saved_conversation,
             "evidence_chain": self._evidence_chain,
             "metadata": {
                 "image_size": list(self._image_size),

@@ -57,9 +57,10 @@ class Qwen3VLClient(QwenVLClient):
                  temperature: float = 0.1,
                  do_sample: bool = True,
                  max_new_tokens: int = 1024,
-                 local_files_only: bool = False):
+                 local_files_only: bool = False,
+                 request_mode: str = "deep"):
         super().__init__(max_retries=max_retries, system_prompt=system_prompt,
-                         adapter_path=adapter_path)
+                         adapter_path=adapter_path, request_mode=request_mode)
         if inference_mode not in INFERENCE_MODES:
             raise ValueError(
                 f"inference_mode 必须是 {INFERENCE_MODES} 之一，收到 {inference_mode!r}")

@@ -18,7 +18,10 @@ import pytest
 from config import PROJECT_ROOT
 
 ROOT_DOCS = {"README.md", "plan.md", "claude_operation_log.md", "KNOWN_ISSUES.md",
-             "EXPERIMENT_REVIEW.md", "DEEP_STRATEGY_REVIEW.md"}
+             "EXPERIMENT_REVIEW.md", "DEEP_STRATEGY_REVIEW.md",
+             # §14.184/§14.185: retained controller audit basis at root by
+             # explicit task requirement; it is updated with P-01/P-14 status.
+             "CONTROLLER_AUDIT.md"}
 LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 SKIP_DIRS = {".git", "archive", "__pycache__", "dataset", "traces", "logs",
              "calibration", "sft_data", "experts", "mllm", "state_machine",

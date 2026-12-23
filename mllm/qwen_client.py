@@ -20,7 +20,9 @@ from transformers import Qwen2_5_VLForConditionalGeneration, AutoProcessor
 from .base import BaseMLLMClient
 from .message_builder import (
     FORENSIC_SYSTEM_PROMPT,
+    build_context_audit,
     build_messages,
+    build_messages_with_audit,
     collect_images,
 )
 from config import QWEN_MODEL_PATH
@@ -28,13 +30,24 @@ from utils.parser import Parser
 
 
 def with_image_marker(history: List[Dict[str, str]]) -> List[Dict[str, str]]:
-    """Guarantee the `<image>` marker the message builder keys on."""
+    """Guarantee the marker on the first *user* turn, never on an assistant.
+
+    §14.185: the old helper blindly prefixed ``history[0]``.  If a legacy
+    caller passed an assistant-first history, that added an image marker to
+    an assistant message (which build_messages never attaches) and masked the
+    real problem.  Only the first user turn is marked; histories without a
+    user turn are returned unchanged.
+    """
     if not history:
         return history
-    first = history[0]
-    if "<image>" in (first.get("value") or ""):
-        return history
-    return [{**first, "value": "<image>\n" + (first.get("value") or "")}] + list(history[1:])
+    for index, turn in enumerate(history):
+        if turn.get("from", "user") != "user":
+            continue
+        if "<image>" in (turn.get("value") or ""):
+            return history
+        marked = {**turn, "value": "<image>\n" + (turn.get("value") or "")}
+        return list(history[:index]) + [marked] + list(history[index + 1:])
+    return history
 
 
 
@@ -55,8 +68,13 @@ class QwenVLClient(BaseMLLMClient):
     """
 
     def __init__(self, max_retries: int = 2, system_prompt: str = None,
-                 adapter_path: str = None):
+                 adapter_path: str = None, request_mode: str = "deep"):
+        if request_mode not in ("fast", "deep"):
+            raise ValueError(
+                f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
         self._max_retries = max_retries
+        self._request_mode = request_mode
+        self._last_build_audit: Optional[dict] = None
         self._processor = None
         self._model = None
         self._loaded = False
@@ -72,6 +90,8 @@ class QwenVLClient(BaseMLLMClient):
         # 上一次 `_inference` 真正送进模型的文本与图像数（由子类填写）
         self.last_prompt_text: Optional[str] = None
         self.last_prompt_image_count = 0
+        self.last_input_stats: Optional[dict] = None
+        self.last_generation_stats: Optional[dict] = None
         # G2-d: optional prompt variant (the no-tool baseline uses its own)
         self._system_prompt = system_prompt
         # G4-g: optional LoRA adapter, so the four-arm comparison can measure a
@@ -190,10 +210,13 @@ class QwenVLClient(BaseMLLMClient):
         turn = self._call_index
 
         # Build Qwen-format messages from our conversation history
+        self._last_build_audit = None
         messages = self._build_messages(image_path, history)
+        base_audit = getattr(self, "_last_build_audit", None)
 
         # Generate with retry loop for format correction
         correction = None
+        temporary_feedback: List[str] = []
         raw_output = ""
         effective_output = ""
         self._last_attempt_valid = False
@@ -252,11 +275,23 @@ class QwenVLClient(BaseMLLMClient):
                 "prompt_text": self.last_prompt_text,
                 "prompt_sha256": _sha256(self.last_prompt_text),
                 "images_attached": self.last_prompt_image_count,
-                "input_stats": dict(self.last_input_stats or {}),
+                "input_stats": dict(getattr(self, "last_input_stats", None) or {}),
                 "generation_stats": gen_stats,
                 "messages_len": len(messages),
                 # 上一次尝试被拒后注入的纠正（第一次尝试为 None）
                 "correction_from_previous_attempt": correction,
+                "request_mode": self._request_mode,
+                "context_audit": build_context_audit(
+                    messages,
+                    request_mode=self._request_mode,
+                    base_audit=base_audit,
+                    model_turn=turn,
+                    attempt=attempt,
+                    protocol_mode=protocol_mode,
+                    prompt_text=self.last_prompt_text,
+                    input_stats=getattr(self, "last_input_stats", None),
+                    temporary_feedback=temporary_feedback,
+                ),
             }
             self._call_log.append(entry)
             self._last_attempt_valid = valid
@@ -301,6 +336,7 @@ class QwenVLClient(BaseMLLMClient):
                         f"必须包含 <call_*> 或 <verdict> 标签。]"
                     )
                 # Append correction as a user message
+                temporary_feedback.append(correction)
                 messages.append({
                     "role": "user",
                     "content": [{"type": "text", "text": correction}],
@@ -345,6 +381,7 @@ class QwenVLClient(BaseMLLMClient):
         self._last_repair = None
         self._last_effective_output = None
         self._last_raw_output = None
+        self._last_build_audit = None
 
     @property
     def name(self) -> str:
@@ -368,9 +405,16 @@ class QwenVLClient(BaseMLLMClient):
         history: List[Dict[str, str]],
     ) -> List[dict]:
         """Delegate to the shared, CPU-testable message builder (G1)."""
+        self._last_build_audit = None
         if self._system_prompt:
-            return build_messages(image_path, history, system_prompt=self._system_prompt)
-        return build_messages(image_path, history)
+            messages, audit = build_messages_with_audit(
+                image_path, history, system_prompt=self._system_prompt,
+                request_mode=self._request_mode)
+        else:
+            messages, audit = build_messages_with_audit(
+                image_path, history, request_mode=self._request_mode)
+        self._last_build_audit = audit
+        return messages
 
     def _inference(self, messages: List[dict]) -> str:
         """Run a single forward pass and decode the output."""
