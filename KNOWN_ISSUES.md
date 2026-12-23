@@ -1604,3 +1604,29 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 2. 状态提示修复建议保留（60图0/138冲突、行为/成本收益、低风险）；视觉规划模板应拆成单因素实验，评估保留观察顺序但限制全图框/视觉疑点与可靠性脱钩，再决定是否合并；不建议原样合并全部§14.181到main。
 3. 调查/裁决分离暂不优先：主动调查已显著改善但检测退化主要来自证据采纳/弃权；如后续需要可针对42例仅PROBE后首裁做最小提示单因素，不直接迁三阶段。
 4. 不开展SFT/新260/2000、不合并main，除非用户后续明确要求。
+
+
+## AV. §14.183 MLLM区域坐标XY/YX顺序离线审计与新增PIM 23图复核（2026-12-23，分支 `codex/deep-state-visual-order`，纯离线分析，未改运行时，未合并 main）
+
+> 本节完整问题清单：系统内部YX坐标链路已核对为一致（无重复交换/宽高错配），但模型自行视觉定位的首轮bbox存在局部XY倾向且有可量化后果；模型引用专家候选的PIM请求/最终suspicious_regions按YX逐位复制，不属于XY错位。新增PIM 23张（A0无→A2有）质量A0→A2局部16→7/弃权6→15/TP1→2/FP1→1，10张原正确Not tampered→Uncertain主因H4/B3/C2/F1；PIM价值有效9例、无效冗余5、干扰误导8、合理不确定1；优先修返回后证据理解/采纳/裁决与结案旧文覆盖，其次减少不必要PIM并统一坐标协议。本轮未改运行时/提示/阈值/模型配置、未重跑模型专家、未合并main。
+
+### AV.1 已确认/核清与稳定事实
+- **AV-1（系统内部坐标协议一致，已确认）**：`mllm/message_builder.py:152,255,545`（YX声明/示例）→`utils/parser.py:157,275`→`utils/coordinate_transformer.py:5,22,53`（height缩放y项/width缩放x项）→`state_machine/controller.py:4096-4109,4235,4259-4262`（crop仅诊断，专家整图）→`experts/trufor.py:601,802`/`experts/pim.py:231,347`→evidence token/`candidate_regions`→`scripts/eval200_14142_common.py:62,127`及可视化全YX；不存在系统内部重复交换或宽高混用。
+- **AV-2（Qwen本地资料无格式说明，已确认）**：模型snapshot README/chat_template/tokenizer_config/preprocessor_config/config/generation_config/tokenizer.json均无bbox/坐标/xmin/ymin等格式说明，仅有box_start 151648/box_end151649等special tokens；本地无示例；上游Qwen-VL常见XY为外部参考，非本地文件证据。
+- **AV-3（引用专家候选坐标YX自洽，已确认）**：A2 PIM请求带bbox4/24全部逐位复制TruFor c1(IoU1.0；交换后对候选均值≈.10；有GT2例mask .616/.042→0)；最终suspicious_regions17/17逐位复制专家候选(minIoU1.0；有GT11条mask IoU YX均值.603 vs交换.265，hit10 vs6)。这些引用框不是模型自行视觉定位，坐标顺序不应与自行框混为一谈。
+- **AV-4（离线产物/可复现，已确认）**：TruFor map按token raw_metric匹配60/60；PIM map按token map_stats+map_size匹配A2 24/24；其余36无PIM测量。脚本`scripts/analyze_coordinate_order_14183.py`/`scripts/analyze_pim_reviews_14183.py`纯CPU输出CSV/JSON/两HTML/46张离线图；两页23/23相对图片引用存在；提交`4a30f61c`；运行时diff为空。
+
+### AV.2 完整剩余问题清单
+- **AV-5（高：模型自行bbox XY倾向导致系统性错位，AT-6升级）**：A2 60图40条MLLM填写bbox中自行生成19（首轮planning具体14+全图4+跨轮自行TruFor重测1 9e37）；全图4/近似对称非全图6为歧义；9非歧义框中GT仅2（duck/sub19）全部强偏交换XY（mask IoU .005→.678、bbox .008→.831、hit0→2）；候选IoU .019→.266（XY胜6/YX2/平1）；TruFor区域mean .041→.242、high-frac .021→.232、可靠性mean .962→.920；全部10有GT自行框mask .414→.607（XY胜5/YX0/平5，hit7→9）。人工文字/画面19自行框偏XY7/偏YX1（eb016original横向字母带）/不可区分5/无方向2/全图4。强XY：duck、sub19、sub13、51724auth；其他弱/中：026original、SD15、9e37重测框。026edited、ostrich水印、sub04 `[0,0,500,500]`、sub18等近似对称单列。影响：首轮区域专家响应统计/疑点定位/可能后续PIM请求对象错误；因当前协议全YX无自动纠正。需修协议/adapter+提示/示例+测试，但不得用GT在线选优。
+- **AV-6（高：新增PIM23中10张Not tampered→Uncertain，AU-5/6聚焦）**：A0→A2新增PIM23：总体18→18、局部16→7、TP1→2、FP1→1、FN4→3、弃权6→15（未编辑2→12）、F1 .2857→.5000、overall abstain1→3、real_fp2→1；局部转移Not→Uncertain10、Uncertain→Tampered2（41587/67476edited正确纠正）、Tampered→Uncertain2（55762edited漏检降级+51724auth错误FP→Uncertain）、Not→Tampered1（Seedream dfe新增FP）、Uncertain→Not1（gecko original）、其余3 U→U、4 Not→Not。10张主因：H4（55762auth、sub15auth、sub04auth、sub19auth；首裁t2在PIM前已Uncertain而A0首裁Not tampered/sub04auth overall+local双退化）、B3（Midjourney303、0808、Firefly150f；TruFor低/中可靠+PIM非独立/阴性未用）、C2（67476auth、Midjourney_v7；PIM独立disjoint候选干扰）、F1（9e37最终verdict reasoning复述首裁“无任何局部编辑测量”、仅引probe，丢弃已测TruFor/PIM；synthesis虽提PIM .817仍Uncertain）；次因A5/B4/C2/G1（sub15auth）/H1/E1（9e37）/D1。10问逐图原话数值均在pim_review_14183.json/HTML。
+- **AV-7（高/中：PIM价值分化与干扰/FP，AU-7持续）**：23张人工价值：有效阳性2（41587、67476edited，均纠正为正确Tampered并命中GT）；有效阴性4（51724auth、55762auth、SD14、0808；仅SD14阴性被充分用于Not tampered）；有效空间复核3（55762edited、sub18auth、gecko original）；无效/冗余5（63067、Imagen4、sub15edited、gecko edited、9e37）；干扰/误导8（67476auth、sub04auth、sub19auth、Midjourney303、Firefly150f、Seedream6f2a、Seedream dfe、Midjourney_v7）；合理保留不确定1（sub15auth）。Seedream dfe PIM c1 .955（与TruFor c1 .719/rel.337 overlap IoU .412）被采纳为Tampered→新增局部FP（truth Not tampered）；55762edited同区overlap IoU .376却最终Uncertain→漏检降级。调用合理性合理18/部分合理3/不合理不必要2；返回后使用正确7/部分4/错误不足12。
+- **AV-8（中：不必要PIM调用/无bbox复核）**：23张PIM全部首裁后；22 post_verdict_autonomous+1 LC直接重测（51724auth）；首裁前调用0；请求bbox4/23（19全局；A2全部24中20无bbox），带bbox4/4复制TruFor c1；20/23无bbox使“请求区”统计缺失、全局候选解释弱。63067、Imagen4 planning自述“补测可能不改变结论/证据足够支持Not tampered，无需补测”却仍调用<call_pim>，属明确冗余；反例41587/67476edited证明PIM同区支持在必要候选上有效。
+- **AV-9（中：取消PIM6张反向对照复杂，不能简单开关）**：A0有→A2无6张局部正确1→3、TP1→0、FP1→1、abstain4→0、overall5→4。44747edited A0 PIM同区支持+强TruFor(.903/.814)正确Tampered；A2无PIM仍拒绝强TruFor→错误Not tampered（强onGT证据被自然解释否决）；0824 A0 Uncertain→A2 Fake/Tampered局部FP（无PIM时过度接受TruFor .832/.519）；51724edited A0 U→A2 Not tampered漏检；sub13auth/Glide/Wukong局部改善但Glide overall Fake→Uncertain。PIM调用/取消需配合返回后证据使用与采纳阈值规则。
+- **AV-10（中：abstention审计fallback与overall/local一致性缺口）**：多例abstention local为unknown/other fallback（55762auth、sub15auth、sub19auth、Midjourney303等）无法归因；sub04auth首裁仅PROBE低档却overall Uncertain与local联动错误；9e37最终reasoning与executed_order矛盾（含trufor/pim却称无局部测量）且仅引probe evidence_id。需补审计归因与最终文本-证据一致性校验。
+
+### AV.3 下一轮修改优先级（待用户审核，本轮不实施）
+1. **工程优先**：状态机/verdict规则区分unmeasured/measured_no_strong/measured_negative/unresolved_conflict；overall/local一致性断言；最终reasoning-evidence一致性校验（防9e37旧文覆盖）；PIM prior/independent/containment结构化结果接入裁决；abstention审计补全。保留§14.181动态状态/视觉顺序模板与§14.180覆盖检查，避免重复实现。
+2. **PIM返回使用**：prior候选PIM近零→显式阴性并降候选；disjoint且<PIM强档.90/无可靠性的独立候选不阻Not tampered；containment/overlap标同区非独立不双重计数；PIM alone强响应不单独升级Tampered（Seedream dfe反例）；保留41587/67476edited同区强支持采纳正例。
+3. **调用侧**：禁止planning自述无需补测仍调PIM（63067/Imagen4）；要求具体未决疑点；鼓励针对候选带bbox复核；保留明确边界候选的自主PIM复核。
+4. **坐标**：在adapter层统一XY或保持YX改提示/示例/测试，保留专家引用候选YX直传与candidate_reference标记；不得用GT在线选方向。
+5. **分层**：工程→提示→采纳→SFT；先离线重放60图既有trace，再经用户确认后小规模运行时验证；不合并main、不直接开展SFT/重跑专家。
