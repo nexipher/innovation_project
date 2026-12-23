@@ -1587,13 +1587,14 @@ class SessionQwen3VLClient(Qwen3VLClient):
     def __init__(self, backend: SharedBackend, *, system_prompt: Optional[str],
                  max_new_tokens: int, session_id: str,
                  temperature: float = 0.0, do_sample: bool = False,
-                 max_retries: int = 2):
+                 max_retries: int = 2, request_mode: str = "deep"):
         super().__init__(
             model_id=backend.model_id, revision=backend.revision,
             inference_mode=backend.inference_mode, dtype=backend.dtype_name,
             max_retries=max_retries, system_prompt=system_prompt,
             temperature=temperature, do_sample=do_sample,
-            max_new_tokens=max_new_tokens, local_files_only=True)
+            max_new_tokens=max_new_tokens, local_files_only=True,
+            request_mode=request_mode)
         self._backend = backend
         self._session_id = session_id
         self._loaded = True
@@ -1696,7 +1697,8 @@ def build_optimized_session(mode: str, backend: SharedBackend, experts: dict,
     max_new = 2048 if mode == "deep" else 1024
     client = SessionQwen3VLClient(
         backend, system_prompt=system_prompt, max_new_tokens=max_new,
-        session_id=session_id, temperature=0.0, do_sample=False)
+        session_id=session_id, temperature=0.0, do_sample=False,
+        request_mode=mode)
     fsm = ForensicStateMachine(
         client, experts, logger, request_mode=mode,
         capability_registry=load_registry(),

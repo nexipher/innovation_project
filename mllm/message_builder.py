@@ -38,7 +38,10 @@ model spends turns requesting tools the session will not serve.  The default
 policy reproduces the shipped all-tools prompt byte for byte.
 """
 
+import copy
+import hashlib
 import os
+import re
 from typing import Dict, Iterable, List, Optional
 
 from PIL import Image
@@ -983,6 +986,40 @@ quality, expert applicability and unresolved questions; not P(Real/Fake).)
 
 
 
+# ---------------------------------------------------------------------------
+# §14.185 unified initial user message and model-input context audit
+# ---------------------------------------------------------------------------
+# Shared definitions live in mllm.initial_context (stdlib-only) and are
+# re-exported here for existing callers/tests.
+from mllm.initial_context import (  # noqa: E402
+    DEEP_INITIAL_TASK,
+    FAST_INITIAL_TASK,
+    INITIAL_USER_TASKS,
+    ORIGINAL_IMAGE_MARKER,
+    artifact_audit_role,
+    build_initial_user_message,
+    initial_user_task,
+)
+
+
+def _artifact_fallback_identity(path: str) -> tuple:
+    """Best-effort (evidence_id, visible_path) for legacy histories.
+
+    Real filesystem paths are never returned; visible_path is constructed in
+    the existing anonymous evidence namespace.
+    """
+    name = str(path or "")
+    base = os.path.splitext(os.path.basename(name))[0]
+    m = re.search(r"(E-[A-Za-z0-9-]+)$", base)
+    evidence_id = m.group(1) if m else None
+    role = artifact_audit_role(name)
+    if evidence_id:
+        visible = f"evidence/{evidence_id}/{role}.png"
+    else:
+        visible = None
+    return evidence_id, visible
+
+
 def _load_image(path: str) -> Optional[Image.Image]:
     """Load an image; relative paths resolve against the project root."""
     try:
@@ -992,70 +1029,345 @@ def _load_image(path: str) -> Optional[Image.Image]:
         return None
 
 
-def build_messages(image_path: str, history: List[Dict[str, str]],
-                   system_prompt: str = FORENSIC_SYSTEM_PROMPT) -> List[dict]:
-    """
-    Convert internal conversation history into Qwen2.5-VL chat messages.
+def _load_image_status(path: str) -> tuple:
+    """Load through the existing helper and keep an explicit failure reason."""
+    image = _load_image(path)
+    if image is None:
+        return None, "image_load_failed"
+    return image, None
 
-    Args:
-        image_path: Path of the original image under analysis.
-        history: List of {"from": "user"|"gpt", "value": str, ...} turns.
-                 User turns may carry optional "image_paths" (region crops).
-        system_prompt: System prompt variant (forensic default or the no-tool
-                 baseline prompt used by the G2-d comparison).
 
-    Returns:
-        List of Qwen-style message dicts (role/content blocks).
+def _role_count(images: List[dict]) -> Dict[str, int]:
+    counts: Dict[str, int] = {}
+    for item in images:
+        role = str(item.get("role") or "artifact")
+        counts[role] = counts.get(role, 0) + 1
+    return counts
+
+
+def build_messages_with_audit(
+        image_path: str,
+        history: List[Dict[str, str]],
+        system_prompt: str = FORENSIC_SYSTEM_PROMPT,
+        request_mode: str = "deep",
+) -> tuple:
+    """Build messages plus a compact model-input audit record.
+
+    The original image is attached only to the FIRST user message, at most
+    once.  Assistant turns never receive images; later user turns receive only
+    their own ``image_paths`` artifacts (max 4, preserving order).  If history
+    is empty the unified mode-specific initial user message is used, matching
+    the controller's persistent conversation.
     """
+    if request_mode not in INITIAL_USER_TASKS:
+        raise ValueError(
+            f"request_mode must be 'fast' or 'deep', got {request_mode!r}")
+    effective_history = list(history or [])
+    synthetic_initial = not effective_history
+    if synthetic_initial:
+        effective_history = [build_initial_user_message(request_mode)]
+
     messages: List[dict] = [
         {"role": "system", "content": system_prompt},
     ]
+    expected_task = initial_user_task(request_mode)
+    audit_images: List[dict] = []
+    load_failures: List[dict] = []
+    first_user_seen = False
+    first_user_text = ""
+    original_expected = False
+    original_count = 0
+    original_error = None
+    original_message_index = None
+    original_history_turn = None
+    evidence_turn_counter = 0
 
-    for turn in history:
+    for hist_index, turn in enumerate(effective_history):
         role = turn.get("from", "user")
         value = turn.get("value", "")
 
         if role != "user":
+            # Assistant messages are always text-only; image metadata never
+            # leaks onto them even for legacy/odd histories.
             messages.append({"role": "assistant", "content": value})
             continue
 
+        is_first_user = not first_user_seen
+        first_user_seen = True
         content_blocks: List[dict] = []
+        message_index = len(messages)
+        has_marker = ORIGINAL_IMAGE_MARKER in str(value)
 
-        if "<image>" in value:
-            # Initial prompt: attach the original image, then any optional
-            # first-turn local views (only the input experiment sets these).
-            image = _load_image(image_path)
+        if is_first_user and has_marker:
+            original_expected = True
+            # Initial prompt: original image once, then optional first-turn
+            # local views (legacy input experiment only).
+            image, err = _load_image_status(image_path)
             if image is not None:
                 content_blocks.append({"type": "image", "image": image})
-            for region_path in list(turn.get("image_paths") or [])[:MAX_INITIAL_LOCAL_VIEWS]:
-                region = _load_image(region_path)
+                original_count += 1
+                original_message_index = message_index
+                original_history_turn = hist_index
+                audit_images.append({
+                    "role": "original",
+                    "source": None,
+                    "call_id": None,
+                    "evidence_id": None,
+                    "visible_path": "original_image",
+                    "message_index": message_index,
+                    "history_turn": hist_index,
+                    "evidence_turn": None,
+                    "model_turn": None,
+                })
+            else:
+                original_error = err or "image_load_failed"
+                load_failures.append({
+                    "role": "original",
+                    "source": None,
+                    "call_id": None,
+                    "evidence_id": None,
+                    "visible_path": "original_image",
+                    "message_index": message_index,
+                    "history_turn": hist_index,
+                    "stage": "original",
+                    "reason": original_error,
+                })
+            image_meta = turn.get("image_meta") or []
+            for idx, region_path in enumerate(
+                    list(turn.get("image_paths") or [])[:MAX_INITIAL_LOCAL_VIEWS]):
+                meta = image_meta[idx] if idx < len(image_meta) and isinstance(
+                    image_meta[idx], dict) else {}
+                region, err = _load_image_status(region_path)
+                role_name = artifact_audit_role(region_path, meta)
+                if role_name == "original":
+                    role_name = "original_crop"
                 if region is not None:
                     content_blocks.append({"type": "image", "image": region})
-            text = value.replace("<image>\n", "").replace("<image>", "")
+                    audit_images.append({
+                        "role": role_name,
+                        "source": meta.get("source"),
+                        "call_id": meta.get("call_id"),
+                        "evidence_id": meta.get("evidence_id"),
+                        "visible_path": meta.get("visible_path"),
+                        "message_index": message_index,
+                        "history_turn": hist_index,
+                        "evidence_turn": meta.get("evidence_turn"),
+                        "model_turn": meta.get("model_turn"),
+                    })
+                else:
+                    load_failures.append({
+                        "role": role_name,
+                        "source": meta.get("source"),
+                        "call_id": meta.get("call_id"),
+                        "evidence_id": meta.get("evidence_id"),
+                        "visible_path": meta.get("visible_path"),
+                        "message_index": message_index,
+                        "history_turn": hist_index,
+                        "stage": "initial_local_view",
+                        "reason": err or "image_load_failed",
+                    })
+            text = str(value).replace("<image>\n", "").replace("<image>", "")
+            first_user_text = text
         else:
-            text = value
-            # Diagnostic region crops attached to this turn (G1).
-            for region_path in list(turn.get("image_paths") or [])[:MAX_REGION_IMAGES_PER_TURN]:
-                image = _load_image(region_path)
-                if image is not None:
-                    content_blocks.append({"type": "image", "image": image})
+            text = str(value)
+            if is_first_user:
+                first_user_text = text
+            image_meta = turn.get("image_meta") or []
+            paths = list(turn.get("image_paths") or [])[:MAX_REGION_IMAGES_PER_TURN]
+            if paths:
+                evidence_turn_counter += 1
+            for idx, region_path in enumerate(paths):
+                meta = image_meta[idx] if idx < len(image_meta) and isinstance(
+                    image_meta[idx], dict) else {}
+                role_name = artifact_audit_role(region_path, meta)
+                if role_name == "original":
+                    role_name = "original_crop"
+                default_evidence_id, default_visible = _artifact_fallback_identity(
+                    region_path)
+                evidence_id = meta.get("evidence_id") or default_evidence_id
+                visible_path = meta.get("visible_path") or default_visible
+                region, err = _load_image_status(region_path)
+                if region is not None:
+                    content_blocks.append({"type": "image", "image": region})
+                    audit_images.append({
+                        "role": role_name,
+                        "source": meta.get("source"),
+                        "call_id": meta.get("call_id"),
+                        "evidence_id": evidence_id,
+                        "visible_path": visible_path,
+                        "message_index": message_index,
+                        "history_turn": hist_index,
+                        "evidence_turn": meta.get("evidence_turn") or evidence_turn_counter,
+                        "model_turn": meta.get("model_turn"),
+                    })
+                else:
+                    load_failures.append({
+                        "role": role_name,
+                        "source": meta.get("source"),
+                        "call_id": meta.get("call_id"),
+                        "evidence_id": evidence_id,
+                        "visible_path": visible_path,
+                        "message_index": message_index,
+                        "history_turn": hist_index,
+                        "evidence_turn": meta.get("evidence_turn") or evidence_turn_counter,
+                        "stage": "evidence_attachment",
+                        "reason": err or "image_load_failed",
+                    })
 
         content_blocks.append({"type": "text", "text": text})
         messages.append({"role": "user", "content": content_blocks})
 
-    if not history:
-        # First turn: original image + task instruction.
-        content_blocks: List[dict] = []
-        image = _load_image(image_path)
-        if image is not None:
-            content_blocks.append({"type": "image", "image": image})
-        content_blocks.append({"type": "text", "text": (
-            "请分析这张图像的真实性，并使用法证工具箱开展多轮质证。"
-            "首先输出 <planning> 标签，然后根据需要调用本会话提供的工具。"
-        )})
-        messages.append({"role": "user", "content": content_blocks})
+    expert_attachments = [
+        dict(item) for item in audit_images if item.get("role") != "original"]
+    image_roles = _role_count(audit_images)
+    image_roles.setdefault("original", 0)
+    audit = {
+        "schema": "model_input_context_audit/1",
+        "request_mode": request_mode,
+        "synthetic_initial_history": synthetic_initial,
+        "initial_user_task": expected_task,
+        "initial_user_message_present": bool(
+            effective_history
+            and effective_history[0].get("from", "user") == "user"),
+        "first_history_role": (effective_history[0].get("from", "user")
+                               if effective_history else None),
+        "first_user_message_chars": len(first_user_text),
+        "first_user_has_image_marker": bool(original_expected),
+        "initial_task_present": bool(
+            expected_task and expected_task in first_user_text),
+        "initial_task_matches_mode": bool(
+            expected_task and first_user_text.strip() == expected_task),
+        "original_image": {
+            "expected": bool(original_expected),
+            "loaded": original_count > 0,
+            "count": original_count,
+            "message_index": original_message_index,
+            "history_turn": original_history_turn,
+            "error": original_error,
+        },
+        "original_loaded": original_count > 0,
+        "original_count": original_count,
+        "original_occurrences": original_count,
+        "expert_attachments": expert_attachments,
+        "expert_attachment_count": len(expert_attachments),
+        "load_failures": load_failures,
+        "images_total": len(audit_images),
+        "images_in_messages": sum(
+            1 for message in messages if isinstance(message.get("content"), list)
+            for block in message["content"]
+            if isinstance(block, dict) and block.get("type") == "image"),
+        "image_roles": image_roles,
+        "image_order": [
+            {
+                "role": item.get("role"),
+                "source": item.get("source"),
+                "call_id": item.get("call_id"),
+                "evidence_id": item.get("evidence_id"),
+                "visible_path": item.get("visible_path"),
+                "message_index": item.get("message_index"),
+                "history_turn": item.get("history_turn"),
+                "evidence_turn": item.get("evidence_turn"),
+                "model_turn": item.get("model_turn"),
+            }
+            for item in audit_images
+        ],
+        "message_roles": [message.get("role") for message in messages],
+        "messages_len": len(messages),
+    }
+    return messages, audit
 
-    return messages
+
+def build_messages(image_path: str, history: List[Dict[str, str]],
+                   system_prompt: str = FORENSIC_SYSTEM_PROMPT,
+                   request_mode: str = "deep") -> List[dict]:
+    """Convert conversation history into model messages (legacy API).
+
+    §14.185: the original image is attached once, only to the first user
+    message, and the initial task comes from the single mode-specific source.
+    Use :func:`build_messages_with_audit` when the caller needs the structured
+    image-role / load-failure audit.
+    """
+    return build_messages_with_audit(
+        image_path, history, system_prompt=system_prompt,
+        request_mode=request_mode)[0]
+
+
+def build_context_audit(
+        messages: List[dict],
+        *,
+        request_mode: str = "deep",
+        base_audit: Optional[dict] = None,
+        model_turn: Optional[int] = None,
+        attempt: int = 0,
+        protocol_mode: str = "normal",
+        prompt_text: Optional[str] = None,
+        input_stats: Optional[dict] = None,
+        temporary_feedback: Optional[List[str]] = None,
+) -> dict:
+    """Attach per-attempt model-input audit fields to a client call log.
+
+    ``base_audit`` comes from build_messages_with_audit.  The actual messages
+    list is authoritative for role order, message count and total images
+    (client retries append temporary user feedback after the base history).
+    """
+    audit = copy.deepcopy(base_audit or {})
+    messages = list(messages or [])
+    actual_images = len(collect_images(messages))
+    base_images = audit.get("images_total")
+    if "images_total" not in audit or base_images is None:
+        audit["images_total"] = actual_images
+    audit["images_in_messages"] = actual_images
+    if base_images is not None and int(base_images) != actual_images:
+        audit["audit_consistency"] = {
+            "base_images": base_images,
+            "actual_images": actual_images,
+            "note": "actual messages contain a different image count than build audit",
+        }
+    audit.update({
+        "schema": "model_input_context_audit/1",
+        "request_mode": request_mode,
+        "model_turn": model_turn,
+        "attempt": int(attempt),
+        "protocol_mode": protocol_mode,
+        "messages_len": len(messages),
+        "message_roles": [m.get("role") for m in messages],
+        "temporary_feedback": list(temporary_feedback or []),
+        "temporary_feedback_count": len(temporary_feedback or []),
+        "prompt_chars": len(prompt_text or "") if prompt_text is not None else None,
+        "prompt_sha256": (
+            hashlib.sha256(prompt_text.encode("utf-8")).hexdigest()[:16]
+            if prompt_text else None),
+        "input_tokens": (input_stats or {}).get("input_tokens"),
+        "image_tokens": (input_stats or {}).get("image_tokens"),
+        "pil_images_attached": (input_stats or {}).get("pil_images_attached"),
+        "pixel_bytes": (input_stats or {}).get("pixel_bytes"),
+    })
+    if "initial_task_present" not in audit:
+        audit["initial_task_present"] = False
+    if "initial_task_matches_mode" not in audit:
+        audit["initial_task_matches_mode"] = False
+    if "original_image" not in audit:
+        audit["original_image"] = {
+            "expected": False, "loaded": False, "count": 0,
+            "message_index": None, "history_turn": None, "error": None,
+        }
+    if "original_loaded" not in audit:
+        audit["original_loaded"] = False
+    if "original_count" not in audit:
+        audit["original_count"] = 0
+    if "original_occurrences" not in audit:
+        audit["original_occurrences"] = 0
+    if "expert_attachments" not in audit:
+        audit["expert_attachments"] = []
+    if "expert_attachment_count" not in audit:
+        audit["expert_attachment_count"] = 0
+    if "load_failures" not in audit:
+        audit["load_failures"] = []
+    if "image_roles" not in audit:
+        audit["image_roles"] = {}
+    if "image_order" not in audit:
+        audit["image_order"] = []
+    return audit
 
 
 def build_independent_synthesis_messages(context_text: str,

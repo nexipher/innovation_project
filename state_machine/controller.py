@@ -31,6 +31,10 @@ from config import (
     TURN_COST_WEIGHT,
 )
 from experts.capabilities import CapabilityRegistry, load_registry
+from mllm.initial_context import (
+    artifact_audit_role,
+    build_initial_user_message,
+)
 from utils.image_utils import ImageUtils
 from utils.coordinate_transformer import CoordinateTransformer
 from utils.evidence_consistency import EvidenceConsistencyChecker
@@ -3583,16 +3587,20 @@ class ForensicStateMachine:
         h, w = ImageUtils.get_dimensions(img)
 
         # 2. Initialise SFT session
+        initial_user_message = build_initial_user_message(self._request_mode)
         self._logger.init_sft_session(
             image_path=image_path,
             ground_truth=ground_truth,
             image_size=(h, w),
             mock_mode=getattr(self._mllm, "mode", ""),
             request_mode=self._request_mode,
+            initial_user_message=initial_user_message,
         )
 
-        # 3. Build initial conversation (system prompt guides SOP behaviour)
-        conversation: List[Dict[str, str]] = []
+        # 3. Build initial conversation: the single persistent initial user
+        # turn (original-image marker + mode-specific task) stays first for
+        # the whole session, matching what build_messages sends every call.
+        conversation: List[Dict[str, str]] = [dict(initial_user_message)]
 
         # 4. Main loop — observable counters (plan.md §4.8 G1)
         model_turn_count = 0
@@ -4660,6 +4668,31 @@ class ForensicStateMachine:
                     self._logger.add_evidence(evidence_token)
                     last_evidence_source = expert_result.source
 
+                    # §14.185: keep safe role/source/evidence metadata for each
+                    # delivered attachment so model-input audit attributes
+                    # every expert image to the correct expert and evidence
+                    # turn.  No real filesystem path is stored here.
+                    image_meta_for_delivery = []
+                    if artifact_rels:
+                        visible_by_actual = {
+                            str(item.get("actual")): item.get("visible")
+                            for item in (evidence_token.get(
+                                "artifact_display_map") or [])
+                            if isinstance(item, dict)
+                        }
+                        for rel in artifact_rels:
+                            visible = visible_by_actual.get(str(rel))
+                            image_meta_for_delivery.append({
+                                "role": artifact_audit_role(
+                                    visible or str(rel)),
+                                "source": expert_result.source,
+                                "call_id": self._tool_id(expert_result.source),
+                                "evidence_id": evidence_id,
+                                "visible_path": visible,
+                                "evidence_turn": len(evidence_chain),
+                                "model_turn": model_turn_count,
+                            })
+
                     # Surface to the model according to the injection mode
                     # (G2-d experiment axis: text channel vs visual channel).
                     if self._evidence_injection == "none":
@@ -4687,11 +4720,14 @@ class ForensicStateMachine:
                             f"请结合图像自行判断。]"
                         )
                         self._logger.add_conversation_turn(
-                            "user", marker, image_paths=artifact_rels
+                            "user", marker, image_paths=artifact_rels,
+                            image_meta=image_meta_for_delivery or None,
                         )
                         conversation.append({
                             "from": "user", "value": marker,
                             "image_paths": artifact_rels,
+                            **({"image_meta": image_meta_for_delivery}
+                               if image_meta_for_delivery else {}),
                         })
                     else:  # "text+image" (default) —— 同样只投递精简包
                         evidence_json = EvidenceTokenizer.to_json(
@@ -4699,12 +4735,15 @@ class ForensicStateMachine:
                                 evidence_token,
                                 request_mode=self._request_mode))
                         self._logger.add_conversation_turn(
-                            "user", evidence_json, image_paths=artifact_rels or None
+                            "user", evidence_json, image_paths=artifact_rels or None,
+                            image_meta=image_meta_for_delivery or None,
                         )
                         conversation.append({
                             "from": "user",
                             "value": evidence_json,
                             **({"image_paths": artifact_rels} if artifact_rels else {}),
+                            **({"image_meta": image_meta_for_delivery}
+                               if image_meta_for_delivery else {}),
                         })
                         # §4.17: the state, restated after every measurement.
                         # The token stays above; this line is what stops the
@@ -7167,6 +7206,9 @@ class ForensicStateMachine:
             # 模型侧的原始记录：每次调用的提示原文与统计、被格式校验拒掉的尝试、
             # 以及初始 system prompt 原文。客户端不支持就写空——空即"未记录"。
             model_log=self._model_log(),
+            # §14.185: the controller conversation is the single source saved
+            # as the trace's conversations field (including initial user turn).
+            conversation=conversation,
         )
         sft_path = self._logger.save_sft()
 
@@ -7887,10 +7929,38 @@ class ForensicStateMachine:
         calls = getattr(self._mllm, "call_log", None)
         prompt = getattr(self._mllm, "system_prompt_record", None)
         report_calls = getattr(self._mllm, "report_log", None)
+        call_entries = list(calls() or []) if callable(calls) else []
         log = {
-            "model_calls": list(calls() or []) if callable(calls) else [],
+            "model_calls": call_entries,
             "system_prompt": (prompt() or {}) if callable(prompt) else {},
         }
+        # §14.185 compact context-audit summary for quick trace checks while
+        # keeping the full per-call context_audit inside model_calls.
+        audits = [entry.get("context_audit") for entry in call_entries
+                  if isinstance(entry, dict)
+                  and isinstance(entry.get("context_audit"), dict)]
+        if audits:
+            log["context_audit_summary"] = {
+                "schema": "model_input_context_audit_summary/1",
+                "calls": len(audits),
+                "all_calls_initial_task_present": all(
+                    bool(a.get("initial_task_present")) for a in audits),
+                "all_calls_initial_task_matches_mode": all(
+                    bool(a.get("initial_task_matches_mode")) for a in audits),
+                "all_calls_original_loaded": all(
+                    bool(a.get("original_loaded")) for a in audits),
+                "all_calls_original_count_one": all(
+                    int(a.get("original_count") or 0) == 1 for a in audits),
+                "all_calls_no_load_failures": all(
+                    not (a.get("load_failures") or []) for a in audits),
+                "original_counts": [int(a.get("original_count") or 0)
+                                    for a in audits],
+                "expert_attachment_counts": [
+                    int(a.get("expert_attachment_count") or 0)
+                    for a in audits],
+                "images_total": [int(a.get("images_total") or 0)
+                                 for a in audits],
+            }
         if callable(report_calls):
             log["independent_synthesis_calls"] = [
                 dict(entry) for entry in (report_calls() or [])]
