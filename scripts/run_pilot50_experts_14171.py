@@ -29,6 +29,10 @@ from eval200_14142_common import (  # noqa: E402
 from state_machine.candidate_regions import build_candidates  # noqa: E402
 from state_machine.candidate_policy import candidate_strength_assessment  # noqa: E402
 from utils.score_semantics import raw_score_band  # noqa: E402
+from utils.eval_batch_records import (  # noqa: E402
+    DEFAULT_REUSE_SOURCE, batch_record_counts, merge_batch_records,
+    write_records_aligned,
+)
 
 
 
@@ -154,7 +158,6 @@ def run_probe(samples, images, out: Path, probe_cache_path: Path | None):
     load_s = round(time.perf_counter() - t_load, 3)
     probe_cache = _load_probe_cache(probe_cache_path)
     records = []
-    (out / "records.jsonl").write_text("", encoding="utf-8")
     for index, sample in enumerate(samples, 1):
         sid = sample["sample_id"]
         image = images[sid]
@@ -202,7 +205,6 @@ def run_trufor(samples, images, out: Path, cache: Path):
     from experts.trufor import TruForExpert
     trufor = TruForExpert(device="cuda")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "records.jsonl").write_text("", encoding="utf-8")
     # Batch inference in one subprocess for this batch of 25 (same cache format
     # as per-image analyze_many/_score; one real forward per image).
     t0 = time.perf_counter()
@@ -285,7 +287,6 @@ def run_pim(samples, images, out: Path, cache: Path):
     from experts.pim import PIMExpert
     pim = PIMExpert(device="cuda")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "records.jsonl").write_text("", encoding="utf-8")
     records = []
     t_all0 = time.perf_counter()
     for index, sample in enumerate(samples, 1):
@@ -372,6 +373,8 @@ def main() -> int:
                     help="ignore existing records.jsonl and re-run this batch")
     ap.add_argument("--schema", default="pilot50_expert_run_14171/1",
                     help="run_meta schema label for this evaluation run")
+    ap.add_argument("--reuse-source", default=DEFAULT_REUSE_SOURCE,
+                    help="provenance label for pre-existing reused records")
     args = ap.parse_args()
     cache = setup_runtime_env(args.cache_dir)
     payload = _read_json(args.samples)
@@ -388,6 +391,11 @@ def main() -> int:
                 q.unlink()
     existing = {r["sample_id"]: r for r in _read_jsonl(records_path)}
     pending = [s for s in samples if s["sample_id"] not in existing]
+    reused_preview = [s["sample_id"] for s in samples if s["sample_id"] in existing]
+    if reused_preview:
+        print(f"[reuse {args.group}] {len(reused_preview)} existing record(s) "
+              f"preserved: {','.join(reused_preview)} source={args.reuse_source}",
+              flush=True)
     images = {}
     failures = []
     for s in pending:
@@ -417,11 +425,10 @@ def main() -> int:
             pass
     else:
         new_records, timings = [], {"skipped_existing": len(existing)}
-    all_records = [existing.get(s["sample_id"]) or next(
-        r for r in new_records if r["sample_id"] == s["sample_id"])
-        for s in samples if (s["sample_id"] in existing or any(
-            r["sample_id"] == s["sample_id"] for r in new_records))]
-    _write_json(out / "records.json", all_records)
+    all_records, reused_ids = merge_batch_records(
+        samples, existing, new_records, reuse_source=args.reuse_source)
+    write_records_aligned(out, all_records)
+    counts = batch_record_counts(all_records, reused_ids)
     _write_json(out / "failures.json", failures)
     _write_json(out / "run_meta.json", {
         "schema": args.schema,
@@ -430,6 +437,10 @@ def main() -> int:
         "n_requested": len(samples),
         "n_records": len(all_records),
         "n_resumed": len(samples) - len(pending),
+        "n_new_inferred": counts["n_new_inferred"],
+        "n_reused": counts["n_reused"],
+        "reused_sample_ids": counts["reused_sample_ids"],
+        "reuse_source": args.reuse_source if reused_ids else None,
         "n_failed": len(failures),
         "started_at": started_at,
         "finished_at": datetime.now().isoformat(timespec="seconds"),
@@ -446,9 +457,13 @@ def main() -> int:
     _write_json(out / "batch_done.json", {
         "group": args.group, "n_records": len(all_records),
         "n_requested": len(samples), "done": len(all_records) == len(samples),
+        "n_new_inferred": counts["n_new_inferred"],
+        "n_reused": counts["n_reused"],
+        "reused_sample_ids": counts["reused_sample_ids"],
         "finished_at": datetime.now().isoformat(timespec="seconds"),
     })
     print(f"done {args.group}: {len(all_records)}/{len(samples)} "
+          f"new={counts['n_new_inferred']} reused={counts['n_reused']} "
           f"failures={len(failures)}", flush=True)
     return 0 if len(all_records) == len(samples) and not failures else 1
 

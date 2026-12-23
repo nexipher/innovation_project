@@ -29,6 +29,7 @@ from mllm.perf_profile import GpuSampler, PerfCollector, perf_env_info  # noqa: 
 from mllm.runtime_profiles import (  # noqa: E402
     PROFILES, RUNNER_PROFILES, apply_profile_to_namespace, get_profile,
 )
+from utils.eval_batch_records import write_records_aligned  # noqa: E402
 
 BASELINE_CACHE = Path(
     "/root/autodl-tmp/innovation_project_baseline60/sft_data/"
@@ -287,8 +288,7 @@ def run_baseline(args, samples, out: Path, collector: PerfCollector):
         finally:
             if args.release_mode == "per_sample":
                 _release()
-    (out / "records.json").write_text(
-        json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_records_aligned(out, records)
     _write_json(out / "failures.json", failures)
     return records, failures, fsm
 
@@ -403,8 +403,7 @@ def run_optimized(args, samples, out: Path, collector: PerfCollector):
         backend.close()
     backend_summary = backend.stats()
     records = [r for r in records if r is not None]
-    (out / "records.json").write_text(
-        json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_records_aligned(out, records)
     _write_json(out / "failures.json", failures)
     _write_json(out / "backend_stats.json", backend_summary)
     return records, failures, backend_summary

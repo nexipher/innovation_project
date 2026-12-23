@@ -30,6 +30,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from eval200_14142_common import env_info, image_hash, setup_runtime_env  # noqa: E402
 from state_machine.candidate_regions import build_candidates  # noqa: E402
+from utils.eval_batch_records import (  # noqa: E402
+    DEFAULT_REUSE_SOURCE, batch_record_counts, merge_batch_records,
+    write_records_aligned,
+)
 
 EXP = ROOT / "sft_data/catnet_pilot50_14172_20261222"
 DEFAULT_REPO = Path("/root/autodl-tmp/third_party/CAT-Net")
@@ -208,6 +212,11 @@ def run_batch(args) -> int:
                 q.unlink()
     existing = {r["sample_id"]: r for r in _read_jsonl(records_path)}
     pending = [s for s in samples if s["sample_id"] not in existing]
+    reused_preview = [s["sample_id"] for s in samples if s["sample_id"] in existing]
+    if reused_preview:
+        print(f"[CAT-Net reuse] {len(reused_preview)} existing record(s) "
+              f"preserved: {','.join(reused_preview)} source={args.reuse_source}",
+              flush=True)
     failures = []
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -395,14 +404,10 @@ def run_batch(args) -> int:
         timings.update(ckpt_info)
     else:
         timings = {"skipped_existing": len(existing)}
-    all_records = [existing.get(s["sample_id"]) or next(
-        r for r in new_records if r["sample_id"] == s["sample_id"])
-        for s in samples if (s["sample_id"] in existing or any(
-            r["sample_id"] == s["sample_id"] for r in new_records))]
-    # order by manifest order
-    order_map = {s["sample_id"]: s.get("order") for s in samples}
-    all_records.sort(key=lambda r: order_map.get(r["sample_id"], 10**9))
-    _write_json(out / "records.json", all_records)
+    all_records, reused_ids = merge_batch_records(
+        samples, existing, new_records, reuse_source=args.reuse_source)
+    write_records_aligned(out, all_records)
+    counts = batch_record_counts(all_records, reused_ids)
     _write_json(out / "failures.json", failures)
     gpu_summary = gpu_finish() if gpu_finish else None
     run_meta = {
@@ -412,6 +417,10 @@ def run_batch(args) -> int:
         "n_requested": len(samples),
         "n_records": len(all_records),
         "n_resumed": len(samples) - len(pending),
+        "n_new_inferred": counts["n_new_inferred"],
+        "n_reused": counts["n_reused"],
+        "reused_sample_ids": counts["reused_sample_ids"],
+        "reuse_source": args.reuse_source if reused_ids else None,
         "n_failed": len(failures),
         "started_at": started_at,
         "finished_at": datetime.now().isoformat(timespec="seconds"),
@@ -440,9 +449,21 @@ def run_batch(args) -> int:
         "group": "F_catnet", "n_records": len(all_records),
         "n_requested": len(samples),
         "done": len(all_records) == len(samples),
+        "n_new_inferred": counts["n_new_inferred"],
+        "n_reused": counts["n_reused"],
+        "reused_sample_ids": counts["reused_sample_ids"],
         "finished_at": datetime.now().isoformat(timespec="seconds"),
     })
-    print(f"done CAT-Net: {len(all_records)}/{len(samples)} failures={len(failures)}", flush=True)
+    with (out / "progress.txt").open("a", encoding="utf-8") as fh:
+        if reused_ids:
+            fh.write(f"[CAT-Net reuse] reused={len(reused_ids)} "
+                     f"source={args.reuse_source} ids={','.join(reused_ids)}\n")
+        fh.write(f"done CAT-Net: {len(all_records)}/{len(samples)} "
+                 f"new={counts['n_new_inferred']} reused={counts['n_reused']} "
+                 f"failures={len(failures)}\n")
+    print(f"done CAT-Net: {len(all_records)}/{len(samples)} "
+          f"new={counts['n_new_inferred']} reused={counts['n_reused']} "
+          f"failures={len(failures)}", flush=True)
     return 0 if len(all_records) == len(samples) and not failures else 1
 
 
@@ -458,6 +479,8 @@ def main() -> int:
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--image-root", type=Path, default=None)
     ap.add_argument("--schema", default="pilot50_catnet_run_14172/1")
+    ap.add_argument("--reuse-source", default=DEFAULT_REUSE_SOURCE,
+                    help="provenance label for pre-existing reused records")
     ap.add_argument("--no-gpu-monitor", action="store_true")
     args = ap.parse_args()
     args.gpu_monitor = not args.no_gpu_monitor
