@@ -7306,6 +7306,7 @@ class ForensicStateMachine:
         token_relations = [
             rel for rel in (token.get("candidate_spatial_relations") or [])
             if isinstance(rel, dict)]
+        has_cross_expert_context = bool(token_relations or cross_experts)
         top_id = top.get("candidate_id")
         top_relations = [
             rel for rel in token_relations
@@ -7361,6 +7362,8 @@ class ForensicStateMachine:
                     if cid:
                         seen_other.add(key)
                     other_own.append((other_tool, item))
+            has_cross_expert_context = (
+                has_cross_expert_context or bool(other_own))
             if top_relations:
                 if other_own:
                     by_tool = {}
@@ -7590,6 +7593,16 @@ class ForensicStateMachine:
                     f"bbox={actual.get('bbox_normalized_1000')}，"
                     f"peak={actual.get('peak_response')}。")
 
+        if has_cross_expert_context:
+            _pc_spatial_tail = (
+                "PIM 未在原请求区域复现异常或未形成合并同区支持，只表示缺少"
+                "第二位专家按现有合并规则的同区支持，不能据此直接否定 TruFor "
+                "的独立证据；若实际响应掩码存在空间包含/部分重合，必须按 "
+                "spatial_relation 事实描述，不能写成“PIM 未在该区域响应”。")
+        else:
+            _pc_spatial_tail = (
+                "PIM 未在原请求区域复现异常，只表示缺少第二位专家的同区支持，"
+                "不能据此直接否定 TruFor 的独立证据。")
         parts.append(
             "分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合"
             "原图和具体反证作出，不能把分档当作标签。"
@@ -7602,10 +7615,7 @@ class ForensicStateMachine:
             "异常证据，结合响应区域、空间分布、原图内容及其他可见证据，可独立"
             "支持 Tampered，不要求必须双专家确认。TruFor 与 PIM 在同一区域"
             "都提供有效自有响应时，可相互印证；不同区域的响应必须分别评价，"
-            "不得写成同区互证或同区共同增强。PIM 未在原请求区域复现异常或未形成"
-            "合并同区支持，只表示缺少第二位专家按现有合并规则的同区支持，不能据此"
-            "直接否定 TruFor 的独立证据；若实际响应掩码存在空间包含/部分重合，"
-            "必须按 spatial_relation 事实描述，不能写成“PIM 未在该区域响应”。"
+            "不得写成同区互证或同区共同增强。" + _pc_spatial_tail +
             "非强候选仍可结合其他有效证据支持 Tampered，但须说明具体依据；"
             "没有找到自然结构解释本身不能把弱证据升级为强证据。TruFor 图级"
             "分数偏低时，仍要检查具体候选的响应位置、同区可靠性和原图内容。"

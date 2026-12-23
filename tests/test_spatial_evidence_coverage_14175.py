@@ -493,3 +493,18 @@ def test_independent_candidate_legacy_list_carries_actual_containment_semantics(
     assert "在其他位置发现独立热点" not in joined
     assert "空间包含" in joined
     assert "不能写成已合并或同一编辑事实确认" in joined
+
+
+def test_single_first_local_note_keeps_original_pre_fix_tail():
+    tru, pim, rels = _containment_tokens()
+    fsm = object.__new__(ForensicStateMachine)
+    fsm._call_by_source = {"trufor_expert": "trufor", "pim_expert": "pim"}
+    fsm._capabilities = {}
+    fsm._tool_id = lambda source: fsm._call_by_source.get(source, source)
+    fsm._capability_key = lambda source: "local_manipulation"
+    note = ForensicStateMachine._deep_local_evidence_note(
+        fsm, [tru], "trufor_expert")["note"]
+    assert ("PIM 未在原请求区域复现异常，只表示缺少第二位专家的同区支持，"
+            "不能据此直接否定 TruFor 的独立证据。") in note
+    assert "未形成合并同区支持" not in note
+    assert "必须按 spatial_relation 事实描述" not in note

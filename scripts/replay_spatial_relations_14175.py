@@ -438,7 +438,8 @@ def main() -> int:
     # 1) all-80 scan: candidate equivalence, relation categories, historical
     scan_rows = []
     equivalence_counts = Counter()
-    relation_type_candidates = Counter()
+    relation_type_samples = Counter()
+    relation_pair_counts = Counter()
     for t in truth:
         sid = t["sample_id"]
         if sid not in lookup:
@@ -463,7 +464,9 @@ def main() -> int:
         rels = step2["spatial_relations"]
         rtypes = [r["spatial_relation"] for r in rels]
         for rt in set(rtypes):
-            relation_type_candidates[rt] += 1
+            relation_type_samples[rt] += 1
+        for rt in rtypes:
+            relation_pair_counts[rt] += 1
         hist = _hist_tokens(trace) if trace else {}
         scan_rows.append({
             "sample_id": sid, "dataset": t.get("dataset"),
@@ -501,7 +504,9 @@ def main() -> int:
     _write_json(out / "all80_spatial_summary.json", {
         "n": len(scan_rows),
         "equivalence_true_counts": dict(equivalence_counts),
-        "relation_type_candidate_counts": dict(relation_type_candidates),
+        "relation_type_sample_counts": dict(relation_type_samples),
+        "relation_pair_counts": dict(relation_pair_counts),
+        "relation_pairs_total": sum(relation_pair_counts.values()),
         "selected": selected,
         "historical_trace_coverage": sum(1 for r in scan_rows
                                           if r["historical_local_tokens"]),
@@ -642,7 +647,9 @@ def main() -> int:
             (r["equivalence_historical_step1"] in (True, None))
             and (r["equivalence_historical_step2"] in (True, None))
             for r in scan_rows),
-        "relation_counts_all80": dict(relation_type_candidates),
+        "relation_counts_all80": dict(relation_type_samples),
+        "relation_pair_counts": dict(relation_pair_counts),
+        "relation_pairs_total": sum(relation_pair_counts.values()),
     }, ensure_ascii=False, indent=2))
     return 0
 
