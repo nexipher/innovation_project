@@ -72,6 +72,12 @@ from utils.certainty import (
     certainty_note,
 )
 from state_machine.evidence_tokenizer import EvidenceTokenizer
+from state_machine.investigation_state import (
+    InvestigationStateError,
+    InvestigationTracker,
+    derive_tool_views,
+    trim_snapshot_for_trace,
+)
 from state_machine.synthesis_report import (
     SYNTHESIS_CONTEXT_VERSION,
     SYNTHESIS_MAX_NEW_TOKENS,
@@ -3502,6 +3508,160 @@ class ForensicStateMachine:
         """The model-facing call ID for an expert source name."""
         return self._call_by_source.get(source_name, source_name)
 
+    # ------------------------------------------------------------------
+    # Unified investigation-state runtime wiring (§14.188)
+    # ------------------------------------------------------------------
+
+    def _new_session_tracker(self) -> InvestigationTracker:
+        """Create the per-session tracker from actual served experts."""
+        return InvestigationTracker(
+            self._capabilities, dict(self._expert_by_call), turn=0)
+
+    def _update_tracker_context(
+        self,
+        tracker: InvestigationTracker,
+        *,
+        turn: int,
+        phase: str = "investigation",
+        tools_allowed: bool = True,
+        allowed_tools: Optional[List[str]] = None,
+        forced_closure: bool = False,
+        budget_exhausted: bool = False,
+        model_turn_count: int = 0,
+        expert_call_count: int = 0,
+        review_protocol_mode: Optional[str] = None,
+        retest_allowed: bool = False,
+        restriction_reason: Optional[str] = None,
+        forcing_reason: Optional[str] = None,
+    ) -> dict:
+        """Push the controller's actual permission/budget facts into the tracker.
+
+        The tracker remains the single measurement-state source; this context
+        only explains why a remaining tool is or is not immediately callable.
+        """
+        if allowed_tools is None:
+            if tools_allowed:
+                allowed_tools = list(self._expert_by_call)
+            else:
+                allowed_tools = []
+        model_remaining = max(0, int(MAX_MODEL_TURNS) - int(model_turn_count))
+        expert_remaining = max(0, int(MAX_EXPERT_CALLS) - int(expert_call_count))
+        budget_now = bool(
+            budget_exhausted or model_turn_count >= MAX_MODEL_TURNS
+            or expert_call_count >= MAX_EXPERT_CALLS)
+        return tracker.update_execution_context(
+            request_mode=self._request_mode,
+            phase=phase,
+            tools_allowed=bool(tools_allowed and self._allow_exploration),
+            allowed_tools=list(allowed_tools),
+            forced_closure=bool(forced_closure),
+            expert_calls_used=int(expert_call_count),
+            expert_calls_limit=int(MAX_EXPERT_CALLS),
+            expert_calls_remaining=expert_remaining,
+            model_turns_used=int(model_turn_count),
+            model_turns_limit=int(MAX_MODEL_TURNS),
+            model_turns_remaining=model_remaining,
+            budget_exhausted=budget_now,
+            retest_allowed=bool(retest_allowed),
+            review_protocol_mode=review_protocol_mode,
+            restriction_reason=restriction_reason,
+            forcing_reason=forcing_reason,
+        )
+
+    def _sync_tracker_views(
+        self,
+        tracker: InvestigationTracker,
+        measured_sources: Dict[str, str],
+        failed_sources: set,
+        *,
+        evidence_chain: Optional[List[dict]] = None,
+    ) -> dict:
+        """Refresh the compatibility measured/failed views from the tracker."""
+        snapshot = tracker.snapshot(
+            evidence_chain=evidence_chain,
+            include_history=True,
+        )
+        views = derive_tool_views(snapshot)
+        # Legacy/untracked sources (custom old sessions) keep their prior view
+        # rather than silently disappearing from tool_status/state notes.
+        tracked_served = set(views.get("served_sources") or [])
+        for source in list(measured_sources):
+            if source not in tracked_served:
+                views["measured_sources"].setdefault(
+                    source, measured_sources[source])
+        for source in list(failed_sources):
+            if source not in tracked_served:
+                views["failed_sources"].add(source)
+        measured_sources.clear()
+        measured_sources.update(views["measured_sources"])
+        failed_sources.clear()
+        failed_sources.update(views["failed_sources"])
+        return views
+
+    def _state_snapshot_record(
+        self,
+        tracker: InvestigationTracker,
+        *,
+        turn: int,
+        label: str,
+        phase: str = "investigation",
+        evidence_chain: Optional[List[dict]] = None,
+        measured_sources: Optional[Dict[str, str]] = None,
+        failed_sources: Optional[set] = None,
+        extra: Optional[dict] = None,
+    ) -> dict:
+        """Compact per-turn/final snapshot traceable to tracker event seq."""
+        snap = tracker.snapshot(
+            turn=turn,
+            evidence_chain=evidence_chain,
+            measured_sources=measured_sources,
+            failed_sources=failed_sources,
+            include_history=True,
+        )
+        history = snap.get("history") or []
+        last_event = copy.deepcopy(history[-1]) if history else {}
+        compact = trim_snapshot_for_trace(snap)
+        compact["event_seq"] = snap.get("event_seq")
+        compact["last_event_type"] = last_event.get("event")
+        compact["last_event_seq"] = last_event.get("seq")
+        record = {
+            "label": label,
+            "turn": int(turn),
+            "phase": phase,
+            "event_seq": snap.get("event_seq"),
+            "last_event_type": last_event.get("event"),
+            "snapshot": compact,
+        }
+        if extra:
+            record.update(copy.deepcopy(extra))
+        return record
+
+    def _record_unexecuted_requests(
+        self,
+        tracker: InvestigationTracker,
+        calls,
+        *,
+        reason: str,
+        turn: int,
+        request_status: str = "unexecuted",
+    ) -> None:
+        """Record parsed-but-not-executed calls without counting evidence."""
+        for item in calls or []:
+            if isinstance(item, (list, tuple)) and item:
+                name = item[0]
+                bbox = item[1] if len(item) > 1 else None
+            elif isinstance(item, dict):
+                name = item.get("tool") or item.get("name")
+                bbox = item.get("bbox")
+            else:
+                name, bbox = item, None
+            if not name:
+                continue
+            tracker.record_request_not_executed(
+                name, request_status=request_status, reason=reason,
+                turn=turn, requested_bbox=bbox,
+            )
+
     def _capability_key(self, source_name: str) -> Optional[str]:
         binding = self._capabilities.binding_for_source(source_name)
         return binding.capability if binding else None
@@ -3634,6 +3794,26 @@ class ForensicStateMachine:
         # and the review counters can distinguish "still callable" from
         # "attempted and failed".
         failed_sources: set = set()
+        # §14.188: one InvestigationTracker per session; it is the runtime
+        # measurement-state source.  The measured/failed containers above are
+        # compatibility/derived views refreshed from its snapshots.
+        investigation_tracker = self._new_session_tracker()
+        self._update_tracker_context(
+            investigation_tracker, turn=0, phase="investigation",
+            tools_allowed=self._allow_exploration,
+            allowed_tools=(list(self._expert_by_call)
+                           if self._allow_exploration else []),
+            model_turn_count=0, expert_call_count=0,
+        )
+        investigation_state_snapshots: List[dict] = [
+            self._state_snapshot_record(
+                investigation_tracker, turn=0, label="session_start",
+                phase="investigation",
+                evidence_chain=evidence_chain,
+                measured_sources=measured_sources,
+                failed_sources=failed_sources,
+            )
+        ]
         # Closing-gap corrections; each substantive issue is fed back once per evidence state.
         preclose_checks: List[dict] = []
         # Fixed fast-mode Real review: a low whole-image score cannot answer
@@ -3745,6 +3925,64 @@ class ForensicStateMachine:
             status_rewrite_pending = False
             model_turn_count += 1
             raw_from_model = raw_output
+            # §14.188: the unified snapshot knows the actual turn phase and
+            # remaining permissions before any tool response is surfaced.
+            review_final_mode_now = bool(
+                active_review_permission is not None
+                and active_review_permission.get("protocol_mode") == "final")
+            tools_allowed_now = bool(
+                self._allow_exploration
+                and turn_protocol_mode == "normal"
+                and not verdict_validation_pending
+                and not review_final_mode_now
+                and not status_rewrite_pending)
+            if (active_review_permission is not None
+                    and turn_protocol_mode == "normal"):
+                allowed_tools_now = list(
+                    active_review_permission.get("allowed_tools") or [])
+            elif tools_allowed_now:
+                allowed_tools_now = list(self._expert_by_call)
+            else:
+                allowed_tools_now = []
+            self._update_tracker_context(
+                investigation_tracker, turn=model_turn_count,
+                phase=("formal_verdict"
+                       if turn_protocol_mode == "final"
+                       else "investigation"),
+                tools_allowed=tools_allowed_now,
+                allowed_tools=allowed_tools_now,
+                forced_closure=(not tools_allowed_now),
+                model_turn_count=model_turn_count,
+                expert_call_count=expert_call_count,
+                review_protocol_mode=turn_protocol_mode,
+                retest_allowed=bool(
+                    active_review_permission is not None
+                    and active_review_permission.get("permission", {}).get(
+                        "retest_allowed")),
+                restriction_reason=(
+                    (active_review_permission.get("permission") or {}).get(
+                        "reason")
+                    if active_review_permission is not None
+                    else ("verdict_only_turn" if not tools_allowed_now
+                          else None)),
+                forcing_reason=(
+                    "verdict_validation_pending"
+                    if verdict_validation_pending else
+                    "status_rewrite_pending" if status_rewrite_pending
+                    else "final_permission" if review_final_mode_now
+                    else None),
+            )
+            investigation_state_snapshots.append(
+                self._state_snapshot_record(
+                    investigation_tracker, turn=model_turn_count,
+                    label="turn_start", phase=turn_protocol_mode,
+                    evidence_chain=evidence_chain,
+                    measured_sources=measured_sources,
+                    failed_sources=failed_sources,
+                    extra={
+                        "protocol_mode": turn_protocol_mode,
+                        "tools_allowed": tools_allowed_now,
+                    }))
 
             # §14.163: deterministic structural repair fallback (real Qwen/
             # vLLM clients already repair inside generate(); this covers
@@ -4004,6 +4242,18 @@ class ForensicStateMachine:
                     "validation_correction_accepts_verdict_only"
                     if verdict_validation_pending
                     else "review_final_permission_accepts_verdict_only")
+                self._record_unexecuted_requests(
+                    investigation_tracker, calls, reason=reason,
+                    turn=model_turn_count, request_status="refused")
+                investigation_state_snapshots.append(
+                    self._state_snapshot_record(
+                        investigation_tracker, turn=model_turn_count,
+                        label="after_tool_call_refused",
+                        phase="formal_verdict",
+                        evidence_chain=evidence_chain,
+                        measured_sources=measured_sources,
+                        failed_sources=failed_sources,
+                        extra={"reason": reason}))
                 if verdict_validation_pending:
                     refused_names = [name for name, _bbox in calls]
                     verdict_validation_corrected_calls_requested.extend(
@@ -4083,6 +4333,19 @@ class ForensicStateMachine:
             if final_call_refusal:
                 # Only retained above for the final refusal audit/note; never
                 # execute an illegal final-mode tool call.
+                self._record_unexecuted_requests(
+                    investigation_tracker, calls,
+                    reason="final_mode_tool_call_refused",
+                    turn=model_turn_count, request_status="refused")
+                investigation_state_snapshots.append(
+                    self._state_snapshot_record(
+                        investigation_tracker, turn=model_turn_count,
+                        label="after_tool_call_refused",
+                        phase="formal_verdict",
+                        evidence_chain=evidence_chain,
+                        measured_sources=measured_sources,
+                        failed_sources=failed_sources,
+                        extra={"reason": "final_mode_tool_call_refused"}))
                 calls = []
 
             turn_calls_executed = True
@@ -4125,6 +4388,19 @@ class ForensicStateMachine:
                         # 于是"会话没有这个工具"与"模型没调用它"在 trace 里长得一样，
                         # 而模型会一直重试同一个不存在的工具直到预算耗尽。
                         unavailable_tool_calls.append(expert_name)
+                        investigation_tracker.record_request_not_executed(
+                            expert_name, request_status="unavailable",
+                            reason="tool_unavailable_not_served",
+                            turn=model_turn_count, requested_bbox=rel_bbox)
+                        investigation_state_snapshots.append(
+                            self._state_snapshot_record(
+                                investigation_tracker, turn=model_turn_count,
+                                label="after_unavailable_request",
+                                phase="investigation",
+                                evidence_chain=evidence_chain,
+                                measured_sources=measured_sources,
+                                failed_sources=failed_sources,
+                                extra={"tool": expert_name}))
                         turn_calls_executed = False
                         turn_signature_parts.append(("unavailable", expert_name))
                         available = ", ".join(sorted(self._expert_by_call)) or "（无）"
@@ -4150,6 +4426,23 @@ class ForensicStateMachine:
                     # buys measurements, not repetitions).
                     if source_name in measured_sources:
                         skipped_duplicate_calls += 1
+                        investigation_tracker.record_duplicate_skipped(
+                            source_name,
+                            prior_evidence_id=measured_sources[source_name],
+                            expert=source_name, turn=model_turn_count,
+                            requested_bbox=rel_bbox)
+                        self._sync_tracker_views(
+                            investigation_tracker, measured_sources,
+                            failed_sources, evidence_chain=evidence_chain)
+                        investigation_state_snapshots.append(
+                            self._state_snapshot_record(
+                                investigation_tracker, turn=model_turn_count,
+                                label="after_duplicate_skipped",
+                                phase="investigation",
+                                evidence_chain=evidence_chain,
+                                measured_sources=measured_sources,
+                                failed_sources=failed_sources,
+                                extra={"tool": source_name}))
                         turn_calls_executed = False
                         # A repeat request is an action that produced nothing;
                         # the loop guard must see it as one (the bbox differs,
@@ -4185,7 +4478,6 @@ class ForensicStateMachine:
                         failure_kind = getattr(exc, "failure_kind", "execution_error")
                         failed_tool_calls.append(f"{source_name}: "
                                                  f"{type(exc).__name__}: {exc}")
-                        failed_sources.add(source_name)
                         turn_calls_executed = False
                         turn_signature_parts.append(("failed", source_name))
                         evidence_chain.append({
@@ -4201,6 +4493,23 @@ class ForensicStateMachine:
                             "model_delivered": "slim",
                         })
                         self._logger.add_evidence(evidence_chain[-1])
+                        investigation_tracker.record_failure(
+                            source_name, failure_kind=failure_kind,
+                            reason=f"{type(exc).__name__}: {exc}",
+                            expert=source_name, turn=model_turn_count)
+                        self._sync_tracker_views(
+                            investigation_tracker, measured_sources,
+                            failed_sources, evidence_chain=evidence_chain)
+                        investigation_state_snapshots.append(
+                            self._state_snapshot_record(
+                                investigation_tracker, turn=model_turn_count,
+                                label="after_failure",
+                                phase="investigation",
+                                evidence_chain=evidence_chain,
+                                measured_sources=measured_sources,
+                                failed_sources=failed_sources,
+                                extra={"tool": source_name,
+                                       "failure_kind": failure_kind}))
                         notice = (
                             f"[System: 工具 `{self._tool_id(source_name)}` 执行失败"
                             f"（{type(exc).__name__}）。"
@@ -4220,7 +4529,8 @@ class ForensicStateMachine:
                             evidence_chain, list(self._experts), measured_sources,
                             tool_names=self._call_by_source,
                             registry=self._capabilities,
-                            request_mode=self._request_mode)
+                            request_mode=self._request_mode,
+                            tracker=investigation_tracker)
                         self._logger.add_system_message(state_note)
                         conversation.append({"from": "user", "value": state_note})
                         continue
@@ -4285,6 +4595,23 @@ class ForensicStateMachine:
                     evidence_id = evidence_token["evidence_id"]
                     if evidence_id in seen_evidence_ids:
                         suppressed_duplicate_count += 1
+                        investigation_tracker.record_duplicate_skipped(
+                            expert_result.source,
+                            prior_evidence_id=evidence_id,
+                            expert=expert_result.source,
+                            turn=model_turn_count,
+                            reason="duplicate_evidence_id_ignored",
+                            requested_bbox=rel_bbox)
+                        investigation_state_snapshots.append(
+                            self._state_snapshot_record(
+                                investigation_tracker, turn=model_turn_count,
+                                label="after_duplicate_evidence_ignored",
+                                phase="investigation",
+                                evidence_chain=evidence_chain,
+                                measured_sources=measured_sources,
+                                failed_sources=failed_sources,
+                                extra={"tool": expert_result.source,
+                                       "evidence_id": evidence_id}))
                         # The call still has to be answered.  Swallowing it
                         # silently left the model's turn dangling in the
                         # session log and taught it that a call may be
@@ -4666,6 +4993,27 @@ class ForensicStateMachine:
                     # Record (always — the chain is the audit source of truth)
                     evidence_chain.append(evidence_token)
                     self._logger.add_evidence(evidence_token)
+                    # The token is now complete (candidates/PIM region views
+                    # attached); record the single authoritative measurement.
+                    investigation_tracker.record_measurement(
+                        expert_result.source, evidence_id=evidence_id,
+                        expert=expert_result.source, token=evidence_token,
+                        turn=model_turn_count)
+                    self._sync_tracker_views(
+                        investigation_tracker, measured_sources,
+                        failed_sources, evidence_chain=evidence_chain)
+                    investigation_state_snapshots.append(
+                        self._state_snapshot_record(
+                            investigation_tracker, turn=model_turn_count,
+                            label="after_measurement",
+                            phase="investigation",
+                            evidence_chain=evidence_chain,
+                            measured_sources=measured_sources,
+                            failed_sources=failed_sources,
+                            extra={"tool": expert_result.source,
+                                   "evidence_id": evidence_id,
+                                   "capability": self._capability_key(
+                                       expert_result.source)}))
                     last_evidence_source = expert_result.source
 
                     # §14.185: keep safe role/source/evidence metadata for each
@@ -4753,7 +5101,8 @@ class ForensicStateMachine:
                             evidence_chain, list(self._experts), measured_sources,
                             tool_names=self._call_by_source,
                             registry=self._capabilities,
-                            request_mode=self._request_mode)
+                            request_mode=self._request_mode,
+                            tracker=investigation_tracker)
                         self._logger.add_conversation_turn("user", state_note)
                         conversation.append({"from": "user", "value": state_note})
                         hint = evidence_token.get("candidate_followup_hint")
@@ -5082,10 +5431,17 @@ class ForensicStateMachine:
                 review_notes = []
                 review_entries = []
                 evidence_key = _last_check_evidence_key(evidence_chain)
+                # §14.188: every closing check below reads this same tracker
+                # snapshot/derived view; trigger/dedupe/permission/budget rules
+                # stay exactly as they were.
+                check_views = self._sync_tracker_views(
+                    investigation_tracker, measured_sources, failed_sources,
+                    evidence_chain=evidence_chain)
+                unused_sources_now = set(
+                    check_views.get("unused_sources") or [])
                 callable_sources_now = [
                     source for source in self._experts
-                    if source not in measured_sources
-                    and source not in failed_sources]
+                    if source in unused_sources_now]
                 callable_tool_ids_now = [
                     self._tool_id(source) for source in callable_sources_now]
                 callable_local_tool_ids_now = [
@@ -5111,8 +5467,8 @@ class ForensicStateMachine:
                     candidate_tool_names = dict(self._call_by_source)
                     untried_now = [
                         source for source in (list(self._experts))
-                        if source not in measured_sources
-                        and source not in failed_sources]
+                        if source in set(
+                            check_views.get("unused_sources") or [])]
                     gap = _closing_consistency_gap(
                         raw_output, candidate_verdict, untried_now,
                         {source: self._capability_key(source)
@@ -5291,8 +5647,8 @@ class ForensicStateMachine:
                         source for source in self._capabilities.sources_for(
                             "local_manipulation")
                         if source in self._experts
-                        and source not in measured_sources
-                        and source not in failed_sources]
+                        and source in set(
+                            check_views.get("unused_sources") or [])]
                     if local_callable:
                         whole_tools = [self._tool_id(token.get("source"))
                                        for token in evidence_chain
@@ -5415,7 +5771,8 @@ class ForensicStateMachine:
                         candidate_verdict or {}, raw_output, evidence_chain,
                         list(self._experts),
                         registry=self._capabilities,
-                        overall_schema=True)
+                        overall_schema=True,
+                        tool_state=check_views)
                     if (HALTING_POLICY == "v3" and accepted
                         and self._request_mode == "deep") else []
                 )
@@ -5764,6 +6121,37 @@ class ForensicStateMachine:
                         "audit_round": audit_round,
                         "review_entries": audit_round["review_entries"],
                     }
+                    permission_allows_tools = bool(
+                        permission.get("protocol_mode") == "normal"
+                        and permission.get("retest_allowed"))
+                    self._update_tracker_context(
+                        investigation_tracker, turn=model_turn_count,
+                        phase=("investigation"
+                               if permission.get("protocol_mode") == "normal"
+                               else "formal_verdict"),
+                        tools_allowed=permission_allows_tools,
+                        allowed_tools=(list(permission.get("allowed_tools") or [])
+                                       if permission_allows_tools else []),
+                        forced_closure=not permission_allows_tools,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count,
+                        review_protocol_mode=permission.get("protocol_mode"),
+                        retest_allowed=bool(permission.get("retest_allowed")),
+                        restriction_reason=permission.get("reason"),
+                        forcing_reason=(
+                            None if permission_allows_tools
+                            else permission.get("reason")))
+                    investigation_state_snapshots.append(
+                        self._state_snapshot_record(
+                            investigation_tracker, turn=model_turn_count,
+                            label="after_review_permission",
+                            phase=str(permission.get("protocol_mode")),
+                            evidence_chain=evidence_chain,
+                            measured_sources=measured_sources,
+                            failed_sources=failed_sources,
+                            extra={
+                                "permission": copy.deepcopy(permission),
+                            }))
                     self._logger.add_system_message(feedback_note)
                     conversation.append({"from": "user", "value": feedback_note})
                     previous_action = None
@@ -5827,6 +6215,14 @@ class ForensicStateMachine:
                 else:
                     note = self._conclusion_note(
                         decision, ledger, turns_without_new_evidence)
+                    self._update_tracker_context(
+                        investigation_tracker, turn=model_turn_count,
+                        phase="formal_verdict", tools_allowed=False,
+                        allowed_tools=[], forced_closure=True,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count,
+                        restriction_reason="forced_closing_turn",
+                        forcing_reason="halting_policy_closing_turn")
                     final_output = self._request_conclusion(
                         image_path, conversation, note
                     )
@@ -5838,6 +6234,22 @@ class ForensicStateMachine:
                     # any call written here is recorded as unexecuted.
                     adopted_calls = [name for name, _ in Parser.executable_calls(final_output, self._known_parser_tools)]
                     adopted_calls_executed = False
+                    self._record_unexecuted_requests(
+                        investigation_tracker,
+                        Parser.executable_calls(
+                            final_output, self._known_parser_tools),
+                        reason="closing_turn_call_not_executed",
+                        turn=model_turn_count)
+                    investigation_state_snapshots.append(
+                        self._state_snapshot_record(
+                            investigation_tracker, turn=model_turn_count,
+                            label="after_forced_closing_turn",
+                            phase="formal_verdict",
+                            evidence_chain=evidence_chain,
+                            measured_sources=measured_sources,
+                            failed_sources=failed_sources,
+                            extra={"forced_conclusion_turns":
+                                   forced_conclusion_turns}))
                 ledger_findings = ledger.findings(final_output)
                 # §4.17 R5: only *defects* are corrected automatically.  A
                 # candidate finding (a direction read out of a near-chance
@@ -5892,6 +6304,14 @@ class ForensicStateMachine:
                             _structured_region_correction(
                                 structured_region_findings))
                     correction = "\n".join(correction_parts)
+                    self._update_tracker_context(
+                        investigation_tracker, turn=model_turn_count,
+                        phase="formal_verdict", tools_allowed=False,
+                        allowed_tools=[], forced_closure=True,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count,
+                        restriction_reason="evidence_correction_verdict_only",
+                        forcing_reason="evidence_check_correction")
                     corrected = self._request_conclusion(
                         image_path, conversation, correction)
                     model_turn_count += 1
@@ -5907,6 +6327,20 @@ class ForensicStateMachine:
                             region_candidates, evidence_chain))
                     corrected_calls = Parser.executable_calls(
                         corrected, self._known_parser_tools)
+                    self._record_unexecuted_requests(
+                        investigation_tracker, corrected_calls,
+                        reason="evidence_correction_call_not_executed",
+                        turn=model_turn_count)
+                    investigation_state_snapshots.append(
+                        self._state_snapshot_record(
+                            investigation_tracker, turn=model_turn_count,
+                            label="after_evidence_correction",
+                            phase="formal_verdict",
+                            evidence_chain=evidence_chain,
+                            measured_sources=measured_sources,
+                            failed_sources=failed_sources,
+                            extra={"corrected_calls_requested": [
+                                name for name, _bbox in corrected_calls]}))
                     correction_incomplete = None
                     if not corrected_verdict.get("verdict"):
                         correction_incomplete = (
@@ -6172,7 +6606,8 @@ class ForensicStateMachine:
                         model_candidate, final_output, evidence_chain,
                         list(self._experts),
                         registry=self._capabilities,
-                        overall_schema=True)
+                        overall_schema=True,
+                        tool_state=check_views)
                     remaining_actionable = actionable_coverage(
                         final_coverage_issues)
                     if coverage_check_sent:
@@ -6231,8 +6666,13 @@ class ForensicStateMachine:
                 if (isinstance(model_primary, list)
                         and all(isinstance(item, str) for item in model_primary)):
                     joint_fields["primary_evidence"] = list(model_primary)
+                frozen_tool_snapshot = investigation_tracker.snapshot(
+                    turn=model_turn_count, evidence_chain=evidence_chain,
+                    measured_sources=measured_sources,
+                    failed_sources=failed_sources, include_history=False)
                 tool_status = self._tool_status(
-                    evidence_chain, measured_sources, failed_sources)
+                    evidence_chain, measured_sources, failed_sources,
+                    tracker_snapshot=frozen_tool_snapshot)
                 measured_tools = [item["tool"] for item in
                                   tool_status["measured"]]
                 report_text = model_candidate.get("report") or (
@@ -6407,11 +6847,36 @@ class ForensicStateMachine:
                         "[System: 取证资源（Budget）已耗尽或信息增益收敛，"
                         "请立即基于已获取的全部证据撰写最终报告并输出 <verdict>。]"
                     )
+                    self._update_tracker_context(
+                        investigation_tracker, turn=model_turn_count,
+                        phase="formal_verdict", tools_allowed=False,
+                        allowed_tools=[], forced_closure=True,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count,
+                        restriction_reason="budget_or_gain_forced_conclusion",
+                        forcing_reason=str(reason))
                     final_output = self._request_conclusion(
                         image_path, conversation, budget_msg
                     )
                     model_turn_count += 1
                     forced_conclusion_turns += 1
+                    self._record_unexecuted_requests(
+                        investigation_tracker,
+                        Parser.executable_calls(
+                            final_output, self._known_parser_tools),
+                        reason="forced_conclusion_call_not_executed",
+                        turn=model_turn_count)
+                    investigation_state_snapshots.append(
+                        self._state_snapshot_record(
+                            investigation_tracker, turn=model_turn_count,
+                            label="after_forced_conclusion",
+                            phase="formal_verdict",
+                            evidence_chain=evidence_chain,
+                            measured_sources=measured_sources,
+                            failed_sources=failed_sources,
+                            extra={"halting_reason": reason,
+                                   "forced_conclusion_turns":
+                                   forced_conclusion_turns}))
                     final_verdict = Parser.parse_verdict(final_output) or {
                         "verdict": "Uncertain",
                         **({"certainty": None,
@@ -6430,11 +6895,36 @@ class ForensicStateMachine:
                         "[System: 法证证据出现强冲突（疑罪从无 — Conflict Halting），"
                         "请进行双向反思并输出 Uncertain 置信度校准结论。]"
                     )
+                    self._update_tracker_context(
+                        investigation_tracker, turn=model_turn_count,
+                        phase="formal_verdict", tools_allowed=False,
+                        allowed_tools=[], forced_closure=True,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count,
+                        restriction_reason="conflict_forced_conclusion",
+                        forcing_reason=str(reason))
                     final_output = self._request_conclusion(
                         image_path, conversation, conflict_msg
                     )
                     model_turn_count += 1
                     forced_conclusion_turns += 1
+                    self._record_unexecuted_requests(
+                        investigation_tracker,
+                        Parser.executable_calls(
+                            final_output, self._known_parser_tools),
+                        reason="forced_conclusion_call_not_executed",
+                        turn=model_turn_count)
+                    investigation_state_snapshots.append(
+                        self._state_snapshot_record(
+                            investigation_tracker, turn=model_turn_count,
+                            label="after_forced_conclusion",
+                            phase="formal_verdict",
+                            evidence_chain=evidence_chain,
+                            measured_sources=measured_sources,
+                            failed_sources=failed_sources,
+                            extra={"halting_reason": reason,
+                                   "forced_conclusion_turns":
+                                   forced_conclusion_turns}))
                     final_verdict = Parser.parse_verdict(final_output) or {
                         "verdict": "Uncertain",
                         **({"certainty": None,
@@ -6592,6 +7082,14 @@ class ForensicStateMachine:
                 extra_final_only=True,
                 other_feedback=verdict_validation_merged_other_feedback)
             verdict_validation_feedback = feedback
+            self._update_tracker_context(
+                investigation_tracker, turn=model_turn_count,
+                phase="formal_verdict", tools_allowed=False,
+                allowed_tools=[], forced_closure=True,
+                model_turn_count=model_turn_count,
+                expert_call_count=expert_call_count,
+                restriction_reason="extra_final_only_correction",
+                forcing_reason=verdict_validation_extra_trigger_reason)
             corrected_output = self._request_conclusion(
                 image_path, conversation, feedback, protocol_mode="final")
             model_turn_count += 1
@@ -6604,6 +7102,23 @@ class ForensicStateMachine:
             if corrected_call_names:
                 verdict_validation_corrected_calls_requested.extend(
                     corrected_call_names)
+            self._record_unexecuted_requests(
+                investigation_tracker, corrected_calls,
+                reason="extra_final_correction_call_not_executed",
+                turn=model_turn_count, request_status="refused")
+            investigation_state_snapshots.append(
+                self._state_snapshot_record(
+                    investigation_tracker, turn=model_turn_count,
+                    label="after_extra_final_only",
+                    phase="formal_verdict",
+                    evidence_chain=evidence_chain,
+                    measured_sources=measured_sources,
+                    failed_sources=failed_sources,
+                    extra={
+                        "extra_final_only_turn_count":
+                            verdict_validation_extra_turn_count,
+                        "corrected_calls_requested": list(corrected_call_names),
+                    }))
             corrected_fields, corrected_joint_issues = extract_overall(
                 corrected_candidate,
                 evidence_ids=[token.get("evidence_id")
@@ -6660,7 +7175,13 @@ class ForensicStateMachine:
                     corrected_candidate, corrected_label)
                 final_verdict["certainty"] = cert_value
                 tool_status_now = self._tool_status(
-                    evidence_chain, measured_sources, failed_sources)
+                    evidence_chain, measured_sources, failed_sources,
+                    tracker_snapshot=investigation_tracker.snapshot(
+                        turn=model_turn_count,
+                        evidence_chain=evidence_chain,
+                        measured_sources=measured_sources,
+                        failed_sources=failed_sources,
+                        include_history=False))
                 measured_tools_now = [
                     item["tool"] for item in tool_status_now["measured"]]
                 corrected_report = corrected_candidate.get("report") or ""
@@ -6684,10 +7205,14 @@ class ForensicStateMachine:
                 final_joint_issues.extend(
                     f"certainty: {problem}"
                     for problem in cert_issues_after)
+                corrected_views = derive_tool_views(
+                    investigation_tracker.snapshot(
+                        include_history=False, turn=model_turn_count,
+                        evidence_chain=evidence_chain))
                 cov_issues_new = coverage_issues(
                     corrected_candidate, corrected_output, evidence_chain,
                     list(self._experts), registry=self._capabilities,
-                    overall_schema=True)
+                    overall_schema=True, tool_state=corrected_views)
                 cov_actionable_new = actionable_coverage(cov_issues_new)
                 final_joint_issues.extend(
                     f"coverage: {issue.get('code')}: {issue.get('message')}"
@@ -6899,6 +7424,109 @@ class ForensicStateMachine:
         if self._request_mode == "deep" and isinstance(final_verdict, dict):
             final_verdict = finalise_overall_truth(final_verdict)
 
+        # §14.188: freeze the authoritative investigation state after all
+        # closures (including the one extra final-only correction) and before
+        # records/synthesis read it.  Measurement status is never changed by a
+        # verdict; termination/budget/closure are recorded separately.
+        _fv_for_state = final_verdict if isinstance(final_verdict, dict) else {}
+        _final_validation = (_fv_for_state.get("verdict_validation") or {})
+        _validation_budget = any(
+            isinstance(chk, dict) and chk.get("reason") == "budget_exhausted"
+            for chk in (_final_validation.get("checks") or []))
+        _last_check_unresolved_final = (
+            _fv_for_state.get("last_check_unresolved") or [])
+        _last_check_budget = any(
+            isinstance(item, dict) and item.get("reason") == "budget_exhausted"
+            for item in _last_check_unresolved_final)
+        _extra_trigger_reason = (
+            (_final_validation.get("extra_final_only") or {}).get(
+                "trigger_reason")
+            if isinstance(_final_validation.get("extra_final_only"), dict)
+            else None)
+        budget_exhausted_final = bool(
+            halting_reason == "budget_exhausted"
+            or _validation_budget or _last_check_budget
+            or _extra_trigger_reason
+            == "normal_turn_budget_exhausted_label_conflict")
+        format_failure_final = bool(
+            _fv_for_state.get("verdict_status") == "no_parseable_conclusion"
+            or _fv_for_state.get("verdict_validation_failed")
+            or halting_reason in ("format_failure", "loop_protection"))
+        extra_final_used = bool(verdict_validation_extra_turn_count)
+        if extra_final_used and forced_conclusion_turns > 0:
+            closure_kind_final = "extra_final_only_after_forced_closure"
+        elif extra_final_used:
+            closure_kind_final = "extra_final_only"
+        elif forced_conclusion_turns > 0:
+            closure_kind_final = "forced_conclusion"
+        else:
+            closure_kind_final = "normal"
+        self._update_tracker_context(
+            investigation_tracker, turn=model_turn_count,
+            phase="finished", tools_allowed=False,
+            allowed_tools=[], forced_closure=True,
+            budget_exhausted=budget_exhausted_final,
+            model_turn_count=model_turn_count,
+            expert_call_count=expert_call_count,
+            restriction_reason="session_terminated",
+            forcing_reason=closure_kind_final)
+        investigation_tracker.record_termination(
+            halting_reason or None,
+            turn=model_turn_count,
+            verdict_status=_fv_for_state.get("verdict_status"),
+            format_failure=format_failure_final,
+            budget_exhausted=budget_exhausted_final,
+            details={
+                "protocol_violations": protocol_violations,
+                "format_failure_turns": format_failure_turns,
+                "invalid_action_turns": invalid_action_turns,
+                "verdict_validation_failed": bool(
+                    _fv_for_state.get("verdict_validation_failed")),
+                "forced_conclusion_turns": int(forced_conclusion_turns),
+                "extra_final_only_used": extra_final_used,
+                "model_turn_count": int(model_turn_count),
+                "max_model_turns": int(MAX_MODEL_TURNS),
+                "expert_call_count": int(expert_call_count),
+                "max_expert_calls": int(MAX_EXPERT_CALLS),
+            },
+            closure_kind=closure_kind_final,
+            forced_conclusion_turns=int(forced_conclusion_turns),
+            extra_final_only=extra_final_used,
+        )
+        final_investigation_snapshot = investigation_tracker.snapshot(
+            budget_exhausted=budget_exhausted_final,
+            termination_reason=halting_reason or None,
+            turn=model_turn_count,
+            evidence_chain=evidence_chain,
+            measured_sources=measured_sources,
+            failed_sources=failed_sources,
+            include_history=True,
+        )
+        final_investigation_snapshot["frozen"] = True
+        final_investigation_snapshot["capture_source"] = (
+            "runtime_controller_investigation_tracker")
+        final_investigation_snapshot["closure_kind"] = closure_kind_final
+        final_investigation_snapshot["consistency"] = (
+            investigation_tracker.reconcile(
+                evidence_chain=evidence_chain,
+                measured_sources=measured_sources,
+                failed_sources=failed_sources))
+        investigation_state_snapshots.append(
+            self._state_snapshot_record(
+                investigation_tracker, turn=model_turn_count,
+                label="final_frozen", phase="finished",
+                evidence_chain=evidence_chain,
+                measured_sources=measured_sources,
+                failed_sources=failed_sources,
+                extra={
+                    "closure_kind": closure_kind_final,
+                    "budget_exhausted": budget_exhausted_final,
+                }))
+        if isinstance(final_verdict, dict) and "tool_status" in final_verdict:
+            final_verdict["tool_status"] = self._tool_status(
+                evidence_chain, measured_sources, failed_sources,
+                tracker_snapshot=final_investigation_snapshot)
+
         # §14.136 independent read-only candidate/review audit.  It reads
         # already collected evidence/review/round records only and never
         # changes model input, closing rules, permissions or final labels.
@@ -6979,7 +7607,8 @@ class ForensicStateMachine:
                 time.perf_counter() - run_started, 3)
             synthesis_record, synthesis_text = self._run_independent_synthesis(
                 image_path, final_output, final_verdict, evidence_chain,
-                measured_sources, failed_sources, halting_reason)
+                measured_sources, failed_sources, halting_reason,
+                investigation_snapshot=final_investigation_snapshot)
             total_elapsed_s = round(time.perf_counter() - run_started, 3)
             synthesis_elapsed_s = float(
                 synthesis_record.get("elapsed_s") or 0.0)
@@ -7092,6 +7721,11 @@ class ForensicStateMachine:
                     "last_check_unresolved") or [],
                 "verdict_validation_failed": bool(
                     (final_verdict or {}).get("verdict_validation_failed")),
+                "forced_conclusion_turns": int(forced_conclusion_turns),
+                "extra_final_only_used": bool(
+                    verdict_validation_extra_turn_count),
+                "closure_kind": closure_kind_final,
+                "budget_exhausted": bool(budget_exhausted_final),
             }
             investigation_audit = build_session_investigation_audit(
                 conversation=conversation,
@@ -7110,6 +7744,8 @@ class ForensicStateMachine:
                 invalid_action_turns=invalid_action_turns,
                 failed_tool_calls=list(failed_tool_calls),
                 metadata=_audit_metadata,
+                runtime_investigation_state=final_investigation_snapshot,
+                runtime_events=investigation_tracker.audit_trail(),
             )
         except Exception as exc:  # noqa: BLE001
             # Audit must never fail or alter a session.  Audit fields are kept
@@ -7190,6 +7826,19 @@ class ForensicStateMachine:
             counters["candidate_adoption_audit"] = audit_payload
             counters["review_action_permission_audit"] = final_verdict.get(
                 "review_action_permission_audit")
+        counters["investigation_state_snapshots"] = copy.deepcopy(
+            investigation_state_snapshots)
+        counters["investigation_state_runtime"] = {
+            "schema": "investigation_state_runtime/1",
+            "source": "runtime_controller_investigation_tracker",
+            "frozen": True,
+            "turn": int(model_turn_count),
+            "event_seq": final_investigation_snapshot.get("event_seq"),
+            "closure_kind": closure_kind_final,
+            "budget_exhausted": bool(budget_exhausted_final),
+            "consistency": copy.deepcopy(
+                final_investigation_snapshot.get("consistency")),
+        }
         if investigation_audit is not None:
             counters["investigation_audit_schema"] = investigation_audit.get(
                 "schema")
@@ -7969,8 +8618,14 @@ class ForensicStateMachine:
     def _run_independent_synthesis(
             self, image_path: str, final_output: str, final_verdict: dict,
             evidence_chain: List[dict], measured_sources: Dict[str, str],
-            failed_sources: set, halting_reason: Optional[str]):
-        """Run the single post-verdict synthesis call without touching the verdict."""
+            failed_sources: set, halting_reason: Optional[str],
+            investigation_snapshot: Optional[dict] = None):
+        """Run the single post-verdict synthesis call without touching the verdict.
+
+        §14.188: when ``investigation_snapshot`` is supplied (the frozen final
+        runtime tracker state), tool usage facts are read from it rather than
+        from independently recomputed evidence/state copies.
+        """
         protected_keys = (
             "verdict", "verdict_status", "local_manipulation", "certainty",
             "report", "suspicious_regions", "whole_image_generation",
@@ -8065,6 +8720,7 @@ class ForensicStateMachine:
                 measured_sources=measured_sources,
                 failed_sources=failed_sources,
                 halting_reason=halting_reason,
+                investigation_state=investigation_snapshot,
             )
         except Exception as exc:  # noqa: BLE001
             record = dict(base_record)
@@ -8168,6 +8824,20 @@ class ForensicStateMachine:
         record["frozen_fields"] = prepared["frozen_fields"]
         record["candidate_count"] = prepared["candidate_count"]
         record["served_count"] = prepared["served_count"]
+        if investigation_snapshot is not None:
+            record["investigation_state"] = {
+                "schema": investigation_snapshot.get("schema"),
+                "turn": investigation_snapshot.get("turn"),
+                "frozen": bool(investigation_snapshot.get("frozen")),
+                "capture_source": investigation_snapshot.get(
+                    "capture_source"),
+                "closure_kind": investigation_snapshot.get("closure_kind"),
+                "global_status": (investigation_snapshot.get(
+                    "global_investigation") or {}).get("status"),
+                "local_status": (investigation_snapshot.get(
+                    "local_investigation") or {}).get("status"),
+                "event_seq": investigation_snapshot.get("event_seq"),
+            }
         record["model"] = {
             "name": getattr(self._mllm, "name", None),
             "model_id": getattr(self._mllm, "model_id", None),
@@ -8180,18 +8850,61 @@ class ForensicStateMachine:
 
     def _tool_status(self, evidence_chain: List[dict],
                      measured_sources: Dict[str, str],
-                     failed_sources: set) -> dict:
-        """Controller-owned measured / failed / not-called status."""
+                     failed_sources: set,
+                     tracker=None,
+                     tracker_snapshot: Optional[dict] = None) -> dict:
+        """Controller-owned measured / failed / not-called status.
+
+        When a tracker snapshot is supplied (runtime final state or frozen
+        snapshot), measured/failed facts are read from it instead of being
+        recomputed from tokens.  Legacy/custom sources outside the capability
+        registry keep falling back to the compatibility views.
+        """
+        snapshot = tracker_snapshot
+        if snapshot is None and tracker is not None:
+            snapshot = tracker.snapshot(
+                evidence_chain=evidence_chain,
+                measured_sources=measured_sources,
+                failed_sources=failed_sources,
+                include_history=False)
+        views = derive_tool_views(snapshot) if snapshot is not None else None
+        tracked_served = set(views.get("served_sources") or []) if views else set()
+        if views is not None:
+            effective_measured = dict(views.get("measured_sources") or {})
+            effective_failed = set(views.get("failed_sources") or {})
+            failed_reasons = dict(views.get("failed_reasons") or {})
+            for source, eid in (measured_sources or {}).items():
+                if source not in tracked_served:
+                    effective_measured.setdefault(source, eid)
+            for source in (failed_sources or set()):
+                if source not in tracked_served:
+                    effective_failed.add(source)
+        else:
+            effective_measured = dict(measured_sources or {})
+            effective_failed = set(failed_sources or set())
+            failed_reasons = {}
         served = list(self._experts)
-        measured = [
-            {"tool": self._tool_id(source),
-             "source": source,
-             "evidence_id": measured_sources.get(source)}
-            for source in served if source in measured_sources
-        ]
+        measured = []
+        for source in served:
+            token = next(
+                (item for item in reversed(evidence_chain)
+                 if item.get("source") == source
+                 and item.get("status", "measured") != "failed"),
+                {})
+            eid = effective_measured.get(source) or token.get("evidence_id")
+            if source in effective_measured or token.get("evidence_id"):
+                if source in effective_measured or views is None:
+                    measured.append({
+                        "tool": self._tool_id(source),
+                        "source": source,
+                        "evidence_id": eid,
+                    })
+        measured_by_source = {item["source"] for item in measured}
         failed = []
         for source in served:
-            if source in measured_sources or source not in failed_sources:
+            if source in measured_by_source:
+                continue
+            if source not in effective_failed:
                 continue
             token = next(
                 (item for item in reversed(evidence_chain)
@@ -8201,12 +8914,16 @@ class ForensicStateMachine:
             failed.append({
                 "tool": self._tool_id(source),
                 "source": source,
-                "reason": token.get("reason"),
+                "reason": (failed_reasons.get(source)
+                           if failed_reasons.get(source) is not None
+                           else token.get("reason")),
             })
+        measured_set = {item["source"] for item in measured}
+        failed_set = {item["source"] for item in failed}
         not_called = [
             {"tool": self._tool_id(source), "source": source}
             for source in served
-            if source not in measured_sources and source not in failed_sources
+            if source not in measured_set and source not in failed_set
         ]
         measured_text = "、".join(
             f"{item['tool']}({item['evidence_id']})" for item in measured
@@ -8228,62 +8945,227 @@ class ForensicStateMachine:
     def _state_note(evidence_chain: List[dict], served, measured_sources: Dict[str, str],
                     tool_names: Optional[Dict[str, str]] = None,
                     registry: Optional[CapabilityRegistry] = None,
-                    request_mode: str = "deep") -> str:
+                    request_mode: str = "deep",
+                    tracker=None,
+                    tracker_snapshot: Optional[dict] = None,
+                    phase: str = "investigation",
+                    allowed_actions: Optional[List[str]] = None) -> str:
         """
         What the session has, said plainly, after every measurement (§4.17).
 
-        41 of the 56 acceptance sessions asked for a tool it had already
-        measured (the notice was sent, the request was skipped) — so the
-        result had been delivered and the model still went back for it.  The
-        answer is not to hide the token but to stop making the model
-        re-derive the state from a JSON blob: the executed tools, their key
-        fields, and what is still available, restated after every measurement.
-        The full token stays in the conversation above this line.
+        §14.188: the note now renders from the same InvestigationTracker
+        snapshot the controller uses.  It shows the objective measurement
+        progress (Unmeasured/Measured/Unavailable), measured experts and
+        evidence IDs, failures/unavailability, immediately callable tools,
+        and remaining budget/action permission.  It remains a factual state
+        statement — it never turns Measured into sufficient evidence or
+        demands/forbids a closing action.
 
         The note is grouped by capability, not by expert name.  Two local
         tools therefore appear as two independent rows with their own status
-        and evidence_id.  One valid local measurement is a local evidence
-        base; whether to close depends on whether a specific suspicion still
-        materially affects the local judgment.
+        and evidence_id.  Direct callers that only pass legacy arguments keep
+        working by replaying those facts into a local tracker snapshot.
         """
         cap_registry = registry or load_registry()
         names = dict(tool_names or {})
+        served_list = list(served or [])
+        evidence_chain = list(evidence_chain or [])
+        measured_sources = dict(measured_sources or {})
 
         def tool_id(source: str) -> str:
             return names.get(source) or cap_registry.call_id_for_source(source) or source
 
+        served_call_map: Dict[str, str] = {}
+        for source in served_list:
+            binding = cap_registry.binding_for_source(source)
+            call_id = names.get(source) or (
+                binding.call_id if binding is not None else source)
+            served_call_map[call_id] = source
+
+        snapshot = tracker_snapshot
+        if snapshot is None and tracker is not None:
+            snapshot = tracker.snapshot(
+                evidence_chain=evidence_chain,
+                measured_sources=measured_sources,
+                include_history=False)
+        if snapshot is None:
+            # Legacy direct callers/tests: build an equivalent read-only
+            # snapshot from the same tracker transition API.
+            try:
+                tmp = InvestigationTracker(cap_registry, served_call_map)
+                recorded_measurements = set()
+                for token in evidence_chain:
+                    source = token.get("source")
+                    if not source or source not in served_list:
+                        continue
+                    call_id = names.get(source) or cap_registry.call_id_for_source(
+                        source) or source
+                    if token.get("status") == "failed":
+                        tmp.record_failure(
+                            call_id,
+                            failure_kind=token.get("failure_kind"),
+                            reason=token.get("reason"), expert=source)
+                    else:
+                        if measured_sources and source not in measured_sources:
+                            continue
+                        eid = (measured_sources.get(source)
+                               or token.get("evidence_id") or "")
+                        tmp.record_measurement(
+                            call_id, evidence_id=str(eid), expert=source,
+                            token=token)
+                        recorded_measurements.add(source)
+                for source, eid in measured_sources.items():
+                    if source in recorded_measurements or source not in served_list:
+                        continue
+                    call_id = names.get(source) or cap_registry.call_id_for_source(
+                        source) or source
+                    tmp.record_measurement(
+                        call_id, evidence_id=str(eid), expert=source)
+                snapshot = tmp.snapshot(include_history=False)
+            except Exception:  # noqa: BLE001
+                snapshot = None
+
+        view = derive_tool_views(snapshot) if snapshot is not None else {}
+        tracked_served = set(view.get("served_sources") or [])
+        measured_map: Dict[str, str] = dict(view.get("measured_sources") or {})
+        failed_set = set(view.get("failed_sources") or [])
+        failed_reasons = dict(view.get("failed_reasons") or {})
+        available_set = set(view.get("available_sources") or [])
+        unused_set = set(view.get("unused_sources") or [])
+        if snapshot is None:
+            # Minimal fallback when the tracker cannot resolve custom names.
+            failed_set = {
+                token.get("source") for token in evidence_chain
+                if token.get("status") == "failed" and token.get("source")
+                and token.get("source") not in measured_sources}
+            measured_map = dict(measured_sources)
+            unused_set = set(served_list) - set(measured_map) - failed_set
+            available_set = set(unused_set)
+        else:
+            # Preserve legacy/custom sources not covered by the registry.
+            for source, eid in measured_sources.items():
+                if source not in tracked_served:
+                    measured_map.setdefault(source, eid)
+            for source in failed_set:
+                if source not in tracked_served and source not in served_list:
+                    failed_set.discard(source)
+            for token in evidence_chain:
+                source = token.get("source")
+                if (source in served_list and source not in tracked_served
+                        and token.get("status") == "failed"
+                        and source not in measured_map):
+                    failed_set.add(source)
+                    if token.get("reason"):
+                        failed_reasons.setdefault(source, token.get("reason"))
+            for source in served_list:
+                if (source not in tracked_served
+                        and source not in measured_map and source not in failed_set):
+                    unused_set.add(source)
+                    available_set.add(source)
+
         lines = [_state_line(token, request_mode=request_mode)
                  for token in evidence_chain]
-        # "Failed" means executed and failed; "untried" means served and never
-        # executed.  They are different gaps and the note keeps them apart.
-        failed_sources = {
-            token.get("source") for token in evidence_chain
-            if token.get("status") == "failed" and token.get("source")
-            and token.get("source") not in measured_sources
-        }
-        remaining = [source for source in (served or [])
-                     if source not in measured_sources
-                     and source not in failed_sources]
 
-        def question_status(source: str) -> str:
-            if source not in (served or []):
-                return "本次会话不提供"
-            if source in measured_sources:
-                return f"已测量（{measured_sources[source]}）"
+        def failure_reason_for(source: str) -> str:
+            if failed_reasons.get(source):
+                return str(failed_reasons.get(source))
             failed_token = next(
                 (token for token in evidence_chain
                  if token.get("source") == source
                  and token.get("status") == "failed"),
-                None,
-            )
-            if failed_token is None:
-                return "尚未测量"
-            detail = re.sub(r"\s+", " ", str(failed_token.get("reason") or ""))[:160]
-            return (f"执行失败（{detail}）；这是缺失的测量" if detail
-                    else "执行失败；这是缺失的测量")
+                None)
+            if failed_token is not None and failed_token.get("reason"):
+                return str(failed_token.get("reason"))
+            return ""
+
+        def question_status(source: str) -> str:
+            if source not in served_list:
+                return "本次会话不提供"
+            if source in measured_map:
+                return f"已测量（{measured_map[source]}）"
+            if source in failed_set:
+                detail = re.sub(r"\s+", " ", failure_reason_for(source))[:160]
+                return (f"执行失败（{detail}）；这是缺失的测量" if detail
+                        else "执行失败；这是缺失的测量")
+            return "尚未测量"
+
+        def dim_status_line(dim_key: str, capability_key: str) -> str:
+            dim = (snapshot.get(f"{dim_key}_investigation")
+                   if isinstance(snapshot, dict) else None)
+            if not isinstance(dim, dict):
+                return ""
+            status = dim.get("status") or "Unmeasured"
+            measured_parts = []
+            for measurement in dim.get("measurements") or []:
+                if not isinstance(measurement, dict):
+                    continue
+                source = measurement.get("expert") or ""
+                eid = measurement.get("evidence_id")
+                label = tool_id(str(source)) if source else str(
+                    measurement.get("tool") or "")
+                measured_parts.append(f"{label}({eid})" if eid else label)
+            failed_parts = []
+            failed_experts = list(dim.get("failed_experts") or [])
+            for idx, tool in enumerate(dim.get("failed_tools") or []):
+                source = (failed_experts[idx] if idx < len(failed_experts)
+                          else tool)
+                label = tool_id(str(source))
+                reason = failure_reason_for(str(source))
+                if not reason:
+                    for failure in reversed(dim.get("failures") or []):
+                        if isinstance(failure, dict) and failure.get("tool") == tool:
+                            reason = str(failure.get("reason") or "")
+                            break
+                clean_reason = re.sub(r"\s+", " ", reason)[:80] if reason else ""
+                failed_parts.append(
+                    f"{label}({clean_reason})" if clean_reason else label)
+            available_parts = [
+                tool_id(str(source)) for source in dim.get("available_experts") or []]
+            available_label = "可复核" if status == "Measured" else "可调用"
+            parts = [
+                f"状态：{status}",
+                "已测量：" + ("、".join(measured_parts) or "无"),
+                "失败：" + ("、".join(failed_parts) or "无"),
+                f"{available_label}：" + ("、".join(available_parts) or "无"),
+            ]
+            blocked_unused = [
+                tool_id(str(source))
+                for source in dim.get("unused_experts") or []
+                if source not in set(dim.get("available_experts") or [])]
+            if blocked_unused:
+                reason = dim.get("blocking_reason") or ""
+                reason_text = {
+                    "budget_exhausted": "预算已耗尽",
+                    "forced_closure": "当前处于强制结案/仅重写裁决阶段",
+                    "tools_not_allowed": "当前动作权限不允许调用工具",
+                    "phase_or_permission_restricted": "当前阶段/权限限制",
+                    "expert_call_budget_exhausted": "专家调用预算已耗尽",
+                    "model_turn_budget_exhausted": "模型轮次预算已耗尽",
+                }.get(reason, reason or "当前受限")
+                parts.append(
+                    "尚未尝试但当前不可调用："
+                    + ("、".join(blocked_unused) + f"（{reason_text}）"))
+            if status == "Unavailable":
+                unavailable_reason = dim.get("unavailable_reason") or ""
+                reason_text = {
+                    "no_applicable_tools_served": "本次会话没有适用工具",
+                    "all_applicable_tools_failed": "全部适用工具执行失败",
+                    "no_applicable_tools_available": "没有可执行的适用工具",
+                }.get(unavailable_reason, unavailable_reason or "无适用工具")
+                parts.append(f"不可用原因：{reason_text}")
+            elif status == "Unmeasured" and dim.get("blocking_reason"):
+                reason = dim.get("blocking_reason")
+                reason_text = {
+                    "budget_exhausted": "预算已耗尽",
+                    "phase_or_permission_restricted": "当前阶段/权限限制",
+                    "forced_closure": "当前处于强制结案/仅重写裁决阶段",
+                }.get(reason)
+                if reason_text:
+                    parts.append(f"当前不可补测原因：{reason_text}")
+            return "  - " + "；".join(parts)
 
         groups: Dict[str, List[str]] = {}
-        for source in (served or []):
+        for source in served_list:
             binding = cap_registry.binding_for_source(source)
             key = binding.capability if binding else "other"
             groups.setdefault(key, []).append(source)
@@ -8297,28 +9179,112 @@ class ForensicStateMachine:
                 capability = cap_registry.capability(key)
                 heading = f"- {capability.display_name}（{key}）"
             question_lines.append(heading)
+            if key == "whole_image_origin":
+                status_line = dim_status_line("global", key)
+            elif key == "local_manipulation":
+                status_line = dim_status_line("local", key)
+            else:
+                status_line = ""
+            if status_line:
+                question_lines.append(status_line)
             for source in groups[key]:
                 question_lines.append(f"  - {tool_id(source)}：{question_status(source)}")
         status_block = ("\n问题状态：\n" + "\n".join(question_lines)
                         if question_lines else "")
+        remaining = [
+            source for source in served_list
+            if source not in measured_map and source not in failed_set
+            and (source in available_set or not tracked_served)]
         remaining_text = "、".join(tool_id(source) for source in remaining) or "（无）"
-        failed_text = "、".join(tool_id(source) for source in sorted(failed_sources)) or "（无）"
+        failed_text = "、".join(
+            tool_id(source) for source in sorted(failed_set)) or "（无）"
+        blocked_line = ""
+        if snapshot is not None:
+            blocked_sources = [
+                source for source in served_list
+                if source in unused_set and source not in available_set
+                and source not in measured_map and source not in failed_set]
+            if blocked_sources:
+                blocked_line = (
+                    "\n尚未尝试但当前不可调用："
+                    + "、".join(tool_id(source) for source in blocked_sources)
+                    + "（受当前预算/阶段/动作权限限制）。")
+        permission_line = ""
+        if isinstance(snapshot, dict) and isinstance(
+                snapshot.get("execution_context"), dict):
+            ec = snapshot["execution_context"]
+            exp_rem = ec.get("expert_calls_remaining")
+            exp_lim = ec.get("expert_calls_limit")
+            turn_rem = ec.get("model_turns_remaining")
+            turn_lim = ec.get("model_turns_limit")
+            budget_note = "已耗尽" if (
+                ec.get("budget_exhausted")
+                or snapshot.get("budget", {}).get("exhausted")) else "未耗尽"
+            if allowed_actions:
+                action_text = " / ".join(str(x) for x in allowed_actions)
+            elif ec.get("forced_closure") or not ec.get("tools_allowed", True):
+                action_text = "只能重写/输出裁决，当前不可调用工具"
+            else:
+                action_text = "可调用一个尚未测量的适用工具，或直接结案"
+            permission_line = (
+                f"\n当前阶段/权限：{ec.get('phase') or phase}；"
+                f"剩余预算：专家调用 {exp_rem}/{exp_lim}，"
+                f"模型轮次 {turn_rem}/{turn_lim}（预算{budget_note}）；"
+                f"动作权限：{action_text}。")
         local_note = ""
         if "local_manipulation" in groups:
+            local_dim = (snapshot.get("local_investigation")
+                         if isinstance(snapshot, dict) else {}) or {}
+            local_status = local_dim.get("status") or "Unmeasured"
+            local_measured_parts = []
+            if local_dim.get("measurements"):
+                for measurement in local_dim.get("measurements") or []:
+                    if not isinstance(measurement, dict):
+                        continue
+                    src = str(measurement.get("expert") or "")
+                    local_measured_parts.append(
+                        f"{tool_id(src)}({measurement.get('evidence_id')})")
+            elif any(source in measured_map for source in groups["local_manipulation"]):
+                local_measured_parts = [
+                    f"{tool_id(source)}({measured_map[source]})"
+                    for source in groups["local_manipulation"]
+                    if source in measured_map]
+            local_measured_text = "、".join(local_measured_parts)
+            local_principles = (
+                "局部输出只能是 Tampered、Not tampered 或 Uncertain；"
+                "局部 Tampered 时总体 verdict 必须是 Fake。"
+                "总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI "
+                "生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 "
+                "Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生"
+                "单独的整图生成分项。")
             if request_mode == "fast":
+                if local_status == "Measured":
+                    local_note = (
+                        "\n局部已有有效测量；快判只回答总体。整图 AI-generated "
+                        "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
+                else:
+                    local_note = (
+                        "\n局部未测只影响局部分项；快判只回答总体。整图 AI-generated "
+                        "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
+            elif local_status == "Measured":
                 local_note = (
-                    "\n局部未测只影响局部分项；快判只回答总体。整图 AI-generated "
-                    "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
+                    f"\n局部问题可由局部能力工具的测量回答；目前已有有效局部测量"
+                    f"（{local_measured_text or '见上'}）。"
+                    "是否结案取决于具体疑点是否仍影响局部判断；"
+                    "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
+                    "什么、为什么本案可以跳过。若其他局部工具已失败，说明剩余缺失测量，"
+                    "并检查其他工具能否回答部分问题。" + local_principles)
+            elif local_status == "Unavailable":
+                local_note = (
+                    "\n局部问题只能由局部能力工具的测量回答；当前局部状态为 "
+                    "Unavailable（无有效测量且没有可执行的适用工具）；"
+                    "尚未测量时不要写成 Not tampered。" + local_principles +
+                    "若局部工具已失败或不可用，说明缺失测量及无法继续调查的原因。")
             else:
                 local_note = (
                     "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
-                    "Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；"
-                    "局部 Tampered 时总体 verdict 必须是 Fake。"
-                    "总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI "
-                    "生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 "
-                    "Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生"
-                    "单独的整图生成分项。"
-                    "已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；"
+                    "Not tampered。" + local_principles +
+                    "是否结案取决于具体疑点是否仍影响局部判断；"
                     "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
                     "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"
                     "若已失败，说明缺失测量，并检查其他工具能否回答部分问题。")
@@ -8347,6 +9313,7 @@ class ForensicStateMachine:
             status_block +
             f"\n尚可调用（尚未尝试）：{remaining_text}。"
             f"已尝试但失败：{failed_text}。"
+            + blocked_line + permission_line +
             "每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，"
             "系统会跳过执行并白费一轮。"
             + check_text + local_note + closing_note + "]"

@@ -18,6 +18,7 @@ from state_machine.spatial_relations import relation_refs_by_candidate
 from state_machine.investigation_state import (
     InvestigationTracker,
     default_served_tools,
+    derive_tool_views,
 )
 from state_machine.spatial_evidence_audit import audit_spatial_evidence
 from utils.parser import Parser
@@ -532,6 +533,8 @@ def build_investigation_audit(
     failed_tool_calls: Optional[Sequence[Any]] = None,
     last_check_unresolved: Optional[Sequence[dict]] = None,
     extra_metadata: Optional[dict] = None,
+    runtime_investigation_state: Optional[dict] = None,
+    runtime_events: Optional[Sequence[dict]] = None,
 ) -> dict:
     """Replay visible events in order and return read-only audit fields.
 
@@ -701,18 +704,38 @@ def build_investigation_audit(
                 source = _tool_source(tool, served, source_to_call)
                 call_id = _call_id_for(tool, served, source_to_call)
                 if source not in served.values() and call_id not in served:
+                    try:
+                        tracker.record_request_not_executed(
+                            call_id or tool, expert=source or None,
+                            request_status="unavailable",
+                            reason="tool_unavailable_not_served",
+                            turn=current_turn, requested_bbox=bbox)
+                    except Exception as exc:  # noqa: BLE001
+                        add_event("audit_note", current_turn,
+                                  note=f"tracker_unavailable_error:{exc}")
                     add_event("unavailable_tool_request", current_turn,
                               tool=tool, requested_bbox=bbox,
                               state_before=state_before,
+                              state_after=_minimal_snapshot(tracker, current_turn),
                               request_status="unavailable", executed=False,
                               note="requested tool is not served in this session")
                     continue
                 if source in observed_measured_sources:
+                    try:
+                        tracker.record_duplicate_skipped(
+                            call_id or source,
+                            prior_evidence_id=observed_measured_sources.get(source),
+                            expert=source or None, turn=current_turn,
+                            reason="duplicate_call_skipped", requested_bbox=bbox)
+                    except Exception as exc:  # noqa: BLE001
+                        add_event("audit_note", current_turn,
+                                  note=f"tracker_duplicate_error:{exc}")
                     add_event("duplicate_call_skipped", current_turn,
                               tool=tool, source=source,
                               requested_bbox=bbox,
                               prior_evidence_id=observed_measured_sources.get(source),
                               state_before=state_before,
+                              state_after=_minimal_snapshot(tracker, current_turn),
                               request_status="duplicate_skipped", executed=False)
                     continue
                 trigger = _call_trigger(
@@ -964,6 +987,17 @@ def build_investigation_audit(
             ev["request_status"] = "unexecuted"
             ev["executed"] = False
             ev["execution_outcome"] = "unexecuted"
+            try:
+                tracker.record_request_not_executed(
+                    ev.get("tool") or ev.get("source"),
+                    expert=ev.get("source") or None,
+                    request_status="unexecuted",
+                    reason="requested_but_unexecuted",
+                    turn=ev.get("turn"),
+                    requested_bbox=ev.get("requested_bbox"))
+            except Exception as exc:  # noqa: BLE001
+                add_event("audit_note", current_turn,
+                          note=f"tracker_unexecuted_error:{exc}")
 
     # Emit any remaining invalid attempts (e.g. no later valid gpt message).
     emit_invalid_until(None)
@@ -1016,17 +1050,43 @@ def build_investigation_audit(
     if expert_call_count is None:
         expert_call_count = int(metadata.get("expert_call_count")
                                  or total_executed_calls or 0)
+    forced_conclusion_turns = int(
+        metadata.get("forced_conclusion_turns")
+        or (fv.get("turn_accounting") or {}).get(
+            "forced_conclusion_turns") or 0)
+    extra_final_used = bool(
+        metadata.get("extra_final_only_used")
+        or ((final_validation.get("extra_final_only") or {}).get("used")
+            if isinstance(final_validation.get("extra_final_only"), dict)
+            else False))
+    closure_kind = metadata.get("closure_kind")
+    if not closure_kind:
+        if extra_final_used and forced_conclusion_turns > 0:
+            closure_kind = "extra_final_only_after_forced_closure"
+        elif extra_final_used:
+            closure_kind = "extra_final_only"
+        elif forced_conclusion_turns > 0 or (
+                fv.get("conclusion") or {}).get("source") == "closing_turn":
+            closure_kind = "forced_conclusion"
+        else:
+            closure_kind = "normal"
     tracker.record_termination(
         halting_reason or None,
         turn=model_turn_count,
         verdict_status=verdict_status,
         format_failure=format_failure,
         budget_exhausted=budget_exhausted,
+        closure_kind=closure_kind,
+        forced_conclusion_turns=forced_conclusion_turns,
+        extra_final_only=extra_final_used,
         details={
             "protocol_violations": protocol_violations,
             "format_failure_turns": format_failure_turns,
             "invalid_action_turns": invalid_action_turns,
             "verdict_validation_failed": verdict_validation_failed,
+            "forced_conclusion_turns": forced_conclusion_turns,
+            "extra_final_only_used": extra_final_used,
+            "closure_kind": closure_kind,
         },
     )
     add_event("termination", model_turn_count,
@@ -1037,7 +1097,7 @@ def build_investigation_audit(
               verdict=fv.get("verdict"),
               local_manipulation=fv.get("local_manipulation"),
               state_after=_minimal_snapshot(tracker, model_turn_count))
-    investigation_snapshot = tracker.snapshot(
+    offline_snapshot = tracker.snapshot(
         budget_exhausted=budget_exhausted,
         termination_reason=halting_reason or None,
         turn=model_turn_count,
@@ -1045,6 +1105,52 @@ def build_investigation_audit(
         measured_sources=observed_measured_sources,
         failed_sources=observed_failed_sources,
     )
+    if isinstance(runtime_investigation_state, dict):
+        investigation_snapshot = copy.deepcopy(runtime_investigation_state)
+        runtime_mismatches: List[dict] = []
+        runtime_views = derive_tool_views(investigation_snapshot)
+        offline_views = derive_tool_views(offline_snapshot)
+        for dim_name in ("global_investigation", "local_investigation"):
+            runtime_dim = investigation_snapshot.get(dim_name) or {}
+            offline_dim = offline_snapshot.get(dim_name) or {}
+            if runtime_dim.get("status") != offline_dim.get("status"):
+                runtime_mismatches.append({
+                    "field": f"{dim_name}.status",
+                    "runtime": runtime_dim.get("status"),
+                    "offline": offline_dim.get("status"),
+                })
+            for field in ("measured_tools", "failed_tools"):
+                if sorted(runtime_dim.get(field) or []) != sorted(
+                        offline_dim.get(field) or []):
+                    runtime_mismatches.append({
+                        "field": f"{dim_name}.{field}",
+                        "runtime": sorted(runtime_dim.get(field) or []),
+                        "offline": sorted(offline_dim.get(field) or []),
+                    })
+        if (runtime_views.get("measured_sources")
+                != offline_views.get("measured_sources")):
+            runtime_mismatches.append({
+                "field": "measured_sources",
+                "runtime": runtime_views.get("measured_sources"),
+                "offline": offline_views.get("measured_sources"),
+            })
+        if (set(runtime_views.get("failed_sources") or [])
+                != set(offline_views.get("failed_sources") or [])):
+            runtime_mismatches.append({
+                "field": "failed_sources",
+                "runtime": sorted(runtime_views.get("failed_sources") or []),
+                "offline": sorted(offline_views.get("failed_sources") or []),
+            })
+        investigation_snapshot["runtime_vs_offline_consistency"] = {
+            "consistent": not runtime_mismatches,
+            "mismatches": runtime_mismatches,
+            "runtime_event_seq": investigation_snapshot.get("event_seq"),
+            "offline_event_seq": offline_snapshot.get("event_seq"),
+        }
+        if not investigation_snapshot.get("history") and runtime_events is not None:
+            investigation_snapshot["history"] = copy.deepcopy(list(runtime_events))
+    else:
+        investigation_snapshot = offline_snapshot
     investigation_snapshot["events"] = copy.deepcopy(events)
     investigation_snapshot["model_turns"] = copy.deepcopy(model_turn_events)
     investigation_snapshot["first_verdict_attempt"] = copy.deepcopy(
@@ -1251,6 +1357,8 @@ def build_session_investigation_audit(
     invalid_action_turns: int = 0,
     failed_tool_calls: Optional[Sequence[Any]] = None,
     metadata: Optional[dict] = None,
+    runtime_investigation_state: Optional[dict] = None,
+    runtime_events: Optional[Sequence[dict]] = None,
 ) -> dict:
     return build_investigation_audit(
         conversation=conversation, evidence_chain=evidence_chain,
@@ -1263,7 +1371,9 @@ def build_session_investigation_audit(
         protocol_violations=protocol_violations,
         format_failure_turns=format_failure_turns,
         invalid_action_turns=invalid_action_turns,
-        failed_tool_calls=failed_tool_calls, extra_metadata=metadata)
+        failed_tool_calls=failed_tool_calls, extra_metadata=metadata,
+        runtime_investigation_state=runtime_investigation_state,
+        runtime_events=runtime_events)
 
 
 def audit_from_trace(trace: dict, record: Optional[dict] = None) -> dict:

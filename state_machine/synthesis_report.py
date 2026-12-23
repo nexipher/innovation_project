@@ -22,6 +22,7 @@ from collections import OrderedDict
 from typing import Dict, List, Optional
 
 from state_machine.candidate_policy import candidate_strength_assessment
+from state_machine.investigation_state import derive_tool_views
 from state_machine.evidence_tokenizer import (
     EvidenceTokenizer,
     local_response_band,
@@ -806,12 +807,20 @@ def prepare_independent_synthesis(final_verdict: dict,
                                   served_tools: List[dict],
                                   measured_sources: Optional[Dict[str, str]] = None,
                                   failed_sources: Optional[set] = None,
-                                  halting_reason: Optional[str] = None) -> dict:
+                                  halting_reason: Optional[str] = None,
+                                  investigation_state: Optional[dict] = None) -> dict:
     """Build final-effective context, multimodal messages and audit mappings."""
     final_verdict = final_verdict if isinstance(final_verdict, dict) else {}
     evidence_chain = list(evidence_chain or [])
     measured_sources = dict(measured_sources or {})
     failed_sources = set(failed_sources or set())
+    if isinstance(investigation_state, dict):
+        # §14.188: the frozen runtime investigation snapshot is the authority
+        # for which tools measured/failed; the raw evidence chain remains the
+        # source of actual values and artifacts.
+        views = derive_tool_views(investigation_state)
+        measured_sources = dict(views.get("measured_sources") or {})
+        failed_sources = set(views.get("failed_sources") or [])
 
     reasoning_raw = Parser.parse_reasoning(final_output) or ""
     report_raw = str(final_verdict.get("report") or "")

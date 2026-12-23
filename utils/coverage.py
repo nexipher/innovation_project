@@ -84,6 +84,24 @@ def _failed_sources(evidence_chain: Iterable[dict]) -> set:
     }
 
 
+def _state_sources(tool_state: Optional[dict],
+                   evidence_chain: Iterable[dict]) -> tuple:
+    """Read measured/failed source names from a unified tracker view.
+
+    ``tool_state`` is the output of ``investigation_state.derive_tool_views``;
+    when absent, legacy callers keep deriving from raw evidence tokens.
+    """
+    if isinstance(tool_state, dict):
+        measured_raw = tool_state.get("measured_sources")
+        if isinstance(measured_raw, dict):
+            measured = set(measured_raw.keys())
+        else:
+            measured = set(measured_raw or [])
+        failed = set(tool_state.get("failed_sources") or [])
+        return measured, failed
+    return _measured_sources(evidence_chain), _failed_sources(evidence_chain)
+
+
 def _token_capability(token: dict,
                       registry: Optional[CapabilityRegistry]) -> Optional[str]:
     """Capability of one evidence token, without guessing from its score.
@@ -155,7 +173,8 @@ def _served_bindings(served, registry: CapabilityRegistry):
 def _coverage_issues_overall(candidate: dict, text: str,
                              evidence_chain: Iterable[dict],
                              served: Iterable[str],
-                             cap_registry: CapabilityRegistry) -> List[dict]:
+                             cap_registry: CapabilityRegistry,
+                             tool_state: Optional[dict] = None) -> List[dict]:
     """Coverage checks for the new overall-truth schema.
 
     The model writes one overall verdict and one local conclusion.  The legacy
@@ -163,8 +182,7 @@ def _coverage_issues_overall(candidate: dict, text: str,
     either a local Tampered finding or a measured whole-image token that points
     to the fake side.
     """
-    measured = _measured_sources(evidence_chain)
-    failed = _failed_sources(evidence_chain)
+    measured, failed = _state_sources(tool_state, evidence_chain)
     bindings = _served_bindings(served, cap_registry)
     if not bindings:
         for name in served or ():
@@ -309,20 +327,22 @@ def _coverage_issues_overall(candidate: dict, text: str,
 def coverage_issues(candidate: dict, text: str, evidence_chain: Iterable[dict],
                     served: Iterable[str],
                     registry: Optional[CapabilityRegistry] = None,
-                    overall_schema: bool = False) -> List[dict]:
+                    overall_schema: bool = False,
+                    tool_state: Optional[dict] = None) -> List[dict]:
     """Return unsupported definite fields and cross-task wording issues.
 
     `served` may contain call IDs or source names; the registry resolves both,
     so old callers that still pass source names keep working.  `overall_schema`
-    selects the new single-overall-label checks.
+    selects the new single-overall-label checks.  `tool_state` is an optional
+    unified tracker view (`derive_tool_views`); when supplied it is the single
+    measured/failed source authority instead of re-parsing tokens.
     """
     candidate = candidate or {}
     cap_registry = registry or load_registry()
     if overall_schema:
         return _coverage_issues_overall(candidate, text, evidence_chain,
-                                        served, cap_registry)
-    measured = _measured_sources(evidence_chain)
-    failed = _failed_sources(evidence_chain)
+                                        served, cap_registry, tool_state=tool_state)
+    measured, failed = _state_sources(tool_state, evidence_chain)
     bindings = _served_bindings(served, cap_registry)
     if not bindings:
         # Old/custom sources that predate the registry: preserve the old

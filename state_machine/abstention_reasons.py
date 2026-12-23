@@ -14,6 +14,7 @@ audit only:
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import re
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -43,6 +44,32 @@ UPPER_CATEGORY_DESCRIPTIONS = {
     "unknown": "无法确定：现有记录不足以可靠归因",
 }
 UPPER_CATEGORY_CODES = tuple(UPPER_CATEGORY_DESCRIPTIONS)
+
+# §14.188: stable cause groups reuse the existing reason codes (no duplicate
+# codes) so audit tables can separate the seven causal situations directly.
+CAUSE_GROUP_DESCRIPTIONS = {
+    "measurement_not_done": "必要测量尚未完成",
+    "tool_failure_or_unavailable": "工具执行失败或不可用",
+    "budget_exhausted": "调查/生成预算耗尽",
+    "insufficient_evidence_after_measurement": "已有有效测量但证据不足",
+    "unresolved_multi_expert_conflict": "多专家证据冲突未解决",
+    "ambiguous_region_response": "异常区域性质无法明确",
+    "format_protocol_validation_failure": "格式/协议/校验失败导致无有效裁决",
+    "other_unknown": "其他或现有记录无法确定",
+}
+CAUSE_GROUP_CODES = tuple(CAUSE_GROUP_DESCRIPTIONS)
+REASON_CAUSE_GROUP = {
+    "unmeasured": "measurement_not_done",
+    "insufficient_coverage": "measurement_not_done",
+    "measurement_failure": "tool_failure_or_unavailable",
+    "tool_unavailable": "tool_failure_or_unavailable",
+    "budget_exhausted": "budget_exhausted",
+    "low_reliability": "insufficient_evidence_after_measurement",
+    "conflicting_evidence": "unresolved_multi_expert_conflict",
+    "ambiguous_response": "ambiguous_region_response",
+    "format_failure": "format_protocol_validation_failure",
+    "other": "other_unknown",
+}
 
 # Additional fine-grained sub-reasons (§14.170).  They are audit labels only
 # and never replace or edit the ten inherited reason codes.
@@ -290,6 +317,10 @@ def _objective_context(
         "investigation_status": state.get("status"),
         "status_detail": state.get("status_detail"),
         "measurement_flags": state.get("measurement_flags") or {},
+        "measurement_availability": copy.deepcopy(
+            state.get("measurement_availability") or {}),
+        "unavailable_reason": state.get("unavailable_reason"),
+        "blocking_reason": state.get("blocking_reason"),
         "evidence_sufficiency": state.get("evidence_sufficiency", "unknown"),
         "measured_tools": list(state.get("measured_tools") or []),
         "measured_experts": list(state.get("measured_experts") or []),
@@ -300,6 +331,10 @@ def _objective_context(
         "served_tools": list(state.get("served_tools") or []),
         "served_experts": list(state.get("served_experts") or []),
         "budget_exhausted": bool(effective_budget),
+        "budget_limited": bool(
+            state.get("blocking_reason") == "budget_exhausted"
+            or (state.get("measurement_availability") or {}).get(
+                "budget_limited")),
         "halting_reason": halting_reason,
         "verdict_status": verdict_status,
         "verdict_validation_failed": bool(verdict_validation_failed),
@@ -320,6 +355,8 @@ def _objective_context(
             "protocol_violations": int(extra.get("protocol_violations") or 0),
             "verdict_validation_failed": bool(verdict_validation_failed),
             "budget_exhausted": bool(effective_budget),
+            "unavailable_reason": state.get("unavailable_reason"),
+            "blocking_reason": state.get("blocking_reason"),
         },
     }
 
@@ -479,6 +516,10 @@ def classify_dimension(
             halting_reason=halting_reason,
             format_failure_turns=obj.get("format_failure_turns"),
             invalid_action_turns=obj.get("invalid_action_turns"),
+            protocol_violations=obj.get("protocol_violations"),
+            verdict_validation_status=(
+                (objective_context or {}).get("verdict_validation_status")
+                if isinstance(objective_context, dict) else None),
         )
         if obj["budget_exhausted"]:
             _add_reason(
@@ -568,6 +609,28 @@ def classify_dimension(
     else:
         kind = "none"
     primary = _pick_primary(reasons, system_failure=system_failure)
+    primary_cause_group = (REASON_CAUSE_GROUP.get(primary)
+                           if primary is not None else None)
+    cause_groups = []
+    for reason in reasons:
+        group = REASON_CAUSE_GROUP.get(reason.get("code"))
+        if group and group not in cause_groups:
+            cause_groups.append(group)
+    if kind == "none":
+        cause_kind = None
+    elif system_failure:
+        cause_kind = "system_execution_failure"
+    elif primary in ("unmeasured", "measurement_failure", "tool_unavailable",
+                     "insufficient_coverage"):
+        cause_kind = "incomplete_investigation"
+    elif primary == "budget_exhausted":
+        cause_kind = (
+            "incomplete_investigation"
+            if (objective_context.get("investigation_status") != "Measured"
+                or objective_context.get("available_tools"))
+            else "model_active_abstention")
+    else:
+        cause_kind = "model_active_abstention"
     if kind == "none":
         reasons = []
         primary = None
@@ -658,6 +721,9 @@ def classify_dimension(
         "final_label": final_label,
         "label_uncertain": bool(label_uncertain),
         "abstention_kind": kind,
+        "cause_kind": cause_kind,
+        "cause_group": primary_cause_group,
+        "cause_groups": cause_groups,
         "upper_category": upper_category,
         "upper_category_description": (UPPER_CATEGORY_DESCRIPTIONS.get(
             upper_category) if upper_category else None),
@@ -754,6 +820,12 @@ def classify_abstention_reasons(
         "local_reasons": [r["code"] for r in local["reasons"]],
         "overall_upper_category": overall["upper_category"],
         "local_upper_category": local["upper_category"],
+        "overall_cause_kind": overall["cause_kind"],
+        "local_cause_kind": local["cause_kind"],
+        "overall_cause_group": overall["cause_group"],
+        "local_cause_group": local["cause_group"],
+        "overall_cause_groups": overall["cause_groups"],
+        "local_cause_groups": local["cause_groups"],
         "overall_subreasons": [r["code"] for r in overall["subreasons"]],
         "local_subreasons": [r["code"] for r in local["subreasons"]],
         "model_active_overall": overall["model_active_abstention"],
@@ -776,5 +848,6 @@ def classify_abstention_reasons(
         "summary": summary,
         "reason_catalog": dict(REASON_DESCRIPTIONS),
         "upper_category_catalog": dict(UPPER_CATEGORY_DESCRIPTIONS),
+        "cause_group_catalog": dict(CAUSE_GROUP_DESCRIPTIONS),
         "subreason_catalog": dict(SUBREASON_DESCRIPTIONS),
     }
