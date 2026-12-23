@@ -11,7 +11,6 @@ from state_machine.controller import (
     _candidate_exclusion_gap,
     _candidate_followup_hint,
     _candidate_policy_gap,
-    _normalize_measured_tool_status,
     _same_region_citation_findings,
     _same_region_correction,
 )
@@ -304,34 +303,6 @@ def test_review_then_candidate_hint_respects_the_switch(tmp_path):
                   if row["source"] == "trufor_expert")
     assert "candidate_followup_hint" not in trufor
     assert "candidate_followup_hints" not in result["final_verdict"]
-
-
-def test_measured_tool_status_contradiction_is_normalized():
-    text = "PIM 未调用，所以局部为 Not tampered；未使用 trufor。"
-    corrected, changes = _normalize_measured_tool_status(
-        text, ["probe", "trufor", "pim"])
-    assert changes == 2
-    assert "PIM 已测量" in corrected
-    assert "trufor 已测量" in corrected.lower()
-    assert "未调用" not in corrected
-
-
-def test_measured_pim_with_de_is_corrected():
-    text = "未调用的 pim 工具已提供补充证据。"
-    corrected, changes = _normalize_measured_tool_status(
-        text, ["probe", "trufor", "pim"])
-    assert changes == 1
-    assert "PIM 已测量" in corrected
-    assert "未调用" not in corrected
-
-
-def test_unmeasured_pim_keeps_uncalled_wording():
-    text = "未调用的 pim 工具可作为补充证据。"
-    corrected, changes = _normalize_measured_tool_status(
-        text, ["probe", "trufor"])
-    assert changes == 0
-    assert corrected == text
-    assert "未调用" in corrected
 
 
 def _region_candidate(cid, bbox, sources, per_source, overlap=None):

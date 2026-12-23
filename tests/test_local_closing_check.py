@@ -1,4 +1,4 @@
-"""Deep LAST CHECK: stale local tool status and ungrounded local Tampered."""
+"""Deep LAST CHECK: subjective local-closing grounding (objective status is in pipeline)."""
 
 from __future__ import annotations
 
@@ -35,10 +35,7 @@ def test_stale_missing_tool_and_full_image_tampered_are_both_flagged():
     gap = _local_closing_gap(output, verdict, ["trufor_expert"],
                              MEASURED, TOOL_NAMES)
     assert gap is not None
-    assert gap["issues"] == [
-        "measured_tool_reported_missing",
-        "tampered_without_local_region",
-    ]
+    assert gap["issues"] == ["tampered_without_local_region"]
 
 
 def test_grounded_local_tampered_with_truthful_status_is_clean():
@@ -74,17 +71,15 @@ def test_a_clean_not_tampered_verdict_does_not_trigger():
                               MEASURED, TOOL_NAMES) is None
 
 
-def test_stale_tool_status_alone_is_flagged_for_not_tampered():
+def test_stale_tool_status_is_owned_by_validation_pipeline_not_last_check():
     output = "未调用 TruFor，因此局部 Not tampered。"
     verdict = {
         "verdict": "Fake",
         "local_manipulation": "Not tampered",
         "suspicious_regions": [],
     }
-    gap = _local_closing_gap(output, verdict, ["trufor_expert"],
-                             MEASURED, TOOL_NAMES)
-    assert gap is not None
-    assert gap["issues"] == ["measured_tool_reported_missing"]
+    assert _local_closing_gap(output, verdict, ["trufor_expert"],
+                              MEASURED, TOOL_NAMES) is None
 
 
 def test_weak_local_candidate_is_flagged_for_tampered():

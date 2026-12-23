@@ -1,0 +1,142 @@
+{
+  "schema": "prompt_unification_compare_14190/1",
+  "a1_deep": {
+    "chars": 44569,
+    "sha16": "8270f418371e3fea",
+    "source": "sft_data/validation_pipeline_14189_20261223/real_compare/A1_16/traces metadata.system_prompt.text"
+  },
+  "a2_deep": {
+    "chars": 34343,
+    "sha16": "d40d338afbfcbdaa",
+    "delta_chars": -10226,
+    "delta_pct": -22.94
+  },
+  "fast": {
+    "chars": 27754,
+    "sha16": "7d4bfa117fab7a84",
+    "expected_frozen_sha16": "7d4bfa117fab7a84",
+    "unchanged": true
+  },
+  "initial_user_deep": {
+    "from": "user",
+    "value": "<image>\n请分析这张图像的真实性，并使用法证工具箱开展多轮质证。首先输出 <planning> 标签，然后根据需要调用本会话提供的工具。"
+  },
+  "initial_user_fast": {
+    "from": "user",
+    "value": "<image>\n请快速判断这张图像总体上更可能为 Real 还是 Fake。只回答总体结论和一句依据；证据充分就结案，有疑点再补测。"
+  },
+  "a2_block_lengths": {
+    "PROMPT_TAIL_BASE": 4710,
+    "PROMPT_TAIL_RULES": 8801,
+    "JOINT_GUIDANCE": 3543,
+    "DEEP_REPORT_GUIDANCE": 496,
+    "DEEP_PIM_GUIDANCE": 1854,
+    "DEEP_LOCAL_EXPLANATION_GUIDANCE": 1363,
+    "CANDIDATE_EVIDENCE_POLICY_EN": 2960,
+    "DEEP_CANDIDATE_DECISION_GUIDANCE": 4444,
+    "DEEP_CANDIDATE_DECISION_RULE": 888,
+    "DEEP_OVERALL_RULES": 2673,
+    "INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT": 2004
+  },
+  "block_changes": {
+    "JOINT_GUIDANCE": {
+      "before": 5362,
+      "after": 3543
+    },
+    "DEEP_CANDIDATE_DECISION_GUIDANCE": {
+      "before": 7241,
+      "after": 4444
+    },
+    "DEEP_CANDIDATE_DECISION_RULE": {
+      "before": 3350,
+      "after": 888
+    },
+    "DEEP_PIM_GUIDANCE": {
+      "before": 2173,
+      "after": 1854
+    },
+    "DEEP_LOCAL_EXPLANATION_GUIDANCE": {
+      "before": 1631,
+      "after": 1363
+    },
+    "DEEP_OVERALL_RULES": {
+      "before": 2747,
+      "after": 2673
+    },
+    "JOINT_RULE_10 (removed from deep assembly)": {
+      "before": 1520,
+      "after": 0
+    },
+    "DEEP_REPORT_RULE (removed from deep assembly)": {
+      "before": 275,
+      "after": 0
+    },
+    "DEEP_PIM_RULE (removed from deep assembly)": {
+      "before": 308,
+      "after": 0
+    },
+    "DEEP_LOCAL_EXPLANATION_RULE (removed from deep assembly)": {
+      "before": 697,
+      "after": 0
+    }
+  },
+  "a1_runtime_message_stats": {
+    "deep_local_evidence_hint": {
+      "n": 18,
+      "avg_chars": 1727.8,
+      "min_chars": 1605,
+      "max_chars": 2316,
+      "total_chars": 31100
+    },
+    "evidence_json_pim": {
+      "n": 2,
+      "avg_chars": 14477.5,
+      "min_chars": 13391,
+      "max_chars": 15564,
+      "total_chars": 28955
+    },
+    "evidence_json_probe": {
+      "n": 14,
+      "avg_chars": 1988.2,
+      "min_chars": 1983,
+      "max_chars": 1997,
+      "total_chars": 27835
+    },
+    "evidence_json_trufor": {
+      "n": 16,
+      "avg_chars": 11990.7,
+      "min_chars": 9525,
+      "max_chars": 14274,
+      "total_chars": 191851
+    },
+    "initial_user": {
+      "n": 16,
+      "avg_chars": 71.0,
+      "min_chars": 71,
+      "max_chars": 71,
+      "total_chars": 1136
+    },
+    "last_check_feedback": {
+      "n": 18,
+      "avg_chars": 1061.9,
+      "min_chars": 290,
+      "max_chars": 1973,
+      "total_chars": 19115
+    },
+    "local_review_hint": {
+      "n": 16,
+      "avg_chars": 146.0,
+      "min_chars": 146,
+      "max_chars": 146,
+      "total_chars": 2336
+    },
+    "state_note": {
+      "n": 32,
+      "avg_chars": 1083.2,
+      "min_chars": 939,
+      "max_chars": 1450,
+      "total_chars": 34663
+    }
+  },
+  "diff_lines": 58
+}

@@ -504,22 +504,26 @@ def test_last_check_dedup_does_not_skip_objective_revalidation(tmp_path):
         "synthesis": "整图真实，局部 c1 水印可解释。",
         "report": "TruFor 已测量；c1 水印可解释。"})
     result, _ = _run(
-        tmp_path, [CALL_TRUFOR, stale, stale, clean],
+        tmp_path, [CALL_TRUFOR, stale, clean],
         last_check=True,
         experts={
             "trufor_expert": _Expert("trufor_expert", 0.9, with_map=True),
             "pim_expert": _Expert("pim_expert", 0.8, with_map=True),
         })
     final = result["final_verdict"]
+    # Stale measurement wording is now owned by the always-on objective layer,
+    # not by LAST CHECK local_closing; both formal verdicts must be revalidated.
     local_checks = [c for c in final.get("last_check_checks", [])
                     if c.get("kind") == "local_closing"]
-    assert len(local_checks) == 1  # LAST CHECK feedback deduped
+    assert local_checks == []
     obj_checks = final["validation_pipeline"]["objective_facts"]["checks"]
     stale_checks = [c for c in obj_checks
                     if c.get("status") == "issues"
                     and any(i.get("category") == "measurement_state"
                             for i in c.get("issues") or [])]
-    assert len(stale_checks) >= 2  # revalidated on both formal verdicts
+    assert len(stale_checks) >= 1  # stale formal verdict was revalidated
+    assert len(obj_checks) >= 2  # correction output revalidated too
+    assert result["model_turn_count"] == 3
     assert final["verdict"] == "Real"
     assert final["report"] == "TruFor 已测量；c1 水印可解释。"
 
@@ -573,8 +577,9 @@ def test_multi_issue_objective_and_last_check_merged_one_feedback(tmp_path):
                 and ("LAST CHECK" in t["value"]
                      or "客观事实校验" in t["value"])]
     assert len(feedback) == 1
-    assert "深判局部结案复核" in feedback[0]
+    assert "客观事实校验" in feedback[0]
     assert "E-deadbeef" in feedback[0] or "primary_evidence" in feedback[0]
+    assert "TruFor" in feedback[0] and "已测量" in feedback[0]
     assert result["final_verdict"]["verdict"] == "Real"
     assert result["final_verdict"]["report"] == "TruFor 已测量；c1 水印可解释。"
     assert result["model_turn_count"] == 3

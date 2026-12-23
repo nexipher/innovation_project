@@ -227,13 +227,9 @@ def test_local_closing_rechecks_after_new_evidence_and_dedups_same_state(tmp_pat
 
 
 def test_local_closing_dedups_each_issue_when_combined_feedback_is_partially_fixed(tmp_path):
-    """Fixing only stale wording must not re-send an already-seen substantive issue.
-
-    Regression from full60 eb_gen_024_cat__edited: the first local_closing
-    combined measured_tool_reported_missing with tampered_without_strong_candidate;
-    the rewrite fixed only the wording, but the combined issue string changed
-    and the same evidence state was fed the substantive issue a second time.
-    """
+    """Stale wording is handled by the objective layer; LAST CHECK keeps only
+    the substantive local-closing issue and does not repeat it for the same
+    evidence state after the wording is corrected."""
     path = tmp_path / "partial-fix.png"
     Image.new("RGB", (64, 64), (20, 30, 40)).save(path)
     base = _tampered()
@@ -252,8 +248,14 @@ def test_local_closing_dedups_each_issue_when_combined_feedback_is_partially_fix
     checks = result["final_verdict"]["last_check_checks"]
     local_checks = [c for c in checks if c["kind"] == "local_closing"]
     assert len(local_checks) == 1
-    assert "measured_tool_reported_missing" in local_checks[0]["issues"]
+    assert "measured_tool_reported_missing" not in local_checks[0]["issues"]
     assert "tampered_without_strong_candidate" in local_checks[0]["issues"]
+    objective_checks = result["final_verdict"]["validation_pipeline"][
+        "objective_facts"]["checks"]
+    assert any(
+        "measured_tool_claimed_not_called" in
+        [issue.get("code") for issue in check.get("issues") or []]
+        for check in objective_checks)
     assert result["model_turn_count"] == 4
 
 

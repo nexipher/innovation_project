@@ -27,7 +27,6 @@ from config import (
     MAX_EXPERT_CALLS,
     MAX_MODEL_TURNS,
     PROJECT_ROOT,
-    SYSTEM_PROMPT,
     TURN_COST_WEIGHT,
 )
 from experts.capabilities import CapabilityRegistry, load_registry
@@ -354,27 +353,6 @@ def _closing_consistency_gap(output: str, candidate_verdict: Optional[dict],
         "cited_capabilities": sorted(uncertain_capabilities),
         "evidence": evidence,
     }
-
-
-def _local_tool_reported_missing(sentence: str,
-                                 aliases: List[str]) -> bool:
-    """Whether a sentence says this exact local tool was not measured.
-
-    Unlike the broad closing-gap detector, the measured alias must be the
-    direct object of the negation.  "未调用 PIM，因为 TruFor 已提供证据" must
-    not be read as "TruFor was not called".
-    """
-    alias = "(?:" + "|".join(re.escape(value) for value in aliases) + ")"
-    uncalled = r"(?:未|尚未|没有|并未|不曾)"
-    called = r"(?:再)?(?:调用|测量|使用|测试|评估)"
-    return bool(
-        re.search(
-            rf"{uncalled}{called}(?:过)?[，,、\s]{{0,4}}{alias}",
-            sentence, re.I)
-        or re.search(
-            rf"{alias}\s*(?:[（(][^）)]{{0,40}}[）)])?\s*"
-            rf"{uncalled}{called}",
-            sentence, re.I))
 
 
 def _bbox_iou(a, b) -> float:
@@ -1112,48 +1090,19 @@ def _objective_issues_for_review(objective_result: Optional[dict],
     validation record still contains every finding.
     """
     result = objective_result if isinstance(objective_result, dict) else {}
-    issues = [
+    # Label conflict has its own priority four-point feedback; every other
+    # objective defect is merged once here (measurement-state findings now
+    # belong exclusively to validation_pipeline).
+    covered = set()
+    for entry in review_entries or []:
+        if isinstance(entry, dict) and entry.get("kind") == "coverage_review":
+            covered.update(entry.get("covered_objective_codes") or [])
+    return [
         issue for issue in (result.get("defects") or [])
         if isinstance(issue, dict)
         and issue.get("code") != "local_tampered_overall_not_fake"
+        and issue.get("code") not in covered
     ]
-    if not issues:
-        return []
-    local_entries = [
-        entry for entry in review_entries or []
-        if isinstance(entry, dict) and entry.get("kind") == "local_closing"
-        and "measured_tool_reported_missing" in (entry.get("issues") or [])]
-    if not local_entries:
-        return issues
-    covered_labels = set()
-    for entry in local_entries:
-        check = entry.get("check") if isinstance(entry.get("check"), dict) else {}
-        for item in check.get("tools") or []:
-            covered_labels.add(str(item).strip().lower())
-    if not covered_labels:
-        return issues
-    filtered = []
-    for issue in issues:
-        if issue.get("category") != "measurement_state":
-            filtered.append(issue)
-            continue
-        details = issue.get("details") or {}
-        source = str(details.get("source") or "").lower()
-        tool = str(details.get("tool") or "").lower()
-        sources = [str(item).lower() for item in (details.get("sources") or [])]
-        aliases = {source, tool, source.replace("_expert", ""),
-                   tool.replace("_expert", "")}
-        aliases.update(item.replace("_expert", "") for item in sources)
-        aliases.update(sources)
-        aliases.discard("")
-        if issue.get("code") in (
-                "measured_tool_claimed_not_called",
-                "measured_tool_claimed_unmeasured",
-                "local_measured_claimed_unmeasured") and (
-                aliases & covered_labels):
-            continue
-        filtered.append(issue)
-    return filtered
 
 
 def _objective_extra_correction_issues(objective_result: Optional[dict]) -> List[dict]:
@@ -1167,6 +1116,52 @@ def _objective_extra_correction_issues(objective_result: Optional[dict]) -> List
             # Label conflict has its own priority four-point feedback.
             continue
         out.append(issue)
+    return out
+
+
+_OBJECTIVE_COVERAGE_CODE_MAP = {
+    "local_tampered_overall_not_fake": "overall_not_fake_with_local_tampered",
+    "local_judgment_without_measurement": "local_manipulation_without_trufor",
+}
+
+# Objective facts that also create a LAST CHECK investigation-worthiness
+# question: the model may call a still-available tool or rewrite the verdict.
+# The finding itself is computed once by validation_pipeline and mapped to the
+# legacy coverage review record only for compatibility/permission handling.
+_OBJECTIVE_REVIEW_ELIGIBLE_CODES = frozenset({
+    "local_tampered_overall_not_fake",
+    "local_judgment_without_measurement",
+})
+
+
+def _objective_to_coverage_review_issue(issue: dict,
+                                        candidate_verdict: Optional[dict] = None,
+                                        local_tools: Optional[List[str]] = None
+                                        ) -> Optional[dict]:
+    if not isinstance(issue, dict):
+        return None
+    code = issue.get("code")
+    mapped = _OBJECTIVE_COVERAGE_CODE_MAP.get(code)
+    if not mapped:
+        return None
+    verdict = candidate_verdict or {}
+    details = issue.get("details") or {}
+    out = {
+        "code": mapped,
+        "severity": "defect",
+        "message": issue.get("message"),
+        "objective_code": code,
+    }
+    if mapped in ("overall_not_fake_with_local_tampered",
+                  "local_manipulation_without_trufor"):
+        out["value"] = (
+            verdict.get("local_manipulation")
+            if mapped == "local_manipulation_without_trufor"
+            else verdict.get("verdict"))
+        out["field"] = "local_manipulation"
+    if mapped == "local_manipulation_without_trufor":
+        out["tools"] = list(local_tools or details.get("tools") or [])
+        out["capability"] = "local_manipulation"
     return out
 
 
@@ -1389,58 +1384,21 @@ def _local_closing_gap(output: str, candidate_verdict: Optional[dict],
                        tool_names: Optional[Dict[str, str]] = None,
                        candidates: Optional[List[dict]] = None,
                        ) -> Optional[dict]:
-    """Measured local tools described as missing, or ungrounded Tampered.
+    """LAST CHECK subjective local-closing items for a measured local tool.
 
-    §14.113.2: the model may keep a stale pre-local paragraph after a local
-    return (``eb_gen_026_bird__edited``) or put a full-image bbox in a
-    ``local_manipulation=Tampered`` verdict.  This is a review trigger, not a
-    label override: the model must reconcile the latest tool status and either
-    ground the local label in a local candidate or change the label.
+    Objective measurement-state contradictions (a measured tool described as
+    uncalled/unmeasured, failed tool called valid, etc.) are exclusively
+    handled by validation_pipeline.validate_measurement_state, independent of
+    LAST CHECK.  This function keeps only the closing-value review: a local
+    Tampered label must be grounded in a local region and a strong candidate
+    when local evidence exists.
     """
     verdict = candidate_verdict or {}
-    issues: List[str] = []
-    evidence: List[dict] = []
     local_sources = [source for source in measured_local_sources
                      if source in measured_sources]
     if not local_sources:
         return None
-
-    sentences = [part.strip() for part in
-                 _CONSISTENCY_SENTENCE_SPLIT.split(output or "")
-                 if part.strip()]
-    for source in local_sources:
-        aliases = list(_EXPERT_ALIASES.get(source, (source,)))
-        call_id = (tool_names or {}).get(source)
-        if call_id and call_id not in aliases:
-            aliases.append(call_id)
-        find_ids = [str(measured_sources[source])] if measured_sources.get(source) else []
-        for sentence in sentences:
-            if find_ids and any(evidence_id in sentence for evidence_id in find_ids):
-                continue
-            if not any(re.search(re.escape(alias), sentence, re.I)
-                       for alias in aliases):
-                continue
-            if _local_tool_reported_missing(sentence, aliases):
-                issues.append("measured_tool_reported_missing")
-                evidence.append({
-                    "tool": _expert_label(source, tool_names),
-                    "evidence_id": measured_sources[source],
-                    "phrase": sentence[:220],
-                })
-                break
-
-    if local_sources:
-        match = _LOCAL_MISSING_GENERIC.search(output or "")
-        if match and "measured_tool_reported_missing" not in issues:
-            issues.append("measured_tool_reported_missing")
-            evidence.append({
-                "tool": "local_manipulation",
-                "evidence_id": ", ".join(
-                    str(measured_sources[source]) for source in local_sources
-                    if measured_sources.get(source)),
-                "phrase": match.group(0)[:220],
-            })
-
+    issues: List[str] = []
     regions = verdict.get("suspicious_regions") or []
     local_evidence_ids = {
         evidence_id for source, evidence_id in measured_sources.items()
@@ -1472,16 +1430,14 @@ def _local_closing_gap(output: str, candidate_verdict: Optional[dict],
         if candidates and not any(
                 _candidate_is_strong(item) for item in cited_candidates):
             issues.append("tampered_without_strong_candidate")
-
     if not issues:
         return None
     return {
         "issues": sorted(set(issues)),
         "tools": [_expert_label(source, tool_names) for source in local_sources],
         "evidence_ids": [measured_sources[source] for source in local_sources],
-        "evidence": evidence,
+        "evidence": [],
     }
-
 
 _LOCAL_EXPLANATION_PATTERNS = {
     "location": re.compile(
@@ -1632,23 +1588,6 @@ def _candidate_followup_hint(candidates: List[dict],
     }
 
 
-def _normalize_measured_tool_status(text: str,
-                                    measured_tools: List[str]) -> tuple[str, int]:
-    """Remove a status contradiction when a measured tool is called uncalled."""
-    corrected = text or ""
-    changes = 0
-    display = {"pim": "PIM", "trufor": "TruFor", "probe": "PROBE"}
-    for tool in measured_tools:
-        escaped = re.escape(tool)
-        pattern = re.compile(
-            rf"(?i)(?:\b{escaped}\b\s*(?:工具)?\s*(?:未调用|未使用|未测量|未执行)"
-            rf"|(?:未调用|未使用|未测量|未执行)\s*(?:的)?\s*(?:工具)?\s*\b{escaped}\b)")
-        corrected, count = pattern.subn(
-            f"{display.get(tool.lower(), tool)} 已测量", corrected)
-        changes += count
-    return corrected, changes
-
-
 _COORDINATE_GROUP = re.compile(
     r"\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]")
 _EXCLUSION_BASIS = re.compile(
@@ -1657,13 +1596,6 @@ _EXCLUSION_BASIS = re.compile(
     r"texture|edge|shadow|lighting|background|boundary|transition)", re.I)
 # Generic stale-status wording, e.g. "局部编辑未测量" after TruFor/PIM have
 # already been measured.  Tool-specific matches are handled separately.
-_LOCAL_MISSING_GENERIC = re.compile(
-    r"(局部(?!工具)(?:编辑|篡改|证据|判断)?[，,、\s]{0,4}"
-    r"(?:尚未|未|没有|并未|不曾)(?:测量|验证|执行)|"
-    r"(?:尚未|未|没有|并未|不曾)(?:测量|验证|执行)[，,、\s]{0,4}"
-    r"局部(?:编辑|篡改|证据|判断))", re.I)
-
-
 def _candidate_segment_has_reference(segment: str, candidate: dict) -> bool:
     cid = str(candidate.get("candidate_id") or "")
     if cid and re.search(r"\b" + re.escape(cid) + r"\b", segment, re.I):
@@ -2783,7 +2715,6 @@ def _structured_region_correction(findings: List[dict]) -> str:
 
 
 _REVIEW_SUBSTANTIVE_COVERAGE_CODES = frozenset({
-    "whole_image_without_probe",
     "local_manipulation_without_trufor",
     "local_uncertain_without_trufor",
     "overall_real_with_unmeasured_whole",
@@ -5755,20 +5686,6 @@ class ForensicStateMachine:
                         sentences = []
                         tools_text = "、".join(
                             f"`{name}`" for name in local_gap["tools"])
-                        if "measured_tool_reported_missing" in local_gap["issues"]:
-                            stale = [
-                                str(item.get("phrase") or "").strip()
-                                for item in local_gap.get("evidence") or []
-                                if str(item.get("phrase") or "").strip()]
-                            sentences.append(
-                                f"本轮已测量局部工具 {tools_text}"
-                                f"（{', '.join(local_gap['evidence_ids'])}），"
-                                "但你的结案文本把它写成未调用或未测量。"
-                                + (f" 具体问题表述：{'；'.join(stale)}。"
-                                   if stale else "")
-                                + " 请删除这类表述，明确写出已测量的工具和"
-                                  "evidence_id；不得保留“局部编辑未测量”"
-                                  "这类与 tool_status 冲突的句子。")
                         if "tampered_without_local_region" in local_gap["issues"]:
                             sentences.append(
                                 "你的局部结论是 Tampered，但 suspicious_regions "
@@ -5794,8 +5711,7 @@ class ForensicStateMachine:
                             "并说明 strong_candidate/strength_basis 与支持 Tampered "
                             "的其他有效证据；不采纳则说明原图中与其位置形状吻合的"
                             "具体结构，或改为 Uncertain（证据不足/疑点未解）或 "
-                            "Not tampered（已排除）。不得把已测工具写成未调用。"
-                            "最终结论仍由你决定。]")
+                            "Not tampered（已排除）。最终结论仍由你决定。]")
                         local_substantive = (
                             "tampered_without_strong_candidate"
                             in local_gap["issues"])
@@ -5952,10 +5868,37 @@ class ForensicStateMachine:
                         list(self._experts),
                         registry=self._capabilities,
                         overall_schema=True,
-                        tool_state=check_views)
+                        tool_state=check_views,
+                        layer="last_check")
                     if (HALTING_POLICY == "v3" and accepted
                         and self._request_mode == "deep") else []
                 )
+                covered_objective_codes = []
+                if (HALTING_POLICY == "v3" and accepted
+                        and self._request_mode == "deep"
+                        and self._last_check
+                        and objective_result_at_verdict is not None):
+                    for objective_issue in (
+                            objective_result_at_verdict.get("defects") or []):
+                        if objective_issue.get("code") not in (
+                                _OBJECTIVE_REVIEW_ELIGIBLE_CODES):
+                            continue
+                        mapped_issue = _objective_to_coverage_review_issue(
+                            objective_issue, candidate_verdict,
+                            callable_local_tool_ids_now)
+                        if mapped_issue is None:
+                            continue
+                        # Avoid two meanings for the same finding; the mapped
+                        # review issue is derived from the single pipeline
+                        # finding, not recomputed independently.
+                        if any(item.get("code") == mapped_issue.get("code")
+                               for item in coverage_now):
+                            covered_objective_codes.append(
+                                objective_issue.get("code"))
+                            continue
+                        coverage_now.append(mapped_issue)
+                        covered_objective_codes.append(
+                            objective_issue.get("code"))
                 actionable_now = actionable_coverage(coverage_now)
                 new_coverage = []
                 for issue in actionable_now:
@@ -5982,6 +5925,8 @@ class ForensicStateMachine:
                         "candidate_verdict": (candidate_verdict or {}).get("verdict"),
                         "issues": [issue.get("code")
                                    for _key, issue in new_coverage],
+                        "covered_objective_codes": list(
+                            dict.fromkeys(covered_objective_codes)),
                         "after_check": "awaiting",
                     }
                     last_check_checks.append(coverage_check_record)
@@ -6018,6 +5963,11 @@ class ForensicStateMachine:
                         "kind": "coverage_review",
                         "issues": [issue.get("code")
                                    for issue in coverage_issues_new],
+                        "covered_objective_codes": list(dict.fromkeys(
+                            [item.get("objective_code")
+                             for item in coverage_issues_new
+                             if item.get("objective_code")]
+                            + list(covered_objective_codes))),
                         "candidate_ids": [],
                         "substantive": bool(coverage_substantive),
                         "applicable_tools": coverage_applicable,
@@ -7237,9 +7187,27 @@ class ForensicStateMachine:
                         list(self._experts),
                         registry=self._capabilities,
                         overall_schema=True,
-                        tool_state=check_views)
+                        tool_state=check_views,
+                        layer="last_check")
+                    if (self._last_check
+                            and isinstance(last_objective_result, dict)):
+                        for objective_issue in (
+                                last_objective_result.get("defects") or []):
+                            if objective_issue.get("code") not in (
+                                    _OBJECTIVE_REVIEW_ELIGIBLE_CODES):
+                                continue
+                            mapped_issue = _objective_to_coverage_review_issue(
+                                objective_issue, model_candidate,
+                                [self._tool_id(src) for src in self._experts
+                                 if self._capability_key(src)
+                                 == "local_manipulation"])
+                            if mapped_issue is not None:
+                                final_coverage_issues.append(mapped_issue)
                     remaining_actionable = actionable_coverage(
                         final_coverage_issues)
+                    remaining_actionable.sort(key=lambda issue: (
+                        0 if issue.get("code") ==
+                        "overall_not_fake_with_local_tampered" else 1))
                     if coverage_check_sent:
                         coverage_status = (
                             "pass_after_correction" if not remaining_actionable
@@ -8252,7 +8220,8 @@ class ForensicStateMachine:
                 cov_issues_new = coverage_issues(
                     corrected_candidate, corrected_output, evidence_chain,
                     list(self._experts), registry=self._capabilities,
-                    overall_schema=True, tool_state=corrected_views)
+                    overall_schema=True, tool_state=corrected_views,
+                    layer="last_check")
                 cov_actionable_new = actionable_coverage(cov_issues_new)
                 final_joint_issues.extend(
                     f"coverage: {issue.get('code')}: {issue.get('message')}"
@@ -9581,50 +9550,34 @@ class ForensicStateMachine:
                 "PIM 未在原请求区域复现异常，只表示缺少第二位专家的同区支持，"
                 "不能据此直接否定 TruFor 的独立证据。")
         parts.append(
-            "分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合"
-            "原图和具体反证作出，不能把分档当作标签。"
-            "候选已带有预计算字段 strong_candidate 与 strength_basis，不要自行"
-            "编造阈值。强候选只是证据强度标记，不直接决定标签：TruFor 自有"
-            "区域强异常且同区可靠性高时，没有具体同区反证，一位专家即可支持局部 "
-            "Tampered、总体 Fake；TruFor 响应高但同区可靠性中低时，应结合原图、"
-            "响应位置/形状、区域结构及其他专家结果综合判断。PIM 无独立可靠性图，"
-            "高响应不等同于高可靠性；PIM 强响应（自有区域响应≥0.90）是重要局部"
-            "异常证据，结合响应区域、空间分布、原图内容及其他可见证据，可独立"
-            "支持 Tampered，不要求必须双专家确认。TruFor 与 PIM 在同一区域"
-            "都提供有效自有响应时，可相互印证；不同区域的响应必须分别评价，"
-            "不得写成同区互证或同区共同增强。" + _pc_spatial_tail +
-            "非强候选仍可结合其他有效证据支持 Tampered，但须说明具体依据；"
-            "没有找到自然结构解释本身不能把弱证据升级为强证据。TruFor 图级"
-            "分数偏低时，仍要检查具体候选的响应位置、同区可靠性和原图内容。"
-            "两位专家的热区重叠只说明响应指向同一区域，还要看该区域是内容编辑、"
-            "水印还是已有结构；排除时说明原图中哪个结构能解释热区的位置和形状。"
-            "对影响裁决的候选，写清原图是什么区域、专家测到了什么、为什么采纳"
-            "或排除。具体内容区域有充分专家证据时，即使肉眼看不出修改过程，"
-            "也可以判局部 Tampered；无需编造可见痕迹或编辑手法。不能把"
-            "“生成过程/生成纹理/画面自然”当作解释热区的具体同区结构；"
-            "强自有候选（TruFor，区域响应明显/很强且同区可靠性较高/高）若"
-            "无法指出原图中的具体物体、边界、文字或水印，应支持局部 Tampered。"
-            "若确有"
-            "可见水印、logo、时间戳、边框、文字或已有物体边界能解释热区"
-            "的位置和形状，仍可按该结构排除。总体 verdict 是唯一的"
-            "整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 "
-            "Fake，不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不"
-            "排除局部篡改。PROBE 足以支持总体 Fake 时，局部编辑仍要独立"
-            "判断；若仍有具体疑点且另一位局部专家可能改变局部结论，由你"
-            "决定是否补测。结案理由引用最新工具状态，明确区分「已测但证据"
-            "有限」和「未调用」。若要排除强响应，请说明原图中哪个具体结构"
-            "能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测"
-            "或判 Uncertain。"
-            "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；"
-            "局部 Tampered 必须由局部工具的自有候选和对应区域的原图内容证据支持。"
-            "PIM 没有图级分数不等于没有局部证据；其热图仍须按实际响应区域的内容"
-            "及其他可见证据判断，不能以“无图级分数”为由跳过，也不能因 PIM 未在"
-            "请求区域复现就自动否定 TruFor 的独立证据。"
+            "分数、响应和可靠性分档只用于解释专家证据，最终裁决由你结合原图和"
+            "具体反证作出；候选已带预计算 strong_candidate/strength_basis，"
+            "不要编造阈值。强候选只是证据强度标记：TruFor 强响应且同区可靠性高、"
+            "无具体同区反证时，一位专家即可支持局部 Tampered、总体 Fake；"
+            "TruFor 响应高但可靠性中低时，结合原图、位置/形状、结构及其他专家综合判断。"
+            "PIM 无独立可靠性图，高响应不等同高可靠性；PIM 强响应结合位置、分布、"
+            "原图内容及其他可见证据可独立支持 Tampered，不要求双专家确认。"
+            "TruFor 与 PIM 在同一区域都提供有效自有响应时可相互印证；不同区域分别"
+            "评价，不得写成同区互证。" + _pc_spatial_tail +
+            "非强候选结合其他有效证据也可支持 Tampered；找不到自然解释不能把弱"
+            "证据升级为强证据。TruFor 图级分数偏低仍检查具体候选的位置、可靠性"
+            "和原图内容。不能把生成纹理/画面自然当具体同区结构；强自有候选若无法"
+            "指出原图中能解释热区的物体、边界、文字或水印，应支持局部 Tampered；"
+            "若确有可见水印/logo/时间戳/边框/文字/已有物体边界与热区位置形状吻合，"
+            "可按该结构排除。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图"
+            "AI 生成嫌疑，可支持总体 Fake，但不等同于“整图由 AI 生成”；低档只减弱"
+            "生成嫌疑，也不排除局部篡改。PROBE 足以支持总体 Fake 时，局部编辑仍"
+            "独立判断；若仍有具体疑点且另一位局部专家可能改变结论，由你决定是否"
+            "补测。结案理由引用最新工具状态，明确区分「已测但证据有限」与「未调用」。"
+            "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；局部 "
+            "Tampered 必须由局部工具自有候选和对应区域原图内容证据支持。PIM 没有"
+            "图级分数不等于没有局部证据，不能因“无图级分数”跳过，也不能因未在请求"
+            "区域复现就自动否定 TruFor 独立证据。"
             f"本轮必须在 verdict 中明确回答主要自有候选 "
             f"{top.get('candidate_id') or '该候选'}：采纳则 "
-            "local_manipulation=Tampered；排除则写出原图中能解释其位置和"
-            "形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明"
-            "缺少什么。不得只写“局部无证据支持”。")
+            "local_manipulation=Tampered；排除则说明具体结构能解释热区的位置和形状；"
+            "若不能采纳也不能排除，判 Uncertain 并说明缺少什么。"
+            "不得只写“局部无证据支持”。")
         note = "[System: 深判局部证据提示：" + image_line + "".join(parts) + "]"
         return {
             "note": note,
@@ -10399,10 +10352,7 @@ class ForensicStateMachine:
             local_principles = (
                 "局部输出只能是 Tampered、Not tampered 或 Uncertain；"
                 "局部 Tampered 时总体 verdict 必须是 Fake。"
-                "总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI "
-                "生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 "
-                "Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生"
-                "单独的整图生成分项。")
+                "总体 verdict 是唯一的整图真伪判断。")
             if request_mode == "fast":
                 if local_status == "Measured":
                     local_note = (
@@ -10450,10 +10400,8 @@ class ForensicStateMachine:
                 "report 写一句原因。")
         else:
             check_text = (
-                "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
-                "若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；"
-                "若只用一个工具结案，说明为什么第二个测量不会实质改变结论；"
-                "若无法继续调查，说明是工具失败、无适用工具还是预算限制。")
+                "\n结案前检查：若未解决的问题可由尚未尝试的工具回答，且预算允许，"
+                "先补测；否则可基于已有证据结案并说明限制。")
         return (
             "[System: 本会话状态 —— 已执行的专家/工具：\n" + "\n".join(lines) +
             status_block +

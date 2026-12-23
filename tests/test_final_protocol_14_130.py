@@ -83,18 +83,59 @@ def test_final_retry_inherits_verdict_only_contract():
     assert "必须包含 <call_*>" not in correction
 
 
-def test_untried_pim_sentence_does_not_mean_measured_trufor_is_missing():
-    from state_machine.controller import _local_tool_reported_missing
-    sentence = "PIM 尚未测量，但 TruFor 的响应已足够支持局部 Tampered"
-    assert not _local_tool_reported_missing(
-        sentence, ["trufor", "TruFor"])
-    assert not _local_tool_reported_missing(
-        "局部工具 pim 尚未测量", ["trufor", "TruFor"])
+def test_pipeline_untried_pim_sentence_does_not_mean_measured_trufor_is_missing():
+    from experts.capabilities import load_registry
+    from state_machine.validation_pipeline import validate_measurement_state
+    snapshot = {
+        "global_investigation": {
+            "status": "Unmeasured", "served_experts": ["probe_dino_expert"],
+            "unused_experts": ["probe_dino_expert"]},
+        "local_investigation": {
+            "status": "Measured",
+            "measurements": [{"expert": "trufor_expert", "tool": "trufor",
+                              "evidence_id": "E-t"}],
+            "measured_tools": ["trufor"],
+            "served_experts": ["trufor_expert", "pim_expert"],
+            "unused_experts": ["pim_expert"],
+            "available_experts": ["pim_expert"]},
+    }
+    findings = validate_measurement_state(
+        "PIM 尚未测量，但 TruFor 的响应已足够支持局部 Tampered",
+        {}, snapshot, capabilities=load_registry(),
+        served_sources=["trufor_expert", "pim_expert"],
+        tool_names={"trufor_expert": "trufor", "pim_expert": "pim"})
+    assert findings == []
+    findings = validate_measurement_state(
+        "局部工具 pim 尚未测量", {}, snapshot,
+        capabilities=load_registry(),
+        served_sources=["trufor_expert", "pim_expert"],
+        tool_names={"trufor_expert": "trufor", "pim_expert": "pim"})
+    assert not any("trufor" in str(item).lower() for item in findings)
 
 
-def test_generic_local_missing_phrase_is_narrow():
-    from state_machine.controller import _LOCAL_MISSING_GENERIC
-    assert _LOCAL_MISSING_GENERIC.search("局部编辑尚未测量")
-    assert _LOCAL_MISSING_GENERIC.search("未测量局部编辑")
-    assert not _LOCAL_MISSING_GENERIC.search("局部工具 pim 尚未测量")
-    assert not _LOCAL_MISSING_GENERIC.search("未调用的局部工具")
+def test_pipeline_generic_local_missing_phrase_is_scoped():
+    from experts.capabilities import load_registry
+    from state_machine.validation_pipeline import validate_measurement_state
+    snapshot = {
+        "global_investigation": {"status": "Unmeasured"},
+        "local_investigation": {
+            "status": "Measured",
+            "measurements": [{"expert": "trufor_expert", "tool": "trufor",
+                              "evidence_id": "E-t"}],
+            "measured_tools": ["trufor"],
+            "served_experts": ["trufor_expert", "pim_expert"],
+            "unused_experts": ["pim_expert"]},
+    }
+    for sentence in ("局部编辑尚未测量", "未测量局部编辑"):
+        findings = validate_measurement_state(
+            sentence, {}, snapshot, capabilities=load_registry(),
+            served_sources=["trufor_expert", "pim_expert"],
+            tool_names={"trufor_expert": "trufor", "pim_expert": "pim"})
+        assert any(item["code"] == "local_measured_claimed_unmeasured"
+                   for item in findings), sentence
+    for sentence in ("局部工具 pim 尚未测量", "未调用的局部工具"):
+        findings = validate_measurement_state(
+            sentence, {}, snapshot, capabilities=load_registry(),
+            served_sources=["trufor_expert", "pim_expert"],
+            tool_names={"trufor_expert": "trufor", "pim_expert": "pim"})
+        assert findings == [], sentence

@@ -160,26 +160,25 @@ def test_rewrite_only_status_correction_keeps_main_wording_and_final(tmp_path):
         "trufor_expert": _Expert("trufor_expert", 0.9),
         "pim_expert": _Expert("pim_expert", 0.8),
     })
-    notes = _review_messages(result)
-    assert len(notes) == 1
-    note = notes[0]
-    assert "深判局部结案复核" in note
-    assert "请按最新工具状态重写结案文本" in note
-    # No §14.135 generic footer; main rewrite-only wording preserved.
-    assert "本轮允许的动作：" not in note
-    assert "你可以自主选择补测" not in note
-    checks = result["final_verdict"]["last_check_checks"]
-    local_check = next(c for c in checks if c["kind"] == "local_closing")
-    assert local_check["allows_retest"] is False
-    assert local_check["action_permission"] == "rewrite_only"
-    assert local_check["retest_permission_reason"] == "rewrite_only_correction"
+    # Stale tool-status wording is an always-on objective-fact error.
+    feedback = [turn["value"] for turn in result["conversation"]
+                if turn["from"] == "user"
+                and "客观事实校验" in turn["value"]]
+    assert len(feedback) == 1
+    assert "TruFor" in feedback[0] and "已测量" in feedback[0]
+    assert "当前只允许基于已有证据重写正式裁决" in feedback[0]
+    assert "你可以自主选择补测" not in feedback[0]
+    checks = result["final_verdict"].get("last_check_checks", [])
+    assert not any(c["kind"] == "local_closing" for c in checks)
+    objective_checks = result["final_verdict"]["validation_pipeline"][
+        "objective_facts"]["checks"]
+    assert objective_checks[0]["status"] == "issues"
+    assert any(
+        issue.get("category") == "measurement_state"
+        for issue in objective_checks[0]["issues"])
     assert mllm.protocol_modes[-1] == "final"
     assert result["expert_call_count"] == 1
-    audit = result["final_verdict"]["review_action_permission_audit"]
-    assert audit["rounds"][0]["permission"]["retest_allowed"] is False
-    assert audit["rounds"][0]["permission"]["protocol_mode"] == "final"
-    assert audit["rounds"][0]["model_protocol_mode"] == "final"
-    assert audit["rounds"][0]["model_action"] == "rewrite_verdict"
+    assert result["final_verdict"]["report"] == "TruFor 已测量，局部 Not tampered。"
 
 
 def test_candidate_exclusion_retest_keeps_main_wording_and_normal(tmp_path):
@@ -215,23 +214,21 @@ def test_tool_status_correction_and_candidate_review_merge_allow_retest(tmp_path
     notes = _review_messages(result)
     assert len(notes) == 1
     note = notes[0]
-    assert "深判局部结案复核" in note
     assert "深判 Not tampered 候选复核" in note
-    assert "未调用或未测量" in note
+    assert "TruFor" in note and "已测量" in note
     assert "若需要补测，只输出一个 <call_x>" in note
-    assert "本轮允许的动作：" not in note
     assert "同一份结案的复核意见" in note
     checks = result["final_verdict"]["last_check_checks"]
-    local_check = next(c for c in checks if c["kind"] == "local_closing")
+    assert not any(c["kind"] == "local_closing" for c in checks)
     cand_check = next(c for c in checks if c["kind"] == "candidate_exclusion")
-    assert local_check["allows_retest"] is False  # entry-level record
     assert cand_check["allows_retest"] is True
     assert result["expert_call_count"] == 2
     audit = result["final_verdict"]["review_action_permission_audit"]
     review = audit["rounds"][0]
     assert review["permission"]["protocol_mode"] == "normal"
     assert [e["kind"] for e in review["review_entries"]] == [
-        "local_closing", "candidate_exclusion"]
+        "candidate_exclusion"]
+    assert review["permission"]["objective_feedback_merged"] is True
     assert review["model_action"] == "retest"
     assert review["model_protocol_mode"] == "normal"
     assert mllm.protocol_modes[2] == "normal"

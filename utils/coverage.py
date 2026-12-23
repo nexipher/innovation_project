@@ -170,11 +170,142 @@ def _served_bindings(served, registry: CapabilityRegistry):
     return list(registry.resolve_many(served or ()))
 
 
+# Runtime split (§14.190): objective facts live in validation_pipeline; this
+# module's runtime `last_check` layer keeps only subjective/wording review.
+# The old combined return is retained as the compatibility entry point.
+OBJECTIVE_COVERAGE_CODES = frozenset({
+    "overall_not_fake_with_local_tampered",
+    "local_not_applicable_removed",
+    "local_manipulation_without_trufor",
+    "whole_image_without_probe",
+    "overall_real_with_fake_dimension",
+    "overall_fake_without_fake_dimension",
+    "overall_uncertain_with_fake_dimension",
+})
+LAST_CHECK_COVERAGE_CODES = frozenset({
+    # Sufficiency/decision review (evidence enough? more investigation useful?).
+    "overall_real_with_whole_fake_evidence",
+    "overall_fake_without_support",
+    "overall_real_with_unmeasured_whole",
+    "local_uncertain_without_trufor",
+    # Wording/explanation review.
+    "cross_task_mutual_validation",
+    "local_tampered_candidate_only",
+    "edit_process_claim",
+})
+
+
+def _filter_layer(issues: List[dict], layer: str) -> List[dict]:
+    if layer == "all":
+        return issues
+    if layer == "objective":
+        allowed = OBJECTIVE_COVERAGE_CODES
+    elif layer == "last_check":
+        allowed = LAST_CHECK_COVERAGE_CODES
+    else:
+        raise ValueError(f"unknown coverage layer: {layer!r}")
+    return [issue for issue in issues if issue.get("code") in allowed]
+
+
+_WHOLE_REF = re.compile(
+    r"(?:\bprobe\b|probe_dino|whole[_ -]?image|整图|全图|全局|"
+    r"whole-image origin|whole-image generation)", re.I)
+_LOCAL_REF = re.compile(
+    r"(?:\btrufor\b|\bpim\b|局部|local(?:\s+manipulation)?|"
+    r"热点|热图|异常图|heatmap|candidate|候选)", re.I)
+_LOCAL_PAIR = re.compile(
+    r"(?:trufor[^。；;\n]{0,40}pim|pim[^。；;\n]{0,40}trufor|"
+    r"两位局部|两个局部|双局部|two local)", re.I)
+_GENERIC_SUBJECT = re.compile(
+    r"(?:两个专家|两位专家|两者|二者|双方|two experts|both experts|"
+    r"实验结果|结果|测量)", re.I)
+
+
+def _mutual_validation_findings(text: str, measured_whole: bool,
+                                measured_local: bool,
+                                local_tool_count: int = 0) -> List[dict]:
+    """Flag only cross-task (whole-image vs local) mutual-validation claims.
+
+    §14.190 §5.5: TruFor and PIM are both local experts and may corroborate
+    the same region when the actual spatial facts support it.  PROBE answers a
+    different question and cannot corroborate a local tool.  If the referents
+    cannot be identified reliably, return an audit-only record instead of a
+    forced correction; the spatial citation checks own local-local claims.
+    """
+    if not (measured_whole and measured_local and text):
+        return []
+    issues: List[dict] = []
+    for sentence in re.split(r"[。；;\n]", text or ""):
+        if not sentence.strip():
+            continue
+        matches = list(MUTUAL_STRONG.finditer(sentence))
+        if not matches:
+            continue
+        match = matches[0]
+        if _negated(sentence, match):
+            continue
+        whole_ref = bool(_WHOLE_REF.search(sentence))
+        local_ref = bool(_LOCAL_REF.search(sentence))
+        local_pair = bool(_LOCAL_PAIR.search(sentence))
+        if local_pair and not whole_ref:
+            # Explicit same-task local corroboration; spatial facts are checked
+            # by controller._same_region_citation_findings.
+            continue
+        if whole_ref and local_ref and not local_pair:
+            issues.append({
+                "code": "cross_task_mutual_validation",
+                "severity": "wording",
+                "phrase": match.group(0),
+                "message": ("the whole-image and local capabilities answer "
+                            "different questions; do not call their results "
+                            "mutual validation/support"),
+                "instance": sentence[:220],
+            })
+            break
+        if whole_ref and local_ref and local_pair:
+            # Mentioning both tasks near a local-pair sentence is ambiguous;
+            # record only if the sentence itself is cross-task wording.
+            if re.search(r"(?:probe|整图|全图)[^。；;\n]{0,30}(?:trufor|pim|局部|热图)", sentence, re.I):
+                issues.append({
+                    "code": "cross_task_mutual_validation",
+                    "severity": "wording",
+                    "phrase": match.group(0),
+                    "message": ("the whole-image and local capabilities answer "
+                                "different questions; do not call their results "
+                                "mutual validation/support"),
+                    "instance": sentence[:220],
+                })
+                break
+            continue
+        if _GENERIC_SUBJECT.search(sentence) and local_tool_count <= 1:
+            issues.append({
+                "code": "cross_task_mutual_validation",
+                "severity": "wording",
+                "phrase": match.group(0),
+                "message": ("the whole-image and local capabilities answer "
+                            "different questions; do not call their results "
+                            "mutual validation/support"),
+                "instance": sentence[:220],
+            })
+            break
+        # Unreliable referents: keep an audit record, never force a rewrite.
+        issues.append({
+            "code": "cross_task_mutual_validation_ambiguous",
+            "severity": "audit",
+            "phrase": match.group(0),
+            "message": ("mutual-support wording with unverified referents; "
+                        "recorded for audit only"),
+            "instance": sentence[:220],
+        })
+    return issues
+
+
 def _coverage_issues_overall(candidate: dict, text: str,
                              evidence_chain: Iterable[dict],
                              served: Iterable[str],
                              cap_registry: CapabilityRegistry,
-                             tool_state: Optional[dict] = None) -> List[dict]:
+                             tool_state: Optional[dict] = None,
+                             layer: str = "all") -> List[dict]:
     """Coverage checks for the new overall-truth schema.
 
     The model writes one overall verdict and one local conclusion.  The legacy
@@ -279,18 +410,9 @@ def _coverage_issues_overall(candidate: dict, text: str,
                         "not actually investigated"),
         })
     if measured_whole and measured_local and text:
-        for match in MUTUAL_STRONG.finditer(text):
-            if _negated(text, match):
-                continue
-            issues.append({
-                "code": "cross_task_mutual_validation",
-                "severity": "wording",
-                "phrase": match.group(0),
-                "message": ("the whole-image and local capabilities answer "
-                            "different questions; do not call their results "
-                            "mutual validation/support"),
-            })
-            break
+        local_tool_count = len(local_served)
+        issues.extend(_mutual_validation_findings(
+            text, measured_whole, measured_local, local_tool_count))
     if text and measured_local and local == "Tampered":
         candidate_only = LOCAL_CANDIDATE_ONLY.search(text)
         has_localisation = bool(candidate.get("suspicious_regions"))
@@ -321,14 +443,15 @@ def _coverage_issues_overall(candidate: dict, text: str,
                     "message": ("an anomaly map is a response, not an edit "
                                 "history; do not assert which edit was performed"),
                 })
-    return issues
+    return _filter_layer(issues, layer)
 
 
 def coverage_issues(candidate: dict, text: str, evidence_chain: Iterable[dict],
                     served: Iterable[str],
                     registry: Optional[CapabilityRegistry] = None,
                     overall_schema: bool = False,
-                    tool_state: Optional[dict] = None) -> List[dict]:
+                    tool_state: Optional[dict] = None,
+                    layer: str = "all") -> List[dict]:
     """Return unsupported definite fields and cross-task wording issues.
 
     `served` may contain call IDs or source names; the registry resolves both,
@@ -341,7 +464,8 @@ def coverage_issues(candidate: dict, text: str, evidence_chain: Iterable[dict],
     cap_registry = registry or load_registry()
     if overall_schema:
         return _coverage_issues_overall(candidate, text, evidence_chain,
-                                        served, cap_registry, tool_state=tool_state)
+                                        served, cap_registry, tool_state=tool_state,
+                                        layer=layer)
     measured, failed = _state_sources(tool_state, evidence_chain)
     bindings = _served_bindings(served, cap_registry)
     if not bindings:
@@ -457,18 +581,9 @@ def coverage_issues(candidate: dict, text: str, evidence_chain: Iterable[dict],
                         "not actually investigated"),
         })
     if measured_whole and measured_local and text:
-        for match in MUTUAL_STRONG.finditer(text):
-            if _negated(text, match):
-                continue
-            issues.append({
-                "code": "cross_task_mutual_validation",
-                "severity": "wording",
-                "phrase": match.group(0),
-                "message": ("the whole-image and local capabilities answer "
-                            "different questions; do not call their results "
-                            "mutual validation/support"),
-            })
-            break
+        local_tool_count = len(local_served)
+        issues.extend(_mutual_validation_findings(
+            text, measured_whole, measured_local, local_tool_count))
     if text and measured_local and local == "Tampered":
         candidate_only = LOCAL_CANDIDATE_ONLY.search(text)
         # A model that already supplies a localisation box and names the
@@ -503,7 +618,7 @@ def coverage_issues(candidate: dict, text: str, evidence_chain: Iterable[dict],
                     "message": ("an anomaly map is a response, not an edit "
                                 "history; do not assert which edit was performed"),
                 })
-    return issues
+    return _filter_layer(issues, layer)
 
 
 def actionable(issues: Iterable[dict]) -> List[dict]:

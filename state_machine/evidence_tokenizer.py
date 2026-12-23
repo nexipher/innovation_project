@@ -679,29 +679,17 @@ class EvidenceTokenizer:
                     (token.get("phenomenon") or "").strip()
                     + image_band_text
                     + (
-                        " This local capability returns a local anomaly heatmap "
-                        "and high-response region ONLY; it has NO image-level "
-                        "score and NO confidence map. A strong own-region response "
-                        "is important local-anomaly evidence and can independently "
-                        "support local editing when the response region, its "
-                        "spatial distribution, and the visible original evidence "
-                        "make the doubt sufficient; a high response is NOT proof "
-                        "and is NOT equivalent to high reliability. Check it "
-                        "against the original content and any same-region TruFor "
-                        "evidence. This is not a whole-image AI-generation score; "
-                        "use a whole-image origin tool for that question."
+                        " PIM returns only a local anomaly heatmap/high-response "
+                        "region (no image-level score, no confidence map). A strong "
+                        "own-region response can support local editing; high "
+                        "response is not high reliability. Not a whole-image score."
                         if token.get("score_available") is False else
-                        " This local capability returns a LOCAL manipulation score"
-                        " plus, when the tool supports it, anomaly/confidence maps "
-                        "aligned to the original image. A strong same-region "
-                        "anomaly with high same-region reliability can independently "
-                        "support local editing; medium/low reliability responses "
-                        "must be judged together with the original content, "
-                        "response location, and other evidence. A bright map is a "
-                        "local candidate, not proof; the confidence map says where "
-                        "the map is reliable. This is not a whole-image "
-                        "AI-generation score; use a whole-image origin tool for "
-                        "that question.")
+                        " Local manipulation score with anomaly/confidence maps "
+                        "where available. Strong same-region anomaly with high "
+                        "reliability can support local editing; medium/low "
+                        "reliability is judged with original content and other "
+                        "evidence. A bright map is a candidate, not proof. Not a "
+                        "whole-image score.")
                 ).strip(),
             }
             visible["map_coordinates"] = {
@@ -735,48 +723,35 @@ class EvidenceTokenizer:
                         content_area = "full original-image frame"
                         visible_region = None
                         inspection_note = (
-                            "This is a context view, not a localisation. Do "
-                            "not use [0,0,1000,1000] as a suspicious_regions "
-                            "bbox; if you cannot localise, leave the list empty "
-                            "and say so.")
+                            "context view, not a localisation; do not use the "
+                            "full frame as a suspicious_regions bbox.")
                     elif source in ("anomaly_peak", "anomaly_region"):
                         content_area = "high-response inspection crop"
                         visible_region = list(region)
                         inspection_note = (
-                            "This crop was suggested by the existing anomaly "
-                            "map's high-response region; it covers the map's "
-                            "high-response pixels (with a small context margin) "
-                            "and is a candidate, not proof and not a second "
-                            "measurement. It may be used as a starting local "
-                            "region, but keep it distinct from the original-"
-                            "image content you describe.")
+                            "High-response inspection crop suggested by the "
+                            "existing anomaly map; candidate, not proof or a new "
+                            "measurement.")
                     elif source in ("expert_high_response",
                                     "anomaly_peak_fallback"):
                         content_area = "expert-selected high-response crop"
                         visible_region = list(region)
                         inspection_note = (
-                            "No model bbox was supplied; this crop was selected "
-                            "from the expert's own delivered map. It is not a "
-                            "model-requested region and not a predicted bbox. "
-                            "A peak-context fallback with no significant high "
-                            "response is marked in the region summary.")
+                            "Expert-selected high-response crop, not a "
+                            "model-requested or predicted bbox.")
                     elif source == "aligned_requested_and_response":
                         content_area = "aligned requested region + PIM response crop"
                         visible_region = list(region)
                         inspection_note = (
-                            "This crop covers both the region you requested and "
-                            "PIM's actual high-response bbox, so a response "
-                            "outside your requested box remains visible. Green "
-                            "rectangle = your requested region; white rectangle "
-                            "= PIM high-response bbox. The panels share this "
-                            "crop; a response outside the green box is not in "
-                            "the region you asked about.")
+                            "Green rectangle = requested region; white rectangle "
+                            "= PIM high-response bbox; a response outside green "
+                            "is not in the requested region.")
                     else:
                         content_area = "requested inspection crop"
                         visible_region = list(region)
                         inspection_note = (
-                            "This is the inspection crop requested by your own "
-                            "call; the three panels share it.")
+                            "Model-requested inspection crop shared by the three "
+                            "panels.")
                     visible["artifact_layout"][name] = {
                         "title": item.get("title"),
                         "low_colour": item.get("low_colour"),
@@ -796,10 +771,10 @@ class EvidenceTokenizer:
                            else {}),
                         **({"overlay_legend": item.get("overlay_legend")}
                            if item.get("overlay_legend") else {}),
-                        "note": ("The panels show the SAME content region at the "
-                                 "same content size. Titles and legends are "
-                                 "outside the content. Never use a pixel size or "
-                                 "layout value as a bbox. " + inspection_note),
+                        "note": ("Panels show the SAME content region. Titles/"
+                                 "legends are outside content. Never use a pixel "
+                                 "size or layout value as a bbox. "
+                                 + inspection_note),
                     }
             candidates = token.get("candidate_regions")
             spatial_relations = token.get("candidate_spatial_relations")
@@ -828,69 +803,28 @@ class EvidenceTokenizer:
                                     "cross_expert_overlap_bbox"):
                             candidate.pop(key, None)
                 note = (
-                    "Numbered candidate regions are evidence references from "
-                    "the same delivered local maps; they are not labels and not "
-                    "a new measurement. The list is ranked by mean response x "
-                    "sqrt(area fraction) and shows at most the first 3 "
-                    "candidates. `bbox_normalized_1000` uses original-image "
-                    "[ymin, xmin, ymax, xmax]. `sources` names the local "
-                    "expert(s) whose masks produced the candidate; "
-                    "`aligned_evidence` names the corresponding evidence_id and "
-                    "panels, and `reliability` is the available same-region "
-                    "TruFor confidence (null when PIM is the only source). "
-                    "`per_source` keeps each expert's own hotspot statistics: "
-                    "`per_source.trufor` and `per_source.pim` each give their own "
-                    "bbox, mean response, area and evidence_id; PIM reliability "
-                    "is null because PIM provides no confidence map. `overlap` "
-                    "is the actual mask intersection of the two hotspots, with "
-                    "its bbox, area fraction, IoU, and `trufor_reliability_mean` "
-                    "computed only inside that intersection. Overlap and "
-                    "reliability are descriptive: they do not add to the score "
-                    "and do not remove candidates. If you accept a candidate, "
-                    "cite its `candidate_id` in your reasoning and "
-                    "use its bbox in `suspicious_regions` only when the original "
-                    "content supports it. IDs are stable across local-expert "
-                    "returns in this session; the list can be re-sorted, and a "
-                    "same-region candidate keeps its ID while a new region gets "
-                    "a new ID.")
+                    "Numbered candidates are evidence references from delivered "
+                    "local maps, not labels or new measurements (top 3 by "
+                    "response x sqrt(area)). bbox_normalized_1000 is original "
+                    "[ymin,xmin,ymax,xmax]. sources/aligned_evidence/per_source "
+                    "give expert attribution and each source's own bbox, "
+                    "mean_response, area and evidence_id (PIM reliability null, "
+                    "no confidence map). Overlap and reliability are "
+                    "descriptive. Cite candidate_id; use its bbox in "
+                    "suspicious_regions only when original content supports it; "
+                    "IDs are stable across returns.")
                 if has_spatial:
-                    note = note.replace(
-                        "`overlap` is the actual mask intersection of the two "
-                        "hotspots, with its bbox, area fraction, IoU, and "
-                        "`trufor_reliability_mean` computed only inside that "
-                        "intersection. Overlap and reliability are descriptive: "
-                        "they do not add to the score and do not remove "
-                        "candidates.",
-                        "Cross-expert actual-mask relations (IoU, bidirectional "
-                        "coverage, containment direction, region responses and "
-                        "merge status) are not repeated in `candidate_regions`; "
-                        "see the token-level `spatial_evidence` field. They are "
-                        "descriptive: they do not add to the score and do not "
-                        "remove candidates.")
+                    note += (
+                        " Cross-expert actual-mask relations (IoU, bidirectional "
+                        "coverage, containment, merge status) are in token-level "
+                        "`spatial_evidence`.")
                 if request_mode == "deep":
                     note += (
-                        " Deep mode also marks `own_evidence` (this token's "
-                        "expert owns the candidate) and `other_expert_only` "
-                        "(the candidate belongs only to a previously measured "
-                        "expert). Every candidate and each `per_source.<expert>` "
-                        "entry carries the precomputed structured fields `source`, "
-                        "`mean_response`, `response_band`, `reliability` (TruFor "
-                        "only), `reliability_band` (TruFor only), `strong_candidate` "
-                        "and `strength_basis`. `strong_candidate` is a fixed "
-                        "evidence-strength flag, not a label: TruFor is strong iff "
-                        "its own-region mean_response >= 0.75 AND same-region "
-                        "reliability >= 0.60; PIM is strong iff its own-region "
-                        "mean_response >= 0.90 (PIM has no reliability map; a high "
-                        "response is not the same as high reliability). For a "
-                        "candidate owned by both experts, read each expert's own "
-                        "numbers and `strength_basis` from `per_source`; never "
-                        "transfer one expert's response or reliability to the "
-                        "other. A non-strong candidate does not forbid local "
-                        "Tampered when other valid evidence supports it, and a "
-                        "strong candidate does not by itself decide the label. "
-                        "Response and reliability are never multiplied into one "
-                        "score. PIM has no image-level score and no reliability "
-                        "map.")
+                        " Deep mode marks own_evidence/other_expert_only and the "
+                        "precomputed strength fields (strong_candidate, "
+                        "strength_basis, response_band, reliability_band) per "
+                        "source; thresholds are in the system policy; never "
+                        "transfer one expert's numbers to the other.")
                     own = [c for c in visible["candidate_regions"]
                            if c.get("own_evidence")]
                     other = [c for c in visible["candidate_regions"]
@@ -947,83 +881,37 @@ class EvidenceTokenizer:
                 if aligned:
                     visible["artifact_meaning"] = (
                         "Attached order: original crop, PIM anomaly map, "
-                        "TruFor anomaly map, TruFor confidence map. All panels "
-                        "show the SAME crop at the same content size; titles "
-                        "and legends are outside the content. The crop covers "
-                        "both the region you requested and PIM's actual "
-                        "high-response bbox. Green rectangle = your requested "
-                        "region when you supplied a bbox; white rectangle = "
-                        "PIM's high-response bbox. If no bbox was supplied, no "
-                        "green box is drawn and the crop is selected from PIM's "
-                        "own response. A white response outside the green box is "
-                        "not in the region you asked about. PIM has NO image-level score "
-                        "and NO confidence map; do not dismiss its map for that "
-                        "reason. Judge it by where the response falls and "
-                        "whether that location matches the original content. "
-                        "Then say whether it supports or conflicts with the "
-                        "TruFor anomaly/confidence evidence. In the PIM and "
-                        "TruFor anomaly maps, blue = low response and red = high "
-                        "response; in the TruFor confidence map, blue = low "
-                        "reliability and red = high reliability. A bright region "
-                        "is a candidate, not proof; low reliability means do not "
-                        "lean on it. Do not assert a specific editing process "
-                        "from a map. Predicted boxes use original-image "
-                        "normalized [0,1000]; pixel dimensions and layout values "
-                        "are not bboxes. The maps are not whole-image "
-                        "generation scores."
+                        "TruFor anomaly map, TruFor confidence map, all on the "
+                        "SAME crop. Green rectangle = requested region; white "
+                        "rectangle = PIM high-response bbox (a response outside "
+                        "green is not in the requested region). Blue = low and "
+                        "red = high response/reliability in the corresponding "
+                        "maps. PIM has NO image-level score and NO confidence "
+                        "map; a bright region is a candidate, not proof; do not "
+                        "assert an edit process. Boxes use normalized [0,1000]."
                     )
                 elif has_confidence:
                     visible["artifact_meaning"] = (
                         "Attached order: original crop, anomaly-map crop, "
-                        "confidence-map crop. All three panels show the SAME "
-                        "original-image region at the same content size; titles "
-                        "and legends are outside the content. If the layout says "
-                        "the inspection source is `anomaly_peak` or "
-                        "`anomaly_region`, the crop was suggested by the existing "
-                        "anomaly map's response; it is not a new measurement and "
-                        "not a predicted bbox. In the anomaly map, blue = low "
-                        "response and red = high response. In the confidence "
-                        "map, blue = low reliability and red = high reliability. "
-                        "For the SAME region, first say what is visible in the "
-                        "original, then what the anomaly response is there, then "
-                        "what the reliability is there, then how that combination "
-                        "supports or limits the local conclusion. Do not transfer "
-                        "a red background from the reliability map onto the "
-                        "object; check the object's own location. A bright "
-                        "anomaly is a candidate, not proof; low reliability means "
-                        "do not rely on it alone. A strong same-region anomaly "
-                        "with high same-region reliability can independently "
-                        "support local editing; medium/low reliability needs "
-                        "combined evidence. Do not assert a specific edit "
-                        "process (for example 'text was added later') from an "
-                        "anomaly map. Predicted boxes use original-image "
-                        "normalized [0,1000]; pixel dimensions and layout values "
-                        "are not bboxes. The score is not a whole-image "
-                        "generation probability."
+                        "confidence-map crop, all on the SAME original-image "
+                        "region. An anomaly_peak/anomaly_region crop is "
+                        "suggested by the existing map, not a new measurement or "
+                        "predicted bbox. Blue = low, red = high response "
+                        "(anomaly map) or reliability (confidence map); check "
+                        "the object's own location, not the red background. A "
+                        "bright anomaly is a candidate, not proof; do not assert "
+                        "an edit process. Boxes use normalized [0,1000]; not a "
+                        "whole-image generation score."
                     )
                 else:
                     visible["artifact_meaning"] = (
-                        "Attached order: original crop, anomaly-map crop. This "
-                        "tool returns NO confidence map and NO image-level "
-                        "score; the two panels show the SAME original-image "
-                        "region at the same content size. If the inspection "
-                        "source is `anomaly_peak` or `anomaly_region`, the crop "
-                        "was suggested by the existing anomaly map's response; "
-                        "it is not a second measurement and not a predicted "
-                        "bbox. In the anomaly map, blue = low response and red = "
-                        "high response. For the SAME region, say what is visible "
-                        "in the original, what the anomaly response is there, "
-                        "and how that combination supports or limits the local "
-                        "conclusion. A strong own-region response is important "
-                        "anomaly evidence and can independently support local "
-                        "editing when the response location, spatial distribution "
-                        "and original content make the doubt sufficient; a high "
-                        "response is not equivalent to high reliability. A bright "
-                        "anomaly is a candidate, not proof; do not assert a "
-                        "specific edit process from it. Predicted boxes use "
-                        "original-image normalized [0,1000]; pixel dimensions and "
-                        "layout values are not bboxes. The map is not a "
-                        "whole-image generation score."
+                        "Attached order: original crop, anomaly-map crop, on the "
+                        "SAME original-image region. This tool has NO confidence "
+                        "map and NO image-level score. Blue = low, red = high "
+                        "response; a bright anomaly is a candidate, not proof, "
+                        "and high response is not high reliability. Do not "
+                        "assert an edit process. Boxes use normalized [0,1000]; "
+                        "not a whole-image generation score."
                     )
             summary = token.get("region_summary")
             if isinstance(summary, dict):

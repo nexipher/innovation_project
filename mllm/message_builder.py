@@ -52,20 +52,10 @@ from mllm.legacy_fast_policy import restore_fast_prompt
 
 # Per-tool prompt fragments: the action the model may emit, and what that tool
 # was measured to do on the format-balanced calibration set (G2-b).
-TOOL_ACTIONS: Dict[str, str] = {
-    "probe": "- <call_probe>[ymin, xmin, ymax, xmax]</call_probe> → call AI-generation detector (whole-image score)",
-    "freq": "- <call_freq>[ymin, xmin, ymax, xmax]</call_freq>  → call frequency-domain expert",
-    "noise": "- <call_noise>[ymin, xmin, ymax, xmax]</call_noise> → call noise residual expert",
-    "jpeg": "- <call_jpeg>[ymin, xmin, ymax, xmax]</call_jpeg>   → call JPEG compression expert",
-    "trufor": "- <call_trufor>[ymin, xmin, ymax, xmax]</call_trufor> → call local manipulation/localization expert",
-}
-
 TOOL_MEASURES: Dict[str, str] = {
-    "probe": "- <call_probe>  AI-generation discriminator over the whole image. Its score is\n  the model's predicted probability for the AI-generated/fake class (official\n  classification threshold 0.5; HIGH points to Fake, LOW points to Real), but it is\n  NOT calibrated on this project's target data. It measures the image as a whole and\n  locates NOTHING — never restate it as a physical artifact or as an area of the\n  image; use localization evidence for regions and coverage.",
     "freq": "- <call_freq>  multi-scale frequency analysis. WEAK evidence (separation 0.56-0.63,\n  barely above chance). Use it to corroborate, never as the deciding signal.",
     "noise": "- <call_noise> residual micro-noise LEVEL. COUNTER-INTUITIVE: a HIGH level points to\n  Real (camera sensor micro-noise) and a LOW level points to Fake (smooth generator\n  output). This is stable across image formats. Do NOT read a high value as forgery.",
     "jpeg": "- <call_jpeg>  JPEG compression history (blockiness / DCT structure). A HIGH level\n  points to Real (a camera JPEG that was saved or re-saved), NOT to forgery. After\n  heavy re-compression (quality <= 70) this measurement is near chance and must be\n  ignored.",
-    "trufor": "- <call_trufor>  local manipulation/localization. It returns a detector score plus\n  an anomaly map and a confidence map aligned to the ORIGINAL image, and its bbox\n  is a diagnostic region in [0,1000]. A high score/high anomaly map is evidence of\n  LOCAL manipulation, NOT a whole-image AI-generation score; the confidence map\n  says where the map is reliable. Do not use it to answer the whole-image question,\n  and do not treat a bright region as proof without checking its confidence and\n  the original image.",
 }
 
 # 登记表支持的工具有序表；freq/jpeg/noise 是待退役的旧工具，保留其手写文本供
@@ -212,102 +202,56 @@ DEEP_ROLE_GUIDANCE = (
 
 
 JOINT_GUIDANCE = (
-    "\nDEEP TASK: the overall `verdict` is the ONLY whole-image truth judgment. "
-    "Use Real / Fake / Uncertain. Do NOT output `whole_image_generation`; the "
-    "controller copies the adopted overall verdict into that compatibility field. "
-    "`local_manipulation` is a separate local finding: Tampered / Not tampered / "
-    "Uncertain. Local Tampered requires a valid local-capability measurement and "
-    "same-region content support, and the overall verdict MUST be Fake. Read "
-    "PROBE's raw score in five bands: lower bands weaken whole-image AI-generation "
-    "suspicion; upper bands strengthen it; a sufficiently strong score can support "
-    "overall Fake. Lower bands do not by themselves establish overall Real and do "
-    "not exclude local editing. Natural appearance or a low local score does not "
-    "cancel a strong global score. PROBE is not a separate 'whole image was "
-    "AI-generated' field, and a high score must not be copied into one. Do not set "
-    "overall Uncertain solely because a score is "
-    "not a calibrated probability or does not localize; name a concrete image "
-    "counter-example or a case-specific applicability doubt instead. "
-    "`Not tampered` means this examination found no evidence sufficient to support "
-    "local tampering; it is not proof that nothing was altered. A valid local score "
-    "below its decision threshold, with no high-response region, supports `Not "
-    "tampered`; do not choose Uncertain merely because the score cannot prove "
-    "absence. Use local Uncertain when the score is above threshold but only a "
-    "candidate, the map is unreliable, the measurement failed, or no local tool "
-    "measured the local question. `Uncertain` is not a generic abstention: name "
-    "which question is uncertain, what limits the evidence (failed/missing "
-    "measurement, applicability, low reliability, image-text mismatch), and what "
-    "information is missing. Do not use 'cannot prove it was not tampered' as the "
-    "whole reason, and do not turn a missing measurement into Not tampered. "
-    "Local closing check: if a local expert was measured, the report must not say "
-    "it was not measured or not called; distinguish 'measured but evidence "
-    "limited' from 'not called'. If TruFor and PIM own hotspots overlap with a "
-    "strong response (明显/很强) and at least 较高/高 reliability where available, "
-    "and no specific same-region structure (watermark, logo, timestamp, border, "
-    "text, or an existing object boundary) explains the position and shape of the "
-    "hotspot, choose local Tampered; do not use generation texture, generation "
-    "process, or natural appearance as the counter-evidence. Exception: if the "
-    "overlapping strong response is exactly a visible watermark, logo, timestamp, "
-    "border, or text overlay, treat that candidate as non-content and exclude it; "
-    "strong responses from both experts on a watermark still do not make it a "
-    "local edit. Put "
-    "local suspicions in `suspicious_regions` with original-image [0,1000] bbox, a "
-    "concrete reason, and the evidence_id(s) that support them; use an empty list "
-    "when there is no local suspicion. A full-image bbox means the global range, "
-    "not a localized finding. A bright map region is a candidate, not proof. "
-    "Whole-image evidence and local evidence answer different questions: explain "
-    "their separate contributions; do NOT average them and do NOT treat the "
-    "coincidence as mutual verification. Call order is yours: if your initial "
-    "observation gives a concrete local suspicion, you may call a local tool first, "
-    "then decide whether a whole-image tool is needed for the overall question. "
-    "Before a verdict, check which question has a valid measurement, which is "
-    "unresolved, and whether an untried served tool could change the answer. If it "
-    "could, and the budget allows, call it. If you conclude with one tool, explain "
-    "why the other measurement would not materially change the final conclusion. "
-    "Do not cite 'X was not called' as the reason for Uncertain while X is still "
-    "callable; if X failed, treat that gap separately. MULTIPLE LOCAL TOOLS: when "
-    "more than one local tool is served, each has its own call ID, call status and "
-    "evidence attribution. You may measure with one and skip the other. One valid "
-    "local measurement is a local evidence base, not automatic closure; whether "
-    "you can close depends on whether a specific suspicion still materially "
-    "affects the local judgment. When you skip a served local tool, say what it "
-    "could add and why it would not materially change the local answer. Do not "
-    "call every local tool merely to fill a list, and never treat one local tool's "
-    "score as another's. Local tool artifacts: when a served local tool returns "
-    "maps, the original crop, anomaly map and confidence map show the SAME content "
-    "region at the same content size; titles and colour legends are outside the "
-    "content. In the anomaly map blue is low and red is high response; in the "
-    "confidence map blue is low and red is high reliability. For that same region, "
-    "state separately: (a) what is visible in the original, (b) what the anomaly "
-    "response is there, (c) what the reliability is there, and (d) how that "
-    "combination supports or limits the local conclusion. Do not transfer a red "
-    "background in the reliability map onto the object; check the object's own "
-    "location. Do not assert a specific editing process from an anomaly map. If a "
-    "local tool returns no visual artifacts, it provided only its score; do not "
-    "infer a map or a region it did not return. Bboxes are normalized [0,1000]; "
-    "pixel dimensions and layout values are never bboxes.\n")
-
-JOINT_RULE_10 = (
-    "\n10. When a whole-image origin tool and a local manipulation tool are both "
-    "served, do not merge their questions: the whole-image tool speaks to the "
-    "single overall truth verdict; the local tool speaks to local manipulation and "
-    "may return same-region map/conf panels in original-image coordinates. The "
-    "five PROBE bands read as follows: lower bands weaken whole-image AI-generation "
-    "suspicion; upper bands strengthen it; a sufficiently strong score can support "
-    "overall Fake; lower bands do not by themselves establish overall Real and do "
-    "not exclude local editing. Natural appearance or a low local score does not "
-    "cancel a strong global score. It is not a separate 'whole image AI-generated' "
-    "answer, and the model must not output whole_image_generation. A map bright spot is a local candidate, not "
-    "proof; for the same content location, state the original content, the anomaly "
-    "response, and the reliability separately, give the region in normalized "
-    "[0,1000], and cite the evidence_id. Do not transfer a red background in the "
-    "reliability map onto the object. Do not assert a specific editing process from "
-    "the map. Do not average the two scores or call simultaneous high scores mutual "
-    "verification. If local_manipulation=Tampered, the overall verdict MUST be Fake. "
-    "If more than one local tool is served, their statuses and evidence are "
-    "independent; one valid local measurement is a local evidence base, not "
-    "automatic closure—whether to close depends on whether a specific suspicion "
-    "still materially affects the local judgment.\n")
-
+    "\nDEEP TASK: the overall `verdict` is the ONLY whole-image truth judgment "
+    "(Real / Fake / Uncertain); do NOT output whole_image_generation. "
+    "`local_manipulation` is a separate finding (Tampered / Not tampered / "
+    "Uncertain). Local Tampered requires a valid local-capability measurement "
+    "and same-region content support, and the overall verdict MUST be Fake. "
+    "`Not tampered` means this examination found no evidence sufficient to "
+    "support local tampering; it is not proof of absence. A valid local score "
+    "below threshold with no high-response region supports Not tampered; do not "
+    "choose Uncertain merely because the score cannot prove absence. Use local "
+    "Uncertain when the score is only a candidate, the map is unreliable, the "
+    "measurement failed, or the local question is unmeasured; a missing local "
+    "measurement must not become Not tampered. `Uncertain` is not a generic "
+    "abstention: state which question is uncertain, what limits the evidence "
+    "(missing measurement, failed measurement, applicability, low reliability, "
+    "image-text mismatch), and what is missing; do not write 'I did not call X' "
+    "while X is still callable. Local natural appearance or local Not tampered "
+    "alone does not establish overall Real. Whole-image evidence and local "
+    "evidence answer different questions: explain their separate contributions; "
+    "do NOT average them and do NOT call cross-task coincidence mutual "
+    "verification. Upper-band PROBE scores strengthen whole-image AI-generation "
+    "suspicion and a strong score can support overall Fake; lower bands weaken "
+    "suspicion but do not by themselves establish overall Real and do not "
+    "exclude local editing. A high PROBE score is suspicion/overall-Fake "
+    "support, not proof that the whole image was AI-generated, and cannot "
+    "distinguish an AI-generated base from later local editing. Call order is "
+    "yours: if initial observation gives a concrete local suspicion, call a "
+    "local tool first. Before a verdict check which question has a valid "
+    "measurement, which is unresolved, and whether an untried served tool could "
+    "materially change the answer and the budget allows; if you conclude with "
+    "one tool, explain why the other measurement would not materially change the "
+    "conclusion. MULTIPLE LOCAL TOOLS: each call ID, status and evidence is "
+    "independent; you may measure with one and skip the other; one valid local "
+    "measurement is a local evidence base, not automatic closure; whether you "
+    "can close depends on whether a specific suspicion still materially affects "
+    "the local judgment. When you skip a served local tool, say what it could "
+    "add and why it would not materially change the local answer, and never "
+    "treat one local tool's score as another's. Local tool artifacts: the "
+    "original crop, anomaly map and confidence map show the SAME content region "
+    "at the same content size; state separately what is visible in the "
+    "original, the anomaly response, the reliability (where available), and how "
+    "that combination supports or limits the local conclusion. In the anomaly "
+    "map blue = low response and red = high response; in the confidence map "
+    "blue = low reliability and red = high reliability; do not transfer a red "
+    "background onto the object, and do not assert a specific editing process "
+    "from a map. If a local tool returns no visual artifacts, it provided only "
+    "its score; do not infer a map or a region it did not return. Bboxes are "
+    "normalized [0,1000]; pixel dimensions and layout values are never bboxes. "
+    "TruFor/PIM same-region same-task evidence may corroborate when actual "
+    "spatial facts support it; PROBE and a local tool never mutually verify "
+    "each other.\n")
 
 FAST_VERDICT_JSON = (
     '{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", '
@@ -448,159 +392,94 @@ DEEP_REPORT_GUIDANCE = (
     "not called, state in `<reasoning>` or `report` what it could have added and "
     "why this case could proceed without it. Do not turn the report into a second "
     "list of scores; explain the reasoning.\n")
-DEEP_REPORT_RULE = (
-    "\n11. DEEP MODE: the final `<reasoning>` and `report` must state the key "
-    "observations, how the evidence supports the overall verdict, the remaining "
-    "uncertainty, and why any served-but-unused tool could be skipped. The "
-    "`<verdict>` contains only the fields in the schema above.\n")
 DEEP_PIM_GUIDANCE = (
-    "\nPIM EVIDENCE (deep mode): PIM is a map-only local tool. After PIM returns, "
-    "state explicitly (a) which part of the image its high-response falls on and the "
-    "normalized bbox of that actual response, (b) whether that location is inside or "
-    "outside the region you asked to inspect (use `pim_region_check`: if you supplied "
-    "a requested bbox read `requested_region`; if you gave no bbox do not invent a "
-    "requested region, and use the labeled prior-candidate summaries only as the prior "
-    "TruFor candidate's region), and (c) whether it supports or conflicts with your "
-    "prior local suspicion and with the TruFor anomaly/confidence reading for the same "
-    "content. PIM has NO image-level score and NO confidence map: do not dismiss it "
-    "merely because it lacks a score or reliability map. A high response is not the "
-    "same as high reliability: judge PIM from its actual response location, spatial "
-    "distribution, the original content there, and other visible evidence; a strong "
-    "PIM own-region response can independently support local Tampered when those make "
-    "the doubt sufficient. If PIM responds in a different region from TruFor, evaluate "
-    "each region separately and do not describe different-region responses as "
-    "same-region mutual support. If PIM does not reproduce an anomaly in the requested "
-    "review region, say that it adds no second-expert same-region support there, and "
-    "evaluate TruFor's independent evidence separately rather than automatically "
-    "rejecting it. A response on a natural edge, watermark, background or compression "
-    "boundary may be explainable only by the specific structure matching that hotspot; "
-    "not finding such an explanation does not upgrade weak evidence into strong "
-    "evidence. Before you conclude with local_manipulation=Uncertain while PIM is "
-    "still untried, decide once: if PIM's map could resolve the specific uncovered or "
-    "unreliable content region, call PIM (one call); if it cannot, say why. Do not "
-    "write that PIM is needed and then submit a verdict without calling it. If you "
-    "use PIM's response as a suspicious region, put the actual response location in "
-    "`suspicious_regions`, not the requested crop by default; if the response is "
-    "outside the requested region, say so.\n")
-DEEP_PIM_RULE = (
-    "\n12. PIM EVIDENCE: after PIM, name the high-response location, compare it with "
-    "the original suspicion and the TruFor map/confidence result, and say whether "
-    "the response supports or conflicts with the local conclusion. PIM has no "
-    "image-level score; its map location and the original content are the evidence.\n")
+    "\nPIM EVIDENCE (deep mode): PIM is a map-only local tool with NO "
+    "image-level score and NO confidence map; a high response is a candidate, "
+    "not proof, and is not high reliability. After PIM returns, state (a) where "
+    "its high-response location falls, with the normalized bbox of that actual "
+    "response; (b) whether that location is inside or outside the region you "
+    "asked to inspect (`pim_region_check`: read requested_region only if you "
+    "supplied a bbox; if you gave none, do not invent one, and treat prior "
+    "candidate summaries as labeled prior TruFor candidates); and (c) whether it "
+    "supports or conflicts with your prior local suspicion and the TruFor "
+    "anomaly/confidence reading for the same content. Judge PIM from its actual "
+    "response location, spatial distribution, original content and other "
+    "visible evidence; a strong PIM own-region response can independently "
+    "support local Tampered without requiring TruFor confirmation. If PIM "
+    "responds in a different region from TruFor, evaluate each region separately "
+    "and do not describe them as same-region mutual support. If PIM does not "
+    "reproduce an anomaly in the requested review region, say it adds no "
+    "second-expert same-region support there and evaluate TruFor's independent "
+    "evidence separately; it does not directly negate TruFor. A natural edge, "
+    "watermark, background or compression boundary may explain only a hotspot "
+    "whose specific structure matches it; not finding such an explanation does "
+    "not upgrade weak evidence into strong evidence. Before concluding with "
+    "local_manipulation=Uncertain while PIM is still untried, decide once "
+    "whether PIM's map could resolve the specific uncovered or unreliable "
+    "content region and call it (one call) if useful; if not, say why. If you "
+    "use PIM's response as a suspicious region, put the actual response "
+    "location in `suspicious_regions`, not the requested crop by default.\n")
+
 DEEP_LOCAL_EXPLANATION_GUIDANCE = (
-    "\nLOCAL EVIDENCE EXPLANATION (deep mode): after EVERY TruFor or PIM return, "
-    "the next response must first explain that evidence in one or two natural "
-    "sentences inside `<planning>` (if continuing) or `<reasoning>` (if "
-    "concluding), before the action.  Say: (a) where the response falls in the "
-    "ORIGINAL image, using normalized [ymin,xmin,ymax,xmax] when a region is "
-    "available; (b) what is visible at that location in the original; (c) how "
-    "it affects the local_manipulation judgment.  For TruFor, also state the "
-    "reliability at that same response region.  Natural wording is fine — no "
-    "fixed heading or fields are required.\n"
-    "SCOPE: a watermark, natural edge, compression, background or other natural "
-    "explanation applies ONLY to the hotspot you name.  It does not explain a "
-    "different independent content hotspot elsewhere in the image.  If another "
-    "content hotspot exists, inspect that region separately using the original "
-    "image and its reliability.  A response that matches a concrete content "
-    "anomaly in the original may support Tampered without naming the edit "
-    "method.  If the evidence is still insufficient and a recheck could change "
-    "the local conclusion, decide whether to call PIM.  The overall verdict is "
-    "the single whole-image truth judgment; local naturalness does not settle it. "
-    "A sufficiently strong upper-band PROBE score strengthens whole-image "
+    "\nLOCAL EVIDENCE EXPLANATION (deep mode): after EVERY TruFor or PIM "
+    "return, the next response must first explain that evidence in one or two "
+    "natural sentences inside `<planning>` (if continuing) or `<reasoning>` (if "
+    "concluding), before the action: (a) where the response falls in the "
+    "ORIGINAL image, using normalized [ymin,xmin,ymax,xmax] when available; "
+    "(b) what is visible at that location in the original; (c) how it affects "
+    "the local_manipulation judgment; for TruFor also state reliability at that "
+    "same response region. Natural wording is fine — no fixed heading or fields "
+    "are required. SCOPE: a watermark, natural edge, compression, background or "
+    "other natural explanation applies ONLY to the hotspot you name; it does "
+    "not explain a different independent content hotspot. A response matching a "
+    "concrete content anomaly may support Tampered without naming the edit "
+    "method. If evidence is still insufficient and a recheck could change the "
+    "local conclusion, decide whether to call PIM. The overall verdict is the "
+    "single whole-image truth judgment; local naturalness does not settle it. A "
+    "sufficiently strong upper-band PROBE score strengthens whole-image "
     "AI-generation suspicion and can support overall Fake; lower bands weaken "
-    "suspicion but do not by themselves establish overall Real and do not exclude "
-    "local editing. Natural appearance or a low local score does not cancel a "
-    "strong global score. It is not a separate AI-generated field.\n")
-DEEP_LOCAL_EXPLANATION_RULE = (
-    "\n13. LOCAL EVIDENCE EXPLANATION: after TruFor/PIM, start the next "
-    "planning/reasoning with one or two natural sentences covering the response "
-    "location, visible original content, and effect on the local judgment; "
-    "TruFor also states same-region reliability.  No fixed heading or fields "
-    "are required.  A watermark/natural-edge/compression explanation is scoped "
-    "to its named hotspot and must not dismiss a different independent content "
-    "hotspot.  A concrete content anomaly can support Tampered without naming "
-    "an edit method.  If a recheck could change the local conclusion, decide "
-    "whether to call PIM.  Overall truth stays on whole-image evidence; do not "
-    "write a separate whole_image_generation field.\n")
+    "suspicion but do not by themselves establish overall Real and do not "
+    "exclude local editing; it is not a separate AI-generated field.\n")
+
 DEEP_CANDIDATE_DECISION_GUIDANCE = (
     "\n" + CANDIDATE_EVIDENCE_POLICY_EN + "\n"
     "CANDIDATE EVIDENCE DECISION (deep mode): before selecting "
-    "local_manipulation, assess every material candidate that could change the local "
-    "conclusion, one by one, as `支持编辑`, `可解释`, or `仍存疑`. Cite the "
-    "candidate_id and the controller-provided structured strength fields "
-    "(`strong_candidate`, `strength_basis`, `response_band`, `reliability_band`) plus "
-    "each expert's own numbers under `per_source`; never invent or infer a threshold. "
-    "`per_source` says which expert produced which number and which expert is strong; "
-    "`overlap` is the actual mask intersection, not a same-bbox assumption. Applicable "
-    "strong same-region evidence takes precedence over a bare impression that the "
-    "region 'looks natural'. To mark a high-response candidate `可解释`, name the "
-    "specific original structure whose location and shape explain that hotspot; a "
-    "generic mention of a watermark, edge, background or compression is insufficient. "
-    "A non-strong candidate may still support local Tampered when combined with other "
-    "valid evidence; if the evidence remains weak or unresolved after that, use "
-    "local_manipulation=Uncertain rather than forcing Tampered or Not tampered. This "
-    "is a required checklist: write one line per material local candidate in your "
-    "reasoning, using `cX=支持编辑`, `cX=可解释` or `cX=仍存疑`; a local Not tampered "
-    "is inconsistent if a material candidate is unassessed. If the choice is "
-    "支持编辑, local Tampered is allowed directly from the expert evidence and "
-    "candidate bbox; you need not first see what changed or name the edit method, and "
-    "the overall verdict MUST then be Fake. PROBE is a whole-image measurement: its "
-    "upper bands strengthen whole-image AI-generation suspicion and a sufficiently "
-    "strong score can support overall Fake; its lower bands weaken suspicion but do "
-    "not by themselves establish overall Real and do not exclude local manipulation. "
-    "Natural appearance or a low local score does not cancel a strong global score. "
-    "It must not be written as a separate AI-generated field. Judge local first, then "
-    "synthesize the overall verdict. Do not give High-certainty Real from a low PROBE "
-    "score alone while a local doubt could change the overall conclusion. Do not set "
-    "overall Uncertain solely because PROBE is not calibrated or does not localize; "
-    "state a concrete image counter-example or a case-specific applicability doubt. "
-    "Visual naturalness alone does not override PROBE.\n")
+    "local_manipulation, assess every material candidate that could change the "
+    "local conclusion one by one as `支持编辑`, `可解释`, or `仍存疑`. Cite "
+    "the candidate_id and the controller-provided structured strength fields "
+    "(`strong_candidate`, `strength_basis`, `response_band`, `reliability_band`) "
+    "plus each expert's own numbers under `per_source`; never invent or infer a "
+    "threshold. `per_source` gives each expert's own values; `overlap` is the "
+    "actual mask intersection, not a same-bbox assumption. To mark a "
+    "high-response candidate `可解释`, name the specific original structure "
+    "whose location and shape explain that hotspot; a generic mention of a "
+    "watermark, edge, background or compression is insufficient. A non-strong "
+    "candidate may still support local Tampered with other valid evidence; if "
+    "the evidence remains weak or unresolved, use local_manipulation=Uncertain "
+    "rather than forcing Tampered or Not tampered. Required checklist: write "
+    "one line per material local candidate in reasoning as `cX=支持编辑`, "
+    "`cX=可解释` or `cX=仍存疑`; local Not tampered is inconsistent if a "
+    "material candidate is unassessed. If the choice is 支持编辑, local Tampered "
+    "is allowed directly from the expert evidence and candidate bbox, and the "
+    "overall verdict MUST then be Fake. Judge local first, then synthesize the "
+    "overall verdict from all evidence; do not give High-certainty Real from a "
+    "low PROBE score alone while a local doubt could change the overall "
+    "conclusion.\n")
+
 DEEP_CANDIDATE_DECISION_RULE = (
-    "\n14. CANDIDATE EVIDENCE DECISION: before the local label, assess each "
-    "material candidate as 支持编辑 / 可解释 / 仍存疑, citing candidate_id, the "
-    "precomputed `strong_candidate`/`strength_basis` fields, and per-source evidence "
-    "(`per_source` TruFor mean/reliability; PIM mean, no reliability; `overlap` "
-    "actual intersection). Use these fields; do not invent thresholds. "
-    "`strong_candidate` is evidence strength, not a label: TruFor strong = own-region "
-    "mean response >= 0.75 AND same-region reliability >= 0.60; PIM strong = "
-    "own-region mean response >= 0.90 (PIM has no reliability map; high response is "
-    "not high reliability). Evidence sufficiency: (1) strong TruFor + high reliability "
-    "with no specific same-region counter-evidence can independently support Tampered "
-    "even if you cannot see the edit; (2) TruFor high response with medium/low "
-    "reliability is judged together with original content, response location/shape, "
-    "region structure, and other expert evidence; (3) a strong PIM own-region response "
-    "is important local-anomaly evidence and, combined with its location, spatial "
-    "distribution, original content and other visible evidence, can independently "
-    "support Tampered without requiring TruFor confirmation; (4) same-region valid "
-    "TruFor and PIM responses corroborate each other; (5) PIM not reproducing an "
-    "anomaly in the requested review region means only that it adds no second-expert "
-    "same-region support there and does not directly negate TruFor's independent "
-    "evidence; (6) different-region responses are evaluated separately and never "
-    "described as same-region mutual corroboration; (7) not finding a natural-structure "
-    "explanation does not upgrade weak evidence into strong evidence. Explaining away "
-    "a hotspot requires the specific original structure and how its location/shape "
-    "matches; generic watermark/edge/background wording is not enough. A visible "
-    "watermark/logo/timestamp/border/UI overlay applies only to that candidate: mark "
-    "that candidate 可解释 and exclude only that candidate; every other candidate is "
-    "judged independently. Natural background, trees, grass, sky, terrain or texture "
-    "is content, not such an exception. If the choice is 支持编辑, local Tampered is "
-    "allowed directly from the expert evidence and candidate bbox; you need not see "
-    "the edit first or name its method, and the overall verdict MUST then be Fake. "
-    "PROBE is whole-image evidence for the overall verdict: upper bands strengthen "
-    "whole-image AI-generation suspicion and a sufficiently strong score can support "
-    "Fake; lower bands weaken suspicion but do not by themselves establish Real and "
-    "do not exclude local editing. Natural appearance or a low local score does not "
-    "cancel a strong global score. Do not set High-certainty Real from low PROBE "
-    "alone while a local doubt could change the overall conclusion. Do not set "
-    "overall Uncertain solely because PROBE is not calibrated or does not localize; "
-    "state a concrete image counter-example or a case-specific applicability doubt. "
-    "Visual naturalness alone does not override PROBE. The per-candidate assessment "
-    "is a required audit: write `cX=支持编辑|可解释|仍存疑` for every material "
-    "candidate.\n"
+    "\n14. CANDIDATE EVIDENCE DECISION: assess each material local candidate "
+    "as 支持编辑 / 可解释 / 仍存疑 using candidate_id, the precomputed "
+    "`strong_candidate`/`strength_basis`/response/reliability fields and "
+    "`per_source`; never invent thresholds, and keep each expert's numbers and "
+    "each candidate independent. Explain exclusions only with the specific "
+    "original structure matching that hotspot; generic watermark/edge/"
+    "background wording is not enough, and natural background/texture is image "
+    "content. PIM has no reliability map. Different region responses are never "
+    "same-region corroboration; same-task same-region local evidence may support "
+    "each other only when actual spatial facts corroborate.\n"
     "\n15. TOOL STATUS: the controller supplies the authoritative measured / "
-    "failed / not-called record. Do not claim a measured tool was uncalled; "
-    "explain only how each measured expert affects the conclusion and why any "
-    "still-available uncalled tool was skipped.\n")
+    "failed / not-called record; do not claim a measured tool was uncalled, and "
+    "explain why any still-available uncalled tool was skipped.\n")
 
 PROMPT_TAIL_BASE = (
     "\nEach evidence token you receive has EXACTLY these fields:\n"
@@ -689,54 +568,68 @@ SUBSET_NOTE = ("(In this session ONLY the tools listed above exist. Requests for
 
 
 DEEP_OVERALL_RULES = (
-    "   The overall `verdict` is the ONLY whole-image truth judgment. Use Real / "
-    "Fake / Uncertain. PROBE measures whole-image origin evidence. Read its raw "
-    "score in five bands: lower bands weaken whole-image AI-generation suspicion; "
-    "upper bands strengthen it; a sufficiently strong score can support overall "
-    "Fake. Lower bands do not by themselves establish overall Real and do not "
-    "exclude local editing. Natural appearance or a low local score does not "
-    "cancel a strong global score. The score is not a separate 'whole image "
-    "AI-generated' label and must not be copied into a field the model writes. Do "
-    "not set the overall verdict to Uncertain solely "
-    "because a score is uncalibrated, not a probability, or not localizing; if you "
-    "keep Uncertain, name a concrete visual or measured counter-example, or a "
-    "case-specific applicability doubt.\n"
-    "   Local manipulation is a separate finding. A definite local Tampered needs "
-    "a valid local-capability measurement and same-region content support; when "
-    "local_manipulation=Tampered, the overall verdict MUST be Fake. A local "
-    "Not tampered or Uncertain does not by itself make the overall Real or "
-    "Uncertain while whole-image evidence supports Fake. If overall Real, the "
-    "evidence must tend to authentic capture and this examination must have found "
-    "no evidence sufficient to support target local tampering; an absent local "
-    "finding is not positive evidence of authentic capture, and an unmeasured "
-    "whole-image tool that is still callable is a gap.\n"
-    "   OVERALL LABEL: verdict answers whether the image is Real, Fake, or "
+    "   The whole-image origin capability and the local manipulation capability "
+    "answer logically independent questions: a low local score does not weaken "
+    "a high whole-image score, and local evidence is not required to corroborate "
+    "whole-image generation. A generated image may also be locally tampered, "
+    "and an authentic capture may contain a later local edit. Never infer "
+    "local_manipulation=Not applicable from whole-image generation or a high "
+    "whole-image score; local must be Tampered, Not tampered or Uncertain from "
+    "local evidence. If local_manipulation=Tampered, overall MUST be Fake even "
+    "when whole-image is Uncertain; if overall is Fake from whole-image evidence "
+    "while local is Uncertain or Not tampered, say which measurement supports "
+    "Fake. OVERALL LABEL: verdict answers whether the image is Real, Fake, or "
     "Uncertain under the project target (whole-image generation OR target local "
     "content tampering). Real = evidence tends to authentic capture AND no "
-    "evidence sufficient for target local tampering. Fake = evidence supports "
-    "whole-image generation OR target local tampering. Uncertain = evidence is "
-    "insufficient for either choice, or an unresolved contradiction could change "
-    "it. Target local tampering means content addition, deletion or replacement; "
-    "ordinary re-encoding or resizing is not itself Fake. Authentic capture and "
-    "later local tampering can coexist. If local_manipulation=Tampered, overall "
-    "MUST be Fake; do not write overall Uncertain while local Tampered remains. "
-    "If overall is Fake from whole-image evidence while local is Uncertain or "
-    "Not tampered, say which measurement supports Fake.\n"
-    "   Before concluding, check that the overall verdict, local_manipulation, "
-    "suspicious_regions and report are consistent. The report gives one short "
-    "sentence naming the main support and the main limitation; the main support "
-    "must support the overall verdict, not the opposite direction. The model "
-    "must not output whole_image_generation; the controller fills that "
-    "compatibility field with the adopted overall verdict.\n")
+    "evidence sufficient to support target local tampering. Fake = evidence "
+    "supports whole-image generation OR target local tampering. Uncertain = "
+    "evidence is insufficient for either choice, or an unresolved contradiction "
+    "could change it. Target local tampering means content addition, deletion or "
+    "replacement; ordinary re-encoding or resizing is not itself Fake. Authentic "
+    "capture and later local tampering can coexist; a low whole-image score "
+    "alone does not establish overall Real, and local Not tampered alone does "
+    "not establish overall Real. A dimension being Uncertain does NOT force the "
+    "overall verdict to be Uncertain: whole-image evidence may support Fake "
+    "while local is Uncertain, or local Tampered may support Fake while "
+    "whole-image is Uncertain. Do NOT write overall Uncertain while either "
+    "definite Fake dimension remains; if a dimension is unreliable, downgrade "
+    "that dimension to Uncertain and name the unresolved contradiction. Local "
+    "Not tampered alone, or an unmeasured whole-image tool while a whole-image "
+    "tool is still available, does not establish overall Real: state the "
+    "positive evidence tending to authentic capture. A high-band score in a "
+    "non-content area is a candidate, not Tampered; a mid-band anomaly without "
+    "same-region reliability and a concrete content change is a candidate, not "
+    "Tampered. Before concluding, check that overall verdict, "
+    "local_manipulation, suspicious_regions and report are consistent. The "
+    "report gives one short sentence naming the main support and the main "
+    "limitation; the main support must support the overall verdict, not the "
+    "opposite direction. The model must not output whole_image_generation; the "
+    "controller fills that compatibility field with the adopted overall "
+    "verdict.\n")
+
+_RULE7_OLD_SENTENCE = (
+    'Never write the Chinese phrases "交叉验证", "相互验证",\n'
+    '   "共同支持" or "相互支持" in reasoning or report; state the two separate\n'
+    '   contributions instead.')
+_RULE7_NEW_SENTENCE = (
+    'Never write the Chinese phrases "交叉验证", "相互验证", "共同支持" or '
+    '"相互支持" for PROBE together with a local tool (or any whole-image '
+    'capability together with a local capability); state the two separate '
+    'contributions instead. Same-task local experts (TruFor and PIM) may be '
+    'described as corroborating/supporting the same region only when the actual '
+    'spatial facts show same-region overlap; cross-task results answer '
+    'different questions and are not mutual validation.')
 
 
 def _deep_tail_rules() -> str:
     marker = ("   The whole-image origin capability and the local manipulation "
               "capability answer")
-    index = PROMPT_TAIL_RULES.find(marker)
+    base = PROMPT_TAIL_RULES.replace(
+        _RULE7_OLD_SENTENCE, _RULE7_NEW_SENTENCE, 1)
+    index = base.find(marker)
     if index < 0:
         raise RuntimeError("deep rule marker not found in PROMPT_TAIL_RULES")
-    return PROMPT_TAIL_RULES[:index] + DEEP_OVERALL_RULES
+    return base[:index] + DEEP_OVERALL_RULES
 
 
 def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
@@ -848,16 +741,13 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
         if local_served:
             mid = mid.replace(LEGACY_VERDICT_JSON, JOINT_VERDICT_JSON) + JOINT_GUIDANCE
             mid += DEEP_REPORT_GUIDANCE
-            rules = rules + JOINT_RULE_10 + DEEP_REPORT_RULE
         if ("pim" in tools
                 and os.environ.get("FORENSIC_DEEP_PIM_GUIDANCE", "1") != "0"):
             mid += DEEP_PIM_GUIDANCE
-            rules = rules + DEEP_PIM_RULE
         if (local_served
                 and os.environ.get("FORENSIC_DEEP_LOCAL_REVIEW", "1") != "0"):
             mid += DEEP_LOCAL_EXPLANATION_GUIDANCE
             mid += DEEP_CANDIDATE_DECISION_GUIDANCE
-            rules = rules + DEEP_LOCAL_EXPLANATION_RULE
             rules = rules + DEEP_CANDIDATE_DECISION_RULE
         if first_look:
             mid += FIRST_LOOK
@@ -888,10 +778,14 @@ INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT = (
     "拍摄的图片经局部编辑也应总体判断为假。总体结论只写‘真实/假/尚不确定’，不要用"
     "对整张图是否来自真实拍摄的判断替代总体结论；总体为假时要说明依据是整图 AI "
     "生成、局部编辑还是两者兼有，不能仅凭总体为假就写成整张图由 AI 生成。\n"
-    "- 证据口径：PROBE 只反映整图 AI 生成倾向，TruFor 和 PIM 提供局部编辑证据；两者"
-    "可分别或共同支持总体判断，但不能互相证明，不要写成相互印证，也不要用一般化"
+    "- 证据口径：PROBE 只反映整图 AI 生成倾向（不是完整生成证明，也不能区分原始底图"
+    "来源与后续局部编辑），TruFor 和 PIM 是局部证据；整图与局部证据可分别"
+    "支持总体判断，但二者不能互相证明，不要写成整图与局部相互印证。TruFor 与 PIM "
+    "属于同类局部任务，只有在实际空间关系支持同一区域时可写局部同区支持；不得把"
+    "不同区域结果拼成同区支持，也不要用一般化"
     "经验代替当前图像证据。局部未发现异常不能进一步证明整图由 AI 生成，整图 AI "
-    "生成也不能证明存在后续局部编辑。PROBE 低分但局部编辑证据支持编辑时，应说明总体为假的依据"
+    "生成也不能证明存在后续局部编辑，PROBE 高分也不能证明整张图都由 AI 生成或区分"
+    "原始底图来源与后续局部编辑。PROBE 低分但局部编辑证据支持编辑时，应说明总体为假的依据"
     "是存在局部编辑证据，并保留整图更接近真实拍摄或原始拍摄的可能性，不要把整图"
     "说成由 AI 生成；PROBE 高分且局部也有编辑证据时，应分别说明整图 AI 生成和局部"
     "编辑两方面的依据共同支持总体为假，不得写成并非整图由 AI 生成。\n"
