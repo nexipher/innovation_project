@@ -1,0 +1,97 @@
+{
+  "schema": "trufor_evidence_adoption_14197_experiment_config/1",
+  "created_at": "2026-12-24",
+  "branch": "codex/trufor-evidence-adoption",
+  "new_runtime_code_commit": "fca1e19e",
+  "baseline_commit": "e2ee3d4f",
+  "arms": {
+    "fast_A0": {
+      "mode": "fast",
+      "code_root": "/root/autodl-tmp/innovation_project_baseline_14196",
+      "commit": "e2ee3d4f",
+      "prompt_hash": "7d4bfa117fab7a84",
+      "output": "fast/A0",
+      "samples": "manifests/samples_16.json"
+    },
+    "fast_A1": {
+      "mode": "fast",
+      "code_root": "/root/autodl-tmp/innovation_project",
+      "commit": "d8599964",
+      "prompt_hash": "bbe0e3e86fce3431",
+      "output": "fast/A1",
+      "samples": "manifests/samples_16.json"
+    },
+    "deep_B0": {
+      "mode": "deep",
+      "code_root": "/root/autodl-tmp/innovation_project_baseline_14196",
+      "commit": "e2ee3d4f",
+      "prompt_hash": "8270f418371e3fea",
+      "output": "deep/B0",
+      "samples": "manifests/samples_16.json"
+    },
+    "deep_B1": {
+      "mode": "deep",
+      "code_root": "/root/autodl-tmp/innovation_project",
+      "commit": "fca1e19e",
+      "prompt_hash": "9f36f652cdb7e524",
+      "output": "deep/B1",
+      "samples": "manifests/samples_16.json"
+    },
+    "cross_B0": {
+      "mode": "deep",
+      "code_root": "/root/autodl-tmp/innovation_project_baseline_14196",
+      "commit": "e2ee3d4f",
+      "output": "cross_domain_cases/B0",
+      "samples": "manifests/samples_cross12.json"
+    },
+    "cross_B1": {
+      "mode": "deep",
+      "code_root": "/root/autodl-tmp/innovation_project",
+      "commit": "fca1e19e",
+      "output": "cross_domain_cases/B1",
+      "samples": "manifests/samples_cross12.json"
+    },
+    "cross_fast_A0_optional": {
+      "mode": "fast",
+      "code_root": "/root/autodl-tmp/innovation_project_baseline_14196",
+      "commit": "e2ee3d4f",
+      "output": "cross_domain_cases/fast_A0",
+      "samples": "manifests/samples_cross12.json"
+    },
+    "cross_fast_A1_optional": {
+      "mode": "fast",
+      "code_root": "/root/autodl-tmp/innovation_project",
+      "commit": "d8599964",
+      "output": "cross_domain_cases/fast_A1",
+      "samples": "manifests/samples_cross12.json"
+    }
+  },
+  "prompt_after": {
+    "fast_system_prompt": {
+      "chars": 33167,
+      "sha256": "bbe0e3e86fce343165724bdf55d252c481c4e7f19cfb44b260b6dbb44e3e6773",
+      "sha16": "bbe0e3e86fce3431"
+    },
+    "deep_system_prompt": {
+      "chars": 45833,
+      "sha256": "9f36f652cdb7e524c529535bd23c58267f5b616ca38ffb6092486689e8ada2c6",
+      "sha16": "9f36f652cdb7e524"
+    },
+    "synthesis_system_prompt": {
+      "chars": 1992,
+      "sha256": "476b1bfb677b9414d0718923376741744f35b976ba981d13af5691b40dfcc2e7",
+      "sha16": "476b1bfb677b9414"
+    }
+  },
+  "frozen_manifests": {
+    "samples_16_sha256": "08b3595a2a31b7dd9728f2b0f58f6858c4e69e3e90923bd00a558fd7207bc62b",
+    "samples_cross12_sha256": "4bf8a050bdcefd40169af2ab1dcb656cb5fb0d7eec81ab28dfed8692755a76be"
+  },
+  "rules": [
+    "same model/revision/precision/decoding/seed/GPU/cache/input manifest per paired arm; baseline and new arms differ only in code/prompt semantics",
+    "do not expose uncalled expert evidence to MLLM; expert cache returns only when model calls tool",
+    "no MLLM final answers/traces/synthesis cache reused",
+    "no prompt changes between groups",
+    "no retry-driven sample switching"
+  ]
+}

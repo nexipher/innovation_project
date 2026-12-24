@@ -1,0 +1,199 @@
+{
+ "schema": "full_regression_14198_runtime_equivalence/1",
+ "created_at": "2026-12-24T21:57:01+08:00",
+ "branch": "codex/trufor-evidence-adoption",
+ "head": "5e81ccbe1eb34177fc903a51c38917d8efb1e012",
+ "main": "e2ee3d4f8107c8e69ef24d762b543c0e2eb428bd",
+ "origin_main": "e2ee3d4f8107c8e69ef24d762b543c0e2eb428bd",
+ "baseline_tag_commit": "e2ee3d4f8107c8e69ef24d762b543c0e2eb428bd",
+ "baseline_worktree": "/root/autodl-tmp/innovation_project_baseline_14196",
+ "baseline_worktree_head": "e2ee3d4f8107c8e69ef24d762b543c0e2eb428bd",
+ "runtime_paths_checked": [
+  "state_machine",
+  "mllm",
+  "utils",
+  "experts",
+  "config.py",
+  "main.py"
+ ],
+ "runtime_diff": {
+  "baseline_tag_e2ee3d4f": {
+   "commit": "e2ee3d4f",
+   "changed_files_vs_7fc5e05b_runtime_paths": []
+  },
+  "baseline_runtime_7fc5e05b": {
+   "commit": "7fc5e05b",
+   "changed_files_vs_7fc5e05b_runtime_paths": []
+  },
+  "historical_prehotfix_9b9f8227": {
+   "commit": "9b9f8227",
+   "changed_files_vs_7fc5e05b_runtime_paths": [
+    "utils/eval_metrics.py",
+    "utils/evidence_ledger.py"
+   ]
+  },
+  "historical_A1Fix60_batch1_bb35bc9e": {
+   "commit": "bb35bc9e",
+   "changed_files_vs_7fc5e05b_runtime_paths": [
+    "utils/evidence_ledger.py"
+   ]
+  },
+  "historical_A1Fix60_batch2_2a17320c": {
+   "commit": "2a17320c",
+   "changed_files_vs_7fc5e05b_runtime_paths": [
+    "utils/eval_metrics.py",
+    "utils/evidence_ledger.py"
+   ]
+  },
+  "historical_pilot50_batch1_a907d1c7": {
+   "commit": "a907d1c7",
+   "changed_files_vs_7fc5e05b_runtime_paths": [
+    "utils/evidence_ledger.py"
+   ]
+  },
+  "historical_pilot50_batch2_3c74e7af": {
+   "commit": "3c74e7af",
+   "changed_files_vs_7fc5e05b_runtime_paths": []
+  },
+  "current_HEAD": {
+   "commit": "5e81ccbe1e",
+   "changed_files_vs_7fc5e05b_runtime_paths": [
+    "mllm/evidence_semantics.py",
+    "mllm/legacy_fast_policy.py",
+    "mllm/message_builder.py",
+    "state_machine/candidate_policy.py",
+    "state_machine/controller.py",
+    "state_machine/evidence_tokenizer.py"
+   ]
+  },
+  "diff_9b9f8227_to_7fc5e05b_stat": "utils/eval_metrics.py    | 18 ++++++++++--------\n utils/evidence_ledger.py | 10 ++++++++++\n 2 files changed, 20 insertions(+), 8 deletions(-)",
+  "diff_9b9f8227_to_7fc5e05b_evidence_ledger": "diff --git a/utils/evidence_ledger.py b/utils/evidence_ledger.py\nindex 94fb0710..c16c6d09 100644\n--- a/utils/evidence_ledger.py\n+++ b/utils/evidence_ledger.py\n@@ -2537,6 +2537,16 @@ def _number_field_role(clause: str, match) -> Optional[str]:\n                 if best_pre is None or key < best_pre[0]:\n                     best_pre = (key, role)\n             elif m.start() >= n_end:\n+                between = sub[n_end:m.start()]\n+                if role == \"threshold\" and re.search(\n+                        r\"(?:低于|高于|超过|未达|不足|小于|大于|符合|接近|\"\n+                        r\"below|above|under|over|less\\s+than|greater\\s+than)\",\n+                        between, re.I):\n+                    # \"概率 0.251（低于其诊断阈值 0.5）\": the threshold word\n+                    # compares the already-measured value; it does not make\n+                    # that value a rule threshold (0.5 is handled by the\n+                    # threshold-reference check).\n+                    continue\n                 distance = m.start() - n_end\n                 key = (distance, order)\n                 if best_post is None or key < best_post[0]:\n"
+ },
+ "prompt_hash_check": {
+  "ok": true,
+  "current_worktree": {
+   "fast": {
+    "chars": 33167,
+    "sha256": "bbe0e3e86fce343165724bdf55d252c481c4e7f19cfb44b260b6dbb44e3e6773",
+    "sha16": "bbe0e3e86fce3431"
+   },
+   "deep": {
+    "chars": 45833,
+    "sha256": "9f36f652cdb7e524c529535bd23c58267f5b616ca38ffb6092486689e8ada2c6",
+    "sha16": "9f36f652cdb7e524"
+   },
+   "synthesis": {
+    "chars": 1992,
+    "sha256": "476b1bfb677b9414d0718923376741744f35b976ba981d13af5691b40dfcc2e7",
+    "sha16": "476b1bfb677b9414"
+   }
+  },
+  "baseline_worktree": {
+   "fast": {
+    "chars": 27754,
+    "sha256": "7d4bfa117fab7a84497cb4ba43045ebf004fd2a4bff0ba472e76955bf9533ea3",
+    "sha16": "7d4bfa117fab7a84"
+   },
+   "deep": {
+    "chars": 44569,
+    "sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+    "sha16": "8270f418371e3fea"
+   },
+   "synthesis": {
+    "chars": 1865,
+    "sha256": "aad42ae1eeb5f3ddc56884dbfaa8891c7b56f6b53107fe99503a18c73b931a72",
+    "sha16": "aad42ae1eeb5f3dd"
+   }
+  },
+  "expected": {
+   "current": {
+    "fast": {
+     "fast": "bbe0e3e86fce3431",
+     "full": "bbe0e3e86fce343165724bdf55d252c481c4e7f19cfb44b260b6dbb44e3e6773",
+     "chars": 33167
+    },
+    "deep": {
+     "deep": "9f36f652cdb7e524",
+     "full": "9f36f652cdb7e524c529535bd23c58267f5b616ca38ffb6092486689e8ada2c6",
+     "chars": 45833
+    },
+    "synthesis": {
+     "fast": "476b1bfb677b9414",
+     "full": "476b1bfb677b9414d0718923376741744f35b976ba981d13af5691b40dfcc2e7",
+     "chars": 1992
+    }
+   },
+   "baseline": {
+    "fast": {
+     "fast": "7d4bfa117fab7a84",
+     "full": "7d4bfa117fab7a84497cb4ba43045ebf004fd2a4bff0ba472e76955bf9533ea3",
+     "chars": 27754
+    },
+    "deep": {
+     "deep": "8270f418371e3fea",
+     "full": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+     "chars": 44569
+    },
+    "synthesis": {
+     "fast": "aad42ae1eeb5f3dd",
+     "full": "aad42ae1eeb5f3ddc56884dbfaa8891c7b56f6b53107fe99503a18c73b931a72",
+     "chars": 1865
+    }
+   }
+  }
+ },
+ "hotfix_replay": {
+  "A1Fix60_remaining44": {
+   "name": "A1Fix60_remaining44",
+   "n": 44,
+   "changed_closing_or_final_n": 0,
+   "changed_sample_ids": [],
+   "stored_nonpass_n": 0,
+   "stored_nonpass_ids": []
+  },
+  "B1_pilot50_remaining_prehotfix": {
+   "name": "B1_pilot50_remaining_prehotfix",
+   "n": 41,
+   "changed_closing_or_final_n": 0,
+   "changed_sample_ids": [],
+   "stored_nonpass_n": 0,
+   "stored_nonpass_ids": []
+  },
+  "B1_pilot50_1002_rerun_posthotfix": {
+   "name": "B1_pilot50_1002_rerun_posthotfix",
+   "n": 1,
+   "changed_closing_or_final_n": 0,
+   "changed_sample_ids": [],
+   "stored_nonpass_n": 0,
+   "stored_nonpass_ids": []
+  },
+  "B1_eval30_remaining_posthotfix": {
+   "name": "B1_eval30_remaining_posthotfix",
+   "n": 26,
+   "changed_closing_or_final_n": 1,
+   "changed_sample_ids": [
+    "c5f20f1171d3afa380fa"
+   ],
+   "stored_nonpass_n": 0,
+   "stored_nonpass_ids": []
+  }
+ },
+ "empirical_fresh_B0_vs_historical": {
+  "overlap_n": 28,
+  "overlap_orig16_n": 16,
+  "overlap_cross12_n": 12,
+  "field_diff_counts": {
+   "verdict": 0,
+   "local_manipulation": 0,
+   "report": 0,
+   "reasoning": 0,
+   "synthesis": 0,
+   "model_turns": 0,
+   "expert_calls": 0,
+   "executed_order": 0,
+   "input_tokens": 0,
+   "generated_tokens": 0
+  },
+  "call0_raw_output_diff_n": 0
+ }
+}

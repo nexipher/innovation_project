@@ -1,0 +1,201 @@
+{
+ "schema": "full_regression_14198_sequence/1",
+ "updated_at": "2026-12-24T21:57:01+08:00",
+ "current_stage": 0,
+ "current_stage_name": "stage0_baseline_data_reuse_audit",
+ "status": "stage0_completed",
+ "totals": {
+  "positions": 560,
+  "reused": 224,
+  "new": 336,
+  "new_by_arm": {
+   "A0": 112,
+   "A1": 112,
+   "B0": 0,
+   "B1": 112
+  },
+  "reused_by_arm": {
+   "A0": 28,
+   "A1": 28,
+   "B0": 140,
+   "B1": 28
+  }
+ },
+ "stages": [
+  {
+   "stage": 0,
+   "name": "stage0_baseline_data_reuse_audit",
+   "status": "completed",
+   "new": 0,
+   "reused": 0,
+   "total_positions_audited": 560,
+   "started_at": "2026-12-24T21:57:01+08:00",
+   "finished_at": "2026-12-24T21:57:23+08:00",
+   "detail": "reuse_audit.json/csv + manifests + configs + replay"
+  },
+  {
+   "stage": 1,
+   "name": "orig60_fast_A0_A1",
+   "status": "pending",
+   "arms": [
+    "A0",
+    "A1"
+   ],
+   "new": 88,
+   "reused": 32,
+   "est_minutes": 27.1,
+   "batches": [
+    {
+     "arm": "A0",
+     "batch": "orig44_batch1",
+     "dir": "fast/A0/orig44_batch1",
+     "n": 22
+    },
+    {
+     "arm": "A0",
+     "batch": "orig44_batch2",
+     "dir": "fast/A0/orig44_batch2",
+     "n": 22
+    },
+    {
+     "arm": "A1",
+     "batch": "orig44_batch1",
+     "dir": "fast/A1/orig44_batch1",
+     "n": 22
+    },
+    {
+     "arm": "A1",
+     "batch": "orig44_batch2",
+     "dir": "fast/A1/orig44_batch2",
+     "n": 22
+    }
+   ]
+  },
+  {
+   "stage": 2,
+   "name": "orig60_deep_B0_B1",
+   "status": "pending",
+   "arms": [
+    "B0",
+    "B1"
+   ],
+   "new": 44,
+   "reused": 76,
+   "est_minutes": 26.0,
+   "batches": [
+    {
+     "arm": "B1",
+     "batch": "orig44_batch1",
+     "dir": "deep/B1/orig44_batch1",
+     "n": 22
+    },
+    {
+     "arm": "B1",
+     "batch": "orig44_batch2",
+     "dir": "deep/B1/orig44_batch2",
+     "n": 22
+    }
+   ]
+  },
+  {
+   "stage": 3,
+   "name": "cross80_fast_A0_A1",
+   "status": "pending",
+   "arms": [
+    "A0",
+    "A1"
+   ],
+   "new": 136,
+   "reused": 24,
+   "est_minutes": 41.9,
+   "batches": [
+    {
+     "arm": "A0",
+     "batch": "pilot50_batch1",
+     "dir": "fast/A0/cross68_pilot50_batch1",
+     "n": 21
+    },
+    {
+     "arm": "A0",
+     "batch": "pilot50_batch2",
+     "dir": "fast/A0/cross68_pilot50_batch2",
+     "n": 21
+    },
+    {
+     "arm": "A0",
+     "batch": "eval30_batch1",
+     "dir": "fast/A0/cross68_eval30_batch1",
+     "n": 14
+    },
+    {
+     "arm": "A0",
+     "batch": "eval30_batch2",
+     "dir": "fast/A0/cross68_eval30_batch2",
+     "n": 12
+    },
+    {
+     "arm": "A1",
+     "batch": "pilot50_batch1",
+     "dir": "fast/A1/cross68_pilot50_batch1",
+     "n": 21
+    },
+    {
+     "arm": "A1",
+     "batch": "pilot50_batch2",
+     "dir": "fast/A1/cross68_pilot50_batch2",
+     "n": 21
+    },
+    {
+     "arm": "A1",
+     "batch": "eval30_batch1",
+     "dir": "fast/A1/cross68_eval30_batch1",
+     "n": 14
+    },
+    {
+     "arm": "A1",
+     "batch": "eval30_batch2",
+     "dir": "fast/A1/cross68_eval30_batch2",
+     "n": 12
+    }
+   ]
+  },
+  {
+   "stage": 4,
+   "name": "cross80_deep_B0_B1",
+   "status": "pending",
+   "arms": [
+    "B0",
+    "B1"
+   ],
+   "new": 68,
+   "reused": 92,
+   "est_minutes": 40.8,
+   "batches": [
+    {
+     "arm": "B1",
+     "batch": "pilot50_batch1",
+     "dir": "deep/B1/cross68_pilot50_batch1",
+     "n": 21
+    },
+    {
+     "arm": "B1",
+     "batch": "pilot50_batch2",
+     "dir": "deep/B1/cross68_pilot50_batch2",
+     "n": 21
+    },
+    {
+     "arm": "B1",
+     "batch": "eval30_batch1",
+     "dir": "deep/B1/cross68_eval30_batch1",
+     "n": 14
+    },
+    {
+     "arm": "B1",
+     "batch": "eval30_batch2",
+     "dir": "deep/B1/cross68_eval30_batch2",
+     "n": 12
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "schema": "full_regression_14198_hotfix_replay/1",
+ "created_at": "2026-12-24T21:57:01+08:00",
+ "sets": {
+  "A1Fix60_remaining44": {
+   "name": "A1Fix60_remaining44",
+   "n": 44,
+   "changed_closing_or_final_n": 0,
+   "changed_sample_ids": [],
+   "stored_nonpass_n": 0,
+   "stored_nonpass_ids": []
+  },
+  "B1_pilot50_remaining_prehotfix": {
+   "name": "B1_pilot50_remaining_prehotfix",
+   "n": 41,
+   "changed_closing_or_final_n": 0,
+   "changed_sample_ids": [],
+   "stored_nonpass_n": 0,
+   "stored_nonpass_ids": []
+  },
+  "B1_pilot50_1002_rerun_posthotfix": {
+   "name": "B1_pilot50_1002_rerun_posthotfix",
+   "n": 1,
+   "changed_closing_or_final_n": 0,
+   "changed_sample_ids": [],
+   "stored_nonpass_n": 0,
+   "stored_nonpass_ids": []
+  },
+  "B1_eval30_remaining_posthotfix": {
+   "name": "B1_eval30_remaining_posthotfix",
+   "n": 26,
+   "changed_closing_or_final_n": 1,
+   "changed_sample_ids": [
+    "c5f20f1171d3afa380fa"
+   ],
+   "stored_nonpass_n": 0,
+   "stored_nonpass_ids": []
+  }
+ },
+ "changed_rows": {
+  "A1Fix60_remaining44": [],
+  "B1_pilot50_remaining_prehotfix": [],
+  "B1_pilot50_1002_rerun_posthotfix": [],
+  "B1_eval30_remaining_posthotfix": [
+   {
+    "sample_id": "c5f20f1171d3afa380fa",
+    "trace_path": "sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B1_A1Fix/eval30_standardized/batch1/traces/forensic_sft_session_20261224_121201_c5f20f1171d3afa380fa.json",
+    "closing_source": "verdict_validation.final_output",
+    "stored_evidence_status": "pass",
+    "stored_final_validation_status": "pass",
+    "old_defects": [
+     {
+      "kind": "misattributed_field",
+      "severity": "defect",
+      "value": 0.4049,
+      "source": "trufor_expert",
+      "field": "raw_metric",
+      "why": "0.4049 是 trufor_expert 的 raw_metric，不是句子所称的 threshold",
+      "sentence": "局部 trufor 评估为 0.4049（低于其诊断阈值）"
+     }
+    ],
+    "new_defects": [],
+    "changed": true,
+    "final_output_changed": true,
+    "old_matches_stored": null
+   }
+  ]
+ }
+}
