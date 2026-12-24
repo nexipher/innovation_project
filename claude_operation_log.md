@@ -3822,3 +3822,12 @@
 * **涉及/修改的文件清单**：上述脚本/实验目录/文档；移除本轮临时联系图目录 `workbench/` 与 `abstention_raw_dump.txt`；未提交 `dataset/benchmark200_v2_preview.zip`、`docs/development/12.24.09.17.md`、view60便利软链接等无关未跟踪文件。
 * **执行结果与验证状态**：hotfix2离线回放 changed样本仅 B1 pilot50=1002（已rerun替换 accepted，batch2 unique25/最终B1 accepted80/n80无重复）与B1 eval30=c5f20（实际hotfix运行已pass），A1Fix60/B0_main80/retest1002 changed=0→无需其他重跑；60/80首轮prompt/output逐字相同（60/60、80/80），60首裁前局部19→31、主动补测15→28、LAST CHECK retest47→30、PIM8→6；自然15 B1 local 0/15（Uncertain4/Not11；主因A7/B5/E2/G1，交付TruFor top一致15/15）；FP A0 2→A1 5（新增3/保留2/消除0，51724 A1未测PIM负向声明 objective/evidence pass漏检）；弃权58/55统计与5边界问答、PIM反事实、25项P状态（4/11/7/3）与12问答已完成；工作台48卡片/624图/0 missing/全相对路径（HTML 5.29MB/assets约9.1M/zip 8.77MB，缩略图≤420px）；报告/文档/日志已写入。提交/推送/远端HEAD回读结果见下一条最终记录。
 * **置信度或遗留待办（TODO）**：仅只读分析+文档，未修任何代码/未重跑；A类合并前必修（BA-1 未测专家负向声明、BA-2 fast真实回归与objective常开、BA-3 PIM候选语义、BA-5旧兼容口径/覆盖等）与后续A–E、七问见 REPORT_14194.md/KNOWN_ISSUES.md §BA；等待用户复核。
+
+### [2026-12-24T14:31:11+08:00] - §14.194 提交、分段推送与远端回核
+
+* **当前操作动作**：将 §14.194 只读复盘报告/脚本/analysis/工作台资源与文档提交并推送当前分支；因 AutoDL→GitHub 链路约低速/易超时，60MB 单次 push 报 HTTP 408，压缩重复JSON/缩略图（≤420px）并拆分为小提交分段推送成功后核对远端。
+* **对应计划锚点**：plan.md §14.194；只提交 §14.194 相关脚本/实验产物/文档，未提交数据集原图/软链接/无关未跟踪文件；未合并 main。
+* **核心变更说明**：本分支新增提交链：`66efe0d0`（报告/脚本/核心 analysis/文档）、`5a1e913b`（natural15逐图JSON）、`2fc50fb4`（workbench HTML）、`298c3859`（assets c01-24）、`f18e3f02`（assets c25-48）、`8d5b309e`（workbench zip）均已 push 至 origin/codex/deep-a1-validation-fix；本条日志与最终文档提交随后再 push。
+* **涉及/修改的文件清单**：CONTROLLER_AUDIT.md、KNOWN_ISSUES.md、plan.md、claude_operation_log.md、scripts/*_14194.py + review_14194_common.py、sft_data/deep_validation_review_14194_20261224/（REPORT_14194.md、analysis、workbench_14194.html、workbench_14194_assets、workbench_14194.zip）；未提交 dataset/benchmark200_v2_preview.zip、docs/development/12.24.09.17.md、view60便利软链接。
+* **执行结果与验证状态**：前端验收：自然15 B1 local 0/15、FP A0 2→A1 5（新增3/保留2/消除0）、弃权58/55统计、PIM反事实、hotfix2离线回放（仅1002需重跑且已接受；eval30 c5f20旧逻辑会误报实际hotfix已pass）、25项控制器状态（4/11/7/3）与12问答、工作台48卡片/624引用/0 missing/全相对路径（HTML 5.29MB、assets 9.1MB、zip 8.77MB）；所有产物在提交 `8d5b309e` 及之前已推送；最终远端 HEAD 以 git ls-remote 回读为准（本条日志提交为最终节点）。
+* **置信度或遗留待办（TODO）**：只读复盘完成，按要求停在60+80复核点，等待用户复核；未合并 main、未运行原200/新260/SFT；A类合并前必修项与后续A–E见 REPORT_14194.md/KNOWN_ISSUES.md §BA。
