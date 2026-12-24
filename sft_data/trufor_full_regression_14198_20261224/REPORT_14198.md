@@ -286,7 +286,7 @@
   - 原始新推理：`fast/A0|A1/`、`deep/B1/`（各批 records/traces/run_meta/gpu_summary/batch_status；**保留本地未入 Git**；各臂 `index.json` 记录复用/新来源）
   - 分析：`analysis/summary.json`、`summary_60.json`、`summary_80.json`、`per_image.csv`、`paired_changes.csv`、`evidence_adoption.csv`、`pim_contribution.csv`、`pim_invocations.csv`、`pim_paired_lists.json`、`engineering_issues.csv`、`stratified_summary.csv`、`cost_comparison.csv`、`remaining_errors.md`、`recommendation.md`、`run_validation_14198.json`、`workbench_validation_14198.json`、阶段 `stage1..4_*.json`
   - 审核工作台：`review/index.html` + `review/wb_data.js` + `review/assets/cases/...`（相对路径；140案例，894图片引用，0缺失）；`review/workbench_14198_build.json`；独立ZIP：`review_14198.zip`（34,784,085 bytes），SHA-256 `54ed017b5403f40b7928af3a42817d7ec99d4769b672a4ae66a92045a99713c8`（`review_14198.zip.sha256`）。工作台已验证加载140卡、sample_id搜索、remaining44/cross_remaining68/orig16/cross12/controller_issue筛选、数据集/分数段/候选强度/专家调用/层级筛选、894图片引用0缺失（Node DOM-stub实际执行 + builder检查）。
-- 远端与提交：当前分支 `codex/trufor-evidence-adoption`；main/`origin/main`保持 `e2ee3d4f` 未变；阶段提交：`0b2d3c24` Stage0、`6a3f3d11` Stage1、`283145ba` Stage2、`588ee71a` Stage3、`e176faeb` Stage4；Stage5 最终分析/工作台/文档提交见提交记录与远端 HEAD 回读（最终汇报给出）。
+- 远端与提交：当前分支 `codex/trufor-evidence-adoption`；main/`origin/main`保持 `e2ee3d4f` 未变；阶段提交：`0b2d3c24` Stage0、`6a3f3d11` Stage1、`283145ba` Stage2、`588ee71a` Stage3、`e176faeb` Stage4、`e76f7121` Stage5（分析/工作台/报告）；Stage5 提交已推送到 `origin/codex/trufor-evidence-adoption`（push 回执 `588ee71a..e76f7121`），后续文档收尾提交见最终 HEAD 回读与 operation log。
 - 未提交：原始新 records/traces、重复数据集/权重/大型缓存、case_features.json（本地分析支持）；未修改历史评测原始 records/traces/GT/专家测量。
 
 ## 十四、限制
