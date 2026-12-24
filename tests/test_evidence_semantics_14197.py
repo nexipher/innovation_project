@@ -215,14 +215,14 @@ def test_prompt_has_no_old_conflicting_clauses_or_forced_action_verdict():
 
 
 def test_prompt_sizes_and_hashes_are_recorded_and_bounded():
-    # §14.197: deep is slightly smaller than baseline 44,569; fast grows only
-    # by the shared semantics needed in both modes (< 35,000 chars).
+    # §14.197: deep adds shared semantics + explicit three-question guidance
+    # (still <46,000 vs baseline 44,569); fast <35,000.
     fast = build_forensic_prompt(TOOLS, request_mode="fast")
     deep = build_forensic_prompt(TOOLS, request_mode="deep")
     assert len(fast) < 35000
-    assert len(deep) < 45000
+    assert len(deep) < 46000
     assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "bbe0e3e86fce3431"
-    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "e72b3c49bbfa433f"
+    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "9f36f652cdb7e524"
     # Synthesis prompt clarifies metric roles but stays concise.
     assert "不等同于整图" in INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT
     assert "不得相乘或当作独立专家" in INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT

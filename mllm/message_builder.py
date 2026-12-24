@@ -257,7 +257,16 @@ JOINT_GUIDANCE = (
     "combination supports or limits the local conclusion. Do not transfer a red background onto the object; "
     "do not assert a specific editing process from a map. If no visual artifacts, do not infer a map/region. "
     "Bboxes are normalized [0,1000]; pixel/layout values are never bboxes; a full-frame bbox is not a "
-    "localized finding.\n"
+    "localized finding. Deep analysis must answer three separate questions: (1) does local editing exist? "
+    "Synthesize the TruFor image-level signal, anomalous region distribution, PIM localization and concrete "
+    "counter-evidence; (2) where might the edit be? Use the actual candidate regions, anomaly/reliability maps, "
+    "spatial relations and original content; (3) how definite is the conclusion? Distinguish sufficient edit "
+    "evidence, sufficient basis for finding no edit, concrete unresolved conflict, unmeasured question, and "
+    "failed/limited investigation. Confirming an edit and exactly reconstructing the operation are different "
+    "difficulties: inability to determine the editing method must not downgrade a sufficiently supported "
+    "Tampered to Uncertain; if the localization extent remains uncertain, state that limitation honestly. Do "
+    "not force Tampered merely to reduce abstention when evidence is insufficient. Never describe a measured "
+    "tool as unmeasured, or a currently callable tool as blocked by budget or unavailability.\n"
 )
 
 JOINT_RULE_10 = (
