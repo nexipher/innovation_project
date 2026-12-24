@@ -150,11 +150,13 @@ def _defects(findings):
         if not isinstance(f, dict):
             continue
         if f.get("severity", "defect") == "defect":
+            kind = f.get("kind") or f.get("code") or f.get("category")
+            msg = f.get("sentence") or f.get("message") or f.get("why") or f.get("feedback")
             out.append({
-                "kind": f.get("kind"), "severity": f.get("severity"),
+                "kind": kind, "severity": f.get("severity"),
                 "value": f.get("value"), "source": f.get("source"),
-                "field": f.get("field"), "why": f.get("why"),
-                "sentence": str(f.get("sentence") or "")[:400],
+                "field": f.get("field"), "why": f.get("why") or f.get("feedback"),
+                "sentence": str(msg or "")[:400],
                 "candidate_id": f.get("candidate_id"),
             })
     return out

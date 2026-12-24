@@ -67,6 +67,8 @@ def manifest_for_batch(batch):
     if batch.startswith("cross68_"):
         suffix = batch[len("cross68_"):]
         return EXP / "manifests/cross80" / f"samples_remaining68_{suffix}.json"
+    if batch in ("pilot50_batch1", "pilot50_batch2", "eval30_batch1", "eval30_batch2"):
+        return EXP / "manifests/cross80" / f"samples_remaining68_{batch}.json"
     raise ValueError(batch)
 
 
@@ -80,9 +82,10 @@ def cache_for_batch(batch):
     raise ValueError(batch)
 
 
-def build_command(arm, batch):
+def build_command(arm, batch, out_dir=None):
     man = manifest_for_batch(batch)
-    out_dir = C.new_arm_dir(arm, batch)
+    if out_dir is None:
+        out_dir = C.new_arm_dir(arm, batch)
     cache = cache_for_batch(batch)
     mode = C.ARM_META[arm]["mode"]
     arm_tag = f"{arm}_14198_{batch}"
@@ -371,7 +374,7 @@ def main(argv=None):
     prev_completed_new = {}
     if args.dry_run:
         for b in batches:
-            cmd, cwd, env = build_command(b["arm"], b["batch"])
+            cmd, cwd, env = build_command(b["arm"], b["batch"], EXP / b["dir"])
             print(f"[{b['arm']} {b['batch']}] cwd={cwd} FORENSIC_ALLOW_GPU={env.get('FORENSIC_ALLOW_GPU')}")
             print(" ".join(cmd))
         return 0
@@ -440,7 +443,7 @@ def main(argv=None):
                     shutil.move(str(out_dir), str(backup))
                     log(f"Preserved incomplete output {out_dir} -> {backup}; rerunning batch")
             out_dir.mkdir(parents=True, exist_ok=True)
-            cmd, cwd, env = build_command(arm, batch)
+            cmd, cwd, env = build_command(arm, batch, out_dir)
             state.update({
                 "arm": arm, "batch": batch, "status": "running",
                 "batch_done": 0, "batch_total": len(manifest_ids),
