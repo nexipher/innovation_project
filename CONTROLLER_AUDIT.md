@@ -1050,3 +1050,37 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
 2. **校验路径已变**：`controller.py:5619` objective 常开含 fast（v3 accepted），缺陷会进入 6837 证据纠正并消耗 fast model turn，记 validation failure；fast 无 extra final-only，纠正失败/预算边界行为需验证。
 3. **记录/审计已增字段**：validation_pipeline/candidate manager/final_status 对 fast 记录新增字段；`verdict_validation`/`fast_real_review` 兼容字段仍在；需确认下游分析/日志不把空/旧字段当失败。
 4. **门禁建议（A类）**：合并 main 前至少跑真实 fast 小集（与旧 main 同输入/缓存），比较标签/报告/轮次/turn/预算/失败率/context audit，并加 fast 状态注记与 objective 转向回归测试；若 fast 不应走深判客观层，需显式 mode gate 而非默认常开。
+
+---
+
+## 19. §14.196 正式基线合并后的控制器状态更新（2026-12-24，main `71f71ee3` / `baseline-14.196`）
+
+> 本节仅补充 §14.188–§14.195 工程修复在正式基线的处理状态、代码位置、验证依据与剩余边界；不重写 §1–§18 原问题定义/编号。运行时以 `7fc5e05b` 为准，与合并后 `71f71ee3` 的 `state_machine utils mllm experts config.py main.py` 树一致。
+
+### 19.1 已纳入基线的控制器修复与验证
+
+| 问题族（旧编号） | 处理状态 | 代码位置 | 验证依据 | 仍未解决边界 |
+|---|---|---|---|---|
+| 统一调查态（AW/AX/AY/AZ；P-01/P-14 后继） | 已修复+单测+离线回放+真实运行（版本注记见基线） | `state_machine/investigation_state.py`、`investigation_audit.py`、`controller.py`、`synthesis_report.py`、`abstention_reasons.py`、`utils/coverage.py` | 专项 158 passed；`replay_unified` 556 sessions：旧/新测量/Failed/归因/主判定 0 差异、证据保留 556/556、多专家 489/489、tool_status mismatch 0、旧状态注记矛盾 394；A1 60/B1 80 真实运行 | `_state_note` 模型可见文字变化 fast 未实测（BA-2）；旧兼容字段/分支仍在；负向/资源限制声明未校验 |
+| 客观事实校验与统一结案（AX；P-02/P-04/P-07/P-14/P-15/P-23） | 已修复+单测+离线回放+真实运行 | `state_machine/validation_pipeline.py`、`controller.py`（含 `controller.py:5619` 统一入口；`6837` 证据纠正路径） | `test_validation_pipeline_14189.py`、`test_final_validation_budget_14169.py` 等；`replay_validation` 1340 sessions/3042 rounds 新检出 6 sessions/8 rounds 均真事实矛盾（核心 556/1382 新检出2真矛盾）、correction 57、errors0；A1/B1 0 system failure | 与 LAST CHECK 职责仍有重叠；`validation_pipeline.py:283 _tool_claim_finding` 缺未测负向/虚构预算限制（BA-1/BB-1/BB-3）；复杂自然语言边界未扩大 |
+| 纠正采纳/报告原文保护（P-04/P-07/P-14） | 已修复+单测+真实运行 | `state_machine/controller.py` `ValidationCandidateManager`、synthesis/report 路径、`final_status.py` | 候选须通过协议/格式/标签/事实校验；无效纠正不覆盖有效裁决；A1 60/60、B1 80/80 report_check `(True,False,False)`、0 前缀；synthesis 不改判决 | 旧 A0/B0 历史前缀只读；单写入口/mutation contract 未完全冻结（BA-5/6） |
+| 数值归属与引用（AY-1/AY-2/AZ-1） | 已修复+单测+离线回放+真实运行（1002 hotfix2 重跑） | `utils/evidence_ledger.py`（`_number_field_role` 等）、`controller.py` | `test_evidence_ledger_binding_14191.py`；1340 回放移除 misattributed_value 15 + misattributed_field 8、新增真实 region_citation 1、0 错误；1002 accepted/pass | 复杂自然语言隐含归属/多句指代边界持续收集，不无测试扩解析器 |
+| 最终状态/双口径评测（AY-3/AY-4；§2.5） | 已修复+单测+离线回放 | `state_machine/final_status.py`（`final_status_14191/1`）、`utils/eval_metrics.py`（`dual_metrics_14191/1`，离线统计，运行期未导入） | `test_final_status_metrics_14191.py`；60/80 raw=formal、0 system failure；区分主动 Uncertain/未决/工具/格式/引用/标签失败/预算/超时/强制结案/纠正 | 历史旧记录口径（B0 stored pass78/pass_after1/failed1、旧 evidence_check、前缀）须注记，不追溯改历史 |
+| 预算/反馈合并/extra final-only（P-23/AZ） | 已修复+单测 | `controller.py`、`validation_pipeline.py` | `test_final_validation_budget_14169.py`；`replay_validation` 预算/纠正边界 errors0 | fast 预算/turn 真实行为未测（BA-2）；旧 `halting.py/v2` 与 v3 confidence 字段仍并存（BA-6） |
+| 原图上下文/匿名路径（AX-1；P-01/P-14） | 已修复+离线/真实运行验证 | `mllm/message_builder.py`、`controller.py` | 60/80 context audit 0 violations/0 load failures | 历史旧 full visual_artifacts 路径泄露旧版本只读登记；新运行沿用匿名路径 |
+
+### 19.2 §14.194/§14.195 复核发现的仍开放控制器/工程项（不在本轮修）
+
+1. **BA-1 / BB-1 / BB-3（高，未解决）**：未调用工具的负向声明与虚构预算/工具限制漏检（51724 A1、b2ca7 B0 均实际通过）；需结构化 claims + tracker 可调用/预算事实核对，保留条件/未测表述，补正反例单测+回放。
+2. **BA-2（高，部分解决，合并后必须实测）**：fast 共用 `_state_note`、objective 常开与候选/报告/状态记录变化无当前版本真实运行对照；§14.198 需 fast/deep 配对与预算/轮次/失败/报告回归，再决定是否加 mode gate（不默认关校验来掩盖问题）。
+3. **BA-3 / BB-5（中，未解决）**：PIM token `candidate_regions` 合并来源语义、PIM 无可靠性图暴露、候选 top-N/排序/合并投递丢失正确命中（815）；不改标签规则，列为 §14.197 校准/工程核对。
+4. **BA-4（中，未解决；本轮明确不改提示）**：Prompt 非单源、死常量、同区/反证措辞冲突仍存在；后续 §14.197 优先替换冲突提示，不新增大量控制器规则。
+5. **BA-5 / BA-6（中，部分解决/整理项）**：`utils/coverage.py:327 coverage_issues` 双角色、`controller.py:1387 _local_closing_gap` 与 validation 并行、legacy 字段并存、`spatial_evidence_audit.py` lazy import 私有函数、FinalizationSnapshot 未单一；需独立重构提交+回放。
+6. **BA-7 / BB-2 / BB-4 / BB-10（中，口径边界）**：混合版本注记、eval30 resize confound、d721 bbox/mask 口径、实际调用 vs 离线缓存、坐标 XY/YX 启发式；已在文档/工作台标注，评测透明并列，不改历史。
+7. **F-7（观测保留）**：旧 main B0/A0 报告前缀/stored status 与旧 evidence_check 口径不得当新分支行为；新基线 0 前缀/0 system failure。
+
+### 19.3 §14.196 验收结论
+
+- 运行时差异仅 §14.188/§14.189/§14.191+hotfix2 的工程修复；`message_builder.py`/`legacy_fast_policy.py`/`config.py`/`candidate_policy.py`/`evidence_tokenizer.py`/`spatial_relations.py`/experts/`main.py` 与 main 一致；无 §14.190/未采纳策略污染。
+- 合并前后全量 pytest 各 2193 passed/6 skipped；专项 158 passed；离线回放只读且 errors0；合并后运行时树未变。
+- 控制器仍存在上述明确边界，尤其 BA-1/BB-1 校验漏洞与 fast 未实测属于下一阶段优先工程/回归事项；不能因合并基线将这些问题标为已解决。

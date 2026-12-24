@@ -390,3 +390,48 @@ A 专家正确+MLLM正确采纳；B 专家正确+MLLM错误否决/未正确采�
 - **核心文件**：`data_manifest.csv/json`、`data_overlap_and_cache_audit.json`、`evidence_definitions.md`、`trufor_image_metrics.csv`、`trufor_candidate_metrics.csv`、`trufor_response_reliability_matrix.csv`、`trufor_threshold_sweep.csv`、`trufor_image_band_summary.csv`、`pim_candidate_metrics.csv`、`pim_image_metrics.csv`、`pim_threshold_sweep.csv`、`pim_response_band_summary.csv`、`pim_feature_analysis.json`、`pim_incremental_value.csv`、`pim_routing_analysis.csv`、`dual_expert_spatial_analysis.csv`、`dual_expert_fusion_comparison.csv`、`mllm_evidence_adoption.csv`、`mllm_contribution_summary.json`、`simple_algorithm_baselines.csv`、`domain_summary.csv`、`threshold_generalization.json`、`statistical_ci_summary.json`、`merged_candidate_metrics.csv`、`cases_14195.json`、`CASE_REVIEW_14195.md`、`figures/fig01–13.png`、`workbench_14195.html`+`workbench_14195_assets/`+`workbench_14195.zip`+`workbench_14195.zip.sha256`（当前 SHA-256：`1ccffa66d853cfbf06fe2136b7c119ca25307665f95897925b1dabb97eeb68c1`，若重建以文件为准）。
 - **工作台**：`workbench_14195.html` + `workbench_14195_assets/`（含 `data/wb_data.js`、`cases/` 280张缩略图）+ `figures/`；zip 独立包包含 HTML/assets/figures，全部相对路径；总览/热力表格子点击筛选/候选 explorer/案例筛选/35案例完整图与报告/`PIM actual called vs offline` 标记；已验证静态/案例资源0 missing（`workbench_14195_build.json`）。
 - **同步文档**：`plan.md §14.195`、`KNOWN_ISSUES.md`（新增 BB 节，保留历史编号）、`claude_operation_log.md`。
+
+## 十二、§14.196 补充口径核对
+
+本节为 §14.196 正式合并前的轻量 CPU 复算补充，仅核对/说明既有统计口径，不重跑模型或专家、不改运行时代码、不修改历史 records/traces/GT/专家测量值。
+
+### 12.1 样本范围
+
+- 原 60 图、历史 200 图及跨域 80 图合计 340 张唯一图像；按 §14.195 原始口径排除 4 张缺少适用标签的 CORD 观察样本，有效监督样本 **336 张**：局部编辑 124 张、局部未编辑 212 张；未编辑中 **129 张真实图**、**83 张纯生成图**。
+- 专家缓存覆盖 340/340 张，与具备当前版本主要 Agent 裁决的样本范围不同：当前主要 Agent 检测成绩仅对应本文登记的 136 条主轨迹（A1-Fix 60 条 + B1 primary 76 条）；不能把 336 张都称作当前版本 Agent 的新评测结果。
+
+### 12.2 TruFor 图级规则与强候选规则（已复算一致）
+
+| 规则 | TP | FP | FN | TN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 图级 `image_score >= 0.5` | 72 | 24 | 52 | 188 | 0.7500 | 0.5806 | 0.6545 |
+| 强候选（存在 `mean_response >= 0.75` 且 `mean_reliability >= 0.60`） | 57 | 25 | 67 | 187 | 0.6951 | 0.4597 | 0.5534 |
+
+- 图级规则在 129 张真实图产生 **16** 次误报，强候选规则 **10** 次；图级规则在 83 张纯生成未编辑图产生 **8** 次局部误报，强候选规则 **15** 次。
+- `image_score >= 0.8` 共 **59** 张，其中 **54** 张确实存在局部编辑（91.5%）。
+- 图级规则召回较高，但应分别评价真实图误报、纯生成图局部误报与总体真假判定；**不得**直接固化为运行时 Fake/Tampered 判定规则。
+
+### 12.3 可靠性—实际定位相关性分口径复算
+
+对 `trufor_candidate_metrics.csv` 按候选选择口径复算 Spearman（区域平均可靠性 vs 实际 mask IoU）：
+
+| 候选口径 | n | Spearman |
+|---|---:|---:|
+| 编辑图全部原始候选 | 3111 | −0.200 |
+| 每图 Top3 候选 | 317 | −0.020 |
+| 每图 Top1 候选 | 124 | +0.483 |
+| 平均响应 `>= 0.75` 的候选 | 119 | +0.551 |
+| 面积超过全图 1% 的候选 | 149 | +0.437 |
+
+- 编辑图全部原始候选面积中位数约 **13 px**，其中 **2424** 个面积不超过全图 **0.01%**（面积比例 `<= 0.0001`）。全样本（含未编辑图）候选的中位数/极小候选计数会因口径不同而变化，引用时务必注明“编辑图全部原始候选 3111 个”。
+- 谨慎解释：原始候选数量、面积及样本贡献高度不均衡，整体负相关可能受大量极小候选驱动；在主要候选（Top1、强响应、较大面积）上可靠性仍具参考价值。但可靠性不能直接解释为“区域存在篡改的概率”，不建议直接用“区域平均响应 × 区域平均可靠性”作为统一分数，当前分析也不能证明可靠性的独立因果贡献。
+
+### 12.4 MLLM 证据采纳问题（保留，后续 §14.197 研究，不在本轮改提示/运行时）
+
+- d079、11875088 等强证据已准确定位，却被 MLLM 以自然视觉解释排除。
+- 中低可靠性候选仍可能准确命中真实编辑区域。
+- 部分中等响应或孤立高响应被过度升级为 Tampered。
+- 图级证据、区域响应、可靠性与视觉证据之间的职责尚未充分区分。
+- 两位局部专家在同一区域响应，不必然代表同一编辑事实已获确认。
+- PIM 对 TruFor 有一定增量定位价值，但自主复核净收益仍需分析；历史缓存命中不等于模型实际调用后的改判收益。
+- 工具实际可用时，模型可能错误声称受预算或工具限制无法调用。

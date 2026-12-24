@@ -12858,3 +12858,62 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **案例/工作台/测试**：`cases_14195.json`、`CASE_REVIEW_14195.md`、35案例280资产（含required d079/118750/55762/67476/024/016/081edited/b2ca/7f161/a723/9680/836/0824/51724auth/Glide/081orig/21781/41624/bb29/1002 + 代表）；`figures/`13张（palette蓝/橙/青/黄，sequential blue，无彩虹/无双轴）；`workbench_14195.html`+`workbench_14195_assets/`（data JS+cases资产）+`workbench_14195.zip`（SHA-256 `1ccffa66d853cfbf06fe2136b7c119ca25307665f95897925b1dabb97eeb68c1`）；静态/动态资源missing=0；JS通过`node --check`；`pytest tests/test_expert_evidence_14195.py -q` 7 passed。
 - **12问简答**：①340唯一图/可监督336(124编辑212未编辑)/有效mask124/缓存340完整；②区域响应+空间/面积主导定位，score富信息但非局部，reliability单独非单调且与maskIoU弱负相关；③0.75/0.60是保守高精度门（FP108→25）但拒大量非强真命中；更均衡.80/.40 F1.611/FPR.156或.75/.40 F1.624/FPR.278，保守.90/.80 P.963；不建议仅按F1改阈值；④PIM0.90保守高精度合理，但0.70–0.90有价值（hit44.7–63.3%），降阈FP大增；⑤高响应低rel可正确因conf是边界TCP定位可靠性非P(tampered)/受尺度边界；高响应高rel误报因水印/生成伪影/自然边缘/语义不匹配；⑥互补有限（P新增13/124、both miss20/124），同区overlap较特异但非独立，同区+强F1.612仅适度优，双非强同区FPR.486不可作规则；⑦适PIM：TruFor非强/低rel/未定位且潜在hit，当前Agent只调6.6%漏10个new hit；强且精确onGT/双miss可停，历史缓存≠必改判；⑧无强correct6例+081edited非强正例，靠视觉/内容/空间融合；⑨C47/D5正确/错误否决，B21/A20；vs规则net负；⑩瓶颈：MLLM采纳/视觉解释≈专家域定位>阈值/融合/投递>验证语义；⑪保留强档不硬改阈值，探索分级/软融合与提示/SFT，空间融合仅辅助；⑫三项最高优先：MLLM证据采纳+具体反证校准(SFT/提示)，专家分级/软融合+候选投递修正(含815/I、PIM无可靠性、0.7-0.9分级)，验证审计补洞(未测负向/虚构预算限制/实际调用vs离线)。完整报告 `sft_data/expert_evidence_calibration_14195_20261224/REPORT_14195.md`。
 - **停止点**：只读离线分析+报告/工作台/测试/文档完成，未改运行时代码/未重跑MLLM或专家/未SFT/未合并main；提交并推送当前分支、核对远端HEAD后停下等待复核。
+
+### §14.196 正式工程基线合并与后续鉴伪策略优化准备（2026-12-24，main 合并/基线冻结）
+
+- **目标与边界**：整理并合并 `codex/deep-a1-validation-fix` 中已验证的工程正确性修复及 §14.194/§14.195 离线分析资产，冻结后续实验使用的正式 main 基线。仅工程收尾/资产归档/问题清单更新/基线冻结；未调整快判或深判鉴伪策略、阈值、专家配置、系统提示策略，未重跑 GPU 评测、未 SFT、未接入新专家。
+- **Git 版本**：
+  - 合并前 main：`fbe1c65b`（§14.187 文档基线；main 在本轮期间无独立修改；`merge-base=fbe1c65b`）。
+  - 纳入分支：`codex/deep-a1-validation-fix`，合并前 HEAD `8abc1d954955ea17de023f789d5c7c87c7ad9bd8`；最后实际修改运行时代码的提交 `7fc5e05b`（§14.191 hotfix2）。
+  - 合并方式：非快进合并，保留全部分支历史；合并提交 `71f71ee36af5d21427757c5867a3161dae80113f`（父 `fbe1c65b` + `8abc1d95`），提交信息 `merge(plan-14.196): integrate validated investigation state and finalization fixes with expert evidence analysis`；未 squash、未强推、未删除分支、未建 PR。
+  - 最终文档/基线提交：合并后 main 上的独立 docs 提交（含本计划、KNOWN_ISSUES、CONTROLLER_AUDIT、BASELINE_14196、操作日志、§14.195 补充口径、紧凑验证摘要），并打 annotated tag `baseline-14.196` 指向该最终提交；运行时代码以 `71f71ee3`（等效 `7fc5e05b`）为准。
+- **纳入范围（基于代码/提交/报告核对，非标题）**：
+  - §14.188 统一调查态：`state_machine/investigation_state.py`（InvestigationTracker）、`investigation_audit.py`、`controller.py`、`synthesis_report.py`、`abstention_reasons.py`、`utils/coverage.py` 等运行期接入；区分成功测量/失败/重复/未执行/不可用/预算受限；Measured/Unmeasured/Unavailable 与 Uncertain 分离；状态快照与冻结一致；离线回放校验旧/新测量与归因 0 差异，并修复旧状态注记 394 处矛盾。
+  - §14.189+ 客观事实验证与统一结案：`validation_pipeline.py`、`controller.py` 覆盖正常裁决、LAST CHECK 重交、证据纠正、forced conclusion、extra final-only、emergency 等；客观校验独立于 LAST CHECK 开关与去重；检查测量/工具/归属/候选/标签/局部-总体一致性；预算合并反馈与单次 extra final-only；不静默改标签；失败保留原始输出并记录状态。
+  - 纠正采纳与报告原文保护：候选须通过协议/格式/标签/事实校验方可采纳，无效纠正不覆盖先前有效裁决；原始 report/reason/verdict 保留，无前缀静默添加、无工具状态改写；独立 synthesis 不改判决。
+  - §14.191+hotfix2 数值归属与引用：`utils/evidence_ledger.py`、`controller.py` 区分实测值与阈值、图级分数/区域响应/可靠性/面积、TruFor/PIM 与不同候选区域、bbox/ID/阈值/实测值；hotfix2 保持实测概率不被误判为阈值角色；复杂自然语言边界不扩大修改范围。
+  - §2.5 失败/统计修复：`state_machine/final_status.py`（`final_status_14191/1`）与 `utils/eval_metrics.py`（`dual_metrics_14191/1`，仅离线统计工具，运行期未导入）；raw/valid 同分母，明确区分正常有效裁决、主动 Uncertain、未决、工具/格式/引用/标签失败、预算耗尽、超时/推理失败、强制结案/额外纠正；失败不排除出分母。
+  - §14.194/§14.195 全部离线研究资产、脚本、测试、报告/案例/阈值扫描/统计/工作台按原提交保留。
+- **排除范围**：§14.190（`f6fabbe2`，非本分支祖先）未采纳提示词/调查实验；历史独立调查/正式裁决阶段实验重构；强制 PIM 或最低专家调用；其他未过完整回归的首调/停止策略；新局部强候选阈值、证据采纳规则、专家融合、视觉反证要求；Thinking、LoRA、SFT 权重。核对确认 `mllm/message_builder.py`、`mllm/legacy_fast_policy.py`、`config.py`、`candidate_policy.py`、`evidence_tokenizer.py`、`spatial_relations.py`、`experts/*.py`、`main.py` 与 main 完全一致，无策略污染。
+- **相对原 main 的运行时代码差异**：仅 `state_machine/{abstention_reasons,controller,final_status,investigation_audit,investigation_state,synthesis_report,validation_pipeline}.py` 与 `utils/{coverage,eval_metrics,evidence_ledger}.py`；其中 `eval_metrics.py` 仅离线。运行时树 `git diff 7fc5e05b..8abc1d95 -- state_machine utils mllm experts config.py main.py` 为空，合并提交运行时树与分支树一致。
+- **对快判/深判的影响范围**：
+  - 快判：无提示文本/阈值/策略改动；共享 `_state_note` 的测量状态显式纠错（Measured/Unmeasured/Unavailable/权限/预算）；正式裁决常开客观事实校验（`controller.py:5619`，`entry="fast_formal_verdict"`）；候选管理、报告原文保护、失败状态记录生效。实际 fast 行为影响尚未在真实模型上对照，列入 §14.198 门禁。
+  - 深判：纳入完整 InvestigationTracker、全结案路径客观验证、数值归属/引用、最终标签一致、预算/反馈合并、报告原文保护、synthesis 冻结快照与双口径状态；保留 LAST CHECK 语义及模型自主调用/最终裁决权。无新人工证据采纳门槛、无新强制调用条件。
+  - 提示词 hash 复核：deep 44,569 字符 SHA-16 `8270f418371e3fea`（user 71 字符 `a5ea475da695c1f0`；synthesis 1,865 字符 `aad42ae1eeb5f3dd`）；fast 27,754 字符 `7d4bfa117fab7a84`（user 66 字符 `fcc1d57126eb6a80`）；轨迹 A1/B1 系统提示与当前构建一致。唯一模型可见文字变化属测量状态事实纠错（`_state_note`），其余为工程协议/校验/报告/统计，无第三类鉴伪策略变化。
+- **现有正式实验数据与代码版本**：原 60 图 A0（`fbe1c65b`）与 A1Fix（`9b9f8227` 首跑，离线证明 hotfix2 0 差异）、跨域 80 图 B0（`fbe1c65b`）与 B1（`9b9f8227`+`7fc5e05b` 混合，离线证明其余不受 hotfix2 影响）；当前版本尚无完全一致的 fast 成绩；历史 §14.133/§14.158 fast 仅旧版参考且无局部指标，不得冒充当前基线。完整指标、模型/专家/数据/评测口径见 `docs/BASELINE_14196.md`。
+- **§14.194 重要结论/资产**：§14.188–§14.193 全面复盘、历史问题重整理、逐图证据/弃权/PIM/工作台在 `sft_data/` 相关 §14.194 目录、脚本 `scripts/*14194*.py`、报告/JSON/工作台均可追溯；核心结论为工程状态一致性问题多数已修但存在旧兼容/边界，能力瓶颈在证据采纳与专家域定位。
+- **§14.195 重要结论/资产**：340 唯一图/336 有效监督样本（编辑124、未编辑212 = 真实129+纯生成83；CORD4观察排除），专家缓存 340/340、mask 124/124；核心结论：图级 TruFor 召回较高但真实图/纯生成误报需分口径；区域响应+空间/面积主导定位，可靠性单独非单调且全原始候选负相关（−0.200）但主要候选正相关（Top1 +0.483、强响应 +0.551、大面积 +0.437），不可用响应×可靠性统一打分；强阈值高精度但误拒非强真命中；PIM 有有限增量，同区双专家非独立；MLLM 存在强证据误否决、中低可靠正确候选未利用、孤立高响应过度升级与虚构工具限制；瓶颈在采纳/视觉解释≈专家定位>阈值。资产位于 `sft_data/expert_evidence_calibration_14195_20261224/`（`REPORT_14195.md` 含 §十二补充口径、`CASE_REVIEW_14195.md`、`cases_14195.json`、`data_manifest.*`、`trufor_*`、`pim_*`、`dual_expert_*`、`mllm_*`、`domain_summary.csv`、`threshold_generalization.json`、`statistical_ci_summary.json`、`simple_algorithm_baselines.csv`、`pim_routing_analysis.csv`、`figures/`13 PNG、`workbench_14195.html`+assets+zip SHA `1ccffa66d853cfbf06fe2136b7c119ca25307665f95897925b1dabb97eeb68c1`），脚本 `scripts/*14195*.py`，测试 `tests/test_expert_evidence_14195.py`；所有分析为离线，与 136 条当前主 Agent 检测成绩分开。
+- **验证记录**：
+  - 运行时代码/提示/prompt diff 审计通过；无 §14.190/未采纳策略污染。
+  - 专项 pytest（统一调查态、验证管线、证据账本、终态指标、预算、原图上下文、证据检查、controller、§14.195）158 passed；合并前全量 `pytest -q` 2193 passed, 6 skipped, 2 warnings（90.60s）；合并后 main 全量 2193 passed, 6 skipped, 2 warnings（88.36s）。
+  - 离线回放（只读，输出至 `sft_data/baseline_14196_20261224/`）：unified 状态 556 sessions，旧/新 Measured/Failed/归因/总体与局部主判定均 0 差异，证据保留 556/556，多专家 489/489 保留，tracker 增补 17/重复 17，tool_status mismatch 0，旧注记矛盾 394；validation 扩展 1340 sessions/3042 rounds，新检出 6 sessions/8 rounds 全为真实事实矛盾，核心 556/1382 新检出 2 真矛盾，correction 57 例，errors 0（deep 2808/fast 234 rounds）。未改历史 records/traces/GT/专家测量值。
+  - §14.195 补充口径复算全部一致（TruFor 图级/强候选、分口径相关性、面积中位数13px/2424极小候选、真实/纯生成误报、≥0.8 54/59）；见 REPORT §十二。
+  - 合并后运行时树核对一致，合并后全量 pytest 通过；远端 main 与 `baseline-14.196` 引用回读一致（记录见日志）。
+- **当前基线局限**：60/80 为反复使用的开发/历史基准，跨域80局部召回低；A1/B1 含混合版本注记；fast 当前版本无实测；历史路径匿名化旧问题；复杂自然语言数值归属/引用边界、客观验证与 LAST CHECK 职责重叠、旧兼容分支等仍保留（KNOWN_ISSUES §BC）；§14.195 相关性非因果、专家规则不可直接上线。
+- **下一阶段计划（仅登记，不执行）**：按下列 §14.197–§14.200 开展；从 `baseline-14.196` 新开分支，先 §14.197 证据使用优化，再 §14.198 原60/跨域80配对回归，确认后 §14.199 260图与版本确定、§14.200 约2000图正式评测；SFT 暂缓、不接入新专家，任何阈值/融合/提示调整须独立留出验证。
+
+### §14.197 快判与深判的局部专家证据使用方式优化（仅登记，未执行）
+
+- 明确 TruFor 图级分数的检测职责、异常区域响应的定位职责、可靠性的证据质量职责，区分图级证据/区域响应/视觉观察，不直接固化图级规则为运行时标签。
+- 优化强专家证据与视觉观察的权衡；改善高可靠高响应真命中被视觉直觉否决、强候选阈值被误解为必要条件、中低可靠正确候选未被利用。
+- 改善中等图级分数/异常区域对真实图误报的校准，谨慎处理自然结构/纹理/水印/印刷解释；改善 PIM 自主复核价值与双专家同区证据理解，同时避免同区过度采纳。
+- 保留 MLLM 自主调用与最终决策权限；优先以替换已有冲突/含糊提示方式开展，避免新增大量控制器规则；任何改动须通过配对实验/独立验证，不在控制器硬编码新阈值或融合公式。
+
+### §14.198 原60图与跨域80图回归（仅登记，未执行）
+
+- 快判与深判分别与 §14.196 正式基线（`baseline-14.196`）对照，使用相同输入/缓存/环境。
+- 重点核对真实图片误报、总体真假、局部检出、局部误报、弃权、定位（bbox/mask IoU、loc_hit）及推理成本/轮次/专家调用；fast 需补齐当前基线真实重跑以量化 §14.188/§14.189 工程改动的实际影响。
+- 根据配对结果与风险决定是否采用新策略；未通过不合并。
+
+### §14.199 260图综合评测及版本确定（仅登记，未执行）
+
+- 核对新数据集与已有训练/开发/评测样本的隔离（含 2000 图准备数据集、Korus/RAISE-1k 等来源，不混用泄露）。
+- 综合评价正式系统、固定专家及独立专家表现，明确各自标签口径与适用域。
+- 整理与老师沟通所需的对照结果，确定后续版本与是否进入正式约2000图评测。
+
+### §14.200 约2000图正式综合评测（仅登记，未执行）
+
+- 按已确定的400/600/1000分配方案准备，覆盖经典公开基准、常规场景与跨域泛化。
+- 覆盖真实图、完全生成图、真实底图局部篡改、生成底图局部篡改等类型；结合不同年代、内容与编辑方式。
+- 纳入具备公开论文成绩的数据集，条件允许时与其他可解释 MLLM 图像鉴伪方法横向比较。
+- 正式评测前冻结方法与参数；失败/弃权口径沿用 §14.196 双口径，不排除失败、不改分母。
