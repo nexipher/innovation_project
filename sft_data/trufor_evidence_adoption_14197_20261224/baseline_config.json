@@ -1,0 +1,105 @@
+{
+  "schema": "trufor_evidence_adoption_14197_baseline_config/1",
+  "baseline_tag": "baseline-14.196",
+  "baseline_commit": "e2ee3d4f8107c8e69ef24d762b543c0e2eb428bd",
+  "baseline_worktree": "/root/autodl-tmp/innovation_project_baseline_14196",
+  "runtime_source_commit": "7fc5e05b",
+  "branch_for_new_arm": "codex/trufor-evidence-adoption",
+  "new_runtime_code_commit": "fca1e19e",
+  "model": {
+    "name": "Qwen/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "dtype": "bfloat16",
+    "decoding": "greedy",
+    "do_sample": false,
+    "temperature": 0.0,
+    "thinking": false,
+    "lora": false,
+    "max_new_tokens_deep_investigation": 2048,
+    "max_new_tokens_deep_synthesis": 1024,
+    "max_new_tokens_fast": 1024
+  },
+  "experts": {
+    "pool": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "probe_weights": "/root/autodl-tmp/third_party/probe/DINOv2_best_model_step_34999.pth",
+    "trufor_home": "/root/autodl-tmp/third_party/TruFor",
+    "pim_home": "/root/autodl-tmp/third_party/pim/repo",
+    "note": "no expert weights/measurements/caches modified; cached TruFor/PIM results read only when model actually calls the tool"
+  },
+  "caches": {
+    "orig16": {
+      "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+      "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14165_20261221/expert_cache/probe_cache.json",
+      "probe_cache_sha256": "b539b2a223e695a6544ef27013e72c78dc061a9b22b81f10aed3315133b65da9"
+    },
+    "pilot50": {
+      "cache_dir": "/root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/cache",
+      "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/expert_measurements/probe_cache.json",
+      "probe_cache_sha256": "b635e6eefd9a136b3e20d510e84eca694b423afbd686e1c360fc39ba119080db"
+    },
+    "eval30": {
+      "cache_dir": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache",
+      "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/expert_measurements/probe_cache.json",
+      "probe_cache_sha256": "4b036b41c28a3e3a4f398f8ba6b929408cd2a1ff0a678a4b58d45e1097db81a9"
+    }
+  },
+  "deep_runtime": {
+    "backend": "vllm_http",
+    "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+    "vllm_version": "0.35.0",
+    "concurrency": 4,
+    "enable_prefix_caching": true,
+    "batch_invariant": true,
+    "attention_backend": "FLASH_ATTN",
+    "max_model_len": 65536,
+    "gpu_memory_utilization": 0.78,
+    "max_num_seqs": 4,
+    "max_num_batched_tokens": 8192,
+    "limit_images": 16,
+    "mm_processor_cache_gb": 4.0,
+    "seed": 0,
+    "kv_cache_dtype": "auto",
+    "enforce_eager": false,
+    "last_check": true,
+    "candidate_exclusion": true
+  },
+  "fast_runtime": {
+    "backend": "shared_batch Transformers",
+    "profile": "fast_batch_c6",
+    "concurrency": 6,
+    "max_batch": 6,
+    "batch_window_ms": 500,
+    "memory_profile": "auto",
+    "length_similarity_ratio": 2.0,
+    "memory_safe": true,
+    "image_cache": true,
+    "preprocess_cache": true,
+    "release_mode": "none",
+    "first_look": false,
+    "fast_first_look": false,
+    "fast_real_guard": false,
+    "last_check": false,
+    "candidate_exclusion": false
+  },
+  "prompt_before": {
+    "fast_system_prompt": {
+      "chars": 27754,
+      "sha256": "7d4bfa117fab7a84497cb4ba43045ebf004fd2a4bff0ba472e76955bf9533ea3",
+      "sha16": "7d4bfa117fab7a84"
+    },
+    "deep_system_prompt": {
+      "chars": 44569,
+      "sha256": "8270f418371e3fea1887e70ef2cdf15fe1bc4fc33a4bc4f570984afc87f3dd24",
+      "sha16": "8270f418371e3fea"
+    },
+    "synthesis_system_prompt": {
+      "chars": 1865,
+      "sha256": "aad42ae1eeb5f3ddc56884dbfaa8891c7b56f6b53107fe99503a18c73b931a72",
+      "sha16": "aad42ae1eeb5f3dd"
+    }
+  }
+}

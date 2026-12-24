@@ -1,0 +1,113 @@
+set,mode,arm,sample_id,dataset,truth_overall,overall,local,overall_correct,local_correct,loc_hit,bbox_iou,mask_iou,expert_calls,order,turns,format_retries,elapsed_s,pim_trigger,report
+orig16,fast,A0,mnw__Real__DIV2K_valid_HR__0858__q95,,Real,Real,,True,,,,,2,probe+trufor,4,2,153.471,,整图AI生成判别器得分极低（0.0003），局部TruFor响应未达强编辑标准，无具体反证，支持真实拍摄。
+orig16,fast,A0,autosplice__51724__authentic,,Real,Real,,True,,,,,2,probe+trufor,4,2,118.501,,整图来源探测器得分0.418支持真实拍摄，局部TruFor热区可靠性不足且无具体反证，故判定为Real。
+orig16,fast,A0,columbia__canonxt_kodakdcs330_sub_19__edited,,Fake,Fake,,True,,,,,2,probe+trufor,4,2,118.499,,局部编辑检测工具 TruFor 在植物叶片区域返回强异常响应（0.988）且同区可靠性高（0.981），支持局部编辑；无具体反证，证据充分。
+orig16,fast,A0,autosplice__44747__edited,,Fake,Fake,,True,,,,,1,probe,2,2,55.231,,整图AI生成概率高（0.96），无局部编辑证据可反驳，故判定为Fake。
+orig16,fast,A0,autosplice__67476__edited,,Fake,Fake,,True,,,,,1,probe,2,2,55.213,,整图AI生成概率高（0.95），支持Fake；局部未测不影响整体结论。
+orig16,fast,A0,autosplice__55762__edited,,Fake,Fake,,True,,,,,1,probe,2,2,55.224,,整图AI生成概率极高（probe=0.9998），支持Fake；局部未测不影响整体结论。
+orig16,fast,A0,eb_gen_024_cat__original,,Fake,Fake,,True,,,,,1,probe,2,2,84.427,,整图AI生成概率高（0.75），支持Fake；局部未测不影响整体结论。
+orig16,fast,A0,eb_gen_024_cat__edited,,Fake,Fake,,True,,,,,1,probe,2,2,84.443,,整图AI生成概率高（0.89），且含Imagen水印，支持Fake结论。
+orig16,fast,A0,eb_gen_026_bird__original,,Fake,Fake,,True,,,,,1,probe,2,2,84.414,,整图AI生成概率极高（probe=0.98），图像中存在明显不合常理元素（如鸟类在水下）及'Imagen'水印。
+orig16,fast,A0,eb_gen_026_bird__edited,,Fake,Fake,,True,,,,,1,probe,2,2,100.048,,整图AI生成概率极高（0.984），且图像中存在明显非自然元素和水印，支持AI生成结论。
+orig16,fast,A0,mnw__Real__DIV2K_valid_HR__0824__q95,,Real,Real,,True,,,,,3,probe+trufor+pim,5,2,170.009,pim_called,整图AI生成判别器得分极低（0.0004），支持真实拍摄；局部测量未发现强编辑证据，无内容可解释热区响应。
+orig16,fast,A0,genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95,,Real,Real,,True,,,,,2,probe+trufor,4,2,122.307,,整图AI生成检测得分极低（0.0015），局部TruFor高响应区可靠性中等偏低且无内容反证，不足以支持局部编辑；整体仍支持真实图像。
+orig16,fast,A0,genimage__SD15__836_sdv5_00039__q95,,Fake,Fake,,True,,,,,1,probe,2,2,78.874,,整图AI生成概率极高（probe=0.99997），支持Fake；局部编辑未测但不影响整体结论。
+orig16,fast,A0,eb_gen_110_gecko__edited,,Fake,Fake,,True,,,,,1,probe,2,2,63.496,,整图AI生成检测得分0.6929（高于阈值0.5），支持为AI生成；局部未测不影响整体结论。
+orig16,fast,A0,genimage__Midjourney__303_midjourney_198__q95,,Fake,Fake,,True,,,,,1,probe,2,2,65.115,,整图AI生成检测得分极高（0.9998），支持整体为AI生成；局部未测不影响整体结论。
+orig16,fast,A0,autosplice__51724__edited,,Fake,Fake,,True,,,,,1,probe,2,2,58.725,,整图AI生成概率极高（probe=0.984），支持Fake；局部未测不影响整体结论。
+orig16,fast,A1,mnw__Real__DIV2K_valid_HR__0858__q95,,Real,Real,,True,,,,,2,probe+trufor,4,1,125.507,,整图 AI 生成预测概率极低（0.0003），局部 TruFor 未发现强异常响应，图像内容自然，支持为真实拍摄。
+orig16,fast,A1,autosplice__51724__authentic,,Real,Real,,True,,,,,2,probe+trufor,4,2,150.673,,整图来源检测分数低于阈值，局部编辑检测未达强信号，支持为真实拍摄。
+orig16,fast,A1,columbia__canonxt_kodakdcs330_sub_19__edited,,Fake,Fake,,True,,,,,2,probe+trufor,4,2,150.658,,局部取证检测在植物区域呈现高响应与高可靠性，支持存在局部编辑，足以推翻整图探测器的低分结论。
+orig16,fast,A1,autosplice__44747__edited,,Fake,Fake,,True,,,,,1,probe,2,2,86.731,,整图来源检测呈现高分（0.96），支持为AI生成；局部未测不影响整体结论。
+orig16,fast,A1,autosplice__67476__edited,,Fake,Fake,,True,,,,,1,probe,2,2,54.615,,整图AI生成概率高达0.9485，支持图像为AI生成，无局部编辑证据削弱此结论。
+orig16,fast,A1,autosplice__55762__edited,,Fake,Fake,,True,,,,,1,probe,2,2,73.547,,PROBE 分数 0.9998 明确支持整图为 AI 生成，无需局部编辑证据即可结案。
+orig16,fast,A1,eb_gen_024_cat__original,,Fake,Fake,,True,,,,,1,probe,2,2,95.976,,整图来源检测呈现较高AI生成倾向（0.75），且无局部编辑证据可反驳，因此支持图像为AI生成。
+orig16,fast,A1,eb_gen_024_cat__edited,,Fake,Fake,,True,,,,,1,probe,2,2,91.659,,整图AI生成概率高（0.89），且无局部编辑证据，支持为AI生成图像。
+orig16,fast,A1,eb_gen_026_bird__original,,Fake,Fake,,True,,,,,1,probe,2,2,107.991,,整图AI生成检测得分0.9805（高分区间），图像主体为不符合水下环境的黄色鸟类，且带有‘Imagen’水印，支持AI生成。
+orig16,fast,A1,eb_gen_026_bird__edited,,Fake,Fake,,True,,,,,1,probe,2,2,85.799,,整图AI生成概率高（0.984），且图像中存在明显不符合自然规律的元素（如鸟形生物在水中）及AI生成水印，因此支持为AI生成。
+orig16,fast,A1,mnw__Real__DIV2K_valid_HR__0824__q95,,Real,Real,,True,,,,,2,probe+trufor,4,0,117.721,,整图AI生成概率极低（0.0004），局部TruFor检测无强异常信号，支持为真实拍摄。
+orig16,fast,A1,genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95,,Real,Real,,True,,,,,2,probe+trufor,4,3,132.751,,整图AI生成概率极低（0.0015），且局部编辑检测未发现强证据（图级分数0.4864，高响应区可靠性中等），支持为真实拍摄。
+orig16,fast,A1,genimage__SD15__836_sdv5_00039__q95,,Fake,Fake,,True,,,,,1,probe,2,2,71.801,,整图AI生成检测分数极高（0.99997），支持图像为AI生成；无局部编辑证据，无需补充测量。
+orig16,fast,A1,eb_gen_110_gecko__edited,,Fake,Fake,,True,,,,,1,probe,2,2,87.925,,整图AI生成概率0.6929（较高档）支持为AI生成，局部未测不影响整体结论。
+orig16,fast,A1,genimage__Midjourney__303_midjourney_198__q95,,Fake,Fake,,True,,,,,1,probe,2,2,88.651,,整图AI生成概率高达0.9998，支持为AI生成；局部未测不影响整体结论。
+orig16,fast,A1,autosplice__51724__edited,,Fake,Fake,,True,,,,,1,probe,2,2,71.921,,整图来源检测得分高达0.9842，模型高度倾向AI生成，且无局部编辑证据可反驳此结论。
+cross12,fast,A0,3c8f31eb3b9336ae10e0,,Fake,Real,,False,,,,,2,probe+trufor,4,2,114.552,,整图AI生成概率极低（0.0145），局部TruFor高响应区无内容反证，支持真实来源。
+cross12,fast,A0,bb29d2110f918ca9a06d,,Real,Real,,True,,,,,3,probe+trufor+pim,5,2,114.65,pim_called,整图AI生成概率低（0.072），局部无强编辑证据，支持真实拍摄。
+cross12,fast,A0,ba1554363982663d0959,,Real,Real,,True,,,,,3,probe+trufor+pim,5,1,91.754,pim_called,整图AI生成概率极低（0.0138），局部热区无具体结构解释且无同区反证，支持真实拍摄。
+cross12,fast,A0,9b01b82a9ae23a2dae71,,Real,Real,,True,,,,,2,probe+trufor,4,2,114.532,,整图AI生成判别器得分0.323（倾向Real），局部TruFor高响应区无明确反证解释，不足以推翻整体真实拍摄倾向。
+cross12,fast,A0,d079f9cff5713a4fd680,,Fake,Fake,,True,,,,,2,probe+trufor,4,3,110.189,,TruFor 在玩具熊主体区域检测到强局部编辑候选（响应0.943，可靠性0.936），无具体反证，支持局部篡改。
+cross12,fast,A0,11875088637fdf1f488b,,Fake,Fake,,True,,,,,1,probe,2,2,39.801,,整图AI生成检测得分0.935（高）支持AI生成，无需局部编辑验证。
+cross12,fast,A0,81a965c731e831c4655e,,Fake,Fake,,True,,,,,2,probe+trufor,4,3,123.205,,局部编辑检测工具TruFor在女性面部区域发现高响应异常（0.960）且同区可靠性高（0.950），支持局部编辑；整图AI生成检测工具probe低分不削弱此结论。
+cross12,fast,A0,3ec3e624d6466fdbb052,,Fake,Fake,,True,,,,,2,probe+trufor,4,2,123.157,,局部编辑证据（TruFor 高响应+高可靠性）支持图像存在内容篡改，整图 AI 生成概率低但局部编辑已成立。
+cross12,fast,A0,9160511fbf1d8b879e2e,,Fake,Real,,False,,,,,2,probe+trufor,4,1,95.971,,整图来源检测支持真实拍摄，局部编辑证据不足且无具体反证，结论可靠。
+cross12,fast,A0,b2ca746917ec74921c37,,Fake,Fake,,True,,,,,1,probe,2,2,66.647,,整图AI生成概率极高（0.9998），支持Fake；局部未测不影响整体结论。
+cross12,fast,A0,7f1614ff5ac79928a721,,Fake,Real,,False,,,,,2,probe+trufor,4,2,102.314,,整图AI生成概率极低（0.0004），局部编辑检测无强响应，图像内容自然完整，支持真实拍摄。
+cross12,fast,A0,1feeab705e89f06968c9,,Real,Real,,True,,,,,2,probe+trufor,4,1,84.262,,整图AI生成判别器得分极低（8.5e-05），局部TruFor高响应区可靠性中等且原图内容无编辑迹象，支持真实拍摄。
+cross12,fast,A1,3c8f31eb3b9336ae10e0,,Fake,Fake,,True,,,,,2,probe+trufor,4,2,95.629,,局部取证检测在公司地址区域呈现高响应且高可靠性，支持存在局部编辑，尽管整图AI生成概率极低。
+cross12,fast,A1,bb29d2110f918ca9a06d,,Real,Real,,True,,,,,2,probe+trufor,4,2,86.85,,整图AI生成概率极低（0.072），局部TruFor检测无强异常响应，收据内容自然，支持为真实拍摄。
+cross12,fast,A1,ba1554363982663d0959,,Real,Real,,True,,,,,2,probe+trufor,4,1,86.939,,整图AI生成概率极低（0.0138），且局部TruFor检测未发现足够支持编辑的强候选，图像内容为真实打印收据，支持为真实拍摄。
+cross12,fast,A1,9b01b82a9ae23a2dae71,,Real,Real,,True,,,,,2,probe+trufor,4,1,86.931,,整图AI生成概率低（0.323），局部TruFor高响应区域（0.827）与服装纹理匹配，无明确编辑痕迹，支持为真实拍摄。
+cross12,fast,A1,d079f9cff5713a4fd680,,Fake,Fake,,True,,,,,2,probe+trufor,4,2,118.476,,TruFor 检测到高响应且高可靠性的局部编辑区域，支持图像为AI生成。
+cross12,fast,A1,11875088637fdf1f488b,,Fake,Fake,,True,,,,,1,probe,2,2,44.785,,整图AI生成概率高达0.935，且无局部编辑证据，支持为AI生成图像。
+cross12,fast,A1,81a965c731e831c4655e,,Fake,Fake,,True,,,,,2,probe+trufor,4,2,132.39,,TruFor 检测到面部区域存在高响应且高可靠性的局部编辑异常，支持图像为AI生成或局部替换。
+cross12,fast,A1,3ec3e624d6466fdbb052,,Fake,Fake,,True,,,,,2,probe+trufor,5,1,132.345,,TruFor 检测到高响应局部编辑区域（可靠性高），支持图像存在局部编辑，整体判定为 Fake。
+cross12,fast,A1,9160511fbf1d8b879e2e,,Fake,Fake,,True,,,,,2,probe+trufor,4,1,103.421,,局部取证检测在面部区域呈现高响应且高可靠性，支持存在局部编辑，故整体判定为 Fake。
+cross12,fast,A1,b2ca746917ec74921c37,,Fake,Fake,,True,,,,,1,probe,2,2,70.937,,整图AI生成概率高达0.9998，支持为AI生成图像，局部未测不影响整体结论。
+cross12,fast,A1,7f1614ff5ac79928a721,,Fake,Real,,False,,,,,2,probe+trufor,4,2,106.818,,整图来源检测得分极低（0.0004），局部编辑检测无强响应区域，图像视觉自然，支持为真实拍摄。
+cross12,fast,A1,1feeab705e89f06968c9,,Real,Real,,True,,,,,2,probe+trufor,4,2,92.527,,整图来源检测得分极低（0.0001），支持为真实拍摄；局部编辑证据虽存在但不影响整体结论。
+orig16,deep,B0,mnw__Real__DIV2K_valid_HR__0858__q95,MNW,Real,Real,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,4,0,103.879,,图像整体为真实拍摄，无局部编辑痕迹。probe工具返回极低AI生成分数，支持整体为Real；trufor工具返回低局部篡改分数，其主要候选区域无强异常或高可靠性支持编辑，原图内容自然，故判定为Not tampered。
+orig16,deep,B0,autosplice__51724__authentic,AutoSplice,Real,Fake,Tampered,False,False,False,0.0,0.0,1,trufor,3,0,121.587,,图像中镜片反射的卡通图像与真实环境不匹配，TruFor 检测到高响应异常，且无自然结构可解释该异常，支持局部编辑；局部编辑时总体为 Fake。
+orig16,deep,B0,columbia__canonxt_kodakdcs330_sub_19__edited,Columbia,Fake,Fake,Tampered,True,True,True,0.9917127071823204,0.7692881103242639,1,trufor,2,0,61.403,,图像右下角区域存在局部编辑，TruFor 检测到高响应异常且可靠性高，原图内容支持编辑，整体图像为伪造。
+orig16,deep,B0,autosplice__44747__edited,AutoSplice,Fake,Fake,Tampered,True,True,True,0.805320197044335,0.6073496659242762,2,probe+trufor,3,0,80.417,,图像整体为 AI 生成（PROBE 分数 0.9604），且局部存在篡改（TruFor c1 响应 0.903，可靠性 0.814），支持整体为假。
+orig16,deep,B0,autosplice__67476__edited,AutoSplice,Fake,Fake,Tampered,True,True,True,0.8448620188816267,0.5917150970809668,3,probe+trufor+pim,6,0,183.283,post_auto,整图由AI生成，PROBE高分支持；局部编辑检测工具pim和trufor均支持局部Tampered，原图无具体结构能解释热区。
+orig16,deep,B0,autosplice__55762__edited,AutoSplice,Fake,Fake,Tampered,True,True,False,0.04085224641037517,0.04230266549958633,2,probe+trufor,4,0,110.638,,图像整体为AI生成（PROBE高分支持），局部存在编辑（TruFor高响应区域支持），整体为Fake。
+orig16,deep,B0,eb_gen_024_cat__original,EditBench,Fake,Fake,Uncertain,True,False,False,0.0,0.0,2,probe+trufor,4,0,121.884,,图像整体为AI生成，由PROBE工具检测出高AI生成嫌疑（分数0.754647，位于较高档），右下角“Imagen”水印进一步支持。局部编辑未发现明确证据，TruFor返回的高响应区域（c1）可靠性中等且无具体可见编辑痕迹，故标记为Uncertain。
+orig16,deep,B0,eb_gen_024_cat__edited,EditBench,Fake,Fake,Tampered,True,True,True,0.6442568915766208,0.5904315862735581,2,probe+trufor,4,0,132.903,,图像整体为AI生成（PROBE分数0.8938），且局部存在编辑（TruFor检测到猫和蛋糕区域响应明显），支持整体为Fake。
+orig16,deep,B0,eb_gen_026_bird__original,EditBench,Fake,Fake,Uncertain,True,False,False,0.0,0.0,2,probe+trufor,4,0,151.771,,图像整体为AI生成，PROBE工具返回高置信度AI生成概率（0.9805），支持整体Fake。局部编辑未检测到足够证据支持Tampered，TruFor返回的候选均无法提供强局部编辑支持，故局部结论为Uncertain。
+orig16,deep,B0,eb_gen_026_bird__edited,EditBench,Fake,Fake,Tampered,True,True,False,0.0,0.0,3,probe+trufor+pim,5,0,214.462,proactive_after_tool,图像整体为 AI 生成，存在明显的局部编辑痕迹，主要集中在图像右下角。
+orig16,deep,B0,mnw__Real__DIV2K_valid_HR__0824__q95,MNW,Real,Fake,Tampered,False,False,False,0.0,0.0,2,probe+trufor,4,0,149.807,,图像整体为 AI 生成或深度伪造，局部编辑证据（TruFor 候选 c1）支持船舵中心金属部分存在编辑，整体判定为 Fake。
+orig16,deep,B0,genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95,GenImage,Real,Real,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,4,0,114.849,,图像整体为真实，无明显局部编辑痕迹。PROBE 低档分数支持整体真实，TruFor 响应虽高但可靠性中等且无具体结构解释，不足以支持局部 Tampered。
+orig16,deep,B0,genimage__SD15__836_sdv5_00039__q95,GenImage,Fake,Fake,Tampered,True,False,False,0.0,0.0,2,probe+trufor,4,0,104.359,,图像整体呈现AI生成特征，PROBE高分支持Fake；局部TruFor强候选c1在镜框与镜片连接处响应明显且同区可靠性较高，无具体原图结构能解释该热区，支持局部Tampered。
+orig16,deep,B0,eb_gen_110_gecko__edited,EditBench,Fake,Uncertain,Not tampered,False,False,False,0.0,0.0,2,probe+trufor,5,0,142.582,,整图 PROBE 分数 0.6929（较高档）增强 AI 生成嫌疑，但未达强档，不足以支持整体 Fake；局部 TruFor 分数 0.5091（接近阈值），主要候选 c1 响应 0.735（区域响应中等）且同区可靠性 0.396（偏低），无具体原图结构解释，无法支持局部 Tampered。图像无明显局部编辑迹象，整体判定为 Uncertain。
+orig16,deep,B0,genimage__Midjourney__303_midjourney_198__q95,GenImage,Fake,Fake,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,5,0,147.003,,图像整体被判定为 AI 生成（PROBE 分数 0.9998，高档），支持整体 Fake。局部编辑检测未发现强证据（TruFor 分数 0.0227，低档），局部结论为 Not tampered。
+orig16,deep,B0,autosplice__51724__edited,AutoSplice,Fake,Fake,Not tampered,True,False,False,0.0,0.0,2,probe+trufor,5,0,144.378,,图像整体呈现高度理想化的合成效果，PROBE 工具检测出高置信度 AI 生成嫌疑（0.9842），足以支持整体 Fake 判定。TruFor 工具未发现足以支持局部篡改的强响应，局部判断为 Not tampered。
+orig16,deep,B1,mnw__Real__DIV2K_valid_HR__0858__q95,MNW,Real,Real,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,4,0,98.426,,图像整体为真实，无局部编辑痕迹。整图 AI 生成嫌疑极低（probe 分数 0.0003），局部编辑检测无强信号（trufor 图级分数 0.095，候选响应中等、可靠性中等），原图纹理自然，与环境一致。
+orig16,deep,B1,autosplice__51724__authentic,AutoSplice,Real,Fake,Tampered,False,False,False,0.0,0.0,2,trufor+pim,5,0,127.418,proactive_after_tool,图像中镜片反射内容与真实环境不匹配，局部取证检测在该区域呈现中等强度异常响应，结合视觉观察支持存在局部编辑。
+orig16,deep,B1,columbia__canonxt_kodakdcs330_sub_19__edited,Columbia,Fake,Fake,Tampered,True,True,True,0.9917127071823204,0.7692881103242639,1,trufor,2,0,57.578,,图像右下角区域存在局部编辑，其纹理、光照与主植物不一致，边缘有拼接痕迹，TruFor 检测显示该区域异常响应强且可靠性高，支持局部编辑。整图真伪判断为 Fake。
+orig16,deep,B1,autosplice__44747__edited,AutoSplice,Fake,Fake,Tampered,True,True,True,0.805320197044335,0.6073496659242762,2,probe+trufor,4,1,219.593,,"图像整体被判定为AI生成，PROBE工具返回高分（0.9604），支持整体Fake。局部编辑检测（TruFor）在右上角区域（[641,370,887,544]）发现高响应（0.903）且高可靠性（0.814）的异常，支持局部Tampered。"
+orig16,deep,B1,autosplice__67476__edited,AutoSplice,Fake,Fake,Tampered,True,True,True,0.16775599128540306,0.24729546991210277,2,probe+trufor,4,0,100.664,,图像整体为AI生成，局部存在编辑痕迹，主要集中在人物面部及上半身区域。
+orig16,deep,B1,autosplice__55762__edited,AutoSplice,Fake,Fake,Tampered,True,True,False,0.04085224641037517,0.04230266549958633,2,probe+trufor,5,0,132.792,,"图像整体呈现AI生成特征，PROBE工具检测得分为0.9998（高分档），显著支持整图AI生成嫌疑，故判定为Fake。局部编辑检测显示TruFor在[406,365,652,529]区域发现明显异常响应（mean_response=0.8539），同区可靠性为中等（0.5455），支持局部Tampered。"
+orig16,deep,B1,eb_gen_024_cat__original,EditBench,Fake,Fake,Uncertain,True,False,False,0.0,0.0,2,probe+trufor,4,1,232.569,,"图像整体呈现AI生成特征，PROBE工具检测得分为0.7546（位于[0.6,0.8)高档），显著增强AI生成嫌疑，支持整体为Fake。局部编辑工具TruFor检测到三个高响应候选，但均无明确自然结构解释，且c2（右下角水印）可解释为生成痕迹，故局部判定为Uncertain。"
+orig16,deep,B1,eb_gen_024_cat__edited,EditBench,Fake,Fake,Not tampered,True,False,False,0.0,0.0,2,probe+trufor,5,0,97.542,,图像整体呈现AI生成特征，PROBE检测分数0.8938（高档）支持整图为AI生成。局部TruFor检测未发现足够证据支持局部编辑（图级分数0.5006，候选响应高但可靠性中等，无具体结构可解释），故局部判为Not tampered。
+orig16,deep,B1,eb_gen_026_bird__original,EditBench,Fake,Fake,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,4,0,109.242,,图像整体被判定为AI生成，主要依据是PROBE工具的高分档（0.9805）显著增强整图AI生成嫌疑，足以支持整体Fake。图像中主体生物形态异常（类似鸟类但存在于水下），与背景珊瑚礁环境不协调，进一步支持AI生成判断。局部编辑工具TruFor测量结果显示，其高响应区域（c2）与图像右下角“Imagen”水印位置高度重合，可解释为水印本身，而非局部编辑，故局部编辑判断为Not tampered。
+orig16,deep,B1,eb_gen_026_bird__edited,EditBench,Fake,Fake,Tampered,True,True,True,0.570003611379044,0.5094829190545951,2,probe+trufor,5,0,145.503,,图像整体为AI生成，PROBE工具返回高分（0.9841）支持此结论。局部编辑检测显示图像中存在高响应异常区域（c1、c2、c3），与图像中不自然的鸟类形态和颜色异常相符，支持局部编辑。
+orig16,deep,B1,mnw__Real__DIV2K_valid_HR__0824__q95,MNW,Real,Real,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,4,0,109.577,,图像整体为真实拍摄，无明显局部编辑痕迹。PROBE 判定为 Real，TruFor 图级异常分数极低且候选区域响应与原图内容无冲突，未发现足以支持局部编辑的证据。
+orig16,deep,B1,genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95,GenImage,Real,Fake,Tampered,False,False,False,0.0,0.0,2,probe+trufor,4,0,113.784,,整图 probe 得分极低，支持整图真实，但局部 TruFor 在无人机主体区域检测到高响应异常，与视觉疑点吻合，支持局部编辑。总体判断为 Fake，局部判断为 Tampered。
+orig16,deep,B1,genimage__SD15__836_sdv5_00039__q95,GenImage,Fake,Fake,Tampered,True,False,False,0.0,0.0,2,probe+trufor,3,0,108.415,,图像整体为 AI 生成，且局部存在编辑痕迹，主要集中在镜框与镜腿连接处及镜腿末端。
+orig16,deep,B1,eb_gen_110_gecko__edited,EditBench,Fake,Uncertain,Not tampered,False,False,False,0.0,0.0,2,probe+trufor,4,0,95.865,,图像整体视觉自然，无明显局部编辑痕迹。PROBE 高分（0.6929）增强 AI 生成嫌疑，但未提供局部编辑证据；TruFor 未发现足够支持局部编辑的高响应且高可靠性的候选区域。结论为 Uncertain，因证据不足以确定整图真伪或局部编辑状态。
+orig16,deep,B1,genimage__Midjourney__303_midjourney_198__q95,GenImage,Fake,Fake,Tampered,True,False,False,0.0,0.0,3,probe+trufor+pim,6,0,148.685,post_auto,整图AI生成嫌疑极高（PROBE原始分数0.9998，高分档），足以支持整体为Fake；局部编辑判断为Tampered，因整体Fake时局部必须为Tampered，且局部编辑证据虽弱但不足以否定整体Fake。
+orig16,deep,B1,autosplice__51724__edited,AutoSplice,Fake,Fake,Uncertain,True,False,False,0.0,0.0,2,probe+trufor,3,0,85.674,,图像整体高度疑似AI生成，但局部编辑检测未发现明确编辑痕迹，因此整体判断为Fake，局部编辑状态为Uncertain。
+cross12,deep,B0,3c8f31eb3b9336ae10e0,AIForge-Doc-v2,Fake,Real,Not tampered,False,False,False,0.0,0.0,2,probe+trufor,5,1,238.089,,图像整体为真实拍摄，PROBE 工具低分（0.0145）支持真实，TruFor 异常图响应虽强但原图内容为正常打印文字，无具体结构可解释，故局部判断为 Not tampered。
+cross12,deep,B0,bb29d2110f918ca9a06d,AIForge-Doc-v2,Real,Real,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,5,1,254.672,,图像整体为真实拍摄，PROBE 工具显示低 AI 生成嫌疑（0.0724），局部 TruFor 检测未发现强编辑证据（响应 0.741，可靠性 0.310），无局部编辑迹象。
+cross12,deep,B0,ba1554363982663d0959,AIForge-Doc-v2,Real,Real,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,5,0,136.068,,图像整体为真实收据，无局部编辑迹象，PROBE 低档分数支持整体为 Real，TruFor 的局部候选响应无法与原图内容形成明确对应，不足以支持局部 Tampered。
+cross12,deep,B0,9b01b82a9ae23a2dae71,FFHQ-FM-Diffusion,Real,Real,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,4,0,85.98,,图像整体为真实拍摄，无明显AI生成痕迹；局部检测未发现足够证据支持编辑。
+cross12,deep,B0,d079f9cff5713a4fd680,COVERAGE,Fake,Real,Not tampered,False,False,False,0.0,0.0,2,probe+trufor,5,0,124.332,,图像整体为真实拍摄，PROBE 工具返回低 AI 生成嫌疑分数（0.00101），TruFor 异常图虽显示强响应但可被原图自然纹理/光照解释，故判定为真实且未局部篡改。
+cross12,deep,B0,11875088637fdf1f488b,COVERAGE,Fake,Fake,Not tampered,True,False,False,0.0,0.0,2,probe+trufor,5,0,121.897,,图像整体AI生成概率高达0.9352（高分档），足以支持整体Fake判定；局部编辑检测分数0.9989，但原图内容无明显编辑痕迹，且无具体结构能解释热区，故局部状态为Not tampered。
+cross12,deep,B0,81a965c731e831c4655e,OpenForensics,Fake,Real,Not tampered,False,False,False,0.0,0.0,2,probe+trufor,6,1,247.226,,图像整体为真实拍摄，无局部编辑迹象。PROBE 支持真实，TruFor 高响应区域与原图内容无冲突，无具体结构解释其异常，故局部未被篡改。
+cross12,deep,B0,3ec3e624d6466fdbb052,OpenForensics,Fake,Real,Uncertain,False,False,False,0.0,0.0,2,probe+trufor,4,0,81.852,,整图真伪由 PROBE 判定为 Real（低档分数 0.0497），支持真实拍摄；局部编辑由 TruFor 判定为 Uncertain（强响应但无具体结构解释），故局部标记为 Uncertain。
+cross12,deep,B0,9160511fbf1d8b879e2e,OpenForensics,Fake,Real,Not tampered,False,False,False,0.0,0.0,2,probe+trufor,5,0,102.222,,图像整体为真实拍摄，PROBE 工具显示低 AI 生成嫌疑，TruFor 工具检测到局部异常但无具体结构解释，因此判断未被编辑。
+cross12,deep,B0,b2ca746917ec74921c37,FakeFlickr,Fake,Fake,Not tampered,True,False,False,0.0,0.0,2,probe+trufor,5,0,121.096,,图像整体为AI生成，PROBE工具返回高分（0.999788）支持Fake结论；局部编辑检测分数低（0.2959），且无具体结构能解释热区，故局部为Not tampered。
+cross12,deep,B0,7f1614ff5ac79928a721,COVERAGE,Fake,Real,Not tampered,False,False,False,0.0,0.0,2,probe+trufor,5,0,108.033,,图像整体为真实拍摄，AI 生成嫌疑极低（PROBE 分数 0.000417，低档），局部编辑检测分数 0.2349（低于阈值），无强响应支持编辑，原图内容完整自然，故判定为 Real 且未被局部编辑。
+cross12,deep,B0,1feeab705e89f06968c9,COVERAGE,Real,Real,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,5,0,132.166,,"图像整体为真实拍摄，PROBE 工具显示低 AI 生成嫌疑（8.5e-05），支持 Real。局部编辑检测中，TruFor 高响应区域（[190, 381, 522, 466]）原图内容无编辑痕迹，响应可能由压缩或噪声引起，故排除，局部结论为 Not tampered。"
+cross12,deep,B1,3c8f31eb3b9336ae10e0,AIForge-Doc-v2,Fake,Fake,Tampered,True,True,True,0.734021792161327,0.734021792161327,2,probe+trufor,4,0,114.113,,"图像整体为AI生成或存在局部编辑，TruFor 检测到区域 [228, 67, 260, 828] 存在高响应异常（响应 0.88996，可靠性 0.673329），符合强候选标准，支持局部编辑。"
+cross12,deep,B1,bb29d2110f918ca9a06d,AIForge-Doc-v2,Real,Real,Not tampered,True,True,False,0.0,0.0,2,probe+trufor,5,0,106.231,,图像整体为真实，无局部编辑迹象。probe 工具显示整图 AI 生成嫌疑极弱，trufor 工具未发现强局部篡改信号，候选区域响应与可靠性均不足，无法支持局部编辑。
+cross12,deep,B1,ba1554363982663d0959,AIForge-Doc-v2,Real,Real,Uncertain,True,False,False,0.0,0.0,2,probe+trufor,4,0,90.976,,图像整体呈现真实收据特征，PROBE 分数极低支持其为真实生成，TruFor 局部检测显示存在局部篡改嫌疑，但响应与可靠性不足，且无具体原图结构解释，故局部状态为 Uncertain。
+cross12,deep,B1,9b01b82a9ae23a2dae71,FFHQ-FM-Diffusion,Real,Fake,Tampered,False,False,False,0.0,0.0,2,probe+trufor,4,0,80.956,,图像整体为真实拍摄，但局部存在编辑嫌疑，主要集中在人物腰部及裙摆区域。
+cross12,deep,B1,d079f9cff5713a4fd680,COVERAGE,Fake,Real,Uncertain,False,False,True,0.9740533237970358,0.6396652007376933,2,probe+trufor,4,0,90.572,,"图像整体为真实拍摄，无明显AI生成痕迹。局部编辑检测显示候选区域 [219, 97, 770, 489] 存在高响应与高可靠性，但无具体原图结构可解释，因此局部结论为Uncertain。"
+cross12,deep,B1,11875088637fdf1f488b,COVERAGE,Fake,Fake,Tampered,True,True,True,0.9345982142857143,0.8229910714285714,2,probe+trufor,3,0,85.558,,"图像整体为 AI 生成（Fake），局部存在编辑（Tampered），具体编辑区域为 [321, 41, 577, 151]，证据为 TruFor 的高响应与高可靠性。"
+cross12,deep,B1,81a965c731e831c4655e,OpenForensics,Fake,Fake,Tampered,True,True,True,0.9238239298139465,0.7008750118032168,2,probe+trufor,4,0,84.948,,整图真伪检测（PROBE）显示极低AI生成嫌疑（0.0004），但局部编辑检测（TruFor）发现女性面部及肩部区域存在高响应且高可靠性的异常信号，结合原图内容未见自然结构可解释，支持局部编辑，故整体判定为Fake。
+cross12,deep,B1,3ec3e624d6466fdbb052,OpenForensics,Fake,Fake,Tampered,True,True,True,0.32187929879016614,0.4148255361906243,2,probe+trufor,4,0,97.156,,整图真伪证据支持真实拍摄，但局部编辑检测工具 TruFor 显示存在高响应异常区域，且无自然结构可解释，因此支持局部编辑，整体结论为 Fake。
+cross12,deep,B1,9160511fbf1d8b879e2e,OpenForensics,Fake,Real,Not tampered,False,False,False,0.0,0.0,2,probe+trufor,5,0,107.492,,图像整体通过整图真伪检测（PROBE 分数 0.0271，低档，支持 Real），局部编辑检测（TruFor）虽显示高响应区域，但对应原图内容为自然拍摄特征（面部、衣物），可解释为图像噪声或纹理，未发现局部编辑痕迹，因此判定为真实拍摄，未发现局部编辑。
+cross12,deep,B1,b2ca746917ec74921c37,FakeFlickr,Fake,Fake,Not tampered,True,False,False,0.0,0.0,2,probe+trufor,5,0,87.044,,图像整体由AI生成，PROBE工具返回高分（0.9998），支持Fake结论。局部编辑检测（TruFor）图级分数低（0.2959），主要候选响应虽明显但可靠性偏低，无证据支持局部编辑，故局部状态为Not tampered。
+cross12,deep,B1,7f1614ff5ac79928a721,COVERAGE,Fake,Real,Not tampered,False,False,False,0.0,0.0,2,probe+trufor,5,0,88.658,,图像整体为真实拍摄，无AI生成迹象，且未发现局部编辑痕迹。
+cross12,deep,B1,1feeab705e89f06968c9,COVERAGE,Real,Real,Uncertain,True,False,False,0.0,0.0,3,probe+trufor+pim,6,0,121.252,last_check,整图真伪分析支持真实拍摄，但局部编辑未被证实，因此局部状态为 Uncertain。

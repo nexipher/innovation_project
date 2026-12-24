@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>§14.197 TruFor evidence adoption workbench</title>
+<style>
+:root{--bg:#0e1116;--card:#171c24;--line:#2b3340;--txt:#e6edf3;--muted:#9aa7b4;--accent:#6ee7b7;--warn:#fbbf24;--bad:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 system-ui,"Segoe UI",sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line);background:#11161e;position:sticky;top:0;z-index:2}
+h1{font-size:18px;margin:0 0 6px} .sub{color:var(--muted);font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+input[type=search]{background:#0b0f14;border:1px solid var(--line);color:var(--txt);padding:8px 10px;border-radius:6px;min-width:260px}
+button{background:#1f2937;color:var(--txt);border:1px solid var(--line);padding:6px 10px;border-radius:999px;cursor:pointer;font-size:12px}
+button.on{background:#064e3b;border-color:#10b981;color:#d1fae5}
+main{padding:18px 24px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:15px;margin:0 0 4px;word-break:break-all}
+.meta{color:var(--muted);font-size:12px;margin-bottom:8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.tag{font-size:11px;background:#1f2937;border:1px solid var(--line);padding:2px 7px;border-radius:999px}
+.tag.good{border-color:#10b981;color:#a7f3d0}.tag.bad{border-color:#fb7185;color:#fecdd3}.tag.warn{border-color:#fbbf24;color:#fde68a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+figure{margin:0;background:#0b0f14;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+figure img{width:100%;height:170px;object-fit:contain;background:#000;display:block}
+figcaption{padding:5px 7px;font-size:11px;color:var(--muted)}
+.offline{color:#fbbf24;font-weight:600}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12px}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500}
+details{margin-top:8px}summary{cursor:pointer;color:#93c5fd}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b0f14;border:1px solid var(--line);padding:8px;border-radius:6px;font-size:12px;max-height:360px;overflow:auto}
+.armrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.arm{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px}
+.arm h3{font-size:13px;margin:0 0 4px}
+.verdict{font-weight:700;color:#93c5fd}.muted{color:var(--muted)}.wrap{white-space:pre-wrap;word-break:break-word}
+@media(max-width:800px){.armrow{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>§14.197 TruFor 证据语义与采纳方式 · 审核工作台</h1>
+<div class="sub" id="sub"></div>
+<div class="bar"><input id="q" type="search" placeholder="搜索 sample_id / 数据集 / 标签 / 报告文本…"><span id="filters"></span></div>
+</header><main id="list"></main>
+<script src="wb_data.js"></script><script>
+const D=window.WB_DATA; const fmt=(v,d=3)=>typeof v==='number'?v.toFixed(d):(v==null?'—':String(v));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let active='all';
+const listEl=document.getElementById('list'), qEl=document.getElementById('q'), fEl=document.getElementById('filters');
+document.getElementById('sub').textContent=`${D.n} 个案例 · 原16图 + 跨域12例 · 模型未调用专家的缓存图明确标为离线参考（模型本轮不可见）`;
+function match(c){
+ if(active!=='all'){ if(active==='changed'){ if(!c.changed) return false; } else if(!(c.tags||[]).includes(active)) return false; }
+ const q=(qEl.value||'').trim().toLowerCase(); if(!q) return true;
+ return JSON.stringify(c).toLowerCase().includes(q);
+}
+function tagClass(t){ if(['added_correct','medium_low_reliability_correct_adopted'].includes(t)) return 'good';
+ if(['added_error','local_fp','strong_rejected'].includes(t)) return 'bad'; return 'warn'; }
+function candTable(cands){ if(!cands||!cands.length) return '<div class="muted">无已交付候选</div>';
+ return `<table><tr><th>ID</th><th>来源</th><th>bbox</th><th>响应</th><th>可靠性</th><th>强</th><th>GT命中</th><th>采纳/引用</th><th>分类</th></tr>`+cands.map(c=>`<tr><td>${esc(c.candidate_id)}</td><td>${esc((c.sources||[]).join('+'))}</td><td>${esc(JSON.stringify(c.bbox))}</td><td>${fmt(c.mean_response)}</td><td>${fmt(c.reliability)}</td><td>${c.strong?'是':'否'}</td><td>${c['gt_hit_bbox_0.1']===true?'是':(c['gt_hit_bbox_0.1']===false?'否':'—')}</td><td>${c.adopted?'采纳':'未采纳'}${c.cited_in_regions?'/引用':''}</td><td>${esc(c.outcome_class||'')}</td></tr>`).join('')+`</table>`;
+}
+function armBlock(arm,label,c,isFast){
+ const r=c.arms[arm]; if(!r||!Object.keys(r).length) return `<div class="arm"><h3>${label}</h3><div class="muted">未运行/无记录</div></div>`;
+ const order=(r.order||[]).join(' → ')||'—';
+ const imgs=[]; if(!isFast && c.assets[`cand_${arm}.jpg`]) imgs.push(`<figure><img loading="lazy" src="${c.assets[`cand_${arm}.jpg`]}"><figcaption>${label} 已交付候选框</figcaption></figure>`);
+ const flags=r.flags||{};
+ return `<div class="arm"><h3>${label}</h3>
+ <div>判定：<span class="verdict">${esc(r.verdict??'—')}</span>${!isFast?` / ${esc(r.local??'—')}`:''} ${r.verdict_status?`<span class="muted">(${esc(r.verdict_status)})</span>`:''}</div>
+ <div class="muted">工具顺序：${esc(order)} · PIM实际调用：${r.pim_called?'是':'否'} · 耗时 ${fmt(r.elapsed_s,1)}s · calls ${r.expert_calls??'—'} · turns ${r.model_turns??'—'} · retries ${r.format_retries??'—'}</div>
+ ${imgs.join('')}
+ ${!isFast?`<details open><summary>候选证据与 GT 命中</summary>${candTable(r.candidates)}${(r.candidates||[]).some(x=>x.gt_hit_bbox_0_1==='')?'':''}</details>`:''}
+ <details><summary>关键报告/推理摘录</summary><div class="wrap">${esc(r.report||'')}</div>${r.reasoning_excerpt?`<pre>${esc(r.reasoning_excerpt)}</pre>`:''}</details>
+ ${!isFast?`<details><summary>独立 synthesis</summary><pre>${esc(r.synthesis||'（无）')}</pre></details>`:''}
+ <details><summary>证据理解标记 / 调查审计</summary><div class="muted">nonstrong=${!!flags.mentions_nonstrong} · visual_rejection=${!!flags.visual_rejection} · PIM=${!!flags.mentions_pim}</div>${!isFast?`<pre>${esc(JSON.stringify({last_check:r.last_check_checks,relations:r.relations},null,1))}</pre>`:''}</details>
+ </div>`;
+}
+function render(){
+ const items=D.cases.filter(match);
+ listEl.innerHTML=items.map(c=>{
+  const b0=c.arms.B0, b1=c.arms.B1;
+  const tags=(c.tags||[]).map(t=>`<span class="tag ${tagClass(t)}">${esc(t)}</span>`).join('');
+  const fig=(key,cap)=>c.assets[key]?`<figure><img loading="lazy" src="${c.assets[key]}"><figcaption>${cap}</figcaption></figure>`:'';
+  const pimNote=(a)=>{const r=c.arms[a]; return r&&r.pim_offline_only?'<span class="offline">离线参考（模型本轮未调用，模型不可见）</span>':''};
+  return `<section class="card" data-key="${esc(c.key)}">
+   <h2>${esc(c.sample_id)}</h2>
+   <div class="meta">${esc(c.set)} · ${esc(c.dataset||'—')} · truth ${esc(c.truth_overall)} / ${esc(c.truth_local)} · TruFor离线图级分 ${fmt(c.trufor_offline_score)} · mask ${fmt(c.mask_ratio)} · resized=${!!c.resized} ${c.reason?'· '+esc(c.reason):''}</div>
+   <div class="tags">${tags}</div>
+   <div class="grid">
+     ${fig('orig.jpg','原始输入 (JPEG-q95/标准输入)')}
+     ${fig('gt_overlay.jpg','离线 GT 掩码（仅评分）')}
+     ${fig('trufor_map.jpg','TruFor 异常图（离线缓存）')}
+     ${fig('trufor_conf.jpg','TruFor 可靠性图（离线缓存）')}
+     ${c.assets['pim_map.jpg']?`<figure><img loading="lazy" src="${c.assets['pim_map.jpg']}"><figcaption>PIM 异常图（离线参考）<br>${pimNote('B1')||pimNote('B0')}</figcaption></figure>`:''}
+   </div>
+   <div class="armrow">${armBlock('B0','B0 baseline-14.196 深判',c,false)}${armBlock('B1','B1 §14.197 深判',c,false)}</div>
+   <div class="armrow">${armBlock('A0','A0 baseline-14.196 快判',c,true)}${armBlock('A1','A1 §14.197 快判',c,true)}</div>
+   <details><summary>当前变化与离线归因</summary><div class="wrap">truth=${esc(c.truth_overall)}/${esc(c.truth_local)}；B0=${esc(b0.verdict)}/${esc(b0.local)} → B1=${esc(b1.verdict)}/${esc(b1.local)}；快判 A0=${esc(c.arms.A0&&c.arms.A0.verdict)} → A1=${esc(c.arms.A1&&c.arms.A1.verdict)}。标签：${esc((c.tags||[]).join(', ')||'无')}</div></details>
+  </section>`;
+ }).join('') || '<div class="card">没有匹配案例</div>';
+}
+D.filters.forEach(([k,lab])=>{const b=document.createElement('button'); b.textContent=lab; b.dataset.k=k;
+ if(k==='all') b.classList.add('on');
+ b.onclick=()=>{active=k; [...fEl.children].forEach(x=>x.classList.toggle('on',x.dataset.k===k)); render();};
+ fEl.appendChild(b);});
+qEl.addEventListener('input',render); render();
+</script></body></html>

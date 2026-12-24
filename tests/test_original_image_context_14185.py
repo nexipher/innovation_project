@@ -234,7 +234,7 @@ def test_unified_initial_user_message_mode_tasks_and_deep_A0_text():
                                      request_mode="deep")
     fast_sys = build_forensic_prompt(("probe", "trufor", "pim"),
                                      request_mode="fast")
-    assert hashlib.sha256(deep_sys.encode()).hexdigest()[:16] == "e72b3c49bbfa433f"
+    assert hashlib.sha256(deep_sys.encode()).hexdigest()[:16] == "9f36f652cdb7e524"
     assert hashlib.sha256(fast_sys.encode()).hexdigest()[:16] == "bbe0e3e86fce3431"
 
 

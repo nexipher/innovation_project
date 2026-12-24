@@ -33,7 +33,7 @@ def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_updated_for_14141()
 
     deep = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep")
-    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "e72b3c49bbfa433f"
+    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "9f36f652cdb7e524"
     assert '"synthesis"' not in deep
     assert "DEEP MODE REPORT BASIS" in deep
     assert "A sufficiently strong upper-band PROBE score strengthens" in deep
