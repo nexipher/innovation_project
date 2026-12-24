@@ -1,0 +1,24 @@
+START 2026-12-24T04:00:46Z
+CMD /root/miniconda3/bin/python /root/autodl-tmp/innovation_project_a0_14189/scripts/run_vllm_14160.py --samples /root/autodl-tmp/innovation_project/sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/manifests/samples_eval30_batch1.json --out /root/autodl-tmp/innovation_project/sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B0_main/eval30_standardized/batch1 --mode deep --runtime vllm_http --concurrency 4 --arm B0_main_eval30_batch1_14193 --vllm-bin /root/autodl-tmp/vllm_env_14164/bin/vllm --model-id Qwen/Qwen3-VL-8B-Instruct --model-revision 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b --max-model-len 65536 --gpu-memory-utilization 0.78 --max-num-seqs 4 --max-num-batched-tokens 8192 --limit-images 16 --mm-processor-cache-gb 4.0 --enable-prefix-caching --batch-invariant --attention-backend FLASH_ATTN --seed 0 --cache-dir /root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache --probe-cache /root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/expert_measurements/probe_cache.json --log-submit-events
+专家设备：trufor_expert=cuda
+专家设备：pim_expert=cuda
+Using Qwen3-VL-8B-Instruct @ 0c351dd0 (GPU)
+  model identity: {'name': 'Qwen3-VL-8B-Instruct', 'checkpoint': 'Qwen/Qwen3-VL-8B-Instruct', 'revision': '0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', 'licence': 'apache-2.0', 'dtype': 'bfloat16', 'inference_mode': 'non-thinking', 'thinking_supported_by_template': None, 'generation': {'temperature': 0.0, 'do_sample': False, 'max_new_tokens': 2048}}
+工具策略：['probe', 'trufor', 'pim']｜请求模式：deep
+[2/15] 21c4c985d98c2851e44f Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=122.819s
+[4/15] 18fcfac2160b17ed493b Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=137.085s
+[3/15] c5f20f1171d3afa380fa Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=146.689s
+[1/15] bce101d0b203d10c67f1 Real/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=168.143s
+[5/15] 8fa83521e324c35ba147 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=156.462s
+[6/15] 46335ce8308880218dd4 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=152.675s
+[8/15] b0b0e12a9c309b4da2cd Uncertain/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=156.221s
+[7/15] d65c4d2827e6735fec67 Real/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=178.704s
+[10/15] 1a4ee05b9cc22fbf8fff Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=119.659s
+[9/15] 8f4d24a2978eca6e9c6c Uncertain/Uncertain calls=['probe', 'trufor', 'pim'] turns=6 elapsed=161.849s
+[12/15] 779d011aa66b4a08b65e Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=161.787s
+[11/15] 9e3ab58244bd73a87b74 Real/Not tampered calls=['probe', 'trufor'] turns=4 elapsed=200.785s
+[13/15] a91357475026afe0e455 Real/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=115.873s
+[15/15] 9b01b82a9ae23a2dae71 Real/Uncertain calls=['probe', 'trufor'] turns=3 elapsed=72.86s
+[14/15] e84a05f71de3d35bdc8e Real/Not tampered calls=['probe', 'trufor'] turns=4 elapsed=120.038s
+done: /root/autodl-tmp/innovation_project/sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B0_main/eval30_standardized/batch1 records=15 failures=0 wall=565.155s
+END 2026-12-24T04:11:05Z rc=0 wall=618.717
