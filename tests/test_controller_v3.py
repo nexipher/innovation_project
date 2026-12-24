@@ -242,7 +242,10 @@ class TestTheSessionStateIsRestated:
         result = v3([CALL, _verdict("Fake", 0.8)])
         note = next(turn["value"] for turn in result["conversation"]
                     if turn["from"] == "user" and "本会话状态" in turn["value"])
-        assert "该值的方向：" in note
+        # §14.197 removes duplicated numeric values from the state line; the
+        # evidence token immediately above owns values/direction/bands.
+        assert "已测量（数值、方向与分档见上方证据 token）" in note
+        assert "该值的方向：" not in note
         for background in ("P(Fake)", "raw_metric", "适用 "):
             assert background not in note, background
 

@@ -496,8 +496,10 @@ def test_independent_candidate_legacy_list_carries_actual_containment_semantics(
     fsm._capability_key = lambda source: "local_manipulation"
     note = ForensicStateMachine._deep_local_evidence_note(
         fsm, [tru, pim_token], "pim_expert")["note"]
-    assert "legacy independent_candidates 列表口径" in note
-    assert "spatial_evidence" in note
+    # §14.197: full legacy list/relation facts stay in the token's
+    # pim_region_check + spatial_evidence; the short note points there.
+    assert "pim_region_check" in note and "spatial_evidence" in note
+    assert "legacy independent_candidates 列表口径" not in note
     assert "PIM 在其他位置发现的独立候选：c4" not in note
     visible = EvidenceTokenizer.model_visible(pim_token, request_mode="deep")
     assert any("containment/pim_contains_trufor" in item

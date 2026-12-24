@@ -294,7 +294,9 @@ class TestDeepLocalBands:
                         [self._candidate()]),
             request_mode="deep")
         assert visible["score"]["band_note"] == "图级异常信号明显"
-        assert "图级异常分数 0.7200（图级异常信号明显）" in visible["reading"]
+        assert "图级分数的五档方向（图级异常信号明显）" in visible["reading"]
+        assert "图级篡改嫌疑有所增强" in visible["reading"]
+        assert "不定位编辑区域" in visible["reading"]
         candidate = visible["candidate_regions"][0]
         assert candidate["own_evidence"] is True
         assert candidate["other_expert_only"] is False

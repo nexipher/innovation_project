@@ -310,9 +310,13 @@ def test_pim_requested_region_summary_separates_request_and_independent_candidat
     visible = EvidenceTokenizer.model_visible(token)
     assert visible["pim_region_check"]["requested_region"]["bbox"] == [0, 0, 100, 1000]
     assert "independent_candidates" in visible["pim_region_check"]
-    # The model-visible local evidence note carries the requested-region values.
-    assert any("PIM 请求区域" in str(turn.get("value", "")) and "same_region_support=false"
+    # §14.197: structured requested-region values stay in the token; the
+    # model-visible note points there instead of duplicating every number.
+    assert any("PIM 请求区域与实际高响应关系见 token 的 pim_region_check"
                in str(turn.get("value", ""))
+               for turn in result["conversation"] if turn.get("from") == "user")
+    assert any("same_region_support=false" not in str(turn.get("value", ""))
+               and "PIM 请求区域" in str(turn.get("value", ""))
                for turn in result["conversation"] if turn.get("from") == "user")
 
 

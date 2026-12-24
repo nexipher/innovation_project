@@ -257,11 +257,10 @@ def test_fast_local_evidence_hint_uses_actual_candidates(tmp_path):
              if turn["from"] == "user" and "快判局部证据提示" in turn["value"]]
     assert len(notes) == 1
     note = notes[0]
-    assert "返回主要候选" in note
-    assert "c1" in note and "bbox" in note
-    assert "同区可靠性" in note
-    assert "一位专家足以支持总体 Fake" in note
-    assert "画面自然" in note and "不足以排除" in note
+    assert "主要自有候选 c1" in note
+    assert "响应分档" in note and "同区可靠性分档" in note
+    assert "见上方 token" in note
+    assert "如果决定结案" in note and "继续调用仍可用且尚未测量的适用工具" in note
     assert result["final_verdict"]["verdict"] == "Fake"
     hints = result["final_verdict"]["fast_local_evidence_hints"]
     assert hints and hints[0]["candidate_id"] == "c1"

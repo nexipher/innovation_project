@@ -49,6 +49,25 @@ def trufor_score_band(value):
     return "图级异常信号很强"
 
 
+def trufor_score_band_meaning(value):
+    """Directional reading of TruFor's image-level score band (§14.197).
+
+    Same boundaries and short band label as trufor_score_band(); this only
+    adds what the band says about local-tampering suspicion.  It is an
+    evidence direction, not a label rule or calibrated probability.
+    """
+    band = trufor_score_band(value)
+    if band is None:
+        return None
+    return {
+        "图级异常信号很弱": "图级篡改信号很弱，明显减弱存在局部编辑的嫌疑，但不排除小范围或隐蔽编辑。",
+        "图级异常信号偏弱": "图级篡改信号偏弱，需要结合具体候选判断。",
+        "接近图级判别阈值": "图级证据处于中间区间，单凭该分数难以确定是否存在篡改。",
+        "图级异常信号明显": "图级篡改嫌疑有所增强，应结合区域响应、可靠性和实际图像内容判断。",
+        "图级异常信号很强": "图级篡改信号很强，应优先检查并认真采纳与之相符的局部证据；肉眼未发现明显异常不能单独否定这一信号。",
+    }.get(band)
+
+
 def local_response_band(value):
     """Chinese reading aid for an own local candidate's mean response."""
     if not isinstance(value, (int, float)):
@@ -648,10 +667,23 @@ class EvidenceTokenizer:
                     "whole-image AI-generation judgment")
             image_band = (
                 trufor_score_band(raw)
-                if request_mode == "deep" and call_id == "trufor" else None)
+                if call_id == "trufor" else None)
+            image_band_meaning = (
+                trufor_score_band_meaning(raw)
+                if call_id == "trufor" else None)
+            phenomenon = (token.get("phenomenon") or "").strip()
+            if call_id == "trufor":
+                phenomenon = phenomenon.replace(
+                    "局部篡改检测分数", "TruFor 图级异常分数", 1)
             image_band_text = (
-                f" 图级异常分数 {float(raw):.4f}（{image_band}）。"
-                if image_band is not None else "")
+                f" 图级异常分数 0.0000（{image_band}）"
+                if False else "")
+            if image_band is not None:
+                image_band_text = (
+                    f" 该图级分数的五档方向（{image_band}）："
+                    f"{image_band_meaning}该分数不定位编辑区域，不等同于整图 "
+                    "AI 生成概率，也不能单独证明某个候选被编辑；它与同一专家的"
+                    "区域响应、可靠性职责不同，不得重复计作独立专家确认。")
             visible = {
                 "evidence_id": token.get("evidence_id"),
                 "expert": call_id,
@@ -676,30 +708,38 @@ class EvidenceTokenizer:
                        if token.get("score_available") is False else {}),
                 },
                 "reading": (
-                    (token.get("phenomenon") or "").strip()
+                    phenomenon
                     + image_band_text
                     + (
-                        " This local capability returns a local anomaly heatmap "
-                        "and high-response region ONLY; it has NO image-level "
-                        "score and NO confidence map. A strong own-region response "
-                        "is important local-anomaly evidence and can independently "
-                        "support local editing when the response region, its "
-                        "spatial distribution, and the visible original evidence "
-                        "make the doubt sufficient; a high response is NOT proof "
-                        "and is NOT equivalent to high reliability. Check it "
-                        "against the original content and any same-region TruFor "
-                        "evidence. This is not a whole-image AI-generation score; "
-                        "use a whole-image origin tool for that question."
+                        " PIM returns a local anomaly heatmap and high-response "
+                        "region ONLY; it has NO image-level score, NO confidence map "
+                        "and NO reliability score. The threshold field is not an "
+                        "image-level score threshold. A high own-region response is "
+                        "local-anomaly evidence and can support local Tampered with "
+                        "its location, spatial distribution and original content; "
+                        "a high response is NOT proof and is NOT equivalent to high "
+                        "reliability. Do not invent PIM reliability or an image-level "
+                        "score. Check its actual high-response location against the "
+                        "original content and same-region TruFor evidence; a missing "
+                        "same-region PIM response does not by itself negate TruFor."
                         if token.get("score_available") is False else
-                        " This local capability returns a LOCAL manipulation score"
-                        " plus, when the tool supports it, anomaly/confidence maps "
-                        "aligned to the original image. A strong same-region "
-                        "anomaly with high same-region reliability can independently "
-                        "support local editing; medium/low reliability responses "
-                        "must be judged together with the original content, "
-                        "response location, and other evidence. A bright map is a "
-                        "local candidate, not proof; the confidence map says where "
-                        "the map is reliable. This is not a whole-image "
+                        " TruFor image score, region mean_response and same-region "
+                        "reliability have three separate roles: image score judges "
+                        "local-tampering suspicion (does not localize; not a "
+                        "whole-image AI-generation probability; not a second-expert "
+                        "vote); region mean_response mainly says where the anomaly "
+                        "is and how strong the local signal is; same-region "
+                        "reliability estimates the quality of that region's "
+                        "prediction, NOT the probability of tampering. High "
+                        "response with medium/low reliability remains useful evidence "
+                        "and must be combined with content/location/other evidence, "
+                        "not rejected solely because reliability is below 0.60. Response "
+                        "and reliability are never multiplied into one score. A "
+                        "strong same-region anomaly with high reliability can "
+                        "independently support local Tampered; a non-strong candidate "
+                        "is not a prohibition. A bright map is a local candidate, "
+                        "not proof, and a specific natural-structure explanation "
+                        "must match the actual region. This is not a whole-image "
                         "AI-generation score; use a whole-image origin tool for "
                         "that question.")
                 ).strip(),
@@ -837,11 +877,23 @@ class EvidenceTokenizer:
                     "expert(s) whose masks produced the candidate; "
                     "`aligned_evidence` names the corresponding evidence_id and "
                     "panels, and `reliability` is the available same-region "
-                    "TruFor confidence (null when PIM is the only source). "
-                    "`per_source` keeps each expert's own hotspot statistics: "
+                    "TruFor prediction-quality value (null when PIM is the only "
+                    "source; it is not a tampering probability). `per_source` "
+                    "keeps each expert's own hotspot statistics: "
                     "`per_source.trufor` and `per_source.pim` each give their own "
                     "bbox, mean response, area and evidence_id; PIM reliability "
-                    "is null because PIM provides no confidence map. `overlap` "
+                    "is null because PIM provides no confidence map. "
+                    "Each candidate's `mean_response` is region response (where "
+                    "and how strong the local anomaly is); the token-level "
+                    "`score.value` is the separate image-level detector score "
+                    "(TruFor) or absent (PIM). Same-region reliability is "
+                    "prediction quality, not tampering probability; never "
+                    "multiply response by reliability. High response with "
+                    "medium/low reliability remains usable evidence and cannot "
+                    "be discarded solely because reliability is below 0.60; a "
+                    "non-strong candidate can still support Tampered with "
+                    "concrete content/spatial/other evidence, and a strong "
+                    "candidate does not automatically decide the label. `overlap` "
                     "is the actual mask intersection of the two hotspots, with "
                     "its bbox, area fraction, IoU, and `trufor_reliability_mean` "
                     "computed only inside that intersection. Overlap and "
@@ -885,9 +937,12 @@ class EvidenceTokenizer:
                         "candidate owned by both experts, read each expert's own "
                         "numbers and `strength_basis` from `per_source`; never "
                         "transfer one expert's response or reliability to the "
-                        "other. A non-strong candidate does not forbid local "
-                        "Tampered when other valid evidence supports it, and a "
-                        "strong candidate does not by itself decide the label. "
+                        "other. A non-strong candidate, including a high-response "
+                        "candidate with medium/low reliability, does not forbid "
+                        "local Tampered when other valid evidence supports it; do "
+                        "not choose Uncertain/Not tampered solely because "
+                        "reliability is below 0.60 or strong_candidate is false. "
+                        "A strong candidate does not by itself decide the label. "
                         "Response and reliability are never multiplied into one "
                         "score. PIM has no image-level score and no reliability "
                         "map.")
@@ -965,8 +1020,9 @@ class EvidenceTokenizer:
                         "TruFor anomaly maps, blue = low response and red = high "
                         "response; in the TruFor confidence map, blue = low "
                         "reliability and red = high reliability. A bright region "
-                        "is a candidate, not proof; low reliability means do not "
-                        "lean on it. Do not assert a specific editing process "
+                        "is a candidate, not proof; lower reliability means combine "
+                        "with content/other evidence and does not make a high "
+                        "response invalid. Do not assert a specific editing process "
                         "from a map. Predicted boxes use original-image "
                         "normalized [0,1000]; pixel dimensions and layout values "
                         "are not bboxes. The maps are not whole-image "
@@ -990,11 +1046,12 @@ class EvidenceTokenizer:
                         "supports or limits the local conclusion. Do not transfer "
                         "a red background from the reliability map onto the "
                         "object; check the object's own location. A bright "
-                        "anomaly is a candidate, not proof; low reliability means "
-                        "do not rely on it alone. A strong same-region anomaly "
+                        "anomaly is a candidate, not proof; lower reliability means "
+                        "combine with content/other evidence and does not make a "
+                        "high response invalid. A strong same-region anomaly "
                         "with high same-region reliability can independently "
                         "support local editing; medium/low reliability needs "
-                        "combined evidence. Do not assert a specific edit "
+                        "combined evidence and does not make a high response invalid. Do not assert a specific edit "
                         "process (for example 'text was added later') from an "
                         "anomaly map. Predicted boxes use original-image "
                         "normalized [0,1000]; pixel dimensions and layout values "
@@ -1108,7 +1165,19 @@ class EvidenceTokenizer:
                     "same original-image coordinates, not a new expert call; "
                     "compare its anomaly response and reliability with PIM's "
                     "map and the original content.")
-            return visible
+            order = (
+                "evidence_id", "expert", "capability", "measurement", "status",
+                "scope", "score", "reading",
+                "candidate_regions", "candidate_status", "candidate_regions_note",
+                "spatial_evidence", "pim_region_check", "region_summary",
+                "cross_expert_trufor",
+                "map_coordinates", "artifact_layout", "visual_artifacts",
+                "artifact_meaning", "candidate_followup_hint",
+            )
+            ordered = {key: visible[key] for key in order if key in visible}
+            ordered.update({key: value for key, value in visible.items()
+                            if key not in ordered})
+            return ordered
 
         record = None
         try:

@@ -10,6 +10,7 @@ from PIL import Image
 
 from experts.base import BaseExpert, ExpertResult
 from state_machine.controller import ForensicStateMachine
+from state_machine.evidence_tokenizer import EvidenceTokenizer
 from utils.logger import SessionLogger
 
 pytestmark = pytest.mark.core
@@ -98,19 +99,19 @@ def test_deep_local_hint_uses_actual_candidates(tmp_path):
              if turn["from"] == "user" and "深判局部证据提示" in turn["value"]]
     assert len(notes) == 1
     note = notes[0]
-    assert "主要候选" in note and "c1" in note
-    assert "bbox" in note and "同区可靠性" in note
-    assert "一位专家即可支持局部 Tampered、总体 Fake" in note
-    assert "低档只减弱生成嫌疑，也不排除局部篡改" in note
-    assert "具体结构能解释热区" in note
-    assert "TruFor 图级分数偏低" in note
-    assert "PROBE 足以支持总体 Fake 时" in note
-    assert "结案理由引用最新工具状态" in note
-    assert "生成纹理/画面自然" in note
-    assert "强自有候选" in note
-    assert "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered" in note
-    assert "PIM 没有图级分数不等于没有局部证据" in note
-    assert "本轮必须在 verdict 中明确回答主要自有候选" in note
+    # §14.197: the token carries numbers/bboxes; the note points to it and
+    # gives a conditional next-action instruction instead of duplicating all
+    # candidate values or forcing a verdict alongside a possible call.
+    assert "主要自有候选 c1" in note
+    assert "响应分档" in note and "同区可靠性分档" in note
+    assert "见上方 token" in note
+    assert "本轮必须在 verdict 中明确回答" not in note
+    assert "如果决定结案" in note and "继续调用仍可用且尚未测量的适用工具" in note
+    visible = next(
+        EvidenceTokenizer.model_visible(tok, request_mode="deep")
+        for tok in result["evidence_chain"] if tok.get("call_id") == "trufor")
+    assert visible["candidate_regions"][0]["bbox_normalized_1000"]
+    assert visible["candidate_regions"][0]["reliability"] is not None
     assert result["final_verdict"]["verdict"] == "Fake"
     assert result["final_verdict"]["local_manipulation"] == "Tampered"
     assert result["final_verdict"]["whole_image_generation"] == "Fake"
@@ -154,9 +155,9 @@ def test_review_candidate_hint_is_merged_into_one_deep_note(tmp_path, monkeypatc
     assert sum("深判局部证据提示" in text for text in user_texts) == 1
     assert not any("复核后候选核对提示" in text for text in user_texts)
     note = next(text for text in user_texts if "深判局部证据提示" in text)
-    assert "复核后新增/更新候选" in note
-    assert "c2" in note and "100, 200, 300, 400" in note
-    assert "候选只是证据引用，不是标签" in note
+    assert "复核后新增/更新候选" in note and "c2" in note
+    assert "数值与位置见上方 token" in note
+    assert "100, 200, 300, 400" not in note
     hints = result["final_verdict"]["deep_local_evidence_hints"]
     assert hints[0]["followup_candidate_ids"] == ["c2"]
     assert result["final_verdict"]["candidate_followup_hints"]
@@ -201,7 +202,7 @@ def test_review_candidate_matching_main_is_not_repeated(
     note = next(text for text in user_texts if "深判局部证据提示" in text)
     assert "本次为复核后返回，主要候选同上" in note
     assert "复核后新增/更新候选" not in note
-    assert note.count("bbox") == 1
+    assert "100, 200" not in note and "完整数值、bbox" in note
     hints = result["final_verdict"]["deep_local_evidence_hints"]
     assert hints[0]["followup_candidate_ids"] == [hints[0]["candidate_id"]]
 
@@ -248,12 +249,13 @@ def test_pim_without_own_candidate_is_not_called_a_pim_confirmation(tmp_path):
     assert "已有 TruFor 证据仍按其区域响应和同区可靠性判断" in pim_note
     assert "其他专家候选只能作为参考" not in pim_note
     assert "本次 `pim` 返回主要候选" not in pim_note
-    assert "TruFor" in pim_note and "bbox" in pim_note
+    assert "TruFor" in pim_note and "见 token 的 per_source" in pim_note
 
 
 def test_pim_overlap_is_described_only_when_hotspots_intersect(tmp_path):
     _, notes = _run_two_local(tmp_path, 0.9, 0.9)
     pim_note = next(note for note in notes if "本次 `pim`" in note)
-    assert "两位专家的自有热区实际相交" in pim_note
-    assert "mask IoU" in pim_note
-    assert "可作为同区响应" in pim_note
+    assert "本证据含其他专家候选或跨专家空间关系" in pim_note
+    assert "spatial_evidence" in pim_note
+    assert "未合并不等于无交集" in pim_note
+    assert "存在交集也不直接等于确认同一编辑事实" in pim_note

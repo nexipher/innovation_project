@@ -18,16 +18,18 @@ PROBE_LOW_NOTE = 'A low score points to Real; this expert holds across formats.'
 
 
 def restore_fast_prompt(prompt: str) -> str:
-    """Replace the current fast prompt differences with the section 14.84 text."""
+    """Keep the validated fast PROBE wording while §14.197 owns local semantics.
+
+    §14.197 replaces the overlapping fast local-evidence/closing blocks in
+    message_builder.py with shared fast/deep evidence semantics.  The PROBE
+    tool description (low score -> Real direction) and the generic raw_band
+    reading aid stay on the §14.84 wording, so this hook only restores those
+    two blocks.  The old FAST_REAL / FAST_RULE10_11 constants remain as
+    historical references and are no longer substituted.
+    """
     if FAST_PROBE_ACTION_CURRENT in prompt:
         prompt = prompt.replace(FAST_PROBE_ACTION_CURRENT,
                                 FAST_PROBE_ACTION_OLD)
-    for current, old in (
-        (FAST_REAL_CURRENT, FAST_REAL_OLD),
-        (FAST_RULE7_CURRENT, FAST_RULE7_OLD),
-        (FAST_RULE10_11_CURRENT, FAST_RULE10_11_OLD),
-    ):
-        if current not in prompt:
-            raise RuntimeError("fast prompt block not found for legacy restore")
-        prompt = prompt.replace(current, old)
+    if FAST_RULE7_CURRENT in prompt:
+        prompt = prompt.replace(FAST_RULE7_CURRENT, FAST_RULE7_OLD)
     return prompt

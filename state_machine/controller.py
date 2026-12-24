@@ -71,7 +71,12 @@ from utils.certainty import (
     certainty_issues,
     certainty_note,
 )
-from state_machine.evidence_tokenizer import EvidenceTokenizer
+from state_machine.evidence_tokenizer import (
+    EvidenceTokenizer,
+    local_response_band,
+    reliability_band,
+)
+from mllm.evidence_semantics import CONDITIONAL_ACTION_CN
 from state_machine.final_status import derive_final_status
 from state_machine.investigation_state import (
     InvestigationStateError,
@@ -137,21 +142,13 @@ def _state_line(token: dict, request_mode: str = "deep") -> str:
     """
     if token.get("model_delivered") == "slim":
         pack = EvidenceTokenizer.model_visible(token, request_mode=request_mode)
-        score = pack.get("score") or {}
         if pack.get("status") == "failed":
             return (f"  - {pack.get('expert')}（{pack.get('evidence_id')}）："
                     "执行失败，**没有数值**（不是中性结果）")
         return (f"  - {pack.get('expert')}（{pack.get('evidence_id')}）："
-                f"{score.get('name')}={score.get('value')}"
-                f"（该值的方向：{score.get('direction_for_this_value') or score.get('direction')}）")
-    likelihood = token.get("calibrated_likelihood") or {}
-    p_fake = likelihood.get("Fake")
-    direction = "—"
-    if p_fake is not None:
-        direction = "Fake" if float(p_fake) >= 0.5 else "Real"
+                "已测量（数值、方向与分档见上方证据 token）")
     return (f"  - {token.get('source')}（{token.get('evidence_id')}）："
-            f"P(Fake)={p_fake}（方向 {direction}），raw_metric={token.get('raw_metric')}，"
-            f"适用 {token.get('applicability')}")
+            "已测量（数值、方向与适用条件见上方证据 token）")
 
 
 # Human-readable expert names used by the closing-gap check.  The model writes
@@ -2916,11 +2913,12 @@ def _local_closing_retest_note(entry: dict) -> str:
         + " 请保留并修正上述全部问题：若需要补测，请从仍适用且可调用的局部"
         + f"工具中选择一个{avail_note}，只输出一个对应的 <call_x>，不要同时给"
         + " verdict；补测后依据最新证据重新判断。若直接结案，请先按最新工具"
-        + "状态修正结案文本，并明确回答已投递的主要局部候选：采纳则保留局部"
-        + " bbox 和局部 evidence_id，并说明候选的 strong_candidate/strength_basis"
-        + " 以及除该候选外仍有哪些有效证据足以支持 Tampered；不能采纳则说明"
-        + "原图中哪个具体结构能解释该候选，或将局部改为 Uncertain（证据不足/"
-        + "疑点未解）或 Not tampered（已排除）。若直接结案而不调用仍可用的"
+        + "状态修正结案文本，并按共享证据语义说明已投递的主要局部候选："
+        + "采纳则保留局部 bbox 和局部 evidence_id，并说明候选的响应/可靠性/ "
+        + "strong_candidate 与有效证据；不能采纳则说明原图中哪个具体结构能解释"
+        + "该候选，或将局部改为 Uncertain（证据不足/疑点未解）或 Not tampered"
+        + "（已排除）；不得仅因可靠性低或未达强档自动否定高响应候选。"
+        + "若直接结案而不调用仍可用的"
         + f"局部工具{avail_note}，请结合当前图像、已有证据和该工具能力说明为什么"
         + "它无法实质解决剩余疑点或补测为何不会改变结论；总体已经明确不能"
         + "单独作为跳过局部调查的理由。不得把已测工具写成未调用。"
@@ -5807,15 +5805,16 @@ class ForensicStateMachine:
                         if "tampered_without_strong_candidate" in local_gap["issues"]:
                             sentences.append(
                                 "局部 Tampered 所引用候选的预计算 strong_candidate "
-                                "均为 false。强候选只是证据强度标记，不直接决定标签："
-                                "TruFor 强档要求自有区域响应≥0.75 且同区可靠性≥0.60；"
-                                "PIM 强响应要求自有区域响应≥0.90（PIM 无可靠性图，"
-                                "高响应不等同于高可靠性）。若保留 Tampered，请逐项引用"
-                                "候选的响应、可靠性、strong_candidate 与 strength_basis，"
-                                "并说明除该非强候选外还有哪些有效证据（原图具体结构、"
-                                "同区或其他专家响应等）足以支持局部编辑；若没有足够"
-                                "证据，请改为 Uncertain 或 Not tampered。没有找到自然"
-                                "结构解释本身不能把弱证据升级为强证据。")
+                                "均为 false。strong_candidate 只是证据强度标记，不是标签，"
+                                "也不是必要条件：TruFor 强档要求自有区域响应≥0.75 且同区"
+                                "可靠性≥0.60；PIM 强响应要求自有区域响应≥0.90（PIM 无"
+                                "可靠性图，高响应不等同于高可靠性）。高响应+中低可靠性仍"
+                                "可能是有效证据，不得仅因未达强档或可靠性<0.60 自动否定。"
+                                "若保留 Tampered，请逐项引用候选的响应、可靠性、"
+                                "strong_candidate 与 strength_basis，并说明原图内容、空间"
+                                "分布、同区或其他专家响应等有效依据；若结合这些证据仍"
+                                "不足，再改为 Uncertain 或 Not tampered。没有找到自然结构"
+                                "解释本身不能把弱证据升级为强证据。")
                         note = (
                             "[System: LAST CHECK（深判局部结案复核）："
                             + "".join(sentences)
@@ -9196,12 +9195,7 @@ class ForensicStateMachine:
 
     def _fast_local_evidence_note(self, evidence_chain: List[dict],
                                   source: str) -> Optional[dict]:
-        """Fast-only note tying the returned candidates to the local question.
-
-        It reuses the candidates already built from the delivered maps; no
-        expert is called, no mask or ground truth is read, and no label is
-        supplied.  The model still answers with one action.
-        """
+        """Fast-only short note after a local return (no duplicated numbers)."""
         token = next(
             (item for item in reversed(evidence_chain)
              if item.get("source") == source
@@ -9209,81 +9203,87 @@ class ForensicStateMachine:
             None)
         if token is None:
             return None
+        tool_id = self._tool_id(source)
+        visible = EvidenceTokenizer.model_visible(token, request_mode="fast")
         candidates = [
-            item for item in (token.get("candidate_regions") or [])
+            item for item in (visible.get("candidate_regions") or [])
             if isinstance(item, dict) and _candidate_is_local(item)]
-        if not candidates:
-            return None
-        top = candidates[0]
-        bbox = top.get("bbox_normalized_1000")
-        sources = "、".join(
-            str(item) for item in (top.get("sources") or [])) or "未知"
+        own = [
+            item for item in candidates
+            if tool_id in [str(value) for value in (item.get("sources") or [])]
+            or item.get("own_evidence")]
+        if not own:
+            note = (
+                "[System: 快判局部证据提示：本次 `" + tool_id
+                + "` 已测，但没有该专家自有高响应候选；已有其他局部专家的证据"
+                "仍按其自有区域响应和（如有）同区可靠性判断。"
+                + CONDITIONAL_ACTION_CN + "]")
+            return {
+                "note": note,
+                "source": source,
+                "tool": tool_id,
+                "candidate_id": None,
+                "bbox_normalized_1000": None,
+                "sources": [],
+                "mean_response": None,
+                "reliability": None,
+                "area_fraction": None,
+                "other_candidates": len(candidates),
+                "spatial_relations": [
+                    rel for rel in (token.get("candidate_spatial_relations") or [])
+                    if isinstance(rel, dict)],
+            }
+        top = own[0]
         mean = top.get("mean_response")
         reliability = top.get("reliability")
-        area = top.get("area_fraction")
-        mean_text = f"{float(mean):.3f}" if isinstance(mean, (int, float)) else "不可用"
-        reliability_text = (
-            f"{float(reliability):.3f}"
-            if isinstance(reliability, (int, float)) else "不可用")
-        area_text = (
-            f"{float(area) * 100:.1f}%"
-            if isinstance(area, (int, float)) else "未知")
-        candidate_text = (
-            f"{top.get('candidate_id') or '候选'}（bbox {bbox}，来源 {sources}，"
-            f"平均响应 {mean_text}，同区可靠性 {reliability_text}，"
-            f"高响应面积 {area_text}）")
-        if len(candidates) > 1:
-            candidate_text += f"；另有 {len(candidates) - 1} 个较小候选"
-        top_id = top.get("candidate_id")
+        band = local_response_band(mean)
+        rel_band = reliability_band(reliability) if tool_id == "trufor" else None
+        band_text = f"响应分档“{band}”" if band else "响应分档见 token"
+        if tool_id == "trufor":
+            rel_text = (f"，同区可靠性分档“{rel_band}”" if rel_band
+                        else "，同区可靠性分档见 token")
+        else:
+            rel_text = "，无独立可靠性图"
         token_relations = [
             rel for rel in (token.get("candidate_spatial_relations") or [])
             if isinstance(rel, dict)]
+        top_id = top.get("candidate_id")
+        relation_text = _spatial_relation_note_hint(
+            token_relations, current_expert=tool_id,
+            main_candidate_id=top_id)
+        note = (
+            "[System: 快判局部证据提示：本次 `" + tool_id
+            + "` 已测，主要自有候选 " + str(top_id or "候选")
+            + " 的" + band_text + rel_text
+            + "；图级分数（如有）、bbox、面积及其余候选见上方 token。"
+            + ((" " + relation_text) if relation_text else "")
+            + " 按共享语义结合原图判断该热区内容及证据是否支持局部编辑。"
+            + CONDITIONAL_ACTION_CN + "]")
         top_relations = [
             rel for rel in token_relations
             if str(rel.get("trufor_candidate_id")) == str(top_id)
             or str(rel.get("pim_candidate_id")) == str(top_id)]
-        relation_sentence = _spatial_relation_note_hint(
-            token_relations, current_expert=self._tool_id(source),
-            main_candidate_id=top_id)
-        relation_text = (" " + relation_sentence) if relation_sentence else ""
-        note = (
-            "[System: 快判局部证据提示：本次 `"
-            + self._tool_id(source)
-            + "` 返回主要候选 " + candidate_text + "。" + relation_text
-            + " 请结合原图说明该热区"
-            "对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个"
-            "动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有"
-            "能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部"
-            "编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。"
-            "低 PROBE 只支持拍摄来源，不影响局部编辑判断。"
-            "若要排除强响应，"
-            "必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；"
-            "“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。"
-            "PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为"
-            "额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]")
         return {
             "note": note,
             "source": source,
-            "tool": self._tool_id(source),
-            "candidate_id": top.get("candidate_id"),
-            "bbox_normalized_1000": bbox,
+            "tool": tool_id,
+            "candidate_id": top_id,
+            "bbox_normalized_1000": top.get("bbox_normalized_1000"),
             "sources": list(top.get("sources") or []),
             "mean_response": mean,
             "reliability": reliability,
-            "area_fraction": area,
-            "other_candidates": max(0, len(candidates) - 1),
+            "area_fraction": top.get("area_fraction"),
+            "other_candidates": max(0, len(own) - 1),
             "spatial_relations": copy.deepcopy(top_relations),
         }
 
     def _deep_local_evidence_note(self, evidence_chain: List[dict],
                                   source: str) -> Optional[dict]:
-        """One deep local return, with own/other candidate attribution.
+        """Deep local return note: own/other separation, conditional action.
 
-        PIM is often called after TruFor.  The candidate list attached to the
-        PIM token is merged, so its first candidate may belong only to TruFor.
-        This note therefore separates the current expert's own candidates from
-        previously measured experts' candidates.  Same-region wording is only
-        emitted when the two own hotspots actually intersect.
+        Candidate numbers, bands, bboxes and spatial facts already live in the
+        evidence token immediately above; this note only points to them and
+        states the applicable next-action rule (no duplicate full numbers).
         """
         token = next(
             (item for item in reversed(evidence_chain)
@@ -9295,13 +9295,7 @@ class ForensicStateMachine:
         tool_id = self._tool_id(source)
         display = {"pim": "PIM", "trufor": "TruFor"}.get(
             tool_id, str(tool_id).upper())
-
-        def display_for(expert: str) -> str:
-            return {"pim": "PIM", "trufor": "TruFor"}.get(
-                expert, str(expert).upper())
-
-        visible = EvidenceTokenizer.model_visible(
-            token, request_mode="deep")
+        visible = EvidenceTokenizer.model_visible(token, request_mode="deep")
         candidates = [
             item for item in (visible.get("candidate_regions") or [])
             if isinstance(item, dict) and _candidate_is_local(item)]
@@ -9309,93 +9303,31 @@ class ForensicStateMachine:
         other_in_token = [
             item for item in candidates if item.get("other_expert_only")]
         candidate_status = visible.get("candidate_status") or {}
-
-        def fmt(item: dict, expert: str) -> str:
-            per_source = item.get("per_source") or {}
-            data = per_source.get(expert) or {}
-            bbox = (data.get("bbox_normalized_1000")
-                    or item.get("bbox_normalized_1000"))
-            mean = data.get("mean_response")
-            if mean is None:
-                mean = item.get("mean_response")
-            mean_band = (data.get("mean_response_band")
-                         or item.get("mean_response_band"))
-            area = data.get("area_fraction")
-            if area is None:
-                area = item.get("area_fraction")
-            head = (f"{item.get('candidate_id') or '候选'} · "
-                    f"{display_for(expert)}")
-            parts = []
-            if isinstance(mean, (int, float)):
-                parts.append(f"响应 {float(mean):.3f}"
-                             f"（{mean_band or '未分档'}）")
-            else:
-                parts.append("响应 不可用")
-            if expert == "trufor":
-                reliability = data.get("reliability")
-                if reliability is None:
-                    reliability = item.get("reliability")
-                reliability_band = (data.get("reliability_band")
-                                    or item.get("reliability_band"))
-                if isinstance(reliability, (int, float)):
-                    parts.append(f"同区可靠性 {float(reliability):.3f}"
-                                 f"（{reliability_band or '未分档'}）")
-                else:
-                    parts.append("同区可靠性 不可用")
-            parts.append(f"bbox {bbox}")
-            if isinstance(area, (int, float)):
-                parts.append(f"占全图 {float(area) * 100:.1f}%")
-            if expert == "pim":
-                position = (data.get("position_hint")
-                            or item.get("position_hint"))
-                if position:
-                    parts.append(f"位置 {position}")
-            return head + "：" + "，".join(parts)
-
-        image_line = ""
-        if tool_id == "trufor":
-            raw = token.get("raw_metric")
-            image_band = (visible.get("score") or {}).get("band_note")
-            if isinstance(raw, (int, float)) and image_band:
-                image_line = (f"本次 `trufor` 图级异常分数 "
-                              f"{float(raw):.4f}（{image_band}）。")
-        elif tool_id == "pim":
-            image_line = "PIM 无图级分数、无独立可靠性图。"
-
+        token_relations = [
+            rel for rel in (token.get("candidate_spatial_relations") or [])
+            if isinstance(rel, dict)]
+        has_cross = bool(token_relations or other_in_token)
         if not own:
-            other_text = ""
             if other_in_token:
-                other = other_in_token[0]
-                other_expert = next(
-                    (expert for expert in (other.get("sources") or [])
-                     if expert != tool_id), "其他专家")
                 other_text = (
-                    " 现有候选 " + fmt(other, other_expert)
-                    + " 属于已测的其他专家，不能算作 "
-                    + f"{display} 的确认。")
+                    " 现有候选属于已测的其他专家，不能算作 "
+                    f"{display} 的确认；其自有数值见 token 的 per_source。")
             else:
                 other_text = " 当前没有该专家自己的高响应候选。"
             if tool_id == "pim":
                 status_line = (
-                    " PIM 未在该区域提供佐证（若本次未指定请求框，表示 PIM "
-                    "未形成自有高响应候选，具体请求框/此前候选区域响应见 "
-                    "pim_region_check；不能据此直接否定 TruFor 的独立证据）。"
-                    "已有 TruFor 证据仍按其区域响应和同区可靠性判断。")
-            elif tool_id == "trufor":
-                status_line = (
-                    " TruFor 未在该区域提供佐证。已有 PIM 证据仍按其区域"
-                    "响应判断。")
+                    " PIM 未在该区域提供佐证（若未指定请求框，表示未形成自有"
+                    "高响应候选；请求框/此前候选区域响应见 pim_region_check；"
+                    "不能据此直接否定 TruFor 的独立证据）。已有 TruFor 证据仍按"
+                    "其区域响应和同区可靠性判断。")
             else:
                 status_line = (
-                    f" {display} 未在该区域提供佐证；已有其他局部专家的"
-                    "证据仍按其区域响应判断。")
+                    " TruFor 未在该区域提供佐证；已有其他局部专家的证据仍按"
+                    "其自有区域响应判断。")
             note = (
-                "[System: 深判局部证据提示：本次 `"
-                + tool_id
-                + "` 已测。"
-                + other_text
-                + status_line
-                + "]")
+                "[System: 深判局部证据提示：本次 `" + tool_id
+                + "` 已测。" + other_text + status_line
+                + CONDITIONAL_ACTION_CN + "]")
             return {
                 "note": note,
                 "source": source,
@@ -9413,110 +9345,44 @@ class ForensicStateMachine:
             }
 
         top = own[0]
-        bbox = top.get("bbox_normalized_1000")
-        parts = [f"本次 `{tool_id}` 返回主要候选（本专家自有）"
-                 f"{fmt(top, tool_id)}。"]
+        top_id = top.get("candidate_id")
+        per_source = top.get("per_source") or {}
+        data = per_source.get(tool_id) or {}
+        mean = data.get("mean_response")
+        if mean is None:
+            mean = top.get("mean_response")
+        band = data.get("mean_response_band") or local_response_band(mean)
+        parts = [
+            f"主要自有候选 {top_id or '候选'} 的响应分档“"
+            f"{band or '见 token'}”"]
+        if tool_id == "trufor":
+            reliability = data.get("reliability")
+            if reliability is None:
+                reliability = top.get("reliability")
+            rel_band = (data.get("reliability_band")
+                        or reliability_band(reliability))
+            parts.append(
+                f"，同区可靠性分档“{rel_band or '见 token'}”")
+        else:
+            parts.append("，无独立可靠性图")
+        parts.append("；图级分数（如有）、完整数值、bbox、面积、其他候选与视觉附件"
+                     "均见上方 token。")
         if len(own) > 1:
             parts.append(f"另有 {len(own) - 1} 个自有候选。")
-
-        # Cross-expert candidates that are present in this merged candidate.
-        per_source = top.get("per_source") or {}
-        cross_experts = [
-            expert for expert in per_source if expert != tool_id]
-        overlap_iou = top.get("cross_expert_overlap_iou")
-        token_relations = [
-            rel for rel in (token.get("candidate_spatial_relations") or [])
-            if isinstance(rel, dict)]
-        has_cross_expert_context = bool(token_relations or cross_experts)
-        top_id = top.get("candidate_id")
-        relation_sentence = _spatial_relation_note_hint(
-            token_relations, current_expert=tool_id,
-            main_candidate_id=top_id)
-        if cross_experts:
-            for expert in cross_experts:
-                parts.append(fmt(top, expert) + "。")
-            if relation_sentence:
-                parts.append(relation_sentence)
-            elif isinstance(overlap_iou, (int, float)) and overlap_iou > 0:
-                overlap_bbox = top.get("cross_expert_overlap_bbox")
-                parts.append(
-                    "两位专家的自有热区实际相交，mask IoU "
-                    f"{float(overlap_iou):.3f}"
-                    + (f"，交叠 bbox {overlap_bbox}" if overlap_bbox else "")
-                    + "；可作为同区响应。")
-            else:
-                parts.append(
-                    "当前候选未合并为同一候选（legacy same_region_support=false），"
-                    "且缺少可确认的实际响应掩码空间关系；bbox 区域统计不等同于实际"
-                    "掩码包含关系，不能据此写成同区共同支持。")
+        if has_cross:
+            relation_sentence = _spatial_relation_note_hint(
+                token_relations, current_expert=tool_id,
+                main_candidate_id=top_id)
+            parts.append(
+                "本证据含其他专家候选或跨专家空间关系；来源与同区/包含/重叠"
+                "关系以 token 的 per_source / spatial_evidence 为唯一口径，"
+                "不能把其他专家数值算作本次专家确认；未合并不等于无交集，"
+                "存在交集也不直接等于确认同一编辑事实。"
+                + (relation_sentence if relation_sentence else ""))
         else:
-            # Look for ALL previously measured other local experts' own
-            # candidates in the chain (not just the first one) so a PIM big
-            # candidate covering multiple TruFor small candidates keeps all
-            # relations; keep each candidate ID and necessary values.
-            other_own = []
-            seen_other = set()
-            for other_token in evidence_chain:
-                if other_token is token:
-                    continue
-                if other_token.get("status") == "failed":
-                    continue
-                if self._capability_key(other_token.get("source")) != \
-                        "local_manipulation":
-                    continue
-                other_tool = self._tool_id(other_token.get("source"))
-                other_visible = EvidenceTokenizer.model_visible(
-                    other_token, request_mode="deep")
-                for item in other_visible.get("candidate_regions") or []:
-                    if not isinstance(item, dict):
-                        continue
-                    if other_tool not in (item.get("sources") or []):
-                        continue
-                    cid = item.get("candidate_id")
-                    key = (other_tool, cid)
-                    if cid and key in seen_other:
-                        continue
-                    if cid:
-                        seen_other.add(key)
-                    other_own.append((other_tool, item))
-            has_cross_expert_context = (
-                has_cross_expert_context or bool(other_own))
-            if relation_sentence:
-                if other_own:
-                    by_tool = {}
-                    for other_tool, item in other_own:
-                        by_tool.setdefault(other_tool, []).append(item)
-                    for other_tool, items in by_tool.items():
-                        # Keep the main prior candidates concise; the full
-                        # coverage/response facts follow in the relation text.
-                        listed = "；".join(
-                            fmt(item, other_tool) for item in items[:3])
-                        parts.append(
-                            f"此前已测 {display_for(other_tool)} 的自有候选："
-                            + listed + "。")
-                parts.append(relation_sentence)
-            elif other_own:
-                other_tool, other_item = other_own[0]
-                parts.append(
-                    f"此前已测 {display_for(other_tool)} 的自有候选："
-                    + fmt(other_item, other_tool) + "。")
-                if isinstance(overlap_iou, (int, float)) and overlap_iou > 0:
-                    parts.append(
-                        "两位专家的自有热区实际相交，mask IoU "
-                        f"{float(overlap_iou):.3f}；可作为同区响应。")
-                else:
-                    parts.append(
-                        "当前候选未合并为同一候选（legacy "
-                        "same_region_support=false），且缺少可确认的实际响应掩码"
-                        "空间关系；bbox 区域统计不等同于实际掩码包含关系，不能"
-                        "据此写成同区共同支持，也不能理解为另一位专家未在该区域"
-                        "响应。")
-            else:
-                parts.append(
-                    "本次没有其他已测局部专家的自有候选，不能声称两位同区。")
-
-        # Keep the existing review-return candidate merge.  It is a new or
-        # updated candidate, not a second confirmation of the main one.
+            parts.append(
+                "PIM 未在原请求区域复现异常，只表示缺少第二位专家的同区支持，"
+                "不能据此直接否定 TruFor 的独立证据。")
         followup = token.get("candidate_followup_hint") or {}
         followup_candidates = [
             item for item in (followup.get("candidates") or [])
@@ -9524,151 +9390,36 @@ class ForensicStateMachine:
         new_followup = [
             item for item in followup_candidates
             if not (item.get("candidate_id") == top.get("candidate_id")
-                    and item.get("bbox_normalized_1000") == bbox)]
+                    and item.get("bbox_normalized_1000")
+                    == top.get("bbox_normalized_1000"))]
         if followup_candidates and not new_followup:
             parts.append("本次为复核后返回，主要候选同上。")
         elif new_followup:
-            review_parts = []
-            for item in new_followup:
-                item_sources = "/".join(
-                    str(value) for value in (item.get("sources") or [])) or "未知"
-                item_mean = item.get("mean_response")
-                item_reliability = item.get("reliability")
-                review_parts.append(
-                    f"{item.get('candidate_id')}（bbox "
-                    f"{item.get('bbox_normalized_1000')}，来源 {item_sources}，"
-                    f"平均响应 {item_mean if isinstance(item_mean, (int, float)) else '不可用'}，"
-                    f"同区可靠性 {item_reliability if isinstance(item_reliability, (int, float)) else '不可用'}）")
             parts.append(
-                "复核后新增/更新候选：" + "；".join(review_parts)
-                + "。这些候选只是证据引用，不是标签；仍按上述同区证据原则"
-                "判断，不要求两位专家同时响应。")
-
-        pim_check = token.get("pim_region_check") if tool_id == "pim" else None
-        if isinstance(pim_check, dict):
-            req = pim_check.get("requested_region")
-            if isinstance(req, dict):
-                req_cid = req.get("candidate_id")
-                req_text = (
-                    "PIM 请求区域"
-                    + (f"（对应候选 {req_cid}）" if req_cid
-                       else "（未匹配已投递候选）")
-                    + f"：legacy same_region_support="
-                    f"{str(bool(req.get('same_region_support'))).lower()}"
-                    "（false 仅表示未按现有规则合并为同一候选，不等于无响应/"
-                    "无空间交集）；bbox 统计见 pim_region_check（region_basis=bbox），"
-                    + ("实际掩码关系见本证据 spatial_evidence。"
-                       if token_relations else
-                       "缺少跨专家实际掩码关系，不推断掩码包含关系。"))
-                parts.append(req_text)
-            else:
-                priors = pim_check.get("prior_candidate_regions") or []
-                if priors:
-                    parts.append(
-                        "本次 PIM 调用未指定请求区域，不虚构 requested_region；"
-                        "此前候选的 bbox 统计见 pim_region_check（region_basis=bbox），"
-                        + ("实际掩码关系见本证据 spatial_evidence。"
-                           if token_relations else
-                           "缺少跨专家实际掩码关系，不推断掩码包含关系。"))
-                else:
-                    parts.append(
-                        "本次 PIM 调用未指定请求区域，且此前没有已投递局部候选；"
-                        "requested_region 为空，不虚构请求区域。")
-            independent = pim_check.get("independent_candidates") or []
-            if token_relations:
-                if independent:
-                    parts.append(
-                        "PIM 自有候选（legacy independent_candidates 列表口径，"
-                        "不表示都与已有候选无交集）："
-                        + "、".join(str(x) for x in independent)
-                        + "；其与 TruFor 的实际掩码关系见本证据 spatial_evidence。"
-                        "请明确回答：PIM 是否支持原来的局部疑点，以及是否在真正"
-                        "不同位置发现了独立异常。")
-                else:
-                    parts.append("PIM 没有在其他位置形成独立候选。")
-            else:
-                # No cross-expert actual-mask relation record: retain the
-                # legacy independent-candidate semantics without inventing
-                # any relation.
-                details = pim_check.get("independent_candidate_details") or []
-                if independent:
-                    parts.append(
-                        "PIM 自有候选（legacy independent_candidates 列表）："
-                        + "、".join(str(x) for x in independent)
-                        + ("；仅有 bbox 统计，缺少跨专家实际掩码关系，"
-                           "不推断实际掩码包含关系。" if details else
-                           "；本证据没有跨专家实际掩码关系记录。"))
-                else:
-                    parts.append("PIM 没有在其他位置形成独立候选。")
-            actual = pim_check.get("actual_high_response") or {}
-            if actual and not token_relations:
-                parts.append(
-                    "PIM 全图实际高响应：has_high_response="
-                    f"{str(bool(actual.get('has_high_response'))).lower()}，"
-                    f"bbox={actual.get('bbox_normalized_1000')}，"
-                    f"peak={actual.get('peak_response')}。")
-
-        if has_cross_expert_context:
-            _pc_spatial_tail = (
-                "跨专家实际掩码关系以本证据 spatial_evidence 为唯一口径"
-                "（未合并不代表无交集；存在交集不直接等于确认同一编辑事实）；"
-                "不要写成 PIM 未在该区域响应，除非关系为 disjoint。")
-        else:
-            _pc_spatial_tail = (
-                "PIM 未在原请求区域复现异常，只表示缺少第二位专家的同区支持，"
-                "不能据此直接否定 TruFor 的独立证据。")
+                "复核后新增/更新候选："
+                + "、".join(str(item.get("candidate_id") or "候选")
+                           for item in new_followup)
+                + "（数值与位置见上方 token 及复核候选提示）。")
+        if isinstance(token.get("pim_region_check"), dict):
+            parts.append(
+                "PIM 请求区域与实际高响应关系见 token 的 pim_region_check；"
+                "未指定请求框时不虚构 requested_region，legacy 未合并不等于"
+                "无响应，实际掩码关系以 spatial_evidence 为准。")
         parts.append(
-            "分数、响应和可靠性分档只用于解释专家证据；最终裁决由你结合"
-            "原图和具体反证作出，不能把分档当作标签。"
-            "候选已带有预计算字段 strong_candidate 与 strength_basis，不要自行"
-            "编造阈值。强候选只是证据强度标记，不直接决定标签：TruFor 自有"
-            "区域强异常且同区可靠性高时，没有具体同区反证，一位专家即可支持局部 "
-            "Tampered、总体 Fake；TruFor 响应高但同区可靠性中低时，应结合原图、"
-            "响应位置/形状、区域结构及其他专家结果综合判断。PIM 无独立可靠性图，"
-            "高响应不等同于高可靠性；PIM 强响应（自有区域响应≥0.90）是重要局部"
-            "异常证据，结合响应区域、空间分布、原图内容及其他可见证据，可独立"
-            "支持 Tampered，不要求必须双专家确认。TruFor 与 PIM 在同一区域"
-            "都提供有效自有响应时，可相互印证；不同区域的响应必须分别评价，"
-            "不得写成同区互证或同区共同增强。" + _pc_spatial_tail +
-            "非强候选仍可结合其他有效证据支持 Tampered，但须说明具体依据；"
-            "没有找到自然结构解释本身不能把弱证据升级为强证据。TruFor 图级"
-            "分数偏低时，仍要检查具体候选的响应位置、同区可靠性和原图内容。"
-            "两位专家的热区重叠只说明响应指向同一区域，还要看该区域是内容编辑、"
-            "水印还是已有结构；排除时说明原图中哪个结构能解释热区的位置和形状。"
-            "对影响裁决的候选，写清原图是什么区域、专家测到了什么、为什么采纳"
-            "或排除。具体内容区域有充分专家证据时，即使肉眼看不出修改过程，"
-            "也可以判局部 Tampered；无需编造可见痕迹或编辑手法。不能把"
-            "“生成过程/生成纹理/画面自然”当作解释热区的具体同区结构；"
-            "强自有候选（TruFor，区域响应明显/很强且同区可靠性较高/高）若"
-            "无法指出原图中的具体物体、边界、文字或水印，应支持局部 Tampered。"
-            "若确有"
-            "可见水印、logo、时间戳、边框、文字或已有物体边界能解释热区"
-            "的位置和形状，仍可按该结构排除。总体 verdict 是唯一的"
-            "整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 "
-            "Fake，不等同于“整图由 AI 生成”；低档只减弱生成嫌疑，也不"
-            "排除局部篡改。PROBE 足以支持总体 Fake 时，局部编辑仍要独立"
-            "判断；若仍有具体疑点且另一位局部专家可能改变局部结论，由你"
-            "决定是否补测。结案理由引用最新工具状态，明确区分「已测但证据"
-            "有限」和「未调用」。若要排除强响应，请说明原图中哪个具体结构"
-            "能解释热区的位置、形状和范围；若仍有具体疑点，由你决定补测"
-            "或判 Uncertain。"
-            "总体 Fake、整图 AI 生成或水印本身都不能推出局部 Tampered；"
-            "局部 Tampered 必须由局部工具的自有候选和对应区域的原图内容证据支持。"
-            "PIM 没有图级分数不等于没有局部证据；其热图仍须按实际响应区域的内容"
-            "及其他可见证据判断，不能以“无图级分数”为由跳过，也不能因 PIM 未在"
-            "请求区域复现就自动否定 TruFor 的独立证据。"
-            f"本轮必须在 verdict 中明确回答主要自有候选 "
-            f"{top.get('candidate_id') or '该候选'}：采纳则 "
-            "local_manipulation=Tampered；排除则写出原图中能解释其位置和"
-            "形状的具体结构；若不能采纳也不能排除，判 Uncertain 并说明"
-            "缺少什么。不得只写“局部无证据支持”。")
-        note = "[System: 深判局部证据提示：" + image_line + "".join(parts) + "]"
+            "按共享 TRUFOR METRIC ROLES / LOCAL EVIDENCE ADOPTION / PIM "
+            "AUTONOMOUS REVIEW 规则，结合原图判断相关候选：支持编辑则在结案中"
+            "保留对应局部 bbox 和局部 evidence_id；排除需指出位置/形状吻合的"
+            "具体原图结构（非泛泛自然描述）；不能采纳也不能排除时按证据说明"
+            "局限或保留 Uncertain。")
+        note = (
+            "[System: 深判局部证据提示：本次 `" + tool_id + "` 已测；"
+            + "".join(parts) + " " + CONDITIONAL_ACTION_CN + "]")
         return {
             "note": note,
             "source": source,
             "tool": tool_id,
-            "candidate_id": top.get("candidate_id"),
-            "bbox_normalized_1000": bbox,
+            "candidate_id": top_id,
+            "bbox_normalized_1000": top.get("bbox_normalized_1000"),
             "sources": list(top.get("sources") or []),
             "mean_response": top.get("mean_response"),
             "reliability": top.get("reliability"),
@@ -10439,7 +10190,7 @@ class ForensicStateMachine:
                 "总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI "
                 "生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 "
                 "Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生"
-                "单独的整图生成分项。")
+                "单独的整图生成分项。局部指标职责与采纳规则见系统提示的共享证据语义。")
             if request_mode == "fast":
                 if local_status == "Measured":
                     local_note = (
@@ -10451,26 +10202,23 @@ class ForensicStateMachine:
                         "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
             elif local_status == "Measured":
                 local_note = (
-                    f"\n局部问题可由局部能力工具的测量回答；目前已有有效局部测量"
-                    f"（{local_measured_text or '见上'}）。"
-                    "是否结案取决于具体疑点是否仍影响局部判断；"
-                    "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
-                    "什么、为什么本案可以跳过。若其他局部工具已失败，说明剩余缺失测量，"
-                    "并检查其他工具能否回答部分问题。" + local_principles)
+                    f"\n目前已有有效局部测量（{local_measured_text or '见上'}）。"
+                    "是否结案取决于具体疑点是否仍影响局部判断；不要求把所有同类工具"
+                    "调用一遍；跳过另一位局部工具时说明它能补充什么、为什么可跳过；"
+                    "若其他局部工具失败，说明缺失测量及能否由其他工具回答。"
+                    + local_principles)
             elif local_status == "Unavailable":
                 local_note = (
-                    "\n局部问题只能由局部能力工具的测量回答；当前局部状态为 "
-                    "Unavailable（无有效测量且没有可执行的适用工具）；"
-                    "尚未测量时不要写成 Not tampered。" + local_principles +
-                    "若局部工具已失败或不可用，说明缺失测量及无法继续调查的原因。")
+                    "\n局部状态为 Unavailable（无有效测量且无适用可执行工具）；"
+                    "尚未测量时不要写成 Not tampered。若局部工具失败或不可用，"
+                    "说明缺失测量及无法继续调查的原因。" + local_principles)
             else:
                 local_note = (
-                    "\n局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 "
-                    "Not tampered。" + local_principles +
-                    "是否结案取决于具体疑点是否仍影响局部判断；"
-                    "不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充"
-                    "什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；"
-                    "若已失败，说明缺失测量，并检查其他工具能否回答部分问题。")
+                    "\n局部尚未测量时不要写成 Not tampered。" + local_principles +
+                    "是否结案取决于具体疑点是否仍影响局部判断；不要求调用全部同类"
+                    "工具；跳过时说明它能补充什么、为什么可跳过；若局部工具尚未尝试"
+                    "且预算允许，先补测；若已失败，说明缺失测量并检查其他工具能否"
+                    "回答部分问题。")
         closing_note = ""
         if request_mode == "fast":
             check_text = (
