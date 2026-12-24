@@ -85,6 +85,8 @@ def _load_img(path: Optional[Path]):
 
 def _save_thumb(img: Image.Image, path: Path, width=460):
     path.parent.mkdir(parents=True, exist_ok=True)
+    if img.mode != "RGB":
+        img = img.convert("RGB")
     if img.width > width:
         h = max(1, int(round(img.height * width / img.width)))
         img = img.resize((width, h), Image.LANCZOS)
@@ -464,6 +466,25 @@ def _build_items():
     return items60, items80
 
 
+def _flags_from_trace(tr: dict, sample: dict) -> dict:
+    mask = mask_data(sample)
+    if not mask:
+        return {"trufor_hit": False, "pim_hit": False}
+    hits = {"trufor": False, "pim": False}
+    for tok in tr.get("evidence_chain") or []:
+        if not isinstance(tok, dict):
+            continue
+        src = str(tok.get("source") or "").lower()
+        key = "trufor" if "trufor" in src else "pim" if "pim" in src else None
+        if not key:
+            continue
+        for c in tok.get("candidate_regions") or []:
+            bbox = c.get("bbox_normalized_1000") if isinstance(c, dict) else None
+            if bbox and regions_iou([{"bbox": bbox}], mask).get("hit"):
+                hits[key] = True
+    return {"trufor_hit": hits["trufor"], "pim_hit": hits["pim"]}
+
+
 def _render_card(item: dict, idx: int, assets: Path, experts80: dict) -> dict:
     sid = item["sample_id"]
     s = item["sample"]
@@ -542,13 +563,15 @@ def _render_card(item: dict, idx: int, assets: Path, experts80: dict) -> dict:
         flags = {}
         if item["scope"] == "80":
             flags = _expert_flags(sid, s, experts80)
+        elif v1:
+            flags = _flags_from_trace(_trace(item["versions"][1][1]), s)
         if flags.get("trufor_hit") or flags.get("pim_hit"):
             if not c1[1]:
                 tags.append("expert_localized_model_rejected")
         if flags.get("catnet_hit") and not (flags.get("trufor_hit") or flags.get("pim_hit")):
             tags.append("catnet_supplement")
-        if s.get("dataset") in ("DocTamper", "AIForge-Doc-v2"):
-            tags.append("document")
+    if s.get("dataset") in ("DocTamper", "AIForge-Doc-v2"):
+        tags.append("document")
     if s.get("content_class") == "face":
         tags.append("face")
     if not c1[0] and not c1[1]:
@@ -602,6 +625,7 @@ def _build_html(items, out_html: Path, assets_name: str):
     cards = []
     for idx, item in enumerate(items):
         s = item["sample"]
+        sid = item["sample_id"]
         am = item["_asset_map"]
         slug = item["_slug"]
         views = item["_views"]

@@ -3747,3 +3747,14 @@
 * **执行结果与验证状态**：16/16 完成，0失败，wall 588.229s（wrapper 642.48s），0 validation failure，synthesis16/16；A1 original vs A1-Fix 初始终端/完整对话/verdict/local/report 16/16 逐字相同；检测 raw=formal 13/16 overall、9/16 local、TP6/FP3/FN2/Uncertain2、F1 .7059、loc_hit4/8、bbox .4159/mask .3251；成本 token 与 A1 original 16相同。继续 remaining44 batch1/batch2。
 * **置信度或遗留待办（TODO）**：剩余44运行中；60完成后做完整双口径/行为/采纳/成本对照并提交节点3；随后 §14.193 80图。
 ---
+
+
+### [2026-12-24T10:46:00+08:00] - §14.192 A1-Fix 完整60图（节点3）
+
+* **当前操作动作**：完成 A1-Fix remaining44 batch1/batch2（最终60/60、0失败），运行全量60双口径分析、视图60 rich analysis（行为/采纳/成本/上下文）并记录报告；未在60停止，继续 §14.193 80图。
+* **对应计划锚点**：plan.md §14.192（60 节点）。
+* **核心变更说明**：新增/更新分析产物 `analysis_60/`、`view60/analysis_view60/`、`final_stats_14192_14193.json`、`PROGRESS_60_14192.md`；修正 `utils/eval_metrics.py` local_fn 为编辑图全部非 TP（含弃权/失败，单列 uncertain/failure）并与既有 `quality.local_fn` 对齐；新增/保留脚本 `analyze_a1fix_60_14192.py`、`build_view60_14192.py`、`analyze_cross_domain80_14193.py`、`run_cross_domain80_14193.py`、`build_workbench_14191.py`、`collect_final_stats_14193.py`（待80阶段执行）。
+* **涉及/修改的文件清单**：`utils/eval_metrics.py`、`sft_data/deep_a1_validation_fix_14191_20261224/A1Fix_60/remaining44/`、`analysis_60/`、`view60/analysis_view60/`、`PROGRESS_16_14192.md`、`PROGRESS_60_14192.md`、`final_stats_14192_14193.json`、`progress.*`、`claude_operation_log.md`。
+* **执行结果与验证状态**：60/60记录、0失败/0 validation failure/synthesis60完成；A1Fix vs main：overall 50→51、local TP9→13、FP2→5、FN9→5、uncertain18→15、P .8182→.7222、R .5→.7222、F1 .6207→.7222、IoU .3765/.3271→.4750/.4047、loc_hit9→11；16 raw/formal一致且与A1 original16逐字相同；首裁前局部测量19→31、仅PROBE 41→29、主动补测15→28、LAST CHECK反馈85→67/checks111→77/retest47→30、PIM8→6；strong onGT采纳85.7%→100%，非编辑区误采1/11→3/10；wall2402→2194s、吞吐89.9→98.5/h、input−12.75%、visual−18.46%、generated−10.09%；context 0 violations、prompt render 0 bad、60/60首轮prompt/输出一致。
+* **置信度或遗留待办（TODO）**：local correct −2/FP +3/format retry 2→6/非编辑区strong误采升高需在最终归因中披露；继续执行 §14.193 四批 B0/B1 配对；最终工作台/报告待80完成。
+---

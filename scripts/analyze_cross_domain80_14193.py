@@ -374,20 +374,71 @@ def _behaviour(records: dict, ids) -> dict:
         local_pre = [e for e in measured
                      if str(e.get("tool")) in ("trufor", "pim")
                      and before_fv(e)]
-        if local_pre:
-            agg["local_measured_before_first_verdict"] += 1
-        else:
-            agg["first_verdict_before_local"] += 1
-        if pre_tools == ["probe"] and not local_pre:
-            agg["first_verdict_only_probe"] += 1
-            fv_local = str((fv_event or {}).get(
-                "local_manipulation",
-                (rec.get("first_verdict_attempt") or {}).get(
-                    "local_manipulation")) or "")
-            if fv_local == "Uncertain":
-                agg["first_verdict_only_probe_uncertain"] += 1
-            elif fv_local == "Not tampered":
-                agg["first_verdict_only_probe_not_tampered"] += 1
+        used_trace_fv = False
+        if fv_event is None and not rec.get("first_verdict_attempt"):
+            # B0 main fbe1c65b records may lack investigation_events; parse
+            # visible packs/conversation up to first formal verdict.
+            used_trace_fv = True
+            sources_seen = set()
+            saw_fv = False
+            for msg in trace.get("conversations") or []:
+                if not isinstance(msg, dict):
+                    continue
+                role = msg.get("from")
+                val = str(msg.get("value") or "")
+                if role == "user" and val.lstrip().startswith("{"):
+                    try:
+                        pack = json.loads(val)
+                    except Exception:  # noqa: BLE001
+                        pack = None
+                    if isinstance(pack, dict) and pack.get("evidence_id"):
+                        src = str(pack.get("expert") or pack.get("source")
+                                  or "").lower()
+                        if "trufor" in src:
+                            sources_seen.add("trufor")
+                        elif "pim" in src:
+                            sources_seen.add("pim")
+                        elif "probe" in src:
+                            sources_seen.add("probe")
+                elif role in ("gpt", "assistant") and not saw_fv and (
+                        "<verdict" in val or '"verdict"' in val):
+                    saw_fv = True
+                    has_local = bool(sources_seen & {"trufor", "pim"})
+                    local_pre_trace = bool(has_local)
+                    if has_local:
+                        agg["local_measured_before_first_verdict"] += 1
+                    else:
+                        agg["first_verdict_before_local"] += 1
+                        if "probe" in sources_seen:
+                            agg["first_verdict_only_probe"] += 1
+                            try:
+                                from utils.parser import Parser as _P
+                                pv = _P.parse_verdict(val) or {}
+                                fvl = str(pv.get("local_manipulation") or "")
+                            except Exception:  # noqa: BLE001
+                                fvl = ""
+                            if fvl == "Uncertain":
+                                agg["first_verdict_only_probe_uncertain"] += 1
+                            elif fvl == "Not tampered":
+                                agg["first_verdict_only_probe_not_tampered"] += 1
+                    if not local_pre_trace and pre_tools == ["probe"]:
+                        pass
+                    break
+        if not used_trace_fv:
+            if local_pre:
+                agg["local_measured_before_first_verdict"] += 1
+            else:
+                agg["first_verdict_before_local"] += 1
+            if pre_tools == ["probe"] and not local_pre:
+                agg["first_verdict_only_probe"] += 1
+                fv_local = str((fv_event or {}).get(
+                    "local_manipulation",
+                    (rec.get("first_verdict_attempt") or {}).get(
+                        "local_manipulation")) or "")
+                if fv_local == "Uncertain":
+                    agg["first_verdict_only_probe_uncertain"] += 1
+                elif fv_local == "Not tampered":
+                    agg["first_verdict_only_probe_not_tampered"] += 1
         proactive_pre = [e for e in executed
                          if e.get("trigger") == "proactive_investigation"
                          and before_fv(e)]

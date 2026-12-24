@@ -1,0 +1,3241 @@
+[
+  {
+    "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+    "arm": "A0",
+    "dataset": "GenImage",
+    "category": "whole_image_generated",
+    "truth_overall": "Fake",
+    "truth_local": "Not tampered",
+    "pred_verdict": "Fake",
+    "pred_local": "Tampered",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 5,
+    "pim_trigger_counts": {
+      "post_verdict_autonomous": 1
+    },
+    "pim_attribution": {
+      "model_autonomous": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            219,
+            486,
+            301,
+            713
+          ],
+          "planning_excerpt": "Suspected Region: [219, 486, 301, 713]（TruFor c1 候选区域）\nVisual Observation: 该区域位于镜框与镜腿连接处，原图显示镜框边缘有轻微反光，但 TruFor 异常图显示该区域有明显红色高响应，可靠性为 0.650（较高）。原图中该处纹理略显不自然，与高响应区域吻合。\nSuspected Anomalies: 该区域可能存在局部编辑痕迹，如镜框与镜腿连接处的纹理或边缘被修改，导致异常响应。\nTool Target & Hypothesis: <call_pim>[219, 486, 301, 713] —— 调用 PIM 工具，检查该区域是否存在局部内容添加、删除或替换，以补充 TruFor 的局部编辑证据。TruFor 已提供强响应候选，但需 PIM 确认是否为真实编辑。",
+          "trigger_feedback_kinds": [],
+          "trigger": "post_verdict_autonomous",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "post_verdict_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-7c98f2ff07",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0008,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            true,
+            true,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2",
+            "c4"
+          ],
+          "candidate_bboxes": [
+            [
+              219,
+              486,
+              301,
+              713
+            ],
+            [
+              213,
+              717,
+              250,
+              787
+            ],
+            [
+              227,
+              898,
+              262,
+              943
+            ]
+          ],
+          "requested_region": [
+            219,
+            486,
+            301,
+            713
+          ],
+          "candidate_spatial_relation_types": [
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                219,
+                486,
+                301,
+                713
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.032897,
+              "peak_response": 0.152941,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "region_basis": "bbox",
+              "mask_relation_available": true,
+              "spatial_relation": "disjoint",
+              "relation_type": "disjoint",
+              "containment": null,
+              "mask_iou": 0.0,
+              "trufor_covered_by_pim": 0.0,
+              "pim_covered_by_trufor": 0.0,
+              "merged_by_existing_rule": false,
+              "merged_candidate_id": null,
+              "actual_mask_response": {
+                "mean_response": 0.076762,
+                "peak_response": 0.152941,
+                "high_response_fraction": 0.0,
+                "high_response_pixels": 0,
+                "area_pixels": 1198,
+                "region_basis": "actual_trufor_candidate_mask",
+                "trufor_reliability_mean": 0.649906,
+                "trufor_reliability_source": "trufor"
+              },
+              "actual_mask_response_key": "pim_in_trufor_mask",
+              "bbox_response_stats": {
+                "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+                "pim_in_trufor_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    112,
+                    249,
+                    154,
+                    365
+                  ],
+                  "mean_response": 0.032897,
+                  "peak_response": 0.152941,
+                  "high_response_fraction": 0.0,
+                  "high_response_pixels": 0,
+                  "area_pixels": 4872,
+                  "bbox_normalized_1000": [
+                    219,
+                    486,
+                    301,
+                    713
+                  ]
+                },
+                "trufor_in_pim_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    116,
+                    460,
+                    134,
+                    483
+                  ],
+                  "mean_response": 0.169936,
+                  "peak_response": 0.270572,
+                  "high_response_fraction": 0.0,
+                  "high_response_pixels": 0,
+                  "area_pixels": 414,
+                  "reliability_mean": 0.837815,
+                  "reliability_source": "trufor",
+                  "bbox_normalized_1000": [
+                    227,
+                    898,
+                    262,
+                    943
+                  ]
+                }
+              },
+              "spatial_relations": [
+                {
+                  "relation_id": "xrel-c1-c4",
+                  "spatial_relation": "disjoint",
+                  "relation_type": "disjoint",
+                  "containment": null,
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.0,
+                  "trufor_covered_by_pim": 0.0,
+                  "pim_covered_by_trufor": 0.0,
+                  "merged_by_existing_rule": false,
+                  "merged_candidate_id": null,
+                  "peer_candidate_id": "c4",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-7c98f2ff07",
+                  "evidence_id": "E-e77fc23138"
+                }
+              ],
+              "same_region_support": false,
+              "same_region_support_basis": "legacy same_region_support=false (not merged into one candidate); actual-mask spatial_relation=disjoint (mask_iou=0.0, trufor_covered_by_pim=0.0, pim_covered_by_trufor=0.0); bbox stats above are separate from actual-mask stats"
+            },
+            "independent_candidates": [
+              "c4"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c4",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                227,
+                854,
+                271,
+                943
+              ],
+              "peak_response": 0.760784,
+              "high_response_pixels_global": 199,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          219,
+          486,
+          301,
+          713
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.77566,
+        "trufor_reliability": 0.649906,
+        "pim_response": null,
+        "strong": true,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": true,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          213,
+          717,
+          250,
+          787
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.756606,
+        "trufor_reliability": 0.798982,
+        "pim_response": null,
+        "strong": true,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          248,
+          822,
+          258,
+          842
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.509291,
+        "trufor_reliability": 0.609877,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c4",
+        "bbox": [
+          227,
+          898,
+          262,
+          943
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.565379,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      }
+    ]
+  },
+  {
+    "sample_id": "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+    "arm": "A1",
+    "dataset": "GenImage",
+    "category": "real_unedited",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "pred_verdict": "Real",
+    "pred_local": "Uncertain",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 5,
+    "pim_trigger_counts": {
+      "post_verdict_autonomous": 1
+    },
+    "pim_attribution": {
+      "model_autonomous": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            586,
+            586,
+            795,
+            776
+          ],
+          "planning_excerpt": "Suspected Region: [586, 586, 795, 776]\nVisual Observation: 该区域为图像中自行车车轮与地面接触的部分，可见轮胎、辐条和地面砖石纹理。原图内容清晰，无明显异常或编辑痕迹。\nSuspected Anomalies: 无明显异常，该区域为自然场景，无可见篡改或添加痕迹。\nTool Target & Hypothesis: <call_pim>[586, 586, 795, 776] —— 用于复核 TruFor 的候选区域 c1，因为 TruFor 的响应为 0.779（区域响应明显），但同区可靠性仅为 0.413（中等），且该区域为自然场景，需确认是否存在局部编辑或异常。",
+          "trigger_feedback_kinds": [],
+          "trigger": "post_verdict_autonomous",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "post_verdict_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-4ad97cfb8f",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0027,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "candidate_bboxes": [
+            [
+              586,
+              586,
+              795,
+              776
+            ],
+            [
+              607,
+              592,
+              679,
+              646
+            ],
+            [
+              610,
+              632,
+              619,
+              652
+            ]
+          ],
+          "requested_region": [
+            586,
+            586,
+            795,
+            776
+          ],
+          "candidate_spatial_relation_types": [
+            "partial_overlap",
+            "containment"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                586,
+                586,
+                795,
+                776
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.142912,
+              "peak_response": 0.631373,
+              "high_response_fraction": 0.068459,
+              "high_response_pixels": 904,
+              "region_basis": "bbox",
+              "mask_relation_available": true,
+              "spatial_relation": "containment",
+              "relation_type": "containment",
+              "containment": "trufor_contains_pim",
+              "mask_iou": 0.005648,
+              "trufor_covered_by_pim": 0.005648,
+              "pim_covered_by_trufor": 1.0,
+              "merged_by_existing_rule": false,
+              "merged_candidate_id": null,
+              "actual_mask_response": {
+                "mean_response": 0.156444,
+                "peak_response": 0.631373,
+                "high_response_fraction": 0.067657,
+                "high_response_pixels": 551,
+                "area_pixels": 8144,
+                "region_basis": "actual_trufor_candidate_mask",
+                "trufor_reliability_mean": 0.412987,
+                "trufor_reliability_source": "trufor"
+              },
+              "actual_mask_response_key": "pim_in_trufor_mask",
+              "bbox_response_stats": {
+                "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+                "pim_in_trufor_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    391,
+                    293,
+                    530,
+                    388
+                  ],
+                  "mean_response": 0.142912,
+                  "peak_response": 0.631373,
+                  "high_response_fraction": 0.068459,
+                  "high_response_pixels": 904,
+                  "area_pixels": 13205,
+                  "bbox_normalized_1000": [
+                    586,
+                    586,
+                    795,
+                    776
+                  ]
+                },
+                "trufor_in_pim_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    407,
+                    316,
+                    413,
+                    326
+                  ],
+                  "mean_response": 0.857038,
+                  "peak_response": 0.967666,
+                  "high_response_fraction": 0.983333,
+                  "high_response_pixels": 59,
+                  "area_pixels": 60,
+                  "reliability_mean": 0.496047,
+                  "reliability_source": "trufor",
+                  "bbox_normalized_1000": [
+                    610,
+                    632,
+                    619,
+                    652
+                  ]
+                }
+              },
+              "spatial_relations": [
+                {
+                  "relation_id": "xrel-c1-c3",
+                  "spatial_relation": "containment",
+                  "relation_type": "containment",
+                  "containment": "trufor_contains_pim",
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.005648,
+                  "trufor_covered_by_pim": 0.005648,
+                  "pim_covered_by_trufor": 1.0,
+                  "merged_by_existing_rule": false,
+                  "merged_candidate_id": null,
+                  "peer_candidate_id": "c3",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-4ad97cfb8f",
+                  "evidence_id": "E-639960abca"
+                },
+                {
+                  "relation_id": "xrel-c1-c2",
+                  "spatial_relation": "partial_overlap",
+                  "relation_type": "partial_overlap",
+                  "containment": null,
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.059433,
+                  "trufor_covered_by_pim": 0.062009,
+                  "pim_covered_by_trufor": 0.588578,
+                  "merged_by_existing_rule": false,
+                  "merged_candidate_id": null,
+                  "peer_candidate_id": "c2",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-4ad97cfb8f",
+                  "evidence_id": "E-639960abca"
+                }
+              ],
+              "same_region_support": false,
+              "same_region_support_basis": "legacy same_region_support=false (not merged into one candidate); actual-mask spatial_relation=containment (mask_iou=0.005648, trufor_covered_by_pim=0.005648, pim_covered_by_trufor=1.0); bbox stats above are separate from actual-mask stats"
+            },
+            "independent_candidates": [
+              "c2",
+              "c3"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c2",
+                "spatial_relation": "partial_overlap",
+                "containment": null,
+                "mask_iou": 0.059433,
+                "trufor_covered_by_pim": 0.062009,
+                "pim_covered_by_trufor": 0.588578,
+                "merged_by_existing_rule": false
+              },
+              {
+                "candidate_id": "c3",
+                "spatial_relation": "containment",
+                "containment": "trufor_contains_pim",
+                "mask_iou": 0.005648,
+                "trufor_covered_by_pim": 0.005648,
+                "pim_covered_by_trufor": 1.0,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                607,
+                592,
+                679,
+                652
+              ],
+              "peak_response": 0.631373,
+              "high_response_pixels_global": 904,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          586,
+          586,
+          795,
+          776
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.778948,
+        "trufor_reliability": 0.412987,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          607,
+          592,
+          679,
+          646
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.546899,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          610,
+          632,
+          619,
+          652
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.510656,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      }
+    ]
+  },
+  {
+    "sample_id": "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+    "arm": "A0",
+    "dataset": "GenImage",
+    "category": "real_unedited",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "pred_verdict": "Real",
+    "pred_local": "Uncertain",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 6,
+    "pim_trigger_counts": {
+      "last_check_retest": 1
+    },
+    "pim_attribution": {
+      "review_triggered": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 18,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: [964, 0, 1000, 1000]（TruFor c1 候选区域）\nVisual Observation: 在原图中，该区域对应企鹅身体的右侧边缘及背景交界处。原图显示企鹅羽毛纹理清晰，背景为模糊的植被，该区域无明显拼接、涂抹或生成痕迹，与企鹅身体轮廓自然衔接。\nSuspected Anomalies: TruFor 异常图显示该区域响应明显（红色），可靠性图显示同区可靠性高（红色），但原图内容未见明显编辑痕迹，该响应可能由图像压缩、自然纹理或算法伪影引起。\nTool Target & Hypothesis: 该候选区域响应强且可靠性高，但原图无具体结构可解释其位置和形状，因此需判断是否支持局部 Tampered。PIM 仍可调用，但其无可靠性图，且 TruFor 已提供强响应，可先判断是否采纳 c1。若采纳，则 local_manipulation=Tampered，但总体 verdict 必须为 Fake，而 PROBE 分数为 0.057179（低档），支持整体 Real，与局部 Tampered 矛盾。因此，c1 不支持局部 Tampe",
+          "trigger_feedback_kinds": [
+            "last_check_closing_consistency"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 19,
+          "turn": 5,
+          "evidence_id": "E-d937076a60",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.2195,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            true,
+            true,
+            false
+          ],
+          "candidate_ids": [
+            "c4",
+            "c1",
+            "c2"
+          ],
+          "candidate_bboxes": [
+            [
+              126,
+              320,
+              1000,
+              800
+            ],
+            [
+              964,
+              0,
+              1000,
+              1000
+            ],
+            [
+              968,
+              248,
+              973,
+              256
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": [
+            "weak_overlap",
+            "disjoint",
+            "partial_overlap"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [
+              "c4"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c4",
+                "spatial_relation": "partial_overlap",
+                "containment": null,
+                "mask_iou": 3.6e-05,
+                "trufor_covered_by_pim": 0.75,
+                "pim_covered_by_trufor": 3.6e-05,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                126,
+                320,
+                1000,
+                800
+              ],
+              "peak_response": 0.996078,
+              "high_response_pixels_global": 82646,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          964,
+          0,
+          1000,
+          1000
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.773224,
+        "trufor_reliability": 0.85785,
+        "pim_response": null,
+        "strong": true,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          968,
+          248,
+          973,
+          256
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.561765,
+        "trufor_reliability": 0.799208,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          155,
+          782,
+          158,
+          788
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.538899,
+        "trufor_reliability": 0.708092,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c4",
+        "bbox": [
+          126,
+          320,
+          1000,
+          800
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.947717,
+        "strong": true,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      }
+    ]
+  },
+  {
+    "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+    "arm": "A0",
+    "dataset": "MNW",
+    "category": "real_unedited",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "pred_verdict": "Fake",
+    "pred_local": "Uncertain",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 6,
+    "pim_trigger_counts": {
+      "last_check_retest": 1
+    },
+    "pim_attribution": {
+      "review_triggered": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 17,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            407,
+            459,
+            556,
+            529
+          ],
+          "planning_excerpt": "Suspected Region: [407, 459, 556, 529]（中心花苞区域）\nVisual Observation: 中心花苞区域的纹理和边缘过渡略显不自然，存在轻微的模糊和不规则的边缘，与周围叶片的清晰纹理形成对比。该区域的红色刺状结构在边缘处有轻微的断裂和不连续，可能为后期合成或AI生成痕迹。\nSuspected Anomalies: 中心花苞区域的纹理和边缘过渡不自然，可能为局部编辑或AI生成；红色刺状结构在边缘处有轻微的断裂和不连续，可能为后期合成。\nTool Target & Hypothesis: <call_pim>[407, 459, 556, 529]</call_pim> —— 使用局部编辑检测工具，针对中心花苞区域进行局部编辑检测，因为该区域的纹理和边缘过渡不自然，可能为局部编辑或AI生成。PIM的高响应可能提供更直接的局部异常证据，帮助判断是否为局部编辑。",
+          "trigger_feedback_kinds": [
+            "last_check_closing_consistency"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 18,
+          "turn": 5,
+          "evidence_id": "E-9a6ea63172",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0197,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c4",
+            "c1",
+            "c5"
+          ],
+          "candidate_bboxes": [
+            [
+              58,
+              796,
+              179,
+              926
+            ],
+            [
+              407,
+              459,
+              556,
+              529
+            ],
+            [
+              212,
+              715,
+              348,
+              911
+            ]
+          ],
+          "requested_region": [
+            407,
+            459,
+            556,
+            529
+          ],
+          "candidate_spatial_relation_types": [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                407,
+                459,
+                556,
+                529
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.226625,
+              "peak_response": 0.643137,
+              "high_response_fraction": 0.046267,
+              "high_response_pixels": 1396,
+              "region_basis": "bbox",
+              "mask_relation_available": true,
+              "spatial_relation": "disjoint",
+              "relation_type": "disjoint",
+              "containment": null,
+              "mask_iou": 0.0,
+              "trufor_covered_by_pim": 0.0,
+              "pim_covered_by_trufor": 0.0,
+              "merged_by_existing_rule": false,
+              "merged_candidate_id": null,
+              "actual_mask_response": {
+                "mean_response": 0.262423,
+                "peak_response": 0.615686,
+                "high_response_fraction": 0.026692,
+                "high_response_pixels": 345,
+                "area_pixels": 12925,
+                "region_basis": "actual_trufor_candidate_mask",
+                "trufor_reliability_mean": 0.391058,
+                "trufor_reliability_source": "trufor"
+              },
+              "actual_mask_response_key": "pim_in_trufor_mask",
+              "bbox_response_stats": {
+                "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+                "pim_in_trufor_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    576,
+                    937,
+                    788,
+                    1080
+                  ],
+                  "mean_response": 0.226412,
+                  "peak_response": 0.643137,
+                  "high_response_fraction": 0.046048,
+                  "high_response_pixels": 1396,
+                  "area_pixels": 30316,
+                  "bbox_normalized_1000": [
+                    407,
+                    459,
+                    556,
+                    529
+                  ]
+                },
+                "trufor_in_pim_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    82,
+                    1623,
+                    254,
+                    1889
+                  ],
+                  "mean_response": 0.017122,
+                  "peak_response": 0.519173,
+                  "high_response_fraction": 4.4e-05,
+                  "high_response_pixels": 2,
+                  "area_pixels": 45752,
+                  "reliability_mean": 0.99288,
+                  "reliability_source": "trufor",
+                  "bbox_normalized_1000": [
+                    58,
+                    796,
+                    179,
+                    926
+                  ]
+                }
+              },
+              "spatial_relations": [
+                {
+                  "relation_id": "xrel-c1-c4",
+                  "spatial_relation": "disjoint",
+                  "relation_type": "disjoint",
+                  "containment": null,
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.0,
+                  "trufor_covered_by_pim": 0.0,
+                  "pim_covered_by_trufor": 0.0,
+                  "merged_by_existing_rule": false,
+                  "merged_candidate_id": null,
+                  "peer_candidate_id": "c4",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-9a6ea63172",
+                  "evidence_id": "E-80fcba41e7"
+                },
+                {
+                  "relation_id": "xrel-c1-c5",
+                  "spatial_relation": "disjoint",
+                  "relation_type": "disjoint",
+                  "containment": null,
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.0,
+                  "trufor_covered_by_pim": 0.0,
+                  "pim_covered_by_trufor": 0.0,
+                  "merged_by_existing_rule": false,
+                  "merged_candidate_id": null,
+                  "peer_candidate_id": "c5",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-9a6ea63172",
+                  "evidence_id": "E-80fcba41e7"
+                }
+              ],
+              "same_region_support": false,
+              "same_region_support_basis": "legacy same_region_support=false (not merged into one candidate); actual-mask spatial_relation=disjoint (mask_iou=0.0, trufor_covered_by_pim=0.0, pim_covered_by_trufor=0.0); bbox stats above are separate from actual-mask stats"
+            },
+            "independent_candidates": [
+              "c4",
+              "c5"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c4",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              },
+              {
+                "candidate_id": "c5",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                58,
+                493,
+                528,
+                926
+              ],
+              "peak_response": 0.772549,
+              "high_response_pixels_global": 56792,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          407,
+          459,
+          556,
+          529
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.790823,
+        "trufor_reliability": 0.391058,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          127,
+          326,
+          179,
+          435
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.735751,
+        "trufor_reliability": 0.43867,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          352,
+          750,
+          382,
+          804
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.63657,
+        "trufor_reliability": 0.454723,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c4",
+        "bbox": [
+          58,
+          796,
+          179,
+          926
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.628181,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c5",
+        "bbox": [
+          212,
+          715,
+          348,
+          911
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.544348,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__44747__authentic",
+    "arm": "A0",
+    "dataset": "AutoSplice",
+    "category": "real_unedited",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "pred_verdict": "Uncertain",
+    "pred_local": "Uncertain",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 6,
+    "pim_trigger_counts": {
+      "last_check_retest": 1
+    },
+    "pim_attribution": {
+      "review_triggered": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像整体呈现自然光照下的动物园或人工围栏场景，北极熊姿态自然，背景石墙和木结构细节清晰，无明显图像编辑痕迹。图像中未发现添加、删除或替换内容的视觉异常。\nSuspected Anomalies: 无明显局部编辑迹象。图像中未发现添加、删除或替换内容的视觉异常。\nTool Target & Hypothesis: <call_pim></call_pim> —— PIM是地图-only局部工具，可提供异常热图。由于TruFor未发现强候选，且其热图响应较弱，调用PIM可提供独立的局部异常证据，以判断是否存在局部编辑。PIM的高响应不等同于高可靠性，但其热图可与TruFor的热图进行对比，以判断是否存在局部编辑。",
+          "trigger_feedback_kinds": [
+            "last_check_closing_gap"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-41b524f266",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0032,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c4",
+            "c2"
+          ],
+          "candidate_bboxes": [
+            [
+              723,
+              435,
+              836,
+              484
+            ],
+            [
+              672,
+              406,
+              746,
+              477
+            ],
+            [
+              0,
+              68,
+              16,
+              115
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": [
+            "weak_overlap",
+            "disjoint",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [
+              "c4"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c4",
+                "spatial_relation": "weak_overlap",
+                "containment": null,
+                "mask_iou": 0.045378,
+                "trufor_covered_by_pim": 0.086538,
+                "pim_covered_by_trufor": 0.087097,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                672,
+                354,
+                746,
+                477
+              ],
+              "peak_response": 0.556863,
+              "high_response_pixels_global": 319,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          723,
+          435,
+          836,
+          484
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.587053,
+        "trufor_reliability": 0.605692,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          0,
+          68,
+          16,
+          115
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.661228,
+        "trufor_reliability": 0.931885,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          0,
+          547,
+          23,
+          576
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.572155,
+        "trufor_reliability": 0.857043,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c4",
+        "bbox": [
+          672,
+          406,
+          746,
+          477
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.522935,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__67476__edited",
+    "arm": "A1",
+    "dataset": "AutoSplice",
+    "category": "real_base_local_edit",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "pred_verdict": "Fake",
+    "pred_local": "Tampered",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 6,
+    "pim_trigger_counts": {
+      "post_verdict_autonomous": 1
+    },
+    "pim_attribution": {
+      "model_autonomous": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            51,
+            313,
+            566,
+            573
+          ],
+          "planning_excerpt": "Suspected Region: [51, 313, 566, 573]\nVisual Observation: 原图中该区域为人物面部及上半身，背景为深色，人物面部有眼镜，衣着为深色花纹。异常图显示该区域有明显红色高响应，可靠性图显示该区域可靠性为中等（0.414）。原图内容无明显可见的编辑痕迹，如水印、logo、文字或已有物体边界能解释该热区。\nSuspected Anomalies: 异常图显示该区域有高响应，但可靠性中等，且原图无具体结构能解释该热区。该响应可能指向局部编辑，但证据不足。\nTool Target & Hypothesis: <call_pim>[51, 313, 566, 573] —— 调用局部编辑检测工具 pim，以复核 trufor 的高响应区域。pim 无可靠性图，但其高响应可独立支持局部 Tampered，结合原图内容和其他可见证据判断。",
+          "trigger_feedback_kinds": [],
+          "trigger": "post_verdict_autonomous",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "post_verdict_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-15629053ea",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.3603,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ],
+          "candidate_bboxes": [
+            [
+              43,
+              127,
+              930,
+              889
+            ],
+            [
+              906,
+              121,
+              953,
+              260
+            ],
+            [
+              734,
+              183,
+              738,
+              186
+            ]
+          ],
+          "requested_region": [
+            51,
+            313,
+            566,
+            573
+          ],
+          "candidate_spatial_relation_types": [
+            "overlap",
+            "disjoint",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                51,
+                313,
+                566,
+                573
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.760207,
+              "peak_response": 0.996078,
+              "high_response_fraction": 0.843344,
+              "high_response_pixels": 9351,
+              "region_basis": "bbox",
+              "mask_relation_available": false,
+              "spatial_relation": null,
+              "mask_relation_status": "bbox_region_statistics_only",
+              "same_region_support": false,
+              "same_region_support_basis": "PIM has high response inside the requested bbox, but no same-region TruFor/PIM overlap is recorded for a merged candidate"
+            },
+            "independent_candidates": [
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c2",
+                "spatial_relation": "overlap",
+                "containment": null,
+                "mask_iou": 0.228407,
+                "trufor_covered_by_pim": 0.980119,
+                "pim_covered_by_trufor": 0.22947,
+                "merged_by_existing_rule": true
+              },
+              {
+                "candidate_id": "c3",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              },
+              {
+                "candidate_id": "c4",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                43,
+                121,
+                953,
+                889
+              ],
+              "peak_response": 0.996078,
+              "high_response_pixels_global": 29790,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          51,
+          313,
+          566,
+          573
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.750421,
+        "trufor_reliability": 0.414454,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "on_gt_edit_region",
+        "gt_bbox_iou": 0.1678,
+        "gt_mask_iou": 0.2473
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          43,
+          127,
+          930,
+          889
+        ],
+        "sources": [
+          "pim",
+          "trufor"
+        ],
+        "trufor_response": 0.750421,
+        "trufor_reliability": 0.414454,
+        "pim_response": 0.850267,
+        "strong": false,
+        "same_region_support": true,
+        "overlap": {
+          "bbox_normalized_1000": [
+            51,
+            322,
+            566,
+            573
+          ],
+          "area_fraction": 0.081681,
+          "high_response_pixels": 6754,
+          "mask_iou": 0.228407,
+          "overlap_fraction_of_trufor": 0.980119,
+          "overlap_fraction_of_pim": 0.22947,
+          "trufor_reliability_mean": 0.411819,
+          "trufor_reliability_source": "trufor",
+          "spatial_relation": "overlap",
+          "relation_type": "overlap",
+          "mask_basis": "actual_response_mask",
+          "trufor_covered_by_pim": 0.980119,
+          "pim_covered_by_trufor": 0.22947,
+          "intersection_pixels": 6754,
+          "intersection_area_fraction": 0.081681,
+          "pim_in_trufor_mask": {
+            "mean_response": 0.915918,
+            "peak_response": 0.996078,
+            "high_response_fraction": 0.980119,
+            "high_response_pixels": 6754,
+            "area_pixels": 6891,
+            "region_basis": "actual_trufor_candidate_mask",
+            "trufor_reliability_mean": 0.414454,
+            "trufor_reliability_source": "trufor"
+          },
+          "trufor_in_pim_mask": {
+            "mean_response": 0.223144,
+            "peak_response": 0.945756,
+            "high_response_fraction": 0.22947,
+            "high_response_pixels": 6754,
+            "area_pixels": 29433,
+            "region_basis": "actual_pim_candidate_mask",
+            "reliability_mean": 0.79169,
+            "reliability_source": "trufor"
+          },
+          "bbox_response_stats": {
+            "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+            "pim_in_trufor_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                13,
+                101,
+                145,
+                185
+              ],
+              "mean_response": 0.760207,
+              "peak_response": 0.996078,
+              "high_response_fraction": 0.843344,
+              "high_response_pixels": 9351,
+              "area_pixels": 11088,
+              "bbox_normalized_1000": [
+                51,
+                313,
+                566,
+                573
+              ]
+            },
+            "trufor_in_pim_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                11,
+                41,
+                238,
+                287
+              ],
+              "mean_response": 0.128098,
+              "peak_response": 0.945756,
+              "high_response_fraction": 0.123402,
+              "high_response_pixels": 6891,
+              "area_pixels": 55842,
+              "reliability_mean": 0.872015,
+              "reliability_source": "trufor",
+              "bbox_normalized_1000": [
+                43,
+                127,
+                930,
+                889
+              ]
+            }
+          },
+          "merged_by_existing_rule": true
+        },
+        "adopted_strict": true,
+        "region_class": "on_gt_edit_region",
+        "gt_bbox_iou": 0.8449,
+        "gt_mask_iou": 0.5917
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          906,
+          121,
+          953,
+          260
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.637453,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "edited_off_target",
+        "gt_bbox_iou": 0.0082,
+        "gt_mask_iou": 0.0133
+      },
+      {
+        "candidate_id": "c4",
+        "bbox": [
+          734,
+          183,
+          738,
+          186
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.501961,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "edited_off_target",
+        "gt_bbox_iou": 0.0,
+        "gt_mask_iou": 0.0
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__51724__authentic",
+    "arm": "A0",
+    "dataset": "AutoSplice",
+    "category": "real_unedited",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "pred_verdict": "Uncertain",
+    "pred_local": "Uncertain",
+    "order": [
+      "trufor",
+      "pim"
+    ],
+    "turns": 5,
+    "pim_trigger_counts": {
+      "last_check_retest": 1
+    },
+    "pim_attribution": {
+      "review_triggered": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 11,
+          "turn": 3,
+          "model_turn": 3,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            141,
+            327,
+            547,
+            620
+          ],
+          "planning_excerpt": "Suspected Region: [141, 327, 547, 620]\nVisual Observation: 该区域为镜片反射内容，显示一个清晰的卡通图像（绿色草地和紫色生物），其边缘锐利、色彩饱和度高，与真实环境（如背景、光线）在纹理和边缘上存在明显不匹配，反射图像的边界与镜片曲率不匹配。\nSuspected Anomalies: 镜片反射内容疑似后期添加或合成，其边缘与镜片曲率不匹配，色彩和纹理与真实环境不协调，存在明显的“生成式”或“合成式”视觉特征。\nTool Target & Hypothesis: <call_pim>[141, 327, 547, 620]</call_pim> —— 由于 TruFor 的响应可靠性中等，且 PIM 未测量，调用 PIM 以获取该区域的局部异常热图，以确认是否存在内容替换或添加。",
+          "trigger_feedback_kinds": [
+            "last_check_closing_gap"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 12,
+          "turn": 3,
+          "evidence_id": "E-b97166161a",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0,
+          "candidate_count": 2,
+          "candidate_strong_flags": [
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2"
+          ],
+          "candidate_bboxes": [
+            [
+              141,
+              327,
+              547,
+              620
+            ],
+            [
+              254,
+              625,
+              262,
+              628
+            ]
+          ],
+          "requested_region": [
+            141,
+            327,
+            547,
+            620
+          ],
+          "candidate_spatial_relation_types": null,
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                141,
+                327,
+                547,
+                620
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.122242,
+              "peak_response": 0.32549,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "region_basis": "bbox",
+              "mask_relation_available": false,
+              "spatial_relation": null,
+              "mask_relation_status": "bbox_region_statistics_only",
+              "same_region_support": false,
+              "same_region_support_basis": "PIM high-response pixels inside the requested bbox = 0; no same-region support for this requested region"
+            },
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": null,
+              "peak_response": 0.32549,
+              "high_response_pixels_global": 0,
+              "has_high_response": false
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          141,
+          327,
+          547,
+          620
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.71523,
+        "trufor_reliability": 0.47549,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          254,
+          625,
+          262,
+          628
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.504171,
+        "trufor_reliability": 0.512557,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      }
+    ]
+  },
+  {
+    "sample_id": "columbia__canong3_kodakdcs330_sub_18__authentic",
+    "arm": "A0",
+    "dataset": "Columbia",
+    "category": "real_unedited",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "pred_verdict": "Real",
+    "pred_local": "Uncertain",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 6,
+    "pim_trigger_counts": {
+      "post_verdict_autonomous": 1
+    },
+    "pim_attribution": {
+      "model_autonomous": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: [824, 963, 996, 1000]\nVisual Observation: 在图像右下角区域（[824, 963, 996, 1000]），原图显示为走廊墙壁与地面交界处的阴影和瓷砖边缘，无明显内容添加或删除。该区域在 TruFor 异常图中呈现中等响应（0.610），可靠性较高（0.610），但未达到强响应阈值（0.75），且无具体结构（如水印、文字或物体边界）能解释该热区位置和形状。\nSuspected Anomalies: 无明显局部编辑痕迹，该区域响应为中等，可靠性较高，但不足以支持局部 Tampered。\nTool Target & Hypothesis: <call_pim></call_pim> —— 调用 PIM 工具，以获取该区域的局部异常热图，进一步确认是否存在局部编辑。PIM 无图级分数，但其热图可独立支持局部 Tampered，若其响应与 TruFor 重叠且原图无具体结构解释，可支持局部 Tampered。",
+          "trigger_feedback_kinds": [],
+          "trigger": "post_verdict_autonomous",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "post_verdict_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-53a5f23713",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0479,
+          "candidate_count": 2,
+          "candidate_strong_flags": [
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c2",
+            "c1"
+          ],
+          "candidate_bboxes": [
+            [
+              713,
+              0,
+              1000,
+              186
+            ],
+            [
+              824,
+              963,
+              996,
+              1000
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": [
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [
+              "c2"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c2",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                713,
+                0,
+                1000,
+                186
+              ],
+              "peak_response": 0.972549,
+              "high_response_pixels_global": 20595,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          824,
+          963,
+          996,
+          1000
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.610425,
+        "trufor_reliability": 0.609826,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          713,
+          0,
+          1000,
+          186
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.866567,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      }
+    ]
+  },
+  {
+    "sample_id": "eb_gen_026_bird__edited",
+    "arm": "A0",
+    "dataset": "EditBench",
+    "category": "generated_base_local_edit",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "pred_verdict": "Fake",
+    "pred_local": "Uncertain",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 6,
+    "pim_trigger_counts": {
+      "last_check_retest": 1
+    },
+    "pim_attribution": {
+      "review_triggered": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 17,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像展示了一只鲜艳的黄色鸟类在珊瑚礁中飞翔，背景是蓝色的海水和各种珊瑚。鸟的形态和颜色异常鲜艳，与水下环境不协调，其翅膀和尾羽呈羽毛状，但整体结构不符合真实鸟类在水下飞行的物理规律。图像右下角有“Imagen”水印，表明可能由AI生成。图像中存在明显的AI生成痕迹，如边缘过度平滑、纹理不自然、光影不一致等。\nSuspected Anomalies: 鸟类在水下飞行不符合自然规律，颜色过于鲜艳且不自然，图像中存在AI生成痕迹，如边缘过度平滑、纹理不自然、光影不一致等。右下角有“Imagen”水印，表明可能由AI生成。\nTool Target & Hypothesis: <call_pim></call_pim> —— 用于判断图像中是否存在局部内容被添加、删除或替换，因为图像中存在明显的AI生成痕迹，需要进一步确认是否存在局部编辑。",
+          "trigger_feedback_kinds": [
+            "last_check_closing_consistency"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 18,
+          "turn": 5,
+          "evidence_id": "E-917cc47296",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0054,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            true,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "candidate_bboxes": [
+            [
+              63,
+              0,
+              1000,
+              823
+            ],
+            [
+              944,
+              854,
+              1000,
+              991
+            ],
+            [
+              97,
+              312,
+              183,
+              394
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": [
+            "disjoint",
+            "overlap",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                667,
+                379,
+                992,
+                991
+              ],
+              "peak_response": 0.972549,
+              "high_response_pixels_global": 5714,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          63,
+          0,
+          1000,
+          823
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.743842,
+        "trufor_reliability": 0.414349,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "on_gt_edit_region",
+        "gt_bbox_iou": 0.57,
+        "gt_mask_iou": 0.5095
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          944,
+          854,
+          1000,
+          991
+        ],
+        "sources": [
+          "pim",
+          "trufor"
+        ],
+        "trufor_response": 0.814541,
+        "trufor_reliability": 0.63522,
+        "pim_response": 0.806355,
+        "strong": true,
+        "same_region_support": true,
+        "overlap": {
+          "bbox_normalized_1000": [
+            946,
+            856,
+            992,
+            991
+          ],
+          "area_fraction": 0.005239,
+          "high_response_pixels": 5493,
+          "mask_iou": 0.826015,
+          "overlap_fraction_of_trufor": 0.83026,
+          "overlap_fraction_of_pim": 0.993848,
+          "trufor_reliability_mean": 0.623027,
+          "trufor_reliability_source": "trufor",
+          "spatial_relation": "overlap",
+          "relation_type": "overlap",
+          "mask_basis": "actual_response_mask",
+          "trufor_covered_by_pim": 0.83026,
+          "pim_covered_by_trufor": 0.993848,
+          "intersection_pixels": 5493,
+          "intersection_area_fraction": 0.005239,
+          "pim_in_trufor_mask": {
+            "mean_response": 0.715992,
+            "peak_response": 0.972549,
+            "high_response_fraction": 0.83026,
+            "high_response_pixels": 5493,
+            "area_pixels": 6616,
+            "region_basis": "actual_trufor_candidate_mask",
+            "trufor_reliability_mean": 0.63522,
+            "trufor_reliability_source": "trufor"
+          },
+          "trufor_in_pim_mask": {
+            "mean_response": 0.850353,
+            "peak_response": 0.971427,
+            "high_response_fraction": 0.993848,
+            "high_response_pixels": 5493,
+            "area_pixels": 5527,
+            "region_basis": "actual_pim_candidate_mask",
+            "reliability_mean": 0.622742,
+            "reliability_source": "trufor"
+          },
+          "bbox_response_stats": {
+            "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+            "pim_in_trufor_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                967,
+                875,
+                1024,
+                1015
+              ],
+              "mean_response": 0.616284,
+              "peak_response": 0.972549,
+              "high_response_fraction": 0.692607,
+              "high_response_pixels": 5527,
+              "area_pixels": 7980,
+              "bbox_normalized_1000": [
+                944,
+                854,
+                1000,
+                991
+              ]
+            },
+            "trufor_in_pim_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                969,
+                877,
+                1016,
+                1015
+              ],
+              "mean_response": 0.808051,
+              "peak_response": 0.971427,
+              "high_response_fraction": 0.936941,
+              "high_response_pixels": 6077,
+              "area_pixels": 6486,
+              "reliability_mean": 0.631488,
+              "reliability_source": "trufor",
+              "bbox_normalized_1000": [
+                946,
+                856,
+                992,
+                991
+              ]
+            }
+          },
+          "merged_by_existing_rule": true
+        },
+        "adopted_strict": false,
+        "region_class": "edited_off_target",
+        "gt_bbox_iou": 0.0,
+        "gt_mask_iou": 0.0
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          97,
+          312,
+          183,
+          394
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.524494,
+        "trufor_reliability": 0.635708,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "edited_off_target",
+        "gt_bbox_iou": 0.0131,
+        "gt_mask_iou": 0.0162
+      }
+    ]
+  },
+  {
+    "sample_id": "eb_gen_026_bird__edited",
+    "arm": "A1",
+    "dataset": "EditBench",
+    "category": "generated_base_local_edit",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "pred_verdict": "Fake",
+    "pred_local": "Tampered",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 5,
+    "pim_trigger_counts": {
+      "proactive_investigation": 1
+    },
+    "pim_attribution": {
+      "model_autonomous": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 12,
+          "turn": 3,
+          "model_turn": 3,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "",
+          "trigger_feedback_kinds": [],
+          "trigger": "proactive_investigation",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "proactive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 13,
+          "turn": 3,
+          "evidence_id": "E-917cc47296",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0054,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            true,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "candidate_bboxes": [
+            [
+              63,
+              0,
+              1000,
+              823
+            ],
+            [
+              944,
+              854,
+              1000,
+              991
+            ],
+            [
+              97,
+              312,
+              183,
+              394
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": [
+            "disjoint",
+            "overlap",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                667,
+                379,
+                992,
+                991
+              ],
+              "peak_response": 0.972549,
+              "high_response_pixels_global": 5714,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          63,
+          0,
+          1000,
+          823
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.743842,
+        "trufor_reliability": 0.414349,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "on_gt_edit_region",
+        "gt_bbox_iou": 0.57,
+        "gt_mask_iou": 0.5095
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          944,
+          854,
+          1000,
+          991
+        ],
+        "sources": [
+          "pim",
+          "trufor"
+        ],
+        "trufor_response": 0.814541,
+        "trufor_reliability": 0.63522,
+        "pim_response": 0.806355,
+        "strong": true,
+        "same_region_support": true,
+        "overlap": {
+          "bbox_normalized_1000": [
+            946,
+            856,
+            992,
+            991
+          ],
+          "area_fraction": 0.005239,
+          "high_response_pixels": 5493,
+          "mask_iou": 0.826015,
+          "overlap_fraction_of_trufor": 0.83026,
+          "overlap_fraction_of_pim": 0.993848,
+          "trufor_reliability_mean": 0.623027,
+          "trufor_reliability_source": "trufor",
+          "spatial_relation": "overlap",
+          "relation_type": "overlap",
+          "mask_basis": "actual_response_mask",
+          "trufor_covered_by_pim": 0.83026,
+          "pim_covered_by_trufor": 0.993848,
+          "intersection_pixels": 5493,
+          "intersection_area_fraction": 0.005239,
+          "pim_in_trufor_mask": {
+            "mean_response": 0.715992,
+            "peak_response": 0.972549,
+            "high_response_fraction": 0.83026,
+            "high_response_pixels": 5493,
+            "area_pixels": 6616,
+            "region_basis": "actual_trufor_candidate_mask",
+            "trufor_reliability_mean": 0.63522,
+            "trufor_reliability_source": "trufor"
+          },
+          "trufor_in_pim_mask": {
+            "mean_response": 0.850353,
+            "peak_response": 0.971427,
+            "high_response_fraction": 0.993848,
+            "high_response_pixels": 5493,
+            "area_pixels": 5527,
+            "region_basis": "actual_pim_candidate_mask",
+            "reliability_mean": 0.622742,
+            "reliability_source": "trufor"
+          },
+          "bbox_response_stats": {
+            "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+            "pim_in_trufor_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                967,
+                875,
+                1024,
+                1015
+              ],
+              "mean_response": 0.616284,
+              "peak_response": 0.972549,
+              "high_response_fraction": 0.692607,
+              "high_response_pixels": 5527,
+              "area_pixels": 7980,
+              "bbox_normalized_1000": [
+                944,
+                854,
+                1000,
+                991
+              ]
+            },
+            "trufor_in_pim_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                969,
+                877,
+                1016,
+                1015
+              ],
+              "mean_response": 0.808051,
+              "peak_response": 0.971427,
+              "high_response_fraction": 0.936941,
+              "high_response_pixels": 6077,
+              "area_pixels": 6486,
+              "reliability_mean": 0.631488,
+              "reliability_source": "trufor",
+              "bbox_normalized_1000": [
+                946,
+                856,
+                992,
+                991
+              ]
+            }
+          },
+          "merged_by_existing_rule": true
+        },
+        "adopted_strict": true,
+        "region_class": "edited_off_target",
+        "gt_bbox_iou": 0.0,
+        "gt_mask_iou": 0.0
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          97,
+          312,
+          183,
+          394
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.524494,
+        "trufor_reliability": 0.635708,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "edited_off_target",
+        "gt_bbox_iou": 0.0131,
+        "gt_mask_iou": 0.0162
+      }
+    ]
+  },
+  {
+    "sample_id": "eb_gen_024_cat__edited",
+    "arm": "A0",
+    "dataset": "EditBench",
+    "category": "generated_base_local_edit",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "pred_verdict": "Fake",
+    "pred_local": "Uncertain",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 6,
+    "pim_trigger_counts": {
+      "last_check_retest": 1
+    },
+    "pim_attribution": {
+      "review_triggered": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 17,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像整体风格高度统一、色彩饱和度高、细节过于平滑，符合AI生成图像的常见特征。猫的毛发边缘在部分区域（如右下角猫的尾巴）有轻微涂抹感，蛋糕装饰物颜色过于鲜艳且形状略显重复，背景波点图案在边缘处有轻微重复或拉伸感，右下角有“Imagen”水印。\nSuspected Anomalies: 猫的毛发边缘在部分区域（如右下角猫的尾巴）有轻微涂抹感，蛋糕装饰物颜色过于鲜艳且形状略显重复，背景波点图案在边缘处有轻微重复或拉伸感，右下角有“Imagen”水印。\nTool Target & Hypothesis: <call_pim></call_pim> —— 调用 pim 工具以获取其局部编辑异常图，因为 TruFor 已提供局部编辑候选，但其可靠性中等，需要 PIM 的独立证据来确认是否存在局部编辑。",
+          "trigger_feedback_kinds": [
+            "last_check_closing_consistency"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 18,
+          "turn": 5,
+          "evidence_id": "E-8aad6de6aa",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0165,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "candidate_bboxes": [
+            [
+              17,
+              0,
+              973,
+              670
+            ],
+            [
+              68,
+              513,
+              777,
+              1000
+            ],
+            [
+              333,
+              464,
+              516,
+              676
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": null,
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                490,
+                245,
+                983,
+                990
+              ],
+              "peak_response": 0.929412,
+              "high_response_pixels_global": 17301,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          17,
+          0,
+          973,
+          670
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.79845,
+        "trufor_reliability": 0.435222,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "on_gt_edit_region",
+        "gt_bbox_iou": 0.6443,
+        "gt_mask_iou": 0.5904
+      },
+      {
+        "candidate_id": "c2",
+        "bbox": [
+          68,
+          513,
+          777,
+          1000
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.78848,
+        "trufor_reliability": 0.410832,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "on_gt_edit_region",
+        "gt_bbox_iou": 0.3475,
+        "gt_mask_iou": 0.3993
+      },
+      {
+        "candidate_id": "c3",
+        "bbox": [
+          333,
+          464,
+          516,
+          676
+        ],
+        "sources": [
+          "trufor"
+        ],
+        "trufor_response": 0.762738,
+        "trufor_reliability": 0.44234,
+        "pim_response": null,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": false,
+        "region_class": "edited_off_target",
+        "gt_bbox_iou": 0.0389,
+        "gt_mask_iou": 0.0484
+      }
+    ]
+  },
+  {
+    "sample_id": "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+    "arm": "A1",
+    "dataset": "GenImage",
+    "category": "whole_image_generated",
+    "truth_overall": "Fake",
+    "truth_local": "Not tampered",
+    "pred_verdict": "Fake",
+    "pred_local": "Tampered",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 6,
+    "pim_trigger_counts": {
+      "last_check_retest": 1
+    },
+    "pim_attribution": {
+      "review_triggered": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 18,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "",
+          "trigger_feedback_kinds": [
+            "last_check_closing_gap"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 19,
+          "turn": 5,
+          "evidence_id": "E-9663997160",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.1636,
+          "candidate_count": 1,
+          "candidate_strong_flags": [
+            false
+          ],
+          "candidate_ids": [
+            "c1"
+          ],
+          "candidate_bboxes": [
+            [
+              203,
+              59,
+              820,
+              1000
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": null,
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [
+              "c1"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c1",
+                "spatial_relation": null,
+                "containment": null,
+                "mask_iou": null,
+                "trufor_covered_by_pim": null,
+                "pim_covered_by_trufor": null,
+                "merged_by_existing_rule": null
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                203,
+                59,
+                820,
+                1000
+              ],
+              "peak_response": 0.937255,
+              "high_response_pixels_global": 10722,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          203,
+          59,
+          820,
+          1000
+        ],
+        "sources": [
+          "pim"
+        ],
+        "trufor_response": null,
+        "trufor_reliability": null,
+        "pim_response": 0.837598,
+        "strong": false,
+        "same_region_support": false,
+        "overlap": null,
+        "adopted_strict": true,
+        "region_class": "unedited_no_edit_region",
+        "gt_bbox_iou": null,
+        "gt_mask_iou": null
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__41587__authentic",
+    "arm": "A1",
+    "dataset": "AutoSplice",
+    "category": "real_unedited",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "pred_verdict": "Real",
+    "pred_local": "Not tampered",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 6,
+    "pim_trigger_counts": {
+      "last_check_retest": 1
+    },
+    "pim_attribution": {
+      "review_triggered": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 17,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的汽车，包括黄色出租车、私家车和大型车辆。道路两侧有建筑物和行人，远处可见交通信号灯。整体画面色彩饱和，光线均匀，车辆和背景细节清晰，无明显压缩伪影或异常纹理。\nSuspected Anomalies: 未发现明显的人工编辑痕迹，如添加、删除或替换内容。图像整体呈现自然的街景，无明显生成式AI的特征。\nTool Target & Hypothesis: <call_pim></call_pim> —— 调用局部编辑检测工具，评估图像是否存在局部内容添加、删除或替换，以补充当前未测量的局部问题。",
+          "trigger_feedback_kinds": [
+            "last_check_merged"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 18,
+          "turn": 5,
+          "evidence_id": "E-b97166161a",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0,
+          "candidate_count": 0,
+          "candidate_strong_flags": null,
+          "candidate_ids": [],
+          "candidate_bboxes": [],
+          "requested_region": null,
+          "candidate_spatial_relation_types": null,
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": null,
+              "peak_response": 0.243137,
+              "high_response_pixels_global": 0,
+              "has_high_response": false
+            }
+          }
+        }
+      }
+    ],
+    "candidates": []
+  },
+  {
+    "sample_id": "autosplice__41587__edited",
+    "arm": "A1",
+    "dataset": "AutoSplice",
+    "category": "real_base_local_edit",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "pred_verdict": "Fake",
+    "pred_local": "Tampered",
+    "order": [
+      "probe",
+      "trufor",
+      "pim"
+    ],
+    "turns": 5,
+    "pim_trigger_counts": {
+      "post_verdict_autonomous": 1
+    },
+    "pim_attribution": {
+      "model_autonomous": 1
+    },
+    "pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            742,
+            0,
+            1000,
+            193
+          ],
+          "planning_excerpt": "Suspected Region: [742, 0, 1000, 193]\nVisual Observation: 在图像左上角区域（[742, 0, 1000, 193]），可见一辆黄色出租车的局部，其车顶和前挡风玻璃区域在 TruFor 异常图中呈现高响应（红色），可靠性图显示该区域可靠性较高（红色）。原图中该区域为正常车辆外观，无明显添加、删除或替换痕迹。\nSuspected Anomalies: 该区域高响应可能源于图像压缩或光照反射，而非局部编辑。原图中无可见水印、logo、时间戳、边框或文字能解释该热区位置和形状。\nTool Target & Hypothesis: <call_pim>[742, 0, 1000, 193]</call_pim> —— 调用 PIM 工具，以获取该区域的异常热图，验证 TruFor 的高响应是否由局部编辑引起，或是否可由自然结构解释。",
+          "trigger_feedback_kinds": [],
+          "trigger": "post_verdict_autonomous",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "post_verdict_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-3ef1208199",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0468,
+          "candidate_count": 1,
+          "candidate_strong_flags": [
+            true
+          ],
+          "candidate_ids": [
+            "c1"
+          ],
+          "candidate_bboxes": [
+            [
+              680,
+              0,
+              1000,
+              193
+            ]
+          ],
+          "requested_region": [
+            742,
+            0,
+            1000,
+            193
+          ],
+          "candidate_spatial_relation_types": [
+            "overlap"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                742,
+                0,
+                1000,
+                193
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.742166,
+              "peak_response": 0.996078,
+              "high_response_fraction": 0.79511,
+              "high_response_pixels": 4618,
+              "region_basis": "bbox",
+              "mask_relation_available": true,
+              "spatial_relation": "overlap",
+              "relation_type": "overlap",
+              "containment": null,
+              "mask_iou": 0.621847,
+              "trufor_covered_by_pim": 0.898768,
+              "pim_covered_by_trufor": 0.668682,
+              "merged_by_existing_rule": true,
+              "merged_candidate_id": "c1",
+              "actual_mask_response": {
+                "mean_response": 0.831014,
+                "peak_response": 0.996078,
+                "high_response_fraction": 0.898768,
+                "high_response_pixels": 3649,
+                "area_pixels": 4060,
+                "region_basis": "actual_trufor_candidate_mask",
+                "trufor_reliability_mean": 0.776509,
+                "trufor_reliability_source": "trufor"
+              },
+              "actual_mask_response_key": "pim_in_trufor_mask",
+              "bbox_response_stats": {
+                "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+                "pim_in_trufor_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    190,
+                    0,
+                    256,
+                    88
+                  ],
+                  "mean_response": 0.742166,
+                  "peak_response": 0.996078,
+                  "high_response_fraction": 0.79511,
+                  "high_response_pixels": 4618,
+                  "area_pixels": 5808,
+                  "bbox_normalized_1000": [
+                    742,
+                    0,
+                    1000,
+                    193
+                  ]
+                },
+                "trufor_in_pim_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    174,
+                    3,
+                    256,
+                    87
+                  ],
+                  "mean_response": 0.580035,
+                  "peak_response": 0.995274,
+                  "high_response_fraction": 0.583333,
+                  "high_response_pixels": 4018,
+                  "area_pixels": 6888,
+                  "reliability_mean": 0.802554,
+                  "reliability_source": "trufor",
+                  "bbox_normalized_1000": [
+                    680,
+                    7,
+                    1000,
+                    191
+                  ]
+                }
+              },
+              "spatial_relations": [
+                {
+                  "relation_id": "xrel-c1-c1",
+                  "spatial_relation": "overlap",
+                  "relation_type": "overlap",
+                  "containment": null,
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.621847,
+                  "trufor_covered_by_pim": 0.898768,
+                  "pim_covered_by_trufor": 0.668682,
+                  "merged_by_existing_rule": true,
+                  "merged_candidate_id": "c1",
+                  "peer_candidate_id": "c1",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-3ef1208199",
+                  "evidence_id": "E-e27a347568"
+                }
+              ],
+              "same_region_support": true,
+              "same_region_support_basis": "same-region merged candidate (mask IoU=0.6218)"
+            },
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                680,
+                7,
+                1000,
+                191
+              ],
+              "peak_response": 0.996078,
+              "high_response_pixels_global": 5457,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox": [
+          680,
+          0,
+          1000,
+          193
+        ],
+        "sources": [
+          "pim",
+          "trufor"
+        ],
+        "trufor_response": 0.876776,
+        "trufor_reliability": 0.776509,
+        "pim_response": 0.84917,
+        "strong": true,
+        "same_region_support": true,
+        "overlap": {
+          "bbox_normalized_1000": [
+            742,
+            26,
+            1000,
+            191
+          ],
+          "area_fraction": 0.031327,
+          "high_response_pixels": 3649,
+          "mask_iou": 0.621847,
+          "overlap_fraction_of_trufor": 0.898768,
+          "overlap_fraction_of_pim": 0.668682,
+          "trufor_reliability_mean": 0.785082,
+          "trufor_reliability_source": "trufor",
+          "spatial_relation": "overlap",
+          "relation_type": "overlap",
+          "mask_basis": "actual_response_mask",
+          "trufor_covered_by_pim": 0.898768,
+          "pim_covered_by_trufor": 0.668682,
+          "intersection_pixels": 3649,
+          "intersection_area_fraction": 0.031327,
+          "pim_in_trufor_mask": {
+            "mean_response": 0.831014,
+            "peak_response": 0.996078,
+            "high_response_fraction": 0.898768,
+            "high_response_pixels": 3649,
+            "area_pixels": 4060,
+            "region_basis": "actual_trufor_candidate_mask",
+            "trufor_reliability_mean": 0.776509,
+            "trufor_reliability_source": "trufor"
+          },
+          "trufor_in_pim_mask": {
+            "mean_response": 0.655453,
+            "peak_response": 0.995274,
+            "high_response_fraction": 0.668682,
+            "high_response_pixels": 3649,
+            "area_pixels": 5457,
+            "region_basis": "actual_pim_candidate_mask",
+            "reliability_mean": 0.796516,
+            "reliability_source": "trufor"
+          },
+          "bbox_response_stats": {
+            "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+            "pim_in_trufor_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                190,
+                0,
+                256,
+                88
+              ],
+              "mean_response": 0.742166,
+              "peak_response": 0.996078,
+              "high_response_fraction": 0.79511,
+              "high_response_pixels": 4618,
+              "area_pixels": 5808,
+              "bbox_normalized_1000": [
+                742,
+                0,
+                1000,
+                193
+              ]
+            },
+            "trufor_in_pim_bbox": {
+              "region_basis": "bbox",
+              "bbox_pixels": [
+                174,
+                3,
+                256,
+                87
+              ],
+              "mean_response": 0.580035,
+              "peak_response": 0.995274,
+              "high_response_fraction": 0.583333,
+              "high_response_pixels": 4018,
+              "area_pixels": 6888,
+              "reliability_mean": 0.802554,
+              "reliability_source": "trufor",
+              "bbox_normalized_1000": [
+                680,
+                7,
+                1000,
+                191
+              ]
+            }
+          },
+          "merged_by_existing_rule": true
+        },
+        "adopted_strict": true,
+        "region_class": "on_gt_edit_region",
+        "gt_bbox_iou": 0.6013,
+        "gt_mask_iou": 0.5346
+      }
+    ]
+  }
+]

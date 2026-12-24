@@ -227,13 +227,11 @@ def compute_metrics(
         if edited:
             if pl == "Tampered":
                 tp += 1
-            elif pl == "Uncertain":
-                pass  # counted as abstain/fn below
-            elif pl == "Not tampered":
-                fn += 1
-            elif pl == SYSTEM_FAILURE:
-                pass
             else:
+                # FN = every edited image not detected Tampered (explicit
+                # wrong label, active Uncertain, or system failure).  The
+                # latter two remain separately counted below; recall/F1 use
+                # edited_n as denominator so failures never drop out.
                 fn += 1
         else:
             if pl == "Tampered":
@@ -300,6 +298,7 @@ def compute_metrics(
         "local_tp": tp,
         "local_fp": fp,
         "local_fn": fn,
+        "local_explicit_wrong_n": max(0, fn - local_uncertain - local_system_failure),
         "local_tn": tn,
         "local_uncertain": local_uncertain,
         "local_abstain_rate": _rate(local_uncertain, n),

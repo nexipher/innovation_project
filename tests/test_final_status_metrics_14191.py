@@ -312,7 +312,7 @@ def test_dual_metrics_raw_vs_formally_valid():
     assert valid["overall_abstain"] == 1  # active Uncertain stays in denominator
     assert valid["overall_system_failure"] == 2  # rejected + format failure
     assert valid["local_tp"] == 1 and valid["local_fp"] == 0
-    assert valid["local_fn"] == 1
+    assert valid["local_fn"] == 3  # all edited non-TP: wrong + abstain + failure
     assert valid["local_tn"] == 1
     assert valid["local_precision"] == 1.0
     assert valid["local_recall"] == 0.25  # failures/abstain not omitted
