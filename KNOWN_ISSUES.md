@@ -1848,3 +1848,34 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 3. **[N] 是否继续训练需依正式评测决定（BA-12）**：先 §14.198 回归 → §14.199 260 图与版本确定 → 视结果决定是否校准/偏好/SFT → §14.200 约2000图；任何训练/阈值/融合/提示调整须冻结前完成并独立留出验证。
 4. **[N] 第四位专家、DTD、CAT-Net 等候选未接入（BB-6/BA-9；P-25）**：当前注册工具池仅 probe/trufor/pim；CAT-Net 历史仅补双专家均漏1例且未过完整回归，DTD/第四专家仅候选，本轮不接入；后续需独立收益/成本/域覆盖证据。
 5. **[N] 后续鉴伪策略优化（§14.197 登记，不执行）**：优先替换冲突提示、明确图级分数/区域响应/可靠性职责、校准强证据 vs 视觉、改善 PIM 自主价值与合理弃权，保留 MLLM 自主与最终决策；不在控制器硬编码新阈值/融合公式/标签规则。
+
+---
+
+## BD. §14.197 TruFor 证据语义与采纳方式调整后的新发现与问题清单（2026-12-24，分支 `codex/trufor-evidence-adoption`，未合并 main）
+
+> 保留 §AR–§BC 全部历史编号与结论。本轮仅代表样本验证（原16 + 跨域12）；以下按验证层级区分：**[U]** 单测、**[R]** 离线/真实流程渲染回放、**[M]** 代表样本真实模型运行、**[P]** 部分改善/边界、**[N]** 未解决。完整证据见 `sft_data/trufor_evidence_adoption_14197_20261224/REPORT_14197.md`、`analysis/`、`change_summary.md`。
+
+### BD.1 本轮已实施并验证的工程/语义修改（不改变控制器裁决规则）
+- **[U][R] 三指标职责统一（新；原 BB-7/BC.B 部分）**：`mllm/evidence_semantics.py` + `evidence_tokenizer.trufor_score_band_meaning` 明确图级分数五档方向/不定位/非整图AI概率/不重复计第二专家，区域响应定位，同区可靠性预测质量非篡改概率；fast/deep 均显示 `band_note` 与方向 reading；PIM 明确无图级分/无可靠性/无置信图且 threshold 非图级阈值；响应×可靠性不乘；无新 token 键/无阈值改动。验证：13 项 `tests/test_evidence_semantics_14197.py` + 专项/全量 2206 passed, 6 skipped。
+- **[U][R] 局部证据采纳/PIM 自主复核/条件化动作提示（新）**：共享 6.1–6.6/7.1–7.3；删除 fast 旧 mid/high-band 内容变化硬门槛与 deep 强制 verdict 并存表达；deep 三问题段；`_deep_local_evidence_note`/`_fast_local_evidence_note` 仅给候选ID/分档与 token 指针、条件化动作；状态行不复述数值；LAST CHECK strong 非必要/高响应中低可靠可用。实际渲染验证：真实 d079 缓存 token 经 model_visible/build_messages；实际控制器 fast/deep 轮次；deep 返回提示 1673.9→459.0 chars、PIM 2159→619.5、状态提示1083→946；fast 返回414→214、状态898→815。
+- **[M][P] 强证据采纳/定位改善（代表样本）**：跨域12强 onGT 采纳 0/6→5/6：11875088（Not tampered→Tampered hit）、81a9（→Tampered hit）、3ec3（→Tampered hit）、3c8f（→Tampered hit）；d079（→Uncertain + 命中引用，仍非 Tampered）；16图 0824真图FP修正、026_bird定位命中；快判跨域 3c8f/9160修正（9→11/12，真实4/4无FP）。**不等于整体解决**：见下。
+- **[M][P] 快判当前基线代表样本验证（原 BA-2 部分）**：16图 A0/A1均16/16、11单专家正确、PIM1→0、retries32→30；跨域 A0→A1 9→11/12、调用24→22、PIM2→0。**完整60/80快判仍待§14.198**；旧 format_retries 模式（首轮缺 planning/reasoning 包装）仍在两臂出现，非本轮引入。
+
+### BD.2 本轮发现/仍开放问题（关联旧编号）
+- **BD-1（高，工程/校验边界；关联 §14.177 same-region validator、BC.A2）**：B1 `51724_authentic` 模型纠正文本同时含“同区可靠性”（字段措辞）与“PIM 未在该区域提供佐证…不能否定 TruFor”，既有 `_same_region_citation_findings` 将“同区”+双专家名+支持Tampered 同窗口判 defect，纠正两次复述后 `correction_evidence_reference_failed`，formal 记为系统失败（raw仍 Fake/Tampered 错误）。本轮未改校验以保持要求；需后续将字段术语“同区可靠性”与同区联合支持声明区分/完善否定窗口，并加回归；在此之前正式报告同时列 raw/valid。
+- **BD-2（高，模型校准/策略；关联 BA-8/BB-9/BC.B2）**：强证据仍可能被自然视觉否决——d079 strong .943/.936 onGT 仅从 Not tampered 改善为 Uncertain（引用命中），reasoning 仍称“毛绒质感自然/无具体自然结构解释”；9160 非强 .860/.468 仍 Real/Not tampered（称自然面部/压缩）；b2ca(.848/.355)、7f161(.630/.468) 仍拒；024 cat edited B1 变为 Not tampered（16图漏检增加）。需提示/SFT/校准进一步解决，不能用控制器标签规则替代。
+- **BD-3（高，模型过采纳/真实图误报；关联 BA-8/BB-9/BC.B1/BC.B5）**：新提示对高响应+中低可靠更开放后出现过度采纳——跨域 9b01（FFHQ真实，c1 .827/.535 非强）→ Fake/Tampered 新真实FP；16图 3aac（真实，c1 .820/.463 非强）→ Fake/Tampered 新FP；303 Midjourney 生成未编辑（c1中等/很低可靠，PIM .749 同区）→ Fake/Tampered 新FP；51724_authentic/836 误报仍在（raw）。B1 还出现逻辑错误（303 将“local Tampered→overall Fake”反写为“overall Fake→local必须Tampered”）。需在§14.198重点监测真实图误报与局部FP。
+- **BD-4（中，弃权/真实图稳健性；关联 BA-11/BC.B6）**：真实未编辑对照 1feeab、ba155 由 B0 正确 Not tampered 转为 Uncertain；1feeab LAST CHECK 调用 PIM（自有 .816 与 TruFor disjoint）无新增FP但失去正确排除；全28例 unedited 局部 TN 7→4、abstain 2→3、FP3→4(valid)。需区分“合理谨慎”与“过度弃权/成本增加”，建议与 §14.198 的本地Precision/Recall/弃权率一起评判。
+- **BD-5（中，中低可靠真命中利用不足；关联 BB-7/BB-10/BC.B4）**：b2ca、7f161 高响应中低可靠真命中仍未采纳，024 cat edited 被拒；而 high-response/lower-rel 候选采纳率 8/16→4/15（正确采纳4→1，新增错误采纳 9b01/3aac 等）。提示中“可支持 Tampered”尚未转化为稳定、可校准的取舍；不建议把响应×可靠性或新阈值写死。
+- **BD-6（中，PIM自主复核收益未证实；关联 BA-3/BB-11/BB-13/BC.C3）**：16图 B0 PIM 调用2（67476 post_auto、026_bird proactive）→B1 2（51724_auth proactive、303 post_auto）；新增2无明确正确收益（51724_auth无自有响应且系统失败、303误报），移除2无损；跨域 B1 1feeab last_check PIM disjoint→Uncertain，无正确收益。PIM 调用次数不衡量成功；后续需评估“解决具体疑点”的净收益，历史缓存不可见原则保持。
+- **BD-7（中，提示单源/旧兼容；关联 BA-4/BA-5/BA-6/BC.A4）**：本轮消除 evidence 语义主要重复/冲突并抽出共享模块；但 `mllm/legacy_fast_policy.py` 仍保留历史 FAST_REAL/FAST_RULE10_11 死常量、`state_machine/candidate_policy.py` 与 prompt 仍有少量重复，`message_builder.py` 中旧 `SYSTEM_PROMPT/TOOL_ACTIONS` 等历史兼容未清理；旧 `coverage_check/verdict_validation` 等兼容字段仍未收口。后续独立清理，不与策略实验混做。
+- **BD-8（中，评测与可比性；关联 BA-7/BC.A8）**：16/跨域12为历史/定向样本，单次 greedy 运行，分层样本小；B1 16图有1例 formal系统失败、2次截断；raw/valid 双口径须并列，不将 51724_authentic 系统失败混入主动弃权。跨域12不作为泛化成绩。完整60/80须在§14.198配对验证。
+- **BD-9（低/长期；关联 BB-6/BB-8/BA-12/BC.D/E）**：跨域专家域能力（OpenForensics 3例中 9160 仍漏；TruFor strong 检测在文档/人脸提升但 9b01真图受自然结构响应）、数据集独立性、SFT/第四专家/新260/2000计划均未变，继续按原编号跟踪。
+
+### BD.3 当前仍需处理的完整优先事项（合并 BC 后）
+- **A 控制器/工程优先**：BD-1 same-region 字段措辞+否定窗口校验边界；BA-1/BB-1/BB-3 未测负向与虚构预算限制（仍未修）；BA-2 完整60/80快判回归（代表样本已完成）；BA-3/BB-5 PIM候选语义/投递；BA-4 旧提示常量/单源清理；BA-5/6 旧兼容/最终快照整理；BD-7。
+- **B 证据采纳/弃权（下一阶段重点）**：BD-2 强证据仍被视觉否决（d079/118750 中 d079 部分）；BD-3 高响应中低可靠过采纳/真实图新误报（9b01/3aac/303/836/51724_auth）；BD-4 真实图弃权；BD-5 中低可靠真命中未用；BB-7/BB-9/BB-10；BC.B 全部保留。
+- **C 主动调查/融合**：BD-6 PIM 自主复核净收益（新增/移除样本见报告）；首裁前调查/LAST CHECK 依赖（A1 LAST CHECK 反馈等）；同区双专家非独立/过度采纳（BB-12）；BC.C 全部保留。
+- **D 数据/泛化**：BD-8 小样本/定向案例/raw-valid/截断/系统失败口径；BB-6 跨域专家弱项；BB-8 既有开发集复用、260/2000隔离；BC.D 全部保留。
+- **E 训练/实验**：SFT继续暂缓；LoRA无当前增益证据；§14.198 完整60/80回归 → §14.199 260图 → §14.200 约2000图；新专家候选不接入；BC.E 全部保留。
+- **§14.197 结论**：保留实验分支修改并进入 §14.198 完整配对回归（不合并main、不定版）；若完整回归真实图误报/局部F1明确恶化则回退/再校准；本轮不做第二轮提示词调整。

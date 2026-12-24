@@ -1084,3 +1084,30 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
 - 运行时差异仅 §14.188/§14.189/§14.191+hotfix2 的工程修复；`message_builder.py`/`legacy_fast_policy.py`/`config.py`/`candidate_policy.py`/`evidence_tokenizer.py`/`spatial_relations.py`/experts/`main.py` 与 main 一致；无 §14.190/未采纳策略污染。
 - 合并前后全量 pytest 各 2193 passed/6 skipped；专项 158 passed；离线回放只读且 errors0；合并后运行时树未变。
 - 控制器仍存在上述明确边界，尤其 BA-1/BB-1 校验漏洞与 fast 未实测属于下一阶段优先工程/回归事项；不能因合并基线将这些问题标为已解决。
+
+---
+
+## 20. §14.197 TruFor 证据语义与采纳方式调整后的控制器状态（2026-12-24，分支 `codex/trufor-evidence-adoption`，未合并 main）
+
+> 本节补充 §14.197 对控制器模型可见文本/证据投递的改动与边界；不重写 §1–§19 原问题定义/编号。运行时基于 `baseline-14.196`（`e2ee3d4f`），实验提交 `d8599964` + `fca1e19e`；未改任何控制器阈值/验证/采纳/预算逻辑。
+
+### 20.1 本轮控制器/提示层实际改动与验证
+| 项 | 处理 | 代码位置 | 验证 | 剩余边界 |
+|---|---|---|---|---|
+| 三指标职责共享语义 | 新增共享模块，注入 fast/deep prompt | `mllm/evidence_semantics.py`；`mllm/message_builder.py::build_forensic_prompt` | 13 tests、专项/全量2206 passed；真实 d079 缓存 token→model_visible→build_messages 渲染 | 模型校准仍不稳定（见下）；共享文本约+5.4k fast/+1.3k deep 系统提示，靠删旧重复抵消 |
+| TruFor/PIM token 正文与分档 | fast/deep 均暴露五档方向，PIM 无分/无可靠声明，候选 note/artifact reliability 语义更正，局部 token 键顺序整理（视觉附件不变） | `state_machine/evidence_tokenizer.py::trufor_score_band_meaning/model_visible/local_candidate_pack` | test_evidence_tokenizer 等；实际 A0/A1 fast trace 显示 A1 `band_note`/五档方向，A0 无 | 无新 token 键；`band_note` 为既有键扩展至 fast；读取可靠性低不自动无效仍可能被模型过度应用 |
+| 局部返回/状态提示去重与条件化动作 | 删除 `本轮必须在verdict…`强制语句，改 `CONDITIONAL_ACTION_CN`；返回提示只给候选ID/分档与 token 指针；状态行不再复述数值；LAST CHECK strong 文案对齐 | `controller.py::_fast_local_evidence_note/_deep_local_evidence_note/_state_line/_state_note`、`_local_closing_retest_note`、LAST CHECK local feedback | `test_deep_local_hint/test_fast_real_guard/test_controller_v3/test_unified_investigation_state_14188` 等；运行时 deep TruFor hint 1673.9→459、PIM 2159→619.5、状态1083→946 chars；fast hint414→214、状态898→815 | fast note 自有候选归属变化可能影响 trace 元数据（仅文本/审计字段，无标签逻辑）；_state_line 数值去重依赖上方 token，若调用方裁剪 token 需保留 token |
+| 共享候选策略文字 | 压缩并统一 strong 非必要/高响应中低可靠可用/同区非证明/水印作用域 | `state_machine/candidate_policy.py` | `test_evidence_semantics_14197`、`test_deep_review_delivery_14138` 等；阈值函数未改 | 业务话术仍需模型校准；不能凭此宣称强证据采纳问题解决 |
+| fast legacy restore | 仅保留 §14.84 PROBE 工具说明与 raw_band 注记恢复；停止旧 FAST_REAL/RULE10_11 覆盖新共享语义 | `mllm/legacy_fast_policy.py::restore_fast_prompt` | fast prompt hash `bbe0e3e86fce3431`（33,167 chars）；test_legacy_fast_policy 更新 | 历史旧常量仍在文件内；legacy 清理属 BA-4/BD-7 |
+| synthesis prompt | 三指标职责与“不乘/不当独立专家/非强与中低可靠高响应仍可支持”补充 | `mllm/message_builder.py::INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT` | 1,865→1,992 chars；`test_independent_synthesis_14141` pass；B1 synthesis 15/16（1例因系统失败跳过） | 未改 synthesis 输入结构/裁决；报告仍可能在模型错误推理基础上生成 |
+
+### 20.2 §14.197 新发现/仍开放控制器项
+1. **BD-1（高，既有校验器边界，未改）**：B1 `51724_authentic` 中 `same_region_citation` 被“同区可靠性”字段措辞 + “PIM 未在该区域提供佐证…不能否定 TruFor”同窗口触发，纠正重试复述后 `correction_evidence_reference_failed`（formal系统失败，raw仍错误）。位于 `controller.py::_same_region_citation_findings` / `_same_region_claim_text`；本轮按任务要求保留校验/采纳保护未修改；后续需独立修复并补字段术语/否定窗口测试，当前报告 raw/valid 并列。
+2. **BD-2/BD-3（高，模型证据理解/过采纳/视觉否决；提示校准问题）**：跨域118750/81a9/3ec3/3c8f 强证据采纳修正（强 onGT 0/6→5/6），但 d079 仅到 Uncertain（仍称毛绒质感自然/无结构解释）；9160/b2ca/7f161 仍拒绝；9b01 真图高响应中低可靠 c1 .827/.535 过度采纳为 Fake/Tampered；16图 3aac真图 .820/.463 新FP、303生成未编辑新FP、024cat编辑变Not tampered；模型偶发反向逻辑（303 “overall Fake→local Tampered”）。本轮不新增控制器规则/不第二轮提示调整，留待§14.198完整回归判断。
+3. **BD-4/BD-5（中，真实图弃权与中低可靠利用）**：1feeab/ba155 真图转 Uncertain；high-response/lower-rel 采纳率 8/16→4/15、正确采纳4→1；b2ca/7f161 仍拒。提示“可支持”需模型校准/SFT或后续协议调整，不用硬代码替代。
+4. **BD-6（中，PIM 自主复核）**：新增3次 PIM 无明确正确收益、移除2次无损；1feeab LAST CHECK PIM disjoint→Uncertain 无净收益；PIM 历史缓存仍仅离线参考，实际调用/预算事实由 tracker/状态提示保留。
+5. **BD-7/BD-8（中，兼容/评测）**：旧 FAST_REAL 常量、旧 coverage/verdict_validation 字段等未清理；16图 B1 1系统失败/2截断、跨域快深小样本；raw/valid 同分母报告，系统失败不混入主动弃权；完整60/80待§14.198。
+
+### 20.3 §14.197 验收结论
+- 无新增控制器阈值/强制调用/检查项/采纳门/弃权条件/正则/JSON字段/融合公式/轮次；专家/候选/校验/采纳/报告原文保护逻辑不变；全量 pytest 2206 passed/6 skipped。
+- 代表样本上快判跨域9→11/12无新增真实FP；深判强证据采纳/定位显著改善（跨域TP0→4、强onGT5/6、loc_hit0→5），但真实图新FP、弃权、局部F1(16图下降)与既有校验边界表明模型层收益混合；**建议保留分支修改进入§14.198完整60/80配对回归，不合并main/不定版**；若完整回归明显恶化则回退/再校准。

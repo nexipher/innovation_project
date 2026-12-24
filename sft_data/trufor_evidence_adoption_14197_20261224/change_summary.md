@@ -79,7 +79,7 @@
 | 提示 | 修改前 chars / sha16 | 修改后 chars / sha16 | 变化 |
 |---|---|---|---|
 | fast system（probe,trufor,pim） | 27,754 / `7d4bfa117fab7a84` | 33,167 / `bbe0e3e86fce3431` | +5,413 (+19.5%) |
-| deep system（probe,trufor,pim） | 44,569 / `8270f418371e3fea` | 44,833 / `e72b3c49bbfa433f` | +264 (+0.6%) |
+| deep system（probe,trufor,pim） | 44,569 / `8270f418371e3fea` | 45,833 / `9f36f652cdb7e524` | +1,264 (+2.8%) |
 | independent synthesis | 1,865 / `aad42ae1eeb5f3dd` | 1,992 / `476b1bfb677b9414` | +127 (+6.8%) |
 
 - 完整提示前后文本与 unified diff：`prompt_before/`、`prompt_after/`、`prompt_diff/`。
@@ -88,3 +88,14 @@
 ### 3.4 初步验证
 - 新增 `tests/test_evidence_semantics_14197.py`（13 tests，含真实缓存 d079 token 经 `EvidenceTokenizer.model_visible` → `build_messages` 渲染、实际 mock 控制器 fast/deep 一轮工具返回与状态提示验证、无样本/数据集分支扫描）。
 - 全量 `pytest -q`：2206 passed, 6 skipped, 2 warnings（87.19s）。
+
+
+## 四、补充：运行时实际提示/状态消息长度与最终验证
+
+- 实际 trace 消息长度（`analysis/message_lengths.json`；均值 chars）：
+  - fast 16图 A0→A1：TruFor 返回提示 414.2→213.8（−48.4%）；PIM 提示 514(n=1)→无 PIM 调用；状态提示 898.4→815.0（−9.3%）；TruFor token JSON 8395.0→9767.6（+16.4%）；单会话 input tokens 合计 674,509→704,449（+4.4%）。
+  - deep 16图 B0→B1：TruFor 返回提示 1673.9→459.0（−72.6%）；PIM 提示 2159.0→619.5（−71.3%）；状态提示 1083.2→945.9（−12.7%）；TruFor token JSON 11990.7→13197.4（+10.1%）；input tokens 1,092,677→1,096,622（+0.4%）。
+  - 跨域12 快/深同样：fast TruFor 提示416.8→213.7、状态949.5→828.6；deep TruFor提示1774.8→476.5、状态1047.5→947.6、input966,779→797,676（−17.5%）。
+- 系统提示/合成提示尺寸与 hash 见 §3.3（deep 已更新为 45,833 chars/`9f36f652cdb7e524`，含补充三问题段；fast 仍 33,167/`bbe0e3e86fce3431`）。
+- 最终验证：全量 `pytest -q` **2206 passed, 6 skipped, 2 warnings in 87.31s**（`tests/pytest_14197_full.txt`）；8 个运行臂 records 总数与 wall 见 `analysis/run_manifest_summary.json`；28 案例工作台构建 0 missing、JS `node --check` 通过、ZIP SHA 校验通过。
+- 运行中发现的 1 例 formal 系统失败（B1 16图 `51724_authentic`）源于既有 same-region 校验器的“同区可靠性”字段措辞+否定句窗口边界；已记录 KNOWN_ISSUES BD-1，本轮未修改校验/采纳逻辑，raw/valid 并列报告。
