@@ -72,6 +72,7 @@ from utils.certainty import (
     certainty_note,
 )
 from state_machine.evidence_tokenizer import EvidenceTokenizer
+from state_machine.final_status import derive_final_status
 from state_machine.investigation_state import (
     InvestigationStateError,
     InvestigationTracker,
@@ -1809,7 +1810,7 @@ _PIM_NAME = re.compile(r"\bpim\b", re.I)
 _PAIR_NAME = re.compile(r"两位(?:局部)?专家|两个专家|双专家")
 _SAME_REGION_CLAIM = re.compile(
     r"(同区|同一区域|相同区域|同一处|同一部位|一致响应|响应重叠|热区重叠|"
-    r"相互重叠|重叠|共同支持|相互支持|共同验证|"
+    r"相互重叠|重叠|交叠|mask[_ ]?overlap|overlap|共同支持|相互支持|共同验证|"
     r"在.{0,10}区域.{0,16}(?:均|都)|在.{0,10}处.{0,16}(?:均|都))", re.I)
 _NEGATED_SAME_REGION = re.compile(
     r"(不在同一|并非同区|不是同一|不同区域|不同热区|不重叠|无交集|无实际交集|"
@@ -1820,6 +1821,7 @@ _NEGATED_SAME_REGION = re.compile(
     r"不(?:在|是|构成|形成|存在|属于|达到).{0,8}同区|"
     r"无.{0,12}(?:同区交叠|同区重叠|同区支持|交叠|相互印证|互相印证)|"
     r"没有.{0,12}(?:同区交叠|同区重叠|同区支持|交叠|相互印证|互相印证)|"
+    r"(?:不存在|不是|并非|并非存在|没有|未发现).{0,12}(?:交叠|重叠|同区支持|同区)|"
     r"不足以.{0,16}(?:支持|成立|Tampered|编辑|篡改|印证)|"
     r"未.{0,12}支持|无法.{0,12}支持|"
     r"(?:无|没有|未见|缺乏).{0,12}证据.{0,6}支持|"
@@ -1979,6 +1981,35 @@ def _clause_candidate_keys(clause: str, candidates: List[dict]) -> set:
     return keys
 
 
+def _split_top_level_sentences(text: str) -> List[str]:
+    """Split report text at sentence boundaries outside brackets.
+
+    §14.191: a compact parenthetical such as
+    "（TruFor c1 响应0.830，覆盖全图；PIM c2 与之交叠）" is one statement;
+    splitting on the inner semicolon used to detach "与之交叠" from c1 and
+    hide a false spatial-overlap claim.
+    """
+    parts: List[str] = []
+    buf: List[str] = []
+    depth = 0
+    for ch in text or "":
+        if ch in "[（(":
+            depth += 1
+        elif ch in "]）)":
+            depth = max(0, depth - 1)
+        if ch in "。；;\n" and depth == 0:
+            piece = "".join(buf).strip()
+            if piece:
+                parts.append(piece)
+            buf = []
+        else:
+            buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
 def _sentence_links_to_candidate(sentence: str) -> bool:
     if _ANAPHORIC_REGION.search(sentence or ""):
         return True
@@ -2003,8 +2034,7 @@ def _candidate_scoped_windows(text: str, candidate: dict,
     A following/preceding sentence without candidate references is attached
     only when it clearly refers back (anaphora) or makes a generic joint claim.
     """
-    sentences = [part.strip() for part in re.split(
-        r"[。；;\n]", text or "") if part.strip()]
+    sentences = _split_top_level_sentences(text or "")
     if not sentences:
         return []
     candidate_list = [item for item in (all_candidates or [])
@@ -8835,6 +8865,13 @@ class ForensicStateMachine:
                 "truncated_calls": sum(
                     bool(stats.get("truncated")) for stats in inv_gen),
             }
+
+        # §14.191 unified derived closing status: model submission, validation
+        # outcome, formal acceptance and synthesis completion are distinct.
+        # This is deterministic projection of existing provenance; it never
+        # changes verdict, local_manipulation, reason or report.
+        if isinstance(final_verdict, dict):
+            final_verdict["final_status"] = derive_final_status(final_verdict)
 
         # §14.170 read-only investigation-state, abstention-reason and spatial
         # evidence audit.  Built only after the verdict and independent

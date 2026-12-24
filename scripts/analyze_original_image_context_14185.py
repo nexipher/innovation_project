@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from eval200_14142_common import mask_data, regions_iou  # noqa: E402
+from utils.eval_metrics import dual_metrics_from_records  # noqa: E402
 from mllm.initial_context import DEEP_INITIAL_TASK  # noqa: E402
 
 EXP_DEFAULT = ROOT / "sft_data/original_image_context_14185_20261223"
@@ -401,6 +402,20 @@ def _behavior_fields(rec: dict) -> dict:
         "duplicate_call_skips": sum(1 for e in events
                                     if e.get("kind") == "duplicate_call_skipped"),
     }
+
+
+def _dual_metrics_for_present(present, rec_map):
+    """§14.191 raw vs formally-valid detection metrics for this arm."""
+    sample_map = {s["sample_id"]: s for s in present}
+    records = [rec_map[s["sample_id"]] for s in present
+               if s["sample_id"] in rec_map]
+
+    def iou_fn(regions, sample):
+        mask = mask_data(sample)
+        return regions_iou(regions or [], mask) if mask else {}
+
+    return dual_metrics_from_records(
+        records, sample_map, iou_calculator=iou_fn)
 
 
 def _quality_fields(rec: dict, sample: dict) -> dict:
@@ -790,6 +805,7 @@ def _summarize_phase(phase: str, samples: List[dict], arms: List[str],
                 "iou_bbox_mean": _mean(iou_bbox),
                 "iou_mask_mean": _mean(iou_mask),
                 "loc_hit": qcounts["loc_hit"],
+                "dual_metrics": _dual_metrics_for_present(present, rec_map),
             },
             "behavior": {
                 "first_tools": dict(sorted(first_tools.items())),

@@ -1680,3 +1680,15 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - **AX-14（中：真实对照观察）**：真实16图 A1 `candidate_exclusion` 出现同证据但候选清单变化的连续反馈（51724 edited c2/c3→c1），LAST CHECK detail 去重按候选集合变化重触发；若后续统一 ReviewPlanner 可进一步按证据状态/问题根因合并减少轮次（保留现有 trigger/dedup 语义不动）。
 - **AX-15（高：P-02/P-03 自然语言边界/规则拆分）**：新测量状态校验为保守启发式，不能覆盖所有自然语言变体；已明确歧义只审计；后续宜迁移到结构化 claims/状态引用（Prompt 输出或 schema）而非继续扩中文 regex；`coverage` 旧规则拆分与 legacy local_closing 删除在清理阶段完成。
 - **AX-16（下一步建议）**：§14.189 工程/离线/16 图验收完成，未扩 60、未合并 main、未改策略/SFT；建议 review 后先做 AX-10/AX-11 小清理与真实16案例评审，再进入 §14.190 提示词语义统一/重复清理，并持续不把状态/校验修复等同检测收益。
+
+
+### AY. §14.191 A1-Fix 数值归属修复与统一状态/双口径评测（2026-12-24）
+
+- **AY.1 已解决**：
+  - **AY-1**：024 original PROBE 0.7546 被错误绑定到后文候选 c1 的机器根因（整句 `sentence_cands` 回退）已移除；候选上下文顺序继承，显式候选可报错；024 原输出 `misattributed_value` 消失，真实 `same_region_citation`/`evidence_candidate_mismatch` 保留；`probe_07546_no_longer_misattributed`/`trufor_c1_response_clean`/`false_pim_c2_trufor_c1_overlap_still_detected` 全 true。
+  - **AY-2**：同一候选多专家来源归属统一（`field_owners` + `per_source`/`reliability_source`/空间区域统计/`cross_expert_trufor` 等）：PIM/TruFor 各自响应/可靠性不能互借；跨 token 合并候选快照的源字段仅许可真实专家；单专家/多候选/括号/引号/面积/阈值场景通过 16 项新测。
+  - **AY-3**：统一结案状态 `final_status_14191/1`（model_submitted / validation_status / verdict_accepted / failure_reason / failure_category / correction_attempted/adopted / budget_exhausted / synthesis_status / report_generation_failed），只读投影不改 verdict/local/reason/report；覆盖正常接受、主动 Uncertain、格式失败、预算无合法裁决、客观失败、纠正失败、接受但 synthesis 失败。
+  - **AY-4**：双口径评测 `dual_metrics_14191/1`：raw（模型提交标签，保留校验失败诊断）与 formal valid（仅接受裁决计对、主动 Uncertain 分母弃权、失败/格式/运行系统失败分母、synthesis 失败保留检测并单列）；IoU/命中分母为全部 edited 图缺失=0；`analyze_validation_pipeline_14189.py`/`analyze_original_image_context_14185.py` 输出双口径。
+  - **AY-5**：离线验收：1340/3042 回放 0 错误，移除 15 misattributed_value+2 misattributed_field，唯一新增真实 region_citation，无新增合法引用误报；1111 轮 issue_to_pass=2/pass_to_issue=0、threshold 计数不变；A0/A1 16 raw==valid，A2 formal overall 11→10、system failure 1、correct local 3（FP4→3+显式系统失败1）；全量 pytest 2185 passed, 6 skipped, 2 warnings。
+- **AY.2 遗留/风险**：
+  - 历史旧兼容规则、ReviewPlanner/完整 FinalizationSnapshot 等 AX-10/11/12 遗留仍在；本轮不改提示词/候选策略/阈值/专家权重，未跑 60/80/SFT/原200/新260；后续真实60/80性能与采纳问题归 §14.192/§14.193 评估，不得用校验修复替代模型能力结论；`utils/evidence_ledger.py` 仍为启发式文本绑定，新增歧义标记只覆盖多专家同分句无唯一归属情形，不保证自然语言全覆盖。

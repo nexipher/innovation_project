@@ -38,6 +38,10 @@ from state_machine.validation_pipeline import (  # noqa: E402
     evaluate_objective_facts,
     validate_measurement_state,
 )
+from utils.eval_metrics import (  # noqa: E402
+    dual_metrics_from_records,
+    project_prediction,
+)
 from utils.evidence_ledger import Ledger  # noqa: E402
 from utils.parser import Parser  # noqa: E402
 
@@ -535,6 +539,26 @@ def _detection_metrics(records: List[dict], sample_map: dict):
     }
 
 
+def _dual_detection_metrics(records: List[dict], sample_map: dict):
+    """§14.191 raw model-verdict vs formally-valid metrics."""
+    def trace_loader(rec):
+        tp = rec.get("trace_path")
+        if not tp:
+            return {}
+        path = Path(tp)
+        if not path.is_absolute():
+            path = ROOT / path
+        return _load_json(path, {}) or {}
+
+    def iou_fn(regions, sample):
+        mask = mask_data(sample)
+        return regions_iou(regions or [], mask) if mask else {}
+
+    return dual_metrics_from_records(
+        records, sample_map, trace_loader=trace_loader,
+        iou_calculator=iou_fn)
+
+
 def _state_metrics(trace: dict, visible_analysis: dict, offline_obj: dict,
                    report_checks: list, rec: dict):
     meta = trace.get("metadata") or {}
@@ -822,6 +846,7 @@ def analyze_arm(arm: str, out_dir: Path, sample_map: dict):
         synthesis = _synthesis_info(trace, rec)
         cost = _cost_info(out_dir, rec)
         quality = _detection_metrics([rec], sample_map)
+        projection = project_prediction(rec, trace)
         row = {
             "sample_id": sid,
             "arm": arm,
@@ -832,6 +857,11 @@ def analyze_arm(arm: str, out_dir: Path, sample_map: dict):
             "truth_local": sample["local_manipulation"],
             "pred_overall": stored_label,
             "pred_local": stored_local,
+            "raw_overall": projection["raw_overall"],
+            "raw_local": projection["raw_local"],
+            "valid_overall": projection["valid_overall"],
+            "valid_local": projection["valid_local"],
+            "final_status": projection["final_status"],
             "overall_correct": stored_label == sample["label"],
             "overall_abstain": stored_label == "Uncertain",
             "local_correct": stored_local == sample["local_manipulation"],
@@ -882,6 +912,7 @@ def analyze_arm(arm: str, out_dir: Path, sample_map: dict):
         "arm": arm,
         "n": len(rows),
         "detection": _detection_metrics(records, sample_map),
+        "detection_dual": _dual_detection_metrics(records, sample_map),
         "cost": {
             "expert_calls_total": _sum(r["cost"].get("expert_calls") for r in rows),
             "expert_calls_mean": _mean([r["cost"].get("expert_calls") for r in rows]),

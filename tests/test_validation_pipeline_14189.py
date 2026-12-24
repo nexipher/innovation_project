@@ -912,3 +912,57 @@ def test_real_run_false_positive_regressions():
         "该区域响应未达到强候选标准（响应<0.75，可靠性<0.60）。") == []
     assert ledger.findings(
         "PROBE工具返回高置信度AI生成概率（0.9805），支持整体Fake。") == []
+
+
+def test_final_status_projection_is_injected_without_modifying_verdict(tmp_path):
+    """§14.191: unified closing status is derived, never rewrites model fields."""
+    clean = _verdict({
+        "_reasoning": "TruFor 已测量；c1 位于水印，可解释热区。",
+        "verdict": "Real", "local_manipulation": "Not tampered",
+        "suspicious_regions": [], "certainty": "High",
+        "primary_evidence": ["trufor_expert"],
+        "synthesis": "整图真实，局部 c1 水印可解释。",
+        "report": "TruFor 已测量；c1 水印可解释。"})
+    result, _ = _run(
+        tmp_path, [CALL_TRUFOR, clean, "独立生成的综合鉴伪说明。"],
+        last_check=False,
+        experts={"trufor_expert": _Expert("trufor_expert", 0.9,
+                                          with_map=True)})
+    final = result["final_verdict"]
+    assert final["verdict"] == "Real"
+    assert final["local_manipulation"] == "Not tampered"
+    assert final["report"] == "TruFor 已测量；c1 水印可解释。"
+    status = final["final_status"]
+    assert status["schema"] == "final_status_14191/1"
+    assert status["model_submitted"] is True
+    assert status["verdict_accepted"] is True
+    assert status["validation_status"] in ("pass", "pass_after_correction")
+    assert status["failure_category"] == "none"
+    assert status["failure_reason"] is None
+    # The lightweight scripted client has no independent_report interface;
+    # acceptance/detection stay valid and report-generation failure is separate.
+    assert status["synthesis_status"] == "failed"
+    assert status["synthesis_completed"] is False
+    assert status["report_generation_failed"] is True
+
+
+def test_final_status_marks_correction_failure_without_editing_raw(tmp_path):
+    bad = _verdict({
+        "_reasoning": "TruFor 响应 0.99 支持局部编辑。",
+        "verdict": "Fake", "local_manipulation": "Tampered",
+        "suspicious_regions": [], "certainty": "High",
+        "primary_evidence": ["E-fake9999"],
+        "synthesis": "局部编辑成立。", "report": "TruFor 响应 0.99。"})
+    result, _ = _run(tmp_path, [CALL_TRUFOR, bad, bad], last_check=False)
+    final = result["final_verdict"]
+    assert final["verdict"] == "Fake"
+    assert final["local_manipulation"] == "Tampered"
+    assert final["report"] == "TruFor 响应 0.99。"
+    status = final["final_status"]
+    assert status["model_submitted"] is True
+    assert status["verdict_accepted"] is False
+    assert status["validation_status"] == "failed"
+    assert status["failure_category"] in (
+        "correction_failed", "objective_validation_failed")
+    assert status["failure_reason"]
+    assert status["synthesis_status"] == "skipped_invalid_verdict"

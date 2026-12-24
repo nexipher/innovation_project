@@ -3708,3 +3708,31 @@
   - 既有未跟踪 `dataset/benchmark200_v2_preview.zip` 保持不动。
 * **执行结果与验证状态**：26项新测通过；全量 pytest **2157 passed, 6 skipped, 2 warnings in 92.18s**；历史回放 core556 sessions/1382 rounds（通过1190=86.11%；new2/2真实矛盾）与extended1340/3042（通过2499=82.15%；new6/8全部真实矛盾，0合理措辞误报/0不确定），63067_A1/9e37_A2_stale识别，57纠正案例0标签差分；真实16图：overall均13/16，local正确6→9/TP2→6/FP2→3/FN6→2/F1 .333→.706、bbox IoU .225→.416、mask IoU .172→.325；state首次裁决前未测局部10→6、tracker观测32/32准确、measured-but-claims-unmeasured 0、report/tool矛盾0、A1运行期objective issues0；last check checks26→19、merged feedback6→2、retest13→6、expert calls34→32、turns71→66、report静默改写16→0、0纠正/验证失败、synthesis16/16一致；input−7.55%、generated−12.54%、wall−17.07%、吞吐+20.57%、peak mem同。检测损失：51724 authentic Uncertain→Fake/Tampered（新Real FP）、eb024/eb026 original Not→Uncertain；整体/采纳差异不能单独归因§14.189。
 * **置信度或遗留待办（TODO）**：P-02/P-03/P-04/P-07核心已解决；P-06/P-17/P-20/P-21部分解决；残留旧 `_local_closing_gap` 窄regex、`coverage_issues` 混合职责、废弃 `_normalize_measured_tool_status`、legacy兼容字段、inline单次纠正/client重试口径、完整FinalizationSnapshot/ReviewPlanner未做；提示词统一/重复清理（§14.190）、旧halting/死常量、模型证据采纳/视觉/弃权/PIM融合/XY-YX、SFT与快判真实回归未开展。按要求停止在16图等待review，不扩60、不合并main；阶段提交并推送当前分支。
+
+
+### [2026-12-24T10:05:00+08:00] - §14.191 A1-Fix 数值归属修复与统一状态/双口径评测
+
+* **当前操作动作**：在 `codex/deep-a1-validation-fix`（基线 §14.189 `c71881e2`）完成 `utils/evidence_ledger.py` 数值/候选/专家来源绑定修复、统一结案状态投影、双口径评测模块与历史/024 离线验收；未运行 60/80 真实推理/未合并 main/未改策略与提示词。
+* **对应计划锚点**：实现 plan.md 中 §14.191。
+* **核心变更说明**：
+  1. `utils/evidence_ledger.py`：顺序候选上下文（移除整句未来候选回退）；`field_owners` 源级归属（per_source、顶层响应/可靠性、空间关系统计、cross_expert_trufor、region_summary、pim_region_check）与跨 token 合并候选归属字段；括号/方括号感知分句；裸专家数值、带引号整数、`iou` 词边界、`覆盖全图/area` 面积角色、括号列表共享尾随 cue、歧义标记；保留 §14.178-179 阈值机制。
+  2. `state_machine/controller.py`：同区声明识别补充“交叠/overlap”与括号内分号；注入 `final_status` 派生块，不改模型 verdict/local/report/reason；`state_machine/final_status.py` 区分正常接受/主动 Uncertain/格式失败/预算无合法裁决/客观失败/纠正失败/接受但 synthesis 失败。
+  3. 新增 `utils/eval_metrics.py` 双口径（raw model verdict vs system formally valid）与 `scripts/audit_validation_fix_14191.py`；更新 `scripts/analyze_validation_pipeline_14189.py`、`scripts/analyze_original_image_context_14185.py` 输出双口径。
+  4. 新增 28 项测试并完成 024 original、1340/3042 历史回放、1111 轮子集与 A0/A1/A2 16 图统一口径审计；编写 `sft_data/deep_a1_validation_fix_14191_20261224/REPORT_14191.md` 与 `offline_validation.json`。
+* **涉及/修改的文件清单**：
+  - `utils/evidence_ledger.py` (Modified)
+  - `state_machine/controller.py` (Modified)
+  - `state_machine/final_status.py` (Created)
+  - `utils/eval_metrics.py` (Created)
+  - `tests/test_evidence_ledger_binding_14191.py` (Created)
+  - `tests/test_final_status_metrics_14191.py` (Created)
+  - `tests/test_validation_pipeline_14189.py` (Modified)
+  - `scripts/audit_validation_fix_14191.py` (Created)
+  - `scripts/run_a1fix_60_14192.py` (Created)
+  - `scripts/analyze_validation_pipeline_14189.py`, `scripts/analyze_original_image_context_14185.py` (Modified)
+  - `sft_data/deep_a1_validation_fix_14191_20261224/`（REPORT_14191.md、offline_validation.json、offline_replay_14189/、audit_stdout.txt、pytest_full_14191.log）
+  - `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md` (Modified)
+  - 既有未跟踪 `docs/development/12.24.09.17.md`、`dataset/benchmark200_v2_preview.zip` 保持不动
+* **执行结果与验证状态**：024 assertions 全部 true（PROBE 0.7546 不再误归属；TruFor c1 0.830 正确；真实空间错误保留）；历史回放 16 轮/9 会话移除 15 misattributed_value + 2 misattributed_field，唯一新增真实 malformed JSON region_citation，0 新增合法引用误报；1111 轮 pass_to_issue=0/issue_to_pass=2；A2 raw overall 11/16、local precision .4286/FP4 → formal overall 10/16、local precision .50/FP3/system failure1，A0/A1 raw==valid；全量 pytest 2185 passed, 6 skipped, 2 warnings（exit0）。
+* **置信度或遗留待办（TODO）**：A1-Fix 运行时冻结；后续 §14.192/§14.193 真实公平对照待执行；历史旧兼容规则/ReviewPlanner 等遗留未动；不将工程修复等同检测收益。
+---

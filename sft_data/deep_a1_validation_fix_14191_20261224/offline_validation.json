@@ -1,0 +1,844 @@
+{
+  "schema": "offline_validation_14191/1",
+  "case_024_original": {
+    "trace_source": "sft_data/prompt_unification_14190_20261224/real_compare/A2_16/traces/forensic_sft_session_20261224_012026_eb_gen_024_cat__original.json",
+    "report": "整图AI生成嫌疑高（PROBE 0.7546），局部篡改证据强（TruFor c1 响应0.830，覆盖全图；PIM c2 与之交叠），支持整体为AI生成图像且局部被篡改。",
+    "stored_report_eval": {
+      "ledger_defects": [],
+      "region_finding_codes": [
+        "same_region_citation"
+      ],
+      "structured_codes": [
+        "evidence_candidate_mismatch"
+      ],
+      "objective_defect_codes": [
+        "region_citation",
+        "evidence_candidate_mismatch"
+      ]
+    },
+    "original_output_eval": {
+      "ledger_defects": [],
+      "ledger_defect_summary": [],
+      "region_finding_count": 1,
+      "structured_codes": [
+        "evidence_candidate_mismatch"
+      ],
+      "objective_defect_codes": [
+        "region_citation",
+        "evidence_candidate_mismatch"
+      ],
+      "objective_by_category": {
+        "region_spatial": 2
+      }
+    },
+    "assertions": {
+      "probe_07546_no_longer_misattributed": true,
+      "trufor_c1_response_clean": true,
+      "false_pim_c2_trufor_c1_overlap_still_detected": true,
+      "stored_report_numeric_attribution_clean": true
+    },
+    "final_status": {
+      "schema": "final_status_14191/1",
+      "model_submitted": true,
+      "model_verdict_legal": true,
+      "model_active_uncertain": false,
+      "validation_status": "failed",
+      "validation_failed": true,
+      "verdict_accepted": false,
+      "failure_reason": "extra_final_correction_objective_validation_failed",
+      "failure_category": "correction_failed",
+      "correction_attempted": true,
+      "correction_adopted": false,
+      "budget_exhausted": true,
+      "synthesis_status": "skipped_invalid_verdict",
+      "synthesis_completed": false,
+      "report_generation_failed": false
+    }
+  },
+  "historical_replay_diff": {
+    "rounds_old": 3042,
+    "rounds_new": 3042,
+    "keys_equal": true,
+    "changed_rounds_n": 16,
+    "changed_sessions_n": 9,
+    "removed_code_counts": {
+      "misattributed_value": 15,
+      "misattributed_field": 2
+    },
+    "added_code_counts": {
+      "region_citation": 1
+    },
+    "changed_rounds": [
+      {
+        "trace_path": "sft_data/deep_base_14127_20261212/batch2/traces/forensic_sft_session_20261212_212151_eb_gen_016_letter_style_real__original.json",
+        "turn_index": 15,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "issues"
+      },
+      {
+        "trace_path": "sft_data/deep_base_14127_20261212/batch2/traces/forensic_sft_session_20261212_212151_eb_gen_016_letter_style_real__original.json",
+        "turn_index": 17,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "issues"
+      },
+      {
+        "trace_path": "sft_data/deep_base_14129_20261213/E60/batch1/traces/forensic_sft_session_20261213_112405_9e373e39-cf9e-465b-bdca-fa1040c3e7f4.json",
+        "turn_index": 9,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/deep_base_14130_20261214/F60/batch1/traces/forensic_sft_session_20261214_180001_9e373e39-cf9e-465b-bdca-fa1040c3e7f4.json",
+        "turn_index": 9,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/final_validation_budget_14169_20261222/stage1_three_samples/A0/traces/forensic_sft_session_20261222_100301_eb_gen_016_letter_style_real__edited.json",
+        "turn_index": 11,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/final_validation_budget_14169_20261222/stage1_three_samples/A0/traces/forensic_sft_session_20261222_100301_eb_gen_016_letter_style_real__edited.json",
+        "turn_index": 13,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/final_validation_budget_14169_20261222/stage1_three_samples/A1/traces/forensic_sft_session_20261222_100642_eb_gen_016_letter_style_real__edited.json",
+        "turn_index": 11,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/final_validation_budget_14169_20261222/stage1_three_samples/A1/traces/forensic_sft_session_20261222_100642_eb_gen_016_letter_style_real__edited.json",
+        "turn_index": 13,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/inference_acceleration_14166_20261221/A/batch3/traces/forensic_sft_session_20261222_004618_canong3_canonxt_sub_14__spliced.json",
+        "turn_index": 13,
+        "set": "A166_200_deep",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/inference_acceleration_14166_20261221/A/batch3/traces/forensic_sft_session_20261222_004618_canong3_canonxt_sub_14__spliced.json",
+        "turn_index": 16,
+        "set": "A166_200_deep",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/investigation_audit_14170_20261222/supplement_14155/traces/forensic_sft_session_20261219_213248_eb_gen_026_bird__edited.json",
+        "turn_index": 17,
+        "set": "special_history",
+        "removed_codes": [],
+        "added_codes": [
+          "region_citation"
+        ],
+        "old_status": "issues",
+        "new_status": "issues"
+      },
+      {
+        "trace_path": "sft_data/investigation_audit_14170_20261222/supplement_14155/traces/forensic_sft_session_20261219_214844_67476_0.json",
+        "turn_index": 15,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_field",
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "issues"
+      },
+      {
+        "trace_path": "sft_data/investigation_audit_14170_20261222/supplement_14155/traces/forensic_sft_session_20261219_214844_67476_0.json",
+        "turn_index": 17,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_field",
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/investigation_audit_14170_20261222/supplement_14155/traces/forensic_sft_session_20261219_225025_836_sdv5_00039.json",
+        "turn_index": 20,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "issues"
+      },
+      {
+        "trace_path": "sft_data/investigation_audit_14170_20261222/supplement_14155/traces/forensic_sft_session_20261219_225025_836_sdv5_00039.json",
+        "turn_index": 22,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/investigation_audit_14170_20261222/supplement_14155/traces/forensic_sft_session_20261219_225025_836_sdv5_00039.json",
+        "turn_index": 25,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      }
+    ],
+    "new_summary_core": {
+      "sessions_n": 556,
+      "rounds_n": 1382,
+      "valid_rounds_pass_n": 1192,
+      "rounds_with_any_objective_issue_n": 190,
+      "rounds_with_new_detection_n": 2
+    },
+    "new_summary_extended": {
+      "sessions_n": 1340,
+      "rounds_n": 3042,
+      "valid_rounds_pass_n": 2510,
+      "rounds_with_any_objective_issue_n": 532,
+      "rounds_with_new_detection_n": 8
+    },
+    "errors_n": 0
+  },
+  "citation_corpus_1111": {
+    "rounds_n": 1111,
+    "traces_n": 394,
+    "old_code_counts": {
+      "local_judgment_without_measurement": 131,
+      "fabricated_expert_result": 9,
+      "local_measured_claimed_unmeasured": 26,
+      "unsupported_rule_threshold": 2,
+      "misattributed_value": 3,
+      "local_tampered_overall_not_fake": 3,
+      "evidence_source_mismatch": 4,
+      "bbox_candidate_mismatch": 2
+    },
+    "new_code_counts": {
+      "local_judgment_without_measurement": 131,
+      "fabricated_expert_result": 9,
+      "local_measured_claimed_unmeasured": 26,
+      "unsupported_rule_threshold": 2,
+      "misattributed_value": 1,
+      "local_tampered_overall_not_fake": 3,
+      "evidence_source_mismatch": 4,
+      "bbox_candidate_mismatch": 2
+    },
+    "removed_code_counts": {
+      "misattributed_value": 2
+    },
+    "added_code_counts": {},
+    "threshold_added_counts": {},
+    "status_changes": {
+      "pass_to_issue": 0,
+      "issue_to_pass": 2
+    },
+    "added_defect_examples": [],
+    "note": "1111 rounds are an overlapping subset of extended 1340; never add them as independent sessions"
+  },
+  "arms_16_dual_metrics": {
+    "A0_main": {
+      "dual_metrics": {
+        "schema": "dual_metrics_14191/1",
+        "raw_model_verdict": {
+          "source": "raw",
+          "n": 16,
+          "overall_correct": 13,
+          "overall_accuracy": 0.8125,
+          "overall_error": 1,
+          "overall_abstain": 2,
+          "overall_abstain_rate": 0.125,
+          "overall_system_failure": 0,
+          "overall_system_failure_rate": 0.0,
+          "real_n": 4,
+          "real_correct": 2,
+          "real_fp": 1,
+          "real_abstain": 1,
+          "real_system_failure": 0,
+          "local_correct": 6,
+          "local_accuracy": 0.375,
+          "local_precision": 0.5,
+          "local_recall": 0.25,
+          "local_f1": 0.3333,
+          "local_tp": 2,
+          "local_fp": 2,
+          "local_fn": 0,
+          "local_tn": 4,
+          "local_uncertain": 8,
+          "local_abstain_rate": 0.5,
+          "local_system_failure": 0,
+          "local_system_failure_rate": 0.0,
+          "edited_n": 8,
+          "unedited_n": 8,
+          "edited_detection_rate": 0.25,
+          "unedited_fp_rate": 0.25,
+          "edited_abstain": 6,
+          "unedited_abstain": 2,
+          "edited_system_failure": 0,
+          "unedited_system_failure": 0,
+          "loc_hit_n": 2,
+          "loc_hit_rate": 0.25,
+          "loc_bbox_iou_mean": 0.2246,
+          "loc_mask_iou_mean": 0.1721,
+          "loc_iou_denominator_n": 8,
+          "loc_iou_available_n": 8,
+          "both_correct": 6,
+          "both_system_failure": 0
+        },
+        "system_formally_valid": {
+          "source": "valid",
+          "n": 16,
+          "overall_correct": 13,
+          "overall_accuracy": 0.8125,
+          "overall_error": 1,
+          "overall_abstain": 2,
+          "overall_abstain_rate": 0.125,
+          "overall_system_failure": 0,
+          "overall_system_failure_rate": 0.0,
+          "real_n": 4,
+          "real_correct": 2,
+          "real_fp": 1,
+          "real_abstain": 1,
+          "real_system_failure": 0,
+          "local_correct": 6,
+          "local_accuracy": 0.375,
+          "local_precision": 0.5,
+          "local_recall": 0.25,
+          "local_f1": 0.3333,
+          "local_tp": 2,
+          "local_fp": 2,
+          "local_fn": 0,
+          "local_tn": 4,
+          "local_uncertain": 8,
+          "local_abstain_rate": 0.5,
+          "local_system_failure": 0,
+          "local_system_failure_rate": 0.0,
+          "edited_n": 8,
+          "unedited_n": 8,
+          "edited_detection_rate": 0.25,
+          "unedited_fp_rate": 0.25,
+          "edited_abstain": 6,
+          "unedited_abstain": 2,
+          "edited_system_failure": 0,
+          "unedited_system_failure": 0,
+          "loc_hit_n": 2,
+          "loc_hit_rate": 0.25,
+          "loc_bbox_iou_mean": 0.2246,
+          "loc_mask_iou_mean": 0.1721,
+          "loc_iou_denominator_n": 8,
+          "loc_iou_available_n": 8,
+          "both_correct": 6,
+          "both_system_failure": 0
+        },
+        "status_counts": {
+          "n": 16,
+          "accepted": 16,
+          "not_accepted": 0,
+          "model_submitted": 16,
+          "model_active_uncertain": 2,
+          "report_generation_failed": 0,
+          "failure_categories": {
+            "none": 16
+          },
+          "validation_statuses": {
+            "pass": 15,
+            "pass_after_correction": 1
+          },
+          "synthesis_statuses": {
+            "completed": 16
+          }
+        },
+        "definitions": {
+          "denominator": "all sessions in the evaluated set",
+          "raw": "model-submitted parseable labels; validation-failed verdicts stay visible under raw only",
+          "valid": "only system-accepted verdicts can be correct; active Uncertain is abstention; rejected/format/runtime are system failures in the denominator",
+          "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit",
+          "report_failure": "accepted verdict with synthesis failure keeps detection metrics and is counted separately"
+        }
+      },
+      "raw_vs_valid_changed_keys": {},
+      "rejected_samples": [],
+      "n_rejected": 0
+    },
+    "A1_original": {
+      "dual_metrics": {
+        "schema": "dual_metrics_14191/1",
+        "raw_model_verdict": {
+          "source": "raw",
+          "n": 16,
+          "overall_correct": 13,
+          "overall_accuracy": 0.8125,
+          "overall_error": 2,
+          "overall_abstain": 1,
+          "overall_abstain_rate": 0.0625,
+          "overall_system_failure": 0,
+          "overall_system_failure_rate": 0.0,
+          "real_n": 4,
+          "real_correct": 2,
+          "real_fp": 2,
+          "real_abstain": 0,
+          "real_system_failure": 0,
+          "local_correct": 9,
+          "local_accuracy": 0.5625,
+          "local_precision": 0.6667,
+          "local_recall": 0.75,
+          "local_f1": 0.7059,
+          "local_tp": 6,
+          "local_fp": 3,
+          "local_fn": 2,
+          "local_tn": 3,
+          "local_uncertain": 2,
+          "local_abstain_rate": 0.125,
+          "local_system_failure": 0,
+          "local_system_failure_rate": 0.0,
+          "edited_n": 8,
+          "unedited_n": 8,
+          "edited_detection_rate": 0.75,
+          "unedited_fp_rate": 0.375,
+          "edited_abstain": 0,
+          "unedited_abstain": 2,
+          "edited_system_failure": 0,
+          "unedited_system_failure": 0,
+          "loc_hit_n": 4,
+          "loc_hit_rate": 0.5,
+          "loc_bbox_iou_mean": 0.4159,
+          "loc_mask_iou_mean": 0.3251,
+          "loc_iou_denominator_n": 8,
+          "loc_iou_available_n": 8,
+          "both_correct": 9,
+          "both_system_failure": 0
+        },
+        "system_formally_valid": {
+          "source": "valid",
+          "n": 16,
+          "overall_correct": 13,
+          "overall_accuracy": 0.8125,
+          "overall_error": 2,
+          "overall_abstain": 1,
+          "overall_abstain_rate": 0.0625,
+          "overall_system_failure": 0,
+          "overall_system_failure_rate": 0.0,
+          "real_n": 4,
+          "real_correct": 2,
+          "real_fp": 2,
+          "real_abstain": 0,
+          "real_system_failure": 0,
+          "local_correct": 9,
+          "local_accuracy": 0.5625,
+          "local_precision": 0.6667,
+          "local_recall": 0.75,
+          "local_f1": 0.7059,
+          "local_tp": 6,
+          "local_fp": 3,
+          "local_fn": 2,
+          "local_tn": 3,
+          "local_uncertain": 2,
+          "local_abstain_rate": 0.125,
+          "local_system_failure": 0,
+          "local_system_failure_rate": 0.0,
+          "edited_n": 8,
+          "unedited_n": 8,
+          "edited_detection_rate": 0.75,
+          "unedited_fp_rate": 0.375,
+          "edited_abstain": 0,
+          "unedited_abstain": 2,
+          "edited_system_failure": 0,
+          "unedited_system_failure": 0,
+          "loc_hit_n": 4,
+          "loc_hit_rate": 0.5,
+          "loc_bbox_iou_mean": 0.4159,
+          "loc_mask_iou_mean": 0.3251,
+          "loc_iou_denominator_n": 8,
+          "loc_iou_available_n": 8,
+          "both_correct": 9,
+          "both_system_failure": 0
+        },
+        "status_counts": {
+          "n": 16,
+          "accepted": 16,
+          "not_accepted": 0,
+          "model_submitted": 16,
+          "model_active_uncertain": 1,
+          "report_generation_failed": 0,
+          "failure_categories": {
+            "none": 16
+          },
+          "validation_statuses": {
+            "pass": 16
+          },
+          "synthesis_statuses": {
+            "completed": 16
+          }
+        },
+        "definitions": {
+          "denominator": "all sessions in the evaluated set",
+          "raw": "model-submitted parseable labels; validation-failed verdicts stay visible under raw only",
+          "valid": "only system-accepted verdicts can be correct; active Uncertain is abstention; rejected/format/runtime are system failures in the denominator",
+          "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit",
+          "report_failure": "accepted verdict with synthesis failure keeps detection metrics and is counted separately"
+        }
+      },
+      "raw_vs_valid_changed_keys": {},
+      "rejected_samples": [],
+      "n_rejected": 0
+    },
+    "A2_190": {
+      "dual_metrics": {
+        "schema": "dual_metrics_14191/1",
+        "raw_model_verdict": {
+          "source": "raw",
+          "n": 16,
+          "overall_correct": 11,
+          "overall_accuracy": 0.6875,
+          "overall_error": 2,
+          "overall_abstain": 3,
+          "overall_abstain_rate": 0.1875,
+          "overall_system_failure": 0,
+          "overall_system_failure_rate": 0.0,
+          "real_n": 4,
+          "real_correct": 1,
+          "real_fp": 2,
+          "real_abstain": 1,
+          "real_system_failure": 0,
+          "local_correct": 3,
+          "local_accuracy": 0.1875,
+          "local_precision": 0.4286,
+          "local_recall": 0.375,
+          "local_f1": 0.4,
+          "local_tp": 3,
+          "local_fp": 4,
+          "local_fn": 2,
+          "local_tn": 0,
+          "local_uncertain": 7,
+          "local_abstain_rate": 0.4375,
+          "local_system_failure": 0,
+          "local_system_failure_rate": 0.0,
+          "edited_n": 8,
+          "unedited_n": 8,
+          "edited_detection_rate": 0.375,
+          "unedited_fp_rate": 0.5,
+          "edited_abstain": 3,
+          "unedited_abstain": 4,
+          "edited_system_failure": 0,
+          "unedited_system_failure": 0,
+          "loc_hit_n": 2,
+          "loc_hit_rate": 0.25,
+          "loc_bbox_iou_mean": 0.2096,
+          "loc_mask_iou_mean": 0.1753,
+          "loc_iou_denominator_n": 8,
+          "loc_iou_available_n": 8,
+          "both_correct": 3,
+          "both_system_failure": 0
+        },
+        "system_formally_valid": {
+          "source": "valid",
+          "n": 16,
+          "overall_correct": 10,
+          "overall_accuracy": 0.625,
+          "overall_error": 2,
+          "overall_abstain": 3,
+          "overall_abstain_rate": 0.1875,
+          "overall_system_failure": 1,
+          "overall_system_failure_rate": 0.0625,
+          "real_n": 4,
+          "real_correct": 1,
+          "real_fp": 2,
+          "real_abstain": 1,
+          "real_system_failure": 0,
+          "local_correct": 3,
+          "local_accuracy": 0.1875,
+          "local_precision": 0.5,
+          "local_recall": 0.375,
+          "local_f1": 0.4286,
+          "local_tp": 3,
+          "local_fp": 3,
+          "local_fn": 2,
+          "local_tn": 0,
+          "local_uncertain": 7,
+          "local_abstain_rate": 0.4375,
+          "local_system_failure": 1,
+          "local_system_failure_rate": 0.0625,
+          "edited_n": 8,
+          "unedited_n": 8,
+          "edited_detection_rate": 0.375,
+          "unedited_fp_rate": 0.375,
+          "edited_abstain": 3,
+          "unedited_abstain": 4,
+          "edited_system_failure": 0,
+          "unedited_system_failure": 1,
+          "loc_hit_n": 2,
+          "loc_hit_rate": 0.25,
+          "loc_bbox_iou_mean": 0.2096,
+          "loc_mask_iou_mean": 0.1753,
+          "loc_iou_denominator_n": 8,
+          "loc_iou_available_n": 8,
+          "both_correct": 3,
+          "both_system_failure": 1
+        },
+        "status_counts": {
+          "n": 16,
+          "accepted": 15,
+          "not_accepted": 1,
+          "model_submitted": 16,
+          "model_active_uncertain": 3,
+          "report_generation_failed": 0,
+          "failure_categories": {
+            "none": 15,
+            "correction_failed": 1
+          },
+          "validation_statuses": {
+            "pass": 13,
+            "failed": 1,
+            "pass_after_correction": 2
+          },
+          "synthesis_statuses": {
+            "completed": 15,
+            "skipped_invalid_verdict": 1
+          }
+        },
+        "definitions": {
+          "denominator": "all sessions in the evaluated set",
+          "raw": "model-submitted parseable labels; validation-failed verdicts stay visible under raw only",
+          "valid": "only system-accepted verdicts can be correct; active Uncertain is abstention; rejected/format/runtime are system failures in the denominator",
+          "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit",
+          "report_failure": "accepted verdict with synthesis failure keeps detection metrics and is counted separately"
+        }
+      },
+      "raw_vs_valid_changed_keys": {
+        "overall_correct": {
+          "raw": 11,
+          "valid": 10
+        },
+        "overall_accuracy": {
+          "raw": 0.6875,
+          "valid": 0.625
+        },
+        "overall_system_failure": {
+          "raw": 0,
+          "valid": 1
+        },
+        "overall_system_failure_rate": {
+          "raw": 0.0,
+          "valid": 0.0625
+        },
+        "local_precision": {
+          "raw": 0.4286,
+          "valid": 0.5
+        },
+        "local_f1": {
+          "raw": 0.4,
+          "valid": 0.4286
+        },
+        "local_fp": {
+          "raw": 4,
+          "valid": 3
+        },
+        "local_system_failure": {
+          "raw": 0,
+          "valid": 1
+        },
+        "local_system_failure_rate": {
+          "raw": 0.0,
+          "valid": 0.0625
+        },
+        "unedited_fp_rate": {
+          "raw": 0.5,
+          "valid": 0.375
+        },
+        "unedited_system_failure": {
+          "raw": 0,
+          "valid": 1
+        },
+        "both_system_failure": {
+          "raw": 0,
+          "valid": 1
+        }
+      },
+      "rejected_samples": [
+        {
+          "sample_id": "eb_gen_024_cat__original",
+          "recorded_overall": "Fake",
+          "recorded_local": "Tampered",
+          "raw_overall": "Fake",
+          "raw_local": "Tampered",
+          "valid_overall": "SYSTEM_FAILURE",
+          "valid_local": "SYSTEM_FAILURE",
+          "final_status": {
+            "schema": "final_status_14191/1",
+            "model_submitted": true,
+            "model_verdict_legal": true,
+            "model_active_uncertain": false,
+            "validation_status": "failed",
+            "validation_failed": true,
+            "verdict_accepted": false,
+            "failure_reason": "extra_final_correction_objective_validation_failed",
+            "failure_category": "correction_failed",
+            "correction_attempted": true,
+            "correction_adopted": false,
+            "budget_exhausted": true,
+            "synthesis_status": "skipped_invalid_verdict",
+            "synthesis_completed": false,
+            "report_generation_failed": false
+          }
+        }
+      ],
+      "n_rejected": 1
+    },
+    "manifest_n": 16,
+    "note": "A0/A1 all accepted -> raw == valid; A2 024 original is "
+  },
+  "historical_final_status": {
+    "sec14188_per_session_including_focus": {
+      "sessions_n": 568,
+      "sets": {
+        "A0_186_full60": 60,
+        "A1_186_full60": 60,
+        "A166_200_deep": 200,
+        "cross_domain80_deep": 80,
+        "cross_domain80_fast": 80,
+        "fast_history_14133": 60,
+        "special_budget_history": 10,
+        "special_duplicate_history": 11,
+        "focus_63067_A0": 1,
+        "focus_63067_A1": 1,
+        "focus_9e37_A0": 1,
+        "focus_9e37_A1": 1,
+        "focus_63067_A2": 1,
+        "focus_9e37_A2_stale": 1,
+        "focus_9e37_supplement_20261219": 1
+      },
+      "final_verdict_validation_failed_n": 0,
+      "unparsed_verdict_outputs_sessions_n": 0,
+      "legacy_evidence_check_failed_n": 0
+    },
+    "extended1340": {
+      "sessions_n": 1340,
+      "sets": {
+        "A0_186_full60": 60,
+        "A1_186_full60": 60,
+        "A166_200_deep": 200,
+        "cross_domain80_deep": 80,
+        "cross_domain80_fast": 80,
+        "fast_history_14133": 60,
+        "spatial_14175_A0_A3": 54,
+        "special_history": 746
+      },
+      "final_verdict_validation_failed_n": 1,
+      "unparsed_verdict_outputs_sessions_n": 4,
+      "legacy_evidence_check_failed_n": 46
+    },
+    "core556_from_replay_14189_summary": {
+      "sessions_n": 556,
+      "rounds_n": 1382,
+      "sessions_with_any_objective_issue_n": 170,
+      "sessions_with_new_detection_n": 2,
+      "rounds_with_any_objective_issue_n": 190,
+      "rounds_with_new_detection_n": 2,
+      "valid_rounds_pass_n": 1192,
+      "valid_sessions_all_rounds_pass_n": 386,
+      "new_detection_classification": {
+        "true_factual_contradiction": 2
+      },
+      "new_issue_code_counts": {
+        "local_measured_claimed_unmeasured": 2
+      },
+      "old_detection_code_counts": {
+        "coverage:local_manipulation_without_trufor": 117,
+        "coverage:local_uncertain_without_trufor": 257,
+        "local_closing:tampered_without_strong_candidate": 66,
+        "legacy_evidence_ledger": 32,
+        "local_closing:measured_tool_reported_missing": 34,
+        "coverage:overall_not_fake_with_local_tampered": 9,
+        "local_tampered_overall_not_fake": 9,
+        "local_closing:tampered_without_local_region": 7,
+        "legacy_structured_region": 7,
+        "coverage:overall_fake_without_fake_dimension": 57
+      },
+      "new_issue_category_counts": {
+        "measurement_state": 2
+      },
+      "repeated_objective_issue_same_evidence_events": 12,
+      "repeated_objective_issue_any_evidence_events": 21,
+      "sessions_with_repeated_same_evidence_objective_issue": 12,
+      "sessions_new_detection_needs_model_regeneration": 2,
+      "sessions_new_detection_paths": [
+        "sft_data/eval30_standardized_14173_20261222/E_deep/batch1/traces/forensic_sft_session_20261222_234040_779d011aa66b4a08b65e.json",
+        "sft_data/original_image_context_14185_20261223/A1_remaining44/batch2/traces/forensic_sft_session_20261223_221126_63067_0.json"
+      ],
+      "unparsed_verdict_outputs": 6,
+      "mode_counts": {
+        "deep": 1148,
+        "fast": 234
+      },
+      "verdict_counts_sessions": {
+        "Real": 257,
+        "Fake": 253,
+        "Uncertain": 46
+      }
+    },
+    "note": "sec14188 file has 568 rows including 12 focus rows; do not report it as core556. core556 replay = six priority sets + selected special sessions; extended1340 is the unique union. The one stored final_verdict_validation_failed is special_history Glide_D0."
+  }
+}
