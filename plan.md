@@ -12930,3 +12930,27 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **结论与下一步**：定向强证据采纳/定位显著改善，快判跨域正向且无新增真实误报；但真实图新误报（3aac、9b01）、未编辑弃权（1feeab、ba155）、中低可靠真命中未利用、d079未完全采纳、1例既有校验边界表明仍不稳定。**建议保留实验分支修改进入 §14.198 完整60/跨域80配对回归（不合并 main、不定版）**；若完整回归出现真实图误报/局部F1明确恶化则回退/再校准；不自行开展第二轮提示调整，不扩到完整60/80/260/2000，不SFT，不接入新专家。
 - **产物**：`sft_data/trufor_evidence_adoption_14197_20261224/`（`REPORT_14197.md`、`change_summary.md`、`frozen_manifest.json`、`baseline_config.json`、`experiment_config.json`、`prompt_before/after/diff`、`manifests/`、`analysis/`、`review/`、`review_14197.zip` SHA-256 `52a2581dcc58f34ed19a71b3878ccbafbf1b39a28611fbb41b3ac557bae4ec16`、`tests/` 日志）；原始 records/traces 共约168MB 保留本地未入 Git（`analysis/run_manifest_summary.json` 记录哈希/大小/wall/配置）；脚本 `scripts/analyze_trufor_evidence_14197.py`、`scripts/build_workbench_14197.py`、`scripts/collect_message_lengths_14197.py`。
 - **停止点**：完成代码/测试/两阶段代表样本评测/统计/工作台/文档并推送实验分支；未合并 main、未做完整60/80/260/2000、未SFT、未接入新专家、未做第二轮提示调整。
+
+
+#### §14.198 实施结果：原60图与跨域80图完整配对回归（2026-12-25，分支 `codex/trufor-evidence-adoption`，未合并 main）
+
+- **基线与范围**：`baseline-14.196`/`e2ee3d4f`（运行时等价 `7fc5e05b`）；从 `5e81ccbe` 继续，§14.197 运行时/提示 `fca1e19e` 保持不变；未改运行时/提示/模型/专家/阈值/策略，未运行新260/2000、未SFT、未合并main。数据冻结：原60（24 Real/36 Fake，18局部编辑/42未编辑）+跨域80（有效标签76：46编辑/30未编辑；CORD4观察）；合并有效136；140图像与64 mask SHA-256冻结；统一JPEG-q95/匿名路径/缓存/工具池probe/trufor/pim。
+- **复用与运行**：560位置=复用224（§14.197原16+跨12四组112；§14.192 A1Fix60 remaining44 44；§14.193 B1_A1Fix跨域remaining68 68）+新运行336（A0 112/A1 112/B1 112/B0 0）；18个新批次全部completed、0推理失败/0 OOM/0配置漂移；新运行wall合计9954.2s（Stage1 1999.1s、Stage2 1539.5s、Stage3 3675.6s、Stage4 2740.0s）；全部新336轨迹prompt hash/初始请求/输入/模型/后端/缓存核对通过；Stage3首次因批次manifest映射脚本错误在0样本前退出并修复后重跑，无污染。复用等价性：baseline/current提示hash核对，9b9f8227..7fc5e05b仅ledger+10行/analysis eval_metrics；离线回放0变化（1002 post-hotfix重跑/c5f20 post-hotfix实跑）；fresh B0 28条与历史对应28条10字段+首轮raw 0差异。
+- **主要结果（正式valid；括号raw）**：
+  - 原60：fast A0/A1均52/60（86.67%；raw52→54；RealFP3/3；calls98→90，PIM10→0，retries120→90，系统失败2/2）；deep B0→B1总体51→46/60（85.00%→76.67%，raw51→49），局部F1 .7222→.6487，loc_hit11→10/18，bbox .475→.3877，系统失败0→4，synthesis60→56/60。
+  - 跨域80有效76：fast A0/A1均46/76（60.53%；raw46→48；RealFP1→0；calls164→143，PIM23→1，retries150→102，系统失败1→4）；deep B0→B1总体43→39/76（56.58%→51.32%，raw43→40），局部F1 .3572→.4000，loc_hit9→12/46，bbox .1262→.1943，系统失败0→4，synthesis76→72/76；CORD4观察，不计标签。
+  - 合并有效136：fast正式98/136（72.06%）均持平，raw98→102，RealFP4→3，calls262→233，PIM33→1，retries270→192，系统失败3→6，单专家43/40→40/37，高PROBE直接39→40；deep总体94→85（69.12%→62.50%，raw94→89，McNemar p=.0931，CI[-.1357,0]），系统失败0→8（CI[.0219,.0985]排除0），局部F1 .5000→.4949，局部FP5→9，loc_hit20→22/64，强onGT候选采纳15/21→17/19（合并图片率CI跨0，仅cross80图片率CI排除0），synthesis136→128/136，事实引用缺陷样本1→11。
+  - 子集延续性：orig16/跨域12收益未在剩余样本稳定延续；orig remaining44 fast formal持平/raw+2、deep总体38→33/F1 .7369→.6667；cross remaining68 valid64 fast formal37→36/raw37→37、deep总体37→31（Δ-.0938，CI[-.1875,-.0156]排除0）、F1 .4167→.3404、loc_hit9→7、SF0→4。
+- **工程审计（只记录）**：`engineering_issues.csv` 13项，重点：51724 authentic同区引用校验误判（ENG-01，1例B1系统失败）；正式有效系统失败17 arm-sample（ENG-13：A0 3/A1 6/B0 0/B1 8，含primary_evidence_unknown/same_region_citation/misattributed_value/unsupported_rule_threshold/local_measured_claimed_unmeasured/available_tools_claimed_exhausted等）；总体Fake→局部Tampered 8例（ENG-02）；中低可靠错误采纳/强onGT拒绝51（ENG-03）；强证据自然视觉排除7（ENG-04）；快判格式重试A0 278/A1 195 all140（ENG-06）；快判prompt+19.50%（ENG-07）；深判截断all140 14→12未增加（ENG-08复现false）；PIM配对（fast移除33/新增1；deep移除6/新增9；离线潜在仅参考）、PIM token合并候选语义21例及旧兼容遗留（ENG-09/11/12）。
+- **版本建议**：**方案二：快判保留§14.197（A1，附§14.199修复/审计新增校验系统失败与引用边界的冻结门禁），深判回到§14.196（B0）**。详见 `sft_data/trufor_full_regression_14198_20261224/analysis/recommendation.md`；若§14.199无法消除快判新增校验系统失败，则降级方案四（均回§14.196）。安全分离：从baseline-14.196新建分支，保留fast A1路径，deep恢复baseline prompt(8270f418371e3fea)/synthesis(aad42ae1eeb5f3dd)/deep controller/token/LAST CHECK文本，按request_mode隔离evidence_semantics并加双版本hash/轨迹回放门禁；本分支仅研究记录。
+- **产物**：`sft_data/trufor_full_regression_14198_20261224/`（REPORT_14198.md、CURRENT_PROGRESS.md、reuse_audit.json/csv、manifests/、configs/、fast/A0|A1、deep/B0|B1、analysis/全部摘要与CSV、review/index.html+wb_data.js+assets、review_14198.zip SHA-256 `54ed017b5403f40b7928af3a42817d7ec99d4769b672a4ae66a92045a99713c8`、review_14198.zip.sha256）；原始新records/traces与case_features.json保留本地未入Git；工作台Node DOM-stub验证通过（140卡/搜索/全部筛选/894图片引用0缺失）。
+- **停止点**：§14.198完成并推送实验分支；未合并main、未进入§14.199、未运行260/2000、未SFT、未调整提示。下一阶段§14.199。
+
+### 后续计划调整（§14.199–§14.204，仅登记，替代原 §14.199–§14.200 登记；原登记保留上文）
+
+- **§14.199 控制器最终审计、必要工程修复与版本冻结（下一步执行）**：结合 CONTROLLER_AUDIT.md 全部历史问题，逐项核对当前代码与真实运行轨迹。审计范围：原图/初始任务、调查状态统一、Unmeasured/Measured/Unavailable与Uncertain分离、专家调用权限、PIM自主复核、证据投递与候选归属、数值/同区引用、客观事实校验、LAST CHECK、最终标签一致性、模型预算与纠正权限、报告原文保护、独立synthesis、提示重复矛盾和旧版遗留路径。形成“控制器权限与职责对照表”（MLLM自主/控制器客观校验/可关闭语义复核），将问题分为A已修复+真实运行验证、B已修复+代码/离线验证、C仍存在且影响评测正确性、D重复/遗留不影响当前、E专家/模型能力问题；优先C类，禁止无关重构。按§14.198建议做安全版本分离（快判§14.197与深判§14.196，或根据修复/回归结果决定方案），完成必要验证、双版本提示hash/关键轨迹回放/小规模配对回归后确定正式快判/深判版本，合并main并冻结正式基线（本轮不执行）。
+- **§14.200 新260图综合评测**：核对新数据集与已有训练/开发/评测样本隔离（含2000图准备数据、Korus/RAISE-1k等），冻结标签口径/适用域；评价正式系统、固定专家及独立专家，明确标签口径与适用域；整理老师沟通材料，为正式大评测与版本冻结提供依据。
+- **§14.201 约2000图正式评测（400/600/1000分配）**：按既定分配覆盖经典公开基准、常规场景与跨域泛化；覆盖真实图、完全生成图、真实底图局部篡改、生成底图局部篡改等；纳入具备公开论文成绩的数据集；正式前冻结方法/参数，失败/弃权沿用§14.196双口径，不排除失败不改分母。
+- **§14.202 外部同类可解释图像取证系统横向比较**：在数据隔离/口径统一条件下，对具备公开论文成绩的外部可解释多模态/工具型取证系统开展横向比较；离线分析已有输出，不增加额外评审模型或运行时校验。
+- **§14.203 消融实验、实验结果整理及老师沟通材料**：围绕证据语义/局部采纳/PIM路由/提示与控制器边界做可解释消融与汇总，整理报表、图表与老师沟通材料；不把开发接触集成绩冒充独立泛化。
+- **§14.204 是否开展SFT及后续能力优化的决策**：仅依据§14.199冻结版本与§14.200–§14.203正式评测/独立验证结果决定是否开展SFT/偏好/能力优化；当前不启动SFT，不把开发集混训，不接入未验证新专家/阈值/融合公式。

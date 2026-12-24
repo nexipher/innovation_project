@@ -1879,3 +1879,27 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - **D 数据/泛化**：BD-8 小样本/定向案例/raw-valid/截断/系统失败口径；BB-6 跨域专家弱项；BB-8 既有开发集复用、260/2000隔离；BC.D 全部保留。
 - **E 训练/实验**：SFT继续暂缓；LoRA无当前增益证据；§14.198 完整60/80回归 → §14.199 260图 → §14.200 约2000图；新专家候选不接入；BC.E 全部保留。
 - **§14.197 结论**：保留实验分支修改并进入 §14.198 完整配对回归（不合并main、不定版）；若完整回归真实图误报/局部F1明确恶化则回退/再校准；本轮不做第二轮提示词调整。
+
+
+## BE. §14.198 完整配对回归后的新发现与问题清单（2026-12-25，分支 `codex/trufor-evidence-adoption`，未合并 main）
+
+> 保留 §AR–§BD 全部历史编号与结论。§14.198 对原60+跨域80共140张图四组560位置（复用224/新336）完成完整配对回归；原始记录见 `sft_data/trufor_full_regression_14198_20261224/REPORT_14198.md`、`analysis/`、`review/`；本节只记录，未修改任何运行时/提示/控制器。
+
+### BE.1 版本与结论
+- **[M] 快判 §14.197（A1）**：合并有效136正式准确率与基线持平98/136（72.06%；Δ0，CI[-.0441,.0462]，McNemar p=1.0），raw 98→102（p=.2891），Real FP4→3，弃权2→1，calls262→233（CI[-.3015,-.1343]），PIM33→1，格式重试270→192，截断2→0，单专家结案43/40→40/37（正确率93.0%→92.5%），高PROBE直接39→40。**但正式系统失败3→6**（A0 3/A1 6；A1 raw正确4例被拒）；orig remaining44 formal持平/raw+2，cross remaining68 valid64 formal37→36/raw37→37。结论：无显著准确率提升、收益未稳定延续，但符合“正式总体不下降+调用/PIM/重试/耗时下降”，**建议方案二保留快判§14.197，附§14.199修复新增校验系统失败/引用边界的冻结门禁**；若无消除则降级方案四。
+- **[M] 深判 §14.197（B1）**：合并有效136正式94→85（69.12%→62.50%；Δ-6.62pp，CI[-.1357,0]，McNemar p=.0931）；raw94→89；系统失败0→8（率Δ+.0588，CI[.0219,.0985]排除0）；Real FP3→5；局部F1 .5000→.4949、局部FP5→9、局部弃权26→28、loc_hit20→22/64、bbox .2243→.2487/mask .1946→.2154、synthesis136→128/136、事实引用缺陷样本1→11。强onGT候选采纳15/21→17/19（合并图片率+0.1601 CI[-.0822,.4149]跨0；仅cross80图片率+.3545 CI[.0667,.6667]）；cross12收益未延续：orig remaining44总体38→33/F1 .7369→.6667/SF0→3，cross remaining68 valid64总体37→31（CI[-.1875,-.0156]排除0）/F1 .4167→.3404/loc_hit9→7/SF0→4。**结论：B1不稳定且总体/稳定性退化，建议深判回到§14.196 B0**。
+- **[M] 安全分离建议**：从baseline-14.196新分支保留fast A1路径、deep回退baseline prompt(8270f418371e3fea)/synthesis(aad42ae1eeb5f3dd)/deep controller/token/LAST CHECK文本，按request_mode隔离evidence_semantics并加双版本hash与关键轨迹回放门禁；方案见 `analysis/recommendation.md`；未在本轮执行。
+
+### BE.2 重点工程问题（只记录）
+1. **[C][高] 正式校验/纠正系统失败（ENG-13；A0 3/A1 6/B0 0/B1 8，共17 arm-sample）**：A1 `correction_evidence_reference_failed` 5 + `correction_objective_validation_failed` 1；A0 2 correction_failed +1 objective；B1 `correction_objective_validation_failed` 3 + `extra_final_correction_objective_validation_failed` 3 + `correction_evidence_reference_failed` 2；缺陷含 primary_evidence_unknown 4、fabricated_value 3、local_measured_claimed_unmeasured 2、same_region_citation1、unsupported_rule_threshold1、available_tools_claimed_exhausted（fast）。A1/A0 quick失败样本详见 `engineering_issues.csv` 与 `remaining_errors.md`；其中A1有4例raw正确被拒、B1有正确被拒与8例synthesis skipped_invalid_verdict。正式大规模前必须区分真实事实错误与校验误拒，修复测试+回放。
+2. **[C][高] 51724 authentic 同区引用校验误判（ENG-01；B1 1例系统失败）**：模型原文“PIM未在该区域提供佐证但不能否定TruFor的独立证据”“同区可靠性”被 same_region_citation 误判；校验原逻辑未改；§14.199需优先修复并有回归。
+3. **[C][高] 总体Fake→局部Tampered反向逻辑（ENG-02；8 arm-sample，B0 4+B1 4，含303 Midjourney B1）**：truth Fake/Not tampered 却正式局部Tampered；§14.199需审查提示/控制器标签语义，不新增阈值。  
+4. **[C][中] 中低可靠错误采纳/强证据错误否决（ENG-03；51 arm-sample：低可靠错误采纳43+强onGT拒绝8；ENG-04 强证据自然视觉排除7）**：B0/B1高响应中低可靠正确采纳8→5、错误采纳10→9；lower-rel offGT错误采纳19→24；总错误采纳41→56；自然视觉拒绝强命中5→2；需与提示语义/SFT边界评估。
+5. **[C][中] 快判格式重试高（ENG-06）**：all140 A0 278/mean1.986/max3，A1 195/mean1.393/max3；虽A1降28.5%仍大量；需结合格式诊断与解析器治理，不能作为策略大幅改动。
+6. **[D][低] 快判提示长度+19.50%（ENG-07）**：27754→33167；§14.199冻结时评估压缩，但不得无回归调整；当前fast提示hash bbe0e3e86fce3431。
+7. **[B/D] 深判截断增加未在完整集复现（ENG-08）**：all140 B0 14→B1 12，merged valid B0 13→B1 10，synthesis截断0；但§14.197代表样本曾B1截断2；保留单样本检查。
+8. **[C][中] 工具可用性/负向声明与预算表述（ENG-05/ENG-12）**：严格检索全量未观察到明确“预算不足/无法调用”主张（0例）；历史KNOWN_ISSUES（51724负向声明、b2ca预算/工具限制等）与同区引用/未测声明边界仍需§14.199统一结构化审计，不能以宽松关键词误判代替人工复核。
+9. **[C][中] PIM路由/价值与token语义（ENG-09/11；21例PIM调用样本token合并语义待审）**：fast移除33/新增1；deep移除6（2潜在损失，41587edited旧正确→新错误）/新增9（0修复、3恶化、6不变）/均调用3（1改善2不变）/均未调用122；离线潜在命中38（fast36）明确模型不可见；PIM仍无稳定因果增量价值；后续需审计调用权限/同区/合并候选语义，不得把离线命中当模型输入。
+10. **[N] 旧兼容/重复路径（ENG-10/12；CONTROLLER_AUDIT P-02/P-04/P-05/P-07/P-16等）**：历史报告前缀本轮0例但旧字段/提示常量/多路径校验/合成编辑边界仍在；按§14.199权限-职责矩阵清理，避免大重构。
+11. **[E] 专家/模型能力（保留§BC/§BD）**：跨域局部召回/定位、强证据自然解释、中间分辨率/文档/人脸/自然域专家能力不足仍在，不能靠控制器规则硬解；SFT/新专家留§14.204。
+12. **[B] 文档/数据口径**：B1在orig60/跨域80均新增系统失败，导致valid≠raw；报告已双口径并保留失败分母；§14.198数据为开发接触集，非独立泛化；§14.199需在修复后重新冻结版本并保留所有历史记录。

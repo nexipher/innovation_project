@@ -1,0 +1,871 @@
+{
+ "schema": "full_regression_14198_arm_index/1",
+ "arm": "A0",
+ "mode": "fast",
+ "version": "§14.196 baseline fast",
+ "target_commit": "e2ee3d4f8107c8e69ef24d762b543c0e2eb428bd",
+ "target_runtime_commit": "7fc5e05b",
+ "prompt_hash": "7d4bfa117fab7a84",
+ "code_root": "/root/autodl-tmp/innovation_project_baseline_14196",
+ "n_total": 140,
+ "n_reused": 28,
+ "n_new": 112,
+ "reused_sources": [
+  "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/eval30",
+  "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50",
+  "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0"
+ ],
+ "new_dirs": [
+  "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+  "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+  "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+  "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+  "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+  "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2"
+ ],
+ "reused_samples": [
+  {
+   "sample_id": "genimage__Midjourney__303_midjourney_198__q95",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201932_303_midjourney_198.json"
+  },
+  {
+   "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201918_836_sdv5_00039.json"
+  },
+  {
+   "sample_id": "autosplice__44747__edited",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201658_44747_1.json"
+  },
+  {
+   "sample_id": "autosplice__67476__edited",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201658_67476_0.json"
+  },
+  {
+   "sample_id": "autosplice__51724__authentic",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201658_51724.json"
+  },
+  {
+   "sample_id": "autosplice__51724__edited",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_202022_51724_0.json"
+  },
+  {
+   "sample_id": "columbia__canonxt_kodakdcs330_sub_19__edited",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201658_canonxt_kodakdcs330_sub_19__spliced.json"
+  },
+  {
+   "sample_id": "eb_gen_026_bird__original",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201754_eb_gen_026_bird__original.json"
+  },
+  {
+   "sample_id": "eb_gen_026_bird__edited",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201857_eb_gen_026_bird__edited.json"
+  },
+  {
+   "sample_id": "eb_gen_024_cat__original",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201754_eb_gen_024_cat__original.json"
+  },
+  {
+   "sample_id": "eb_gen_024_cat__edited",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201754_eb_gen_024_cat__edited.json"
+  },
+  {
+   "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201918_3aac7d1b-aa49-41c3-8c33-67d66e147f12.json"
+  },
+  {
+   "sample_id": "mnw__Real__DIV2K_valid_HR__0858__q95",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201659_0858.json"
+  },
+  {
+   "sample_id": "mnw__Real__DIV2K_valid_HR__0824__q95",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201857_0824.json"
+  },
+  {
+   "sample_id": "autosplice__55762__edited",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201658_55762_0.json"
+  },
+  {
+   "sample_id": "eb_gen_110_gecko__edited",
+   "source_label": "§14.197 A0 orig16",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/fast/A0/traces/forensic_sft_session_20261224_201918_eb_gen_110_gecko__edited.json"
+  },
+  {
+   "sample_id": "b2ca746917ec74921c37",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50/traces/forensic_sft_session_20261224_211343_b2ca746917ec74921c37.json"
+  },
+  {
+   "sample_id": "d079f9cff5713a4fd680",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50/traces/forensic_sft_session_20261224_211343_d079f9cff5713a4fd680.json"
+  },
+  {
+   "sample_id": "11875088637fdf1f488b",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50/traces/forensic_sft_session_20261224_211343_11875088637fdf1f488b.json"
+  },
+  {
+   "sample_id": "7f1614ff5ac79928a721",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50/traces/forensic_sft_session_20261224_211423_7f1614ff5ac79928a721.json"
+  },
+  {
+   "sample_id": "1feeab705e89f06968c9",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50/traces/forensic_sft_session_20261224_211450_1feeab705e89f06968c9.json"
+  },
+  {
+   "sample_id": "81a965c731e831c4655e",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50/traces/forensic_sft_session_20261224_211343_81a965c731e831c4655e.json"
+  },
+  {
+   "sample_id": "9160511fbf1d8b879e2e",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50/traces/forensic_sft_session_20261224_211343_9160511fbf1d8b879e2e.json"
+  },
+  {
+   "sample_id": "3ec3e624d6466fdbb052",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/pilot50/traces/forensic_sft_session_20261224_211343_3ec3e624d6466fdbb052.json"
+  },
+  {
+   "sample_id": "9b01b82a9ae23a2dae71",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/eval30",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/eval30/traces/forensic_sft_session_20261224_211629_9b01b82a9ae23a2dae71.json"
+  },
+  {
+   "sample_id": "ba1554363982663d0959",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/eval30",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/eval30/traces/forensic_sft_session_20261224_211629_ba1554363982663d0959.json"
+  },
+  {
+   "sample_id": "3c8f31eb3b9336ae10e0",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/eval30",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/eval30/traces/forensic_sft_session_20261224_211629_3c8f31eb3b9336ae10e0.json"
+  },
+  {
+   "sample_id": "bb29d2110f918ca9a06d",
+   "source_label": "§14.197 A0 cross12",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/eval30",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A0/eval30/traces/forensic_sft_session_20261224_211629_bb29d2110f918ca9a06d.json"
+  }
+ ],
+ "new_samples": [
+  {
+   "sample_id": "genimage__Wukong__425_wukong_image188__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_215855_425_wukong_image188.json"
+  },
+  {
+   "sample_id": "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_215855_de2be2cc-f0fc-4b3a-af37-c2b0b720f40a.json"
+  },
+  {
+   "sample_id": "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_215855_eb70b946-fed2-48de-a2ec-8baa87e92ac8.json"
+  },
+  {
+   "sample_id": "genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_215855_e283dbf2-952e-40df-8085-b221c611cd8c.json"
+  },
+  {
+   "sample_id": "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_215855_Adobe_Firefly_4_150f401b15294cafb6761233e.json"
+  },
+  {
+   "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_215855_ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc.json"
+  },
+  {
+   "sample_id": "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220011_Google_Imagen4_0a6880f892974a88a6a2d10e7.json"
+  },
+  {
+   "sample_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220027_0879.json"
+  },
+  {
+   "sample_id": "mnw__Real__DIV2K_valid_HR__0814__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220044_0814.json"
+  },
+  {
+   "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220112_0857.json"
+  },
+  {
+   "sample_id": "autosplice__44747__authentic",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220112_44747.json"
+  },
+  {
+   "sample_id": "autosplice__67476__authentic",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220148_67476.json"
+  },
+  {
+   "sample_id": "columbia__canonxt_kodakdcs330_sub_19__authentic",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220205_canonxt_32_sub_09__authentic.json"
+  },
+  {
+   "sample_id": "columbia__canong3_kodakdcs330_sub_18__authentic",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220258_canong3_02_sub_05__authentic.json"
+  },
+  {
+   "sample_id": "columbia__canong3_kodakdcs330_sub_18__edited",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220305_canong3_kodakdcs330_sub_18__spliced.json"
+  },
+  {
+   "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220419_canong3_05_sub_03__authentic.json"
+  },
+  {
+   "sample_id": "columbia__canong3_kodakdcs330_sub_13__edited",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220432_canong3_kodakdcs330_sub_13__spliced.json"
+  },
+  {
+   "sample_id": "eb_gen_045_letter_style_outdoor__original",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220516_eb_gen_045_letter_style_outdoor__original.json"
+  },
+  {
+   "sample_id": "eb_gen_045_letter_style_outdoor__edited",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220546_eb_gen_045_letter_style_outdoor__edited.json"
+  },
+  {
+   "sample_id": "genimage__ADM__161_adm_85__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220601_161_adm_85.json"
+  },
+  {
+   "sample_id": "genimage__SD14__977_sdv4_00143__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220609_977_sdv4_00143.json"
+  },
+  {
+   "sample_id": "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+   "source_label": "§14.198 new A0 orig44_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220701_GLIDE_1000_200_06_600_glide_00035.json"
+  },
+  {
+   "sample_id": "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_220804_9e373e39-cf9e-465b-bdca-fa1040c3e7f4.json"
+  },
+  {
+   "sample_id": "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_220804_62b0de4a-7748-4331-9cb7-2a322ee5b77c.json"
+  },
+  {
+   "sample_id": "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_220804_Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6.json"
+  },
+  {
+   "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_220804_ByteDance_Seedream_v4_6f2a9bff839d43498012051b4.json"
+  },
+  {
+   "sample_id": "mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_220804_Midjourney_v7_159bb8f8a7bb4743bf6ef5daf.json"
+  },
+  {
+   "sample_id": "mnw__Real__DIV2K_valid_HR__0808__q95",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_220804_0808.json"
+  },
+  {
+   "sample_id": "autosplice__41587__authentic",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_220907_41587.json"
+  },
+  {
+   "sample_id": "autosplice__41587__edited",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_220932_41587_0.json"
+  },
+  {
+   "sample_id": "autosplice__63067__authentic",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_220932_63067.json"
+  },
+  {
+   "sample_id": "autosplice__63067__edited",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_220947_63067_0.json"
+  },
+  {
+   "sample_id": "autosplice__55762__authentic",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221101_55762.json"
+  },
+  {
+   "sample_id": "columbia__canonxt_kodakdcs330_sub_11__authentic",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221101_canonxt_14_sub_03__authentic.json"
+  },
+  {
+   "sample_id": "columbia__canonxt_kodakdcs330_sub_11__edited",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221115_canonxt_kodakdcs330_sub_11__spliced.json"
+  },
+  {
+   "sample_id": "columbia__canong3_kodakdcs330_sub_04__authentic",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221141_canong3_08_sub_07__authentic.json"
+  },
+  {
+   "sample_id": "columbia__canong3_kodakdcs330_sub_04__edited",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221210_canong3_kodakdcs330_sub_04__spliced.json"
+  },
+  {
+   "sample_id": "columbia__canong3_canonxt_sub_15__authentic",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221219_canong3_05_sub_05__authentic.json"
+  },
+  {
+   "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221313_canong3_canonxt_sub_15__spliced.json"
+  },
+  {
+   "sample_id": "eb_gen_081_ostrich__original",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221346_eb_gen_081_ostrich__original.json"
+  },
+  {
+   "sample_id": "eb_gen_081_ostrich__edited",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221346_eb_gen_081_ostrich__edited.json"
+  },
+  {
+   "sample_id": "eb_gen_016_letter_style_real__original",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221405_eb_gen_016_letter_style_real__original.json"
+  },
+  {
+   "sample_id": "eb_gen_016_letter_style_real__edited",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221434_eb_gen_016_letter_style_real__edited.json"
+  },
+  {
+   "sample_id": "eb_gen_110_gecko__original",
+   "source_label": "§14.198 new A0 orig44_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221457_eb_gen_110_gecko__original.json"
+  },
+  {
+   "sample_id": "a0ed14a375e5ab35ca6a",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231914_a0ed14a375e5ab35ca6a.json"
+  },
+  {
+   "sample_id": "e4b585043958b8eff1a9",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231026_e4b585043958b8eff1a9.json"
+  },
+  {
+   "sample_id": "3a0c3df5995babd37357",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_230803_3a0c3df5995babd37357.json"
+  },
+  {
+   "sample_id": "560c77d0b100b6242463",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231211_560c77d0b100b6242463.json"
+  },
+  {
+   "sample_id": "29c72fd862efb275688f",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_232425_29c72fd862efb275688f.json"
+  },
+  {
+   "sample_id": "1dcc59f630a123e8cc3a",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231653_1dcc59f630a123e8cc3a.json"
+  },
+  {
+   "sample_id": "b7c353b12da9700419bd",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231339_b7c353b12da9700419bd.json"
+  },
+  {
+   "sample_id": "b705aa632ad2f04c3d70",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_232210_b705aa632ad2f04c3d70.json"
+  },
+  {
+   "sample_id": "1c062e3c8090602396e5",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231211_1c062e3c8090602396e5.json"
+  },
+  {
+   "sample_id": "3f79aa1d2cc7ed010c26",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231915_3f79aa1d2cc7ed010c26.json"
+  },
+  {
+   "sample_id": "36afe02396151c371421",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231026_36afe02396151c371421.json"
+  },
+  {
+   "sample_id": "f05f4e014cc050aaaee8",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_230941_f05f4e014cc050aaaee8.json"
+  },
+  {
+   "sample_id": "4cbee47a39f11ffe90c9",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231653_4cbee47a39f11ffe90c9.json"
+  },
+  {
+   "sample_id": "2c17a92a54bfd5adbe2b",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_232010_2c17a92a54bfd5adbe2b.json"
+  },
+  {
+   "sample_id": "b95aedcc959854fcccdc",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231033_b95aedcc959854fcccdc.json"
+  },
+  {
+   "sample_id": "81500121f77e9da1c737",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_232321_81500121f77e9da1c737.json"
+  },
+  {
+   "sample_id": "70706d647efa67fa45d8",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_232034_70706d647efa67fa45d8.json"
+  },
+  {
+   "sample_id": "c1fb228d0fc3038065ef",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_230803_c1fb228d0fc3038065ef.json"
+  },
+  {
+   "sample_id": "932c46ed28c751e3cfcb",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_232252_932c46ed28c751e3cfcb.json"
+  },
+  {
+   "sample_id": "a72379f4e2e7f79ce0bb",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_232229_a72379f4e2e7f79ce0bb.json"
+  },
+  {
+   "sample_id": "9680e51c2db92eb43154",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231444_9680e51c2db92eb43154.json"
+  },
+  {
+   "sample_id": "1f6cb1a6b9f5110bf382",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231352_1f6cb1a6b9f5110bf382.json"
+  },
+  {
+   "sample_id": "1ea2a3f3647dd9dffbfe",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_230803_1ea2a3f3647dd9dffbfe.json"
+  },
+  {
+   "sample_id": "f1cb0849858f1f0b17c2",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_232436_f1cb0849858f1f0b17c2.json"
+  },
+  {
+   "sample_id": "dafe4755258675806829",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231848_dafe4755258675806829.json"
+  },
+  {
+   "sample_id": "8756ce4b17066f7695a2",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_230803_8756ce4b17066f7695a2.json"
+  },
+  {
+   "sample_id": "f8a7288a50d142989b93",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231425_f8a7288a50d142989b93.json"
+  },
+  {
+   "sample_id": "c3af008e4d83967d724b",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231653_c3af008e4d83967d724b.json"
+  },
+  {
+   "sample_id": "f71fdad79074fe38c525",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231653_f71fdad79074fe38c525.json"
+  },
+  {
+   "sample_id": "3ebbb27e84a94ae1d5d6",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_230803_3ebbb27e84a94ae1d5d6.json"
+  },
+  {
+   "sample_id": "1002b0012ba52394e29a",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231653_1002b0012ba52394e29a.json"
+  },
+  {
+   "sample_id": "cf8089733cded955a642",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_232220_cf8089733cded955a642.json"
+  },
+  {
+   "sample_id": "c82379f6d02bbe1e8471",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231653_c82379f6d02bbe1e8471.json"
+  },
+  {
+   "sample_id": "e1101959fb512615daaf",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231145_e1101959fb512615daaf.json"
+  },
+  {
+   "sample_id": "d721a0f013541a565768",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_230803_d721a0f013541a565768.json"
+  },
+  {
+   "sample_id": "3ff4b93e53f580a90b45",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231004_3ff4b93e53f580a90b45.json"
+  },
+  {
+   "sample_id": "163d58d9ec501ba3ddf0",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_230941_163d58d9ec501ba3ddf0.json"
+  },
+  {
+   "sample_id": "fa1c3daa14eb8bf03d22",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_232252_fa1c3daa14eb8bf03d22.json"
+  },
+  {
+   "sample_id": "ba0730606167d3fa6ad8",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231303_ba0730606167d3fa6ad8.json"
+  },
+  {
+   "sample_id": "fdd6f06bf661b6b9c3e4",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch1/traces/forensic_sft_session_20261224_231303_fdd6f06bf661b6b9c3e4.json"
+  },
+  {
+   "sample_id": "b045ba65a07af2c85940",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231806_b045ba65a07af2c85940.json"
+  },
+  {
+   "sample_id": "de90d02a19f54e8973cd",
+   "source_label": "§14.198 new A0 cross68_pilot50_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231947_de90d02a19f54e8973cd.json"
+  },
+  {
+   "sample_id": "bce101d0b203d10c67f1",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232613_bce101d0b203d10c67f1.json"
+  },
+  {
+   "sample_id": "21c4c985d98c2851e44f",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232613_21c4c985d98c2851e44f.json"
+  },
+  {
+   "sample_id": "c5f20f1171d3afa380fa",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232613_c5f20f1171d3afa380fa.json"
+  },
+  {
+   "sample_id": "18fcfac2160b17ed493b",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232613_18fcfac2160b17ed493b.json"
+  },
+  {
+   "sample_id": "8fa83521e324c35ba147",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232613_8fa83521e324c35ba147.json"
+  },
+  {
+   "sample_id": "46335ce8308880218dd4",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232613_46335ce8308880218dd4.json"
+  },
+  {
+   "sample_id": "d65c4d2827e6735fec67",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232825_d65c4d2827e6735fec67.json"
+  },
+  {
+   "sample_id": "b0b0e12a9c309b4da2cd",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232825_b0b0e12a9c309b4da2cd.json"
+  },
+  {
+   "sample_id": "8f4d24a2978eca6e9c6c",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232849_8f4d24a2978eca6e9c6c.json"
+  },
+  {
+   "sample_id": "1a4ee05b9cc22fbf8fff",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232849_1a4ee05b9cc22fbf8fff.json"
+  },
+  {
+   "sample_id": "9e3ab58244bd73a87b74",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232921_9e3ab58244bd73a87b74.json"
+  },
+  {
+   "sample_id": "779d011aa66b4a08b65e",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_232921_779d011aa66b4a08b65e.json"
+  },
+  {
+   "sample_id": "a91357475026afe0e455",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_233120_a91357475026afe0e455.json"
+  },
+  {
+   "sample_id": "e84a05f71de3d35bdc8e",
+   "source_label": "§14.198 new A0 cross68_eval30_batch1",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch1/traces/forensic_sft_session_20261224_233148_e84a05f71de3d35bdc8e.json"
+  },
+  {
+   "sample_id": "035e251a8a022218f77b",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233345_035e251a8a022218f77b.json"
+  },
+  {
+   "sample_id": "7a272a2256dbb7023fdc",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233345_7a272a2256dbb7023fdc.json"
+  },
+  {
+   "sample_id": "e080ddef06c0fe14d121",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233345_e080ddef06c0fe14d121.json"
+  },
+  {
+   "sample_id": "9d623479d6c5992b473a",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233345_9d623479d6c5992b473a.json"
+  },
+  {
+   "sample_id": "d63c8cc7cb09a772fc2c",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233345_d63c8cc7cb09a772fc2c.json"
+  },
+  {
+   "sample_id": "6fcecabaa185200b3473",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233345_6fcecabaa185200b3473.json"
+  },
+  {
+   "sample_id": "784c2b3d6420bf6a386a",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233448_784c2b3d6420bf6a386a.json"
+  },
+  {
+   "sample_id": "5756d305c231a1ebd53b",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233545_5756d305c231a1ebd53b.json"
+  },
+  {
+   "sample_id": "d168df28f01ea874bfac",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233545_d168df28f01ea874bfac.json"
+  },
+  {
+   "sample_id": "aee3ab1c4f96ea266021",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233555_aee3ab1c4f96ea266021.json"
+  },
+  {
+   "sample_id": "26d2a7d1e34b48afe9fc",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233617_26d2a7d1e34b48afe9fc.json"
+  },
+  {
+   "sample_id": "93dbae41f4867c44aeab",
+   "source_label": "§14.198 new A0 cross68_eval30_batch2",
+   "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2",
+   "trace_path": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_eval30_batch2/traces/forensic_sft_session_20261224_233708_93dbae41f4867c44aeab.json"
+  }
+ ],
+ "note": "historical raw records/traces are referenced read-only; never rewritten"
+}
