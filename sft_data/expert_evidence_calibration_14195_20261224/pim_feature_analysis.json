@@ -1,0 +1,107 @@
+{
+ "schema": "pim_feature_analysis_14195/1",
+ "candidate_level_hit_auroc_edited_components": {
+  "n_candidates": 624,
+  "positive_hits": 90,
+  "auroc": {
+   "mean_response": {
+    "n": 624,
+    "auroc": 0.94434,
+    "auprc": 0.758113
+   },
+   "peak_response": {
+    "n": 624,
+    "auroc": 0.949667,
+    "auprc": 0.743264
+   },
+   "area_fraction": {
+    "n": 624,
+    "auroc": 0.977424,
+    "auprc": 0.816744
+   },
+   "bbox_area_fraction": {
+    "n": 624,
+    "auroc": 0.97757,
+    "auprc": 0.818128
+   },
+   "compactness_area_over_bbox": {
+    "n": 624,
+    "auroc": 0.451311,
+    "auprc": 0.12315
+   },
+   "share_of_total_high_pixels": {
+    "n": 624,
+    "auroc": 0.958073,
+    "auprc": 0.691732
+   },
+   "top1_minus_top2_mean_response": {
+    "n": 624,
+    "auroc": 0.609405,
+    "auprc": 0.337586
+   },
+   "inside_minus_outside_mean_response": {
+    "n": 624,
+    "auroc": 0.935289,
+    "auprc": 0.727297
+   },
+   "response_dispersion": {
+    "n": 624,
+    "auroc": 0.350687,
+    "auprc": 0.108122
+   },
+   "n_components": {
+    "n": 624,
+    "auroc": 0.304089,
+    "auprc": 0.102902
+   }
+  },
+  "note": "candidate-level hit = bbox IoU GT >=0.1 among edited-image raw PIM components; exploratory, not a calibrated probability"
+ },
+ "image_level_edited_vs_unedited_auroc": {
+  "n_images": 336,
+  "edited_n": 124,
+  "auroc": {
+   "map_peak": {
+    "n": 336,
+    "auroc": 0.718883,
+    "auprc": 0.56436
+   },
+   "map_mean": {
+    "n": 336,
+    "auroc": 0.660758,
+    "auprc": 0.549032
+   },
+   "high_response_fraction": {
+    "n": 336,
+    "auroc": 0.679378,
+    "auprc": 0.550529
+   },
+   "max_component_mean_response": {
+    "n": 312,
+    "auroc": 0.68426,
+    "auprc": 0.612919
+   },
+   "max_component_peak_response": {
+    "n": 312,
+    "auroc": 0.690842,
+    "auprc": 0.565865
+   },
+   "max_component_rank_score": {
+    "n": 312,
+    "auroc": 0.658063,
+    "auprc": 0.564324
+   },
+   "max_component_area_fraction": {
+    "n": 312,
+    "auroc": 0.636899,
+    "auprc": 0.539748
+   },
+   "component_count": {
+    "n": 336,
+    "auroc": 0.582947,
+    "auprc": 0.441711
+   }
+  },
+  "note": "PIM has no official image-level score; all metrics here are OUR offline derived features (max/mean/area/concentration)."
+ }
+}

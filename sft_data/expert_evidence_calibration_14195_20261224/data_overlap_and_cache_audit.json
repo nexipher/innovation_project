@@ -1,0 +1,174 @@
+{
+ "schema": "data_overlap_and_cache_audit_14195/1",
+ "total_rows": 340,
+ "unique_sample_id_n": 340,
+ "unique_file_sha256_n": 340,
+ "unique_bgr_sha256_n": 340,
+ "exact_file_sha_duplicates": [],
+ "exact_bgr_sha_duplicates": [],
+ "by_set": {
+  "orig60": {
+   "raw_n": 60,
+   "unique_sample_id_n": 60,
+   "unique_file_sha256_n": 60,
+   "unique_bgr_sha256_n": 60,
+   "edited_n": 18,
+   "unedited_n": 42,
+   "eligible_labeled_n": 60,
+   "mask_expected_n": 18,
+   "mask_valid_n": 18,
+   "trufor_cache_n": 60,
+   "pim_cache_n": 60,
+   "trufor_meta_sha_match_n": 60,
+   "datasets": {
+    "GenImage": 12,
+    "MNW": 12,
+    "AutoSplice": 12,
+    "Columbia": 12,
+    "EditBench": 12
+   },
+   "resized_n": 0
+  },
+  "hist200": {
+   "raw_n": 200,
+   "unique_sample_id_n": 200,
+   "unique_file_sha256_n": 200,
+   "unique_bgr_sha256_n": 200,
+   "edited_n": 60,
+   "unedited_n": 140,
+   "eligible_labeled_n": 200,
+   "mask_expected_n": 60,
+   "mask_valid_n": 60,
+   "trufor_cache_n": 200,
+   "pim_cache_n": 200,
+   "trufor_meta_sha_match_n": 200,
+   "datasets": {
+    "GenImage": 40,
+    "MNW": 40,
+    "AutoSplice": 40,
+    "Columbia": 40,
+    "EditBench": 40
+   },
+   "resized_n": 0
+  },
+  "cross80": {
+   "raw_n": 80,
+   "unique_sample_id_n": 80,
+   "unique_file_sha256_n": 80,
+   "unique_bgr_sha256_n": 80,
+   "edited_n": 46,
+   "unedited_n": 30,
+   "eligible_labeled_n": 76,
+   "mask_expected_n": 46,
+   "mask_valid_n": 46,
+   "trufor_cache_n": 80,
+   "pim_cache_n": 80,
+   "trufor_meta_sha_match_n": 80,
+   "datasets": {
+    "FakeFlickr": 20,
+    "COVERAGE": 10,
+    "OpenForensics": 8,
+    "DocTamper": 8,
+    "CORD": 4,
+    "FFHQ-FM-Diffusion": 8,
+    "FFHQ-FM-GAN": 10,
+    "AIForge-Doc-v2": 12
+   },
+   "resized_n": 14
+  }
+ },
+ "pairwise_overlap": {
+  "orig60__hist200": {
+   "sample_id_intersection_n": 0,
+   "file_sha256_intersection_n": 0,
+   "bgr_sha256_intersection_n": 0,
+   "source_group_intersection_n": 0,
+   "source_group_intersection_examples": []
+  },
+  "orig60__cross80": {
+   "sample_id_intersection_n": 0,
+   "file_sha256_intersection_n": 0,
+   "bgr_sha256_intersection_n": 0,
+   "source_group_intersection_n": 0,
+   "source_group_intersection_examples": []
+  },
+  "hist200__cross80": {
+   "sample_id_intersection_n": 0,
+   "file_sha256_intersection_n": 0,
+   "bgr_sha256_intersection_n": 0,
+   "source_group_intersection_n": 0,
+   "source_group_intersection_examples": []
+  }
+ },
+ "source_group_summary": {
+  "unique_source_groups_n": 282,
+  "paired_or_multi_sample_groups_n": 58,
+  "multi_sample_group_size_counts": {
+   "1": 224,
+   "2": 58
+  },
+  "cross_set_source_group_intersections_n": 0,
+  "cross_set_source_group_examples": {},
+  "note": "original/edited or authentic/edited pairs share source_group; they are distinct evaluation images but paired analysis uses group bootstrap."
+ },
+ "labels_and_eligibility": {
+  "eligible_labeled_n": 336,
+  "edited_n": 124,
+  "unedited_n": 212,
+  "unlabeled_observation_n": 4,
+  "unlabeled_samples": [
+   [
+    "ba0730606167d3fa6ad8",
+    "CORD",
+    "cross80"
+   ],
+   [
+    "fdd6f06bf661b6b9c3e4",
+    "CORD",
+    "cross80"
+   ],
+   [
+    "b045ba65a07af2c85940",
+    "CORD",
+    "cross80"
+   ],
+   [
+    "de90d02a19f54e8973cd",
+    "CORD",
+    "cross80"
+   ]
+  ],
+  "cross80_primary_labeled_n": 76,
+  "cross80_resized_n": 14,
+  "cross80_standardized_n": 30
+ },
+ "cache_audit": {
+  "trufor_cache_present_n": 340,
+  "pim_cache_present_n": 340,
+  "missing_trufor": [],
+  "missing_pim": [],
+  "trufor_meta_image_sha_match_n": 340,
+  "trufor_meta_image_sha_mismatch": [],
+  "trufor_weights_sha_values": [
+   "ac1d90e329a72e0d66e8665e123a19e94bfae3209c3ef8a4f9ca3b91578c7844"
+  ],
+  "trufor_recipe_values": [
+   "trufor-v1"
+  ],
+  "baseline60_cache_path": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+  "hist200_cache_path": "/root/autodl-tmp/innovation_project/sft_data/five_dataset_200_20261208/cache",
+  "cross80_cache_paths": [
+   "/root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/cache",
+   "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache"
+  ],
+  "note": "Cache keys were recomputed from the actual evaluation image bytes (cv2 BGR) + weights sha + recipe; all 340 matched present cache files. Raw cache files are NOT committed."
+ },
+ "scope_sizes": {
+  "orig60": 60,
+  "hist200": 200,
+  "cross80_primary76": 76,
+  "cross80_all80_labeled76": 76,
+  "combined336": 336,
+  "combined_all340_incl_CORD4": 340
+ }
+}

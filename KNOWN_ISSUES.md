@@ -1756,3 +1756,34 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 5. **正式基线前必须解决哪些控制器问题？** A类（BA-1/2/3/5）：负向未测声明校验、fast真实回归/objective预算边界、PIM候选语义、旧兼容/coverage/local_closing口径冻结与回归、1002/hotfix2/旧trace loader回归、全量pytest+60/80重算一致。
 6. **下一步提示词/SFT/新260顺序？** A类工程小修+fast回归 → C类提示/证据语义校准（用正反例配对验证，不改标签）→ 依据收益小步SFT/偏好校准 → 新200/260正式双口径评测+工作台；不先SFT、不混用60/80训练、不未修A类直接新260。
 7. **若继续优化≤3项最高优先改动？** ①工程正确性：F-1负向未测声明校验 + F-5 PIM候选语义 + fast真实回归；②提示/SFT校准：强可靠证据不得被“无可见痕迹/自然纹理”排除，自然边缘/水印/反光/整图生成伪影不得升级为局部Tampered；③PIM/弃权路由：按证据价值调用/解释PIM阴性（历史缓存非必改判）、区分Unmeasured/Insufficient/Unresolved/Unnecessary并校准合理弃权。
+
+---
+
+## BB. §14.195 专家证据校准离线研究新发现与分类（2026-12-24，分支 `codex/deep-a1-validation-fix`，只读；未改运行时）
+
+> 保留历史 §AR–§BA 全部编号与结论。本节只登记本轮新发现，严格区分【已证实工程缺陷】【评测/审计口径边界】【专家能力限制】【模型能力问题】【待验证假设】；全部证据见 `sft_data/expert_evidence_calibration_14195_20261224/REPORT_14195.md`、`mllm_evidence_adoption.csv`、`cases_14195.json`、`CONTROLLER_AUDIT.md/§BA`。
+
+### BB.1 已证实的工程缺陷/验证漏洞（下一阶段工程修复；本轮不改）
+
+- **BB-1（高，工程/验证；与 P-02/BA-1 同族，新增“虚构预算/工具限制”变体）**：`b2ca746917ec74921c37` B0（cross80 main，order `["probe","trufor"]`，PIM可调用、预算未耗尽）reasoning 写“当前预算和工具限制下，无法调用 PIM 进行补充测量”，无实际PIM调用/预算耗尽证据；`validation_pipeline`/objective/evidence_check 未拦截此类**虚构能力/预算限制**。风险：模型用不存在的资源限制为跳过复核/弃权辩护，掩盖潜在可补测证据（独立PIM在该样本有同区命中）；建议在 claims/状态校验中扩展“未调用工具的能力/预算/权限声明”与 tracker 可调用名单/预算事实核对（与未测阴性声明一起做，保留“PIM不测局部/尚未测量/计划”等合法句）。
+- **BB-2（中，工程/审计；实际调用 vs 离线缓存语义）**：`7f1614ff5ac79928a721` B1 实际 order `["probe","trufor"]`、PIM未调用（`pim_called=false`），但独立历史PIM缓存有命中；报告/工作台必须明确区分“实际调用专家”与“离线历史缓存”，不能把离线PIM命中当成B1已收到双专家证据。另该样本 B1 LAST CHECK `candidate_exclusion` 记录 `allows_retest=True`、`applicable_tools=['pim']`、`action_permission='retest_or_rewrite'` 但 `after_check='concluded_without_new_measurement'`，模型未补测也未采纳正确证据；建议审计/反馈层区分“模型自主选择不补测”与“工具/预算不可用”，记录跳过理由/潜在价值（不自动改标签）。
+- **BB-3（中，工程/评测边界，新；已有BA-1同源）**：`autosplice__51724__authentic` A1 未调用PIM却负向称“PIM未在请求区域复现异常”，objective/evidence_check pass（§14.194 BA-1已登记，本轮再次在证据矩阵/工作台核实：PIM图是离线缓存，实际pim_called=false）。与BB-1共同说明自然语言负向/资源限制声明仍缺系统化校验；建议结构化claims/运行时可见状态引用。
+- **BB-4（中，评测口径边界）**：`d721a0f013541a565768`（DocTamper）B1 引用c1与交付候选匹配、local Tampered正确，但 bbox IoU GT = 0.036（<项目 loc_hit 0.1阈值）而 mask IoU GT = 0.134（≥0.1）；当前单一 bbox≥0.1 会把部分命中的细长文档编辑判定位未命中。建议报告/后续评测并列 bbox/mask IoU≥0.1/0.3/0.5与GT覆盖率，避免把 bbox 粗命中或任意像素交集当唯一准确口径（非必须修改主指标，但需透明）。
+- **BB-5（中，工程/候选投递边界）**：`81500121f77e9da1c737` B1：独立TruFor raw有命中GT的候选（非强/多候选），但B1实际交付候选未包含该正确命中区域（I类 flag）；`trufor_candidate_metrics` 显示top1 rank候选≠最高response候选在329样本中101个、PIM中54/316；候选top-N/排序/合并投递可能丢失正确证据。建议核查 top3/排序/合并边界，保留top-k及交付差异审计；不直接改标签。
+
+### BB.2 专家能力/数据限制（非控制器可凭空解决）
+
+- **BB-6（高，专家/数据）**：编辑124中TruFor命中91/124（73.4%），PIM命中83/124（66.9%），共同70，union104（83.9%），**both miss 20/124（16.1%）**；DocTamper TruFor命中1/8、PIM4/8；旋转/缩放/平移/自由变形（COVERAGE/a723/9680）及小面积/生成式细编辑（FakeFlickr/FFHQ-Diffusion）专家定位弱；PIM在文档/OpenForensics有增量但整体有限。需要更强/换域专家或数据集/训练，不应靠控制器硬判。
+- **BB-7（中，专家/阈值限制）**：TruFor编辑候选 response≥0.75 & reliability≥0.60 硬阈值漏掉大量非强真命中（016/024/67476/46335/26d2/779d等；edited TruFor候选rel<0.6 hit51/1065=4.79%，非零）；可靠性全局非单调（rel vs maskIoU Spearman −0.20）；PIM 0.70–0.90有参考价值（hit44.7–63.3%）但FPR高（0.42–0.50），PIM无可靠性；阈值/分档未被独立留出校准。需分级/软证据+校验，不宜把0.75/0.60/0.90当概率或唯一边界。
+- **BB-8（中，数据/评测）**：数据池340唯一/可监督336（124编辑/212未编辑；CORD4无真值），已多次用于项目迭代（60探索、200/80验证非独立），各数据集/掩码语义异质（FakeFlickr request/OpenForensics face_region/DocTamper text/COVERAGE forged等），eval30 14 resized与数据集构成confound，PIM/融合同区非统计独立；阈值扫描/逻辑回归探索结果不可包装为正式泛化成绩；需新独立留出（本轮未读新260/2000）。
+
+### BB.3 模型能力/校准问题（提示/SFT优先；不写控制器标签规则）
+
+- **BB-9（高，模型能力）**：MLLM strong命中真实位置18例中错误拒绝5/18=27.8%（d079/118750/41624/815等），强错位12例中错误接受Tampered4/12=33.3%（836/081original等强自然结构/水印）；非强命中正确采纳仅6/21=28.6%，非强未命中错误接受5/85（51724/0824/Glide等自然反光/无可靠性PIM升级）；primary136 Bflag21、G6、D5、J3；说明模型证据采纳/视觉反证/弃权一致性不足，很多失败并非专家未定位（如d079/118750/41624/815专家命中）。
+- **BB-10（高，模型能力/阈值依赖）**：73/136样本报告/推理明确出现“未达强/非强”措辞，其中65/73最终Uncertain/Not tampered（89.0%）；同时仍有6例非强综合正确（E/F：67476/024/016/46335/26d2/779d）和081edited采纳非强onGT候选避开强水印候选；说明既存在阈值依赖/机械弃权，也存在有效综合能力；MLLM相对固定规则label-only净收益为负（vs TruFor strong −17、PIM strong −8、dual any −5等），label+loc仅对dual any +3；不能宣称MLLM相对简单规则稳定正净收益。
+- **BB-11（中，模型能力/引用）**：标签对但证据/定位错 J=3（55762引用bbox IoU .041/mask .042；026 bird引用offGT水印c2遗漏onGT c1；d721 bbox/mask口径边界）；PIM实际调用9/136但0 new hit，未调用new PIM hit10（理论覆盖缺口），说明自主路由与证据引用需校准，补测数量不等于改判收益。
+
+### BB.4 待验证假设（不放运行时，需新独立数据/配对实验）
+
+- **BB-12**：双专家同区+分级软证据（保留strong高精度档，0.7–0.9/PIM中等响应/低可靠高响应作为复核证据）可能改善召回与采纳，但同区非独立/未编辑双高响应9例/双非强同区FPR.486，必须先做提示/SFT小规模配对与独立留出验证；不能直接上线融合公式/改阈值或用角色权重硬编码。
+- **BB-13**：`case_14195` 与工作台仅离线证据；历史PIM/专家缓存命中不能证明模型补测后会改判（7f161 B0实际调用PIM仍Uncertain；21781 PIM命中但模型拒；9680实际PIM仍Not tampered）。任何“PIM补测/同区支持提升”的收益需以真实新轨迹验证。
