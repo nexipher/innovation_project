@@ -1,0 +1,160 @@
+{
+ "schema": "threshold_generalization_14195/1",
+ "candidate_level_trufor_hit_model": {
+  "scope": "labeled edited samples (orig60+hist200+cross80_primary76), raw TruFor components",
+  "features_runtime_visible": [
+   "mean_response",
+   "reliability_mean",
+   "peak_response",
+   "area_fraction",
+   "bbox_area_fraction",
+   "compactness_area_over_bbox",
+   "aspect_ratio",
+   "inside_minus_outside_mean_response",
+   "n_components"
+  ],
+  "excluded_features": [
+   "GT",
+   "dataset",
+   "file path",
+   "manipulation_type/true edit method",
+   "source_id"
+  ],
+  "n_candidates": 3111,
+  "positive_hits": 100,
+  "grouped_cv": {
+   "n": 3111,
+   "positives": 100,
+   "auroc_oof": 0.997805,
+   "auprc_oof": 0.919765,
+   "n_splits": 5,
+   "group_basis": "source_group (StratifiedGroupKFold)"
+  },
+  "full_fit_standardized_coefficients_exploratory": {
+   "mean_response": -0.19249,
+   "reliability_mean": -0.03436,
+   "peak_response": 1.40043,
+   "area_fraction": 2.88646,
+   "bbox_area_fraction": 1.45582,
+   "compactness_area_over_bbox": -0.4052,
+   "aspect_ratio": 0.05143,
+   "inside_minus_outside_mean_response": 1.04216,
+   "n_components": -0.70122
+  },
+  "leave_one_dataset_out": {
+   "AIForge-Doc-v2": {
+    "n_test": 40,
+    "positives": 4,
+    "auroc": 1.0,
+    "auprc": 1.0
+   },
+   "AutoSplice": {
+    "n_test": 110,
+    "positives": 20,
+    "auroc": 0.996667,
+    "auprc": 0.985283
+   },
+   "COVERAGE": {
+    "n_test": 25,
+    "positives": 3,
+    "auroc": 1.0,
+    "auprc": 1.0
+   },
+   "Columbia": {
+    "n_test": 345,
+    "positives": 26,
+    "auroc": 1.0,
+    "auprc": 1.0
+   },
+   "DocTamper": {
+    "n_test": 49,
+    "positives": 1,
+    "auroc": 1.0,
+    "auprc": 1.0
+   },
+   "EditBench": {
+    "n_test": 1178,
+    "positives": 22,
+    "auroc": 0.997248,
+    "auprc": 0.906117
+   },
+   "FFHQ-FM-Diffusion": {
+    "n_test": 138,
+    "positives": 2,
+    "auroc": 1.0,
+    "auprc": 1.0
+   },
+   "FFHQ-FM-GAN": {
+    "n_test": 921,
+    "positives": 4,
+    "auroc": 0.999182,
+    "auprc": 0.720833
+   },
+   "FakeFlickr": {
+    "n_test": 260,
+    "positives": 8,
+    "auroc": 0.980159,
+    "auprc": 0.555898
+   },
+   "OpenForensics": {
+    "n_test": 45,
+    "positives": 10,
+    "auroc": 1.0,
+    "auprc": 1.0
+   }
+  },
+  "train_set_holdout": {
+   "train_orig60__test_hist200": {
+    "n_train": 523,
+    "n_test": 1110,
+    "positives_test": 51,
+    "auroc": 0.999037,
+    "auprc": 0.981316
+   },
+   "train_orig60__test_cross80": {
+    "n_train": 523,
+    "n_test": 1478,
+    "positives_test": 32,
+    "auroc": 0.994986,
+    "auprc": 0.752517
+   },
+   "train_hist200__test_orig60": {
+    "n_train": 1110,
+    "n_test": 523,
+    "positives_test": 17,
+    "auroc": 0.999186,
+    "auprc": 0.977737
+   },
+   "train_hist200__test_cross80": {
+    "n_train": 1110,
+    "n_test": 1478,
+    "positives_test": 32,
+    "auroc": 0.996413,
+    "auprc": 0.787319
+   }
+  },
+  "note": "exploratory association only; no model exported/connected to runtime; dataset holdout sizes small, AUC undefined for single-class sets (document/face-only sets have limited negatives)."
+ },
+ "image_level_dual_edited_detection_model": {
+  "features_runtime_visible": [
+   "max_trufor_mean_response",
+   "max_trufor_reliability",
+   "max_pim_mean_response",
+   "dual_same_region_any",
+   "trufor_strong_any",
+   "pim_strong_any",
+   "max_pim_area_fraction"
+  ],
+  "n_images": 336,
+  "edited_n": 124,
+  "grouped_cv": {
+   "n": 336,
+   "positives": 124,
+   "auroc_oof": 0.775563,
+   "auprc_oof": 0.725568,
+   "n_splits": 5
+  },
+  "note": "offline exploratory logistic model; not used in runtime; strong flags derive from current policy thresholds."
+ },
+ "protocol_note": "Current formal thresholds were not tuned on a future holdout. 60 is treated as exploratory, 200/80 as external-ish validation sets but all have been used repeatedly in project history; do not present as independent formal test."
+}

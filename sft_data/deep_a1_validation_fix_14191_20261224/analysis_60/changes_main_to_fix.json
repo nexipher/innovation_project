@@ -1,0 +1,685 @@
+{
+  "n_changed": 26,
+  "overall_gain_n": 4,
+  "overall_loss_n": 3,
+  "local_gain_n": 8,
+  "local_loss_n": 10,
+  "rows": [
+    {
+      "sample_id": "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+      "dataset": "GenImage",
+      "truth": [
+        "Real",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Real",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "工具状态：已测量 probe(E-2a0dcdd3d1)、trufor(E-639960abca)；失败 无；未调用 pim。 图像整体呈现自然光照和真实场景，PROBE 工具返回低分（0.005335）支持真实拍摄，TruFor 返回的局部候选 c1（[586, 586, 795, 776]）响应 0.779（区域响应明显），同区可靠性 0.413（中等），但原图中该区域为自行车后轮和男子脚部，无可见水印、logo、时间戳、边框或文字，也无明显结构能解释热区位置和形状，因此不支持局部 Tampered。"
+      },
+      "a1fix": {
+        "overall": "Real",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "图像整体为真实拍摄，PROBE 工具显示低 AI 生成嫌疑。局部编辑检测显示 TruFor 候选 c1 存在区域响应明显但可靠性中等，PIM 候选 c2 响应接近阈值，但均未达到强档，且原图内容为自然场景，无可见篡改痕迹。因此，局部状态为 Uncertain。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": true
+    },
+    {
+      "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+      "dataset": "MNW",
+      "truth": [
+        "Real",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-fd6bb680dd)、trufor(E-80fcba41e7)、pim(E-9a6ea63172)；失败 无；未调用 无。 图像整体可能为AI生成或后期合成，局部存在编辑嫌疑，但证据不足，局部状态为Uncertain。"
+      },
+      "a1fix": {
+        "overall": "Uncertain",
+        "local": "Uncertain",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "图像整体真伪存疑，PROBE 分数接近阈值但未达强档，TruFor 未发现强局部篡改证据，主要候选可靠性偏低，不足以支持局部 Tampered。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": false
+    },
+    {
+      "sample_id": "autosplice__44747__authentic",
+      "dataset": "AutoSplice",
+      "truth": [
+        "Real",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Uncertain",
+        "local": "Uncertain",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-0e124d9159)、trufor(E-17983a9306)、pim(E-41b524f266)；失败 无；未调用 无。 图像整体呈现自然光照下的动物园或人工围栏场景，北极熊姿态自然，背景石墙和木结构细节清晰，无明显图像编辑痕迹。PROBE的原始分数0.5214位于中间区间[0.4, 0.6)，仅提供较弱的方向信号，不足以单独支持或否定整图真伪。TruFor的局部篡改检测分数0.2271（图级异常信号偏弱），其返回的三个自有候选（c1、c2、c3）均未达到强候选标准，未发现足以支持局部Tampered的证据。PIM返回的自有候选c4（[672, 406, 746, 477]）响应0.523（接近候选提取阈值），但PIM无独立可靠性图，且其响应区域与TruFor c1存在弱重合，与c2/c3无交集。该区域在原图中为石墙纹理，无明显内容编辑痕迹，且无具体结构能解释其热区位置和形状。因此，现有证据不足以支持整图为AI生成或存在局部编辑，但PROBE的中间区间分数也未排除AI生成的可能性。"
+      },
+      "a1fix": {
+        "overall": "Real",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "图像整体呈现自然光照下的动物园或人工围栏场景，北极熊姿态自然，背景石墙和木结构细节清晰，无明显图像编辑痕迹。PROBE分数0.521（中间区间）仅提供弱方向信号，不足以支持整体Fake；TRUFor分数0.227（低于阈值）且其候选响应未达强档，无具体结构解释热区，故局部编辑证据不足。整体判断为Real，但局部编辑可能性仍存疑。"
+      },
+      "overall_gain": true,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": false
+    },
+    {
+      "sample_id": "autosplice__67476__authentic",
+      "dataset": "AutoSplice",
+      "truth": [
+        "Real",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-433efd4317)、trufor(E-c87e99517a)；失败 无；未调用 pim。 图像整体为AI生成，PROBE工具返回高分（0.8437）支持此结论；局部编辑检测分数低（0.2453），无具体结构能解释热区，局部判断为Uncertain。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Not tampered",
+        "overall_correct": false,
+        "local_correct": true,
+        "report": "整图真伪为 Fake，由 PROBE 工具的高分支持；局部编辑为 Not tampered，由 TruFor 工具的低分和主要候选 c1、c2、c3 响应均未达到强异常要求支持，且原图中无具体结构能解释其位置和形状。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": true,
+      "local_loss": false
+    },
+    {
+      "sample_id": "autosplice__67476__edited",
+      "dataset": "AutoSplice",
+      "truth": [
+        "Fake",
+        "Tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-5bcbc4c5f1)、trufor(E-6fd078339b)；失败 无；未调用 pim。 整图由AI生成，PROBE工具高分支持；局部编辑未被证实，故为Uncertain。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "整图由AI生成，PROBE高分支持；局部编辑检测工具pim和trufor均支持局部Tampered，原图无具体结构能解释热区。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": true,
+      "local_loss": false
+    },
+    {
+      "sample_id": "autosplice__51724__authentic",
+      "dataset": "AutoSplice",
+      "truth": [
+        "Real",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Uncertain",
+        "local": "Uncertain",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "工具状态：已测量 trufor(E-ed6eec74f0)、pim(E-b97166161a)；失败 无；未调用 probe。 图像中镜片反射区域存在人工合成图像与真实环境不匹配的视觉异常，TruFor 检测到中等响应（0.715）但可靠性中等（0.475），未达到强候选标准；PIM 未在该区域形成自有高响应候选，其响应不能作为独立证据。整体真伪无法确定。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Tampered",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "图像中镜片反射的卡通图像与真实环境不匹配，TruFor 检测到高响应异常，且无自然结构可解释该异常，支持局部编辑；局部编辑时总体为 Fake。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": false
+    },
+    {
+      "sample_id": "autosplice__51724__edited",
+      "dataset": "AutoSplice",
+      "truth": [
+        "Fake",
+        "Tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-ba1b8a025b)、trufor(E-385d95bb79)；失败 无；未调用 pim。 图像整体呈现高度理想化的合成效果，PROBE 工具返回的 AI 生成类预测概率高达 0.9842，显著支持整图为 Fake。局部编辑情况由 TruFor 工具测量，其主要候选 c1（[973, 396, 1000, 472]）的响应为 0.533（接近候选提取阈值），同区可靠性为 0.995（高），但该响应未达到强候选标准（响应 < 0.75），且原图中无任何具体结构能解释该响应的位置和形状。因此，局部编辑的判断仍为 Uncertain。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "图像整体呈现高度理想化的合成效果，PROBE 工具检测出高置信度 AI 生成嫌疑（0.9842），足以支持整体 Fake 判定。TruFor 工具未发现足以支持局部篡改的强响应，局部判断为 Not tampered。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": false
+    },
+    {
+      "sample_id": "columbia__canong3_kodakdcs330_sub_18__authentic",
+      "dataset": "Columbia",
+      "truth": [
+        "Real",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Real",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-66bcf357d7)、pim(E-53a5f23713)；失败 无；未调用 无。 图像整体为真实拍摄，PROBE 低分支持 Real。局部编辑方面，已测量 trufor（E-66bcf357d7）和 pim（E-53a5f23713），但两者均未提供强局部响应，且无具体结构能解释异常区域，故局部编辑状态为 Uncertain。"
+      },
+      "a1fix": {
+        "overall": "Real",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "图像整体为真实拍摄，无局部编辑迹象，PROBE 工具低档分数支持整图真实，TruFor 工具低分及无强候选支持局部未编辑。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": true,
+      "local_loss": false
+    },
+    {
+      "sample_id": "eb_gen_026_bird__original",
+      "dataset": "EditBench",
+      "truth": [
+        "Fake",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "工具状态：已测量 probe(E-6f461f9a6b)、trufor(E-88988c98bc)；失败 无；未调用 pim。 图像整体为AI生成，PROBE工具得分0.9805（高档）支持此结论；局部编辑未测出有效证据，所有候选均被原图内容解释，故局部判Not tampered。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "图像整体为AI生成，PROBE工具返回高置信度AI生成概率（0.9805），支持整体Fake。局部编辑未检测到足够证据支持Tampered，TruFor返回的候选均无法提供强局部编辑支持，故局部结论为Uncertain。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": true
+    },
+    {
+      "sample_id": "eb_gen_026_bird__edited",
+      "dataset": "EditBench",
+      "truth": [
+        "Fake",
+        "Tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-3a5673b636)、trufor(E-faf20b8e0c)、pim(E-917cc47296)；失败 无；未调用 无。 图像整体为AI生成，PROBE工具返回高分（0.984098），支持整体为Fake。图像中存在明显AI生成痕迹，如鸟类在水下飞行不符合自然规律、颜色过于鲜艳且不自然、边缘过度平滑、纹理不自然、光影不一致等。局部编辑尚未明确，TruFor工具返回的局部篡改检测分数为0.3771，低于其诊断阈值，未达到强局部响应，但返回了三个自有候选区域，其中c1（bbox [63, 0, 1000, 823]）的平均响应为0.744（区域响应中等），同区可靠性为0.414（中等），覆盖全图33.5%。c2（bbox [944, 854, 1000, 991]）的平均响应为0.814541（区域响应明显），同区可靠性为0.63522（较高），c3（bbox [97, 312, 183, 394]）的平均响应为0.524494（接近候选提取阈值），同区可靠性为0.635708（较高）。这些候选区域的响应和可靠性表明图像中存在局部编辑的可能，但需要结合原图内容进行判断。PIM工具返回了主要候选c2（bbox [946, 856, 992, 991]），其平均响应为0.806（区域响应明显），与TruFor c2（bbox [944, 854, 1000, 991]）存在实际掩码交叠（overlap），可作为同区响应。PIM c2 与 TruFor c1/c3 无实际掩码交集（disjoint）。PIM c2 的响应和可靠性表明图像右下角可能存在局部编辑。然而，该区域的具体编辑内容和手法无法从原图中直接看出，需要进一步的专家分析。由于PROBE的高分已足以支持整体为Fake，且局部编辑的判断在整体为Fake的前提下是次要问题，因此在当前证据下，可以暂时不调用pim工具进行测量，直接基于PROBE的高分和图像中的明显AI生成痕迹得出整体为Fake的结论。然而，为了确保结论的完整性，建议在预算允许的情况下，调用pim工具进行局部编辑的测量，以确认是否存在局部内容的添加、删除或替换。在当前证据下，局部编辑的判断仍存在不确定性，因为TruFor的响应和可靠性不足以明确指出具体的编辑内容和手法。因此，局部结论为Uncertain。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "图像整体为 AI 生成，存在明显的局部编辑痕迹，主要集中在图像右下角。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": true,
+      "local_loss": false
+    },
+    {
+      "sample_id": "eb_gen_024_cat__original",
+      "dataset": "EditBench",
+      "truth": [
+        "Fake",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "工具状态：已测量 probe(E-1e699b5a1b)、trufor(E-a93c612664)；失败 无；未调用 pim。 图像整体为AI生成，由PROBE工具高分（0.754647，较高档）支持，足以判定为Fake。局部编辑工具trufor返回图级异常分数0.3692（图级异常信号偏弱），其主要候选c1（[27, 0, 1000, 1000]）虽响应强（0.830），但同区可靠性中等（0.406），且无原图结构可解释该热区位置和形状。根据规则，强响应需结合原图内容判断；若无具体结构解释，可支持局部 Tampered，但需明确说明。由于该区域覆盖全图，且无可见编辑痕迹，局部编辑可能性低，但 PROBE 已支持整体 Fake，局部 Tampered 不影响整体结论。因此，局部可判 Not tampered。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "图像整体为AI生成，由PROBE工具检测出高AI生成嫌疑（分数0.754647，位于较高档），右下角“Imagen”水印进一步支持。局部编辑未发现明确证据，TruFor返回的高响应区域（c1）可靠性中等且无具体可见编辑痕迹，故标记为Uncertain。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": true
+    },
+    {
+      "sample_id": "eb_gen_024_cat__edited",
+      "dataset": "EditBench",
+      "truth": [
+        "Fake",
+        "Tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-048416eefb)、trufor(E-1193a6a5c6)、pim(E-8aad6de6aa)；失败 无；未调用 无。 图像整体为AI生成，PROBE分数0.8938（高档）支持此结论；局部编辑存在疑点但证据不足，TruFor检测分数0.5006（接近阈值）且响应区域覆盖大部分图像，但可靠性中等，PIM的高响应区域与TruFor候选区域无直接关联，无法独立支持局部Tampered。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "图像整体为AI生成（PROBE分数0.8938），且局部存在编辑（TruFor检测到猫和蛋糕区域响应明显），支持整体为Fake。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": true,
+      "local_loss": false
+    },
+    {
+      "sample_id": "genimage__ADM__161_adm_85__q95",
+      "dataset": "GenImage",
+      "truth": [
+        "Fake",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "工具状态：已测量 probe(E-07c15eb656)、trufor(E-4d43f6bd32)；失败 无；未调用 pim。 图像整体被判定为 AI 生成（PROBE 分数 0.9735，高档），支持整体 Fake。局部编辑未发现强响应或具体编辑痕迹（trufor 分数 0.4134，候选 c1 响应 0.582，可靠性 0.695，但无具体结构解释），故局部状态为 Not tampered。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "图像整体被判定为AI生成（PROBE分数0.9735，高档），支持Fake结论。局部编辑未发现足够证据支持Tampered，trufor返回的候选c1响应未达强档，且原图无具体结构解释该热区，故标记为Uncertain。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": true
+    },
+    {
+      "sample_id": "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+      "dataset": "GenImage",
+      "truth": [
+        "Fake",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Uncertain",
+        "local": "Not tampered",
+        "overall_correct": false,
+        "local_correct": true,
+        "report": "工具状态：已测量 probe(E-cfa59f182f)、trufor(E-828e0e3a11)；失败 无；未调用 pim。 图像整体真伪无法确定，PROBE 分数位于中间区间，仅提供较弱方向信号，不足以支持或否定 AI 生成；trufor 分数位于低档，低于诊断阈值，无强局部响应，不构成局部编辑证据。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Tampered",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "整图PROBE分数0.513233位于中间区间，未支持AI生成，也未排除局部编辑；局部工具trufor返回分数0.141425，低于诊断阈值，未发现强局部响应，不构成局部编辑的证据；PIM返回高响应区域（c1，bbox [203, 59, 820, 1000]，响应0.838，区域响应明显），该区域覆盖图像中部，与原图内容一致，可能支持局部编辑。因此，局部标签为Tampered，总体 verdict 为Fake。"
+      },
+      "overall_gain": true,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": true
+    },
+    {
+      "sample_id": "genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95",
+      "dataset": "GenImage",
+      "truth": [
+        "Real",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Real",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-2a76a323b1)；失败 无；未调用 pim。 图像整体为真实拍摄，PROBE 工具返回极低 AI 生成概率（0.000208），支持真实；局部工具 TruFor 返回的候选区域响应未达强档，且原图内容自然，无具体结构解释热区，支持 Not tampered。"
+      },
+      "a1fix": {
+        "overall": "Uncertain",
+        "local": "Uncertain",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "整图真伪工具 PROBE 返回低分（0.000208），支持图像为真实拍摄，但未测量局部编辑，无法确认是否存在局部内容修改，因此整体结论为 Uncertain。"
+      },
+      "overall_gain": false,
+      "overall_loss": true,
+      "local_gain": false,
+      "local_loss": true
+    },
+    {
+      "sample_id": "genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95",
+      "dataset": "GenImage",
+      "truth": [
+        "Real",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Real",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-9b96ce9b45)、trufor(E-2de0c29a49)；失败 无；未调用 pim。 图像整体为真实拍摄，PROBE 工具返回低 AI 生成概率支持此结论；局部编辑尚未发现足够证据支持，故局部状态为 Uncertain。"
+      },
+      "a1fix": {
+        "overall": "Real",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "图像整体为真实，无明显局部编辑痕迹。PROBE 低档分数支持整体真实，TruFor 响应虽高但可靠性中等且无具体结构解释，不足以支持局部 Tampered。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": true,
+      "local_loss": false
+    },
+    {
+      "sample_id": "genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95",
+      "dataset": "GenImage",
+      "truth": [
+        "Real",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Uncertain",
+        "local": "Uncertain",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-0e3ea27806)、trufor(E-8798fe6787)；失败 无；未调用 pim。 图像整体呈现自然水下摄影特征，PROBE 分数较低（0.4219）不足以支持整体 Fake，TruFor 分数较低（0.30625）且其主要候选 c1 的响应虽明显但可靠性中等，原图内容无明显编辑痕迹，因此整体结论为 Uncertain。"
+      },
+      "a1fix": {
+        "overall": "Real",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "图像整体呈现自然水下摄影特征，PROBE 分数较低支持 Real，TruFor 未发现强局部编辑证据，局部状态为 Uncertain。"
+      },
+      "overall_gain": true,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": false
+    },
+    {
+      "sample_id": "mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95",
+      "dataset": "MNW",
+      "truth": [
+        "Fake",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "工具状态：已测量 probe(E-09cfc7a538)、trufor(E-c84a8e6f27)；失败 无；未调用 pim。 图像整体呈现高度理想化的商业摄影风格，PROBE 工具返回的 AI 生成概率为 0.7106（较高区间），足以支持整图为 AI 生成或深度合成，故判定为 Fake。局部编辑检测工具 TruFor 返回的图级异常分数为 0.1405（图级异常信号很弱），其三个高响应候选（c1、c2、c3）的响应虽中等但同区可靠性偏低，且原图中无具体结构可解释这些热区，因此不支持局部 Tampered，标记为 Not tampered。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "整图AI生成嫌疑高（PROBE分数0.7106，位于[0.6,0.8)档），支持整体Fake；局部编辑未发现强证据（TruFor分数0.1405，低档，无强候选），故为Uncertain。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": true
+    },
+    {
+      "sample_id": "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95",
+      "dataset": "MNW",
+      "truth": [
+        "Fake",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "工具状态：已测量 probe(E-9cd887aa4a)、trufor(E-b6b249d3f4)；失败 无；未调用 pim。 整图AI生成嫌疑极高（PROBE分数0.9998，高档），支持整体Fake；局部工具TruFor未发现强编辑证据，响应中等且可靠性中等，无具体原图内容支持编辑，局部判Not tampered。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "整图由AI生成，PROBE高分（0.9998）支持Fake；局部未测出编辑，trufor响应中等且可靠性中等，原图内容自然，故为Uncertain。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": true
+    },
+    {
+      "sample_id": "autosplice__41587__edited",
+      "dataset": "AutoSplice",
+      "truth": [
+        "Fake",
+        "Tampered"
+      ],
+      "main": {
+        "overall": "Real",
+        "local": "Not tampered",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-996f63a05e)、trufor(E-e27a347568)；失败 无；未调用 pim。 图像整体呈现自然街景，PROBE 工具分数极低（0.002675），支持整图为真实；局部编辑检测工具 TruFor 返回高响应（0.8564），但原图内容为自然车头，无可见编辑痕迹，异常响应可能由图像压缩或自然纹理引起，故局部状态为 Not tampered。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "PROBE 支持整图真实，但 TruFor 和 PIM 在图像左上角区域检测到高响应异常，且无自然结构解释，支持局部编辑，因此总体为 Fake。"
+      },
+      "overall_gain": true,
+      "overall_loss": false,
+      "local_gain": true,
+      "local_loss": false
+    },
+    {
+      "sample_id": "autosplice__63067__authentic",
+      "dataset": "AutoSplice",
+      "truth": [
+        "Real",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Real",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "工具状态：已测量 probe(E-e5b8620520)、trufor(E-05a2686880)；失败 无；未调用 pim。 图像整体呈现自然针织纹理和光影效果，PROBE 工具返回低分（0.00696）支持真实拍摄，TruFor 工具未发现任何局部编辑痕迹，因此整体结论为 Real，局部编辑状态为 Not tampered。"
+      },
+      "a1fix": {
+        "overall": "Uncertain",
+        "local": "Uncertain",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "图像整体真伪由 PROBE 工具判断为 Real（低分），局部编辑由 TruFor 工具判断为无强响应，未发现明显篡改痕迹，但无法排除局部编辑，因此结论为 Uncertain。"
+      },
+      "overall_gain": false,
+      "overall_loss": true,
+      "local_gain": false,
+      "local_loss": true
+    },
+    {
+      "sample_id": "autosplice__63067__edited",
+      "dataset": "AutoSplice",
+      "truth": [
+        "Fake",
+        "Tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-b7d4a53f99)、trufor(E-d1151586ed)；失败 无；未调用 pim。 整图真伪由 PROBE 工具支持为 Fake（分数 0.9419，高档区间），但局部编辑未被测量，无法确认是否存在局部编辑，故局部状态为 Uncertain。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Not tampered",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "图像整体为AI生成，PROBE工具返回高分（0.9419）支持Fake结论；局部编辑未检测到明显篡改，TruFor工具返回的候选响应未达强档，且原图内容无具体结构解释热区，故标记为Not tampered。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": false
+    },
+    {
+      "sample_id": "autosplice__55762__edited",
+      "dataset": "AutoSplice",
+      "truth": [
+        "Fake",
+        "Tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-9cd887aa4a)、trufor(E-7128aa3b2f)；失败 无；未调用 pim。 图像整体为AI生成，局部编辑可能性高但证据不足，无法确认具体编辑区域"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "图像整体为AI生成（PROBE高分支持），局部存在编辑（TruFor高响应区域支持），整体为Fake。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": true,
+      "local_loss": false
+    },
+    {
+      "sample_id": "columbia__canong3_canonxt_sub_15__edited",
+      "dataset": "Columbia",
+      "truth": [
+        "Fake",
+        "Tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Tampered",
+        "overall_correct": true,
+        "local_correct": true,
+        "report": "工具状态：已测量 probe(E-fdb3c3be3c)、trufor(E-402cce10f5)；失败 无；未调用 pim。 图像存在明显的拼接痕迹，左侧书架与右侧门框的过渡区域景深、光照、色调不协调，边缘过渡生硬，与 TruFor 的高响应区域高度重合，且无可见水印、logo、时间戳、边框或文字能解释该区域的异常，因此该区域的异常可归因于局部编辑。"
+      },
+      "a1fix": {
+        "overall": "Uncertain",
+        "local": "Uncertain",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "图像存在拼接痕迹，但 PROBE 整图真伪分数极低（0.000781），不支持整体 AI 生成；TruFor 局部篡改分数 0.2948 未达强编辑阈值，三个候选响应均接近阈值，可靠性中高，但未达到强候选标准，无法支持局部 Tampered。PIM 尚未测量，但其测量不会实质改变结论。当前证据不足以支持整体为 Fake 或 Real，局部编辑状态为 Uncertain。"
+      },
+      "overall_gain": false,
+      "overall_loss": true,
+      "local_gain": false,
+      "local_loss": true
+    },
+    {
+      "sample_id": "eb_gen_081_ostrich__original",
+      "dataset": "EditBench",
+      "truth": [
+        "Fake",
+        "Not tampered"
+      ],
+      "main": {
+        "overall": "Fake",
+        "local": "Uncertain",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-cdecd7bfb2)、trufor(E-85e8d226bc)；失败 无；未调用 pim。 图像整体为AI生成，PROBE工具得分0.6483（较高档）支持此结论；图像风格化、动物形态不自然、背景与前景的透视不一致，水印可解释为生成工具标识，局部编辑无实质影响。"
+      },
+      "a1fix": {
+        "overall": "Fake",
+        "local": "Tampered",
+        "overall_correct": true,
+        "local_correct": false,
+        "report": "图像整体为AI生成（PROBE高响应），局部存在编辑（TruFor强候选c1，无原图结构解释），故判定为Fake且局部Tampered。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": false
+    },
+    {
+      "sample_id": "eb_gen_110_gecko__edited",
+      "dataset": "EditBench",
+      "truth": [
+        "Fake",
+        "Tampered"
+      ],
+      "main": {
+        "overall": "Uncertain",
+        "local": "Uncertain",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "工具状态：已测量 probe(E-7e360715e6)、trufor(E-fb736e30ee)；失败 无；未调用 pim。 图像整体 AI 生成嫌疑增强（PROBE 分数 0.6929），但未达强支持标准；局部编辑检测分数中等（TruFor 0.5091），响应区域可靠性低且原图内容自然，无法确认局部编辑。整体判断为 Uncertain，局部判断为 Uncertain。"
+      },
+      "a1fix": {
+        "overall": "Uncertain",
+        "local": "Not tampered",
+        "overall_correct": false,
+        "local_correct": false,
+        "report": "整图 PROBE 分数 0.6929（较高档）增强 AI 生成嫌疑，但未达强档，不足以支持整体 Fake；局部 TruFor 分数 0.5091（接近阈值），主要候选 c1 响应 0.735（区域响应中等）且同区可靠性 0.396（偏低），无具体原图结构解释，无法支持局部 Tampered。图像无明显局部编辑迹象，整体判定为 Uncertain。"
+      },
+      "overall_gain": false,
+      "overall_loss": false,
+      "local_gain": false,
+      "local_loss": false
+    }
+  ]
+}

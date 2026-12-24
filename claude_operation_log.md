@@ -3651,3 +3651,201 @@
 * **正式深判 Base 与60图参考**：正式深判 Base = main merge `0cc939c1`（运行时上下文修复来源`546b18d2`；Qwen3-VL-8B@0c351dd0、vLLM0.35.0/BF16/并发4/Prefix Cache on/Batch Invariance on/FLASH_ATTN/max_model_len65536/gpu .78/max_seqs4/max_batched8192/limit_images16/mm cache4/seed0/同缓存与预算/独立synthesis）。§14.186 A0→A1：overall判对49/60→50/60、local37/60→38/60、both33/60→36/60、局部TP10/18→9/18、局部FP3/42→2/42、局部弃权18→18、F1 .6452→.6207、bbox IoU .3906→.3765、mask IoU .3376→.3271、loc_hit9→9；首裁前局部测量5→19、首裁前主动补测1→15、仅PROBE首裁55→41、LAST CHECK退回后补测60→47、格式重试8→2；调查视觉token+49.36%、总输入token+3.48%、生成token−9.84%；墙钟2582.708→2402.214s、吞吐83.63→89.92图/h；原图与初始任务保留281/281、重复与加载失败0。合并依据：原图/初始任务丢失工程缺陷已解决、实际输入与日志一致、主动调查改善、整体检测稳定、吞吐提高；局部召回/证据采纳/PIM复核仍有优化空间。明确深判已真实评测、快判仅工程测试未完整真实回归、不外推。
 * **涉及/修改文件清单**：合并带入 §14.185/§14.186 全部文件（`mllm/initial_context.py`、`mllm/message_builder.py`、`state_machine/controller.py`、`utils/logger.py`、`mllm/qwen_client.py`、`mllm/qwen3_client.py`、`mllm/vllm_client.py`、`mllm/inference_runtime.py`、`main.py`、`scripts/run_vllm_14160.py`、`tests/test_original_image_context_14185.py`、`tests/test_doc_layout.py`、`CONTROLLER_AUDIT.md`、`scripts/analyze_original_image_context_14185.py`、`scripts/analyze_14186.py`、`scripts/run_remaining44_14186.py`、`scripts/workbench_14186.py`、`sft_data/original_image_context_14185_20261223/` 全部报告/records/traces/logs/analysis/workbench）；本轮新增文档修改 `plan.md`、`KNOWN_ISSUES.md`、`CONTROLLER_AUDIT.md`、`claude_operation_log.md`。未改 `dataset/benchmark200_v2_preview.zip`（保持未跟踪未修改）；未合并/删除实验分支。
 * **验证状态/遗留**：合并提交 `0cc939c1` 已生成；全量 pytest 2108 passed/6 skipped/2 warnings（§14.185提交验证）；§14.186完整60图上下文完整性281/281、0违规、0 failures/OOM。后续 main 文档提交并 push，`git ls-remote origin refs/heads/main` 回读确认与本地 main 一致（最终文档提交哈希与远端哈希见汇报）；后续按`plan.md §14.187`路线由用户指令另行开展，本轮停止，不启动新模型评测/状态迁移/控制器重构/SFT。
+
+### 2026-12-23 23:10:47 - §14.188 统一调查态运行期接入与历史离线回放
+
+* **当前操作动作**：将既有 InvestigationTracker 正式接入 controller 运行期，统一测量状态与最终裁决语义；补充状态注记/工具状态/coverage/LAST CHECK/synthesis/audit 的一致读取与冻结快照；新增历史离线回放与测试；未运行 GPU/MLLM/专家评测、未做 SFT、未改策略/阈值/提示词/裁决 schema、未合并 main。
+* **核心变更说明**：
+  1. `state_machine/investigation_state.py`：新增 `record_duplicate_skipped`/`record_request_not_executed`、事件 seq、`measurement_availability`/blocking/unavailable reason、termination closure_kind/forced/extra_final_only、`derive_tool_views`/`trim_snapshot_for_trace`，扩展 `replay`。
+  2. `state_machine/controller.py`：每会话创建运行期 tracker；成功/失败/重复跳过/请求未执行/预算/正常强制/extra final-only 事件接线；`measured_sources`/`failed_sources` 由 tracker snapshot 派生同步；`_state_note`/`_tool_status`/LAST CHECK/closing/coverage/独立 synthesis 读统一/冻结 snapshot；每轮+最终快照与 runtime 元数据写入 trace metadata；保留原提示原则/触发/去重/权限/预算/裁决 schema 与模型自主权。
+  3. `state_machine/abstention_reasons.py`：复用原 reason 码，增加 cause_kind/cause_group 审计归因（active abstention/incomplete investigation/system failure、7类因果组），不改标签。
+  4. `state_machine/investigation_audit.py`/`utils/coverage.py`/`state_machine/synthesis_report.py`：runtime 冻结快照合并与离线共享转移、coverage 可选 tool_state、synthesis 消费冻结状态；历史 trace/records 未回写。
+  5. 新增 `scripts/replay_unified_investigation_state_14188.py` 与离线产物 `sft_data/unified_investigation_state_14188_20261223/`（REPORT_14188.md、summary.json、per_session.*、set_summary.csv、focus_cases.json、pytest_full_14188.log）。
+  6. 新增 `tests/test_unified_investigation_state_14188.py`（23项）覆盖状态转移/顺序/失败/重复/重测/预算/LAST CHECK/强制与 extra final-only/快深与并发隔离/一致性与 abstention 归因。
+* **涉及/修改的文件清单**：
+  - `state_machine/investigation_state.py`（Modified）
+  - `state_machine/controller.py`（Modified）
+  - `state_machine/investigation_audit.py`（Modified）
+  - `state_machine/abstention_reasons.py`（Modified）
+  - `state_machine/synthesis_report.py`（Modified）
+  - `utils/coverage.py`（Modified）
+  - `scripts/replay_unified_investigation_state_14188.py`（Created）
+  - `tests/test_unified_investigation_state_14188.py`（Created）
+  - `sft_data/unified_investigation_state_14188_20261223/`（Created，含 REPORT_14188.md 及离线回放/测试日志）
+  - `REPORT`/`plan.md`/`CONTROLLER_AUDIT.md`/`KNOWN_ISSUES.md`/`claude_operation_log.md`（Modified）
+* **执行结果与验证状态**：新增 23 tests passed；全量 pytest 2131 passed, 6 skipped, 2 warnings in 86.57s（rc0）；历史离线回放 556 唯一会话（+focus 7），0 错误；old/new measured/failed/attribution 556/556 一致，多专家证据保留 489/489，tool_status 0 不匹配，+17 duplicate 事件且无重复计测量；旧注记 394/1115 条矛盾被新状态分支消除；历史 stale 模型声明 4+1 条待 §14.189 客观校验。未合并 main。
+* **置信度或遗留待办（TODO）**：P-02/P-03/P-04/P-07 模型自然语言事实声明校验/纠正回滚/报告静默改写仍待；P-05/P-16/P-17/P-19/P-20/P-21 部分解决（兼容变量/ledger/tokenizer/candidate/fallback/完整 FinalizationSnapshot/ValidationPipeline 未迁移）；P-08/P-10/P-18 提示词与 P-22–P-25、快判真实回归未做；不将离线状态修复等同检测收益；等待用户 review 后再决定合入。
+---
+
+### 2026-12-23 23:11:36 - §14.188 提交、测试与远端分支核对
+
+* **当前操作动作**：提交 §14.188 运行时/回放/测试/产物与文档，显式推送当前分支到 origin，并核对远端分支/main 基线；未合并/未推送 main。
+* **核心变更说明**：
+  1. 运行时代码/测试/回放/产物提交：`7cabd4cb`（`feat(plan-14.188): wire unified investigation state into runtime`；controller/investigation_state/investigation_audit/abstention_reasons/synthesis_report/coverage + replay script + 23 tests + REPORT_14188/summary/per_session/focus artifacts）。
+  2. 文档提交：`e0063e99`（`docs(plan-14.188): record unified investigation state wiring and replay`；plan/CONTROLLER_AUDIT/KNOWN_ISSUES/LOG + pytest_full_14188.log）。
+  3. 推送：`git push -u origin codex/unified-investigation-state` 成功；远端 `refs/heads/codex/unified-investigation-state` = `e0063e99`；`refs/heads/main` 保持 `fbe1c65b`（未动 main）；当前分支 upstream 已设为 `origin/codex/unified-investigation-state`。
+  4. 测试/回放核对：新增 `tests/test_unified_investigation_state_14188.py` 23 passed；全量 `pytest -q` 2131 passed, 6 skipped, 2 warnings in 86.57s；离线回放 556 唯一历史会话 + focus 7，0错误；历史产物未修改；`dataset/benchmark200_v2_preview.zip` 保持未跟踪未修改。
+* **涉及/修改的文件清单**：
+  - 见提交 `7cabd4cb`/`e0063e99`：`state_machine/investigation_state.py`、`controller.py`、`investigation_audit.py`、`abstention_reasons.py`、`synthesis_report.py`、`utils/coverage.py`、`scripts/replay_unified_investigation_state_14188.py`、`tests/test_unified_investigation_state_14188.py`、`sft_data/unified_investigation_state_14188_20261223/`、`plan.md`、`CONTROLLER_AUDIT.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
+* **执行结果与验证状态**：本地 `HEAD=e0063e99`，远端分支同名一致；origin/main 未变化；工作区仅剩既有未跟踪 `dataset/benchmark200_v2_preview.zip`；等待用户 review，不合并 main。
+* **置信度或遗留待办（TODO）**：§14.188 状态源层已交付；P-02/P-03/P-04/P-07 模型输出事实校验/纠正回滚/报告改写、P-05/P-16/P-17/P-19/P-20/P-21 残留、P-08/P-10/P-18 提示词、P-22–P-25 与快判真实回归留待后续（建议 §14.189）；无 GPU/SFT/策略改动。
+---
+
+### 2026-12-24 00:30:16 - §14.189 统一客观事实验证与结案流程、历史回放及真实16图对照
+
+* **当前操作动作**：在 `codex/unified-investigation-state`（基线 §14.188）实现常开客观事实验证与统一结案反馈，修复纠正结果覆盖与报告静默改写，统一预算/权限；完成26项新增测试、全量 pytest、历史离线回放与真实16图 A0（main `fbe1c65b`）vs A1（`d1d347cf`）深判对照；未扩60、未合并main、未改策略/阈值/提示词主体/SFT、未回写历史trace。
+* **核心变更说明**：
+  1. 新增 `state_machine/validation_pipeline.py`（schema `validation_pipeline_14189/1`）：`validate_measurement_state` 按 verdict-time tracker snapshot 校验已测称未测/未测称已测/失败称有效/可用称耗尽等并区分证据判断、能力范围与假设句（歧义仅审计）；`validate_primary_evidence`/EvidenceLedger 引用数值、规则阈值作用域与 primary_evidence 校验；复用区域/结构化同区检查并收窄 `_NEGATED_SAME_REGION`；`validate_label_consistency` 保留标签契约与 local_downgrade_audit，明确局部判断需有效测量；`evaluate_objective_facts` 常开聚合全部正式裁决（normal/LAST CHECK重交/证据纠正/forced/extra/emergency），不依赖 LAST CHECK 开关或反馈去重；`format_objective_feedback`/`merge_feedback_parts` 合并客观/LAST CHECK/certainty/label 反馈并给实际允许动作；`ValidationCandidateManager` 保存候选 raw/parsed/protocol/legal/report/objective/adopt/reject/reason 与最终采纳/失败原因。
+  2. `state_machine/controller.py`：接入 `validation_candidates`/`objective_validation_checks`/`verdict_objective_failed`；label conflict、review_entries、review_notes、certainty、inline 证据/客观纠正、forced/conflict/emergency、extra final-only 全路径聚合客观层；纠正仅通过 final 协议诊断+合法标签+非空 report+最新 snapshot 客观复验才采纳，失败保留原输出与显式失败原因；预算边界转唯一 extra final-only；统一 `budget_remaining_now`、修复 local_closing `<=`、coverage expert budget，新增 `budget_context`/rewrite-only 权限；移除运行期 `_normalize_measured_tool_status`、report 自动前缀与缺失硬编码兜底，保留原文并新增 `report_check`/独立 `tool_status`；最终 `validation_pipeline` payload 统一更新。
+  3. `utils/evidence_ledger.py`：修复“高置信度AI生成概率”误作 reliability 角色及规则阈值括号比较（响应<0.75/可靠性<0.60）被误当 fabricated 的两处真实试跑误报。
+  4. 新增 `scripts/replay_validation_pipeline_14189.py`/`scripts/analyze_validation_pipeline_14189.py`；测试新增 `tests/test_validation_pipeline_14189.py`（26项，含真实误报回归），更新 `tests/test_controller.py`/`test_final_validation_budget_14169.py`/`test_evidence_check_session.py` 以符合报告原文保留、纠正失败不覆盖旧裁决、混合动作拒绝等新契约。
+  5. 真实16图独立同配置运行（vLLM0.35.0、Qwen3-VL-8B-Instruct@0c351dd0、BF16、并发4、Prefix Cache/Batch Invariance on、FLASH_ATTN、seed0、同专家/probe缓存与预算）：A0 main `fbe1c65b` wall707.995s，A1 `d1d347cf` wall587.163s，各16/16无失败；A1首次诊断跑的两误报修复并完整重跑A1，旧诊断目录归档于 `/root/autodl-tmp/validation_pipeline_14189_A1_16_pre_fix_diag`（不入库）。
+* **涉及/修改的文件清单**：
+  - 运行时代码（已在 `d1d347cf`）：`state_machine/validation_pipeline.py`（Created）、`state_machine/controller.py`（Modified）、`utils/evidence_ledger.py`（Modified）。
+  - 测试/脚本（已在 `d1d347cf`）：`tests/test_validation_pipeline_14189.py`（Created）、`tests/test_controller.py`、`tests/test_final_validation_budget_14169.py`、`tests/test_evidence_check_session.py`（Modified）、`scripts/replay_validation_pipeline_14189.py`、`scripts/analyze_validation_pipeline_14189.py`（Created）。
+  - 实验产物：`sft_data/validation_pipeline_14189_20261223/`（REPORT_14189.md、summary.json、per_session.jsonl、per_turn.jsonl、focus_cases.json、correction_cases.json、new_detections.csv、real_compare_config.json、real_compare_summary.json、per_image_14189.json/.csv、cases_14189.json、real_compare/A0_16+A1_16 records/traces/run meta/logs、pytest_full_14189.log）。
+  - 文档：`CONTROLLER_AUDIT.md`、`KNOWN_ISSUES.md`、`plan.md`、`claude_operation_log.md`（Modified）。
+  - 既有未跟踪 `dataset/benchmark200_v2_preview.zip` 保持不动。
+* **执行结果与验证状态**：26项新测通过；全量 pytest **2157 passed, 6 skipped, 2 warnings in 92.18s**；历史回放 core556 sessions/1382 rounds（通过1190=86.11%；new2/2真实矛盾）与extended1340/3042（通过2499=82.15%；new6/8全部真实矛盾，0合理措辞误报/0不确定），63067_A1/9e37_A2_stale识别，57纠正案例0标签差分；真实16图：overall均13/16，local正确6→9/TP2→6/FP2→3/FN6→2/F1 .333→.706、bbox IoU .225→.416、mask IoU .172→.325；state首次裁决前未测局部10→6、tracker观测32/32准确、measured-but-claims-unmeasured 0、report/tool矛盾0、A1运行期objective issues0；last check checks26→19、merged feedback6→2、retest13→6、expert calls34→32、turns71→66、report静默改写16→0、0纠正/验证失败、synthesis16/16一致；input−7.55%、generated−12.54%、wall−17.07%、吞吐+20.57%、peak mem同。检测损失：51724 authentic Uncertain→Fake/Tampered（新Real FP）、eb024/eb026 original Not→Uncertain；整体/采纳差异不能单独归因§14.189。
+* **置信度或遗留待办（TODO）**：P-02/P-03/P-04/P-07核心已解决；P-06/P-17/P-20/P-21部分解决；残留旧 `_local_closing_gap` 窄regex、`coverage_issues` 混合职责、废弃 `_normalize_measured_tool_status`、legacy兼容字段、inline单次纠正/client重试口径、完整FinalizationSnapshot/ReviewPlanner未做；提示词统一/重复清理（§14.190）、旧halting/死常量、模型证据采纳/视觉/弃权/PIM融合/XY-YX、SFT与快判真实回归未开展。按要求停止在16图等待review，不扩60、不合并main；阶段提交并推送当前分支。
+
+
+### [2026-12-24T10:05:00+08:00] - §14.191 A1-Fix 数值归属修复与统一状态/双口径评测
+
+* **当前操作动作**：在 `codex/deep-a1-validation-fix`（基线 §14.189 `c71881e2`）完成 `utils/evidence_ledger.py` 数值/候选/专家来源绑定修复、统一结案状态投影、双口径评测模块与历史/024 离线验收；未运行 60/80 真实推理/未合并 main/未改策略与提示词。
+* **对应计划锚点**：实现 plan.md 中 §14.191。
+* **核心变更说明**：
+  1. `utils/evidence_ledger.py`：顺序候选上下文（移除整句未来候选回退）；`field_owners` 源级归属（per_source、顶层响应/可靠性、空间关系统计、cross_expert_trufor、region_summary、pim_region_check）与跨 token 合并候选归属字段；括号/方括号感知分句；裸专家数值、带引号整数、`iou` 词边界、`覆盖全图/area` 面积角色、括号列表共享尾随 cue、歧义标记；保留 §14.178-179 阈值机制。
+  2. `state_machine/controller.py`：同区声明识别补充“交叠/overlap”与括号内分号；注入 `final_status` 派生块，不改模型 verdict/local/report/reason；`state_machine/final_status.py` 区分正常接受/主动 Uncertain/格式失败/预算无合法裁决/客观失败/纠正失败/接受但 synthesis 失败。
+  3. 新增 `utils/eval_metrics.py` 双口径（raw model verdict vs system formally valid）与 `scripts/audit_validation_fix_14191.py`；更新 `scripts/analyze_validation_pipeline_14189.py`、`scripts/analyze_original_image_context_14185.py` 输出双口径。
+  4. 新增 28 项测试并完成 024 original、1340/3042 历史回放、1111 轮子集与 A0/A1/A2 16 图统一口径审计；编写 `sft_data/deep_a1_validation_fix_14191_20261224/REPORT_14191.md` 与 `offline_validation.json`。
+* **涉及/修改的文件清单**：
+  - `utils/evidence_ledger.py` (Modified)
+  - `state_machine/controller.py` (Modified)
+  - `state_machine/final_status.py` (Created)
+  - `utils/eval_metrics.py` (Created)
+  - `tests/test_evidence_ledger_binding_14191.py` (Created)
+  - `tests/test_final_status_metrics_14191.py` (Created)
+  - `tests/test_validation_pipeline_14189.py` (Modified)
+  - `scripts/audit_validation_fix_14191.py` (Created)
+  - `scripts/run_a1fix_60_14192.py` (Created)
+  - `scripts/analyze_validation_pipeline_14189.py`, `scripts/analyze_original_image_context_14185.py` (Modified)
+  - `sft_data/deep_a1_validation_fix_14191_20261224/`（REPORT_14191.md、offline_validation.json、offline_replay_14189/、audit_stdout.txt、pytest_full_14191.log）
+  - `plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md` (Modified)
+  - 既有未跟踪 `docs/development/12.24.09.17.md`、`dataset/benchmark200_v2_preview.zip` 保持不动
+* **执行结果与验证状态**：024 assertions 全部 true（PROBE 0.7546 不再误归属；TruFor c1 0.830 正确；真实空间错误保留）；历史回放 16 轮/9 会话移除 15 misattributed_value + 2 misattributed_field，唯一新增真实 malformed JSON region_citation，0 新增合法引用误报；1111 轮 pass_to_issue=0/issue_to_pass=2；A2 raw overall 11/16、local precision .4286/FP4 → formal overall 10/16、local precision .50/FP3/system failure1，A0/A1 raw==valid；全量 pytest 2185 passed, 6 skipped, 2 warnings（exit0）。
+* **置信度或遗留待办（TODO）**：A1-Fix 运行时冻结；后续 §14.192/§14.193 真实公平对照待执行；历史旧兼容规则/ReviewPlanner 等遗留未动；不将工程修复等同检测收益。
+---
+
+
+### [2026-12-24T10:16:00+08:00] - §14.192 A1-Fix 16图阶段（节点2）
+
+* **当前操作动作**：在 `codex/deep-a1-validation-fix` 运行 A1-Fix 16图（vLLM0.35.0/Qwen3-VL-8B@0c351dd0/BF16/c4/Prefix on/Batch Invariant on/FLASH_ATTN/seed0），并与 §14.189 A1 original 16图逐消息/逐输出对照；未停止在16，继续 remaining44。
+* **对应计划锚点**：plan.md §14.192（16 子阶段）。
+* **核心变更说明**：新增 `scripts/analyze_a1fix_60_14192.py`、`scripts/analyze_cross_domain80_14193.py`、`scripts/run_a1fix_60_14192.py`、`scripts/run_cross_domain80_14193.py`、`scripts/build_view60_14192.py`、`scripts/build_workbench_14191.py`、`scripts/collect_final_stats_14193.py`；修正 `utils/eval_metrics.py` loc_hit 口径与既有 regions_iou 一致（bbox IoU>=0.1）；写入 `PROGRESS_16_14192.md` 与 `analysis_60/summary.json`。
+* **涉及/修改的文件清单**：scripts/new+modified、`utils/eval_metrics.py`、`sft_data/deep_a1_validation_fix_14191_20261224/A1Fix_60/16/`、`analysis_60/`、`PROGRESS_16_14192.md`、`progress.*`、`claude_operation_log.md`。
+* **执行结果与验证状态**：16/16 完成，0失败，wall 588.229s（wrapper 642.48s），0 validation failure，synthesis16/16；A1 original vs A1-Fix 初始终端/完整对话/verdict/local/report 16/16 逐字相同；检测 raw=formal 13/16 overall、9/16 local、TP6/FP3/FN2/Uncertain2、F1 .7059、loc_hit4/8、bbox .4159/mask .3251；成本 token 与 A1 original 16相同。继续 remaining44 batch1/batch2。
+* **置信度或遗留待办（TODO）**：剩余44运行中；60完成后做完整双口径/行为/采纳/成本对照并提交节点3；随后 §14.193 80图。
+---
+
+
+### [2026-12-24T10:46:00+08:00] - §14.192 A1-Fix 完整60图（节点3）
+
+* **当前操作动作**：完成 A1-Fix remaining44 batch1/batch2（最终60/60、0失败），运行全量60双口径分析、视图60 rich analysis（行为/采纳/成本/上下文）并记录报告；未在60停止，继续 §14.193 80图。
+* **对应计划锚点**：plan.md §14.192（60 节点）。
+* **核心变更说明**：新增/更新分析产物 `analysis_60/`、`view60/analysis_view60/`、`final_stats_14192_14193.json`、`PROGRESS_60_14192.md`；修正 `utils/eval_metrics.py` local_fn 为编辑图全部非 TP（含弃权/失败，单列 uncertain/failure）并与既有 `quality.local_fn` 对齐；新增/保留脚本 `analyze_a1fix_60_14192.py`、`build_view60_14192.py`、`analyze_cross_domain80_14193.py`、`run_cross_domain80_14193.py`、`build_workbench_14191.py`、`collect_final_stats_14193.py`（待80阶段执行）。
+* **涉及/修改的文件清单**：`utils/eval_metrics.py`、`sft_data/deep_a1_validation_fix_14191_20261224/A1Fix_60/remaining44/`、`analysis_60/`、`view60/analysis_view60/`、`PROGRESS_16_14192.md`、`PROGRESS_60_14192.md`、`final_stats_14192_14193.json`、`progress.*`、`claude_operation_log.md`。
+* **执行结果与验证状态**：60/60记录、0失败/0 validation failure/synthesis60完成；A1Fix vs main：overall 50→51、local TP9→13、FP2→5、FN9→5、uncertain18→15、P .8182→.7222、R .5→.7222、F1 .6207→.7222、IoU .3765/.3271→.4750/.4047、loc_hit9→11；16 raw/formal一致且与A1 original16逐字相同；首裁前局部测量19→31、仅PROBE 41→29、主动补测15→28、LAST CHECK反馈85→67/checks111→77/retest47→30、PIM8→6；strong onGT采纳85.7%→100%，非编辑区误采1/11→3/10；wall2402→2194s、吞吐89.9→98.5/h、input−12.75%、visual−18.46%、generated−10.09%；context 0 violations、prompt render 0 bad、60/60首轮prompt/输出一致。
+* **置信度或遗留待办（TODO）**：local correct −2/FP +3/format retry 2→6/非编辑区strong误采升高需在最终归因中披露；继续执行 §14.193 四批 B0/B1 配对；最终工作台/报告待80完成。
+---
+
+
+### [2026-12-24T11:57:53+08:00] - §14.191 hotfix2 括号比较阈值 role 修复
+
+* **当前操作动作**：修复 `_number_field_role` 中“概率 0.251（低于其诊断阈值 0.5）”合法括号比较阈值被误判 threshold 归属的 bug；重放离线历史与复跑 B1 1002 单样本。
+* **对应计划锚点**：plan.md §14.191（hotfix2）。
+* **核心变更说明**：`utils/evidence_ledger.py` 后置 threshold cue 判定在数字到 cue 之间若出现比较动词（低于/高于/超过/未达/不足/小于/大于/符合/接近等）则跳过规则阈值角色；新增测试1项；`tests/test_evidence_ledger_binding_14191.py` 共17项。
+* **涉及/修改的文件清单**：`utils/evidence_ledger.py`、`tests/test_evidence_ledger_binding_14191.py`、`sft_data/deep_a1_validation_fix_14191_20261224/offline_validation.json`、`offline_replay_14189/`、`REPORT_14191.md`、`B1_A1Fix/pilot50/archive_pre_hotfix_1002/`（旧失败trace/record归档）。
+* **执行结果与验证状态**：历史1340/3042回放再移除6条括号阈值误报（总移除 misattr_value15+misattr_field8、新增1真实region_citation），core pass1192/extended pass2515；B1 1002复跑wall77.71s，evidence_check pass、validation pass、synthesis completed，输出仍 Real/Not tampered（truth Fake/Tampered如实计错）；targeted 140 passed。
+* **置信度或遗留待办（TODO）**：推理提示/策略/阈值未改；后续 B1 pilot50其余49条与60图无validation-trigger路径不再重跑；继续配对运行与最终报告。
+
+### [2026-12-24T11:21:39+08:00] - §14.193 pair1 pilot50 batch1 B0/B1
+
+* **当前操作动作**：运行 pilot50 batch1 25图 B0(main fbe1c65b) 与 B1(A1-Fix) 配对（vLLM0.35.0显式14164环境/Qwen3-VL-8B@0c351dd0/BF16/c4/Prefix on/Batch Invariant on/seed0）。
+* **对应计划锚点**：plan.md §14.193（pair1）。
+* **核心变更说明**：新增 `scripts/run_cross_domain80_14193.py`（含sys.path修复、resume、cumulative_stats）、`scripts/analyze_cross_domain80_14193.py`；冻结输入/cache/probe_cache复用，resume跳过已完成B0 batch1。
+* **涉及/修改的文件清单**：`scripts/run_cross_domain80_14193.py`、`scripts/analyze_cross_domain80_14193.py`、`sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/{B0_main,B1_A1Fix}/pilot50/batch1/`、`cross_domain80/manifests/`、`PROGRESS_PAIR1_14193.md`、`progress.*`。
+* **执行结果与验证状态**：pair1 25×2=50记录完成，0失败；数据/日志/records/traces提交 `a907d1c7`；继续pair2。
+* **置信度或遗留待办（TODO）**：其余pair2–4待跑；B0/B1汇总需最终分析。
+
+### [2026-12-24T12:00:41+08:00] - §14.193 pair2 pilot50 batch2 + hotfix rerun
+
+* **当前操作动作**：完成pilot50 batch2 25×2记录；发现B1 1002b0012ba52394e29a合法阈值引用被旧ledger误报导致correction_failed，使用hotfix2 `7fc5e05b` 复跑该样本并归档旧失败记录。
+* **对应计划锚点**：plan.md §14.193（pair2 + hotfix2重跑）。
+* **核心变更说明**：`B1_A1Fix/pilot50/rerun_1002_hotfix/` 新记录/轨迹合并pilot50 batch2；`archive_pre_hotfix_1002/` 保存旧对象；runner只跑单样本不重跑其他已完成样本；进度记录更新。
+* **涉及/修改的文件清单**：`cross_domain80/B1_A1Fix/pilot50/batch2/`、`rerun_1002_hotfix/`、`archive_pre_hotfix_1002/`、`PROGRESS_PAIR2_14193.md`、`progress.*`、`REPORT_14191.md`。
+* **执行结果与验证状态**：pair2 50记录+hotfix重跑1记录完成，0失败；旧失败trace/record归档保留；1002新输出 Real/Not tampered、accepted/pass、synthesis completed（truth Fake/Tampered计正式错误）；提交 `3c74e7af`（含hotfix2 `7fc5e05b`）。
+* **置信度或遗留待办（TODO）**：其余B1 49条与60图无validation-trigger路径；继续pair3/4。
+
+### [2026-12-24T12:45:35+08:00] - §14.193 pair3 eval30 batch1 B0/B1
+
+* **当前操作动作**：运行标准化 eval30 batch1 15图 B0/B1 配对（同固定推理配置与匹配cache/probe_cache）。
+* **对应计划锚点**：plan.md §14.193（pair3）。
+* **核心变更说明**：`cross_domain80/{B0_main,B1_A1Fix}/eval30_standardized/batch1/` 记录/轨迹/日志；进度更新。
+* **涉及/修改的文件清单**：`cross_domain80/{B0_main,B1_A1Fix}/eval30_standardized/batch1/`、`PROGRESS_PAIR3_14193.md`、`progress.*`。
+* **执行结果与验证状态**：pair3 15×2=30记录完成，0失败；提交 `a332a062`；继续pair4。
+* **置信度或遗留待办（TODO）**：pair4完成后做完整80分析。
+
+### [2026-12-24T13:14:54+08:00] - §14.193 pair4 eval30 batch2 B0/B1
+
+* **当前操作动作**：运行标准化 eval30 batch2 15图 B0/B1 配对；四批全部完成。
+* **对应计划锚点**：plan.md §14.193（pair4）。
+* **核心变更说明**：`cross_domain80/{B0_main,B1_A1Fix}/eval30_standardized/batch2/` 记录/轨迹/日志；runner记录all_pairs_done 160/160。
+* **涉及/修改的文件清单**：`cross_domain80/{B0_main,B1_A1Fix}/eval30_standardized/batch2/`、`PROGRESS_PAIR4_14193.md`、`progress.*`、`cross_domain80/composition.json`、`cumulative_stats.json`。
+* **执行结果与验证状态**：pair4 15×2=30记录完成，0失败；全部80×2完成（failures=0，cumulative_wall_s 6806.723含hotfix重跑77.71）；提交 `e980f7e3`。
+* **置信度或遗留待办（TODO）**：执行全80分析、workbench、最终报告/文档与最终测试。
+
+### [2026-12-24T13:20:17+08:00] - §14.193 最终分析/工作台/报告/测试（节点5）
+
+* **当前操作动作**：运行全80 B0/B1检测/分数据集/内容类/归因/CAT-Net/缩放/配对工具/成本/工程分析；生成统一140卡片HTML工作台与资源校验；完成最终全量pytest、最终报告10问、plan/KNOWN/operation log更新与最终提交。
+* **对应计划锚点**：plan.md §14.193（最终汇总/§9工作台/§11十问）、§8–§11停止点。
+* **核心变更说明**：运行 `scripts/analyze_cross_domain80_14193.py`、`scripts/collect_final_stats_14193.py`、`scripts/build_workbench_14191.py`；写入 `cross_domain80/analysis/`（summary.json/extras.json/attribution csv）、`workbench_14191.html`+`workbench_assets_14191/`（140卡片、869资源、980 src引用/795唯一资源/0 missing）、`REPORT_FINAL_14192_14193.md`、`final_stats_14192_14193.json`、`pytest_full_14193.log`；更新 `plan.md §14.193`、`KNOWN_ISSUES.md §AZ`、本日志。
+* **涉及/修改的文件清单**：上述脚本/产物；`REPORT_14192_14193.md`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`、`final_stats_14192_14193.json`、`workbench_14191.html`、`workbench_assets_14191/`、`cross_domain80/analysis/`、`pytest_full_14193.log`、`a1fix60_runner.log`；未提交用户任务文档 `docs/development/12.24.09.17.md`、`dataset/benchmark200_v2_preview.zip`、`view60`便利符号链接。
+* **执行结果与验证状态**：80主指标76 B0 overall40/local37/TP11/FP0/F1.3859 → B1 overall43/local36/TP10/FP0/F1.3572（+3/−1）；face13→17/AIForge7→8/DocTamper1→1/natural19→17；专家hit35/46但未采纳26，CAT仅补1例；80全部accepted/0 system failure/synthesis80/80；主指标76 B1 intermediate objective issue checks32/30 sessions最终pass76/76、0 adopted issue；成本elapsed−11.5%/input−5.09%/generated−13.99%/吞吐+7.5%；全量 pytest **2186 passed, 6 skipped, 2 warnings in 87.97s**；workbench资源0 missing；最终提交节点5（HEAD见 git log）。
+* **置信度或遗留待办（TODO）**：完成60+80停止点，等待用户/评审复核；不合并main、不运行原200/新260/SFT、不push；遗留风险见 `KNOWN_ISSUES.md §AZ.2`：ledger启发式边界、过度弃权/非编辑区误采、自然域/DocTamper弱、resized confound、小样本。
+
+### [2026-12-24T14:14:43+08:00] - §14.194 全面复盘 §14.188–§14.193：版本/热修回放、行为归因、自然15漏检、FP60、弃权/PIM、控制器重审与工作台
+
+* **当前操作动作**：只读审计当前分支相对 main 的 §14.188/191 工程修复与 §14.189 校验流程；离线回放 hotfix2 前后历史输出并核对 1002 替换/80统计口径；用真实模型输入/对话核对主动调查、LAST CHECK与PIM变化；逐图分析自然15漏检、原60全部5张FP+main原2张及6张正例；重分类58/55条局部Uncertain；复核25个P编号控制器问题与12项重点；生成独立相对路径HTML工作台+zip、报告、逐图CSV/JSON与可复现脚本。
+* **对应计划锚点**：plan.md §14.194；先只读/不改运行时代码/不重跑MLLM或专家/不SFT/不合并main；完成后提交并push当前分支核对远端HEAD，停在复核点。
+* **核心变更说明**：未改运行时代码、提示词、阈值/策略或历史trace；新增 `scripts/audit_version_14194.py`、`review_14194_common.py`、`analyze_natural15_14194.py`、`analyze_fp60_14194.py`、`analyze_abstention_14194.py`、`analyze_investigation_14194.py`、`audit_controller_14194.py`、`build_workbench_14194.py`；产物 `sft_data/deep_validation_review_14194_20261224/`（`REPORT_14194.md`、`analysis/*`、`workbench_14194.html`+`workbench_14194_assets/`+`workbench_14194.zip`）；同步 `CONTROLLER_AUDIT.md §18`、`KNOWN_ISSUES.md §BA`、`plan.md §14.194`、本日志。
+* **涉及/修改的文件清单**：上述脚本/实验目录/文档；移除本轮临时联系图目录 `workbench/` 与 `abstention_raw_dump.txt`；未提交 `dataset/benchmark200_v2_preview.zip`、`docs/development/12.24.09.17.md`、view60便利软链接等无关未跟踪文件。
+* **执行结果与验证状态**：hotfix2离线回放 changed样本仅 B1 pilot50=1002（已rerun替换 accepted，batch2 unique25/最终B1 accepted80/n80无重复）与B1 eval30=c5f20（实际hotfix运行已pass），A1Fix60/B0_main80/retest1002 changed=0→无需其他重跑；60/80首轮prompt/output逐字相同（60/60、80/80），60首裁前局部19→31、主动补测15→28、LAST CHECK retest47→30、PIM8→6；自然15 B1 local 0/15（Uncertain4/Not11；主因A7/B5/E2/G1，交付TruFor top一致15/15）；FP A0 2→A1 5（新增3/保留2/消除0，51724 A1未测PIM负向声明 objective/evidence pass漏检）；弃权58/55统计与5边界问答、PIM反事实、25项P状态（4/11/7/3）与12问答已完成；工作台48卡片/624图/0 missing/全相对路径（HTML 5.29MB/assets约9.1M/zip 8.77MB，缩略图≤420px）；报告/文档/日志已写入。提交/推送/远端HEAD回读结果见下一条最终记录。
+* **置信度或遗留待办（TODO）**：仅只读分析+文档，未修任何代码/未重跑；A类合并前必修（BA-1 未测专家负向声明、BA-2 fast真实回归与objective常开、BA-3 PIM候选语义、BA-5旧兼容口径/覆盖等）与后续A–E、七问见 REPORT_14194.md/KNOWN_ISSUES.md §BA；等待用户复核。
+
+### [2026-12-24T14:31:11+08:00] - §14.194 提交、分段推送与远端回核
+
+* **当前操作动作**：将 §14.194 只读复盘报告/脚本/analysis/工作台资源与文档提交并推送当前分支；因 AutoDL→GitHub 链路约低速/易超时，60MB 单次 push 报 HTTP 408，压缩重复JSON/缩略图（≤420px）并拆分为小提交分段推送成功后核对远端。
+* **对应计划锚点**：plan.md §14.194；只提交 §14.194 相关脚本/实验产物/文档，未提交数据集原图/软链接/无关未跟踪文件；未合并 main。
+* **核心变更说明**：本分支新增提交链：`66efe0d0`（报告/脚本/核心 analysis/文档）、`5a1e913b`（natural15逐图JSON）、`2fc50fb4`（workbench HTML）、`298c3859`（assets c01-24）、`f18e3f02`（assets c25-48）、`8d5b309e`（workbench zip）均已 push 至 origin/codex/deep-a1-validation-fix；本条日志与最终文档提交随后再 push。
+* **涉及/修改的文件清单**：CONTROLLER_AUDIT.md、KNOWN_ISSUES.md、plan.md、claude_operation_log.md、scripts/*_14194.py + review_14194_common.py、sft_data/deep_validation_review_14194_20261224/（REPORT_14194.md、analysis、workbench_14194.html、workbench_14194_assets、workbench_14194.zip）；未提交 dataset/benchmark200_v2_preview.zip、docs/development/12.24.09.17.md、view60便利软链接。
+* **执行结果与验证状态**：前端验收：自然15 B1 local 0/15、FP A0 2→A1 5（新增3/保留2/消除0）、弃权58/55统计、PIM反事实、hotfix2离线回放（仅1002需重跑且已接受；eval30 c5f20旧逻辑会误报实际hotfix已pass）、25项控制器状态（4/11/7/3）与12问答、工作台48卡片/624引用/0 missing/全相对路径（HTML 5.29MB、assets 9.1MB、zip 8.77MB）；所有产物在提交 `8d5b309e` 及之前已推送；最终远端 HEAD 以 git ls-remote 回读为准（本条日志提交为最终节点）。
+* **置信度或遗留待办（TODO）**：只读复盘完成，按要求停在60+80复核点，等待用户复核；未合并 main、未运行原200/新260/SFT；A类合并前必修项与后续A–E见 REPORT_14194.md/KNOWN_ISSUES.md §BA。
+
+### [2026-12-24T16:53:40+08:00] - §14.195 局部专家证据校准、阈值合理性、双专家融合与 MLLM 实际贡献离线分析
+
+* **当前操作动作**：只读 CPU 离线研究（未重跑 MLLM/PROBE/TruFor/PIM/CAT-Net，未改运行时/阈值/提示词/控制器/候选/裁决，未 SFT/未合并 main）：先核对当前分支/HEAD/origin/main、60+200+80 manifests 与专家缓存；读 experts/trufor.py、experts/pim.py、state_machine/candidate_regions.py、spatial_relations.py、candidate_policy.py、evidence_tokenizer.py、controller.py、validation_pipeline.py、utils/evidence_ledger.py 及本地官方 TruFor README/criterion_conf/test.py；统一 manifest/cache audit；抽取 TruFor/PIM raw components 与空间关系；计算 TruFor 图级分档/响应×可靠性矩阵/阈值扫描/强阈值分析、PIM 分档/特征/扫描/增量/路由、双专家实际mask空间/融合；基于 A1Fix60+B1 primary76 解析实际交付/引用/采纳做 MLLM 贡献矩阵/阈值依赖/简单基线/净收益；补 domain/area/resized/generalization/CI；生成重点案例、13张图、离线HTML工作台+zip、报告/测试与文档。
+* **对应计划锚点**：plan.md §14.195（只读离线研究；不改运行时/阈值/提示词/控制器/候选/裁决；不重跑 MLLM/专家；不 SFT/不启用 CAT-Net/不读新260或2000留出/不合并 main；完成后提交并 push 当前分支核对远端 HEAD，停在复核）。
+* **核心变更说明**：新增/运行 `scripts/expert_evidence_14195_common.py`、`analyze_expert_evidence_14195.py`（支持--resume）、`analyze_mllm_contribution_14195.py`、`finalize_expert_analysis_14195.py`、`build_cases_14195.py`、`build_figures_14195.py`、`build_workbench_14195.py` 与 `tests/test_expert_evidence_14195.py`；产物 `sft_data/expert_evidence_calibration_14195_20261224/`（REPORT_14195.md、evidence_definitions.md、CASE_REVIEW_14195.md、cases_14195.json、data_manifest.csv/json、data_overlap_and_cache_audit.json、trufor_*/pim_*/dual_expert_*/mllm_* CSV/JSON、simple_algorithm_baselines.csv、pim_routing_analysis.csv、domain_summary.csv、threshold_generalization.json、statistical_ci_summary.json、figures/13PNG、workbench_14195.html+workbench_14195_assets/+workbench_14195.zip+sha256）；同步 plan.md §14.195、KNOWN_ISSUES.md §BB（保留历史编号）、本日志。未改任何运行时代码/历史记录。
+* **涉及/修改的文件清单**：上述脚本/测试/实验目录/文档；未提交原始数据集、模型权重、原始响应缓存、临时软链接及 dataset/benchmark200_v2_preview.zip、docs/development/*.md、view60 软链接等无关未跟踪文件。
+* **执行结果与验证状态**：data_manifest 340唯一文件/BGR sha，跨60-200-80交集0；可监督336（edited124/unedited212；CORD4观察），有效mask124/124，TruFor/PIM缓存340/340且meta SHA match340/340；TruFor raw comps8878/PIM1483/空间对44543（截断/精简列后仍完整）；TruFor image score bands/矩阵/扫阈/operating points；PIM bands/features/sweep/routing；MLLM primary136（A1Fix60+B1 primary76）local72/136=52.9%（CI44.6–61.1）、overall94/136=69.1%、primary types A14/B14/C47/D5/E5/F1/G6/H19/I1/J2/K9/N2/unclassified11；A1Fix60 36/60 local、B1 primary76 36/76 local；阈值依赖/基线净收益/案例/12问已写入REPORT_14195.md；新发现BB-1~BB-13已写入KNOWN_ISSUES §BB；工作台 35案例/280案例资产/0 missing/静态src0 missing/JS node --check通过/zip 5.10MB SHA-256 `1ccffa66d853cfbf06fe2136b7c119ca25307665f95897925b1dabb97eeb68c1`；`pytest tests/test_expert_evidence_14195.py -q` 7 passed；全部产物只读离线、无运行时修改/无重跑/无SFT。
+* **置信度或遗留待办（TODO）**：只读研究完成，未改运行时；12问/新发现/下一阶段三项建议见 REPORT_14195.md §十与 KNOWN_ISSUES §BB（BB-1 b2ca B0虚构预算限制、BB-2 7f161 B1实际PIM未调用/历史缓存≠已收证据/LAST CHECK允许retest仍结案、BB-3 51724负向未测PIM、BB-4 d721 bbox vs mask、BB-5 815正确候选未投递、专家/模型/数据限制与待验证假设）；下一步需用户复核；提交/push/远端HEAD回读见下一条最终记录。
+
+### [2026-12-24T16:57:37+08:00] - §14.195 提交、分段推送与远端回核
+
+* **当前操作动作**：将 §14.195 报告/evidence_definitions/案例/图表/工作台/分析CSV/JSON/脚本/测试/文档提交并分段 push 至 origin/codex/deep-a1-validation-fix；核对远端 HEAD 与本地一致。
+* **对应计划锚点**：plan.md §14.195；只提交 §14.195 相关脚本/测试/实验目录/文档，未提交新增未跟踪数据集目录 `dataset/AIGI-Bench`、`dataset/CoCoGlide`、`dataset/Korus`、`dataset/Synthbuster`、`dataset/benchmark200_v2_preview.zip`、`docs/development/*.md`、`view60` 便利软链接等无关文件；未合并 main。
+* **核心变更说明**：本分支 §14.195 提交链 `693b3115`（报告/脚本/测试/核心表/文档）、`569f4a6f`（trufor候选7.59M）、`7f46df9b`（空间关系6.88M）、`aa25cf0d`（workbench zip）、`36fe2d63`（merged候选）、`cb5b3adf`（wb_data.js）、`b0ae32c3`（cases+其他）、`e1a59ca8`（data chunks）、`aa6eb875`（pim候选+剩余表）、`b0ba553a`（workbench assets/figures）均已 push；本条最终日志提交随后 push，最终远端 HEAD 以回读为准（本条提交为最终节点）。
+* **涉及/修改的文件清单**：plan.md、KNOWN_ISSUES.md、claude_operation_log.md、tests/test_expert_evidence_14195.py、scripts/expert_evidence_14195_common.py、scripts/analyze_expert_evidence_14195.py、scripts/analyze_mllm_contribution_14195.py、scripts/finalize_expert_analysis_14195.py、scripts/build_cases_14195.py、scripts/build_figures_14195.py、scripts/build_workbench_14195.py、sft_data/expert_evidence_calibration_14195_20261224/（全部报告/定义/案例/33+分析文件/figures13/workbench html/assets/zip/sha/build json）。
+* **执行结果与验证状态**：数据340唯一/可监督336(124编辑/212未编辑)/CORD4观察/有效mask124/缓存340完整；TruFor/PIM/双专家/路由/泛化/CI/12问与BB-1~13新发现全部交付；35案例/280案例资产/13图；工作台静态+案例资源missing=0，JS node --check通过，zip 4.86MB SHA-256 `1ccffa66d853cfbf06fe2136b7c119ca25307665f95897925b1dabb97eeb68c1`；`pytest tests/test_expert_evidence_14195.py -q` 7 passed；只读离线，未改运行时/未重跑MLLM或专家/未SFT/未合并main。
+* **置信度或遗留待办（TODO）**：停在复核点，等待用户复核；下一阶段三项建议与全部限制/新发现见 REPORT_14195.md §十、KNOWN_ISSUES §BB。

@@ -198,13 +198,23 @@ class TestEveryAdoptedConclusionIsChecked:
 
     def test_calls_written_into_a_correction_are_marked_unexecuted(
             self, tmp_path, monkeypatch):
-        """A sample must not show a call as part of the concluding answer."""
+        """§14.189: a mixed call+verdict correction fails the final protocol.
+
+        It is rejected rather than overwriting the prior verdict; the
+        requested call is recorded as unexecuted and the original adopted
+        conclusion has no call attached.
+        """
         self._accept_everything(monkeypatch)
         result = _run([CALL, self.FABRICATED_CANDIDATE, self.MIXED_CORRECTION], tmp_path)
-        conclusion = result["final_verdict"]["conclusion"]
-        assert conclusion["calls"] == ["noise"]
-        assert conclusion["calls_executed"] is False
-        assert _trace(result)["metadata"]["conclusion_calls_unexecuted"] is True
+        final = result["final_verdict"]
+        conclusion = final["conclusion"]
+        check = final["evidence_check"]
+        assert check["adopted"] is False
+        assert check["correction_incomplete"] == "tool_call_only"
+        assert check["corrected_output"] == self.MIXED_CORRECTION
+        assert conclusion["calls"] == []
+        assert result["expert_call_count"] == 1
+        assert final["report"] == "JPEG 压缩专家显示 blockiness 为 2.5。"
 
     def test_a_repeat_call_is_skipped_and_the_conclusion_is_call_free(
             self, tmp_path, monkeypatch):

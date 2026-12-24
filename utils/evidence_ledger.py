@@ -46,8 +46,43 @@ _CLAUSE_SPLIT_SAFE = re.compile(r"[，,]|、(?!\s*c\d)", re.I)
 
 
 def _split_clauses(text: str) -> List[str]:
-    return [part.strip() for part in _CLAUSE_SPLIT_SAFE.split(text or "")
-            if part.strip()]
+    """Split on top-level commas; keep parenthetical descriptions intact.
+
+    §14.191: commas inside '（响应 0.830，可靠性 0.406）' join one candidate's
+    fields and must not detach the second field from its expert/candidate
+    context.  'c1、c2、c3' lists also stay together, matching the previous
+    safe-split behavior.
+    """
+    text = text or ""
+    parts: List[str] = []
+    buf: List[str] = []
+    depth = 0
+    index = 0
+    while index < len(text):
+        ch = text[index]
+        if ch in "[（(":
+            depth += 1
+        elif ch in "]）)":
+            depth = max(0, depth - 1)
+        split = False
+        if depth == 0:
+            if ch in "，,":
+                split = True
+            elif ch == "、" and not re.match(
+                    r"\s*c\d", text[index + 1:], re.I):
+                split = True
+        if split:
+            piece = "".join(buf).strip()
+            if piece:
+                parts.append(piece)
+            buf = []
+        else:
+            buf.append(ch)
+        index += 1
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
 # A leading-digit guard keeps ids (E-1a2b), versions (v2) and identifiers out.
 # Scientific notation ("6.3e-05") is one value, not 6.3 followed by a stray id.
 NUMBER = re.compile(
@@ -686,9 +721,12 @@ def _measurement_declaration_context(clause: str, sentence: str,
     before = clause[:match.start()]
     after = clause[match.end():]
     # Modal/rule target directly around this number wins even if the clause
-    # also mentions a candidate/region ("…需达到0.90才属于强候选").
+    # also mentions a candidate/region ("…需达到0.90才属于强候选", or a
+    # parenthetical rule comparison "未达到强候选标准（响应<0.75").
     if (_RULE_MODAL_NEAR_NUMBER_RE.search(before)
-            or _RULE_TARGET_AFTER_NUMBER_RE.search(after)):
+            or _RULE_TARGET_AFTER_NUMBER_RE.search(after)
+            or (bool(_RULE_THRESHOLD_SCOPE_RE.search(before))
+                and bool(_SYMBOLIC_COMPARATOR_BEFORE.search(before)))):
         return False
     explicit = bool(_EXPLICIT_MEASUREMENT_RE.search(clause))
     if explicit:
@@ -937,6 +975,10 @@ class ExpertRecord:
     direction_gap: Optional[float] = None    # |P(Fake) - P(Real)| when calibrated
     direction_basis: str = ""
     named_text_fields: Dict[str, float] = field(default_factory=dict)
+    # §14.191: provenance owner for candidate/source-specific fields.
+    # Missing key = shared/global field; "__multiple__" = aggregate of several
+    # experts and therefore not attributable to one expert's own measurement.
+    field_owners: Dict[str, str] = field(default_factory=dict)
 
     def probability_fields(self) -> Dict[str, float]:
         return {name: value for name, value in self.fields.items()
@@ -1145,6 +1187,7 @@ class Ledger:
                         name = f"region_summary.{key}"
                         record.fields[name] = float(value)
                         record.delivered[name] = float(value)
+                        record.field_owners[name] = str(source)
             cross = token.get("cross_expert_trufor") or {}
             if isinstance(cross, dict):
                 for key in ("anomaly_high_fraction", "anomaly_peak",
@@ -1159,6 +1202,7 @@ class Ledger:
                         name = f"cross_expert_trufor.{key}"
                         record.fields[name] = float(value)
                         record.delivered[name] = float(value)
+                        record.field_owners[name] = "trufor"
                         # The cross field is a TruFor measurement read on
                         # PIM's response region.  The model may correctly
                         # attribute it to "trufor"; keep the same numeric
@@ -1168,10 +1212,24 @@ class Ledger:
                             if trufor_record is not None:
                                 trufor_record.fields[name] = float(value)
                                 trufor_record.delivered[name] = float(value)
+                                trufor_record.field_owners[name] = "trufor"
             for candidate in (token.get("candidate_regions") or []):
                 if not isinstance(candidate, dict):
                     continue
                 cid = str(candidate.get("candidate_id") or "candidate")
+                cand_per_source = candidate.get("per_source") or {}
+                cand_sources = [str(x) for x in (candidate.get("sources") or [])]
+                if not cand_sources and isinstance(cand_per_source, dict):
+                    cand_sources = [str(x) for x in cand_per_source]
+                if len(cand_sources) == 1:
+                    top_owner = cand_sources[0]
+                elif len(cand_sources) > 1:
+                    top_owner = "__multiple__"
+                else:
+                    top_owner = None
+                reliability_owner = (
+                    str(candidate.get("reliability_source"))
+                    if candidate.get("reliability_source") else top_owner)
                 for key in ("rank_score", "mean_response", "area_fraction",
                             "high_response_pixels", "reliability", "merge_iou"):
                     value = candidate.get(key)
@@ -1179,6 +1237,10 @@ class Ledger:
                         name = f"candidate_regions.{cid}.{key}"
                         record.fields[name] = float(value)
                         record.delivered[name] = float(value)
+                        if key == "reliability" and reliability_owner:
+                            record.field_owners[name] = reliability_owner
+                        elif key == "mean_response" and top_owner:
+                            record.field_owners[name] = top_owner
                 area_fraction = candidate.get("area_fraction")
                 if isinstance(area_fraction, (int, float)):
                     name = f"candidate_regions.{cid}.area_percent"
@@ -1204,6 +1266,7 @@ class Ledger:
                             name = f"{prefix}.{key}"
                             record.fields[name] = float(value)
                             record.delivered[name] = float(value)
+                            record.field_owners[name] = str(source_name)
                     for key, value in zip(
                             ("ymin", "xmin", "ymax", "xmax"),
                             stats.get("bbox_normalized_1000") or []):
@@ -1223,6 +1286,8 @@ class Ledger:
                             name = f"{prefix}.{key}"
                             record.fields[name] = float(value)
                             record.delivered[name] = float(value)
+                            if key == "trufor_reliability_mean":
+                                record.field_owners[name] = "trufor"
                     for key, value in zip(
                             ("ymin", "xmin", "ymax", "xmax"),
                             overlap.get("bbox_normalized_1000") or []):
@@ -1244,13 +1309,15 @@ class Ledger:
                 current_is_pim = source == "pim_expert"
                 current_is_trufor = source == "trufor_expert"
 
-                def _add_num(target_record, path, value):
+                def _add_num(target_record, path, value, owner=None):
                     if (target_record is None
                             or not isinstance(value, (int, float))
                             or isinstance(value, bool)):
                         return
                     target_record.fields[path] = float(value)
                     target_record.delivered[path] = float(value)
+                    if owner:
+                        target_record.field_owners[path] = owner
 
                 def _target_for(expert):
                     if expert == "pim":
@@ -1277,8 +1344,12 @@ class Ledger:
                         "trufor_reliability_mean_in_pim_mask")
                     for key in geometry_keys:
                         value = rel.get(key)
-                        _add_num(record, f"{base}.{key}", value)
-                        _add_num(other_record, f"{base}.{key}", value)
+                        owner = ("trufor"
+                                 if key.startswith("trufor_reliability")
+                                 else None)
+                        _add_num(record, f"{base}.{key}", value, owner=owner)
+                        _add_num(other_record, f"{base}.{key}", value,
+                                 owner=owner)
                     pim_sub = rel.get("pim_in_trufor_mask")
                     if isinstance(pim_sub, dict):
                         target = _target_for("pim")
@@ -1286,14 +1357,16 @@ class Ledger:
                                     "high_response_fraction",
                                     "high_response_pixels", "area_pixels",
                                     "trufor_reliability_mean"):
+                            owner = ("trufor" if key == "trufor_reliability_mean"
+                                     else "pim")
                             _add_num(target, f"{base}.pim_in_trufor_mask.{key}",
-                                     pim_sub.get(key))
+                                     pim_sub.get(key), owner=owner)
                         if current_is_pim and target is not record:
                             for key in ("mean_response", "peak_response",
                                         "high_response_fraction",
                                         "high_response_pixels"):
                                 _add_num(record, f"{base}.pim_in_trufor_mask.{key}",
-                                         pim_sub.get(key))
+                                         pim_sub.get(key), owner="pim")
                     trufor_sub = rel.get("trufor_in_pim_mask")
                     if isinstance(trufor_sub, dict):
                         target = _target_for("trufor")
@@ -1302,13 +1375,13 @@ class Ledger:
                                     "high_response_pixels", "area_pixels",
                                     "reliability_mean"):
                             _add_num(target, f"{base}.trufor_in_pim_mask.{key}",
-                                     trufor_sub.get(key))
+                                     trufor_sub.get(key), owner="trufor")
                         if current_is_trufor and target is not record:
                             for key in ("mean_response", "peak_response",
                                         "high_response_fraction",
                                         "high_response_pixels"):
                                 _add_num(record, f"{base}.trufor_in_pim_mask.{key}",
-                                         trufor_sub.get(key))
+                                         trufor_sub.get(key), owner="trufor")
                     bbox = rel.get("bbox_response_stats")
                     if isinstance(bbox, dict):
                         for side, expert in (("pim_in_trufor_bbox", "pim"),
@@ -1323,7 +1396,7 @@ class Ledger:
                                         "reliability_mean"):
                                 _add_num(target,
                                          f"{base}.bbox_response_stats.{side}.{key}",
-                                         sub.get(key))
+                                         sub.get(key), owner=expert)
             pim_check = token.get("pim_region_check")
             if isinstance(pim_check, dict):
                 def _add_check_num(name, value):
@@ -1331,6 +1404,9 @@ class Ledger:
                         fname = f"pim_region_check.{name}"
                         record.fields[fname] = float(value)
                         record.delivered[fname] = float(value)
+                        record.field_owners[fname] = (
+                            "trufor" if "trufor_reliability_mean" in name
+                            else "pim")
                 req = pim_check.get("requested_region")
                 if isinstance(req, dict):
                     req_cid = str(req.get("candidate_id") or "").lower()
@@ -1637,6 +1713,8 @@ class Ledger:
                 continue
             if _number_is_quantifier(clause, match):
                 continue
+            if _number_is_quoted_text(clause, match):
+                continue
             value, decimals = _number_value(match, divide_percent=True)
             role = _number_field_role(clause, match)
             matched = False
@@ -1669,12 +1747,13 @@ class Ledger:
         subjects: List[str] = []
         cited: List[str] = []
         skipped_here: set = set()
-        sentence_cands = re.findall(r"(?<![A-Za-z0-9])c(\d+)(?![A-Za-z0-9])", cleaned, re.I)
+        # §14.191: candidate context is sequential, never from a *later*
+        # clause in the same sentence.  A single candidate id appearing later
+        # in a JSON verdict/report fragment must not retroactively scope an
+        # earlier clause's PROBE/whole-image or other-expert value.
         last_cands: List[str] = []
         for clause in clauses:
-            prior_candidate_ids = list(last_cands or (
-                ["c" + sentence_cands[0]]
-                if len(set(sentence_cands)) == 1 else []))
+            prior_candidate_ids = list(last_cands)
             clause_cands = re.findall(
                 r"(?<![A-Za-z0-9])c(\d+)(?![A-Za-z0-9])", clause, re.I)
             if clause_cands:
@@ -1687,8 +1766,7 @@ class Ledger:
                     > clause.count("）") + clause.count(")"))
                 if not (unmatched_parenthesis and last_cands):
                     last_cands = ["c" + item for item in clause_cands]
-            candidate_ids = last_cands or (
-                ["c" + sentence_cands[0]] if len(set(sentence_cands)) == 1 else [])
+            candidate_ids = list(last_cands)
             # §14.166 AD-1: an explicit expert mention updates the clause
             # subject even when the mention itself is not a result claim
             # ("但局部编辑证据明确（TruFor 响应 0.765，…，且图级异常分数
@@ -1725,7 +1803,10 @@ class Ledger:
                     clause, ran_subjects, aliases, candidate_ids=candidate_ids,
                     sentence_rule_context=sentence_rule_context,
                     sentence=cleaned,
-                    prior_candidate_ids=prior_candidate_ids)
+                    prior_candidate_ids=prior_candidate_ids,
+                    clause_candidate_ids=(
+                        ["c" + item for item in clause_cands]
+                        if clause_cands else []))
                 findings.extend(clause_findings)
                 cited.extend(clause_cited)
         # A skipped expert is unrun *and* was asked twice; when the clause
@@ -1813,13 +1894,44 @@ class Ledger:
             })
         return findings
 
+    def _owned_field_pairs(self, source: str, *, delivered: bool = False
+                           ) -> List[Tuple[str, float]]:
+        """Fields that belong to ``source`` across merged candidate records.
+
+        §14.191: a merged candidate snapshot on another expert's token may
+        carry source-specific top-level fields (e.g. reliability_source=trufor).
+        They are licensed only for that source, never for the token that
+        happened to carry the merged snapshot.
+        """
+        pairs: List[Tuple[str, float]] = []
+        primary_record = self.measured.get(source)
+        if primary_record is not None:
+            source_map = (primary_record.delivered if delivered
+                          else primary_record.fields)
+            for name, value in source_map.items():
+                if _field_owner_allows(primary_record, name, source):
+                    pairs.append((name, value))
+        target_identity = _source_identity(source)
+        for other, record in self.measured.items():
+            if other == source:
+                continue
+            source_map = record.delivered if delivered else record.fields
+            owners = getattr(record, "field_owners", None) or {}
+            for name, value in source_map.items():
+                owner = owners.get(name)
+                if (owner and owner != "__multiple__"
+                        and _source_identity(owner) == target_identity):
+                    pairs.append((name, value))
+        return pairs
+
     # -- number checking -------------------------------------------------
 
     def _numbers_in(self, clause: str, subjects: Sequence[str],
                     aliases=None, candidate_ids: Optional[Sequence[str]] = None,
                     sentence_rule_context: bool = False,
                     sentence: str = "",
-                    prior_candidate_ids: Optional[Sequence[str]] = None
+                    prior_candidate_ids: Optional[Sequence[str]] = None,
+                    clause_candidate_ids: Optional[Sequence[str]] = None
                     ) -> Tuple[List[dict], List[str]]:
         cues = _cues(clause)
         system_cue = any(kind == "system" for _, kind in cues)
@@ -1846,6 +1958,8 @@ class Ledger:
             # measurement and must not be checked against expert fields.
             if _number_is_quantifier(clause, match):
                 continue
+            if _number_is_quoted_text(clause, match):
+                continue
             cue = _cue_covering(cues, match.start())
             if cue == "self":
                 continue
@@ -1855,23 +1969,96 @@ class Ledger:
             role = _number_field_role(clause, match)
             value, decimals = _number_value(match, divide_percent=True)
             active_cand_ids = list(cand_ids)
-            if cand_ids:
+            explicit_ids = [str(item).lower() for item in (
+                clause_candidate_ids or [])]
+            if cand_ids or explicit_ids:
                 cand_pat = r"(?<![A-Za-z0-9])c(\d+)(?![A-Za-z0-9])"
-                before_ids = ["c" + x for x in re.findall(
+                before_ids = ["c" + x.lower() for x in re.findall(
                     cand_pat, clause[:match.start()], re.I)]
-                after_ids = ["c" + x for x in re.findall(
-                    cand_pat, clause[match.end():], re.I)]
+                after_matches = list(re.finditer(
+                    cand_pat, clause[match.end():], re.I))
+                after_ids = ["c" + m.group(1).lower() for m in after_matches]
                 if before_ids:
                     active_cand_ids = list(dict.fromkeys(before_ids))
-                elif after_ids and prior_candidate_ids is not None:
-                    # "可靠性 0.599）和 c2（…": the trailing candidate ID
-                    # belongs to the next candidate, not this value.
-                    active_cand_ids = [str(x).lower()
-                                       for x in prior_candidate_ids]
+                elif after_ids:
+                    # A trailing candidate id belongs to this value only when
+                    # no prior candidate context exists and no different
+                    # expert is introduced between the number and that id.
+                    keep_after = []
+                    for m in after_matches:
+                        between = clause[match.end():match.end() + m.start()]
+                        other_named = [
+                            source for source in _named_sources(
+                                between, aliases, self.blocked_words)
+                            if primary and source != primary]
+                        explains_reference = bool(re.search(
+                            r"(?:见|参见|参考|详见|来自|对应|针对|see\b|refer\b)",
+                            between, re.I))
+                        across_list_boundary = bool(re.search(
+                            r"[，,；;]", between))
+                        if (not other_named and not explains_reference
+                                and not across_list_boundary):
+                            keep_after.append("c" + m.group(1).lower())
+                    if prior_candidate_ids:
+                        # "可靠性 0.599）和 c2（…": the trailing candidate ID
+                        # belongs to the next candidate, not this value.
+                        active_cand_ids = [str(x).lower()
+                                           for x in prior_candidate_ids]
+                    elif keep_after:
+                        active_cand_ids = list(dict.fromkeys(keep_after))
+                    else:
+                        active_cand_ids = []
+                if primary is not None:
+                    record = self.measured.get(primary)
+                    if record is not None and active_cand_ids:
+                        explicit_set = set(explicit_ids)
+                        def _owns(cid: str) -> bool:
+                            lowered_cid = cid.lower()
+                            for name in record.fields:
+                                lname = name.lower()
+                                if (f"candidate_regions.{lowered_cid}." in lname
+                                        or f".{lowered_cid}." in lname
+                                        or lname.endswith(f".{lowered_cid}")):
+                                    return True
+                            return False
+                        # Candidate context inherited from an earlier clause
+                        # is only valid when this number's expert actually
+                        # measured that candidate.  An explicit candidate in
+                        # the current clause stays scoped even if invalid so
+                        # wrong/nonexistent references are still reported.
+                        active_cand_ids = [
+                            cid for cid in active_cand_ids
+                            if cid in explicit_set or _owns(cid)]
             finding = self._check_number(
                 value, decimals, primary, subjects, strict, label, system_cue, clause,
                 role=role, candidate_ids=active_cand_ids)
             if finding is not None:
+                # §14.191: a clause naming several experts before/around one
+                # number has no reliable single-owner binding when a supposed
+                # cross-expert match is the only evidence.  Record that as an
+                # explicit ambiguity (non-defect) instead of a confident
+                # misattribution defect.  A single-expert clause or an
+                # explicit candidate/field mismatch is unaffected.
+                if finding.get("kind") in (
+                        "misattributed_value", "misattributed_field"):
+                    before_sources = {
+                        src for pos, src in positions if pos <= match.start()}
+                    after_sources = {
+                        src for pos, src in positions if pos > match.start()}
+                    if (len(before_sources) >= 2
+                            or len(after_sources) >= 2):
+                        finding = {
+                            "kind": "ambiguous_attribution",
+                            "source": finding.get("source"),
+                            "field": finding.get("field"),
+                            "severity": CANDIDATE,
+                            "evidence_id": finding.get("evidence_id"),
+                            "why": (
+                                f"{value:g} 在同一分句中有多位专家出现，"
+                                f"仅凭相邻文本无法唯一确定归属；记录为歧义，"
+                                f"候选来源 {finding.get('source')} "
+                                f"{finding.get('field') or ''}"),
+                        }
                 finding["value"] = value
                 finding["sentence"] = clause.strip()[:220]
                 findings.append(finding)
@@ -1908,6 +2095,9 @@ class Ledger:
         effective_cand_ids = [] if role in ("score", "threshold") else cand_ids
 
         def _claim_field_allowed(field_name: str) -> bool:
+            if primary is not None and not _field_owner_allows(
+                    self.measured.get(primary), field_name, primary):
+                return False
             if role and not _field_matches_role(field_name, role):
                 return False
             if effective_cand_ids:
@@ -1947,7 +2137,8 @@ class Ledger:
             else:
                 restricted = bool(role or effective_cand_ids)
                 delivered_allowed = [
-                    known for name, known in record.delivered.items()
+                    known for name, known in self._owned_field_pairs(
+                        primary, delivered=True)
                     if not restricted or _claim_field_allowed(name)]
                 if _matches_any(delivered_allowed, value, decimals, metric_cap):
                     return None
@@ -1957,6 +2148,8 @@ class Ledger:
                     wrong_field_match = None
                     wrong_cand_match = None
                     for name, known in record.delivered.items():
+                        if not _field_owner_allows(record, name, primary):
+                            continue
                         if not _matches(value, known, decimals, metric_cap):
                             continue
                         lowered = name.lower()
@@ -1996,6 +2189,8 @@ class Ledger:
                 for name, known in record.fields.items():
                     if name in record.delivered:
                         continue
+                    if not _field_owner_allows(record, name, primary):
+                        continue
                     if restricted and not _claim_field_allowed(name):
                         continue
                     if _matches(value, known, decimals, metric_cap):
@@ -2007,8 +2202,9 @@ class Ledger:
                                     f"投递了 {sorted(record.delivered) or ['（未投递）']}；"
                                     "引用未被投递的字段不能算忠实引用"),
                         }
-                allowed_fields = [known for name, known in record.fields.items()
-                                  if not restricted or _claim_field_allowed(name)]
+                allowed_fields = [
+                    known for name, known in self._owned_field_pairs(primary)
+                    if not restricted or _claim_field_allowed(name)]
                 if _matches_any(allowed_fields, value, decimals, metric_cap):
                     return None
                 if system_cue and _matches_any(self.system_values, value, decimals, metric_cap):
@@ -2037,6 +2233,8 @@ class Ledger:
                 continue
             record = self.measured[other]
             for name, known in record.fields.items():
+                if not _field_owner_allows(record, name, other):
+                    continue
                 if _matches(value, known, decimals,
                             prob_cap if name.startswith("calibrated_likelihood.") else metric_cap):
                     return {
@@ -2050,6 +2248,8 @@ class Ledger:
             if other in subjects:
                 continue
             for name, known in record.fields.items():
+                if not _field_owner_allows(record, name, other):
+                    continue
                 if _matches(value, known, decimals,
                             prob_cap if name.startswith("calibrated_likelihood.") else metric_cap):
                     return {
@@ -2199,6 +2399,17 @@ _ENGLISH_CLAIM = re.compile(
 _ENGLISH_ASSIGNMENT = re.compile(
     r"\b(?:is|are|was|were|equals?)\s+(?:about\s+|approximately\s+|"
     r"around\s+|~\s*|≈\s*)?\d", re.I)
+# §14.191: a terse report fragment such as "PROBE 0.7546" or
+# "PROBE（0.7546）" states an expert's value without a result verb.  Before
+# this, such numbers were skipped entirely; the same fragment beside a merged
+# candidate then escaped source checks.  Rule thresholds/coordinates are still
+# filtered inside _numbers_in by the existing threshold/quantifier helpers.
+_BARE_EXPERT_VALUE = re.compile(
+    r"(?<![A-Za-z0-9])(?:probe|trufor|pim|cat[-_ ]?net|npr)"
+    r"(?:[_ ]?expert)?(?![A-Za-z0-9])"
+    r"(?:\s*(?:候选|c\d+))?"
+    r"\s*(?:响应|分数|得分|可靠性|response|reliability|score|raw_metric)?"
+    r"\s*[（(:：=~≈约]?\s*\d", re.I)
 _GENERIC_MEASUREMENT_CUE = re.compile(
     r"(?:专家|工具|检测器|模型|检测结果|测量结果|区域响应|平均响应|响应|"
     r"可靠性|分数|得分|expert|tool|detector|response|reliability|score|"
@@ -2214,7 +2425,8 @@ def _is_claim(clause: str) -> bool:
             and not _METRIC_VALUE_CLAIM.search(clause)
             and not _SYMBOLIC_MEASUREMENT_CLAIM.search(clause)
             and not _ENGLISH_CLAIM.search(clause)
-            and not _ENGLISH_ASSIGNMENT.search(clause)):
+            and not _ENGLISH_ASSIGNMENT.search(clause)
+            and not _BARE_EXPERT_VALUE.search(clause)):
         return False
     # A conditional/hypothetical clause ("若 pim 返回……", "如果……") is a plan,
     # not a claim about an actual measured result.
@@ -2238,12 +2450,18 @@ _ROLE_PATTERNS = {
         r"strong[- ]candidate|strong\s+threshold|candidate\s+threshold|"
         r"standard|requirement|criteria|threshold|cutoff)", re.I),
     "area": re.compile(
-        r"(约占画面|占全图|占画面|面积占比|面积|占比|比例|百分比|"
-        r"area_percent|area_fraction|高响应面积|高响应占比|"
-        r"high_response_fraction)", re.I),
-    "overlap": re.compile(r"(重叠|交集|iou|overlap|mask_iou|merge_iou)", re.I),
+        r"(约占画面|占全图|占画面|覆盖全图|覆盖画面|覆盖范围|覆盖面积|"
+        r"覆盖了?(?:全图|画面)|面积占比|面积|占比|比例|百分比|"
+        r"area_percent|area_fraction|(?<![A-Za-z])area(?![A-Za-z])|"
+        r"高响应面积|高响应占比|high_response_fraction)", re.I),
+    "overlap": re.compile(
+        r"(重叠|交集|(?<![A-Za-z])iou(?![A-Za-z])|overlap(?:ping)?|"
+        r"mask_iou|merge_iou)", re.I),
     "reliability": re.compile(
-        r"(同区可靠性|可靠性|reliability|同区可靠|置信度|confidence)", re.I),
+        r"(同区可靠性|可靠性|reliability|同区可靠|"
+        r"置信度(?!\s*(?:的)?\s*(?:AI\s*生成|生成|伪造|fake)?\s*概率)|"
+        r"confidence(?!\s*(?:of\s+)?(?:ai\s+generation|generation|fake)?\s*"
+        r"probabilit))", re.I),
     "pixels": re.compile(r"(像素|pixels|\bpx\b)", re.I),
     "response": re.compile(
         r"(区域平均响应|区域响应|平均响应|异常响应|响应强度|响应值|"
@@ -2319,11 +2537,30 @@ def _number_field_role(clause: str, match) -> Optional[str]:
                 if best_pre is None or key < best_pre[0]:
                     best_pre = (key, role)
             elif m.start() >= n_end:
+                between = sub[n_end:m.start()]
+                if role == "threshold" and re.search(
+                        r"(?:低于|高于|超过|未达|不足|小于|大于|符合|接近|"
+                        r"below|above|under|over|less\s+than|greater\s+than)",
+                        between, re.I):
+                    # "概率 0.251（低于其诊断阈值 0.5）": the threshold word
+                    # compares the already-measured value; it does not make
+                    # that value a rule threshold (0.5 is handled by the
+                    # threshold-reference check).
+                    continue
                 distance = m.start() - n_end
                 key = (distance, order)
                 if best_post is None or key < best_post[0]:
                     best_post = (key, role)
     if best_pre is not None:
+        # "异常图和可靠性图均显示强响应（0.989，0.923）": the second value
+        # in a comma list shares the trailing cue; do not force the first
+        # cue's role onto it.  Leave role unset so candidate/field matching
+        # can resolve the actual field (e.g. reliability) without a false
+        # misattributed_field claim.
+        if best_pre[1] in ("response", "reliability") and re.search(
+                r"\d(?:[eE][+-]?\d+)?\s*[^，,、]{0,12}[，,、]\s*$",
+                sub[:n_start]):
+            return None
         if best_pre[1] == "response":
             rel_hits = list(_ROLE_PATTERNS["reliability"].finditer(
                 sub[:n_start]))
@@ -2336,6 +2573,30 @@ def _number_field_role(clause: str, match) -> Optional[str]:
     if best_post is not None and best_post[0][0] <= 16:
         return best_post[1]
     return None
+
+
+def _number_is_quoted_text(clause: str, match) -> bool:
+    """Whether a bare long integer is quoted content (digits/text), not a score.
+
+    Example: 手写数字“31803055”.  Decimal scores in quotes are still checked.
+    """
+    literal = match.group("num") or ""
+    if "." in literal or match.group("pct"):
+        return False
+    if len(literal) < 4:
+        return False
+    before = clause[:match.start()]
+    after = clause[match.end():]
+    pairs = (("“", "”"), ("‘", "’"), ('"', '"'), ("「", "」"))
+    for left, right in pairs:
+        if before.rstrip().endswith(left) or left in before[-(len(literal) + 2):]:
+            # Quoted if the nearest quote on the left is not closed before us.
+            lcount = before.count(left)
+            rcount = before.count(right)
+            if lcount > rcount:
+                # ensure closing quote appears right after literal
+                return after.lstrip().startswith(right)
+    return False
 
 
 def _number_is_quantifier(clause: str, match) -> bool:
@@ -2352,6 +2613,29 @@ def _number_is_quantifier(clause: str, match) -> bool:
     return bool(re.match(
         r"\s*(?:个|项|张|次|组|处|条|块|种|位|名|轮|步|份|类|层|段)",
         after))
+
+
+def _source_identity(value: str) -> str:
+    lowered = str(value or "").strip().lower()
+    if lowered.endswith("_expert"):
+        lowered = lowered[:-len("_expert")]
+    return lowered
+
+
+def _field_owner_allows(record, field_name: str, source: str) -> bool:
+    """Whether a field may be attributed to ``source``'s own measurement.
+
+    §14.191: a merged candidate carries per_source blocks from both experts on
+    the same record; TruFor's response/reliability must not satisfy a PIM
+    citation (and vice versa).  Shared geometry/global fields have no owner.
+    """
+    owners = getattr(record, "field_owners", None) or {}
+    owner = owners.get(field_name)
+    if not owner:
+        return True
+    if owner == "__multiple__":
+        return False
+    return _source_identity(owner) == _source_identity(source)
 
 
 def _field_matches_role(field_name: str, role: str) -> bool:

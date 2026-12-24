@@ -200,6 +200,7 @@ class InvestigationTracker:
             raise InvestigationStateError("capability registry is required")
         self.registry = registry
         self._turn = int(turn or 0)
+        self._event_seq = 0
         self._served: Dict[str, ToolBinding] = {}
         # Resolve served tools through the capability registry.  A tool whose
         # capability is not one of the two investigation dimensions is left
@@ -228,6 +229,7 @@ class InvestigationTracker:
                       else "initial_no_applicable_tools")
             event = {
                 "event": "init",
+                "seq": self._next_seq(),
                 "turn": self._turn,
                 "dimension": dimension,
                 "tool": None,
@@ -364,8 +366,13 @@ class InvestigationTracker:
             self._execution[key] = copy.deepcopy(value)
         return copy.deepcopy(self._execution)
 
+    def _next_seq(self) -> int:
+        self._event_seq += 1
+        return self._event_seq
+
     def _append_event(self, dim: dict, event: dict, *, previous_status: str) -> None:
         event = copy.deepcopy(event)
+        event.setdefault("seq", self._next_seq())
         event["state_changed"] = bool(event.get("to") != previous_status)
         event.setdefault("availability_changed", False)
         dim["history"].append(event)
@@ -559,6 +566,112 @@ class InvestigationTracker:
         self._append_event(dim, event, previous_status=previous_status)
         return copy.deepcopy(event)
 
+    def record_duplicate_skipped(
+        self,
+        tool: str,
+        *,
+        prior_evidence_id: Optional[str] = None,
+        expert: Optional[str] = None,
+        turn: Optional[int] = None,
+        reason: str = "duplicate_call_skipped",
+        requested_bbox: Optional[Any] = None,
+    ) -> dict:
+        """Record a repeated tool request skipped before execution.
+
+        A skipped duplicate is not a new measurement, does not change the
+        dimension status, and does not remove the prior valid measurement.
+        """
+        binding = self._require_binding(tool)
+        dimension = CAPABILITY_DIMENSIONS[binding.capability]
+        dim = self._dimensions[dimension]
+        current_status = dim["status"]
+        event = {
+            "event": "duplicate_call_skipped",
+            "turn": int(turn) if turn is not None else None,
+            "dimension": dimension,
+            "tool": binding.call_id,
+            "expert": expert or binding.source_name,
+            "evidence_id": None,
+            "prior_evidence_id": prior_evidence_id,
+            "requested_bbox": copy.deepcopy(requested_bbox),
+            "from": current_status,
+            "to": current_status,
+            "reason": reason or "duplicate_call_skipped",
+            "measurement_counted": False,
+            "request_status": "duplicate_skipped",
+            "executed": False,
+            "availability_before": self._available_tools(dim),
+            "availability_after": self._available_tools(dim),
+            "availability_changed": False,
+        }
+        self._append_event(dim, event, previous_status=current_status)
+        return copy.deepcopy(event)
+
+    def record_request_not_executed(
+        self,
+        tool: Optional[str],
+        *,
+        expert: Optional[str] = None,
+        request_status: str = "unexecuted",
+        reason: str = "requested_but_not_executed",
+        turn: Optional[int] = None,
+        details: Optional[dict] = None,
+        requested_bbox: Optional[Any] = None,
+    ) -> dict:
+        """Record a tool request that did not execute and produced no evidence.
+
+        Unlike :meth:`mark_tool_unavailable` this never mutates the served
+        tool set or a dimension status: a final-permission refusal or a call
+        written on a forced closing turn is an execution fact, not evidence
+        that the tool is unavailable.  Unknown/unserved names still get a
+        traceable event, with ``dimension`` resolved from the registry when
+        possible.
+        """
+        resolved_binding: Optional[ToolBinding] = None
+        for name in (tool, expert):
+            if not name:
+                continue
+            candidate = (self.registry.binding(str(name))
+                         or self.registry.binding_for_source(str(name)))
+            if candidate is not None:
+                resolved_binding = candidate
+                break
+        dimension = (CAPABILITY_DIMENSIONS.get(resolved_binding.capability)
+                     if resolved_binding is not None else None)
+        current_status = (self._dimensions[dimension]["status"]
+                          if dimension in self._dimensions else None)
+        tool_id = (resolved_binding.call_id if resolved_binding is not None
+                   else (str(tool) if tool else None))
+        expert_name = (expert or (resolved_binding.source_name
+                                  if resolved_binding is not None else None))
+        event = {
+            "event": "request_not_executed",
+            "turn": int(turn) if turn is not None else None,
+            "dimension": dimension,
+            "tool": tool_id,
+            "expert": expert_name,
+            "evidence_id": None,
+            "from": current_status,
+            "to": current_status,
+            "reason": reason or "requested_but_not_executed",
+            "request_status": request_status or "unexecuted",
+            "measurement_counted": False,
+            "executed": False,
+            "requested_bbox": copy.deepcopy(requested_bbox),
+            "details": copy.deepcopy(details or {}),
+            "state_changed": False,
+            "availability_changed": False,
+        }
+        if dimension in self._dimensions:
+            dim = self._dimensions[dimension]
+            event["availability_before"] = self._available_tools(dim)
+            event["availability_after"] = self._available_tools(dim)
+            self._append_event(dim, event, previous_status=current_status)
+        else:
+            event["seq"] = self._next_seq()
+            self._events.append(copy.deepcopy(event))
+        return copy.deepcopy(event)
+
     def record_budget_exhausted(
         self,
         *,
@@ -575,6 +688,7 @@ class InvestigationTracker:
         }
         event = {
             "event": "budget_exhausted",
+            "seq": self._next_seq(),
             "turn": self._budget.get("turn"),
             "dimension": None,
             "tool": None,
@@ -599,21 +713,33 @@ class InvestigationTracker:
         format_failure: bool = False,
         budget_exhausted: Optional[bool] = None,
         details: Optional[dict] = None,
+        closure_kind: str = "normal",
+        forced_conclusion_turns: int = 0,
+        extra_final_only: bool = False,
     ) -> dict:
         """Record the actual session termination reason separately from state."""
         if budget_exhausted:
             if not self._budget.get("exhausted"):
                 self.record_budget_exhausted(
                     reason="budget_exhausted", turn=turn, details=details)
+        stored_details = copy.deepcopy(details or {})
+        stored_details.setdefault("closure_kind", closure_kind or "normal")
+        stored_details.setdefault(
+            "forced_conclusion_turns", int(forced_conclusion_turns or 0))
+        stored_details.setdefault("extra_final_only_used", bool(extra_final_only))
         self._termination = {
             "reason": reason,
             "turn": int(turn) if turn is not None else None,
             "verdict_status": verdict_status,
             "format_failure": bool(format_failure),
-            "details": copy.deepcopy(details or {}),
+            "closure_kind": closure_kind or "normal",
+            "forced_conclusion_turns": int(forced_conclusion_turns or 0),
+            "extra_final_only_used": bool(extra_final_only),
+            "details": stored_details,
         }
         event = {
             "event": "termination",
+            "seq": self._next_seq(),
             "turn": int(turn) if turn is not None else None,
             "dimension": None,
             "tool": None,
@@ -624,6 +750,10 @@ class InvestigationTracker:
             "reason": reason,
             "verdict_status": verdict_status,
             "format_failure": bool(format_failure),
+            "closure_kind": closure_kind or "normal",
+            "forced_conclusion_turns": int(forced_conclusion_turns or 0),
+            "extra_final_only_used": bool(extra_final_only),
+            "details": copy.deepcopy(stored_details),
             "state_changed": False,
             "availability_changed": False,
         }
@@ -709,7 +839,7 @@ class InvestigationTracker:
         if measured_flag:
             status_detail = ("measured_with_partial_failure" if failure_flag
                              else "measured")
-        elif failure_flag and not available:
+        elif failure_flag and not unused:
             status_detail = "measurement_failure"
         elif failure_flag:
             status_detail = "unmeasured_with_measurement_failure"
@@ -717,6 +847,43 @@ class InvestigationTracker:
             status_detail = "tool_unavailable"
         else:
             status_detail = "unmeasured"
+        execution = self._execution or {}
+        if dim["status"] == STATUS_MEASURED:
+            blocking_reason = None
+        elif not dim["served_tools"]:
+            blocking_reason = "no_applicable_tools_served"
+        elif not unused:
+            blocking_reason = ("all_applicable_tools_failed"
+                               if dim["failed_tools"]
+                               else "no_unused_applicable_tools")
+        elif budget or execution.get("budget_exhausted"):
+            blocking_reason = "budget_exhausted"
+        elif not available:
+            if execution.get("forced_closure"):
+                blocking_reason = "forced_closure"
+            elif not bool(execution.get("tools_allowed", True)):
+                blocking_reason = (execution.get("restriction_reason")
+                                   or "tools_not_allowed")
+            elif execution.get("allowed_tools") is not None:
+                blocking_reason = "phase_or_permission_restricted"
+            elif (execution.get("expert_calls_remaining") is not None
+                  and int(execution.get("expert_calls_remaining")) <= 0):
+                blocking_reason = "expert_call_budget_exhausted"
+            elif (execution.get("model_turns_remaining") is not None
+                  and int(execution.get("model_turns_remaining")) <= 0):
+                blocking_reason = "model_turn_budget_exhausted"
+            else:
+                blocking_reason = "execution_restricted"
+        else:
+            blocking_reason = None
+        unavailable_reason = None
+        if dim["status"] == STATUS_UNAVAILABLE:
+            if not dim["served_tools"]:
+                unavailable_reason = "no_applicable_tools_served"
+            elif dim["failed_tools"]:
+                unavailable_reason = "all_applicable_tools_failed"
+            else:
+                unavailable_reason = "no_applicable_tools_available"
         latest_candidates: List[dict] = []
         latest_spatial_relations: List[dict] = []
         for q in reversed(dim["quality_measurements"]):
@@ -772,6 +939,18 @@ class InvestigationTracker:
             "available_experts": [self._served[t].source_name
                                   for t in available if t in self._served],
             "immediately_callable_tools": list(available),
+            "measurement_availability": {
+                "callable": bool(available),
+                "unused_available": bool(unused),
+                "budget_limited": bool(unused and not available and budget),
+                "phase_limited": bool(
+                    unused and not available and not budget
+                    and self._execution is not None),
+                "blocking_reason": blocking_reason,
+                "unavailable_reason": unavailable_reason,
+            },
+            "blocking_reason": blocking_reason,
+            "unavailable_reason": unavailable_reason,
             "served_tools": list(dim["served_tools"]),
             "served_experts": [self._served[t].source_name
                                for t in dim["served_tools"]
@@ -881,6 +1060,7 @@ class InvestigationTracker:
         snap = {
             "schema": SCHEMA,
             "turn": int(turn) if turn is not None else self._turn,
+            "event_seq": self._event_seq,
             "global_investigation": self.dimension_snapshot(
                 "global", budget_exhausted=budget,
                 termination_reason=term, include_history=include_history),
@@ -1034,9 +1214,12 @@ class InvestigationTracker:
                 continue
             kind = event.get("event")
             if kind == "measurement":
+                token = event.get("token")
+                if token is None and isinstance(event.get("quality"), dict):
+                    token = event.get("quality")
                 tracker.record_measurement(
                     event.get("tool"), evidence_id=event.get("evidence_id") or "",
-                    expert=event.get("expert"), token=event.get("token"),
+                    expert=event.get("expert"), token=token,
                     turn=event.get("turn"))
             elif kind == "failure":
                 tracker.record_failure(
@@ -1048,17 +1231,169 @@ class InvestigationTracker:
                 tracker.mark_tool_unavailable(
                     event.get("tool"), reason=event.get("reason") or "tool_unavailable",
                     turn=event.get("turn"))
+            elif kind == "duplicate_call_skipped":
+                tracker.record_duplicate_skipped(
+                    event.get("tool"),
+                    prior_evidence_id=event.get("prior_evidence_id"),
+                    expert=event.get("expert"), turn=event.get("turn"),
+                    reason=event.get("reason") or "duplicate_call_skipped",
+                    requested_bbox=event.get("requested_bbox"))
+            elif kind in ("request_not_executed", "unavailable_tool_request"):
+                tracker.record_request_not_executed(
+                    event.get("tool") or event.get("source"),
+                    expert=event.get("expert") or event.get("source"),
+                    request_status=event.get("request_status") or "unexecuted",
+                    reason=event.get("reason") or kind,
+                    turn=event.get("turn"),
+                    details=event.get("details"),
+                    requested_bbox=event.get("requested_bbox"))
             elif kind == "budget_exhausted":
                 tracker.record_budget_exhausted(
                     reason=event.get("reason") or "budget_exhausted",
                     turn=event.get("turn"), details=event.get("details"))
+            elif kind == "termination":
+                tracker.record_termination(
+                    event.get("reason") or termination_reason,
+                    turn=event.get("turn"),
+                    verdict_status=event.get("verdict_status"),
+                    format_failure=bool(event.get("format_failure")),
+                    budget_exhausted=event.get("budget_exhausted"),
+                    details=event.get("details"),
+                    closure_kind=event.get("closure_kind") or "normal",
+                    forced_conclusion_turns=int(
+                        event.get("forced_conclusion_turns") or 0),
+                    extra_final_only=bool(
+                        event.get("extra_final_only_used")))
         if budget_exhausted:
             tracker.record_budget_exhausted(
                 reason=termination_reason or "budget_exhausted")
-        if termination_reason is not None:
+        if termination_reason is not None and not any(
+                isinstance(e, dict) and e.get("event") == "termination"
+                for e in (events or [])):
             tracker.record_termination(
                 termination_reason, budget_exhausted=budget_exhausted)
         return tracker
+
+
+def derive_tool_views(snapshot: Optional[dict]) -> dict:
+    """Derive controller/synthesis tool views from one tracker snapshot.
+
+    ``evidence_chain`` remains the raw evidence record; this helper is the
+    single read path for measured/failed/remaining/available source names.
+    It never infers a measurement from a failed or skipped request.
+    """
+    snap = snapshot if isinstance(snapshot, dict) else {}
+    measured_sources: Dict[str, str] = {}
+    failed_sources = set()
+    failed_reasons: Dict[str, str] = {}
+    failed_tools: List[str] = []
+    measured_tools: List[str] = []
+    measurements_by_tool: Dict[str, dict] = {}
+    for dim_key in ("global_investigation", "local_investigation"):
+        dim = snap.get(dim_key) or {}
+        if not isinstance(dim, dict):
+            continue
+        for measurement in dim.get("measurements") or []:
+            if not isinstance(measurement, dict):
+                continue
+            tool = str(measurement.get("tool") or "")
+            if tool and tool not in measurements_by_tool:
+                measurements_by_tool[tool] = measurement
+        for tool in dim.get("measured_tools") or []:
+            tool = str(tool)
+            if tool and tool not in measured_tools:
+                measured_tools.append(tool)
+        failed_t = list(dim.get("failed_tools") or [])
+        failed_e = list(dim.get("failed_experts") or [])
+        reasons_by_tool: Dict[str, str] = {}
+        for failure in dim.get("failures") or []:
+            if not isinstance(failure, dict):
+                continue
+            tool = str(failure.get("tool") or "")
+            if tool and not failure.get("resolved") and failure.get("reason"):
+                reasons_by_tool[tool] = str(failure.get("reason"))
+        for idx, tool in enumerate(failed_t):
+            tool = str(tool)
+            if not tool:
+                continue
+            if tool not in failed_tools:
+                failed_tools.append(tool)
+            source = (str(failed_e[idx]) if idx < len(failed_e) and failed_e[idx]
+                      else tool)
+            if source not in measured_sources:
+                failed_sources.add(source)
+            if tool in reasons_by_tool:
+                failed_reasons[source] = reasons_by_tool[tool]
+    # Preserve actual measurement order when history is present.
+    ordered_tools: List[str] = []
+    for event in snap.get("history") or []:
+        if not isinstance(event, dict) or event.get("event") != "measurement":
+            continue
+        tool = str(event.get("tool") or "")
+        if tool and tool in measurements_by_tool and tool not in ordered_tools:
+            ordered_tools.append(tool)
+    for tool in measured_tools:
+        if tool not in ordered_tools:
+            ordered_tools.append(tool)
+    for tool in ordered_tools:
+        measurement = measurements_by_tool.get(tool)
+        if not measurement:
+            continue
+        source = str(measurement.get("expert") or "")
+        evidence_id = str(measurement.get("evidence_id") or "")
+        if source and evidence_id:
+            measured_sources[source] = evidence_id
+        if source and source in failed_sources:
+            failed_sources.discard(source)
+            failed_reasons.pop(source, None)
+    served_sources: List[str] = []
+    available_sources: List[str] = []
+    unused_sources: List[str] = []
+    for dim_key in ("global_investigation", "local_investigation"):
+        dim = snap.get(dim_key) or {}
+        if not isinstance(dim, dict):
+            continue
+        for source in dim.get("served_experts") or []:
+            if source and source not in served_sources:
+                served_sources.append(str(source))
+        for source in dim.get("available_experts") or []:
+            if source and source not in available_sources:
+                available_sources.append(str(source))
+        for source in dim.get("unused_experts") or []:
+            if source and source not in unused_sources:
+                unused_sources.append(str(source))
+    global_dim = snap.get("global_investigation") or {}
+    local_dim = snap.get("local_investigation") or {}
+    return {
+        "measured_sources": measured_sources,
+        "failed_sources": failed_sources,
+        "failed_reasons": failed_reasons,
+        "failed_tools": failed_tools,
+        "measured_tools": measured_tools,
+        "served_sources": served_sources,
+        "available_sources": available_sources,
+        "unused_sources": unused_sources,
+        "global_status": (global_dim.get("status")
+                          if isinstance(global_dim, dict) else None),
+        "local_status": (local_dim.get("status")
+                         if isinstance(local_dim, dict) else None),
+    }
+
+
+def trim_snapshot_for_trace(snapshot: Optional[dict]) -> dict:
+    """Compact snapshot for per-turn trace records (no histories/candidates)."""
+    snap = copy.deepcopy(snapshot if isinstance(snapshot, dict) else {})
+    for key in ("history", "events", "model_turns"):
+        snap.pop(key, None)
+    for dim_key in ("global_investigation", "local_investigation"):
+        dim = snap.get(dim_key)
+        if isinstance(dim, dict):
+            dim.pop("history", None)
+            dim.pop("measurements", None)
+            dim.pop("failures", None)
+            dim.pop("candidate_regions", None)
+            dim.pop("evidence_quality", None)
+    return snap
 
 
 def default_served_tools(registry: CapabilityRegistry,

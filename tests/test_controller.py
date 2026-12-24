@@ -525,8 +525,11 @@ class TestAcceptedCandidateDoesNotCostAnExtraTurn:
 
         assert result["model_turn_count"] == 1
         assert result["final_verdict"]["verdict"] == "Real"
-        assert result["final_verdict"]["report"].endswith("报告")
-        assert "工具状态：" in result["final_verdict"]["report"]
+        # §14.189: the model's report is preserved verbatim; tool status is
+        # a separate structured field (no silent prefix/normalization).
+        assert result["final_verdict"]["report"] == "报告"
+        assert "工具状态：" not in result["final_verdict"]["report"]
+        assert result["final_verdict"]["tool_status"]["text"]
         assert result["halting_reason"] == "candidate_without_tools"
 
     def test_an_override_still_asks_for_the_closing_turn(self):

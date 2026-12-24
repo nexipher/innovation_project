@@ -1,0 +1,407 @@
+{
+  "schema": "version_hotfix_consistency_14194/1",
+  "provenance": {
+    "main_worktree": {
+      "path": "/root/autodl-tmp/innovation_project_a0_14189",
+      "head": "fbe1c65ba26f208be31cffab584a06a8a3d3bb09",
+      "used_for": "B0_main cross-domain80 all four batches (pilot50/eval30)",
+      "source_equivalent_to": "main fbe1c65b; runtime code equals merged context baseline 546b18d2 (diff state_machine/utils/mllm = 0)"
+    },
+    "A1Fix60": {
+      "runtime_commit": "9b9f8227",
+      "note": "A1Fix_60 16 + remaining44 batch1/batch2 ran 2026-12-24T10:03:30-10:42 before hotfix2; runtime source = 9b9f8227 (later commit bb35bc9e changed only analysis/eval_metrics.py + artifacts/docs)"
+    },
+    "B1_pilot50": {
+      "batch1": "9b9f8227 runtime (ran 11:05:09-11:20; commit a907d1c7 records artifacts, runtime diff vs 9b9f8227 only analysis utils/eval_metrics.py)",
+      "batch2": "9b9f8227 runtime (ran 11:39:32-11:57; only utils/eval_metrics.py analysis diff; 1002 old failed validation due pre-hotfix ledger)",
+      "1002_rerun": "7fc5e05b runtime (ran 11:58:02-12:00:17; accepted)"
+    },
+    "B1_eval30": {
+      "batch1": "7fc5e05b runtime (ran 12:11:10-12:20)",
+      "batch2": "7fc5e05b runtime (ran 12:59:04-13:11)",
+      "note": "pair3/pair4 commits a332a062/e980f7e3 changed no runtime source (diff state_machine/utils/mllm against 7fc5e05b = 0)"
+    },
+    "original60_reference_used_in_14192_14193": {
+      "label": "A0 main reference (formal main 60 reference from §14.186 A1)",
+      "runtime_commit": "546b18d2 (merged into main by fbe1c65b)",
+      "artifact_paths": [
+        "sft_data/original_image_context_14185_20261223/A1_16",
+        "sft_data/original_image_context_14185_20261223/A1_remaining44"
+      ],
+      "note": "view60/A0_16 and A0_remaining44 symlink to these A1_186 directories; §14.186 A0 (old main 7a353523) was 49/60 overall & 37 local and is not the §14.192 A0 reference."
+    },
+    "pilot50_independent_experts": "sft_data/pilot50_cross_domain_14171_20261222 (run 2026-12-22, frozen independent A_probe/B_trufor/C_pim, reused read-only; not Agent runtime)",
+    "eval30_independent_experts": "sft_data/eval30_standardized_14173_20261222 (run 2026-12-22, frozen independent A_probe/B_trufor/C_pim/CAT_net, reused read-only)",
+    "hotfix_commit": "7fc5e05b",
+    "branch_head_at_audit": "4cefd66016e3db9931f250557b9590dcf245437b"
+  },
+  "hotfix_replay": {
+    "B1_pilot50_prehotfix": {
+      "n_traces": 50,
+      "changed_closing_n": 1,
+      "changed_final_output_n": 1,
+      "changed_samples": [
+        {
+          "trace_path": "sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B1_A1Fix/pilot50/batch2/traces/forensic_sft_session_20261224_114022_1002b0012ba52394e29a.json",
+          "sample_id": "1002b0012ba52394e29a",
+          "closing_source": "evidence_check.original_closing",
+          "stored_evidence_status": "failed",
+          "stored_evidence_findings": [
+            {
+              "kind": "misattributed_field",
+              "severity": "defect",
+              "value": 0.251,
+              "source": "probe_dino_expert",
+              "field": "raw_metric",
+              "why": "0.251 是 probe_dino_expert 的 raw_metric，不是句子所称的 threshold",
+              "sentence": "PROBE 工具返回整图 AI 生成类预测概率 0.251（低于阈值 0.5）"
+            }
+          ],
+          "stored_final_validation_status": "failed",
+          "stored_final_status": {
+            "validation_status": "failed",
+            "verdict_accepted": false,
+            "failure_reason": "extra_final_correction_objective_validation_failed",
+            "failure_category": "correction_failed"
+          },
+          "old_closing_defects": [
+            {
+              "kind": "misattributed_field",
+              "severity": "defect",
+              "value": 0.251,
+              "source": "probe_dino_expert",
+              "field": "raw_metric",
+              "why": "0.251 是 probe_dino_expert 的 raw_metric，不是句子所称的 threshold",
+              "sentence": "PROBE 工具返回整图 AI 生成类预测概率 0.251（低于阈值 0.5）"
+            }
+          ],
+          "new_closing_defects": [],
+          "changed": true,
+          "old_matches_stored_defects": true,
+          "final_output_changed": true,
+          "final_output_old_defects": [
+            {
+              "kind": "misattributed_field",
+              "severity": "defect",
+              "value": 0.251,
+              "source": "probe_dino_expert",
+              "field": "raw_metric",
+              "why": "0.251 是 probe_dino_expert 的 raw_metric，不是句子所称的 threshold",
+              "sentence": "PROBE 工具返回整图 AI 生成类预测概率 0.251（低于阈值 0.5）"
+            }
+          ],
+          "final_output_new_defects": []
+        }
+      ],
+      "changed_final_output_samples": [
+        {
+          "trace_path": "sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B1_A1Fix/pilot50/batch2/traces/forensic_sft_session_20261224_114022_1002b0012ba52394e29a.json",
+          "sample_id": "1002b0012ba52394e29a",
+          "closing_source": "evidence_check.original_closing",
+          "stored_evidence_status": "failed",
+          "stored_evidence_findings": [
+            {
+              "kind": "misattributed_field",
+              "severity": "defect",
+              "value": 0.251,
+              "source": "probe_dino_expert",
+              "field": "raw_metric",
+              "why": "0.251 是 probe_dino_expert 的 raw_metric，不是句子所称的 threshold",
+              "sentence": "PROBE 工具返回整图 AI 生成类预测概率 0.251（低于阈值 0.5）"
+            }
+          ],
+          "stored_final_validation_status": "failed",
+          "stored_final_status": {
+            "validation_status": "failed",
+            "verdict_accepted": false,
+            "failure_reason": "extra_final_correction_objective_validation_failed",
+            "failure_category": "correction_failed"
+          },
+          "old_closing_defects": [
+            {
+              "kind": "misattributed_field",
+              "severity": "defect",
+              "value": 0.251,
+              "source": "probe_dino_expert",
+              "field": "raw_metric",
+              "why": "0.251 是 probe_dino_expert 的 raw_metric，不是句子所称的 threshold",
+              "sentence": "PROBE 工具返回整图 AI 生成类预测概率 0.251（低于阈值 0.5）"
+            }
+          ],
+          "new_closing_defects": [],
+          "changed": true,
+          "old_matches_stored_defects": true,
+          "final_output_changed": true,
+          "final_output_old_defects": [
+            {
+              "kind": "misattributed_field",
+              "severity": "defect",
+              "value": 0.251,
+              "source": "probe_dino_expert",
+              "field": "raw_metric",
+              "why": "0.251 是 probe_dino_expert 的 raw_metric，不是句子所称的 threshold",
+              "sentence": "PROBE 工具返回整图 AI 生成类预测概率 0.251（低于阈值 0.5）"
+            }
+          ],
+          "final_output_new_defects": []
+        }
+      ],
+      "stored_evidence_status_counts": {
+        "pass": 48,
+        "failed": 1,
+        "pass_after_correction": 1
+      },
+      "stored_evidence_finding_kinds": {
+        "misattributed_field": 1,
+        "None": 1
+      }
+    },
+    "B1_pilot50_hotfix_rerun1002": {
+      "n_traces": 1,
+      "changed_closing_n": 0,
+      "changed_final_output_n": 0,
+      "changed_samples": [],
+      "changed_final_output_samples": [],
+      "stored_evidence_status_counts": {
+        "pass": 1
+      },
+      "stored_evidence_finding_kinds": {}
+    },
+    "B1_eval30_standardized": {
+      "n_traces": 30,
+      "changed_closing_n": 1,
+      "changed_final_output_n": 1,
+      "changed_samples": [
+        {
+          "trace_path": "sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B1_A1Fix/eval30_standardized/batch1/traces/forensic_sft_session_20261224_121201_c5f20f1171d3afa380fa.json",
+          "sample_id": "c5f20f1171d3afa380fa",
+          "closing_source": "verdict_validation.final_output",
+          "stored_evidence_status": "pass",
+          "stored_evidence_findings": [],
+          "stored_final_validation_status": "pass",
+          "stored_final_status": {
+            "validation_status": "pass",
+            "verdict_accepted": true,
+            "failure_reason": null,
+            "failure_category": "none"
+          },
+          "old_closing_defects": [
+            {
+              "kind": "misattributed_field",
+              "severity": "defect",
+              "value": 0.4049,
+              "source": "trufor_expert",
+              "field": "raw_metric",
+              "why": "0.4049 是 trufor_expert 的 raw_metric，不是句子所称的 threshold",
+              "sentence": "局部 trufor 评估为 0.4049（低于其诊断阈值）"
+            }
+          ],
+          "new_closing_defects": [],
+          "changed": true,
+          "old_matches_stored_defects": null,
+          "final_output_changed": true,
+          "final_output_old_defects": [
+            {
+              "kind": "misattributed_field",
+              "severity": "defect",
+              "value": 0.4049,
+              "source": "trufor_expert",
+              "field": "raw_metric",
+              "why": "0.4049 是 trufor_expert 的 raw_metric，不是句子所称的 threshold",
+              "sentence": "局部 trufor 评估为 0.4049（低于其诊断阈值）"
+            }
+          ],
+          "final_output_new_defects": []
+        }
+      ],
+      "changed_final_output_samples": [
+        {
+          "trace_path": "sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B1_A1Fix/eval30_standardized/batch1/traces/forensic_sft_session_20261224_121201_c5f20f1171d3afa380fa.json",
+          "sample_id": "c5f20f1171d3afa380fa",
+          "closing_source": "verdict_validation.final_output",
+          "stored_evidence_status": "pass",
+          "stored_evidence_findings": [],
+          "stored_final_validation_status": "pass",
+          "stored_final_status": {
+            "validation_status": "pass",
+            "verdict_accepted": true,
+            "failure_reason": null,
+            "failure_category": "none"
+          },
+          "old_closing_defects": [
+            {
+              "kind": "misattributed_field",
+              "severity": "defect",
+              "value": 0.4049,
+              "source": "trufor_expert",
+              "field": "raw_metric",
+              "why": "0.4049 是 trufor_expert 的 raw_metric，不是句子所称的 threshold",
+              "sentence": "局部 trufor 评估为 0.4049（低于其诊断阈值）"
+            }
+          ],
+          "new_closing_defects": [],
+          "changed": true,
+          "old_matches_stored_defects": null,
+          "final_output_changed": true,
+          "final_output_old_defects": [
+            {
+              "kind": "misattributed_field",
+              "severity": "defect",
+              "value": 0.4049,
+              "source": "trufor_expert",
+              "field": "raw_metric",
+              "why": "0.4049 是 trufor_expert 的 raw_metric，不是句子所称的 threshold",
+              "sentence": "局部 trufor 评估为 0.4049（低于其诊断阈值）"
+            }
+          ],
+          "final_output_new_defects": []
+        }
+      ],
+      "stored_evidence_status_counts": {
+        "pass": 30
+      },
+      "stored_evidence_finding_kinds": {}
+    },
+    "A1Fix60_prehotfix": {
+      "n_traces": 60,
+      "changed_closing_n": 0,
+      "changed_final_output_n": 0,
+      "changed_samples": [],
+      "changed_final_output_samples": [],
+      "stored_evidence_status_counts": {
+        "pass": 60
+      },
+      "stored_evidence_finding_kinds": {}
+    },
+    "B0_main80": {
+      "n_traces": 80,
+      "changed_closing_n": 0,
+      "changed_final_output_n": 0,
+      "changed_samples": [],
+      "changed_final_output_samples": [],
+      "stored_evidence_status_counts": {
+        "pass": 78,
+        "pass_after_correction": 1,
+        "failed": 1
+      },
+      "stored_evidence_finding_kinds": {
+        "fabricated_value": 2,
+        "misattributed_value": 1
+      }
+    }
+  },
+  "replacement_1002": {
+    "batch2_records_jsonl_n": 25,
+    "batch2_records_json_n": 25,
+    "batch2_unique_sample_ids_n": 25,
+    "old_1002_record_status": {
+      "verdict": "Real",
+      "local": "Not tampered",
+      "evidence_check_status": "failed",
+      "final_status": {
+        "schema": "final_status_14191/1",
+        "model_submitted": true,
+        "model_verdict_legal": true,
+        "model_active_uncertain": false,
+        "validation_status": "failed",
+        "validation_failed": true,
+        "verdict_accepted": false,
+        "failure_reason": "extra_final_correction_objective_validation_failed",
+        "failure_category": "correction_failed",
+        "correction_attempted": true,
+        "correction_adopted": false,
+        "budget_exhausted": true,
+        "synthesis_status": "skipped_invalid_verdict",
+        "synthesis_completed": false,
+        "report_generation_failed": false
+      }
+    },
+    "new_1002_record": {
+      "trace_path": "/root/autodl-tmp/innovation_project/sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B1_A1Fix/pilot50/batch2/traces/forensic_sft_session_20261224_115853_1002b0012ba52394e29a.json",
+      "verdict": "Real",
+      "local": "Not tampered",
+      "evidence_check_status": "pass",
+      "final_status": {
+        "schema": "final_status_14191/1",
+        "model_submitted": true,
+        "model_verdict_legal": true,
+        "model_active_uncertain": false,
+        "validation_status": "pass",
+        "validation_failed": false,
+        "verdict_accepted": true,
+        "failure_reason": null,
+        "failure_category": "none",
+        "correction_attempted": false,
+        "correction_adopted": false,
+        "budget_exhausted": false,
+        "synthesis_status": "completed",
+        "synthesis_completed": true,
+        "report_generation_failed": false
+      },
+      "report": "图像整体为真实，无局部编辑证据支持。"
+    },
+    "new_trace_exists": true,
+    "old_failed_trace_still_in_batch2_traces": true,
+    "archive_old_trace_exists": true,
+    "loaded_arm_n": {
+      "B0_main": 80,
+      "B1_A1Fix": 80
+    },
+    "loaded_1002_trace_path": {
+      "B0_main": "/root/autodl-tmp/innovation_project/sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B0_main/pilot50/batch2/traces/forensic_sft_session_20261224_112239_1002b0012ba52394e29a.json",
+      "B1_A1Fix": "/root/autodl-tmp/innovation_project/sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B1_A1Fix/pilot50/batch2/traces/forensic_sft_session_20261224_115853_1002b0012ba52394e29a.json"
+    },
+    "summary_B1_accepted_n": 76,
+    "summary_B1_n": 80,
+    "note": "analysis loader deduplicates records by sample_id from records.json/jsonl (25 in batch2), so old failed trace in batch2/traces is not loaded; summary uses rerun accepted trace."
+  },
+  "conclusion": {
+    "changed_samples": [
+      "1002b0012ba52394e29a",
+      "c5f20f1171d3afa380fa"
+    ],
+    "other_changed_samples_needing_rerun": [
+      {
+        "trace_path": "sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B1_A1Fix/eval30_standardized/batch1/traces/forensic_sft_session_20261224_121201_c5f20f1171d3afa380fa.json",
+        "sample_id": "c5f20f1171d3afa380fa",
+        "closing_source": "verdict_validation.final_output",
+        "stored_evidence_status": "pass",
+        "stored_evidence_findings": [],
+        "stored_final_validation_status": "pass",
+        "stored_final_status": {
+          "validation_status": "pass",
+          "verdict_accepted": true,
+          "failure_reason": null,
+          "failure_category": "none"
+        },
+        "old_closing_defects": [
+          {
+            "kind": "misattributed_field",
+            "severity": "defect",
+            "value": 0.4049,
+            "source": "trufor_expert",
+            "field": "raw_metric",
+            "why": "0.4049 是 trufor_expert 的 raw_metric，不是句子所称的 threshold",
+            "sentence": "局部 trufor 评估为 0.4049（低于其诊断阈值）"
+          }
+        ],
+        "new_closing_defects": [],
+        "changed": true,
+        "old_matches_stored_defects": null,
+        "final_output_changed": true,
+        "final_output_old_defects": [
+          {
+            "kind": "misattributed_field",
+            "severity": "defect",
+            "value": 0.4049,
+            "source": "trufor_expert",
+            "field": "raw_metric",
+            "why": "0.4049 是 trufor_expert 的 raw_metric，不是句子所称的 threshold",
+            "sentence": "局部 trufor 评估为 0.4049（低于其诊断阈值）"
+          }
+        ],
+        "final_output_new_defects": []
+      }
+    ]
+  }
+}

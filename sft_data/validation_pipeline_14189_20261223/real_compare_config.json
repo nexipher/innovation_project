@@ -1,0 +1,81 @@
+{
+  "schema": "validation_pipeline_real_compare_14189/1",
+  "experiment_dir": "sft_data/validation_pipeline_14189_20261223",
+  "a0_reference_commit": "fbe1c65ba26f208be31cffab584a06a8a3d3bb09",
+  "a0_worktree": "/root/autodl-tmp/innovation_project_a0_14189",
+  "a1_branch": "codex/unified-investigation-state",
+  "a1_code_commit": "d1d347cf",
+  "manifest": "sft_data/original_image_context_14185_20261223/manifests/samples_16_original.json",
+  "model": {
+    "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+    "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+    "vllm_version": "0.35.0",
+    "dtype": "bfloat16",
+    "backend": "vllm_http",
+    "concurrency": 4,
+    "enable_prefix_caching": true,
+    "batch_invariant": true,
+    "attention_backend": "FLASH_ATTN",
+    "max_model_len": 65536,
+    "gpu_memory_utilization": 0.78,
+    "max_num_seqs": 4,
+    "max_num_batched_tokens": 8192,
+    "limit_images": 16,
+    "mm_processor_cache_gb": 4.0,
+    "seed": 0,
+    "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+    "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14165_20261221/expert_cache/probe_cache.json"
+  },
+  "arms": {
+    "A0": {
+      "wall_elapsed_s": 707.995,
+      "throughput_samples_per_s": 0.0226,
+      "server_startup_s": 46.059,
+      "gpu_summary": {
+        "n": 5838,
+        "interval_s": 0.25,
+        "gpu_util_mean": 95.91,
+        "gpu_util_p50": 100,
+        "gpu_util_p95": 100,
+        "gpu_util_max": 100,
+        "mem_used_mb_mean": 37548.3,
+        "mem_used_mb_max": 49092.1,
+        "mem_total_mb": 49140.0
+      },
+      "wall_total_including_server_startup_s": 754.054,
+      "n_records": 16,
+      "n_failures": 0,
+      "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+      "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+      "vllm_version": "0.35.0",
+      "batch_invariant": true,
+      "enable_prefix_caching": true,
+      "concurrency": 4
+    },
+    "A1": {
+      "wall_elapsed_s": 587.163,
+      "throughput_samples_per_s": 0.02725,
+      "server_startup_s": 47.056,
+      "gpu_summary": {
+        "n": 4873,
+        "interval_s": 0.25,
+        "gpu_util_mean": 96.57,
+        "gpu_util_p50": 100,
+        "gpu_util_p95": 100,
+        "gpu_util_max": 100,
+        "mem_used_mb_mean": 37385.2,
+        "mem_used_mb_max": 49092.1,
+        "mem_total_mb": 49140.0
+      },
+      "wall_total_including_server_startup_s": 634.219,
+      "n_records": 16,
+      "n_failures": 0,
+      "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+      "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+      "vllm_version": "0.35.0",
+      "batch_invariant": true,
+      "enable_prefix_caching": true,
+      "concurrency": 4
+    }
+  }
+}

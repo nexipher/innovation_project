@@ -1,0 +1,3255 @@
+[
+  {
+    "sample_id": "genimage__SD15__836_sdv5_00039__q95",
+    "dataset": "GenImage",
+    "truth_overall": "Fake",
+    "truth_local": "Not tampered",
+    "a0_verdict": "Fake",
+    "a1_verdict": "Fake",
+    "a0_local": "Tampered",
+    "a1_local": "Tampered",
+    "a0_local_correct": false,
+    "a1_local_correct": false,
+    "a0_overall_correct": true,
+    "a1_overall_correct": true,
+    "a0_pim_called": true,
+    "a1_pim_called": false,
+    "a0_pim_requests": 1,
+    "a1_pim_requests": 0,
+    "a0_triggers": {
+      "post_verdict_autonomous": 1
+    },
+    "a1_triggers": {},
+    "pim_change": "removed",
+    "a0_pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            219,
+            486,
+            301,
+            713
+          ],
+          "planning_excerpt": "Suspected Region: [219, 486, 301, 713]（TruFor c1 候选区域）\nVisual Observation: 该区域位于镜框与镜腿连接处，原图显示镜框边缘有轻微反光，但 TruFor 异常图显示该区域有明显红色高响应，可靠性为 0.650（较高）。原图中该处纹理略显不自然，与高响应区域吻合。\nSuspected Anomalies: 该区域可能存在局部编辑痕迹，如镜框与镜腿连接处的纹理或边缘被修改，导致异常响应。\nTool Target & Hypothesis: <call_pim>[219, 486, 301, 713] —— 调用 PIM 工具，检查该区域是否存在局部内容添加、删除或替换，以补充 TruFor 的局部编辑证据。TruFor 已提供强响应候选，但需 PIM 确认是否为真实编辑。",
+          "trigger_feedback_kinds": [],
+          "trigger": "post_verdict_autonomous",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "post_verdict_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-7c98f2ff07",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0008,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            true,
+            true,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2",
+            "c4"
+          ],
+          "candidate_bboxes": [
+            [
+              219,
+              486,
+              301,
+              713
+            ],
+            [
+              213,
+              717,
+              250,
+              787
+            ],
+            [
+              227,
+              898,
+              262,
+              943
+            ]
+          ],
+          "requested_region": [
+            219,
+            486,
+            301,
+            713
+          ],
+          "candidate_spatial_relation_types": [
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                219,
+                486,
+                301,
+                713
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.032897,
+              "peak_response": 0.152941,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "region_basis": "bbox",
+              "mask_relation_available": true,
+              "spatial_relation": "disjoint",
+              "relation_type": "disjoint",
+              "containment": null,
+              "mask_iou": 0.0,
+              "trufor_covered_by_pim": 0.0,
+              "pim_covered_by_trufor": 0.0,
+              "merged_by_existing_rule": false,
+              "merged_candidate_id": null,
+              "actual_mask_response": {
+                "mean_response": 0.076762,
+                "peak_response": 0.152941,
+                "high_response_fraction": 0.0,
+                "high_response_pixels": 0,
+                "area_pixels": 1198,
+                "region_basis": "actual_trufor_candidate_mask",
+                "trufor_reliability_mean": 0.649906,
+                "trufor_reliability_source": "trufor"
+              },
+              "actual_mask_response_key": "pim_in_trufor_mask",
+              "bbox_response_stats": {
+                "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+                "pim_in_trufor_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    112,
+                    249,
+                    154,
+                    365
+                  ],
+                  "mean_response": 0.032897,
+                  "peak_response": 0.152941,
+                  "high_response_fraction": 0.0,
+                  "high_response_pixels": 0,
+                  "area_pixels": 4872,
+                  "bbox_normalized_1000": [
+                    219,
+                    486,
+                    301,
+                    713
+                  ]
+                },
+                "trufor_in_pim_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    116,
+                    460,
+                    134,
+                    483
+                  ],
+                  "mean_response": 0.169936,
+                  "peak_response": 0.270572,
+                  "high_response_fraction": 0.0,
+                  "high_response_pixels": 0,
+                  "area_pixels": 414,
+                  "reliability_mean": 0.837815,
+                  "reliability_source": "trufor",
+                  "bbox_normalized_1000": [
+                    227,
+                    898,
+                    262,
+                    943
+                  ]
+                }
+              },
+              "spatial_relations": [
+                {
+                  "relation_id": "xrel-c1-c4",
+                  "spatial_relation": "disjoint",
+                  "relation_type": "disjoint",
+                  "containment": null,
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.0,
+                  "trufor_covered_by_pim": 0.0,
+                  "pim_covered_by_trufor": 0.0,
+                  "merged_by_existing_rule": false,
+                  "merged_candidate_id": null,
+                  "peer_candidate_id": "c4",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-7c98f2ff07",
+                  "evidence_id": "E-e77fc23138"
+                }
+              ],
+              "same_region_support": false,
+              "same_region_support_basis": "legacy same_region_support=false (not merged into one candidate); actual-mask spatial_relation=disjoint (mask_iou=0.0, trufor_covered_by_pim=0.0, pim_covered_by_trufor=0.0); bbox stats above are separate from actual-mask stats"
+            },
+            "independent_candidates": [
+              "c4"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c4",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                227,
+                854,
+                271,
+                943
+              ],
+              "peak_response": 0.760784,
+              "high_response_pixels_global": 199,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a1_pim_events": [],
+    "a0_report": "工具状态：已测量 probe(E-b996380041)、trufor(E-e77fc23138)、pim(E-7c98f2ff07)；失败 无；未调用 无。 图像整体为AI生成，PROBE高分支持Fake；局部编辑存在，TruFor c1候选（[219, 486, 301, 713]）响应明显且同区可靠性高，原图中该区域纹理略显不自然，支持局部Tampered。",
+    "a1_report": "图像整体呈现AI生成特征，PROBE高分支持Fake；局部TruFor强候选c1在镜框与镜片连接处响应明显且同区可靠性较高，无具体原图结构能解释该热区，支持局部Tampered。",
+    "a0_reasoning": "PROBE 工具返回的原始分数为 0.99997，位于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。局部编辑方面，TruFor 返回的 c1 候选（[219, 486, 301, 713]）显示区域响应明显（0.776）且同区可靠性较高（0.650），PIM 返回的 c4 候选（[227, 898, 262, 943]）虽响应较低（0.565），但与 TruFor 候选无实际掩码交集（disjoint），表明为不同区域。原图中 c1 区域（镜框与镜腿连接处）纹理略显不自然，与 TruFor 异常响应吻合，且无可见水印、logo、时间戳、边框或文字等非内容结构能解释该热区。PIM 的 c4 候选位于右上角，原图中该处为镜框边缘，无明显异常或编辑痕迹，且其响应未达强档（PIM 无可靠性图，高响应不等同于高可靠性）。因此，TruFor 的 c1 候选支持局部 Tampered，而 PIM 的 c4 候选无足够证据支持编辑。综合判断，局部编辑存在，但仅由 TruFor 的 c1 候选支持，且其响应与原图内容吻合，足以支持局部 Tampered。由于局部 Tampered 时总体 verdict 必须为 Fake，且 PROBE 已支持整体 Fake，因此最终结论为总体 Fake，局部 Tampered。",
+    "a1_reasoning": "",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          219,
+          486,
+          301,
+          713
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.77566,
+        "trufor_region_reliability": 0.649906,
+        "pim_region_response": null,
+        "is_strong_candidate": true,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": true,
+        "direct_cited_suspicious_region": true
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          213,
+          717,
+          250,
+          787
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.756606,
+        "trufor_region_reliability": 0.798982,
+        "pim_region_response": null,
+        "is_strong_candidate": true,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          248,
+          822,
+          258,
+          842
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.509291,
+        "trufor_region_reliability": 0.609877,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c4",
+        "bbox_normalized_1000": [
+          227,
+          898,
+          262,
+          943
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.565379,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          219,
+          486,
+          301,
+          713
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.77566,
+        "trufor_region_reliability": 0.649906,
+        "pim_region_response": null,
+        "is_strong_candidate": true,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": true,
+        "direct_cited_suspicious_region": true
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          213,
+          717,
+          250,
+          787
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.756606,
+        "trufor_region_reliability": 0.798982,
+        "pim_region_response": null,
+        "is_strong_candidate": true,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          248,
+          822,
+          258,
+          842
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.509291,
+        "trufor_region_reliability": 0.609877,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ]
+  },
+  {
+    "sample_id": "genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95",
+    "dataset": "GenImage",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "a0_verdict": "Real",
+    "a1_verdict": "Real",
+    "a0_local": "Not tampered",
+    "a1_local": "Uncertain",
+    "a0_local_correct": true,
+    "a1_local_correct": false,
+    "a0_overall_correct": true,
+    "a1_overall_correct": true,
+    "a0_pim_called": false,
+    "a1_pim_called": true,
+    "a0_pim_requests": 0,
+    "a1_pim_requests": 1,
+    "a0_triggers": {},
+    "a1_triggers": {
+      "post_verdict_autonomous": 1
+    },
+    "pim_change": "added",
+    "a0_pim_events": [],
+    "a1_pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            586,
+            586,
+            795,
+            776
+          ],
+          "planning_excerpt": "Suspected Region: [586, 586, 795, 776]\nVisual Observation: 该区域为图像中自行车车轮与地面接触的部分，可见轮胎、辐条和地面砖石纹理。原图内容清晰，无明显异常或编辑痕迹。\nSuspected Anomalies: 无明显异常，该区域为自然场景，无可见篡改或添加痕迹。\nTool Target & Hypothesis: <call_pim>[586, 586, 795, 776] —— 用于复核 TruFor 的候选区域 c1，因为 TruFor 的响应为 0.779（区域响应明显），但同区可靠性仅为 0.413（中等），且该区域为自然场景，需确认是否存在局部编辑或异常。",
+          "trigger_feedback_kinds": [],
+          "trigger": "post_verdict_autonomous",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "post_verdict_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-4ad97cfb8f",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0027,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "candidate_bboxes": [
+            [
+              586,
+              586,
+              795,
+              776
+            ],
+            [
+              607,
+              592,
+              679,
+              646
+            ],
+            [
+              610,
+              632,
+              619,
+              652
+            ]
+          ],
+          "requested_region": [
+            586,
+            586,
+            795,
+            776
+          ],
+          "candidate_spatial_relation_types": [
+            "partial_overlap",
+            "containment"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                586,
+                586,
+                795,
+                776
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.142912,
+              "peak_response": 0.631373,
+              "high_response_fraction": 0.068459,
+              "high_response_pixels": 904,
+              "region_basis": "bbox",
+              "mask_relation_available": true,
+              "spatial_relation": "containment",
+              "relation_type": "containment",
+              "containment": "trufor_contains_pim",
+              "mask_iou": 0.005648,
+              "trufor_covered_by_pim": 0.005648,
+              "pim_covered_by_trufor": 1.0,
+              "merged_by_existing_rule": false,
+              "merged_candidate_id": null,
+              "actual_mask_response": {
+                "mean_response": 0.156444,
+                "peak_response": 0.631373,
+                "high_response_fraction": 0.067657,
+                "high_response_pixels": 551,
+                "area_pixels": 8144,
+                "region_basis": "actual_trufor_candidate_mask",
+                "trufor_reliability_mean": 0.412987,
+                "trufor_reliability_source": "trufor"
+              },
+              "actual_mask_response_key": "pim_in_trufor_mask",
+              "bbox_response_stats": {
+                "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+                "pim_in_trufor_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    391,
+                    293,
+                    530,
+                    388
+                  ],
+                  "mean_response": 0.142912,
+                  "peak_response": 0.631373,
+                  "high_response_fraction": 0.068459,
+                  "high_response_pixels": 904,
+                  "area_pixels": 13205,
+                  "bbox_normalized_1000": [
+                    586,
+                    586,
+                    795,
+                    776
+                  ]
+                },
+                "trufor_in_pim_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    407,
+                    316,
+                    413,
+                    326
+                  ],
+                  "mean_response": 0.857038,
+                  "peak_response": 0.967666,
+                  "high_response_fraction": 0.983333,
+                  "high_response_pixels": 59,
+                  "area_pixels": 60,
+                  "reliability_mean": 0.496047,
+                  "reliability_source": "trufor",
+                  "bbox_normalized_1000": [
+                    610,
+                    632,
+                    619,
+                    652
+                  ]
+                }
+              },
+              "spatial_relations": [
+                {
+                  "relation_id": "xrel-c1-c3",
+                  "spatial_relation": "containment",
+                  "relation_type": "containment",
+                  "containment": "trufor_contains_pim",
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.005648,
+                  "trufor_covered_by_pim": 0.005648,
+                  "pim_covered_by_trufor": 1.0,
+                  "merged_by_existing_rule": false,
+                  "merged_candidate_id": null,
+                  "peer_candidate_id": "c3",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-4ad97cfb8f",
+                  "evidence_id": "E-639960abca"
+                },
+                {
+                  "relation_id": "xrel-c1-c2",
+                  "spatial_relation": "partial_overlap",
+                  "relation_type": "partial_overlap",
+                  "containment": null,
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.059433,
+                  "trufor_covered_by_pim": 0.062009,
+                  "pim_covered_by_trufor": 0.588578,
+                  "merged_by_existing_rule": false,
+                  "merged_candidate_id": null,
+                  "peer_candidate_id": "c2",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-4ad97cfb8f",
+                  "evidence_id": "E-639960abca"
+                }
+              ],
+              "same_region_support": false,
+              "same_region_support_basis": "legacy same_region_support=false (not merged into one candidate); actual-mask spatial_relation=containment (mask_iou=0.005648, trufor_covered_by_pim=0.005648, pim_covered_by_trufor=1.0); bbox stats above are separate from actual-mask stats"
+            },
+            "independent_candidates": [
+              "c2",
+              "c3"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c2",
+                "spatial_relation": "partial_overlap",
+                "containment": null,
+                "mask_iou": 0.059433,
+                "trufor_covered_by_pim": 0.062009,
+                "pim_covered_by_trufor": 0.588578,
+                "merged_by_existing_rule": false
+              },
+              {
+                "candidate_id": "c3",
+                "spatial_relation": "containment",
+                "containment": "trufor_contains_pim",
+                "mask_iou": 0.005648,
+                "trufor_covered_by_pim": 0.005648,
+                "pim_covered_by_trufor": 1.0,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                607,
+                592,
+                679,
+                652
+              ],
+              "peak_response": 0.631373,
+              "high_response_pixels_global": 904,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a0_report": "工具状态：已测量 probe(E-2a0dcdd3d1)、trufor(E-639960abca)；失败 无；未调用 pim。 图像整体呈现自然光照和真实场景，PROBE 工具返回低分（0.005335）支持真实拍摄，TruFor 返回的局部候选 c1（[586, 586, 795, 776]）响应 0.779（区域响应明显），同区可靠性 0.413（中等），但原图中该区域为自行车后轮和男子脚部，无可见水印、logo、时间戳、边框或文字，也无明显结构能解释热区位置和形状，因此不支持局部 Tampered。",
+    "a1_report": "图像整体为真实拍摄，PROBE 工具显示低 AI 生成嫌疑。局部编辑检测显示 TruFor 候选 c1 存在区域响应明显但可靠性中等，PIM 候选 c2 响应接近阈值，但均未达到强档，且原图内容为自然场景，无可见篡改痕迹。因此，局部状态为 Uncertain。",
+    "a0_reasoning": "PROBE 工具返回低分（0.005335）支持整体真实。TruFor 返回的局部候选 c1（[586, 586, 795, 776]）响应 0.779（区域响应明显），同区可靠性 0.413（中等），但原图中该区域为自行车后轮和男子脚部，无可见水印、logo、时间戳、边框或文字，也无明显结构能解释热区位置和形状，因此不支持局部 Tampered。整体为 Real，局部为 Not tampered。",
+    "a1_reasoning": "TruFor 的候选 c1（[586, 586, 795, 776]）显示区域响应明显（0.779），但同区可靠性仅为 0.413（中等），且该区域为自行车车轮与地面接触的自然场景。PIM 的候选 c2（[607, 592, 679, 646]）响应为 0.547（接近候选提取阈值），位置在 c1 内部，且与 c1 存在部分交叠（partial_overlap），但 PIM 无独立可靠性图，其响应不足以独立支持局部 Tampered。原图内容显示该区域为自然场景，无可见篡改或添加痕迹。因此，现有证据不足以支持局部 Tampered，但也不能排除局部编辑的可能性，因为 TruFor 的响应虽未达到强档，但结合原图内容和响应位置，仍存在疑点。综合考虑，局部状态为 Uncertain。",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          586,
+          586,
+          795,
+          776
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.778948,
+        "trufor_region_reliability": 0.412987,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          586,
+          586,
+          795,
+          776
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.778948,
+        "trufor_region_reliability": 0.412987,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          607,
+          592,
+          679,
+          646
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.546899,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          610,
+          632,
+          619,
+          652
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.510656,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ]
+  },
+  {
+    "sample_id": "genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95",
+    "dataset": "GenImage",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "a0_verdict": "Real",
+    "a1_verdict": "Real",
+    "a0_local": "Uncertain",
+    "a1_local": "Uncertain",
+    "a0_local_correct": false,
+    "a1_local_correct": false,
+    "a0_overall_correct": true,
+    "a1_overall_correct": true,
+    "a0_pim_called": true,
+    "a1_pim_called": false,
+    "a0_pim_requests": 1,
+    "a1_pim_requests": 0,
+    "a0_triggers": {
+      "last_check_retest": 1
+    },
+    "a1_triggers": {},
+    "pim_change": "removed",
+    "a0_pim_events": [
+      {
+        "request": {
+          "seq": 18,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: [964, 0, 1000, 1000]（TruFor c1 候选区域）\nVisual Observation: 在原图中，该区域对应企鹅身体的右侧边缘及背景交界处。原图显示企鹅羽毛纹理清晰，背景为模糊的植被，该区域无明显拼接、涂抹或生成痕迹，与企鹅身体轮廓自然衔接。\nSuspected Anomalies: TruFor 异常图显示该区域响应明显（红色），可靠性图显示同区可靠性高（红色），但原图内容未见明显编辑痕迹，该响应可能由图像压缩、自然纹理或算法伪影引起。\nTool Target & Hypothesis: 该候选区域响应强且可靠性高，但原图无具体结构可解释其位置和形状，因此需判断是否支持局部 Tampered。PIM 仍可调用，但其无可靠性图，且 TruFor 已提供强响应，可先判断是否采纳 c1。若采纳，则 local_manipulation=Tampered，但总体 verdict 必须为 Fake，而 PROBE 分数为 0.057179（低档），支持整体 Real，与局部 Tampered 矛盾。因此，c1 不支持局部 Tampe",
+          "trigger_feedback_kinds": [
+            "last_check_closing_consistency"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 19,
+          "turn": 5,
+          "evidence_id": "E-d937076a60",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.2195,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            true,
+            true,
+            false
+          ],
+          "candidate_ids": [
+            "c4",
+            "c1",
+            "c2"
+          ],
+          "candidate_bboxes": [
+            [
+              126,
+              320,
+              1000,
+              800
+            ],
+            [
+              964,
+              0,
+              1000,
+              1000
+            ],
+            [
+              968,
+              248,
+              973,
+              256
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": [
+            "weak_overlap",
+            "disjoint",
+            "partial_overlap"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [
+              "c4"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c4",
+                "spatial_relation": "partial_overlap",
+                "containment": null,
+                "mask_iou": 3.6e-05,
+                "trufor_covered_by_pim": 0.75,
+                "pim_covered_by_trufor": 3.6e-05,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                126,
+                320,
+                1000,
+                800
+              ],
+              "peak_response": 0.996078,
+              "high_response_pixels_global": 82646,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a1_pim_events": [],
+    "a0_report": "工具状态：已测量 probe(E-5368ab4691)、trufor(E-539a0fbe4c)、pim(E-d937076a60)；失败 无；未调用 无。 PROBE 工具返回低档分数支持整体 Real，PIM 和 TruFor 返回的强响应候选 c4 和 c1 无法明确支持局部 Tampered，且无具体结构可解释其位置和形状，故局部状态为 Uncertain。",
+    "a1_report": "图像整体为真实拍摄，PROBE 低分支持其真实性；局部编辑存在不确定性，TruFor 的高响应候选无法被明确解释为编辑痕迹，因此局部判断为 Uncertain。",
+    "a0_reasoning": "PIM 返回的 c4 候选区域（[126, 320, 1000, 800]）响应 0.948（区域响应很强），但原图中该区域为企鹅身体中部及背景交界处，无明显编辑痕迹，且该区域自然纹理与背景模糊过渡，可能由图像压缩或算法伪影引起。因此，该响应无法明确支持局部 Tampered，且无具体结构可解释其位置和形状。由于 PIM 无独立可靠性图，且 TruFor 已提供强响应，可先判断是否采纳 c4。若采纳，则 local_manipulation=Tampered，但总体 verdict 必须为 Fake，而 PROBE 分数为 0.057179（低档），支持整体 Real，与局部 Tampered 矛盾。因此，c4 不支持局部 Tampered，且无具体结构可解释其位置和形状，故 local_manipulation=Uncertain。总体 verdict 仍为 Real，因 PROBE 低档分数支持整体 Real，且无足够局部证据支持 Fake。",
+    "a1_reasoning": "TruFor 返回的局部篡改检测分数为 0.6340，高于其诊断阈值，表明存在局部编辑候选。其主要候选 c1（bbox [964, 0, 1000, 1000]）响应值 0.773（区域响应明显），同区可靠性 0.858（高），符合强候选标准。该候选区域覆盖图像右侧边缘，原图中该区域为企鹅身体与背景的交界处，视觉上无明显异常，但 TruFor 的高响应与高可靠性表明该区域存在局部编辑嫌疑。\n\n然而，该候选区域 [964, 0, 1000, 1000] 位于图像右侧边缘，原图中该区域为企鹅身体与背景的交界处，视觉上无明显异常，且该区域的高响应可能由图像边缘的自然模糊或压缩痕迹引起，而非人为编辑。因此，该候选无法被明确解释为局部编辑，且无其他证据支持其为编辑痕迹。\n\n由于该候选无法被明确解释为局部编辑，且无其他证据支持其为编辑痕迹，因此局部编辑判断为 Uncertain。同时，PROBE 的低分支持图像整体为真实拍摄，但局部编辑的不确定性不影响整体真实性判断。\n\n综上，图像整体为真实拍摄，但局部编辑存在不确定性，因此整体判断为 Real，局部编辑为 Uncertain。",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          964,
+          0,
+          1000,
+          1000
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.773224,
+        "trufor_region_reliability": 0.85785,
+        "pim_region_response": null,
+        "is_strong_candidate": true,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          968,
+          248,
+          973,
+          256
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.561765,
+        "trufor_region_reliability": 0.799208,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          155,
+          782,
+          158,
+          788
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.538899,
+        "trufor_region_reliability": 0.708092,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c4",
+        "bbox_normalized_1000": [
+          126,
+          320,
+          1000,
+          800
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.947717,
+        "is_strong_candidate": true,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          964,
+          0,
+          1000,
+          1000
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.773224,
+        "trufor_region_reliability": 0.85785,
+        "pim_region_response": null,
+        "is_strong_candidate": true,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          968,
+          248,
+          973,
+          256
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.561765,
+        "trufor_region_reliability": 0.799208,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          155,
+          782,
+          158,
+          788
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.538899,
+        "trufor_region_reliability": 0.708092,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ]
+  },
+  {
+    "sample_id": "mnw__Real__DIV2K_valid_HR__0857__q95",
+    "dataset": "MNW",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "a0_verdict": "Fake",
+    "a1_verdict": "Uncertain",
+    "a0_local": "Uncertain",
+    "a1_local": "Uncertain",
+    "a0_local_correct": false,
+    "a1_local_correct": false,
+    "a0_overall_correct": false,
+    "a1_overall_correct": false,
+    "a0_pim_called": true,
+    "a1_pim_called": false,
+    "a0_pim_requests": 1,
+    "a1_pim_requests": 0,
+    "a0_triggers": {
+      "last_check_retest": 1
+    },
+    "a1_triggers": {},
+    "pim_change": "removed",
+    "a0_pim_events": [
+      {
+        "request": {
+          "seq": 17,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            407,
+            459,
+            556,
+            529
+          ],
+          "planning_excerpt": "Suspected Region: [407, 459, 556, 529]（中心花苞区域）\nVisual Observation: 中心花苞区域的纹理和边缘过渡略显不自然，存在轻微的模糊和不规则的边缘，与周围叶片的清晰纹理形成对比。该区域的红色刺状结构在边缘处有轻微的断裂和不连续，可能为后期合成或AI生成痕迹。\nSuspected Anomalies: 中心花苞区域的纹理和边缘过渡不自然，可能为局部编辑或AI生成；红色刺状结构在边缘处有轻微的断裂和不连续，可能为后期合成。\nTool Target & Hypothesis: <call_pim>[407, 459, 556, 529]</call_pim> —— 使用局部编辑检测工具，针对中心花苞区域进行局部编辑检测，因为该区域的纹理和边缘过渡不自然，可能为局部编辑或AI生成。PIM的高响应可能提供更直接的局部异常证据，帮助判断是否为局部编辑。",
+          "trigger_feedback_kinds": [
+            "last_check_closing_consistency"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 18,
+          "turn": 5,
+          "evidence_id": "E-9a6ea63172",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0197,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c4",
+            "c1",
+            "c5"
+          ],
+          "candidate_bboxes": [
+            [
+              58,
+              796,
+              179,
+              926
+            ],
+            [
+              407,
+              459,
+              556,
+              529
+            ],
+            [
+              212,
+              715,
+              348,
+              911
+            ]
+          ],
+          "requested_region": [
+            407,
+            459,
+            556,
+            529
+          ],
+          "candidate_spatial_relation_types": [
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                407,
+                459,
+                556,
+                529
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.226625,
+              "peak_response": 0.643137,
+              "high_response_fraction": 0.046267,
+              "high_response_pixels": 1396,
+              "region_basis": "bbox",
+              "mask_relation_available": true,
+              "spatial_relation": "disjoint",
+              "relation_type": "disjoint",
+              "containment": null,
+              "mask_iou": 0.0,
+              "trufor_covered_by_pim": 0.0,
+              "pim_covered_by_trufor": 0.0,
+              "merged_by_existing_rule": false,
+              "merged_candidate_id": null,
+              "actual_mask_response": {
+                "mean_response": 0.262423,
+                "peak_response": 0.615686,
+                "high_response_fraction": 0.026692,
+                "high_response_pixels": 345,
+                "area_pixels": 12925,
+                "region_basis": "actual_trufor_candidate_mask",
+                "trufor_reliability_mean": 0.391058,
+                "trufor_reliability_source": "trufor"
+              },
+              "actual_mask_response_key": "pim_in_trufor_mask",
+              "bbox_response_stats": {
+                "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+                "pim_in_trufor_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    576,
+                    937,
+                    788,
+                    1080
+                  ],
+                  "mean_response": 0.226412,
+                  "peak_response": 0.643137,
+                  "high_response_fraction": 0.046048,
+                  "high_response_pixels": 1396,
+                  "area_pixels": 30316,
+                  "bbox_normalized_1000": [
+                    407,
+                    459,
+                    556,
+                    529
+                  ]
+                },
+                "trufor_in_pim_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    82,
+                    1623,
+                    254,
+                    1889
+                  ],
+                  "mean_response": 0.017122,
+                  "peak_response": 0.519173,
+                  "high_response_fraction": 4.4e-05,
+                  "high_response_pixels": 2,
+                  "area_pixels": 45752,
+                  "reliability_mean": 0.99288,
+                  "reliability_source": "trufor",
+                  "bbox_normalized_1000": [
+                    58,
+                    796,
+                    179,
+                    926
+                  ]
+                }
+              },
+              "spatial_relations": [
+                {
+                  "relation_id": "xrel-c1-c4",
+                  "spatial_relation": "disjoint",
+                  "relation_type": "disjoint",
+                  "containment": null,
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.0,
+                  "trufor_covered_by_pim": 0.0,
+                  "pim_covered_by_trufor": 0.0,
+                  "merged_by_existing_rule": false,
+                  "merged_candidate_id": null,
+                  "peer_candidate_id": "c4",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-9a6ea63172",
+                  "evidence_id": "E-80fcba41e7"
+                },
+                {
+                  "relation_id": "xrel-c1-c5",
+                  "spatial_relation": "disjoint",
+                  "relation_type": "disjoint",
+                  "containment": null,
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.0,
+                  "trufor_covered_by_pim": 0.0,
+                  "pim_covered_by_trufor": 0.0,
+                  "merged_by_existing_rule": false,
+                  "merged_candidate_id": null,
+                  "peer_candidate_id": "c5",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-9a6ea63172",
+                  "evidence_id": "E-80fcba41e7"
+                }
+              ],
+              "same_region_support": false,
+              "same_region_support_basis": "legacy same_region_support=false (not merged into one candidate); actual-mask spatial_relation=disjoint (mask_iou=0.0, trufor_covered_by_pim=0.0, pim_covered_by_trufor=0.0); bbox stats above are separate from actual-mask stats"
+            },
+            "independent_candidates": [
+              "c4",
+              "c5"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c4",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              },
+              {
+                "candidate_id": "c5",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                58,
+                493,
+                528,
+                926
+              ],
+              "peak_response": 0.772549,
+              "high_response_pixels_global": 56792,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a1_pim_events": [],
+    "a0_report": "工具状态：已测量 probe(E-fd6bb680dd)、trufor(E-80fcba41e7)、pim(E-9a6ea63172)；失败 无；未调用 无。 图像整体可能为AI生成或后期合成，局部存在编辑嫌疑，但证据不足，局部状态为Uncertain。",
+    "a1_report": "图像整体真伪存疑，PROBE 分数接近阈值但未达强档，TruFor 未发现强局部篡改证据，主要候选可靠性偏低，不足以支持局部 Tampered。",
+    "a0_reasoning": "PROBE 工具返回的整图AI生成检测分数为0.5684（位于[0.4,0.6)中间区间），仅提供较弱的方向信号，不足以支持整体为Fake，但也不排除局部编辑。TruFor局部编辑检测工具返回的图级异常分数为0.0903（低于其诊断阈值），表明无强局部编辑信号，但其返回的候选c1（[407,459,556,529]）在中心花苞区域显示区域响应明显（0.791），同区可靠性偏低（0.391）。该候选区域与原图中心花苞区域高度重合，且该区域在原图中存在轻微模糊和不自然的边缘过渡，与TruFor的高响应区域吻合。PIM工具返回的候选c4（[58, 796, 179, 926]）在右上区域显示区域响应中等（0.628），与TruFor的候选c1无实际掩码交集，且该区域在原图中为叶片边缘，与原图内容吻合，但无明显编辑痕迹。综合来看，TruFor的候选c1虽可靠性偏低，但结合原图内容和响应位置，仍可能指向局部编辑或AI生成痕迹，而PIM的候选c4无明显编辑痕迹。因此，基于现有证据，整体图像可能为AI生成或后期合成，局部存在编辑嫌疑，但证据不足，局部状态为Uncertain。",
+    "a1_reasoning": "PROBE 工具返回的 aigi_discriminator_score 为 0.5684，位于 [0.4, 0.6) 中间区间，仅提供较弱的方向信号，不足以单独支持整体为 Fake。TruFor 工具返回的局部篡改检测分数为 0.0903，远低于其诊断阈值，表明无强局部篡改信号。其主要候选 c1（bbox [407, 459, 556, 529]）响应值 0.791（区域响应明显），但同区可靠性仅为 0.391（偏低），不足以独立支持局部 Tampered。该区域位于中心花苞，原图中该区域纹理与周围叶片不完全一致，但未见明显编辑痕迹或自然结构解释。\n\n综合判断：PROBE 分数虽弱，但接近阈值，提示需谨慎；TruFor 未发现强局部篡改证据，且其主要候选可靠性偏低，不足以支持局部 Tampered。因此，整体图像真实性仍存疑。",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          407,
+          459,
+          556,
+          529
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.790823,
+        "trufor_region_reliability": 0.391058,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          127,
+          326,
+          179,
+          435
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.735751,
+        "trufor_region_reliability": 0.43867,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          352,
+          750,
+          382,
+          804
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.63657,
+        "trufor_region_reliability": 0.454723,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c4",
+        "bbox_normalized_1000": [
+          58,
+          796,
+          179,
+          926
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.628181,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c5",
+        "bbox_normalized_1000": [
+          212,
+          715,
+          348,
+          911
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.544348,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          407,
+          459,
+          556,
+          529
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.790823,
+        "trufor_region_reliability": 0.391058,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          127,
+          326,
+          179,
+          435
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.735751,
+        "trufor_region_reliability": 0.43867,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          352,
+          750,
+          382,
+          804
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.63657,
+        "trufor_region_reliability": 0.454723,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__44747__authentic",
+    "dataset": "AutoSplice",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "a0_verdict": "Uncertain",
+    "a1_verdict": "Real",
+    "a0_local": "Uncertain",
+    "a1_local": "Uncertain",
+    "a0_local_correct": false,
+    "a1_local_correct": false,
+    "a0_overall_correct": false,
+    "a1_overall_correct": true,
+    "a0_pim_called": true,
+    "a1_pim_called": false,
+    "a0_pim_requests": 1,
+    "a1_pim_requests": 0,
+    "a0_triggers": {
+      "last_check_retest": 1
+    },
+    "a1_triggers": {},
+    "pim_change": "removed",
+    "a0_pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像整体呈现自然光照下的动物园或人工围栏场景，北极熊姿态自然，背景石墙和木结构细节清晰，无明显图像编辑痕迹。图像中未发现添加、删除或替换内容的视觉异常。\nSuspected Anomalies: 无明显局部编辑迹象。图像中未发现添加、删除或替换内容的视觉异常。\nTool Target & Hypothesis: <call_pim></call_pim> —— PIM是地图-only局部工具，可提供异常热图。由于TruFor未发现强候选，且其热图响应较弱，调用PIM可提供独立的局部异常证据，以判断是否存在局部编辑。PIM的高响应不等同于高可靠性，但其热图可与TruFor的热图进行对比，以判断是否存在局部编辑。",
+          "trigger_feedback_kinds": [
+            "last_check_closing_gap"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-41b524f266",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0032,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c4",
+            "c2"
+          ],
+          "candidate_bboxes": [
+            [
+              723,
+              435,
+              836,
+              484
+            ],
+            [
+              672,
+              406,
+              746,
+              477
+            ],
+            [
+              0,
+              68,
+              16,
+              115
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": [
+            "weak_overlap",
+            "disjoint",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [
+              "c4"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c4",
+                "spatial_relation": "weak_overlap",
+                "containment": null,
+                "mask_iou": 0.045378,
+                "trufor_covered_by_pim": 0.086538,
+                "pim_covered_by_trufor": 0.087097,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                672,
+                354,
+                746,
+                477
+              ],
+              "peak_response": 0.556863,
+              "high_response_pixels_global": 319,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a1_pim_events": [],
+    "a0_report": "工具状态：已测量 probe(E-0e124d9159)、trufor(E-17983a9306)、pim(E-41b524f266)；失败 无；未调用 无。 图像整体呈现自然光照下的动物园或人工围栏场景，北极熊姿态自然，背景石墙和木结构细节清晰，无明显图像编辑痕迹。PROBE的原始分数0.5214位于中间区间[0.4, 0.6)，仅提供较弱的方向信号，不足以单独支持或否定整图真伪。TruFor的局部篡改检测分数0.2271（图级异常信号偏弱），其返回的三个自有候选（c1、c2、c3）均未达到强候选标准，未发现足以支持局部Tampered的证据。PIM返回的自有候选c4（[672, 406, 746, 477]）响应0.523（接近候选提取阈值），但PIM无独立可靠性图，且其响应区域与TruFor c1存在弱重合，与c2/c3无交集。该区域在原图中为石墙纹理，无明显内容编辑痕迹，且无具体结构能解释其热区位置和形状。因此，现有证据不足以支持整图为AI生成或存在局部编辑，但PROBE的中间区间分数也未排除AI生成的可能性。",
+    "a1_report": "图像整体呈现自然光照下的动物园或人工围栏场景，北极熊姿态自然，背景石墙和木结构细节清晰，无明显图像编辑痕迹。PROBE分数0.521（中间区间）仅提供弱方向信号，不足以支持整体Fake；TRUFor分数0.227（低于阈值）且其候选响应未达强档，无具体结构解释热区，故局部编辑证据不足。整体判断为Real，但局部编辑可能性仍存疑。",
+    "a0_reasoning": "PROBE的原始分数0.5214位于中间区间[0.4, 0.6)，仅提供较弱的方向信号，不足以单独支持或否定整图真伪。TruFor的局部篡改检测分数0.2271（图级异常信号偏弱），其返回的三个自有候选（c1、c2、c3）均未达到强候选标准，未发现足以支持局部Tampered的证据。PIM返回的自有候选c4（[672, 406, 746, 477]）响应0.523（接近候选提取阈值），但PIM无独立可靠性图，且其响应区域与TruFor c1存在弱重合，与c2/c3无交集。该区域在原图中为石墙纹理，无明显内容编辑痕迹，且无具体结构能解释其热区位置和形状。因此，现有证据不足以支持整图为AI生成或存在局部编辑，但PROBE的中间区间分数也未排除AI生成的可能性。由于PIM的响应区域与TruFor c1存在弱重合，且两者均未达到强候选标准，无法通过补测PIM改变结论。\n\n最终结论为Uncertain，主要限制在于PROBE的中间区间分数和TruFor/PIM未发现强候选，无法排除AI生成的可能性。",
+    "a1_reasoning": "PROBE工具返回的整图AI生成判别分数为0.521，位于[0.4,0.6)中间区间，仅提供弱方向信号，不足以支持整体Fake结论。该分数未达到增强档（[0.6,0.8)或[0.8,1]），因此不能支持总体Fake。TRUFor工具返回的局部篡改检测分数为0.227（低于其诊断阈值0.5），且其三个候选区域（c1、c2、c3）的响应均未达到强档要求，最高响应c1为0.587（接近候选提取阈值），同区可靠性0.606（较高），但该响应区域在原图中为石墙纹理区域，无明显内容编辑痕迹，且无具体结构（如水印、文字、边界）能解释该热区位置和形状。其他两个候选区域响应更低，可靠性更高，但同样无具体结构支持。因此，TRUFor的局部检测未发现足够证据支持局部Tampered。\n\n综合来看，整图PROBE分数处于阈值附近，仅提供弱方向信号；局部TRUFor检测未发现强响应或可解释的结构。图像整体呈现自然光照下的动物园或人工围栏场景，北极熊姿态自然，背景石墙和木结构细节清晰，无明显图像编辑痕迹。因此，现有证据不足以支持整体Fake或局部Tampered，但也不能排除局部编辑的可能性。\n\n由于PIM工具尚未测量，且TRUFor的检测结果已足够说明当前无强局部编辑证据，因此无需再调用PIM工具。现有证据支持图像整体为真实，但局部编辑可能性仍存疑。",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          723,
+          435,
+          836,
+          484
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.587053,
+        "trufor_region_reliability": 0.605692,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          0,
+          68,
+          16,
+          115
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.661228,
+        "trufor_region_reliability": 0.931885,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          0,
+          547,
+          23,
+          576
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.572155,
+        "trufor_region_reliability": 0.857043,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c4",
+        "bbox_normalized_1000": [
+          672,
+          406,
+          746,
+          477
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.522935,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          723,
+          435,
+          836,
+          484
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.587053,
+        "trufor_region_reliability": 0.605692,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          0,
+          68,
+          16,
+          115
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.661228,
+        "trufor_region_reliability": 0.931885,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          0,
+          547,
+          23,
+          576
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.572155,
+        "trufor_region_reliability": 0.857043,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__67476__edited",
+    "dataset": "AutoSplice",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "a0_verdict": "Fake",
+    "a1_verdict": "Fake",
+    "a0_local": "Uncertain",
+    "a1_local": "Tampered",
+    "a0_local_correct": false,
+    "a1_local_correct": true,
+    "a0_overall_correct": true,
+    "a1_overall_correct": true,
+    "a0_pim_called": false,
+    "a1_pim_called": true,
+    "a0_pim_requests": 0,
+    "a1_pim_requests": 1,
+    "a0_triggers": {},
+    "a1_triggers": {
+      "post_verdict_autonomous": 1
+    },
+    "pim_change": "added",
+    "a0_pim_events": [],
+    "a1_pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            51,
+            313,
+            566,
+            573
+          ],
+          "planning_excerpt": "Suspected Region: [51, 313, 566, 573]\nVisual Observation: 原图中该区域为人物面部及上半身，背景为深色，人物面部有眼镜，衣着为深色花纹。异常图显示该区域有明显红色高响应，可靠性图显示该区域可靠性为中等（0.414）。原图内容无明显可见的编辑痕迹，如水印、logo、文字或已有物体边界能解释该热区。\nSuspected Anomalies: 异常图显示该区域有高响应，但可靠性中等，且原图无具体结构能解释该热区。该响应可能指向局部编辑，但证据不足。\nTool Target & Hypothesis: <call_pim>[51, 313, 566, 573] —— 调用局部编辑检测工具 pim，以复核 trufor 的高响应区域。pim 无可靠性图，但其高响应可独立支持局部 Tampered，结合原图内容和其他可见证据判断。",
+          "trigger_feedback_kinds": [],
+          "trigger": "post_verdict_autonomous",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "post_verdict_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-15629053ea",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.3603,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ],
+          "candidate_bboxes": [
+            [
+              43,
+              127,
+              930,
+              889
+            ],
+            [
+              906,
+              121,
+              953,
+              260
+            ],
+            [
+              734,
+              183,
+              738,
+              186
+            ]
+          ],
+          "requested_region": [
+            51,
+            313,
+            566,
+            573
+          ],
+          "candidate_spatial_relation_types": [
+            "overlap",
+            "disjoint",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                51,
+                313,
+                566,
+                573
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.760207,
+              "peak_response": 0.996078,
+              "high_response_fraction": 0.843344,
+              "high_response_pixels": 9351,
+              "region_basis": "bbox",
+              "mask_relation_available": false,
+              "spatial_relation": null,
+              "mask_relation_status": "bbox_region_statistics_only",
+              "same_region_support": false,
+              "same_region_support_basis": "PIM has high response inside the requested bbox, but no same-region TruFor/PIM overlap is recorded for a merged candidate"
+            },
+            "independent_candidates": [
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c2",
+                "spatial_relation": "overlap",
+                "containment": null,
+                "mask_iou": 0.228407,
+                "trufor_covered_by_pim": 0.980119,
+                "pim_covered_by_trufor": 0.22947,
+                "merged_by_existing_rule": true
+              },
+              {
+                "candidate_id": "c3",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              },
+              {
+                "candidate_id": "c4",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                43,
+                121,
+                953,
+                889
+              ],
+              "peak_response": 0.996078,
+              "high_response_pixels_global": 29790,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a0_report": "工具状态：已测量 probe(E-5bcbc4c5f1)、trufor(E-6fd078339b)；失败 无；未调用 pim。 整图由AI生成，PROBE工具高分支持；局部编辑未被证实，故为Uncertain。",
+    "a1_report": "整图由AI生成，PROBE高分支持；局部编辑检测工具pim和trufor均支持局部Tampered，原图无具体结构能解释热区。",
+    "a0_reasoning": "TruFor 返回的局部篡改检测分数为 0.4056，低于其诊断阈值 0.5，未达到强局部响应。其主要候选 c1 的响应为 0.750（区域响应明显），同区可靠性为 0.414（中等），位于 [51, 313, 566, 573] 区域。该区域在原图中为人物面部和上半身，内容自然，无明显编辑痕迹。响应虽高但可靠性中等，且无具体同区反证，不足以支持局部 Tampered。PROBE 的高分已支持整体 Fake，但局部编辑未被证实，因此局部状态为 Uncertain。PIM 尚未测量，但其高响应不等同于高可靠性，且 TruFor 的响应已覆盖主要区域，无需补测。因此，结论为整体 Fake，局部 Uncertain。",
+    "a1_reasoning": "PROBE 工具返回的原始分数为 0.948519，位于 [0.8, 1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始值和阈值（0.5）已记录。根据规则，高分可支持整体 Fake，且不被局部编辑或自然外观所抵消。当前无局部编辑工具测量，但整体 Fake 判定已由 PROBE 的高分支持。\n\n局部编辑检测工具 trufor 和 pim 均已测量。trufor 返回的局部异常分数为 0.4056，低于其诊断阈值，未提供强局部响应。pim 返回的主要候选 c2（bbox [43, 127, 930, 889]）显示区域响应明显（0.850），与 trufor 的 c2（bbox [51, 313, 566, 573]）存在实际掩码交叠（overlap），可作为同区响应。pim 的 c2 响应区域覆盖全图 35.6%，位置中部，且其响应强度高，结合原图内容，该区域无具体结构能解释该热区，因此支持局部 Tampered。\n\n根据规则，局部 Tampered 时总体 verdict 必须是 Fake。当前整体已为 Fake，局部 Tampered 与整体 Fake 一致。因此，局部编辑问题不影响整体结论。\n\n结论：整体为 Fake，局部编辑状态为 Tampered，因为 pim 的 c2 候选支持局部 Tampered，且与 trufor 的 c2 有同区响应，原图无具体结构能解释该热区。",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          51,
+          313,
+          566,
+          573
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.750421,
+        "trufor_region_reliability": 0.414454,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          51,
+          313,
+          566,
+          573
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.750421,
+        "trufor_region_reliability": 0.414454,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          43,
+          127,
+          930,
+          889
+        ],
+        "expert_sources": [
+          "pim",
+          "trufor"
+        ],
+        "trufor_region_response": 0.750421,
+        "trufor_region_reliability": 0.414454,
+        "pim_region_response": 0.850267,
+        "is_strong_candidate": false,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": true,
+        "direct_cited_suspicious_region": true
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          906,
+          121,
+          953,
+          260
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.637453,
+        "is_strong_candidate": false,
+        "region_class": "edited_off_target",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c4",
+        "bbox_normalized_1000": [
+          734,
+          183,
+          738,
+          186
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.501961,
+        "is_strong_candidate": false,
+        "region_class": "edited_off_target",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__51724__authentic",
+    "dataset": "AutoSplice",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "a0_verdict": "Uncertain",
+    "a1_verdict": "Fake",
+    "a0_local": "Uncertain",
+    "a1_local": "Tampered",
+    "a0_local_correct": false,
+    "a1_local_correct": false,
+    "a0_overall_correct": false,
+    "a1_overall_correct": false,
+    "a0_pim_called": true,
+    "a1_pim_called": false,
+    "a0_pim_requests": 1,
+    "a1_pim_requests": 0,
+    "a0_triggers": {
+      "last_check_retest": 1
+    },
+    "a1_triggers": {},
+    "pim_change": "removed",
+    "a0_pim_events": [
+      {
+        "request": {
+          "seq": 11,
+          "turn": 3,
+          "model_turn": 3,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            141,
+            327,
+            547,
+            620
+          ],
+          "planning_excerpt": "Suspected Region: [141, 327, 547, 620]\nVisual Observation: 该区域为镜片反射内容，显示一个清晰的卡通图像（绿色草地和紫色生物），其边缘锐利、色彩饱和度高，与真实环境（如背景、光线）在纹理和边缘上存在明显不匹配，反射图像的边界与镜片曲率不匹配。\nSuspected Anomalies: 镜片反射内容疑似后期添加或合成，其边缘与镜片曲率不匹配，色彩和纹理与真实环境不协调，存在明显的“生成式”或“合成式”视觉特征。\nTool Target & Hypothesis: <call_pim>[141, 327, 547, 620]</call_pim> —— 由于 TruFor 的响应可靠性中等，且 PIM 未测量，调用 PIM 以获取该区域的局部异常热图，以确认是否存在内容替换或添加。",
+          "trigger_feedback_kinds": [
+            "last_check_closing_gap"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 12,
+          "turn": 3,
+          "evidence_id": "E-b97166161a",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0,
+          "candidate_count": 2,
+          "candidate_strong_flags": [
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2"
+          ],
+          "candidate_bboxes": [
+            [
+              141,
+              327,
+              547,
+              620
+            ],
+            [
+              254,
+              625,
+              262,
+              628
+            ]
+          ],
+          "requested_region": [
+            141,
+            327,
+            547,
+            620
+          ],
+          "candidate_spatial_relation_types": null,
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                141,
+                327,
+                547,
+                620
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.122242,
+              "peak_response": 0.32549,
+              "high_response_fraction": 0.0,
+              "high_response_pixels": 0,
+              "region_basis": "bbox",
+              "mask_relation_available": false,
+              "spatial_relation": null,
+              "mask_relation_status": "bbox_region_statistics_only",
+              "same_region_support": false,
+              "same_region_support_basis": "PIM high-response pixels inside the requested bbox = 0; no same-region support for this requested region"
+            },
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": null,
+              "peak_response": 0.32549,
+              "high_response_pixels_global": 0,
+              "has_high_response": false
+            }
+          }
+        }
+      }
+    ],
+    "a1_pim_events": [],
+    "a0_report": "工具状态：已测量 trufor(E-ed6eec74f0)、pim(E-b97166161a)；失败 无；未调用 probe。 图像中镜片反射区域存在人工合成图像与真实环境不匹配的视觉异常，TruFor 检测到中等响应（0.715）但可靠性中等（0.475），未达到强候选标准；PIM 未在该区域形成自有高响应候选，其响应不能作为独立证据。整体真伪无法确定。",
+    "a1_report": "图像中镜片反射的卡通图像与真实环境不匹配，TruFor 检测到高响应异常，且无自然结构可解释该异常，支持局部编辑；局部编辑时总体为 Fake。",
+    "a0_reasoning": "根据规则，当 overall verdict 为 Uncertain 时，certainty 必须为 null。当前结论为 Uncertain，因此将 certainty 设为 null。",
+    "a1_reasoning": "TruFor 返回的主要候选 c1（bbox [141, 327, 547, 620]）的 strong_candidate 为 false，其区域响应 0.715（中等）和同区可靠性 0.475（中等）未达到 TruFor 强候选标准（区域响应≥0.75 且 同区可靠性≥0.60）。然而，该候选的响应热区与镜片反射图像区域高度重合，且原图内容（镜片反射图像）与真实环境存在明显不匹配，该异常区域在 TruFor 的高响应热区中被定位。\n\n根据深判规则，TruFor 响应高但同区可靠性中低时，需结合原图内容、响应位置/形状、区域结构及其他证据综合判断。本例中，原图内容（镜片反射图像）与真实环境的不匹配是明确的视觉异常，且该异常区域在 TruFor 的高响应热区中被定位。虽然可靠性中等，但结合原图内容和响应位置，该异常足以支持局部编辑的判断。\n\nPIM 尚未测量，但根据深判提示，PIM 的高响应（≥0.90）可独立支持局部 Tampered，无需 TruFor 确认。然而，PIM 未在请求区域复现异常，仅表示缺少第二位专家的同区支持，不能据此否定 TruFor 的独立证据。因此，当前证据足以支持局部 Tampered，无需调用 PIM。\n\n根据深判规则，若保留 Tampered，需逐项引用候选的响应、可靠性、strong_candidate 与 strength_basis，并说明除该非强候选外还有哪些有效证据（原图具体结构、同区或其他专家响应等）足以支持局部编辑。本例中，原图内容（镜片反射图像）与真实环境的不匹配是明确的视觉异常，且该异常区域在 TruFor 的高响应热区中被定位，足以支持局部编辑。",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          141,
+          327,
+          547,
+          620
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.71523,
+        "trufor_region_reliability": 0.47549,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          254,
+          625,
+          262,
+          628
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.504171,
+        "trufor_region_reliability": 0.512557,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          141,
+          327,
+          547,
+          620
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.71523,
+        "trufor_region_reliability": 0.47549,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": true,
+        "direct_cited_suspicious_region": true
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          254,
+          625,
+          262,
+          628
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.504171,
+        "trufor_region_reliability": 0.512557,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ]
+  },
+  {
+    "sample_id": "columbia__canong3_kodakdcs330_sub_18__authentic",
+    "dataset": "Columbia",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "a0_verdict": "Real",
+    "a1_verdict": "Real",
+    "a0_local": "Uncertain",
+    "a1_local": "Not tampered",
+    "a0_local_correct": false,
+    "a1_local_correct": true,
+    "a0_overall_correct": true,
+    "a1_overall_correct": true,
+    "a0_pim_called": true,
+    "a1_pim_called": false,
+    "a0_pim_requests": 1,
+    "a1_pim_requests": 0,
+    "a0_triggers": {
+      "post_verdict_autonomous": 1
+    },
+    "a1_triggers": {},
+    "pim_change": "removed",
+    "a0_pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: [824, 963, 996, 1000]\nVisual Observation: 在图像右下角区域（[824, 963, 996, 1000]），原图显示为走廊墙壁与地面交界处的阴影和瓷砖边缘，无明显内容添加或删除。该区域在 TruFor 异常图中呈现中等响应（0.610），可靠性较高（0.610），但未达到强响应阈值（0.75），且无具体结构（如水印、文字或物体边界）能解释该热区位置和形状。\nSuspected Anomalies: 无明显局部编辑痕迹，该区域响应为中等，可靠性较高，但不足以支持局部 Tampered。\nTool Target & Hypothesis: <call_pim></call_pim> —— 调用 PIM 工具，以获取该区域的局部异常热图，进一步确认是否存在局部编辑。PIM 无图级分数，但其热图可独立支持局部 Tampered，若其响应与 TruFor 重叠且原图无具体结构解释，可支持局部 Tampered。",
+          "trigger_feedback_kinds": [],
+          "trigger": "post_verdict_autonomous",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "post_verdict_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-53a5f23713",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0479,
+          "candidate_count": 2,
+          "candidate_strong_flags": [
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c2",
+            "c1"
+          ],
+          "candidate_bboxes": [
+            [
+              713,
+              0,
+              1000,
+              186
+            ],
+            [
+              824,
+              963,
+              996,
+              1000
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": [
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [
+              "c2"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c2",
+                "spatial_relation": "disjoint",
+                "containment": null,
+                "mask_iou": 0.0,
+                "trufor_covered_by_pim": 0.0,
+                "pim_covered_by_trufor": 0.0,
+                "merged_by_existing_rule": false
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                713,
+                0,
+                1000,
+                186
+              ],
+              "peak_response": 0.972549,
+              "high_response_pixels_global": 20595,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a1_pim_events": [],
+    "a0_report": "工具状态：已测量 probe(E-13e18eaa70)、trufor(E-66bcf357d7)、pim(E-53a5f23713)；失败 无；未调用 无。 图像整体为真实拍摄，PROBE 低分支持 Real。局部编辑方面，已测量 trufor（E-66bcf357d7）和 pim（E-53a5f23713），但两者均未提供强局部响应，且无具体结构能解释异常区域，故局部编辑状态为 Uncertain。",
+    "a1_report": "图像整体为真实拍摄，无局部编辑迹象，PROBE 工具低档分数支持整图真实，TruFor 工具低分及无强候选支持局部未编辑。",
+    "a0_reasoning": "PROBE 工具返回的原始分数为 0.000174，位于 [0.0, 0.2) 低档，方向为 Real，大幅减弱整图 AI 生成嫌疑。该分数未校准，不能直接作为 Real/Fake 的概率，但其低值支持图像整体为真实拍摄。由于该分数未达到 0.5 阈值，不能单独支持整体 Fake，且不排斥局部编辑。图像视觉上无明显异常，结构完整，边缘清晰，反射和阴影自然，符合真实拍摄特征。\n\n局部编辑方面，已调用 trufor（E-66bcf357d7）和 pim（E-53a5f23713）两个局部工具。TruFor 返回的局部异常分数为 0.1046，方向为低于诊断阈值，无强局部响应。其主要候选 c1（[824, 963, 996, 1000]）响应为 0.610（区域响应中等），可靠性 0.610（较高），但未达到强响应阈值（0.75），且无具体结构（如水印、文字或物体边界）能解释该热区位置和形状。PIM 返回的主要候选 c2（[713, 0, 1000, 186]）响应为 0.867（区域响应明显），但 PIM 无独立可靠性图，高响应不等同于高可靠性。PIM c2 与 TruFor c1 的实际掩码无交集（disjoint），不能写成同区印证。PIM c2 区域为左下角垃圾桶区域，原图显示为垃圾桶和地面交界处，无明显内容添加或删除。PIM c2 的高响应区域与原图内容无具体结构解释，不能排除自然背景或纹理导致的异常。\n\n综合判断：整图真伪由 PROBE 支持为 Real，局部编辑方面，TruFor 和 PIM 均未提供强局部响应，且无具体结构能解释异常区域，因此局部编辑状态为 Uncertain。图像整体自然，无明显AI生成特征，但局部编辑需进一步测量确认。\n\n结论：整图真伪为 Real，局部编辑状态为 Uncertain，因已测量局部工具（trufor E-66bcf357d7 和 pim E-53a5f23713）未提供强局部响应，且无具体结构能解释异常区域。图像整体为真实拍摄，但局部编辑需进一步测量确认。",
+    "a1_reasoning": "候选 c1 位于图像右下角 [824, 963, 996, 1000]，该区域在原图中为走廊地面与墙壁交界处，视觉上为自然的瓷砖与墙角，无任何内容添加、删除或替换的迹象。该响应为区域响应中等（0.610），同区可靠性较高（0.610），但未达到强候选标准（TruFor 强候选需响应≥0.75 且可靠性≥0.60）。结合原图内容，该区域为自然结构，无具体物体、边界或文字能解释其位置和形状，因此该候选不支持局部编辑。PROBE 工具返回的原始分数为 0.000174，位于 [0.0, 0.2) 低档，显著减弱整图 AI 生成嫌疑，支持整体为 Real。结合 TruFor 的低分和无强候选，局部编辑判断为 Not tampered 是合理的。整体结论为 Real，局部未发现编辑，符合当前证据。",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          824,
+          963,
+          996,
+          1000
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.610425,
+        "trufor_region_reliability": 0.609826,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          713,
+          0,
+          1000,
+          186
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.866567,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          824,
+          963,
+          996,
+          1000
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.610425,
+        "trufor_region_reliability": 0.609826,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ]
+  },
+  {
+    "sample_id": "eb_gen_026_bird__edited",
+    "dataset": "EditBench",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "a0_verdict": "Fake",
+    "a1_verdict": "Fake",
+    "a0_local": "Uncertain",
+    "a1_local": "Tampered",
+    "a0_local_correct": false,
+    "a1_local_correct": true,
+    "a0_overall_correct": true,
+    "a1_overall_correct": true,
+    "a0_pim_called": true,
+    "a1_pim_called": true,
+    "a0_pim_requests": 1,
+    "a1_pim_requests": 1,
+    "a0_triggers": {
+      "last_check_retest": 1
+    },
+    "a1_triggers": {
+      "proactive_investigation": 1
+    },
+    "pim_change": "count_or_trigger_changed",
+    "a0_pim_events": [
+      {
+        "request": {
+          "seq": 17,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像展示了一只鲜艳的黄色鸟类在珊瑚礁中飞翔，背景是蓝色的海水和各种珊瑚。鸟的形态和颜色异常鲜艳，与水下环境不协调，其翅膀和尾羽呈羽毛状，但整体结构不符合真实鸟类在水下飞行的物理规律。图像右下角有“Imagen”水印，表明可能由AI生成。图像中存在明显的AI生成痕迹，如边缘过度平滑、纹理不自然、光影不一致等。\nSuspected Anomalies: 鸟类在水下飞行不符合自然规律，颜色过于鲜艳且不自然，图像中存在AI生成痕迹，如边缘过度平滑、纹理不自然、光影不一致等。右下角有“Imagen”水印，表明可能由AI生成。\nTool Target & Hypothesis: <call_pim></call_pim> —— 用于判断图像中是否存在局部内容被添加、删除或替换，因为图像中存在明显的AI生成痕迹，需要进一步确认是否存在局部编辑。",
+          "trigger_feedback_kinds": [
+            "last_check_closing_consistency"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 18,
+          "turn": 5,
+          "evidence_id": "E-917cc47296",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0054,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            true,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "candidate_bboxes": [
+            [
+              63,
+              0,
+              1000,
+              823
+            ],
+            [
+              944,
+              854,
+              1000,
+              991
+            ],
+            [
+              97,
+              312,
+              183,
+              394
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": [
+            "disjoint",
+            "overlap",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                667,
+                379,
+                992,
+                991
+              ],
+              "peak_response": 0.972549,
+              "high_response_pixels_global": 5714,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a1_pim_events": [
+      {
+        "request": {
+          "seq": 12,
+          "turn": 3,
+          "model_turn": 3,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "",
+          "trigger_feedback_kinds": [],
+          "trigger": "proactive_investigation",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "proactive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 13,
+          "turn": 3,
+          "evidence_id": "E-917cc47296",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0054,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            true,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "candidate_bboxes": [
+            [
+              63,
+              0,
+              1000,
+              823
+            ],
+            [
+              944,
+              854,
+              1000,
+              991
+            ],
+            [
+              97,
+              312,
+              183,
+              394
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": [
+            "disjoint",
+            "overlap",
+            "disjoint"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                667,
+                379,
+                992,
+                991
+              ],
+              "peak_response": 0.972549,
+              "high_response_pixels_global": 5714,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a0_report": "工具状态：已测量 probe(E-3a5673b636)、trufor(E-faf20b8e0c)、pim(E-917cc47296)；失败 无；未调用 无。 图像整体为AI生成，PROBE工具返回高分（0.984098），支持整体为Fake。图像中存在明显AI生成痕迹，如鸟类在水下飞行不符合自然规律、颜色过于鲜艳且不自然、边缘过度平滑、纹理不自然、光影不一致等。局部编辑尚未明确，TruFor工具返回的局部篡改检测分数为0.3771，低于其诊断阈值，未达到强局部响应，但返回了三个自有候选区域，其中c1（bbox [63, 0, 1000, 823]）的平均响应为0.744（区域响应中等），同区可靠性为0.414（中等），覆盖全图33.5%。c2（bbox [944, 854, 1000, 991]）的平均响应为0.814541（区域响应明显），同区可靠性为0.63522（较高），c3（bbox [97, 312, 183, 394]）的平均响应为0.524494（接近候选提取阈值），同区可靠性为0.635708（较高）。这些候选区域的响应和可靠性表明图像中存在局部编辑的可能，但需要结合原图内容进行判断。PIM工具返回了主要候选c2（bbox [946, 856, 992, 991]），其平均响应为0.806（区域响应明显），与TruFor c2（bbox [944, 854, 1000, 991]）存在实际掩码交叠（overlap），可作为同区响应。PIM c2 与 TruFor c1/c3 无实际掩码交集（disjoint）。PIM c2 的响应和可靠性表明图像右下角可能存在局部编辑。然而，该区域的具体编辑内容和手法无法从原图中直接看出，需要进一步的专家分析。由于PROBE的高分已足以支持整体为Fake，且局部编辑的判断在整体为Fake的前提下是次要问题，因此在当前证据下，可以暂时不调用pim工具进行测量，直接基于PROBE的高分和图像中的明显AI生成痕迹得出整体为Fake的结论。然而，为了确保结论的完整性，建议在预算允许的情况下，调用pim工具进行局部编辑的测量，以确认是否存在局部内容的添加、删除或替换。在当前证据下，局部编辑的判断仍存在不确定性，因为TruFor的响应和可靠性不足以明确指出具体的编辑内容和手法。因此，局部结论为Uncertain。",
+    "a1_report": "图像整体为 AI 生成，存在明显的局部编辑痕迹，主要集中在图像右下角。",
+    "a0_reasoning": "PROBE 工具返回的原始分数为 0.984098，位于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体为 Fake 的结论。图像中存在明显的 AI 生成痕迹，如鸟类在水下飞行不符合自然规律、颜色过于鲜艳且不自然、边缘过度平滑、纹理不自然、光影不一致等，与 PROBE 的高分结果一致。右下角的“Imagen”水印进一步佐证了其 AI 生成的可能性。\n\nTruFor 工具返回的局部篡改检测分数为 0.3771，低于其诊断阈值，未达到强局部响应，不能证明图像未被篡改。然而，TruFor 返回了三个自有候选区域，其中 c1（bbox [63, 0, 1000, 823]）的平均响应为 0.744（区域响应中等），同区可靠性为 0.414（中等），覆盖全图 33.5%。c2（bbox [944, 854, 1000, 991]）的平均响应为 0.814541（区域响应明显），同区可靠性为 0.63522（较高），c3（bbox [97, 312, 183, 394]）的平均响应为 0.524494（接近候选提取阈值），同区可靠性为 0.635708（较高）。这些候选区域的响应和可靠性表明图像中存在局部编辑的可能，但需要结合原图内容进行判断。\n\nPIM 工具返回了主要候选 c2（bbox [946, 856, 992, 991]），其平均响应为 0.806（区域响应明显），与 TruFor c2（bbox [944, 854, 1000, 991]）存在实际掩码交叠（overlap），可作为同区响应。PIM c2 与 TruFor c1/c3 无实际掩码交集（disjoint）。PIM c2 的响应和可靠性表明图像右下角可能存在局部编辑。\n\n在原图中，c2 区域位于图像右下角，其响应和可靠性表明该区域可能存在局部编辑。然而，该区域的具体编辑内容和手法无法从原图中直接看出，需要进一步的专家分析。\n\n由于 PROBE 的高分已足以支持整体为 Fake，且局部编辑的判断在整体为 Fake 的前提下是次要问题，因此在当前证据下，可以暂时不调用 pim 工具进行测量，直接基于 PROBE 的高分和图像中的明显 AI 生成痕迹得出整体为 Fake 的结论。然而，为了确保结论的完整性，建议在预算允许的情况下，调用 pim 工具进行局部编辑的测量，以确认是否存在局部内容的添加、删除或替换。\n\n在当前证据下，局部编辑的判断仍存在不确定性，因为 TruFor 的响应和可靠性不足以明确指出具体的编辑内容和手法。因此，局部结论为 Uncertain。",
+    "a1_reasoning": "PROBE 工具返回的 aigi_discriminator_score 为 0.984098，属于 [0.8, 1.0] 高档，大幅增强整图 AI 生成嫌疑，足以支持整体为 Fake 的结论。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始分数和阈值（0.5）已记录。根据规则，PROBE 的高分可支持整体 Fake，且不排斥局部编辑。图像中存在明显的 AI 生成痕迹（如鸟类在水下飞行不符合物理规律、颜色过于鲜艳、边缘过度平滑、纹理不自然、光影不一致等），与 PROBE 的高分结果一致。\n\nTruFor 工具返回的局部篡改检测分数为 0.3771，低于其诊断阈值 0.5，图级异常信号偏弱，未达到强局部响应。其主要候选 c1（bbox [63, 0, 1000, 823]）的区域响应为 0.744（区域响应中等），同区可靠性为 0.414（中等），未达到强候选标准（TruFor 强候选要求区域响应≥0.75 且同区可靠性≥0.60）。该候选区域覆盖全图 33.5%，但其响应和可靠性均未达到强档要求，且未提供具体同区反证。\n\nPIM 工具返回的局部异常热图显示，其主要候选 c2（bbox [946, 856, 992, 991]）的区域响应为 0.806（区域响应明显），与 TruFor 的 c2（bbox [944, 854, 1000, 991]）存在实际掩码交叠（overlap），且 TruFor c2 的响应为 0.815（区域响应明显），同区可靠性为 0.635（较高）。PIM c2 与 TruFor c2 的响应区域在图像右下角，且两者响应区域高度重合，表明该区域存在局部编辑。\n\n图像中存在明显的 AI 生成痕迹，如鸟类在水下飞行不符合物理规律、颜色过于鲜艳、边缘过度平滑、纹理不自然、光影不一致等。这些痕迹与 PROBE 的高分结果一致，且 TruFor 和 PIM 的局部异常检测结果也支持图像存在局部编辑。因此，可以判断图像为 Fake。\n\n综合以上分析，图像为 Fake，且存在局部编辑。局部编辑的证据主要集中在图像右下角，该区域的异常响应由 TruFor 和 PIM 的检测结果共同支持。",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          63,
+          0,
+          1000,
+          823
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.743842,
+        "trufor_region_reliability": 0.414349,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          944,
+          854,
+          1000,
+          991
+        ],
+        "expert_sources": [
+          "pim",
+          "trufor"
+        ],
+        "trufor_region_response": 0.814541,
+        "trufor_region_reliability": 0.63522,
+        "pim_region_response": 0.806355,
+        "is_strong_candidate": true,
+        "region_class": "edited_off_target",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          97,
+          312,
+          183,
+          394
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.524494,
+        "trufor_region_reliability": 0.635708,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "edited_off_target",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          63,
+          0,
+          1000,
+          823
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.743842,
+        "trufor_region_reliability": 0.414349,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          944,
+          854,
+          1000,
+          991
+        ],
+        "expert_sources": [
+          "pim",
+          "trufor"
+        ],
+        "trufor_region_response": 0.814541,
+        "trufor_region_reliability": 0.63522,
+        "pim_region_response": 0.806355,
+        "is_strong_candidate": true,
+        "region_class": "edited_off_target",
+        "adopted_as_tampered_strict": true,
+        "direct_cited_suspicious_region": true
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          97,
+          312,
+          183,
+          394
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.524494,
+        "trufor_region_reliability": 0.635708,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "edited_off_target",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ]
+  },
+  {
+    "sample_id": "eb_gen_024_cat__edited",
+    "dataset": "EditBench",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "a0_verdict": "Fake",
+    "a1_verdict": "Fake",
+    "a0_local": "Uncertain",
+    "a1_local": "Tampered",
+    "a0_local_correct": false,
+    "a1_local_correct": true,
+    "a0_overall_correct": true,
+    "a1_overall_correct": true,
+    "a0_pim_called": true,
+    "a1_pim_called": false,
+    "a0_pim_requests": 1,
+    "a1_pim_requests": 0,
+    "a0_triggers": {
+      "last_check_retest": 1
+    },
+    "a1_triggers": {},
+    "pim_change": "removed",
+    "a0_pim_events": [
+      {
+        "request": {
+          "seq": 17,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像整体风格高度统一、色彩饱和度高、细节过于平滑，符合AI生成图像的常见特征。猫的毛发边缘在部分区域（如右下角猫的尾巴）有轻微涂抹感，蛋糕装饰物颜色过于鲜艳且形状略显重复，背景波点图案在边缘处有轻微重复或拉伸感，右下角有“Imagen”水印。\nSuspected Anomalies: 猫的毛发边缘在部分区域（如右下角猫的尾巴）有轻微涂抹感，蛋糕装饰物颜色过于鲜艳且形状略显重复，背景波点图案在边缘处有轻微重复或拉伸感，右下角有“Imagen”水印。\nTool Target & Hypothesis: <call_pim></call_pim> —— 调用 pim 工具以获取其局部编辑异常图，因为 TruFor 已提供局部编辑候选，但其可靠性中等，需要 PIM 的独立证据来确认是否存在局部编辑。",
+          "trigger_feedback_kinds": [
+            "last_check_closing_consistency"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 18,
+          "turn": 5,
+          "evidence_id": "E-8aad6de6aa",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0165,
+          "candidate_count": 3,
+          "candidate_strong_flags": [
+            false,
+            false,
+            false
+          ],
+          "candidate_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "candidate_bboxes": [
+            [
+              17,
+              0,
+              973,
+              670
+            ],
+            [
+              68,
+              513,
+              777,
+              1000
+            ],
+            [
+              333,
+              464,
+              516,
+              676
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": null,
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                490,
+                245,
+                983,
+                990
+              ],
+              "peak_response": 0.929412,
+              "high_response_pixels_global": 17301,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a1_pim_events": [],
+    "a0_report": "工具状态：已测量 probe(E-048416eefb)、trufor(E-1193a6a5c6)、pim(E-8aad6de6aa)；失败 无；未调用 无。 图像整体为AI生成，PROBE分数0.8938（高档）支持此结论；局部编辑存在疑点但证据不足，TruFor检测分数0.5006（接近阈值）且响应区域覆盖大部分图像，但可靠性中等，PIM的高响应区域与TruFor候选区域无直接关联，无法独立支持局部Tampered。",
+    "a1_report": "图像整体为AI生成（PROBE分数0.8938），且局部存在编辑（TruFor检测到猫和蛋糕区域响应明显），支持整体为Fake。",
+    "a0_reasoning": "PROBE 工具返回的原始分数为 0.8938，位于 [0.8, 1.0] 高档，显著增强整图 AI 生成嫌疑，足以支持整体 Fake 判定。该分数是模型对 AI 生成类的预测概率，未经本地校准，但其原始值和阈值（0.5）已记录，且在历史验证数据上表现良好（AUROC 0.986）。此分数不等同于“整图由 AI 生成”，也不排除局部编辑，但其高值强烈暗示图像整体为 AI 生成。\n\n局部编辑方面，TruFor 工具返回的局部篡改检测分数为 0.5006（接近图级判别阈值），并识别出三个自有候选区域（c1、c2、c3），其中 c1（bbox [17, 0, 973, 670]）响应值 0.798（区域响应明显），同区可靠性 0.435（中等）。该候选覆盖图像大部分区域，且响应明显，但可靠性中等。结合原图内容，该区域包含猫、蛋糕和背景，这些内容在真实拍摄中可能存在自然纹理和细节，但 TruFor 的高响应可能指向局部编辑或 AI 生成的痕迹。由于可靠性中等，不能单独依赖该候选判断局部 Tampered，但结合 PROBE 的高分，整体图像为 AI 生成的可能性很高。\n\nPIM 工具已测量，但其返回的异常图仅在特定区域（bbox [490, 245, 983, 990]）有高响应（峰值 0.9294），且该区域与 TruFor 的候选区域无直接重叠或确认关系。PIM 无图级分数，其高响应区域可能指向局部编辑，但无法独立确认其与 TruFor 候选区域的关联性。因此，PIM 的测量未实质性改变局部结论。\n\n综上，图像整体为 AI 生成，局部编辑存在疑点但证据不足，因此局部标记为 Uncertain。",
+    "a1_reasoning": "PROBE 工具返回整图 AI 生成嫌疑高（0.8938，位于 [0.8,1.0] 高档），强烈支持整体为 Fake。TruFor 工具返回局部篡改检测分数 0.5006（接近阈值），并识别出三个高响应候选区域（c1、c2、c3），其中 c1（[17, 0, 973, 670]）响应 0.798（区域响应明显），同区可靠性 0.435（中等），覆盖全图 28.2%。该候选区域覆盖了图像中所有猫和蛋糕，与视觉观察中猫的毛发边缘涂抹感、蛋糕装饰物颜色鲜艳且形状重复、背景波点图案边缘重复等异常特征高度吻合。虽然可靠性为中等，但结合原图内容（猫和蛋糕的形态、背景波点图案）和专家响应，该区域的异常响应指向内容编辑的可能性，而非自然结构（如水印、边框或已有物体边界）。因此，c1 候选可支持局部 Tampered。PIM 未被调用，但其高响应不等同于高可靠性，且 TruFor 的响应已足够支持局部 Tampered。综合 PROBE 和 TruFor 的证据，整图整体为 Fake，且存在局部编辑。",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          17,
+          0,
+          973,
+          670
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.79845,
+        "trufor_region_reliability": 0.435222,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          68,
+          513,
+          777,
+          1000
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.78848,
+        "trufor_region_reliability": 0.410832,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          333,
+          464,
+          516,
+          676
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.762738,
+        "trufor_region_reliability": 0.44234,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "edited_off_target",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          17,
+          0,
+          973,
+          670
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.79845,
+        "trufor_region_reliability": 0.435222,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": true,
+        "direct_cited_suspicious_region": true
+      },
+      {
+        "candidate_id": "c2",
+        "bbox_normalized_1000": [
+          68,
+          513,
+          777,
+          1000
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.78848,
+        "trufor_region_reliability": 0.410832,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      },
+      {
+        "candidate_id": "c3",
+        "bbox_normalized_1000": [
+          333,
+          464,
+          516,
+          676
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.762738,
+        "trufor_region_reliability": 0.44234,
+        "pim_region_response": null,
+        "is_strong_candidate": false,
+        "region_class": "edited_off_target",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ]
+  },
+  {
+    "sample_id": "genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95",
+    "dataset": "GenImage",
+    "truth_overall": "Fake",
+    "truth_local": "Not tampered",
+    "a0_verdict": "Uncertain",
+    "a1_verdict": "Fake",
+    "a0_local": "Not tampered",
+    "a1_local": "Tampered",
+    "a0_local_correct": true,
+    "a1_local_correct": false,
+    "a0_overall_correct": false,
+    "a1_overall_correct": true,
+    "a0_pim_called": false,
+    "a1_pim_called": true,
+    "a0_pim_requests": 0,
+    "a1_pim_requests": 1,
+    "a0_triggers": {},
+    "a1_triggers": {
+      "last_check_retest": 1
+    },
+    "pim_change": "added",
+    "a0_pim_events": [],
+    "a1_pim_events": [
+      {
+        "request": {
+          "seq": 18,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "",
+          "trigger_feedback_kinds": [
+            "last_check_closing_gap"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 19,
+          "turn": 5,
+          "evidence_id": "E-9663997160",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.1636,
+          "candidate_count": 1,
+          "candidate_strong_flags": [
+            false
+          ],
+          "candidate_ids": [
+            "c1"
+          ],
+          "candidate_bboxes": [
+            [
+              203,
+              59,
+              820,
+              1000
+            ]
+          ],
+          "requested_region": null,
+          "candidate_spatial_relation_types": null,
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [
+              "c1"
+            ],
+            "independent_candidate_spatial_relations": [
+              {
+                "candidate_id": "c1",
+                "spatial_relation": null,
+                "containment": null,
+                "mask_iou": null,
+                "trufor_covered_by_pim": null,
+                "pim_covered_by_trufor": null,
+                "merged_by_existing_rule": null
+              }
+            ],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                203,
+                59,
+                820,
+                1000
+              ],
+              "peak_response": 0.937255,
+              "high_response_pixels_global": 10722,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a0_report": "工具状态：已测量 probe(E-cfa59f182f)、trufor(E-828e0e3a11)；失败 无；未调用 pim。 图像整体真伪无法确定，PROBE 分数位于中间区间，仅提供较弱方向信号，不足以支持或否定 AI 生成；trufor 分数位于低档，低于诊断阈值，无强局部响应，不构成局部编辑证据。",
+    "a1_report": "整图PROBE分数0.513233位于中间区间，未支持AI生成，也未排除局部编辑；局部工具trufor返回分数0.141425，低于诊断阈值，未发现强局部响应，不构成局部编辑的证据；PIM返回高响应区域（c1，bbox [203, 59, 820, 1000]，响应0.838，区域响应明显），该区域覆盖图像中部，与原图内容一致，可能支持局部编辑。因此，局部标签为Tampered，总体 verdict 为Fake。",
+    "a0_reasoning": "PROBE 工具返回的原始分数为 0.513233，位于 [0.4, 0.6) 中间区间，接近判别阈值 0.5，仅提供较弱的方向信号，不足以单独支持或否定整图 AI 生成。该分数不等同于“整图由 AI 生成”，也不排除局部编辑。\n\ntrufor 工具返回的局部篡改检测分数为 0.141425，位于低档（[0.0, 0.2]），低于其诊断阈值 0.5，表明无强局部响应，不构成局部编辑的证据。异常图和可靠性图显示该区域无显著异常，可靠性高（红色），但该分数不足以支持局部 Tampered。\n\n由于 PROBE 分数未达到强档，无法支持整体 Fake，且 trufor 分数未达到诊断阈值，无法支持局部 Tampered，因此图像整体真伪无法确定，应判定为 Uncertain。",
+    "a1_reasoning": "PROBE工具返回的分数0.513233位于中间区间，未支持整图为AI生成，也未排除局部编辑。TruFor工具返回的局部篡改检测分数0.141425，低于其诊断阈值，未发现强局部响应，不构成局部编辑的证据。PIM工具返回的局部异常热图显示高响应区域（c1，bbox [203, 59, 820, 1000]，响应0.838，区域响应明显），该区域覆盖图像中部，与原图内容一致。PIM的高响应区域未达到强档要求（PIM无独立可靠性图，高响应不等同于高可靠性），但结合原图内容和响应位置，该区域的异常响应可能支持局部Tampered。由于PROBE未支持整体Fake，局部Tampered将不改变整体结论，但需确认是否存在局部编辑。因此，应采纳PIM的高响应区域作为局部编辑的证据，局部标签为Tampered，总体 verdict 为Fake。",
+    "a0_candidates": [],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          203,
+          59,
+          820,
+          1000
+        ],
+        "expert_sources": [
+          "pim"
+        ],
+        "trufor_region_response": null,
+        "trufor_region_reliability": null,
+        "pim_region_response": 0.837598,
+        "is_strong_candidate": false,
+        "region_class": "unedited_no_edit_region",
+        "adopted_as_tampered_strict": true,
+        "direct_cited_suspicious_region": true
+      }
+    ]
+  },
+  {
+    "sample_id": "autosplice__41587__authentic",
+    "dataset": "AutoSplice",
+    "truth_overall": "Real",
+    "truth_local": "Not tampered",
+    "a0_verdict": "Real",
+    "a1_verdict": "Real",
+    "a0_local": "Not tampered",
+    "a1_local": "Not tampered",
+    "a0_local_correct": true,
+    "a1_local_correct": true,
+    "a0_overall_correct": true,
+    "a1_overall_correct": true,
+    "a0_pim_called": false,
+    "a1_pim_called": true,
+    "a0_pim_requests": 0,
+    "a1_pim_requests": 1,
+    "a0_triggers": {},
+    "a1_triggers": {
+      "last_check_retest": 1
+    },
+    "pim_change": "added",
+    "a0_pim_events": [],
+    "a1_pim_events": [
+      {
+        "request": {
+          "seq": 17,
+          "turn": 5,
+          "model_turn": 5,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": null,
+          "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像展示了一条繁忙的城市道路，布满密集的汽车，包括黄色出租车、私家车和大型车辆。道路两侧有建筑物和行人，远处可见交通信号灯。整体画面色彩饱和，光线均匀，车辆和背景细节清晰，无明显压缩伪影或异常纹理。\nSuspected Anomalies: 未发现明显的人工编辑痕迹，如添加、删除或替换内容。图像整体呈现自然的街景，无明显生成式AI的特征。\nTool Target & Hypothesis: <call_pim></call_pim> —— 调用局部编辑检测工具，评估图像是否存在局部内容添加、删除或替换，以补充当前未测量的局部问题。",
+          "trigger_feedback_kinds": [
+            "last_check_merged"
+          ],
+          "trigger": "last_check_retest",
+          "call_attribution": "review_triggered",
+          "pim_call_role": "passive_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 18,
+          "turn": 5,
+          "evidence_id": "E-b97166161a",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0,
+          "candidate_count": 0,
+          "candidate_strong_flags": null,
+          "candidate_ids": [],
+          "candidate_bboxes": [],
+          "requested_region": null,
+          "candidate_spatial_relation_types": null,
+          "pim_region_check_summary": {
+            "requested_region": null,
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": null,
+              "peak_response": 0.243137,
+              "high_response_pixels_global": 0,
+              "has_high_response": false
+            }
+          }
+        }
+      }
+    ],
+    "a0_report": "工具状态：已测量 probe(E-443ab9198d)、trufor(E-535046f2c4)；失败 无；未调用 pim。 整图真伪由 PROBE 低分支持（0.001843，低档，支持 Real），局部编辑由 TruFor 低分（0.0822，低档）和低可靠性支持 Not tampered，PIM 的测量不会实质改变结论。",
+    "a1_report": "图像整体呈现自然街景，PROBE 工具低值支持真实拍摄，TruFor 和 PIM 工具低响应支持未被显著篡改，因此整体为 Real，局部为 Not tampered。",
+    "a0_reasoning": "TruFor 工具返回的局部篡改检测分数为 0.0822，位于 [0.0, 0.2) 低档，远低于其诊断阈值（0.5），表明无强局部响应，不构成局部编辑的证据。其异常图和可靠性图显示，高响应区域集中在图像左下角，但该区域在原图中为车辆和道路，无明显人工编辑痕迹，且可靠性图显示该区域可靠性较低（蓝色）。因此，TruFor 的低分和低可靠性支持图像未被局部编辑（Not tampered），但不构成证明。\n\n由于 TruFor 的低分和低可靠性支持 Not tampered，且其未在图像中形成高响应候选，局部编辑状态可判定为 Not tampered。PIM 仍可调用，但其为地图-only 工具，且 TruFor 已提供低分和低可靠性支持 Not tampered，因此 PIM 的测量不会实质改变局部结论。当前证据支持整图真实（PROBE 低分）和局部未被编辑（TruFor 低分+低可靠性），因此可结案。\n\n综上，整图真伪判断为 Real，局部编辑状态为 Not tampered，因 TruFor 低分和低可靠性支持 Not tampered，且 PIM 的测量不会实质改变结论。",
+    "a1_reasoning": "PROBE 工具已返回测量结果，其原始分数为 0.001843，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱了整图 AI 生成的嫌疑。该分数未校准，不能直接作为概率，但其低值支持图像整体为真实拍摄。局部编辑方面，TruFor 工具返回分数 0.0822，位于 [0.0, 0.2) 低档，方向为“低于工具诊断阈值，无强局部响应”，表明未发现显著的局部编辑痕迹。PIM 工具返回无图级分数，但其异常热图未形成高响应候选，进一步支持无显著局部编辑。综合所有证据，图像整体为真实拍摄，且未发现显著局部编辑痕迹。因此，整体结论为“Real”，局部状态为“Not tampered”，因为现有证据支持未被篡改。",
+    "a0_candidates": [],
+    "a1_candidates": []
+  },
+  {
+    "sample_id": "autosplice__41587__edited",
+    "dataset": "AutoSplice",
+    "truth_overall": "Fake",
+    "truth_local": "Tampered",
+    "a0_verdict": "Real",
+    "a1_verdict": "Fake",
+    "a0_local": "Not tampered",
+    "a1_local": "Tampered",
+    "a0_local_correct": false,
+    "a1_local_correct": true,
+    "a0_overall_correct": false,
+    "a1_overall_correct": true,
+    "a0_pim_called": false,
+    "a1_pim_called": true,
+    "a0_pim_requests": 0,
+    "a1_pim_requests": 1,
+    "a0_triggers": {},
+    "a1_triggers": {
+      "post_verdict_autonomous": 1
+    },
+    "pim_change": "added",
+    "a0_pim_events": [],
+    "a1_pim_events": [
+      {
+        "request": {
+          "seq": 15,
+          "turn": 4,
+          "model_turn": 4,
+          "tool": "pim",
+          "source": "pim_expert",
+          "requested_bbox": [
+            742,
+            0,
+            1000,
+            193
+          ],
+          "planning_excerpt": "Suspected Region: [742, 0, 1000, 193]\nVisual Observation: 在图像左上角区域（[742, 0, 1000, 193]），可见一辆黄色出租车的局部，其车顶和前挡风玻璃区域在 TruFor 异常图中呈现高响应（红色），可靠性图显示该区域可靠性较高（红色）。原图中该区域为正常车辆外观，无明显添加、删除或替换痕迹。\nSuspected Anomalies: 该区域高响应可能源于图像压缩或光照反射，而非局部编辑。原图中无可见水印、logo、时间戳、边框或文字能解释该热区位置和形状。\nTool Target & Hypothesis: <call_pim>[742, 0, 1000, 193]</call_pim> —— 调用 PIM 工具，以获取该区域的异常热图，验证 TruFor 的高响应是否由局部编辑引起，或是否可由自然结构解释。",
+          "trigger_feedback_kinds": [],
+          "trigger": "post_verdict_autonomous",
+          "call_attribution": "model_autonomous",
+          "pim_call_role": "post_verdict_review",
+          "request_status": "executed",
+          "executed": true
+        },
+        "measurement": {
+          "seq": 16,
+          "turn": 4,
+          "evidence_id": "E-3ef1208199",
+          "raw_metric": null,
+          "support": "Uncertain",
+          "strength": 0.0468,
+          "candidate_count": 1,
+          "candidate_strong_flags": [
+            true
+          ],
+          "candidate_ids": [
+            "c1"
+          ],
+          "candidate_bboxes": [
+            [
+              680,
+              0,
+              1000,
+              193
+            ]
+          ],
+          "requested_region": [
+            742,
+            0,
+            1000,
+            193
+          ],
+          "candidate_spatial_relation_types": [
+            "overlap"
+          ],
+          "pim_region_check_summary": {
+            "requested_region": {
+              "candidate_id": "c1",
+              "bbox": [
+                742,
+                0,
+                1000,
+                193
+              ],
+              "source": "model_bbox",
+              "mean_response": 0.742166,
+              "peak_response": 0.996078,
+              "high_response_fraction": 0.79511,
+              "high_response_pixels": 4618,
+              "region_basis": "bbox",
+              "mask_relation_available": true,
+              "spatial_relation": "overlap",
+              "relation_type": "overlap",
+              "containment": null,
+              "mask_iou": 0.621847,
+              "trufor_covered_by_pim": 0.898768,
+              "pim_covered_by_trufor": 0.668682,
+              "merged_by_existing_rule": true,
+              "merged_candidate_id": "c1",
+              "actual_mask_response": {
+                "mean_response": 0.831014,
+                "peak_response": 0.996078,
+                "high_response_fraction": 0.898768,
+                "high_response_pixels": 3649,
+                "area_pixels": 4060,
+                "region_basis": "actual_trufor_candidate_mask",
+                "trufor_reliability_mean": 0.776509,
+                "trufor_reliability_source": "trufor"
+              },
+              "actual_mask_response_key": "pim_in_trufor_mask",
+              "bbox_response_stats": {
+                "note": "bbox-region response statistics are kept separate from actual-candidate-mask statistics; bbox overlap alone does not infer actual-mask containment.",
+                "pim_in_trufor_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    190,
+                    0,
+                    256,
+                    88
+                  ],
+                  "mean_response": 0.742166,
+                  "peak_response": 0.996078,
+                  "high_response_fraction": 0.79511,
+                  "high_response_pixels": 4618,
+                  "area_pixels": 5808,
+                  "bbox_normalized_1000": [
+                    742,
+                    0,
+                    1000,
+                    193
+                  ]
+                },
+                "trufor_in_pim_bbox": {
+                  "region_basis": "bbox",
+                  "bbox_pixels": [
+                    174,
+                    3,
+                    256,
+                    87
+                  ],
+                  "mean_response": 0.580035,
+                  "peak_response": 0.995274,
+                  "high_response_fraction": 0.583333,
+                  "high_response_pixels": 4018,
+                  "area_pixels": 6888,
+                  "reliability_mean": 0.802554,
+                  "reliability_source": "trufor",
+                  "bbox_normalized_1000": [
+                    680,
+                    7,
+                    1000,
+                    191
+                  ]
+                }
+              },
+              "spatial_relations": [
+                {
+                  "relation_id": "xrel-c1-c1",
+                  "spatial_relation": "overlap",
+                  "relation_type": "overlap",
+                  "containment": null,
+                  "mask_basis": "actual_response_mask",
+                  "mask_iou": 0.621847,
+                  "trufor_covered_by_pim": 0.898768,
+                  "pim_covered_by_trufor": 0.668682,
+                  "merged_by_existing_rule": true,
+                  "merged_candidate_id": "c1",
+                  "peer_candidate_id": "c1",
+                  "peer_expert": "pim",
+                  "peer_evidence_id": "E-3ef1208199",
+                  "evidence_id": "E-e27a347568"
+                }
+              ],
+              "same_region_support": true,
+              "same_region_support_basis": "same-region merged candidate (mask IoU=0.6218)"
+            },
+            "independent_candidates": [],
+            "independent_candidate_spatial_relations": [],
+            "actual_high_response": {
+              "bbox_normalized_1000": [
+                680,
+                7,
+                1000,
+                191
+              ],
+              "peak_response": 0.996078,
+              "high_response_pixels_global": 5457,
+              "has_high_response": true
+            }
+          }
+        }
+      }
+    ],
+    "a0_report": "工具状态：已测量 probe(E-996f63a05e)、trufor(E-e27a347568)；失败 无；未调用 pim。 图像整体呈现自然街景，PROBE 工具分数极低（0.002675），支持整图为真实；局部编辑检测工具 TruFor 返回高响应（0.8564），但原图内容为自然车头，无可见编辑痕迹，异常响应可能由图像压缩或自然纹理引起，故局部状态为 Not tampered。",
+    "a1_report": "PROBE 支持整图真实，但 TruFor 和 PIM 在图像左上角区域检测到高响应异常，且无自然结构解释，支持局部编辑，因此总体为 Fake。",
+    "a0_reasoning": "TruFor 返回的局部编辑检测分数为 0.8564，其主要候选 c1（[742, 0, 1000, 193]）响应 0.877（区域响应明显），同区可靠性 0.777（较高）。然而，该区域原图内容为自然车头，无可见编辑痕迹。异常响应可能由图像压缩、噪声或自然纹理引起，而非局部编辑。因此，局部编辑可能性低，应判 Not tampered。",
+    "a1_reasoning": "PROBE 工具已测量整图真伪，其原始分数为 0.002675，位于 [0.0, 0.2) 低档，方向为 Real，显著减弱了整图 AI 生成的嫌疑，支持图像为真实拍摄。视觉上图像无明显生成式AI特征，细节自然。局部编辑方面，TruFor 和 PIM 均已测量，两者在图像左上角区域（[680, 0, 1000, 193]）均检测到高响应异常，TruFor 响应 0.877（区域响应明显），同区可靠性 0.777（较高）；PIM 响应 0.849（区域响应明显），虽无独立可靠性图，但与 TruFor 的响应区域存在实际掩码交叠（IoU 0.622），可视为同区响应。原图中该区域为正常车辆外观，无可见水印、logo、时间戳、边框或文字能解释该热区位置和形状。强响应候选（TruFor）无法指出原图中的具体物体、边界、文字或水印，且无自然结构解释，因此支持局部 Tampered。由于局部 Tampered，总体 verdict 必须为 Fake。尽管 PROBE 支持 Real，但局部编辑证据（TruFor 和 PIM）已明确支持 Tampered，且局部编辑与整体真伪是独立判断，因此总体 verdict 为 Fake。报告中需说明 PROBE 支持整图真实，但局部编辑证据（TruFor 和 PIM）支持局部 Tampered，因此总体为 Fake。",
+    "a0_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          742,
+          0,
+          1000,
+          193
+        ],
+        "expert_sources": [
+          "trufor"
+        ],
+        "trufor_region_response": 0.876776,
+        "trufor_region_reliability": 0.776509,
+        "pim_region_response": null,
+        "is_strong_candidate": true,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": false,
+        "direct_cited_suspicious_region": false
+      }
+    ],
+    "a1_candidates": [
+      {
+        "candidate_id": "c1",
+        "bbox_normalized_1000": [
+          680,
+          0,
+          1000,
+          193
+        ],
+        "expert_sources": [
+          "pim",
+          "trufor"
+        ],
+        "trufor_region_response": 0.876776,
+        "trufor_region_reliability": 0.776509,
+        "pim_region_response": 0.84917,
+        "is_strong_candidate": true,
+        "region_class": "on_gt_edit_region",
+        "adopted_as_tampered_strict": true,
+        "direct_cited_suspicious_region": true
+      }
+    ]
+  }
+]

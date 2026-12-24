@@ -1,0 +1,34 @@
+START 2026-12-24T02:44:43Z
+CMD /root/miniconda3/bin/python /root/autodl-tmp/innovation_project_a0_14189/scripts/run_vllm_14160.py --samples /root/autodl-tmp/innovation_project/sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/manifests/samples_pilot50_batch1.json --out /root/autodl-tmp/innovation_project/sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B0_main/pilot50/batch1 --mode deep --runtime vllm_http --concurrency 4 --arm B0_main_pilot50_batch1_14193 --vllm-bin /root/autodl-tmp/vllm_env_14164/bin/vllm --model-id Qwen/Qwen3-VL-8B-Instruct --model-revision 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b --max-model-len 65536 --gpu-memory-utilization 0.78 --max-num-seqs 4 --max-num-batched-tokens 8192 --limit-images 16 --mm-processor-cache-gb 4.0 --enable-prefix-caching --batch-invariant --attention-backend FLASH_ATTN --seed 0 --cache-dir /root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/cache --probe-cache /root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/expert_measurements/probe_cache.json --log-submit-events
+专家设备：trufor_expert=cuda
+专家设备：pim_expert=cuda
+Using Qwen3-VL-8B-Instruct @ 0c351dd0 (GPU)
+  model identity: {'name': 'Qwen3-VL-8B-Instruct', 'checkpoint': 'Qwen/Qwen3-VL-8B-Instruct', 'revision': '0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', 'licence': 'apache-2.0', 'dtype': 'bfloat16', 'inference_mode': 'non-thinking', 'thinking_supported_by_template': None, 'generation': {'temperature': 0.0, 'do_sample': False, 'max_new_tokens': 2048}}
+工具策略：['probe', 'trufor', 'pim']｜请求模式：deep
+[2/25] d079f9cff5713a4fd680 Fake/Tampered calls=['probe', 'trufor'] turns=4 elapsed=87.882s
+[3/25] 81a965c731e831c4655e Real/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=100.319s
+[1/25] c1fb228d0fc3038065ef Real/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=148.004s
+[4/25] 3a0c3df5995babd37357 Uncertain/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=168.417s
+[6/25] 8756ce4b17066f7695a2 Fake/Tampered calls=['probe', 'trufor'] turns=5 elapsed=117.319s
+[5/25] 1ea2a3f3647dd9dffbfe Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=144.503s
+[8/25] 3ebbb27e84a94ae1d5d6 Fake/Tampered calls=['probe', 'trufor'] turns=4 elapsed=103.303s
+[7/25] d721a0f013541a565768 Fake/Tampered calls=['probe', 'trufor'] turns=4 elapsed=132.72s
+[10/25] f05f4e014cc050aaaee8 Real/Not tampered calls=['probe', 'trufor'] turns=4 elapsed=97.938s
+[9/25] 163d58d9ec501ba3ddf0 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=157.024s
+[12/25] e4b585043958b8eff1a9 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=102.26s
+[11/25] 3ff4b93e53f580a90b45 Real/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=194.685s
+[14/25] b95aedcc959854fcccdc Fake/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=127.624s
+[15/25] e1101959fb512615daaf Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=133.183s
+[13/25] 36afe02396151c371421 Real/Not tampered calls=['probe', 'trufor'] turns=4 elapsed=219.193s
+[17/25] 7f1614ff5ac79928a721 Real/Uncertain calls=['probe', 'trufor', 'pim'] turns=6 elapsed=123.096s
+[18/25] 560c77d0b100b6242463 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=119.877s
+[19/25] ba0730606167d3fa6ad8 Real/Uncertain calls=['probe', 'trufor'] turns=4 elapsed=119.443s
+[22/25] b2ca746917ec74921c37 Fake/Uncertain calls=['probe', 'trufor'] turns=3 elapsed=93.771s
+[16/25] 1c062e3c8090602396e5 Fake/Not tampered calls=['probe', 'trufor'] turns=6 elapsed=313.002s
+[21/25] b7c353b12da9700419bd Fake/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=161.539s
+[20/25] fdd6f06bf661b6b9c3e4 Uncertain/Uncertain calls=['probe', 'trufor', 'pim'] turns=6 elapsed=175.267s
+[23/25] 1f6cb1a6b9f5110bf382 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=116.341s
+[25/25] 9680e51c2db92eb43154 Real/Not tampered calls=['probe', 'trufor'] turns=5 elapsed=116.012s
+[24/25] f8a7288a50d142989b93 Fake/Tampered calls=['probe', 'trufor'] turns=4 elapsed=204.539s
+done: /root/autodl-tmp/innovation_project/sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/B0_main/pilot50/batch1 records=25 failures=0 wall=987.993s
+END 2026-12-24T03:02:04Z rc=0 wall=1041.129
