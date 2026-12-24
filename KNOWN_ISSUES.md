@@ -1706,3 +1706,53 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
   - **AZ-6（高，模型能力/策略）**：主瓶颈为证据采纳/视觉解释与过度弃权：80图26张专家定位正确未采纳、10张专家高响应错定位、11张local Uncertain；60图非编辑区strong误采提高至30%、local正确−2；自然域/DocTamper/FFHQ-Diffusion仍弱；这些属提示/采纳策略/SFT范畴，不能用控制器硬改标签掩盖。
   - **AZ-7（中，数据/评测）**：60/80小样本且未做显著性检验；resized与数据集分布 confound；CORD4仅观察未计主指标；A1-Fix与main差异为§14.188/189/191合并效应（16图逐字一致只能排除干净轨迹受ledger修复影响）；B0旧evidence_check失败仍被接受、存在工具状态前缀与legacy校验口径，后续旧兼容清理（AX-10/11/12）仍需推进。
   - **AZ-8（下一步建议）**：有条件推荐 A1-Fix 作为下一轮200/260候选Base并保留main配对对照、双口径统计与工作台人工复核；若目标偏局部精确率/自然域，需先校准非编辑区强候选误采与过度弃权。按任务停止在60+80完整节点，等待 review；不合并 main、不运行原200/新260、不开展 SFT、未 push。
+
+---
+
+## BA. §14.194 全面复盘：历史问题清单重新整理、剩余风险与后续五类工作（2026-12-24，分支 `codex/deep-a1-validation-fix`，未合并 main）
+
+> 只读复盘，未改运行时代码/未重跑 MLLM 或专家/未 SFT；详细证据见 `sft_data/deep_validation_review_14194_20261224/REPORT_14194.md`、`analysis/controller_reaudit.json`、`natural15_analysis.json`、`fp60_analysis.json`、`abstention_classification.json`、`investigation_pim_analysis.json`、`version_hotfix_consistency.json`。历史 §AR–§AZ 编号与内容保留；本节按状态重新整理完整清单并加入 §14.194 新编号 BA-1..BA-12。
+
+### BA.1 已解决/已验证（保留历史编号与证据）
+
+- **AX-1/AT/AV（上下文与 trace）**：原图/初始任务全程保留、首轮与 A0 一致；P-01/P-14 已完全修复；60/80 context audit 0 violations/0 load failures；快判真实回归仍未做（见 BA.2）。
+- **AY-1/AY-2/AZ-1（EvidenceLedger 归属）**：§14.191 顺序候选/field_owners/括号分句/裸专家数值修复；hotfix2（`7fc5e05b`，`utils/evidence_ledger.py:_number_field_role` 比较动词防 threshold 误归属）修复 1002 与历史6条误报；1340 回放总移除 misattributed_value 15 + misattributed_field 8，仅新增真实 region_citation 1，0 错误；B1/A1 运行期无 ledger 数值/归属误报；1002 用 hotfix2 重跑并 accepted/pass/synthesis，旧失败 trace 归档；离线回放确认其余 pre-hotfix 样本无改变（B1 eval30 c5f20 旧逻辑会误报但实际运行 hotfix2 已 pass，无需重跑）。
+- **AY-3/AY-4（结案与双口径）**：`final_status_14191/1`、`dual_metrics_14191/1` raw/valid、loc_hit bbox IoU≥0.1、local_fn 显式单列；60/80 raw=formal、0 system failure。
+- **P-04/P-07/P-14（采纳/报告/单源）**：`ValidationCandidateManager` 合格才 adopt；report 逐字保留/无前缀/无硬编码 fallback（A1 60/60、B1 80/80 report_check `(True,False,False)`）；对象/日志/trace 单源；旧 B0/A0 前缀只读历史。
+- **AZ-2/AZ-3/AZ-4（60/80结果与工作台）**：A1-Fix 60 全部 accepted；B0/B1 80全部 accepted；60 overall 50→51/local TP9→13、FP2→5、F1 .6207→.7222、loc_hit9→11；80主指标76 overall40→43/local37→36/TP11→10/F1 .3859→.3572；成本/吞吐改善；统一140卡片工作台0 missing；本轮 §14.194新工作台48卡片/624资源/0 missing/zip 8.77MB。
+
+### BA.2 部分解决/仍待收口（控制器与校验；沿用 P 编号 + 新编号）
+
+- **BA-1（高，新；P-02/P-15/P-23）未测专家负向结果声明漏检**：`state_machine/validation_pipeline.py:283 _tool_claim_finding` 只检查 measured→unmeasured/failed→positive/uncalled→positive，不检查 uncalled→negative。真实案例：`autosplice__51724__authentic` A1（order trufor，无 PIM token）写“PIM尚未测量，但…PIM未在请求区域复现异常”，`objective_facts status=pass`、`evidence_check pass`、final accepted。风险：可虚构未调用专家阴性/复核结果规避状态校验；建议结构化 claims 或扩展未测工具否定语义校验（保留“不测局部/尚未测量/计划”等能力/条件句），并加入回归。**A类合并前必修**。
+- **BA-2（高，新；专项12）快判未回归且 objective 常开影响 fast**：`controller.py:5619` `evaluate_objective_facts` 对 v3 accepted 含 fast 常开，缺陷会入 6837 证据纠正消耗 fast model turn/记 validation failure；`_state_note` fast/deep 共用，模型可见状态文本已变；validation_pipeline/candidate/final_status 对 fast 新增记录字段；现有单测仅覆盖结构（`test_validation_pipeline_14189.py:752`/`test_legacy_fast_policy`），无真实 fast 小跑对照。风险：快判吞吐/行为/预算回归未测；建议合并前真实 fast 小集对照+mode gate/预算边界决策。**A类合并前必修**。
+- **BA-3（中，新；P-09/P-23）PIM候选语义与无可靠性**：51724 A0 PIM token `candidate_regions` 仅 c1/c2 且 `sources=['trufor']`（合并候选）；PIM token 无可靠性图，Glide PIM c1 .838/area16.4%/strong=false 被模型当支持；建议 PIM token 仅暴露自有候选，merged candidates 显式标注仅空间关系，无可靠性显式；PIM 高响应 ≠ 高可靠性。**A/B类工程修正 + C类提示**。
+- **BA-4（中，新；P-08/P-10/P-11/P-18）提示冲突/重复/死常量/Prompt非单源**：`mllm/message_builder.py` 与 main逐字相同；冲突计数：相互印证1、相互验证1、共同支持3、交叉验证1、不要写成相互印证1；`controller.py:30 SYSTEM_PROMPT` 未用、`message_builder.py:55 TOOL_ACTIONS` 未引用、`FORENSIC_SYSTEM_PROMPT`/`config.py:174 SYSTEM_PROMPT`/`restore_fast_prompt` 仍留；提示/状态/证据文本重复负担大。风险：采纳/自然解释口径摇摆（自然15 d079/118750 拒强 vs FP 0824/51724/Glide 升级）、上下文膨胀；建议 PromptBuilder 单一来源+清死常量+统一同区/反证/强候选语义并配对验证。**B/C类**。
+- **BA-5（中，新；P-03/P-13/P-17/P-20）coverage 双角色/legacy regex 并行/生命周期未收口**：`utils/coverage.py:327 coverage_issues` 兼客观标签/覆盖与主观充分性；`controller.py:1387 _local_closing_gap` 与 `validation_pipeline.py` 并行；legacy `coverage_check/certainty_check/verdict_validation/evidence_check` 字段并存；`spatial_evidence_audit.py:577` lazy import controller 私有函数；`FinalizationSnapshot` 单一对象/写入口未完成；旧 B0/A0 report 前缀只读历史。风险：多反馈/时序/优先级/审计耦合；建议 ReviewPlan/FeedbackPlanner、拆 coverage、抽公共纯模块、FinalizationSnapshot。**B类**。
+- **BA-6（中，新；P-12/P-19/P-21）legacy halting/接口/自主权契约**：`halting.py/v2` 与 `halting_v3.py` confidence 字段共存；ToolExecutor/Evidence 接口未统一；无显式 mutation contract（目前报告不改写/raw保存已实现，但兼容 `_attach_joint_fields`/`finalise_overall_truth` 仍需约定）。建议冻结旧字段/版本化投影/显式契约。**B类**。
+- **BA-7（中，新；AZ-5/AZ-7/限制）评测与口径**：60/80 小样本无显著性；eval30 14 resized 与数据集分布 confound；A1-Fix 与 main 差异为 §14.188+§14.189+§14.191(+hotfix2) 合并效应；1002旧失败trace物理残留（loader按records去重）；旧 B0 main stored status pass78/pass_after1/failed1 与旧 evidence_check 口径；历史独立 PIM 缓存非模型补测行为、不能当必改判证据。**报告/基线登记须保留限制说明；新测试/基线前不混用旧口径**。
+
+### BA.3 未解决（能力/领域/策略/长期项）
+
+- **BA-8（高，模型能力/策略；P-22/P-23/AZ-6）证据采纳与视觉解释瓶颈**：80主指标76 编辑46中专家定位命中35，**26张定位正确未采纳**、10张专家高响应错定位；60非编辑区 strong 误采 9.09%→30%；自然15 0/15（A类专家未定位7、B类高响应低可靠5、E类强证据被自然解释2、G类双专家同区未达强1）；原60局部FP 5（A0 2→A1 5，新增3/保留2/消除0）。核心：强/非强候选与自然结构/水印/反光/整图生成伪影校准、合理弃权、PIM价值判断。**C类提示 + D类SFT优先，不用控制器硬规则改标签**。
+- **BA-9（高，领域/数据；P-25/AZ-6/AZ-7）专家域定位与数据集限制**：自然域 FakeFlickr/COVERAGE 旋转/平移/缩放/小幅填充专家常未定位（自然15 A类7张，PIM亦常未命中）；DocTamper仍1/8、FFHQ-FM-Diffusion 弱（21781/41624/24564/9442等）；CAT仅补双专家均漏1例（f8a…OpenForensics）；resized confound。需更强/换域专家、新数据集/标准化与正式 hold-out。**E类**。
+- **BA-10（中，模型/提示；P-24）坐标 XY/YX 与空间语义**：区域/同区解释仍依赖启发式文本+bbox匹配；坐标顺序偏差需提示示例/结构化 adapter/独立评测，不改内部约定。**C/D类**。
+- **BA-11（中，模型/校准；BA-8）合理弃权分类**：58 arm-case（primary55）：Unmeasured3、Insufficient21、Conflicting2(primary)/3(all)、Unresolved24、Unnecessary5(primary)/7(all)、Unavailable/Budget/System failure 0；Unnecessary5=081 original、eb70 A1、81a B0、3ec3 B0/B1；Unmeasured3=9e37 A1、3a0c B1、a0ed B1；边界五问（已测无异常≠可判Not tampered；异常低可靠需PIM但不保证；肉眼无痕不能排除强专家证据；工具无解可保留Uncertain；已测量≠充分证据）需在提示/SFT与验证语义收敛，禁止加硬规则改标签。**D类**。
+- **BA-12（长期，P-25）SFT/校准与新200/260评测**：本轮未训练/未跑新260；建议 A类工程小修+fast回归 → C类提示/证据语义校准配对验证 → 小步SFT/偏好校准 → 新200/260 hold-out双口径+工作台复核；60/80不作混训数据。**D/E类**。
+
+### BA.4 后续五类工作清单（A–E）
+
+- **A（合并main前必须修）**：BA-1 未测专家负向声明校验；BA-2 fast 真实小跑回归与 objective/turn/预算边界；BA-3 PIM token 自有/合并候选语义；BA-5 旧兼容/coverage/local_closing 口径冻结与回归；确保 hotfix2/1002 统计与旧 trace archive loader 回归；全量 pytest+60/80重算一致。
+- **B（合并后可整理）**：BA-4 PromptBuilder 单源/死常量清理；BA-5 ReviewPlan/FeedbackPlanner/coverage 拆分/FinalizationSnapshot/审计纯模块；BA-6 legacy halting/接口/自主权契约。独立提交+离线回放+单测。
+- **C（现有证据投递/提示词可改善）**：统一强/非强候选、同区、自然结构反证、已测vs充分、PIM无可靠性/候选来源语义；减少冲突与重复；小样本配对验证（正反例来自自然15、FP、正例、弃权边界）；不写死控制器标签。
+- **D（更适合SFT）**：强/非强有效证据采纳、自然边缘/水印/反光/整图生成伪影排除、合理弃权、PIM价值/阴性语义、区域同区解释；用正反例构造偏好/校准数据。
+- **E（专家能力/数据集限制）**：自然域专家定位/换域专家、DocTamper/FFHQ-Diffusion弱项、CAT互补有限、resized confound、小样本/显著性、新200/260 hold-out；不能用控制器/提示凭空解决。
+
+### BA.5 最终七问（§14.194）
+
+1. **是否值得整体合并 main？** 有条件暂缓：工程（统一状态/客观校验/报告不改写/双口径/冻结 synthesis/上下文保持/效率）有价值，但当前 HEAD 先修A类（fast真实回归、未测负向声明、PIM候选语义、旧兼容口径）再考虑合并；不按当前直接整体合并，合并需保留 main 配对与回滚点。
+2. **哪些检测变化可归因工程修复？** 可归因：§14.188 统一 state note 纠正“已测/未测/权限/预算” → 首裁前局部测量19→31、主动补测15→28、LAST CHECK退回/checks 47→30/111→77、60 overall+1、效率/token/wall 改善；不可归因单一/不等于教会视觉：60 local TP+4/F1+0.10/IoU+0.10 与主动 TruFor/采纳变化同时发生；80 overall+3/local−1、face/AIForge改善与自然域0/15主要是合并效应+模型采纳/视觉解释+专家定位；首轮60/80逐字一致只证明干净轨迹未受 ledger 修复影响；hotfix2仅修误报1002/c5f20不改正确性。
+3. **为何原60局部提高但跨域自然0/15？** 原60较易目标（AutoSplice/EditBench/GenImage）受益于更早主动 TruFor/强同区采纳；自然15是 FakeFlickr/COVERAGE 细微/几何变换，专家常未定位（7 A）或高响应低可靠/非强（5 B），模型在自然场景更易用“无可见痕迹/自然纹理/光照/压缩”拒证据（d079/118750/815/7f16），A1 还失去 A0 4张 Tampered→Uncertain/Not tampered；核心是领域专家定位+模型采纳校准/提示，而非统一状态单点错。
+4. **当前最主要瓶颈？** 模型证据采纳/视觉解释与合理弃权校准（80图编辑46专家hit35但26未采纳、10高响应错定位；自然15 0/15；60非编辑区strong误采30%；d079/118750强证据被自然解释拒、0824/51724/Glide自然结构升级）；其次自然域专家定位7/15与提示/校验语义（未测PIM负向声明、PIM合并候选、提示冲突、fast回归）。
+5. **正式基线前必须解决哪些控制器问题？** A类（BA-1/2/3/5）：负向未测声明校验、fast真实回归/objective预算边界、PIM候选语义、旧兼容/coverage/local_closing口径冻结与回归、1002/hotfix2/旧trace loader回归、全量pytest+60/80重算一致。
+6. **下一步提示词/SFT/新260顺序？** A类工程小修+fast回归 → C类提示/证据语义校准（用正反例配对验证，不改标签）→ 依据收益小步SFT/偏好校准 → 新200/260正式双口径评测+工作台；不先SFT、不混用60/80训练、不未修A类直接新260。
+7. **若继续优化≤3项最高优先改动？** ①工程正确性：F-1负向未测声明校验 + F-5 PIM候选语义 + fast真实回归；②提示/SFT校准：强可靠证据不得被“无可见痕迹/自然纹理”排除，自然边缘/水印/反光/整图生成伪影不得升级为局部Tampered；③PIM/弃权路由：按证据价值调用/解释PIM阴性（历史缓存非必改判）、区分Unmeasured/Insufficient/Unresolved/Unnecessary并校准合理弃权。

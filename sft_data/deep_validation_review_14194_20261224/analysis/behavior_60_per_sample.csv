@@ -1,0 +1,1441 @@
+sample_id,dataset,truth_overall,truth_local,A0_verdict,A0_local,A1_verdict,A1_local,A0_first_tool,A1_first_tool,A0_order,A1_order,A0_local_before_first_verdict,A1_local_before_first_verdict,A0_first_verdict_local,A1_first_verdict_local,A0_triggers,A1_triggers,A0_last_check_kinds,A1_last_check_kinds,A0_first_state,A1_first_state,state_changed,A0_state_contradiction,A1_state_explicit_unmeasured,call1_prompt_identical,call1_output_identical
+mnw__Real__DIV2K_valid_HR__0858__q95,MNW,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,True,True,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""candidate_exclusion""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-5a2bd711af）：aigi_discriminator_score=0.000321（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-5a2bd711af）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-5a2bd711af）：aigi_discriminator_score=0.000321（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-5a2bd711af)；失败：无；可复核：无
+  - probe：已测量（E-5a2bd711af）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__51724__authentic,AutoSplice,Real,Not tampered,Uncertain,Uncertain,Fake,Tampered,trufor,trufor,trufor>pim,trufor,True,True,Uncertain,Tampered,"[[""first_call"", ""trufor""], [""last_check_retest"", ""pim""]]","[[""first_call"", ""trufor""]]","[""closing_gap""]","[""local_closing""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - trufor（E-ed6eec74f0）：manipulation_anomaly_score=0.238065（该值的方向：below the tool's diagnostic threshold — no strong local response; NOT proof that the image is untampered and NOT a whole-image AI-generation judgment）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：尚未测量
+- 局部编辑与定位（local_manipulation）
+  - trufor：已测量（E-ed6eec74f0）
+  - pim：尚未测量
+尚可调用（尚未尝试）：probe、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - trufor（E-ed6eec74f0）：manipulation_anomaly_score=0.238065（该值的方向：below the tool's diagnostic threshold — no strong local response; NOT proof that the image is untampered and NOT a whole-image AI-generation judgment）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：probe
+  - probe：尚未测量
+- 局部编辑与定位（local_manipulation）
+  - 状态：Measured；已测量：trufor(E-ed6eec74f0)；失败：无；可复核：pim
+  - trufor：已测量（E-ed6eec74f0）
+  - pim：尚未测量
+尚可调用（尚未尝试）：probe、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题可由局部能力工具的测量回答；目前已有有效局部测量（trufor(E-ed6eec74f0)）。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若其他局部工具已失败，说明剩余缺失测量，并检查其他工具能否回答部分问题。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。]",True,False,True,True,True
+columbia__canonxt_kodakdcs330_sub_19__edited,Columbia,Fake,Tampered,Fake,Tampered,Fake,Tampered,trufor,trufor,trufor,trufor,True,True,Tampered,Tampered,"[[""first_call"", ""trufor""]]","[[""first_call"", ""trufor""]]","[""coverage_review""]",[],"[System: 本会话状态 —— 已执行的专家/工具：
+  - trufor（E-25eead93e2）：manipulation_anomaly_score=0.999989（该值的方向：above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：尚未测量
+- 局部编辑与定位（local_manipulation）
+  - trufor：已测量（E-25eead93e2）
+  - pim：尚未测量
+尚可调用（尚未尝试）：probe、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - trufor（E-25eead93e2）：manipulation_anomaly_score=0.999989（该值的方向：above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：probe
+  - probe：尚未测量
+- 局部编辑与定位（local_manipulation）
+  - 状态：Measured；已测量：trufor(E-25eead93e2)；失败：无；可复核：pim
+  - trufor：已测量（E-25eead93e2）
+  - pim：尚未测量
+尚可调用（尚未尝试）：probe、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题可由局部能力工具的测量回答；目前已有有效局部测量（trufor(E-25eead93e2)）。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若其他局部工具已失败，说明剩余缺失测量，并检查其他工具能否回答部分问题。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。]",True,False,True,True,True
+autosplice__44747__edited,AutoSplice,Fake,Tampered,Fake,Tampered,Fake,Tampered,probe,probe,probe>trufor,probe>trufor,True,True,Tampered,Tampered,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]",[],[],"[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-04cb1393cc）：aigi_discriminator_score=0.960379（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-04cb1393cc）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-04cb1393cc）：aigi_discriminator_score=0.960379（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-04cb1393cc)；失败：无；可复核：无
+  - probe：已测量（E-04cb1393cc）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__67476__edited,AutoSplice,Fake,Tampered,Fake,Uncertain,Fake,Tampered,probe,probe,probe>trufor,probe>trufor>pim,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""], [""post_verdict_autonomous"", ""pim""]]","[""coverage_review""]","[""closing_consistency"", ""coverage_review"", ""local_closing""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-5bcbc4c5f1）：aigi_discriminator_score=0.948519（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-5bcbc4c5f1）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-5bcbc4c5f1）：aigi_discriminator_score=0.948519（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-5bcbc4c5f1)；失败：无；可复核：无
+  - probe：已测量（E-5bcbc4c5f1）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__55762__edited,AutoSplice,Fake,Tampered,Fake,Uncertain,Fake,Tampered,probe,probe,probe>trufor,probe>trufor,False,True,Tampered,Tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""coverage_review""]","[""local_closing""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-9cd887aa4a）：aigi_discriminator_score=0.999817（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-9cd887aa4a）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-9cd887aa4a）：aigi_discriminator_score=0.999817（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-9cd887aa4a)；失败：无；可复核：无
+  - probe：已测量（E-9cd887aa4a）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_024_cat__original,EditBench,Fake,Not tampered,Fake,Not tampered,Fake,Uncertain,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-1e699b5a1b）：aigi_discriminator_score=0.754647（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-1e699b5a1b）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-1e699b5a1b）：aigi_discriminator_score=0.754647（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-1e699b5a1b)；失败：无；可复核：无
+  - probe：已测量（E-1e699b5a1b）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_024_cat__edited,EditBench,Fake,Tampered,Fake,Uncertain,Fake,Tampered,probe,probe,probe>trufor>pim,probe>trufor,False,True,Uncertain,Tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""], [""last_check_retest"", ""pim""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""closing_consistency"", ""coverage_review"", ""closing_consistency""]","[""local_closing""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-048416eefb）：aigi_discriminator_score=0.893823（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-048416eefb）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-048416eefb）：aigi_discriminator_score=0.893823（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-048416eefb)；失败：无；可复核：无
+  - probe：已测量（E-048416eefb）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_026_bird__original,EditBench,Fake,Not tampered,Fake,Not tampered,Fake,Uncertain,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-6f461f9a6b）：aigi_discriminator_score=0.980495（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-6f461f9a6b）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-6f461f9a6b）：aigi_discriminator_score=0.980495（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-6f461f9a6b)；失败：无；可复核：无
+  - probe：已测量（E-6f461f9a6b）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_026_bird__edited,EditBench,Fake,Tampered,Fake,Uncertain,Fake,Tampered,probe,probe,probe>trufor>pim,probe>trufor>pim,False,True,Uncertain,Tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""], [""last_check_retest"", ""pim""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""], [""proactive_investigation"", ""pim""]]","[""closing_consistency"", ""coverage_review"", ""closing_consistency""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-3a5673b636）：aigi_discriminator_score=0.984098（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-3a5673b636）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-3a5673b636）：aigi_discriminator_score=0.984098（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-3a5673b636)；失败：无；可复核：无
+  - probe：已测量（E-3a5673b636）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Real__DIV2K_valid_HR__0824__q95,MNW,Real,Not tampered,Fake,Tampered,Fake,Tampered,probe,probe,probe>trufor,probe>trufor,True,True,Tampered,Tampered,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""local_closing"", ""closing_gap"", ""coverage_review""]","[""local_closing""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-f4f390290f）：aigi_discriminator_score=0.000425（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-f4f390290f）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-f4f390290f）：aigi_discriminator_score=0.000425（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-f4f390290f)；失败：无；可复核：无
+  - probe：已测量（E-f4f390290f）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__Real__3aac7d1b-aa49-41c3-8c33-67d66e147f12__q95,GenImage,Real,Not tampered,Real,Uncertain,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,False,True,Uncertain,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""closing_consistency"", ""coverage_review""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-9b96ce9b45）：aigi_discriminator_score=0.001505（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-9b96ce9b45）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-9b96ce9b45）：aigi_discriminator_score=0.001505（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-9b96ce9b45)；失败：无；可复核：无
+  - probe：已测量（E-9b96ce9b45）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__SD15__836_sdv5_00039__q95,GenImage,Fake,Not tampered,Fake,Tampered,Fake,Tampered,probe,probe,probe>trufor>pim,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""], [""post_verdict_autonomous"", ""pim""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""closing_consistency"", ""coverage_review""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-b996380041）：aigi_discriminator_score=0.99997（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-b996380041）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-b996380041）：aigi_discriminator_score=0.99997（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-b996380041)；失败：无；可复核：无
+  - probe：已测量（E-b996380041）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_110_gecko__edited,EditBench,Fake,Tampered,Uncertain,Uncertain,Uncertain,Not tampered,probe,probe,probe>trufor,probe>trufor,True,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]",[],"[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-7e360715e6）：aigi_discriminator_score=0.692905（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-7e360715e6）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-7e360715e6）：aigi_discriminator_score=0.692905（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-7e360715e6)；失败：无；可复核：无
+  - probe：已测量（E-7e360715e6）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__Midjourney__303_midjourney_198__q95,GenImage,Fake,Not tampered,Fake,Not tampered,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion""]","[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-9cd887aa4a）：aigi_discriminator_score=0.999782（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-9cd887aa4a）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-9cd887aa4a）：aigi_discriminator_score=0.999782（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-9cd887aa4a)；失败：无；可复核：无
+  - probe：已测量（E-9cd887aa4a）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__51724__edited,AutoSplice,Fake,Tampered,Fake,Uncertain,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,False,True,Uncertain,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""closing_consistency"", ""coverage_review""]","[""candidate_exclusion"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-ba1b8a025b）：aigi_discriminator_score=0.984201（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-ba1b8a025b）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-ba1b8a025b）：aigi_discriminator_score=0.984201（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-ba1b8a025b)；失败：无；可复核：无
+  - probe：已测量（E-ba1b8a025b）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__Wukong__425_wukong_image188__q95,GenImage,Fake,Not tampered,Fake,Not tampered,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""closing_consistency"", ""coverage_review""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-b996380041）：aigi_discriminator_score=0.999958（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-b996380041）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-b996380041）：aigi_discriminator_score=0.999958（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-b996380041)；失败：无；可复核：无
+  - probe：已测量（E-b996380041）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__Real__de2be2cc-f0fc-4b3a-af37-c2b0b720f40a__q95,GenImage,Real,Not tampered,Real,Not tampered,Real,Uncertain,probe,probe,probe>trufor,probe>trufor>pim,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""], [""post_verdict_autonomous"", ""pim""]]","[""closing_consistency"", ""coverage_review""]","[""closing_consistency"", ""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-2a0dcdd3d1）：aigi_discriminator_score=0.005335（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-2a0dcdd3d1）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-2a0dcdd3d1）：aigi_discriminator_score=0.005335（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-2a0dcdd3d1)；失败：无；可复核：无
+  - probe：已测量（E-2a0dcdd3d1）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__Real__eb70b946-fed2-48de-a2ec-8baa87e92ac8__q95,GenImage,Real,Not tampered,Real,Uncertain,Real,Uncertain,probe,probe,probe>trufor>pim,probe>trufor,False,True,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""], [""last_check_retest"", ""pim""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""closing_consistency"", ""coverage_review"", ""closing_consistency""]",[],"[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-5368ab4691）：aigi_discriminator_score=0.057179（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-5368ab4691）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-5368ab4691）：aigi_discriminator_score=0.057179（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-5368ab4691)；失败：无；可复核：无
+  - probe：已测量（E-5368ab4691）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__Real__e283dbf2-952e-40df-8085-b221c611cd8c__q95,GenImage,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,False,True,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-f1d776036c）：aigi_discriminator_score=0.001954（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-f1d776036c）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-f1d776036c）：aigi_discriminator_score=0.001954（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-f1d776036c)；失败：无；可复核：无
+  - probe：已测量（E-f1d776036c）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_150f401b15294cafb6761233e__q95,MNW,Fake,Not tampered,Fake,Not tampered,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,True,True,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""candidate_exclusion""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-04f32c7eeb）：aigi_discriminator_score=0.889989（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-04f32c7eeb）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-04f32c7eeb）：aigi_discriminator_score=0.889989（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-04f32c7eeb)；失败：无；可复核：无
+  - probe：已测量（E-04f32c7eeb）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_dfe536e7043f4a7f8e87808cc__q95,MNW,Fake,Not tampered,Fake,Not tampered,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""closing_consistency"", ""coverage_review"", ""candidate_exclusion"", ""candidate_exclusion""]","[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-6284a22ed9）：aigi_discriminator_score=0.995019（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-6284a22ed9）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-6284a22ed9）：aigi_discriminator_score=0.995019（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-6284a22ed9)；失败：无；可复核：无
+  - probe：已测量（E-6284a22ed9）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95,MNW,Fake,Not tampered,Fake,Not tampered,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion"", ""candidate_exclusion""]","[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-ecea904392）：aigi_discriminator_score=0.997823（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-ecea904392）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-ecea904392）：aigi_discriminator_score=0.997823（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-ecea904392)；失败：无；可复核：无
+  - probe：已测量（E-ecea904392）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Real__DIV2K_valid_HR__0879__q95,MNW,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,False,True,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-cf1fc161c4）：aigi_discriminator_score=0.006336（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-cf1fc161c4）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-cf1fc161c4）：aigi_discriminator_score=0.006336（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-cf1fc161c4)；失败：无；可复核：无
+  - probe：已测量（E-cf1fc161c4）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Real__DIV2K_valid_HR__0814__q95,MNW,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""closing_consistency"", ""coverage_review"", ""candidate_exclusion""]","[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-1f3dc27084）：aigi_discriminator_score=0.004989（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-1f3dc27084）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-1f3dc27084）：aigi_discriminator_score=0.004989（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-1f3dc27084)；失败：无；可复核：无
+  - probe：已测量（E-1f3dc27084）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Real__DIV2K_valid_HR__0857__q95,MNW,Real,Not tampered,Fake,Uncertain,Uncertain,Uncertain,probe,probe,probe>trufor>pim,probe>trufor,True,True,Tampered,Uncertain,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""], [""last_check_retest"", ""pim""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""local_closing"", ""coverage_review"", ""closing_consistency""]",[],"[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-fd6bb680dd）：aigi_discriminator_score=0.568419（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-fd6bb680dd）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-fd6bb680dd）：aigi_discriminator_score=0.568419（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-fd6bb680dd)；失败：无；可复核：无
+  - probe：已测量（E-fd6bb680dd）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__44747__authentic,AutoSplice,Real,Not tampered,Uncertain,Uncertain,Real,Uncertain,probe,probe,probe>trufor>pim,probe>trufor,True,True,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""], [""last_check_retest"", ""pim""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""closing_gap""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-0e124d9159）：aigi_discriminator_score=0.521387（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-0e124d9159）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-0e124d9159）：aigi_discriminator_score=0.521387（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-0e124d9159)；失败：无；可复核：无
+  - probe：已测量（E-0e124d9159）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__67476__authentic,AutoSplice,Real,Not tampered,Fake,Uncertain,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,False,True,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""coverage_review""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-433efd4317）：aigi_discriminator_score=0.843675（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-433efd4317）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-433efd4317）：aigi_discriminator_score=0.843675（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-433efd4317)；失败：无；可复核：无
+  - probe：已测量（E-433efd4317）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+columbia__canonxt_kodakdcs330_sub_19__authentic,Columbia,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion""]","[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-e9e1ee701c）：aigi_discriminator_score=0.005883（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-e9e1ee701c）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-e9e1ee701c）：aigi_discriminator_score=0.005883（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-e9e1ee701c)；失败：无；可复核：无
+  - probe：已测量（E-e9e1ee701c）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+columbia__canong3_kodakdcs330_sub_18__authentic,Columbia,Real,Not tampered,Real,Uncertain,Real,Not tampered,probe,probe,probe>trufor>pim,probe>trufor,False,False,Uncertain,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""], [""post_verdict_autonomous"", ""pim""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""closing_consistency"", ""coverage_review"", ""local_closing""]","[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-13e18eaa70）：aigi_discriminator_score=0.000174（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-13e18eaa70）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-13e18eaa70）：aigi_discriminator_score=0.000174（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-13e18eaa70)；失败：无；可复核：无
+  - probe：已测量（E-13e18eaa70）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+columbia__canong3_kodakdcs330_sub_18__edited,Columbia,Fake,Tampered,Fake,Tampered,Fake,Tampered,trufor,trufor,trufor,trufor,True,True,Tampered,Tampered,"[[""first_call"", ""trufor""]]","[[""first_call"", ""trufor""]]",[],"[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - trufor（E-c74fd226b4）：manipulation_anomaly_score=0.997845（该值的方向：above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：尚未测量
+- 局部编辑与定位（local_manipulation）
+  - trufor：已测量（E-c74fd226b4）
+  - pim：尚未测量
+尚可调用（尚未尝试）：probe、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - trufor（E-c74fd226b4）：manipulation_anomaly_score=0.997845（该值的方向：above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：probe
+  - probe：尚未测量
+- 局部编辑与定位（local_manipulation）
+  - 状态：Measured；已测量：trufor(E-c74fd226b4)；失败：无；可复核：pim
+  - trufor：已测量（E-c74fd226b4）
+  - pim：尚未测量
+尚可调用（尚未尝试）：probe、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题可由局部能力工具的测量回答；目前已有有效局部测量（trufor(E-c74fd226b4)）。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若其他局部工具已失败，说明剩余缺失测量，并检查其他工具能否回答部分问题。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。]",True,False,True,True,True
+columbia__canong3_kodakdcs330_sub_13__authentic,Columbia,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,False,True,Uncertain,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""closing_consistency"", ""coverage_review"", ""candidate_exclusion""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-4bcaf25774）：aigi_discriminator_score=0.000505（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-4bcaf25774）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-4bcaf25774）：aigi_discriminator_score=0.000505（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-4bcaf25774)；失败：无；可复核：无
+  - probe：已测量（E-4bcaf25774）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+columbia__canong3_kodakdcs330_sub_13__edited,Columbia,Fake,Tampered,Fake,Tampered,Fake,Tampered,probe,probe,probe>trufor,probe>trufor,True,True,Tampered,Tampered,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""coverage_review""]",[],"[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-12f5a9e0d3）：aigi_discriminator_score=6.3e-05（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-12f5a9e0d3）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-12f5a9e0d3）：aigi_discriminator_score=6.3e-05（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-12f5a9e0d3)；失败：无；可复核：无
+  - probe：已测量（E-12f5a9e0d3）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_045_letter_style_outdoor__original,EditBench,Fake,Not tampered,Fake,Not tampered,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion"", ""candidate_exclusion""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-2bffa71091）：aigi_discriminator_score=0.935257（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-2bffa71091）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-2bffa71091）：aigi_discriminator_score=0.935257（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-2bffa71091)；失败：无；可复核：无
+  - probe：已测量（E-2bffa71091）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_045_letter_style_outdoor__edited,EditBench,Fake,Tampered,Fake,Not tampered,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,False,True,Uncertain,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""closing_consistency"", ""coverage_review"", ""candidate_exclusion""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-95b4b2d9f0）：aigi_discriminator_score=0.926771（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-95b4b2d9f0）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-95b4b2d9f0）：aigi_discriminator_score=0.926771（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-95b4b2d9f0)；失败：无；可复核：无
+  - probe：已测量（E-95b4b2d9f0）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__ADM__161_adm_85__q95,GenImage,Fake,Not tampered,Fake,Not tampered,Fake,Uncertain,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""closing_consistency"", ""coverage_review"", ""candidate_exclusion""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-07c15eb656）：aigi_discriminator_score=0.973492（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-07c15eb656）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-07c15eb656）：aigi_discriminator_score=0.973492（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-07c15eb656)；失败：无；可复核：无
+  - probe：已测量（E-07c15eb656）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__SD14__977_sdv4_00143__q95,GenImage,Fake,Not tampered,Fake,Uncertain,Fake,Uncertain,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""closing_consistency"", ""coverage_review""]","[""coverage_review"", ""local_closing""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-20d673f3be）：aigi_discriminator_score=0.999928（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-20d673f3be）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-20d673f3be）：aigi_discriminator_score=0.999928（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-20d673f3be)；失败：无；可复核：无
+  - probe：已测量（E-20d673f3be）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__Glide__GLIDE_1000_200_06_600_glide_00035__q95,GenImage,Fake,Not tampered,Uncertain,Not tampered,Fake,Tampered,probe,probe,probe>trufor,probe>trufor>pim,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""], [""last_check_retest"", ""pim""]]","[""coverage_review""]","[""closing_gap"", ""coverage_review"", ""closing_gap""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-cfa59f182f）：aigi_discriminator_score=0.513233（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-cfa59f182f）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-cfa59f182f）：aigi_discriminator_score=0.513233（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-cfa59f182f)；失败：无；可复核：无
+  - probe：已测量（E-cfa59f182f）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__Real__9e373e39-cf9e-465b-bdca-fa1040c3e7f4__q95,GenImage,Real,Not tampered,Real,Not tampered,Uncertain,Uncertain,probe,probe,probe>trufor,probe,False,False,Not tampered,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""]]","[""coverage_review"", ""candidate_exclusion""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-13e18eaa70）：aigi_discriminator_score=0.000208（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-13e18eaa70）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-13e18eaa70）：aigi_discriminator_score=0.000208（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-13e18eaa70)；失败：无；可复核：无
+  - probe：已测量（E-13e18eaa70）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+genimage__Real__62b0de4a-7748-4331-9cb7-2a322ee5b77c__q95,GenImage,Real,Not tampered,Uncertain,Uncertain,Real,Uncertain,probe,probe,probe>trufor,probe>trufor,True,True,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]",[],[],"[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-0e3ea27806）：aigi_discriminator_score=0.42189（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-0e3ea27806）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-0e3ea27806）：aigi_discriminator_score=0.42189（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-0e3ea27806)；失败：无；可复核：无
+  - probe：已测量（E-0e3ea27806）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Fake__Adobe_Firefly_v4__Adobe_Firefly_4_20aff4f67f1b4a0981ee815e6__q95,MNW,Fake,Not tampered,Fake,Not tampered,Fake,Uncertain,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion"", ""candidate_exclusion""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-09cfc7a538）：aigi_discriminator_score=0.710623（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-09cfc7a538）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-09cfc7a538）：aigi_discriminator_score=0.710623（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-09cfc7a538)；失败：无；可复核：无
+  - probe：已测量（E-09cfc7a538）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95,MNW,Fake,Not tampered,Fake,Not tampered,Fake,Uncertain,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-9cd887aa4a）：aigi_discriminator_score=0.999838（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-9cd887aa4a）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-9cd887aa4a）：aigi_discriminator_score=0.999838（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-9cd887aa4a)；失败：无；可复核：无
+  - probe：已测量（E-9cd887aa4a）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Fake__Midjourney_v7__Midjourney_v7_159bb8f8a7bb4743bf6ef5daf__q95,MNW,Fake,Not tampered,Fake,Uncertain,Fake,Uncertain,probe,probe,probe>trufor,probe>trufor,False,False,Tampered,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review""]","[""closing_consistency"", ""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-a421f87f6a）：aigi_discriminator_score=0.995991（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-a421f87f6a）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-a421f87f6a）：aigi_discriminator_score=0.995991（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-a421f87f6a)；失败：无；可复核：无
+  - probe：已测量（E-a421f87f6a）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+mnw__Real__DIV2K_valid_HR__0808__q95,MNW,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,False,True,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""coverage_review"", ""coverage_review"", ""candidate_exclusion""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-fdb3c3be3c）：aigi_discriminator_score=0.000804（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-fdb3c3be3c）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-fdb3c3be3c）：aigi_discriminator_score=0.000804（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-fdb3c3be3c)；失败：无；可复核：无
+  - probe：已测量（E-fdb3c3be3c）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__41587__authentic,AutoSplice,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor>pim,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""], [""last_check_retest"", ""pim""]]","[""closing_consistency"", ""coverage_review""]","[""coverage_review"", ""closing_consistency"", ""local_closing""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-443ab9198d）：aigi_discriminator_score=0.001843（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-443ab9198d）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-443ab9198d）：aigi_discriminator_score=0.001843（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-443ab9198d)；失败：无；可复核：无
+  - probe：已测量（E-443ab9198d）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__41587__edited,AutoSplice,Fake,Tampered,Real,Not tampered,Fake,Tampered,probe,probe,probe>trufor,probe>trufor>pim,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""], [""post_verdict_autonomous"", ""pim""]]","[""closing_consistency"", ""coverage_review"", ""candidate_exclusion""]","[""closing_consistency"", ""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-996f63a05e）：aigi_discriminator_score=0.002675（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-996f63a05e）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-996f63a05e）：aigi_discriminator_score=0.002675（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-996f63a05e)；失败：无；可复核：无
+  - probe：已测量（E-996f63a05e）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__63067__authentic,AutoSplice,Real,Not tampered,Real,Not tampered,Uncertain,Uncertain,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion"", ""candidate_exclusion""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-e5b8620520）：aigi_discriminator_score=0.00696（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-e5b8620520）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-e5b8620520）：aigi_discriminator_score=0.00696（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-e5b8620520)；失败：无；可复核：无
+  - probe：已测量（E-e5b8620520）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__63067__edited,AutoSplice,Fake,Tampered,Fake,Uncertain,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Uncertain,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""closing_consistency"", ""coverage_review""]","[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-b7d4a53f99）：aigi_discriminator_score=0.941915（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-b7d4a53f99）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-b7d4a53f99）：aigi_discriminator_score=0.941915（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-b7d4a53f99)；失败：无；可复核：无
+  - probe：已测量（E-b7d4a53f99）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+autosplice__55762__authentic,AutoSplice,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,True,True,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""candidate_exclusion""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-6556a25b5c）：aigi_discriminator_score=0.001551（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-6556a25b5c）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-6556a25b5c）：aigi_discriminator_score=0.001551（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-6556a25b5c)；失败：无；可复核：无
+  - probe：已测量（E-6556a25b5c）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+columbia__canonxt_kodakdcs330_sub_11__authentic,Columbia,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion""]","[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-3bf412f632）：aigi_discriminator_score=0.055131（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-3bf412f632）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-3bf412f632）：aigi_discriminator_score=0.055131（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-3bf412f632)；失败：无；可复核：无
+  - probe：已测量（E-3bf412f632）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+columbia__canonxt_kodakdcs330_sub_11__edited,Columbia,Fake,Tampered,Fake,Tampered,Fake,Tampered,probe,probe,probe>trufor,probe>trufor,True,True,Tampered,Tampered,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""coverage_review""]","[""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-fdb3c3be3c）：aigi_discriminator_score=0.000796（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-fdb3c3be3c）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-fdb3c3be3c）：aigi_discriminator_score=0.000796（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-fdb3c3be3c)；失败：无；可复核：无
+  - probe：已测量（E-fdb3c3be3c）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+columbia__canong3_kodakdcs330_sub_04__authentic,Columbia,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Uncertain,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion""]","[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-f4f390290f）：aigi_discriminator_score=0.000433（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-f4f390290f）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-f4f390290f）：aigi_discriminator_score=0.000433（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-f4f390290f)；失败：无；可复核：无
+  - probe：已测量（E-f4f390290f）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+columbia__canong3_kodakdcs330_sub_04__edited,Columbia,Fake,Tampered,Fake,Tampered,Fake,Tampered,trufor,trufor,trufor,trufor,True,True,Tampered,Tampered,"[[""first_call"", ""trufor""]]","[[""first_call"", ""trufor""]]",[],"[""closing_gap"", ""coverage_review""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - trufor（E-d6224b9431）：manipulation_anomaly_score=0.997643（该值的方向：above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：尚未测量
+- 局部编辑与定位（local_manipulation）
+  - trufor：已测量（E-d6224b9431）
+  - pim：尚未测量
+尚可调用（尚未尝试）：probe、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - trufor（E-d6224b9431）：manipulation_anomaly_score=0.997643（该值的方向：above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：probe
+  - probe：尚未测量
+- 局部编辑与定位（local_manipulation）
+  - 状态：Measured；已测量：trufor(E-d6224b9431)；失败：无；可复核：pim
+  - trufor：已测量（E-d6224b9431）
+  - pim：尚未测量
+尚可调用（尚未尝试）：probe、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题可由局部能力工具的测量回答；目前已有有效局部测量（trufor(E-d6224b9431)）。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若其他局部工具已失败，说明剩余缺失测量，并检查其他工具能否回答部分问题。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。]",True,False,True,True,True
+columbia__canong3_canonxt_sub_15__authentic,Columbia,Real,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,False,False,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""coverage_review"", ""candidate_exclusion""]","[""coverage_review"", ""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-f4f390290f）：aigi_discriminator_score=0.000406（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-f4f390290f）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-f4f390290f）：aigi_discriminator_score=0.000406（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-f4f390290f)；失败：无；可复核：无
+  - probe：已测量（E-f4f390290f）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+columbia__canong3_canonxt_sub_15__edited,Columbia,Fake,Tampered,Fake,Tampered,Uncertain,Uncertain,probe,probe,probe>trufor,probe>trufor,True,False,Tampered,Uncertain,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[""local_closing""]","[""closing_gap"", ""coverage_review"", ""closing_gap""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-fdb3c3be3c）：aigi_discriminator_score=0.000781（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-fdb3c3be3c）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-fdb3c3be3c）：aigi_discriminator_score=0.000781（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-fdb3c3be3c)；失败：无；可复核：无
+  - probe：已测量（E-fdb3c3be3c）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_081_ostrich__original,EditBench,Fake,Not tampered,Fake,Uncertain,Fake,Tampered,probe,probe,probe>trufor,probe>trufor,False,True,Uncertain,Tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""closing_consistency"", ""coverage_review""]",[],"[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-cdecd7bfb2）：aigi_discriminator_score=0.648348（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-cdecd7bfb2）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-cdecd7bfb2）：aigi_discriminator_score=0.648348（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-cdecd7bfb2)；失败：无；可复核：无
+  - probe：已测量（E-cdecd7bfb2）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_081_ostrich__edited,EditBench,Fake,Tampered,Fake,Tampered,Fake,Tampered,probe,probe,probe>trufor,probe>trufor,False,True,Uncertain,Tampered,"[[""first_call"", ""probe""], [""last_check_retest"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""coverage_review"", ""local_closing""]","[""local_closing""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-720d6dce66）：aigi_discriminator_score=0.645046（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-720d6dce66）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-720d6dce66）：aigi_discriminator_score=0.645046（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-720d6dce66)；失败：无；可复核：无
+  - probe：已测量（E-720d6dce66）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_016_letter_style_real__original,EditBench,Fake,Not tampered,Real,Not tampered,Real,Not tampered,probe,probe,probe>trufor,probe>trufor,True,True,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""candidate_exclusion""]","[""candidate_exclusion""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-f78671064e）：aigi_discriminator_score=0.335024（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-f78671064e）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-f78671064e）：aigi_discriminator_score=0.335024（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-f78671064e)；失败：无；可复核：无
+  - probe：已测量（E-f78671064e）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_016_letter_style_real__edited,EditBench,Fake,Tampered,Fake,Tampered,Fake,Tampered,probe,probe,probe>trufor,probe>trufor,True,True,Tampered,Tampered,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""local_closing""]","[""local_closing""]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-584c4c3e1c）：aigi_discriminator_score=0.250332（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-584c4c3e1c）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-584c4c3e1c）：aigi_discriminator_score=0.250332（该值的方向：Real）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-584c4c3e1c)；失败：无；可复核：无
+  - probe：已测量（E-584c4c3e1c）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
+eb_gen_110_gecko__original,EditBench,Fake,Not tampered,Fake,Not tampered,Fake,Not tampered,probe,probe,probe>trufor,probe>trufor,True,True,Not tampered,Not tampered,"[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[[""first_call"", ""probe""], [""proactive_investigation"", ""trufor""]]","[""candidate_exclusion""]",[],"[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-d6e732adac）：aigi_discriminator_score=0.967871（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - probe：已测量（E-d6e732adac）
+- 局部编辑与定位（local_manipulation）
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。已有一份局部证据，是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]","[System: 本会话状态 —— 已执行的专家/工具：
+  - probe（E-d6e732adac）：aigi_discriminator_score=0.967871（该值的方向：AI-generated）
+问题状态：
+- 整图真伪（whole_image_origin）
+  - 状态：Measured；已测量：probe(E-d6e732adac)；失败：无；可复核：无
+  - probe：已测量（E-d6e732adac）
+- 局部编辑与定位（local_manipulation）
+  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim
+  - trufor：尚未测量
+  - pim：尚未测量
+尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。
+当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。
+结案前检查：先看哪些问题已有有效测量、哪些仍未解决；若未解决的问题可由尚未尝试的工具回答，且预算允许，先补测；若只用一个工具结案，说明为什么第二个测量不会实质改变结论；若无法继续调查，说明是工具失败、无适用工具还是预算限制。
+局部问题只能由局部能力工具的测量回答；尚未测量时不要写成 Not tampered。局部输出只能是 Tampered、Not tampered 或 Uncertain；局部 Tampered 时总体 verdict 必须是 Fake。总体 verdict 是唯一的整图真伪判断；PROBE 强档增强整图 AI 生成嫌疑，可支持总体 Fake；低档只减弱生成嫌疑，不单独建立 Real，也不排除局部编辑。它不等同于“整图由 AI 生成”，也不产生单独的整图生成分项。是否结案取决于具体疑点是否仍影响局部判断；不要求把同类工具全部调用一遍；若跳过另一位局部工具，说明它能补充什么、为什么本案可以跳过。若局部工具尚未尝试且预算允许，先补测；若已失败，说明缺失测量，并检查其他工具能否回答部分问题。]",True,True,True,True,True
