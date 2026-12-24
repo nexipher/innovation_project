@@ -59,16 +59,38 @@
     "rounds_old": 3042,
     "rounds_new": 3042,
     "keys_equal": true,
-    "changed_rounds_n": 16,
-    "changed_sessions_n": 9,
+    "changed_rounds_n": 22,
+    "changed_sessions_n": 13,
     "removed_code_counts": {
-      "misattributed_value": 15,
-      "misattributed_field": 2
+      "misattributed_field": 8,
+      "misattributed_value": 15
     },
     "added_code_counts": {
       "region_citation": 1
     },
     "changed_rounds": [
+      {
+        "trace_path": "sft_data/base200_20261130_autonomous/traces/forensic_sft_session_20261130_144718_f521f8df-6288-4b81-9a7a-37f84ed44f2b.json",
+        "turn_index": 7,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_field"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/base200_20261130_fixed_dual/traces/forensic_sft_session_20261130_173536_53560_0.json",
+        "turn_index": 7,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_field"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "issues"
+      },
       {
         "trace_path": "sft_data/deep_base_14127_20261212/batch2/traces/forensic_sft_session_20261212_212151_eb_gen_016_letter_style_real__original.json",
         "turn_index": 15,
@@ -152,6 +174,50 @@
         "set": "special_history",
         "removed_codes": [
           "misattributed_value"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/final_validation_budget_14169_20261222/stage2_16/A0/traces/forensic_sft_session_20261222_101515_51724.json",
+        "turn_index": 17,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_field"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/final_validation_budget_14169_20261222/stage2_16/A0/traces/forensic_sft_session_20261222_101515_51724.json",
+        "turn_index": 20,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_field"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/final_validation_budget_14169_20261222/stage2_16/A1/traces/forensic_sft_session_20261222_103505_51724.json",
+        "turn_index": 17,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_field"
+        ],
+        "added_codes": [],
+        "old_status": "issues",
+        "new_status": "pass"
+      },
+      {
+        "trace_path": "sft_data/final_validation_budget_14169_20261222/stage2_16/A1/traces/forensic_sft_session_20261222_103505_51724.json",
+        "turn_index": 20,
+        "set": "special_history",
+        "removed_codes": [
+          "misattributed_field"
         ],
         "added_codes": [],
         "old_status": "issues",
@@ -258,8 +324,8 @@
     "new_summary_extended": {
       "sessions_n": 1340,
       "rounds_n": 3042,
-      "valid_rounds_pass_n": 2510,
-      "rounds_with_any_objective_issue_n": 532,
+      "valid_rounds_pass_n": 2515,
+      "rounds_with_any_objective_issue_n": 527,
       "rounds_with_new_detection_n": 8
     },
     "errors_n": 0
@@ -325,7 +391,8 @@
           "local_f1": 0.3333,
           "local_tp": 2,
           "local_fp": 2,
-          "local_fn": 0,
+          "local_fn": 6,
+          "local_explicit_wrong_n": 0,
           "local_tn": 4,
           "local_uncertain": 8,
           "local_abstain_rate": 0.5,
@@ -370,7 +437,8 @@
           "local_f1": 0.3333,
           "local_tp": 2,
           "local_fp": 2,
-          "local_fn": 0,
+          "local_fn": 6,
+          "local_explicit_wrong_n": 0,
           "local_tn": 4,
           "local_uncertain": 8,
           "local_abstain_rate": 0.5,
@@ -415,7 +483,7 @@
           "denominator": "all sessions in the evaluated set",
           "raw": "model-submitted parseable labels; validation-failed verdicts stay visible under raw only",
           "valid": "only system-accepted verdicts can be correct; active Uncertain is abstention; rejected/format/runtime are system failures in the denominator",
-          "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit",
+          "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit; loc_hit = bbox IoU >= 0.1 (existing metric)",
           "report_failure": "accepted verdict with synthesis failure keeps detection metrics and is counted separately"
         }
       },
@@ -449,6 +517,7 @@
           "local_tp": 6,
           "local_fp": 3,
           "local_fn": 2,
+          "local_explicit_wrong_n": 0,
           "local_tn": 3,
           "local_uncertain": 2,
           "local_abstain_rate": 0.125,
@@ -494,6 +563,7 @@
           "local_tp": 6,
           "local_fp": 3,
           "local_fn": 2,
+          "local_explicit_wrong_n": 0,
           "local_tn": 3,
           "local_uncertain": 2,
           "local_abstain_rate": 0.125,
@@ -537,7 +607,7 @@
           "denominator": "all sessions in the evaluated set",
           "raw": "model-submitted parseable labels; validation-failed verdicts stay visible under raw only",
           "valid": "only system-accepted verdicts can be correct; active Uncertain is abstention; rejected/format/runtime are system failures in the denominator",
-          "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit",
+          "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit; loc_hit = bbox IoU >= 0.1 (existing metric)",
           "report_failure": "accepted verdict with synthesis failure keeps detection metrics and is counted separately"
         }
       },
@@ -570,7 +640,8 @@
           "local_f1": 0.4,
           "local_tp": 3,
           "local_fp": 4,
-          "local_fn": 2,
+          "local_fn": 5,
+          "local_explicit_wrong_n": 0,
           "local_tn": 0,
           "local_uncertain": 7,
           "local_abstain_rate": 0.4375,
@@ -615,7 +686,8 @@
           "local_f1": 0.4286,
           "local_tp": 3,
           "local_fp": 3,
-          "local_fn": 2,
+          "local_fn": 5,
+          "local_explicit_wrong_n": 0,
           "local_tn": 0,
           "local_uncertain": 7,
           "local_abstain_rate": 0.4375,
@@ -663,7 +735,7 @@
           "denominator": "all sessions in the evaluated set",
           "raw": "model-submitted parseable labels; validation-failed verdicts stay visible under raw only",
           "valid": "only system-accepted verdicts can be correct; active Uncertain is abstention; rejected/format/runtime are system failures in the denominator",
-          "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit",
+          "localization": "edited images denominator; missing/failed localization contributes zero IoU and no hit; loc_hit = bbox IoU >= 0.1 (existing metric)",
           "report_failure": "accepted verdict with synthesis failure keeps detection metrics and is counted separately"
         }
       },

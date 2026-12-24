@@ -2537,6 +2537,16 @@ def _number_field_role(clause: str, match) -> Optional[str]:
                 if best_pre is None or key < best_pre[0]:
                     best_pre = (key, role)
             elif m.start() >= n_end:
+                between = sub[n_end:m.start()]
+                if role == "threshold" and re.search(
+                        r"(?:低于|高于|超过|未达|不足|小于|大于|符合|接近|"
+                        r"below|above|under|over|less\s+than|greater\s+than)",
+                        between, re.I):
+                    # "概率 0.251（低于其诊断阈值 0.5）": the threshold word
+                    # compares the already-measured value; it does not make
+                    # that value a rule threshold (0.5 is handled by the
+                    # threshold-reference check).
+                    continue
                 distance = m.start() - n_end
                 key = (distance, order)
                 if best_post is None or key < best_post[0]:

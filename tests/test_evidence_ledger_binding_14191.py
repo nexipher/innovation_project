@@ -422,3 +422,14 @@ def test_parenthetical_fields_quoted_digits_and_area_percent_context():
     ):
         findings = ledger.findings(text)
         assert not _defects(findings), (text, findings)
+
+
+def test_measured_probability_with_parenthetical_comparison_threshold_is_clean():
+    ledger = _ledger()
+    for text in (
+        "PROBE 工具返回整图 AI 生成类预测概率 0.7546（低于其诊断阈值 0.5），支持图像为真实（Real）。",
+        "TruFor 工具返回局部篡改检测分数 0.3692（低于其诊断阈值 0.5）。",
+        "TruFor c1 响应0.830（符合强候选标准）。",
+    ):
+        findings = ledger.findings(text)
+        assert not _defects(findings), (text, findings)

@@ -49,7 +49,7 @@
   - 核心 556 会话/1382 轮（六优先集合 + §14.188 选中的 16 特殊会话；与扩展 1340 重叠）；
   - 扩展 1340 会话/3042 轮（去重并集）；
   - §14.178–179 的 1111 轮引用记录（394 会话）是扩展集合的子集，按 trace_path+round_index 逐轮核对，不另算独立样本。
-- **旧（§14.189 基线）→ 新（A1-Fix）**：3042 轮中 16 轮/9 会话发生变化：移除 `misattributed_value` 15 次、`misattributed_field` 2 次；**唯一新增为 malformed JSON 样本 026_bird edited 的真实 `region_citation`**（region bbox c1 只有 TruFor 却引用 PIM 证据，同时仍有 structured `evidence_candidate_mismatch`），无新增合法引用误报、无新增 fabricated/阈值误报、无新增 misattributed。核心 556：通过 1190→**1192/1382**，issues 192→190；扩展 1340：通过 2499→**2510/3042**，issues 543→532；新检出仍为 2 会话/2 轮（核心）与 6 会话/8 轮（扩展），全部真实事实矛盾。
+- **旧（§14.189 基线）→ 新（A1-Fix）**：3042 轮中 22 轮/13 会话发生变化：移除 `misattributed_value` 15 次、`misattributed_field` 8 次（含 hotfix 2 的实测值+括号比较阈值 role 误报 6 次）；**唯一新增为 malformed JSON 样本 026_bird edited 的真实 `region_citation`**（region bbox c1 只有 TruFor 却引用 PIM 证据，同时仍有 structured `evidence_candidate_mismatch`），无新增合法引用误报、无新增 fabricated/阈值误报、无新增 misattributed。核心 556：通过 1190→**1192/1382**，issues 192→190；扩展 1340：通过 2499→**2515/3042**，issues 543→527；新检出仍为 2 会话/2 轮（核心）与 6 会话/8 轮（扩展），全部真实事实矛盾。
 - **1111 轮子集**：old→new 仅 2 轮 `misattributed_value` 修复，`issue_to_pass=2`, `pass_to_issue=0`；未新增 threshold / fabricated / misattributed / region 类误报；阈值类旧计数保持（unsupported_rule_threshold 2 不变）。
 - **历史纠正**：57 个历史纠正案例（11 pass_after_correction / 46 failed），19 有 original verdict 的失败案例 0 标签翻转；新实现保留 raw/原裁决与显式拒绝原因（见 `offline_replay_14189/summary.json` 与 `REPORT_14189.md`）。
 - **历史判对与系统校验**：1340 最终存储记录中旧 `final_verdict_validation_failed` 共 1 条（special_history Glide_D0，原标签 Uncertain/Tampered，非已接受）；旧 `evidence_check.failed` 46 条中大量为旧 ledger 误报（如 §14.178 阈值误报），新回放已修复。A2 16 图 024 original 是明确的“原始总体判对但正式校验失败”案例（见下）。
@@ -61,6 +61,11 @@
   - formal valid：overall **10/16 (.625)**，overall system failure 1；local correct 3/16 不变但 local system failure 1；TP3/FP**3**/FN2/TN0，precision .50/recall .375/F1 .4286，unedited FP .375（024 由 raw FP 变为正式系统失败）；loc_hit/IoU 分母仍为 8 张 edited，数值不变。
   - 即 A2 门禁历史指标中 overall 11→10 需更正；local precision/F1/FP/unedited FP 因 024 拒绝需同时标注 raw 与 formal 两版本；正式文本应报告双口径，不能把 024 的 raw Fake 计为有效判对。
 - 原始 60 A0/A1 与跨域80历史记录在旧最终 `verdict_validation_failed` 上为 0；后续 §14.192/§14.193 新跑统一使用 `utils/eval_metrics.py` 双口径。
+
+### 4.4 Hotfix 2：实测值后括号比较阈值的 role 误判（B1 跨域 pilot50 暴露）
+- 发现：B1 `1002b0012ba52394e29a` 原输出 “PROBE 工具返回整图 AI 生成类预测概率 0.251（低于其诊断阈值 0.5）…” 被旧 ledger 判 `misattributed_field`（0.251 raw_metric 被当 threshold），历史旧代码同样存在；导致 B1 pilot50 该样本 extra correction 失败。该问题是 §14.191 区分实测值与规则阈值的必要修复，非策略变更。
+- 修复：`_number_field_role` 忽略紧跟在实测值后、含比较词（低于/高于/…）的括号阈值提示作为该数值的 role；0.5 仍由 `_rule_threshold_reference` 合法阈值处理。新增回归测试覆盖 PROBE/TruFor 概率/分数句与“（符合强候选标准）”。
+- 复验：024 断言不变；历史回放变化扩为 22 轮/13 会话，移除 15 misattributed_value + 8 misattributed_field，唯一新增仍真实 region_citation；扩展通过 2499→**2515/3042**，issues 543→527；1111 轮子集仍仅 2 轮误报修复，无新增误报；B1 1002 原输出/final output defects=[]。A1-Fix 60 与 B1 pilot50 其余49条均无 validated-trigger 路径，不受该修复影响；1002 将用修复版重跑（记录于 §14.193）。
 
 ## 5. 测试与验收
 - 新增 `tests/test_evidence_ledger_binding_14191.py`（16 项：全部 §2.3 场景、024 原句、歧义、裸值、括号/引号/面积回归等）。
