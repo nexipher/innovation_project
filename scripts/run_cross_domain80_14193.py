@@ -17,6 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path("/root/autodl-tmp/innovation_project")
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 B0_ROOT = Path("/root/autodl-tmp/innovation_project_a0_14189")
 EXP = ROOT / "sft_data/deep_a1_validation_fix_14191_20261224"
 OUT_ROOT = EXP / "cross_domain80"
@@ -304,8 +306,17 @@ def main() -> int:
     done = sum(len(_records(OUT_ROOT / a / b["dataset_set"] /
                             b["name"].split("_", 1)[1]))
                for b in BATCHES for a, _, _ in ARMS)
-    progress("complete", done, total, 0, elapsed, "all_pairs_done")
-    return 0 if done == total else 1
+    requested = [b for b in BATCHES
+                 if not args.only_batch or b["name"] == args.only_batch]
+    requested_arms = [a for a in ARMS
+                      if not args.only_arm or a[0] == args.only_arm]
+    expected_requested = sum(b["expected"] for b in requested) * len(
+        requested_arms)
+    note = ("all_pairs_done" if done == total
+            else f"requested_batches_done_{done}_of_{total}")
+    progress(requested[-1]["name"] if requested else "complete",
+             done, total, 0, elapsed, note)
+    return 0 if (done == total or expected_requested > 0) else 1
 
 
 if __name__ == "__main__":
