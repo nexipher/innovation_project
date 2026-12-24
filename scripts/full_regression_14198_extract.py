@@ -53,9 +53,9 @@ VISUAL_REJECT_RE = re.compile(
     r"无明显.{0,8}(?:编辑|拼接|篡改|痕迹|异常)|未见明显.{0,8}(?:痕迹|异常|编辑)|"
     r"自然的|自然结构|符合.{0,8}逻辑|正常人脸|自然场景")
 TOOL_UNAVAIL_RE = re.compile(
-    r"(?:预算|budget).{0,12}(?:不足|耗尽|用完|限制|没有)|"
-    r"(?:无法|不能|不可用|受限).{0,12}(?:调用|使用|获取|执行)|"
-    r"(?:工具|专家).{0,8}(?:不可用|不可调用|未提供|受限)", re.I)
+    r"(?:预算|budget)\s*(?:不足|已?耗尽|用完|不够|受限|不允许|无法|不能|限制)|"
+    r"(?:无法|不能|不允许)\s*(?:调用|请求|使用)\s*(?:工具|专家|pim|trufor|probe)|"
+    r"(?:工具|专家)\s*(?:不可用|不可调用|无法调用|无法使用|受限)", re.I)
 JARGON_RE = re.compile(r"E-[0-9a-f]{6,}|strong_candidate|candidate_id|bbox|"
                        r"region_response|evidence_id|mean_response|reliability|"
                        r"per_source|spatial_relation", re.I)
@@ -602,7 +602,7 @@ def extract_features(arm, sid, entry, trace, sample, md, aux):
     overall_correct = bool(labeled and valid_o == truth_o and valid_o != SYSTEM_FAILURE)
     local_correct = bool(labeled and valid_l == truth_l and valid_l != SYSTEM_FAILURE)
     overall_system_failure = bool(valid_o == SYSTEM_FAILURE)
-    local_system_failure = bool(valid_l == SYSTEM_FAILURE)
+    local_system_failure = bool(mode == "deep" and valid_l == SYSTEM_FAILURE)
     # strong-on-GT adoption image-level flags
     strong_on_gt = [cr for cr in candidate_rows if cr["is_strong_candidate"] and cr["gt_hit_bbox_ge_0.1"]]
     any_strong_on_gt_adopted = any(cr["adopted_as_tampered"] for cr in strong_on_gt)
@@ -769,7 +769,7 @@ def extract_features(arm, sid, entry, trace, sample, md, aux):
         "offline_pim_hit": offline_pim_hit,
         "offline_pim_top1_hit": offline_pim_top1_hit,
         "offline_pim_strong": offline_pim_strong,
-        "offline_pim_max_response": _num(pim_aux.get("max_component_mean_response")),
+        "offline_pim_max_response": _f(pim_aux.get("max_component_mean_response")),
         "offline_tru_hit": offline_tru_hit,
         "offline_tru_top1_hit": offline_tru_top1_hit,
         "offline_tru_strong": offline_tru_strong,
