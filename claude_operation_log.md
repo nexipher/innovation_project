@@ -3736,3 +3736,14 @@
 * **执行结果与验证状态**：024 assertions 全部 true（PROBE 0.7546 不再误归属；TruFor c1 0.830 正确；真实空间错误保留）；历史回放 16 轮/9 会话移除 15 misattributed_value + 2 misattributed_field，唯一新增真实 malformed JSON region_citation，0 新增合法引用误报；1111 轮 pass_to_issue=0/issue_to_pass=2；A2 raw overall 11/16、local precision .4286/FP4 → formal overall 10/16、local precision .50/FP3/system failure1，A0/A1 raw==valid；全量 pytest 2185 passed, 6 skipped, 2 warnings（exit0）。
 * **置信度或遗留待办（TODO）**：A1-Fix 运行时冻结；后续 §14.192/§14.193 真实公平对照待执行；历史旧兼容规则/ReviewPlanner 等遗留未动；不将工程修复等同检测收益。
 ---
+
+
+### [2026-12-24T10:16:00+08:00] - §14.192 A1-Fix 16图阶段（节点2）
+
+* **当前操作动作**：在 `codex/deep-a1-validation-fix` 运行 A1-Fix 16图（vLLM0.35.0/Qwen3-VL-8B@0c351dd0/BF16/c4/Prefix on/Batch Invariant on/FLASH_ATTN/seed0），并与 §14.189 A1 original 16图逐消息/逐输出对照；未停止在16，继续 remaining44。
+* **对应计划锚点**：plan.md §14.192（16 子阶段）。
+* **核心变更说明**：新增 `scripts/analyze_a1fix_60_14192.py`、`scripts/analyze_cross_domain80_14193.py`、`scripts/run_a1fix_60_14192.py`、`scripts/run_cross_domain80_14193.py`、`scripts/build_view60_14192.py`、`scripts/build_workbench_14191.py`、`scripts/collect_final_stats_14193.py`；修正 `utils/eval_metrics.py` loc_hit 口径与既有 regions_iou 一致（bbox IoU>=0.1）；写入 `PROGRESS_16_14192.md` 与 `analysis_60/summary.json`。
+* **涉及/修改的文件清单**：scripts/new+modified、`utils/eval_metrics.py`、`sft_data/deep_a1_validation_fix_14191_20261224/A1Fix_60/16/`、`analysis_60/`、`PROGRESS_16_14192.md`、`progress.*`、`claude_operation_log.md`。
+* **执行结果与验证状态**：16/16 完成，0失败，wall 588.229s（wrapper 642.48s），0 validation failure，synthesis16/16；A1 original vs A1-Fix 初始终端/完整对话/verdict/local/report 16/16 逐字相同；检测 raw=formal 13/16 overall、9/16 local、TP6/FP3/FN2/Uncertain2、F1 .7059、loc_hit4/8、bbox .4159/mask .3251；成本 token 与 A1 original 16相同。继续 remaining44 batch1/batch2。
+* **置信度或遗留待办（TODO）**：剩余44运行中；60完成后做完整双口径/行为/采纳/成本对照并提交节点3；随后 §14.193 80图。
+---

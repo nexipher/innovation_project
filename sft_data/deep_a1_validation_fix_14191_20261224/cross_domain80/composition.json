@@ -1,0 +1,130 @@
+{
+  "schema": "cross_domain80_composition_14193/1",
+  "pilot50": {
+    "n": 50,
+    "datasets": {
+      "FakeFlickr": 20,
+      "COVERAGE": 10,
+      "OpenForensics": 8,
+      "DocTamper": 8,
+      "CORD": 4
+    },
+    "groups": {
+      "R": 10,
+      "G": 5,
+      "T": 26,
+      "E": 5,
+      "null": 4
+    },
+    "labels": {
+      "Real": 10,
+      "Fake": 36,
+      "null": 4
+    },
+    "local": {
+      "Not tampered": 15,
+      "Tampered": 31,
+      "null": 4
+    },
+    "score_primary_n": 46,
+    "cord_observation_n": 4,
+    "mask_nonnull_n": 31,
+    "resized_n": 0,
+    "resized_ids": []
+  },
+  "eval30_standardized": {
+    "n": 30,
+    "datasets": {
+      "FFHQ-FM-Diffusion": 8,
+      "FFHQ-FM-GAN": 10,
+      "AIForge-Doc-v2": 12
+    },
+    "groups": {
+      "R": 15,
+      "T": 15
+    },
+    "labels": {
+      "Real": 15,
+      "Fake": 15
+    },
+    "local": {
+      "Not tampered": 15,
+      "Tampered": 15
+    },
+    "score_primary_n": 30,
+    "cord_observation_n": 0,
+    "mask_nonnull_n": 15,
+    "resized_n": 14,
+    "resized_ids": [
+      "c5f20f1171d3afa380fa",
+      "18fcfac2160b17ed493b",
+      "46335ce8308880218dd4",
+      "1a4ee05b9cc22fbf8fff",
+      "9e3ab58244bd73a87b74",
+      "a91357475026afe0e455",
+      "e080ddef06c0fe14d121",
+      "6fcecabaa185200b3473",
+      "784c2b3d6420bf6a386a",
+      "5756d305c231a1ebd53b",
+      "d168df28f01ea874bfac",
+      "aee3ab1c4f96ea266021",
+      "26d2a7d1e34b48afe9fc",
+      "93dbae41f4867c44aeab"
+    ]
+  },
+  "combined80": {
+    "n": 80,
+    "datasets": {
+      "FakeFlickr": 20,
+      "COVERAGE": 10,
+      "OpenForensics": 8,
+      "DocTamper": 8,
+      "CORD": 4,
+      "FFHQ-FM-Diffusion": 8,
+      "FFHQ-FM-GAN": 10,
+      "AIForge-Doc-v2": 12
+    },
+    "groups": {
+      "R": 25,
+      "G": 5,
+      "T": 41,
+      "E": 5,
+      "null": 4
+    },
+    "labels": {
+      "Real": 25,
+      "Fake": 51,
+      "null": 4
+    },
+    "local": {
+      "Not tampered": 30,
+      "Tampered": 46,
+      "null": 4
+    },
+    "score_primary_n": 76,
+    "cord_observation_n": 4,
+    "mask_nonnull_n": 46,
+    "resized_n": 14,
+    "resized_ids": [
+      "c5f20f1171d3afa380fa",
+      "18fcfac2160b17ed493b",
+      "46335ce8308880218dd4",
+      "1a4ee05b9cc22fbf8fff",
+      "9e3ab58244bd73a87b74",
+      "a91357475026afe0e455",
+      "e080ddef06c0fe14d121",
+      "6fcecabaa185200b3473",
+      "784c2b3d6420bf6a386a",
+      "5756d305c231a1ebd53b",
+      "d168df28f01ea874bfac",
+      "aee3ab1c4f96ea266021",
+      "26d2a7d1e34b48afe9fc",
+      "93dbae41f4867c44aeab"
+    ]
+  },
+  "notes": [
+    "CORD4 are observation-only (score_primary false) in pilot50; report n/non-CORD separately",
+    "eval30 uses §14.173 standardized inputs: 14 resized->JPEG q95, 16 byte-identical; matching masks/caches",
+    "pilot50 50 inputs/caches unchanged from §14.171; eval30 cache/probe cache separate"
+  ]
+}

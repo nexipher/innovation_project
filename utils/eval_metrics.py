@@ -263,7 +263,9 @@ def compute_metrics(
                 loc_available += 1
             loc_bbox.append(b_val)
             loc_mask.append(m_val)
-            if b_val >= 0.5:
+            # Historical localization hit definition (regions_iou): bbox
+            # IoU >= 0.1; keep the same definition for raw and formal metrics.
+            if b_val >= 0.1:
                 loc_hit += 1
 
     # Recall includes abstain/failure as not detected; precision uses predicted
@@ -368,7 +370,8 @@ def dual_metrics(rows: List[dict], *,
                      "Uncertain is abstention; rejected/format/runtime are "
                      "system failures in the denominator",
             "localization": "edited images denominator; missing/failed "
-                            "localization contributes zero IoU and no hit",
+                            "localization contributes zero IoU and no hit; "
+                            "loc_hit = bbox IoU >= 0.1 (existing metric)",
             "report_failure": "accepted verdict with synthesis failure keeps "
                               "detection metrics and is counted separately",
         },
