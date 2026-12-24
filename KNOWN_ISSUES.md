@@ -1692,3 +1692,17 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
   - **AY-5**：离线验收：1340/3042 回放 0 错误，移除 15 misattributed_value+2 misattributed_field，唯一新增真实 region_citation，无新增合法引用误报；1111 轮 issue_to_pass=2/pass_to_issue=0、threshold 计数不变；A0/A1 16 raw==valid，A2 formal overall 11→10、system failure 1、correct local 3（FP4→3+显式系统失败1）；全量 pytest 2185 passed, 6 skipped, 2 warnings。
 - **AY.2 遗留/风险**：
   - 历史旧兼容规则、ReviewPlanner/完整 FinalizationSnapshot 等 AX-10/11/12 遗留仍在；本轮不改提示词/候选策略/阈值/专家权重，未跑 60/80/SFT/原200/新260；后续真实60/80性能与采纳问题归 §14.192/§14.193 评估，不得用校验修复替代模型能力结论；`utils/evidence_ledger.py` 仍为启发式文本绑定，新增歧义标记只覆盖多专家同分句无唯一归属情形，不保证自然语言全覆盖。
+
+
+### AZ. §14.191 hotfix2–§14.193 A1-Fix 60图与跨域80图对照最终记录（2026-12-24）
+
+- **AZ.1 已确认/已解决**：
+  - **AZ-1（hotfix2）**：EvidenceLedger `_number_field_role` 的比较括号场景（如“概率 0.251（低于其诊断阈值 0.5）”）不再把实测概率误判为 threshold 归属；新增回归测试；历史1340回放进一步移除6条同型历史 `misattributed_field` 误报，最终移除总计 misattributed_value 15 + misattributed_field 8、唯一新增真实 region_citation 1，0 错误；core556 pass1192/1382、extended1340 pass2515/3042，1111轮子集 issue_to_pass2/pass_to_issue0；A2 16 raw overall11→formal10/local P.4286→.50/F1.400→.4286/system failure1；全量 pytest **2186 passed/6 skipped**。
+  - **AZ-2（60图）**：A1-Fix完整60/60；16图与A1 original逐字一致；相对main A0：overall50→51、TP9→13/FN9→5/F1.6207→.7222/loc_hit9→11/IoU .3765/.3271→.4750/.4047，但local正确38→36（FP2→5、8 gain/10 loss）、精确率.818→.722；主动调查/效率提升（首裁前局部测量19→31、仅PROBE首裁41→29、LAST CHECK反馈85→67、input−12.75%、generated−10.09%、wall−8.66%、吞吐+9.48%）；强证据onGT采纳85.7%→100%但非编辑区strong误采9.1%→30%。
+  - **AZ-3（80图）**：B0/B1全部完成（80×2，0失败/OOM），主指标76：B0 overall40/local37/TP11/FP0/F1.3859；B1 overall43/local36/TP10/FP0/F1.3572（overall+3、local−1）；face 13→17/TP5→7，AIForge 7→8/TP1→2，DocTamper仍1/8，natural 19→17；编辑46专家定位hit35但26未采纳，专家高响应错定位10；CAT-Net仅补双专家均漏1例（f8a…OpenForensics），不建议默认接入Agent，仅文档/复制粘贴/人脸高风险门控或离线DTD补充；resized14改善但存在数据集confound不能因果归因；成本 elapsed−11.5%、wall−6.98%、input−5.09%、generated−13.99%、吞吐+7.5%。
+  - **AZ-4（工程/工作台/报告）**：60/80全部accepted、0 system failure、0 silent report rewrite、input audit 0 violations；B1无ledger数值/归属误报，仅1次measurement_state纠正（b705 pass_after）；主指标76 intermediate objective issue checks32/30 sessions（最终pass76/76，0 adopted issue）；hotfix2 1002重跑后accepted且仍如实计错（Real/Not tampered vs truth Fake/Tampered）；统一动态HTML工作台140卡片+869资源、0 missing；最终报告10问与数据/提交节点见 `REPORT_FINAL_14192_14193.md`/`plan.md §14.193`。
+- **AZ.2 遗留/风险（不阻塞本轮停止点）**：
+  - **AZ-5（中）**：hotfix2说明自然语言 role 绑定仍为启发式，后续宜结构化 claims/来源引用而非继续扩正则；B1中间objective校验仍出现 local_judgment_without_measurement 等候选级问题（虽最终全通过），提示/状态措辞与校验规则边界需在后续提示统一阶段收敛。
+  - **AZ-6（高，模型能力/策略）**：主瓶颈为证据采纳/视觉解释与过度弃权：80图26张专家定位正确未采纳、10张专家高响应错定位、11张local Uncertain；60图非编辑区strong误采提高至30%、local正确−2；自然域/DocTamper/FFHQ-Diffusion仍弱；这些属提示/采纳策略/SFT范畴，不能用控制器硬改标签掩盖。
+  - **AZ-7（中，数据/评测）**：60/80小样本且未做显著性检验；resized与数据集分布 confound；CORD4仅观察未计主指标；A1-Fix与main差异为§14.188/189/191合并效应（16图逐字一致只能排除干净轨迹受ledger修复影响）；B0旧evidence_check失败仍被接受、存在工具状态前缀与legacy校验口径，后续旧兼容清理（AX-10/11/12）仍需推进。
+  - **AZ-8（下一步建议）**：有条件推荐 A1-Fix 作为下一轮200/260候选Base并保留main配对对照、双口径统计与工作台人工复核；若目标偏局部精确率/自然域，需先校准非编辑区强候选误采与过度弃权。按任务停止在60+80完整节点，等待 review；不合并 main、不运行原200/新260、不开展 SFT、未 push。

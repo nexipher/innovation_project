@@ -3758,3 +3758,58 @@
 * **执行结果与验证状态**：60/60记录、0失败/0 validation failure/synthesis60完成；A1Fix vs main：overall 50→51、local TP9→13、FP2→5、FN9→5、uncertain18→15、P .8182→.7222、R .5→.7222、F1 .6207→.7222、IoU .3765/.3271→.4750/.4047、loc_hit9→11；16 raw/formal一致且与A1 original16逐字相同；首裁前局部测量19→31、仅PROBE 41→29、主动补测15→28、LAST CHECK反馈85→67/checks111→77/retest47→30、PIM8→6；strong onGT采纳85.7%→100%，非编辑区误采1/11→3/10；wall2402→2194s、吞吐89.9→98.5/h、input−12.75%、visual−18.46%、generated−10.09%；context 0 violations、prompt render 0 bad、60/60首轮prompt/输出一致。
 * **置信度或遗留待办（TODO）**：local correct −2/FP +3/format retry 2→6/非编辑区strong误采升高需在最终归因中披露；继续执行 §14.193 四批 B0/B1 配对；最终工作台/报告待80完成。
 ---
+
+
+### [2026-12-24T11:57:53+08:00] - §14.191 hotfix2 括号比较阈值 role 修复
+
+* **当前操作动作**：修复 `_number_field_role` 中“概率 0.251（低于其诊断阈值 0.5）”合法括号比较阈值被误判 threshold 归属的 bug；重放离线历史与复跑 B1 1002 单样本。
+* **对应计划锚点**：plan.md §14.191（hotfix2）。
+* **核心变更说明**：`utils/evidence_ledger.py` 后置 threshold cue 判定在数字到 cue 之间若出现比较动词（低于/高于/超过/未达/不足/小于/大于/符合/接近等）则跳过规则阈值角色；新增测试1项；`tests/test_evidence_ledger_binding_14191.py` 共17项。
+* **涉及/修改的文件清单**：`utils/evidence_ledger.py`、`tests/test_evidence_ledger_binding_14191.py`、`sft_data/deep_a1_validation_fix_14191_20261224/offline_validation.json`、`offline_replay_14189/`、`REPORT_14191.md`、`B1_A1Fix/pilot50/archive_pre_hotfix_1002/`（旧失败trace/record归档）。
+* **执行结果与验证状态**：历史1340/3042回放再移除6条括号阈值误报（总移除 misattr_value15+misattr_field8、新增1真实region_citation），core pass1192/extended pass2515；B1 1002复跑wall77.71s，evidence_check pass、validation pass、synthesis completed，输出仍 Real/Not tampered（truth Fake/Tampered如实计错）；targeted 140 passed。
+* **置信度或遗留待办（TODO）**：推理提示/策略/阈值未改；后续 B1 pilot50其余49条与60图无validation-trigger路径不再重跑；继续配对运行与最终报告。
+
+### [2026-12-24T11:21:39+08:00] - §14.193 pair1 pilot50 batch1 B0/B1
+
+* **当前操作动作**：运行 pilot50 batch1 25图 B0(main fbe1c65b) 与 B1(A1-Fix) 配对（vLLM0.35.0显式14164环境/Qwen3-VL-8B@0c351dd0/BF16/c4/Prefix on/Batch Invariant on/seed0）。
+* **对应计划锚点**：plan.md §14.193（pair1）。
+* **核心变更说明**：新增 `scripts/run_cross_domain80_14193.py`（含sys.path修复、resume、cumulative_stats）、`scripts/analyze_cross_domain80_14193.py`；冻结输入/cache/probe_cache复用，resume跳过已完成B0 batch1。
+* **涉及/修改的文件清单**：`scripts/run_cross_domain80_14193.py`、`scripts/analyze_cross_domain80_14193.py`、`sft_data/deep_a1_validation_fix_14191_20261224/cross_domain80/{B0_main,B1_A1Fix}/pilot50/batch1/`、`cross_domain80/manifests/`、`PROGRESS_PAIR1_14193.md`、`progress.*`。
+* **执行结果与验证状态**：pair1 25×2=50记录完成，0失败；数据/日志/records/traces提交 `a907d1c7`；继续pair2。
+* **置信度或遗留待办（TODO）**：其余pair2–4待跑；B0/B1汇总需最终分析。
+
+### [2026-12-24T12:00:41+08:00] - §14.193 pair2 pilot50 batch2 + hotfix rerun
+
+* **当前操作动作**：完成pilot50 batch2 25×2记录；发现B1 1002b0012ba52394e29a合法阈值引用被旧ledger误报导致correction_failed，使用hotfix2 `7fc5e05b` 复跑该样本并归档旧失败记录。
+* **对应计划锚点**：plan.md §14.193（pair2 + hotfix2重跑）。
+* **核心变更说明**：`B1_A1Fix/pilot50/rerun_1002_hotfix/` 新记录/轨迹合并pilot50 batch2；`archive_pre_hotfix_1002/` 保存旧对象；runner只跑单样本不重跑其他已完成样本；进度记录更新。
+* **涉及/修改的文件清单**：`cross_domain80/B1_A1Fix/pilot50/batch2/`、`rerun_1002_hotfix/`、`archive_pre_hotfix_1002/`、`PROGRESS_PAIR2_14193.md`、`progress.*`、`REPORT_14191.md`。
+* **执行结果与验证状态**：pair2 50记录+hotfix重跑1记录完成，0失败；旧失败trace/record归档保留；1002新输出 Real/Not tampered、accepted/pass、synthesis completed（truth Fake/Tampered计正式错误）；提交 `3c74e7af`（含hotfix2 `7fc5e05b`）。
+* **置信度或遗留待办（TODO）**：其余B1 49条与60图无validation-trigger路径；继续pair3/4。
+
+### [2026-12-24T12:45:35+08:00] - §14.193 pair3 eval30 batch1 B0/B1
+
+* **当前操作动作**：运行标准化 eval30 batch1 15图 B0/B1 配对（同固定推理配置与匹配cache/probe_cache）。
+* **对应计划锚点**：plan.md §14.193（pair3）。
+* **核心变更说明**：`cross_domain80/{B0_main,B1_A1Fix}/eval30_standardized/batch1/` 记录/轨迹/日志；进度更新。
+* **涉及/修改的文件清单**：`cross_domain80/{B0_main,B1_A1Fix}/eval30_standardized/batch1/`、`PROGRESS_PAIR3_14193.md`、`progress.*`。
+* **执行结果与验证状态**：pair3 15×2=30记录完成，0失败；提交 `a332a062`；继续pair4。
+* **置信度或遗留待办（TODO）**：pair4完成后做完整80分析。
+
+### [2026-12-24T13:14:54+08:00] - §14.193 pair4 eval30 batch2 B0/B1
+
+* **当前操作动作**：运行标准化 eval30 batch2 15图 B0/B1 配对；四批全部完成。
+* **对应计划锚点**：plan.md §14.193（pair4）。
+* **核心变更说明**：`cross_domain80/{B0_main,B1_A1Fix}/eval30_standardized/batch2/` 记录/轨迹/日志；runner记录all_pairs_done 160/160。
+* **涉及/修改的文件清单**：`cross_domain80/{B0_main,B1_A1Fix}/eval30_standardized/batch2/`、`PROGRESS_PAIR4_14193.md`、`progress.*`、`cross_domain80/composition.json`、`cumulative_stats.json`。
+* **执行结果与验证状态**：pair4 15×2=30记录完成，0失败；全部80×2完成（failures=0，cumulative_wall_s 6806.723含hotfix重跑77.71）；提交 `e980f7e3`。
+* **置信度或遗留待办（TODO）**：执行全80分析、workbench、最终报告/文档与最终测试。
+
+### [2026-12-24T13:20:17+08:00] - §14.193 最终分析/工作台/报告/测试（节点5）
+
+* **当前操作动作**：运行全80 B0/B1检测/分数据集/内容类/归因/CAT-Net/缩放/配对工具/成本/工程分析；生成统一140卡片HTML工作台与资源校验；完成最终全量pytest、最终报告10问、plan/KNOWN/operation log更新与最终提交。
+* **对应计划锚点**：plan.md §14.193（最终汇总/§9工作台/§11十问）、§8–§11停止点。
+* **核心变更说明**：运行 `scripts/analyze_cross_domain80_14193.py`、`scripts/collect_final_stats_14193.py`、`scripts/build_workbench_14191.py`；写入 `cross_domain80/analysis/`（summary.json/extras.json/attribution csv）、`workbench_14191.html`+`workbench_assets_14191/`（140卡片、869资源、980 src引用/795唯一资源/0 missing）、`REPORT_FINAL_14192_14193.md`、`final_stats_14192_14193.json`、`pytest_full_14193.log`；更新 `plan.md §14.193`、`KNOWN_ISSUES.md §AZ`、本日志。
+* **涉及/修改的文件清单**：上述脚本/产物；`REPORT_14192_14193.md`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`、`final_stats_14192_14193.json`、`workbench_14191.html`、`workbench_assets_14191/`、`cross_domain80/analysis/`、`pytest_full_14193.log`、`a1fix60_runner.log`；未提交用户任务文档 `docs/development/12.24.09.17.md`、`dataset/benchmark200_v2_preview.zip`、`view60`便利符号链接。
+* **执行结果与验证状态**：80主指标76 B0 overall40/local37/TP11/FP0/F1.3859 → B1 overall43/local36/TP10/FP0/F1.3572（+3/−1）；face13→17/AIForge7→8/DocTamper1→1/natural19→17；专家hit35/46但未采纳26，CAT仅补1例；80全部accepted/0 system failure/synthesis80/80；主指标76 B1 intermediate objective issue checks32/30 sessions最终pass76/76、0 adopted issue；成本elapsed−11.5%/input−5.09%/generated−13.99%/吞吐+7.5%；全量 pytest **2186 passed, 6 skipped, 2 warnings in 87.97s**；workbench资源0 missing；最终提交节点5（HEAD见 git log）。
+* **置信度或遗留待办（TODO）**：完成60+80停止点，等待用户/评审复核；不合并main、不运行原200/新260/SFT、不push；遗留风险见 `KNOWN_ISSUES.md §AZ.2`：ledger启发式边界、过度弃权/非编辑区误采、自然域/DocTamper弱、resized confound、小样本。
