@@ -4065,3 +4065,11 @@
 * **文档/报告**：写 `REPORT_14199_6.md`（BG-01根因/修改/实例/其他预算核对/260核对/41处理/构成/隔离/磁盘/审核页/六问）；更新 `plan.md`、`KNOWN_ISSUES.md`（KI-14199-5-02已解决；CG-01保持；新增KI-14199-6-01隔离告知）、`CONTROLLER_AUDIT.md`（§28）、本日志。
 * **停止点**：数据与工程前提具备260正式对照；本轮未启动MLLM/专家/260/2000/SFT、未合并main；正式260对照需用户确认冻结版本（A3/A1、B2/B0）与授权运行；提交推送当前分支后停止等待审核。
 
+
+### [2026-12-25T22:36:28+08:00] - §14.199.6 提交、推送与停止点
+
+* **提交**：`81e86273`（BG-01 controller 修复 + 16 tests + 6条轨迹离线对比）；`0e1b1324`（eval260 标准化/隔离脚本、REPORT_14199_6、审计/验收/隔离产物、README/validation副本）；`ec46d835`（plan/KNOWN_ISSUES/CONTROLLER_AUDIT/日志）；本回执追加后形成最终 receipt 提交。
+* **推送**：`git -c http.version=HTTP/1.1 -c http.curloptResolve=github.com:443:20.27.177.113 push origin codex/controller-objective-validation-fix` 成功（`a56fa5bb..ec46d835`）；远端回读 `ec46d835586033ae1d5c267ebc4d06e41b845994` 与本地一致；未创建 PR、未合并 main、未强推、未改历史分支/tag/主工作区保护分支；`dataset/pilot50` 与 `sft_data/pilot50_cross_domain_14171_20261222/pilot50_cross_domain_14171_20261222` 保持未跟踪原状；原始 `eval260.zip`、解压原数据、标准化数据与大型审核资产留云端未提交 Git。
+* **验证摘要**：BG-01 6条§14.199.5 A3弃权轨迹7/7状态提示专家余量修正（5条5/5→4/5；916051 5/5→4/5、4/5→3/5），0/7模型轮次偏差；新增16用例、专项181 passed、全量CPU-only **2336 passed,6 skipped,2 warnings,68.07s**；eval260.zip SHA/大小/ZIP/解压一致；260图/130掩码/13批×20/正式250+CORD10/R70G50T80E50；41张超限全部来源回溯重生成无缺失（FFHQ-FM-GAN20/AIForge10/MNW8/CORD2/FFHQ-FM-Diffusion1），219图+114掩码字节不变，16掩码最近邻同步；validation checks全true；审核页41卡114图0缺失；隔离：原60 0/0/0、历史200 0/0/1近重复、跨域80 0/0/0、SFT split_v2 train 12来源/0哈希/12近重复、其他SFT清单0/0/0（并集12/0/12），不换样。
+* **停止点**：数据与工程前提具备260正式对照；未启动MLLM/专家/260/2000/SFT、未合并main；正式260对照需用户确认冻结版本（A3/A1、B2/B0）并授权运行；严格停止在§14.199.6等待审核。
+
