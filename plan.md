@@ -12942,3 +12942,14 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **A1 快判 / B0 深判单独汇总**：A1 V2 138/2（4 fail→pass=F17-05/06/08/09；2 仍拒=F17-04 边界人工、F17-07 真实 area 错误；pass→fail 0）；B0 V2 135/5（5 pass→fail=3 certainty+2 未调用 PIM 真实错误，无 fail→pass，无误拒）。工程上已具备继续集成前条件，但须保留 F17-04/语义歧义人工复核并由后续真实回归确认模型纠正；本轮不集成。
 - **测试与产物**：专项 `tests/test_controller_objective_fix_14199_2a.py` 39 passed；全量 CPU-only `2271 passed, 6 skipped`（`regression_tests/full_pytest.log`）；产出补修回放、三版本对比、原28复核、审核工作台 45 卡（17 F17 + 22 当前 pass→fail + 6 V1 误拒已放行；manual=4，false_reject=14）及 ZIP/SHA；`CONTROLLER_FINAL_AUDIT_REPAIR_STATUS_14199_2A.md` 因根目录布局测试移至 `docs/development/`。
 - **停止点**：仅完成 §14.199.2a 补修并提交/推送当前分支；未改提示词/策略/阈值、未重新运行模型、未合并 main、未 PR、未开展 §14.199.2b/§14.199.3；等待用户复核后再决定后续。
+
+### §14.199.2b A1 快判策略集成 / B0 深判保持与语言校验补修（2026-12-25，基于 `e65f07a6`）
+
+- **目标**：保留 §14.199.2a 全部公共工程修复；快判（fast，A1）采用 §14.197/§14.198 实际 A1 策略与提示/证据表达；深判（deep，B0）保持 §14.196 正式 main（`e2ee3d4f`）B0 策略与提示/证据表达；共享专家池/证据计算/候选生成/Tracker/客观校验/失败状态记录。
+- **步骤**：
+  1. 语言校验补修：修正 `validation_pipeline` 条件词“当前”误识别、补“即使”等假设表达、补缺证据因果表达、同一句多专家声明按 occurrence 迭代避免前条件句掩盖后独立错误；补正反例测试并复用 560 历史会话离线回放。
+  2. 只读审计 `codex/trufor-evidence-adoption`（§14.197/§14.198）与 baseline `e2ee3d4f` 在 evidence_semantics/legacy_fast_policy/message_builder/candidate_policy/controller/evidence_tokenizer 的差异；整理“快判专属 / 深判专属 / 共享但需按 mode 选择 / 不迁入”迁移清单。
+  3. 集中式 mode 配置/profile 集成：按 request_mode 选择 fast A1 或 deep B0 的提示词、证据解释、工具返回提示、synthesis/结案输入；保留模型自主调用和既有 FIRST LOOK/LAST CHECK/预算/阈值。
+  4. 构建 140 图/560 会话同前缀消息重建与 prompt/token/hash 离线对照，验证 A1 与历史 A1 一致、B0 与历史 B0 一致、公共校验生效、同进程交替 fast/deep 无污染；修复非预期差异，记录预期工程差异。
+  5. 专项+全量 pytest，更新 plan/KNOWN_ISSUES/CONTROLLER_AUDIT/claude_operation_log，原子提交并推送当前分支。
+- **约束**：本轮不重新运行 MLLM/专家/GPU，不开展 §14.199.2c，不合并 main，不改阈値/权重/预算/DEFAULT FIRST LOOK/LAST CHECK 配置，不修改历史评测数据/轨迹/缓存。
