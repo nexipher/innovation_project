@@ -3925,3 +3925,10 @@
 * **测试**：目标集合 149 passed；全量 CPU-only `pytest -q` **2278 passed, 6 skipped, 2 warnings in 66.43s**（`regression_tests/full_pytest.log` + `full_pytest_summary.txt`）。
 * **产物**：`sft_data/controller_mode_integration_14199_2b_20261225/`（`REPORT_14199_2B.md`、`migration_inventory.*`、`mode_integration_summary.json`、`per_session_message_comparison.csv`、`mode_isolation_checks.json`、`language_boundary_checks.json`、`feedback_inventory.json`、`validation_feedback_expected_diff.csv`、`replay560_*`、`failure17_before_after.*`、`certainty_review.csv`、`fast_status_audit.csv`、`regression_tests/`、`analysis_scripts/`）；更新 `plan.md`/`KNOWN_ISSUES.md`/`CONTROLLER_AUDIT.md`。
 * **结论/停止点**：离线隔离与公共校验一致，具备进入 §14.199.2c 条件；未真实模型回归、F17-04 边界/语义歧义人工、B0 旧提示与文档/格式协议冲突留 §14.199.2c/§14.199.3；提交推送回执后停止在 §14.199.2b。
+
+### [2026-12-25T13:09:21+08:00] - §14.199.2b 提交、推送与停止点
+
+* **提交**：`12a0aa7c`（plan §14.199.2b 先计划）；`34fa6a61`（语言校验补修+测试）；`dec42f37`（A1 fast/B0 deep 模式集成+测试）；`58a6d05e`（140图/560会话离线对照、迁移清单、回放验证产物）；`e2024c92`（plan/KNOWN_ISSUES/CONTROLLER_AUDIT/状态文档/操作日志）。本回执追加后将形成最终 docs 提交。
+* **推送**：`git push origin codex/controller-objective-validation-fix` 成功（`e65f07a6..e2024c92`）；远端回读 `e2024c927f4e29a8f4a1d60af1b89944db72ae08` 与本地一致；未创建 PR、未合并 main、未改 `baseline-14.196` tag、未删除历史分支、未强推。主工作区保护分支 `codex/trufor-evidence-adoption` 仍为 `91e30ea1` 未被修改。
+* **验证摘要**：A1 fast vs §14.198 A1 140/140 system/initial、241/241 token、241/241 state、101/101 hint 精确一致；B0 deep vs §14.196 B0 140/140 system/initial、282/282 token、282/282 state、146/146 hint、140/140 synthesis system/context 精确一致；同进程交替 280 token/280 prompt 稳定、无输入修改；语言指定 allow/deny 全过；560 verdict-layer 回放保持 521/11/6/22；专项 40+6 passed、目标集合 149 passed、全量 **2278 passed, 6 skipped**。
+* **停止点**：严格停在 §14.199.2b；未重新运行 MLLM/专家/GPU，未开展 §14.199.2c，未合并 main，未改专家阈值/模型权重/生成预算/FIRST LOOK/LAST CHECK 默认；等待用户复核后再进入 §14.199.2c 提示词/输出协议整理。
