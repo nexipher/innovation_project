@@ -3989,3 +3989,10 @@
 * **测试**：全量 CPU-only `python -m pytest -q` **2301 passed, 6 skipped, 2 warnings in 67.46s**（`regression_tests/full_pytest.log`）；新增脚本 py_compile/JS syntax检查通过；本轮未修改运行时管线/提示/专家策略/阈值/权重/推理配置。
 * **报告/文档**：写 `REPORT_14199_3.md`（含7问明确回答、全部关键表、must-fix/KNOWN_ISSUES 分类）；更新 `plan.md`、`KNOWN_ISSUES.md`、`CONTROLLER_AUDIT.md` 与本日志。
 * **结论/停止点**：协议统一显著解决 fast 格式重试/成本，但 A2 未保留 A1 跨域性能与 High-TruFor 采纳（合并 formal -5/raw -8；原60 +1、cross80 -6不一致）；B2 raw总体持平B0、局部/F1/定位/强采纳提升但 formal -3（弃权+4、系统失败+3、2条预算耗尽）。**不建议按现状合并 A2+B2 到 main 作为正式 Base**；定版前必修 3 项（70706数值白名单、784c共句归属、旧协议文案）并解决 A2 行为回归/B2 正式口径。严格停止在 §14.199.3，未合并 main，未启动260/2000/SFT，等待用户审核定版。
+
+### [2026-12-25T18:11:52+0800] - §14.199.3 提交、推送与停止点
+
+* **提交**：Stage0 `190d6f63`；Stage1 `daccb489`；Stage2 `ca48152b`；Stage3 `dc2477a7`；Stage4 `89940b97`；Stage5 分析/报告/工作台 `1bceb964`；docs `dce86f4a`；本回执追加后形成最终 receipt 提交。
+* **推送**：GitHub 默认 DNS（57.155.223.240）在 18:05–18:09 不可达（curl/git 超时/TLS recv -110）；使用 `git -c http.version=HTTP/1.1 -c http.curloptResolve=github.com:443:20.27.177.113 push origin codex/controller-objective-validation-fix` 成功推送 `dc2477a7..dce86f4a`（含 Stage4 `89940b97`、Stage5 `1bceb964`/`dce86f4a`）；远端回读 `dce86f4ab1d80bba3a8aafb542b4a2870c7c76e5` 与本地一致；未创建 PR、未合并 main、未强推、未改历史分支/tag/主工作区保护分支。
+* **验证摘要**：Stage0 `stage0_all_ok=true`；Stage1–4 新跑280会话0推理失败且各批 validation ok；merged_valid136 formal A0/A1/A2=98/98/93、raw=98/102/94，formal B0/B1/B2=94/85/91、raw=94/89/94，local B0/B1/B2=72/67/78（F1 .500/.495/.563）；A2 0重试 vs A1 195，输入token -22.0%/生成 -13.2%；F17 17/17接受且原错误码复发0；certainty6最终全通过；未调用PIM阴性16同缺陷0复发；新增系统失败6条人工复核（控制器误拒2/模型错误4，其中2预算耗尽）；工作台 validator pass（140卡片/1022资源0缺失）；全量 CPU-only pytest **2301 passed, 6 skipped, 2 warnings**（67.46s）；本轮未改运行时管线/提示/策略/权重/配置。
+* **停止点**：严格停在 §14.199.3；未合并 main、未启动260/2000/SFT、未清理历史/未跟踪数据（`dataset/pilot50` 与 `sft_data/pilot50_cross_domain_14171_20261222/pilot50_cross_domain_14171_20261222` 保持未跟踪原状）；等待用户审核定版。
