@@ -3949,3 +3949,10 @@
 * **推送**：`git push origin codex/controller-objective-validation-fix` 成功（`c6ea971f..ab3aa6f6`）；远端回读 `ab3aa6f6b4316046a554a16e542d657ad306454f` 与本地一致；未创建 PR、未合并 main、未强推、未改历史分支/tag、未改主工作区保护分支 `codex/trufor-evidence-adoption` @ `91e30ea1`。
 * **验证摘要**：协议回放 560 会话/2750 attempts：2251 valid→valid（0 新增误拒）、499 invalid→invalid（0 错误放行），1173 候选全部 valid；A1 195 invalid = 193 裸 verdict（fast prompt/initial 协议冲突）+2 裸 call（旧 Real review 提示后），全 attempt=0/121 会话；B0/B1 14/12 repetition_degenerate；客观回放保持 521/11/6/22、F17 last pass 11/仍拒 6；A1 token 241/241/state 241/241/hint 101/101，B0 token 282/282/state 282/282/hint 146/146/synthesis 140/140；同进程 280 交替稳定、输入修改 0、fast/deep 输出不同 280/280；专项 355 passed/1 skipped、全量 **2288 passed, 6 skipped**。
 * **停止点**：严格停在 §14.199.2c；未重新运行 MLLM/专家/GPU，未开展 SFT/260/2000/§14.199.3，未合并 main；具备进入 §14.199.3 的离线工程前提，等待用户审核后再开展真实回归。
+
+### [2026-12-25T14:06:16+0800] - §14.199.3 Stage 0：历史基线、输入哈希、缓存、运行配置与评测口径核对
+
+* **当前操作动作**：新增 `scripts/prepare_full_regression_14199_3.py` 并运行只读 Stage 0 审计；创建 `sft_data/full_regression_14199_3_20261225/` 清单/配置；追加 §14.199.3 计划到 `plan.md`。
+* **结果**：当前分支/HEAD 1f6b7e1d，runtime 路径 vs 1f6b7e1d 无改动；prompt hash fast `eca8554513fb3487`/deep `21814714f746a70f`/synthesis `aad42ae1eeb5f3dd` 与 §14.199.2c 一致；模型 Qwen3-VL-8B-Instruct@0c351dd0 快照、vLLM 0.35.0 二进制存在；fast_batch_c6/deep_vllm_d 运行参数与 §14.198 历史配置无差异（vllm/batch_invariant/prefix/seed/cache 等）；140 输入图片/64 masks 哈希全部匹配，140=136 score_primary+4 CORD observation；A0/A1/B0/B1 各 140 记录/轨迹完整，prompt hash 140/140 匹配（A0 7d4b,A1 bbe0,B0 8270,B1 9f36），总 model_call attempts 2750；三套专家缓存目录与 probe_cache 完整（orig60/pilot50/eval30）。
+* **环境**：GPU RTX 4090 49140MiB 空闲 0MiB；cgroup memory.max 98GB；磁盘可用 ~17.7GB；运行时无 FORENSIC_/VLLM_ 覆盖环境变量。
+* **产物**：`configs/stage0_audit.json`、`baseline_14198_audit.json`、`cache_audit.json`、`runtime_equivalence_14199_3.json`、`experiment_config.json`、`stage0_checks.json`、`manifests/*`；`stage0_all_ok=true`。

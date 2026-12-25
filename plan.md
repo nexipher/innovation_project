@@ -12989,3 +12989,17 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **成本**：token 用本地 Qwen3-VL tokenizer 代理且不含 chat template/image；fast system +1024 chars/+246 token、deep +1152/+254、fast initial +138/+64、deep initial 0、证据提示/状态提示 0；各类纠正反馈因明确 wrapper/schema 增加（如 normal generic 108→705 chars），恢复重复文案去重；历史 A1 retry 实际 195 次/输入 1,738,730 tokens/生成 31,079 tokens 作为基线事实，未据此宣称真实提速或准确率提升。
 - **测试**：专项 20 模块 355 passed, 1 skipped；全量 CPU-only **2288 passed, 6 skipped, 2 warnings**（65.71s；新增 13 协议测试、删除 3 死 helper 旧测试；旧 final bare/旧 prompt hash/旧 fixture 契约更新已在 REPORT 记录）。
 - **剩余/结论**：PCF-01/02/04/05/06/09 已修；PCF-03/08/10 压缩/阈值单源暂缓，PCF-07 tokenizer 模板暂缓；无真实模型/专家/GPU 运行，F17-04/07、22 漏检重述与真实格式重试/准确率验证留 §14.199.3。具备进入 §14.199.3 真实回归的离线前提；严格停止在 §14.199.2c，等待审核，不合并 main。
+
+### §14.199.3 完整140图真实回归与原60/跨域80对照（2026-12-25，基于 `1f6b7e1d`）
+
+- **目标**：保持 §14.199.2c 代码/配置不变，基于 §14.198 原60图+跨域80图共140张完成6组完整真实回归（A0/A1/B0/B1 复用 §14.198 历史结果；A2/B2 使用当前代码各重跑140图，新增280次真实会话），验证控制器工程修复、A1/A2快判与B0/B2深判集成、输出协议统一实际效果，为正式 Base 定版提供依据。
+- **固定输入/配置**：复用 §14.198 samples_140.json 的样本、路径、顺序、真值与评测口径；正式有效分母为136（4张CORD单列，保留raw与formal）；fast 用 §14.198 `fast_batch_c6`（shared_batch Transformers c6/max_batch6/500ms/memory-safe/image+preprocess cache/release none），deep 用 vLLM 0.35 HTTP c4/prefix caching/BI on/FLASH_ATTN/seed0/max_model_len65536/gpu_util0.78/max_num_seqs4/max_num_batched_tokens8192/limit_images16/mm_cache4GB；工具 probe/trufor/pim，专家缓存沿用 §14.198 三套只读 cache，不复用 MLLM 输出；模型 Qwen3-VL-8B-Instruct@0c351dd0；synthesis prompt/独立 synthesis 配置沿用当前 §14.199.2c（B0 同口径）；不调整管线/提示/专家策略，不合并 main，不启动260/2000/SFT。
+- **分阶段**：
+  - Stage 0：核对 A0/A1/B0/B1 历史基线完整性与来源、140 输入哈希/掩码/真值/顺序、专家缓存、运行环境配置与 §14.198 差异、评测脚本口径；冻结新运行清单/配置/可见性。
+  - Stage 1：原60图 A2 快判重跑（60会话），与 A0/A1 对照；保存原始结果/阶段统计/提交推送。
+  - Stage 2：原60图 B2 深判重跑（60会话），与 B0/B1 对照；保存/统计/提交推送。
+  - Stage 3：跨域80图 A2 快判重跑（80会话），与 A0/A1 对照；保存/统计/提交推送。
+  - Stage 4：跨域80图 B2 深判重跑（80会话），与 B0/B1 对照；保存/统计/提交推送。
+  - Stage 5：完整140图汇总、逐图 CSV/JSON、原60/跨域80/有效136分层、按数据集/领域/真实图/全局生成图/真实底图篡改/生成底图篡改专项、重点问题修复追踪、效率成本、140图 HTML 审核工作台、完整报告与7问回答；更新文档，提交推送，停止等待审核。
+- **重点分析**：A0/A1/A2 准确率/Real-Fake/PROBE-TruFor-PIM首调与调用/单专家结案/格式首次通过率/重试/截断/重复/强制结案/证据采纳；B0/B1/B2 总体/局部准确率/Precision-Recall-F1/局部FP/弃权/整体局部同时正确/bbox-mask IoU/定位命中/局部覆盖/首裁前补测/LAST CHECK/退回补测/强证据采纳/PIM自主复核/同区融合/synthesis完成率与一致性；§14.199.1–2c 17失败样本/6 certainty/未调用PIM阴性等实际追踪；推理 token/重试/轮次/专家/单图耗时/墙钟/吞吐/峰值显存与净收益；原始/正式有效口径分开，模型弃权/系统失败/推理失败分开并保留在分母；自然图像/人脸/文档重点分析。
+- **边界**：不修改代码/提示/配置/专家阈值/权重/推理配置（仅新增分析/运行脚本与报告/工作台产物），不合并 main，不做 SFT/260/2000，不清理历史/未跟踪数据；遇到 OOM/持续推理失败/输入或配置异常暂停报告，普通格式/校验/弃权/波动如实记录并继续。完成后严格停止在 §14.199.3 等待审核定版。

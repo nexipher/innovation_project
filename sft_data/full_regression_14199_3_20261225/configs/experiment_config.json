@@ -1,0 +1,153 @@
+{
+ "schema": "full_regression_14199_3_experiment_config/1",
+ "created_at": "2026-12-25T14:06:04+08:00",
+ "branch": "codex/controller-objective-validation-fix",
+ "head": "1f6b7e1daf29b55bd230543ebd3e93abda863dbf",
+ "baseline_14198": "/root/autodl-tmp/innovation_project/sft_data/trufor_full_regression_14198_20261224",
+ "reused_arms": [
+  "A0",
+  "A1",
+  "B0",
+  "B1"
+ ],
+ "new_arms": {
+  "A2": {
+   "mode": "fast",
+   "version": "§14.199.2c integrated fast",
+   "prompt_hash": "eca8554513fb3487",
+   "prompt_sha256": "eca8554513fb3487649483035b47b0ceb3acef202335c22694bd1348beab61b3",
+   "prompt_chars": 34191,
+   "initial_task": "请快速判断这张图像总体上更可能为 Real 还是 Fake。最终只交付总体结论和一句依据；仍须按系统提示的协议输出：调用专家时先输出 <planning>...</planning> 再给唯一 <call_x>，结案时先输出 <reasoning>...</reasoning> 再给完整 <verdict>（JSON 仅含 verdict 和 report）；证据充分就结案，有疑点再补测。",
+   "code_root": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a",
+   "head": "1f6b7e1daf29b55bd230543ebd3e93abda863dbf"
+  },
+  "B2": {
+   "mode": "deep",
+   "version": "§14.199.2c integrated deep",
+   "prompt_hash": "21814714f746a70f",
+   "prompt_sha256": "21814714f746a70f34dca934b07c1e2a1b2c5ff0091d43a4c39cf425bc0e96e9",
+   "prompt_chars": 45721,
+   "initial_task": "请分析这张图像的真实性，并使用法证工具箱开展多轮质证。首先输出 <planning> 标签，然后根据需要调用本会话提供的工具。",
+   "synthesis_prompt_hash": "aad42ae1eeb5f3dd",
+   "code_root": "/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a",
+   "head": "1f6b7e1daf29b55bd230543ebd3e93abda863dbf"
+  }
+ },
+ "runtime": {
+  "fast": {
+   "runtime": "shared_batch",
+   "profile": "fast_batch_c6",
+   "concurrency": 6,
+   "max_batch": 6,
+   "batch_window_ms": 500.0,
+   "memory_profile": "auto",
+   "length_similarity_ratio": 2.0,
+   "memory_safe": true,
+   "image_cache": true,
+   "preprocess_cache": true,
+   "release_mode": "none",
+   "prefix_cache": false,
+   "tools": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "real_experts": false
+  },
+  "deep": {
+   "runtime": "vllm_http",
+   "concurrency": 4,
+   "vllm_bin": "/root/autodl-tmp/vllm_env_14164/bin/vllm",
+   "vllm_version": "0.35.0",
+   "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+   "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+   "enable_prefix_caching": true,
+   "batch_invariant": true,
+   "attention_backend": "FLASH_ATTN",
+   "max_model_len": 65536,
+   "gpu_memory_utilization": 0.78,
+   "max_num_seqs": 4,
+   "max_num_batched_tokens": 8192,
+   "limit_images": 16,
+   "mm_processor_cache_gb": 4.0,
+   "seed": 0,
+   "tools": [
+    "probe",
+    "trufor",
+    "pim"
+   ],
+   "real_experts": false
+  }
+ },
+ "caches": {
+  "orig60": {
+   "cache_dir": "/root/autodl-tmp/innovation_project_baseline60/sft_data/five_dataset_baseline60_20261206/cache",
+   "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/inference_acceleration_14165_20261221/expert_cache/probe_cache.json"
+  },
+  "pilot50": {
+   "cache_dir": "/root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/cache",
+   "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/pilot50_cross_domain_14171_20261222/expert_measurements/probe_cache.json"
+  },
+  "eval30": {
+   "cache_dir": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/cache",
+   "probe_cache": "/root/autodl-tmp/innovation_project/sft_data/eval30_standardized_14173_20261222/expert_measurements/probe_cache.json"
+  }
+ },
+ "dataset_names": {
+  "orig60": "manifests/orig60/samples_60.json",
+  "cross80": "manifests/cross80/samples_80.json",
+  "full140": "manifests/samples_140.json"
+ },
+ "batch_manifests": {
+  "orig60_batch1": "manifests/orig60/samples_orig60_batch1.json",
+  "orig60_batch2": "manifests/orig60/samples_orig60_batch2.json",
+  "cross80_pilot50_batch1": "manifests/cross80/samples_cross80_pilot50_batch1.json",
+  "cross80_pilot50_batch2": "manifests/cross80/samples_cross80_pilot50_batch2.json",
+  "cross80_eval30_batch1": "manifests/cross80/samples_cross80_eval30_batch1.json",
+  "cross80_eval30_batch2": "manifests/cross80/samples_cross80_eval30_batch2.json"
+ },
+ "stages": [
+  {
+   "stage": 0,
+   "name": "stage0_audit",
+   "new_sessions": 0
+  },
+  {
+   "stage": 1,
+   "name": "orig60_fast_A2",
+   "arms": [
+    "A2"
+   ],
+   "new_sessions": 60
+  },
+  {
+   "stage": 2,
+   "name": "orig60_deep_B2",
+   "arms": [
+    "B2"
+   ],
+   "new_sessions": 60
+  },
+  {
+   "stage": 3,
+   "name": "cross80_fast_A2",
+   "arms": [
+    "A2"
+   ],
+   "new_sessions": 80
+  },
+  {
+   "stage": 4,
+   "name": "cross80_deep_B2",
+   "arms": [
+    "B2"
+   ],
+   "new_sessions": 80
+  },
+  {
+   "stage": 5,
+   "name": "full140_analysis_workbench",
+   "new_sessions": 0
+  }
+ ]
+}
