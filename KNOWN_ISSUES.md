@@ -1979,3 +1979,23 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 2. **[新记录；数据隔离告知；不换样] KI-14199-6-01 eval260与已知集合重叠/近重复**：历史200 近重复1（Columbia `nikond70_02_sub_07` Real vs `nikond70_canonxt_sub_07__edited` Fake，dHash2/aHash2，同sub_07场景）；SFT `split_v2` train 来源重叠12/近重复12（均为GenImage，9G+3R；精确哈希0，PNG vs JPG-q95）；原60/跨域80及其他SFT清单0/0/0。按用户要求仅报告，不替换/不删样；正式260解读需单列；GenImage split_v2 train归属不等于已证明训练（沿用审计口径）。
 3. **[后续待授权] 260图正式对照未启动**：数据与工程前提具备；正式版本冻结（A3/A1快判、B2/B0深判）与GPU/模型运行需用户确认授权；本轮不合并main、不开展260/2000/SFT。A3/B2冻结Base的既有未决项（A3仍95/136低于A1/A0三题、PIM0、B2未重跑等）继续保留。
 
+
+
+## §14.199.7 新260图正式版本选型对照状态（2026-12-26，基于 `82ac0207`，未合并 main；完成真实运行与分析）
+
+> 报告/产物：`sft_data/eval260_version_selection_14199_7/REPORT_14199_7.md`、`stage0/`、`stage1/`、`stage2..5/`、`analysis/`、`review/`、`review_14199_7.zip`；脚本见报告 §12。
+
+### 已解决/已确认（保留历史编号）
+- **KI-14199-5-02 BG-01 预算提示滞后**：真实运行 780 会话 1,425 条状态提示（A1 429/A3 426/B0B2 570）核对专家余量/模型轮次/预算标签/耗尽动作 0 偏差（`analysis/bg01_real_run_check.json`，`bg01_real_run_stale.csv` 为空）。
+- **统一工程后的版本等价（合并处理）**：B2 继承 B0 策略，统一工程下 B0/B2 prompt/initial/synthesis/代码与代表输入行为完全一致（`stage0/proof/B0_B2_equivalence.json`）；Stage4 共享 `B0B2` 只运行一次、Stage5 复用；B0 vs B2 配对差异严格 0。260 上不再存在独立 B0 vs B2 对照；历史140差异仅作参考。
+- **统一输出协议/客观校验/失败状态**：A1/A3 历史格式重试在统一提示/协议后为 **0/0**（历史 A1 195 次）；A3 全260 0 校验失败/0 系统失败；A1 5 条客观校验失败纠正采纳4（80%），1 条 `b52bc670...` 模型重复错误可靠性范围（<0.6 vs 实测 .7705/.9498）纠正失败成 SF，未发现控制器误拒。
+- **选择口径一致性**：full250 与 isolated237 结论一致（A3 第一；A3 vs A1 +2.4pp/+3.38pp；A3 vs B0 +3.6pp/+3.38pp）；CORD10 仅观察不计主指标。
+
+### 新增/保留 KNOWN_ISSUES（保留后续编号）
+1. **[新记录；已核验非功能性；下轮工程修复] KI-14199-7-01 PIM 缓存命中遥测误标 cached=False**：`experts/pim.py::_get_map()` 命中缓存直接返回 map，不向 `_timings` 追加 `cached=True` 记录；`SessionExpertProxy` 读取 `raw_timings[-1]` 为空/旧值，导致深判 56 次（全260 57 次）PIM 实际缓存命中被记 `cached=False`（既有 §14.199.3 B2 26 次同样现象）。本轮逐条核验 PIM map 文件存在、mtime 早于批次、调用 15–64ms、无推理/重写；真实缓存未命中 0；未修改专家代码/权重/配方以保持四组统一。运行校验/分析已区分 `expert_calls_cached_telemetry` 与 `pim_cache_hits_verified_telemetry_false`，建议后续修复 PIM timing 记录并加缓存命中遥测测试。
+2. **[新记录；深判候选主要短板；后续修复] KI-14199-7-02 深判 B0B2 局部能力/闭合可靠性不足**：正式250 总体 formal 165/250（66.00%，raw 171/68.40%），低于 A3 174 与 A1 168；局部 formal TP37/FP11/FN93/TN77，P .7708/R .2846/F1 **.4157**（单专家 TruFor 阈值 F1 .5368；历史140 B2 .5625 未在260复现）；局部弃权64（25.6%；edited35）、局部SF8；定位 hit .2462（bbox .180/mask .169）远低于单专家 TruFor map .7538/top1 .5154；相对单专家 TruFor 局部引入57错仅挽回9。系统失败8/250 均为 `correction_failed`（主要为模型虚构未测专家结果、已测仍称未测、字段/数值误引，extra-final-only 2 仍失败；未发现明确控制器误拒）；repetition_degenerate 重试/截断13（全260 14）、客观校验失败27（10.8%）、纠正接受21/29、extra-final-only 8、强制结案1、预算耗尽3、synthesis 96.8%。建议优先修复局部采纳、闭合校验/重试、定位与过度弃权后再评估深判。
+3. **[新记录；快判行为延续] KI-14199-7-03 快判首调PROBE 100%、PIM 0 调用延续**：A1/A3 full250 首调 PROBE 均 250/250，全260 PIM 调用均 0（A1/A3 TruFor 159/157 full250；单专家结案91/159 vs93/157；无重复跳过；A3 fast_real_review 154/A1 158 为控制器低PROBE Real 复核触发）。A3 强候选 onGT 未采纳由 A1 11 降至1（强采纳22/33 vs13/34；高TruFor采纳24/29），但 PIM 自主复核仍未发生；后续如需 PIM 价值需独立评测/SFT/提示评估，控制器不强制。
+4. **[新记录；选型权衡；需持续监控] KI-14199-7-04 A3 相对 A1 的权衡**：A3 full250 formal +6（+2.40pp，McNemar p=.263，95%CI[-0.8,+6.0]pp），isolated237 +8（+3.38pp，p=.096，CI[0.0,+7.17]pp）；Fake F1 .6079 vs .5650、T组 31 vs22/80、OpenForensics 8 vs3/10、自然-19% token/-14%墙钟；但 RealFP 2 vs1、弃权9 vs6、natural 132 vs134/170、GenImage 12 vs14/15。A3 推荐为正式 fast 候选（成本更低、机制明确），非单凭小样本差距定论；需监控真图误报与弃权。
+5. **[新记录；能力短板] KI-14199-7-05 文档/人脸专家与定位能力**：DocTamper 0/0/1 of 10（A1/A3/B0）；文档深判局部 F1 .3077、定位 hit .0909（text 0/10）；FFHQ face_edit_region 深判定位 hit 1/18（5.56%）、face 局部 F1 .3334；OpenForensics A3 采强证据改善至 8/10，但深判仍有 2 张强候选 onGT 未采纳并最终 Real/Not tampered。属专家能力/定位与深判采纳闭合问题，不能靠泄漏真值/阈值搜索解决。
+6. **[新记录；数据告知，沿用 KI-14199-6-01] KI-14199-7-06 eval260 隔离样本保留**：12 张 SFT split_v2 同源 GenImage + 1 张 history200 近重复 `3355454f...` 保留于 full250、排除于 isolated237；两口径选择结论一致；正式解读需同时报告250与237，CORD10仅观察。
+7. **[结论/停止点] KI-14199-7-07 版本推荐与未合并**：快判推荐 **A3**；深判统一工程下 B0≡B2，**不建议按现状将深判合入 main**（若保留深判候选，以 B2 统一策略继续修复而非回退 B0）。本轮未修改鉴伪策略/阈值/提示词（除 Stage0 统一工程恢复）、未合并 main、未开展 2000/SFT；停在版本选型审核。
