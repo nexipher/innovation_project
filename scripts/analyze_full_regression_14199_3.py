@@ -398,7 +398,7 @@ def _issue_codes_for(f, tr):
 
 def _new_failure_classification(f, tr):
     fs = f.get("final_status") or {}
-    codes = _issue_codes_for(f, tr)
+    codes = set(_issue_codes_for(f, tr))
     cat = str(fs.get("failure_category") or "")
     raw_o = f.get("raw_overall")
     truth_o = f.get("truth_overall")
@@ -411,6 +411,7 @@ def _new_failure_classification(f, tr):
         "primary_evidence_source_mismatch", "primary_evidence_unmeasured_expert",
         "primary_evidence_failed_measurement", "region_citation",
         "same_region_citation", "certainty_invalid",
+        "available_tools_claimed_exhausted",
     }
     if f.get("budget_exhausted") or str(fs.get("failure_reason") or "").startswith("budget") or cat == "budget_exhausted":
         return "budget_or_forced_closure"
@@ -602,11 +603,17 @@ def main(argv=None):
                 if c.get("two_local_experts_same_region_support")
                 and c.get("adopted_as_tampered"))
             dual_local = sum(1 for f in sub.values() if f.get("trufor_called") and f.get("pim_called"))
+            local_measured = sum(1 for f in sub.values()
+                                 if f.get("trufor_called") or f.get("pim_called"))
             summary["deep"][arm][subname] = {
                 "deep_metrics": dm,
                 "protocol": pc,
                 "cost": cost,
                 "adoption": adopt,
+                "local_measurement_coverage": {
+                    "local_measured_samples_n": local_measured,
+                    "local_measured_rate": rate(local_measured, len(sub)),
+                },
                 "same_region_fusion": {
                     "same_region_candidate_n": same_region_cands,
                     "same_region_candidate_adopted_n": same_region_adopted,
@@ -725,9 +732,6 @@ def main(argv=None):
     # paired changes CSV
     change_rows = []
     for row in per_image:
-        if row["fast_gain_A2_vs_A1"] or row["fast_worse_A2_vs_A1"] and row["fast_gain_A2_vs_A0"] or row["fast_worse_A2_vs_A0"]:
-            pass
-    for row in per_image:
         if (row.get("fast_gain_A2_vs_A1") or row.get("fast_worse_A2_vs_A1")
                 or row.get("fast_gain_A2_vs_A0") or row.get("fast_worse_A2_vs_A0")
                 or row.get("deep_gain_B2_vs_B0") or row.get("deep_worse_B2_vs_B0")
@@ -817,6 +821,51 @@ def main(argv=None):
                     "validation_failures": valid.get("overall_system_failure"),
                 })
     write_csv(OUT / "cost_comparison.csv", cost_rows)
+
+    # ---- adoption / PIM / synthesis summary CSVs -------------------------------
+    adoption_rows, pim_rows, synth_rows = [], [], []
+    for subname in ("orig60", "cross80_valid76", "merged_valid136", "all140"):
+        for arm in DEEP_ARMS:
+            block = summary["deep"].get(arm, {}).get(subname)
+            if not block:
+                continue
+            dm = block.get("deep_metrics") or {}
+            ad = block.get("adoption") or {}
+            adoption_rows.append({"subset": subname, "arm": arm, **ad})
+            pim = dm.get("pim_arm") or {}
+            inv = dm.get("investigation") or {}
+            pim_rows.append({
+                "subset": subname, "arm": arm,
+                **{k: pim.get(k) for k in (
+                    "called_n", "called_rate", "roles", "trigger_counts",
+                    "has_own_response_n", "no_own_response_n", "own_gt_hit_n",
+                    "new_correct_candidate_n", "same_region_n", "diff_or_conflict_n",
+                    "valid_negative_n", "no_clear_suspicion_n",
+                    "after_sufficient_trufor_n", "call_after_first_verdict_n",
+                    "no_change_after_pim_n")},
+                **{k: inv.get(k) for k in (
+                    "pim_first_calls_n", "pim_review_calls_n",
+                    "dual_local_experts_n", "dual_local_experts_rate",
+                    "trufor_called_n", "pim_called_n")},
+                "same_region_candidate_n": (block.get("same_region_fusion") or {}).get("same_region_candidate_n"),
+                "same_region_candidate_adopted_n": (block.get("same_region_fusion") or {}).get("same_region_candidate_adopted_n"),
+                "local_measured_samples_n": (block.get("local_measurement_coverage") or {}).get("local_measured_samples_n"),
+                "local_measured_rate": (block.get("local_measurement_coverage") or {}).get("local_measured_rate"),
+            })
+            rep = dm.get("report_quality") or {}
+            synth_rows.append({
+                "subset": subname, "arm": arm, "n": (dm.get("valid") or {}).get("n"),
+                **{k: rep.get(k) for k in (
+                    "synthesis_completed_n", "synthesis_completed_rate",
+                    "synthesis_status_counts", "fact_reference_error_samples_n",
+                    "evidence_defect_kind_counts", "same_region_defect_samples_n",
+                    "measured_claimed_unmeasured_samples_n", "uncalled_cited_samples_n",
+                    "available_claimed_unavailable_heuristic_n",
+                    "report_issue_samples_n", "jargon_leak_heuristic_samples_n")},
+            })
+    write_csv(OUT / "adoption_summary.csv", adoption_rows)
+    write_csv(OUT / "pim_review_summary.csv", pim_rows)
+    write_csv(OUT / "synthesis_consistency.csv", synth_rows)
 
     # ---- group/dataset/domain flat CSV -----------------------------------------
     for gname, target, fname in (
