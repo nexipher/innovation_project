@@ -1891,3 +1891,22 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
   - 无真实 MLLM/专家/GPU 重跑；离线对照不是正式成绩；A1 历史 6 失败中 V2 离线恢复 4、仍拒 F17-04（边界人工）/F17-07（真实 area 错误）；B0 5 条历史 accepted 现被公共校验拒绝（3 certainty +2 未调用 PIM 真实错误），需 §14.199.3 真实回归验证纠正。
   - 协议/提示整理留 §14.199.2c：A1/A0 历史格式重试与 final-only/校验反馈协议、B0 旧提示中重复/冲突的 strong/可靠性/同区措辞、`evidence_semantics.py` 常量文内“shared by fast and deep”仅 fast 注入的文档一致性、legacy 清理；F17-04/B1 语义歧义/1 条 report 省略“根据规则”仍需人工判断。
   - 未改专家阈值/模型权重/生成预算/FIRST LOOK/LAST CHECK 默认配置；未开展 §14.199.2c；未合并 main；下一阶段建议先 §14.199.2c 提示/输出协议整理，再 §14.199.3 真实回归。
+
+## §14.199.2c 输出协议统一、提示词与控制器整理（2026-12-25，基于 `c6ea971f`，未真实运行模型/未合并 main）
+
+- **已完成（代码+单测+离线回放）**：
+  - 新增 `mllm/output_protocol.py` 单源：normal review contract、closing/rewrite/forced/extra-final-only stage contract、fast/deep verdict JSON schema、client/controller 共用 `format_error_correction_cn`。
+  - Parser/Client/Controller 协议统一：final 严格要求 `<reasoning>`+完整 `<verdict>`（拒绝裸 verdict/裸 call/仅 planning+verdict）；normal 保持 planning/reasoning+唯一动作；`repair_structural_output` 支持 `request_mode` 快/深 schema；LAST CHECK/objective/certainty/ledger/region/强制结案/extra final-only 反馈统一 footer 且与权限一致（合并反馈只加一次）；`status_rewrite_pending` 修复 certainty 重写下一轮 final；`legacy_lenient_normal` 删除。
+  - 提示词/语义清理：fast 删除 certainty 残留/旧“只回答”协议冲突；initial fast task 明确 wrapper 同时保留总体结论+一句依据；PIM registry/provides/model_note 统一无 score/confidence/reliability；primary_evidence 示例与 validator 对齐；rule7 scoped 且允许同区 TruFor/PIM 局部佐证；`evidence_semantics.py` 改为 fast mode A1 标签；A1/B0 证据采纳/自主停止/双项判断/局部证据/候选引用/PIM/综合报告保留；synthesis prompt 不变。
+  - 死代码清理：`FAST_REAL_*`/`FAST_RULE10_11_*`、`TOOL_ACTIONS`、未用 `SYSTEM_PROMPT`、`_normalize_measured_tool_status`（3 旧测试删除）、`legacy_lenient_normal`；`_local_closing_gap`/measured-failed 兼容视图/客观与 LAST CHECK dedup 保留并核实。
+- **离线验证结果**：
+  - 协议回放：560 会话/2750 attempts 历史 valid 2251 全部仍 valid（valid→invalid 0）、invalid 499 全部仍 invalid（invalid→valid 0）；1173 候选 valid 1173/1173、schema complete 1173/1173；historical 缺失闭合标签 28 条全部与 repetition/truncation 共现（干净仅缺 closing 0），非法工具调用 0；受控 closing-missing 10 例验证快慢 schema 修复/拒绝。
+  - A1 格式重试归因：195 次 invalid 全 attempt=0、121/140 会话；193 完整裸 verdict +2 裸 call；裸 verdict=fast prompt/initial 协议冲突，裸 call 均在旧“快判 Real 复核”只输出一个 `<call_x>` 提示后；A0 278（261/15/2 repetition）；B0/B1 14/12 为 repetition_degenerate/truncated。
+  - 客观回放：521 pass→pass/11 fail→pass/6 fail→fail/22 pass→fail；F17 last candidate pass 11/仍拒 6（F17-01/02/03/04/07/15）；与 §14.199.2b 一致。
+  - 模式隔离：fast/deep prompt 新 hash `eca8554513fb3487`/`21814714f746a70f`（chars 34191/45721）；A1 token 241/241/state 241/241/hint 101/101；B0 token 282/282/state 282/282/hint 146/146/synthesis system+context 140/140；deep initial 不变、fast initial 预期变化；同进程 280 交替稳定、token 输入修改 0、fast/deep token 输出不同 280/280。
+  - 成本：fast/deep system +1024/+1152 chars（+246/+254 token proxy），fast initial +138 chars/+64 token，deep initial/证据/状态提示 0；纠正反馈因明确协议增加，未将历史回放当真实提速；历史 A1 retry 195 次/1,738,730 input tokens/31,079 generated tokens 为基线事实。
+- **测试**：新增 `tests/test_protocol_cleanup_14199_2c.py` 13 项；专项 20 模块 355 passed/1 skipped；全量 CPU-only **2288 passed, 6 skipped, 2 warnings**（`sft_data/controller_protocol_cleanup_14199_2c_20261225/regression_tests/`）。旧 final bare/旧 fixture/旧 hash 断言有意更新并记录于 REPORT。
+- **仍开放/留后续**：
+  - 无真实 MLLM/专家/GPU 重跑；新 prompt 的遵循率/重试减少/准确率与速度收益未测；F17-04 近似边界/F17-07 真实 area 错误仍拒，22 例 2a 新漏检需模型重述，真实回归留 §14.199.3。
+  - PCF-03/08/10 的激进压缩/阈值单源暂缓；PCF-07 tokenizer 模板暂缓；Parser legacy `<call_x>` 可选闭合与 normal planning+verdict 历史兼容保留。
+  - 未改专家阈值/模型权重/推理配置/预算边界/FIRST LOOK/LAST CHECK 配置；未开展 SFT/260/2000/§14.199.3；未合并 main；下一阶段待审核后 §14.199.3。

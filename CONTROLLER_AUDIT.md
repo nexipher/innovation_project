@@ -1117,3 +1117,20 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
 - **离线对照**：A1 fast 140/140 system（`bbe0e3e86fce3431`, 33167 chars）/initial、token 241/241、state 241/241、hint 101/101 精确匹配 §14.198 A1；B0 deep 140/140 system（`8270f418371e3fea`, 44569 chars）/initial、token 282/282、state 282/282、hint 146/146、synthesis system/context 140/140 精确匹配 §14.196 B0；A0/B1 对照差异为预期旧 fast/new deep 差异；同进程交替 280 token/280 prompt 稳定、输入修改 0、fast/deep 输出均不同（无污染）。
 - **验证**：语言指定 allow/deny 全过；560 回放仍 521/11/6/22、一致性 true、F17 last candidate pass 11/仍拒 6；反馈盘点/§14.199.2a 预期校验差异 A1 16 candidates/10 sessions、B0 21/14、全四臂 107 candidates；专项 40+6 passed、目标集合 149 passed；全量 CPU-only **2278 passed, 6 skipped**。
 - **遗留/结论**：未运行模型/专家/GPU，未合并 main，未开展 §14.199.2c；F17-04/语义歧义/1 条 report 措辞人工保留，B0 旧提示长文本与 `evidence_semantics` 文档/协议冲突、格式重试留 §14.199.2c；从离线隔离与公共校验一致性看，可进入 §14.199.2c，之后 §14.199.3 真实回归/冻结。
+
+## 24. §14.199.2c 输出协议统一、提示词与控制器整理状态（2026-12-25，基于 `c6ea971f`，未合并 main/未真实运行模型）
+
+> 完整报告：`sft_data/controller_protocol_cleanup_14199_2c_20261225/REPORT_14199_2C.md`；协议表/规则清单/回放/隔离/成本见同目录 `protocol_replay_summary.json`、`history...`/`historical_*`、`a1_format_retry_analysis.json`、`mode_integration_summary.json`、`cost_analysis.json`。
+
+- **PCF-01（fast 裸 verdict/裸 call vs normal parser）**：**已修（离线）**。新增 `mllm/output_protocol.py` 单源；fast/deep system、initial、LAST CHECK、格式重试、客观/certainty/ledger/region 纠正、强制结案/extra final-only 统一 wrapper+verdict；Parser final 要求 `<reasoning>`+完整 verdict，normal 保持 planning/reasoning+唯一动作；删除 `legacy_lenient_normal`。历史回放：2251 valid 全部仍 valid（0 新增误拒）、499 invalid 全部仍 invalid（0 放行）；1173 候选全部 valid（0 新增误拒）。
+- **PCF-02（fast certainty 残留）**：**已修**。fast rule9 改为 schema/整体标签约束；fast prompt 无 certainty 规则/schema，deep certainty_v1 保留；hash 更新记录。
+- **PCF-03（共享语义重复/长度）**：**部分一致性已修，压缩暂缓**。`evidence_semantics.py` 标签改 `(fast mode A1)`，仅 fast 注入；A1/B0 证据 token 241/282 精确一致；按 §14.114 与策略保持不激进压缩 A1/B0 语义。
+- **PCF-04（PIM 描述矛盾）**：**已修**。`capability_registry.json` `provides`/`model_description`/`tools.pim.model_note` 统一 PIM map-only、无 image-level score/confidence/reliability；fast/deep rendered prompt 与测试断言。
+- **PCF-05（primary_evidence schema）**：**已修**。deep schema 示例改为 `evidence_id or source(E-id) or measured expert/call id`，与 §14.199.2a 校验规范化一致；1173 候选 schema complete 1173/1173。
+- **PCF-06（rule7 同区/跨任务冲突）**：**已修**。rule7 作用域限定 whole-image↔local 互证；允许同区 TruFor/PIM 局部佐证；coverage helper 去重并只对 whole↔local 报错，局部 local-local 不再误报、同句显式非互证声明放行；synthesis prompt 保留原 hash（`aad42ae1eeb5f3dd`）且其明确“不能互相证明”口径一致。
+- **PCF-07（未调用工具负向模板/校验）**：**已缓解，模板暂缓**。§14.199.2a/2b 语言校验继续覆盖未调用工具负向声明；tokenizer 为保持 A1/B0 证据 token 精确一致未改模板，保留为残余措辞项。
+- **PCF-08（deep 重复规则块）**：**暂缓（策略保持）**。B0 深判长文本/重复语义块保留（§14.114/策略要求），只清理协议与反馈重复；非新行为。
+- **PCF-09（legacy 死常量/死代码）**：**已修（核心）**。删除 `FAST_REAL_OLD/CURRENT`、`FAST_RULE10_11_OLD/CURRENT`、`TOOL_ACTIONS`、未用 `SYSTEM_PROMPT` 导入、`_normalize_measured_tool_status`（3 旧测试删除）、`legacy_lenient_normal`；`restore_fast_prompt` 保留为 A1 两个活动替换块；`status_rewrite_pending` 已在 certainty 重写置 True（修复死标志）。
+- **PCF-10（阈值重复）**：**暂缓**。候选策略阈值仍权威且复述于提示，本轮不改阈值/策略/权重/推理配置；单源模板化留后续。
+- **其他历史项**：objective vs LAST CHECK dedup、`_local_closing_gap`（保留且 dedup）、measured/failed 兼容视图同步保留；coverage/closing/candidate_exclusion 合并反馈 footer 只加一次，权限与动作一致（normal 允许 call/verdict、final 仅 verdict 且无 call 引导）；client retry `attempt`/controller turn `model_turn_count` 记录一致性新增测试；未发现重复/矛盾的新增路径。
+- **测试/边界**：专项 355 passed/1 skipped；全量 CPU-only 2288 passed/6 skipped；报告 13 项新协议测试覆盖协议五阶段、parser/client/controller、certainty final、LAST CHECK normal/final、objective 权限、模式交替、PCF-04/05/06/07 与死路径。无真实模型/专家/GPU 运行，所有离线结论不替代真实回归；F17 仍拒 6 条、22 漏检重述、预期重试收益均留 §14.199.3。**结论：具备进入 §14.199.3 离线工程前提，等待审核；不合并 main。**
