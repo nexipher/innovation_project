@@ -12925,3 +12925,20 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **测试/回放**：全量 CPU-only `2255 passed, 6 skipped`；560 回放（verdict层）**pass→pass 515、fail→pass 9、fail→fail 8、pass→fail 28、无法完整复现 0**；17 失败 A0 3/A1 6/B0 0/B1 8 复现一致；fail→pass A0 0/A1 3/B0 0/B1 6；pass→fail 28 = 6 certainty旧漏洞 + 22 未调用工具负向声明漏检（均复核非新误拒，需模型纠正/后续真实回归）；原9 fast失败投影全部 system_execution_failure；fast local 280/280 N/A；F17-05/06/08/10/11/12/14/16/17 last candidate pass，F17-01/02/03/04/07/09/13/15 仍拒（真实错误/未解决语义）；F17-03 真实错归属、F17-15 真实未测矛盾保留。
 - **产物**：`sft_data/controller_objective_fix_14199_2a_20261225/`（REPORT_14199_2A.md、repair_mapping.csv、failure17_before_after.*、failure17_cases/、replay560_*、new_rejections_review.md、certainty_review.csv、fast_status_audit.csv、regression_tests/、review/ + ZIP/SHA）；根 `CONTROLLER_FINAL_AUDIT_REPAIR_STATUS_14199_2A.md`（审计分支 `codex/trufor-evidence-adoption` @ `91e30ea1` 状态补记）。
 - **剩余边界**：离线 verdict-layer 回放非完整 controller/模型重跑；22 新漏检需模型重述；F17-04/07/11/13/15 需人工/模型重跑；P1-1 格式重试、提示整体整理、A1fast+B0deep profile 迁移、LAST CHECK 全量整理、legacy 清理留 **§14.199.2b**（模式化迁移快判/保留深判）与 **§14.199.2c**（格式重试/提示协议）；**§14.199.3** 关键案例真实验证/必要完整140验证/合并冻结；保留 §14.200 新260、§14.201 约2000、§14.202 外部横向、§14.203 消融汇报、§14.204 SFT决策。本轮停止在 §14.199.2a，等待复核。
+
+### §14.199.2a 补修（2026-12-25，基于 `c896c724`，仅客观校验与统计；未改策略/提示词/未运行模型/未合并 main）
+
+- **依据与范围**：用户 2026-12-25 补修要求；仍只修改 `utils/evidence_ledger.py`、`state_machine/validation_pipeline.py`、`tests/test_controller_objective_fix_14199_2a.py`（及离线分析/产物/文档）；不改鉴伪策略、专家阈值、提示词，不重新运行 MLLM/专家，不合并 main，不开展 §14.199.2b。
+- **未调用专家阴性结果上下文**：`_tool_claim_finding` 按分句边界、条件义（如果/若/…时）、缺证据原因（未返回证据因为未调用）及显式规则复述（先写尚未测量/未被调用 + 根据规则/系统提示 + 后缀不能否定 TruFor）豁免；前句真实状态/不能确认不豁免后句独立虚假测量。正反例覆盖 PIM 原 5 允许/4 拒绝句及 TruFor/PROBE 同类；同一句自相矛盾保留拒绝并标人工。
+- **跨专家指代与字段归属**：F17-09 “其响应 0.587”回指 PIM c4 通过（显式错误仍拒，等值真歧义记 candidate audit）；F17-07 可靠性 `<0.2` 不再误作规则阈值，`面积分数` 正确映射 `area_fraction`，反馈包含字段/候选/实际值（c1=.002334/c2=.000565/c3=.00026）；“强支持(>0.8)”规则语境避免误拒。
+- **统计/审核**：归档 V1 到 `replay_versions/V1_c896c724/`；`replay560_summary.json` 全部由逐会话 CSV 生成并断言 total/arm/category/subset 一致性；`new_rejections_review.csv` 的 `false_reject` 实际填写（False/True/uncertain）+ `manual_review_needed`；`original28_review.csv` 复核原 28 条；新增 `released_false_rejections.*`（6 条条件规则复述放行）、`three_version_comparison.*`、`a1_fast_b0_deep_summary.json`；修正报告正文 514/CSV 515 不一致并将归档 V1 报告加勘误说明。
+- **V0/V1/V2 回放（verdict层，非正式重跑）**：
+  - V0（§14.196 原始 main）：543 pass / 17 fail（A0 137/3，A1 134/6，B0 140/0，B1 132/8）。
+  - V1（`c896c724`）：524 pass / 36 fail（pass→pass 515/fail→pass 9/fail→fail 8/pass→fail 28）。
+  - V2（本次补修）：532 pass / 28 fail（pass→pass 521/fail→pass 11/fail→fail 6/pass→fail 22）。按 arm：A0 137/3；A1 138/2；B0 135/5；B1 122/18。
+  - 原 17 失败：last candidate pass 11（F17-05/06/08/09/10/11/12/13/14/16/17），仍拒 6（F17-01/02/03/04/07/15）；F17-09 为跨专家回指误拒消除，F17-13 为协议+规则复述误拒消除，F17-07 仍拒因真实面积分数错误，F17-04 仍拒因 c2=.898512 不满足 >0.9（需人工确认边界）。
+  - 原 28 条新增拒绝复核：6 certainty schema 违规（仍拒）；22 未调用 PIM 阴性声明中 15 条真实事实错误（仍拒）、6 条条件规则复述（V2 放行，false_reject=True）、1 条语义歧义（保留拒绝，false_reject=uncertain，manual_review=True）、0 条缺证据说明；V2 当前 pass→fail 22 = 6 certainty +15 真实错误 +1 语义歧义；V1→V2 共 8 会话变化，无新增 pass→fail 误拒。
+  - 合理表达误拒：消除 V1 6 条规则复述误拒 + F17-09/F17-13；未发现真实错误被错误放行；所有离线结论不代表模型重跑成绩。
+- **A1 快判 / B0 深判单独汇总**：A1 V2 138/2（4 fail→pass=F17-05/06/08/09；2 仍拒=F17-04 边界人工、F17-07 真实 area 错误；pass→fail 0）；B0 V2 135/5（5 pass→fail=3 certainty+2 未调用 PIM 真实错误，无 fail→pass，无误拒）。工程上已具备继续集成前条件，但须保留 F17-04/语义歧义人工复核并由后续真实回归确认模型纠正；本轮不集成。
+- **测试与产物**：专项 `tests/test_controller_objective_fix_14199_2a.py` 39 passed；全量 CPU-only `2271 passed, 6 skipped`（`regression_tests/full_pytest.log`）；产出补修回放、三版本对比、原28复核、审核工作台 45 卡（17 F17 + 22 当前 pass→fail + 6 V1 误拒已放行；manual=4，false_reject=14）及 ZIP/SHA；`CONTROLLER_FINAL_AUDIT_REPAIR_STATUS_14199_2A.md` 因根目录布局测试移至 `docs/development/`。
+- **停止点**：仅完成 §14.199.2a 补修并提交/推送当前分支；未改提示词/策略/阈值、未重新运行模型、未合并 main、未 PR、未开展 §14.199.2b/§14.199.3；等待用户复核后再决定后续。

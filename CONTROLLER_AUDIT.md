@@ -1097,3 +1097,13 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
 - **P0-6（PC-06/BA-11/P-06）**：fast/deep validation payload/失败字段/fallback传播统一；9例fast失败投影 system_execution_failure；fast local 280/280 N/A。**状态：已修（离线）**。
 - **P1-2（F17-11/15/02）**：“局部未检测”边界修复，F17-11 误读消除，F17-15/02 真实未测继续拒绝。**状态：已修（离线）**。
 - **未解决/留后续**：P-02/P-15 等仅针对本轮列出的客观问题修复，未声明全部自然语言边界清零；P1-1 格式重试、P1-3提示整体整理、P1-4 A1fast+B0deep profile迁移、P-16..P-21架构残余、P-22..P-25模型/专家/数据/SFT 保留；所有真实模型验证留 §14.199.3；不将离线修复标真实回归通过。
+
+### 22.1 §14.199.2a 补修复核（2026-12-25，基于 `c896c724`；仅客观校验与统计，未真实运行模型）
+
+> 完整补修证据：`sft_data/controller_objective_fix_14199_2a_20261225/REPORT_14199_2A.md`、`three_version_comparison.*`、`original28_review.csv`、`released_false_rejections.*`、`new_rejections_review.*`、`replay560_summary.json`、`replay_versions/V1_c896c724/`；状态补记移至 `docs/development/CONTROLLER_FINAL_AUDIT_REPAIR_STATUS_14199_2A.md`（满足根目录文档布局测试）。
+
+- **补修 1（未调用专家阴性声明）**：`state_machine/validation_pipeline.py::_tool_claim_finding` 增加分句级条件、缺证据原因及显式规则复述（前缀尚未测量/未被调用 + 根据规则/系统提示 + 后缀不能否定 TruFor）豁免；明确允许 5 类指定句及 TruFor/PROBE 同类，明确拒绝 4 类指定句；前句真实状态/假设不能豁免后句独立虚假声明。PIM 原 22 条 pass→fail 复核：15 条真实事实错误仍拒；6 条条件规则复述 V2 放行（false_reject=True，V1 误拒）；1 条自相矛盾 B1 `autosplice__51724__edited` 保留拒绝并标人工；0 条缺证据说明。**状态：已修（代码+单测+离线回放；未真实模型验证）**。
+- **补修 2（跨专家指代/字段归属）**：`utils/evidence_ledger.py` 修复 F17-09 跨专家“其响应 0.587”回指（归属 PIM c4；显式错误仍拒；等值歧义走 candidate audit）；修复 F17-07 字段角色（`面积分数`→`area_fraction`，可靠性 `<0.2` 不再误作规则阈值；仍拒 `<0.002` 错误并反馈字段/候选/实际值 c1=.002334/c2=.000565/c3=.00026）；`强支持(>0.8)` 规则语境避免误拒；`validation_pipeline` ledger feedback 带 why/字段/实际值。**状态：已修（代码+单测+离线回放）**。
+- **补修 3（回放统计/审核工作台）**：V1 归档；`replay560_summary.json` 从逐会话 CSV 生成并断言 total/arm/category/subset 一致性；`false_reject` 改为实际 False/True/`uncertain` + `manual_review_needed`；原 28 条逐条复核 `original28_review.csv`；V0/V1/V2 三版本对比；V1 报告 514 vs CSV 515 勘误；工作台 V2 45 卡（17 F17 +22 当前 pass→fail +6 V1 误拒已放行；manual=4，false_reject=14；Node checks_match=true）。**状态：已完成（离线）**。
+- **V2 结果**：V0 543 pass/17 fail；V1 524/36（pass→pass 515/fail→pass 9/fail→fail 8/pass→fail 28）；V2 532/28（pass→pass 521/fail→pass 11/fail→fail 6/pass→fail 22）。按 arm V2：A0 137/3、A1 138/2、B0 135/5、B1 122/18。17 失败 last candidate pass 11（05/06/08/09/10/11/12/13/14/16/17），仍拒 6（01/02/03/04/07/15）。**未发现真实错误被错误放行，未发现 V2 新增误拒**；离线结论不替代模型重跑。
+- **A1 快判/B0 深判**：A1 V2 138/2（pass→fail 0；F17-05/06/08/09 误拒消除；F17-04 c2=.898512 不满足 >0.9 边界人工；F17-07 真实 area 错误仍拒）；B0 V2 135/5（5 pass→fail=3 certainty+2 未调用 PIM 真实错误；无 fail→pass；无 pass→fail 误拒）。具备继续集成前工程条件，但仍有 1 条 B1 语义歧义（非 A1/B0）及 F17-04 人工边界，且缺真实回归；本轮不集成、不合并 main、不开展 §14.199.2b。
