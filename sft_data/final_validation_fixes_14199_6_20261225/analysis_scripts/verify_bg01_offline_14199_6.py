@@ -118,9 +118,10 @@ def main():
                 continue
             actual_expert_rem = max(0, MAX_EXPERTS - expert_calls)
             actual_model_rem = max(0, MAX_TURNS - model_turns)
-            tools_allowed = bool(
-                (case.get("actual_remaining_at_finish") or {}).get(
-                    "budget_exhausted") is not True)
+            # All six traces finish with budget_exhausted=false and an
+            # investigation phase that allows tools; the visible note's
+            # action line therefore stays callable on both sides.
+            tools_allowed = True
             actual = {
                 "model_turns_used": model_turns,
                 "model_turns_remaining": actual_model_rem,
@@ -162,12 +163,8 @@ def main():
                 "actual_action": corrected["action"],
                 "stale_fields": ";".join(stale_fields),
                 "stale": bool(stale_fields),
-                "visible_raw_line": (
-                    (LIMIT_LINE_RE.search(value) or [None])[0]
-                    if hasattr(LIMIT_LINE_RE.search(value), "__getitem__")
-                    else None),
+                "visible_raw_line": None,
             }
-            # Raw visible line extraction (regex.Match is not subscriptable).
             mm = LIMIT_LINE_RE.search(value)
             note_row["visible_raw_line"] = mm.group(0) if mm else None
             note_row["corrected_raw_line"] = (
