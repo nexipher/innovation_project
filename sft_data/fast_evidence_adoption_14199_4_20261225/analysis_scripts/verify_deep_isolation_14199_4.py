@@ -31,6 +31,9 @@ from mllm.message_builder import (  # noqa: E402
 from mllm.initial_context import DEEP_INITIAL_TASK  # noqa: E402
 from state_machine.controller import ForensicStateMachine  # noqa: E402
 from state_machine.evidence_tokenizer import EvidenceTokenizer  # noqa: E402
+from state_machine.investigation_state import InvestigationTracker  # noqa: E402
+import config  # noqa: E402
+import re  # noqa: E402
 
 
 def load_git_module(rel, name):
@@ -139,7 +142,18 @@ def main():
         visible_tokens = []
         measured = {}
         conv = trace.get("conversations") or []
+        assistant_turn = 0
+        assistant_had_call = []
+        served_order = ["probe_dino_expert", "trufor_expert", "pim_expert"]
+        served = [s for s in served_order if s in served] or served
+        served_map = {tool_names.get(s, s): s for s in served}
         for idx, msg in enumerate(conv):
+            if (isinstance(msg, dict)
+                    and msg.get("from") in ("assistant", "gpt")):
+                assistant_turn += 1
+                assistant_had_call.append(bool(re.search(
+                    r"<call_[A-Za-z0-9_]+", str(msg.get("value") or ""))))
+                continue
             if not isinstance(msg, dict) or msg.get("from") != "user":
                 continue
             value = str(msg.get("value") or "")
@@ -177,14 +191,53 @@ def main():
                                                "trace": path, "eid": eid})
             elif value.startswith("[System: 本会话状态"):
                 state_total += 1
+                # Context was pushed at the start of the current model turn,
+                # before that turn's expert call: expert_calls_used counts
+                # call tags in earlier assistant turns, model_turns_used =
+                # current assistant turn number.
+                expert_used = max(0, len(visible_tokens) - 1)
+                trk = InvestigationTracker(
+                    load_registry(), served_map, turn=max(1, assistant_turn))
+                call_id_by_source = {s: tool_names.get(s, s) for s in served}
+                for tok in visible_tokens:
+                    src = str(tok.get("source") or "")
+                    if src not in call_id_by_source:
+                        continue
+                    trk.record_measurement(
+                        call_id_by_source[src],
+                        evidence_id=str(tok.get("evidence_id") or ""),
+                        expert=src, token=tok,
+                        turn=max(1, assistant_turn - 1))
+                trk.update_execution_context(
+                    request_mode="deep", phase="investigation",
+                    tools_allowed=True, allowed_tools=["probe", "trufor", "pim"],
+                    forced_closure=False,
+                    expert_calls_used=expert_used,
+                    expert_calls_limit=int(config.MAX_EXPERT_CALLS),
+                    expert_calls_remaining=max(
+                        0, int(config.MAX_EXPERT_CALLS) - expert_used),
+                    model_turns_used=assistant_turn,
+                    model_turns_limit=int(config.MAX_MODEL_TURNS),
+                    model_turns_remaining=max(
+                        0, int(config.MAX_MODEL_TURNS) - assistant_turn),
+                    budget_exhausted=False, retest_allowed=False,
+                    review_protocol_mode=None, restriction_reason=None,
+                    forcing_reason=None)
                 cur_note = ForensicStateMachine._state_note(
                     visible_tokens, served, measured,
-                    tool_names=tool_names, request_mode="deep")
+                    tool_names=tool_names, request_mode="deep", tracker=trk)
                 old_note = old_ctrl.ForensicStateMachine._state_note(
                     visible_tokens, served, measured,
-                    tool_names=tool_names, request_mode="deep")
+                    tool_names=tool_names, request_mode="deep", tracker=trk)
                 if cur_note != value:
                     state_current_mismatch += 1
+                    if len(mismatches) < 20:
+                        mismatches.append({"kind": "state_current",
+                                           "trace": path, "turn": assistant_turn,
+                                           "diff": [a for a in cur_note.splitlines()
+                                                    if a not in value.splitlines()][:3],
+                                           "missing": [a for a in value.splitlines()
+                                                       if a not in cur_note.splitlines()][:3]})
                 if old_note != value:
                     state_old_mismatch += 1
                 if cur_note != old_note:
@@ -229,12 +282,10 @@ def main():
         "old_vs_new_mismatches": state_old_new_mismatch,
         "stored_trace_mismatches_old": state_old_mismatch,
         "stored_trace_mismatches_current": state_current_mismatch,
-        "stored_trace_note": (
-            "The standalone verifier calls _state_note with simplified legacy "
-            "arguments and therefore omits controller execution_context/permission "
-            "line in both old and new outputs; stored-vs-reconstructed mismatch "
-            "counts are equal old/current and are not a code delta. The isolation "
-            "criterion is old==new for every state."),
+        "reconstruction_note": (
+            "Verifier reconstructs each state with InvestigationTracker and the "
+            "controller execution_context (turn/expert budget), then compares "
+            "old baseline, current code and the stored trace note."),
     }
     result["local_evidence_hints"] = {
         "total": local_hint_total,
