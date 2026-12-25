@@ -4087,3 +4087,9 @@
 * **构建**：用 `scripts/run_pilot50_experts_14171.py` 对 `dataset/eval260_standardized` 260 图顺序建立 PROBE/TruFor/PIM 共享缓存（`expert_cache/` + `expert_measurements/{A_probe,B_trufor,C_pim}`），0 失败 260/260；预计算墙钟 PROBE 72.846s / TruFor 186.656s / PIM 60.095s，合计 319.597s，峰值显存 2693/7927/1681MB（与模型推理分开记录）；缓存 2.13GiB，可视化图 252MiB。
 * **校验**：`scripts/validate_eval260_experts_14199_7.py` -> `stage1/cache_validation.json` all_ok=true、0 错误；260 图文件 SHA-256 与尺寸全部核对 truth；PROBE 260 键分数一致，权重 sha256 `c8caa9ba...`；TruFor 260/260 cache_key（解码像素+权重+配方）对应 result.npz/meta.json 存在可读，权重 sha256 `ac1d90e3...`、配方 `trufor-v1`、强候选 63；PIM 260/260 key/map.npz 可读，权重 sha256 `ee57e86d...`、配方 `pim-v1`、高响应 247/强候选 45。标准化图片原样复用未二次缩放/转码。四组共用同一缓存，模型自主调用后投递。
 * **报告/交付**：`stage1/cache_validation.json`、`stage1/stage1_report.md`；原始缓存/映射图本地保存不入 Git。下一阶段 A1 fast 260。
+
+### [2026-12-26T00:30:58+08:00] - §14.199.7 Stage 2 真实运行完成（A1）
+
+* **运行**：`python3 scripts/run_eval260_vs_14199_7.py --stage 2`；13 批×20=260 会话，断点续跑通过；每批完成后校验记录数 20/0 failures、prompt/initial/image_path/final_verdict 与全缓存命中；统计见 `stage2/stage_status.json`、`stage2/stage2_A1_stats.json` 与全局 `progress.jsonl`/`progress.txt`。
+* **核心结果（primary250 滚动计数）**：stage2 A1: records=260/260 primary250 correct=168/250 wrong=75 abstain=6 system_failure=1 experts=429 PIM=0 localTP/FP=0/0 format_retries=0 validation_failures=1 wall_sum=4420.519s。
+* **说明**：原始 records/traces/日志/专家缓存保留本地不入 Git；阶段报告/统计/索引入库。
