@@ -1,0 +1,102 @@
+{
+ "schema": "replay_dataset_integrity_14199_5/1",
+ "total_entries": 980,
+ "group_counts": {
+  "historical_560": 560,
+  "new_280": 280,
+  "A3_140": 140
+ },
+ "arm_counts": {
+  "A0": 140,
+  "A1": 140,
+  "B0": 140,
+  "B1": 140,
+  "A2": 140,
+  "B2": 140,
+  "A3": 140
+ },
+ "mode_counts": {
+  "fast": 560,
+  "deep": 420
+ },
+ "unique_trace_paths": 980,
+ "duplicate_trace_paths": {},
+ "unique_trace_ids": 980,
+ "duplicate_trace_ids": {},
+ "unique_trace_file_sha256": 980,
+ "duplicate_trace_file_sha256": {},
+ "per_arm_relation": {
+  "A0": {
+   "rows": 140,
+   "unique_trace_paths": 140,
+   "unique_trace_ids": 140,
+   "unique_normalized_images": 140,
+   "unique_raw_image_paths": 140,
+   "sample_id_repeat_note": "historical manifest sample_id is dataset-level; new arms use session trace id as sample_id; image sets are the pairing key."
+  },
+  "A1": {
+   "rows": 140,
+   "unique_trace_paths": 140,
+   "unique_trace_ids": 140,
+   "unique_normalized_images": 140,
+   "unique_raw_image_paths": 140,
+   "sample_id_repeat_note": "historical manifest sample_id is dataset-level; new arms use session trace id as sample_id; image sets are the pairing key."
+  },
+  "A2": {
+   "rows": 140,
+   "unique_trace_paths": 140,
+   "unique_trace_ids": 140,
+   "unique_normalized_images": 140,
+   "unique_raw_image_paths": 140,
+   "sample_id_repeat_note": "historical manifest sample_id is dataset-level; new arms use session trace id as sample_id; image sets are the pairing key."
+  },
+  "A3": {
+   "rows": 140,
+   "unique_trace_paths": 140,
+   "unique_trace_ids": 140,
+   "unique_normalized_images": 140,
+   "unique_raw_image_paths": 140,
+   "sample_id_repeat_note": "historical manifest sample_id is dataset-level; new arms use session trace id as sample_id; image sets are the pairing key."
+  },
+  "B0": {
+   "rows": 140,
+   "unique_trace_paths": 140,
+   "unique_trace_ids": 140,
+   "unique_normalized_images": 140,
+   "unique_raw_image_paths": 140,
+   "sample_id_repeat_note": "historical manifest sample_id is dataset-level; new arms use session trace id as sample_id; image sets are the pairing key."
+  },
+  "B1": {
+   "rows": 140,
+   "unique_trace_paths": 140,
+   "unique_trace_ids": 140,
+   "unique_normalized_images": 140,
+   "unique_raw_image_paths": 140,
+   "sample_id_repeat_note": "historical manifest sample_id is dataset-level; new arms use session trace id as sample_id; image sets are the pairing key."
+  },
+  "B2": {
+   "rows": 140,
+   "unique_trace_paths": 140,
+   "unique_trace_ids": 140,
+   "unique_normalized_images": 140,
+   "unique_raw_image_paths": 140,
+   "sample_id_repeat_note": "historical manifest sample_id is dataset-level; new arms use session trace id as sample_id; image sets are the pairing key."
+  }
+ },
+ "all_arms_same_normalized_image_set": true,
+ "common_normalized_image_count": 140,
+ "normalized_image_diffs_vs_A0": {
+  "A1": [],
+  "A2": [],
+  "A3": [],
+  "B0": [],
+  "B1": [],
+  "B2": []
+ },
+ "notes": [
+  "980 = historical 560 (A0/A1/B0/B1 x140) + §14.199.3 280 (A2/B2 x140) + §14.199.4 A3 140.",
+  "Each of the 7 arms contains 140 distinct images; all 7 arms use the same 140-image set after path normalization.",
+  "Trace files are distinct sessions (980 unique paths, trace IDs and SHA256 hashes); repeated images across arms are intended paired comparisons, not duplicate session rows.",
+  "Historical vs new image_path strings differ for one Columbia sample only by '/root/autodl-tmp/innovation_project/../innovation_project_baseline60/...' vs '/root/autodl-tmp/innovation_project_baseline60/...'; os.path.realpath resolves the same file."
+ ]
+}
