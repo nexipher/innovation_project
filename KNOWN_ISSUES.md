@@ -1848,3 +1848,24 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 3. **[N] 是否继续训练需依正式评测决定（BA-12）**：先 §14.198 回归 → §14.199 260 图与版本确定 → 视结果决定是否校准/偏好/SFT → §14.200 约2000图；任何训练/阈值/融合/提示调整须冻结前完成并独立留出验证。
 4. **[N] 第四位专家、DTD、CAT-Net 等候选未接入（BB-6/BA-9；P-25）**：当前注册工具池仅 probe/trufor/pim；CAT-Net 历史仅补双专家均漏1例且未过完整回归，DTD/第四专家仅候选，本轮不接入；后续需独立收益/成本/域覆盖证据。
 5. **[N] 后续鉴伪策略优化（§14.197 登记，不执行）**：优先替换冲突提示、明确图级分数/区域响应/可靠性职责、校准强证据 vs 视觉、改善 PIM 自主价值与合理弃权，保留 MLLM 自主与最终决策；不在控制器硬编码新阈值/融合公式/标签规则。
+
+## §14.199.2a 公共控制器客观校验修复状态（2026-12-25，分支 `codex/controller-objective-validation-fix`，基于 main `e2ee3d4f`，未合并 main；未真实运行模型）
+
+> 完整报告与产物：`sft_data/controller_objective_fix_14199_2a_20261225/REPORT_14199_2A.md`、`repair_mapping.csv`、`failure17_before_after.*`、`replay560_summary.json`、`new_rejections_review.md`、`certainty_review.csv`、`fast_status_audit.csv`；审计依据：`codex/trufor-evidence-adoption` @ `91e30ea1` `CONTROLLER_FINAL_AUDIT.md`/`repair_plan.md`。
+
+### 已在本轮修复（代码+单测+离线回放；仍缺真实模型回归）
+- **P0-1 数值/阈值/指标归属 + 工具价值判断**：EvidenceLedger 阈值作用域（TruFor分档0.2/0.4/0.6/0.8、0.60/0.75、PIM0.90、复合0.75+0.60）、描述性不等式校验、多候选/字段作用域、实测声明优先、unsupported_rule_threshold 反馈精简；`无可用工具可改变此结论` 不再误读工具耗尽；新增 false budget/tool limitation 检查。F17-05/06/08/14 误拒消除；F17-03 真实错归属/F17-15 真实未测矛盾保留；F17-04/07 仍拒（不准确范围/规则误用，需人工/重跑）。对应原 P-12/P-15/P-02/PC-09 部分状态更新为“已修（离线验证）”，真实模型回归待 §14.199.3。
+- **P0-2 51724 same-region**：排除“同区可靠性”字段术语/“同区反证”短语，限定否定窗口不跨句；F17-10 不再误判；真正“两位专家共同支持/均在c1发现异常”仍拒绝。对应 BD-1/ENG-01/BB-3/P-09。
+- **P0-3 primary_evidence**：新增只读规范化层接受 `source(E-id)` 并校验 evidence_id/source/measured/failed，不自动改专家名，保留 raw+audit；F17-12/16/17 last candidate pass，F17-13 仍因未调用PIM负向失败。对应 PCF-05/BA-2。
+- **P0-4 未调用专家负向声明**：新增 `unmeasured_tool_claimed_negative_result`，允许“尚未调用/尚无证据/可能有助于/不能判断”，拒绝“未发现异常/未在该区域提供佐证/阴性/响应较低/未复现”；560回放新增识别 22 例历史 accepted 漏检（B0 2/B1 20），均非新误拒；对应 BA-1/BB-1/BB-3/F-1。
+- **P0-5 certainty**：deep `certainty_invalid` 纳入 objective；非法 certainty 保留模型原值、不接受；6 例历史 accepted certainty failed 全部识别（B0 3/B1 3）；更新2个依赖旧错误行为的测试断言并说明。对应 PC-06。
+- **P0-6 fast失败状态/弃权**：v3 fast/deep 统一 validation payload/`verdict_validation_failed`/`turn_accounting`，fallback/forced安全传播；9 例历史 fast失败投影全部 system_execution_failure；fast local 280/280 N/A（project_prediction None/local_applicable False）。对应 PC-06/BA-11/P-06。
+- **P1-2 局部未检测 vs 未测量**：F17-11“局部编辑未检测/未发现”不再误判；F17-15/F17-02“局部编辑尚未测量”继续拒绝。
+
+### 本轮未解决/留后续（不得标已修复）
+- **真实模型验证未做**：本轮仅 CPU 离线；所有修复状态为“代码+单测+离线回放”，不标真实模型回归通过。
+- **17失败中仍拒/待重跑**：F17-01（0.7非法阈值 raw错）、F17-02（真实未测+raw错）、F17-03（真实错归属）、F17-04（严格>0.9不成立，需人工）、F17-07（范围不成立/raw错）、F17-09（真实错归属）、F17-13（未测PIM负向+raw错）、F17-15（真实未测矛盾重复，模型指令失败）；F17-11/16/17 last candidate pass 但 raw 标签本身错，仍需模型重跑验证；不得把离线 pass 当正式成绩。
+- **22 例新漏检**：需模型按真实状态重述/真实回归；不修改历史记录。
+- **§14.199.2b**：选择性迁移 §14.197 快判、保留 §14.196 深判，模式化提示/证据投递 profile 隔离（P1-4/PC-07/BA-4/BD-7）。
+- **§14.199.2c**：快判格式重试与提示协议冲突整体整理（P1-1/P1-3/ENG-06/PCF-01..10），不重做鉴伪策略调优。
+- **§14.199.3/§14.200–§14.204**：关键失败+真实模型回归/按影响完整140验证/合并冻结；新260、约2000、外部比较、消融汇报、SFT决策。P2/P3（legacy清理、模型/专家/数据限制、PIM路由、坐标、SFT）保持原编号，不因本轮修复解决。

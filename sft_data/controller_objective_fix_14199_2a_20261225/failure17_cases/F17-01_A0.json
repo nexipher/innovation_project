@@ -1,0 +1,262 @@
+{
+ "schema": "failure17_fix14199_2a/1",
+ "failure_id": "F17-01",
+ "arm": "A0",
+ "mode": "fast",
+ "sample_id": "autosplice__44747__authentic",
+ "dataset": "AutoSplice",
+ "truth": {
+  "overall": "Real",
+  "local": "Not tampered"
+ },
+ "raw": {
+  "overall": "Uncertain",
+  "local": "SYSTEM_FAILURE",
+  "overall_correct": false,
+  "local_correct": "N/A (fast无局部正式标签)",
+  "both_correct": "N/A (fast无局部正式标签)"
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": false
+ },
+ "primary_category": "F5",
+ "primary_name": "初始模型错误 + 纠正提示/规则使纠正更难",
+ "flags": {
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": true,
+  "protocol_or_budget_issue": true,
+  "manual_review_needed": false,
+  "recoverability": "no_raw_wrong",
+  "must_fix_before_freeze": "yes（反馈与校验规则冲突：反馈列出的合法阈值被下一轮当作未在token中出现的虚构数值）"
+ },
+ "classification": {
+  "failure_id": "F17-01",
+  "primary_category": "F5",
+  "primary_name": "初始模型错误 + 纠正提示/规则使纠正更难",
+  "secondary_categories": [
+   "F1"
+  ],
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": true,
+  "protocol_or_budget_issue": true,
+  "manual_review_needed": false,
+  "recoverability": "no_raw_wrong",
+  "initial_model_error": "yes（把不存在规则阈值>0.7写成“足够强”标准；raw=Uncertain，truth=Real）",
+  "controller_correctly_detected": "yes（0.7确实不是交付规则阈值）",
+  "worth_blocking": "yes（禁止编造规则阈值）",
+  "feedback_accurate_actionable": "partial（反馈正确指出0.7非规则阈值，但列出“可用规则阈值：0.2..0.9”后模型把清单写进推理，被同校验器判为5个fabricated_value，形成反馈诱导陷阱）",
+  "model_had_repair_opportunity": "yes（turn3 final-only可用；模型未删除0.7，反而新增括号说明与阈值清单）",
+  "direct_failure_cause": "纠正输出仍保留unsupported_rule_threshold 0.7，并引入0.4/0.6/0.75/0.8/0.9 fabricated_value；correction_evidence_reference_failed",
+  "must_fix_before_freeze": "yes（反馈与校验规则冲突：反馈列出的合法阈值被下一轮当作未在token中出现的虚构数值）",
+  "recommended_fix": "数值校验应区分“模型自述测量值”与“规则阈值引用/反馈所列合法阈值”；纠正反馈不要以可被下一轮判 fabricated 的裸数字清单投递，或校验器应允许合法规则阈值引用",
+  "versions": "V0+V1共用EvidenceLedger/纠正反馈路径；A0(V0)实际触发，V1提示未改该阈值逻辑",
+  "affects_A1_B0": "以B0为深判时，同一ledger/纠正缺陷仍在（若A1快判保留也受影响）",
+  "raw_wrong_note": "raw Uncertain vs truth Real，即使接受也判错"
+ },
+ "before_codes": [
+  "fabricated_value",
+  "unsupported_rule_threshold"
+ ],
+ "after_codes": [
+  "unsupported_rule_threshold"
+ ],
+ "all_candidates_after_codes": [
+  "unsupported_rule_threshold"
+ ],
+ "last_candidate": "v2",
+ "session_change_category": "fail->fail",
+ "first_path_divergence_candidate": "",
+ "first_path_divergence_turn": "",
+ "requires_model_rerun": true,
+ "old_findings": [
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "unsupported_rule_threshold",
+   "severity": "defect",
+   "message": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）；不能把证据中的百分比或其他字段数值当作规则阈值",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "details": {
+    "finding": {
+     "kind": "unsupported_rule_threshold",
+     "severity": "defect",
+     "value": 0.7,
+     "sentence": "但未达到“足够强”的标准（如 >0.7）——此“0.7”为规则阈值",
+     "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）；不能把证据中的百分比或其他字段数值当作规则阈值"
+    }
+   },
+   "finding": {
+    "kind": "unsupported_rule_threshold",
+    "severity": "defect",
+    "value": 0.7,
+    "sentence": "但未达到“足够强”的标准（如 >0.7）——此“0.7”为规则阈值",
+    "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）；不能把证据中的百分比或其他字段数值当作规则阈值"
+   },
+   "code_ref": "utils/evidence_ledger.py:875-946 _rule_threshold_reference; 545-594 _allowed_rule_thresholds/_is_legal_threshold_comparison"
+  },
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "fabricated_value",
+   "severity": "defect",
+   "message": "句子给出的数值在本会话的任何 token 中都不存在",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "details": {
+    "finding": {
+     "kind": "fabricated_value",
+     "severity": "defect",
+     "value": 0.4,
+     "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+     "why": "句子给出的数值在本会话的任何 token 中都不存在"
+    }
+   },
+   "finding": {
+    "kind": "fabricated_value",
+    "severity": "defect",
+    "value": 0.4,
+    "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+    "why": "句子给出的数值在本会话的任何 token 中都不存在"
+   },
+   "code_ref": "utils/evidence_ledger.py or system_machine/validation_pipeline.py"
+  },
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "fabricated_value",
+   "severity": "defect",
+   "message": "句子给出的数值在本会话的任何 token 中都不存在",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "details": {
+    "finding": {
+     "kind": "fabricated_value",
+     "severity": "defect",
+     "value": 0.6,
+     "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+     "why": "句子给出的数值在本会话的任何 token 中都不存在"
+    }
+   },
+   "finding": {
+    "kind": "fabricated_value",
+    "severity": "defect",
+    "value": 0.6,
+    "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+    "why": "句子给出的数值在本会话的任何 token 中都不存在"
+   },
+   "code_ref": "utils/evidence_ledger.py or system_machine/validation_pipeline.py"
+  },
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "fabricated_value",
+   "severity": "defect",
+   "message": "句子给出的数值在本会话的任何 token 中都不存在",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "details": {
+    "finding": {
+     "kind": "fabricated_value",
+     "severity": "defect",
+     "value": 0.75,
+     "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+     "why": "句子给出的数值在本会话的任何 token 中都不存在"
+    }
+   },
+   "finding": {
+    "kind": "fabricated_value",
+    "severity": "defect",
+    "value": 0.75,
+    "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+    "why": "句子给出的数值在本会话的任何 token 中都不存在"
+   },
+   "code_ref": "utils/evidence_ledger.py or system_machine/validation_pipeline.py"
+  },
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "fabricated_value",
+   "severity": "defect",
+   "message": "句子给出的数值在本会话的任何 token 中都不存在",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "details": {
+    "finding": {
+     "kind": "fabricated_value",
+     "severity": "defect",
+     "value": 0.8,
+     "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+     "why": "句子给出的数值在本会话的任何 token 中都不存在"
+    }
+   },
+   "finding": {
+    "kind": "fabricated_value",
+    "severity": "defect",
+    "value": 0.8,
+    "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+    "why": "句子给出的数值在本会话的任何 token 中都不存在"
+   },
+   "code_ref": "utils/evidence_ledger.py or system_machine/validation_pipeline.py"
+  },
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "fabricated_value",
+   "severity": "defect",
+   "message": "句子给出的数值在本会话的任何 token 中都不存在",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "details": {
+    "finding": {
+     "kind": "fabricated_value",
+     "severity": "defect",
+     "value": 0.9,
+     "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+     "why": "句子给出的数值在本会话的任何 token 中都不存在"
+    }
+   },
+   "finding": {
+    "kind": "fabricated_value",
+    "severity": "defect",
+    "value": 0.9,
+    "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+    "why": "句子给出的数值在本会话的任何 token 中都不存在"
+   },
+   "code_ref": "utils/evidence_ledger.py or system_machine/validation_pipeline.py"
+  }
+ ],
+ "new_findings": [
+  {
+   "code": "unsupported_rule_threshold",
+   "message": "0.7 被写成强档/阈值规则，但当前专家/指标对应的规则定义不包含该值；请只引用当前规则的阈值，或改写为实际测量值/范围描述。",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "sentence": null,
+   "why": null,
+   "source": null,
+   "value": null,
+   "details": {
+    "finding": {
+     "kind": "unsupported_rule_threshold",
+     "severity": "defect",
+     "value": 0.7,
+     "sentence": "但未达到“足够强”的标准（如 >0.7）——此“0.7”为规则阈值",
+     "why": "0.7 被写成强档/阈值规则，但当前专家/指标对应的规则定义不包含该值；请只引用当前规则的阈值，或改写为实际测量值/范围描述。"
+    }
+   }
+  }
+ ],
+ "raw_output": "<reasoning>\nprobe 工具返回的 aigi_discriminator_score 为 0.5214，方向为“AI-generated”，略高于阈值 0.5，表明模型倾向于判定为 AI 生成。但该分数是未经校准的原始预测概率，且其性能基于历史验证数据，不能直接作为校准后的置信度。图像中无明显局部编辑迹象，但 probe 未测量局部内容，无法排除局部篡改。整图 AI 生成倾向虽存在，但未达到“足够强”的标准（如 >0.7）——此“0.7”为规则阈值，但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9），因此不能引用该数值。当前证据不足以支持明确结论，需进一步测量局部编辑情况以排除或确认 AI 生成或局部篡改。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"report\": \"整图AI生成倾向略高于阈值但未达强证据，且局部编辑未测，无法排除真实拍摄或局部篡改。\"}\n</verdict>",
+ "evidence_ids_visible": [
+  "E-0e124d9159"
+ ],
+ "evidence_visible": [
+  {
+   "evidence_id": "E-0e124d9159",
+   "source": "probe_dino_expert",
+   "call_id": "probe",
+   "raw_metric": 0.521387,
+   "candidate_regions": []
+  }
+ ],
+ "report": "整图AI生成倾向略高于阈值但未达强证据，且局部编辑未测，无法排除真实拍摄或局部篡改。",
+ "note": "Before = original stored objective validation; after = fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score. After first path divergence, later historical trajectory is independent evidence only."
+}

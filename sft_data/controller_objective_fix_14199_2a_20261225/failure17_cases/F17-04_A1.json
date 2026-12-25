@@ -1,0 +1,220 @@
+{
+ "schema": "failure17_fix14199_2a/1",
+ "failure_id": "F17-04",
+ "arm": "A1",
+ "mode": "fast",
+ "sample_id": "3ec3e624d6466fdbb052",
+ "dataset": "OpenForensics",
+ "truth": {
+  "overall": "Fake",
+  "local": "Tampered"
+ },
+ "raw": {
+  "overall": "Fake",
+  "local": "SYSTEM_FAILURE",
+  "overall_correct": true,
+  "local_correct": "N/A (fast无局部正式标签)",
+  "both_correct": "N/A (fast无局部正式标签)"
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": false
+ },
+ "primary_category": "F2",
+ "primary_name": "控制器错误拒绝（近似界值误作归属/阈值）",
+ "flags": {
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": true,
+  "recoverability": "conditional",
+  "must_fix_before_freeze": "yes（近似描述不等式/阈值引用与精确测量值的边界；模型纠正后应精确书写report，控制器不应把描述性界值当规则阈值）"
+ },
+ "classification": {
+  "failure_id": "F17-04",
+  "primary_category": "F2",
+  "primary_name": "控制器错误拒绝（近似界值误作归属/阈值）",
+  "secondary_categories": [
+   "F3",
+   "F5"
+  ],
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": true,
+  "recoverability": "conditional",
+  "initial_model_error": "partial（“可靠性均高于0.7”对c1/c2真实(.8014/.7748)；“响应均高于0.9”对c2 .8985略高，属近似表述）",
+  "controller_correctly_detected": "no（把0.7下界匹配到c3 reliability=0.6756(容差内)报misattributed_value；纠正后把“响应>0.9，可靠性>0.7”当作编造规则阈值）",
+  "worth_blocking": "no（真正要检查的是数值是否近似真实；此两处以近似界值/描述性比较表达，不是规则阈值）",
+  "feedback_accurate_actionable": "partial（要求写出实际测量值可行，模型纠正已给出0.9073/.8014/.8985/.7748，但report仍保留“>0.9/>0.7”，且校验器将不等式判为unsupported_rule_threshold；模型本应把report也改精确）",
+  "model_had_repair_opportunity": "yes（turn5 final纠正）",
+  "direct_failure_cause": "v2 misattributed_value(0.7)被false reject；v3 report保留响应>0.9/可靠性>0.7被unsupported_rule_threshold拦截，correction_evidence_reference_failed",
+  "must_fix_before_freeze": "yes（近似描述不等式/阈值引用与精确测量值的边界；模型纠正后应精确书写report，控制器不应把描述性界值当规则阈值）",
+  "recommended_fix": "区分规则阈值引用与实测值近似比较；对“>x/<x”描述性比较，按实际交付字段做容差核对或提示模型改用精确值，不要按unsupported_rule_threshold拒绝；0.7不得因容差匹配c3而判为c3测量；report与reasoning同步精确数值",
+  "versions": "V1(A1)实际触发；ledger/region校验为V0+V1共用；V1提示允许/鼓励分档与近似阈值更易引发",
+  "affects_A1_B0": "共用ledger/阈值逻辑；快判保留与B0深判均需修复",
+  "raw_wrong_note": "raw Fake=truth Fake（chunk总体判对；快判无local）"
+ },
+ "before_codes": [
+  "unsupported_rule_threshold"
+ ],
+ "after_codes": [
+  "fabricated_value"
+ ],
+ "all_candidates_after_codes": [
+  "comparison_inequality_mismatch",
+  "fabricated_value"
+ ],
+ "last_candidate": "v3",
+ "session_change_category": "fail->fail",
+ "first_path_divergence_candidate": "",
+ "first_path_divergence_turn": "",
+ "requires_model_rerun": true,
+ "old_findings": [
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "unsupported_rule_threshold",
+   "severity": "defect",
+   "message": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "details": {
+    "finding": {
+     "kind": "unsupported_rule_threshold",
+     "severity": "defect",
+     "value": 0.9,
+     "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+     "why": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值"
+    }
+   },
+   "finding": {
+    "kind": "unsupported_rule_threshold",
+    "severity": "defect",
+    "value": 0.9,
+    "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+    "why": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值"
+   },
+   "code_ref": "utils/evidence_ledger.py:875-946 _rule_threshold_reference; 545-594 _allowed_rule_thresholds/_is_legal_threshold_comparison"
+  },
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "unsupported_rule_threshold",
+   "severity": "defect",
+   "message": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "details": {
+    "finding": {
+     "kind": "unsupported_rule_threshold",
+     "severity": "defect",
+     "value": 0.7,
+     "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+     "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值"
+    }
+   },
+   "finding": {
+    "kind": "unsupported_rule_threshold",
+    "severity": "defect",
+    "value": 0.7,
+    "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+    "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值"
+   },
+   "code_ref": "utils/evidence_ledger.py:875-946 _rule_threshold_reference; 545-594 _allowed_rule_thresholds/_is_legal_threshold_comparison"
+  }
+ ],
+ "new_findings": [
+  {
+   "code": "fabricated_value",
+   "message": "范围表述 response > 0.9 与实际投递测量不符（候选 c1,c2；实际值 [0.898512, 0.907309]）",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "sentence": null,
+   "why": null,
+   "source": null,
+   "value": null,
+   "details": {
+    "finding": {
+     "kind": "fabricated_value",
+     "severity": "defect",
+     "value": 0.9,
+     "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+     "why": "范围表述 response > 0.9 与实际投递测量不符（候选 c1,c2；实际值 [0.898512, 0.907309]）"
+    }
+   }
+  }
+ ],
+ "raw_output": "<reasoning>\nTruFor 图级异常分数 0.9810（高），候选 c1 区域响应 0.9073（高）、可靠性 0.8014（高），候选 c2 区域响应 0.8985（高）、可靠性 0.7748（高），均支持局部编辑嫌疑。尽管原图中对应区域内容自然，但高响应与高可靠性构成局部编辑证据，且与整图 PROBE 低分（0.05）逻辑独立。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域可支持整体 Fake，无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>",
+ "evidence_ids_visible": [
+  "E-73983e70cc",
+  "E-2ae38fe688"
+ ],
+ "evidence_visible": [
+  {
+   "evidence_id": "E-73983e70cc",
+   "source": "probe_dino_expert",
+   "call_id": "probe",
+   "raw_metric": 0.049748,
+   "candidate_regions": []
+  },
+  {
+   "evidence_id": "E-2ae38fe688",
+   "source": "trufor_expert",
+   "call_id": "trufor",
+   "raw_metric": 0.981016,
+   "candidate_regions": [
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      177,
+      189,
+      495,
+      377
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.907309,
+     "reliability": 0.801369,
+     "area_fraction": 0.041061,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c2",
+     "bbox_normalized_1000": [
+      279,
+      408,
+      589,
+      570
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.898512,
+     "reliability": 0.774823,
+     "area_fraction": 0.03521,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c3",
+     "bbox_normalized_1000": [
+      548,
+      556,
+      549,
+      557
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.505214,
+     "reliability": 0.675584,
+     "area_fraction": 1e-06,
+     "strong_candidate": null
+    }
+   ]
+  }
+ ],
+ "report": "TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。",
+ "note": "Before = original stored objective validation; after = fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score. After first path divergence, later historical trajectory is independent evidence only."
+}

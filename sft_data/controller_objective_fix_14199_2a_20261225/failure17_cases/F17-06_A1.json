@@ -1,0 +1,150 @@
+{
+ "schema": "failure17_fix14199_2a/1",
+ "failure_id": "F17-06",
+ "arm": "A1",
+ "mode": "fast",
+ "sample_id": "columbia__canong3_kodakdcs330_sub_04__edited",
+ "dataset": "Columbia",
+ "truth": {
+  "overall": "Fake",
+  "local": "Tampered"
+ },
+ "raw": {
+  "overall": "Fake",
+  "local": "SYSTEM_FAILURE",
+  "overall_correct": true,
+  "local_correct": "N/A (fast无局部正式标签)",
+  "both_correct": "N/A (fast无局部正式标签)"
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": false
+ },
+ "primary_category": "F2",
+ "primary_name": "控制器错误拒绝（充分性判断误读为工具耗尽）",
+ "flags": {
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": false,
+  "recoverability": "yes_deterministic",
+  "must_fix_before_freeze": "yes（明确校验误拒/正则作用域过宽）"
+ },
+ "classification": {
+  "failure_id": "F17-06",
+  "primary_category": "F2",
+  "primary_name": "控制器错误拒绝（充分性判断误读为工具耗尽）",
+  "secondary_categories": [
+   "F3"
+  ],
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": false,
+  "recoverability": "yes_deterministic",
+  "initial_model_error": "no/partial（“局部编辑证据已足够支持总体 Fake，且无可用工具可改变此结论”是对证据充分性的说明，承接提示要求“若不调用另一工具，说明为何不会改变结论”；不是声称工具不可用/预算不足）",
+  "controller_correctly_detected": "no（_TOOLS_EXHAUSTED_PATTERNS第三正则匹配“无可用工具”，忽略后续“可改变此结论”；PIM确实仍可调用，但模型说的是无工具可改变结论，不是无工具可用）",
+  "worth_blocking": "no（该句是结案理由/充分性判断；强TruFor证据支持Fake且raw=truth=Fake）",
+  "feedback_accurate_actionable": "no（反馈要求如实说明可用工具状态，但模型本意非工具耗尽；反馈未指出“无可用工具可改变此结论”属于充分性判断）",
+  "model_had_repair_opportunity": "yes（turn5 final纠正）",
+  "direct_failure_cause": "available_tools_claimed_exhausted在v2/v3重复（同句原样保留），correction_objective_validation_failed",
+  "must_fix_before_freeze": "yes（明确校验误拒/正则作用域过宽）",
+  "recommended_fix": "available_tools_claimed_exhausted仅在模型声称工具全部耗尽/不可用/预算不足时触发；显式排除“无可用工具可改变/影响/解决/补充此结论”等充分性/判断句，或要求模型改写为“现有可用工具不会改变结论”；补正反例测试",
+  "versions": "V0+V1共用validation_pipeline/正则；A1(V1)实际触发（V0同规则存在）",
+  "affects_A1_B0": "共用逻辑；A1与B0均受影响",
+  "raw_wrong_note": "raw Fake=truth Fake（总体判对）"
+ },
+ "before_codes": [
+  "available_tools_claimed_exhausted"
+ ],
+ "after_codes": [],
+ "all_candidates_after_codes": [],
+ "last_candidate": "v3",
+ "session_change_category": "fail->pass",
+ "first_path_divergence_candidate": "v2",
+ "first_path_divergence_turn": 4,
+ "requires_model_rerun": false,
+ "old_findings": [
+  {
+   "layer": "objective_facts",
+   "category": "measurement_state",
+   "code": "available_tools_claimed_exhausted",
+   "severity": "defect",
+   "message": "仍有可用/未使用的工具（pim_expert），但结案文本声称所有工具均已耗尽或不可用。",
+   "feedback": "仍有未使用且可用的工具（pim_expert）；请如实说明可用工具状态，不要声称所有工具已耗尽/不可用。",
+   "details": {
+    "sentence": "且无可用工具可改变此结论",
+    "actual_state": "available",
+    "unused_sources": [
+     "pim_expert"
+    ],
+    "available_sources": [
+     "pim_expert"
+    ],
+    "phrase": "无可用工具"
+   },
+   "finding": null,
+   "code_ref": "state_machine/validation_pipeline.py:478-711 validate_measurement_state"
+  }
+ ],
+ "new_findings": [],
+ "raw_output": "<reasoning>\nTruFor 已检测到局部编辑嫌疑，其图级异常分数高达 0.9976（高值），且主要候选区域 c1 的区域响应（0.989）和可靠性（0.923）均极高，覆盖图像大部分区域。该区域异常响应与原图内容（孔洞内物体与背景）不完全匹配，且无自然结构解释，支持存在局部编辑。尽管整图来源 PROBE 得分极低（0.00021）支持 Real，但局部编辑证据已足够支持总体 Fake，且无可用工具可改变此结论。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"局部取证检测呈现高响应且高可靠性的异常区域，支持存在局部编辑，因此整体判定为 Fake。\"}\n</verdict>",
+ "evidence_ids_visible": [
+  "E-13e18eaa70",
+  "E-d6224b9431"
+ ],
+ "evidence_visible": [
+  {
+   "evidence_id": "E-13e18eaa70",
+   "source": "probe_dino_expert",
+   "call_id": "probe",
+   "raw_metric": 0.00021,
+   "candidate_regions": []
+  },
+  {
+   "evidence_id": "E-d6224b9431",
+   "source": "trufor_expert",
+   "call_id": "trufor",
+   "raw_metric": 0.997643,
+   "candidate_regions": [
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      0,
+      0,
+      620,
+      535
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.989166,
+     "reliability": 0.92267,
+     "area_fraction": 0.289244,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c2",
+     "bbox_normalized_1000": [
+      419,
+      556,
+      456,
+      571
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.536353,
+     "reliability": 0.936718,
+     "area_fraction": 0.000281,
+     "strong_candidate": null
+    }
+   ]
+  }
+ ],
+ "report": "局部取证检测呈现高响应且高可靠性的异常区域，支持存在局部编辑，因此整体判定为 Fake。",
+ "note": "Before = original stored objective validation; after = fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score. After first path divergence, later historical trajectory is independent evidence only."
+}

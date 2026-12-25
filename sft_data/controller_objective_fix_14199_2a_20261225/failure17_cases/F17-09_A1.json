@@ -1,0 +1,259 @@
+{
+ "schema": "failure17_fix14199_2a/1",
+ "failure_id": "F17-09",
+ "arm": "A1",
+ "mode": "fast",
+ "sample_id": "d63c8cc7cb09a772fc2c",
+ "dataset": "AIForge-Doc-v2",
+ "truth": {
+  "overall": "Fake",
+  "local": "Tampered"
+ },
+ "raw": {
+  "overall": "Uncertain",
+  "local": "SYSTEM_FAILURE",
+  "overall_correct": false,
+  "local_correct": "N/A (fast无局部正式标签)",
+  "both_correct": "N/A (fast无局部正式标签)"
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": false
+ },
+ "primary_category": "F2",
+ "primary_name": "控制器错误拒绝（PIM响应指代误归属）",
+ "flags": {
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": true,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": false,
+  "recoverability": "no_raw_wrong",
+  "must_fix_before_freeze": "yes（归属误判）；同时模型raw错误需提示/SFT，不应由控制器改判"
+ },
+ "classification": {
+  "failure_id": "F17-09",
+  "primary_category": "F2",
+  "primary_name": "控制器错误拒绝（PIM响应指代误归属）",
+  "secondary_categories": [
+   "F1"
+  ],
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": true,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": false,
+  "recoverability": "no_raw_wrong",
+  "initial_model_error": "partial（0.587确为PIM c4 mean_response且句首已写PIM主候选c4/其响应；“需调用pim复核”在PIM已调用turn后仍残留、raw Uncertain vs truth Fake/Tampered）",
+  "controller_correctly_detected": "no（分句含TruFor c1后主语重置为TruFor，将0.587误报不属于最近专家；实际指代PIM c4正确）",
+  "worth_blocking": "no for 0.587（误判）；但raw结论错误/残留需调用PIM句本身是模型错误，不属于当前校验命中",
+  "feedback_accurate_actionable": "no（反馈错误称0.587归属错误；模型纠正原样复述）",
+  "model_had_repair_opportunity": "yes（turn6纠正）",
+  "direct_failure_cause": "misattributed_value(0.587)在v2/v3重复，correction_evidence_reference_failed（raw Uncertain错）",
+  "must_fix_before_freeze": "yes（归属误判）；同时模型raw错误需提示/SFT，不应由控制器改判",
+  "recommended_fix": "同016：多专家单句保留“其”回指与最近提及候选专家；错误归属不应指向真实PIM值；保留原始raw错误不计正式正确",
+  "versions": "V0+V1共用Ledger；A1(V1)触发",
+  "affects_A1_B0": "共用；A1与B0",
+  "raw_wrong_note": "raw Uncertain vs truth Fake/Tampered"
+ },
+ "before_codes": [
+  "misattributed_value"
+ ],
+ "after_codes": [
+  "misattributed_value"
+ ],
+ "all_candidates_after_codes": [
+  "misattributed_value"
+ ],
+ "last_candidate": "v3",
+ "session_change_category": "fail->fail",
+ "first_path_divergence_candidate": "",
+ "first_path_divergence_turn": "",
+ "requires_model_rerun": true,
+ "old_findings": [
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "misattributed_value",
+   "severity": "defect",
+   "message": "0.587 是 pim_expert 的 candidate_regions.c4.mean_response，不属于句子最近提到的专家",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "details": {
+    "finding": {
+     "kind": "misattributed_value",
+     "source": "pim_expert",
+     "field": "candidate_regions.c4.mean_response",
+     "severity": "defect",
+     "evidence_id": "E-0f52e59693",
+     "why": "0.587 是 pim_expert 的 candidate_regions.c4.mean_response，不属于句子最近提到的专家",
+     "value": 0.587,
+     "sentence": "其响应 0.587（中等）"
+    }
+   },
+   "finding": {
+    "kind": "misattributed_value",
+    "source": "pim_expert",
+    "field": "candidate_regions.c4.mean_response",
+    "severity": "defect",
+    "evidence_id": "E-0f52e59693",
+    "why": "0.587 是 pim_expert 的 candidate_regions.c4.mean_response，不属于句子最近提到的专家",
+    "value": 0.587,
+    "sentence": "其响应 0.587（中等）"
+   },
+   "code_ref": "utils/evidence_ledger.py:1929-2070 _numbers_in; 2072-2273 _check_number"
+  }
+ ],
+ "new_findings": [
+  {
+   "code": "misattributed_value",
+   "message": "0.587 是 pim_expert 的 candidate_regions.c4.mean_response，不属于句子最近提到的专家",
+   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "sentence": null,
+   "why": null,
+   "source": null,
+   "value": null,
+   "details": {
+    "finding": {
+     "kind": "misattributed_value",
+     "source": "pim_expert",
+     "field": "candidate_regions.c4.mean_response",
+     "severity": "defect",
+     "evidence_id": "E-0f52e59693",
+     "why": "0.587 是 pim_expert 的 candidate_regions.c4.mean_response，不属于句子最近提到的专家",
+     "value": 0.587,
+     "sentence": "其响应 0.587（中等）"
+    }
+   }
+  }
+ ],
+ "raw_output": "<reasoning>\n整图来源 probe 得分 0.0055（低），支持真实拍摄；局部编辑检测 trufor 图级异常分数 0.9146（高），其主要候选 c1（[802,68,829,893]）区域响应 0.848（高）且可靠性 0.593（中等），覆盖收据底部文字区域，该区域在原图中为紫色打印文字，异常响应与文字内容高度重合。PIM 主候选 c4（[647,481,872,882]）与 TruFor c1 存在部分交叠（partial_overlap），其响应 0.587（中等），覆盖收据底部文字区域，与 TruFor c1 重合。根据 LOCAL EVIDENCE ADOPTION 规则，高响应区域与内容匹配且无自然结构解释（如纹理、边缘）可排除，该区域响应可支持局部编辑。整图来源 probe 低分（0.0055）支持真实拍摄，但局部编辑可能存在于打印文字区域。根据 FAST LOCAL EVIDENCE 规则，一个足够支持的局部证据可直接支持整体 Fake，但此处 probe 低分与局部高响应冲突，需判断是否足以改变总体结论。由于 probe 低分支持 Real，而局部高响应支持 Fake，证据冲突，无法确定最终结论。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"report\": \"整图来源检测支持真实拍摄，但局部编辑检测呈现高响应区域，证据冲突，无法确定最终结论。\"}\n</verdict>",
+ "evidence_ids_visible": [
+  "E-d94cd52632",
+  "E-11dba6b256",
+  "E-0f52e59693"
+ ],
+ "evidence_visible": [
+  {
+   "evidence_id": "E-d94cd52632",
+   "source": "probe_dino_expert",
+   "call_id": "probe",
+   "raw_metric": 0.005462,
+   "candidate_regions": []
+  },
+  {
+   "evidence_id": "E-11dba6b256",
+   "source": "trufor_expert",
+   "call_id": "trufor",
+   "raw_metric": 0.914552,
+   "candidate_regions": [
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      802,
+      68,
+      829,
+      893
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.848246,
+     "reliability": 0.592857,
+     "area_fraction": 0.014962,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c2",
+     "bbox_normalized_1000": [
+      829,
+      447,
+      833,
+      452
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.517381,
+     "reliability": 0.890569,
+     "area_fraction": 1.5e-05,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c3",
+     "bbox_normalized_1000": [
+      806,
+      409,
+      807,
+      425
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.531408,
+     "reliability": 0.676193,
+     "area_fraction": 1e-05,
+     "strong_candidate": null
+    }
+   ]
+  },
+  {
+   "evidence_id": "E-0f52e59693",
+   "source": "pim_expert",
+   "call_id": "pim",
+   "raw_metric": null,
+   "candidate_regions": [
+    {
+     "candidate_id": "c4",
+     "bbox_normalized_1000": [
+      647,
+      481,
+      872,
+      882
+     ],
+     "sources": [
+      "pim"
+     ],
+     "mean_response": 0.586733,
+     "reliability": null,
+     "area_fraction": 0.033378,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      802,
+      68,
+      829,
+      893
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.848246,
+     "reliability": 0.592857,
+     "area_fraction": 0.014962,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c5",
+     "bbox_normalized_1000": [
+      213,
+      144,
+      282,
+      247
+     ],
+     "sources": [
+      "pim"
+     ],
+     "mean_response": 0.550909,
+     "reliability": null,
+     "area_fraction": 0.004239,
+     "strong_candidate": null
+    }
+   ]
+  }
+ ],
+ "report": "整图来源检测支持真实拍摄，但局部编辑检测呈现高响应区域，证据冲突，无法确定最终结论。",
+ "note": "Before = original stored objective validation; after = fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score. After first path divergence, later historical trajectory is independent evidence only."
+}

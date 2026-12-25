@@ -3869,3 +3869,16 @@
 * **18:12:47 实际时间戳核对**：从会话日志回读 2026-12-24 10:01–10:12 UTC 操作时间并换算 +0800；文档写入不虚构时间。
 * **18:13:29–18:13:49 基线文档提交与 main 推送**：独立 docs 提交 `9bd50038e2ba09dc93739b96689aa8c4b29376ae`（11 files，含 `docs/BASELINE_14196.md`、plan §14.196/§§14.197–14.200、KNOWN_ISSUES §BC、CONTROLLER_AUDIT §19、REPORT_14195 §十二、紧凑测试/回放摘要）；`git push origin main` 成功（`71f71ee3..9bd50038`）；`git ls-remote origin refs/heads/main` 回读 `9bd50038e2ba09dc93739b96689aa8c4b29376ae`，与本地一致。合并提交 `71f71ee3` 与文档基线提交均已推送；随后仅追加本条审计日志形成最终文档提交，并创建 annotated tag `baseline-14.196` 指向该最终提交、推送 tag；最终远端 main/tag 引用回读结果见最终汇报。
 * **停止点**：§14.196 合并、推送、基线冻结、文档与 tag 完成；未执行 §14.197–§14.200，未重跑新评测/未 SFT/未接入新专家。工作区保留未跟踪数据集、开发文档、view60 目录等受保护文件不变。
+
+---
+
+### [2026-12-25T11:01:40+08:00] - §14.199.2a 公共控制器客观事实校验/引用/测量状态/certainty/失败状态修复（从 main 新分支）
+
+* **任务依据**：`docs/development/14.199.2a.md`；审计依据 §14.199.1（`codex/trufor-evidence-adoption` @ `91e30ea1`）。
+* **分支/基线**：从 `origin/main` / `baseline-14.196` `e2ee3d4f8107c8e69ef24d762b543c0e2eb428bd` 创建 `codex/controller-objective-validation-fix`，独立 worktree `/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a`；未继承 §14.197/§14.199.1 运行时改动；未切换/修改主工作区实验分支/未跟踪文件/数据集/权重/历史 records/traces/cache。
+* **约束执行**：仅修改公共控制器客观校验相关生产文件（evidence_ledger/validation_pipeline/controller/eval_metrics）及测试；**未集成新版快判/未改提示词整体/专家/阈值/策略/图像/预算/评测 GT 与分母/未运行 MLLM/专家/GPU/未 SFT/未运行260/2000/未合并 main/未创建 PR/未删除历史分支**。
+* **核心修改**：P0-1 EvidenceLedger 阈值作用域/描述性不等式/多候选归属/反馈精简；工具价值判断 vs 预算/耗尽/false budget limitation；P0-2 same-region 同区可靠性字段/同区反证/否定窗口；P0-3 primary_evidence source(E-id) 只读规范化+audit；P0-4 未调用工具负向结果声明；P0-5 certainty 纳入 deep objective+raw 保留；P0-6 fast/deep validation payload/失败字段/fallback 传播+fast local N/A；P1-2 局部未检测 vs 未测量。新增专项 31 测试；更新 2 个旧 certainty 测试断言并说明原因。
+* **验证**：全量 `pytest -q` **2255 passed, 6 skipped**（CPU-only；日志 `regression_tests/full_pytest.log`）；560 历史会话离线 verdict-layer 回放 **pass→pass 515、fail→pass 9、fail→fail 8、pass→fail 28、无法完整复现 0**（fail→pass A0 0/A1 3/B0 0/B1 6；pass→fail=6 certainty 旧漏洞+22 未调用工具负向声明漏检，复核非新误拒，需模型重述）；17失败逐案 before/after 完成；原9 fast失败投影 system_execution_failure；fast local 280/280 N/A；基线17失败 A0 3/A1 6/B1 8 复现一致；审计/设计/提示等非目标未改。
+* **产物**：`sft_data/controller_objective_fix_14199_2a_20261225/`（REPORT_14199_2A.md、change_summary.md、code_diff_summary.md、repair_mapping.csv、code diff、baseline_reproduction.json、failure17_before_after.csv/json、failure17_cases/、replay560_manifest.csv、replay560_summary.json、replay560_per_session.csv、replay560_per_verdict.jsonl、changed_validation_cases.csv、new_rejections_review.md/csv、certainty_review.csv、fast_status_audit.csv、fast_local_na_summary.json、regression_tests/、review/index.html+wb_data.js+assets、review_14199_2a.zip+sha）；根 `CONTROLLER_FINAL_AUDIT_REPAIR_STATUS_14199_2A.md`；更新 `plan.md §14.199.2a`、`KNOWN_ISSUES.md`、`CONTROLLER_AUDIT.md §22`。
+* **工作台**：45 卡片（17 F17 + 28 pass→fail）；Node DOM stub 验证 checks_match=true（total45/B1 31/false_reject9/manual4/fixed9/certainty6/uncalled22）；相对资源/链接 517 项 0 missing；assets 260 文件 ZIP 内包含、不入 Git；ZIP SHA `5a7fb9c47db7d5fd...` 见 `review_14199_2a.zip.sha256`。
+* **置信度/遗留**：所有修复仅代码+单测+离线回放，**未真实模型验证**；22新漏检与F17-04/07/11/13/15等需模型重述/人工/重跑；P1-1格式重试/提示整体整理/A1fast+B0deep profile迁移留 §14.199.2b/2c；真实回归/合并冻结留 §14.199.3；不合并 main。停止在 §14.199.2a，等待复核。

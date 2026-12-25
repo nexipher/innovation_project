@@ -1,0 +1,196 @@
+{
+ "schema": "failure17_fix14199_2a/1",
+ "failure_id": "F17-13",
+ "arm": "B1",
+ "mode": "deep",
+ "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+ "dataset": "Columbia",
+ "truth": {
+  "overall": "Real",
+  "local": "Not tampered"
+ },
+ "raw": {
+  "overall": "Real",
+  "local": "Not tampered",
+  "overall_correct": true,
+  "local_correct": true,
+  "both_correct": true
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": true
+ },
+ "primary_category": "F3",
+ "primary_name": "协议/字段契约歧义 + 潜在未调用PIM负向声明",
+ "flags": {
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": true,
+  "protocol_or_budget_issue": true,
+  "manual_review_needed": true,
+  "recoverability": "contested_latent_error",
+  "must_fix_before_freeze": "yes（primary_evidence契约统一 + 未调用专家负向声明校验；不可仅因GT对就接受）"
+ },
+ "classification": {
+  "failure_id": "F17-13",
+  "primary_category": "F3",
+  "primary_name": "协议/字段契约歧义 + 潜在未调用PIM负向声明",
+  "secondary_categories": [
+   "F1",
+   "F6"
+  ],
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": true,
+  "protocol_or_budget_issue": true,
+  "manual_review_needed": true,
+  "recoverability": "contested_latent_error",
+  "initial_model_error": "partial（raw Real/Not tampered=truth且primary_evidence组合写法引用真实证据；但reasoning含“PIM尚未测量，但…PIM未在原请求区域复现异常”，PIM实际未调用，属BA-1/BB-3未调用负向声明漏洞，当前未校验）",
+  "controller_correctly_detected": "no for primary_evidence_unknown（契约歧义误拒）；同时yes for latent问题但现行校验未检出（未测PIM负向声明漏检）",
+  "worth_blocking": "partial（primary_evidence格式不应拦；未调用PIM却称其未复现异常是真实模型事实错误，冻结前需纳入校验/纠正）",
+  "feedback_accurate_actionable": "partial（反馈只指primary_evidence未知，未指出未调用PIM负向声明；模型纠正原样复述）",
+  "model_had_repair_opportunity": "yes（turn5 final纠正；模型v3原样重复）",
+  "direct_failure_cause": "primary_evidence_unknown×2在v1/v2/v3重复，correction_objective_validation_failed；潜在negative_claim未校验",
+  "must_fix_before_freeze": "yes（primary_evidence契约统一 + 未调用专家负向声明校验；不可仅因GT对就接受）",
+  "recommended_fix": "规范primary_evidence格式并归一化source(ID)；在validate_measurement_state新增未调用专家负向结果声明校验（保留条件/能力/未测说明，排除只写‘未测量/尚未复测’等真实状态），并加51724/columbia13/d63c_B1反例及正例回归；修复后需真实小跑验证",
+  "versions": "共用validation_pipeline/parser/prompt schema；V1(B1)触发；V0/B0同样存在负向声明漏检（b2ca/51724 A0等）",
+  "affects_A1_B0": "共用；B0受negative claim漏洞影响；A1同validation规则",
+  "raw_wrong_note": "raw Real/Not tampered=truth（总体+局部均判对），但含未校验真实事实错误"
+ },
+ "before_codes": [
+  "primary_evidence_unknown"
+ ],
+ "after_codes": [
+  "unmeasured_tool_claimed_negative_result"
+ ],
+ "all_candidates_after_codes": [
+  "unmeasured_tool_claimed_negative_result"
+ ],
+ "last_candidate": "v3",
+ "session_change_category": "fail->fail",
+ "first_path_divergence_candidate": "",
+ "first_path_divergence_turn": "",
+ "requires_model_rerun": true,
+ "old_findings": [
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "primary_evidence_unknown",
+   "severity": "defect",
+   "message": "primary_evidence 引用了本会话不存在的证据/专家 probe(E-4bcaf25774)。",
+   "feedback": "本会话没有 probe(E-4bcaf25774) 对应的测量记录；请只引用实际投递的 evidence_id/专家，或移除该引用。",
+   "details": {
+    "cited": "probe(E-4bcaf25774)",
+    "actual_state": "absent"
+   },
+   "finding": null,
+   "code_ref": "state_machine/validation_pipeline.py:714-810 validate_primary_evidence"
+  },
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "primary_evidence_unknown",
+   "severity": "defect",
+   "message": "primary_evidence 引用了本会话不存在的证据/专家 trufor(E-38d64de9a2)。",
+   "feedback": "本会话没有 trufor(E-38d64de9a2) 对应的测量记录；请只引用实际投递的 evidence_id/专家，或移除该引用。",
+   "details": {
+    "cited": "trufor(E-38d64de9a2)",
+    "actual_state": "absent"
+   },
+   "finding": null,
+   "code_ref": "state_machine/validation_pipeline.py:714-810 validate_primary_evidence"
+  }
+ ],
+ "new_findings": [
+  {
+   "code": "unmeasured_tool_claimed_negative_result",
+   "message": "PIM 本轮尚未调用/未测量，但结案文本陈述了它的阴性结果/未复现异常等测量结论。",
+   "feedback": "PIM 尚未调用，没有测量结果；请写“尚未调用/尚未获得该专家佐证”，不要写成其检测结果阴性或未复现异常。",
+   "sentence": "PIM 尚未测量，但根据共享规则，PIM 未在原请求区域复现异常，不能直接否定 TruFor 的独立证据",
+   "why": null,
+   "source": "pim_expert",
+   "value": null,
+   "details": {
+    "sentence": "PIM 尚未测量，但根据共享规则，PIM 未在原请求区域复现异常，不能直接否定 TruFor 的独立证据",
+    "source": "pim_expert",
+    "tool": "pim",
+    "claim": "negative_result",
+    "actual_state": "unmeasured",
+    "phrase": "PIM 未在原请求区域复现异常"
+   }
+  }
+ ],
+ "raw_output": "<reasoning>\n已执行记录中，probe(E-4bcaf25774) 和 trufor(E-38d64de9a2) 均为本会话实际测量的证据，其 token 已在系统中记录。primary_evidence 引用的专家 ID 与已执行记录一致，不存在冲突。系统提示的“LAST CHECK”要求对高响应候选 c1（bbox [262, 490, 336, 581]，可靠性 0.460804）进行复核，但该候选的异常响应可被自然结构解释（位于海报文字区域，响应与文字边缘、光照变化吻合），且未达到强候选标准（响应 0.837938 ≥ 0.75 但可靠性 0.460804 < 0.60），因此不足以支持局部 Tampered。结合原图内容，该候选的异常响应可被解释为自然结构，不影响局部 Not tampered 的结论。\n\n由于 TruFor 的图级分数低、候选区域未达强信号、且异常响应可被自然结构解释，因此局部编辑的疑点不足。根据规则，局部 Not tampered 需要所有材料候选均被解释或无候选支持编辑。当前三个候选区域的异常响应均可被自然结构解释，因此可判定为 Not tampered。\n\n整图真伪由 PROBE 判定为 Real（低档），且局部编辑未被证实，因此整体 verdict 为 Real。局部 Not tampered 与整体 Real 一致，符合规则。\n\nPIM 尚未测量，但根据共享规则，PIM 未在原请求区域复现异常，不能直接否定 TruFor 的独立证据。由于 TruFor 的证据已足够支持 Not tampered，且 PIM 的缺失不影响当前结论，因此无需调用 PIM。\n\n综上，图像整体为真实拍摄，无局部编辑痕迹，结论为 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe(E-4bcaf25774)\", \"trufor(E-38d64de9a2)\"], \"report\": \"图像整体为真实拍摄，无局部编辑痕迹。PROBE 判定整图真伪为 Real（低档），TruFor 的局部编辑检测未发现强信号，其候选区域的异常响应可被自然结构解释，因此判定为 Not tampered。\"}\n</verdict>",
+ "evidence_ids_visible": [
+  "E-4bcaf25774",
+  "E-38d64de9a2"
+ ],
+ "evidence_visible": [
+  {
+   "evidence_id": "E-4bcaf25774",
+   "source": "probe_dino_expert",
+   "call_id": "probe",
+   "raw_metric": 0.000505,
+   "candidate_regions": []
+  },
+  {
+   "evidence_id": "E-38d64de9a2",
+   "source": "trufor_expert",
+   "call_id": "trufor",
+   "raw_metric": 0.219706,
+   "candidate_regions": [
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      262,
+      490,
+      336,
+      581
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.837938,
+     "reliability": 0.460804,
+     "area_fraction": 0.004551,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c2",
+     "bbox_normalized_1000": [
+      224,
+      637,
+      287,
+      727
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.640648,
+     "reliability": 0.558397,
+     "area_fraction": 0.00363,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c3",
+     "bbox_normalized_1000": [
+      296,
+      967,
+      567,
+      1000
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.653524,
+     "reliability": 0.787769,
+     "area_fraction": 0.003484,
+     "strong_candidate": null
+    }
+   ]
+  }
+ ],
+ "report": "图像整体为真实拍摄，无局部编辑痕迹。PROBE 判定整图真伪为 Real（低档），TruFor 的局部编辑检测未发现强信号，其候选区域的异常响应可被自然结构解释，因此判定为 Not tampered。",
+ "note": "Before = original stored objective validation; after = fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score. After first path divergence, later historical trajectory is independent evidence only."
+}

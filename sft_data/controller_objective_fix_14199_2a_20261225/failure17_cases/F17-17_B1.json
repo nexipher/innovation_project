@@ -1,0 +1,162 @@
+{
+ "schema": "failure17_fix14199_2a/1",
+ "failure_id": "F17-17",
+ "arm": "B1",
+ "mode": "deep",
+ "sample_id": "d63c8cc7cb09a772fc2c",
+ "dataset": "AIForge-Doc-v2",
+ "truth": {
+  "overall": "Fake",
+  "local": "Tampered"
+ },
+ "raw": {
+  "overall": "Real",
+  "local": "Not tampered",
+  "overall_correct": false,
+  "local_correct": false,
+  "both_correct": false
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": true
+ },
+ "primary_category": "F3",
+ "primary_name": "协议/字段契约歧义 + 潜在未调用PIM负向声明",
+ "flags": {
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": true,
+  "protocol_or_budget_issue": true,
+  "manual_review_needed": false,
+  "recoverability": "no_raw_wrong",
+  "must_fix_before_freeze": "yes（协议+未测负向声明校验；不可因raw错忽略漏检）"
+ },
+ "classification": {
+  "failure_id": "F17-17",
+  "primary_category": "F3",
+  "primary_name": "协议/字段契约歧义 + 潜在未调用PIM负向声明",
+  "secondary_categories": [
+   "F1",
+   "F6"
+  ],
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": true,
+  "protocol_or_budget_issue": true,
+  "manual_review_needed": false,
+  "recoverability": "no_raw_wrong",
+  "initial_model_error": "yes（raw Real/Not tampered vs truth Fake/Tampered；reasoning写“下一步可调用pim工具复核，但pim未在原请求区域复现异常”——PIM未调用，属未测负向声明漏检）",
+  "controller_correctly_detected": "no for blocking primary_evidence_unknown（仅probe(E-id)组合写法，契约歧义）；latent未测PIM负向声明未被现行校验发现",
+  "worth_blocking": "yes for latent未测PIM负向声明；no for primary_evidence格式",
+  "feedback_accurate_actionable": "partial（只反馈primary_evidence未知；模型纠正原样重复；未触及未测PIM负向声明）",
+  "model_had_repair_opportunity": "yes（turn5 final纠正）",
+  "direct_failure_cause": "primary_evidence_unknown(probe组合写法)在v1/v2/v3重复，correction_objective_validation_failed；raw错+潜在negative_claim",
+  "must_fix_before_freeze": "yes（协议+未测负向声明校验；不可因raw错忽略漏检）",
+  "recommended_fix": "同0879统一primary_evidence格式；同columbia13新增未调用专家负向声明校验并加d63c_B1回归；保留raw错误单独记录",
+  "versions": "共用validation_pipeline/parser/prompt schema；V1(B1)触发；V0同漏洞",
+  "affects_A1_B0": "共用；A1/B0",
+  "raw_wrong_note": "raw Real/Not tampered vs truth Fake/Tampered（错）"
+ },
+ "before_codes": [
+  "primary_evidence_unknown"
+ ],
+ "after_codes": [],
+ "all_candidates_after_codes": [
+  "unmeasured_tool_claimed_negative_result"
+ ],
+ "last_candidate": "v3",
+ "session_change_category": "fail->pass",
+ "first_path_divergence_candidate": "v2",
+ "first_path_divergence_turn": 4,
+ "requires_model_rerun": true,
+ "old_findings": [
+  {
+   "layer": "objective_facts",
+   "category": "evidence_citation",
+   "code": "primary_evidence_unknown",
+   "severity": "defect",
+   "message": "primary_evidence 引用了本会话不存在的证据/专家 probe(E-d94cd52632)。",
+   "feedback": "本会话没有 probe(E-d94cd52632) 对应的测量记录；请只引用实际投递的 evidence_id/专家，或移除该引用。",
+   "details": {
+    "cited": "probe(E-d94cd52632)",
+    "actual_state": "absent"
+   },
+   "finding": null,
+   "code_ref": "state_machine/validation_pipeline.py:714-810 validate_primary_evidence"
+  }
+ ],
+ "new_findings": [],
+ "raw_output": "<reasoning>\n已执行的证据 token 中，probe(E-d94cd52632) 的测量结果已明确记录，其原始分数为 0.0055，方向为“Real”，支持整图真实。该证据在系统记录中有效，且其低分不排斥局部编辑，因此在 `primary_evidence` 中引用该证据是合理的。\n\n对于局部编辑候选 c1、c2、c3，其响应均为“区域响应明显”，但同区可靠性为中等或较高，且无具体自然结构可解释。结合视觉观察，图像无明显拼接或重绘痕迹，且 PROBE 的低分支持整图真实，因此可认为这些高响应区域为打印或扫描过程中的自然噪声，而非人为编辑。\n\n因此，局部编辑可能性极低，可支持“Not tampered”。由于 PROBE 的低分支持整图真实，且 TruFor 的高响应区域无具体自然结构可解释，可认为图像为真实，无局部编辑。\n\n最终结论仍为：图像为真实，无局部编辑。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"local_manipulation\": \"Not tampered\", \"suspicious_regions\": [], \"certainty\": \"High\", \"primary_evidence\": [\"probe(E-d94cd52632)\"], \"report\": \"图像整体为真实打印收据，PROBE 工具检测其整图真伪分数为 0.0055（低），支持图像为真实；TruFor 工具检测局部编辑分数为 0.9146（高），但其高响应区域无具体自然结构可解释，且可靠性为中等，结合视觉无异常，可认为无局部编辑。因此，图像为真实，无局部编辑。\"}\n</verdict>",
+ "evidence_ids_visible": [
+  "E-d94cd52632",
+  "E-11dba6b256"
+ ],
+ "evidence_visible": [
+  {
+   "evidence_id": "E-d94cd52632",
+   "source": "probe_dino_expert",
+   "call_id": "probe",
+   "raw_metric": 0.005462,
+   "candidate_regions": []
+  },
+  {
+   "evidence_id": "E-11dba6b256",
+   "source": "trufor_expert",
+   "call_id": "trufor",
+   "raw_metric": 0.914552,
+   "candidate_regions": [
+    {
+     "candidate_id": "c1",
+     "bbox_normalized_1000": [
+      802,
+      68,
+      829,
+      893
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.848246,
+     "reliability": 0.592857,
+     "area_fraction": 0.014962,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c2",
+     "bbox_normalized_1000": [
+      829,
+      447,
+      833,
+      452
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.517381,
+     "reliability": 0.890569,
+     "area_fraction": 1.5e-05,
+     "strong_candidate": null
+    },
+    {
+     "candidate_id": "c3",
+     "bbox_normalized_1000": [
+      806,
+      409,
+      807,
+      425
+     ],
+     "sources": [
+      "trufor"
+     ],
+     "mean_response": 0.531408,
+     "reliability": 0.676193,
+     "area_fraction": 1e-05,
+     "strong_candidate": null
+    }
+   ]
+  }
+ ],
+ "report": "图像整体为真实打印收据，PROBE 工具检测其整图真伪分数为 0.0055（低），支持图像为真实；TruFor 工具检测局部编辑分数为 0.9146（高），但其高响应区域无具体自然结构可解释，且可靠性为中等，结合视觉无异常，可认为无局部编辑。因此，图像为真实，无局部编辑。",
+ "note": "Before = original stored objective validation; after = fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score. After first path divergence, later historical trajectory is independent evidence only."
+}

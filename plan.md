@@ -12917,3 +12917,11 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - 覆盖真实图、完全生成图、真实底图局部篡改、生成底图局部篡改等类型；结合不同年代、内容与编辑方式。
 - 纳入具备公开论文成绩的数据集，条件允许时与其他可解释 MLLM 图像鉴伪方法横向比较。
 - 正式评测前冻结方法与参数；失败/弃权口径沿用 §14.196 双口径，不排除失败、不改分母。
+
+### §14.199.2a 公共控制器客观校验修复结果（2026-12-25，分支 `codex/controller-objective-validation-fix`，从 `baseline-14.196`/`e2ee3d4f` 新建，未合并 main）
+
+- **范围**：仅修复公共控制器客观事实校验/引用/测量状态/certainty/失败状态传播；未集成 §14.197 快判、未改提示词整体/专家/阈值/策略/预算/图像/评测 GT 与分母，未运行 MLLM/专家/GPU。
+- **实现**：`utils/evidence_ledger.py`（描述性不等式、阈值作用域、多候选/字段归属、实测优先、反馈精简）；`state_machine/validation_pipeline.py`（工具价值判断 vs 预算/耗尽、未调用工具负向声明、local 未检测 vs 未测量、primary_evidence source(E-id) 规范化+审计、certainty objective 校验）；`state_machine/controller.py`（同区字段/否定窗口、certainty raw 保留、fast/deep 统一 validation payload/失败字段/fallback 传播）；`utils/eval_metrics.py`（fast local N/A）；新增专项 31 tests；更新 2 个旧 certainty 断言并说明原因。
+- **测试/回放**：全量 CPU-only `2255 passed, 6 skipped`；560 回放（verdict层）**pass→pass 515、fail→pass 9、fail→fail 8、pass→fail 28、无法完整复现 0**；17 失败 A0 3/A1 6/B0 0/B1 8 复现一致；fail→pass A0 0/A1 3/B0 0/B1 6；pass→fail 28 = 6 certainty旧漏洞 + 22 未调用工具负向声明漏检（均复核非新误拒，需模型纠正/后续真实回归）；原9 fast失败投影全部 system_execution_failure；fast local 280/280 N/A；F17-05/06/08/10/11/12/14/16/17 last candidate pass，F17-01/02/03/04/07/09/13/15 仍拒（真实错误/未解决语义）；F17-03 真实错归属、F17-15 真实未测矛盾保留。
+- **产物**：`sft_data/controller_objective_fix_14199_2a_20261225/`（REPORT_14199_2A.md、repair_mapping.csv、failure17_before_after.*、failure17_cases/、replay560_*、new_rejections_review.md、certainty_review.csv、fast_status_audit.csv、regression_tests/、review/ + ZIP/SHA）；根 `CONTROLLER_FINAL_AUDIT_REPAIR_STATUS_14199_2A.md`（审计分支 `codex/trufor-evidence-adoption` @ `91e30ea1` 状态补记）。
+- **剩余边界**：离线 verdict-layer 回放非完整 controller/模型重跑；22 新漏检需模型重述；F17-04/07/11/13/15 需人工/模型重跑；P1-1 格式重试、提示整体整理、A1fast+B0deep profile 迁移、LAST CHECK 全量整理、legacy 清理留 **§14.199.2b**（模式化迁移快判/保留深判）与 **§14.199.2c**（格式重试/提示协议）；**§14.199.3** 关键案例真实验证/必要完整140验证/合并冻结；保留 §14.200 新260、§14.201 约2000、§14.202 外部横向、§14.203 消融汇报、§14.204 SFT决策。本轮停止在 §14.199.2a，等待复核。

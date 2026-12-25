@@ -1084,3 +1084,16 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
 - 运行时差异仅 §14.188/§14.189/§14.191+hotfix2 的工程修复；`message_builder.py`/`legacy_fast_policy.py`/`config.py`/`candidate_policy.py`/`evidence_tokenizer.py`/`spatial_relations.py`/experts/`main.py` 与 main 一致；无 §14.190/未采纳策略污染。
 - 合并前后全量 pytest 各 2193 passed/6 skipped；专项 158 passed；离线回放只读且 errors0；合并后运行时树未变。
 - 控制器仍存在上述明确边界，尤其 BA-1/BB-1 校验漏洞与 fast 未实测属于下一阶段优先工程/回归事项；不能因合并基线将这些问题标为已解决。
+
+## 22. §14.199.2a 客观校验修复状态（2026-12-25，分支 `codex/controller-objective-validation-fix`，基于 main `e2ee3d4f`，未合并 main/未真实运行模型）
+
+> 本轮只修复公共控制器客观事实校验与状态传播，保留 §1–§21 历史编号/原文；完整对照与证据见 `sft_data/controller_objective_fix_14199_2a_20261225/REPORT_14199_2A.md`、`repair_mapping.csv`、`failure17_before_after.*`、`replay560_summary.json`、`new_rejections_review.md`、`certainty_review.csv`、`fast_status_audit.csv`。审计分支全量状态表为 `codex/trufor-evidence-adoption` @ `91e30ea1` `CONTROLLER_AUDIT.md §21`。
+
+- **P0-1/P0-1补充（P-12/P-15/P-02/PC-09）**：EvidenceLedger 阈值/归属/描述性不等式修复；工具价值判断不再误读耗尽；新增 false budget limitation；F17-05/06/08/14 误拒消除，F17-01/03/04/07/13/15 等真实错误/边界保留。**状态：已修（代码+单测+离线回放；真实模型回归待§14.199.3）**。
+- **P0-2（P-09/BD-1/ENG-01/BB-3）**：same-region 字段名/否定窗口修复；F17-10 51724 误拒消除，正例继续拒绝。**状态：已修（离线）**。
+- **P0-3（PCF-05/F-1相邻）**：primary_evidence `source(E-id)` 只读规范化+审计；F17-12/16/17 pass，F17-13 因未测PIM负向仍拒。**状态：已修（离线）**。
+- **P0-4（BA-1/BB-1/BB-3/F-1/P-02）**：未调用工具负向声明校验；560回放新增22例历史漏检，复核为非误拒；需模型重述。**状态：已修（离线）**。
+- **P0-5（PC-06）**：certainty 纳入 deep objective；6例历史 accepted 异常全部识别，raw保留不静默归一；旧测试2断言更新并说明。**状态：已修（离线）**。
+- **P0-6（PC-06/BA-11/P-06）**：fast/deep validation payload/失败字段/fallback传播统一；9例fast失败投影 system_execution_failure；fast local 280/280 N/A。**状态：已修（离线）**。
+- **P1-2（F17-11/15/02）**：“局部未检测”边界修复，F17-11 误读消除，F17-15/02 真实未测继续拒绝。**状态：已修（离线）**。
+- **未解决/留后续**：P-02/P-15 等仅针对本轮列出的客观问题修复，未声明全部自然语言边界清零；P1-1 格式重试、P1-3提示整体整理、P1-4 A1fast+B0deep profile迁移、P-16..P-21架构残余、P-22..P-25模型/专家/数据/SFT 保留；所有真实模型验证留 §14.199.3；不将离线修复标真实回归通过。
