@@ -128,6 +128,26 @@ def expected_initial(group: str) -> str:
         encoding="utf-8").rstrip("\n")
 
 
+_PIM_CACHE_INDEX = None
+
+
+def _pim_cache_path_for(sid: str):
+    global _PIM_CACHE_INDEX
+    if _PIM_CACHE_INDEX is None:
+        _PIM_CACHE_INDEX = {}
+        p = EXP / "expert_measurements/C_pim/records.json"
+        if p.exists():
+            try:
+                for r in jload(p):
+                    if isinstance(r, dict) and r.get("sample_id"):
+                        mp = (r.get("pim") or {}).get("map_cache_path")
+                        if mp:
+                            _PIM_CACHE_INDEX[str(r["sample_id"])] = str(mp)
+            except Exception:  # noqa: BLE001
+                _PIM_CACHE_INDEX = {}
+    return _PIM_CACHE_INDEX.get(str(sid))
+
+
 def validate_batch(out_dir: Path, group: str, batch: int, samples: list) -> dict:
     errors = []
     if not out_dir.exists():
@@ -190,8 +210,13 @@ def validate_batch(out_dir: Path, group: str, batch: int, samples: list) -> dict
         errors.append(f"run_meta.arm_mismatch:{meta.get('arm')}")
     sample_map = {s["sample_id"]: s for s in samples}
     initial_user = expected_initial(group)
+    try:
+        from datetime import datetime as _dt
+        batch_start_epoch = _dt.fromisoformat(str(meta.get("started_at"))).timestamp()
+    except Exception:  # noqa: BLE001
+        batch_start_epoch = None
     prompt_ok = init_ok = trace_ok = image_ok = final_ok = 0
-    cached_true = cached_false = 0
+    cached_true = uncached_telemetry = pim_verified_hits = cached_false_real = 0
     for sid, rec in by_id.items():
         tp = Path(str(rec.get("trace_path") or ""))
         if not tp.is_absolute():
@@ -227,10 +252,27 @@ def validate_batch(out_dir: Path, group: str, batch: int, samples: list) -> dict
         for et in (rec.get("expert_timings") or []):
             if et.get("cached") is True:
                 cached_true += 1
+                continue
+            uncached_telemetry += 1
+            is_pim = (str(et.get("tool")) == "pim"
+                      or str(et.get("source")) == "pim_expert")
+            mp = _pim_cache_path_for(sid) if is_pim else None
+            verified = False
+            if mp and Path(mp).exists() and batch_start_epoch is not None:
+                try:
+                    verified = (Path(mp).stat().st_mtime <= batch_start_epoch + 5.0)
+                except OSError:
+                    verified = False
+            if verified:
+                # Known PIM telemetry artifact: PIMExpert._get_map() cache hits
+                # return the cached map without appending a timing entry, so
+                # SessionExpertProxy marks cached=False. Verify by cache file
+                # existence + pre-batch mtime (a miss rewrites the npz).
+                pim_verified_hits += 1
             else:
-                cached_false += 1
-    if cached_false:
-        errors.append(f"expert_cache_misses={cached_false}")
+                cached_false_real += 1
+    if cached_false_real:
+        errors.append(f"expert_cache_misses={cached_false_real}")
     return {
         "ok": not errors,
         "errors": errors[:50],
@@ -242,8 +284,11 @@ def validate_batch(out_dir: Path, group: str, batch: int, samples: list) -> dict
         "trace_ok": trace_ok,
         "image_path_ok": image_ok,
         "final_ok": final_ok,
-        "expert_calls_cached": cached_true,
-        "expert_calls_uncached": cached_false,
+        "expert_calls_cached": cached_true + pim_verified_hits,
+        "expert_calls_cached_telemetry": cached_true,
+        "expert_calls_uncached": cached_false_real,
+        "expert_calls_uncached_telemetry": uncached_telemetry,
+        "pim_cache_hits_verified_telemetry_false": pim_verified_hits,
         "run_meta_config": expected_meta,
         "wall_elapsed_s": meta.get("wall_elapsed_s"),
         "server_startup_s": meta.get("server_startup_s"),
@@ -481,6 +526,7 @@ def run_stage(stage: int, max_batch: int = 13) -> int:
         out_dir = group_dir / f"eval260_batch{batch:02d}"
         val = validate_batch(out_dir, group, batch, samples) if out_dir.exists() else {"ok": False}
         if val.get("ok") and (out_dir / "records.json").exists():
+            jwrite(out_dir / "validation.json", val)
             append_log(stage, f"{group} batch {batch:02d} resume: already complete ({val['records']} records)")
             recs = load_records(out_dir)
             all_records.extend(recs)

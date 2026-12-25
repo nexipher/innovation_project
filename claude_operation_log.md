@@ -4099,3 +4099,10 @@
 * **运行**：`python3 scripts/run_eval260_vs_14199_7.py --stage 3`；13 批×20=260 会话，断点续跑通过；每批完成后校验记录数 20/0 failures、prompt/initial/image_path/final_verdict 与全缓存命中；统计见 `stage3/stage_status.json`、`stage3/stage3_A3_stats.json` 与全局 `progress.jsonl`/`progress.txt`。
 * **核心结果（primary250 滚动计数）**：stage3 A3: records=260/260 primary250 correct=174/250 wrong=67 abstain=9 system_failure=0 experts=426 PIM=0 localTP/FP=0/0 format_retries=0 validation_failures=0 wall_sum=3802.345s。
 * **说明**：原始 records/traces/日志/专家缓存保留本地不入 Git；阶段报告/统计/索引入库。
+
+### [2026-12-26T01:52:50+08:00] - §14.199.7 Stage 4 首批缓存遥测异常核验与恢复
+
+* **现象**：Stage 4 深判 B0B2 batch01 完成 20/20 会话、0 推理失败、prompt/initial/image_path/final_verdict 20/20 通过，但新运行校验以 `expert_cache_misses=4` 将批次判为 needs_attention 并停止（保留 batch01 原始进度/记录/轨迹，未删除）。
+* **核验**：4 条均为 PIM 调用；对应 `expert_measurements/C_pim/records.json` 的 `map_cache_path` 存在，文件 mtime 为 2026-12-25 23:13（早于 batch 启动 2026-12-26 01:35），调用耗时 0.0149–0.0643s，轨迹中 PIM 证据来自缓存 map；无任何实际 PIM 推理/缓存重写。PROBE 20/20、TruFor 20/20 遥测 cached=True，总有效缓存命中 44/44，真实未命中 0。
+* **根因**：`experts/pim.py::_get_map()` 命中缓存直接返回 map，未向 `_timings` 追加 `cached=True` 记录；`SessionExpertProxy` 读取 `raw_timings[-1]` 为空/旧值，记录 `cached=False`。该遥测缺陷在既有 §14.199.3 B2 中也存在（26 次 PIM 均记 cached=False，实际均为缓存命中），非本轮运行/缓存失效，也未改变 PIM 证据或数值。为保持四组统一代码与专家版本未修改 `experts/pim.py`，记入遗留问题。
+* **恢复处理**：`scripts/run_eval260_vs_14199_7.py` 的批次校验新增 PIM 缓存命中核验（缓存 map 存在且 mtime 早于批次开始 + 调用为 PIM；记录 `expert_calls_cached_telemetry`、`pim_cache_hits_verified_telemetry_false`、真实 `expert_calls_uncached`），并复核 batch01 `ok=true`、有效缓存 44/44、真实未命中 0；从 batch02 断点续跑 Stage 4，后续 Stage 5 复用 B0B2 并自动提交推送。
