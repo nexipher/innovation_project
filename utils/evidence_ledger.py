@@ -1137,6 +1137,14 @@ def ledger_view(token: dict) -> dict:
         view[_registry_field(source)] = float(value)
     if isinstance(score.get("threshold"), (int, float)):
         view["threshold"] = float(score["threshold"])
+    # §14.199.4 NSF-02: historical validation metadata is part of what the
+    # model actually received in the slim pack (`score.measured_performance`).
+    # Carry it into the ledger view (still a separate role from this image's
+    # measurement), so a faithful "验证集 AUROC 0.986" citation is not flagged
+    # as a fabricated value.
+    performance = score.get("measured_performance")
+    if isinstance(performance, dict):
+        view["measured_performance"] = dict(performance)
     if isinstance(token.get("region_summary"), dict):
         # The region-level summary is delivered in the slim pack (new evidence
         # presentation).  Carry it through the ledger view so a faithful
@@ -1256,6 +1264,24 @@ class Ledger:
             delivered = _delivered_fields(token) if _delivered_fields(token) is not None \
                 else dict(record.fields)
             record.delivered = delivered
+            perf = token.get("measured_performance")
+            if not isinstance(perf, dict) and token.get("model_delivered") == "slim":
+                # Runtime evidence_chain keeps the full token (which may not
+                # duplicate score.measured_performance); the model-visible
+                # slim pack is built from the semantics registry, so recover
+                # the same delivered metadata for ledger validation.
+                try:
+                    from utils.score_semantics import entry as _perf_entry
+                    perf = _perf_entry(source).get("measured_performance")
+                except Exception:
+                    perf = None
+            if isinstance(perf, dict):
+                for key, value in perf.items():
+                    if isinstance(value, (int, float)) and not isinstance(value, bool):
+                        name = f"measured_performance.{key}"
+                        record.fields[name] = float(value)
+                        record.delivered[name] = float(value)
+                        record.field_owners[name] = str(source)
             region_summary = token.get("region_summary") or {}
             if isinstance(region_summary, dict):
                 for key in ("anomaly_high_fraction", "anomaly_peak",
@@ -1987,6 +2013,7 @@ class Ledger:
             # 0.7992）"; "局部工具 trufor 已测量，其返回的候选…").  Visual
             # artefact words (压缩/噪声/频域) remain blocked by _named_sources,
             # so b2's non-claim visual observation still cannot set a subject.
+            prior_subjects = list(subjects)
             named = _named_sources(clause, aliases, self.blocked_words)
             if named:
                 subjects = named
@@ -2020,7 +2047,8 @@ class Ledger:
                     prior_candidate_ids=prior_candidate_ids,
                     clause_candidate_ids=(
                         ["c" + item for item in clause_cands]
-                        if clause_cands else []))
+                        if clause_cands else []),
+                    inherited_subjects=prior_subjects)
                 findings.extend(clause_findings)
                 cited.extend(clause_cited)
         # A skipped expert is unrun *and* was asked twice; when the clause
@@ -2145,7 +2173,8 @@ class Ledger:
                     sentence_rule_context: bool = False,
                     sentence: str = "",
                     prior_candidate_ids: Optional[Sequence[str]] = None,
-                    clause_candidate_ids: Optional[Sequence[str]] = None
+                    clause_candidate_ids: Optional[Sequence[str]] = None,
+                    inherited_subjects: Optional[Sequence[str]] = None
                     ) -> Tuple[List[dict], List[str]]:
         cues = _cues(clause)
         system_cue = any(kind == "system" for _, kind in cues)
@@ -2177,24 +2206,47 @@ class Ledger:
             cue = _cue_covering(cues, match.start())
             if cue == "self":
                 continue
-            primary = _nearest_source(positions, match.start(), subjects)
+            # §14.199.4 NSF-03: expert mentions are scoped to the coordinated
+            # sub-clause containing this number.  A TruFor mention after “且”
+            # cannot own an earlier number such as “整图AI生成概率低（0.055）”.
+            span_start, span_end = _subclause_bounds(clause, match)
+            local_positions = [
+                (pos, src) for pos, src in positions
+                if span_start <= pos < span_end]
+            prior_positions = [
+                (pos, src) for pos, src in positions if pos < span_start]
+            number_positions = local_positions or prior_positions
+            if number_positions:
+                primary = _nearest_source(number_positions, match.start(), [])
+            elif inherited_subjects:
+                # Preserve the established anaphoric fallback to the clause's
+                # inherited expert (never to a source mentioned only in a
+                # later coordinated sub-clause).
+                primary = list(inherited_subjects)[0]
+            else:
+                primary = None
             label = _strict_label(cue, cues)
             strict = label != ""          # "" = the clause calls it no kind of probability
             role = _number_field_role(clause, match)
             value, decimals = _number_value(match, divide_percent=True)
-            # Inherited/anaphoric clause (no expert name in this clause):
-            # "PIM 主候选 c4 与 TruFor c1 存在部分交叠，其响应 0.587（中等）"
-            # (F17-09).  Do not bind the number to the first/nearest inherited
-            # expert; resolve it against inherited subjects and the actual
-            # candidate/field values.  If it matches delivered evidence in
-            # scope, accept (audit ambiguity when multiple experts/candidates
-            # match); only fall through to strict checking when no value fits.
-            if not positions and subjects:
+            # Inherited/anaphoric clause (no expert name in this clause's
+            # number scope): "PIM 主候选 c4 与 TruFor c1 存在部分交叠，其响应
+            # 0.587（中等）" (F17-09).  Resolve against inherited subjects or,
+            # when this is a fresh generic claim with no earlier expert, all
+            # measured delivered fields by value/role.  If it matches, accept
+            # (audit ambiguity when multiple experts/candidates match); only
+            # fall through to strict checking when no value fits.
+            if not number_positions:
+                inherited = list(inherited_subjects or [])
+                scope_subjects = inherited if inherited else list(self.measured.keys())
+            else:
+                scope_subjects = []
+            if not number_positions and scope_subjects:
                 scope_cids = list(dict.fromkeys(
                     [str(x).lower() for x in (clause_candidate_ids or [])]
                     + [str(x).lower() for x in (candidate_ids or [])]))
                 matched_entries = []
-                for src in subjects:
+                for src in scope_subjects:
                     rec = self.measured.get(src)
                     if rec is None:
                         continue
@@ -2325,9 +2377,9 @@ class Ledger:
                 if finding.get("kind") in (
                         "misattributed_value", "misattributed_field"):
                     before_sources = {
-                        src for pos, src in positions if pos <= match.start()}
+                        src for pos, src in number_positions if pos <= match.start()}
                     after_sources = {
-                        src for pos, src in positions if pos > match.start()}
+                        src for pos, src in number_positions if pos > match.start()}
                     if (len(before_sources) >= 2
                             or len(after_sources) >= 2):
                         finding = {
@@ -2728,6 +2780,15 @@ def _is_claim(clause: str) -> bool:
 # §14.163: phrase-level role patterns.  Role inference looks at the local
 # coordinated sub-clause and prefers the cue directly before the number.
 _ROLE_PATTERNS = {
+    # §14.199.4: historical validation performance is delivered as structured
+    # metadata (`score.measured_performance.*`, e.g. AUROC) and is *not* a
+    # measurement of the current image.  Keep it a distinct role so a truthful
+    # historical citation is accepted while "图级异常分数 0.986" is not.
+    "historical_performance": re.compile(
+        r"(?:\bauroc\b|\bauc\b|measured_performance|历史性能|历史验证|"
+        r"验证集(?:上)?(?:的)?(?:auroc|auc|性能|表现)|"
+        r"independent\s+validation|validation\s+(?:auroc|auc|performance))",
+        re.I),
     "threshold": re.compile(
         r"(判定阈值|诊断阈值|阈值|门槛|标准|强档|强候选|规则要求|要求|"
         r"strong[- ]candidate|strong\s+threshold|candidate\s+threshold|"
@@ -2775,6 +2836,26 @@ def _number_subclause(clause: str, match) -> Tuple[str, int, int]:
             break
     sub = text[start:end]
     return sub, match.start() - start, match.end() - start
+
+
+def _subclause_bounds(clause: str, match) -> Tuple[int, int]:
+    """Character span of the coordinated sub-clause containing ``match``.
+
+    Same boundaries as ``_number_subclause`` (且/并且/同时/而/但是/但/以及/；/;),
+    expressed in original-clause offsets so expert mentions in a *later*
+    coordinated sub-clause cannot capture an earlier number (§14.199.4 NSF-03:
+    “整图AI生成概率低（0.055）且局部TruFor无强异常响应”).
+    """
+    text = clause or ""
+    start = 0
+    end = len(text)
+    for boundary in _SUB_CLAUSE_BOUNDARY.finditer(text):
+        if boundary.end() <= match.start():
+            start = boundary.end()
+        elif boundary.start() >= match.end():
+            end = boundary.start()
+            break
+    return start, end
 
 
 def _number_field_role(clause: str, match) -> Optional[str]:
@@ -2927,6 +3008,8 @@ def _field_owner_allows(record, field_name: str, source: str) -> bool:
 
 def _field_matches_role(field_name: str, role: str) -> bool:
     name = field_name.lower()
+    if role == "historical_performance":
+        return name.startswith("measured_performance.")
     if role == "threshold":
         return name == "threshold" or name.endswith(".threshold")
     if role == "area":
