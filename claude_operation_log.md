@@ -4081,3 +4081,9 @@
 * **B0/B2 等价合并**：B2 继承 B0 深判策略；§14.199.2c deep prompt 差异仅为统一协议/事实/校验 schema 清理；§14.199.3 B2 沿用 B0 策略；§14.199.4 `8ccbfa58` 明确未改 deep；§14.199.5/6 通用修复同时作用 fast/deep。证明 `stage0/proof/B0_B2_equivalence.json`：prompt/initial/synthesis/代码一致；3 条 B2 历史 trace（6 token/6 state）当前 deep 与 A1 运行时 deep 完全一致 6/6、6/6，且当前 deep 精确复现 B2 存储 token 6/6、状态 6/6；A3 历史 trace 当前 A3 复现存储 5/5 token、5/5 状态，而 A1 运行时 token 0/5、状态 0/5 相同（A1 vs A3 真实策略差异）。合并 B0/B2 只跑一次 `B0B2` 并复用结果。
 * **数据/隔离**：`dataset/eval260_standardized` 260 图/13×20，全部图片 SHA-256 与尺寸核对真值通过；匿名清单 `manifests/samples_260_anonymous.json`（仅 sample_id/path/batch/order，label=null）+ 13 批清单；离线真值 `manifests/offline_truth_14199_7.json`；分片 full250/isolated237/CORD10（排除 12 SFT 同源 + 1 history200 近重复 `3355454f...`）。模型清单无真值/数据标签；不换样；标准化图片不重编码。
 * **Stage 0 audit**：`stage0/stage0_audit.json` 全检查 true；`stage0/version_diff_report.md` 记录历史保留 vs 统一工程、实际比较变量（A1 vs A3 = §14.199.4 A3 快判策略包；统一协议/客观校验/BG-01/工具池/初始/synthesis 共享）、B0/B2 共享证明；无模型/专家/GPU 运行。
+
+### [2026-12-25T23:14:37+08:00] - §14.199.7 Stage 1 三专家共享缓存构建与校验
+
+* **构建**：用 `scripts/run_pilot50_experts_14171.py` 对 `dataset/eval260_standardized` 260 图顺序建立 PROBE/TruFor/PIM 共享缓存（`expert_cache/` + `expert_measurements/{A_probe,B_trufor,C_pim}`），0 失败 260/260；预计算墙钟 PROBE 72.846s / TruFor 186.656s / PIM 60.095s，合计 319.597s，峰值显存 2693/7927/1681MB（与模型推理分开记录）；缓存 2.13GiB，可视化图 252MiB。
+* **校验**：`scripts/validate_eval260_experts_14199_7.py` -> `stage1/cache_validation.json` all_ok=true、0 错误；260 图文件 SHA-256 与尺寸全部核对 truth；PROBE 260 键分数一致，权重 sha256 `c8caa9ba...`；TruFor 260/260 cache_key（解码像素+权重+配方）对应 result.npz/meta.json 存在可读，权重 sha256 `ac1d90e3...`、配方 `trufor-v1`、强候选 63；PIM 260/260 key/map.npz 可读，权重 sha256 `ee57e86d...`、配方 `pim-v1`、高响应 247/强候选 45。标准化图片原样复用未二次缩放/转码。四组共用同一缓存，模型自主调用后投递。
+* **报告/交付**：`stage1/cache_validation.json`、`stage1/stage1_report.md`；原始缓存/映射图本地保存不入 Git。下一阶段 A1 fast 260。
