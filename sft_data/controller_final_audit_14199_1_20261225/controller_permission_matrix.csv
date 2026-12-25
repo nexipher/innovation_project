@@ -1,0 +1,21 @@
+permission_id,action,allowed_v0,allowed_v1,governing_rules,mode,observed_runtime_14_198,notes,affects_A1_B0
+PERM-01,模型自主选择首个专家（probe/trufor/pim任一）,yes,yes,R-FMT-03/R-TOOL-EXEC/R-PROMPT-PIM；无首调禁用规则,fast+deep,"first_tool分布 A0={'probe': 139, 'trufor': 1} A1={'probe': 140} B0={'probe': 136, 'trufor': 4} B1={'probe': 135, 'trufor': 5}；PIM首调0次",V0/V1均允许PIM首调；实际模型几乎均先PROBE（B1 51724先TruFor）,见notes/共用
+PERM-02,PIM作为第一个局部/首个工具调用,yes,yes,tool registry包含pim；无顺序限制；R-PROMPT-PIM说明可首调,fast+deep,14.198 PIM首调0/55次调用；全部在probe或trufor之后；工具描述V0/V1均写Either local tool may be called first,权限存在，实际未使用,见notes/共用
+PERM-03,TruFor之后调用PIM复核,yes,yes,R-PROMPT-PIM; 无controller显式禁止; R-TOOL-DUP只拦重复,fast+deep,B0 9/9、B1 11/12为probe->trufor->pim；A0 33/33,允许；实际主要路径,见notes/共用
+PERM-04,PIM之后调用TruFor复核,yes,yes,共享语义明确both may be called first or re-check；无顺序限制,fast+deep,§14.198未观察到PIM->TruFor实际调用顺序(0会话),权限存在；未被实际使用,见notes/共用
+PERM-05,首轮/任意轮直接调用PROBE或只调用整图工具结案,yes,yes,R-FMT-03/R-BUDGET-HALT; 无强制局部调用,fast+deep,A0 probe calls 139/140; A1 140/140; B0 136/140; B1 135/135,允许；fast高PROBE直接结案路径存在；deep可仅probe后结案但可能触发LAST CHECK/coverage反馈,见notes/共用
+PERM-06,模型只用一个专家结案/拒绝第二位专家,yes,yes,R-PROMPT-ADOPT/PIM; R-FAST-REAL仅低PROBE Real退一次,fast+deep,单专家会话数 A0=43 A1=40 B0=7 B1=6,允许；deep Not tampered高响应候选可能触发candidate_exclusion反馈但不禁止模型坚持,见notes/共用
+PERM-07,模型提交Real/Not tampered但拒绝解释高响应候选,yes(需说明),yes(需说明),R-LC-CE; R-PROMPT-ADOPT; 仅deep LAST CHECK反馈,deep(last_check+candidate_exclusion),candidate_exclusion checks B0=82 B1=75；51724等强/中候选采纳失败,可拒绝，但会被要求逐项说明；不存在强候选必须Tampered硬规则,见notes/共用
+PERM-08,模型提交local Tampered但引用非强候选（strong_candidate=false）,yes(反馈非禁止),yes(反馈非禁止),R-LC-LC tampered_without_strong_candidate；V1文案明确非必要条件,deep,local_closing B0=14 B1=16,允许；LAST CHECK要求逐项解释，拒绝仅因未达强档；模型仍可坚持或改判,见notes/共用
+PERM-09,模型提交local Tampered但overall!=Fake,no(不一致被拒),no(不一致被拒),R-LAB-01 label conflict gate；独立于LAST CHECK,deep,label conflict gate合并反馈；最终系统失败中未见该原因单独导致,控制器不替改标签；要求模型重写为一致，预算边界转extra final-only，再失败计系统失败,见notes/共用
+PERM-10,模型提交overall Fake但local Not tampered/Uncertain,yes,yes,R-LAB-01仅约束local Tampered；允许总体Fake来自整图证据,deep,14.198存在成功样本(如Fake/Not tampered/Uncertain)；8例错误local Tampered反例另有统计,允许；无需强制local Tampered,见notes/共用
+PERM-11,模型提交Uncertain（总体或局部）,yes,yes,R-LC-CG/R-LC-LC等仅反馈补测/说明，不禁止最终Uncertain,fast+deep,fast abstain A0 2/A1 1；deep abstain B0 7/B1 11(valid136),允许；主动Uncertain与系统失败分开,见notes/共用
+PERM-12,模型在提交verdict后/LAST CHECK feedback后继续调用工具,yes(depending permission),yes(depending permission),R-LC-PERM/R-ACT-01/R-FMT-04；normal允许retest，final仅重写,deep,review permission rounds allow retest/rewrite；PIM last_check calls B0 3/B1 4,权限由review permission决定；无自动工具调用；模型决定,见notes/共用
+PERM-13,控制器强制模型调用某个专家,no,no,无强制调用逻辑；LAST CHECK only feedback/permission,fast+deep,expert_calls均来自模型call；未发现controller自动call专家,无强制；但LAST CHECK反馈/提示会建议补测，属于语义压力,见notes/共用
+PERM-14,控制器阻止/拒绝模型工具调用,yes(final/refusal/duplicate/unavailable),yes(final/refusal/duplicate/unavailable),R-FMT-04/R-ACT-01/R-TOOL-UNAVAIL/R-TOOL-DUP,fast+deep,protocol_violations=0 unavailable=0 duplicate=0；final-mode refused见review audit,仅协议/权限/重复/不可用；无正常调查工具被硬禁（PIM/probe/trufor均注册）,见notes/共用
+PERM-15,控制器直接修改最终标签（Real/Fake/Uncertain或local）,no,no,代码只从模型合法verdict取值；无合法verdict→Uncertain/no_parseable_conclusion(非静默替换合法标签),fast+deep,560会话未发现合法Real/Fake被改为Uncertain；系统失败保留raw标签审计,不修改合法模型标签；final_label来自model_candidate或no_parseable fallback,见notes/共用
+PERM-16,控制器修改report文本/工具状态,no(§14.189后),no(§14.189后),R-REP-02 report_check verbatim；tool_status分离,fast+deep,"report_check: {('present', True, False, False): 140} / {('present', True, False, False): 140}；旧历史A0/B0 maybe prefix",新轨迹无静默改写；旧兼容helper _normalize_measured_tool_status死代码,见notes/共用
+PERM-17,控制器修改证据token/候选/空间关系投递,yes(EvidenceRectifier/Consistency/candidate build),yes(同左+V1文案),R-EVID-RECT/R-CAND-REGION/R-TOOL-DELIVERY,fast+deep,tokenizer/rectifier/consistency在建token时运行；V1调整candidate/reading文案,可修改模型看到的结构化证据；不修改最终标签；需版本化/审计,见notes/共用
+PERM-18,模型调用未注册/未服务工具,no(请求不计执行；收到notice),no,R-TOOL-UNAVAIL,fast+deep,560会话0次,拒绝并提示可用工具,见notes/共用
+PERM-19,模型重复调用同一整图工具,no执行(跳过、不扣expert预算),no执行(同左),R-TOOL-DUP,fast+deep,0次(14.198),跳过并提示；计no_progress/repeat,见notes/共用
+PERM-20,模型访问离线缓存但未实际调用专家,no,no,证据只从实际tool call返回；专家缓存只在调用时提供结果,fast+deep,14.198 offline PIM/Cache命中但未调用=模型不可见(pim_invocations offline_evidence_visible_to_model=False),禁止模型未见证据进入提示/校验,见notes/共用

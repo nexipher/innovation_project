@@ -1,0 +1,32 @@
+{
+ "schema": "version_migration_matrix/1",
+ "rows": 16,
+ "files_changed_v0_v1": [
+  "mllm/evidence_semantics.py",
+  "mllm/legacy_fast_policy.py",
+  "mllm/message_builder.py",
+  "state_machine/candidate_policy.py",
+  "state_machine/controller.py",
+  "state_machine/evidence_tokenizer.py"
+ ],
+ "unchanged_validation_core": [
+  "validation_pipeline.py",
+  "utils/evidence_ledger.py",
+  "utils/parser.py",
+  "state_machine/final_status.py",
+  "state_machine/halting_v3.py",
+  "state_machine/abstention_reasons.py",
+  "state_machine/investigation_state.py",
+  "state_machine/investigation_audit.py",
+  "utils/certainty.py",
+  "state_machine/coverage.py",
+  "state_machine/synthesis_report.py",
+  "state_machine/candidate_regions.py",
+  "state_machine/evidence_rectifier.py"
+ ],
+ "recommended_profile": {
+  "fast": "V1_14197 (d8599964 fast prompt; fca1e19e deep diff doesn't change fast prompt)",
+  "deep": "V0_14196 (e2ee3d4f/7fc5e05b)",
+  "note": "fast prompt hash unchanged between d8599964 and fca1e19e (d8599964..fca1e19e only message_builder deep JOINT_GUIDANCE +10/-1)"
+ }
+}

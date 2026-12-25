@@ -1,0 +1,1337 @@
+{
+ "schema": "failure17_summary/1",
+ "count": 17,
+ "by_arm": {
+  "A0": 3,
+  "A1": 6,
+  "B1": 8
+ },
+ "primary_category_counts": {
+  "F5": 1,
+  "F2": 9,
+  "F1": 1,
+  "F3": 5,
+  "F6": 1
+ },
+ "false_reject_confirmed": 9,
+ "true_model_error_in_rejected_output": 7,
+ "protocol_or_budget_issue": 7,
+ "manual_review_needed": 4,
+ "raw_overall_correct": {
+  "A0": 0,
+  "A1": 4,
+  "B0": 0,
+  "B1": 4,
+  "detail": {
+   "F17-01": false,
+   "F17-02": false,
+   "F17-03": false,
+   "F17-04": true,
+   "F17-05": true,
+   "F17-06": true,
+   "F17-07": false,
+   "F17-08": true,
+   "F17-09": false,
+   "F17-10": false,
+   "F17-11": true,
+   "F17-12": true,
+   "F17-13": true,
+   "F17-14": false,
+   "F17-15": true,
+   "F17-16": false,
+   "F17-17": false
+  }
+ },
+ "cases": [
+  {
+   "failure_id": "F17-01",
+   "arm": "A0",
+   "sample_id": "autosplice__44747__authentic",
+   "failure_id_key": "A0|autosplice__44747__authentic",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Uncertain",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": false,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "not_run",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "unsupported_rule_threshold",
+    "fabricated_value",
+    "fabricated_value",
+    "fabricated_value",
+    "fabricated_value",
+    "fabricated_value"
+   ],
+   "first_codes": [
+    "unsupported_rule_threshold"
+   ],
+   "primary_category": "F5",
+   "primary_name": "初始模型错误 + 纠正提示/规则使纠正更难",
+   "secondary_categories": [
+    "F1"
+   ],
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（反馈与校验规则冲突：反馈列出的合法阈值被下一轮当作未在token中出现的虚构数值）"
+   },
+   "answers": {
+    "initial_model_error": "yes（把不存在规则阈值>0.7写成“足够强”标准；raw=Uncertain，truth=Real）",
+    "controller_correctly_detected": "yes（0.7确实不是交付规则阈值）",
+    "worth_blocking": "yes（禁止编造规则阈值）",
+    "feedback_accurate_actionable": "partial（反馈正确指出0.7非规则阈值，但列出“可用规则阈值：0.2..0.9”后模型把清单写进推理，被同校验器判为5个fabricated_value，形成反馈诱导陷阱）",
+    "model_had_repair_opportunity": "yes（turn3 final-only可用；模型未删除0.7，反而新增括号说明与阈值清单）",
+    "direct_failure_cause": "纠正输出仍保留unsupported_rule_threshold 0.7，并引入0.4/0.6/0.75/0.8/0.9 fabricated_value；correction_evidence_reference_failed",
+    "must_fix_before_freeze": "yes（反馈与校验规则冲突：反馈列出的合法阈值被下一轮当作未在token中出现的虚构数值）",
+    "recommended_fix": "数值校验应区分“模型自述测量值”与“规则阈值引用/反馈所列合法阈值”；纠正反馈不要以可被下一轮判 fabricated 的裸数字清单投递，或校验器应允许合法规则阈值引用",
+    "raw_wrong_note": "raw Uncertain vs truth Real，即使接受也判错",
+    "versions": "V0+V1共用EvidenceLedger/纠正反馈路径；A0(V0)实际触发，V1提示未改该阈值逻辑",
+    "affects_A1_B0": "以B0为深判时，同一ledger/纠正缺陷仍在（若A1快判保留也受影响）"
+   },
+   "case_file": "failure17_cases/F17-01_A0_autosplice__44747__authentic.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch1/traces/forensic_sft_session_20261224_220112_44747.json"
+  },
+  {
+   "failure_id": "F17-02",
+   "arm": "A0",
+   "sample_id": "eb_gen_016_letter_style_real__original",
+   "failure_id_key": "A0|eb_gen_016_letter_style_real__original",
+   "truth": {
+    "overall": "Fake",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": false,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_objective_validation_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "not_run",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "first_codes": [
+    "misattributed_value"
+   ],
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（归属/指代误读）",
+   "secondary_categories": [
+    "F1",
+    "F5"
+   ],
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（同句多专家+“其”回指导致主语重置误判；同时纠正后真实未测声明矛盾需保留强校验）"
+   },
+   "answers": {
+    "initial_model_error": "no（原句“其高响应（平均响应0.766）与TruFor c1…”中“其”指PIM主候选c4；0.766正是PIM c4 mean_response，引用真实）",
+    "controller_correctly_detected": "no（分句先出现TruFor后把0.766主语重置为TruFor，误报不属于句子提到的专家；另一句0.896/0.655为TruFor c1真实值）",
+    "worth_blocking": "no（该0.766归属正确；但模型raw=Real/truth=Fake本来也是错判）",
+    "feedback_accurate_actionable": "no（反馈错误称0.766不属于句子提到的专家，未识别“其”回指PIM c4）",
+    "model_had_repair_opportunity": "yes（turn6纠正）",
+    "direct_failure_cause": "被误拒后纠正输出把“局部未测”保留并新写入真实矛盾local_measured_claimed_unmeasured（TruFor/PIM已测），correction_objective_validation_failed",
+    "must_fix_before_freeze": "yes（同句多专家+“其”回指导致主语重置误判；同时纠正后真实未测声明矛盾需保留强校验）",
+    "recommended_fix": "在数值归属中保留句首/跨分句主语与代词回指（“其”绑定最近候选专家）并对多专家单分句输出ambiguous_attribution而非defect；纠正反馈需精确指出正确归属；保留local_measured_claimed_unmeasured强校验",
+    "raw_wrong_note": "raw Real vs truth Fake；纠正后仍为Real且含局部未测矛盾",
+    "versions": "V0+V1共用Ledger/客观校验；A0(V0)触发",
+    "affects_A1_B0": "共用逻辑，影响两种模式；B0同一ledger存在"
+   },
+   "case_file": "failure17_cases/F17-02_A0_eb_gen_016_letter_style_real__original.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/fast/A0/orig44_batch2/traces/forensic_sft_session_20261224_221405_eb_gen_016_letter_style_real__original.json"
+  },
+  {
+   "failure_id": "F17-03",
+   "arm": "A0",
+   "sample_id": "1dcc59f630a123e8cc3a",
+   "failure_id_key": "A0|1dcc59f630a123e8cc3a",
+   "truth": {
+    "overall": "Fake",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Uncertain",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": false,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "misattributed_value",
+    "failure_category": "objective_validation_failed",
+    "correction_attempted": false,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "not_run",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "misattributed_value"
+   ],
+   "first_codes": [
+    "misattributed_value"
+   ],
+   "primary_category": "F1",
+   "primary_name": "正确拒绝真实模型错误",
+   "secondary_categories": [
+    "F7"
+   ],
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "partial（真实错误本身应拦；fast在预算边界无纠正机会属于预算设计，建议评估是否留一次final-only或更早提示精确数值）"
+   },
+   "answers": {
+    "initial_model_error": "yes（写“TruFor 响应 0.702，PIM 响应 0.702”；实际TruFor c2 mean_response=0.596404，0.701903为PIM c2；把PIM值误归TruFor）",
+    "controller_correctly_detected": "yes（misattributed_value真实，0.702属于PIM c2.per_source.pim.mean_response）",
+    "worth_blocking": "yes（数值归属必须真实）",
+    "feedback_accurate_actionable": "yes（明确给出实际值0.702属于pim；但turn6已到预算边界，未发送纠正）",
+    "model_had_repair_opportunity": "no（最终verdict发生在turn6=MAX_MODEL_TURNS；fast无extra final-only，证据纠正预算边界只记录未重写）",
+    "direct_failure_cause": "misattributed_value（objective_validation_failed；correction_attempted=false，budget_exhausted_objective_validation）",
+    "must_fix_before_freeze": "partial（真实错误本身应拦；fast在预算边界无纠正机会属于预算设计，建议评估是否留一次final-only或更早提示精确数值）",
+    "recommended_fix": "保留misattributed_value校验；不建议为挽救此例放宽；评估fast预算边界是否提供单次final-only（但会增加成本/改变协议，需回归）",
+    "raw_wrong_note": "raw Uncertain vs truth Fake/Tampered，接受也判错",
+    "versions": "V0+V1共用Ledger/预算；A0(V0)触发",
+    "affects_A1_B0": "共用；B0同规则存在"
+   },
+   "case_file": "failure17_cases/F17-03_A0_1dcc59f630a123e8cc3a.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/fast/A0/cross68_pilot50_batch2/traces/forensic_sft_session_20261224_231653_1dcc59f630a123e8cc3a.json"
+  },
+  {
+   "failure_id": "F17-04",
+   "arm": "A1",
+   "sample_id": "3ec3e624d6466fdbb052",
+   "failure_id_key": "A1|3ec3e624d6466fdbb052",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Fake",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": true,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "not_run",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "unsupported_rule_threshold",
+    "unsupported_rule_threshold"
+   ],
+   "first_codes": [
+    "misattributed_value"
+   ],
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（近似界值误作归属/阈值）",
+   "secondary_categories": [
+    "F3",
+    "F5"
+   ],
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": true,
+    "recoverability": "conditional",
+    "must_fix_before_freeze": "yes（近似描述不等式/阈值引用与精确测量值的边界；模型纠正后应精确书写report，控制器不应把描述性界值当规则阈值）"
+   },
+   "answers": {
+    "initial_model_error": "partial（“可靠性均高于0.7”对c1/c2真实(.8014/.7748)；“响应均高于0.9”对c2 .8985略高，属近似表述）",
+    "controller_correctly_detected": "no（把0.7下界匹配到c3 reliability=0.6756(容差内)报misattributed_value；纠正后把“响应>0.9，可靠性>0.7”当作编造规则阈值）",
+    "worth_blocking": "no（真正要检查的是数值是否近似真实；此两处以近似界值/描述性比较表达，不是规则阈值）",
+    "feedback_accurate_actionable": "partial（要求写出实际测量值可行，模型纠正已给出0.9073/.8014/.8985/.7748，但report仍保留“>0.9/>0.7”，且校验器将不等式判为unsupported_rule_threshold；模型本应把report也改精确）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正）",
+    "direct_failure_cause": "v2 misattributed_value(0.7)被false reject；v3 report保留响应>0.9/可靠性>0.7被unsupported_rule_threshold拦截，correction_evidence_reference_failed",
+    "must_fix_before_freeze": "yes（近似描述不等式/阈值引用与精确测量值的边界；模型纠正后应精确书写report，控制器不应把描述性界值当规则阈值）",
+    "recommended_fix": "区分规则阈值引用与实测值近似比较；对“>x/<x”描述性比较，按实际交付字段做容差核对或提示模型改用精确值，不要按unsupported_rule_threshold拒绝；0.7不得因容差匹配c3而判为c3测量；report与reasoning同步精确数值",
+    "raw_wrong_note": "raw Fake=truth Fake（chunk总体判对；快判无local）",
+    "versions": "V1(A1)实际触发；ledger/region校验为V0+V1共用；V1提示允许/鼓励分档与近似阈值更易引发",
+    "affects_A1_B0": "共用ledger/阈值逻辑；快判保留与B0深判均需修复"
+   },
+   "case_file": "failure17_cases/F17-04_A1_3ec3e624d6466fdbb052.json",
+   "trace_file": "sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A1/pilot50/traces/forensic_sft_session_20261224_212022_3ec3e624d6466fdbb052.json"
+  },
+  {
+   "failure_id": "F17-05",
+   "arm": "A1",
+   "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+   "failure_id_key": "A1|columbia__canong3_kodakdcs330_sub_13__authentic",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": true,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "not_run",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "misattributed_field"
+   ],
+   "first_codes": [
+    "misattributed_field"
+   ],
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（合法TruFor分档阈值未识别）",
+   "secondary_categories": [],
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "yes_deterministic",
+    "must_fix_before_freeze": "yes（明确校验误拒；V1 fast已投递TruFor图级五档边界，必须允许合法档位阈值）"
+   },
+   "answers": {
+    "initial_model_error": "no（“图级异常分数0.2197（低于0.4的弱信号阈值）”与TruFor五档边界[0.2,0.4)完全一致）",
+    "controller_correctly_detected": "no（0.4是TruFor图级分数档位边界，也是句子明确称为“弱信号阈值”的规则阈值；Ledger仅在PROBE上下文允许0.2/0.4/0.6/0.8，且“弱信号阈值”未被_THRESHOLD_PHRASE_AFTER_RE识别，后落到字段匹配，误判为c2.area_percent=0.4）",
+    "worth_blocking": "no（合法阈值引用；raw Real=truth Real）",
+    "feedback_accurate_actionable": "no（反馈错误称0.4是candidate_regions.c2.area_percent而不是score；模型按反馈改写仍保留0.4弱信号阈值，又被同一规则拒绝）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正，但任何忠实回归该阈值的改写都会被同规则拒绝）",
+    "direct_failure_cause": "misattributed_field(0.4→c2.area_percent)在v2与v3重复，correction_evidence_reference_failed",
+    "must_fix_before_freeze": "yes（明确校验误拒；V1 fast已投递TruFor图级五档边界，必须允许合法档位阈值）",
+    "recommended_fix": "将TruFor图级分数五档边界(0.2/0.4/0.6/0.8)纳入legal rule thresholds（限定score/image-level上下文），补充“弱信号阈值/档位阈值/区间边界”阈值短语模式；纠正后二次校验必须复用同一修复，增加0.4 band edge回归测试",
+    "raw_wrong_note": "raw Real=truth Real（总体判对）",
+    "versions": "校验器V0+V1共用；V1 (§14.197) 首次在fast token/prompt暴露TruFor五档方向与0.4边界，故A1(V1)实际触发；A0(V0) fast未投递该档位语义",
+    "affects_A1_B0": "A1保留必须修；B0(V0) deep也投递TruFor image_band（V0已有），同一ledger误拒风险仍在，必须纳入共用修复"
+   },
+   "case_file": "failure17_cases/F17-05_A1_columbia__canong3_kodakdcs330_sub_13__authentic.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/fast/A1/orig44_batch1/traces/forensic_sft_session_20261224_222048_canong3_05_sub_03__authentic.json"
+  },
+  {
+   "failure_id": "F17-06",
+   "arm": "A1",
+   "sample_id": "columbia__canong3_kodakdcs330_sub_04__edited",
+   "failure_id_key": "A1|columbia__canong3_kodakdcs330_sub_04__edited",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Fake",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": true,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_objective_validation_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "not_run",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "available_tools_claimed_exhausted"
+   ],
+   "first_codes": [
+    "available_tools_claimed_exhausted"
+   ],
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（充分性判断误读为工具耗尽）",
+   "secondary_categories": [
+    "F3"
+   ],
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "yes_deterministic",
+    "must_fix_before_freeze": "yes（明确校验误拒/正则作用域过宽）"
+   },
+   "answers": {
+    "initial_model_error": "no/partial（“局部编辑证据已足够支持总体 Fake，且无可用工具可改变此结论”是对证据充分性的说明，承接提示要求“若不调用另一工具，说明为何不会改变结论”；不是声称工具不可用/预算不足）",
+    "controller_correctly_detected": "no（_TOOLS_EXHAUSTED_PATTERNS第三正则匹配“无可用工具”，忽略后续“可改变此结论”；PIM确实仍可调用，但模型说的是无工具可改变结论，不是无工具可用）",
+    "worth_blocking": "no（该句是结案理由/充分性判断；强TruFor证据支持Fake且raw=truth=Fake）",
+    "feedback_accurate_actionable": "no（反馈要求如实说明可用工具状态，但模型本意非工具耗尽；反馈未指出“无可用工具可改变此结论”属于充分性判断）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正）",
+    "direct_failure_cause": "available_tools_claimed_exhausted在v2/v3重复（同句原样保留），correction_objective_validation_failed",
+    "must_fix_before_freeze": "yes（明确校验误拒/正则作用域过宽）",
+    "recommended_fix": "available_tools_claimed_exhausted仅在模型声称工具全部耗尽/不可用/预算不足时触发；显式排除“无可用工具可改变/影响/解决/补充此结论”等充分性/判断句，或要求模型改写为“现有可用工具不会改变结论”；补正反例测试",
+    "raw_wrong_note": "raw Fake=truth Fake（总体判对）",
+    "versions": "V0+V1共用validation_pipeline/正则；A1(V1)实际触发（V0同规则存在）",
+    "affects_A1_B0": "共用逻辑；A1与B0均受影响"
+   },
+   "case_file": "failure17_cases/F17-06_A1_columbia__canong3_kodakdcs330_sub_04__edited.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/fast/A1/orig44_batch2/traces/forensic_sft_session_20261224_222802_canong3_kodakdcs330_sub_04__spliced.json"
+  },
+  {
+   "failure_id": "F17-07",
+   "arm": "A1",
+   "sample_id": "18fcfac2160b17ed493b",
+   "failure_id_key": "A1|18fcfac2160b17ed493b",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": false,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "not_run",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "unsupported_rule_threshold",
+    "unsupported_rule_threshold",
+    "unsupported_rule_threshold"
+   ],
+   "first_codes": [
+    "fabricated_value"
+   ],
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（描述性不等式/合法PIM阈值误判）",
+   "secondary_categories": [
+    "F1",
+    "F3"
+   ],
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": true,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（阈值作用域与描述性不等式识别系统性错误；同类出现在a913/3ec3/f05f）"
+   },
+   "answers": {
+    "initial_model_error": "yes（更早v1引用AUROC 0.986不在token中为fabricated_value；最终v2/v3候选数值mean_response均>.77、reliability均<.2为真，但c1 area_fraction=.002334略高于<.002；整体raw Real vs truth Fake/Tampered）",
+    "controller_correctly_detected": "no/partial（把真实描述性不等式mean_response>0.77、可靠性<0.2、面积<0.002当作编造规则阈值；PIM强响应阈值0.9本身是合法规则阈值却被错误作用域判为unsupported）",
+    "worth_blocking": "no for 0.9/0.77/0.2（描述比较/合法PIM阈值）；area<0.002对c1属轻微不准确，可用精确数值纠正而非阈值罪名",
+    "feedback_accurate_actionable": "no/partial（反馈称0.9不是可用阈值，但PIM强响应规则就是≥0.90；未解释是作用域/描述比较问题，模型纠正后删去0.9但保留其余近似不等式仍被拒）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正）",
+    "direct_failure_cause": "v2四项unsupported_rule_threshold，v3三项(0.77/0.2/0.002)仍被拒；correction_evidence_reference_failed（最终关键3缺陷均属阈值识别误判）",
+    "must_fix_before_freeze": "yes（阈值作用域与描述性不等式识别系统性错误；同类出现在a913/3ec3/f05f）",
+    "recommended_fix": "重做规则阈值判定作用域：只有明示规则词/符号比较且属于当前专家指标才按规则阈值；描述实测的不等式按容差核对交付数值；PIM 0.90阈值在PIM上下文必须合法；对“mean_response>0.77”等近似表达给出精确值或视为近似测量；保留area轻微不符时用精确数值反馈",
+    "raw_wrong_note": "raw Real vs truth Fake/Tampered，接受也判错",
+    "versions": "V0+V1共用Ledger；V1(A1)触发；V0同规则存在",
+    "affects_A1_B0": "共用；A1与B0均需修复"
+   },
+   "case_file": "failure17_cases/F17-07_A1_18fcfac2160b17ed493b.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/fast/A1/cross68_eval30_batch1/traces/forensic_sft_session_20261224_235612_18fcfac2160b17ed493b.json"
+  },
+  {
+   "failure_id": "F17-08",
+   "arm": "A1",
+   "sample_id": "a91357475026afe0e455",
+   "failure_id_key": "A1|a91357475026afe0e455",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": true,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "not_run",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "unsupported_rule_threshold"
+   ],
+   "first_codes": [
+    "unsupported_rule_threshold",
+    "unsupported_rule_threshold"
+   ],
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（真实描述性不等式误作规则阈值）",
+   "secondary_categories": [],
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "yes_deterministic",
+    "must_fix_before_freeze": "yes（明确校验误拒）"
+   },
+   "answers": {
+    "initial_model_error": "no（c1/c2/c3 mean_response=0.8004/0.8722/0.7788均>0.77；reliability=0.1817/0.1667/0.0969均<0.2，句子为真实近似汇总）",
+    "controller_correctly_detected": "no（将“mean_response > 0.77”“可靠性<0.2”当作unsupported_rule_threshold；实际是描述实测值不等式，不是规则阈值；0.77/0.2均非规则阈值）",
+    "worth_blocking": "no（raw Real=truth Real；纠正后v3改用精确可靠性0.18/0.17/0.09及合法0.6阈值，仅保留mean_response>0.77仍被拒）",
+    "feedback_accurate_actionable": "no（反馈误判0.77/0.2为规则阈值；纠正后仅剩0.77且仍误拒）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正）",
+    "direct_failure_cause": "v2 unsupported_rule_threshold(0.77,0.2)；v3 unsupported_rule_threshold(0.77)；correction_evidence_reference_failed",
+    "must_fix_before_freeze": "yes（明确校验误拒）",
+    "recommended_fix": "描述性不等式的数值应按交付测量值近似核对；当比较对象是实测字段且值在容差/包络内时不得判为规则阈值；要求模型写精确值时反馈应明确；补a913式白盒回归",
+    "raw_wrong_note": "raw Real=truth Real（总体判对）",
+    "versions": "V0+V1共用Ledger；A1(V1)触发；V0同规则存在",
+    "affects_A1_B0": "共用；A1与B0"
+   },
+   "case_file": "failure17_cases/F17-08_A1_a91357475026afe0e455.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/fast/A1/cross68_eval30_batch1/traces/forensic_sft_session_20261225_000043_a91357475026afe0e455.json"
+  },
+  {
+   "failure_id": "F17-09",
+   "arm": "A1",
+   "sample_id": "d63c8cc7cb09a772fc2c",
+   "failure_id_key": "A1|d63c8cc7cb09a772fc2c",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Uncertain",
+    "local": "SYSTEM_FAILURE",
+    "overall_correct": false,
+    "local_correct": "N/A (fast无局部正式标签)",
+    "both_correct": "N/A (fast无局部正式标签)"
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": false
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "not_run",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "misattributed_value"
+   ],
+   "first_codes": [
+    "misattributed_value"
+   ],
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（PIM响应指代误归属）",
+   "secondary_categories": [
+    "F1"
+   ],
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（归属误判）；同时模型raw错误需提示/SFT，不应由控制器改判"
+   },
+   "answers": {
+    "initial_model_error": "partial（0.587确为PIM c4 mean_response且句首已写PIM主候选c4/其响应；“需调用pim复核”在PIM已调用turn后仍残留、raw Uncertain vs truth Fake/Tampered）",
+    "controller_correctly_detected": "no（分句含TruFor c1后主语重置为TruFor，将0.587误报不属于最近专家；实际指代PIM c4正确）",
+    "worth_blocking": "no for 0.587（误判）；但raw结论错误/残留需调用PIM句本身是模型错误，不属于当前校验命中",
+    "feedback_accurate_actionable": "no（反馈错误称0.587归属错误；模型纠正原样复述）",
+    "model_had_repair_opportunity": "yes（turn6纠正）",
+    "direct_failure_cause": "misattributed_value(0.587)在v2/v3重复，correction_evidence_reference_failed（raw Uncertain错）",
+    "must_fix_before_freeze": "yes（归属误判）；同时模型raw错误需提示/SFT，不应由控制器改判",
+    "recommended_fix": "同016：多专家单句保留“其”回指与最近提及候选专家；错误归属不应指向真实PIM值；保留原始raw错误不计正式正确",
+    "raw_wrong_note": "raw Uncertain vs truth Fake/Tampered",
+    "versions": "V0+V1共用Ledger；A1(V1)触发",
+    "affects_A1_B0": "共用；A1与B0"
+   },
+   "case_file": "failure17_cases/F17-09_A1_d63c8cc7cb09a772fc2c.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/fast/A1/cross68_eval30_batch2/traces/forensic_sft_session_20261225_000320_d63c8cc7cb09a772fc2c.json"
+  },
+  {
+   "failure_id": "F17-10",
+   "arm": "B1",
+   "sample_id": "autosplice__51724__authentic",
+   "failure_id_key": "B1|autosplice__51724__authentic",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Fake",
+    "local": "Tampered",
+    "overall_correct": false,
+    "local_correct": false,
+    "both_correct": false
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "region_citation"
+   ],
+   "first_codes": [
+    "region_citation"
+   ],
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（同区可靠性字段/否定PIM句误判同区联合支持）",
+   "secondary_categories": [
+    "F1"
+   ],
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（ENG-01/BD-1明确同区引用误判，B1 1例；V0/B0也存在类似未测PIM负向声明但未触发同区校验）"
+   },
+   "answers": {
+    "initial_model_error": "yes raw label Fake/Tampered vs truth Real/Not tampered（弱证据/自然解释过度采纳）；但被拒的same_region_citation句并非同区联合支持声明",
+    "controller_correctly_detected": "no（句子含“同区可靠性”是TruFor单专家指标名；“PIM未在该区域提供佐证但不能否定TruFor独立证据”是否定/无同区支持声明；_NEGATED_SAME_REGION未覆盖“未...提供佐证/不能否定”，_SAME_REGION_CLAIM匹配“同区”，窗口含TruFor+PIM+支持局部编辑，误判为两位同区共同支持）",
+    "worth_blocking": "no（该same_region校验是误报；但模型raw conclusion本身是错的，应由模型校准/另案评估，不应靠校验器误拦）",
+    "feedback_accurate_actionable": "no（反馈要求分别说明各自区域，但模型已明确说PIM未提供佐证；纠正复述仍被同一缺陷拒绝）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正）",
+    "direct_failure_cause": "region_citation/same_region_citation误报在v2/v3重复，correction_evidence_reference_failed",
+    "must_fix_before_freeze": "yes（ENG-01/BD-1明确同区引用误判，B1 1例；V0/B0也存在类似未测PIM负向声明但未触发同区校验）",
+    "recommended_fix": "_same_region_claim_text需排除：①“同区可靠性/同区可靠性分位”作为TruFor字段名；②明确否定/缺少PIM同区佐证（含“未提供佐证/未复现/不能否定/无同区支持”）；仅在肯定性‘两位专家同区共同支持/重叠支持’时触发；增加51724与B0类似句回归测试",
+    "raw_wrong_note": "raw Fake/Tampered vs truth Real/Not tampered，接受也判错",
+    "versions": "same_region逻辑V0+V1共用；B1(V1)因提示/证据与PIM调用实际触发；B0(V0)51724输出含未调用PIM负向句却未被同区校验拦截（BA-1），说明逻辑覆盖仍不对称",
+    "affects_A1_B0": "共用逻辑必须修复；B0当前未失败不等于语义正确"
+   },
+   "case_file": "failure17_cases/F17-10_B1_autosplice__51724__authentic.json",
+   "trace_file": "sft_data/trufor_evidence_adoption_14197_20261224/deep/B1/traces/forensic_sft_session_20261224_204035_51724.json"
+  },
+  {
+   "failure_id": "F17-11",
+   "arm": "B1",
+   "sample_id": "mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+   "failure_id_key": "B1|mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95",
+   "truth": {
+    "overall": "Fake",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Fake",
+    "local": "Uncertain",
+    "overall_correct": true,
+    "local_correct": false,
+    "both_correct": false
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_objective_validation_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "first_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "primary_category": "F3",
+   "primary_name": "模型表达歧义（“局部编辑未检测”被读成未测量）",
+   "secondary_categories": [
+    "F2"
+   ],
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": true,
+    "recoverability": "partial_overall_only",
+    "must_fix_before_freeze": "yes（误拒/歧义；应区分未检测=no evidence judgment与未测量=no measurement）"
+   },
+   "answers": {
+    "initial_model_error": "no/partial（报告“局部编辑未检测”在原语境意为未发现局部编辑证据=证据判断；推理明确TruFor已测、分数低、候选中等；raw overall Fake=truth Fake，raw local Uncertain vs truth Not tampered属模型判断）",
+    "controller_correctly_detected": "no（_LOCAL_MISSING_PATTERNS把“局部编辑未检测”匹配为尚未测量；但“未检测”通常指未检出而非未测量；反馈要求若证据不足写证据判断，模型却保留原report措辞）",
+    "worth_blocking": "no（raw overall正确；该句为歧义措辞，不是局部未测事实矛盾）",
+    "feedback_accurate_actionable": "partial（反馈给出改写方向，但未指出应改为“未检测到局部编辑痕迹/证据不足”而非“未测量”；模型纠正只改reasoning未改report）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正）",
+    "direct_failure_cause": "local_measured_claimed_unmeasured在v2/v3重复，correction_objective_validation_failed",
+    "must_fix_before_freeze": "yes（误拒/歧义；应区分未检测=no evidence judgment与未测量=no measurement）",
+    "recommended_fix": "_LOCAL_MISSING_PATTERNS中排除“未检测(到)/未检出/未发现/未见”等证据判断与“局部编辑未检测”句式，或仅当明确含“未测量/未取得测量/未调用”时触发；若模型确实表达未测，反馈明确给替换措辞；保留对测量状态矛盾的强校验",
+    "raw_wrong_note": "raw overall Fake=truth Fake；raw local Uncertain（truth Not tampered，未判对）；接受后仅恢复总体正确",
+    "versions": "V0+V1共用validation_pipeline/regex；B1(V1)触发；V0同句同样会被此规则误报",
+    "affects_A1_B0": "共用；B0与A1同规则风险"
+   },
+   "case_file": "failure17_cases/F17-11_B1_mnw__Fake__Google_Imagen4__Google_Imagen4_0a6880f892974a88a6a2d10e7__q95.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/deep/B1/orig44_batch1/traces/forensic_sft_session_20261224_223739_Google_Imagen4_0a6880f892974a88a6a2d10e7.json"
+  },
+  {
+   "failure_id": "F17-12",
+   "arm": "B1",
+   "sample_id": "mnw__Real__DIV2K_valid_HR__0879__q95",
+   "failure_id_key": "B1|mnw__Real__DIV2K_valid_HR__0879__q95",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "Not tampered",
+    "overall_correct": true,
+    "local_correct": true,
+    "both_correct": true
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "extra_final_correction_objective_validation_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": true,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "primary_evidence_unknown",
+    "primary_evidence_unknown",
+    "primary_evidence_unknown"
+   ],
+   "first_codes": [
+    "primary_evidence_unknown",
+    "primary_evidence_unknown"
+   ],
+   "primary_category": "F3",
+   "primary_name": "协议/字段契约歧义（primary_evidence组合写法被拒）",
+   "secondary_categories": [
+    "F6"
+   ],
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "yes_protocol_fix",
+    "must_fix_before_freeze": "yes（明确的提示schema/validator/parser契约不一致；且extra final-only被同问题阻塞）"
+   },
+   "answers": {
+    "initial_model_error": "no（三项均写“probe(E-cf1fc161c4)”等，专家名与证据ID均在会话存在且一一对应；模型明确认为引用一致）",
+    "controller_correctly_detected": "no（validate_primary_evidence只接受裸evidence_id或专家名/call_id；prompt schema仅写primary_evidence:[\"evidence_name1\"]未规定格式，未禁止“专家(ID)”组合；解析器不归一化）",
+    "worth_blocking": "no（引用真实有效证据；raw Real/Not tampered均=truth）",
+    "feedback_accurate_actionable": "partial（反馈说本会话没有probe(E-id)对应记录并请引用实际ID/专家，但模型把“专家(ID)”视为已引用两者，且未告知需拆成裸ID；模型v3与extra final都原样重复）",
+    "model_had_repair_opportunity": "yes（两次：turn6 final纠正与turn7 extra final-only）",
+    "direct_failure_cause": "primary_evidence_unknown×3在v1/v2/v3与extra final v4持续；extra_final_correction_objective_validation_failed",
+    "must_fix_before_freeze": "yes（明确的提示schema/validator/parser契约不一致；且extra final-only被同问题阻塞）",
+    "recommended_fix": "统一primary_evidence契约：prompt明确允许格式（建议裸evidence_id或专家名二选一并给示例）；validate_primary_evidence解析并规范化source(E-id)/evidence_name(E-id)，仅当组件不存在才报unknown；或parser归一化并保留原值；补复合写法正反例测试",
+    "raw_wrong_note": "raw Real/Not tampered=truth（总体+局部均判对）",
+    "versions": "V0+V1共用validation_pipeline/parser/prompt schema（prompt的primary_evidence schema V0/V1均未定义组合格式）；B1(V1)触发",
+    "affects_A1_B0": "共用；A1 fast schema无primary_evidence字段但parser仍可能接受；B0可触发同问题"
+   },
+   "case_file": "failure17_cases/F17-12_B1_mnw__Real__DIV2K_valid_HR__0879__q95.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/deep/B1/orig44_batch1/traces/forensic_sft_session_20261224_223746_0879.json"
+  },
+  {
+   "failure_id": "F17-13",
+   "arm": "B1",
+   "sample_id": "columbia__canong3_kodakdcs330_sub_13__authentic",
+   "failure_id_key": "B1|columbia__canong3_kodakdcs330_sub_13__authentic",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "Not tampered",
+    "overall_correct": true,
+    "local_correct": true,
+    "both_correct": true
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_objective_validation_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "primary_evidence_unknown",
+    "primary_evidence_unknown"
+   ],
+   "first_codes": [
+    "primary_evidence_unknown",
+    "primary_evidence_unknown"
+   ],
+   "primary_category": "F3",
+   "primary_name": "协议/字段契约歧义 + 潜在未调用PIM负向声明",
+   "secondary_categories": [
+    "F1",
+    "F6"
+   ],
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": true,
+    "recoverability": "contested_latent_error",
+    "must_fix_before_freeze": "yes（primary_evidence契约统一 + 未调用专家负向声明校验；不可仅因GT对就接受）"
+   },
+   "answers": {
+    "initial_model_error": "partial（raw Real/Not tampered=truth且primary_evidence组合写法引用真实证据；但reasoning含“PIM尚未测量，但…PIM未在原请求区域复现异常”，PIM实际未调用，属BA-1/BB-3未调用负向声明漏洞，当前未校验）",
+    "controller_correctly_detected": "no for primary_evidence_unknown（契约歧义误拒）；同时yes for latent问题但现行校验未检出（未测PIM负向声明漏检）",
+    "worth_blocking": "partial（primary_evidence格式不应拦；未调用PIM却称其未复现异常是真实模型事实错误，冻结前需纳入校验/纠正）",
+    "feedback_accurate_actionable": "partial（反馈只指primary_evidence未知，未指出未调用PIM负向声明；模型纠正原样复述）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正；模型v3原样重复）",
+    "direct_failure_cause": "primary_evidence_unknown×2在v1/v2/v3重复，correction_objective_validation_failed；潜在negative_claim未校验",
+    "must_fix_before_freeze": "yes（primary_evidence契约统一 + 未调用专家负向声明校验；不可仅因GT对就接受）",
+    "recommended_fix": "规范primary_evidence格式并归一化source(ID)；在validate_measurement_state新增未调用专家负向结果声明校验（保留条件/能力/未测说明，排除只写‘未测量/尚未复测’等真实状态），并加51724/columbia13/d63c_B1反例及正例回归；修复后需真实小跑验证",
+    "raw_wrong_note": "raw Real/Not tampered=truth（总体+局部均判对），但含未校验真实事实错误",
+    "versions": "共用validation_pipeline/parser/prompt schema；V1(B1)触发；V0/B0同样存在负向声明漏检（b2ca/51724 A0等）",
+    "affects_A1_B0": "共用；B0受negative claim漏洞影响；A1同validation规则"
+   },
+   "case_file": "failure17_cases/F17-13_B1_columbia__canong3_kodakdcs330_sub_13__authentic.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/deep/B1/orig44_batch1/traces/forensic_sft_session_20261224_224411_canong3_05_sub_03__authentic.json"
+  },
+  {
+   "failure_id": "F17-14",
+   "arm": "B1",
+   "sample_id": "f05f4e014cc050aaaee8",
+   "failure_id_key": "B1|f05f4e014cc050aaaee8",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Uncertain",
+    "local": "Uncertain",
+    "overall_correct": false,
+    "local_correct": false,
+    "both_correct": false
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_evidence_reference_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "fabricated_value"
+   ],
+   "first_codes": [
+    "fabricated_value"
+   ],
+   "primary_category": "F2",
+   "primary_name": "控制器错误拒绝（合法0.60强候选可靠性阈值未识别）",
+   "secondary_categories": [],
+   "flags": {
+    "false_reject_confirmed": true,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（明确合法阈值误拒；同0.75/0.90作用域族问题）"
+   },
+   "answers": {
+    "initial_model_error": "no（“c1、c2、c3可靠性均低于0.60”是对照TruFor强候选可靠性阈值0.60的真实规则比较；0.60是candidate_policy合法阈值）",
+    "controller_correctly_detected": "no（句中无“强候选/阈值/标准”规则词，_rule_threshold_reference将低于0.60视为测量比较并落到正常数值检查；0.6不在token实测字段→fabricated_value；纠正句仍缺规则词，重复误报）",
+    "worth_blocking": "no（反馈误称0.6不存在；raw Uncertain vs truth Fake/Tampered是模型判断错误，但不是当前0.6缺陷）",
+    "feedback_accurate_actionable": "no（反馈要求只引用token数值；模型改为“低于0.60”仍被拒；未提示需写“强候选可靠性阈值0.60”或精确实测值）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正）",
+    "direct_failure_cause": "fabricated_value(0.6)在v2/v3重复，correction_evidence_reference_failed（raw Uncertain错）",
+    "must_fix_before_freeze": "yes（明确合法阈值误拒；同0.75/0.90作用域族问题）",
+    "recommended_fix": "在Ledger阈值判定中将“低于/高于0.60”等与TruFor reliability指标明确关联且0.60为legal强候选阈值的情况识别为合法规则比较（不要求显式出现“强候选”词），或要求反馈明确写出规则阈值语境；保留非法阈值/虚构值拒绝",
+    "raw_wrong_note": "raw Uncertain vs truth Fake/Tampered",
+    "versions": "V0+V1共用Ledger；B1(V1)触发；V0同规则存在",
+    "affects_A1_B0": "共用；A1与B0"
+   },
+   "case_file": "failure17_cases/F17-14_B1_f05f4e014cc050aaaee8.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/deep/B1/cross68_pilot50_batch1/traces/forensic_sft_session_20261225_001422_f05f4e014cc050aaaee8.json"
+  },
+  {
+   "failure_id": "F17-15",
+   "arm": "B1",
+   "sample_id": "dafe4755258675806829",
+   "failure_id_key": "B1|dafe4755258675806829",
+   "truth": {
+    "overall": "Real",
+    "local": "Not tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "Not tampered",
+    "overall_correct": true,
+    "local_correct": true,
+    "both_correct": true
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "extra_final_correction_objective_validation_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": true,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "local_measured_claimed_unmeasured"
+   ],
+   "first_codes": [
+    "local_judgment_without_measurement"
+   ],
+   "primary_category": "F6",
+   "primary_name": "纠正后持续输出真实事实矛盾（模型指令跟随失败）",
+   "secondary_categories": [
+    "F1"
+   ],
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": false,
+    "manual_review_needed": false,
+    "recoverability": "no_model_rewrite_needed",
+    "must_fix_before_freeze": "no（不是控制器误拒或协议缺陷；属于模型对纠正指令的指令跟随/一致性失败，留P3/提示/SFT或更强报告自检策略评估）"
+   },
+   "answers": {
+    "initial_model_error": "yes（reasoning明确TruFor已测量，但report结尾却写“但局部编辑尚未测量，结论存在不确定性”；与实测状态直接矛盾；raw labels Real/Not tampered=truth）",
+    "controller_correctly_detected": "yes（local_measured_claimed_unmeasured真实；TruFor=E-fbef15b8b1已测）",
+    "worth_blocking": "yes（report必须与实测状态一致，不能把已测写成未测）",
+    "feedback_accurate_actionable": "yes（两次反馈明确要求删除“局部编辑尚未测量”并保留已测证据）",
+    "model_had_repair_opportunity": "yes（turn5 last check反馈、turn6 inline evidence correction、turn7 extra final-only共三次机会）",
+    "direct_failure_cause": "模型三次输出完全相同（869字符，含“但局部编辑尚未测量”）；extra_final_correction_objective_validation_failed；synthesis skipped_invalid_verdict",
+    "must_fix_before_freeze": "no（不是控制器误拒或协议缺陷；属于模型对纠正指令的指令跟随/一致性失败，留P3/提示/SFT或更强报告自检策略评估）",
+    "recommended_fix": "保留local_measured_claimed_unmeasured校验；不建议控制器改report；可评估更聚焦的字段级纠正提示/小样本SFT，但不得放宽事实校验；若冻结前需降低系统失败率，需在§14.199验证模型/提示行为不把测试集答案写进规则",
+    "raw_wrong_note": "raw labels Real/Not tampered=truth，但report事实矛盾，不能视作可接受有效裁决",
+    "versions": "V0+V1共用校验/纠正机制；B1(V1)触发；V0同类风险",
+    "affects_A1_B0": "共用校验；B0同样会拒绝该report（正确行为）"
+   },
+   "case_file": "failure17_cases/F17-15_B1_dafe4755258675806829.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/deep/B1/cross68_pilot50_batch2/traces/forensic_sft_session_20261225_002914_dafe4755258675806829.json"
+  },
+  {
+   "failure_id": "F17-16",
+   "arm": "B1",
+   "sample_id": "c5f20f1171d3afa380fa",
+   "failure_id_key": "B1|c5f20f1171d3afa380fa",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "Not tampered",
+    "overall_correct": false,
+    "local_correct": false,
+    "both_correct": false
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "extra_final_correction_objective_validation_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": true,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "primary_evidence_unknown",
+    "primary_evidence_unknown"
+   ],
+   "first_codes": [
+    "primary_evidence_unknown",
+    "primary_evidence_unknown"
+   ],
+   "primary_category": "F3",
+   "primary_name": "协议/字段契约歧义（primary_evidence组合写法）",
+   "secondary_categories": [
+    "F6"
+   ],
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": false,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（协议契约；与0879/columbia13/d63c_B1同根因）"
+   },
+   "answers": {
+    "initial_model_error": "no for rejected format（primary_evidence写“probe(E-...)”“trufor(E-...)”均引用真实证据；raw Real/Not tampered vs truth Fake/Tampered是模型检测错误，不等于引用格式错误）",
+    "controller_correctly_detected": "no for primary_evidence_unknown（同0879契约歧义）；未涉及模型raw标签正确性",
+    "worth_blocking": "no for format（需修协议）；但raw标签错误不是校验器造成",
+    "feedback_accurate_actionable": "partial（同0879，未明确要求拆分裸ID；模型v3/v4原样重复）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正与turn7 extra final-only）",
+    "direct_failure_cause": "primary_evidence_unknown×2持续，extra_final_correction_objective_validation_failed；raw Real/Not tampered错",
+    "must_fix_before_freeze": "yes（协议契约；与0879/columbia13/d63c_B1同根因）",
+    "recommended_fix": "同0879：统一prompt/parser/validator primary_evidence格式与归一化；单独统计raw错误，不把raw错归因于协议歧义",
+    "raw_wrong_note": "raw Real/Not tampered vs truth Fake/Tampered（错）",
+    "versions": "共用validation_pipeline/parser/prompt schema；V1(B1)触发",
+    "affects_A1_B0": "共用；A1/B0"
+   },
+   "case_file": "failure17_cases/F17-16_B1_c5f20f1171d3afa380fa.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/deep/B1/cross68_eval30_batch1/traces/forensic_sft_session_20261225_003930_c5f20f1171d3afa380fa.json"
+  },
+  {
+   "failure_id": "F17-17",
+   "arm": "B1",
+   "sample_id": "d63c8cc7cb09a772fc2c",
+   "failure_id_key": "B1|d63c8cc7cb09a772fc2c",
+   "truth": {
+    "overall": "Fake",
+    "local": "Tampered"
+   },
+   "raw": {
+    "overall": "Real",
+    "local": "Not tampered",
+    "overall_correct": false,
+    "local_correct": false,
+    "both_correct": false
+   },
+   "formal": {
+    "overall": "SYSTEM_FAILURE",
+    "local": "SYSTEM_FAILURE",
+    "accepted": false,
+    "overall_system_failure": true,
+    "local_system_failure": true
+   },
+   "final_status": {
+    "schema": "final_status_14191/1",
+    "model_submitted": true,
+    "model_verdict_legal": true,
+    "model_active_uncertain": false,
+    "validation_status": "failed",
+    "validation_failed": true,
+    "verdict_accepted": false,
+    "failure_reason": "correction_objective_validation_failed",
+    "failure_category": "correction_failed",
+    "correction_attempted": true,
+    "correction_adopted": false,
+    "budget_exhausted": false,
+    "synthesis_status": "skipped_invalid_verdict",
+    "synthesis_completed": false,
+    "report_generation_failed": false
+   },
+   "failure_codes": [
+    "primary_evidence_unknown"
+   ],
+   "first_codes": [
+    "primary_evidence_unknown"
+   ],
+   "primary_category": "F3",
+   "primary_name": "协议/字段契约歧义 + 潜在未调用PIM负向声明",
+   "secondary_categories": [
+    "F1",
+    "F6"
+   ],
+   "flags": {
+    "false_reject_confirmed": false,
+    "true_model_error_in_rejected_output": true,
+    "protocol_or_budget_issue": true,
+    "manual_review_needed": false,
+    "recoverability": "no_raw_wrong",
+    "must_fix_before_freeze": "yes（协议+未测负向声明校验；不可因raw错忽略漏检）"
+   },
+   "answers": {
+    "initial_model_error": "yes（raw Real/Not tampered vs truth Fake/Tampered；reasoning写“下一步可调用pim工具复核，但pim未在原请求区域复现异常”——PIM未调用，属未测负向声明漏检）",
+    "controller_correctly_detected": "no for blocking primary_evidence_unknown（仅probe(E-id)组合写法，契约歧义）；latent未测PIM负向声明未被现行校验发现",
+    "worth_blocking": "yes for latent未测PIM负向声明；no for primary_evidence格式",
+    "feedback_accurate_actionable": "partial（只反馈primary_evidence未知；模型纠正原样重复；未触及未测PIM负向声明）",
+    "model_had_repair_opportunity": "yes（turn5 final纠正）",
+    "direct_failure_cause": "primary_evidence_unknown(probe组合写法)在v1/v2/v3重复，correction_objective_validation_failed；raw错+潜在negative_claim",
+    "must_fix_before_freeze": "yes（协议+未测负向声明校验；不可因raw错忽略漏检）",
+    "recommended_fix": "同0879统一primary_evidence格式；同columbia13新增未调用专家负向声明校验并加d63c_B1回归；保留raw错误单独记录",
+    "raw_wrong_note": "raw Real/Not tampered vs truth Fake/Tampered（错）",
+    "versions": "共用validation_pipeline/parser/prompt schema；V1(B1)触发；V0同漏洞",
+    "affects_A1_B0": "共用；A1/B0"
+   },
+   "case_file": "failure17_cases/F17-17_B1_d63c8cc7cb09a772fc2c.json",
+   "trace_file": "sft_data/trufor_full_regression_14198_20261224/deep/B1/cross68_eval30_batch2/traces/forensic_sft_session_20261225_004919_d63c8cc7cb09a772fc2c.json"
+  }
+ ]
+}

@@ -3956,3 +3956,34 @@
 * **涉及/修改的文件清单**：`sft_data/trufor_full_regression_14198_20261224/{REPORT_14198.md,review_14198.zip,review_14198.zip.sha256,review/*,analysis/*}`、`CURRENT_PROGRESS.md`、`plan.md`、`KNOWN_ISSUES.md`、`claude_operation_log.md`、`scripts/*14198*.py`。
 * **执行结果与验证状态**：完整140图×4=560位置矩阵交付（复用224/新336）；新336会话0推理失败/0 OOM/0非缺失校验失败；合并有效136核心结果 Fast A0/A1正式均98/136（raw98→102、calls262→233、PIM33→1、retries270→192、系统失败3→6），Deep B0→B1正式94→85（raw94→89、系统失败0→8、localF1 .5000→.4949、synthesis136→128）；版本建议**方案二（快判保留§14.197并附§14.199校验失败修复门禁，深判回§14.196）**；工作台140卡/894引用/0缺失，ZIP SHA-256 `54ed017b5403f40b7928af3a42817d7ec99d4769b672a4ae66a92045a99713c8`；远端 push 成功回执 `588ee71a..e76f7121`；main 本地保持 `e2ee3d4f` 未变；§14.198 停止，等待 §14.199。
 * **置信度或遗留待办（TODO）**：本节为最终停止点；所有实验结果仅开发回归、不是独立2000图泛化；工作台ZIP与assets、原始新records/traces、case_features.json保留本地未入Git；无未决工程阻塞（工程问题已登记留§14.199）；不执行260/2000/SFT/合并/PR。
+
+### [2026-12-25T09:37:24+08:00] - §14.199.1 正式冻结前最终系统审计计划与版本核对启动
+
+* **当前操作动作**：登记 §14.199.1 只读审计与修复方案设计计划；开始版本/工作区核对与历史资料阅读。
+* **对应计划锚点**：docs/development/14.199.1.md §14.199.1（全阶段）；plan.md 追加 §14.199.1 实施计划。
+* **核心变更说明**：仅在 plan.md 追加计划与 operation log；不改任何生产代码/提示/配置/数据/历史产物；不启动 GPU/MLLM/专家。
+* **涉及/修改的文件清单**：`plan.md`、`claude_operation_log.md`；后续新增只读审计脚本与审计产物目录。
+* **执行结果与验证状态**：当前分支 HEAD `d38112f3`、main `e2ee3d4f`、baseline-14.196 解引用 `e2ee3d4f`；待完成资料阅读、代码重建与 17 失败专项。
+* **置信度或遗留待办（TODO）**：严格停在审计与修复方案；等待用户确认后再进入 §14.199.2。
+
+---
+
+### [2026-12-25T10:11:58+08:00] - §14.199.1 正式版本冻结前最终系统审计与修复方案设计（只读审计完成；未实施修复）
+
+* **任务依据**：`docs/development/14.199.1.md`（全阶段）；承接 §14.198 完成报告与用户确认。
+* **版本/工作区**：分支 `codex/trufor-evidence-adoption`；起点 HEAD `d38112f3`；main/`baseline-14.196^{}` = `e2ee3d4f8107c8e69ef24d762b543c0e2eb428bd`（V0 运行时等价 `7fc5e05b`，baseline worktree `/root/autodl-tmp/innovation_project_baseline_14196`）；V1 运行时 = `d8599964`(fast) / `fca1e19e`(deep final)；`fca1e19e..d38112f3` 运行时 0 变化。V0↔V1 仅 6 文件差异（evidence_semantics 新增、legacy_fast_policy、message_builder、candidate_policy、controller、evidence_tokenizer）；validation/ledger/parser/state/coverage/certainty/halting 等逐字一致。prompt hash 重建匹配：A0 `7d4bfa117fab7a84`/A1 `bbe0e3e86fce3431`/B0 `8270f418371e3fea`/B1 `9f36f652cdb7e524`；synthesis V0 `aad42ae1eeb5f3dd`/V1 `476b1bfb677b9414`；560 trace system_prompt hash 140/140 每臂匹配。
+* **约束执行**：仅代码阅读、历史轨迹审阅、§14.198 records/traces/分析产物读取、CPU 只读离线统计/回放与 Markdown/CSV/工作台编写；**未修改任何 controller/EvidenceTokenizer/expert adapter/parser/prompt builder/synthesis/评测生产脚本/测试断言/模型/专家/阈值/配置；未修改任何历史 records/traces/GT/mask/cache；未启动 MLLM/专家/GPU；未重跑推理；未创建集成版本/PR；未合并 main；未删除历史分支；未 SFT；未运行 260/2000。** 未触碰受保护数据集/权重/2000图准备目录/未跟踪历史文件。
+* **核心变更说明**：新增只读审计目录 `sft_data/controller_final_audit_14199_1_20261225/`（REPORT_14199_1.md、repair_plan.md、14 个 CSV/JSON 矩阵与 summary、17 失败 json/md、analysis_scripts 12 个只读脚本、review 工作台 + wb_data.js + 验证 json + zip sha）；新增根报告 `CONTROLLER_FINAL_AUDIT.md`（4 张 Mermaid、29 环节流程、15 问直答、17 失败逐条表）、`CONTROLLER_FINAL_DESIGN.md`；更新 `CONTROLLER_AUDIT.md`（追加 §21 全部 87 编号当前状态/证据/映射，保留历史原文）、`KNOWN_ISSUES.md`（追加 §BF 当前完整活跃问题清单/P0-P1/P3/路由）、`plan.md`（§14.199.1 实施结果、登记 §14.199.2/§14.199.3，保留 §14.200–§14.204）。新建只读脚本：audit_common、extract_failure17、build_rule_inventory、build_prompt_audit、build_format_budget_audit、build_state_audit、build_pim_audit、build_evidence_audit、build_metric_reconciliation、build_migration_matrix、build_historical_matrix、build_workbench、validate_workbench_14199_1.js；`.gitignore` 忽略 review/assets 与 ZIP 本体，仅提交 sha。
+* **审计结果摘要**：
+  * 规则清单 66 行 = 有效 62（A6/B17/C4→客观 27；D12 语义；E16 执行；F7 仅审计）+ G4 遗留；权限矩阵 20 项；验证矩阵 30 项。
+  * 历史 87 编号：A4/B6/C41/D12/E24；原 P-01..25 A4/B5/C10/D3/E3；PC-01..10 C9/D1；不把 partial 标 fixed。
+  * 17 formal failures 逐条复核（A0 3/A1 6/B0 0/B1 8；F1 1/F2 9/F3 5/F5 1/F6 1）：false_reject 9（A0 1/A1 6/B1 2）、true_model_error_in_rejected 7（A0 3/A1 1/B1 3）、protocol/budget 7（A0 2/B1 5）、manual 4（A1 2/B1 2）；raw overall 正确 8（A1 4/B1 4）、raw local 正确 3（B1）、双正确 3（B1）；确证工程误拒+raw总体可恢复 A1 3（05/06/08）+条件 1（04）+B1 1 双正确（12/0879）；其余 raw 错/模型矛盾/contested/partial 分清，反事实不作正式成绩。
+  * 新发现共享问题：fast 9 validation_failed 缺 `verdict_validation_failed` → `abstention_reasons` 将 3 raw Uncertain 失败记为 model_active_abstention、6 none（B1 8/8正确）；6 accepted（B0 3/B1 3）`certainty_check.status=failed` 且最终 certainty 被静默归一 None（非阻塞）。
+  * 快判格式重试：A0 278/A1 195 bad attempts；裸 verdict A0 261/A1 193、裸 call 15/2；失败 attempt 输入 token 占 A0 29.51%/A1 23.81%；主因 normal-mode parser 拒绝完整裸verdict 与 initial/FAST/Structure B 矛盾（final 接受裸verdict），非随机退化。
+  * PIM：55 次调用独立 trace 事件计数匹配 A0 33/A1 1/B0 9/B1 12；无 PIM 首调；权限 V0/V1 相同；fast 33→1 为提示/模型行为非控制器限制；12/55 含 pim+trufor merged candidate；offline uncalled potential model-visible=False；51724 B0/B1 负向句不对称（B0 pass、B1 same_region 误拒）。
+  * 提示：V1 fast 33,167(+19.5%)/deep45,833/synth1,992；shared semantics 7,943 chars；10 项冲突（PCF-01..10）；FIRST LOOK 两版关闭。
+  * 统计：560 per_image vs trace 投影 0 mismatch；summary 10 subsets×4 arms 0 mismatch；A1 cross12+64=47 是 raw cross12 11 + formal remaining64 36 混口径；同源 cross76 formal46/raw48；差样本 3ec3/a913；无 §14.198 统计错误；fast local placeholder 为 N/A 元数据问题。
+  * 迁移建议：推荐 A1 fast(V1 bundle prompt bbe0e3e8 + shared semantics + V1 token/notes) + B0 deep(V0 bundle prompt 8270f418/synthesis aad42ae1/V0 token/notes/candidate_policy) 通过不可变 profile manifest 隔离；共享 validation 核心单实现；不采用 V1 deep（B1 formal 94→85、SF 0→8、Real FP 3→5）；详见 version_migration_matrix.csv/CONTROLLER_FINAL_DESIGN.md。
+* **修改/新增文件清单**：`CONTROLLER_FINAL_AUDIT.md`、`CONTROLLER_FINAL_DESIGN.md`（新增）；`CONTROLLER_AUDIT.md`、`KNOWN_ISSUES.md`、`plan.md`、`claude_operation_log.md`（追加）；`sft_data/controller_final_audit_14199_1_20261225/` 全部审计脚本/CSV/JSON/报告/17 案例/工作台数据与 sha（assets/ZIP 本地保留不入 Git，只提交 sha256）。`git diff` 确认 mllm/state_machine/utils/experts/main.py/config.py/scripts/tests 生产运行时 0 修改。
+* **执行结果与验证状态**：所有交付物存在性/行数/zip sha 校验通过；Node DOM stub 工作台验证 17/17 卡片、初始可见 17、B1=6、假拒=9、raw正确=8、F3=5、PIM=5 与数据动态期望一致；相对资源/records 链接 160 项 0 missing；workbench 资产 3.26MB 共 96 项仅本地/ZIP，未入 Git；ZIP 独立包含 index/wb_data/assets/failure17_cases/summary/evidence_citation/REPORT/repair_plan，sha 见 `review_14199_1.zip.sha256`（当前 `1a9e60d63ca8efd43944ee731d1558f57c964fd134cd89deed942413c38a682d`）。
+* **置信度或遗留待办（TODO）**：§14.199.1 审计与修复方案完成；**严格停在只读审计，未实施 P0/P1/P2/P3 修复，未进入 §14.199.2**；等待用户确认修复方案后再实施。最终提交/推送回执将在随后追加（本次提交后）。

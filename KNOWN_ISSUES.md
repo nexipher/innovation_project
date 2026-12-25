@@ -1903,3 +1903,44 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 10. **[N] 旧兼容/重复路径（ENG-10/12；CONTROLLER_AUDIT P-02/P-04/P-05/P-07/P-16等）**：历史报告前缀本轮0例但旧字段/提示常量/多路径校验/合成编辑边界仍在；按§14.199权限-职责矩阵清理，避免大重构。
 11. **[E] 专家/模型能力（保留§BC/§BD）**：跨域局部召回/定位、强证据自然解释、中间分辨率/文档/人脸/自然域专家能力不足仍在，不能靠控制器规则硬解；SFT/新专家留§14.204。
 12. **[B] 文档/数据口径**：B1在orig60/跨域80均新增系统失败，导致valid≠raw；报告已双口径并保留失败分母；§14.198数据为开发接触集，非独立泛化；§14.199需在修复后重新冻结版本并保留所有历史记录。
+
+## BF. §14.199.1 正式版本冻结前最终审计后的完整活跃问题清单（2026-12-25，分支 `codex/trufor-evidence-adoption`，只读审计，未改运行时代码/提示/评测；未合并 main）
+
+> 本轮审计产物：`sft_data/controller_final_audit_14199_1_20261225/`（`REPORT_14199_1.md`、`repair_plan.md`、14个CSV/JSON矩阵、`failure17_cases/`、`review/index.html`、ZIP+SHA）；根目录 `CONTROLLER_FINAL_AUDIT.md`、`CONTROLLER_FINAL_DESIGN.md`。**保留历史编号，不重复造编号；原 P-xx/PC-xx 及后续 F/BA/BB/BD/ENG 的全量当前状态与证据见 `historical_issue_matrix.csv` 和 `CONTROLLER_AUDIT.md §21`；87项总状态 A4/B6/C41/D12/E24。**
+
+### BF.1 已解决/真实运行验证（保留原编号，不再视为待修）
+- **P-01/P-14（A）**：初始原图/任务单源，560会话 context/prompt 一致；A0/A1/B0/B1 prompt hash各140/140匹配。**P-04（A）**：ValidationCandidateManager只adopt通过全部校验候选；17失败显式失败不静默覆盖。**P-07（A）**：报告原文保留/report_check 560/560 `(present,True,False,False)`，无前缀/无硬编码fallback。**BB-2（B/审计口径已验证）**：实际调用 vs 离线缓存分离，55 PIM调用独立trace事件校验一致，offline_visible=False。
+- 非缺陷观察保留：F-7/ENG-10旧main报告前缀/旧status仅只读历史；P-11/P-12/P-13/F-6/BA-6/ENG-12 legacy/死常量/旧halting/审计依赖默认冻结后整理，当前未产生运行错误（D类）。
+
+### BF.2 部分解决/行为固定但仍有残余（B类，不标全部完成）
+- **P-05/P-16/P-18/P-20/P-21**：tracker 560/560一致、synthesis/快照/报告保护已工作，但仍是多来源变量/无单一对象/无显式profile/Prompt非单源/最终化对象未封装；不阻断冻结，不进行大重构（映射PC-07/BA-4/BA-5/BD-7）。
+- **P-18/PC-07+P1-4**：当前V0/V1 prompt/notes/tokenizer/normalizer差异落在6文件无显式profile；A1fast+B0deep组合必须先加不可变profile manifest与hash/golden门禁（`version_migration_matrix.csv`）。这是冻结前P1集成项，不是历史已修复。
+
+### BF.3 冻结前必须修复（P0/P1；映射原编号，不另重复造编号）
+> 目标：工程行为明确、评测可信；保留模型最终标签自主权；不把P2/P3全部清空作为评测前提。每条详细前/后逻辑、风险、测试、离线回放、是否重跑见 `repair_plan.md`。
+
+**P0（必须修）**
+1. **P0-1 数值/阈值/字段/不等式/指代校验边界**（映射 P-12/P-15/PC-09/F-17?；F17-04/05/06/07/08/14，02/09/01关联）：合法TruFor 0.4/0.60、描述性不等式、`无可用工具可改变此结论`、反馈阈值清单复述被误拒/漏拦；P0-1修后F17-05/06/08（+条件F17-04）raw正确可离线恢复；F17-01反馈陷阱消解；不得放过F17-03真实错归属。
+2. **P0-2 51724 same_region字段名/否定窗口**（BD-1/ENG-01/BB-3/P-09；F17-10）：`同区可靠性`与`PIM未在该区域提供佐证但不能否定TruFor独立证据`被误判同区共同支持；B0同句pass不对称；修正后F17-10不再误拒（raw本身Fake/Real错，不宣称恢复正确）。
+3. **P0-3 primary_evidence schema/validator规范化**（PCF-05/F-3?；F17-12/13/16/17）：`probe(E-id)`组合写法被unknown；prompt明确格式+validator/parser规范化；F17-12（0879）raw双正确可恢复，其余真实编造仍拒。
+4. **P0-4 未调用工具负向声明/虚构预算限制校验**（BA-1/BB-1/BB-3/F-1/P-02/P-15）：B0 51724与B1 columbia13/d63c未测PIM负向句漏检；`b2ca`类未耗尽却称预算/工具限制；增加场景排除计划/条件句。注意与P0-2互斥避免重复反馈。
+5. **P0-5 certainty字段接受门与非静默归一化**（PC-06/STATE-07；新发现映射）：6 accepted（B0 3/B1 3）certainty_check failed仍accepted，最终certainty被归一None（模型原输出Medium/Low）；将certainty合法性纳入objective必填（或按用户确认明确warning+保留原值）并不静默接受；不改标签。
+6. **P0-6 fast verdict_validation_failed传播/abstention口径**（PC-06/BA-11/P-06；新发现映射）：A0/A1共9 fast validation_failed缺`verdict_validation_failed`，abstention_reasons将3 raw Uncertain误为model_active、6为none；补final_verdict字段并让abstention/investigation_audit优先final_status.validation_failed；17/17系统失败应标system_execution_failure，标签/成绩不变。
+
+**P1（冻结前建议）**
+1. **P1-1 fast格式/动作协议统一**（PCF-01/P-06/ENG-06）：裸完整verdict被normal parser拒（A0 278/A1 195 bad attempts；失败attempt token高）；统一normal/final/initial/FAST MODE/Structure B契约或prompt明确reasoning；保留畸形/多动作/截断拒绝；不改client重试上限。
+2. **P1-2 local_measured_claimed_unmeasured语义边界**（F17-11/15；PC-06）：`局部编辑未检测`非未测量；保留dafe真实`尚未测量`矛盾；统一local_closing/objective重复regex。
+3. **P1-3 提示冲突受控修复**（PCF-01..10；P-08/P-10/PC-01/PC-04/PC-05/PC-10）：优先PCF-04 PIM描述自相矛盾、PCF-02 fast certainty残留、PCF-05 schema、PCF-06 rule7共同支持冲突；V0/V1相关prompt hash需记录，B0 deep文本保持V0；不得改变阈值/策略范围。
+4. **P1-4 A1fast+B0deep不可变profile隔离**（P-18/PC-07/BA-4/BD-7；`version_migration_matrix.csv`）：fast=V1_14197 bundle prompt `bbe0e3e86fce3431`+shared semantics+V1 token/notes；deep=V0_14196 prompt `8270f418371e3fea`+synthesis`aad42ae1eeb5f3dd`+V0 token/notes/candidate policy；共享validation单实现；不采用V1 deep（B1 formal94→85/SF0→8）。
+5. **P1-5 审计/报告/口径补充**（PC-06/BA-7/BB-4）：fast local per_image占位应显示N/A（当前SYSTEM_FAILURE且local_system_failure=False，仅元数据）；双口径/分母/旧前缀文档注记；synthesis失败不撤销accepted；报告保持verbatim；certainty/abstention字段测试。
+
+### BF.4 暂缓/后续研究/SFT（不阻断冻结工程修复；保留原编号）
+- **模型/校准（E，P3）**：强证据自然视觉否决与过采纳/真实图FP（BD-2/3/BA-8/BB-9/ENG-03/04）、阈值依赖/机械弃权/中低可靠利用（BB-10/BD-5/BA-11）、总体Fake→局部Tampered反向逻辑（ENG-02）、PIM自主调用价值/路由（BD-6/ENG-09/BB-11）、合理弃权分类/真实图稳健性（BD-4/BA-11）、证据引用/定位模型错误（BB-11）。
+- **专家/数据（E，P3）**：TruFor/PIM域能力与阈值非单调（BB-6/7/BA-9）、候选top-N/排序合并工程边界（BB-5/BA-3/F-5/ENG-11 中候选语义可工程修，域能力P3）、坐标XY/YX（P-24/BA-10）、数据集复用/CORD4观察/小样本（BB-8/BD-8/BA-7）、新专家/CAT-Net/DTD暂不接入。
+- **SFT/长期（E，P3）**：P-25/BA-12/BD-9；SFT暂缓，不把140开发集混训；保留路线 §14.200 新260图综合评测、§14.201 约2000图正式综合评测、§14.202 外部系统横向比较、§14.203 消融/汇报材料、§14.204 按正式结果决定是否SFT。
+
+### BF.5 当前 17 失败与关键边界（截至本轮未修复）
+- 17失败：A0 3/A1 6/B0 0/B1 8；主类 F1 1/F2 9/F3 5/F5 1/F6 1；false_reject=9、true_model_error_in_rejected=7、protocol_or_budget=7、manual_review=4；raw总体正确8（A1 4/B1 4）、raw局部正确3（B1）、双正确3（B1）；确定工程误拒+raw总体可恢复 A1 3（+条件1）+B1 1双正确（0879）；其余/部分/模型重跑见 `failure17_summary.json`。
+- 快判格式重试：A0 278/A1 195 bad attempts，主因完整裸verdict被normal parser拒（非随机退化）；`ENG-06`仍需P1-1。
+- 统计：§14.198独立复算0 mismatch；A1 47=raw cross12 11+formal remaining64 36混口径，同源cross76 formal46/raw48，差样本3ec3/a913；无统计bug。
+- **本轮停止点**：只读审计+修复方案；未实施P0/P1、未改提示/运行时、未合并main、未进入§14.199.2。等待用户确认修复方案后再进入§14.199.2。

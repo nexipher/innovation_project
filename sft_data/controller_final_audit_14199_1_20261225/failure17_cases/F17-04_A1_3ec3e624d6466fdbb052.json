@@ -1,0 +1,1547 @@
+{
+ "schema": "failure17_case/1",
+ "failure_id": "F17-04",
+ "key": "A1|3ec3e624d6466fdbb052",
+ "arm": "A1",
+ "mode": "fast",
+ "version": "§14.197 new fast",
+ "sample_id": "3ec3e624d6466fdbb052",
+ "dataset": "OpenForensics",
+ "task_set": "cross80",
+ "set_group": "cross12",
+ "score_primary": true,
+ "truth": {
+  "overall": "Fake",
+  "local": "Tampered"
+ },
+ "raw": {
+  "overall": "Fake",
+  "local": "SYSTEM_FAILURE",
+  "overall_correct": true,
+  "local_correct": "N/A (fast无局部正式标签)",
+  "both_correct": "N/A (fast无局部正式标签)"
+ },
+ "formal": {
+  "overall": "SYSTEM_FAILURE",
+  "local": "SYSTEM_FAILURE",
+  "accepted": false,
+  "overall_system_failure": true,
+  "local_system_failure": false
+ },
+ "final_status": {
+  "schema": "final_status_14191/1",
+  "model_submitted": true,
+  "model_verdict_legal": true,
+  "model_active_uncertain": false,
+  "validation_status": "failed",
+  "validation_failed": true,
+  "verdict_accepted": false,
+  "failure_reason": "correction_evidence_reference_failed",
+  "failure_category": "correction_failed",
+  "correction_attempted": true,
+  "correction_adopted": false,
+  "budget_exhausted": false,
+  "synthesis_status": "not_run",
+  "synthesis_completed": false,
+  "report_generation_failed": false
+ },
+ "failure": {
+  "first_candidate_id": "v2",
+  "first_entry": "fast_formal_verdict",
+  "first_issue_codes": [
+   "misattributed_value"
+  ],
+  "final_issue_codes": [
+   "unsupported_rule_threshold",
+   "unsupported_rule_threshold"
+  ],
+  "objective_latest": "issues",
+  "evidence_check_status": "failed",
+  "correction_incomplete": "evidence_reference_failed",
+  "final_issues": [
+   {
+    "layer": "objective_facts",
+    "category": "evidence_citation",
+    "code": "unsupported_rule_threshold",
+    "severity": "defect",
+    "message": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值",
+    "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+    "details": {
+     "finding": {
+      "kind": "unsupported_rule_threshold",
+      "severity": "defect",
+      "value": 0.9,
+      "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+      "why": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值"
+     }
+    },
+    "finding": {
+     "kind": "unsupported_rule_threshold",
+     "severity": "defect",
+     "value": 0.9,
+     "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+     "why": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值"
+    },
+    "code_ref": "utils/evidence_ledger.py:875-946 _rule_threshold_reference; 545-594 _allowed_rule_thresholds/_is_legal_threshold_comparison"
+   },
+   {
+    "layer": "objective_facts",
+    "category": "evidence_citation",
+    "code": "unsupported_rule_threshold",
+    "severity": "defect",
+    "message": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值",
+    "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+    "details": {
+     "finding": {
+      "kind": "unsupported_rule_threshold",
+      "severity": "defect",
+      "value": 0.7,
+      "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+      "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值"
+     }
+    },
+    "finding": {
+     "kind": "unsupported_rule_threshold",
+     "severity": "defect",
+     "value": 0.7,
+     "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+     "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值"
+    },
+    "code_ref": "utils/evidence_ledger.py:875-946 _rule_threshold_reference; 545-594 _allowed_rule_thresholds/_is_legal_threshold_comparison"
+   }
+  ],
+  "evidence_check_findings": [
+   {
+    "kind": "misattributed_value",
+    "severity": "defect",
+    "why": "0.7 属于 trufor_expert 的 candidate_regions.c3.reliability，不属于句子所指的候选 c1,c2",
+    "sentence": "可靠性均高于 0.7",
+    "value": 0.7,
+    "source": "trufor_expert",
+    "field": "candidate_regions.c3.reliability",
+    "code_ref": "utils/evidence_ledger.py:1929-2070 _numbers_in; 2072-2273 _check_number"
+   }
+  ],
+  "evidence_check_after_correction": [
+   {
+    "kind": "unsupported_rule_threshold",
+    "severity": "defect",
+    "why": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值",
+    "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+    "value": 0.9,
+    "source": null,
+    "field": null,
+    "code_ref": "utils/evidence_ledger.py:875-946 _rule_threshold_reference; 545-594 _allowed_rule_thresholds/_is_legal_threshold_comparison"
+   },
+   {
+    "kind": "unsupported_rule_threshold",
+    "severity": "defect",
+    "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值",
+    "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+    "value": 0.7,
+    "source": null,
+    "field": null,
+    "code_ref": "utils/evidence_ledger.py:875-946 _rule_threshold_reference; 545-594 _allowed_rule_thresholds/_is_legal_threshold_comparison"
+   }
+  ],
+  "first_failure_snippet": "可靠性均高于 0.7",
+  "verdict_validation_checks": [],
+  "rule_locations": [
+   "utils/evidence_ledger.py:_numbers_in/_check_number (nearest-source & candidate scope)",
+   "utils/evidence_ledger.py:_rule_threshold_findings",
+   "utils/evidence_ledger.py:_rule_threshold_reference/_threshold_word_before/_allowed_rule_thresholds_scoped"
+  ]
+ },
+ "classification": {
+  "failure_id": "F17-04",
+  "primary_category": "F2",
+  "primary_name": "控制器错误拒绝（近似界值误作归属/阈值）",
+  "secondary_categories": [
+   "F3",
+   "F5"
+  ],
+  "false_reject_confirmed": true,
+  "true_model_error_in_rejected_output": false,
+  "protocol_or_budget_issue": false,
+  "manual_review_needed": true,
+  "recoverability": "conditional",
+  "initial_model_error": "partial（“可靠性均高于0.7”对c1/c2真实(.8014/.7748)；“响应均高于0.9”对c2 .8985略高，属近似表述）",
+  "controller_correctly_detected": "no（把0.7下界匹配到c3 reliability=0.6756(容差内)报misattributed_value；纠正后把“响应>0.9，可靠性>0.7”当作编造规则阈值）",
+  "worth_blocking": "no（真正要检查的是数值是否近似真实；此两处以近似界值/描述性比较表达，不是规则阈值）",
+  "feedback_accurate_actionable": "partial（要求写出实际测量值可行，模型纠正已给出0.9073/.8014/.8985/.7748，但report仍保留“>0.9/>0.7”，且校验器将不等式判为unsupported_rule_threshold；模型本应把report也改精确）",
+  "model_had_repair_opportunity": "yes（turn5 final纠正）",
+  "direct_failure_cause": "v2 misattributed_value(0.7)被false reject；v3 report保留响应>0.9/可靠性>0.7被unsupported_rule_threshold拦截，correction_evidence_reference_failed",
+  "must_fix_before_freeze": "yes（近似描述不等式/阈值引用与精确测量值的边界；模型纠正后应精确书写report，控制器不应把描述性界值当规则阈值）",
+  "recommended_fix": "区分规则阈值引用与实测值近似比较；对“>x/<x”描述性比较，按实际交付字段做容差核对或提示模型改用精确值，不要按unsupported_rule_threshold拒绝；0.7不得因容差匹配c3而判为c3测量；report与reasoning同步精确数值",
+  "versions": "V1(A1)实际触发；ledger/region校验为V0+V1共用；V1提示允许/鼓励分档与近似阈值更易引发",
+  "affects_A1_B0": "共用ledger/阈值逻辑；快判保留与B0深判均需修复",
+  "raw_wrong_note": "raw Fake=truth Fake（chunk总体判对；快判无local）"
+ },
+ "source": {
+  "path": "/root/autodl-tmp/innovation_project/dataset/pilot50/images/3ec3e624d6466fdbb052.jpg",
+  "sha256": "3ec3e624d6466fdbb0523b9c25d1e8c215a980be26e203a3a55fa8326c8d4769",
+  "source_kind": "reused",
+  "source_label": "§14.197 A1 cross12",
+  "source_dir": "/root/autodl-tmp/innovation_project/sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A1/pilot50",
+  "record_file": "sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A1/pilot50/records.json",
+  "record_file_href": "../../../sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A1/pilot50/records.json",
+  "trace_file": "sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A1/pilot50/traces/forensic_sft_session_20261224_212022_3ec3e624d6466fdbb052.json",
+  "trace_file_href": "../../../sft_data/trufor_evidence_adoption_14197_20261224/cross_domain_cases/fast_A1/pilot50/traces/forensic_sft_session_20261224_212022_3ec3e624d6466fdbb052.json",
+  "case_file": "failure17_cases/F17-04_A1_3ec3e624d6466fdbb052.json"
+ },
+ "inputs": {
+  "image_path": "/root/autodl-tmp/innovation_project/dataset/pilot50/images/3ec3e624d6466fdbb052.jpg",
+  "ground_truth_offline": "Unknown",
+  "system_prompt_hash16": "bbe0e3e86fce3431",
+  "initial_user_message": "<image>\n请快速判断这张图像总体上更可能为 Real 还是 Fake。只回答总体结论和一句依据；证据充分就结案，有疑点再补测。",
+  "context_audit_summary": {
+   "schema": "model_input_context_audit_summary/1",
+   "calls": 6,
+   "all_calls_initial_task_present": true,
+   "all_calls_initial_task_matches_mode": true,
+   "all_calls_original_loaded": true,
+   "all_calls_original_count_one": true,
+   "all_calls_no_load_failures": true,
+   "original_counts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expert_attachment_counts": [
+    0,
+    0,
+    1,
+    1,
+    4,
+    4
+   ],
+   "images_total": [
+    1,
+    1,
+    2,
+    2,
+    5,
+    5
+   ]
+  }
+ },
+ "tools": {
+  "executed_order": [
+   "probe",
+   "trufor"
+  ],
+  "expert_calls": 2,
+  "first_tool": "probe",
+  "pim_called": false,
+  "failed_tool_calls": [],
+  "unavailable_tool_calls": [],
+  "events": [
+   {
+    "seq": 1,
+    "kind": "format_retry_attempt",
+    "turn": 1,
+    "model_turn": 1,
+    "action": null,
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 2,
+    "kind": "model_turn",
+    "turn": 1,
+    "model_turn": 1,
+    "action": "call",
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": false,
+    "calls": [
+     {
+      "tool": "probe",
+      "bbox": null
+     }
+    ],
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": [],
+    "evidence_ids_before": [],
+    "status": null,
+    "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像中有一男一女在昏暗室内环境，光线较弱，背景有模糊的柱子和屏幕，人物面部和衣物纹理自然，边缘无明显AI生成的异常痕迹。\nSuspected Anomalies: 无明显拼接、重绘或替换痕迹；图像整体呈现相机拍摄的噪点与低光效果，无明显生成式编辑特征。\nTool Target & Hypothesis: <call_probe></call_probe> — 用于判断整图是否为AI生成，因图像无明显局部编辑迹象，优先使用全局AI生成检测工具。"
+   },
+   {
+    "seq": 3,
+    "kind": "expert_request",
+    "turn": 1,
+    "model_turn": 1,
+    "action": null,
+    "tool": "probe",
+    "source": "probe_dino_expert",
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": "first_call",
+    "reason": null,
+    "trigger_feedback_kinds": [],
+    "evidence_ids_before": null,
+    "status": null,
+    "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像中有一男一女在昏暗室内环境，光线较弱，背景有模糊的柱子和屏幕，人物面部和衣物纹理自然，边缘无明显AI生成的异常痕迹。\nSuspected Anomalies: 无明显拼接、重绘或替换痕迹；图像整体呈现相机拍摄的噪点与低光效果，无明显生成式编辑特征。\nTool Target & Hypothesis: <call_probe></call_probe> — 用于判断整图是否为AI生成，因图像无明显局部编辑迹象，优先使用全局AI生成检测工具。"
+   },
+   {
+    "seq": 4,
+    "kind": "expert_measurement",
+    "turn": 1,
+    "model_turn": 1,
+    "action": null,
+    "tool": "probe",
+    "source": "probe_dino_expert",
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 5,
+    "kind": "feedback",
+    "turn": 1,
+    "model_turn": 1,
+    "action": null,
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 6,
+    "kind": "model_turn",
+    "turn": 2,
+    "model_turn": 2,
+    "action": "verdict",
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": "Real",
+    "local_manipulation": null,
+    "label_conflict": false,
+    "calls": [],
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": [],
+    "evidence_ids_before": [
+     "E-73983e70cc"
+    ],
+    "status": null
+   },
+   {
+    "seq": 7,
+    "kind": "first_verdict_attempt",
+    "turn": 2,
+    "model_turn": 2,
+    "action": null,
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": "Real",
+    "local_manipulation": null,
+    "label_conflict": false,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 8,
+    "kind": "feedback",
+    "turn": 2,
+    "model_turn": 2,
+    "action": null,
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 9,
+    "kind": "model_turn",
+    "turn": 3,
+    "model_turn": 3,
+    "action": "call",
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": false,
+    "calls": [
+     {
+      "tool": "trufor",
+      "bbox": null
+     }
+    ],
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": [
+     "fast_real_review_feedback"
+    ],
+    "evidence_ids_before": [
+     "E-73983e70cc"
+    ],
+    "status": null,
+    "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像整体自然，无明显局部编辑痕迹，但PROBE低分仅支持真实拍摄倾向，无法排除局部编辑。根据FAST LOCAL EVIDENCE规则，局部未测不削弱已成立的整图Real，但为确认是否存在局部编辑，需调用局部专家。\nTool Target & Hypothesis: <call_trufor></call_trufor> — 用于检测是否存在局部编辑，因图像无明显可疑区域，优先调用TruFor进行全局局部编辑检测。"
+   },
+   {
+    "seq": 10,
+    "kind": "expert_request",
+    "turn": 3,
+    "model_turn": 3,
+    "action": null,
+    "tool": "trufor",
+    "source": "trufor_expert",
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": "fast_real_review_retest",
+    "reason": null,
+    "trigger_feedback_kinds": [
+     "fast_real_review_feedback"
+    ],
+    "evidence_ids_before": null,
+    "status": null,
+    "planning_excerpt": "Suspected Region: none\nVisual Observation: 图像整体自然，无明显局部编辑痕迹，但PROBE低分仅支持真实拍摄倾向，无法排除局部编辑。根据FAST LOCAL EVIDENCE规则，局部未测不削弱已成立的整图Real，但为确认是否存在局部编辑，需调用局部专家。\nTool Target & Hypothesis: <call_trufor></call_trufor> — 用于检测是否存在局部编辑，因图像无明显可疑区域，优先调用TruFor进行全局局部编辑检测。"
+   },
+   {
+    "seq": 11,
+    "kind": "expert_measurement",
+    "turn": 3,
+    "model_turn": 3,
+    "action": null,
+    "tool": "trufor",
+    "source": "trufor_expert",
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 12,
+    "kind": "feedback",
+    "turn": 3,
+    "model_turn": 3,
+    "action": null,
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 13,
+    "kind": "feedback",
+    "turn": 3,
+    "model_turn": 3,
+    "action": null,
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 14,
+    "kind": "feedback",
+    "turn": 3,
+    "model_turn": 3,
+    "action": null,
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 15,
+    "kind": "model_turn",
+    "turn": 4,
+    "model_turn": 4,
+    "action": "verdict",
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": "Fake",
+    "local_manipulation": null,
+    "label_conflict": false,
+    "calls": [],
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": [],
+    "evidence_ids_before": [
+     "E-73983e70cc",
+     "E-2ae38fe688"
+    ],
+    "status": null
+   },
+   {
+    "seq": 16,
+    "kind": "feedback",
+    "turn": 4,
+    "model_turn": 4,
+    "action": null,
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 17,
+    "kind": "feedback",
+    "turn": 4,
+    "model_turn": 4,
+    "action": null,
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": null,
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   },
+   {
+    "seq": 18,
+    "kind": "model_turn",
+    "turn": 5,
+    "model_turn": 5,
+    "action": "verdict",
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": "Fake",
+    "local_manipulation": null,
+    "label_conflict": false,
+    "calls": [],
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": [
+     "evidence_check_feedback"
+    ],
+    "evidence_ids_before": [
+     "E-73983e70cc",
+     "E-2ae38fe688"
+    ],
+    "status": null
+   },
+   {
+    "seq": 19,
+    "kind": "termination",
+    "turn": 5,
+    "model_turn": 5,
+    "action": null,
+    "tool": null,
+    "source": null,
+    "requested_bbox": null,
+    "verdict": "Fake",
+    "local_manipulation": null,
+    "label_conflict": null,
+    "calls": null,
+    "trigger": null,
+    "reason": null,
+    "trigger_feedback_kinds": null,
+    "evidence_ids_before": null,
+    "status": null
+   }
+  ],
+  "evidence_tokens": [
+   {
+    "evidence_id": "E-73983e70cc",
+    "source": "probe_dino_expert",
+    "call_id": "probe",
+    "capability": "whole_image_origin",
+    "status": "measured",
+    "raw_metric": 0.049748,
+    "threshold": null,
+    "phenomenon": "AI 生成类预测概率 0.0497（外部判别器的原始输出，未经本地校准）。输入预处理：1024×768 → pad to ≥336 → 12 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。",
+    "candidates": [],
+    "pim_region_check": null
+   },
+   {
+    "evidence_id": "E-2ae38fe688",
+    "source": "trufor_expert",
+    "call_id": "trufor",
+    "capability": "local_manipulation",
+    "status": "measured",
+    "raw_metric": 0.981016,
+    "threshold": 0.5,
+    "phenomenon": "局部篡改检测分数 0.9810（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。",
+    "candidates": [
+     {
+      "candidate_id": "c1",
+      "bbox_normalized_1000": [
+       177,
+       189,
+       495,
+       377
+      ],
+      "sources": [
+       "trufor"
+      ],
+      "mean_response": 0.907309,
+      "reliability": 0.801369,
+      "area_fraction": 0.041061,
+      "strong_candidate": null,
+      "strength_basis": null,
+      "per_source": {
+       "trufor": {
+        "bbox_normalized_1000": [
+         177,
+         189,
+         495,
+         377
+        ],
+        "evidence_id": "E-2ae38fe688",
+        "mean_response": 0.907309,
+        "area_fraction": 0.041061,
+        "high_response_pixels": 32292,
+        "reliability": 0.801369,
+        "reliability_source": "trufor"
+       }
+      },
+      "overlap": null
+     },
+     {
+      "candidate_id": "c2",
+      "bbox_normalized_1000": [
+       279,
+       408,
+       589,
+       570
+      ],
+      "sources": [
+       "trufor"
+      ],
+      "mean_response": 0.898512,
+      "reliability": 0.774823,
+      "area_fraction": 0.03521,
+      "strong_candidate": null,
+      "strength_basis": null,
+      "per_source": {
+       "trufor": {
+        "bbox_normalized_1000": [
+         279,
+         408,
+         589,
+         570
+        ],
+        "evidence_id": "E-2ae38fe688",
+        "mean_response": 0.898512,
+        "area_fraction": 0.03521,
+        "high_response_pixels": 27690,
+        "reliability": 0.774823,
+        "reliability_source": "trufor"
+       }
+      },
+      "overlap": null
+     },
+     {
+      "candidate_id": "c3",
+      "bbox_normalized_1000": [
+       548,
+       556,
+       549,
+       557
+      ],
+      "sources": [
+       "trufor"
+      ],
+      "mean_response": 0.505214,
+      "reliability": 0.675584,
+      "area_fraction": 1e-06,
+      "strong_candidate": null,
+      "strength_basis": null,
+      "per_source": {
+       "trufor": {
+        "bbox_normalized_1000": [
+         548,
+         556,
+         549,
+         557
+        ],
+        "evidence_id": "E-2ae38fe688",
+        "mean_response": 0.505214,
+        "area_fraction": 1e-06,
+        "high_response_pixels": 1,
+        "reliability": 0.675584,
+        "reliability_source": "trufor"
+       }
+      },
+      "overlap": null
+     }
+    ],
+    "pim_region_check": null
+   }
+  ]
+ },
+ "budget": {
+  "model_turns": 5,
+  "model_call_attempts": 6,
+  "format_retries": 1,
+  "truncated_calls": 0,
+  "expert_calls": 2,
+  "domain_expert_limit": 5,
+  "model_turn_limit": 6,
+  "budget_exhausted_flag": false,
+  "tracker_budget": {
+   "exhausted": false,
+   "reason": null,
+   "turn": null,
+   "details": {}
+  },
+  "final_execution_context": {
+   "phase": "finished",
+   "tools_allowed": false,
+   "allowed_tools": [],
+   "forced_closure": true,
+   "expert_calls_used": 2,
+   "expert_calls_limit": 5,
+   "expert_calls_remaining": 3,
+   "model_turns_used": 5,
+   "model_turns_limit": 6,
+   "model_turns_remaining": 1,
+   "budget_exhausted": false,
+   "retest_allowed": false,
+   "review_protocol_mode": null,
+   "restriction_reason": "session_terminated",
+   "forcing_reason": "normal",
+   "request_mode": "fast"
+  },
+  "turn_accounting": {},
+  "permissions_timeline": [
+   {
+    "label": "session_start",
+    "turn": 0,
+    "phase": "investigation",
+    "tools_allowed": true,
+    "allowed_tools": [
+     "probe",
+     "trufor",
+     "pim"
+    ],
+    "expert_calls_used": 0,
+    "expert_calls_remaining": 5,
+    "model_turns_used": 0,
+    "model_turns_remaining": 6,
+    "budget_exhausted": false,
+    "restriction_reason": null,
+    "forcing_reason": null
+   },
+   {
+    "label": "turn_start",
+    "turn": 1,
+    "phase": "normal",
+    "tools_allowed": true,
+    "allowed_tools": [
+     "probe",
+     "trufor",
+     "pim"
+    ],
+    "expert_calls_used": 0,
+    "expert_calls_remaining": 5,
+    "model_turns_used": 1,
+    "model_turns_remaining": 5,
+    "budget_exhausted": false,
+    "restriction_reason": null,
+    "forcing_reason": null
+   },
+   {
+    "label": "after_measurement",
+    "turn": 1,
+    "phase": "investigation",
+    "tools_allowed": true,
+    "allowed_tools": [
+     "probe",
+     "trufor",
+     "pim"
+    ],
+    "expert_calls_used": 0,
+    "expert_calls_remaining": 5,
+    "model_turns_used": 1,
+    "model_turns_remaining": 5,
+    "budget_exhausted": false,
+    "restriction_reason": null,
+    "forcing_reason": null
+   },
+   {
+    "label": "turn_start",
+    "turn": 2,
+    "phase": "normal",
+    "tools_allowed": true,
+    "allowed_tools": [
+     "probe",
+     "trufor",
+     "pim"
+    ],
+    "expert_calls_used": 1,
+    "expert_calls_remaining": 4,
+    "model_turns_used": 2,
+    "model_turns_remaining": 4,
+    "budget_exhausted": false,
+    "restriction_reason": null,
+    "forcing_reason": null
+   },
+   {
+    "label": "turn_start",
+    "turn": 3,
+    "phase": "normal",
+    "tools_allowed": true,
+    "allowed_tools": [
+     "probe",
+     "trufor",
+     "pim"
+    ],
+    "expert_calls_used": 1,
+    "expert_calls_remaining": 4,
+    "model_turns_used": 3,
+    "model_turns_remaining": 3,
+    "budget_exhausted": false,
+    "restriction_reason": null,
+    "forcing_reason": null
+   },
+   {
+    "label": "after_measurement",
+    "turn": 3,
+    "phase": "investigation",
+    "tools_allowed": true,
+    "allowed_tools": [
+     "probe",
+     "trufor",
+     "pim"
+    ],
+    "expert_calls_used": 1,
+    "expert_calls_remaining": 4,
+    "model_turns_used": 3,
+    "model_turns_remaining": 3,
+    "budget_exhausted": false,
+    "restriction_reason": null,
+    "forcing_reason": null
+   },
+   {
+    "label": "turn_start",
+    "turn": 4,
+    "phase": "normal",
+    "tools_allowed": true,
+    "allowed_tools": [
+     "probe",
+     "trufor",
+     "pim"
+    ],
+    "expert_calls_used": 2,
+    "expert_calls_remaining": 3,
+    "model_turns_used": 4,
+    "model_turns_remaining": 2,
+    "budget_exhausted": false,
+    "restriction_reason": null,
+    "forcing_reason": null
+   },
+   {
+    "label": "after_evidence_correction",
+    "turn": 5,
+    "phase": "formal_verdict",
+    "tools_allowed": false,
+    "allowed_tools": [],
+    "expert_calls_used": 2,
+    "expert_calls_remaining": 3,
+    "model_turns_used": 4,
+    "model_turns_remaining": 2,
+    "budget_exhausted": false,
+    "restriction_reason": "evidence_correction_verdict_only",
+    "forcing_reason": "evidence_check_correction"
+   },
+   {
+    "label": "final_frozen",
+    "turn": 5,
+    "phase": "finished",
+    "tools_allowed": false,
+    "allowed_tools": [],
+    "expert_calls_used": 2,
+    "expert_calls_remaining": 3,
+    "model_turns_used": 5,
+    "model_turns_remaining": 1,
+    "budget_exhausted": false,
+    "restriction_reason": "session_terminated",
+    "forcing_reason": "normal"
+   }
+  ],
+  "halting_reason": "model_concluded"
+ },
+ "model_calls": [
+  {
+   "index": 0,
+   "turn": 1,
+   "attempt": 0,
+   "valid": false,
+   "format_error_code": "missing_required_block",
+   "format_error": "缺少 <planning> 或 <reasoning> 标签，请按 SOP 格式输出完整的 reasoning/planning + 唯一动作。",
+   "protocol_mode": "normal",
+   "repetition_detected": false,
+   "repair_type": null,
+   "raw_chars": 87,
+   "raw_sha16": "04dad9520fb08557",
+   "effective_chars": 87,
+   "prompt_sha16": "e216d58a0958db63",
+   "input_tokens": 7993,
+   "image_tokens": 768,
+   "generated_tokens": 42,
+   "truncated": false,
+   "correction_from_previous_attempt": null,
+   "raw_output": "<verdict>\n{\"verdict\": \"Real\", \"report\": \"整体图像呈现相机拍摄的自然噪点与光照衰减特征，无明显AI生成痕迹。\"}\n</verdict>",
+   "effective_output": "<verdict>\n{\"verdict\": \"Real\", \"report\": \"整体图像呈现相机拍摄的自然噪点与光照衰减特征，无明显AI生成痕迹。\"}\n</verdict>"
+  },
+  {
+   "index": 1,
+   "turn": 1,
+   "attempt": 1,
+   "valid": true,
+   "format_error_code": "valid",
+   "format_error": null,
+   "protocol_mode": "normal",
+   "repetition_detected": false,
+   "repair_type": null,
+   "raw_chars": 315,
+   "raw_sha16": "83e056bd95c07d98",
+   "effective_chars": 315,
+   "prompt_sha16": "99906234f05a97b7",
+   "input_tokens": 8063,
+   "image_tokens": 768,
+   "generated_tokens": 146,
+   "truncated": false,
+   "correction_from_previous_attempt": "[System: 输出格式错误 — 缺少 <planning> 或 <reasoning> 标签，请按 SOP 格式输出完整的 reasoning/planning + 唯一动作。 请严格按照 SOP 格式重新输出。必须包含 <call_*> 或 <verdict> 标签。]",
+   "output_excerpt": "<planning>\nSuspected Region: none\nVisual Observation: 图像中有一男一女在昏暗室内环境，光线较弱，背景有模糊的柱子和屏幕，人物面部和衣物纹理自然，边缘无明显AI生成的异常痕迹。\nSuspected Anomalies: 无明显拼接、重绘或替换痕迹；图像整体呈现相机拍摄的噪点与低光效果，无明显生成式编辑特征。\nTool Target & Hypothesis: <call_probe></call_probe> — 用于判断整图是否为AI生成，因图像无明显局部编辑迹象，优先使用全局AI生成检测工具。\n</planning>\n<call_probe></call_probe>"
+  },
+  {
+   "index": 2,
+   "turn": 2,
+   "attempt": 0,
+   "valid": true,
+   "format_error_code": "valid",
+   "format_error": null,
+   "protocol_mode": "normal",
+   "repetition_detected": false,
+   "repair_type": null,
+   "raw_chars": 252,
+   "raw_sha16": "20a9686dd9925204",
+   "effective_chars": 252,
+   "prompt_sha16": "b97f63c1d15c06be",
+   "input_tokens": 9899,
+   "image_tokens": 1536,
+   "generated_tokens": 139,
+   "truncated": false,
+   "correction_from_previous_attempt": null,
+   "raw_output": "<reasoning>\nprobe 工具返回的整图 AI 生成概率为 0.0497（低于阈值 0.5），支持图像为真实拍摄。图像中无明显局部编辑迹象，且未调用任何局部编辑检测工具，因此无局部编辑证据。根据 FAST MODE 规则，整图 AI 生成概率低且无局部编辑证据，可直接支持总体为 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成概率极低（0.05），且无局部编辑证据，支持为真实拍摄。\"}\n</verdict>",
+   "effective_output": "<reasoning>\nprobe 工具返回的整图 AI 生成概率为 0.0497（低于阈值 0.5），支持图像为真实拍摄。图像中无明显局部编辑迹象，且未调用任何局部编辑检测工具，因此无局部编辑证据。根据 FAST MODE 规则，整图 AI 生成概率低且无局部编辑证据，可直接支持总体为 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成概率极低（0.05），且无局部编辑证据，支持为真实拍摄。\"}\n</verdict>"
+  },
+  {
+   "index": 3,
+   "turn": 3,
+   "attempt": 0,
+   "valid": true,
+   "format_error_code": "valid",
+   "format_error": null,
+   "protocol_mode": "normal",
+   "repetition_detected": false,
+   "repair_type": null,
+   "raw_chars": 303,
+   "raw_sha16": "c35bf63c53d72313",
+   "effective_chars": 303,
+   "prompt_sha16": "d9498a2876325b56",
+   "input_tokens": 10223,
+   "image_tokens": 1536,
+   "generated_tokens": 134,
+   "truncated": false,
+   "correction_from_previous_attempt": null,
+   "raw_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像整体自然，无明显局部编辑痕迹，但PROBE低分仅支持真实拍摄倾向，无法排除局部编辑。根据FAST LOCAL EVIDENCE规则，局部未测不削弱已成立的整图Real，但为确认是否存在局部编辑，需调用局部专家。\nTool Target & Hypothesis: <call_trufor></call_trufor> — 用于检测是否存在局部编辑，因图像无明显可疑区域，优先调用TruFor进行全局局部编辑检测。\n</planning>\n<call_trufor></call_trufor>",
+   "effective_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像整体自然，无明显局部编辑痕迹，但PROBE低分仅支持真实拍摄倾向，无法排除局部编辑。根据FAST LOCAL EVIDENCE规则，局部未测不削弱已成立的整图Real，但为确认是否存在局部编辑，需调用局部专家。\nTool Target & Hypothesis: <call_trufor></call_trufor> — 用于检测是否存在局部编辑，因图像无明显可疑区域，优先调用TruFor进行全局局部编辑检测。\n</planning>\n<call_trufor></call_trufor>"
+  },
+  {
+   "index": 4,
+   "turn": 4,
+   "attempt": 0,
+   "valid": true,
+   "format_error_code": "valid",
+   "format_error": null,
+   "protocol_mode": "normal",
+   "repetition_detected": false,
+   "repair_type": null,
+   "raw_chars": 481,
+   "raw_sha16": "f85b58be537cf072",
+   "effective_chars": 481,
+   "prompt_sha16": "236b4814b05e81be",
+   "input_tokens": 14886,
+   "image_tokens": 2376,
+   "generated_tokens": 273,
+   "truncated": false,
+   "correction_from_previous_attempt": null,
+   "raw_output": "<reasoning>\nTruFor 返回的图级异常分数为 0.9810（高），且候选区域 c1 和 c2 的区域响应均高于 0.9，可靠性均高于 0.7，表明存在局部编辑嫌疑。然而，这些高响应区域覆盖的是人物面部和头发区域，其内容在原图中自然且无明显拼接或重绘痕迹，且未见具体编辑方法或独立异常结构。根据 LOCAL EVIDENCE ADOPTION 规则，高响应区域需结合实际内容解释，而此处无明确自然结构解释，但高响应与高可靠性仍构成局部编辑的有力证据。结合整图 PROBE 低分（0.05）与局部 TruFor 高分（0.98），两者逻辑独立，不能互相否定。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域（即使无明确编辑痕迹）可支持整体 Fake，且无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（可靠性高），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>",
+   "effective_output": "<reasoning>\nTruFor 返回的图级异常分数为 0.9810（高），且候选区域 c1 和 c2 的区域响应均高于 0.9，可靠性均高于 0.7，表明存在局部编辑嫌疑。然而，这些高响应区域覆盖的是人物面部和头发区域，其内容在原图中自然且无明显拼接或重绘痕迹，且未见具体编辑方法或独立异常结构。根据 LOCAL EVIDENCE ADOPTION 规则，高响应区域需结合实际内容解释，而此处无明确自然结构解释，但高响应与高可靠性仍构成局部编辑的有力证据。结合整图 PROBE 低分（0.05）与局部 TruFor 高分（0.98），两者逻辑独立，不能互相否定。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域（即使无明确编辑痕迹）可支持整体 Fake，且无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（可靠性高），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>"
+  },
+  {
+   "index": 5,
+   "turn": 5,
+   "attempt": 0,
+   "valid": true,
+   "format_error_code": "valid",
+   "format_error": null,
+   "protocol_mode": "final",
+   "repetition_detected": false,
+   "repair_type": null,
+   "raw_chars": 373,
+   "raw_sha16": "2b8ce027c12184f5",
+   "effective_chars": 373,
+   "prompt_sha16": "91c3111e17f67abf",
+   "input_tokens": 15520,
+   "image_tokens": 2376,
+   "generated_tokens": 223,
+   "truncated": false,
+   "correction_from_previous_attempt": null,
+   "raw_output": "<reasoning>\nTruFor 图级异常分数 0.9810（高），候选 c1 区域响应 0.9073（高）、可靠性 0.8014（高），候选 c2 区域响应 0.8985（高）、可靠性 0.7748（高），均支持局部编辑嫌疑。尽管原图中对应区域内容自然，但高响应与高可靠性构成局部编辑证据，且与整图 PROBE 低分（0.05）逻辑独立。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域可支持整体 Fake，无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>",
+   "effective_output": "<reasoning>\nTruFor 图级异常分数 0.9810（高），候选 c1 区域响应 0.9073（高）、可靠性 0.8014（高），候选 c2 区域响应 0.8985（高）、可靠性 0.7748（高），均支持局部编辑嫌疑。尽管原图中对应区域内容自然，但高响应与高可靠性构成局部编辑证据，且与整图 PROBE 低分（0.05）逻辑独立。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域可支持整体 Fake，无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>"
+  }
+ ],
+ "conversation": [
+  {
+   "index": 0,
+   "from": "user",
+   "chars": 66,
+   "images": 0,
+   "kind": "initial_user_or_evidence",
+   "text": "<image>\n请快速判断这张图像总体上更可能为 Real 还是 Fake。只回答总体结论和一句依据；证据充分就结案，有疑点再补测。"
+  },
+  {
+   "index": 1,
+   "from": "gpt",
+   "chars": 315,
+   "images": 0,
+   "kind": "model_output",
+   "text": "<planning>\nSuspected Region: none\nVisual Observation: 图像中有一男一女在昏暗室内环境，光线较弱，背景有模糊的柱子和屏幕，人物面部和衣物纹理自然，边缘无明显AI生成的异常痕迹。\nSuspected Anomalies: 无明显拼接、重绘或替换痕迹；图像整体呈现相机拍摄的噪点与低光效果，无明显生成式编辑特征。\nTool Target & Hypothesis: <call_probe></call_probe> — 用于判断整图是否为AI生成，因图像无明显局部编辑迹象，优先使用全局AI生成检测工具。\n</planning>\n<call_probe></call_probe>"
+  },
+  {
+   "index": 2,
+   "from": "user",
+   "chars": 1651,
+   "images": 1,
+   "kind": "evidence_or_token_json",
+   "text_excerpt": "{\"evidence_id\": \"E-73983e70cc\", \"expert\": \"probe\", \"capability\": \"whole_image_origin\", \"measurement\": \"aigi_discriminator_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"aigi_discriminator_score\", \"value\": 0.049748, \"range\": [0.0, 1.0], \"direction\": \"higher_is_fake\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"外部默认\", \"raw_band\": {\"label\": \"低\", \"english\": \"low\", \"range\": [0.0, 0.2], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。\"}, \"direction_for_this_value\": \"Real\", \"measured_performance\": {\"validation\": \"C group independent validation\", \"auroc\": 0.986, \"note\": \"已在本项目验证数据上测得；是历史性能，不保证当前图像或目标数据上的表现。\"}}, \"reading\": \"AI 生成类预测概率 0.0497（外部判别器的原始输出，未经本地校准）。输入预处理：1024×768 → pad to ≥336 → 12 个 336² 滑窗 → 逐窗 logit 均值 → sigmoid。 A low score points to Real; this expert holds across formats. PROBE returns the model's predic",
+   "text_chars": 1651
+  },
+  {
+   "index": 3,
+   "from": "user",
+   "chars": 800,
+   "images": 0,
+   "kind": "feedback:closing_gap_fast",
+   "text": "[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-73983e70cc）：已测量（数值、方向与分档见上方证据 token）\n问题状态：\n- 整图真伪（whole_image_origin）\n  - 状态：Measured；已测量：probe(E-73983e70cc)；失败：无；可复核：无\n  - probe：已测量（E-73983e70cc）\n- 局部编辑与定位（local_manipulation）\n  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim\n  - trufor：尚未测量\n  - pim：尚未测量\n尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。\n当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。\n结案前检查：先看已有测量是否足以支持总体结论；只有在剩余测量可能改变总体结论时才补测。已成立的整图 AI-generated → 总体 Fake 不因局部未测、局部未发现编辑或仍有工具可用而改变；准备判 Real 时再按提示检查局部测量。\n局部未测只影响局部分项；快判只回答总体。整图 AI-generated 已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。\n下一轮格式：每轮恰好一个动作。证据不足时只输出一个 <call_x>，调用一位尚未测量的可用专家；可以结案时只输出一个 <verdict>（Real/Fake），report 写一句证据依据；证据不足且没有能解决疑点的可用补测时，输出 <verdict> Uncertain，report 写一句原因。]"
+  },
+  {
+   "index": 4,
+   "from": "gpt",
+   "chars": 252,
+   "images": 0,
+   "kind": "model_output",
+   "text": "<reasoning>\nprobe 工具返回的整图 AI 生成概率为 0.0497（低于阈值 0.5），支持图像为真实拍摄。图像中无明显局部编辑迹象，且未调用任何局部编辑检测工具，因此无局部编辑证据。根据 FAST MODE 规则，整图 AI 生成概率低且无局部编辑证据，可直接支持总体为 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成概率极低（0.05），且无局部编辑证据，支持为真实拍摄。\"}\n</verdict>"
+  },
+  {
+   "index": 5,
+   "from": "user",
+   "chars": 312,
+   "images": 0,
+   "kind": "feedback:fast_real_review",
+   "text": "[System: 快判 Real 复核：当前唯一有效测量是 PROBE 低分，没有有效局部测量。PROBE 低分只支持真实拍摄倾向，不能回答是否存在后续局部编辑。局部编辑可能肉眼难以察觉；画面看起来自然、找不到明显接缝，都不能单独作为排除局部编辑的依据。请判断一次局部测量是否可能改变总体结论：若可能，自主选择一位可用局部专家（`trufor`、`pim`，由你选择，只输出一个 <call_x>）；若你结合本图和已有证据仍坚持 Real，请用一句理由说明并只输出一个 <verdict> Real。若证据不足且无法补测，输出 <verdict> Uncertain 并说明原因。本轮只输出一个动作。同一会话只复核这一次。]"
+  },
+  {
+   "index": 6,
+   "from": "gpt",
+   "chars": 303,
+   "images": 0,
+   "kind": "model_output",
+   "text": "<planning>\nSuspected Region: none\nVisual Observation: 图像整体自然，无明显局部编辑痕迹，但PROBE低分仅支持真实拍摄倾向，无法排除局部编辑。根据FAST LOCAL EVIDENCE规则，局部未测不削弱已成立的整图Real，但为确认是否存在局部编辑，需调用局部专家。\nTool Target & Hypothesis: <call_trufor></call_trufor> — 用于检测是否存在局部编辑，因图像无明显可疑区域，优先调用TruFor进行全局局部编辑检测。\n</planning>\n<call_trufor></call_trufor>"
+  },
+  {
+   "index": 7,
+   "from": "user",
+   "chars": 10282,
+   "images": 3,
+   "kind": "evidence_or_token_json",
+   "text_excerpt": "{\"evidence_id\": \"E-2ae38fe688\", \"expert\": \"trufor\", \"capability\": \"local_manipulation\", \"measurement\": \"manipulation_anomaly_score\", \"status\": \"measured\", \"scope\": \"global\", \"score\": {\"name\": \"manipulation_anomaly_score\", \"value\": 0.981016, \"range\": [0.0, 1.0], \"direction\": \"higher_is_local_manipulation\", \"direction_for_this_value\": \"above the tool's diagnostic threshold — a local manipulation candidate; NOT proof and NOT a whole-image AI-generation judgment\", \"is_calibrated_probability\": false, \"threshold\": 0.5, \"threshold_chosen_on\": \"the local tool's fixed diagnostic threshold, not fitted as a probability\", \"raw_band\": {\"label\": \"高\", \"english\": \"high\", \"range\": [0.8, 1.0], \"note\": \"仅帮助阅读原始分数；不是标签，不直接映射 verdict 或 confidence；不同专家落在同一档不代表证据强度相同。\"}, \"band_note\": \"图级异常信号很强\"}, \"reading\": \"TruFor 图级异常分数 0.9810（外部判别器的原始输出，未经本地校准）。输入预处理：原图直接前向（TruFor 自行缩放），输出 map/conf/score。 该图级分数的五档方向（图级异常信号很",
+   "text_chars": 10282
+  },
+  {
+   "index": 8,
+   "from": "user",
+   "chars": 863,
+   "images": 0,
+   "kind": "feedback:closing_gap_fast",
+   "text": "[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-73983e70cc）：已测量（数值、方向与分档见上方证据 token）\n  - trufor（E-2ae38fe688）：已测量（数值、方向与分档见上方证据 token）\n问题状态：\n- 整图真伪（whole_image_origin）\n  - 状态：Measured；已测量：probe(E-73983e70cc)；失败：无；可复核：无\n  - probe：已测量（E-73983e70cc）\n- 局部编辑与定位（local_manipulation）\n  - 状态：Measured；已测量：trufor(E-2ae38fe688)；失败：无；可复核：pim\n  - trufor：已测量（E-2ae38fe688）\n  - pim：尚未测量\n尚可调用（尚未尝试）：pim。已尝试但失败：（无）。\n当前阶段/权限：investigation；剩余预算：专家调用 4/5，模型轮次 3/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。\n结案前检查：先看已有测量是否足以支持总体结论；只有在剩余测量可能改变总体结论时才补测。已成立的整图 AI-generated → 总体 Fake 不因局部未测、局部未发现编辑或仍有工具可用而改变；准备判 Real 时再按提示检查局部测量。\n局部已有有效测量；快判只回答总体。整图 AI-generated 已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。\n下一轮格式：每轮恰好一个动作。证据不足时只输出一个 <call_x>，调用一位尚未测量的可用专家；可以结案时只输出一个 <verdict>（Real/Fake），report 写一句证据依据；证据不足且没有能解决疑点的可用补测时，输出 <verdict> Uncertain，report 写一句原因。]"
+  },
+  {
+   "index": 9,
+   "from": "user",
+   "chars": 146,
+   "images": 0,
+   "kind": "hint:local_second_expert",
+   "text": "[System: 局部证据复核提示：当前局部工具已返回对齐的原图/异常图（以及可用时的可靠性图）。如果你在同一区域看到具体疑点（物体、接缝、背景或文字），而该工具在该处可靠性低、覆盖不足或定位不清，可以调用另一位局部专家复核：`pim`。疑点是否值得补测由你判断；若现有证据已足够，可继续。]"
+  },
+  {
+   "index": 10,
+   "from": "user",
+   "chars": 213,
+   "images": 0,
+   "kind": "hint:fast_local_evidence",
+   "text": "[System: 快判局部证据提示：本次 `trufor` 已测，主要自有候选 c1 的响应分档“区域响应很强”，同区可靠性分档“高”；图级分数（如有）、bbox、面积及其余候选见上方 token。 按共享语义结合原图判断该热区内容及证据是否支持局部编辑。如果决定结案，请在裁决/报告中按证据说明相关候选与判断；如果仍有能改变结论的具体疑点，可以继续调用仍可用且尚未测量的适用工具；每轮只输出一个动作，不要同轮既调用又裁决。]"
+  },
+  {
+   "index": 11,
+   "from": "gpt",
+   "chars": 481,
+   "images": 0,
+   "kind": "model_output",
+   "text": "<reasoning>\nTruFor 返回的图级异常分数为 0.9810（高），且候选区域 c1 和 c2 的区域响应均高于 0.9，可靠性均高于 0.7，表明存在局部编辑嫌疑。然而，这些高响应区域覆盖的是人物面部和头发区域，其内容在原图中自然且无明显拼接或重绘痕迹，且未见具体编辑方法或独立异常结构。根据 LOCAL EVIDENCE ADOPTION 规则，高响应区域需结合实际内容解释，而此处无明确自然结构解释，但高响应与高可靠性仍构成局部编辑的有力证据。结合整图 PROBE 低分（0.05）与局部 TruFor 高分（0.98），两者逻辑独立，不能互相否定。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域（即使无明确编辑痕迹）可支持整体 Fake，且无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（可靠性高），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>"
+  },
+  {
+   "index": 12,
+   "from": "user",
+   "chars": 571,
+   "images": 0,
+   "kind": "feedback:evidence_correction",
+   "text": "[System: 你的结论引用了本会话不存在的证据：misattributed_value。已执行的专家/工具：probe（E-73983e70cc；condition_metadata.region_area_ratio=1, raw_metric=0.049748, strength=0.0497）；trufor（E-2ae38fe688；condition_metadata.region_area_ratio=1, raw_metric=0.981016, strength=0.981；候选 c1/c2/c3 的详细统计见已投递 token 的 candidate_regions）；本会话未执行的专家/工具：pim。“可靠性均高于 0.7…”（0.7 属于 trufor_expert 的 candidate_regions.c3.reliability，不属于句子所指的候选 c1,c2）。请只使用上面“已执行”的专家返回过的数值重写结论；如果这些测量不足以判定，就如实说明还缺什么测量，不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值，不要自行编造不存在的强档规则或阈值。本轮只接受结案：必须输出可解析的 <verdict>，不要再发起任何工具调用；无法结案时输出 Uncertain 并说明原因。]"
+  },
+  {
+   "index": 13,
+   "from": "user",
+   "chars": 115,
+   "images": 0,
+   "kind": "feedback:final_format_contract",
+   "text": "[System: 结案输出格式：本轮只重写裁决，请输出简短的 <reasoning> 和完整的 <verdict>；如果直接返回结构完整、可解析的裸 <verdict> 也可以接受。不要输出 <call_*>，不要调用任何专家。]"
+  },
+  {
+   "index": 14,
+   "from": "gpt",
+   "chars": 373,
+   "images": 0,
+   "kind": "model_output",
+   "text": "<reasoning>\nTruFor 图级异常分数 0.9810（高），候选 c1 区域响应 0.9073（高）、可靠性 0.8014（高），候选 c2 区域响应 0.8985（高）、可靠性 0.7748（高），均支持局部编辑嫌疑。尽管原图中对应区域内容自然，但高响应与高可靠性构成局部编辑证据，且与整图 PROBE 低分（0.05）逻辑独立。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域可支持整体 Fake，无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>"
+  }
+ ],
+ "feedback_events": [
+  {
+   "index": 3,
+   "kind": "feedback:closing_gap_fast",
+   "text": "[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-73983e70cc）：已测量（数值、方向与分档见上方证据 token）\n问题状态：\n- 整图真伪（whole_image_origin）\n  - 状态：Measured；已测量：probe(E-73983e70cc)；失败：无；可复核：无\n  - probe：已测量（E-73983e70cc）\n- 局部编辑与定位（local_manipulation）\n  - 状态：Unmeasured；已测量：无；失败：无；可调用：trufor、pim\n  - trufor：尚未测量\n  - pim：尚未测量\n尚可调用（尚未尝试）：trufor、pim。已尝试但失败：（无）。\n当前阶段/权限：investigation；剩余预算：专家调用 5/5，模型轮次 5/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。\n结案前检查：先看已有测量是否足以支持总体结论；只有在剩余测量可能改变总体结论时才补测。已成立的整图 AI-generated → 总体 Fake 不因局部未测、局部未发现编辑或仍有工具可用而改变；准备判 Real 时再按提示检查局部测量。\n局部未测只影响局部分项；快判只回答总体。整图 AI-generated 已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。\n下一轮格式：每轮恰好一个动作。证据不足时只输出一个 <call_x>，调用一位尚未测量的可用专家；可以结案时只输出一个 <verdict>（Real/Fake），report 写一句证据依据；证据不足且没有能解决疑点的可用补测时，输出 <verdict> Uncertain，report 写一句原因。]",
+   "next_model_output_index": 4,
+   "next_model_output": "<reasoning>\nprobe 工具返回的整图 AI 生成概率为 0.0497（低于阈值 0.5），支持图像为真实拍摄。图像中无明显局部编辑迹象，且未调用任何局部编辑检测工具，因此无局部编辑证据。根据 FAST MODE 规则，整图 AI 生成概率低且无局部编辑证据，可直接支持总体为 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成概率极低（0.05），且无局部编辑证据，支持为真实拍摄。\"}\n</verdict>"
+  },
+  {
+   "index": 5,
+   "kind": "feedback:fast_real_review",
+   "text": "[System: 快判 Real 复核：当前唯一有效测量是 PROBE 低分，没有有效局部测量。PROBE 低分只支持真实拍摄倾向，不能回答是否存在后续局部编辑。局部编辑可能肉眼难以察觉；画面看起来自然、找不到明显接缝，都不能单独作为排除局部编辑的依据。请判断一次局部测量是否可能改变总体结论：若可能，自主选择一位可用局部专家（`trufor`、`pim`，由你选择，只输出一个 <call_x>）；若你结合本图和已有证据仍坚持 Real，请用一句理由说明并只输出一个 <verdict> Real。若证据不足且无法补测，输出 <verdict> Uncertain 并说明原因。本轮只输出一个动作。同一会话只复核这一次。]",
+   "next_model_output_index": 6,
+   "next_model_output": "<planning>\nSuspected Region: none\nVisual Observation: 图像整体自然，无明显局部编辑痕迹，但PROBE低分仅支持真实拍摄倾向，无法排除局部编辑。根据FAST LOCAL EVIDENCE规则，局部未测不削弱已成立的整图Real，但为确认是否存在局部编辑，需调用局部专家。\nTool Target & Hypothesis: <call_trufor></call_trufor> — 用于检测是否存在局部编辑，因图像无明显可疑区域，优先调用TruFor进行全局局部编辑检测。\n</planning>\n<call_trufor></call_trufor>"
+  },
+  {
+   "index": 8,
+   "kind": "feedback:closing_gap_fast",
+   "text": "[System: 本会话状态 —— 已执行的专家/工具：\n  - probe（E-73983e70cc）：已测量（数值、方向与分档见上方证据 token）\n  - trufor（E-2ae38fe688）：已测量（数值、方向与分档见上方证据 token）\n问题状态：\n- 整图真伪（whole_image_origin）\n  - 状态：Measured；已测量：probe(E-73983e70cc)；失败：无；可复核：无\n  - probe：已测量（E-73983e70cc）\n- 局部编辑与定位（local_manipulation）\n  - 状态：Measured；已测量：trufor(E-2ae38fe688)；失败：无；可复核：pim\n  - trufor：已测量（E-2ae38fe688）\n  - pim：尚未测量\n尚可调用（尚未尝试）：pim。已尝试但失败：（无）。\n当前阶段/权限：investigation；剩余预算：专家调用 4/5，模型轮次 3/6（预算未耗尽）；动作权限：可调用一个尚未测量的适用工具，或直接结案。每个工具每会话只对整图测量一次：重复请求的返回值与上面已有的 token 相同，系统会跳过执行并白费一轮。\n结案前检查：先看已有测量是否足以支持总体结论；只有在剩余测量可能改变总体结论时才补测。已成立的整图 AI-generated → 总体 Fake 不因局部未测、局部未发现编辑或仍有工具可用而改变；准备判 Real 时再按提示检查局部测量。\n局部已有有效测量；快判只回答总体。整图 AI-generated 已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。\n下一轮格式：每轮恰好一个动作。证据不足时只输出一个 <call_x>，调用一位尚未测量的可用专家；可以结案时只输出一个 <verdict>（Real/Fake），report 写一句证据依据；证据不足且没有能解决疑点的可用补测时，输出 <verdict> Uncertain，report 写一句原因。]"
+  },
+  {
+   "index": 12,
+   "kind": "feedback:evidence_correction",
+   "text": "[System: 你的结论引用了本会话不存在的证据：misattributed_value。已执行的专家/工具：probe（E-73983e70cc；condition_metadata.region_area_ratio=1, raw_metric=0.049748, strength=0.0497）；trufor（E-2ae38fe688；condition_metadata.region_area_ratio=1, raw_metric=0.981016, strength=0.981；候选 c1/c2/c3 的详细统计见已投递 token 的 candidate_regions）；本会话未执行的专家/工具：pim。“可靠性均高于 0.7…”（0.7 属于 trufor_expert 的 candidate_regions.c3.reliability，不属于句子所指的候选 c1,c2）。请只使用上面“已执行”的专家返回过的数值重写结论；如果这些测量不足以判定，就如实说明还缺什么测量，不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值，不要自行编造不存在的强档规则或阈值。本轮只接受结案：必须输出可解析的 <verdict>，不要再发起任何工具调用；无法结案时输出 Uncertain 并说明原因。]"
+  },
+  {
+   "index": 13,
+   "kind": "feedback:final_format_contract",
+   "text": "[System: 结案输出格式：本轮只重写裁决，请输出简短的 <reasoning> 和完整的 <verdict>；如果直接返回结构完整、可解析的裸 <verdict> 也可以接受。不要输出 <call_*>，不要调用任何专家。]",
+   "next_model_output_index": 14,
+   "next_model_output": "<reasoning>\nTruFor 图级异常分数 0.9810（高），候选 c1 区域响应 0.9073（高）、可靠性 0.8014（高），候选 c2 区域响应 0.8985（高）、可靠性 0.7748（高），均支持局部编辑嫌疑。尽管原图中对应区域内容自然，但高响应与高可靠性构成局部编辑证据，且与整图 PROBE 低分（0.05）逻辑独立。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域可支持整体 Fake，无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>"
+  }
+ ],
+ "candidate_chain": {
+  "candidates": [
+   {
+    "candidate_id": "v1",
+    "parent_id": null,
+    "entry": "fast_formal_verdict",
+    "source": "model",
+    "raw_output": "<reasoning>\nprobe 工具返回的整图 AI 生成概率为 0.0497（低于阈值 0.5），支持图像为真实拍摄。图像中无明显局部编辑迹象，且未调用任何局部编辑检测工具，因此无局部编辑证据。根据 FAST MODE 规则，整图 AI 生成概率低且无局部编辑证据，可直接支持总体为 Real。\n</reasoning>\n<verdict>\n{\"verdict\": \"Real\", \"report\": \"整图AI生成概率极低（0.05），且无局部编辑证据，支持为真实拍摄。\"}\n</verdict>",
+    "parsed_verdict": {
+     "verdict": "Real",
+     "report": "整图AI生成概率极低（0.05），且无局部编辑证据，支持为真实拍摄。"
+    },
+    "protocol_valid": true,
+    "legal_verdict": true,
+    "has_report": true,
+    "objective_status": "pass",
+    "adopted": false,
+    "rejected_reason": "superseded_by_later_candidate",
+    "issues": []
+   },
+   {
+    "candidate_id": "v2",
+    "parent_id": null,
+    "entry": "fast_formal_verdict",
+    "source": "model",
+    "raw_output": "<reasoning>\nTruFor 返回的图级异常分数为 0.9810（高），且候选区域 c1 和 c2 的区域响应均高于 0.9，可靠性均高于 0.7，表明存在局部编辑嫌疑。然而，这些高响应区域覆盖的是人物面部和头发区域，其内容在原图中自然且无明显拼接或重绘痕迹，且未见具体编辑方法或独立异常结构。根据 LOCAL EVIDENCE ADOPTION 规则，高响应区域需结合实际内容解释，而此处无明确自然结构解释，但高响应与高可靠性仍构成局部编辑的有力证据。结合整图 PROBE 低分（0.05）与局部 TruFor 高分（0.98），两者逻辑独立，不能互相否定。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域（即使无明确编辑痕迹）可支持整体 Fake，且无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（可靠性高），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>",
+    "parsed_verdict": {
+     "verdict": "Fake",
+     "report": "TruFor 检测到高响应局部编辑区域（可靠性高），支持图像存在局部编辑，整体判定为 Fake。"
+    },
+    "protocol_valid": true,
+    "legal_verdict": true,
+    "has_report": true,
+    "objective_status": "issues",
+    "adopted": false,
+    "rejected_reason": "objective_validation_failed",
+    "issues": [
+     {
+      "layer": "objective_facts",
+      "category": "evidence_citation",
+      "code": "misattributed_value",
+      "severity": "defect",
+      "message": "0.7 属于 trufor_expert 的 candidate_regions.c3.reliability，不属于句子所指的候选 c1,c2",
+      "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+      "details": {
+       "finding": {
+        "kind": "misattributed_value",
+        "source": "trufor_expert",
+        "field": "candidate_regions.c3.reliability",
+        "severity": "defect",
+        "evidence_id": "E-2ae38fe688",
+        "why": "0.7 属于 trufor_expert 的 candidate_regions.c3.reliability，不属于句子所指的候选 c1,c2",
+        "value": 0.7,
+        "sentence": "可靠性均高于 0.7"
+       }
+      },
+      "finding": {
+       "kind": "misattributed_value",
+       "source": "trufor_expert",
+       "field": "candidate_regions.c3.reliability",
+       "severity": "defect",
+       "evidence_id": "E-2ae38fe688",
+       "why": "0.7 属于 trufor_expert 的 candidate_regions.c3.reliability，不属于句子所指的候选 c1,c2",
+       "value": 0.7,
+       "sentence": "可靠性均高于 0.7"
+      },
+      "code_ref": "utils/evidence_ledger.py:1929-2070 _numbers_in; 2072-2273 _check_number"
+     }
+    ]
+   },
+   {
+    "candidate_id": "v3",
+    "parent_id": "v2",
+    "entry": "evidence_correction",
+    "source": "model_correction",
+    "raw_output": "<reasoning>\nTruFor 图级异常分数 0.9810（高），候选 c1 区域响应 0.9073（高）、可靠性 0.8014（高），候选 c2 区域响应 0.8985（高）、可靠性 0.7748（高），均支持局部编辑嫌疑。尽管原图中对应区域内容自然，但高响应与高可靠性构成局部编辑证据，且与整图 PROBE 低分（0.05）逻辑独立。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域可支持整体 Fake，无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>",
+    "parsed_verdict": {
+     "verdict": "Fake",
+     "report": "TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。"
+    },
+    "protocol_valid": true,
+    "legal_verdict": true,
+    "has_report": true,
+    "objective_status": "issues",
+    "adopted": false,
+    "rejected_reason": "evidence_reference_failed",
+    "issues": [
+     {
+      "layer": "objective_facts",
+      "category": "evidence_citation",
+      "code": "unsupported_rule_threshold",
+      "severity": "defect",
+      "message": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值",
+      "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+      "details": {
+       "finding": {
+        "kind": "unsupported_rule_threshold",
+        "severity": "defect",
+        "value": 0.9,
+        "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+        "why": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值"
+       }
+      },
+      "finding": {
+       "kind": "unsupported_rule_threshold",
+       "severity": "defect",
+       "value": 0.9,
+       "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+       "why": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值"
+      },
+      "code_ref": "utils/evidence_ledger.py:875-946 _rule_threshold_reference; 545-594 _allowed_rule_thresholds/_is_legal_threshold_comparison"
+     },
+     {
+      "layer": "objective_facts",
+      "category": "evidence_citation",
+      "code": "unsupported_rule_threshold",
+      "severity": "defect",
+      "message": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值",
+      "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+      "details": {
+       "finding": {
+        "kind": "unsupported_rule_threshold",
+        "severity": "defect",
+        "value": 0.7,
+        "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+        "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值"
+       }
+      },
+      "finding": {
+       "kind": "unsupported_rule_threshold",
+       "severity": "defect",
+       "value": 0.7,
+       "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+       "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值"
+      },
+      "code_ref": "utils/evidence_ledger.py:875-946 _rule_threshold_reference; 545-594 _allowed_rule_thresholds/_is_legal_threshold_comparison"
+     }
+    ]
+   }
+  ],
+  "final_adopted": null,
+  "failure_reason": "correction_evidence_reference_failed"
+ },
+ "report": "TruFor 检测到高响应局部编辑区域（可靠性高），支持图像存在局部编辑，整体判定为 Fake。",
+ "reasoning": null,
+ "synthesis": {
+  "status": null,
+  "failure_reason": null,
+  "text": null,
+  "check": null
+ },
+ "report_check": {
+  "status": "present",
+  "source": "model",
+  "verbatim_preserved": true,
+  "normalization_applied": false,
+  "auto_prefix_applied": false,
+  "fallback_generated": false,
+  "tool_status_separate": true
+ },
+ "final_verdict_core": {
+  "verdict": "Fake",
+  "verdict_status": "model_concluded",
+  "request_mode": "fast",
+  "report": "TruFor 检测到高响应局部编辑区域（可靠性高），支持图像存在局部编辑，整体判定为 Fake。",
+  "report_check": {
+   "status": "present",
+   "source": "model",
+   "verbatim_preserved": true,
+   "normalization_applied": false,
+   "auto_prefix_applied": false,
+   "fallback_generated": false,
+   "tool_status_separate": true
+  },
+  "model_candidate": "Fake",
+  "conclusion": {
+   "source": "candidate",
+   "calls": [],
+   "calls_executed": true,
+   "verdict_parse": "ok"
+  },
+  "final_status": {
+   "schema": "final_status_14191/1",
+   "model_submitted": true,
+   "model_verdict_legal": true,
+   "model_active_uncertain": false,
+   "validation_status": "failed",
+   "validation_failed": true,
+   "verdict_accepted": false,
+   "failure_reason": "correction_evidence_reference_failed",
+   "failure_category": "correction_failed",
+   "correction_attempted": true,
+   "correction_adopted": false,
+   "budget_exhausted": false,
+   "synthesis_status": "not_run",
+   "synthesis_completed": false,
+   "report_generation_failed": false
+  },
+  "evidence_check": {
+   "status": "failed",
+   "correction_incomplete": "evidence_reference_failed",
+   "findings": [
+    {
+     "kind": "misattributed_value",
+     "source": "trufor_expert",
+     "field": "candidate_regions.c3.reliability",
+     "severity": "defect",
+     "evidence_id": "E-2ae38fe688",
+     "why": "0.7 属于 trufor_expert 的 candidate_regions.c3.reliability，不属于句子所指的候选 c1,c2",
+     "value": 0.7,
+     "sentence": "可靠性均高于 0.7"
+    }
+   ],
+   "after_correction": [
+    {
+     "kind": "unsupported_rule_threshold",
+     "severity": "defect",
+     "value": 0.9,
+     "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+     "why": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值"
+    },
+    {
+     "kind": "unsupported_rule_threshold",
+     "severity": "defect",
+     "value": 0.7,
+     "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+     "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值"
+    }
+   ],
+   "candidates": [],
+   "same_region_check": {
+    "status": "pass_after_correction",
+    "findings": [],
+    "after_correction": []
+   },
+   "structured_region_check": {
+    "status": "pass_after_correction",
+    "findings": [],
+    "after_correction": []
+   },
+   "objective_findings": [],
+   "objective_after_correction": [
+    {
+     "layer": "objective_facts",
+     "category": "evidence_citation",
+     "code": "unsupported_rule_threshold",
+     "severity": "defect",
+     "message": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值",
+     "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+     "details": {
+      "finding": {
+       "kind": "unsupported_rule_threshold",
+       "severity": "defect",
+       "value": 0.9,
+       "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+       "why": "0.9 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.75）；不能把证据中的百分比或其他字段数值当作规则阈值"
+      }
+     }
+    },
+    {
+     "layer": "objective_facts",
+     "category": "evidence_citation",
+     "code": "unsupported_rule_threshold",
+     "severity": "defect",
+     "message": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值",
+     "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+     "details": {
+      "finding": {
+       "kind": "unsupported_rule_threshold",
+       "severity": "defect",
+       "value": 0.7,
+       "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
+       "why": "0.7 被写成强档/阈值规则，但当前专家/指针对应的规则阈值不包含该值（可用规则阈值：0.6）；不能把证据中的百分比或其他字段数值当作规则阈值"
+      }
+     }
+    }
+   ],
+   "correction_note": "[System: 你的结论引用了本会话不存在的证据：misattributed_value。已执行的专家/工具：probe（E-73983e70cc；condition_metadata.region_area_ratio=1, raw_metric=0.049748, strength=0.0497）；trufor（E-2ae38fe688；condition_metadata.region_area_ratio=1, raw_metric=0.981016, strength=0.981；候选 c1/c2/c3 的详细统计见已投递 token 的 candidate_regions）；本会话未执行的专家/工具：pim。“可靠性均高于 0.7…”（0.7 属于 trufor_expert 的 candidate_regions.c3.reliability，不属于句子所指的候选 c1,c2）。请只使用上面“已执行”的专家返回过的数值重写结论；如果这些测量不足以判定，就如实说明还缺什么测量，不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值，不要自行编造不存在的强档规则或阈值。本轮只接受结案：必须输出可解析的 <verdict>，不要再发起任何工具调用；无法结案时输出 Uncertain 并说明原因。]",
+   "original_closing": "<reasoning>\nTruFor 返回的图级异常分数为 0.9810（高），且候选区域 c1 和 c2 的区域响应均高于 0.9，可靠性均高于 0.7，表明存在局部编辑嫌疑。然而，这些高响应区域覆盖的是人物面部和头发区域，其内容在原图中自然且无明显拼接或重绘痕迹，且未见具体编辑方法或独立异常结构。根据 LOCAL EVIDENCE ADOPTION 规则，高响应区域需结合实际内容解释，而此处无明确自然结构解释，但高响应与高可靠性仍构成局部编辑的有力证据。结合整图 PROBE 低分（0.05）与局部 TruFor 高分（0.98），两者逻辑独立，不能互相否定。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域（即使无明确编辑痕迹）可支持整体 Fake，且无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（可靠性高），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>",
+   "original_verdict": {
+    "verdict": "Fake",
+    "report": "TruFor 检测到高响应局部编辑区域（可靠性高），支持图像存在局部编辑，整体判定为 Fake。"
+   },
+   "corrected_output": "<reasoning>\nTruFor 图级异常分数 0.9810（高），候选 c1 区域响应 0.9073（高）、可靠性 0.8014（高），候选 c2 区域响应 0.8985（高）、可靠性 0.7748（高），均支持局部编辑嫌疑。尽管原图中对应区域内容自然，但高响应与高可靠性构成局部编辑证据，且与整图 PROBE 低分（0.05）逻辑独立。根据 FAST LOCAL EVIDENCE 规则，局部高响应区域可支持整体 Fake，无需 PIM 复核。因此，可直接结案为 Fake。\n</reasoning>\n<verdict>\n{\"verdict\": \"Fake\", \"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。\"}\n</verdict>",
+   "corrected_verdict": {
+    "verdict": "Fake",
+    "report": "TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。"
+   },
+   "adopted": false,
+   "adoption_reason": "evidence_reference_failed",
+   "entry": "candidate",
+   "caveat": "未命中不等于已证明忠实：检查只覆盖已定义的模式"
+  }
+ },
+ "evaluation_counting": {
+  "included_in_formal_denominator": true,
+  "counted_as": "system_failure",
+  "raw_overall_correct": true,
+  "formal_overall_correct": false,
+  "note": "系统失败保留在正式分母，计为未正确；raw仅审计，不得计入正式正确。"
+ }
+}
