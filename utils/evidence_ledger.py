@@ -3163,8 +3163,10 @@ def correction_note(ledger: Ledger, findings: List[dict],
             "不要为任何未执行的专家编造结果、也不要引用任何 token 里没有的数值，"
             "不要自行编造不存在的强档规则或阈值。")
     if verdict_only:
-        tail += ("本轮只接受结案：必须输出可解析的 <verdict>，不要再发起"
-                 "任何工具调用；无法结案时输出 Uncertain 并说明原因。")
+        tail += ("本轮只接受结案：必须输出可解析的 <verdict>（且先输出 "
+                 "<reasoning>...</reasoning>；完整 JSON <verdict>，不要输出裸 "
+                 "<verdict>），不要再发起任何工具调用；无法结案时输出 Uncertain "
+                 "并说明原因。")
     return (
         f"[System: 你的结论引用了本会话不存在的证据：{'、'.join(kinds)}。"
         f"{ledger.summary()}。{detail}。{tail}]"

@@ -405,7 +405,8 @@ def test_coverage_correction_records_a_failed_reanswer_without_changing_label(tm
     Image.new("RGB", (64, 64), (90, 120, 60)).save(image)
     fsm = build_pipeline("mock", mode="probe_then_trufor",
                          tools=["probe", "trufor"], last_check=True)
-    bad = ('<verdict>{"verdict": "Fake", "whole_image_generation": "AI-generated",'
+    bad = ('<reasoning>整图支持 Fake，局部未发现篡改。</reasoning>\n'
+           '<verdict>{"verdict": "Fake", "whole_image_generation": "AI-generated",'
            ' "local_manipulation": "Not tampered", "suspicious_regions": [],'
            ' "certainty": "Medium", "primary_evidence": ["probe_dino_expert"],'
            ' "report": "整图 AI 生成；局部未发现篡改。"}</verdict>')

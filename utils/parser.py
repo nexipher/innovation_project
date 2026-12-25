@@ -462,17 +462,23 @@ class Parser:
         return obj, None
 
     @classmethod
-    def _verdict_fields_complete(cls, obj: Optional[dict]) -> bool:
-        """Whether a structurally repaired verdict has the full deep schema.
+    def _verdict_fields_complete(cls, obj: Optional[dict],
+                                 request_mode: Optional[str] = None) -> bool:
+        """Whether a structurally repaired verdict has the mode's schema.
 
         Structural repair is deliberately conservative: a missing/partial JSON
         payload must still go back to the model instead of being guessed.
+        Fast mode has only verdict/report; deep mode keeps the joint schema.
         """
         if not isinstance(obj, dict):
             return False
-        if any(key not in obj for key in cls._FORMAT_VERDICT_REQUIRED_FIELDS):
-            return False
         if obj.get("verdict") not in ("Real", "Fake", "Uncertain"):
+            return False
+        if not isinstance(obj.get("report"), str) or not obj["report"].strip():
+            return False
+        if request_mode == "fast":
+            return True
+        if any(key not in obj for key in cls._FORMAT_VERDICT_REQUIRED_FIELDS):
             return False
         if obj.get("local_manipulation") not in (
                 "Tampered", "Not tampered", "Uncertain"):
@@ -482,8 +488,6 @@ class Parser:
         if obj.get("certainty") not in (None, "High", "Medium", "Low"):
             return False
         if not isinstance(obj.get("primary_evidence"), list):
-            return False
-        if not isinstance(obj.get("report"), str) or not obj["report"].strip():
             return False
         return True
 
@@ -518,7 +522,8 @@ class Parser:
     @classmethod
     def repair_structural_output(cls, text: str,
                                  protocol_mode: str = "normal",
-                                 known_tools: Optional[Iterable[str]] = None
+                                 known_tools: Optional[Iterable[str]] = None,
+                                 request_mode: Optional[str] = None
                                  ) -> Optional[dict]:
         """Deterministically insert only missing structural closing tags.
 
@@ -591,7 +596,7 @@ class Parser:
             if trailing.strip():
                 return None
             obj, err = cls._parse_verdict_json(payload)
-            if err or not cls._verdict_fields_complete(obj):
+            if err or not cls._verdict_fields_complete(obj, request_mode):
                 return None
             action_start = vm.start()
             if needs_verdict_close:
@@ -747,8 +752,9 @@ class Parser:
                           "一个完整合法的动作或裁决（不要同时输出多个动作）。")
                 code = "unclosed_output"
             if protocol_mode == "final":
-                detail += (" 本轮是结案/仅重写裁决轮：只接受结构完整、JSON 合法的 <verdict>，"
-                           "不接受 <call_*> 或专家调用。")
+                detail += (" 本轮是结案/仅重写裁决轮：必须先输出 <reasoning>...</reasoning>，"
+                           "再输出完整、JSON 合法的 <verdict>，不要输出裸 <verdict>，"
+                           "也不接受 <call_*> 或专家调用。")
             else:
                 detail += " 必须包含完整的 <planning>/<reasoning> 以及唯一一个 <call_*> 或 <verdict> 标签。"
             return _with(code, detail)
@@ -781,8 +787,14 @@ class Parser:
             if not verdicts:
                 return _with(
                     "missing_required_block",
-                    "结案/重写裁决轮缺少 <verdict>；请输出简短的 <reasoning> 和完整 <verdict>，"
-                    "也接受结构完整的裸 <verdict>。")
+                    "结案/重写裁决轮缺少 <verdict>；请先输出 <reasoning>...</reasoning>，"
+                    "再输出完整 <verdict>...</verdict>，不要输出裸 <verdict> 或 <call_*>。")
+            if cls.parse_reasoning(raw) is None:
+                return _with(
+                    "missing_required_block",
+                    "结案/重写裁决轮缺少 <reasoning> 块；请先输出 "
+                    "<reasoning>...</reasoning>，再输出完整 <verdict>...</verdict>，"
+                    "不要输出裸 <verdict> 或 <call_*>。")
         elif protocol_mode == "normal":
             has_planning = cls.parse_planning(raw) is not None
             has_reasoning = cls.parse_reasoning(raw) is not None
@@ -806,10 +818,11 @@ class Parser:
         """
         Validate that the output contains the minimum required tag structure.
 
-        §14.163: delegates to diagnose_format so client/Parser/controller use
-        the same acceptance contract.  normal requires reasoning/planning +
-        exactly one top-level call or verdict; final accepts one verdict and
-        an optional reasoning block (including a bare complete verdict).
+        §14.163/§14.199.2c: delegates to diagnose_format so client/Parser/
+        controller share one acceptance contract.  normal requires
+        planning/reasoning + exactly one top-level call or verdict; final
+        (rewrite/closing) requires a <reasoning> block + exactly one top-level
+        verdict and rejects bare verdicts, planning-only wrappers and tool calls.
         """
         diagnosis = cls.diagnose_format(text, protocol_mode=protocol_mode)
         if diagnosis["valid"]:

@@ -78,5 +78,9 @@ def certainty_note(issues) -> str:
         "- 请保留你的证据判断，用 <reasoning> 简要说明后重新输出 <verdict>"
         "（不要再调用工具）：若仍是 Uncertain，certainty 写 null；若改为 "
         "Real/Fake，再按该结论给出 High/Medium/Low。\n"
+        "- 本轮是结案/仅重写裁决轮：只输出 <reasoning>...</reasoning> 后跟完整、"
+        "JSON 合法的 <verdict>（deep schema：verdict、local_manipulation、"
+        "suspicious_regions、certainty、primary_evidence、report）；必须包含 "
+        "<reasoning> 与完整 <verdict>，不要输出裸 <verdict>，不要调用任何工具。\n"
         "- 不要为了让字段合法而改变证据结论；也不要另写一个 confidence。]"
     )

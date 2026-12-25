@@ -27,7 +27,6 @@ from config import (
     MAX_EXPERT_CALLS,
     MAX_MODEL_TURNS,
     PROJECT_ROOT,
-    SYSTEM_PROMPT,
     TURN_COST_WEIGHT,
 )
 from experts.capabilities import CapabilityRegistry, load_registry
@@ -78,6 +77,11 @@ from state_machine.evidence_tokenizer import (
     reliability_band,
 )
 from mllm.evidence_semantics import CONDITIONAL_ACTION_CN
+from mllm.output_protocol import (
+    closing_contract_cn,
+    format_error_correction_cn,
+    normal_review_contract_cn,
+)
 from state_machine.final_status import derive_final_status
 from state_machine.investigation_state import (
     InvestigationStateError,
@@ -1071,9 +1075,21 @@ def _strip_system_feedback_wrapper(text: Optional[str]) -> str:
     return body
 
 
+def _append_protocol_footer(note: str, footer: str) -> str:
+    """Insert one shared output-protocol footer inside a [System: ...] note."""
+    body = str(note or "").rstrip()
+    footer = str(footer or "").strip()
+    if not footer:
+        return body
+    if body.endswith("]"):
+        return body[:-1].rstrip() + "\n" + footer + "]"
+    return body + "\n" + footer
+
+
 def _final_validation_feedback(overall: str, local: str, *,
                                extra_final_only: bool = False,
-                               other_feedback: Optional[str] = None) -> str:
+                               other_feedback: Optional[str] = None,
+                               request_mode: str = "deep") -> str:
     """One rewrite request; it never changes the label or calls a tool.
 
     §14.169 (port of §14.154): the label conflict is handled before ordinary
@@ -1097,24 +1113,20 @@ def _final_validation_feedback(overall: str, local: str, *,
         "不成立时，才可修改局部标签，并在 reasoning/report 中说明局部 "
         "evidence_id、候选区域、响应值/同区可靠性或具体结构依据。"
     )
-    if extra_final_only:
-        text += (
-            "这是本会话唯一一次额外的 final-only 正式裁决纠正机会：本轮不重新"
-            "开放调查、不调用专家、不执行普通结案复核，只依据已有证据重写 "
-            "<reasoning>、report 和完整 <verdict>，不要输出 <call_x> 或 "
-            "<finish_investigation>。"
-        )
-    else:
-        text += (
-            "本轮只重写正式裁决，不要输出 <call_x> 或 <finish_investigation>，"
-            "不要调用新的专家。"
-        )
     if other_feedback:
         text += (
             "\n同一份结案同时存在的其他结案问题（标签冲突优先；请在同一次"
             "重写中一并修正，不要拆成多轮）：\n"
             + _strip_system_feedback_wrapper(other_feedback)
         )
+    if extra_final_only:
+        text += " " + closing_contract_cn(
+            request_mode, stage="extra_final_only")
+    else:
+        text += (
+            "本轮只重写正式裁决，不要调用新的专家。"
+            + closing_contract_cn(
+                request_mode, stage="objective_correction"))
     text += "控制器不修改你的标签，最终标签由你依据已有证据重新输出。]"
     return text
 
@@ -1649,23 +1661,6 @@ def _candidate_followup_hint(candidates: List[dict],
                              if isinstance(check, dict) and check.get("kind")],
         "instruction": _CANDIDATE_FOLLOWUP_INSTRUCTION,
     }
-
-
-def _normalize_measured_tool_status(text: str,
-                                    measured_tools: List[str]) -> tuple[str, int]:
-    """Remove a status contradiction when a measured tool is called uncalled."""
-    corrected = text or ""
-    changes = 0
-    display = {"pim": "PIM", "trufor": "TruFor", "probe": "PROBE"}
-    for tool in measured_tools:
-        escaped = re.escape(tool)
-        pattern = re.compile(
-            rf"(?i)(?:\b{escaped}\b\s*(?:工具)?\s*(?:未调用|未使用|未测量|未执行)"
-            rf"|(?:未调用|未使用|未测量|未执行)\s*(?:的)?\s*(?:工具)?\s*\b{escaped}\b)")
-        corrected, count = pattern.subn(
-            f"{display.get(tool.lower(), tool)} 已测量", corrected)
-        changes += count
-    return corrected, changes
 
 
 _COORDINATE_GROUP = re.compile(
@@ -2367,9 +2362,9 @@ def _same_region_correction(findings: List[dict]) -> str:
     lines.append(
         "请分别说明 TruFor 和 PIM 各自在哪一区域测到了什么；只有实际热区"
         "交集才能写成同区一致支持。单专家证据仍可独立支持结案，不要把另一位"
-        "专家的不同热区借给该候选。请输出简短的 <reasoning> 和完整的 "
-        "<verdict>；也接受结构完整、可解析的裸 <verdict>。不要再调用专家；"
-        "最终标签由你决定。]")
+        "专家的不同热区借给该候选。请先输出 <reasoning>...</reasoning>，"
+        "再输出完整、JSON 合法的 <verdict>；不要输出裸 <verdict>。"
+        "不要再调用专家；最终标签由你决定。]")
     return "\n".join(lines)
 
 
@@ -2840,8 +2835,9 @@ def _structured_region_correction(findings: List[dict]) -> str:
         "请分别列出各自区域和各自 evidence_id；可以在文字中解释另一位专家的分歧、"
         "未复现或独立发现，但不得把他区证据列入当前区域 evidence 作为正向支持；"
         "单专家证据仍可独立支持局部 Tampered，不要求双专家确认。请保持原始证据"
-        "归属，不要编造 evidence_id 或候选 bbox。本轮不要调用工具；请重新输出完整 "
-        "<reasoning> 和 <verdict>（最终标签与区域由你决定）。")
+        "归属，不要编造 evidence_id 或候选 bbox。本轮不要调用工具或专家；"
+        "请先输出 <reasoning>...</reasoning>，再输出完整、JSON 合法的 "
+        "<verdict>，不要输出裸 <verdict>（最终标签与区域由你决定）。")
     return "\n".join(lines)
 
 
@@ -4072,6 +4068,7 @@ class ForensicStateMachine:
                 turn_protocol_mode = "final"
             else:
                 turn_protocol_mode = "normal"
+            status_rewrite_turn = bool(status_rewrite_pending)
             raw_output = self._generate_model(
                 image_path, conversation, protocol_mode=turn_protocol_mode)
             status_rewrite_pending = False
@@ -4087,7 +4084,7 @@ class ForensicStateMachine:
                 and turn_protocol_mode == "normal"
                 and not verdict_validation_pending
                 and not review_final_mode_now
-                and not status_rewrite_pending)
+                and not status_rewrite_turn)
             if (active_review_permission is not None
                     and turn_protocol_mode == "normal"):
                 allowed_tools_now = list(
@@ -4120,7 +4117,7 @@ class ForensicStateMachine:
                 forcing_reason=(
                     "verdict_validation_pending"
                     if verdict_validation_pending else
-                    "status_rewrite_pending" if status_rewrite_pending
+                    "status_rewrite_pending" if status_rewrite_turn
                     else "final_permission" if review_final_mode_now
                     else None),
             )
@@ -4174,16 +4171,11 @@ class ForensicStateMachine:
                 generation_stats=last_gen_stats)
             client_last_attempt_valid = getattr(
                 self._mllm, "_last_attempt_valid", None)
-            # Legacy scripted/alternate clients do not run the client-side
-            # format contract (no _last_attempt_valid attribute).  Preserve
-            # their historical acceptance of a parseable normal-mode bare
-            # verdict while still applying hard structural errors; real Qwen/
-            # vLLM clients expose the attribute and get exact client/Parser/
-            # controller agreement (the §14.163 requirement).
-            legacy_lenient_normal = bool(
-                client_last_attempt_valid is None
-                and format_diag.get("code") == "missing_required_block"
-                and turn_protocol_mode == "normal")
+            # §14.199.2c: the old legacy_lenient_normal fallback accepted a
+            # parseable bare verdict from scripted/alternate clients in normal
+            # mode.  That contradicted the unified Parser/client/controller
+            # contract, so the fallback is removed: every client gets the same
+            # strict wrapper requirement.  Trace keys stay for schema readers.
             format_diag_record = {
                 "turn": model_turn_count,
                 "protocol_mode": turn_protocol_mode,
@@ -4194,13 +4186,12 @@ class ForensicStateMachine:
                 "unclosed_tag": format_diag.get("unclosed_tag"),
                 "truncated": format_diag.get("truncated"),
                 "client_last_attempt_valid": client_last_attempt_valid,
-                "legacy_lenient_normal": legacy_lenient_normal,
-                "contract_enforced": not legacy_lenient_normal,
+                "legacy_lenient_normal": False,
+                "contract_enforced": True,
                 "controller_repair": bool(controller_repair),
             }
             format_diagnoses.append(format_diag_record)
-            format_invalid = bool(
-                not bool(format_diag.get("valid")) and not legacy_lenient_normal)
+            format_invalid = bool(not bool(format_diag.get("valid")))
 
             # Log the assistant turn
             self._logger.add_conversation_turn("gpt", raw_output)
@@ -4315,18 +4306,28 @@ class ForensicStateMachine:
                         "valid") else Parser.diagnose_format(
                             raw_output, protocol_mode=turn_protocol_mode,
                             known_tools=self._known_parser_tools)["message"]
-                    protocol = (
-                        "[System: 输出格式错误 — " + str(unclosed_msg) +
-                        " 本轮未执行任何动作；请补齐所有闭合标签后重新输出唯一动作。]"
-                    )
+                    protocol = format_error_correction_cn(
+                        str(unclosed_msg),
+                        protocol_mode=turn_protocol_mode,
+                        request_mode=self._request_mode)
                 else:
                     protocol_violations += 1
-                    protocol = (
-                        "[System: 协议要求每轮只有一个动作 —— 要么一次工具调用"
-                        "（一个 <call_x> 标签），要么一次结案（一个 <verdict> 标签）。"
-                        "本轮同时出现了多个动作，因此都未执行。"
-                        "请重新输出：只保留你要做的那个动作。]"
-                    )
+                    if turn_protocol_mode == "final":
+                        protocol = _append_protocol_footer(
+                            "[System: 协议要求每轮只有一个动作 —— 本轮是结案/"
+                            "仅重写裁决轮，不接受工具调用；本轮同时出现了多个动作，"
+                            "因此都未执行。",
+                            closing_contract_cn(
+                                self._request_mode, stage="rewrite_only",
+                                mention_call_tag=False))
+                    else:
+                        protocol = _append_protocol_footer(
+                            "[System: 协议要求每轮只有一个动作 —— 本轮同时出现了"
+                            "多个动作，因此都未执行。",
+                            normal_review_contract_cn(
+                                self._request_mode,
+                                allowed_tools=[self._tool_id(source)
+                                               for source in self._experts]))
                 self._logger.add_system_message(protocol)
                 conversation.append({"from": "user", "value": protocol})
                 calls, candidate_verdict = [], None
@@ -4443,19 +4444,23 @@ class ForensicStateMachine:
                         audit_round["model_action"] = (
                             "call_refused_final_permission")
                 if verdict_validation_pending:
-                    note = (
+                    note = _append_protocol_footer(
                         "[System: 最终裁决一致性校验轮只接受结案标签，不接受新的"
                         "专家调用；本轮工具调用未执行。请基于已有证据重写 "
-                        "<reasoning>、report 和 <verdict>，不要输出 "
-                        "<call_x>。控制器不修改你的标签。]"
-                    )
+                        "<reasoning>、report 和完整 <verdict>，不要输出 "
+                        "<call_x>。控制器不修改你的标签。",
+                        closing_contract_cn(
+                            self._request_mode, stage="rewrite_only",
+                            mention_call_tag=False))
                 else:
-                    note = (
+                    note = _append_protocol_footer(
                         "[System: 本轮复核只允许重写裁决，不接受新的专家调用；"
                         "本轮工具调用未执行。请先修正复核意见指出的全部问题，"
                         "只输出简短的 <reasoning> 和完整 <verdict>，不要输出 "
-                        "<call_x>。控制器不修改你的标签。]"
-                    )
+                        "<call_x>。控制器不修改你的标签。",
+                        closing_contract_cn(
+                            self._request_mode, stage="rewrite_only",
+                            mention_call_tag=False))
                 self._logger.add_system_message(note)
                 conversation.append({"from": "user", "value": note})
                 previous_action = None
@@ -5397,7 +5402,9 @@ class ForensicStateMachine:
                             raw_output,
                             msg or ("本轮没有合法动作：每轮必须恰好输出一个 "
                                     "<call_*> 或一个 <verdict>。"),
-                            self._known_parser_tools)
+                            self._known_parser_tools,
+                            protocol_mode=turn_protocol_mode,
+                            request_mode=self._request_mode)
                         self._logger.add_system_message(correction)
                         conversation.append({"from": "user", "value": correction})
 
@@ -6233,7 +6240,9 @@ class ForensicStateMachine:
                     if objective_conflict_issues:
                         objective_note = format_objective_feedback(
                             objective_conflict_issues,
-                            extra_final_only=False, allow_retest=False)
+                            extra_final_only=False, allow_retest=False,
+                            request_mode=self._request_mode,
+                            include_contract=False)
                         objective_body = _strip_system_feedback_wrapper(
                             objective_note)
                         if other_feedback:
@@ -6266,7 +6275,8 @@ class ForensicStateMachine:
                             str(validation_overall_now),
                             str(validation_local_now),
                             extra_final_only=False,
-                            other_feedback=other_feedback)
+                            other_feedback=other_feedback,
+                            request_mode=self._request_mode)
                         verdict_validation_feedback = feedback
                         verdict_validation_pending = True
                         verdict_validation_trigger_reason = (
@@ -6364,7 +6374,9 @@ class ForensicStateMachine:
                             extra_final_only=False,
                             allow_retest=bool(permission.get("retest_allowed")),
                             allowed_tools=list(
-                                permission.get("allowed_tools") or []))
+                                permission.get("allowed_tools") or []),
+                            request_mode=self._request_mode,
+                            include_contract=False)
                         objective_review_body = _strip_system_feedback_wrapper(
                             objective_review_note)
                         notes_for_feedback = [
@@ -6400,6 +6412,21 @@ class ForensicStateMachine:
                         feedback_note = (
                             "[System: LAST CHECK（同一份结案的复核意见）\n"
                             f"{findings}]")
+                    # §14.199.2c: one shared protocol footer per review turn.
+                    # Normal permission allows a wrapped call OR a wrapped
+                    # verdict; final permission allows only the wrapped verdict
+                    # (no call tag in the final note, matching §14.136 notes).
+                    if permission.get("protocol_mode") == "normal":
+                        review_footer = normal_review_contract_cn(
+                            self._request_mode,
+                            allowed_tools=list(
+                                permission.get("allowed_tools") or []))
+                    else:
+                        review_footer = closing_contract_cn(
+                            self._request_mode, stage="rewrite_only",
+                            mention_call_tag=False)
+                    feedback_note = _append_protocol_footer(
+                        feedback_note, review_footer)
                     if objective_review_issues:
                         permission["objective_issues"] = [
                             issue.get("code")
@@ -6496,7 +6523,9 @@ class ForensicStateMachine:
                             allow_retest=(self._request_mode == "fast"),
                             allowed_tools=(callable_tool_ids_now
                                            if self._request_mode == "fast"
-                                           else []))
+                                           else []),
+                            request_mode=self._request_mode,
+                            include_contract=False)
                         review_notes = [
                             *review_notes,
                             _strip_system_feedback_wrapper(objective_embedded)]
@@ -6506,6 +6535,21 @@ class ForensicStateMachine:
                             item.removeprefix("[System: ").removesuffix("]")
                             for item in review_notes)
                         note = f"[System: LAST CHECK（同一份结案的复核意见）\n{findings}]"
+                    if self._request_mode == "fast":
+                        note = _append_protocol_footer(
+                            note, normal_review_contract_cn(
+                                "fast",
+                                allowed_tools=list(callable_tool_ids_now)))
+                    elif callable_tool_ids_now:
+                        note = _append_protocol_footer(
+                            note, normal_review_contract_cn(
+                                self._request_mode,
+                                allowed_tools=list(callable_tool_ids_now)))
+                    else:
+                        note = _append_protocol_footer(
+                            note, closing_contract_cn(
+                                self._request_mode, stage="rewrite_only",
+                                mention_call_tag=False))
                     self._logger.add_system_message(note)
                     conversation.append({"from": "user", "value": note})
                     previous_action = None
@@ -6539,7 +6583,13 @@ class ForensicStateMachine:
                             certainty_feedback.rstrip() + "\n"
                             + format_objective_feedback(
                                 objective_certainty_issues,
-                                extra_final_only=False, allow_retest=False))
+                                extra_final_only=False, allow_retest=False,
+                                request_mode=self._request_mode,
+                                include_contract=False))
+                    # §14.199.2c: this is a rewrite-only correction; the next
+                    # controller turn must be final protocol (the old flag was
+                    # initialized/reset but never armed).
+                    status_rewrite_pending = True
                     self._logger.add_system_message(certainty_feedback)
                     conversation.append({"from": "user", "value": certainty_feedback})
                     previous_action = None
@@ -6828,7 +6878,9 @@ class ForensicStateMachine:
                     if objective_extra_issues:
                         correction_parts.append(format_objective_feedback(
                             objective_extra_issues, extra_final_only=False,
-                            allow_retest=False))
+                            allow_retest=False,
+                            request_mode=self._request_mode,
+                            include_contract=False))
                     correction = "\n".join(correction_parts)
                     self._update_tracker_context(
                         investigation_tracker, turn=model_turn_count,
@@ -7230,7 +7282,8 @@ class ForensicStateMachine:
                                 other_feedback=(
                                     verdict_validation_merged_other_feedback
                                     if verdict_validation_merged_other_feedback
-                                    else None))
+                                    else None),
+                                request_mode=self._request_mode)
                             verdict_validation_feedback = feedback
                             verdict_validation_pending = True
                             verdict_validation_checks.append({
@@ -7620,7 +7673,7 @@ class ForensicStateMachine:
                 ):
                     budget_msg = (
                         "[System: 取证资源（Budget）已耗尽或信息增益收敛，"
-                        "请立即基于已获取的全部证据撰写最终报告并输出 <verdict>。]"
+                        "请立即基于已获取的全部证据撰写最终报告并结案。]"
                     )
                     self._update_tracker_context(
                         investigation_tracker, turn=model_turn_count,
@@ -7673,7 +7726,7 @@ class ForensicStateMachine:
                 elif reason == HaltingChecker.EVIDENCE_CONFLICT:
                     conflict_msg = (
                         "[System: 法证证据出现强冲突（疑罪从无 — Conflict Halting），"
-                        "请进行双向反思并输出 Uncertain 置信度校准结论。]"
+                        "请进行双向反思并给出经过校准的 Uncertain 结论。]"
                     )
                     self._update_tracker_context(
                         investigation_tracker, turn=model_turn_count,
@@ -8074,7 +8127,8 @@ class ForensicStateMachine:
                 feedback = _final_validation_feedback(
                     str(before_verdict), str(before_local),
                     extra_final_only=True,
-                    other_feedback=verdict_validation_merged_other_feedback)
+                    other_feedback=verdict_validation_merged_other_feedback,
+                    request_mode=self._request_mode)
             else:
                 _extra_objective_issues = [
                     issue for issue in
@@ -8100,7 +8154,8 @@ class ForensicStateMachine:
                         "feedback": "请基于已有证据修正上述冲突并重新输出完整正式裁决。",
                     }]
                 feedback = format_objective_feedback(
-                    _extra_objective_issues, extra_final_only=True)
+                    _extra_objective_issues, extra_final_only=True,
+                    request_mode=self._request_mode)
             verdict_validation_feedback = feedback
             self._update_tracker_context(
                 investigation_tracker, turn=model_turn_count,
@@ -8111,7 +8166,8 @@ class ForensicStateMachine:
                 restriction_reason="extra_final_only_correction",
                 forcing_reason=verdict_validation_extra_trigger_reason)
             corrected_output = self._request_conclusion(
-                image_path, conversation, feedback, protocol_mode="final")
+                image_path, conversation, feedback, protocol_mode="final",
+                include_contract=False)
             model_turn_count += 1
             verdict_validation_extra_turn_count += 1
             corrected_candidate = Parser.parse_verdict(corrected_output) or {}
@@ -9802,38 +9858,25 @@ class ForensicStateMachine:
                     and (candidate_verdict or {}).get("report"))
 
     @staticmethod
-    def _format_correction(text: str, message: str, known_tools=None) -> str:
+    def _format_correction(text: str, message: str, known_tools=None,
+                           protocol_mode: str = "normal",
+                           request_mode: str = "deep") -> str:
         """
-        A correction the model can act on (§4.17).
+        A correction the model can act on (§4.17, unified §14.199.2c).
 
-        "请包含 <call_*> 或 <verdict> 标签" is useless when the model *did*
-        write a call tag — inside <planning>, where it is read as prose.  One
-        BigGAN session did that three times and died as a format failure with
-        a message telling it to do what it had already done.  When the tags
-        are buried, the correction quotes the exact line to move.
+        Delegates to the same helper the MLLM client uses, so controller and
+        client format feedback cannot drift.  Buried call tags are still quoted
+        with the exact line to move; normal and final modes get the matching
+        wrapper contract.
         """
         repetition = ("检测到重复" in message
                       or "长度上限" in message
                       or "重复已有说明" in message)
         buried = Parser.prose_only_calls(text, known_tools)
-        if buried and not repetition:
-            tags = "  ".join(f"<call_{name}></call_{name}>" for name in buried)
-            return (
-                "[System: 输出位置错误 —— 你在 <planning>（或 <reasoning>）内写了调用标签，"
-                "块内的标签只是文字引用，**不会被执行**。请把调用单独放在 </planning> 之后：\n"
-                f"  {tags}\n"
-                "一轮只能有一个动作：一次这样的调用，或一个 <verdict> 结案。]"
-            )
-        if repetition:
-            return (
-                f"[System: 输出格式错误 — {message} "
-                "请立即停止重复说明，基于已有专家证据输出一个简洁、完整、"
-                "所有标签闭合的合法动作或裁决；不要重复调用已执行专家。]"
-            )
-        return (
-            f"[System: 输出格式错误 — {message} "
-            f"请严格按照 SOP 格式重新输出，包含 <call_*> 或 <verdict> 标签。]"
-        )
+        return format_error_correction_cn(
+            str(message), protocol_mode=protocol_mode,
+            request_mode=request_mode, buried_calls=buried,
+            repetition=repetition)
 
     def _model_log(self) -> dict:
         """
@@ -10663,22 +10706,22 @@ class ForensicStateMachine:
         return self._mllm.generate(image_path, conversation)
 
     @staticmethod
-    def _final_output_contract() -> str:
+    def _final_output_contract(request_mode: str = "deep") -> str:
         return (
-            "[System: 结案输出格式：本轮只重写裁决，请输出简短的 <reasoning> "
-            "和完整的 <verdict>；如果直接返回结构完整、可解析的裸 <verdict> "
-            "也可以接受。不要输出 <call_*>，不要调用任何专家。]"
+            "[System: 结案输出格式："
+            + closing_contract_cn(request_mode, stage="closing")
+            + "]"
         )
 
     def _request_conclusion(
         self, image_path: str, conversation: List[Dict[str, str]], note: str,
-        protocol_mode: str = "final",
+        protocol_mode: str = "final", include_contract: bool = True,
     ) -> str:
         """Inject a system note and ask the MLLM for its final verdict turn."""
         self._logger.add_system_message(note)
         conversation.append({"from": "user", "value": note})
-        if protocol_mode == "final":
-            contract = self._final_output_contract()
+        if protocol_mode == "final" and include_contract:
+            contract = self._final_output_contract(self._request_mode)
             self._logger.add_system_message(contract)
             conversation.append({"from": "user", "value": contract})
 

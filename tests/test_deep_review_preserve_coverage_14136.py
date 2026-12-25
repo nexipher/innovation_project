@@ -359,15 +359,20 @@ def test_normal_and_final_format_retry_inherit_protocol_permission():
     assert len(nlog) == 2 and nlog[0]["valid"] is False
     ncor = nlog[1]["correction_from_previous_attempt"] or ""
     assert "必须包含 <call_*> 或 <verdict>" in ncor
-    final = _RetryClient([CALL_TRUFOR, bare_verdict])
+    reasoned_verdict = "<reasoning>修正后的结论。</reasoning>\n" + bare_verdict
+    final = _RetryClient([CALL_TRUFOR, reasoned_verdict])
     out = final.generate("x", [], protocol_mode="final")
-    assert out == bare_verdict
+    assert out == reasoned_verdict
     flog = final.call_log()
     assert len(flog) == 2 and flog[0]["valid"] is False
     fcor = flog[1]["correction_from_previous_attempt"] or ""
     assert "结案/仅重写裁决轮" in fcor
     assert "不要输出 <call_*>" in fcor
     assert fcor != ncor
+    # A bare verdict is also rejected on a final turn (§14.199.2c).
+    bare_final = _RetryClient([bare_verdict, reasoned_verdict])
+    assert bare_final.generate("x", [], protocol_mode="final") == reasoned_verdict
+    assert [e["valid"] for e in bare_final.call_log()] == [False, True]
 
 
 def test_coverage_final_note_has_no_call_prompt_and_main_note_unchanged():

@@ -26,7 +26,7 @@ def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_updated_for_14141()
                                  request_mode="fast")
     # §14.199.2b: fast adopts §14.197 A1 prompt (same hash as A1 run);
     # deep intentionally keeps the §14.196 B0 baseline prompt hash.
-    assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "bbe0e3e86fce3431"
+    assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "eca8554513fb3487"
     assert "a low PROBE score only supports a real-photograph tendency" in fast
     assert "整图来源" in fast
     assert "TRUFOR METRIC ROLES" in fast and "LOCAL EVIDENCE ADOPTION" in fast
@@ -34,7 +34,7 @@ def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_updated_for_14141()
 
     deep = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="deep")
-    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "8270f418371e3fea"
+    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "21814714f746a70f"
     assert '"synthesis"' not in deep
     assert "DEEP MODE REPORT BASIS" in deep
     assert "A sufficiently strong upper-band PROBE score strengthens" in deep

@@ -66,8 +66,8 @@ def _pim():
 def test_prompt_hashes_keep_a1_fast_and_b0_deep_and_b0_synthesis():
     fast = build_forensic_prompt(("probe", "trufor", "pim"), request_mode="fast")
     deep = build_forensic_prompt(("probe", "trufor", "pim"), request_mode="deep")
-    assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "bbe0e3e86fce3431"
-    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "8270f418371e3fea"
+    assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "eca8554513fb3487"
+    assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "21814714f746a70f"
     assert hashlib.sha256(
         INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT.encode()).hexdigest()[:16] == "aad42ae1eeb5f3dd"
     assert "TRUFOR METRIC ROLES" in fast and "LOCAL EVIDENCE ADOPTION" in fast

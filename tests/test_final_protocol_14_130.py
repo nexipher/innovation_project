@@ -15,10 +15,14 @@ CALL = "<planning>x</planning><call_probe></call_probe>"
 CALL_AND_VERDICT = CALL + BARE_VERDICT
 
 
-def test_final_mode_accepts_bare_verdict():
+def test_final_mode_rejects_bare_verdict():
+    # §14.199.2c: final/closing/rewrite turns use the same wrapped protocol as
+    # normal turns.  Historical valid final outputs all had <reasoning>; old
+    # synthetic tests that accepted bare verdict contradicted the prompt.
     valid, msg = Parser.validate_tag_structure(
         BARE_VERDICT, protocol_mode="final")
-    assert valid, msg
+    assert not valid
+    assert "reasoning" in msg.lower()
 
 
 def test_final_mode_accepts_reasoning_and_verdict():
@@ -68,9 +72,9 @@ class _ScriptedClient(QwenVLClient):
 
 
 def test_final_retry_inherits_verdict_only_contract():
-    client = _ScriptedClient([CALL, BARE_VERDICT])
+    client = _ScriptedClient([CALL, REASONED_VERDICT])
     output = client.generate("x", [], protocol_mode="final")
-    assert output == BARE_VERDICT
+    assert output == REASONED_VERDICT
     log = client.call_log()
     assert len(log) == 2
     assert log[0]["valid"] is False

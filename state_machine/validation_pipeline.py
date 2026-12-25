@@ -1420,8 +1420,16 @@ def format_objective_feedback(
         extra_final_only: bool = False,
         allowed_actions: Optional[Sequence[str]] = None,
         allow_retest: bool = False,
-        allowed_tools: Optional[Sequence[str]] = None) -> str:
-    """Short merged feedback: contradiction + true record + allowed action."""
+        allowed_tools: Optional[Sequence[str]] = None,
+        request_mode: str = "deep",
+        include_contract: bool = True) -> str:
+    """Short merged feedback: contradiction + true record + unified action contract.
+
+    ``include_contract=False`` is for callers that append one shared closing /
+    normal-action contract at the end of a merged message (§14.199.2c), so the
+    protocol footer is not repeated twice in one feedback.
+    """
+    from mllm.output_protocol import closing_contract_cn, normal_review_contract_cn
     lines = ["[System: 客观事实校验：你的正式裁决与已执行记录/候选事实存在冲突："]
     seen = set()
     for issue in issues:
@@ -1434,20 +1442,25 @@ def format_objective_feedback(
             break
     if extra_final_only:
         lines.append(
-            "这是本会话唯一一次额外的 final-only 正式裁决纠正机会：本轮不重新"
-            "开放调查、不调用专家，只依据已有证据修正上述冲突并重新输出完整 "
-            "<reasoning>、report 和 <verdict>，不要输出 <call_x>。")
+            "请基于已有证据修正上述冲突并重新输出完整正式裁决。")
+        if include_contract:
+            lines.append(closing_contract_cn(
+                request_mode, stage="extra_final_only"))
     elif allow_retest and allowed_tools:
-        lines.append(
-            "当前允许的动作：从可调用的 "
-            + "、".join(f"`{tool}`" for tool in allowed_tools)
-            + " 中选择一个补测（只输出一个 <call_x>），或基于已有证据修正"
-            "上述冲突并重新输出正式裁决；最终结论仍由你决定。")
+        if include_contract:
+            lines.append("当前允许的动作：" + normal_review_contract_cn(
+                request_mode, allowed_tools=allowed_tools))
+        else:
+            lines.append(
+                "请基于当前仍可调用的工具继续调查，或基于已有证据重写正式裁决。")
     else:
         lines.append(
             "当前只允许基于已有证据重写正式裁决（不要调用新专家）；"
             "请修正上述与真实记录冲突的断言/引用，保留真实测量状态与证据，"
             "最终标签由你决定。")
+        if include_contract:
+            lines.append(closing_contract_cn(
+                request_mode, stage="objective_correction"))
     lines.append("控制器不会替你修改标签、报告或候选事实。]")
     return "\n".join(lines)
 
@@ -1459,13 +1472,15 @@ def merge_feedback_parts(
         extra_final_only: bool = False,
         allow_retest: bool = False,
         allowed_tools: Optional[Sequence[str]] = None,
+        request_mode: str = "deep",
         header: str = "同一份结案的复核意见") -> Optional[str]:
     """Combine objective and LAST CHECK feedback into one model message."""
     parts: List[str] = []
     if objective_issues:
         parts.append(format_objective_feedback(
             objective_issues, extra_final_only=extra_final_only,
-            allow_retest=allow_retest, allowed_tools=allowed_tools))
+            allow_retest=allow_retest, allowed_tools=allowed_tools,
+            request_mode=request_mode))
     for note in other_notes or ():
         text = str(note or "").strip()
         if not text:

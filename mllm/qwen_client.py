@@ -27,6 +27,7 @@ from .message_builder import (
 )
 from config import QWEN_MODEL_PATH
 from utils.parser import Parser
+from mllm.output_protocol import format_error_correction_cn
 
 
 def with_image_marker(history: List[Dict[str, str]]) -> List[Dict[str, str]]:
@@ -230,7 +231,8 @@ class QwenVLClient(BaseMLLMClient):
             # action/verdict that only lacks closing tag(s).  Original output
             # is preserved in raw_output; repaired text is separate.
             repair = Parser.repair_structural_output(
-                raw_output, protocol_mode=protocol_mode)
+                raw_output, protocol_mode=protocol_mode,
+                request_mode=self._request_mode)
             effective_output = repair["repaired_text"] if repair else raw_output
             repair_log = None
             if repair:
@@ -302,39 +304,20 @@ class QwenVLClient(BaseMLLMClient):
             if valid:
                 return effective_output
 
-            # Format error — inject targeted correction and retry
+            # Format error — inject one unified protocol correction and retry
             if attempt < self._max_retries:
                 self._retry_count += 1
                 diag_code = diagnosis.get("code")
-                if diag_code in ("repetition_degenerate",
-                                 "truncated_generation"):
-                    targeted = (
-                        "请立即停止重复已有说明，不要再次复述；基于已经获得的"
-                        "专家证据直接输出一个简洁、完整、所有标签闭合的合法动作"
-                        "或裁决。已经执行的专家结果和执行状态已保留，不要重复"
-                        "调用已执行专家。")
-                    if protocol_mode == "final":
-                        targeted += (
-                            " 本轮是结案/仅重写裁决轮：只允许输出简短的 "
-                            "<reasoning> 和完整的 <verdict>；也接受结构完整、"
-                            "可解析的裸 <verdict>。不要输出 <call_*>，"
-                            "不要调用任何专家。")
-                    correction = (
-                        f"[System: 输出格式错误 — {error_msg} {targeted}]")
-                elif protocol_mode == "final":
-                    correction = (
-                        f"[System: 输出格式错误 — {error_msg} "
-                        "本轮是结案/仅重写裁决轮：只允许输出简短的 "
-                        "<reasoning> 和完整的 <verdict>；也接受结构完整、"
-                        "可解析的裸 <verdict>。不要输出 <call_*>，"
-                        "不要调用任何专家。]"
-                    )
-                else:
-                    correction = (
-                        f"[System: 输出格式错误 — {error_msg} "
-                        f"请严格按照 SOP 格式重新输出。"
-                        f"必须包含 <call_*> 或 <verdict> 标签。]"
-                    )
+                buried = Parser.prose_only_calls(
+                    raw_output, getattr(self, "_known_parser_tools", None))
+                correction = format_error_correction_cn(
+                    error_msg,
+                    protocol_mode=protocol_mode,
+                    request_mode=self._request_mode,
+                    buried_calls=buried,
+                    repetition=diag_code in (
+                        "repetition_degenerate", "truncated_generation"),
+                )
                 # Append correction as a user message
                 temporary_feedback.append(correction)
                 messages.append({

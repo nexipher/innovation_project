@@ -30,7 +30,10 @@ def test_validate_tag_structure_contract_preserved():
             '"suspicious_regions": [], "certainty": "High", '
             '"primary_evidence": [], "report": "x"}</verdict>')
     assert Parser.validate_tag_structure(bare, protocol_mode="normal")[0] is False
-    assert Parser.validate_tag_structure(bare, protocol_mode="final")[0] is True
+    # §14.199.2c: final also requires the <reasoning> wrapper (no bare verdict).
+    assert Parser.validate_tag_structure(bare, protocol_mode="final")[0] is False
+    wrapped = "<reasoning>结论。</reasoning>\n" + bare
+    assert Parser.validate_tag_structure(wrapped, protocol_mode="final")[0] is True
     unclosed = "<reasoning>abc<verdict>{\"verdict\":\"Fake\"}</verdict>"
     ok, msg = Parser.validate_tag_structure(unclosed, protocol_mode="normal")
     assert ok is False and ("未闭合" in msg or "未闭合标签" in msg)

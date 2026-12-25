@@ -353,13 +353,17 @@ def test_budget_forced_real_is_adopted(tmp_path, monkeypatch):
     assert "low_probe_fallback" not in result["final_verdict"]
 
 
-def test_fast_single_verdict_action_needs_no_reasoning_block(tmp_path):
-    result = _run(tmp_path, [CALL_PROBE, REAL_ONLY], probe_score=0.95)
+def test_fast_verdict_requires_reasoning_block_but_bare_verdict_is_retried(tmp_path):
+    # §14.199.2c: fast mode keeps the user-visible conclusion short, but the
+    # normal/verdict wrapper is required.  A bare verdict is a format error and
+    # the controller retries instead of silently adopting it.
+    result = _run(tmp_path, [CALL_PROBE, REAL_ONLY, REAL], probe_score=0.95)
     assert result["final_verdict"]["verdict"] == "Real"
     assert result["expert_call_count"] == 1
     corrections = [turn["value"] for turn in result["conversation"]
                    if turn["from"] == "user" and "输出格式错误" in turn["value"]]
-    assert corrections == []
+    assert len(corrections) == 1
+    assert "reasoning" in corrections[0]
 
 
 def test_fast_single_call_action_executes_without_a_closing_block(tmp_path):
