@@ -1878,3 +1878,16 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 - **V2 回放结果**：560 会话 pass→pass 521、fail→pass 11、fail→fail 6、pass→fail 22（V0 543/17；V1 524/36）；A0 137/3、A1 138/2、B0 135/5、B1 122/18；17 失败 last candidate pass 11、仍拒 6（F17-01/02/03/04/07/15）；V2 pass→fail = 6 certainty +15 真实事实错误 +1 语义歧义；未发现真实错误被错误放行，未发现 V2 新增误拒。
 - **A1 快判 / B0 深判**：A1 fast V2 138/2（pass→fail 0，F17-05/06/08/09 修复，F17-04 边界人工/F17-07 真实 area 错误仍拒）；B0 deep V2 135/5（5 pass→fail 均真实问题：3 certainty+2 未调用 PIM 真实错误；无 fail→pass、无误拒）。具备继续集成前工程条件，但真实模型回归/人工确认未做，本轮不集成。
 - **仍开放/边界**：全部为离线 verdict-layer 回放，不是正式模型重跑；F17-04 边界与 B1 `autosplice__51724__edited` 语义歧义待人工；1 条放行案例 report 省略“根据规则”已标 manual；F17-11/16/17 等 raw 标签错误仍需真实回归；P1-1/P1-3/P1-4 留 §14.199.2b/2c；真实回归/合并冻结留 §14.199.3；未改 prompt/专家/阈值/策略/数据，未运行模型/GPU/SFT/260/2000。
+
+## §14.199.2b A1 快判集成 / B0 深判保持与语言校验补修（2026-12-25，基于 `e65f07a6`，未合并 main/未真实运行模型）
+
+- **已完成（代码+测试+离线对照）**：
+  - 快判 A1 策略迁移：`mllm/evidence_semantics.py`、`legacy_fast_policy.py`、`message_builder.py` fast 提示/共享语义、`evidence_tokenizer.model_visible` fast 语义/键序、`controller` fast `_state_line`/`_fast_local_evidence_note`/fast candidate hint、`candidate_policy` `_FAST` 文案。
+  - B0 深判保持：`message_builder.py` all deep prompt/synthesis constants、`evidence_tokenizer` deep reading/candidate note/artifact/key order、`controller` deep local note/LAST CHECK/local closing/state note/synthesis、`candidate_policy` 原 EN/CN 均保持 §14.196 baseline；未迁入任何 B1 深判语义或 synthesis 提示。
+  - 语言校验补修：`validation_pipeline` 排除“当前”误触发、支持“即使/即便/当”条件、扩展缺证据因果（故/因此/由于等）、逐 occurrence 检查避免前条件句掩盖后独立虚假声明；指定 allow/deny 全过，560 回放维持 521/11/6/22（无新增误拒）。
+  - 140 图/560 会话离线重建：A1 fast system/initial/token 241/241/state 241/241/hint 101/101 与 §14.198 A1 精确一致；B0 deep system/initial/token 282/282/state 282/282/hint 146/146/synthesis system+context 140/140 与 §14.196 B0 精确一致；同进程交替 280 token/280 prompt 稳定无污染。
+  - 测试：专项 40 + 6 passed；目标集合 149 passed；全量 **2278 passed, 6 skipped**（CPU-only）。
+- **仍开放/遗留**：
+  - 无真实 MLLM/专家/GPU 重跑；离线对照不是正式成绩；A1 历史 6 失败中 V2 离线恢复 4、仍拒 F17-04（边界人工）/F17-07（真实 area 错误）；B0 5 条历史 accepted 现被公共校验拒绝（3 certainty +2 未调用 PIM 真实错误），需 §14.199.3 真实回归验证纠正。
+  - 协议/提示整理留 §14.199.2c：A1/A0 历史格式重试与 final-only/校验反馈协议、B0 旧提示中重复/冲突的 strong/可靠性/同区措辞、`evidence_semantics.py` 常量文内“shared by fast and deep”仅 fast 注入的文档一致性、legacy 清理；F17-04/B1 语义歧义/1 条 report 省略“根据规则”仍需人工判断。
+  - 未改专家阈值/模型权重/生成预算/FIRST LOOK/LAST CHECK 默认配置；未开展 §14.199.2c；未合并 main；下一阶段建议先 §14.199.2c 提示/输出协议整理，再 §14.199.3 真实回归。

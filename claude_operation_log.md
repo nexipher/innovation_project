@@ -3908,3 +3908,20 @@
 * **推送**：`git push origin codex/controller-objective-validation-fix` 成功（HTTP/1.1，`c896c724..5474dfab`）；远端回读 `5474dfabd06907f3a74f618b544f73dd766788a9` 与本地一致；未创建 PR、未合并 main、未改 `baseline-14.196` tag、未删除历史分支、未强推。
 * **工作台/ZIP**：`review_14199_2a.zip` 9.0MB/394 entries，SHA-256 `9a25acf1bffd708c5479b3e34843aa3a76c115f55cfd3acf61e97d8807f13d9c`（见 `review_14199_2a.zip.sha256`）；assets/ZIP 本地保留不入 Git，sha 已提交；Node 验证 `checks_match=true`。
 * **停止点**：严格停在 §14.199.2a 补修；未改鉴伪策略/专家阈值/提示词整体，未重新运行 MLLM/专家/GPU，未运行 260/2000，未 SFT，未合并 main，未开展 §14.199.2b/§14.199.3；等待用户复核与后续指示。
+
+### [2026-12-25T13:08:31+08:00] - §14.199.2b A1 快判集成 / B0 深判保持与语言校验补修
+
+* **约束执行**：基于 `e65f07a6`；只读参考 `codex/trufor-evidence-adoption` @ `91e30ea1`（§14.197/§14.198）与 `baseline-14.196`/`e2ee3d4f`；只改公共提示/证据显式/语言校验与测试；**未改专家阈值/模型权重/生成预算/FIRST LOOK/LAST CHECK 默认，未重新运行 MLLM/专家/GPU，未开展 §14.199.2c，未合并 main**；保留 §14.199.2a 全部公共修复。
+* **语言校验补修（提交 `34fa6a61`）**：`state_machine/validation_pipeline.py` 集中条件词，排除“当前/当时/…/应当”中的“当”误触发，补“即使/即便/纵然/哪怕/就算/尽管/万一”与合法“当”子句；新增 `_is_conditional_claim`（分句作用域）、`_is_causal_lack_of_evidence`（未返回/提供证据 + 因果连接词 + 同句未调用/未测量状态）、逐 occurrence `alias_after.finditer` 防止前条件句掩盖后独立虚假声明；指定 2 allow + 3 deny 全过，TruFor/PROBE 同类与多专家同句测试通过；测试文件 `tests/test_controller_objective_fix_14199_2a.py` 40 passed。
+* **模式审计/迁移**：只读比较 6 个目标文件与 §14.197/§14.198 记录；产出 `migration_inventory.csv/md`；确认 B1 deep prompt/local note/LAST CHECK/synthesis 与 candidate_policy 原常量替换不迁入。
+* **代码集成（提交 `dec42f37`）**：新增 `mllm/evidence_semantics.py`（fast 专属注入）；`mllm/legacy_fast_policy.py` 按 A1 更新 restore；`mllm/message_builder.py` fast A1 文案/尾规则/shared semantics，deep B0 全部原文与 synthesis 保留；`state_machine/evidence_tokenizer.py` fast A1 reading/PIM/TruFor/候选/artifact/键序，deep B0 保持原路径；`state_machine/candidate_policy.py` 新增 `_FAST` 文案、旧常量给 deep；`state_machine/controller.py` fast `_state_line`/`_fast_local_evidence_note`/fast candidate hint，deep `_deep_local_evidence_note`/LAST CHECK/local closing/state note/synthesis 保持 B0；新增 `tests/test_mode_integration_14199_2b.py` 6 tests；仅更新 3 个旧 fast 测试断言（hash/hint）并更新说明，deep 旧断言未弱化。
+* **离线验证**：`sft_data/controller_mode_integration_14199_2b_20261225/analysis_scripts/verify_mode_integration_14199_2b.py` 重建 560 历史会话消息并与历史版本比较：
+  - A1 fast：140/140 system（`bbe0e3e86fce3431`, 33167 chars）、initial 140/140、token 241/241、state 241/241、local hint 101/101 精确一致；
+  - B0 deep：140/140 system（`8270f418371e3fea`, 44569 chars）、initial 140/140、token 282/282、state 282/282、deep hint 146/146、synthesis system/context 140/140 精确一致；
+  - A0/B1 预期差异：A0 system 7d4b… token 131 reading/candidate note +98 score/artifact、state 270/270、hint 130/130 变化；B1 system 9f36… token 150/150、artifact 138、state 285/285、hint 150/150、synthesis system 0/132 匹配 B0、context 132/132；
+  - 同进程交替 280 token/280 prompt 迭代稳定、输入修改 0、fast/deep token 输出不同 280/280；状态提示交替稳定；无污染；
+  - 结案反馈盘点 `feedback_inventory.json`；§14.199.2a 预期校验码差异 A1 16 candidates/10 sessions、B0 21/14、全四臂 107（`validation_feedback_expected_diff.csv`）；B0/A1 反馈路径未因 §14.197 迁移变化，B1 改写未移植；
+  - 语言 allow/deny `language_boundary_checks.json` 全 pass；560 verdict-layer 回放（当前集成代码）仍 **521 pass→pass / 11 fail→pass / 6 fail→fail / 22 pass→fail**，一致性全 true，A0 137/3、A1 138/2、B0 135/5、B1 122/18；17 失败 last candidate pass 11/仍拒 6。
+* **测试**：目标集合 149 passed；全量 CPU-only `pytest -q` **2278 passed, 6 skipped, 2 warnings in 66.43s**（`regression_tests/full_pytest.log` + `full_pytest_summary.txt`）。
+* **产物**：`sft_data/controller_mode_integration_14199_2b_20261225/`（`REPORT_14199_2B.md`、`migration_inventory.*`、`mode_integration_summary.json`、`per_session_message_comparison.csv`、`mode_isolation_checks.json`、`language_boundary_checks.json`、`feedback_inventory.json`、`validation_feedback_expected_diff.csv`、`replay560_*`、`failure17_before_after.*`、`certainty_review.csv`、`fast_status_audit.csv`、`regression_tests/`、`analysis_scripts/`）；更新 `plan.md`/`KNOWN_ISSUES.md`/`CONTROLLER_AUDIT.md`。
+* **结论/停止点**：离线隔离与公共校验一致，具备进入 §14.199.2c 条件；未真实模型回归、F17-04 边界/语义歧义人工、B0 旧提示与文档/格式协议冲突留 §14.199.2c/§14.199.3；提交推送回执后停止在 §14.199.2b。

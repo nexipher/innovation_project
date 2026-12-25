@@ -12953,3 +12953,14 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
   4. 构建 140 图/560 会话同前缀消息重建与 prompt/token/hash 离线对照，验证 A1 与历史 A1 一致、B0 与历史 B0 一致、公共校验生效、同进程交替 fast/deep 无污染；修复非预期差异，记录预期工程差异。
   5. 专项+全量 pytest，更新 plan/KNOWN_ISSUES/CONTROLLER_AUDIT/claude_operation_log，原子提交并推送当前分支。
 - **约束**：本轮不重新运行 MLLM/专家/GPU，不开展 §14.199.2c，不合并 main，不改阈値/权重/预算/DEFAULT FIRST LOOK/LAST CHECK 配置，不修改历史评测数据/轨迹/缓存。
+
+#### §14.199.2b 实施与验证结果（2026-12-25）
+
+- **代码集成**：`mllm/evidence_semantics.py`（A1 fast 语义常量）；`mllm/legacy_fast_policy.py`（§14.197 fast prompt 恢复）；`mllm/message_builder.py`（fast 提示块/尾规则/共享语义仅 fast 追加；deep B0 原文与 synthesis 保持）；`state_machine/evidence_tokenizer.py`（fast 新 TruFor/PIM/候选/artifact 文案与键序；deep 保持 B0）；`state_machine/candidate_policy.py`（`_FAST` 文案，旧常量留给 deep）；`state_machine/controller.py`（fast `_state_line`/`_fast_local_evidence_note`/fast candidate hint；deep local note/LAST CHECK/state note/synthesis 保持 B0）；`state_machine/validation_pipeline.py` 语言边界补修（`当前`/`即使`/因果/多 occurrence）。
+- **迁移清单**：`sft_data/controller_mode_integration_14199_2b_20261225/migration_inventory.csv/md`，明确 fast 专属/deep 专属/共享/不迁入的 B1 deep 改动；集中模式选择在 prompt/tokenizer/controller 少量入口，未复制整套控制器，未改专家池/阈值/预算/FIRST LOOK/LAST CHECK 默认。
+- **离线对照（140图/560会话）**：A1 fast system 140/140（`bbe0e3e86fce3431`, 33167 chars）、initial 140/140、token 241/241、state 241/241、local hint 101/101 与 §14.198 A1 精确一致；B0 deep system 140/140（`8270f418371e3fea`, 44569 chars）、initial 140/140、token 282/282、state 282/282、deep hint 146/146、synthesis system/context 140/140 与 §14.196 B0 精确一致。A0/B1 对照差异为预期旧 fast/new deep 差异（A0 reading/candidate note 131 token 差异等；B1 reading/candidate note 150、artifact 138、synthesis system 0/132 匹配 B0、context 132/132）。
+- **隔离性**：同进程交替 280 token/280 prompt 次无污染（token 输出稳定 280/280、输入修改 0、fast/deep 输出差异 280/280、state line 交替稳定）；`mode_isolation_checks.json` 与 `tests/test_mode_integration_14199_2b.py` 6 tests 覆盖。
+- **语言补修/回放**：指定 2 allow + 3 deny 全通过；TruFor/PROBE 同类与多专家同句测试通过；560 回放仍 **521/11/6/22**（A0 137/3、A1 138/2、B0 135/5、B1 122/18），一致性全 true；17 失败 last candidate pass 11/仍拒 6。
+- **闭案反馈/遗留**：反馈盘点 `feedback_inventory.json`；§14.199.2a 预期校验码差异 A1 16 candidates/10 sessions、B0 21/14（全四臂 107 candidates，`validation_feedback_expected_diff.csv`）；LAST CHECK/结案反馈路径未因 §14.197 迁移改变，B1 改写未迁入。遗留：无真实模型回归、F17-04/语义歧义人工、B0 旧提示长文本与 `evidence_semantics` 文本“shared by fast and deep”仅 fast 注入的文档差异、A1/A0 格式重试协议冲突留 §14.199.2c。
+- **测试**：专项 `test_controller_objective_fix_14199_2a.py` 40 passed、`test_mode_integration_14199_2b.py` 6 passed、目标集合 149 passed；全量 CPU-only **2278 passed, 6 skipped**（`regression_tests/full_pytest.log` / `full_pytest_summary.txt`）。
+- **结论**：满足进入 §14.199.2c 的离线工程前提；本轮不开展 §14.199.2c、不合并 main、不重跑模型；后续 §14.199.3 真实回归/冻结。

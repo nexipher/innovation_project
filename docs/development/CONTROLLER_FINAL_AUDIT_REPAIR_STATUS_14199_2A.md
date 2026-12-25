@@ -21,3 +21,8 @@
 | 真实模型验证/最终冻结 | 未做/未合并 main | 留 §14.199.3；分支已推送，本轮停止在补修 |
 
 完整说明见 `sft_data/controller_objective_fix_14199_2a_20261225/REPORT_14199_2A.md`、`plan.md`、`KNOWN_ISSUES.md`、`CONTROLLER_AUDIT.md §22`。
+
+## §14.199.2b 补记（2026-12-25，基于 `e65f07a6`）
+
+- 已完成 A1 fast / B0 deep 离线集成与隔离验证：A1 fast system/token/state/hint 140/140 精确匹配 §14.198 A1；B0 deep system/token/state/hint/synthesis 140/140 精确匹配 §14.196 B0；同进程交替 280 token/280 prompt 无污染；语言边界补修指定 allow/deny 全过，560 回放保持 521/11/6/22；专项 40+6 passed、全量 2278 passed/6 skipped。
+- 未运行模型/专家/GPU，未合并 main，未开展 §14.199.2c；遗留 F17-04/语义歧义人工、B0 旧提示长文本/文档措辞与格式重试协议留后续；详见 `sft_data/controller_mode_integration_14199_2b_20261225/REPORT_14199_2B.md`。
