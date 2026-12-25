@@ -13066,3 +13066,20 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **980会话离线回放**（`analysis/replay_validation_14199_5_*`）：560历史(A0/A1/B0/B1)+280 §14.199.3(A2/B2)+140 A3=980；7臂×140图；980 trace路径/id/SHA256 唯一，7臂归一化图像集合相同（140图；历史/新路径仅1条Columbia规范化差异）；无模型/专家/GPU重跑，候选裁决修改前后一致（verdict_mismatch=0）。1987裁决轮：unchanged 1972、**issues→pass 8**（e110×3、ba073×2、f71f×1、0814×1、9e3ab×1，均真实正确放行）、**pass→issues 4**（1ea2历史A1、1ea2 A2、63067 A2、canong3-spliced A2；均真实测量范围不符，准确指出候选/实测值，非新增误拒）、**changed_same_status 3**（B0 columbia、B1 2c17、B2 d721；移除虚假附加finding，真实缺陷保留）；**错误放行0、新增误拒0**。会话：unchanged 968、issues→pass 2（A3 e110/ba073）、pass→issues 4、earlier_round_changed_final_same 6。回放过程中曾发现并修复潜在新误拒0857/f05f及历史面积误拒9e3ab后再定稿。历史F17 **17/17** 与§14.199.2c预期一致（11pass/6issues，old==new）；NSF-02/03全臂old==new且A2全pass；§14.199.4此前14轮issues→pass **14/14**仍pass。
 - **剩余与定版结论**：e110/ba073已解决；CG-01/BG-01与PIM自主复核0次、文档/人脸能力、强局部采纳不稳定、B2历史91/136低于B0 94、260/2000/SFT未开展为保留/后续项；A3 merged_valid136仍 **95/136（69.85%，raw95）**，低于A1/A0 98三题、orig60 50 vs 52/53、cross80 45 vs 46、弃权6（5模型判断+1合理证据不足），本轮未重跑模型，正式统计不变。**不建议将A3快判+B2深判合并main冻结正式Base；本轮不合并main，提交推送当前分支后停止等待审核。**
 
+
+### §14.199.6 BG-01 预算状态修复与260图正式评测数据准备（2026-12-25，基于 `a56fa5bb`，分支 `codex/controller-objective-validation-fix`）
+
+- **目标**：修复 §14.199.5 BG-01（工具调用后状态提示中的专家剩余预算滞后1次，实际计数已更新但模型可见状态仍用调用前 tracker execution_context），统一核对预算/权限状态更新时间与语义；核对并标准化 `/root/autodl-tmp/innovation_project/dataset/eval260.zip`（SHA-256 `a357889ddee7022c451dcc0f920e8b2191cc35cde385814711a5aed8380d664b`，112689831 bytes），按 §14.173 统一上限从原始来源重新生成41张超限图，保留其余219张原始字节；建立 `dataset/eval260_standardized/`、离线验收、来源/哈希/近重复隔离检查和41图审核页。
+- **严格边界**：不调整 CG-01，不改变 A3 快判/B2 深判鉴伪策略、专家调用权限、阈值、预算上限、输出协议、模型提示词；不启动 MLLM/专家推理、260图评测、2000图评测或 SFT；不合并 main；原始 `eval260.zip`、解压原图及大型审核产物留云端不提交 Git；不自行更换样本、不使用二次压缩或擅自替换来源。
+- **BG-01 核定与修复计划**：
+  1. 核对 `_update_tracker_context()` / `expert_call_count` 更新 / `InvestigationTracker.execution_context` / `_state_note()` / LAST CHECK、客观校验、结案反馈中的预算展示与判定；确认 §14.199.5 6条快判弃权轨迹中工具调用后状态提示使用调用前快照（5条 PROBE-only 显示5/5实际4/5；916051 显示4/5实际3/5）。
+  2. 最小修复：每次专家调用（成功/失败）计数更新及重复跳过/未执行路径后，在向 MLLM 投递状态提示/后续反馈前刷新 tracker 的 execution_context（复用 `_update_tracker_context` 或等价既有状态更新函数，不另建预算计算逻辑）；统一 `expert_calls_used/remaining`、`model_turns_remaining`、`tools_allowed`、`allowed_actions` 的更新时间与语义；预算耗尽时状态提示不得宣称可调用专家；不改变原有计费方式（重复跳过不扣费、失败按现有规则、未执行不扣费等）。
+  3. 新增针对性测试：首次调用、连续调用、最后一次可用调用、失败、重复跳过、预算耗尽，以及 fast/deep 两模式；运行专项+全量 CPU pytest。
+  4. 用已有历史轨迹（重点 §14.199.5 6条快判弃权样本）做离线验证，逐轮展示修复前后实际预算与模型可见预算变化；不重跑模型。
+- **260图数据核对与标准化计划**：
+  1. 校验 `eval260.zip` SHA-256/ZIP 完整性；解压到 `dataset/eval260/` 保留原始压缩包与原解压数据；核对260图/130掩码/260唯一 sample_id、`inputs.json` 与 `offline/truth.json` 一一对应、图片/掩码 SHA/尺寸、13批×20、正式250+CORD10、组别 R70/G50/T80/E50。
+  2. 核对 §14.173 统一预处理口径：长边≤2048、总像素≤2359296、等比缩小不裁剪不拉伸、原图 LANCZOS、掩码最近邻、JPEG q95/subsampling=2；扫描260张确认41张超限（FFHQ-FM-GAN 20、AIForge-Doc-v2 10、MNW 8、CORD 2、FFHQ-FM-Diffusion 1）。
+  3. 通过 truth 的 dataset/source_id/source_file 回溯云端原始来源（FFHQ-FM zip、AIForge zip、MNW 原图、CORD parquet 等），核实身份/方向/编辑区域；从原始文件读取、缩放后一次 JPEG-q95 编码；掩码同步最近邻几何变换并验证对齐；保留原 sample_id、真值、来源、分组、批次和顺序，重算图片/掩码 SHA-256；其余219张及掩码保持原始字节不变；任何无法找到来源的样本如实列出，不二次压缩/不替换。
+  4. 输出 `dataset/eval260_standardized/`：`images/`、`masks/`、`inputs.json`（无真值/数据集/标签泄露）、`offline/truth.json`、`preprocessing_manifest.csv`、`validation_report.json`、`README.md`；逐图记录来源、原始尺寸、缩放比例、最终尺寸、处理方式与前后哈希；核对全部上限/可读性/掩码非空对齐/标签批次顺序不变。
+  5. 原60图、历史200图、跨域80图及已知SFT训练样本做来源重叠、哈希重复和可识别近重复检查，分别报告，不自行换样；为41张重生成图生成简洁审核页（前后缩略图、尺寸、掩码叠加）。
+- **交付**：新增测试、脚本、分析/验收产物、审核页与隔离报告；运行相关测试与全量 CPU pytest；更新 `plan.md`/`KNOWN_ISSUES.md`/`CONTROLLER_AUDIT.md`/`claude_operation_log.md`；提交并推送当前分支（仅代码/脚本/文档/小型验收清单入 Git，原始数据/压缩包/大型审核资产留云端）；完成后停止等待审核。
