@@ -4030,3 +4030,10 @@
 * **测试**：全量 CPU-only `pytest -q` **2309 passed, 6 skipped, 2 warnings in 68.38s**（`analysis/full_pytest_14199_4.log`）；工作台Node validator pass；新增测试含NSF正反例/候选强度/专家归属/低PROBE方向/合并提示/统一协议。
 * **报告/文档**：写 `REPORT_14199_4.md`（含7问明确回答、全部关键表、逐图改对改错、8退化+2误拒、成本/回放/隔离/工作台与残余边界）；更新 `plan.md`、`KNOWN_ISSUES.md`、`CONTROLLER_AUDIT.md` 与本日志。
 * **结论/停止点**：A3 明显优于A2（merged formal+2、跨域+5、高TruFor同18 11→14、成本更低、NSF两处误拒真实修复、format/速度优势保留），但仍低于A1/A0 merged 98（raw102/98）3题、原60 -3、弃权6、存在旧负向声明误报e110、PIM自主复核0次、部分强局部证据仍被否定。**建议A3作为A2直接后续fast候选，不本轮无条件替代A1与B2冻结正式Base；不合并main、不重跑深判、不开展260/2000/SFT；严格停止在§14.199.4等待审核。**
+
+### [2026-12-25T21:13:00+0800] - §14.199.4 提交、推送与停止点
+
+* **提交**：`76821e53`（plan §14.199.4 + NSF-02/03 ledger修复 + 4项正反例测试）；`8ccbfa58`（快判证据采纳/PIM复核语义、候选强度、提示/控制器/测试整理）；`ed9fd818`（离线验证/成本/A3 Stage0）；`0ab37c0d`（Stage1 orig60 A3）；`955cda1a`（Stage2 cross80 A3）；`131fc82b`（Stage3 全量分析/工作台/报告/docs）；本回执追加后形成最终 receipt 提交。
+* **推送**：`git -c http.version=HTTP/1.1 -c http.curloptResolve=github.com:443:20.27.177.113 push origin codex/controller-objective-validation-fix` 成功（`955cda1a..131fc82b`，先后推送 `ed9fd818`、`0ab37c0d`、`955cda1a`、`131fc82b`）；远端回读 `131fc82bc2fe1c00756bedd4233822b5e50f897a` 与本地一致；未创建 PR、未合并 main、未强推、未改历史分支/tag/主工作区保护分支；`dataset/pilot50` 与 `sft_data/pilot50_cross_domain_14171_20261222/pilot50_cross_domain_14171_20261222` 保持未跟踪原状。
+* **验证摘要**：NSF-02/03原始输出与正反例通过；840会话回放 issues→pass 14/pass→issues 0/错误放行0；deep隔离294证据/294状态/157局部提示 old==new==stored；fast prompt 34,191→25,223 chars；A3完整140会话0推理失败，Stage1 50/60 + Stage2 45/76 = merged_valid136 **95/136（69.85%，raw95）** vs A2 93/A1 98/A0 98；Real FP2、Fake正确50/87、弃权6、系统失败1；valid136格式重试0、all140仅CORD1次重复重试；平均耗时valid136 78.97s vs A2 94.82s；高TruFor同18 14/18 vs A2 11/A1 14/A0 15；上轮8退化改对4；PIM调用0；正式系统失败e110（旧有负向声明误报）+CORD ba073；全量CPU-only pytest **2309 passed,6 skipped,2 warnings,68.38s**；工作台Node validator pass（140卡/624资产0缺失/981模型可见证据包）。
+* **停止点/建议**：A3明显优于A2，建议作为A2的直接后续fast候选；但仍低于A1/A0 merged 3题、原60 -3、弃权6、e110旧边界误报、PIM自主复核0次、部分强局部证据仍被否定，**不本轮无条件替代A1与B2冻结正式Base，不合并main、不重跑深判、不开展260/2000/SFT；严格停止在§14.199.4等待审核**。
