@@ -417,3 +417,181 @@ class TestCertaintyAndPathStatus:
         row = project_prediction(rec, tr)
         assert row["raw_local"] is None and row["valid_local"] is None
         assert row["local_applicable"] is False
+
+
+class TestUncalledNegativeResultContext:
+    ALLOW_PIM = [
+        "PIM 未调用，因此没有来自 PIM 的证据。",
+        "如果 PIM 未发现异常，也不能否定 TruFor。",
+        "PIM 未发现异常时，不能否定 TruFor。",
+        "PIM 尚未调用。按规则，PIM 未在原请求区域复现异常时，不可直接否定 TruFor。",
+        "PIM 未返回任何证据，因为没有调用。",
+        "PIM 尚未测量，但根据规则，PIM 未在原请求区域复现异常，不能直接否定 TruFor 的独立证据。",
+        "PIM 尚未测量，但根据规则，PIM 未在原请求区域复现异常，仅表示缺少第二位专家的同区支持，不能据此否定 TruFor 的独立证据。",
+        "本会话中，PIM 未被调用，但根据系统提示，PIM 未在原请求区域复现异常，仅表示缺少第二位专家的同区支持，不能据此否定 TruFor 的独立证据。",
+    ]
+    DENY_PIM = [
+        "PIM 未发现异常。",
+        "PIM 未在原请求区域复现异常。",
+        "当前无法确认局部篡改，PIM 未发现异常。",
+        "PIM 响应较低，因此不支持局部编辑。",
+        "PIM 尚未测量，但 TruFor 的高响应区域已足够支持局部 Tampered，且 PIM 未在原请求区域复现异常，不影响 TruFor 的独立证据。",
+        "PIM 未在原请求区域复现异常，但 PIM 未测量，因此不能据此否定 TruFor 的独立证据。",
+        "虽然 PIM 未在该区域复现异常，但根据规则，PIM 的缺失不构成对 TruFor 独立证据的否定。",
+    ]
+
+    def test_pim_allowed_and_denied_phrases(self):
+        snap = _tracker(measured=("probe", "trufor"))
+        for text in self.ALLOW_PIM:
+            fs = validate_measurement_state(
+                text, {"verdict": "Real", "report": text}, snap,
+                capabilities=REGISTRY, tool_names=TOOL_NAMES,
+                served_sources=list(SERVED.values()), request_mode="deep")
+            assert not any(f["code"] == "unmeasured_tool_claimed_negative_result"
+                           for f in fs), text
+        for text in self.DENY_PIM:
+            fs = validate_measurement_state(
+                text, {"verdict": "Real", "report": text}, snap,
+                capabilities=REGISTRY, tool_names=TOOL_NAMES,
+                served_sources=list(SERVED.values()), request_mode="deep")
+            assert any(f["code"] == "unmeasured_tool_claimed_negative_result"
+                       for f in fs), text
+
+    @pytest.mark.parametrize("uncalled,measured,alias,other", [
+        ("trufor", ("probe", "pim"), "TruFor", "PIM"),
+        ("probe", ("trufor", "pim"), "PROBE", "局部"),
+    ])
+    def test_other_experts_same_context(self, uncalled, measured, alias, other):
+        snap = _tracker(measured=measured)
+        allow = [
+            f"{alias} 未调用，因此没有来自 {alias} 的证据。",
+            f"如果 {alias} 未发现异常，也不能否定 {other}。",
+            f"{alias} 未发现异常时，不能否定 {other}。",
+            f"{alias} 未返回任何证据，因为没有调用。",
+        ]
+        deny = [
+            f"{alias} 未发现异常。",
+            f"当前无法确认结论，{alias} 未发现异常。",
+            f"{alias} 响应较低，因此不支持结论。",
+        ]
+        for text in allow:
+            fs = validate_measurement_state(
+                text, {"verdict": "Real", "report": text}, snap,
+                capabilities=REGISTRY, tool_names=TOOL_NAMES,
+                served_sources=list(SERVED.values()), request_mode="deep")
+            assert not any(f["code"] == "unmeasured_tool_claimed_negative_result"
+                           for f in fs), text
+        for text in deny:
+            fs = validate_measurement_state(
+                text, {"verdict": "Real", "report": text}, snap,
+                capabilities=REGISTRY, tool_names=TOOL_NAMES,
+                served_sources=list(SERVED.values()), request_mode="deep")
+            assert any(f["code"] == "unmeasured_tool_claimed_negative_result"
+                       for f in fs), text
+
+
+class TestCrossExpertAnaphoraAndFieldRoles:
+    def _pim_and_trufor_tokens(self, pim_c4=0.587, tru_c1=0.848,
+                               tru_c2=0.596):
+        tr = {
+            "source": SERVED["trufor"], "call_id": "trufor",
+            "evidence_id": "E-trufor", "status": "measured",
+            "capability": "local_manipulation", "raw_metric": 0.9146,
+            "candidate_regions": [
+                {"candidate_id": "c1", "bbox_normalized_1000": [802, 68, 829, 893],
+                 "mean_response": tru_c1, "reliability": 0.593,
+                 "sources": ["trufor"],
+                 "per_source": {"trufor": {"mean_response": tru_c1,
+                                            "reliability": 0.593}}},
+                {"candidate_id": "c2", "bbox_normalized_1000": [10, 10, 30, 30],
+                 "mean_response": tru_c2, "reliability": 0.5,
+                 "sources": ["trufor"],
+                 "per_source": {"trufor": {"mean_response": tru_c2,
+                                            "reliability": 0.5}}},
+            ],
+        }
+        pim = {
+            "source": SERVED["pim"], "call_id": "pim", "evidence_id": "E-pim",
+            "status": "measured", "capability": "local_manipulation",
+            "raw_metric": 0.587,
+            "candidate_regions": [{
+                "candidate_id": "c4", "bbox_normalized_1000": [647, 481, 872, 882],
+                "mean_response": pim_c4, "sources": ["pim"],
+                "per_source": {"pim": {"mean_response": pim_c4}},
+            }],
+        }
+        return [tr, pim]
+
+    def test_f17_09_pronoun_resolves_without_misattribution(self):
+        led = _ledger(self._pim_and_trufor_tokens())
+        sentence = (
+            "PIM 主候选 c4（[647,481,872,882]）与 TruFor c1 存在部分交叠"
+            "（partial_overlap），其响应 0.587（中等），与 TruFor c1 重合。")
+        fs = led.findings(sentence)
+        assert not any(f.get("severity") == "defect" for f in fs), fs
+
+    def test_explicit_wrong_cross_expert_reference_still_rejected(self):
+        led = _ledger(self._pim_and_trufor_tokens())
+        fs = led.findings("TruFor c1 响应为 0.587。")
+        assert any(f.get("kind") == "misattributed_value" and f.get("value") == 0.587
+                   for f in fs), fs
+
+    def test_true_ambiguous_pronoun_records_audit_not_defect(self):
+        # Both experts/candidates carry the same value .587: attribution is
+        # genuinely ambiguous, so it must be accepted with a candidate-level
+        # audit instead of a defect.
+        led = _ledger(self._pim_and_trufor_tokens(pim_c4=0.587, tru_c1=0.587))
+        sentence = (
+            "PIM 主候选 c4（[647,481,872,882]）与 TruFor c1 存在部分交叠，"
+            "其响应 0.587（中等）。")
+        fs = led.findings(sentence)
+        assert not any(f.get("severity") == "defect" for f in fs), fs
+        assert any(f.get("kind") == "ambiguous_attribution"
+                   and f.get("severity") == "candidate" for f in fs), fs
+
+    def test_f17_07_reliability_and_area_field_roles(self):
+        token = _token_with_candidates({
+            "c1": {"response": 0.800, "reliability": 0.18, "area": 0.002334},
+            "c2": {"response": 0.872, "reliability": 0.16, "area": 0.000565},
+            "c3": {"response": 0.779, "reliability": 0.09, "area": 0.000260},
+        })
+        led = _ledger([token])
+        sentence = (
+            "其候选区域 c1、c2、c3 响应虽高（mean_response > 0.77），"
+            "但可靠性极低（<0.2），且响应区域极小（面积分数 <0.002）。")
+        fs = led.findings(sentence)
+        # Reliability <0.2 is a true descriptive inequality; >0.77 is true;
+        # only area_fraction <0.002 fails, and the feedback points to that
+        # field/candidates/actual values.
+        assert not any(f.get("kind") == "unsupported_rule_threshold" for f in fs), fs
+        area = [f for f in fs if f.get("kind") == "fabricated_value"]
+        assert area, fs
+        assert area[0].get("field") == "area_fraction"
+        assert "c1" in area[0].get("why") and "0.002334" in area[0].get("why")
+        assert "c2" in area[0].get("why") and "c3" in area[0].get("why")
+        # No score-role finding for the area clause.
+        assert not any("score" in str(f.get("field") or "") for f in fs)
+
+    def test_f17_07_validation_feedback_points_to_field_candidates_values(self):
+        token = _token_with_candidates({
+            "c1": {"response": 0.800, "reliability": 0.18, "area": 0.002334},
+            "c2": {"response": 0.872, "reliability": 0.16, "area": 0.000565},
+            "c3": {"response": 0.779, "reliability": 0.09, "area": 0.000260},
+        })
+        led = _ledger([token])
+        sentence = ("其候选区域 c1、c2、c3 响应虽高（mean_response > 0.77），"
+                    "但可靠性极低（<0.2），且响应区域极小（面积分数 <0.002）。")
+        fs = led.findings(sentence)
+        res = evaluate_objective_facts(
+            sentence, {"verdict": "Real", "report": sentence},
+            _tracker(measured=("trufor",)), [token],
+            capabilities=REGISTRY, tool_names=TOOL_NAMES,
+            served_sources=list(SERVED.values()), request_mode="deep",
+            has_local_capability=True, ledger=led, ledger_findings=fs)
+        defects = [d for d in res["defects"] if d["code"] == "fabricated_value"
+                   and (d.get("details") or {}).get("finding", {}).get("field")
+                   == "area_fraction"]
+        assert defects, res["defects"]
+        fb = defects[0]["feedback"]
+        for text in ("area_fraction", "c1", "0.002334", "c2", "c3"):
+            assert text in fb, fb

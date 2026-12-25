@@ -369,6 +369,45 @@ def main():
                 changed_rows.append(row)
             if first_div:
                 changed_rows.append({**row, "change_category": "path_divergence:" + category})
+    # All statistics are derived from per-session rows and checked for
+    # total/arm/category/subset consistency.
+    cat_from_sessions = Counter(r["change_category"] for r in session_rows)
+    arm_cat = defaultdict(Counter)
+    for r in session_rows:
+        arm_cat[r["arm"]][r["change_category"]] += 1
+    subset_cat = defaultdict(Counter)
+    subset_group = {}
+    for r in session_rows:
+        label = r["source_label"] or ""
+        grp = ("orig60" if ("orig" in label or "remaining44" in label) else
+               "cross80" if any(k in label for k in
+                                ("cross", "eval30", "pilot50", "A1Fix60 cross80"))
+               else "other")
+        subset_group[r["sample_id"]] = grp
+        subset_cat[grp][r["change_category"]] += 1
+    arm_totals = Counter(r["arm"] for r in session_rows)
+    total = len(session_rows)
+    consistency = {
+        "total_sessions": total,
+        "total_expected": 560,
+        "total_ok": total == 560,
+        "arm_totals": dict(sorted(arm_totals.items())),
+        "arm_totals_ok": all(arm_totals.get(a, 0) == 140 for a in ARMS),
+        "category_sum": sum(cat_from_sessions.values()),
+        "category_sum_ok": sum(cat_from_sessions.values()) == total,
+        "by_arm_category_sums": {
+            a: sum(arm_cat[a].values()) for a in ARMS},
+        "by_arm_category_sums_ok": all(
+            sum(arm_cat[a].values()) == arm_totals.get(a, 0) for a in ARMS),
+        "subset_totals": {k: sum(v.values()) for k, v in subset_cat.items()},
+        "subset_sum_ok": sum(
+            sum(v.values()) for v in subset_cat.values()) == total,
+        "by_subset_category": {
+            k: dict(sorted(v.items())) for k, v in sorted(subset_cat.items())},
+    }
+    assert consistency["total_ok"] and consistency["arm_totals_ok"]
+    assert consistency["category_sum_ok"] and consistency["by_arm_category_sums_ok"]
+    assert consistency["subset_sum_ok"]
     # write 560 outputs
     wcsv(OUT / "replay560_manifest.csv", manifest_rows)
     wcsv(OUT / "replay560_per_session.csv", session_rows)
@@ -379,21 +418,18 @@ def main():
     jwrite(OUT / "replay560_summary.json", {
         "schema": "replay560_summary/1",
         "replay_kind": "verdict-layer objective validation offline replay; no controller/model rerun",
-        "n_sessions": len(session_rows),
+        "n_sessions": total,
         "n_verdicts": len(verdict_rows),
-        "categories": dict(summary_counter),
-        "by_arm": {arm: dict(by_arm[arm]) for arm in ARMS},
-        "by_subset_group": dict(Counter(
-            ("orig60" if ("orig" in (r["source_label"] or "")
-                          or "remaining44" in (r["source_label"] or "")) else
-             "cross80" if any(k in (r["source_label"] or "")
-                              for k in ("cross", "eval30", "pilot50", "A1Fix60 cross80"))
-             else "other")
-            for r in session_rows)),
+        "categories": dict(sorted(cat_from_sessions.items())),
+        "by_arm": {arm: dict(sorted(arm_cat[arm].items())) for arm in ARMS},
+        "arm_totals": dict(sorted(arm_totals.items())),
+        "by_subset_group": {
+            k: dict(sorted(v.items())) for k, v in sorted(subset_cat.items())},
+        "consistency_checks": consistency,
         "note": ("pass->pass/fail->pass/fail->fail/pass->fail are defined at the "
                  "verdict layer using the historical candidate outputs and the "
                  "verdict-turn visible evidence state; they are not formal model "
-                 "rerun scores."),
+                 "rerun scores. All counts are derived from replay560_per_session.csv."),
     })
     # failure17 before/after derived from failure case metadata + replay rows
     attr = json.loads((AUDIT / "analysis/failure17_primary_attribution.json").read_text())
@@ -410,11 +446,44 @@ def main():
         orig_before = list(last.get("before_codes") or [])
         after = list(last.get("after_codes") or [])
         all_after = sorted({c for v in verdicts for c in v["after_codes"]})
+        flags = copy.deepcopy(case["flags"])
+        if case["failure_id"] == "F17-04":
+            flags.update({
+                "false_reject_confirmed": False,
+                "true_model_error_in_rejected_output": True,
+                "manual_review_needed": True,
+                "v2_review_note": (
+                    "V1将近似界值列为控制器误拒；V2描述性不等式仍拒绝"
+                    "‘c1/c2响应>0.9’，因c2=0.898512不满足严格>0.9。"
+                    "拒绝依据为真实数值不精确，边界是否可接受近似仍需人工确认。"),
+            })
+        elif case["failure_id"] == "F17-07":
+            flags.update({
+                "false_reject_confirmed": False,
+                "true_model_error_in_rejected_output": True,
+                "manual_review_needed": False,
+                "v2_review_note": (
+                    "V1把可靠性<0.2误识别为规则阈值；V2字段角色修复后可靠性<0.2"
+                    "与mean_response>0.77均通过，仅剩面积分数<0.002错误"
+                    "（area_fraction: c1=0.002334, c2=0.000565, c3=0.00026），"
+                    "拒绝合理；feedback已指出正确字段、候选和实际值。"),
+            })
+        elif case["failure_id"] == "F17-13":
+            flags.update({
+                "false_reject_confirmed": True,
+                "true_model_error_in_rejected_output": False,
+                "manual_review_needed": False,
+                "v2_review_note": (
+                    "primary_evidence组合引用规范化通过；PIM句为‘PIM尚未测量，"
+                    "但根据共享规则，PIM未在原请求区域复现异常，不能直接否定"
+                    "TruFor的独立证据’，属明确条件规则复述（非既成测量声明），"
+                    "V2按完整上下文放行；report未出现PIM句。"),
+            })
         f17 = {
             "failure_id": case["failure_id"], "arm": arm, "sample_id": sid,
             "truth": case["truth"], "raw": case["raw"], "formal": case["formal"],
             "primary_category": case["primary_category"], "primary_name": case["primary_name"],
-            "flags": case["flags"],
+            "flags": flags,
             "before_codes": sorted(set(orig_before)),
             "after_codes": after,
             "all_candidates_after_codes": all_after,
@@ -428,8 +497,8 @@ def main():
             "raw_overall_correct": case["raw"].get("overall_correct"),
             "raw_local_correct": case["raw"].get("local_correct"),
             "requires_model_rerun": bool(
-                (case["flags"].get("manual_review_needed") or
-                 case["flags"].get("true_model_error_in_rejected_output")
+                (flags.get("manual_review_needed") or
+                 flags.get("true_model_error_in_rejected_output")
                  or not last.get("new_pass"))),
             "note": ("verdict-layer before/after using verdict-turn visible evidence; "
                      "after first divergence later trajectory is historical only"),

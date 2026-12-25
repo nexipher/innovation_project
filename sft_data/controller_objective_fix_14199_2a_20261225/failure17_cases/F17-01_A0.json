@@ -62,9 +62,11 @@
   "unsupported_rule_threshold"
  ],
  "after_codes": [
+  "fabricated_value",
   "unsupported_rule_threshold"
  ],
  "all_candidates_after_codes": [
+  "fabricated_value",
   "unsupported_rule_threshold"
  ],
  "last_candidate": "v2",
@@ -228,7 +230,7 @@
   {
    "code": "unsupported_rule_threshold",
    "message": "0.7 被写成强档/阈值规则，但当前专家/指标对应的规则定义不包含该值；请只引用当前规则的阈值，或改写为实际测量值/范围描述。",
-   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "feedback": "0.7 被写成强档/阈值规则，但当前专家/指标对应的规则定义不包含该值；请只引用当前规则的阈值，或改写为实际测量值/范围描述。。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
    "sentence": null,
    "why": null,
    "source": null,
@@ -240,6 +242,24 @@
      "value": 0.7,
      "sentence": "但未达到“足够强”的标准（如 >0.7）——此“0.7”为规则阈值",
      "why": "0.7 被写成强档/阈值规则，但当前专家/指标对应的规则定义不包含该值；请只引用当前规则的阈值，或改写为实际测量值/范围描述。"
+    }
+   }
+  },
+  {
+   "code": "fabricated_value",
+   "message": "句子给出的数值在本会话的任何 token 中都不存在",
+   "feedback": "句子给出的数值在本会话的任何 token 中都不存在。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
+   "sentence": null,
+   "why": null,
+   "source": null,
+   "value": null,
+   "details": {
+    "finding": {
+     "kind": "fabricated_value",
+     "severity": "defect",
+     "value": 0.8,
+     "sentence": "但当前专家返回的规则阈值不包含该值（可用规则阈值：0.2, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9）",
+     "why": "句子给出的数值在本会话的任何 token 中都不存在"
     }
    }
   }
@@ -258,5 +278,5 @@
   }
  ],
  "report": "整图AI生成倾向略高于阈值但未达强证据，且局部编辑未测，无法排除真实拍摄或局部篡改。",
- "note": "Before = original stored objective validation; after = fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score. After first path divergence, later historical trajectory is independent evidence only."
+ "note": "Before = original stored objective validation; after = V2 fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score."
 }

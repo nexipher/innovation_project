@@ -12,6 +12,7 @@ from pathlib import Path
 FIX = Path("/root/autodl-tmp/innovation_project_ctrl_obj_fix_14199_2a")
 MAIN = Path("/root/autodl-tmp/innovation_project")
 OUT = FIX / "sft_data/controller_objective_fix_14199_2a_20261225"
+V1DIR = OUT / "replay_versions/V1_c896c724"
 AUDIT = MAIN / "sft_data/controller_final_audit_14199_1_20261225"
 EXP = MAIN / "sft_data/trufor_full_regression_14198_20261224"
 REVIEW = OUT / "review"
@@ -43,11 +44,16 @@ def main():
     f17 = json.loads((OUT / "failure17_before_after.json").read_text())["cases"]
     f17_by = {(c["arm"], c["sample_id"]): c for c in f17.values()}
     review = { (r["arm"], r["sample_id"]): r for r in csv.DictReader(open(OUT / "new_rejections_review.csv"))}
-    # include all F17 + all pass->fail
+    released = { (r["arm"], r["sample_id"]): r for r in csv.DictReader(open(OUT / "released_false_rejections.csv"))}
+    v1_review = { (r["arm"], r["sample_id"]): r for r in csv.DictReader(open(V1DIR / "new_rejections_review.csv"))}
+    # include all F17 + all current pass->fail + the six V1-pass->fail/V2-released rule restatements
     keys = [(c["arm"], c["sample_id"]) for c in f17.values()]
     for r in rows:
         if r["change_category"] == "pass->fail" and (r["arm"], r["sample_id"]) not in keys:
             keys.append((r["arm"], r["sample_id"]))
+    for k in released:
+        if k not in keys:
+            keys.append(k)
     cases = []
     copied = 0; missing_assets = []
     for arm, sid in keys:
@@ -85,11 +91,39 @@ def main():
                     break
         if not asset_names:
             missing_assets.append(sid)
-        repair_type = (
-            "F17系统失败" if f and f.get("session_change_category") != "fail->pass"
-            else "F17误拒消除" if f else
-            "certainty旧漏洞" if "certainty_invalid" in (rr.get("new_defect_codes") or "") else
-            "未调用工具负向声明漏检")
+        rev = review.get((arm, sid), {})
+        rel = released.get((arm, sid), {})
+        if f:
+            repair_type = ("F17误拒消除"
+                           if f.get("session_change_category") == "fail->pass"
+                           else "F17系统失败")
+        elif rel:
+            repair_type = "规则复述误拒（V2已放行）"
+        elif "certainty_invalid" in (rr.get("new_defect_codes") or ""):
+            repair_type = "certainty旧漏洞"
+        elif (rev.get("review_category") == "语义歧义"):
+            repair_type = "未调用工具负向声明（语义歧义）"
+        else:
+            repair_type = "未调用工具负向声明漏检"
+        if f:
+            manual_review = bool((f.get("flags") or {}).get("manual_review_needed"))
+            false_reject = bool((f.get("flags") or {}).get("false_reject_confirmed"))
+            review_note = (f.get("flags") or {}).get("v2_review_note") or ""
+        elif rel:
+            manual_review = rel.get("manual_review_needed") == "True"
+            false_reject = True
+            review_note = rel.get("reason", "")
+        else:
+            manual_review = rev.get("manual_review_needed") == "True"
+            false_reject = False  # ambiguous/uncertain is not a confirmed false reject
+            review_note = rev.get("reason", "")
+        after_codes = (f["after_codes"] if f else
+                       [] if rel else
+                       sorted({x for x in (rr.get("new_defect_codes") or "").split(";") if x}))
+        before_codes = (f["before_codes"] if f else
+                        (["unmeasured_tool_claimed_negative_result"] if rel else []))
+        requires_rerun = (f.get("requires_model_rerun") if f else
+                          (rel.get("requires_model_correction_or_rerun") == "True" if rel else True))
         cases.append({
             "id": (f["failure_id"] if f else ("PF-" + arm + "-" + sid)),
             "arm": arm, "mode": rp.MODE[arm], "sample_id": sid,
@@ -99,20 +133,24 @@ def main():
             "original_verdict": fv.get("verdict"), "original_local": fv.get("local_manipulation"),
             "original_formal_status": rr.get("original_formal_status"),
             "original_adopted_candidate": adopted_id,
-            "before_codes": (f["before_codes"] if f else []),
-            "after_codes": (f["after_codes"] if f else sorted({x for x in (rr.get("new_defect_codes") or "").split(";") if x})),
-            "change_category": rr.get("change_category"),
+            "before_codes": before_codes,
+            "after_codes": after_codes,
+            "change_category": ("pass->pass (V1 pass->fail)"
+                                if rel else rr.get("change_category")),
             "primary_category": (f.get("primary_category") if f else ""),
             "primary_name": (f.get("primary_name") if f else repair_type),
             "flags": (f.get("flags") if f else {}),
             "repair_type": repair_type,
-            "manual_review": bool((f or {}).get("flags", {}).get("manual_review_needed")),
-            "false_reject": bool((f or {}).get("flags", {}).get("false_reject_confirmed")),
+            "review_category": (rev.get("review_category") or
+                                (rel.get("review_category") if rel else "")),
+            "false_reject": false_reject,
+            "manual_review": manual_review,
             "raw_overall_correct": (f.get("raw_overall_correct") if f else (pi.get("raw_overall") == pi.get("truth_overall"))),
             "raw_local_correct": (f.get("raw_local_correct") if f else (pi.get("raw_local") == pi.get("truth_local") if pi.get("mode") == "deep" else "N/A")),
-            "requires_model_rerun": (f.get("requires_model_rerun") if f else True),
+            "requires_model_rerun": requires_rerun,
             "first_path_divergence": (f.get("first_path_divergence_candidate") if f else ""),
-            "old_findings": (f.get("classification") if f else None),
+            "old_findings": (f.get("classification") if f else
+                             ((v1_review.get((arm, sid), {}) or {}).get("classification") if rel else None)),
             "new_findings": ds,
             "raw_output": raw,
             "report": (cand.get("parsed_verdict") or {}).get("report") or "",
@@ -131,7 +169,9 @@ def main():
                 } for c in (t.get("candidate_regions") or []) if isinstance(c, dict)],
             } for t in vis],
             "assets_dir": asset_rel, "asset_names": asset_names,
-            "review_note": (review.get((arm, sid), {}) or {}).get("reason", ""),
+            "review_note": review_note,
+            "false_reject_review": (rel.get("false_reject") if rel else
+                                    (rev.get("false_reject") if rev else "")),
         })
     counts = {
         "total": len(cases), "by_arm": dict(Counter(c["arm"] for c in cases)),
@@ -142,8 +182,9 @@ def main():
     }
     data = {"schema": "workbench_14199_2a/1",
             "title": "§14.199.2a 控制器客观校验修复前后审核工作台",
-            "note": ("17 个 §14.198 正式系统失败全部保留，并加入所有 pass→fail 复核案例"
-                     "（6 certainty 旧漏洞 + 22 未调用工具负向声明漏检）。"
+            "note": ("V2 补修：45 卡 = 17 个 §14.198 正式系统失败（11 误拒消除 + 6 仍失败）"
+                     "+ V2 当前 22 条 pass→fail（6 certainty 旧漏洞 + 15 未调用工具真实错误"
+                     " + 1 语义歧义待人工）+ 6 条 V1 误拒/V2 已放行的条件规则复述。"
                      "所有 after 结果为离线 verdict-layer 校验，不是重新运行模型的正式成绩；"
                      "图片为 §14.198 共享审核资产，实际调用状态以证据链/timeline 为准。"),
             "counts": counts, "cases": cases}
@@ -210,11 +251,12 @@ pre{white-space:pre-wrap;word-break:break-word;font:11px/1.38 ui-monospace,Menlo
   if(x.change_category)b+=badge(x.change_category);
   var sum='<summary>'+b+'<span>'+esc(x.sample_id)+'</span><span class="meta">truth '+esc(x.truth_overall)+'/'+esc(x.truth_local)+' · raw '+esc(x.original_verdict)+'/'+esc(x.original_local)+' · old issues '+esc(x.before_codes.join(','))+' → new '+esc(x.after_codes.join(','))+'</span></summary>';
   var left='<div class="box"><h3>图像与专家证据（共享资产）</h3>'+imgs(x)+'<h3 style="margin-top:6px">当轮可见证据</h3>'+pre(x.evidence)+'</div>';
-  var right='<div class="box"><h3>修复前后对照 / 为什么接受、拒绝或继续纠正</h3>'+kv({'repair_type':x.repair_type,'primary':x.primary_category+' '+x.primary_name,'change':x.change_category,'before_codes':x.before_codes.join('; '),'after_codes':x.after_codes.join('; '),'raw_overall_correct':x.raw_overall_correct,'raw_local_correct':x.raw_local_correct,'requires_model_rerun':x.requires_model_rerun,'first_path_divergence':x.first_path_divergence})+
+  var right='<div class="box"><h3>修复前后对照 / 为什么接受、拒绝或继续纠正</h3>'+kv({'repair_type':x.repair_type,'review_category':x.review_category,'false_reject_review':x.false_reject_review,'primary':x.primary_category+' '+x.primary_name,'change':x.change_category,'before_codes':x.before_codes.join('; '),'after_codes':x.after_codes.join('; '),'raw_overall_correct':x.raw_overall_correct,'raw_local_correct':x.raw_local_correct,'requires_model_rerun':x.requires_model_rerun,'first_path_divergence':x.first_path_divergence})+
+   (x.review_note?'<div class="meta">review note</div>'+pre(x.review_note):'')+
    '<div class="meta">new findings (fixed validator)</div>'+pre(x.new_findings)+
    '<div class="meta">original model raw output (adopted candidate)</div>'+pre(x.raw_output)+
    '<div class="meta">report</div>'+pre(x.report)+'</div>';
-  var links='<div class="box links"><h3>记录与分析链接</h3><a href="../replay560_per_session.csv" target="_blank">replay560_per_session.csv</a><a href="../failure17_before_after.csv" target="_blank">failure17_before_after.csv</a><a href="../new_rejections_review.md" target="_blank">new_rejections_review.md</a><a href="../new_rejections_review.csv" target="_blank">new_rejections_review.csv</a><a href="../certainty_review.csv" target="_blank">certainty_review.csv</a><a href="../fast_status_audit.csv" target="_blank">fast_status_audit.csv</a></div>';
+  var links='<div class="box links"><h3>记录与分析链接</h3><a href="../replay560_per_session.csv" target="_blank">replay560_per_session.csv</a><a href="../failure17_before_after.csv" target="_blank">failure17_before_after.csv</a><a href="../new_rejections_review.md" target="_blank">new_rejections_review.md</a><a href="../new_rejections_review.csv" target="_blank">new_rejections_review.csv</a><a href="../original28_review.csv" target="_blank">original28_review.csv</a><a href="../released_false_rejections.csv" target="_blank">released_false_rejections.csv</a><a href="../three_version_comparison.md" target="_blank">three_version_comparison.md</a><a href="../certainty_review.csv" target="_blank">certainty_review.csv</a><a href="../fast_status_audit.csv" target="_blank">fast_status_audit.csv</a></div>';
   return '<details class="case" data-id="'+esc(x.id)+'" data-arm="'+esc(x.arm)+'">'+sum+'<div class="body"><div>'+left+links+'</div><div>'+right+'</div></div></details>';}
  var list=$('list');D.cases.forEach(function(x){list.insertAdjacentHTML('beforeend',caseHtml(x));});
  function apply(){var arm=$('f_arm').value,rep=$('f_repair').value,grp=$('f_group').value,fr=$('f_fr').value,man=$('f_man').value,raw=$('f_raw').value,rer=$('f_rerun').value,q=$('f_q').value.trim().toLowerCase();var n=0;

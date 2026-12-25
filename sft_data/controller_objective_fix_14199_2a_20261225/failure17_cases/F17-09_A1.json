@@ -60,16 +60,12 @@
  "before_codes": [
   "misattributed_value"
  ],
- "after_codes": [
-  "misattributed_value"
- ],
- "all_candidates_after_codes": [
-  "misattributed_value"
- ],
+ "after_codes": [],
+ "all_candidates_after_codes": [],
  "last_candidate": "v3",
- "session_change_category": "fail->fail",
- "first_path_divergence_candidate": "",
- "first_path_divergence_turn": "",
+ "session_change_category": "fail->pass",
+ "first_path_divergence_candidate": "v2",
+ "first_path_divergence_turn": 5,
  "requires_model_rerun": true,
  "old_findings": [
   {
@@ -104,29 +100,7 @@
    "code_ref": "utils/evidence_ledger.py:1929-2070 _numbers_in; 2072-2273 _check_number"
   }
  ],
- "new_findings": [
-  {
-   "code": "misattributed_value",
-   "message": "0.587 是 pim_expert 的 candidate_regions.c4.mean_response，不属于句子最近提到的专家",
-   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
-   "sentence": null,
-   "why": null,
-   "source": null,
-   "value": null,
-   "details": {
-    "finding": {
-     "kind": "misattributed_value",
-     "source": "pim_expert",
-     "field": "candidate_regions.c4.mean_response",
-     "severity": "defect",
-     "evidence_id": "E-0f52e59693",
-     "why": "0.587 是 pim_expert 的 candidate_regions.c4.mean_response，不属于句子最近提到的专家",
-     "value": 0.587,
-     "sentence": "其响应 0.587（中等）"
-    }
-   }
-  }
- ],
+ "new_findings": [],
  "raw_output": "<reasoning>\n整图来源 probe 得分 0.0055（低），支持真实拍摄；局部编辑检测 trufor 图级异常分数 0.9146（高），其主要候选 c1（[802,68,829,893]）区域响应 0.848（高）且可靠性 0.593（中等），覆盖收据底部文字区域，该区域在原图中为紫色打印文字，异常响应与文字内容高度重合。PIM 主候选 c4（[647,481,872,882]）与 TruFor c1 存在部分交叠（partial_overlap），其响应 0.587（中等），覆盖收据底部文字区域，与 TruFor c1 重合。根据 LOCAL EVIDENCE ADOPTION 规则，高响应区域与内容匹配且无自然结构解释（如纹理、边缘）可排除，该区域响应可支持局部编辑。整图来源 probe 低分（0.0055）支持真实拍摄，但局部编辑可能存在于打印文字区域。根据 FAST LOCAL EVIDENCE 规则，一个足够支持的局部证据可直接支持整体 Fake，但此处 probe 低分与局部高响应冲突，需判断是否足以改变总体结论。由于 probe 低分支持 Real，而局部高响应支持 Fake，证据冲突，无法确定最终结论。\n</reasoning>\n<verdict>\n{\"verdict\": \"Uncertain\", \"report\": \"整图来源检测支持真实拍摄，但局部编辑检测呈现高响应区域，证据冲突，无法确定最终结论。\"}\n</verdict>",
  "evidence_ids_visible": [
   "E-d94cd52632",
@@ -255,5 +229,5 @@
   }
  ],
  "report": "整图来源检测支持真实拍摄，但局部编辑检测呈现高响应区域，证据冲突，无法确定最终结论。",
- "note": "Before = original stored objective validation; after = fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score. After first path divergence, later historical trajectory is independent evidence only."
+ "note": "Before = original stored objective validation; after = V2 fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score."
 }

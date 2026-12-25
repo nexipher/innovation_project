@@ -26,12 +26,13 @@
  "primary_category": "F2",
  "primary_name": "控制器错误拒绝（近似界值误作归属/阈值）",
  "flags": {
-  "false_reject_confirmed": true,
-  "true_model_error_in_rejected_output": false,
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": true,
   "protocol_or_budget_issue": false,
   "manual_review_needed": true,
   "recoverability": "conditional",
-  "must_fix_before_freeze": "yes（近似描述不等式/阈值引用与精确测量值的边界；模型纠正后应精确书写report，控制器不应把描述性界值当规则阈值）"
+  "must_fix_before_freeze": "yes（近似描述不等式/阈值引用与精确测量值的边界；模型纠正后应精确书写report，控制器不应把描述性界值当规则阈值）",
+  "v2_review_note": "V1将近似界值列为控制器误拒；V2描述性不等式仍拒绝‘c1/c2响应>0.9’，因c2=0.898512不满足严格>0.9。拒绝依据为真实数值不精确，边界是否可接受近似仍需人工确认。"
  },
  "classification": {
   "failure_id": "F17-04",
@@ -128,8 +129,8 @@
  "new_findings": [
   {
    "code": "fabricated_value",
-   "message": "范围表述 response > 0.9 与实际投递测量不符（候选 c1,c2；实际值 [0.898512, 0.907309]）",
-   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "message": "范围表述 mean_response > 0.9 与实际投递测量不符（c1: 0.907309；c2: 0.898512）",
+   "feedback": "字段=mean_response；范围表述 mean_response > 0.9 与实际投递测量不符（c1: 0.907309；c2: 0.898512）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
    "sentence": null,
    "why": null,
    "source": null,
@@ -139,8 +140,9 @@
      "kind": "fabricated_value",
      "severity": "defect",
      "value": 0.9,
+     "field": "mean_response",
      "sentence": "\"report\": \"TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7）",
-     "why": "范围表述 response > 0.9 与实际投递测量不符（候选 c1,c2；实际值 [0.898512, 0.907309]）"
+     "why": "范围表述 mean_response > 0.9 与实际投递测量不符（c1: 0.907309；c2: 0.898512）"
     }
    }
   }
@@ -216,5 +218,5 @@
   }
  ],
  "report": "TruFor 检测到高响应局部编辑区域（c1/c2，响应>0.9，可靠性>0.7），支持图像存在局部编辑，整体判定为 Fake。",
- "note": "Before = original stored objective validation; after = fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score. After first path divergence, later historical trajectory is independent evidence only."
+ "note": "Before = original stored objective validation; after = V2 fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score."
 }

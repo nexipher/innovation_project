@@ -26,12 +26,13 @@
  "primary_category": "F2",
  "primary_name": "控制器错误拒绝（描述性不等式/合法PIM阈值误判）",
  "flags": {
-  "false_reject_confirmed": true,
-  "true_model_error_in_rejected_output": false,
+  "false_reject_confirmed": false,
+  "true_model_error_in_rejected_output": true,
   "protocol_or_budget_issue": false,
-  "manual_review_needed": true,
+  "manual_review_needed": false,
   "recoverability": "no_raw_wrong",
-  "must_fix_before_freeze": "yes（阈值作用域与描述性不等式识别系统性错误；同类出现在a913/3ec3/f05f）"
+  "must_fix_before_freeze": "yes（阈值作用域与描述性不等式识别系统性错误；同类出现在a913/3ec3/f05f）",
+  "v2_review_note": "V1把可靠性<0.2误识别为规则阈值；V2字段角色修复后可靠性<0.2与mean_response>0.77均通过，仅剩面积分数<0.002错误（area_fraction: c1=0.002334, c2=0.000565, c3=0.00026），拒绝合理；feedback已指出正确字段、候选和实际值。"
  },
  "classification": {
   "failure_id": "F17-07",
@@ -62,8 +63,7 @@
   "unsupported_rule_threshold"
  ],
  "after_codes": [
-  "fabricated_value",
-  "unsupported_rule_threshold"
+  "fabricated_value"
  ],
  "all_candidates_after_codes": [
   "fabricated_value",
@@ -153,27 +153,9 @@
  ],
  "new_findings": [
   {
-   "code": "unsupported_rule_threshold",
-   "message": "0.2 被写成强档/阈值规则，但当前专家/指标对应的规则定义不包含该值；请只引用当前规则的阈值，或改写为实际测量值/范围描述。",
-   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
-   "sentence": null,
-   "why": null,
-   "source": null,
-   "value": null,
-   "details": {
-    "finding": {
-     "kind": "unsupported_rule_threshold",
-     "severity": "defect",
-     "value": 0.2,
-     "sentence": "但可靠性极低（<0.2）",
-     "why": "0.2 被写成强档/阈值规则，但当前专家/指标对应的规则定义不包含该值；请只引用当前规则的阈值，或改写为实际测量值/范围描述。"
-    }
-   }
-  },
-  {
    "code": "fabricated_value",
-   "message": "范围表述 score < 0.002 与实际投递测量不符（候选 c1,c2,c3；实际值 [0.012574, 0.020737, 0.03867]）",
-   "feedback": "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；修正不一致的引用并保留真实测量值。",
+   "message": "范围表述 area_fraction < 0.002 与实际投递测量不符（c1: 0.002334；c2: 0.000565；c3: 0.00026）",
+   "feedback": "字段=area_fraction；范围表述 area_fraction < 0.002 与实际投递测量不符（c1: 0.002334；c2: 0.000565；c3: 0.00026）。请按该字段/候选/实际投递数值修正引用，保留真实测量值，不要改写测量结果。",
    "sentence": null,
    "why": null,
    "source": null,
@@ -183,8 +165,9 @@
      "kind": "fabricated_value",
      "severity": "defect",
      "value": 0.002,
+     "field": "area_fraction",
      "sentence": "且响应区域极小（面积分数 <0.002）",
-     "why": "范围表述 score < 0.002 与实际投递测量不符（候选 c1,c2,c3；实际值 [0.012574, 0.020737, 0.03867]）"
+     "why": "范围表述 area_fraction < 0.002 与实际投递测量不符（c1: 0.002334；c2: 0.000565；c3: 0.00026）"
     }
    }
   }
@@ -260,5 +243,5 @@
   }
  ],
  "report": "整图AI生成概率极低（0.05），局部编辑检测无显著异常（图级分数0.066），图像呈现为清晰打印文档，支持为真实拍摄。",
- "note": "Before = original stored objective validation; after = fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score. After first path divergence, later historical trajectory is independent evidence only."
+ "note": "Before = original stored objective validation; after = V2 fixed validator on the same candidate output and verdict-turn visible evidence. Offline verdict-layer result, not a new MLLM run / formal score."
 }
