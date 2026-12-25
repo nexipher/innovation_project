@@ -235,8 +235,8 @@ def test_unified_initial_user_message_mode_tasks_and_deep_A0_text():
     fast_sys = build_forensic_prompt(("probe", "trufor", "pim"),
                                      request_mode="fast")
     assert hashlib.sha256(deep_sys.encode()).hexdigest()[:16] == "21814714f746a70f"
-    # §14.199.2b: fast adopts §14.197 A1 prompt hash; deep stays B0 baseline.
-    assert hashlib.sha256(fast_sys.encode()).hexdigest()[:16] == "eca8554513fb3487"
+    # §14.199.4: fast prompt hash; deep stays B0 baseline byte-identical.
+    assert hashlib.sha256(fast_sys.encode()).hexdigest()[:16] == "de043e128315ba4f"
 
 
 def test_first_call_contains_exact_task_and_single_original_image(tmp_path):

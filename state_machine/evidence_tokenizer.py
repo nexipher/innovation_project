@@ -271,6 +271,52 @@ def local_candidate_pack(candidate: dict, current_expert: str) -> dict:
     return pack
 
 
+def fast_candidate_pack(candidate: dict, current_expert: str) -> dict:
+    """Compact fast-mode candidate view with precomputed strength fields.
+
+    Reuses ``local_candidate_pack`` / ``candidate_strength_assessment`` so the
+    fast and deep paths cannot drift on bands/thresholds, but keeps only the
+    fields the fast decision needs (no deep-only own/other bookkeeping or
+    duplicated per-source raw blobs).  PIM never gets a reliability field.
+    """
+    full = local_candidate_pack(candidate, current_expert)
+    keep = (
+        "candidate_id", "bbox_normalized_1000", "sources", "rank_score",
+        "mean_response", "response_band",
+        "reliability", "reliability_band", "area_fraction", "area_percent",
+        "high_response_pixels", "strong_candidate", "strength_basis",
+        "position_hint",
+    )
+    pack = {key: full[key] for key in keep
+            if key in full and full[key] is not None}
+    per_source = {}
+    for expert, data in (full.get("per_source") or {}).items():
+        if not isinstance(data, dict):
+            continue
+        item = {
+            key: data[key] for key in (
+                "source", "bbox_normalized_1000", "mean_response",
+                "response_band", "reliability", "reliability_band",
+                "area_fraction", "area_percent", "high_response_pixels",
+                "strong_candidate", "strength_basis", "position_hint",
+            )
+            if key in data and data[key] is not None
+        }
+        if expert == "pim":
+            item.pop("reliability", None)
+            item.pop("reliability_band", None)
+        if item:
+            per_source[expert] = item
+    if per_source:
+        pack["per_source"] = per_source
+    # Keep the compact overlap summary only when present; detailed spatial
+    # relations stay in the token-level spatial_evidence block.
+    for key in ("cross_expert_overlap_iou", "cross_expert_overlap_bbox"):
+        if full.get(key) is not None:
+            pack[key] = full[key]
+    return pack
+
+
 class EvidenceTokenizer:
     """Stateless converter: ExpertResult → Evidence Token dict."""
 
@@ -687,37 +733,21 @@ class EvidenceTokenizer:
                         "AI 生成概率，也不能单独证明某个候选被编辑；它与同一专家的"
                         "区域响应、可靠性职责不同，不得重复计作独立专家确认。")
                 pim_reading = (
-                    " PIM returns a local anomaly heatmap and high-response "
-                    "region ONLY; it has NO image-level score, NO confidence map "
-                    "and NO reliability score. The threshold field is not an "
-                    "image-level score threshold. A high own-region response is "
-                    "local-anomaly evidence and can support local Tampered with "
-                    "its location, spatial distribution and original content; "
-                    "a high response is NOT proof and is NOT equivalent to high "
-                    "reliability. Do not invent PIM reliability or an image-level "
-                    "score. Check its actual high-response location against the "
-                    "original content and same-region TruFor evidence; a missing "
-                    "same-region PIM response does not by itself negate TruFor.")
+                    " PIM is a map-only local tool: NO image-level score, no "
+                    "confidence map and NO reliability score; its heatmap and "
+                    "own high-response region can still independently localize/"
+                    "verify a specific local anomaly region. Judge its actual "
+                    "response location, distribution and original content; never "
+                    "invent a PIM score or reliability, and do not dismiss it for "
+                    "lacking a score.")
                 trufor_reading = (
-                    " TruFor image score, region mean_response and same-region "
-                    "reliability have three separate roles: image score judges "
-                    "local-tampering suspicion (does not localize; not a "
-                    "whole-image AI-generation probability; not a second-expert "
-                    "vote); region mean_response mainly says where the anomaly "
-                    "is and how strong the local signal is; same-region "
-                    "reliability estimates the quality of that region's "
-                    "prediction, NOT the probability of tampering. High "
-                    "response with medium/low reliability remains useful evidence "
-                    "and must be combined with content/location/other evidence, "
-                    "not rejected solely because reliability is below 0.60. Response "
-                    "and reliability are never multiplied into one score. A "
-                    "strong same-region anomaly with high reliability can "
-                    "independently support local Tampered; a non-strong candidate "
-                    "is not a prohibition. A bright map is a local candidate, "
-                    "not proof, and a specific natural-structure explanation "
-                    "must match the actual region. This is not a whole-image "
-                    "AI-generation score; use a whole-image origin tool for "
-                    "that question.")
+                    " TruFor has three separate roles: image score = local-"
+                    "tampering suspicion; candidate mean_response = anomaly "
+                    "location/strength; same-region reliability = prediction "
+                    "quality, not tampering probability. Read delivered "
+                    "response_band/reliability_band/strong_candidate/"
+                    "strength_basis directly; a non-strong candidate can still "
+                    "support Fake, and a bright map is a candidate, not proof.")
             else:
                 image_band_text = (
                     f" 图级异常分数 {float(raw):.4f}（{image_band}）。"
@@ -885,10 +915,8 @@ class EvidenceTokenizer:
                         visible["candidate_regions"].append(
                             local_candidate_pack(candidate, call_id))
                     else:
-                        visible["candidate_regions"].append({
-                            key: candidate.get(key) for key in _CANDIDATE_FIELDS
-                            if candidate.get(key) is not None
-                        })
+                        visible["candidate_regions"].append(
+                            fast_candidate_pack(candidate, call_id))
                 if has_spatial:
                     # §14.176: when a compact token-level spatial_evidence
                     # block is delivered, do not repeat the same cross-expert
@@ -900,43 +928,17 @@ class EvidenceTokenizer:
                             candidate.pop(key, None)
                 if request_mode == "fast":
                     note = (
-                        "Numbered candidate regions are evidence references from "
-                        "the same delivered local maps; they are not labels and not "
-                        "a new measurement. The list is ranked by mean response x "
-                        "sqrt(area fraction) and shows at most the first 3 "
-                        "candidates. `bbox_normalized_1000` uses original-image "
-                        "[ymin, xmin, ymax, xmax]. `sources` names the local "
-                        "expert(s) whose masks produced the candidate; "
-                        "`aligned_evidence` names the corresponding evidence_id and "
-                        "panels, and `reliability` is the available same-region "
-                        "TruFor prediction-quality value (null when PIM is the only "
-                        "source; it is not a tampering probability). `per_source` "
-                        "keeps each expert's own hotspot statistics: "
-                        "`per_source.trufor` and `per_source.pim` each give their own "
-                        "bbox, mean response, area and evidence_id; PIM reliability "
-                        "is null because PIM provides no confidence map. "
-                        "Each candidate's `mean_response` is region response (where "
-                        "and how strong the local anomaly is); the token-level "
-                        "`score.value` is the separate image-level detector score "
-                        "(TruFor) or absent (PIM). Same-region reliability is "
-                        "prediction quality, not tampering probability; never "
-                        "multiply response by reliability. High response with "
-                        "medium/low reliability remains usable evidence and cannot "
-                        "be discarded solely because reliability is below 0.60; a "
-                        "non-strong candidate can still support Tampered with "
-                        "concrete content/spatial/other evidence, and a strong "
-                        "candidate does not automatically decide the label. `overlap` "
-                        "is the actual mask intersection of the two hotspots, with "
-                        "its bbox, area fraction, IoU, and `trufor_reliability_mean` "
-                        "computed only inside that intersection. Overlap and "
-                        "reliability are descriptive: they do not add to the score "
-                        "and do not remove candidates. If you accept a candidate, "
-                        "cite its `candidate_id` in your reasoning and "
-                        "use its bbox in `suspicious_regions` only when the original "
-                        "content supports it. IDs are stable across local-expert "
-                        "returns in this session; the list can be re-sorted, and a "
-                        "same-region candidate keeps its ID while a new region gets "
-                        "a new ID.")
+                        "`candidate_regions` are evidence references from delivered local "
+                        "maps (not labels/new measurements), ranked by mean_response x "
+                        "sqrt(area), at most 3; bbox is [ymin,xmin,ymax,xmax] in [0,1000]. "
+                        "`per_source` keeps each expert's own values (PIM has no "
+                        "reliability); `response_band`, `reliability_band`, "
+                        "`strong_candidate`, `strength_basis` are precomputed, and "
+                        "`reliability` is prediction quality, not tampering probability; "
+                        "never multiply or transfer values across regions/experts. "
+                        "`strong_candidate` is not a label or necessary condition. "
+                        "`spatial_evidence` holds actual-mask cross-expert relations; "
+                        "`overlap` is descriptive only.")
                 else:
                     note = (
                         "Numbered candidate regions are evidence references from "
@@ -1318,31 +1320,36 @@ class EvidenceTokenizer:
             score["direction"] = "未登记（无已核实的尺度与方向）"
         else:
             semantics = record["raw_score"]
-            legacy_fast_probe = (
-                request_mode == "fast" and call_id == "probe")
             score.update({
                 "range": semantics["range"],
                 "direction": semantics["direction"],
                 "is_calibrated_probability": False,
                 "threshold": record["threshold"]["value"],
                 "threshold_chosen_on": record["threshold"]["chosen_on"],
-                "raw_band": raw_score_band(raw) if legacy_fast_probe else
-                raw_score_band(raw, record.get("raw_band_notes")),
+                "raw_band": raw_score_band(raw, record.get("raw_band_notes")),
             })
-            if legacy_fast_probe:
-                # §14.84 fast mode: the PROBE wording is the threshold rule and
-                # the generic five-bin reading aid.  §14.99+ five-band delivery
-                # remains the deep-mode contract.
-                from mllm.legacy_fast_policy import (
-                    PROBE_HIGH_NOTE, PROBE_LOW_NOTE, PROBE_PROMPT_NOTE,
-                )
+            if request_mode == "fast" and call_id == "probe":
+                # §14.199.4: unify fast PROBE low-score semantics with the
+                # evidence pack and system principles.  A low score weakens
+                # whole-image AI-generation suspicion only; it is not an
+                # overall "Real" label and not counter-evidence to local tools.
                 threshold = float(record["threshold"]["value"])
                 above = isinstance(raw, (int, float)) and float(raw) >= threshold
                 score["direction_for_this_value"] = (
-                    "AI-generated" if above else "Real")
+                    "strengthens_whole_image_ai_generation_suspicion" if above
+                    else "weakens_whole_image_ai_generation_suspicion")
                 reading_parts.append(
-                    PROBE_HIGH_NOTE if above else PROBE_LOW_NOTE)
-                reading_parts.append(PROBE_PROMPT_NOTE)
+                    "PROBE measures whole-image AI-generation tendency (predicted "
+                    "probability for the AI-generated/fake class; threshold 0.5; "
+                    "not calibrated on this project). Read raw_band in five bands: "
+                    "lower bands weaken whole-image AI-generation suspicion and "
+                    "support a real-photograph tendency only—they do NOT establish "
+                    "overall Real and do NOT exclude later local editing; upper "
+                    "bands strengthen suspicion and a sufficiently strong "
+                    "upper-band score can support overall Fake. PROBE localizes "
+                    "nothing and is not a counter to local expert evidence. "
+                    "measured_performance is historical validation context, not a "
+                    "measurement or anomaly score of this image.")
             else:
                 # 判定**这个值**所用的那条规则的说明排在最前：适用限制要跟着分数走，
                 # 而不是躺在一段没人更新的提示词里。

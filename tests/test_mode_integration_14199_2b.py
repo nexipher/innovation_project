@@ -66,7 +66,7 @@ def _pim():
 def test_prompt_hashes_keep_a1_fast_and_b0_deep_and_b0_synthesis():
     fast = build_forensic_prompt(("probe", "trufor", "pim"), request_mode="fast")
     deep = build_forensic_prompt(("probe", "trufor", "pim"), request_mode="deep")
-    assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "eca8554513fb3487"
+    assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "de043e128315ba4f"
     assert hashlib.sha256(deep.encode()).hexdigest()[:16] == "21814714f746a70f"
     assert hashlib.sha256(
         INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT.encode()).hexdigest()[:16] == "aad42ae1eeb5f3dd"
@@ -83,6 +83,13 @@ def test_trufor_token_fast_a1_semantics_and_deep_b0_legacy_isolated():
     assert "three separate roles" in fast["reading"]
     assert "prediction quality, not tampering probability" in (
         fast["candidate_regions_note"])
+    cand = fast["candidate_regions"][0]
+    assert cand["strong_candidate"] is True
+    assert cand["response_band"] and cand["reliability_band"]
+    assert cand["strength_basis"]
+    assert "mean_response_band" not in cand
+    assert cand["per_source"]["trufor"]["strong_candidate"] is True
+    assert cand["per_source"]["trufor"]["reliability_band"]
     assert "五档方向" not in deep["reading"]
     assert "LOCAL manipulation score" in deep["reading"]
     assert "TruFor confidence" in deep["candidate_regions_note"]
@@ -106,6 +113,13 @@ def test_pim_token_fast_no_reliability_and_deep_b0_legacy():
     assert "NO confidence map" in deep["reading"]
     assert fast["score"].get("score_available") is False
     assert "candidate_regions_note" in fast and "candidate_regions_note" in deep
+    pim_cand = fast["candidate_regions"][0]
+    assert pim_cand["strong_candidate"] is True  # PIM strong threshold 0.90
+    assert pim_cand["response_band"]
+    assert "reliability" not in pim_cand
+    assert "reliability_band" not in pim_cand
+    assert "reliability" not in pim_cand["per_source"]["pim"]
+    assert "reliability_band" not in pim_cand["per_source"]["pim"]
 
 
 def test_state_line_fast_short_summary_and_deep_b0_numeric_line():

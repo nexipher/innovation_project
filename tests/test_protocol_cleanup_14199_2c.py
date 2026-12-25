@@ -384,10 +384,13 @@ def test_dead_legacy_paths_removed():
     assert not hasattr(controller_module, "_normalize_measured_tool_status")
     assert not hasattr(message_builder, "TOOL_ACTIONS")
     from mllm import legacy_fast_policy as lfp
-    assert not hasattr(lfp, "FAST_REAL_OLD")
-    assert not hasattr(lfp, "FAST_REAL_CURRENT")
-    assert not hasattr(lfp, "FAST_RULE10_11_OLD")
-    assert not hasattr(lfp, "FAST_RULE10_11_CURRENT")
+    for name in (
+            "FAST_PROBE_ACTION_OLD", "FAST_PROBE_ACTION_CURRENT",
+            "FAST_RULE7_OLD", "FAST_RULE7_CURRENT",
+            "PROBE_PROMPT_NOTE", "PROBE_HIGH_NOTE", "PROBE_LOW_NOTE",
+            "restore_fast_prompt", "FAST_REAL_OLD", "FAST_REAL_CURRENT",
+            "FAST_RULE10_11_OLD", "FAST_RULE10_11_CURRENT"):
+        assert not hasattr(lfp, name), name
     src = Path(controller_module.__file__).read_text(encoding="utf-8")
     assert "SYSTEM_PROMPT" not in src.split("from config import", 1)[1].split(")", 1)[0]
     assert "legacy_lenient_normal = bool(" not in src

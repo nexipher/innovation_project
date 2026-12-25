@@ -1265,11 +1265,16 @@ class Ledger:
                 else dict(record.fields)
             record.delivered = delivered
             perf = token.get("measured_performance")
-            if not isinstance(perf, dict) and token.get("model_delivered") == "slim":
+            if (not isinstance(perf, dict)
+                    and token.get("model_delivered") == "slim"
+                    and call_id and str(call_id) != str(source)):
                 # Runtime evidence_chain keeps the full token (which may not
                 # duplicate score.measured_performance); the model-visible
                 # slim pack is built from the semantics registry, so recover
-                # the same delivered metadata for ledger validation.
+                # the same delivered metadata for ledger validation.  A
+                # synthetic slim/converted pack whose call ID equals its
+                # source name is not a runtime-delivered slim pack; do not
+                # inject metadata it did not deliver.
                 try:
                     from utils.score_semantics import entry as _perf_entry
                     perf = _perf_entry(source).get("measured_performance")
@@ -3063,6 +3068,10 @@ def _token_direction(token: dict) -> Tuple[Optional[str], Optional[float], str]:
     if pack_direction:
         if pack_direction == "Uncertain":
             return None, None, "registry_rule:no_direction"
+        if pack_direction == "strengthens_whole_image_ai_generation_suspicion":
+            return "Fake", None, "registry_rule"
+        if pack_direction == "weakens_whole_image_ai_generation_suspicion":
+            return "Real", None, "registry_rule"
         return ("Fake" if pack_direction == "AI-generated" else "Real"), None, "registry_rule"
     likelihood = token.get("calibrated_likelihood") or {}
     real = likelihood.get("Real")

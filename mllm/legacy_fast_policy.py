@@ -1,31 +1,6 @@
-"""Fast-mode policy frozen at section 14.84 (7dc5f54c / runtime 52785626).
+"""Compatibility placeholder after §14.199.4.
 
-Deep mode stays on the section 14.100 (41cb7b67) semantics.  Only fast mode
-uses these strings; they are applied when request_mode is "fast".
+Fast-mode PROBE/low-score wording and tool-return hints now come from the
+shared fast evidence semantics; the old §14.84/§14.111 policy constants were
+removed.  This module intentionally defines no policy strings.
 """
-
-FAST_PROBE_ACTION_OLD = "- <call_probe>[ymin, xmin, ymax, xmax]</call_probe> → tool `probe`; capability `whole_image_origin` (整图来源)\n  Answers: 这张图整体是相机拍摄还是 AI 生成？\n  Provides: one whole-image origin score with its range, threshold, direction and conditions.\n  Range 0.0–1.0, threshold 0.5 (chosen on: 外部默认). HIGH points to Fake, LOW points to Real.\n  It is NOT a calibrated probability; do not average it with another tool's score.\n  Scope: global — it measures the WHOLE image and locates nothing.\n  Condition: `probe` returns the model's predicted probability for the AI-generated/fake class (official classification threshold 0.5; higher means the model leans generated). It is an image-level classifier output, NOT a probability calibrated on this project's target data. Use it to support the whole-image generation judgment, not the local-editing judgment; it locates nothing, so regions and coverage must come from localization evidence. Its measured performance on this project's validation is recorded in `measured_performance`; treat it as context, not a guarantee for this image, and allow for expert error and limits on when it applies. It is the detector's own uncalibrated output, never a calibrated probability of Real or Fake, and one measurement is not a cross-expert comparison.\n  This is the WHOLE-IMAGE ORIGIN capability; it cannot answer local editing or localisation.\n  Call ID `probe` is the only tag for this tool; do not invent variations.\n"
-FAST_PROBE_ACTION_CURRENT = "- <call_probe>[ymin, xmin, ymax, xmax]</call_probe> → tool `probe`; capability `whole_image_origin` (整图真伪)\n  Answers: 这张图整体是真的还是假的（Real / Fake / Uncertain）？\n  Provides: one whole-image origin score with its range, threshold, direction and conditions; for a PROBE raw score, lower bins weaken whole-image AI-generation suspicion and upper bins strengthen it; a sufficiently strong upper-band score can support overall Fake, while a lower-band score does not by itself establish overall Real and does not exclude local editing; not a separate generation field.\n  Range 0.0–1.0, threshold 0.5 (chosen on: 外部默认). HIGH points to Fake, LOW points to Real.\n  It is NOT a calibrated probability; do not average it with another tool's score.\n  Scope: global — it measures the WHOLE image and locates nothing.\n  Condition: `probe` returns the model’s predicted probability for the AI-generated/fake class (official classification threshold 0.5; raw score and threshold are preserved). It is an image-level classifier output, NOT calibrated on this project’s target data: it is the detector's own uncalibrated output, never a calibrated probability of Real or Fake. Read the five raw_band bins: lower bins weaken whole-image AI-generation suspicion; the middle bin is near the discriminant threshold and is only a weak directional signal; upper bins strengthen it. A sufficiently strong score can support overall Fake; lower bins weaken suspicion but do not by themselves establish overall Real, and do not exclude local editing. Natural appearance or a low local score does not cancel a strong global score. It is not a separate “whole image AI-generated” field and must not be copied into whole_image_generation; it locates nothing and does not decide local manipulation. One measurement is not a cross-expert comparison.\n  This is the WHOLE-IMAGE ORIGIN capability; it cannot answer local editing or localisation.\n  Call ID `probe` is the only tag for this tool; do not invent variations.\n"
-FAST_RULE7_OLD = '7. `raw_band` is a five-bin reading aid: [0,0.2) low, [0.2,0.4) lower,\n   [0.4,0.6) middle, [0.6,0.8) higher, [0.8,1] high. The middle band needs\n   more visual and other-measurement analysis. It does not map directly to a\n   label or confidence, and the same band across tools does not mean equal\n   evidence strength.'
-FAST_RULE7_CURRENT = '7. `raw_band` is a five-bin reading aid. For a whole-image PROBE raw score,\n   the bands mean: [0,0.2) greatly weakens whole-image AI-generation\n   suspicion; [0.2,0.4) weakens it; [0.4,0.6) is near the discriminant\n   threshold and is only a weak directional signal; [0.6,0.8) strengthens\n   it; [0.8,1] greatly strengthens it. The middle band needs more visual and\n   other-measurement analysis. These are raw-score readings, not calibrated\n   probabilities or labels; the raw score and 0.5 threshold are preserved.\n   A strong upper-band score can support overall Fake; a lower-band score\n   weakens AI-generation suspicion but does not by itself establish overall\n   Real and does not exclude local editing. It does not map directly to a\n   label or confidence, and the same band across tools does not mean equal\n   evidence strength.'
-PROBE_PROMPT_NOTE = "PROBE returns the model's predicted probability for the AI-generated/fake class (official classification threshold 0.5; higher means the model leans generated). It is an image-level classifier output, NOT a probability calibrated on this project's target data. Use it to support the whole-image generation judgment, not the local-editing judgment; it locates nothing, so regions and coverage must come from localization evidence. Its measured performance on this project's validation is recorded in `measured_performance`; treat it as context, not a guarantee for this image, and allow for expert error and limits on when it applies. It is the detector's own uncalibrated output, never a calibrated probability of Real or Fake, and one measurement is not a cross-expert comparison."
-PROBE_HIGH_NOTE = 'A high score points to AI-generated.'
-PROBE_LOW_NOTE = 'A low score points to Real; this expert holds across formats.'
-
-
-def restore_fast_prompt(prompt: str) -> str:
-    """Keep the validated fast PROBE wording while §14.197 owns local semantics.
-
-    §14.197 replaces the overlapping fast local-evidence/closing blocks in
-    message_builder.py with shared fast/deep evidence semantics.  The PROBE
-    tool description (low score -> Real direction) and the generic raw_band
-    reading aid stay on the §14.84 wording, so this hook only restores those
-    two blocks.  Dead legacy FAST_REAL / FAST_RULE10_11 constants were removed by
-    §14.199.2c after confirming restore_fast_prompt never used them.
-    """
-    if FAST_PROBE_ACTION_CURRENT in prompt:
-        prompt = prompt.replace(FAST_PROBE_ACTION_CURRENT,
-                                FAST_PROBE_ACTION_OLD)
-    if FAST_RULE7_CURRENT in prompt:
-        prompt = prompt.replace(FAST_RULE7_CURRENT, FAST_RULE7_OLD)
-    return prompt

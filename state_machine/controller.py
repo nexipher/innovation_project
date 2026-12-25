@@ -81,6 +81,7 @@ from mllm.output_protocol import (
     closing_contract_cn,
     format_error_correction_cn,
     normal_review_contract_cn,
+    verdict_schema,
 )
 from state_machine.final_status import derive_final_status
 from state_machine.investigation_state import (
@@ -3842,7 +3843,9 @@ class ForensicStateMachine:
             pack = EvidenceTokenizer.model_visible(
                 token, request_mode=self._request_mode)
             score = pack.get("score") or {}
-            if score.get("direction_for_this_value") == "Real":
+            direction = str(score.get("direction_for_this_value") or "")
+            if (direction == "Real"
+                    or direction == "weakens_whole_image_ai_generation_suspicion"):
                 return True
             raw = token.get("raw_metric")
             threshold = token.get("threshold")
@@ -5322,7 +5325,8 @@ class ForensicStateMachine:
                 # delivery itself: no FIRST LOOK / LAST CHECK condition.  The
                 # model decides whether the named region is worth a second
                 # local measurement.
-                if (not local_followup_hint_sent
+                if (self._request_mode != "fast"
+                        and not local_followup_hint_sent
                         and last_evidence_source
                         and self._evidence_injection in ("text+image", "image")
                         and self._capability_key(last_evidence_source)
@@ -5362,9 +5366,26 @@ class ForensicStateMachine:
                         and self._evidence_injection in ("text+image", "text")
                         and self._capability_key(last_evidence_source)
                         == "local_manipulation"):
+                    fast_other_tools = []
+                    if not local_followup_hint_sent:
+                        fast_other_tools = [
+                            self._tool_id(source)
+                            for source in self._capabilities.sources_for(
+                                "local_manipulation")
+                            if source in self._experts
+                            and source != last_evidence_source
+                            and source not in measured_sources
+                            and source not in failed_sources]
                     fast_hint = self._fast_local_evidence_note(
-                        evidence_chain, last_evidence_source)
+                        evidence_chain, last_evidence_source,
+                        other_tools=fast_other_tools)
                     if fast_hint:
+                        if fast_other_tools:
+                            local_followup_hint_sent = True
+                            local_followup_hints.append({
+                                "after_expert": last_evidence_source,
+                                "other_tools": fast_other_tools,
+                            })
                         self._logger.add_system_message(fast_hint["note"])
                         conversation.append({"from": "user",
                                              "value": fast_hint["note"]})
@@ -5934,17 +5955,20 @@ class ForensicStateMachine:
                         note = (
                             "[System: 快判 Real 复核：当前唯一有效测量是 PROBE "
                             "低分，没有有效局部测量。PROBE 低分只支持真实拍摄"
-                            "倾向，不能回答是否存在后续局部编辑。局部编辑可能"
-                            "肉眼难以察觉；画面看起来自然、找不到明显接缝，"
-                            "都不能单独作为排除局部编辑的依据。请判断一次局部"
-                            "测量是否可能改变总体结论：若可能，自主选择一位"
-                            "可用局部专家（" + "、".join(
+                            "倾向，不能回答是否存在后续局部编辑，也不能作为否定"
+                            "局部证据的反证。局部编辑可能肉眼难以察觉；画面看起来"
+                            "自然、找不到明显接缝、光照合理，都不能单独作为排除"
+                            "局部编辑的依据。请判断一次局部测量是否可能改变总体"
+                            "结论：若可能，自主选择一位可用局部专家（" + "、".join(
                                 f"`{name}`" for name in local_tools)
-                            + "，由你选择，只输出一个 <call_x>）；若你结合"
-                            "本图和已有证据仍坚持 Real，请用一句理由说明并只"
-                            "输出一个 <verdict> Real。若证据不足且无法补测，"
-                            "输出 <verdict> Uncertain 并说明原因。本轮只输出"
-                            "一个动作。同一会话只复核这一次。]"
+                            + "，由你选择），本轮输出 <planning>...</planning> "
+                            "后跟唯一一个 <call_x>；若你结合本图和已有证据仍坚持 "
+                            "Real，本轮输出 <reasoning>...</reasoning> 后跟完整、"
+                            "JSON 合法的 <verdict>" + verdict_schema("fast")
+                            + "</verdict>（report 写一句理由）；若证据不足且无法"
+                            "补测，用同一结案格式输出 Uncertain 并说明原因。不要"
+                            "输出裸 <verdict> 或裸 <call_*>。本轮只输出一个动作。"
+                            "同一会话只复核这一次。]"
                         )
                         review_notes.append(note)
                 # A closing-gap correction.  It fires when the model's own
@@ -9332,8 +9356,14 @@ class ForensicStateMachine:
         return all(cap == "whole_image_origin" for cap in capabilities)
 
     def _fast_local_evidence_note(self, evidence_chain: List[dict],
-                                  source: str) -> Optional[dict]:
-        """Fast-only short note after a local return (no duplicated numbers)."""
+                                  source: str,
+                                  other_tools: Optional[List[str]] = None
+                                  ) -> Optional[dict]:
+        """Fast-only short note after a local return (no duplicated numbers).
+
+        The optional second-local review sentence is merged here instead of
+        sending a separate generic follow-up system message in fast mode.
+        """
         token = next(
             (item for item in reversed(evidence_chain)
              if item.get("source") == source
@@ -9350,12 +9380,19 @@ class ForensicStateMachine:
             item for item in candidates
             if tool_id in [str(value) for value in (item.get("sources") or [])]
             or item.get("own_evidence")]
+        review_text = ""
+        if other_tools:
+            review_text = (
+                " 若该区域仍有会改变结论的具体疑点（可靠性低、覆盖不足或定位"
+                "不清），可调用另一位局部专家复核："
+                + "、".join(f"`{name}`" for name in other_tools)
+                + "；疑点是否值得补测由你判断。")
         if not own:
             note = (
-                "[System: 快判局部证据提示：本次 `" + tool_id
+                "[System: 快判局部证据提示（局部证据复核提示）：本次 `" + tool_id
                 + "` 已测，但没有该专家自有高响应候选；已有其他局部专家的证据"
                 "仍按其自有区域响应和（如有）同区可靠性判断。"
-                + CONDITIONAL_ACTION_CN + "]")
+                + review_text + CONDITIONAL_ACTION_CN + "]")
             return {
                 "note": note,
                 "source": source,
@@ -9390,13 +9427,13 @@ class ForensicStateMachine:
             token_relations, current_expert=tool_id,
             main_candidate_id=top_id)
         note = (
-            "[System: 快判局部证据提示：本次 `" + tool_id
+            "[System: 快判局部证据提示（局部证据复核提示）：本次 `" + tool_id
             + "` 已测，主要自有候选 " + str(top_id or "候选")
             + " 的" + band_text + rel_text
-            + "；图级分数（如有）、bbox、面积及其余候选见上方 token。"
-            + ((" " + relation_text) if relation_text else "")
+            + "；strong_candidate、strength_basis、bbox、面积及其余候选见"
+            "上方 token。" + ((" " + relation_text) if relation_text else "")
             + " 按共享语义结合原图判断该热区内容及证据是否支持局部编辑。"
-            + CONDITIONAL_ACTION_CN + "]")
+            + review_text + CONDITIONAL_ACTION_CN + "]")
         top_relations = [
             rel for rel in token_relations
             if str(rel.get("trufor_candidate_id")) == str(top_id)
@@ -10571,11 +10608,13 @@ class ForensicStateMachine:
                 if local_status == "Measured":
                     local_note = (
                         "\n局部已有有效测量；快判只回答总体。整图 AI-generated "
-                        "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
+                        "成立或强局部证据无具体同区反证时可直接判 Fake；具体"
+                        "疑点可自主复核，证据充分即停，不要为填字段补测。")
                 else:
                     local_note = (
-                        "\n局部未测只影响局部分项；快判只回答总体。整图 AI-generated "
-                        "已成立时，总体 Fake 可直接结案；不要为了填局部字段而补测。")
+                        "\n局部未测只影响局部分项；快判只回答总体。整图 "
+                        "AI-generated 成立时可直接判 Fake；准备判 Real 时再按"
+                        "提示检查局部；疑点可补测，不要为填字段补测。")
             elif local_status == "Measured":
                 local_note = (
                     f"\n局部问题可由局部能力工具的测量回答；目前已有有效局部测量"
@@ -10607,11 +10646,10 @@ class ForensicStateMachine:
                 "局部未发现编辑或仍有工具可用而改变；准备判 Real 时再按提示"
                 "检查局部测量。")
             closing_note = (
-                "\n下一轮格式：每轮恰好一个动作。证据不足时只输出一个 "
-                "<call_x>，调用一位尚未测量的可用专家；可以结案时只输出一个 "
-                "<verdict>（Real/Fake），report 写一句证据依据；证据不足且"
-                "没有能解决疑点的可用补测时，输出 <verdict> Uncertain，"
-                "report 写一句原因。")
+                "\n下一轮格式（统一输出协议）：每轮恰好一个动作。补测用 "
+                "<planning>...</planning> + 唯一 <call_x>；结案用 "
+                "<reasoning>...</reasoning> + 完整 <verdict>（JSON 仅含 "
+                "verdict 和 report）。不得输出裸标签或同轮混合。")
         else:
             check_text = (
                 "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"

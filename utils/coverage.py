@@ -136,7 +136,8 @@ def _whole_supports_fake(evidence_chain: Iterable[dict],
         if support in ("ai-generated", "fake"):
             return True
         direction = str(token.get("direction_for_this_value") or "").lower()
-        if direction in ("ai-generated", "fake"):
+        if direction in ("ai-generated", "fake",
+                         "strengthens_whole_image_ai_generation_suspicion"):
             return True
         raw = token.get("raw_metric")
         threshold = token.get("threshold")
