@@ -418,8 +418,8 @@ def _new_failure_classification(f, tr):
     if str(fs.get("failure_reason") or "").startswith("no_parseable") or cat in ("format_or_unparseable", "runtime_error", "timeout"):
         return "model_output_format_or_runtime"
     if codes & model_error_codes:
-        if raw_correct:
-            return "controller_or_validation_reject_raw_label_correct"
+        # 客观缺陷码（数值/归属/状态/证据引用等）指向模型输出错误；
+        # raw 总标签碰巧正确也不等于报告合规，仍单列 raw_label_correct 供人工复核。
         return "model_output_error"
     if raw_correct:
         return "controller_or_validation_reject_raw_label_correct"
@@ -1021,6 +1021,9 @@ def main(argv=None):
                 "truth_local": f.get("truth_local"),
                 "raw_overall": f.get("raw_overall"),
                 "raw_local": f.get("raw_local"),
+                "raw_label_correct": bool(
+                    f.get("truth_overall") and f.get("raw_overall") == f.get("truth_overall")
+                    and f.get("raw_overall") != SYSTEM_FAILURE),
                 "formal_overall": f.get("formal_overall"),
                 "formal_local": f.get("formal_local"),
                 "model_submitted": fs.get("model_submitted"),
