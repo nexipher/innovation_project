@@ -1910,3 +1910,24 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
   - 无真实 MLLM/专家/GPU 重跑；新 prompt 的遵循率/重试减少/准确率与速度收益未测；F17-04 近似边界/F17-07 真实 area 错误仍拒，22 例 2a 新漏检需模型重述，真实回归留 §14.199.3。
   - PCF-03/08/10 的激进压缩/阈值单源暂缓；PCF-07 tokenizer 模板暂缓；Parser legacy `<call_x>` 可选闭合与 normal planning+verdict 历史兼容保留。
   - 未改专家阈值/模型权重/推理配置/预算边界/FIRST LOOK/LAST CHECK 配置；未开展 SFT/260/2000/§14.199.3；未合并 main；下一阶段待审核后 §14.199.3。
+
+## §14.199.3 完整140图真实回归（2026-12-25，基于 `1f6b7e1d`，未合并 main；真实模型/专家缓存+GPU）
+
+> 完整报告：`sft_data/full_regression_14199_3_20261225/REPORT_14199_3.md`；统计/逐图/工作台见同目录 `analysis/`、`review/` 与 `review_14199_3.zip`。
+
+- **本轮实际验证（关闭/改善项）**：
+  - 新增 A2 fast 140 + B2 deep 140 共280会话，0推理失败/OOM/输入配置异常；Stage0 输入/历史/缓存/配置等价性全部通过；全量 pytest 2301 passed/6 skipped。
+  - **协议统一 fast 收益确认**：A1 历史全140 195 次无效（193裸verdict+2裸call，首attempt无效107/140，重试会话121）→A2 **0无效/0重试/140首attempt通过**；A2 vs A1 输入 token -22.0%、生成 -13.2%、attempts -28.7%、retry输入1,738,730/输出31,079 归零；A2 195/278 历史重试消除；截断 A0 2→A2 0；无 final-protocol 新格式失败。
+  - **历史控制器问题追踪**：F17 17/17在A2/B2最终接受、原错误码复发0/17（8对/7错/2弃权，0条原错误复发后成功纠正；F17-04有1次新 fabricated_value 纠正成功但标签仍错）。历史 certainty 6条最终 certainty 全 pass/pass_after_correction（2条复发并纠正，无残余）。历史未调用PIM阴性16条同缺陷0/16复发（14对/1错/1系统失败）。无重复纠正循环、无 local_downgrade、无报告静默改写（valid136 report source=model/verbatim保留100%）、无 final-only 收紧导致的格式失败；A2 12纠正尝试/9采纳，B2 9/6。
+  - **B2 局部/定位/采纳提升**：合并有效136局部 78/136(57.35%) F1 .5625 vs B0 72/136(52.94%) F1 .500、B1 67(49.26%) F1 .495；双项正确74 vs67/60；loc_hit 25/64 vs20/22；bbox/mask IoU .276/.236 vs .224/.195；strong-on-GT采纳20/22 vs15/21/17/19；synthesis完成133/136 vs B0 136/B1 128。raw总体94=B0。
+- **定版前必须修复（新发现、已复核）**：
+  - **KI-14199-3-01 数值校验白名单遗漏已投递元数据字段**：A2 `70706...` 引用 AUROC 0.986，实际存在于证据 token `measured_performance.auroc=0.986`，客观校验未索引该字段误报 `fabricated_value`；纠正后重复正确原句仍拒，raw Fake 正确却记系统失败（直接损失1题正式正确）。需扩展数值来源/白名单并加回归测试。
+  - **KI-14199-3-02 共句跨专家归属误读**：A2 `784c...` report “整图AI生成概率低（0.055）且局部TruFor无强异常响应”，0.055 来自 probe raw_metric=0.05526，校验因同句出现 TruFor 误判 `misattributed_value`（raw Real 本身错，但拒绝理由不成立）；需按分句/指标角色绑定并加回归测试。
+  - **KI-14199-3-03 残余旧协议文案冲突**：`state_machine/controller.py` `_state_note` fast 分支（约 line 10610）仍要求“每轮一个动作/只输出一个 `<call_x>` 或 `<verdict>`”，fast Real 复核（约 line 5943-5946）仍要求裸输出；本轮 A2 orig60 60/60 轨迹含该 note、29条触发 Real 复核但未导致格式重试。与 §14.199.2c 统一 `<planning>`+call / `<reasoning>`+JSON 冲突，定版前必须清理并对齐测试。
+- **KNOWN_ISSUES / 留大规模评测或 SFT（本轮记录、不修改管线）**：
+  - **A2 跨域性能/证据采纳下降**：合并有效136 formal A2 93/136(68.38%) vs A1 98/136(72.06%)、raw 94 vs102；原60 53 vs52、跨域40/76 vs46/76（方向不一致）；Real unedited升至46/49、Real FP降至2，但 Fake 47/87 vs55/87；High-TruFor(≥.8) 18例判对11 vs A1 14/A0 15；跨域 face 14/26 vs18/26、base_unknown 7/31 vs11/31。属模型在统一提示/协议下的行为/能力问题，不能控制器改判；建议提示/策略剖析或大规模评测/SFT。
+  - **B2 正式总体 -3 与预算耗尽**：B2 formal 91/136(66.91%) vs B0 94(69.12%)（原60 48 vs51、跨域43=43；raw 94=94）；错误31 vs35、弃权11 vs7、系统失败3 vs0。新增3条B2系统失败均模型输出/字段错误（`mnw ByteDance` 已测TruFor仍称未测；`b2ca...` 同型错误+`budget_exhausted`；`815001...` PIM E-id混入仅TruFor c1 region evidence+`budget_exhausted`边界项），2条使用唯一 extra final-only 后仍重复错误输出；无纯预算失败。B2 局部/F1/定位/采纳提升但正式总体未完全保持B0，需在 260/2000 继续观察并权衡正式口径。
+  - **KI-14199-3-04 coverage_check 与主动 Uncertain 接受并存**：B2 13条/B0 6条接受样本（多为主动 Uncertain）最终 `coverage_check.status=failed` 而 `verdict_accepted=True`（LAST CHECK advisory 未阻断主动 Uncertain）；不改变正式弃权口径，但审计状态不一致，建议后续统一状态/文档。
+  - **KI-14199-3-05 815001 证据字段归属边界**：suspicious_regions bbox 为仅 TruFor c1，也在 evidence 列 PIM E-id 且文字声明 PIM 不足以独立支持；规则按 per-source 判错，建议后续明确规则/提示，与纯控制器误拒区分。
+  - **模型/数据能力短板（留大规模评测/SFT）**：DocTamper 0/8（全组，B0仅1/8）；跨域人脸 OpenForensics/FFHQ-FM-GAN 与 A2 明显失分；B2 局部 recall 0.422、loc_hit 25/64(39.1%)；F17 7错/2弃权；未调用PIM历史16条中 `autosplice__51724__authentic` 答案错误；Jargon heuristic 少量；这些不属控制器标签规则问题。
+  - **既有未完成项**：§14.199.2c PCF-03/07/08/10（压缩/模板/阈值单源）与专家阈值/权重/推理配置未改；本轮未合并 main、未启动 260/2000/SFT，未触碰历史/未跟踪数据；等待审核定版。
