@@ -1826,8 +1826,17 @@ _NEGATED_SAME_REGION = re.compile(
     r"未.{0,12}支持|无法.{0,12}支持|"
     r"(?:无|没有|未见|缺乏).{0,12}证据.{0,6}支持|"
     r"不构成|不支持|"
-    r"不能.{0,24}(?:同一|同区|一致|重叠|交叠|共同支持|相互印证|互相印证|支持))",
+    r"未[^。；;\n]{0,10}?(?:提供|给出|形成|构成|检测到|复现|发现)"
+    r"[^。；;\n]{0,12}?(?:佐证(?!反证)|支持(?!反证)|同区(?!反证)|重叠|交叠|"
+    r"高响应|异常|响应)|"
+    r"不能.{0,24}(?:否定|同一|同区|一致|重叠|交叠|共同支持|相互印证|互相印证|支持))",
     re.I)
+# "同区可靠性" is TruFor's per-region prediction-quality metric name, not a
+# spatial same-region joint-support claim (F17-10/51724).
+_SAME_REGION_FIELD_TERM = re.compile(
+    r"(?:同区可靠性|同区可靠度|same[- ]region\s+reliability|"
+    r"region\s+reliability)", re.I)
+_SAME_REGION_COUNTER_EVIDENCE_TERM = re.compile(r"(?:具体)?同区反证")
 _SUPPORTS_TAMPERED = re.compile(
     r"(支持.{0,20}(?:Tampered|局部编辑|局部篡改|编辑|篡改)|"
     r"(?:Tampered|局部编辑|局部篡改).{0,20}支持|"
@@ -2103,15 +2112,19 @@ def _same_region_claim_text(text: str, candidate: dict,
     """The candidate-scoped text that makes a same-region claim."""
     for window in _candidate_scoped_windows(
             text, candidate, all_candidates):
-        if _NEGATED_SAME_REGION.search(window):
+        neg_window = _SAME_REGION_COUNTER_EVIDENCE_TERM.sub(
+            "反证", _SAME_REGION_FIELD_TERM.sub("可靠性", window))
+        if _NEGATED_SAME_REGION.search(neg_window):
             continue
-        if _UNMEASURED_HYPOTHETICAL.search(window):
+        if _UNMEASURED_HYPOTHETICAL.search(neg_window):
             continue
-        if not (_SAME_REGION_CLAIM.search(window)
-                and _SUPPORTS_TAMPERED.search(window)):
+        claim_window = neg_window
+        if not (_SAME_REGION_CLAIM.search(claim_window)
+                and _SUPPORTS_TAMPERED.search(claim_window)):
             continue
-        if not ((_TRUFOR_NAME.search(window) and _PIM_NAME.search(window))
-                or _PAIR_NAME.search(window)):
+        if not ((_TRUFOR_NAME.search(claim_window)
+                 and _PIM_NAME.search(claim_window))
+                or _PAIR_NAME.search(claim_window)):
             continue
         return window
     return ""
@@ -2504,9 +2517,11 @@ def _region_text_negates_same_region(text: str,
     """Candidate-scoped text window that explicitly denies same-region support."""
     for window in _candidate_scoped_windows(
             text, candidate, all_candidates):
-        if (not _NEGATED_SAME_REGION.search(window)
-                or not _PIM_NAME.search(window)
-                or not _TRUFOR_NAME.search(window)):
+        neg_window = _SAME_REGION_COUNTER_EVIDENCE_TERM.sub(
+            "反证", _SAME_REGION_FIELD_TERM.sub("可靠性", window))
+        if (not _NEGATED_SAME_REGION.search(neg_window)
+                or not _PIM_NAME.search(neg_window)
+                or not _TRUFOR_NAME.search(neg_window)):
             continue
         return window
     return ""
@@ -7083,6 +7098,10 @@ class ForensicStateMachine:
                     else:
                         final_certainty, certainty_problems = certainty_issues(
                             model_candidate, final_label)
+                        if certainty_problems:
+                            # Keep the model's raw invalid value for audit;
+                            # acceptance is blocked by objective validation.
+                            final_certainty = model_candidate.get("certainty")
                         if certainty_check_sent:
                             certainty_status = (
                                 "pass_after_correction" if not certainty_problems
@@ -7371,14 +7390,18 @@ class ForensicStateMachine:
                     verdict_validation_original_local == "Tampered"
                     and str(validation_final_local or "")
                     .strip().lower() != "tampered")
-                if (HALTING_POLICY == "v3"
-                        and self._request_mode == "deep"
-                        and self._has_local_capability()):
+                if HALTING_POLICY == "v3":
+                    # Fast and deep use the same formal validation-status
+                    # propagation.  Deep local capability adds local audit
+                    # fields; fast keeps the common fields (P0-6).
                     validation_status = (
                         "failed" if (verdict_validation_failed
                                      or verdict_objective_failed)
                         else "pass_after_correction"
                         if verdict_validation_corrected else "pass")
+                    deep_local = bool(
+                        self._request_mode == "deep"
+                        and self._has_local_capability())
                     downgrade_audit = (
                         _build_local_downgrade_audit(
                             original_output=verdict_validation_original_output,
@@ -7394,19 +7417,15 @@ class ForensicStateMachine:
                             },
                             final_local=validation_final_local,
                             evidence_chain=evidence_chain)
-                        if local_downgrade else None)
+                        if (deep_local and local_downgrade) else None)
                     validation_payload = {
                         "status": validation_status,
+                        "request_mode": self._request_mode,
                         "checks": list(verdict_validation_checks),
                         "original_output": verdict_validation_original_output,
                         "original_verdict": verdict_validation_original_verdict,
-                        "original_local": verdict_validation_original_local,
                         "final_output": final_output,
                         "final_verdict": final_label,
-                        "final_local": validation_final_local,
-                        "local_downgrade": local_downgrade,
-                        **({"local_downgrade_audit": downgrade_audit}
-                           if downgrade_audit is not None else {}),
                         "feedback": verdict_validation_feedback,
                         "trigger_reason": verdict_validation_trigger_reason,
                         **({"objective_failure_reason":
@@ -7432,6 +7451,12 @@ class ForensicStateMachine:
                             extra_trigger_reason=(
                                 verdict_validation_extra_trigger_reason),
                             validation_status=validation_status),
+                        **({"original_local": verdict_validation_original_local,
+                            "final_local": validation_final_local,
+                            "local_downgrade": local_downgrade,
+                            **({"local_downgrade_audit": downgrade_audit}
+                               if downgrade_audit is not None else {})}
+                           if deep_local else {}),
                     }
                 pipeline_payload = None
                 if HALTING_POLICY == "v3":
@@ -7501,8 +7526,9 @@ class ForensicStateMachine:
                        if candidate_assessment["assessments"] else {}),
                     "report": report_text,
                     **joint_fields,
-                    **({"verdict_validation": validation_payload,
-                        "verdict_validation_failed": bool(
+                    **({"verdict_validation": validation_payload}
+                       if validation_payload is not None else {}),
+                    **({"verdict_validation_failed": bool(
                             verdict_validation_failed
                             or verdict_objective_failed),
                         "turn_accounting": _build_turn_accounting(
@@ -7513,9 +7539,13 @@ class ForensicStateMachine:
                             trigger_reason=verdict_validation_trigger_reason,
                             extra_trigger_reason=(
                                 verdict_validation_extra_trigger_reason),
-                            validation_status=validation_payload.get(
-                                "status"))}
-                       if validation_payload is not None else {}),
+                            validation_status=(
+                                validation_payload.get("status")
+                                if validation_payload is not None else
+                                ("failed" if (verdict_validation_failed
+                                             or verdict_objective_failed)
+                                 else "pass")))}
+                       if HALTING_POLICY == "v3" else {}),
                     # 参考后验与预计收益只属于 v1/v2 复算；v3 里这些字段**不出现**，
                     # 而不是写成 0.5/0.0 那种"看起来像算过"的缺省值。
                     **({
@@ -8235,7 +8265,9 @@ class ForensicStateMachine:
                         corrected_candidate.get("primary_evidence") or [])
                 cert_value, cert_issues_after = certainty_issues(
                     corrected_candidate, corrected_label)
-                final_verdict["certainty"] = cert_value
+                final_verdict["certainty"] = (
+                    cert_value if not cert_issues_after
+                    else corrected_candidate.get("certainty"))
                 tool_status_now = self._tool_status(
                     evidence_chain, measured_sources, failed_sources,
                     tracker_snapshot=investigation_tracker.snapshot(
@@ -8870,6 +8902,31 @@ class ForensicStateMachine:
         # outcome, formal acceptance and synthesis completion are distinct.
         # This is deterministic projection of existing provenance; it never
         # changes verdict, local_manipulation, reason or report.
+        if isinstance(final_verdict, dict) and HALTING_POLICY == "v3":
+            # Safety propagation for forced/emergency/fallback paths that
+            # bypassed the normal final_verdict block: fast and deep must
+            # record the same formal validation-failure fact so abstention,
+            # audit and evaluation can identify system failures consistently.
+            if "verdict_validation_failed" not in final_verdict:
+                _ev_failed = str((final_verdict.get("evidence_check") or {})
+                                 .get("status") or "") == "failed"
+                _obj_failed = str((((final_verdict.get("validation_pipeline") or {})
+                                    .get("objective_facts") or {})
+                                   .get("status")) or "") == "failed"
+                final_verdict["verdict_validation_failed"] = bool(
+                    verdict_validation_failed or verdict_objective_failed
+                    or _ev_failed or _obj_failed)
+            if "turn_accounting" not in final_verdict:
+                _vf_status = ("failed"
+                              if final_verdict.get("verdict_validation_failed")
+                              else "pass")
+                final_verdict["turn_accounting"] = _build_turn_accounting(
+                    model_turn_count, MAX_MODEL_TURNS, expert_call_count,
+                    verdict_validation_extra_turn_count,
+                    forced_conclusion_turns=forced_conclusion_turns,
+                    trigger_reason=verdict_validation_trigger_reason,
+                    extra_trigger_reason=verdict_validation_extra_trigger_reason,
+                    validation_status=_vf_status)
         if isinstance(final_verdict, dict):
             final_verdict["final_status"] = derive_final_status(final_verdict)
 

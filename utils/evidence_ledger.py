@@ -116,7 +116,22 @@ RULE_COMPARATOR_AFTER = re.compile(
 PROBE_THRESHOLD_EDGES = (0.2, 0.4, 0.6, 0.8)
 _LOCAL_DIAGNOSTIC_THRESHOLD = 0.5
 _STRONG_RULE_THRESHOLDS_CACHE: Optional[dict] = None
-PROBE_CONTEXT = re.compile(r"(probe|探针|整图|档位|五档|区间|band|range)", re.I)
+PROBE_CONTEXT = re.compile(
+    r"(probe|探针|整图|图级|图像分数|整图异常分数|档位|五档|分档|区间|"
+    r"弱信号|强信号|低档|高档|band|range)", re.I)
+_EXPLICIT_RULE_THRESHOLD_RE = re.compile(
+    r"(强候选|强档|strong[- ]candidate|strong\s+(?:threshold|standard|requirement)|"
+    r"阈值|门槛|标准|规则|水平|级别|threshold|cutoff|standard|requirement|criteria)",
+    re.I)
+_SYSTEM_RULE_CONSEQUENCE_RE = re.compile(
+    r"(?:系统|只要|一律|固定(?:规则|阈值)|必须(?:判|为|达到|满足|视为|写成)|"
+    r"应当?判|即判|就(?:必须|应)?判)", re.I)
+_RULE_THRESHOLD_LIST_RE = re.compile(
+    r"(?:可用|合法)?规则阈值[^。；;\n]{0,24}?[：:=（(]?\s*$", re.I)
+_DESCRIPTIVE_HIGH_RE = re.compile(
+    r"(?:高于|大于|超过|不低于|至少|≥|>=|＞|>)\s*[（(]?\s*(?:约|约为|approximately|about)?\s*$", re.I)
+_DESCRIPTIVE_LOW_RE = re.compile(
+    r"(?:低于|小于|不超过|至多|不高于|≤|<=|＜|<)\s*[（(]?\s*(?:约|约为|approximately|about)?\s*$", re.I)
 LOCAL_CONTEXT = re.compile(
     r"(trufor|pim|可靠性|reliability|响应|response|mean_response|强档|强候选|"
     r"strong[- ]candidate|阈值|threshold|局部)",
@@ -621,7 +636,7 @@ _RULE_THRESHOLD_SCOPE_RE = re.compile(
     r"criteria|rule)", re.I)
 _THRESHOLD_PHRASE_BEFORE_RE = re.compile(
     r"(?:强候选(?:阈值|标准|要求)?|强档(?:阈值|标准|要求)?|判定阈值|诊断阈值|"
-    r"阈值|门槛|标准|规则要求|要求|"
+    r"弱信号(?:阈值)?|强信号(?:阈值)?|阈值|门槛|标准|规则要求|要求|"
     r"strong[- ]candidate\s+(?:threshold|standard|requirement|criteria)|"
     r"candidate\s+(?:threshold|standard|requirement|criteria)|"
     r"strong\s+(?:threshold|standard|requirement)|"
@@ -658,7 +673,7 @@ _COMPARATOR_NEAR_AFTER = re.compile(
 _THRESHOLD_PHRASE_AFTER_RE = re.compile(
     r"^\s*(?:(?:的|为|是|作为|即|is|are|was|were|the|a|an|of|=|:|：)\s*)*"
     r"(?:强候选(?:阈值|标准|要求)?|强档(?:阈值|标准|要求)?|判定阈值|诊断阈值|"
-    r"阈值|门槛|标准|规则要求|要求|"
+    r"弱信号(?:阈值)?|强信号(?:阈值)?|阈值|门槛|标准|规则要求|要求|"
     r"strong[- ]candidate\s+(?:threshold|standard|requirement|criteria)|"
     r"candidate\s+(?:threshold|standard|requirement|criteria)|"
     r"strong\s+(?:threshold|standard|requirement)|"
@@ -752,7 +767,8 @@ def _measurement_declaration_context(clause: str, sentence: str,
         between = before[last.end():]
         if (not _RULE_THRESHOLD_SCOPE_RE.search(between)
                 and not re.search(
-                    r"(未达(?:到)?|未及|达不到|不足|低于|高于|超过)\s*$",
+                    r"(未达(?:到)?|未及|达不到|不足|低于|高于|超过|大于|小于|"
+                    r"≥|≤|>=|<=|>|<)\s*$",
                     between)
                 and bool(re.search(
                     r"(响应|可靠性|分数|得分|均值|平均|实测|测得|实际|为|是|"
@@ -867,8 +883,17 @@ def _allowed_rule_thresholds_scoped(clause: str, match,
             r"(阈值|门槛|标准|规则|要求|判定|诊断|threshold|cutoff|standard|"
             r"requirement|criteria|discriminant|decision)", clause, re.I)):
         allowed.add(_LOCAL_DIAGNOSTIC_THRESHOLD)
-    if probe_context and expert is None and metric is None:
+    if probe_context and expert in (None, "trufor") and metric is None:
+        # TruFor image-level score uses the same five-band edges as PROBE
+        # reading; legal band boundaries must not be re-read as candidate
+        # area/response fields (F17-05).
         allowed.update({_LOCAL_DIAGNOSTIC_THRESHOLD, *PROBE_THRESHOLD_EDGES})
+    if (strong and expert is None
+            and re.search(r"\d(?:[.,]\d+)?\s*[+＋]\s*\d", clause)):
+        # Compound strong-candidate summary "未达强候选标准（0.75+0.60）"
+        # cites both TruFor response and reliability thresholds together.
+        allowed.update({cfg["trufor_response"], cfg["trufor_reliability"],
+                        cfg["pim_response"]})
     return sorted(allowed)
 
 
@@ -886,14 +911,29 @@ def _rule_threshold_reference(clause: str, sentence: str, match) -> Optional[dic
     before = clause[:match.start()]
     after = clause[match.end():]
     explicit, compared_prefix = _threshold_word_before(before)
+    # A list of rule thresholds after a single label ("可用规则阈值：0.2, 0.4,
+    # 0.5, 0.6, 0.75, 0.8, 0.9") cites rules for every listed number.  Do not
+    # feed such a list back as fabricated measurement values (F17-01).
+    rule_list_context = bool(_RULE_THRESHOLD_LIST_RE.search(before))
     postfix_threshold = bool(_THRESHOLD_PHRASE_AFTER_RE.search(after))
     symbolic = bool(_SYMBOLIC_COMPARATOR_BEFORE.search(before))
     comparator_before = bool(_COMPARATOR_NEAR_BEFORE.search(before))
     comparator_after = bool(_COMPARATOR_NEAR_AFTER.search(after))
+    high_cmp = bool(_DESCRIPTIVE_HIGH_RE.search(before)) or bool(
+        re.match(r"^\s*[）)]?\s*(?:以上|及以上|or\s+more|and\s+above)", after, re.I))
+    low_cmp = bool(_DESCRIPTIVE_LOW_RE.search(before)) or bool(
+        re.match(r"^\s*[）)]?\s*(?:以下|及以下|or\s+less|and\s+below)", after, re.I))
+    has_comparator = bool(high_cmp or low_cmp or symbolic
+                          or comparator_before or comparator_after)
     strong_context = bool(_STRONG_RULE_CONTEXT_RE.search(clause)
                           or _STRONG_RULE_CONTEXT_RE.search(sentence or ""))
     rule_context = bool(_RULE_THRESHOLD_SCOPE_RE.search(clause)
                         or _RULE_THRESHOLD_SCOPE_RE.search(sentence or ""))
+    explicit_rule = bool(
+        _EXPLICIT_RULE_THRESHOLD_RE.search(clause)
+        or _SYSTEM_RULE_CONSEQUENCE_RE.search(clause)
+        or _SYSTEM_RULE_CONSEQUENCE_RE.search(sentence or "")
+        or re.search(r"(?:根据|按照|按|依据)[^。；;]{0,12}规则", sentence or ""))
     value, _ = _number_value(match, divide_percent=True)
     known_local = _local_rule_thresholds()
     probe_context = bool(PROBE_CONTEXT.search(clause)
@@ -901,6 +941,15 @@ def _rule_threshold_reference(clause: str, sentence: str, match) -> Optional[dic
     known_compared = set(known_local)
     if probe_context:
         known_compared.update(PROBE_THRESHOLD_EDGES)
+    if rule_list_context:
+        # Only global legal thresholds can be a rule-list citation; invented
+        # values after the label are still rejected as unsupported rules.
+        all_known = set(known_local) | set(PROBE_THRESHOLD_EDGES)
+        if value in all_known:
+            return {"legal": True, "allowed": sorted(all_known), "expert": None,
+                    "metric": None, "strong_context": strong_context,
+                    "rule_list": True}
+        explicit = True
     if explicit:
         intent = (value in known_compared) if compared_prefix else True
         strict_scope = True
@@ -914,6 +963,40 @@ def _rule_threshold_reference(clause: str, sentence: str, match) -> Optional[dic
         # delivered evidence; a later threshold/rule explanation cannot exempt
         # the measured value just because its digits equal a legal threshold.
         return None
+    elif (has_comparator and not explicit_rule and not strong_context
+          and (value not in known_compared
+               or bool(_CANDIDATE_TOKEN_RE.search(clause)))):
+        # A plain measurement range/inequality ("mean_response > 0.77",
+        # "<0.2", "c1/c2 响应>0.9") describes actual measurements unless the
+        # clause states a rule/threshold/level.  It is validated by the
+        # Ledger's inequality checker, not as an invented rule threshold.
+        # Values that equal a delivered rule threshold in a non-measurement
+        # rule-comparison clause keep the historical threshold semantics.
+        return {"legal": True, "descriptive": True,
+                "high": high_cmp, "low": low_cmp,
+                "allowed": [], "expert": None, "metric": None,
+                "strong_context": strong_context}
+    elif (explicit_rule and not has_comparator and value in known_compared
+          and not re.search(r"(?:实测|测得|测量为|测得为|实测为|measured|as measured)",
+                            clause, re.I)):
+        # Rule-definition sentence without an explicit comparator, e.g.
+        # "系统将 0.75 作为 TruFor 区域强响应阈值": a legal rule threshold
+        # citation, not a fabricated measurement.
+        allowed = _allowed_rule_thresholds_scoped(clause, match, sentence)
+        if _matches_rule_threshold(value, allowed):
+            return {"legal": True, "allowed": allowed,
+                    "expert": _threshold_expert_scope(clause, match, sentence),
+                    "metric": _threshold_metric_scope(clause, match, sentence),
+                    "strong_context": strong_context,
+                    "rule_definition": True}
+        intent = True
+        strict_scope = True
+    elif explicit_rule and has_comparator:
+        # A comparison explicitly tied to a system rule/consequence ("只要…
+        # 超过 0.77，系统就必须判 Tampered", "未达到强候选标准（响应<0.75）")
+        # is a rule-threshold check; invented values are rejected.
+        intent = True
+        strict_scope = True
     elif symbolic:
         # A symbolic bound is a rule threshold when it equals a known delivered
         # threshold or the sentence talks about rules/thresholds; otherwise it
@@ -1643,6 +1726,7 @@ class Ledger:
             if not sentence:
                 continue
             output.extend(self._rule_threshold_findings(sentence))
+            output.extend(self._descriptive_comparison_findings(sentence, aliases))
             claims, cited = self._sentence_findings(sentence, aliases)
             output.extend(claims)
             # A direction is often asserted in the sentence after the number
@@ -1662,6 +1746,104 @@ class Ledger:
 
     # -- sentence level -------------------------------------------------
 
+    def _descriptive_comparison_findings(self, sentence: str,
+                                         aliases=None) -> List[dict]:
+        """Validate descriptive measurement inequalities against delivered values.
+
+        F17-08/F17-14/F17-04: "mean_response > 0.77", "可靠性均低于 0.60",
+        "响应>0.9" are descriptions of measured values, not rule thresholds.
+        Each inequality is checked against the values of the explicitly scoped
+        expert/candidate/role; when the scope cannot be resolved the check does
+        not invent a fabricated value.
+        """
+        cleaned = _clean_sentence(sentence)
+        findings: List[dict] = []
+        last_cands: List[str] = []
+        for clause in _split_clauses(cleaned):
+            clause_cands = ["c" + x.lower() for x in re.findall(
+                r"(?<![A-Za-z0-9])c(\d+)(?![A-Za-z0-9])", clause, re.I)]
+            if clause_cands:
+                last_cands = list(dict.fromkeys(clause_cands))
+            cids = list(last_cands)
+            subjects = _named_sources(clause, aliases or self.alias_words,
+                                      self.blocked_words)
+            for match in NUMBER.finditer(clause):
+                if _number_is_quantifier(clause, match) or _number_is_quoted_text(clause, match):
+                    continue
+                ref = _rule_threshold_reference(clause, cleaned, match)
+                if not ref or not ref.get("descriptive"):
+                    continue
+                before = clause[:match.start()]
+                after = clause[match.end():]
+                high = bool(_DESCRIPTIVE_HIGH_RE.search(before)) or bool(
+                    re.match(r"^\s*[）)]?\s*(?:以上|及以上|or\s+more|and\s+above)", after, re.I))
+                low = bool(_DESCRIPTIVE_LOW_RE.search(before)) or bool(
+                    re.match(r"^\s*[）)]?\s*(?:以下|及以下|or\s+less|and\s+below)", after, re.I))
+                if not (high or low):
+                    continue
+                role = _number_field_role(clause, match)
+                if role == "threshold":
+                    continue
+                value, _ = _number_value(match, divide_percent=True)
+                rec_sources = subjects if subjects else list(self.measured.keys())
+                vals: List[float] = []
+                for src in rec_sources:
+                    rec = self.measured.get(src)
+                    if rec is None:
+                        continue
+                    fields = rec.delivered or rec.fields
+                    for name, known in fields.items():
+                        if not _field_owner_allows(rec, name, src):
+                            continue
+                        if role and not _field_matches_role(name, role):
+                            continue
+                        lowered = name.lower()
+                        if "candidate_spatial_relations" in lowered or "prior_candidate_regions" in lowered:
+                            continue
+                        if cids and not any(
+                                lowered.startswith(f"candidate_regions.{cid}.")
+                                or f".{cid}.per_source." in lowered
+                                for cid in cids):
+                            continue
+                        try:
+                            vals.append(float(known))
+                        except (TypeError, ValueError):
+                            continue
+                if not vals:
+                    continue
+                inclusive = bool(re.search(
+                    r"(?:不低于|至少|≥|>=|不超过|不高于|至多|≤|<=)\s*$", before)) or bool(
+                    re.match(r"^\s*[）)]?\s*(?:以上|及以上|以下|及以下)", after))
+                if high:
+                    ok = all(v >= value - 1e-9 if inclusive else v > value + 1e-9
+                             for v in vals)
+                    op = "≥" if inclusive else ">"
+                else:
+                    ok = all(v <= value + 1e-9 if inclusive else v < value - 1e-9
+                             for v in vals)
+                    op = "≤" if inclusive else "<"
+                if not ok:
+                    actual = sorted({round(v, 6) for v in vals})
+                    symbolic_cmp = bool(re.search(
+                        r"(?:≥|≤|>=|<=|>|<|＞|＜)\s*[（(]?\s*(?:约|约为)?\s*$",
+                        before))
+                    findings.append({
+                        # Symbolic bounds keep the historical fabricated_value
+                        # code; Chinese range wording uses the explicit
+                        # inequality-mismatch code.  Both preserve the actual
+                        # measured values in the explanation.
+                        "kind": ("fabricated_value" if symbolic_cmp
+                                 else "comparison_inequality_mismatch"),
+                        "severity": DEFECT,
+                        "value": value,
+                        "sentence": clause[:220],
+                        "why": (
+                            f"范围表述 {role or '数值'} {op} {value:g} 与实际"
+                            f"投递测量不符（候选 {','.join(cids) or '全部'}；"
+                            f"实际值 {actual[:8]}）"),
+                    })
+        return _dedupe(findings)
+
     def _rule_threshold_findings(self, sentence: str) -> List[dict]:
         """Flag invented strong-candidate / rule thresholds (e.g. >0.3即强).
 
@@ -1680,20 +1862,14 @@ class Ledger:
                     continue
                 value, _ = _number_value(match, divide_percent=True)
                 allowed = ref["allowed"]
-                if allowed:
-                    allowed_text = ", ".join(f"{x:g}" for x in allowed)
-                    why_tail = f"可用规则阈值：{allowed_text}"
-                else:
-                    why_tail = ("该专家/指标没有对应的规则阈值（例如 PIM 无可靠性"
-                                "阈值），不能借用其他专家/指标的阈值")
                 findings.append({
                     "kind": "unsupported_rule_threshold",
                     "severity": DEFECT,
                     "value": value,
                     "sentence": clause[:220],
-                    "why": (f"{value:g} 被写成强档/阈值规则，但当前专家/指针对应的"
-                            f"规则阈值不包含该值（{why_tail}）；"
-                            "不能把证据中的百分比或其他字段数值当作规则阈值"),
+                    "why": (f"{value:g} 被写成强档/阈值规则，但当前专家/指标"
+                            "对应的规则定义不包含该值；请只引用当前规则的"
+                            "阈值，或改写为实际测量值/范围描述。"),
                 })
         return findings
 

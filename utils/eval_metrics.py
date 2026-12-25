@@ -107,10 +107,16 @@ def project_prediction(record: Optional[dict],
         raw_overall = recorded_overall
     else:
         raw_overall = SYSTEM_FAILURE
-    if raw_submitted and recorded_local in LEGAL_LOCAL:
+    mode = str(
+        rec.get("mode") or fv.get("request_mode")
+        or _dict(tr.get("metadata")).get("request_mode") or "").strip().lower()
+    fast_without_local = mode == "fast" and recorded_local is None
+    if fast_without_local:
+        # Fast mode has no local formal field by design: N/A, not a local
+        # system failure.
+        raw_local = None
+    elif raw_submitted and recorded_local in LEGAL_LOCAL:
         raw_local = recorded_local
-    elif raw_submitted and recorded_local is None:
-        raw_local = SYSTEM_FAILURE
     else:
         raw_local = SYSTEM_FAILURE
     raw_regions = recorded_regions if raw_submitted else []
@@ -120,7 +126,9 @@ def project_prediction(record: Optional[dict],
         valid_overall = recorded_overall
     else:
         valid_overall = SYSTEM_FAILURE
-    if accepted and recorded_local in LEGAL_LOCAL:
+    if fast_without_local:
+        valid_local = None
+    elif accepted and recorded_local in LEGAL_LOCAL:
         valid_local = recorded_local
     else:
         valid_local = SYSTEM_FAILURE
@@ -133,6 +141,7 @@ def project_prediction(record: Optional[dict],
         "raw_overall": raw_overall,
         "raw_local": raw_local,
         "raw_regions": raw_regions,
+        "local_applicable": not fast_without_local,
         "valid_overall": valid_overall,
         "valid_local": valid_local,
         "valid_regions": valid_regions,

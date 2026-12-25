@@ -23,6 +23,7 @@ import re
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
 from state_machine.investigation_state import derive_tool_views
+from utils.certainty import certainty_issues
 
 SCHEMA = "objective_validation/1"
 PIPELINE_SCHEMA = "validation_pipeline_14189/1"
@@ -125,6 +126,41 @@ _TOOLS_EXHAUSTED_PATTERNS = [
     re.compile(
         r"(?:没有|无)\s*(?:可用|可调用|剩余)的?(?:工具|专家)", re.I),
 ]
+_TOOLS_EXHAUSTED_VALUE_JUDGMENT_RE = re.compile(
+    r"(?:可|能|会|足以|可以|能够)\s*(?:进一步)?(?:改变|影响|解决|补足|解释|改善|"
+    r"提供额外|提供更多|增加信息)|"
+    r"(?:现有|当前)?(?:证据|结果|测量)(?:已经?|均)?(?:足够|充分)|"
+    r"(?:继续|再)(?:调用|测量|补测)[^。；;\n]{0,12}(?:不会|无法|不能|难以)"
+    r"(?:改变|影响|提供|增加)|没有(?:其他|任何)?工具(?:能够|可以|能)"
+    r"(?:改变|影响|解决)", re.I)
+_BUDGET_EXHAUSTED_CLAIM_RE = re.compile(
+    r"(?:预算|轮次|额度|调用次数|次数限制|expert_calls|model_turns)"
+    r"[^。；;\n]{0,14}?(?:已经?|已)?(?:耗尽|用完|不足|受限|达到上限|无剩余|没有剩余)|"
+    r"(?:已经?|已)?(?:耗尽|用完|无剩余|没有剩余)[^。；;\n]{0,8}"
+    r"(?:预算|轮次|额度)|"
+    r"(?:预算|轮次|额度)[^。；;\n]{0,10}?(?:无法|不能|不允许|没法|无权)"
+    r"[^。；;\n]{0,10}?(?:调用|补测|使用|测量|继续)|"
+    r"(?:无法|不能|不允许|没法|无权)(?:调用|补测|使用|测量)"
+    r"[^。；;\n]{0,16}?(?:预算|轮次|额度)[^。；;\n]{0,8}?"
+    r"(?:耗尽|不足|受限|用完|限制)", re.I)
+_TOOL_LIMIT_CLAIM_RE = re.compile(
+    r"(?:工具限制|工具不可用|工具均不可用|没有可用工具|无可用工具|"
+    r"受(?:到)?工具限制)[^。；;\n]{0,16}?(?:无法|不能|不允许|没法)"
+    r"[^。；;\n]{0,10}?(?:调用|补测|使用|测量)|"
+    r"(?:无法|不能|不允许|没法)(?:调用|补测|使用|测量)"
+    r"[^。；;\n]{0,16}?(?:因为|由于|受限于)?[^。；;\n]{0,8}?"
+    r"(?:预算|工具限制|工具不可用|没有可用工具)", re.I)
+_UNCALLED_NEGATIVE_AFTER_RE = re.compile(
+    r"^\s*(?:工具|专家)?\s*(?:的)?\s*(?:结果|响应|检测|测量|输出|证据)?\s*"
+    r"(?:为|是|显示|表明|呈|偏)?\s*(?:阴性|较低|偏低|低响应|无异常|正常|"
+    r"不支持(?:局部)?(?:篡改|编辑)|未(?:发现|检测到|检出|复现|观察到|提供|给出|"
+    r"显示|返回)[^。；;\n]{0,22}?(?:异常|高响应|响应|编辑|篡改|证据|佐证|支持))",
+    re.I)
+_UNCALLED_NEGATIVE_VERB_RE = re.compile(
+    r"(?:没有|未|并未|尚无|暂无|无)\s*(?:提供|给出|发现|检测到|检出|复现|"
+    r"观察到|返回|显示)[^。；;\n]{0,20}?(?:佐证|支持|异常|高响应|编辑|篡改|"
+    r"响应|证据)", re.I)
+
 _MEASURED_WORDS = r"(?:测量|检测|分析|评估|调用|执行|运行|测试)"
 _POSITIVE_RESULT = re.compile(
     r"(?:测量|检测|分析|评估|调用|执行|运行|测试|返回|给出|输出|显示|"
@@ -456,6 +492,39 @@ def _tool_claim_finding(sentence: str, binding: dict, *,
                     f"{_display_tool(binding)} 尚未调用，没有测量结果；请删除该"
                     "专家返回结果的断言，或仅引用实际已测证据。"
                 ))
+        # Uncalled tool described as producing a negative measurement result
+        # ("PIM 未发现异常", "PIM 未在该区域提供佐证", "PIM 结果为阴性").
+        # "PIM 尚未调用 / 尚未获得 PIM 佐证 / 没有来自 PIM 的证据" are
+        # truthful status statements and do not match these alias-first
+        # negative-result patterns.
+        alias_after = re.compile(
+            rf"(?:{alias_re})\s*(?:工具|专家)?\s*(?:的)?\s*"
+            rf"(?:结果|响应|检测|测量|输出|证据)?\s*"
+            rf"(?:为|是|显示|表明|呈|偏)?\s*(?:阴性|较低|偏低|低响应|无异常|正常|"
+            rf"不支持(?:局部)?(?:篡改|编辑)|"
+            rf"(?:未|没有|并未|没|尚无|暂无|无)[^。；;\n，,]{{0,10}}?"
+            rf"(?:发现|检测到|检出|复现|观察到|提供|给出|显示|返回)[^。；;\n]{{0,24}}?"
+            rf"(?:异常|高响应|响应|编辑|篡改|证据|佐证|支持))", re.I)
+        m = alias_after.search(sentence)
+        if m:
+            local_prefix = sentence[max(0, m.start() - 18):m.start()]
+            if re.search(r"(?:若|如果|假如|预计|可能|计划|将要|将会|是否|能否|"
+                         r"无法确认|不能判断|无法判断)", local_prefix):
+                m = None
+        if m:
+            return _finding(
+                "measurement_state", "unmeasured_tool_claimed_negative_result",
+                (
+                    f"{_display_tool(binding)} 本轮尚未调用/未测量，但结案文本"
+                    "陈述了它的阴性结果/未复现异常等测量结论。"
+                ),
+                sentence=sentence, source=source, tool=binding["call_id"],
+                claim="negative_result", actual_state="unmeasured",
+                phrase=m.group(0)[:160],
+                feedback=(
+                    f"{_display_tool(binding)} 尚未调用，没有测量结果；请写"
+                    "“尚未调用/尚未获得该专家佐证”，不要写成其检测结果阴性或"
+                    "未复现异常。"))
     return None
 
 
@@ -473,6 +542,31 @@ def _finding(category: str, code: str, message: str, *,
         "feedback": feedback,
         "details": copy.deepcopy(details),
     }
+
+
+def _local_missing_is_evidence_judgment(sentence: str, matched: str) -> bool:
+    """Distinguish "measured but did not detect an edit" from "not measured".
+
+    F17-11: "局部编辑未检测" describes an evidence judgment after a successful
+    local measurement, not a claim that local tools were never run.  Explicit
+    unmeasured wording (F17-15 "局部编辑尚未测量", F17-02) remains a defect.
+    """
+    if not re.search(r"(?:未(?:被)?检测|未(?:被)?发现|未见|未观察到|未检出|"
+                     r"没有检测到|无异常|不足以确认|未能证实|没有明确)",
+                     sentence, re.I):
+        return False
+    explicit_unmeasured = re.search(
+        r"(?:尚未|未|没有|并未|不曾|还没|暂未)\s*(?:进行|完成|做|取得|获得|调用|"
+        r"执行|使用)?\s*(?:任何)?\s*(?:局部)?[^。；;\n]{0,6}?"
+        r"(?:测量|检查|分析|检测工具|局部工具)|"
+        r"局部(?:内容)?(?:编辑|篡改|修改)?(?:的)?(?:状态)?\s*"
+        r"(?:尚未|未|没有|并未|不曾|还没|暂未)\s*(?:被)?\s*"
+        r"(?:测量|测量过|调用|取得|获得|完成)|"
+        r"(?:没有|无|尚无|暂无)\s*(?:任何)?\s*(?:局部)?(?:编辑|篡改)?(?:的)?\s*"
+        r"(?:测量|测量结果|检测结果|工具返回)", sentence, re.I)
+    # "未检测" itself is not measurement-status wording; only explicit
+    # unmeasured/call/measurement-fetch wording makes it a status claim.
+    return not bool(explicit_unmeasured)
 
 
 def validate_measurement_state(
@@ -535,11 +629,17 @@ def validate_measurement_state(
     text = "\n".join(text_parts)
     sentences = _split_sentences(text)
     for sentence in sentences:
-        if _skip_context(sentence):
-            continue
+        skipped = _skip_context(sentence)
         for binding in bindings:
             if binding.get("capability") not in (
                     "local_manipulation", "whole_image_origin", None):
+                continue
+            # Evidence-judgment sentences are normally not instrument-status
+            # claims, but an explicit uncalled-tool negative result such as
+            # "PIM 未发现异常" must still be checked when the sentence names
+            # that tool (P0-4).
+            if skipped and not re.search(_alias_regex(binding["aliases"]),
+                                         sentence, re.I):
                 continue
             add(_tool_claim_finding(
                 sentence, binding,
@@ -569,6 +669,8 @@ def validate_measurement_state(
                     matched = candidate.group(0)
                     break
             if not matched:
+                continue
+            if _local_missing_is_evidence_judgment(sentence, matched):
                 continue
             named_bindings = [
                 b for b in local_bindings
@@ -669,14 +771,65 @@ def validate_measurement_state(
         (snap.get("budget") or {}).get("exhausted")
         or budget.get("budget_exhausted"))
     if unused_sources or available_sources:
+        exec_ctx = snap.get("execution_context") or {}
+        tools_allowed_now = exec_ctx.get("tools_allowed")
+        phase_now = str(exec_ctx.get("phase") or "")
+        permission_watch = (
+            tools_allowed_now is None or bool(tools_allowed_now)
+            or phase_now in ("", "investigation"))
         for sentence in _split_clauses(text):
             if _skip_context(sentence):
                 continue
-            if re.search(r"(?:预算|轮次|额度|次数|expert_calls|model_turns)", sentence, re.I):
+            # 1) Explicit false budget-exhaustion claim (checked against the
+            #    verdict-time snapshot, not final session state).
+            if (not budget_exhausted
+                    and _BUDGET_EXHAUSTED_CLAIM_RE.search(sentence)
+                    and not _SPECULATIVE_OR_PLAN.search(sentence)
+                    and not re.search(r"(?:不|未)(?:需要|必)(?:因为)?[^。]{0,8}预算", sentence)):
+                m = _BUDGET_EXHAUSTED_CLAIM_RE.search(sentence)
+                add(_finding(
+                    "measurement_state", "fabricated_budget_or_tool_limitation",
+                    (
+                        "当前轮预算并未耗尽（"
+                        + f"budget_exhausted={str(budget_exhausted).lower()}"
+                        + "，未用工具=" + "、".join(sorted(unused_sources or available_sources))
+                        + "），但结案文本声称预算耗尽/受限而无法调用工具。"
+                    ),
+                    sentence=sentence, actual_state="budget_available",
+                    phrase=m.group(0)[:160],
+                    feedback=(
+                        "当前预算并未耗尽；请按实际预算/工具状态改写，"
+                        "不要以不存在的预算限制解释未调用工具。")))
                 continue
+            if (not budget_exhausted and permission_watch
+                    and _TOOL_LIMIT_CLAIM_RE.search(sentence)
+                    and not _SPECULATIVE_OR_PLAN.search(sentence)):
+                m = _TOOL_LIMIT_CLAIM_RE.search(sentence)
+                add(_finding(
+                    "measurement_state", "fabricated_budget_or_tool_limitation",
+                    (
+                        "仍有可用且未使用的工具（"
+                        + "、".join(sorted(unused_sources or available_sources))
+                        + "）且当前轮允许调用，但结案文本声称因工具限制无法调用。"
+                    ),
+                    sentence=sentence, actual_state="tools_available",
+                    phrase=m.group(0)[:160],
+                    feedback=(
+                        "当前仍有可用工具且无工具限制；请如实说明可用工具，"
+                        "或改为自主判断“继续测量不会改变结论”。")))
+                continue
+            # 2) Objective tool-exhaustion claim; value judgments such as
+            #    "无可用工具可改变此结论" are not tool-availability claims.
             for pattern in _TOOLS_EXHAUSTED_PATTERNS:
                 m = pattern.search(sentence)
                 if not m:
+                    continue
+                if _TOOLS_EXHAUSTED_VALUE_JUDGMENT_RE.search(sentence):
+                    continue
+                if re.search(r"(?:预算|轮次|额度|次数|expert_calls|model_turns)", sentence, re.I):
+                    # Budget sentences are handled by the explicit checks
+                    # above; do not re-read sufficiency discussion as a tool
+                    # availability claim.
                     continue
                 _matched_exhaust = m.group(0)
                 _called_claim = bool(re.search(
@@ -684,9 +837,6 @@ def validate_measurement_state(
                     r"(?:调用|测量|尝试|使用|执行|运行|扫描)|"
                     r"(?:调用|测量|尝试|使用|执行)\s*完", _matched_exhaust))
                 if budget_exhausted and not _called_claim:
-                    # Under an exhausted budget, tools may be uncallable now;
-                    # only a claim that every tool was already called/measured
-                    # is a factual contradiction with unused tools.
                     continue
                 real = available_sources or unused_sources
                 add(_finding(
@@ -711,6 +861,97 @@ def validate_measurement_state(
     return findings
 
 
+_PRIMARY_COMBO_RE = re.compile(
+    r"^\s*([A-Za-z][A-Za-z0-9_-]*)\s*[（(]\s*(E-[A-Za-z0-9_-]+)\s*[)）]\s*$")
+
+
+def normalize_primary_evidence_reference(
+        item: str,
+        *,
+        tokens_by_id: Dict[str, dict],
+        call_to_source: Dict[str, str],
+        known_sources: Iterable[str],
+        measured_sources: Dict[str, str],
+        failed_sources: Iterable[str],
+) -> dict:
+    """Canonicalize one primary_evidence entry without mutating the verdict.
+
+    Accepts exact evidence_id, tool/source name, or an unambiguous composite
+    ``source(E-id)``.  The composite is accepted only when the evidence_id is
+    in this session, the source matches that token's real source, and the
+    measurement is not failed.  Returns a structured audit record; invalid
+    references keep their raw form and reason.
+    """
+    raw = str(item or "")
+    record = {"raw": raw, "normalized": None, "method": "raw",
+              "status": "unknown", "reason": None}
+    key = raw.strip()
+    combo = _PRIMARY_COMBO_RE.match(key)
+    failed_set = set(failed_sources or ())
+    known_set = set(known_sources or ())
+    source_aliases = {}
+    for src in set(known_set) | set(call_to_source.values()):
+        if not src:
+            continue
+        source_aliases.setdefault(str(src).lower(), str(src))
+        short = str(src)[:-len("_expert")] if str(src).endswith("_expert") else str(src)
+        source_aliases.setdefault(short.lower(), str(src))
+    for call_id, src in (call_to_source or {}).items():
+        if call_id and src:
+            source_aliases.setdefault(str(call_id).lower(), str(src))
+    if combo:
+        cited_source, eid = combo.group(1), combo.group(2)
+        canonical_source = source_aliases.get(cited_source.strip().lower(), cited_source)
+        record["method"] = "source(evidence_id)"
+        record["normalized"] = eid if canonical_source == cited_source else f"{canonical_source}({eid})"
+        if eid not in tokens_by_id:
+            record["status"] = "unknown"
+            record["reason"] = "primary_evidence_unknown"
+            return record
+        token = tokens_by_id.get(eid) or {}
+        token_source = str(token.get("source") or "")
+        if str(canonical_source) != token_source:
+            record["status"] = "source_mismatch"
+            record["reason"] = "primary_evidence_source_mismatch"
+            return record
+        if token_source in failed_set or str(token.get("status", "")).lower() == "failed":
+            record["status"] = "failed"
+            record["reason"] = "primary_evidence_failed_measurement"
+            return record
+        if token_source in measured_sources:
+            record["status"] = "measured"
+            record["normalized"] = eid
+            return record
+        record["status"] = "unmeasured"
+        record["reason"] = "primary_evidence_unmeasured_expert"
+        return record
+    if key in tokens_by_id:
+        token = tokens_by_id[key]
+        source = token.get("source")
+        status = str(token.get("status", "measured") or "measured").lower()
+        record.update(normalized=key, method="evidence_id",
+                      normalized_source=source)
+        if status == "failed" or source in failed_set:
+            record.update(status="failed", reason="primary_evidence_failed_measurement")
+        elif source in measured_sources:
+            record["status"] = "measured"
+        else:
+            record.update(status="unmeasured", reason="primary_evidence_unmeasured_expert")
+        return record
+    if key in call_to_source or key in known_set:
+        source = call_to_source.get(key, key)
+        record.update(method="source", normalized_source=source)
+        if source in measured_sources:
+            record["status"] = "measured"
+        elif source in failed_set:
+            record.update(status="failed", reason="primary_evidence_failed_measurement")
+        else:
+            record.update(status="unmeasured", reason="primary_evidence_unmeasured_expert")
+        return record
+    record["reason"] = "primary_evidence_unknown"
+    return record
+
+
 def validate_primary_evidence(
         candidate_verdict: Optional[dict],
         snapshot: Optional[dict],
@@ -718,6 +959,7 @@ def validate_primary_evidence(
         *,
         capabilities=None,
         tool_names: Optional[Dict[str, str]] = None,
+        audit_log: Optional[List[dict]] = None,
 ) -> List[dict]:
     """Check structured primary_evidence references against actual records."""
     verdict = candidate_verdict or {}
@@ -755,6 +997,60 @@ def validate_primary_evidence(
         if not isinstance(item, str) or not item.strip():
             continue
         key = item.strip()
+        normalized = normalize_primary_evidence_reference(
+            key, tokens_by_id=tokens_by_id, call_to_source=call_to_source,
+            known_sources=known_sources, measured_sources=measured_sources,
+            failed_sources=failed_sources)
+        if audit_log is not None:
+            audit_log.append(copy.deepcopy(normalized))
+        if normalized.get("method") == "source(evidence_id)":
+            reason = normalized.get("reason")
+            if reason is None and normalized.get("status") == "measured":
+                continue
+            eid = (normalized.get("normalized") or "").replace(
+                str(normalized.get("normalized", "")).split("(")[0] + "(", ""
+            ).rstrip(")") if "(" in str(normalized.get("normalized") or "") else normalized.get("normalized")
+            combo = _PRIMARY_COMBO_RE.match(key)
+            cited_source = combo.group(1) if combo else ""
+            real_eid = combo.group(2) if combo else ""
+            if reason == "primary_evidence_unknown":
+                out.append(_finding(
+                    "evidence_citation", "primary_evidence_unknown",
+                    f"primary_evidence 组合引用 {key} 中的 evidence_id 在本会话不存在。",
+                    cited=key, evidence_id=real_eid, actual_state="absent",
+                    raw=key, normalized=normalized.get("normalized"),
+                    normalization_method="source(evidence_id)",
+                    failure_reason=reason))
+            elif reason == "primary_evidence_source_mismatch":
+                token_source = (tokens_by_id.get(real_eid) or {}).get("source")
+                out.append(_finding(
+                    "evidence_citation", "primary_evidence_source_mismatch",
+                    f"primary_evidence 组合引用 {key} 的专家名与 {real_eid} "
+                    f"实际来源 {token_source} 不一致；不能自动改成正确专家。",
+                    cited=key, evidence_id=real_eid, cited_source=cited_source,
+                    token_source=token_source, actual_state="mismatch",
+                    raw=key, normalized=normalized.get("normalized"),
+                    normalization_method="source(evidence_id)",
+                    failure_reason=reason))
+            elif reason == "primary_evidence_failed_measurement":
+                out.append(_finding(
+                    "evidence_citation", "primary_evidence_failed_measurement",
+                    f"primary_evidence 组合引用 {key} 指向失败测量，不能作为支持证据。",
+                    cited=key, evidence_id=real_eid, source=cited_source,
+                    actual_state="failed", raw=key,
+                    normalized=normalized.get("normalized"),
+                    normalization_method="source(evidence_id)",
+                    failure_reason=reason))
+            elif reason == "primary_evidence_unmeasured_expert":
+                out.append(_finding(
+                    "evidence_citation", "primary_evidence_unmeasured_expert",
+                    f"primary_evidence 组合引用 {key} 的专家尚未成功测量。",
+                    cited=key, evidence_id=real_eid, source=cited_source,
+                    actual_state="unmeasured", raw=key,
+                    normalized=normalized.get("normalized"),
+                    normalization_method="source(evidence_id)",
+                    failure_reason=reason))
+            continue
         if key in tokens_by_id:
             token = tokens_by_id[key]
             status = str(token.get("status", "measured") or "measured").lower()
@@ -821,9 +1117,26 @@ def validate_label_consistency(
     """Final label/schema contract checks (labels are never edited here)."""
     verdict = candidate_verdict or {}
     out: List[dict] = []
-    if request_mode != "deep" or not has_local_capability:
+    if request_mode != "deep":
         return out
     overall = verdict.get("verdict")
+    # certainty is part of the deep formal verdict schema: Real/Fake require
+    # High/Medium/Low and Uncertain requires null.  Check it as an objective
+    # defect so an invalid value is corrected or fails validation; it is never
+    # silently normalized to null and accepted (P0-5).
+    _, cert_problems = certainty_issues(verdict, overall)
+    if cert_problems:
+        out.append(_finding(
+            "label_consistency", "certainty_invalid",
+            "certainty 字段不符合当前正式schema：" + "；".join(cert_problems),
+            overall=overall, certainty=verdict.get("certainty"),
+            issues=list(cert_problems),
+            feedback=(
+                "certainty 与总体标签不一致；请保留现有证据判断，Uncertain 时"
+                " certainty 写 null，Real/Fake 时写 High/Medium/Low；"
+                "不要为了让字段合法而改变鉴权结论。")))
+    if not has_local_capability:
+        return out
     local = verdict.get("local_manipulation")
     if local == "Tampered" and overall != "Fake":
         out.append(_finding(
@@ -927,9 +1240,11 @@ def evaluate_objective_facts(
         capabilities=capabilities, tool_names=tool_names,
         served_sources=served_sources, request_mode=request_mode)
     issues.extend(measurement)
+    primary_audit: List[dict] = []
     primary = validate_primary_evidence(
         candidate_verdict, snapshot, evidence_chain,
-        capabilities=capabilities, tool_names=tool_names)
+        capabilities=capabilities, tool_names=tool_names,
+        audit_log=primary_audit)
     issues.extend(primary)
     label = validate_label_consistency(
         candidate_verdict, request_mode=request_mode,
@@ -995,6 +1310,7 @@ def evaluate_objective_facts(
                 primary or [i for i in issues if i["category"] == "evidence_citation"])
             else "issues",
             "primary_evidence_findings": primary,
+            "primary_evidence_audit": primary_audit,
         },
         "region_spatial": {
             "status": "pass" if not (
