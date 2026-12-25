@@ -4048,3 +4048,11 @@
 * **报告/文档**：写 `REPORT_14199_5.md`（修复、6条逐图审计、980回放、剩余问题、五问直答）；更新 `plan.md`、`KNOWN_ISSUES.md`（保留KI-14199-4-01/05并新增KI-14199-5-01/02/03）、`CONTROLLER_AUDIT.md`（新增§27，含CG-01/BG-01位置/触发/建议）、本日志。
 * **结论/停止点**：e110/ba073误拒已修且无新增误拒/错误放行；A3/B2 提示/证据/权限/协议不变。不建议将A3快判+B2深判合并main冻结正式Base（A3仍95/136低于A1/A0 98三题、弃权6中5为模型判断、PIM0、B2未重跑）；本轮不合并main、不开展260/2000/SFT，提交推送当前分支后停止等待审核。
 
+
+### [2026-12-25T22:05:44+08:00] - §14.199.5 提交、推送与停止点
+
+* **提交**：`ffdcea85`（`utils/evidence_ledger.py`、`state_machine/validation_pipeline.py` 两处误拒修复 + `tests/test_controller_fixes_14199_5.py` 11项）；`2f7cb43d`（`REPORT_14199_5.md`、analysis/回放/弃权审计/回归检查/脚本）；`8ea056d4`（`plan.md`、`KNOWN_ISSUES.md`、`CONTROLLER_AUDIT.md`、本日志）；本回执追加后形成最终 receipt 提交。
+* **推送**：`git -c http.version=HTTP/1.1 -c http.curloptResolve=github.com:443:20.27.177.113 push origin codex/controller-objective-validation-fix` 成功（`7d2ee34a..8ea056d4`，首次推送网络超时后重试成功）；远端回读 `8ea056d4782cca91ea1ad1bc5b4a5f9d835a603b` 与本地一致；未创建 PR、未合并 main、未强推、未改历史分支/tag/主工作区保护分支；`dataset/pilot50` 与 `sft_data/pilot50_cross_domain_14171_20261222/pilot50_cross_domain_14171_20261222` 保持未跟踪原状。
+* **验证摘要**：e110/ba073 原始输出 Ledger findings=[]/objective pass；新增测试11项、专项203 passed、全量 CPU-only **2320 passed,6 skipped,2 warnings,68.15s**；980会话/1987轮回放 issues→pass 8、pass→issues 4（均真实范围不符）、changed_same_status 3（移除虚假附加finding）、错误放行0、新增误拒0、verdict_mismatch0；F17 17/17 old==new、NSF-02/03 old==new且A2全pass、§14.199.4 14轮仍pass；提示词/输出协议/证据投递/专家权限/候选策略/控制器模块与 `7d2ee34a` 哈希一致；6条弃权工程0/模型判断5/合理证据不足1，CG-01/BG-01仅记录未扩修；A3 正式仍95/136、raw95、PIM0、B2未重跑。
+* **停止点/建议**：**不合并 main、不冻结 A3+B2 正式 Base、不开展260/2000/SFT**；A3/B2 是否合并与冻结需用户审核裁决；严格停止在 §14.199.5 等待审核。
+
