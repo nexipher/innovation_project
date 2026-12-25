@@ -3942,3 +3942,10 @@
 * **测试**：专项 20 模块 355 passed/1 skipped；全量 CPU-only `pytest -q` **2288 passed, 6 skipped, 2 warnings in 65.71s**（`regression_tests/full_pytest.log` + summary）；死亡 helper 3 旧测试删除、13 新测试增加。
 * **文档**：更新 `plan.md`、`CONTROLLER_AUDIT.md §24`、`KNOWN_ISSUES.md`、`claude_operation_log.md`。
 * **停止点/结论**：具备进入 §14.199.3 真实回归的离线工程前提；未做真实模型验证，F17 仍拒 6（01/02/03/04/07/15）、22 漏检重述/预期收益验证留 §14.199.3；严格停止在 §14.199.2c，等待用户审核。
+
+### [2026-12-25T13:52:23+0800] - §14.199.2c 提交、推送与停止点
+
+* **提交**：`186539bc`（统一协议/提示/控制器代码+测试）；`139f6851`（离线回放/模式隔离/成本/报告产物）；`ab3aa6f6`（plan/CONTROLLER_AUDIT/KNOWN_ISSUES/操作日志）；本回执追加后形成最终 docs/receipt 提交。
+* **推送**：`git push origin codex/controller-objective-validation-fix` 成功（`c6ea971f..ab3aa6f6`）；远端回读 `ab3aa6f6b4316046a554a16e542d657ad306454f` 与本地一致；未创建 PR、未合并 main、未强推、未改历史分支/tag、未改主工作区保护分支 `codex/trufor-evidence-adoption` @ `91e30ea1`。
+* **验证摘要**：协议回放 560 会话/2750 attempts：2251 valid→valid（0 新增误拒）、499 invalid→invalid（0 错误放行），1173 候选全部 valid；A1 195 invalid = 193 裸 verdict（fast prompt/initial 协议冲突）+2 裸 call（旧 Real review 提示后），全 attempt=0/121 会话；B0/B1 14/12 repetition_degenerate；客观回放保持 521/11/6/22、F17 last pass 11/仍拒 6；A1 token 241/241/state 241/241/hint 101/101，B0 token 282/282/state 282/282/hint 146/146/synthesis 140/140；同进程 280 交替稳定、输入修改 0、fast/deep 输出不同 280/280；专项 355 passed/1 skipped、全量 **2288 passed, 6 skipped**。
+* **停止点**：严格停在 §14.199.2c；未重新运行 MLLM/专家/GPU，未开展 SFT/260/2000/§14.199.3，未合并 main；具备进入 §14.199.3 的离线工程前提，等待用户审核后再开展真实回归。
