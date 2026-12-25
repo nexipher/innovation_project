@@ -1178,3 +1178,19 @@ request_mode="deep"；A2 60: fast_real_guard=False, first_look=False, fast_first
   2. **PIM自主复核未触发**：A3 0/140次（A2 0、A1 1、A0 33）；提示与控制器均未强制；本轮无PIM挽回/新增FP证据，属模型行为/SFT后续项。
   3. **强局部采纳未完全稳定**：`c1fb`/`46335c`/`26d2a7`仍错，`7a272a`由A2正确转错，`genimage eb70...`新增真图FP；A3 formal 仍低于 A1/A0 3题；建议A3作为A2后续fast候选，不本轮无条件替代A1与B2冻结Base，不合并main。
 - **26.5 测试/工作台**：全量 CPU-only pytest **2309 passed,6 skipped,2 warnings,68.38s**；工作台140卡/624资产0缺失/981模型可见证据包（418含候选），Node validator pass；`review_14199_4.zip` sha256 `4285031a557b4a5e361d1f7b700619c4bb3374772137dfdbabe5836c17d06f73`。
+
+## 27. §14.199.5 正式 Base 定版前工程修复与弃权审计（2026-12-25，基于 `7d2ee34a`；未改B2/未合并main）
+
+> 完整报告：`sft_data/final_validation_fixes_14199_5_20261225/REPORT_14199_5.md`；审计：`analysis/abstention_audit_14199_5.{md,json,csv}`；回放：`analysis/replay_validation_14199_5_*`；测试：`tests/test_controller_fixes_14199_5.py`。
+
+- **27.1 两处客观校验误拒（已修，代码+测试+980回放）**：
+  - **e110 状态作用域**：`utils/evidence_ledger.py` 新增 `_STATUS_ONLY_CLAUSE_RE`/`_STATUS_ANAPHORA_RE`/`_is_non_execution_status_clause`，`_sentence_findings` 对未执行状态子句仅保存 `status_subjects`，不写入后续继承主语；仅显式反指恢复；同时新增 `_RESULT_STATE_CLAIM_RE` 与条件前后缀保护，保证 `PIM 未发现异常`/`TruFor 检测结果为阴性`/`均未发现异常`/`检测结果均为阴性` 等多专家共句与反指仍拒，条件复述（`如果/当/即使`）仍允许；`state_machine/validation_pipeline.py` 的 `alias_after` 补齐 `均/都/也`、检测/测量结果、阳性等协调写法。
+  - **ba073 范围 vs 规则阈值**：`utils/evidence_ledger.py` 新增 `_RANGE_METRIC_RE`/`_is_descriptive_range_clause` 并在 `_rule_threshold_reference` 中先于 symbolic/旧 descriptive 处理；按分句规则词（阈值/门槛/标准/规则/要求/需要/必须/强候选/强档/系统规定/才属于等）排除规则声明；支持候选/响应/可靠性/图级分数/面积；area_percent 0–100 与 area_fraction 0–1 尺度；否定比较（未达到 ≥0.60/未达到强支持 >0.8）；覆盖区域面积角色；泛称候选字段限定；不满足范围时列出候选与实测值。规则阈值声明（系统规定/若…才可强候选/PIM响应≥0.75）仍报 `unsupported_rule_threshold`，合法规则引用与真实错误引用行为保留。
+  - **验证**：e110/ba073 原始输出离线 findings=[]、objective pass；新增 11 tests；专项 203 passed；全量 2320 passed/6 skipped；980回放错误放行0、新增误拒0。
+- **27.2 6条主动弃权审计**：全部6条无 LAST CHECK（916051仅 fast Real 复核→合法TruFor）、无未执行/权限/解析/去重/预算阻断、无虚假无工具/预算耗尽声称、协议违规0。归因：**工程0；模型判断5（51724、columbia13、columbia11、eb_gen_016、916051；自主停止/工具价值或规则应用错误）；合理证据不足1（44747）**；工具权限/协议冲突0、控制器状态预算0、专家能力0、其他0。离线缓存支持 columbia13/columbia11 高价值，51724 中等阴性证据，eb_gen_016 中-高，44747低-有限，916051 PIM有限且 TruFor 强候选被模型忽略。
+- **27.3 本轮新记录控制器审计发现（仅记录未扩修）**：
+  1. **CG-01**：`state_machine/controller.py:198-249 _cited_untried_experts` 只识别专家名附近的未调用短语；`:251-270 _closing_gap`/`:5970-6045` 对 fast Uncertain 仅写“局部编辑未测/无工具验证/需进一步检查/具体编辑方式不明”但不点名 trufor/pim 时 `cited=[]`，`preclose_checks=[]`；`:5918-5948 fast Real review` 仅 `verdict==Real` 触发（`_fast_low_probe_without_local :9860-9880`）。触发条件：fast 仅有整图/局部未测且有未点名局部缺口；影响：无阻塞，仅缺一次定向补测提示；建议：在现有 `_closing_gap` 上扩展未测/疑点短语识别（保持可选、不强制、不改标签），补正反例测试。
+  2. **BG-01**：`controller.py:4623 expert_call_count +=1` 后工具结果追加 `_state_note`（`:5240-5273`）复用本轮生成开始时写入 tracker 的 `execution_context`（`:3660-3705`、展示 `:10563-10579`），专家剩余预算滞后1（5条显示5/5实际4/5；916051显示4/5实际3/5）；模型轮次为生成前口径。影响：仅展示，不改变实际限制/权限，非弃权原因；建议记录测量/失败后、`_state_note` 前刷新 execution_context 或实时计算。本轮不改。
+- **27.4 残余/边界**：首调 PROBE、PIM0 无代码限制（历史 fast A0 有1条 trufor 首调，A0/A1/B2 分别33/1/26条PIM实际调用；提示明确trufor/pim可首调/复核）；A3仍低于A1/A0 3题、PIM0、强局部采纳不稳定、B2历史91/136低于B0 94；4条新增真实范围拒绝中 canong3-spliced 为严格边界（0.566195 vs `<0.566`，差0.000195）。**本轮不合并main/不冻结Base。**
+- **27.5 提示/协议/证据/权限不变**：与 `7d2ee34a` 相比仅 `utils/evidence_ledger.py`、`state_machine/validation_pipeline.py` 字节变化；`mllm/message_builder.py`、`mllm/evidence_semantics.py`、`mllm/output_protocol.py`、`mllm/initial_context.py`、`state_machine/controller.py`、`state_machine/candidate_policy.py`、`state_machine/evidence_tokenizer.py`、`state_machine/investigation_state.py`、`state_machine/abstention_reasons.py`、`utils/parser.py`、`experts/capabilities.py`、`config.py` 哈希一致；A3/B2 未重跑。
+
