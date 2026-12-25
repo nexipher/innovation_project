@@ -4112,3 +4112,9 @@
 * **运行**：`python3 scripts/run_eval260_vs_14199_7.py --stage 4`；13 批×20=260 会话，断点续跑通过；每批完成后校验记录数 20/0 failures、prompt/initial/image_path/final_verdict 与全缓存命中；统计见 `stage4/stage_status.json`、`stage4/stage4_B0B2_stats.json` 与全局 `progress.jsonl`/`progress.txt`。
 * **核心结果（primary250 滚动计数）**：stage4 B0B2: records=260/260 primary250 correct=165/250 wrong=64 abstain=13 system_failure=8 experts=570 PIM=57 localTP/FP=37/11 format_retries=14 validation_failures=8 wall_sum=10121.881s。
 * **说明**：原始 records/traces/日志/专家缓存保留本地不入 Git；阶段报告/统计/索引入库。
+
+### [2026-12-26T04:37:28+08:00] - §14.199.7 Stage 5 真实运行完成（B2）
+
+* **运行**：`python3 scripts/run_eval260_vs_14199_7.py --stage 5`；13 批×20=260 会话，断点续跑通过；每批完成后校验记录数 20/0 failures、prompt/initial/image_path/final_verdict 与全缓存命中；统计见 `stage5/stage_status.json`、`stage5/stage5_B2_stats.json` 与全局 `progress.jsonl`/`progress.txt`。
+* **核心结果（primary250 滚动计数）**：stage5 B2: records=260/260 primary250 correct=165/250 wrong=64 abstain=13 system_failure=8 experts=570 PIM=57 localTP/FP=37/11 format_retries=14 validation_failures=8 wall_sum=10121.881s。
+* **说明**：原始 records/traces/日志/专家缓存保留本地不入 Git；阶段报告/统计/索引入库。
