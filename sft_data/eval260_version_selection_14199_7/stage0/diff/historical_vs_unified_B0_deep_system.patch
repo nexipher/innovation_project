@@ -1,0 +1,80 @@
+--- B0_historical_14196
++++ B0B2_unified
+@@ -14,15 +14,15 @@
+   Call ID `probe` is the only tag for this tool; do not invent variations.
+ - <call_trufor>[ymin, xmin, ymax, xmax]</call_trufor> → tool `trufor`; capability `local_manipulation` (局部编辑与定位)
+   Answers: 图像中是否有局部内容被添加、删除或替换，以及在哪里？
+-  Provides: a local manipulation score and, when available, anomaly/confidence maps and a candidate region. PIM returns only an anomaly heatmap and candidate region; TruFor returns a score plus anomaly and confidence maps. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..
++  Provides: local evidence appropriate to the selected tool: TruFor returns a local image-level tampering score plus anomaly and confidence maps (same-region reliability); PIM returns only an anomaly heatmap and high-response region with NO image-level score, NO confidence map and NO reliability score. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..
+   General local manipulation/localization tool: returns a local score plus an anomaly map and a confidence map aligned to the original image. It can be called first for a general local check, or when both maps are needed to judge evidence quality. If the original already shows a concrete filled/redrawn/replaced region and localization is the priority, PIM can be called first instead. If TruFor's map leaves the same region suspicious because of low reliability, incomplete coverage or unclear localization, and that would affect the conclusion, PIM can be called for a second map. A high score or bright region is a LOCAL candidate, not proof; this is not a whole-image AI-generation score.
+   This is the LOCAL MANIPULATION capability; it cannot answer whole-image origin.
+   It returns visual artifacts: anomaly_map, confidence_map.
+   Call ID `trufor` is the only tag for this tool; do not invent variations.
+ - <call_pim>[ymin, xmin, ymax, xmax]</call_pim> → tool `pim`; capability `local_manipulation` (局部编辑与定位)
+   Answers: 图像中是否有局部内容被添加、删除或替换，以及在哪里？
+-  Provides: a local manipulation score and, when available, anomaly/confidence maps and a candidate region. PIM returns only an anomaly heatmap and candidate region; TruFor returns a score plus anomaly and confidence maps. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..
+-  Map-only local tool. It can be called FIRST when the original image already shows a concrete region that looks filled, redrawn or replaced, and the priority is to localize that suspected generative edit. It returns an anomaly heatmap and its high-response region only: NO image-level score and NO confidence map. If that heatmap is hard to trust or interpret, call TruFor to re-check the same region with its anomaly and confidence maps. A high response is a candidate, not proof, and must be checked against the original content. This is not a whole-image AI-generation score.
++  Provides: local evidence appropriate to the selected tool: TruFor returns a local image-level tampering score plus anomaly and confidence maps (same-region reliability); PIM returns only an anomaly heatmap and high-response region with NO image-level score, NO confidence map and NO reliability score. Either local tool may be called first; the other may re-check the same region when the first map is unreliable, incomplete or unclear..
++  Map-only local tool. It can be called FIRST when the original image already shows a concrete region that looks filled, redrawn or replaced, and the priority is to localize that suspected generative edit. It returns an anomaly heatmap and its high-response region only: NO image-level score, NO confidence map and NO reliability score. If that heatmap is hard to trust or interpret, call TruFor to re-check the same region with its anomaly and confidence maps. A high response is a candidate, not proof, and must be checked against the original content. This is not a whole-image AI-generation score.
+   This is the LOCAL MANIPULATION capability; it cannot answer whole-image origin.
+   It returns visual artifacts: anomaly_map.
+   Call ID `pim` is the only tag for this tool; do not invent variations.
+@@ -30,9 +30,11 @@
+ 
+ FORBIDDEN: Do NOT use <call_call_freq>, <call_call_noise>, <call_call_probe>, <call_frequency>, or any other variation.
+ 
+-ONE ACTION PER RESPONSE (mandatory): exactly ONE of the two structures below.
+-Never a call together with a verdict, never two calls in one response. A response
+-carrying more than one action is refused unexecuted, and the turn is wasted.
++ONE ACTION PER RESPONSE — UNIFIED OUTPUT PROTOCOL (the wrapper is the same in fast and deep; only the JSON fields inside <verdict> differ):
++* Tool-call turn (normal investigation only): output <planning>...</planning>, followed by exactly one <call_EXPERT_NAME> tag.
++* Verdict / closing / rewrite / forced-closing / extra-final turn: output <reasoning>...</reasoning>, followed by exactly one complete <verdict>{...}</verdict>.
++* Never omit the <planning>/<reasoning> block; never output a bare <verdict> or bare <call_*>; never put a call together with a verdict, and never two calls or two verdicts in one response. An illegal or ambiguous action is refused unexecuted, and the turn is wasted.
++Closing/rewrite/forced-closing/extra-final turns forbid <call_*> and reinvestigation. Normal investigation turns may call one available expert or conclude.
+ 
+ COORDINATES: bbox values are integers in range [0, 1000], format [ymin, xmin, ymax, xmax].
+ These are NORMALIZED image coordinates, not pixels: pixel width/height, canvas
+@@ -60,7 +62,7 @@
+ The call tag appears EXACTLY ONCE, AFTER </planning>. Never write a <call_x> tag
+ inside the planning block, and never two tags in one response.
+ 
+-Structure B — When you have enough evidence to conclude:
++Structure B — When you have enough evidence to conclude (all verdict/closing/rewrite/forced-closing/extra-final turns):
+ <reasoning>
+ [Cross-reference the expert findings with your visual observations. When the evidence
+  points in different directions, name the conflicting experts, their readings and the
+@@ -69,10 +71,11 @@
+  analysing the evidence. Describe visible artefacts as what you see (blockiness, blur);
+  do not assert their cause, and take image dimensions from the input metadata rather
+  than from appearance. State how many experts returned a valid measurement and whether
+- you compared them across experts. Before giving the verdict, check that the overall verdict, local_manipulation, suspicious_regions and report are mutually consistent; do not output whole_image_generation, because the controller fills that compatibility field.]
++ you compared them across experts. Before giving the verdict, check that the overall
++ label, overall verdict, local_manipulation, suspicious_regions and report are mutually consistent; do not output whole_image_generation, because the controller fills that compatibility field.]
+ </reasoning>
+ <verdict>
+-{"verdict": "Real"|"Fake"|"Uncertain", "local_manipulation": "Tampered"|"Not tampered"|"Uncertain", "suspicious_regions": [{"bbox": [ymin,xmin,ymax,xmax], "reason": "what local evidence supports this region", "evidence": ["evidence_id1"]}], "certainty": "High"|"Medium"|"Low"|null, "primary_evidence": ["evidence_name1"], "report": "concise forensic report in Chinese"}
++{"verdict": "Real"|"Fake"|"Uncertain", "local_manipulation": "Tampered"|"Not tampered"|"Uncertain", "suspicious_regions": [{"bbox": [ymin,xmin,ymax,xmax], "reason": "what local evidence supports this region", "evidence": ["evidence_id1"]}], "certainty": "High"|"Medium"|"Low"|null, "primary_evidence": ["evidence_id or source(E-id) or measured expert/call id"], "report": "concise forensic report in Chinese"}
+ (certainty = your own qualitative certainty in the FINAL verdict: High/Medium/Low for Real/Fake, null for Uncertain; based on evidence
+  quality, tool applicability and unresolved questions; not P(Real/Fake): RULES 9)
+ </verdict>
+@@ -194,12 +197,14 @@
+    a VALID measurement, and whether you compared them ACROSS TOOLS. Call it a cross-tool
+    comparison, never "independent cross-validation": two detectors can share training
+    sources or fail together. Never write the Chinese phrases "交叉验证", "相互验证",
+-   "共同支持" or "相互支持" in reasoning or report; state the two separate
+-   contributions instead. One measurement is not a comparison, and calling a second tool
+-   does not by itself make the verification independent. When a whole-image measurement
+-   and a local measurement are both high, explain their separate contributions; do not
+-   average them or call the coincidence mutual verification. State what the missing evidence limits only when it
+-   bears on the conclusion.
++   "共同支持" or "相互支持" to claim that whole-image and local measurements validate
++   each other; state their separate contributions instead. Same-region TruFor/PIM responses
++   may be described as corroborating/supporting the local evidence (not proof of the same
++   edit fact), but never as whole-image/local mutual verification. One measurement is not a
++   comparison, and calling a second tool does not by itself make the verification
++   independent. When a whole-image measurement and a local measurement are both high, explain
++   their separate contributions; do not average them or call the coincidence mutual
++   verification. State what the missing evidence limits only when it bears on the conclusion.
+ 8. Visible artefacts are observations (blockiness, blur, banding): describe them, do not
+    assert their cause. An anomaly map shows a response, not an edit history; never state
+    which edit was performed (for example, text added later). Never claim that compression, re-encoding or sensor noise has been

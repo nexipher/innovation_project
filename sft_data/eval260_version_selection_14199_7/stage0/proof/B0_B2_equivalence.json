@@ -1,0 +1,35 @@
+{
+ "schema": "eval260_B0B2_equivalence_14199_7/1",
+ "generated_at": "2026-12-25T23:07:17+08:00",
+ "merged": true,
+ "canonical_group": "B0B2",
+ "reused_by": [
+  "B0",
+  "B2"
+ ],
+ "basis": {
+  "strategy": "B2 (§14.199.3) inherits B0 (§14.196) deep strategy; §14.199.4/5/6 changed only universal engineering fixes, not deep strategy.",
+  "prompt": "both use deep system prompt 21814714f746a70f (45721 chars); §14.199.2c historical B0->B2 diff is universal protocol/factual cleanup only (historical_vs_unified_B0_deep_system.patch).",
+  "initial_user": "both use deep initial task 63 chars, image message 71 chars, sha16 a5ea475da695c1f0 (byte-identical B0/B2).",
+  "synthesis": "both use synthesis prompt aad42ae1eeb5f3dd (1865 chars), unchanged.",
+  "code": "current deep path is identical for B0 and B2; A3 commit 8ccbfa58 explicitly left deep behavior unchanged; universal validator/BG-01 patches apply equally to both modes.",
+  "representative_inputs": {
+   "prompt_equal": true,
+   "initial_task_equal": true,
+   "initial_message_equal": true,
+   "synthesis_equal": true,
+   "evidence_token_total": 6,
+   "evidence_token_equal": 6,
+   "state_note_total": 6,
+   "state_note_equal": 6,
+   "A_regens_match_stored_tokens": 6,
+   "A_regens_match_stored_states": 6
+  }
+ },
+ "historical_to_unified": {
+  "B0_historical_prompt_sha16": "8270f418371e3fea",
+  "B2_historical_prompt_sha16": "21814714f746a70f",
+  "unified_prompt_sha16": "21814714f746a70f"
+ },
+ "conclusion": "B0 and B2 are fully equivalent under the §14.199.6 unified engineering baseline. Run deep once as B0B2 and reuse for both columns; do not fabricate a deep strategy difference."
+}

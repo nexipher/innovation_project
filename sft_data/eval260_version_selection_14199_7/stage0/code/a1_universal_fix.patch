@@ -1,0 +1,710 @@
+--- a/state_machine/controller.py
++++ b/state_machine/controller.py
+@@ -81,6 +81,7 @@
+     closing_contract_cn,
+     format_error_correction_cn,
+     normal_review_contract_cn,
++    verdict_schema,
+ )
+ from state_machine.final_status import derive_final_status
+ from state_machine.investigation_state import (
+@@ -3707,6 +3708,41 @@
+             forcing_reason=forcing_reason,
+         )
+ 
++    def _refresh_tracker_budget_context(
++        self,
++        tracker: InvestigationTracker,
++        *,
++        model_turn_count: int,
++        expert_call_count: int,
++    ) -> dict:
++        """Re-sync tracker budget counters from live controller counters.
++
++        A state note is rendered after a tool result/refusal/skip, while the
++        execution_context was written at the start of that model turn (before
++        the action).  Reuse ``_update_tracker_context`` (single budget formula)
++        while preserving the current phase/permission fields so the model sees
++        the real remaining expert/model budget and exhaust state.
++        """
++        snapshot = tracker.snapshot(include_history=False)
++        ec = snapshot.get("execution_context") or {}
++        allowed_tools = ec.get("allowed_tools")
++        return self._update_tracker_context(
++            tracker,
++            turn=model_turn_count,
++            phase=str(ec.get("phase") or "investigation"),
++            tools_allowed=bool(ec.get("tools_allowed", True)),
++            allowed_tools=(list(allowed_tools)
++                           if allowed_tools is not None else None),
++            forced_closure=bool(ec.get("forced_closure", False)),
++            budget_exhausted=bool(ec.get("budget_exhausted", False)),
++            model_turn_count=model_turn_count,
++            expert_call_count=expert_call_count,
++            review_protocol_mode=ec.get("review_protocol_mode"),
++            retest_allowed=bool(ec.get("retest_allowed", False)),
++            restriction_reason=ec.get("restriction_reason"),
++            forcing_reason=ec.get("forcing_reason"),
++        )
++
+     def _sync_tracker_views(
+         self,
+         tracker: InvestigationTracker,
+@@ -4398,6 +4434,10 @@
+                 self._record_unexecuted_requests(
+                     investigation_tracker, calls, reason=reason,
+                     turn=model_turn_count, request_status="refused")
++                self._refresh_tracker_budget_context(
++                    investigation_tracker,
++                    model_turn_count=model_turn_count,
++                    expert_call_count=expert_call_count)
+                 investigation_state_snapshots.append(
+                     self._state_snapshot_record(
+                         investigation_tracker, turn=model_turn_count,
+@@ -4494,6 +4534,10 @@
+                     investigation_tracker, calls,
+                     reason="final_mode_tool_call_refused",
+                     turn=model_turn_count, request_status="refused")
++                self._refresh_tracker_budget_context(
++                    investigation_tracker,
++                    model_turn_count=model_turn_count,
++                    expert_call_count=expert_call_count)
+                 investigation_state_snapshots.append(
+                     self._state_snapshot_record(
+                         investigation_tracker, turn=model_turn_count,
+@@ -4549,6 +4593,10 @@
+                             expert_name, request_status="unavailable",
+                             reason="tool_unavailable_not_served",
+                             turn=model_turn_count, requested_bbox=rel_bbox)
++                        self._refresh_tracker_budget_context(
++                            investigation_tracker,
++                            model_turn_count=model_turn_count,
++                            expert_call_count=expert_call_count)
+                         investigation_state_snapshots.append(
+                             self._state_snapshot_record(
+                                 investigation_tracker, turn=model_turn_count,
+@@ -4588,6 +4636,10 @@
+                             prior_evidence_id=measured_sources[source_name],
+                             expert=source_name, turn=model_turn_count,
+                             requested_bbox=rel_bbox)
++                        self._refresh_tracker_budget_context(
++                            investigation_tracker,
++                            model_turn_count=model_turn_count,
++                            expert_call_count=expert_call_count)
+                         self._sync_tracker_views(
+                             investigation_tracker, measured_sources,
+                             failed_sources, evidence_chain=evidence_chain)
+@@ -4654,6 +4706,10 @@
+                             source_name, failure_kind=failure_kind,
+                             reason=f"{type(exc).__name__}: {exc}",
+                             expert=source_name, turn=model_turn_count)
++                        self._refresh_tracker_budget_context(
++                            investigation_tracker,
++                            model_turn_count=model_turn_count,
++                            expert_call_count=expert_call_count)
+                         self._sync_tracker_views(
+                             investigation_tracker, measured_sources,
+                             failed_sources, evidence_chain=evidence_chain)
+@@ -4759,6 +4815,10 @@
+                             turn=model_turn_count,
+                             reason="duplicate_evidence_id_ignored",
+                             requested_bbox=rel_bbox)
++                        self._refresh_tracker_budget_context(
++                            investigation_tracker,
++                            model_turn_count=model_turn_count,
++                            expert_call_count=expert_call_count)
+                         investigation_state_snapshots.append(
+                             self._state_snapshot_record(
+                                 investigation_tracker, turn=model_turn_count,
+@@ -5162,6 +5222,10 @@
+                         expert_result.source, evidence_id=evidence_id,
+                         expert=expert_result.source, token=evidence_token,
+                         turn=model_turn_count)
++                    self._refresh_tracker_budget_context(
++                        investigation_tracker,
++                        model_turn_count=model_turn_count,
++                        expert_call_count=expert_call_count)
+                     self._sync_tracker_views(
+                         investigation_tracker, measured_sources,
+                         failed_sources, evidence_chain=evidence_chain)
+@@ -5940,11 +6004,14 @@
+                             "测量是否可能改变总体结论：若可能，自主选择一位"
+                             "可用局部专家（" + "、".join(
+                                 f"`{name}`" for name in local_tools)
+-                            + "，由你选择，只输出一个 <call_x>）；若你结合"
+-                            "本图和已有证据仍坚持 Real，请用一句理由说明并只"
+-                            "输出一个 <verdict> Real。若证据不足且无法补测，"
+-                            "输出 <verdict> Uncertain 并说明原因。本轮只输出"
+-                            "一个动作。同一会话只复核这一次。]"
++                            + "，由你选择），本轮输出 <planning>...</planning> "
++                            "后跟唯一一个 <call_x>；若你结合本图和已有证据仍坚持 "
++                            "Real，本轮输出 <reasoning>...</reasoning> 后跟完整、"
++                            "JSON 合法的 <verdict>" + verdict_schema("fast")
++                            + "</verdict>（report 写一句理由）；若证据不足且无法"
++                            "补测，用同一结案格式输出 Uncertain 并说明原因。不要"
++                            "输出裸 <verdict> 或裸 <call_*>。本轮只输出一个动作。"
++                            "同一会话只复核这一次。]"
+                         )
+                         review_notes.append(note)
+                 # A closing-gap correction.  It fires when the model's own
+@@ -6627,6 +6694,10 @@
+                     )
+                     model_turn_count += 1
+                     forced_conclusion_turns += 1
++                    self._refresh_tracker_budget_context(
++                        investigation_tracker,
++                        model_turn_count=model_turn_count,
++                        expert_call_count=expert_call_count)
+                     adopted_from = "closing_turn"
+                     # A closing turn's calls are never executed (the controller
+                     # does not run the measurement engine from this entry), so
+@@ -6893,6 +6964,10 @@
+                     corrected = self._request_conclusion(
+                         image_path, conversation, correction)
+                     model_turn_count += 1
++                    self._refresh_tracker_budget_context(
++                        investigation_tracker,
++                        model_turn_count=model_turn_count,
++                        expert_call_count=expert_call_count)
+                     remaining = ledger.findings(corrected)
+                     remaining_defects = [f for f in remaining
+                                          if f.get("severity", "defect") == "defect"]
+@@ -7688,6 +7763,10 @@
+                     )
+                     model_turn_count += 1
+                     forced_conclusion_turns += 1
++                    self._refresh_tracker_budget_context(
++                        investigation_tracker,
++                        model_turn_count=model_turn_count,
++                        expert_call_count=expert_call_count)
+                     self._record_unexecuted_requests(
+                         investigation_tracker,
+                         Parser.executable_calls(
+@@ -7741,6 +7820,10 @@
+                     )
+                     model_turn_count += 1
+                     forced_conclusion_turns += 1
++                    self._refresh_tracker_budget_context(
++                        investigation_tracker,
++                        model_turn_count=model_turn_count,
++                        expert_call_count=expert_call_count)
+                     self._record_unexecuted_requests(
+                         investigation_tracker,
+                         Parser.executable_calls(
+@@ -8170,6 +8253,10 @@
+                 include_contract=False)
+             model_turn_count += 1
+             verdict_validation_extra_turn_count += 1
++            self._refresh_tracker_budget_context(
++                investigation_tracker,
++                model_turn_count=model_turn_count,
++                expert_call_count=expert_call_count)
+             corrected_candidate = Parser.parse_verdict(corrected_output) or {}
+             corrected_label = corrected_candidate.get("verdict")
+             corrected_calls = Parser.executable_calls(
+@@ -10532,7 +10619,10 @@
+                 or snapshot.get("budget", {}).get("exhausted")) else "未耗尽"
+             if allowed_actions:
+                 action_text = " / ".join(str(x) for x in allowed_actions)
+-            elif ec.get("forced_closure") or not ec.get("tools_allowed", True):
++            elif (ec.get("budget_exhausted")
++                  or snapshot.get("budget", {}).get("exhausted")
++                  or ec.get("forced_closure")
++                  or not ec.get("tools_allowed", True)):
+                 action_text = "只能重写/输出裁决，当前不可调用工具"
+             else:
+                 action_text = "可调用一个尚未测量的适用工具，或直接结案"
+@@ -10607,11 +10697,10 @@
+                 "局部未发现编辑或仍有工具可用而改变；准备判 Real 时再按提示"
+                 "检查局部测量。")
+             closing_note = (
+-                "\n下一轮格式：每轮恰好一个动作。证据不足时只输出一个 "
+-                "<call_x>，调用一位尚未测量的可用专家；可以结案时只输出一个 "
+-                "<verdict>（Real/Fake），report 写一句证据依据；证据不足且"
+-                "没有能解决疑点的可用补测时，输出 <verdict> Uncertain，"
+-                "report 写一句原因。")
++                "\n下一轮格式（统一输出协议）：每轮恰好一个动作。补测用 "
++                "<planning>...</planning> + 唯一 <call_x>；结案用 "
++                "<reasoning>...</reasoning> + 完整 <verdict>（JSON 仅含 "
++                "verdict 和 report）。不得输出裸标签或同轮混合。")
+         else:
+             check_text = (
+                 "\n结案前检查：先看哪些问题已有有效测量、哪些仍未解决；"
+--- a/utils/evidence_ledger.py
++++ b/utils/evidence_ledger.py
+@@ -897,6 +897,63 @@
+     return sorted(allowed)
+ 
+ 
++_RANGE_METRIC_RE = re.compile(
++    r"(?:区域平均响应|平均响应|区域响应|自有区域响应|异常响应|响应强度|响应值|"
++    r"同区可靠性|可靠性|图级[^，,。；;]{0,8}?分数|局部异常分数|检测分数|"
++    r"异常分数|分数|得分|面积占比|面积百分比|面积分数|面积|占比|"
++    r"覆盖区域|覆盖面积|覆盖范围|"
++    r"reliability|response|mean_response|score|area)", re.I)
++# A negated satisfaction/range phrase ("均未达到高可靠性（≥0.60）",
++# "分数未达到强支持（如 >0.8）") asserts the opposite side of the comparator;
++# it is not an affirmative range claim.
++_NEGATED_COMPARISON_BEFORE_RE = re.compile(
++    r"(?:未(?:能)?(?:达到|达|及|满足|符合|进入|高于|超过|低于|小于)|"
++    r"尚未(?:达到|达|满足|符合|高于|超过|低于|小于)|"
++    r"没有(?:达到|达|满足|符合)|没(?:达到|达|满足|符合)|"
++    r"无法(?:达到|达|满足|符合)|达不到|不符合|不满足)"
++    r"[^，,。；;\n]{0,24}$", re.I)
++def _is_descriptive_range_clause(clause: str, match, high_cmp: bool,
++                                 low_cmp: bool) -> bool:
++    """Distinguish an actual measured range from a rule-threshold declaration.
++
++    §14.199.5: “可靠性高（>0.9）”“三个候选可靠性均 >0.9”“图级分数高（>0.8）”
++    describe the delivered measurement fields and are checked by
++    ``_descriptive_comparison_findings``.  A clause that states a rule/modal/
++    standard/threshold requirement (e.g. “系统规定可靠性必须 >0.9 才是强候选”)
++    stays a rule citation, and symbolic bounds without a measurement context
++    (e.g. “PIM 响应≥0.75”) keep their historical rule semantics.
++    """
++    if not (high_cmp or low_cmp):
++        return False
++    before = clause[:match.start()]
++    after = clause[match.end():]
++    if (_SYSTEM_RULE_CONSEQUENCE_RE.search(clause)
++            or _RULE_MODAL_NEAR_NUMBER_RE.search(before)
++            or _RULE_TARGET_AFTER_NUMBER_RE.search(after)
++            or _RULE_DEFINITION_SENTENCE_RE.search(clause)):
++        return False
++    if re.search(
++            r"(?:阈值|门槛|标准|规则|要求|需要|需|必须|应当|应该|"
++            r"强候选|强档|规定|设定|"
++            r"strong[- ]candidate|threshold|cutoff|standard|requirement|criteria)",
++            clause, re.I):
++        return False
++    if _CANDIDATE_TOKEN_RE.search(clause):
++        return True
++    if re.search(r"候选(?:区域|项|们|均|都|的|中|里|集合|列表)", clause):
++        return True
++    # A metric with a high/low/medium qualitative descriptor immediately
++    # before the comparator: "可靠性高（>0.9）", "响应强度高（>0.8）",
++    # "图级异常分数较高（>0.9）".
++    if re.search(
++            _RANGE_METRIC_RE.pattern
++            + r"[^，,。；;]{0,20}?(?:高|低|偏高|偏低|较高|较低|很强|较弱|"
++              r"强|弱|大|小|中等|明显|很高|很低)[^，,。；;]{0,10}?$",
++            before, re.I):
++        return True
++    return False
++
++
+ def _rule_threshold_reference(clause: str, sentence: str, match) -> Optional[dict]:
+     """Classify one numeric match as a rule-threshold citation if applicable.
+ 
+@@ -965,6 +1022,18 @@
+         # delivered evidence; a later threshold/rule explanation cannot exempt
+         # the measured value just because its digits equal a legal threshold.
+         return None
++    elif (not explicit_rule
++          and _is_descriptive_range_clause(clause, match, high_cmp, low_cmp)):
++        # §14.199.5: measured reliability/response/score/area range wording
++        # (e.g. “可靠性高（>0.9）”, “三个候选可靠性均 >0.9”).  Sentence-level
++        # mentions of “强候选区域” in another clause must not turn this into a
++        # rule-threshold citation; `_descriptive_comparison_findings` checks
++        # the actual delivered fields/candidates and reports the offending
++        # candidates and values.
++        return {"legal": True, "descriptive": True,
++                "high": high_cmp, "low": low_cmp,
++                "allowed": [], "expert": None, "metric": None,
++                "strong_context": bool(_STRONG_RULE_CONTEXT_RE.search(clause))}
+     elif (has_comparator and not explicit_rule and not strong_context
+           and (value not in known_compared
+                or bool(_CANDIDATE_TOKEN_RE.search(clause)))):
+@@ -1137,6 +1206,14 @@
+         view[_registry_field(source)] = float(value)
+     if isinstance(score.get("threshold"), (int, float)):
+         view["threshold"] = float(score["threshold"])
++    # §14.199.4 NSF-02: historical validation metadata is part of what the
++    # model actually received in the slim pack (`score.measured_performance`).
++    # Carry it into the ledger view (still a separate role from this image's
++    # measurement), so a faithful "验证集 AUROC 0.986" citation is not flagged
++    # as a fabricated value.
++    performance = score.get("measured_performance")
++    if isinstance(performance, dict):
++        view["measured_performance"] = dict(performance)
+     if isinstance(token.get("region_summary"), dict):
+         # The region-level summary is delivered in the slim pack (new evidence
+         # presentation).  Carry it through the ledger view so a faithful
+@@ -1256,6 +1333,29 @@
+             delivered = _delivered_fields(token) if _delivered_fields(token) is not None \
+                 else dict(record.fields)
+             record.delivered = delivered
++            perf = token.get("measured_performance")
++            if (not isinstance(perf, dict)
++                    and token.get("model_delivered") == "slim"
++                    and call_id and str(call_id) != str(source)):
++                # Runtime evidence_chain keeps the full token (which may not
++                # duplicate score.measured_performance); the model-visible
++                # slim pack is built from the semantics registry, so recover
++                # the same delivered metadata for ledger validation.  A
++                # synthetic slim/converted pack whose call ID equals its
++                # source name is not a runtime-delivered slim pack; do not
++                # inject metadata it did not deliver.
++                try:
++                    from utils.score_semantics import entry as _perf_entry
++                    perf = _perf_entry(source).get("measured_performance")
++                except Exception:
++                    perf = None
++            if isinstance(perf, dict):
++                for key, value in perf.items():
++                    if isinstance(value, (int, float)) and not isinstance(value, bool):
++                        name = f"measured_performance.{key}"
++                        record.fields[name] = float(value)
++                        record.delivered[name] = float(value)
++                        record.field_owners[name] = str(source)
+             region_summary = token.get("region_summary") or {}
+             if isinstance(region_summary, dict):
+                 for key in ("anomaly_high_fraction", "anomaly_peak",
+@@ -1786,7 +1886,12 @@
+                 role = _number_field_role(clause, match)
+                 if role == "threshold":
+                     continue
+-                value, _ = _number_value(match, divide_percent=True)
++                # A generic candidate statement ("三个候选区域的响应均低于
++                # 0.6") scopes its range to candidate fields, not the experts'
++                # whole-image raw metrics.
++                generic_candidate_scope = (
++                    not cids and bool(re.search(
++                        r"候选(?:区域|项|们|均|都|的|中|里|集合|列表)?", clause)))
+                 rec_sources = subjects if subjects else list(self.measured.keys())
+                 # Scope field preference for area wording: "面积分数" is a
+                 # fraction (0-1), not area_percent (0-100) and not score.
+@@ -1794,6 +1899,12 @@
+                     r"(?:面积分数|面积比例|area_fraction)", clause, re.I))
+                 prefer_area_percent = bool(re.search(
+                     r"(?:面积百分比|面积占比|占全图|占画面|%|area_percent)", clause, re.I))
++                # Percent values such as ">10%" compare against the
++                # area_percent field (0-100), not the fractional 0-1 value.
++                if prefer_area_percent and not prefer_area_fraction:
++                    value, _ = _number_value(match, divide_percent=False)
++                else:
++                    value, _ = _number_value(match, divide_percent=True)
+                 entries: List[tuple] = []  # (src, cid, field_short, value)
+                 seen_entries = set()
+                 for src in rec_sources:
+@@ -1814,6 +1925,9 @@
+                         if cids and not any(
+                                 lowered.startswith(f"candidate_regions.{cid}.")
+                                 for cid in cids):
++                            continue
++                        if (generic_candidate_scope
++                                and not lowered.startswith("candidate_regions.")):
+                             continue
+                         if role and not _field_matches_role(name, role):
+                             continue
+@@ -1843,14 +1957,26 @@
+                 inclusive = bool(re.search(
+                     r"(?:不低于|至少|≥|>=|不超过|不高于|至多|≤|<=)\s*$", before)) or bool(
+                     re.match(r"^\s*[）)]?\s*(?:以上|及以上|以下|及以下)", after))
++                negated = bool(_NEGATED_COMPARISON_BEFORE_RE.search(before))
+                 if high:
+-                    ok = all(v >= value - 1e-9 if inclusive else v > value + 1e-9
+-                             for v in vals)
+                     op = "≥" if inclusive else ">"
++                    if negated:
++                        # "未达到 ≥0.60" means every value is strictly <0.60;
++                        # "未达到 >0.80" means every value is ≤0.80.
++                        ok = all(v < value - 1e-9 if inclusive
++                                 else v <= value + 1e-9 for v in vals)
++                    else:
++                        ok = all(v >= value - 1e-9 if inclusive
++                                 else v > value + 1e-9 for v in vals)
+                 else:
+-                    ok = all(v <= value + 1e-9 if inclusive else v < value - 1e-9
+-                             for v in vals)
+                     op = "≤" if inclusive else "<"
++                    if negated:
++                        # "未低于 <0.60" means every value is ≥0.60.
++                        ok = all(v >= value - 1e-9 if not inclusive
++                                 else v > value + 1e-9 for v in vals)
++                    else:
++                        ok = all(v <= value + 1e-9 if inclusive
++                                 else v < value - 1e-9 for v in vals)
+                 if not ok:
+                     field_labels = sorted({e[2] for e in entries})
+                     by_cid = {}
+@@ -1877,7 +2003,8 @@
+                         "field": field_desc,
+                         "sentence": clause[:220],
+                         "why": (
+-                            f"范围表述 {field_desc} {op} {value:g} 与实际投递"
++                            f"{'否定' if negated else '范围表述'} "
++                            f"{field_desc} {op} {value:g} 与实际投递"
+                             f"测量不符（{'；'.join(actual_parts[:8])}）"),
+                     })
+         return _dedupe(findings)
+@@ -1959,6 +2086,7 @@
+         clauses = _split_clauses(cleaned)
+         findings: List[dict] = []
+         subjects: List[str] = []
++        status_subjects: List[str] = []
+         cited: List[str] = []
+         skipped_here: set = set()
+         # §14.191: candidate context is sequential, never from a *later*
+@@ -1987,12 +2115,27 @@
+             # 0.7992）"; "局部工具 trufor 已测量，其返回的候选…").  Visual
+             # artefact words (压缩/噪声/频域) remain blocked by _named_sources,
+             # so b2's non-claim visual observation still cannot set a subject.
++            prior_subjects = list(subjects)
+             named = _named_sources(clause, aliases, self.blocked_words)
++            clause_is_claim = _is_claim(clause)
+             if named:
+-                subjects = named
++                if (not clause_is_claim
++                        and _is_non_execution_status_clause(clause)):
++                    # §14.199.5: an unmeasured/not-called status clause does
++                    # not make those experts the subject of a following
++                    # independent visual or evidence judgment.  Keep them
++                    # only for an explicit anaphoric result clause below.
++                    subjects = []
++                    status_subjects = list(named)
++                else:
++                    subjects = named
++                    status_subjects = []
++            elif (not subjects and status_subjects
++                  and _STATUS_ANAPHORA_RE.search(clause)):
++                subjects = list(status_subjects)
+             # 顺序有意义：非断言子句仍不检查数值/不报未测专家；只有显式点名
+             # 专家时才更新后续子句的主语归属。
+-            if not _is_claim(clause):
++            if not clause_is_claim:
+                 continue
+             if not subjects:
+                 if _GENERIC_MEASUREMENT_CUE.search(clause):
+@@ -2020,7 +2163,8 @@
+                     prior_candidate_ids=prior_candidate_ids,
+                     clause_candidate_ids=(
+                         ["c" + item for item in clause_cands]
+-                        if clause_cands else []))
++                        if clause_cands else []),
++                    inherited_subjects=prior_subjects)
+                 findings.extend(clause_findings)
+                 cited.extend(clause_cited)
+         # A skipped expert is unrun *and* was asked twice; when the clause
+@@ -2145,7 +2289,8 @@
+                     sentence_rule_context: bool = False,
+                     sentence: str = "",
+                     prior_candidate_ids: Optional[Sequence[str]] = None,
+-                    clause_candidate_ids: Optional[Sequence[str]] = None
++                    clause_candidate_ids: Optional[Sequence[str]] = None,
++                    inherited_subjects: Optional[Sequence[str]] = None
+                     ) -> Tuple[List[dict], List[str]]:
+         cues = _cues(clause)
+         system_cue = any(kind == "system" for _, kind in cues)
+@@ -2177,24 +2322,47 @@
+             cue = _cue_covering(cues, match.start())
+             if cue == "self":
+                 continue
+-            primary = _nearest_source(positions, match.start(), subjects)
++            # §14.199.4 NSF-03: expert mentions are scoped to the coordinated
++            # sub-clause containing this number.  A TruFor mention after “且”
++            # cannot own an earlier number such as “整图AI生成概率低（0.055）”.
++            span_start, span_end = _subclause_bounds(clause, match)
++            local_positions = [
++                (pos, src) for pos, src in positions
++                if span_start <= pos < span_end]
++            prior_positions = [
++                (pos, src) for pos, src in positions if pos < span_start]
++            number_positions = local_positions or prior_positions
++            if number_positions:
++                primary = _nearest_source(number_positions, match.start(), [])
++            elif inherited_subjects:
++                # Preserve the established anaphoric fallback to the clause's
++                # inherited expert (never to a source mentioned only in a
++                # later coordinated sub-clause).
++                primary = list(inherited_subjects)[0]
++            else:
++                primary = None
+             label = _strict_label(cue, cues)
+             strict = label != ""          # "" = the clause calls it no kind of probability
+             role = _number_field_role(clause, match)
+             value, decimals = _number_value(match, divide_percent=True)
+-            # Inherited/anaphoric clause (no expert name in this clause):
+-            # "PIM 主候选 c4 与 TruFor c1 存在部分交叠，其响应 0.587（中等）"
+-            # (F17-09).  Do not bind the number to the first/nearest inherited
+-            # expert; resolve it against inherited subjects and the actual
+-            # candidate/field values.  If it matches delivered evidence in
+-            # scope, accept (audit ambiguity when multiple experts/candidates
+-            # match); only fall through to strict checking when no value fits.
+-            if not positions and subjects:
++            # Inherited/anaphoric clause (no expert name in this clause's
++            # number scope): "PIM 主候选 c4 与 TruFor c1 存在部分交叠，其响应
++            # 0.587（中等）" (F17-09).  Resolve against inherited subjects or,
++            # when this is a fresh generic claim with no earlier expert, all
++            # measured delivered fields by value/role.  If it matches, accept
++            # (audit ambiguity when multiple experts/candidates match); only
++            # fall through to strict checking when no value fits.
++            if not number_positions:
++                inherited = list(inherited_subjects or [])
++                scope_subjects = inherited if inherited else list(self.measured.keys())
++            else:
++                scope_subjects = []
++            if not number_positions and scope_subjects:
+                 scope_cids = list(dict.fromkeys(
+                     [str(x).lower() for x in (clause_candidate_ids or [])]
+                     + [str(x).lower() for x in (candidate_ids or [])]))
+                 matched_entries = []
+-                for src in subjects:
++                for src in scope_subjects:
+                     rec = self.measured.get(src)
+                     if rec is None:
+                         continue
+@@ -2325,9 +2493,9 @@
+                 if finding.get("kind") in (
+                         "misattributed_value", "misattributed_field"):
+                     before_sources = {
+-                        src for pos, src in positions if pos <= match.start()}
++                        src for pos, src in number_positions if pos <= match.start()}
+                     after_sources = {
+-                        src for pos, src in positions if pos > match.start()}
++                        src for pos, src in number_positions if pos > match.start()}
+                     if (len(before_sources) >= 2
+                             or len(after_sources) >= 2):
+                         finding = {
+@@ -2699,10 +2867,56 @@
+     r"result|measurement|reading)", re.I)
+ 
+ 
++_STATUS_ONLY_CLAUSE_RE = re.compile(
++    r"(?:尚未|未|没有|并未|暂未|还没|还没有|无法|不能)\s*(?:被)?\s*"
++    r"(?:进行|完成|做|取得|获得|调用|执行|使用|测量|检查|分析)"
++    r"|(?:不可用|执行失败|调用失败|尚未就绪|未就绪|"
++    r"尚未测量|未测量|尚未调用|未调用)",
++    re.I)
++# An explicit anaphoric reference can still bind a following result clause to
++# the expert named in the preceding non-execution status clause
++# (“PIM 尚未调用，其检测结果为阴性”).
++_STATUS_ANAPHORA_RE = re.compile(
++    r"(?:其|该(?:专家|工具|检测器)|上述(?:专家|工具)|"
++    r"这个(?:专家|工具)|它们?|they\b|it\b)", re.I)
++# Coordinated negative/positive expert result wording ("检测结果均为阴性",
++# "均未发现异常") is still a result claim about the named experts.
++_RESULT_STATE_CLAIM_RE = re.compile(
++    r"(?:结果(?:均|都)?\s*(?:为|是)\s*(?:阴性|阳性|正常|异常)|"
++    r"(?:均|都)?\s*(?:未|没有|并未|无)\s*(?:发现|检测到|检出|复现|观察到)"
++    r"\s*(?:明显)?异常)", re.I)
++_CONDITIONAL_CLAUSE_PREFIX_RE = re.compile(
++    r"(?:^|[，,；;。])\s*(?:若|如果|假如|倘若|假设|假定|即使|即便|一旦|"
++    r"当(?!前))")
++_CONDITIONAL_CLAUSE_SUFFIX_RE = re.compile(r"^\s*(?:时|的时候|之时|的话|则|就|即)")
++
++
++def _is_non_execution_status_clause(clause: str) -> bool:
++    """Whether a clause only declares that a tool was not run/measured.
++
++    §14.199.5: such a clause can name an expert, but it is a status report,
++    not a result claim.  Its expert names must not become the inherited
++    subject of a later independent visual/evidence judgment in the same
++    sentence (e.g. “trufor/pim 尚未测量……且无视觉或证据表明存在局部编辑”).
++    Explicit result clauses naming the expert remain subject to the normal
++    fabricated_expert_result check.
++    """
++    text = clause or ""
++    return bool(_STATUS_ONLY_CLAUSE_RE.search(text))
++
++
+ def _is_claim(clause: str) -> bool:
+     """A statement about a measurement — including a *negative* one."""
+     lowered = clause.lower()
++    result_state = _RESULT_STATE_CLAIM_RE.search(lowered)
++    if result_state and (
++            _CONDITIONAL_CLAUSE_PREFIX_RE.search(
++                lowered[:result_state.start()])
++            or _CONDITIONAL_CLAUSE_SUFFIX_RE.match(
++                lowered[result_state.end():])):
++        result_state = None
+     if (not any(verb in lowered for verb in RESULT_VERBS)
++            and not result_state
+             and not ASSIGNMENT.search(clause) and not CUE_VALUE.search(lowered)
+             and not _COMPARED_MEASUREMENT.search(clause)
+             and not _METRIC_VALUE_CLAIM.search(clause)
+@@ -2728,12 +2942,21 @@
+ # §14.163: phrase-level role patterns.  Role inference looks at the local
+ # coordinated sub-clause and prefers the cue directly before the number.
+ _ROLE_PATTERNS = {
++    # §14.199.4: historical validation performance is delivered as structured
++    # metadata (`score.measured_performance.*`, e.g. AUROC) and is *not* a
++    # measurement of the current image.  Keep it a distinct role so a truthful
++    # historical citation is accepted while "图级异常分数 0.986" is not.
++    "historical_performance": re.compile(
++        r"(?:\bauroc\b|\bauc\b|measured_performance|历史性能|历史验证|"
++        r"验证集(?:上)?(?:的)?(?:auroc|auc|性能|表现)|"
++        r"independent\s+validation|validation\s+(?:auroc|auc|performance))",
++        re.I),
+     "threshold": re.compile(
+         r"(判定阈值|诊断阈值|阈值|门槛|标准|强档|强候选|规则要求|要求|"
+         r"strong[- ]candidate|strong\s+threshold|candidate\s+threshold|"
+         r"standard|requirement|criteria|threshold|cutoff)", re.I),
+     "area": re.compile(
+-        r"(约占画面|占全图|占画面|覆盖全图|覆盖画面|覆盖范围|覆盖面积|"
++        r"(约占画面|占全图|占画面|覆盖全图|覆盖画面|覆盖区域|覆盖范围|覆盖面积|"
+         r"覆盖了?(?:全图|画面)|面积占比|面积|占比|比例|百分比|"
+         r"area_percent|area_fraction|(?<![A-Za-z])area(?![A-Za-z])|"
+         r"高响应面积|高响应占比|high_response_fraction)", re.I),
+@@ -2775,6 +2998,26 @@
+             break
+     sub = text[start:end]
+     return sub, match.start() - start, match.end() - start
++
++
++def _subclause_bounds(clause: str, match) -> Tuple[int, int]:
++    """Character span of the coordinated sub-clause containing ``match``.
++
++    Same boundaries as ``_number_subclause`` (且/并且/同时/而/但是/但/以及/；/;),
++    expressed in original-clause offsets so expert mentions in a *later*
++    coordinated sub-clause cannot capture an earlier number (§14.199.4 NSF-03:
++    “整图AI生成概率低（0.055）且局部TruFor无强异常响应”).
++    """
++    text = clause or ""
++    start = 0
++    end = len(text)
++    for boundary in _SUB_CLAUSE_BOUNDARY.finditer(text):
++        if boundary.end() <= match.start():
++            start = boundary.end()
++        elif boundary.start() >= match.end():
++            end = boundary.start()
++            break
++    return start, end
+ 
+ 
+ def _number_field_role(clause: str, match) -> Optional[str]:
+@@ -2927,6 +3170,8 @@
+ 
+ def _field_matches_role(field_name: str, role: str) -> bool:
+     name = field_name.lower()
++    if role == "historical_performance":
++        return name.startswith("measured_performance.")
+     if role == "threshold":
+         return name == "threshold" or name.endswith(".threshold")
+     if role == "area":
+@@ -2980,6 +3225,10 @@
+     if pack_direction:
+         if pack_direction == "Uncertain":
+             return None, None, "registry_rule:no_direction"
++        if pack_direction == "strengthens_whole_image_ai_generation_suspicion":
++            return "Fake", None, "registry_rule"
++        if pack_direction == "weakens_whole_image_ai_generation_suspicion":
++            return "Real", None, "registry_rule"
+         return ("Fake" if pack_direction == "AI-generated" else "Real"), None, "registry_rule"
+     likelihood = token.get("calibrated_likelihood") or {}
+     real = likelihood.get("Real")
+--- a/state_machine/validation_pipeline.py
++++ b/state_machine/validation_pipeline.py
+@@ -574,8 +574,10 @@
+         # negative-result patterns.
+         alias_after = re.compile(
+             rf"(?:{alias_re})\s*(?:工具|专家)?\s*(?:的)?\s*"
+-            rf"(?:结果|响应|检测|测量|输出|证据)?\s*"
+-            rf"(?:为|是|显示|表明|呈|偏)?\s*(?:阴性|较低|偏低|低响应|无异常|正常|"
++            rf"(?:(?:检测|测量|检查|分析)?\s*)?"
++            rf"(?:结果|响应|输出|证据)?\s*"
++            rf"(?:均|都|也)?\s*"
++            rf"(?:为|是|显示|表明|呈|偏)?\s*(?:阴性|阳性|较低|偏低|低响应|无异常|正常|"
+             rf"不支持(?:局部)?(?:篡改|编辑)|"
+             rf"(?:未|没有|并未|没|尚无|暂无|无)[^。；;\n，,]{{0,10}}?"
+             rf"(?:发现|检测到|检出|复现|观察到|提供|给出|显示|返回)[^。；;\n]{{0,24}}?"
