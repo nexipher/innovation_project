@@ -326,6 +326,8 @@ def correctness_state(f, dim="overall"):
     pred = f.get("formal_overall") if dim == "overall" else f.get("formal_local")
     if not truth:
         return "unlabeled"
+    if dim == "local" and f.get("mode") != "deep":
+        return "not_applicable"
     if f.get("overall_system_failure") if dim == "overall" else f.get("local_system_failure"):
         return "system_failure"
     if pred == "Uncertain":
@@ -336,9 +338,9 @@ def correctness_state(f, dim="overall"):
 def pair_stats(fa, fb, ids, truth, label_a="A", label_b="B"):
     ids = labeled_ids(ids, truth)
     def state_o(f, sid):
-        return correctness_state(f, "overall") if f and sid in f else "missing"
+        return correctness_state(f.get(sid), "overall") if f and sid in f else "missing"
     def state_l(f, sid):
-        return correctness_state(f, "local") if f and sid in f else "missing"
+        return correctness_state(f.get(sid), "local") if f and sid in f else "missing"
     res = {"pair": f"{label_a}->{label_b}", "n": len(ids)}
     for dim, fn in (("overall", state_o), ("local", state_l)):
         trans = collections.Counter()
@@ -915,15 +917,23 @@ def main(argv=None):
         accepted = bool((f.get("final_status") or {}).get("verdict_accepted"))
         raw_correct = bool(f.get("truth_overall") and f.get("raw_overall") == f.get("truth_overall"))
         formal_correct = bool(f.get("overall_correct"))
+        pred_o = f.get("formal_overall")
         if accepted:
-            if formal_correct:
-                classification = "original_error_not_recurred_or_corrected"
+            if pred_o == "Uncertain":
+                classification = "accepted_abstain"
+            elif overlap:
+                classification = ("successfully_corrected" if formal_correct
+                                  else "corrected_but_wrong_label")
+            elif formal_correct:
+                classification = ("original_error_not_recurred" if not new_codes
+                                  else "original_error_not_recurred_new_issue_detected")
             else:
-                classification = "accepted_but_model_error_present"
+                classification = "accepted_wrong_label"
         elif overlap:
             classification = "still_failed_same_issue"
         else:
             classification = "still_failed_new_or_other_issue"
+        fs = f.get("final_status") or {}
         eng["failure17"].append({
             "failure_id": case.get("failure_id"), "orig_arm": orig_arm,
             "matched_new_arm": new_arm, "sample_id": sid,
@@ -939,9 +949,16 @@ def main(argv=None):
             "new_raw_correct_overall": raw_correct,
             "new_formal_correct_overall": formal_correct,
             "new_accepted": accepted,
-            "new_failure_category": (f.get("final_status") or {}).get("failure_category"),
-            "new_failure_reason": (f.get("final_status") or {}).get("failure_reason"),
+            "new_failure_category": fs.get("failure_category"),
+            "new_failure_reason": fs.get("failure_reason"),
+            "new_validation_status": fs.get("validation_status"),
+            "new_correction_attempted": bool(fs.get("correction_attempted")),
+            "new_correction_adopted": bool(fs.get("correction_adopted")),
+            "new_vv_status": f.get("vv_status"),
+            "new_evidence_check_status": f.get("evidence_check_status"),
+            "new_issue_codes_all_detected": ";".join(new_codes),
             "new_issue_codes": ";".join(new_codes),
+            "original_code_recurred": bool(overlap),
             "overlap_original_codes": ";".join(overlap),
             "classification": classification,
             "new_verdict_validation": (tr.get("final_verdict") or {}).get("verdict_validation"),
