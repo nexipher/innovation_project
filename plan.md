@@ -12964,3 +12964,15 @@ E 在 44747 仍 Not tampered（未恢复 T），67476/eb024 edited 恢复 T；eb
 - **闭案反馈/遗留**：反馈盘点 `feedback_inventory.json`；§14.199.2a 预期校验码差异 A1 16 candidates/10 sessions、B0 21/14（全四臂 107 candidates，`validation_feedback_expected_diff.csv`）；LAST CHECK/结案反馈路径未因 §14.197 迁移改变，B1 改写未迁入。遗留：无真实模型回归、F17-04/语义歧义人工、B0 旧提示长文本与 `evidence_semantics` 文本“shared by fast and deep”仅 fast 注入的文档差异、A1/A0 格式重试协议冲突留 §14.199.2c。
 - **测试**：专项 `test_controller_objective_fix_14199_2a.py` 40 passed、`test_mode_integration_14199_2b.py` 6 passed、目标集合 149 passed；全量 CPU-only **2278 passed, 6 skipped**（`regression_tests/full_pytest.log` / `full_pytest_summary.txt`）。
 - **结论**：满足进入 §14.199.2c 的离线工程前提；本轮不开展 §14.199.2c、不合并 main、不重跑模型；后续 §14.199.3 真实回归/冻结。
+
+### §14.199.2c 输出协议统一、提示词与控制器整理（2026-12-25，基于 `c6ea971f`）
+
+- **目标**：保持 A1 快判、B0 深判策略与 §14.199.2a 客观校验/失败状态修复；统一普通调用、正常裁决、可继续调查 LAST CHECK、仅纠正客观错误重写、强制结案/extra final-only 五类输出协议；清理重复/冲突/失效提示与控制器逻辑；保留必要格式检查和既有预算/final-only/模型自主调用/LAST CHECK/禁止静默改写设计；不做新鉴伪策略/阈值/权重/推理配置变化，不运行模型，不合并 main，不开展 §14.199.3。
+- **步骤**：
+  1. 协议审计：核对 system prompt（fast/deep）、initial task、tool return/state hint、LAST CHECK、纠正反馈、Parser、MLLM client（含格式重试/记录）对 planning/reasoning、动作、closing、verdict JSON 的要求；形成修改前后协议表。
+  2. 协议代码统一：集中协议判定与提示生成（尽量单源），修正 fast “output ONLY verdict”与 normal planning/reasoning 冲突、普通/纠正/强制/extra final-only 格式一致性、closing 生成/解析/用途一致性；保留并加强格式检查（不全面放宽 Parser）。
+  3. 提示词清理：按职责整理 message_builder/legacy_fast_policy/evidence_semantics/controller/candidate_policy/evidence_tokenizer/parser/client 纠正提示；删除重复/失效规则，修正“shared by fast and deep”等不实措辞；保留 A1 证据采纳/自主停止与 B0 双项/局部/候选/PIM/综合报告语义；记录 prompt hash 与字符/token 差异及预期收益。
+  4. 控制器逻辑整理：审计 objective vs LAST CHECK 重复、coverage/closing/candidate_exclusion 重复/矛盾反馈、纠正提示动作与权限一致、measured_sources/failed_sources 兼容维护、旧 `_local_closing_gap`/`_normalize_measured_tool_status`/legacy fallback、client 格式重试与 controller turn 记录；删除确认失效代码/合并重复实现，行为敏感项只记录暂缓。
+  5. 历史离线验证：复用 §14.198 560 会话/1173 候选/原始模型调用与格式重试记录，对照 §14.199.2b：逐类回放协议有效/格式失败/裸 verdict/裸 call/closing 缺失/非法工具；分类 A1 格式重试原因；验证合法不误拒/非法不放行；复用 17 失败与 560 客观回放；保留 A1/B0 隔离并更新预期 hash 差异；新增交替构建/协议回归测试；统计提示/纠正反馈字符与 token 变化（区分离线结果与预期收益）。
+  6. 交付与收尾：专项+全量 pytest，输出 `REPORT_14199_2C.md`、协议对照表、规则清单、历史问题状态、测试/回放产物；更新 plan/CONTROLLER_AUDIT/KNOWN_ISSUES/claude_operation_log，分阶段提交并推送当前分支。
+- **边界**：不引入新鉴伪策略，不改专家阈值/模型权重/推理配置/预算边界/final-only，不重新运行模型，不开展 SFT，不合并 main；完成后停下等待审核再进入 §14.199.3。
