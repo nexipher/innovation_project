@@ -1,0 +1,16 @@
+file,component,classification,action,reason
+mllm/evidence_semantics.py,TRUFOR_METRIC_SEMANTICS_EN / LOCAL_ADOPTION_EN / PIM_REVIEW_EN / ACTION_CLOSING_EN,fast专属（新模块；deep不引用）,新增并仅由 fast prompt/返回语义使用；保留原文以匹配A1 prompt hash,§14.197 A1 system prompt/TruFor/PIM/结案语义；不得整体迁入使B0采用B1语义
+mllm/legacy_fast_policy.py,restore_fast_prompt,fast专属,按§14.197更新：仅恢复PROBE措辞与FAST_RULE7；不再覆盖FAST_REAL/FAST_RULE10_11,A1 fast prompt hash bbe0e3e86fce3431；deep不调用
+mllm/message_builder.py,FAST_GUIDANCE / FAST_RULE / FAST_LOCAL_EVIDENCE_GUIDANCE / FAST_LOCAL_EVIDENCE_RULE / PROMPT_TAIL_RULES_FAST / build_forensic_prompt fast分支,fast专属,迁移§14.197 A1文本；shared semantics仅request_mode=='fast'追加,A1 system prompt与§14.198 A1逐字节一致(33167 chars/bbe0e3e86fce3431)
+mllm/message_builder.py,JOINT_GUIDANCE / DEEP_PIM_GUIDANCE / DEEP_PIM_RULE / DEEP_LOCAL_EXPLANATION_* / DEEP_CANDIDATE_DECISION_* / PROMPT_TAIL_RULES / INDEPENDENT_SYNTHESIS_SYSTEM_PROMPT,deep专属（B0）,保留§14.196 baseline原文，不采用§14.197 B1改写,B0 system prompt 44569 chars/8270f418371e3fea；synthesis 1865 chars/aad42ae1eeb5f3dd，与B0历史逐字节一致
+mllm/message_builder.py,initial_user_request,共享（fast/deep各自固定任务）,不改；fast/deep初始任务与历史一致,initial_context.py无§14.197改动；强制定位为两模式共享任务文本
+state_machine/evidence_tokenizer.py,trufor_score_band_meaning + local reading/PIM reading/band_note/phenomenon,fast专属,request_mode=='fast'使用§14.197新语义；deep保留§14.196旧reading/文本,验证A1证据token 241/241、B0 282/282字段与顺序完全一致
+state_machine/evidence_tokenizer.py,candidate_regions_note / artifact_meaning / final key order,fast专属,fast使用§14.197新说明与显式键顺序；deep保留B0旧说明与插入顺序,B0 token hash与历史完全一致；A1 token与历史完全一致
+state_machine/evidence_tokenizer.py,token计算/候选/空间关系/视觉附件渲染流程,共享,不改变计算逻辑，只按模式选择模型可见文字/顺序,保留公共证据计算与候选生成
+state_machine/candidate_policy.py,CANDIDATE_EVIDENCE_POLICY_EN_FAST / CN_FAST；原 EN/CN,fast专属新常量；deep保留旧常量,新增FAST常量；controller fast复核提示使用CN_FAST；deep保持旧EN/CN,A1 followup候选提示匹配§14.197；B0 deep prompt/LAST CHECK不变
+state_machine/controller.py,_state_line / _fast_local_evidence_note / fast candidate hint CN / CONDITIONAL_ACTION_CN导入,fast专属,迁移§14.197 A1行为；deep保持B0旧_state_line与旧注记,A1状态提示241/241、局部提示101/101匹配历史；B0 282/282、146/146匹配
+state_machine/controller.py,_deep_local_evidence_note / _local_closing_retest_note / deep LAST CHECK strong反馈 / deep state note / synthesis调用,deep专属（B0）,保持§14.196 baseline原逻辑，拒绝§14.197 B1简化版,B0历史状态/局部提示/综合输入140/140精确匹配；B1差异仅作为预期对照
+state_machine/controller.py,§14.199.2a same-region/certainty raw/validation payload/fast failure propagation/未调用阴性校验,共享公共工程能力,保留不变；不因模式集成回退,560回放仍为521/11/6/22且一致性检查全true
+state_machine/validation_pipeline.py,本轮语言校验补修（当前/即使/因果/多occurrence作用域）,共享公共能力,修改并新增正反例测试,任务指定allow/deny全通过；560回放无新增误拒
+state_machine/candidate_regions.py / spatial_relations.py / investigation_state.py / evidence_tokenizer.tokenize / experts / synthesis_report.prepare,,共享公共能力,不迁移§14.197 B1语义；保持baseline与§14.199.2a,专家池/计算/候选/Tracker/校验/失败状态共享
+§14.197 B1 deep prompt & deep local hint & deep LAST CHECK & new synthesis system prompt & candidate_policy original replacements,,不迁入,不移植,这些属于B1深判实验策略，会污染B0深判；本任务深判固定B0

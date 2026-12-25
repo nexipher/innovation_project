@@ -1,0 +1,127 @@
+{
+ "schema": "mode_integration_14199_2b/1",
+ "target": {
+  "A1": {
+   "sessions": 140,
+   "system_match": 140,
+   "initial_match": 140,
+   "tokens_total": 241,
+   "tokens_matched": 241,
+   "tokens_mismatch": 0,
+   "token_mismatch_fields": {},
+   "state_notes_hist": 241,
+   "state_notes_matched": 241,
+   "local_hints_hist": 101,
+   "local_hints_matched": 101,
+   "system_hashes": {
+    "bbe0e3e86fce3431": 140
+   }
+  },
+  "B0": {
+   "sessions": 140,
+   "system_match": 140,
+   "initial_match": 140,
+   "tokens_total": 282,
+   "tokens_matched": 282,
+   "tokens_mismatch": 0,
+   "token_mismatch_fields": {},
+   "state_notes_hist": 282,
+   "state_notes_matched": 282,
+   "local_hints_hist": 146,
+   "local_hints_matched": 146,
+   "system_hashes": {
+    "8270f418371e3fea": 140
+   },
+   "synthesis_sessions": 140,
+   "synthesis_system_match": 140,
+   "synthesis_context_match": 140
+  }
+ },
+ "expected_diff_other_arms": {
+  "A0": {
+   "sessions": 140,
+   "system_match": 0,
+   "initial_match": 140,
+   "tokens_total": 270,
+   "tokens_matched": 139,
+   "tokens_mismatch": 131,
+   "token_mismatch_fields": {
+    "reading": 131,
+    "score": 98,
+    "candidate_regions_note": 131,
+    "artifact_meaning": 98
+   },
+   "state_notes_hist": 270,
+   "state_notes_matched": 0,
+   "local_hints_hist": 130,
+   "local_hints_matched": 0,
+   "system_hashes": {
+    "7d4bfa117fab7a84": 140
+   }
+  },
+  "B1": {
+   "sessions": 140,
+   "system_match": 0,
+   "initial_match": 140,
+   "tokens_total": 285,
+   "tokens_matched": 135,
+   "tokens_mismatch": 150,
+   "token_mismatch_fields": {
+    "reading": 150,
+    "candidate_regions_note": 150,
+    "artifact_meaning": 138
+   },
+   "state_notes_hist": 285,
+   "state_notes_matched": 0,
+   "local_hints_hist": 150,
+   "local_hints_matched": 0,
+   "system_hashes": {
+    "9f36f652cdb7e524": 140
+   },
+   "synthesis_sessions": 132,
+   "synthesis_system_match": 0,
+   "synthesis_context_match": 132
+  }
+ },
+ "mode_isolation": {
+  "schema": "mode_isolation_14199_2b/1",
+  "fast_prompt_sha16": "bbe0e3e86fce3431",
+  "deep_prompt_sha16": "8270f418371e3fea",
+  "prompt_alternation_iterations": 280,
+  "prompt_alternation_stable": 280,
+  "tokens_checked": 280,
+  "token_alternation_stable": 280,
+  "token_input_mutations": 0,
+  "fast_deep_token_different": 280,
+  "state_line_fast_sha16": "5602866b17c92273",
+  "state_line_deep_sha16": "f58d6f2f9f70e177",
+  "state_line_alternation_stable": true,
+  "target_assertions": {
+   "A1_fast_exact_match_140": true,
+   "B0_deep_exact_match_140": true
+  }
+ },
+ "language_boundary_all_pass": true,
+ "replay_summary": {
+  "fail->fail": 6,
+  "fail->pass": 11,
+  "pass->fail": 22,
+  "pass->pass": 521
+ },
+ "replay_consistency_all_true": true,
+ "validation_feedback_expected_diff": {
+  "changed_candidates": 107,
+  "by_arm": {
+   "A0": 2,
+   "A1": 16,
+   "B0": 21,
+   "B1": 68
+  },
+  "target_arms": {
+   "A1": 16,
+   "B0": 21
+  },
+  "note": "objective validation feedback issue codes changed only where §14.199.2a engineering repair changes the reported facts; replay counts remain V2 521/11/6/22."
+ },
+ "note": "Offline read-only verification using §14.198 historical traces; no model/expert/GPU rerun. A1 and B0 are exact target matches; A0/B1 differences are expected because integration selects A1 fast and B0 deep, not A0/B1."
+}
