@@ -897,6 +897,63 @@ def _allowed_rule_thresholds_scoped(clause: str, match,
     return sorted(allowed)
 
 
+_RANGE_METRIC_RE = re.compile(
+    r"(?:区域平均响应|平均响应|区域响应|自有区域响应|异常响应|响应强度|响应值|"
+    r"同区可靠性|可靠性|图级[^，,。；;]{0,8}?分数|局部异常分数|检测分数|"
+    r"异常分数|分数|得分|面积占比|面积百分比|面积分数|面积|占比|"
+    r"覆盖区域|覆盖面积|覆盖范围|"
+    r"reliability|response|mean_response|score|area)", re.I)
+# A negated satisfaction/range phrase ("均未达到高可靠性（≥0.60）",
+# "分数未达到强支持（如 >0.8）") asserts the opposite side of the comparator;
+# it is not an affirmative range claim.
+_NEGATED_COMPARISON_BEFORE_RE = re.compile(
+    r"(?:未(?:能)?(?:达到|达|及|满足|符合|进入|高于|超过|低于|小于)|"
+    r"尚未(?:达到|达|满足|符合|高于|超过|低于|小于)|"
+    r"没有(?:达到|达|满足|符合)|没(?:达到|达|满足|符合)|"
+    r"无法(?:达到|达|满足|符合)|达不到|不符合|不满足)"
+    r"[^，,。；;\n]{0,24}$", re.I)
+def _is_descriptive_range_clause(clause: str, match, high_cmp: bool,
+                                 low_cmp: bool) -> bool:
+    """Distinguish an actual measured range from a rule-threshold declaration.
+
+    §14.199.5: “可靠性高（>0.9）”“三个候选可靠性均 >0.9”“图级分数高（>0.8）”
+    describe the delivered measurement fields and are checked by
+    ``_descriptive_comparison_findings``.  A clause that states a rule/modal/
+    standard/threshold requirement (e.g. “系统规定可靠性必须 >0.9 才是强候选”)
+    stays a rule citation, and symbolic bounds without a measurement context
+    (e.g. “PIM 响应≥0.75”) keep their historical rule semantics.
+    """
+    if not (high_cmp or low_cmp):
+        return False
+    before = clause[:match.start()]
+    after = clause[match.end():]
+    if (_SYSTEM_RULE_CONSEQUENCE_RE.search(clause)
+            or _RULE_MODAL_NEAR_NUMBER_RE.search(before)
+            or _RULE_TARGET_AFTER_NUMBER_RE.search(after)
+            or _RULE_DEFINITION_SENTENCE_RE.search(clause)):
+        return False
+    if re.search(
+            r"(?:阈值|门槛|标准|规则|要求|需要|需|必须|应当|应该|"
+            r"强候选|强档|规定|设定|"
+            r"strong[- ]candidate|threshold|cutoff|standard|requirement|criteria)",
+            clause, re.I):
+        return False
+    if _CANDIDATE_TOKEN_RE.search(clause):
+        return True
+    if re.search(r"候选(?:区域|项|们|均|都|的|中|里|集合|列表)", clause):
+        return True
+    # A metric with a high/low/medium qualitative descriptor immediately
+    # before the comparator: "可靠性高（>0.9）", "响应强度高（>0.8）",
+    # "图级异常分数较高（>0.9）".
+    if re.search(
+            _RANGE_METRIC_RE.pattern
+            + r"[^，,。；;]{0,20}?(?:高|低|偏高|偏低|较高|较低|很强|较弱|"
+              r"强|弱|大|小|中等|明显|很高|很低)[^，,。；;]{0,10}?$",
+            before, re.I):
+        return True
+    return False
+
+
 def _rule_threshold_reference(clause: str, sentence: str, match) -> Optional[dict]:
     """Classify one numeric match as a rule-threshold citation if applicable.
 
@@ -965,6 +1022,18 @@ def _rule_threshold_reference(clause: str, sentence: str, match) -> Optional[dic
         # delivered evidence; a later threshold/rule explanation cannot exempt
         # the measured value just because its digits equal a legal threshold.
         return None
+    elif (not explicit_rule
+          and _is_descriptive_range_clause(clause, match, high_cmp, low_cmp)):
+        # §14.199.5: measured reliability/response/score/area range wording
+        # (e.g. “可靠性高（>0.9）”, “三个候选可靠性均 >0.9”).  Sentence-level
+        # mentions of “强候选区域” in another clause must not turn this into a
+        # rule-threshold citation; `_descriptive_comparison_findings` checks
+        # the actual delivered fields/candidates and reports the offending
+        # candidates and values.
+        return {"legal": True, "descriptive": True,
+                "high": high_cmp, "low": low_cmp,
+                "allowed": [], "expert": None, "metric": None,
+                "strong_context": bool(_STRONG_RULE_CONTEXT_RE.search(clause))}
     elif (has_comparator and not explicit_rule and not strong_context
           and (value not in known_compared
                or bool(_CANDIDATE_TOKEN_RE.search(clause)))):
@@ -1817,7 +1886,12 @@ class Ledger:
                 role = _number_field_role(clause, match)
                 if role == "threshold":
                     continue
-                value, _ = _number_value(match, divide_percent=True)
+                # A generic candidate statement ("三个候选区域的响应均低于
+                # 0.6") scopes its range to candidate fields, not the experts'
+                # whole-image raw metrics.
+                generic_candidate_scope = (
+                    not cids and bool(re.search(
+                        r"候选(?:区域|项|们|均|都|的|中|里|集合|列表)?", clause)))
                 rec_sources = subjects if subjects else list(self.measured.keys())
                 # Scope field preference for area wording: "面积分数" is a
                 # fraction (0-1), not area_percent (0-100) and not score.
@@ -1825,6 +1899,12 @@ class Ledger:
                     r"(?:面积分数|面积比例|area_fraction)", clause, re.I))
                 prefer_area_percent = bool(re.search(
                     r"(?:面积百分比|面积占比|占全图|占画面|%|area_percent)", clause, re.I))
+                # Percent values such as ">10%" compare against the
+                # area_percent field (0-100), not the fractional 0-1 value.
+                if prefer_area_percent and not prefer_area_fraction:
+                    value, _ = _number_value(match, divide_percent=False)
+                else:
+                    value, _ = _number_value(match, divide_percent=True)
                 entries: List[tuple] = []  # (src, cid, field_short, value)
                 seen_entries = set()
                 for src in rec_sources:
@@ -1845,6 +1925,9 @@ class Ledger:
                         if cids and not any(
                                 lowered.startswith(f"candidate_regions.{cid}.")
                                 for cid in cids):
+                            continue
+                        if (generic_candidate_scope
+                                and not lowered.startswith("candidate_regions.")):
                             continue
                         if role and not _field_matches_role(name, role):
                             continue
@@ -1874,14 +1957,26 @@ class Ledger:
                 inclusive = bool(re.search(
                     r"(?:不低于|至少|≥|>=|不超过|不高于|至多|≤|<=)\s*$", before)) or bool(
                     re.match(r"^\s*[）)]?\s*(?:以上|及以上|以下|及以下)", after))
+                negated = bool(_NEGATED_COMPARISON_BEFORE_RE.search(before))
                 if high:
-                    ok = all(v >= value - 1e-9 if inclusive else v > value + 1e-9
-                             for v in vals)
                     op = "≥" if inclusive else ">"
+                    if negated:
+                        # "未达到 ≥0.60" means every value is strictly <0.60;
+                        # "未达到 >0.80" means every value is ≤0.80.
+                        ok = all(v < value - 1e-9 if inclusive
+                                 else v <= value + 1e-9 for v in vals)
+                    else:
+                        ok = all(v >= value - 1e-9 if inclusive
+                                 else v > value + 1e-9 for v in vals)
                 else:
-                    ok = all(v <= value + 1e-9 if inclusive else v < value - 1e-9
-                             for v in vals)
                     op = "≤" if inclusive else "<"
+                    if negated:
+                        # "未低于 <0.60" means every value is ≥0.60.
+                        ok = all(v >= value - 1e-9 if not inclusive
+                                 else v > value + 1e-9 for v in vals)
+                    else:
+                        ok = all(v <= value + 1e-9 if inclusive
+                                 else v < value - 1e-9 for v in vals)
                 if not ok:
                     field_labels = sorted({e[2] for e in entries})
                     by_cid = {}
@@ -1908,7 +2003,8 @@ class Ledger:
                         "field": field_desc,
                         "sentence": clause[:220],
                         "why": (
-                            f"范围表述 {field_desc} {op} {value:g} 与实际投递"
+                            f"{'否定' if negated else '范围表述'} "
+                            f"{field_desc} {op} {value:g} 与实际投递"
                             f"测量不符（{'；'.join(actual_parts[:8])}）"),
                     })
         return _dedupe(findings)
@@ -1990,6 +2086,7 @@ class Ledger:
         clauses = _split_clauses(cleaned)
         findings: List[dict] = []
         subjects: List[str] = []
+        status_subjects: List[str] = []
         cited: List[str] = []
         skipped_here: set = set()
         # §14.191: candidate context is sequential, never from a *later*
@@ -2020,11 +2117,25 @@ class Ledger:
             # so b2's non-claim visual observation still cannot set a subject.
             prior_subjects = list(subjects)
             named = _named_sources(clause, aliases, self.blocked_words)
+            clause_is_claim = _is_claim(clause)
             if named:
-                subjects = named
+                if (not clause_is_claim
+                        and _is_non_execution_status_clause(clause)):
+                    # §14.199.5: an unmeasured/not-called status clause does
+                    # not make those experts the subject of a following
+                    # independent visual or evidence judgment.  Keep them
+                    # only for an explicit anaphoric result clause below.
+                    subjects = []
+                    status_subjects = list(named)
+                else:
+                    subjects = named
+                    status_subjects = []
+            elif (not subjects and status_subjects
+                  and _STATUS_ANAPHORA_RE.search(clause)):
+                subjects = list(status_subjects)
             # 顺序有意义：非断言子句仍不检查数值/不报未测专家；只有显式点名
             # 专家时才更新后续子句的主语归属。
-            if not _is_claim(clause):
+            if not clause_is_claim:
                 continue
             if not subjects:
                 if _GENERIC_MEASUREMENT_CUE.search(clause):
@@ -2756,10 +2867,56 @@ _GENERIC_MEASUREMENT_CUE = re.compile(
     r"result|measurement|reading)", re.I)
 
 
+_STATUS_ONLY_CLAUSE_RE = re.compile(
+    r"(?:尚未|未|没有|并未|暂未|还没|还没有|无法|不能)\s*(?:被)?\s*"
+    r"(?:进行|完成|做|取得|获得|调用|执行|使用|测量|检查|分析)"
+    r"|(?:不可用|执行失败|调用失败|尚未就绪|未就绪|"
+    r"尚未测量|未测量|尚未调用|未调用)",
+    re.I)
+# An explicit anaphoric reference can still bind a following result clause to
+# the expert named in the preceding non-execution status clause
+# (“PIM 尚未调用，其检测结果为阴性”).
+_STATUS_ANAPHORA_RE = re.compile(
+    r"(?:其|该(?:专家|工具|检测器)|上述(?:专家|工具)|"
+    r"这个(?:专家|工具)|它们?|they\b|it\b)", re.I)
+# Coordinated negative/positive expert result wording ("检测结果均为阴性",
+# "均未发现异常") is still a result claim about the named experts.
+_RESULT_STATE_CLAIM_RE = re.compile(
+    r"(?:结果(?:均|都)?\s*(?:为|是)\s*(?:阴性|阳性|正常|异常)|"
+    r"(?:均|都)?\s*(?:未|没有|并未|无)\s*(?:发现|检测到|检出|复现|观察到)"
+    r"\s*(?:明显)?异常)", re.I)
+_CONDITIONAL_CLAUSE_PREFIX_RE = re.compile(
+    r"(?:^|[，,；;。])\s*(?:若|如果|假如|倘若|假设|假定|即使|即便|一旦|"
+    r"当(?!前))")
+_CONDITIONAL_CLAUSE_SUFFIX_RE = re.compile(r"^\s*(?:时|的时候|之时|的话|则|就|即)")
+
+
+def _is_non_execution_status_clause(clause: str) -> bool:
+    """Whether a clause only declares that a tool was not run/measured.
+
+    §14.199.5: such a clause can name an expert, but it is a status report,
+    not a result claim.  Its expert names must not become the inherited
+    subject of a later independent visual/evidence judgment in the same
+    sentence (e.g. “trufor/pim 尚未测量……且无视觉或证据表明存在局部编辑”).
+    Explicit result clauses naming the expert remain subject to the normal
+    fabricated_expert_result check.
+    """
+    text = clause or ""
+    return bool(_STATUS_ONLY_CLAUSE_RE.search(text))
+
+
 def _is_claim(clause: str) -> bool:
     """A statement about a measurement — including a *negative* one."""
     lowered = clause.lower()
+    result_state = _RESULT_STATE_CLAIM_RE.search(lowered)
+    if result_state and (
+            _CONDITIONAL_CLAUSE_PREFIX_RE.search(
+                lowered[:result_state.start()])
+            or _CONDITIONAL_CLAUSE_SUFFIX_RE.match(
+                lowered[result_state.end():])):
+        result_state = None
     if (not any(verb in lowered for verb in RESULT_VERBS)
+            and not result_state
             and not ASSIGNMENT.search(clause) and not CUE_VALUE.search(lowered)
             and not _COMPARED_MEASUREMENT.search(clause)
             and not _METRIC_VALUE_CLAIM.search(clause)
@@ -2799,7 +2956,7 @@ _ROLE_PATTERNS = {
         r"strong[- ]candidate|strong\s+threshold|candidate\s+threshold|"
         r"standard|requirement|criteria|threshold|cutoff)", re.I),
     "area": re.compile(
-        r"(约占画面|占全图|占画面|覆盖全图|覆盖画面|覆盖范围|覆盖面积|"
+        r"(约占画面|占全图|占画面|覆盖全图|覆盖画面|覆盖区域|覆盖范围|覆盖面积|"
         r"覆盖了?(?:全图|画面)|面积占比|面积|占比|比例|百分比|"
         r"area_percent|area_fraction|(?<![A-Za-z])area(?![A-Za-z])|"
         r"高响应面积|高响应占比|high_response_fraction)", re.I),
