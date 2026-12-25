@@ -1931,3 +1931,20 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
   - **KI-14199-3-05 815001 证据字段归属边界**：suspicious_regions bbox 为仅 TruFor c1，也在 evidence 列 PIM E-id 且文字声明 PIM 不足以独立支持；规则按 per-source 判错，建议后续明确规则/提示，与纯控制器误拒区分。
   - **模型/数据能力短板（留大规模评测/SFT）**：DocTamper 0/8（全组，B0仅1/8）；跨域人脸 OpenForensics/FFHQ-FM-GAN 与 A2 明显失分；B2 局部 recall 0.422、loc_hit 25/64(39.1%)；F17 7错/2弃权；未调用PIM历史16条中 `autosplice__51724__authentic` 答案错误；Jargon heuristic 少量；这些不属控制器标签规则问题。
   - **既有未完成项**：§14.199.2c PCF-03/07/08/10（压缩/模板/阈值单源）与专家阈值/权重/推理配置未改；本轮未合并 main、未启动 260/2000/SFT，未触碰历史/未跟踪数据；等待审核定版。
+
+## §14.199.4 快判证据采纳/PIM复核与 A3 回归后的状态（2026-12-25，基于 `e7e47024`，未合并 main）
+
+> 报告/产物：`sft_data/fast_evidence_adoption_14199_4_20261225/REPORT_14199_4.md`、`analysis/*`、`review/`；代码提交 `76821e53`/`8ccbfa58`，回归提交 `ed9fd818`/`0ab37c0d`/`955cda1a`。
+
+- **已修复**：
+  1. **KI-14199-3-01 NSF-02（AUROC历史性能误拒）**：已修。`measured_performance.*` 纳入已投递历史性能字段并与当前测量值分离；70706 A3正式Fake接受，错误AUROC/当作当前分数/虚构值仍拒；840回放issues→pass 14/ pass→issues 0。
+  2. **KI-14199-3-02 NSF-03（跨专家共句归属）**：已修。按分句/字段/专家作用域归属数字；784c不再系统失败（accepted Real，raw本身错误）；真实跨专家误归属/虚构仍拒。
+  3. **KI-14199-3-03 fast旧裸输出现文案**：已修。fast state_note与fast Real复核改为统一wrapper；A3 valid136格式重试0。
+  4. **快判低PROBE冲突/重复提示/候选强度**：fast prompt/evidence/tool说明统一；旧legacy策略常量删除；fast逐候选投递预计算 `strong_candidate/strength_basis/response_band/reliability_band/per_source`（PIM不虚构可靠性）；A3真实模型可见232包/247候选100%字段核对。
+- **剩余/新增 KNOWN_ISSUES**：
+  1. **[N; 下轮修复] KI-14199-4-01 负向局部声明误报**：A3 `e1101959...`（DocTamper，truth Fake/Tampered，raw Real）仅调用PROBE，模型写“局部工具尚未测量…且无视觉或证据表明存在局部编辑”，旧ledger将无主语视觉陈述归为未测trufor/pim的`fabricated_expert_result`，纠正重复成SYSTEM_FAILURE；e7e47024同样存在，非本轮NSF引入。建议下轮区分“无视觉/证据表明局部编辑”与“专家未测阴性结果”，并保留真实编造专家结果拒绝；raw本身错故不影响formal正确数但增加系统失败。
+  2. **[N; 行为/后续评测/SFT] KI-14199-4-02 PIM自主复核未发生**：A3 PIM调用0/140（A2 0、A1 1、A0 33）；提示已明确PIM局部定位价值/可选触发条件且控制器未强制，真实模型未调用；本轮无PIM挽回/新增FP证据；后续评测/SFT/提示对照评估，勿控制器强制调用。
+  3. **[N; 行为界限] KI-14199-4-03 A3仍低于A1/A0**：merged_valid136 formal/raw 95/95 vs A1 98/102、A0 98/98（-3）；orig60 50 vs 53/52（-3/-2）、cross80 45 vs 40/46（+5/-1）；弃权6 vs A2 3/A1 1；单专家结案48正确40（83.33%）低于A1/A0约92-93%；A2 18高TruFor采纳14/18（A1 14/A0 15）但仍未超；`c1fb`/`46335c`/`26d2a7`仍被可靠性/视觉自然压过、`7a272a` A2正确→A3错Real、`genimage eb70...`新增真图FP1（A0/A1亦FP，A2曾正确）；PIM0次。
+  4. **[N; 已知数据/能力] 文档/人脸短板持续**：DocTamper A3 0/8、document 8/20、face 17/26（A2 14、A1 18）；视觉自然性/可靠性边界属模型判断能力，控制器不应硬改标签。
+  5. **[CORD/边界] `ba073`（CORD observation）**：模型把可靠性“>0.9”写成规则阈值被`unsupported_rule_threshold`拒，纠正重复；不计正式136；属模型规则阈值误述。`fdd6` CORD 1次repetition重试/截断后通过；valid136仍0重试0截断。
+  6. **继承未解决项**：B2历史formal 91/136低于B0 94（弃权11/系统失败3）；A2行为回归在A3部分改善但仍未达A1；A3仅作为A2后续fast候选，建议不本轮无条件替代A1与B2冻结正式Base；260/2000/SFT未开展。
