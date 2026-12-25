@@ -3708,6 +3708,41 @@ class ForensicStateMachine:
             forcing_reason=forcing_reason,
         )
 
+    def _refresh_tracker_budget_context(
+        self,
+        tracker: InvestigationTracker,
+        *,
+        model_turn_count: int,
+        expert_call_count: int,
+    ) -> dict:
+        """Re-sync tracker budget counters from live controller counters.
+
+        A state note is rendered after a tool result/refusal/skip, while the
+        execution_context was written at the start of that model turn (before
+        the action).  Reuse ``_update_tracker_context`` (single budget formula)
+        while preserving the current phase/permission fields so the model sees
+        the real remaining expert/model budget and exhaust state.
+        """
+        snapshot = tracker.snapshot(include_history=False)
+        ec = snapshot.get("execution_context") or {}
+        allowed_tools = ec.get("allowed_tools")
+        return self._update_tracker_context(
+            tracker,
+            turn=model_turn_count,
+            phase=str(ec.get("phase") or "investigation"),
+            tools_allowed=bool(ec.get("tools_allowed", True)),
+            allowed_tools=(list(allowed_tools)
+                           if allowed_tools is not None else None),
+            forced_closure=bool(ec.get("forced_closure", False)),
+            budget_exhausted=bool(ec.get("budget_exhausted", False)),
+            model_turn_count=model_turn_count,
+            expert_call_count=expert_call_count,
+            review_protocol_mode=ec.get("review_protocol_mode"),
+            retest_allowed=bool(ec.get("retest_allowed", False)),
+            restriction_reason=ec.get("restriction_reason"),
+            forcing_reason=ec.get("forcing_reason"),
+        )
+
     def _sync_tracker_views(
         self,
         tracker: InvestigationTracker,
@@ -4401,6 +4436,10 @@ class ForensicStateMachine:
                 self._record_unexecuted_requests(
                     investigation_tracker, calls, reason=reason,
                     turn=model_turn_count, request_status="refused")
+                self._refresh_tracker_budget_context(
+                    investigation_tracker,
+                    model_turn_count=model_turn_count,
+                    expert_call_count=expert_call_count)
                 investigation_state_snapshots.append(
                     self._state_snapshot_record(
                         investigation_tracker, turn=model_turn_count,
@@ -4497,6 +4536,10 @@ class ForensicStateMachine:
                     investigation_tracker, calls,
                     reason="final_mode_tool_call_refused",
                     turn=model_turn_count, request_status="refused")
+                self._refresh_tracker_budget_context(
+                    investigation_tracker,
+                    model_turn_count=model_turn_count,
+                    expert_call_count=expert_call_count)
                 investigation_state_snapshots.append(
                     self._state_snapshot_record(
                         investigation_tracker, turn=model_turn_count,
@@ -4552,6 +4595,10 @@ class ForensicStateMachine:
                             expert_name, request_status="unavailable",
                             reason="tool_unavailable_not_served",
                             turn=model_turn_count, requested_bbox=rel_bbox)
+                        self._refresh_tracker_budget_context(
+                            investigation_tracker,
+                            model_turn_count=model_turn_count,
+                            expert_call_count=expert_call_count)
                         investigation_state_snapshots.append(
                             self._state_snapshot_record(
                                 investigation_tracker, turn=model_turn_count,
@@ -4591,6 +4638,10 @@ class ForensicStateMachine:
                             prior_evidence_id=measured_sources[source_name],
                             expert=source_name, turn=model_turn_count,
                             requested_bbox=rel_bbox)
+                        self._refresh_tracker_budget_context(
+                            investigation_tracker,
+                            model_turn_count=model_turn_count,
+                            expert_call_count=expert_call_count)
                         self._sync_tracker_views(
                             investigation_tracker, measured_sources,
                             failed_sources, evidence_chain=evidence_chain)
@@ -4657,6 +4708,10 @@ class ForensicStateMachine:
                             source_name, failure_kind=failure_kind,
                             reason=f"{type(exc).__name__}: {exc}",
                             expert=source_name, turn=model_turn_count)
+                        self._refresh_tracker_budget_context(
+                            investigation_tracker,
+                            model_turn_count=model_turn_count,
+                            expert_call_count=expert_call_count)
                         self._sync_tracker_views(
                             investigation_tracker, measured_sources,
                             failed_sources, evidence_chain=evidence_chain)
@@ -4762,6 +4817,10 @@ class ForensicStateMachine:
                             turn=model_turn_count,
                             reason="duplicate_evidence_id_ignored",
                             requested_bbox=rel_bbox)
+                        self._refresh_tracker_budget_context(
+                            investigation_tracker,
+                            model_turn_count=model_turn_count,
+                            expert_call_count=expert_call_count)
                         investigation_state_snapshots.append(
                             self._state_snapshot_record(
                                 investigation_tracker, turn=model_turn_count,
@@ -5165,6 +5224,10 @@ class ForensicStateMachine:
                         expert_result.source, evidence_id=evidence_id,
                         expert=expert_result.source, token=evidence_token,
                         turn=model_turn_count)
+                    self._refresh_tracker_budget_context(
+                        investigation_tracker,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count)
                     self._sync_tracker_views(
                         investigation_tracker, measured_sources,
                         failed_sources, evidence_chain=evidence_chain)
@@ -6651,6 +6714,10 @@ class ForensicStateMachine:
                     )
                     model_turn_count += 1
                     forced_conclusion_turns += 1
+                    self._refresh_tracker_budget_context(
+                        investigation_tracker,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count)
                     adopted_from = "closing_turn"
                     # A closing turn's calls are never executed (the controller
                     # does not run the measurement engine from this entry), so
@@ -6917,6 +6984,10 @@ class ForensicStateMachine:
                     corrected = self._request_conclusion(
                         image_path, conversation, correction)
                     model_turn_count += 1
+                    self._refresh_tracker_budget_context(
+                        investigation_tracker,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count)
                     remaining = ledger.findings(corrected)
                     remaining_defects = [f for f in remaining
                                          if f.get("severity", "defect") == "defect"]
@@ -7712,6 +7783,10 @@ class ForensicStateMachine:
                     )
                     model_turn_count += 1
                     forced_conclusion_turns += 1
+                    self._refresh_tracker_budget_context(
+                        investigation_tracker,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count)
                     self._record_unexecuted_requests(
                         investigation_tracker,
                         Parser.executable_calls(
@@ -7765,6 +7840,10 @@ class ForensicStateMachine:
                     )
                     model_turn_count += 1
                     forced_conclusion_turns += 1
+                    self._refresh_tracker_budget_context(
+                        investigation_tracker,
+                        model_turn_count=model_turn_count,
+                        expert_call_count=expert_call_count)
                     self._record_unexecuted_requests(
                         investigation_tracker,
                         Parser.executable_calls(
@@ -8194,6 +8273,10 @@ class ForensicStateMachine:
                 include_contract=False)
             model_turn_count += 1
             verdict_validation_extra_turn_count += 1
+            self._refresh_tracker_budget_context(
+                investigation_tracker,
+                model_turn_count=model_turn_count,
+                expert_call_count=expert_call_count)
             corrected_candidate = Parser.parse_verdict(corrected_output) or {}
             corrected_label = corrected_candidate.get("verdict")
             corrected_calls = Parser.executable_calls(
@@ -10569,7 +10652,10 @@ class ForensicStateMachine:
                 or snapshot.get("budget", {}).get("exhausted")) else "未耗尽"
             if allowed_actions:
                 action_text = " / ".join(str(x) for x in allowed_actions)
-            elif ec.get("forced_closure") or not ec.get("tools_allowed", True):
+            elif (ec.get("budget_exhausted")
+                  or snapshot.get("budget", {}).get("exhausted")
+                  or ec.get("forced_closure")
+                  or not ec.get("tools_allowed", True)):
                 action_text = "只能重写/输出裁决，当前不可调用工具"
             else:
                 action_text = "可调用一个尚未测量的适用工具，或直接结案"
