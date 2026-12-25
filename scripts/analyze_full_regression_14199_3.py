@@ -1023,6 +1023,34 @@ def main(argv=None):
                 issue_counter[code] += 1
                 issue_samples[code].append(f"{arm}:{sid}")
     eng["new_issue_counts"] = dict(sorted(issue_counter.items()))
+    eng["new_issue_counts_scope"] = "all detected issue events including intermediate/corrected turns"
+    # Manual review of every new system failure (facts verified from trace tokens/output).
+    manual_nsf = {
+        ("A2", "eb_gen_016_letter_style_real__edited"): (
+            "model_output_error",
+            "模型声称无可用工具补测局部编辑，但 trufor/pim 均可调用且未调用；纠正后重复；raw Uncertain 与真值 Fake 不符；非控制器误拒、非预算耗尽。",
+        ),
+        ("A2", "70706d647efa67fa45d8"): (
+            "controller_false_reject",
+            "模型引用 AUROC 0.986 实际已在本会话证据 token 的 measured_performance.auroc 中投递；客观校验字段白名单未识别该元数据字段而误报 fabricated_value，纠正后模型重复正确原句仍被拒；raw Fake 正确；非模型虚构、无预算耗尽。",
+        ),
+        ("A2", "784c2b3d6420bf6a386a"): (
+            "controller_false_reject",
+            "report 句“整图AI生成概率低（0.055）且局部TruFor无强异常响应”中 0.055 来自 probe raw_metric=0.05526（正确四舍五入），与同句后半 TruFor 分句并列；校验把本句判成 0.055 归属 TruFor 的 misattributed_value，属跨专家同句归属误读；raw Real 本身错误，但拒绝理由为控制器误读。",
+        ),
+        ("B2", "mnw__Fake__ByteDance_Seedream_v4__ByteDance_Seedream_v4_6f2a9bff839d43498012051b4__q95"): (
+            "model_output_error",
+            "已调用 trufor 并在 reasoning/正文保留“尚未进行局部编辑检测”字句；纠正后仍保留该真实状态矛盾；raw Fake 正确；非控制器误拒、非预算耗尽。",
+        ),
+        ("B2", "b2ca746917ec74921c37"): (
+            "model_output_error_with_budget_exhausted",
+            "已调用 trufor，但 report/reasoning 仍称“局部未测量/尚未测量局部编辑”；常规与额外 final-only 重写均重复同一错误输出；budget_exhausted=True；错误内容为模型事实矛盾，预算耗尽使纠错机会用尽。",
+        ),
+        ("B2", "81500121f77e9da1c737"): (
+            "model_output_error_with_budget_exhausted_borderline",
+            "suspicious_regions[0] bbox 对应仅 TruFor 的 c1，却在 evidence 列入 PIM 的 E-id 并混述 PIM c4（虽文字说明 PIM 不足以独立支持）；控制器按 per-source 归属判 structured_region_citation/evidence_candidate_mismatch；extra final-only 未改写该字段，budget_exhausted=True；属模型证据字段归属错误与预算耗尽，规则/措辞边界建议记录复核。",
+        ),
+    }
     # new system failures
     for arm in C.NEW_ARMS:
         for sid, f in feats[arm].items():
@@ -1030,6 +1058,7 @@ def main(argv=None):
             if fs.get("verdict_accepted"):
                 continue
             tr = traces[arm].get(sid) or {}
+            manual_cat, manual_reason = manual_nsf.get((arm, sid), ("unreviewed", ""))
             eng["new_system_failures"].append({
                 "arm": arm, "sample_id": sid,
                 "task_set": f.get("task_set"), "dataset": f.get("dataset"),
@@ -1060,8 +1089,16 @@ def main(argv=None):
                 "turns": f.get("model_turns"),
                 "expert_calls": f.get("expert_calls"),
                 "preliminary_classification": _new_failure_classification(f, tr),
+                "manual_root_cause": manual_cat,
+                "manual_reason": manual_reason,
             })
     write_csv(OUT / "new_system_failures.csv", eng["new_system_failures"])
+    eng["new_root_cause_counts"] = dict(sorted(collections.Counter(
+        r["manual_root_cause"] for r in eng["new_system_failures"]).items()))
+    eng["new_unresolved_issue_counts"] = dict(sorted(collections.Counter(
+        code for arm in C.NEW_ARMS for sid, f in feats[arm].items()
+        if not (f.get("final_status") or {}).get("verdict_accepted")
+        for code in _issue_codes_for(f, traces[arm].get(sid, {}))).items()))
     # correction / silent rewrite audit per arm/subset
     for arm in ARMS:
         stats = collections.Counter()
@@ -1083,6 +1120,25 @@ def main(argv=None):
                 stats[f"vv_check_{k}"] += v
             stats["repeated_correction_sessions"] += int(
                 sum(1 for c in checks if isinstance(c, dict) and c.get("status") == "correcting") > 1)
+            corr_checks = sum(1 for c in checks if isinstance(c, dict)
+                              and c.get("status") == "correcting")
+            unified_attempt = (bool(fs.get("correction_attempted"))
+                               or vv.get("status") == "pass_after_correction"
+                               or corr_checks > 0)
+            unified_adopted = (bool(fs.get("correction_adopted"))
+                               or vv.get("status") == "pass_after_correction")
+            validation_failed = not bool(fs.get("verdict_accepted", True)) and bool(
+                fs.get("validation_failed"))
+            stats["correction_attempt_sessions_unified"] += int(unified_attempt)
+            stats["correction_adopted_sessions_unified"] += int(unified_adopted)
+            stats["validation_failed_sessions_unified"] += int(validation_failed)
+            stats["failed_after_correction_attempt"] += int(validation_failed and unified_attempt)
+            stats["vv_pass_after_correction_sessions"] += int(
+                vv.get("status") == "pass_after_correction")
+            stats["final_status_pass_after_correction_sessions"] += int(
+                fs.get("validation_status") == "pass_after_correction")
+            stats["multi_stage_correction_sessions"] += int(
+                corr_checks > 0 and bool(f.get("extra_final_only_used")))
             cov = f.get("coverage_check") or {}
             if cov.get("status"):
                 stats[f"coverage_{cov.get('status')}"] += 1
@@ -1205,8 +1261,9 @@ def main(argv=None):
     for i, r in enumerate(eng["new_system_failures"], 1):
         eng_rows.append({
             "issue_id": f"NSF-{i:02d}", "sample_ids": r["sample_id"],
-            "description": f"{r['arm']} new system failure: {r['preliminary_classification']} "
-                           f"codes={r['issue_codes']} reason={r['failure_reason']}",
+            "description": f"{r['arm']} new system failure: {r['manual_root_cause']} "
+                           f"(prelim={r['preliminary_classification']}) codes={r['issue_codes']} "
+                           f"reason={r['failure_reason']}",
         })
     write_csv(OUT / "engineering_issues.csv", eng_rows)
     jwrite(OUT / "case_features.json", {"schema": "case_features_14199_3/1", "arms": feats})
