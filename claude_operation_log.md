@@ -3882,3 +3882,10 @@
 * **产物**：`sft_data/controller_objective_fix_14199_2a_20261225/`（REPORT_14199_2A.md、change_summary.md、code_diff_summary.md、repair_mapping.csv、code diff、baseline_reproduction.json、failure17_before_after.csv/json、failure17_cases/、replay560_manifest.csv、replay560_summary.json、replay560_per_session.csv、replay560_per_verdict.jsonl、changed_validation_cases.csv、new_rejections_review.md/csv、certainty_review.csv、fast_status_audit.csv、fast_local_na_summary.json、regression_tests/、review/index.html+wb_data.js+assets、review_14199_2a.zip+sha）；根 `CONTROLLER_FINAL_AUDIT_REPAIR_STATUS_14199_2A.md`；更新 `plan.md §14.199.2a`、`KNOWN_ISSUES.md`、`CONTROLLER_AUDIT.md §22`。
 * **工作台**：45 卡片（17 F17 + 28 pass→fail）；Node DOM stub 验证 checks_match=true（total45/B1 31/false_reject9/manual4/fixed9/certainty6/uncalled22）；相对资源/链接 517 项 0 missing；assets 260 文件 ZIP 内包含、不入 Git；ZIP SHA `5a7fb9c47db7d5fd...` 见 `review_14199_2a.zip.sha256`。
 * **置信度/遗留**：所有修复仅代码+单测+离线回放，**未真实模型验证**；22新漏检与F17-04/07/11/13/15等需模型重述/人工/重跑；P1-1格式重试/提示整体整理/A1fast+B0deep profile迁移留 §14.199.2b/2c；真实回归/合并冻结留 §14.199.3；不合并 main。停止在 §14.199.2a，等待复核。
+
+### [2026-12-25T11:05:08+08:00] - §14.199.2a 提交、推送与停止点
+
+* **提交**：`d03fa2fe`（代码修复+测试，6 files/1041 insertions/56 deletions）；`42a3ef48`（审计产物/工作台数据/文档）。本回执追加后将形成 docs 提交。
+* **推送**：首次 HTTP 408 后以 HTTP/1.1 + 大 postBuffer 重试成功：新分支 `codex/controller-objective-validation-fix`（从 `e2ee3d4f` 创建）已推送至 `origin`；未创建 PR，未合并 main，未改 `baseline-14.196` tag，未删除历史分支。
+* **工作台/ZIP**：`review_14199_2a.zip` 8.8MB，SHA-256 `5a7fb9c47db7d5fd...`（完整见 `review_14199_2a.zip.sha256`）；assets 与 ZIP 本地保留不入 Git，sha 已提交；Node 验证 checks_match=true。
+* **停止点**：严格停在 §14.199.2a；未真实运行模型/专家/GPU，未集成 §14.197 快判，未改提示词整体/策略，未运行260/2000，未 SFT，未合并 main；等待用户复核后再进入 §14.199.2b。
