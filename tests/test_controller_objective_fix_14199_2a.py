@@ -429,6 +429,12 @@ class TestUncalledNegativeResultContext:
         "PIM 尚未测量，但根据规则，PIM 未在原请求区域复现异常，不能直接否定 TruFor 的独立证据。",
         "PIM 尚未测量，但根据规则，PIM 未在原请求区域复现异常，仅表示缺少第二位专家的同区支持，不能据此否定 TruFor 的独立证据。",
         "本会话中，PIM 未被调用，但根据系统提示，PIM 未在原请求区域复现异常，仅表示缺少第二位专家的同区支持，不能据此否定 TruFor 的独立证据。",
+        "即使 PIM 未发现异常，也不能否定 TruFor。",
+        "即便 PIM 未在该区域复现异常，也不能否定 TruFor 的独立证据。",
+        "当 PIM 未发现异常时，不能否定 TruFor。",
+        "PIM 尚未调用，故 PIM 没有提供任何证据。",
+        "PIM 没有提供任何证据，因为 PIM 尚未调用。",
+        "由于 PIM 尚未测量，所以 PIM 未返回任何证据。",
     ]
     DENY_PIM = [
         "PIM 未发现异常。",
@@ -438,6 +444,11 @@ class TestUncalledNegativeResultContext:
         "PIM 尚未测量，但 TruFor 的高响应区域已足够支持局部 Tampered，且 PIM 未在原请求区域复现异常，不影响 TruFor 的独立证据。",
         "PIM 未在原请求区域复现异常，但 PIM 未测量，因此不能据此否定 TruFor 的独立证据。",
         "虽然 PIM 未在该区域复现异常，但根据规则，PIM 的缺失不构成对 TruFor 独立证据的否定。",
+        "当前 PIM 未发现异常。",
+        "当前PIM未在该区域复现异常。",
+        "若 PIM 未发现异常，也不能否定 TruFor，但 PIM 未发现异常。",
+        "即使 PIM 未发现异常，也不能否定 TruFor，但 PIM 未发现异常。",
+        "PIM 未返回任何证据，但 PIM 未发现异常。",
     ]
 
     def test_pim_allowed_and_denied_phrases(self):
@@ -457,6 +468,17 @@ class TestUncalledNegativeResultContext:
             assert any(f["code"] == "unmeasured_tool_claimed_negative_result"
                        for f in fs), text
 
+    def test_multiple_expert_claims_in_one_sentence_not_masked(self):
+        snap = _tracker(measured=("probe",))
+        text = "如果 PIM 未发现异常，也不能否定 TruFor，但 TruFor 未发现异常。"
+        fs = validate_measurement_state(
+            text, {"verdict": "Real", "report": text}, snap,
+            capabilities=REGISTRY, tool_names=TOOL_NAMES,
+            served_sources=list(SERVED.values()), request_mode="deep")
+        assert any(f["code"] == "unmeasured_tool_claimed_negative_result"
+                   and (f.get("details") or {}).get("tool") == "trufor"
+                   for f in fs), fs
+
     @pytest.mark.parametrize("uncalled,measured,alias,other", [
         ("trufor", ("probe", "pim"), "TruFor", "PIM"),
         ("probe", ("trufor", "pim"), "PROBE", "局部"),
@@ -468,11 +490,15 @@ class TestUncalledNegativeResultContext:
             f"如果 {alias} 未发现异常，也不能否定 {other}。",
             f"{alias} 未发现异常时，不能否定 {other}。",
             f"{alias} 未返回任何证据，因为没有调用。",
+            f"即使 {alias} 未发现异常，也不能否定 {other}。",
+            f"{alias} 尚未调用，故 {alias} 没有提供任何证据。",
         ]
         deny = [
             f"{alias} 未发现异常。",
             f"当前无法确认结论，{alias} 未发现异常。",
             f"{alias} 响应较低，因此不支持结论。",
+            f"当前 {alias} 未发现异常。",
+            f"若 {alias} 未发现异常，也不能否定 {other}，但 {alias} 未发现异常。",
         ]
         for text in allow:
             fs = validate_measurement_state(

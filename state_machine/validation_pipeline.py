@@ -41,11 +41,22 @@ _INSUFFICIENT = re.compile(
     r"无法(?:确认|判断|确定|认定|证明)|难以(?:确认|判断|确定)|"
     r"尚不能(?:确认|判断|确定)|未达到(?:确认|判定)标准|"
     r"仍存疑|疑点未解|不确定性|不确定)", re.I)
-_CONDITIONAL = re.compile(
-    r"(?:如果|若|假如|倘若|假设|假定|一旦|若是|如要|若需|如需|"
-    r"若想|如果需|若再|即使|即便|哪怕|if\s+|suppose|assuming)", re.I)
+# Standalone conditional/hypothetical markers.  "当" must not match lexical
+# words such as 当前/当时/当中/当然/适当/相当/应当; require a genuine 当-clause.
+_CONDITIONAL_WORDS = (
+    r"(?:如果|若(?!干)|假如|倘若|假设|假定|一旦|若是|要是|如要|若需|如需|"
+    r"若想|如果需|若再|即使|即便|纵然|哪怕|就算|尽管|万一|"
+    r"(?<![应相适恰充])当(?!前|时|中|下|然|地|天|晚|早|初|年|月|日|场|即|真|作|成|选|量|归|值)|"
+    r"if\s+|suppose|assuming)"
+)
+_CONDITIONAL = re.compile(_CONDITIONAL_WORDS, re.I)
+_CONDITIONAL_SUFFIX = re.compile(r"^\s*(?:时|的时候|之时|的话|则|就|即)")
+_CLAUSE_BOUNDARY = re.compile(r"[。；;，,\n]")
+_CAUSAL_CONNECTIVE = re.compile(
+    r"(?:因为|由于|因|故|因此|所以|因而|从而|由此|以致|以至于|鉴于|"
+    r"原因是|是因为)")
 _SPECULATIVE_OR_PLAN = re.compile(
-    r"(?:即使|即便|哪怕|如果|若|假如|倘若|假设|假定|等待|待|需要|需由|"
+    r"(?:即使|即便|哪怕|纵然|就算|尽管|如果|若|假如|倘若|假设|假定|等待|待|需要|需由|"
     r"应由|可由|必须|建议|可以|可考虑|优先|下一步|将要|将会|预计|计划|"
     r"以便|用于|希望|应当|应该)", re.I)
 _NEGATED_CLAIM = re.compile(
@@ -316,6 +327,70 @@ def _missing_claim_is_scope_or_evidence_judgment(
     return False
 
 
+def _claim_clause_context(sentence: str, match: re.Match) -> tuple[str, str]:
+    """Return the clause-local prefix/suffix around one claim occurrence."""
+    start = 0
+    for boundary in _CLAUSE_BOUNDARY.finditer(sentence[:match.start()]):
+        start = boundary.end()
+    nxt = _CLAUSE_BOUNDARY.search(sentence, match.end())
+    end = nxt.start() if nxt else len(sentence)
+    return sentence[start:match.start()], sentence[match.end():end]
+
+
+def _is_conditional_claim(sentence: str, match: re.Match) -> bool:
+    """A hypothesis/conditional applies only inside the claim's own clause."""
+    prefix_clause, suffix_clause = _claim_clause_context(sentence, match)
+    return bool(_CONDITIONAL.search(prefix_clause)
+                or _CONDITIONAL_SUFFIX.match(suffix_clause))
+
+
+def _is_causal_lack_of_evidence(
+        sentence: str, match: re.Match, *,
+        alias_re: str, uncalled: str, status_verb: str) -> bool:
+    """Allow truthful "no evidence because not called/measured" statements.
+
+    Requires all three elements in the same sentence: (1) the matched claim is
+    lack of returned/provided evidence or result, (2) an explicit causal
+    connective, and (3) an explicit same-tool unmeasured/not-called status.
+    Negative-result claims ("未发现异常"/"未复现异常") never satisfy (1).
+    """
+    matched = match.group(0)
+    if not re.search(
+            r"(?:未|没有|并未|没|尚无|暂无|无)(?:返回|提供|给出|输出|产生|获得|取得)?"
+            r"[^。；;\n，,]{0,12}?(?:任何)?(?:证据|结果|佐证)", matched, re.I):
+        return False
+    if not _CAUSAL_CONNECTIVE.search(sentence):
+        return False
+    if re.search(
+            rf"{alias_re}\s*(?:工具|专家)?\s*(?:（[^）]{{0,50}}）)?\s*{uncalled}"
+            rf"\s*(?:被)?\s*{status_verb}", sentence, re.I):
+        return True
+    if re.search(
+            rf"{uncalled}\s*(?:被)?\s*{status_verb}[^。；;\n，,]{{0,20}}?{alias_re}",
+            sentence, re.I):
+        return True
+    # Generic no-call clause introduced by an explicit causal connective, e.g.
+    # “PIM 未返回任何证据，因为没有调用”.
+    if re.search(
+            rf"{_CAUSAL_CONNECTIVE.pattern}[^。；;\n，,]{{0,12}}?{uncalled}"
+            rf"\s*(?:被)?\s*{status_verb}", sentence, re.I):
+        return True
+    return False
+
+
+def _is_explicit_rule_paraphrase(sentence: str, match: re.Match) -> bool:
+    """Explicit rule paraphrase (tool unmeasured + rule citation + consequence)."""
+    prefix_text = sentence[:match.start()]
+    suffix_text = sentence[match.end():]
+    return bool(
+        "复现" in match.group(0)
+        and re.search(r"(?:根据|按照|按)(?:共享|系统|深判)?(?:规则|提示)", prefix_text)
+        and re.search(r"(?:尚未|还未|未被|未)(?:调用|测量|运行|执行)", prefix_text)
+        and re.search(
+            r"(?:不能|不可|不应|仅表示|只表示)[^。；;\n]{0,40}?"
+            r"(?:否定|排除|推翻)", suffix_text))
+
+
 def _tool_claim_finding(sentence: str, binding: dict, *,
                         measured: bool, failed: bool,
                         measured_sources: dict,
@@ -505,55 +580,20 @@ def _tool_claim_finding(sentence: str, binding: dict, *,
             rf"(?:未|没有|并未|没|尚无|暂无|无)[^。；;\n，,]{{0,10}}?"
             rf"(?:发现|检测到|检出|复现|观察到|提供|给出|显示|返回)[^。；;\n]{{0,24}}?"
             rf"(?:异常|高响应|响应|编辑|篡改|证据|佐证|支持))", re.I)
-        m = alias_after.search(sentence)
-        if m:
-            # Clause-local context only: a previous independent clause such
-            # as "当前无法确认局部篡改" must not excuse a later false
-            # measurement statement ("PIM 未发现异常").  Conditionals and
-            # rule hypotheses ("PIM 未发现异常时，…" / "按规则，…时，…" /
-            # "如果 PIM 未发现异常，…") are not factual result claims.
-            boundaries = re.compile(r"[。；;，,\n]")
-            start = 0
-            for b in boundaries.finditer(sentence[:m.start()]):
-                start = b.end()
-            prefix_clause = sentence[start:m.start()]
-            nxt = boundaries.search(sentence, m.end())
-            suffix_clause = sentence[m.end():nxt.start() if nxt else len(sentence)]
-            conditional = bool(
-                re.search(r"(?:如果|若|假如|倘若|假设|假定|一旦|当[^。；;，,]{0,20})",
-                          prefix_clause)
-                or re.match(r"^\s*(?:时|的话|则|就|即)", suffix_clause))
-            if conditional:
-                m = None
-            elif (re.search(
-                    r"(?:未|没有|并未|没)(?:返回|提供)[^。；;，,\n]{0,10}?"
-                    r"(?:任何)?(?:证据|结果)", m.group(0))
-                  and re.search(
-                      r"(?:因为|由于|因)[^。；;，,\n]{0,12}?"
-                      r"(?:没有|未|尚未|并未)?(?:调用|执行|测量|运行)",
-                      sentence[m.end():] + prefix_clause)):
-                # Lack-of-evidence statement explicitly explained by no call.
-                m = None
-            else:
-                prefix_text = sentence[:m.start()]
-                suffix_text = sentence[m.end():]
-                # Explicit rule paraphrase: the sentence first states the tool
-                # was not measured/not called, cites the rule/prompt, and then
-                # quotes the rule consequence ("PIM 未在请求区域复现异常，仅
-                # 表示…不能否定 TruFor") without asserting an actual result.
-                # Require all three elements in order so an independent false
-                # measurement claim after a truthful status clause (e.g.
-                # "PIM 尚未测量，但…且 PIM 未在原请求区域复现异常") still fails.
-                if ("复现" in m.group(0)
-                        and re.search(r"(?:根据|按照|按)(?:共享|系统|深判)?(?:规则|提示)",
-                                      prefix_text)
-                        and re.search(r"(?:尚未|还未|未被|未)(?:调用|测量|运行|执行)",
-                                      prefix_text)
-                        and re.search(
-                            r"(?:不能|不可|不应|仅表示|只表示)[^。；;\n]{0,40}?"
-                            r"(?:否定|排除|推翻)", suffix_text)):
-                    m = None
-        if m:
+        # Every occurrence is checked independently: a conditional earlier
+        # claim in the same sentence must not mask a later independent false
+        # negative-result claim (e.g. "若 PIM 未发现异常，…，但 PIM 未发现异常").
+        status_verb = (r"(?:调用|执行|使用|运行|测试|启动|发起|测量|检查|分析|"
+                       r"评估|运行过)")
+        for m in alias_after.finditer(sentence):
+            if _is_conditional_claim(sentence, m):
+                continue
+            if _is_causal_lack_of_evidence(
+                    sentence, m, alias_re=alias_re, uncalled=uncalled,
+                    status_verb=status_verb):
+                continue
+            if _is_explicit_rule_paraphrase(sentence, m):
+                continue
             return _finding(
                 "measurement_state", "unmeasured_tool_claimed_negative_result",
                 (
