@@ -507,10 +507,52 @@ def _tool_claim_finding(sentence: str, binding: dict, *,
             rf"(?:异常|高响应|响应|编辑|篡改|证据|佐证|支持))", re.I)
         m = alias_after.search(sentence)
         if m:
-            local_prefix = sentence[max(0, m.start() - 18):m.start()]
-            if re.search(r"(?:若|如果|假如|预计|可能|计划|将要|将会|是否|能否|"
-                         r"无法确认|不能判断|无法判断)", local_prefix):
+            # Clause-local context only: a previous independent clause such
+            # as "当前无法确认局部篡改" must not excuse a later false
+            # measurement statement ("PIM 未发现异常").  Conditionals and
+            # rule hypotheses ("PIM 未发现异常时，…" / "按规则，…时，…" /
+            # "如果 PIM 未发现异常，…") are not factual result claims.
+            boundaries = re.compile(r"[。；;，,\n]")
+            start = 0
+            for b in boundaries.finditer(sentence[:m.start()]):
+                start = b.end()
+            prefix_clause = sentence[start:m.start()]
+            nxt = boundaries.search(sentence, m.end())
+            suffix_clause = sentence[m.end():nxt.start() if nxt else len(sentence)]
+            conditional = bool(
+                re.search(r"(?:如果|若|假如|倘若|假设|假定|一旦|当[^。；;，,]{0,20})",
+                          prefix_clause)
+                or re.match(r"^\s*(?:时|的话|则|就|即)", suffix_clause))
+            if conditional:
                 m = None
+            elif (re.search(
+                    r"(?:未|没有|并未|没)(?:返回|提供)[^。；;，,\n]{0,10}?"
+                    r"(?:任何)?(?:证据|结果)", m.group(0))
+                  and re.search(
+                      r"(?:因为|由于|因)[^。；;，,\n]{0,12}?"
+                      r"(?:没有|未|尚未|并未)?(?:调用|执行|测量|运行)",
+                      sentence[m.end():] + prefix_clause)):
+                # Lack-of-evidence statement explicitly explained by no call.
+                m = None
+            else:
+                prefix_text = sentence[:m.start()]
+                suffix_text = sentence[m.end():]
+                # Explicit rule paraphrase: the sentence first states the tool
+                # was not measured/not called, cites the rule/prompt, and then
+                # quotes the rule consequence ("PIM 未在请求区域复现异常，仅
+                # 表示…不能否定 TruFor") without asserting an actual result.
+                # Require all three elements in order so an independent false
+                # measurement claim after a truthful status clause (e.g.
+                # "PIM 尚未测量，但…且 PIM 未在原请求区域复现异常") still fails.
+                if ("复现" in m.group(0)
+                        and re.search(r"(?:根据|按照|按)(?:共享|系统|深判)?(?:规则|提示)",
+                                      prefix_text)
+                        and re.search(r"(?:尚未|还未|未被|未)(?:调用|测量|运行|执行)",
+                                      prefix_text)
+                        and re.search(
+                            r"(?:不能|不可|不应|仅表示|只表示)[^。；;\n]{0,40}?"
+                            r"(?:否定|排除|推翻)", suffix_text)):
+                    m = None
         if m:
             return _finding(
                 "measurement_state", "unmeasured_tool_claimed_negative_result",
@@ -1259,14 +1301,24 @@ def evaluate_objective_facts(
         kind = str(finding.get("kind") or "evidence_citation")
         why = str(finding.get("why") or finding.get("message")
                   or finding.get("reason") or kind)
+        feedback = (
+            "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；"
+            "修正不一致的引用并保留真实测量值。"
+        )
+        field_hint = finding.get("field")
+        if kind in {"fabricated_value", "comparison_inequality_mismatch",
+                    "misattributed_value", "misattributed_field",
+                    "unsupported_rule_threshold"}:
+            field_part = f"字段={field_hint}；" if field_hint else ""
+            feedback = (
+                f"{field_part}{why}。请按该字段/候选/实际投递数值修正引用，"
+                "保留真实测量值，不要改写测量结果。"
+            )
         issues.append(_finding(
             "evidence_citation", kind, why,
             severity="defect",
             finding=copy.deepcopy(finding),
-            feedback=(
-                "请只引用本会话实际投递的 evidence_id、数值、专家归属和规则阈值；"
-                "修正不一致的引用并保留真实测量值。"
-            )))
+            feedback=feedback))
     for finding in list(region_findings or []):
         why = str(finding.get("why") or finding.get("message")
                   or finding.get("code") or "region_citation")

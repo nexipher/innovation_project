@@ -627,7 +627,7 @@ _RESPONSE_METRIC_RE = re.compile(
     r"响应|mean_response|mean response|average response|region response|"
     r"response)", re.I)
 _STRONG_RULE_CONTEXT_RE = re.compile(
-    r"(强候选|强档|strong[- ]candidate|strong candidate|strong_candidate)",
+    r"(强候选|强档|强支持|强证据|strong[- ]candidate|strong candidate|strong_candidate)",
     re.I)
 _RULE_THRESHOLD_SCOPE_RE = re.compile(
     r"(强档|强候选|阈值|门槛|标准|规则|条件|要求|判定|候选|"
@@ -936,8 +936,10 @@ def _rule_threshold_reference(clause: str, sentence: str, match) -> Optional[dic
         or re.search(r"(?:根据|按照|按|依据)[^。；;]{0,12}规则", sentence or ""))
     value, _ = _number_value(match, divide_percent=True)
     known_local = _local_rule_thresholds()
-    probe_context = bool(PROBE_CONTEXT.search(clause)
-                         or PROBE_CONTEXT.search(sentence or ""))
+    # Only the current clause establishes the metric/expert scope for a
+    # numeric comparison; a probe mention in an earlier clause of the same
+    # sentence must not turn a reliability bound (<0.2) into a PROBE band edge.
+    probe_context = bool(PROBE_CONTEXT.search(clause))
     known_compared = set(known_local)
     if probe_context:
         known_compared.update(PROBE_THRESHOLD_EDGES)
@@ -1786,7 +1788,14 @@ class Ledger:
                     continue
                 value, _ = _number_value(match, divide_percent=True)
                 rec_sources = subjects if subjects else list(self.measured.keys())
-                vals: List[float] = []
+                # Scope field preference for area wording: "面积分数" is a
+                # fraction (0-1), not area_percent (0-100) and not score.
+                prefer_area_fraction = bool(re.search(
+                    r"(?:面积分数|面积比例|area_fraction)", clause, re.I))
+                prefer_area_percent = bool(re.search(
+                    r"(?:面积百分比|面积占比|占全图|占画面|%|area_percent)", clause, re.I))
+                entries: List[tuple] = []  # (src, cid, field_short, value)
+                seen_entries = set()
                 for src in rec_sources:
                     rec = self.measured.get(src)
                     if rec is None:
@@ -1795,20 +1804,40 @@ class Ledger:
                     for name, known in fields.items():
                         if not _field_owner_allows(rec, name, src):
                             continue
-                        if role and not _field_matches_role(name, role):
-                            continue
                         lowered = name.lower()
                         if "candidate_spatial_relations" in lowered or "prior_candidate_regions" in lowered:
                             continue
+                        if ".per_source." in lowered:
+                            # canonical candidate_regions.<cid>.<metric> entry
+                            # is preferred; avoid duplicate actual values.
+                            continue
                         if cids and not any(
                                 lowered.startswith(f"candidate_regions.{cid}.")
-                                or f".{cid}.per_source." in lowered
                                 for cid in cids):
                             continue
+                        if role and not _field_matches_role(name, role):
+                            continue
+                        if role == "area":
+                            if prefer_area_fraction and "area_fraction" not in lowered:
+                                continue
+                            if (prefer_area_percent and not prefer_area_fraction
+                                    and "area_percent" not in lowered):
+                                continue
+                        cid = ""
+                        mcid = re.search(r"candidate_regions\.(c\d+)\.", lowered)
+                        if mcid:
+                            cid = mcid.group(1)
+                        field_short = name.split(".")[-1]
                         try:
-                            vals.append(float(known))
+                            val = float(known)
                         except (TypeError, ValueError):
                             continue
+                        key = (src, cid, field_short, round(val, 9))
+                        if key in seen_entries:
+                            continue
+                        seen_entries.add(key)
+                        entries.append((src, cid, field_short, val))
+                vals = [e[3] for e in entries]
                 if not vals:
                     continue
                 inclusive = bool(re.search(
@@ -1823,7 +1852,16 @@ class Ledger:
                              for v in vals)
                     op = "≤" if inclusive else "<"
                 if not ok:
-                    actual = sorted({round(v, 6) for v in vals})
+                    field_labels = sorted({e[2] for e in entries})
+                    by_cid = {}
+                    for _src, cid, fld, val in entries:
+                        label = cid or _src
+                        by_cid.setdefault(label, []).append(round(val, 6))
+                    actual_parts = []
+                    for label in sorted(by_cid):
+                        actual_parts.append(
+                            f"{label}: " + "/".join(f"{v:g}" for v in sorted(set(by_cid[label]))))
+                    field_desc = "/".join(field_labels) or (role or "数值")
                     symbolic_cmp = bool(re.search(
                         r"(?:≥|≤|>=|<=|>|<|＞|＜)\s*[（(]?\s*(?:约|约为)?\s*$",
                         before))
@@ -1831,16 +1869,16 @@ class Ledger:
                         # Symbolic bounds keep the historical fabricated_value
                         # code; Chinese range wording uses the explicit
                         # inequality-mismatch code.  Both preserve the actual
-                        # measured values in the explanation.
+                        # field, candidate and measured values.
                         "kind": ("fabricated_value" if symbolic_cmp
                                  else "comparison_inequality_mismatch"),
                         "severity": DEFECT,
                         "value": value,
+                        "field": field_desc,
                         "sentence": clause[:220],
                         "why": (
-                            f"范围表述 {role or '数值'} {op} {value:g} 与实际"
-                            f"投递测量不符（候选 {','.join(cids) or '全部'}；"
-                            f"实际值 {actual[:8]}）"),
+                            f"范围表述 {field_desc} {op} {value:g} 与实际投递"
+                            f"测量不符（{'；'.join(actual_parts[:8])}）"),
                     })
         return _dedupe(findings)
 
@@ -2144,6 +2182,75 @@ class Ledger:
             strict = label != ""          # "" = the clause calls it no kind of probability
             role = _number_field_role(clause, match)
             value, decimals = _number_value(match, divide_percent=True)
+            # Inherited/anaphoric clause (no expert name in this clause):
+            # "PIM 主候选 c4 与 TruFor c1 存在部分交叠，其响应 0.587（中等）"
+            # (F17-09).  Do not bind the number to the first/nearest inherited
+            # expert; resolve it against inherited subjects and the actual
+            # candidate/field values.  If it matches delivered evidence in
+            # scope, accept (audit ambiguity when multiple experts/candidates
+            # match); only fall through to strict checking when no value fits.
+            if not positions and subjects:
+                scope_cids = list(dict.fromkeys(
+                    [str(x).lower() for x in (clause_candidate_ids or [])]
+                    + [str(x).lower() for x in (candidate_ids or [])]))
+                matched_entries = []
+                for src in subjects:
+                    rec = self.measured.get(src)
+                    if rec is None:
+                        continue
+                    fields = rec.delivered or rec.fields
+                    for name, known in fields.items():
+                        if not _field_owner_allows(rec, name, src):
+                            continue
+                        lowered = name.lower()
+                        if ("candidate_spatial_relations" in lowered
+                                or "prior_candidate_regions" in lowered):
+                            continue
+                        if role and not _field_matches_role(name, role):
+                            continue
+                        if scope_cids and not any(
+                                (lowered.startswith(f"candidate_regions.{cid}.")
+                                 or f".{cid}." in lowered
+                                 or lowered.endswith(f".{cid}"))
+                                for cid in scope_cids):
+                            continue
+                        cap = (PROBABILITY_TOLERANCE_CAP
+                               if name.startswith("calibrated_likelihood.")
+                               else METRIC_TOLERANCE_CAP)
+                        if _matches(value, known, decimals, cap):
+                            matched_entries.append((src, name, known))
+                if matched_entries:
+                    # Collapse canonical/per_source duplicates of the same
+                    # candidate metric before deciding whether the reference
+                    # is genuinely ambiguous.
+                    resolved = {}
+                    for src, name, known in matched_entries:
+                        mcid = re.search(
+                            r"candidate_regions\.(c\d+)\.", name.lower())
+                        cid = mcid.group(1) if mcid else ""
+                        short = name.split(".")[-1].lower()
+                        resolved.setdefault((src, cid, short), name)
+                    unique_sources = sorted({k[0] for k in resolved})
+                    unique_candidates = sorted({k[1] for k in resolved if k[1]})
+                    unique_refs = sorted(
+                        f"{k[0]}:{k[1] or '-'}:{k[2]}" for k in resolved)
+                    if len(unique_sources) > 1 or len(unique_candidates) > 1:
+                        findings.append({
+                            "kind": "ambiguous_attribution",
+                            "severity": CANDIDATE,
+                            "source": unique_sources[0],
+                            "field": sorted(resolved.values())[0],
+                            "value": value,
+                            "sentence": clause[:220],
+                            "why": (
+                                f"{value:g} 在继承的专家/候选作用域内可匹配"
+                                f" {unique_refs[:6]}；指代存在歧义，"
+                                "按实际投递字段接受并记录审计"),
+                        })
+                    for src in unique_sources:
+                        if src not in cited:
+                            cited.append(src)
+                    continue
             active_cand_ids = list(cand_ids)
             explicit_ids = [str(item).lower() for item in (
                 clause_candidate_ids or [])]
@@ -2685,8 +2792,12 @@ def _number_field_role(clause: str, match) -> Optional[str]:
     sub, n_start, n_end = _number_subclause(clause, match)
     if not sub:
         return None
-    before = sub[:n_start]
-    after = sub[n_end:]
+    # "面积分数" contains the substring "分数"; it is an area fraction, not
+    # a score.  Mask it with same-length text so positions stay valid and the
+    # area cue wins over the score substring (F17-07).
+    role_sub = re.sub(r"面积分数", "面积　　", sub)
+    before = role_sub[:n_start]
+    after = role_sub[n_end:]
     # 1) Explicit threshold citation/assignment directly before number.
     if _explicit_threshold_citation_before(before):
         return "threshold"
@@ -2698,13 +2809,13 @@ def _number_field_role(clause: str, match) -> Optional[str]:
     best_pre = None
     best_post = None
     for order, (role, pattern) in enumerate(_ROLE_PATTERNS.items()):
-        for m in pattern.finditer(sub):
+        for m in pattern.finditer(role_sub):
             if m.end() <= n_start:
-                if role == "threshold" and _compared_standard_cue(sub, m):
+                if role == "threshold" and _compared_standard_cue(role_sub, m):
                     continue
                 if (role == "threshold" and re.search(
                         r"(响应|response|可靠性|reliability|分数|得分|score)",
-                        sub[:m.start()], re.I)):
+                        role_sub[:m.start()], re.I)):
                     # "响应接近阈值（0.580）": the number is the measured
                     # response being compared, not a separate threshold.
                     continue
@@ -2739,10 +2850,10 @@ def _number_field_role(clause: str, match) -> Optional[str]:
             return None
         if best_pre[1] == "response":
             rel_hits = list(_ROLE_PATTERNS["reliability"].finditer(
-                sub[:n_start]))
+                role_sub[:n_start]))
             if rel_hits and not re.search(
                     r"(响应|response|mean_response|峰值|peak)",
-                    sub[:n_start], re.I):
+                    role_sub[:n_start], re.I):
                 # "同区可靠性均值为 0.400": 均值 belongs to 可靠性.
                 return "reliability"
         return best_pre[1]
