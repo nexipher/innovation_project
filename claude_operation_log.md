@@ -3901,3 +3901,10 @@
 * **工作台/ZIP**：V2 45 卡=17 F17（11误拒消除+6仍失败）+22当前pass→fail（6 certainty+15真实错误+1语义歧义）+6 V1误拒已放行；计数 total45/B1 31/false_reject14/manual4/requires_rerun32；Node DOM stub `checks_match=true`；需人工4例：F17-04、F17-11、B1 autosplice__51724__edited、B1 columbia__canong3_kodakdcs330_sub_18__authentic（report措辞）。ZIP `review_14199_2a.zip` 9.0MB/394 entries，SHA-256 `9a25acf1bffd708c5479b3e34843aa3a76c115f55cfd3acf61e97d8807f13d9c`（见 `.sha256`）；assets/ZIP 本地不入 Git，sha 已更新。
 * **产物**：`REPORT_14199_2A.md`、`three_version_comparison.*`、`three_version_per_session.csv`、`changed_v1_to_v2.csv`、`original28_review.csv`、`released_false_rejections.*`、`new_rejections_review.*`、`a1_fast_b0_deep_summary.json`、`replay560_*`、`replay_versions/V1_c896c724/`、`failure17_*`、`certainty_review.csv`、`fast_status_audit.csv`、`repair_mapping.csv`、`regression_tests/`、`review/` + ZIP/SHA；更新 `plan.md`/`KNOWN_ISSUES.md`/`CONTROLLER_AUDIT.md` 及状态文档（移动）。
 * **停止点**：补修与离线验证完成；等待提交/推送回执后停止在 §14.199.2a 补修，不进入 §14.199.2b/§14.199.3、不合并 main。
+
+### [2026-12-25T12:48:23+08:00] - §14.199.2a 补修提交、推送与停止点
+
+* **提交**：`79786dbe`（补修代码+测试 `validation_pipeline.py`/`evidence_ledger.py`/`tests/test_controller_objective_fix_14199_2a.py`，含状态文档移动）；`dcaa4331`（V2 回放/原28复核/三版本对比/工作台数据/ZIP sha/回归摘要等 79 files）；`5474dfab`（plan/KNOWN_ISSUES/CONTROLLER_AUDIT/状态文档/操作日志）。
+* **推送**：`git push origin codex/controller-objective-validation-fix` 成功（HTTP/1.1，`c896c724..5474dfab`）；远端回读 `5474dfabd06907f3a74f618b544f73dd766788a9` 与本地一致；未创建 PR、未合并 main、未改 `baseline-14.196` tag、未删除历史分支、未强推。
+* **工作台/ZIP**：`review_14199_2a.zip` 9.0MB/394 entries，SHA-256 `9a25acf1bffd708c5479b3e34843aa3a76c115f55cfd3acf61e97d8807f13d9c`（见 `review_14199_2a.zip.sha256`）；assets/ZIP 本地保留不入 Git，sha 已提交；Node 验证 `checks_match=true`。
+* **停止点**：严格停在 §14.199.2a 补修；未改鉴伪策略/专家阈值/提示词整体，未重新运行 MLLM/专家/GPU，未运行 260/2000，未 SFT，未合并 main，未开展 §14.199.2b/§14.199.3；等待用户复核与后续指示。
