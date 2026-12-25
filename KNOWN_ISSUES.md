@@ -1965,3 +1965,17 @@ SFT 调整，本轮不合入后续 PROBE 投递改写。
 4. **[模型行为] PIM 自主复核0次**（继承 KI-14199-4-02）：A3 PIM=0/140；代码/提示无首调或权限限制（历史fast A0有1条trufor首调，A0/A1/B2有33/1/26条PIM实际调用；提示明确trufor/pim可首调/复核）；属模型行为，控制器不强制。
 5. **[定版待裁决；保留] A3/B2 合并冻结条件未满足**：A3 正式仍 95/136（raw95），低于A1/A0 98三题、orig60 50 vs52/53、cross80 45 vs46、6弃权（5模型判断+1合理证据不足）、PIM0、强局部采纳仍不稳定；B2 历史91/136低于B0 94且本轮未重跑。4条新增真实范围拒绝中 canong3-spliced 0.566195 vs `<0.566` 为严格边界（差0.000195），若需显示精度容差应另行策略决定。**本轮不合并main、不冻结Base。**
 
+
+## §14.199.6 BG-01 预算状态修复与260图数据准备状态（2026-12-25，基于 `a56fa5bb`，未合并 main；未运行模型）
+
+> 报告/产物：`sft_data/final_validation_fixes_14199_6_20261225/REPORT_14199_6.md`、`analysis/*`；标准化数据：`/root/autodl-tmp/innovation_project/dataset/eval260_standardized/`；脚本：`scripts/prepare_eval260_standardized_14199_6.py`、`scripts/audit_eval260_isolation_14199_6.py`。
+
+### 已解决（保留历史编号）
+- **KI-14199-5-02 BG-01 状态提示专家剩余预算滞后**：已解决。`state_machine/controller.py` 新增 `_refresh_tracker_budget_context()` 并在成功/失败/重复跳过/重复证据/不可用/拒绝/强制结案/证据纠正/预算或冲突强制结案/extra final-only 后刷新 execution_context（复用 `_update_tracker_context`）；预算耗尽时状态提示不再宣称可调用；6条A3轨迹7/7专家余量修正（模型轮次0偏差）；未改计费/上限/权限/CG-01/策略/提示词/协议。新增16用例通过；专项181 passed；全量2336 passed/6 skipped。
+- **数据准备**：`eval260.zip` SHA/大小/ZIP/解压核对一致；260图/130掩码/260唯一ID/13批×20/正式250+CORD10/R70G50T80E50；41张超限全部回溯原始来源重生成（FFHQ-FM-GAN20/AIForge10/MNW8/CORD2/FFHQ-FM-Diffusion1，无缺失），219图+114掩码字节不变，16掩码最近邻同步；标准化目录/validation_report（checks全true）/preprocessing_manifest/README/审核页（41卡片/114图引用0缺失）完成。
+
+### 保留/开放问题（不阻止本轮数据准备，需在后续评测解读/用户裁决中保留）
+1. **[保留；非本轮修复] KI-14199-5-01 CG-01**：fast Uncertain 未点名 trufor/pim 的局部缺口仍不触发 `_closing_gap`；按用户要求本轮未调整，保持记录，非预算问题。
+2. **[新记录；数据隔离告知；不换样] KI-14199-6-01 eval260与已知集合重叠/近重复**：历史200 近重复1（Columbia `nikond70_02_sub_07` Real vs `nikond70_canonxt_sub_07__edited` Fake，dHash2/aHash2，同sub_07场景）；SFT `split_v2` train 来源重叠12/近重复12（均为GenImage，9G+3R；精确哈希0，PNG vs JPG-q95）；原60/跨域80及其他SFT清单0/0/0。按用户要求仅报告，不替换/不删样；正式260解读需单列；GenImage split_v2 train归属不等于已证明训练（沿用审计口径）。
+3. **[后续待授权] 260图正式对照未启动**：数据与工程前提具备；正式版本冻结（A3/A1快判、B2/B0深判）与GPU/模型运行需用户确认授权；本轮不合并main、不开展260/2000/SFT。A3/B2冻结Base的既有未决项（A3仍95/136低于A1/A0三题、PIM0、B2未重跑等）继续保留。
+
