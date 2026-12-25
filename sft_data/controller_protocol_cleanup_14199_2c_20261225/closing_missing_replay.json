@@ -1,0 +1,118 @@
+{
+ "schema": "closing_missing_replay_14199_2c/1",
+ "historical_closing_missing_attempts": 28,
+ "historical_clean_closing_missing_only": 0,
+ "note": "Historical §14.198 model calls contain 28 outputs with a missing closing tag, all co-occurring with repetition_degenerate/truncation (0 clean closing-only missing cases). These controlled inputs exercise the Parser repair/rejection paths for the closing-missing class. Fast schema-aware repair is new in §14.199.2c.",
+ "cases": [
+  {
+   "case": "normal_call_missing_planning_close",
+   "protocol_mode": "normal",
+   "request_mode": "deep",
+   "raw_chars": 40,
+   "repair_type": "insert_closing_planning_before_call",
+   "new_valid": true,
+   "new_diag_code": "valid",
+   "repaired_sha16": "f70a17ccb0074e6b",
+   "raw_sha16": "88c3c24c9de53494"
+  },
+  {
+   "case": "normal_call_missing_call_close",
+   "protocol_mode": "normal",
+   "request_mode": "deep",
+   "raw_chars": 38,
+   "repair_type": null,
+   "new_valid": true,
+   "new_diag_code": "valid",
+   "repaired_sha16": "51407065309fac76",
+   "raw_sha16": "51407065309fac76"
+  },
+  {
+   "case": "normal_verdict_missing_reasoning_close",
+   "protocol_mode": "normal",
+   "request_mode": "deep",
+   "raw_chars": 164,
+   "repair_type": "insert_closing_reasoning_before_verdict",
+   "new_valid": true,
+   "new_diag_code": "valid",
+   "repaired_sha16": "a1c66ef74cb3906a",
+   "raw_sha16": "8cc29b37e7bdc26d"
+  },
+  {
+   "case": "final_verdict_missing_verdict_close_deep",
+   "protocol_mode": "final",
+   "request_mode": "deep",
+   "raw_chars": 166,
+   "repair_type": "append_closing_verdict",
+   "new_valid": true,
+   "new_diag_code": "valid",
+   "repaired_sha16": "4af1ba571d2d3caf",
+   "raw_sha16": "a95c4726ae61b5eb"
+  },
+  {
+   "case": "final_fast_missing_verdict_close",
+   "protocol_mode": "final",
+   "request_mode": "fast",
+   "raw_chars": 66,
+   "repair_type": "append_closing_verdict",
+   "new_valid": true,
+   "new_diag_code": "valid",
+   "repaired_sha16": "69e7a03f6ec1ec8c",
+   "raw_sha16": "7c765eede5c75729"
+  },
+  {
+   "case": "final_deep_on_fast_payload_missing_close",
+   "protocol_mode": "final",
+   "request_mode": "deep",
+   "raw_chars": 66,
+   "repair_type": null,
+   "new_valid": false,
+   "new_diag_code": "unclosed_output",
+   "repaired_sha16": "7c765eede5c75729",
+   "raw_sha16": "7c765eede5c75729"
+  },
+  {
+   "case": "final_missing_reasoning_close",
+   "protocol_mode": "final",
+   "request_mode": "fast",
+   "raw_chars": 64,
+   "repair_type": "insert_closing_reasoning_before_verdict",
+   "new_valid": true,
+   "new_diag_code": "valid",
+   "repaired_sha16": "5bc7d4efc85fff9f",
+   "raw_sha16": "f25a52b1b95859b0"
+  },
+  {
+   "case": "normal_illegal_tool_call",
+   "protocol_mode": "normal",
+   "request_mode": "deep",
+   "raw_chars": 46,
+   "repair_type": null,
+   "new_valid": false,
+   "new_diag_code": "missing_required_block",
+   "repaired_sha16": "02a9eb0565202a1e",
+   "raw_sha16": "02a9eb0565202a1e"
+  },
+  {
+   "case": "final_legacy_closing_tag_ignored",
+   "protocol_mode": "final",
+   "request_mode": "fast",
+   "raw_chars": 98,
+   "repair_type": null,
+   "new_valid": true,
+   "new_diag_code": "valid",
+   "repaired_sha16": "6b3b3441badd9dae",
+   "raw_sha16": "6b3b3441badd9dae"
+  },
+  {
+   "case": "final_bare_verdict_no_wrapper",
+   "protocol_mode": "final",
+   "request_mode": "fast",
+   "raw_chars": 50,
+   "repair_type": null,
+   "new_valid": false,
+   "new_diag_code": "missing_required_block",
+   "repaired_sha16": "11b69717aac71876",
+   "raw_sha16": "11b69717aac71876"
+  }
+ ]
+}

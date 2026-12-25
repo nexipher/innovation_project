@@ -1,0 +1,190 @@
+{
+ "schema": "mode_integration_14199_2c/1",
+ "target": {
+  "A1": {
+   "sessions": 140,
+   "system_consistent_new": 140,
+   "system_matches_historical": 0,
+   "historical_matches_2b_baseline": 140,
+   "system_sha_new": {
+    "eca8554513fb3487": 140
+   },
+   "initial_consistent_new": 140,
+   "initial_match_historical": 0,
+   "initial_matches_2b_baseline": 140,
+   "tokens_total": 241,
+   "tokens_matched": 241,
+   "tokens_mismatch": 0,
+   "token_mismatch_fields": {},
+   "state_notes_hist": 241,
+   "state_notes_matched": 241,
+   "local_hints_hist": 101,
+   "local_hints_matched": 101
+  },
+  "B0": {
+   "sessions": 140,
+   "system_consistent_new": 140,
+   "system_matches_historical": 0,
+   "historical_matches_2b_baseline": 140,
+   "system_sha_new": {
+    "21814714f746a70f": 140
+   },
+   "initial_consistent_new": 140,
+   "initial_match_historical": 140,
+   "initial_matches_2b_baseline": 140,
+   "tokens_total": 282,
+   "tokens_matched": 282,
+   "tokens_mismatch": 0,
+   "token_mismatch_fields": {},
+   "state_notes_hist": 282,
+   "state_notes_matched": 282,
+   "local_hints_hist": 146,
+   "local_hints_matched": 146,
+   "synthesis_sessions": 140,
+   "synthesis_system_match": 140,
+   "synthesis_context_match": 140
+  }
+ },
+ "other_arms": {
+  "A0": {
+   "sessions": 140,
+   "system_consistent_new": 140,
+   "system_matches_historical": 0,
+   "historical_matches_2b_baseline": 0,
+   "system_sha_new": {
+    "eca8554513fb3487": 140
+   },
+   "initial_consistent_new": 140,
+   "initial_match_historical": 0,
+   "tokens_total": 270,
+   "tokens_matched": 139,
+   "tokens_mismatch": 131,
+   "token_mismatch_fields": {
+    "score": 98,
+    "reading": 131,
+    "candidate_regions_note": 131,
+    "artifact_meaning": 98
+   },
+   "state_notes_hist": 270,
+   "state_notes_matched": 0,
+   "local_hints_hist": 130,
+   "local_hints_matched": 0
+  },
+  "B1": {
+   "sessions": 140,
+   "system_consistent_new": 140,
+   "system_matches_historical": 0,
+   "historical_matches_2b_baseline": 0,
+   "system_sha_new": {
+    "21814714f746a70f": 140
+   },
+   "initial_consistent_new": 140,
+   "initial_match_historical": 140,
+   "tokens_total": 285,
+   "tokens_matched": 135,
+   "tokens_mismatch": 150,
+   "token_mismatch_fields": {
+    "reading": 150,
+    "candidate_regions_note": 150,
+    "artifact_meaning": 138
+   },
+   "state_notes_hist": 285,
+   "state_notes_matched": 0,
+   "local_hints_hist": 150,
+   "local_hints_matched": 0,
+   "synthesis_sessions": 132,
+   "synthesis_system_match": 0,
+   "synthesis_context_match": 132
+  }
+ },
+ "prompt_changes": {
+  "fast_system_prompt": {
+   "before_chars": 33167,
+   "after_chars": 34191,
+   "before_sha16": "bbe0e3e86fce3431",
+   "after_sha16": "eca8554513fb3487",
+   "changed": true,
+   "diff_lines": 198,
+   "diff_chars": 31311
+  },
+  "deep_system_prompt": {
+   "before_chars": 44569,
+   "after_chars": 45721,
+   "before_sha16": "8270f418371e3fea",
+   "after_sha16": "21814714f746a70f",
+   "changed": true,
+   "diff_lines": 80,
+   "diff_chars": 9955
+  },
+  "synthesis_system_prompt": {
+   "before_chars": 1865,
+   "after_chars": 1865,
+   "before_sha16": "aad42ae1eeb5f3dd",
+   "after_sha16": "aad42ae1eeb5f3dd",
+   "changed": false,
+   "diff_lines": 0,
+   "diff_chars": 0
+  },
+  "fast_initial_user": {
+   "before_chars": 66,
+   "after_chars": 204,
+   "before_sha16": "fcc1d57126eb6a80",
+   "after_sha16": "abeb321d96b5d2b9",
+   "changed": true,
+   "diff_lines": 5,
+   "diff_chars": 346
+  },
+  "deep_initial_user": {
+   "before_chars": 71,
+   "after_chars": 71,
+   "before_sha16": "a5ea475da695c1f0",
+   "after_sha16": "a5ea475da695c1f0",
+   "changed": false,
+   "diff_lines": 0,
+   "diff_chars": 0
+  }
+ },
+ "mode_isolation": {
+  "schema": "mode_isolation_14199_2c/1",
+  "fast_prompt_sha16": "eca8554513fb3487",
+  "deep_prompt_sha16": "21814714f746a70f",
+  "prompt_alternation_iterations": 280,
+  "prompt_alternation_stable": 280,
+  "tokens_checked": 280,
+  "token_alternation_stable": 280,
+  "token_input_mutations": 0,
+  "fast_deep_token_different": 280,
+  "initial_task_alternation_stable": 280,
+  "protocol_contract_alternation_stable": 280,
+  "state_line_fast_sha16": "5602866b17c92273",
+  "state_line_deep_sha16": "f58d6f2f9f70e177",
+  "state_line_alternation_stable": true,
+  "evidence_semantics_mode_labels": {
+   "fast_only": "TRUFOR METRIC ROLES (fast mode A1)",
+   "deep_excludes_shared": true
+  },
+  "candidate_policy_unchanged": true
+ },
+ "language_boundary_all_pass": true,
+ "replay_summary": {
+  "fail->fail": 6,
+  "fail->pass": 11,
+  "pass->fail": 22,
+  "pass->pass": 521
+ },
+ "replay_consistency_all_true": true,
+ "validation_feedback_expected_diff": {
+  "changed_candidates": 107,
+  "by_arm": {
+   "A0": 2,
+   "A1": 16,
+   "B0": 21,
+   "B1": 68
+  },
+  "target_arms": {
+   "A1": 16,
+   "B0": 21
+  }
+ },
+ "note": "Offline read-only verification using §14.198 historical traces; no model/expert/GPU rerun. §14.199.2c changes the system prompt and fast initial task intentionally; top-level expert evidence tokens, state notes, local hints and B0 synthesis are exact historical matches."
+}

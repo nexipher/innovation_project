@@ -1,0 +1,94 @@
+{
+ "schema": "replay560_summary/1",
+ "replay_kind": "verdict-layer objective validation offline replay; no controller/model rerun",
+ "n_sessions": 560,
+ "n_verdicts": 1173,
+ "categories": {
+  "fail->fail": 6,
+  "fail->pass": 11,
+  "pass->fail": 22,
+  "pass->pass": 521
+ },
+ "by_arm": {
+  "A0": {
+   "fail->fail": 3,
+   "pass->pass": 137
+  },
+  "A1": {
+   "fail->fail": 2,
+   "fail->pass": 4,
+   "pass->pass": 134
+  },
+  "B0": {
+   "pass->fail": 5,
+   "pass->pass": 135
+  },
+  "B1": {
+   "fail->fail": 1,
+   "fail->pass": 7,
+   "pass->fail": 17,
+   "pass->pass": 115
+  }
+ },
+ "arm_totals": {
+  "A0": 140,
+  "A1": 140,
+  "B0": 140,
+  "B1": 140
+ },
+ "by_subset_group": {
+  "cross80": {
+   "fail->fail": 4,
+   "fail->pass": 5,
+   "pass->fail": 6,
+   "pass->pass": 305
+  },
+  "orig60": {
+   "fail->fail": 2,
+   "fail->pass": 6,
+   "pass->fail": 16,
+   "pass->pass": 216
+  }
+ },
+ "consistency_checks": {
+  "total_sessions": 560,
+  "total_expected": 560,
+  "total_ok": true,
+  "arm_totals": {
+   "A0": 140,
+   "A1": 140,
+   "B0": 140,
+   "B1": 140
+  },
+  "arm_totals_ok": true,
+  "category_sum": 560,
+  "category_sum_ok": true,
+  "by_arm_category_sums": {
+   "A0": 140,
+   "A1": 140,
+   "B0": 140,
+   "B1": 140
+  },
+  "by_arm_category_sums_ok": true,
+  "subset_totals": {
+   "orig60": 240,
+   "cross80": 320
+  },
+  "subset_sum_ok": true,
+  "by_subset_category": {
+   "cross80": {
+    "fail->fail": 4,
+    "fail->pass": 5,
+    "pass->fail": 6,
+    "pass->pass": 305
+   },
+   "orig60": {
+    "fail->fail": 2,
+    "fail->pass": 6,
+    "pass->fail": 16,
+    "pass->pass": 216
+   }
+  }
+ },
+ "note": "pass->pass/fail->pass/fail->fail/pass->fail are defined at the verdict layer using the historical candidate outputs and the verdict-turn visible evidence state; they are not formal model rerun scores. All counts are derived from replay560_per_session.csv."
+}
