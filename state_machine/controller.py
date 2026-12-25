@@ -51,6 +51,7 @@ from state_machine.spatial_relations import (
 )
 from state_machine.candidate_policy import (
     CANDIDATE_EVIDENCE_POLICY_CN,
+    CANDIDATE_EVIDENCE_POLICY_CN_FAST,
     candidate_strength_assessment,
 )
 from utils.evidence_ledger import Ledger as EvidenceLedger, correction_note
@@ -71,7 +72,12 @@ from utils.certainty import (
     certainty_issues,
     certainty_note,
 )
-from state_machine.evidence_tokenizer import EvidenceTokenizer
+from state_machine.evidence_tokenizer import (
+    EvidenceTokenizer,
+    local_response_band,
+    reliability_band,
+)
+from mllm.evidence_semantics import CONDITIONAL_ACTION_CN
 from state_machine.final_status import derive_final_status
 from state_machine.investigation_state import (
     InvestigationStateError,
@@ -135,6 +141,18 @@ def _state_line(token: dict, request_mode: str = "deep") -> str:
     older batches) keeps the old wording, because those sessions did deliver
     those fields.
     """
+    if request_mode == "fast":
+        # §14.197 A1 fast: values/bands live in the token above; do not
+        # duplicate a second (possibly contradictory) score line here.
+        if token.get("model_delivered") == "slim":
+            pack = EvidenceTokenizer.model_visible(token, request_mode=request_mode)
+            if pack.get("status") == "failed":
+                return (f"  - {pack.get('expert')}（{pack.get('evidence_id')}）："
+                        "执行失败，**没有数值**（不是中性结果）")
+            return (f"  - {pack.get('expert')}（{pack.get('evidence_id')}）："
+                    "已测量（数值、方向与分档见上方证据 token）")
+        return (f"  - {token.get('source')}（{token.get('evidence_id')}）："
+                "已测量（数值、方向与适用条件见上方证据 token）")
     if token.get("model_delivered") == "slim":
         pack = EvidenceTokenizer.model_visible(token, request_mode=request_mode)
         score = pack.get("score") or {}
@@ -5063,6 +5081,12 @@ class ForensicStateMachine:
                                         last_check_checks)
                                     if self._candidate_exclusion else None)
                                 if hint:
+                                    if self._request_mode == "fast":
+                                        hint["instruction"] = (
+                                            CANDIDATE_EVIDENCE_POLICY_CN_FAST
+                                            + " 这些是复核后局部专家返回的新增或更新候选；"
+                                            "候选只是证据引用，不是标签。证据不足时可继续"
+                                            "调用可用工具或保留 Uncertain。")
                                     evidence_token["candidate_followup_hint"] = hint
                                     candidate_followup_hints.append(hint)
                                 by_id = {
@@ -5258,7 +5282,7 @@ class ForensicStateMachine:
                                 "[System: 复核后候选核对提示：本次局部专家返回了"
                                 "新增或更新候选 "
                                 + "；".join(parts)
-                                + "。" + CANDIDATE_EVIDENCE_POLICY_CN
+                                + "。" + CANDIDATE_EVIDENCE_POLICY_CN_FAST
                                 + " 候选只是证据引用，不是标签。]"
                             )
                             self._logger.add_system_message(hint_note)
@@ -9253,12 +9277,7 @@ class ForensicStateMachine:
 
     def _fast_local_evidence_note(self, evidence_chain: List[dict],
                                   source: str) -> Optional[dict]:
-        """Fast-only note tying the returned candidates to the local question.
-
-        It reuses the candidates already built from the delivered maps; no
-        expert is called, no mask or ground truth is read, and no label is
-        supplied.  The model still answers with one action.
-        """
+        """Fast-only short note after a local return (no duplicated numbers)."""
         token = next(
             (item for item in reversed(evidence_chain)
              if item.get("source") == source
@@ -9266,69 +9285,77 @@ class ForensicStateMachine:
             None)
         if token is None:
             return None
+        tool_id = self._tool_id(source)
+        visible = EvidenceTokenizer.model_visible(token, request_mode="fast")
         candidates = [
-            item for item in (token.get("candidate_regions") or [])
+            item for item in (visible.get("candidate_regions") or [])
             if isinstance(item, dict) and _candidate_is_local(item)]
-        if not candidates:
-            return None
-        top = candidates[0]
-        bbox = top.get("bbox_normalized_1000")
-        sources = "、".join(
-            str(item) for item in (top.get("sources") or [])) or "未知"
+        own = [
+            item for item in candidates
+            if tool_id in [str(value) for value in (item.get("sources") or [])]
+            or item.get("own_evidence")]
+        if not own:
+            note = (
+                "[System: 快判局部证据提示：本次 `" + tool_id
+                + "` 已测，但没有该专家自有高响应候选；已有其他局部专家的证据"
+                "仍按其自有区域响应和（如有）同区可靠性判断。"
+                + CONDITIONAL_ACTION_CN + "]")
+            return {
+                "note": note,
+                "source": source,
+                "tool": tool_id,
+                "candidate_id": None,
+                "bbox_normalized_1000": None,
+                "sources": [],
+                "mean_response": None,
+                "reliability": None,
+                "area_fraction": None,
+                "other_candidates": len(candidates),
+                "spatial_relations": [
+                    rel for rel in (token.get("candidate_spatial_relations") or [])
+                    if isinstance(rel, dict)],
+            }
+        top = own[0]
         mean = top.get("mean_response")
         reliability = top.get("reliability")
-        area = top.get("area_fraction")
-        mean_text = f"{float(mean):.3f}" if isinstance(mean, (int, float)) else "不可用"
-        reliability_text = (
-            f"{float(reliability):.3f}"
-            if isinstance(reliability, (int, float)) else "不可用")
-        area_text = (
-            f"{float(area) * 100:.1f}%"
-            if isinstance(area, (int, float)) else "未知")
-        candidate_text = (
-            f"{top.get('candidate_id') or '候选'}（bbox {bbox}，来源 {sources}，"
-            f"平均响应 {mean_text}，同区可靠性 {reliability_text}，"
-            f"高响应面积 {area_text}）")
-        if len(candidates) > 1:
-            candidate_text += f"；另有 {len(candidates) - 1} 个较小候选"
-        top_id = top.get("candidate_id")
+        band = local_response_band(mean)
+        rel_band = reliability_band(reliability) if tool_id == "trufor" else None
+        band_text = f"响应分档“{band}”" if band else "响应分档见 token"
+        if tool_id == "trufor":
+            rel_text = (f"，同区可靠性分档“{rel_band}”" if rel_band
+                        else "，同区可靠性分档见 token")
+        else:
+            rel_text = "，无独立可靠性图"
         token_relations = [
             rel for rel in (token.get("candidate_spatial_relations") or [])
             if isinstance(rel, dict)]
+        top_id = top.get("candidate_id")
+        relation_text = _spatial_relation_note_hint(
+            token_relations, current_expert=tool_id,
+            main_candidate_id=top_id)
+        note = (
+            "[System: 快判局部证据提示：本次 `" + tool_id
+            + "` 已测，主要自有候选 " + str(top_id or "候选")
+            + " 的" + band_text + rel_text
+            + "；图级分数（如有）、bbox、面积及其余候选见上方 token。"
+            + ((" " + relation_text) if relation_text else "")
+            + " 按共享语义结合原图判断该热区内容及证据是否支持局部编辑。"
+            + CONDITIONAL_ACTION_CN + "]")
         top_relations = [
             rel for rel in token_relations
             if str(rel.get("trufor_candidate_id")) == str(top_id)
             or str(rel.get("pim_candidate_id")) == str(top_id)]
-        relation_sentence = _spatial_relation_note_hint(
-            token_relations, current_expert=self._tool_id(source),
-            main_candidate_id=top_id)
-        relation_text = (" " + relation_sentence) if relation_sentence else ""
-        note = (
-            "[System: 快判局部证据提示：本次 `"
-            + self._tool_id(source)
-            + "` 返回主要候选 " + candidate_text + "。" + relation_text
-            + " 请结合原图说明该热区"
-            "对应什么内容、这份证据是否支持局部编辑，再按协议只输出一个"
-            "动作。TruFor 在具体内容区域强异常且同区可靠性高时，如果没有"
-            "能解释该响应的具体同区反证，一位专家足以支持总体 Fake；局部"
-            "编辑可能肉眼难以察觉，不必指出具体改了什么或用了什么方法。"
-            "低 PROBE 只支持拍摄来源，不影响局部编辑判断。"
-            "若要排除强响应，"
-            "必须指出原图中具体哪个结构能解释热区的位置、形状和覆盖范围；"
-            "“画面自然”“没看见接缝”或仅猜测阴影、纹理、压缩不足以排除。"
-            "PIM 按热图与对应内容判断；两位局部专家在同一区域响应可作为"
-            "额外支持。证据有具体歧义时，由你决定补测或提交 Uncertain。]")
         return {
             "note": note,
             "source": source,
-            "tool": self._tool_id(source),
-            "candidate_id": top.get("candidate_id"),
-            "bbox_normalized_1000": bbox,
+            "tool": tool_id,
+            "candidate_id": top_id,
+            "bbox_normalized_1000": top.get("bbox_normalized_1000"),
             "sources": list(top.get("sources") or []),
             "mean_response": mean,
             "reliability": reliability,
-            "area_fraction": area,
-            "other_candidates": max(0, len(candidates) - 1),
+            "area_fraction": top.get("area_fraction"),
+            "other_candidates": max(0, len(own) - 1),
             "spatial_relations": copy.deepcopy(top_relations),
         }
 

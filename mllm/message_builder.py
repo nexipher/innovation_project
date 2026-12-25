@@ -49,6 +49,12 @@ from PIL import Image
 from config import PROJECT_ROOT
 from experts.capabilities import CapabilityRegistry, ToolBinding, load_registry
 from mllm.legacy_fast_policy import restore_fast_prompt
+from mllm.evidence_semantics import (
+    ACTION_CLOSING_EN,
+    LOCAL_ADOPTION_EN,
+    PIM_REVIEW_EN,
+    TRUFOR_METRIC_SEMANTICS_EN,
+)
 
 # Per-tool prompt fragments: the action the model may emit, and what that tool
 # was measured to do on the format-balanced calibration set (G2-b).
@@ -313,94 +319,68 @@ FAST_VERDICT_JSON = (
     '{\"verdict\": \"Real\"|\"Fake\"|\"Uncertain\", '
     '\"report\": \"one short sentence in Chinese naming the main evidence and the main limitation\"}')
 FAST_GUIDANCE = (
-    "\nFAST MODE (this session answers only the overall question): output ONLY "
-    "`verdict` (Real / Fake / Uncertain) and one short `report` sentence. Do NOT "
-    "output whole_image_generation, local_manipulation, suspicious_regions or a "
-    "separate synthesis.\n"
-    "CLOSE FIRST. If a measurement you already have is sufficient, conclude now; "
-    "do not call another tool merely to fill an unmeasured field or because a "
-    "tool is still available. Specifically:\n"
-    "- PROBE: sufficiently strong whole-image AI-generation evidence, with no "
-    "specific whole-image counter-evidence, supports verdict Fake directly. Local "
-    "unmeasured, local no-edit, or other tools still available do NOT weaken an "
-    "established whole-image Fake.\n"
-    "- Local expert: a strong edit finding in a specific content region, with no "
-    "concrete counter-evidence explaining the response at that same region, "
-    "supports verdict Fake directly; one local expert is enough. State where the "
-    "anomaly evidence falls and what the original content there shows; you do not "
-    "need to first name what changed or the editing method. Distinguish strong "
-    "evidence from an isolated hotspot. For TruFor, combine the anomaly map with "
-    "the reliability at the same region; for PIM, judge the hotspot by the content "
-    "it covers and the specific evidence at that location.\n"
-    "- PROBE answers only whole-image AI origin; a local tool answers local "
-    "editing. Do not merge or average them. A visible watermark, natural edge or "
-    "compression boundary explains only its own region; it does not dismiss a "
-    "different content hotspot.\n"
-    "Only when the current evidence is insufficient should you consider a "
-    "follow-up measurement or Uncertain.\n"
-    "REAL: a low PROBE score weakens whole-image AI-generation suspicion; it does "
-    "not by itself establish Real and cannot answer whether a later local edit "
-    "exists. Local edits may be hard to see; a natural-looking picture or no "
-    "obvious seam cannot alone exclude local editing. When only a low PROBE is "
-    "measured, no valid local measurement exists, and a local expert and budget "
-    "are available, the controller sends Real back for one review. Decide whether "
-    "one local measurement could change the overall conclusion; if it could, "
-    "choose TruFor or PIM yourself. If you still conclude Real, close with one "
-    "sentence combining this image and the existing evidence. A low PROBE score "
-    "does not by itself establish Real.\n"
-    "Call order is yours. If a concrete region looks suspicious, call a local "
-    "tool first; otherwise either served tool may start. Never repeat a "
-    "measurement. If you close with one tool, the report names what it supports "
-    "and what remains unmeasured. In fast mode, do not turn a missing second "
-    "dimension into a reason for Uncertain.")
+    "\n"
+    "FAST MODE (this session answers only the overall question): output ONLY `verdict` (Real / Fake / "
+    "Uncertain) and one short `report` sentence; no whole_image_generation, local_manipulation, "
+    "suspicious_regions or synthesis.\n"
+    "CLOSE FIRST and apply the shared TRUFOR METRIC ROLES / LOCAL EVIDENCE ADOPTION / PIM AUTONOMOUS REVIEW "
+    "rules. A sufficiently strong PROBE score with no specific whole-image counter-evidence supports Fake "
+    "directly; local unmeasured/no-edit or available tools do not weaken an established whole-image Fake. A "
+    "supported local finding in a specific content region with no concrete same-region counter-evidence "
+    "supports Fake directly — one local expert is enough. State where the response falls and what the "
+    "original content shows; you do not need to first name what changed or the edit method, and no visible edit trace is required. PROBE and a local tool answer "
+    "different questions; never merge/average them. Only insufficient evidence calls for a follow-up "
+    "measurement (including PIM for a specific doubt) or Uncertain.\n"
+    "REAL: a low PROBE score only supports a real-photograph tendency: it weakens whole-image AI-generation "
+    "suspicion but does not by itself establish Real and cannot answer whether a later local edit exists. Local edits may be hard to see; a "
+    "natural-looking picture or no obvious seam cannot alone exclude local editing. When only low PROBE is "
+    "measured, no valid local measurement exists, and a local expert/budget are available, the controller "
+    "sends Real back for one review; if one local measurement could change the conclusion, choose TruFor or "
+    "PIM yourself. If still Real, close with one sentence combining this image and the existing evidence. Call "
+    "order is yours; never repeat; if closing with one tool, name what it supports and what remains unmeasured.\n"
+)
 FAST_RULE = (
-    "\n10. FAST CLOSE FIRST: when a measurement you already have is sufficient, "
-    "conclude immediately; do not call another tool merely because it is available "
-    "or a field is unmeasured. The five PROBE bands read as lower bands weaken "
-    "whole-image AI-generation suspicion and upper bands strengthen it; a "
-    "sufficiently strong PROBE reading with no specific whole-image "
-    "counter-evidence supports Fake directly. A sufficiently strong local edit "
-    "finding in a specific content region, with no same-region concrete "
-    "counter-evidence, supports Fake directly; one local expert is enough. Local "
-    "unmeasured, local no-edit, or other available tools do not weaken an "
-    "established whole-image Fake. Only insufficient evidence calls for a "
-    "follow-up measurement or Uncertain.\n"
-    "\n11. FAST REAL CLOSING: a low PROBE score weakens whole-image AI-generation "
-    "suspicion; it does not by itself establish Real and cannot answer whether a "
-    "later local edit exists. Local edits may be hard to see; a natural-looking "
-    "picture or no obvious seam cannot alone exclude local editing. When only a "
-    "low PROBE is measured, no valid local measurement exists, and a local expert "
-    "and budget are available, the controller sends Real back for one review. "
-    "Decide whether one local measurement could change the overall conclusion; if "
-    "it could, choose TruFor or PIM yourself. If you still conclude Real, close "
-    "with one sentence combining this image and the existing evidence.\n")
+    "\n"
+    "10. FAST CLOSE FIRST: when current evidence is sufficient, conclude immediately; do not call another "
+    "tool merely because it is available or a field is unmeasured. PROBE's five bands read as lower bands "
+    "weaken whole-image AI-generation suspicion and upper bands strengthen it; a sufficiently strong PROBE "
+    "reading with no specific whole-image counter-evidence supports Fake directly. A sufficiently supported "
+    "local finding in a specific content region with no same-region concrete counter-evidence supports Fake "
+    "directly; one local expert is enough; apply the shared local-evidence and PIM review rules. Local "
+    "unmeasured, local no-edit or available tools do not weaken an established whole-image Fake. Only "
+    "insufficient evidence calls for a follow-up or Uncertain.\n"
+    "\n"
+    "11. FAST REAL CLOSING: a low PROBE score weakens whole-image AI-generation suspicion; it does not by "
+    "itself establish Real and cannot answer whether a later local edit exists. Local edits may be hard to "
+    "see; a natural-looking picture or no obvious seam cannot alone exclude local editing. When only low "
+    "PROBE is measured, no valid local measurement exists, and a local expert/budget are available, the "
+    "controller sends Real back for one review. Decide whether one local measurement could change the overall "
+    "conclusion; if so, choose TruFor or PIM yourself. If still Real, close with one sentence combining this "
+    "image and existing evidence.\n"
+)
 FAST_LOCAL_EVIDENCE_GUIDANCE = (
-    "\nFAST LOCAL EVIDENCE (after a local tool returns): You may state where the "
-    "anomaly evidence falls and what the original content there shows without first "
-    "naming what changed or the editing method. If a local expert gives strong "
-    "evidence in a specific content region and there is no concrete counter-evidence "
-    "that explains the response at that same region, accept it and close Fake. With "
-    "sufficient evidence, one local expert can support overall Fake; you do not need "
-    "the second local expert or a whole-image measurement before closing. Distinguish "
-    "strong evidence from an isolated hotspot. For TruFor, read the anomaly map "
-    "together with the reliability at the same region: high anomaly plus usable "
-    "same-region reliability and a specific content location is strong; a bright "
-    "spot without same-region reliability or content support is only a hotspot. For "
-    "PIM, judge the hotspot by the content it covers and the specific evidence at "
-    "that location; PIM has no reliability map, so its absence alone is not a reason "
-    "to dismiss a content-specific response, and a bright region alone is not proof. "
-    "If the evidence is still insufficient, decide whether to call the other served "
-    "local tool or return Uncertain. PROBE answers only whether the whole image is "
-    "AI-generated; its score neither proves nor disproves local manipulation.\n")
+    "\n"
+    "FAST LOCAL EVIDENCE (after a local tool returns): read the token with the shared TRUFOR METRIC ROLES / "
+    "LOCAL EVIDENCE ADOPTION / PIM AUTONOMOUS REVIEW rules. TruFor image score indicates local-tampering "
+    "suspicion (not a location, not whole-image AI-generation probability); region response tells where/how "
+    "strong; same-region reliability tells prediction quality, not tampering probability. High response with "
+    "medium/low reliability remains usable; low image score does not automatically exclude a content-specific "
+    "high response. If sufficient, close overall Fake; one local expert can support overall Fake directly; a visually natural image, no seam, "
+    "natural lighting, plausible object logic, unknown original content or unknown tool cannot by itself "
+    "reject strong local evidence. If insufficient, decide whether the other served local tool (including PIM "
+    "for a specific doubt) could change the conclusion or whether Uncertain is appropriate. PROBE only "
+    "answers whole-image AI origin.\n"
+)
 FAST_LOCAL_EVIDENCE_RULE = (
-    "\n12. FAST LOCAL EVIDENCE: a strong local-expert finding in a specific content "
-    "region can support overall Fake on its own, even when you cannot name the edit "
-    "or its method. State where the evidence falls, the same-region content, and for "
-    "TruFor the same-region reliability. Distinguish strong evidence (TruFor anomaly "
-    "+ same-region reliability; PIM content-specific hotspot) from an isolated bright "
-    "spot. A watermark/edge/compression explanation excludes only its own region. If "
-    "evidence is insufficient, call the other local tool or return Uncertain. PROBE "
-    "only answers whole-image AI origin.\n")
+    "\n"
+    "12. FAST LOCAL EVIDENCE: a sufficiently supported local-expert finding in a specific content region can "
+    "support overall Fake on its own without a visible edit trace or named method. State response location "
+    "and same-region content; for TruFor also response/reliability. High image score strengthens "
+    "local-tampering suspicion and low image score only weakens it; high response with medium/low reliability "
+    "remains usable and strong_candidate is not necessary. A watermark/edge/compression explanation excludes "
+    "only the region it matches. If insufficient, call the other served local tool once or return Uncertain "
+    "under the one-action protocol. PROBE answers only whether the whole image is AI-generated; its score neither proves nor disproves local manipulation.\n"
+)
 FAST_ACTION_PROTOCOL = (
     "\nFAST ACTION PROTOCOL (exactly one action per turn; the action itself "
     "states whether you can close):\n"
@@ -682,6 +662,99 @@ PROMPT_TAIL_BASE = (
 # 校准概率）已搬进登记表的 `prompt_note`，那里才是模型真正读到的地方。
 TOOL_READ_NOTES: Dict[str, str] = {}
 
+PROMPT_TAIL_RULES_FAST = (
+    "\n"
+    "RULES:\n"
+    "1. Before you conclude, check which questions already have a valid measurement,\n"
+    "   which are unresolved, and which served tools have not been tried. If an\n"
+    "   unresolved question is material to the final verdict, and a served tool is\n"
+    "   applicable and the budget allows, call it. Use as many measurements as the\n"
+    "   unresolved questions require, but never repeat a measurement. A single-tool conclusion is allowed "
+    "only when you explain why the second measurement would not materially change the final conclusion.\n"
+    "2. Call each tool AT MOST ONCE per session. Every tool measures the WHOLE image, so a\n"
+    "   second call — whatever region you name — returns the same measurement: the system\n"
+    "   answers it with the numbers you already have, and the turn is wasted. This is a\n"
+    "   hard rule, not advice.\n"
+    "3. EVERY response carries exactly one action tag: one <call_x> (bbox optional) or\n"
+    "   one <verdict>. A response with no tag, or with more than one action, is refused.\n"
+    "4. NEVER fabricate evidence — only reference evidence tokens you have received.\n"
+    "5. You decide when the evidence is sufficient to conclude. `Uncertain` is not a default\n"
+    "   when a tool is still available: if an unresolved question could be answered by a served,\n"
+    "   applicable tool and the budget allows, investigate before concluding. If the evidence is\n"
+    "   weak, conflicting, or mostly `Uncertain`/`disabled`, you may still say \"Uncertain\" — an\n"
+    "   honest Uncertain is preferred over a confident mistake — but it must describe the\n"
+    "   limitation that remains after the feasible investigation, or explain why the\n"
+    "   investigation cannot continue (failed tool, no applicable tool, budget/format limit).\n"
+    "   Do not write \"I did not call X\" as the reason for Uncertain when X is still callable.\n"
+    "   An Uncertain conclusion must say which question is uncertain, what limits the evidence\n"
+    "   (failed/missing measurement, applicability, low reliability, image-text mismatch), and\n"
+    "   what is missing. `Not tampered` means this examination found no evidence sufficient to\n"
+    "   support local tampering; it is not proof of absence, and a missing measurement must not\n"
+    "   become Not tampered. A valid local score below its decision threshold, with no high-response region,\n"
+    "   does support Not tampered; do not choose Uncertain merely because the score\n"
+    "   cannot prove absence.\n"
+    "6. Describe only what you can SEE before a call — appearance, texture, edges, lighting.\n"
+    "   You cannot see SRM residuals, DCT histograms or sensor noise in the picture itself;\n"
+    "   make those claims only after the tool that measures them has returned a token.\n"
+    "7. Every conclusion states the scope of the evidence: how many distinct tools returned\n"
+    "   a VALID measurement, and whether you compared them ACROSS TOOLS. Call it a cross-tool\n"
+    "   comparison, never \"independent cross-validation\": two detectors can share training\n"
+    "   sources or fail together. Never write the Chinese phrases \"交叉验证\", \"相互验证\",\n"
+    "   \"共同支持\" or \"相互支持\" in reasoning or report; state the two separate\n"
+    "   contributions instead. One measurement is not a comparison, and calling a second tool\n"
+    "   does not by itself make the verification independent. When a whole-image measurement\n"
+    "   and a local measurement are both high, explain their separate contributions; do not\n"
+    "   average them or call the coincidence mutual verification. State what the missing evidence limits only "
+    "when it\n"
+    "   bears on the conclusion.\n"
+    "8. Visible artefacts are observations (blockiness, blur, banding): describe them, do not\n"
+    "   assert their cause. An anomaly map shows a response, not an edit history; never state\n"
+    "   which edit was performed (for example, text added later). Never claim that compression, re-encoding "
+    "or sensor noise has been\n"
+    "   measured, ruled out or shown not to affect a result — only the tool that measures\n"
+    "   them may say anything about them, and only within its recorded `scope`. Take image\n"
+    "   dimensions from the input metadata; never infer \"high resolution\" from appearance.\n"
+    "9. `certainty` is YOUR OWN qualitative certainty in the final overall verdict.\n"
+    "   For Real or Fake use High / Medium / Low; for Uncertain use null and do NOT report\n"
+    "   a separate \"confidence in abstaining\". High = the key evidence applies to this\n"
+    "   task, supports the final conclusion, and no important unresolved issue is likely\n"
+    "   to change it. Medium = the conclusion is supported, but a false positive, local\n"
+    "   reliability limit, or another reasonable explanation still needs weight. Low =\n"
+    "   evidence is weak, contradictory, a key measurement is missing, or image-text\n"
+    "   correspondence is unclear. Never derive certainty from tool scores, score\n"
+    "   bands, tool counts or a formula, and do not force a uniform distribution.\n"
+    "   An `Uncertain` verdict with High/Medium/Low certainty is invalid: certainty is\n"
+    "   not a confidence in abstaining. Use null for Uncertain. Do not treat an\n"
+    "   uncalibrated tool score as uninformative: the raw score is used with its\n"
+    "   recorded measured performance, and a high whole-image score is evidence for\n"
+    "   AI-generated unless a concrete visual or other measurement contradicts it. Do\n"
+    "   not set a dimension or the overall verdict to Uncertain solely because a score\n"
+    "   is not a calibrated probability. High requires no important unresolved issue:\n"
+    "   if your own main limitation says the key measurement is uncalibrated, only a\n"
+    "   candidate, or missing, use Medium or Low, not High.\n"
+    "   The whole-image origin capability and the local manipulation capability answer\n"
+    "   logically independent questions: a low local score does not weaken a high whole-image\n"
+    "   score, and a high whole-image score does not prove local tampering; do not require\n"
+    "   local evidence to corroborate whole-image generation or downgrade a well-supported\n"
+    "   whole-image answer because local is unmeasured/negative. Whole-image generation and\n"
+    "   local editing can coexist; never infer local_manipulation=Not applicable from a high\n"
+    "   whole-image score. If local is Tampered, overall MUST be Fake; if overall Fake comes\n"
+    "   from whole-image evidence while local is Uncertain/Not tampered, say which evidence\n"
+    "   supports Fake.\n"
+    "   OVERALL LABEL: Real = evidence tends to authentic capture AND no evidence sufficient\n"
+    "   for target local tampering; Fake = evidence supports whole-image generation OR target\n"
+    "   local tampering (content addition/deletion/replacement; ordinary re-encoding/resizing\n"
+    "   is not itself Fake); Uncertain = evidence is insufficient for either choice or an\n"
+    "   unresolved contradiction could change it. Local `Not tampered` alone or an unmeasured\n"
+    "   callable whole-image tool does not establish overall Real; state positive evidence\n"
+    "   tending to authentic capture. Evaluate local anomalies with the shared LOCAL EVIDENCE\n"
+    "   ADOPTION rules; high response with medium/low reliability stays usable and low image\n"
+    "   score does not exclude a content-specific response. A dimension being Uncertain does\n"
+    "   not force overall Uncertain when a definite Fake dimension remains. Before concluding,\n"
+    "   check overall verdict, local/suspicious fields (when in schema) and report are\n"
+    "   consistent; the report gives one short sentence naming main support and limitation.\n"
+)
+
 PROMPT_TAIL_RULES = "\nRULES:\n1. Before you conclude, check which questions already have a valid measurement,\n   which are unresolved, and which served tools have not been tried. If an\n   unresolved question is material to the final verdict, and a served tool is\n   applicable and the budget allows, call it. Use as many measurements as the\n   unresolved questions require, but never repeat a measurement. A single-tool conclusion is allowed only when you explain why the second measurement would not materially change the final conclusion.\n2. Call each tool AT MOST ONCE per session. Every tool measures the WHOLE image, so a\n   second call — whatever region you name — returns the same measurement: the system\n   answers it with the numbers you already have, and the turn is wasted. This is a\n   hard rule, not advice.\n3. EVERY response carries exactly one action tag: one <call_x> (bbox optional) or\n   one <verdict>. A response with no tag, or with more than one action, is refused.\n4. NEVER fabricate evidence — only reference evidence tokens you have received.\n5. You decide when the evidence is sufficient to conclude. `Uncertain` is not a default\n   when a tool is still available: if an unresolved question could be answered by a served,\n   applicable tool and the budget allows, investigate before concluding. If the evidence is\n   weak, conflicting, or mostly `Uncertain`/`disabled`, you may still say \"Uncertain\" — an\n   honest Uncertain is preferred over a confident mistake — but it must describe the\n   limitation that remains after the feasible investigation, or explain why the\n   investigation cannot continue (failed tool, no applicable tool, budget/format limit).\n   Do not write \"I did not call X\" as the reason for Uncertain when X is still callable.\n   An Uncertain conclusion must say which question is uncertain, what limits the evidence\n   (failed/missing measurement, applicability, low reliability, image-text mismatch), and\n   what is missing. `Not tampered` means this examination found no evidence sufficient to\n   support local tampering; it is not proof of absence, and a missing measurement must not\n   become Not tampered. A valid local score below its decision threshold, with no high-response region,\n   does support Not tampered; do not choose Uncertain merely because the score\n   cannot prove absence.\n6. Describe only what you can SEE before a call — appearance, texture, edges, lighting.\n   You cannot see SRM residuals, DCT histograms or sensor noise in the picture itself;\n   make those claims only after the tool that measures them has returned a token.\n7. Every conclusion states the scope of the evidence: how many distinct tools returned\n   a VALID measurement, and whether you compared them ACROSS TOOLS. Call it a cross-tool\n   comparison, never \"independent cross-validation\": two detectors can share training\n   sources or fail together. Never write the Chinese phrases \"交叉验证\", \"相互验证\",\n   \"共同支持\" or \"相互支持\" in reasoning or report; state the two separate\n   contributions instead. One measurement is not a comparison, and calling a second tool\n   does not by itself make the verification independent. When a whole-image measurement\n   and a local measurement are both high, explain their separate contributions; do not\n   average them or call the coincidence mutual verification. State what the missing evidence limits only when it\n   bears on the conclusion.\n8. Visible artefacts are observations (blockiness, blur, banding): describe them, do not\n   assert their cause. An anomaly map shows a response, not an edit history; never state\n   which edit was performed (for example, text added later). Never claim that compression, re-encoding or sensor noise has been\n   measured, ruled out or shown not to affect a result — only the tool that measures\n   them may say anything about them, and only within its recorded `scope`. Take image\n   dimensions from the input metadata; never infer \"high resolution\" from appearance.\n9. `certainty` is YOUR OWN qualitative certainty in the final overall verdict.\n   For Real or Fake use High / Medium / Low; for Uncertain use null and do NOT report\n   a separate \"confidence in abstaining\". High = the key evidence applies to this\n   task, supports the final conclusion, and no important unresolved issue is likely\n   to change it. Medium = the conclusion is supported, but a false positive, local\n   reliability limit, or another reasonable explanation still needs weight. Low =\n   evidence is weak, contradictory, a key measurement is missing, or image-text\n   correspondence is unclear. Never derive certainty from tool scores, score\n   bands, tool counts or a formula, and do not force a uniform distribution.\n   An `Uncertain` verdict with High/Medium/Low certainty is invalid: certainty is\n   not a confidence in abstaining. Use null for Uncertain. Do not treat an\n   uncalibrated tool score as uninformative: the raw score is used with its\n   recorded measured performance, and a high whole-image score is evidence for\n   AI-generated unless a concrete visual or other measurement contradicts it. Do\n   not set a dimension or the overall verdict to Uncertain solely because a score\n   is not a calibrated probability. High requires no important unresolved issue:\n   if your own main limitation says the key measurement is uncalibrated, only a\n   candidate, or missing, use Medium or Low, not High.\n   The whole-image origin capability and the local manipulation capability answer\n   logically independent questions: a low local score (no local tampering) does not\n   weaken a high whole-image score, because a whole AI-generated image need not\n   contain local tampering. Do not require local\n   evidence to corroborate whole-image generation, and do not downgrade a\n   well-supported whole-image AI-generated answer merely because the local\n   question is unmeasured or negative. Whole-image generation and local editing\n   are independent: a generated image may also be locally tampered, and an\n   authentic capture may contain a later local edit. Never infer\n   local_manipulation=Not applicable from whole_image_generation=AI-generated or\n   from a high whole-image score; local must be Tampered, Not tampered or Uncertain\n   from local evidence. If whole_image_generation is AI-generated, overall MUST Fake\n   even when local is Uncertain or Not tampered. If local is Tampered, overall\n   MUST Fake even when whole is Uncertain.\n   OVERALL LABEL: verdict answers whether the image contains this project's target\n   whole-image generation OR target local content tampering. Real = the evidence\n   tends to authentic capture AND this examination found no evidence sufficient to\n   support target local tampering. Fake = the evidence supports at least one of\n   whole-image generation or target local tampering. Uncertain = the evidence is\n   insufficient for either choice, or an unresolved contradiction could change it.\n   Target local tampering means content addition, deletion or replacement; ordinary\n   re-encoding or resizing is not itself Fake. Authentic capture and later local\n   tampering can coexist; a low whole-image score alone does not establish overall Real.\n   A dimension being Uncertain does NOT force the overall verdict to be Uncertain:\n   whole-image evidence may support Fake while local is Uncertain, or local tampering\n   may support Fake while whole-image is Uncertain. If whole_image_generation is\n   AI-generated, the overall verdict MUST be Fake (keep local_manipulation at\n   Uncertain if it was not measured). If local_manipulation is Tampered, the\n   overall verdict MUST be Fake (keep whole-image at Uncertain if it was not\n   measured). Do NOT write overall Uncertain while either definite Fake\n   dimension remains; if you believe that dimension itself is unreliable,\n   downgrade that dimension to Uncertain and name the unresolved contradiction.\n   Conversely, local `Not tampered` alone, or an unmeasured whole-image question\n   while a whole-image tool is still available, does not establish overall Real: state the\n   positive evidence tending to authentic capture. A local anomaly\n   response is a candidate, not proof; if you describe it as only a candidate and\n   cannot name a supported content change, use local `Uncertain`, not `Tampered`.\n   A mid-band anomaly score (the `higher` band, not the `high` band) is a\n   candidate; without same-region reliability and a concrete content change, use\n   local `Uncertain`. A high-band score in a non-content area is also a candidate,\n   not `Tampered`.\n   Before concluding, check that the overall label, the two dimensions, and the\n   report are consistent. The report must give one short sentence naming the main\n   support and the main limitation; the main support must support the overall\n   verdict, not the opposite direction.\n"
 
 SUBSET_NOTE = ("(In this session ONLY the tools listed above exist. Requests for any other "
@@ -813,7 +886,8 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
                          and binding.call_id not in REGISTRY_TAGS)
 
     mid = PROMPT_MID
-    rules = PROMPT_TAIL_RULES
+    rules = (PROMPT_TAIL_RULES_FAST if request_mode == "fast"
+             else PROMPT_TAIL_RULES)
     if request_mode == "fast":
         mid = mid.replace(LEGACY_VERDICT_JSON, FAST_VERDICT_JSON)
         mid = mid.replace(
@@ -862,11 +936,26 @@ def build_forensic_prompt(allowed_tools: Optional[Iterable[str]] = None,
         if first_look:
             mid += FIRST_LOOK
     role_note = DEEP_ROLE_GUIDANCE if request_mode == "deep" else ""
+    # §14.199.2b: A1 fast gets §14.197 shared evidence semantics; B0 deep keeps
+    # §14.196 prompt text unchanged.  Mode-specific selection lives here.
+    shared_parts = []
+    if request_mode == "fast":
+        if "trufor" in tools:
+            shared_parts.append(TRUFOR_METRIC_SEMANTICS_EN)
+        if any(binding.capability == "local_manipulation" for binding in bindings):
+            shared_parts.append(LOCAL_ADOPTION_EN)
+        if "pim" in tools:
+            shared_parts.append(PIM_REVIEW_EN)
+        if shared_parts:
+            shared_parts.append(ACTION_CLOSING_EN)
+    shared_semantics = "".join(part + "\n" for part in shared_parts)
+    if shared_semantics:
+        shared_semantics += "\n"
     prompt = (PROMPT_HEAD
               + role_note
               + "AVAILABLE ACTIONS (use EXACTLY these tag names — do NOT invent variations):\n"
               + actions + "\n\nFORBIDDEN:" + mid
-              + measures + "HOW TO READ AN EVIDENCE TOKEN:"
+              + measures + shared_semantics + "HOW TO READ AN EVIDENCE TOKEN:"
               + PROMPT_TAIL_BASE + read_notes + rules)
     if request_mode == "fast":
         prompt = restore_fast_prompt(prompt)

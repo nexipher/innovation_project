@@ -24,9 +24,12 @@ def _probe_token(raw=0.01):
 def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_updated_for_14141():
     fast = build_forensic_prompt(("probe", "trufor", "pim"),
                                  request_mode="fast")
-    assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "7d4bfa117fab7a84"
+    # §14.199.2b: fast adopts §14.197 A1 prompt (same hash as A1 run);
+    # deep intentionally keeps the §14.196 B0 baseline prompt hash.
+    assert hashlib.sha256(fast.encode()).hexdigest()[:16] == "bbe0e3e86fce3431"
     assert "a low PROBE score only supports a real-photograph tendency" in fast
     assert "整图来源" in fast
+    assert "TRUFOR METRIC ROLES" in fast and "LOCAL EVIDENCE ADOPTION" in fast
     assert "Raw scores below the 0.5 threshold weaken" not in fast
 
     deep = build_forensic_prompt(("probe", "trufor", "pim"),
@@ -35,6 +38,7 @@ def test_fast_prompt_matches_the_14_84_text_and_deep_hash_is_updated_for_14141()
     assert '"synthesis"' not in deep
     assert "DEEP MODE REPORT BASIS" in deep
     assert "A sufficiently strong upper-band PROBE score strengthens" in deep
+    assert "TRUFOR METRIC ROLES" not in deep
 
 
 def test_fast_and_deep_probe_evidence_packs_use_their_own_wording():
