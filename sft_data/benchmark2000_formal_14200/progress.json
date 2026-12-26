@@ -1,40 +1,45 @@
 {
  "schema": "benchmark2000_progress_14200/1",
- "updated_at": "2026-12-26T22:26:32+08:00",
+ "updated_at": "2026-12-26T22:28:00+08:00",
  "status": "running",
  "stage": "14.200.5",
  "stage_index": null,
- "current_group": "B_trufor",
- "current_batch": 100,
+ "current_group": "C_pim",
+ "current_batch": 12,
  "paused_reason": null,
  "started_at": "2026-12-26T21:11:04+08:00",
  "last_event": {
   "schema": "benchmark2000_progress_event_14200/1",
-  "timestamp": "2026-12-26T22:26:32+08:00",
-  "event": "group_complete",
-  "group": "B_trufor",
-  "batch": 100,
+  "timestamp": "2026-12-26T22:28:00+08:00",
+  "event": "batch_done",
+  "group": "C_pim",
+  "batch": 12,
   "stage": "14.200.5",
   "status": "running",
-  "current_group": "B_trufor",
-  "current_batch": 100,
-  "meta": {},
-  "extra": {
-   "stage_report": "rc=0"
-  }
+  "current_group": "C_pim",
+  "current_batch": 12,
+  "meta": {
+   "n_records": 20,
+   "n_requested": 20,
+   "n_new": 20,
+   "n_reused": 0,
+   "wall_elapsed_s": 4.539,
+   "failures": 0
+  },
+  "extra": {}
  },
- "batch_done_total": 205,
- "records_done_total": 4100,
+ "batch_done_total": 216,
+ "records_done_total": 4320,
  "records_requested_total": 14000,
- "overall_progress_pct": 29.286,
- "eta_remaining_hours_from_observed": 54.39,
+ "overall_progress_pct": 30.857,
+ "eta_remaining_hours_from_observed": 54.29,
  "gpu": {
-  "mem_used_mb": 0.0,
+  "mem_used_mb": 1681.0,
   "mem_total_mb": 49140.0,
   "util_gpu": 0.0
  },
  "disk_autodl_tmp": {
-  "free_gb": 44.0,
+  "free_gb": 43.95,
   "total_gb": 250.0
  },
  "groups": {
@@ -475,21 +480,43 @@
   "C_pim": {
    "group": "C_pim",
    "label": "C PIM single expert",
-   "batches_done": 1,
+   "batches_done": 12,
    "completed_batches": [
-    1
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
    ],
    "partial_batches": [],
    "failed_batches": [],
-   "records_done": 20,
+   "records_done": 240,
    "total_requested": 2000,
-   "n_new_inferred": 20,
+   "n_new_inferred": 240,
    "n_reused": 0,
    "failures_seen": 0,
    "batch_wall_s": {
-    "1": 8.007
+    "1": 8.007,
+    "2": 9.778,
+    "3": 4.799,
+    "4": 4.063,
+    "5": 4.507,
+    "6": 3.72,
+    "7": 3.194,
+    "8": 5.139,
+    "9": 3.373,
+    "10": 5.262,
+    "11": 3.995,
+    "12": 4.539
    },
-   "mean_batch_wall_s": 8.007
+   "mean_batch_wall_s": 5.031
   },
   "F_fast": {
    "group": "F_fast",
