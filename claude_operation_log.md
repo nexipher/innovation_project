@@ -4240,3 +4240,10 @@
 - **合并**：`git checkout main && git merge --no-ff codex/controller-objective-validation-fix` 无冲突，合并提交 `4c3b64faacdb228963dfb6b802eea6a866311fd0`（父 `d991553b` + `1cf27d9b`）；实验分支与历史实验/缓存/数据集保留，未创建 PR。
 - **合并后核对**：写入 `merge_config_check_14199_11.json`（ok=true）：父/合并提交一致；`*.py`（排除 scripts/tests）相对 `ff2f5370` 无改动；694文件无禁止文件；prompt/initial/synthesis 哈希与 §14.199.7 全一致；模型/推理/开关/配置一致；合并后 CPU-only `pytest -q` **2411 passed, 6 skipped, 2 warnings in 72.04s**（EXIT0，`analysis/full_pytest_after_merge_14199_11.log` 本地 ignored）。
 - **文档/冻结**：新增根目录 `BASELINE.md`（运行时 ff2f5370/合并 4c3b64fa/模型与推理环境/A3与B2设计调用结案逻辑/PROBE-TruFor-PIM版本哈希阈值/FIRST LOOK/LAST CHECK/candidate_exclusion/轮次6专家5格式重试2额外结案权限/提示词初始synthesis哈希/JPEG-q95与尺寸缓存匿名规范/§14.199.8修正指标口径/历史260图成绩/§14.199.10三组独立小样本真实成绩/KNOWN暂缓局限与后续方向；明确区分历史260与小样本修复后成绩，不将离线回放当新正式成绩）；更新 `plan.md` §14.199.11、`KNOWN_ISSUES.md` 冻结补记、`CONTROLLER_AUDIT.md` §32。下一步提交并推送 main，回读远端 HEAD 核对一致后停止；不启动2000图准备/评测/SFT。
+
+
+### [2026-12-26T12:28:14+08:00] - §14.199.11 main 推送、远端回读与停止点
+
+- **main 提交**：`4c3b64faacdb228963dfb6b802eea6a866311fd0`（merge --no-ff，父 d991553b + 1cf27d9b）；`2a6f6d0c5333d98f228e0cb4cee40a0e372ac546`（BASELINE.md + §14.199.11 plan/KNOWN_ISSUES/CONTROLLER_AUDIT/log/merge_config_check 文档提交）。
+- **推送/回读**：`git push origin main` 成功（`e2ee3d4f..2a6f6d0c`）；`git ls-remote origin refs/heads/main refs/heads/codex/controller-objective-validation-fix` 回读 main=`2a6f6d0c5333d98f228e0cb4cee40a0e372ac546`、实验分支=`1cf27d9b00f73009ebaecfb67d5f68bf18a91886`，与本地一致。未创建 PR；实验分支/历史结果/缓存/数据集保留；未跟踪 `dataset/pilot50` 与 `sft_data/pilot50_cross_domain_14171_20261222/pilot50_cross_domain_14171_20261222` 未改动。
+- **冻结/停止点**：§14.199.10 小规模真实回归与 §14.199.11 正式 Base 冻结（BASELINE.md）全部完成；运行时 `ff2f5370` 未改，合并后 CPU 测试 2411 passed/6 skipped/2 warnings（72.04s，EXIT0）；现时正式 Base 为快判 A3 + 深判 B2 + PROBE/TruFor/PIM + Qwen3-VL-8B-Instruct Base `0c351dd0`（无 LoRA/非Thinking）；已知局限统一登记 KNOWN_ISSUES §14.199.10/11，不在本轮修补。停止：不启动 2000 图准备/评测、不开展新策略实验和 SFT，等待用户新指令。
